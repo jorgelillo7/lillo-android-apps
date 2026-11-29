@@ -1,4 +1,4 @@
 2.0.1
-- El sonido viene apagado y sin el ruido del público; actívalo en el inicio si lo quieres
+- Sonido nuevo, mucho más suave y sin el ruido del público (se apaga desde el inicio)
 - Las filas, como en el fútbol: delanteros arriba, luego extremos, defensas y portero
 - El tipo de cada jugador, encima de su cabeza

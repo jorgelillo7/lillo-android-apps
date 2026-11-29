@@ -65,10 +65,11 @@ their licence: one model with idle, run and jump clips.
 ## Sound
 Every sound is ours, synthesised by `tools/generate_sounds.py` with the core's `lillo_sfx.py`
 (nothing sampled), and played through `LilloAudio` (sound, music and vibration switches):
-- **off by default**, with a SONIDO switch on the home: the league found the first mix too much;
-- a kick for every ball;
-- the whistle when the asalto starts, three blasts when the duel ends;
-- a dramatic sting for clausulazos, injuries and the veda;
+- **soft**: sine and triangle tones only, gentle attacks, low volumes, the whole mix 6 dB down,
+  no crowd noise (the league found the first mix harsh); a SONIDO switch on the home turns it off;
+- a soft thump for every kick;
+- a short pip when the asalto starts, three when the duel ends;
+- a falling two-note warning for clausulazos, injuries and the veda;
 - a coin for every signing, a sparkle for a fusion, a click for every button.
 
 ## The stadium

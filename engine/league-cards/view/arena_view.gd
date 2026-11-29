@@ -17,7 +17,7 @@ const UI_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 
 signal momentum(share_you: float, share_rival: float)
 signal callout(text: String)
-## An effect to play: "kick", "fall" or "cheer", at `pitch`.
+## An effect to play ("kick"), at `pitch`; main.gd ignores names it has no sound for.
 signal sound(name: String, pitch: float)
 
 var world: Node3D

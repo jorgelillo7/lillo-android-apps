@@ -17,6 +17,7 @@ while [ $# -gt 0 ]; do
     --landscape) resolution="1170x540"; shift ;;
     --store) shot_size=1080x2424; shift ;;
     --tablet) shot_size=2560x1600; resolution="1170x540"; shift ;;
+    --tablet-portrait) shot_size=1600x2560; resolution="600x960"; shift ;;
     --progress) progress="$2"; shift 2 ;;
     *) break ;;
   esac

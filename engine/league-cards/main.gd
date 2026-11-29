@@ -56,9 +56,9 @@ func _ready() -> void:
 		elif arg.begins_with("--screen="):
 			screen = arg.get_slice("=", 1)
 	audio = LilloAudio.new(_sounds())
-	# Off until the player turns it on: the league found the first sounds too much.
-	audio.sound_on = LilloSettings.read("sound", false)
 	add_child(audio)
+	# Soft: the whole mix 6 dB down (the league found the first sounds too much).
+	AudioServer.set_bus_volume_db(0, -6.0)
 	audio.click_on_buttons("click")
 	arena = ArenaView.new()
 	add_child(arena)
@@ -277,8 +277,7 @@ func _power_text(id: String) -> String:
 	return text + "."
 
 
-## The effects in use from assets/sounds (tools/generate_sounds.py): the short, clean ones; the
-## crowd's noise (its loop, roar, groan and the fall's thud) is left out.
+## Every effect in assets/sounds (tools/generate_sounds.py), all soft.
 func _sounds() -> Dictionary:
 	var effects := {}
 	for name in ["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"]:

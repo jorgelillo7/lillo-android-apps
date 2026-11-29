@@ -101,7 +101,7 @@ def phone_frame(screenshot, height):
 
 
 def tablet_frame(screenshot, width):
-    """A landscape tablet: the raw screenshot in a dark bezel with a drop shadow, [width] px wide."""
+    """A tablet: the raw screenshot in a dark bezel with a drop shadow, [width] px wide."""
     scale = width / screenshot.width
     screen = screenshot.resize((width, int(screenshot.height * scale)), Image.LANCZOS)
     bezel = 22
@@ -116,7 +116,19 @@ def tablet_frame(screenshot, width):
 
 
 def tablet_card(style, raw_path, headline):
-    """2560x1600 (16:10, what tablets show): the headline on one line, the tablet under it."""
+    """2560x1600 (16:10, what tablets show): the headline on one line, the tablet under it. A
+    portrait raw (a game locked upright) gives a 1600x2560 card: headline on two lines, the tablet
+    upright under it."""
+    raw = Image.open(raw_path).convert("RGB")
+    if raw.height > raw.width:
+        w, h = 1600, 2560
+        img = background(style, w, h, seed=sum(raw_path.name.encode()))
+        d = ImageDraw.Draw(img)
+        y = centered_text(d, headline[0], 130, 104, HEAVY, style.headline, w)
+        centered_text(d, headline[1], y, 104, HEAVY, style.highlight, w)
+        tablet = tablet_frame(raw, 1240)
+        img.paste(tablet, ((w - tablet.width) // 2, h - tablet.height + 140), tablet)
+        return img
     w, h = 2560, 1600
     img = background(style, w, h, seed=sum(raw_path.name.encode()))
     d = ImageDraw.Draw(img)
@@ -129,7 +141,7 @@ def tablet_card(style, raw_path, headline):
     x = (w - d.textlength(first + second, font=f)) / 2
     d.text((x, 90), first, font=f, fill=style.headline)
     d.text((x + d.textlength(first, font=f), 90), second, font=f, fill=style.highlight)
-    tablet = tablet_frame(Image.open(raw_path).convert("RGB"), 1880)
+    tablet = tablet_frame(raw, 1880)
     img.paste(tablet, ((w - tablet.width) // 2, h - tablet.height + 120), tablet)
     return img
 

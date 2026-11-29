@@ -1,4 +1,4 @@
 2.0.1
-- Sound starts off and without the crowd's noise; turn it on from the home if you want it
+- New sound, much softer and without the crowd's noise (turn it off from the home)
 - Rows as in football: forwards up front, then wingers, defenders and the keeper
 - Each player's type over their head
