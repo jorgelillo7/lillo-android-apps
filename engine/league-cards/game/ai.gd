@@ -59,7 +59,7 @@ static func value(squad: Array) -> int:
 ## One shop for `m`. `ctx`: rival_seen (the rival's squad when the shop opened), rival (the real
 ## rival manager or {}), league (every other manager that can be bought from), pool, rng, skill,
 ## toc, clause_rate, leader (id), shop_size, and for strategies: keep (share of money saved), only_type,
-## star_hunt (rerolls for stars), shield_all, buyout_always.
+## star_hunt (rerolls for stars), shield_all, buyout_always, buyout_type (only stars of that type).
 ## Returns the actions, for the chat and the banners: buyout, sell, shield, buy.
 static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
 	var actions := []
@@ -154,6 +154,8 @@ static func _try_buyout(m: Dictionary, ctx: Dictionary, toc: Dictionary) -> Dict
 		for i in o["squad"].size():
 			var u: Dictionary = o["squad"][i]
 			if u["star"] == "" or u["clause"] > m["money"] or u.get("injured", false):
+				continue
+			if ctx.get("buyout_type", "") not in ["", u["type"]]:
 				continue
 			var p: float = toc["clause"] * (0.3 + 0.7 * ctx["skill"]) * rate
 			if not rival.is_empty() and o["id"] == rival["id"]:
