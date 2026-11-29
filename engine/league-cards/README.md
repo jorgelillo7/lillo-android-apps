@@ -9,8 +9,8 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 
 **Status: on Google Play since 2.0** (`com.jorgelillo.leaguecards`, versionCode 11), as an update
 of the Compose card game 1.x, signed with the same upload key.
-- On its first start it reads the 1.x save once (`game/legacy.gd`): seasons, titles and endings
-  seen are kept and shown on the home; a season under way is dropped, with a notice shown once.
+- Everyone starts afresh: 2.0 does not read what 1.x saved (2.0 and 2.0.1 did, to show a veteran
+  line; the owner chose a clean start from 2.0.2).
 - User-data backup is on, as in 1.x.
 - `apps/league-cards` stays in the repo until its retirement change (`tasks.md` § 6).
 - The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's

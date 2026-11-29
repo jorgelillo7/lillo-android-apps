@@ -61,7 +61,7 @@ group matters as much as the game.
 | | |
 |---|---|
 | Stays, rewritten in Godot | The managers' real lines, endings and records to collect (new ones), the reporter |
-| Moves over from 1.x | The player's record (seasons played, titles, endings seen, achievements) as "Clásico", if the spike in `design.md` § 11 shows Godot can read the 1.x save |
+| Moves over from 1.x | Nothing: 2.0 is a different game and everyone starts afresh (the owner's call; 2.0 and 2.0.1 showed the 1.x record, 2.0.2 dropped it) |
 | Goes | Swipe cards with follow-ups, the four meters and their ten endings, the 19-matchday season, the private deck and everything that packs it |
 
 ## At a glance

@@ -9,6 +9,10 @@
 **Reason:** no cards to choose or gamble on; replaced by divisions, records against each friend
 and endings below.
 
+### Requirement: 1.x's record and season carry over
+**Reason:** 2.0 is a different game, so everyone starts afresh (the owner's call). 2.0 and 2.0.1
+read the 1.x save once to show a veteran line; 2.0.2 no longer does.
+
 ## ADDED Requirements
 
 ### Requirement: Divisions, records against friends and endings
@@ -26,17 +30,3 @@ Progress the player sees is the reason to come back, with no currencies or timer
 - **WHEN** a code of a new week is added **THEN** last week's codes are gone
 - *Verifies:* `test_a_title_climbs_a_division_and_the_gran_lloron_drops_one`,
   `test_the_nemesis_is_who_knocked_you_out_most`, `test_a_new_week_starts_an_empty_table`
-
-### Requirement: A 1.x player keeps their record
-
-Reading the 1.x save (`design.md` § 11) SHALL keep seasons played, titles and the endings seen,
-and SHALL drop a season under way, saying so once on the home. A 1.x file that cannot be read
-SHALL be left untouched.
-
-The app is live: an update must never wipe what a player collected.
-
-#### Scenario: migration
-- **WHEN** a 1.x save (`tests/fixtures/`, the JSON 1.x's `StoredStateTest` pins in a DataStore file) is read **THEN** the record is kept, the season under way is dropped, and the notice shows once
-- **WHEN** the 1.x file is corrupt **THEN** it is not changed and the game starts with an empty record
-- *Verifies:* `test_a_1x_save_keeps_its_record_and_drops_the_season`,
-  `test_an_unreadable_1x_save_is_left_alone`

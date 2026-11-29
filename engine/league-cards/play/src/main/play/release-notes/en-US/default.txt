@@ -1,4 +1,3 @@
-2.0.1
-- New sound, much softer and without the crowd's noise (turn it off from the home)
-- Rows as in football: forwards up front, then wingers, defenders and the keeper
-- Each player's type over their head
+2.0.2
+- Everyone starts afresh in 2.0: nothing from the card game is shown any more
+- The app's version, small on the home

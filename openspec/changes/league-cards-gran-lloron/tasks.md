@@ -54,12 +54,12 @@ Following the `engine-game` skill and `engine/summandos`'s layout. Test names ar
 ## 4. Play and release
 
 - [x] Package `com.jorgelillo.leaguecards`, versionCode 11+, the upload key, `user_data_backup`
-  on, the 1.x save read (`trophies`)
+  on (the 1.x save was read in 2.0 and 2.0.1; dropped in 2.0.2, everyone starts afresh)
 - [x] `play/` module (`:engine:league-cards:play`, namespace `com.jorgelillo.leaguecards`) with
   the listing moved from `apps/league-cards/app/src/main/play/`, rewritten for the new game, new
   store graphics from `tools/capture_store_screenshots.sh` and `generate_store_assets.py`
 - [ ] Release workflow treats league-cards as an engine game; `play-status` still finds it
-- [ ] `tools/smoke_test.sh` on the exported APK; baseline profile does not apply. For 2.0 the release
+- [x] `tools/smoke_test.sh` on the exported APK (from 2.0.2); baseline profile does not apply. For 2.0 the release
   APK was checked by hand on the emulator instead: installed over a 1.8 release build holding a
   season under way, it started, kept the package and showed the notice
 - [x] Release 2.0: release notes (es, en), `release-notes.md` carried over from
