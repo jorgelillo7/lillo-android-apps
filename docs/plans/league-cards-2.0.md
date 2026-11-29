@@ -104,6 +104,10 @@ bracket, whoever they are.
 - **Clausulazos:**
   - The thief pays the clause and the star crosses at once.
   - The money reaches the victim at their next shop, so a buyout is a tempo play.
+  - From 2.0.3, the coming asalto pays for it: the stolen star debuts at half form without its
+    ability ("aún no conoce el vestuario"), and the canterano in the victim's gap plays it as a
+    bought player ("el canterano se sale"). lillogafe's fired-up stars skip the debut. Before, a
+    stolen star won that asalto 95–100% of the time.
   - The player can buy out the duel rival's stars.
   - Rivals can buy out anyone's, even after they are knocked out: all eight keep trading.
 - **Economy:**
@@ -410,3 +414,21 @@ takes the seat as its fourth argument):
 
 The 40-tournament check that careful beats random and passive never wins is a GUT test
 (`test_balance.gd`); the full table is a tool run, not CI.
+
+**Buyouts, 2.0.3** (a game-design review after "if I steal the keeper I always win"). Any stolen
+star, not only keepers, turned the next asalto into a near-certain win: the thief gains a star
+worth 2.6–4.8 bought units, the victim keeps a canterano, and the victim cannot answer before the
+fight. Measured with the debut (`DEBUT_FORM` 0.5) and the step-up (`STEP_UP` 2.2), 800 tournaments
+per cell:
+
+| | Tercera | Segunda | Champions |
+|---|---|---|---|
+| Normal, before / after | 36% / 37% | 28% / 30% | 6% / 6% |
+| Always buys out, before / after | 46% / 40% | 40% / 34% | 10% / 7% |
+| Steals keepers only, before / after | 31% / 33% | 21% / 26% | 5% / 5% |
+| Duels won after your buyout, before / after | 78% / 65% | 76% / 63% | 65% / 46% |
+
+The asalto right after a buyout: the thief won it 95–100% before, 44–84% after (La Gacela's 84% is
+the squad's shape, three singing wingers, not the star). A clause tax (×1.5) and a keeper whose
+second save is at half health were measured and rejected: the tax lowers normal play and leaves
+the asalto an auto-win, the keeper change does nothing.

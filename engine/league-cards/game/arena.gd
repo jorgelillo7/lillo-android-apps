@@ -34,8 +34,12 @@ static func _fighters(squad: Array, side: int) -> Array:
 		if u.get("injured", false):
 			continue
 		var s := stats(u)
+		# The buyout's debut lives here, not in stats(): place() must still see the star at full worth.
+		var debut: bool = u.get("debut", false)
+		var k: float = (C.DEBUT_FORM if debut else 1.0) * (C.STEP_UP if u.get("steps_up", false) else 1.0)
+		s = {"hp": s["hp"] * k, "atk": s["atk"] * k}
 		var hp: float = s["hp"] * (1.0 + C.CHANT_HP if singing.has(u["type"]) else 1.0)
-		var star: bool = u["star"] != ""
+		var star: bool = u["star"] != "" and not debut
 		var ability: String = C.ABILITY[u["type"]] if star else ""
 		var revives := 0
 		if u["type"] == C.GK:

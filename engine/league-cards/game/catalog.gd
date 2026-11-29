@@ -139,6 +139,10 @@ const NOBODY := 1.15
 ## up for the rest of the duel.
 const JINX := 0.5
 const FIRED := 1.5
+## A star that arrives by buyout plays its first asalto at this form and without its ability; the
+## canterano left in the victim's gap plays that asalto at this form, as strong as a bought player.
+const DEBUT_FORM := 0.5
+const STEP_UP := 2.2
 ## The guest's bonus every shop.
 const NEWCOMER := 1
 
