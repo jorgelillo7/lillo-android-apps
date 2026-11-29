@@ -85,8 +85,16 @@ static func encode(week: int, seat: String, result: String, squads: Array) -> St
 
 ## The first jornada code inside `text` (a whole pasted message), or "".
 static func find_code(text: String) -> String:
-	var found := RegEx.create_from_string("GL1\\.[0-9]+\\.[a-z]+\\.[a-z_]+\\.[A-La-l-]*\\.-?[0-9]+").search(text)
-	return found.get_string() if found else ""
+	var at := text.find("GL1.")
+	while at >= 0:
+		var end := at
+		while end < text.length() and not text[end] in [" ", "\n", "\t", "\r", "\"", "'"]:
+			end += 1
+		var code := text.substr(at, end - at).rstrip(".,;:")
+		if not decode(code).is_empty():
+			return code
+		at = text.find("GL1.", at + 4)
+	return ""
 
 
 ## {week, seat, result, squads} or {} when the code is not a valid one.
