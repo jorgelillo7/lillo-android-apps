@@ -241,8 +241,17 @@ per power. The per-seat balance is in § 13.
 | B. A free CC0 character kit, baked with `LilloPoseBaker` into a `LilloAnimatedCrowd`; the stars play the full animation | Medium: pin the model in `models.txt`, bake, repaint in house colours | Real walk, hit and fall poses | A download per build; heavier APK |
 | C. A bought pack | Medium | — | Never in the repo; the release becomes Mac-only, as Summandos' |
 
-The prototype is built with **A** (type discs and props, health bars); **B** for the stars once
-it plays well. No bought packs.
+The prototype was built with **A** (type discs and props, health bars). Every unit on the pitch
+is now a footballer from a free kit, as in **B** but whole and animated, since 14 skinned
+characters are few enough to animate without baking poses.
+- **No free (CC0) footballer pack was found;** the ones on the stores are paid.
+- **Kenney's Animated Characters (CC0)** gives one light model with idle, run and jump clips. We
+  draw the kit on its skin ourselves, coloured per team by a shader. It is committed whole, being
+  small and free, like Summandos' blasters.
+- **KayKit Adventurers** (knights, barbarians, rogues, mages) was tried and left out: they are not
+  footballers.
+- Without the model, the arena draws A's figures. The fans in the stands stay `LilloFigure`. No
+  bought packs.
 
 **Generated art (Gemini).** For the arena's backdrop and stands, the house crests and the
 cards' illustrations, `tools/generate_art.py` calls Gemini's image API directly over REST (no

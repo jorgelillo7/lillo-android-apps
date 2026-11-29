@@ -564,6 +564,8 @@ func _fight() -> void:
 		momentum_bar.queue_free()
 		momentum_bar = null
 	var winner: int = report["result"]["winner"]
+	if winner >= 0:
+		arena.cheer(0 if winner == me else 1)
 	if winner == me:
 		await _banner("¡ASALTO PARA TI!", "+%d M" % report["earned"], Color("2f9e6b"), 1.5)
 	elif winner == 1 - me:

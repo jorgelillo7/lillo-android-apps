@@ -59,7 +59,10 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 main.gd            screens and flow: home, who you are, draw, shop, fight, end, jornada table
 game/              rules, no nodes: catalog (every number and name, the powers), arena (the asalto as an
                    event log), market, ai (shop and TOCs), tournament, progress, chronicle, palette
-view/              arena_view (3D arena, squads, replay), ui (labels, buttons, cards, triangle)
+view/              arena_view (3D arena, squads, replay), models (the footballers), kit.gdshader
+                   (team colours on the kit), ui (labels, buttons, cards, triangle)
+assets/players/    Kenney's Animated Characters (CC0, with its licence) and the kit drawn on it
+tools/generate_kit.py  draws the kit and its mask on Kenney's skater skin
 tests/             GUT: scripts/engine-test.sh engine/league-cards
 tools/balance.gd   plays many tournaments with set strategies (OPERATIONS.md)
 tools/matchups.gd  same-money squads of one type against each other

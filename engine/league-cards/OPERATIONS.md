@@ -31,6 +31,13 @@ scripts/engine-shot.sh --store engine/league-cards out/fight.png 6 -- --demo --s
 - `--demo` makes the player's side shop and play by itself, so a time picks a moment.
 - `--seed` fixes the tournament and `--level` fixes the division.
 
+## Players
+```bash
+.venv/bin/python engine/league-cards/tools/generate_kit.py   # redraw kit.png and kit_mask.png
+```
+- The model and its clips (Kenney's Animated Characters, CC0) are committed in `assets/players/`.
+- Change the kit in `generate_kit.py` and regenerate; never edit the PNGs by hand.
+
 ## A build for the phone
 ```bash
 scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/league-cards.apk

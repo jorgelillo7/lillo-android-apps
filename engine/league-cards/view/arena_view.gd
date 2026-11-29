@@ -5,7 +5,11 @@ extends SubViewportContainer
 
 const C := preload("res://game/catalog.gd")
 const Palette := preload("res://game/palette.gd")
+const Models := preload("res://view/models.gd")
 const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+## The footballers are chibi (a big head): drawn a little taller than the figures to read as big.
+const FOOTBALLER_SCALE := 1.3
+const UI_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 
 signal momentum(share_you: float, share_rival: float)
 signal callout(text: String)
@@ -18,6 +22,7 @@ var shares := [[], []]
 var speed := 1.0
 ## The body colours of [the player's side, the rival's], from Palette.kits().
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
+var kit_materials := {}
 var skipping := false
 
 
@@ -291,41 +296,27 @@ func show_squads(squads: Array, kits_ := []) -> void:
 func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 	var star: bool = u["star"] != ""
 	var height: float = 3.3 if star else [1.8, 2.4, 3.1][u["level"]]
-	var body: Color = kits[view_side]
-	var node := MeshInstance3D.new()
-	# Seen from above the cap is what shows most: the team's colour, a star's gold.
-	node.mesh = LilloFigure.build(height, body, Palette.SKIN, Palette.star_cap(body) if star else body)
-	node.material_override = LilloFigure.material(Palette.INK)
+	var kit: Color = kits[view_side]
+	var node := Node3D.new()
 	node.position = at
 	node.set_meta("type", u["type"])
-	if view_side == 1:
-		node.rotation.y = PI
 	squad_root.add_child(node)
-	var s := height / 2.0
+	var model := Models.footballer(height * FOOTBALLER_SCALE, _kit(view_side, u["type"] == C.GK))
+	if model:
+		# The model looks down +z: the player's side turns to face the rival.
+		model.rotation.y = PI if view_side == 0 else 0.0
+		node.add_child(model)
+		node.set_meta("model", model)
+		var player: AnimationPlayer = model.get_meta("player")
+		player.seek(randf() * player.current_animation_length)
+	else:
+		node.add_child(_figure(u, height, kit, view_side))
 	var type_colour: Color = Palette.TYPE[u["type"]]
-	_disc(0.75 + 0.15 * u["level"], Vector3(0, 0.03, 0), type_colour if not star else Palette.GOLD, node)
-	match u["type"]:
-		C.DEF:
-			_box(Vector3(1.0, 1.2, 0.16) * s, Vector3(0, 0.6 * s, -0.42 * s), type_colour.lightened(0.3), node)
-		C.FWD:
-			var lance := CylinderMesh.new()
-			lance.top_radius = 0.03 * s
-			lance.bottom_radius = 0.08 * s
-			lance.height = 2.4 * s
-			_mesh(lance, Vector3(0.45 * s, 0.9 * s, -0.6 * s), type_colour.lightened(0.4), node).rotation.x = -1.1
-		C.WNG:
-			var bow := TorusMesh.new()
-			bow.inner_radius = 0.42 * s
-			bow.outer_radius = 0.5 * s
-			var b := _mesh(bow, Vector3(0.5 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), node)
-			b.rotation.z = PI / 2
-			b.scale = Vector3(1, 1, 0.5)
-		C.GK:
-			var glove := SphereMesh.new()
-			glove.radius = 0.2 * s
-			glove.height = 0.4 * s
-			for side in [-1.0, 1.0]:
-				_mesh(glove, Vector3(side * 0.55 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), node)
+	var radius: float = (0.75 + 0.15 * u["level"]) * (0.8 if model else 1.0)
+	_disc(radius, Vector3(0, 0.03, 0), type_colour if not star else Palette.GOLD, node)
+	_type_tag(u["type"], node)
+	if star:
+		_crown(height, node)
 	var bar := Node3D.new()
 	bar.name = "Bar"
 	bar.position = Vector3(0, height + 0.35, 0)
@@ -335,11 +326,110 @@ func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 	fill.name = "Fill"
 	bar.visible = false
 	if u.get("injured", false):
+		node.set_meta("down", true)
 		node.rotation.z = PI / 2
 		node.position.y = 0.45
-		_box(Vector3(0.9, 0.25, 0.25), Vector3(0, height * 0.5, 0.6), Color("e23b3b"), node)
-		_box(Vector3(0.25, 0.9, 0.25), Vector3(0, height * 0.5, 0.6), Color("e23b3b"), node)
+		_box(Vector3(0.9, 0.25, 0.25), Vector3(0, 0.9, 0.6), Color("e23b3b"), node)
+		_box(Vector3(0.25, 0.9, 0.25), Vector3(0, 0.9, 0.6), Color("e23b3b"), node)
 	return node
+
+
+## The kit of view side `side`: shirt in the team's colour, darker shorts; the keeper wears the
+## team's other tone, as keepers do. One material per side and role, reused by every unit.
+func _kit(side: int, keeper: bool) -> Material:
+	var key := [side, keeper, kits[side]]
+	if not kit_materials.has(key):
+		var colour: Color = kits[side]
+		var light := colour.get_luminance() > 0.45
+		var shirt: Color = (colour.darkened(0.55) if light else colour.lightened(0.55)) if keeper else colour
+		var shorts: Color = shirt.darkened(0.45) if shirt.get_luminance() > 0.3 else shirt.lightened(0.6)
+		kit_materials[key] = Models.kit(shirt, shorts, shirt)
+	return kit_materials[key]
+
+
+## The type's short name lying on the grass on the camera's side of the unit, so type never rests
+## on colour alone.
+func _type_tag(type: String, node: Node3D) -> void:
+	var tag := Label3D.new()
+	tag.text = UI_SHORT[type]
+	tag.font = UI_FONT
+	tag.font_size = 72
+	tag.pixel_size = 0.007
+	tag.outline_size = 18
+	tag.outline_modulate = Palette.INK
+	tag.modulate = Palette.TYPE[type].lightened(0.35)
+	tag.rotation.x = -PI / 2
+	tag.position = Vector3(0, 0.07, 1.05)
+	node.add_child(tag)
+
+
+## A star's gold crown, floating over its head.
+func _crown(height: float, node: Node3D) -> void:
+	var crown := CylinderMesh.new()
+	crown.top_radius = 0.32
+	crown.bottom_radius = 0.24
+	crown.height = 0.28
+	var mesh := _mesh(crown, Vector3(0, height + 0.05, 0), Palette.GOLD, node)
+	_glow(mesh, 0.5)
+
+
+## The cartoon figure with its type's prop, when the models are not there.
+func _figure(u: Dictionary, height: float, kit: Color, view_side: int) -> MeshInstance3D:
+	var star: bool = u["star"] != ""
+	var figure := MeshInstance3D.new()
+	# Seen from above the cap is what shows most: the team's colour, a star's gold.
+	figure.mesh = LilloFigure.build(height, kit, Palette.SKIN, Palette.star_cap(kit) if star else kit)
+	figure.material_override = LilloFigure.material(Palette.INK)
+	if view_side == 1:
+		figure.rotation.y = PI
+	var s := height / 2.0
+	var type_colour: Color = Palette.TYPE[u["type"]]
+	match u["type"]:
+		C.DEF:
+			_box(Vector3(1.0, 1.2, 0.16) * s, Vector3(0, 0.6 * s, -0.42 * s), type_colour.lightened(0.3), figure)
+		C.FWD:
+			var lance := CylinderMesh.new()
+			lance.top_radius = 0.03 * s
+			lance.bottom_radius = 0.08 * s
+			lance.height = 2.4 * s
+			_mesh(lance, Vector3(0.45 * s, 0.9 * s, -0.6 * s), type_colour.lightened(0.4), figure).rotation.x = -1.1
+		C.WNG:
+			var bow := TorusMesh.new()
+			bow.inner_radius = 0.42 * s
+			bow.outer_radius = 0.5 * s
+			var b := _mesh(bow, Vector3(0.5 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), figure)
+			b.rotation.z = PI / 2
+			b.scale = Vector3(1, 1, 0.5)
+		C.GK:
+			var glove := SphereMesh.new()
+			glove.radius = 0.2 * s
+			glove.height = 0.4 * s
+			for side in [-1.0, 1.0]:
+				_mesh(glove, Vector3(side * 0.55 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), figure)
+	return figure
+
+
+## Plays `clip` ("idle", "run", "jump") on a footballer for `seconds` (0: once through), then back to
+## idle; nothing for a figure.
+func _play(node: Node3D, clip: String, seconds := 0.0) -> void:
+	if not node.has_meta("model"):
+		return
+	var player: AnimationPlayer = node.get_meta("model").get_meta("player")
+	player.speed_scale = speed
+	player.play(clip, 0.12)
+	if seconds <= 0.0:
+		player.queue("idle")
+		return
+	get_tree().create_timer(seconds / speed).timeout.connect(func() -> void:
+		if is_instance_valid(player) and player.current_animation == clip:
+			player.play("idle", 0.2))
+
+
+## Every standing unit of view side `side` cheers.
+func cheer(side: int) -> void:
+	for node in nodes[side]:
+		if not node.get_meta("down", false):
+			_play(node, "jump")
 
 
 ## Plays `result` (Arena.simulate between [player, rival] with the player as `me`).
@@ -348,10 +438,11 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 	var share := [shares[0], shares[1]] if me == 0 else [shares[1], shares[0]]
 	for side in 2:
 		for node in view[side]:
-			if node.rotation.z != 0.0:
+			if node.get_meta("down", false):
 				continue
 			node.get_node("Bar").visible = true
 			create_tween().tween_property(node, "position:z", node.position.z - signf(node.position.z) * 1.6, 0.8 / speed)
+			_play(node, "run", 0.8)
 	if not skipping:
 		await get_tree().create_timer(0.85 / speed).timeout
 	var called := {}
@@ -410,13 +501,15 @@ func _set_bar(node: Node3D, share: float) -> void:
 
 
 func _hit(attacker: Node3D, target: Node3D) -> void:
-	if attacker.get_meta("type") == C.WNG:
+	_play(attacker, "run", 0.35)
+	if attacker.get_meta("type") in [C.WNG, C.GK]:
 		var ball := MeshInstance3D.new()
 		var sphere := SphereMesh.new()
-		sphere.radius = 0.24
-		sphere.height = 0.48
+		sphere.radius = 0.18
+		sphere.height = 0.36
 		ball.mesh = sphere
-		ball.material_override = _flat(Color.WHITE)
+		ball.material_override = _flat(Color.WHITE if attacker.get_meta("type") == C.WNG else Color("a791f5"))
+		_glow(ball, 1.5)
 		world.add_child(ball)
 		ball.position = attacker.position + Vector3(0, 1.0, 0)
 		var tw := create_tween()
@@ -425,12 +518,13 @@ func _hit(attacker: Node3D, target: Node3D) -> void:
 		return
 	var from := attacker.position
 	var tw := create_tween()
-	tw.tween_property(attacker, "position", from.lerp(target.position, 0.35), 0.12 / speed)
-	tw.tween_property(attacker, "position", from, 0.14 / speed)
+	tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.14 / speed)
+	tw.tween_property(attacker, "position", from, 0.16 / speed)
 
 
 func _fall(node: Node3D, animated: bool) -> void:
 	node.get_node("Bar").visible = false
+	node.set_meta("down", true)
 	if animated:
 		var tw := create_tween()
 		tw.tween_property(node, "rotation:z", PI / 2, 0.25 / speed)
@@ -440,14 +534,16 @@ func _fall(node: Node3D, animated: bool) -> void:
 		node.rotation.z = PI / 2
 		node.position.y = 0.3
 		node.scale = Vector3.ONE * 0.6
-	for mesh in node.find_children("*", "MeshInstance3D", true, false) + [node]:
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mesh.transparency = 0.7
 
 
 func _get_up(node: Node3D) -> void:
+	node.set_meta("down", false)
+	node.get_node("Bar").visible = true
 	node.rotation.z = 0
 	node.position.y = 0
 	node.scale = Vector3.ONE
 	node.get_node("Bar").visible = true
-	for mesh in node.find_children("*", "MeshInstance3D", true, false) + [node]:
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mesh.transparency = 0.0

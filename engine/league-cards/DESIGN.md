@@ -41,6 +41,19 @@ and fills behind unoutlined text keep 4.5:1.
 - **During a clash**, each unit has a health bar, and a bar at the bottom shows each side's share of
   health left. A star's ability calls out its name ("¡EL MURO AGUANTA!").
 
+## The players
+Footballers from Kenney's Animated Characters (CC0), committed whole in `assets/players/` with
+their licence: one model with idle, run and jump clips.
+- **The kit** is ours: `tools/generate_kit.py` draws a shirt with short sleeves and a collar,
+  shorts, socks and black boots on Kenney's skater skin (`kit.png`), with a mask (`kit_mask.png`)
+  that `view/kit.gdshader` fills with the team's colours. Shirt and socks take the kit colour, the
+  shorts a darker or lighter tone of it. The keeper wears the team's other tone, as keepers do.
+- **Type** shows on the coloured disc and on its short name (DEF, DEL, EXT, POR) lying on the
+  grass, so it never rests on colour alone.
+- **Moves:** idle, a run to their places and on every attack, a jump to celebrate an asalto won;
+  they lie down when they fall or are injured. A star also wears a floating gold crown.
+- Without the model the arena draws the `LilloFigure` figures with props.
+
 ## The stadium
 A stadium at night, built from the engine's shapes (no bought models):
 - four tiers of stands all round, full of fans in the eight teams' colours;
@@ -82,6 +95,6 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
   - in the jornada, the code to copy.
 
 ## Still placeholder
-- The figures are `LilloFigure` with simple props; the stadium is boxes, cylinders and Label3D.
+- The fans are `LilloFigure`; the stadium is boxes, cylinders and Label3D.
 - There is no icon, no sound and no Gemini art (`tasks.md` § 3).
 - Portrait only.
