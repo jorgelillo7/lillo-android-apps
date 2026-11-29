@@ -63,6 +63,15 @@ scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/
   version on a phone; without the file it is signed with the debug key and Android refuses it as
   an update.
 
+## Smoke test (before every upload)
+```bash
+scripts/emulator.sh start
+engine/league-cards/tools/smoke_test.sh          # exports the release APK, plays it, PASSED/FAILED
+```
+- It installs clean, picks Rubén, opens a tournament and plays two asaltos; it fails on a crash, the
+  process gone or any error Godot logs. Taps go by screen position (1080x2424, Pixel_9_API_37):
+  when a screen moves, update them from its screenshots in `build/smoke-test/league-cards/`.
+
 ## Release
 ```bash
 scripts/engine-release.sh engine/league-cards --listing      # from a clean master: internal testing

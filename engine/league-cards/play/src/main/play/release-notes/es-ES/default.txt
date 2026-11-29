@@ -1,4 +1,7 @@
-2.0.1
-- Sonido nuevo, mucho más suave y sin el ruido del público (se apaga desde el inicio)
-- Las filas, como en el fútbol: delanteros arriba, luego extremos, defensas y portero
-- El tipo de cada jugador, encima de su cabeza
+Llega El Gran Llorón 😭 un juego nuevo para la liga
+- Torneo de los ocho: ficha, fusiona, blinda y clausula
+- Choques en un estadio de noche, cada equipo con sus colores
+- Cada mánager con su poder, de Tercera a Champions
+- La jornada de la semana para compartir en el grupo
+- Sonido suave (se apaga desde el inicio) y la versión en el inicio
+Todos empiezan de cero.

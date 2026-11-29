@@ -91,33 +91,3 @@ func test_the_jornada_is_the_iso_week_and_one_official_run() -> void:
 	Progress.add_jornada_code(p, 202649, "manu", "x")
 	assert_true(Progress.played_jornada(p, 202649, "manu"))
 
-
-func test_a_1x_save_keeps_its_record_and_drops_the_season() -> void:
-	const Legacy := preload("res://game/legacy.gd")
-	var bytes := FileAccess.get_file_as_bytes("res://tests/fixtures/league-1x.preferences_pb")
-	var legacy := Legacy.record(bytes)
-	assert_eq(legacy["seasons"], 3)
-	assert_eq(legacy["titles"], 1)
-	assert_eq(legacy["best"], 2)
-	assert_true(legacy["dropped"], "a season was under way")
-	var p := Progress.fresh()
-	Progress.absorb_1x(p, legacy)
-	assert_eq(p["legacy"]["seasons"], 3)
-	assert_eq(p["legacy"]["titles"], 1)
-	assert_true(p["legacy_notice"], "the home says once that the season under way did not carry over")
-	assert_true(p["legacy_checked"])
-	assert_eq(p["level"], 1, "2.0 progress starts afresh")
-
-
-func test_an_unreadable_1x_save_is_left_alone() -> void:
-	const Legacy := preload("res://game/legacy.gd")
-	var path := "res://tests/fixtures/league-1x-corrupt.preferences_pb"
-	var before := FileAccess.get_file_as_bytes(path)
-	assert_eq(Legacy.record(before), {})
-	assert_eq(Legacy.record(PackedByteArray()), {})
-	var p := Progress.fresh()
-	Progress.absorb_1x(p, Legacy.record(before))
-	assert_eq(p["legacy"], {})
-	assert_false(p["legacy_notice"])
-	assert_true(p["legacy_checked"], "it is not tried again on every start")
-	assert_eq(FileAccess.get_file_as_bytes(path), before, "the file is only read")
