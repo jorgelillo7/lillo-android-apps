@@ -7,7 +7,8 @@ const C := preload("res://game/catalog.gd")
 
 static func fresh() -> Dictionary:
 	return {"identity": "", "level": 1, "played": 0, "titles": 0, "llorones": 0, "tutorial_done": false,
-		"knocked_out_by": {}, "finals_won_against": {}, "endings": {}, "jornada": {"week": 0, "codes": {}}}
+		"knocked_out_by": {}, "finals_won_against": {}, "endings": {}, "jornada": {"week": 0, "codes": {}},
+		"legacy": {}, "legacy_checked": false, "legacy_notice": false}
 
 
 ## Folds a finished tournament in: the division climbs with a title and drops with the Gran Llorón.
@@ -25,6 +26,17 @@ static func record(p: Dictionary, result: String, nemesis: String, final_rival: 
 		p["level"] = maxi(p["level"] - 1, 1)
 	if nemesis != "":
 		p["knocked_out_by"][nemesis] = p["knocked_out_by"].get(nemesis, 0) + 1
+
+
+## Folds in the 1.x record (Legacy.record) once: seasons, titles, best position and endings seen
+## are kept to show on the home; a season under way is dropped, with a notice shown once.
+static func absorb_1x(p: Dictionary, legacy: Dictionary) -> void:
+	p["legacy_checked"] = true
+	if legacy.is_empty():
+		return
+	p["legacy"] = {"seasons": legacy["seasons"], "titles": legacy["titles"], "best": legacy["best"],
+		"endings": legacy["endings"]}
+	p["legacy_notice"] = legacy["dropped"]
 
 
 static func division(p: Dictionary) -> String:

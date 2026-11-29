@@ -58,7 +58,17 @@ scripts/engine-shot.sh --store engine/league-cards out/fight.png 6 -- --demo --s
 ```bash
 scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/league-cards.apk
 ```
-- The build is signed with the debug key.
-- It installs beside the Play app (package `…leaguecards.maqueta`).
+- The build is the Play app (`com.jorgelillo.leaguecards`), signed with the upload key from
+  `keystore.properties` (git-ignored; the same key as the Compose app). It installs over the Play
+  version on a phone; without the file it is signed with the debug key and Android refuses it as
+  an update.
+
+## Release
+```bash
+scripts/engine-release.sh engine/league-cards --track production --listing   # from a clean master
+```
+- Bump `version/code` and `version/name` in `export_presets.cfg` (and `config/version` in
+  `project.godot`), write `play/src/main/play/release-notes/{es-ES,en-US}/default.txt` and add a row
+  to `release-notes.md`.
 - It runs on the slim engine once `export/template-release.apk` exists. Build it with
   `scripts/engine-template.sh`, or copy Summandos' build: the profile is the same.

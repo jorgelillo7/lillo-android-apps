@@ -33,11 +33,10 @@ Reading the 1.x save (`design.md` § 11) SHALL keep seasons played, titles and t
 and SHALL drop a season under way, saying so once on the home. A 1.x file that cannot be read
 SHALL be left untouched.
 
-The app is live: an update must never wipe what a player collected. Not built in the prototype;
-it is part of the release task.
+The app is live: an update must never wipe what a player collected.
 
 #### Scenario: migration
-- **WHEN** a 1.x save (a fixture copied from a real 1.8 install) is read **THEN** the record is kept, the season under way is dropped, and the notice shows once
+- **WHEN** a 1.x save (`tests/fixtures/`, the JSON 1.x's `StoredStateTest` pins in a DataStore file) is read **THEN** the record is kept, the season under way is dropped, and the notice shows once
 - **WHEN** the 1.x file is corrupt **THEN** it is not changed and the game starts with an empty record
 - *Verifies:* `test_a_1x_save_keeps_its_record_and_drops_the_season`,
   `test_an_unreadable_1x_save_is_left_alone`

@@ -70,3 +70,4 @@ include(":apps:stadium-events:baselineprofile")
 
 // Sumandos: suma y dispara (Godot game in engine/; this module only publishes it)
 include(":engine:summandos:play")
+include(":engine:league-cards:play")

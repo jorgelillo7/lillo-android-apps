@@ -26,7 +26,7 @@ shared Compose code in `core/`, plus games built with Godot in `engine/` (shared
 | `stadium-events` | `com.jorgelillo.stadiumevents` | [`answer`](specs/stadium-events/answer/spec.md), [`feed-and-reminders`](specs/stadium-events/feed-and-reminders/spec.md) |
 | `slipper` | `com.jorgelillo.slipper` | [`run`](specs/slipper/run/spec.md), [`challenges-and-progress`](specs/slipper/challenges-and-progress/spec.md) |
 | `summandos` (engine, Godot) | `com.jorgelillo.summandos` | [`levels`](specs/summandos/levels/spec.md), [`run`](specs/summandos/run/spec.md), [`bosses-and-weapons`](specs/summandos/bosses-and-weapons/spec.md), [`progress-and-look`](specs/summandos/progress-and-look/spec.md) |
-| `league-cards` 2.0 (engine, Godot; prototype) | `com.jorgelillo.leaguecards` at release | in [`changes/league-cards-gran-lloron`](changes/league-cards-gran-lloron/proposal.md): `tournament`, `rivals`, `trophies` |
+| `league-cards` 2.0 (engine, Godot; on Play) | `com.jorgelillo.leaguecards` | in [`changes/league-cards-gran-lloron`](changes/league-cards-gran-lloron/proposal.md): `tournament`, `rivals`, `trophies` |
 | `engine-core` (shared Godot addon) | — | [`maths`](specs/engine-core/maths/spec.md), [`shared-pieces`](specs/engine-core/shared-pieces/spec.md) |
 | `core` | — | [`platform`](specs/core/platform/spec.md), [`sharelink`](specs/core/sharelink/spec.md), [`designsystem`](specs/core/designsystem/spec.md), [`reminders`](specs/core/reminders/spec.md) |
 
