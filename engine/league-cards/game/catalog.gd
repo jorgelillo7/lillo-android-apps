@@ -129,10 +129,10 @@ const ENDING_TEXT := {
 
 ## Rival skill (0 random, 1 sharp) by round, at division 1; each division adds LEVEL_STEP.
 const SKILL_BY_ROUND := [0.0, 0.05, 0.15]
-const LEVEL_STEP := 0.15
+const LEVEL_STEP := 0.1
 const DIVISIONS := ["Tercera", "Segunda B", "Segunda", "Primera", "Champions"]
-## From division 3 rivals start richer; from 4 they pay clauses more; at 5 it is Semana Santa.
-const RICH_FROM := 3
+## From division 4 rivals start richer and pay clauses more; at 5 it is Semana Santa.
+const RICH_FROM := 4
 const RICH_BONUS := 10
 const CLAUSE_RATE_BY_LEVEL := [1.0, 1.0, 1.0, 1.5, 2.0]
 ## The weekly jornada is the same for everyone: same seed, this division.

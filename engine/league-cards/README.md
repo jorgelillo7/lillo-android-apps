@@ -31,7 +31,7 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 - **The economy:**
   - 20 M to start;
   - income that grows with each asalto (15, 18, 21… up to 30);
-  - +20 M after losing an asalto;
+  - +8 M after losing an asalto;
   - interest of 1 M per 10 M saved, at most 3;
   - a clausulazo's money reaches the victim at their next shop.
 - **Seven-a-side squads:** a keeper and six players. There are three field types in a triangle
@@ -44,7 +44,7 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
   except the last-minute one, who shops after you.
 - **Difficulty:** five divisions (Tercera to Champions) that adapt by themselves. A title moves you
   up, the Gran Llorón title moves you down. Rivals get sharper by round and by division, and from
-  Segunda they start richer and pay clauses more readily.
+  Primera they start richer and pay clauses more readily.
 - **The group:** a chronicle front page that mocks the Gran Llorón, shared to WhatsApp as text.
 - **The weekly jornada** is the same for everyone: same seed, Segunda. It gives a code to paste
   into the group. Pasting a friend's code builds the jornada's table and brings their real squads

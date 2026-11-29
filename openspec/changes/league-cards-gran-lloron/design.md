@@ -87,7 +87,7 @@ bracket, whoever they are.
   - winger (double): shoots twice;
   - keeper (saves): gets up twice at full strength.
 
-  Value 19–30 M, multiplier 1.6–2.2, clause 1.7× value. There is no fichaje estelar: stars turn
+  Value 19–30 M, multiplier 1.6–2.2, clause 2× value. There is no fichaje estelar: stars turn
   up in the shop (6% a slot).
 
 ## 4. The market
@@ -104,7 +104,7 @@ bracket, whoever they are.
 - **Economy:**
   - 20 M to start;
   - income per asalto played of 15 M, +3 each time, at most 30;
-  - +20 M after a lost asalto;
+  - +8 M after a lost asalto (it was 20 M, and losing the first asalto on purpose won 65% of tournaments);
   - interest of 1 M per 10 M saved, at most 3.
 - **Order:** every rival shops before the player, so the player sees the line-up they will face
   and can counter it. The last-minute managers shop after the player (§ 8).
@@ -151,7 +151,7 @@ no name, art, units or screens.
   (`test_the_counter_tip_answers_the_biggest_type_only_when_it_is_safe`).
 - **Surprise:** clausulazos, including late ones; lillogafe's injuries; "se abrió la veda"; the
   stars' abilities.
-- **Comebacks:** the repesca, the +20 M after a loss, and interest for whoever saves for a
+- **Comebacks:** the repesca, the +8 M after a loss, and interest for whoever saves for a
   buyout. The rates are in § 13.
 - **To collect and come back for:**
   - a division to climb;
@@ -293,36 +293,40 @@ a set skill:
 - **one type only**;
 - **passive**: never buys.
 
-Champion rate by division:
+Champion rate by division (200 tournaments a row):
 
-| Strategy | Tercera | Segunda | Champions | Gran Llorón in Tercera |
-|---|---|---|---|---|
-| Passive | 0% | 0% | 0% | 100% |
-| Random | 8% | 6% | 5% | 2% |
-| Novice | 14% | 6% | 3% | 3% |
-| Normal | 30% | 18% | 15% | 0% |
-| Careful | 37% | 22% | 20% | 0% |
-| Always buys out | 42% | 35% | 31% | 0% |
-| Star hunter | 14% | 1% | 0% | 2% |
-| Only defenders | 6% | 0% | 0% | 12% |
-| Only forwards | 26% | 8% | 6% | 1% |
-| Only wingers | 39% | 17% | 15% | 0% |
+| Strategy | Tercera | Segunda B | Segunda | Primera | Champions |
+|---|---|---|---|---|---|
+| Passive | 0% (Gran Llorón 100%) | 0% | 0% | 0% | 0% |
+| Random | 19% | 16% | 14% | 2% | 3% |
+| Novice | 21% | 20% | 13% | 3% | 3% |
+| Normal | 44% | 43% | 35% | 13% | 9% |
+| Careful | 48% | 58% | 48% | 18% | 14% |
+| Always buys out | 60% | 58% | 50% | 18% | 14% |
+| Loses the first asalto on purpose | 35% | 37% | — | — | 4% |
+| Star hunter (rerolls for stars) | 12% | — | — | — | — |
+| Only wingers | 38% | 33% | — | — | 7% |
+| Only defenders | 2% | — | — | — | — |
 
 What the table shows:
-- **Playing well pays,** in every division (random < novice < normal < careful), and the
-  divisions bite: careful goes 37% → 22% → 20%.
-- **Clausulazos are the strongest play.** That is on purpose, since they are the game's joke, and
-  a shield is the answer.
-- **Hunting stars with rerolls loses.** Stars are a bonus, not a plan.
-- **One type is a plan,** but no single type beats a careful mixed squad by much, and defenders
-  alone lose.
-- **The passive player is always el Gran Llorón,** as the final del llanto intends.
+- **Playing well pays,** in every division.
+- **Three steps:**
+  - Tercera to Segunda is where a newcomer learns: a careful player wins about half, and the
+    quarter-final is lost 10–16% of the time.
+  - Primera and Champions are the elite: rivals start 10 M richer and pay clauses more readily.
+  - The weekly jornada is played in Segunda.
+- **Losing on purpose no longer pays.** With +20 M after a lost asalto it won 65% of
+  tournaments; with +8 M it is below playing normally.
+- **Clausulazos lead in the lower divisions,** where skill-0 rivals never shield, and match
+  careful play from Primera up. That is on purpose, since they are the game's joke.
+- **Hunting stars with rerolls loses,** and so does one type only.
 - **Duels:**
-  - a lost first asalto is turned round 35–51% of the time (more in higher divisions);
-  - the first asalto's winner wins 62–82% of duels;
-  - about 6 asaltos a tournament for the player, about 8 ticks an asalto.
-- **Rivals:** no rival wins more than about a quarter of the tournaments (see the last run in
-  OPERATIONS); excelLucen, the speculator, is the weakest.
+  - a lost first asalto is turned round 30–58% of the time;
+  - the first asalto's winner wins 70–80% of duels;
+  - about 6 asaltos a tournament for the player, about 8 ticks an asalto. With the walk-up and
+    banners, a tournament takes 6–8 minutes.
+- **Rivals:** every rival wins 7–16% of the tournaments, and Nostrajavi up to 22% in Champions.
+  lillogafe is the weakest (his own jinx); in Tercera excelLucen is.
 
 **Why the numbers moved from the first prototype:**
 - The XI became fútbol 7, so a choice weighs.
@@ -330,6 +334,8 @@ What the table shows:
 - Rivals shop before the player, so countering is possible.
 - Fusion refills with canteranos and multiplies by 2.6, so it never weakens a squad.
 - Stars came down to 1.6–2.2×.
+- After the second review: +8 M after a lost asalto, clauses at 2× value, a gentler step between
+  divisions, and the richer rivals moved to Primera.
 - Forwards lost a little toughness, and defenders gained some.
 
 The 40-tournament check that careful beats random and passive never wins is a GUT test
