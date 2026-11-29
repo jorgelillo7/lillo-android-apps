@@ -27,6 +27,7 @@ LOCALES = {
             "03-draw": ("Repesca y final del llanto:", "el que más pierde, llora"),
             "04-who": ("Elige tu silla", "cada mánager con su poder"),
             "05-home": ("De Tercera a Champions", "la dificultad se adapta sola"),
+            "06-clash": ("Cada equipo, sus colores", "y cada mánager, su poder"),
         },
     },
     "en-US": {
@@ -38,6 +39,7 @@ LOCALES = {
             "03-draw": ("A repechage and a crying final:", "whoever loses most, weeps"),
             "04-who": ("Pick your seat", "each manager with a power"),
             "05-home": ("From Tercera to Champions", "it gets harder as you win"),
+            "06-clash": ("Every team in its colours", "every manager with a power"),
         },
     },
 }
@@ -53,4 +55,5 @@ STYLE = Style(
 
 
 if __name__ == "__main__":
-    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings")
+    # Different shots for 7" and 10" tablets: Play's web page shows both sets in one carousel.
+    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings", split_tablets=True)

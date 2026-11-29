@@ -19,9 +19,13 @@ tab=$game/store/raw-tablet/es-ES
 mkdir -p "$tab"
 shot() { scripts/engine-shot.sh "$@" >/dev/null; }
 # Upright on tablets too (the game is locked to portrait): 1600x2560.
+# Six shots, dealt out by generate_store_assets.py: odd ones to 10", even ones to 7".
 shot --tablet-portrait $game "$tab/01-shop.png" 1.8 -- --demo --seed=3 --me=ruben
 shot --tablet-portrait $game "$tab/02-clash.png" 6.0 -- --demo --seed=3 --me=ruben
+shot --tablet-portrait $game "$tab/03-draw.png" 0.9 -- --demo --seed=7 --me=gafe
 shot --tablet-portrait $game "$tab/04-who.png" 1.5 -- --screen=who
+shot --tablet-portrait $game "$tab/05-home.png" 1.5 -- --me=javi
+shot --tablet-portrait $game "$tab/06-clash.png" 6.5 -- --demo --seed=11 --me=lucen
 for kind in raw raw-tablet; do
   rm -rf "$game/store/$kind/en-US"
   cp -R "$game/store/$kind/es-ES" "$game/store/$kind/en-US"
