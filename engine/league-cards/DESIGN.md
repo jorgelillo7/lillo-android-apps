@@ -50,8 +50,12 @@ their licence: one model with idle, run and jump clips.
   shorts a darker or lighter tone of it. The keeper wears the team's other tone, as keepers do.
 - **Type** shows on the coloured disc and on its short name (DEF, DEL, EXT, POR) lying on the
   grass, so it never rests on colour alone.
-- **Moves:** idle, a run to their places and on every attack, a jump to celebrate an asalto won;
-  they lie down when they fall or are injured. A star also wears a floating gold crown.
+- **Moves:** idle, a run to their places, a jump to celebrate an asalto won; they lie down when
+  they fall or are injured. A star also wears a floating gold crown.
+- **Attacks are kicks:** the pack has no kick, so `view/models.gd` builds one on the idle pose
+  (thigh back with the knee bent, then through and up), checked by `test_footballer.gd`. Every
+  attack kicks a football (`ball.png`) at the target: defenders and forwards step in and drive it
+  low, wingers and keepers lob it from where they stand.
 - Without the model the arena draws the `LilloFigure` figures with props.
 
 ## The stadium
@@ -63,9 +67,32 @@ A stadium at night, built from the engine's shapes (no bought models):
   the far goal;
 - the royal box with the crying cup and the reporter, in the far stand.
 
+## Interface colours
+Colour only where it means something, as the repo's guide asks (`docs/design.md`):
+- **brand** orange `e0662f`: the screen's one main action (Torneo, Al mercado, ¡A la arena!,
+  Compartir);
+- **secondary** `3d3756`: every other button, one tone for all;
+- **text** white, **muted** `c9c4d8` for secondary lines;
+- **gold** `ffc83d`: stars, money, trophies, the division and the friends' quotes;
+- **danger** red `d9443b`: clausulazos, injuries, the veda, losses and hearts;
+- **reporter** lilac `a791f5`: whatever the reporter says (his tip, his chronicle);
+- the four **type** colours and the eight **team** colours, as above.
+
+Button labels are white with a dark outline (the engine games' look), which reads on every fill.
+
 ## Type
 Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are in
-`lillo_core/fonts/`, shared with Summandos.
+`lillo_core/fonts/`, shared with Summandos. One scale, in `view/ui.gd`:
+
+| Use | Font | Size |
+|---|---|---|
+| Screen titles (EL GRAN LLORÓN, ¡VICTORIA!) | Luckiest Guy | 64 |
+| Round names, results | Luckiest Guy | 44 |
+| Names on plates, money, the division | Luckiest Guy | 28 |
+| Small titles (tags, chips) | Luckiest Guy | 20 |
+| Text | Fredoka | 22 |
+| Secondary text | Fredoka | 17 |
+| Buttons | Fredoka | 20, the main one 30 |
 
 ## Screens
 - **Home:** division, titles, Grandes Llorones, finals won against each friend, and the nemesis

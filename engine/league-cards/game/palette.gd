@@ -15,11 +15,15 @@ const STONE_DARK := Color("7d6a4c")
 const SKIN := Color("f2c79b")
 const GOLD := Color("ffc83d")
 const CREAM := Color("f4f1ea")
-const MINT := Color("5fd8bc")
 const DANGER := Color("d9443b")
-## Buttons that belong to nobody's team, and the colour of losing.
-const ACTION := Color("2f7fe0")
-const LOSS := Color("c8466f")
+## The interface, kept to a few colours that each mean something: one brand colour for the
+## screen's main action, one neutral tone for every other button, light text with a muted tone
+## for secondary lines, gold for stars, money, trophies and highlights, the danger red for
+## clausulazos and losses, and the reporter's lilac for whatever he says.
+const BRAND := Color("e0662f")
+const SECONDARY := Color("3d3756")
+const MUTED := Color("c9c4d8")
+const REPORTER := Color("a791f5")
 
 ## Each seat's colours, from the deck's characters: the home kit is the deck colour (Manu's a touch
 ## lighter to stand out on the pitch); the away kit is a dark tone of it, worn by the rival when both

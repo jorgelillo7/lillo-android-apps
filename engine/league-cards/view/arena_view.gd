@@ -23,6 +23,7 @@ var speed := 1.0
 ## The body colours of [the player's side, the rival's], from Palette.kits().
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var kit_materials := {}
+var ball_material: StandardMaterial3D
 var skipping := false
 
 
@@ -60,6 +61,9 @@ func _ready() -> void:
 	camera.position = Vector3(0, 24, 12.0)
 	world.add_child(camera)
 	camera.look_at(Vector3(0, 0, 2.6))
+	ball_material = _flat(Color.WHITE)
+	if ResourceLoader.exists("res://assets/players/ball.png"):
+		ball_material.albedo_texture = load("res://assets/players/ball.png")
 	_pitch()
 	_stands()
 	_royal_box()
@@ -500,26 +504,40 @@ func _set_bar(node: Node3D, share: float) -> void:
 	fill.material_override.albedo_color = Color("5fd86b") if share > 0.4 else Color("f2b134") if share > 0.2 else Color("e23b3b")
 
 
+## The attacker kicks a ball at the target: defenders and forwards step in and drive it low,
+## wingers and keepers lob it from where they stand.
 func _hit(attacker: Node3D, target: Node3D) -> void:
-	_play(attacker, "run", 0.35)
-	if attacker.get_meta("type") in [C.WNG, C.GK]:
-		var ball := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.18
-		sphere.height = 0.36
-		ball.mesh = sphere
-		ball.material_override = _flat(Color.WHITE if attacker.get_meta("type") == C.WNG else Color("a791f5"))
-		_glow(ball, 1.5)
-		world.add_child(ball)
-		ball.position = attacker.position + Vector3(0, 1.0, 0)
-		var tw := create_tween()
-		tw.tween_property(ball, "position", target.position + Vector3(0, 1.0, 0), 0.25 / speed)
-		tw.tween_callback(ball.queue_free)
-		return
+	var close: bool = attacker.get_meta("type") in [C.DEF, C.FWD]
 	var from := attacker.position
 	var tw := create_tween()
-	tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.14 / speed)
-	tw.tween_property(attacker, "position", from, 0.16 / speed)
+	if close:
+		tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.12 / speed)
+	tw.tween_callback(func() -> void: _play(attacker, "kick"))
+	tw.tween_interval(Models.KICK_CONTACT / speed)
+	tw.tween_callback(func() -> void: _shoot(attacker, target, not close))
+	if close:
+		tw.tween_property(attacker, "position", from, 0.16 / speed)
+
+
+## A football from the attacker's feet to the target, in a low drive or a lob.
+func _shoot(attacker: Node3D, target: Node3D, lob: bool) -> void:
+	if not is_instance_valid(attacker) or not is_instance_valid(target):
+		return
+	var ball := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.2
+	sphere.height = 0.4
+	ball.mesh = sphere
+	ball.material_override = ball_material
+	world.add_child(ball)
+	var start := attacker.position + Vector3(0, 0.25, 0)
+	var end := target.position + Vector3(0, 0.6, 0)
+	var seconds := (0.32 if lob else 0.2) / speed
+	var tw := create_tween()
+	tw.tween_method(func(t: float) -> void:
+		ball.position = start.lerp(end, t) + Vector3(0, (2.2 if lob else 0.4) * 4.0 * t * (1.0 - t), 0)
+		ball.rotation.x = -t * 12.0, 0.0, 1.0, seconds)
+	tw.tween_callback(ball.queue_free)
 
 
 func _fall(node: Node3D, animated: bool) -> void:

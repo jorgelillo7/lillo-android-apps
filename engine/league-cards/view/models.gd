@@ -1,6 +1,6 @@
 extends RefCounted
 ## The footballers: Kenney's Animated Characters (CC0, assets/players, committed whole), one model
-## with idle, run and jump clips, dressed in a kit drawn by tools/generate_kit.py and coloured per
+## with idle, run and jump clips, plus a kick built here from the idle, dressed in a kit drawn by tools/generate_kit.py and coloured per
 ## team by kit.gdshader. Null without the model, so the arena falls back to LilloFigure.
 
 const DIR := "res://assets/players/"
@@ -8,6 +8,9 @@ const MODEL := "characterMedium.fbx"
 ## The clip in each animation file, as Godot names it, and the name the game plays it by.
 const CLIPS := {"idle": "Root|Idle", "run": "Root|Run", "jump": "Root|Jump"}
 const KIT_SHADER := preload("res://view/kit.gdshader")
+## How long a kick takes, and when in it the foot meets the ball.
+const KICK_SECONDS := 0.5
+const KICK_CONTACT := 0.3
 
 static var _library: AnimationLibrary
 static var _height := 0.0
@@ -29,7 +32,48 @@ static func library() -> AnimationLibrary:
 		clip.loop_mode = Animation.LOOP_NONE if name == "jump" else Animation.LOOP_LINEAR
 		_library.add_animation(name, clip)
 		scene.free()
+	_library.add_animation("kick", _kick(_library.get_animation("idle")))
 	return _library
+
+
+## A right-foot kick on top of the idle pose: the thigh swings back with the knee bent, then
+## through and up with the leg straight, then home. The swing axis is the one that sends the
+## foot forward (+z, where the model looks), measured on the model's own skeleton.
+static func _kick(idle: Animation) -> Animation:
+	var kick: Animation = idle.duplicate(true)
+	kick.length = KICK_SECONDS
+	kick.loop_mode = Animation.LOOP_NONE
+	var body: Node3D = load(DIR + MODEL).instantiate()
+	var skeleton: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
+	var to_body: Transform3D = (skeleton.get_parent() as Node3D).transform * skeleton.transform
+	var thigh_bone := skeleton.find_bone("RightUpLeg")
+	var foot_bone := skeleton.find_bone("RightFoot")
+	var thigh_path := NodePath("Root/Skeleton3D:RightUpLeg")
+	var knee_path := NodePath("Root/Skeleton3D:RightLeg")
+	var thigh_track := kick.find_track(thigh_path, Animation.TYPE_ROTATION_3D)
+	var knee_track := kick.find_track(knee_path, Animation.TYPE_ROTATION_3D)
+	var thigh: Quaternion = kick.rotation_track_interpolate(thigh_track, 0.0)
+	var knee: Quaternion = kick.rotation_track_interpolate(knee_track, 0.0)
+	skeleton.set_bone_pose_rotation(thigh_bone, thigh)
+	var rest_z := (to_body * posed(skeleton, foot_bone)).origin.z
+	var axis := Vector3.RIGHT
+	skeleton.set_bone_pose_rotation(thigh_bone, thigh * Quaternion(axis, 0.8))
+	if (to_body * posed(skeleton, foot_bone)).origin.z < rest_z:
+		axis = -axis
+	body.free()
+	for track in [thigh_track, knee_track]:
+		while kick.track_get_key_count(track) > 0:
+			kick.track_remove_key(track, 0)
+	var t := KICK_SECONDS
+	kick.rotation_track_insert_key(thigh_track, 0.0, thigh)
+	kick.rotation_track_insert_key(thigh_track, t * 0.35, thigh * Quaternion(axis, -0.55))
+	kick.rotation_track_insert_key(thigh_track, t * 0.6, thigh * Quaternion(axis, 1.1))
+	kick.rotation_track_insert_key(thigh_track, t, thigh)
+	kick.rotation_track_insert_key(knee_track, 0.0, knee)
+	kick.rotation_track_insert_key(knee_track, t * 0.35, knee * Quaternion(axis, -0.9))
+	kick.rotation_track_insert_key(knee_track, t * 0.6, knee)
+	kick.rotation_track_insert_key(knee_track, t, knee)
+	return kick
 
 
 ## The team's kit on the model's skin: `shirt`, `shorts` and `socks` colours.
@@ -62,6 +106,16 @@ static func footballer(height: float, material: Material) -> Node3D:
 	body.scale = Vector3.ONE * (height / native_height(body))
 	holder.set_meta("player", player)
 	return holder
+
+
+## Where `bone` is in the skeleton's space with its current pose, from its chain of local poses
+## (a skeleton outside the scene tree does not update its global poses).
+static func posed(skeleton: Skeleton3D, bone: int) -> Transform3D:
+	var out := Transform3D.IDENTITY
+	while bone >= 0:
+		out = skeleton.get_bone_pose(bone) * out
+		bone = skeleton.get_bone_parent(bone)
+	return out
 
 
 ## The model's height in its own units, measured once from its bones' rest pose.

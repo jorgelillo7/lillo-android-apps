@@ -7,10 +7,20 @@ const Palette := preload("res://game/palette.gd")
 const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 
+## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
+const TITLE_XL := 64
+const TITLE_L := 44
+const TITLE_M := 28
+const TITLE_S := 20
+const TEXT := 22
+const TEXT_S := 17
+const BUTTON := 20
+const BUTTON_MAIN := 30
+
 const TYPE_NAME := {C.DEF: "DEFENSA", C.FWD: "DELANTERO", C.WNG: "EXTREMO", C.GK: "PORTERO"}
 const TYPE_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 const TYPE_PLURAL := {C.DEF: "defensas", C.FWD: "delanteros", C.WNG: "extremos", C.GK: "porteros"}
-const TYPE_ROLE := {C.DEF: "escudo\nfrena DEL", C.FWD: "lanza\narrolla EXT", C.WNG: "arco\ndesborda DEF", C.GK: "guantes\nse levanta"}
+const TYPE_ROLE := {C.DEF: "frena\na los DEL", C.FWD: "arrolla\na los EXT", C.WNG: "desborda\na los DEF", C.GK: "se levanta\nuna vez"}
 const ABILITY_NAME := {C.DEF: "aguanta 4 golpes", C.FWD: "arrolla a 3", C.WNG: "tira dos veces", C.GK: "se levanta 2 veces"}
 
 
@@ -28,7 +38,7 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	return l
 
 
-static func button(text: String, fill: Color, action: Callable, size := 22, height := 72.0, enabled := true) -> Button:
+static func button(text: String, fill: Color, action: Callable, size := BUTTON, height := 72.0, enabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_override("font", BODY_FONT)
@@ -66,12 +76,12 @@ static func triangle() -> Control:
 	row.add_theme_constant_override("separation", 6)
 	for t in [C.DEF, C.FWD, C.WNG, C.DEF]:
 		if row.get_child_count() > 0:
-			row.add_child(label("›", true, 22, Color.WHITE, true, false))
+			row.add_child(label("›", true, TITLE_S, Color.WHITE, true, false))
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", LilloTheme.box(Palette.TYPE[t], Palette.TYPE[t].darkened(0.4), false, 10))
-		chip.add_child(label(" %s " % TYPE_SHORT[t], true, 18, Color.WHITE, true, false))
+		chip.add_child(label(" %s " % TYPE_SHORT[t], true, TITLE_S, Color.WHITE, true, false))
 		row.add_child(chip)
-	row.add_child(label("  ·  3 iguales = fusión", false, 18, Color.WHITE, true, false))
+	row.add_child(label("  ·  3 iguales = fusión", false, TEXT_S, Palette.MUTED, true, false))
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
 
@@ -80,7 +90,7 @@ class Heart extends Control:
 	var full := true
 
 	func _draw() -> void:
-		var c := Color("f15c6d") if full else Color(0.2, 0.18, 0.28)
+		var c := Palette.DANGER if full else Color(0.2, 0.18, 0.28)
 		var w := size.x
 		var h := size.y
 		draw_circle(Vector2(w * 0.3, h * 0.35), w * 0.24, c)

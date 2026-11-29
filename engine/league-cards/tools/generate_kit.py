@@ -2,7 +2,8 @@
 """Draws the footballers' kit on Kenney's skater skin (assets/players/skaterMaleA.png, CC0).
 
 Writes assets/players/kit.png (the skin with the kit in light grey, shaded) and kit_mask.png (red
-shirt, green shorts, blue socks), which view/kit.gdshader colours per team. Regions are the
+shirt, green shorts, blue socks), which view/kit.gdshader colours per team, and ball.png (a white
+football with black patches, wrapped round a sphere). Regions are the
 model's UV layout: head top left, torso in the middle of the lower half, an arm on each side of
 it (shoulder next to the torso), legs bottom right (hip at the top), boots right of the head.
 
@@ -60,6 +61,15 @@ def main() -> None:
     draw.rectangle(BOOTS, fill=BOOT)
     for y in range(BOOTS[1] + 60, BOOTS[3], 190):
         draw.line((BOOTS[0] + 20, y, BOOTS[2] - 20, y + 40), fill=STRIPE, width=12)
+
+    ball = Image.new("RGB", (256, 128), (245, 245, 245))
+    spots = ImageDraw.Draw(ball)
+    for row, y in enumerate((18, 64, 110)):
+        for k in range(5 if row != 1 else 6):
+            x = (k + (0.5 if row == 1 else 0.0)) * (256 / (5 if row != 1 else 6))
+            r = 13 if row == 1 else 10
+            spots.regular_polygon((x, y, r), 5, fill=(30, 30, 34))
+    ball.save(HERE / "ball.png", optimize=True)
 
     skin.save(HERE / "kit.png", optimize=True)
     mask.save(HERE / "kit_mask.png", optimize=True)
