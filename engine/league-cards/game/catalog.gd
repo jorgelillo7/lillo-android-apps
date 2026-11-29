@@ -102,6 +102,8 @@ const TOC := {
 }
 ## After an arsonist's buyout, every manager's clause chance rises by this much for the asalto.
 const VEDA_BOOST := 0.4
+## The collector's chance to pay a favourite's clause whenever it can.
+const FAVOURITE_BUYOUT := 0.5
 ## A buyout against someone outside your duel is less likely than against your rival.
 const LEAGUE_WIDE := 0.35
 

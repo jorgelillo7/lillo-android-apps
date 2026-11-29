@@ -172,7 +172,7 @@ líder"), with one counter.
 | Speculator | excelLucen | Sells its weakest unit and rebuys every shop; never shields | Its stars are cheap to take |
 | Patient | pabloChanchus | Never buys out; shields everything; saves | A wall of clauses: beat it on the pitch |
 | Last-minute | rubenTodoONada | Shops after you, and goes for the star you just bought or shielded | Buy and shield in the same shop |
-| Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela) | Sell it a favourite |
+| Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela): buys one on sight, and pays its clause half the times it can | Sell it a favourite |
 | Arsonist | lillogafe | Its buyout opens the veda (+40% buyouts for everyone that asalto), and **every star it buys out arrives injured** and sits out until the next round | Let it buy out: it hurts itself |
 
 Tests: `test_rivals.gd` has one per rule.
@@ -214,7 +214,8 @@ On first launch the player picks one of the seven managers or "Invitado". The pi
 | B. A free CC0 character kit, baked with `LilloPoseBaker` into a `LilloAnimatedCrowd`; the stars play the full animation | Medium: pin the model in `models.txt`, bake, repaint in house colours | Real walk, hit and fall poses | A download per build; heavier APK |
 | C. A bought pack | Medium | — | Never in the repo; the release becomes Mac-only, as Summandos' |
 
-Recommended **A**, with **B** for the stars once A plays well. No bought packs.
+The prototype is built with **A** (type discs and props, health bars); **B** for the stars once
+it plays well. No bought packs.
 
 **Generated art (Gemini).** For the arena's backdrop and stands, the house crests and the
 cards' illustrations, `tools/generate_art.py` calls Gemini's image API directly over REST (no
@@ -282,12 +283,54 @@ moves to the engine games).
 
 ## 13. Balance
 
-`tools/balance.gd` plays many tournaments with set strategies:
+`engine/league-cards/tools/balance.gd` plays the player's seat with set strategies against the
+seven, 300 tournaments per strategy and division. Most strategies are the rivals' own shop rule at
+a set skill:
+- **random** (skill 0) and **novice** (0.3);
+- **normal** (0.6) and **careful** (1.0, shields every star);
+- **star hunter**: rerolls for stars;
+- **always buys out** the rival's best star;
+- **one type only**;
+- **passive**: never buys.
 
-- A careful player (shields their best star, buys out when ahead on money, answers the tip) wins
-  at least one tournament in five (chance alone is one in eight) and is el Gran Llorón in fewer
-  than one in twenty.
-- A player who always passes wins fewer than one in sixteen.
-- With the eighth seat played by the careful strategy, no TOC wins more than a quarter.
-- Each TOC's rule shows in the market log over 200 tournaments (§ 8).
-- No asalto lasts more than a set number of ticks.
+Champion rate by division:
+
+| Strategy | Tercera | Segunda | Champions | Gran Llorón in Tercera |
+|---|---|---|---|---|
+| Passive | 0% | 0% | 0% | 100% |
+| Random | 8% | 6% | 5% | 2% |
+| Novice | 14% | 6% | 3% | 3% |
+| Normal | 30% | 18% | 15% | 0% |
+| Careful | 37% | 22% | 20% | 0% |
+| Always buys out | 42% | 35% | 31% | 0% |
+| Star hunter | 14% | 1% | 0% | 2% |
+| Only defenders | 6% | 0% | 0% | 12% |
+| Only forwards | 26% | 8% | 6% | 1% |
+| Only wingers | 39% | 17% | 15% | 0% |
+
+What the table shows:
+- **Playing well pays,** in every division (random < novice < normal < careful), and the
+  divisions bite: careful goes 37% → 22% → 20%.
+- **Clausulazos are the strongest play.** That is on purpose, since they are the game's joke, and
+  a shield is the answer.
+- **Hunting stars with rerolls loses.** Stars are a bonus, not a plan.
+- **One type is a plan,** but no single type beats a careful mixed squad by much, and defenders
+  alone lose.
+- **The passive player is always el Gran Llorón,** as the final del llanto intends.
+- **Duels:**
+  - a lost first asalto is turned round 35–51% of the time (more in higher divisions);
+  - the first asalto's winner wins 62–82% of duels;
+  - about 6 asaltos a tournament for the player, about 8 ticks an asalto.
+- **Rivals:** no rival wins more than about a quarter of the tournaments (see the last run in
+  OPERATIONS); excelLucen, the speculator, is the weakest.
+
+**Why the numbers moved from the first prototype:**
+- The XI became fútbol 7, so a choice weighs.
+- Basic units became unlimited, because the shared pool ran dry by the semis.
+- Rivals shop before the player, so countering is possible.
+- Fusion refills with canteranos and multiplies by 2.6, so it never weakens a squad.
+- Stars came down to 1.6–2.2×.
+- Forwards lost a little toughness, and defenders gained some.
+
+The 40-tournament check that careful beats random and passive never wins is a GUT test
+(`test_balance.gd`); the full table is a tool run, not CI.

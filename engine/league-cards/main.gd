@@ -446,7 +446,9 @@ func _tip_text(rival_id: String, answer: String) -> String:
 	if t.tutorial and t.round == 0:
 		match t.managers[t.me]["asaltos"]:
 			0:
-				return "Toca la carta CONTRA: le gana a lo que más lleva %s. Luego, ¡a la arena!" % name
+				if answer != "":
+					return "Toca la carta CONTRA: le gana a lo que más lleva %s. Luego, ¡a la arena!" % name
+				return "Cada carta que fichas sustituye a un canterano pequeño. Gasta la caja y ¡a la arena!"
 			1:
 				return "Tres iguales se fusionan en uno de nivel 2, mucho más fuerte. Busca la pareja."
 	for id in t.managers:

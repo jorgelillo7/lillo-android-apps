@@ -27,7 +27,7 @@ differently from another.
 #### Scenario: habits
 - **WHEN** the patient one shops against a rival with an affordable star, over 30 seeds **THEN** it never buys out
 - **WHEN** the hunter shops with a leader and another manager holding stars **THEN** every buyout is the leader's
-- **WHEN** the collector can afford a favourite **THEN** it buys it out even at the lowest skill
+- **WHEN** the collector can afford a favourite **THEN** it buys it out about half the time, even at the lowest skill
 - **WHEN** the player has just bought one star and holds another **THEN** the last-minute one goes for the new one more than three times as often
 - **WHEN** the speculator shops **THEN** it sells a unit
 - **WHEN** the farmer holds a star with a low clause **THEN** it shields it

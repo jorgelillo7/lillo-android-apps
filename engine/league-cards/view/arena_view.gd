@@ -183,7 +183,7 @@ func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 	var star: bool = u["star"] != ""
 	var height: float = 3.3 if star else [1.8, 2.4, 3.1][u["level"]]
 	var team: Color = Palette.YOU if view_side == 0 else Palette.RIVAL
-	var body := team if u["level"] > 0 or star else team.lerp(Color("9a9aa6"), 0.55)
+	var body := team
 	var node := MeshInstance3D.new()
 	node.mesh = LilloFigure.build(height, body, Palette.SKIN, Palette.GOLD if star else Color(0, 0, 0, 0))
 	node.material_override = LilloFigure.material(Palette.INK)

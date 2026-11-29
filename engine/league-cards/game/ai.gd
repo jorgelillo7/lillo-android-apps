@@ -164,7 +164,7 @@ static func _try_buyout(m: Dictionary, ctx: Dictionary, toc: Dictionary) -> Dict
 			if ctx.get("toc", "") == "last_minute":
 				p = p * 2.0 if o["touched"].has(u["star"]) else p * 0.3
 			if favourites.has(u["star"]):
-				p = 1.0
+				p = C.FAVOURITE_BUYOUT
 			if always and not rival.is_empty() and o["id"] == rival["id"]:
 				p = 1.0
 			p = minf(p + (boost if toc["clause"] > 0.0 else 0.0), 1.0)
