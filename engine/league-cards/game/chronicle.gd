@@ -8,6 +8,8 @@ const C := preload("res://game/catalog.gd")
 const RANK := {"champion": 6, "runner_up": 5, "semi": 4, "saved": 3, "escaped": 2, "gran_lloron": 1}
 const RESULT_NAME := {"champion": "Campeón", "runner_up": "Subcampeón", "semi": "Semifinalista",
 	"saved": "Salvado en la repesca", "escaped": "Se libra del llanto", "gran_lloron": "EL GRAN LLORÓN"}
+## The web page that opens a jornada code (jorgelillo7.github.io, /j/); the code rides after #.
+const JORNADA_LINK := "https://jorgelillo7.github.io/j/#"
 const UNIT_CODES := "ABCDEFGHIJKL"
 const STAR_CODES := "abcdefghijkl"
 
@@ -41,7 +43,7 @@ static func share_text(page: Dictionary, code := "") -> String:
 		text += "%s\n" % l
 	text += "#NOALOSCLAUSULAZOS"
 	if code != "":
-		text += "\n\nMi jornada: %s" % code
+		text += "\n\nMi jornada: %s" % (JORNADA_LINK + code)
 	return text
 
 
