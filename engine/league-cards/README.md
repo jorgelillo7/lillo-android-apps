@@ -3,8 +3,9 @@
 The Godot version of League Cards ("¿Quién llora esta jornada?"). Eight seats of the league go into
 a knockout, each with its own habit (TOC). A shop opens before every asalto, and the clash plays out
 in an arena seen from above. Whoever loses twice ends up in the final del llanto, and its loser is
-el Gran Llorón. Design and decisions:
-[openspec/changes/league-cards-gran-lloron/](../../openspec/changes/league-cards-gran-lloron/).
+el Gran Llorón. Design and decisions: [docs/plans/league-cards-2.0.md](../../docs/plans/league-cards-2.0.md)
+(the deck's lines: [league-cards-2.0-deck.md](../../docs/plans/league-cards-2.0-deck.md)); behaviour:
+[openspec/specs/league-cards/](../../openspec/specs/league-cards/).
 Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 
 **Status: on Google Play since 2.0** (`com.jorgelillo.leaguecards`, versionCode 11), as an update
@@ -12,7 +13,7 @@ of the Compose card game 1.x, signed with the same upload key.
 - Everyone starts afresh: 2.0 does not read what 1.x saved (2.0 and 2.0.1 did, to show a veteran
   line; the owner chose a clean start from 2.0.2).
 - User-data backup is on, as in 1.x.
-- `apps/league-cards` stays in the repo until its retirement change (`tasks.md` § 6).
+- The Compose card game (1.x) is retired from the repo; its history is in `release-notes.md`.
 - The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's
   texts and graphics are in `play/src/main/play/listings/` (`tools/capture_store_screenshots.sh`,
   `tools/generate_store_assets.py`).
@@ -41,7 +42,7 @@ of the Compose card game 1.x, signed with the same upload key.
   - Three or more bought units of one type get the chant (+15% toughness).
   - Twelve stars, each unique in the league, each with its role's ability.
 - **Each seat has a power** from its deck character, with a good and a bad side, for whoever sits
-  there, the player included (`design.md` § 8b): Manu's audio, Fabio's insider tip, Lucen's cup,
+  there, the player included (`docs/plans/league-cards-2.0.md` § 8b): Manu's audio, Fabio's insider tip, Lucen's cup,
   Pablo's chanchullos, Rubén's coin, Javi's predictions, lillogafe's jinx, the guest's bonus.
 - **Each team plays in its deck colour**, with a dark away kit when two look alike (DESIGN.md).
 - **The rivals' TOCs** each show one rule. All eight keep trading after they are knocked out, and

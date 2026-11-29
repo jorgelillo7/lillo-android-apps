@@ -6,12 +6,11 @@
 # Usage:
 #   scripts/set-release-secrets.sh <app-folder>    the app's upload key (its keystore.properties, in
 #                                                  apps/<app>/ or engine/<game>/)
-#                                                  into the GitHub environment named like the app;
-#                                                  league-cards also gets its private league deck
+#                                                  into the GitHub environment named like the app
 #   scripts/set-release-secrets.sh --approval      the "production" environment: releases to
 #                                                  production wait for your approval
 #
-# Run it again after changing a key or the league deck. See docs/publishing-on-google-play.md §6.
+# Run it again after changing a key. See docs/publishing-on-google-play.md §6.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$(dirname "$0")/project_dir.sh"
@@ -52,11 +51,6 @@ EOF
       secret="$(printf '%s' "$name" | sed -E 's/([A-Z])/_\1/g' | tr '[:lower:]' '[:upper:]')"  # storePassword → STORE_PASSWORD
       property "$props" "$name" | tr -d '\n' | gh secret set "$secret" --repo "$repo" --env "$app"
     done
-    if [ "$app" = league-cards ]; then
-      deck="${LEAGUE_PRIVATE_DIR:-$ROOT/../lloros-league/content}/league-private.json"
-      [ -f "$deck" ] || { echo "No private deck at $deck (set LEAGUE_PRIVATE_DIR)" >&2; exit 1; }
-      gzip -9 -c "$deck" | base64 | tr -d '\n' | gh secret set LEAGUE_DECK_GZ_BASE64 --repo "$repo" --env "$app"
-    fi
     echo "Release secrets for $app are in GitHub (environment '$app')."
     ;;
 esac

@@ -37,7 +37,7 @@ capture_start() {
     "$ADB" shell wm density 320
   fi
   "$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
-  # CAPTURE_GRADLE_ARGS: extra Gradle arguments for the build captured (league-cards: the sample deck).
+  # CAPTURE_GRADLE_ARGS: extra Gradle arguments for the build captured.
   # shellcheck disable=SC2086
   (cd "$ROOT" && ./gradlew -q ":apps:$APP:app:installDebug" ${CAPTURE_GRADLE_ARGS:-})
   trap capture_finish EXIT

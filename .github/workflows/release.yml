@@ -15,15 +15,13 @@
 # its own environment (named like the app folder); scripts/set-release-secrets.sh puts it there.
 # The Play service account needs no stored key: GitHub's OIDC token is exchanged for it through
 # Workload Identity Federation (Google Cloud project lilloapps-play-publishing, pool "github"),
-# which accepts this repository's runs from master only. What an app must not ship without is a secret of
-# its environment too, and a release without it fails: league-cards' private league deck (else
-# the public sample).
+# which accepts this repository's runs from master only.
 #
 # An engine game (engine/<game>, Godot) is uploaded from the Mac with scripts/engine-release.sh: its
 # bundle carries models from bought packs, which never leave that machine. Here it only promotes the
 # uploaded release and publishes the listing, through its play/ module.
 name: Release
-# What each run ships, in the list of runs and in the approval: "league-cards · upload → production (draft)".
+# What each run ships, in the list of runs and in the approval: "tournaments · upload → production (draft)".
 run-name: "${{ inputs.app }} · ${{ inputs.action }} → ${{ inputs.track }}${{ inputs.draft && ' (draft)' || '' }}${{ inputs.listing && ' + listing' || '' }}${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 on:
@@ -124,20 +122,6 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/upload.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "apps/$APP/keystore.properties"
 
-      # league-cards: the private deck, where the build looks for it (-PleagueCards.privateDir).
-      - name: Private league deck
-        if: inputs.app == 'league-cards' && inputs.action == 'upload'
-        env:
-          LEAGUE_DECK_GZ_BASE64: ${{ secrets.LEAGUE_DECK_GZ_BASE64 }}
-        run: |
-          if [ -z "$LEAGUE_DECK_GZ_BASE64" ]; then
-            if [ "${{ inputs.dry_run }}" = true ]; then echo "::warning::No private deck: the dry run builds the sample"; exit 0; fi
-            echo "::error::No private deck: run scripts/set-release-secrets.sh league-cards"; exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/deck"
-          echo "$LEAGUE_DECK_GZ_BASE64" | base64 --decode | gunzip > "$RUNNER_TEMP/deck/league-private.json"
-          echo "GRADLE_EXTRA=-PleagueCards.privateDir=$RUNNER_TEMP/deck" >> "$GITHUB_ENV"
-
       # Sets GOOGLE_APPLICATION_CREDENTIALS, which Gradle Play Publisher then uses (the convention plugin).
       - name: Play service account
         if: ${{ !inputs.dry_run }}
@@ -160,16 +144,13 @@ jobs:
       # Uploading builds the signed bundle; a dry run builds it and validates notes and listing.
       - name: Build and check
         if: inputs.action == 'upload'
-        run: ./gradlew ":apps:$APP:app:bundleRelease" ":apps:$APP:app:generateReleasePlayResources" $GRADLE_EXTRA -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+        run: ./gradlew ":apps:$APP:app:bundleRelease" ":apps:$APP:app:generateReleasePlayResources" -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
 
       - name: Bundle check
         if: inputs.action == 'upload'
         run: |
           aab="apps/$APP/app/build/outputs/bundle/release/app-release.aab"
           scripts/verify-bundle.sh "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$APP" = league-cards ] && [ "${{ inputs.dry_run }}" != true ]; then
-            unzip -l "$aab" | grep -q "league-private.json" || { echo "::error::The bundle has no private deck"; exit 1; }
-          fi
 
       - name: Publish
         if: ${{ !inputs.dry_run }}
@@ -183,7 +164,7 @@ jobs:
           fi
           if [ "${#tasks[@]}" -gt 0 ]; then
             if [ "${{ inputs.draft }}" = true ]; then tasks+=(--release-status draft); fi
-            ./gradlew "${tasks[@]}" $GRADLE_EXTRA -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+            ./gradlew "${tasks[@]}" -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
           fi
           if [ "$ACTION" = listing ] || [ "${{ inputs.listing }}" = true ]; then
             # Texts first, then everything: Google rejects a language's graphics until its listing

@@ -17,15 +17,14 @@ each app has its own `apps/<app>/OPERATIONS.md` (exact commands), `release-notes
 Apps today, live on Play: `christmas-countdown` ("¿Ya es Navidad?", `com.jorgelillo.christmascountdown`),
 `decision-wheel` ("¿Qué hacemos?", `com.jorgelillo.decisionwheel`), `whos-lying` ("¿Quién miente?",
 `com.jorgelillo.whoslying`), `tournaments` ("¿Solo quedará uno?", `com.jorgelillo.tournaments`),
-`league-cards` ("¿Quién llora esta jornada?", `com.jorgelillo.leaguecards`, a card game; its league deck
-is private and lives outside this public repo), `slipper` ("¿Te pilla la chancla?",
+`slipper` ("¿Te pilla la chancla?",
 `com.jorgelillo.slipper`, a pixel-art runner) and `stadium-events` ("¿Hay jaleo?
 Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed from
 `jorgelillo7.github.io`). Engine games, live on Play: `summandos` ("Sumandos",
 `com.jorgelillo.summandos`, a maths crowd runner in Godot, under `engine/`) and `league-cards`
 2.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
-`engine/league-cards`; it replaced the Compose card game in `apps/league-cards`, which stays in the
-repo until its retirement change, `openspec/changes/league-cards-gran-lloron/tasks.md` § 6). Write code,
+`engine/league-cards`; it replaced the Compose card game, retired from the repo; design in
+`docs/plans/league-cards-2.0.md`). Write code,
 docs and scripts so they work for any app.
 
 ### Two kinds of app
@@ -203,7 +202,7 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   (`gh workflow run release.yml -f app=<app> -f action=upload|promote -f track=internal|production`,
   optional `-f listing=true`, `-f dry_run=true`); production waits for the user's approval in GitHub.
   The same tasks run from the terminal (`publishBundle`, `promoteArtifact`, `publishListing`).
-  Secrets (upload keys per app environment, league-cards' private deck) go in with
+  Secrets (upload keys per app environment) go in with
   `scripts/set-release-secrets.sh`, run by the user; the Play service account needs none (Workload
   Identity Federation from `master`). Details: docs/publishing-on-google-play.md §6.
   Publish the listing together with the release that adds what it describes. A new app goes into

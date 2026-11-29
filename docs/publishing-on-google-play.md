@@ -134,7 +134,7 @@ on 2026-11-07). Below Google's minimum of users an app gets no data ("—"): on 
 Once, in your own terminal (values go to GitHub through stdin, never through the chat):
 
 ```bash
-scripts/set-release-secrets.sh <app>             # each app's upload key (+ league-cards' private deck)
+scripts/set-release-secrets.sh <app>             # each app's upload key
 scripts/set-release-secrets.sh --approval        # production waits for your approval (already set)
 ```
 
@@ -145,7 +145,7 @@ provider `lillo-android-apps`, accepting this repository's runs from `master` on
 account grants it `roles/iam.workloadIdentityUser`). A run from another branch can't publish.
 The JSON key above stays on the Mac for the terminal. With Play App Signing, a leaked
 upload key can be reset from Play Console: Google keeps the key that signs what users install.
-Run the script again after changing a key or league-cards' private deck.
+Run the script again after changing a key.
 
 ### Each release from the terminal
 

@@ -140,5 +140,5 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
 
 ## Still placeholder
 - The fans are `LilloFigure`; the stadium is boxes, cylinders and Label3D.
-- There is no Gemini art (`tasks.md` § 3).
+- There is no Gemini art (`docs/plans/league-cards-2.0.md` § 10).
 - Portrait only.
