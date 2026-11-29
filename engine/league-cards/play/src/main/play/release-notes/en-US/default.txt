@@ -1,6 +1,4 @@
-Here comes 2.0: El Gran Llorón 😭
-- A tournament with the league's eight: sign, fuse, shield and buy out
-- Clashes in a stadium at night, footballers in each team's colours, and sound
-- Every manager with a power, from Tercera to Champions
-- The week's matchday to share with the group
-Your 1.x record stays; a season under way does not. The game is in Spanish.
+2.0.1
+- New sound, much softer and without the crowd's noise (turn it off from the home)
+- Rows as in football: forwards up front, then wingers, defenders and the keeper
+- Each player's type over their head

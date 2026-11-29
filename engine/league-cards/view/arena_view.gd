@@ -17,7 +17,7 @@ const UI_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 
 signal momentum(share_you: float, share_rival: float)
 signal callout(text: String)
-## An effect to play: "kick", "fall" or "cheer", at `pitch`.
+## An effect to play ("kick"), at `pitch`; main.gd ignores names it has no sound for.
 signal sound(name: String, pitch: float)
 
 var world: Node3D
@@ -265,7 +265,7 @@ func _royal_box() -> void:
 	world.add_child(reporter)
 
 
-## Both squads in rows by type, nearest the centre first: defenders, forwards, wingers, keeper;
+## Both squads in rows by type, nearest the centre first: forwards, wingers, defenders, keeper;
 ## the injured lie on the touchline. `squads` is [the player's, the rival's]; `kits_` their body
 ## colours (Palette.kits()), or the last ones.
 func show_squads(squads: Array, kits_ := []) -> void:
@@ -281,7 +281,8 @@ func show_squads(squads: Array, kits_ := []) -> void:
 		var placed := {}
 		var depth := 2.2
 		var injured := 0
-		for type in [C.DEF, C.FWD, C.WNG, C.GK]:
+		# As a football team: forwards nearest the halfway line, wingers, defenders, the keeper in goal.
+		for type in [C.FWD, C.WNG, C.DEF, C.GK]:
 			var idx := []
 			for i in squad.size():
 				if squad[i]["type"] == type:
@@ -310,6 +311,7 @@ func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 	var node := Node3D.new()
 	node.position = at
 	node.set_meta("type", u["type"])
+	node.set_meta("height", height)
 	squad_root.add_child(node)
 	var model := Models.footballer(height * FOOTBALLER_SCALE, _kit(view_side, u["type"] == C.GK))
 	if model:
@@ -357,19 +359,20 @@ func _kit(side: int, keeper: bool) -> Material:
 	return kit_materials[key]
 
 
-## The type's short name lying on the grass on the camera's side of the unit, so type never rests
-## on colour alone.
+## The type's short name over the unit's health bar, always facing the camera and never hidden,
+## so type never rests on colour alone and reads on its own unit.
 func _type_tag(type: String, node: Node3D) -> void:
 	var tag := Label3D.new()
 	tag.text = UI_SHORT[type]
 	tag.font = UI_FONT
-	tag.font_size = 72
 	tag.pixel_size = 0.007
 	tag.outline_size = 18
 	tag.outline_modulate = Palette.INK
 	tag.modulate = Palette.TYPE[type].lightened(0.35)
-	tag.rotation.x = -PI / 2
-	tag.position = Vector3(0, 0.07, 1.05)
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.no_depth_test = true
+	tag.font_size = 56
+	tag.position = Vector3(0, node.get_meta("height") + 0.85, 0)
 	node.add_child(tag)
 
 

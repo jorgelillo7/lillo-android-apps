@@ -57,8 +57,9 @@ func _ready() -> void:
 			screen = arg.get_slice("=", 1)
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
+	# Soft: the whole mix 6 dB down (the league found the first sounds too much).
+	AudioServer.set_bus_volume_db(0, -6.0)
 	audio.click_on_buttons("click")
-	audio.music(LilloAudio.looping(load("res://assets/sounds/crowd.wav")))
 	arena = ArenaView.new()
 	add_child(arena)
 	arena.sound.connect(func(name: String, pitch: float) -> void: audio.play(name, pitch))
@@ -135,9 +136,13 @@ func _home() -> void:
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(table)
 	var who := UI.button("CAMBIAR MANAGER", Palette.SECONDARY, _pick_identity, UI.BUTTON, 70)
+	var sound := UI.button("SONIDO: SÍ" if audio.sound_on else "SONIDO: NO", Palette.SECONDARY, func() -> void:
+		audio.set_sound(not audio.sound_on)
+		_home(), UI.BUTTON, 70)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(who)
 	column.add_child(row)
+	column.add_child(sound)
 
 
 func _pick_identity() -> void:
@@ -272,10 +277,10 @@ func _power_text(id: String) -> String:
 	return text + "."
 
 
-## Every effect in assets/sounds (tools/generate_sounds.py); the crowd's loop is the music.
+## Every effect in assets/sounds (tools/generate_sounds.py), all soft.
 func _sounds() -> Dictionary:
 	var effects := {}
-	for name in ["click", "kick", "fall", "whistle", "whistle_end", "cheer", "groan", "clausulazo", "buy", "fusion"]:
+	for name in ["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"]:
 		effects[name] = load("res://assets/sounds/%s.wav" % name)
 	return effects
 

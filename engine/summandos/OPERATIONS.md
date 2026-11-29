@@ -108,7 +108,7 @@ been published once; the API cannot create the app, so it is all by hand):
    run the smoke test, then upload from master on the Mac:
 
    ```bash
-   scripts/engine-release.sh engine/summandos --track internal       # or production; --listing, --dry-run
+   scripts/engine-release.sh engine/summandos                        # internal testing; --listing, --dry-run
    gh workflow run release.yml -f app=summandos -f action=promote -f track=production
    ```
 
