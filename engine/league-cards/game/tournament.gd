@@ -5,6 +5,7 @@ extends RefCounted
 ## Gran Llorón.
 ## Each duel is best of three asaltos with a shop before each. Every random draw has its own stream,
 ## so one tap more in a shop never changes the bracket, the other shops or the battles.
+## Each seat has its power (C.POWERS), whoever sits there, the player included.
 
 const C := preload("res://game/catalog.gd")
 const Market := preload("res://game/market.gd")
@@ -14,6 +15,9 @@ const AI := preload("res://game/ai.gd")
 const MAIN := "main"
 const REPESCA := "repesca"
 ## Early movers shop first, the last-minute one last, after seeing everyone's moves.
+## Type names for what the powers say.
+const PLURAL := {C.DEF: "defensas", C.FWD: "delanteros", C.WNG: "extremos", C.GK: "porteros"}
+const SINGLE := {C.DEF: "defensa", C.FWD: "delantero", C.WNG: "extremo", C.GK: "portero"}
 const SHOP_ORDER := ["arsonist", "farmer", "speculator", "hunter", "collector", "", "patient", "last_minute"]
 
 var seed := 0
@@ -79,7 +83,21 @@ func _init(seed_: int, level_: int, me_: String, tutorial_ := false, ghosts := {
 
 
 func _duel(ids: Array, bracket: String) -> Dictionary:
-	return {"ids": ids, "hearts": [C.HEARTS, C.HEARTS], "asalto": 0, "winner": "", "loser": "", "bracket": bracket}
+	var d := {"ids": ids, "hearts": [C.HEARTS, C.HEARTS], "asalto": 0, "winner": "", "loser": "", "bracket": bracket,
+		"coin": "", "cup": ""}
+	if ids.has("ruben"):
+		d["coin"] = "todo" if stream(["coin", round, ids]).randf() < 0.5 else "nada"
+	return d
+
+
+## The field type `squad` has most of; a tie is settled by `rng`.
+static func _favourite_type(squad: Array, rng: RandomNumberGenerator) -> String:
+	var shape := Market.counts(squad)
+	var most := 0
+	for t in [C.DEF, C.FWD, C.WNG]:
+		most = maxi(most, shape[t])
+	var top := [C.DEF, C.FWD, C.WNG].filter(func(t): return shape[t] == most)
+	return top[rng.randi() % top.size()]
 
 
 ## A random stream of its own for `tags` within this tournament.
@@ -166,6 +184,13 @@ func open_asalto() -> Dictionary:
 		m["touched"] = []
 	boost = 0.0
 	for id in managers:
+		for u in managers[id]["squad"]:
+			if u.get("heals", false):
+				u.erase("injured")
+				u.erase("heals")
+	managers["pablo"]["money"] += C.CHANCHULLO
+	managers[C.GUEST]["money"] += C.NEWCOMER
+	for id in managers:
 		var m: Dictionary = managers[id]
 		if m.has("ghost") and not m["ghost"].is_empty():
 			m["squad"] = m["ghost"][mini(m["asaltos"], m["ghost"].size() - 1)].duplicate(true)
@@ -199,11 +224,12 @@ func _shops(which: Callable) -> Dictionary:
 		var ctx := {"rival_seen": rival_now, "rival": managers[opp] if opp != "" else {},
 			"league": league, "pool": pool, "rng": stream(["ai", id, lockstep]), "skill": skill(),
 			"toc": info(id)["toc"], "clause_rate": C.CLAUSE_RATE_BY_LEVEL[level - 1], "boost": boost,
-			"leader": leader()}
+			"leader": leader(), "shop_size": C.SHOP_SIZE - 1 if opp == "manu" else C.SHOP_SIZE}
 		var actions := AI.shop_turn(m, ctx)
 		for a in actions:
 			if a["kind"] != "buyout":
 				continue
+			a.merge(_jinx(id, a["star"]), true)
 			news.append({"round": round, "thief": id, "victim": a["from"], "star": a["star"]})
 			if a["from"] == me:
 				events["against_you"].append(a.merged({"thief": id}))
@@ -216,7 +242,8 @@ func _shops(which: Callable) -> Dictionary:
 
 
 func _draw_player_shop() -> Array:
-	return Market.draw_shop(pool, stream(["shop", round, managers[me]["asaltos"], rerolls]))
+	var size := C.SHOP_SIZE - 1 if rival_id() == "manu" else C.SHOP_SIZE
+	return Market.draw_shop(pool, stream(["shop", round, managers[me]["asaltos"], rerolls]), size)
 
 
 func reroll_cost() -> int:
@@ -244,8 +271,31 @@ func sell(index: int) -> int:
 	return Market.sell(managers[me], index, pool)
 
 
+## The player buys out the rival's star at `index`; {} when it cannot. Carries injured / fired
+## when the player is lillogafe.
 func buyout(index: int) -> Dictionary:
-	return Market.buyout(managers[me], managers[rival_id()], index, pool)
+	var name: String = managers[rival_id()]["squad"][index]["star"]
+	var result := Market.buyout(managers[me], managers[rival_id()], index, pool)
+	if result.is_empty():
+		return result
+	return result.merged(_jinx(me, name), true)
+
+
+## Lillogafe's power on a star it just bought out: injured for the coming asalto, or fired up for
+## the rest of the duel.
+## {injured, fired}, both false for anyone else.
+func _jinx(id: String, star: String) -> Dictionary:
+	if id != "gafe":
+		return {"injured": false, "fired": false}
+	var injured := stream(["gafe", star, lockstep]).randf() < C.JINX
+	for u in managers[id]["squad"]:
+		if u["star"] == star:
+			if injured:
+				u["injured"] = true
+				u["heals"] = true
+			else:
+				u["form"] = u.get("form", 1.0) * C.FIRED
+	return {"injured": injured, "fired": not injured}
 
 
 func shield(index: int) -> bool:
@@ -274,15 +324,16 @@ func fight() -> Dictionary:
 		var d: Dictionary = duels[k]
 		if d["winner"] != "":
 			continue
-		var a: Array = managers[d["ids"][0]]["squad"]
-		var b: Array = managers[d["ids"][1]]["squad"]
-		var squads := [a.duplicate(true), b.duplicate(true)]
-		var result := Arena.simulate(a, b, hash([seed, "battle", round, k, d["asalto"]]))
+		var battle := _powers(d, k)
+		var squads: Array = battle["squads"]
+		var result := Arena.simulate(squads[0], squads[1], hash([seed, "battle", round, k, d["asalto"]]))
 		d["asalto"] += 1
 		var earned := [0, 0]
 		for side in 2:
 			var m: Dictionary = managers[d["ids"][side]]
 			earned[side] = C.income(m["asaltos"]) + C.interest(m["money"])
+			if d["ids"][side] == "ruben" and d["coin"] == "nada":
+				earned[side] += C.NOTHING_SAVINGS
 			m["asaltos"] += 1
 		if result["winner"] >= 0:
 			var loser: int = 1 - result["winner"]
@@ -298,7 +349,7 @@ func fight() -> Dictionary:
 			d["loser"] = d["ids"][1 - w]
 		if d["ids"].has(me):
 			var side: int = d["ids"].find(me)
-			report = {"rival_actions": rival_actions, "against_you": against_you, "veda": veda,
+			report = {"rival_actions": rival_actions, "against_you": against_you, "veda": veda, "powers": battle["said"],
 				"result": result, "squads": squads, "hearts": d["hearts"].duplicate(),
 				"done": d["winner"] != "", "winner": d["winner"], "side": side, "earned": earned[side]}
 	if report.is_empty():
@@ -308,6 +359,73 @@ func fight() -> Dictionary:
 			managers[id]["money"] += C.INCOME_BASE
 	lockstep += 1
 	return report
+
+
+## The squads of duel `d` (index `k`) as they play this asalto, after both seats' powers, and what
+## the powers did: {squads: [a, b], said: [{id, text}]}. The managers' own squads are untouched.
+func _powers(d: Dictionary, k: int) -> Dictionary:
+	var ids: Array = d["ids"]
+	var squads := [managers[ids[0]]["squad"].duplicate(true), managers[ids[1]]["squad"].duplicate(true)]
+	var said := []
+	var tags := [round, k, d["asalto"]]
+	for side in 2:
+		var id: String = ids[side]
+		var own: Array = squads[side]
+		var other: Array = squads[1 - side]
+		var name: String = info(id)["name"]
+		match id:
+			"pablo":
+				var rng := stream(["sanction"] + tags)
+				var playing := range(own.size()).filter(func(i): return own[i]["level"] > 0 and not own[i].get("injured", false))
+				if not playing.is_empty() and rng.randf() < C.SANCTION:
+					var i: int = playing[rng.randi() % playing.size()]
+					own[i]["injured"] = true
+					said.append({"id": id, "text": "ALINEACIÓN INDEBIDA: %s se queda sin %s" % [name, _unit_name(own[i])]})
+			"ruben":
+				_scale(own, C.ALL if d["coin"] == "todo" else C.NOTHING)
+				if d["asalto"] == 0:
+					said.append({"id": id, "text": "%s va a %s" % [name, d["coin"].to_upper()]})
+			"javi":
+				var mine := AI.strength(own, Market.counts(other))
+				var theirs := AI.strength(other, Market.counts(own))
+				if mine > theirs * C.FAVOURITE_BY:
+					_scale(own, C.CLEAR)
+					said.append({"id": id, "text": "%s lo ve clarísimo... (−5%%)" % name})
+				elif mine * C.FAVOURITE_BY < theirs:
+					_scale(own, C.NOBODY)
+					said.append({"id": id, "text": "Nadie da un duro por %s (+15%%)" % name})
+			"lucen":
+				d["cup"] = _favourite_type(own, stream(["cup"] + tags))
+				for squad in squads:
+					_scale(squad, C.CUP, d["cup"])
+				said.append({"id": id, "text": "COPA LUCEN: los %s pegan +20%%" % PLURAL[d["cup"]]})
+	for side in 2:
+		if ids[side] != "fabio":
+			continue
+		var rng := stream(["info"] + tags)
+		var right := rng.randf() < C.INFO_RIGHT
+		var target: Array = squads[1 - side] if right else squads[side]
+		var best := -1
+		for i in target.size():
+			if not target[i].get("injured", false) and (best < 0 or Market.power(target[i]) > Market.power(target[best])):
+				best = i
+		if best >= 0:
+			target[best]["form"] = target[best].get("form", 1.0) * C.PARTY
+			var whose: String = info(ids[1 - side] if right else ids[side])["name"]
+			var text := "INFO DE DENTRO: %s de %s se fue de fiesta" if right else "ERA UN VACILE: %s de %s se fue de fiesta"
+			said.append({"id": "fabio", "text": text % [_unit_name(target[best]), whose]})
+	return {"squads": squads, "said": said}
+
+
+static func _unit_name(u: Dictionary) -> String:
+	return u["star"] if u["star"] != "" else "un " + SINGLE[u["type"]]
+
+
+## Scales the form of every unit in `squad`, or of those of `type`.
+static func _scale(squad: Array, by: float, type := "") -> void:
+	for u in squad:
+		if type == "" or u["type"] == type:
+			u["form"] = u.get("form", 1.0) * by
 
 
 func round_done() -> bool:
@@ -357,6 +475,7 @@ func next_round() -> void:
 	for id in managers:
 		for u in managers[id]["squad"]:
 			u.erase("injured")
+			u.erase("form")
 	if finished:
 		return
 	round += 1

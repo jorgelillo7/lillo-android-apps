@@ -39,6 +39,10 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
   - Three alike fuse into a level-2 unit, and two canteranos fill the gap.
   - Three or more bought units of one type get the chant (+15% toughness).
   - Twelve stars, each unique in the league, each with its role's ability.
+- **Each seat has a power** from its deck character, with a good and a bad side, for whoever sits
+  there, the player included (`design.md` § 8b): Manu's audio, Fabio's insider tip, Lucen's cup,
+  Pablo's chanchullos, Rubén's coin, Javi's predictions, lillogafe's jinx, the guest's bonus.
+- **Each team plays in its deck colour**, with a dark away kit when two look alike (DESIGN.md).
 - **The rivals' TOCs** each show one rule. All eight keep trading after they are knocked out, and
   their clausulazos can hit anyone. Rivals shop before you, so you see their line-up for the asalto,
   except the last-minute one, who shops after you.
@@ -53,7 +57,7 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 ## Layout
 ```
 main.gd            screens and flow: home, who you are, draw, shop, fight, end, jornada table
-game/              rules, no nodes: catalog (every number and name), arena (the asalto as an
+game/              rules, no nodes: catalog (every number and name, the powers), arena (the asalto as an
                    event log), market, ai (shop and TOCs), tournament, progress, chronicle, palette
 view/              arena_view (3D arena, squads, replay), ui (labels, buttons, cards, triangle)
 tests/             GUT: scripts/engine-test.sh engine/league-cards

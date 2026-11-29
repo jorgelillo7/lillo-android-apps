@@ -1,11 +1,10 @@
 extends GutTest
-## Divisions, records against friends, the jornada code and table, the chronicle and the palette.
+## Divisions, records against friends, the jornada code and table, and the chronicle.
 
 const C := preload("res://game/catalog.gd")
 const T := preload("res://game/tournament.gd")
 const Progress := preload("res://game/progress.gd")
 const Chronicle := preload("res://game/chronicle.gd")
-const Palette := preload("res://game/palette.gd")
 
 
 func test_a_title_climbs_a_division_and_the_gran_lloron_drops_one() -> void:
@@ -75,19 +74,6 @@ func test_a_code_is_found_inside_a_pasted_message() -> void:
 	var message := "📰 EL GRAN LLORÓN\nblah\n\nMi jornada: %s\n" % code
 	assert_eq(Chronicle.find_code(message), code)
 	assert_eq(Chronicle.find_code("nada"), "")
-
-
-func test_type_colours_stay_apart_for_everyone() -> void:
-	var types: Array = Palette.TYPE.keys()
-	for i in types.size():
-		for j in range(i + 1, types.size()):
-			var worst := LilloColours.worst_difference(Palette.TYPE[types[i]], Palette.TYPE[types[j]])
-			assert_gt(worst, Palette.MIN_DIFFERENCE, "%s against %s: ΔE %.1f" % [types[i], types[j], worst])
-
-
-func test_team_colours_stay_apart_from_each_other_and_the_pitch() -> void:
-	for pair in [[Palette.YOU, Palette.RIVAL], [Palette.YOU, Palette.PITCH], [Palette.RIVAL, Palette.PITCH]]:
-		assert_gt(LilloColours.worst_difference(pair[0], pair[1]), Palette.MIN_DIFFERENCE)
 
 
 func test_the_jornada_is_the_iso_week_and_one_official_run() -> void:

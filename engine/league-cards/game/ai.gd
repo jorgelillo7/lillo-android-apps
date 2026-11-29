@@ -58,7 +58,7 @@ static func value(squad: Array) -> int:
 
 ## One shop for `m`. `ctx`: rival_seen (the rival's squad when the shop opened), rival (the real
 ## rival manager or {}), league (every other manager that can be bought from), pool, rng, skill,
-## toc, clause_rate, leader (id), and for strategies: keep (share of money saved), only_type,
+## toc, clause_rate, leader (id), shop_size, and for strategies: keep (share of money saved), only_type,
 ## star_hunt (rerolls for stars), shield_all, buyout_always.
 ## Returns the actions, for the chat and the banners: buyout, sell, shield, buy.
 static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
@@ -96,7 +96,8 @@ static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
 	var keep := int(m["money"] * keep_share)
 	var favourites: Array = toc.get("favourites", [])
 	var only: String = ctx.get("only_type", "")
-	var shop := Market.draw_shop(pool, rng)
+	var size: int = ctx.get("shop_size", C.SHOP_SIZE)
+	var shop := Market.draw_shop(pool, rng, size)
 	var rerolls := 0
 	var max_rerolls := 6 if ctx.get("star_hunt", false) else int(skill * 3.0)
 	while true:
@@ -123,7 +124,7 @@ static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
 			var cost := C.reroll_cost(rerolls)
 			if rerolls < max_rerolls and m["money"] - keep >= cost + 5:
 				m["money"] -= cost
-				shop = Market.draw_shop(pool, rng)
+				shop = Market.draw_shop(pool, rng, size)
 				rerolls += 1
 				continue
 			if options.is_empty():
@@ -179,10 +180,4 @@ static func _try_buyout(m: Dictionary, ctx: Dictionary, toc: Dictionary) -> Dict
 	var paid: int = victim["squad"][best["index"]]["clause"]
 	if Market.buyout(m, victim, best["index"], ctx["pool"]).is_empty():
 		return {}
-	var jinx: bool = toc.get("jinx", false)
-	if jinx:
-		for u in m["squad"]:
-			if u["star"] == name:
-				u["injured"] = true
-	return {"kind": "buyout", "star": name, "paid": paid, "from": victim["id"], "injured": jinx,
-		"veda": toc.get("veda", false)}
+	return {"kind": "buyout", "star": name, "paid": paid, "from": victim["id"], "veda": toc.get("veda", false)}

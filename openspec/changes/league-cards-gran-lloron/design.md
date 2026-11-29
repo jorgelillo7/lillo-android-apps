@@ -8,8 +8,9 @@ the private deck is retired and a short selection of it goes public.
 
 **Decided after playing the prototype** (owner, through the expert review): everything in the
 first playable 2.0 is built in `engine/league-cards/`; fútbol 7 instead of an XI; the final del
-llanto; adaptive divisions with no difficulty selector (§§ 2–9, 13). lillogafe's buyouts always
-arrive injured (the owner's joke).
+llanto; adaptive divisions with no difficulty selector (§§ 2–9, 13). Each seat has a power from its
+deck character, good and bad, that holds for whoever sits there (§ 8b); lillogafe's buyouts get
+injured for an asalto half the time and fire up the other half. Each team plays in its deck colour (§ 10).
 
 Everything else is a recommendation, with what it costs.
 
@@ -131,11 +132,16 @@ no name, art, units or screens.
 - **The arena:** a pitch walled in like a tournament ground, with a thin band of stands.
 - **The royal box** holds the crying cup and the reporter's desk.
 - **Reading the pitch:**
-  - team shows on the body (white for you, dark for the rival);
-  - type shows on a coloured disc and a prop (shield, lance, bow, gloves);
+  - team shows on the body and cap, in the seat's colour from the deck; the rival switches to its
+    dark away kit when the two home kits would look alike to anyone, as in football;
+  - type shows on a coloured disc and a prop (shield, lance, bow, gloves), so colour is never the
+    only sign;
   - level shows as size.
 
-  The colours stay apart for every kind of colour vision (`test_type_colours_stay_apart_for_everyone`).
+  The colours stay apart for every kind of colour vision, checked with `LilloColours` as the repo's
+  design guide asks: types, kits on the pitch, both kits of any duel and a star's cap
+  (`test_palette.gd`). Plates and the seat buttons use the dark tone behind white text, 4.5:1 or
+  more (`test_white_text_reads_on_every_seat_fill`).
 - **At the top:** both plates with VS, hearts and the counts by type.
 
 ## 7. Making it fun
@@ -173,7 +179,7 @@ líder"), with one counter.
 | Patient | pabloChanchus | Never buys out; shields everything; saves | A wall of clauses: beat it on the pitch |
 | Last-minute | rubenTodoONada | Shops after you, and goes for the star you just bought or shielded | Buy and shield in the same shop |
 | Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela): buys one on sight, and pays its clause about a third of the times it can | Sell it a favourite |
-| Arsonist | lillogafe | Its buyout opens the veda (+40% buyouts for everyone that asalto), and **every star it buys out arrives injured** and sits out until the next round | Let it buy out: it hurts itself |
+| Arsonist | lillogafe | Its buyout opens the veda (+40% buyouts for everyone that asalto); its power (§ 8b) decides how the star arrives | Let it buy out: half the time it hurts itself |
 
 Tests: `test_rivals.gd` has one per rule.
 
@@ -185,6 +191,27 @@ On first launch the player picks one of the seven managers or "Invitado". The pi
   owner's decision).
 - **Your lines:** you never hear your own lines. The chronicle and the share are written from your
   seat.
+
+## 8b. Each seat's power
+
+The TOCs only steer the computer. A power is a rule of the game that belongs to the seat, so the
+player who sits as Rubén flips Rubén's coin. Each comes from the deck's character; the bad ones
+have a good side, so no seat is a punishment. Every draw has its own stream; a boost lasts one
+asalto unless it says otherwise, and the managers' squads are never changed by it.
+
+| Seat | Power | Good | Bad |
+|---|---|---|---|
+| ManuPodcast | Audio de 9:47 | His rival's shop has 4 cards instead of 5 | — |
+| LlorosFabio | Info de dentro | Before each asalto, the rival's strongest unit is out partying (−30%), 70% of the time | Otherwise it was a wind-up and the partying unit is his own |
+| excelLucen | Inventa la copa | Each asalto, his biggest field type gets +20% | In both teams |
+| pabloChanchus | Al límite de lo legal | +4 M of chanchullo every shop | 20% of asaltos, an alineación indebida: one of his bought units sits it out |
+| rubenTodoONada | Todo o nada | A coin each duel: TODO, +15% for his whole team | NADA: −12%, but he keeps 8 M more each asalto |
+| Nostrajavi | Lo ve clarísimo | When he is the underdog (10% weaker), +15% | When he is the favourite, −5% |
+| lillogafe | Gafe | Half his buyouts fire the star up: +50% for the rest of the duel | The other half get injured and miss the coming asalto |
+| El Invitado | Recién llegado | +1 M every shop | — |
+
+The numbers are in `catalog.gd` (`POWERS` and the constants under it); `test_powers.gd` has one test
+per power. The per-seat balance is in § 13.
 
 ## 9. The reporter and the group
 
@@ -327,6 +354,36 @@ What the table shows:
     banners, a tournament takes 6–8 minutes.
 - **Rivals:** every rival wins 7–16% of the tournaments, and Nostrajavi up to 22% in Champions.
   lillogafe is the weakest (his own jinx); in Tercera excelLucen is.
+
+The table above was measured before the seats' powers (§ 8b). With the powers, each seat was
+played by the normal and the careful player (200 tournaments each, their average; `balance.gd`
+takes the seat as its fourth argument):
+
+| You play as | Tercera | Segunda | Champions |
+|---|---|---|---|
+| Invitado | 39% | 29% | 9% |
+| ManuPodcast | 41% | 37% | 6% |
+| LlorosFabio | 44% | 38% | 14% |
+| excelLucen | 44% | 37% | 10% |
+| pabloChanchus | 40% | 31% | 10% |
+| rubenTodoONada | 37% | 28% | 14% |
+| Nostrajavi | 40% | 34% | 15% |
+| lillogafe | 35% | 27% | 2–3% |
+
+- **No seat breaks the game:** every seat is within a few points of the guest's in Tercera and
+  Segunda.
+- **The seat you take leaves the field.** Playing as Nostrajavi removes the strongest rival (18–21%
+  in Champions), and playing as lillogafe removes the weakest (6–9%). El Invitado, who takes the
+  free seat, saves a fifth of his money so that he is an average rival (12–14% in Champions).
+- **lillogafe in Champions is the hardest chair.** His power hardly matters there, since the
+  simulated player rarely buys out: it is the field. It is left so on purpose, since the joke is
+  that he is gafe.
+- **Rivals with powers:** Rubén 7–19%, Nostrajavi 11–21%, Fabio 6–19%, Manu 7–14%, Lucen 3–13%,
+  Pablo 3–11%, lillogafe 5–9%, El Invitado 4–14%.
+- **Tuning on the way:** Rubén's coin started at +20/−15% and won too much; the guest's bonus started
+  at +2 M and won 17–27% as a rival; Javi's favourite penalty started at −10% and punished good
+  players; lillogafe's injury lasted the whole duel; Lucen's cup was fixed per duel and helped
+  his rivals more than him.
 
 **Why the numbers moved from the first prototype:**
 - The XI became fútbol 7, so a choice weighs.

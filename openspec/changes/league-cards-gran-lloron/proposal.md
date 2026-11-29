@@ -36,8 +36,12 @@ group matters as much as the game.
   - The rivals shop first, so you see what you will face.
   - Money comes from the asaltos, with interest for saving and a catch-up after a loss.
 - **Each rival has a TOC**, one visible rule for how it plays the market:
-  farmer, hunter, speculator, patient, last-minute, collector, and arsonist (lillogafe, whose
-  bought-out stars always arrive injured).
+  farmer, hunter, speculator, patient, last-minute, collector, and arsonist.
+- **Each seat has a power** from its deck character, with a good and a bad side, for whoever sits
+  there, the player included: Manu's endless audio, Fabio's insider tip, Lucen's invented cup,
+  Pablo's chanchullos, Rubén's coin, Javi's predictions, lillogafe's jinx (half his buyouts miss
+  an asalto injured, half fire up) and the guest's small bonus.
+- **Each team plays in its deck colour**, with a dark away kit when two look alike.
   - All eight keep trading after they are knocked out.
 - **The reporter narrates.** He is the league's chronicler and does not play. He gives a true tip
   before each shop, and at the end writes a chronicle that mocks el Gran Llorón, which you share to

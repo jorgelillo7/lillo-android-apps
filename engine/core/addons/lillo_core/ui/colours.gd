@@ -1,6 +1,6 @@
 ## Colour checks for palettes: how different two colours look (CIE76 ΔE in Lab), also through
 ## simulated colour blindness (Machado et al. 2009, full severity), so a game can test that its
-## teams and backgrounds stay apart for everyone.
+## teams and backgrounds stay apart for everyone; and the WCAG contrast ratio for text.
 class_name LilloColours
 extends RefCounted
 
@@ -23,6 +23,18 @@ static func worst_difference(a: Color, b: Color) -> float:
 	for vision in VISIONS:
 		worst = minf(worst, difference(a, b, vision))
 	return worst
+
+
+## The WCAG 2 contrast ratio between `a` and `b`, from 1 to 21 (text wants 4.5 or more).
+static func contrast(a: Color, b: Color) -> float:
+	var la := _luminance(a)
+	var lb := _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(colour: Color) -> float:
+	var c := colour.srgb_to_linear()
+	return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
 
 
 static func _seen(colour: Color, vision: String) -> Vector3:

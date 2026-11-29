@@ -22,10 +22,16 @@ Each line is said at most once a tournament; when a manager runs out, the report
 | pabloChanchus | Los Caídos de la Jornada | Patient | "Si queréis dejo las posiciones vacías y así ya ganáis" | — (never buys out) | "Yo de momento 2 pujas, 2 victorias" | "¡Presidente, dimisión!" |
 | rubenTodoONada | U.D. La Paja en el Ojo | Last-minute | "Una retirada a tiempo de valientes" | "Menudo robazo histórico" | (the buyout line, if not said yet) | "Qué vergüenza de equipo" |
 | Nostrajavi | Kairat FC | Collector (El Pulpo, La Gacela) | "Es imposible fichar en este comunio" | "Un trato es un trato" | (the buyout line, if not said yet) | "Madre mía, si soy gafe" |
-| lillogafe | Farolillo AI United | Arsonist, and a jinx: every star it buys out arrives injured | "Menos clausular a las 20:59, el resto sin problema" | "He dado gasolina al más pirómano" | (the buyout line, if not said yet) | "El lloro más rápido del oeste" |
+| lillogafe | Farolillo AI United | Arsonist; his power, the jinx: half the stars he buys out miss an asalto injured, half fire up | "Menos clausular a las 20:59, el resto sin problema" | "He dado gasolina al más pirómano" | (the buyout line, if not said yet) | "El lloro más rápido del oeste" |
 
 A line under two moments is still said only once: when Ruben has already said "Menudo robazo
 histórico" after a buyout, he says nothing on winning, and the reporter speaks instead.
+
+Each seat's power (`design.md` § 8b) comes from its character in the deck: Manu's endless voice
+notes, Fabio's insider tips (usually right, sometimes a wind-up), Lucen inventing rules, Pablo's
+deals at the edge of the rules and the alineación indebida, Rubén's all or nothing, Javi's
+predictions that fail, lillogafe's curse and the "AI line-up" that goes great or terribly. No real
+footballer is named. Each team's colour is its character's colour in the deck.
 
 ## The reporter
 

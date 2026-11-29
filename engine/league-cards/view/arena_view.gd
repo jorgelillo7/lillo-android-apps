@@ -1,9 +1,11 @@
 extends SubViewportContainer
-## The arena seen from above: pitch, tournament wall, a thin band of stands, the royal box with the
-## crying cup and the reporter, and both squads in rows by type. Replays an asalto's event log.
+## The arena seen from above, a stadium at night: the pitch with goals and LED boards, tiered stands
+## full of fans, four floodlights, the royal box with the crying cup and the reporter, and both
+## squads in rows by type. Replays an asalto's event log.
 
 const C := preload("res://game/catalog.gd")
 const Palette := preload("res://game/palette.gd")
+const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 
 signal momentum(share_you: float, share_rival: float)
 signal callout(text: String)
@@ -14,6 +16,8 @@ var squad_root: Node3D
 var nodes := [[], []]
 var shares := [[], []]
 var speed := 1.0
+## The body colours of [the player's side, the rival's], from Palette.kits().
+var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var skipping := false
 
 
@@ -32,11 +36,18 @@ func _ready() -> void:
 	env.environment.background_color = Palette.NIGHT
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color.WHITE
-	env.environment.ambient_light_energy = 0.35
+	env.environment.ambient_light_energy = 0.4
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.environment.glow_enabled = true
+	env.environment.glow_intensity = 0.6
+	env.environment.glow_hdr_threshold = 1.2
 	world.add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-60, 30, 0)
-	sun.light_energy = 1.1
+	sun.rotation_degrees = Vector3(-62, 28, 0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	sun.shadow_opacity = 0.55
+	sun.directional_shadow_max_distance = 60.0
 	world.add_child(sun)
 	var camera := Camera3D.new()
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -81,43 +92,138 @@ func _disc(radius: float, at: Vector3, colour: Color, parent: Node3D) -> MeshIns
 
 
 func _pitch() -> void:
+	_box(Vector3(18, 0.2, 28), Vector3(0, -0.12, 0), Palette.PITCH.darkened(0.25))
 	_box(Vector3(15, 0.2, 24), Vector3(0, -0.1, 0), Palette.PITCH)
 	for i in 6:
 		_box(Vector3(15, 0.21, 2), Vector3(0, -0.095, -11 + i * 4 + 1), Palette.PITCH_LIGHT)
 	_box(Vector3(14, 0.22, 0.12), Vector3(0, -0.09, 0), Color.WHITE)
+	_disc(0.16, Vector3(0, 0.0, 0), Color.WHITE, world)
 	for side in [-1.0, 1.0]:
 		_box(Vector3(14, 0.22, 0.12), Vector3(0, -0.09, side * 11.5), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 23), Vector3(side * 7, -0.09, 0), Color.WHITE)
 		_box(Vector3(6, 0.22, 0.12), Vector3(0, -0.09, side * 8.5), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 3), Vector3(-3, -0.09, side * 10), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 3), Vector3(3, -0.09, side * 10), Color.WHITE)
+		_disc(0.12, Vector3(0, 0.0, side * 9.4), Color.WHITE, world)
+		var arc := TorusMesh.new()
+		arc.inner_radius = 1.25
+		arc.outer_radius = 1.37
+		var d := _mesh(arc, Vector3(0, -0.02, side * 8.5), Color.WHITE, world)
+		d.scale = Vector3(1, 0.05, 0.45)
+		_goal(side)
+		for x in [-1.0, 1.0]:
+			_corner_flag(Vector3(x * 7, 0, side * 11.5))
 	var ring := TorusMesh.new()
 	ring.inner_radius = 1.9
 	ring.outer_radius = 2.05
 	_mesh(ring, Vector3.ZERO, Color.WHITE, world).scale = Vector3(1, 0.05, 1)
+	_boards()
+
+
+## A goal on the line at `side`: white posts and bar, a see-through net behind.
+func _goal(side: float) -> void:
+	var z := side * 11.5
+	for x in [-1.6, 1.6]:
+		var post := CylinderMesh.new()
+		post.top_radius = 0.09
+		post.bottom_radius = 0.09
+		post.height = 1.5
+		_mesh(post, Vector3(x, 0.75, z), Color.WHITE, world)
+	_box(Vector3(3.38, 0.16, 0.16), Vector3(0, 1.5, z), Color.WHITE)
+	var net := _box(Vector3(3.2, 1.45, 0.9), Vector3(0, 0.72, z + side * 0.5), Color(1, 1, 1, 0.28))
+	net.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	net.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _corner_flag(at: Vector3) -> void:
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.03
+	pole.bottom_radius = 0.03
+	pole.height = 1.1
+	_mesh(pole, at + Vector3(0, 0.55, 0), Color.WHITE, world)
+	_box(Vector3(0.04, 0.3, 0.42), at + Vector3(0, 0.95, 0.21 * signf(-at.z)), Palette.GOLD)
+
+
+## LED boards around the pitch: the eight teams' colours, and the reporter's motto behind the far goal.
+func _boards() -> void:
+	var colours: Array = Palette.KITS.values().map(func(k): return k["home"])
 	for side in [-1.0, 1.0]:
-		_box(Vector3(0.6, 1.0, 25), Vector3(side * 7.8, 0.4, 0), Palette.STONE)
-		_box(Vector3(16.2, 1.0, 0.6), Vector3(0, 0.4, side * 12.6), Palette.STONE)
-		for k in 13:
-			_box(Vector3(0.62, 0.45, 0.9), Vector3(side * 7.8, 1.1, -12 + k * 2), Palette.STONE_DARK)
+		for k in 8:
+			var board := _box(Vector3(0.25, 0.6, 3.0), Vector3(side * 7.7, 0.3, -10.5 + k * 3.0), colours[(k + (2 if side > 0 else 0)) % colours.size()])
+			_glow(board, 0.6)
+	for side in [-1.0, 1.0]:
+		var back := _box(Vector3(16, 0.6, 0.25), Vector3(0, 0.3, side * 12.3), Palette.INK)
+		back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for half in [["#NOALOS", -4.7], ["CLAUSULAZOS", 4.7]]:
+		var motto := Label3D.new()
+		motto.text = half[0]
+		motto.font = UI_FONT
+		motto.font_size = 110
+		motto.pixel_size = 0.006
+		motto.modulate = Color("a791f5")
+		motto.outline_size = 0
+		motto.position = Vector3(half[1], 0.32, -12.16)
+		world.add_child(motto)
 
 
+static func _glow(node: MeshInstance3D, energy: float) -> void:
+	var mat: StandardMaterial3D = node.material_override
+	mat.emission_enabled = true
+	mat.emission = mat.albedo_color
+	mat.emission_energy_multiplier = energy
+
+
+## Tiered stands all round, full of fans in the eight teams' colours, and a floodlight per corner.
 func _stands() -> void:
-	var colours := [Palette.YOU, Palette.RIVAL, Color("e5b33e"), Color("53bdeb"), Color("4cc38a"), Color("a791f5")]
+	var colours: Array = Palette.KITS.values().map(func(k): return k["home"]) + [Color("a791f5"), Palette.CREAM]
 	var points := {}
 	for c in colours:
 		points[c] = PackedVector3Array()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
+	const TIERS := 4
+	for tier in TIERS:
+		var lift := 0.5 + tier * 0.75
+		var shade: Color = Palette.STONE_DARK.darkened(0.15 * tier) if tier % 2 == 0 else Palette.STONE.darkened(0.25 + 0.1 * tier)
+		for side in [-1.0, 1.0]:
+			var x: float = side * (8.6 + tier * 1.15)
+			_box(Vector3(1.15, lift, 30), Vector3(x, lift / 2.0, 0), shade)
+			for k in 27:
+				if rng.randf() < 0.88:
+					points[colours[rng.randi() % colours.size()]].append(
+						Vector3(x + rng.randf_range(-0.15, 0.15), lift, -13.0 + k * 1.0 + rng.randf_range(-0.2, 0.2)))
+			var z: float = side * (13.4 + tier * 1.15)
+			var width := 17.2 + tier * 2.3
+			_box(Vector3(width, lift, 1.15), Vector3(0, lift / 2.0, z), shade)
+			for k in int(width):
+				var px := -width / 2.0 + 0.5 + k
+				if side < 0 and absf(px) < 5.2 and tier < 2:
+					continue
+				if rng.randf() < 0.88:
+					points[colours[rng.randi() % colours.size()]].append(
+						Vector3(px + rng.randf_range(-0.2, 0.2), lift, z + rng.randf_range(-0.15, 0.15)))
 	for side in [-1.0, 1.0]:
-		_box(Vector3(1.2, 0.3, 25), Vector3(side * 8.9, 0.75, 0), Palette.STONE_DARK)
-		for k in 22:
-			var c = colours[rng.randi() % colours.size()]
-			points[c].append(Vector3(side * 8.9 + rng.randf_range(-0.2, 0.2), 0.9, -11.5 + k * 1.1))
+		var rim: float = 8.6 + TIERS * 1.15
+		_box(Vector3(0.5, 4.2, 33), Vector3(side * rim, 2.1, 0), Palette.NIGHT.lightened(0.08))
+		_box(Vector3(rim * 2 + 0.5, 4.2, 0.5), Vector3(0, 2.1, side * (13.4 + TIERS * 1.15)), Palette.NIGHT.lightened(0.08))
 	for c in colours:
-		var crowd := LilloCrowdView.new(LilloFigure.build(0.9, c, Palette.SKIN), LilloFigure.material(Palette.INK), 64)
+		var crowd := LilloCrowdView.new(LilloFigure.build(0.9, c, Palette.SKIN), LilloFigure.material(Palette.INK), 160)
 		world.add_child(crowd)
 		crowd.show_points(points[c])
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			_floodlight(Vector3(x * 13.6, 0, z * 18.6))
+
+
+func _floodlight(at: Vector3) -> void:
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.18
+	pole.bottom_radius = 0.3
+	pole.height = 9.0
+	_mesh(pole, at + Vector3(0, 4.5, 0), Color("3a3550"), world)
+	var head := _box(Vector3(2.4, 1.2, 0.4), at + Vector3(0, 9.2, 0), Color("fff4c8"))
+	head.look_at(Vector3(0, 0, 0))
+	_glow(head, 2.2)
 
 
 func _royal_box() -> void:
@@ -145,8 +251,11 @@ func _royal_box() -> void:
 
 
 ## Both squads in rows by type, nearest the centre first: defenders, forwards, wingers, keeper;
-## the injured lie on the touchline. `squads` is [the player's, the rival's].
-func show_squads(squads: Array) -> void:
+## the injured lie on the touchline. `squads` is [the player's, the rival's]; `kits_` their body
+## colours (Palette.kits()), or the last ones.
+func show_squads(squads: Array, kits_ := []) -> void:
+	if not kits_.is_empty():
+		kits = kits_
 	for child in squad_root.get_children():
 		child.queue_free()
 	nodes = [[], []]
@@ -182,10 +291,10 @@ func show_squads(squads: Array) -> void:
 func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 	var star: bool = u["star"] != ""
 	var height: float = 3.3 if star else [1.8, 2.4, 3.1][u["level"]]
-	var team: Color = Palette.YOU if view_side == 0 else Palette.RIVAL
-	var body := team
+	var body: Color = kits[view_side]
 	var node := MeshInstance3D.new()
-	node.mesh = LilloFigure.build(height, body, Palette.SKIN, Palette.GOLD if star else Color(0, 0, 0, 0))
+	# Seen from above the cap is what shows most: the team's colour, a star's gold.
+	node.mesh = LilloFigure.build(height, body, Palette.SKIN, Palette.star_cap(body) if star else body)
 	node.material_override = LilloFigure.material(Palette.INK)
 	node.position = at
 	node.set_meta("type", u["type"])

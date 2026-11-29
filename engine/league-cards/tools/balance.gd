@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays many tournaments with set player strategies and prints how far each gets.
-## scripts/godot.sh --headless --path engine/league-cards --script res://tools/balance.gd -- [runs] [levels] [strategies]
-## e.g. -- 500 1,3,5 normal,listo
+## scripts/godot.sh --headless --path engine/league-cards --script res://tools/balance.gd -- [runs] [levels] [strategies] [seats]
+## e.g. -- 500 1,3,5 normal,listo gafe,guest (the seat the player sits in, with its power; guest by default)
 
 const C := preload("res://game/catalog.gd")
 const T := preload("res://game/tournament.gd")
@@ -22,8 +22,8 @@ const STRATEGIES := {
 }
 
 
-func play(strategy: Dictionary, seed: int, level: int) -> Dictionary:
-	var t := T.new(seed, level, C.GUEST)
+func play(strategy: Dictionary, seed: int, level: int, seat: String) -> Dictionary:
+	var t := T.new(seed, level, seat)
 	var stats := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0}
 	while not t.finished:
 		while not t.round_done():
@@ -33,7 +33,10 @@ func play(strategy: Dictionary, seed: int, level: int) -> Dictionary:
 				var rival: String = t.rival_id()
 				var ctx := strategy.merged({"rival_seen": t.managers[rival]["squad"], "rival": t.managers[rival],
 					"league": [t.managers[rival]], "pool": t.pool, "rng": t.stream(["player", t.lockstep]), "toc": ""})
-				AI.shop_turn(t.managers[t.me], ctx)
+				ctx["shop_size"] = C.SHOP_SIZE - 1 if rival == "manu" else C.SHOP_SIZE
+				for a in AI.shop_turn(t.managers[t.me], ctx):
+					if a["kind"] == "buyout":
+						t._jinx(t.me, a["star"])
 			var was_active := t.player_active()
 			var report: Dictionary = t.fight()
 			if was_active and not report.is_empty():
@@ -67,30 +70,38 @@ func _init() -> void:
 	var names: Array = STRATEGIES.keys()
 	if args.size() > 2:
 		names = Array(args[2].split(","))
-	for level in levels:
-		print("== división %d (%s), habilidad rival %s" % [level, C.DIVISIONS[level - 1],
-			[C.skill(0, level), C.skill(1, level), C.skill(2, level)]])
-		print("%-17s %6s %6s %6s %6s %8s %8s %6s %6s" % ["estrategia", "semis", "final", "campeón", "llorón",
-			"remonta", "bola", "asalt", "ticks"])
-		var champions := {}
-		for name in names:
-			var s: Dictionary = STRATEGIES[name]
-			var count := {}
-			var totals := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0}
-			for r in runs:
-				var st := play(s, 1000 + r, level)
-				count[st["result"]] = count.get(st["result"], 0) + 1
-				champions[st["champion"]] = champions.get(st["champion"], 0) + 1
-				for k in totals:
-					totals[k] += st[k]
-			var reached_semi: int = count.get("semi", 0) + count.get("runner_up", 0) + count.get("champion", 0)
-			var reached_final: int = count.get("runner_up", 0) + count.get("champion", 0)
-			print("%-17s %5d%% %5d%% %5d%% %5d%% %7d%% %7d%% %6.1f %6.1f" % [name, 100 * reached_semi / runs,
-				100 * reached_final / runs, 100 * count.get("champion", 0) / runs, 100 * count.get("gran_lloron", 0) / runs,
-				100 * totals["comebacks"] / maxi(totals["lost_first"], 1), 100 * totals["snowball"] / maxi(totals["duels"], 1),
-				float(totals["asaltos"]) / runs, float(totals["ticks"]) / maxi(totals["asaltos"], 1)])
-		var line := "campeones (todas las estrategias): "
-		for id in champions:
-			line += "%s %d%%  " % [C.real(id)["name"] if id != C.GUEST else "Tú", 100 * champions[id] / (runs * names.size())]
-		print(line)
+	var seats := [C.GUEST]
+	if args.size() > 3:
+		seats = Array(args[3].split(","))
+	for seat in seats:
+		for level in levels:
+			_report(runs, level, names, seat)
 	quit()
+
+
+func _report(runs: int, level: int, names: Array, seat: String) -> void:
+	print("== %s, división %d (%s), habilidad rival %s" % [seat, level, C.DIVISIONS[level - 1],
+		[C.skill(0, level), C.skill(1, level), C.skill(2, level)]])
+	print("%-17s %6s %6s %6s %6s %8s %8s %6s %6s" % ["estrategia", "semis", "final", "campeón", "llorón",
+		"remonta", "bola", "asalt", "ticks"])
+	var champions := {}
+	for name in names:
+		var s: Dictionary = STRATEGIES[name]
+		var count := {}
+		var totals := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0}
+		for r in runs:
+			var st := play(s, 1000 + r, level, seat)
+			count[st["result"]] = count.get(st["result"], 0) + 1
+			champions[st["champion"]] = champions.get(st["champion"], 0) + 1
+			for k in totals:
+				totals[k] += st[k]
+		var reached_semi: int = count.get("semi", 0) + count.get("runner_up", 0) + count.get("champion", 0)
+		var reached_final: int = count.get("runner_up", 0) + count.get("champion", 0)
+		print("%-17s %5d%% %5d%% %5d%% %5d%% %7d%% %7d%% %6.1f %6.1f" % [name, 100 * reached_semi / runs,
+			100 * reached_final / runs, 100 * count.get("champion", 0) / runs, 100 * count.get("gran_lloron", 0) / runs,
+			100 * totals["comebacks"] / maxi(totals["lost_first"], 1), 100 * totals["snowball"] / maxi(totals["duels"], 1),
+			float(totals["asaltos"]) / runs, float(totals["ticks"]) / maxi(totals["asaltos"], 1)])
+	var line := "campeones (todas las estrategias): "
+	for id in champions:
+		line += "%s %d%%  " % ["Tú" if id == seat else C.real(id)["name"], 100 * champions[id] / (runs * names.size())]
+	print(line)

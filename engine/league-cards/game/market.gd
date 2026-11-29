@@ -38,9 +38,9 @@ static func power(unit: Dictionary) -> float:
 	return s["hp"] * s["atk"]
 
 
-static func draw_shop(pool: Dictionary, rng: RandomNumberGenerator) -> Array:
+static func draw_shop(pool: Dictionary, rng: RandomNumberGenerator, size := C.SHOP_SIZE) -> Array:
 	var shop := []
-	for k in C.SHOP_SIZE:
+	for k in size:
 		var free: Array = pool["stars"].filter(func(n): return not shop.any(func(c): return c["star"] == n))
 		if not free.is_empty() and rng.randf() < C.STAR_CHANCE:
 			var name: String = free[rng.randi() % free.size()]

@@ -97,8 +97,8 @@ const TOC := {
 	"patient": {"name": "Paciente", "rule": "Blinda todo y nunca clausula", "clause": 0.0, "keep": 0.15, "star": 0.8, "shield": true},
 	"last_minute": {"name": "Último minuto", "rule": "Clausula lo que acabas de fichar o blindar", "clause": 0.7, "keep": 0.2, "star": 1.0},
 	"collector": {"name": "Coleccionista", "rule": "Paga lo que sea por sus dos favoritas", "clause": 0.3, "keep": 0.1, "star": 1.0, "favourites": ["El Pulpo", "La Gacela"]},
-	"arsonist": {"name": "Pirómano", "rule": "Abre la veda de clausulazos; lo que clausula se lesiona", "clause": 0.6, "keep": 0.0, "star": 1.0, "veda": true, "jinx": true},
-	"": {"name": "Sin manías", "rule": "Juega a lo que hay", "clause": 0.35, "keep": 0.0, "star": 1.0},
+	"arsonist": {"name": "Pirómano", "rule": "Abre la veda de clausulazos", "clause": 0.6, "keep": 0.0, "star": 1.0, "veda": true},
+	"": {"name": "Sin manías", "rule": "Juega a lo que hay", "clause": 0.35, "keep": 0.2, "star": 1.0},
 }
 ## After an arsonist's buyout, every manager's clause chance rises by this much for the asalto.
 const VEDA_BOOST := 0.4
@@ -106,6 +106,41 @@ const VEDA_BOOST := 0.4
 const FAVOURITE_BUYOUT := 0.35
 ## A buyout against someone outside your duel is less likely than against your rival.
 const LEAGUE_WIDE := 0.35
+
+## Each seat's power: a rule of the game for whoever sits there, the player included, from the
+## deck's character. Good side and bad side, shown at "¿Quién eres?", the draw and the plates.
+const POWERS := {
+	"manu": {"name": "Audio de 9:47", "good": "Su rival pierde tiempo escuchando: 4 cartas en la tienda en vez de 5", "bad": ""},
+	"fabio": {"name": "Info de dentro", "good": "Antes de cada asalto, la estrella del rival sale de fiesta (−30%)", "bad": "A veces era un vacile y el de fiesta es el suyo"},
+	"lucen": {"name": "Inventa la copa", "good": "Cada asalto inventa una regla: su tipo más numeroso, +20%", "bad": "La regla vale para los dos equipos"},
+	"pablo": {"name": "Al límite de lo legal", "good": "+4 M de chanchullo en cada tienda", "bad": "A veces, alineación indebida: un jugador suyo no juega el asalto"},
+	"ruben": {"name": "Todo o nada", "good": "Cada duelo tira una moneda. TODO: su equipo +15%", "bad": "NADA: −12%, aunque se guarda 8 M por asalto"},
+	"javi": {"name": "Lo ve clarísimo", "good": "Cuando nadie da un duro por él, +15%", "bad": "Cuando lo ve clarísimo, −5%"},
+	"gafe": {"name": "Gafe", "good": "Lo que clausula, a veces se viene arriba: +50% el resto del duelo", "bad": "Y si no, se lesiona y se pierde el asalto"},
+	"guest": {"name": "Recién llegado", "good": "+1 M en cada tienda", "bad": ""},
+}
+## Fabio's tip-off: how often it is right, and how much the partying unit loses.
+const INFO_RIGHT := 0.7
+const PARTY := 0.7
+## Lucen's cup: his biggest type each asalto gets this, in both teams.
+const CUP := 1.2
+## Pablo's chanchullo every shop, and the chance of an alineación indebida each asalto.
+const CHANCHULLO := 4
+const SANCTION := 0.2
+## Ruben's coin each duel: TODO, or NADA with its savings each asalto.
+const ALL := 1.15
+const NOTHING := 0.88
+const NOTHING_SAVINGS := 8
+## Javi: the favourite (stronger by AI.strength by this factor) plays worse, the underdog better.
+const FAVOURITE_BY := 1.1
+const CLEAR := 0.95
+const NOBODY := 1.15
+## Gafe's buyout: the chance the star gets injured for the coming asalto; otherwise it plays fired
+## up for the rest of the duel.
+const JINX := 0.5
+const FIRED := 1.5
+## The guest's bonus every shop.
+const NEWCOMER := 1
 
 ## The real lines, by moment (deck-selection.md). Each is said at most once a tournament.
 const LINES := {
@@ -140,6 +175,10 @@ const JORNADA_LEVEL := 3
 
 const ROUND_NAMES := ["CUARTOS DE FINAL", "SEMIFINALES", "LA FINAL"]
 const REPESCA_NAMES := ["", "REPESCA DE LOS LLORONES", "LA FINAL DEL LLANTO"]
+
+
+static func power(id: String) -> Dictionary:
+	return POWERS.get(id, POWERS[GUEST])
 
 
 static func star(name: String) -> Dictionary:

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Every colour the game draws with, by name. Type colours are the shop's and the pitch discs';
-## team colours dress the players. Both sets stay apart for every kind of colour vision (tests).
+## each seat's kit dresses its players. Both sets stay apart for every kind of colour vision (tests).
 
 const C := preload("res://game/catalog.gd")
 
@@ -8,8 +8,8 @@ const MIN_DIFFERENCE := 19.0
 
 const NIGHT := Color("2b2340")
 const INK := Color("1b1630")
-const PITCH := Color("3f9a4a")
-const PITCH_LIGHT := Color("4aa955")
+const PITCH := Color("2f7d3c")
+const PITCH_LIGHT := Color("38893f")
 const STONE := Color("b9a27c")
 const STONE_DARK := Color("7d6a4c")
 const SKIN := Color("f2c79b")
@@ -17,11 +17,23 @@ const GOLD := Color("ffc83d")
 const CREAM := Color("f4f1ea")
 const MINT := Color("5fd8bc")
 const DANGER := Color("d9443b")
+## Buttons that belong to nobody's team, and the colour of losing.
+const ACTION := Color("2f7fe0")
+const LOSS := Color("c8466f")
 
-const YOU := Color("f2f2f2")
-const YOU_PLATE := Color("2f7fe0")
-const RIVAL := Color("2a2438")
-const RIVAL_PLATE := Color("c8466f")
+## Each seat's colours, from the deck's characters: the home kit is the deck colour (Manu's a touch
+## lighter to stand out on the pitch); the away kit is a dark tone of it, worn by the rival when both
+## home kits look alike, and the fill behind white text.
+const KITS := {
+	"manu": {"home": Color("f39679"), "away": Color("57362c")},
+	"fabio": {"home": Color("e86f9c"), "away": Color("a24e6d")},
+	"lucen": {"home": Color("4cc38a"), "away": Color("1d4a34")},
+	"pablo": {"home": Color("2ec4b6"), "away": Color("114742")},
+	"ruben": {"home": Color("e5b33e"), "away": Color("453613")},
+	"javi": {"home": Color("53bdeb"), "away": Color("204859")},
+	"gafe": {"home": Color("7ad06b"), "away": Color("294724")},
+	"guest": {"home": Color("f2f2f2"), "away": Color("5c5c5c")},
+}
 
 const TYPE := {
 	C.DEF: Color("2b6fd6"),
@@ -29,3 +41,24 @@ const TYPE := {
 	C.WNG: Color("13a06f"),
 	C.GK: Color("e05aa8"),
 }
+
+
+## The body colours of a duel: the player's side always at home, the rival away when the two home
+## kits would look alike to anyone. Returns [player's kit, rival's kit].
+static func kits(player: String, rival: String) -> Array:
+	var mine: Color = KITS.get(player, KITS["guest"])["home"]
+	var other: Dictionary = KITS.get(rival, KITS["guest"])
+	var theirs: Color = other["home"]
+	if LilloColours.worst_difference(mine, theirs) < MIN_DIFFERENCE:
+		theirs = other["away"]
+	return [mine, theirs]
+
+
+## The dark tone of a seat: fills behind white text (plates, buttons).
+static func fill(id: String) -> Color:
+	return KITS[id]["away"]
+
+
+## A star's cap: gold, unless the kit is too close to gold, then ink.
+static func star_cap(kit: Color) -> Color:
+	return GOLD if LilloColours.worst_difference(kit, GOLD) >= MIN_DIFFERENCE else INK

@@ -5,9 +5,10 @@ extends RefCounted
 const C := preload("res://game/catalog.gd")
 
 
-## Hit points and attack of one unit, before the chant.
+## Hit points and attack of one unit, before the chant; `form` (a seat's power) scales both.
 static func stats(unit: Dictionary) -> Dictionary:
 	var mult: float = C.star(unit["star"])["mult"] if unit["star"] != "" else C.LEVEL_MULT[unit["level"]]
+	mult *= unit.get("form", 1.0)
 	var base: Dictionary = C.BASE[unit["type"]]
 	return {"hp": base["hp"] * mult, "atk": base["atk"] * mult}
 

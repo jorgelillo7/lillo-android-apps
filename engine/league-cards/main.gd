@@ -92,6 +92,7 @@ func _home() -> void:
 	var me := C.real(p["identity"])
 	column.add_child(UI.label("%s · %s" % [me.get("name", "Tú") if p["identity"] != C.GUEST else "Tú",
 		me.get("house", "")], false, 26, Color.WHITE))
+	column.add_child(UI.label(_power_text(p["identity"]), false, 21, Color("f5cf6e")))
 	column.add_child(UI.label("División: %s" % Progress.division(p), true, 30, Palette.MINT))
 	column.add_child(UI.label("Títulos %d · Grandes Llorones %d · Finales ganadas a %d de 7" % [p["titles"],
 		p["llorones"], Progress.final_trophies(p)], false, 22, Color.WHITE))
@@ -105,7 +106,7 @@ func _home() -> void:
 	var jornada_text := "JORNADA %d · la misma para todos" % (week % 100) if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
 	if not p["tutorial_done"]:
 		jornada_text = "JORNADA %d · antes juega un torneo" % (week % 100)
-	column.add_child(UI.button(jornada_text, Palette.YOU_PLATE, func() -> void: _start(true), 22, 80, p["tutorial_done"]))
+	column.add_child(UI.button(jornada_text, Palette.ACTION, func() -> void: _start(true), 22, 80, p["tutorial_done"]))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var table := UI.button("TABLA DE LA JORNADA", Color("6b3fa0"), _jornada_table, 20, 70)
@@ -122,7 +123,7 @@ func _pick_identity() -> void:
 	arena.show_squads([[], []])
 	var column := UI.card(hud, 160)
 	column.add_child(UI.label("¿QUIÉN ERES?", true, 60, Palette.GOLD))
-	column.add_child(UI.label("Tu silla en la liga. Tus amigos serán los rivales.", false, 22, Color.WHITE))
+	column.add_child(UI.label("Tu silla en la liga, con su poder. Tus amigos serán los rivales.", false, 22, Color.WHITE))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -130,10 +131,11 @@ func _pick_identity() -> void:
 	for m in C.MANAGERS + [C.GUEST_INFO]:
 		var id: String = m["id"]
 		var text: String = "%s\n%s" % [m["name"], m["house"]] if id != C.GUEST else "Invitado\nLos del Sofá"
-		var b := UI.button(text, Palette.YOU_PLATE if id != C.GUEST else Color("7d6a4c"), func() -> void:
+		text += "\n★ " + C.power(id)["name"]
+		var b := UI.button(text, Palette.fill(id), func() -> void:
 			p["identity"] = id
 			_save()
-			_home(), 19, 86)
+			_home(), 19, 112)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
 	column.add_child(grid)
@@ -153,7 +155,7 @@ func _jornada_table() -> void:
 		var colour := Palette.GOLD if row["result"] == "champion" else (Palette.DANGER if row["result"] == "gran_lloron" else Color.WHITE)
 		column.add_child(UI.label("%s · %s" % [name, Chronicle.RESULT_NAME[row["result"]]], false, 24, colour))
 	column.add_child(UI.label("Los códigos pegados traen el equipo real de ese amigo a tu jornada.", false, 18, Palette.MINT))
-	column.add_child(UI.button("PEGAR CÓDIGO DE UN AMIGO", Palette.YOU_PLATE, func() -> void:
+	column.add_child(UI.button("PEGAR CÓDIGO DE UN AMIGO", Palette.ACTION, func() -> void:
 		var pasted := Chronicle.find_code(DisplayServer.clipboard_get())
 		var d := Chronicle.decode(pasted)
 		if d.is_empty() or d["week"] != week:
@@ -185,7 +187,7 @@ func _start(weekly: bool) -> void:
 func _draw_ceremony() -> void:
 	_clear()
 	var rival := t.rival_id()
-	arena.show_squads([t.managers[t.me]["squad"], t.managers[rival]["squad"]])
+	arena.show_squads([t.managers[t.me]["squad"], t.managers[rival]["squad"]], _kits())
 	var column := UI.card(hud, 140)
 	column.add_child(UI.label(t.stage_name(), true, 44, Palette.GOLD))
 	for d in t.duels:
@@ -197,6 +199,10 @@ func _draw_ceremony() -> void:
 	var info := t.info(rival)
 	column.add_child(UI.label("%s · %s\n%s" % [info["house"], C.TOC[info["toc"]]["name"], C.TOC[info["toc"]]["rule"]],
 		false, 22, Palette.MINT))
+	column.add_child(UI.label(_power_text(rival), false, 20, Color("f5cf6e")))
+	var d := t.player_duel()
+	if d["coin"] != "":
+		column.add_child(UI.label("La moneda de Rubén: ¡%s!" % d["coin"].to_upper(), true, 26, Palette.GOLD))
 	var said := t.line(rival, "draw")
 	if said != "":
 		column.add_child(UI.label("%s: \"%s\"" % [info["name"], said], false, 24, Color("f5cf6e")))
@@ -220,8 +226,7 @@ func _open_asalto() -> void:
 	for a in events["against_you"]:
 		await _banner("¡CLAUSULAZO!", "%s se lleva a %s por %d M\n\"%s\"" % [t.info(a["thief"])["name"], a["star"],
 			a["paid"], _said(a["thief"], "buyout")], Palette.DANGER, 2.6)
-		if a["injured"]:
-			await _banner("¡Y SE LESIONA!", "El gafe ataca de nuevo: %s no juega\nhasta la próxima ronda" % a["star"], Color("6b3fa0"), 2.4)
+		await _jinx_banner(a["star"], a)
 	if events["veda"] != "":
 		await _banner("SE ABRIÓ LA VEDA", "%s clausula y todos se animan" % t.info(events["veda"])["name"], Color("e0662f"), 2.0)
 	if demo:
@@ -236,13 +241,35 @@ func _open_asalto() -> void:
 		_fight()
 
 
+## A seat's power in one line: its name, the good side and the bad side.
+func _power_text(id: String) -> String:
+	var power := C.power(id)
+	var text: String = "★ %s: %s" % [power["name"], power["good"].left(1).to_lower() + power["good"].substr(1)]
+	if power["bad"] != "":
+		text += ". " + power["bad"]
+	return text + "."
+
+
+## The body colours of the player's duel: [the player's, the rival's].
+func _kits() -> Array:
+	return Palette.kits(t.me, t.rival_id())
+
+
+## Lillogafe's buyout: the star got injured or fired up (nothing for anyone else).
+func _jinx_banner(star: String, outcome: Dictionary) -> void:
+	if outcome.get("injured", false):
+		await _banner("¡Y SE LESIONA!", "El gafe ataca de nuevo: %s se pierde\neste asalto" % star, Color("6b3fa0"), 2.4)
+	elif outcome.get("fired", false):
+		await _banner("¡SE VIENE ARRIBA!", "La IA de Farolillo acierta: %s juega\na tope (+50%%) lo que queda de duelo" % star, Color("2f9e6b"), 2.4)
+
+
 func _said(id: String, moment: String) -> String:
 	var text := t.line(id, moment)
 	return text if text != "" else t.line("reporter", moment)
 
 
 func _show_lines() -> void:
-	arena.show_squads([t.managers[t.me]["squad"], t.managers[t.rival_id()]["squad"]])
+	arena.show_squads([t.managers[t.me]["squad"], t.managers[t.rival_id()]["squad"]], _kits())
 
 
 func _build_top() -> void:
@@ -261,28 +288,30 @@ func _build_top() -> void:
 	var plates := HBoxContainer.new()
 	plates.add_theme_constant_override("separation", 8)
 	top.add_child(plates)
-	plates.add_child(_plate(t.info(t.me), Palette.YOU_PLATE, d["hearts"][me], t.managers[t.me]["squad"], ""))
+	plates.add_child(_plate(t.info(t.me), t.me, d["hearts"][me], t.managers[t.me]["squad"], ""))
 	var vs := UI.label("VS", true, 52, Palette.GOLD)
 	vs.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vs.custom_minimum_size = Vector2(78, 0)
 	vs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plates.add_child(vs)
 	var info := t.info(rival)
-	plates.add_child(_plate(info, Palette.RIVAL_PLATE, d["hearts"][1 - me], t.managers[rival]["squad"],
+	plates.add_child(_plate(info, rival, d["hearts"][1 - me], t.managers[rival]["squad"],
 		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
 	top.add_child(UI.label("%s · %s · %s" % [t.stage_name(), stage, C.DIVISIONS[t.level - 1].to_upper()], false, 20, Color.WHITE))
 
 
-func _plate(info: Dictionary, colour: Color, hearts: int, squad: Array, toc: String) -> Control:
+## A seat's plate: its dark tone behind white text, its home kit as the lip.
+func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String) -> Control:
 	var plate := PanelContainer.new()
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plate.add_theme_stylebox_override("panel", LilloTheme.box(colour, colour.darkened(0.4), false, 22))
+	plate.add_theme_stylebox_override("panel", LilloTheme.box(Palette.fill(id), Palette.KITS[id]["home"], false, 22))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
 	plate.add_child(column)
 	column.add_child(UI.label(info["name"], true, 26, Color.WHITE))
 	column.add_child(UI.label(info["house"] + (" · " + toc if toc != "" else ""), false, 16, Color.WHITE))
+	column.add_child(UI.label("★ " + C.power(id)["name"], false, 16, Color("f5cf6e")))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
@@ -340,10 +369,13 @@ func _build_shop() -> void:
 		if u["star"] != "" and not rival.has("ghost") and not u.get("injured", false):
 			stars.add_child(UI.button("CLAUSULAZO %s\n%d M" % [u["star"], u["clause"]], Palette.DANGER, func() -> void:
 				var name: String = u["star"]
-				if not t.buyout(i).is_empty():
+				var got := t.buyout(i)
+				if not got.is_empty():
 					_show_lines()
 					_build_top()
-					_banner("¡CLAUSULAZO!", "Te llevas a %s\n%s" % [name, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 1.8)
+					_build_shop()
+					await _banner("¡CLAUSULAZO!", "Te llevas a %s\n%s" % [name, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 1.8)
+					await _jinx_banner(name, got)
 				_build_shop(), 18, 64, me["money"] >= u["clause"]))
 	if stars.get_child_count() > 0:
 		box.add_child(stars)
@@ -392,7 +424,7 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 	button.add_theme_stylebox_override("pressed", LilloTheme.box(fill, fill.darkened(0.45), true, 16))
 	button.disabled = not affordable
 	if not affordable:
-		button.modulate = Color(1, 1, 1, 0.45)
+		button.modulate = Color(0.55, 0.55, 0.6)
 	var column := VBoxContainer.new()
 	column.set_anchors_preset(Control.PRESET_FULL_RECT)
 	column.offset_left = 4
@@ -513,16 +545,18 @@ func _fight() -> void:
 	var me: int = report["side"]
 	var squads: Array = report["squads"]
 	for a in report["against_you"]:
-		arena.show_squads([squads[me], squads[1 - me]])
+		arena.show_squads([squads[me], squads[1 - me]], _kits())
 		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"" % [t.info(a["thief"])["name"], a["star"],
 			_said(a["thief"], "buyout")], Palette.DANGER, 2.6)
-	arena.show_squads([squads[me], squads[1 - me]])
+	arena.show_squads([squads[me], squads[1 - me]], _kits())
 	_build_top()
 	var names := {}
 	for side in 2:
 		for i in squads[side].size():
 			if squads[side][i]["star"] != "":
 				names[[side, i]] = squads[side][i]["star"]
+	for said in report["powers"]:
+		await _banner("★ " + C.power(said["id"])["name"].to_upper(), said["text"], Palette.fill(said["id"]), 1.6)
 	var controls := _fight_controls()
 	await arena.replay(report["result"], me, names)
 	controls.queue_free()
@@ -533,7 +567,7 @@ func _fight() -> void:
 	if winner == me:
 		await _banner("¡ASALTO PARA TI!", "+%d M" % report["earned"], Color("2f9e6b"), 1.5)
 	elif winner == 1 - me:
-		await _banner("ASALTO PARA %s" % t.info(rival)["name"].to_upper(), "+%d M para remontar" % report["earned"], Palette.RIVAL_PLATE.darkened(0.2), 1.5)
+		await _banner("ASALTO PARA %s" % t.info(rival)["name"].to_upper(), "+%d M para remontar" % report["earned"], Palette.fill(rival), 1.5)
 	else:
 		await _banner("¡CAEN TODOS!", "Nadie pierde corazón", Palette.INK, 1.5)
 	_build_top()
@@ -563,7 +597,7 @@ func _fight_controls() -> Control:
 	hud.add_child(row)
 	arena.speed = 2.0 if demo else 1.0
 	arena.skipping = false
-	var fast := UI.button("×2", Palette.YOU_PLATE, func() -> void: arena.speed = 2.0 if arena.speed == 1.0 else 1.0, 22, 70)
+	var fast := UI.button("×2", Palette.ACTION, func() -> void: arena.speed = 2.0 if arena.speed == 1.0 else 1.0, 22, 70)
 	fast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fast)
 	var skip := UI.button("SALTAR", Color("7d6a4c"), func() -> void: arena.skipping = true, 22, 70)
@@ -576,7 +610,7 @@ func _fight_controls() -> Control:
 	momentum_bar.offset_top = -150
 	momentum_bar.offset_bottom = -136
 	momentum_bar.add_theme_constant_override("separation", 0)
-	for colour in [Palette.YOU_PLATE, Palette.RIVAL_PLATE]:
+	for colour in _kits():
 		var part := ColorRect.new()
 		part.color = colour
 		part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -599,9 +633,9 @@ func _duel_over(rival: String, won: bool, stage: String) -> void:
 	if won:
 		column.add_child(UI.label("¡VICTORIA!", true, 76, Palette.GOLD))
 		column.add_child(UI.label("%s: \"%s\"" % [t.info(rival)["name"], _said(rival, "lose")], false, 24, Color("f5cf6e")))
-		LilloFx.confetti(hud, [Palette.GOLD, Palette.YOU_PLATE, Palette.RIVAL_PLATE, Color.WHITE])
+		LilloFx.confetti(hud, [Palette.GOLD, Palette.KITS[t.me]["home"], Color.WHITE])
 	else:
-		column.add_child(UI.label("A LA REPESCA" if t.round == 1 else "A LA FINAL DEL LLANTO", true, 56, Palette.RIVAL_PLATE))
+		column.add_child(UI.label("A LA REPESCA" if t.round == 1 else "A LA FINAL DEL LLANTO", true, 56, Palette.LOSS))
 		column.add_child(UI.label("%s: \"%s\"" % [t.info(rival)["name"], _said(rival, "win")], false, 24, Color("f5cf6e")))
 		var text := "Gana y te salvas. Pierde y te juegas el título de Gran Llorón." if t.round == 1 else "Pierde y eres el Gran Llorón."
 		column.add_child(UI.label(text, false, 22, Color.WHITE))
@@ -632,11 +666,11 @@ func _finish(last_rival: String, won_last: bool) -> void:
 			Progress.add_jornada_code(p, t.seed, t.me, code)
 	_save()
 	var column := UI.card(hud, 150)
-	var title_colour := Palette.GOLD if result in ["champion", "runner_up", "semi"] else Palette.RIVAL_PLATE
+	var title_colour := Palette.GOLD if result in ["champion", "runner_up", "semi"] else Palette.LOSS
 	column.add_child(UI.label(Chronicle.RESULT_NAME[result].to_upper(), true, 58, title_colour))
 	column.add_child(UI.label(C.ENDING_TEXT[result], false, 24, Color.WHITE))
 	if result == "champion":
-		LilloFx.confetti(hud, [Palette.GOLD, Palette.YOU_PLATE, Palette.RIVAL_PLATE, Color.WHITE])
+		LilloFx.confetti(hud, [Palette.GOLD, Palette.KITS[t.me]["home"], Color.WHITE])
 	if not jornada:
 		var change := "División: %s" % Progress.division(p)
 		if p["level"] > before:
@@ -660,7 +694,7 @@ func _finish(last_rival: String, won_last: bool) -> void:
 	column.add_child(UI.button("COMPARTIR EN EL GRUPO", Color("25a244"), func() -> void:
 		OS.shell_open("https://wa.me/?text=" + text.uri_encode()), 22, 76))
 	if code != "":
-		column.add_child(UI.button("COPIAR MI CÓDIGO DE JORNADA", Palette.YOU_PLATE, func() -> void:
+		column.add_child(UI.button("COPIAR MI CÓDIGO DE JORNADA", Palette.ACTION, func() -> void:
 			DisplayServer.clipboard_set(code)
 			LilloFx.toast(hud, "Código copiado", Color.WHITE, Palette.INK, 1.2), 20, 66))
 	var row := HBoxContainer.new()

@@ -88,14 +88,12 @@ func test_the_farmer_shields_his_stars() -> void:
 	assert_true(actions.any(func(a): return a["kind"] == "shield" and a["star"] == "El Pulpo"))
 
 
-func test_lillogafes_buyouts_arrive_injured_and_open_the_veda() -> void:
+func test_the_arsonists_buyouts_open_the_veda() -> void:
 	var seen := 0
 	for seed in 60:
 		var victim := _with_star("v", "La Roca")
 		var m := Market.new_manager("gafe", 200)
 		for a in _bought_out(AI.shop_turn(m, _ctx(victim, [victim], "arsonist", seed))):
 			seen += 1
-			assert_true(a["injured"])
 			assert_true(a["veda"])
-			assert_true(m["squad"].filter(func(u): return u["star"] == "La Roca")[0].get("injured", false))
 	assert_gt(seen, 0)
