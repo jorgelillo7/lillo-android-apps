@@ -15,6 +15,9 @@ const ArenaView := preload("res://view/arena_view.gd")
 const UI := preload("res://view/ui.gd")
 
 const SAVE_KEY := "progress"
+## What a buyout does to the coming asalto, said on its banner (C.DEBUT_FORM, C.STEP_UP).
+const DEBUT_LINE := "\nAún no conoce el vestuario:\neste asalto juega a medio gas"
+const STEP_UP_LINE := "\nTu canterano se sale:\neste asalto juega como un fichaje"
 
 var p := {}
 var t: Tournament
@@ -231,13 +234,14 @@ func _draw_ceremony() -> void:
 func _open_asalto() -> void:
 	var missed := t.take_missed()
 	var events := t.open_asalto()
-	events["against_you"] = missed + events["against_you"]
+	var fresh: Array = events["against_you"]
+	events["against_you"] = missed + fresh
 	_show_lines()
 	_build_top()
 	_build_shop()
 	for a in events["against_you"]:
-		await _banner("¡CLAUSULAZO!", "%s se lleva a %s por %d M\n\"%s\"" % [t.info(a["thief"])["name"], a["star"],
-			a["paid"], _said(a["thief"], "buyout")], Palette.DANGER, 2.6)
+		await _banner("¡CLAUSULAZO!", "%s se lleva a %s por %d M\n\"%s\"%s" % [t.info(a["thief"])["name"], a["star"],
+			a["paid"], _said(a["thief"], "buyout"), STEP_UP_LINE if fresh.has(a) else ""], Palette.DANGER, 2.6)
 		await _jinx_banner(a["star"], a)
 	if events["veda"] != "":
 		await _banner("SE ABRIÓ LA VEDA", "%s clausula y todos se animan" % t.info(events["veda"])["name"], Palette.DANGER, 2.0)
@@ -399,7 +403,8 @@ func _build_shop() -> void:
 					_show_lines()
 					_build_top()
 					_build_shop()
-					await _banner("¡CLAUSULAZO!", "Te llevas a %s\n%s" % [name, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 1.8)
+					await _banner("¡CLAUSULAZO!", "Te llevas a %s%s\n%s" % [name,
+						"" if got["injured"] or got["fired"] else DEBUT_LINE, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 2.2)
 					await _jinx_banner(name, got)
 				_build_shop(), 18, 64, me["money"] >= u["clause"]))
 	if stars.get_child_count() > 0:
@@ -572,8 +577,8 @@ func _fight() -> void:
 	var squads: Array = report["squads"]
 	for a in report["against_you"]:
 		arena.show_squads([squads[me], squads[1 - me]], _kits())
-		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"" % [t.info(a["thief"])["name"], a["star"],
-			_said(a["thief"], "buyout")], Palette.DANGER, 2.6)
+		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"%s" % [t.info(a["thief"])["name"], a["star"],
+			_said(a["thief"], "buyout"), STEP_UP_LINE], Palette.DANGER, 2.6)
 	arena.show_squads([squads[me], squads[1 - me]], _kits())
 	_build_top()
 	var names := {}

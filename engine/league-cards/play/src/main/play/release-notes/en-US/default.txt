@@ -2,6 +2,4 @@ Here comes El Gran Llorón 😭 a new game for the league
 - A tournament of the eight: sign, fuse, shield and buy out
 - Clashes in a stadium at night, every team in its colours
 - Every manager with a power, from Tercera to Champions
-- The week's matchday to share with the group
-- Soft sound (turn it off from the home) and the version on the home
-Everyone starts afresh. The game is in Spanish.
+New: a stolen star no longer wins on its own. It plays its first asalto at half strength, and the victim's academy kid steps up.

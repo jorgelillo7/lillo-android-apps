@@ -59,7 +59,8 @@ func test_a_buyout_pays_the_clause_and_the_money_arrives_next_shop() -> void:
 	assert_eq(victim["money"], money_before)
 	assert_eq(victim["pending"], C.clause_of("El Tanque"))
 	assert_eq(victim["squad"][index]["level"], 0)
-	assert_true(thief["squad"].any(func(u): return u["star"] == "El Tanque"))
+	assert_true(victim["squad"][index]["steps_up"])
+	assert_true(thief["squad"].any(func(u): return u["star"] == "El Tanque" and u["debut"]))
 
 
 func test_a_shield_raises_the_clause_beyond_a_rivals_money() -> void:
