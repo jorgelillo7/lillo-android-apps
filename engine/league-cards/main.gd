@@ -29,6 +29,7 @@ var panel: Control
 var momentum_bar: Control
 var busy := false
 var sell_layer: Control
+var audio: LilloAudio
 
 
 func _ready() -> void:
@@ -48,8 +49,13 @@ func _ready() -> void:
 			forced_level = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--screen="):
 			screen = arg.get_slice("=", 1)
+	audio = LilloAudio.new(_sounds())
+	add_child(audio)
+	audio.click_on_buttons("click")
+	audio.music(LilloAudio.looping(load("res://assets/sounds/crowd.wav")))
 	arena = ArenaView.new()
 	add_child(arena)
+	arena.sound.connect(func(name: String, pitch: float) -> void: audio.play(name, pitch))
 	arena.callout.connect(func(text: String) -> void: LilloFx.toast(hud, text, Palette.GOLD, Palette.INK, 1.2))
 	arena.momentum.connect(_on_momentum)
 	hud = Control.new()
@@ -248,6 +254,14 @@ func _power_text(id: String) -> String:
 	if power["bad"] != "":
 		text += ". " + power["bad"]
 	return text + "."
+
+
+## Every effect in assets/sounds (tools/generate_sounds.py); the crowd's loop is the music.
+func _sounds() -> Dictionary:
+	var effects := {}
+	for name in ["click", "kick", "fall", "whistle", "whistle_end", "cheer", "groan", "clausulazo", "buy", "fusion"]:
+		effects[name] = load("res://assets/sounds/%s.wav" % name)
+	return effects
 
 
 ## The body colours of the player's duel: [the player's, the rival's].
@@ -457,6 +471,7 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 		var result := t.buy(index)
 		if result.is_empty():
 			return
+		audio.play("fusion" if not result["fused"].is_empty() else "buy")
 		_show_lines()
 		_build_top()
 		if not result["fused"].is_empty():
@@ -558,6 +573,7 @@ func _fight() -> void:
 	for said in report["powers"]:
 		await _banner("★ " + C.power(said["id"])["name"].to_upper(), said["text"], Palette.fill(said["id"]), 1.6)
 	var controls := _fight_controls()
+	audio.play("whistle")
 	await arena.replay(report["result"], me, names)
 	controls.queue_free()
 	if momentum_bar:
@@ -566,6 +582,10 @@ func _fight() -> void:
 	var winner: int = report["result"]["winner"]
 	if winner >= 0:
 		arena.cheer(0 if winner == me else 1)
+	if winner == 1 - me:
+		audio.play("groan")
+	if report["done"]:
+		audio.play("whistle_end")
 	if winner == me:
 		await _banner("¡ASALTO PARA TI!", "+%d M" % report["earned"], Palette.fill(t.me), 1.5)
 	elif winner == 1 - me:
@@ -712,6 +732,8 @@ func _finish(last_rival: String, won_last: bool) -> void:
 
 
 func _banner(title: String, line: String, fill: Color, seconds: float) -> void:
+	if title.begins_with("¡CLAUSULAZO") or title == "¡Y SE LESIONA!" or title == "SE ABRIÓ LA VEDA":
+		audio.play("clausulazo")
 	var plate := PanelContainer.new()
 	plate.add_theme_stylebox_override("panel", LilloTheme.box(fill, fill.darkened(0.5), false, 24))
 	plate.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)

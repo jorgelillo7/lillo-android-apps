@@ -9,8 +9,8 @@ const MODEL := "characterMedium.fbx"
 const CLIPS := {"idle": "Root|Idle", "run": "Root|Run", "jump": "Root|Jump"}
 const KIT_SHADER := preload("res://view/kit.gdshader")
 ## How long a kick takes, and when in it the foot meets the ball.
-const KICK_SECONDS := 0.5
-const KICK_CONTACT := 0.3
+const KICK_SECONDS := 0.4
+const KICK_CONTACT := 0.24
 
 static var _library: AnimationLibrary
 static var _height := 0.0

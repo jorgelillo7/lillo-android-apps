@@ -9,10 +9,16 @@ const Models := preload("res://view/models.gd")
 const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 ## The footballers are chibi (a big head): drawn a little taller than the figures to read as big.
 const FOOTBALLER_SCALE := 1.3
+## The replay's pace: a tick's length, the most between two kicks in it, a lobbed ball's flight.
+const TICK_SECONDS := 0.45
+const KICK_GAP := 0.09
+const BALL_SECONDS := 0.28
 const UI_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 
 signal momentum(share_you: float, share_rival: float)
 signal callout(text: String)
+## An effect to play: "kick", "fall" or "cheer", at `pitch`.
+signal sound(name: String, pitch: float)
 
 var world: Node3D
 var squad_root: Node3D
@@ -434,6 +440,7 @@ func cheer(side: int) -> void:
 	for node in nodes[side]:
 		if not node.get_meta("down", false):
 			_play(node, "jump")
+	sound.emit("cheer", 1.0)
 
 
 ## Plays `result` (Arena.simulate between [player, rival] with the player as `me`).
@@ -451,17 +458,34 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 		await get_tree().create_timer(0.85 / speed).timeout
 	var called := {}
 	for tick in result["ticks"]:
+		# One kick per attacker (a ram or a double hits several times with one ball), one after
+		# another, each landing its hits when its ball arrives.
+		var kicks := {}
 		for e in tick:
-			var attacker: Node3D = view[e[0]][e[1]]
-			var target: Node3D = view[e[2]][e[3]]
-			share[e[2]][e[3]] = e[7]
-			_set_bar(target, e[7])
-			if not skipping:
-				_hit(attacker, target)
-			if e[5]:
-				_fall(target, not skipping)
-			elif e[6]:
-				_get_up(target)
+			var key := [e[0], e[1]]
+			if not kicks.has(key):
+				kicks[key] = []
+			kicks[key].append(e)
+		var gap := minf(KICK_GAP, TICK_SECONDS / maxf(kicks.size(), 1.0)) / speed
+		for key in kicks:
+			var events: Array = kicks[key]
+			var land := func() -> void:
+				for e in events:
+					share[e[2]][e[3]] = e[7]
+					var hit: Node3D = view[e[2]][e[3]]
+					_set_bar(hit, e[7])
+					if e[5]:
+						_fall(hit, not skipping)
+					elif e[6]:
+						_get_up(hit)
+				momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
+			var first: Array = events[0]
+			if skipping:
+				land.call()
+			else:
+				_hit(view[first[0]][first[1]], view[first[2]][first[3]], land)
+				await get_tree().create_timer(gap).timeout
+		for e in tick:
 			var ability: String = e[8]
 			if ability != "" and not called.has([ability, e[0], e[1]]) and not called.has([ability, e[2], e[3]]):
 				var who: Array = [e[2], e[3]] if ability in ["wall", "saves"] else [e[0], e[1]]
@@ -469,10 +493,10 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 				var name: String = names.get(who, "")
 				if name != "" and not skipping:
 					callout.emit(_ability_text(ability, name))
-		momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
 		if not skipping:
-			await get_tree().create_timer(0.38 / speed).timeout
-	await get_tree().create_timer(0.4).timeout
+			await get_tree().create_timer(maxf(TICK_SECONDS / speed - gap * kicks.size(), 0.05)).timeout
+	await get_tree().create_timer(0.4 + (0.0 if skipping else BALL_SECONDS / speed)).timeout
+	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
 
 
 static func _ability_text(ability: String, name: String) -> String:
@@ -504,44 +528,61 @@ func _set_bar(node: Node3D, share: float) -> void:
 	fill.material_override.albedo_color = Color("5fd86b") if share > 0.4 else Color("f2b134") if share > 0.2 else Color("e23b3b")
 
 
-## The attacker kicks a ball at the target: defenders and forwards step in and drive it low,
-## wingers and keepers lob it from where they stand.
-func _hit(attacker: Node3D, target: Node3D) -> void:
+## The attacker kicks a ball at the target, and `land` runs when it arrives: defenders and
+## forwards step in and drive it low, wingers and keepers lob it from where they stand.
+func _hit(attacker: Node3D, target: Node3D, land: Callable) -> void:
 	var close: bool = attacker.get_meta("type") in [C.DEF, C.FWD]
 	var from := attacker.position
 	var tw := create_tween()
 	if close:
-		tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.12 / speed)
+		tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.1 / speed)
 	tw.tween_callback(func() -> void: _play(attacker, "kick"))
 	tw.tween_interval(Models.KICK_CONTACT / speed)
-	tw.tween_callback(func() -> void: _shoot(attacker, target, not close))
+	tw.tween_callback(func() -> void:
+		sound.emit("kick", randf_range(0.85, 1.15))
+		_shoot(attacker, target, not close, land))
 	if close:
-		tw.tween_property(attacker, "position", from, 0.16 / speed)
+		tw.tween_property(attacker, "position", from, 0.14 / speed)
 
 
-## A football from the attacker's feet to the target, in a low drive or a lob.
-func _shoot(attacker: Node3D, target: Node3D, lob: bool) -> void:
+## A football from the attacker's feet to the target, low or lobbed, with its shadow on the
+## grass so its height reads from above; `land` runs when it arrives.
+func _shoot(attacker: Node3D, target: Node3D, lob: bool, land: Callable) -> void:
 	if not is_instance_valid(attacker) or not is_instance_valid(target):
+		land.call()
 		return
 	var ball := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.2
-	sphere.height = 0.4
+	sphere.radius = 0.17
+	sphere.height = 0.34
 	ball.mesh = sphere
 	ball.material_override = ball_material
+	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(ball)
-	var start := attacker.position + Vector3(0, 0.25, 0)
-	var end := target.position + Vector3(0, 0.6, 0)
-	var seconds := (0.32 if lob else 0.2) / speed
+	var shadow := _disc(0.16, Vector3.ZERO, Color(0, 0, 0, 0.35), world)
+	shadow.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var facing := signf(target.position.z - attacker.position.z)
+	var start := attacker.position + Vector3(0, 0.17, 0.5 * facing)
+	var end := target.position + Vector3(0, 0.5, -0.4 * facing)
+	var height := 1.6 if lob else 0.25
+	var seconds := (BALL_SECONDS if lob else BALL_SECONDS * 0.6) / speed
 	var tw := create_tween()
 	tw.tween_method(func(t: float) -> void:
-		ball.position = start.lerp(end, t) + Vector3(0, (2.2 if lob else 0.4) * 4.0 * t * (1.0 - t), 0)
-		ball.rotation.x = -t * 12.0, 0.0, 1.0, seconds)
-	tw.tween_callback(ball.queue_free)
+		ball.position = start.lerp(end, t) + Vector3(0, height * 4.0 * t * (1.0 - t), 0)
+		ball.rotation.x = -t * 10.0 * facing
+		shadow.position = Vector3(ball.position.x, 0.04, ball.position.z), 0.0, 1.0, seconds)
+	tw.tween_callback(func() -> void:
+		ball.queue_free()
+		shadow.queue_free()
+		land.call())
 
 
 func _fall(node: Node3D, animated: bool) -> void:
+	if node.get_meta("down", false):
+		return
 	node.get_node("Bar").visible = false
+	if animated:
+		sound.emit("fall", randf_range(0.9, 1.1))
 	node.set_meta("down", true)
 	if animated:
 		var tw := create_tween()

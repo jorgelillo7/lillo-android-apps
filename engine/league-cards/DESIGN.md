@@ -55,8 +55,19 @@ their licence: one model with idle, run and jump clips.
 - **Attacks are kicks:** the pack has no kick, so `view/models.gd` builds one on the idle pose
   (thigh back with the knee bent, then through and up), checked by `test_footballer.gd`. Every
   attack kicks a football (`ball.png`) at the target: defenders and forwards step in and drive it
-  low, wingers and keepers lob it from where they stand.
+  low, wingers and keepers lob it from where they stand. Attackers kick one after another, and each
+  ball's shadow on the grass shows its height; the hit, the health bar and the fall land when the
+  ball arrives.
 - Without the model the arena draws the `LilloFigure` figures with props.
+
+## Sound
+Every sound is ours, synthesised by `tools/generate_sounds.py` with the core's `lillo_sfx.py`
+(nothing sampled), and played through `LilloAudio` (sound, music and vibration switches):
+- the crowd's seamless loop all the time, as the music;
+- a kick for every ball, a thud for every fall, a roar when a side wins the asalto;
+- the whistle when the asalto starts, three blasts when the duel ends, a groan when you lose one;
+- a dramatic sting for clausulazos, injuries and the veda;
+- a coin for every signing, a sparkle for a fusion, a click for every button.
 
 ## The stadium
 A stadium at night, built from the engine's shapes (no bought models):
@@ -123,5 +134,5 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
 
 ## Still placeholder
 - The fans are `LilloFigure`; the stadium is boxes, cylinders and Label3D.
-- There is no icon, no sound and no Gemini art (`tasks.md` § 3).
+- There is no Gemini art (`tasks.md` § 3).
 - Portrait only.
