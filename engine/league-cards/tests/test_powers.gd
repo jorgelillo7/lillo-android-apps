@@ -140,6 +140,7 @@ func test_a_gafe_buyout_either_injures_the_star_for_an_asalto_or_fires_it_up() -
 			assert_false(unit.get("injured", false), "back for the next asalto")
 		else:
 			assert_eq(unit.get("form", 1.0), C.FIRED)
+			assert_false(unit.get("debut", false), "fired up from the first asalto")
 			outcomes["fired"] += 1
 	assert_between(outcomes["injured"], 10, 30, "about half and half")
 	assert_gt(outcomes["fired"], 0)

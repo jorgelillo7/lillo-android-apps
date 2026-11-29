@@ -168,8 +168,9 @@ static func sell(m: Dictionary, index: int, pool: Dictionary) -> int:
 	return got
 
 
-## `thief` pays the clause of `victim`'s star at `index`: the star crosses over at once, the money
-## reaches the victim at its next shop, and the victim gets a canterano in the gap.
+## `thief` pays the clause of `victim`'s star at `index`: the star crosses over at once and debuts
+## (C.DEBUT_FORM) in the coming asalto, the money reaches the victim at its next shop, and the
+## canterano in the victim's gap steps up (C.STEP_UP) for that asalto.
 static func buyout(thief: Dictionary, victim: Dictionary, index: int, pool: Dictionary) -> Dictionary:
 	var u: Dictionary = victim["squad"][index]
 	if u["star"] == "" or thief["money"] < u["clause"] or u.get("injured", false):
@@ -177,8 +178,10 @@ static func buyout(thief: Dictionary, victim: Dictionary, index: int, pool: Dict
 	thief["money"] -= u["clause"]
 	victim["pending"] += u["clause"]
 	victim["squad"][index] = canterano(u["type"])
+	victim["squad"][index]["steps_up"] = true
 	var moved := u.duplicate()
 	moved["paid"] = u["clause"]
+	moved["debut"] = true
 	var result := place(thief["squad"], moved)
 	_settle(thief, result, pool)
 	return result

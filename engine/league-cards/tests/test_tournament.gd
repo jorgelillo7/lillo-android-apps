@@ -3,6 +3,7 @@ extends GutTest
 
 const C := preload("res://game/catalog.gd")
 const T := preload("res://game/tournament.gd")
+const Market := preload("res://game/market.gd")
 
 
 func _ids(t) -> Array:
@@ -93,6 +94,24 @@ func test_the_whole_league_keeps_trading_after_being_knocked_out() -> void:
 	assert_ne(t.managers[out]["money"] + t.managers[out]["squad"].size(), before)
 
 
+func test_a_buyouts_debut_and_step_up_last_one_asalto() -> void:
+	var t := T.new(4, 1, "manu")
+	t.open_asalto()
+	var rival: Dictionary = t.managers[t.rival_id()]
+	var star: String = t.pool["stars"][0]
+	rival["money"] += 40
+	Market.buy(rival, {"type": C.star(star)["type"], "star": star}, t.pool)
+	var index: int = rival["squad"].find(rival["squad"].filter(func(u): return u["star"] == star)[0])
+	t.managers["manu"]["money"] = 200
+	assert_false(t.buyout(index).is_empty())
+	assert_true(t.managers["manu"]["squad"].any(func(u): return u.get("debut", false)))
+	assert_true(rival["squad"].any(func(u): return u.get("steps_up", false)))
+	t.fight()
+	t.open_asalto()
+	assert_false(t.managers["manu"]["squad"].any(func(u): return u.get("debut", false)))
+	assert_false(rival["squad"].any(func(u): return u.get("steps_up", false)))
+
+
 func test_a_line_is_said_once_a_tournament() -> void:
 	var t := T.new(1, 1, C.GUEST)
 	var first: String = t.line("pablo", "lose")
@@ -108,7 +127,6 @@ func test_a_ghost_plays_its_recorded_squads() -> void:
 
 
 func test_the_tutorial_rival_has_a_type_to_counter() -> void:
-	const Market := preload("res://game/market.gd")
 	var t := T.new(9, 1, "manu", true)
 	assert_eq(Market.counter_for(Market.counts(t.managers["fabio"]["squad"])), C.DEF)
 

@@ -36,19 +36,25 @@ Before every asalto the player SHALL get five cards; basic units SHALL be unlimi
 star SHALL exist once in the league. Three alike of level 1 SHALL fuse into one of level 2, with
 canteranos filling the freed places, and the squad SHALL be stronger after. Selling SHALL give
 half back and leave a canterano. A shield SHALL raise a star's clause. A buyout SHALL pay the
-clause and move the star at once; its money SHALL reach the victim at their next shop. Every
+clause and move the star at once; its money SHALL reach the victim at their next shop. In the
+asalto after a buyout the star SHALL play at half strength without its ability (unless lillogafe's
+jinx fires it up), and the canterano
+in the victim's gap SHALL play as strong as a bought player; both SHALL end at the next shop. Every
 reroll in a shop SHALL cost one more; interest SHALL be capped.
 
 #### Scenario: market
 - **WHEN** three level-1 defenders are bought **THEN** they become one level-2 defender, the squad keeps seven, and it is stronger than before
 - **WHEN** a star is owned **THEN** nobody else can buy it until it is sold
 - **WHEN** a star is bought out **THEN** the thief pays its clause, the victim's money arrives as pending and the victim gets a canterano
+- **WHEN** a star has just been bought out **THEN** it plays the coming asalto at half strength without its ability, the canterano in the gap plays it as a bought player, and both are back to normal at the next shop
 - **WHEN** a unit is sold **THEN** half its cost comes back and a canterano takes its place
 - **WHEN** a star is injured **THEN** it cannot be bought out
 - **WHEN** a full squad takes a new unit **THEN** a canterano of its biggest type leaves, so the front line stays
 - *Verifies:* `test_three_alike_fuse_and_canteranos_fill_the_gap`,
   `test_a_fusion_makes_the_squad_stronger`, `test_each_star_exists_once_in_the_league`,
   `test_a_buyout_pays_the_clause_and_the_money_arrives_next_shop`,
+  `test_a_debuting_star_plays_at_half_without_its_ability`, `test_the_canterano_in_the_gap_steps_up`,
+  `test_a_buyouts_debut_and_step_up_last_one_asalto`,
   `test_a_shield_raises_the_clause_beyond_a_rivals_money`,
   `test_selling_gives_half_back_and_leaves_a_canterano`,
   `test_rerolls_get_dearer_and_interest_is_capped`, `test_an_injured_star_cannot_be_bought_out`,

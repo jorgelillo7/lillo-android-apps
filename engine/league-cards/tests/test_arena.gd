@@ -59,6 +59,26 @@ func test_a_keeper_star_gets_up_twice_at_full_strength() -> void:
 	assert_eq(saves, 2)
 
 
+func test_a_debuting_star_plays_at_half_without_its_ability() -> void:
+	var gato := _unit(C.GK, 1, "El Gato")
+	var debut := gato.duplicate()
+	debut["debut"] = true
+	var fighter: Dictionary = Arena._fighters([debut], 0)[0]
+	assert_almost_eq(fighter["max"], Arena.stats(gato)["hp"] * C.DEBUT_FORM, 0.001)
+	assert_almost_eq(fighter["atk"], Arena.stats(gato)["atk"] * C.DEBUT_FORM, 0.001)
+	assert_eq(fighter["ability"], "")
+	assert_eq(fighter["revives"], 1, "one plain save, like a bought keeper")
+
+
+func test_the_canterano_in_the_gap_steps_up() -> void:
+	var kid := Market.canterano(C.FWD)
+	var stepping := kid.duplicate()
+	stepping["steps_up"] = true
+	var fighter: Dictionary = Arena._fighters([stepping], 0)[0]
+	assert_almost_eq(fighter["max"], Arena.stats(kid)["hp"] * C.STEP_UP, 0.001)
+	assert_almost_eq(fighter["max"], Arena.stats(_unit(C.FWD))["hp"], 0.5, "about a bought player")
+
+
 func test_the_wall_halves_its_first_four_hits() -> void:
 	var wall := [_unit(C.DEF, 1, "El Muro")]
 	var result := Arena.simulate(wall, [_unit(C.FWD, 2), _unit(C.FWD, 2)], 5)

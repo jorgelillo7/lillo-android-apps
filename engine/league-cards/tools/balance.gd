@@ -25,10 +25,13 @@ const STRATEGIES := {
 
 func play(strategy: Dictionary, seed: int, level: int, seat: String) -> Dictionary:
 	var t := T.new(seed, level, seat)
-	var stats := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0}
+	var stats := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0,
+		"thief_duels": 0, "thief_won": 0, "robbed_duels": 0, "robbed_won": 0, "thief_first": 0, "thief_first_won": 0}
 	while not t.finished:
 		while not t.round_done():
-			t.open_asalto()
+			var opened := t.open_asalto()
+			if t.player_active() and not opened["against_you"].is_empty():
+				t.player_duel()["robbed"] = true
 			var skip: bool = strategy.get("skip_first", false) and t.player_active() and t.player_duel()["asalto"] == 0
 			if t.player_active() and strategy["skill"] >= 0.0 and not skip:
 				var rival: String = t.rival_id()
@@ -38,17 +41,31 @@ func play(strategy: Dictionary, seed: int, level: int, seat: String) -> Dictiona
 				for a in AI.shop_turn(t.managers[t.me], ctx):
 					if a["kind"] == "buyout":
 						t._jinx(t.me, a["star"])
+						t.player_duel()["bought"] = true
 			var was_active := t.player_active()
 			var report: Dictionary = t.fight()
 			if was_active and not report.is_empty():
 				stats["asaltos"] += 1
 				stats["ticks"] += report["result"]["ticks"].size()
 				var d: Dictionary = t.player_duel()
+				if not report["against_you"].is_empty():
+					d["robbed"] = true
+				if d.get("bought", false) and not d.has("bought_at"):
+					d["bought_at"] = d["asalto"]
+					d["bought_asalto_won"] = report["result"]["winner"] == report["side"]
 				if d["asalto"] == 1:
 					d["first"] = report["result"]["winner"]
 				if report["done"]:
 					stats["duels"] += 1
 					var won: bool = report["winner"] == t.me
+					if d.get("bought", false):
+						stats["thief_duels"] += 1
+						stats["thief_won"] += int(won)
+						stats["thief_first"] += 1
+						stats["thief_first_won"] += int(d.get("bought_asalto_won", false))
+					if d.get("robbed", false):
+						stats["robbed_duels"] += 1
+						stats["robbed_won"] += int(won)
 					var first: int = d.get("first", -1)
 					if first >= 0 and first != report["side"]:
 						stats["lost_first"] += 1
@@ -89,7 +106,8 @@ func _report(runs: int, level: int, names: Array, seat: String) -> void:
 	for name in names:
 		var s: Dictionary = STRATEGIES[name]
 		var count := {}
-		var totals := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0}
+		var totals := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0,
+			"thief_duels": 0, "thief_won": 0, "robbed_duels": 0, "robbed_won": 0, "thief_first": 0, "thief_first_won": 0}
 		for r in runs:
 			var st := play(s, 1000 + r, level, seat)
 			count[st["result"]] = count.get(st["result"], 0) + 1
@@ -102,6 +120,10 @@ func _report(runs: int, level: int, names: Array, seat: String) -> void:
 			100 * reached_final / runs, 100 * count.get("champion", 0) / runs, 100 * count.get("gran_lloron", 0) / runs,
 			100 * totals["comebacks"] / maxi(totals["lost_first"], 1), 100 * totals["snowball"] / maxi(totals["duels"], 1),
 			float(totals["asaltos"]) / runs, float(totals["ticks"]) / maxi(totals["asaltos"], 1)])
+		print("   duels after your buyout: %d, won %.1f%% (the asalto of the buyout won %.1f%%); duels you were bought out in: %d, won %.1f%%" % [
+			totals["thief_duels"], 100.0 * totals["thief_won"] / maxi(totals["thief_duels"], 1),
+			100.0 * totals["thief_first_won"] / maxi(totals["thief_first"], 1),
+			totals["robbed_duels"], 100.0 * totals["robbed_won"] / maxi(totals["robbed_duels"], 1)])
 	var line := "campeones (todas las estrategias): "
 	for id in champions:
 		line += "%s %d%%  " % ["Tú" if id == seat else C.real(id)["name"], 100 * champions[id] / (runs * names.size())]

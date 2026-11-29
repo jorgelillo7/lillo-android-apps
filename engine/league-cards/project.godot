@@ -9,7 +9,7 @@ config/quit_on_go_back=false
 config/name="El Gran Lloron"
 config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"
-config/version="2.0.2"
+config/version="2.0.3"
 config/icon="res://assets/icons/main_192.png"
 
 [display]

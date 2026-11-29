@@ -173,8 +173,9 @@ func line(id: String, moment: String) -> String:
 	return ""
 
 
-## Opens the shop phase: clause money arrives, every manager but the last-minute ones shops (so the
-## player sees the rival's line-up for this asalto before buying), and the player gets five cards.
+## Opens the shop phase: clause money arrives, last asalto's debuts and step-ups end, every manager
+## but the last-minute ones shops (so the player sees the rival's line-up for this asalto before
+## buying), and the player gets five cards.
 ## Returns what happened to the player: {against_you, veda, rival_actions}.
 func open_asalto() -> Dictionary:
 	for id in managers:
@@ -185,6 +186,8 @@ func open_asalto() -> Dictionary:
 	boost = 0.0
 	for id in managers:
 		for u in managers[id]["squad"]:
+			u.erase("debut")
+			u.erase("steps_up")
 			if u.get("heals", false):
 				u.erase("injured")
 				u.erase("heals")
@@ -282,7 +285,7 @@ func buyout(index: int) -> Dictionary:
 
 
 ## Lillogafe's power on a star it just bought out: injured for the coming asalto, or fired up for
-## the rest of the duel.
+## the rest of the duel, debut skipped.
 ## {injured, fired}, both false for anyone else.
 func _jinx(id: String, star: String) -> Dictionary:
 	if id != "gafe":
@@ -295,6 +298,7 @@ func _jinx(id: String, star: String) -> Dictionary:
 				u["heals"] = true
 			else:
 				u["form"] = u.get("form", 1.0) * C.FIRED
+				u.erase("debut")
 	return {"injured": injured, "fired": not injured}
 
 

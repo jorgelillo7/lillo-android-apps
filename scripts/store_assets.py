@@ -203,7 +203,9 @@ def feature_graphic(style, store, locale):
 
 def build(app_dir, style, locales, listings=None):
     """Writes the listing graphics of the app in app_dir (see the module docstring); `listings`
-    overrides where the Gradle Play Publisher listings live (an engine game's play/ module)."""
+    overrides where the Gradle Play Publisher listings live (an engine game's play/ module).
+    The tablet raws are dealt out, odd ones to 10" and even ones to 7": Play's web page shows both
+    sets in one carousel, so the same cards in both read as duplicates there."""
     store = Path(app_dir) / "store"
     listings = Path(listings) if listings else Path(app_dir) / "app" / "src" / "main" / "play" / "listings"
     for code, locale in locales.items():
@@ -225,8 +227,8 @@ def build(app_dir, style, locales, listings=None):
                 old.unlink()
         for i, raw in enumerate(tablet_raws, start=1):
             card = tablet_card(style, raw, locale["headlines"][raw.stem])
-            for kind in ("tablet-screenshots", "large-tablet-screenshots"):
-                card.save(graphics / kind / f"{i:02d}.png", optimize=True)
+            kind = "large-tablet-screenshots" if i % 2 else "tablet-screenshots"
+            card.save(graphics / kind / f"{(i + 1) // 2:02d}.png", optimize=True)
         feature_graphic(style, store, locale).save(graphics / "feature-graphic" / "feature-graphic.png", optimize=True)
         shutil.copyfile(store / "play-icon-512.png", graphics / "icon" / "icon.png")
         print(f"{code}: {len(raws)} screenshots, {len(tablet_raws)} tablet screenshots + feature graphic")
