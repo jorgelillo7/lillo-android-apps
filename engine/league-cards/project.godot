@@ -1,5 +1,5 @@
 ; League Cards 2.0, "El Gran Llorón": a knockout of the league's eight with a shop before every asalto.
-; Design: openspec/changes/league-cards-gran-lloron/
+; Design: docs/plans/league-cards-2.0.md
 config_version=5
 
 [application]

@@ -19,7 +19,7 @@ scripts/godot.sh --headless --path engine/league-cards --script res://tools/matc
   first asalto), the snowball rate (duels won by whoever won the first asalto), asaltos per
   tournament and ticks per asalto.
 - Around 300 runs take 5–10 minutes per division. Run divisions in parallel in the background.
-- The latest numbers are in `openspec/changes/league-cards-gran-lloron/design.md` § 13.
+- The latest numbers are in `docs/plans/league-cards-2.0.md` § 13.
 
 ## Icon and Play listing
 ```bash

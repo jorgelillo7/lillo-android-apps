@@ -37,8 +37,9 @@ Roll a ball through levels by tilting the phone: a puzzle more than a reflex gam
 
 ## 3. Our fantasy league, as swipe cards (working name "¿Quién llora esta jornada?")
 
-**Started:** [`apps/league-cards`](../../apps/league-cards) (v0.1, internal test). The league's own
-deck stays private, outside this repo.
+**Shipped:** as a card game (1.x, Compose, retired), then rebuilt as El Gran Llorón, an engine game
+in [`engine/league-cards`](../../engine/league-cards) (2.0, on Play; design in
+[league-cards-2.0.md](league-cards-2.0.md)).
 
 A game about our Biwenger league and its people, built as *Reigns*-style cards so the in-jokes
 are the game itself instead of interrupting it.

@@ -54,9 +54,6 @@ include(":apps:tournaments:domain")
 include(":apps:tournaments:baselineprofile")
 
 // ¿Quién llora esta jornada? (fantasy-league card game)
-include(":apps:league-cards:app")
-include(":apps:league-cards:domain")
-include(":apps:league-cards:baselineprofile")
 
 // ¿Te pilla la chancla? (slipper runner)
 include(":apps:slipper:app")
