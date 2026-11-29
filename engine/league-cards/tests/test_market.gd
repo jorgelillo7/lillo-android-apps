@@ -97,3 +97,22 @@ func test_rerolls_get_dearer_and_interest_is_capped() -> void:
 	assert_eq(C.interest(500), C.INTEREST_MAX)
 	assert_eq(C.income(0), C.INCOME_BASE)
 	assert_eq(C.income(50), C.INCOME_MAX)
+
+
+func test_an_injured_star_cannot_be_bought_out() -> void:
+	var pool := Market.new_pool()
+	var victim := Market.new_manager("v", 100)
+	Market.buy(victim, _card(C.GK, "El Pulpo"), pool)
+	var index: int = victim["squad"].find(victim["squad"].filter(func(u): return u["star"] == "El Pulpo")[0])
+	victim["squad"][index]["injured"] = true
+	assert_true(Market.buyout(Market.new_manager("t", 200), victim, index, pool).is_empty())
+
+
+func test_a_full_squad_drops_a_canterano_of_its_biggest_type_first() -> void:
+	var m := Market.new_manager("a", 100)
+	var pool := Market.new_pool()
+	Market.buy(m, _card(C.WNG), pool)
+	Market.buy(m, _card(C.FWD), pool)
+	var shape := Market.counts(m["squad"])
+	assert_eq(shape[C.DEF], 2, "the front line stays")
+	assert_eq(m["squad"].size(), C.SQUAD_MAX)

@@ -45,12 +45,20 @@ static func final_trophies(p: Dictionary) -> int:
 	return p["finals_won_against"].size()
 
 
-## The ISO-like week number used as the jornada: year * 100 + week, from a Unix time.
+## The ISO week used as the jornada, as year * 100 + week, from a Unix time: the week belongs to
+## the year of its Thursday, and weeks start on Monday.
 static func jornada_week(unix: int) -> int:
-	var d := Time.get_date_dict_from_unix_time(unix)
+	var weekday: int = Time.get_date_dict_from_unix_time(unix)["weekday"]
+	var iso_day := 7 if weekday == 0 else weekday
+	var thursday := unix + (4 - iso_day) * 86400
+	var d := Time.get_date_dict_from_unix_time(thursday)
 	var jan1 := Time.get_unix_time_from_datetime_dict({"year": d["year"], "month": 1, "day": 1})
-	var day_of_year := int((unix - jan1) / 86400)
-	return d["year"] * 100 + day_of_year / 7 + 1
+	return d["year"] * 100 + int((thursday - jan1) / 86400) / 7 + 1
+
+
+## Whether the player already played this week's official jornada; later runs are practice.
+static func played_jornada(p: Dictionary, week: int, seat: String) -> bool:
+	return p["jornada"]["week"] == week and p["jornada"]["codes"].has(seat)
 
 
 ## Keeps the codes of this week only; a new week starts an empty table.

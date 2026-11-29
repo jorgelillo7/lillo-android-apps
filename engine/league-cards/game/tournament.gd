@@ -34,6 +34,7 @@ var lines_said := []
 var recorded := []
 var news := []
 var boost := 0.0
+var missed := []
 
 
 func _init(seed_: int, level_: int, me_: String, tutorial_ := false, ghosts := {}) -> void:
@@ -60,8 +61,15 @@ func _init(seed_: int, level_: int, me_: String, tutorial_ := false, ghosts := {
 		var tmp = seats[k]
 		seats[k] = seats[j]
 		seats[j] = tmp
+	for id in managers:
+		if managers[id].has("ghost"):
+			for squad in managers[id]["ghost"]:
+				for u in squad:
+					pool["stars"].erase(u["star"])
 	if tutorial:
 		var tutor := "fabio" if me != "fabio" else "manu"
+		managers[tutor]["squad"] = [Market.canterano(C.GK), Market.canterano(C.DEF)] + \
+			[Market.canterano(C.FWD), Market.canterano(C.FWD), Market.canterano(C.FWD), Market.canterano(C.FWD), Market.canterano(C.WNG)]
 		seats.erase(me)
 		seats.erase(tutor)
 		seats = [me, tutor] + seats
@@ -87,6 +95,8 @@ func info(id: String) -> Dictionary:
 		var name: String = "Tú" if id == C.GUEST else real["name"]
 		var house: String = "Los del Sofá" if id == C.GUEST else real["house"]
 		return {"id": id, "name": name, "house": house, "toc": ""}
+	if managers.has(id) and managers[id].has("ghost"):
+		return {"id": id, "name": real["name"], "house": real["house"] + " · equipo real", "toc": ""}
 	return real
 
 
@@ -155,6 +165,10 @@ func open_asalto() -> Dictionary:
 		m["pending"] = 0
 		m["touched"] = []
 	boost = 0.0
+	for id in managers:
+		var m: Dictionary = managers[id]
+		if m.has("ghost") and not m["ghost"].is_empty():
+			m["squad"] = m["ghost"][mini(m["asaltos"], m["ghost"].size() - 1)].duplicate(true)
 	var events := _shops(func(id): return info(id)["toc"] != "last_minute")
 	seen = {}
 	for id in managers:
@@ -173,9 +187,6 @@ func _shops(which: Callable) -> Dictionary:
 	for id in order:
 		var m: Dictionary = managers[id]
 		if m.has("ghost"):
-			var squads: Array = m["ghost"]
-			if not squads.is_empty():
-				m["squad"] = squads[mini(m["asaltos"], squads.size() - 1)].duplicate(true)
 			continue
 		if tutorial and round == 0 and managers[me]["asaltos"] == 0 and id == player_rival:
 			continue
@@ -290,8 +301,10 @@ func fight() -> Dictionary:
 			report = {"rival_actions": rival_actions, "against_you": against_you, "veda": veda,
 				"result": result, "squads": squads, "hearts": d["hearts"].duplicate(),
 				"done": d["winner"] != "", "winner": d["winner"], "side": side, "earned": earned[side]}
+	if report.is_empty():
+		missed.append_array(against_you)
 	for id in managers:
-		if _opponent(id) == "" and id != me:
+		if _opponent(id) == "":
 			managers[id]["money"] += C.INCOME_BASE
 	lockstep += 1
 	return report
@@ -301,11 +314,19 @@ func round_done() -> bool:
 	return duels.all(func(d): return d["winner"] != "")
 
 
-## Plays the open duels without the player to their end.
+## Plays the open duels without the player to their end; buyouts of the player's stars meanwhile
+## wait in take_missed() for the next shop.
 func finish_round() -> void:
 	while not round_done():
-		open_asalto()
+		missed.append_array(open_asalto()["against_you"])
 		fight()
+
+
+## Buyouts of the player's stars while the player was not playing, once.
+func take_missed() -> Array:
+	var out := missed
+	missed = []
+	return out
 
 
 ## Pairs the next round: winners on, quarter-final losers into the repesca, repesca losers into the

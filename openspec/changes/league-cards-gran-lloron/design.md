@@ -172,7 +172,7 @@ líder"), with one counter.
 | Speculator | excelLucen | Sells its weakest unit and rebuys every shop; never shields | Its stars are cheap to take |
 | Patient | pabloChanchus | Never buys out; shields everything; saves | A wall of clauses: beat it on the pitch |
 | Last-minute | rubenTodoONada | Shops after you, and goes for the star you just bought or shielded | Buy and shield in the same shop |
-| Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela): buys one on sight, and pays its clause half the times it can | Sell it a favourite |
+| Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela): buys one on sight, and pays its clause about a third of the times it can | Sell it a favourite |
 | Arsonist | lillogafe | Its buyout opens the veda (+40% buyouts for everyone that asalto), and **every star it buys out arrives injured** and sits out until the next round | Let it buy out: it hurts itself |
 
 Tests: `test_rivals.gd` has one per rule.

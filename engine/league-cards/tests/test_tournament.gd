@@ -105,3 +105,15 @@ func test_a_ghost_plays_its_recorded_squads() -> void:
 	var t := T.new(4, 1, C.GUEST, false, {"lucen": [squad]})
 	t.open_asalto()
 	assert_eq(t.managers["lucen"]["squad"], squad)
+
+
+func test_the_tutorial_rival_has_a_type_to_counter() -> void:
+	const Market := preload("res://game/market.gd")
+	var t := T.new(9, 1, "manu", true)
+	assert_eq(Market.counter_for(Market.counts(t.managers["fabio"]["squad"])), C.DEF)
+
+
+func test_ghost_stars_leave_the_pool() -> void:
+	var squad := [{"type": C.GK, "level": 1, "star": "El Pulpo", "paid": 19, "clause": 38}]
+	var t := T.new(4, 1, C.GUEST, false, {"lucen": [squad]})
+	assert_false(t.pool["stars"].has("El Pulpo"))

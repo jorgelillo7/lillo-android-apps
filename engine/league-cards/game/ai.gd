@@ -86,13 +86,13 @@ static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
 			var u: Dictionary = m["squad"][i]
 			if u["star"] == "" or m["money"] < C.SHIELD_COST + 4:
 				continue
-			var low: bool = u["clause"] < C.star(u["star"])["value"] * 2
+			var low: bool = u["clause"] < C.star(u["star"])["value"] * (C.CLAUSE_SHARE + 0.5)
 			var wants: bool = toc.get("shield", false) or ctx.get("shield_all", false) \
 				or (skill > 0.4 and rng.randf() < skill * 0.5)
 			if low and wants:
 				Market.shield(m, i)
 				actions.append({"kind": "shield", "star": u["star"]})
-	var keep_share: float = ctx.get("keep", toc["keep"] * (1.0 - skill * 0.5) + 0.35 * (1.0 - skill))
+	var keep_share: float = ctx.get("keep", toc["keep"] * (1.0 - skill * 0.5) + 0.15 * (1.0 - skill))
 	var keep := int(m["money"] * keep_share)
 	var favourites: Array = toc.get("favourites", [])
 	var only: String = ctx.get("only_type", "")

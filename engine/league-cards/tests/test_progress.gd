@@ -64,7 +64,17 @@ func test_the_front_page_mocks_the_gran_lloron() -> void:
 	t.run_to_end()
 	var page := Chronicle.front_page(t)
 	assert_string_contains(page["headline"], t.info(t.id_with("gran_lloron"))["name"].to_upper())
-	assert_string_contains(Chronicle.share_text(t), "#NOALOSCLAUSULAZOS")
+	var text := Chronicle.share_text(page)
+	assert_string_contains(text, "#NOALOSCLAUSULAZOS")
+	if page["quote"] != "":
+		assert_string_contains(text, page["quote"])
+
+
+func test_a_code_is_found_inside_a_pasted_message() -> void:
+	var code := Chronicle.encode(202648, "lucen", "semi", [])
+	var message := "📰 EL GRAN LLORÓN\nblah\n\nMi jornada: %s\n" % code
+	assert_eq(Chronicle.find_code(message), code)
+	assert_eq(Chronicle.find_code("nada"), "")
 
 
 func test_type_colours_stay_apart_for_everyone() -> void:
@@ -78,3 +88,16 @@ func test_type_colours_stay_apart_for_everyone() -> void:
 func test_team_colours_stay_apart_from_each_other_and_the_pitch() -> void:
 	for pair in [[Palette.YOU, Palette.RIVAL], [Palette.YOU, Palette.PITCH], [Palette.RIVAL, Palette.PITCH]]:
 		assert_gt(LilloColours.worst_difference(pair[0], pair[1]), Palette.MIN_DIFFERENCE)
+
+
+func test_the_jornada_is_the_iso_week_and_one_official_run() -> void:
+	var sunday := Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 11, "day": 29, "hour": 12})
+	var monday := Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 11, "day": 30, "hour": 12})
+	var new_year := Time.get_unix_time_from_datetime_dict({"year": 2027, "month": 1, "day": 1, "hour": 12})
+	assert_eq(Progress.jornada_week(sunday), 202648)
+	assert_eq(Progress.jornada_week(monday), 202649)
+	assert_eq(Progress.jornada_week(new_year), 202653)
+	var p := Progress.fresh()
+	assert_false(Progress.played_jornada(p, 202649, "manu"))
+	Progress.add_jornada_code(p, 202649, "manu", "x")
+	assert_true(Progress.played_jornada(p, 202649, "manu"))

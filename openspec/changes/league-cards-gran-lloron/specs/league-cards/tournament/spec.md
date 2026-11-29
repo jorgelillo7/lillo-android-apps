@@ -44,12 +44,15 @@ reroll in a shop SHALL cost one more; interest SHALL be capped.
 - **WHEN** a star is owned **THEN** nobody else can buy it until it is sold
 - **WHEN** a star is bought out **THEN** the thief pays its clause, the victim's money arrives as pending and the victim gets a canterano
 - **WHEN** a unit is sold **THEN** half its cost comes back and a canterano takes its place
+- **WHEN** a star is injured **THEN** it cannot be bought out
+- **WHEN** a full squad takes a new unit **THEN** a canterano of its biggest type leaves, so the front line stays
 - *Verifies:* `test_three_alike_fuse_and_canteranos_fill_the_gap`,
   `test_a_fusion_makes_the_squad_stronger`, `test_each_star_exists_once_in_the_league`,
   `test_a_buyout_pays_the_clause_and_the_money_arrives_next_shop`,
   `test_a_shield_raises_the_clause_beyond_a_rivals_money`,
   `test_selling_gives_half_back_and_leaves_a_canterano`,
-  `test_rerolls_get_dearer_and_interest_is_capped`
+  `test_rerolls_get_dearer_and_interest_is_capped`, `test_an_injured_star_cannot_be_bought_out`,
+  `test_a_full_squad_drops_a_canterano_of_its_biggest_type_first`
 
 ### Requirement: An asalto is a clash simulated into an event log
 
@@ -87,15 +90,17 @@ name the answer to the rival's single biggest type only when the type that beats
 under 40% of the rival's squad; a tie SHALL give no tip.
 
 #### Scenario: onboarding and tips
-- **WHEN** the tutorial tournament starts **THEN** the rival is Fabio and still has its starting money after the first shop opens
+- **WHEN** the tutorial tournament starts **THEN** the rival is Fabio, leaning on forwards so there is a type to counter, and still has its starting money after the first shop opens
 - **WHEN** the rival has 4 forwards, 1 defender, 1 winger **THEN** the tip is defenders; with 3 forwards and 3 wingers there is none; with 4 forwards and 3 wingers there is none
 - *Verifies:* `test_the_tutorial_puts_you_against_fabio_who_does_not_shop_first`,
+  `test_the_tutorial_rival_has_a_type_to_counter`,
   `test_the_counter_tip_answers_the_biggest_type_only_when_it_is_safe`
 
 ### Requirement: The chronicle, the share and the weekly jornada
 
 At the end the chronicle's front page SHALL mock el Gran Llorón and the shared text SHALL carry
-#NOALOSCLAUSULAZOS. A jornada code SHALL carry the week, the seat, the result and the squads
+#NOALOSCLAUSULAZOS and the Gran Llorón's line. A jornada SHALL be the ISO week, and only its
+first run SHALL be official. A jornada code SHALL carry the week, the seat, the result and the squads
 played, with a check that refuses a changed code. The table SHALL rank the week's codes by
 result, and a pasted code SHALL bring that friend's squads back as a ghost team.
 
@@ -103,10 +108,14 @@ result, and a pasted code SHALL bring that friend's squads back as a ghost team.
 - **WHEN** a tournament ends **THEN** the headline names el Gran Llorón
 - **WHEN** a code is encoded and decoded **THEN** week, seat, result and squads come back; a code with its result changed is refused
 - **WHEN** the table has a champion's and a Gran Llorón's code **THEN** the champion is first
-- **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad
+- **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad and its stars leave the pool
+- **WHEN** a whole shared message is pasted **THEN** the code inside it is found
+- **WHEN** a date is turned into a jornada **THEN** it is its ISO week, and only the first run of the week is official
 - *Verifies:* `test_the_front_page_mocks_the_gran_lloron`,
   `test_a_jornada_code_round_trips_with_the_squads`, `test_a_tampered_code_is_refused`,
-  `test_the_table_puts_the_champion_first`, `test_a_ghost_plays_its_recorded_squads`
+  `test_the_table_puts_the_champion_first`, `test_a_ghost_plays_its_recorded_squads`,
+  `test_ghost_stars_leave_the_pool`, `test_a_code_is_found_inside_a_pasted_message`,
+  `test_the_jornada_is_the_iso_week_and_one_official_run`
 
 ### Requirement: The game rewards playing well
 

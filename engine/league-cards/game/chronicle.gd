@@ -32,8 +32,8 @@ static func front_page(t) -> Dictionary:
 	return {"headline": headline, "quote": quote, "lines": lines}
 
 
-static func share_text(t, code := "") -> String:
-	var page := front_page(t)
+## The text for the group from a front page already made (a line is said only once).
+static func share_text(page: Dictionary, code := "") -> String:
 	var text := "📰 EL GRAN LLORÓN\n%s\n" % page["headline"]
 	if page["quote"] != "":
 		text += "\"%s\"\n" % page["quote"]
@@ -81,6 +81,12 @@ static func encode(week: int, seat: String, result: String, squads: Array) -> St
 		parts.append(encode_squad(s))
 	var body := "GL1.%d.%s.%s.%s" % [week, seat, result, "-".join(parts)]
 	return "%s.%d" % [body, body.hash() % 10000]
+
+
+## The first jornada code inside `text` (a whole pasted message), or "".
+static func find_code(text: String) -> String:
+	var found := RegEx.create_from_string("GL1\\.[0-9]+\\.[a-z]+\\.[a-z_]+\\.[A-La-l-]*\\.-?[0-9]+").search(text)
+	return found.get_string() if found else ""
 
 
 ## {week, seat, result, squads} or {} when the code is not a valid one.

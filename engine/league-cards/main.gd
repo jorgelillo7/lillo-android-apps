@@ -28,6 +28,7 @@ var top: Control
 var panel: Control
 var momentum_bar: Control
 var busy := false
+var sell_layer: Control
 
 
 func _ready() -> void:
@@ -100,8 +101,11 @@ func _home() -> void:
 			nemesis["times"], "vez" if nemesis["times"] == 1 else "veces"], false, 22, Color("f5cf6e")))
 	column.add_child(LilloTheme.button("TORNEO", func() -> void: _start(false), 34, 92))
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
-	column.add_child(UI.button("JORNADA %d · la misma para todos" % (week % 100), Palette.YOU_PLATE,
-		func() -> void: _start(true), 24, 80))
+	var official := not Progress.played_jornada(p, week, p["identity"])
+	var jornada_text := "JORNADA %d · la misma para todos" % (week % 100) if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
+	if not p["tutorial_done"]:
+		jornada_text = "JORNADA %d · antes juega un torneo" % (week % 100)
+	column.add_child(UI.button(jornada_text, Palette.YOU_PLATE, func() -> void: _start(true), 22, 80, p["tutorial_done"]))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var table := UI.button("TABLA DE LA JORNADA", Color("6b3fa0"), _jornada_table, 20, 70)
@@ -150,11 +154,12 @@ func _jornada_table() -> void:
 		column.add_child(UI.label("%s · %s" % [name, Chronicle.RESULT_NAME[row["result"]]], false, 24, colour))
 	column.add_child(UI.label("Los códigos pegados traen el equipo real de ese amigo a tu jornada.", false, 18, Palette.MINT))
 	column.add_child(UI.button("PEGAR CÓDIGO DE UN AMIGO", Palette.YOU_PLATE, func() -> void:
-		var d := Chronicle.decode(DisplayServer.clipboard_get())
+		var pasted := Chronicle.find_code(DisplayServer.clipboard_get())
+		var d := Chronicle.decode(pasted)
 		if d.is_empty() or d["week"] != week:
 			LilloFx.toast(hud, "Ese código no es de esta jornada", Color.WHITE, Palette.INK, 1.6)
 			return
-		Progress.add_jornada_code(p, week, d["seat"], DisplayServer.clipboard_get().strip_edges())
+		Progress.add_jornada_code(p, week, d["seat"], pasted)
 		_save()
 		_jornada_table(), 22, 76))
 	column.add_child(UI.button("INICIO", Color("7d6a4c"), _home, 22, 70))
@@ -206,7 +211,9 @@ func _draw_ceremony() -> void:
 
 
 func _open_asalto() -> void:
+	var missed := t.take_missed()
 	var events := t.open_asalto()
+	events["against_you"] = missed + events["against_you"]
 	_show_lines()
 	_build_top()
 	_build_shop()
@@ -261,7 +268,8 @@ func _build_top() -> void:
 	vs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plates.add_child(vs)
 	var info := t.info(rival)
-	plates.add_child(_plate(info, Palette.RIVAL_PLATE, d["hearts"][1 - me], t.managers[rival]["squad"], C.TOC[info["toc"]]["name"]))
+	plates.add_child(_plate(info, Palette.RIVAL_PLATE, d["hearts"][1 - me], t.managers[rival]["squad"],
+		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
 	top.add_child(UI.label("%s · %s · %s" % [t.stage_name(), stage, C.DIVISIONS[t.level - 1].to_upper()], false, 20, Color.WHITE))
 
@@ -301,6 +309,8 @@ func _plate(info: Dictionary, colour: Color, hearts: int, squad: Array, toc: Str
 func _build_shop() -> void:
 	if panel:
 		panel.queue_free()
+	if is_instance_valid(sell_layer):
+		sell_layer.queue_free()
 	var me: Dictionary = t.managers[t.me]
 	var rival_id := t.rival_id()
 	var rival: Dictionary = t.managers[rival_id]
@@ -327,7 +337,7 @@ func _build_shop() -> void:
 					_build_shop(), 18, 64, me["money"] >= C.SHIELD_COST))
 	for i in rival["squad"].size():
 		var u: Dictionary = rival["squad"][i]
-		if u["star"] != "" and not rival.has("ghost"):
+		if u["star"] != "" and not rival.has("ghost") and not u.get("injured", false):
 			stars.add_child(UI.button("CLAUSULAZO %s\n%d M" % [u["star"], u["clause"]], Palette.DANGER, func() -> void:
 				var name: String = u["star"]
 				if not t.buyout(i).is_empty():
@@ -368,6 +378,12 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 	var star: bool = card["star"] != ""
 	var fill: Color = Palette.GOLD.darkened(0.15) if star else Palette.TYPE[type]
 	var affordable: bool = me["money"] >= cost and Market.available(t.pool, card)
+	var better_keeper := false
+	if type == C.GK:
+		for u in me["squad"]:
+			if u["type"] == C.GK and Market.power(u) >= Market.power(Market.unit_for(card)):
+				better_keeper = true
+	affordable = affordable and not better_keeper
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(0, 156)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -397,6 +413,8 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 		tags.append("¡FUSIÓN!")
 	if type == answer:
 		tags.append("CONTRA")
+	if better_keeper:
+		tags.append("YA TIENES\nMEJOR")
 	var tag := UI.label("\n".join(tags), true, 15, Palette.MINT)
 	tag.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -416,7 +434,13 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 
 
 func _sell_panel() -> void:
-	var column := UI.card(hud, 300)
+	var blocker := ColorRect.new()
+	blocker.color = Color(0, 0, 0, 0.55)
+	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(blocker)
+	sell_layer = blocker
+	var column := UI.card(blocker, 300)
 	column.add_child(UI.label("VENDER", true, 48, Palette.GOLD))
 	column.add_child(UI.label("Recuperas la mitad; entra un canterano.", false, 20, Color.WHITE))
 	var me: Dictionary = t.managers[t.me]
@@ -429,13 +453,12 @@ func _sell_panel() -> void:
 		var name: String = u["star"] if u["star"] != "" else "%s nivel %d" % [UI.TYPE_NAME[u["type"]].to_lower(), u["level"]]
 		column.add_child(UI.button("%s · +%d M" % [name, int(u["paid"] * C.SELL_SHARE)], Palette.TYPE[u["type"]], func() -> void:
 			t.sell(i)
-			column.get_parent().queue_free()
 			_show_lines()
 			_build_top()
 			_build_shop(), 20, 60))
 	if not any:
 		column.add_child(UI.label("Solo tienes canteranos.", false, 22, Color.WHITE))
-	column.add_child(UI.button("CERRAR", Color("7d6a4c"), func() -> void: column.get_parent().queue_free(), 20, 60))
+	column.add_child(UI.button("CERRAR", Color("7d6a4c"), blocker.queue_free, 20, 60))
 
 
 ## The reporter's tip, always true: a first-tournament lesson, a manager who can pay your star's
@@ -459,8 +482,8 @@ func _tip_text(rival_id: String, answer: String) -> String:
 			continue
 		for u in t.managers[t.me]["squad"]:
 			if u["star"] != "" and u["clause"] <= t.managers[id]["money"]:
-				return "%s tiene %d M y le gusta %s. Blinda a %s." % [t.info(id)["name"], t.managers[id]["money"],
-					C.TOC[toc]["rule"].to_lower(), u["star"]]
+				return "%s tiene %d M y %s. Blinda a %s." % [t.info(id)["name"], t.managers[id]["money"],
+					C.TOC[toc]["rule"].left(1).to_lower() + C.TOC[toc]["rule"].substr(1), u["star"]]
 	if answer != "":
 		var shape := Market.counts(rival["squad"])
 		var top: String = C.BEATS[answer]
@@ -603,7 +626,10 @@ func _finish(last_rival: String, won_last: bool) -> void:
 	var code := ""
 	if jornada:
 		code = Chronicle.encode(t.seed, t.me, result, t.recorded)
-		Progress.add_jornada_code(p, t.seed, t.me, code)
+		if Progress.played_jornada(p, t.seed, t.me):
+			code = ""
+		else:
+			Progress.add_jornada_code(p, t.seed, t.me, code)
 	_save()
 	var column := UI.card(hud, 150)
 	var title_colour := Palette.GOLD if result in ["champion", "runner_up", "semi"] else Palette.RIVAL_PLATE
@@ -630,7 +656,7 @@ func _finish(last_rival: String, won_last: bool) -> void:
 	for l in page["lines"]:
 		news.add_child(UI.label(l, false, 18, Palette.INK, false))
 	column.add_child(paper)
-	var text := Chronicle.share_text(t, code)
+	var text := Chronicle.share_text(page, code)
 	column.add_child(UI.button("COMPARTIR EN EL GRUPO", Color("25a244"), func() -> void:
 		OS.shell_open("https://wa.me/?text=" + text.uri_encode()), 22, 76))
 	if code != "":

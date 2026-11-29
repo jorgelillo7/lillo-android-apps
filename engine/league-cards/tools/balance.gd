@@ -15,6 +15,7 @@ const STRATEGIES := {
 	"listo": {"skill": 1.0, "keep": 0.0, "shield_all": true},
 	"caza estrellas": {"skill": 0.6, "keep": 0.0, "star_hunt": true},
 	"siempre clausula": {"skill": 0.6, "keep": 0.0, "buyout_always": true},
+	"salta la 1ª": {"skill": 1.0, "keep": 0.0, "shield_all": true, "skip_first": true},
 	"solo DEF": {"skill": 1.0, "keep": 0.0, "only_type": C.DEF},
 	"solo DEL": {"skill": 1.0, "keep": 0.0, "only_type": C.FWD},
 	"solo EXT": {"skill": 1.0, "keep": 0.0, "only_type": C.WNG},
@@ -27,7 +28,8 @@ func play(strategy: Dictionary, seed: int, level: int) -> Dictionary:
 	while not t.finished:
 		while not t.round_done():
 			t.open_asalto()
-			if t.player_active() and strategy["skill"] >= 0.0:
+			var skip: bool = strategy.get("skip_first", false) and t.player_active() and t.player_duel()["asalto"] == 0
+			if t.player_active() and strategy["skill"] >= 0.0 and not skip:
 				var rival: String = t.rival_id()
 				var ctx := strategy.merged({"rival_seen": t.managers[rival]["squad"], "rival": t.managers[rival],
 					"league": [t.managers[rival]], "pool": t.pool, "rng": t.stream(["player", t.lockstep]), "toc": ""})

@@ -325,17 +325,20 @@ func _fall(node: Node3D, animated: bool) -> void:
 	if animated:
 		var tw := create_tween()
 		tw.tween_property(node, "rotation:z", PI / 2, 0.25 / speed)
-		tw.parallel().tween_property(node, "position:y", 0.45, 0.25 / speed)
+		tw.parallel().tween_property(node, "position:y", 0.3, 0.25 / speed)
+		tw.parallel().tween_property(node, "scale", Vector3.ONE * 0.6, 0.25 / speed)
 	else:
 		node.rotation.z = PI / 2
-		node.position.y = 0.45
+		node.position.y = 0.3
+		node.scale = Vector3.ONE * 0.6
 	for mesh in node.find_children("*", "MeshInstance3D", true, false) + [node]:
-		mesh.transparency = 0.5
+		mesh.transparency = 0.7
 
 
 func _get_up(node: Node3D) -> void:
 	node.rotation.z = 0
 	node.position.y = 0
+	node.scale = Vector3.ONE
 	node.get_node("Bar").visible = true
 	for mesh in node.find_children("*", "MeshInstance3D", true, false) + [node]:
 		mesh.transparency = 0.0

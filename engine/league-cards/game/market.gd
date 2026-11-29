@@ -68,7 +68,8 @@ static func give_back(pool: Dictionary, unit: Dictionary) -> void:
 
 
 ## The squad after adding `unit`: three alike fuse into one of the next level and two canteranos
-## take the freed places; past eleven (or a second keeper) the weakest goes.
+## take the freed places; past seven (or a second keeper) one goes: a canterano of the type with
+## most players first, so the front line is not emptied, then the weakest bought unit.
 ## {squad, fused: [levels made], out: [units dropped]}; money and pool are not touched.
 static func place(squad: Array, unit: Dictionary) -> Dictionary:
 	var next := squad.duplicate(true)
@@ -106,13 +107,24 @@ static func place(squad: Array, unit: Dictionary) -> Dictionary:
 		out.append(next[keepers[0]])
 		next.remove_at(keepers[0])
 	while next.size() > C.SQUAD_MAX:
+		var shape := counts(next)
 		var weakest := -1
 		for i in next.size():
-			if next[i]["type"] != C.GK and (weakest < 0 or power(next[i]) < power(next[weakest])):
+			if next[i]["type"] == C.GK:
+				continue
+			if weakest < 0 or _drop_first(next[i], next[weakest], shape):
 				weakest = i
 		out.append(next[weakest])
 		next.remove_at(weakest)
 	return {"squad": next, "fused": fused, "out": out}
+
+
+static func _drop_first(a: Dictionary, b: Dictionary, shape: Dictionary) -> bool:
+	if (a["level"] == 0) != (b["level"] == 0):
+		return a["level"] == 0
+	if a["level"] == 0:
+		return shape[a["type"]] > shape[b["type"]]
+	return power(a) < power(b)
 
 
 static func unit_for(card: Dictionary) -> Dictionary:
@@ -160,7 +172,7 @@ static func sell(m: Dictionary, index: int, pool: Dictionary) -> int:
 ## reaches the victim at its next shop, and the victim gets a canterano in the gap.
 static func buyout(thief: Dictionary, victim: Dictionary, index: int, pool: Dictionary) -> Dictionary:
 	var u: Dictionary = victim["squad"][index]
-	if u["star"] == "" or thief["money"] < u["clause"]:
+	if u["star"] == "" or thief["money"] < u["clause"] or u.get("injured", false):
 		return {}
 	thief["money"] -= u["clause"]
 	victim["pending"] += u["clause"]

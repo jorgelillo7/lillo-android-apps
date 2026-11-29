@@ -33,7 +33,7 @@ const START_MONEY := 20
 const INCOME_BASE := 15
 const INCOME_STEP := 3
 const INCOME_MAX := 30
-const AFTER_LOSS := 20
+const AFTER_LOSS := 8
 const INTEREST_EVERY := 10
 const INTEREST_MAX := 3
 const REROLL := 2
@@ -43,7 +43,7 @@ const SELL_SHARE := 0.5
 const SHOP_SIZE := 5
 const SQUAD_MAX := 7
 const STAR_CHANCE := 0.06
-const CLAUSE_SHARE := 1.7
+const CLAUSE_SHARE := 2.0
 const HEARTS := 2
 const MAX_ASALTOS := 5
 const MAX_TICKS := 40
@@ -103,7 +103,7 @@ const TOC := {
 ## After an arsonist's buyout, every manager's clause chance rises by this much for the asalto.
 const VEDA_BOOST := 0.4
 ## The collector's chance to pay a favourite's clause whenever it can.
-const FAVOURITE_BUYOUT := 0.5
+const FAVOURITE_BUYOUT := 0.35
 ## A buyout against someone outside your duel is less likely than against your rival.
 const LEAGUE_WIDE := 0.35
 

@@ -53,7 +53,7 @@ func test_the_collector_pays_anything_for_his_favourites() -> void:
 		for a in _bought_out(AI.shop_turn(m, _ctx(victim, [victim], "collector", seed, {"skill": 0.0}))):
 			assert_eq(a["star"], "La Gacela")
 			taken += 1
-	assert_between(taken, 12, 28, "at the lowest skill, about half the time")
+	assert_between(taken, 6, 22, "at the lowest skill, about a third of the time")
 
 
 func test_the_last_minute_one_prefers_what_you_just_touched() -> void:
