@@ -48,8 +48,10 @@ their licence: one model with idle, run and jump clips.
   shorts, socks and black boots on Kenney's skater skin (`kit.png`), with a mask (`kit_mask.png`)
   that `view/kit.gdshader` fills with the team's colours. Shirt and socks take the kit colour, the
   shorts a darker or lighter tone of it. The keeper wears the team's other tone, as keepers do.
-- **Type** shows on the coloured disc and on its short name (DEF, DEL, EXT, POR) lying on the
-  grass, so it never rests on colour alone.
+- **Type** shows on the coloured disc and on its short name (DEF, DEL, EXT, POR) over the unit's
+  head, always facing the camera, so it never rests on colour alone.
+- **Rows** as a football team: forwards nearest the halfway line, then wingers, defenders and the
+  keeper in goal (the simulation's front row is still the defenders: balls fly to them).
 - **Moves:** idle, a run to their places, a jump to celebrate an asalto won; they lie down when
   they fall or are injured. A star also wears a floating gold crown.
 - **Attacks are kicks:** the pack has no kick, so `view/models.gd` builds one on the idle pose
@@ -63,9 +65,9 @@ their licence: one model with idle, run and jump clips.
 ## Sound
 Every sound is ours, synthesised by `tools/generate_sounds.py` with the core's `lillo_sfx.py`
 (nothing sampled), and played through `LilloAudio` (sound, music and vibration switches):
-- the crowd's seamless loop all the time, as the music;
-- a kick for every ball, a thud for every fall, a roar when a side wins the asalto;
-- the whistle when the asalto starts, three blasts when the duel ends, a groan when you lose one;
+- **off by default**, with a SONIDO switch on the home: the league found the first mix too much;
+- a kick for every ball;
+- the whistle when the asalto starts, three blasts when the duel ends;
 - a dramatic sting for clausulazos, injuries and the veda;
 - a coin for every signing, a sparkle for a fusion, a click for every button.
 

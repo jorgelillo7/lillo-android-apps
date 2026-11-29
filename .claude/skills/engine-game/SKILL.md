@@ -111,9 +111,11 @@ to `release-notes.md` and `play/src/main/play/release-notes/<locale>/default.txt
 ## Release
 
 Bump `version/code` and `version/name` in `export_presets.cfg`, merge, smoke test, then upload from
-master on the Mac with `scripts/engine-release.sh engine/<game> --track internal|production`
-(`--listing`, `--draft`, `--dry-run`). Promote and listing-only runs go through the Release
-workflow (`-f app=<game> -f action=promote|listing`); its `upload` refuses an engine game, whose
+master on the Mac with `scripts/engine-release.sh engine/<game>` (`--listing`, `--draft`,
+`--dry-run`), which uploads to internal testing only. Production is always the Release workflow's
+promote, which waits for the owner's approval as for every app, even when the owner asked for
+production: League Cards 2.0 once went straight to production from the Mac and skipped that gate.
+Promote and listing-only runs go through the Release workflow (`-f app=<game> -f action=promote|listing`); its `upload` refuses an engine game, whose
 bundle carries bought models that never leave the Mac. Steps: the game's `OPERATIONS.md` → Release.
 
 ## A build for the owner's phone

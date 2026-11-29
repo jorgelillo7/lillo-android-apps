@@ -65,7 +65,8 @@ scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/
 
 ## Release
 ```bash
-scripts/engine-release.sh engine/league-cards --track production --listing   # from a clean master
+scripts/engine-release.sh engine/league-cards --listing      # from a clean master: internal testing
+gh workflow run release.yml -f app=league-cards -f action=promote -f track=production   # waits for approval
 ```
 - Bump `version/code` and `version/name` in `export_presets.cfg` (and `config/version` in
   `project.godot`), write `play/src/main/play/release-notes/{es-ES,en-US}/default.txt` and add a row

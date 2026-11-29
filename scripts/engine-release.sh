@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Builds an engine game's signed Play bundle on this Mac and uploads it with its `play/` module:
-#   scripts/engine-release.sh engine/<game> [--track internal|production] [--draft] [--listing] [--dry-run]
+#   scripts/engine-release.sh engine/<game> [--draft] [--listing] [--dry-run]
 # A game's bundle is built here, not in the Release workflow: it carries models from bought packs,
-# which never leave this machine, and the slim engine template built from Godot's source. The
-# workflow promotes the uploaded release and publishes the listing like for any app.
+# which never leave this machine, and the slim engine template built from Godot's source. It
+# uploads to internal testing only: production goes through the Release workflow's promote, which
+# waits for the owner's approval like every other app's
+# (gh workflow run release.yml -f app=<game> -f action=promote -f track=production).
 #
 # Needs the game's keystore.properties (scripts/new-upload-key.sh), the models
 # (scripts/engine-assets.sh) and the Play service account (~/.config/lillo-android-apps/). Run the
@@ -11,7 +13,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-project="${1:?usage: scripts/engine-release.sh engine/<game> [--track internal|production] [--draft] [--listing] [--dry-run]}"
+project="${1:?usage: scripts/engine-release.sh engine/<game> [--draft] [--listing] [--dry-run]}"
 shift
 track=internal
 draft=false
@@ -19,7 +21,7 @@ listing=false
 dry_run=false
 while [ $# -gt 0 ]; do
   case "$1" in
-    --track) track="$2"; shift ;;
+    --track) echo "no --track: the bundle goes to internal testing; promote it to production with the Release workflow (it waits for the owner's approval)" >&2; exit 1 ;;
     --draft) draft=true ;;
     --listing) listing=true ;;
     --dry-run) dry_run=true ;;
@@ -27,7 +29,6 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-case "$track" in internal|production) ;; *) echo "--track is internal or production" >&2; exit 1 ;; esac
 
 cd "$root"
 game="$(basename "$project")"

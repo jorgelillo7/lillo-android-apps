@@ -1,6 +1,4 @@
-Llega la 2.0: El Gran Llorón 😭
-- Un torneo con los ocho de la liga: ficha, fusiona, blinda y clausula
-- Choques en un estadio de noche, futbolistas con los colores de cada equipo y sonido
-- Cada mánager con su poder, de Tercera a Champions
-- La jornada de la semana para compartir en el grupo
-Tu historial de la 1.x se queda; la temporada a medias, no.
+2.0.1
+- El sonido viene apagado y sin el ruido del público; actívalo en el inicio si lo quieres
+- Las filas, como en el fútbol: delanteros arriba, luego extremos, defensas y portero
+- El tipo de cada jugador, encima de su cabeza
