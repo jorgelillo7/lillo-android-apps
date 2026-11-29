@@ -10,6 +10,7 @@ const AI := preload("res://game/ai.gd")
 const Tournament := preload("res://game/tournament.gd")
 const Progress := preload("res://game/progress.gd")
 const Chronicle := preload("res://game/chronicle.gd")
+const Legacy := preload("res://game/legacy.gd")
 const Palette := preload("res://game/palette.gd")
 const ArenaView := preload("res://view/arena_view.gd")
 const UI := preload("res://view/ui.gd")
@@ -37,6 +38,11 @@ func _ready() -> void:
 		return
 	theme = LilloTheme.build(UI.BODY_FONT, Palette.BRAND, Palette.INK)
 	p = Progress.fresh().merged(JSON.parse_string(LilloSettings.read(SAVE_KEY, "{}")) as Dictionary, true)
+	if not p["legacy_checked"]:
+		# Once, on the first start after updating from 1.x: its file is read, never written.
+		var bytes := FileAccess.get_file_as_bytes(Legacy.PATH) if FileAccess.file_exists(Legacy.PATH) else PackedByteArray()
+		Progress.absorb_1x(p, Legacy.record(bytes))
+		_save()
 	var screen := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--demo":
@@ -100,6 +106,16 @@ func _home() -> void:
 		me.get("house", "")], false, UI.TEXT, Color.WHITE))
 	column.add_child(UI.label(_power_text(p["identity"]), false, UI.TEXT, Palette.GOLD))
 	column.add_child(UI.label("División: %s" % Progress.division(p), true, UI.TITLE_M, Palette.GOLD))
+	if not p["legacy"].is_empty() and p["legacy"]["seasons"] > 0:
+		var old: Dictionary = p["legacy"]
+		column.add_child(UI.label("Veterano de la 1.x: %d %s · %d %s ganadas" % [old["seasons"],
+			"temporada" if old["seasons"] == 1 else "temporadas", old["titles"], "liga" if old["titles"] == 1 else "ligas"],
+			false, UI.TEXT_S, Palette.MUTED))
+	if p["legacy_notice"]:
+		column.add_child(UI.label("La temporada que tenías a medias en la 1.x no pasa a la 2.0; tu historial, sí.",
+			false, UI.TEXT_S, Palette.GOLD))
+		p["legacy_notice"] = false
+		_save()
 	column.add_child(UI.label("Títulos %d · Grandes Llorones %d · Finales ganadas a %d de 7" % [p["titles"],
 		p["llorones"], Progress.final_trophies(p)], false, UI.TEXT, Color.WHITE))
 	var nemesis := Progress.nemesis(p)

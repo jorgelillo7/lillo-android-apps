@@ -7,13 +7,12 @@ el Gran Llorón. Design and decisions:
 [openspec/changes/league-cards-gran-lloron/](../../openspec/changes/league-cards-gran-lloron/).
 Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 
-**Status: playable prototype, not on Play.** The Play app is still the Compose 1.x in
-`apps/league-cards`.
-- The package is `com.jorgelillo.leaguecards.maqueta`, so test builds install beside the Play app
-  and never touch it.
-- The export uses the debug key.
-- It switches to `com.jorgelillo.leaguecards` (versionCode 11+, the upload key, user-data backup on)
-  in the release task (`tasks.md` § 4). The spike that proves the swap works is in `design.md` § 11.
+**Status: on Google Play since 2.0** (`com.jorgelillo.leaguecards`, versionCode 11), as an update
+of the Compose card game 1.x, signed with the same upload key.
+- On its first start it reads the 1.x save once (`game/legacy.gd`): seasons, titles and endings
+  seen are kept and shown on the home; a season under way is dropped, with a notice shown once.
+- User-data backup is on, as in 1.x.
+- `apps/league-cards` stays in the repo until its retirement change (`tasks.md` § 6).
 - The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's
   texts and graphics are in `play/src/main/play/listings/` (`tools/capture_store_screenshots.sh`,
   `tools/generate_store_assets.py`).

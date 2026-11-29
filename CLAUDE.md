@@ -22,10 +22,10 @@ is private and lives outside this public repo), `slipper` ("¿Te pilla la chancl
 `com.jorgelillo.slipper`, a pixel-art runner) and `stadium-events` ("¿Hay jaleo?
 Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed from
 `jorgelillo7.github.io`). Engine games, live on Play: `summandos` ("Sumandos",
-`com.jorgelillo.summandos`, a maths crowd runner in Godot, under `engine/`). In progress:
-`engine/league-cards` (League Cards 2.0, "El Gran Llorón", a playable Godot prototype under the
-`…leaguecards.maqueta` package that replaces `apps/league-cards` on Play at 2.0; design in
-`openspec/changes/league-cards-gran-lloron/`). Write code,
+`com.jorgelillo.summandos`, a maths crowd runner in Godot, under `engine/`) and `league-cards`
+2.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
+`engine/league-cards`; it replaced the Compose card game in `apps/league-cards`, which stays in the
+repo until its retirement change, `openspec/changes/league-cards-gran-lloron/tasks.md` § 6). Write code,
 docs and scripts so they work for any app.
 
 ### Two kinds of app
