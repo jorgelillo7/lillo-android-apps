@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://xy1trsc3xpw"
-path="res://.godot/imported/LuckiestGuy-Regular.ttf-c4c7b931b81deae8d808cda2d33d2791.fontdata"
+uid="uid://2e1ar3wabywq"
+path="res://.godot/imported/LuckiestGuy-Regular.ttf-0f1fef47aa1f1089d5931223098001d3.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/LuckiestGuy-Regular.ttf"
-dest_files=["res://.godot/imported/LuckiestGuy-Regular.ttf-c4c7b931b81deae8d808cda2d33d2791.fontdata"]
+source_file="res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf"
+dest_files=["res://.godot/imported/LuckiestGuy-Regular.ttf-0f1fef47aa1f1089d5931223098001d3.fontdata"]
 
 [params]
 

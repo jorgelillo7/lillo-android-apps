@@ -39,8 +39,6 @@ assets/models/       KayKit crossbowmen and skeletons (CC0), listed in models.tx
                      (OPERATIONS.md); without it a free skeleton stands in
 assets/weapons/      Kenney Blaster Kit pistol and launcher (CC0), on weapon crates and in the HUD
 assets/sounds/       effects and the two music loops, synthesised by tools/generate_sounds.py
-assets/fonts/        Luckiest Guy (Astigmatic, Apache 2.0) and Fredoka (OFL), from google/fonts, with
-                     their licences
 store/               play-icon-512.png
 tools/               generate_icon.py, generate_sounds.py, balance.gd (difficulty report),
                      capture_store_screenshots.sh + generate_store_assets.py (Play listing

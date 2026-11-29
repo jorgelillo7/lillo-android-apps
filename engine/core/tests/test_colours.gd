@@ -15,3 +15,9 @@ func test_red_and_green_merge_for_red_green_blindness() -> void:
 	assert_gt(LilloColours.difference(red, green), 50.0, "clearly apart with normal vision")
 	assert_lt(LilloColours.difference(red, green, "deutan"), LilloColours.difference(red, green) * 0.5,
 		"much closer for deuteranopia")
+
+
+func test_contrast_runs_from_one_to_twenty_one() -> void:
+	assert_almost_eq(LilloColours.contrast(Color.WHITE, Color.WHITE), 1.0, 0.001)
+	assert_almost_eq(LilloColours.contrast(Color.BLACK, Color.WHITE), 21.0, 0.01)
+	assert_almost_eq(LilloColours.contrast(Color("767676"), Color.WHITE), 4.54, 0.02, "the lightest grey that passes AA on white")
