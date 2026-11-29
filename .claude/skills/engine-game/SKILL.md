@@ -81,6 +81,20 @@ scene calls `LilloCapture.rehost(self)` first), in every locale (`--lang=`), the
 `play/src/main/play/listings/`. Pick moments by reading the level data (gate z, think rows):
 the run moves 9 m/s. Keep the frame rate and test-only labels off the pictures.
 
+**Read every card at full size (1080x1920) before showing it.** The phone shrinks to about 60% in
+a card, and a downscaled contact sheet hides the problem. Text that read fine in the game turned to
+mush in League Cards' first listing: translucent cards let a busy 3D scene run through the text, and
+a thick outline on small letters blurs them. Keep panels behind text nearly opaque, keep thick
+outlines for titles, and take shop shots before a `--demo` run spends the money (unaffordable cards
+are dimmed).
+
+**Web pages: the Mac has Google Chrome.** `"/Applications/Google Chrome.app/Contents/MacOS/Google
+Chrome" --headless=new --hide-scrollbars --window-size=600,1000 --screenshot=<png> <url>`
+screenshots a page served by `python3 -m http.server`. Below about 500 px wide, headless Chrome lays
+the page out wider than the window and crops the right side, so a narrow shot looks cut off when the
+page is fine. `rtk` can drop `ls /Applications` output: use `mdfind` or `rtk proxy ls` before
+concluding a browser is missing.
+
 ## Smoke test before an upload
 
 ```bash

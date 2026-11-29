@@ -41,6 +41,34 @@ and fills behind unoutlined text keep 4.5:1.
 - **During a clash**, each unit has a health bar, and a bar at the bottom shows each side's share of
   health left. A star's ability calls out its name ("¡EL MURO AGUANTA!").
 
+## The players
+Footballers from Kenney's Animated Characters (CC0), committed whole in `assets/players/` with
+their licence: one model with idle, run and jump clips.
+- **The kit** is ours: `tools/generate_kit.py` draws a shirt with short sleeves and a collar,
+  shorts, socks and black boots on Kenney's skater skin (`kit.png`), with a mask (`kit_mask.png`)
+  that `view/kit.gdshader` fills with the team's colours. Shirt and socks take the kit colour, the
+  shorts a darker or lighter tone of it. The keeper wears the team's other tone, as keepers do.
+- **Type** shows on the coloured disc and on its short name (DEF, DEL, EXT, POR) lying on the
+  grass, so it never rests on colour alone.
+- **Moves:** idle, a run to their places, a jump to celebrate an asalto won; they lie down when
+  they fall or are injured. A star also wears a floating gold crown.
+- **Attacks are kicks:** the pack has no kick, so `view/models.gd` builds one on the idle pose
+  (thigh back with the knee bent, then through and up), checked by `test_footballer.gd`. Every
+  attack kicks a football (`ball.png`) at the target: defenders and forwards step in and drive it
+  low, wingers and keepers lob it from where they stand. Attackers kick one after another, and each
+  ball's shadow on the grass shows its height; the hit, the health bar and the fall land when the
+  ball arrives.
+- Without the model the arena draws the `LilloFigure` figures with props.
+
+## Sound
+Every sound is ours, synthesised by `tools/generate_sounds.py` with the core's `lillo_sfx.py`
+(nothing sampled), and played through `LilloAudio` (sound, music and vibration switches):
+- the crowd's seamless loop all the time, as the music;
+- a kick for every ball, a thud for every fall, a roar when a side wins the asalto;
+- the whistle when the asalto starts, three blasts when the duel ends, a groan when you lose one;
+- a dramatic sting for clausulazos, injuries and the veda;
+- a coin for every signing, a sparkle for a fusion, a click for every button.
+
 ## The stadium
 A stadium at night, built from the engine's shapes (no bought models):
 - four tiers of stands all round, full of fans in the eight teams' colours;
@@ -50,9 +78,35 @@ A stadium at night, built from the engine's shapes (no bought models):
   the far goal;
 - the royal box with the crying cup and the reporter, in the far stand.
 
+## Interface colours
+Colour only where it means something, as the repo's guide asks (`docs/design.md`):
+- **brand** orange `e0662f`: the screen's one main action (Torneo, Al mercado, ¡A la arena!,
+  Compartir);
+- **secondary** `3d3756`: every other button, one tone for all;
+- **text** white, **muted** `c9c4d8` for secondary lines;
+- **gold** `ffc83d`: stars, money, trophies, the division and the friends' quotes;
+- **danger** red `d9443b`: clausulazos, injuries, the veda, losses and hearts;
+- **reporter** lilac `a791f5`: whatever the reporter says (his tip, his chronicle);
+- the four **type** colours and the eight **team** colours, as above.
+
+Button labels are white with a dark outline (the engine games' look), which reads on every fill:
+thick on titles and the main button, thin on reading text and small buttons, where a thick one
+blurs the letters. Cards are nearly opaque (94%), so the crowd never runs through their text, and
+the round's line at the top sits on a dark pill.
+
 ## Type
 Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are in
-`lillo_core/fonts/`, shared with Summandos.
+`lillo_core/fonts/`, shared with Summandos. One scale, in `view/ui.gd`:
+
+| Use | Font | Size |
+|---|---|---|
+| Screen titles (EL GRAN LLORÓN, ¡VICTORIA!) | Luckiest Guy | 64 |
+| Round names, results | Luckiest Guy | 44 |
+| Names on plates, money, the division | Luckiest Guy | 28 |
+| Small titles (tags, chips) | Luckiest Guy | 20 |
+| Text | Fredoka | 24 |
+| Secondary text | Fredoka | 19 |
+| Buttons | Fredoka | 20, the main one 30 |
 
 ## Screens
 - **Home:** division, titles, Grandes Llorones, finals won against each friend, and the nemesis
@@ -82,6 +136,6 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
   - in the jornada, the code to copy.
 
 ## Still placeholder
-- The figures are `LilloFigure` with simple props; the stadium is boxes, cylinders and Label3D.
-- There is no icon, no sound and no Gemini art (`tasks.md` § 3).
+- The fans are `LilloFigure`; the stadium is boxes, cylinders and Label3D.
+- There is no Gemini art (`tasks.md` § 3).
 - Portrait only.

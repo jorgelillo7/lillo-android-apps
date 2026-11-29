@@ -14,7 +14,9 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 - The export uses the debug key.
 - It switches to `com.jorgelillo.leaguecards` (versionCode 11+, the upload key, user-data backup on)
   in the release task (`tasks.md` § 4). The spike that proves the swap works is in `design.md` § 11.
-- There is no icon yet: it is shown to the owner before it is committed.
+- The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's
+  texts and graphics are in `play/src/main/play/listings/` (`tools/capture_store_screenshots.sh`,
+  `tools/generate_store_assets.py`).
 
 ## How it plays
 - **Who you are.** On first launch the player picks one of the seven managers or "Invitado". That
@@ -59,7 +61,10 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 main.gd            screens and flow: home, who you are, draw, shop, fight, end, jornada table
 game/              rules, no nodes: catalog (every number and name, the powers), arena (the asalto as an
                    event log), market, ai (shop and TOCs), tournament, progress, chronicle, palette
-view/              arena_view (3D arena, squads, replay), ui (labels, buttons, cards, triangle)
+view/              arena_view (3D arena, squads, replay), models (the footballers), kit.gdshader
+                   (team colours on the kit), ui (labels, buttons, cards, triangle)
+assets/players/    Kenney's Animated Characters (CC0, with its licence) and the kit drawn on it
+tools/generate_kit.py  draws the kit and its mask on Kenney's skater skin
 tests/             GUT: scripts/engine-test.sh engine/league-cards
 tools/balance.gd   plays many tournaments with set strategies (OPERATIONS.md)
 tools/matchups.gd  same-money squads of one type against each other

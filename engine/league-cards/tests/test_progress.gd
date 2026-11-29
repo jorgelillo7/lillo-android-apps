@@ -73,6 +73,9 @@ func test_a_code_is_found_inside_a_pasted_message() -> void:
 	var code := Chronicle.encode(202648, "lucen", "semi", [])
 	var message := "📰 EL GRAN LLORÓN\nblah\n\nMi jornada: %s\n" % code
 	assert_eq(Chronicle.find_code(message), code)
+	var shared := Chronicle.share_text({"headline": "X", "quote": "", "lines": []}, code)
+	assert_string_contains(shared, Chronicle.JORNADA_LINK + code, "the shared text links to the jornada's page")
+	assert_eq(Chronicle.find_code(shared), code, "and pasting it back still finds the code")
 	assert_eq(Chronicle.find_code("nada"), "")
 
 

@@ -110,6 +110,7 @@ result, and a pasted code SHALL bring that friend's squads back as a ghost team.
 - **WHEN** the table has a champion's and a Gran Llorón's code **THEN** the champion is first
 - **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad and its stars leave the pool
 - **WHEN** a whole shared message is pasted **THEN** the code inside it is found
+- **WHEN** a jornada is shared **THEN** the text links to its page, `jorgelillo7.github.io/j/#<code>`, and pasting the text back still finds the code
 - **WHEN** a date is turned into a jornada **THEN** it is its ISO week, and only the first run of the week is official
 - *Verifies:* `test_the_front_page_mocks_the_gran_lloron`,
   `test_a_jornada_code_round_trips_with_the_squads`, `test_a_tampered_code_is_refused`,

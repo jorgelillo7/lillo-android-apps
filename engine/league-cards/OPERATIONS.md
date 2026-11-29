@@ -21,6 +21,17 @@ scripts/godot.sh --headless --path engine/league-cards --script res://tools/matc
 - Around 300 runs take 5–10 minutes per division. Run divisions in parallel in the background.
 - The latest numbers are in `openspec/changes/league-cards-gran-lloron/design.md` § 13.
 
+## Icon and Play listing
+```bash
+.venv/bin/python engine/league-cards/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
+.venv/bin/python scripts/engine_icon_preview.py engine/league-cards /tmp/icon.png   # check it at every size
+engine/league-cards/tools/capture_store_screenshots.sh                 # store/raw/<locale>/, off-screen
+.venv/bin/python engine/league-cards/tools/generate_store_assets.py    # play/src/main/play/listings/
+```
+- The listing's texts are in `play/src/main/play/listings/<locale>/*.txt`; the game is in Spanish,
+  so the English listing shows the Spanish shots and says so.
+- Look at the cards at full size (1080x1920) before an upload: reading text must stay sharp.
+
 ## Screenshots
 ```bash
 scripts/engine-shot.sh --store engine/league-cards out/home.png 1.5 -- --me=fabio
@@ -30,6 +41,18 @@ scripts/engine-shot.sh --store engine/league-cards out/fight.png 6 -- --demo --s
 ```
 - `--demo` makes the player's side shop and play by itself, so a time picks a moment.
 - `--seed` fixes the tournament and `--level` fixes the division.
+
+## Sounds
+```bash
+.venv/bin/python engine/league-cards/tools/generate_sounds.py   # rewrite assets/sounds/*.wav
+```
+
+## Players
+```bash
+.venv/bin/python engine/league-cards/tools/generate_kit.py   # redraw kit.png and kit_mask.png
+```
+- The model and its clips (Kenney's Animated Characters, CC0) are committed in `assets/players/`.
+- Change the kit in `generate_kit.py` and regenerate; never edit the PNGs by hand.
 
 ## A build for the phone
 ```bash
