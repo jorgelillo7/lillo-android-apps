@@ -55,5 +55,4 @@ STYLE = Style(
 
 
 if __name__ == "__main__":
-    # Different shots for 7" and 10" tablets: Play's web page shows both sets in one carousel.
-    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings", split_tablets=True)
+    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings")
