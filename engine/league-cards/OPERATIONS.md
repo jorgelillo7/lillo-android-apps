@@ -20,6 +20,9 @@ scripts/godot.sh --headless --path engine/league-cards --script res://tools/matc
   tournament and ticks per asalto.
 - Around 300 runs take 5–10 minutes per division. Run divisions in parallel in the background.
 - The latest numbers are in `docs/plans/league-cards-2.0.md` § 13.
+- `tools/steal_duel.gd` measures the asalto right after a buyout (thief's win rate before and after,
+  for six stars); `balance.gd`'s "roba porteros" and "siempre clausula" measure buyouts over
+  whole tournaments.
 
 ## Icon and Play listing
 ```bash
