@@ -1,0 +1,182 @@
+extends RefCounted
+## Every number and every name of the game: unit types, the triangle, the economy, the pool, the
+## stars and their abilities, the managers, their habits (TOCs), their lines and the divisions.
+
+const DEF := "DEF"
+const FWD := "FWD"
+const WNG := "WNG"
+const GK := "GK"
+const TYPES := [DEF, FWD, WNG, GK]
+## Each type hits the one it beats harder and takes less from it.
+const BEATS := {DEF: FWD, FWD: WNG, WNG: DEF}
+const ADVANTAGE := 1.5
+## Rows from the front: melee units hit the nearest row standing.
+const ROW := {DEF: 0, FWD: 1, WNG: 2, GK: 3}
+
+const BASE := {
+	DEF: {"hp": 26.0, "atk": 2.6},
+	FWD: {"hp": 17.0, "atk": 3.8},
+	WNG: {"hp": 16.0, "atk": 5.6},
+	GK: {"hp": 28.0, "atk": 2.0},
+}
+const COST := {DEF: 5, FWD: 6, WNG: 6, GK: 8}
+## Strength by level: 0 is a canterano, 1 bought, 2 three fused.
+const LEVEL_MULT := [0.45, 1.0, 2.6]
+const MAX_LEVEL := 2
+## Three or more bought units of one type: that type gets this much more toughness (the chant).
+const CHANT_COUNT := 3
+const CHANT_HP := 0.15
+## How often each basic type turns up in a shop.
+const SHOP_WEIGHT := {DEF: 30, FWD: 27, WNG: 27, GK: 12}
+
+const START_MONEY := 20
+const INCOME_BASE := 15
+const INCOME_STEP := 3
+const INCOME_MAX := 30
+const AFTER_LOSS := 20
+const INTEREST_EVERY := 10
+const INTEREST_MAX := 3
+const REROLL := 2
+const SHIELD_COST := 5
+const SHIELD_RISE := 10
+const SELL_SHARE := 0.5
+const SHOP_SIZE := 5
+const SQUAD_MAX := 7
+const STAR_CHANCE := 0.06
+const CLAUSE_SHARE := 1.7
+const HEARTS := 2
+const MAX_ASALTOS := 5
+const MAX_TICKS := 40
+
+## Role abilities; each star has its type's.
+const ABILITY := {
+	DEF: "wall",
+	FWD: "ram",
+	WNG: "double",
+	GK: "saves",
+}
+const WALL_HITS := 4
+const RAM_TARGETS := 3
+
+const STARS := [
+	{"name": "El Muro", "type": DEF, "value": 20, "mult": 1.7},
+	{"name": "El Candado", "type": DEF, "value": 25, "mult": 1.95},
+	{"name": "La Roca", "type": DEF, "value": 30, "mult": 2.2},
+	{"name": "El Tanque", "type": FWD, "value": 20, "mult": 1.7},
+	{"name": "El Ariete", "type": FWD, "value": 25, "mult": 1.95},
+	{"name": "El Bisonte", "type": FWD, "value": 30, "mult": 2.2},
+	{"name": "La Flecha", "type": WNG, "value": 20, "mult": 1.7},
+	{"name": "El Cohete", "type": WNG, "value": 25, "mult": 1.95},
+	{"name": "La Gacela", "type": WNG, "value": 30, "mult": 2.2},
+	{"name": "El Pulpo", "type": GK, "value": 19, "mult": 1.6},
+	{"name": "La Araña", "type": GK, "value": 24, "mult": 1.85},
+	{"name": "El Gato", "type": GK, "value": 29, "mult": 2.1},
+]
+
+const YOU := "you"
+const GUEST := "guest"
+## The seven real managers; the player takes one seat (or comes as the guest, who then sits in).
+const MANAGERS := [
+	{"id": "manu", "name": "ManuPodcast", "house": "Cebollitas FC", "toc": "farmer"},
+	{"id": "fabio", "name": "LlorosFabio", "house": "Rayo Entrebirras", "toc": "hunter"},
+	{"id": "lucen", "name": "excelLucen", "house": "La Luceneta", "toc": "speculator"},
+	{"id": "pablo", "name": "pabloChanchus", "house": "Los Caídos de la Jornada", "toc": "patient"},
+	{"id": "ruben", "name": "rubenTodoONada", "house": "U.D. La Paja en el Ojo", "toc": "last_minute"},
+	{"id": "javi", "name": "Nostrajavi", "house": "Kairat FC", "toc": "collector"},
+	{"id": "gafe", "name": "lillogafe", "house": "Farolillo AI United", "toc": "arsonist"},
+]
+const GUEST_INFO := {"id": GUEST, "name": "El Invitado", "house": "Los del Sofá", "toc": ""}
+const REPORTER := "reporteroAnticlausulazos"
+
+## How each habit plays. clause: chance to pay a clause when it can; keep: share of money saved;
+## star: love of stars; shield: always shields; sells: sells and rebuys every shop.
+const TOC := {
+	"farmer": {"name": "Granjero", "rule": "Ficha estrellas pronto y las blinda", "clause": 0.2, "keep": 0.0, "star": 2.0, "shield": true},
+	"hunter": {"name": "Cazador", "rule": "Va a por la mejor estrella del líder", "clause": 0.9, "keep": 0.15, "star": 0.8},
+	"speculator": {"name": "Especulador", "rule": "Vende y recompra cada ronda; nunca blinda", "clause": 0.5, "keep": 0.0, "star": 1.2, "sells": true, "never_shields": true},
+	"patient": {"name": "Paciente", "rule": "Blinda todo y nunca clausula", "clause": 0.0, "keep": 0.15, "star": 0.8, "shield": true},
+	"last_minute": {"name": "Último minuto", "rule": "Clausula lo que acabas de fichar o blindar", "clause": 0.7, "keep": 0.2, "star": 1.0},
+	"collector": {"name": "Coleccionista", "rule": "Paga lo que sea por sus dos favoritas", "clause": 0.3, "keep": 0.1, "star": 1.0, "favourites": ["El Pulpo", "La Gacela"]},
+	"arsonist": {"name": "Pirómano", "rule": "Abre la veda de clausulazos; lo que clausula se lesiona", "clause": 0.6, "keep": 0.0, "star": 1.0, "veda": true, "jinx": true},
+	"": {"name": "Sin manías", "rule": "Juega a lo que hay", "clause": 0.35, "keep": 0.0, "star": 1.0},
+}
+## After an arsonist's buyout, every manager's clause chance rises by this much for the asalto.
+const VEDA_BOOST := 0.4
+## A buyout against someone outside your duel is less likely than against your rival.
+const LEAGUE_WIDE := 0.35
+
+## The real lines, by moment (deck-selection.md). Each is said at most once a tournament.
+const LINES := {
+	"manu": {"draw": ["Audio de 9:47"], "buyout": ["Vos hacé puntos, que necesito dinero"], "win": ["Hermosa gestión, chicos"], "lose": ["Y yo me quedé sin ninguno de los 3 que pujé"]},
+	"fabio": {"draw": ["Llevo dos semanas sin lágrimas, ¿qué quieres?"], "buyout": ["Movimiento totalmente lícito y de gran manager fantasy", "Me daba tiempo, aún me habías dejado 15 segundos."], "win": ["Llevo dos semanas sin lágrimas, ¿qué quieres?"], "lose": ["Pues otra jornada último"]},
+	"lucen": {"draw": ["No se puede ser buena persona en este juego"], "buyout": ["No se puede ser buena persona en este juego"], "win": ["Sin miedo al éxito"], "lose": ["Latigazos habilitados"]},
+	"pablo": {"draw": ["Si queréis dejo las posiciones vacías y así ya ganáis"], "buyout": [], "win": ["Yo de momento 2 pujas, 2 victorias"], "lose": ["¡Presidente, dimisión!"]},
+	"ruben": {"draw": ["Una retirada a tiempo de valientes"], "buyout": ["Menudo robazo histórico"], "win": ["Menudo robazo histórico"], "lose": ["Qué vergüenza de equipo"]},
+	"javi": {"draw": ["Es imposible fichar en este comunio"], "buyout": ["Un trato es un trato"], "win": ["Un trato es un trato"], "lose": ["Madre mía, si soy gafe"]},
+	"gafe": {"draw": ["Menos clausular a las 20:59, el resto sin problema"], "buyout": ["He dado gasolina al más pirómano"], "win": ["He dado gasolina al más pirómano"], "lose": ["El lloro más rápido del oeste"]},
+	"reporter": {"buyout": ["#NOALOSCLAUSULAZOS", "Es que yo no quiero clausulazos"], "upset": ["Exijo que se cambie la clasificación"], "chronicle": ["Me vais a hacer subir el nivel en las crónicas"]},
+}
+const ENDING_TEXT := {
+	"champion": "¡Campeón del Gran Llorón! Que lloren ellos.",
+	"runner_up": "Subcampeón. Tan cerca y tan llorón.",
+	"semi": "Semifinalista. Ni fu ni fa.",
+	"saved": "Te salvas en la repesca. Llorón, pero no el más.",
+	"escaped": "Te libras del título por los pelos.",
+	"gran_lloron": "LlorosFabio te cede oficialmente el título de llorón. Silenciado un año.",
+}
+
+## Rival skill (0 random, 1 sharp) by round, at division 1; each division adds LEVEL_STEP.
+const SKILL_BY_ROUND := [0.0, 0.05, 0.15]
+const LEVEL_STEP := 0.15
+const DIVISIONS := ["Tercera", "Segunda B", "Segunda", "Primera", "Champions"]
+## From division 3 rivals start richer; from 4 they pay clauses more; at 5 it is Semana Santa.
+const RICH_FROM := 3
+const RICH_BONUS := 10
+const CLAUSE_RATE_BY_LEVEL := [1.0, 1.0, 1.0, 1.5, 2.0]
+## The weekly jornada is the same for everyone: same seed, this division.
+const JORNADA_LEVEL := 3
+
+const ROUND_NAMES := ["CUARTOS DE FINAL", "SEMIFINALES", "LA FINAL"]
+const REPESCA_NAMES := ["", "REPESCA DE LOS LLORONES", "LA FINAL DEL LLANTO"]
+
+
+static func star(name: String) -> Dictionary:
+	for s in STARS:
+		if s["name"] == name:
+			return s
+	return {}
+
+
+static func clause_of(name: String) -> int:
+	return int(round(star(name)["value"] * CLAUSE_SHARE))
+
+
+static func skill(round: int, level: int) -> float:
+	return clampf(SKILL_BY_ROUND[round] + LEVEL_STEP * (level - 1), 0.0, 1.0)
+
+
+static func income(asaltos_played: int) -> int:
+	return mini(INCOME_BASE + INCOME_STEP * asaltos_played, INCOME_MAX)
+
+
+static func interest(money: int) -> int:
+	return mini(money / INTEREST_EVERY, INTEREST_MAX)
+
+
+static func reroll_cost(rerolls_done: int) -> int:
+	return REROLL + rerolls_done
+
+
+## The type that beats `type`.
+static func answer_to(type: String) -> String:
+	for k in BEATS:
+		if BEATS[k] == type:
+			return k
+	return ""
+
+
+static func real(id: String) -> Dictionary:
+	for m in MANAGERS:
+		if m["id"] == id:
+			return m
+	return GUEST_INFO if id == GUEST else {}

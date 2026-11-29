@@ -1,0 +1,63 @@
+# League Cards 2.0: El Gran Llorón
+
+The Godot version of League Cards ("¿Quién llora esta jornada?"). Eight seats of the league go into
+a knockout, each with its own habit (TOC). A shop opens before every asalto, and the clash plays out
+in an arena seen from above. Whoever loses twice ends up in the final del llanto, and its loser is
+el Gran Llorón. Design and decisions:
+[openspec/changes/league-cards-gran-lloron/](../../openspec/changes/league-cards-gran-lloron/).
+Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
+
+**Status: playable prototype, not on Play.** The Play app is still the Compose 1.x in
+`apps/league-cards`.
+- The package is `com.jorgelillo.leaguecards.maqueta`, so test builds install beside the Play app
+  and never touch it.
+- The export uses the debug key.
+- It switches to `com.jorgelillo.leaguecards` (versionCode 11+, the upload key, user-data backup on)
+  in the release task (`tasks.md` § 4). The spike that proves the swap works is in `design.md` § 11.
+- There is no icon yet: it is shown to the owner before it is committed.
+
+## How it plays
+- **Who you are.** On first launch the player picks one of the seven managers or "Invitado". That
+  seat is theirs, and the free one goes to "El Invitado", a rival with no habit. The reporter is in
+  the game but never plays.
+- **The tournament** runs over three rounds:
+  - quarter-finals;
+  - semis, plus the Repesca de los Llorones for the quarter-final losers;
+  - the final, plus the final del llanto between the two who lost the repesca.
+
+  Everyone plays two or three duels.
+- **A duel** is best of three asaltos (two hearts each). Before each asalto there is a shop with
+  five cards, a reroll that costs more each time, selling, shields and clausulazos.
+- **The economy:**
+  - 20 M to start;
+  - income that grows with each asalto (15, 18, 21… up to 30);
+  - +20 M after losing an asalto;
+  - interest of 1 M per 10 M saved, at most 3;
+  - a clausulazo's money reaches the victim at their next shop.
+- **Seven-a-side squads:** a keeper and six players. There are three field types in a triangle
+  (defender › forward › winger › defender, 1.5×), plus the keeper.
+  - Three alike fuse into a level-2 unit, and two canteranos fill the gap.
+  - Three or more bought units of one type get the chant (+15% toughness).
+  - Twelve stars, each unique in the league, each with its role's ability.
+- **The rivals' TOCs** each show one rule. All eight keep trading after they are knocked out, and
+  their clausulazos can hit anyone. Rivals shop before you, so you see their line-up for the asalto,
+  except the last-minute one, who shops after you.
+- **Difficulty:** five divisions (Tercera to Champions) that adapt by themselves. A title moves you
+  up, the Gran Llorón title moves you down. Rivals get sharper by round and by division, and from
+  Segunda they start richer and pay clauses more readily.
+- **The group:** a chronicle front page that mocks the Gran Llorón, shared to WhatsApp as text.
+- **The weekly jornada** is the same for everyone: same seed, Segunda. It gives a code to paste
+  into the group. Pasting a friend's code builds the jornada's table and brings their real squads
+  back as a ghost team in your jornada.
+
+## Layout
+```
+main.gd            screens and flow: home, who you are, draw, shop, fight, end, jornada table
+game/              rules, no nodes: catalog (every number and name), arena (the asalto as an
+                   event log), market, ai (shop and TOCs), tournament, progress, chronicle, palette
+view/              arena_view (3D arena, squads, replay), ui (labels, buttons, cards, triangle)
+tests/             GUT: scripts/engine-test.sh engine/league-cards
+tools/balance.gd   plays many tournaments with set strategies (OPERATIONS.md)
+tools/matchups.gd  same-money squads of one type against each other
+addons/lillo_core  link to engine/core/addons/lillo_core (fonts, figures, crowds, theme, fx)
+```

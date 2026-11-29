@@ -18,8 +18,8 @@ signal menu_picked
 signal pause_picked
 signal resume_picked
 
-const FONT := preload("res://assets/fonts/LuckiestGuy-Regular.ttf")
-const READING_FONT := preload("res://assets/fonts/Fredoka.ttf")
+const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const READING_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/summandos/"
 
 var palette: Dictionary

@@ -1,0 +1,41 @@
+# League Cards 2.0: operations
+
+Every command runs from the repo root.
+
+## Tests and checks
+```bash
+scripts/engine-test.sh engine/league-cards          # GUT tests (rules, rivals, tournament, codes, palette)
+python3 scripts/engine_profile_check.py engine/league-cards
+```
+
+## Balance
+```bash
+scripts/godot.sh --headless --path engine/league-cards --script res://tools/balance.gd -- 300 1 normal,listo
+scripts/godot.sh --headless --path engine/league-cards --script res://tools/matchups.gd -- 40
+```
+- `balance.gd` takes the number of runs, the divisions (`1,3,5`) and the strategies.
+- For each strategy it prints the rates of reaching the semis and the final, of winning the
+  tournament and of becoming the Gran Llorón. It also prints comebacks (duels won after losing the
+  first asalto), the snowball rate (duels won by whoever won the first asalto), asaltos per
+  tournament and ticks per asalto.
+- Around 300 runs take 5–10 minutes per division. Run divisions in parallel in the background.
+- The latest numbers are in `openspec/changes/league-cards-gran-lloron/design.md` § 13.
+
+## Screenshots
+```bash
+scripts/engine-shot.sh --store engine/league-cards out/home.png 1.5 -- --me=fabio
+scripts/engine-shot.sh --store engine/league-cards out/who.png 1.5 -- --screen=who
+scripts/engine-shot.sh --store engine/league-cards out/shop.png 3.2 -- --demo --seed=6 --me=fabio
+scripts/engine-shot.sh --store engine/league-cards out/fight.png 6 -- --demo --seed=6 --me=fabio
+```
+- `--demo` makes the player's side shop and play by itself, so a time picks a moment.
+- `--seed` fixes the tournament and `--level` fixes the division.
+
+## A build for the phone
+```bash
+scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/league-cards.apk
+```
+- The build is signed with the debug key.
+- It installs beside the Play app (package `…leaguecards.maqueta`).
+- It runs on the slim engine once `export/template-release.apk` exists. Build it with
+  `scripts/engine-template.sh`, or copy Summandos' build: the profile is the same.
