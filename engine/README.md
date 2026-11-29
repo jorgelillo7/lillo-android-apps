@@ -1,8 +1,9 @@
 # engine/
 
-Games built on a game engine (Godot today) instead of Kotlin and Compose. Games written in
-Compose, such as `whos-lying`, `league-cards` or `slipper`, stay in `apps/`: this folder is about
-the tool, not the genre. Plans: [docs/plans/fake-ad-games.md](../docs/plans/fake-ad-games.md) and
+Games built on a game engine (Godot today) instead of Kotlin and Compose: Summandos, and
+League Cards 2.0 ("El Gran Llorón", a playable prototype that replaces the Compose app at 2.0).
+Games written in Compose, such as `whos-lying` or `slipper`, stay in `apps/`: this folder is
+about the tool, not the genre. Plans: [docs/plans/fake-ad-games.md](../docs/plans/fake-ad-games.md) and
 [the technology study](../docs/plans/fake-ad-games-tech.md). Working on a game: the
 [`engine-game`](../.claude/skills/engine-game/SKILL.md) skill.
 
@@ -19,6 +20,8 @@ engine/
                               work out, four tiers)
       render/                 LilloMaterials (flat, banded ground, camera-facing badge, a
                               textured model repainted in a team colour) and their shaders
+      fonts/                  Luckiest Guy (Apache 2.0) and Fredoka (OFL) with their licences,
+                              shared by every game
       ui/                     LilloTheme (font, outlined text, buttons with a lip, cards),
                               LilloLevelMap (paged level map with stars and padlocks),
                               LilloStars, LilloBackdrop (rays, clouds, hills), LilloSticker

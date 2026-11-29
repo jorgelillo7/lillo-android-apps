@@ -1,39 +1,58 @@
-# Deck selection — real lines that go public
+# Deck selection: real lines that go public
 
-**Public once merged.** The managers have agreed, through the owner, to appear in the game under
-their league nicknames (`design.md` § 12). Taken only from the curated 1.x private deck, never from
-the raw group chat. Left out on purpose: anything personal or from outside the league (partners,
-holidays, barbecues), politics, insults, real footballers' names. Team names are the deck's.
+**Public once merged.** Through the owner, the managers have agreed to appear in the game under
+their league nicknames (`design.md` § 12).
+- **Source:** taken only from the curated 1.x private deck, never from the raw group chat.
+- **Left out on purpose:** anything personal or from outside the league (partners, holidays,
+  barbecues), politics, insults, and real footballers' names.
+- **Team names** are the deck's.
+- **Emoji** stay in the shared text but are not drawn in the game (its fonts have none).
+- **Where it lives in the game:** `engine/league-cards/game/catalog.gd` (`MANAGERS`, `TOC`,
+  `LINES`, `ENDING_TEXT`).
 
-Placeholders (`{rival}`, `{star}`, `{victim}`) are filled by the game.
+## The seven, their TOCs and their lines by moment
 
-## The seven and their TOCs
+Each line is said at most once a tournament; when a manager runs out, the reporter speaks.
 
-| Nickname | House (team) | TOC | Lines (mood) |
-|---|---|---|---|
-| ManuPodcast | Cebollitas FC | Farmer | "🎤 Audio de 9:47" · "Vos hacé puntos, que necesito dinero" · "Y yo me quedé sin ninguno de los 3 que pujé" (lost a star) · "Hermosa gestión, chicos" (won) |
-| LlorosFabio | Rayo Entrebirras | Hunter | "Llevo dos semanas sin lágrimas, ¿qué quieres?" · "Movimiento totalmente lícito y de gran manager fantasy" (after his buyout) · "Me daba tiempo, aún me habías dejado 15 segundos." (late buyout) · "Pues otra jornada último 👍🏻" (lost) |
-| excelLucen | La Luceneta | Speculator | "No se puede ser buena persona en este juego" · "Sin miedo al éxito" (won) · "Latigazos habilitados" (lost) |
-| pabloChanchus | Los Caídos de la Jornada | Patient | "Yo de momento 2 pujas, 2 victorias" · "Si queréis dejo las posiciones vacías y así ya ganáis" · "¡Presidente, dimisión!" (lost) |
-| rubenTodoONada | U.D. La Paja en el Ojo | Last-minute | "Menudo robazo histórico 🤣🤣🤣" (after his buyout) · "Una retirada a tiempo de valientes" (knocked out) · "Qué vergüenza de equipo" (lost) |
-| Nostrajavi | Kairat FC | Collector | "Un trato es un trato 🖍️" (bought a favourite) · "Es imposible fichar en este comunio 🤣" · "Madre mía, si soy gafe" (lost) |
-| lillogafe | Farolillo AI United | Arsonist | "He dado gasolina al más pirómano" (after a chain of buyouts) · "Menos clausular a las 20:59, el resto sin problema" · "El lloro más rápido del oeste" (lost) |
+| Nickname | House | TOC | Draw | Buyout | Wins | Loses |
+|---|---|---|---|---|---|---|
+| ManuPodcast | Cebollitas FC | Farmer | "Audio de 9:47" | "Vos hacé puntos, que necesito dinero" | "Hermosa gestión, chicos" | "Y yo me quedé sin ninguno de los 3 que pujé" |
+| LlorosFabio | Rayo Entrebirras | Hunter | "Llevo dos semanas sin lágrimas, ¿qué quieres?" | "Movimiento totalmente lícito y de gran manager fantasy", then "Me daba tiempo, aún me habías dejado 15 segundos." | (the draw line, if not said yet) | "Pues otra jornada último" |
+| excelLucen | La Luceneta | Speculator | "No se puede ser buena persona en este juego" | (the draw line, if not said yet) | "Sin miedo al éxito" | "Latigazos habilitados" |
+| pabloChanchus | Los Caídos de la Jornada | Patient | "Si queréis dejo las posiciones vacías y así ya ganáis" | — (never buys out) | "Yo de momento 2 pujas, 2 victorias" | "¡Presidente, dimisión!" |
+| rubenTodoONada | U.D. La Paja en el Ojo | Last-minute | "Una retirada a tiempo de valientes" | "Menudo robazo histórico" | (the buyout line, if not said yet) | "Qué vergüenza de equipo" |
+| Nostrajavi | Kairat FC | Collector (El Pulpo, La Gacela) | "Es imposible fichar en este comunio" | "Un trato es un trato" | (the buyout line, if not said yet) | "Madre mía, si soy gafe" |
+| lillogafe | Farolillo AI United | Arsonist, and a jinx: every star it buys out arrives injured | "Menos clausular a las 20:59, el resto sin problema" | "He dado gasolina al más pirómano" | (the buyout line, if not said yet) | "El lloro más rápido del oeste" |
+
+A line under two moments is still said only once: when Ruben has already said "Menudo robazo
+histórico" after a buyout, he says nothing on winning, and the reporter speaks instead.
 
 ## The reporter
 
-reporteroAnticlausulazos (house #NOALOSCLAUSULAZOS): "#NOALOSCLAUSULAZOS" (a buyout round) ·
-"Es que yo no quiero clausulazos 🤣" · "Me vais a hacer subir el nivel en las crónicas" ·
-"Pero si la jornada no está cerrada tampoco hay crónica 😝" (skipped duel) · "Exijo que se cambie
-la clasificación" (an upset). His old joker (deleting his account in outrage) becomes an
-achievement: lose three stars to buyouts in one tournament.
+reporteroAnticlausulazos (house #NOALOSCLAUSULAZOS) never plays.
+- **Buyouts:** "#NOALOSCLAUSULAZOS" and "Es que yo no quiero clausulazos".
+- **Upsets:** "Exijo que se cambie la clasificación".
+- **The chronicle:** "Me vais a hacer subir el nivel en las crónicas".
+- **Every shared chronicle** ends with #NOALOSCLAUSULAZOS.
+- **His old joker** (deleting his account in outrage) is kept for a later achievement: lose three
+  stars to buyouts in one tournament.
 
 ## Events
 
-Recálculo (your units lose stamina after the clash) · Corralito (no money this round) ·
-Alineación indebida (one unit missing) · "Se abrió la veda de caza" (a round of buyouts: every
-rival more aggressive) · "Semana Santa: lluvia de clausulazos" (the same, stronger).
+"Se abrió la veda de caza" is the arsonist's veda: everyone buys out more readily that asalto.
+These are cut from the first 2.0 and kept for division 4 and up:
+- Recálculo;
+- Corralito;
+- Alineación indebida;
+- "Semana Santa: lluvia de clausulazos".
 
-## Endings kept
+## Endings
 
-- Champion: "¡Campeón del Gran Llorón! Que lloren ellos."
-- El Gran Llorón: "LlorosFabio te cede oficialmente el título de llorón. Silenciado un año."
+| Result | Text |
+|---|---|
+| Champion | "¡Campeón del Gran Llorón! Que lloren ellos." |
+| Runner-up | "Subcampeón. Tan cerca y tan llorón." |
+| Semi-finalist | "Semifinalista. Ni fu ni fa." |
+| Saved in the repesca | "Te salvas en la repesca. Llorón, pero no el más." |
+| Escaped the llanto | "Te libras del título por los pelos." |
+| El Gran Llorón | "LlorosFabio te cede oficialmente el título de llorón. Silenciado un año." |

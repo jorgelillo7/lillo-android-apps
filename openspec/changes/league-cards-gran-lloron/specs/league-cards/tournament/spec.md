@@ -1,123 +1,118 @@
 # Delta: league-cards/tournament (new capability)
 
-El Gran Llorón: you, an eighth manager, against the league's seven in a knockout drawn from the
-seed; each round a market turn, then a duel in the arena.
+El Gran Llorón: eight seats (the league's seven and a guest, one of them the player's) in a
+knockout drawn from the seed, with a repesca and a final del llanto; a shop before every asalto,
+then a clash in the arena.
 
-- **Source:** `engine/league-cards/game/` (`bracket.gd`, `market.gd`, `arena.gd`, `reporter.gd`,
-  `deck.gd`, `progress.gd`)
+- **Source:** `engine/league-cards/game/` (`catalog.gd`, `tournament.gd`, `market.gd`,
+  `arena.gd`, `ai.gd`, `chronicle.gd`, `progress.gd`)
 - **Verified by:** `engine/league-cards/tests/`
 
 ## ADDED Requirements
 
-### Requirement: The deck is data, validated, and public
+### Requirement: A knockout of eight with a repesca and a final del llanto
 
-The deck SHALL have no problems. Validation SHALL report a rival with no TOC, a collector without
-favourites, a star of an unknown team or with no role, a team without three stars, an action of
-an unknown kind, a reporter who is also a rival, a situation without a chronicle, and an ending
-key without a text.
+A tournament SHALL draw its eight seats into quarter-finals from its seed, the same draw whoever
+the player is. Winners SHALL go on to the semi-finals and the final. The four quarter-final
+losers SHALL play the repesca; its winners are saved, and its two losers SHALL play the final
+del llanto, whose loser SHALL be el Gran Llorón. A duel SHALL be won by the side that keeps a
+heart when the other has none (two each, at most five asaltos).
 
-A broken deck must fail in a test, not mid-tournament on a phone.
-
-#### Scenario: validation
-- **WHEN** the deck is validated **THEN** the list of problems is empty
-- **WHEN** a rival has no TOC, a star names team "nobody" and an action kind "steal" **THEN** the problems include each of them
-- **WHEN** the endings are listed **THEN** every key has a non-blank text
-- *Verifies:* `test_the_deck_is_valid`, `test_problems_catch_broken_references`,
-  `test_every_ending_has_a_text`
-
-### Requirement: A knockout of eight with a repesca
-
-A tournament SHALL draw eight managers into quarter-finals from its seed; winners SHALL go on to
-the semi-finals and the final. The four quarter-final losers SHALL play the repesca (semi-finals
-and final); the loser of the repesca final SHALL be el Gran Llorón. A duel SHALL be won by the
-side that keeps a heart when the other has none.
-
-Nobody is out after one duel, and el Gran Llorón is a single, real loser.
+Nobody is out after one duel, and el Gran Llorón is whoever lost most.
 
 #### Scenario: bracket
-- **WHEN** two tournaments use the same seed **THEN** the draw is the same; with different seeds it differs in some of 20 tries
-- **WHEN** a tournament is played to its end **THEN** there is one champion, one Gran Llorón, and each manager played two or three duels
-- **WHEN** the player loses the quarter-final and both repesca duels **THEN** the ending is el Gran Llorón
-- *Verifies:* `test_the_draw_follows_the_seed`, `test_everyone_plays_two_or_three_duels`,
-  `test_losing_the_repesca_final_is_el_gran_lloron`
+- **WHEN** two tournaments use the same seed **THEN** the draw is the same, also for players in different seats; with another seed it differs
+- **WHEN** the quarter-finals end **THEN** their four losers make up the repesca's two duels
+- **WHEN** the repesca ends **THEN** its two losers meet in the final del llanto and its loser is el Gran Llorón
+- **WHEN** a tournament is played to its end **THEN** every seat played two or three duels and there is one champion, one runner-up, two semi-finalists, two saved, one escaped and one Gran Llorón
+- *Verifies:* `test_the_draw_follows_the_seed`, `test_the_draw_is_the_same_whoever_plays`,
+  `test_quarter_final_losers_go_to_the_repesca`,
+  `test_losing_twice_puts_you_in_the_final_del_llanto_and_its_loser_is_el_gran_lloron`,
+  `test_everyone_plays_two_or_three_duels_and_gets_one_result`
 
-### Requirement: Stars move only through the market, and a buyout cannot be refused
+### Requirement: The shop, fusion, selling and clauses
 
-Each team SHALL have eight base units and three stars, each star with a value, a clause and a
-role. A star SHALL change team only by a signing, a sale or a buyout. A buyout SHALL pay the
-clause to the owner and move the star at once. A shield SHALL raise a clause and cost part of the
-rise. Money SHALL never go below zero; a card the player cannot pay SHALL not be playable. Every
-manager SHALL trade every round, in the bracket or out of it. The fichaje estelar SHALL sign the
-best free star for nothing, once a tournament.
+Before every asalto the player SHALL get five cards; basic units SHALL be unlimited and each
+star SHALL exist once in the league. Three alike of level 1 SHALL fuse into one of level 2, with
+canteranos filling the freed places, and the squad SHALL be stronger after. Selling SHALL give
+half back and leave a canterano. A shield SHALL raise a star's clause. A buyout SHALL pay the
+clause and move the star at once; its money SHALL reach the victim at their next shop. Every
+reroll in a shop SHALL cost one more; interest SHALL be capped.
 
 #### Scenario: market
-- **WHEN** the player buys out a rival's star **THEN** the rival's money grows by the clause, the player's falls by it, and the star lines up for the player in that round's duel
-- **WHEN** the player's money is below a star's clause **THEN** the buyout of that star is not offered
-- **WHEN** the fichaje estelar is used **THEN** the best free star joins at no cost and it cannot be used again
-- **WHEN** the player plays a card **THEN** the early movers acted before it and the late movers act after it
-- **WHEN** a manager is out of the bracket **THEN** it still trades in later rounds
-- *Verifies:* `test_a_star_moves_only_through_the_market`,
-  `test_a_buyout_pays_the_clause_and_cannot_be_refused`,
-  `test_the_fichaje_estelar_works_once`, `test_the_late_movers_see_the_players_move`,
-  `test_managers_out_of_the_bracket_still_trade`
+- **WHEN** three level-1 defenders are bought **THEN** they become one level-2 defender, the squad keeps seven, and it is stronger than before
+- **WHEN** a star is owned **THEN** nobody else can buy it until it is sold
+- **WHEN** a star is bought out **THEN** the thief pays its clause, the victim's money arrives as pending and the victim gets a canterano
+- **WHEN** a unit is sold **THEN** half its cost comes back and a canterano takes its place
+- *Verifies:* `test_three_alike_fuse_and_canteranos_fill_the_gap`,
+  `test_a_fusion_makes_the_squad_stronger`, `test_each_star_exists_once_in_the_league`,
+  `test_a_buyout_pays_the_clause_and_the_money_arrives_next_shop`,
+  `test_a_shield_raises_the_clause_beyond_a_rivals_money`,
+  `test_selling_gives_half_back_and_leaves_a_canterano`,
+  `test_rerolls_get_dearer_and_interest_is_capped`
 
-### Requirement: A duel is a clash simulated into an event log
+### Requirement: An asalto is a clash simulated into an event log
 
-Each XI SHALL line up in rows by position; each star SHALL have its role's ability (wall,
-striker, winger, keeper). An asalto SHALL be simulated into an event log and end when one side
-has no unit standing, within a bounded number of ticks; its loser SHALL lose one of two hearts.
-A tactic SHALL change only the asalto it is played for. The view SHALL only replay the log.
+Squads SHALL fight by the triangle (defender › forward › winger › defender): with the same money,
+a squad of one type SHALL beat a squad of the type it counters most of the time. Injured units
+SHALL sit out. Stars SHALL have their role's ability (wall, ram, double, saves). The same squads
+and seed SHALL give the same log; the view SHALL only replay it.
 
 #### Scenario: an asalto
-- **WHEN** an asalto is simulated **THEN** it ends within the tick limit with one side standing, and its loser has one heart less
-- **WHEN** a striker star is in the XI **THEN** the log shows its big hit on the first clash
-- **WHEN** a wall star stands in the front row **THEN** the first hits on its row are absorbed
-- **WHEN** a tactic is played for asalto 2 **THEN** asaltos 1 and 3 are as without it
-- *Verifies:* `test_an_asalto_ends_and_costs_the_loser_a_heart`,
-  `test_a_striker_hits_hard_on_the_first_clash`, `test_a_wall_absorbs_the_first_hits`,
-  `test_a_tactic_changes_only_its_asalto`
+- **WHEN** an asalto is simulated twice with the same squads and seed **THEN** the logs are equal
+- **WHEN** 40 M of a type meet 40 M of the type it beats, over 100 seeds **THEN** the first wins more than 65
+- **WHEN** a squad has an injured star **THEN** the log never shows it attacking or being hit
+- **WHEN** a keeper star is knocked down **THEN** it gets up twice at full strength
+- **WHEN** a wall star is hit **THEN** its first four hits are halved
+- **WHEN** three bought units of a type are in a squad **THEN** that type sings; canteranos do not
+- *Verifies:* `test_same_seed_gives_the_same_asalto`,
+  `test_each_type_beats_the_one_it_counters_with_the_same_money`, `test_an_injured_unit_sits_out`,
+  `test_a_keeper_star_gets_up_twice_at_full_strength`, `test_the_wall_halves_its_first_four_hits`,
+  `test_three_bought_units_of_a_type_sing_and_canteranos_do_not`
 
-### Requirement: The same seed and moves give the same tournament
+### Requirement: Random streams of their own
 
-Every random draw SHALL come from the tournament's seed and where it happens (round, asalto,
-side, unit), so a saved tournament resumes exactly.
+The draw, each shop, each rival's turn and each battle SHALL draw from their own stream of the
+tournament's seed, so one more reroll changes neither the bracket nor the battles.
 
 #### Scenario: determinism
-- **WHEN** a seed and a rule of moves are played twice, once saved and resumed halfway **THEN** the tournaments and every asalto's log are equal
-- *Verifies:* `test_same_seed_and_moves_give_the_same_tournament`,
-  `test_a_saved_tournament_resumes_exactly`
+- **WHEN** two equal tournaments differ only by one reroll **THEN** the first asalto's battle is the same
+- *Verifies:* `test_one_more_reroll_does_not_change_the_bracket_or_the_battles`
 
-### Requirement: The reporter narrates the tournament
+### Requirement: The first tournament teaches by playing, and the tips are true
 
-The reporter SHALL not be a rival. Before each market he SHALL give one true tip naming a late
-mover's target; each round's chat SHALL open with his headline and chronicle, chosen by the
-round's most notable fact; the end SHALL have his final chronicle, naming the champion and el
-Gran Llorón, which is the text shared. A template SHALL not repeat in a tournament until its
-situation's pool is used up.
+A player's first tournament SHALL put them against LlorosFabio (ManuPodcast when the player is
+Fabio), who SHALL not shop before the first asalto. The CONTRA tag and the reporter's tip SHALL
+name the answer to the rival's single biggest type only when the type that beats that answer is
+under 40% of the rival's squad; a tie SHALL give no tip.
 
-#### Scenario: narration
-- **WHEN** the reporter tips that a rival goes for a star **THEN** that rival's late move targets that star, unless the player's move made it impossible
-- **WHEN** the player's star is bought out in a round **THEN** that round's chronicle is the buyout's
-- **WHEN** a tournament ends **THEN** the final chronicle names the champion and el Gran Llorón
-- **WHEN** two rounds have the same situation and its pool has two templates **THEN** they use different ones
-- *Verifies:* `test_the_reporters_tip_is_true`, `test_the_chronicle_tells_the_rounds_main_fact`,
-  `test_the_final_chronicle_names_the_champion_and_the_gran_lloron`,
-  `test_chronicles_do_not_repeat_until_they_run_out`
+#### Scenario: onboarding and tips
+- **WHEN** the tutorial tournament starts **THEN** the rival is Fabio and still has its starting money after the first shop opens
+- **WHEN** the rival has 4 forwards, 1 defender, 1 winger **THEN** the tip is defenders; with 3 forwards and 3 wingers there is none; with 4 forwards and 3 wingers there is none
+- *Verifies:* `test_the_tutorial_puts_you_against_fabio_who_does_not_shop_first`,
+  `test_the_counter_tip_answers_the_biggest_type_only_when_it_is_safe`
 
-### Requirement: The rules are open for a new player, folded for a returning one
+### Requirement: The chronicle, the share and the weekly jornada
 
-The home SHALL show the rules to a player with nothing played or under way (a 1.x season moved
-over counting as played), and fold them behind "¿Cómo se juega?" otherwise.
+At the end the chronicle's front page SHALL mock el Gran Llorón and the shared text SHALL carry
+#NOALOSCLAUSULAZOS. A jornada code SHALL carry the week, the seat, the result and the squads
+played, with a check that refuses a changed code. The table SHALL rank the week's codes by
+result, and a pasted code SHALL bring that friend's squads back as a ghost team.
 
-#### Scenario: the rules
-- **WHEN** nothing has been played, a tournament is under way, one was played, or only a 1.x record was moved over **THEN** the player is new only in the first case
-- *Verifies:* `test_a_player_is_new_until_something_is_played`
+#### Scenario: the group
+- **WHEN** a tournament ends **THEN** the headline names el Gran Llorón
+- **WHEN** a code is encoded and decoded **THEN** week, seat, result and squads come back; a code with its result changed is refused
+- **WHEN** the table has a champion's and a Gran Llorón's code **THEN** the champion is first
+- **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad
+- *Verifies:* `test_the_front_page_mocks_the_gran_lloron`,
+  `test_a_jornada_code_round_trips_with_the_squads`, `test_a_tampered_code_is_refused`,
+  `test_the_table_puts_the_champion_first`, `test_a_ghost_plays_its_recorded_squads`
 
-### Requirement: The game is balanced against the seven
+### Requirement: The game rewards playing well
 
-Over 200 tournaments, a careful player SHALL win at least one in five and be el Gran Llorón in
-fewer than one in twenty; a player who always passes SHALL win fewer than one in sixteen.
+Over the same 40 tournaments in the first division, a careful player SHALL be champion more often
+than a random buyer, and a player who never buys SHALL never be champion.
 
 #### Scenario: balance
-- **WHEN** a careful and a passive player each play 200 tournaments **THEN** the careful one wins at least 40 and is el Gran Llorón fewer than 10 times, the passive one wins fewer than 13
-- *Verifies:* `test_a_careful_player_wins_sometimes_and_a_passive_one_rarely`
+- **WHEN** a careful, a random and a passive player each play the same 40 tournaments **THEN** the careful one wins more titles than the random one, and the passive one wins none
+- *Verifies:* `test_a_careful_player_wins_more_than_a_random_one_and_a_passive_one_never`

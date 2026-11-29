@@ -6,8 +6,10 @@ and does not play; a Godot game in `engine/`, the repo's second, on `lillo_core`
 a medieval tournament arena with one-on-one duels seen from above; fun comes first; a new icon;
 the private deck is retired and a short selection of it goes public.
 
-**Decided here, for the owner to review:** an XI with three stars, the fichaje estelar once a
-tournament, two hearts a duel (§§ 3–5).
+**Decided after playing the prototype** (owner, through the expert review): everything in the
+first playable 2.0 is built in `engine/league-cards/`; fútbol 7 instead of an XI; the final del
+llanto; adaptive divisions with no difficulty selector (§§ 2–9, 13). lillogafe's buyouts always
+arrive injured (the owner's joke).
 
 Everything else is a recommendation, with what it costs.
 
@@ -36,143 +38,171 @@ engine/league-cards/
   tests/     GUT, cited by openspec/specs/league-cards/
 ```
 
-## 2. The tournament: a knockout with a repesca
+## 2. The tournament: a knockout, the repesca and the final del llanto
 
-Eight managers; the bracket is drawn from the tournament's seed.
+Eight seats: the seven managers and the guest. The player takes one seat (§ 8a). The bracket is
+drawn from the tournament's seed over the seats, so a weekly jornada gives every friend the same
+bracket, whoever they are.
 
 | Round | Main bracket | Repesca de los Llorones |
 |---|---|---|
 | 1 | Quarter-finals (4 duels) | — |
-| 2 | Semi-finals (2) | The four quarter-final losers (2) |
-| 3 | Final (1) | Repesca final (1) |
+| 2 | Semi-finals (2) | The four quarter-final losers (2): the winners are saved |
+| 3 | Final (1) | **Final del llanto**: the two repesca losers; the loser is **el Gran Llorón** |
 
-- **El Gran Llorón** is whoever loses the repesca final: lost in the quarter-finals, then lost
-  again with a second chance. It has its own ending and its own place in the final chronicle.
-- **Why a repesca:** in a plain knockout there is no single last place (four lose in the first
-  round), and a player out after one duel has played about a minute. With the repesca everyone
-  plays at least two duels, the quarter-final loser has a reason to keep going (not becoming the
-  Gran Llorón), and the joke of the name gets a real loser.
-- Endings by result: champion, runner-up, semi-finalist, repesca winner ("el menos llorón de los
-  llorones"), out in the repesca semi, el Gran Llorón; plus bankrupt champion and beaten in the
-  final by each TOC.
-- **Short and full.** The tournament is already short (2–3 duels, ~3–4 minutes), so the short
-  mode goes. A rematch ("Otro torneo") is one tap from the end screen, with a new draw.
+- **Why the final del llanto.** The first version made the loser of the *winners'* repesca final
+  el Gran Llorón. That let the worst player escape the title: a player who loses every duel went
+  out in the repesca semi. Now losing twice puts you in the final del llanto, and losing it makes
+  you el Gran Llorón. The name always lands on whoever cried most, and the bottom of the
+  tournament has its own final.
+- **Everyone plays two or three duels** (`test_everyone_plays_two_or_three_duels_and_gets_one_result`).
+- **Results:** champion, runner-up, semi-finalist, saved in the repesca, escaped the llanto, el
+  Gran Llorón. Each has an ending text.
+- A tournament is about six asaltos for the player, 4–5 minutes. "Otro torneo" is one tap.
 
-## 3. The squad: an XI with three stars
+## 3. The squad: seven-a-side
 
 | Option | For | Against |
 |---|---|---|
-| A. Full XI, every player named | Closest to real fantasy | 88 players to balance; the market drowns in small moves |
-| B. No squad, one strength number | Simplest | No stars, no clauses: nowhere for a TOC to act; nothing to put in the arena |
-| **C. Eight base units and three stars** (decided here) | The XI fills the arena; the market is about three players per team, where every TOC acts | Base units never change |
+| A. An XI (the first prototype) | Football's number | A shop buys 2–3 units out of 11, so no single choice changed an asalto: in the balance runs a random buyer won as often as a careful one |
+| **B. Fútbol 7: a keeper and six** (decided here) | Each buy is a sixth of the team; the balance shows skill (§ 13); the figures are big enough to read | Fewer bodies on the pitch |
 
-Base units take the team's base strength. Each star is named, has a value, a release clause and
-a **role**, which is its ability in the arena:
+- **Start:** seven canteranos (a keeper, two of each field type), weak and grey.
+- **Types** form a triangle: defender › forward › winger › defender. A type deals 1.5× to the one
+  it beats and takes 1/1.5 from it.
+  - The keeper stands behind and gets up once.
+  - Melee units hit the nearest row standing.
+  - Wingers shoot past the front at defenders.
+  - A forward's first charge goes for the wingers.
+  - So the formation (defenders in front) means something
+    (`test_each_type_beats_the_one_it_counters_with_the_same_money`).
+- **Fusion:** three alike of level 1 become one of level 2 (2.6×), and two canteranos fill the
+  freed places, so a fusion never costs bodies (`test_a_fusion_makes_the_squad_stronger`). There is
+  no level 3.
+- **The chant:** three or more bought units of one type get +15% toughness. Committing to a
+  type is a plan, not suicide.
+- **Stars:** twelve, three per type, each unique in the league. Each has its role's ability:
+  - defender (wall): halves its first four hits;
+  - forward (ram): its charge hits up to three;
+  - winger (double): shoots twice;
+  - keeper (saves): gets up twice at full strength.
 
-| Role | Ability |
-|---|---|
-| Wall | Absorbs the first hits on its row |
-| Striker | A big hit on the first clash |
-| Winger | Hits the second row, past the first |
-| Keeper | Gets up once after falling |
+  Value 19–30 M, multiplier 1.6–2.2, clause 1.7× value. There is no fichaje estelar: stars turn
+  up in the shop (6% a slot).
 
-## 4. The market and the hand
+## 4. The market
 
-Every manager starts with the same money and earns more after each round for asaltos won. Money
-never goes below zero. **All eight keep trading every round**, also those out of the bracket:
-the market is the league's, not the bracket's, so every TOC acts every round and a knocked-out
-rival can still ruin your final.
-
-Each round the market has three moments, so timing means something:
-
-1. **Early** (Monday): early movers act.
-2. **You**: you play one card from a hand of three, or pass.
-3. **Late** (Thursday, before the line-ups lock): late movers act, and see your move.
-
-| Card | Effect, as seen in the arena |
-|---|---|
-| Fichaje | Buy a free star at its value: it walks onto your side |
-| Clausulazo | Pay a rival star's clause to its owner, no refusal: it crosses the pitch to your side |
-| Blindaje | Raise one of your stars' clause (costs part of the rise): a shield over its head |
-| Venta | Sell a star at its value |
-| Táctica | Changes your rows for one asalto: pressing (front row hits harder), catenaccio (the wall absorbs more), counter (every unit hits back once) |
-
-A tactic can also be played between asaltos. Stars' values rise or fall each round with how they
-did, so buying early pays. **Fichaje estelar**: once a tournament, outside the hand, the best free
-star for nothing, with its own entrance.
+- **The shop:** five cards before every asalto. Basic units are unlimited. A reroll costs 2 M, then
+  one more each time in the same shop.
+- **Selling** gives half of what a unit cost back, and a canterano takes its place.
+- **Shields:** 5 M raise a star's clause by 10.
+- **Clausulazos:**
+  - The thief pays the clause and the star crosses at once.
+  - The money reaches the victim at their next shop, so a buyout is a tempo play.
+  - The player can buy out the duel rival's stars.
+  - Rivals can buy out anyone's, even after they are knocked out: all eight keep trading.
+- **Economy:**
+  - 20 M to start;
+  - income per asalto played of 15 M, +3 each time, at most 30;
+  - +20 M after a lost asalto;
+  - interest of 1 M per 10 M saved, at most 3.
+- **Order:** every rival shops before the player, so the player sees the line-up they will face
+  and can counter it. The last-minute managers shop after the player (§ 8).
+- **Random streams:** the draw, each shop, each rival's turn and each battle have their own seed.
+  One more reroll never changes the bracket or the battles
+  (`test_one_more_reroll_does_not_change_the_bracket_or_the_battles`).
 
 ## 5. The duel in the arena
 
-- **Lines.** Each XI lines up in rows by position: defenders in front, midfielders, forwards, the
-  keeper at the back. Each unit has stamina and power from its rating.
-- **An asalto.** Both lines advance and clash; units hit the nearest opponent until one side has
-  nobody standing. The loser loses a heart.
-- **Hearts: two each, best of three asaltos** (decided here). Three would make a duel last up to
-  five asaltos, about 40 s, and slow the tournament for little.
-- **Determinism.** `game/arena.gd` simulates an asalto into an *event log* (tick, attacker,
-  target, damage, fall, ability) from the seed, the round, the asalto and the sides; `view/`
-  only replays it. Tests check the log; a saved tournament resumes exactly. The other duels of
-  the round are simulated the same way, without drawing.
-- **Watching.** Tap to double the speed, a button to skip to the result; with animations off in
-  the game's settings, the result shows at once.
+- **An asalto:** both lines walk up and clash. Units hit by the rules of § 3 until one side has
+  nobody standing, and the loser loses a heart. If both fall, nobody does. After 40 ticks, the side
+  with more health left wins.
+- **Hearts:** two each, best of three; at most five asaltos a duel.
+- **Determinism.** `game/arena.gd` turns two squads and a seed into an event log, one event per hit:
+  attacker, target, damage, fall, getting up, the target's health left, ability.
+  `view/arena_view.gd` only replays it, with health bars, a momentum bar and the stars' callouts.
+- **Watching:** an asalto lasts about 8 ticks (3 s), plus the walk-up. There are buttons for ×2
+  and to skip.
 
 ## 6. The setting: a tournament of houses, in football's terms
 
-The genre and the mood come from medieval arena duels; nothing is taken from any particular
-game (name, art, units or screens). What fills the arena is the league:
+The genre and the mood come from medieval arena duels. Nothing is taken from any particular game:
+no name, art, units or screens.
+- **The arena:** a pitch walled in like a tournament ground, with a thin band of stands.
+- **The royal box** holds the crying cup and the reporter's desk.
+- **Reading the pitch:**
+  - team shows on the body (white for you, dark for the rival);
+  - type shows on a coloured disc and a prop (shield, lance, bow, gloves);
+  - level shows as size.
 
-- **The managers are lords of their houses.** Each team is a house with a crest and colours
-  (from its team name); the XI wears its tabard over the kit.
-- **The arena is a pitch** walled in like a tournament ground, seen from above, the stands full
-  of the houses' supporters with their banners.
-- **The box** holds the trophy, a cup that cries, and the managers already out, who react to the
-  clash.
-- **The reporter** is the tournament's herald and chronicler, at his desk by the box.
-- **At the top**: both houses' names with VS between them and their hearts.
-- **Win screen**: the house's banner, the money won and, at the end, the reporter's chronicle.
+  The colours stay apart for every kind of colour vision (`test_type_colours_stay_apart_for_everyone`).
+- **At the top:** both plates with VS, hearts and the counts by type.
 
 ## 7. Making it fun
 
-Fun is the owner's first priority; these are the rules the screens and the balance follow.
-
-- **Pace.** A round is under a minute: one card, the clash, a line of chat. No screen waits
-  without a reason; text never blocks the clash. The whole tournament is 3–4 minutes, made to
-  be replayed.
-- **Decisions you see.** Every card changes something on the pitch before the clash starts (a
-  star walking on or crossing over, a shield, a row moving up). A tactic between asaltos answers
-  what just happened.
-- **Surprise.** The late movers' buyouts arrive as a banner ("¡Clausulazo!") just before the
-  clash, after you have played; the reporter's tip is the warning you may ignore. Market events
-  (a "veda de caza" round of buyouts, a recálculo) change a round's rules now and then. A star's
-  ability can turn an asalto.
-- **Comebacks.** The repesca; a tactic that favours the side with fewer units; the fichaje
-  estelar held for the right moment.
-- **Something to collect.** Endings, achievements, beating each TOC in the final.
+- **Pace:** a shop is 2–4 taps, a clash about 4 s, a tournament 4–5 minutes.
+- **The first tournament teaches by playing**, with no rules screen:
+  - the draw puts you against LlorosFabio;
+  - he does not shop before the first asalto;
+  - the reporter points at the CONTRA card, then at the fusion.
+- **Information:** the CONTRA tag and the reporter's tip are always true. Both name the answer to
+  the rival's single biggest type, only when the type that beats that answer is under 40% of the
+  rival's squad. A tie gives no tip
+  (`test_the_counter_tip_answers_the_biggest_type_only_when_it_is_safe`).
+- **Surprise:** clausulazos, including late ones; lillogafe's injuries; "se abrió la veda"; the
+  stars' abilities.
+- **Comebacks:** the repesca, the +20 M after a loss, and interest for whoever saves for a
+  buyout. The rates are in § 13.
+- **To collect and come back for:**
+  - a division to climb;
+  - a final won against each of the seven;
+  - endings;
+  - the nemesis;
+  - the weekly jornada.
 
 ## 8. The rivals' TOCs
 
-Each rival has a `toc` and a base strength. A TOC is a rule for the computer's market turn and
-tactics, plus its own chat lines. The **leader**, for the hunter, is the manager whose squad is
-worth most at the start of the round (a knockout has no table).
+One visible rule each, announced at the draw ("Cazador · Va a por la mejor estrella del
+líder"), with one counter.
 
-| TOC | Moment | Market rule | Plays differently because |
+| TOC | Who | Rule in play | Counter |
 |---|---|---|---|
-| **Farmer** | Early | Buys the free star rising fastest; raises its clauses most rounds, lowers them once the star cools | The only one that buys before a star pays off; hard to buy out |
-| **Hunter** | Late | Rarely moves, but buys out the leader's best star when it can pay; shields only its own best star, high | Being worth most makes you its prey |
-| **Speculator** | Early | Buys and sells almost every round; now and then one big buyout | Its squad changes every round; never shields, so its stars are cheap to take |
-| **Patient** | — | Almost never trades; shields every star | A wall: high clauses, a steady XI |
-| **Last-minute** | Late | Buys out the star you just bought or shielded least | Punishes your move of this round |
-| **Collector** | Early | Has favourite stars (deck data); buys a favourite whenever it is free or affordable, over its value, and never sells one | Its targets are known; selling a favourite to it pays |
-| **Arsonist** | Early | Starts buyouts; after its buyout every other rival is more likely to buy out in that round's late moment | Its move sets off a chain: that round's market goes wild |
+| Farmer | ManuPodcast | Loves stars (2×) and shields every one it holds | Beat it before its stars add up |
+| Hunter | LlorosFabio | Buys out only the leader's best star (the squad worth most) and pays clauses most readily | Do not lead with an unshielded star |
+| Speculator | excelLucen | Sells its weakest unit and rebuys every shop; never shields | Its stars are cheap to take |
+| Patient | pabloChanchus | Never buys out; shields everything; saves | A wall of clauses: beat it on the pitch |
+| Last-minute | rubenTodoONada | Shops after you, and goes for the star you just bought or shielded | Buy and shield in the same shop |
+| Collector | Nostrajavi | Pays anything for its two favourites (El Pulpo, La Gacela) | Sell it a favourite |
+| Arsonist | lillogafe | Its buyout opens the veda (+40% buyouts for everyone that asalto), and **every star it buys out arrives injured** and sits out until the next round | Let it buy out: it hurts itself |
 
-## 9. The reporter
+Tests: `test_rivals.gd` has one per rule.
 
-He gives a tip before the market (true: which star a late mover is after), one line of
-commentary per asalto, the headline and a two- or three-line chronicle that opens each round's
-chat (picked by the round's most notable fact: a buyout, an upset, the fichaje estelar, your
-elimination), and "La crónica del Gran Llorón" at the end, which the share button shares.
-Chronicle templates by situation are deck data and do not repeat within a tournament until their
-pool is used up.
+## 8a. Who you are
+
+On first launch the player picks one of the seven managers or "Invitado". The pick is a seat:
+- **Your seat:** your house plays as you.
+- **The free seat:** "El Invitado" takes it, a rival with no habit. The reporter never plays (the
+  owner's decision).
+- **Your lines:** you never hear your own lines. The chronicle and the share are written from your
+  seat.
+
+## 9. The reporter and the group
+
+- **The tip:** before every shop the reporter gives one true tip (§ 7).
+- **Lines:** every manager has real lines by moment (draw, buyout, win, lose; `deck-selection.md`).
+  Each is said at most once a tournament (`test_a_line_is_said_once_a_tournament`).
+- **The chronicle:** at the end, a front page that mocks el Gran Llorón with their own line, never
+  praising the player, with the champion, the runner-up and the last clausulazo.
+  - "Compartir en el grupo" opens WhatsApp with it as text (`https://wa.me/?text=`), so it needs no
+    plugin and no permission.
+  - Sharing it as an image needs an Android share plugin and is a follow-up.
+- **The weekly jornada:**
+  - The same seed (year and week) and Segunda for everyone.
+  - At the end it gives a code: `GL1.<week>.<seat>.<result>.<squads by asalto>.<check>`.
+  - Pasting friends' codes builds the jornada's table and brings each friend's real squads back as
+    a ghost team in their seat, which cannot be bought from.
+  - There is no server. A static `/j/` page on jorgelillo7.github.io, to open codes as links, is a
+    follow-up in that repo.
 
 ## 10. Art, animation and sound
 

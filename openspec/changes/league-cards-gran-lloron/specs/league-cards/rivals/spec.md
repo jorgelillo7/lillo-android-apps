@@ -1,57 +1,57 @@
 # Delta: league-cards/rivals (new capability)
 
-The league's seven, each run by the computer according to its TOC: the market habit that makes
-it recognisable.
+The league's seven, each run by the computer according to its TOC: one visible rule for how it
+plays the market, plus its real lines.
 
-- **Source:** `engine/league-cards/game/` (`tocs.gd`, `chat.gd`)
+- **Source:** `engine/league-cards/game/` (`ai.gd`, `catalog.gd`, `tournament.gd`)
 - **Verified by:** `engine/league-cards/tests/`
 
 ## ADDED Requirements
 
-### Requirement: Each TOC plays the market its own way
+### Requirement: Each TOC shows one rule in play
 
-Each rival SHALL have one TOC, and its market turn and tactics SHALL follow that TOC's rule:
+Each rival SHALL have one TOC, announced at the draw with its rule, and its shop SHALL follow it:
 
-- **farmer**: early; buys the free star rising fastest, raises its clauses most rounds
-- **hunter**: late; buys out the best star of the leader (the squad worth most at the start of
-  the round) when it can pay; shields only its own best
-- **speculator**: early; buys or sells almost every round, now and then one big buyout
-- **patient**: almost never trades; shields every star
-- **last-minute**: late only; targets the star the player just bought or shielded least
-- **collector**: early; buys its favourite stars (deck data) when free or affordable, over
-  their value, and never sells one
-- **arsonist**: early; starts buyouts; after its buyout the others are more likely to buy out
-  in that round's late moment
+- **farmer**: loves stars and shields every star it holds
+- **hunter**: buys out only the leader's best star (the squad worth most)
+- **speculator**: sells its weakest unit and rebuys every shop; never shields
+- **patient**: never buys out; shields everything
+- **last-minute**: shops after the player and goes for the star the player just bought or shielded
+- **collector**: pays anything for its two favourite stars
+- **arsonist**: its buyout opens the veda (every manager buys out more readily that asalto), and
+  every star it buys out arrives injured and sits out until the next round
 
 The habits are the joke the league recognises, and the only thing that makes one rival play
 differently from another.
 
-#### Scenario: habits over 200 tournaments
-- **WHEN** the rivals' market logs of 200 tournaments are counted **THEN** the farmer's signings come earlier than anyone's, the hunter's buyouts target the leader more than any other, the speculator trades the most, the patient one the least, the last-minute one never acts early, the collector holds its favourites more than anyone holds any star, and late buyouts by others are more frequent in rounds where the arsonist bought out early
-- *Verifies:* `test_the_farmer_buys_rising_stars_early`, `test_the_hunter_goes_for_the_leaders_best_star`,
-  `test_the_speculator_trades_almost_every_round`, `test_the_patient_one_almost_never_trades`,
-  `test_the_last_minute_one_acts_only_late`, `test_the_collector_keeps_its_favourites`,
-  `test_the_arsonists_buyout_sets_off_others`
+#### Scenario: habits
+- **WHEN** the patient one shops against a rival with an affordable star, over 30 seeds **THEN** it never buys out
+- **WHEN** the hunter shops with a leader and another manager holding stars **THEN** every buyout is the leader's
+- **WHEN** the collector can afford a favourite **THEN** it buys it out even at the lowest skill
+- **WHEN** the player has just bought one star and holds another **THEN** the last-minute one goes for the new one more than three times as often
+- **WHEN** the speculator shops **THEN** it sells a unit
+- **WHEN** the farmer holds a star with a low clause **THEN** it shields it
+- **WHEN** the arsonist buys out a star **THEN** the star is injured in its squad and the veda opens
+- *Verifies:* `test_the_patient_one_never_buys_out`, `test_the_hunter_goes_only_for_the_leader`,
+  `test_the_collector_pays_anything_for_his_favourites`,
+  `test_the_last_minute_one_prefers_what_you_just_touched`,
+  `test_the_speculator_sells_every_shop`, `test_the_farmer_shields_his_stars`,
+  `test_lillogafes_buyouts_arrive_injured_and_open_the_veda`
 
-### Requirement: No TOC dominates
+### Requirement: The whole league keeps trading
 
-With the eighth seat played by the careful strategy, over 200 tournaments, no TOC SHALL win
-more than a quarter.
+Every rival SHALL keep its income and shop after being knocked out, and its buyouts SHALL reach
+any manager, the player included.
 
-#### Scenario: balance between rivals
-- **WHEN** 200 tournaments are played by the seven TOCs and the careful strategy **THEN** no TOC wins more than 50
-- *Verifies:* `test_no_toc_dominates`
+#### Scenario: the league market
+- **WHEN** a manager is out after the semis **THEN** its money or squad still changes in the next asalto
+- *Verifies:* `test_the_whole_league_keeps_trading_after_being_knocked_out`
 
-### Requirement: The chat tells the round, and does not repeat until it runs out
+### Requirement: A real line is said once a tournament
 
-After each round the group chat, after the reporter's chronicle, SHALL carry the round's buyouts
-and the rivals' lines, chosen by
-their TOC and the round's result; a line SHALL not repeat within a tournament until its pool is
-used up, and placeholders `{rival}`, `{star}`, `{victim}` and `{round}` SHALL be
-filled.
+Each rival's lines SHALL come from `deck-selection.md` by moment (draw, buyout, win, lose), and
+a line SHALL be said at most once a tournament; when a rival runs out, the reporter speaks.
 
-#### Scenario: chat
-- **WHEN** two rounds' chats are generated from a pool of four lines for 20 seeds **THEN** the four lines appear once across them, with the placeholders replaced
-- **WHEN** a rival buys out a star of the player **THEN** that round's chat names the rival and the star
-- *Verifies:* `test_chat_lines_do_not_repeat_and_placeholders_are_filled`,
-  `test_a_buyout_is_told_in_the_chat`
+#### Scenario: lines
+- **WHEN** a rival's only losing line has been said **THEN** asking again gives nothing
+- *Verifies:* `test_a_line_is_said_once_a_tournament`
