@@ -12,9 +12,10 @@ const TITLE_XL := 64
 const TITLE_L := 44
 const TITLE_M := 28
 const TITLE_S := 20
-const TEXT := 22
-const TEXT_S := 17
+const TEXT := 24
+const TEXT_S := 19
 const BUTTON := 20
+const CARD_OPACITY := 0.94
 const BUTTON_MAIN := 30
 
 const TYPE_NAME := {C.DEF: "DEFENSA", C.FWD: "DELANTERO", C.WNG: "EXTREMO", C.GK: "PORTERO"}
@@ -33,7 +34,8 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", colour)
 	l.add_theme_color_override("font_outline_color", Palette.INK)
-	l.add_theme_constant_override("outline_size", 10 if outline else 0)
+	# A thick outline makes titles pop over the pitch, but blurs small reading text: thin there.
+	l.add_theme_constant_override("outline_size", (10 if title else 4) if outline else 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
@@ -44,6 +46,8 @@ static func button(text: String, fill: Color, action: Callable, size := BUTTON, 
 	b.add_theme_font_override("font", BODY_FONT)
 	b.add_theme_font_size_override("font_size", size)
 	b.add_theme_color_override("font_color", Color.WHITE)
+	# The theme's thick outline suits big labels; on small ones it blurs the letters.
+	b.add_theme_constant_override("outline_size", 10 if size >= BUTTON_MAIN else 5)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.5))
 	for state in ["normal", "hover", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, LilloTheme.box(fill, fill.darkened(0.45), false, 16))
@@ -57,6 +61,8 @@ static func button(text: String, fill: Color, action: Callable, size := BUTTON, 
 ## A dark card centred near the top of `parent`, with a column to fill.
 static func card(parent: Control, top := 300.0) -> VBoxContainer:
 	var panel := LilloTheme.card(Palette.INK)
+	# Nearly opaque, so the crowd behind never runs through the text.
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(Palette.INK, CARD_OPACITY)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	panel.offset_left = 30
 	panel.offset_right = -30

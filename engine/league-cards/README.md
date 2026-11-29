@@ -14,7 +14,9 @@ Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
 - The export uses the debug key.
 - It switches to `com.jorgelillo.leaguecards` (versionCode 11+, the upload key, user-data backup on)
   in the release task (`tasks.md` § 4). The spike that proves the swap works is in `design.md` § 11.
-- There is no icon yet: it is shown to the owner before it is committed.
+- The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's
+  texts and graphics are in `play/src/main/play/listings/` (`tools/capture_store_screenshots.sh`,
+  `tools/generate_store_assets.py`).
 
 ## How it plays
 - **Who you are.** On first launch the player picks one of the seven managers or "Invitado". That

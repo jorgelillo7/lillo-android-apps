@@ -312,7 +312,12 @@ func _build_top() -> void:
 	plates.add_child(_plate(info, rival, d["hearts"][1 - me], t.managers[rival]["squad"],
 		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
-	top.add_child(UI.label("%s · %s · %s" % [t.stage_name(), stage, C.DIVISIONS[t.level - 1].to_upper()], false, UI.TEXT_S, Color.WHITE))
+	# On a dark pill: it sits over the stands.
+	var stage_line := PanelContainer.new()
+	stage_line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stage_line.add_theme_stylebox_override("panel", LilloTheme.box(Color(Palette.INK, UI.CARD_OPACITY), Color(0, 0, 0, 0), false, 14))
+	stage_line.add_child(UI.label(" %s · %s · %s " % [t.stage_name(), stage, C.DIVISIONS[t.level - 1].to_upper()], false, UI.TEXT_S, Color.WHITE, false, false))
+	top.add_child(stage_line)
 
 
 ## A seat's plate: its dark tone behind white text, its home kit as the lip.

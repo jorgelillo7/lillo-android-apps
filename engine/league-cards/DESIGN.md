@@ -89,7 +89,10 @@ Colour only where it means something, as the repo's guide asks (`docs/design.md`
 - **reporter** lilac `a791f5`: whatever the reporter says (his tip, his chronicle);
 - the four **type** colours and the eight **team** colours, as above.
 
-Button labels are white with a dark outline (the engine games' look), which reads on every fill.
+Button labels are white with a dark outline (the engine games' look), which reads on every fill:
+thick on titles and the main button, thin on reading text and small buttons, where a thick one
+blurs the letters. Cards are nearly opaque (94%), so the crowd never runs through their text, and
+the round's line at the top sits on a dark pill.
 
 ## Type
 Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are in
@@ -101,8 +104,8 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
 | Round names, results | Luckiest Guy | 44 |
 | Names on plates, money, the division | Luckiest Guy | 28 |
 | Small titles (tags, chips) | Luckiest Guy | 20 |
-| Text | Fredoka | 22 |
-| Secondary text | Fredoka | 17 |
+| Text | Fredoka | 24 |
+| Secondary text | Fredoka | 19 |
 | Buttons | Fredoka | 20, the main one 30 |
 
 ## Screens
