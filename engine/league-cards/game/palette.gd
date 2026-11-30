@@ -23,6 +23,8 @@ const ROYAL := Color("6b3fa0")
 const GLASS := Color(0.6, 0.85, 1.0, 0.35)
 const CARD_EDGE := Color("fff3dc")
 const COUNTER := Color("e23b5a")
+## Synergies: a mix of types that plays better together.
+const SYNERGY := Color("17a398")
 const CREAM := Color("f4f1ea")
 const DANGER := Color("d9443b")
 ## The interface, kept to a few colours that each mean something: one brand colour for the

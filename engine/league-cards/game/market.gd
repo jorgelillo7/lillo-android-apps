@@ -58,20 +58,31 @@ static func power(unit: Dictionary) -> float:
 
 
 ## `size` cards, no two alike: stars at C.STAR_CHANCE a card, else a basic card whose type
-## follows C.SHOP_WEIGHT and kind C.KIND_WEIGHT.
+## follows C.SHOP_WEIGHT and kind C.KIND_WEIGHT; the jornada's event (pool["event"]) bends them.
 static func draw_shop(pool: Dictionary, rng: RandomNumberGenerator, size := C.SHOP_SIZE) -> Array:
+	var event: String = pool.get("event", "")
+	var type_weight := C.SHOP_WEIGHT.duplicate()
+	var kind_weight := C.KIND_WEIGHT.duplicate()
+	var star_chance := C.STAR_CHANCE * (3.0 if event == "estrellas" else 1.0)
+	if event == "sin_porteros":
+		type_weight[C.GK] = 0
+	if event == "promesas":
+		kind_weight[C.PROSPECT] *= 2
+	if event == "parejas":
+		kind_weight[C.PAIR] *= 2
 	var shop := []
 	for k in size:
-		var free: Array = pool["stars"].filter(func(n): return not shop.any(func(c): return c["star"] == n))
-		if not free.is_empty() and rng.randf() < C.STAR_CHANCE:
+		var free: Array = pool["stars"].filter(func(n): return not shop.any(func(c): return c["star"] == n) \
+			and (event != "sin_porteros" or C.star(n)["type"] != C.GK))
+		if not free.is_empty() and rng.randf() < star_chance:
 			var name: String = free[rng.randi() % free.size()]
 			shop.append({"type": C.star(name)["type"], "star": name, "kind": C.SINGLE})
 			continue
 		var card := {}
 		for attempt in 12:
-			card = {"type": _pick(C.TYPES, C.SHOP_WEIGHT, rng), "star": "", "kind": C.SINGLE}
+			card = {"type": _pick(C.TYPES, type_weight, rng), "star": "", "kind": C.SINGLE}
 			if card["type"] != C.GK:
-				card["kind"] = _pick(C.KIND_WEIGHT.keys(), C.KIND_WEIGHT, rng)
+				card["kind"] = _pick(kind_weight.keys(), kind_weight, rng)
 			if not shop.any(func(c): return c["star"] == "" and c["type"] == card["type"] and kind(c) == card["kind"]):
 				break
 		shop.append(card)

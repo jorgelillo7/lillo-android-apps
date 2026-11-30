@@ -93,3 +93,29 @@ func test_the_wall_halves_its_first_four_hits() -> void:
 func test_three_bought_units_of_a_type_sing_and_canteranos_do_not() -> void:
 	var squad := [_unit(C.DEF), _unit(C.DEF), _unit(C.DEF), _unit(C.FWD, 0), _unit(C.FWD, 0), _unit(C.FWD, 0)]
 	assert_eq(Arena.chants(squad), [C.DEF])
+
+
+func test_a_mixed_squad_gets_its_synergies_and_one_type_gets_none() -> void:
+	var mixed := Market.starting_squad()
+	for type in [C.WNG, C.WNG, C.FWD]:
+		mixed = Market.place(mixed, Market.unit_for({"type": type, "star": ""}))["squad"]
+	var names: Array = Arena.synergies(mixed).map(func(s): return s["id"])
+	assert_true(names.has("banda"), "two wingers and a forward")
+	assert_false(names.has("once"), "no bought defender yet")
+	assert_eq(Arena.synergies(_squad_of(C.WNG, 18)), [], "wingers alone mix nothing")
+
+
+func test_a_rally_leaves_the_turns_before_it_alone_and_heals() -> void:
+	var a := _squad_of(C.DEF, 20)
+	var b := _squad_of(C.WNG, 20)
+	var plain := Arena.simulate(a, b, 9, [C.RALLY_NEVER, C.RALLY_NEVER])
+	var rallied := Arena.simulate(a, b, 9, [3, C.RALLY_NEVER])
+	assert_eq(rallied["rallied"], [3, -1])
+	for tick in 3:
+		assert_eq(rallied["ticks"][tick], plain["ticks"][tick], "turn %d is the same" % tick)
+	assert_eq(Arena.simulate(a, b, 9, [C.RALLY_NEVER, C.RALLY_NEVER])["rallied"], [-1, -1])
+
+
+func test_a_side_falling_behind_calls_its_rally_by_itself() -> void:
+	var result := Arena.simulate(_squad_of(C.FWD, 30), _squad_of(C.DEF, 30), 4)
+	assert_gt(result["rallied"][0], 0, "the forwards, losing, call it")

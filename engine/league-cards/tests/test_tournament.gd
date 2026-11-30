@@ -135,3 +135,37 @@ func test_ghost_stars_leave_the_pool() -> void:
 	var squad := [{"type": C.GK, "level": 1, "star": "El Pulpo", "paid": 19, "clause": 38}]
 	var t := T.new(4, 1, C.GUEST, false, {"lucen": [squad]})
 	assert_false(t.pool["stars"].has("El Pulpo"))
+
+
+func test_the_players_rally_plays_the_asalto_again_and_settles_it_once() -> void:
+	var t := T.new(5, 1, C.GUEST)
+	t.open_asalto()
+	var report := t.fight()
+	var side: int = report["side"]
+	var duel: Dictionary = t.player_duel()
+	var money: int = t.managers[t.me]["money"]
+	var again := t.rally(2)
+	assert_false(again.is_empty())
+	assert_eq(again["result"]["rallied"][side], 2)
+	assert_eq(t.player_duel()["asalto"], duel["asalto"], "the asalto is counted once")
+	var lost: int = C.HEARTS - again["hearts"][side]
+	assert_eq(t.player_duel()["hearts"][side], again["hearts"][side])
+	assert_between(lost, 0, 1, "one asalto costs at most one heart")
+	assert_true(t.rally(3).is_empty(), "only once")
+	assert_between(t.managers[t.me]["money"] - money, -C.AFTER_LOSS, C.AFTER_LOSS)
+
+
+func test_each_week_has_an_odd_rule_and_a_week_without_keepers_deals_none() -> void:
+	assert_eq(C.event_of(202649), C.event_of(202649 + C.EVENTS.size()))
+	var pool := Market.new_pool()
+	pool["event"] = "sin_porteros"
+	var rng := RandomNumberGenerator.new()
+	for seed in 200:
+		rng.seed = seed
+		for card in Market.draw_shop(pool, rng):
+			assert_ne(card["type"], C.GK)
+
+
+func test_fabio_as_gran_lloron_does_not_cede_the_title_to_himself() -> void:
+	assert_false(C.ending_text("gran_lloron", "fabio").contains("LlorosFabio"))
+	assert_true(C.ending_text("gran_lloron", "javi").contains("LlorosFabio"))

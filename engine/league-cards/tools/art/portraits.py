@@ -41,6 +41,7 @@ SCENES = {
     "badge-fwd": BADGE + "An orange (#f2a516) football boot kicking, trailing bright flames, with a small white football.",
     "badge-wng": BADGE + "A green (#1f9e6e) football boot with two small white wings on its heel, motion streaks behind it.",
     "badge-gk": BADGE + "A big pink (#f06aa8) goalkeeper glove, palm out, with a white cuff and a gold star on the palm.",
+    "trophy": BADGE + "A big shiny golden football trophy cup with two large handles on a dark wooden plinth with a gold plate, sparkles around it, triumphant.",
     "heart": BADGE + "A plump glossy red heart, a life in the game.",
     "heart-lost": BADGE + "A cracked, broken heart in dull dark grey-purple, with a small sad crack down the middle, a life lost in the game.",
     "coin": BADGE + "A thick shiny gold coin seen slightly from the side, with a big embossed letter M on its face.",

@@ -9,7 +9,7 @@ const GK := "GK"
 const TYPES := [DEF, FWD, WNG, GK]
 ## Each type hits the one it beats harder and takes less from it.
 const BEATS := {DEF: FWD, FWD: WNG, WNG: DEF}
-const ADVANTAGE := 1.5
+const ADVANTAGE := 1.32
 ## Rows from the front: melee units hit the nearest row standing.
 const ROW := {DEF: 0, FWD: 1, WNG: 2, GK: 3}
 
@@ -26,6 +26,27 @@ const MAX_LEVEL := 2
 ## Three or more bought units of one type: that type gets this much more toughness (the chant).
 const CHANT_COUNT := 3
 const CHANT_HP := 0.15
+## Mixes that play better together, counted on bought players standing: every player of the squad
+## gets `atk` more attack and `hp` more toughness.
+const SYNERGIES := [
+	{"id": "banda", "name": "Dupla de banda", "need": {WNG: 2, FWD: 1}, "atk": 0.12, "hp": 0.0,
+		"rule": "2 extremos y 1 delantero: +12% de pegada"},
+	{"id": "bloque", "name": "Bloque", "need": {DEF: 2, FWD: 2}, "atk": 0.0, "hp": 0.12,
+		"rule": "2 defensas y 2 delanteros: +12% de aguante"},
+	{"id": "once", "name": "Equipo completo", "need": {DEF: 1, FWD: 1, WNG: 1}, "atk": 0.06, "hp": 0.06,
+		"rule": "Un defensa, un delantero y un extremo fichados: +6% a todo"},
+]
+## The rally (¡VAMOS!), once a side per asalto: every player standing gets back RALLY_HEAL of his
+## toughness and hits RALLY_ATK harder for RALLY_TICKS turns. A rival calls it the first turn its
+## team's share falls below RALLY_SHARE.
+const RALLY_HEAL := 0.3
+const RALLY_ATK := 1.35
+const RALLY_TICKS := 2
+const RALLY_SHARE := 0.6
+## Rally settings for simulate(): never, or when the share falls (the rivals' habit); a number is
+## the turn the player called it.
+const RALLY_NEVER := -1
+const RALLY_AUTO := -2
 ## How often each basic type turns up in a shop.
 const SHOP_WEIGHT := {DEF: 30, FWD: 27, WNG: 27, GK: 12}
 
@@ -164,6 +185,7 @@ const LINES := {
 	"ruben": {"draw": ["Una retirada a tiempo de valientes"], "buyout": ["Menudo robazo histórico"], "win": ["Menudo robazo histórico"], "lose": ["Qué vergüenza de equipo"]},
 	"javi": {"draw": ["Es imposible fichar en este comunio"], "buyout": ["Un trato es un trato"], "win": ["Un trato es un trato"], "lose": ["Madre mía, si soy gafe"]},
 	"gafe": {"draw": ["Menos clausular a las 20:59, el resto sin problema"], "buyout": ["He dado gasolina al más pirómano"], "win": ["He dado gasolina al más pirómano"], "lose": ["El lloro más rápido del oeste"]},
+	"guest": {"draw": ["Yo solo venía a mirar"], "buyout": ["¿Esto se podía hacer?"], "win": ["Suerte del principiante"], "lose": ["Me vuelvo al sofá"]},
 	"reporter": {"buyout": ["#NOALOSCLAUSULAZOS", "Es que yo no quiero clausulazos"], "upset": ["Exijo que se cambie la clasificación"], "chronicle": ["Me vais a hacer subir el nivel en las crónicas"]},
 }
 const ENDING_TEXT := {
@@ -185,9 +207,29 @@ const RICH_BONUS := 10
 const CLAUSE_RATE_BY_LEVEL := [1.0, 1.0, 1.0, 1.5, 2.0]
 ## The weekly jornada is the same for everyone: same seed, this division.
 const JORNADA_LEVEL := 3
+## Each week's jornada has one odd rule for everyone, by week number.
+const EVENTS := [
+	{"id": "promesas", "name": "Semana de promesas", "rule": "En la tienda salen el doble de promesas."},
+	{"id": "sin_porteros", "name": "Semana sin porteros", "rule": "En la tienda no salen porteros: cuida el tuyo."},
+	{"id": "estrellas", "name": "Lluvia de estrellas", "rule": "En la tienda salen el triple de estrellas."},
+	{"id": "parejas", "name": "Semana de parejas", "rule": "En la tienda salen el doble de parejas."},
+]
 
 const ROUND_NAMES := ["CUARTOS DE FINAL", "SEMIFINALES", "LA FINAL"]
 const REPESCA_NAMES := ["", "REPESCA DE LOS LLORONES", "LA FINAL DEL LLANTO"]
+
+
+## What the end screen says for `result`; a Gran Llorón who is LlorosFabio does not cede the title
+## to himself.
+static func ending_text(result: String, me: String) -> String:
+	if result == "gran_lloron" and me == "fabio":
+		return "El título vuelve a casa, como cada año. Silenciado un año."
+	return ENDING_TEXT[result]
+
+
+## The jornada's odd rule for `week`.
+static func event_of(week: int) -> Dictionary:
+	return EVENTS[posmod(week, EVENTS.size())]
 
 
 static func power(id: String) -> Dictionary:

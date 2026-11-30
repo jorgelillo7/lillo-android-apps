@@ -26,9 +26,30 @@ static func chants(squad: Array) -> Array:
 	return out
 
 
+## The mixes of C.SYNERGIES the squad has, by bought players standing.
+static func synergies(squad: Array) -> Array:
+	var counts := {}
+	for u in squad:
+		if u["level"] > 0 and not u.get("injured", false):
+			counts[u["type"]] = counts.get(u["type"], 0) + 1
+	var out := []
+	for s in C.SYNERGIES:
+		var met := true
+		for type in s["need"]:
+			if counts.get(type, 0) < s["need"][type]:
+				met = false
+		if met:
+			out.append(s)
+	return out
+
+
 static func _fighters(squad: Array, side: int) -> Array:
 	var out := []
 	var singing := chants(squad)
+	var boost := {"atk": 1.0, "hp": 1.0}
+	for s in synergies(squad):
+		boost["atk"] += s["atk"]
+		boost["hp"] += s["hp"]
 	for i in squad.size():
 		var u: Dictionary = squad[i]
 		if u.get("injured", false):
@@ -38,13 +59,13 @@ static func _fighters(squad: Array, side: int) -> Array:
 		var debut: bool = u.get("debut", false)
 		var k: float = (C.DEBUT_FORM if debut else 1.0) * (C.STEP_UP if u.get("steps_up", false) else 1.0)
 		s = {"hp": s["hp"] * k, "atk": s["atk"] * k}
-		var hp: float = s["hp"] * (1.0 + C.CHANT_HP if singing.has(u["type"]) else 1.0)
+		var hp: float = s["hp"] * boost["hp"] * (1.0 + C.CHANT_HP if singing.has(u["type"]) else 1.0)
 		var star: bool = u["star"] != "" and not debut
 		var ability: String = C.ABILITY[u["type"]] if star else ""
 		var revives := 0
 		if u["type"] == C.GK:
 			revives = 2 if star else 1
-		out.append({"side": side, "i": i, "type": u["type"], "hp": hp, "max": hp, "atk": s["atk"],
+		out.append({"side": side, "i": i, "type": u["type"], "hp": hp, "max": hp, "atk": s["atk"] * boost["atk"],
 			"charged": false, "revives": revives, "ability": ability,
 			"wall": C.WALL_HITS if ability == "wall" else 0})
 	return out
@@ -74,7 +95,7 @@ static func targets(attacker: Dictionary, enemies: Array) -> Array:
 
 
 static func damage(attacker: Dictionary, target: Dictionary) -> float:
-	var dmg: float = attacker["atk"]
+	var dmg: float = attacker["atk"] * (C.RALLY_ATK if attacker.get("rally", 0) > 0 else 1.0)
 	if C.BEATS.get(attacker["type"], "") == target["type"]:
 		dmg *= C.ADVANTAGE
 	elif C.BEATS.get(target["type"], "") == attacker["type"]:
@@ -106,13 +127,24 @@ static func _strike(f: Dictionary, t: Dictionary, rng: RandomNumberGenerator, ab
 	return [f["side"], f["i"], t["side"], t["i"], dmg, fell, got_up, maxf(t["hp"], 0.0) / t["max"], used]
 
 
-## {winner: 0, 1 or -1 when both fall, ticks: [[event]], standing: [a, b]}
-static func simulate(a: Array, b: Array, seed: int) -> Dictionary:
+## {winner: 0, 1 or -1 when both fall, ticks: [[event]], standing: [a, b], rallied: [turn or -1, …]}.
+## `rallies` says when each side calls its rally: C.RALLY_NEVER, C.RALLY_AUTO or a turn. A rally
+## changes nothing before its turn, so the turns already played stay the same.
+static func simulate(a: Array, b: Array, seed: int, rallies := [C.RALLY_AUTO, C.RALLY_AUTO]) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var sides := [_fighters(a, 0), _fighters(b, 1)]
 	var ticks := []
+	var rallied := [-1, -1]
 	for tick in C.MAX_TICKS:
+		for side in 2:
+			var call: int = rallies[side]
+			var due := call == tick or (call == C.RALLY_AUTO and _share(sides[side]) < C.RALLY_SHARE)
+			if rallied[side] < 0 and due and not _alive(sides[side]).is_empty():
+				rallied[side] = tick
+				for f in _alive(sides[side]):
+					f["hp"] = minf(f["max"], f["hp"] + f["max"] * C.RALLY_HEAL)
+					f["rally"] = C.RALLY_TICKS
 		var order: Array = _alive(sides[0]) + _alive(sides[1])
 		for k in range(order.size() - 1, 0, -1):
 			var j := rng.randi() % (k + 1)
@@ -139,6 +171,9 @@ static func simulate(a: Array, b: Array, seed: int) -> Dictionary:
 				if f["type"] == C.FWD:
 					f["charged"] = true
 		ticks.append(events)
+		for side in sides:
+			for f in side:
+				f["rally"] = maxi(f.get("rally", 0) - 1, 0)
 		if _alive(sides[0]).is_empty() or _alive(sides[1]).is_empty():
 			break
 	var left := [_alive(sides[0]), _alive(sides[1])]
@@ -149,7 +184,7 @@ static func simulate(a: Array, b: Array, seed: int) -> Dictionary:
 		winner = 1
 	elif left[0].size() > 0:
 		winner = 0 if _share(sides[0]) >= _share(sides[1]) else 1
-	return {"winner": winner, "ticks": ticks, "standing": [left[0].size(), left[1].size()]}
+	return {"winner": winner, "ticks": ticks, "standing": [left[0].size(), left[1].size()], "rallied": rallied}
 
 
 static func _share(list: Array) -> float:

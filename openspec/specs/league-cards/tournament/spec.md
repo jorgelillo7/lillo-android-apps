@@ -74,7 +74,12 @@ reroll in a shop SHALL cost one more; interest SHALL be capped.
 Squads SHALL fight by the triangle (defender › forward › winger › defender): with the same money,
 a squad of one type SHALL beat a squad of the type it counters most of the time. Injured units
 SHALL sit out. Stars SHALL have their role's ability (wall, ram, double, saves). The same squads
-and seed SHALL give the same log; the view SHALL only replay it.
+and seed SHALL give the same log; the view SHALL only replay it. Mixes of bought players SHALL give
+the whole squad a synergy (two wingers and a forward, two defenders and two forwards, one of each
+field type); one type alone SHALL give none. Each side SHALL have one rally an asalto (¡VAMOS!):
+its standing players heal and hit harder for two turns; a rival calls it when its team falls
+behind, the player when they tap it, and the asalto SHALL then be played again from the same seed,
+the turns before the rally unchanged, and settled once.
 
 #### Scenario: an asalto
 - **WHEN** an asalto is simulated twice with the same squads and seed **THEN** the logs are equal
@@ -83,7 +88,15 @@ and seed SHALL give the same log; the view SHALL only replay it.
 - **WHEN** a keeper star is knocked down **THEN** it gets up twice at full strength
 - **WHEN** a wall star is hit **THEN** its first four hits are halved
 - **WHEN** three bought units of a type are in a squad **THEN** that type sings; canteranos do not
+- **WHEN** a squad has two bought wingers and a forward **THEN** it has the wing synergy; a squad of wingers alone has none
+- **WHEN** a rally is called at turn 3 **THEN** turns 0 to 2 are the same as without it; with no rally, none is recorded
+- **WHEN** a side falls behind **THEN** it calls its rally by itself
+- **WHEN** the player rallies the asalto just fought **THEN** it is played again with the rally, counted once, costs at most one heart, and cannot be rallied twice
 - *Verifies:* `test_same_seed_gives_the_same_asalto`,
+  `test_a_mixed_squad_gets_its_synergies_and_one_type_gets_none`,
+  `test_a_rally_leaves_the_turns_before_it_alone_and_heals`,
+  `test_a_side_falling_behind_calls_its_rally_by_itself`,
+  `test_the_players_rally_plays_the_asalto_again_and_settles_it_once`,
   `test_each_type_beats_the_one_it_counters_with_the_same_money`, `test_an_injured_unit_sits_out`,
   `test_a_keeper_star_gets_up_twice_at_full_strength`, `test_the_wall_halves_its_first_four_hits`,
   `test_three_bought_units_of_a_type_sing_and_canteranos_do_not`
@@ -117,7 +130,10 @@ At the end the chronicle's front page SHALL mock el Gran Llorón and the shared 
 #NOALOSCLAUSULAZOS and the Gran Llorón's line. A jornada SHALL be the ISO week, and only its
 first run SHALL be official. A jornada code SHALL carry the week, the seat, the result and the squads
 played, with a check that refuses a changed code. The table SHALL rank the week's codes by
-result, and a pasted code SHALL bring that friend's squads back as a ghost team.
+result, and a pasted code SHALL bring that friend's squads back as a ghost team; pasting a copied
+chat SHALL add every code in it, and coming back to the game with this week's codes copied SHALL
+add them by itself. Each week's jornada SHALL have one odd rule for everyone
+(promesas, no keepers, stars, pairs), which bends the shop.
 
 #### Scenario: the group
 - **WHEN** a tournament ends **THEN** the headline names el Gran Llorón
@@ -125,12 +141,16 @@ result, and a pasted code SHALL bring that friend's squads back as a ghost team.
 - **WHEN** the table has a champion's and a Gran Llorón's code **THEN** the champion is first
 - **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad and its stars leave the pool
 - **WHEN** a whole shared message is pasted **THEN** the code inside it is found
+- **WHEN** a chat with two codes, one of them twice, is pasted **THEN** both codes are found once each
+- **WHEN** a week without keepers is played **THEN** no keeper, basic or star, turns up in its shops; the same week gives the same rule
 - **WHEN** a jornada is shared **THEN** the text links to its page, `jorgelillo7.github.io/j/#<code>`, and pasting the text back still finds the code
 - **WHEN** a date is turned into a jornada **THEN** it is its ISO week, and only the first run of the week is official
 - *Verifies:* `test_the_front_page_mocks_the_gran_lloron`,
   `test_a_jornada_code_round_trips_with_the_squads`, `test_a_tampered_code_is_refused`,
   `test_the_table_puts_the_champion_first`, `test_a_ghost_plays_its_recorded_squads`,
   `test_ghost_stars_leave_the_pool`, `test_a_code_is_found_inside_a_pasted_message`,
+  `test_a_pasted_chat_gives_every_code_in_it_once`,
+  `test_each_week_has_an_odd_rule_and_a_week_without_keepers_deals_none`,
   `test_the_jornada_is_the_iso_week_and_one_official_run`
 
 ### Requirement: The game rewards playing well
