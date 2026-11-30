@@ -6,7 +6,6 @@ import com.jorgelillo.slipper.domain.FurnitureKind.STOOL
 import com.jorgelillo.slipper.domain.FurnitureKind.TABLE
 import com.jorgelillo.slipper.domain.FurnitureKind.TOY
 import com.jorgelillo.slipper.domain.GameConfig.LOW_Y
-import kotlin.random.Random
 
 /**
  * The house the kid runs through, built ahead of him one chunk at a time. Each chunk depends only
@@ -31,7 +30,7 @@ object House {
     fun room(index: Int): Room = Room.entries[(index / CHUNKS_PER_ROOM) % Room.entries.size]
 
     fun build(seed: Long, index: Int, start: Double): Built {
-        val rng = Random(seed * 31 + 3 * 1_000_003 + index * 7_919L)
+        val rng = Streams.random(seed, Streams.HOUSE, index)
         val furniture = mutableListOf<Furniture>()
         val croquetas = mutableListOf<Croqueta>()
         fun place(kind: FurnitureKind, at: Double) = furniture.add(Furniture(kind, start + at))
@@ -108,7 +107,7 @@ object House {
             } + 12.0 + rng.nextDouble() * 14
         }
         // A power-up now and then, floating over the start of the chunk: a jump to get it.
-        val powerRng = Random(seed * 31 + 4 * 1_000_003 + index * 7_919L)
+        val powerRng = Streams.random(seed, Streams.POWERS, index)
         if (index >= GameConfig.POWERS_FROM_CHUNK && powerRng.nextDouble() < GameConfig.POWER_SHARE) {
             val kind = if (powerRng.nextBoolean()) PowerKind.SANDWICH else PowerKind.SKATES
             powerUps.add(PowerUp(kind, start + 4, GameConfig.POWER_Y))

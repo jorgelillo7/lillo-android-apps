@@ -79,7 +79,7 @@ object Engine {
         if (time >= nextThrow) {
             val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
             slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
-            val rng = Random(w.seed * 31 + 1 * 1_000_003 + throws * 7_919L)
+            val rng = Streams.random(w.seed, Streams.THROWS, throws)
             if (time >= C.DOUBLE_FROM && rng.nextDouble() < C.DOUBLE_SHARE) {
                 // A pair: the other kind, right behind.
                 nextThrow += C.DOUBLE_GAP
@@ -238,4 +238,16 @@ object Engine {
     internal fun runSpeed(time: Double) = min(C.MAX_RUN_SPEED, C.RUN_SPEED + C.RUN_SPEED_GAIN * time)
 
     internal fun throwGap(time: Double) = max(C.THROW_GAP_MIN, C.THROW_GAP_START - C.THROW_GAP_SHRINK * time)
+}
+
+/**
+ * The run's independent random sources: each (seed, stream, index) is its own sequence, so a
+ * change to one part of the run (a croqueta eaten, a power-up added) never shifts another.
+ */
+internal object Streams {
+    const val THROWS = 1
+    const val HOUSE = 3
+    const val POWERS = 4
+
+    fun random(seed: Long, stream: Int, index: Int): Random = Random(seed * 31 + stream * 1_000_003 + index * 7_919L)
 }
