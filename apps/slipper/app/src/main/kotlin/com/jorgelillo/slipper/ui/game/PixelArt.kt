@@ -83,18 +83,35 @@ internal class GameSprites(all: Map<String, Sprite>) {
 /** The window's sky in assets/sprites.txt (palette U), repainted per look. */
 private const val SKY = 0xFF9FD3F0.toInt()
 
-/** The slipper's red, its shadow and the strap, repainted per skin. */
+/** The slipper's red, its shadow, its shine and the strap, repainted per skin. */
 private const val RED = 0xFFE5465A.toInt()
+private const val RED_SHINE = 0xFFF59AA6.toInt()
 private const val RED_SHADOW = 0xFFB02E44.toInt()
 private const val STRAP = 0xFFF7BE3C.toInt()
 
 private val SkinColors: Map<SlipperSkin, Map<Int, Int>> = mapOf(
     SlipperSkin.CLASSIC to emptyMap(),
     SlipperSkin.CHECKED to
-        mapOf(RED to 0xFF6A7FB5.toInt(), RED_SHADOW to 0xFF3E4F80.toInt(), STRAP to 0xFFE8E0D0.toInt()),
+        mapOf(
+            RED to 0xFF6A7FB5.toInt(),
+            RED_SHADOW to 0xFF3E4F80.toInt(),
+            RED_SHINE to 0xFFA9B8DE.toInt(),
+            STRAP to 0xFFE8E0D0.toInt()
+        ),
     SlipperSkin.FLIP_FLOP to
-        mapOf(RED to 0xFFF7BE3C.toInt(), RED_SHADOW to 0xFFC99A2E.toInt(), STRAP to 0xFF4FA35A.toInt()),
-    SlipperSkin.BUNNY to mapOf(RED to 0xFFF4B6C8.toInt(), RED_SHADOW to 0xFFD98AA3.toInt(), STRAP to 0xFFFFFFFF.toInt())
+        mapOf(
+            RED to 0xFFF7BE3C.toInt(),
+            RED_SHADOW to 0xFFC99A2E.toInt(),
+            RED_SHINE to 0xFFFCE3A0.toInt(),
+            STRAP to 0xFF4FA35A.toInt()
+        ),
+    SlipperSkin.BUNNY to
+        mapOf(
+            RED to 0xFFF4B6C8.toInt(),
+            RED_SHADOW to 0xFFD98AA3.toInt(),
+            RED_SHINE to 0xFFFFE4EC.toInt(),
+            STRAP to 0xFFFFFFFF.toInt()
+        )
 )
 
 @Composable

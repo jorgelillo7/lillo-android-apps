@@ -77,6 +77,7 @@ import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.GameSprites
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.theme.Kitchen
+import kotlin.math.min
 
 /** A still of a run for the home screen: the kid leaping onto the table, grandma close behind. */
 internal val PosterWorld = World(
@@ -244,8 +245,9 @@ private fun SkinPicker(saved: Saved, sprites: GameSprites, onSkin: (SlipperSkin)
             ) {
                 val slipper = sprites.slipper(skin)
                 Canvas(Modifier.size(44.dp, 22.dp).alpha(if (unlocked) 1f else 0.35f)) {
-                    val pixel = size.width / slipper.width
-                    slipper.draw(this, 0f, size.height / 2 + slipper.height * pixel / 2, pixel)
+                    val pixel = min(size.width / slipper.width, size.height / slipper.height)
+                    val left = (size.width - slipper.width * pixel) / 2
+                    slipper.draw(this, left, size.height / 2 + slipper.height * pixel / 2, pixel)
                 }
                 Text(
                     if (unlocked) {

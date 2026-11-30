@@ -248,9 +248,9 @@ class EngineTest {
             assertNotNull(sprites[name], name)
         }
         val kid = sprites.getValue("kid_run_1")
-        assertEquals(12, kid.width)
-        assertEquals(16, kid.height)
+        assertEquals(35, kid.width)
+        assertEquals(40, kid.height)
         assertEquals(0, kid[0, 0])
-        assertEquals(0xFF2B1D1D.toInt(), kid[4, 0])
+        assertEquals(0xFF2B1D1D.toInt(), kid[19, 0])
     }
 }

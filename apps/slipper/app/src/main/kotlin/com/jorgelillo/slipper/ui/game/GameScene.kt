@@ -55,6 +55,9 @@ private const val MAX_VIEW_W = 110.0
 private const val KID_AT = 0.36
 
 private const val GRANDMA_H = 17.0
+
+/** The slipper's drawn height over its hit box's. */
+private const val SLIPPER_LOOK = 1.4
 private const val TILE = 5.0
 private const val TILE_BAND = 30.0
 
@@ -307,7 +310,8 @@ private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: Ga
 
 private fun DrawScope.drawSlippers(w: World, cam: Camera, sprites: GameSprites, skin: SlipperSkin) {
     val slipper = sprites.slipper(skin)
-    val pixel = (C.SLIPPER_W * cam.unit / slipper.width).toFloat()
+    // Drawn by height: a little taller than its hit box, as it reads at a glance.
+    val pixel = (C.SLIPPER_H * SLIPPER_LOOK * cam.unit / slipper.height).toFloat()
     for (s in w.slippers) {
         val left = cam.x(s.x)
         val bottom = cam.y(s.y)
