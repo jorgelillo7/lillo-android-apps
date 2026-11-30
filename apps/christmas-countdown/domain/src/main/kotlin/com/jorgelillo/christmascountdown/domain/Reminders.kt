@@ -19,13 +19,13 @@ enum class Reminder {
 /** The two moments of the day a reminder can go out. */
 enum class ReminderSlot(val time: LocalTime) {
     MORNING(LocalTime.of(10, 0)),
-    EVENING(LocalTime.of(18, 0))
+    AFTERNOON(LocalTime.of(14, 0))
 }
 
 /**
  * When each reminder goes out: 1 month and 1 week left (25 Nov, 18 Dec), Advent starts (1 Dec)
  * and Christmas Day (25 Dec) in the morning; the door of the day, from the 2nd to the 24th, in the
- * evening and only if it hasn't been opened. At most one reminder per slot.
+ * afternoon (14:00, hours before the day ends even if the job runs late) and only if it hasn't been opened. At most one reminder per slot.
  */
 object Reminders {
 
@@ -40,7 +40,7 @@ object Reminders {
                 else -> null
             }
 
-            ReminderSlot.EVENING ->
+            ReminderSlot.AFTERNOON ->
                 Reminder.DOOR_WAITING.takeIf {
                     date.month == Month.DECEMBER && day in 2..AdventCalendar.DOORS &&
                         !doorOpenedToday

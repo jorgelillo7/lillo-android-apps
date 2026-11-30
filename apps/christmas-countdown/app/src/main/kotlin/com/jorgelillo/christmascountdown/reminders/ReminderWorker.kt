@@ -14,7 +14,12 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
     override suspend fun doWork(): Result {
         val date = inputData.getString(ReminderScheduler.KEY_DATE)?.let(LocalDate::parse)
-        val slot = inputData.getString(ReminderScheduler.KEY_SLOT)?.let(ReminderSlot::valueOf)
+        val slot = inputData.getString(ReminderScheduler.KEY_SLOT)?.let { name ->
+            ReminderSlot.entries.firstOrNull {
+                it.name ==
+                    name
+            }
+        }
         try {
             // Ran late (phone off all day): a reminder for another day is no use any more.
             if (date != null && slot != null && date == LocalDate.now()) {

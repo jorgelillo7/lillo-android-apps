@@ -1,3 +1,2 @@
-El Adviento, al día 🎄
-- Si dejas la app abierta, al día siguiente la puerta nueva ya se puede abrir, sin cerrar la app
-- La ventana de la canción se desliza en horizontal: el botón Escuchar siempre a mano
+Avisos con tiempo 🎄
+- El aviso de «la puerta sigue cerrada» llega ahora a las 14:00, con toda la tarde por delante para abrirla
