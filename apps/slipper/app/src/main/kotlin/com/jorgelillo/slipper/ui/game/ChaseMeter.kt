@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.slipper.domain.GameConfig
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.ui.theme.Kitchen
 
 /** Below this gap the meter turns red: she is about to catch you. */
@@ -30,7 +31,8 @@ internal fun ChaseMeter(
     description: String,
     modifier: Modifier = Modifier,
     /** Her icon goes grey while she watches her soap opera. */
-    watching: Boolean = false
+    watching: Boolean = false,
+    kidSkin: KidSkin = KidSkin.CLASSIC
 ) {
     val k = Kitchen.look
     Canvas(modifier.fillMaxWidth().height(34.dp).testTag("chase").semantics { contentDescription = description }) {
@@ -43,7 +45,7 @@ internal fun ChaseMeter(
             Size(size.width, track),
             CornerRadius(track / 2)
         )
-        val kid = sprites["kid_run_1"]
+        val kid = sprites.kid("kid_run_1", kidSkin)
         val kPixel = size.height / kid.height
         kid.draw(this, size.width - kid.width * kPixel, size.height, kPixel)
         val grandma = sprites["grandma_run_1"]

@@ -63,4 +63,42 @@
     <string name="skin_wear">Wear it now</string>
     <string name="skin_wearing">On: you will see it next run</string>
     <string name="skin_where">Change it any time on the home screen, under \"Grandma\'s slipper\".</string>
+    <string name="recetario_title">Recipe book</string>
+    <string name="recetario_open">Recipe book · %1$d of %2$d</string>
+    <plurals name="recetario_next">
+        <item quantity="one">%1$d more golden croqueta for the next recipe</item>
+        <item quantity="other">%1$d more golden croquetas for the next recipe</item>
+    </plurals>
+    <string name="recetario_complete">All twelve recipes. Grandma is proud.</string>
+    <string name="recipe_unknown">\?\?\?</string>
+    <string name="recipe_croquetas">Croquetas</string>
+    <string name="recipe_tortilla">Spanish omelette</string>
+    <string name="recipe_cocido">Cocido stew</string>
+    <string name="recipe_torrijas">Torrijas</string>
+    <string name="recipe_flan">Flan</string>
+    <string name="recipe_lentejas">Lentil stew</string>
+    <string name="recipe_rosquillas">Rosquillas</string>
+    <string name="recipe_arroz_con_leche">Rice pudding</string>
+    <string name="recipe_gazpacho">Gazpacho</string>
+    <string name="recipe_salmorejo">Salmorejo</string>
+    <string name="recipe_paella">Paella</string>
+    <string name="recipe_migas">Migas</string>
+    <string name="recipe_unlocked">New recipe: %1$s!</string>
+    <plurals name="golden_found">
+        <item quantity="one">%1$d golden croqueta</item>
+        <item quantity="other">%1$d golden croquetas</item>
+    </plurals>
+    <string name="outfits_title">The kid\'s outfit</string>
+    <string name="outfit_classic">Everyday</string>
+    <string name="outfit_pajamas">Pajamas</string>
+    <string name="outfit_tracksuit">School tracksuit</string>
+    <string name="outfit_carnival">Carnival</string>
+    <plurals name="outfit_locked">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+    <string name="outfit_unlocked">New outfit unlocked: %1$s!</string>
+    <string name="outfit_wearing">Wearing it: you will see it next run</string>
+    <string name="outfit_wear">Wear it now</string>
+    <string name="challenge_tie">A tie with the challenge! 🤝</string>
 </resources>

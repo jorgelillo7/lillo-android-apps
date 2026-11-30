@@ -2,12 +2,15 @@ package com.jorgelillo.slipper.data
 
 import android.content.Context
 import com.jorgelillo.core.platform.JsonStore
+import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
 import kotlinx.serialization.Serializable
 
 /**
  * What the phone remembers: the best score and a few totals, today's best in the run of the day
- * ([dailyDay] as epoch day), the slipper skin chosen and whether the sound is off.
+ * ([dailyDay] as epoch day), the slipper skin and the kid's outfit chosen, the golden croquetas
+ * found and the recipes they unlocked, and whether the sound is off.
  */
 @Serializable
 data class Saved(
@@ -17,10 +20,16 @@ data class Saved(
     val dailyDay: Long = -1,
     val dailyBest: Int = 0,
     val skin: SlipperSkin = SlipperSkin.CLASSIC,
-    val muted: Boolean = false
+    val muted: Boolean = false,
+    val golden: Int = 0,
+    val recipes: Int = 0,
+    val kidSkin: KidSkin = KidSkin.CLASSIC
 ) {
     /** Today's best in the run of the day, 0 if not played yet today. */
     fun dailyBest(today: Long): Int = if (dailyDay == today) dailyBest else 0
+
+    /** The recipes in the book, in the order they were unlocked. */
+    val book: List<Recipe> get() = Recipe.entries.take(recipes)
 }
 
 typealias SavedStore = JsonStore<Saved>

@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.Sprite
 import com.jorgelillo.slipper.domain.Sprites
@@ -76,7 +77,17 @@ internal class GameSprites(all: Map<String, Sprite>) {
         PixelSprite(all.getValue("slipper")) { argb -> colors[argb] ?: argb }
     }
 
+    private val kids = KidSkin.entries.associateWith { skin ->
+        val colors = OutfitColors.getValue(skin)
+        all.filterKeys { it.startsWith("kid_") }.mapValues { (_, sprite) ->
+            PixelSprite(sprite) { argb -> colors[argb] ?: argb }
+        }
+    }
+
     operator fun get(name: String): PixelSprite = sprites.getValue(name)
+
+    /** A frame of the kid ("kid_run_1") in [skin]'s outfit. */
+    fun kid(frame: String, skin: KidSkin): PixelSprite = kids.getValue(skin).getValue(frame)
 
     /** Wall decoration in [look]: the windows show that look's sky. */
     fun scenery(name: String, look: KitchenLook): PixelSprite =
@@ -122,6 +133,28 @@ private val SkinColors: Map<SlipperSkin, Map<Int, Int>> = mapOf(
             RED_SHINE to 0xFFFFE4EC.toInt(),
             STRAP to 0xFFFFFFFF.toInt()
         )
+)
+
+/** The kid's shirt (two tones) and trousers (three) in assets/sprites.txt, repainted per outfit. */
+private const val SHIRT = 0xFF3CAC48.toInt()
+private const val SHIRT_SHADOW = 0xFF186844.toInt()
+private const val TROUSERS = 0xFF4080B4.toInt()
+private const val TROUSERS_SHADOW = 0xFF284878.toInt()
+private const val TROUSERS_DARK = 0xFF182850.toInt()
+
+private fun outfit(shirt: Long, shirtShadow: Long, trousers: Long, trousersShadow: Long, trousersDark: Long) = mapOf(
+    SHIRT to shirt.toInt(),
+    SHIRT_SHADOW to shirtShadow.toInt(),
+    TROUSERS to trousers.toInt(),
+    TROUSERS_SHADOW to trousersShadow.toInt(),
+    TROUSERS_DARK to trousersDark.toInt()
+)
+
+private val OutfitColors: Map<KidSkin, Map<Int, Int>> = mapOf(
+    KidSkin.CLASSIC to emptyMap(),
+    KidSkin.PAJAMAS to outfit(0xFFB9A3E3, 0xFF8E74C4, 0xFFB9A3E3, 0xFF8E74C4, 0xFF6A528F),
+    KidSkin.TRACKSUIT to outfit(0xFF3A4CA8, 0xFF26337A, 0xFF3A4CA8, 0xFF26337A, 0xFF1B2358),
+    KidSkin.CARNIVAL to outfit(0xFFE5465A, 0xFFB02E44, 0xFFF7BE3C, 0xFFC99A2E, 0xFF8F6E1A)
 )
 
 @Composable

@@ -24,7 +24,8 @@ data class Slipper(
     val box: Box get() = Box(x, y, GameConfig.SLIPPER_W, GameConfig.SLIPPER_H)
 }
 
-data class Croqueta(val x: Double, val y: Double) {
+/** [golden]: worth [GameConfig.GOLDEN_POINTS], counts as [GameConfig.GOLDEN_COUNTS_AS] croquetas, unlocks recipes. */
+data class Croqueta(val x: Double, val y: Double, val golden: Boolean = false) {
     val box: Box get() = Box(x, y, GameConfig.CROQUETA_W, GameConfig.CROQUETA_H)
 }
 
@@ -92,7 +93,7 @@ data class Kid(
 }
 
 /** Something that just happened, for the drawing (pop-ups, shake, crumbs) and the sounds. */
-enum class EventKind { JUMP, CROQUETA, NEAR_MISS, HIT, STUMBLE, BLOCKED, POWER, CRASH, CAUGHT }
+enum class EventKind { JUMP, CROQUETA, GOLDEN, NEAR_MISS, HIT, STUMBLE, BLOCKED, POWER, CRASH, CAUGHT }
 
 /**
  * [at] run time; [x], [y] where it happened (world units); [value] points when it scored, or the
@@ -122,7 +123,10 @@ data class World(
     val cats: List<Cat> = emptyList(),
     val powerUps: List<PowerUp> = emptyList(),
     val slippers: List<Slipper> = emptyList(),
+    /** Croquetas eaten, a golden one counting [GameConfig.GOLDEN_COUNTS_AS]. */
     val eaten: Int = 0,
+    /** Golden croquetas eaten. */
+    val golden: Int = 0,
     /** Points beyond the distance: croquetas (with the combo), near misses. */
     val bonus: Int = 0,
     /** Croquetas in a row, each within [GameConfig.COMBO_WINDOW] of the last. */

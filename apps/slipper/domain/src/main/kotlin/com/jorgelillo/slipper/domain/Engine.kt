@@ -147,12 +147,23 @@ object Engine {
         val eaten = w.croquetas.filter { it.box.overlaps(kidBox) || (tupperOpen && it.box.overlaps(reach)) }
         var combo = w.combo
         var lastCroquetaAt = w.lastCroquetaAt
+        var golden = w.golden
+        var croquetasEaten = 0
         for (c in eaten) {
+            val far = !c.box.overlaps(kidBox)
+            if (c.golden) {
+                golden++
+                croquetasEaten += C.GOLDEN_COUNTS_AS
+                bonus += C.GOLDEN_POINTS
+                event(EventKind.GOLDEN, c.x, c.y, C.GOLDEN_POINTS, far)
+                continue
+            }
+            croquetasEaten++
             combo = if (time - lastCroquetaAt <= C.COMBO_WINDOW) combo + 1 else 1
             lastCroquetaAt = time
             val points = C.POINTS_PER_CROQUETA * min(combo, C.MAX_COMBO)
             bonus += points
-            event(EventKind.CROQUETA, c.x, c.y, points, far = !c.box.overlaps(kidBox))
+            event(EventKind.CROQUETA, c.x, c.y, points, far)
         }
         var skates = max(0.0, w.skates - dt)
         var tupper = max(0.0, w.tupper - dt)
@@ -181,8 +192,9 @@ object Engine {
                 croquetas = w.croquetas - eaten.toSet(),
                 powerUps = w.powerUps - taken.toSet(),
                 slippers = slippers,
-                eaten = w.eaten + eaten.size,
-                angerEaten = w.angerEaten + if (tupperOpen) 0 else eaten.size,
+                eaten = w.eaten + croquetasEaten,
+                golden = golden,
+                angerEaten = w.angerEaten + if (tupperOpen) 0 else croquetasEaten,
                 bonus = bonus,
                 combo = combo,
                 lastCroquetaAt = lastCroquetaAt,
@@ -274,6 +286,7 @@ internal object Streams {
     const val THROWS = 1
     const val HOUSE = 3
     const val POWERS = 4
+    const val GOLDEN = 5
 
     fun random(seed: Long, stream: Int, index: Int): Random = Random(seed * 31 + stream * 1_000_003 + index * 7_919L)
 }

@@ -115,6 +115,30 @@ A seeded run must not depend on whether the player found the remote.
   `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`,
   `whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance`
 
+### Requirement: A golden croqueta is rare, worth 100 and counts as five
+
+From chunk `GOLDEN_FROM_CHUNK`, about `GOLDEN_SHARE` of the chunks SHALL hold one golden
+croqueta, hanging at `GOLDEN_Y` or, when the chunk has a table, on it. Whether one comes SHALL
+depend on its own random stream only, so nothing else in the house, the throws or the power-ups
+moves because of it. Eating it SHALL give `GOLDEN_POINTS`, count as `GOLDEN_COUNTS_AS`
+croquetas, and leave the combo as it was. The run of the day (a seed from `Daily.seed`, known
+from the seed alone) SHALL always hold exactly one at chunk `DAILY_GOLDEN_CHUNK`.
+
+#### Scenario: the golden croqueta
+- **WHEN** a golden croqueta is eaten **THEN** the bonus is 100, five croquetas count, one golden is counted and the combo is 0
+- **WHEN** one is eaten between two ordinary croquetas **THEN** the combo reaches 2 and the bonus adds up
+- **WHEN** chunks before chunk 8 are built over many seeds **THEN** none holds one
+- **WHEN** chunks from 8 on are built over many seeds **THEN** about 6% hold one
+- **WHEN** a chunk is built **THEN** it holds one exactly when the golden stream's first draw is under the share
+- **WHEN** one is placed **THEN** it is inside its chunk, on a table if the chunk has one and at `GOLDEN_Y` otherwise
+- **WHEN** the run of the day's seed is used **THEN** chunk 15 holds exactly one, every day
+- *Verifies:* `aGoldenCroquetaIsWorth100AndCountsAsFiveWithoutTouchingTheCombo`,
+  `aGoldenCroquetaInTheMiddleOfAChainLeavesTheChainGoing`, `noGoldenCroquetaBeforeItsFirstChunk`,
+  `aGoldenCroquetaComesInAboutSixPercentOfTheChunksFromChunkEight`,
+  `theGoldenDrawComesFromItsOwnStreamOnly`,
+  `theGoldenCroquetaHangsHighOrSitsOnATableAndInsideItsChunk`,
+  `theRunOfTheDayAlwaysHasExactlyOneGoldenCroquetaAtChunk15`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

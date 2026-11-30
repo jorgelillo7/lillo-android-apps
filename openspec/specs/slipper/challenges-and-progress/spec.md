@@ -53,3 +53,23 @@ The pixel-art sprites file SHALL parse and contain the named sprites, a 12 × 16
 - *Verifies:* `aRunKeepsTheBestScoreAndAddsUpTotals`,
   `croquetasUnlockSkinsAndOnlyUnlockedOnesCanBeChosen`, `theSoundToggles`,
   `theSpritesFileParses`
+
+### Requirement: Golden croquetas unlock recipes and the kid's outfits
+
+Every `GOLDEN_PER_RECIPE` golden croquetas found over all runs SHALL unlock the next of
+twelve recipes (saved as `golden` and `recipes`), and every four recipes SHALL unlock the next
+kid outfit. A finished run SHALL report the recipes and the outfit it unlocked; a locked
+outfit SHALL be ignored when chosen. The Recetario SHALL list the twelve recipes, the ones not
+yet unlocked as "???". A save written before these existed SHALL still read.
+
+#### Scenario: recipes and outfits
+- **WHEN** golden croquetas are 0, 2, 3, 13, 36 and 1000 **THEN** recipes unlocked are 0, 0, 1, 4, 12 and 12
+- **WHEN** recipes are 0, 3, 4, 8 and 12 **THEN** the outfits unlocked are 1, 1, 2, 3 and 4
+- **WHEN** runs find 2, then 1, then 9 golden croquetas **THEN** the second unlocks the first recipe, the third unlocks recipes 2 to 4 and the first outfit, and the saved totals follow
+- **WHEN** a locked outfit is chosen **THEN** it is ignored, and once unlocked it sticks
+- **WHEN** the Recetario opens with two recipes **THEN** their names show and the other ten read "???"
+- **WHEN** a save holds only golden, recipes and kidSkin **THEN** it reads, and an older save reads with the defaults
+- *Verifies:* `threeGoldenCroquetasUnlockARecipeUpToTwelve`, `everyFourRecipesUnlockAnOutfit`,
+  `goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit`, `onlyAnUnlockedOutfitCanBeChosen`,
+  `theRecipeBookShowsTheEarnedRecipesAndHidesTheRest`, `theGoldenCroquetasRecipesAndOutfitReadBackToo`,
+  `theSaveTheReleasedAppWritesStillReads`

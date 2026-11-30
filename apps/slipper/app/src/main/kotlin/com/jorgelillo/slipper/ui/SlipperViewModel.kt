@@ -10,6 +10,8 @@ import com.jorgelillo.slipper.data.SavedStore
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
 import com.jorgelillo.slipper.domain.Daily
+import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
 import java.time.LocalDate
 import kotlin.random.Random
@@ -19,6 +21,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/**
+ * What one run unlocked: a [skin] (slipper), the recipes between [recipesBefore] and [recipesAfter],
+ * and a kid [outfit].
+ */
+data class RunUnlocks(val skin: SlipperSkin?, val recipesBefore: Int, val recipesAfter: Int, val outfit: KidSkin?)
 
 /** The best score on disk, the challenge being played, and what a finished run changes. */
 class SlipperViewModel(
@@ -62,10 +70,15 @@ class SlipperViewModel(
     /** Today, as epoch day. */
     fun today(): Long = clock()
 
-    /** Records a finished run; returns the skin it unlocked, if any. */
-    fun finish(score: Int, croquetas: Int, daily: Boolean): SlipperSkin? {
-        val before = saved.value?.croquetas ?: 0
-        val unlocked = SlipperSkin.entries.firstOrNull { !it.unlocked(before) && it.unlocked(before + croquetas) }
+    /** Records a finished run; returns what it unlocked, if anything. */
+    fun finish(score: Int, croquetas: Int, daily: Boolean, golden: Int = 0): RunUnlocks {
+        val before = saved.value ?: Saved()
+        val skin = SlipperSkin.entries.firstOrNull {
+            !it.unlocked(before.croquetas) &&
+                it.unlocked(before.croquetas + croquetas)
+        }
+        val recipesNow = Recipe.unlockedBy(before.golden + golden)
+        val outfit = KidSkin.entries.firstOrNull { !it.unlocked(before.recipes) && it.unlocked(recipesNow) }
         val day = today()
         viewModelScope.launch {
             store.update {
@@ -73,12 +86,18 @@ class SlipperViewModel(
                     best = maxOf(it.best, score),
                     runs = it.runs + 1,
                     croquetas = it.croquetas + croquetas,
+                    golden = it.golden + golden,
+                    recipes = Recipe.unlockedBy(it.golden + golden),
                     dailyDay = if (daily) day else it.dailyDay,
                     dailyBest = if (daily) maxOf(it.dailyBest(day), score) else it.dailyBest
                 )
             }
         }
-        return unlocked
+        return RunUnlocks(skin, before.recipes, recipesNow, outfit)
+    }
+
+    fun chooseKidSkin(skin: KidSkin) {
+        viewModelScope.launch { store.update { if (skin.unlocked(it.recipes)) it.copy(kidSkin = skin) else it } }
     }
 
     fun chooseSkin(skin: SlipperSkin) {

@@ -25,6 +25,7 @@ import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.FurnitureKind
 import com.jorgelillo.slipper.domain.GameConfig as C
 import com.jorgelillo.slipper.domain.GameEvent
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Room
 import com.jorgelillo.slipper.domain.SlipperKind
@@ -59,6 +60,9 @@ private const val GRANDMA_H = 17.0
 
 /** The slipper's drawn height over its hit box's. */
 private const val SLIPPER_LOOK = 1.4
+
+/** The golden croqueta's drawn size over its hit box's. */
+private const val GOLDEN_LOOK = 1.3f
 private const val TILE = 5.0
 private const val TILE_BAND = 30.0
 
@@ -104,7 +108,8 @@ internal fun GameScene(
     sprites: GameSprites,
     modifier: Modifier = Modifier,
     skin: SlipperSkin = SlipperSkin.CLASSIC,
-    labels: SceneLabels? = null
+    labels: SceneLabels? = null,
+    kidSkin: KidSkin = KidSkin.CLASSIC
 ) {
     val text = rememberTextMeasurer()
     val k = Kitchen.look
@@ -122,7 +127,7 @@ internal fun GameScene(
             drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
             drawThings(world, cam, sprites)
             drawGrandma(k, world, cam, sprites)
-            drawKid(k, world, cam, sprites)
+            drawKid(k, world, cam, sprites, kidSkin)
             drawSlippers(world, cam, sprites, skin)
             drawEffects(k, world, cam, text, labels, sprites)
         }
@@ -164,19 +169,24 @@ private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
             s.draw(this, left, cam.y(0.0), pixel, pixelY)
         }
     }
-    val croqueta = sprites["croqueta"]
     for (c in w.croquetas) {
+        val croqueta = sprites[if (c.golden) "croqueta_gold" else "croqueta"]
         val bob = sin((w.time * 4 + c.x * 0.3)).toFloat() * 0.4f
-        val pixel = (C.CROQUETA_W * unit / croqueta.width).toFloat()
-        croqueta.draw(this, cam.x(c.x), cam.y(c.y + bob), pixel)
-        val glint = ((w.time * 0.8 + c.x * 0.37) % 1.0).toFloat()
-        if (glint < 0.18f) {
-            val top = cam.y(c.y + bob) - croqueta.height * pixel
+        // A golden one is drawn bigger than its hit box, centred on it.
+        val grow = if (c.golden) GOLDEN_LOOK else 1f
+        val pixel = (C.CROQUETA_W * grow * unit / croqueta.width).toFloat()
+        val left = cam.x(c.x) - (grow - 1f) * C.CROQUETA_W.toFloat() * unit / 2
+        val bottom = cam.y(c.y + bob) + (grow - 1f) * C.CROQUETA_H.toFloat() * unit / 2
+        croqueta.draw(this, left, bottom, pixel)
+        val glint = ((w.time * (if (c.golden) 1.6 else 0.8) + c.x * 0.37) % 1.0).toFloat()
+        val glintLength = if (c.golden) 0.4f else 0.18f
+        if (glint < glintLength) {
+            val top = bottom - croqueta.height * pixel
             drawStar(
-                Offset(cam.x(c.x) + croqueta.width * pixel * 0.75f, top + pixel * 3),
-                unit * 1.1f,
+                Offset(left + croqueta.width * pixel * 0.75f, top + pixel * 3),
+                unit * (if (c.golden) 1.6f else 1.1f),
                 Color.White,
-                1 - glint / 0.18f
+                1 - glint / glintLength
             )
         }
     }
@@ -289,8 +299,8 @@ private const val LAND_TIME = 0.12
 private const val RUN_STEP = 3.5
 
 /** The kid: running, jumping, squashed for a moment on landing, blinking while he stumbles. */
-private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites) {
-    val kid = sprites[kidFrame(w)]
+private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites, kidSkin: KidSkin) {
+    val kid = sprites.kid(kidFrame(w), kidSkin)
     // One pixel size for every frame (set by the first run frame), so a pose never rescales him.
     val pixel = (C.KID_H * cam.unit / sprites["kid_run_1"].height).toFloat()
     val centreX = cam.x(w.distance + C.KID_W / 2)
@@ -400,6 +410,12 @@ private fun DrawScope.drawEffects(
                 pop(k, text, "+${e.value}", at, age, cam.unit, k.greenText, fade, big = e.value >= 30)
             }
 
+            EventKind.GOLDEN -> {
+                if (e.far) flyToKid(w, e, age, cam, sprites)
+                burst(at, age, cam.unit, Color(0xFFFFD54A), count = 10, fade = fade)
+                pop(k, text, "+${e.value}", at, age, cam.unit, k.shout, fade, big = true)
+            }
+
             EventKind.NEAR_MISS -> labels?.let {
                 pop(k, text, "${it.nearMiss} +${e.value}", at, age, cam.unit, k.shout, fade)
             }
@@ -432,7 +448,7 @@ private fun DrawScope.drawEffects(
 private fun DrawScope.flyToKid(w: World, e: GameEvent, age: Float, cam: Camera, sprites: GameSprites) {
     val t = (age / FLY_TIME).coerceIn(0f, 1f)
     if (t >= 1f) return
-    val s = sprites["croqueta"]
+    val s = sprites[if (e.kind == EventKind.GOLDEN) "croqueta_gold" else "croqueta"]
     val pixel = (C.CROQUETA_W * cam.unit / s.width).toFloat()
     val fromX = cam.x(e.x)
     val toX = cam.x(w.distance + C.KID_W / 2)

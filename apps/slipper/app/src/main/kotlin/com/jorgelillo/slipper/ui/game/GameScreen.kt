@@ -50,6 +50,7 @@ import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.Input
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.formatScore
@@ -110,6 +111,7 @@ internal fun GameScreen(
     muted: Boolean,
     /** Loaded once for the whole app ([rememberSounds]): a pool made per run would miss its first sounds. */
     sounds: Sounds?,
+    kidSkin: KidSkin = KidSkin.CLASSIC,
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
@@ -157,7 +159,7 @@ internal fun GameScreen(
                                 frozenUntil = now + HIT_PAUSE_NANOS
                             }
 
-                            EventKind.NEAR_MISS, EventKind.POWER -> haptics.performHapticFeedback(
+                            EventKind.NEAR_MISS, EventKind.POWER, EventKind.GOLDEN -> haptics.performHapticFeedback(
                                 HapticFeedbackType.TextHandleMove
                             )
 
@@ -199,8 +201,8 @@ internal fun GameScreen(
                 }
             }
     ) {
-        GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels())
-        Hud(world, target, daily, sprites, paused)
+        GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
+        Hud(world, target, daily, sprites, paused, kidSkin)
     }
 }
 
@@ -209,7 +211,14 @@ internal fun GameScreen(
  * short screens (landscape, handhelds) it all goes in one row: the jumps reach the top of the screen.
  */
 @Composable
-internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprites, paused: Boolean = false) {
+internal fun Hud(
+    world: World,
+    target: Int?,
+    daily: Boolean,
+    sprites: GameSprites,
+    paused: Boolean = false,
+    kidSkin: KidSkin = KidSkin.CLASSIC
+) {
     val banner = when {
         target != null -> stringResource(R.string.challenge_banner, formatScore(target))
         daily -> stringResource(R.string.daily_banner)
@@ -225,7 +234,8 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                     sprites,
                     stringResource(R.string.chase_description),
                     Modifier.weight(1f).padding(horizontal = 8.dp).panel(),
-                    watching = world.remote > 0
+                    watching = world.remote > 0,
+                    kidSkin = kidSkin
                 )
                 Counts(world, Modifier.panel())
             }
@@ -240,7 +250,8 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                 sprites,
                 stringResource(R.string.chase_description),
                 Modifier.padding(top = 8.dp).panel(),
-                watching = world.remote > 0
+                watching = world.remote > 0,
+                kidSkin = kidSkin
             )
         }
         if (banner != null) {

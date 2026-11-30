@@ -131,6 +131,20 @@ object House {
             }
             powerUps.add(PowerUp(kind, start + 4, GameConfig.POWER_Y))
         }
+        // The golden croqueta has its own stream: whether one comes never moves anything else.
+        val goldenRng = Streams.random(seed, Streams.GOLDEN, index)
+        val goldenRoll = goldenRng.nextDouble()
+        val along = goldenRng.nextDouble()
+        val dailyGolden = Daily.isDaily(seed) && index == GameConfig.DAILY_GOLDEN_CHUNK
+        if (index >= GameConfig.GOLDEN_FROM_CHUNK && (goldenRoll < GameConfig.GOLDEN_SHARE || dailyGolden)) {
+            val table = furniture.firstOrNull { it.kind == TABLE }
+            croquetas += if (table != null) {
+                val room = TABLE.w - 2 - GameConfig.CROQUETA_W
+                Croqueta(table.x + 1 + along * room, TABLE.h + 0.5, golden = true)
+            } else {
+                Croqueta(start + along * (length - GameConfig.CROQUETA_W), GameConfig.GOLDEN_Y, golden = true)
+            }
+        }
         return Built(Chunk(index, start, start + length, room(index)), furniture, croquetas, cats, powerUps)
     }
 }

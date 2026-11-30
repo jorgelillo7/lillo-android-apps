@@ -1,6 +1,7 @@
 package com.jorgelillo.slipper.data
 
 import com.jorgelillo.core.platform.JsonStore
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.SlipperSkin
 import kotlin.test.assertEquals
 import org.junit.Test
@@ -31,6 +32,16 @@ class StoredStateTest {
                 skin = SlipperSkin.CHECKED,
                 muted = true
             ),
+            JsonStore.decodeStored(Saved.serializer(), stored)
+        )
+    }
+
+    @Test
+    fun theGoldenCroquetasRecipesAndOutfitReadBackToo() {
+        val stored = """{"golden": 7, "recipes": 2, "kidSkin": "PAJAMAS"}"""
+
+        assertEquals(
+            Saved(golden = 7, recipes = 2, kidSkin = KidSkin.PAJAMAS),
             JsonStore.decodeStored(Saved.serializer(), stored)
         )
     }

@@ -120,6 +120,19 @@ object GameConfig {
     const val REMOTE_SHARE = 0.15
     const val SANDWICH_SHARE_WITH_REMOTE = 0.25
 
+    /**
+     * The golden croqueta: from this chunk on, [GOLDEN_SHARE] of the chunks hold one, high up
+     * ([GOLDEN_Y]) or on a table. It is worth [GOLDEN_POINTS] and counts as [GOLDEN_COUNTS_AS] croquetas;
+     * every [GOLDEN_PER_RECIPE] unlock a recipe. The run of the day always has one at [DAILY_GOLDEN_CHUNK].
+     */
+    const val GOLDEN_FROM_CHUNK = 8
+    const val GOLDEN_SHARE = 0.06
+    const val GOLDEN_Y = 16.0
+    const val GOLDEN_POINTS = 100
+    const val GOLDEN_COUNTS_AS = 5
+    const val GOLDEN_PER_RECIPE = 3
+    const val DAILY_GOLDEN_CHUNK = 15
+
     // The house, built ahead of the kid in chunks; how far ahead and behind it is kept.
     const val BUILD_AHEAD = 140.0
     const val KEEP_BEHIND = 60.0

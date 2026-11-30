@@ -19,13 +19,16 @@ import com.jorgelillo.slipper.domain.Furniture
 import com.jorgelillo.slipper.domain.FurnitureKind
 import com.jorgelillo.slipper.domain.GameEvent
 import com.jorgelillo.slipper.domain.Kid
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.PowerUp
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.Room
 import com.jorgelillo.slipper.domain.Slipper
 import com.jorgelillo.slipper.domain.SlipperKind
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
+import com.jorgelillo.slipper.ui.book.RecetarioScreen
 import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.GameScreen
 import com.jorgelillo.slipper.ui.game.Hud
@@ -58,7 +61,16 @@ class SlipperScreensScreenshotTest {
         }
 
     private val saved =
-        Saved(best = 1240, croquetas = 210, dailyDay = 20_000, dailyBest = 860, skin = SlipperSkin.CHECKED)
+        Saved(
+            best = 1240,
+            croquetas = 210,
+            dailyDay = 20_000,
+            dailyBest = 860,
+            skin = SlipperSkin.CHECKED,
+            golden = 16,
+            recipes = 5,
+            kidSkin = KidSkin.PAJAMAS
+        )
 
     private fun home(name: String, dark: Boolean = true) = shot(name, dark) {
         HomeScreen(saved, today = 20_000, challenge = 980, {}, {}, {}, {}, {}, {}, challengeSameRun = false)
@@ -227,4 +239,94 @@ class SlipperScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun challengeBeatenLandscapeLight() = challengeWon("result_challenge_won_land", dark = false)
+
+    /** Every timed power-up at once with its bar, the sandwich up, grandma watching her soap opera, a golden croqueta. */
+    private fun powers(name: String, dark: Boolean = true) = shot(name, dark) {
+        val sprites = rememberGameSprites()
+        val w = action.copy(
+            skates = 2.0,
+            tupper = 3.5,
+            remote = 2.5,
+            shield = true,
+            gap = 16.0,
+            slippers = emptyList(),
+            croquetas = action.croquetas + Croqueta(226.0, 16.0, golden = true),
+            events = listOf(GameEvent(19.9, EventKind.GOLDEN, 212.0, 14.0, 100, far = true))
+        )
+        Box(Modifier.fillMaxSize()) {
+            GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels(), kidSkin = KidSkin.CARNIVAL)
+            Hud(w, target = null, daily = false, sprites = sprites, kidSkin = KidSkin.CARNIVAL)
+        }
+    }
+
+    private fun recetario(name: String, dark: Boolean = true) = shot(name, dark) { RecetarioScreen(saved) {} }
+
+    /** The result of a run that found golden croquetas: a new recipe and the first outfit. */
+    private fun recipe(name: String, dark: Boolean = true) = shot(name, dark) {
+        GameOverScreen(
+            result(null, previousBest = 2000, daily = false).copy(
+                golden = 3,
+                newRecipes = listOf(Recipe.TORRIJAS),
+                outfit = KidSkin.PAJAMAS
+            ),
+            SlipperSkin.CLASSIC,
+            challenge = null,
+            {},
+            {},
+            {}
+        )
+    }
+
+    private fun tie(name: String, dark: Boolean = true) = shot(name, dark) {
+        GameOverScreen(result(null, previousBest = 2000, daily = false), SlipperSkin.CLASSIC, challenge = 1310, {
+        }, {}, {})
+    }
+
+    @Test fun powersPortrait() = powers("powers")
+
+    @Test fun powersPortraitLight() = powers("powers", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun powersLandscape() = powers("powers_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun powersLandscapeLight() = powers("powers_land", dark = false)
+
+    @Test fun recetarioPortrait() = recetario("recetario")
+
+    @Test fun recetarioPortraitLight() = recetario("recetario", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun recetarioLandscape() = recetario("recetario_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun recetarioLandscapeLight() = recetario("recetario_land", dark = false)
+
+    @Test fun recipeUnlocked() = recipe("result_recipe")
+
+    @Test fun recipeUnlockedLight() = recipe("result_recipe", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun recipeUnlockedLandscape() = recipe("result_recipe_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun recipeUnlockedLandscapeLight() = recipe("result_recipe_land", dark = false)
+
+    @Test fun challengeTied() = tie("result_challenge_tie")
+
+    @Test fun challengeTiedLight() = tie("result_challenge_tie", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun challengeTiedLandscape() = tie("result_challenge_tie_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun challengeTiedLandscapeLight() = tie("result_challenge_tie_land", dark = false)
 }

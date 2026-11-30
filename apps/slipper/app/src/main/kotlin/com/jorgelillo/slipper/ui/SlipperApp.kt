@@ -16,7 +16,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
+import com.jorgelillo.slipper.ui.book.RecetarioScreen
 import com.jorgelillo.slipper.ui.game.GameScreen
 import com.jorgelillo.slipper.ui.game.rememberSounds
 import com.jorgelillo.slipper.ui.home.AboutSheet
@@ -31,6 +34,9 @@ import kotlinx.serialization.Serializable
 internal data object Home
 
 @Serializable
+internal data object Recetario
+
+@Serializable
 internal data class Run(val seed: Long, val daily: Boolean = false)
 
 @Serializable
@@ -42,7 +48,13 @@ internal data class Result(
     val croquetas: Int = 0,
     val nearMisses: Int = 0,
     /** The skin this run unlocked, by name. */
-    val unlocked: String? = null
+    val unlocked: String? = null,
+    val golden: Int = 0,
+    /** The recipes in the book before and after this run. */
+    val recipesBefore: Int = 0,
+    val recipesAfter: Int = 0,
+    /** The outfit this run unlocked, by name. */
+    val outfit: String? = null
 )
 
 @Composable
@@ -77,6 +89,8 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 onDaily = { nav.navigate(Run(vm.dailySeed(), daily = true)) },
                 onDismissChallenge = vm::dismissChallenge,
                 onSkin = vm::chooseSkin,
+                onKidSkin = vm::chooseKidSkin,
+                onRecetario = { nav.navigate(Recetario) },
                 onToggleSound = vm::toggleSound,
                 onAbout = { showAbout = true }
             )
@@ -89,11 +103,12 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 target = target,
                 daily = run.daily,
                 skin = state.skin,
+                kidSkin = state.kidSkin,
                 muted = state.muted,
                 sounds = sounds
             ) { world ->
                 val previousBest = if (run.daily) state.dailyBest(vm.today()) else state.best
-                val unlocked = vm.finish(world.score, world.eaten, run.daily)
+                val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden)
                 nav.navigate(
                     Result(
                         run.seed,
@@ -102,7 +117,11 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                         run.daily,
                         world.eaten,
                         world.nearMisses,
-                        unlocked?.name
+                        unlocks.skin?.name,
+                        world.golden,
+                        unlocks.recipesBefore,
+                        unlocks.recipesAfter,
+                        unlocks.outfit?.name
                     )
                 ) { popUpTo<Home>() }
             }
@@ -117,9 +136,13 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                     nearMisses = result.nearMisses,
                     daily = result.daily,
                     unlocked = result.unlocked?.let(SlipperSkin::valueOf),
-                    croquetasToNext = SlipperSkin.next(state.croquetas)?.let { it.unlockAt - state.croquetas }
+                    croquetasToNext = SlipperSkin.next(state.croquetas)?.let { it.unlockAt - state.croquetas },
+                    golden = result.golden,
+                    newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
+                    outfit = result.outfit?.let(KidSkin::valueOf)
                 ),
                 skin = state.skin,
+                kidSkin = state.kidSkin,
                 challenge = if (result.daily) null else challenge?.score,
                 onRetry = {
                     val seed = if (result.daily) vm.dailySeed() else vm.nextSeed()
@@ -130,8 +153,12 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                     context.shareText(resources.getString(R.string.share_challenge, formatScore(result.score), link))
                 },
                 onHome = { nav.popBackStack<Home>(inclusive = false) },
-                onWear = vm::chooseSkin
+                onWear = vm::chooseSkin,
+                onWearOutfit = vm::chooseKidSkin
             )
+        }
+        composable<Recetario> {
+            RecetarioScreen(state, onBack = { nav.popBackStack() })
         }
     }
 
