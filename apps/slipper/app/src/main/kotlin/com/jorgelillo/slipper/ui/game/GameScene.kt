@@ -272,14 +272,13 @@ private fun DrawScope.drawSteam(w: World, head: Offset, unit: Float) {
     val puffs = (w.anger / STEAM_STEP).toInt().coerceAtMost(3)
     for (i in 0 until puffs) {
         val phase = ((w.time * 0.9 + i / 3.0) % 1.0).toFloat()
-        drawCircle(
-            Color.White.copy(alpha = 0.7f * (1 - phase)),
-            radius = unit * (0.6f + phase * 0.9f),
-            center = Offset(
-                head.x + (i - 1) * unit * 1.6f + sin(w.time * 3 + i).toFloat() * unit * 0.4f,
-                head.y - phase * unit * 5
-            )
+        val centre = Offset(
+            head.x + (i - 1) * unit * 1.6f + sin(w.time * 3 + i).toFloat() * unit * 0.4f,
+            head.y - phase * unit * 5
         )
+        val radius = unit * (0.9f + phase * 1.1f)
+        drawCircle(Color.White.copy(alpha = 0.9f * (1 - phase)), radius, centre)
+        drawCircle(Color.Gray.copy(alpha = 0.6f * (1 - phase)), radius, centre, style = Stroke(unit * 0.3f))
     }
 }
 
