@@ -108,6 +108,7 @@ internal fun GameScene(
         val (dx, dy) = shake(world)
         translate(dx * unit, dy * unit) {
             for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
+            drawUpstairs(k, cam, sprites)
             drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
             drawThings(world, cam, sprites)
             drawGrandma(k, world, cam, sprites)
@@ -137,7 +138,8 @@ private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
     val unit = cam.unit
     for (f in w.furniture) {
         val s = sprites[f.kind.sprite]
-        val pixel = (f.kind.h * unit / s.height).toFloat()
+        val pixel = (f.kind.w * unit / s.width).toFloat()
+        val pixelY = (f.kind.h * unit / s.height).toFloat()
         val left = cam.x(f.x)
         if (left > size.width || left + s.width * pixel < 0) continue
         drawShadow(left + s.width * pixel / 2, cam.y(0.0), s.width * pixel * 0.55f, unit)
@@ -145,15 +147,26 @@ private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
             w.events.any { it.kind == EventKind.CRASH && abs(it.x - f.x) < 0.01 } || (f.bumped && w.skates > 0)
         if (crashed) {
             // Knocked over by the skates: tipped forward.
-            rotate(35f, Offset(left + s.width * pixel, cam.y(0.0))) { s.draw(this, left, cam.y(0.0), pixel) }
+            rotate(35f, Offset(left + s.width * pixel, cam.y(0.0))) { s.draw(this, left, cam.y(0.0), pixel, pixelY) }
         } else {
-            s.draw(this, left, cam.y(0.0), pixel)
+            s.draw(this, left, cam.y(0.0), pixel, pixelY)
         }
     }
     val croqueta = sprites["croqueta"]
     for (c in w.croquetas) {
         val bob = sin((w.time * 4 + c.x * 0.3)).toFloat() * 0.4f
-        croqueta.draw(this, cam.x(c.x), cam.y(c.y + bob), (C.CROQUETA_W * unit / croqueta.width).toFloat())
+        val pixel = (C.CROQUETA_W * unit / croqueta.width).toFloat()
+        croqueta.draw(this, cam.x(c.x), cam.y(c.y + bob), pixel)
+        val glint = ((w.time * 0.8 + c.x * 0.37) % 1.0).toFloat()
+        if (glint < 0.18f) {
+            val top = cam.y(c.y + bob) - croqueta.height * pixel
+            drawStar(
+                Offset(cam.x(c.x) + croqueta.width * pixel * 0.75f, top + pixel * 3),
+                unit * 1.1f,
+                Color.White,
+                1 - glint / 0.18f
+            )
+        }
     }
     for (p in w.powerUps) {
         val s = sprites[if (p.kind == PowerKind.SANDWICH) "sandwich" else "skates"]
@@ -320,13 +333,15 @@ private fun DrawScope.drawSlippers(w: World, cam: Camera, sprites: GameSprites, 
         val left = cam.x(s.x)
         val bottom = cam.y(s.y)
         val centre = Offset(left + slipper.width * pixel / 2, bottom - slipper.height * pixel / 2)
-        // A motion trail, then the spinning slipper.
-        drawRect(
-            Color.White.copy(alpha = 0.5f),
-            Offset(left - cam.unit * 6, centre.y - cam.unit * 0.3f),
-            Size(cam.unit * 5, cam.unit * 0.6f)
-        )
-        rotate((s.spin * 720).toFloat() % 360f, centre) { slipper.draw(this, left, bottom, pixel) }
+        // A trail of fading copies, then the spinning slipper.
+        val angle = (s.spin * 720).toFloat() % 360f
+        for (i in 3 downTo 1) {
+            val back = cam.unit * 2.2f * i
+            rotate(angle - 25f * i, centre.copy(x = centre.x - back)) {
+                slipper.draw(this, left - back, bottom, pixel, alpha = 0.32f / i)
+            }
+        }
+        rotate(angle, centre) { slipper.draw(this, left, bottom, pixel) }
     }
 }
 
@@ -389,13 +404,21 @@ private fun DrawScope.drawEffects(k: KitchenLook, w: World, cam: Camera, text: T
     }
 }
 
-/** Little squares flying out of [at]. */
+/** A four-point pixel star of radius [r] at [c]. */
+private fun DrawScope.drawStar(c: Offset, r: Float, color: Color, alpha: Float) {
+    val t = r * 0.32f
+    drawRect(color, Offset(c.x - r, c.y - t / 2), Size(r * 2, t), alpha = alpha)
+    drawRect(color, Offset(c.x - t / 2, c.y - r), Size(t, r * 2), alpha = alpha)
+    drawRect(color, Offset(c.x - t * 1.2f, c.y - t * 1.2f), Size(t * 2.4f, t * 2.4f), alpha = alpha)
+}
+
+/** Little stars flying out of [at], shrinking as they go. */
 private fun DrawScope.burst(at: Offset, age: Float, unit: Float, color: Color, count: Int, fade: Float) {
     for (i in 0 until count) {
         val angle = 2 * PI * i / count + 0.4
         val r = unit * (1 + age * 18)
         val p = Offset(at.x + (cos(angle) * r).toFloat(), at.y + (sin(angle) * r).toFloat() + age * age * unit * 30)
-        drawRect(color.copy(alpha = fade), p, Size(unit * 0.8f, unit * 0.8f))
+        drawStar(p, unit * (1.3f - age * 1.5f).coerceAtLeast(0.4f), color, fade)
     }
 }
 
@@ -453,6 +476,51 @@ private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites
     face.draw(this, u * 10.5f, y + face.height * facePixel / 2, facePixel)
 }
 
+/**
+ * The band above the ceiling (upright screens show it under the score): striped wallpaper, a
+ * picture rail and pictures, windows and clocks moving at half the speed of the house.
+ */
+private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSprites) {
+    val rail = cam.y(ROOM_H) - cam.unit * 3
+    if (rail < cam.unit * 4) return
+    val back = cam.left * UPSTAIRS_SPEED
+    var x = floor(back / STRIPE) * STRIPE
+    while ((x - back) * cam.unit < size.width) {
+        drawRect(
+            k.upstairsLine.copy(alpha = 0.22f),
+            Offset(((x - back) * cam.unit).toFloat(), 0f),
+            Size(cam.unit * 1.6f, rail)
+        )
+        x += STRIPE
+    }
+    drawRect(k.beam.copy(alpha = 0.5f), Offset(0f, rail - cam.unit * 13), Size(size.width, cam.unit * 0.6f))
+    if (rail < cam.unit * 14) return
+    var i = floor(back / UPSTAIRS_GAP).toInt()
+    while ((i * UPSTAIRS_GAP - back) * cam.unit < size.width) {
+        val name = listOf("window", "frame", "clock", "frame")[Math.floorMod(i, 4)]
+        val s = sprites.scenery(name, k)
+        val pixel = (DECOR_H.getValue(name) * cam.unit / s.height).toFloat()
+        s.draw(this, ((i * UPSTAIRS_GAP - back) * cam.unit).toFloat(), rail - cam.unit * 1.5f, pixel)
+        i++
+    }
+}
+
+/** How fast the upstairs layer moves against the house, its stripes and its pictures (world units). */
+private const val UPSTAIRS_SPEED = 0.5
+private const val STRIPE = 5.0
+private const val UPSTAIRS_GAP = 26.0
+
+/** Each wall decoration's height in world units, whatever its sprite's size. */
+private val DECOR_H = mapOf(
+    "window" to 10.8,
+    "frame" to 7.2,
+    "clock" to 6.0,
+    "shelf" to 6.0,
+    "plant" to 9.6,
+    "cabinet" to 6.6,
+    "lamp" to 6.5
+)
+
 /** One chunk of a room: wall, its decoration and the floor, across the chunk's width. */
 private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprites: GameSprites) {
     val left = cam.x(chunk.start)
@@ -487,7 +555,7 @@ private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprite
     }
     // Decoration chosen from the chunk's index: always the same house for a seed. One low piece
     // and one high piece per chunk, and a lamp from the ceiling, so the wall is never bare.
-    val pixel = cam.unit * 0.6f
+    fun pixel(name: String, s: PixelSprite) = (DECOR_H.getValue(name) * cam.unit / s.height).toFloat()
     val (low, high) = when (chunk.room) {
         Room.KITCHEN -> listOf("window", "shelf")[chunk.index % 2] to "cabinet"
         Room.HALL -> listOf("frame", "clock")[chunk.index % 2] to "frame"
@@ -495,26 +563,22 @@ private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprite
     }
     val lowSprite = sprites.scenery(low, k)
     val lowBottom = if (low == "plant") cam.floor else cam.y(if (low == "shelf") 38.0 else 34.0)
-    lowSprite.draw(this, left + width * 0.45f, lowBottom, pixel)
-    sprites.scenery(high, k).draw(this, left + width * 0.1f, cam.y(47.0), pixel)
+    lowSprite.draw(this, left + width * 0.45f, lowBottom, pixel(low, lowSprite))
+    val highSprite = sprites.scenery(high, k)
+    highSprite.draw(this, left + width * 0.1f, cam.y(47.0), pixel(high, highSprite))
     val lamp = sprites["lamp"]
     val lampLeft = left + width * 0.75f
-    val lampBottom = ceiling + lamp.height * pixel * 1.2f
+    val lampPixel = pixel("lamp", lamp)
+    val lampBottom = ceiling + lamp.height * lampPixel
     if (k.lampGlow.alpha > 0f) {
         drawCircle(
             k.lampGlow,
             radius = cam.unit * 16f,
-            center = Offset(lampLeft + lamp.width * pixel * 0.6f, lampBottom)
+            center = Offset(lampLeft + lamp.width * lampPixel * 0.5f, lampBottom)
         )
     }
-    lamp.draw(this, lampLeft, lampBottom, pixel * 1.2f)
-    // Upstairs (upright screens show it under the score): its skirting and a window per chunk, so
-    // the band above the ceiling isn't empty either.
+    lamp.draw(this, lampLeft, lampBottom, lampPixel)
     drawRect(k.upstairsLine, Offset(left, ceiling - cam.unit * 3), Size(width, cam.unit * 0.8f))
-    if (ceiling > cam.unit * 16) {
-        val upstairs = sprites.scenery(if (chunk.index % 3 == 0) "frame" else "window", k)
-        upstairs.draw(this, left + width * 0.35f, ceiling - cam.unit * 5, pixel)
-    }
 
     val floorColor = when (chunk.room) {
         Room.KITCHEN -> k.floor

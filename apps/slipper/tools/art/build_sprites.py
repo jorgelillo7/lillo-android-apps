@@ -1,13 +1,14 @@
-"""Puts the snapped character sprites into app/src/main/assets/sprites.txt on one shared palette.
+"""Puts the snapped sprites into app/src/main/assets/sprites.txt, each group on one shared palette.
 
 Usage:
     .venv/bin/python apps/slipper/tools/art/build_sprites.py [--colors 24] [--check]
 
-Reads every PNG listed in FRAMES (1x sprites from snap_sprite.py), applies the hand fixes in
-PATCHES, maps the slipper onto the colour keys its skins repaint (ui/game/PixelArt.kt), reduces
-the colours of all characters together to at most --colors (merging the closest pair; near-black
+Reads every PNG listed in GROUPS (1x sprites from snap_sprite.py), applies the hand fixes in
+PATCHES, maps the slipper onto the colour keys its skins repaint (ui/game/PixelArt.kt) and the
+window's sky onto the key each look repaints, reduces the colours of each group (characters,
+scenery) to at most --colors (merging the closest pair; near-black
 becomes the outline and the protected colours never merge), and rewrites the named sprite blocks and the palette lines they need.
-Writes a strip of every frame at 8x next to the sprites (characters.8x.png). --check leaves sprites.txt alone.
+Writes a strip of each group at 8x next to the sprites (<group>.8x.png). --check leaves sprites.txt alone.
 """
 
 from __future__ import annotations
@@ -24,30 +25,27 @@ APP = HERE.parents[1]
 SPRITES_TXT = APP / "app/src/main/assets/sprites.txt"
 ART = APP.parents[1] / "docs/plans/slipper-art/sprites"
 
-# sprite name in sprites.txt -> snapped PNG under ART
-FRAMES = {
-    "kid_run_1": "kid_run_1.png",
-    "kid_run_2": "kid_run_2.png",
-    "kid_run_3": "kid_run_3.png",
-    "kid_run_4": "kid_run_4.png",
-    "kid_jump": "kid_jump.png",
-    "kid_fall": "kid_fall.png",
-    "kid_land": "kid_land.png",
-    "kid_stumble": "kid_stumble.png",
-    "kid_caught": "kid_caught.png",
-    "grandma_run_1": "grandma_run_1.png",
-    "grandma_run_2": "grandma_run_2.png",
-    "grandma_throw": "grandma_throw.png",
-    "grandma_catch": "grandma_catch.png",
-    "grandma_face": "grandma_face.png",
-    "slipper": "slipper.png",
+# group -> sprite name in sprites.txt -> snapped PNG under ART
+CHARACTERS = [
+    "kid_run_1", "kid_run_2", "kid_run_3", "kid_run_4", "kid_jump", "kid_fall", "kid_land", "kid_stumble",
+    "kid_caught", "grandma_run_1", "grandma_run_2", "grandma_throw", "grandma_catch", "grandma_face", "slipper",
+]
+SCENERY = [
+    "chair", "stool", "table", "sofa", "window", "frame", "clock", "shelf", "plant", "cabinet", "lamp",
+    "croqueta",
+]
+GROUPS = {
+    "characters": {name: f"{name}.png" for name in CHARACTERS},
+    "scenery": {name: f"{name}.png" for name in SCENERY},
 }
 
 OUTLINE = (0x2B, 0x1D, 0x1D)
 # The slipper's colour keys, repainted per skin in PixelArt.kt; SHINE is the fourth one.
 RED, RED_SHADOW, STRAP, SHINE = (0xE5, 0x46, 0x5A), (0xB0, 0x2E, 0x44), (0xF7, 0xBE, 0x3C), (0xF5, 0x9A, 0xA6)
 CROQUETA, CROQUETA_SHADOW = (0xD6, 0x8C, 0x32), (0xA8, 0x64, 0x1E)
-PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW}
+# The window's sky, repainted per look (PixelArt.kt).
+SKY = (0x9F, 0xD3, 0xF0)
+PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW, SKY}
 WHITE = (0xFC, 0xFC, 0xFC)
 
 # Hand fixes after snapping: sprite name -> [(x, y, colour or None)]
@@ -93,9 +91,15 @@ def dist2(a, b) -> int:
     return sum((x - y) ** 2 for x, y in zip(a, b))
 
 
-def load_frames() -> dict[str, list[list[tuple | None]]]:
+def sky_key(c):
+    """Light blues in the window's panes become the sky key."""
+    r, g, b = c
+    return SKY if b > 180 and b > r + 30 and g > 150 else c
+
+
+def load_frames(files: dict[str, str]) -> dict[str, list[list[tuple | None]]]:
     frames = {}
-    for name, file in FRAMES.items():
+    for name, file in files.items():
         path = ART / file
         if not path.exists():
             continue
@@ -106,6 +110,8 @@ def load_frames() -> dict[str, list[list[tuple | None]]]:
             grid[y][x] = c
         if name == "slipper":
             grid = [[None if c is None else slipper_key(c) for c in row] for row in grid]
+        if name == "window":
+            grid = [[None if c is None else sky_key(c) for c in row] for row in grid]
         frames[name] = grid
     return frames
 
@@ -200,12 +206,13 @@ def main() -> None:
     ap.add_argument("--colors", type=int, default=24)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    frames = load_frames()
-    mapping = reduce(frames, args.colors)
-    print(f"{len(frames)} frames, {len(set(mapping.values()))} shared colours")
-    strip(frames, mapping).save(ART / "characters.8x.png")
-    if not args.check:
-        write(frames, mapping)
+    for group, files in GROUPS.items():
+        frames = load_frames(files)
+        mapping = reduce(frames, args.colors)
+        print(f"{group}: {len(frames)} sprites, {len(set(mapping.values()))} shared colours")
+        strip(frames, mapping).save(ART / f"{group}.8x.png")
+        if not args.check:
+            write(frames, mapping)
 
 
 if __name__ == "__main__":

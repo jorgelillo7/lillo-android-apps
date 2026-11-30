@@ -201,6 +201,7 @@ def main() -> None:
     size.add_argument("--height", type=int, help="sprite height in pixels")
     size.add_argument("--scale", type=float, help="draft pixels per sprite pixel (keeps a sheet's frames at one scale)")
     ap.add_argument("--columns", help="X0,X1: keep only these draft columns (frames that touch)")
+    ap.add_argument("--rows", help="Y0,Y1: keep only these draft rows (a sheet drawn on two rows)")
     ap.add_argument("--frame", type=int, help="take frame N (from 1, left to right) of a sprite sheet")
     ap.add_argument("--merge", type=int, default=28, help="RGB distance under which two colours merge")
     ap.add_argument("--snap", type=int, default=24, help="RGB distance to pull a colour onto sprites.txt")
@@ -218,6 +219,9 @@ def main() -> None:
     if args.columns:
         x0, x1 = (int(v) for v in args.columns.split(","))
         draft = draft.crop((x0, 0, x1, draft.height))
+    if args.rows:
+        y0, y1 = (int(v) for v in args.rows.split(","))
+        draft = draft.crop((0, y0, draft.width, y1))
     if args.frame:
         draft = split_frames(draft)[args.frame - 1]
     figure = crop_to_figure(draft)
