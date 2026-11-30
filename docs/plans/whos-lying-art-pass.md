@@ -53,7 +53,7 @@ Measured with WCAG contrast, every text pair ≥ 4.5:1.
 
 | Screen | Amateur today | Change |
 |---|---|---|
-| Home | Emoji detective over the title, violet | Key art of the group (`art_home`), sunset hero, navy; title larger; entrance motion |
+| Home | Emoji detective over the title, violet | Key art of the group (`art_home`), sunset hero, navy; entrance motion |
 | Welcome dialog | Emoji icon | `art_home` crop as its icon |
 | Players | Letter circles | Illustrated avatars per seat; ring in the brand colour |
 | Game setup | Emoji mode tiles, violet selection | Mode badges (`mode_*`), sunset selection border; brand Start button |
@@ -61,8 +61,8 @@ Measured with WCAG contrast, every text pair ≥ 4.5:1.
 | Pack picker | Emoji tiles, violet ticks | Illustrated tiles (art on a soft round glow), brand selection, turquoise tick |
 | Packs list / editor / share / import | Emoji rows | Pack art as the row's leading image; empty state with `art_packs_empty` |
 | Settings and About | Core sheet | Takes the new palette through the app's `LilloStyle` only |
-| Pass the phone (curtain) | Violet slab, 🤫 emoji | Navy curtain with `art_hush`, player name larger |
-| Reveal card | Dark box, small emoji | Big card: role portrait on a role-coloured radial backdrop, role line and word on a navy panel below; flip-in entrance (respects "Remove animations") |
+| Pass the phone (curtain) | Violet slab, 🤫 emoji | Navy curtain with `art_hush` |
+| Reveal card | Dark box, small emoji | Big card: role portrait on a role-coloured radial backdrop, role line and word on a navy panel below; the card turns face up as the curtain passes the peek line, and the portrait pops (both respect "Remove animations"); with large text or a short screen the portrait sits beside the text |
 | Countdown | Plain text | Sunset stage, bigger number with a pop |
 | Debate / timer / time up | Emoji | `art_debate`, `art_timeup` |
 | Drawing | Already custom | New palette; player avatars |

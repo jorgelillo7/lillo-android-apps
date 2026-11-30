@@ -126,7 +126,8 @@ private data class NeonLook(
 
 val NeonLight = LilloStyle(
     lightColorScheme(
-        primary = Neon.Brand,
+        // Text-safe tones: Material draws dialog and sheet buttons in primary; fills use LilloPalette.brand.
+        primary = NeonLook.Light.brandText,
         onPrimary = Color.White,
         secondary = Color(0xFF00806B),
         onSecondary = Color.White,
@@ -154,8 +155,8 @@ val NeonLight = LilloStyle(
 
 val NeonDark = LilloStyle(
     darkColorScheme(
-        primary = Neon.Brand,
-        onPrimary = Color.White,
+        primary = NeonLook.Dark.brandText,
+        onPrimary = Neon.OnFill,
         secondary = Neon.Turquoise,
         onSecondary = Neon.OnFill,
         tertiary = Neon.Pink,

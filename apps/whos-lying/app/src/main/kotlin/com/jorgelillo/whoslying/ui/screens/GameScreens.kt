@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -111,8 +113,9 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
             // Clipped so the lifted curtain never covers the header.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val height = constraints.maxHeight.toFloat()
-                // Short screens (landscape phones, handhelds like the AYN Thor): smaller curtain content so it all fits.
-                val compact = maxHeight < 560.dp
+                // Short screens (landscape phones, handhelds like the AYN Thor) and large text: the portrait goes
+                // beside the text, so the word always fits. The full card is a 220dp portrait plus ~340dp of text at 1x.
+                val compact = maxHeight < 220.dp + 340.dp * LocalDensity.current.fontScale
                 Box(Modifier.fillMaxSize().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
                     SecretCard(card, compact, revealed = peeked)
                 }
@@ -224,10 +227,20 @@ internal fun SecretCard(card: Card, compact: Boolean, revealed: Boolean = true) 
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
         label = "portrait"
     )
+    // The card turns face up as the curtain passes the peek line: edge-on (90°) until then.
+    val flip by animateFloatAsState(
+        if (revealed || !animate) 0f else 90f,
+        tween(durationMillis = 420),
+        label = "flip"
+    )
     val shape = MaterialTheme.shapes.extraLarge
     Column(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                rotationY = flip
+                cameraDistance = 16 * density
+            }
             .clip(shape)
             .background(Neon.Night)
             .border(3.dp, accent, shape),
