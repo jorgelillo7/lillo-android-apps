@@ -18,7 +18,7 @@ snap $D/kid_jump.png $D/sprites/kid_jump.png --height 40
 snap $D/kid_states_sheet.png $D/sprites/kid_fall.png --scale 11 --frame 1
 snap $D/kid_states_sheet.png $D/sprites/kid_land.png --scale 11 --frame 2
 snap $D/kid_states_sheet.png $D/sprites/kid_stumble.png --scale 11 --columns 690,1076
-snap $D/kid_states_sheet.png $D/sprites/kid_caught.png --scale 11 --columns 1076,1376
+snap $D/kid_caught.png $D/sprites/kid_caught.png --height 44
 "$PY" apps/slipper/tools/art/snap_sprite.py $D/slipper.png $D/sprites/slipper.png --height 15 --flip --min-island 2 | tail -1
 
 # Furniture: about 0.275 world units per pixel, like the characters
@@ -33,7 +33,15 @@ for spec in window:39 frame:26 clock:22 shelf:22 plant:35 cabinet:24 lamp:24; do
   snap $D/decor_sheet.png "$D/sprites/${spec%%:*}.png" --height "${spec##*:}" --frame $i
   i=$((i + 1))
 done
-snap $D/croqueta_sheet.png $D/sprites/croqueta.png --height 16 --frame 1
+
+# Prizes, and the croqueta lying down to fit its hit box
+snap $D/prizes_sheet.png $D/sprites/tupper.png --height 12 --frame 1
+"$PY" apps/slipper/tools/art/snap_sprite.py $D/prizes_sheet.png $D/sprites/remote.png --height 13 --frame 2 \
+  --min-island 1 --dark-share 60 | tail -1
+"$PY" apps/slipper/tools/art/snap_sprite.py $D/prizes_sheet.png $D/sprites/tv.png --height 17 --frame 3 \
+  --min-island 1 --dark-share 20 | tail -1
+snap $D/prizes_sheet.png $D/sprites/croqueta_gold.png --height 10 --frame 4
+snap $D/prizes_sheet.png $D/sprites/croqueta.png --height 10 --frame 5
 
 
 "$PY" apps/slipper/tools/art/build_sprites.py

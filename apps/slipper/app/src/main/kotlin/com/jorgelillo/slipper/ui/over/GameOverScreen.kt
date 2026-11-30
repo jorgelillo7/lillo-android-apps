@@ -43,7 +43,7 @@ import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.theme.Kitchen
 
-/** The end of every run: she has caught up with him, slipper raised. */
+/** The end of every run: she has caught him, slipper tucked under her arm. */
 private val CaughtWorld = World(
     seed = 0,
     time = 30.0,
@@ -52,7 +52,7 @@ private val CaughtWorld = World(
     chunks = (0 until 5).map { Chunk(it, 40.0 + it * 50, 90.0 + it * 50, Room.KITCHEN) },
     furniture = listOf(Furniture(FurnitureKind.CHAIR, 118.0)),
     nextThrow = 30.1,
-    caught = false
+    caught = true
 )
 
 /** What a finished run brings to the result screen. */

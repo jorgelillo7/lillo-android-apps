@@ -665,14 +665,29 @@ private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprite
     }
     drawRect(floorColor, Offset(left, cam.floor), Size(width, size.height - cam.floor))
     drawRect(k.floorEdge, Offset(left, cam.floor), Size(width, cam.unit * 1.2f))
-    // Floor tiles in rows, offset like real ones: the floor reads as a floor, not a slab.
+    // Floor tiles in rows, offset like real ones, each with a lit top edge and a shaded bottom
+    // one: chunky pixel tiles rather than a slab.
     val rowH = cam.unit * 4
+    val edge = cam.unit * 0.5f
     var row = 0
     var top = cam.floor + cam.unit * 1.2f
     while (top < size.height) {
+        drawRect(Color.White.copy(alpha = 0.14f), Offset(left, top), Size(width, edge))
+        drawRect(Color.Black.copy(alpha = 0.10f), Offset(left, top + rowH - edge * 1.5f), Size(width, edge))
         var x = floor(chunk.start / 12) * 12 + if (row % 2 == 0) 0.0 else 6.0
         while (x < chunk.end) {
-            drawRect(k.plank, Offset(cam.x(x), top), Size(cam.unit * 0.5f, rowH))
+            drawRect(k.plank, Offset(cam.x(x), top), Size(edge, rowH))
+            drawRect(
+                Color.White.copy(alpha = 0.12f),
+                Offset(cam.x(x) + edge, top + edge),
+                Size(edge, rowH - edge * 2.5f)
+            )
+            // A glint on each tile's top left corner.
+            drawRect(
+                Color.White.copy(alpha = 0.22f),
+                Offset(cam.x(x) + edge * 2.5f, top + edge * 1.5f),
+                Size(edge * 2, edge)
+            )
             x += 12
         }
         drawRect(k.plank, Offset(left, top + rowH - cam.unit * 0.25f), Size(width, cam.unit * 0.5f))

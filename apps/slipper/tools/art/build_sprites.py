@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import string
 from collections import Counter
 from pathlib import Path
 
@@ -34,18 +35,21 @@ SCENERY = [
     "chair", "stool", "table", "sofa", "window", "frame", "clock", "shelf", "plant", "cabinet", "lamp",
     "croqueta",
 ]
+PRIZES = ["tupper", "remote", "tv", "croqueta_gold"]
 GROUPS = {
     "characters": {name: f"{name}.png" for name in CHARACTERS},
     "scenery": {name: f"{name}.png" for name in SCENERY},
+    "prizes": {name: f"{name}.png" for name in PRIZES},
 }
 
+ART_TAG = "# art pass"
 OUTLINE = (0x2B, 0x1D, 0x1D)
 # The slipper's colour keys, repainted per skin in PixelArt.kt; SHINE is the fourth one.
 RED, RED_SHADOW, STRAP, SHINE = (0xE5, 0x46, 0x5A), (0xB0, 0x2E, 0x44), (0xF7, 0xBE, 0x3C), (0xF5, 0x9A, 0xA6)
 CROQUETA, CROQUETA_SHADOW = (0xD6, 0x8C, 0x32), (0xA8, 0x64, 0x1E)
 # The window's sky, repainted per look (PixelArt.kt).
 SKY = (0x9F, 0xD3, 0xF0)
-PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW, SKY}
+PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW, SKY, (0xD8, 0x3A, 0x48), (0xF4, 0xEF, 0xE6)}
 WHITE = (0xFC, 0xFC, 0xFC)
 
 # Hand fixes after snapping: sprite name -> [(x, y, colour or None)]
@@ -97,6 +101,31 @@ def sky_key(c):
     return SKY if b > 180 and b > r + 30 and g > 150 else c
 
 
+CLOTH_RED, CLOTH_WHITE, CLOTH_SHADE = (0xD8, 0x3A, 0x48), (0xF4, 0xEF, 0xE6), (0xE0, 0xC8, 0xC0)
+
+
+def checked_cloth(grid):
+    """The tablecloth as clean 3-pixel checks (the snapped draft is noise at this size): every
+    inner pixel of the rows that are mostly cloth, the lowest of them a shaded hem; legs untouched."""
+
+    def is_cloth(c):
+        return c is not None and luminance(c) >= 70 and ((c[0] > 150 and c[1] < 140) or min(c) > 190)
+
+    cloth_rows = [
+        y for y, row in enumerate(grid)
+        if sum(map(is_cloth, row)) * 10 >= 4 * max(1, sum(c is not None for c in row))
+    ]
+    bottom = max(cloth_rows)
+    out = [row[:] for row in grid]
+    for y in range(min(cloth_rows), bottom + 1):
+        for x, c in enumerate(grid[y]):
+            if c is None or c == OUTLINE or luminance(c) < 45:
+                continue
+            hem = y == bottom
+            out[y][x] = CLOTH_SHADE if hem and (x // 3) % 2 else CLOTH_RED if (x // 3 + y // 3) % 2 else CLOTH_WHITE
+    return out
+
+
 def load_frames(files: dict[str, str]) -> dict[str, list[list[tuple | None]]]:
     frames = {}
     for name, file in files.items():
@@ -110,6 +139,8 @@ def load_frames(files: dict[str, str]) -> dict[str, list[list[tuple | None]]]:
             grid[y][x] = c
         if name == "slipper":
             grid = [[None if c is None else slipper_key(c) for c in row] for row in grid]
+        if name == "table":
+            grid = checked_cloth(grid)
         if name == "window":
             grid = [[None if c is None else sky_key(c) for c in row] for row in grid]
         frames[name] = grid
@@ -167,13 +198,14 @@ def write(frames, mapping) -> None:
     text = SPRITES_TXT.read_text(encoding="utf-8")
     palette = read_palette(text)
     used = set(palette.values()) | {"."}
-    pool = iter(c for c in "0123456789abeijklnopuxyzIJZ@$%&*+=?!" if c not in used)
+    keys = string.digits + string.ascii_letters + "@$%&*+=?!<>^~;:,_-|/()[]{}"
+    pool = iter(c for c in keys if c not in used)
     new_lines = []
     for colour in sorted(set(mapping.values())):
         if colour not in palette:
             key = next(pool)
             palette[colour] = key
-            new_lines.append(f"{key} {'%02X%02X%02X' % colour}   # characters")
+            new_lines.append(f"{key} {'%02X%02X%02X' % colour}   {ART_TAG}")
     if new_lines:
         head, rest = text.split("\nend", 1)
         text = head + "\n" + "\n".join(new_lines) + "\nend" + rest
@@ -182,7 +214,18 @@ def write(frames, mapping) -> None:
         block = f"sprite {name}\n{rows}\nend"
         pattern = re.compile(rf"^sprite {re.escape(name)}\n.*?^end$", re.S | re.M)
         text = pattern.sub(lambda _: block, text, count=1) if pattern.search(text) else text + f"\n{block}\n"
-    SPRITES_TXT.write_text(text, encoding="utf-8")
+    SPRITES_TXT.write_text(drop_unused(text), encoding="utf-8")
+
+
+def drop_unused(text: str) -> str:
+    """Removes palette lines this script added that no sprite uses any more."""
+    head, body = text.split("\nend", 1)
+    used = {ch for block in re.findall(r"^sprite .*?\n(.*?)^end$", body, re.S | re.M) for ch in block}
+    kept = [
+        line for line in head.split("\n")
+        if not (line.endswith(ART_TAG) or line.endswith("# characters")) or line.split()[0] in used
+    ]
+    return "\n".join(kept) + "\nend" + body
 
 
 def strip(frames, mapping, scale: int = 8) -> Image.Image:
