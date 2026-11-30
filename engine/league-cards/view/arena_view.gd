@@ -891,7 +891,7 @@ func _rally(view: Array, share: Array, side: int, me: int) -> void:
 			LilloBurst.spawn(world, node.position + Vector3(0, 0.4, 0), Palette.GOLD, 1.4)
 			_play(node, "celebrate", 0.6)
 	if not skipping:
-		callout.emit("¡ARENGA!" if side == me else "¡ARENGA RIVAL!")
+		callout.emit("¡VAMOS!" if side == me else "¡EL RIVAL APRIETA!")
 		sound.emit("cheer", 1.2)
 	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
 

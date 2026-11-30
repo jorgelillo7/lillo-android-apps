@@ -76,7 +76,7 @@ a squad of one type SHALL beat a squad of the type it counters most of the time.
 SHALL sit out. Stars SHALL have their role's ability (wall, ram, double, saves). The same squads
 and seed SHALL give the same log; the view SHALL only replay it. Mixes of bought players SHALL give
 the whole squad a synergy (two wingers and a forward, two defenders and two forwards, one of each
-field type); one type alone SHALL give none. Each side SHALL have one rally an asalto (¡ARENGA!):
+field type); one type alone SHALL give none. Each side SHALL have one rally an asalto (¡VAMOS!):
 its standing players heal and hit harder for two turns; a rival calls it when its team falls
 behind, the player when they tap it, and the asalto SHALL then be played again from the same seed,
 the turns before the rally unchanged, and settled once.

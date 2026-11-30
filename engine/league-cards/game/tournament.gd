@@ -39,7 +39,7 @@ var recorded := []
 var news := []
 var boost := 0.0
 var missed := []
-## When the player calls the rally in his own duels: C.RALLY_NEVER until he taps ¡ARENGA!
+## When the player calls the rally in his own duels: C.RALLY_NEVER until he taps ¡VAMOS!
 ## (rally()), C.RALLY_AUTO for the demo and the balance tools.
 var player_rally := C.RALLY_NEVER
 ## The player's last asalto before it was settled, so rally() can play it again: the duel, its
@@ -387,7 +387,7 @@ func _settle(d: Dictionary, k: int, squads: Array, rallies: Array) -> Dictionary
 		"winner": d["winner"], "side": side, "earned": earned[side] if side >= 0 else 0}
 
 
-## The player calls ¡ARENGA! at turn `tick` of the asalto just fought: it is played again from the
+## The player calls ¡VAMOS! at turn `tick` of the asalto just fought: it is played again from the
 ## same seed with the rally (the turns before it come out the same) and settled anew. The fresh
 ## {result, hearts, done, winner, side, earned}, or {} when there is nothing to play again.
 func rally(tick: int) -> Dictionary:

@@ -810,7 +810,7 @@ func _fight() -> void:
 		_duel_over(rival, won, stage)
 
 
-## ×2, ¡ARENGA! (once, while the asalto is on: it replays from the next turn with the rally and
+## ×2, ¡VAMOS! (once, while the asalto is on: it replays from the next turn with the rally and
 ## updates `report`) and SALTAR.
 func _fight_controls(report: Dictionary) -> Control:
 	var row := HBoxContainer.new()
@@ -826,7 +826,7 @@ func _fight_controls(report: Dictionary) -> Control:
 	var fast := UI.button("×2", Palette.SECONDARY, func() -> void: arena.speed = 2.0 if arena.speed == 1.0 else 1.0, UI.BUTTON, 70)
 	fast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fast)
-	var rally := LilloTheme.button("¡ARENGA!", func() -> void: pass, UI.BUTTON_MAIN, 70)
+	var rally := LilloTheme.button("¡VAMOS!", func() -> void: pass, UI.BUTTON_MAIN, 70)
 	rally.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rally.size_flags_stretch_ratio = 1.6
 	rally.pressed.connect(func() -> void:

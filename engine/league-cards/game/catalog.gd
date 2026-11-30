@@ -36,7 +36,7 @@ const SYNERGIES := [
 	{"id": "once", "name": "Equipo completo", "need": {DEF: 1, FWD: 1, WNG: 1}, "atk": 0.06, "hp": 0.06,
 		"rule": "Un defensa, un delantero y un extremo fichados: +6% a todo"},
 ]
-## The rally (¡ARENGA!), once a side per asalto: every player standing gets back RALLY_HEAL of his
+## The rally (¡VAMOS!), once a side per asalto: every player standing gets back RALLY_HEAL of his
 ## toughness and hits RALLY_ATK harder for RALLY_TICKS turns. A rival calls it the first turn its
 ## team's share falls below RALLY_SHARE.
 const RALLY_HEAL := 0.3
