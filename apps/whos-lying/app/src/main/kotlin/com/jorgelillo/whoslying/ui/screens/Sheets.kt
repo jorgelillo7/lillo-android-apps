@@ -1,6 +1,7 @@
 package com.jorgelillo.whoslying.ui.screens
 
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,8 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,21 +92,21 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
         Text(stringResource(R.string.modes_intro), color = Neon.Muted)
         listOf(
             ModeGuide(
-                "🕵️",
+                R.drawable.mode_original,
                 R.string.mode_original,
                 R.string.modes_original_who,
                 R.string.modes_original_win,
                 R.string.modes_original_tip
             ),
             ModeGuide(
-                "🎭",
+                R.drawable.mode_mysterious,
                 R.string.mode_mysterious,
                 R.string.modes_mysterious_who,
                 R.string.modes_mysterious_win,
                 R.string.modes_mysterious_tip
             ),
             ModeGuide(
-                "🌀",
+                R.drawable.mode_chaos,
                 R.string.mode_chaos,
                 R.string.modes_chaos_who,
                 R.string.modes_chaos_win,
@@ -111,12 +114,16 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
             )
         ).forEach { mode ->
             Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
-                Text(
-                    "${mode.emoji}  " + stringResource(mode.title),
-                    color = Neon.AmberText,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Illustration(mode.art, 44.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(mode.title),
+                        color = Neon.AmberText,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 listOf(
                     R.string.modes_who_gets to mode.who,
                     R.string.modes_how_win to mode.win,
@@ -152,7 +159,7 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
 }
 
 private class ModeGuide(
-    val emoji: String,
+    @param:DrawableRes val art: Int,
     @param:StringRes val title: Int,
     @param:StringRes val who: Int,
     @param:StringRes val win: Int,

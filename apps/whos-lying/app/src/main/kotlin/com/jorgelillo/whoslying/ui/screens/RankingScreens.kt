@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Match
@@ -196,7 +197,7 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
             ) {
                 val short = isShortScreen()
                 val winnerBlock = @Composable {
-                    Text("🏆", fontSize = if (short) 32.sp else 44.sp)
+                    Illustration(R.drawable.art_podium, if (short) 64.dp else 140.dp, Modifier.entrance())
                     if (leaders.size == 1) {
                         val winner = leaders.single()
                         Row(

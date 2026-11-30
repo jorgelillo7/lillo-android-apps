@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -14,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -136,6 +138,32 @@ class RoundScreensScreenshotTest {
             }
         }
     }
+
+    /** One full-size card, as a tall phone shows it under the curtain. */
+    private fun secretCard(name: String, card: Card) = shot(name) {
+        NightStage {
+            Box(
+                Modifier.fillMaxSize().background(Neon.RevealBackdrop).padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                SecretCard(card, compact = false)
+            }
+        }
+    }
+
+    @Test fun secretCardCivilian() = secretCard("secret_card_civilian", Card("Bea", Role.CIVILIAN, "Beach", null, true))
+
+    @Test fun secretCardImpostor() = secretCard("secret_card_impostor", Card("Ana", Role.IMPOSTOR, null, "Pool", true))
+
+    @Test fun secretCardJournalist() = secretCard(
+        "secret_card_journalist",
+        Card("Dani", Role.JOURNALIST, null, null, true)
+    )
+
+    @Test fun secretCardMysterious() = secretCard(
+        "secret_card_mysterious",
+        Card("Eva", Role.IMPOSTOR, "Pool", null, false)
+    )
 
     @Test fun secretCardsPortrait() = secretCards("secret_cards")
 
@@ -372,6 +400,15 @@ class RoundScreensScreenshotTest {
         Box(Modifier.background(Neon.Card).padding(24.dp)) { ColorWheel(Color(0xFF2F6BFF), onChange = {}) }
     }
 
+    /** The packs list before the group has made one: the invitation to make or import one. */
+    @Test fun packsList() = shot("packs_list") {
+        PacksScreen(WordPacks.builtIn("en"), emptyList(), onEdit = {}, onCopy = {}, onImport = {}, onBack = {})
+    }
+
+    @Test fun packsListLight() = shot("packs_list", dark = false) {
+        PacksScreen(WordPacks.builtIn("en"), emptyList(), onEdit = {}, onCopy = {}, onImport = {}, onBack = {})
+    }
+
     /** Choosing packs: every pack ticked, with "clear all" and the long-press hint. */
     private fun packPicker(name: String, dark: Boolean = true) = shot(name, dark) {
         PackPickerScreen(WordPacks.builtIn("en"), selected = emptySet(), onNewPack = {}, onDone = {})
@@ -407,8 +444,8 @@ class RoundScreensScreenshotTest {
         compose.setContent { LilloTheme(NeonDark) { ModesSheet(onDismiss = {}) } }
         compose.onNodeWithTag("modes_sheet").assertIsDisplayed()
         // Opened expanded: the first mode's guide is on screen without dragging the sheet up.
-        compose.onNodeWithText("🕵️  Original").assertIsDisplayed()
-        listOf("🎭  Mysterious", "🌀  Chaos").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("Original").assertIsDisplayed()
+        listOf("Mysterious", "Chaos").forEach { compose.onNodeWithText(it).assertExists() }
     }
 
     @Test fun packPickerPortrait() = packPicker("pack_picker")

@@ -55,6 +55,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
@@ -177,8 +178,8 @@ private fun PackTile(pack: WordPack, checked: Boolean, onClick: () -> Unit, onLo
     Box(
         Modifier
             .clip(MaterialTheme.shapes.large)
-            .background(if (checked) Neon.Violet.copy(alpha = 0.25f) else Neon.Card)
-            .border(2.dp, if (checked) Neon.Violet else Color.Transparent, MaterialTheme.shapes.large)
+            .background(if (checked) Neon.CardHigh else Neon.Card)
+            .border(3.dp, if (checked) Neon.Brand else Color.Transparent, MaterialTheme.shapes.large)
             .combinedClickable(
                 onLongClickLabel = stringResource(R.string.pick_packs_only),
                 onLongClick = onLongClick,
@@ -187,10 +188,10 @@ private fun PackTile(pack: WordPack, checked: Boolean, onClick: () -> Unit, onLo
             .testTag("pack_${pack.id}")
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 10.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp, start = 10.dp, end = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(pack.emoji, fontSize = 44.sp)
+            PackArt(pack, 92.dp)
             Text(
                 pack.name,
                 fontWeight = FontWeight.Bold,
@@ -248,7 +249,18 @@ internal fun PacksScreen(
         readable = true
     ) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (custom.isNotEmpty()) {
+            if (custom.isEmpty()) {
+                item(key = "own_empty") {
+                    Row(
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Card).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Illustration(R.drawable.art_packs_empty, 88.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.packs_own_empty), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            } else {
                 item { SectionTitle(stringResource(R.string.packs_custom)) }
                 items(custom, key = { it.id }) { PackRow(it, onClick = { onEdit(it.id) }, onShare = { sharing = it }) }
             }
@@ -283,6 +295,22 @@ internal fun PacksScreen(
     }
 }
 
+/** A pack's illustration on a warm glow; the group's own packs show their emoji. */
+@Composable
+internal fun PackArt(pack: WordPack, size: Dp) {
+    val art = Art.pack(pack)
+    Box(
+        Modifier.size(size).background(glow(Neon.Brand), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (art != null) {
+            Illustration(art, size)
+        } else {
+            Text(pack.emoji, fontSize = (size.value * 0.5f).sp)
+        }
+    }
+}
+
 @Composable
 private fun SectionTitle(text: String) =
     LilloSectionTitle(text, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
@@ -301,7 +329,7 @@ private fun PackRow(pack: WordPack, onClick: (() -> Unit)?, onShare: (() -> Unit
             .testTag("pack_${pack.id}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(pack.emoji, style = MaterialTheme.typography.headlineSmall)
+        PackArt(pack, 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(pack.name, fontWeight = FontWeight.Bold)

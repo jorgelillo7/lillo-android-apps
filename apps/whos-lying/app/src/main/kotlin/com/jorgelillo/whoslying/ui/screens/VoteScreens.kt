@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Card
@@ -103,7 +104,7 @@ internal fun VotingScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 // Short screens keep only the question, so the players stay visible.
                 if (!short) {
-                    Emoji("🗳️", size = 56)
+                    Illustration(R.drawable.art_vote, 96.dp, Modifier.entrance())
                     Text(
                         stringResource(R.string.voting_title),
                         color = Color.White,
@@ -231,7 +232,7 @@ internal fun ExposeScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 if (count > 0) {
-                    Emoji("👀", size = 110)
+                    Illustration(R.drawable.art_expose, 180.dp, Modifier.entrance())
                     Text(
                         stringResource(R.string.expose_in) + " " + (3 downTo count).joinToString(", ") + "…",
                         color = Color.White,
@@ -251,28 +252,25 @@ internal fun ExposeScreen(
 
 @Composable
 private fun ColumnScope.EliminatedCard(card: Card, game: Game, guessResult: Boolean?, onGuess: (String) -> Unit) {
-    val (emoji, title, body) = when (card.role) {
-        Role.CIVILIAN -> Triple(
-            "😇",
+    val (title, body) = when (card.role) {
+        Role.CIVILIAN -> Pair(
             stringResource(R.string.out_was_civilian, card.player),
             stringResource(R.string.out_civilian_desc)
         )
 
-        Role.IMPOSTOR -> Triple(
-            "🕵️",
+        Role.IMPOSTOR -> Pair(
             stringResource(R.string.out_was_impostor, card.player),
             stringResource(R.string.out_impostor_desc)
         )
 
-        Role.JOURNALIST -> Triple(
-            "📰",
+        Role.JOURNALIST -> Pair(
             stringResource(R.string.out_was_journalist, card.player),
             stringResource(R.string.guess_desc)
         )
     }
     val short = isShortScreen()
     val header = @Composable {
-        Emoji(emoji, size = if (short) 56 else 100)
+        Illustration(Art.role(card.role), if (short) 96.dp else 200.dp, Modifier.entrance())
         Text(
             title,
             color = Color.White,

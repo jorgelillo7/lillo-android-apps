@@ -304,4 +304,5 @@
     <string name="setup_more">%1$s: más</string>
     <string name="home_continue">Seguir partida</string>
     <string name="home_new_match">Nueva partida</string>
+    <string name="packs_own_empty">Aquí salen vuestros paquetes: haced uno con las bromas del grupo o importad el que os pase un amigo.</string>
 </resources>

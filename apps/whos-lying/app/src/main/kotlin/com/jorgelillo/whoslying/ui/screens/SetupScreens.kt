@@ -66,6 +66,7 @@ import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSettingRow
 import com.jorgelillo.core.designsystem.LilloSummaryHero
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.GameMode
@@ -123,8 +124,12 @@ internal fun HomeScreen(
             GroupSummary(summary)
         } else {
             Spacer(Modifier.weight(1f))
-            Emoji("🕵️", size = if (summary != null) 80 else 110, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(16.dp))
+            Illustration(
+                R.drawable.art_home,
+                if (summary != null) 150.dp else 240.dp,
+                Modifier.align(Alignment.CenterHorizontally).entrance()
+            )
+            Spacer(Modifier.height(12.dp))
             Text(
                 stringResource(R.string.home_title),
                 style = MaterialTheme.typography.displayMedium,
@@ -538,26 +543,30 @@ private fun timerLabel(seconds: Int): String = if (seconds == 0) {
 @Composable
 private fun ModePicker(selected: GameMode, onPick: (GameMode) -> Unit, onInfo: () -> Unit) {
     val modes = listOf(
-        Triple(GameMode.ORIGINAL, "🕵️", R.string.mode_original to R.string.mode_original_desc),
-        Triple(GameMode.MYSTERIOUS, "🎭", R.string.mode_mysterious to R.string.mode_mysterious_desc),
-        Triple(GameMode.CHAOS, "🌀", R.string.mode_chaos to R.string.mode_chaos_desc)
+        Triple(GameMode.ORIGINAL, R.drawable.mode_original, R.string.mode_original to R.string.mode_original_desc),
+        Triple(
+            GameMode.MYSTERIOUS,
+            R.drawable.mode_mysterious,
+            R.string.mode_mysterious to R.string.mode_mysterious_desc
+        ),
+        Triple(GameMode.CHAOS, R.drawable.mode_chaos, R.string.mode_chaos to R.string.mode_chaos_desc)
     )
     Column {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            modes.forEach { (mode, emoji, texts) ->
+            modes.forEach { (mode, art, texts) ->
                 val isSelected = mode == selected
                 Column(
                     Modifier
                         .weight(1f)
                         .clip(MaterialTheme.shapes.large)
                         .background(if (isSelected) Neon.CardHigh else Neon.Card)
-                        .border(2.dp, if (isSelected) Neon.Violet else Color.Transparent, MaterialTheme.shapes.large)
+                        .border(3.dp, if (isSelected) Neon.Brand else Color.Transparent, MaterialTheme.shapes.large)
                         .selectable(isSelected, role = Role.RadioButton) { onPick(mode) }
                         .padding(vertical = 14.dp, horizontal = 6.dp)
                         .testTag("mode_${mode.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(emoji, style = MaterialTheme.typography.headlineMedium)
+                    Illustration(art, 56.dp)
                     Text(
                         stringResource(texts.first),
                         fontWeight = FontWeight.Bold,
@@ -715,6 +724,6 @@ private fun NeonSwitch(checked: Boolean, tag: String, onChange: (Boolean) -> Uni
         checked = checked,
         onCheckedChange = onChange,
         modifier = Modifier.testTag(tag),
-        colors = SwitchDefaults.colors(checkedTrackColor = Neon.Violet, checkedThumbColor = Color.White)
+        colors = SwitchDefaults.colors(checkedTrackColor = Neon.Brand, checkedThumbColor = Color.White)
     )
 }
