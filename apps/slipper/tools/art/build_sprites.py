@@ -38,7 +38,8 @@ FRAMES = {
 OUTLINE = (0x2B, 0x1D, 0x1D)
 # The slipper's colour keys, repainted per skin in PixelArt.kt; SHINE is the fourth one.
 RED, RED_SHADOW, STRAP, SHINE = (0xE5, 0x46, 0x5A), (0xB0, 0x2E, 0x44), (0xF7, 0xBE, 0x3C), (0xF5, 0x9A, 0xA6)
-PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE}
+CROQUETA, CROQUETA_SHADOW = (0xD6, 0x8C, 0x32), (0xA8, 0x64, 0x1E)
+PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW}
 WHITE = (0xFC, 0xFC, 0xFC)
 
 # Hand fixes after snapping: sprite name -> [(x, y, colour or None)]
@@ -95,9 +96,18 @@ def reduce(frames, colors: int) -> dict[tuple, tuple]:
     counts = Counter(c for g in frames.values() for row in g for c in row if c is not None)
     centres = dict(counts)
     for c in counts:
-        if c not in PROTECTED and luminance(c) < 30:  # near-black line work is the outline
-            centres[OUTLINE] = centres.get(OUTLINE, 0) + centres.pop(c)
-    mapping = {c: (c if c in centres else OUTLINE) for c in counts}
+        if c in PROTECTED:
+            continue
+        near = min(PROTECTED, key=lambda p: dist2(p, c))
+        if luminance(c) < 30:  # near-black line work is the outline
+            near = OUTLINE
+        elif dist2(near, c) > 32 * 32:
+            continue
+        centres[near] = centres.get(near, 0) + centres.pop(c)
+    mapping = {c: c for c in counts}
+    for c in counts:
+        if c not in centres:
+            mapping[c] = OUTLINE if luminance(c) < 30 else min(PROTECTED, key=lambda p: dist2(p, c))
     while len(centres) > colors:
         best = None
         keys = list(centres)
