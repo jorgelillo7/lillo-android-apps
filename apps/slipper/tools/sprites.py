@@ -25,3 +25,18 @@ def load(path):
         elif section:
             rows.append(line.strip())
     return sprites
+
+
+def load_palette(path):
+    """The palette of sprites.txt as a list of (r, g, b) tuples."""
+    colours, inside = [], False
+    for raw in open(path, encoding="utf-8"):
+        line = raw.split("#", 1)[0].strip()
+        if line == "palette":
+            inside = True
+        elif inside and line == "end":
+            break
+        elif inside and line:
+            hexa = line.split()[1]
+            colours.append(tuple(int(hexa[i : i + 2], 16) for i in (0, 2, 4)))
+    return colours
