@@ -99,6 +99,14 @@ bracket, whoever they are.
 
 - **The shop:** five cards before every asalto. Basic units are unlimited. A reroll costs 2 M, then
   one more each time in the same shop.
+- **Card kinds** (from 2.0.4; before, a shop of five single players of four types read the same
+  every time):
+  - a single player of a type, at its price;
+  - a pair of one type, 2 M less than two singles, a step towards a fusion;
+  - a promesa: a canterano for 2 M who plays as a bought player from the asalto after the one he
+    joins for, and stays over a plain canterano when the squad is full;
+  - a star, as before.
+  Keepers come single, and no card shows twice in a shop. Each bought player drops onto the pitch.
 - **Selling** gives half of what a unit cost back, and a canterano takes its place.
 - **Shields:** 5 M raise a star's clause by 10.
 - **Clausulazos:**

@@ -35,9 +35,9 @@ sleep 10
 shot who
 at 0.29 0.40 4        # rubenTodoONada
 shot home
-at 0.50 0.33 4        # TORNEO
+at 0.50 0.449 4       # TORNEO
 shot draw
-at 0.50 0.425 5       # AL MERCADO
+at 0.50 0.319 5       # AL MERCADO
 shot shop
 at 0.76 0.93 25       # ¡A LA ARENA!: the asalto plays, then the next shop opens
 shot asalto_1

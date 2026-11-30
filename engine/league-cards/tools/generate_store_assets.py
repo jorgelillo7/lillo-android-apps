@@ -22,10 +22,10 @@ LOCALES = {
         "title": "¿Quién llora esta jornada?",
         "tagline": "El Gran Llorón · Tu liga, en un torneo · Sin anuncios",
         "headlines": {
-            "01-shop": ("Ficha, fusiona", "y clausula a tus amigos"),
+            "01-shop": ("Cartas, parejas y promesas", "ficha, fusiona y clausula"),
             "02-clash": ("Choque en el campo", "defensa › delantero › extremo"),
             "03-draw": ("Repesca y final del llanto:", "el que más pierde, llora"),
-            "04-who": ("Elige tu silla", "cada mánager con su poder"),
+            "04-who": ("Tu liga, con su cara", "cada mánager con su poder"),
             "05-home": ("De Tercera a Champions", "la dificultad se adapta sola"),
             "06-clash": ("Cada equipo, sus colores", "y cada mánager, su poder"),
         },
@@ -34,10 +34,10 @@ LOCALES = {
         "title": "¿Quién llora esta jornada?",
         "tagline": "El Gran Llorón · Your league, one tournament · No ads",
         "headlines": {
-            "01-shop": ("Sign, fuse", "and buy out your friends"),
+            "01-shop": ("Cards, pairs and prospects", "sign, fuse and buy out"),
             "02-clash": ("Clash on the pitch", "defender › forward › winger"),
             "03-draw": ("A repechage and a crying final:", "whoever loses most, weeps"),
-            "04-who": ("Pick your seat", "each manager with a power"),
+            "04-who": ("Your league, with faces", "each manager with a power"),
             "05-home": ("From Tercera to Champions", "it gets harder as you win"),
             "06-clash": ("Every team in its colours", "every manager with a power"),
         },
@@ -56,4 +56,4 @@ STYLE = Style(
 
 if __name__ == "__main__":
     # Different shots for 7" and 10" tablets: Play's web page shows both sets in one carousel.
-    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings", split_tablets=True)
+    build(ROOT, STYLE, LOCALES, ROOT / "play" / "src" / "main" / "play" / "listings")

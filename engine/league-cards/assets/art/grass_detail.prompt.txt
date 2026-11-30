@@ -1,0 +1,7 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: False (green)
+
+A seamless tileable texture, viewed straight from above, of a football pitch's grass in the polished cartoon style of top casual mobile game ads: a soft medium green (#4caf50) base with a subtle hand-painted pattern of small lighter and darker grass tufts and gentle noise, evenly spread, low contrast, no lines, no markings, no shadows, no objects. The left edge must continue into the right edge and the top into the bottom.
+
+Turned into grass_detail.png: grey, 512 px, centred on 225 with contrast x1.6, multiplied over the pitch colours (view/arena_view.gd _grass).

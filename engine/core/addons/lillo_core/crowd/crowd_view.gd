@@ -29,12 +29,17 @@ func show_at(origin: Vector3, offsets: PackedVector3Array, facing_back := false)
 	multimesh.visible_instance_count = shown
 
 
-## Places members at absolute positions, each scaled by `scales[i]` when given.
-func show_points(points: PackedVector3Array, scales := PackedFloat32Array()) -> void:
+## Places members at absolute positions, each scaled by `scales[i]` and turned `yaws[i]` radians
+## about the vertical when given.
+func show_points(points: PackedVector3Array, scales := PackedFloat32Array(), yaws := PackedFloat32Array()) -> void:
 	var shown := mini(points.size(), multimesh.instance_count)
 	for i in shown:
-		var basis := Basis.IDENTITY
-		if i < scales.size():
-			basis = basis.scaled(Vector3.ONE * scales[i])
-		multimesh.set_instance_transform(i, Transform3D(basis, points[i]))
+		var scale := scales[i] if i < scales.size() else 1.0
+		var yaw := yaws[i] if i < yaws.size() else 0.0
+		multimesh.set_instance_transform(i, placement(points[i], scale, yaw))
 	multimesh.visible_instance_count = shown
+
+
+## A member at `point`, `scale` times its size, turned `yaw` radians from facing -z.
+static func placement(point: Vector3, scale := 1.0, yaw := 0.0) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), point)

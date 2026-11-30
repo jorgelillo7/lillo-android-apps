@@ -63,6 +63,26 @@ SHALL be stable for its seed and bounded.
   `test_a_big_crowd_never_spills_off_the_track`, `test_members_do_not_overlap`,
   `test_scatter_is_stable_and_bounded`
 
+### Requirement: A drawn crowd places and turns each member
+
+A crowd SHALL draw each member at its point, scaled by its own scale and turned about the
+vertical by its own yaw from facing -z; a member with neither SHALL stand unturned at its size.
+
+#### Scenario: placing members
+- **WHEN** a member is placed at (1, 1, 1) with scale 2 and a quarter turn **THEN** it faces -x, is twice as tall and stands at its point; with no scale or yaw its basis is the identity
+- *Verifies:* `test_a_member_turns_to_its_yaw_and_keeps_its_scale`
+
+### Requirement: Cartoon outlines and impact bursts
+
+An outlined material SHALL be the same material with a rim pass of the given colour and pixel
+width behind it. An impact burst SHALL stand where it was asked, flash once, spray its stars once
+and free itself when done.
+
+#### Scenario: cartoon effects
+- **WHEN** a material is outlined in black at 0.05 **THEN** the same material comes back with a next pass carrying that colour and width
+- **WHEN** a burst is spawned at (1, 2, 3) **THEN** it stands there with one flash and a one-shot spray of stars, and it is gone once its time is up
+- *Verifies:* `test_an_outlined_material_draws_its_rim_as_a_next_pass`, `test_a_burst_flashes_sprays_stars_and_frees_itself`
+
 ### Requirement: The About card links the privacy policy
 
 An About card given a privacy policy SHALL show a link named for it (opening its address in

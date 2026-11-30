@@ -33,7 +33,10 @@ Nobody is out after one duel, and el Gran Llorón is whoever lost most.
 ### Requirement: The shop, fusion, selling and clauses
 
 Before every asalto the player SHALL get five cards; basic units SHALL be unlimited and each
-star SHALL exist once in the league. Three alike of level 1 SHALL fuse into one of level 2, with
+star SHALL exist once in the league. No card SHALL show twice in one shop. Besides single players
+and stars, a shop SHALL offer pairs (two of one type for less than two singles) and promesas (a
+cheap canterano who SHALL play as a bought player from the asalto after the one he joins for, and
+SHALL stay over a plain canterano when the squad is full); keepers SHALL come single. Three alike of level 1 SHALL fuse into one of level 2, with
 canteranos filling the freed places, and the squad SHALL be stronger after. Selling SHALL give
 half back and leave a canterano. A shield SHALL raise a star's clause. A buyout SHALL pay the
 clause and move the star at once; its money SHALL reach the victim at their next shop. In the
@@ -50,7 +53,13 @@ reroll in a shop SHALL cost one more; interest SHALL be capped.
 - **WHEN** a unit is sold **THEN** half its cost comes back and a canterano takes its place
 - **WHEN** a star is injured **THEN** it cannot be bought out
 - **WHEN** a full squad takes a new unit **THEN** a canterano of its biggest type leaves, so the front line stays
+- **WHEN** a shop is drawn **THEN** no card shows twice, keepers come single, and over many shops singles, pairs and promesas all turn up
+- **WHEN** a pair of defenders is bought **THEN** two level-1 defenders join for less than two singles, and a third defender fuses them
+- **WHEN** a promesa joins a full squad **THEN** a plain canterano leaves instead, he plays as a canterano until the next shop opens and then as a bought player; he can be sold
 - *Verifies:* `test_three_alike_fuse_and_canteranos_fill_the_gap`,
+  `test_a_shop_never_shows_the_same_card_twice`,
+  `test_a_pair_brings_two_for_less_and_can_complete_a_fusion`,
+  `test_a_promesa_is_cheap_and_plays_as_bought_from_his_second_asalto`, `test_a_promesa_can_be_sold`,
   `test_a_fusion_makes_the_squad_stronger`, `test_each_star_exists_once_in_the_league`,
   `test_a_buyout_pays_the_clause_and_the_money_arrives_next_shop`,
   `test_a_debuting_star_plays_at_half_without_its_ability`, `test_the_canterano_in_the_gap_steps_up`,

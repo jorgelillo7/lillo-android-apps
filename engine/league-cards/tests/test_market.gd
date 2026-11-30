@@ -117,3 +117,57 @@ func test_a_full_squad_drops_a_canterano_of_its_biggest_type_first() -> void:
 	var shape := Market.counts(m["squad"])
 	assert_eq(shape[C.DEF], 2, "the front line stays")
 	assert_eq(m["squad"].size(), C.SQUAD_MAX)
+
+
+func test_a_pair_brings_two_for_less_and_can_complete_a_fusion() -> void:
+	var m := Market.new_manager("a", 100)
+	var pool := Market.new_pool()
+	var pair := {"type": C.DEF, "star": "", "kind": C.PAIR}
+	assert_eq(Market.price(pair), 2 * C.COST[C.DEF] - C.PAIR_DISCOUNT)
+	Market.buy(m, pair, pool)
+	assert_eq(m["squad"].filter(func(u): return u["type"] == C.DEF and u["level"] == 1).size(), 2)
+	assert_eq(m["money"], 100 - Market.price(pair))
+	var result := Market.buy(m, _card(C.DEF), pool)
+	assert_eq(result["fused"], [2])
+	assert_eq(m["squad"].size(), C.SQUAD_MAX)
+
+
+func test_a_promesa_is_cheap_and_plays_as_bought_from_his_second_asalto() -> void:
+	var m := Market.new_manager("a", 10)
+	var pool := Market.new_pool()
+	var kid := {"type": C.FWD, "star": "", "kind": C.PROSPECT}
+	assert_eq(Market.price(kid), C.PROSPECT_COST)
+	Market.buy(m, kid, pool)
+	var prospects: Array = m["squad"].filter(func(u): return u.get("prospect", false))
+	assert_eq(prospects.size(), 1, "a full squad drops a plain canterano, not the promesa")
+	assert_eq(prospects[0]["level"], 0)
+	assert_eq(Market.promote(m, pool), [C.FWD])
+	assert_eq(m["squad"].filter(func(u): return u.get("prospect", false)).size(), 0)
+	assert_eq(m["squad"].filter(func(u): return u["type"] == C.FWD and u["level"] == 1).size(), 1)
+	assert_eq(m["squad"].size(), C.SQUAD_MAX)
+
+
+func test_a_promesa_can_be_sold() -> void:
+	var m := Market.new_manager("a", 10)
+	var pool := Market.new_pool()
+	Market.buy(m, {"type": C.WNG, "star": "", "kind": C.PROSPECT}, pool)
+	var index: int = m["squad"].find(m["squad"].filter(func(u): return u.get("prospect", false))[0])
+	assert_eq(Market.sell(m, index, pool), int(C.PROSPECT_COST * C.SELL_SHARE))
+	assert_false(m["squad"][index].get("prospect", false))
+
+
+func test_a_shop_never_shows_the_same_card_twice() -> void:
+	var rng := RandomNumberGenerator.new()
+	var kinds := {}
+	for seed in 300:
+		rng.seed = seed
+		var shop := Market.draw_shop(Market.new_pool(), rng)
+		var seen := {}
+		for card in shop:
+			var key := "%s/%s/%s" % [card["type"], card["star"], Market.kind(card)]
+			assert_false(seen.has(key), "shop %d repeats %s" % [seed, key])
+			seen[key] = true
+			kinds[Market.kind(card)] = true
+			if card["type"] == C.GK:
+				assert_eq(Market.kind(card), C.SINGLE, "keepers come single")
+	assert_eq(kinds.size(), 3, "singles, pairs and promesas all turn up")

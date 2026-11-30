@@ -62,21 +62,26 @@ func show_at(origin: Vector3, offsets: PackedVector3Array, facing_back := false)
 		views[p].show_at(Vector3.ZERO, buckets[p], facing_back)
 
 
-## Members at absolute positions, each scaled by `scales[i]` when given.
-func show_points(points: PackedVector3Array, scales := PackedFloat32Array()) -> void:
+## Members at absolute positions, each scaled by `scales[i]` and turned `yaws[i]` radians when given.
+## Call it every frame for the members to step through their poses.
+func show_points(points: PackedVector3Array, scales := PackedFloat32Array(), yaws := PackedFloat32Array()) -> void:
 	var views := poses()
 	var buckets := _buckets(views.size())
 	var bucket_scales: Array[PackedFloat32Array] = []
+	var bucket_yaws: Array[PackedFloat32Array] = []
 	for p in views.size():
 		bucket_scales.append(PackedFloat32Array())
+		bucket_yaws.append(PackedFloat32Array())
 	var tick := int(_time * fps)
 	for i in mini(points.size(), _capacity):
 		var p := (i + tick) % views.size()
 		buckets[p].append(points[i])
 		if i < scales.size():
 			bucket_scales[p].append(scales[i])
+		if i < yaws.size():
+			bucket_yaws[p].append(yaws[i])
 	for p in views.size():
-		views[p].show_points(buckets[p], bucket_scales[p])
+		views[p].show_points(buckets[p], bucket_scales[p], bucket_yaws[p])
 
 
 func _buckets(count: int) -> Array[PackedVector3Array]:

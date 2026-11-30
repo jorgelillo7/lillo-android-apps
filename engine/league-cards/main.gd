@@ -13,6 +13,7 @@ const Chronicle := preload("res://game/chronicle.gd")
 const Palette := preload("res://game/palette.gd")
 const ArenaView := preload("res://view/arena_view.gd")
 const UI := preload("res://view/ui.gd")
+const ShopCard := preload("res://view/shop_card.gd")
 
 const SAVE_KEY := "progress"
 ## What a buyout does to the coming asalto, said on its banner (C.DEBUT_FORM, C.STEP_UP).
@@ -98,14 +99,26 @@ func _home() -> void:
 	_clear()
 	arena.show_squads([[], []])
 	var column := UI.card(hud, 120)
+	var art := "res://assets/art/keyart.png"
+	if ResourceLoader.exists(art):
+		var hero := TextureRect.new()
+		hero.texture = load(art)
+		hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hero.custom_minimum_size = Vector2(0, 300)
+		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(hero)
+		LilloFx.pop_in(hero)
 	column.add_child(UI.label("EL GRAN LLORÓN", true, UI.TITLE_XL, Palette.GOLD))
 	var me := C.real(p["identity"])
 	column.add_child(UI.label("%s · %s" % [me.get("name", "Tú") if p["identity"] != C.GUEST else "Tú",
 		me.get("house", "")], false, UI.TEXT, Color.WHITE))
-	column.add_child(UI.label(_power_text(p["identity"]), false, UI.TEXT, Palette.GOLD))
 	column.add_child(UI.label("División: %s" % Progress.division(p), true, UI.TITLE_M, Palette.GOLD))
-	column.add_child(UI.label("Títulos %d · Grandes Llorones %d · Finales ganadas a %d de 7" % [p["titles"],
-		p["llorones"], Progress.final_trophies(p)], false, UI.TEXT, Color.WHITE))
+	column.add_child(_chips([
+		["★ " + C.power(p["identity"])["name"], C.power(p["identity"])["name"].to_upper(), _power_lines(p["identity"])],
+		["PALMARÉS · %d títulos" % p["titles"], "TU PALMARÉS",
+			"Títulos: %d\nGrandes Llorones: %d\nFinales ganadas a %d de los 7" % [p["titles"], p["llorones"], Progress.final_trophies(p)]],
+	]))
 	var nemesis := Progress.nemesis(p)
 	if not nemesis.is_empty():
 		column.add_child(UI.label("%s te ha eliminado %d %s. Revancha." % [C.real(nemesis["id"])["name"],
@@ -115,7 +128,7 @@ func _home() -> void:
 	var official := not Progress.played_jornada(p, week, p["identity"])
 	var jornada_text := "JORNADA %d · la misma para todos" % (week % 100) if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
 	if not p["tutorial_done"]:
-		jornada_text = "JORNADA %d · antes juega un torneo" % (week % 100)
+		jornada_text = "JORNADA %d · se abre tras tu primer torneo" % (week % 100)
 	column.add_child(UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"]))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -152,6 +165,12 @@ func _pick_identity() -> void:
 			_save()
 			_home(), 19, 112)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var face := "res://assets/avatars/%s.png" % id
+		if ResourceLoader.exists(face):
+			b.icon = load(face)
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 76)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		grid.add_child(b)
 	column.add_child(grid)
 
@@ -205,22 +224,26 @@ func _draw_ceremony() -> void:
 	arena.show_squads([t.managers[t.me]["squad"], t.managers[rival]["squad"]], _kits())
 	var column := UI.card(hud, 140)
 	column.add_child(UI.label(t.stage_name(), true, UI.TITLE_L, Palette.GOLD))
-	for d in t.duels:
-		var mine: bool = d["ids"].has(t.me)
-		var text := "%s  vs  %s" % [t.info(d["ids"][0])["name"], t.info(d["ids"][1])["name"]]
-		if d["bracket"] == Tournament.REPESCA:
-			text = "repesca · " + text
-		column.add_child(UI.label(text, mine, 30 if mine else 22, Palette.GOLD if mine else Color.WHITE))
+	column.add_child(_versus(t.me, rival))
+	# The rest in one glance: the details wait behind small buttons.
 	var info := t.info(rival)
-	column.add_child(UI.label("%s · %s\n%s" % [info["house"], C.TOC[info["toc"]]["name"], C.TOC[info["toc"]]["rule"]],
-		false, UI.TEXT, Palette.MUTED))
-	column.add_child(UI.label(_power_text(rival), false, UI.TEXT_S, Palette.GOLD))
+	var toc: Dictionary = C.TOC[info["toc"]]
+	var duels := []
+	for d in t.duels:
+		var text := "%s  vs  %s" % [t.info(d["ids"][0])["name"], t.info(d["ids"][1])["name"]]
+		duels.append(("repesca · " if d["bracket"] == Tournament.REPESCA else "") + text)
+	var chips := _chips([
+		[toc["name"], toc["name"].to_upper(), "%s (%s)\n%s" % [info["name"], info["house"], toc["rule"]]],
+		["★ " + C.power(rival)["name"], C.power(rival)["name"].to_upper(), _power_lines(rival)],
+		["CUADRO", t.stage_name(), "\n".join(duels)],
+	])
+	column.add_child(chips)
 	var d := t.player_duel()
 	if d["coin"] != "":
-		column.add_child(UI.label("La moneda de Rubén: ¡%s!" % d["coin"].to_upper(), true, UI.TITLE_M, Palette.GOLD))
+		column.add_child(UI.label("Moneda de Rubén: ¡%s!" % d["coin"].to_upper(), true, UI.TITLE_S, Palette.GOLD))
 	var said := t.line(rival, "draw")
 	if said != "":
-		column.add_child(UI.label("%s: \"%s\"" % [info["name"], said], false, UI.TEXT, Palette.GOLD))
+		column.add_child(UI.label("\"%s\"" % said, false, UI.TEXT_S, Palette.MUTED))
 	var go := func() -> void:
 		_clear()
 		_open_asalto()
@@ -229,6 +252,73 @@ func _draw_ceremony() -> void:
 		await get_tree().create_timer(1.2).timeout
 		if is_instance_valid(column):
 			go.call()
+
+
+## The two faces of a duel side by side with a VS between them, each name under its face,
+## popping in one after the other.
+func _versus(left: String, right: String) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	var sides := [left, "", right]
+	for k in sides.size():
+		var part: Control
+		if sides[k] == "":
+			part = UI.label("VS", true, UI.TITLE_XL, Palette.GOLD, true, false)
+		else:
+			var face := VBoxContainer.new()
+			face.custom_minimum_size = Vector2(190, 0)
+			face.add_theme_constant_override("separation", 2)
+			var avatar := UI.avatar(sides[k], 116)
+			if avatar:
+				avatar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				face.add_child(avatar)
+			face.add_child(UI.label(t.info(sides[k])["name"], true, UI.TITLE_S, Palette.GOLD if sides[k] == t.me else Color.WHITE, true, false))
+			part = face
+		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(part)
+		LilloFx.pop_in(part, 0.15 * k)
+	return row
+
+
+## Small buttons in a centred row, each [label, popup title, popup text]: the details of a screen
+## a tap away instead of in paragraphs.
+func _chips(items: Array) -> Control:
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	for item in items:
+		var chip := UI.button(item[0], Palette.SECONDARY, func() -> void: _popup(item[1], item[2]), UI.TEXT_S, 50)
+		chip.custom_minimum_size.x = 0
+		row.add_child(chip)
+	return row
+
+
+## A card over the screen with `title` and `text`, closed with a tap anywhere.
+func _popup(title: String, text: String) -> void:
+	var blocker := ColorRect.new()
+	blocker.color = Color(0, 0, 0, 0.6)
+	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(blocker)
+	blocker.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			blocker.queue_free())
+	var column := UI.card(blocker, 360)
+	column.add_child(UI.label(title, true, UI.TITLE_L, Palette.GOLD))
+	column.add_child(UI.label(text, false, UI.TEXT, Color.WHITE))
+	column.add_child(UI.button("VALE", Palette.SECONDARY, blocker.queue_free, UI.BUTTON, 64))
+	LilloFx.pop_in(column)
+
+
+## A seat's power for a popup: what goes for it and, when there is one, what goes against it.
+func _power_lines(id: String) -> String:
+	var power := C.power(id)
+	var text: String = "A favor: %s." % power["good"]
+	if power["bad"] != "":
+		text += "\n\nEn contra: %s." % power["bad"]
+	return text
 
 
 func _open_asalto() -> void:
@@ -292,8 +382,32 @@ func _said(id: String, moment: String) -> String:
 	return text if text != "" else t.line("reporter", moment)
 
 
-func _show_lines() -> void:
-	arena.show_squads([t.managers[t.me]["squad"], t.managers[t.rival_id()]["squad"]], _kits())
+## Both line-ups on the pitch; `before`, the player's squad before a buy, makes the newcomers drop in.
+func _show_lines(before := []) -> void:
+	var squad: Array = t.managers[t.me]["squad"]
+	arena.show_squads([squad, t.managers[t.rival_id()]["squad"]], _kits(), _arrivals(before, squad))
+
+
+## Indices of `after` with no matching player in `before` (same type, level, star and promesa).
+static func _arrivals(before: Array, after: Array) -> Array:
+	if before.is_empty():
+		return []
+	var left := before.duplicate()
+	var out := []
+	for i in after.size():
+		var u: Dictionary = after[i]
+		var found := -1
+		for k in left.size():
+			var b: Dictionary = left[k]
+			if b["type"] == u["type"] and b["level"] == u["level"] and b["star"] == u["star"] \
+					and b.get("prospect", false) == u.get("prospect", false):
+				found = k
+				break
+		if found < 0:
+			out.append(i)
+		else:
+			left.remove_at(found)
+	return out
 
 
 func _build_top() -> void:
@@ -338,16 +452,28 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
 	plate.add_child(column)
-	column.add_child(UI.label(info["name"], true, UI.TITLE_M, Color.WHITE))
+	var face := HBoxContainer.new()
+	face.alignment = BoxContainer.ALIGNMENT_CENTER
+	face.add_theme_constant_override("separation", 6)
+	column.add_child(face)
+	var avatar := UI.avatar(id, 52)
+	if avatar:
+		avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		face.add_child(avatar)
+	# One line beside the face: a size down so the longest nickname still fits half the screen.
+	var name := UI.label(info["name"], true, UI.TITLE_M - 4 if avatar else UI.TITLE_M, Color.WHITE, true, avatar == null)
+	face.add_child(name)
 	column.add_child(UI.label(info["house"] + (" · " + toc if toc != "" else ""), false, UI.TEXT_S, Color.WHITE))
 	column.add_child(UI.label("★ " + C.power(id)["name"], false, UI.TEXT_S, Palette.GOLD))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 	for i in C.HEARTS:
-		var heart := UI.Heart.new()
-		heart.full = i < hearts
-		heart.custom_minimum_size = Vector2(36, 32)
+		var heart: Control = UI.art_icon("heart" if i < hearts else "heart-lost", 34)
+		if heart == null:
+			heart = UI.Heart.new()
+			heart.full = i < hearts
+			heart.custom_minimum_size = Vector2(36, 32)
 		row.add_child(heart)
 	var shape := Market.counts(squad)
 	var chips := HBoxContainer.new()
@@ -416,8 +542,14 @@ func _build_shop() -> void:
 	box.add_child(cards)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
-	var money := UI.label("CAJA\n%d M" % me["money"], true, UI.TITLE_M, Palette.GOLD, true, false)
+	var money := VBoxContainer.new()
 	money.custom_minimum_size = Vector2(112, 0)
+	money.alignment = BoxContainer.ALIGNMENT_CENTER
+	money.add_theme_constant_override("separation", -4)
+	var coin := UI.art_icon("coin", 40)
+	if coin:
+		money.add_child(coin)
+	money.add_child(UI.label("%d M" % me["money"] if coin else "CAJA\n%d M" % me["money"], true, UI.TITLE_M, Palette.GOLD, true, false))
 	actions.add_child(money)
 	var sell := UI.button("VENDER", Palette.SECONDARY, _sell_panel, UI.BUTTON, 80)
 	sell.custom_minimum_size.x = 112
@@ -438,7 +570,8 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 	var type: String = card["type"]
 	var cost := Market.price(card)
 	var star: bool = card["star"] != ""
-	var fill: Color = Palette.GOLD.darkened(0.15) if star else Palette.TYPE[type]
+	var kind := Market.kind(card)
+	var fill: Color = Palette.GOLD.darkened(0.25) if star else Palette.TYPE[type]
 	var affordable: bool = me["money"] >= cost and Market.available(t.pool, card)
 	var better_keeper := false
 	if type == C.GK:
@@ -446,49 +579,42 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 			if u["type"] == C.GK and Market.power(u) >= Market.power(Market.unit_for(card)):
 				better_keeper = true
 	affordable = affordable and not better_keeper
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 156)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for state in ["normal", "hover", "focus", "disabled"]:
-		button.add_theme_stylebox_override(state, LilloTheme.box(fill, fill.darkened(0.45), false, 16))
-	button.add_theme_stylebox_override("pressed", LilloTheme.box(fill, fill.darkened(0.45), true, 16))
-	button.disabled = not affordable
-	if not affordable:
-		button.modulate = Color(0.55, 0.55, 0.6)
-	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.offset_left = 4
-	column.offset_right = -4
-	column.offset_top = 6
-	column.offset_bottom = -6
-	column.add_theme_constant_override("separation", 0)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if star:
-		column.add_child(UI.label(card["star"], true, UI.TITLE_S, Color.WHITE))
-		column.add_child(UI.label("%s\n%s" % [UI.TYPE_SHORT[type], UI.ABILITY_NAME[type]], false, UI.TEXT_S, Color.WHITE))
-	else:
-		column.add_child(UI.label(UI.TYPE_SHORT[type], true, UI.TITLE_M, Color.WHITE))
-		column.add_child(UI.label(UI.TYPE_ROLE[type], false, UI.TEXT_S, Color.WHITE))
-	var tags := []
+	var view_size := get_viewport().get_visible_rect().size
+	# Sideways the pitch has little height to spare: a shorter card.
+	var wide := view_size.x > view_size.y
+	var title: String = card["star"] if star else UI.TYPE_NAME[type]
+	var subtitle: String = UI.ABILITY_NAME[type] if star else UI.CARD_ROLE[type]
+	var badge := "★★★" if star else ""
+	if not star and kind == C.PAIR:
+		badge = "×2"
+		subtitle = "pareja −%d M" % C.PAIR_DISCOUNT
+	elif not star and kind == C.PROSPECT:
+		badge = "PROMESA"
+		subtitle = "crece en 1 asalto"
+	var ribbons := []
 	var same: int = me["squad"].filter(func(u): return u["star"] == "" and u["type"] == type and u["level"] == 1).size()
-	if not star and same == 2:
-		tags.append("¡FUSIÓN!")
+	var adds := Market.adds(card)
+	if adds > 0 and same + adds >= 3:
+		ribbons.append(["¡FUSIÓN!", Palette.GOLD])
 	if type == answer:
-		tags.append("CONTRA")
+		ribbons.append(["CONTRA", Palette.COUNTER])
 	if better_keeper:
-		tags.append("YA TIENES\nMEJOR")
-	var tag := UI.label("\n".join(tags), true, UI.TITLE_S, Color.WHITE)
-	tag.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	column.add_child(tag)
-	column.add_child(UI.label("%d M" % cost, true, UI.TITLE_M, Palette.GOLD))
-	button.add_child(column)
+		ribbons.append(["YA TIENES MEJOR", Palette.SECONDARY])
+	var count := 2 if kind == C.PAIR and not star else 1
+	var prospect: bool = kind == C.PROSPECT and not star
+	var picture: Control = ShopCard.drawn(card["star"] if star else type, count, prospect)
+	if picture == null:
+		picture = arena.portrait(type, star, count, prospect, Vector2i(120, 140))
+	picture.custom_minimum_size = Vector2.ZERO
+	var button := ShopCard.build({"fill": fill, "title": title, "subtitle": subtitle, "cost": cost, "badge": badge,
+		"ribbons": ribbons, "foil": star, "enabled": affordable, "wide": wide}, picture)
 	button.pressed.connect(func() -> void:
+		var before: Array = me["squad"].duplicate(true)
 		var result := t.buy(index)
 		if result.is_empty():
 			return
 		audio.play("fusion" if not result["fused"].is_empty() else "buy")
-		_show_lines()
+		_show_lines(before)
 		_build_top()
 		if not result["fused"].is_empty():
 			LilloFx.toast(hud, "¡FUSIÓN! %s de nivel 2" % UI.TYPE_NAME[type].to_lower(), Palette.GOLD, Palette.INK, 1.4)
@@ -510,10 +636,13 @@ func _sell_panel() -> void:
 	var any := false
 	for i in me["squad"].size():
 		var u: Dictionary = me["squad"][i]
-		if u["level"] == 0:
+		var prospect: bool = u.get("prospect", false)
+		if u["level"] == 0 and not prospect:
 			continue
 		any = true
 		var name: String = u["star"] if u["star"] != "" else "%s nivel %d" % [UI.TYPE_NAME[u["type"]].to_lower(), u["level"]]
+		if prospect:
+			name = "promesa %s" % UI.TYPE_NAME[u["type"]].to_lower()
 		column.add_child(UI.button("%s · +%d M" % [name, int(u["paid"] * C.SELL_SHARE)], Palette.TYPE[u["type"]], func() -> void:
 			t.sell(i)
 			_show_lines()
@@ -557,8 +686,15 @@ func _tip_text(rival_id: String, answer: String) -> String:
 func _tip(text: String) -> Control:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", LilloTheme.box(Palette.CREAM, Palette.REPORTER, false, 16))
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var avatar := UI.avatar("reporter", 44)
+	if avatar:
+		row.add_child(avatar)
 	var l := UI.label("EL CRONISTA · " + text, false, UI.TEXT_S, Palette.INK, false)
-	box.add_child(l)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(l)
 	return box
 
 

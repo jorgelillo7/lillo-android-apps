@@ -18,3 +18,12 @@ func test_a_team_material_carries_its_texture_and_colour() -> void:
 	var material := LilloMaterials.team(texture, Color.ORANGE)
 	assert_eq(material.get_shader_parameter("team"), Color.ORANGE)
 	assert_eq(material.get_shader_parameter("albedo_texture"), texture)
+
+
+func test_an_outlined_material_draws_its_rim_as_a_next_pass() -> void:
+	var own := StandardMaterial3D.new()
+	var out := LilloMaterials.outlined(own, Color.BLACK, 0.05)
+	assert_same(out, own, "the same material comes back")
+	var rim: ShaderMaterial = own.next_pass
+	assert_eq(rim.get_shader_parameter("colour"), Color.BLACK)
+	assert_almost_eq(rim.get_shader_parameter("width"), 0.05, 0.0001)
