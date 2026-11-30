@@ -21,7 +21,7 @@ and a current one as the same run.
 #### Scenario: the link
 - **WHEN** a challenge of seed 123456789 and score 1240 is linked **THEN** the link has the prefix and reads back equal from "¿Me ganas? <link>"; "no link here" reads as nothing
 - **WHEN** a link made for version 1 is read **THEN** its version is 1 and it is not the same run; a current one is
-- **WHEN** a link is made now **THEN** its decoded payload contains `"v":2` (the current `VERSION`)
+- **WHEN** a link is made now **THEN** its decoded payload contains the current `VERSION` as `"v"` (the current `VERSION`)
 - **WHEN** the app imports a challenge text **THEN** the challenge is set and its seed is the next one until dismissed, after which the previous seed returns
 - **WHEN** it imports text without a challenge **THEN** the invalid-link flag is set until dismissed
 - **WHEN** a challenge link is made for seed 5 and score 321 **THEN** it reads back as that challenge

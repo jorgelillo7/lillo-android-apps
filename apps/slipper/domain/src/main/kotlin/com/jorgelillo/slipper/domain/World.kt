@@ -55,7 +55,10 @@ enum class PowerKind {
     SANDWICH,
 
     /** Roller skates: a few seconds faster, crashing through furniture. */
-    SKATES
+    SKATES,
+
+    /** The tupper: for a few seconds, croquetas near him are eaten (and do not anger her). */
+    TUPPER
 }
 
 data class PowerUp(val kind: PowerKind, val x: Double, val y: Double) {
@@ -88,8 +91,18 @@ data class Kid(
 /** Something that just happened, for the drawing (pop-ups, shake, crumbs) and the sounds. */
 enum class EventKind { JUMP, CROQUETA, NEAR_MISS, HIT, STUMBLE, BLOCKED, POWER, CRASH, CAUGHT }
 
-/** [at] run time; [x], [y] where it happened (world units); [value] points, when it scored. */
-data class GameEvent(val at: Double, val kind: EventKind, val x: Double, val y: Double, val value: Int = 0)
+/**
+ * [at] run time; [x], [y] where it happened (world units); [value] points when it scored, or the
+ * [PowerKind] ordinal for a power-up; [far] for a croqueta the tupper pulled in from a distance.
+ */
+data class GameEvent(
+    val at: Double,
+    val kind: EventKind,
+    val x: Double,
+    val y: Double,
+    val value: Int = 0,
+    val far: Boolean = false
+)
 
 /** The whole run at one moment. Immutable: [Engine.step] returns the next one. */
 data class World(
@@ -117,6 +130,10 @@ data class World(
     val shield: Boolean = false,
     /** Seconds of skates left. */
     val skates: Double = 0.0,
+    /** Seconds of tupper left. */
+    val tupper: Double = 0.0,
+    /** Croquetas that angered her: those eaten while the tupper was open do not count. */
+    val angerEaten: Int = 0,
     val nextThrow: Double = GameConfig.FIRST_THROW,
     /** What she throws next: the warning shows it before it comes. */
     val nextKind: SlipperKind = SlipperKind.LOW,
@@ -129,8 +146,8 @@ data class World(
 
     val score: Int get() = (distance * GameConfig.POINTS_PER_UNIT).toInt() + bonus
 
-    /** 0 at the start; each croqueta eaten adds [GameConfig.ANGER_PER_CROQUETA]. */
-    val anger: Double get() = eaten * GameConfig.ANGER_PER_CROQUETA
+    /** 0 at the start; each croqueta that angers her adds [GameConfig.ANGER_PER_CROQUETA]. */
+    val anger: Double get() = angerEaten * GameConfig.ANGER_PER_CROQUETA
 
     val kidBox: Box get() = Box(distance, kid.y, GameConfig.KID_W, GameConfig.KID_H)
 

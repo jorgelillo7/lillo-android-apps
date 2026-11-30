@@ -68,6 +68,29 @@ of a calm run.
   `theCatWalksTowardsTheKidAndTripsHim`,
   `sheWindsUpBeforeEachThrowAndTheNextKindIsKnown`, `laterSomeThrowsComeInPairs`
 
+### Requirement: The tupper eats croquetas for later without angering her
+
+A tupper power-up SHALL, for `TUPPER_TIME` (6 s), eat every croqueta inside a
+`TUPPER_REACH_W` × `TUPPER_REACH_H` box centred on the kid: they score and count as eaten,
+but they SHALL NOT raise the grandma's anger (`angerEaten`). A chunk SHALL carry a power-up at
+`POWER_SHARE`, split sandwich 35%, skates 30% and tupper 35%. While a timed power-up is
+active the HUD SHALL show a bar that drains with its time.
+
+Anger measures croquetas she saw taken from her plate; the tupper is the player's way to
+collect without paying for it.
+
+#### Scenario: the tupper
+- **WHEN** the tupper is open and a croqueta floats above the kid's head **THEN** it is eaten and scores, and without the tupper it is not
+- **WHEN** croquetas are eaten with the tupper open **THEN** they count as eaten but `angerEaten` and `anger` stay 0; eaten by hand they raise it by `ANGER_PER_CROQUETA`
+- **WHEN** a croqueta is 13 units ahead or 12 behind **THEN** it is eaten; 19 ahead, or 17 high, it is not (the box is 28 × 20 around the kid)
+- **WHEN** 6.1 s pass **THEN** the tupper is spent and a croqueta overhead is not eaten
+- **WHEN** a tupper is picked up **THEN** its time is `TUPPER_TIME`
+- **WHEN** power-ups are built over many seeds **THEN** about `POWER_SHARE` of the chunks carry one, split by the shares above
+- *Verifies:* `withTheTupperOpenCroquetasAroundHimAreEatenAndScore`,
+  `theTupperDoesNotMakeHerAngrier`, `theTupperReachIsA28By20BoxAroundTheKid`,
+  `theTupperRunsOutAfterItsTime`, `pickingUpTheTupperOpensItForItsTime`,
+  `aChunkGetsAPowerUpAtThePowerShareAndTheKindsAreSplitSandwichSkatesTupper`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

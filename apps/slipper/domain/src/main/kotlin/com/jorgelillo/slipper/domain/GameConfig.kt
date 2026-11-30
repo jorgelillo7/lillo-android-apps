@@ -10,7 +10,7 @@ object GameConfig {
      * Bumped whenever a change alters runs (numbers here, the house, the rules): a challenge link
      * made with another version would replay a different run.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Fixed simulation step: the same inputs give the same run on every phone (challenge links). */
     const val STEP = 1.0 / 120
@@ -93,9 +93,18 @@ object GameConfig {
     const val POWER_H = 4.0
     const val POWER_Y = 9.0
     const val POWERS_FROM_CHUNK = 4
-    const val POWER_SHARE = 0.14
+    const val POWER_SHARE = 0.18
     const val SKATES_TIME = 4.0
     const val SKATES_SPEED = 1.35
+
+    /** Which power-up a chunk gets: the sandwich and the skates take these shares, the tupper the rest. */
+    const val SANDWICH_SHARE = 0.35
+    const val SKATES_SHARE = 0.30
+
+    /** The tupper ("for later"): croquetas inside this box around the kid fly to him, and do not anger her. */
+    const val TUPPER_TIME = 6.0
+    const val TUPPER_REACH_W = 28.0
+    const val TUPPER_REACH_H = 20.0
 
     // The house, built ahead of the kid in chunks; how far ahead and behind it is kept.
     const val BUILD_AHEAD = 140.0

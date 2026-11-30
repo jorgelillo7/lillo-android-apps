@@ -109,7 +109,12 @@ object House {
         // A power-up now and then, floating over the start of the chunk: a jump to get it.
         val powerRng = Streams.random(seed, Streams.POWERS, index)
         if (index >= GameConfig.POWERS_FROM_CHUNK && powerRng.nextDouble() < GameConfig.POWER_SHARE) {
-            val kind = if (powerRng.nextBoolean()) PowerKind.SANDWICH else PowerKind.SKATES
+            val roll = powerRng.nextDouble()
+            val kind = when {
+                roll < GameConfig.SANDWICH_SHARE -> PowerKind.SANDWICH
+                roll < GameConfig.SANDWICH_SHARE + GameConfig.SKATES_SHARE -> PowerKind.SKATES
+                else -> PowerKind.TUPPER
+            }
             powerUps.add(PowerUp(kind, start + 4, GameConfig.POWER_Y))
         }
         return Built(Chunk(index, start, start + length, room(index)), furniture, croquetas, cats, powerUps)

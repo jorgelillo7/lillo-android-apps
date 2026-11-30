@@ -128,7 +128,7 @@ class EngineTest {
     @Test
     fun angerMakesHerRunHarder() {
         val calm = run(bare(gap = 20.0), 5.0)
-        val angry = run(bare(gap = 20.0).copy(eaten = 20), 5.0)
+        val angry = run(bare(gap = 20.0).copy(eaten = 20, angerEaten = 20), 5.0)
         assertTrue(angry.gap < calm.gap)
     }
 
@@ -173,7 +173,7 @@ class EngineTest {
     @Test
     fun eatingCroquetasNeverMovesTheNextThrow() {
         val calm = run(bare().copy(nextThrow = C.FIRST_THROW), 3.0)
-        val angry = run(bare().copy(nextThrow = C.FIRST_THROW, eaten = 10), 3.0)
+        val angry = run(bare().copy(nextThrow = C.FIRST_THROW, eaten = 10, angerEaten = 10), 3.0)
         assertEquals(calm.throws, angry.throws)
         assertEquals(calm.nextThrow, angry.nextThrow)
     }

@@ -72,8 +72,15 @@ internal class SceneLabels(
     val blocked: String,
     val sandwich: String,
     val skates: String,
+    val tupper: String,
     val crash: String
-)
+) {
+    fun power(kind: PowerKind): String = when (kind) {
+        PowerKind.SANDWICH -> sandwich
+        PowerKind.SKATES -> skates
+        PowerKind.TUPPER -> tupper
+    }
+}
 
 /** The camera: world units → canvas pixels. */
 private class Camera(val unit: Float, val left: Double, val floor: Float) {
@@ -114,7 +121,7 @@ internal fun GameScene(
             drawGrandma(k, world, cam, sprites)
             drawKid(k, world, cam, sprites)
             drawSlippers(world, cam, sprites, skin)
-            drawEffects(k, world, cam, text, labels)
+            drawEffects(k, world, cam, text, labels, sprites)
         }
         drawWarning(k, world, cam, sprites, skin)
     }
@@ -132,6 +139,8 @@ private fun shake(w: World): Pair<Float, Float> {
 }
 
 private val FurnitureKind.sprite: String get() = name.lowercase()
+
+private val PowerKind.sprite: String get() = name.lowercase()
 
 /** Furniture (knocked over on skates), toys, croquetas and power-ups bobbing, the cat. */
 private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
@@ -169,7 +178,7 @@ private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
         }
     }
     for (p in w.powerUps) {
-        val s = sprites[if (p.kind == PowerKind.SANDWICH) "sandwich" else "skates"]
+        val s = sprites[p.kind.sprite]
         val bob = sin(w.time * 5 + p.x).toFloat() * 0.6f
         val centre = Offset(cam.x(p.x + C.POWER_W / 2), cam.y(p.y + C.POWER_H / 2 + bob))
         // A soft glow: something worth jumping for.
@@ -316,6 +325,13 @@ private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: Ga
         val sp = (C.KID_W * 0.8 * cam.unit / s.width).toFloat()
         s.draw(this, centreX - s.width * sp / 2, cam.y(w.kid.y) + sp * 2, sp)
     }
+    if (w.tupper > 0) {
+        val s = sprites["tupper"]
+        val sp = (3.4 * cam.unit / s.width).toFloat()
+        val bob = sin(w.time * 6).toFloat() * cam.unit * 0.3f
+        val lift = if (w.shield) 4.0 else 1.0
+        s.draw(this, centreX - s.width * sp / 2 - cam.unit * 2f, cam.y(w.kid.y + C.KID_H + lift) + bob, sp)
+    }
     if (w.shield) {
         // The sandwich in hand, floating over his head.
         val s = sprites["sandwich"]
@@ -346,7 +362,14 @@ private fun DrawScope.drawSlippers(w: World, cam: Camera, sprites: GameSprites, 
 }
 
 /** Crumbs, stars and the words that pop up where something happened. */
-private fun DrawScope.drawEffects(k: KitchenLook, w: World, cam: Camera, text: TextMeasurer, labels: SceneLabels?) {
+private fun DrawScope.drawEffects(
+    k: KitchenLook,
+    w: World,
+    cam: Camera,
+    text: TextMeasurer,
+    labels: SceneLabels?,
+    sprites: GameSprites
+) {
     // Words that pop up close together stack instead of overlapping.
     var stacked = 0
     for (e in w.events) {
@@ -356,6 +379,7 @@ private fun DrawScope.drawEffects(k: KitchenLook, w: World, cam: Camera, text: T
         val at = Offset(cam.x(e.x + 2), cam.y(e.y + 2 + if (worded) 4.5 * stacked++ else 0.0))
         when (e.kind) {
             EventKind.CROQUETA -> {
+                if (e.far) flyToKid(w, e, age, cam, sprites)
                 burst(at, age, cam.unit, Kitchen.Croqueta, count = 6, fade = fade)
                 pop(k, text, "+${e.value}", at, age, cam.unit, k.greenText, fade, big = e.value >= 30)
             }
@@ -374,23 +398,7 @@ private fun DrawScope.drawEffects(k: KitchenLook, w: World, cam: Camera, text: T
             EventKind.POWER -> {
                 burst(at, age, cam.unit, Color.White, count = 8, fade = fade)
                 labels?.let {
-                    pop(
-                        k,
-                        text,
-                        if (w.skates >
-                            0
-                        ) {
-                            it.skates
-                        } else {
-                            it.sandwich
-                        },
-                        at,
-                        age,
-                        cam.unit,
-                        k.greenText,
-                        fade,
-                        big = true
-                    )
+                    pop(k, text, it.power(PowerKind.entries[e.value]), at, age, cam.unit, k.greenText, fade, big = true)
                 }
             }
 
@@ -403,6 +411,21 @@ private fun DrawScope.drawEffects(k: KitchenLook, w: World, cam: Camera, text: T
         }
     }
 }
+
+/** A croqueta the tupper pulled in: it travels from where it was to the kid over [FLY_TIME]. */
+private fun DrawScope.flyToKid(w: World, e: GameEvent, age: Float, cam: Camera, sprites: GameSprites) {
+    val t = (age / FLY_TIME).coerceIn(0f, 1f)
+    if (t >= 1f) return
+    val s = sprites["croqueta"]
+    val pixel = (C.CROQUETA_W * cam.unit / s.width).toFloat()
+    val fromX = cam.x(e.x)
+    val toX = cam.x(w.distance + C.KID_W / 2)
+    val fromY = cam.y(e.y)
+    val toY = cam.y(w.kid.y + C.KID_H / 2)
+    s.draw(this, fromX + (toX - fromX) * t, fromY + (toY - fromY) * t, pixel, alpha = 1f - t * 0.5f)
+}
+
+private const val FLY_TIME = 0.2f
 
 /** A four-point pixel star of radius [r] at [c]. */
 private fun DrawScope.drawStar(c: Offset, r: Float, color: Color, alpha: Float) {

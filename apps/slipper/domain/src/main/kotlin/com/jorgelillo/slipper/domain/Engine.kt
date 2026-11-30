@@ -18,8 +18,8 @@ object Engine {
         if (w.over) return w
         val time = w.time + dt
         val events = w.events.filter { it.at > time - C.EVENT_LIFE }.toMutableList()
-        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0) =
-            events.add(GameEvent(time, kind, x, y, value))
+        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0, far: Boolean = false) =
+            events.add(GameEvent(time, kind, x, y, value, far))
 
         val onSkates = w.skates > 0
         val speed = runSpeed(time) * when {
@@ -125,7 +125,14 @@ object Engine {
 
         // Croquetas (the combo) and power-ups.
         val kidBox = Box(distance, kid.y, C.KID_W, C.KID_H)
-        val eaten = w.croquetas.filter { it.box.overlaps(kidBox) }
+        val tupperOpen = w.tupper > 0
+        val reach = Box(
+            distance + C.KID_W / 2 - C.TUPPER_REACH_W / 2,
+            kid.y + C.KID_H / 2 - C.TUPPER_REACH_H / 2,
+            C.TUPPER_REACH_W,
+            C.TUPPER_REACH_H
+        )
+        val eaten = w.croquetas.filter { it.box.overlaps(kidBox) || (tupperOpen && it.box.overlaps(reach)) }
         var combo = w.combo
         var lastCroquetaAt = w.lastCroquetaAt
         for (c in eaten) {
@@ -133,16 +140,18 @@ object Engine {
             lastCroquetaAt = time
             val points = C.POINTS_PER_CROQUETA * min(combo, C.MAX_COMBO)
             bonus += points
-            event(EventKind.CROQUETA, c.x, c.y, points)
+            event(EventKind.CROQUETA, c.x, c.y, points, far = !c.box.overlaps(kidBox))
         }
         var skates = max(0.0, w.skates - dt)
+        var tupper = max(0.0, w.tupper - dt)
         val taken = w.powerUps.filter { it.box.overlaps(kidBox) }
         for (p in taken) {
             when (p.kind) {
                 PowerKind.SANDWICH -> shield = true
                 PowerKind.SKATES -> skates = C.SKATES_TIME
+                PowerKind.TUPPER -> tupper = C.TUPPER_TIME
             }
-            event(EventKind.POWER, p.x, p.y)
+            event(EventKind.POWER, p.x, p.y, p.kind.ordinal)
         }
 
         val caught = gap <= C.CATCH_GAP
@@ -159,12 +168,14 @@ object Engine {
                 powerUps = w.powerUps - taken.toSet(),
                 slippers = slippers,
                 eaten = w.eaten + eaten.size,
+                angerEaten = w.angerEaten + if (tupperOpen) 0 else eaten.size,
                 bonus = bonus,
                 combo = combo,
                 lastCroquetaAt = lastCroquetaAt,
                 nearMisses = nearMisses,
                 shield = shield,
                 skates = skates,
+                tupper = tupper,
                 nextThrow = nextThrow,
                 nextKind = nextKind,
                 throws = throws,

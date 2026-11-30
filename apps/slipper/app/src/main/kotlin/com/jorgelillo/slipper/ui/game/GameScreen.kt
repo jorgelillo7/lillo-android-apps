@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
@@ -32,6 +34,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,6 +91,7 @@ internal fun sceneLabels() = SceneLabels(
     blocked = stringResource(R.string.pop_blocked),
     sandwich = stringResource(R.string.pop_sandwich),
     skates = stringResource(R.string.pop_skates),
+    tupper = stringResource(R.string.pop_tupper),
     crash = stringResource(R.string.pop_crash)
 )
 
@@ -307,14 +313,41 @@ private fun Counts(world: World, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             color = Kitchen.Muted
         )
-        val power = when {
-            world.skates > 0 -> stringResource(R.string.pop_skates)
-            world.shield -> stringResource(R.string.pop_sandwich)
-            else -> null
+        if (world.shield) {
+            Text(
+                stringResource(R.string.pop_sandwich),
+                color = Kitchen.GreenText,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("power")
+            )
         }
-        if (power != null) {
-            Text(power, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power"))
+        if (world.skates >
+            0
+        ) {
+            PowerTimer(stringResource(R.string.pop_skates), world.skates / GameConfig.SKATES_TIME, "skates")
         }
+        if (world.tupper >
+            0
+        ) {
+            PowerTimer(stringResource(R.string.pop_tupper), world.tupper / GameConfig.TUPPER_TIME, "tupper")
+        }
+    }
+}
+
+/** A timed power-up: its name and a bar that drains as the time runs out. */
+@Composable
+private fun PowerTimer(name: String, left: Double, tag: String) = Column(horizontalAlignment = Alignment.End) {
+    Text(name, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power_$tag"))
+    val fraction = left.toFloat().coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .width(72.dp)
+            .height(6.dp)
+            .background(Kitchen.Muted.copy(alpha = 0.25f), RoundedCornerShape(3.dp))
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
+            .testTag("power_bar_$tag")
+    ) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp)))
     }
 }
 

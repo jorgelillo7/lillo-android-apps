@@ -753,6 +753,18 @@ KvvvvvvvvK
 ..K....K..
 end
 
+# Placeholder: the tupper ("for later"), a lidded box with a croqueta inside.
+sprite tupper
+..KKKKKKKK..
+.KeeeeeeeeK.
+KKKKKKKKKKKK
+KnnnnnnnnnnK
+KnnCCCnnnnnK
+KnnCCCCnnnnK
+KnnnnnnnnnnK
+.KKKKKKKKKK.
+end
+
 # Wall decor up high: kitchen cabinets and a hanging lamp, so the wall is never bare.
 sprite cabinet
 .KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
