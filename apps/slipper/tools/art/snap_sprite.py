@@ -2,7 +2,7 @@
 
 Usage:
     .venv/bin/python apps/slipper/tools/art/snap_sprite.py DRAFT.png OUT.png --height 44
-        [--merge 28] [--snap 40] [--no-outline] [--min-island 3] [--preview-scale 8]
+        [--merge 28] [--snap 40] [--no-outline] [--flip] [--min-island 3] [--preview-scale 8]
 
 Writes OUT.png at 1x (one pixel per sprite pixel, transparent background) and OUT.8x.png, a
 preview scaled with nearest neighbour on a light checker. Steps:
@@ -176,11 +176,15 @@ def main() -> None:
     ap.add_argument("--dark-share", type=int, default=30, help="percent of dark pixels that makes a cell a line")
     ap.add_argument("--min-island", type=int, default=3)
     ap.add_argument("--no-outline", action="store_true")
+    ap.add_argument("--flip", action="store_true", help="mirror left to right")
     ap.add_argument("--preview-scale", type=int, default=8)
     args = ap.parse_args()
 
     palette = load_palette(SPRITES_TXT)
-    grid = sample_cells(crop_to_figure(Image.open(args.draft).convert("RGBA")), args.height, args.dark_share)
+    draft = Image.open(args.draft).convert("RGBA")
+    if args.flip:
+        draft = draft.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    grid = sample_cells(crop_to_figure(draft), args.height, args.dark_share)
     grid = quantize(grid, args.merge, palette, args.snap)
     grid = clean(grid, args.min_island)
     if not args.no_outline:
