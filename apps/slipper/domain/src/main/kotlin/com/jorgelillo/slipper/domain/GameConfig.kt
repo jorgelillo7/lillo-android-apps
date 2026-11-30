@@ -100,11 +100,25 @@ object GameConfig {
     /** Which power-up a chunk gets: the sandwich and the skates take these shares, the tupper the rest. */
     const val SANDWICH_SHARE = 0.35
     const val SKATES_SHARE = 0.30
+    const val TUPPER_SHARE = 0.35
 
     /** The tupper ("for later"): croquetas inside this box around the kid fly to him, and do not anger her. */
     const val TUPPER_TIME = 6.0
     const val TUPPER_REACH_W = 28.0
     const val TUPPER_REACH_H = 20.0
+
+    /**
+     * The TV remote ("the soap opera is starting!"), only in the living room from this chunk on:
+     * for [REMOTE_TIME] she runs at [REMOTE_PACE] of his speed, throws nothing, and may fall
+     * [REMOTE_EXTRA_GAP] further behind. Where it appears, it takes [REMOTE_SHARE] of the power-ups
+     * and the sandwich drops to [SANDWICH_SHARE_WITH_REMOTE]; skates and tupper keep their ratio.
+     */
+    const val REMOTE_FROM_CHUNK = 10
+    const val REMOTE_TIME = 3.5
+    const val REMOTE_PACE = 0.5
+    const val REMOTE_EXTRA_GAP = 6.0
+    const val REMOTE_SHARE = 0.15
+    const val SANDWICH_SHARE_WITH_REMOTE = 0.25
 
     // The house, built ahead of the kid in chunks; how far ahead and behind it is kept.
     const val BUILD_AHEAD = 140.0

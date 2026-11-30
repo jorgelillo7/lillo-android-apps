@@ -91,6 +91,30 @@ collect without paying for it.
   `theTupperRunsOutAfterItsTime`, `pickingUpTheTupperOpensItForItsTime`,
   `aChunkGetsAPowerUpAtThePowerShareAndTheKindsAreSplitSandwichSkatesTupper`
 
+### Requirement: The TV remote sends her to her soap opera
+
+A remote power-up SHALL only appear in the living room from chunk `REMOTE_FROM_CHUNK` on,
+taking `REMOTE_SHARE` of that room's power-ups (the sandwich dropping to
+`SANDWICH_SHARE_WITH_REMOTE`, skates and tupper keeping their ratio in the rest). For
+`REMOTE_TIME` she SHALL run at `REMOTE_PACE` of the kid's speed, throw no slipper and not
+wind up, and the gap MAY reach `MAX_GAP` + `REMOTE_EXTRA_GAP`. A throw due in the window is
+dropped but the throw counter, the next time and the next kind advance exactly as if it had
+been thrown, so the rest of the run is the same one. The HUD shows her bubble with a TV and
+her icon greyed in the chase meter.
+
+A seeded run must not depend on whether the player found the remote.
+
+#### Scenario: the remote
+- **WHEN** remotes are built over many seeds **THEN** they only stand in living-room chunks from chunk 10 on, and some do
+- **WHEN** living-room power-ups are counted **THEN** the remote has its share, the sandwich is at its reduced share and skates and tupper split the rest in ratio
+- **WHEN** the remote is picked up **THEN** its time is `REMOTE_TIME`
+- **WHEN** the gap is full for 2 s with the remote **THEN** it ends at `MAX_GAP` + `REMOTE_EXTRA_GAP`, and without it at `MAX_GAP`; from a closer gap she falls behind faster
+- **WHEN** one run has the remote from the start and another does not **THEN** at every step they have the same throws, next throw time and next kind, while the first has no slipper in the air and no wind-up
+- *Verifies:* `theRemoteOnlyAppearsInTheLivingRoomFromItsChunkOn`,
+  `inTheLivingRoomTheRemoteTakesItsShareAndTheSandwichDrops`, `pickingUpTheRemoteStartsTheSoapOpera`,
+  `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`,
+  `whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

@@ -110,10 +110,24 @@ object House {
         val powerRng = Streams.random(seed, Streams.POWERS, index)
         if (index >= GameConfig.POWERS_FROM_CHUNK && powerRng.nextDouble() < GameConfig.POWER_SHARE) {
             val roll = powerRng.nextDouble()
-            val kind = when {
-                roll < GameConfig.SANDWICH_SHARE -> PowerKind.SANDWICH
-                roll < GameConfig.SANDWICH_SHARE + GameConfig.SKATES_SHARE -> PowerKind.SKATES
-                else -> PowerKind.TUPPER
+            val remote = index >= GameConfig.REMOTE_FROM_CHUNK && room(index) == Room.LIVING_ROOM
+            val kind = if (remote) {
+                // The remote and a smaller sandwich first; skates and tupper split the rest as before.
+                val rest = 1 - GameConfig.REMOTE_SHARE - GameConfig.SANDWICH_SHARE_WITH_REMOTE
+                val skatesEnd = GameConfig.REMOTE_SHARE + GameConfig.SANDWICH_SHARE_WITH_REMOTE +
+                    rest * GameConfig.SKATES_SHARE / (GameConfig.SKATES_SHARE + GameConfig.TUPPER_SHARE)
+                when {
+                    roll < GameConfig.REMOTE_SHARE -> PowerKind.REMOTE
+                    roll < GameConfig.REMOTE_SHARE + GameConfig.SANDWICH_SHARE_WITH_REMOTE -> PowerKind.SANDWICH
+                    roll < skatesEnd -> PowerKind.SKATES
+                    else -> PowerKind.TUPPER
+                }
+            } else {
+                when {
+                    roll < GameConfig.SANDWICH_SHARE -> PowerKind.SANDWICH
+                    roll < GameConfig.SANDWICH_SHARE + GameConfig.SKATES_SHARE -> PowerKind.SKATES
+                    else -> PowerKind.TUPPER
+                }
             }
             powerUps.add(PowerUp(kind, start + 4, GameConfig.POWER_Y))
         }

@@ -76,9 +76,14 @@ object Engine {
         var throws = w.throws
         val slippers = w.slippers.map { it.copy(x = it.x + it.speed * dt, spin = it.spin + dt) }
             .filter { it.x < distance + C.BUILD_AHEAD }.toMutableList()
+        val watching = w.remote > 0
         if (time >= nextThrow) {
-            val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
-            slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
+            // Watching her soap opera she throws nothing, but the schedule still advances: the run
+            // after it is the same one whether or not the remote was found.
+            if (!watching) {
+                val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
+                slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
+            }
             val rng = Streams.random(w.seed, Streams.THROWS, throws)
             if (time >= C.DOUBLE_FROM && rng.nextDouble() < C.DOUBLE_SHARE) {
                 // A pair: the other kind, right behind.
@@ -119,8 +124,15 @@ object Engine {
         }
 
         // The chase: she runs at a pace of the kid's full speed; stumbling lets her close in.
-        val pace = min(C.MAX_PACE, C.GRANDMA_PACE + w.anger * C.ANGER_PACE)
-        gap = min(C.MAX_GAP, gap + (speed - runSpeed(time) * pace) * dt)
+        val grandmaSpeed = if (watching) {
+            speed * C.REMOTE_PACE
+        } else {
+            runSpeed(time) * min(
+                C.MAX_PACE,
+                C.GRANDMA_PACE + w.anger * C.ANGER_PACE
+            )
+        }
+        gap = min(C.MAX_GAP + if (watching) C.REMOTE_EXTRA_GAP else 0.0, gap + (speed - grandmaSpeed) * dt)
         kid = kid.copy(stumble = max(0.0, kid.stumble - dt))
 
         // Croquetas (the combo) and power-ups.
@@ -144,12 +156,14 @@ object Engine {
         }
         var skates = max(0.0, w.skates - dt)
         var tupper = max(0.0, w.tupper - dt)
+        var remote = max(0.0, w.remote - dt)
         val taken = w.powerUps.filter { it.box.overlaps(kidBox) }
         for (p in taken) {
             when (p.kind) {
                 PowerKind.SANDWICH -> shield = true
                 PowerKind.SKATES -> skates = C.SKATES_TIME
                 PowerKind.TUPPER -> tupper = C.TUPPER_TIME
+                PowerKind.REMOTE -> remote = C.REMOTE_TIME
             }
             event(EventKind.POWER, p.x, p.y, p.kind.ordinal)
         }
@@ -176,6 +190,7 @@ object Engine {
                 shield = shield,
                 skates = skates,
                 tupper = tupper,
+                remote = remote,
                 nextThrow = nextThrow,
                 nextKind = nextKind,
                 throws = throws,

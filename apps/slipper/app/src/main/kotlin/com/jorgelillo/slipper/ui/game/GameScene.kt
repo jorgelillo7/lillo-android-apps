@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.TextMeasurer
@@ -73,12 +74,14 @@ internal class SceneLabels(
     val sandwich: String,
     val skates: String,
     val tupper: String,
+    val remote: String,
     val crash: String
 ) {
     fun power(kind: PowerKind): String = when (kind) {
         PowerKind.SANDWICH -> sandwich
         PowerKind.SKATES -> skates
         PowerKind.TUPPER -> tupper
+        PowerKind.REMOTE -> remote
     }
 }
 
@@ -187,7 +190,7 @@ private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
             Kitchen.Slipper.copy(alpha = 0.25f),
             radius = unit * 3.4f,
             center = centre,
-            style = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.4f)
+            style = Stroke(unit * 0.4f)
         )
         val pixel = (C.POWER_W * unit / s.width).toFloat()
         s.draw(this, centre.x - s.width * pixel / 2, centre.y + s.height * pixel / 2, pixel)
@@ -240,10 +243,23 @@ private fun DrawScope.drawGrandma(k: KitchenLook, w: World, cam: Camera, sprites
     drawShadow(left + grandma.width * pixel / 2, cam.y(0.0), grandma.width * pixel * 0.45f, cam.unit)
     val hop = if (throwing || w.caught) 0f else abs(sin(w.distance * 0.45)).toFloat() * cam.unit * 0.6f
     grandma.draw(this, left, cam.y(0.0) - hop, pixel)
+    val top = cam.y(0.0) - grandma.height * pixel - cam.unit * 2
     if (w.windingUp) {
-        val top = cam.y(0.0) - grandma.height * pixel - cam.unit * 2
         drawBubble(k, Offset(left + grandma.width * pixel / 2, top), cam.unit)
+    } else if (w.remote > 0) {
+        drawTvBubble(k, Offset(left + grandma.width * pixel / 2, top), cam.unit, sprites["tv"])
     }
+}
+
+/** A speech bubble with a TV in it: she is watching her soap opera. */
+private fun DrawScope.drawTvBubble(k: KitchenLook, centre: Offset, unit: Float, tv: PixelSprite) {
+    val half = Size(unit * 3.4f, unit * 2.8f)
+    val topLeft = Offset(centre.x - half.width, centre.y - half.height)
+    val box = Size(half.width * 2, half.height * 2)
+    drawRoundRect(Color.White, topLeft, box, CornerRadius(unit * 1.2f))
+    drawRoundRect(k.shout, topLeft, box, CornerRadius(unit * 1.2f), style = Stroke(unit * 0.4f))
+    val pixel = unit * 4.4f / tv.width
+    tv.draw(this, centre.x - tv.width * pixel / 2, centre.y + tv.height * pixel / 2, pixel)
 }
 
 /** A red "!" in a white bubble. */
@@ -253,7 +269,7 @@ private fun DrawScope.drawBubble(k: KitchenLook, centre: Offset, unit: Float) {
         k.shout,
         radius = unit * 2.2f,
         center = centre,
-        style = androidx.compose.ui.graphics.drawscope.Stroke(unit * 0.4f)
+        style = Stroke(unit * 0.4f)
     )
     drawRect(k.shout, Offset(centre.x - unit * 0.35f, centre.y - unit * 1.3f), Size(unit * 0.7f, unit * 1.6f))
     drawRect(k.shout, Offset(centre.x - unit * 0.35f, centre.y + unit * 0.6f), Size(unit * 0.7f, unit * 0.7f))

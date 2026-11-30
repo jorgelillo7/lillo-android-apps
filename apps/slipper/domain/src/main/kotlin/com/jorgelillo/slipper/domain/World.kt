@@ -58,7 +58,10 @@ enum class PowerKind {
     SKATES,
 
     /** The tupper: for a few seconds, croquetas near him are eaten (and do not anger her). */
-    TUPPER
+    TUPPER,
+
+    /** The TV remote: she sits down to her soap opera, throwing nothing and falling behind. */
+    REMOTE
 }
 
 data class PowerUp(val kind: PowerKind, val x: Double, val y: Double) {
@@ -132,6 +135,8 @@ data class World(
     val skates: Double = 0.0,
     /** Seconds of tupper left. */
     val tupper: Double = 0.0,
+    /** Seconds of the soap opera left: she is watching, not throwing. */
+    val remote: Double = 0.0,
     /** Croquetas that angered her: those eaten while the tupper was open do not count. */
     val angerEaten: Int = 0,
     val nextThrow: Double = GameConfig.FIRST_THROW,
@@ -155,7 +160,7 @@ data class World(
     val grandmaX: Double get() = distance - gap
 
     /** She is about to throw: the wind-up the player can see (and the warning at the screen edge). */
-    val windingUp: Boolean get() = !caught && nextThrow - time <= GameConfig.WIND_UP
+    val windingUp: Boolean get() = !caught && remote <= 0 && nextThrow - time <= GameConfig.WIND_UP
 
     /** The combo still counts (a croqueta now would extend it). */
     val comboLive: Boolean get() = combo > 1 && time - lastCroquetaAt <= GameConfig.COMBO_WINDOW

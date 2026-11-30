@@ -220,4 +220,75 @@ class FeaturesTest {
         assertEquals(C.SKATES_SHARE, share(PowerKind.SKATES), 0.04)
         assertEquals(1 - C.SANDWICH_SHARE - C.SKATES_SHARE, share(PowerKind.TUPPER), 0.04)
     }
+
+    // The TV remote: she watches her soap opera instead of throwing.
+
+    private fun livingRoomChunks() = (C.REMOTE_FROM_CHUNK..80).filter { House.room(it) == Room.LIVING_ROOM }
+
+    @Test
+    fun theRemoteOnlyAppearsInTheLivingRoomFromItsChunkOn() {
+        val remotes = (1L..300L).flatMap { seed ->
+            (C.POWERS_FROM_CHUNK..80).flatMap { index ->
+                House.build(seed, index, 0.0).powerUps.filter { it.kind == PowerKind.REMOTE }.map { index }
+            }
+        }
+        assertTrue(remotes.isNotEmpty(), "it does come up")
+        assertTrue(remotes.all { it >= C.REMOTE_FROM_CHUNK && House.room(it) == Room.LIVING_ROOM }, "$remotes")
+    }
+
+    @Test
+    fun inTheLivingRoomTheRemoteTakesItsShareAndTheSandwichDrops() {
+        val powers = (1L..600L).flatMap { seed ->
+            livingRoomChunks().flatMap { House.build(seed, it, 0.0).powerUps }
+        }.groupingBy { it.kind }.eachCount()
+        val total = powers.values.sum().toDouble()
+        fun share(k: PowerKind) = (powers[k] ?: 0) / total
+        assertEquals(C.REMOTE_SHARE, share(PowerKind.REMOTE), 0.03)
+        assertEquals(C.SANDWICH_SHARE_WITH_REMOTE, share(PowerKind.SANDWICH), 0.03)
+        val rest = 1 - C.REMOTE_SHARE - C.SANDWICH_SHARE_WITH_REMOTE
+        val skatesOfRest = C.SKATES_SHARE / (1 - C.SANDWICH_SHARE)
+        assertEquals(rest * skatesOfRest, share(PowerKind.SKATES), 0.03)
+        assertEquals(rest * (1 - skatesOfRest), share(PowerKind.TUPPER), 0.03)
+    }
+
+    @Test
+    fun pickingUpTheRemoteStartsTheSoapOpera() {
+        val w = Engine.step(bare(powerUps = listOf(PowerUp(PowerKind.REMOTE, 2.0, 0.0))), Input.NONE)
+        assertEquals(C.REMOTE_TIME, w.remote)
+    }
+
+    @Test
+    fun whileTheRemoteIsOnSheFallsBehindFasterAndFurther() {
+        val full = bare().copy(gap = C.MAX_GAP)
+        val calm = run(full, 2.0)
+        val watching = run(full.copy(remote = C.REMOTE_TIME), 2.0)
+        assertEquals(C.MAX_GAP, calm.gap, 1e-9)
+        assertEquals(C.MAX_GAP + C.REMOTE_EXTRA_GAP, watching.gap, 1e-9)
+        val slow = bare().copy(gap = 12.0)
+        val closer = run(slow, 1.0).gap
+        val far = run(slow.copy(remote = C.REMOTE_TIME), 1.0).gap
+        val kidSpeed = Engine.runSpeed(0.5)
+        assertTrue(far - closer > kidSpeed * (1 - C.REMOTE_PACE - 0.93) * 0.8, "far $far vs $closer")
+    }
+
+    @Test
+    fun whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance() {
+        // Same seed and inputs; one run has the remote on from the start, so every throw due in
+        // the window is dropped. The schedule (count, next time, next kind) must not move.
+        var calm = Engine.start(seed = 11)
+        var watching = Engine.start(seed = 11).copy(remote = C.REMOTE_TIME)
+        repeat((8 / C.STEP).toInt()) {
+            calm = Engine.step(calm.copy(gap = C.MAX_GAP), Input.NONE)
+            watching = Engine.step(watching.copy(gap = C.MAX_GAP), Input.NONE)
+            assertEquals(calm.throws, watching.throws, "at ${calm.time}")
+            assertEquals(calm.nextThrow, watching.nextThrow)
+            assertEquals(calm.nextKind, watching.nextKind)
+            if (watching.remote > 0) {
+                assertTrue(watching.slippers.isEmpty(), "no slipper while she watches (${watching.time})")
+                assertFalse(watching.windingUp)
+            }
+        }
+        assertTrue(calm.throws > 1)
+        assertTrue(watching.slippers.isNotEmpty() || watching.throws > 0)
+    }
 }

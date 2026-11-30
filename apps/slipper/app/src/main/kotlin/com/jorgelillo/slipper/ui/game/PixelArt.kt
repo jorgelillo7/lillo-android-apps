@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.jorgelillo.slipper.domain.SlipperSkin
@@ -42,14 +43,23 @@ internal class PixelSprite(sprite: Sprite, recolor: (Int) -> Int = { it }) {
 
     /**
      * Draws it with its bottom-left corner at ([left], [bottom]), each pixel [pixel] px wide and
-     * [pixelY] px tall (a squash on landing), at [alpha].
+     * [pixelY] px tall (a squash on landing), at [alpha], mixed [tintAmount] of the way to [tint].
      */
-    fun draw(scope: DrawScope, left: Float, bottom: Float, pixel: Float, pixelY: Float = pixel, alpha: Float = 1f) {
+    fun draw(
+        scope: DrawScope,
+        left: Float,
+        bottom: Float,
+        pixel: Float,
+        pixelY: Float = pixel,
+        alpha: Float = 1f,
+        tint: Color = Color.Unspecified,
+        tintAmount: Float = 0f
+    ) {
         val top = bottom - height * pixelY
         // A fraction of a pixel more on each rectangle: no hairline seams between runs.
         for (r in runs) {
             scope.drawRect(
-                r.color,
+                if (tintAmount > 0f && tint != Color.Unspecified) lerp(r.color, tint, tintAmount) else r.color,
                 Offset(left + r.x * pixel, top + r.y * pixelY),
                 Size(r.length * pixel + 0.6f, pixelY + 0.6f),
                 alpha = alpha

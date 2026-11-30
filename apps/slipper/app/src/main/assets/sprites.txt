@@ -765,6 +765,30 @@ KnnnnnnnnnnK
 .KKKKKKKKKK.
 end
 
+# Placeholder: the TV remote power-up, and the TV in grandma's bubble while the soap opera is on.
+sprite remote
+.KKKK.
+KXXXXK
+KXpXXK
+KXXXXK
+KXiXxK
+KXXXXK
+KXXXXK
+.KKKK.
+end
+
+sprite tv
+..K......K..
+...K....K...
+KKKKKKKKKKKK
+KnnnnnnnKxXK
+KneennnnKpXK
+KnnnnnnnKXXK
+KnnnnnnnKXXK
+KKKKKKKKKKKK
+..KK....KK..
+end
+
 # Wall decor up high: kitchen cabinets and a hanging lamp, so the wall is never bare.
 sprite cabinet
 .KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK

@@ -92,6 +92,7 @@ internal fun sceneLabels() = SceneLabels(
     sandwich = stringResource(R.string.pop_sandwich),
     skates = stringResource(R.string.pop_skates),
     tupper = stringResource(R.string.pop_tupper),
+    remote = stringResource(R.string.pop_remote),
     crash = stringResource(R.string.pop_crash)
 )
 
@@ -223,7 +224,8 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                     world.gap,
                     sprites,
                     stringResource(R.string.chase_description),
-                    Modifier.weight(1f).padding(horizontal = 8.dp).panel()
+                    Modifier.weight(1f).padding(horizontal = 8.dp).panel(),
+                    watching = world.remote > 0
                 )
                 Counts(world, Modifier.panel())
             }
@@ -237,7 +239,8 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                 world.gap,
                 sprites,
                 stringResource(R.string.chase_description),
-                Modifier.padding(top = 8.dp).panel()
+                Modifier.padding(top = 8.dp).panel(),
+                watching = world.remote > 0
             )
         }
         if (banner != null) {
