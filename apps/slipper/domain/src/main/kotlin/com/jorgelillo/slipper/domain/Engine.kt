@@ -34,6 +34,7 @@ object Engine {
         if (kid.standing && !before.standing) kid = kid.copy(landedAt = time)
         var gap = w.gap
         var shield = w.shield
+        var calmFor = w.calmFor + dt
 
         /** A trip (furniture, the cat, a slipper): the sandwich takes it if there is one. */
         fun trip(kind: EventKind, x: Double, y: Double): Boolean {
@@ -43,6 +44,7 @@ object Engine {
                 return false
             }
             kid = kid.copy(stumble = C.STUMBLE_TIME)
+            calmFor = 0.0
             event(kind, x, y)
             return true
         }
@@ -179,6 +181,12 @@ object Engine {
             event(EventKind.POWER, p.x, p.y, p.kind.ordinal)
         }
 
+        var angerEaten = w.angerEaten + if (tupperOpen) 0 else croquetasEaten
+        if (calmFor >= C.ANGER_COOL_EVERY) {
+            angerEaten = max(0, angerEaten - 1)
+            calmFor = 0.0
+        }
+
         val caught = gap <= C.CATCH_GAP
         if (caught) event(EventKind.CAUGHT, distance, kid.y)
         return build(
@@ -194,7 +202,8 @@ object Engine {
                 slippers = slippers,
                 eaten = w.eaten + croquetasEaten,
                 golden = golden,
-                angerEaten = w.angerEaten + if (tupperOpen) 0 else croquetasEaten,
+                angerEaten = angerEaten,
+                calmFor = calmFor,
                 bonus = bonus,
                 combo = combo,
                 lastCroquetaAt = lastCroquetaAt,

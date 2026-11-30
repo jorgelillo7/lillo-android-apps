@@ -291,4 +291,43 @@ class FeaturesTest {
         assertTrue(calm.throws > 1)
         assertTrue(watching.slippers.isNotEmpty() || watching.throws > 0)
     }
+
+    // Anger cools: a stretch without stumbling takes one croqueta's worth off every few seconds.
+
+    private fun angry(furniture: List<Furniture> = emptyList(), shield: Boolean = false) =
+        bare(furniture = furniture).copy(angerEaten = 10, gap = C.MAX_GAP, shield = shield)
+
+    @Test
+    fun everyFiveSecondsWithoutStumblingAngerDropsByOneCroquetasWorth() {
+        assertEquals(10, run(angry(), C.ANGER_COOL_EVERY - 0.1).angerEaten)
+        assertEquals(9, run(angry(), C.ANGER_COOL_EVERY + 0.1).angerEaten)
+        assertEquals(8, run(angry(), 2 * C.ANGER_COOL_EVERY + 0.1).angerEaten)
+        assertEquals(10 * C.ANGER_PER_CROQUETA - C.ANGER_PER_CROQUETA, run(angry(), 5.1).anger, 1e-9)
+    }
+
+    @Test
+    fun angerNeverGoesBelowZeroAndCoolingBanksNothing() {
+        val calm = run(angry().copy(angerEaten = 1), 30.0)
+        assertEquals(0, calm.angerEaten)
+        assertEquals(0.0, calm.anger)
+        val after = run(calm.copy(croquetas = listOf(Croqueta(calm.distance + 8, C.LOW_Y))), 0.5)
+        assertEquals(1, after.angerEaten, "the next croqueta angers her in full")
+    }
+
+    @Test
+    fun aStumbleRestartsTheCooling() {
+        val chair = listOf(Furniture(FurnitureKind.CHAIR, 125.0))
+        val tripped = run(angry(chair), 5.1)
+        assertTrue(tripped.furniture.single().bumped)
+        assertEquals(10, tripped.angerEaten, "the stumble at about 4 s pushed the first drop later")
+        assertEquals(9, run(angry(chair), 9.5).angerEaten)
+    }
+
+    @Test
+    fun aTripTheSandwichBlocksDoesNotRestartTheCooling() {
+        val chair = listOf(Furniture(FurnitureKind.CHAIR, 125.0))
+        val w = run(angry(chair, shield = true), 5.1)
+        assertTrue(w.furniture.single().bumped)
+        assertEquals(9, w.angerEaten)
+    }
 }

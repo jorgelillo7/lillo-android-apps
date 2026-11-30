@@ -252,7 +252,10 @@ private fun DrawScope.drawGrandma(k: KitchenLook, w: World, cam: Camera, sprites
     if (right < 0) return
     drawShadow(left + grandma.width * pixel / 2, cam.y(0.0), grandma.width * pixel * 0.45f, cam.unit)
     val hop = if (throwing || w.caught) 0f else abs(sin(w.distance * 0.45)).toFloat() * cam.unit * 0.6f
-    grandma.draw(this, left, cam.y(0.0) - hop, pixel)
+    // The angrier she is, the redder her face and the more steam over her head.
+    val flush = (w.anger / ANGER_FULL).coerceIn(0.0, 1.0).toFloat()
+    grandma.draw(this, left, cam.y(0.0) - hop, pixel, tint = k.shout, tintAmount = flush * 0.45f)
+    drawSteam(w, Offset(left + grandma.width * pixel * 0.55f, cam.y(0.0) - hop - grandma.height * pixel), cam.unit)
     val top = cam.y(0.0) - grandma.height * pixel - cam.unit * 2
     if (w.windingUp) {
         drawBubble(k, Offset(left + grandma.width * pixel / 2, top), cam.unit)
@@ -260,6 +263,27 @@ private fun DrawScope.drawGrandma(k: KitchenLook, w: World, cam: Camera, sprites
         drawTvBubble(k, Offset(left + grandma.width * pixel / 2, top), cam.unit, sprites["tv"])
     }
 }
+
+/** Anger at which her face is as red as it gets. */
+private const val ANGER_FULL = 0.8
+
+/** Steam puffs rising from [head]: one more for every 0.12 of anger, up to three. */
+private fun DrawScope.drawSteam(w: World, head: Offset, unit: Float) {
+    val puffs = (w.anger / STEAM_STEP).toInt().coerceAtMost(3)
+    for (i in 0 until puffs) {
+        val phase = ((w.time * 0.9 + i / 3.0) % 1.0).toFloat()
+        drawCircle(
+            Color.White.copy(alpha = 0.7f * (1 - phase)),
+            radius = unit * (0.6f + phase * 0.9f),
+            center = Offset(
+                head.x + (i - 1) * unit * 1.6f + sin(w.time * 3 + i).toFloat() * unit * 0.4f,
+                head.y - phase * unit * 5
+            )
+        )
+    }
+}
+
+private const val STEAM_STEP = 0.12
 
 /** A speech bubble with a TV in it: she is watching her soap opera. */
 private fun DrawScope.drawTvBubble(k: KitchenLook, centre: Offset, unit: Float, tv: PixelSprite) {

@@ -99,6 +99,7 @@ class SlipperScreensScreenshotTest {
         powerUps = listOf(PowerUp(PowerKind.SKATES, 236.0, 9.0)),
         slippers = listOf(Slipper(203.0, SlipperKind.LOW, 80.0, spin = 0.2, passed = true)),
         eaten = 7,
+        angerEaten = 7,
         bonus = 95,
         combo = 3,
         lastCroquetaAt = 19.7,

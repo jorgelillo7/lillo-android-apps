@@ -139,6 +139,22 @@ from the seed alone) SHALL always hold exactly one at chunk `DAILY_GOLDEN_CHUNK`
   `theGoldenCroquetaHangsHighOrSitsOnATableAndInsideItsChunk`,
   `theRunOfTheDayAlwaysHasExactlyOneGoldenCroquetaAtChunk15`
 
+### Requirement: Her anger cools while the kid runs clean
+
+Every `ANGER_COOL_EVERY` seconds without a stumble or a slipper hit, anger SHALL drop by
+one croqueta's worth (`ANGER_PER_CROQUETA`), never below zero and without banking credit
+against later croquetas. A trip the sandwich blocks, or a crash on skates, is not a stumble.
+The drawing shows it: her face redder and steam over her head as it rises.
+
+#### Scenario: cooling
+- **WHEN** 10 croquetas' worth of anger runs clean **THEN** it is 10 just before 5 s, 9 after 5 s and 8 after 10 s
+- **WHEN** anger is 1 and 30 s run clean **THEN** it is 0, and a croqueta eaten after that raises it to 1
+- **WHEN** the kid stumbles at about 4 s **THEN** at 5.1 s anger has not dropped, and at 9.5 s it has dropped once
+- **WHEN** the sandwich blocks that same trip **THEN** anger drops at 5 s as usual
+- *Verifies:* `everyFiveSecondsWithoutStumblingAngerDropsByOneCroquetasWorth`,
+  `angerNeverGoesBelowZeroAndCoolingBanksNothing`, `aStumbleRestartsTheCooling`,
+  `aTripTheSandwichBlocksDoesNotRestartTheCooling`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

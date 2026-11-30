@@ -52,6 +52,9 @@ object GameConfig {
     const val ANGER_PACE = 0.12
     const val MAX_PACE = 1.02
 
+    /** Every this many seconds without a stumble she calms down by one croqueta's worth of anger. */
+    const val ANGER_COOL_EVERY = 5.0
+
     // Slippers leave her hand and fly forwards, faster than the kid runs.
     const val SLIPPER_W = 7.0
     const val SLIPPER_H = 3.0

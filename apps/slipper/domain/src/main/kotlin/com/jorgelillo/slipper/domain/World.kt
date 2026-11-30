@@ -143,6 +143,8 @@ data class World(
     val remote: Double = 0.0,
     /** Croquetas that angered her: those eaten while the tupper was open do not count. */
     val angerEaten: Int = 0,
+    /** Seconds since the last stumble or cooling step: when it reaches [GameConfig.ANGER_COOL_EVERY] she calms a little. */
+    val calmFor: Double = 0.0,
     val nextThrow: Double = GameConfig.FIRST_THROW,
     /** What she throws next: the warning shows it before it comes. */
     val nextKind: SlipperKind = SlipperKind.LOW,
@@ -155,7 +157,7 @@ data class World(
 
     val score: Int get() = (distance * GameConfig.POINTS_PER_UNIT).toInt() + bonus
 
-    /** 0 at the start; each croqueta that angers her adds [GameConfig.ANGER_PER_CROQUETA]. */
+    /** 0 at the start; each croqueta that angers her adds [GameConfig.ANGER_PER_CROQUETA], and calm runs take it away. */
     val anger: Double get() = angerEaten * GameConfig.ANGER_PER_CROQUETA
 
     val kidBox: Box get() = Box(distance, kid.y, GameConfig.KID_W, GameConfig.KID_H)
