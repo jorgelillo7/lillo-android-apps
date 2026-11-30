@@ -81,7 +81,7 @@ private const val CAUGHT_PAUSE_MS = 900L
 /** A hit freezes the action this long: the moment reads, and it feels like a hit. */
 private const val HIT_PAUSE_NANOS = 70_000_000L
 
-/** The tap hint disappears after this many seconds. */
+/** The tap hint and the challenge or run-of-the-day banner disappear after this many seconds. */
 private const val HINT_SECONDS = 3.0
 
 /** The words that pop up over the action, in the phone's language. */
@@ -254,13 +254,13 @@ internal fun Hud(
                 kidSkin = kidSkin
             )
         }
-        if (banner != null) {
+        if (banner != null && world.time < HINT_SECONDS) {
             Text(
                 banner,
                 color = Kitchen.Shout,
                 fontWeight = FontWeight.Bold,
                 style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 8.dp).panel()
+                modifier = Modifier.padding(top = 8.dp).panel().testTag("banner")
             )
         }
         if (world.over) {

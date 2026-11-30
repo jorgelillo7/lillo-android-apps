@@ -94,7 +94,10 @@ object GameConfig {
     // Power-ups float in the air (jump for them) from a few chunks in.
     const val POWER_W = 4.0
     const val POWER_H = 4.0
-    const val POWER_Y = 9.0
+    const val POWER_MARGIN = 4.0
+
+    /** The heights a power-up floats at (heights the house already uses): low hop to held jump. */
+    val POWER_HEIGHTS = listOf(9.0, 12.0, 15.0)
     const val POWERS_FROM_CHUNK = 4
     const val POWER_SHARE = 0.18
     const val SKATES_TIME = 4.0

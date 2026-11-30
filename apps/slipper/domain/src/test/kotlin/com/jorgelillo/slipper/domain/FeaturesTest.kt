@@ -330,4 +330,23 @@ class FeaturesTest {
         assertTrue(w.furniture.single().bumped)
         assertEquals(9, w.angerEaten)
     }
+
+    @Test
+    fun aPowerUpFloatsAtAVariedPlaceAndHeightInsideItsChunk() {
+        val seen = mutableSetOf<Double>()
+        val offsets = mutableListOf<Double>()
+        for (seed in 1L..300L) {
+            for (index in C.POWERS_FROM_CHUNK..40) {
+                val built = House.build(seed, index, 100.0)
+                for (p in built.powerUps) {
+                    assertTrue(p.x >= built.chunk.start && p.x + C.POWER_W <= built.chunk.end, "inside the chunk")
+                    assertTrue(p.y in C.POWER_HEIGHTS, "height ${p.y}")
+                    seen += p.y
+                    offsets += p.x - built.chunk.start
+                }
+            }
+        }
+        assertEquals(C.POWER_HEIGHTS.toSet(), seen, "every height comes up")
+        assertTrue(offsets.max() - offsets.min() > 15, "the place varies along the chunk")
+    }
 }

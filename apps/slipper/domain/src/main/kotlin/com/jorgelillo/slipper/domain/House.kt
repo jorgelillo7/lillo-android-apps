@@ -106,7 +106,7 @@ object House {
                 }
             } + 12.0 + rng.nextDouble() * 14
         }
-        // A power-up now and then, floating over the start of the chunk: a jump to get it.
+        // A power-up now and then, floating somewhere in the chunk at one of a few heights: a jump to get it.
         val powerRng = Streams.random(seed, Streams.POWERS, index)
         if (index >= GameConfig.POWERS_FROM_CHUNK && powerRng.nextDouble() < GameConfig.POWER_SHARE) {
             val roll = powerRng.nextDouble()
@@ -129,7 +129,11 @@ object House {
                     else -> PowerKind.TUPPER
                 }
             }
-            powerUps.add(PowerUp(kind, start + 4, GameConfig.POWER_Y))
+            val along = powerRng.nextDouble()
+            val height = GameConfig.POWER_HEIGHTS[powerRng.nextInt(GameConfig.POWER_HEIGHTS.size)]
+            val x =
+                start + GameConfig.POWER_MARGIN + along * (length - 2 * GameConfig.POWER_MARGIN - GameConfig.POWER_W)
+            powerUps.add(PowerUp(kind, x, height))
         }
         // The golden croqueta has its own stream: whether one comes never moves anything else.
         val goldenRng = Streams.random(seed, Streams.GOLDEN, index)

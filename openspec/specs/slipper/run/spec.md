@@ -155,6 +155,21 @@ The drawing shows it: her face redder and steam over her head as it rises.
   `angerNeverGoesBelowZeroAndCoolingBanksNothing`, `aStumbleRestartsTheCooling`,
   `aTripTheSandwichBlocksDoesNotRestartTheCooling`
 
+### Requirement: Power-ups float at varied places, and the HUD banner is brief
+
+A power-up SHALL float inside its chunk, at a place and at a height (one of
+`POWER_HEIGHTS`) drawn from the power-up stream, not always at the same spot. The challenge or
+run-of-the-day banner SHALL show only for the first `HINT_SECONDS` of a run, like the jump hint,
+and a score equal to the challenge SHALL read as a tie.
+
+#### Scenario: placement, banner and tie
+- **WHEN** power-ups are built over many seeds **THEN** each is inside its chunk at one of the heights, every height comes up and the place varies along the chunk
+- **WHEN** the HUD is shown at 1 s with a challenge **THEN** the banner is there; at 20 s it is gone
+- **WHEN** the final score equals the challenge **THEN** the verdict reads as a tie
+- *Verifies:* `aPowerUpFloatsAtAVariedPlaceAndHeightInsideItsChunk`,
+  `theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`, `theChallengeBannerIsGoneOnceTheHintIs`,
+  `aScoreEqualToTheChallengeIsATie`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be
