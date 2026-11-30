@@ -1,0 +1,16 @@
+football.glb is made by tools/blender/football_pack.py from the sources below. Every clip is
+baked on Kenney's characterMedium rig; the mesh in it is Kenney's.
+
+Animated Characters 1 (1.1), by Kenney (www.kenney.nl)
+  characterMedium.fbx, idle.fbx, run.fbx, jump.fbx in this folder
+  License: Creative Commons Zero (CC0 1.0), http://creativecommons.org/publicdomain/zero/1.0/
+
+Universal Animation Library [Standard], by Quaternius (quaternius.com)
+  https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip
+  sha256 18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2
+  License: Creative Commons Zero (CC0 1.0), https://creativecommons.org/publicdomain/zero/1.0/
+
+Universal Animation Library 2 [Standard], by Quaternius (quaternius.com)
+  https://opengameart.org/sites/default/files/universal_animation_library_2standard.zip
+  sha256 ec0e40d6d78fe9aaad59e322f40865a8675c22f0745e291622e54520391a9217
+  License: Creative Commons Zero (CC0 1.0), https://creativecommons.org/publicdomain/zero/1.0/

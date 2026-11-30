@@ -22,6 +22,8 @@ const TYPE_NAME := {C.DEF: "DEFENSA", C.FWD: "DELANTERO", C.WNG: "EXTREMO", C.GK
 const TYPE_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 const TYPE_PLURAL := {C.DEF: "defensas", C.FWD: "delanteros", C.WNG: "extremos", C.GK: "porteros"}
 const TYPE_ROLE := {C.DEF: "frena\na los DEL", C.FWD: "arrolla\na los EXT", C.WNG: "desborda\na los DEF", C.GK: "se levanta\nuna vez"}
+## The same, short enough for one line on a shop card.
+const CARD_ROLE := {C.DEF: "frena a DEL", C.FWD: "arrolla a EXT", C.WNG: "desborda a DEF", C.GK: "se levanta 1 vez"}
 const ABILITY_NAME := {C.DEF: "aguanta 4 golpes", C.FWD: "arrolla a 3", C.WNG: "tira dos veces", C.GK: "se levanta 2 veces"}
 
 
@@ -40,6 +42,62 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	return l
 
 
+## A type's drawn badge (assets/art/badge-<type>.png: shield, flaming boot, winged boot, glove), or
+## null when it has not been drawn.
+static func badge(type: String) -> Texture2D:
+	var path := "res://assets/art/badge-%s.png" % type.to_lower()
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## A type's badge as a small icon `size` tall, or null.
+static func badge_icon(type: String, size: float) -> Control:
+	return _icon(badge(type), size)
+
+
+## A drawn piece of assets/art/ (coin, heart…) as an icon `size` tall, or null.
+static func art_icon(name: String, size: float) -> Control:
+	var path := "res://assets/art/%s.png" % name
+	return _icon(load(path) if ResourceLoader.exists(path) else null, size)
+
+
+static func _icon(texture: Texture2D, size: float) -> Control:
+	if texture == null:
+		return null
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(size, size)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
+
+
+## A manager's drawn face (assets/avatars/<id>.png) in a round frame `size` across; null when it
+## has not been drawn.
+static func avatar(id: String, size: float) -> Control:
+	var path := "res://assets/avatars/%s.png" % id
+	if not ResourceLoader.exists(path):
+		return null
+	var frame := Panel.new()
+	frame.custom_minimum_size = Vector2(size, size)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ring := StyleBoxFlat.new()
+	ring.bg_color = Palette.CREAM
+	ring.border_color = Palette.INK
+	ring.set_border_width_all(3)
+	ring.set_corner_radius_all(int(size / 2.0))
+	frame.add_theme_stylebox_override("panel", ring)
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var face := TextureRect.new()
+	face.texture = load(path)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(face)
+	return frame
+
+
 static func button(text: String, fill: Color, action: Callable, size := BUTTON, height := 72.0, enabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -48,10 +106,12 @@ static func button(text: String, fill: Color, action: Callable, size := BUTTON, 
 	b.add_theme_color_override("font_color", Color.WHITE)
 	# The theme's thick outline suits big labels; on small ones it blurs the letters.
 	b.add_theme_constant_override("outline_size", 10 if size >= BUTTON_MAIN else 5)
-	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.5))
-	for state in ["normal", "hover", "focus", "disabled"]:
+	# Still readable when it cannot be pressed: the dimmer box says it is off, the text must not.
+	b.add_theme_color_override("font_disabled_color", Palette.MUTED)
+	for state in ["normal", "hover", "focus"]:
 		b.add_theme_stylebox_override(state, LilloTheme.box(fill, fill.darkened(0.45), false, 16))
 	b.add_theme_stylebox_override("pressed", LilloTheme.box(fill, fill.darkened(0.45), true, 16))
+	b.add_theme_stylebox_override("disabled", LilloTheme.box(fill.darkened(0.35), fill.darkened(0.6), false, 16))
 	b.custom_minimum_size = Vector2(0, height)
 	b.disabled = not enabled
 	b.pressed.connect(action)
@@ -85,7 +145,13 @@ static func triangle() -> Control:
 			row.add_child(label("›", true, TITLE_S, Color.WHITE, true, false))
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", LilloTheme.box(Palette.TYPE[t], Palette.TYPE[t].darkened(0.4), false, 10))
-		chip.add_child(label(" %s " % TYPE_SHORT[t], true, TITLE_S, Color.WHITE, true, false))
+		var inside := HBoxContainer.new()
+		inside.add_theme_constant_override("separation", 2)
+		var icon := badge_icon(t, 26)
+		if icon:
+			inside.add_child(icon)
+		inside.add_child(label("%s " % TYPE_SHORT[t] if icon else " %s " % TYPE_SHORT[t], true, TITLE_S, Color.WHITE, true, false))
+		chip.add_child(inside)
 		row.add_child(chip)
 	row.add_child(label("  ·  3 iguales = fusión", false, TEXT_S, Palette.MUTED, true, false))
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE

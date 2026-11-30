@@ -111,8 +111,14 @@ static func shop_turn(m: Dictionary, ctx: Dictionary) -> Array:
 			var favourite := favourites.has(card["star"])
 			if not Market.available(pool, card) or cost > m["money"] - (0 if favourite else keep):
 				continue
-			var after: Array = Market.place(m["squad"], Market.unit_for(card))["squad"]
+			var prospect: bool = card["star"] == "" and Market.kind(card) == C.PROSPECT
+			var joins: Dictionary = card
+			if prospect:
+				joins = {"type": card["type"], "star": "", "kind": C.SINGLE}
+			var after: Array = Market.place_card(m["squad"], joins)["squad"]
 			var gain := strength(after, shape) / maxf(now, 1.0) - 1.0 + _pair_bonus(after, card)
+			if prospect:
+				gain *= 0.5
 			if card["star"] != "":
 				gain *= toc["star"] * (3.0 if ctx.get("star_hunt", false) else 1.0)
 			if favourite:

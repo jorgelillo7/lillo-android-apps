@@ -47,3 +47,15 @@ static func team(texture: Texture2D, colour: Color, keep := 0.12) -> ShaderMater
 	material.set_shader_parameter("team", colour)
 	material.set_shader_parameter("keep", keep)
 	return material
+
+
+## `material` with a cartoon outline drawn behind it: `colour`, `width` pixels thick on screen.
+## Returns the same material, its next pass set.
+static func outlined(material: Material, colour: Color, width: float) -> Material:
+	var rim := ShaderMaterial.new()
+	rim.shader = preload("res://addons/lillo_core/render/outline.gdshader")
+	rim.set_shader_parameter("colour", colour)
+	rim.set_shader_parameter("width", width)
+	material.next_pass = rim
+	return material
+

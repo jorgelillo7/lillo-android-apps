@@ -30,7 +30,26 @@ static func new_manager(id: String, money: int) -> Dictionary:
 
 
 static func price(card: Dictionary) -> int:
-	return C.star(card["star"])["value"] if card["star"] != "" else C.COST[card["type"]]
+	if card["star"] != "":
+		return C.star(card["star"])["value"]
+	match kind(card):
+		C.PAIR:
+			return 2 * C.COST[card["type"]] - C.PAIR_DISCOUNT
+		C.PROSPECT:
+			return C.PROSPECT_COST
+	return C.COST[card["type"]]
+
+
+## A card's kind: C.SINGLE (also every star), C.PAIR or C.PROSPECT.
+static func kind(card: Dictionary) -> String:
+	return card.get("kind", C.SINGLE)
+
+
+## How many bought players of its type `card` brings: 2 for a pair, 0 for a promesa or a star.
+static func adds(card: Dictionary) -> int:
+	if card["star"] != "":
+		return 0
+	return {C.SINGLE: 1, C.PAIR: 2, C.PROSPECT: 0}[kind(card)]
 
 
 static func power(unit: Dictionary) -> float:
@@ -38,24 +57,37 @@ static func power(unit: Dictionary) -> float:
 	return s["hp"] * s["atk"]
 
 
+## `size` cards, no two alike: stars at C.STAR_CHANCE a card, else a basic card whose type
+## follows C.SHOP_WEIGHT and kind C.KIND_WEIGHT.
 static func draw_shop(pool: Dictionary, rng: RandomNumberGenerator, size := C.SHOP_SIZE) -> Array:
 	var shop := []
 	for k in size:
 		var free: Array = pool["stars"].filter(func(n): return not shop.any(func(c): return c["star"] == n))
 		if not free.is_empty() and rng.randf() < C.STAR_CHANCE:
 			var name: String = free[rng.randi() % free.size()]
-			shop.append({"type": C.star(name)["type"], "star": name})
+			shop.append({"type": C.star(name)["type"], "star": name, "kind": C.SINGLE})
 			continue
-		var total := 0
-		for t in C.TYPES:
-			total += C.SHOP_WEIGHT[t]
-		var roll := rng.randi() % total
-		for t in C.TYPES:
-			roll -= C.SHOP_WEIGHT[t]
-			if roll < 0:
-				shop.append({"type": t, "star": ""})
+		var card := {}
+		for attempt in 12:
+			card = {"type": _pick(C.TYPES, C.SHOP_WEIGHT, rng), "star": "", "kind": C.SINGLE}
+			if card["type"] != C.GK:
+				card["kind"] = _pick(C.KIND_WEIGHT.keys(), C.KIND_WEIGHT, rng)
+			if not shop.any(func(c): return c["star"] == "" and c["type"] == card["type"] and kind(c) == card["kind"]):
 				break
+		shop.append(card)
 	return shop
+
+
+static func _pick(keys: Array, weight: Dictionary, rng: RandomNumberGenerator) -> String:
+	var total := 0
+	for key in keys:
+		total += weight[key]
+	var roll := rng.randi() % total
+	for key in keys:
+		roll -= weight[key]
+		if roll < 0:
+			return key
+	return keys[-1]
 
 
 static func available(pool: Dictionary, card: Dictionary) -> bool:
@@ -119,19 +151,62 @@ static func place(squad: Array, unit: Dictionary) -> Dictionary:
 	return {"squad": next, "fused": fused, "out": out}
 
 
+## Plain canteranos go first, then promesas, then bought players.
 static func _drop_first(a: Dictionary, b: Dictionary, shape: Dictionary) -> bool:
-	if (a["level"] == 0) != (b["level"] == 0):
-		return a["level"] == 0
-	if a["level"] == 0:
+	if _rank(a) != _rank(b):
+		return _rank(a) < _rank(b)
+	if _rank(a) == 0:
 		return shape[a["type"]] > shape[b["type"]]
 	return power(a) < power(b)
 
 
+static func _rank(u: Dictionary) -> int:
+	if u["level"] > 0:
+		return 2
+	return 1 if u.get("prospect", false) else 0
+
+
+## One player `card` brings (a pair brings two of these).
 static func unit_for(card: Dictionary) -> Dictionary:
-	var unit := {"type": card["type"], "level": 1, "star": card["star"], "paid": price(card), "clause": 0}
+	if card["star"] == "" and kind(card) == C.PROSPECT:
+		var kid := canterano(card["type"])
+		kid["paid"] = C.PROSPECT_COST
+		kid["prospect"] = true
+		return kid
+	var paid := price(card) / 2 if kind(card) == C.PAIR and card["star"] == "" else price(card)
+	var unit := {"type": card["type"], "level": 1, "star": card["star"], "paid": paid, "clause": 0}
 	if card["star"] != "":
 		unit["clause"] = C.clause_of(card["star"])
 	return unit
+
+
+## The squad after `card`'s players join it, as place() says, for every player of a pair.
+static func place_card(squad: Array, card: Dictionary) -> Dictionary:
+	var result := place(squad, unit_for(card))
+	if kind(card) == C.PAIR and card["star"] == "":
+		var second := place(result["squad"], unit_for(card))
+		second["fused"] = result["fused"] + second["fused"]
+		second["out"] = result["out"] + second["out"]
+		return second
+	return result
+
+
+## Every promesa of `m` who has played an asalto becomes a bought player (fusing if he makes three).
+## Returns the types promoted.
+static func promote(m: Dictionary, pool: Dictionary) -> Array:
+	var types := []
+	var i := 0
+	while i < m["squad"].size():
+		var u: Dictionary = m["squad"][i]
+		if not u.get("prospect", false):
+			i += 1
+			continue
+		m["squad"].remove_at(i)
+		var grown := {"type": u["type"], "level": 1, "star": "", "paid": u["paid"], "clause": 0}
+		_settle(m, place(m["squad"], grown), pool)
+		types.append(u["type"])
+		i = 0
+	return types
 
 
 static func _settle(m: Dictionary, result: Dictionary, pool: Dictionary) -> void:
@@ -151,7 +226,7 @@ static func buy(m: Dictionary, card: Dictionary, pool: Dictionary) -> Dictionary
 	if card["star"] != "":
 		pool["stars"].erase(card["star"])
 		m["touched"].append(card["star"])
-	var result := place(m["squad"], unit_for(card))
+	var result := place_card(m["squad"], card)
 	_settle(m, result, pool)
 	return result
 
@@ -159,7 +234,7 @@ static func buy(m: Dictionary, card: Dictionary, pool: Dictionary) -> Dictionary
 ## Sells the unit at `index` for half of what it cost; a canterano takes its place.
 static func sell(m: Dictionary, index: int, pool: Dictionary) -> int:
 	var u: Dictionary = m["squad"][index]
-	if u["level"] == 0:
+	if u["level"] == 0 and not u.get("prospect", false):
 		return 0
 	var got := int(u["paid"] * C.SELL_SHARE)
 	m["money"] += got

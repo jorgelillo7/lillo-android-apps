@@ -38,7 +38,10 @@ scripts/engine-shot.sh --landscape engine/<game> /tmp/b.png 2 # sideways
   engine/<game>/tools/samples/<file>.cfg`. The script restores the player's own settings after.
 - A run at a given moment: `-- --mode=play --autosteer` and pick the seconds; options per game in
   its `OPERATIONS.md`.
-- **Screen locked** (owner away): Godot draws grey or nothing on the Mac. Use the emulator
+- **No picture?** `engine-shot.sh` fails and prints Godot's errors: almost always a script that
+  does not compile (GDScript cannot infer a type from an untyped Array element, say). Read them
+  before blaming the screen; the owner's Mac stays awake (KeepAwake).
+- **Screen locked** (owner away, rare): Godot draws grey or nothing on the Mac. Use the emulator
   (`scripts/emulator.sh start --headless`, install the APK, `adb exec-out screencap`).
 - Difficulty: `scripts/godot.sh --headless --path engine/<game> --script tools/balance.gd` where
   the game has one; early levels should be won by random choices about half the time or more.

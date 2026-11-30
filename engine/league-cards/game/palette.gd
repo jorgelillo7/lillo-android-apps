@@ -14,6 +14,15 @@ const STONE := Color("b9a27c")
 const STONE_DARK := Color("7d6a4c")
 const SKIN := Color("f2c79b")
 const GOLD := Color("ffc83d")
+## A shop card's frame, and the ribbon that says a card counters the rival.
+## The stands at night: dark concrete, and the seat rows under the fans.
+const STAND := Color("3b3658")
+const SEATS := Color("272244")
+## The royal box: its seats and its glass front.
+const ROYAL := Color("6b3fa0")
+const GLASS := Color(0.6, 0.85, 1.0, 0.35)
+const CARD_EDGE := Color("fff3dc")
+const COUNTER := Color("e23b5a")
 const CREAM := Color("f4f1ea")
 const DANGER := Color("d9443b")
 ## The interface, kept to a few colours that each mean something: one brand colour for the

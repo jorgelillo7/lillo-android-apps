@@ -173,7 +173,8 @@ func line(id: String, moment: String) -> String:
 	return ""
 
 
-## Opens the shop phase: clause money arrives, last asalto's debuts and step-ups end, every manager
+## Opens the shop phase: clause money arrives, last asalto's debuts and step-ups end, promesas who
+## played become bought players, every manager
 ## but the last-minute ones shops (so the player sees the rival's line-up for this asalto before
 ## buying), and the player gets five cards.
 ## Returns what happened to the player: {against_you, veda, rival_actions}.
@@ -191,6 +192,7 @@ func open_asalto() -> Dictionary:
 			if u.get("heals", false):
 				u.erase("injured")
 				u.erase("heals")
+		Market.promote(managers[id], pool)
 	managers["pablo"]["money"] += C.CHANCHULLO
 	managers[C.GUEST]["money"] += C.NEWCOMER
 	for id in managers:

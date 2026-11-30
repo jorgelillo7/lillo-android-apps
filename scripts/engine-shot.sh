@@ -5,7 +5,9 @@
 # Play's phone size; the game's main scene must call LilloCapture.rehost) or --tablet (2560x1600,
 # a 10" tablet sideways, the same way). --progress puts a settings.cfg in the game's
 # user folder for the shot (e.g. stars for a level map) and restores the player's own afterwards.
-# Needs the screen unlocked: with it locked Godot draws nothing (use the emulator instead).
+# Needs the screen unlocked: with it locked Godot draws nothing (use the emulator instead). With no
+# picture it fails and prints Godot's errors, which are usually the reason (a script that does not
+# compile), before blaming the screen.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,6 +43,21 @@ if [ -n "$progress" ]; then
 fi
 extra=()
 [ -n "$shot_size" ] && extra=(--shot-size="$shot_size")
+# A stale picture from an earlier run must not pass for this one, and Godot's own errors are what
+# explain a missing picture (a script that does not compile leaves the game blank, not the screen).
+rm -f "$out"
+log="$(mktemp)"
+status=0
 timeout 120 "$root/scripts/godot.sh" --path "$project" --resolution "$resolution" -- \
-  "$@" ${extra[@]+"${extra[@]}"} --shot="$out" --after="$after" >/dev/null 2>&1
+  "$@" ${extra[@]+"${extra[@]}"} --shot="$out" --after="$after" >"$log" 2>&1 || status=$?
+# "Resources still in use at exit" is Godot tidying up after the shot, not a fault in the game.
+errors="$(grep -v "still in use at exit" "$log" | grep -E -A1 "SCRIPT ERROR|Parse Error|^ERROR" | grep -v "^ *at: clear" | head -20 || true)"
+if [ ! -f "$out" ]; then
+  echo "No screenshot (Godot exit $status)." >&2
+  [ -n "$errors" ] && echo "$errors" >&2 || echo "No Godot errors: is the screen locked?" >&2
+  rm -f "$log"
+  exit 1
+fi
+[ -n "$errors" ] && echo "$errors" >&2
+rm -f "$log"
 ls -lh "$out"

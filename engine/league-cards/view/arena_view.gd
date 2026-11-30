@@ -6,9 +6,33 @@ extends SubViewportContainer
 const C := preload("res://game/catalog.gd")
 const Palette := preload("res://game/palette.gd")
 const Models := preload("res://view/models.gd")
+const UI := preload("res://view/ui.gd")
 const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 ## The footballers are chibi (a big head): drawn a little taller than the figures to read as big.
-const FOOTBALLER_SCALE := 1.3
+const FOOTBALLER_SCALE := 1.6
+const FAN_HEIGHT := 1.05
+const GRASS := "res://assets/art/grass_detail.png"
+## The stadium props and the sizes they were built to (tools/blender/stadium_pack.py).
+const STADIUM := "res://assets/stadium/"
+const STAND_LENGTH := 10.0
+const STAND_WALL := 0.25
+const STEP_DEPTH := 1.15
+const STEP_RISE := 0.75
+const FIRST_TREAD := 0.5
+const TREADS := 4
+## Where on a tread the fans stand, from its front edge: in front of the seats, and on them.
+const FAN_ROWS := [0.3, 0.72]
+const ROYAL_HALF := 4.5
+const ROYAL_FLOOR := 1.6
+const ROYAL_PLINTH_TOP := 1.98
+const ROYAL_PLINTH_DEPTH := 0.55
+## The stands' front walls round the pitch: the sides at x = ±SIDE_FRONT, the ends at z = ±END_FRONT.
+const SIDE_FRONT := 8.6
+const END_FRONT := 13.4
+## The props are full size; the game's pitch is a small one.
+const GOAL_SCALE := 0.55
+## The cartoon outline round every footballer, in screen pixels.
+const OUTLINE := 3.0
 ## The replay's pace: a tick's length, the most between two kicks in it, a lobbed ball's flight.
 const TICK_SECONDS := 0.45
 const KICK_GAP := 0.09
@@ -29,6 +53,12 @@ var speed := 1.0
 ## The body colours of [the player's side, the rival's], from Palette.kits().
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var kit_materials := {}
+var camera: Camera3D
+## The fans: one animated crowd per half of the ground, the player's half nearest the camera, in
+## its team's kit; their places and the turn that faces each one to the pitch.
+var fans: Array[LilloAnimatedCrowd] = []
+var fan_points := [PackedVector3Array(), PackedVector3Array()]
+var fan_yaws := [PackedFloat32Array(), PackedFloat32Array()]
 var ball_material: StandardMaterial3D
 var skipping := false
 
@@ -61,12 +91,13 @@ func _ready() -> void:
 	sun.shadow_opacity = 0.55
 	sun.directional_shadow_max_distance = 60.0
 	world.add_child(sun)
-	var camera := Camera3D.new()
-	camera.keep_aspect = Camera3D.KEEP_WIDTH
-	camera.fov = 44
-	camera.position = Vector3(0, 24, 12.0)
+	camera = Camera3D.new()
+	# Close in on the two squads, ad style: the units big, the stands framing them.
+	camera.position = Vector3(0, 19.5, 9.0)
 	world.add_child(camera)
-	camera.look_at(Vector3(0, 0, 2.6))
+	camera.look_at(Vector3(0, 0, 0.6))
+	resized.connect(_frame)
+	_frame()
 	ball_material = _flat(Color.WHITE)
 	if ResourceLoader.exists("res://assets/players/ball.png"):
 		ball_material.albedo_texture = load("res://assets/players/ball.png")
@@ -75,6 +106,13 @@ func _ready() -> void:
 	_royal_box()
 	squad_root = Node3D.new()
 	world.add_child(squad_root)
+
+
+## Upright the pitch's width fills the screen; sideways its length does, so both squads stay in.
+func _frame() -> void:
+	var wide := size.x > size.y
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT if wide else Camera3D.KEEP_WIDTH
+	camera.fov = 58.0 if wide else 42.0
 
 
 func _flat(colour: Color) -> StandardMaterial3D:
@@ -107,10 +145,10 @@ func _disc(radius: float, at: Vector3, colour: Color, parent: Node3D) -> MeshIns
 
 
 func _pitch() -> void:
-	_box(Vector3(18, 0.2, 28), Vector3(0, -0.12, 0), Palette.PITCH.darkened(0.25))
-	_box(Vector3(15, 0.2, 24), Vector3(0, -0.1, 0), Palette.PITCH)
+	_grass(_box(Vector3(18, 0.2, 28), Vector3(0, -0.12, 0), Palette.PITCH.darkened(0.25)))
+	_grass(_box(Vector3(15, 0.2, 24), Vector3(0, -0.1, 0), Palette.PITCH))
 	for i in 6:
-		_box(Vector3(15, 0.21, 2), Vector3(0, -0.095, -11 + i * 4 + 1), Palette.PITCH_LIGHT)
+		_grass(_box(Vector3(15, 0.21, 2), Vector3(0, -0.095, -11 + i * 4 + 1), Palette.PITCH_LIGHT))
 	_box(Vector3(14, 0.22, 0.12), Vector3(0, -0.09, 0), Color.WHITE)
 	_disc(0.16, Vector3(0, 0.0, 0), Color.WHITE, world)
 	for side in [-1.0, 1.0]:
@@ -136,8 +174,23 @@ func _pitch() -> void:
 
 
 ## A goal on the line at `side`: white posts and bar, a see-through net behind.
+## Painted grass tufts over a pitch piece, tiled in world space so the stripes line up.
+func _grass(piece: MeshInstance3D) -> void:
+	if not ResourceLoader.exists(GRASS):
+		return
+	var material: StandardMaterial3D = piece.material_override.duplicate()
+	material.albedo_texture = load(GRASS)
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE * 0.22
+	piece.material_override = material
+
+
 func _goal(side: float) -> void:
 	var z := side * 11.5
+	var goal := _prop("goal", Vector3(0, 0, z), 0.0 if side < 0 else PI, GOAL_SCALE)
+	if goal:
+		return
 	for x in [-1.6, 1.6]:
 		var post := CylinderMesh.new()
 		post.top_radius = 0.09
@@ -190,6 +243,9 @@ static func _glow(node: MeshInstance3D, energy: float) -> void:
 
 ## Tiered stands all round, full of fans in the eight teams' colours, and a floodlight per corner.
 func _stands() -> void:
+	if ResourceLoader.exists(STADIUM + "stand.glb"):
+		_bowl()
+		return
 	var colours: Array = Palette.KITS.values().map(func(k): return k["home"]) + [Color("a791f5"), Palette.CREAM]
 	var points := {}
 	for c in colours:
@@ -199,38 +255,178 @@ func _stands() -> void:
 	const TIERS := 4
 	for tier in TIERS:
 		var lift := 0.5 + tier * 0.75
-		var shade: Color = Palette.STONE_DARK.darkened(0.15 * tier) if tier % 2 == 0 else Palette.STONE.darkened(0.25 + 0.1 * tier)
+		var shade: Color = Palette.STAND.lightened(0.06 * tier) if tier % 2 == 0 else Palette.STAND.darkened(0.12)
 		for side in [-1.0, 1.0]:
 			var x: float = side * (8.6 + tier * 1.15)
 			_box(Vector3(1.15, lift, 30), Vector3(x, lift / 2.0, 0), shade)
-			for k in 27:
-				if rng.randf() < 0.88:
-					points[colours[rng.randi() % colours.size()]].append(
-						Vector3(x + rng.randf_range(-0.15, 0.15), lift, -13.0 + k * 1.0 + rng.randf_range(-0.2, 0.2)))
+			_box(Vector3(1.17, 0.06, 30), Vector3(x, lift + 0.03, 0), Palette.SEATS)
+			for row in 2:
+				for k in 34:
+					if rng.randf() < 0.85:
+						points[colours[rng.randi() % colours.size()]].append(Vector3(
+							x + side * (row * 0.42 - 0.21) + rng.randf_range(-0.06, 0.06), lift,
+							-13.4 + k * 0.8 + row * 0.4 + rng.randf_range(-0.1, 0.1)))
 			var z: float = side * (13.4 + tier * 1.15)
 			var width := 17.2 + tier * 2.3
 			_box(Vector3(width, lift, 1.15), Vector3(0, lift / 2.0, z), shade)
-			for k in int(width):
-				var px := -width / 2.0 + 0.5 + k
-				if side < 0 and absf(px) < 5.2 and tier < 2:
-					continue
-				if rng.randf() < 0.88:
-					points[colours[rng.randi() % colours.size()]].append(
-						Vector3(px + rng.randf_range(-0.2, 0.2), lift, z + rng.randf_range(-0.15, 0.15)))
+			_box(Vector3(width, 0.06, 1.17), Vector3(0, lift + 0.03, z), Palette.SEATS)
+			for row in 2:
+				for k in int(width / 0.8):
+					var px := -width / 2.0 + 0.4 + k * 0.8 + row * 0.4
+					if side < 0 and absf(px) < 5.2 and tier < 2:
+						continue
+					if rng.randf() < 0.85:
+						points[colours[rng.randi() % colours.size()]].append(Vector3(
+							px + rng.randf_range(-0.1, 0.1), lift, z + side * (row * 0.42 - 0.21)))
 	for side in [-1.0, 1.0]:
 		var rim: float = 8.6 + TIERS * 1.15
 		_box(Vector3(0.5, 4.2, 33), Vector3(side * rim, 2.1, 0), Palette.NIGHT.lightened(0.08))
 		_box(Vector3(rim * 2 + 0.5, 4.2, 0.5), Vector3(0, 2.1, side * (13.4 + TIERS * 1.15)), Palette.NIGHT.lightened(0.08))
-	for c in colours:
-		var crowd := LilloCrowdView.new(LilloFigure.build(0.9, c, Palette.SKIN), LilloFigure.material(Palette.INK), 160)
-		world.add_child(crowd)
-		crowd.show_points(points[c])
+	if Models.available():
+		_fill_with_fans(points)
+	else:
+		for c in colours:
+			var crowd := LilloCrowdView.new(LilloFigure.build(0.9, c, Palette.SKIN), LilloFigure.material(Palette.INK), 160)
+			world.add_child(crowd)
+			crowd.show_points(points[c])
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]:
 			_floodlight(Vector3(x * 13.6, 0, z * 18.6))
 
 
+## A stadium prop from assets/stadium/ (made by tools/blender/stadium_pack.py) at `at`, turned
+## `yaw` from looking down +z and scaled; null when the prop is not there.
+func _prop(name: String, at: Vector3, yaw: float, scale := 1.0) -> Node3D:
+	var path := STADIUM + name + ".glb"
+	if not ResourceLoader.exists(path):
+		return null
+	var node: Node3D = load(path).instantiate()
+	node.position = at
+	node.rotation.y = yaw
+	node.scale = Vector3.ONE * scale
+	world.add_child(node)
+	return node
+
+
+## Makes every surface of `node` using the material `name` glow (the trophy's tear, the lamps).
+func _glow_named(node: Node3D, name: String, energy: float) -> void:
+	if node == null:
+		return
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(i)
+			if material and material.resource_name == name and material is BaseMaterial3D:
+				var lit: BaseMaterial3D = material.duplicate()
+				lit.emission_enabled = true
+				lit.emission = lit.albedo_color
+				lit.emission_energy_multiplier = energy
+				mesh.set_surface_override_material(i, lit)
+
+
+## The bowl from the stand props: a straight stand along each side, the ends split round the royal
+## box, a curved corner between them, floodlights outside the corners, benches on one touchline,
+## and fans on every tread (the half nearer the camera in the player's kit).
+func _bowl() -> void:
+	var points := {Color.WHITE: PackedVector3Array()}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var sides := [
+		# [front centre, yaw, length]: the stand looks down +z before its turn.
+		[Vector3(-SIDE_FRONT, 0, 0), PI / 2, END_FRONT * 2.0],
+		[Vector3(SIDE_FRONT, 0, 0), -PI / 2, END_FRONT * 2.0],
+		[Vector3(0, 0, END_FRONT), PI, SIDE_FRONT * 2.0],
+	]
+	var piece := SIDE_FRONT - ROYAL_HALF
+	for x in [-1.0, 1.0]:
+		sides.append([Vector3(x * (ROYAL_HALF + piece / 2.0), 0, -END_FRONT), 0.0, piece])
+	for side in sides:
+		var stand := _prop("stand", side[0], side[1])
+		stand.scale = Vector3(side[2] / STAND_LENGTH, 1, 1)
+		points[Color.WHITE].append_array(_tread_fans(rng, side[0], side[1], side[2]))
+	for corner in [[Vector3(-SIDE_FRONT, 0, -END_FRONT), 0.0], [Vector3(SIDE_FRONT, 0, -END_FRONT), -PI / 2],
+			[Vector3(SIDE_FRONT, 0, END_FRONT), PI], [Vector3(-SIDE_FRONT, 0, END_FRONT), PI / 2]]:
+		_prop("corner_stand", corner[0], corner[1])
+		points[Color.WHITE].append_array(_corner_fans(rng, corner[0], corner[1]))
+	for z in [-3.2, 3.2]:
+		_prop("bench", Vector3(-7.75, 0, z), PI / 2, 0.8)
+	if Models.available():
+		_fill_with_fans(points)
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			_floodlight(Vector3(x * 13.6, 0, z * 18.6))
+
+
+## Fans on the treads of a straight stand `length` long, its front centre at `at`, turned `yaw`.
+func _tread_fans(rng: RandomNumberGenerator, at: Vector3, yaw: float, length: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var turn := Basis(Vector3.UP, yaw)
+	for k in TREADS:
+		for row in FAN_ROWS:
+			var x: float = -length / 2.0 + 0.45 + row * 0.4
+			while x < length / 2.0 - 0.3:
+				if rng.randf() < 0.85:
+					out.append(at + turn * Vector3(x + rng.randf_range(-0.08, 0.08), _tread_top(k), -(_tread_front(k) + row)))
+				x += 0.8
+	return out
+
+
+## Fans on the treads of a corner stand at `at` turned `yaw`: arcs round its origin.
+func _corner_fans(rng: RandomNumberGenerator, at: Vector3, yaw: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var turn := Basis(Vector3.UP, yaw)
+	for k in TREADS:
+		for row in FAN_ROWS:
+			var radius: float = _tread_front(k) + row
+			var count := maxi(1, int(radius * PI / 2.0 / 0.8))
+			for i in count:
+				var angle := (i + 0.5) / count * PI / 2.0
+				if rng.randf() < 0.85:
+					out.append(at + turn * Vector3(-sin(angle) * radius, _tread_top(k), -cos(angle) * radius))
+	return out
+
+
+static func _tread_front(k: int) -> float:
+	return STAND_WALL + k * STEP_DEPTH
+
+
+static func _tread_top(k: int) -> float:
+	return FIRST_TREAD + k * STEP_RISE
+
+
+## Footballer fans on every stand place in `points` (colour -> places): the half nearer the camera
+## wears the player's kit, the other the rival's; each turns to face the centre spot and cheers.
+func _fill_with_fans(points: Dictionary) -> void:
+	for places: PackedVector3Array in points.values():
+		for at in places:
+			var half := 0 if at.z > 0.0 else 1
+			fan_points[half].append(at)
+			fan_yaws[half].append(atan2(at.x, at.z))
+	var body := Models.footballer(1.0, null)
+	var frames := LilloPoseBaker.bake_node(world, body, "cheer", 6, FAN_HEIGHT)
+	for half in 2:
+		var crowd := LilloAnimatedCrowd.new(frames, fan_points[half].size(), 6.0, Models.kit(Color.WHITE, Color.WHITE, Color.WHITE))
+		world.add_child(crowd)
+		fans.append(crowd)
+	_dress_fans()
+
+
+func _dress_fans() -> void:
+	for half in fans.size():
+		var wear := _kit_colours(kits[half], false)
+		var material: ShaderMaterial = fans[half].clips["default"][0].material_override
+		material.set_shader_parameter("shirt", wear[0])
+		material.set_shader_parameter("shorts", wear[1])
+		material.set_shader_parameter("socks", wear[0])
+
+
+func _process(_delta: float) -> void:
+	for half in fans.size():
+		fans[half].show_points(fan_points[half], PackedFloat32Array(), fan_yaws[half])
+
+
 func _floodlight(at: Vector3) -> void:
+	if _prop("floodlight", at, atan2(-at.x, -at.z)):
+		return
 	var pole := CylinderMesh.new()
 	pole.top_radius = 0.18
 	pole.bottom_radius = 0.3
@@ -242,35 +438,69 @@ func _floodlight(at: Vector3) -> void:
 
 
 func _royal_box() -> void:
-	_box(Vector3(9, 1.6, 2.4), Vector3(0, 0.8, -14.2), Color("6b3fa0"))
-	_box(Vector3(9.4, 0.3, 2.8), Vector3(0, 1.7, -14.2), Palette.GOLD)
+	if ResourceLoader.exists(STADIUM + "royal_box.glb"):
+		_prop("royal_box", Vector3(0, 0, END_FRONT * -1.0), 0.0)
+		var cup := _prop("trophy", Vector3(0, ROYAL_PLINTH_TOP, -END_FRONT - ROYAL_PLINTH_DEPTH), 0.0, 1.1)
+		_glow_named(cup, "tear", 0.8)
+		_reporter(Vector3(5.6, ROYAL_FLOOR, -END_FRONT - 1.2))
+		return
+	# The box: dark walls, a glass front with a gold rail, purple seats behind it.
+	_box(Vector3(9, 1.5, 2.4), Vector3(0, 0.75, -14.2), Palette.STAND.darkened(0.25))
+	var glass := _box(Vector3(9, 0.7, 0.08), Vector3(0, 1.85, -13.02), Palette.GLASS)
+	glass.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_box(Vector3(9.2, 0.1, 0.16), Vector3(0, 2.22, -13.02), Palette.GOLD)
+	for k in 7:
+		_box(Vector3(0.8, 0.5, 0.5), Vector3(-3.6 + k * 1.2, 1.75, -14.9), Palette.ROYAL)
+	# The crying cup: a plinth, a stem, a bowl with two handles.
+	_box(Vector3(1.1, 0.5, 1.1), Vector3(0, 1.75, -14.0), Palette.INK)
+	var stem := CylinderMesh.new()
+	stem.top_radius = 0.12
+	stem.bottom_radius = 0.3
+	stem.height = 0.45
+	_trophy_part(_mesh(stem, Vector3(0, 2.22, -14.0), Palette.GOLD, world))
 	var cup := CylinderMesh.new()
-	cup.top_radius = 0.75
-	cup.bottom_radius = 0.35
-	cup.height = 1.2
-	var trophy := _mesh(cup, Vector3(0, 2.7, -14.2), Palette.GOLD, world)
-	trophy.material_override.metallic = 0.6
-	trophy.material_override.roughness = 0.3
-	_box(Vector3(0.9, 0.5, 0.9), Vector3(0, 1.95, -14.2), Palette.GOLD.darkened(0.2))
+	cup.top_radius = 0.62
+	cup.bottom_radius = 0.2
+	cup.height = 0.85
+	_trophy_part(_mesh(cup, Vector3(0, 2.86, -14.0), Palette.GOLD, world))
+	for side in [-1.0, 1.0]:
+		var handle := TorusMesh.new()
+		handle.inner_radius = 0.17
+		handle.outer_radius = 0.26
+		var ring := _mesh(handle, Vector3(side * 0.62, 2.95, -14.0), Palette.GOLD, world)
+		ring.rotation.x = PI / 2
+		_trophy_part(ring)
 	var tear := SphereMesh.new()
 	tear.radius = 0.28
 	tear.height = 0.75
-	_mesh(tear, Vector3(0.55, 2.6, -13.55), Color("53bdeb"), world)
-	_box(Vector3(1.6, 0.8, 0.8), Vector3(5.8, 1.5, -13.4), Color("4a3a2a"))
+	_glow(_mesh(tear, Vector3(0.42, 2.55, -13.45), Color("53bdeb"), world), 0.4)
+	_box(Vector3(1.6, 0.8, 0.8), Vector3(5.8, 1.5, -13.4), Palette.ROYAL.darkened(0.3))
+	_reporter(Vector3(5.8, 1.85, -14.1))
+
+
+## The league's reporter watching from the royal box.
+func _reporter(at: Vector3) -> void:
 	var reporter := MeshInstance3D.new()
 	reporter.mesh = LilloFigure.build(1.0, Color("a791f5"), Palette.SKIN, Palette.NIGHT)
 	reporter.material_override = LilloFigure.material(Palette.INK)
-	reporter.position = Vector3(5.8, 1.85, -14.1)
+	reporter.position = at
 	reporter.rotation.y = PI
 	world.add_child(reporter)
 
 
+func _trophy_part(part: MeshInstance3D) -> void:
+	part.material_override.metallic = 0.7
+	part.material_override.roughness = 0.25
+	_glow(part, 0.25)
+
+
 ## Both squads in rows by type, nearest the centre first: forwards, wingers, defenders, keeper;
 ## the injured lie on the touchline. `squads` is [the player's, the rival's]; `kits_` their body
-## colours (Palette.kits()), or the last ones.
-func show_squads(squads: Array, kits_ := []) -> void:
+## colours (Palette.kits()), or the last ones; `arrived`, indices of the player's squad that drop in.
+func show_squads(squads: Array, kits_ := [], arrived := []) -> void:
 	if not kits_.is_empty():
 		kits = kits_
+		_dress_fans()
 	for child in squad_root.get_children():
 		child.queue_free()
 	nodes = [[], []]
@@ -279,7 +509,7 @@ func show_squads(squads: Array, kits_ := []) -> void:
 		var sign := 1.0 if view_side == 0 else -1.0
 		var squad: Array = squads[view_side]
 		var placed := {}
-		var depth := 2.2
+		var depth := 2.0
 		var injured := 0
 		# As a football team: forwards nearest the halfway line, wingers, defenders, the keeper in goal.
 		for type in [C.FWD, C.WNG, C.DEF, C.GK]:
@@ -292,16 +522,29 @@ func show_squads(squads: Array, kits_ := []) -> void:
 					else:
 						idx.append(i)
 			if type == C.GK:
-				depth = maxf(depth, 9.2)
+				depth = maxf(depth, 8.6)
 			if idx.is_empty():
 				continue
 			for k in idx.size():
-				var x := (k - (idx.size() - 1) / 2.0) * 2.8
+				var x := (k - (idx.size() - 1) / 2.0) * 3.8
 				placed[idx[k]] = _unit(squad[idx[k]], Vector3(x * sign, 0, depth * sign), view_side)
-			depth += 2.3
+			depth += 2.2
 		for i in squad.size():
 			nodes[view_side].append(placed[i])
 			shares[view_side].append(0.0 if squad[i].get("injured", false) else 1.0)
+	for k in arrived.size():
+		_drop_in(nodes[0][arrived[k]], k)
+
+
+## A newcomer falls onto his spot and settles with a small bounce.
+func _drop_in(node: Node3D, order: int) -> void:
+	var rest := node.position
+	node.position = rest + Vector3(0, 6.0, 0)
+	node.scale = Vector3.ONE * 0.6
+	var tween := node.create_tween().set_parallel()
+	tween.tween_property(node, "position", rest, 0.45).set_delay(order * 0.05) \
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(node, "scale", Vector3.ONE, 0.3).set_delay(order * 0.05)
 
 
 func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
@@ -331,7 +574,7 @@ func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 		_crown(height, node)
 	var bar := Node3D.new()
 	bar.name = "Bar"
-	bar.position = Vector3(0, height + 0.35, 0)
+	bar.position = Vector3(0, _head_top(height) + 0.15, 0)
 	node.add_child(bar)
 	_box(Vector3(1.3, 0.08, 0.22), Vector3.ZERO, Palette.INK, bar)
 	var fill := _box(Vector3(1.24, 0.1, 0.18), Vector3.ZERO, Color("5fd86b"), bar)
@@ -351,17 +594,41 @@ func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
 func _kit(side: int, keeper: bool) -> Material:
 	var key := [side, keeper, kits[side]]
 	if not kit_materials.has(key):
-		var colour: Color = kits[side]
-		var light := colour.get_luminance() > 0.45
-		var shirt: Color = (colour.darkened(0.55) if light else colour.lightened(0.55)) if keeper else colour
-		var shorts: Color = shirt.darkened(0.45) if shirt.get_luminance() > 0.3 else shirt.lightened(0.6)
-		kit_materials[key] = Models.kit(shirt, shorts, shirt)
+		var wear := _kit_colours(kits[side], keeper)
+		kit_materials[key] = LilloMaterials.outlined(Models.kit(wear[0], wear[1], wear[0]), Palette.INK, OUTLINE)
 	return kit_materials[key]
+
+
+## [shirt, shorts] for a team whose body colour is `colour`: the keeper wears its other tone.
+static func _kit_colours(colour: Color, keeper: bool) -> Array:
+	var light := colour.get_luminance() > 0.45
+	var shirt: Color = (colour.darkened(0.55) if light else colour.lightened(0.55)) if keeper else colour
+	var shorts: Color = shirt.darkened(0.45) if shirt.get_luminance() > 0.3 else shirt.lightened(0.6)
+	return [shirt, shorts]
 
 
 ## The type's short name over the unit's health bar, always facing the camera and never hidden,
 ## so type never rests on colour alone and reads on its own unit.
+## Where the top of a unit `height` tall is: its footballer is drawn FOOTBALLER_SCALE taller.
+static func _head_top(height: float) -> float:
+	return height * FOOTBALLER_SCALE
+
+
+## The unit's type over its head: its drawn badge (shield, flaming boot, winged boot, glove), or its
+## short name when the badge has not been drawn.
 func _type_tag(type: String, node: Node3D) -> void:
+	var at := Vector3(0, _head_top(node.get_meta("height")) + 0.75, 0)
+	var texture := UI.badge(type)
+	if texture:
+		var badge := Sprite3D.new()
+		badge.texture = texture
+		badge.pixel_size = 0.005
+		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		badge.no_depth_test = true
+		badge.render_priority = 5
+		badge.position = at
+		node.add_child(badge)
+		return
 	var tag := Label3D.new()
 	tag.text = UI_SHORT[type]
 	tag.font = UI_FONT
@@ -372,18 +639,37 @@ func _type_tag(type: String, node: Node3D) -> void:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.no_depth_test = true
 	tag.font_size = 56
-	tag.position = Vector3(0, node.get_meta("height") + 0.85, 0)
+	tag.position = at
 	node.add_child(tag)
 
 
 ## A star's gold crown, floating over its head.
+## A gold crown resting on the head at `height`: a band, five points with a ball on each, and a
+## red jewel at the front.
 func _crown(height: float, node: Node3D) -> void:
-	var crown := CylinderMesh.new()
-	crown.top_radius = 0.32
-	crown.bottom_radius = 0.24
-	crown.height = 0.28
-	var mesh := _mesh(crown, Vector3(0, height + 0.05, 0), Palette.GOLD, node)
-	_glow(mesh, 0.5)
+	var crown := Node3D.new()
+	crown.position = Vector3(0, height - 0.14, 0)
+	node.add_child(crown)
+	var band := CylinderMesh.new()
+	band.top_radius = 0.27
+	band.bottom_radius = 0.25
+	band.height = 0.12
+	_glow(_mesh(band, Vector3.ZERO, Palette.GOLD, crown), 0.35)
+	for k in 5:
+		var angle := TAU * k / 5.0
+		var point := PrismMesh.new()
+		point.size = Vector3(0.13, 0.2, 0.05)
+		var spike := _mesh(point, Vector3(sin(angle) * 0.24, 0.16, cos(angle) * 0.24), Palette.GOLD, crown)
+		spike.rotation.y = angle
+		_glow(spike, 0.35)
+		var ball := SphereMesh.new()
+		ball.radius = 0.035
+		ball.height = 0.07
+		_mesh(ball, Vector3(sin(angle) * 0.24, 0.27, cos(angle) * 0.24), Palette.CARD_EDGE, crown)
+	var jewel := SphereMesh.new()
+	jewel.radius = 0.045
+	jewel.height = 0.09
+	_glow(_mesh(jewel, Vector3(0, 0.0, 0.26), Palette.COUNTER, crown), 0.6)
 
 
 ## The cartoon figure with its type's prop, when the models are not there.
@@ -424,25 +710,38 @@ func _figure(u: Dictionary, height: float, kit: Color, view_side: int) -> MeshIn
 
 ## Plays `clip` ("idle", "run", "jump") on a footballer for `seconds` (0: once through), then back to
 ## idle; nothing for a figure.
-func _play(node: Node3D, clip: String, seconds := 0.0) -> void:
+## Plays `clip` on a unit's footballer: back to idle when it ends, after `seconds` when given, or
+## never when `hold` (a fall stays down).
+func _play(node: Node3D, clip: String, seconds := 0.0, hold := false) -> void:
 	if not node.has_meta("model"):
 		return
 	var player: AnimationPlayer = node.get_meta("model").get_meta("player")
 	player.speed_scale = speed
 	player.play(clip, 0.12)
+	if hold:
+		player.clear_queue()
+		return
 	if seconds <= 0.0:
 		player.queue("idle")
 		return
-	get_tree().create_timer(seconds / speed).timeout.connect(func() -> void:
-		if is_instance_valid(player) and player.current_animation == clip:
-			player.play("idle", 0.2))
+	# A timer on the player itself, so it goes when the unit does (the squads are rebuilt often).
+	var back := Timer.new()
+	back.one_shot = true
+	back.wait_time = seconds / speed
+	player.add_child(back)
+	back.timeout.connect(func() -> void:
+		if player.current_animation == clip:
+			player.play("idle", 0.2)
+		back.queue_free())
+	back.start()
 
 
-## Every standing unit of view side `side` cheers.
+## Every standing unit of view side `side` celebrates; the other side's cry.
 func cheer(side: int) -> void:
-	for node in nodes[side]:
-		if not node.get_meta("down", false):
-			_play(node, "jump")
+	for view_side in 2:
+		for node in nodes[view_side]:
+			if not node.get_meta("down", false):
+				_play(node, "celebrate" if view_side == side else "cry", 3.0)
 	sound.emit("cheer", 1.0)
 
 
@@ -477,10 +776,15 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 					share[e[2]][e[3]] = e[7]
 					var hit: Node3D = view[e[2]][e[3]]
 					_set_bar(hit, e[7])
+					if not skipping:
+						var chest := Vector3(0, hit.get_meta("height") * FOOTBALLER_SCALE * 0.55, 0)
+						LilloBurst.spawn(world, hit.position + chest, Palette.GOLD, 1.5 if e[5] else 1.0)
 					if e[5]:
 						_fall(hit, not skipping)
 					elif e[6]:
 						_get_up(hit)
+					elif not skipping and not hit.get_meta("down", false):
+						_play(hit, "hit")
 				momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
 			var first: Array = events[0]
 			if skipping:
@@ -554,14 +858,17 @@ func _shoot(attacker: Node3D, target: Node3D, lob: bool, land: Callable) -> void
 	if not is_instance_valid(attacker) or not is_instance_valid(target):
 		land.call()
 		return
-	var ball := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.17
-	sphere.height = 0.34
-	ball.mesh = sphere
-	ball.material_override = ball_material
-	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(ball)
+	var ball: Node3D = _prop("ball", Vector3.ZERO, 0.0, 1.3)
+	if ball == null:
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.17
+		sphere.height = 0.34
+		var plain := MeshInstance3D.new()
+		plain.mesh = sphere
+		plain.material_override = ball_material
+		plain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(plain)
+		ball = plain
 	var shadow := _disc(0.16, Vector3.ZERO, Color(0, 0, 0, 0.35), world)
 	shadow.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var facing := signf(target.position.z - attacker.position.z)
@@ -580,6 +887,7 @@ func _shoot(attacker: Node3D, target: Node3D, lob: bool, land: Callable) -> void
 		land.call())
 
 
+## A unit goes down: its footballer falls and stays lying, faded; the stand-in figure tips over.
 func _fall(node: Node3D, animated: bool) -> void:
 	if node.get_meta("down", false):
 		return
@@ -587,7 +895,12 @@ func _fall(node: Node3D, animated: bool) -> void:
 	if animated:
 		sound.emit("fall", randf_range(0.9, 1.1))
 	node.set_meta("down", true)
-	if animated:
+	if node.has_meta("model"):
+		_play(node, "fall", 0.0, true)
+		if not animated:
+			var player: AnimationPlayer = node.get_meta("model").get_meta("player")
+			player.seek(player.current_animation_length, true)
+	elif animated:
 		var tw := create_tween()
 		tw.tween_property(node, "rotation:z", PI / 2, 0.25 / speed)
 		tw.parallel().tween_property(node, "position:y", 0.3, 0.25 / speed)
@@ -602,6 +915,7 @@ func _fall(node: Node3D, animated: bool) -> void:
 
 func _get_up(node: Node3D) -> void:
 	node.set_meta("down", false)
+	_play(node, "idle")
 	node.get_node("Bar").visible = true
 	node.rotation.z = 0
 	node.position.y = 0
@@ -609,3 +923,59 @@ func _get_up(node: Node3D) -> void:
 	node.get_node("Bar").visible = true
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		mesh.transparency = 0.0
+
+
+## A shop card's picture: `count` of the player's footballers of `type` (a star crowned, a promesa
+## smaller), in the player's kit, drawn once into a small transparent viewport.
+func portrait(type: String, star: bool, count: int, prospect: bool, size: Vector2i) -> SubViewportContainer:
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.custom_minimum_size = Vector2(size)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var view := SubViewport.new()
+	view.size = size
+	view.own_world_3d = true
+	view.transparent_bg = true
+	box.add_child(view)
+	# Drawn live until the idle pose has settled, then held: again whenever its card resizes it.
+	var settle := func() -> void:
+		if not box.is_inside_tree():
+			return
+		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var hold := Timer.new()
+		hold.one_shot = true
+		hold.wait_time = 0.4
+		box.add_child(hold)
+		hold.timeout.connect(func() -> void:
+			view.render_target_update_mode = SubViewport.UPDATE_ONCE
+			hold.queue_free())
+		hold.start()
+	box.tree_entered.connect(settle)
+	box.resized.connect(settle)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.75, 0.75, 0.8)
+	view.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 25, 0)
+	view.add_child(sun)
+	var height := 3.0 if star else (2.0 if prospect else 2.6)
+	for k in count:
+		var tall := height * FOOTBALLER_SCALE * 0.55
+		var model := Models.footballer(tall, _kit(0, type == C.GK))
+		if model == null:
+			continue
+		model.position = Vector3((k - (count - 1) / 2.0) * 0.9, 0, -0.25 * k)
+		model.rotation.y = 0.35 * (1 if k == 0 else -1) if count > 1 else 0.25
+		view.add_child(model)
+		if star:
+			_crown(tall, model)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	var top := 3.0 * FOOTBALLER_SCALE * 0.55 + 0.6
+	camera.size = top * 1.04
+	camera.position = Vector3(0, top / 2.0, 4)
+	camera.rotation_degrees.x = -4
+	view.add_child(camera)
+	return box

@@ -43,6 +43,15 @@ const SELL_SHARE := 0.5
 const SHOP_SIZE := 5
 const SQUAD_MAX := 7
 const STAR_CHANCE := 0.06
+## The kinds of basic card in a shop and how often each turns up: one bought player, a pair of one
+## type at PAIR_DISCOUNT off, or a promesa, a canterano for PROSPECT_COST who plays as bought from
+## his second asalto. Keepers only come single: a squad has one.
+const SINGLE := "single"
+const PAIR := "pair"
+const PROSPECT := "prospect"
+const KIND_WEIGHT := {SINGLE: 55, PAIR: 25, PROSPECT: 20}
+const PAIR_DISCOUNT := 2
+const PROSPECT_COST := 2
 const CLAUSE_SHARE := 2.0
 const HEARTS := 2
 const MAX_ASALTOS := 5

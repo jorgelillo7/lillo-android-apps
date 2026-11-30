@@ -44,3 +44,12 @@ func test_play_switches_clip_and_hides_the_other() -> void:
 		aiming += view.multimesh.visible_instance_count
 	assert_eq(running, 0, "the running poses are hidden")
 	assert_eq(aiming, 2)
+
+
+func test_a_member_turns_to_its_yaw_and_keeps_its_scale() -> void:
+	var turned := LilloCrowdView.placement(Vector3.ONE, 2.0, PI / 2.0)
+	var facing := (turned.basis * Vector3.FORWARD).normalized()
+	assert_almost_eq(facing.x, -1.0, 0.001, "a quarter turn left faces -x")
+	assert_almost_eq(turned.basis.get_scale().y, 2.0, 0.001)
+	assert_eq(turned.origin, Vector3.ONE)
+	assert_eq(LilloCrowdView.placement(Vector3.ZERO).basis, Basis.IDENTITY, "no yaw, no turn")

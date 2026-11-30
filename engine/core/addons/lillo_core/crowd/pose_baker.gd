@@ -10,7 +10,13 @@ extends RefCounted
 ## weapons, shields). `host` must be in the scene tree: the character is posed there and removed.
 static func bake(host: Node, scene: PackedScene, animation: String, frames: int, height: float,
 		skip: PackedStringArray = PackedStringArray(), detail := 0.3) -> Array[Mesh]:
-	var root: Node3D = scene.instantiate()
+	return bake_node(host, scene.instantiate(), animation, frames, height, skip, detail)
+
+
+## The same from a character already built (for one whose clips come from other files): `root`
+## holds a Skeleton3D and an AnimationPlayer with `animation`; it is added to `host` and freed.
+static func bake_node(host: Node, root: Node3D, animation: String, frames: int, height: float,
+		skip: PackedStringArray = PackedStringArray(), detail := 0.3) -> Array[Mesh]:
 	host.add_child(root)
 	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeleton: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
@@ -40,9 +46,11 @@ static func _merge(root: Node3D, parts: Array[MeshInstance3D]) -> ArrayMesh:
 	var tools := {}
 	for part in parts:
 		var posed: Mesh = part.mesh
-		if part.skin != null:
-			posed = part.bake_mesh_from_current_skeleton_pose()
 		var place := root.global_transform.affine_inverse() * part.global_transform
+		var skeleton := part.get_node_or_null(part.skeleton) as Skeleton3D
+		if part.skin != null and skeleton != null:
+			posed = skinned(part.mesh, part.skin, skeleton)
+			place = root.global_transform.affine_inverse() * skeleton.global_transform
 		for surface in posed.get_surface_count():
 			var material := part.get_active_material(surface)
 			if not tools.has(material):
@@ -55,6 +63,55 @@ static func _merge(root: Node3D, parts: Array[MeshInstance3D]) -> ArrayMesh:
 		tools[material].commit(mesh)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
 	return mesh
+
+
+## `mesh` deformed by `skeleton`'s current pose through `skin`, in the skeleton's space. Done on the
+## CPU from the bones' global poses, so it holds the pose just set (the renderer's copy of the
+## skeleton only catches up at the end of a frame) and works without a GPU.
+static func skinned(mesh: Mesh, skin: Skin, skeleton: Skeleton3D) -> ArrayMesh:
+	var binds: Array[Transform3D] = []
+	for i in skin.get_bind_count():
+		var bone := skin.get_bind_bone(i)
+		if bone < 0:
+			bone = skeleton.find_bone(skin.get_bind_name(i))
+		var pose := skeleton.get_bone_global_pose(bone) if bone >= 0 else Transform3D.IDENTITY
+		binds.append(pose * skin.get_bind_pose(i))
+	var out := ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		var bones = arrays[Mesh.ARRAY_BONES]
+		var weights = arrays[Mesh.ARRAY_WEIGHTS]
+		if bones != null and weights != null and not vertices.is_empty():
+			var per: int = bones.size() / vertices.size()
+			for v in vertices.size():
+				var blended := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
+				var total := 0.0
+				for k in per:
+					var w: float = weights[v * per + k]
+					if w <= 0.0:
+						continue
+					var t: Transform3D = binds[bones[v * per + k]]
+					blended.basis.x += t.basis.x * w
+					blended.basis.y += t.basis.y * w
+					blended.basis.z += t.basis.z * w
+					blended.origin += t.origin * w
+					total += w
+				if total <= 0.0:
+					continue
+				vertices[v] = blended * vertices[v]
+				if v < normals.size():
+					normals[v] = (blended.basis * normals[v]).normalized()
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		if not normals.is_empty():
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_BONES] = null
+		arrays[Mesh.ARRAY_WEIGHTS] = null
+		arrays[Mesh.ARRAY_TANGENT] = null
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(surface))
+	return out
 
 
 static func _transformed(mesh: ArrayMesh, place: Transform3D) -> ArrayMesh:
