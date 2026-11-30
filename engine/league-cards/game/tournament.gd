@@ -39,6 +39,12 @@ var recorded := []
 var news := []
 var boost := 0.0
 var missed := []
+## When the player calls the rally in his own duels: C.RALLY_NEVER until he taps ¡ARENGA!
+## (rally()), C.RALLY_AUTO for the demo and the balance tools.
+var player_rally := C.RALLY_NEVER
+## The player's last asalto before it was settled, so rally() can play it again: the duel, its
+## index, both managers and what the asalto earned.
+var _undo := {}
 
 
 func _init(seed_: int, level_: int, me_: String, tutorial_ := false, ghosts := {}) -> void:
@@ -332,32 +338,17 @@ func fight() -> Dictionary:
 			continue
 		var battle := _powers(d, k)
 		var squads: Array = battle["squads"]
-		var result := Arena.simulate(squads[0], squads[1], hash([seed, "battle", round, k, d["asalto"]]))
-		d["asalto"] += 1
-		var earned := [0, 0]
-		for side in 2:
-			var m: Dictionary = managers[d["ids"][side]]
-			earned[side] = C.income(m["asaltos"]) + C.interest(m["money"])
-			if d["ids"][side] == "ruben" and d["coin"] == "nada":
-				earned[side] += C.NOTHING_SAVINGS
-			m["asaltos"] += 1
-		if result["winner"] >= 0:
-			var loser: int = 1 - result["winner"]
-			d["hearts"][loser] -= 1
-			earned[loser] += C.AFTER_LOSS
-		for side in 2:
-			managers[d["ids"][side]]["money"] += earned[side]
-		if d["hearts"].min() == 0 or d["asalto"] >= C.MAX_ASALTOS:
-			var w := 0
-			if d["hearts"][1] > d["hearts"][0] or (d["hearts"][1] == d["hearts"][0] and stream(["tie", round, k]).randf() < 0.5):
-				w = 1
-			d["winner"] = d["ids"][w]
-			d["loser"] = d["ids"][1 - w]
-		if d["ids"].has(me):
-			var side: int = d["ids"].find(me)
+		var rallies := [C.RALLY_AUTO, C.RALLY_AUTO]
+		var mine: bool = d["ids"].has(me)
+		if mine:
+			rallies[d["ids"].find(me)] = player_rally
+			_undo = {"duel": d.duplicate(true), "k": k, "squads": squads,
+				"managers": [managers[d["ids"][0]].duplicate(true), managers[d["ids"][1]].duplicate(true)]}
+		var settled := _settle(d, k, squads, rallies)
+		if mine:
 			report = {"rival_actions": rival_actions, "against_you": against_you, "veda": veda, "powers": battle["said"],
-				"result": result, "squads": squads, "hearts": d["hearts"].duplicate(),
-				"done": d["winner"] != "", "winner": d["winner"], "side": side, "earned": earned[side]}
+				"squads": squads}
+			report.merge(settled)
 	if report.is_empty():
 		missed.append_array(against_you)
 	for id in managers:
@@ -365,6 +356,56 @@ func fight() -> Dictionary:
 			managers[id]["money"] += C.INCOME_BASE
 	lockstep += 1
 	return report
+
+
+## Plays asalto `d` (index `k`) between `squads` with `rallies`, and settles it: hearts, money,
+## the winner when the duel is over. What the player's report needs about it.
+func _settle(d: Dictionary, k: int, squads: Array, rallies: Array) -> Dictionary:
+	var result := Arena.simulate(squads[0], squads[1], hash([seed, "battle", round, k, d["asalto"]]), rallies)
+	d["asalto"] += 1
+	var earned := [0, 0]
+	for side in 2:
+		var m: Dictionary = managers[d["ids"][side]]
+		earned[side] = C.income(m["asaltos"]) + C.interest(m["money"])
+		if d["ids"][side] == "ruben" and d["coin"] == "nada":
+			earned[side] += C.NOTHING_SAVINGS
+		m["asaltos"] += 1
+	if result["winner"] >= 0:
+		var loser: int = 1 - result["winner"]
+		d["hearts"][loser] -= 1
+		earned[loser] += C.AFTER_LOSS
+	for side in 2:
+		managers[d["ids"][side]]["money"] += earned[side]
+	if d["hearts"].min() == 0 or d["asalto"] >= C.MAX_ASALTOS:
+		var w := 0
+		if d["hearts"][1] > d["hearts"][0] or (d["hearts"][1] == d["hearts"][0] and stream(["tie", round, k]).randf() < 0.5):
+			w = 1
+		d["winner"] = d["ids"][w]
+		d["loser"] = d["ids"][1 - w]
+	var side: int = d["ids"].find(me)
+	return {"result": result, "hearts": d["hearts"].duplicate(), "done": d["winner"] != "",
+		"winner": d["winner"], "side": side, "earned": earned[side] if side >= 0 else 0}
+
+
+## The player calls ¡ARENGA! at turn `tick` of the asalto just fought: it is played again from the
+## same seed with the rally (the turns before it come out the same) and settled anew. The fresh
+## {result, hearts, done, winner, side, earned}, or {} when there is nothing to play again.
+func rally(tick: int) -> Dictionary:
+	if _undo.is_empty():
+		return {}
+	var d: Dictionary = duels[_undo["k"]]
+	var before: Dictionary = _undo["duel"]
+	for key in before:
+		d[key] = before[key].duplicate(true) if before[key] is Array or before[key] is Dictionary else before[key]
+	for side in 2:
+		var id: String = d["ids"][side]
+		managers[id]["money"] = _undo["managers"][side]["money"]
+		managers[id]["asaltos"] = _undo["managers"][side]["asaltos"]
+	var rallies := [C.RALLY_AUTO, C.RALLY_AUTO]
+	rallies[d["ids"].find(me)] = tick
+	var settled := _settle(d, _undo["k"], _undo["squads"], rallies)
+	_undo = {}
+	return settled
 
 
 ## The squads of duel `d` (index `k`) as they play this asalto, after both seats' powers, and what

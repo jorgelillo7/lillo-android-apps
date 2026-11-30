@@ -86,6 +86,21 @@ static func encode(week: int, seat: String, result: String, squads: Array) -> St
 
 
 ## The first jornada code inside `text` (a whole pasted message), or "".
+## Every valid jornada code in `text` (a whole copied chat), each once.
+static func find_codes(text: String) -> Array:
+	var out := []
+	var at := text.find("GL1.")
+	while at >= 0:
+		var end := at
+		while end < text.length() and not text[end] in [" ", "\n", "\t", "\r", "\"", "'"]:
+			end += 1
+		var code := text.substr(at, end - at).rstrip(".,;:")
+		if not decode(code).is_empty() and not out.has(code):
+			out.append(code)
+		at = text.find("GL1.", at + 4)
+	return out
+
+
 static func find_code(text: String) -> String:
 	var at := text.find("GL1.")
 	while at >= 0:

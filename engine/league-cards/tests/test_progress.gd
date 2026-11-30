@@ -5,6 +5,7 @@ const C := preload("res://game/catalog.gd")
 const T := preload("res://game/tournament.gd")
 const Progress := preload("res://game/progress.gd")
 const Chronicle := preload("res://game/chronicle.gd")
+const Market := preload("res://game/market.gd")
 
 
 func test_a_title_climbs_a_division_and_the_gran_lloron_drops_one() -> void:
@@ -91,3 +92,11 @@ func test_the_jornada_is_the_iso_week_and_one_official_run() -> void:
 	Progress.add_jornada_code(p, 202649, "manu", "x")
 	assert_true(Progress.played_jornada(p, 202649, "manu"))
 
+
+
+func test_a_pasted_chat_gives_every_code_in_it_once() -> void:
+	var a := Chronicle.encode(202649, "manu", "champion", [Market.starting_squad()])
+	var b := Chronicle.encode(202649, "javi", "semi", [Market.starting_squad()])
+	var chat := "[12:01] Manu: %s\n[12:05] Javi: mirad %s.\nManu otra vez: %s" % [a, b, a]
+	assert_eq(Chronicle.find_codes(chat), [a, b])
+	assert_eq(Chronicle.find_codes("nada por aquí"), [])

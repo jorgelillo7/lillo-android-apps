@@ -153,7 +153,6 @@ static func triangle() -> Control:
 		inside.add_child(label("%s " % TYPE_SHORT[t] if icon else " %s " % TYPE_SHORT[t], true, TITLE_S, Color.WHITE, true, false))
 		chip.add_child(inside)
 		row.add_child(chip)
-	row.add_child(label("  ·  3 iguales = fusión", false, TEXT_S, Palette.MUTED, true, false))
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return row
 

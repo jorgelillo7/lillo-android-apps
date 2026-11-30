@@ -25,6 +25,7 @@ const STRATEGIES := {
 
 func play(strategy: Dictionary, seed: int, level: int, seat: String) -> Dictionary:
 	var t := T.new(seed, level, seat)
+	t.player_rally = C.RALLY_AUTO if strategy.get("skill", 0.0) >= 0.0 else C.RALLY_NEVER
 	var stats := {"duels": 0, "comebacks": 0, "lost_first": 0, "snowball": 0, "asaltos": 0, "ticks": 0,
 		"thief_duels": 0, "thief_won": 0, "robbed_duels": 0, "robbed_won": 0, "thief_first": 0, "thief_first_won": 0}
 	while not t.finished:

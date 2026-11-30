@@ -87,8 +87,8 @@ static func drawn(who: String, count: int, prospect: bool) -> Control:
 		figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if prospect:
 			figure.size_flags_vertical = Control.SIZE_SHRINK_END
-			figure.custom_minimum_size = Vector2(0, 70)
-			figure.size_flags_stretch_ratio = 0.7
+			figure.custom_minimum_size = Vector2(0, 110)
+			figure.size_flags_stretch_ratio = 0.85
 		row.add_child(figure)
 	return row
 
@@ -142,7 +142,8 @@ static func _badge(text: String, fill: Color) -> Control:
 	badge.anchor_right = 1
 	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	badge.offset_right = -EDGE - 2
-	badge.offset_top = EDGE + 2
+	# A long word (PROMESA) would run over the price: it sits a row lower.
+	badge.offset_top = EDGE + (40.0 if text.length() > 3 else 2.0)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(UI.label(text, true, UI.TITLE_S + 4 if text.length() <= 2 else UI.TITLE_S - 4, Palette.GOLD, true, false))
 	return badge

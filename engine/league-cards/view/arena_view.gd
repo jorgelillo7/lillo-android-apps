@@ -11,6 +11,10 @@ const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf"
 ## The footballers are chibi (a big head): drawn a little taller than the figures to read as big.
 const FOOTBALLER_SCALE := 1.6
 const FAN_HEIGHT := 1.05
+## How far out the wingers stand, near the touchlines (at ±7).
+const WING_X := 5.4
+## Hits this hard or harder show their number (smaller ones would bury the pitch in numbers).
+const BIG_HIT := 6.0
 const GRASS := "res://assets/art/grass_detail.png"
 ## The stadium props and the sizes they were built to (tools/blender/stadium_pack.py).
 const STADIUM := "res://assets/stadium/"
@@ -53,6 +57,10 @@ var speed := 1.0
 ## The body colours of [the player's side, the rival's], from Palette.kits().
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var kit_materials := {}
+## The asalto being replayed, which main.gd may swap for a replayed one (the player's rally), and
+## the turn on screen.
+var live := {}
+var tick_now := 0
 var camera: Camera3D
 ## The fans: one animated crowd per half of the ground, the player's half nearest the camera, in
 ## its team's kit; their places and the turn that faces each one to the pitch.
@@ -526,14 +534,27 @@ func show_squads(squads: Array, kits_ := [], arrived := []) -> void:
 			if idx.is_empty():
 				continue
 			for k in idx.size():
-				var x := (k - (idx.size() - 1) / 2.0) * 3.8
-				placed[idx[k]] = _unit(squad[idx[k]], Vector3(x * sign, 0, depth * sign), view_side)
+				var x := _row_x(type, k, idx.size())
+				# A slight stagger so a row reads as players, not a queue.
+				var z := depth + (0.35 if k % 2 == 1 else 0.0)
+				placed[idx[k]] = _unit(squad[idx[k]], Vector3(x * sign, 0, z * sign), view_side)
 			depth += 2.2
 		for i in squad.size():
 			nodes[view_side].append(placed[i])
 			shares[view_side].append(0.0 if squad[i].get("injured", false) else 1.0)
 	for k in arrived.size():
 		_drop_in(nodes[0][arrived[k]], k)
+
+
+## Where the `k`-th of `n` players of `type` stands across the pitch, as a football team: wingers
+## out on the touchlines, forwards through the middle, defenders spread across.
+static func _row_x(type: String, k: int, n: int) -> float:
+	if type == C.WNG:
+		if n == 1:
+			return WING_X
+		return lerpf(-WING_X, WING_X, float(k) / float(n - 1))
+	var spacing: float = 3.0 if type == C.FWD else 3.6
+	return (k - (n - 1) / 2.0) * spacing
 
 
 ## A newcomer falls onto his spot and settles with a small bounce.
@@ -759,7 +780,13 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 	if not skipping:
 		await get_tree().create_timer(0.85 / speed).timeout
 	var called := {}
-	for tick in result["ticks"]:
+	live = result
+	tick_now = 0
+	while tick_now < live["ticks"].size():
+		var tick: Array = live["ticks"][tick_now]
+		for side in 2:
+			if live["rallied"][side] == tick_now:
+				_rally(view, share, side, me)
 		# One kick per attacker (a ram or a double hits several times with one ball), one after
 		# another, each landing its hits when its ball arrives.
 		var kicks := {}
@@ -779,8 +806,15 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 					if not skipping:
 						var chest := Vector3(0, hit.get_meta("height") * FOOTBALLER_SCALE * 0.55, 0)
 						LilloBurst.spawn(world, hit.position + chest, Palette.GOLD, 1.5 if e[5] else 1.0)
+						if e[5] or e[4] >= BIG_HIT:
+							_damage_number(hit, e[4], e[2] == me)
 					if e[5]:
 						_fall(hit, not skipping)
+						if not skipping:
+							var last: bool = share[e[2]].all(func(v): return v <= 0.0)
+							_shake(0.45 if last else 0.2)
+							if last:
+								_slow_motion()
 					elif e[6]:
 						_get_up(hit)
 					elif not skipping and not hit.get_meta("down", false):
@@ -802,7 +836,63 @@ func replay(result: Dictionary, me: int, names: Dictionary) -> void:
 					callout.emit(_ability_text(ability, name))
 		if not skipping:
 			await get_tree().create_timer(maxf(TICK_SECONDS / speed - gap * kicks.size(), 0.05)).timeout
+		tick_now += 1
 	await get_tree().create_timer(0.4 + (0.0 if skipping else BALL_SECONDS / speed)).timeout
+	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
+
+
+## A small number rising from a hit unit: red when it is the player's, white when the rival's.
+func _damage_number(node: Node3D, amount: float, mine: bool) -> void:
+	var label := Label3D.new()
+	label.text = "-%d" % maxi(1, roundi(amount))
+	label.font = UI_FONT
+	label.font_size = 64
+	label.outline_size = 18
+	label.pixel_size = 0.0065
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = Palette.DANGER if mine else Color.WHITE
+	label.outline_modulate = Palette.INK
+	var at := node.position + Vector3(0.5, _head_top(node.get_meta("height")) + 0.2, 0)
+	label.position = at
+	world.add_child(label)
+	var tw := label.create_tween().set_parallel()
+	tw.tween_property(label, "position", at + Vector3(0, 0.9, 0), 0.7).set_ease(Tween.EASE_OUT)
+	tw.tween_property(label, "modulate:a", 0.0, 0.5).set_delay(0.3)
+	tw.chain().tween_callback(label.queue_free)
+
+
+## The camera shakes by `amount` metres and settles.
+func _shake(amount: float) -> void:
+	var rest := camera.position
+	var tw := create_tween()
+	for k in 5:
+		var off := Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)) * amount * (1.0 - k / 5.0)
+		tw.tween_property(camera, "position", rest + off, 0.04)
+	tw.tween_property(camera, "position", rest, 0.05)
+
+
+## The decisive fall plays slow for a moment, as on television.
+func _slow_motion() -> void:
+	Engine.time_scale = 0.3
+	get_tree().create_timer(0.7, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+
+
+## Simulation side `side`'s rally on screen (`me` is the player's side): its standing players heal,
+## glow gold and jump, and the callout says whose it was.
+func _rally(view: Array, share: Array, side: int, me: int) -> void:
+	for i in view[side].size():
+		var node: Node3D = view[side][i]
+		if node.get_meta("down", false):
+			continue
+		share[side][i] = minf(1.0, share[side][i] + C.RALLY_HEAL)
+		_set_bar(node, share[side][i])
+		if not skipping:
+			LilloBurst.spawn(world, node.position + Vector3(0, 0.4, 0), Palette.GOLD, 1.4)
+			_play(node, "celebrate", 0.6)
+	if not skipping:
+		callout.emit("¡ARENGA!" if side == me else "¡ARENGA RIVAL!")
+		sound.emit("cheer", 1.2)
 	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
 
 

@@ -6,6 +6,7 @@ extends Control
 
 const C := preload("res://game/catalog.gd")
 const Market := preload("res://game/market.gd")
+const Arena := preload("res://game/arena.gd")
 const AI := preload("res://game/ai.gd")
 const Tournament := preload("res://game/tournament.gd")
 const Progress := preload("res://game/progress.gd")
@@ -97,7 +98,8 @@ func _clear() -> void:
 
 func _home() -> void:
 	_clear()
-	arena.show_squads([[], []])
+	# Your canteranos warm up on the pitch below the menu.
+	arena.show_squads([Market.starting_squad(), []], Palette.kits(p["identity"], C.GUEST if p["identity"] != C.GUEST else "fabio"))
 	var column := UI.card(hud, 120)
 	var art := "res://assets/art/keyart.png"
 	if ResourceLoader.exists(art):
@@ -126,7 +128,8 @@ func _home() -> void:
 	column.add_child(LilloTheme.button("TORNEO", func() -> void: _start(false), UI.BUTTON_MAIN, 92))
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
 	var official := not Progress.played_jornada(p, week, p["identity"])
-	var jornada_text := "JORNADA %d · la misma para todos" % (week % 100) if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
+	var event: Dictionary = C.event_of(week)
+	var jornada_text := "JORNADA %d · %s" % [week % 100, event["name"]] if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
 	if not p["tutorial_done"]:
 		jornada_text = "JORNADA %d · se abre tras tu primer torneo" % (week % 100)
 	column.add_child(UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"]))
@@ -189,13 +192,17 @@ func _jornada_table() -> void:
 		var colour := Palette.GOLD if row["result"] == "champion" else (Palette.DANGER if row["result"] == "gran_lloron" else Color.WHITE)
 		column.add_child(UI.label("%s · %s" % [name, Chronicle.RESULT_NAME[row["result"]]], false, UI.TEXT, colour))
 	column.add_child(UI.label("Los códigos pegados traen el equipo real de ese amigo a tu jornada.", false, UI.TEXT_S, Palette.MUTED))
-	column.add_child(UI.button("PEGAR CÓDIGO DE UN AMIGO", Palette.SECONDARY, func() -> void:
-		var pasted := Chronicle.find_code(DisplayServer.clipboard_get())
-		var d := Chronicle.decode(pasted)
-		if d.is_empty() or d["week"] != week:
-			LilloFx.toast(hud, "Ese código no es de esta jornada", Color.WHITE, Palette.INK, 1.6)
+	column.add_child(UI.label("Copia los mensajes del grupo (uno o muchos) y pégalos de golpe.", false, UI.TEXT_S, Palette.MUTED))
+	column.add_child(UI.button("PEGAR CÓDIGOS DEL GRUPO", Palette.SECONDARY, func() -> void:
+		var added := 0
+		for pasted in Chronicle.find_codes(DisplayServer.clipboard_get()):
+			var d := Chronicle.decode(pasted)
+			if d["week"] == week:
+				Progress.add_jornada_code(p, week, d["seat"], pasted)
+				added += 1
+		if added == 0:
+			LilloFx.toast(hud, "No hay códigos de esta jornada en lo copiado", Color.WHITE, Palette.INK, 1.6)
 			return
-		Progress.add_jornada_code(p, week, d["seat"], pasted)
 		_save()
 		_jornada_table(), 22, 76))
 	column.add_child(UI.button("INICIO", Palette.SECONDARY, _home, UI.BUTTON, 70))
@@ -215,6 +222,10 @@ func _start(weekly: bool) -> void:
 			if not d.is_empty():
 				ghosts[seat] = d["squads"]
 	t = Tournament.new(seed, level, p["identity"], not p["tutorial_done"] and not weekly and not demo, ghosts)
+	if weekly:
+		t.pool["event"] = C.event_of(week)["id"]
+	if demo:
+		t.player_rally = C.RALLY_AUTO
 	_draw_ceremony()
 
 
@@ -222,7 +233,8 @@ func _draw_ceremony() -> void:
 	_clear()
 	var rival := t.rival_id()
 	arena.show_squads([t.managers[t.me]["squad"], t.managers[rival]["squad"]], _kits())
-	var column := UI.card(hud, 140)
+	# Low on the screen: the rival's line-up, the news, stays in sight above it.
+	var column := UI.card(hud, _low_card_top())
 	column.add_child(UI.label(t.stage_name(), true, UI.TITLE_L, Palette.GOLD))
 	column.add_child(_versus(t.me, rival))
 	# The rest in one glance: the details wait behind small buttons.
@@ -235,8 +247,9 @@ func _draw_ceremony() -> void:
 	var chips := _chips([
 		[toc["name"], toc["name"].to_upper(), "%s (%s)\n%s" % [info["name"], info["house"], toc["rule"]]],
 		["★ " + C.power(rival)["name"], C.power(rival)["name"].to_upper(), _power_lines(rival)],
-		["CUADRO", t.stage_name(), "\n".join(duels)],
-	])
+		["VER CUADRO", t.stage_name(), "\n".join(duels)],
+	] + ([[C.event_of(t.seed)["name"].to_upper(), C.event_of(t.seed)["name"].to_upper(), C.event_of(t.seed)["rule"]]]
+		if jornada else []))
 	column.add_child(chips)
 	var d := t.player_duel()
 	if d["coin"] != "":
@@ -252,6 +265,20 @@ func _draw_ceremony() -> void:
 		await get_tree().create_timer(1.2).timeout
 		if is_instance_valid(column):
 			go.call()
+
+
+## Whether buying `card` gives the squad a synergy it lacks (a promesa counts once grown).
+static func _completes_synergy(squad: Array, card: Dictionary) -> bool:
+	if card["star"] == "" and Market.kind(card) == C.PROSPECT:
+		card = {"type": card["type"], "star": "", "kind": C.SINGLE}
+	var before := Arena.synergies(squad).size()
+	var after := Arena.synergies(Market.place_card(squad, card)["squad"]).size()
+	return after > before
+
+
+## Where a card sits when what is above it matters (the rival's half of the pitch).
+func _low_card_top() -> float:
+	return get_viewport().get_visible_rect().size.y * 0.42
 
 
 ## The two faces of a duel side by side with a VS between them, each name under its face,
@@ -410,7 +437,9 @@ static func _arrivals(before: Array, after: Array) -> Array:
 	return out
 
 
-func _build_top() -> void:
+## The two plates; `hearts`, when given, shows those instead of the duel's (the asalto on screen
+## has not been settled for the eye yet).
+func _build_top(hearts := []) -> void:
 	if top:
 		top.queue_free()
 	var d := t.player_duel()
@@ -426,14 +455,15 @@ func _build_top() -> void:
 	var plates := HBoxContainer.new()
 	plates.add_theme_constant_override("separation", 8)
 	top.add_child(plates)
-	plates.add_child(_plate(t.info(t.me), t.me, d["hearts"][me], t.managers[t.me]["squad"], ""))
+	var shown: Array = hearts if not hearts.is_empty() else d["hearts"]
+	plates.add_child(_plate(t.info(t.me), t.me, shown[me], t.managers[t.me]["squad"], "Caja · %d M" % t.managers[t.me]["money"]))
 	var vs := UI.label("VS", true, UI.TITLE_L, Palette.GOLD)
 	vs.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vs.custom_minimum_size = Vector2(78, 0)
 	vs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	plates.add_child(vs)
 	var info := t.info(rival)
-	plates.add_child(_plate(info, rival, d["hearts"][1 - me], t.managers[rival]["squad"],
+	plates.add_child(_plate(info, rival, shown[1 - me], t.managers[rival]["squad"],
 		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
 	# On a dark pill: it sits over the stands.
@@ -463,7 +493,12 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	# One line beside the face: a size down so the longest nickname still fits half the screen.
 	var name := UI.label(info["name"], true, UI.TITLE_M - 4 if avatar else UI.TITLE_M, Color.WHITE, true, avatar == null)
 	face.add_child(name)
-	column.add_child(UI.label(info["house"] + (" · " + toc if toc != "" else ""), false, UI.TEXT_S, Color.WHITE))
+	# One line each, so both plates stand as tall: the house, then the habit (or the cash).
+	var house := UI.label(info["house"], false, UI.TEXT_S, Color.WHITE, true, false)
+	house.clip_text = true
+	house.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(house)
+	column.add_child(UI.label(toc, false, UI.TEXT_S, Palette.MUTED, true, false))
 	column.add_child(UI.label("★ " + C.power(id)["name"], false, UI.TEXT_S, Palette.GOLD))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -563,7 +598,18 @@ func _build_shop() -> void:
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(go)
 	box.add_child(actions)
-	box.add_child(UI.triangle())
+	var legend := HBoxContainer.new()
+	legend.alignment = BoxContainer.ALIGNMENT_CENTER
+	legend.add_theme_constant_override("separation", 10)
+	legend.add_child(UI.triangle())
+	var have := Arena.synergies(me["squad"])
+	var names := have.map(func(s): return s["name"])
+	var rules := "\n\n".join(C.SYNERGIES.map(func(s): return s["name"] + (" (LA TIENES)" if names.has(s["name"]) else "") + ": " + s["rule"]))
+	var synergy := UI.button("MEZCLAS %d/%d" % [have.size(), C.SYNERGIES.size()], Palette.SYNERGY.darkened(0.2), func() -> void:
+		_popup("MEZCLAS", "Tres iguales se fusionan en uno de nivel 2. Y mezclar tipos suma:\n\n" + rules), UI.TEXT_S, 44)
+	synergy.custom_minimum_size.x = 0
+	legend.add_child(synergy)
+	box.add_child(legend)
 
 
 func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Control:
@@ -600,6 +646,8 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 		ribbons.append(["CONTRA", Palette.COUNTER])
 	if better_keeper:
 		ribbons.append(["YA TIENES MEJOR", Palette.SECONDARY])
+	elif _completes_synergy(me["squad"], card):
+		ribbons.append(["¡SINERGIA!", Palette.SYNERGY])
 	var count := 2 if kind == C.PAIR and not star else 1
 	var prospect: bool = kind == C.PROSPECT and not star
 	var picture: Control = ShopCard.drawn(card["star"] if star else type, count, prospect)
@@ -708,6 +756,7 @@ func _fight() -> void:
 		panel.queue_free()
 		panel = null
 	var rival := t.rival_id()
+	var hearts_before: Array = t.player_duel()["hearts"].duplicate()
 	var report := t.fight()
 	var me: int = report["side"]
 	var squads: Array = report["squads"]
@@ -716,7 +765,7 @@ func _fight() -> void:
 		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"%s" % [t.info(a["thief"])["name"], a["star"],
 			_said(a["thief"], "buyout"), STEP_UP_LINE], Palette.DANGER, 2.6)
 	arena.show_squads([squads[me], squads[1 - me]], _kits())
-	_build_top()
+	_build_top(hearts_before)
 	var names := {}
 	for side in 2:
 		for i in squads[side].size():
@@ -724,13 +773,14 @@ func _fight() -> void:
 				names[[side, i]] = squads[side][i]["star"]
 	for said in report["powers"]:
 		await _banner("★ " + C.power(said["id"])["name"].to_upper(), said["text"], Palette.fill(said["id"]), 1.6)
-	var controls := _fight_controls()
+	var controls := _fight_controls(report)
 	audio.play("whistle")
 	await arena.replay(report["result"], me, names)
 	controls.queue_free()
 	if momentum_bar:
 		momentum_bar.queue_free()
 		momentum_bar = null
+	_build_top()
 	var winner: int = report["result"]["winner"]
 	if winner >= 0:
 		arena.cheer(0 if winner == me else 1)
@@ -760,7 +810,9 @@ func _fight() -> void:
 		_duel_over(rival, won, stage)
 
 
-func _fight_controls() -> Control:
+## ×2, ¡ARENGA! (once, while the asalto is on: it replays from the next turn with the rally and
+## updates `report`) and SALTAR.
+func _fight_controls(report: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -774,7 +826,22 @@ func _fight_controls() -> Control:
 	var fast := UI.button("×2", Palette.SECONDARY, func() -> void: arena.speed = 2.0 if arena.speed == 1.0 else 1.0, UI.BUTTON, 70)
 	fast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(fast)
+	var rally := LilloTheme.button("¡ARENGA!", func() -> void: pass, UI.BUTTON_MAIN, 70)
+	rally.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rally.size_flags_stretch_ratio = 1.6
+	rally.pressed.connect(func() -> void:
+		rally.disabled = true
+		var at: int = arena.tick_now + 1
+		if arena.skipping or at >= arena.live["ticks"].size():
+			return
+		var fresh := t.rally(at)
+		if fresh.is_empty():
+			return
+		report.merge(fresh, true)
+		arena.live = fresh["result"])
+	row.add_child(rally)
 	var skip := UI.button("SALTAR", Palette.SECONDARY, func() -> void: arena.skipping = true, UI.BUTTON, 70)
+	skip.custom_minimum_size.x = 0
 	skip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(skip)
 	momentum_bar = HBoxContainer.new()
@@ -839,10 +906,12 @@ func _finish(last_rival: String, won_last: bool) -> void:
 		else:
 			Progress.add_jornada_code(p, t.seed, t.me, code)
 	_save()
+	arena.show_squads([[], []])
 	var column := UI.card(hud, 150)
+	column.add_child(_podium(t.id_with("champion"), t.id_with("gran_lloron")))
 	var title_colour := Palette.GOLD if result in ["champion", "runner_up", "semi"] else Palette.DANGER
 	column.add_child(UI.label(Chronicle.RESULT_NAME[result].to_upper(), true, UI.TITLE_XL, title_colour))
-	column.add_child(UI.label(C.ENDING_TEXT[result], false, UI.TEXT, Color.WHITE))
+	column.add_child(UI.label(C.ending_text(result, t.me), false, UI.TEXT, Color.WHITE))
 	if result == "champion":
 		LilloFx.confetti(hud, [Palette.GOLD, Palette.KITS[t.me]["home"], Color.WHITE])
 	if not jornada:
@@ -865,15 +934,15 @@ func _finish(last_rival: String, won_last: bool) -> void:
 		news.add_child(UI.label(l, false, UI.TEXT_S, Palette.INK, false))
 	column.add_child(paper)
 	var text := Chronicle.share_text(page, code)
-	column.add_child(UI.button("COMPARTIR EN EL GRUPO", Palette.BRAND, func() -> void:
-		OS.shell_open("https://wa.me/?text=" + text.uri_encode()), 22, 76))
+	column.add_child(LilloTheme.button("COMPARTIR EN EL GRUPO", func() -> void:
+		OS.shell_open("https://wa.me/?text=" + text.uri_encode()), UI.BUTTON_MAIN, 84))
 	if code != "":
 		column.add_child(UI.button("COPIAR MI CÓDIGO DE JORNADA", Palette.SECONDARY, func() -> void:
 			DisplayServer.clipboard_set(code)
 			LilloFx.toast(hud, "Código copiado", Color.WHITE, Palette.INK, 1.2), 20, 66))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var again := LilloTheme.button("OTRO TORNEO", func() -> void: _start(false), UI.BUTTON_MAIN, 80)
+	var again := UI.button("OTRO TORNEO", Palette.SECONDARY, func() -> void: _start(false), UI.BUTTON, 80)
 	again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(again)
 	var home := UI.button("INICIO", Palette.SECONDARY, _home, UI.BUTTON, 80)
@@ -881,6 +950,41 @@ func _finish(last_rival: String, won_last: bool) -> void:
 	row.add_child(home)
 	column.add_child(row)
 	print("END %s level=%d" % [result, p["level"]])
+
+
+## The tournament's podium: the champion's face and the cup on one side, the Gran Llorón's face
+## and the crying cup on the other, each popping in.
+func _podium(champion: String, lloron: String) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	var sides := [[champion, "res://assets/art/trophy.png", "CAMPEÓN", Palette.GOLD],
+		[lloron, "res://assets/art/keyart.png", "GRAN LLORÓN", Palette.DANGER]]
+	for k in sides.size():
+		var side: Array = sides[k]
+		var block := VBoxContainer.new()
+		block.custom_minimum_size = Vector2(230, 0)
+		block.add_theme_constant_override("separation", 0)
+		var pair := HBoxContainer.new()
+		pair.alignment = BoxContainer.ALIGNMENT_CENTER
+		var face := UI.avatar(side[0], 92)
+		if face:
+			face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			pair.add_child(face)
+		if ResourceLoader.exists(side[1]):
+			var art := TextureRect.new()
+			art.texture = load(side[1])
+			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			art.custom_minimum_size = Vector2(110, 130)
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pair.add_child(art)
+		block.add_child(pair)
+		block.add_child(UI.label(side[2], true, UI.TITLE_S, side[3], true, false))
+		block.add_child(UI.label(t.info(side[0])["name"], false, UI.TEXT_S, Color.WHITE, true, false))
+		row.add_child(block)
+		LilloFx.pop_in(block, 0.2 * k)
+	return row
 
 
 func _banner(title: String, line: String, fill: Color, seconds: float) -> void:
