@@ -43,6 +43,7 @@ GROUPS = {
 }
 
 ART_TAG = "# art pass"
+ICON_ROWS = 34
 OUTLINE = (0x2B, 0x1D, 0x1D)
 # The slipper's colour keys, repainted per skin in PixelArt.kt; SHINE is the fourth one.
 RED, RED_SHADOW, STRAP, SHINE = (0xE5, 0x46, 0x5A), (0xB0, 0x2E, 0x44), (0xF7, 0xBE, 0x3C), (0xF5, 0x9A, 0xA6)
@@ -253,6 +254,9 @@ def main() -> None:
         frames = load_frames(files)
         mapping = reduce(frames, args.colors)
         print(f"{group}: {len(frames)} sprites, {len(set(mapping.values()))} shared colours")
+        if group == "characters":
+            # The launcher icon: grandma mid-throw from the waist up.
+            frames["icon_grandma"] = frames["grandma_throw"][:ICON_ROWS]
         strip(frames, mapping).save(ART / f"{group}.8x.png")
         if not args.check:
             write(frames, mapping)

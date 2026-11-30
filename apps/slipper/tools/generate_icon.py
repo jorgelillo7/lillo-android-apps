@@ -39,7 +39,9 @@ def pixel_rects(name, left, top, size):
 
 def shapes():
     """(polygon, colour) in drawing order: the grandma, sized so the round masks only trim the slipper's tip."""
-    return pixel_rects("icon_grandma", left=26, top=28, size=1.85)
+    sprite = SPRITES["icon_grandma"]
+    size = 62 / len(sprite[0])
+    return pixel_rects("icon_grandma", left=(108 - 62) / 2, top=(108 - len(sprite) * size) / 2 + 4, size=size)
 
 
 def foreground():
