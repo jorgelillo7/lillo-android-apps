@@ -8,7 +8,8 @@ Writes OUT.png at 1x (one pixel per sprite pixel, transparent background) and OU
 preview scaled with nearest neighbour on a light checker. Steps:
 
 1. crop to the opaque figure;
-2. split it into square cells so the figure is --height cells tall; each cell takes the most
+2. split it into square cells, so the figure is --height cells tall or each cell is --scale draft
+   pixels (--frame N first takes the Nth frame of a sheet, split on empty columns); each cell takes the most
    common colour of its centre (or its dark line colour when at least --dark-share percent of
    the centre is line work) and is opaque when most of its centre is;
 3. merge colours closer than --merge (RGB distance), then move every colour within --snap (RGB distance) of a colour
@@ -42,9 +43,35 @@ def crop_to_figure(im: Image.Image, alpha_min: int = 128) -> Image.Image:
     return im.crop(mask.getbbox())
 
 
-def sample_cells(im: Image.Image, height: int, dark_share: int) -> list[list[tuple | None]]:
+def split_frames(im: Image.Image, gap: int = 16) -> list[Image.Image]:
+    """A sheet's frames, left to right, split on empty columns at least [gap] wide; a sliver
+    narrower than a third of the widest frame joins its left neighbour (a flying croqueta)."""
+    alpha = im.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    cols = [alpha.crop((x, 0, x + 1, im.height)).getbbox() is not None for x in range(im.width)]
+    spans, start, empty = [], None, 0
+    for x, filled in enumerate(cols + [False] * gap):
+        if filled:
+            if start is None:
+                start = x
+            empty = 0
+        elif start is not None:
+            empty += 1
+            if empty >= gap:
+                spans.append([start, x - empty + 1])
+                start, empty = None, 0
+    widest = max(b - a for a, b in spans)
+    merged = []
+    for a, b in spans:
+        if merged and b - a < widest / 3:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    return [im.crop((a, 0, b, im.height)) for a, b in merged]
+
+
+def sample_cells(im: Image.Image, cell: float, dark_share: int) -> list[list[tuple | None]]:
     """One colour (or None for transparent) per cell, from the central half of each cell."""
-    cell = im.height / height
+    height = max(1, round(im.height / cell))
     width = max(1, round(im.width / cell))
     px = im.load()
     grid = []
@@ -170,7 +197,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("draft", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--height", type=int, required=True, help="sprite height in pixels")
+    size = ap.add_mutually_exclusive_group(required=True)
+    size.add_argument("--height", type=int, help="sprite height in pixels")
+    size.add_argument("--scale", type=float, help="draft pixels per sprite pixel (keeps a sheet's frames at one scale)")
+    ap.add_argument("--columns", help="X0,X1: keep only these draft columns (frames that touch)")
+    ap.add_argument("--frame", type=int, help="take frame N (from 1, left to right) of a sprite sheet")
     ap.add_argument("--merge", type=int, default=28, help="RGB distance under which two colours merge")
     ap.add_argument("--snap", type=int, default=24, help="RGB distance to pull a colour onto sprites.txt")
     ap.add_argument("--dark-share", type=int, default=30, help="percent of dark pixels that makes a cell a line")
@@ -184,7 +215,15 @@ def main() -> None:
     draft = Image.open(args.draft).convert("RGBA")
     if args.flip:
         draft = draft.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    grid = sample_cells(crop_to_figure(draft), args.height, args.dark_share)
+    if args.columns:
+        x0, x1 = (int(v) for v in args.columns.split(","))
+        draft = draft.crop((x0, 0, x1, draft.height))
+    if args.frame:
+        draft = split_frames(draft)[args.frame - 1]
+    figure = crop_to_figure(draft)
+    cell = args.scale or figure.height / args.height
+    print(f"scale {cell:.2f} draft px per pixel")
+    grid = sample_cells(figure, cell, args.dark_share)
     grid = quantize(grid, args.merge, palette, args.snap)
     grid = clean(grid, args.min_island)
     if not args.no_outline:

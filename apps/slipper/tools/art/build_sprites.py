@@ -26,12 +26,20 @@ ART = APP.parents[1] / "docs/plans/slipper-art/sprites"
 
 # sprite name in sprites.txt -> snapped PNG under ART
 FRAMES = {
-    "kid_run_1": "kid_run.png",
+    "kid_run_1": "kid_run_1.png",
     "kid_run_2": "kid_run_2.png",
+    "kid_run_3": "kid_run_3.png",
+    "kid_run_4": "kid_run_4.png",
     "kid_jump": "kid_jump.png",
+    "kid_fall": "kid_fall.png",
+    "kid_land": "kid_land.png",
+    "kid_stumble": "kid_stumble.png",
+    "kid_caught": "kid_caught.png",
     "grandma_run_1": "grandma_run_1.png",
     "grandma_run_2": "grandma_run_2.png",
     "grandma_throw": "grandma_throw.png",
+    "grandma_catch": "grandma_catch.png",
+    "grandma_face": "grandma_face.png",
     "slipper": "slipper.png",
 }
 
@@ -43,13 +51,24 @@ PROTECTED = {OUTLINE, RED, RED_SHADOW, STRAP, SHINE, CROQUETA, CROQUETA_SHADOW}
 WHITE = (0xFC, 0xFC, 0xFC)
 
 # Hand fixes after snapping: sprite name -> [(x, y, colour or None)]
-SKIN, PUPIL = (0xEB, 0xC6, 0x85), OUTLINE
+LENS, SKIN = (0xD0, 0xD4, 0xDC), (0xEB, 0xC6, 0x85)
+GLASS = [" ### ", "#ooo#", "#o#o#", "#ooo#", " ### "]
+
+
+def glasses(left: int, top: int) -> list[tuple[int, int, tuple]]:
+    """Two round 5x5 lenses with a pupil each and a bridge: crisp at any run frame."""
+    out = []
+    for lens in (left, left + 6):
+        for dy, row in enumerate(GLASS):
+            for dx, ch in enumerate(row):
+                out.append((lens + dx, top + dy, {"#": OUTLINE, "o": LENS, " ": SKIN}[ch]))
+    skin_around = [(x, y, SKIN) for y in (top - 1, top + 5) for x in range(left, left + 11)]
+    return skin_around + out + [(left + 5, top + 1, SKIN), (left + 5, top + 3, SKIN), (left + 5, top + 2, OUTLINE)]
+
+
 PATCHES: dict[str, list[tuple[int, int, tuple | None]]] = {
-    # Two clean eyes: 2x2 whites, the pupil bottom-right, skin around them.
-    "kid_run_1": [
-        (18, 12, WHITE), (19, 12, WHITE), (18, 13, WHITE), (19, 13, PUPIL), (20, 12, SKIN), (20, 13, SKIN),
-        (24, 12, WHITE), (25, 12, WHITE), (24, 13, WHITE), (25, 13, PUPIL), (26, 12, SKIN), (26, 13, SKIN),
-    ],
+    "grandma_run_1": glasses(23, 13),
+    "grandma_run_2": glasses(23, 13),
 }
 
 

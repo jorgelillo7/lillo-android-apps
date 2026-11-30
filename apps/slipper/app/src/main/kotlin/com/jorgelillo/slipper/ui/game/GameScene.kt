@@ -202,22 +202,21 @@ private fun DrawScope.drawShadow(centreX: Float, floor: Float, halfWidth: Float,
 /** The grandma: running, or winding up with the slipper raised (and a "!" over her head). */
 private fun DrawScope.drawGrandma(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites) {
     val stride = (w.distance / 7).toInt() % 2
-    val throwing = w.windingUp || w.slippers.any { it.x < w.grandmaX + 10 }
+    val throwing = !w.caught && (w.windingUp || w.slippers.any { it.x < w.grandmaX + 10 })
     val grandma = sprites[
-        if (throwing) {
-            "grandma_throw"
-        } else if (stride == 0) {
-            "grandma_run_1"
-        } else {
-            "grandma_run_2"
+        when {
+            w.caught -> "grandma_catch"
+            throwing -> "grandma_throw"
+            stride == 0 -> "grandma_run_1"
+            else -> "grandma_run_2"
         }
     ]
-    val pixel = (GRANDMA_H * cam.unit / grandma.height).toFloat()
+    val pixel = (GRANDMA_H * cam.unit / sprites["grandma_run_1"].height).toFloat()
     val right = cam.x(w.grandmaX)
     val left = right - grandma.width * pixel
     if (right < 0) return
     drawShadow(left + grandma.width * pixel / 2, cam.y(0.0), grandma.width * pixel * 0.45f, cam.unit)
-    val hop = if (throwing) 0f else abs(sin(w.distance * 0.45)).toFloat() * cam.unit * 0.6f
+    val hop = if (throwing || w.caught) 0f else abs(sin(w.distance * 0.45)).toFloat() * cam.unit * 0.6f
     grandma.draw(this, left, cam.y(0.0) - hop, pixel)
     if (w.windingUp) {
         val top = cam.y(0.0) - grandma.height * pixel - cam.unit * 2
@@ -238,19 +237,24 @@ private fun DrawScope.drawBubble(k: KitchenLook, centre: Offset, unit: Float) {
     drawRect(k.shout, Offset(centre.x - unit * 0.35f, centre.y + unit * 0.6f), Size(unit * 0.7f, unit * 0.7f))
 }
 
+/** The kid's frame: caught, stumbling, rising, falling, just landed, or one of four run steps. */
+private fun kidFrame(w: World): String = when {
+    w.caught -> "kid_caught"
+    w.kid.stumble > 0 -> "kid_stumble"
+    !w.kid.standing -> if (w.kid.vy > 0) "kid_jump" else "kid_fall"
+    w.time - w.kid.landedAt < LAND_TIME -> "kid_land"
+    else -> "kid_run_${(w.distance / RUN_STEP).toInt() % 4 + 1}"
+}
+
+/** How long the landing crouch shows (s), and the distance one run frame covers (world units). */
+private const val LAND_TIME = 0.12
+private const val RUN_STEP = 3.5
+
 /** The kid: running, jumping, squashed for a moment on landing, blinking while he stumbles. */
 private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites) {
-    val stride = (w.distance / 7).toInt() % 2
-    val kid = sprites[
-        if (!w.kid.standing) {
-            "kid_jump"
-        } else if (stride == 0) {
-            "kid_run_1"
-        } else {
-            "kid_run_2"
-        }
-    ]
-    val pixel = (C.KID_H * cam.unit / kid.height).toFloat()
+    val kid = sprites[kidFrame(w)]
+    // One pixel size for every frame (set by the first run frame), so a pose never rescales him.
+    val pixel = (C.KID_H * cam.unit / sprites["kid_run_1"].height).toFloat()
     val centreX = cam.x(w.distance + C.KID_W / 2)
     val ground = Engine.groundUnder(w.furniture, w.distance, w.kid.y)
     // His shadow on whatever is under him, smaller the higher he is.
@@ -443,6 +447,10 @@ private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites
     val pixel = (4.5 * u / slipper.width).toFloat()
     drawRoundRect(Color.White, Offset(u * 4f, y - u * 2.2f), Size(u * 5.5f, u * 4.4f), CornerRadius(u))
     slipper.draw(this, u * 4.5f, y + slipper.height * pixel / 2, pixel)
+    // Her furious face beside it: she is about to throw.
+    val face = sprites["grandma_face"]
+    val facePixel = 5 * u / face.height
+    face.draw(this, u * 10.5f, y + face.height * facePixel / 2, facePixel)
 }
 
 /** One chunk of a room: wall, its decoration and the floor, across the chunk's width. */
