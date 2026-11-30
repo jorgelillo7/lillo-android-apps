@@ -1,3 +1,2 @@
-Advent, on the right day 🎄
-- Left open overnight, the app opens the new door the next day without closing it
-- The song window scrolls in landscape: Listen is always within reach
+Reminders in good time 🎄
+- The "door still closed" reminder now comes at 2 pm, with the whole afternoon left to open it

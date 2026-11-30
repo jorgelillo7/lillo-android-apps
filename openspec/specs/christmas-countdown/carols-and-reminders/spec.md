@@ -45,16 +45,16 @@ plays), and a single item SHALL simply repeat.
 
 Morning reminders SHALL be due on 25 November (one month left), 1 December (the advent
 starts), 18 December (one week left) and 25 December (Christmas Day), and not on other
-days. The evening reminder (a door waiting) SHALL be due from 2 December to 24 December
+days. The afternoon reminder (a door waiting, at 14:00) SHALL be due from 2 December to 24 December
 only while the day's door has not been opened, and not on 1 December, on 25 December or
 before the season. The next slot SHALL walk the season: from October to 25 November's
 morning, from 25 November to 1 December's morning, from 1 December to 2 December's
-evening, and so on, wrapping to next year after Christmas.
+afternoon, and so on, wrapping to next year after Christmas.
 
 #### Scenario: when reminders fire
 - **WHEN** the morning of 25 Nov, 1 Dec, 18 Dec and 25 Dec is asked **THEN** the milestone, advent start, one week and Christmas Day reminders are due, and 10 December's morning has none
-- **WHEN** the evening of 2 or 24 December is asked with the door closed **THEN** the door reminder is due; with it open, or on 1 Dec, 25 Dec or 30 Nov, none
-- **WHEN** the next slot is asked from 18 Oct, 25 Nov 10:00, 30 Nov 23:00, 1 Dec 10:00, 17 Dec 18:00, 18 Dec 10:00, 24 Dec 18:00 and 25 Dec 10:00 **THEN** the answers are 25 Nov morning, 1 Dec morning, 1 Dec morning, 2 Dec evening, 18 Dec morning, 18 Dec evening, 25 Dec morning and 25 Nov 2027 morning
+- **WHEN** the afternoon of 2 or 24 December is asked with the door closed **THEN** the door reminder is due; with it open, or on 1 Dec, 25 Dec or 30 Nov, none
+- **WHEN** the next slot is asked from 18 Oct, 25 Nov 10:00, 30 Nov 23:00, 1 Dec 10:00, 17 Dec 14:00, 18 Dec 10:00, 24 Dec 14:00 and 25 Dec 10:00 **THEN** the answers are 25 Nov morning, 1 Dec morning, 1 Dec morning, 2 Dec afternoon, 18 Dec morning, 18 Dec afternoon, 25 Dec morning and 25 Nov 2027 morning
 - *Verifies:* `milestonesAndBigDaysInTheMorning`, `doorReminderOnlyWhenItIsStillClosed`,
   `nextSlotWalksTheSeasonAndWrapsToNextYear`
 

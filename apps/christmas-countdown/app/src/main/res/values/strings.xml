@@ -116,7 +116,7 @@
     <string name="channel_countdown">Countdown milestones</string>
     <string name="channel_countdown_desc">One month and one week before Christmas</string>
     <string name="channel_advent">Advent calendar</string>
-    <string name="channel_advent_desc">When the calendar opens, and in the evening if today\'s door is still closed</string>
+    <string name="channel_advent_desc">When the calendar opens, and in the afternoon if today\'s door is still closed</string>
     <string name="channel_christmas">Christmas Day</string>
     <string name="channel_christmas_desc">The big day</string>
     <string name="reminder_month_title">One month to go! 🎄</string>
