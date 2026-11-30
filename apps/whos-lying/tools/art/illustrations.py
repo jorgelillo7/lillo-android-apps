@@ -46,7 +46,7 @@ PORTRAIT = " Half-length portrait from the waist up, facing the viewer, centered
 OBJECT = " A single object or small group of objects, centered and filling the frame, readable at a small size."
 AVATAR = (
     " Head and shoulders avatar, facing the viewer, centered, the head filling most of the frame,"
-    " a friendly confident expression."
+    " a friendly confident expression. No hands or arms in the picture."
 )
 
 PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
@@ -60,7 +60,7 @@ PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     "art_debate": ("1:1", "Two big glossy chunky speech bubbles overlapping, one orange and one white, with three dots in the white one." + OBJECT, (512, 512)),
     "art_timeup": ("1:1", "A shiny red twin-bell alarm clock ringing and shaking, with little motion marks around it, its hands pointing straight up." + OBJECT, (512, 512)),
     "art_vote": ("1:1", "A glossy ballot box with a blank white card being dropped into its slot, the box in deep orange-red with a golden trim." + OBJECT, (512, 512)),
-    "art_expose": ("1:1", "A big shiny golden magnifying glass with a pair of wide cartoon eyes peeking through its lens, dramatic and curious." + OBJECT, (512, 512)),
+    "art_expose": ("1:1", "A big shiny golden magnifying glass with a pair of wide cartoon eyes peeking through its lens, dramatic and curious. Nothing else inside the lens." + OBJECT, (512, 512)),
     "art_win_civilians": ("1:1", "Three cheering friends jumping with joy, arms up in victory: a woman with curly hair in a teal hoodie, a man in a blue sweater, a woman with a dark bob in a yellow top. Exactly three people. Waist up, centered.", (512, 512)),
     "art_win_impostors": ("1:1", "A triumphant sly man wearing a black domino eye mask and a dark fedora and charcoal trench coat, laughing smugly with his arms crossed, a few golden coins tumbling around him." + PORTRAIT, (512, 512)),
     "art_win_journalist": ("1:1", "A thrilled young man with round glasses and a mustard-yellow jacket holding up a big newspaper front page with a blank headline area and blank columns (no letters), shouting with excitement." + PORTRAIT, (512, 512)),
@@ -100,14 +100,14 @@ PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     "avatar_7": ("1:1", "A teenage boy with curly black hair and freckles wearing a backwards blue cap and a white t-shirt." + AVATAR, (192, 192)),
     "avatar_8": ("1:1", "A woman with dark skin and natural afro hair tied with an orange headband, wearing a mint green top." + AVATAR, (192, 192)),
     "avatar_9": ("1:1", "A young man with wavy brown hair and a short beard in a red and white striped shirt." + AVATAR, (192, 192)),
-    "icon": ("1:1", "App icon art for a party game about finding the liar: a tight close-up of a sly grinning character's head wearing a black domino eye mask and a dark fedora, one eyebrow raised, glancing sideways, with a small orange speech bubble beside the head. The head fills the frame, readable at a tiny size.", (1024, 1024)),
+    "icon": ("1:1", "App icon art for a party game about finding the liar: a tight close-up of a sly grinning character's head wearing a black domino eye mask and a dark fedora, one eyebrow raised, glancing sideways, with a small orange speech bubble beside the head. The whole head and the whole hat are inside the picture with a small margin all round, nothing cut off by the edges; readable at a tiny size.", (1024, 1024)),
 }
 ANCHOR = "role_civilian"
 # Green, teal and mint subjects are drawn on magenta so keying the background out leaves them whole;
 # pink and purple ones stay on green (magenta keying would eat them).
 MAGENTA_KEY = {
     "role_civilian", "art_home", "art_win_civilians", "pack_animals", "pack_football", "pack_summer",
-    "pack_games", "avatar_0", "avatar_8", "art_packs_empty",
+    "pack_games", "avatar_0", "avatar_8", "art_packs_empty", "art_expose",
 }
 
 
@@ -131,6 +131,9 @@ def export(piece: str, raw: Path) -> None:
     """Trims the raw image to its subject and writes the app's copy."""
     size = PIECES[piece][2]
     image = Image.open(raw / f"{piece}.png").convert("RGBA")
+    corners = [image.getpixel((x, y))[3] for x in (0, image.width - 1) for y in (0, image.height - 1)]
+    if max(corners) > 0:
+        print(f"WARNING {piece}: the background was not keyed out (the model drew its own); redraw it", flush=True)
     box = image.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()
     if box:
         image = image.crop(box)
