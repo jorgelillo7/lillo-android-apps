@@ -68,6 +68,108 @@ of a calm run.
   `theCatWalksTowardsTheKidAndTripsHim`,
   `sheWindsUpBeforeEachThrowAndTheNextKindIsKnown`, `laterSomeThrowsComeInPairs`
 
+### Requirement: The tupper eats croquetas for later without angering her
+
+A tupper power-up SHALL, for `TUPPER_TIME` (6 s), eat every croqueta inside a
+`TUPPER_REACH_W` × `TUPPER_REACH_H` box centred on the kid: they score and count as eaten,
+but they SHALL NOT raise the grandma's anger (`angerEaten`). A chunk SHALL carry a power-up at
+`POWER_SHARE`, split sandwich 35%, skates 30% and tupper 35%. While a timed power-up is
+active the HUD SHALL show a bar that drains with its time.
+
+Anger measures croquetas she saw taken from her plate; the tupper is the player's way to
+collect without paying for it.
+
+#### Scenario: the tupper
+- **WHEN** the tupper is open and a croqueta floats above the kid's head **THEN** it is eaten and scores, and without the tupper it is not
+- **WHEN** croquetas are eaten with the tupper open **THEN** they count as eaten but `angerEaten` and `anger` stay 0; eaten by hand they raise it by `ANGER_PER_CROQUETA`
+- **WHEN** a croqueta is 13 units ahead or 12 behind **THEN** it is eaten; 19 ahead, or 17 high, it is not (the box is 28 × 20 around the kid)
+- **WHEN** 6.1 s pass **THEN** the tupper is spent and a croqueta overhead is not eaten
+- **WHEN** a tupper is picked up **THEN** its time is `TUPPER_TIME`
+- **WHEN** power-ups are built over many seeds **THEN** about `POWER_SHARE` of the chunks carry one, split by the shares above
+- *Verifies:* `withTheTupperOpenCroquetasAroundHimAreEatenAndScore`,
+  `theTupperDoesNotMakeHerAngrier`, `theTupperReachIsA28By20BoxAroundTheKid`,
+  `theTupperRunsOutAfterItsTime`, `pickingUpTheTupperOpensItForItsTime`,
+  `aChunkGetsAPowerUpAtThePowerShareAndTheKindsAreSplitSandwichSkatesTupper`
+
+### Requirement: The TV remote sends her to her soap opera
+
+A remote power-up SHALL only appear in the living room from chunk `REMOTE_FROM_CHUNK` on,
+taking `REMOTE_SHARE` of that room's power-ups (the sandwich dropping to
+`SANDWICH_SHARE_WITH_REMOTE`, skates and tupper keeping their ratio in the rest). For
+`REMOTE_TIME` she SHALL run at `REMOTE_PACE` of the kid's speed, throw no slipper and not
+wind up, and the gap MAY reach `MAX_GAP` + `REMOTE_EXTRA_GAP`. A throw due in the window is
+dropped but the throw counter, the next time and the next kind advance exactly as if it had
+been thrown, so the rest of the run is the same one. The HUD shows her bubble with a TV and
+her icon greyed in the chase meter.
+
+A seeded run must not depend on whether the player found the remote.
+
+#### Scenario: the remote
+- **WHEN** remotes are built over many seeds **THEN** they only stand in living-room chunks from chunk 10 on, and some do
+- **WHEN** living-room power-ups are counted **THEN** the remote has its share, the sandwich is at its reduced share and skates and tupper split the rest in ratio
+- **WHEN** the remote is picked up **THEN** its time is `REMOTE_TIME`
+- **WHEN** the gap is full for 2 s with the remote **THEN** it ends at `MAX_GAP` + `REMOTE_EXTRA_GAP`, and without it at `MAX_GAP`; from a closer gap she falls behind faster
+- **WHEN** one run has the remote from the start and another does not **THEN** at every step they have the same throws, next throw time and next kind, while the first has no slipper in the air and no wind-up
+- *Verifies:* `theRemoteOnlyAppearsInTheLivingRoomFromItsChunkOn`,
+  `inTheLivingRoomTheRemoteTakesItsShareAndTheSandwichDrops`, `pickingUpTheRemoteStartsTheSoapOpera`,
+  `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`,
+  `whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance`
+
+### Requirement: A golden croqueta is rare, worth 100 and counts as five
+
+From chunk `GOLDEN_FROM_CHUNK`, about `GOLDEN_SHARE` of the chunks SHALL hold one golden
+croqueta, hanging at `GOLDEN_Y` or, when the chunk has a table, on it. Whether one comes SHALL
+depend on its own random stream only, so nothing else in the house, the throws or the power-ups
+moves because of it. Eating it SHALL give `GOLDEN_POINTS`, count as `GOLDEN_COUNTS_AS`
+croquetas, and leave the combo as it was. The run of the day (a seed from `Daily.seed`, known
+from the seed alone) SHALL always hold exactly one at chunk `DAILY_GOLDEN_CHUNK`.
+
+#### Scenario: the golden croqueta
+- **WHEN** a golden croqueta is eaten **THEN** the bonus is 100, five croquetas count, one golden is counted and the combo is 0
+- **WHEN** one is eaten between two ordinary croquetas **THEN** the combo reaches 2 and the bonus adds up
+- **WHEN** chunks before chunk 8 are built over many seeds **THEN** none holds one
+- **WHEN** chunks from 8 on are built over many seeds **THEN** about 6% hold one
+- **WHEN** a chunk is built **THEN** it holds one exactly when the golden stream's first draw is under the share
+- **WHEN** one is placed **THEN** it is inside its chunk, on a table if the chunk has one and at `GOLDEN_Y` otherwise
+- **WHEN** the run of the day's seed is used **THEN** chunk 15 holds exactly one, every day
+- *Verifies:* `aGoldenCroquetaIsWorth100AndCountsAsFiveWithoutTouchingTheCombo`,
+  `aGoldenCroquetaInTheMiddleOfAChainLeavesTheChainGoing`, `noGoldenCroquetaBeforeItsFirstChunk`,
+  `aGoldenCroquetaComesInAboutSixPercentOfTheChunksFromChunkEight`,
+  `theGoldenDrawComesFromItsOwnStreamOnly`,
+  `theGoldenCroquetaHangsHighOrSitsOnATableAndInsideItsChunk`,
+  `theRunOfTheDayAlwaysHasExactlyOneGoldenCroquetaAtChunk15`
+
+### Requirement: Her anger cools while the kid runs clean
+
+Every `ANGER_COOL_EVERY` seconds without a stumble or a slipper hit, anger SHALL drop by
+one croqueta's worth (`ANGER_PER_CROQUETA`), never below zero and without banking credit
+against later croquetas. A trip the sandwich blocks, or a crash on skates, is not a stumble.
+The drawing shows it: her face redder and steam over her head as it rises.
+
+#### Scenario: cooling
+- **WHEN** 10 croquetas' worth of anger runs clean **THEN** it is 10 just before 5 s, 9 after 5 s and 8 after 10 s
+- **WHEN** anger is 1 and 30 s run clean **THEN** it is 0, and a croqueta eaten after that raises it to 1
+- **WHEN** the kid stumbles at about 4 s **THEN** at 5.1 s anger has not dropped, and at 9.5 s it has dropped once
+- **WHEN** the sandwich blocks that same trip **THEN** anger drops at 5 s as usual
+- *Verifies:* `everyFiveSecondsWithoutStumblingAngerDropsByOneCroquetasWorth`,
+  `angerNeverGoesBelowZeroAndCoolingBanksNothing`, `aStumbleRestartsTheCooling`,
+  `aTripTheSandwichBlocksDoesNotRestartTheCooling`
+
+### Requirement: Power-ups float at varied places, and the HUD banner is brief
+
+A power-up SHALL float inside its chunk, at a place and at a height (one of
+`POWER_HEIGHTS`) drawn from the power-up stream, not always at the same spot. The challenge or
+run-of-the-day banner SHALL show only for the first `HINT_SECONDS` of a run, like the jump hint,
+and a score equal to the challenge SHALL read as a tie.
+
+#### Scenario: placement, banner and tie
+- **WHEN** power-ups are built over many seeds **THEN** each is inside its chunk at one of the heights, every height comes up and the place varies along the chunk
+- **WHEN** the HUD is shown at 1 s with a challenge **THEN** the banner is there; at 20 s it is gone
+- **WHEN** the final score equals the challenge **THEN** the verdict reads as a tie
+- *Verifies:* `aPowerUpFloatsAtAVariedPlaceAndHeightInsideItsChunk`,
+  `theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`, `theChallengeBannerIsGoneOnceTheHintIs`,
+  `aScoreEqualToTheChallengeIsATie`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

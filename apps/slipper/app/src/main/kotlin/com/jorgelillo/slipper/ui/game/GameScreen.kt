@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
@@ -32,6 +34,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +50,7 @@ import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.Input
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.formatScore
@@ -75,7 +81,7 @@ private const val CAUGHT_PAUSE_MS = 900L
 /** A hit freezes the action this long: the moment reads, and it feels like a hit. */
 private const val HIT_PAUSE_NANOS = 70_000_000L
 
-/** The tap hint disappears after this many seconds. */
+/** The tap hint and the challenge or run-of-the-day banner disappear after this many seconds. */
 private const val HINT_SECONDS = 3.0
 
 /** The words that pop up over the action, in the phone's language. */
@@ -86,6 +92,8 @@ internal fun sceneLabels() = SceneLabels(
     blocked = stringResource(R.string.pop_blocked),
     sandwich = stringResource(R.string.pop_sandwich),
     skates = stringResource(R.string.pop_skates),
+    tupper = stringResource(R.string.pop_tupper),
+    remote = stringResource(R.string.pop_remote),
     crash = stringResource(R.string.pop_crash)
 )
 
@@ -103,6 +111,7 @@ internal fun GameScreen(
     muted: Boolean,
     /** Loaded once for the whole app ([rememberSounds]): a pool made per run would miss its first sounds. */
     sounds: Sounds?,
+    kidSkin: KidSkin = KidSkin.CLASSIC,
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
@@ -150,7 +159,7 @@ internal fun GameScreen(
                                 frozenUntil = now + HIT_PAUSE_NANOS
                             }
 
-                            EventKind.NEAR_MISS, EventKind.POWER -> haptics.performHapticFeedback(
+                            EventKind.NEAR_MISS, EventKind.POWER, EventKind.GOLDEN -> haptics.performHapticFeedback(
                                 HapticFeedbackType.TextHandleMove
                             )
 
@@ -192,8 +201,8 @@ internal fun GameScreen(
                 }
             }
     ) {
-        GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels())
-        Hud(world, target, daily, sprites, paused)
+        GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
+        Hud(world, target, daily, sprites, paused, kidSkin)
     }
 }
 
@@ -202,7 +211,14 @@ internal fun GameScreen(
  * short screens (landscape, handhelds) it all goes in one row: the jumps reach the top of the screen.
  */
 @Composable
-internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprites, paused: Boolean = false) {
+internal fun Hud(
+    world: World,
+    target: Int?,
+    daily: Boolean,
+    sprites: GameSprites,
+    paused: Boolean = false,
+    kidSkin: KidSkin = KidSkin.CLASSIC
+) {
     val banner = when {
         target != null -> stringResource(R.string.challenge_banner, formatScore(target))
         daily -> stringResource(R.string.daily_banner)
@@ -217,7 +233,9 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                     world.gap,
                     sprites,
                     stringResource(R.string.chase_description),
-                    Modifier.weight(1f).padding(horizontal = 8.dp).panel()
+                    Modifier.weight(1f).padding(horizontal = 8.dp).panel(),
+                    watching = world.remote > 0,
+                    kidSkin = kidSkin
                 )
                 Counts(world, Modifier.panel())
             }
@@ -231,16 +249,18 @@ internal fun Hud(world: World, target: Int?, daily: Boolean, sprites: GameSprite
                 world.gap,
                 sprites,
                 stringResource(R.string.chase_description),
-                Modifier.padding(top = 8.dp).panel()
+                Modifier.padding(top = 8.dp).panel(),
+                watching = world.remote > 0,
+                kidSkin = kidSkin
             )
         }
-        if (banner != null) {
+        if (banner != null && world.time < HINT_SECONDS) {
             Text(
                 banner,
                 color = Kitchen.Shout,
                 fontWeight = FontWeight.Bold,
                 style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 8.dp).panel()
+                modifier = Modifier.padding(top = 8.dp).panel().testTag("banner")
             )
         }
         if (world.over) {
@@ -307,14 +327,41 @@ private fun Counts(world: World, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             color = Kitchen.Muted
         )
-        val power = when {
-            world.skates > 0 -> stringResource(R.string.pop_skates)
-            world.shield -> stringResource(R.string.pop_sandwich)
-            else -> null
+        if (world.shield) {
+            Text(
+                stringResource(R.string.pop_sandwich),
+                color = Kitchen.GreenText,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("power")
+            )
         }
-        if (power != null) {
-            Text(power, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power"))
+        if (world.skates >
+            0
+        ) {
+            PowerTimer(stringResource(R.string.pop_skates), world.skates / GameConfig.SKATES_TIME, "skates")
         }
+        if (world.tupper >
+            0
+        ) {
+            PowerTimer(stringResource(R.string.pop_tupper), world.tupper / GameConfig.TUPPER_TIME, "tupper")
+        }
+    }
+}
+
+/** A timed power-up: its name and a bar that drains as the time runs out. */
+@Composable
+private fun PowerTimer(name: String, left: Double, tag: String) = Column(horizontalAlignment = Alignment.End) {
+    Text(name, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power_$tag"))
+    val fraction = left.toFloat().coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .width(72.dp)
+            .height(6.dp)
+            .background(Kitchen.Muted.copy(alpha = 0.25f), RoundedCornerShape(3.dp))
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
+            .testTag("power_bar_$tag")
+    ) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp)))
     }
 }
 

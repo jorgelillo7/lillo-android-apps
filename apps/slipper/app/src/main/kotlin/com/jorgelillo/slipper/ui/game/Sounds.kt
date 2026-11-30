@@ -25,6 +25,7 @@ internal class Sounds(context: Context) {
     private val ids: Map<EventKind, Int> = mapOf(
         EventKind.JUMP to R.raw.sfx_jump,
         EventKind.CROQUETA to R.raw.sfx_croqueta,
+        EventKind.GOLDEN to R.raw.sfx_power,
         EventKind.NEAR_MISS to R.raw.sfx_near_miss,
         EventKind.HIT to R.raw.sfx_hit,
         EventKind.STUMBLE to R.raw.sfx_hit,

@@ -10,6 +10,7 @@ import com.jorgelillo.core.testing.awaitMatching
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.SlipperSkin
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -74,11 +75,51 @@ class SlipperViewModelTest {
             vm.chooseSkin(SlipperSkin.CHECKED) // locked: ignored
             assertEquals(
                 SlipperSkin.CHECKED,
-                vm.finish(score = 100, croquetas = SlipperSkin.CHECKED.unlockAt, daily = false)
+                vm.finish(score = 100, croquetas = SlipperSkin.CHECKED.unlockAt, daily = false).skin
             )
             awaitMatching { it.croquetas == SlipperSkin.CHECKED.unlockAt }
             vm.chooseSkin(SlipperSkin.CHECKED)
             assertEquals(SlipperSkin.CHECKED, awaitMatching { it.skin == SlipperSkin.CHECKED }.skin)
+        }
+    }
+
+    @Test
+    fun goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            val first = vm.finish(score = 100, croquetas = 5, daily = false, golden = 2)
+            assertEquals(0, first.recipesAfter, "two golden croquetas are not yet a recipe")
+            awaitMatching { it.golden == 2 }
+            val second = vm.finish(score = 100, croquetas = 5, daily = false, golden = 1)
+            assertEquals(0 to 1, second.recipesBefore to second.recipesAfter)
+            assertNull(second.outfit)
+            assertEquals(
+                Saved(best = 100, runs = 2, croquetas = 10, golden = 3, recipes = 1),
+                awaitMatching {
+                    it.runs ==
+                        2
+                }
+            )
+            // Nine more golden croquetas: three more recipes, the fourth of the book opens the first outfit.
+            val third = vm.finish(score = 100, croquetas = 45, daily = false, golden = 9)
+            assertEquals(1 to 4, third.recipesBefore to third.recipesAfter)
+            assertEquals(KidSkin.PAJAMAS, third.outfit)
+            assertEquals(4, awaitMatching { it.runs == 3 }.recipes)
+        }
+    }
+
+    @Test
+    fun onlyAnUnlockedOutfitCanBeChosen() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.chooseKidSkin(KidSkin.PAJAMAS) // locked: ignored
+            vm.finish(score = 100, croquetas = 60, daily = false, golden = 12)
+            awaitMatching { it.recipes == 4 }
+            vm.chooseKidSkin(KidSkin.PAJAMAS)
+            assertEquals(KidSkin.PAJAMAS, awaitMatching { it.kidSkin == KidSkin.PAJAMAS }.kidSkin)
+            vm.chooseKidSkin(KidSkin.CARNIVAL) // still locked
+            vm.toggleSound()
+            assertEquals(KidSkin.PAJAMAS, awaitMatching { it.muted }.kidSkin)
         }
     }
 

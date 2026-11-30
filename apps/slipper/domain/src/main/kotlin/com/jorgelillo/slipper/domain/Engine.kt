@@ -18,8 +18,8 @@ object Engine {
         if (w.over) return w
         val time = w.time + dt
         val events = w.events.filter { it.at > time - C.EVENT_LIFE }.toMutableList()
-        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0) =
-            events.add(GameEvent(time, kind, x, y, value))
+        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0, far: Boolean = false) =
+            events.add(GameEvent(time, kind, x, y, value, far))
 
         val onSkates = w.skates > 0
         val speed = runSpeed(time) * when {
@@ -34,6 +34,7 @@ object Engine {
         if (kid.standing && !before.standing) kid = kid.copy(landedAt = time)
         var gap = w.gap
         var shield = w.shield
+        var calmFor = w.calmFor + dt
 
         /** A trip (furniture, the cat, a slipper): the sandwich takes it if there is one. */
         fun trip(kind: EventKind, x: Double, y: Double): Boolean {
@@ -43,6 +44,7 @@ object Engine {
                 return false
             }
             kid = kid.copy(stumble = C.STUMBLE_TIME)
+            calmFor = 0.0
             event(kind, x, y)
             return true
         }
@@ -76,10 +78,15 @@ object Engine {
         var throws = w.throws
         val slippers = w.slippers.map { it.copy(x = it.x + it.speed * dt, spin = it.spin + dt) }
             .filter { it.x < distance + C.BUILD_AHEAD }.toMutableList()
+        val watching = w.remote > 0
         if (time >= nextThrow) {
-            val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
-            slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
-            val rng = Random(w.seed * 31 + 1 * 1_000_003 + throws * 7_919L)
+            // Watching her soap opera she throws nothing, but the schedule still advances: the run
+            // after it is the same one whether or not the remote was found.
+            if (!watching) {
+                val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
+                slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
+            }
+            val rng = Streams.random(w.seed, Streams.THROWS, throws)
             if (time >= C.DOUBLE_FROM && rng.nextDouble() < C.DOUBLE_SHARE) {
                 // A pair: the other kind, right behind.
                 nextThrow += C.DOUBLE_GAP
@@ -119,30 +126,65 @@ object Engine {
         }
 
         // The chase: she runs at a pace of the kid's full speed; stumbling lets her close in.
-        val pace = min(C.MAX_PACE, C.GRANDMA_PACE + w.anger * C.ANGER_PACE)
-        gap = min(C.MAX_GAP, gap + (speed - runSpeed(time) * pace) * dt)
+        val grandmaSpeed = if (watching) {
+            speed * C.REMOTE_PACE
+        } else {
+            runSpeed(time) * min(
+                C.MAX_PACE,
+                C.GRANDMA_PACE + w.anger * C.ANGER_PACE
+            )
+        }
+        gap = min(C.MAX_GAP + if (watching) C.REMOTE_EXTRA_GAP else 0.0, gap + (speed - grandmaSpeed) * dt)
         kid = kid.copy(stumble = max(0.0, kid.stumble - dt))
 
         // Croquetas (the combo) and power-ups.
         val kidBox = Box(distance, kid.y, C.KID_W, C.KID_H)
-        val eaten = w.croquetas.filter { it.box.overlaps(kidBox) }
+        val tupperOpen = w.tupper > 0
+        val reach = Box(
+            distance + C.KID_W / 2 - C.TUPPER_REACH_W / 2,
+            kid.y + C.KID_H / 2 - C.TUPPER_REACH_H / 2,
+            C.TUPPER_REACH_W,
+            C.TUPPER_REACH_H
+        )
+        val eaten = w.croquetas.filter { it.box.overlaps(kidBox) || (tupperOpen && it.box.overlaps(reach)) }
         var combo = w.combo
         var lastCroquetaAt = w.lastCroquetaAt
+        var golden = w.golden
+        var croquetasEaten = 0
         for (c in eaten) {
+            val far = !c.box.overlaps(kidBox)
+            if (c.golden) {
+                golden++
+                croquetasEaten += C.GOLDEN_COUNTS_AS
+                bonus += C.GOLDEN_POINTS
+                event(EventKind.GOLDEN, c.x, c.y, C.GOLDEN_POINTS, far)
+                continue
+            }
+            croquetasEaten++
             combo = if (time - lastCroquetaAt <= C.COMBO_WINDOW) combo + 1 else 1
             lastCroquetaAt = time
             val points = C.POINTS_PER_CROQUETA * min(combo, C.MAX_COMBO)
             bonus += points
-            event(EventKind.CROQUETA, c.x, c.y, points)
+            event(EventKind.CROQUETA, c.x, c.y, points, far)
         }
         var skates = max(0.0, w.skates - dt)
+        var tupper = max(0.0, w.tupper - dt)
+        var remote = max(0.0, w.remote - dt)
         val taken = w.powerUps.filter { it.box.overlaps(kidBox) }
         for (p in taken) {
             when (p.kind) {
                 PowerKind.SANDWICH -> shield = true
                 PowerKind.SKATES -> skates = C.SKATES_TIME
+                PowerKind.TUPPER -> tupper = C.TUPPER_TIME
+                PowerKind.REMOTE -> remote = C.REMOTE_TIME
             }
-            event(EventKind.POWER, p.x, p.y)
+            event(EventKind.POWER, p.x, p.y, p.kind.ordinal)
+        }
+
+        var angerEaten = w.angerEaten + if (tupperOpen) 0 else croquetasEaten
+        if (calmFor >= C.ANGER_COOL_EVERY) {
+            angerEaten = max(0, angerEaten - 1)
+            calmFor = 0.0
         }
 
         val caught = gap <= C.CATCH_GAP
@@ -158,13 +200,18 @@ object Engine {
                 croquetas = w.croquetas - eaten.toSet(),
                 powerUps = w.powerUps - taken.toSet(),
                 slippers = slippers,
-                eaten = w.eaten + eaten.size,
+                eaten = w.eaten + croquetasEaten,
+                golden = golden,
+                angerEaten = angerEaten,
+                calmFor = calmFor,
                 bonus = bonus,
                 combo = combo,
                 lastCroquetaAt = lastCroquetaAt,
                 nearMisses = nearMisses,
                 shield = shield,
                 skates = skates,
+                tupper = tupper,
+                remote = remote,
                 nextThrow = nextThrow,
                 nextKind = nextKind,
                 throws = throws,
@@ -238,4 +285,17 @@ object Engine {
     internal fun runSpeed(time: Double) = min(C.MAX_RUN_SPEED, C.RUN_SPEED + C.RUN_SPEED_GAIN * time)
 
     internal fun throwGap(time: Double) = max(C.THROW_GAP_MIN, C.THROW_GAP_START - C.THROW_GAP_SHRINK * time)
+}
+
+/**
+ * The run's independent random sources: each (seed, stream, index) is its own sequence, so a
+ * change to one part of the run (a croqueta eaten, a power-up added) never shifts another.
+ */
+internal object Streams {
+    const val THROWS = 1
+    const val HOUSE = 3
+    const val POWERS = 4
+    const val GOLDEN = 5
+
+    fun random(seed: Long, stream: Int, index: Int): Random = Random(seed * 31 + stream * 1_000_003 + index * 7_919L)
 }

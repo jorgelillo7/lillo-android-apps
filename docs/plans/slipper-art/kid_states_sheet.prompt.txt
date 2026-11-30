@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 16:9
+transparent: True (magenta)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/kid.png
+
+Pixel art sprite sheet for a casual mobile runner, the same character as the reference image, in exactly its style (same chunky equal-sized square pixels, same continuous dark brown outline, same colours, soft three-tone shading and glossy highlights, no anti-aliasing), facing right, side three-quarter view. The frames sit in one horizontal row, evenly spaced with wide empty gaps, never touching, all at the same scale with the feet on the same baseline. Exactly one figure per frame. No text, no numbers, no ground, no shadow, no motion lines, no frames or borders. Plain flat background. Four frames of the boy: 1) falling after a jump: legs stretched down, arms up and out, worried look down; 2) landing: deep squat, knees bent, arms forward for balance; 3) stumbling: tripping forward, one foot caught behind, arms flailing, eyes squeezed shut, the croqueta flying out of his hand; 4) caught: standing on tiptoe pulled up by his ear, shoulders hunched, guilty sheepish grin, hands together.

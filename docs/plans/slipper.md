@@ -4,7 +4,7 @@ Status: **on Google Play** (1.3 brings the night look and the About sheet with l
 
 You run away from the grandma, who throws slippers at you. One finger: tap to jump (hold to jump
 higher). Collect croquetas on the way; the more you eat, the angrier she gets and the faster she
-throws. One slipper hit and she catches you. Runs are short (around 30 seconds at first), restart
+throws. Bumping into furniture or a slipper is a stumble: she closes in, and she catches you when the gap closes. Runs are short (around 30 seconds at first), restart
 is instant, and the end screen challenges a friend by link to the very same run.
 
 ## Decisions
@@ -44,7 +44,7 @@ What we took, without ads or purchases:
 |---|---|
 | Upright, the grandma was off screen (camera 50 units wide, she started 24 behind) and most of the screen was bare wall | Camera framed to show more behind (she runs in from the edge when close), upright shows the house in cut-away (the floor upstairs, cabinets, lamps); wide screens put the HUD in one row |
 | Slippers from off screen came with no warning | She **winds up** (0.45 s, a "!" over her head) and, when off screen, a **warning at the left edge** at the height the slipper will fly (Jetpack's missiles) |
-| One hit + stumble cost ~10 units of a 16 gap: two hits and out | Softer hits and quicker recovery; balanced with bots (below) |
+| One hit + stumble cost ~10 units of a 16 gap: two hits and out | A hit is a stumble with recovery (it costs a couple of units of the gap, the kid keeps running slowly for a moment and the action pauses 70 ms), never an instant catch; balanced with bots (below) |
 | Nothing but jumping | **Near misses** (+5, she loses ground), **croqueta combos** (×1…×5), **sandwich** (blocks one hit), **skates** (fast, crash through furniture), the **cat** (walks at you), **toy bricks**, **pairs of throws** after 20 s |
 | No feel | Hit pause (70 ms), screen shake, squash on landing, dust, crumbs, pop-up words, haptics, chiptune sounds (generated, `tools/generate_sounds.py`), mute |
 | No reason to come back | **Run of the day** (same seed for everyone each day, today's best), **slipper skins** unlocked by croquetas eaten over all runs (150, 400, 800) |

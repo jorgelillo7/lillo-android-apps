@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/grandma.png
+
+Game sprite in pixel art for a casual mobile runner, in exactly the style of the reference image (same chunky equal-sized square pixels, same continuous 2-pixel dark brown outline, same soft three-tone shading and glossy highlights, no anti-aliasing). Draw a different character: her grandson, a cheeky boy of about eight, running flat out to the right in a side three-quarter view, panicked but grinning, one croqueta (a small golden breaded croquette) clutched in his hand. Big head (almost half his height), messy brown hair, wide eyes, green t-shirt, blue shorts, white socks and red sneakers. Exactly one figure, two arms, two legs, two hands. No grandma, no slipper, no text, no ground, no shadow, no circle or frame behind him. Plain flat background.

@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/kid.png
+
+Game sprite in pixel art for a casual mobile runner, the same boy as the reference image, in exactly its style (same chunky equal-sized square pixels, same continuous dark brown outline, same colours, no anti-aliasing), facing right, side three-quarter view. He has been caught: standing on tiptoe, shoulders hunched up, wincing with one eye shut and a guilty sheepish grin, one hand rubbing his own red ear, the other hand behind his back. Exactly one figure, two arms, two hands, both his own. Nobody else, no extra hands, no text, no ground, no shadow, no frame. Plain flat background.

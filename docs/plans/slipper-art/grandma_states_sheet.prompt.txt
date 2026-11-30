@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 16:9
+transparent: True (green)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/grandma.png
+
+Pixel art sprite sheet for a casual mobile runner, the same character as the reference image, in exactly its style (same chunky equal-sized square pixels, same continuous dark brown outline, same colours, soft three-tone shading and glossy highlights, no anti-aliasing), facing right, side three-quarter view. The frames sit in one horizontal row, evenly spaced with wide empty gaps, never touching, all at the same scale with the feet on the same baseline. Exactly one figure per frame. No text, no numbers, no ground, no shadow, no motion lines, no frames or borders. Plain flat background. Two frames of the grandma: 1) catch: standing triumphant, one hand on her hip, the other hand pinching the air at shoulder height as if holding an ear, the red slipper tucked under her arm, a smug victorious smile; 2) a close-up of her furious face only, head and shoulders, eyes narrowed behind her round glasses, teeth gritted, a vein on her forehead.

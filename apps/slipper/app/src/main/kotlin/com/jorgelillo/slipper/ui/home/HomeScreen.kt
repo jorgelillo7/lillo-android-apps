@@ -65,8 +65,10 @@ import com.jorgelillo.slipper.domain.Furniture
 import com.jorgelillo.slipper.domain.FurnitureKind
 import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.Kid
+import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.PowerUp
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.Room
 import com.jorgelillo.slipper.domain.Slipper
 import com.jorgelillo.slipper.domain.SlipperKind
@@ -77,6 +79,7 @@ import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.GameSprites
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.theme.Kitchen
+import kotlin.math.min
 
 /** A still of a run for the home screen: the kid leaping onto the table, grandma close behind. */
 internal val PosterWorld = World(
@@ -105,7 +108,9 @@ internal fun HomeScreen(
     onToggleSound: () -> Unit,
     onAbout: () -> Unit,
     /** False when the challenge was made with another version of the game: the run won't be identical. */
-    challengeSameRun: Boolean = true
+    challengeSameRun: Boolean = true,
+    onKidSkin: (KidSkin) -> Unit = {},
+    onRecetario: () -> Unit = {}
 ) {
     val sprites = rememberGameSprites()
     LilloPage(
@@ -164,10 +169,11 @@ internal fun HomeScreen(
                 Modifier
                     .align(Alignment.CenterHorizontally)
                     .fillMaxWidth(if (short) 0.5f else 1f)
-                    .aspectRatio(if (short) 2.4f else 1.4f)
+                    .aspectRatio(if (short) 2.4f else 1.8f)
                     .padding(vertical = 8.dp)
                     .clip(RoundedCornerShape(20.dp)),
-                skin = saved.skin
+                skin = saved.skin,
+                kidSkin = saved.kidSkin
             )
             if (saved.best > 0) {
                 Text(
@@ -211,6 +217,17 @@ internal fun HomeScreen(
                 }
             }
             SkinPicker(saved, sprites, onSkin)
+            OutfitPicker(saved, sprites, onKidSkin)
+            TextButton(
+                onClick = onRecetario,
+                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("recetario")
+            ) {
+                Text(
+                    "📖 " + stringResource(R.string.recetario_open, saved.recipes, Recipe.entries.size),
+                    color = Kitchen.GreenText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -244,8 +261,9 @@ private fun SkinPicker(saved: Saved, sprites: GameSprites, onSkin: (SlipperSkin)
             ) {
                 val slipper = sprites.slipper(skin)
                 Canvas(Modifier.size(44.dp, 22.dp).alpha(if (unlocked) 1f else 0.35f)) {
-                    val pixel = size.width / slipper.width
-                    slipper.draw(this, 0f, size.height / 2 + slipper.height * pixel / 2, pixel)
+                    val pixel = min(size.width / slipper.width, size.height / slipper.height)
+                    val left = (size.width - slipper.width * pixel) / 2
+                    slipper.draw(this, left, size.height / 2 + slipper.height * pixel / 2, pixel)
                 }
                 Text(
                     if (unlocked) {
@@ -262,6 +280,60 @@ private fun SkinPicker(saved: Saved, sprites: GameSprites, onSkin: (SlipperSkin)
             }
         }
     }
+}
+
+/** What the kid wears: unlocked with recipes (every few golden croquetas); the locked ones say how many. */
+@Composable
+private fun OutfitPicker(saved: Saved, sprites: GameSprites, onKidSkin: (KidSkin) -> Unit) = Column {
+    Text(
+        stringResource(R.string.outfits_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = Kitchen.Muted,
+        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
+    )
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        KidSkin.entries.forEach { skin ->
+            val unlocked = skin.unlocked(saved.recipes)
+            val selected = saved.kidSkin == skin
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (selected) Kitchen.Raised else Kitchen.Raised.copy(alpha = 0.5f))
+                    .border(2.dp, if (selected) Kitchen.Green else Color.Transparent, RoundedCornerShape(16.dp))
+                    .selectable(selected, enabled = unlocked, role = Role.RadioButton) { onKidSkin(skin) }
+                    .padding(vertical = 8.dp)
+                    .testTag("outfit_${skin.name.lowercase()}"),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                val kid = sprites.kid("kid_run_1", skin)
+                Canvas(Modifier.size(28.dp, 36.dp).alpha(if (unlocked) 1f else 0.35f)) {
+                    val pixel = min(size.width / kid.width, size.height / kid.height)
+                    val left = (size.width - kid.width * pixel) / 2
+                    kid.draw(this, left, size.height, pixel)
+                }
+                Text(
+                    if (unlocked) {
+                        stringResource(skin.label)
+                    } else {
+                        "🔒 " + pluralStringResource(R.plurals.outfit_locked, skin.unlockAt, skin.unlockAt)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Kitchen.Ink,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
+                )
+            }
+        }
+    }
+}
+
+internal val KidSkin.label: Int get() = when (this) {
+    KidSkin.CLASSIC -> R.string.outfit_classic
+    KidSkin.PAJAMAS -> R.string.outfit_pajamas
+    KidSkin.TRACKSUIT -> R.string.outfit_tracksuit
+    KidSkin.CARNIVAL -> R.string.outfit_carnival
 }
 
 internal val SlipperSkin.label: Int get() = when (this) {

@@ -24,7 +24,8 @@ data class Slipper(
     val box: Box get() = Box(x, y, GameConfig.SLIPPER_W, GameConfig.SLIPPER_H)
 }
 
-data class Croqueta(val x: Double, val y: Double) {
+/** [golden]: worth [GameConfig.GOLDEN_POINTS], counts as [GameConfig.GOLDEN_COUNTS_AS] croquetas, unlocks recipes. */
+data class Croqueta(val x: Double, val y: Double, val golden: Boolean = false) {
     val box: Box get() = Box(x, y, GameConfig.CROQUETA_W, GameConfig.CROQUETA_H)
 }
 
@@ -55,7 +56,13 @@ enum class PowerKind {
     SANDWICH,
 
     /** Roller skates: a few seconds faster, crashing through furniture. */
-    SKATES
+    SKATES,
+
+    /** The tupper: for a few seconds, croquetas near him are eaten (and do not anger her). */
+    TUPPER,
+
+    /** The TV remote: she sits down to her soap opera, throwing nothing and falling behind. */
+    REMOTE
 }
 
 data class PowerUp(val kind: PowerKind, val x: Double, val y: Double) {
@@ -86,10 +93,20 @@ data class Kid(
 }
 
 /** Something that just happened, for the drawing (pop-ups, shake, crumbs) and the sounds. */
-enum class EventKind { JUMP, CROQUETA, NEAR_MISS, HIT, STUMBLE, BLOCKED, POWER, CRASH, CAUGHT }
+enum class EventKind { JUMP, CROQUETA, GOLDEN, NEAR_MISS, HIT, STUMBLE, BLOCKED, POWER, CRASH, CAUGHT }
 
-/** [at] run time; [x], [y] where it happened (world units); [value] points, when it scored. */
-data class GameEvent(val at: Double, val kind: EventKind, val x: Double, val y: Double, val value: Int = 0)
+/**
+ * [at] run time; [x], [y] where it happened (world units); [value] points when it scored, or the
+ * [PowerKind] ordinal for a power-up; [far] for a croqueta the tupper pulled in from a distance.
+ */
+data class GameEvent(
+    val at: Double,
+    val kind: EventKind,
+    val x: Double,
+    val y: Double,
+    val value: Int = 0,
+    val far: Boolean = false
+)
 
 /** The whole run at one moment. Immutable: [Engine.step] returns the next one. */
 data class World(
@@ -106,7 +123,10 @@ data class World(
     val cats: List<Cat> = emptyList(),
     val powerUps: List<PowerUp> = emptyList(),
     val slippers: List<Slipper> = emptyList(),
+    /** Croquetas eaten, a golden one counting [GameConfig.GOLDEN_COUNTS_AS]. */
     val eaten: Int = 0,
+    /** Golden croquetas eaten. */
+    val golden: Int = 0,
     /** Points beyond the distance: croquetas (with the combo), near misses. */
     val bonus: Int = 0,
     /** Croquetas in a row, each within [GameConfig.COMBO_WINDOW] of the last. */
@@ -117,6 +137,14 @@ data class World(
     val shield: Boolean = false,
     /** Seconds of skates left. */
     val skates: Double = 0.0,
+    /** Seconds of tupper left. */
+    val tupper: Double = 0.0,
+    /** Seconds of the soap opera left: she is watching, not throwing. */
+    val remote: Double = 0.0,
+    /** Croquetas that angered her: those eaten while the tupper was open do not count. */
+    val angerEaten: Int = 0,
+    /** Seconds since the last stumble or cooling step: when it reaches [GameConfig.ANGER_COOL_EVERY] she calms a little. */
+    val calmFor: Double = 0.0,
     val nextThrow: Double = GameConfig.FIRST_THROW,
     /** What she throws next: the warning shows it before it comes. */
     val nextKind: SlipperKind = SlipperKind.LOW,
@@ -129,8 +157,8 @@ data class World(
 
     val score: Int get() = (distance * GameConfig.POINTS_PER_UNIT).toInt() + bonus
 
-    /** 0 at the start; each croqueta eaten adds [GameConfig.ANGER_PER_CROQUETA]. */
-    val anger: Double get() = eaten * GameConfig.ANGER_PER_CROQUETA
+    /** 0 at the start; each croqueta that angers her adds [GameConfig.ANGER_PER_CROQUETA], and calm runs take it away. */
+    val anger: Double get() = angerEaten * GameConfig.ANGER_PER_CROQUETA
 
     val kidBox: Box get() = Box(distance, kid.y, GameConfig.KID_W, GameConfig.KID_H)
 
@@ -138,7 +166,7 @@ data class World(
     val grandmaX: Double get() = distance - gap
 
     /** She is about to throw: the wind-up the player can see (and the warning at the screen edge). */
-    val windingUp: Boolean get() = !caught && nextThrow - time <= GameConfig.WIND_UP
+    val windingUp: Boolean get() = !caught && remote <= 0 && nextThrow - time <= GameConfig.WIND_UP
 
     /** The combo still counts (a croqueta now would extend it). */
     val comboLive: Boolean get() = combo > 1 && time - lastCroquetaAt <= GameConfig.COMBO_WINDOW

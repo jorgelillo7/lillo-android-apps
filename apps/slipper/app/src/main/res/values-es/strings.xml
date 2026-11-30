@@ -29,6 +29,8 @@
     <string name="pop_blocked">¡Te salvó el bocata!</string>
     <string name="pop_sandwich">¡Bocata!</string>
     <string name="pop_skates">¡Patines!</string>
+    <string name="pop_tupper">¡Para luego!</string>
+    <string name="pop_remote">¡Que empieza el culebrón!</string>
     <string name="pop_crash">¡Crash!</string>
     <string name="daily">Reto del día</string>
     <string name="daily_banner">Reto del día: hoy es igual para todos</string>
@@ -65,4 +67,45 @@
     <string name="skin_wear">Ponérmela ahora</string>
     <string name="skin_wearing">Puesta: la verás en la próxima partida</string>
     <string name="skin_where">Puedes cambiarla cuando quieras en el inicio, en «La chancla de la abuela».</string>
+    <string name="recetario_title">Recetario</string>
+    <string name="recetario_open">Recetario · %1$d de %2$d</string>
+    <plurals name="recetario_next">
+        <item quantity="one">Te falta %1$d croqueta de oro para la siguiente receta</item>
+        <item quantity="many">Te faltan %1$d croquetas de oro para la siguiente receta</item>
+        <item quantity="other">Te faltan %1$d croquetas de oro para la siguiente receta</item>
+    </plurals>
+    <string name="recetario_complete">Las doce recetas. La abuela está orgullosa.</string>
+    <string name="recipe_unknown">\?\?\?</string>
+    <string name="recipe_croquetas">Croquetas</string>
+    <string name="recipe_tortilla">Tortilla de patatas</string>
+    <string name="recipe_cocido">Cocido</string>
+    <string name="recipe_torrijas">Torrijas</string>
+    <string name="recipe_flan">Flan</string>
+    <string name="recipe_lentejas">Lentejas</string>
+    <string name="recipe_rosquillas">Rosquillas</string>
+    <string name="recipe_arroz_con_leche">Arroz con leche</string>
+    <string name="recipe_gazpacho">Gazpacho</string>
+    <string name="recipe_salmorejo">Salmorejo</string>
+    <string name="recipe_paella">Paella</string>
+    <string name="recipe_migas">Migas</string>
+    <string name="recipe_unlocked">¡Receta nueva: %1$s!</string>
+    <plurals name="golden_found">
+        <item quantity="one">%1$d croqueta de oro</item>
+        <item quantity="many">%1$d croquetas de oro</item>
+        <item quantity="other">%1$d croquetas de oro</item>
+    </plurals>
+    <string name="outfits_title">La ropa del peque</string>
+    <string name="outfit_classic">De diario</string>
+    <string name="outfit_pajamas">Pijama</string>
+    <string name="outfit_tracksuit">Chándal del cole</string>
+    <string name="outfit_carnival">Carnaval</string>
+    <plurals name="outfit_locked">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="many">%1$d recetas</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <string name="outfit_unlocked">¡Ropa nueva desbloqueada: %1$s!</string>
+    <string name="outfit_wearing">Puesta: la verás en la próxima partida</string>
+    <string name="outfit_wear">Ponérsela ahora</string>
+    <string name="challenge_tie">¡Empate con el reto! 🤝</string>
 </resources>

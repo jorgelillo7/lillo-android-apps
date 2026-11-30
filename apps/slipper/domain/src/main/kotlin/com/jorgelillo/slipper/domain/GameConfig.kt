@@ -10,7 +10,7 @@ object GameConfig {
      * Bumped whenever a change alters runs (numbers here, the house, the rules): a challenge link
      * made with another version would replay a different run.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Fixed simulation step: the same inputs give the same run on every phone (challenge links). */
     const val STEP = 1.0 / 120
@@ -52,6 +52,9 @@ object GameConfig {
     const val ANGER_PACE = 0.12
     const val MAX_PACE = 1.02
 
+    /** Every this many seconds without a stumble she calms down by one croqueta's worth of anger. */
+    const val ANGER_COOL_EVERY = 5.0
+
     // Slippers leave her hand and fly forwards, faster than the kid runs.
     const val SLIPPER_W = 7.0
     const val SLIPPER_H = 3.0
@@ -91,11 +94,52 @@ object GameConfig {
     // Power-ups float in the air (jump for them) from a few chunks in.
     const val POWER_W = 4.0
     const val POWER_H = 4.0
-    const val POWER_Y = 9.0
+    const val POWER_MARGIN = 4.0
+
+    /** The heights a power-up floats at (heights the house already uses): low hop to held jump. */
+    val POWER_HEIGHTS = listOf(9.0, 12.0, 15.0)
     const val POWERS_FROM_CHUNK = 4
-    const val POWER_SHARE = 0.14
+    const val POWER_SHARE = 0.18
     const val SKATES_TIME = 4.0
     const val SKATES_SPEED = 1.35
+
+    /** Which power-up a chunk gets: the sandwich and the skates take these shares, the tupper the rest. */
+    const val SANDWICH_SHARE = 0.35
+    const val SKATES_SHARE = 0.30
+    const val TUPPER_SHARE = 0.35
+
+    /** The tupper ("for later"): croquetas inside this box around the kid fly to him, and do not anger her. */
+    const val TUPPER_TIME = 6.0
+    const val TUPPER_REACH_W = 28.0
+    const val TUPPER_REACH_H = 20.0
+
+    /**
+     * The TV remote ("the soap opera is starting!"), only in the living room from this chunk on:
+     * for [REMOTE_TIME] she runs at [REMOTE_PACE] of his speed, throws nothing, and may fall
+     * [REMOTE_EXTRA_GAP] further behind. Where it appears, it takes [REMOTE_SHARE] of the power-ups
+     * and the sandwich drops to [SANDWICH_SHARE_WITH_REMOTE]; skates and tupper keep their ratio.
+     */
+    const val REMOTE_FROM_CHUNK = 10
+    const val REMOTE_TIME = 3.5
+    const val REMOTE_PACE = 0.5
+    const val REMOTE_EXTRA_GAP = 6.0
+    const val REMOTE_SHARE = 0.15
+    const val SANDWICH_SHARE_WITH_REMOTE = 0.25
+
+    /**
+     * The golden croqueta: from this chunk on, [GOLDEN_SHARE] of the chunks hold one, high up
+     * ([GOLDEN_Y]) or on a table. It is worth [GOLDEN_POINTS] and counts as [GOLDEN_COUNTS_AS] croquetas;
+     * every [GOLDEN_PER_RECIPE] unlock a recipe. The run of the day always has one at [DAILY_GOLDEN_CHUNK].
+     */
+    const val GOLDEN_FROM_CHUNK = 8
+    const val GOLDEN_SHARE = 0.06
+
+    // Above a tap jump (its box tops out near 21) and under a held one (near 28): the gold asks for a held jump.
+    const val GOLDEN_Y = 24.0
+    const val GOLDEN_POINTS = 100
+    const val GOLDEN_COUNTS_AS = 5
+    const val GOLDEN_PER_RECIPE = 3
+    const val DAILY_GOLDEN_CHUNK = 15
 
     // The house, built ahead of the kid in chunks; how far ahead and behind it is kept.
     const val BUILD_AHEAD = 140.0

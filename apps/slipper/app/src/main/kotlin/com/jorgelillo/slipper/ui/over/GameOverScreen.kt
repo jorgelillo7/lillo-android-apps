@@ -31,16 +31,19 @@ import com.jorgelillo.slipper.R
 import com.jorgelillo.slipper.domain.Chunk
 import com.jorgelillo.slipper.domain.Furniture
 import com.jorgelillo.slipper.domain.FurnitureKind
+import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.Room
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
+import com.jorgelillo.slipper.ui.book.label as recipeLabel
 import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.theme.Kitchen
 
-/** The end of every run: she has caught up with him, slipper raised. */
+/** The end of every run: she has caught him, slipper tucked under her arm. */
 private val CaughtWorld = World(
     seed = 0,
     time = 30.0,
@@ -49,7 +52,7 @@ private val CaughtWorld = World(
     chunks = (0 until 5).map { Chunk(it, 40.0 + it * 50, 90.0 + it * 50, Room.KITCHEN) },
     furniture = listOf(Furniture(FurnitureKind.CHAIR, 118.0)),
     nextThrow = 30.1,
-    caught = false
+    caught = true
 )
 
 /** What a finished run brings to the result screen. */
@@ -62,7 +65,13 @@ internal data class RunResult(
     /** The skin this run unlocked. */
     val unlocked: SlipperSkin?,
     /** Croquetas still needed for the next skin; null when all are unlocked. */
-    val croquetasToNext: Int?
+    val croquetasToNext: Int?,
+    /** Golden croquetas found in this run. */
+    val golden: Int = 0,
+    /** The recipes this run added to the book. */
+    val newRecipes: List<Recipe> = emptyList(),
+    /** The kid's outfit this run unlocked. */
+    val outfit: KidSkin? = null
 )
 
 /** The result: the score, a record or the challenge's verdict, what it unlocked, and the next run. */
@@ -75,7 +84,10 @@ internal fun GameOverScreen(
     onChallengeFriend: () -> Unit,
     onHome: () -> Unit,
     /** Wear the slipper this run unlocked, right away. */
-    onWear: (SlipperSkin) -> Unit = {}
+    onWear: (SlipperSkin) -> Unit = {},
+    kidSkin: KidSkin = KidSkin.CLASSIC,
+    /** Wear the outfit this run unlocked, right away. */
+    onWearOutfit: (KidSkin) -> Unit = {}
 ) {
     LilloPage(
         title = null,
@@ -106,7 +118,8 @@ internal fun GameOverScreen(
                 Modifier.fillMaxWidth(
                     if (isShortScreen()) 0.6f else 1f
                 ).aspectRatio(2.4f).clip(RoundedCornerShape(20.dp)),
-                skin = skin
+                skin = skin,
+                kidSkin = kidSkin
             )
             Text(
                 stringResource(R.string.caught),
@@ -134,8 +147,17 @@ internal fun GameOverScreen(
                 color = Kitchen.Muted,
                 modifier = Modifier.padding(top = 4.dp).testTag("run_stats")
             )
+            if (result.golden > 0) {
+                Text(
+                    "🥇 " + pluralStringResource(R.plurals.golden_found, result.golden, result.golden),
+                    color = Kitchen.Shout,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 4.dp).testTag("golden_found")
+                )
+            }
             val verdict = when {
                 challenge != null && result.score > challenge -> stringResource(R.string.challenge_won)
+                challenge != null && result.score == challenge -> stringResource(R.string.challenge_tie)
                 challenge != null -> stringResource(R.string.challenge_lost, formatScore(challenge))
                 result.score > result.previousBest && result.previousBest > 0 -> stringResource(R.string.new_record)
                 else -> null
@@ -149,6 +171,42 @@ internal fun GameOverScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp).testTag("verdict")
                 )
+            }
+            for (recipe in result.newRecipes) {
+                Text(
+                    "📖 " + stringResource(R.string.recipe_unlocked, stringResource(recipe.recipeLabel)),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Kitchen.Shout,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp).testTag("recipe_unlocked")
+                )
+            }
+            if (result.outfit != null) {
+                Text(
+                    "🎉 " + stringResource(R.string.outfit_unlocked, stringResource(result.outfit.label)),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Kitchen.Shout,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp).testTag("outfit_unlocked")
+                )
+                if (kidSkin == result.outfit) {
+                    Text(
+                        "✓ " + stringResource(R.string.outfit_wearing),
+                        color = Kitchen.GreenText,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                } else {
+                    TextButton(onClick = { onWearOutfit(result.outfit) }, modifier = Modifier.testTag("wear_outfit")) {
+                        Text(
+                            stringResource(R.string.outfit_wear),
+                            color = Kitchen.GreenText,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
             if (result.unlocked != null) {
                 Text(

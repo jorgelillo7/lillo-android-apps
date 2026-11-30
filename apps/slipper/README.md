@@ -12,6 +12,7 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 
 - 🏃 One finger: tap to jump, hold to jump higher; the house is built ahead in chunks, so every run differs
 - 🩴 Bumping into furniture or a slipper lets the grandma close in; she catches you when the gap closes
+- 🥡 Power-ups: sandwich, skates, the tupper (eats nearby croquetas without angering her) and the TV remote (grandma watches her soap opera); rare golden croquetas unlock a 12-recipe Recetario and kid outfits
 - 🔗 Challenge a friend by link to the very same run (`jorgelillo7.github.io/c/#…`)
 - 🌗 Two looks, grandma's house by day and by night: Auto follows the phone, or pick Light or Dark in About (ⓘ)
 - 🌍 Spanish and English, switchable in About (Android 13+) · 🚫 no ads, no account, no server

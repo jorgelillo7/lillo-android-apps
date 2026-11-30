@@ -5,6 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 7 | 1.6 | not released yet | Game version 3 (runs change): tupper power-up (eats nearby croquetas without angering her), TV remote (grandma watches her soap opera, throws nothing), golden croquetas with 12 recipes in the Recetario and three kid outfits, anger that cools, timed power-up bars, power-ups at varied places and heights, brief challenge banner, challenge ties |
 | 6 | 1.5 | 2026-11-25 (production upload through the Release workflow) | Slipper picker as a selectable group (radio buttons for TalkBack); the sound button announced as a switch; compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
 | 5 | 1.4 | 2026-11-15 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | About opens expanded and scrolls (core LilloSheet): the language button and everything below it reachable in landscape and on handhelds; baseline profile |
 | 4 | 1.3 | 2026-11-14 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | Light and dark looks (grandma's house by day and by night); About behind the info icon and reachable in landscape (core); baseline profile, new store screenshots |
