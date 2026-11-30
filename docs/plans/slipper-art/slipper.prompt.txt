@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/grandma.png
+
+Game sprite in HD pixel art for a casual mobile runner, in exactly the style of the reference image (same pixel size, same 2-pixel dark brown outline, same palette and glossy highlights): a single red Spanish house slipper (zapatilla de estar por casa), closed toe, flat sole, with a yellow strap across the top, seen from the side, tilted and spinning through the air towards the right. A few chunky pixel speed lines trailing behind it on the left. Bold flat red with three tones and a white glossy highlight, a darker red sole. Exactly one slipper. No character, no hand, no text, no ground, no shadow, no circle or frame behind it. Plain flat background.

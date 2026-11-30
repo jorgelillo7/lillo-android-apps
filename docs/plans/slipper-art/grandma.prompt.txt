@@ -1,0 +1,5 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+
+Game sprite in HD pixel art for a casual mobile runner, the polished look of Android game ads: a chunky cartoon Spanish grandma, about 48 pixels tall on a clean pixel grid, every pixel the same size, no anti-aliasing, a 2-pixel dark brown outline, bold flat colours with three tones and a glossy highlight per material, big head (almost half her height). She is furious and comical, mid-throw, running to the right, one arm raised high holding a single red house slipper with a yellow strap, ready to throw it. Curly white-lilac hair in a bun, round glasses, rosy cheeks, open shouting mouth, purple dress with a cream apron, brown shoes. Exactly one figure, two hands, one slipper. Side three-quarter view. No text, no letters, no ground, no shadow, no circle or frame behind her. Plain flat background.
