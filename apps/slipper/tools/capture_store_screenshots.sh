@@ -22,7 +22,7 @@ for locale in $CAPTURE_LOCALES; do
   shot "$locale" 01-home
   look dark; shot "$locale" 01b-night; look light   # grandma's house with the lamps on
   tap play 1
-  play_for 4
+  play_for 3   # early: at 4 s the kid often meets the first table and is caught mid-stumble
   shot "$locale" 02-run
   play_for 2   # soon after: a run can end within a few more seconds
   shot "$locale" 03-run
