@@ -131,7 +131,8 @@ At the end the chronicle's front page SHALL mock el Gran Llorón and the shared 
 first run SHALL be official. A jornada code SHALL carry the week, the seat, the result and the squads
 played, with a check that refuses a changed code. The table SHALL rank the week's codes by
 result, and a pasted code SHALL bring that friend's squads back as a ghost team; pasting a copied
-chat SHALL add every code in it. Each week's jornada SHALL have one odd rule for everyone
+chat SHALL add every code in it, and coming back to the game with this week's codes copied SHALL
+add them by itself. Each week's jornada SHALL have one odd rule for everyone
 (promesas, no keepers, stars, pairs), which bends the shop.
 
 #### Scenario: the group

@@ -79,6 +79,33 @@ func _ready() -> void:
 		_start(false)
 	else:
 		_home()
+		_import_copied_codes()
+
+
+## Coming back to the game (from WhatsApp, say) brings in the week's codes copied there.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and not demo and t == null:
+		_import_copied_codes()
+
+
+## Adds every code of this week's jornada found in what was copied (one message or a whole chat)
+## and says whose; quiet when there is none or all were already in.
+func _import_copied_codes() -> void:
+	if not DisplayServer.clipboard_has():
+		return
+	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
+	var known: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
+	var names := []
+	for code in Chronicle.find_codes(DisplayServer.clipboard_get()):
+		var d := Chronicle.decode(code)
+		if d["week"] != week or known.get(d["seat"], "") == code or d["seat"] == p["identity"]:
+			continue
+		Progress.add_jornada_code(p, week, d["seat"], code)
+		names.append(C.real(d["seat"]).get("name", "un amigo"))
+	if names.is_empty():
+		return
+	_save()
+	LilloFx.toast(hud, "Jornada: añadido %s" % ", ".join(names), Color.WHITE, Palette.INK, 2.4)
 
 
 func _save() -> void:
@@ -192,7 +219,7 @@ func _jornada_table() -> void:
 		var colour := Palette.GOLD if row["result"] == "champion" else (Palette.DANGER if row["result"] == "gran_lloron" else Color.WHITE)
 		column.add_child(UI.label("%s · %s" % [name, Chronicle.RESULT_NAME[row["result"]]], false, UI.TEXT, colour))
 	column.add_child(UI.label("Los códigos pegados traen el equipo real de ese amigo a tu jornada.", false, UI.TEXT_S, Palette.MUTED))
-	column.add_child(UI.label("Copia los mensajes del grupo (uno o muchos) y pégalos de golpe.", false, UI.TEXT_S, Palette.MUTED))
+	column.add_child(UI.label("Copia en WhatsApp los mensajes del grupo y vuelve al juego: los añade solo.", false, UI.TEXT_S, Palette.MUTED))
 	column.add_child(UI.button("PEGAR CÓDIGOS DEL GRUPO", Palette.SECONDARY, func() -> void:
 		var added := 0
 		for pasted in Chronicle.find_codes(DisplayServer.clipboard_get()):
