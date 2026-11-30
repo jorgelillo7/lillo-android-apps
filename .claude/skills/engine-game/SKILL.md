@@ -127,7 +127,9 @@ bundle carries bought models that never leave the Mac. Steps: the game's `OPERAT
 scripts/engine-export.sh --arm64 engine/<game> /tmp/<game>.apk
 ```
 
-About 25 MB with arm64 only (the full APK with x86_64 is twice that and over the 30 MB file
+About 25 MB with arm64 only (a game with an Android export plugin, such as League Cards with its
+jornada link, builds through Gradle and stores the engine uncompressed: about 55 MB, over the file
+limit, so send the link to the internal track instead) (the full APK with x86_64 is twice that and over the 30 MB file
 limit); send it with SendUserFile. It is signed with Godot's debug key: the owner may need to
 uninstall a build signed otherwise.
 

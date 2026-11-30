@@ -5,6 +5,9 @@
 # --aab builds the Play bundle (arm64) through Godot's Gradle build: it reinstalls the project's
 # Android build template (engine/<game>/android/, git-ignored) from android_source.zip and needs a
 # JDK 17 to 23 for the template's Gradle ($ENGINE_JAVA_HOME, else Homebrew's openjdk@21).
+# A game with an Android export plugin (addons/*/android_export.gd: manifest entries such as a link
+# that opens it) always builds through Gradle, the APK too, since the prebuilt template takes no
+# manifest changes.
 # A game with an engine-profile.py and a built export/template-release.apk (scripts/engine-template.sh)
 # exports with that slim engine, arm64 only, after checking it uses nothing the profile removes.
 #
@@ -28,11 +31,13 @@ project="$(cd "${1:?usage: scripts/engine-export.sh [--arm64|--aab] <project dir
 out="${2:-$project/export/$(basename "$project").$($aab && echo aab || echo apk)}"
 mkdir -p "$(dirname "$out")"
 out="$(cd "$(dirname "$out")" && pwd)/$(basename "$out")"
+gradle=$aab
+compgen -G "$project/addons/*/android_export.gd" >/dev/null && gradle=true
 # shellcheck source=env.sh
 source "$root/scripts/env.sh" >/dev/null
-if $aab; then
+if $gradle; then
   JAVA_HOME="${ENGINE_JAVA_HOME:-$(brew --prefix openjdk@21 2>/dev/null)/libexec/openjdk.jdk/Contents/Home}"
-  [ -x "$JAVA_HOME/bin/java" ] || { echo "--aab needs a JDK 17 to 23: brew install openjdk@21, or set ENGINE_JAVA_HOME" >&2; exit 1; }
+  [ -x "$JAVA_HOME/bin/java" ] || { echo "A Gradle build needs a JDK 17 to 23: brew install openjdk@21, or set ENGINE_JAVA_HOME" >&2; exit 1; }
   export JAVA_HOME
 fi
 
@@ -86,9 +91,12 @@ if $arm64_only; then
   sed -i.bak 's#^architectures/x86_64=true#architectures/x86_64=false#' "$presets" && rm -f "$presets.bak"
 fi
 template_args=()
-if $aab; then
-  sed -i.bak -e 's#^gradle_build/use_gradle_build=false#gradle_build/use_gradle_build=true#' \
-    -e 's#^gradle_build/export_format=0#gradle_build/export_format=1#' "$presets" && rm -f "$presets.bak"
+if $gradle; then
+  [ -f "$presets.full" ] || { cp "$presets" "$presets.full"; trap 'mv "$presets.full" "$presets"' EXIT; }
+  sed -i.bak -e 's#^gradle_build/use_gradle_build=false#gradle_build/use_gradle_build=true#' "$presets" && rm -f "$presets.bak"
+  if $aab; then
+    sed -i.bak -e 's#^gradle_build/export_format=0#gradle_build/export_format=1#' "$presets" && rm -f "$presets.bak"
+  fi
   rm -rf "$project/android"
   "$root/scripts/godot.sh" --headless --path "$project" --install-android-build-template --quit >/dev/null 2>&1 || true
   if [ ! -d "$project/android/build" ]; then
@@ -108,10 +116,10 @@ PY
 fi
 
 "$root/scripts/godot.sh" --headless --path "$project" --import >/dev/null 2>&1 || true
-if $aab && [ "${#template_args[@]}" -gt 0 ]; then
+if $gradle && [ "${#template_args[@]}" -gt 0 ]; then
   "$root/scripts/godot.sh" --headless --path "$project" "${template_args[@]}" --export-release "Android" "$out" >/dev/null 2>&1 || true
 fi
-if $aab && $use_template; then
+if $gradle && $use_template; then
   # The Gradle build links the engine from the template's .aar: swap in the slim library.
   work="$(mktemp -d "${TMPDIR:-/tmp}/engine-aab.XXXXXX")"
   (cd "$work" && unzip -q "$template" lib/arm64-v8a/libgodot_android.so && mkdir -p jni/arm64-v8a \

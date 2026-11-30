@@ -132,7 +132,7 @@ first run SHALL be official. A jornada code SHALL carry the week, the seat, the 
 played, with a check that refuses a changed code. The table SHALL rank the week's codes by
 result, and a pasted code SHALL bring that friend's squads back as a ghost team; pasting a copied
 chat SHALL add every code in it, and coming back to the game with this week's codes copied SHALL
-add them by itself. Each week's jornada SHALL have one odd rule for everyone
+add them by itself, as SHALL opening the game from a jornada link (granlloron://jornada/<codes>). Each week's jornada SHALL have one odd rule for everyone
 (promesas, no keepers, stars, pairs), which bends the shop.
 
 #### Scenario: the group
@@ -141,7 +141,7 @@ add them by itself. Each week's jornada SHALL have one odd rule for everyone
 - **WHEN** the table has a champion's and a Gran Llorón's code **THEN** the champion is first
 - **WHEN** a tournament has a ghost for a seat **THEN** that seat plays the recorded squad and its stars leave the pool
 - **WHEN** a whole shared message is pasted **THEN** the code inside it is found
-- **WHEN** a chat with two codes, one of them twice, is pasted **THEN** both codes are found once each
+- **WHEN** a chat with two codes, one of them twice, is pasted **THEN** both codes are found once each; a link with two codes after a comma gives both
 - **WHEN** a week without keepers is played **THEN** no keeper, basic or star, turns up in its shops; the same week gives the same rule
 - **WHEN** a jornada is shared **THEN** the text links to its page, `jorgelillo7.github.io/j/#<code>`, and pasting the text back still finds the code
 - **WHEN** a date is turned into a jornada **THEN** it is its ISO week, and only the first run of the week is official

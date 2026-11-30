@@ -100,3 +100,4 @@ func test_a_pasted_chat_gives_every_code_in_it_once() -> void:
 	var chat := "[12:01] Manu: %s\n[12:05] Javi: mirad %s.\nManu otra vez: %s" % [a, b, a]
 	assert_eq(Chronicle.find_codes(chat), [a, b])
 	assert_eq(Chronicle.find_codes("nada por aquí"), [])
+	assert_eq(Chronicle.find_codes("granlloron://jornada/%s,%s" % [a, b]), [a, b], "a link with two codes")

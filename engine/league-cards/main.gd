@@ -15,6 +15,7 @@ const Palette := preload("res://game/palette.gd")
 const ArenaView := preload("res://view/arena_view.gd")
 const UI := preload("res://view/ui.gd")
 const ShopCard := preload("res://view/shop_card.gd")
+const Android := preload("res://view/android.gd")
 
 const SAVE_KEY := "progress"
 ## What a buyout does to the coming asalto, said on its banner (C.DEBUT_FORM, C.STEP_UP).
@@ -23,6 +24,8 @@ const STEP_UP_LINE := "\nTu canterano se sale:\neste asalto juega como un fichaj
 
 var p := {}
 var t: Tournament
+## The last link the game was opened with, so coming back does not take it in twice.
+var last_link := ""
 var jornada := false
 var demo := false
 var forced_seed := -1
@@ -73,30 +76,40 @@ func _ready() -> void:
 		_pick_identity()
 	elif screen == "jornada":
 		_jornada_table()
+	elif screen == "help":
+		_help()
 	elif demo:
 		if p["identity"] == "":
 			p["identity"] = C.GUEST
 		_start(false)
 	else:
 		_home()
+	if not demo:
 		_import_copied_codes()
 
 
-## Coming back to the game (from WhatsApp, say) brings in the week's codes copied there.
+## Coming back to the game (from WhatsApp, say) brings in the week's codes copied there or in
+## the link it was opened with.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and not demo and t == null:
 		_import_copied_codes()
 
 
-## Adds every code of this week's jornada found in what was copied (one message or a whole chat)
-## and says whose; quiet when there is none or all were already in.
+## Adds every code of this week's jornada found in the link the game was opened with (the /j/
+## page's button) and in what was copied (one message or a whole chat), and says whose; quiet when
+## there is none or all were already in.
 func _import_copied_codes() -> void:
-	if not DisplayServer.clipboard_has():
-		return
+	var text := Android.opened_link().uri_decode()
+	if text == last_link:
+		text = ""
+	else:
+		last_link = text
+	if DisplayServer.clipboard_has():
+		text += "\n" + DisplayServer.clipboard_get()
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
 	var known: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
 	var names := []
-	for code in Chronicle.find_codes(DisplayServer.clipboard_get()):
+	for code in Chronicle.find_codes(text):
 		var d := Chronicle.decode(code)
 		if d["week"] != week or known.get(d["seat"], "") == code or d["seat"] == p["identity"]:
 			continue
@@ -144,6 +157,7 @@ func _home() -> void:
 		me.get("house", "")], false, UI.TEXT, Color.WHITE))
 	column.add_child(UI.label("División: %s" % Progress.division(p), true, UI.TITLE_M, Palette.GOLD))
 	column.add_child(_chips([
+		["CÓMO GANAR", "", ""],
 		["★ " + C.power(p["identity"])["name"], C.power(p["identity"])["name"].to_upper(), _power_lines(p["identity"])],
 		["PALMARÉS · %d títulos" % p["titles"], "TU PALMARÉS",
 			"Títulos: %d\nGrandes Llorones: %d\nFinales ganadas a %d de los 7" % [p["titles"], p["llorones"], Progress.final_trophies(p)]],
@@ -219,7 +233,7 @@ func _jornada_table() -> void:
 		var colour := Palette.GOLD if row["result"] == "champion" else (Palette.DANGER if row["result"] == "gran_lloron" else Color.WHITE)
 		column.add_child(UI.label("%s · %s" % [name, Chronicle.RESULT_NAME[row["result"]]], false, UI.TEXT, colour))
 	column.add_child(UI.label("Los códigos pegados traen el equipo real de ese amigo a tu jornada.", false, UI.TEXT_S, Palette.MUTED))
-	column.add_child(UI.label("Copia en WhatsApp los mensajes del grupo y vuelve al juego: los añade solo.", false, UI.TEXT_S, Palette.MUTED))
+	column.add_child(UI.label("Toca el enlace que manda un amigo y pulsa ABRIR EN EL JUEGO: su código entra solo. También vale copiar sus mensajes y volver aquí.", false, UI.TEXT_S, Palette.MUTED))
 	column.add_child(UI.button("PEGAR CÓDIGOS DEL GRUPO", Palette.SECONDARY, func() -> void:
 		var added := 0
 		for pasted in Chronicle.find_codes(DisplayServer.clipboard_get()):
@@ -343,10 +357,32 @@ func _chips(items: Array) -> Control:
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 8)
 	for item in items:
-		var chip := UI.button(item[0], Palette.SECONDARY, func() -> void: _popup(item[1], item[2]), UI.TEXT_S, 50)
+		var open := func() -> void: _popup(item[1], item[2])
+		if item[1] == "":
+			open = _help
+		var chip := UI.button(item[0], Palette.SYNERGY.darkened(0.2) if item[1] == "" else Palette.SECONDARY, open, UI.TEXT_S, 50)
 		chip.custom_minimum_size.x = 0
 		row.add_child(chip)
 	return row
+
+
+## How to play and how to climb to Champions (C.HELP), scrolling, over the home.
+func _help() -> void:
+	_clear()
+	var column := UI.card(hud, 60)
+	column.add_child(UI.label("CÓMO GANAR", true, UI.TITLE_L, Palette.GOLD))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, get_viewport().get_visible_rect().size.y * 0.66)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 14)
+	for part in C.HELP:
+		list.add_child(UI.label(part[0], true, UI.TITLE_S, Palette.GOLD, true, true))
+		list.add_child(UI.label(part[1], false, UI.TEXT_S, Color.WHITE, false, true))
+	scroll.add_child(list)
+	column.add_child(scroll)
+	column.add_child(LilloTheme.button("VOLVER", _home, UI.BUTTON_MAIN, 76))
 
 
 ## A card over the screen with `title` and `text`, closed with a tap anywhere.
@@ -961,8 +997,7 @@ func _finish(last_rival: String, won_last: bool) -> void:
 		news.add_child(UI.label(l, false, UI.TEXT_S, Palette.INK, false))
 	column.add_child(paper)
 	var text := Chronicle.share_text(page, code)
-	column.add_child(LilloTheme.button("COMPARTIR EN EL GRUPO", func() -> void:
-		OS.shell_open("https://wa.me/?text=" + text.uri_encode()), UI.BUTTON_MAIN, 84))
+	column.add_child(LilloTheme.button("COMPARTIR EN EL GRUPO", func() -> void: _share_chronicle(text), UI.BUTTON_MAIN, 84))
 	if code != "":
 		column.add_child(UI.button("COPIAR MI CÓDIGO DE JORNADA", Palette.SECONDARY, func() -> void:
 			DisplayServer.clipboard_set(code)
@@ -977,6 +1012,16 @@ func _finish(last_rival: String, won_last: bool) -> void:
 	row.add_child(home)
 	column.add_child(row)
 	print("END %s level=%d" % [result, p["level"]])
+
+
+## Sends the end screen as a picture with `text` through Android's share sheet; elsewhere, or when
+## that fails, the text alone to WhatsApp.
+func _share_chronicle(text: String) -> void:
+	var picture := get_viewport().get_texture().get_image()
+	var path := ProjectSettings.globalize_path("user://cronica.png")
+	if picture.save_png(path) == OK and Android.share_image(path, text, "El Gran Llorón"):
+		return
+	OS.shell_open("https://wa.me/?text=" + text.uri_encode())
 
 
 ## The tournament's podium: the champion's face and the cup on one side, the Gran Llorón's face
