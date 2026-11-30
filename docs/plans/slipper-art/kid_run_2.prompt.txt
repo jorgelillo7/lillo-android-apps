@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/agent-ac7e32775a81e0450/docs/plans/slipper-art/kid.png
+
+Game sprite in pixel art for a casual mobile runner, the same character as the reference image, in exactly its style (same chunky equal-sized square pixels, same continuous dark brown outline, same colours, soft three-tone shading and glossy highlights, no anti-aliasing), same size and proportions, facing right, side three-quarter view. Exactly one figure, two arms, two legs. No text, no ground, no shadow, no motion lines, no circle or frame behind. Plain flat background. The boy runs flat out: the other step of his run cycle, legs passing each other under his body (left knee forward, right foot pushing back), arms swapped, the croqueta still in his hand, same grinning panicked face.
