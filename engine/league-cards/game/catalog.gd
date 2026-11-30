@@ -227,6 +227,21 @@ static func ending_text(result: String, me: String) -> String:
 	return ENDING_TEXT[result]
 
 
+## The help on the home: how a tournament goes, then how to climb to Champions (what the balance
+## tools found pays), a heading and a short text each.
+const HELP := [
+	["EL TORNEO", "Los ocho mánagers de la liga, en eliminatorias. Cada duelo se juega a asaltos: antes de cada uno fichas en la tienda y luego tu equipo choca solo. Pierdes un corazón por asalto perdido; sin corazones, fuera. Quien pierde va a la repesca, y el que pierde dos veces es EL GRAN LLORÓN."],
+	["SUBIR A CHAMPIONS", "Cada título te sube una división y quedar Gran Llorón te baja una. De Tercera a Champions hacen falta cuatro títulos más que llorones."],
+	["1 · MEZCLA TIPOS", "Un defensa, un delantero y un extremo fichados dan EQUIPO COMPLETO. Luego busca DUPLA DE BANDA (2 extremos y 1 delantero) o BLOQUE (2 defensas y 2 delanteros). Un solo tipo gana la mitad de torneos que un equipo mezclado."],
+	["2 · FUSIONA", "Tres iguales se funden en uno de nivel 2, que vale 2,6 fichajes. Las parejas ×2 te dejan a uno de la fusión: compra la carta que pone ¡FUSIÓN!."],
+	["3 · PROMESAS AL PRINCIPIO", "Cuestan 2 M y al asalto siguiente juegan como un fichaje. Son lo más rentable con poca caja."],
+	["4 · CONTRA, SIN ROMPER LA MEZCLA", "El rival ficha antes que tú y ves su alineación. La carta CONTRA le gana a su tipo principal; cógela si no te deshace la mezcla."],
+	["5 · ¡VAMOS! A MITAD DEL ASALTO", "Una vez por asalto: cura y da fuerza dos turnos. Al principio nadie está herido y al final no queda nadie en pie: púlsalo cuando tu equipo haya perdido un tercio de vida."],
+	["6 · BLINDA DESDE PRIMERA", "En Primera y Champions los rivales tienen más caja y clausulan el doble. Blinda tus estrellas; en las divisiones bajas, en cambio, clausular la mejor estrella del rival rinde mucho (llega a medio gas su primer asalto)."],
+	["7 · GUARDA UN COLCHÓN", "Cada 10 M ahorrados dan 1 M de interés, hasta 3. Si nada de la tienda te da fusión o mezcla, guarda."],
+]
+
+
 ## The jornada's odd rule for `week`.
 static func event_of(week: int) -> Dictionary:
 	return EVENTS[posmod(week, EVENTS.size())]
