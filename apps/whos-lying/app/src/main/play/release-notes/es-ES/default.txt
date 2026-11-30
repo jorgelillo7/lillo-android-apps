@@ -1,2 +1,4 @@
-El color, siempre entero 🎨
-- En horizontal, la rueda de color se hace más pequeña y se desliza: el brillo y el botón Usar siempre se ven
+Estrenamos look 🎭
+- Cada papel tiene su personaje en la carta secreta: civil, impostor, periodista
+- Paquetes ilustrados, avatares para los jugadores y un dibujo en cada pantalla de la ronda
+- Colores de atardecer, azul noche de noche y un icono nuevo
