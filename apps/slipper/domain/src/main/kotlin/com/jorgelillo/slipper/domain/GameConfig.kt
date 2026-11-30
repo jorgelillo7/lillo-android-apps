@@ -133,7 +133,8 @@ object GameConfig {
      */
     const val GOLDEN_FROM_CHUNK = 8
     const val GOLDEN_SHARE = 0.06
-    const val GOLDEN_Y = 16.0
+    // Above a tap jump (its box tops out near 21) and under a held one (near 28): the gold asks for a held jump.
+    const val GOLDEN_Y = 24.0
     const val GOLDEN_POINTS = 100
     const val GOLDEN_COUNTS_AS = 5
     const val GOLDEN_PER_RECIPE = 3
