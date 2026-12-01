@@ -14,7 +14,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent.parent / "scripts"))
@@ -43,7 +43,7 @@ def subject(px_per_unit: float, lo: float) -> tuple:
 
 
 def rays(img: Image.Image, P, k: float) -> None:
-    """Soft sunbeams fanning out from behind the subject."""
+    """Sunbeams fanning out from behind the subject, hard-edged so the icon files stay small."""
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     cx, cy = P(*CENTRE)
@@ -53,8 +53,7 @@ def rays(img: Image.Image, P, k: float) -> None:
         w = math.tau / 48
         draw.polygon([(cx, cy), (cx + reach * math.cos(a - w), cy + reach * math.sin(a - w)),
                       (cx + reach * math.cos(a + w), cy + reach * math.sin(a + w))], fill=RAYS)
-    layer = layer.filter(ImageFilter.GaussianBlur(2 * k))
-    img.paste(layer, (0, 0), layer)
+    img.alpha_composite(layer)
 
 
 def background(size: int, crop: tuple) -> Image.Image:
