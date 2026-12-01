@@ -110,10 +110,12 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the
   top-left corner, clear of the gates, beside a ring that empties. A boss shows from 150 m away,
   walking in at full size with its name over its head; once it is near, the name moves to the
-  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). It
+  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). While it fights, the camera
+  moves back and tilts up just enough to keep the whole boss on screen under the HUD (the dragon,
+  drawn a little smaller than its nominal height, stands back by its reach). It
   strikes as it reaches the squad and then every second: it lunges (swinging its weapon when the
   model has the clip; the bought Golem and Necromancer only lunge), a shockwave spreads over the
-  deck, the camera shakes and what it ate rises in red beside the squad's count. While a boss is on the squad the count moves out of its way (upright down over the crowd, sideways beside the boss), so neither number is ever drawn on the boss. The mage, the Necromancer and the dragon throw
+  deck, the camera shakes and what it ate rises in red over the squad's count. While a boss is on the squad the count moves out of its way (upright down over the crowd, sideways beside the boss), so neither number is ever drawn on the boss. The mage, the Necromancer and the dragon throw
   fireballs at where the squad stands, over a red ring on the track; moving out of the ring dodges
   them. Weapons go by name and model (Kenney Blaster Kit): a pair of pistols ×2, a bazooka ×3,
   turning on their crate, with thicker bolts; once taken, the weapon turns in a badge top-right

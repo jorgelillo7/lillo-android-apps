@@ -332,6 +332,7 @@ func _process(delta: float) -> void:
 		target_x = _autosteer()
 	run.steer(target_x)
 	run.step(delta)
+	world.hud_bottom = ui.hud_bottom()
 	world.draw_run(run, delta)
 	_sound_run()
 	ui.update_hud(_heading(), _hud_text(), run.thinking, run.boss_health(), mode == "stress" and not capturing,

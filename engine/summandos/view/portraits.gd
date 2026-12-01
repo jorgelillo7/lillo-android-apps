@@ -6,7 +6,7 @@ extends RefCounted
 const PIXELS := 192
 ## Where the camera looks (a share of the model's height) and how far back it stands (times the
 ## height), by model; a humanoid skeleton's head is at the default.
-const FRAMING := {"Dragon.glb": Vector2(1.26, 2.0)}
+const FRAMING := {"Dragon.glb": Vector2(0.88, 1.4)}
 const DEFAULT_FRAMING := Vector2(0.68, 1.35)
 
 ## "model/colour" -> ImageTexture, and the pictures still waiting for one.

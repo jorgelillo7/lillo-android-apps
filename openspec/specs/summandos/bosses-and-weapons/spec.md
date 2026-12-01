@@ -65,6 +65,22 @@ build.
   `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
   `test_bosses_climb_to_the_strongest_in_every_mode`
 
+### Requirement: A fighting boss is seen whole
+
+While a boss fights the squad, the camera SHALL keep its whole figure on screen, its top below
+the HUD's plate and its sides inside the screen even at the peak of its lunge, with the squad's
+front still showing, on phones and tablets, upright and sideways, for every boss and size the
+game puts on the track. The camera SHALL move back and tilt no more than that takes.
+
+The purple dragon of Captain 30 once fought with only its belly and legs on screen, its head and
+wings behind the HUD.
+
+#### Scenario: framing the fight
+- **WHEN** every rank's bosses and the endless run's up to the size cap are framed for a phone and a tablet, upright and sideways **THEN** each one's top is under the HUD, its sides are on screen and the squad's front shows
+- **WHEN** each boss walks and strikes **THEN** its reach stays within the table the camera frames it by
+- *Verifies:* `test_every_boss_fight_fits_under_the_hud`, `test_screen_points_follow_the_camera`,
+  `test_boss_extents_match_the_models`
+
 ### Requirement: Weapons show as what they are
 
 A ×2 crate SHALL show a pair of pistols and a ×3 crate a bazooka, each scaled to the asked

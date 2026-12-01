@@ -58,6 +58,8 @@ var decor: Control
 var boss_corner: Control
 var menu: Control
 var hud: Control
+## The plate behind the HUD's counts and boss bar.
+var hud_plate: Control
 var result: Control
 var paused_card: Control
 var pause_button: LilloIconButton
@@ -558,6 +560,13 @@ func _place_hero_zone() -> void:
 	hero_zone.global_position = box.position
 
 
+## Where the HUD's plate ends, as a share of the screen's height (the world keeps a fighting boss
+## under it).
+func hud_bottom() -> float:
+	var height := get_viewport().get_visible_rect().size.y
+	return hud_plate.get_global_rect().end.y / maxf(1.0, height) if hud_plate else 0.2
+
+
 ## Stands the two mascots in the bottom corners, each in the corner's free room: under the menu
 ## (upright) shrunk until its head clears the last button by MASCOT_GAP; where that would take it
 ## below MASCOT_MIN_SCALE (a short upright screen, a tablet), beside the menu instead, in the margin,
@@ -652,6 +661,7 @@ func _build_hud() -> Control:
 	shade.content_margin_right = 18
 	shade.content_margin_bottom = 8
 	plate.add_theme_stylebox_override("panel", shade)
+	hud_plate = plate
 	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE

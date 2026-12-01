@@ -13,9 +13,20 @@ const STAND_INS := {"Skeleton_Golem.glb": "Skeleton_Warrior.glb", "Necromancer.g
 const CLIP_STAND_INS := {"Walking_B": "Walking_A", "Idle_Combat": "Idle_A"}
 ## Models drawn smaller on a menu stage framed for a humanoid of the same height: the dragon's
 ## head and spread wings reach well past its nominal height.
-const STAGE_FIT := {"Dragon.glb": 0.6}
+const STAGE_FIT := {"Dragon.glb": 0.87}
 ## Models whose native height is not NATIVE_HEIGHT: the Golem is drawn a third bigger than the rest.
-const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2}
+## The dragon is drawn smaller than its nominal height: with its head and raised wings it would
+## stand two thirds taller than the skeletons.
+const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2, "Dragon.glb": 3.5}
+## How far each boss reaches while it walks and strikes, as shares of the height it is drawn at:
+## (top, half its width, how far it reaches towards the squad). Measured from their clips
+## (test_models checks the table); the world camera keeps the whole boss on screen with it.
+const BOSS_EXTENTS := {
+	"Skeleton_Minion.glb": Vector3(0.88, 0.27, 0.19), "Skeleton_Rogue.glb": Vector3(0.96, 0.28, 0.24),
+	"Skeleton_Warrior.glb": Vector3(1.08, 0.32, 0.29), "Skeleton_Mage.glb": Vector3(1.1, 0.38, 0.37),
+	"Skeleton_Golem.glb": Vector3(1.32, 0.6, 0.3), "Necromancer.glb": Vector3(1.0, 0.29, 0.29),
+	"Dragon.glb": Vector3(1.14, 0.49, 0.52),
+}
 ## Spare kit on the crossbowman model that the squad does not carry.
 const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
 ## Models whose warm tones stay as they are when repainted (the crossbowman's skin, the dragon's
@@ -185,3 +196,8 @@ static func bounds(root: Node3D) -> AABB:
 ## How tall to build `file` to stand on a LilloModelStage framed for `height`.
 static func stage_height(file: String, height: float) -> float:
 	return height * STAGE_FIT.get(file, 1.0)
+
+
+## BOSS_EXTENTS for the model `file` is drawn by (its stand-in when a bought one is missing).
+static func boss_extent(file: String) -> Vector3:
+	return BOSS_EXTENTS.get(available(file), Vector3(1.1, 0.4, 0.4))
