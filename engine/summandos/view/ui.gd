@@ -26,6 +26,11 @@ const ART := "res://assets/art/"
 const FADE := preload("res://view/fade.gdshader")
 ## How big the crossbowman and the next boss stand in the menu's corners.
 const MASCOT := Vector2i(256, 296)
+## The share of a mascot's picture its figure fills from the bottom (the cheering crossbow reaches
+## the top), the space it keeps under the menu's last button, and the smallest it is drawn to keep it.
+const MASCOT_FIGURE := 0.97
+const MASCOT_GAP := 36.0
+const MASCOT_MIN_SCALE := 0.6
 ## The art for each rank button, Recruit to Legend, and Endless's.
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
@@ -402,6 +407,7 @@ func _build_menu() -> Control:
 	menu_buttons.append(endless_button)
 	box.add_child(endless_button)
 	menu_box = box
+	box.item_rect_changed.connect(_fit_mascots)
 	get_viewport().size_changed.connect(_fit_menu)
 	_fit_menu.call_deferred()
 	hero_zone = Control.new()
@@ -541,8 +547,25 @@ func _dress_tile(number: int, button: Button, side: float) -> void:
 
 ## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
 func _place_hero_zone() -> void:
-	hero_zone.size = hero.size
-	hero_zone.global_position = hero.global_position
+	var box := hero.get_global_rect()
+	hero_zone.size = box.size
+	hero_zone.global_position = box.position
+
+
+## Shrinks a mascot standing under the menu (upright) until its head clears the menu's last
+## button by MASCOT_GAP; on a screen too short for that it stops at MASCOT_MIN_SCALE.
+func _fit_mascots() -> void:
+	if menu_box == null or hero == null or boss_corner == null:
+		return
+	var menu_rect := menu_box.get_global_rect()
+	var free := get_viewport().get_visible_rect().size.y - menu_rect.end.y - MASCOT_GAP
+	var fit := clampf(free / (hero.size.y * MASCOT_FIGURE), MASCOT_MIN_SCALE, 1.0)
+	for mascot: Control in [hero, boss_corner]:
+		mascot.pivot_offset = Vector2(mascot.size.x * 0.5, mascot.size.y)
+		var left := mascot.global_position.x
+		var under_menu := left < menu_rect.end.x and left + mascot.size.x > menu_rect.position.x
+		mascot.scale = Vector2.ONE * (fit if under_menu else 1.0)
+	_place_hero_zone()
 
 
 ## A short message at the bottom of the screen.

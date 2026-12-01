@@ -57,7 +57,7 @@ Godot's own font.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`).
+  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button.
 
 ## World
 
