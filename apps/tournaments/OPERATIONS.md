@@ -14,7 +14,8 @@ Package: `com.jorgelillo.tournaments` (minSdk 24: navigation-compose needs it).
 | Lint | `./gradlew :apps:tournaments:app:lintDebug` |
 | Install debug | `./gradlew :apps:tournaments:app:installDebug` |
 | Smoke test (release) | `apps/tournaments/tools/smoke_test.sh` |
-| Regenerate icons | `.venv/bin/python apps/tournaments/tools/generate_icon.py` |
+| Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/tournaments/tools/generate_icon.py` |
+| Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/tournaments/tools/art/illustrations.py [id ...]` |
 | Store screenshots | emulator running: `apps/tournaments/tools/capture_store_screenshots.sh`, check `store/raw/`, then `.venv/bin/python apps/tournaments/tools/generate_store_assets.py` |
 | Import a shared link on the emulator | `adb shell "am start -a android.intent.action.VIEW -d '<link>' com.jorgelillo.tournaments"` |
 
