@@ -22,13 +22,15 @@ engine/
                               textured model repainted in a team colour) and their shaders
       fonts/                  Luckiest Guy (Apache 2.0) and Fredoka (OFL) with their licences,
                               shared by every game
-      ui/                     LilloTheme (font, outlined text, buttons with a lip, cards),
-                              LilloLevelMap (paged level map with stars and padlocks),
+      ui/                     LilloTheme (font, outlined text, buttons with a lip, cards, an
+                              optional illustrated card frame),
+                              LilloLevelMap (paged level map with stars and padlocks; a hook
+                              dresses each tile),
                               LilloStars, LilloBackdrop (rays, clouds, hills), LilloSticker
                               (a waving soldier or a swaying monster for corners), LilloFx
                               (pop-ins, squishy buttons, rising numbers, confetti), LilloSafeArea,
                               LilloAbout (name, version, credit blocks with links; shrinks to
-                              fit), LilloInfoCard (titled sections, for How to play), LilloSwatchPicker,
+                              fit), LilloInfoCard (titled sections, each with an optional icon, for How to play), LilloSwatchPicker,
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloColours (ΔE under simulated colour blindness, for palette tests)

@@ -27,6 +27,8 @@ const HILLS := {"hills_A_trees": 15.0}
 var palette: Dictionary
 var tiles: Node3D
 var horizon: Node3D
+var water_material: ShaderMaterial
+var flow := 0.0
 
 
 func _init(colours: Dictionary) -> void:
@@ -71,6 +73,11 @@ func _ready() -> void:
 		i += 1
 
 
+func _process(delta: float) -> void:
+	flow += delta
+	water_material.set_shader_parameter("flow", flow)
+
+
 ## Keeps the props and the horizon around the camera at `z`.
 func follow(z: float) -> void:
 	if tiles:
@@ -86,6 +93,7 @@ func _build_water() -> void:
 	water.mesh = plane
 	water.position = Vector3(0, WATER_Y, LENGTH * 0.4)
 	var material := ShaderMaterial.new()
+	water_material = material
 	material.shader = preload("res://view/water.gdshader")
 	material.set_shader_parameter("shallow", palette.water)
 	material.set_shader_parameter("deep", palette.water_deep)
