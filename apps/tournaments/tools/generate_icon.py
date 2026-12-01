@@ -30,7 +30,7 @@ def main() -> None:
     if outside_safe_zone(art) > 0.003:
         sys.exit("The art leaves the adaptive safe zone: shrink ART_BOX.")
     write_raster_icon(ROOT, TOP, BOTTOM, with_shadow(art, (6, 10, 40)), silhouette(art, 0), diagonal=True,
-                      preview=args.preview)
+                      preview=args.preview, webp=True)
 
 
 if __name__ == "__main__":
