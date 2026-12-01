@@ -9,7 +9,7 @@ Usage (repo root):
 Without ids it draws every piece whose game copy is missing; with ids it redraws those. Raw images
 and their prompts (OUT.prompt.txt, written by gemini_image.py) go to --raw; the prompts are also
 kept in tools/art/prompts/ so a piece can be redrawn alike. The game gets each piece trimmed to its
-subject and fitted to its size in assets/art/ (the store-only wide key art in store/). The anchor (keyart) is drawn first and passed as
+subject and fitted to its size in assets/art/ (the store-only wide key art, the feature graphic's background, in store/). The anchor (keyart) is drawn first and passed as
 the style reference for the rest. Billed per image.
 """
 
@@ -29,7 +29,7 @@ ROOT = GAME.parents[1]
 ART = GAME / "assets/art"
 # Pieces that only the store listing uses stay out of the game.
 STORE = GAME / "store"
-STORE_ONLY = {"keyart-wide"}
+STORE_ONLY = {"feature-art"}
 PROMPTS = GAME / "tools/art/prompts"
 
 STYLE = (
@@ -63,13 +63,17 @@ PIECES = {
         "Leave the top quarter of the picture as calm sky.",
         "1:1", False, (720, 720),
     ),
-    "keyart-wide": (
-        STYLE + CHARACTERS + "The same scene as the reference image, redrawn wide for a store banner: "
-        "the teal crossbowmen crowd charging along the wooden bridge over the river from the left, "
-        "the giant purple skeleton boss with its axe on the right, a glossy golden gate with a blank "
-        "round sign between them, trees and flags on the banks and an orange sunset sky. Keep the "
-        "middle third of the picture calm sky and water, free of characters. Match the reference's "
-        "drawing style exactly.",
+    "feature-art": (
+        STYLE + CHARACTERS + "The same scene as the reference image, redrawn wide for a store banner, "
+        "seen in the same three-quarter view from slightly above: one single unbroken wooden plank "
+        "bridge over a sparkling blue river runs from the bottom-centre of the picture to the "
+        "top-right. A crowd of the teal crossbowmen fills the near end of the bridge, every one of "
+        "them running away from the viewer towards the top-right, crossbows aimed at the boss; at "
+        "the far end, on the bridge, the giant purple skeleton warrior boss with its big axe faces "
+        "them; a glossy golden gate with a blank round sign stands across the bridge between them. "
+        "Trees and little flags on the far bank, an orange-to-peach sunset sky. Keep the whole left "
+        "40 percent of the picture calm: only sky, a far bank and open water, no characters, no "
+        "bridge. Match the reference's drawing style exactly.",
         "16:9", False, (1024, 576),
     ),
     "frame": (
@@ -85,7 +89,7 @@ PIECES = {
     "badge-captain": (BADGE + "A rank badge for a captain: a shiny gold star on a deep blue shield with a gold rim and three small gold chevrons under the star.", "1:1", True, (160, 160)),
     "badge-legend": (BADGE + "A rank badge for a legend: a big glossy golden crown with red and teal gems, sparkling, resting on a purple laurel wreath.", "1:1", True, (160, 160)),
     "badge-endless": (BADGE + "A badge for an endless mode: a glossy golden infinity loop ribbon around a small teal gem, with sparkles.", "1:1", True, (160, 160)),
-    "icon-gate": (BADGE + "Two small glossy arch gates side by side, one glowing teal and one glowing gold, each with a blank round sign on top.", "1:1", True, (128, 128)),
+    "icon-gate": (BADGE + "Two small glossy golden gate frames side by side, each made of two posts with a ball on top and a top bar holding a big blank dark sign; a soft teal glow fills the left gate and a soft purple glow the right one.", "1:1", True, (128, 128)),
     "icon-aim": (BADGE + "A small wooden crossbow shooting a glowing yellow bolt that hits a red and white target, with a burst of sparkles.", "1:1", True, (128, 128)),
     "icon-boss": (BADGE + "The head of a giant cartoon purple skeleton boss with a spiky iron helmet, glowing eyes and a cheeky grin, not scary.", "1:1", True, (128, 128)),
     "icon-stars": (BADGE + "Three glossy golden stars in an arc, the middle one bigger, with sparkles.", "1:1", True, (128, 128)),
