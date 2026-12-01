@@ -87,6 +87,8 @@ internal fun GameOverScreen(
     onRetry: () -> Unit,
     onChallengeFriend: () -> Unit,
     onHome: () -> Unit,
+    /** False for the first run's lesson: a friend would replay different slippers. */
+    canChallenge: Boolean = true,
     /** Wear the slipper this run unlocked, right away. */
     onWear: (SlipperSkin) -> Unit = {},
     kidSkin: KidSkin = KidSkin.CLASSIC,
@@ -117,7 +119,7 @@ internal fun GameOverScreen(
                     Modifier.padding(top = 8.dp).testTag("share_daily"),
                     contentColor = Kitchen.Ink
                 )
-            } else {
+            } else if (canChallenge) {
                 LilloSecondaryButton(
                     stringResource(R.string.challenge_friend),
                     onChallengeFriend,

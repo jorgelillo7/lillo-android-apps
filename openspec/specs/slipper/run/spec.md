@@ -170,6 +170,29 @@ and a score equal to the challenge SHALL read as a tie.
   `theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`, `theChallengeBannerIsGoneOnceTheHintIs`,
   `aScoreEqualToTheChallengeIsATie`
 
+### Requirement: The first run teaches the throws, and each power-up is explained once
+
+The first run ever (no run finished yet, not a friend's challenge, not the run of the day) SHALL
+open with `LESSON_THROWS` slow throws (`LESSON_PACE` of the usual speed, `LESSON_GAP` apart): a
+low slipper and then a high one, each with "Jump it!" or "Stay down!" over it in flight and at
+the screen's edge while she winds up; then the usual schedule takes over. Without the lesson no
+throw is a lesson throw, so every other run (and every challenge) is the one its seed gives. A
+lesson run SHALL offer no "Challenge a friend". The first time each power-up is picked up, the
+HUD SHALL say what it does, and that SHALL be remembered on the phone (`powersSeen`).
+
+#### Scenario: the lesson
+- **WHEN** a lesson run plays with no input **THEN** the first throw is low and the second high, both lesson throws slower than a usual one, and no later throw is one
+- **WHEN** the throws of a lesson run are timed **THEN** they come at `FIRST_THROW`, then `LESSON_GAP` and `LESSON_GAP` later
+- **WHEN** a run is not a lesson **THEN** no throw in 20 s is a lesson throw
+- **WHEN** nothing has been played **THEN** the next run is a lesson, but not with a friend's challenge set, and not after a run has finished
+- *Verifies:* `theFirstRunThrowsASlowLowSlipperThenASlowHighOne`,
+  `theLessonThrowsComeTheirGapApartAndThenTheRunGoesOn`, `withoutTheLessonNoThrowIsALesson`,
+  `onlyTheFirstRunEverIsALessonAndNeverAChallenge`
+
+#### Scenario: power-ups explained
+- **WHEN** a power-up is marked as explained, then another **THEN** both are kept, and a save holding them reads back
+- *Verifies:* `aPowerUpIsExplainedOnce`, `thePowerUpsAlreadyExplainedReadBackToo`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be

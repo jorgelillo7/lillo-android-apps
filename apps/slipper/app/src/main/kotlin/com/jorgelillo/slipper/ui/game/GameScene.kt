@@ -84,7 +84,10 @@ internal class SceneLabels(
     val skates: String,
     val tupper: String,
     val remote: String,
-    val crash: String
+    val crash: String,
+    /** The first run's lesson, over its slow slippers: jump the low one, stay down for the high one. */
+    val jumpIt: String = "",
+    val stayDown: String = ""
 ) {
     fun power(kind: PowerKind): String = when (kind) {
         PowerKind.SANDWICH -> sandwich
@@ -494,6 +497,21 @@ private fun DrawScope.drawEffects(
             else -> Unit
         }
     }
+    if (labels != null) drawLesson(k, w, cam, text, labels)
+}
+
+/**
+ * The first run's lesson: what to do, over each slow slipper in flight and, while she winds up for
+ * one, at the screen's left edge at the height it will fly.
+ */
+private fun DrawScope.drawLesson(k: KitchenLook, w: World, cam: Camera, text: TextMeasurer, labels: SceneLabels) {
+    fun say(kind: SlipperKind, x: Double) {
+        val word = if (kind == SlipperKind.LOW) labels.jumpIt else labels.stayDown
+        val y = (if (kind == SlipperKind.LOW) C.LOW_Y else C.HIGH_Y) + C.SLIPPER_H + 2
+        pop(k, text, word, Offset(cam.x(x), cam.y(y)), 0f, cam.unit, k.shout, 1f, big = true)
+    }
+    for (s in w.slippers) if (s.lesson && !s.passed) say(s.kind, s.x + C.SLIPPER_W / 2)
+    if (w.lessonThrowNext && w.windingUp) say(w.nextKind, cam.left + 12)
 }
 
 /** A croqueta the tupper pulled in: it travels from where it was to the kid over [FLY_TIME]. */

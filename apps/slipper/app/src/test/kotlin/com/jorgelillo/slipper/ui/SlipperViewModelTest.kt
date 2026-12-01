@@ -11,6 +11,7 @@ import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.SlipperSkin
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -158,5 +159,31 @@ class SlipperViewModelTest {
     fun theChallengeLinkCarriesSeedAndScore() {
         val link = viewModel().challengeLink(seed = 5, score = 321)
         assertEquals(Challenge(5, 321), Challenges.fromText(link))
+    }
+
+    @Test
+    fun onlyTheFirstRunEverIsALessonAndNeverAChallenge() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            awaitMatching { it.runs == 0 }
+            assertTrue(vm.lessonNext(), "the first run teaches")
+            vm.importText(Challenges.link(Challenge(5, 321)))
+            assertFalse(vm.lessonNext(), "a friend's challenge replays its seed as it is")
+            vm.dismissChallenge()
+            vm.finish(score = 100, croquetas = 0, daily = false)
+            awaitMatching { it.runs == 1 }
+            assertFalse(vm.lessonNext(), "only once")
+        }
+    }
+
+    @Test
+    fun aPowerUpIsExplainedOnce() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.markPowerSeen(PowerKind.TUPPER)
+            assertEquals(setOf(PowerKind.TUPPER), awaitMatching { it.powersSeen.isNotEmpty() }.powersSeen)
+            vm.markPowerSeen(PowerKind.SKATES)
+            assertEquals(setOf(PowerKind.TUPPER, PowerKind.SKATES), awaitMatching { it.powersSeen.size == 2 }.powersSeen)
+        }
     }
 }

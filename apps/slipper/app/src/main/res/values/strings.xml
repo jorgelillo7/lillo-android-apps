@@ -104,4 +104,10 @@
     <string name="daily_not_played">Not played today</string>
     <string name="share_picture">📸 Share the picture</string>
     <string name="share_daily">Run of the day: %1$s points. The same run for everyone today: can you beat me? 🩴 %2$s</string>
+    <string name="lesson_jump">Jump it!</string>
+    <string name="lesson_stay_down">Stay down!</string>
+    <string name="tip_sandwich">Sandwich: the next slipper or trip does nothing</string>
+    <string name="tip_skates">Skates: faster for a while, crashing through furniture</string>
+    <string name="tip_tupper">Tupper: grabs the croquetas around you, and grandma does not get angrier</string>
+    <string name="tip_remote">TV remote: grandma watches her soap opera and throws nothing</string>
 </resources>

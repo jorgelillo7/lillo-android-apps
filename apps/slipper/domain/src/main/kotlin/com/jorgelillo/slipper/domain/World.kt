@@ -18,7 +18,9 @@ data class Slipper(
     val kind: SlipperKind,
     val speed: Double,
     val spin: Double = 0.0,
-    val passed: Boolean = false
+    val passed: Boolean = false,
+    /** One of the first run's slow teaching throws. */
+    val lesson: Boolean = false
 ) {
     val y: Double get() = if (kind == SlipperKind.LOW) GameConfig.LOW_Y else GameConfig.HIGH_Y
     val box: Box get() = Box(x, y, GameConfig.SLIPPER_W, GameConfig.SLIPPER_H)
@@ -151,7 +153,9 @@ data class World(
     val throws: Int = 0,
     /** The last second or so of events, newest last. */
     val events: List<GameEvent> = emptyList(),
-    val caught: Boolean = false
+    val caught: Boolean = false,
+    /** The first run ever: it opens with [GameConfig.LESSON_THROWS] slow throws, low then high. */
+    val lesson: Boolean = false
 ) {
     val over: Boolean get() = caught
 
@@ -172,6 +176,9 @@ data class World(
     val comboLive: Boolean get() = combo > 1 && time - lastCroquetaAt <= GameConfig.COMBO_WINDOW
 
     fun roomAt(x: Double): Room = chunks.lastOrNull { it.start <= x }?.room ?: Room.KITCHEN
+
+    /** The next throw is one of the lesson's. */
+    val lessonThrowNext: Boolean get() = lesson && throws < GameConfig.LESSON_THROWS
 
     /** The last time [kind] happened, if within the kept events. */
     fun lastEvent(kind: EventKind): GameEvent? = events.lastOrNull { it.kind == kind }

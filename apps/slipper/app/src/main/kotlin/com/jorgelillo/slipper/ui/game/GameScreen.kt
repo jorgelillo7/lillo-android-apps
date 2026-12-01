@@ -54,6 +54,7 @@ import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.Input
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.formatScore
@@ -76,7 +77,13 @@ private class Finger {
 internal class RunState : ViewModel() {
     var world: World? = null
     var paused = false
+
+    /** The power-up being explained, and when (run time) it was picked up. */
+    var tip: Pair<PowerKind, Double>? = null
 }
+
+/** How long a power-up's explanation stays on screen (s). */
+private const val TIP_SECONDS = 3.5
 
 /** How long the caught moment stays on screen before the result. */
 private const val CAUGHT_PAUSE_MS = 900L
@@ -97,7 +104,9 @@ internal fun sceneLabels() = SceneLabels(
     skates = stringResource(R.string.pop_skates),
     tupper = stringResource(R.string.pop_tupper),
     remote = stringResource(R.string.pop_remote),
-    crash = stringResource(R.string.pop_crash)
+    crash = stringResource(R.string.pop_crash),
+    jumpIt = stringResource(R.string.lesson_jump),
+    stayDown = stringResource(R.string.lesson_stay_down)
 )
 
 /**
@@ -115,13 +124,21 @@ internal fun GameScreen(
     /** Loaded once for the whole app ([rememberSounds]): a pool made per run would miss its first sounds. */
     sounds: Sounds?,
     kidSkin: KidSkin = KidSkin.CLASSIC,
+    /** The first run ever: two slow teaching throws open it. */
+    lesson: Boolean = false,
+    /** Power-ups not yet explained: the first one picked up gets a line saying what it does. */
+    tips: Set<PowerKind> = emptySet(),
+    onPowerSeen: (PowerKind) -> Unit = {},
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
     val haptics = LocalHapticFeedback.current
     val finger = remember { Finger() }
     val run: RunState = viewModel(key = "run-$seed")
-    var world by remember(seed) { mutableStateOf(run.world ?: Engine.start(seed)) }
+    var world by remember(seed) { mutableStateOf(run.world ?: Engine.start(seed, lesson)) }
+    var tip by remember(seed) { mutableStateOf(run.tip) }
+    val unexplained by rememberUpdatedState(tips)
+    val seen by rememberUpdatedState(onPowerSeen)
     var paused by remember(seed) { mutableStateOf(run.paused) }
     val caught by rememberUpdatedState(onCatch)
     val quiet by rememberUpdatedState(muted)
@@ -168,6 +185,12 @@ internal fun GameScreen(
 
                             else -> Unit
                         }
+                        val power = if (e.kind == EventKind.POWER) PowerKind.entries[e.value] else null
+                        if (power != null && power in unexplained && tip?.first != power) {
+                            tip = power to e.at
+                            run.tip = tip
+                            seen(power)
+                        }
                     }
                     w = next
                     pending -= GameConfig.STEP
@@ -205,7 +228,15 @@ internal fun GameScreen(
             }
     ) {
         GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
-        Hud(world, target, daily, sprites, paused, kidSkin)
+        Hud(
+            world,
+            target,
+            daily,
+            sprites,
+            paused,
+            kidSkin,
+            tip = tip?.takeIf { world.time - it.second < TIP_SECONDS }?.first
+        )
     }
 }
 
@@ -220,7 +251,9 @@ internal fun Hud(
     daily: Boolean,
     sprites: GameSprites,
     paused: Boolean = false,
-    kidSkin: KidSkin = KidSkin.CLASSIC
+    kidSkin: KidSkin = KidSkin.CLASSIC,
+    /** A power-up just picked up for the first time: a line says what it does. */
+    tip: PowerKind? = null
 ) {
     val banner = when {
         target != null -> stringResource(R.string.challenge_banner, formatScore(target))
@@ -265,6 +298,20 @@ internal fun Hud(
                 style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 8.dp).panel().testTag("banner")
             )
+        }
+        if (tip != null && !world.over) {
+            Row(
+                Modifier.padding(top = 8.dp).fillMaxWidth().panel().testTag("power_tip"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PowerIcon(sprites[tip.name.lowercase()])
+                Text(
+                    stringResource(tip.explanation),
+                    color = Kitchen.Ink,
+                    fontWeight = FontWeight.Bold,
+                    style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge
+                )
+            }
         }
         if (world.over) {
             Text(
@@ -358,6 +405,14 @@ private fun Counts(world: World, sprites: GameSprites, modifier: Modifier = Modi
             )
         }
     }
+}
+
+/** What a power-up does, said the first time it is picked up. */
+private val PowerKind.explanation: Int get() = when (this) {
+    PowerKind.SANDWICH -> R.string.tip_sandwich
+    PowerKind.SKATES -> R.string.tip_skates
+    PowerKind.TUPPER -> R.string.tip_tupper
+    PowerKind.REMOTE -> R.string.tip_remote
 }
 
 /** The power-up's own picture beside its name: which one it is without reading colours. */

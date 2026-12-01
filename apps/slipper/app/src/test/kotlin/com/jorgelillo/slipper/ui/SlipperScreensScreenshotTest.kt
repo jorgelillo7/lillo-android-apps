@@ -339,6 +339,44 @@ class SlipperScreensScreenshotTest {
 
     @Test fun dailyCardPortraitLight() = dailyCard("daily_card", dark = false)
 
+    /**
+     * The first run's lesson: a slow low slipper in flight with "Jump it!" over it, and the sandwich
+     * just picked up for the first time with what it does.
+     */
+    private fun lesson(name: String, dark: Boolean = true) = shot(name, dark) {
+        val sprites = rememberGameSprites()
+        val w = World(
+            seed = 0,
+            time = 2.9,
+            distance = 95.0,
+            gap = 18.0,
+            chunks = (0 until 4).map { Chunk(it, 40.0 + it * 50, 90.0 + it * 50, Room.KITCHEN) },
+            croquetas = listOf(Croqueta(112.0, 3.0), Croqueta(118.0, 3.0)),
+            slippers = listOf(Slipper(84.0, SlipperKind.LOW, 50.0, spin = 0.3, lesson = true)),
+            shield = true,
+            throws = 1,
+            nextThrow = 5.5,
+            nextKind = SlipperKind.HIGH,
+            lesson = true
+        )
+        Box(Modifier.fillMaxSize()) {
+            GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
+            Hud(w, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
+        }
+    }
+
+    @Test fun lessonPortrait() = lesson("lesson")
+
+    @Test fun lessonPortraitLight() = lesson("lesson", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun lessonLandscape() = lesson("lesson_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun lessonLandscapeLight() = lesson("lesson_land", dark = false)
+
     @Test fun powersPortrait() = powers("powers")
 
     @Test fun powersPortraitLight() = powers("powers", dark = false)
