@@ -25,9 +25,10 @@ dark:              # ArenaDark
 hero: ["#2B3FD8", "#7B3FE4"]   # summary hero, white text, both looks
 icon: "a gleaming golden trophy with a star on a blue-into-navy gradient (#3346E0 → #141B52): gold is what is won; drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py"
 components:
-  home: "summary hero (in progress, matches to play, last champion: real state) over the tournament cards"
-  tournament-card: "Card, accentEdge(Blue/Lilac in progress, Gold finished)"
-  champion-banner: "Gold fill, ink text"
+  home: "summary hero (in progress, matches to play, last champion: real state) over the tournament cards; its picture is the crossed swords while something is played, the trophy once all is decided. With no tournament yet, an empty podium waits below the hero (not on short screens)"
+  tournament-card: "Card, accentEdge(Blue/Lilac in progress, Gold finished); a small picture on a raised tile: trophy (finished), knight (Swiss), swords (knockout)"
+  champion-banner: "Gold fill, ink text, the trophy picture"
+  art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative"
   bracket-rounds: "a phone upright: a tab per round (opening on the one being played) over full-width cards, 16sp names, winner in the gold text tone"
   bracket-fit: "landscape and tablets: the two-sided bracket fitted, zoom -/Fit/+; Faint lines, Gold for the winners' path"
   export: "the shared bracket image always uses the night colours (ArenaNight)"

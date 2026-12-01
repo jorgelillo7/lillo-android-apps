@@ -48,10 +48,12 @@ import com.jorgelillo.core.designsystem.AboutTexts
 import com.jorgelillo.core.designsystem.HeroChip
 import com.jorgelillo.core.designsystem.LilloAboutSheet
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSummaryHero
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.accentEdge
+import com.jorgelillo.core.designsystem.idleFloat
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.core.platform.LilloLinks
 import com.jorgelillo.tournaments.BuildConfig
@@ -103,7 +105,14 @@ internal fun HomeScreen(
     ) {
         if (library.tournaments.isEmpty()) {
             Summary(library)
-            Spacer(Modifier.weight(1f))
+            if (short) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                // An empty podium waiting for the first champion.
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LilloIllustration(R.drawable.art_podium, 220.dp, Modifier.idleFloat())
+                }
+            }
             if (short) {
                 LilloBigButton(
                     stringResource(R.string.new_tournament),
@@ -159,7 +168,10 @@ private fun Summary(library: Library) {
         colors = Arena.Hero,
         // Swords while something is being played, the trophy once everything is decided.
         emoji = if (running.isNotEmpty()) "⚔️" else "🏆",
-        chips = chips
+        chips = chips,
+        illustration = { size ->
+            LilloIllustration(if (running.isNotEmpty()) R.drawable.art_swords else R.drawable.art_trophy, size)
+        }
     )
 }
 
@@ -178,27 +190,16 @@ private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(44.dp).background(
-                if (champion !=
-                    null
-                ) {
-                    Arena.Gold
-                } else {
-                    Arena.High
-                },
-                RoundedCornerShape(12.dp)
-            ),
+            Modifier.size(44.dp).background(Arena.High, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                if (champion != null) {
-                    "🏆"
-                } else if (t.format == Format.SWISS) {
-                    "♟"
-                } else {
-                    "⚔"
+            LilloIllustration(
+                when {
+                    champion != null -> R.drawable.art_trophy
+                    t.format == Format.SWISS -> R.drawable.art_knight
+                    else -> R.drawable.art_swords
                 },
-                fontSize = 22.sp
+                32.dp
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -267,7 +268,7 @@ internal fun ImportDialog(onImport: (String) -> Unit, onDismiss: () -> Unit) {
 @Composable
 internal fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     icon = painterResource(R.drawable.ic_launcher_foreground),
-    iconBackground = ArenaNight.Ink,
+    iconBackground = ArenaNight.IconBackground,
     containerColor = Arena.Raised,
     texts = AboutTexts(
         title = stringResource(R.string.app_name),

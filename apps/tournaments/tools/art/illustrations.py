@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the app's illustrations with Gemini in the shared glossy-cartoon style (scripts/art_lib.py):
-the launcher icon's art (a golden trophy) and the small pictures of the home and the champion
-banner, each drawn with the icon as its style reference.
+the launcher icon's art (a golden trophy) and the pictures of the home (and its empty state) and the
+champion banner, each drawn with the icon as its style reference.
 
 Usage (repo root):
     .venv/bin/python apps/tournaments/tools/art/illustrations.py [id ...] [--raw DIR] [--export-only]
@@ -40,6 +40,15 @@ PIECES = {
         "A chunky glossy chess knight piece in royal blue with a soft highlight, standing upright, "
         "seen from the side.",
         size=(192, 192), ref="icon",
+    ),
+    "art_podium": Piece(
+        "1:1",
+        "An empty glossy winners' podium of three separate blocks side by side: the middle one tallest, "
+        "the left one medium, the right one lowest; cream white tops and royal blue sides with rounded "
+        "edges, the tall middle "
+        "step waiting for a champion, a few golden sparkles and soft confetti above it, nothing standing "
+        "on it.",
+        size=(480, 480), ref="icon",
     ),
 }
 

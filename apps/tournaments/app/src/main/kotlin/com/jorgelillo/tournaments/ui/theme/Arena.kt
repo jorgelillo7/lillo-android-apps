@@ -82,6 +82,9 @@ object Arena {
 object ArenaNight {
     val Ink = Color(0xFF0A1024)
     val InkTop = Color(0xFF18213F)
+
+    /** The launcher icon's blue, behind the icon in the About sheet. */
+    val IconBackground = Color(0xFF3346E0)
     val Raised = Color(0xFF141C38)
     val Cream = Color(0xFFE4E8FF)
     val Muted = Color(0xFFA6AECF)
