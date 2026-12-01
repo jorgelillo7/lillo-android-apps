@@ -44,6 +44,7 @@ import com.jorgelillo.core.designsystem.LilloSectionTitle
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.designsystem.idleFloat
 import com.jorgelillo.core.designsystem.isShortScreen
+import com.jorgelillo.core.designsystem.isWideScreen
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -56,6 +57,8 @@ internal fun CountdownScreen(
     reminderPrompt: (@Composable () -> Unit)? = null
 ) {
     val short = isShortScreen()
+    // A tablet sideways is not short, but the picture would push the Time/Sleeps switch below the fold.
+    val art = !short && !isWideScreen()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -65,7 +68,7 @@ internal fun CountdownScreen(
         verticalArrangement = Arrangement.Center
     ) {
         when (val countdown = state.countdown) {
-            CountdownState.ChristmasDay -> ChristmasDayContent(art = !short)
+            CountdownState.ChristmasDay -> ChristmasDayContent(art = art)
 
             is CountdownState.Counting -> {
                 val hero = @Composable {
@@ -76,9 +79,9 @@ internal fun CountdownScreen(
                     ) { sleepsMode ->
                         // The picture only where the screen has room for it above the number.
                         if (sleepsMode) {
-                            SleepsContent(countdown.sleeps, art = !short)
+                            SleepsContent(countdown.sleeps, art = art)
                         } else {
-                            TimeContent(countdown.timeLeft, art = !short)
+                            TimeContent(countdown.timeLeft, art = art)
                         }
                     }
                 }
