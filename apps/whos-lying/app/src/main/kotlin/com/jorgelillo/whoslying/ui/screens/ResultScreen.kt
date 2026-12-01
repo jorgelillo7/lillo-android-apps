@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloDisplayFamily
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -161,7 +162,7 @@ internal fun ResultScreen(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Illustration(art, if (isShortScreen()) 110.dp else 200.dp, Modifier.entrance())
+                    LilloIllustration(art, if (isShortScreen()) 110.dp else 200.dp, Modifier.entrance())
                     Text(
                         title,
                         color = Color.White,

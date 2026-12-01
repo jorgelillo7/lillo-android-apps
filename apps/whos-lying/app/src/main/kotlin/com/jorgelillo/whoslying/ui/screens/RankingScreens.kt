@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -135,7 +136,7 @@ internal fun RankingScreen(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Illustration(R.drawable.art_podium, 96.dp)
+                LilloIllustration(R.drawable.art_podium, 96.dp)
                 Text(
                     stringResource(R.string.scores_title),
                     color = Color.White,
@@ -197,7 +198,7 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
             ) {
                 val short = isShortScreen()
                 val winnerBlock = @Composable {
-                    Illustration(R.drawable.art_podium, if (short) 64.dp else 140.dp, Modifier.entrance())
+                    LilloIllustration(R.drawable.art_podium, if (short) 64.dp else 140.dp, Modifier.entrance())
                     if (leaders.size == 1) {
                         val winner = leaders.single()
                         Row(

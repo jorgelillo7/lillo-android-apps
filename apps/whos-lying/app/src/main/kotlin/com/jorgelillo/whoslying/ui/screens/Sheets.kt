@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloLanguageDialog
 import com.jorgelillo.core.designsystem.LilloSettingRow
 import com.jorgelillo.core.designsystem.LilloSheet
@@ -120,7 +121,7 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
         ).forEach { mode ->
             Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Illustration(mode.art, 44.dp)
+                    LilloIllustration(mode.art, 44.dp)
                     Spacer(Modifier.width(10.dp))
                     Text(
                         stringResource(mode.title),
@@ -158,7 +159,7 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
 private fun IllustratedCard(@DrawableRes art: Int, @StringRes title: Int, @StringRes body: Int) {
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Illustration(art, 44.dp)
+            LilloIllustration(art, 44.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 stringResource(title),
@@ -345,7 +346,7 @@ private fun SettingsRow(icon: RowIcon, title: String, subtitle: String?, tag: St
         subtitle = subtitle,
         leadingContent = {
             when (icon) {
-                is RowIcon.Art -> Illustration(icon.id, 40.dp)
+                is RowIcon.Art -> LilloIllustration(icon.id, 40.dp)
 
                 is RowIcon.Of -> Box(
                     Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(Neon.Hero)),

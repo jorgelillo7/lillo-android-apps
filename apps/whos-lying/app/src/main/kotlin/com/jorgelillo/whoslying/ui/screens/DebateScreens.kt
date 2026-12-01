@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -98,7 +99,7 @@ internal fun DebateScreen(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Illustration(R.drawable.art_debate, 120.dp, Modifier.entrance())
+                LilloIllustration(R.drawable.art_debate, 120.dp, Modifier.entrance())
                 Text(
                     stringResource(R.string.debate_title),
                     color = Color.White,
@@ -252,7 +253,7 @@ internal fun TimeUpScreen(onDone: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Illustration(R.drawable.art_timeup, if (short) 96.dp else 180.dp, Modifier.entrance())
+                LilloIllustration(R.drawable.art_timeup, if (short) 96.dp else 180.dp, Modifier.entrance())
                 Text(
                     stringResource(R.string.time_up),
                     color = Color.White,

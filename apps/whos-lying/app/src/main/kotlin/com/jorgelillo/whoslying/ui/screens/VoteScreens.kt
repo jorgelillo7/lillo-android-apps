@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -104,7 +105,7 @@ internal fun VotingScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 // Short screens keep only the question, so the players stay visible.
                 if (!short) {
-                    Illustration(R.drawable.art_vote, 96.dp, Modifier.entrance())
+                    LilloIllustration(R.drawable.art_vote, 96.dp, Modifier.entrance())
                     Text(
                         stringResource(R.string.voting_title),
                         color = Color.White,
@@ -232,7 +233,7 @@ internal fun ExposeScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 if (count > 0) {
-                    Illustration(R.drawable.art_expose, 180.dp, Modifier.entrance())
+                    LilloIllustration(R.drawable.art_expose, 180.dp, Modifier.entrance())
                     Text(
                         stringResource(R.string.expose_in) + " " + (3 downTo count).joinToString(", ") + "…",
                         color = Color.White,
@@ -270,7 +271,7 @@ private fun ColumnScope.EliminatedCard(card: Card, game: Game, guessResult: Bool
     }
     val short = isShortScreen()
     val header = @Composable {
-        Illustration(Art.role(card.role), if (short) 96.dp else 200.dp, Modifier.entrance())
+        LilloIllustration(Art.role(card.role), if (short) 96.dp else 200.dp, Modifier.entrance())
         Text(
             title,
             color = Color.White,

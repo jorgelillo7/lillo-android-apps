@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.HeroChip
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSettingRow
@@ -141,7 +142,7 @@ internal fun HomeScreen(
             GroupSummary(summary)
         } else {
             Spacer(Modifier.weight(1f))
-            Illustration(
+            LilloIllustration(
                 R.drawable.art_home,
                 if (summary != null) 150.dp else 240.dp,
                 Modifier.align(Alignment.CenterHorizontally).entrance()
@@ -213,7 +214,7 @@ private fun GroupSummary(group: HomeGroup) {
         colors = Neon.Hero,
         emoji = "",
         chips = chips,
-        illustration = { size -> Illustration(R.drawable.art_podium, size) }
+        illustration = { size -> LilloIllustration(R.drawable.art_podium, size) }
     )
 }
 
@@ -227,7 +228,7 @@ private fun HomeChip(@DrawableRes art: Int, label: String, onClick: () -> Unit, 
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Illustration(art, 40.dp)
+        LilloIllustration(art, 40.dp)
         Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -314,7 +315,7 @@ internal fun PlayersScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!isShortScreen()) {
-                Illustration(R.drawable.art_home, 76.dp)
+                LilloIllustration(R.drawable.art_home, 76.dp)
                 Spacer(Modifier.width(14.dp))
             }
             Column {
@@ -412,7 +413,7 @@ internal fun SetupScreen(
             ModePicker(settings.mode, onPick = { mode -> onChange { it.copy(mode = mode) } }, onInfo = onModesInfo)
             LilloSettingRow(
                 stringResource(R.string.setup_drawing),
-                leadingContent = { Illustration(R.drawable.art_drawing, 36.dp) },
+                leadingContent = { LilloIllustration(R.drawable.art_drawing, 36.dp) },
                 subtitle = stringResource(R.string.setup_drawing_desc),
                 containerColor = Neon.Card
             ) {
@@ -516,7 +517,7 @@ internal fun SetupScreen(
             val chosen = packs.filter { it.id in settings.packIds }
             LilloSettingRow(
                 stringResource(R.string.setup_packs),
-                leadingContent = { Illustration(R.drawable.art_packs_empty, 36.dp) },
+                leadingContent = { LilloIllustration(R.drawable.art_packs_empty, 36.dp) },
                 subtitle = when {
                     settings.packIds.isEmpty() -> stringResource(R.string.pick_packs_all)
                     chosen.size <= 3 -> chosen.joinToString { "${it.emoji} ${it.name}" }
@@ -608,7 +609,7 @@ private fun ModePicker(selected: GameMode, onPick: (GameMode) -> Unit, onInfo: (
                         .testTag("mode_${mode.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Illustration(art, 56.dp)
+                    LilloIllustration(art, 56.dp)
                     Text(
                         stringResource(texts.first),
                         fontWeight = FontWeight.Bold,
@@ -650,7 +651,7 @@ private fun GroupRow(
     control: (@Composable () -> Unit)? = null
 ) = LilloSettingRow(
     title,
-    leadingContent = { Illustration(art, 36.dp) },
+    leadingContent = { LilloIllustration(art, 36.dp) },
     subtitle = subtitle,
     containerColor = Color.Transparent,
     tag = tag,
