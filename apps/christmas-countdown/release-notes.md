@@ -5,6 +5,7 @@ Newest first. User-facing notes per language (as uploaded to Play) are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 15 | 4.11 | (not uploaded yet) | New launcher and store icon drawn as art (a red bauble with a clock face on pine, tools/art/illustrations.py, every size by tools/generate_icon.py); drawn pictures (WebP, about 60 KB) above the countdown (the tree with gifts), the sleeps (the moon asleep) and on Christmas Day, and a gift box in the advent header, in core's LilloIllustration and LilloScreenHeader's new illustration slot; dropped on short screens |
 | 14 | 4.10 | 2026-12-01 | Opened Advent doors keep their day number (deep pine by day, mint by night) with a small 🎁 in the corner, where locked doors show their lock: in a shuffled grid a door without its number could not be told apart; baseline profile |
 | 13 | 4.9 | 2026-11-30 | The door-of-the-day reminder goes out at 14:00 instead of 18:00, so a reminder Android delays still arrives well before the day ends; an unknown reminder slot no longer breaks the reminder chain |
 | 12 | 4.8 | 2026-11-25 (production upload through the Release workflow) | Advent moves on to a new day when the app comes back (core LilloToday), not only on a cold start; the song door's dialog scrolls; compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
