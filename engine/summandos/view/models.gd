@@ -15,6 +15,8 @@ const CLIP_STAND_INS := {"Walking_B": "Walking_A", "Idle_Combat": "Idle_A"}
 const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2}
 ## Spare kit on the crossbowman model that the squad does not carry.
 const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
+## Models whose skin stays skin when repainted; the skeletons' bones take the colour with the rest.
+const SKINNED := ["Rogue_Hooded.glb"]
 
 
 static func scene(file: String) -> PackedScene:
@@ -81,7 +83,7 @@ static func character(file: String, animation: String, height: float, colour: Co
 			part.free()
 	for part in body.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh:
-			part.material_override = team(part.mesh, colour, outline)
+			part.material_override = team(part.mesh, colour, outline, 1.0, SKINNED.has(file))
 	var player: AnimationPlayer = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for clip in player.get_animation_list():
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR

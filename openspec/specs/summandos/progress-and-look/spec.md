@@ -39,6 +39,8 @@ blindness is common enough to design for.
 - **WHEN** every squad colour is compared in every theme with enemies, boss and track **THEN** the worst ΔE over every kind of vision is above the minimum
 - **WHEN** every boss colour is compared with every squad and track **THEN** the worst ΔE is above the minimum
 - **WHEN** orange is picked, or a colour that does not exist **THEN** only the squad changes, or nothing does
+- **WHEN** the squad colours as painted (plain, and with the hoods' top light) meet the skeletons as painted (a third brighter) **THEN** the worst ΔE is above the minimum
 - *Verifies:* `test_every_squad_colour_stays_apart_from_enemies_and_track_for_everyone`,
+  `test_painted_squad_and_enemies_stay_apart_for_everyone`,
   `test_boss_colours_stay_apart_from_every_squad_and_track`,
   `test_picking_a_squad_colour_changes_only_the_squad`

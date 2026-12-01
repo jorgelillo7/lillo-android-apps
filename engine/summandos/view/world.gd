@@ -310,7 +310,7 @@ func _fit_camera() -> void:
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = 50.0
-		rig = Vector3(7.5, 8.0, 6.0)
+		rig = Vector3(7.5, 9.0, 14.0)
 
 
 func _label(text: String, font_size: int, outline: int, height: float) -> Label3D:

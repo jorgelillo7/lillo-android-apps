@@ -600,11 +600,23 @@ func _refresh_settings() -> void:
 func _build_hud() -> Control:
 	var screen := _screen()
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The counts sit on a soft dark plate, so they read over gates and bosses passing behind.
+	var plate := PanelContainer.new()
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Color(palette.outline, 0.35)
+	shade.set_corner_radius_all(20)
+	shade.content_margin_left = 18
+	shade.content_margin_right = 18
+	shade.content_margin_bottom = 8
+	plate.add_theme_stylebox_override("panel", shade)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(plate)
 	var top := VBoxContainer.new()
-	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.add_theme_constant_override("separation", 0)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(top)
+	plate.add_child(top)
 	hud_heading = LilloTheme.title("", 30)
 	hud_heading.add_theme_color_override("font_color", palette.weapon)
 	top.add_child(hud_heading)
