@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: <raw>/icon.png
+
+Polished glossy 3D cartoon illustration in the style of top casual mobile game art: chunky rounded shapes, bold saturated colours, smooth soft shading, a crisp glossy highlight, warm studio lighting, a clean silhouette readable at a small size. Made-up subjects only; no logos, no brands, no letters, no numbers, no text anywhere. Exactly one subject unless told otherwise, centered, filling the frame with a small margin all round, nothing cut off. No frame, no circle, no badge or rounded square behind it, no background scenery. Two chunky glossy dice tumbling in mid-air, one raspberry red and one sunny yellow, with white rounded pips, a few small motion sparkles around them. Match the rendering style, lighting, proportions and finish of the reference image exactly, but draw the new subject described.

@@ -30,8 +30,14 @@ object WheelColors {
     /** Dark ink on light accents, cream on darker ones. */
     fun onSegment(color: Color): Color = if (color.luminance() > 0.45f) Ink else Cream
 
+    /** The wheel's golden rim (light to deep), its bulbs and the pointer, the same in both looks. */
+    val RimLight = Color(0xFFFFE08A)
+    val Rim = Color(0xFFE3A21A)
+    val RimDeep = Color(0xFFA8650B)
+    val Bulb = Color(0xFFFFF6D6)
+
     /** The launcher icon's background, behind the icon in the About sheet. */
-    val IconBackground = Color(0xFF1E0A1B)
+    val IconBackground = Color(0xFFC2185B)
 }
 
 private val Raspberry = Color(0xFFC2185B)
