@@ -38,9 +38,25 @@ static func available(file: String) -> String:
 
 static func _path(file: String) -> String:
 	for dir in [DIR, OWN_DIR]:
-		if ResourceLoader.exists(dir + file):
+		if present(dir + file):
 			return dir + file
 	return ""
+
+
+## Whether the model at `path` can be loaded. ResourceLoader.exists alone says yes for a model whose
+## committed .import file is there without the model (a bought one on a machine without the pack),
+## and loading it then fails; so the imported copy the .import file points to must be there too.
+## An exported build carries that copy, so the check holds there as well.
+static func present(path: String) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	if not FileAccess.file_exists(path + ".import"):
+		return true
+	var remap := ConfigFile.new()
+	if remap.load(path + ".import") != OK:
+		return false
+	var imported: String = remap.get_value("remap", "path", "")
+	return imported != "" and FileAccess.file_exists(imported)
 
 
 ## How thick the cartoon outline round every character is, in pixels on a 540-wide screen.

@@ -57,9 +57,10 @@ boss or colour.
 #### Scenario: looks and stand-ins
 - **WHEN** every boss of every mode is looked up **THEN** no model and colour pair repeats, heights grow, and the level carries that look
 - **WHEN** a boss model is missing on this machine **THEN** its stand-in is drawn (the Golem as a warrior, the Necromancer as a mage), and a stand-in is never itself a bought model
+- **WHEN** a bought model's committed .import file is there without the model **THEN** the model counts as missing, so the level map, the menu and the run draw its stand-in instead of failing to load it
 - **WHEN** the bosses of every rank and of the endless run are looked up **THEN** the ranks keep their six bosses and colours, the endless run's first boss is the dragon and it breathes fire, and the dragon is there without fetching anything
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
-  `test_a_missing_bought_model_falls_back_to_a_free_one`,
+  `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
   `test_the_dragon_opens_the_endless_run_and_leaves_the_ranks_alone`
 
 ### Requirement: Weapons show as what they are

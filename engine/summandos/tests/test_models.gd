@@ -6,7 +6,7 @@ extends GutTest
 func test_a_missing_bought_model_falls_back_to_a_free_one() -> void:
 	for file in SummandosLevel.BOSS_MODELS:
 		var shown := SummandosModels.available(file)
-		if ResourceLoader.exists(SummandosModels.DIR + file):
+		if SummandosModels.present(SummandosModels.DIR + file):
 			assert_eq(shown, file)
 		else:
 			assert_eq(shown, SummandosModels.STAND_INS.get(file, file), file)
@@ -50,7 +50,7 @@ func test_every_boss_has_its_own_name() -> void:
 	assert_eq(SummandosModels.boss_name({"model": "Dragon.glb"}, es), "Alanegra")
 	assert_eq(SummandosModels.boss_name({"model": "Dragon.glb"}, en), "Duskwing")
 	var golem := SummandosModels.boss_name({"model": "Skeleton_Golem.glb"}, es)
-	if ResourceLoader.exists(SummandosModels.DIR + "Skeleton_Golem.glb"):
+	if SummandosModels.present(SummandosModels.DIR + "Skeleton_Golem.glb"):
 		assert_eq(golem, "Gólem de Hueso")
 	else:
 		assert_eq(golem, "Rompehuesos II")
@@ -78,3 +78,19 @@ func test_the_dragon_opens_the_endless_run_and_leaves_the_ranks_alone() -> void:
 	assert_eq(first.boss.model, "Dragon.glb", "the endless run's first boss")
 	assert_true(first.waves[-1].ranged, "it breathes fire")
 	assert_eq(SummandosLevel.endless(10).boss.model, "Skeleton_Warrior.glb", "then the ranks' bosses in turn")
+
+
+## A bought model whose committed .import file is here without the model (a machine without the
+## pack) is not taken for present, so its free stand-in is drawn instead of a failed load.
+func test_an_import_file_without_its_model_is_not_a_model() -> void:
+	var dir := "res://tests/"
+	var path := dir + "Bought_test.glb"
+	var remap := ConfigFile.new()
+	remap.set_value("remap", "importer", "scene")
+	remap.set_value("remap", "type", "PackedScene")
+	remap.set_value("remap", "path", "res://.godot/imported/Bought_test.glb-missing.scn")
+	remap.save(path + ".import")
+	assert_true(ResourceLoader.exists(path), "Godot alone takes the .import file for the model")
+	assert_false(SummandosModels.present(path), "only the .import file is there")
+	assert_true(SummandosModels.present("res://assets/bosses/Dragon.glb"), "an imported model is")
+	DirAccess.remove_absolute(path + ".import")
