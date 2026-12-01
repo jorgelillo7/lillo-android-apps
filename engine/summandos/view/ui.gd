@@ -31,6 +31,10 @@ const MASCOT := Vector2i(256, 296)
 const MASCOT_FIGURE := 0.97
 const MASCOT_GAP := 36.0
 const MASCOT_MIN_SCALE := 0.6
+## The share of a mascot's picture its figure fills across, and the smallest it is drawn beside
+## the menu on a screen too short to stand it underneath.
+const MASCOT_FIGURE_WIDTH := 0.55
+const MASCOT_BESIDE_MIN := 0.45
 ## The art for each rank button, Recruit to Legend, and Endless's.
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
@@ -408,6 +412,7 @@ func _build_menu() -> Control:
 	box.add_child(endless_button)
 	menu_box = box
 	box.item_rect_changed.connect(_fit_mascots)
+	get_viewport().size_changed.connect(_fit_mascots, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_fit_menu)
 	_fit_menu.call_deferred()
 	hero_zone = Control.new()
@@ -552,19 +557,33 @@ func _place_hero_zone() -> void:
 	hero_zone.global_position = box.position
 
 
-## Shrinks a mascot standing under the menu (upright) until its head clears the menu's last
-## button by MASCOT_GAP; on a screen too short for that it stops at MASCOT_MIN_SCALE.
+## Stands the two mascots in the bottom corners, each in the corner's free room: under the menu
+## (upright) shrunk until its head clears the last button by MASCOT_GAP; where that would take it
+## below MASCOT_MIN_SCALE (a short upright screen, a tablet), beside the menu instead, in the margin,
+## as big as the margin allows. Sideways they stand beside the menu at full size.
 func _fit_mascots() -> void:
 	if menu_box == null or hero == null or boss_corner == null:
 		return
+	var area := get_viewport().get_visible_rect().size
 	var menu_rect := menu_box.get_global_rect()
-	var free := get_viewport().get_visible_rect().size.y - menu_rect.end.y - MASCOT_GAP
-	var fit := clampf(free / (hero.size.y * MASCOT_FIGURE), MASCOT_MIN_SCALE, 1.0)
-	for mascot: Control in [hero, boss_corner]:
+	var free := area.y - menu_rect.end.y - MASCOT_GAP
+	var fit := free / (hero.size.y * MASCOT_FIGURE)
+	var margins := [menu_rect.position.x, area.x - menu_rect.end.x]
+	for side in 2:
+		var mascot: Control = [hero, boss_corner][side]
 		mascot.pivot_offset = Vector2(mascot.size.x * 0.5, mascot.size.y)
-		var left := mascot.global_position.x
-		var under_menu := left < menu_rect.end.x and left + mascot.size.x > menu_rect.position.x
-		mascot.scale = Vector2.ONE * (fit if under_menu else 1.0)
+		var corner_x := -10.0 if side == 0 else area.x - mascot.size.x + 10.0
+		var under_menu := corner_x < menu_rect.end.x and corner_x + mascot.size.x > menu_rect.position.x
+		var scale := 1.0
+		var centre: float = corner_x + mascot.size.x * 0.5
+		if under_menu and fit >= MASCOT_MIN_SCALE:
+			scale = minf(fit, 1.0)
+		elif under_menu:
+			var margin: float = margins[side]
+			scale = clampf((margin - MASCOT_GAP) / (mascot.size.x * MASCOT_FIGURE_WIDTH), MASCOT_BESIDE_MIN, 1.0)
+			centre = margin * 0.5 if side == 0 else area.x - margin * 0.5
+		mascot.scale = Vector2.ONE * scale
+		mascot.position = Vector2(centre - mascot.size.x * 0.5, area.y - mascot.size.y)
 	_place_hero_zone()
 
 
