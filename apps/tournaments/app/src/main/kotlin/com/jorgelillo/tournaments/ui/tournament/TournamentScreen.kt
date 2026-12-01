@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiBurst
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -312,7 +313,7 @@ private fun ChampionBanner(name: String) {
             .testTag("champion"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("🏆", fontSize = 26.sp)
+        LilloIllustration(R.drawable.art_trophy, 40.dp)
         Spacer(Modifier.width(12.dp))
         Column {
             Text(
