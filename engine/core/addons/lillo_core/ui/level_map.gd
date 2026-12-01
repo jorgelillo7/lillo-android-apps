@@ -15,6 +15,9 @@ var stars_of: Callable
 var open_of: Callable
 ## {"tile", "tile_lip", "tab", "star", "arrow", "arrow_lip"}.
 var colours := {}
+## (number, button: Button, side: float) -> void, when set: dresses each tile after it is built (a
+## gloss, a picture for a special level, a pulse on the next one to play).
+var tile_dressing: Callable
 var page := 0
 var _grid: GridContainer
 var _title: Label
@@ -130,6 +133,8 @@ func _tile(number: int, side: float) -> Control:
 	if not open_level:
 		button.add_child(_padlock())
 	tile.add_child(button)
+	if tile_dressing.is_valid():
+		tile_dressing.call(number, button, side)
 	var tab := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = colours.tab

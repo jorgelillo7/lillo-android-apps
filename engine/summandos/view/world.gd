@@ -15,9 +15,11 @@ const BOSS_VISIBLE_AHEAD := 150.0
 ## The fewest seconds between two hit flashes, like the crunch sound's throttle.
 const HIT_EVERY := 0.08
 ## How far a boss's shockwave spreads (times its starting ring) and for how long, in seconds.
-const SHOCKWAVE_REACH := 7.0
+const SHOCKWAVE_REACH := 5.0
+## The boss's name plate hides once the boss is this close, in metres.
+const PLATE_HIDES_WITHIN := 14.0
 const SHOCKWAVE_SECONDS := 0.5
-const BOSS_HEIGHT := 4.5
+const BOSS_HEIGHT := 5.0
 const GATE_FLOOR_LENGTH := 7.0
 const LABEL_PIXEL := 0.01
 ## A gate's width, the height of its sign's centre and the sign's height (taller with a note under
@@ -77,6 +79,8 @@ var boss_player: AnimationPlayer
 var boss_walk := ""
 ## The boss of the level being played, by name (SummandosModels.boss_name).
 var boss_title := ""
+## The name over the boss's head; hidden once the boss is close, where the boss bar names it.
+var boss_plate: Label3D
 var seen_strikes := 0
 ## Kills already shown with a hit flash, where the wave being shot stands, and when the last flash was.
 var seen_kills := 0
@@ -290,6 +294,7 @@ func _dress_boss(level: SummandosLevel) -> void:
 		plate.outline_modulate = palette.outline
 		plate.position.y = float(look.height) + 0.9
 		boss_model.add_child(plate)
+		boss_plate = plate
 		boss_player = boss_model.get_meta("player")
 		boss_walk = boss_player.current_animation
 		if boss_player.has_animation(BOSS_ATTACK):
@@ -591,6 +596,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		boss_model.visible = not boss_points.is_empty()
 		if boss_model.visible:
 			boss_model.position = boss_points[0] + reach
+			if boss_plate:
+				boss_plate.visible = boss_points[0].z - run.z > PLATE_HIDES_WITHIN
 	else:
 		if not boss_points.is_empty():
 			boss_points[0] += reach

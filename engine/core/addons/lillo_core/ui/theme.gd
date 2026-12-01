@@ -65,9 +65,17 @@ static func title(text: String, font_size: int) -> Label:
 	return label
 
 
-## A dark rounded card to hold text and buttons over a busy scene.
+## The look every card takes instead of the plain dark one, when a game sets it (an illustrated
+## frame as a StyleBoxTexture, say); null keeps the dark rounded card.
+static var card_frame: StyleBox
+
+
+## A dark rounded card to hold text and buttons over a busy scene, or `card_frame` when set.
 static func card(outline: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
+	if card_frame:
+		panel.add_theme_stylebox_override("panel", card_frame)
+		return panel
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(outline, 0.72)
 	style.set_corner_radius_all(24)

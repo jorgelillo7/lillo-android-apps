@@ -73,6 +73,7 @@ func _ready() -> void:
 		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": Color(palette.outline, 0.7),
 			"star": palette.weapon, "arrow": palette.squad, "arrow_lip": palette.squad_dark})
 	ui = SummandosUi.new(palette, texts, map, SummandosPalette.swatches(theme_name), squad_choice, audio)
+	ui.boss_of = func(number: int) -> Dictionary: return SummandosLevel.boss_look(difficulty, number)
 	add_child(ui)
 	add_child(LilloCapture.new())
 	ui.mode_picked.connect(_open_levels)

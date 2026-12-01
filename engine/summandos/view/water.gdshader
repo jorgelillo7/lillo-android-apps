@@ -6,7 +6,7 @@ uniform vec4 shallow : source_color;
 uniform vec4 deep : source_color;
 uniform vec4 shine : source_color;
 uniform vec4 glow : source_color;
-uniform float glow_width = 6.0;
+uniform float glow_width = 11.0;
 uniform float bank = 15.0;
 varying vec3 world;
 void vertex() {
