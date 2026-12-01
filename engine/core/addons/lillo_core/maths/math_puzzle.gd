@@ -59,7 +59,7 @@ static func _small_factor(value: int, random: RandomNumberGenerator) -> int:
 static func _power(value: int) -> String:
 	for exponent in range(9, 1, -1):
 		var base := int(round(pow(value, 1.0 / exponent)))
-		if base >= 2 and int(pow(base, exponent)) == value:
+		if base >= 2 and _int_power(base, exponent) == value:
 			return "%d%s" % [base, SUPERSCRIPTS[exponent]]
 	return ""
 
@@ -74,21 +74,23 @@ static func _two_steps(value: int, random: RandomNumberGenerator) -> Dictionary:
 	var forms: Array[Dictionary] = []
 	for base in range(2, 11):
 		for exponent in range(2, 6):
-			var power := int(pow(base, exponent))
+			var power := _int_power(base, exponent)
 			if power > value and power - value <= 9 and power <= 200:
 				forms.append({"text": "%d%s−%d" % [base, SUPERSCRIPTS[exponent], power - value],
 					"check": "pow(%d,%d)-%d" % [base, exponent, power - value]})
 			elif power < value and value - power <= 9:
 				forms.append({"text": "%d%s+%d" % [base, SUPERSCRIPTS[exponent], value - power],
 					"check": "pow(%d,%d)+%d" % [base, exponent, value - power]})
-	for k in range(2, 6):
+	# No ÷4: √144÷4 reads as 3 but also as √36. Products put the root last for the same reason
+	# (4×√25, not √25×4, which reads as √100 too).
+	for k in [2, 3, 5]:
 		if value * k <= 20:
 			forms.append({"text": "√%d÷%d" % [value * k * value * k, k],
 				"check": "sqrt(%d)/%d" % [value * k * value * k, k]})
 	for k in range(2, 5):
-		if value % k == 0 and value / k <= 15:
-			forms.append({"text": "√%d×%d" % [(value / k) * (value / k), k],
-				"check": "sqrt(%d)*%d" % [(value / k) * (value / k), k]})
+		if value % k == 0 and value / k >= 2 and value / k <= 15:
+			forms.append({"text": "%d×√%d" % [k, (value / k) * (value / k)],
+				"check": "%d*sqrt(%d)" % [k, (value / k) * (value / k)]})
 	var a := random.randi_range(3, 5)
 	var c := random.randi_range(1, a - 1)
 	var b := random.randi_range(1, 15)
@@ -100,3 +102,10 @@ static func _two_steps(value: int, random: RandomNumberGenerator) -> Dictionary:
 	if not pick.has("note"):
 		pick["note"] = ""
 	return pick
+
+
+static func _int_power(base: int, exponent: int) -> int:
+	var result := 1
+	for i in exponent:
+		result *= base
+	return result

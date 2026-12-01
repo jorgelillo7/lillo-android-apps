@@ -191,3 +191,39 @@ func test_one_wrong_gate_is_forgiven_more_in_easier_modes() -> void:
 		averages.append(total / SummandosLevel.LEVELS_PER_MODE)
 	assert_gt(averages[0], averages[1], "Recruit forgives more than Soldier")
 	assert_gt(averages[1], averages[2], "Soldier forgives more than Captain")
+
+
+func test_both_gates_of_a_row_go_the_same_way_and_differ() -> void:
+	var levels: Array[SummandosLevel] = [SummandosLevel.first()]
+	for mode in SummandosLevel.Mode.values():
+		for number in range(1, SummandosLevel.level_count(mode) + 1):
+			levels.append(SummandosLevel.generate(mode, number))
+	for number in range(1, 40):
+		levels.append(SummandosLevel.endless(number))
+	var shrinking := 0
+	for level in levels:
+		for row in level.rows:
+			for side in [row.left, row.right]:
+				if side.has("gate"):
+					assert_false(side.gate.op == LilloGate.Op.PERCENT and side.gate.value == 100, "100 % changes nothing")
+			if not (row.left.has("gate") and row.right.has("gate")):
+				var gate: LilloGate = row.left.gate if row.left.has("gate") else row.right.gate
+				assert_true(_grows(gate), "a weapon beside %s, which only takes soldiers, is a free pick" % gate.label())
+				continue
+			var left: LilloGate = row.left.gate
+			var right: LilloGate = row.right.gate
+			assert_eq(_grows(left), _grows(right), "%s against %s: one adds, one takes" % [left.label(), right.label()])
+			if left.shown == "" and right.shown == "":
+				assert_ne(left.op, right.op, "%s against %s: the bigger number wins at a glance" % [left.label(),
+					right.label()])
+			shrinking += 0 if _grows(left) else 1
+	assert_gt(shrinking, 20, "some rows ask for the lesser loss")
+
+
+func _grows(gate: LilloGate) -> bool:
+	match gate.op:
+		LilloGate.Op.ADD, LilloGate.Op.MULTIPLY:
+			return true
+		LilloGate.Op.PERCENT:
+			return gate.value > 100
+	return false
