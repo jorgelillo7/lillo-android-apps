@@ -15,6 +15,8 @@ const STRATEGIES := {
 	"listo": {"skill": 1.0, "keep": 0.0, "shield_all": true},
 	"caza estrellas": {"skill": 0.6, "keep": 0.0, "star_hunt": true},
 	"siempre clausula": {"skill": 0.6, "keep": 0.0, "buyout_always": true},
+	"normal sin cláusulas": {"skill": 0.6, "keep": 0.0, "clause_rate": 0.0},
+	"listo sin cláusulas": {"skill": 1.0, "keep": 0.0, "shield_all": true, "clause_rate": 0.0},
 	"roba porteros": {"skill": 0.6, "keep": 0.0, "buyout_always": true, "buyout_type": C.GK},
 	"salta la 1ª": {"skill": 1.0, "keep": 0.0, "shield_all": true, "skip_first": true},
 	"solo DEF": {"skill": 1.0, "keep": 0.0, "only_type": C.DEF},
