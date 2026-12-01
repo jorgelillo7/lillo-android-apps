@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.ui.theme.Neon
@@ -40,7 +41,7 @@ internal fun WelcomeDialog(showCheckbox: Boolean, onDismiss: (dontShowAgain: Boo
         onDismissRequest = { onDismiss(dontShowAgain) },
         modifier = TestTagsAsResourceIds,
         containerColor = Neon.Card,
-        icon = { Illustration(R.drawable.art_home, 120.dp) },
+        icon = { LilloIllustration(R.drawable.art_home, 120.dp) },
         title = { Text(stringResource(R.string.welcome_title), fontWeight = FontWeight.Black) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -67,7 +67,8 @@ Then follow [docs/publishing-on-google-play.md](../../docs/publishing-on-google-
 
 ```bash
 scripts/setup-python.sh                                     # once
-.venv/bin/python apps/christmas-countdown/tools/generate_icon.py          # launcher + store icon
+.venv/bin/python apps/christmas-countdown/tools/generate_icon.py          # launcher + store icon, from tools/art/icon.png
+.venv/bin/python apps/christmas-countdown/tools/art/illustrations.py [id ...]   # redraw art with Gemini (billed per image)
 apps/christmas-countdown/tools/capture_store_screenshots.sh               # raw captures (emulator running)
 .venv/bin/python apps/christmas-countdown/tools/generate_store_assets.py  # framed screenshots + feature graphic
 ```

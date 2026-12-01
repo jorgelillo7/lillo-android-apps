@@ -90,7 +90,9 @@ landscape phones and handhelds. Apps wrap them with their own colours (see `whos
 
 ## 3. Icon and store assets
 
-- Copy `apps/christmas-countdown/tools/generate_icon.py`, change the geometry and palette.
+- Draw the icon art with a `tools/art/illustrations.py` on `scripts/art_lib.py` (Gemini, glossy cartoon,
+  prompts kept in `tools/art/prompts/`), then copy `apps/christmas-countdown/tools/generate_icon.py`
+  (on `icon_lib.write_raster_icon`) and change the gradient, the art box and the themed-icon glyph.
 - `tools/generate_store_assets.py`: copy one, keep only the app's `Style` (colours) and
   `LOCALES` (headlines); the drawing is `scripts/store_assets.py`.
 - `tools/capture_store_screenshots.sh`: copy one and change the steps.

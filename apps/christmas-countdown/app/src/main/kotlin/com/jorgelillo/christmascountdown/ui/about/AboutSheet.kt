@@ -31,7 +31,7 @@ internal fun AboutSheet(onDismiss: () -> Unit) {
     val appName = stringResource(R.string.app_name)
     LilloAboutSheet(
         icon = painterResource(R.drawable.ic_launcher_foreground),
-        iconBackground = ChristmasColors.Berry,
+        iconBackground = ChristmasColors.Pine,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         texts = AboutTexts(
             title = stringResource(R.string.about_title),

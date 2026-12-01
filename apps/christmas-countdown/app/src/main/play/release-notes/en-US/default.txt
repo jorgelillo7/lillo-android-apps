@@ -1,2 +1,4 @@
-Every door keeps its number 🎄
-- Opened Advent doors now show their day number, with a small gift in the corner, so you always know which day is which
+A shinier Christmas 🎄
+- New icon: a red bauble with a clock face, five minutes to midnight
+- A decorated tree with its gifts above the countdown, and a sleepy moon when you count the sleeps
+- A little gift box on the Advent calendar

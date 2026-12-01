@@ -1,7 +1,6 @@
 package com.jorgelillo.whoslying.ui.screens
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,8 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,17 +60,6 @@ internal object Art {
         Role.IMPOSTOR -> R.drawable.role_impostor
         Role.JOURNALIST -> R.drawable.role_journalist
     }
-}
-
-/** A decorative illustration (the text beside it carries the meaning). */
-@Composable
-internal fun Illustration(@DrawableRes id: Int, size: Dp, modifier: Modifier = Modifier) {
-    Image(
-        painterResource(id),
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
-        modifier = modifier.size(size)
-    )
 }
 
 /** Soft circle of light behind a pack or mode illustration. */

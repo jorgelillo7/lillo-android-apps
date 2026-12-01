@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloQrCode
 import com.jorgelillo.core.designsystem.LilloSectionTitle
@@ -255,7 +256,7 @@ internal fun PacksScreen(
                         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Card).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Illustration(R.drawable.art_packs_empty, 88.dp)
+                        LilloIllustration(R.drawable.art_packs_empty, 88.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(stringResource(R.string.packs_own_empty), style = MaterialTheme.typography.bodyLarge)
                     }
@@ -304,7 +305,7 @@ internal fun PackArt(pack: WordPack, size: Dp) {
         contentAlignment = Alignment.Center
     ) {
         if (art != null) {
-            Illustration(art, size)
+            LilloIllustration(art, size)
         } else {
             Text(pack.emoji, fontSize = (size.value * 0.5f).sp)
         }

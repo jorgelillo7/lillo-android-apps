@@ -2,10 +2,13 @@ package com.jorgelillo.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -117,6 +120,10 @@ private fun SummaryHeroPreview() = CatalogueTheme {
 private fun ScreenHeaderPreview() = CatalogueTheme {
     LilloScreenHeader("Your wheels", subtitle = "2 wheels · 4 decisions", emoji = "🎡")
     LilloScreenHeader("Settings")
+    // An app passes its drawn picture (LilloIllustration); a plain disc stands in for it here.
+    LilloScreenHeader("Advent calendar", subtitle = "A new door every day", illustration = { size ->
+        Box(Modifier.size(size).background(Color(0xFFE63946), CircleShape))
+    })
 }
 
 @Preview(name = "Type scale")

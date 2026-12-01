@@ -169,11 +169,18 @@ private fun HeroChipText(chip: HeroChip, color: Color, compact: Boolean, modifie
 
 /**
  * The light header of a screen whose content already shows its state: a big [title] in the
- * display face and the app's accent, an optional one-line [subtitle], and an [emoji] at the end.
+ * display face and the app's accent, an optional one-line [subtitle], and an [emoji] (or an app's
+ * [illustration], drawn at the size it is given) at the end.
  * No card and no gradient, so the list below stays the first thing the eye lands on.
  */
 @Composable
-fun LilloScreenHeader(title: String, modifier: Modifier = Modifier, subtitle: String? = null, emoji: String? = null) {
+fun LilloScreenHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    emoji: String? = null,
+    illustration: (@Composable (size: Dp) -> Unit)? = null
+) {
     Row(
         modifier.entrance().fillMaxWidth().padding(vertical = 8.dp).testTag("screen_header"),
         verticalAlignment = Alignment.CenterVertically
@@ -192,7 +199,9 @@ fun LilloScreenHeader(title: String, modifier: Modifier = Modifier, subtitle: St
                 )
             }
         }
-        if (emoji != null) {
+        if (illustration != null) {
+            Box(Modifier.padding(start = 12.dp).clearAndSetSemantics {}) { illustration(56.dp) }
+        } else if (emoji != null) {
             Text(emoji, fontSize = 40.sp, modifier = Modifier.padding(start = 12.dp).clearAndSetSemantics {})
         }
     }

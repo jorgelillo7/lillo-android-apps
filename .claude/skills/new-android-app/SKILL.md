@@ -85,10 +85,12 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 
 ## 5. Assets
 
-- Icon: copy the most similar app's `tools/generate_icon.py` and change geometry/palette; it
-  emits adaptive + monochrome + legacy PNGs + `store/play-icon-512.png`. House style: flat shapes
-  on a dark gradient, checked at 48/72 px next to the other apps; study the competitors' icons
-  first.
+- Icon: draw one bold subject with a `tools/art/illustrations.py` on `scripts/art_lib.py` (Gemini,
+  glossy cartoon, prompts in `tools/art/prompts/`), then copy christmas-countdown's
+  `tools/generate_icon.py` (`icon_lib.write_raster_icon`, WebP): adaptive + hand-drawn monochrome glyph +
+  legacy + `store/play-icon-512.png`, failing if the art leaves the safe zone. House style: glossy
+  cartoon on the app's gradient, checked with `--preview` at 48/72 px next to the other apps; study
+  the competitors' icons first.
 - `tools/smoke_test.sh` on `scripts/smoke_lib.sh` (`smoke_start` … `smoke_finish`), tapping test
   tags with `tap` (never coordinates) and closing the keyboard with `hide_keyboard` (never a bare
   `back`: CI's emulator has no on-screen keyboard). CI's Smoke workflow finds it by itself

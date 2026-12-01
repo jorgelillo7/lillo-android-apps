@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.animationsEnabled
@@ -162,7 +163,7 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         ) {
-                            Illustration(R.drawable.art_home, 104.dp)
+                            LilloIllustration(R.drawable.art_home, 104.dp)
                             Spacer(Modifier.width(24.dp))
                             Column {
                                 Text(
@@ -202,7 +203,7 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         Spacer(Modifier.height(20.dp))
-                        Illustration(R.drawable.art_home, 240.dp, Modifier.entrance())
+                        LilloIllustration(R.drawable.art_home, 240.dp, Modifier.entrance())
                         Spacer(Modifier.height(16.dp))
                         SwipeUpHint(48.dp)
                         Text(
@@ -285,7 +286,7 @@ internal fun SecretCard(card: Card, compact: Boolean, revealed: Boolean = true) 
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Illustration(
+                LilloIllustration(
                     portrait,
                     96.dp,
                     Modifier.background(glow(accent)).graphicsLayer {
@@ -303,7 +304,7 @@ internal fun SecretCard(card: Card, compact: Boolean, revealed: Boolean = true) 
                 Modifier.fillMaxWidth().background(Neon.roleGlow(accent)).padding(top = 16.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Illustration(
+                LilloIllustration(
                     portrait,
                     220.dp,
                     Modifier.graphicsLayer {
