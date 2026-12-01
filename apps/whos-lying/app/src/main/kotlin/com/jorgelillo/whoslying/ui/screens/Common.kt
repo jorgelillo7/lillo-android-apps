@@ -49,11 +49,6 @@ internal fun Avatar(
     players: List<String>,
     size: Dp,
     modifier: Modifier = Modifier,
-    ring: Color? = null
-) = InitialAvatar(player, players.indexOf(player), size, modifier, ring)
-
-/** Big emoji used as illustration (no image assets needed). */
-@Composable
-internal fun Emoji(value: String, modifier: Modifier = Modifier, size: Int = 72) {
-    Box(modifier, contentAlignment = Alignment.Center) { Text(value, fontSize = size.sp) }
-}
+    ring: Color? = null,
+    champion: Boolean = false
+) = InitialAvatar(player, players.indexOf(player), size, modifier, ring, champion)

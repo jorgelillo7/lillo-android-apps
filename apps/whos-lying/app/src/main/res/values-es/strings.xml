@@ -75,7 +75,7 @@
     <string name="result_impostors_journalists">¡Ganan impostores y periodistas!</string>
     <string name="result_journalists">¡Ganan los periodistas!</string>
     <string name="result_journalist_guessed">¡El periodista adivinó la palabra!</string>
-    <string name="result_nobody">¡Todos erais impostores! 🎭</string>
+    <string name="result_nobody">¡Todos erais impostores!</string>
     <string name="result_ended">Partida terminada</string>
     <string name="result_roles">Quién era quién</string>
     <string name="role_civilian">Civil</string>
@@ -239,7 +239,7 @@
         <item quantity="other">Quedan %d rondas</item>
     </plurals>
     <string name="scores_rounds_free">Sin límite de rondas · jugadas: %1$d</string>
-    <string name="result_see_winner">🏆 Ver resultados</string>
+    <string name="result_see_winner">Ver resultados</string>
     <string name="podium_tie">¡Empate! %1$s</string>
     <string name="podium_nobody">Nadie ha puntuado… ¡revancha!</string>
     <string name="podium_new_match">Nueva partida</string>
@@ -273,9 +273,9 @@
         <item quantity="many">%d jugadores</item>
         <item quantity="other">%d jugadores</item>
     </plurals>
-    <string name="hero_leader">🏆 Va ganando: %1$s (%2$d pts)</string>
-    <string name="hero_match">🎯 Ronda %1$d de %2$d</string>
-    <string name="hero_drawing">✏️ Modo dibujo</string>
+    <string name="hero_leader">Va ganando: %1$s (%2$d pts)</string>
+    <string name="hero_match">Ronda %1$d de %2$d</string>
+    <string name="hero_drawing">Modo dibujo</string>
     <string name="setup_settings">Configuración del juego</string>
     <string name="setup_rounds_unlimited">Sin límite</string>
     <plurals name="setup_rounds_value">
