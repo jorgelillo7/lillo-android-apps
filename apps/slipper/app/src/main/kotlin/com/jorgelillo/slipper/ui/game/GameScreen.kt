@@ -1,6 +1,8 @@
 package com.jorgelillo.slipper.ui.game
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -237,13 +240,13 @@ internal fun Hud(
                     watching = world.remote > 0,
                     kidSkin = kidSkin
                 )
-                Counts(world, Modifier.panel())
+                Counts(world, sprites, Modifier.panel())
             }
         } else {
             Row(Modifier.fillMaxWidth().panel(), verticalAlignment = Alignment.CenterVertically) {
                 Score(world)
                 Spacer(Modifier.weight(1f))
-                Counts(world)
+                Counts(world, sprites)
             }
             ChaseMeter(
                 world.gap,
@@ -319,7 +322,7 @@ private fun Score(world: World, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Counts(world: World, modifier: Modifier = Modifier) {
+private fun Counts(world: World, sprites: GameSprites, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.End) {
         Text(
             pluralStringResource(R.plurals.croquetas_count, world.eaten, world.eaten),
@@ -328,42 +331,73 @@ private fun Counts(world: World, modifier: Modifier = Modifier) {
             color = Kitchen.Muted
         )
         if (world.shield) {
-            Text(
-                stringResource(R.string.pop_sandwich),
-                color = Kitchen.GreenText,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.testTag("power")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PowerIcon(sprites["sandwich"])
+                Text(
+                    stringResource(R.string.pop_sandwich),
+                    color = Kitchen.GreenText,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("power")
+                )
+            }
+        }
+        if (world.skates > 0) {
+            PowerTimer(
+                stringResource(R.string.pop_skates),
+                world.skates / GameConfig.SKATES_TIME,
+                "skates",
+                sprites["skates"]
             )
         }
-        if (world.skates >
-            0
-        ) {
-            PowerTimer(stringResource(R.string.pop_skates), world.skates / GameConfig.SKATES_TIME, "skates")
-        }
-        if (world.tupper >
-            0
-        ) {
-            PowerTimer(stringResource(R.string.pop_tupper), world.tupper / GameConfig.TUPPER_TIME, "tupper")
+        if (world.tupper > 0) {
+            PowerTimer(
+                stringResource(R.string.pop_tupper),
+                world.tupper / GameConfig.TUPPER_TIME,
+                "tupper",
+                sprites["tupper"]
+            )
         }
     }
 }
 
-/** A timed power-up: its name and a bar that drains as the time runs out. */
+/** The power-up's own picture beside its name: which one it is without reading colours. */
 @Composable
-private fun PowerTimer(name: String, left: Double, tag: String) = Column(horizontalAlignment = Alignment.End) {
-    Text(name, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power_$tag"))
-    val fraction = left.toFloat().coerceIn(0f, 1f)
-    Box(
-        Modifier
-            .width(72.dp)
-            .height(6.dp)
-            .background(Kitchen.Muted.copy(alpha = 0.25f), RoundedCornerShape(3.dp))
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
-            .testTag("power_bar_$tag")
-    ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp)))
-    }
+private fun PowerIcon(sprite: PixelSprite) = Canvas(Modifier.padding(end = 6.dp).size(20.dp)) {
+    val pixel = min(size.width / sprite.width, size.height / sprite.height)
+    sprite.draw(this, (size.width - sprite.width * pixel) / 2, (size.height + sprite.height * pixel) / 2, pixel)
 }
+
+/**
+ * A timed power-up: its picture and name, and a bar that drains as the time runs out. The bar's
+ * track is outlined, so how much is left reads by length, not only by the fill's colour.
+ */
+@Composable
+private fun PowerTimer(name: String, left: Double, tag: String, sprite: PixelSprite) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PowerIcon(sprite)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                name,
+                color = Kitchen.GreenText,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("power_$tag")
+            )
+            val fraction = left.toFloat().coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .width(72.dp)
+                    .height(8.dp)
+                    .border(1.dp, Kitchen.Muted, RoundedCornerShape(4.dp))
+                    .padding(1.5.dp)
+                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
+                    .testTag("power_bar_$tag")
+            ) {
+                Box(
+                    Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp))
+                )
+            }
+        }
+    }
 
 /** HUD text sits on a cream panel: in landscape the tiled wall reaches the top of the screen. */
 @Composable

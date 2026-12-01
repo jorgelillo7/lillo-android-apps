@@ -19,6 +19,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import com.jorgelillo.core.designsystem.animationsEnabled
 import com.jorgelillo.slipper.domain.Chunk
 import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
@@ -117,6 +118,8 @@ internal fun GameScene(
 ) {
     val text = rememberTextMeasurer()
     val k = Kitchen.look
+    // "Remove animations" on: no shake, no blinking kid, a steady warning.
+    val flashes = animationsEnabled()
     Canvas(modifier.clipToBounds()) {
         val floorPx = size.height * if (size.width > size.height) FLOOR_AT_WIDE else FLOOR_AT
         val unit = max(size.width / MAX_VIEW_W, min(size.width / VIEW_W, floorPx * 0.9 / ACTION_H)).toFloat()
@@ -124,18 +127,18 @@ internal fun GameScene(
         val cam = Camera(unit, world.distance - view * KID_AT, floorPx)
 
         drawRect(k.background, size = size)
-        val (dx, dy) = shake(world)
+        val (dx, dy) = if (flashes) shake(world) else 0f to 0f
         translate(dx * unit, dy * unit) {
             for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
             drawUpstairs(k, cam, sprites)
             drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
             drawThings(world, cam, sprites)
             drawGrandma(k, world, cam, sprites)
-            drawKid(k, world, cam, sprites, kidSkin)
+            drawKid(k, world, cam, sprites, kidSkin, flashes)
             drawSlippers(world, cam, sprites, skin)
             drawEffects(k, world, cam, text, labels, sprites)
         }
-        drawWarning(k, world, cam, sprites, skin)
+        drawWarning(k, world, cam, sprites, skin, flashes)
     }
 }
 
@@ -326,7 +329,14 @@ private const val LAND_TIME = 0.12
 private const val RUN_STEP = 3.5
 
 /** The kid: running, jumping, squashed for a moment on landing, blinking while he stumbles. */
-private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites, kidSkin: KidSkin) {
+private fun DrawScope.drawKid(
+    k: KitchenLook,
+    w: World,
+    cam: Camera,
+    sprites: GameSprites,
+    kidSkin: KidSkin,
+    flashes: Boolean
+) {
     val kid = sprites.kid(kidFrame(w), kidSkin)
     // One pixel size for every frame (set by the first run frame), so a pose never rescales him.
     val pixel = (C.KID_H * cam.unit / sprites["kid_run_1"].height).toFloat()
@@ -364,14 +374,15 @@ private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: Ga
     val squash = if (w.time - w.kid.landedAt < 0.1) 0.82f else 1f
     val pixelX = pixel * (2 - squash)
     val pixelY = pixel * squash
-    val blinking = w.kid.stumble > 0 && (w.time * 14).toInt() % 2 == 1
+    // Stumbling: blinking, or with animations off a steady half-fade.
+    val faded = w.kid.stumble > 0 && (!flashes || (w.time * 14).toInt() % 2 == 1)
     kid.draw(
         this,
         centreX - kid.width * pixelX / 2,
         cam.y(w.kid.y),
         pixelX,
         pixelY,
-        alpha = if (blinking) 0.35f else 1f
+        alpha = if (!faded) 1f else if (flashes) 0.35f else 0.6f
     )
     if (w.skates > 0) {
         val s = sprites["skates"]
@@ -533,12 +544,20 @@ private fun DrawScope.pop(
 }
 
 /**
- * She is off screen and about to throw: a blinking warning at the left edge, at the height the
- * slipper will fly (jump the low ones, stay down for the high ones).
+ * She is off screen and about to throw: a warning at the left edge, blinking unless animations are
+ * off, at the height the slipper will fly, with an arrow that says the same without colour or
+ * position: up for a low one (jump it), down for a high one (stay down).
  */
-private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites, skin: SlipperSkin) {
+private fun DrawScope.drawWarning(
+    k: KitchenLook,
+    w: World,
+    cam: Camera,
+    sprites: GameSprites,
+    skin: SlipperSkin,
+    flashes: Boolean
+) {
     if (!w.windingUp || cam.x(w.grandmaX) > 0) return
-    if ((w.time * 10).toInt() % 2 == 1) return
+    if (flashes && (w.time * 10).toInt() % 2 == 1) return
     val y = cam.y(if (w.nextKind == SlipperKind.LOW) C.LOW_Y + 1.5 else C.HIGH_Y + 1.5)
     val u = cam.unit
     val path = Path().apply {
@@ -556,6 +575,28 @@ private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites
     val face = sprites["grandma_face"]
     val facePixel = 5 * u / face.height
     face.draw(this, u * 10.5f, y + face.height * facePixel / 2, facePixel)
+    // Above the slipper for a low one, below it for a high one: clear of the kid either way.
+    val low = w.nextKind == SlipperKind.LOW
+    drawWarningArrow(k, Offset(u * 6.75f, y + if (low) -u * 5.2f else u * 5.2f), u, up = low)
+}
+
+/** A white disc with an arrow in it, pointing [up] (jump) or down (stay down). */
+private fun DrawScope.drawWarningArrow(k: KitchenLook, centre: Offset, u: Float, up: Boolean) {
+    drawCircle(Color.White, radius = u * 2.4f, center = centre)
+    drawCircle(k.shout, radius = u * 2.4f, center = centre, style = Stroke(u * 0.4f))
+    val dir = if (up) -1f else 1f
+    val head = Path().apply {
+        moveTo(centre.x, centre.y + dir * u * 1.7f)
+        lineTo(centre.x - u * 1.4f, centre.y + dir * u * 0.1f)
+        lineTo(centre.x + u * 1.4f, centre.y + dir * u * 0.1f)
+        close()
+    }
+    drawPath(head, k.shout)
+    drawRect(
+        k.shout,
+        Offset(centre.x - u * 0.45f, if (up) centre.y else centre.y - u * 1.5f),
+        Size(u * 0.9f, u * 1.5f)
+    )
 }
 
 /**

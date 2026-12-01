@@ -54,6 +54,10 @@ and everything on the floor keep their colours, so a run reads the same whatever
   the kid and grandma read big; the wall above the ceiling carries two parallax rows of decoration
   (half and a third of the house's speed, the far one smaller and dimmer) instead of bare paper.
   Landscape and the home and result stills keep their framing.
+- Nothing reads by colour alone: a power-up in the HUD has its picture beside its name and an
+  outlined bar; the throw warning has an arrow (up: jump it, down: stay down). With "Remove
+  animations" on, the warning stays steady, the screen does not shake and a stumbling kid fades
+  instead of blinking.
 - HUD text always sits on a Raised panel (the tiles reach the top in landscape); points that pop
   over the scene sit on their own bubble.
 - Screenshots: every screen in both looks, upright and landscape (`<screen>` night,

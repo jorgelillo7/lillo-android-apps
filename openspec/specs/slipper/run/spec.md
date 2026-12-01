@@ -74,7 +74,7 @@ A tupper power-up SHALL, for `TUPPER_TIME` (6 s), eat every croqueta inside a
 `TUPPER_REACH_W` × `TUPPER_REACH_H` box centred on the kid: they score and count as eaten,
 but they SHALL NOT raise the grandma's anger (`angerEaten`). A chunk SHALL carry a power-up at
 `POWER_SHARE`, split sandwich 35%, skates 30% and tupper 35%. While a timed power-up is
-active the HUD SHALL show a bar that drains with its time.
+active the HUD SHALL show its picture, its name and an outlined bar that drains with its time, so it never reads by colour alone.
 
 Anger measures croquetas she saw taken from her plate; the tupper is the player's way to
 collect without paying for it.
