@@ -10,17 +10,42 @@ const ENEMY_CAPACITY := 700
 const BULLET_CAPACITY := 300
 const BULLET_SPEED := 45.0
 const VISIBLE_AHEAD := 70.0
+## A boss shows from further away, so it is seen walking in at full size.
+const BOSS_VISIBLE_AHEAD := 150.0
+## The fewest seconds between two hit flashes, like the crunch sound's throttle.
+const HIT_EVERY := 0.08
+## How far a boss's shockwave spreads (times its starting ring) and for how long, in seconds.
+const SHOCKWAVE_REACH := 7.0
+const SHOCKWAVE_SECONDS := 0.5
 const BOSS_HEIGHT := 4.5
 const GATE_FLOOR_LENGTH := 7.0
 const LABEL_PIXEL := 0.01
-## How wide a gate's text may draw, in metres: the panel less a margin each side.
-const GATE_TEXT_WIDTH := TRACK_WIDTH * 0.5 - 0.6
+## A gate's width, the height of its sign's centre and the sign's height (taller with a note under
+## the operation), in metres.
+const GATE_WIDTH := TRACK_WIDTH * 0.5 - 0.3
+const SIGN_Y := 3.2
+const SIGN_HEIGHT := 1.7
+const SIGN_NOTE_HEIGHT := 2.25
+## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
+const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
+## The largest font of a gate's operation (alone, and with a note under it) and of its note.
+const GATE_FONT := 160
+const GATE_FONT_WITH_NOTE := 124
+const NOTE_FONT := 90
 ## The smallest font a gate's text shrinks to; the tests check every generated gate fits above it.
 const MIN_GATE_FONT := 60
+const SIGN_SHADER := preload("res://view/sign.gdshader")
+const GATE_FACE := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+const NAME_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 ## How long the weapon on a crate is, and how high its name floats above it, in metres.
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
 const FIGURE_HEIGHT := 0.85
+## How much brighter than the palette's colour the skeletons are painted, so a wave reads from afar.
+const ENEMY_BRIGHTNESS := 1.3
+## Share of a model's triangles each crowd member keeps: small on screen, and the outline draws
+## every one twice.
+const CROWD_DETAIL := 0.2
 const RUN := "Running_A"
 const SHOOT := "2H_Ranged_Shooting"
 ## The boss's blow; models without it (the bought Golem and Necromancer) only lunge.
@@ -33,6 +58,7 @@ const SHAKE_SECONDS := 0.3
 var palette: Dictionary
 var texts: Dictionary
 var camera: Camera3D
+var scenery: SummandosScenery
 var leader: Node3D
 ## The leader's AnimationPlayer when it is a model, to switch between running and shooting.
 var leader_player: AnimationPlayer
@@ -49,7 +75,13 @@ var boss_view: LilloCrowdView
 var boss_model: Node3D
 var boss_player: AnimationPlayer
 var boss_walk := ""
+## The boss of the level being played, by name (SummandosModels.boss_name).
+var boss_title := ""
 var seen_strikes := 0
+## Kills already shown with a hit flash, where the wave being shot stands, and when the last flash was.
+var seen_kills := 0
+var hit_point := Vector3.ZERO
+var last_hit := 0.0
 ## Seconds left of the boss's lunge and of the camera shake after a blow.
 var lunge := 0.0
 var shake := 0.0
@@ -82,6 +114,8 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 	neutral_gates = neutral
 	_dress_boss(level)
 	seen_strikes = 0
+	seen_kills = 0
+	hit_point = Vector3.ZERO
 	lunge = 0.0
 	shake = 0.0
 	bullets.clear()
@@ -120,41 +154,44 @@ func _build() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = palette.ambient
 	env.ambient_light_energy = 0.6
+	# Distance melts into the sky, so the props popping in far ahead never show.
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = palette.sky
+	env.fog_depth_begin = 70.0
+	env.fog_depth_end = 190.0
+	env.fog_sky_affect = 0.0
 	environment.environment = env
 	add_child(environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -30, 0)
+	sun.light_color = palette.sun
 	sun.light_energy = 0.85
 	add_child(sun)
 
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(TRACK_WIDTH, 2000.0)
+	plane.size = Vector2(TRACK_WIDTH, SummandosScenery.LENGTH)
 	ground.mesh = plane
+	ground.position.z = SummandosScenery.LENGTH * 0.4
 	ground.material_override = LilloMaterials.bands(palette.track, palette.track_stripe)
 	add_child(ground)
-	for side in [-1.0, 1.0]:
-		var edge := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.3, 0.3, 2000.0)
-		edge.mesh = box
-		edge.position = Vector3(side * (TRACK_WIDTH * 0.5 + 0.15), 0.15, 0.0)
-		edge.material_override = LilloMaterials.flat(palette.edge)
-		add_child(edge)
+	scenery = SummandosScenery.new(palette)
+	add_child(scenery)
 
 	var outline := Color(palette.outline, 0.9)
 	var archer := SummandosModels.scene("Rogue_Hooded.glb")
 	var minion := SummandosModels.scene("Skeleton_Minion.glb")
 	var spares := SummandosModels.ARCHER_SPARES
 	if archer and minion:
-		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares)
-		var tint := SummandosModels.team(running[0], palette.squad)
+		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL)
+		var tint := SummandosModels.team(running[0], palette.squad, palette.outline)
 		soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, tint)
-		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares))
-		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT)
-		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy))
-		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares)
+		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL))
+		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), CROWD_DETAIL)
+		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
+		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline)
 		leader_player = leader.get_meta("player")
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
@@ -170,6 +207,7 @@ func _build() -> void:
 	add_child(soldiers_view)
 	add_child(enemies_view)
 	add_child(leader)
+	leader.add_child(_leader_ring())
 	var monster := LilloFigure.monster(BOSS_HEIGHT, palette.boss, palette.boss_belly, palette.boss_horns)
 	boss_view = LilloCrowdView.new(monster, LilloFigure.material(outline), 4)
 	add_child(boss_view)
@@ -180,13 +218,13 @@ func _build() -> void:
 	var ball := SphereMesh.new()
 	ball.radius = 0.7
 	ball.height = 1.4
-	fireballs_view = LilloCrowdView.new(ball, LilloMaterials.flat(Color("#FF7A1A"), false, true), 8)
+	fireballs_view = LilloCrowdView.new(ball, LilloMaterials.flat(palette.fireball, false, true), 8)
 	add_child(fireballs_view)
 	var ring := CylinderMesh.new()
 	ring.top_radius = SummandosRun.FIREBALL_RADIUS
 	ring.bottom_radius = SummandosRun.FIREBALL_RADIUS
 	ring.height = 0.02
-	landing_view = LilloCrowdView.new(ring, LilloMaterials.flat(Color(0.95, 0.15, 0.05, 0.55), true), 8)
+	landing_view = LilloCrowdView.new(ring, LilloMaterials.flat(palette.landing, true), 8)
 	add_child(landing_view)
 
 	count_label = Label3D.new()
@@ -211,6 +249,22 @@ func _build() -> void:
 	add_child(camera)
 
 
+## A glowing ring on the ground round the leader, so the squad's head stands out of the crowd.
+func _leader_ring() -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.58
+	torus.rings = 24
+	torus.ring_segments = 6
+	ring.mesh = torus
+	ring.scale = Vector3(1.0, 0.25, 1.0)
+	ring.position.y = 0.05
+	ring.material_override = LilloMaterials.flat(palette.leader_ring, false, true)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return ring
+
+
 ## Puts this level's boss on the track: its skeleton model, colour and size (SummandosLevel.boss),
 ## or the default look for a level that does not say. Without models boss_view draws the monster.
 func _dress_boss(level: SummandosLevel) -> void:
@@ -219,11 +273,23 @@ func _dress_boss(level: SummandosLevel) -> void:
 		boss_model = null
 	var look := level.boss if not level.boss.is_empty() else {"model": "Skeleton_Warrior.glb", "colour": 0, "height": BOSS_HEIGHT}
 	var colour: Color = SummandosPalette.BOSS_COLOURS[look.colour]
-	boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true)
+	boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
 	boss_player = null
+	boss_title = SummandosModels.boss_name(look, texts)
 	if boss_model:
 		boss_model.visible = false
 		add_child(boss_model)
+		var plate := Label3D.new()
+		plate.text = boss_title
+		plate.font = NAME_FONT
+		plate.font_size = 110
+		plate.outline_size = 26
+		plate.pixel_size = LABEL_PIXEL
+		plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		plate.modulate = palette.weapon
+		plate.outline_modulate = palette.outline
+		plate.position.y = float(look.height) + 0.9
+		boss_model.add_child(plate)
 		boss_player = boss_model.get_meta("player")
 		boss_walk = boss_player.current_animation
 		if boss_player.has_animation(BOSS_ATTACK):
@@ -244,6 +310,7 @@ func _fit_camera() -> void:
 
 func _label(text: String, font_size: int, outline: int, height: float) -> Label3D:
 	var label := Label3D.new()
+	label.font = gate_font()
 	label.text = text
 	label.font_size = font_size
 	label.outline_size = outline
@@ -261,14 +328,18 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		var good := gate.apply(100) >= 100
 		var panel := MeshInstance3D.new()
 		var quad := QuadMesh.new()
-		quad.size = Vector2(TRACK_WIDTH * 0.5 - 0.3, 2.4)
+		quad.size = Vector2(GATE_WIDTH - 0.3, SIGN_Y - 0.6)
 		panel.mesh = quad
-		panel.position.y = 1.2
+		panel.position.y = quad.size.y * 0.5
 		var gate_colour: Color = palette.neutral_gate if neutral_gates else (palette.good_gate if good else palette.bad_gate)
 		var floor_colour: Color = palette.neutral_floor if neutral_gates else (palette.good_floor if good else palette.bad_floor)
 		panel.material_override = LilloMaterials.flat(gate_colour, true)
 		node.set_meta("panel", panel)
 		node.add_child(panel)
+		var frame := MeshInstance3D.new()
+		frame.mesh = _gate_frame()
+		frame.material_override = _frame_material()
+		node.add_child(frame)
 		var floor := MeshInstance3D.new()
 		var floor_plane := PlaneMesh.new()
 		floor_plane.size = Vector2(TRACK_WIDTH * 0.5 - 0.15, GATE_FLOOR_LENGTH)
@@ -277,11 +348,23 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		floor.material_override = LilloMaterials.flat(floor_colour)
 		node.add_child(floor)
 		var text := gate.label()
-		var fitted := fit_font_size(text, 200, GATE_TEXT_WIDTH)
-		node.add_child(_label(text, fitted, int(fitted * 0.2), 1.3))
+		var sizes := gate_font_sizes(text, gate.note)
+		var plate: Color = palette.sign_neutral if neutral_gates else (palette.sign_good if good else palette.sign_bad)
+		var rim: Color = palette.sign_neutral_border if neutral_gates else palette.sign_border
+		var sign := _sign(plate, rim, SIGN_NOTE_HEIGHT if gate.note != "" else SIGN_HEIGHT)
+		node.add_child(sign)
+		node.set_meta("sign", sign)
+		var main_label := _label(text, sizes.x, int(sizes.x * 0.16), SIGN_Y + (0.36 if gate.note != "" else 0.0))
+		main_label.modulate = palette.sign_text
+		main_label.outline_modulate = palette.outline
+		main_label.position.z = -0.08
+		node.add_child(main_label)
 		if gate.note != "":
-			var note_size := fit_font_size(gate.note, 110, GATE_TEXT_WIDTH)
-			node.add_child(_label(gate.note, note_size, int(note_size * 0.2), 0.35))
+			var note := _label(gate.note, sizes.y, int(sizes.y * 0.16), SIGN_Y - 0.55)
+			note.modulate = palette.sign_text
+			note.outline_modulate = palette.outline
+			note.position.z = -0.08
+			node.add_child(note)
 	else:
 		var crate := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -308,6 +391,92 @@ func weapon_text(multiplier: float) -> String:
 	return "%s ×%s" % [name, str(multiplier).trim_suffix(".0")]
 
 
+## The font sizes of a gate's operation `label` (x) and of its `note` (y, 0 without one), each
+## shrunk to fit the sign.
+static func gate_font_sizes(label: String, note: String) -> Vector2i:
+	if note == "":
+		return Vector2i(fit_font_size(label, GATE_FONT, GATE_TEXT_WIDTH), 0)
+	return Vector2i(fit_font_size(label, GATE_FONT_WITH_NOTE, GATE_TEXT_WIDTH),
+		fit_font_size(note, NOTE_FONT, GATE_TEXT_WIDTH))
+
+
+## A gate's sign, `height` metres tall, facing the camera: a rounded `fill` plate with a `rim`.
+func _sign(fill: Color, rim: Color, height: float) -> MeshInstance3D:
+	var sign := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(GATE_WIDTH, height)
+	sign.mesh = quad
+	sign.rotation.y = PI
+	sign.position = Vector3(0, SIGN_Y, -0.04)
+	var material := ShaderMaterial.new()
+	material.shader = SIGN_SHADER
+	material.set_shader_parameter("fill", fill)
+	material.set_shader_parameter("border", rim)
+	material.set_shader_parameter("size", quad.size)
+	sign.material_override = material
+	return sign
+
+
+static var _frame_mesh: ArrayMesh
+
+
+## Two posts with a ball on each and a bar across under the sign, as one mesh shared by every gate.
+static func _gate_frame() -> ArrayMesh:
+	if _frame_mesh:
+		return _frame_mesh
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var post := CylinderMesh.new()
+	post.top_radius = 0.16
+	post.bottom_radius = 0.2
+	post.height = SIGN_Y + 0.6
+	post.radial_segments = 10
+	var ball := SphereMesh.new()
+	ball.radius = 0.28
+	ball.height = 0.56
+	ball.radial_segments = 12
+	ball.rings = 6
+	var bar := BoxMesh.new()
+	bar.size = Vector3(GATE_WIDTH, 0.26, 0.26)
+	for x in [-1.0, 1.0]:
+		var at: float = x * (GATE_WIDTH * 0.5 - 0.05)
+		tool.append_from(post, 0, Transform3D(Basis.IDENTITY, Vector3(at, post.height * 0.5, 0)))
+		tool.append_from(ball, 0, Transform3D(Basis.IDENTITY, Vector3(at, post.height + 0.18, 0)))
+	tool.append_from(bar, 0, Transform3D(Basis.IDENTITY, Vector3(0, SIGN_Y, 0.06)))
+	_frame_mesh = tool.commit()
+	return _frame_mesh
+
+
+var _frame: StandardMaterial3D
+
+
+## The gates' glossy frame, shared by every gate.
+func _frame_material() -> StandardMaterial3D:
+	if _frame == null:
+		_frame = StandardMaterial3D.new()
+		_frame.albedo_color = palette.gate_frame
+		_frame.roughness = 0.25
+		_frame.metallic = 0.35
+		_frame.metallic_specular = 0.8
+		_frame.rim_enabled = true
+		_frame.rim = 0.4
+	return _frame
+
+
+static var _gate_font: FontVariation
+
+
+## Fredoka at a bold weight for what gates and crates say: its lowercase x never reads as ×. Signs
+## it lacks (√, most superscripts) come from Godot's own font.
+static func gate_font() -> Font:
+	if _gate_font == null:
+		_gate_font = FontVariation.new()
+		_gate_font.base_font = GATE_FACE
+		_gate_font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650}
+		_gate_font.fallbacks = [ThemeDB.fallback_font]
+	return _gate_font
+
+
 ## The largest font size, up to `largest`, at which `text` (outline included) is at most `width`
 ## metres wide on a gate's Label3D; never below MIN_GATE_FONT.
 static func fit_font_size(text: String, largest: int, width: float) -> int:
@@ -320,7 +489,7 @@ static func fit_font_size(text: String, largest: int, width: float) -> int:
 ## How wide `text` draws on a gate's Label3D at `font_size`, outline included, in metres.
 static func text_width(text: String, font_size: int) -> float:
 	var outline := font_size * 0.2
-	var drawn := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var drawn := gate_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	return (drawn + outline) * LABEL_PIXEL
 
 
@@ -364,6 +533,7 @@ func draw_idle() -> void:
 		node.visible = false
 	camera.position = Vector3(0, rig.x, -rig.y)
 	camera.look_at(Vector3(0, 0, rig.z))
+	scenery.follow(camera.position.z)
 
 
 func draw_run(run: SummandosRun, delta: float) -> void:
@@ -399,10 +569,10 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	var enemy_points := PackedVector3Array()
 	var boss_points := PackedVector3Array()
 	for wave in run.waves:
-		if wave.z - run.z > VISIBLE_AHEAD or enemy_points.size() >= ENEMY_CAPACITY:
-			break
-		if wave.boss:
+		if wave.boss and wave.z - run.z <= BOSS_VISIBLE_AHEAD:
 			boss_points.append(Vector3(world_x(wave.x), 0.0, wave.z))
+			continue
+		if wave.z - run.z > VISIBLE_AHEAD or enemy_points.size() >= ENEMY_CAPACITY:
 			continue
 		for o in _enemy_offsets(wave.count):
 			if enemy_points.size() >= ENEMY_CAPACITY:
@@ -410,6 +580,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 			var ex := clampf(world_x(wave.x) + o.x * 0.6, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3)
 			enemy_points.append(Vector3(ex, 0.0, wave.z + o.z))
 	enemies_view.show_points(enemy_points)
+	_hits(run)
 	if run.strikes > seen_strikes:
 		seen_strikes = run.strikes
 		_boss_strikes(run.last_strike)
@@ -429,6 +600,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
 	camera.position = Vector3(x * 0.35, rig.x, run.z - rig.y) + jolt
 	camera.look_at(Vector3(x * 0.35, 0, run.z + rig.z) + jolt)
+	scenery.follow(camera.position.z)
 
 
 ## A boss's blow: it lunges (swinging its weapon when the model has the clip), the camera shakes
@@ -443,6 +615,46 @@ func _boss_strikes(eaten: int) -> void:
 	if eaten > 0:
 		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), "−%d" % eaten, palette.hurt, palette.outline)
 		LilloFx.pulse(count_label)
+	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
+
+
+## A ring that spreads over the deck from where the boss's blow lands, and fades.
+func _shockwave(at: Vector3) -> void:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.8
+	torus.outer_radius = 1.0
+	torus.rings = 32
+	torus.ring_segments = 4
+	ring.mesh = torus
+	var material := LilloMaterials.flat(palette.shockwave, true)
+	ring.material_override = material
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.position = at
+	ring.scale = Vector3(0.5, 0.15, 0.5)
+	add_child(ring)
+	var spread := ring.create_tween().set_parallel()
+	spread.tween_property(ring, "scale", Vector3(SHOCKWAVE_REACH, 0.15, SHOCKWAVE_REACH), SHOCKWAVE_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	spread.tween_property(material, "albedo_color:a", 0.0, SHOCKWAVE_SECONDS).set_ease(Tween.EASE_IN)
+	spread.chain().tween_callback(ring.queue_free)
+	LilloBurst.spawn(self, at + Vector3(0, 0.6, 0), palette.hurt, 2.5)
+
+
+## A white flash and a pop of bone bits where the squad's bolts are felling a wave, at most one
+## every HIT_EVERY seconds however fast the kills come.
+func _hits(run: SummandosRun) -> void:
+	var wave := run.target()
+	if not wave.is_empty():
+		hit_point = Vector3(world_x(wave.x), 0.7, wave.z)
+	if run.kills <= seen_kills:
+		return
+	seen_kills = run.kills
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - last_hit < HIT_EVERY or hit_point == Vector3.ZERO:
+		return
+	last_hit = now
+	var spread := Vector3(randf_range(-1.2, 1.2), randf_range(0.0, 0.5), randf_range(-0.3, 0.5))
+	LilloBurst.spawn(self, hit_point + spread, palette.bone, 1.8)
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a

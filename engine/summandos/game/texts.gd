@@ -49,6 +49,10 @@ static func for_language(language: String) -> Dictionary:
 			"about_note": "Sin anuncios, sin compras y sin datos que salgan del móvil.",
 			"privacy": "Política de privacidad",
 			"paused": "Pausa", "resume": "Seguir",
+			"boss_names": {"Skeleton_Warrior.glb": "Rompehuesos", "Skeleton_Mage.glb": "Brujacalavera",
+				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
+				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante"},
+			"boss_again": "%s II", "progress": "Avance",
 		}
 	return {
 		"title": "Summandos", "stress": "Performance test",
@@ -94,4 +98,8 @@ static func for_language(language: String) -> Dictionary:
 		"about_note": "No ads, no purchases, no data leaves the phone.",
 		"privacy": "Privacy policy",
 		"paused": "Paused", "resume": "Resume",
+		"boss_names": {"Skeleton_Warrior.glb": "Bonebreaker", "Skeleton_Mage.glb": "Hexskull",
+			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
+			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion"},
+		"boss_again": "%s II", "progress": "Progress",
 	}

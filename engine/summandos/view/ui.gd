@@ -45,6 +45,15 @@ var pause_button: LilloIconButton
 var hud_heading: Label
 var hud_top: Label
 var boss_bar: ProgressBar
+## The boss bar's row (portrait, name, bar), its portrait's holder and its name.
+var boss_box: Control
+var boss_face: Control
+var boss_name: Label
+## How far into the level the squad is, under the counts.
+var progress_bar: ProgressBar
+## The thinking countdown's ring, and the seconds it started from.
+var think_ring: SummandosRing
+var think_total := 0.0
 var fps_label: Label
 var think_box: Control
 ## Top right of the run: the weapon the squad carries, turning, with its name.
@@ -176,19 +185,38 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 	next_button.visible = has_next
 
 
-## `heading` names the mode and level above the counts in `top`; `boss` is the boss's health
-## (0 to 1) while it is near, else below 0; `show_fps` puts the frame rate in the corner (the
-## performance test only).
-func update_hud(heading: String, top: String, thinking: float, boss := -1.0, show_fps := false) -> void:
+## `heading` names the mode and level above the counts in `top`; `progress` (0 to 1) is how far
+## into the level the squad is; `boss` is the boss's health (0 to 1) while it is near, else below 0;
+## `show_fps` puts the frame rate in the corner (the performance test only).
+func update_hud(heading: String, top: String, thinking: float, boss := -1.0, show_fps := false, progress := -1.0) -> void:
 	hud_heading.text = heading
 	hud_heading.visible = heading != ""
 	hud_top.text = top
-	boss_bar.visible = boss >= 0.0
+	progress_bar.visible = progress >= 0.0
+	progress_bar.value = clampf(progress, 0.0, 1.0)
+	boss_box.visible = boss >= 0.0
 	boss_bar.value = maxf(boss, 0.0)
 	fps_label.visible = show_fps
 	think_box.visible = thinking > 0.0
+	think_total = maxf(think_total, thinking) if thinking > 0.0 else 0.0
+	think_ring.share = thinking / think_total if think_total > 0.0 else 0.0
+	think_ring.queue_redraw()
 	think_label.text = texts.think % ceili(thinking)
 	fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+
+## The boss of the level about to be played in the boss bar: its portrait and name.
+func show_boss_bar(look: Dictionary, name: String) -> void:
+	boss_name.text = name
+	if not look.is_empty():
+		(boss_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = SummandosPalette.BOSS_COLOURS[look.colour]
+	for child in boss_face.get_children():
+		child.queue_free()
+	if look.is_empty():
+		return
+	var face := SummandosPortraits.portrait(look, self)
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	boss_face.add_child(face)
 
 
 func _build_decor() -> void:
@@ -443,13 +471,15 @@ func _build_hud() -> Control:
 	top.add_theme_constant_override("separation", 0)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(top)
-	hud_heading = LilloTheme.title("", 24)
+	hud_heading = LilloTheme.title("", 30)
 	hud_heading.add_theme_color_override("font_color", palette.weapon)
 	top.add_child(hud_heading)
-	hud_top = LilloTheme.title("", 30)
+	hud_top = LilloTheme.title("", 38)
 	top.add_child(hud_top)
-	boss_bar = _boss_bar()
-	top.add_child(boss_bar)
+	progress_bar = _bar(Vector2(300, 16), palette.weapon)
+	top.add_child(progress_bar)
+	boss_box = _build_boss_box()
+	top.add_child(boss_box)
 	fps_label = Label.new()
 	fps_label.add_theme_font_size_override("font_size", 22)
 	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -462,10 +492,18 @@ func _build_hud() -> Control:
 	think_box.add_theme_constant_override("separation", 0)
 	think_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(think_box)
+	var think_row := HBoxContainer.new()
+	think_row.add_theme_constant_override("separation", 10)
+	think_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	think_box.add_child(think_row)
+	think_ring = SummandosRing.new(palette.weapon, palette.outline)
+	think_ring.custom_minimum_size = Vector2(64, 64)
+	think_ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	think_row.add_child(think_ring)
 	think_label = LilloTheme.title("", 52)
 	think_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	think_label.add_theme_color_override("font_color", palette.weapon)
-	think_box.add_child(think_label)
+	think_row.add_child(think_label)
 	var hint := LilloTheme.title(texts.think_hint, 22)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -507,27 +545,66 @@ func show_weapon(multiplier: float, name: String) -> void:
 		weapon_badge.move_child(stage, 0)
 
 
-## The boss's health under the counts: a thick bar in the boss's colour on a dark track.
-func _boss_bar() -> ProgressBar:
+## The boss's portrait in a round frame beside its name and a fat health bar in the boss's colour.
+func _build_boss_box() -> Control:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame := PanelContainer.new()
+	var round := StyleBoxFlat.new()
+	round.bg_color = Color(palette.outline, 0.75)
+	round.set_corner_radius_all(44)
+	round.set_border_width_all(4)
+	round.border_color = palette.weapon
+	frame.add_theme_stylebox_override("panel", round)
+	frame.custom_minimum_size = Vector2(88, 88)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(frame)
+	boss_face = Control.new()
+	boss_face.custom_minimum_size = Vector2(80, 80)
+	boss_face.clip_contents = true
+	boss_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(boss_face)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	boss_name = LilloTheme.title("", 28)
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	boss_name.add_theme_color_override("font_color", palette.weapon)
+	column.add_child(boss_name)
+	boss_bar = _bar(Vector2(280, 32), palette.boss)
+	column.add_child(boss_bar)
+	row.visible = false
+	return row
+
+
+## A rounded bar `size` big filling with `colour` on a dark track, for the boss's health and the
+## level's progress.
+func _bar(size: Vector2, colour: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.max_value = 1.0
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(320, 22)
+	bar.custom_minimum_size = size
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var radius := int(size.y * 0.5)
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(palette.outline, 0.6)
-	back.set_corner_radius_all(11)
+	back.set_corner_radius_all(radius)
 	back.set_border_width_all(3)
 	back.border_color = palette.outline
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = palette.boss
-	fill.set_corner_radius_all(11)
+	fill.bg_color = colour
+	fill.set_corner_radius_all(radius)
 	fill.set_border_width_all(3)
+	fill.border_color = palette.outline
+	fill.border_width_bottom = 6
 	fill.border_color = palette.outline
 	bar.add_theme_stylebox_override("background", back)
 	bar.add_theme_stylebox_override("fill", fill)
-	bar.visible = false
 	return bar
 
 

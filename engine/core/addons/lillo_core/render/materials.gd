@@ -39,13 +39,16 @@ static func badge(colour: Color) -> ShaderMaterial:
 	return material
 
 
-## A textured model repainted in `colour`, keeping the texture's shading (see team.gdshader).
-static func team(texture: Texture2D, colour: Color, keep := 0.12) -> ShaderMaterial:
+## A textured model repainted in `colour`, keeping the texture's shading (see team.gdshader);
+## `keep_skin` leaves its skin tones unpainted, `brightness` scales the painted colour.
+static func team(texture: Texture2D, colour: Color, keep := 0.12, keep_skin := false, brightness := 1.0) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = TEAM
 	material.set_shader_parameter("albedo_texture", texture)
 	material.set_shader_parameter("team", colour)
 	material.set_shader_parameter("keep", keep)
+	material.set_shader_parameter("skin", 1.0 if keep_skin else 0.0)
+	material.set_shader_parameter("brightness", brightness)
 	return material
 
 

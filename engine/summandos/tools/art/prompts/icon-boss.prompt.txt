@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: /private/tmp/claude-501/-Users-jorge-Projects-lillo-android-apps/858f3e97-7824-4b65-9f78-044ecb99e691/scratchpad/summandos-art/raw/keyart.png
+
+In the polished cartoon style of top casual mobile game ads: chunky toy-like shapes, thick dark brown outlines, bold flat colours with soft cel shading and glossy highlights, warm sunset light. Original characters only. No letters, no numbers, no words, no logos anywhere. A single game UI badge icon, centred and filling the frame, readable at a tiny size, with a thick dark outline. Exactly one object: no second copy, no background, no circle, frame or card shape behind it. The head of a giant cartoon purple skeleton boss with a spiky iron helmet, glowing eyes and a cheeky grin, not scary.
