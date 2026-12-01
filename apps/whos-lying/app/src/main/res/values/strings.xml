@@ -305,4 +305,5 @@
     <string name="home_continue">Continue match</string>
     <string name="home_new_match">New match</string>
     <string name="packs_own_empty">Your own packs show up here: make one with your group\'s jokes, or import one a friend shared.</string>
+    <string name="result_hint_word">Hint: %1$s</string>
 </resources>

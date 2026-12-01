@@ -29,7 +29,7 @@ is written next to its raw copy so it can be redrawn alike. Pieces go to
 | Piece | Ids | Size (px) |
 |---|---|---|
 | Role portraits (reveal card, eliminated card) | `role_civilian` (anchor), `role_impostor`, `role_journalist`, `role_secret` (Mysterious: the same for everyone who does not know their role) | 384×512 |
-| Scenes (headers of the round's screens) | `art_home`, `art_hush` (curtain), `art_debate`, `art_timeup`, `art_vote`, `art_expose`, `art_win_civilians`, `art_win_impostors`, `art_win_journalist`, `art_podium`, `art_packs_empty` | 512×512 |
+| Scenes (headers of the round's screens) | `art_home` (also the curtain), `art_debate`, `art_timeup`, `art_vote`, `art_expose`, `art_win_civilians`, `art_win_impostors`, `art_win_journalist`, `art_podium`, `art_packs_empty` | 512×512 |
 | Mode badges | `mode_original`, `mode_mysterious`, `mode_chaos` | 192×192 |
 | Pack tiles (built-in packs, by pack id; own packs keep their emoji) | `pack_<id>` × 21 | 256×256 |
 | App icon art | `icon` (launcher foreground, store icon) | 1024 raw |
@@ -60,7 +60,7 @@ Measured with WCAG contrast, every text pair ≥ 4.5:1.
 | Pack picker | Emoji tiles, violet ticks | Illustrated tiles (art on a soft round glow), brand selection, turquoise tick |
 | Packs list / editor / share / import | Emoji rows | Pack art as the row's leading image; empty state with `art_packs_empty` |
 | Settings and About | Core sheet | Takes the new palette through the app's `LilloStyle` only |
-| Pass the phone (curtain) | Violet slab, 🤫 emoji | Navy curtain with `art_hush` |
+| Pass the phone (curtain) | Violet slab, 🤫 emoji | Navy curtain: the player's name big, the group art, a bobbing arrow to drag |
 | Reveal card | Dark box, small emoji | Big card: role portrait on a role-coloured radial backdrop, role line and word on a navy panel below; the card turns face up as the curtain passes the peek line, and the portrait pops (both respect "Remove animations"); with large text or a short screen the portrait sits beside the text |
 | Countdown | Plain text | Sunset stage, bigger number with a pop |
 | Debate / timer / time up | Emoji | `art_debate`, `art_timeup` |

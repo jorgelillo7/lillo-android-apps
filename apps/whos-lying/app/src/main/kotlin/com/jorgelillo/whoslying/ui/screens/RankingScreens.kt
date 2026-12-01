@@ -135,7 +135,7 @@ internal fun RankingScreen(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("🏆", fontSize = 56.sp)
+                Illustration(R.drawable.art_podium, 96.dp)
                 Text(
                     stringResource(R.string.scores_title),
                     color = Color.White,
@@ -204,11 +204,7 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(top = if (short) 4.dp else 12.dp)
                         ) {
-                            Text("🎆", fontSize = if (short) 36.sp else 56.sp)
-                            Spacer(Modifier.width(16.dp))
                             Avatar(winner, players, if (short) 72.dp else 128.dp, ring = Neon.Amber)
-                            Spacer(Modifier.width(16.dp))
-                            Text("🎆", fontSize = if (short) 36.sp else 56.sp)
                         }
                         Text(
                             winner,

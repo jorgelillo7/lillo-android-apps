@@ -2,8 +2,12 @@ package com.jorgelillo.whoslying.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -28,6 +32,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -154,7 +162,7 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         ) {
-                            Illustration(R.drawable.art_hush, 96.dp)
+                            Illustration(R.drawable.art_home, 104.dp)
                             Spacer(Modifier.width(24.dp))
                             Column {
                                 Text(
@@ -169,11 +177,14 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                                     color = Color.White
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                Text(
-                                    "⬆  " + stringResource(R.string.reveal_tap),
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    SwipeUpHint(24.dp)
+                                    Text(
+                                        stringResource(R.string.reveal_tap),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                             }
                         }
                     } else {
@@ -184,15 +195,16 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                         )
                         Text(
                             card.player,
-                            style = MaterialTheme.typography.displayMedium,
+                            style = MaterialTheme.typography.displayLarge,
                             fontWeight = FontWeight.Black,
                             color = Color.White,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
-                        Spacer(Modifier.height(32.dp))
-                        Illustration(R.drawable.art_hush, 168.dp, Modifier.entrance())
-                        Spacer(Modifier.height(24.dp))
-                        Text("⬆", color = Color.White, fontSize = 36.sp)
+                        Spacer(Modifier.height(20.dp))
+                        Illustration(R.drawable.art_home, 240.dp, Modifier.entrance())
+                        Spacer(Modifier.height(16.dp))
+                        SwipeUpHint(48.dp)
                         Text(
                             stringResource(R.string.reveal_tap),
                             color = Color.White,
@@ -205,6 +217,28 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
             }
         }
     }
+}
+
+/** An arrow pointing up that bobs gently (still with animations off): drag the curtain up. */
+@Composable
+private fun SwipeUpHint(size: Dp) {
+    val bob = if (animationsEnabled()) {
+        val transition = rememberInfiniteTransition(label = "hint")
+        transition.animateFloat(
+            0f,
+            -8f,
+            infiniteRepeatable(tween(700), RepeatMode.Reverse),
+            label = "bob"
+        ).value
+    } else {
+        0f
+    }
+    Icon(
+        Icons.Filled.KeyboardArrowUp,
+        contentDescription = null,
+        tint = Color.White,
+        modifier = Modifier.size(size).offset { IntOffset(0, (bob * density).roundToInt()) }
+    )
 }
 
 /** How far the curtain must be lifted (share of its height) to count as "seen". */
