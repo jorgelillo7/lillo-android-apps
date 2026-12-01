@@ -1,3 +1,4 @@
-Todo a mano en horizontal 🏆
-- Resultado y Compartir se abren enteros y con el tirador más fácil de agarrar
-- En horizontal, la fecha se escribe en vez de un calendario que no cabe
+Trofeos con brillo 🏆
+- Icono nuevo: un trofeo dorado reluciente
+- Trofeos, espadas y caballos de ajedrez dibujados en el inicio, los torneos y el campeón
+- Un podio vacío espera a tu primer campeón
