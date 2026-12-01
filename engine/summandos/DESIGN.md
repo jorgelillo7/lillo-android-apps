@@ -30,6 +30,9 @@ enemies, boss and track with normal vision and simulated protanopia, deuteranopi
 black. Models are repainted with `LilloMaterials.team`, which keeps the texture's shading and
 takes the hue from the squad colour; faces and hands keep their skin tone, and what faces up
 (hoods, shoulders) is painted lighter, so a crowd seen from the chase camera splits into soldiers.
+The crowd's soldiers also have heads 15 % bigger (baked into their poses), bodies painted darker
+than their hoods from the neck down, a brighter rim and a thicker outline, so each row of hoods
+stands apart from the next; none of it adds a draw call or a triangle.
 
 ## Type
 

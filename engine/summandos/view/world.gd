@@ -43,6 +43,14 @@ const NAME_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.tt
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
 const FIGURE_HEIGHT := 0.85
+## The squad seen from behind is a field of hoods: bigger heads, a body painted darker than the
+## hood below the neck (a share of the figure's height) and a brighter rim split it into soldiers.
+const SQUAD_GROW := {"head": 1.15}
+const SQUAD_BODY_SHADE := 0.7
+const SQUAD_NECK := 0.95
+const SQUAD_FADE := 0.35
+const SQUAD_RIM := 0.8
+const SQUAD_OUTLINE := 3.2
 ## How much brighter than the palette's colour the skeletons are painted, so a wave reads from afar.
 const ENEMY_BRIGHTNESS := 1.3
 ## Share of a model's triangles each crowd member keeps: small on screen, and the outline draws
@@ -204,10 +212,15 @@ func _build() -> void:
 	var minion := SummandosModels.scene("Skeleton_Minion.glb")
 	var spares := SummandosModels.ARCHER_SPARES
 	if archer and minion:
-		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL)
-		var tint := SummandosModels.team(running[0], palette.squad, palette.outline)
+		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW)
+		var tint: ShaderMaterial = SummandosModels.team(running[0], palette.squad, palette.outline)
+		tint.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
+		tint.set_shader_parameter("neck", FIGURE_HEIGHT * SQUAD_NECK)
+		tint.set_shader_parameter("rim", SQUAD_RIM)
+		tint.set_shader_parameter("fade", SQUAD_FADE)
+		(tint.next_pass as ShaderMaterial).set_shader_parameter("width", SummandosModels.outline_width() * SQUAD_OUTLINE / SummandosModels.OUTLINE_WIDTH)
 		soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, tint)
-		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL))
+		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW))
 		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), CROWD_DETAIL)
 		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
 		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline)
