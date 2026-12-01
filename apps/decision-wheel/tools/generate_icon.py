@@ -1,88 +1,59 @@
-"""Generates every launcher/store icon asset of the decision wheel from one geometry definition.
+"""Generates the launcher and store icons of What next? from the drawn icon art (tools/art/icon.png,
+made by tools/art/illustrations.py): a glossy six-colour prize wheel with a golden rim, on the
+raspberry-to-grape gradient of the app's hero.
 
-Outputs: see scripts/icon_lib.py (adaptive, monochrome and legacy icons, Play Store icon).
+Outputs: see scripts/icon_lib.py (write_raster_icon): adaptive layers as PNGs, gradient background,
+legacy mipmaps, store/play-icon-512.png. The script fails if the art leaves the adaptive safe zone.
 
-Usage (repo root): .venv/bin/python apps/decision-wheel/tools/generate_icon.py
+Usage (repo root): .venv/bin/python apps/decision-wheel/tools/generate_icon.py [--preview OUT.png]
 """
-import math
+import argparse
 import sys
 from pathlib import Path
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent.parent / "scripts"))
-from icon_lib import circle_path, f, fill, poly_path, write_icon  # noqa: E402
+from icon_lib import LAYER, outside_safe_zone, place, with_shadow, write_raster_icon  # noqa: E402
 
-NIGHT_TOP, NIGHT_BOTTOM = "#2A0F25", "#1E0A1B"  # the dark look's wine (DESIGN.md)
-CREAM, NIGHT = "#FBEAF2", "#1E0A1B"
-SEGMENTS = ["#FF6B6B", "#FFB347", "#FFD93D", "#4ECDC4", "#6C8EF5", "#C792EA"]
-
-# Geometry in the 108x108 adaptive viewport (safe zone: radius 33 around the centre).
-CX, CY, R = 54.0, 57.0, 27.0
-GAP = 1.4                       # night-coloured gap between slices
-HUB_OUT, HUB_IN = 6.5, 4.0
-POINTER = [(54, 36.5), (48.5, 26.5), (59.5, 26.5)]   # tip touches the wheel at the top
-ROTATION = -15.0                 # slight tilt: a wheel caught mid-spin
+ART = ROOT / "tools/art/icon.png"
+TOP, BOTTOM = "#C2185B", "#5E1780"
+ART_BOX, ART_CENTRE = 64.0, (54.0, 54.0)
 
 
-def slice_points(i, n=6, steps=24):
-    a0 = math.radians(ROTATION - 90 + i * 360 / n)
-    a1 = math.radians(ROTATION - 90 + (i + 1) * 360 / n)
-    pts = [(CX, CY)]
-    for s in range(steps + 1):
-        a = a0 + (a1 - a0) * s / steps
-        pts.append((CX + R * math.cos(a), CY + R * math.sin(a)))
-    return pts
-
-
-def stroke(d, color, width):
-    return (f'    <path\n        android:strokeColor="{color}"\n        android:strokeWidth="{width}"\n'
-            f'        android:strokeLineCap="round"\n        android:pathData="{d}" />')
-
-
-def spokes():
-    lines = []
+def monochrome() -> Image.Image:
+    """The wheel as a flat glyph for the themed icon: a ring, six slices with gaps, a hub, the pointer.
+    Drawn rather than traced: the glossy art's tones give a blob when thresholded."""
+    k = LAYER / 108
+    out = Image.new("RGBA", (LAYER, LAYER), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(out)
+    cx, cy, r = 54 * k, 56 * k, 27 * k
+    white, clear = (255, 255, 255, 255), (255, 255, 255, 0)
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=white)
+    draw.ellipse([cx - r + 3 * k, cy - r + 3 * k, cx + r - 3 * k, cy + r - 3 * k], fill=clear)
+    inner = r - 5 * k
     for i in range(6):
-        a = math.radians(ROTATION - 90 + i * 60)
-        lines.append(f"M{f(CX)},{f(CY)} L{f(CX + R * math.cos(a))},{f(CY + R * math.sin(a))}")
-    return " ".join(lines)
+        start = -90 + i * 60 + 4
+        draw.pieslice([cx - inner, cy - inner, cx + inner, cy + inner], start, start + 52, fill=white)
+    draw.ellipse([cx - 7 * k, cy - 7 * k, cx + 7 * k, cy + 7 * k], fill=clear)
+    draw.ellipse([cx - 4.5 * k, cy - 4.5 * k, cx + 4.5 * k, cy + 4.5 * k], fill=white)
+    tip = cy - r + 9 * k
+    draw.polygon([(cx, tip + 2 * k), (cx - 8 * k, cy - r - 6 * k), (cx + 8 * k, cy - r - 6 * k)], fill=clear)
+    draw.polygon([(cx, tip), (cx - 6 * k, cy - r - 4 * k), (cx + 6 * k, cy - r - 4 * k)], fill=white)
+    return out
 
 
-def foreground():
-    return ([fill(circle_path(CX, CY, R + 2.2), CREAM)]
-            + [fill(poly_path(slice_points(i)), c) for i, c in enumerate(SEGMENTS)]
-            + [stroke(spokes(), NIGHT, GAP),
-               fill(circle_path(CX, CY, HUB_OUT), NIGHT),
-               fill(circle_path(CX, CY, HUB_IN), CREAM),
-               fill(poly_path(POINTER), CREAM),
-               stroke(poly_path(POINTER), NIGHT, 1.2)])
-
-
-def monochrome():
-    return [
-        stroke(circle_path(CX, CY, R), "#FF000000", 3),
-        stroke(spokes(), "#FF000000", 2.4),
-        fill(circle_path(CX, CY, HUB_OUT), "#FF000000"),
-        fill(poly_path(POINTER), "#FF000000"),
-    ]
-
-
-def draw(img, P, k):
-    """The foreground with Pillow, matching the vector layers."""
-    d = ImageDraw.Draw(img)
-    rr = (R + 2.2) * k
-    cx, cy = P(CX, CY)
-    d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=CREAM)
-    for i, c in enumerate(SEGMENTS):
-        d.polygon([P(*p) for p in slice_points(i)], fill=c)
-    for i in range(6):
-        a = math.radians(ROTATION - 90 + i * 60)
-        d.line([P(CX, CY), P(CX + R * math.cos(a), CY + R * math.sin(a))], fill=NIGHT, width=max(1, int(GAP * k)))
-    for r, c in ((HUB_OUT, NIGHT), (HUB_IN, CREAM)):
-        d.ellipse([cx - r * k, cy - r * k, cx + r * k, cy + r * k], fill=c)
-    d.polygon([P(*p) for p in POINTER], fill=CREAM, outline=NIGHT, width=max(1, int(1.2 * k)))
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preview", type=Path, help="also write the icon preview board here")
+    args = parser.parse_args()
+    art = place(Image.open(ART).convert("RGBA"), ART_BOX, ART_CENTRE)
+    if outside_safe_zone(art) > 0.003:
+        sys.exit("The art leaves the adaptive safe zone: shrink ART_BOX.")
+    write_raster_icon(ROOT, TOP, BOTTOM, with_shadow(art, (30, 6, 30)), monochrome(), diagonal=True,
+                      preview=args.preview, webp=True)
 
 
 if __name__ == "__main__":
-    write_icon(ROOT, NIGHT_TOP, NIGHT_BOTTOM, foreground(), monochrome(), draw)
+    main()

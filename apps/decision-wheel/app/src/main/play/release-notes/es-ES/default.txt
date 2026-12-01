@@ -1,2 +1,4 @@
-El historial, entero 🎡
-- El historial de decisiones se abre a pantalla completa y se desliza: en horizontal o en consolas portátiles ves todas las entradas
+Una ruleta con brillo 🎡
+- Icono nuevo: una ruleta de premios con borde dorado
+- La ruleta gira con un borde dorado de bombillas, acabado brillante y centro dorado
+- Tu última decisión viene con un dardo en la diana, y dos dados te invitan a la primera tirada

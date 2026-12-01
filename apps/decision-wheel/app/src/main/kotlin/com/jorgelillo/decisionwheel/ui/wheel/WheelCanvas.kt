@@ -1,11 +1,11 @@
 package com.jorgelillo.decisionwheel.ui.wheel
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -22,6 +22,7 @@ import com.jorgelillo.decisionwheel.domain.DecisionEngine
 import com.jorgelillo.decisionwheel.domain.Segment
 import com.jorgelillo.decisionwheel.ui.theme.WheelColors
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -39,16 +40,31 @@ internal fun WheelCanvas(
 ) {
     val measurer = rememberTextMeasurer()
     val colors = segments.map { colorOf(it.option) }
-    val halo = MaterialTheme.colorScheme.surfaceContainer
-
     Canvas(modifier) {
-        val radius = size.minDimension / 2f - 10.dp.toPx()
+        val rim = 10.dp.toPx()
+        val radius = size.minDimension / 2f - 6.dp.toPx() - rim
         val center = Offset(size.width / 2f, size.height / 2f + 6.dp.toPx())
         val arcTopLeft = Offset(center.x - radius, center.y - radius)
         val arcSize = Size(radius * 2, radius * 2)
 
-        // Soft halo behind the wheel.
-        drawCircle(halo, radius + 8.dp.toPx(), center)
+        // A soft shadow under the wheel, then the golden rim with its bulbs, like a game-show wheel.
+        drawCircle(Color.Black.copy(alpha = 0.22f), radius + rim, center + Offset(0f, 5.dp.toPx()))
+        drawCircle(
+            Brush.linearGradient(
+                listOf(WheelColors.RimLight, WheelColors.Rim, WheelColors.RimDeep),
+                start = center - Offset(radius, radius),
+                end = center + Offset(radius, radius)
+            ),
+            radius + rim,
+            center
+        )
+        drawCircle(WheelColors.RimDeep, radius + 1.5f.dp.toPx(), center)
+        repeat(BULBS) { i ->
+            val angle = 2 * PI * i / BULBS
+            val bulb = center + Offset(cos(angle).toFloat(), sin(angle).toFloat()) * (radius + rim / 2f)
+            drawCircle(WheelColors.Bulb.copy(alpha = 0.35f), 4.dp.toPx(), bulb)
+            drawCircle(WheelColors.Bulb, 2.2f.dp.toPx(), bulb)
+        }
 
         rotate(rotationDegrees, pivot = center) {
             segments.forEachIndexed { i, segment ->
@@ -97,10 +113,39 @@ internal fun WheelCanvas(
             }
         }
 
-        // Hub.
+        // Gloss: light from the top left, a little shade at the bottom edge.
+        drawCircle(
+            Brush.radialGradient(
+                listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0f)),
+                center = center - Offset(radius * 0.35f, radius * 0.45f),
+                radius = radius * 0.85f
+            ),
+            radius,
+            center
+        )
+        drawCircle(
+            Brush.radialGradient(
+                0.7f to Color.Transparent,
+                1f to Color.Black.copy(alpha = 0.16f),
+                center = center,
+                radius = radius
+            ),
+            radius,
+            center
+        )
+
+        // Hub: an ink ring round a shiny golden cap.
         drawCircle(WheelColors.Ink, 30.dp.toPx(), center)
-        drawCircle(WheelColors.Cream, 22.dp.toPx(), center)
-        drawCircle(WheelColors.Sun, 8.dp.toPx(), center)
+        drawCircle(
+            Brush.radialGradient(
+                listOf(WheelColors.Bulb, WheelColors.RimLight, WheelColors.Rim),
+                center = center - Offset(6.dp.toPx(), 7.dp.toPx()),
+                radius = 26.dp.toPx()
+            ),
+            22.dp.toPx(),
+            center
+        )
+        drawCircle(Color.White.copy(alpha = 0.7f), 5.dp.toPx(), center - Offset(8.dp.toPx(), 8.dp.toPx()))
 
         // Pointer at the top, outside the rotation.
         val tip = Offset(center.x, center.y - radius + 14.dp.toPx())
@@ -110,10 +155,20 @@ internal fun WheelCanvas(
             lineTo(center.x + 16.dp.toPx(), center.y - radius - 18.dp.toPx())
             close()
         }
-        drawPath(pointer, WheelColors.Cream)
+        drawPath(
+            pointer,
+            Brush.verticalGradient(
+                listOf(WheelColors.Bulb, WheelColors.RimLight, WheelColors.Rim),
+                startY = center.y - radius - 18.dp.toPx(),
+                endY = tip.y
+            )
+        )
         drawPath(pointer, WheelColors.Ink, style = Stroke(width = 3.dp.toPx()))
     }
 }
+
+/** Light bulbs round the rim. */
+private const val BULBS = 18
 
 /**
  * Colour of each option by its position in the wheel's full list, so a slice keeps its colour

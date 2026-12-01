@@ -5,6 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 10 | 1.9 | (not uploaded yet) | New launcher and store icon drawn as art (a glossy prize wheel on raspberry-to-grape, tools/art/illustrations.py, every size by tools/generate_icon.py, hand-drawn themed glyph); the wheel drawn as a game-show wheel (golden rim of bulbs, shadow, gloss, golden hub and pointer); the last-decision card shows a dart in the bullseye or two dice (WebP) instead of its emoji; the About sheet shows the icon on raspberry |
 | 9 | 1.8 | 2026-11-25 (production upload through the Release workflow) | History sheet on core LilloSheet: opens full height and scrolls (no nested list); compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
 | 8 | 1.7 | 2026-11-15 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | About opens expanded and scrolls (core LilloSheet): every row reachable in landscape and on handhelds; baseline profile |
 | 7 | 1.6 | 2026-11-14 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | Icon and store graphics on the dark look's wine (the old indigo icon no longer matched); confetti honours Remove animations; baseline profile |
