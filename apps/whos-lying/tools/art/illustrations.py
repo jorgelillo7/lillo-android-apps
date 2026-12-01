@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the app's illustrations with Gemini (scripts/gemini_image.py), in one glossy 3D-cartoon
 style anchored on the civilian's portrait: role portraits, scene headers, mode badges, a tile per
-built-in word pack and the app icon's art.
+built-in word pack and the app icon's two pieces (the head and its speech bubble).
 
 Usage (repo root):
     .venv/bin/python apps/whos-lying/tools/art/illustrations.py [id ...] [--raw DIR] [--jobs N]
@@ -87,15 +87,21 @@ PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     "pack_summer": ("1:1", "A beach scene in miniature: a striped beach umbrella over a small sand mound with a beach ball and a starfish." + OBJECT, (256, 256)),
     "pack_games": ("1:1", "A pair of red dice, a chess knight and a few blank playing cards arranged together." + OBJECT, (256, 256)),
     "pack_parties": ("1:1", "A party popper bursting confetti and streamers next to a bunch of three balloons and a wrapped gift." + OBJECT, (256, 256)),
-    "icon": ("1:1", "App icon art for a party game about finding the liar: a tight close-up of a sly grinning character's head wearing a black domino eye mask and a dark fedora, one eyebrow raised, glancing sideways, with a small orange speech bubble beside the head. The whole head and the whole hat are inside the picture with a small margin all round, nothing cut off by the edges; readable at a tiny size.", (1024, 1024)),
+    "icon": ("1:1", "App icon art for a party game about finding the liar. Redraw exactly the character of the reference image: the same sly grinning head with the black domino eye mask, the same dark brown fedora, the same face, eyes glancing sideways, one eyebrow raised. No speech bubble or anything else beside the cheek or the chin, the cheek and jaw drawn whole. The whole head and the whole hat inside the picture with a clear margin all round, nothing cut off; readable at a tiny size.", (1024, 1024)),
+    "icon_bubble": ("1:1", "App icon art: one chunky glossy orange speech bubble, rounded, with a short tail at its lower left, a soft white glossy highlight on its upper left, three small white dots inside it. Only the speech bubble, no character." + OBJECT, (1024, 1024)),
 }
 ANCHOR = "role_civilian"
 # Green, teal and mint subjects are drawn on magenta so keying the background out leaves them whole;
 # pink and purple ones stay on green (magenta keying would eat them).
 MAGENTA_KEY = {
     "role_civilian", "art_home", "art_win_civilians", "pack_animals", "pack_football", "pack_summer",
-    "pack_games", "art_packs_empty", "art_expose",
+    "pack_games", "art_packs_empty", "art_expose", "icon_bubble",
 }
+# The launcher icon's pieces stay raw in tools/art/ for tools/generate_icon.py, which places them apart
+# inside the adaptive safe zone. The head is redrawn from the committed head (its reference), so the
+# character stays the same; the bubble takes the head's finish.
+ICON_PIECES = {"icon": ICON_ART, "icon_bubble": APP / "tools/art/icon_bubble.png"}
+ICON_REFS = {"icon": ICON_ART, "icon_bubble": ICON_ART}
 
 
 def draw(piece: str, raw: Path) -> None:
@@ -103,7 +109,10 @@ def draw(piece: str, raw: Path) -> None:
     aspect, description, size = PIECES[piece]
     prompt = STYLE + " " + description
     refs: list[str] = []
-    if piece != ANCHOR:
+    if piece in ICON_REFS:
+        prompt += SAME_STYLE.replace("but draw the new subject described", "as described")
+        refs = ["--ref", str(ICON_REFS[piece])]
+    elif piece != ANCHOR:
         prompt += SAME_STYLE
         refs = ["--ref", str(raw / f"{ANCHOR}.png")]
     out = raw / f"{piece}.png"
@@ -125,8 +134,8 @@ def export(piece: str, raw: Path) -> None:
     if box:
         image = image.crop(box)
     image.thumbnail(size, Image.Resampling.LANCZOS)
-    if piece == "icon":
-        image.save(ICON_ART, optimize=True)
+    if piece in ICON_PIECES:
+        image.save(ICON_PIECES[piece], optimize=True)
     else:
         DRAWABLES.mkdir(parents=True, exist_ok=True)
         image.save(DRAWABLES / f"{piece}.webp", "WEBP", quality=88, method=6)
@@ -134,7 +143,7 @@ def export(piece: str, raw: Path) -> None:
 
 
 def target(piece: str) -> Path:
-    return ICON_ART if piece == "icon" else DRAWABLES / f"{piece}.webp"
+    return ICON_PIECES.get(piece, DRAWABLES / f"{piece}.webp")
 
 
 def main() -> int:
@@ -153,7 +162,8 @@ def main() -> int:
         for piece in todo:
             export(piece, args.raw)
         return 0
-    if ANCHOR in todo or not (args.raw / f"{ANCHOR}.png").exists():
+    needs_anchor = any(piece not in ICON_REFS for piece in todo)
+    if ANCHOR in todo or (needs_anchor and not (args.raw / f"{ANCHOR}.png").exists()):
         draw(ANCHOR, args.raw)
         todo = [piece for piece in todo if piece != ANCHOR]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:

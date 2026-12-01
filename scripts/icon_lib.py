@@ -126,3 +126,111 @@ def write_icon(root: Path, top, bottom, foreground, monochrome, draw, diagonal=F
     (root / "store").mkdir(exist_ok=True)
     render(512, STORE_CROP).save(root / "store/play-icon-512.png", optimize=True)
     print("Icons generated.")
+
+
+# Raster icons: an app whose icon is drawn art (a PNG with alpha) instead of vector paths.
+
+LAYER = 432   # adaptive layers at 4x the 108 viewport (xxxhdpi)
+SAFE_RADIUS = 33
+
+
+def place(art, box, centre, size=LAYER):
+    """`art` (RGBA) fitted into a box×box square of the 108 viewport centred at `centre`, on a
+    transparent size×size layer."""
+    k = size / 108
+    art = art.copy()
+    art.thumbnail((int(box * k), int(box * k)), Image.LANCZOS)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    layer.alpha_composite(art, (int(centre[0] * k - art.width / 2), int(centre[1] * k - art.height / 2)))
+    return layer
+
+
+def with_shadow(layer, colour=(20, 10, 30), strength=0.45):
+    """The layer over a soft shadow of itself, so the art lifts off the background."""
+    from PIL import ImageFilter
+    size = layer.width
+    shadow = Image.new("RGBA", layer.size, (*colour, 0))
+    shadow.putalpha(layer.getchannel("A").point(lambda a: int(a * strength)).filter(ImageFilter.GaussianBlur(size / 60)))
+    out = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    out.alpha_composite(shadow, (0, int(size / 90)))
+    out.alpha_composite(layer)
+    return out
+
+
+def silhouette(layer, dark_below=70):
+    """White silhouette of the layer for the themed (monochrome) icon, with the parts darker than
+    `dark_below` cut out so the tint still shows the subject's inner lines."""
+    from PIL import ImageFilter
+    alpha = layer.getchannel("A").point(lambda a: 255 if a > 128 else 0)
+    light = layer.convert("L").point(lambda v: 255 if v > dark_below else 0)
+    mask = Image.composite(light, Image.new("L", layer.size, 0), alpha)
+    out = Image.new("RGBA", layer.size, (255, 255, 255, 0))
+    out.putalpha(mask.filter(ImageFilter.MedianFilter(5)))
+    return out
+
+
+def outside_safe_zone(layer, radius=SAFE_RADIUS, threshold=128):
+    """Share of the layer's opaque pixels that fall outside the safe-zone circle (0 = all inside)."""
+    k = layer.width / 108
+    alpha = layer.getchannel("A")
+    inside = Image.new("L", layer.size, 0)
+    ImageDraw.Draw(inside).ellipse([(54 - radius) * k, (54 - radius) * k, (54 + radius) * k, (54 + radius) * k], fill=255)
+    opaque = alpha.point(lambda a: 255 if a > threshold else 0)
+    total = sum(1 for v in opaque.getdata() if v)
+    out = Image.composite(Image.new("L", layer.size, 0), opaque, inside)
+    return sum(1 for v in out.getdata() if v) / max(total, 1)
+
+
+def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=True, preview=None):
+    """Writes every icon file of the app at `root` from LAYER-sized foreground and monochrome
+    layers: the adaptive layers as PNGs in drawable-nodpi, the gradient background, the legacy
+    mipmaps and the store icon. With `preview`, also writes the engine_icon_preview board there."""
+    res = root / "app/src/main/res"
+    nodpi, drawable_v26, anydpi = res / "drawable-nodpi", res / "drawable-v26", res / "mipmap-anydpi-v26"
+    for folder in (nodpi, drawable_v26, anydpi):
+        folder.mkdir(parents=True, exist_ok=True)
+    for old in ("ic_launcher_foreground.xml", "ic_launcher_monochrome.xml"):
+        (res / "drawable" / old).unlink(missing_ok=True)
+    (drawable_v26 / "ic_launcher_background.xml").write_text(background(top, bottom, diagonal))
+    foreground.save(nodpi / "ic_launcher_foreground.png", optimize=True)
+    monochrome.save(nodpi / "ic_launcher_monochrome.png", optimize=True)
+    (anydpi / "ic_launcher.xml").write_text(ADAPTIVE)
+    (anydpi / "ic_launcher_round.xml").write_text(ADAPTIVE)
+
+    def render(size, crop):
+        img, _, _ = canvas(size, crop, top, bottom, diagonal, supersample=1)
+        lo, hi = crop
+        k = LAYER / 108
+        part = foreground.crop((int(lo * k), int(lo * k), int(hi * k), int(hi * k))).resize((size, size), Image.LANCZOS)
+        img = img.convert("RGBA")
+        img.alpha_composite(part)
+        return img
+
+    for name, px in DENSITIES.items():
+        folder = res / f"mipmap-{name}"
+        folder.mkdir(parents=True, exist_ok=True)
+        icon = render(px * 4, LEGACY_CROP).resize((px, px), Image.LANCZOS)
+        for shape, filename in (("square", "ic_launcher.png"), ("circle", "ic_launcher_round.png")):
+            mask = Image.new("L", (px * 4, px * 4), 0)
+            mask_draw = ImageDraw.Draw(mask)
+            if shape == "square":
+                mask_draw.rounded_rectangle([0, 0, px * 4 - 1, px * 4 - 1], radius=px * 4 * 0.2, fill=255)
+            else:
+                mask_draw.ellipse([0, 0, px * 4 - 1, px * 4 - 1], fill=255)
+            out = icon.copy()
+            out.putalpha(mask.resize((px, px), Image.LANCZOS))
+            out.save(folder / filename, optimize=True)
+    (root / "store").mkdir(exist_ok=True)
+    render(512, STORE_CROP).convert("RGB").save(root / "store/play-icon-512.png", optimize=True)
+    if preview:
+        import tempfile
+        from engine_icon_preview import preview as board
+        with tempfile.TemporaryDirectory() as tmp:
+            icons = Path(tmp) / "assets" / "icons"
+            icons.mkdir(parents=True)
+            Image.open(res / "mipmap-xxxhdpi" / "ic_launcher.png").save(icons / "main_192.png")
+            canvas(LAYER, (0, 108), top, bottom, diagonal, supersample=1)[0].save(icons / "adaptive_background_432.png")
+            foreground.save(icons / "adaptive_foreground_432.png")
+            monochrome.save(icons / "adaptive_monochrome_432.png")
+            board(Path(tmp), Path(preview))
+    print("Icons generated.")

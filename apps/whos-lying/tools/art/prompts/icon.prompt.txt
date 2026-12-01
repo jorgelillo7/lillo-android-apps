@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: apps/whos-lying/tools/art/icon.png as it was before this redraw (the head with the bubble on its cheek)
+
+Polished glossy 3D cartoon illustration for a mobile party game app icon, memoji-like: soft rounded shapes, smooth gradients, a glossy highlight, warm studio lighting. Redraw exactly the character of the reference image: the same sly grinning head with the black domino eye mask, the same dark brown fedora, the same face, eyes glancing sideways, the same eyebrow raised. Remove the orange speech bubble completely: nothing beside the cheek or the chin, the cheek and jaw drawn whole. The whole head and the whole hat inside the picture with a clear margin all round, nothing cut off. Exactly one head, no text, no frame, no circle behind it.
