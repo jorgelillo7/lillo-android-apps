@@ -36,7 +36,7 @@ func test_hints_show_only_on_the_first_play_of_recruit_level_one() -> void:
 
 
 ## Level 1 teaches one verb at a time: steer to the better gate until the first row is taken, then
-## aim at the first wave's lane while it stands, then nothing.
+## aim at the first wave's lane while it stands with no row before it, then nothing.
 func test_level_one_teaches_steering_then_aiming() -> void:
 	var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, 1)
 	var run := SummandosRun.new(level)
@@ -55,6 +55,8 @@ func test_level_one_teaches_steering_then_aiming() -> void:
 			seen.append(now.hint)
 		if now.hint == SummandosTutorial.Hint.AIM:
 			assert_eq(now.x, float(run.waves[0].x), "points at the wave's lane")
+			if run.next_row < level.rows.size():
+				assert_gt(level.rows[run.next_row].z, run.waves[0].z, "no row between the squad and the wave")
 		run.steer(run.steer_hint(first.x if run.next_row == 0 else 2.0 * SummandosLevel.best_sides(level)[mini(run.next_row, level.rows.size() - 1)]))
 		run.step(1.0 / 30.0)
 	assert_eq(seen[0], SummandosTutorial.Hint.STEER)

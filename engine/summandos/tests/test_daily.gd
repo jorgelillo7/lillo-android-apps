@@ -14,7 +14,7 @@ func after_all() -> void:
 ## The daily level is the same all day for everybody, another the next day, has a boss, is won by
 ## the best choices, and comes from the worker thread like the others.
 func test_the_daily_level_is_the_same_all_day_and_winnable() -> void:
-	var day := 20423
+	var day := SummandosLevel.today()
 	var once := SummandosLevel.daily(day)
 	var again := SummandosLevel.make(SummandosLevel.DAILY, day)
 	assert_eq(_labels(once), _labels(again), "same day, same level")

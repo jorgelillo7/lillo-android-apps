@@ -1,5 +1,6 @@
-## A hint over the run for the first level: a fingertip sliding towards where the squad should go
-## (or pressing in place once it is there), a chevron in that direction and a line of text.
+## A hint over the run for the first level: a line of text with, under it, a fingertip sliding
+## towards where the squad should go (or pressing in place once it is there) and a chevron in that
+## direction.
 class_name SummandosHint
 extends Control
 
@@ -22,7 +23,7 @@ func _init(finger: Color, outline: Color, arrow: Color) -> void:
 	_outline = outline
 	_arrow = arrow
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label = LilloTheme.title("", 34)
+	label = LilloTheme.title("", 30)
 	label.add_theme_color_override("font_color", arrow)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -44,12 +45,12 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	label.size = Vector2(size.x, 0)
-	label.position = Vector2(0, size.y * 0.5 + TIP_RADIUS * 2.2)
+	label.position = Vector2.ZERO
 	queue_redraw()
 
 
 func _draw() -> void:
-	var centre := Vector2(size.x * 0.5, size.y * 0.5)
+	var centre := Vector2(size.x * 0.5, label.size.y + TIP_RADIUS + 14.0)
 	var phase := fmod(_time, SLIDE_SECONDS) / SLIDE_SECONDS
 	var tip := centre
 	var press := 1.0

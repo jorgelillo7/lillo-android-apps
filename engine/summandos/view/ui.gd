@@ -775,8 +775,8 @@ func _place_hint() -> void:
 	var upright := area.y > area.x
 	teach_hint.anchor_left = 0.0
 	teach_hint.anchor_right = 1.0 if upright else 0.3
-	teach_hint.anchor_top = 0.17 if upright else 0.45
-	teach_hint.anchor_bottom = 0.3 if upright else 0.62
+	teach_hint.anchor_top = 0.13 if upright else 0.45
+	teach_hint.anchor_bottom = 0.29 if upright else 0.62
 
 
 ## The teaching hint over the run: `text` with a finger sliding towards `towards` (-1 left,
