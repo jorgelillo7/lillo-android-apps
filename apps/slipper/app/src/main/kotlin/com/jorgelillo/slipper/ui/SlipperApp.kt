@@ -16,6 +16,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.domain.Daily
+import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
@@ -61,7 +63,11 @@ internal data class Result(
 )
 
 @Composable
-internal fun SlipperApp(vm: SlipperViewModel) {
+internal fun SlipperApp(
+    vm: SlipperViewModel,
+    /** Debug builds only, for the store screenshots: fixed runs played by [Demo], no lesson, no tips. */
+    demo: Boolean = false
+) {
     val saved by vm.saved.collectAsStateWithLifecycle()
     val challenge by vm.challenge.collectAsStateWithLifecycle()
     val invalidLink by vm.invalidLink.collectAsStateWithLifecycle()
@@ -88,8 +94,12 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 today = vm.today(),
                 challenge = challenge?.score,
                 challengeSameRun = challenge?.sameRun ?: true,
-                onPlay = { nav.navigate(Run(vm.nextSeed(), lesson = vm.lessonNext())) },
-                onDaily = { nav.navigate(Run(vm.dailySeed(), daily = true)) },
+                onPlay = {
+                    nav.navigate(if (demo) Run(Demo.SEED) else Run(vm.nextSeed(), lesson = vm.lessonNext()))
+                },
+                onDaily = {
+                    nav.navigate(Run(if (demo) Daily.seed(Demo.DAILY_DAY) else vm.dailySeed(), daily = true))
+                },
                 onDismissChallenge = vm::dismissChallenge,
                 onSkin = vm::chooseSkin,
                 onKidSkin = vm::chooseKidSkin,
@@ -110,8 +120,9 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 muted = state.muted,
                 sounds = sounds,
                 lesson = run.lesson,
-                tips = PowerKind.entries.toSet() - state.powersSeen,
-                onPowerSeen = vm::markPowerSeen
+                tips = if (demo) emptySet() else PowerKind.entries.toSet() - state.powersSeen,
+                onPowerSeen = vm::markPowerSeen,
+                pilot = demo
             ) { world ->
                 val previousBest = if (run.daily) state.dailyBest(vm.today()) else state.best
                 val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden)

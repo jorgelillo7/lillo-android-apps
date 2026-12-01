@@ -234,6 +234,23 @@ under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer 
   `theFirstChunksAreBareFloor`, `theStartIsNeverEmpty`, `roomsFollowEachOther`,
   `noHighSlippersInTheFirstSeconds`, `runsLastLongEnoughToBeFunAndAlwaysEnd`
 
+### Requirement: The store screenshots come from a fixed demo
+
+A debug build launched with the `demo` extra SHALL play fixed runs (`Demo.SEED`, and the run of
+the day of `Demo.DAILY_DAY`) with `Demo.input` deciding every step, with no lesson and no power-up
+explanations, standing still at each of `Demo.STOPS` until a tap and letting go at
+`Demo.PILOT_UNTIL`. Both runs SHALL be free of hits and stumbles until then, the same at every
+stop every time, and caught soon after. A release build ignores the extra.
+
+Captures taken from live runs kept catching the kid mid-stumble.
+
+#### Scenario: the demo
+- **WHEN** both demo runs play on autopilot **THEN** no hit or stumble happens before `PILOT_UNTIL`, at every stop the kid is not stumbling and has eaten, and the run ends caught
+- **WHEN** a demo run plays twice **THEN** the worlds at the stops are equal
+- **WHEN** the app is launched with the extra and Play is tapped **THEN** it stands still at the first stop with the engine's score for it, goes on after a tap, and ends on its own
+- *Verifies:* `theDemoRunsAreCleanAtEveryStop`, `theDemoRunsEndSoonAfterThePilotLetsGo`,
+  `theDemoIsTheSameEveryTime`, `theDemoStandsStillAtEachStopAndEndsOnItsOwn`
+
 ### Requirement: A run can be played from start to being caught
 
 #### Scenario: the flow

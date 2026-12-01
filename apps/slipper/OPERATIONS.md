@@ -28,6 +28,8 @@ UI test tags: `play`, `daily`, `sound`, `about`, `best`, `skin_<classic|checked|
 |---|---|
 | Balance report (bots over 200 seeds) | `./gradlew :apps:slipper:domain:test -i \| grep balance:` |
 | Regenerate the sounds | `python3 apps/slipper/tools/generate_sounds.py` |
+| Store screenshots (fixed demo runs) | `apps/slipper/tools/capture_store_screenshots.sh` (emulator) |
+| The demo by hand (debug build) | `adb shell am start -n com.jorgelillo.slipper/.MainActivity --ez demo true`: Play and the run of the day play `Demo` (domain) and stand still at `Demo.STOPS` until a tap (tag `demo_hold`) |
 
 Changing anything that alters runs (GameConfig, House, Engine) bumps `GameConfig.VERSION`: challenge
 links carry it, and a seed only replays the same run on the same version.

@@ -10,7 +10,8 @@
 #   look dark|light                        the phone's look; captures start in the light one and
 #                                          go back to it on exit
 #   for locale in $CAPTURE_LOCALES; do     en-US es-ES, or LOCALES="es-ES" to redo one
-#     capture_open "$locale" [wait] [keep] clean data (not with keep), the locale, launch
+#     capture_open "$locale" [wait] [keep] clean data (not with keep), the locale, launch (with
+#                                          CAPTURE_START_ARGS, if set, as the launch's extras)
 #     ... tap / type_in / swipe_up / back / shot "$locale" <name>, the app's own steps ...
 #   done
 #
@@ -61,7 +62,9 @@ capture_open() {
   [ "${3:-}" = keep ] || "$ADB" shell pm clear "$PKG" >/dev/null
   "$ADB" shell cmd locale set-app-locales "$PKG" --locales "$locale"
   "$ADB" shell am force-stop "$PKG"
-  "$ADB" shell am start -W -n "$PKG/.MainActivity" >/dev/null
+  # CAPTURE_START_ARGS: extras for the launch (e.g. "--ez demo true" for an app's fixed demo runs).
+  # shellcheck disable=SC2086
+  "$ADB" shell am start -W -n "$PKG/.MainActivity" ${CAPTURE_START_ARGS:-} >/dev/null
   sleep "$wait"
 }
 

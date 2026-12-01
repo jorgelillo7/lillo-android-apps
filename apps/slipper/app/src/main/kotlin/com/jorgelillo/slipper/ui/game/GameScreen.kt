@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.GameConfig
@@ -61,6 +63,7 @@ import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.theme.Kitchen
 import kotlin.math.min
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /** The finger, between frames: a touch is one [tapped] step, [holding] while it stays down. */
 private class Finger {
@@ -77,6 +80,10 @@ private class Finger {
 internal class RunState : ViewModel() {
     var world: World? = null
     var paused = false
+
+    /** Demo: the next of [Demo.STOPS] to stand still at, and whether it is standing still now. */
+    var stop = 0
+    var held = false
 
     /** The power-up being explained, and when (run time) it was picked up. */
     var tip: Pair<PowerKind, Double>? = null
@@ -129,6 +136,8 @@ internal fun GameScreen(
     /** Power-ups not yet explained: the first one picked up gets a line saying what it does. */
     tips: Set<PowerKind> = emptySet(),
     onPowerSeen: (PowerKind) -> Unit = {},
+    /** The store screenshots' demo: [Demo.input] plays, standing still at each of [Demo.STOPS] until a tap. */
+    pilot: Boolean = false,
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
@@ -137,6 +146,7 @@ internal fun GameScreen(
     val run: RunState = viewModel(key = "run-$seed")
     var world by remember(seed) { mutableStateOf(run.world ?: Engine.start(seed, lesson)) }
     var tip by remember(seed) { mutableStateOf(run.tip) }
+    var held by remember(seed) { mutableStateOf(run.held) }
     val unexplained by rememberUpdatedState(tips)
     val seen by rememberUpdatedState(onPowerSeen)
     var paused by remember(seed) { mutableStateOf(run.paused) }
@@ -161,8 +171,13 @@ internal fun GameScreen(
         var pending = 0.0
         var frozenUntil = 0L
         while (!world.over) {
+            if (held) {
+                // Standing still asks for no frames: the screen goes idle, as a screenshot tool wants.
+                snapshotFlow { held }.first { !it }
+                last = 0L
+            }
             withFrameNanos { now ->
-                if (paused) {
+                if (paused || held) {
                     last = 0L
                     return@withFrameNanos
                 }
@@ -170,7 +185,14 @@ internal fun GameScreen(
                 last = now
                 var w = world
                 while (pending >= GameConfig.STEP && !w.over) {
-                    val next = Engine.step(w, finger.take())
+                    if (pilot && run.stop < Demo.STOPS.size && w.time >= Demo.STOPS[run.stop]) {
+                        run.stop++
+                        held = true
+                        run.held = true
+                        pending = 0.0
+                        break
+                    }
+                    val next = Engine.step(w, if (pilot) Demo.input(w) else finger.take())
                     for (e in next.eventsSince(w.time)) {
                         if (!quiet) sounds?.play(e.kind, next.combo)
                         when (e.kind) {
@@ -211,11 +233,12 @@ internal fun GameScreen(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
-                    // The tap that resumes a paused run is not a jump.
-                    val resuming = paused
-                    if (resuming) {
+                    // The tap that resumes a paused (or held) run is not a jump.
+                    if (paused || held) {
                         paused = false
                         run.paused = false
+                        held = false
+                        run.held = false
                     } else {
                         finger.tapped = true
                         finger.holding = true
@@ -237,6 +260,8 @@ internal fun GameScreen(
             kidSkin,
             tip = tip?.takeIf { world.time - it.second < TIP_SECONDS }?.first
         )
+        // For the capture script: the demo stands still, ready for a screenshot.
+        if (held) Box(Modifier.size(1.dp).testTag("demo_hold"))
     }
 }
 
