@@ -65,7 +65,10 @@ Godot's own font.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`), both outlined like the run's characters and the crossbowman in the leader's two tones; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
+  (`LilloModelStage`, drawn at the screen's own resolution with multisampling), both outlined
+  and the crossbowman in the leader's two tones; up close they are drawn on both sides (the cape's
+  inside is cloth, not outline), their outline only round their edges, 2 layout pixels thick at any
+  size, and the crossbow in its own wood and metal; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
 
 ## World
 
@@ -102,7 +105,9 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   sky, the title breathing over it and the four rank buttons (Recruit, Soldier, Captain, Legend)
   plus Endless, glossy, each with its badge and its operations in small type underneath. Two quiet round icons
   top-right: a "?" with the How to play card, a speaker that mutes or unmutes everything, and a gear that
-  opens **Settings** (sound, music, vibration, night mode, squad colour, About). The performance
+  opens **Settings** (sound, music, vibration, night mode, squad colour, About). Where the title
+  would meet those icons (a tablet sideways), the menu moves down under them, and the title
+  narrows only if there is no room to move. The performance
   test is only a command-line option (`--mode=stress`).
 - **About**: the name and version, one block per credit (side by side when sideways) (what, who, licence and a tappable link),
   and the no-ads line. The bought pack (KayKit Skeletons EXTRA) gets its own line when its models

@@ -1,7 +1,3 @@
-Daily level and clearer play ⚔️
-- Daily level: a new one every day, the same for everybody
-- Recruit's first level teaches you to pick a gate and to aim
-- The camera comes close to a small squad and pulls back as it grows
-- Passing a gate, the count runs up or down with a flash and a buzz
-- In Endless, your record after every level
-- Bigger far signs, readable on small phones
+Cleaner menu ✨
+- On tablets the title no longer runs under the top buttons
+- Sharper, cleaner menu characters, with a real wooden crossbow
