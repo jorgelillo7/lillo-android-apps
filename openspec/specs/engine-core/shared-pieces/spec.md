@@ -72,6 +72,16 @@ vertical by its own yaw from facing -z; a member with neither SHALL stand unturn
 - **WHEN** a member is placed at (1, 1, 1) with scale 2 and a quarter turn **THEN** it faces -x, is twice as tall and stands at its point; with no scale or yaw its basis is the identity
 - *Verifies:* `test_a_member_turns_to_its_yaw_and_keeps_its_scale`
 
+### Requirement: A baked crowd can have bigger heads
+
+A character baked into crowd poses SHALL keep the asked height, and a bone asked to grow (the
+head, so a crowd reads from further away) SHALL be that much bigger in every pose, grown once
+per pose, never once more for each pose baked before it.
+
+#### Scenario: growing a bone
+- **WHEN** a character with a head half as wide as its body is baked with its head grown twice, over three poses **THEN** every pose is the asked height, the head is as wide as the body, and the three poses are the same size
+- *Verifies:* `test_a_grown_bone_bakes_bigger_and_only_once`
+
 ### Requirement: Cartoon outlines and impact bursts
 
 An outlined material SHALL be the same material with a rim pass of the given colour and pixel
