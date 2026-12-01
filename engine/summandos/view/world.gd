@@ -233,6 +233,7 @@ func _build() -> void:
 		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
 			palette.squad_glow)
 		leader_player = leader.get_meta("player")
+		_dress_like_the_crowd(leader)
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
 		soldiers_view = LilloAnimatedCrowd.new(soldier, SOLDIER_CAPACITY, 1.0, LilloFigure.material(outline))
@@ -289,6 +290,24 @@ func _build() -> void:
 
 	camera = Camera3D.new()
 	add_child(camera)
+
+
+## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
+## so the scale set once holds) and the same two tones, in the model's own units.
+func _dress_like_the_crowd(model: Node3D) -> void:
+	for skeleton: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		for bone_name in SQUAD_GROW:
+			var bone := skeleton.find_bone(bone_name)
+			if bone >= 0:
+				skeleton.set_bone_pose_scale(bone, Vector3.ONE * float(SQUAD_GROW[bone_name]))
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var material := part.material_override as ShaderMaterial
+		if material == null:
+			continue
+		material.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
+		material.set_shader_parameter("neck", SummandosModels.NATIVE_HEIGHT * SQUAD_NECK)
+		material.set_shader_parameter("fade", SQUAD_FADE)
+		material.set_shader_parameter("rim", SQUAD_RIM)
 
 
 ## A glowing ring on the ground round the leader, so the squad's head stands out of the crowd.

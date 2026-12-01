@@ -32,7 +32,7 @@ takes the hue from the squad colour; faces and hands keep their skin tone, and w
 (hoods, shoulders) is painted lighter, so a crowd seen from the chase camera splits into soldiers.
 The crowd's soldiers also have heads 15 % bigger (baked into their poses), bodies painted darker
 than their hoods from the neck down, a brighter rim and a thicker outline, so each row of hoods
-stands apart from the next; none of it adds a draw call or a triangle.
+stands apart from the next; the leader gets the same head and tones. None of it adds a draw call or a triangle.
 
 ## Type
 
