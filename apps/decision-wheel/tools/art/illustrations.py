@@ -33,7 +33,9 @@ PIECES = {
     "art_first_spin": Piece(
         "1:1",
         "Two chunky glossy dice tumbling in mid-air, one raspberry red and one sunny yellow, with white "
-        "rounded pips, a few small motion sparkles around them.",
+        "rounded pips laid out like real dice: each face shows one to six pips in the standard pattern "
+        "(the red die's front face five, the yellow die's front face three), no face with more than six. "
+        "A few small motion sparkles around them.",
         size=(192, 192), ref="icon",
     ),
 }

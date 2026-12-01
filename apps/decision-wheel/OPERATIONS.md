@@ -17,7 +17,8 @@ Package: `com.jorgelillo.decisionwheel` (minSdk 24: navigation-compose needs it)
 | Reset to presets (clears wheels and history) | `$ADB shell pm clear com.jorgelillo.decisionwheel` |
 | Run in Spanish | `$ADB shell cmd locale set-app-locales com.jorgelillo.decisionwheel --locales es-ES` |
 | Smoke test (release build, emulator running) | `apps/decision-wheel/tools/smoke_test.sh` |
-| Regenerate icons | `.venv/bin/python apps/decision-wheel/tools/generate_icon.py` |
+| Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/decision-wheel/tools/generate_icon.py` |
+| Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/decision-wheel/tools/art/illustrations.py [id ...]` |
 
 UI test tags (usable with `scripts/tap-text.sh`): `new_wheel`, `more`, `spin`, `accept`, `again`,
 `history`, `edit`, `back`, `name`, `new_option`, `save`, `favorite_<wheel id>` (home cards and
