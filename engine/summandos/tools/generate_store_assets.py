@@ -38,8 +38,8 @@ LOCALES = {
         "headlines": {
             "01-menu": ("Grow your squad", "with mental maths"),
             "02-gates": ("Which gate gives more?", "Pick well and add up"),
-            "02b-cast": ("Crossbows versus skeletons", "and a dragon at the top"),
-            "03-battle": ("Hundreds of crossbows", "against the horde"),
+            "02b-cast": ("Crossbowmen versus skeletons", "and a dragon at the top"),
+            "03-battle": ("Hundreds of crossbowmen", "against the horde"),
             "04-boss": ("Giant bosses", "every five levels"),
             "05-think": ("Legend mode:", "two steps, no mistakes"),
             "06-levels": ("Four ranks", "and 100 levels with stars"),
