@@ -1,7 +1,3 @@
-Nivel del día y más claridad ⚔️
-- Nivel del día: uno nuevo cada día, el mismo para todos
-- El primer nivel de Recluta enseña a elegir puerta y a apuntar
-- La cámara se acerca a un pelotón pequeño y se aleja según crece
-- Al cruzar una puerta, el número sube o baja con un destello y una vibración
-- En Infinito, tu récord tras cada nivel
-- Carteles lejanos más grandes, que se leen en móviles pequeños
+Menú más limpio ✨
+- En tabletas el título ya no queda bajo los botones de arriba
+- Personajes del menú más nítidos y limpios, con una ballesta de madera de verdad
