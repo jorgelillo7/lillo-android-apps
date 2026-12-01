@@ -55,6 +55,17 @@ The squad of the first levels read as a cluster of hoods with the bottom third o
 - **WHEN** the camera rig is worked out for 5 soldiers and for 60 **THEN** for 5 it is lower and nearer and the leader stands at least 30 % taller on screen; for 60 it is the full rig; in between it only moves back
 - *Verifies:* `test_a_small_squad_is_filmed_closer`
 
+### Requirement: Taking a gate is felt
+
+When the squad passes a gate its count SHALL run from the old number to the new one in under half
+a second, fast first and never past it, and flash a gain colour or a loss colour (with a burst
+round the leader and the gate's operation rising over it); the phone SHALL give a short tick for a
+gain and a longer one for a loss, unless Vibration is off in the settings.
+
+#### Scenario: count-up and flash
+- **WHEN** the squad goes from 8 to 27 **THEN** the count shows 8, passes halfway within the first third of the time and ends on 27; from 54 to 27 it only counts down; gain and loss colours differ in both themes
+- *Verifies:* `test_the_count_runs_up_to_the_new_number_and_flashes_gain_or_loss`
+
 ### Requirement: Thinking pauses stop the run until the player is ready
 
 A row marked to think SHALL stop the run before it for the level's think time (5 s), with

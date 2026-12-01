@@ -357,7 +357,8 @@ func _sound_run() -> void:
 			audio.play("gate_up", clampf(1.0 + (run.soldiers - before) / maxf(1.0, before) * 0.25, 1.0, 1.6))
 		else:
 			audio.play("gate_down")
-		audio.buzz(20)
+		# A tick for a gain, a longer one for a loss; LilloAudio skips it with Vibration off.
+		audio.buzz(20 if run.soldiers >= heard.soldiers else 45)
 	if not run.target().is_empty() and run.soldiers > 0:
 		audio.play("shot", randf_range(0.9, 1.15), -16.0)
 	if run.kills > heard.kills:

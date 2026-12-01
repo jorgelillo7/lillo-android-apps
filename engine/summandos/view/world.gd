@@ -94,6 +94,9 @@ const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
 const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
 const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
+## After a gate the count runs up (or down) to the new number over this many seconds, flashing
+## the gain or loss colour.
+const COUNT_UP_SECONDS := 0.45
 
 var palette: Dictionary
 var texts: Dictionary
@@ -148,6 +151,10 @@ var bullet_ends := PackedFloat32Array()
 ## Sideways distance each bolt covers on its way, so it flies to the wave's lane.
 var bullet_drift := PackedFloat32Array()
 var shown_row := 0
+## The count a gate started from, the seconds its count-up has left, and the soldiers last frame.
+var count_from := 0
+var count_left := 0.0
+var last_soldiers := 0
 ## Gates all in one colour, so the colour never hints which one grows the squad.
 var neutral_gates := false
 ## Camera rig for the current orientation: height, distance behind the squad, look-ahead.
@@ -182,6 +189,8 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 	formation_cache.clear()
 	shown_row = 0
 	pulled = pull_back(level.start_soldiers)
+	last_soldiers = level.start_soldiers
+	count_left = 0.0
 	for node in row_nodes:
 		node.queue_free()
 	row_nodes.clear()
@@ -659,13 +668,18 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	count_label.position = squad + COUNT_ABOVE.lerp(aside, fight)
 	count_badge.position = count_label.position
 	count_badge.visible = running
-	count_label.text = str(run.soldiers) if running else ""
 	if run.next_row > shown_row:
 		shown_row = run.next_row
 		var pick := run.last_pick
 		var text := (pick.gate as LilloGate).label() if pick.has("gate") else weapon_text(pick.weapon)
 		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), text, palette.weapon, palette.outline)
 		LilloFx.pulse(count_label)
+		if run.soldiers != last_soldiers:
+			_gate_flash(run.soldiers > last_soldiers)
+	count_left = maxf(0.0, count_left - delta)
+	var shown := counted(count_from, run.soldiers, 1.0 - count_left / COUNT_UP_SECONDS)
+	count_label.text = str(shown) if running else ""
+	last_soldiers = run.soldiers
 	for node in row_nodes:
 		node.visible = node.position.z > run.z - 0.5
 		if node.visible:
@@ -712,6 +726,25 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
 	camera.look_at(Vector3(x * 0.35, view.look_y, run.z + view.ahead) + jolt)
 	scenery.follow(camera.position.z)
+
+
+## The count after a gate: it runs from what the squad had and flashes the gain or loss colour,
+## with a burst of that colour round the leader.
+func _gate_flash(gained: bool) -> void:
+	count_from = last_soldiers
+	count_left = COUNT_UP_SECONDS
+	var colour: Color = palette.gain if gained else palette.hurt
+	count_label.modulate = colour
+	count_label.create_tween().tween_property(count_label, "modulate", palette.weapon, COUNT_UP_SECONDS * 1.6) \
+		.set_ease(Tween.EASE_IN)
+	LilloBurst.spawn(self, leader.position + Vector3(0, 0.8, 0), colour, 2.0)
+
+
+## The number a count-up shows `share` (0 to 1) of the way from `from` to `to`, fast first and
+## settling on `to`.
+static func counted(from: int, to: int, share: float) -> int:
+	var t := clampf(share, 0.0, 1.0)
+	return roundi(lerpf(from, to, 1.0 - pow(1.0 - t, 3.0)))
 
 
 ## A boss's blow: it lunges (swinging its weapon when the model has the clip), the camera shakes
