@@ -47,12 +47,26 @@ var think_seconds := 5.0
 ## The boss at the end, or empty: {"model": file, "colour": index into BOSS_COLOURS, "height": m}.
 var boss := {}
 
-## The bosses that throw fireballs.
-const RANGED_BOSSES := ["Skeleton_Mage.glb", "Necromancer.glb"]
-## The skeleton models a boss can be, in turn. The Golem and the Necromancer come from a bought
-## pack; without it SummandosModels draws a free stand-in, so a level is the same either way.
-const BOSS_MODELS := ["Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb", "Skeleton_Rogue.glb",
-	"Necromancer.glb", "Skeleton_Minion.glb"]
+## The bosses that throw fireballs (the dragon breathes them).
+const RANGED_BOSSES := ["Skeleton_Mage.glb", "Necromancer.glb", "Dragon.glb"]
+## The models a boss can be, weakest to strongest. The Golem and the Necromancer come from a
+## bought pack; without it SummandosModels draws a free stand-in, so a level is the same either way.
+const BOSS_MODELS := ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+	"Skeleton_Golem.glb", "Necromancer.glb", "Dragon.glb"]
+## Each rank's bosses, one every fifth level, climbing to its strongest: Recruit and Soldier end on
+## the Necromancer, Captain on the dragon, Legend's two are the strongest pair.
+const BOSS_CLIMBS := {
+	Mode.EASY: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+		"Skeleton_Golem.glb", "Necromancer.glb"],
+	Mode.NORMAL: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+		"Skeleton_Golem.glb", "Necromancer.glb"],
+	Mode.ADULT: ["Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+		"Necromancer.glb", "Dragon.glb"],
+	Mode.EXPERT: ["Necromancer.glb", "Dragon.glb"],
+}
+## The endless run's climb, from the minion to the dragon at level 30, then round again bigger.
+const ENDLESS_CLIMB := ["Skeleton_Minion.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+	"Necromancer.glb", "Dragon.glb"]
 ## [{z, left, right, think?}] where left/right are {"gate": LilloGate} or {"weapon": damage multiplier}.
 var rows: Array[Dictionary] = []
 ## [{z, x, count, hp, boss?, bite?, burn?}]: x is the lane the wave comes down (0 the middle), hp
@@ -125,7 +139,7 @@ static func depth(mode: Mode, number: int) -> float:
 ## depth past Captain's last level, growing by ENDLESS_STEP a level up to ENDLESS_MAX_D.
 static func endless(number: int) -> SummandosLevel:
 	var d := minf(ENDLESS_MAX_D, 1.0 + number * ENDLESS_STEP)
-	return _generate(Mode.ADULT, number, d, "summandos-endless-%d" % number)
+	return _generate(Mode.ADULT, number, d, "summandos-endless-%d" % number, true)
 
 
 ## Level `number` (from 1) of a mode, the same every time: more rows, harder sums and bigger waves
@@ -135,11 +149,11 @@ static func generate(mode: Mode, number: int) -> SummandosLevel:
 	return _generate(mode, number, depth(mode, number), "summandos-%d-%d" % [mode, number])
 
 
-static func _generate(mode: Mode, number: int, d: float, seed_name: String) -> SummandosLevel:
+static func _generate(mode: Mode, number: int, d: float, seed_name: String, endless_run := false) -> SummandosLevel:
 	var level: SummandosLevel
 	for attempt in MAX_DRAWS:
 		var seed_text := seed_name + ("" if attempt == 0 else "-%d" % attempt)
-		level = _draw(mode, number, d, hash(seed_text))
+		level = _draw(mode, number, d, hash(seed_text), endless_run)
 		var run := SummandosRun.simulate(level, best_sides(level))
 		if run.state == SummandosRun.State.WON and run.lowest >= floor_soldiers(level, mode):
 			break
@@ -158,7 +172,7 @@ static func floor_soldiers(level: SummandosLevel, mode: Mode) -> int:
 	return maxi(MIN_SQUAD, gates_low)
 
 
-static func _draw(mode: Mode, number: int, d: float, seed_value: int) -> SummandosLevel:
+static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_run := false) -> SummandosLevel:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var expert := mode == Mode.EXPERT
@@ -211,20 +225,22 @@ static func _draw(mode: Mode, number: int, d: float, seed_value: int) -> Summand
 			"count": 1, "hp": 1.0 + d})
 	var has_boss := number % 5 == 0
 	if has_boss:
-		level.boss = boss_look(mode, number)
+		level.boss = boss_look(mode, number, endless_run)
 	level.waves.append({"z": level.length - 10.0, "x": 0.0, "count": 1, "hp": 1.0, "boss": has_boss,
 		"ranged": has_boss and level.boss.model in RANGED_BOSSES})
 	_size_waves(level, mode, d)
 	return level
 
 
-## How the boss of level `number` looks: models and colours rotate so no two bosses in a mode
-## share both, and each is bigger than the last, up to the size of the ninth.
-static func boss_look(mode: Mode, number: int) -> Dictionary:
+## How the boss of level `number` looks: its mode's climb (BOSS_CLIMBS, ENDLESS_CLIMB) from the
+## weakest boss to the strongest, colours rotating so no two bosses in a mode share both model and
+## colour, and each bigger than the last, up to the size of the ninth.
+static func boss_look(mode: Mode, number: int, endless_run := false) -> Dictionary:
 	var turn := maxi(0, number / 5 - 1)
+	var climb: Array = ENDLESS_CLIMB if endless_run else BOSS_CLIMBS[mode]
 	return {
-		"model": BOSS_MODELS[turn % BOSS_MODELS.size()],
-		"colour": (turn + turn / BOSS_MODELS.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
+		"model": climb[turn % climb.size()],
+		"colour": (turn + turn / climb.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
 		"height": 5.0 + mini(turn, 8) * 0.5,
 	}
 

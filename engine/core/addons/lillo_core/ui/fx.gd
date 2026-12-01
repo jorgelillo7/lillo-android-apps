@@ -29,9 +29,13 @@ static func pulse(node: Node3D, amount := 1.3) -> void:
 	node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK)
 
 
+## How a rising text is drawn against the rest of the scene: above hit flashes (LilloBurst, 10).
+const RISING_PRIORITY := 12
+
+
 ## Text that rises from `at` (in `parent`'s space, so it travels with it) and fades, e.g. "+25"
-## over a squad that just took a gate.
-static func rising_text(parent: Node3D, at: Vector3, text: String, colour: Color, outline: Color) -> void:
+## over a squad that just took a gate. Returns the label.
+static func rising_text(parent: Node3D, at: Vector3, text: String, colour: Color, outline: Color) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 110
@@ -39,14 +43,19 @@ static func rising_text(parent: Node3D, at: Vector3, text: String, colour: Color
 	label.pixel_size = 0.01
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
+	label.render_priority = RISING_PRIORITY + 1
+	label.outline_render_priority = RISING_PRIORITY
 	label.modulate = colour
 	label.outline_modulate = outline
 	label.position = at
 	parent.add_child(label)
 	var tween := label.create_tween().set_parallel()
 	tween.tween_property(label, "position", at + Vector3(0, 1.2, 0), 0.9).set_ease(Tween.EASE_OUT)
+	# The outline fades with the letters, or a dark ghost of the text stays behind.
 	tween.tween_property(label, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tween.tween_property(label, "outline_modulate:a", 0.0, 0.9).set_delay(0.3)
 	tween.chain().tween_callback(label.queue_free)
+	return label
 
 
 ## A burst of confetti from the top of `parent`, in `colours`.

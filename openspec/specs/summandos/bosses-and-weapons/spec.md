@@ -2,7 +2,7 @@
 
 A boss ends every fifth level, and weapon crates (pistols ×2, a bazooka ×3) multiply the
 squad's damage. A boss is a real fight: it eats soldiers on contact instead of being traded
-away, and the mage and the Necromancer throw fireballs the player can dodge.
+away, and the mage, the Necromancer and the dragon throw fireballs the player can dodge.
 
 - **Source:** `engine/summandos/game/run.gd`, `engine/summandos/game/level.gd`,
   `engine/summandos/view/models.gd` (`SummandosModels`)
@@ -33,29 +33,53 @@ squad shot them; a boss the player does not notice is not a boss.
 
 ### Requirement: Fireballs land where the squad stood
 
-The mage and the Necromancer, and no other boss, SHALL throw fireballs while awake and out of
-contact. A fireball SHALL aim at where the squad stands when thrown and burn soldiers only if
+The mage, the Necromancer and the dragon, and no other boss, SHALL throw fireballs while awake
+and out of contact. A fireball SHALL aim at where the squad stands when thrown and burn soldiers only if
 the squad is still within its ring when it lands.
 
 #### Scenario: burning and dodging
 - **WHEN** the squad stays put under a mage **THEN** one fireball lands on it and burns 4 soldiers
 - **WHEN** the squad moves 3 m aside while a fireball flies **THEN** no soldier burns
-- **WHEN** the six bosses of Recruit are generated **THEN** only the mage's (level 10) and the Necromancer's (level 25) waves are ranged and burn
+- **WHEN** the six bosses of Recruit are generated **THEN** only the mage's (level 20) and the Necromancer's (level 30) waves are ranged and burn
 - *Verifies:* `test_a_mage_fireball_burns_the_squad_where_it_stood_unless_it_moves`,
-  `test_only_the_mage_and_the_necromancer_throw_fireballs`
+  `test_only_the_mage_the_necromancer_and_the_dragon_throw_fireballs`
 
-### Requirement: Six bosses take turns, each bigger, none alike
+### Requirement: Bosses climb to each rank's strongest, each bigger, none alike
 
-Bosses SHALL take turns as warrior, mage, Golem, rogue, Necromancer and minion, each bigger
-than the last in its mode, and no two bosses in a mode SHALL share both model and colour.
-The Golem and the Necromancer come from a bought pack that is not in the repo; without it a
-free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the same.
+A boss every fifth level SHALL climb from the weakest to the rank's strongest: Recruit and
+Soldier minion, rogue, warrior, mage, Golem, Necromancer; Captain rogue, warrior, mage, Golem,
+Necromancer and the dragon at level 30; Legend the Necromancer at 5 and the dragon at 10; the
+endless run minion, warrior, mage, Golem, Necromancer and the dragon at level 30, then round
+again. Each boss SHALL be bigger than the last in its mode, and no two bosses in a mode SHALL
+share both model and colour. The Golem and the Necromancer come from a bought pack that is not in
+the repo; without it a free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the
+same. The dragon is built by our own script from a CC0 model and committed, so it is in every
+build.
 
 #### Scenario: looks and stand-ins
 - **WHEN** every boss of every mode is looked up **THEN** no model and colour pair repeats, heights grow, and the level carries that look
 - **WHEN** a boss model is missing on this machine **THEN** its stand-in is drawn (the Golem as a warrior, the Necromancer as a mage), and a stand-in is never itself a bought model
+- **WHEN** a bought model's committed .import file is there without the model **THEN** the model counts as missing, so the level map, the menu and the run draw its stand-in instead of failing to load it
+- **WHEN** the bosses of every rank and of the endless run are looked up **THEN** each climbs as above to its strongest, the endless run's second round is bigger, the dragon breathes fire, and the dragon is there without fetching anything
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
-  `test_a_missing_bought_model_falls_back_to_a_free_one`
+  `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
+  `test_bosses_climb_to_the_strongest_in_every_mode`
+
+### Requirement: A fighting boss is seen whole
+
+While a boss fights the squad, the camera SHALL keep its whole figure on screen, its top below
+the HUD's plate and its sides inside the screen even at the peak of its lunge, with the squad's
+front still showing, on phones and tablets, upright and sideways, for every boss and size the
+game puts on the track. The camera SHALL move back and tilt no more than that takes.
+
+The purple dragon of Captain 30 once fought with only its belly and legs on screen, its head and
+wings behind the HUD.
+
+#### Scenario: framing the fight
+- **WHEN** every rank's bosses and the endless run's up to the size cap are framed for a phone and a tablet, upright and sideways **THEN** each one's top is under the HUD, its sides are on screen and the squad's front shows
+- **WHEN** each boss walks and strikes **THEN** its reach stays within the table the camera frames it by
+- *Verifies:* `test_every_boss_fight_fits_under_the_hud`, `test_screen_points_follow_the_camera`,
+  `test_boss_extents_match_the_models`
 
 ### Requirement: Weapons show as what they are
 
@@ -73,6 +97,6 @@ and beside its portrait on the boss bar. A bought model drawn by its free stand-
 stand-in's name with "II", so two bosses of a mode never share a name.
 
 #### Scenario: names
-- **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English
+- **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English; the dragon is "Alanegra" and "Duskwing"
 - **WHEN** the Golem is named on a machine without the bought pack **THEN** it is "Rompehuesos II"; with the pack, "Gólem de Hueso"
 - *Verifies:* `test_every_boss_has_its_own_name`

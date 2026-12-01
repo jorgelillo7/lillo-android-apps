@@ -26,6 +26,20 @@ const ART := "res://assets/art/"
 const FADE := preload("res://view/fade.gdshader")
 ## How big the crossbowman and the next boss stand in the menu's corners.
 const MASCOT := Vector2i(256, 296)
+## The share of a mascot's picture its figure fills from the bottom (the cheering crossbow reaches
+## the top), the space it keeps under the menu's last button, and the smallest it is drawn to keep it.
+const MASCOT_FIGURE := 0.97
+const MASCOT_GAP := 36.0
+const MASCOT_MIN_SCALE := 0.6
+## The share of a mascot's picture its figure fills across, and the smallest it is drawn beside
+## the menu on a screen too short to stand it underneath.
+const MASCOT_FIGURE_WIDTH := 0.55
+const MASCOT_BESIDE_MIN := 0.45
+## The least room kept between a mascot's figure and the screen's edge.
+const MASCOT_EDGE := 8.0
+## Bosses whose figure spreads wider across their stage (wings), and how much of it they fill.
+const WIDE_MASCOTS := ["Dragon.glb"]
+const MASCOT_WIDE_FIGURE := 0.95
 ## The art for each rank button, Recruit to Legend, and Endless's.
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
@@ -49,6 +63,8 @@ var decor: Control
 var boss_corner: Control
 var menu: Control
 var hud: Control
+## The plate behind the HUD's counts and boss bar.
+var hud_plate: Control
 var result: Control
 var paused_card: Control
 var pause_button: LilloIconButton
@@ -336,7 +352,7 @@ func show_cast(squads: Array, bosses: Array) -> void:
 		for entry in row[0]:
 			var file: String = row[1] if row[1] != "" else entry.model
 			var colour: Color = entry if entry is Color else SummandosPalette.BOSS_COLOURS[entry.colour]
-			var body := SummandosModels.character(file, row[2], row[3], colour, false,
+			var body := SummandosModels.character(file, row[2], SummandosModels.stage_height(file, row[3]), colour, false,
 				SummandosModels.ARCHER_SPARES if row[1] != "" else [])
 			if body:
 				line.add_child(LilloModelStage.new(body, row[3], row[4], 0.25))
@@ -352,7 +368,11 @@ func show_boss(look: Dictionary) -> void:
 		child.queue_free()
 	var boss: Node3D = null
 	if not look.is_empty():
-		boss = SummandosModels.character(look.model, "Idle_Combat", 1.6, SummandosPalette.BOSS_COLOURS[look.colour])
+		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
+			SummandosPalette.BOSS_COLOURS[look.colour])
+	boss_corner.set_meta("figure_width", MASCOT_WIDE_FIGURE if not look.is_empty() and look.model in WIDE_MASCOTS
+		else MASCOT_FIGURE_WIDTH)
+	_fit_mascots.call_deferred()
 	if boss:
 		boss_corner.add_child(LilloModelStage.new(boss, 1.6, MASCOT, -0.35))
 	else:
@@ -402,6 +422,8 @@ func _build_menu() -> Control:
 	menu_buttons.append(endless_button)
 	box.add_child(endless_button)
 	menu_box = box
+	box.item_rect_changed.connect(_fit_mascots)
+	get_viewport().size_changed.connect(_fit_mascots, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_fit_menu)
 	_fit_menu.call_deferred()
 	hero_zone = Control.new()
@@ -541,8 +563,54 @@ func _dress_tile(number: int, button: Button, side: float) -> void:
 
 ## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
 func _place_hero_zone() -> void:
-	hero_zone.size = hero.size
-	hero_zone.global_position = hero.global_position
+	var box := hero.get_global_rect()
+	hero_zone.size = box.size
+	hero_zone.global_position = box.position
+
+
+## Where the HUD's plate ends, as a share of the screen's height (the world keeps a fighting boss
+## under it).
+func hud_bottom() -> float:
+	var height := get_viewport().get_visible_rect().size.y
+	return hud_plate.get_global_rect().end.y / maxf(1.0, height) if hud_plate else 0.2
+
+
+## Stands the two mascots in the bottom corners, each in the corner's free room: under the menu
+## (upright) shrunk until its head clears the last button by MASCOT_GAP; else (a short upright
+## screen, a tablet, sideways) beside the menu, in its margin, as big as the margin allows and whole
+## on screen.
+func _fit_mascots() -> void:
+	if menu_box == null or hero == null or boss_corner == null:
+		return
+	var area := get_viewport().get_visible_rect().size
+	var menu_rect := menu_box.get_global_rect()
+	var free := area.y - menu_rect.end.y - MASCOT_GAP
+	var fit := free / (hero.size.y * MASCOT_FIGURE)
+	var margins := [menu_rect.position.x, area.x - menu_rect.end.x]
+	for side in 2:
+		var mascot: Control = [hero, boss_corner][side]
+		mascot.pivot_offset = Vector2(mascot.size.x * 0.5, mascot.size.y)
+		var corner_x := -10.0 if side == 0 else area.x - mascot.size.x + 10.0
+		var under_menu := corner_x < menu_rect.end.x and corner_x + mascot.size.x > menu_rect.position.x
+		var scale := 1.0
+		var centre: float = corner_x + mascot.size.x * 0.5
+		var width: float = mascot.get_meta("figure_width", MASCOT_FIGURE_WIDTH)
+		if under_menu and fit >= MASCOT_MIN_SCALE:
+			scale = minf(fit, 1.0)
+			var half_under: float = mascot.size.x * width * scale * 0.5
+			centre = clampf(centre, half_under + MASCOT_EDGE, area.x - half_under - MASCOT_EDGE)
+		else:
+			# Beside the menu: as big as its margin allows, its figure whole between the screen's
+			# edge and the menu, as near its corner as that lets it stand.
+			var margin: float = margins[side]
+			scale = clampf((margin - MASCOT_GAP) / (mascot.size.x * width), MASCOT_BESIDE_MIN, 1.0)
+			var half: float = mascot.size.x * width * scale * 0.5
+			var low: float = half + MASCOT_EDGE if side == 0 else menu_rect.end.x + MASCOT_GAP * 0.5 + half
+			var high: float = menu_rect.position.x - MASCOT_GAP * 0.5 - half if side == 0 else area.x - half - MASCOT_EDGE
+			centre = clampf(centre, low, maxf(low, high))
+		mascot.scale = Vector2.ONE * scale
+		mascot.position = Vector2(centre - mascot.size.x * 0.5, area.y - mascot.size.y)
+	_place_hero_zone()
 
 
 ## A short message at the bottom of the screen.
@@ -609,6 +677,7 @@ func _build_hud() -> Control:
 	shade.content_margin_right = 18
 	shade.content_margin_bottom = 8
 	plate.add_theme_stylebox_override("panel", shade)
+	hud_plate = plate
 	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE

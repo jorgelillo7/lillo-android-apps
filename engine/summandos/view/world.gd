@@ -28,6 +28,12 @@ const GATE_WIDTH := TRACK_WIDTH * 0.5 - 0.3
 const SIGN_Y := 3.2
 const SIGN_HEIGHT := 1.7
 const SIGN_NOTE_HEIGHT := 2.25
+## Far gate signs grow: full size within BOARD_NEAR metres, BOARD_GROWTH times bigger and
+## BOARD_LIFT metres higher from BOARD_FAR on.
+const BOARD_NEAR := 16.0
+const BOARD_FAR := 48.0
+const BOARD_GROWTH := 1.6
+const BOARD_LIFT := 1.0
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -43,6 +49,14 @@ const NAME_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.tt
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
 const FIGURE_HEIGHT := 0.85
+## The squad seen from behind is a field of hoods: bigger heads, a body painted darker than the
+## hood below the neck (a share of the figure's height) and a brighter rim split it into soldiers.
+const SQUAD_GROW := {"head": 1.15}
+const SQUAD_BODY_SHADE := 0.7
+const SQUAD_NECK := 0.95
+const SQUAD_FADE := 0.35
+const SQUAD_RIM := 0.8
+const SQUAD_OUTLINE := 3.2
 ## How much brighter than the palette's colour the skeletons are painted, so a wave reads from afar.
 const ENEMY_BRIGHTNESS := 1.3
 ## Share of a model's triangles each crowd member keeps: small on screen, and the outline draws
@@ -56,6 +70,22 @@ const BOSS_ATTACK := "2H_Melee_Attack_Chop"
 const LUNGE_SECONDS := 0.4
 const LUNGE_REACH := 1.2
 const SHAKE_SECONDS := 0.3
+## The chase camera upright (field of view across the width) and sideways (up the height): its
+## height, distance behind the squad and look-ahead, in metres.
+const FOV_UPRIGHT := 62.0
+const RIG_UPRIGHT := Vector3(7.0, 6.5, 12.0)
+const FOV_SIDEWAYS := 50.0
+const RIG_SIDEWAYS := Vector3(7.5, 9.0, 14.0)
+## How far ahead of the squad a boss stops to fight it (SummandosRun blocks the squad 1 m short).
+const BOSS_STOP := 1.0
+## Where the squad's count floats over the leader, and where it moves while a boss is on the squad,
+## out of the boss's way: upright lower and nearer the camera, over the crowd; sideways, where the
+## squad is near the bottom of the screen, beside the boss (x is away from the deck's middle).
+const COUNT_ABOVE := Vector3(0, 1.9, 0)
+const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
+const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
+## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
+const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 
 var palette: Dictionary
 var texts: Dictionary
@@ -86,6 +116,20 @@ var seen_strikes := 0
 var seen_kills := 0
 var hit_point := Vector3.ZERO
 var last_hit := 0.0
+## Where the HUD's plate ends, as a share of the screen's height from the top (main keeps it up to
+## date), and the camera for this level's boss fight (fight_rig), worked out for the HUD and the
+## screen it was last asked for.
+var hud_bottom := 0.2
+var boss_rig := {}
+var boss_rig_key := ""
+## The boss's reach (SummandosModels.boss_extent) and the height it is drawn at.
+var boss_extent := Vector3(1.1, 0.4, 0.4)
+var boss_height := BOSS_HEIGHT
+## How close the boss is, 0 to 1 (_boss_near), where the count goes for the fight in this
+## orientation, and to which side (+1 right, -1 left), picked as the boss comes near.
+var fight := 0.0
+var count_in_fight := COUNT_IN_FIGHT_UPRIGHT
+var fight_side := 1.0
 ## Seconds left of the boss's lunge and of the camera shake after a blow.
 var lunge := 0.0
 var shake := 0.0
@@ -189,14 +233,22 @@ func _build() -> void:
 	var minion := SummandosModels.scene("Skeleton_Minion.glb")
 	var spares := SummandosModels.ARCHER_SPARES
 	if archer and minion:
-		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL)
-		var tint := SummandosModels.team(running[0], palette.squad, palette.outline)
+		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW)
+		var tint: ShaderMaterial = SummandosModels.team(running[0], palette.squad, palette.outline)
+		tint.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
+		tint.set_shader_parameter("neck", FIGURE_HEIGHT * SQUAD_NECK)
+		tint.set_shader_parameter("rim", SQUAD_RIM)
+		tint.set_shader_parameter("glow", palette.squad_glow)
+		tint.set_shader_parameter("fade", SQUAD_FADE)
+		(tint.next_pass as ShaderMaterial).set_shader_parameter("width", SummandosModels.outline_width() * SQUAD_OUTLINE / SummandosModels.OUTLINE_WIDTH)
 		soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, tint)
-		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL))
+		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW))
 		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), CROWD_DETAIL)
 		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
-		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline)
+		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
+			palette.squad_glow)
 		leader_player = leader.get_meta("player")
+		_dress_like_the_crowd(leader)
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
 		soldiers_view = LilloAnimatedCrowd.new(soldier, SOLDIER_CAPACITY, 1.0, LilloFigure.material(outline))
@@ -237,8 +289,8 @@ func _build() -> void:
 	count_label.outline_size = 24
 	count_label.pixel_size = 0.01
 	count_label.no_depth_test = true
-	count_label.render_priority = 2
-	count_label.outline_render_priority = 1
+	count_label.render_priority = LilloFx.RISING_PRIORITY + 1
+	count_label.outline_render_priority = LilloFx.RISING_PRIORITY
 	count_label.modulate = palette.weapon
 	count_label.outline_modulate = palette.outline
 	add_child(count_label)
@@ -246,11 +298,31 @@ func _build() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 0.95)
 	count_badge.mesh = quad
-	count_badge.material_override = LilloMaterials.badge(palette.squad_dark)
+	var badge := LilloMaterials.badge(palette.squad_dark)
+	badge.render_priority = LilloFx.RISING_PRIORITY - 1
+	count_badge.material_override = badge
 	add_child(count_badge)
 
 	camera = Camera3D.new()
 	add_child(camera)
+
+
+## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
+## so the scale set once holds) and the same two tones, in the model's own units.
+func _dress_like_the_crowd(model: Node3D) -> void:
+	for skeleton: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		for bone_name in SQUAD_GROW:
+			var bone := skeleton.find_bone(bone_name)
+			if bone >= 0:
+				skeleton.set_bone_pose_scale(bone, Vector3.ONE * float(SQUAD_GROW[bone_name]))
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var material := part.material_override as ShaderMaterial
+		if material == null:
+			continue
+		material.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
+		material.set_shader_parameter("neck", SummandosModels.NATIVE_HEIGHT * SQUAD_NECK)
+		material.set_shader_parameter("fade", SQUAD_FADE)
+		material.set_shader_parameter("rim", SQUAD_RIM)
 
 
 ## A glowing ring on the ground round the leader, so the squad's head stands out of the crowd.
@@ -277,6 +349,9 @@ func _dress_boss(level: SummandosLevel) -> void:
 		boss_model = null
 	var look := level.boss if not level.boss.is_empty() else {"model": "Skeleton_Warrior.glb", "colour": 0, "height": BOSS_HEIGHT}
 	var colour: Color = SummandosPalette.BOSS_COLOURS[look.colour]
+	boss_extent = SummandosModels.boss_extent(look.model)
+	boss_height = float(look.height)
+	boss_rig_key = ""
 	boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
 	boss_player = null
 	boss_title = SummandosModels.boss_name(look, texts)
@@ -292,7 +367,8 @@ func _dress_boss(level: SummandosLevel) -> void:
 		plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		plate.modulate = palette.weapon
 		plate.outline_modulate = palette.outline
-		plate.position.y = float(look.height) + 0.9
+		# Over the model's own top: a dragon's head and wings stand above its nominal height.
+		plate.position.y = maxf(float(look.height), SummandosModels.bounds(boss_model).end.y) + 0.9
 		boss_model.add_child(plate)
 		boss_plate = plate
 		boss_player = boss_model.get_meta("player")
@@ -305,12 +381,14 @@ func _fit_camera() -> void:
 	var size := get_viewport().get_visible_rect().size
 	if size.y > size.x:
 		camera.keep_aspect = Camera3D.KEEP_WIDTH
-		camera.fov = 62.0
-		rig = Vector3(7.0, 6.5, 12.0)
+		camera.fov = FOV_UPRIGHT
+		rig = RIG_UPRIGHT
+		count_in_fight = COUNT_IN_FIGHT_UPRIGHT
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
-		camera.fov = 50.0
-		rig = Vector3(7.5, 9.0, 14.0)
+		camera.fov = FOV_SIDEWAYS
+		rig = RIG_SIDEWAYS
+		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
 
 
 func _label(text: String, font_size: int, outline: int, height: float) -> Label3D:
@@ -356,20 +434,26 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		var sizes := gate_font_sizes(text, gate.note)
 		var plate: Color = palette.sign_neutral if neutral_gates else (palette.sign_good if good else palette.sign_bad)
 		var rim: Color = palette.sign_neutral_border if neutral_gates else palette.sign_border
+		# The sign and its text hang on a board centred on the sign, which grows with distance.
+		var board := Node3D.new()
+		board.position.y = SIGN_Y
+		node.add_child(board)
+		node.set_meta("board", board)
 		var sign := _sign(plate, rim, SIGN_NOTE_HEIGHT if gate.note != "" else SIGN_HEIGHT)
-		node.add_child(sign)
+		sign.position.y -= SIGN_Y
+		board.add_child(sign)
 		node.set_meta("sign", sign)
-		var main_label := _label(text, sizes.x, int(sizes.x * 0.16), SIGN_Y + (0.36 if gate.note != "" else 0.0))
+		var main_label := _label(text, sizes.x, int(sizes.x * 0.16), 0.36 if gate.note != "" else 0.0)
 		main_label.modulate = palette.sign_text
 		main_label.outline_modulate = palette.outline
 		main_label.position.z = -0.08
-		node.add_child(main_label)
+		board.add_child(main_label)
 		if gate.note != "":
-			var note := _label(gate.note, sizes.y, int(sizes.y * 0.16), SIGN_Y - 0.55)
+			var note := _label(gate.note, sizes.y, int(sizes.y * 0.16), -0.55)
 			note.modulate = palette.sign_text
 			note.outline_modulate = palette.outline
 			note.position.z = -0.08
-			node.add_child(note)
+			board.add_child(note)
 	else:
 		var crate := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -557,7 +641,11 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
 	leader.position = Vector3(x, 0.0, run.z + 0.2)
 	var running := run.state == SummandosRun.State.RUNNING
-	count_label.position = squad + Vector3(0, 1.9, 0)
+	fight = _boss_near(run)
+	if fight == 0.0:
+		fight_side = 1.0 if x >= 0.0 else -1.0
+	var aside := count_in_fight * Vector3(fight_side, 1.0, 1.0)
+	count_label.position = squad + COUNT_ABOVE.lerp(aside, fight)
 	count_badge.position = count_label.position
 	count_badge.visible = running
 	count_label.text = str(run.soldiers) if running else ""
@@ -569,6 +657,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		LilloFx.pulse(count_label)
 	for node in row_nodes:
 		node.visible = node.position.z > run.z - 0.5
+		if node.visible:
+			_grow_boards(node, node.position.z - run.z)
 	_highlight(run)
 
 	var enemy_points := PackedVector3Array()
@@ -595,7 +685,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	if boss_model:
 		boss_model.visible = not boss_points.is_empty()
 		if boss_model.visible:
-			boss_model.position = boss_points[0] + reach
+			# Stood back by its reach, so a big boss's front, not its middle, meets the squad.
+			boss_model.position = boss_points[0] + reach + Vector3(0, 0, boss_extent.z * boss_height)
 			if boss_plate:
 				boss_plate.visible = boss_points[0].z - run.z > PLATE_HIDES_WITHIN
 	else:
@@ -605,8 +696,9 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	_draw_bullets(run, delta)
 	_draw_fireballs(run)
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
-	camera.position = Vector3(x * 0.35, rig.x, run.z - rig.y) + jolt
-	camera.look_at(Vector3(x * 0.35, 0, run.z + rig.z) + jolt)
+	var view := _view_for(fight)
+	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
+	camera.look_at(Vector3(x * 0.35, view.look_y, run.z + view.ahead) + jolt)
 	scenery.follow(camera.position.z)
 
 
@@ -620,9 +712,95 @@ func _boss_strikes(eaten: int) -> void:
 		if boss_walk != "":
 			boss_player.queue(boss_walk)
 	if eaten > 0:
-		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), "−%d" % eaten, palette.hurt, palette.outline)
+		LilloFx.rising_text(count_label, _over_count(), "−%d" % eaten, palette.hurt, palette.outline)
 		LilloFx.pulse(count_label)
 	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
+
+
+## The camera between the run's rig (0) and the boss fight's (1), eased.
+func _view_for(near: float) -> Dictionary:
+	var run_view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+	if near <= 0.0:
+		return run_view
+	var size := get_viewport().get_visible_rect().size
+	var key := "%s/%.3f/%.3f" % [size, hud_bottom, boss_height]
+	if key != boss_rig_key:
+		boss_rig_key = key
+		boss_rig = fight_rig(rig, boss_height, boss_extent, camera.fov, camera.keep_aspect == Camera3D.KEEP_WIDTH,
+			size.x / maxf(1.0, size.y), hud_bottom)
+	var t := smoothstep(0.0, 1.0, near)
+	var view := {}
+	for k in run_view:
+		view[k] = lerpf(run_view[k], boss_rig[k], t)
+	return view
+
+
+## The camera for a boss fight: from the run's `rig` (height, distance behind, look-ahead), pulled
+## back and up as little as it takes, and tilted up, so that the whole boss, `height` tall with
+## `extent` (top, half-width, reach towards the squad, as shares of its height), stands below the
+## HUD (`hud`, a share of the screen from the top) and inside the screen's sides even at the peak
+## of its lunge, with the squad's front still on screen. Every point relative to the squad.
+static func fight_rig(run_rig: Vector3, height: float, extent: Vector3, fov: float, keep_width: bool,
+		aspect: float, hud: float) -> Dictionary:
+	var best := {}
+	for step in 121:
+		var pull := step * 0.5
+		var margin := -INF
+		for tilt in 13:
+			var view := {"height": run_rig.x + pull * 0.45, "back": run_rig.y + pull, "ahead": BOSS_STOP + 4.0,
+				"look_y": height * extent.x * tilt / 12.0}
+			var room := room_for(view, height, extent, fov, keep_width, aspect, hud)
+			if room > margin:
+				margin = room
+				best = view
+		if margin >= 0.0:
+			break
+	return best
+
+
+## How much room the boss (see fight_rig) has in `view`, its front at its lunge's peak: the
+## smallest gap, as a share of the screen, between it and the HUD, it and the screen's sides, and
+## the squad's front and the bottom. Negative when something does not fit.
+static func room_for(view: Dictionary, height: float, extent: Vector3, fov: float, keep_width: bool,
+		aspect: float, hud: float) -> float:
+	var stand := BOSS_STOP - LUNGE_REACH
+	var boss_z := stand + extent.z * height
+	var top := screen_point(view, Vector3(0, height * extent.x, boss_z), fov, keep_width, aspect)
+	var wing := screen_point(view, Vector3(height * extent.y, height * extent.x * 0.7, stand), fov, keep_width, aspect)
+	var squad := screen_point(view, Vector3(0, 0, -1.5), fov, keep_width, aspect)
+	# The boss is as wide either side; one wing tip, wherever it lands, measures both.
+	var side := minf(wing.x, 1.0 - wing.x)
+	return minf(minf(top.y - hud - 0.02, side), 0.95 - squad.y)
+
+
+## Where `point` lands on the screen (0..1 across and down) for the camera of `view`, looking along
+## +z at x = 0 (so +x is on the left, as in Godot). `fov` is the camera's, across the width when `keep_width`, else up the height.
+static func screen_point(view: Dictionary, point: Vector3, fov: float, keep_width: bool, aspect: float) -> Vector2:
+	var eye := Vector3(0, view.height, -view.back)
+	var forward := (Vector3(0, view.look_y, view.ahead) - eye).normalized()
+	var right := forward.cross(Vector3.UP).normalized()
+	var up := right.cross(forward)
+	var to := point - eye
+	var depth := maxf(0.01, to.dot(forward))
+	var half := tan(deg_to_rad(fov) * 0.5)
+	var half_w := half if keep_width else half * aspect
+	var half_h := half / aspect if keep_width else half
+	return Vector2(0.5 + 0.5 * to.dot(right) / (depth * half_w), 0.5 - 0.5 * to.dot(up) / (depth * half_h))
+
+
+## How close the boss is to the squad, from 0 (far, or none) to 1 (fighting it).
+func _boss_near(run: SummandosRun) -> float:
+	for wave in run.waves:
+		if wave.boss:
+			return clampf((COUNT_MOVES_WITHIN.x - (wave.z - run.z)) / (COUNT_MOVES_WITHIN.x - COUNT_MOVES_WITHIN.y), 0.0, 1.0)
+	return 0.0
+
+
+## Where a blow's "−N" rises from, in count_label's space: just over the count, which stays out of
+## the boss's way during a fight, so the "−N" is never drawn on the boss (whose colour may be the
+## same red) nor cut at the screen's edge however long the numbers are.
+func _over_count() -> Vector3:
+	return Vector3(0, 0.8, 0)
 
 
 ## A ring that spreads over the deck from where the boss's blow lands, and fades.
@@ -662,6 +840,21 @@ func _hits(run: SummandosRun) -> void:
 	last_hit = now
 	var spread := Vector3(randf_range(-1.2, 1.2), randf_range(0.0, 0.5), randf_range(-0.3, 0.5))
 	LilloBurst.spawn(self, hit_point + spread, palette.bone, 1.8)
+
+
+## Grows the signs of a row `ahead` metres away so they read from far off: full size up to
+## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
+## overlap and lifted so they clear the row in front.
+func _grow_boards(row: Node3D, ahead: float) -> void:
+	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
+	var grown := lerpf(1.0, BOARD_GROWTH, far)
+	for side: Node3D in row.get_meta("sides"):
+		if not side.has_meta("board"):
+			continue
+		var board: Node3D = side.get_meta("board")
+		board.scale = Vector3.ONE * grown
+		board.position.x = signf(side.position.x) * (grown - 1.0) * GATE_WIDTH * 0.5
+		board.position.y = SIGN_Y + BOARD_LIFT * far
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a

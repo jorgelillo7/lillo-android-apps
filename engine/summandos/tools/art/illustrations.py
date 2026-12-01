@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws Summandos' 2D art with Gemini (scripts/gemini_image.py), in one toy-cartoon style anchored
 on the key art: the key art itself (title screen) and its wide cut (store feature graphic), the
-cards' frame, a badge per rank and an icon per How to play section.
+cards' frame, a badge per rank, an icon per How to play section and the launcher icon's subject.
 
 Usage (repo root):
     .venv/bin/python engine/summandos/tools/art/illustrations.py [id ...] [--raw DIR]
@@ -29,7 +29,7 @@ ROOT = GAME.parents[1]
 ART = GAME / "assets/art"
 # Pieces that only the store listing uses stay out of the game.
 STORE = GAME / "store"
-STORE_ONLY = {"feature-art"}
+STORE_ONLY = {"feature-art", "icon-art"}
 PROMPTS = GAME / "tools/art/prompts"
 
 STYLE = (
@@ -93,10 +93,21 @@ PIECES = {
     "icon-aim": (BADGE + "A small wooden crossbow shooting a glowing yellow bolt that hits a red and white target, with a burst of sparkles.", "1:1", True, (128, 128)),
     "icon-boss": (BADGE + "The head of a giant cartoon purple skeleton boss with a spiky iron helmet, glowing eyes and a cheeky grin, not scary.", "1:1", True, (128, 128)),
     "icon-stars": (BADGE + "Three glossy golden stars in an arc, the middle one bigger, with sparkles.", "1:1", True, (128, 128)),
+    # The launcher icon's foreground (tools/generate_icon.py lays it on the sunset sky).
+    "icon-art": (
+        STYLE + CHARACTERS + "A launcher icon subject, centred and filling the frame, readable at a "
+        "tiny size: exactly one chibi crossbowman, seen from the front from the knees up, cheering "
+        "with one fist raised and holding a small wooden crossbow in the other hand, and beside him, "
+        "slightly behind his shoulder, one huge glossy golden plus sign with rounded arms, a thick "
+        "dark brown outline and a bright highlight, as big as he is. Big friendly head, teal hood up, "
+        "a confident grin. Exactly one character and one plus sign: no second figure, no other "
+        "symbols, no background, no circle, frame or card shape behind them, no ground shadow.",
+        "1:1", True, (768, 768),
+    ),
 }
 ANCHOR = "keyart"
 # Pieces drawn on magenta, since green would key out parts of them.
-MAGENTA_KEY: set[str] = set()
+MAGENTA_KEY: set[str] = {"icon-art"}
 
 
 def draw(piece: str, raw: Path) -> None:

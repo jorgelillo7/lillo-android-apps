@@ -8,7 +8,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | | Sunset (default) | Night (menu toggle) |
 |---|---|---|
 | Sky | `#FF8F6B` → `#FFD3A8` | `#070A1A` → `#26305E` |
-| Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490` |
+| Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490`; any squad colour shines a little (`squad_glow`) so the blue night light does not turn orange brown |
 | Enemies | purple `#7B3FD1` | neon pink `#FF3D8B` |
 | Boss | `#9B2FD1`, belly `#F2A6E0` | `#E11D74`, belly `#FFB3D1` |
 | Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
@@ -17,7 +17,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
 | Gate signs: grows / shrinks / grown-up | `#0E8A82` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
 | River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
-| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#1E2858`, props tinted `#6D78B8` |
+| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#3A4C96`, lip `#24306A`, props tinted `#8490CC` |
 | Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |
 
 Squad against enemies is teal against purple: told apart with red–green colour blindness, and
@@ -30,6 +30,9 @@ enemies, boss and track with normal vision and simulated protanopia, deuteranopi
 black. Models are repainted with `LilloMaterials.team`, which keeps the texture's shading and
 takes the hue from the squad colour; faces and hands keep their skin tone, and what faces up
 (hoods, shoulders) is painted lighter, so a crowd seen from the chase camera splits into soldiers.
+The crowd's soldiers also have heads 15 % bigger (baked into their poses), bodies painted darker
+than their hoods from the neck down, a brighter rim and a thicker outline, so each row of hoods
+stands apart from the next; the leader gets the same head and tones. None of it adds a draw call or a triangle.
 
 ## Type
 
@@ -44,20 +47,22 @@ Godot's own font.
 - In the run: KayKit's CC0 hooded crossbowmen as the squad (in the squad colour, outlined, the
   leader a size bigger on a glowing gold ring), running between waves
   and aiming and shooting bolts while a wave is in range; skeletons as the enemies (purple,
-  painted a third brighter and outlined, so a wave reads from afar). Bosses every fifth level take turns as six skeletons (warrior, mage, Golem,
-  rogue, Necromancer, minion) in six boss colours, each boss bigger than the last and the Golem a
-  third bigger again; the mage and the Necromancer throw fireballs. The Golem and Necromancer
+  painted a third brighter and outlined, so a wave reads from afar). A boss every fifth level, climbing to each rank's strongest
+  (Recruit and Soldier: minion, rogue, warrior, mage, Golem, Necromancer; Captain: rogue, warrior,
+  mage, Golem, Necromancer, dragon; Legend: Necromancer, dragon; endless: minion, warrior, mage,
+  Golem, Necromancer, dragon, then round again) in six boss colours, each boss bigger than the
+  last and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
   mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
-  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
+  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The top boss is Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
   outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`).
+  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
 
 ## World
 
@@ -98,16 +103,19 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   and Legend modes every panel is the same gold so the colour gives nothing away, and the sign is a
   dark plate with a gold rim. The two gates of a row read as two options by their frames and signs
   even when they share a colour. The gate the squad is heading through lights up and grows as it
-  nears, the other dims. Waves come down a lane and bolts fly to it, so the squad has to stand in
+  nears, the other dims. Far signs are drawn bigger (up to 1.6 times from 48 m, full size within
+  16 m), pushed apart and lifted, so the next rows can be read before they are close. Waves come down a lane and bolts fly to it, so the squad has to stand in
   front of a wave to hurt it; each hit flashes white and pops bone bits (at most one every 80 ms,
   like the crunch). Numbers rise when a gate is taken. At the top: the mode and level, the counts
   in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the
   top-left corner, clear of the gates, beside a ring that empties. A boss shows from 150 m away,
   walking in at full size with its name over its head; once it is near, the name moves to the
-  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). It
+  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). While it fights, the camera
+  moves back and tilts up just enough to keep the whole boss on screen under the HUD (the dragon,
+  drawn a little smaller than its nominal height, stands back by its reach). It
   strikes as it reaches the squad and then every second: it lunges (swinging its weapon when the
   model has the clip; the bought Golem and Necromancer only lunge), a shockwave spreads over the
-  deck, the camera shakes and what it ate rises over the squad in red. The mage boss throws
+  deck, the camera shakes and what it ate rises in red over the squad's count. While a boss is on the squad the count moves out of its way (upright down over the crowd, sideways beside the boss), so neither number is ever drawn on the boss. The mage, the Necromancer and the dragon throw
   fireballs at where the squad stands, over a red ring on the track; moving out of the ring dodges
   them. Weapons go by name and model (Kenney Blaster Kit): a pair of pistols ×2, a bazooka ×3,
   turning on their crate, with thicker bolts; once taken, the weapon turns in a badge top-right
@@ -137,5 +145,9 @@ both sound and music at once; music pauses with the app.
 
 ## Icon
 
-A teal squad in front of a calculator on the sunset sky (`tools/generate_icon.py`); checked at
-48–144 px on light and dark wallpapers, round mask and monochrome before every release.
+A cheering crossbowman of the squad, teal hood up, beside a big glossy golden plus, on the sunset
+sky with soft rays: the subject is drawn by Gemini in the key art's style
+(`tools/art/illustrations.py icon-art`, kept as `store/icon-art.png`) and laid out by
+`tools/generate_icon.py`; the monochrome layer is its silhouette with the dark lines cut out.
+Checked at 48–144 px on light and dark wallpapers, round and squircle masks and monochrome
+(`scripts/engine_icon_preview.py`) before every release.

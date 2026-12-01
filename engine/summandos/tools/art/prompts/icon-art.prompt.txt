@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: /Users/jorge/Projects/lillo-android-apps/.claude/worktrees/summandos-polish/engine/summandos/assets/art/keyart.png
+
+In the polished cartoon style of top casual mobile game ads: chunky toy-like shapes, thick dark brown outlines, bold flat colours with soft cel shading and glossy highlights, warm sunset light. Original characters only. No letters, no numbers, no words, no logos anywhere. The heroes are small chibi crossbowmen with big heads, each in a teal hooded cloak with the hood up, a friendly round face and a small wooden crossbow; the enemies are cute cartoon skeletons tinted purple with round skulls and glowing eyes, never scary. A launcher icon subject, centred and filling the frame, readable at a tiny size: exactly one chibi crossbowman, seen from the front from the knees up, cheering with one fist raised and holding a small wooden crossbow in the other hand, and beside him, slightly behind his shoulder, one huge glossy golden plus sign with rounded arms, a thick dark brown outline and a bright highlight, as big as he is. Big friendly head, teal hood up, a confident grin. Exactly one character and one plus sign: no second figure, no other symbols, no background, no circle, frame or card shape behind them, no ground shadow.

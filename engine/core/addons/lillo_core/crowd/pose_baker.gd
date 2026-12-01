@@ -7,16 +7,17 @@ extends RefCounted
 
 
 ## `frames` meshes evenly spread over `animation`. `skip` names mesh nodes to leave out (spare
-## weapons, shields). `host` must be in the scene tree: the character is posed there and removed.
+## weapons, shields). `grow` scales bones by name ({"head": 1.3} gives a crowd bigger heads, which
+## read from further away). `host` must be in the scene tree: the character is posed there and removed.
 static func bake(host: Node, scene: PackedScene, animation: String, frames: int, height: float,
-		skip: PackedStringArray = PackedStringArray(), detail := 0.3) -> Array[Mesh]:
-	return bake_node(host, scene.instantiate(), animation, frames, height, skip, detail)
+		skip: PackedStringArray = PackedStringArray(), detail := 0.3, grow := {}) -> Array[Mesh]:
+	return bake_node(host, scene.instantiate(), animation, frames, height, skip, detail, grow)
 
 
 ## The same from a character already built (for one whose clips come from other files): `root`
 ## holds a Skeleton3D and an AnimationPlayer with `animation`; it is added to `host` and freed.
 static func bake_node(host: Node, root: Node3D, animation: String, frames: int, height: float,
-		skip: PackedStringArray = PackedStringArray(), detail := 0.3) -> Array[Mesh]:
+		skip: PackedStringArray = PackedStringArray(), detail := 0.3, grow := {}) -> Array[Mesh]:
 	host.add_child(root)
 	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeleton: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
@@ -28,7 +29,14 @@ static func bake_node(host: Node, root: Node3D, animation: String, frames: int, 
 	player.play(animation)
 	var raw: Array[ArrayMesh] = []
 	for frame in frames:
+		if not grow.is_empty():
+			# Back to rest first, or a bone the clip does not scale would grow again every frame.
+			skeleton.reset_bone_poses()
 		player.seek(clip.length * frame / float(frames), true)
+		for bone_name in grow:
+			var bone := skeleton.find_bone(bone_name)
+			if bone >= 0:
+				skeleton.set_bone_pose_scale(bone, skeleton.get_bone_pose_scale(bone) * float(grow[bone_name]))
 		skeleton.force_update_all_bone_transforms()
 		raw.append(_merge(root, parts))
 	root.queue_free()

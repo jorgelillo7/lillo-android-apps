@@ -13,6 +13,7 @@ scripts/godot.sh --headless --path engine/summandos --script tools/balance.gd   
 .venv/bin/python engine/summandos/tools/generate_sounds.py  # regenerate effects and music
 .venv/bin/python engine/summandos/tools/art/illustrations.py [id ...]  # 2D art with Gemini (billed per image)
 /Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/props.py  # scenery props
+/Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/boss.py  # the dragon boss (-- --sheet out.png: contact sheet)
 .venv/bin/python scripts/engine_icon_preview.py engine/summandos /tmp/icon.png  # check them
 scripts/engine-template.sh engine/summandos                 # slim engine (5 min, once per profile change)
 scripts/engine-export.sh --arm64 engine/summandos           # APK for a phone (export/, debug key)
@@ -40,7 +41,9 @@ The scenery (`assets/props/props.glb`, 170 KB) is committed too: `tools/blender/
 the KayKit Medieval Hexagon Pack pieces it lists (CC0, pinned to a commit of the official
 repository, each file checked by SHA-256; `-- --pins` prints the checksums after the list
 changes), joins each prop into one object standing on the origin and exports them with the
-pack's 15 KB colour atlas. The 2D art (`assets/art/`, `store/feature-art.png`) is drawn by
+pack's 15 KB colour atlas. The dragon boss (`assets/bosses/Dragon.glb`, 243 KB, and its 1 KB grey atlas) is committed as well:
+`tools/blender/boss.py` fetches Quaternius' Animated Monster Pack (CC0) from his upload on
+OpenGameArt, checks the zip by SHA-256, and turns its Dragon.fbx into the glb the game loads. The 2D art (`assets/art/`, `store/feature-art.png`) is drawn by
 `tools/art/illustrations.py` from the prompts in it; each prompt is also kept in
 `tools/art/prompts/`. Without an id it draws only what is missing; the key art is the style
 anchor, so redrawing it means looking again at everything drawn from it.

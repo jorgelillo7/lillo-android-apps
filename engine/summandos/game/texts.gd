@@ -17,7 +17,7 @@ static func for_language(language: String) -> Dictionary:
 			"help_sections": [
 				{"heading": "Elige puerta", "body": "Desliza el dedo para mover el pelotón y pasa por la puerta que deje más soldados. La que vas a coger se ilumina."},
 				{"heading": "Apunta", "body": "Ponte delante de cada oleada: solo aciertas a lo que tienes enfrente. Los enemigos aguantan varios disparos; un arma los tumba antes."},
-				{"heading": "Jefes", "body": "Cada 5 niveles, un jefe. No cae al chocar: se come soldados hasta que vacías su barra de vida. El mago y el nigromante lanzan bolas de fuego: apártate del círculo rojo."},
+				{"heading": "Jefes", "body": "Cada 5 niveles, un jefe. No cae al chocar: se come soldados hasta que vacías su barra de vida. Cada rango sube hasta su jefe más duro. El mago, el nigromante y el dragón lanzan bolas de fuego: apártate del círculo rojo."},
 				{"heading": "Estrellas", "body": "Ganas de 1 a 3 estrellas según los soldados que lleguen al final. Cada victoria abre el siguiente nivel."},
 				{"heading": "Recluta", "body": "Sumas, restas, ×2 y ÷2 con números a la vista. Puertas de colores: turquesa suma, morado resta."},
 				{"heading": "Soldado", "body": "Porcentajes y operandos escritos como sumas pequeñas: ×(3+4), +21÷3."},
@@ -40,6 +40,7 @@ static func for_language(language: String) -> Dictionary:
 			"credits": [
 				{"what": "Personajes y escenario 3D", "who": "KayKit, de Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 				{"what": "Armas", "who": "Blaster Kit, de Kenney", "licence": "CC0", "link": "kenney.nl"},
+				{"what": "Dragón", "who": "Animated Monsters, de Quaternius", "licence": "CC0", "link": "quaternius.com"},
 				{"what": "Tipografía", "who": "Luckiest Guy (Astigmatic) y Fredoka", "licence": "Apache 2.0 y OFL", "link": "fonts.google.com"},
 				{"what": "Motor", "who": "Godot Engine", "licence": "Licencia MIT", "link": "godotengine.org"},
 			],
@@ -51,7 +52,7 @@ static func for_language(language: String) -> Dictionary:
 			"paused": "Pausa", "resume": "Seguir",
 			"boss_names": {"Skeleton_Warrior.glb": "Rompehuesos", "Skeleton_Mage.glb": "Brujacalavera",
 				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
-				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante"},
+				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante", "Dragon.glb": "Alanegra"},
 			"boss_again": "%s II", "progress": "Avance",
 		}
 	return {
@@ -66,7 +67,7 @@ static func for_language(language: String) -> Dictionary:
 		"help_sections": [
 			{"heading": "Pick a gate", "body": "Slide your finger to move the squad and go through the gate that leaves more soldiers. The one you will take lights up."},
 			{"heading": "Aim", "body": "Stand in front of each wave: you only hit what is ahead of you. Enemies take several shots; a weapon brings them down sooner."},
-			{"heading": "Bosses", "body": "A boss every 5 levels. It does not fall on contact: it eats soldiers until you empty its health bar. The mage and the necromancer throw fireballs: step out of the red ring."},
+			{"heading": "Bosses", "body": "A boss every 5 levels. It does not fall on contact: it eats soldiers until you empty its health bar. Each rank climbs to its toughest boss. The mage, the necromancer and the dragon throw fireballs: step out of the red ring."},
 			{"heading": "Stars", "body": "Win 1 to 3 stars by the soldiers who make it to the end. Each win opens the next level."},
 			{"heading": "Recruit", "body": "Adding, taking away, ×2 and ÷2 with plain numbers. Coloured gates: teal adds, purple takes."},
 			{"heading": "Soldier", "body": "Percentages, and operands written as small sums: ×(3+4), +21÷3."},
@@ -89,6 +90,7 @@ static func for_language(language: String) -> Dictionary:
 		"credits": [
 			{"what": "3D characters and scenery", "who": "KayKit by Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 			{"what": "Weapons", "who": "Blaster Kit by Kenney", "licence": "CC0", "link": "kenney.nl"},
+			{"what": "Dragon", "who": "Animated Monsters by Quaternius", "licence": "CC0", "link": "quaternius.com"},
 			{"what": "Type", "who": "Luckiest Guy (Astigmatic) and Fredoka", "licence": "Apache 2.0 and OFL", "link": "fonts.google.com"},
 			{"what": "Engine", "who": "Godot Engine", "licence": "MIT licence", "link": "godotengine.org"},
 		],
@@ -100,6 +102,6 @@ static func for_language(language: String) -> Dictionary:
 		"paused": "Paused", "resume": "Resume",
 		"boss_names": {"Skeleton_Warrior.glb": "Bonebreaker", "Skeleton_Mage.glb": "Hexskull",
 			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
-			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion"},
+			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion", "Dragon.glb": "Duskwing"},
 		"boss_again": "%s II", "progress": "Progress",
 	}
