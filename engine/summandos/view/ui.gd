@@ -711,7 +711,9 @@ func _clear_corner() -> void:
 		drop = clampf(row.end.y - high, 0.0, maxf(0.0, screen.end.y - column.y - resting))
 		if high + drop < row.end.y:
 			var size := menu_title.get_theme_font_size("font_size")
-			var shrunk := int(size * (row.position.x - middle) * 2.0 / (letters.x * 1.06))
+			# A little under the fit: the outline does not scale with the size, and a title that only
+			# just fits would be measured as overlapping again and shrunk once more.
+			var shrunk := int(size * 0.95 * (row.position.x - middle) * 2.0 / (letters.x * 1.06))
 			if shrunk < size:
 				menu_title.add_theme_font_size_override("font_size", shrunk)
 	# The column is centred in what is left under offset_top: moving that edge by d moves it by d / 2.
