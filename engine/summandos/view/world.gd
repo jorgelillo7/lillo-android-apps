@@ -30,11 +30,13 @@ const SIGN_HEIGHT := 1.7
 const SIGN_NOTE_HEIGHT := 2.25
 ## Far gate signs grow: full size within BOARD_NEAR metres, BOARD_GROWTH times bigger and
 ## BOARD_LIFT metres higher from BOARD_FAR on, so the next row's signs read over the row in front
-## on a small phone.
+## on a small phone. Sideways the screen is short and the far rows reach the HUD, so they grow
+## and rise less (BOARD_SIDEWAYS: growth, lift).
 const BOARD_NEAR := 16.0
 const BOARD_FAR := 48.0
 const BOARD_GROWTH := 1.9
 const BOARD_LIFT := 1.6
+const BOARD_SIDEWAYS := Vector2(1.6, 1.0)
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -164,6 +166,8 @@ var rig := Vector3(7.5, 8.5, 9.0)
 var pulled := 1.0
 ## CLOSE_RIG upright; sideways the screen is short and the full rig already fills it.
 var close_rig := CLOSE_RIG
+## How far signs grow and rise in this orientation (board_at).
+var board_growth := Vector2(BOARD_GROWTH, BOARD_LIFT)
 
 
 func _init(colours: Dictionary, words: Dictionary) -> void:
@@ -407,12 +411,14 @@ func _fit_camera() -> void:
 		camera.fov = FOV_UPRIGHT
 		rig = RIG_UPRIGHT
 		close_rig = CLOSE_RIG
+		board_growth = Vector2(BOARD_GROWTH, BOARD_LIFT)
 		count_in_fight = COUNT_IN_FIGHT_UPRIGHT
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = FOV_SIDEWAYS
 		rig = RIG_SIDEWAYS
 		close_rig = Vector3.ONE
+		board_growth = BOARD_SIDEWAYS
 		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
 
 
@@ -909,7 +915,7 @@ func _hits(run: SummandosRun) -> void:
 ## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
 ## overlap and lifted so they clear the row in front.
 func _grow_boards(row: Node3D, ahead: float) -> void:
-	var board_now := board_at(ahead)
+	var board_now := board_at(ahead, board_growth)
 	for side: Node3D in row.get_meta("sides"):
 		if not side.has_meta("board"):
 			continue
@@ -920,10 +926,10 @@ func _grow_boards(row: Node3D, ahead: float) -> void:
 
 
 ## A row's signs `ahead` metres away: how much bigger they are drawn (x) and the height of their
-## centre (y).
-static func board_at(ahead: float) -> Vector2:
+## centre (y), for a `growth` (largest size, lift) that defaults to upright's.
+static func board_at(ahead: float, growth := Vector2(BOARD_GROWTH, BOARD_LIFT)) -> Vector2:
 	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
-	return Vector2(lerpf(1.0, BOARD_GROWTH, far), SIGN_Y + BOARD_LIFT * far)
+	return Vector2(lerpf(1.0, growth.x, far), SIGN_Y + growth.y * far)
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a
