@@ -198,6 +198,24 @@ impostor's hint.
 - *Verifies:* `homeWithGroup`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
   `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`
 
+### Requirement: A first-time host can try a sample round from the home
+
+While no group is saved, the home SHALL offer "Try a sample round": three made-up players
+(`SampleRound`), always the same Original deal with one hinted impostor, played on the real round
+screens (every card, one vote, who it was, who won) and then back to the home. Every step SHALL carry
+a "Sample round · nothing is saved" badge, and the round SHALL save nothing: no players, played
+words, scores or rounds, and no game in progress; it offers no report and no ranking.
+
+A group decides in the first minute whether the host can explain the game; a round they can watch
+explains it faster than the rules.
+
+#### Scenario: the sample round
+- **WHEN** a sample round is dealt in either language **THEN** it is the same Original game of three, with one impostor who has a hint and the food pack's first word, and any vote ends it
+- **WHEN** a host with no group taps "Try a sample round", reveals the three cards and votes **THEN** the result shows with the badge and no report, Continue goes back to the home, and the saved state still has no players, words, scores or rounds, and no game
+- **WHEN** the home has no group, and when the vote and result of a sample round are shown **THEN** the button and the badge are on screen, upright and sideways
+- *Verifies:* `aSampleRoundIsTheSameOriginalGameOfThreeWithOneHintedImpostor`, `anyVoteInTheSampleRoundEndsIt`,
+  `aSampleRoundPlaysThroughAndSavesNothing`, `sampleRoundVote`, `sampleRoundResultLandscape`
+
 ### Requirement: Settings are one tap away from the home
 
 The home SHALL open the settings sheet (language, look, rules, sharing, rating, privacy) from an

@@ -318,4 +318,9 @@
         <item quantity="many">%1$d palabras · hasta el %2$s</item>
         <item quantity="other">%1$d palabras · hasta el %2$s</item>
     </plurals>
+    <string name="sample_try">Prueba una ronda de ejemplo</string>
+    <string name="sample_badge">Ronda de ejemplo · no se guarda nada</string>
+    <string name="sample_player_1">Lucía</string>
+    <string name="sample_player_2">Pablo</string>
+    <string name="sample_player_3">Marta</string>
 </resources>

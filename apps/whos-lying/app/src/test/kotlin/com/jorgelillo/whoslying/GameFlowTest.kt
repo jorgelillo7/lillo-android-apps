@@ -20,6 +20,7 @@ import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.ui.GameViewModel
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -129,6 +130,32 @@ class GameFlowTest {
         tap("continue")
         compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
         assertEquals(listOf("Ana María", "Bea", "Carlos"), viewModel().saved.value?.players)
+    }
+
+    /** A first-time host tries a round with three made-up players; the group's saved state never changes. */
+    @Test
+    fun aSampleRoundPlaysThroughAndSavesNothing() {
+        tap("welcome_ok")
+        tap("sample_round")
+        compose.waitUntilExactlyOneExists(hasTestTag("sample_badge"), TIMEOUT)
+        repeat(3) {
+            compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
+            compose.onNodeWithTag("tap_to_reveal").performTouchInput { swipeUp() }
+            tap("hide")
+        }
+        tap("vote_Alex")
+        tap("confirm_vote")
+        compose.waitUntilExactlyOneExists(hasTestTag("result_title"), TIMEOUT)
+        compose.onNodeWithTag("sample_badge").assertExists()
+        compose.onNodeWithTag("report").assertDoesNotExist()
+        tap("play_again")
+        compose.waitUntilExactlyOneExists(hasTestTag("play"), TIMEOUT)
+        val saved = viewModel().saved.value!!
+        assertEquals(emptyList(), saved.players)
+        assertEquals(emptyList(), saved.recentWords)
+        assertEquals(emptyMap(), saved.scores)
+        assertEquals(0, saved.roundsPlayed)
+        assertNull(viewModel().game.value)
     }
 
     private companion object {

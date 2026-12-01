@@ -317,4 +317,9 @@
         <item quantity="one">%1$d word · until %2$s</item>
         <item quantity="other">%1$d words · until %2$s</item>
     </plurals>
+    <string name="sample_try">Try a sample round</string>
+    <string name="sample_badge">Sample round · nothing is saved</string>
+    <string name="sample_player_1">Alex</string>
+    <string name="sample_player_2">Sam</string>
+    <string name="sample_player_3">Maya</string>
 </resources>

@@ -40,6 +40,7 @@ import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.GameSettings
 import com.jorgelillo.whoslying.domain.Role
+import com.jorgelillo.whoslying.domain.SampleRound
 import com.jorgelillo.whoslying.domain.SeasonalPacks
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
@@ -180,6 +181,41 @@ class RoundScreensScreenshotTest {
     fun homeWithGroupLandscape() = home("home_group_landscape", group)
 
     @Test fun homeFirstLaunch() = home("home", null)
+
+    /** A host with no group yet can try a sample round from the home. */
+    private fun homeWithSample(name: String) =
+        shot(name, dark = false) { HomeScreen(null, {}, {}, {}, {}, {}, {}, {}, onSampleRound = {}) }
+
+    @Test fun homeOffersASampleRound() = homeWithSample("home_sample")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeOffersASampleRoundLandscape() = homeWithSample("home_sample_landscape")
+
+    private val sample = SampleRound.deal(listOf("Alex", "Sam", "Maya"), WordPacks.builtIn("en"))
+
+    /** Every step of the sample round carries the badge (the curtain hides a card, which fails the contrast check). */
+    private fun sampleRound(name: String, step: SampleStep) {
+        val game = if (step == SampleStep.RESULT) {
+            sample.eliminate(sample.cards.single { it.role == Role.IMPOSTOR }.player)
+        } else {
+            sample
+        }
+        shot(name) { SampleRoundScreen(game, onDone = {}, start = step) }
+        compose.onNodeWithTag("sample_badge").assertIsDisplayed()
+    }
+
+    @Test fun sampleRoundVote() = sampleRound("sample_vote", SampleStep.VOTE)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sampleRoundVoteLandscape() = sampleRound("sample_vote_landscape", SampleStep.VOTE)
+
+    @Test fun sampleRoundResult() = sampleRound("sample_result", SampleStep.RESULT)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sampleRoundResultLandscape() = sampleRound("sample_result_landscape", SampleStep.RESULT)
 
     /** December: the Christmas pack is on the home with its "new" tag, first launch and with a group. */
     @Test

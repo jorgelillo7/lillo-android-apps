@@ -95,7 +95,9 @@ internal fun HomeScreen(
     onPacks: () -> Unit,
     onAbout: () -> Unit,
     /** The seasonal pack on offer today, shown with a "new" tag; null out of season. */
-    seasonal: WordPack? = null
+    seasonal: WordPack? = null,
+    /** A practice round for a host with no group yet; null hides the button. */
+    onSampleRound: (() -> Unit)? = null
 ) {
     LilloPage(title = null, onBack = null, actions = {
         IconButton(onClick = onAbout, modifier = Modifier.testTag("about")) {
@@ -116,6 +118,13 @@ internal fun HomeScreen(
             )
         } else {
             LilloBigButton(stringResource(R.string.play), onPlay, modifier = Modifier.testTag("play"))
+            if (onSampleRound != null) {
+                LilloSecondaryButton(
+                    stringResource(R.string.sample_try),
+                    onSampleRound,
+                    modifier = Modifier.padding(top = 8.dp).testTag("sample_round")
+                )
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
