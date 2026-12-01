@@ -230,7 +230,8 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
 
             DoorState.Opened -> Text(
                 text = "🎁",
-                fontSize = 14.sp,
+                // Sized like the lock: a corner mark, not text that grows into the number.
+                fontSize = with(LocalDensity.current) { 14.dp.toSp() },
                 modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics { }
             )
 
