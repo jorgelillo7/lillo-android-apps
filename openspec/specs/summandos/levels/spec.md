@@ -101,6 +101,20 @@ Spanish and English; a long equation SHALL shrink and a short label SHALL stay a
 - *Verifies:* `test_every_gate_text_fits_its_gate`,
   `test_a_long_equation_shrinks_and_a_short_one_stays_big`
 
+### Requirement: Gates are read by their text, near and far
+
+A gate's meaning SHALL never rest on colour alone: in Recruit, where a sign is teal when it grows
+the squad and purple when it shrinks it, every sign SHALL start with its operation (+, −, ×, ÷)
+followed by a plain number, in white text with a contrast of at least 4.5:1 on either colour. On a
+small upright phone (540 px wide) a plain sign's operation SHALL stand at least 16 px tall even far
+ahead, and the next row's operations SHALL stand clear above the row in front.
+
+#### Scenario: text, not colour
+- **WHEN** every Recruit level is generated **THEN** each gate's sign starts with +, −, × or ÷ and a plain number, and white on both sign colours contrasts at least 4.5:1 in both themes
+- **WHEN** two rows 28 m apart are drawn on a 540x960 phone, the camera close or back **THEN** the far row's operations are above the near row's signs, and a far sign's letters are at least 16 px tall
+- *Verifies:* `test_recruit_gates_say_their_operation_not_only_their_colour`,
+  `test_far_signs_read_over_the_row_in_front_on_a_small_phone`
+
 ### Requirement: The endless run opens after every rank and goes on until a level is lost
 
 Once the last level of Recruit, Soldier, Captain and Legend has been won, or the menu's

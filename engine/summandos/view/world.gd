@@ -29,11 +29,12 @@ const SIGN_Y := 3.2
 const SIGN_HEIGHT := 1.7
 const SIGN_NOTE_HEIGHT := 2.25
 ## Far gate signs grow: full size within BOARD_NEAR metres, BOARD_GROWTH times bigger and
-## BOARD_LIFT metres higher from BOARD_FAR on.
+## BOARD_LIFT metres higher from BOARD_FAR on, so the next row's signs read over the row in front
+## on a small phone.
 const BOARD_NEAR := 16.0
 const BOARD_FAR := 48.0
-const BOARD_GROWTH := 1.6
-const BOARD_LIFT := 1.0
+const BOARD_GROWTH := 1.9
+const BOARD_LIFT := 1.6
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -80,7 +81,7 @@ const RIG_SIDEWAYS := Vector3(7.5, 9.0, 14.0)
 ## does: the rig scaled by CLOSE_RIG up to CLOSE_UP_TO soldiers, back to the full rig from
 ## FULL_RIG_FROM on. The camera glides between them at CAMERA_GLIDE (per second), never jumping
 ## when a gate changes the count.
-const CLOSE_RIG := Vector3(0.72, 0.7, 0.88)
+const CLOSE_RIG := Vector3(0.85, 0.6, 0.88)
 const CLOSE_UP_TO := 10
 const FULL_RIG_FROM := 60
 const CAMERA_GLIDE := 2.5
@@ -908,15 +909,21 @@ func _hits(run: SummandosRun) -> void:
 ## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
 ## overlap and lifted so they clear the row in front.
 func _grow_boards(row: Node3D, ahead: float) -> void:
-	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
-	var grown := lerpf(1.0, BOARD_GROWTH, far)
+	var board_now := board_at(ahead)
 	for side: Node3D in row.get_meta("sides"):
 		if not side.has_meta("board"):
 			continue
 		var board: Node3D = side.get_meta("board")
-		board.scale = Vector3.ONE * grown
-		board.position.x = signf(side.position.x) * (grown - 1.0) * GATE_WIDTH * 0.5
-		board.position.y = SIGN_Y + BOARD_LIFT * far
+		board.scale = Vector3.ONE * board_now.x
+		board.position.x = signf(side.position.x) * (board_now.x - 1.0) * GATE_WIDTH * 0.5
+		board.position.y = board_now.y
+
+
+## A row's signs `ahead` metres away: how much bigger they are drawn (x) and the height of their
+## centre (y).
+static func board_at(ahead: float) -> Vector2:
+	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
+	return Vector2(lerpf(1.0, BOARD_GROWTH, far), SIGN_Y + BOARD_LIFT * far)
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a

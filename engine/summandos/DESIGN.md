@@ -15,7 +15,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Hurt (soldiers a boss's blow eats) | red `#FF3B30` | `#FF5C5C` |
 | Outline | `#3A1C0E` | `#000000` |
 | Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
-| Gate signs: grows / shrinks / grown-up | `#0E8A82` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
+| Gate signs: grows / shrinks / grown-up | `#0C807A` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
 | River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
 | Banks | grass `#7CC65A`, lip `#4E9A3C` | `#3A4C96`, lip `#24306A`, props tinted `#8490CC` |
 | Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |

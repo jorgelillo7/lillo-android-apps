@@ -18,7 +18,7 @@ const THEMES := {
 		"weapon": Color("#FFD23F"), "bullet": Color("#FFF3B0"), "outline": Color("#3A1C0E"),
 		"hurt": Color("#FF3B30"), "gain": Color("#7CFF6B"),
 		"hill_far": Color("#F29A6E"), "hill_near": Color("#D9785A"), "cloud": Color("#FFF4E6"),
-		"gate_frame": Color("#FFC83D"), "sign_good": Color("#0E8A82"), "sign_bad": Color("#6A2FC0"),
+		"gate_frame": Color("#FFC83D"), "sign_good": Color("#0C807A"), "sign_bad": Color("#6A2FC0"),
 		"sign_neutral": Color("#2A1838"), "sign_border": Color("#3A1C0E"), "sign_neutral_border": Color("#FFC83D"),
 		"sign_text": Color("#FFFFFF"),
 		"water": Color("#38B6E8"), "water_deep": Color("#1F7FC4"), "water_shine": Color("#E6FAFF"),

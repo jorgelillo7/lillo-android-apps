@@ -105,8 +105,8 @@ func _relative(node: Node, root: Node) -> Transform3D:
 func test_a_small_squad_is_filmed_closer() -> void:
 	var full := SummandosWorld.RIG_UPRIGHT
 	var close := SummandosWorld.run_rig(full, SummandosWorld.pull_back(5))
-	assert_lt(close.x, full.x * 0.8, "lower")
-	assert_lt(close.y, full.y * 0.8, "nearer")
+	assert_lt(close.x, full.x * 0.9, "lower")
+	assert_lt(close.y, full.y * 0.7, "nearer")
 	assert_eq(SummandosWorld.run_rig(full, SummandosWorld.pull_back(SummandosWorld.FULL_RIG_FROM)), full)
 	var last := -1.0
 	for soldiers in range(0, 200, 5):
