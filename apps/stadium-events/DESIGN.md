@@ -11,7 +11,9 @@ colors:            # ui/theme/JaleoTheme.kt (LightPalette, DarkPalette; JaleoLig
   Max: "#E8705F"          # coral: concerts, finals, Champions League nights, Real Madrid and Barcelona
   Calm: "#8CC7A4"         # green: a quiet day
 components:
-  answer-card: "Busy / Max / Calm fill, Ink text, 28 dp corners, 40 sp answer"
+  answer-card: "Busy / Max / Calm fill, Ink text, 28 dp corners, 40 sp answer; a 64 dp drawn picture beside the day line, never over the answer: a cone and a car (busy), a megaphone with confetti (biggest days), a bench with a sleeping cat (quiet)"
+  offline-card: "a sleepy cloud with its cable unplugged beside the message"
+  art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative, text sizes untouched"
   upcoming-row: "Surface, 10 dp edge in Busy or Max, 21 sp day + 18 sp what"
   widget: "Same colours as the answer card (drawable/widget_*.xml), Ink text"
   icon: "a ringing glossy amber bell with a stadium floodlight behind it, on the house's dark-blue gradient (#2A5682 → #13263A); drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py, a hand-drawn bell glyph for the themed icon; a generic floodlight, no club colours or crest"

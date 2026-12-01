@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSectionTitle
 import com.jorgelillo.core.designsystem.LilloWidgetCard
@@ -125,14 +128,23 @@ private fun AnswerCard(day: Day, label: String, texts: JaleoTexts, palette: Jale
         is Day.Calm -> palette.calm
         is Day.Busy -> if (day.event.level == Level.MAX) palette.max else palette.busy
     }
+    val art = when (day) {
+        is Day.Calm -> R.drawable.art_calm
+        is Day.Busy -> if (day.event.level == Level.MAX) R.drawable.art_max else R.drawable.art_busy
+    }
     Card(colour, tag = tag) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                label,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = palette.onCard
-            )
+            // The picture sits beside the day, never over the answer, which keeps the full width.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    label,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.onCard,
+                    modifier = Modifier.weight(1f)
+                )
+                LilloIllustration(art, 64.dp, Modifier.padding(start = 12.dp))
+            }
             val answer = when (day) {
                 is Day.Calm -> R.string.answer_calm
                 is Day.Busy -> if (day.maybe) R.string.answer_maybe else R.string.answer_busy
@@ -204,13 +216,16 @@ private fun Upcoming(days: List<UpcomingDay>, texts: JaleoTexts, palette: JaleoP
 @Composable
 private fun LoadingCard(offline: Boolean, palette: JaleoPalette, onRetry: () -> Unit) =
     Card(palette.surface, tag = "loading") {
-        Column {
-            Text(
-                stringResource(if (offline) R.string.offline else R.string.loading),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            if (offline) RetryButton(onRetry)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(if (offline) R.string.offline else R.string.loading),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (offline) RetryButton(onRetry)
+            }
+            if (offline) LilloIllustration(R.drawable.art_offline, 72.dp, Modifier.padding(start = 12.dp))
         }
     }
 
