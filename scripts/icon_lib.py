@@ -181,10 +181,21 @@ def outside_safe_zone(layer, radius=SAFE_RADIUS, threshold=128):
     return sum(1 for v in out.getdata() if v) / max(total, 1)
 
 
-def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=True, preview=None):
+def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=True, preview=None, webp=False):
     """Writes every icon file of the app at `root` from LAYER-sized foreground and monochrome
-    layers: the adaptive layers as PNGs in drawable-nodpi, the gradient background, the legacy
-    mipmaps and the store icon. With `preview`, also writes the engine_icon_preview board there."""
+    layers: the adaptive layers in drawable-nodpi, the gradient background, the legacy mipmaps and
+    the store icon (always PNG). With `webp`, the app's copies are WebP (lossy, alpha kept), about a
+    quarter of the PNGs' size. With `preview`, also writes the engine_icon_preview board there."""
+    ext = "webp" if webp else "png"
+
+    def save(image, path):
+        for old in path.parent.glob(path.stem + ".*"):
+            old.unlink()
+        if webp:
+            image.save(path, "WEBP", quality=90, method=6)
+        else:
+            image.save(path, optimize=True)
+
     res = root / "app/src/main/res"
     nodpi, drawable_v26, anydpi = res / "drawable-nodpi", res / "drawable-v26", res / "mipmap-anydpi-v26"
     for folder in (nodpi, drawable_v26, anydpi):
@@ -192,8 +203,8 @@ def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=
     for old in ("ic_launcher_foreground.xml", "ic_launcher_monochrome.xml"):
         (res / "drawable" / old).unlink(missing_ok=True)
     (drawable_v26 / "ic_launcher_background.xml").write_text(background(top, bottom, diagonal))
-    foreground.save(nodpi / "ic_launcher_foreground.png", optimize=True)
-    monochrome.save(nodpi / "ic_launcher_monochrome.png", optimize=True)
+    save(foreground, nodpi / f"ic_launcher_foreground.{ext}")
+    save(monochrome, nodpi / f"ic_launcher_monochrome.{ext}")
     (anydpi / "ic_launcher.xml").write_text(ADAPTIVE)
     (anydpi / "ic_launcher_round.xml").write_text(ADAPTIVE)
 
@@ -210,7 +221,7 @@ def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=
         folder = res / f"mipmap-{name}"
         folder.mkdir(parents=True, exist_ok=True)
         icon = render(px * 4, LEGACY_CROP).resize((px, px), Image.LANCZOS)
-        for shape, filename in (("square", "ic_launcher.png"), ("circle", "ic_launcher_round.png")):
+        for shape, name in (("square", "ic_launcher"), ("circle", "ic_launcher_round")):
             mask = Image.new("L", (px * 4, px * 4), 0)
             mask_draw = ImageDraw.Draw(mask)
             if shape == "square":
@@ -219,7 +230,7 @@ def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=
                 mask_draw.ellipse([0, 0, px * 4 - 1, px * 4 - 1], fill=255)
             out = icon.copy()
             out.putalpha(mask.resize((px, px), Image.LANCZOS))
-            out.save(folder / filename, optimize=True)
+            save(out, folder / f"{name}.{ext}")
     (root / "store").mkdir(exist_ok=True)
     render(512, STORE_CROP).convert("RGB").save(root / "store/play-icon-512.png", optimize=True)
     if preview:
@@ -228,7 +239,7 @@ def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=
         with tempfile.TemporaryDirectory() as tmp:
             icons = Path(tmp) / "assets" / "icons"
             icons.mkdir(parents=True)
-            Image.open(res / "mipmap-xxxhdpi" / "ic_launcher.png").save(icons / "main_192.png")
+            Image.open(res / "mipmap-xxxhdpi" / f"ic_launcher.{ext}").save(icons / "main_192.png")
             canvas(LAYER, (0, 108), top, bottom, diagonal, supersample=1)[0].save(icons / "adaptive_background_432.png")
             foreground.save(icons / "adaptive_foreground_432.png")
             monochrome.save(icons / "adaptive_monochrome_432.png")
