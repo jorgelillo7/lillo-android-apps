@@ -19,15 +19,27 @@ const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
 const SKINNED := ["Rogue_Hooded.glb"]
 
 
+## Models built by our own scripts and committed (tools/blender/boss.py), so always there.
+const OWN_DIR := "res://assets/bosses/"
+
+
 static func scene(file: String) -> PackedScene:
-	return load(DIR + file) if ResourceLoader.exists(DIR + file) else null
+	var path := _path(file)
+	return load(path) if path != "" else null
 
 
 ## The model to load for `file`: itself, or its free stand-in when the bought pack is missing.
 static func available(file: String) -> String:
-	if not ResourceLoader.exists(DIR + file) and STAND_INS.has(file):
+	if _path(file) == "" and STAND_INS.has(file):
 		return STAND_INS[file]
 	return file
+
+
+static func _path(file: String) -> String:
+	for dir in [DIR, OWN_DIR]:
+		if ResourceLoader.exists(dir + file):
+			return dir + file
+	return ""
 
 
 ## How thick the cartoon outline round every character is, in pixels on a 540-wide screen.

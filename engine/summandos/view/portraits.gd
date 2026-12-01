@@ -4,6 +4,10 @@ class_name SummandosPortraits
 extends RefCounted
 
 const PIXELS := 192
+## Where the camera looks (a share of the model's height) and how far back it stands (times the
+## height), by model; a humanoid skeleton's head is at the default.
+const FRAMING := {"Dragon.glb": Vector2(1.26, 2.0)}
+const DEFAULT_FRAMING := Vector2(0.68, 1.35)
 
 ## "model/colour" -> ImageTexture, and the pictures still waiting for one.
 static var _done := {}
@@ -56,10 +60,11 @@ static func _render(look: Dictionary, key: String, host: Node) -> void:
 	viewport.add_child(environment)
 	var camera := Camera3D.new()
 	camera.fov = 30.0
-	camera.position = Vector3(0, height * 0.7, height * 1.35)
+	var framing: Vector2 = FRAMING.get(look.model, DEFAULT_FRAMING)
+	camera.position = Vector3(0, height * (framing.x + 0.02), height * framing.y)
 	viewport.add_child(camera)
 	host.add_child(viewport)
-	camera.look_at(Vector3(0, height * 0.68, 0))
+	camera.look_at(Vector3(0, height * framing.x, 0))
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var texture := ImageTexture.create_from_image(viewport.get_texture().get_image())

@@ -40,6 +40,7 @@ static func for_language(language: String) -> Dictionary:
 			"credits": [
 				{"what": "Personajes y escenario 3D", "who": "KayKit, de Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 				{"what": "Armas", "who": "Blaster Kit, de Kenney", "licence": "CC0", "link": "kenney.nl"},
+				{"what": "Dragón", "who": "Animated Monsters, de Quaternius", "licence": "CC0", "link": "quaternius.com"},
 				{"what": "Tipografía", "who": "Luckiest Guy (Astigmatic) y Fredoka", "licence": "Apache 2.0 y OFL", "link": "fonts.google.com"},
 				{"what": "Motor", "who": "Godot Engine", "licence": "Licencia MIT", "link": "godotengine.org"},
 			],
@@ -51,7 +52,7 @@ static func for_language(language: String) -> Dictionary:
 			"paused": "Pausa", "resume": "Seguir",
 			"boss_names": {"Skeleton_Warrior.glb": "Rompehuesos", "Skeleton_Mage.glb": "Brujacalavera",
 				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
-				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante"},
+				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante", "Dragon.glb": "Alanegra"},
 			"boss_again": "%s II", "progress": "Avance",
 		}
 	return {
@@ -89,6 +90,7 @@ static func for_language(language: String) -> Dictionary:
 		"credits": [
 			{"what": "3D characters and scenery", "who": "KayKit by Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 			{"what": "Weapons", "who": "Blaster Kit by Kenney", "licence": "CC0", "link": "kenney.nl"},
+			{"what": "Dragon", "who": "Animated Monsters by Quaternius", "licence": "CC0", "link": "quaternius.com"},
 			{"what": "Type", "who": "Luckiest Guy (Astigmatic) and Fredoka", "licence": "Apache 2.0 and OFL", "link": "fonts.google.com"},
 			{"what": "Engine", "who": "Godot Engine", "licence": "MIT licence", "link": "godotengine.org"},
 		],
@@ -100,6 +102,6 @@ static func for_language(language: String) -> Dictionary:
 		"paused": "Paused", "resume": "Resume",
 		"boss_names": {"Skeleton_Warrior.glb": "Bonebreaker", "Skeleton_Mage.glb": "Hexskull",
 			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
-			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion"},
+			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion", "Dragon.glb": "Duskwing"},
 		"boss_again": "%s II", "progress": "Progress",
 	}

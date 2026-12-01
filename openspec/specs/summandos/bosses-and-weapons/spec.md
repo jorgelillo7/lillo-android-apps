@@ -2,7 +2,7 @@
 
 A boss ends every fifth level, and weapon crates (pistols ×2, a bazooka ×3) multiply the
 squad's damage. A boss is a real fight: it eats soldiers on contact instead of being traded
-away, and the mage and the Necromancer throw fireballs the player can dodge.
+away, and the mage, the Necromancer and the dragon throw fireballs the player can dodge.
 
 - **Source:** `engine/summandos/game/run.gd`, `engine/summandos/game/level.gd`,
   `engine/summandos/view/models.gd` (`SummandosModels`)
@@ -33,8 +33,8 @@ squad shot them; a boss the player does not notice is not a boss.
 
 ### Requirement: Fireballs land where the squad stood
 
-The mage and the Necromancer, and no other boss, SHALL throw fireballs while awake and out of
-contact. A fireball SHALL aim at where the squad stands when thrown and burn soldiers only if
+The mage, the Necromancer and the dragon, and no other boss, SHALL throw fireballs while awake
+and out of contact. A fireball SHALL aim at where the squad stands when thrown and burn soldiers only if
 the squad is still within its ring when it lands.
 
 #### Scenario: burning and dodging
@@ -42,20 +42,25 @@ the squad is still within its ring when it lands.
 - **WHEN** the squad moves 3 m aside while a fireball flies **THEN** no soldier burns
 - **WHEN** the six bosses of Recruit are generated **THEN** only the mage's (level 10) and the Necromancer's (level 25) waves are ranged and burn
 - *Verifies:* `test_a_mage_fireball_burns_the_squad_where_it_stood_unless_it_moves`,
-  `test_only_the_mage_and_the_necromancer_throw_fireballs`
+  `test_only_the_mage_the_necromancer_and_the_dragon_throw_fireballs`
 
-### Requirement: Six bosses take turns, each bigger, none alike
+### Requirement: Bosses take turns, each bigger, none alike
 
-Bosses SHALL take turns as warrior, mage, Golem, rogue, Necromancer and minion, each bigger
-than the last in its mode, and no two bosses in a mode SHALL share both model and colour.
+A rank's bosses SHALL take turns as warrior, mage, Golem, rogue, Necromancer and minion, each
+bigger than the last in its mode, and no two bosses in a mode SHALL share both model and colour.
 The Golem and the Necromancer come from a bought pack that is not in the repo; without it a
-free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the same.
+free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the same. A seventh boss, the
+dragon (built by our own script from a CC0 model and committed, so in every build), SHALL open
+the endless run's turns, followed by the rank's six; adding it SHALL NOT change any rank level's
+boss or colour.
 
 #### Scenario: looks and stand-ins
 - **WHEN** every boss of every mode is looked up **THEN** no model and colour pair repeats, heights grow, and the level carries that look
 - **WHEN** a boss model is missing on this machine **THEN** its stand-in is drawn (the Golem as a warrior, the Necromancer as a mage), and a stand-in is never itself a bought model
+- **WHEN** the bosses of every rank and of the endless run are looked up **THEN** the ranks keep their six bosses and colours, the endless run's first boss is the dragon and it breathes fire, and the dragon is there without fetching anything
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
-  `test_a_missing_bought_model_falls_back_to_a_free_one`
+  `test_a_missing_bought_model_falls_back_to_a_free_one`,
+  `test_the_dragon_opens_the_endless_run_and_leaves_the_ranks_alone`
 
 ### Requirement: Weapons show as what they are
 
@@ -73,6 +78,6 @@ and beside its portrait on the boss bar. A bought model drawn by its free stand-
 stand-in's name with "II", so two bosses of a mode never share a name.
 
 #### Scenario: names
-- **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English
+- **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English; the dragon is "Alanegra" and "Duskwing"
 - **WHEN** the Golem is named on a machine without the bought pack **THEN** it is "Rompehuesos II"; with the pack, "Gólem de Hueso"
 - *Verifies:* `test_every_boss_has_its_own_name`
