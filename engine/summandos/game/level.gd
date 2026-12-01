@@ -15,6 +15,10 @@ const MAX_WAVE := 300
 const MIN_SQUAD := 3
 ## How many sets of gates a level may draw before it keeps the last.
 const MAX_DRAWS := 20
+## The share of rows (after the first) where both gates take soldiers and the choice is the lesser loss.
+const SHRINKING_ROWS := 0.3
+## The smallest squad a row that only takes soldiers is drawn for.
+const SHRINK_FROM := 12
 ## The longest a boss holds out against the squad expected to reach it, armed, in seconds.
 const BOSS_MAX_SECONDS := 6.5
 ## The share of the squad a boss's first blow eats on top of its bite.
@@ -166,13 +170,24 @@ static func _draw(mode: Mode, number: int, d: float, seed_value: int) -> Summand
 	var row_count := 6 + number / 3 if expert else 5 + (4 if d > 1.0 else mini(4, number / 6))
 	var weapon_row := random.randi_range(2, row_count - 1) if number >= 3 and not expert else -1
 	var crowd := level.start_soldiers
+	var shrank := false
 	var think_left := 1 + int(gate_d * 2.0) if mode == Mode.ADULT else 0
 	for i in row_count:
 		var row := {"z": 20.0 + i * ROW_GAP}
-		var left := _option(mode, gate_d, crowd, random)
-		var right := _option(mode, gate_d, crowd, random)
-		while LilloGate.better(left.gate, right.gate, crowd) == -1:
-			right = _option(mode, gate_d, crowd, random)
+		# A weapon beside a gate that only takes soldiers would be a free pick: weapon rows grow.
+		# Never two in a row, nor on a small squad, where both gates tend to leave the same few.
+		var shrink := i > 0 and i != weapon_row and not shrank and crowd >= SHRINK_FROM \
+				and random.randf() < SHRINKING_ROWS
+		shrank = shrink
+		var left := _option_towards(mode, gate_d, crowd, shrink, random)
+		var right := _option_towards(mode, gate_d, crowd, shrink, random)
+		for redraw in MAX_DRAWS * 10:
+			if _a_real_choice(left.gate, right.gate, crowd):
+				break
+			right = _option_towards(mode, gate_d, crowd, shrink, random)
+			if redraw % 10 == 9:
+				# Some gates have no fair partner at this crowd (+5 ties ×2 with 5 soldiers): change both.
+				left = _option_towards(mode, gate_d, crowd, shrink, random)
 		if expert or (mode == Mode.ADULT and think_left > 0 and (left.gate.note != "" or left.gate.shown != "") \
 				and random.randf() < 0.6):
 			row["think"] = true
@@ -224,6 +239,26 @@ static func _think_before_the_last_puzzle(level: SummandosLevel) -> void:
 	level.rows[-1]["think"] = true
 
 
+## A gate that grows the crowd, or one that shrinks it when `shrink`: both gates of a row go the
+## same way, so the choice is never "the plus one" at a glance.
+static func _option_towards(mode: Mode, d: float, crowd: int, shrink: bool,
+		random: RandomNumberGenerator) -> Dictionary:
+	var option := _option(mode, d, crowd, random)
+	for redraw in MAX_DRAWS:
+		if (option.gate.apply(crowd) < crowd) == shrink:
+			break
+		option = _option(mode, d, crowd, random)
+	return option
+
+
+## Two gates make a choice worth thinking about: they leave different crowds, and unless one hides
+## its number in a puzzle, they are different operations (+20 against ×2, never +5 against +20).
+static func _a_real_choice(left: LilloGate, right: LilloGate, crowd: int) -> bool:
+	if LilloGate.better(left, right, crowd) == -1:
+		return false
+	return left.op != right.op or left.shown != "" or right.shown != ""
+
+
 ## A gate for a mode: easy keeps to + − ×2 ÷2, normal adds percentages and sums to work out,
 ## adult writes operands as powers, roots and equations, expert as two-step sums.
 static func _option(mode: Mode, d: float, crowd: int, random: RandomNumberGenerator) -> Dictionary:
@@ -244,7 +279,8 @@ static func _option(mode: Mode, d: float, crowd: int, random: RandomNumberGenera
 		Op.DIVIDE:
 			value = 2 if mode == Mode.EASY else random.randi_range(2, 4)
 		Op.PERCENT:
-			value = random.randi_range(5, 20) * 10
+			# Never 100 %, which leaves the crowd as it was.
+			value = [5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][random.randi_range(0, 14)] * 10
 	var gate := LilloGate.new(op, value)
 	var tier := 0
 	if mode == Mode.NORMAL and random.randf() < 0.4 + d * 0.5:

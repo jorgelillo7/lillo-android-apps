@@ -28,4 +28,4 @@ func test_the_better_gate_depends_on_the_crowd() -> void:
 func test_labels_read_like_the_gates_on_screen() -> void:
 	assert_eq(LilloGate.new(LilloGate.Op.MULTIPLY, 2).label(), "×2")
 	assert_eq(LilloGate.new(LilloGate.Op.SUBTRACT, 15).label(), "−15")
-	assert_eq(LilloGate.new(LilloGate.Op.PERCENT, 50).label(), "50 %")
+	assert_eq(LilloGate.new(LilloGate.Op.PERCENT, 50).label(), "×50 %")

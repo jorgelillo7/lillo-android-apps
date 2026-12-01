@@ -76,3 +76,15 @@ func test_two_step_puzzles_equal_their_value() -> void:
 		assert_eq(expression.parse(puzzle.check), OK, puzzle.check)
 		assert_almost_eq(float(expression.execute()), float(value), 0.001, "%s %s" % [puzzle.text, puzzle.note])
 		assert_true(puzzle.hard)
+
+
+func test_a_two_step_root_reads_one_way() -> void:
+	var root_first := RegEx.create_from_string("√\\d+×")
+	var quarter := RegEx.create_from_string("√\\d+÷4")
+	var one := RegEx.create_from_string("√1(?!\\d)")
+	for value in range(2, 61):
+		for seed in 30:
+			var text: String = LilloMathPuzzle.express(value, 3, _random(seed)).text
+			assert_null(root_first.search(text), "%s: √a×k also reads as √(a×k)" % text)
+			assert_null(quarter.search(text), "%s: √a÷4 also reads as √(a÷4)" % text)
+			assert_null(one.search(text), "%s: a root of 1 is no sum" % text)

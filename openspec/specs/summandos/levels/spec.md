@@ -47,6 +47,19 @@ thinking pause is what makes working it out fair on a running track.
   `test_expert_is_ten_levels_of_two_step_sums_with_a_pause_at_every_gate`,
   `test_in_expert_the_worse_gate_loses_at_once`
 
+### Requirement: Every row is a choice worth working out
+
+Both gates of a row SHALL go the same way: both add soldiers, or both take them (about a quarter
+of the rows after the first, where the choice is the lesser loss). Two gates showing plain numbers
+SHALL be different operations, so a row is never won at a glance by the plus sign or the bigger
+number (+20 against ×2, −15 against ÷2; never +5 against +20). No gate is ×100 %.
+
+A plus beside a minus is taken without reading either, and the sum, which is the game, is skipped.
+
+#### Scenario: no gate wins at a glance
+- **WHEN** level one, every level of every mode and the first endless levels are generated **THEN** at every row both gates grow the squad or both shrink it, plain gates differ in operation, and more than 20 rows ask for the lesser loss
+- *Verifies:* `test_both_gates_of_a_row_go_the_same_way_and_differ`
+
 ### Requirement: The best choices win, and still cost soldiers
 
 Every level SHALL be won, with three stars, by taking the better side at every row, and that
