@@ -207,7 +207,7 @@ func _pick_identity() -> void:
 		var b := UI.button(text, Palette.fill(id), func() -> void:
 			p["identity"] = id
 			_save()
-			_home(), 19, 112)
+			_home(), UI.TEXT_S, 112)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var face := "res://assets/avatars/%s.png" % id
 		if ResourceLoader.exists(face):
@@ -501,8 +501,9 @@ static func _arrivals(before: Array, after: Array) -> Array:
 
 
 ## The two plates; `hearts`, when given, shows those instead of the duel's (the asalto on screen
-## has not been settled for the eye yet).
-func _build_top(hearts := []) -> void:
+## has not been settled for the eye yet). `fight` cuts them to face, name and hearts, so the
+## pitch keeps the room while the ball flies.
+func _build_top(hearts := [], fight := false) -> void:
 	if top:
 		top.queue_free()
 	var d := t.player_duel()
@@ -519,7 +520,7 @@ func _build_top(hearts := []) -> void:
 	plates.add_theme_constant_override("separation", 8)
 	top.add_child(plates)
 	var shown: Array = hearts if not hearts.is_empty() else d["hearts"]
-	plates.add_child(_plate(t.info(t.me), t.me, shown[me], t.managers[t.me]["squad"], "Caja · %d M" % t.managers[t.me]["money"]))
+	plates.add_child(_plate(t.info(t.me), t.me, shown[me], t.managers[t.me]["squad"], "Caja · %d M" % t.managers[t.me]["money"], fight))
 	var vs := UI.label("VS", true, UI.TITLE_L, Palette.GOLD)
 	vs.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vs.custom_minimum_size = Vector2(78, 0)
@@ -527,7 +528,7 @@ func _build_top(hearts := []) -> void:
 	plates.add_child(vs)
 	var info := t.info(rival)
 	plates.add_child(_plate(info, rival, shown[1 - me], t.managers[rival]["squad"],
-		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
+		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"], fight))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
 	# On a dark pill: it sits over the stands.
 	var stage_line := PanelContainer.new()
@@ -538,7 +539,7 @@ func _build_top(hearts := []) -> void:
 
 
 ## A seat's plate: its dark tone behind white text, its home kit as the lip.
-func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String) -> Control:
+func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String, fight := false) -> Control:
 	var plate := PanelContainer.new()
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plate.add_theme_stylebox_override("panel", LilloTheme.box(Palette.fill(id), Palette.KITS[id]["home"], false, 22))
@@ -556,13 +557,13 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	# One line beside the face: a size down so the longest nickname still fits half the screen.
 	var name := UI.label(info["name"], true, UI.TITLE_M - 4 if avatar else UI.TITLE_M, Color.WHITE, true, avatar == null)
 	face.add_child(name)
-	# One line each, so both plates stand as tall: the house, then the habit (or the cash).
-	var house := UI.label(info["house"], false, UI.TEXT_S, Color.WHITE, true, false)
-	house.clip_text = true
-	house.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(house)
-	column.add_child(UI.label(toc, false, UI.TEXT_S, Palette.MUTED, true, false))
-	column.add_child(UI.label("★ " + C.power(id)["name"], false, UI.TEXT_S, Palette.GOLD))
+	if not fight:
+		# One line each, so both plates stand as tall: the house, then the habit (or the cash).
+		for line in [[info["house"], Color.WHITE], [toc, Palette.MUTED], ["★ " + C.power(id)["name"], Palette.GOLD]]:
+			var l := UI.label(line[0], false, UI.TEXT_S, line[1], true, false)
+			l.clip_text = true
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			column.add_child(l)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
@@ -573,6 +574,8 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 			heart.full = i < hearts
 			heart.custom_minimum_size = Vector2(36, 32)
 		row.add_child(heart)
+	if fight:
+		return plate
 	var shape := Market.counts(squad)
 	var chips := HBoxContainer.new()
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -580,7 +583,7 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	for type in [C.DEF, C.FWD, C.WNG]:
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", LilloTheme.box(Palette.TYPE[type], Palette.TYPE[type].darkened(0.4), false, 8))
-		chip.add_child(UI.label(" %d %s " % [shape[type], UI.TYPE_SHORT[type]], false, UI.TEXT_S, Color.WHITE, true, false))
+		chip.add_child(UI.label(" %d %s " % [shape[type], UI.TYPE_SHORT[type]], true, UI.TITLE_S, Color.WHITE, true, false))
 		chips.add_child(chip)
 	column.add_child(chips)
 	return plate
@@ -616,7 +619,7 @@ func _build_shop() -> void:
 			stars.add_child(UI.button("BLINDAR %s · %d M\ncláusula %d" % [u["star"], C.SHIELD_COST, u["clause"]],
 				Palette.SECONDARY, func() -> void:
 					t.shield(i)
-					_build_shop(), 18, 64, me["money"] >= C.SHIELD_COST))
+					_build_shop(), UI.TEXT_S, 64, me["money"] >= C.SHIELD_COST))
 	for i in rival["squad"].size():
 		var u: Dictionary = rival["squad"][i]
 		if u["star"] != "" and not rival.has("ghost") and not u.get("injured", false):
@@ -630,7 +633,7 @@ func _build_shop() -> void:
 					await _banner("¡CLAUSULAZO!", "Te llevas a %s%s\n%s" % [name,
 						"" if got["injured"] or got["fired"] else DEBUT_LINE, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 2.2)
 					await _jinx_banner(name, got)
-				_build_shop(), 18, 64, me["money"] >= u["clause"]))
+				_build_shop(), UI.TEXT_S, 64, me["money"] >= u["clause"]))
 	if stars.get_child_count() > 0:
 		box.add_child(stars)
 	var cards := HBoxContainer.new()
@@ -828,7 +831,7 @@ func _fight() -> void:
 		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"%s" % [t.info(a["thief"])["name"], a["star"],
 			_said(a["thief"], "buyout"), STEP_UP_LINE], Palette.DANGER, 2.6)
 	arena.show_squads([squads[me], squads[1 - me]], _kits())
-	_build_top(hearts_before)
+	_build_top(hearts_before, true)
 	var names := {}
 	for side in 2:
 		for i in squads[side].size():
@@ -843,7 +846,7 @@ func _fight() -> void:
 	if momentum_bar:
 		momentum_bar.queue_free()
 		momentum_bar = null
-	_build_top()
+	_build_top([], true)
 	var winner: int = report["result"]["winner"]
 	if winner >= 0:
 		arena.cheer(0 if winner == me else 1)
@@ -857,7 +860,7 @@ func _fight() -> void:
 		await _banner("ASALTO PARA %s" % t.info(rival)["name"].to_upper(), "+%d M para remontar" % report["earned"], Palette.fill(rival), 1.5)
 	else:
 		await _banner("¡CAEN TODOS!", "Nadie pierde corazón", Palette.INK, 1.5)
-	_build_top()
+	_build_top([], true)
 	busy = false
 	if not report["done"]:
 		_open_asalto()
