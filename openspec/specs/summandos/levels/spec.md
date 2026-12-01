@@ -52,7 +52,7 @@ thinking pause is what makes working it out fair on a running track.
 Both gates of a row SHALL go the same way: both add soldiers, or both take them (about a quarter
 of the rows after the first, where the choice is the lesser loss). Two gates showing plain numbers
 SHALL be different operations, so a row is never won at a glance by the plus sign or the bigger
-number (+20 against ×2, −15 against ÷2; never +5 against +20). No gate is 100 %.
+number (+20 against ×2, −15 against ÷2; never +5 against +20). No gate is ×100 %.
 
 A plus beside a minus is taken without reading either, and the sum, which is the game, is skipped.
 

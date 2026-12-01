@@ -14,7 +14,7 @@ and a puzzle that writes a number as something to work out.
 A gate SHALL add, subtract, multiply, divide (whole numbers) or take a percentage; the crowd
 SHALL never go below zero, and dividing by zero SHALL leave it unchanged. Which of two gates is
 better SHALL depend on the crowd, with a tie when both give the same. A label SHALL read like
-the gate on screen (`×2`, `−15`, `50 %`), and a gate showing a puzzle SHALL bracket it when it
+the gate on screen (`×2`, `−15`, `×50 %`: a percentage carries its ×), and a gate showing a puzzle SHALL bracket it when it
 has more than one term.
 
 #### Scenario: gates

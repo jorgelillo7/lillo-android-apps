@@ -51,7 +51,8 @@ func label() -> String:
 	if shown != "" and shown.length() > 1 and _has_operator(shown):
 		operand = "(%s)" % shown
 	if op == Op.PERCENT:
-		return "%s %%" % operand
+		# "×50 %", not "50 %": a bare percentage reads as "+50 %" as easily as "times".
+		return "×%s %%" % operand
 	return "%s%s" % [SYMBOLS[op], operand]
 
 
