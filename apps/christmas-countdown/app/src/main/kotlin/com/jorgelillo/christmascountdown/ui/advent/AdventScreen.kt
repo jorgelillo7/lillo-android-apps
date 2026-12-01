@@ -54,6 +54,7 @@ import com.jorgelillo.christmascountdown.domain.AdventDoor
 import com.jorgelillo.christmascountdown.ui.about.PLAY_STORE_URL
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasColors
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLook
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloScreenHeader
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -94,7 +95,7 @@ internal fun AdventScreen(
                 subtitle = stringResource(
                     if (state.isSeason) R.string.advent_subtitle_season else R.string.advent_subtitle_locked
                 ),
-                emoji = "🎄",
+                illustration = { size -> LilloIllustration(R.drawable.art_advent, size) },
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }

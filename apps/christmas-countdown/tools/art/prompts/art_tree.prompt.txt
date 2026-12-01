@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: <raw>/icon.png
+
+Polished glossy 3D cartoon illustration in the style of top casual mobile game art: chunky rounded shapes, bold saturated colours, smooth soft shading, a crisp glossy highlight, warm studio lighting, a clean silhouette readable at a small size. Made-up subjects only; no logos, no brands, no letters, no numbers, no text anywhere. Exactly one subject unless told otherwise, centered, filling the frame with a small margin all round, nothing cut off. No frame, no circle, no badge or rounded square behind it, no background scenery. A cute plump Christmas tree with a shining golden star on top, round red and gold baubles, a few soft snow touches on its branches, and three wrapped gifts at its foot (red with a gold bow, cream with a red ribbon, green with a gold ribbon). Match the rendering style, lighting, proportions and finish of the reference image exactly, but draw the new subject described.

@@ -27,8 +27,9 @@ both:              # ChristmasColors, the same in both looks
 hero: ["#E63946", "#9B1B30"]   # palette hero; no screen uses the summary hero
 icon: "a glossy red bauble with a clock face at five to midnight, on a pine gradient (#2A9D5C → #0E4A2C); drawn art (tools/art/illustrations.py), every size from it by tools/generate_icon.py"
 components:
-  countdown: "the big number is the screen's hero: Figtree Black digits, 'Days' in accentText, glass unit boxes; no summary card"
-  advent: "LilloScreenHeader (title in accentText, one line, 🎄), then the doors: the grid says the state, so no card above it"
+  countdown: "the big number is the screen's hero: Figtree Black digits, 'Days' in accentText, glass unit boxes; no summary card. Above it, when the screen is tall enough, a drawn picture that bobs gently: the tree with its gifts (time), the moon asleep in a nightcap (sleeps); the tree alone on Christmas Day"
+  advent: "LilloScreenHeader (title in accentText, one line, the drawn gift box), then the doors: the grid says the state, so no card above it"
+  art: "glossy cartoon pictures drawn with Gemini in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative, never over text; dropped on short screens"
   glass-card: "ChristmasLook.glass over the gradient, with a hairline border (white in dark, ink in light)"
   advent-door: "locked: glass with a lock; openable: Berry gradient, gold edge; opened: Pine edge, number in deep pine (light) or mint (dark), 🎁 in the corner; every door keeps its number; 4/6/8 columns by width"
 ---

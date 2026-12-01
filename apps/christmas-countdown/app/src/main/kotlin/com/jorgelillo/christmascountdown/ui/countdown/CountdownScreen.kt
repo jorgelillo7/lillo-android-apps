@@ -1,5 +1,6 @@
 package com.jorgelillo.christmascountdown.ui.countdown
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.christmascountdown.R
@@ -37,8 +39,10 @@ import com.jorgelillo.christmascountdown.domain.TimeLeft
 import com.jorgelillo.christmascountdown.ui.GlassCard
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLight
 import com.jorgelillo.core.designsystem.LilloColors
+import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloSectionTitle
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.designsystem.idleFloat
 import com.jorgelillo.core.designsystem.isShortScreen
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -61,7 +65,7 @@ internal fun CountdownScreen(
         verticalArrangement = Arrangement.Center
     ) {
         when (val countdown = state.countdown) {
-            CountdownState.ChristmasDay -> ChristmasDayContent()
+            CountdownState.ChristmasDay -> ChristmasDayContent(art = !short)
 
             is CountdownState.Counting -> {
                 val hero = @Composable {
@@ -70,7 +74,12 @@ internal fun CountdownScreen(
                         transitionSpec = { fadeIn() togetherWith fadeOut() },
                         label = "countdown-mode"
                     ) { sleepsMode ->
-                        if (sleepsMode) SleepsContent(countdown.sleeps) else TimeContent(countdown.timeLeft)
+                        // The picture only where the screen has room for it above the number.
+                        if (sleepsMode) {
+                            SleepsContent(countdown.sleeps, art = !short)
+                        } else {
+                            TimeContent(countdown.timeLeft, art = !short)
+                        }
                     }
                 }
                 val details = @Composable {
@@ -106,8 +115,9 @@ internal fun CountdownScreen(
 }
 
 @Composable
-private fun TimeContent(timeLeft: TimeLeft) {
+private fun TimeContent(timeLeft: TimeLeft, art: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (art) HeroArt(R.drawable.art_tree, 168.dp)
         SectionLabel(stringResource(R.string.countdown_title))
         HeroNumber(timeLeft.days.toString())
         Text(
@@ -128,8 +138,9 @@ private fun TimeContent(timeLeft: TimeLeft) {
 }
 
 @Composable
-private fun SleepsContent(sleeps: Long) {
+private fun SleepsContent(sleeps: Long, art: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (art) HeroArt(R.drawable.art_sleeps, 140.dp)
         SectionLabel(stringResource(R.string.sleeps_title))
         HeroNumber(sleeps.toString())
         Text(
@@ -137,20 +148,25 @@ private fun SleepsContent(sleeps: Long) {
             style = MaterialTheme.typography.titleLarge,
             color = LilloColors.current.accentText
         )
-        Spacer(Modifier.height(24.dp))
         // A row of moons, one per night, for the last two weeks.
         if (sleeps in 1..14) {
+            Spacer(Modifier.height(24.dp))
             Text(text = "🌙".repeat(sleeps.toInt()), fontSize = 22.sp, textAlign = TextAlign.Center)
-        } else {
+        } else if (!art) {
+            Spacer(Modifier.height(24.dp))
             Text(text = "🌙 🎄 🎁", fontSize = 28.sp)
         }
     }
 }
 
 @Composable
-private fun ChristmasDayContent() {
+private fun ChristmasDayContent(art: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = "🎄", fontSize = 96.sp)
+        if (art) {
+            LilloIllustration(R.drawable.art_tree, 200.dp, Modifier.idleFloat())
+        } else {
+            Text(text = "🎄", fontSize = 96.sp)
+        }
         Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.christmas_day_title),
@@ -165,6 +181,12 @@ private fun ChristmasDayContent() {
             textAlign = TextAlign.Center
         )
     }
+}
+
+/** The drawn picture above the countdown's number, bobbing gently. */
+@Composable
+private fun HeroArt(@DrawableRes id: Int, size: Dp) {
+    LilloIllustration(id, size, Modifier.padding(bottom = 12.dp).idleFloat())
 }
 
 @Composable
