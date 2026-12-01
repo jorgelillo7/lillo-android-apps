@@ -219,6 +219,28 @@ class GameViewModelTest {
     }
 
     @Test
+    fun anImpostorWhoNamesTheWordScoresAlone() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani")
+            awaitMatching { it.players.size == 4 }
+            vm.updateSettings { it.copy(impostorLastGuess = true) }
+            awaitMatching { it.settings.impostorLastGuess }
+            vm.startGame()
+            val game = vm.game.value!!
+            val impostor = game.cards.first { it.role == Role.IMPOSTOR }.player
+
+            vm.eliminate(impostor)
+            assertEquals(impostor, vm.game.value!!.pendingGuess)
+            assertNull(vm.game.value!!.outcome)
+            assertTrue(vm.guess(game.civilianWord.lowercase()))
+            assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
+            val scored = awaitMatching { it.roundsPlayed == 1 }
+            assertEquals(mapOf(impostor to Scoring.INFILTRATOR_WIN), scored.scores)
+        }
+    }
+
+    @Test
     fun aGameEndedEarlyIsNotARound() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {

@@ -89,6 +89,32 @@ voting SHALL be refused once someone has won, and ending a game early SHALL end 
 - *Verifies:* `anAllImpostorGameEndsWhenTheVotesLeaveOnePlayer`, `votingStopsAsSoonAsSomeoneWins`,
   `endingEarlyIsNotANoCiviliansGame`
 
+### Requirement: In Original, a voted-out impostor can steal the win by naming the word
+
+With the setting "Impostor's last guess" on (`GameSettings.impostorLastGuess`, off by default and
+read as off from settings saved before it existed), an impostor voted out in **Original** SHALL get
+one guess at the civilians' word before anything else is decided, as a journalist does: a right
+guess, ignoring case, accents and spaces, SHALL end the game as `ImpostorGuessed`, scoring
+`Scoring.INFILTRATOR_WIN` for the guesser alone; a wrong one SHALL leave them out and let the game
+go on, or give the civilians the win when they were the last impostor. No vote SHALL be taken while
+the guess is pending. Mysterious and Chaos SHALL ignore the setting. The rule SHALL survive the
+moves of a game and Android stopping the app mid-guess.
+
+Most groups already play this house rule; in the app it keeps the impostor in the game to the end.
+
+#### Scenario: the last guess
+- **WHEN** a civilian and then one of two impostors are voted out in Original with the last guess on **THEN** that impostor must guess, a vote is refused meanwhile, and " PLAYA " for "Playa" ends the game as `ImpostorGuessed` with 15 points for them alone, counted as a round
+- **WHEN** the only impostor is voted out and guesses wrong **THEN** the civilians win
+- **WHEN** the setting is off, or the game is Mysterious or Chaos with it on **THEN** a voted-out impostor gets no guess
+- **WHEN** a game with the rule is stored mid-game and an impostor then waits for the guess **THEN** the game reads back waiting and a right guess wins
+- **WHEN** the rule is played out over every combination of settings **THEN** each guess ends or continues the game consistently and scores only the guesser
+- **WHEN** the impostor names the word in the app **THEN** the outcome is `ImpostorGuessed` and only they score
+- *Verifies:* `aVotedOutImpostorWinsAloneByNamingTheWord`,
+  `aWrongLastGuessByTheOnlyImpostorHandsTheWinToTheCivilians`,
+  `theLastGuessIsOffByDefaultAndOnlyInOriginal`, `anImpostorWaitingForTheLastGuessComesBackWaiting`,
+  `everyCombinationDealsRightAndEveryGameEndsConsistently`, `anImpostorWhoNamesTheWordScoresAlone`,
+  `theNewSettingsReadBackAsWritten`
+
 ### Requirement: A match scores winners and counts only finished games
 
 Winners SHALL score `Scoring.CIVILIAN_WIN` = 5 (civilians) or `Scoring.INFILTRATOR_WIN` =

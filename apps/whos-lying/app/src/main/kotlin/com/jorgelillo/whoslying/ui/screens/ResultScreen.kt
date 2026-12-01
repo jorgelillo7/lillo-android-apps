@@ -80,6 +80,12 @@ internal fun ResultScreen(
                 stringResource(R.string.result_sub_journalist)
             )
 
+            Outcome.ImpostorGuessed -> Triple(
+                R.drawable.art_win_impostors,
+                stringResource(R.string.result_impostor_guessed),
+                stringResource(R.string.result_sub_journalist)
+            )
+
             Outcome.NoCivilians -> Triple(
                 R.drawable.art_win_impostors,
                 stringResource(R.string.result_nobody),
@@ -114,6 +120,8 @@ internal fun ResultScreen(
             Outcome.CiviliansWin -> Neon.CiviliansBackdrop
 
             Outcome.JournalistGuessed -> Neon.JournalistBackdrop
+
+            Outcome.ImpostorGuessed -> Neon.ImpostorsBackdrop
 
             is Outcome.InfiltratorsWin -> if (Role.IMPOSTOR in
                 outcome.roles

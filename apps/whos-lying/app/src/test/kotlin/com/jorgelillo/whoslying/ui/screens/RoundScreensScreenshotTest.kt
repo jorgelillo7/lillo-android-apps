@@ -235,6 +235,17 @@ class RoundScreensScreenshotTest {
         }
     }
 
+    /** Original with the last guess on: the impostor voted out gets the same last chance as a journalist. */
+    private fun impostorLastChance(name: String) {
+        val game = deal(GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)).let {
+            it.eliminate(it.cards.single { card -> card.role == Role.IMPOSTOR }.player)
+        }
+        shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
+            ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
+        }
+        compose.onNodeWithTag("guess_text").assertExists()
+    }
+
     private fun result(name: String) = shot(name) {
         // A long decoy next to a long name: the name must stay whole (a tester saw "Fr / an / co").
         val longPack = WordPack("games", "Games", "🎮", listOf(Entry("Illidan", listOf("Demon hunter of Outland"))))
@@ -511,6 +522,12 @@ class RoundScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun journalistLastChanceLandscape() = lastChance("journalist_last_chance_landscape")
+
+    @Test fun impostorLastChancePortrait() = impostorLastChance("impostor_last_chance")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun impostorLastChanceLandscape() = impostorLastChance("impostor_last_chance_landscape")
 
     @Test fun resultPortrait() = result("result")
 

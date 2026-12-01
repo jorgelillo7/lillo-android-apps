@@ -306,4 +306,9 @@
     <string name="home_new_match">New match</string>
     <string name="packs_own_empty">Your own packs show up here: make one with your group\'s jokes, or import one a friend shared.</string>
     <string name="result_hint_word">Hint: %1$s</string>
+    <string name="setup_last_guess">Impostor\'s last guess</string>
+    <string name="setup_last_guess_desc">A voted-out impostor wins by naming the word</string>
+    <string name="result_impostor_guessed">The impostor guessed the word!</string>
+    <string name="modes_last_guess_title">Impostor\'s last guess (Original)</string>
+    <string name="modes_last_guess">Turn it on in setup and a voted-out impostor gets one guess at the civilians\' word: right, they win the game alone; wrong, they stay out and the game goes on. Off by default.</string>
 </resources>

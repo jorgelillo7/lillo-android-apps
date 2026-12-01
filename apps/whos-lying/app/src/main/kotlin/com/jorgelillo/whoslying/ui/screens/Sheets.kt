@@ -149,6 +149,7 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
             Triple(R.drawable.art_drawing, R.string.modes_drawing_title, R.string.modes_drawing),
             Triple(R.drawable.art_podium, R.string.modes_scores_title, R.string.modes_scores),
             Triple(R.drawable.art_hint, R.string.modes_hint_title, R.string.modes_hint),
+            Triple(R.drawable.role_impostor, R.string.modes_last_guess_title, R.string.modes_last_guess),
             Triple(R.drawable.art_timeup, R.string.modes_timer_title, R.string.modes_timer)
         ).forEach { (art, title, body) -> IllustratedCard(art, title, body) }
     }

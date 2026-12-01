@@ -489,6 +489,16 @@ internal fun SetupScreen(
                                     onChange { it.copy(impostorHint = v) }
                                 }
                             }
+                            GroupDivider()
+                            GroupRow(
+                                R.drawable.role_impostor,
+                                stringResource(R.string.setup_last_guess),
+                                subtitle = stringResource(R.string.setup_last_guess_desc)
+                            ) {
+                                NeonSwitch(settings.impostorLastGuess, "last_guess") { v ->
+                                    onChange { it.copy(impostorLastGuess = v) }
+                                }
+                            }
                         }
                     }
                 }

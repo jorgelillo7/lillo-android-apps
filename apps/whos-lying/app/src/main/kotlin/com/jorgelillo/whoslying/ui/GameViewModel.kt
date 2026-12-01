@@ -225,7 +225,7 @@ class GameViewModel(
     }
 
     /** True if the journalist guessed the word. */
-    fun guess(text: String): Boolean = move { it.guess(text) }?.journalistGuessed ?: false
+    fun guess(text: String): Boolean = move { it.guess(text) }?.wordGuessed ?: false
 
     fun dismissElimination() {
         _lastElimination.value = null

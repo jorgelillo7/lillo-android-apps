@@ -41,6 +41,8 @@ data class GameSettings(
     val impostors: Int = 1,
     /** [GameMode.ORIGINAL]: impostors see the similar word as a hint. */
     val impostorHint: Boolean = true,
+    /** [GameMode.ORIGINAL] only: a voted-out impostor gets one guess at the word, and wins by naming it. */
+    val impostorLastGuess: Boolean = false,
     /** [GameMode.MYSTERIOUS] only: players without a word who win by guessing it when voted out. */
     val journalists: Int = 0,
     /** Empty means "all packs". */

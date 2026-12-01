@@ -3,6 +3,7 @@ package com.jorgelillo.whoslying.domain
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
@@ -84,9 +85,9 @@ class GameTest {
         val game = Game.deal(players, withJournalist, pack, Entry("Café", listOf("Té")), Random(3))
         val journalist = game.cards.single { it.role == Role.JOURNALIST }.player
         val out = game.eliminate(journalist)
-        assertTrue(out.lastElimination!!.journalistMustGuess)
+        assertTrue(out.lastElimination!!.mustGuess)
         val guessed = out.guess("  cafe ")
-        assertTrue(guessed.journalistGuessed)
+        assertTrue(guessed.wordGuessed)
         assertEquals(Outcome.JournalistGuessed, guessed.outcome)
     }
 
@@ -94,10 +95,57 @@ class GameTest {
     fun wrongJournalistGuessKeepsTheGameGoing() {
         val dealt = deal(withJournalist)
         val game = dealt.eliminate(dealt.cards.single { it.role == Role.JOURNALIST }.player).guess("Montaña")
-        assertFalse(game.journalistGuessed)
+        assertFalse(game.wordGuessed)
         assertNull(game.outcome)
         assertNull(game.pendingGuess, "the next vote can go ahead")
         assertEquals(4, game.alive.size)
+    }
+
+    private val lastGuess = GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)
+
+    @Test
+    fun aVotedOutImpostorWinsAloneByNamingTheWord() {
+        val dealt = deal(lastGuess.copy(impostors = 2))
+        val (first, second) = dealt.cards.filter { it.role == Role.IMPOSTOR }.map { it.player }
+        // A civilian goes out first: the rule must still hold on the next vote.
+        val afterCivilian = dealt.eliminate(dealt.cards.first { it.role == Role.CIVILIAN }.player)
+        assertNull(afterCivilian.pendingGuess)
+        val out = afterCivilian.eliminate(first)
+        assertEquals(first, out.pendingGuess)
+        assertTrue(out.lastElimination!!.mustGuess)
+        assertFailsWith<IllegalStateException>("no vote while a guess is pending") { out.eliminate(second) }
+        val guessed = out.guess(" PLAYA ")
+        assertEquals(Outcome.ImpostorGuessed, guessed.outcome)
+        assertTrue(guessed.wordGuessed)
+        assertEquals(mapOf(first to Scoring.INFILTRATOR_WIN), Scoring.points(guessed))
+        assertTrue(Match.counts(guessed.outcome))
+    }
+
+    @Test
+    fun aWrongLastGuessByTheOnlyImpostorHandsTheWinToTheCivilians() {
+        val dealt = deal(lastGuess)
+        val out = dealt.eliminate(dealt.cards.single { it.role == Role.IMPOSTOR }.player)
+        assertNull(out.outcome, "the guess comes before the civilians win")
+        val game = out.guess("Piscina")
+        assertFalse(game.wordGuessed)
+        assertEquals(Outcome.CiviliansWin, game.outcome)
+    }
+
+    @Test
+    fun theLastGuessIsOffByDefaultAndOnlyInOriginal() {
+        val settings = listOf(
+            GameSettings(GameMode.ORIGINAL),
+            GameSettings(GameMode.MYSTERIOUS, impostorLastGuess = true),
+            GameSettings(GameMode.CHAOS, impostorLastGuess = true)
+        )
+        for (s in settings) {
+            repeat(10) { seed ->
+                val dealt = deal(s, seed)
+                val game = dealt.eliminate(dealt.cards.first { it.role == Role.IMPOSTOR }.player)
+                assertNull(game.pendingGuess, "$s seed $seed")
+            }
+        }
+        assertFalse(GameSettings().impostorLastGuess)
     }
 
     @Test

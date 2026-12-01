@@ -44,6 +44,24 @@ class GameSerializationTest {
     }
 
     @Test
+    fun anImpostorWaitingForTheLastGuessComesBackWaiting() {
+        val dealt = Game.deal(
+            players,
+            GameSettings(GameMode.ORIGINAL, impostorLastGuess = true),
+            pack,
+            pack.entries.first(),
+            Random(3)
+        )
+        val civilian = dealt.cards.first { it.role == Role.CIVILIAN }.player
+        // Restored mid-game, the rule still holds for the next impostor voted out.
+        val restored = roundTrip(dealt.eliminate(civilian))
+        val waiting = restored.eliminate(restored.cards.single { it.role == Role.IMPOSTOR }.player)
+
+        assertSameGame(waiting, roundTrip(waiting))
+        assertEquals(Outcome.ImpostorGuessed, roundTrip(waiting).guess("café").outcome)
+    }
+
+    @Test
     fun aGameMidVoteComesBackWithTheSameSurvivors() {
         val dealt = Game.deal(players, GameSettings(GameMode.MYSTERIOUS), pack, pack.entries.first(), Random(1))
         val civilian = dealt.cards.first { it.role == Role.CIVILIAN }.player
@@ -63,6 +81,7 @@ class GameSerializationTest {
             Outcome.CiviliansWin,
             Outcome.InfiltratorsWin(setOf(Role.IMPOSTOR, Role.JOURNALIST)),
             Outcome.JournalistGuessed,
+            Outcome.ImpostorGuessed,
             Outcome.NoCivilians,
             Outcome.EndedEarly
         )

@@ -92,10 +92,13 @@ class StoredStateTest {
 
     @Test
     fun theNewSettingsReadBackAsWritten() {
-        val settings =
-            GameSettings(GameMode.MYSTERIOUS, impostors = 0, impostorHint = false, journalists = 2, rounds = 5)
-        val json = Json.encodeToString(SavedState.serializer(), SavedState(settings = settings))
-        assertFalse("CLASSIC" in json || "\"chaos\": true" in json, json)
-        assertEquals(settings, JsonStore.decodeStored(SavedState.serializer(), json).settings)
+        for (settings in listOf(
+            GameSettings(GameMode.MYSTERIOUS, impostors = 0, impostorHint = false, journalists = 2, rounds = 5),
+            GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)
+        )) {
+            val json = Json.encodeToString(SavedState.serializer(), SavedState(settings = settings))
+            assertFalse("CLASSIC" in json || "\"chaos\": true" in json, json)
+            assertEquals(settings, JsonStore.decodeStored(SavedState.serializer(), json).settings)
+        }
     }
 }
