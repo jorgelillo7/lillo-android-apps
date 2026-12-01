@@ -35,6 +35,11 @@ const MASCOT_MIN_SCALE := 0.6
 ## the menu on a screen too short to stand it underneath.
 const MASCOT_FIGURE_WIDTH := 0.55
 const MASCOT_BESIDE_MIN := 0.45
+## The least room kept between a mascot's figure and the screen's edge.
+const MASCOT_EDGE := 8.0
+## Bosses whose figure spreads wider across their stage (wings), and how much of it they fill.
+const WIDE_MASCOTS := ["Dragon.glb"]
+const MASCOT_WIDE_FIGURE := 0.95
 ## The art for each rank button, Recruit to Legend, and Endless's.
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
@@ -365,6 +370,9 @@ func show_boss(look: Dictionary) -> void:
 	if not look.is_empty():
 		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
 			SummandosPalette.BOSS_COLOURS[look.colour])
+	boss_corner.set_meta("figure_width", MASCOT_WIDE_FIGURE if not look.is_empty() and look.model in WIDE_MASCOTS
+		else MASCOT_FIGURE_WIDTH)
+	_fit_mascots.call_deferred()
 	if boss:
 		boss_corner.add_child(LilloModelStage.new(boss, 1.6, MASCOT, -0.35))
 	else:
@@ -568,9 +576,9 @@ func hud_bottom() -> float:
 
 
 ## Stands the two mascots in the bottom corners, each in the corner's free room: under the menu
-## (upright) shrunk until its head clears the last button by MASCOT_GAP; where that would take it
-## below MASCOT_MIN_SCALE (a short upright screen, a tablet), beside the menu instead, in the margin,
-## as big as the margin allows. Sideways they stand beside the menu at full size.
+## (upright) shrunk until its head clears the last button by MASCOT_GAP; else (a short upright
+## screen, a tablet, sideways) beside the menu, in its margin, as big as the margin allows and whole
+## on screen.
 func _fit_mascots() -> void:
 	if menu_box == null or hero == null or boss_corner == null:
 		return
@@ -586,12 +594,20 @@ func _fit_mascots() -> void:
 		var under_menu := corner_x < menu_rect.end.x and corner_x + mascot.size.x > menu_rect.position.x
 		var scale := 1.0
 		var centre: float = corner_x + mascot.size.x * 0.5
+		var width: float = mascot.get_meta("figure_width", MASCOT_FIGURE_WIDTH)
 		if under_menu and fit >= MASCOT_MIN_SCALE:
 			scale = minf(fit, 1.0)
-		elif under_menu:
+			var half_under: float = mascot.size.x * width * scale * 0.5
+			centre = clampf(centre, half_under + MASCOT_EDGE, area.x - half_under - MASCOT_EDGE)
+		else:
+			# Beside the menu: as big as its margin allows, its figure whole between the screen's
+			# edge and the menu, as near its corner as that lets it stand.
 			var margin: float = margins[side]
-			scale = clampf((margin - MASCOT_GAP) / (mascot.size.x * MASCOT_FIGURE_WIDTH), MASCOT_BESIDE_MIN, 1.0)
-			centre = margin * 0.5 if side == 0 else area.x - margin * 0.5
+			scale = clampf((margin - MASCOT_GAP) / (mascot.size.x * width), MASCOT_BESIDE_MIN, 1.0)
+			var half: float = mascot.size.x * width * scale * 0.5
+			var low: float = half + MASCOT_EDGE if side == 0 else menu_rect.end.x + MASCOT_GAP * 0.5 + half
+			var high: float = menu_rect.position.x - MASCOT_GAP * 0.5 - half if side == 0 else area.x - half - MASCOT_EDGE
+			centre = clampf(centre, low, maxf(low, high))
 		mascot.scale = Vector2.ONE * scale
 		mascot.position = Vector2(centre - mascot.size.x * 0.5, area.y - mascot.size.y)
 	_place_hero_zone()
