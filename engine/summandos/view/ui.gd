@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal mode_picked(mode: int)
 signal endless_picked
+signal daily_picked
 ## The menu's crossbowman was tapped (the secret way into endless mode).
 signal hero_tapped
 signal level_picked(number: int)
@@ -89,6 +90,8 @@ var weapon_shown := 1.0
 const WEAPON_BADGE_TOP := 120.0
 const WEAPON_BADGE_SIZE := Vector2i(150, 110)
 var think_label: Label
+## The first level's teaching hint over the run (SummandosTutorial).
+var teach_hint: SummandosHint
 var result_heading: Label
 var result_title: Label
 var result_detail: Label
@@ -97,6 +100,9 @@ var next_button: Button
 ## The menu's Endless button: dimmed with how to open it until every rank's last level is won.
 var endless_button: Button
 var endless_hint: Label
+## The menu's daily level button (top left) and the line under it: new today, or today's stars.
+var daily_button: Button
+var daily_hint: Label
 var menu_box: VBoxContainer
 var menu_buttons: Array[Button] = []
 ## The crossbowman in the menu's corner, and the invisible area over it that takes taps.
@@ -311,8 +317,9 @@ func _build_decor() -> void:
 	(key_art.material as ShaderMaterial).shader = FADE
 	decor.add_child(key_art)
 	var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
-		SummandosModels.ARCHER_SPARES)
+		SummandosModels.ARCHER_SPARES, palette.outline)
 	if archer:
+		SummandosWorld.dress_like_the_crowd(archer)
 		hero = LilloModelStage.new(archer, 1.0, MASCOT, 0.35)
 	else:
 		hero = LilloSticker.new("soldier", palette.squad, palette.skin, palette.squad_dark, palette.outline)
@@ -369,7 +376,7 @@ func show_boss(look: Dictionary) -> void:
 	var boss: Node3D = null
 	if not look.is_empty():
 		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
-			SummandosPalette.BOSS_COLOURS[look.colour])
+			SummandosPalette.BOSS_COLOURS[look.colour], false, [], palette.outline)
 	boss_corner.set_meta("figure_width", MASCOT_WIDE_FIGURE if not look.is_empty() and look.model in WIDE_MASCOTS
 		else MASCOT_FIGURE_WIDTH)
 	_fit_mascots.call_deferred()
@@ -477,6 +484,15 @@ func _build_corner() -> Control:
 	var gear := LilloIconButton.new("gear", quiet)
 	gear.pressed.connect(show_screen.bind("settings"))
 	row.add_child(gear)
+	var daily_box := VBoxContainer.new()
+	daily_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	daily_box.add_theme_constant_override("separation", 0)
+	layer.add_child(daily_box)
+	daily_button = LilloTheme.button(texts.daily, func() -> void: daily_picked.emit(), 26, 64.0)
+	_gloss(daily_button)
+	daily_box.add_child(daily_button)
+	daily_hint = LilloTheme.title("", 22)
+	daily_box.add_child(daily_hint)
 	return layer
 
 
@@ -618,6 +634,12 @@ func toast(text: String) -> void:
 	LilloFx.toast(menu, text, palette.weapon, palette.outline)
 
 
+## The menu's daily level button: "new today" until it is won today, then today's stars and the
+## days won.
+func show_daily(stars: int, wins: int) -> void:
+	daily_hint.text = texts.daily_new if stars == 0 else texts.daily_done % [stars, wins]
+
+
 ## The menu's Endless button: with the record when it is open, dimmed with how to open it if not.
 func show_endless(open: bool, best: int) -> void:
 	endless_button.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
@@ -735,11 +757,32 @@ func _build_hud() -> Control:
 	weapon_label = LilloTheme.title("", 26)
 	weapon_label.add_theme_color_override("font_color", palette.weapon)
 	weapon_badge.add_child(weapon_label)
+	teach_hint = SummandosHint.new(palette.flash, palette.outline, palette.weapon)
+	screen.add_child(teach_hint)
+	get_viewport().size_changed.connect(_place_hint)
+	_place_hint()
 	pause_button = LilloIconButton.new("pause", Color(palette.outline, 0.55))
 	pause_button.position = Vector2(16, 16)
 	pause_button.pressed.connect(func() -> void: pause_picked.emit())
 	screen.add_child(pause_button)
 	return screen
+
+
+## The teaching hint stands in the empty sky under the HUD upright, and sideways (where the gates
+## reach the HUD) over the left bank, clear of the gates and the squad's count.
+func _place_hint() -> void:
+	var area := get_viewport().get_visible_rect().size
+	var upright := area.y > area.x
+	teach_hint.anchor_left = 0.0
+	teach_hint.anchor_right = 1.0 if upright else 0.3
+	teach_hint.anchor_top = 0.13 if upright else 0.45
+	teach_hint.anchor_bottom = 0.29 if upright else 0.62
+
+
+## The teaching hint over the run: `text` with a finger sliding towards `towards` (-1 left,
+## 1 right, 0 in place); an empty text hides it.
+func show_hint(text: String, towards := 0.0) -> void:
+	teach_hint.say(text, towards)
 
 
 ## Shows the weapon for damage `multiplier` in the badge, or hides it at 1 (bare crossbows).

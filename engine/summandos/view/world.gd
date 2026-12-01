@@ -29,11 +29,14 @@ const SIGN_Y := 3.2
 const SIGN_HEIGHT := 1.7
 const SIGN_NOTE_HEIGHT := 2.25
 ## Far gate signs grow: full size within BOARD_NEAR metres, BOARD_GROWTH times bigger and
-## BOARD_LIFT metres higher from BOARD_FAR on.
+## BOARD_LIFT metres higher from BOARD_FAR on, so the next row's signs read over the row in front
+## on a small phone. Sideways the screen is short and the far rows reach the HUD, so they grow
+## and rise less (BOARD_SIDEWAYS: growth, lift).
 const BOARD_NEAR := 16.0
 const BOARD_FAR := 48.0
-const BOARD_GROWTH := 1.6
-const BOARD_LIFT := 1.0
+const BOARD_GROWTH := 1.9
+const BOARD_LIFT := 1.6
+const BOARD_SIDEWAYS := Vector2(1.6, 1.0)
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -76,6 +79,14 @@ const FOV_UPRIGHT := 62.0
 const RIG_UPRIGHT := Vector3(7.0, 6.5, 12.0)
 const FOV_SIDEWAYS := 50.0
 const RIG_SIDEWAYS := Vector3(7.5, 9.0, 14.0)
+## A small squad is filmed closer, so a handful of soldiers fills the frame as a crowd of hundreds
+## does: the rig scaled by CLOSE_RIG up to CLOSE_UP_TO soldiers, back to the full rig from
+## FULL_RIG_FROM on. The camera glides between them at CAMERA_GLIDE (per second), never jumping
+## when a gate changes the count.
+const CLOSE_RIG := Vector3(0.85, 0.6, 0.88)
+const CLOSE_UP_TO := 10
+const FULL_RIG_FROM := 60
+const CAMERA_GLIDE := 2.5
 ## How far ahead of the squad a boss stops to fight it (SummandosRun blocks the squad 1 m short).
 const BOSS_STOP := 1.0
 ## Where the squad's count floats over the leader, and where it moves while a boss is on the squad,
@@ -86,6 +97,9 @@ const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
 const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
 const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
+## After a gate the count runs up (or down) to the new number over this many seconds, flashing
+## the gain or loss colour.
+const COUNT_UP_SECONDS := 0.45
 
 var palette: Dictionary
 var texts: Dictionary
@@ -140,10 +154,20 @@ var bullet_ends := PackedFloat32Array()
 ## Sideways distance each bolt covers on its way, so it flies to the wave's lane.
 var bullet_drift := PackedFloat32Array()
 var shown_row := 0
+## The count a gate started from, the seconds its count-up has left, and the soldiers last frame.
+var count_from := 0
+var count_left := 0.0
+var last_soldiers := 0
 ## Gates all in one colour, so the colour never hints which one grows the squad.
 var neutral_gates := false
 ## Camera rig for the current orientation: height, distance behind the squad, look-ahead.
 var rig := Vector3(7.5, 8.5, 9.0)
+## How far the run's camera has pulled back from the close rig to the full one, 0 to 1 (pull_back).
+var pulled := 1.0
+## CLOSE_RIG upright; sideways the screen is short and the full rig already fills it.
+var close_rig := CLOSE_RIG
+## How far signs grow and rise in this orientation (board_at).
+var board_growth := Vector2(BOARD_GROWTH, BOARD_LIFT)
 
 
 func _init(colours: Dictionary, words: Dictionary) -> void:
@@ -171,6 +195,9 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 	bullet_drift.clear()
 	formation_cache.clear()
 	shown_row = 0
+	pulled = pull_back(level.start_soldiers)
+	last_soldiers = level.start_soldiers
+	count_left = 0.0
 	for node in row_nodes:
 		node.queue_free()
 	row_nodes.clear()
@@ -248,7 +275,7 @@ func _build() -> void:
 		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
 			palette.squad_glow)
 		leader_player = leader.get_meta("player")
-		_dress_like_the_crowd(leader)
+		dress_like_the_crowd(leader)
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
 		soldiers_view = LilloAnimatedCrowd.new(soldier, SOLDIER_CAPACITY, 1.0, LilloFigure.material(outline))
@@ -309,7 +336,7 @@ func _build() -> void:
 
 ## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
 ## so the scale set once holds) and the same two tones, in the model's own units.
-func _dress_like_the_crowd(model: Node3D) -> void:
+static func dress_like_the_crowd(model: Node3D) -> void:
 	for skeleton: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
 		for bone_name in SQUAD_GROW:
 			var bone := skeleton.find_bone(bone_name)
@@ -383,11 +410,15 @@ func _fit_camera() -> void:
 		camera.keep_aspect = Camera3D.KEEP_WIDTH
 		camera.fov = FOV_UPRIGHT
 		rig = RIG_UPRIGHT
+		close_rig = CLOSE_RIG
+		board_growth = Vector2(BOARD_GROWTH, BOARD_LIFT)
 		count_in_fight = COUNT_IN_FIGHT_UPRIGHT
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = FOV_SIDEWAYS
 		rig = RIG_SIDEWAYS
+		close_rig = Vector3.ONE
+		board_growth = BOARD_SIDEWAYS
 		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
 
 
@@ -648,13 +679,18 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	count_label.position = squad + COUNT_ABOVE.lerp(aside, fight)
 	count_badge.position = count_label.position
 	count_badge.visible = running
-	count_label.text = str(run.soldiers) if running else ""
 	if run.next_row > shown_row:
 		shown_row = run.next_row
 		var pick := run.last_pick
 		var text := (pick.gate as LilloGate).label() if pick.has("gate") else weapon_text(pick.weapon)
 		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), text, palette.weapon, palette.outline)
 		LilloFx.pulse(count_label)
+		if run.soldiers != last_soldiers:
+			_gate_flash(run.soldiers > last_soldiers)
+	count_left = maxf(0.0, count_left - delta)
+	var shown := counted(count_from, run.soldiers, 1.0 - count_left / COUNT_UP_SECONDS)
+	count_label.text = str(shown) if running else ""
+	last_soldiers = run.soldiers
 	for node in row_nodes:
 		node.visible = node.position.z > run.z - 0.5
 		if node.visible:
@@ -695,11 +731,31 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		boss_view.show_points(boss_points)
 	_draw_bullets(run, delta)
 	_draw_fireballs(run)
+	pulled = lerpf(pulled, pull_back(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
 	var view := _view_for(fight)
 	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
 	camera.look_at(Vector3(x * 0.35, view.look_y, run.z + view.ahead) + jolt)
 	scenery.follow(camera.position.z)
+
+
+## The count after a gate: it runs from what the squad had and flashes the gain or loss colour,
+## with a burst of that colour round the leader.
+func _gate_flash(gained: bool) -> void:
+	count_from = last_soldiers
+	count_left = COUNT_UP_SECONDS
+	var colour: Color = palette.gain if gained else palette.hurt
+	count_label.modulate = colour
+	count_label.create_tween().tween_property(count_label, "modulate", palette.weapon, COUNT_UP_SECONDS * 1.6) \
+		.set_ease(Tween.EASE_IN)
+	LilloBurst.spawn(self, leader.position + Vector3(0, 0.8, 0), colour, 2.0)
+
+
+## The number a count-up shows `share` (0 to 1) of the way from `from` to `to`, fast first and
+## settling on `to`.
+static func counted(from: int, to: int, share: float) -> int:
+	var t := clampf(share, 0.0, 1.0)
+	return roundi(lerpf(from, to, 1.0 - pow(1.0 - t, 3.0)))
 
 
 ## A boss's blow: it lunges (swinging its weapon when the model has the clip), the camera shakes
@@ -717,9 +773,22 @@ func _boss_strikes(eaten: int) -> void:
 	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
 
 
-## The camera between the run's rig (0) and the boss fight's (1), eased.
+## How far the run's camera stands back for `soldiers`: 0 at the close rig, 1 at the full one.
+static func pull_back(soldiers: int) -> float:
+	return smoothstep(float(CLOSE_UP_TO), float(FULL_RIG_FROM), float(soldiers))
+
+
+## The run's camera rig, `pulled_back` (pull_back) from the `close` share of the full rig to the
+## full `full` one.
+static func run_rig(full: Vector3, pulled_back: float, close := CLOSE_RIG) -> Vector3:
+	return full * close.lerp(Vector3.ONE, pulled_back)
+
+
+## The camera between the run's rig (0) and the boss fight's (1), eased. The fight's camera is
+## worked out from the full rig, whatever the squad's size.
 func _view_for(near: float) -> Dictionary:
-	var run_view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+	var near_rig := run_rig(rig, pulled, close_rig)
+	var run_view := {"height": near_rig.x, "back": near_rig.y, "ahead": near_rig.z, "look_y": 0.0}
 	if near <= 0.0:
 		return run_view
 	var size := get_viewport().get_visible_rect().size
@@ -846,15 +915,21 @@ func _hits(run: SummandosRun) -> void:
 ## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
 ## overlap and lifted so they clear the row in front.
 func _grow_boards(row: Node3D, ahead: float) -> void:
-	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
-	var grown := lerpf(1.0, BOARD_GROWTH, far)
+	var board_now := board_at(ahead, board_growth)
 	for side: Node3D in row.get_meta("sides"):
 		if not side.has_meta("board"):
 			continue
 		var board: Node3D = side.get_meta("board")
-		board.scale = Vector3.ONE * grown
-		board.position.x = signf(side.position.x) * (grown - 1.0) * GATE_WIDTH * 0.5
-		board.position.y = SIGN_Y + BOARD_LIFT * far
+		board.scale = Vector3.ONE * board_now.x
+		board.position.x = signf(side.position.x) * (board_now.x - 1.0) * GATE_WIDTH * 0.5
+		board.position.y = board_now.y
+
+
+## A row's signs `ahead` metres away: how much bigger they are drawn (x) and the height of their
+## centre (y), for a `growth` (largest size, lift) that defaults to upright's.
+static func board_at(ahead: float, growth := Vector2(BOARD_GROWTH, BOARD_LIFT)) -> Vector2:
+	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
+	return Vector2(lerpf(1.0, growth.x, far), SIGN_Y + growth.y * far)
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a

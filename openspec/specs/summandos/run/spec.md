@@ -42,6 +42,30 @@ Steering has two jobs, gates and aim; that tension is the game.
   `test_an_awake_wave_edges_towards_the_squad`, `test_a_big_squad_shoots_a_wave_down_before_it_arrives`,
   `test_a_small_squad_is_overrun`, `test_a_stronger_weapon_kills_faster`
 
+### Requirement: A small squad is filmed close
+
+The run's camera SHALL stand lower and nearer behind a small squad, so a handful of soldiers fills
+the frame as hundreds do, and SHALL pull back smoothly as the squad grows, never closer for more
+soldiers, up to the full rig at 60 soldiers. A boss fight's camera is worked out from the full rig
+whatever the squad's size.
+
+The squad of the first levels read as a cluster of hoods with the bottom third of the screen empty.
+
+#### Scenario: close and pulling back
+- **WHEN** the camera rig is worked out for 5 soldiers and for 60 **THEN** for 5 it is lower and nearer and the leader stands at least 30 % taller on screen; for 60 it is the full rig; in between it only moves back
+- *Verifies:* `test_a_small_squad_is_filmed_closer`
+
+### Requirement: Taking a gate is felt
+
+When the squad passes a gate its count SHALL run from the old number to the new one in under half
+a second, fast first and never past it, and flash a gain colour or a loss colour (with a burst
+round the leader and the gate's operation rising over it); the phone SHALL give a short tick for a
+gain and a longer one for a loss, unless Vibration is off in the settings.
+
+#### Scenario: count-up and flash
+- **WHEN** the squad goes from 8 to 27 **THEN** the count shows 8, passes halfway within the first third of the time and ends on 27; from 54 to 27 it only counts down; gain and loss colours differ in both themes
+- *Verifies:* `test_the_count_runs_up_to_the_new_number_and_flashes_gain_or_loss`
+
 ### Requirement: Thinking pauses stop the run until the player is ready
 
 A row marked to think SHALL stop the run before it for the level's think time (5 s), with
@@ -60,6 +84,24 @@ The hand-made first level SHALL be won by sensible choices.
 #### Scenario: first level
 - **WHEN** the first level is played taking the sensible side at each row **THEN** it is won
 - *Verifies:* `test_the_first_level_can_be_won_by_good_choices`
+
+### Requirement: Recruit level 1 teaches the two verbs on its first play
+
+Recruit level 1 SHALL open on an obvious gate pair (the better gate leaves at least 1.5 times the
+other's soldiers). On the first play of that level, and only then, the run SHALL show a hint with a
+finger sliding towards the better gate until the first row is taken, then a hint pointing at the
+first wave's lane, to stand in front of it, while that wave stands and no row of gates is left
+between the squad and it. Once that play is over, won or lost, the save SHALL remember it; a player who already has
+stars on the level SHALL see no hints.
+
+"How to play" is text behind a tap; a first-time player learns by doing.
+
+#### Scenario: teaching once
+- **WHEN** Recruit level 1 is generated **THEN** its first pair's better gate leaves at least 1.5 times the other's soldiers
+- **WHEN** Recruit level 1 is played for the first time **THEN** the steer hint points at the better gate until the first row, then the aim hint points at the first wave's lane, only with no row between the squad and the wave, then no hint, never steering again
+- **WHEN** another level or mode is played, the first play has finished, or level 1 already has stars **THEN** no hint shows
+- *Verifies:* `test_the_first_gate_pair_is_obvious`, `test_level_one_teaches_steering_then_aiming`,
+  `test_hints_show_only_on_the_first_play_of_recruit_level_one`
 
 ### Requirement: A run can be paused
 

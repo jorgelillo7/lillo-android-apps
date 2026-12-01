@@ -13,9 +13,10 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Boss | `#9B2FD1`, belly `#F2A6E0` | `#E11D74`, belly `#FFB3D1` |
 | Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
 | Hurt (soldiers a boss's blow eats) | red `#FF3B30` | `#FF5C5C` |
+| Gain (the count after a gate that grows the squad; a loss flashes Hurt) | green `#7CFF6B` | `#9CFF57` |
 | Outline | `#3A1C0E` | `#000000` |
 | Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
-| Gate signs: grows / shrinks / grown-up | `#0E8A82` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
+| Gate signs: grows / shrinks / grown-up | `#0C807A` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
 | River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
 | Banks | grass `#7CC65A`, lip `#4E9A3C` | `#3A4C96`, lip `#24306A`, props tinted `#8490CC` |
 | Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |
@@ -59,12 +60,25 @@ Godot's own font.
   outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.
+- The menu's top-left corner holds the daily level's button, "new today!" under it until that day's
+  level is won, then the day's stars and the days won.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
+  (`LilloModelStage`), both outlined like the run's characters and the crossbowman in the leader's two tones; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
 
 ## World
+
+The chase camera films a small squad from lower and nearer, so five soldiers fill the frame as
+hundreds do, and glides back to its full height as the squad grows (full from 60 soldiers;
+`SummandosWorld.CLOSE_RIG`), upright only: sideways the full rig already fills the short screen.
+A boss fight's camera is worked out from the full rig. Far gate signs grow to 1.9 times and rise
+1.6 m upright, so the next row reads over the one in front on a small phone; sideways they keep
+1.6 times and 1 m, clear of the HUD.
+
+The first play of Recruit level 1 shows a hint in the sky under the HUD (sideways, over the left
+bank): a line of text over a fingertip sliding towards the better gate, then towards the first
+wave's lane (`SummandosHint`, `SummandosTutorial`).
 
 The track is a wooden bridge over a river: a deck with a rail on posts each side and stone
 pillars in the water, grassy banks beyond with KayKit Medieval Hexagon props (trees, rocks, flags,

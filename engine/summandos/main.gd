@@ -2,7 +2,7 @@
 ## handles input and the back button. Options after `--`: `--mode=play|stress` starts a run at
 ## once (stress is the 1,000-unit performance test, reachable only from here;
 ## `--difficulty=easy|normal|adult|expert --level=<n>` pick a level, `--autosteer` takes the better gate),
-## `--endless` plays the endless run from `--level`, `--paused` pauses the run a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card, `--palette=sunset|night` and `--squad=<colour>` override the saved choices, `--colours` opens the
+## `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--paused` pauses the run a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card, `--palette=sunset|night` and `--squad=<colour>` override the saved choices, `--colours` opens the
 ## squad colour picker, and
 ## `--lang=es|en` overrides the phone's language, and LilloCapture's `--shot=<png> --after=<s>
 ## [--shot-size=WxH]` saves a screenshot and quits.
@@ -20,6 +20,10 @@ var difficulty: SummandosLevel.Mode = LilloSettings.read("difficulty", Summandos
 var level_number := 1
 ## The run in progress (or just over) is the endless one: level_number counts its levels.
 var endless := false
+## The run in progress (or just over) is the daily level; level_number is then its day.
+var daily := false
+## An endless run that has beaten the record so far (it is saved at every level won).
+var endless_beat := false
 ## Seven quick taps on the menu's crossbowman open endless mode, like Android's developer options.
 var secret := LilloSecretTaps.new()
 var mode := "play"
@@ -35,6 +39,8 @@ var levels := SummandosLevelsAhead.new()
 ## What the last frame saw, to sound what changed: rows taken, soldiers, kills, thinking seconds,
 ## whether the boss has shown up.
 var heard := {}
+## The run being played is the first play of Recruit level 1, which teaches (SummandosTutorial).
+var teaching := false
 
 
 func _exit_tree() -> void:
@@ -78,6 +84,7 @@ func _ready() -> void:
 	add_child(LilloCapture.new())
 	ui.mode_picked.connect(_open_levels)
 	ui.endless_picked.connect(_pick_endless)
+	ui.daily_picked.connect(_start_daily)
 	ui.hero_tapped.connect(_tap_hero)
 	ui.level_picked.connect(func(number: int) -> void: _start("play", number))
 	ui.night_toggled.connect(_toggle_night)
@@ -86,6 +93,8 @@ func _ready() -> void:
 	ui.again_picked.connect(func() -> void:
 		if endless:
 			_start_endless(1)
+		elif daily:
+			_start_daily()
 		else:
 			_start(mode, level_number))
 	ui.levels_picked.connect(_leave_result)
@@ -95,6 +104,8 @@ func _ready() -> void:
 	ui.show_boss(_next_boss())
 	if args.has("--endless"):
 		_start_endless(level_number)
+	elif args.has("--daily"):
+		_start_daily()
 	elif start != "":
 		_start(start, level_number)
 		if args.has("--paused"):
@@ -135,9 +146,13 @@ func _show_menu() -> void:
 	get_tree().paused = false
 	run = null
 	endless = false
+	daily = false
 	_music("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
+	var today := SummandosLevel.today()
+	ui.show_daily(SummandosProgress.daily_stars(today), SummandosProgress.daily_wins())
+	levels.prepare(SummandosLevel.DAILY, today)
 	ui.show_endless(SummandosProgress.endless_unlocked(), SummandosProgress.endless_best())
 	ui.show_screen("menu")
 	if SummandosProgress.endless_unlocked():
@@ -175,7 +190,7 @@ func _tap_hero() -> void:
 ## The result card's second button and the back button after a run: the level map, or the menu
 ## after an endless run.
 func _leave_result() -> void:
-	if endless:
+	if endless or daily:
 		_show_menu()
 	else:
 		_open_levels(-1)
@@ -195,6 +210,7 @@ func _open_levels(picked: int) -> void:
 	get_tree().paused = false
 	run = null
 	endless = false
+	daily = false
 	_music("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
@@ -215,6 +231,10 @@ func _toggle_night() -> void:
 func _start(run_mode: String, number := level_number) -> void:
 	get_tree().paused = false
 	mode = run_mode
+	if daily:
+		level_number = number
+		_begin(levels.take(SummandosLevel.DAILY, level_number), false)
+		return
 	if endless:
 		level_number = maxi(1, number)
 		_begin(levels.take(SummandosLevel.ENDLESS, level_number), true)
@@ -228,7 +248,16 @@ func _start(run_mode: String, number := level_number) -> void:
 ## Starts the endless run at level `number` (1 from the menu).
 func _start_endless(number: int) -> void:
 	endless = true
+	daily = false
+	endless_beat = false
 	_start("play", number)
+
+
+## Starts today's daily level.
+func _start_daily() -> void:
+	daily = true
+	endless = false
+	_start("play", SummandosLevel.today())
 
 
 func _begin(level: SummandosLevel, puzzles: bool) -> void:
@@ -237,14 +266,23 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	world.reset(level, puzzles)
 	ui.show_boss_bar(level.boss, world.boss_title)
 	heard = {"row": 0, "soldiers": run.soldiers, "kills": 0, "think": 0, "boss": false}
+	teaching = mode == "play" and not endless and not daily and SummandosTutorial.wanted(difficulty, level_number)
+	ui.show_hint("")
 	_music("run")
 	ui.show_screen("run")
 
 
 func _finish() -> void:
 	var won := run.state == SummandosRun.State.WON
+	if teaching:
+		teaching = false
+		SummandosTutorial.finish()
+		ui.show_hint("")
 	if endless:
 		_finish_endless(won)
+		return
+	if daily:
+		_finish_daily(won)
 		return
 	var playing := mode == "play"
 	var stars := run.stars() if playing else 0
@@ -264,13 +302,25 @@ func _finish_endless(won: bool) -> void:
 	audio.play("win" if won else "lose")
 	audio.buzz(80 if won else 200)
 	ui.show_result(_heading(), won, run.soldiers, run.kills, 0, won, run.failed_gate)
-	if won:
-		return
-	var cleared := level_number - 1
+	var cleared := level_number if won else level_number - 1
 	if SummandosProgress.record_endless(cleared):
-		ui.result_detail.text = texts.endless_record % cleared
+		endless_beat = true
+	var record: String = texts.endless_record % cleared if endless_beat and cleared == SummandosProgress.endless_best() \
+		else texts.endless_over % [cleared, SummandosProgress.endless_best()]
+	if won:
+		ui.result_detail.text += "\n" + record
 	else:
-		ui.result_detail.text = texts.endless_over % [cleared, SummandosProgress.endless_best()]
+		ui.result_detail.text = record
+
+
+## The daily level over: its best stars of the day are kept, and the days won shown.
+func _finish_daily(won: bool) -> void:
+	var stars := run.stars()
+	SummandosProgress.record_daily(level_number, stars)
+	audio.play("win" if won else "lose")
+	audio.buzz(80 if won else 200)
+	ui.show_result(_heading(), won, run.soldiers, run.kills, stars, false, run.failed_gate)
+	ui.result_detail.text += "\n" + texts.daily_record % SummandosProgress.daily_wins()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -342,6 +392,8 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+	if teaching:
+		_teach()
 	var armed := run.damage if mode == "play" else 1.0
 	ui.show_weapon(armed, world.weapon_text(armed))
 	if run.state != SummandosRun.State.RUNNING and not ui.result.visible:
@@ -357,7 +409,8 @@ func _sound_run() -> void:
 			audio.play("gate_up", clampf(1.0 + (run.soldiers - before) / maxf(1.0, before) * 0.25, 1.0, 1.6))
 		else:
 			audio.play("gate_down")
-		audio.buzz(20)
+		# A tick for a gain, a longer one for a loss; LilloAudio skips it with Vibration off.
+		audio.buzz(20 if run.soldiers >= heard.soldiers else 45)
 	if not run.target().is_empty() and run.soldiers > 0:
 		audio.play("shot", randf_range(0.9, 1.15), -16.0)
 	if run.kills > heard.kills:
@@ -385,10 +438,26 @@ func _sound_run() -> void:
 	heard.think = seconds
 
 
+## The first level's hint for this moment: which way to slide, and what for.
+func _teach() -> void:
+	var now: Dictionary = SummandosTutorial.hint(run)
+	var away: float = now.x - run.x
+	var towards := 0.0 if absf(away) < 0.8 else signf(away)
+	match now.hint:
+		SummandosTutorial.Hint.STEER:
+			ui.show_hint(texts.hint_steer, towards)
+		SummandosTutorial.Hint.AIM:
+			ui.show_hint(texts.hint_aim, towards)
+		_:
+			ui.show_hint("")
+
+
 ## The mode and level being played, e.g. "Captain · Level 5"; empty in the performance test.
 func _heading() -> String:
 	if mode != "play":
 		return ""
+	if daily:
+		return texts.daily
 	return "%s  ·  %s" % [texts.endless if endless else texts.modes[difficulty], texts.level % level_number]
 
 

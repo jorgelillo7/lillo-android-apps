@@ -35,6 +35,12 @@ const ENDLESS := -1
 const ENDLESS_STEP := 0.05
 ## Endless levels stop getting harder here.
 const ENDLESS_MAX_D := 2.5
+## The daily level: one a day for everybody, drawn from the date (`number` is the day, counted
+## from 1970-01-01). Soldier's gates, a boss, and a depth between DAILY_DEPTH's two ends.
+const DAILY := -2
+const DAILY_DEPTH := Vector2(0.25, 0.6)
+## The level numbers a daily level borrows its length and boss from (every one has a boss).
+const DAILY_NUMBERS := [10, 15, 20, 25]
 
 var length := 0.0
 var start_soldiers := 1
@@ -125,9 +131,27 @@ static func level_count(mode: Mode) -> int:
 	return EXPERT_LEVELS if mode == Mode.EXPERT else LEVELS_PER_MODE
 
 
-## Level `number` of `mode`, or of the endless run when `mode` is ENDLESS.
+## Level `number` of `mode`, of the endless run when `mode` is ENDLESS, or the daily level of day
+## `number` when it is DAILY.
 static func make(mode: int, number: int) -> SummandosLevel:
+	if mode == DAILY:
+		return daily(number)
 	return endless(number) if mode == ENDLESS else generate(mode as Mode, number)
+
+
+## The daily level of `day` (days since 1970-01-01), the same for everybody that day: Soldier's
+## gates at a depth and with a boss the date picks.
+static func daily(day: int) -> SummandosLevel:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash("summandos-daily-pick-%d" % day)
+	var number: int = DAILY_NUMBERS[random.randi_range(0, DAILY_NUMBERS.size() - 1)]
+	var d := random.randf_range(DAILY_DEPTH.x, DAILY_DEPTH.y)
+	return _generate(Mode.NORMAL, number, d, "summandos-daily-%d" % day)
+
+
+## Today's day number for the daily level, by the phone's own date.
+static func today() -> int:
+	return int(Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) / 86400)
 
 
 ## How far into its rank level `number` of `mode` is: 0 for the first, 1 for the last.

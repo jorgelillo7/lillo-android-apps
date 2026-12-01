@@ -98,3 +98,25 @@ func _relative(node: Node, root: Node) -> Transform3D:
 			place = (node as Node3D).transform * place
 		node = node.get_parent()
 	return place
+
+
+## A handful of soldiers is filmed from closer and lower than a crowd, and the camera pulls back
+## step by step as the squad grows, reaching the full rig at FULL_RIG_FROM.
+func test_a_small_squad_is_filmed_closer() -> void:
+	var full := SummandosWorld.RIG_UPRIGHT
+	var close := SummandosWorld.run_rig(full, SummandosWorld.pull_back(5))
+	assert_lt(close.x, full.x * 0.9, "lower")
+	assert_lt(close.y, full.y * 0.7, "nearer")
+	assert_eq(SummandosWorld.run_rig(full, SummandosWorld.pull_back(SummandosWorld.FULL_RIG_FROM)), full)
+	var last := -1.0
+	for soldiers in range(0, 200, 5):
+		var pulled := SummandosWorld.pull_back(soldiers)
+		assert_gte(pulled, last, "never closer for more soldiers (%d)" % soldiers)
+		last = pulled
+	var view := {"height": close.x, "back": close.y, "ahead": close.z, "look_y": 0.0}
+	var feet := SummandosWorld.screen_point(view, Vector3(0, 0, 0.2), SummandosWorld.FOV_UPRIGHT, true, 540.0 / 1170.0)
+	var head := SummandosWorld.screen_point(view, Vector3(0, 1.2, 0.2), SummandosWorld.FOV_UPRIGHT, true, 540.0 / 1170.0)
+	var far_view := {"height": full.x, "back": full.y, "ahead": full.z, "look_y": 0.0}
+	var far_feet := SummandosWorld.screen_point(far_view, Vector3(0, 0, 0.2), SummandosWorld.FOV_UPRIGHT, true, 540.0 / 1170.0)
+	var far_head := SummandosWorld.screen_point(far_view, Vector3(0, 1.2, 0.2), SummandosWorld.FOV_UPRIGHT, true, 540.0 / 1170.0)
+	assert_gt(feet.y - head.y, (far_feet.y - far_head.y) * 1.3, "the leader stands at least 30 % taller on screen")

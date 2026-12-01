@@ -1,6 +1,7 @@
-A new look ⚔️
-- A bridge over the river, gates with signs and a squad you can read soldier by soldier
-- Duskwing, a fire-breathing dragon, crowns Captain, Legend and Endless
-- Each rank climbs from its weakest boss to its strongest, seen whole in the fight
-- Both gates of a row add or both take away: you have to do the sum
-- A new icon and a brighter night mode
+Daily level and clearer play ⚔️
+- Daily level: a new one every day, the same for everybody
+- Recruit's first level teaches you to pick a gate and to aim
+- The camera comes close to a small squad and pulls back as it grows
+- Passing a gate, the count runs up or down with a flash and a buzz
+- In Endless, your record after every level
+- Bigger far signs, readable on small phones
