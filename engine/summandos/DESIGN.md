@@ -101,7 +101,8 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   and Legend modes every panel is the same gold so the colour gives nothing away, and the sign is a
   dark plate with a gold rim. The two gates of a row read as two options by their frames and signs
   even when they share a colour. The gate the squad is heading through lights up and grows as it
-  nears, the other dims. Waves come down a lane and bolts fly to it, so the squad has to stand in
+  nears, the other dims. Far signs are drawn bigger (up to 1.6 times from 48 m, full size within
+  16 m), pushed apart and lifted, so the next rows can be read before they are close. Waves come down a lane and bolts fly to it, so the squad has to stand in
   front of a wave to hurt it; each hit flashes white and pops bone bits (at most one every 80 ms,
   like the crunch). Numbers rise when a gate is taken. At the top: the mode and level, the counts
   in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the

@@ -28,6 +28,12 @@ const GATE_WIDTH := TRACK_WIDTH * 0.5 - 0.3
 const SIGN_Y := 3.2
 const SIGN_HEIGHT := 1.7
 const SIGN_NOTE_HEIGHT := 2.25
+## Far gate signs grow: full size within BOARD_NEAR metres, BOARD_GROWTH times bigger and
+## BOARD_LIFT metres higher from BOARD_FAR on.
+const BOARD_NEAR := 16.0
+const BOARD_FAR := 48.0
+const BOARD_GROWTH := 1.6
+const BOARD_LIFT := 1.0
 ## How wide a gate's text may draw, in metres: the sign less its rim and a margin each side.
 const GATE_TEXT_WIDTH := GATE_WIDTH - 0.4
 ## The largest font of a gate's operation (alone, and with a note under it) and of its note.
@@ -390,20 +396,26 @@ func _choice(pick: Dictionary, side: float) -> Node3D:
 		var sizes := gate_font_sizes(text, gate.note)
 		var plate: Color = palette.sign_neutral if neutral_gates else (palette.sign_good if good else palette.sign_bad)
 		var rim: Color = palette.sign_neutral_border if neutral_gates else palette.sign_border
+		# The sign and its text hang on a board centred on the sign, which grows with distance.
+		var board := Node3D.new()
+		board.position.y = SIGN_Y
+		node.add_child(board)
+		node.set_meta("board", board)
 		var sign := _sign(plate, rim, SIGN_NOTE_HEIGHT if gate.note != "" else SIGN_HEIGHT)
-		node.add_child(sign)
+		sign.position.y -= SIGN_Y
+		board.add_child(sign)
 		node.set_meta("sign", sign)
-		var main_label := _label(text, sizes.x, int(sizes.x * 0.16), SIGN_Y + (0.36 if gate.note != "" else 0.0))
+		var main_label := _label(text, sizes.x, int(sizes.x * 0.16), 0.36 if gate.note != "" else 0.0)
 		main_label.modulate = palette.sign_text
 		main_label.outline_modulate = palette.outline
 		main_label.position.z = -0.08
-		node.add_child(main_label)
+		board.add_child(main_label)
 		if gate.note != "":
-			var note := _label(gate.note, sizes.y, int(sizes.y * 0.16), SIGN_Y - 0.55)
+			var note := _label(gate.note, sizes.y, int(sizes.y * 0.16), -0.55)
 			note.modulate = palette.sign_text
 			note.outline_modulate = palette.outline
 			note.position.z = -0.08
-			node.add_child(note)
+			board.add_child(note)
 	else:
 		var crate := MeshInstance3D.new()
 		var box := BoxMesh.new()
@@ -607,6 +619,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		LilloFx.pulse(count_label)
 	for node in row_nodes:
 		node.visible = node.position.z > run.z - 0.5
+		if node.visible:
+			_grow_boards(node, node.position.z - run.z)
 	_highlight(run)
 
 	var enemy_points := PackedVector3Array()
@@ -716,6 +730,21 @@ func _hits(run: SummandosRun) -> void:
 	last_hit = now
 	var spread := Vector3(randf_range(-1.2, 1.2), randf_range(0.0, 0.5), randf_range(-0.3, 0.5))
 	LilloBurst.spawn(self, hit_point + spread, palette.bone, 1.8)
+
+
+## Grows the signs of a row `ahead` metres away so they read from far off: full size up to
+## BOARD_NEAR, BOARD_GROWTH times bigger from BOARD_FAR, each pushed outwards so the pair never
+## overlap and lifted so they clear the row in front.
+func _grow_boards(row: Node3D, ahead: float) -> void:
+	var far := smoothstep(BOARD_NEAR, BOARD_FAR, ahead)
+	var grown := lerpf(1.0, BOARD_GROWTH, far)
+	for side: Node3D in row.get_meta("sides"):
+		if not side.has_meta("board"):
+			continue
+		var board: Node3D = side.get_meta("board")
+		board.scale = Vector3.ONE * grown
+		board.position.x = signf(side.position.x) * (grown - 1.0) * GATE_WIDTH * 0.5
+		board.position.y = SIGN_Y + BOARD_LIFT * far
 
 
 ## Lights the gate the squad is heading through and dims the other, so the choice is never a
