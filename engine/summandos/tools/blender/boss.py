@@ -50,7 +50,7 @@ def fetch() -> str:
     """The pack's Dragon.fbx, downloaded into a temporary folder and checked."""
     folder = tempfile.mkdtemp(prefix="summandos-boss-")
     archive = os.path.join(folder, "pack.zip")
-    request = urllib.request.Request(SOURCE, headers={"User-Agent": "summandos-assets"})
+    request = urllib.request.Request(SOURCE, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request) as response, open(archive, "wb") as out:
         out.write(response.read())
     with open(archive, "rb") as data:
@@ -172,7 +172,7 @@ def sheet(path: str, rig: bpy.types.Object) -> None:
     grid.display_type = "WIRE"
     camera_data = bpy.data.cameras.new("sheet")
     camera_data.type = "ORTHO"
-    camera_data.ortho_scale = 5.0
+    camera_data.ortho_scale = 6.5
     camera = bpy.data.objects.new("sheet", camera_data)
     scene.collection.objects.link(camera)
     scene.camera = camera
@@ -183,8 +183,10 @@ def sheet(path: str, rig: bpy.types.Object) -> None:
         action = bpy.data.actions[clip]
         rig.animation_data.action = action
         start, end = action.frame_range
-        for view, rotation, location in (("front", (math.pi / 2, 0, 0), (0, -10, 1.3)),
-                                          ("side", (math.pi / 2, 0, math.pi / 2), (10, 0, 1.3))):
+        # The pack's clips key the armature object itself, so a playing clip faces -Y in Blender
+        # whatever the export's turn.
+        for view, rotation, location in (("front", (math.pi / 2, 0, 0), (0, -10, 1.4)),
+                                          ("side", (math.pi / 2, 0, math.pi / 2), (10, 0, 1.4))):
             camera.rotation_euler = rotation
             camera.location = location
             for i in range(6):

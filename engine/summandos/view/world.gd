@@ -330,7 +330,8 @@ func _dress_boss(level: SummandosLevel) -> void:
 		plate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		plate.modulate = palette.weapon
 		plate.outline_modulate = palette.outline
-		plate.position.y = float(look.height) + 0.9
+		# Over the model's own top: a dragon's head and wings stand above its nominal height.
+		plate.position.y = maxf(float(look.height), SummandosModels.bounds(boss_model).end.y) + 0.9
 		boss_model.add_child(plate)
 		boss_plate = plate
 		boss_player = boss_model.get_meta("player")
