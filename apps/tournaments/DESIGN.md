@@ -23,6 +23,7 @@ dark:              # ArenaDark
   Lilac: "#9DB0FF"        # in progress, selected tab, tap-to-score
   CoralText: "#EA8080"    # danger as text (delete)
 hero: ["#2B3FD8", "#7B3FE4"]   # summary hero, white text, both looks
+icon: "a gleaming golden trophy with a star on a blue-into-navy gradient (#3346E0 → #141B52): gold is what is won; drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py"
 components:
   home: "summary hero (in progress, matches to play, last champion: real state) over the tournament cards"
   tournament-card: "Card, accentEdge(Blue/Lilac in progress, Gold finished)"
