@@ -26,7 +26,7 @@
 - 🔗 Share your own word packs by link or QR code (`jorgelillo7.github.io/p/#…`, the pack travels in the link): open it, share it to the app from a chat, or paste it in Packs → Import
 - ✏️ The included packs can be copied into your own and edited (they ship with the app, so the originals stay as they are)
 - 🌗 Two looks, cream by day and navy by night: Auto follows the phone, or pick Light or Dark in Settings
-- 🖼️ Illustrated in one glossy 3D-cartoon style: a character per role on the secret card, a picture per pack, ten player avatars, a scene on every round screen (drawn by `tools/art/illustrations.py`, prompts kept in the script)
+- 🖼️ Illustrated in one glossy 3D-cartoon style: a character per role on the secret card, a picture per pack, a scene on every round screen (drawn by `tools/art/illustrations.py`, prompts kept in the script)
 
 ## 🏗️ Architecture
 

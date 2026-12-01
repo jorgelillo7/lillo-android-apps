@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the app's illustrations with Gemini (scripts/gemini_image.py), in one glossy 3D-cartoon
 style anchored on the civilian's portrait: role portraits, scene headers, mode badges, a tile per
-built-in word pack, the players' avatars and the app icon's art.
+built-in word pack and the app icon's art.
 
 Usage (repo root):
     .venv/bin/python apps/whos-lying/tools/art/illustrations.py [id ...] [--raw DIR] [--jobs N]
@@ -44,11 +44,6 @@ SAME_STYLE = (
 )
 PORTRAIT = " Half-length portrait from the waist up, facing the viewer, centered, filling the frame."
 OBJECT = " A single object or small group of objects, centered and filling the frame, readable at a small size."
-AVATAR = (
-    " Head and shoulders avatar, facing the viewer, centered, the head filling most of the frame,"
-    " a friendly confident expression. No hands or arms in the picture."
-)
-
 PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     # id: (aspect, description, size)
     "role_civilian": ("3:4", "A friendly CIVILIAN: a cheerful young woman with curly brown hair in a teal hoodie, giving a confident thumbs up with one hand, a warm open smile." + PORTRAIT, (384, 512)),
@@ -90,16 +85,6 @@ PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     "pack_summer": ("1:1", "A beach scene in miniature: a striped beach umbrella over a small sand mound with a beach ball and a starfish." + OBJECT, (256, 256)),
     "pack_games": ("1:1", "A pair of red dice, a chess knight and a few blank playing cards arranged together." + OBJECT, (256, 256)),
     "pack_parties": ("1:1", "A party popper bursting confetti and streamers next to a bunch of three balloons and a wrapped gift." + OBJECT, (256, 256)),
-    "avatar_0": ("1:1", "A young woman with curly brown hair in a teal hoodie." + AVATAR, (192, 192)),
-    "avatar_1": ("1:1", "A young man with a short black fade haircut and dark brown skin in an orange t-shirt." + AVATAR, (192, 192)),
-    "avatar_2": ("1:1", "A woman with straight blonde hair in a ponytail and a pink sweater." + AVATAR, (192, 192)),
-    "avatar_3": ("1:1", "A man with a ginger beard and messy hair in a navy blue jacket." + AVATAR, (192, 192)),
-    "avatar_4": ("1:1", "A young woman with a long dark ponytail and light brown skin, big hoop earrings and a red top." + AVATAR, (192, 192)),
-    "avatar_5": ("1:1", "An older man with grey hair, a grey moustache and glasses in a yellow cardigan." + AVATAR, (192, 192)),
-    "avatar_6": ("1:1", "A young woman with East Asian features, a black bob haircut and a purple jacket." + AVATAR, (192, 192)),
-    "avatar_7": ("1:1", "A teenage boy with curly black hair and freckles wearing a backwards blue cap and a white t-shirt." + AVATAR, (192, 192)),
-    "avatar_8": ("1:1", "A woman with dark skin and natural afro hair tied with an orange headband, wearing a mint green top." + AVATAR, (192, 192)),
-    "avatar_9": ("1:1", "A young man with wavy brown hair and a short beard in a red and white striped shirt." + AVATAR, (192, 192)),
     "icon": ("1:1", "App icon art for a party game about finding the liar: a tight close-up of a sly grinning character's head wearing a black domino eye mask and a dark fedora, one eyebrow raised, glancing sideways, with a small orange speech bubble beside the head. The whole head and the whole hat are inside the picture with a small margin all round, nothing cut off by the edges; readable at a tiny size.", (1024, 1024)),
 }
 ANCHOR = "role_civilian"
@@ -107,7 +92,7 @@ ANCHOR = "role_civilian"
 # pink and purple ones stay on green (magenta keying would eat them).
 MAGENTA_KEY = {
     "role_civilian", "art_home", "art_win_civilians", "pack_animals", "pack_football", "pack_summer",
-    "pack_games", "avatar_0", "avatar_8", "art_packs_empty", "art_expose",
+    "pack_games", "art_packs_empty", "art_expose",
 }
 
 

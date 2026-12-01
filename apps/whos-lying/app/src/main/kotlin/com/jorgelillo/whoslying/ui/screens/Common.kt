@@ -42,16 +42,7 @@ import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.ui.theme.Neon
 
-/** Discs behind the players' faces, by seat. */
-val avatarColors = listOf(
-    Color(0xFFFFB86B),
-    Color(0xFF6AE7D0),
-    Color(0xFFFFA3C8),
-    Color(0xFFAEB8FF),
-    Color(0xFFFFE29A)
-)
-
-/** A player's illustrated avatar (by position in [players]). */
+/** A player's disc with their initial, coloured by their position in [players]. */
 @Composable
 internal fun Avatar(
     player: String,
@@ -59,7 +50,7 @@ internal fun Avatar(
     size: Dp,
     modifier: Modifier = Modifier,
     ring: Color? = null
-) = AvatarImage(players.indexOf(player), size, modifier, ring)
+) = InitialAvatar(player, players.indexOf(player), size, modifier, ring)
 
 /** Big emoji used as illustration (no image assets needed). */
 @Composable

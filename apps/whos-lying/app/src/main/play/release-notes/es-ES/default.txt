@@ -1,4 +1,4 @@
 Estrenamos look 🎭
 - Cada papel tiene su personaje en la carta secreta: civil, impostor, periodista
-- Paquetes ilustrados, avatares para los jugadores y un dibujo en cada pantalla de la ronda
+- Paquetes ilustrados, jugadores con su inicial en color y un dibujo en cada pantalla de la ronda
 - Colores de atardecer, azul noche de noche y un icono nuevo

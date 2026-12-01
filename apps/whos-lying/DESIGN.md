@@ -59,9 +59,9 @@ One glossy 3D-cartoon style (memoji-like: big heads, soft rounded shapes, warm s
 outlines), anchored on the civilian's portrait and drawn by `tools/art/illustrations.py` (Gemini;
 prompts in the script, WebP in `res/drawable-nodpi/`). Original characters only: no real person,
 no brand, no text in the art. The impostor wears a black domino eye mask and a fedora, never a
-hand-held white theatre mask. Role portraits 384×512, scenes 512, pack tiles 256, avatars and mode
-badges 192. Built-in packs show their art; a group's own packs keep their emoji. Players get an
-avatar by seat (ten faces, then they repeat), on a coloured disc. A card whose holder does not know
+hand-held white theatre mask. Role portraits 384×512, scenes 512, pack tiles 256, mode
+badges 192. Built-in packs show their art; a group's own packs keep their emoji. Players are a disc with
+their initial in white on a gradient picked by seat (eight gradients, each ≥ 4.5:1 for white), never a face. A card whose holder does not know
 their role (Mysterious) shows the sealed envelope, the same for everyone.
 
 ## Rules

@@ -32,7 +32,6 @@ is written next to its raw copy so it can be redrawn alike. Pieces go to
 | Scenes (headers of the round's screens) | `art_home`, `art_hush` (curtain), `art_debate`, `art_timeup`, `art_vote`, `art_expose`, `art_win_civilians`, `art_win_impostors`, `art_win_journalist`, `art_podium`, `art_packs_empty` | 512×512 |
 | Mode badges | `mode_original`, `mode_mysterious`, `mode_chaos` | 192×192 |
 | Pack tiles (built-in packs, by pack id; own packs keep their emoji) | `pack_<id>` × 21 | 256×256 |
-| Player avatars (by seat, `% 10`; no stored field) | `avatar_0` … `avatar_9` | 192×192 |
 | App icon art | `icon` (launcher foreground, store icon) | 1024 raw |
 
 ## Colours ("Sunset")
@@ -55,7 +54,7 @@ Measured with WCAG contrast, every text pair ≥ 4.5:1.
 |---|---|---|
 | Home | Emoji detective over the title, violet | Key art of the group (`art_home`), sunset hero, navy; entrance motion |
 | Welcome dialog | Emoji icon | `art_home` crop as its icon |
-| Players | Letter circles | Illustrated avatars per seat; ring in the brand colour |
+| Players | Letter circles, plain input | Initial on a gradient disc per seat (no faces); header with the group art and the count; input with a round + button |
 | Game setup | Emoji mode tiles, violet selection | Mode badges (`mode_*`), sunset selection border; brand Start button |
 | Modes sheet | Emoji before each mode | Mode badges |
 | Pack picker | Emoji tiles, violet ticks | Illustrated tiles (art on a soft round glow), brand selection, turquoise tick |
@@ -65,11 +64,11 @@ Measured with WCAG contrast, every text pair ≥ 4.5:1.
 | Reveal card | Dark box, small emoji | Big card: role portrait on a role-coloured radial backdrop, role line and word on a navy panel below; the card turns face up as the curtain passes the peek line, and the portrait pops (both respect "Remove animations"); with large text or a short screen the portrait sits beside the text |
 | Countdown | Plain text | Sunset stage, bigger number with a pop |
 | Debate / timer / time up | Emoji | `art_debate`, `art_timeup` |
-| Drawing | Already custom | New palette; player avatars |
-| Voting | Letter circles, ballot emoji | `art_vote`, illustrated avatars on vote tiles |
+| Drawing | Already custom | New palette |
+| Voting | Letter circles, ballot emoji | `art_vote`, gradient initial discs on vote tiles |
 | Exposing / eliminated | Emoji | `art_expose`; eliminated shows the role portrait |
 | Result | Three emoji | Winner scene (`art_win_*`), confetti on a win |
-| Ranking / podium | Letter circles | Illustrated avatars, `art_podium`, confetti |
+| Ranking / podium | Letter circles | Gradient initial discs, `art_podium`, confetti |
 
 Core components (`LilloPage`, buttons, sheets, avatar) stay shared and only take the new colours
 through the app's `LilloStyle`. All test tags stay as they are.
