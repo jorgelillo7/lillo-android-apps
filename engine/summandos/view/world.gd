@@ -56,6 +56,16 @@ const BOSS_ATTACK := "2H_Melee_Attack_Chop"
 const LUNGE_SECONDS := 0.4
 const LUNGE_REACH := 1.2
 const SHAKE_SECONDS := 0.3
+## Where the squad's count floats over the leader, and where it moves while a boss is on the squad,
+## out of the boss's way: upright lower and nearer the camera, over the crowd; sideways, where the
+## squad is near the bottom of the screen, beside the boss (x is away from the deck's middle).
+const COUNT_ABOVE := Vector3(0, 1.9, 0)
+const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
+const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
+## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
+const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
+## How far beside the count a blow's "−N" rises, in metres.
+const BLOW_ASIDE := 2.1
 
 var palette: Dictionary
 var texts: Dictionary
@@ -86,6 +96,11 @@ var seen_strikes := 0
 var seen_kills := 0
 var hit_point := Vector3.ZERO
 var last_hit := 0.0
+## How close the boss is, 0 to 1 (_boss_near), where the count goes for the fight in this
+## orientation, and to which side (+1 right, -1 left), picked as the boss comes near.
+var fight := 0.0
+var count_in_fight := COUNT_IN_FIGHT_UPRIGHT
+var fight_side := 1.0
 ## Seconds left of the boss's lunge and of the camera shake after a blow.
 var lunge := 0.0
 var shake := 0.0
@@ -237,8 +252,8 @@ func _build() -> void:
 	count_label.outline_size = 24
 	count_label.pixel_size = 0.01
 	count_label.no_depth_test = true
-	count_label.render_priority = 2
-	count_label.outline_render_priority = 1
+	count_label.render_priority = LilloFx.RISING_PRIORITY + 1
+	count_label.outline_render_priority = LilloFx.RISING_PRIORITY
 	count_label.modulate = palette.weapon
 	count_label.outline_modulate = palette.outline
 	add_child(count_label)
@@ -246,7 +261,9 @@ func _build() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 0.95)
 	count_badge.mesh = quad
-	count_badge.material_override = LilloMaterials.badge(palette.squad_dark)
+	var badge := LilloMaterials.badge(palette.squad_dark)
+	badge.render_priority = LilloFx.RISING_PRIORITY - 1
+	count_badge.material_override = badge
 	add_child(count_badge)
 
 	camera = Camera3D.new()
@@ -307,10 +324,12 @@ func _fit_camera() -> void:
 		camera.keep_aspect = Camera3D.KEEP_WIDTH
 		camera.fov = 62.0
 		rig = Vector3(7.0, 6.5, 12.0)
+		count_in_fight = COUNT_IN_FIGHT_UPRIGHT
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = 50.0
 		rig = Vector3(7.5, 9.0, 14.0)
+		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
 
 
 func _label(text: String, font_size: int, outline: int, height: float) -> Label3D:
@@ -557,7 +576,11 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 	soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
 	leader.position = Vector3(x, 0.0, run.z + 0.2)
 	var running := run.state == SummandosRun.State.RUNNING
-	count_label.position = squad + Vector3(0, 1.9, 0)
+	fight = _boss_near(run)
+	if fight == 0.0:
+		fight_side = 1.0 if x >= 0.0 else -1.0
+	var aside := count_in_fight * Vector3(fight_side, 1.0, 1.0)
+	count_label.position = squad + COUNT_ABOVE.lerp(aside, fight)
 	count_badge.position = count_label.position
 	count_badge.visible = running
 	count_label.text = str(run.soldiers) if running else ""
@@ -620,9 +643,25 @@ func _boss_strikes(eaten: int) -> void:
 		if boss_walk != "":
 			boss_player.queue(boss_walk)
 	if eaten > 0:
-		LilloFx.rising_text(count_label, Vector3(0, 0.7, 0), "−%d" % eaten, palette.hurt, palette.outline)
+		LilloFx.rising_text(count_label, _beside_count(), "−%d" % eaten, palette.hurt, palette.outline)
 		LilloFx.pulse(count_label)
 	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
+
+
+## How close the boss is to the squad, from 0 (far, or none) to 1 (fighting it).
+func _boss_near(run: SummandosRun) -> float:
+	for wave in run.waves:
+		if wave.boss:
+			return clampf((COUNT_MOVES_WITHIN.x - (wave.z - run.z)) / (COUNT_MOVES_WITHIN.x - COUNT_MOVES_WITHIN.y), 0.0, 1.0)
+	return 0.0
+
+
+## Where a blow's "−N" rises from, in count_label's space: beside the count (over the count when
+## the count is beside the boss), never over the boss, whose colour may be the same red.
+func _beside_count() -> Vector3:
+	if count_in_fight.x != 0.0:
+		return Vector3(0, 0.8, 0)
+	return Vector3(-fight_side * BLOW_ASIDE, -0.2, 0.0)
 
 
 ## A ring that spreads over the deck from where the boss's blow lands, and fades.

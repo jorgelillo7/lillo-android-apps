@@ -76,12 +76,15 @@ vertical by its own yaw from facing -z; a member with neither SHALL stand unturn
 
 An outlined material SHALL be the same material with a rim pass of the given colour and pixel
 width behind it. An impact burst SHALL stand where it was asked, flash once, spray its stars once
-and free itself when done.
+and free itself when done. A rising text SHALL draw over a burst, and its outline SHALL fade with
+its letters, so no dark ghost of the number stays behind.
 
 #### Scenario: cartoon effects
 - **WHEN** a material is outlined in black at 0.05 **THEN** the same material comes back with a next pass carrying that colour and width
 - **WHEN** a burst is spawned at (1, 2, 3) **THEN** it stands there with one flash and a one-shot spray of stars, and it is gone once its time is up
-- *Verifies:* `test_an_outlined_material_draws_its_rim_as_a_next_pass`, `test_a_burst_flashes_sprays_stars_and_frees_itself`
+- **WHEN** a rising text is shown **THEN** it draws above a burst, and once it has faded its outline is gone too
+- *Verifies:* `test_an_outlined_material_draws_its_rim_as_a_next_pass`, `test_a_burst_flashes_sprays_stars_and_frees_itself`,
+  `test_a_rising_text_draws_over_bursts_and_fades_whole`
 
 ### Requirement: The About card links the privacy policy
 
