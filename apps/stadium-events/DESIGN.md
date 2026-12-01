@@ -14,7 +14,7 @@ components:
   answer-card: "Busy / Max / Calm fill, Ink text, 28 dp corners, 40 sp answer"
   upcoming-row: "Surface, 10 dp edge in Busy or Max, 21 sp day + 18 sp what"
   widget: "Same colours as the answer card (drawable/widget_*.xml), Ink text"
-  icon: "Stadium from above with two floodlights and an amber bell, on the house's dark-blue gradient"
+  icon: "a ringing glossy amber bell with a stadium floodlight behind it, on the house's dark-blue gradient (#2A5682 → #13263A); drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py, a hand-drawn bell glyph for the themed icon; a generic floodlight, no club colours or crest"
 ---
 
 ## Overview
