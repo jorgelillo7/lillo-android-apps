@@ -15,6 +15,8 @@ import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.Scoring
+import com.jorgelillo.whoslying.domain.WordPacks
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -42,8 +44,12 @@ class GameViewModelTest {
             SavedState()
         }
 
-    private fun viewModel(store: StateRepository = store(), savedState: SavedStateHandle = SavedStateHandle()) =
-        GameViewModel(store, language = "en", savedState).also { main.cancelAtEnd(it.viewModelScope) }
+    /** Out of every season unless a test picks the day: the packs on offer do not follow the real clock. */
+    private fun viewModel(
+        store: StateRepository = store(),
+        savedState: SavedStateHandle = SavedStateHandle(),
+        today: LocalDate = LocalDate.of(2027, 3, 1)
+    ) = GameViewModel(store, language = "en", savedState, today).also { main.cancelAtEnd(it.viewModelScope) }
 
     /** What Android hands a new process after it stopped the app: the saved state's contents, copied. */
     private fun SavedStateHandle.afterProcessDeath() = SavedStateHandle(keys().associateWith { get<Any>(it) })
@@ -158,6 +164,27 @@ class GameViewModelTest {
     }
 
     @Test
+    fun theChristmasPackIsOfferedFirstOnlyInItsSeason() = runTest {
+        val december = viewModel(today = LocalDate.of(2026, 12, 20))
+        assertEquals(listOf("christmas"), december.seasonalPacks.map { it.id })
+        assertEquals("christmas", december.builtInPacks.first().id)
+        assertEquals(WordPacks.builtIn("en").size + 1, december.builtInPacks.size)
+
+        val store = store()
+        val january = viewModel(store, today = LocalDate.of(2027, 1, 7))
+        assertTrue(january.seasonalPacks.isEmpty())
+        assertEquals(WordPacks.builtIn("en"), january.builtInPacks)
+        // A choice made in season of only the Christmas pack plays every pack once it is gone.
+        val inSeason = viewModel(store, today = LocalDate.of(2026, 12, 20))
+        inSeason.choosePacks(setOf("christmas"))
+        january.saved.filterNotNull().test {
+            val state = awaitMatching { it.settings.packIds == setOf("christmas") }
+            assertEquals(january.builtInPacks, january.selectedPacks(state))
+            assertEquals(listOf("christmas"), inSeason.selectedPacks(state).map { it.id })
+        }
+    }
+
+    @Test
     fun aGameNeedsEnoughPlayers() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {
@@ -215,6 +242,28 @@ class GameViewModelTest {
             vm.resetScores()
             val reset = awaitMatching { it.roundsPlayed == 0 }
             assertTrue(reset.scores.isEmpty())
+        }
+    }
+
+    @Test
+    fun anImpostorWhoNamesTheWordScoresAlone() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani")
+            awaitMatching { it.players.size == 4 }
+            vm.updateSettings { it.copy(impostorLastGuess = true) }
+            awaitMatching { it.settings.impostorLastGuess }
+            vm.startGame()
+            val game = vm.game.value!!
+            val impostor = game.cards.first { it.role == Role.IMPOSTOR }.player
+
+            vm.eliminate(impostor)
+            assertEquals(impostor, vm.game.value!!.pendingGuess)
+            assertNull(vm.game.value!!.outcome)
+            assertTrue(vm.guess(game.civilianWord.lowercase()))
+            assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
+            val scored = awaitMatching { it.roundsPlayed == 1 }
+            assertEquals(mapOf(impostor to Scoring.INFILTRATOR_WIN), scored.scores)
         }
     }
 

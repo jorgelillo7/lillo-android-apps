@@ -69,6 +69,7 @@ import com.jorgelillo.core.designsystem.accentEdge
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.PackShare
+import com.jorgelillo.whoslying.domain.SeasonalPacks
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
 import com.jorgelillo.whoslying.ui.theme.Neon
@@ -193,6 +194,7 @@ private fun PackTile(pack: WordPack, checked: Boolean, onClick: () -> Unit, onLo
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             PackArt(pack, 92.dp)
+            if (SeasonalPacks.isSeasonal(pack)) NewTag(Modifier.padding(top = 6.dp).testTag("pack_new_${pack.id}"))
             Text(
                 pack.name,
                 fontWeight = FontWeight.Bold,
@@ -333,7 +335,15 @@ private fun PackRow(pack: WordPack, onClick: (() -> Unit)?, onShare: (() -> Unit
         PackArt(pack, 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(pack.name, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(pack.name, fontWeight = FontWeight.Bold)
+                if (SeasonalPacks.isSeasonal(
+                        pack
+                    )
+                ) {
+                    NewTag(Modifier.padding(start = 8.dp).testTag("pack_new_${pack.id}"))
+                }
+            }
             Text(
                 pluralStringResource(R.plurals.pack_words, pack.entries.size, pack.entries.size),
                 style = MaterialTheme.typography.bodySmall,

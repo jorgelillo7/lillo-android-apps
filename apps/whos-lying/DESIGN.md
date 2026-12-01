@@ -44,6 +44,9 @@ components:
   pack-tile: "Card with the pack's illustration on a warm glow; selected: CardHigh + 3dp Brand border, turquoise tick"
   role-card: "Navy card, 3dp border in the role colour; the role portrait on a glow of that colour above, role line and word below"
   go-button: "LilloBigButton with Go fill, OnFill text"
+  new-tag: "Brand pill, white text: a seasonal pack's tile and row, and the home's Packs shortcut while it is in season"
+  seasonal-note: "Home, under the title, upright with normal text only: Card row with Brand accentEdge, pack art, name, New tag, words and last day"
+  sample-badge: "Amber pill with OnFill text at the top right of every sample-round screen"
 ---
 
 ## Overview

@@ -19,9 +19,11 @@ import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.PackShare
 import com.jorgelillo.whoslying.domain.Rules
 import com.jorgelillo.whoslying.domain.Scoring
+import com.jorgelillo.whoslying.domain.SeasonalPacks
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
 import com.jorgelillo.whoslying.domain.WordPicker
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +56,9 @@ private data class GameInProgress(
 class GameViewModel(
     private val repository: StateRepository,
     language: String,
-    private val savedState: SavedStateHandle = SavedStateHandle()
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+    /** The day the app opened on: it picks the seasonal packs on offer. */
+    today: LocalDate = LocalDate.now()
 ) : ViewModel() {
     private val restored: GameInProgress? = savedState.get<String>(GAME_KEY)?.let { raw ->
         try {
@@ -66,7 +70,11 @@ class GameViewModel(
 
     val saved: StateFlow<SavedState?> = repository.state.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val builtInPacks: List<WordPack> = WordPacks.builtIn(language)
+    /** Dated packs in season today (Christmas in December…); none out of season. */
+    val seasonalPacks: List<WordPack> = SeasonalPacks.inSeason(language, today)
+
+    /** The packs that ship with the app, those in season first. */
+    val builtInPacks: List<WordPack> = seasonalPacks + WordPacks.builtIn(language)
 
     private val _game = MutableStateFlow(restored?.game)
 
@@ -225,7 +233,7 @@ class GameViewModel(
     }
 
     /** True if the journalist guessed the word. */
-    fun guess(text: String): Boolean = move { it.guess(text) }?.journalistGuessed ?: false
+    fun guess(text: String): Boolean = move { it.guess(text) }?.wordGuessed ?: false
 
     fun dismissElimination() {
         _lastElimination.value = null
@@ -281,8 +289,12 @@ class GameViewModel(
         private val json = Json { ignoreUnknownKeys = true }
 
         /** [language] picks the built-in packs: Spanish for "es", English otherwise. */
-        fun factory(repository: StateRepository, language: String): ViewModelProvider.Factory = viewModelFactory {
-            initializer { GameViewModel(repository, language, createSavedStateHandle()) }
+        fun factory(
+            repository: StateRepository,
+            language: String,
+            today: LocalDate = LocalDate.now()
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { GameViewModel(repository, language, createSavedStateHandle(), today) }
         }
     }
 }

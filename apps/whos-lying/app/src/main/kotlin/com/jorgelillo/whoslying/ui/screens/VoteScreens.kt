@@ -291,7 +291,11 @@ private fun ColumnScope.EliminatedCard(card: Card, game: Game, guessResult: Bool
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = if (short) 8.dp else 20.dp)
             )
-            Text(body, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.guess_desc),
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center
+            )
         }
         if (short) {
             // Landscape and handhelds: too low to stack it all, so the field and button sit beside the text.
@@ -338,7 +342,7 @@ private fun ColumnScope.EliminatedCard(card: Card, game: Game, guessResult: Bool
     }
 }
 
-/** The eliminated journalist's one shot at the civilians' word. */
+/** The eliminated player's one shot at the civilians' word (a journalist, or an impostor with the last guess on). */
 @Composable
 private fun ColumnScope.GuessInput(onGuess: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }

@@ -39,6 +39,7 @@ import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
+import com.jorgelillo.core.designsystem.isWideScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Elimination
 import com.jorgelillo.whoslying.domain.Game
@@ -80,6 +81,12 @@ internal fun ResultScreen(
                 stringResource(R.string.result_sub_journalist)
             )
 
+            Outcome.ImpostorGuessed -> Triple(
+                R.drawable.art_win_impostors,
+                stringResource(R.string.result_impostor_guessed),
+                stringResource(R.string.result_sub_journalist)
+            )
+
             Outcome.NoCivilians -> Triple(
                 R.drawable.art_win_impostors,
                 stringResource(R.string.result_nobody),
@@ -114,6 +121,8 @@ internal fun ResultScreen(
             Outcome.CiviliansWin -> Neon.CiviliansBackdrop
 
             Outcome.JournalistGuessed -> Neon.JournalistBackdrop
+
+            Outcome.ImpostorGuessed -> Neon.ImpostorsBackdrop
 
             is Outcome.InfiltratorsWin -> if (Role.IMPOSTOR in
                 outcome.roles
@@ -193,21 +202,33 @@ internal fun ResultScreen(
                         )
                     }
                     Spacer(Modifier.height(20.dp))
-                    ResultPanel {
-                        LabelValue(stringResource(R.string.result_secret_word), game.civilianWord, first = true)
+                    val facts = buildList {
+                        add(stringResource(R.string.result_secret_word) to game.civilianWord)
                         impostors.firstNotNullOfOrNull { it.word ?: it.hint }?.let { decoy ->
-                            LabelValue(stringResource(R.string.result_decoy), decoy)
+                            add(stringResource(R.string.result_decoy) to decoy)
                         }
                         if (impostors.isNotEmpty() && impostors.size < game.cards.size) {
-                            LabelValue(
-                                pluralStringResource(R.plurals.result_impostors_label, impostors.size),
-                                impostors.joinToString {
-                                    it.player
-                                }
+                            add(
+                                pluralStringResource(R.plurals.result_impostors_label, impostors.size) to
+                                    impostors.joinToString { it.player }
                             )
                         }
                         if (journalists.isNotEmpty()) {
-                            LabelValue(stringResource(R.string.role_journalist), journalists.joinToString { it.player })
+                            add(stringResource(R.string.role_journalist) to journalists.joinToString { it.player })
+                        }
+                    }
+                    ResultPanel {
+                        if (isWideScreen()) {
+                            // Tablets sideways: the facts side by side, so none falls below the buttons.
+                            Row(Modifier.fillMaxWidth().testTag("result_facts_row")) {
+                                facts.forEach { (label, value) ->
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        LabelValue(label, value, first = true)
+                                    }
+                                }
+                            }
+                        } else {
+                            facts.forEachIndexed { i, (label, value) -> LabelValue(label, value, first = i == 0) }
                         }
                     }
                     if (drawing.isNotEmpty()) {

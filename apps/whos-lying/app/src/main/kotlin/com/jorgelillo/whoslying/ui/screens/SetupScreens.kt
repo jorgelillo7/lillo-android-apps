@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -91,7 +93,11 @@ internal fun HomeScreen(
     onHowTo: () -> Unit,
     onModes: () -> Unit,
     onPacks: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    /** The seasonal pack on offer today, shown with a "new" tag; null out of season. */
+    seasonal: WordPack? = null,
+    /** A practice round for a host with no group yet; null hides the button. */
+    onSampleRound: (() -> Unit)? = null
 ) {
     LilloPage(title = null, onBack = null, actions = {
         IconButton(onClick = onAbout, modifier = Modifier.testTag("about")) {
@@ -112,6 +118,13 @@ internal fun HomeScreen(
             )
         } else {
             LilloBigButton(stringResource(R.string.play), onPlay, modifier = Modifier.testTag("play"))
+            if (onSampleRound != null) {
+                LilloSecondaryButton(
+                    stringResource(R.string.sample_try),
+                    onSampleRound,
+                    modifier = Modifier.padding(top = 8.dp).testTag("sample_round")
+                )
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -131,7 +144,8 @@ internal fun HomeScreen(
                 R.drawable.art_packs_empty,
                 stringResource(R.string.packs_short),
                 onPacks,
-                Modifier.weight(1f).testTag("packs")
+                Modifier.weight(1f).testTag("packs"),
+                isNew = seasonal != null
             )
         }
     }, readable = true) {
@@ -164,6 +178,10 @@ internal fun HomeScreen(
             if (summary != null) {
                 Spacer(Modifier.height(24.dp))
                 GroupSummary(summary)
+            }
+            // Short screens and large text have no room left for it: the Packs shortcut's tag says it then.
+            if (seasonal != null && !isShortScreen() && LocalDensity.current.fontScale < 1.5f) {
+                SeasonalBanner(seasonal, onPacks, Modifier.padding(top = 16.dp))
             }
         }
         Spacer(Modifier.weight(1.3f))
@@ -219,17 +237,23 @@ private fun GroupSummary(group: HomeGroup) {
 }
 
 @Composable
-private fun HomeChip(@DrawableRes art: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .clip(MaterialTheme.shapes.large)
-            .background(Neon.Card)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        LilloIllustration(art, 40.dp)
-        Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+private fun HomeChip(
+    @DrawableRes art: Int,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** A seasonal pack is on offer: the "new" tag sits on the chip's corner. */
+    isNew: Boolean = false
+) {
+    Box(modifier.clip(MaterialTheme.shapes.large).background(Neon.Card).clickable(onClick = onClick)) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LilloIllustration(art, 40.dp)
+            Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+        }
+        if (isNew) NewTag(Modifier.align(Alignment.TopEnd).padding(6.dp).testTag("packs_new"))
     }
 }
 
@@ -417,7 +441,9 @@ internal fun SetupScreen(
                 subtitle = stringResource(R.string.setup_drawing_desc),
                 containerColor = Neon.Card
             ) {
-                NeonSwitch(settings.drawing, "drawing") { v -> onChange { it.copy(drawing = v) } }
+                NeonSwitch(settings.drawing, "drawing", stringResource(R.string.setup_drawing)) { v ->
+                    onChange { it.copy(drawing = v) }
+                }
             }
             Text(
                 stringResource(R.string.setup_settings),
@@ -485,8 +511,22 @@ internal fun SetupScreen(
                                 stringResource(R.string.setup_hint),
                                 subtitle = stringResource(R.string.setup_hint_desc)
                             ) {
-                                NeonSwitch(settings.impostorHint, "hint") { v ->
+                                NeonSwitch(settings.impostorHint, "hint", stringResource(R.string.setup_hint)) { v ->
                                     onChange { it.copy(impostorHint = v) }
+                                }
+                            }
+                            GroupDivider()
+                            GroupRow(
+                                R.drawable.role_impostor,
+                                stringResource(R.string.setup_last_guess),
+                                subtitle = stringResource(R.string.setup_last_guess_desc)
+                            ) {
+                                NeonSwitch(
+                                    settings.impostorLastGuess,
+                                    "last_guess",
+                                    stringResource(R.string.setup_last_guess)
+                                ) { v ->
+                                    onChange { it.copy(impostorLastGuess = v) }
                                 }
                             }
                         }
@@ -519,8 +559,11 @@ internal fun SetupScreen(
                 stringResource(R.string.setup_packs),
                 leadingContent = { LilloIllustration(R.drawable.art_packs_empty, 36.dp) },
                 subtitle = when {
-                    settings.packIds.isEmpty() -> stringResource(R.string.pick_packs_all)
+                    // Packs out of season are not offered: a choice of only those plays every pack.
+                    settings.packIds.isEmpty() || chosen.isEmpty() -> stringResource(R.string.pick_packs_all)
+
                     chosen.size <= 3 -> chosen.joinToString { "${it.emoji} ${it.name}" }
+
                     else -> pluralStringResource(R.plurals.pick_packs_some, chosen.size, chosen.size)
                 } + "\n" + stringResource(R.string.setup_unplayed, left, total),
                 containerColor = Neon.Card,
@@ -762,11 +805,12 @@ private fun Stepper(
 }
 
 @Composable
-private fun NeonSwitch(checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun NeonSwitch(checked: Boolean, tag: String, label: String, onChange: (Boolean) -> Unit) {
     Switch(
         checked = checked,
         onCheckedChange = onChange,
-        modifier = Modifier.testTag(tag),
+        // Named after its row: two switches off would otherwise both read only "Off".
+        modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
         colors = SwitchDefaults.colors(checkedTrackColor = Neon.Brand, checkedThumbColor = Color.White)
     )
 }

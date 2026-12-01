@@ -2,6 +2,7 @@ package com.jorgelillo.whoslying.domain
 
 import java.text.Normalizer
 import kotlin.random.Random
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 object Rules {
@@ -63,6 +64,10 @@ sealed interface Outcome {
     @Serializable
     data object JournalistGuessed : Outcome
 
+    /** An impostor voted out in Original named the word ([GameSettings.impostorLastGuess]). */
+    @Serializable
+    data object ImpostorGuessed : Outcome
+
     /** Chaos game where everyone was an impostor: nobody wins, the fun is finding out. */
     @Serializable
     data object NoCivilians : Outcome
@@ -72,9 +77,9 @@ sealed interface Outcome {
     data object EndedEarly : Outcome
 }
 
-/** Result of voting someone out. */
+/** Result of voting someone out; [mustGuess]: they get one guess at the word before the game goes on. */
 @Serializable
-data class Elimination(val player: String, val role: Role, val journalistMustGuess: Boolean)
+data class Elimination(val player: String, val role: Role, @SerialName("journalistMustGuess") val mustGuess: Boolean)
 
 /**
  * A game in progress. Immutable: every move returns the next state, so the UI (and tests) always
@@ -89,9 +94,11 @@ class Game private constructor(
     val starter: String,
     /** Chaos games are played for fun: they never score. */
     val scored: Boolean = true,
+    /** A voted-out impostor gets a last guess at the word, as journalists always do. */
+    val impostorsGuess: Boolean = false,
     private val eliminated: Set<String> = emptySet(),
     val outcome: Outcome? = null,
-    /** The eliminated journalist who still gets a guess at the word. */
+    /** The eliminated journalist, or impostor with [impostorsGuess], who still gets a guess at the word. */
     val pendingGuess: String? = null,
     /** Who the last vote sent out, and what they were. */
     val lastElimination: Elimination? = null
@@ -104,19 +111,20 @@ class Game private constructor(
     fun eliminate(player: String): Game {
         check(!isOver && pendingGuess == null) { "Game is not waiting for a vote" }
         val card = cardOf(player)
-        val mustGuess = card.role == Role.JOURNALIST
+        val mustGuess = card.role == Role.JOURNALIST || (card.role == Role.IMPOSTOR && impostorsGuess)
         val next = copy(eliminated = eliminated + player, lastElimination = Elimination(player, card.role, mustGuess))
         return if (mustGuess) next.copy(pendingGuess = player) else next.copy(outcome = next.evaluate())
     }
 
-    /** The eliminated journalist's last chance; [journalistGuessed] tells whether it was the word. */
+    /** The eliminated player's last chance; [wordGuessed] tells whether it was the word. */
     fun guess(text: String): Game {
-        checkNotNull(pendingGuess) { "No journalist is guessing" }
+        val guesser = checkNotNull(pendingGuess) { "Nobody is guessing" }
         val right = Rules.normalize(text) == Rules.normalize(civilianWord)
-        return copy(pendingGuess = null, outcome = if (right) Outcome.JournalistGuessed else evaluate())
+        val won = if (cardOf(guesser).role == Role.IMPOSTOR) Outcome.ImpostorGuessed else Outcome.JournalistGuessed
+        return copy(pendingGuess = null, outcome = if (right) won else evaluate())
     }
 
-    val journalistGuessed: Boolean get() = outcome == Outcome.JournalistGuessed
+    val wordGuessed: Boolean get() = outcome == Outcome.JournalistGuessed || outcome == Outcome.ImpostorGuessed
 
     /** Ends the game now and shows who was who. */
     fun reveal(): Game {
@@ -133,7 +141,18 @@ class Game private constructor(
         outcome: Outcome? = this.outcome,
         pendingGuess: String? = this.pendingGuess,
         lastElimination: Elimination? = this.lastElimination
-    ) = Game(cards, civilianWord, category, starter, scored, eliminated, outcome, pendingGuess, lastElimination)
+    ) = Game(
+        cards,
+        civilianWord,
+        category,
+        starter,
+        scored,
+        impostorsGuess,
+        eliminated,
+        outcome,
+        pendingGuess,
+        lastElimination
+    )
 
     private fun evaluate(): Outcome? {
         val civilians = alive.count { it.role == Role.CIVILIAN }
@@ -212,7 +231,14 @@ class Game private constructor(
                 }
             }
             val starter = cards.filter { it.role != Role.JOURNALIST }.random(random).player
-            return Game(cards, entry.word, pack.name, starter, scored = settings.mode != GameMode.CHAOS)
+            return Game(
+                cards,
+                entry.word,
+                pack.name,
+                starter,
+                scored = settings.mode != GameMode.CHAOS,
+                impostorsGuess = settings.mode == GameMode.ORIGINAL && settings.impostorLastGuess
+            )
         }
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,8 @@ import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.GameSettings
 import com.jorgelillo.whoslying.domain.Role
+import com.jorgelillo.whoslying.domain.SampleRound
+import com.jorgelillo.whoslying.domain.SeasonalPacks
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
 import com.jorgelillo.whoslying.ui.DrawStroke
@@ -48,6 +51,7 @@ import com.jorgelillo.whoslying.ui.theme.Neon
 import com.jorgelillo.whoslying.ui.theme.NeonDark
 import com.jorgelillo.whoslying.ui.theme.NeonLight
 import com.jorgelillo.whoslying.ui.theme.NightStage
+import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -85,8 +89,10 @@ class RoundScreensScreenshotTest {
     }) { LilloTheme(if (dark) NeonDark else NeonLight) { content() } }
 
     /** Home with a group mid-match (summary header), and a first launch (no group yet). */
-    private fun home(name: String, group: HomeGroup?, dark: Boolean = true) =
-        shot(name, dark) { HomeScreen(group, {}, {}, {}, {}, {}, {}, {}) }
+    private fun home(name: String, group: HomeGroup?, dark: Boolean = true, seasonal: WordPack? = null) =
+        shot(name, dark) { HomeScreen(group, {}, {}, {}, {}, {}, {}, {}, seasonal = seasonal) }
+
+    private val christmas = SeasonalPacks.inSeason("en", LocalDate.of(2026, 12, 20)).single()
 
     private val group = HomeGroup(
         players,
@@ -177,6 +183,95 @@ class RoundScreensScreenshotTest {
 
     @Test fun homeFirstLaunch() = home("home", null)
 
+    /** A host with no group yet can try a sample round from the home. */
+    private fun homeWithSample(name: String) =
+        shot(name, dark = false) { HomeScreen(null, {}, {}, {}, {}, {}, {}, {}, onSampleRound = {}) }
+
+    @Test fun homeOffersASampleRound() = homeWithSample("home_sample")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeOffersASampleRoundLandscape() = homeWithSample("home_sample_landscape")
+
+    /** The real first launch in December: Play, the sample round and the Christmas pack together. */
+    private fun firstLaunchInDecember(name: String) = shot(name, dark = false) {
+        HomeScreen(null, {}, {}, {}, {}, {}, {}, {}, seasonal = christmas, onSampleRound = {})
+    }
+
+    @Test fun homeFirstLaunchInDecember() = firstLaunchInDecember("home_first_december")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeFirstLaunchInDecemberLandscape() {
+        firstLaunchInDecember("home_first_december_landscape")
+        compose.onNodeWithTag("seasonal_pack").assertDoesNotExist()
+        compose.onNodeWithTag("packs_new", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeFirstLaunchLandscape() = home("home_landscape", null, dark = false)
+
+    private val sample = SampleRound.deal(listOf("Alex", "Sam", "Maya"), WordPacks.builtIn("en"))
+
+    /** Every step of the sample round carries the badge (the curtain hides a card, which fails the contrast check). */
+    private fun sampleRound(name: String, step: SampleStep) {
+        val game = if (step == SampleStep.RESULT) {
+            sample.eliminate(sample.cards.single { it.role == Role.IMPOSTOR }.player)
+        } else {
+            sample
+        }
+        shot(name) { SampleRoundScreen(game, onDone = {}, start = step) }
+        compose.onNodeWithTag("sample_badge").assertIsDisplayed()
+    }
+
+    @Test fun sampleRoundVote() = sampleRound("sample_vote", SampleStep.VOTE)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sampleRoundVoteLandscape() = sampleRound("sample_vote_landscape", SampleStep.VOTE)
+
+    @Test fun sampleRoundResult() = sampleRound("sample_result", SampleStep.RESULT)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sampleRoundResultLandscape() = sampleRound("sample_result_landscape", SampleStep.RESULT)
+
+    /** December: the Christmas pack is on the home with its "new" tag, first launch and with a group. */
+    @Test
+    fun homeInDecember() {
+        home("home_december", null, dark = false, seasonal = christmas)
+        compose.onNodeWithTag("seasonal_pack").assertIsDisplayed()
+        compose.onNodeWithText("Christmas pack").assertExists()
+        compose.onNodeWithText("32 words · until January 6").assertExists()
+    }
+
+    @Test
+    fun homeWithGroupInDecember() = home("home_group_december", group, seasonal = christmas)
+
+    /** No room for the note sideways: the Packs shortcut carries the tag. */
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeWithGroupInDecemberLandscape() {
+        home("home_group_december_landscape", group, seasonal = christmas)
+        compose.onNodeWithTag("seasonal_pack").assertDoesNotExist()
+        compose.onNodeWithTag("packs_new", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun homeWithGroupInDecemberLargestFont() =
+        home("home_group_december_large_font", group, dark = false, seasonal = christmas)
+
+    @Test
+    fun packPickerInDecember() {
+        shot("pack_picker_december") {
+            PackPickerScreen(listOf(christmas) + WordPacks.builtIn("en"), selected = emptySet(), onNewPack = {
+            }, onDone = {})
+        }
+        compose.onNodeWithTag("pack_new_christmas", useUnmergedTree = true).assertExists()
+    }
+
     /** A pack the other phone would refuse: the share sheet says so instead of offering a link. */
     private val oversized =
         WordPack("custom-big", "Everything", "🍕", (1..501).map { Entry("Word $it") }, custom = true)
@@ -233,6 +328,17 @@ class RoundScreensScreenshotTest {
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
             ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
         }
+    }
+
+    /** Original with the last guess on: the impostor voted out gets the same last chance as a journalist. */
+    private fun impostorLastChance(name: String) {
+        val game = deal(GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)).let {
+            it.eliminate(it.cards.single { card -> card.role == Role.IMPOSTOR }.player)
+        }
+        shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
+            ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
+        }
+        compose.onNodeWithTag("guess_text").assertExists()
     }
 
     private fun result(name: String) = shot(name) {
@@ -512,11 +618,27 @@ class RoundScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun journalistLastChanceLandscape() = lastChance("journalist_last_chance_landscape")
 
+    @Test fun impostorLastChancePortrait() = impostorLastChance("impostor_last_chance")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun impostorLastChanceLandscape() = impostorLastChance("impostor_last_chance_landscape")
+
     @Test fun resultPortrait() = result("result")
 
     @Test
     @Config(qualifiers = "+land")
     fun resultLandscape() = result("result_landscape")
+
+    /** A 10" tablet sideways: the word, the hint and the impostor side by side, all above the buttons. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun resultTabletLandscape() {
+        result("result_tablet_landscape")
+        compose.onNodeWithTag("result_facts_row").assertExists()
+        // The facts row comes first; "Impostor" also labels a role further down.
+        compose.onAllNodesWithText("Impostor")[0].assertIsDisplayed()
+    }
 
     @Test fun rankingPortrait() = ranking("ranking")
 

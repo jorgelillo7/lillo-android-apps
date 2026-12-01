@@ -306,4 +306,21 @@
     <string name="home_new_match">Nueva partida</string>
     <string name="packs_own_empty">Aquí salen vuestros paquetes: haced uno con las bromas del grupo o importad el que os pase un amigo.</string>
     <string name="result_hint_word">Pista: %1$s</string>
+    <string name="setup_last_guess">Última oportunidad del impostor</string>
+    <string name="setup_last_guess_desc">Si eliminan al impostor, gana si dice la palabra</string>
+    <string name="result_impostor_guessed">¡El impostor adivinó la palabra!</string>
+    <string name="modes_last_guess_title">Última oportunidad del impostor (Original)</string>
+    <string name="modes_last_guess">Actívala en la configuración y el impostor eliminado tiene un intento para decir la palabra de los civiles: si acierta, gana la partida él solo; si falla, sigue eliminado y la partida continúa. Desactivada de serie.</string>
+    <string name="seasonal_new">Nuevo</string>
+    <string name="seasonal_pack_title">Paquete de %1$s</string>
+    <plurals name="seasonal_pack_until">
+        <item quantity="one">%1$d palabra · hasta el %2$s</item>
+        <item quantity="many">%1$d palabras · hasta el %2$s</item>
+        <item quantity="other">%1$d palabras · hasta el %2$s</item>
+    </plurals>
+    <string name="sample_try">Prueba una ronda de ejemplo</string>
+    <string name="sample_badge">Ronda de ejemplo · no se guarda nada</string>
+    <string name="sample_player_1">Lucía</string>
+    <string name="sample_player_2">Pablo</string>
+    <string name="sample_player_3">Marta</string>
 </resources>

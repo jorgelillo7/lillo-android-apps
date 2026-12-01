@@ -29,7 +29,7 @@ class ExhaustiveGameTest {
         var games = 0
         for (mode in GameMode.entries) {
             for (drawing in listOf(false, true)) {
-                for (hint in listOf(false, true)) {
+                for ((hint, lastGuess) in listOf(false to false, true to false, false to true, true to true)) {
                     for (n in playerCounts) {
                         val cap = Rules.maxInfiltrators(n)
                         val overCap = Rules.canStart(n, GameSettings(mode, impostors = cap + 1))
@@ -38,7 +38,14 @@ class ExhaustiveGameTest {
                         val journalistCounts = if (mode == GameMode.MYSTERIOUS) 0..cap else 0..0
                         for (journalists in journalistCounts) {
                             for (impostors in 0..cap - journalists) {
-                                val settings = GameSettings(mode, impostors, hint, journalists, drawing = drawing)
+                                val settings = GameSettings(
+                                    mode,
+                                    impostors,
+                                    hint,
+                                    impostorLastGuess = lastGuess,
+                                    journalists = journalists,
+                                    drawing = drawing
+                                )
                                 val valid = mode == GameMode.CHAOS ||
                                     (impostors + journalists >= 1 && (impostors >= 1 || mode == GameMode.MYSTERIOUS))
                                 assertEquals(valid, Rules.canStart(n, settings), "$settings n=$n")
@@ -65,6 +72,7 @@ class ExhaustiveGameTest {
             "Journalists",
             "ImpostorsAndJournalists",
             "JournalistGuessed",
+            "ImpostorGuessed",
             "NoCivilians",
             "EndedEarly"
         )) {
@@ -85,6 +93,7 @@ class ExhaustiveGameTest {
             assertTrue(game.scored, ctx)
         }
         assertEquals(if (settings.mode == GameMode.MYSTERIOUS) settings.journalists else 0, journalists, ctx)
+        assertEquals(settings.mode == GameMode.ORIGINAL && settings.impostorLastGuess, game.impostorsGuess, ctx)
 
         for (card in game.cards) {
             assertEquals(settings.mode != GameMode.MYSTERIOUS || card.word == null, card.knowsRole, "$ctx: $card")
@@ -137,13 +146,18 @@ class ExhaustiveGameTest {
             assertEquals(out, game.lastElimination?.player)
             assertEquals(before.alive.size - 1, game.alive.size, "the vote doesn't change the previous state")
             votes++
-            if (game.lastElimination!!.journalistMustGuess) {
+            val role = game.lastElimination!!.role
+            val guesses = role == Role.JOURNALIST ||
+                (role == Role.IMPOSTOR && game.impostorsGuess)
+            assertEquals(guesses, game.lastElimination!!.mustGuess)
+            if (guesses) {
                 assertEquals(out, game.pendingGuess)
                 val right = random.nextBoolean()
                 game = game.guess(if (right) " " + game.civilianWord.uppercase() + " " else "nope")
-                assertEquals(right, game.journalistGuessed)
+                assertEquals(right, game.wordGuessed)
                 if (right) {
-                    assertEquals(Outcome.JournalistGuessed, game.outcome)
+                    val won = if (role == Role.IMPOSTOR) Outcome.ImpostorGuessed else Outcome.JournalistGuessed
+                    assertEquals(won, game.outcome)
                     break
                 }
             }
@@ -174,6 +188,8 @@ class ExhaustiveGameTest {
             }
 
             Outcome.JournalistGuessed -> assertEquals(Role.JOURNALIST, game.lastElimination?.role)
+
+            Outcome.ImpostorGuessed -> assertEquals(Role.IMPOSTOR, game.lastElimination?.role)
 
             Outcome.NoCivilians -> assertTrue(noCivilians && (game.alive.size <= 1 || game.pendingGuess == null))
 
@@ -208,7 +224,8 @@ class ExhaustiveGameTest {
                         Scoring.INFILTRATOR_WIN
                 }
 
-                Outcome.JournalistGuessed -> mapOf(game.lastElimination!!.player to Scoring.INFILTRATOR_WIN)
+                Outcome.JournalistGuessed, Outcome.ImpostorGuessed ->
+                    mapOf(game.lastElimination!!.player to Scoring.INFILTRATOR_WIN)
 
                 else -> emptyMap()
             }
@@ -253,7 +270,7 @@ class ExhaustiveGameTest {
         val game = dealt.eliminate(dealt.cards.single { it.role == Role.IMPOSTOR }.player)
             .eliminate(dealt.cards.single { it.role == Role.JOURNALIST }.player)
             .guess("nope")
-        assertFalse(game.journalistGuessed)
+        assertFalse(game.wordGuessed)
         assertEquals(Outcome.CiviliansWin, game.outcome)
     }
 

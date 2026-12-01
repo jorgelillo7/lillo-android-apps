@@ -25,6 +25,7 @@ import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.WhosLyingApplication
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Rules
+import com.jorgelillo.whoslying.domain.SampleRound
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.ui.screens.CountdownScreen
 import com.jorgelillo.whoslying.ui.screens.DebateScreen
@@ -44,6 +45,7 @@ import com.jorgelillo.whoslying.ui.screens.RankingScreen
 import com.jorgelillo.whoslying.ui.screens.ReportSheet
 import com.jorgelillo.whoslying.ui.screens.ResultScreen
 import com.jorgelillo.whoslying.ui.screens.RevealScreen
+import com.jorgelillo.whoslying.ui.screens.SampleRoundScreen
 import com.jorgelillo.whoslying.ui.screens.SettingsSheet
 import com.jorgelillo.whoslying.ui.screens.SetupScreen
 import com.jorgelillo.whoslying.ui.screens.TimeUpScreen
@@ -88,6 +90,10 @@ internal data object Ranking
 
 @Serializable
 internal data object Podium
+
+/** The practice round from the home: its own game, never saved. */
+@Serializable
+internal data object Sample
 
 @Serializable
 internal data object PickPacks
@@ -157,8 +163,19 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                 onHowTo = { showHowTo = true },
                 onModes = { showModes = true },
                 onPacks = { nav.navigate(Packs) },
-                onAbout = { showAbout = true }
+                onAbout = { showAbout = true },
+                seasonal = vm.seasonalPacks.firstOrNull(),
+                onSampleRound = { nav.navigate(Sample) }.takeIf { state.players.isEmpty() }
             )
+        }
+        composable<Sample> {
+            val names = listOf(
+                stringResource(R.string.sample_player_1),
+                stringResource(R.string.sample_player_2),
+                stringResource(R.string.sample_player_3)
+            )
+            val dealt = remember(names) { SampleRound.deal(names, vm.builtInPacks) }
+            SampleRoundScreen(dealt, onDone = { nav.goHome() })
         }
         composable<Players> {
             val fromSetup = nav.previousBackStackEntry?.destination?.hasRoute<Setup>() == true

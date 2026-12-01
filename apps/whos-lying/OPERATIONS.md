@@ -29,6 +29,7 @@ UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `play`, `how
 `confirm_vote`, `back_to_debate`, `exposing`, `eliminated`, `keep_playing`, `result_title`,
 `rounds_row`, `timer_row` (each opens a list: `rounds_option_<n>`, `timer_option_<seconds>`), `secret_role`, `secret_hint`, `time_up`, `rounds_left`, `see_winner`, `podium_title`, `new_match`,
 `drawing`, `canvas`, `ink_0..6`, `ink_wheel` (colour wheel: `color_wheel`, `color_brightness`, `color_use`), `players_full`, `undo`, `clear`, `share_drawing`, `play_again` (result → ranking), `next_round`, `rank_<player>`, `reset_scores`,
+`sample_round` (home, no group yet), `sample_badge`, `seasonal_pack`, `packs_new`, `pack_new_<id>`, `last_guess`,
 `guess_text`, `guess`, `reveal_all`, `play_again`, `home`, `new_pack`, `pack_name`, `pack_words`,
 `save_pack`, `back`.
 

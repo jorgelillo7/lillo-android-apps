@@ -89,6 +89,32 @@ voting SHALL be refused once someone has won, and ending a game early SHALL end 
 - *Verifies:* `anAllImpostorGameEndsWhenTheVotesLeaveOnePlayer`, `votingStopsAsSoonAsSomeoneWins`,
   `endingEarlyIsNotANoCiviliansGame`
 
+### Requirement: In Original, a voted-out impostor can steal the win by naming the word
+
+With the setting "Impostor's last guess" on (`GameSettings.impostorLastGuess`, off by default and
+read as off from settings saved before it existed), an impostor voted out in **Original** SHALL get
+one guess at the civilians' word before anything else is decided, as a journalist does: a right
+guess, ignoring case, accents and spaces, SHALL end the game as `ImpostorGuessed`, scoring
+`Scoring.INFILTRATOR_WIN` for the guesser alone; a wrong one SHALL leave them out and let the game
+go on, or give the civilians the win when they were the last impostor. No vote SHALL be taken while
+the guess is pending. Mysterious and Chaos SHALL ignore the setting. The rule SHALL survive the
+moves of a game and Android stopping the app mid-guess.
+
+Most groups already play this house rule; in the app it keeps the impostor in the game to the end.
+
+#### Scenario: the last guess
+- **WHEN** a civilian and then one of two impostors are voted out in Original with the last guess on **THEN** that impostor must guess, a vote is refused meanwhile, and " PLAYA " for "Playa" ends the game as `ImpostorGuessed` with 15 points for them alone, counted as a round
+- **WHEN** the only impostor is voted out and guesses wrong **THEN** the civilians win
+- **WHEN** the setting is off, or the game is Mysterious or Chaos with it on **THEN** a voted-out impostor gets no guess
+- **WHEN** a game with the rule is stored mid-game and an impostor then waits for the guess **THEN** the game reads back waiting and a right guess wins
+- **WHEN** the rule is played out over every combination of settings **THEN** each guess ends or continues the game consistently and scores only the guesser
+- **WHEN** the impostor names the word in the app **THEN** the outcome is `ImpostorGuessed` and only they score
+- *Verifies:* `aVotedOutImpostorWinsAloneByNamingTheWord`,
+  `aWrongLastGuessByTheOnlyImpostorHandsTheWinToTheCivilians`,
+  `theLastGuessIsOffByDefaultAndOnlyInOriginal`, `anImpostorWaitingForTheLastGuessComesBackWaiting`,
+  `everyCombinationDealsRightAndEveryGameEndsConsistently`, `anImpostorWhoNamesTheWordScoresAlone`,
+  `theNewSettingsReadBackAsWritten`
+
 ### Requirement: A match scores winners and counts only finished games
 
 Winners SHALL score `Scoring.CIVILIAN_WIN` = 5 (civilians) or `Scoring.INFILTRATOR_WIN` =
@@ -140,6 +166,7 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** two players try to start **THEN** it returns false and there is no game
 - **WHEN** four players start **THEN** the game has one impostor and the civilian word is stored in the recent words
 - **WHEN** three players reveal their cards and vote for the impostor in the app **THEN** the outcome is `CiviliansWin`
+- **WHEN** back is pressed on that result **THEN** setup shows, ready for the next game
 - **WHEN** Bea is renamed to "bea", then to " ANA " or a blank, then to " Beatriz " **THEN** the players are Ana, Beatriz and Carlos in their places; a civilian who scored and is renamed keeps the points under the new name
 - **WHEN** three players join, rounds are changed to 3, and six more join **THEN** three players get the recommended rounds and 3 minutes, and nine get 5 rounds and 9 minutes
 - **WHEN** setup is shown in Mysterious at the cap and in Chaos **THEN** the cap warning shows and "more impostors" is off, and Chaos shows the players but no impostor count
@@ -152,7 +179,7 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
   `belowTheCapThereIsNoWarning`,
   `addPlayerTrimsAndSkipsBlanksAndDuplicates`,
   `updateSettingsKeepsImpostorsWithinWhatThePlayersAllow`, `aGameNeedsEnoughPlayers`,
-  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`
+  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`, `backFromAResultIsSetup`
 
 ### Requirement: A match half played is continued or restarted from the home
 
@@ -162,15 +189,35 @@ scores back to zero and opens setup; otherwise it SHALL offer "Play". A Chaos ga
 points and use up no round, its result SHALL go straight to the next game, and the home SHALL
 show no leader or round for it. The reveal card SHALL show the role in Original and Chaos, the
 hint or "no word" for impostors, and only the word in Mysterious; results SHALL show an
-impostor's hint.
+impostor's hint, and on a tablet sideways the word, the hint and the impostors side by side, so none
+falls below the buttons.
 
 #### Scenario: home and Chaos
 - **WHEN** the home shows a group at round 4 of 10 **THEN** it offers Continue match and New match, not Play; a Chaos group shows Play and no leader
 - **WHEN** a game is won in the app and the home's Continue match is tapped **THEN** the next round's reveal opens with one round played; New match instead opens setup with no scores and no rounds
 - **WHEN** a Chaos game ends in the app **THEN** nobody scores and no round is used
 - **WHEN** each kind of card is shown **THEN** civilians and impostors of Original are told their role, a hint shows as "Your hint", a journalist is told, and a Mysterious card shows only the word
-- *Verifies:* `homeWithGroup`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
+- **WHEN** a result is shown on a 10" tablet sideways **THEN** its facts sit in one row and the impostor's name is on screen
+- *Verifies:* `homeWithGroup`, `resultTabletLandscape`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
   `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`
+
+### Requirement: A first-time host can try a sample round from the home
+
+While no group is saved, the home SHALL offer "Try a sample round": three made-up players
+(`SampleRound`), always the same Original deal with one hinted impostor, played on the real round
+screens (every card, one vote, who it was, who won) and then back to the home. Every step SHALL carry
+a "Sample round · nothing is saved" badge, and the round SHALL save nothing: no players, played
+words, scores or rounds, and no game in progress; it offers no report and no ranking.
+
+A group decides in the first minute whether the host can explain the game; a round they can watch
+explains it faster than the rules.
+
+#### Scenario: the sample round
+- **WHEN** a sample round is dealt in either language **THEN** it is the same Original game of three, with one impostor who has a hint and the food pack's first word, and any vote ends it
+- **WHEN** a host with no group taps "Try a sample round", reveals the three cards and votes **THEN** the result shows with the badge and no report, Continue goes back to the home, and the saved state still has no players, words, scores or rounds, and no game
+- **WHEN** the home has no group, and when the vote and result of a sample round are shown **THEN** the button and the badge are on screen, upright and sideways
+- *Verifies:* `aSampleRoundIsTheSameOriginalGameOfThreeWithOneHintedImpostor`, `anyVoteInTheSampleRoundEndsIt`,
+  `aSampleRoundPlaysThroughAndSavesNothing`, `sampleRoundVote`, `sampleRoundResultLandscape`
 
 ### Requirement: Settings are one tap away from the home
 

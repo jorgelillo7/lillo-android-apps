@@ -33,7 +33,7 @@ class PackShareTest {
     /** Every built-in pack, as large as packs get in practice, fits in the QR code. */
     @Test
     fun builtInPacksFitInAQrCode() {
-        val packs = WordPacks.builtIn("es") + WordPacks.builtIn("en")
+        val packs = listOf("es", "en").flatMap { WordPacks.builtIn(it) + SeasonalPacks.all(it).map { s -> s.pack } }
         packs.forEach { pack ->
             val link = PackShare.link(pack)
             assertTrue(link.length <= PackShare.QR_MAX_CHARS, "${pack.id}: ${link.length}")
