@@ -121,25 +121,39 @@ internal fun GameScene(
     // "Remove animations" on: no shake, no blinking kid, a steady warning.
     val flashes = animationsEnabled()
     Canvas(modifier.clipToBounds()) {
-        val floorPx = size.height * if (size.width > size.height) FLOOR_AT_WIDE else FLOOR_AT
-        val unit = max(size.width / MAX_VIEW_W, min(size.width / VIEW_W, floorPx * 0.9 / ACTION_H)).toFloat()
-        val view = size.width / unit
-        val cam = Camera(unit, world.distance - view * KID_AT, floorPx)
-
-        drawRect(k.background, size = size)
-        val (dx, dy) = if (flashes) shake(world) else 0f to 0f
-        translate(dx * unit, dy * unit) {
-            for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
-            drawUpstairs(k, cam, sprites)
-            drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
-            drawThings(world, cam, sprites)
-            drawGrandma(k, world, cam, sprites)
-            drawKid(k, world, cam, sprites, kidSkin, flashes)
-            drawSlippers(world, cam, sprites, skin)
-            drawEffects(k, world, cam, text, labels, sprites)
-        }
-        drawWarning(k, world, cam, sprites, skin, flashes)
+        drawScene(world, sprites, k, text, labels, skin, kidSkin, flashes)
     }
+}
+
+/** [GameScene]'s drawing, for anything that paints a moment of a run itself (the shared picture). */
+internal fun DrawScope.drawScene(
+    world: World,
+    sprites: GameSprites,
+    k: KitchenLook,
+    text: TextMeasurer,
+    labels: SceneLabels? = null,
+    skin: SlipperSkin = SlipperSkin.CLASSIC,
+    kidSkin: KidSkin = KidSkin.CLASSIC,
+    flashes: Boolean = true
+) {
+    val floorPx = size.height * if (size.width > size.height) FLOOR_AT_WIDE else FLOOR_AT
+    val unit = max(size.width / MAX_VIEW_W, min(size.width / VIEW_W, floorPx * 0.9 / ACTION_H)).toFloat()
+    val view = size.width / unit
+    val cam = Camera(unit, world.distance - view * KID_AT, floorPx)
+
+    drawRect(k.background, size = size)
+    val (dx, dy) = if (flashes) shake(world) else 0f to 0f
+    translate(dx * unit, dy * unit) {
+        for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
+        drawUpstairs(k, cam, sprites)
+        drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
+        drawThings(world, cam, sprites)
+        drawGrandma(k, world, cam, sprites)
+        drawKid(k, world, cam, sprites, kidSkin, flashes)
+        drawSlippers(world, cam, sprites, skin)
+        drawEffects(k, world, cam, text, labels, sprites)
+    }
+    drawWarning(k, world, cam, sprites, skin, flashes)
 }
 
 /** A short, fading shake after a hit, a stumble or the catch (world units). */

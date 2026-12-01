@@ -1,10 +1,13 @@
 package com.jorgelillo.slipper.ui
 
 import android.app.Application
+import android.content.Intent
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.core.content.IntentCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jorgelillo.core.designsystem.LilloTheme
@@ -22,7 +25,9 @@ import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** Small behaviours of the HUD and the result screen that a picture would not pin down. */
 @RunWith(AndroidJUnit4::class)
@@ -89,5 +94,42 @@ class HudAndVerdictTest {
     @Test
     fun theRunOfTheDayPlayedTodayIsNotMarked() {
         assertEquals(false, notPlayedMark(Saved(dailyDay = 20_000, dailyBest = 500)))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theRunOfTheDayResultSharesAPictureWithTheLink() {
+        val result = RunResult(
+            score = 1310,
+            previousBest = 100,
+            croquetas = 3,
+            nearMisses = 1,
+            daily = true,
+            unlocked = null,
+            croquetasToNext = null,
+            day = 20_000
+        )
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                GameOverScreen(
+                    result,
+                    com.jorgelillo.slipper.domain.SlipperSkin.CLASSIC,
+                    challenge = null,
+                    {},
+                    {},
+                    {},
+                    dailyMessage = { "beat me https://example.test" }
+                )
+            }
+        }
+        assertEquals(false, compose.onAllNodes(hasTestTag("challenge_friend")).fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithTag("share_daily").performClick()
+
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val chooser = Shadows.shadowOf(app).nextStartedActivity
+        val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals("image/png", send.type)
+        assertEquals("beat me https://example.test", send.getStringExtra(Intent.EXTRA_TEXT))
+        assertTrue(app.cacheDir.resolve("shared/run-of-the-day.png").length() > 0, "the picture is written")
     }
 }

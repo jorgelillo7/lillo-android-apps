@@ -35,7 +35,9 @@ import com.jorgelillo.slipper.ui.game.Hud
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.game.sceneLabels
 import com.jorgelillo.slipper.ui.home.HomeScreen
+import com.jorgelillo.slipper.ui.over.DailyCard
 import com.jorgelillo.slipper.ui.over.GameOverScreen
+import com.jorgelillo.slipper.ui.over.dailyCardTexts
 import com.jorgelillo.slipper.ui.over.RunResult
 import com.jorgelillo.slipper.ui.theme.KitchenDark
 import com.jorgelillo.slipper.ui.theme.KitchenLight
@@ -308,6 +310,34 @@ class SlipperScreensScreenshotTest {
         GameOverScreen(result(null, previousBest = 2000, daily = false), SlipperSkin.CLASSIC, challenge = 1310, {
         }, {}, {})
     }
+
+    private val daily = result(null, previousBest = 860, daily = true).copy(golden = 1, day = 20_000)
+
+    /** The run of the day's result: "Share the picture" instead of the challenge button. */
+    private fun dailyResult(name: String, dark: Boolean = true) = shot(name, dark) {
+        GameOverScreen(daily, SlipperSkin.CLASSIC, challenge = null, {}, {}, {})
+    }
+
+    /** The picture the run of the day shares: a fixed square, the same whichever way the phone is held. */
+    private fun dailyCard(name: String, dark: Boolean = true) = shot(name, dark) {
+        DailyCard(dailyCardTexts(daily, 20_000), rememberGameSprites(), SlipperSkin.CHECKED, KidSkin.PAJAMAS)
+    }
+
+    @Test fun dailyResultPortrait() = dailyResult("result_daily")
+
+    @Test fun dailyResultPortraitLight() = dailyResult("result_daily", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun dailyResultLandscape() = dailyResult("result_daily_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun dailyResultLandscapeLight() = dailyResult("result_daily_land", dark = false)
+
+    @Test fun dailyCardPortrait() = dailyCard("daily_card")
+
+    @Test fun dailyCardPortraitLight() = dailyCard("daily_card", dark = false)
 
     @Test fun powersPortrait() = powers("powers")
 

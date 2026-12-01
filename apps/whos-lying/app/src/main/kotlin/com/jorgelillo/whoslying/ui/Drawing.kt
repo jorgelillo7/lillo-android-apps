@@ -1,7 +1,6 @@
 package com.jorgelillo.whoslying.ui
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -14,8 +13,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
-import com.jorgelillo.core.platform.shareFile
-import com.jorgelillo.core.platform.sharedCacheFile
+import com.jorgelillo.core.platform.shareImage
 
 /** One finger stroke. Points are relative to the canvas (0..1) so it redraws at any size. */
 class DrawStroke(val color: Color) {
@@ -91,7 +89,5 @@ fun shareDrawing(context: Context, strokes: List<DrawStroke>, caption: String) {
             canvas.drawPath(path, paint)
         }
     }
-    val file = context.sharedCacheFile("drawing.png")
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    context.shareFile(file, "image/png", text = caption)
+    context.shareImage(bitmap, "drawing.png", text = caption)
 }

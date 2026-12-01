@@ -139,7 +139,8 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                     croquetasToNext = SlipperSkin.next(state.croquetas)?.let { it.unlockAt - state.croquetas },
                     golden = result.golden,
                     newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
-                    outfit = result.outfit?.let(KidSkin::valueOf)
+                    outfit = result.outfit?.let(KidSkin::valueOf),
+                    day = vm.today()
                 ),
                 skin = state.skin,
                 kidSkin = state.kidSkin,
@@ -151,6 +152,13 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 onChallengeFriend = {
                     val link = vm.challengeLink(result.seed, result.score)
                     context.shareText(resources.getString(R.string.share_challenge, formatScore(result.score), link))
+                },
+                dailyMessage = {
+                    resources.getString(
+                        R.string.share_daily,
+                        formatScore(result.score),
+                        vm.challengeLink(result.seed, result.score)
+                    )
                 },
                 onHome = { nav.popBackStack<Home>(inclusive = false) },
                 onWear = vm::chooseSkin,

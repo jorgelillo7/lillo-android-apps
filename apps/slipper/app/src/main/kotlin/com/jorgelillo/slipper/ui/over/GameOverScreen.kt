@@ -17,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.LilloBigButton
@@ -71,7 +73,9 @@ internal data class RunResult(
     /** The recipes this run added to the book. */
     val newRecipes: List<Recipe> = emptyList(),
     /** The kid's outfit this run unlocked. */
-    val outfit: KidSkin? = null
+    val outfit: KidSkin? = null,
+    /** The day it was played (epoch day), for the run of the day's picture. */
+    val day: Long? = null
 )
 
 /** The result: the score, a record or the challenge's verdict, what it unlocked, and the next run. */
@@ -87,8 +91,15 @@ internal fun GameOverScreen(
     onWear: (SlipperSkin) -> Unit = {},
     kidSkin: KidSkin = KidSkin.CLASSIC,
     /** Wear the outfit this run unlocked, right away. */
-    onWearOutfit: (KidSkin) -> Unit = {}
+    onWearOutfit: (KidSkin) -> Unit = {},
+    /** The text sent with the run of the day's picture (the score and the link to the same run). */
+    dailyMessage: () -> String = { "" }
 ) {
+    val sprites = rememberGameSprites()
+    val context = LocalContext.current
+    val look = Kitchen.look
+    val measurer = rememberTextMeasurer()
+    val cardTexts = result.day?.takeIf { result.daily }?.let { dailyCardTexts(result, it) }
     LilloPage(
         title = null,
         onBack = null,
@@ -96,12 +107,24 @@ internal fun GameOverScreen(
         readable = true,
         bottom = {
             LilloBigButton(stringResource(R.string.retry), onRetry, modifier = Modifier.testTag("retry"))
-            LilloSecondaryButton(
-                stringResource(R.string.challenge_friend),
-                onChallengeFriend,
-                Modifier.padding(top = 8.dp).testTag("challenge_friend"),
-                contentColor = Kitchen.Ink
-            )
+            if (cardTexts != null) {
+                // The run of the day: a picture of the result, with the link to the same run.
+                LilloSecondaryButton(
+                    stringResource(R.string.share_picture),
+                    {
+                        shareDailyCard(context, cardTexts, look, sprites, measurer, skin, kidSkin, dailyMessage())
+                    },
+                    Modifier.padding(top = 8.dp).testTag("share_daily"),
+                    contentColor = Kitchen.Ink
+                )
+            } else {
+                LilloSecondaryButton(
+                    stringResource(R.string.challenge_friend),
+                    onChallengeFriend,
+                    Modifier.padding(top = 8.dp).testTag("challenge_friend"),
+                    contentColor = Kitchen.Ink
+                )
+            }
             TextButton(onClick = onHome, modifier = Modifier.align(Alignment.CenterHorizontally).testTag("home")) {
                 Text(stringResource(R.string.home), color = Kitchen.Muted)
             }
@@ -114,7 +137,7 @@ internal fun GameOverScreen(
         ) {
             GameScene(
                 remember { CaughtWorld },
-                rememberGameSprites(),
+                sprites,
                 Modifier.fillMaxWidth(
                     if (isShortScreen()) 0.6f else 1f
                 ).aspectRatio(2.4f).clip(RoundedCornerShape(20.dp)),

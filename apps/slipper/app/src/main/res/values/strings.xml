@@ -102,4 +102,6 @@
     <string name="outfit_wear">Wear it now</string>
     <string name="challenge_tie">A tie with the challenge! 🤝</string>
     <string name="daily_not_played">Not played today</string>
+    <string name="share_picture">📸 Share the picture</string>
+    <string name="share_daily">Run of the day: %1$s points. The same run for everyone today: can you beat me? 🩴 %2$s</string>
 </resources>

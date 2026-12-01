@@ -22,7 +22,7 @@ English and Spanish.
 
 UI test tags: `play`, `daily`, `sound`, `about`, `best`, `skin_<classic|checked|flip_flop|bunny>`,
 `daily_not_played`, `challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
-`run_stats`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
+`run_stats`, `share_daily`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
 
 | Also | Command |
 |---|---|
