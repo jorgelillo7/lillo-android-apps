@@ -32,7 +32,7 @@ is written next to its raw copy so it can be redrawn alike. Pieces go to
 | Scenes (headers of the round's screens) | `art_home` (also the curtain), `art_debate`, `art_timeup`, `art_vote`, `art_expose`, `art_win_civilians`, `art_win_impostors`, `art_win_journalist`, `art_podium`, `art_packs_empty` | 512×512 |
 | Mode badges | `mode_original`, `mode_mysterious`, `mode_chaos` | 192×192 |
 | Pack tiles (built-in packs, by pack id; own packs keep their emoji) | `pack_<id>` × 21 | 256×256 |
-| App icon art | `icon` (launcher foreground, store icon) | 1024 raw |
+| App icon art | `icon` (the head), `icon_bubble` (its speech bubble), placed apart by `tools/generate_icon.py` | 1024 raw |
 
 ## Colours ("Sunset")
 

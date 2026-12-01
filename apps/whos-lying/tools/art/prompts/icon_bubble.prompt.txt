@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (magenta)
+ref: apps/whos-lying/tools/art/icon.png
+
+Polished glossy 3D cartoon illustration for a mobile party game app icon: one chunky glossy orange speech bubble, rounded, with a short tail at its lower left, a soft white glossy highlight on its upper left, three small white dots inside it. Match the rendering, lighting and finish of the reference image. Only the speech bubble: no character, no text, no letters, no frame, no circle behind it, centered, filling the frame.
