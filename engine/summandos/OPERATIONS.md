@@ -41,7 +41,7 @@ The scenery (`assets/props/props.glb`, 170 KB) is committed too: `tools/blender/
 the KayKit Medieval Hexagon Pack pieces it lists (CC0, pinned to a commit of the official
 repository, each file checked by SHA-256; `-- --pins` prints the checksums after the list
 changes), joins each prop into one object standing on the origin and exports them with the
-pack's 15 KB colour atlas. The dragon boss (`assets/bosses/Dragon.glb`, 245 KB, and its 1 KB grey atlas) is committed as well:
+pack's 15 KB colour atlas. The dragon boss (`assets/bosses/Dragon.glb`, 243 KB, and its 1 KB grey atlas) is committed as well:
 `tools/blender/boss.py` fetches Quaternius' Animated Monster Pack (CC0) from his upload on
 OpenGameArt, checks the zip by SHA-256, and turns its Dragon.fbx into the glb the game loads. The 2D art (`assets/art/`, `store/feature-art.png`) is drawn by
 `tools/art/illustrations.py` from the prompts in it; each prompt is also kept in
