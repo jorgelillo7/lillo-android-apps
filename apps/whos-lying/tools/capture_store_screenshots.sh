@@ -2,6 +2,10 @@
 # Captures the raw Play Store screenshots (store/raw/<locale>/) for every locale.
 # Needs a running emulator; scripts/capture_lib.sh installs the app and does the rest. The curtain
 # and the drawing are measured on their elements (bounds/in_box), so phones and tablets both work.
+# The gallery follows the file names: 01-reveal (the impostor's card), 02-modes (night look),
+# 03-vote, 04-result, 05-drawing, 06-podium (a three-round match the impostor wins by naming the
+# word), 07-packs, 08-home. A locale's old raws are deleted first: generate_store_assets.py needs a
+# headline for every file there.
 # Then run: .venv/bin/python apps/whos-lying/tools/generate_store_assets.py
 #
 # Usage: apps/whos-lying/tools/capture_store_screenshots.sh   (LOCALES="es-ES" for one)
@@ -34,26 +38,76 @@ peek() {
   sleep 1
 }
 
+# Lifts the curtain as high as it goes (85% of its box), so the whole card shows, portrait included.
+peek_full() {
+  local box x y
+  box="$(bounds tap_to_reveal)"
+  read -r x y <<<"$(in_box "$box" 500 950)"
+  "$ADB" shell input motionevent DOWN "$x" "$y"
+  for f in 800 650 500 350 200 60; do
+    read -r x y <<<"$(in_box "$box" 500 "$f")"
+    "$ADB" shell input motionevent MOVE "$x" "$y"
+  done
+  sleep 1
+  "$@"
+  "$ADB" shell input motionevent UP "$x" "$y"
+  sleep 1
+}
+
 # Empty when the player got no word (blind impostor, drawing mode).
 secret_word() { ui | grep -o 'text="[^"]*" resource-id="secret_word"' | sed 's/text="\([^"]*\)".*/\1/' || true; }
 
 # Every player looks at their card; WORDS[i] is what player i saw ("" if they got no word).
+# With "shoot", the impostor's card (Original: no word, the masked portrait) is shot whole.
 reveal_all() {
   local shoot="${1:-}"
   WORDS=()
   for i in "${!PLAYERS[@]}"; do
     sleep 1
-    if [ "$i" = 1 ] && [ -n "$shoot" ]; then
-      peek shot "$locale" 01-reveal
-      peek true
-    fi
     word=""
     capture() { word="$(secret_word)"; }
     peek capture
+    if [ -z "$word" ] && [ -n "$shoot" ]; then
+      peek_full shot "$locale" 01-reveal
+      shoot=""
+    fi
     WORDS+=("$word")
     tap hide 2
   done
 }
+
+# The civilians' word: the one more than one player saw.
+civilian_word() {
+  for w in "${WORDS[@]}"; do
+    same=0
+    for v in "${WORDS[@]}"; do [ "$v" = "$w" ] && same=$((same + 1)); done
+    [ -n "$w" ] && [ "$same" -gt 1 ] && { echo "$w"; return; }
+  done
+}
+
+# What `adb shell input text` can type: no accents (the guess ignores them anyway), %s for spaces.
+typable() {
+  python3 -c 'import sys, unicodedata; s = unicodedata.normalize("NFD", sys.argv[1]); print("".join(c for c in s if not unicodedata.combining(c)).replace(" ", "%s"))' "$1"
+}
+
+# Setup scrolls: bring <tag> into view (from the top), then tap it.
+tap_in_setup() {
+  swipe_down; swipe_down
+  for _ in 1 2 3 4 5; do on_screen "$1" && break; swipe_up 0.7 0.4; done
+  tap "$1" "${2:-1}"
+}
+
+# Debate, then vote the impostor out; leaves the exposing countdown running.
+vote_impostor() {
+  local after="${1:-}"
+  sleep 6
+  tap go_vote 2
+  tap "vote_$(impostor)" 1
+  [ -z "$after" ] || "$after"
+  tap confirm_vote 1
+  sleep 3.5
+}
+shot_vote() { shot "$locale" 03-vote; }
 
 # The player whose word differs from everyone else's (classic mode, one impostor).
 impostor() {
@@ -95,46 +149,65 @@ draw_house() {
 capture_start whos-lying com.jorgelillo.whoslying
 for locale in $CAPTURE_LOCALES; do
   names "$locale"
+  rm -f "$RAW/$locale"/*.png
   capture_open "$locale" 4
   tap welcome_ok 2   # first-launch welcome note
-  shot "$locale" 07-home
+  shot "$locale" 08-home   # no group yet: Play and the sample round
 
   tap play 2
   for name in "${PLAYERS[@]}"; do
     tap player_name 1; "$ADB" shell input text "$name"; "$ADB" shell input keyevent KEYCODE_ENTER; sleep 1
   done
   hide_keyboard
-  tap continue 2      # rounds and time follow the group: 5 players, 10 rounds, 5 min
-  swipe_up 0.74 0.2    # scroll setup down to the packs
-  tap choose_packs 2
-  shot "$locale" 06-packs
-  look dark; shot "$locale" 06b-night; look light   # the same menu in the night look
+  tap continue 2      # 5 players: 5 min of discussion
+
+  # The three modes on one sheet, in the night look (the menus' other look, once in the gallery).
+  look dark
+  tap modes_info 2
+  shot "$locale" 02-modes
+  back
+  look light
+
+  tap_in_setup rounds_row 2
+  tap rounds_option_3 2   # the shortest match: three games up to the podium
+  tap_in_setup choose_packs 2
+  shot "$locale" 07-packs
   # The games on the listing play everyday packs only: no brand or real person may show up as the word.
   tap clear_packs 1
   for pack in food places animals home jobs sports; do tap "pack_$pack" 1; done
   tap packs_done 2
 
-  # Original game: reveal, debate, vote the impostor out, result.
-  tap start 3
+  # Game 1, Original: the impostor's card, the vote, the result. Back from a result is setup.
+  tap_in_setup start 3
   reveal_all shoot
-  sleep 6
-  shot "$locale" 02-debate
-  tap go_vote 2
-  target="$(impostor)"
-  tap "vote_$target" 1
-  shot "$locale" 03-vote
-  tap confirm_vote 1
-  sleep 3.5                                         # "Exposed in 3, 2, 1…" then the result
+  vote_impostor shot_vote
   shot "$locale" 04-result
+  back
 
-  # Drawing mode.
-  tap home 2
-  tap home_new_match 2   # a match is half played now: a new one opens setup
-  tap drawing 1
-  tap start 3
+  # Game 2, drawing mode.
+  tap_in_setup drawing 1
+  tap_in_setup start 3
   reveal_all
   sleep 6
   draw_house
   sleep 1
   shot "$locale" 05-drawing
+  tap go_vote 2
+  tap "vote_$(impostor)" 1
+  tap confirm_vote 1
+  sleep 3.5
+  back
+
+  # Game 3: drawing off, the impostor's last guess on; voted out, they name the word and win the
+  # match alone (15 points against 10 at most), so the podium has one winner.
+  tap_in_setup drawing 1
+  tap_in_setup last_guess 1
+  tap_in_setup start 3
+  reveal_all
+  vote_impostor
+  type_in guess_text "$(typable "$(civilian_word)")" hide
+  tap guess 3
+  tap see_winner 3
+  sleep 2
+  shot "$locale" 06-podium
 done
