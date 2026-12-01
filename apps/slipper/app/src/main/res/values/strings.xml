@@ -101,4 +101,5 @@
     <string name="outfit_wearing">Wearing it: you will see it next run</string>
     <string name="outfit_wear">Wear it now</string>
     <string name="challenge_tie">A tie with the challenge! 🤝</string>
+    <string name="daily_not_played">Not played today</string>
 </resources>

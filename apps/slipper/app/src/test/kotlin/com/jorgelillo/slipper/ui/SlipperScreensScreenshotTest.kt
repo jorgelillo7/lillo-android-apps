@@ -76,6 +76,23 @@ class SlipperScreensScreenshotTest {
         HomeScreen(saved, today = 20_000, challenge = 980, {}, {}, {}, {}, {}, {}, challengeSameRun = false)
     }
 
+    /** A first launch: nothing unlocked, and the run of the day not played today. */
+    private fun firstHome(name: String, dark: Boolean = true) = shot(name, dark) {
+        HomeScreen(Saved(), today = 20_000, challenge = null, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test fun firstHomePortrait() = firstHome("home_first")
+
+    @Test fun firstHomePortraitLight() = firstHome("home_first", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstHomeLandscape() = firstHome("home_first_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstHomeLandscapeLight() = firstHome("home_first_land", dark = false)
+
     /** The first frame of a run: the kitchen, the HUD and the tap hint. */
     private fun run(name: String, dark: Boolean = true) = shot(name, dark) {
         GameScreen(seed = 1, target = null, daily = false, skin = SlipperSkin.CLASSIC, muted = true, sounds = null) {}

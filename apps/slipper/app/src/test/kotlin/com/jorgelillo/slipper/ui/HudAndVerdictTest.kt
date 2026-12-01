@@ -9,9 +9,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.game.Hud
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
+import com.jorgelillo.slipper.ui.home.HomeScreen
 import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
 import com.jorgelillo.slipper.ui.theme.KitchenLight
@@ -70,5 +72,22 @@ class HudAndVerdictTest {
         }
         val tie = ApplicationProvider.getApplicationContext<Application>().getString(R.string.challenge_tie)
         compose.onNodeWithTag("verdict").assertTextEquals(tie)
+    }
+
+    private fun notPlayedMark(saved: Saved): Boolean {
+        compose.setContent {
+            LilloTheme(KitchenLight) { HomeScreen(saved, today = 20_000, challenge = null, {}, {}, {}, {}, {}, {}) }
+        }
+        return compose.onAllNodes(hasTestTag("daily_not_played")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun theRunOfTheDayIsMarkedUntilPlayedToday() {
+        assertTrue(notPlayedMark(Saved(dailyDay = 19_999, dailyBest = 500)), "played yesterday: marked")
+    }
+
+    @Test
+    fun theRunOfTheDayPlayedTodayIsNotMarked() {
+        assertEquals(false, notPlayedMark(Saved(dailyDay = 20_000, dailyBest = 500)))
     }
 }

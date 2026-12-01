@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -136,14 +137,7 @@ internal fun HomeScreen(
         },
         bottom = {
             LilloBigButton(stringResource(R.string.play), onPlay, modifier = Modifier.testTag("play"))
-            val best = saved.dailyBest(today)
-            LilloSecondaryButton(
-                "📅 " + stringResource(R.string.daily) +
-                    if (best > 0) " · " + stringResource(R.string.daily_best, formatScore(best)) else "",
-                onDaily,
-                Modifier.padding(top = 8.dp).testTag("daily"),
-                contentColor = Kitchen.Ink
-            )
+            DailyButton(saved, today, onDaily)
         }
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -230,6 +224,36 @@ internal fun HomeScreen(
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+}
+
+/**
+ * The run of the day, with today's best once played; until then a "not played today" tag on its
+ * corner, in words and a shape, not a coloured dot alone.
+ */
+@Composable
+private fun DailyButton(saved: Saved, today: Long, onDaily: () -> Unit) = Box(Modifier.padding(top = 8.dp)) {
+    val best = saved.dailyBest(today)
+    LilloSecondaryButton(
+        "📅 " + stringResource(R.string.daily) +
+            if (best > 0) " · " + stringResource(R.string.daily_best, formatScore(best)) else "",
+        onDaily,
+        Modifier.padding(top = 6.dp).testTag("daily"),
+        contentColor = Kitchen.Ink
+    )
+    if (saved.dailyDay != today) {
+        Text(
+            stringResource(R.string.daily_not_played),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Black,
+            color = Kitchen.Raised,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 12.dp)
+                .background(Kitchen.Shout, RoundedCornerShape(10.dp))
+                .padding(horizontal = 8.dp, vertical = 2.dp)
+                .testTag("daily_not_played")
+        )
     }
 }
 

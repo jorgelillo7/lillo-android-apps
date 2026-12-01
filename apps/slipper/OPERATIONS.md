@@ -21,7 +21,7 @@ English and Spanish.
 | Edit the pixel art | `app/src/main/assets/sprites.txt` |
 
 UI test tags: `play`, `daily`, `sound`, `about`, `best`, `skin_<classic|checked|flip_flop|bunny>`,
-`challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
+`daily_not_played`, `challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
 `run_stats`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
 
 | Also | Command |
