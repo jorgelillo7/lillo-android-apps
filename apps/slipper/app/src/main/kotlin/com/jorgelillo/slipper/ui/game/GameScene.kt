@@ -399,7 +399,13 @@ private fun DrawScope.drawKid(
         cam.y(w.kid.y),
         pixelX,
         pixelY,
-        alpha = if (!faded) 1f else if (flashes) 0.35f else 0.6f
+        alpha = if (!faded) {
+            1f
+        } else if (flashes) {
+            0.35f
+        } else {
+            0.6f
+        }
     )
     if (w.skates > 0) {
         val s = sprites["skates"]

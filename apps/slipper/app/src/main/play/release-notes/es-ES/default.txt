@@ -1,5 +1,7 @@
-Nuevos potenciadores 🩴
-- Táper: unos segundos comes las croquetas de alrededor sin enfadar a la abuela
-- Mando de la tele: la abuela se sienta a ver el culebrón y no lanza nada
-- Las croquetas de oro desbloquean 12 recetas en el Recetario y ropa para el peque
-- La abuela se calma mientras corres sin tropezar
+Más grande y más claro 🩴
+- En vertical, el peque y la abuela se ven más grandes, y la pared de arriba tiene sus cuadros
+- Comparte el reto del día como imagen, con el enlace a la misma carrera
+- El reto del día avisa si hoy no lo has jugado
+- La primera partida enseña las dos chanclas, y cada potenciador dice qué hace
+- Tablets: la escena a un lado, chanclas y ropa al otro
+- Potenciadores y aviso de chancla sin depender del color; sin destellos con animaciones desactivadas

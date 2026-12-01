@@ -37,8 +37,8 @@ import com.jorgelillo.slipper.ui.game.sceneLabels
 import com.jorgelillo.slipper.ui.home.HomeScreen
 import com.jorgelillo.slipper.ui.over.DailyCard
 import com.jorgelillo.slipper.ui.over.GameOverScreen
-import com.jorgelillo.slipper.ui.over.dailyCardTexts
 import com.jorgelillo.slipper.ui.over.RunResult
+import com.jorgelillo.slipper.ui.over.dailyCardTexts
 import com.jorgelillo.slipper.ui.theme.KitchenDark
 import com.jorgelillo.slipper.ui.theme.KitchenLight
 import org.junit.Rule

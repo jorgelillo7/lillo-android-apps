@@ -135,7 +135,7 @@ internal fun GameScreen(
     lesson: Boolean = false,
     /** Power-ups not yet explained: the first one picked up gets a line saying what it does. */
     tips: Set<PowerKind> = emptySet(),
-    onPowerSeen: (PowerKind) -> Unit = {},
+    onExplainPower: (PowerKind) -> Unit = {},
     /** The store screenshots' demo: [Demo.input] plays, standing still at each of [Demo.STOPS] until a tap. */
     pilot: Boolean = false,
     onCatch: (World) -> Unit
@@ -148,7 +148,7 @@ internal fun GameScreen(
     var tip by remember(seed) { mutableStateOf(run.tip) }
     var held by remember(seed) { mutableStateOf(run.held) }
     val unexplained by rememberUpdatedState(tips)
-    val seen by rememberUpdatedState(onPowerSeen)
+    val seen by rememberUpdatedState(onExplainPower)
     var paused by remember(seed) { mutableStateOf(run.paused) }
     val caught by rememberUpdatedState(onCatch)
     val quiet by rememberUpdatedState(muted)

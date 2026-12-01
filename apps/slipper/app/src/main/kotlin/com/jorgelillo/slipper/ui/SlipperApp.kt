@@ -121,7 +121,7 @@ internal fun SlipperApp(
                 sounds = sounds,
                 lesson = run.lesson,
                 tips = if (demo) emptySet() else PowerKind.entries.toSet() - state.powersSeen,
-                onPowerSeen = vm::markPowerSeen,
+                onExplainPower = vm::markPowerSeen,
                 pilot = demo
             ) { world ->
                 val previousBest = if (run.daily) state.dailyBest(vm.today()) else state.best

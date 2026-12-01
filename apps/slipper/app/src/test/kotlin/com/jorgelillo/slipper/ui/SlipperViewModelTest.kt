@@ -183,7 +183,12 @@ class SlipperViewModelTest {
             vm.markPowerSeen(PowerKind.TUPPER)
             assertEquals(setOf(PowerKind.TUPPER), awaitMatching { it.powersSeen.isNotEmpty() }.powersSeen)
             vm.markPowerSeen(PowerKind.SKATES)
-            assertEquals(setOf(PowerKind.TUPPER, PowerKind.SKATES), awaitMatching { it.powersSeen.size == 2 }.powersSeen)
+            assertEquals(
+                setOf(PowerKind.TUPPER, PowerKind.SKATES),
+                awaitMatching {
+                    it.powersSeen.size == 2
+                }.powersSeen
+            )
         }
     }
 }

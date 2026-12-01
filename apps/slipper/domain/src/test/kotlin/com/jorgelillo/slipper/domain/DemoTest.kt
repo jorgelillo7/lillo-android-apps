@@ -16,7 +16,10 @@ class DemoTest {
         while (!w.over && w.time < Demo.PILOT_UNTIL + 60) {
             val next = Engine.step(w, Demo.input(w))
             if (next.time < Demo.PILOT_UNTIL) {
-                val bad = next.events.filter { it.at > w.time && (it.kind == EventKind.HIT || it.kind == EventKind.STUMBLE) }
+                val bad = next.events.filter {
+                    it.at > w.time &&
+                        (it.kind == EventKind.HIT || it.kind == EventKind.STUMBLE)
+                }
                 assertTrue(bad.isEmpty(), "seed $seed: ${bad.firstOrNull()?.kind} at ${next.time}")
             }
             w = next
