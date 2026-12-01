@@ -141,5 +141,9 @@ both sound and music at once; music pauses with the app.
 
 ## Icon
 
-A teal squad in front of a calculator on the sunset sky (`tools/generate_icon.py`); checked at
-48–144 px on light and dark wallpapers, round mask and monochrome before every release.
+A cheering crossbowman of the squad, teal hood up, beside a big glossy golden plus, on the sunset
+sky with soft rays: the subject is drawn by Gemini in the key art's style
+(`tools/art/illustrations.py icon-art`, kept as `store/icon-art.png`) and laid out by
+`tools/generate_icon.py`; the monochrome layer is its silhouette with the dark lines cut out.
+Checked at 48–144 px on light and dark wallpapers, round and squircle masks and monochrome
+(`scripts/engine_icon_preview.py`) before every release.
