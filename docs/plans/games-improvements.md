@@ -1,5 +1,7 @@
 # Games: improvements after the December 2026 listing audit
 
+**Status (2026-12-02): done.** Shipped as summandos 1.3, league-cards 2.0.7, slipper 1.7 and whos-lying 1.14 (PRs #298–#301), each listing recaptured. Decided against: whos-lying avatars (players stay initials), an invented league-cards roster and an English league-cards UI (`docs/decisions.md`). Kept for the reasoning behind each change.
+
 From an audit of slipper 1.6, whos-lying 1.12, league-cards 2.0.6 and summandos 1.2 (2026-12-01). The listing fixes it found are in PR #289 and the Summandos 1.2 release; what follows is for later sessions, ranked per game by impact on players and on store conversion.
 
 

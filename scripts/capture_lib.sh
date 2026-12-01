@@ -74,5 +74,5 @@ capture_finish() {
   look light
   "$ROOT/scripts/emulator.sh" demo off
   if [ -n "${CAPTURE_DATE_SET:-}" ]; then "$ROOT/scripts/emulator.sh" date auto; fi
-  echo "Raw screenshots in $RAW. Check them before generating the store graphics."
+  echo "Raw screenshots in $RAW. Check them before generating the store graphics; status bars at a glance: .venv/bin/python scripts/status_bar_sheet.py $APP"
 }
