@@ -19,6 +19,9 @@ uniform float neck = 1.0;
 uniform float fade = 0.08;
 // How strongly the edges facing away from the camera light up.
 uniform float rim = 0.35;
+// How much of the painted colour shines by itself, whatever the light (a warm team under a cold
+// night light keeps its hue).
+uniform float glow = 0.0;
 varying float height;
 void vertex() {
 	height = VERTEX.y;
@@ -32,6 +35,7 @@ void fragment() {
 	vec3 colour = mix(painted, own, keep);
 	float tone = step(0.7, own.r) * step(0.45, own.g) * step(own.b + 0.12, own.r) * step(own.g, own.r);
 	ALBEDO = mix(colour, own, tone * skin);
+	EMISSION = ALBEDO * glow;
 	ROUGHNESS = 0.7;
 	RIM = rim;
 	RIM_TINT = 0.5;

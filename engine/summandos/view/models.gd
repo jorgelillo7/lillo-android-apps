@@ -67,10 +67,10 @@ static func outline_width() -> float:
 
 
 ## One character from `file` playing `animation` in a loop, `height` tall, painted `colour`;
-## `facing_us` turns it to look down -z; `outline` draws a dark rim round it. Null when the model
-## is not there.
+## `facing_us` turns it to look down -z; `outline` draws a dark rim round it; `glow` is how much
+## of its colour shines whatever the light. Null when the model is not there.
 static func character(file: String, animation: String, height: float, colour: Color, facing_us := false,
-		spares: Array = [], outline := Color(0, 0, 0, 0)) -> Node3D:
+		spares: Array = [], outline := Color(0, 0, 0, 0), glow := 0.0) -> Node3D:
 	var packed := scene(available(file))
 	if packed == null:
 		return null
@@ -84,6 +84,7 @@ static func character(file: String, animation: String, height: float, colour: Co
 	for part in body.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh:
 			part.material_override = team(part.mesh, colour, outline, 1.0, SKINNED.has(file))
+			(part.material_override as ShaderMaterial).set_shader_parameter("glow", glow)
 	var player: AnimationPlayer = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for clip in player.get_animation_list():
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR

@@ -8,7 +8,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | | Sunset (default) | Night (menu toggle) |
 |---|---|---|
 | Sky | `#FF8F6B` → `#FFD3A8` | `#070A1A` → `#26305E` |
-| Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490` |
+| Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490`; any squad colour shines a little (`squad_glow`) so the blue night light does not turn orange brown |
 | Enemies | purple `#7B3FD1` | neon pink `#FF3D8B` |
 | Boss | `#9B2FD1`, belly `#F2A6E0` | `#E11D74`, belly `#FFB3D1` |
 | Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
@@ -17,7 +17,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
 | Gate signs: grows / shrinks / grown-up | `#0E8A82` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
 | River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
-| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#1E2858`, props tinted `#6D78B8` |
+| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#3A4C96`, lip `#24306A`, props tinted `#8490CC` |
 | Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |
 
 Squad against enemies is teal against purple: told apart with red–green colour blindness, and

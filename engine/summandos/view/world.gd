@@ -73,7 +73,7 @@ const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
 const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 ## How far beside the count a blow's "−N" rises, in metres.
-const BLOW_ASIDE := 2.1
+const BLOW_ASIDE := 1.9
 
 var palette: Dictionary
 var texts: Dictionary
@@ -217,13 +217,15 @@ func _build() -> void:
 		tint.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
 		tint.set_shader_parameter("neck", FIGURE_HEIGHT * SQUAD_NECK)
 		tint.set_shader_parameter("rim", SQUAD_RIM)
+		tint.set_shader_parameter("glow", palette.squad_glow)
 		tint.set_shader_parameter("fade", SQUAD_FADE)
 		(tint.next_pass as ShaderMaterial).set_shader_parameter("width", SummandosModels.outline_width() * SQUAD_OUTLINE / SummandosModels.OUTLINE_WIDTH)
 		soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, tint)
 		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW))
 		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), CROWD_DETAIL)
 		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
-		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline)
+		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
+			palette.squad_glow)
 		leader_player = leader.get_meta("player")
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
