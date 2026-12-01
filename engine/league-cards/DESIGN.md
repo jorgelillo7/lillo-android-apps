@@ -100,8 +100,8 @@ the round's line at the top sits on a dark pill.
 ## Type
 Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are in
 `lillo_core/fonts/`, shared with Summandos. One scale, in `view/ui.gd`, sized for the 720-unit
-base the phone draws at about 1.5 px a unit; nothing goes under secondary text (checked at
-1080x2424 and 720x1280):
+base the phone draws at about 1.5 px a unit; no reading text goes under secondary text (checked
+at 1080x2424 and 720x1280):
 
 | Use | Font | Size |
 |---|---|---|
@@ -110,7 +110,7 @@ base the phone draws at about 1.5 px a unit; nothing goes under secondary text (
 | Names on plates, money, the division | Luckiest Guy | 28 |
 | Small titles (tags, chips, the plates' type counts, card ribbons and badges) | Luckiest Guy | 20 |
 | Text | Fredoka | 24 |
-| Secondary text, the smallest anywhere (card subtitles, plate lines) | Fredoka | 21 |
+| Secondary text, the smallest reading text (card subtitles, plate lines) | Fredoka | 21 |
 | Buttons | Fredoka | 20, the main one 30 |
 
 ## Screens

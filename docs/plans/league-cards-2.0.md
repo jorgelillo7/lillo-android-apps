@@ -424,8 +424,8 @@ takes the seat as its fourth argument):
 | Always buys out | 40% (2%) | 28% (0%) | 18% (13%) | 15% (13%) |
 
 - **Buyouts are a joke, not the way up.** A careful player who never pays a clause wins within
-  1–3 points of one who does in every division, and always buying out wins no more than careful
-  play. Champions is reached by shopping well; no number was changed.
+  1–3 points of one who does in every division, and always buying out is within noise of careful
+  play at 200 runs a row (about ±3 points). Champions is reached by shopping well; no number was changed.
 - Primera is the steepest step for everyone (the richer rivals start there), as designed.
 - `matchups.gd` at 20/30/45 M: DEF beat FWD 100%, FWD beat WNG 70–92%, WNG beat DEF 64–80% from
   30 M (at 20 M four cheaper defenders still beat three wingers, 88%). One type alone still loses

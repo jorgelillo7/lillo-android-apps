@@ -153,7 +153,8 @@ func _home() -> void:
 		hero.texture = load(art)
 		hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hero.custom_minimum_size = Vector2(0, 300)
+		# Shorter on a tablet upright, where the 720-unit width leaves the least height.
+		hero.custom_minimum_size = Vector2(0, clampf(get_viewport().get_visible_rect().size.y - 1000.0, 140.0, 300.0))
 		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(hero)
 		LilloFx.pop_in(hero)
@@ -382,6 +383,8 @@ static func _spotlight(target: Control) -> void:
 	var frame := Control.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Over the neighbouring cards, which are drawn after it.
+	frame.z_index = 1
 	for ring in [[14.0, Palette.INK, 6], [9.0, Palette.GOLD, 8]]:
 		var edge := Panel.new()
 		var style := StyleBoxFlat.new()
@@ -710,7 +713,7 @@ func _build_shop() -> void:
 	else:
 		var tip := _tip(_coach_text(coach))
 		var skip := UI.button("SALTAR\nTUTORIAL", Palette.SECONDARY, func() -> void:
-			p["tutorial_done"] = true
+			Progress.skip_tutorial(p)
 			_save()
 			_build_shop(), UI.TEXT_S, 60)
 		tip.get_child(0).add_child(skip)

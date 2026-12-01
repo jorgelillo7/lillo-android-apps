@@ -77,3 +77,9 @@ static func week_codes(p: Dictionary, week: int) -> Dictionary:
 ## official run not played yet.
 static func jornada_is_new(p: Dictionary, week: int) -> bool:
 	return p["tutorial_done"] and not played_jornada(p, week, p["identity"])
+
+
+## Skipping the first shop's walk-through counts as the tutorial done: it does not come back, and
+## the jornada opens.
+static func skip_tutorial(p: Dictionary) -> void:
+	p["tutorial_done"] = true

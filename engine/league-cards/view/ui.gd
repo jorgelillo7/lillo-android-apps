@@ -8,7 +8,8 @@ const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.t
 const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 
 ## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
-## TEXT_S is the floor: smaller letters turn to mush on a phone, where the 720 base is 1.5 px.
+## TEXT_S is the floor for reading text: smaller Fredoka turns to mush on a phone, where a unit
+## of the 720 base is about 1.5 px.
 const TITLE_XL := 64
 const TITLE_L := 44
 const TITLE_M := 28

@@ -121,3 +121,12 @@ func test_only_this_weeks_codes_reach_the_home() -> void:
 	Progress.add_jornada_code(p, 202649, "fabio", "x")
 	assert_eq(Progress.week_codes(p, 202649), {"fabio": "x"})
 	assert_eq(Progress.week_codes(p, 202650), {})
+
+
+func test_skipping_the_walk_through_is_kept_and_opens_the_jornada() -> void:
+	var p := Progress.fresh()
+	p["identity"] = "javi"
+	Progress.skip_tutorial(p)
+	var again := Progress.fresh().merged(JSON.parse_string(JSON.stringify(p)), true)
+	assert_true(again["tutorial_done"])
+	assert_true(Progress.jornada_is_new(again, 202649))
