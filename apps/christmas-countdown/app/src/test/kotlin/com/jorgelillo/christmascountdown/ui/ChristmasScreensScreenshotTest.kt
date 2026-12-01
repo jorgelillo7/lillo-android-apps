@@ -50,6 +50,12 @@ class ChristmasScreensScreenshotTest {
         )
     }
 
+    private val christmasDay = ZonedDateTime.of(2026, 12, 25, 9, 0, 0, 0, ZoneId.of("Europe/Madrid"))
+
+    private fun christmasDay(name: String, dark: Boolean = true) = shot(name, dark) {
+        CountdownScreen(CountdownUiState(ChristmasCountdown.stateAt(christmasDay)), onSleepsModeChange = {})
+    }
+
     private fun advent(name: String, dark: Boolean = true) = shot(name, dark) {
         val state = AdventUiState(
             unlockedDoors = AdventCalendar.unlockedDoors(december18),
@@ -88,6 +94,13 @@ class ChristmasScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land", fontScale = 2f)
     fun countdownLandscapeLargestFont() = countdown("countdown_landscape_large_font", dark = false)
+
+    @Test
+    fun christmasDayPortrait() = christmasDay("christmas_day")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun christmasDayLandscapeLight() = christmasDay("christmas_day_landscape", dark = false)
 
     @Test
     fun adventPortrait() = advent("advent")
