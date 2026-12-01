@@ -13,6 +13,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Boss | `#9B2FD1`, belly `#F2A6E0` | `#E11D74`, belly `#FFB3D1` |
 | Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
 | Hurt (soldiers a boss's blow eats) | red `#FF3B30` | `#FF5C5C` |
+| Gain (the count after a gate that grows the squad; a loss flashes Hurt) | green `#7CFF6B` | `#9CFF57` |
 | Outline | `#3A1C0E` | `#000000` |
 | Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
 | Gate signs: grows / shrinks / grown-up | `#0C807A` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
@@ -70,7 +71,14 @@ Godot's own font.
 
 The chase camera films a small squad from lower and nearer, so five soldiers fill the frame as
 hundreds do, and glides back to its full height as the squad grows (full from 60 soldiers;
-`SummandosWorld.CLOSE_RIG`). A boss fight's camera is worked out from the full rig.
+`SummandosWorld.CLOSE_RIG`), upright only: sideways the full rig already fills the short screen.
+A boss fight's camera is worked out from the full rig. Far gate signs grow to 1.9 times and rise
+1.6 m upright, so the next row reads over the one in front on a small phone; sideways they keep
+1.6 times and 1 m, clear of the HUD.
+
+The first play of Recruit level 1 shows a hint in the sky under the HUD (sideways, over the left
+bank): a line of text over a fingertip sliding towards the better gate, then towards the first
+wave's lane (`SummandosHint`, `SummandosTutorial`).
 
 The track is a wooden bridge over a river: a deck with a rail on posts each side and stone
 pillars in the water, grassy banks beyond with KayKit Medieval Hexagon props (trees, rocks, flags,
