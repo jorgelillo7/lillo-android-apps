@@ -217,12 +217,19 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 		child.queue_free()
 	for child in result_cheer.get_children():
 		child.queue_free()
-	# A short screen (a phone on its side) has no room for him above the buttons.
+	# A short screen (a phone on its side) has no room for him above the card.
 	if won and get_viewport().get_visible_rect().size.y >= 800.0:
 		var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
 			SummandosModels.ARCHER_SPARES, palette.outline)
 		if archer:
-			result_cheer.add_child(LilloModelStage.new(archer, 1.0, Vector2i(180, 170), 0.3))
+			# Standing on the card's top edge, so the card keeps its size and its buttons their place.
+			var stage := LilloModelStage.new(archer, 1.0, Vector2i(180, 170), 0.3)
+			stage.set_anchors_preset(Control.PRESET_CENTER_TOP)
+			stage.offset_left = -90
+			stage.offset_right = 90
+			stage.offset_top = -200
+			stage.offset_bottom = -30
+			result_cheer.add_child(stage)
 	if won and stars > 0:
 		var row := LilloStars.new(stars, 30.0, palette.weapon)
 		result_stars.add_child(row)
@@ -738,7 +745,8 @@ func _bar(size: Vector2, colour: Color) -> ProgressBar:
 func _build_result() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
-	result_cheer = CenterContainer.new()
+	result_cheer = Control.new()
+	result_cheer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(result_cheer)
 	result_heading = LilloTheme.title("", 24)
 	result_heading.add_theme_color_override("font_color", palette.weapon)
