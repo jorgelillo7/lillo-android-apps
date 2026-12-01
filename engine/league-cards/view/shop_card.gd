@@ -31,7 +31,7 @@ static func build(info: Dictionary, picture: Control) -> Button:
 	face.material.set_shader_parameter("foil", 1.0 if info.get("foil", false) else 0.0)
 	_inset(face, EDGE, EDGE, -EDGE, -LIP)
 	button.add_child(face)
-	var plate_h := 50.0 if wide else 74.0
+	var plate_h := 50.0 if wide else 88.0
 	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_inset(picture, EDGE, EDGE + (2.0 if wide else 14.0), -EDGE, -LIP - plate_h)
 	button.add_child(picture)
@@ -55,7 +55,7 @@ static func build(info: Dictionary, picture: Control) -> Button:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(UI.label(info["title"], true, UI.TITLE_S if wide else UI.TITLE_M - 4, Color.WHITE, true, false))
-	words.add_child(UI.label(info["subtitle"], false, UI.TEXT_S - 3, Color.WHITE, true, true))
+	words.add_child(UI.label(info["subtitle"], false, UI.TEXT_S, Color.WHITE, true, true))
 	plate.add_child(words)
 	button.add_child(plate)
 	button.add_child(_coin("%d M" % info["cost"]))
@@ -145,7 +145,7 @@ static func _badge(text: String, fill: Color) -> Control:
 	# A long word (PROMESA) would run over the price: it sits a row lower.
 	badge.offset_top = EDGE + (40.0 if text.length() > 3 else 2.0)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(UI.label(text, true, UI.TITLE_S + 4 if text.length() <= 2 else UI.TITLE_S - 4, Palette.GOLD, true, false))
+	badge.add_child(UI.label(text, true, UI.TITLE_S + 4 if text.length() <= 2 else UI.TITLE_S, Palette.GOLD, true, false))
 	return badge
 
 
@@ -167,6 +167,6 @@ static func _ribbon(text: String, colour: Color, up: float) -> Control:
 	ribbon.offset_top = -LIP - up - 26
 	ribbon.offset_bottom = -LIP - up
 	ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var words := UI.label(text, true, UI.TITLE_S - 4, Color.WHITE if colour != Palette.GOLD else Palette.INK, colour != Palette.GOLD, false)
+	var words := UI.label(text, true, UI.TITLE_S, Color.WHITE if colour != Palette.GOLD else Palette.INK, colour != Palette.GOLD, false)
 	ribbon.add_child(words)
 	return ribbon

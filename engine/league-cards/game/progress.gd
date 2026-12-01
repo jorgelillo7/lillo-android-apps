@@ -66,3 +66,20 @@ static func add_jornada_code(p: Dictionary, week: int, seat: String, code: Strin
 	if p["jornada"]["week"] != week:
 		p["jornada"] = {"week": week, "codes": {}}
 	p["jornada"]["codes"][seat] = code
+
+
+## This week's codes by seat; {} when the stored table is an older week's.
+static func week_codes(p: Dictionary, week: int) -> Dictionary:
+	return p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
+
+
+## Whether the home flags this week's jornada as new: open (after the first tournament) and its
+## official run not played yet.
+static func jornada_is_new(p: Dictionary, week: int) -> bool:
+	return p["tutorial_done"] and not played_jornada(p, week, p["identity"])
+
+
+## Skipping the first shop's walk-through counts as the tutorial done: it does not come back, and
+## the jornada opens.
+static func skip_tutorial(p: Dictionary) -> void:
+	p["tutorial_done"] = true

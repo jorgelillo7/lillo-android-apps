@@ -27,7 +27,7 @@ LOCALES = {
             "03-draw": ("Repesca y final del llanto:", "el que más pierde, llora"),
             "04-who": ("Tu liga, con su cara", "cada mánager con su poder"),
             "05-home": ("De Tercera a Champions", "la dificultad se adapta sola"),
-            "06-clash": ("Cada equipo, sus colores", "y cada mánager, su poder"),
+            "06-clash": ("Cada equipo, sus colores", "y cada mánager, su cara"),
         },
     },
     "en-US": {
@@ -39,7 +39,7 @@ LOCALES = {
             "03-draw": ("A repechage and a crying final:", "whoever loses most, weeps"),
             "04-who": ("Your league, with faces", "each manager with a power"),
             "05-home": ("From Tercera to Champions", "it gets harder as you win"),
-            "06-clash": ("Every team in its colours", "every manager with a power"),
+            "06-clash": ("Every team in its colours", "every manager with a face"),
         },
     },
 }

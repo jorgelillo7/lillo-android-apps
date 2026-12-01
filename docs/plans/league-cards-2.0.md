@@ -410,6 +410,28 @@ takes the seat as its fourth argument):
   players; lillogafe's injury lasted the whole duel; Lucen's cup was fixed per duel and helped
   his rivals more than him.
 
+**Champions without buying out (2.0.7).** The 2.0.3–2.0.5 fixes kept correcting buyouts, so
+`balance.gd` gained two players that never pay a clause (`normal sin cláusulas`,
+`listo sin cláusulas`: the same shop rule with `clause_rate` 0). Champion rate (Gran Llorón rate),
+200 tournaments a row, El Invitado's seat:
+
+| Strategy | Tercera | Segunda | Primera | Champions |
+|---|---|---|---|---|
+| Normal | 37% (2%) | 28% (1%) | 13% (13%) | 11% (16%) |
+| Normal, no buyouts | 35% (2%) | 26% (3%) | 9% (15%) | 11% (18%) |
+| Careful | 41% (0%) | 34% (1%) | 16% (8%) | 17% (9%) |
+| Careful, no buyouts | 39% (1%) | 34% (1%) | 13% (8%) | 16% (9%) |
+| Always buys out | 40% (2%) | 28% (0%) | 18% (13%) | 15% (13%) |
+
+- **Buyouts are a joke, not the way up.** A careful player who never pays a clause wins within
+  1–3 points of one who does in every division, and always buying out is within noise of careful
+  play at 200 runs a row (about ±3 points). Champions is reached by shopping well; no number was changed.
+- Primera is the steepest step for everyone (the richer rivals start there), as designed.
+- `matchups.gd` at 20/30/45 M: DEF beat FWD 100%, FWD beat WNG 70–92%, WNG beat DEF 64–80% from
+  30 M (at 20 M four cheaper defenders still beat three wingers, 88%). One type alone still loses
+  whole tournaments (only defenders 2% in Tercera, only forwards 7%, only wingers 21%), so the
+  hard DEF > FWD edge does not decide the game; mixing pays.
+
 **Why the numbers moved from the first prototype:**
 - The XI became fútbol 7, so a choice weighs.
 - Basic units became unlimited, because the shared pool ran dry by the semis.

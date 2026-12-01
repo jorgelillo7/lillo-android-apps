@@ -8,12 +8,14 @@ const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.t
 const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 
 ## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
+## TEXT_S is the floor for reading text: smaller Fredoka turns to mush on a phone, where a unit
+## of the 720 base is about 1.5 px.
 const TITLE_XL := 64
 const TITLE_L := 44
 const TITLE_M := 28
 const TITLE_S := 20
 const TEXT := 24
-const TEXT_S := 19
+const TEXT_S := 21
 const BUTTON := 20
 const CARD_OPACITY := 0.94
 const BUTTON_MAIN := 30
@@ -22,7 +24,7 @@ const TYPE_NAME := {C.DEF: "DEFENSA", C.FWD: "DELANTERO", C.WNG: "EXTREMO", C.GK
 const TYPE_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
 const TYPE_PLURAL := {C.DEF: "defensas", C.FWD: "delanteros", C.WNG: "extremos", C.GK: "porteros"}
 const TYPE_ROLE := {C.DEF: "frena\na los DEL", C.FWD: "arrolla\na los EXT", C.WNG: "desborda\na los DEF", C.GK: "se levanta\nuna vez"}
-## The same, short enough for one line on a shop card.
+## The same for a shop card: two short lines at most.
 const CARD_ROLE := {C.DEF: "frena a DEL", C.FWD: "arrolla a EXT", C.WNG: "desborda a DEF", C.GK: "se levanta 1 vez"}
 const ABILITY_NAME := {C.DEF: "aguanta 4 golpes", C.FWD: "arrolla a 3", C.WNG: "tira dos veces", C.GK: "se levanta 2 veces"}
 

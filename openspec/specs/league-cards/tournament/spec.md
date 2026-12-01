@@ -113,15 +113,25 @@ tournament's seed, so one more reroll changes neither the bracket nor the battle
 ### Requirement: The first tournament teaches by playing, and the tips are true
 
 A player's first tournament SHALL put them against LlorosFabio (ManuPodcast when the player is
-Fabio), who SHALL not shop before the first asalto. The CONTRA tag and the reporter's tip SHALL
+Fabio), who SHALL not shop before the first asalto. Its first shop SHALL deal a pair and a single
+of the type that answers the rival's biggest one and SHALL walk the player through it one control
+at a time: buy the pair, buy the single (three alike fuse), then go to the arena; a step whose card
+is gone or too dear SHALL give way to the next, and the walk-through SHALL end with that shop. The
+player MAY skip it, and the skip SHALL be kept as the tutorial being done. The CONTRA tag and the reporter's tip SHALL
 name the answer to the rival's single biggest type only when the type that beats that answer is
 under 40% of the rival's squad; a tie SHALL give no tip.
 
 #### Scenario: onboarding and tips
 - **WHEN** the tutorial tournament starts **THEN** the rival is Fabio, leaning on forwards so there is a type to counter, and still has its starting money after the first shop opens
+- **WHEN** the first shop opens **THEN** the walk-through points at the defenders' pair, then at one more defender, which fuses the three, then at the arena, and it is gone in the next shop
+- **WHEN** the player rerolls the first shop away and cannot pay for another defender **THEN** the walk-through points at the arena
+- **WHEN** the player skips the walk-through **THEN** the saved progress has the tutorial done and the jornada opens
 - **WHEN** the rival has 4 forwards, 1 defender, 1 winger **THEN** the tip is defenders; with 3 forwards and 3 wingers there is none; with 4 forwards and 3 wingers there is none
 - *Verifies:* `test_the_tutorial_puts_you_against_fabio_who_does_not_shop_first`,
   `test_the_tutorial_rival_has_a_type_to_counter`,
+  `test_the_first_shop_walks_through_buy_fuse_and_arena`,
+  `test_the_walk_through_gives_way_when_its_card_is_gone`,
+  `test_skipping_the_walk_through_is_kept_and_opens_the_jornada`,
   `test_the_counter_tip_answers_the_biggest_type_only_when_it_is_safe`
 
 ### Requirement: The chronicle, the share and the weekly jornada

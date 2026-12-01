@@ -41,9 +41,15 @@ scripts/engine-shot.sh --store engine/league-cards out/home.png 1.5 -- --me=fabi
 scripts/engine-shot.sh --store engine/league-cards out/who.png 1.5 -- --screen=who
 scripts/engine-shot.sh --store engine/league-cards out/shop.png 3.2 -- --demo --seed=6 --me=fabio
 scripts/engine-shot.sh --store engine/league-cards out/fight.png 6 -- --demo --seed=6 --me=fabio
+scripts/engine-shot.sh --store --progress engine/league-cards/tools/samples/veteran.cfg engine/league-cards out/coach.png 1.5 -- --screen=tutorial --steps=1
 ```
 - `--demo` makes the player's side shop and play by itself, so a time picks a moment.
 - `--seed` fixes the tournament and `--level` fixes the division.
+- `--screen=tutorial` opens the first tournament's first shop with its walk-through; `--steps=N`
+  takes N of its steps (0 the pair, 1 the fusion, 2 the arena).
+- Screens that read the save (home, the jornada) take `--progress tools/samples/<file>.cfg`, so a
+  shot never depends on the Mac's own save. `tools/sample_jornada.gd` writes one with this week's codes in
+  (`scripts/godot.sh --headless --path engine/league-cards --script res://tools/sample_jornada.gd -- /tmp/j.cfg`).
 
 ## Sounds
 ```bash
@@ -71,7 +77,8 @@ scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/
 scripts/emulator.sh start
 engine/league-cards/tools/smoke_test.sh          # exports the release APK, plays it, PASSED/FAILED
 ```
-- It installs clean, picks Rubén, opens a tournament and plays two asaltos; it fails on a crash, the
+- It installs clean, picks Rubén, opens a tournament (the first, so its shop shows the walk-through;
+  ¡A LA ARENA! stays where it was and can always be tapped) and plays two asaltos; it fails on a crash, the
   process gone or any error Godot logs. Taps go by screen position (1080x2424, Pixel_9_API_37):
   when a screen moves, update them from its screenshots in `build/smoke-test/league-cards/`.
 

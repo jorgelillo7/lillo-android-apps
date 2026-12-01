@@ -254,7 +254,62 @@ func _shops(which: Callable) -> Dictionary:
 
 func _draw_player_shop() -> Array:
 	var size := C.SHOP_SIZE - 1 if rival_id() == "manu" else C.SHOP_SIZE
-	return Market.draw_shop(pool, stream(["shop", round, managers[me]["asaltos"], rerolls]), size)
+	var drawn := Market.draw_shop(pool, stream(["shop", round, managers[me]["asaltos"], rerolls]), size)
+	if not coaching() or rerolls > 0:
+		return drawn
+	# The lesson's shop: a pair and a single of the counter type, which fuse when both are bought.
+	var lesson := lesson_type()
+	var others := []
+	for attempt in 6:
+		for card in drawn:
+			if others.size() < size - 2 and (card["star"] != "" or card["type"] != lesson) and not others.has(card):
+				others.append(card)
+		drawn = Market.draw_shop(pool, stream(["shop", "lesson", attempt]), size)
+	others.insert(mini(1, others.size()), {"type": lesson, "star": "", "kind": C.PAIR})
+	others.insert(mini(3, others.size()), {"type": lesson, "star": "", "kind": C.SINGLE})
+	return others
+
+
+## Whether this is the shop the first tournament walks through: its first asalto.
+func coaching() -> bool:
+	return tutorial and round == 0 and managers[me]["asaltos"] == 0 and player_active()
+
+
+## The type the first shop teaches: the answer to the rival's biggest type (defenders against
+## Fabio's forwards).
+func lesson_type() -> String:
+	var answer := Market.counter_for(Market.counts(managers[rival_id()]["squad"]))
+	return answer if answer != "" else C.DEF
+
+
+## The walk-through's step in the first shop, one control each: "buy" (the lesson's pair),
+## "fuse" (one more of its type, for three alike) and "arena". {step, index}, where index is the
+## shop card to tap or -1 for the arena button; {} outside the first shop. A step that cannot be
+## taken (the card is gone or too dear) gives way to the next.
+func coach_step() -> Dictionary:
+	if not coaching():
+		return {}
+	var lesson := lesson_type()
+	var m: Dictionary = managers[me]
+	var bought: Array = m["squad"].filter(func(u): return u["star"] == "" and u["type"] == lesson and u["level"] >= 1)
+	if bought.is_empty():
+		var pair := _lesson_card(lesson, func(card): return Market.kind(card) == C.PAIR)
+		if pair >= 0:
+			return {"step": "buy", "index": pair}
+	if not bought.any(func(u): return u["level"] >= 2):
+		var fuse := _lesson_card(lesson, func(card): return bought.size() + Market.adds(card) >= 3)
+		if fuse >= 0:
+			return {"step": "fuse" if not bought.is_empty() else "buy", "index": fuse}
+	return {"step": "arena", "index": -1}
+
+
+## The first affordable basic card of `type` in the shop that `fits`, or -1.
+func _lesson_card(type: String, fits: Callable) -> int:
+	for i in shop.size():
+		var card: Dictionary = shop[i]
+		if card["star"] == "" and card["type"] == type and Market.price(card) <= managers[me]["money"] and fits.call(card):
+			return i
+	return -1
 
 
 func reroll_cost() -> int:

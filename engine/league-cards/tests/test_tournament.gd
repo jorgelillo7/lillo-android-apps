@@ -169,3 +169,30 @@ func test_each_week_has_an_odd_rule_and_a_week_without_keepers_deals_none() -> v
 func test_fabio_as_gran_lloron_does_not_cede_the_title_to_himself() -> void:
 	assert_false(C.ending_text("gran_lloron", "fabio").contains("LlorosFabio"))
 	assert_true(C.ending_text("gran_lloron", "javi").contains("LlorosFabio"))
+
+
+func test_the_first_shop_walks_through_buy_fuse_and_arena() -> void:
+	var t := T.new(9, 1, "manu", true)
+	t.open_asalto()
+	assert_eq(t.lesson_type(), C.DEF)
+	var step := t.coach_step()
+	assert_eq(step["step"], "buy")
+	assert_eq(Market.kind(t.shop[step["index"]]), C.PAIR)
+	assert_eq(t.shop[step["index"]]["type"], C.DEF)
+	assert_false(t.buy(step["index"]).is_empty())
+	step = t.coach_step()
+	assert_eq(step["step"], "fuse")
+	assert_false(t.buy(step["index"])["fused"].is_empty())
+	assert_eq(t.coach_step(), {"step": "arena", "index": -1})
+	t.fight()
+	t.open_asalto()
+	assert_eq(t.coach_step(), {})
+
+
+func test_the_walk_through_gives_way_when_its_card_is_gone() -> void:
+	var t := T.new(9, 1, "manu", true)
+	t.open_asalto()
+	t.managers["manu"]["money"] = C.REROLL
+	t.reroll()
+	assert_eq(t.coach_step()["step"], "arena")
+	assert_eq(T.new(9, 1, "manu").coach_step(), {})

@@ -99,22 +99,26 @@ the round's line at the top sits on a dark pill.
 
 ## Type
 Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are in
-`lillo_core/fonts/`, shared with Summandos. One scale, in `view/ui.gd`:
+`lillo_core/fonts/`, shared with Summandos. One scale, in `view/ui.gd`, sized for the 720-unit
+base the phone draws at about 1.5 px a unit; no reading text goes under secondary text (checked
+at 1080x2424 and 720x1280):
 
 | Use | Font | Size |
 |---|---|---|
 | Screen titles (EL GRAN LLORÓN, ¡VICTORIA!) | Luckiest Guy | 64 |
 | Round names, results | Luckiest Guy | 44 |
 | Names on plates, money, the division | Luckiest Guy | 28 |
-| Small titles (tags, chips) | Luckiest Guy | 20 |
+| Small titles (tags, chips, the plates' type counts, card ribbons and badges) | Luckiest Guy | 20 |
 | Text | Fredoka | 24 |
-| Secondary text | Fredoka | 19 |
+| Secondary text, the smallest reading text (card subtitles, plate lines) | Fredoka | 21 |
 | Buttons | Fredoka | 20, the main one 30 |
 
 ## Screens
 - **Home:** division, titles, Grandes Llorones, finals won against each friend, and the nemesis
-  ("Fabio te ha eliminado 3 veces. Revancha."). Buttons: Torneo, the week's Jornada, the jornada's
-  table, and changing manager.
+  ("Fabio te ha eliminado 3 veces. Revancha."). Buttons: Torneo, the week's Jornada (a gold
+  JORNADA NUEVA tag while this week's official run is unplayed), the jornada's table (with how many
+  codes are in, and a gold line under the Jornada with the leader and the bottom of the week), and
+  changing manager.
 - **¿Quién eres?:** the seven managers plus Invitado, each in its colour with its power's name.
   Home shows your power whole (good and bad side).
 - **The draw:** the round's duels with yours first, the rival's house, TOC and rule, its power, Rubén's
@@ -127,7 +131,10 @@ Luckiest Guy for titles and numbers, Fredoka for text meant to be read. Both are
   - five cards, tagged CONTRA and ¡FUSIÓN!;
   - Caja, Vender, Renovar and ¡A la arena!;
   - the triangle.
-- **The fight:** ×2, Saltar, the momentum bar, and banners for clausulazos, injuries, the veda and
+  - on the first tournament's first asalto, a walk-through in the reporter's place, one control
+    at a time behind a pulsing gold frame (the others dimmed): the defenders' pair, one more
+    defender to fuse, then ¡A la arena!; SALTAR TUTORIAL ends it for good.
+- **The fight:** the plates cut to face, name and hearts; ×2, ¡VAMOS!, Saltar, the momentum bar, and banners for clausulazos, injuries, the veda and
   what each seat's power did that asalto.
 - **Duel over:** a victory, a trip to the repesca or a trip to the final del llanto, with the
   rival's real line.

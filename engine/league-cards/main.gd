@@ -2,7 +2,8 @@ extends Control
 ## El Gran Llorón: home, who you are, the draw, a shop before every asalto, the clash replayed from
 ## the arena's event log, the repesca, the chronicle for the group and the weekly jornada.
 ## Options after `--`: --me=<seat>, --seed=N, --level=N, --demo (the player's side shops and plays
-## by itself, for screenshots), --screen=home|who|jornada.
+## by itself, for screenshots), --screen=home|who|jornada|help|tutorial (the first tournament's
+## first shop; --steps=N follows N steps of its walk-through).
 
 const C := preload("res://game/catalog.gd")
 const Market := preload("res://game/market.gd")
@@ -30,6 +31,7 @@ var jornada := false
 var demo := false
 var forced_seed := -1
 var forced_level := -1
+var coach_steps := 0
 var arena: ArenaView
 var hud: Control
 var top: Control
@@ -57,6 +59,8 @@ func _ready() -> void:
 			forced_level = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--screen="):
 			screen = arg.get_slice("=", 1)
+		elif arg.begins_with("--steps="):
+			coach_steps = int(arg.get_slice("=", 1))
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
 	# Soft: the whole mix 6 dB down (the league found the first sounds too much).
@@ -78,6 +82,8 @@ func _ready() -> void:
 		_jornada_table()
 	elif screen == "help":
 		_help()
+	elif screen == "tutorial":
+		_first_shop()
 	elif demo:
 		if p["identity"] == "":
 			p["identity"] = C.GUEST
@@ -107,7 +113,7 @@ func _import_copied_codes() -> void:
 	if DisplayServer.clipboard_has():
 		text += "\n" + DisplayServer.clipboard_get()
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
-	var known: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
+	var known := Progress.week_codes(p, week)
 	var names := []
 	for code in Chronicle.find_codes(text):
 		var d := Chronicle.decode(code)
@@ -147,7 +153,8 @@ func _home() -> void:
 		hero.texture = load(art)
 		hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hero.custom_minimum_size = Vector2(0, 300)
+		# Shorter on a tablet upright, where the 720-unit width leaves the least height.
+		hero.custom_minimum_size = Vector2(0, clampf(get_viewport().get_visible_rect().size.y - 1000.0, 140.0, 300.0))
 		hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(hero)
 		LilloFx.pop_in(hero)
@@ -173,10 +180,17 @@ func _home() -> void:
 	var jornada_text := "JORNADA %d · %s" % [week % 100, event["name"]] if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
 	if not p["tutorial_done"]:
 		jornada_text = "JORNADA %d · se abre tras tu primer torneo" % (week % 100)
-	column.add_child(UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"]))
+	var play := UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"])
+	column.add_child(play)
+	if Progress.jornada_is_new(p, week):
+		play.add_child(_new_badge("JORNADA NUEVA"))
+	var rows := Chronicle.table(Progress.week_codes(p, week))
+	if not rows.is_empty():
+		column.add_child(_results_line(rows))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var table := UI.button("TABLA DE LA JORNADA", Palette.SECONDARY, _jornada_table, UI.BUTTON, 70)
+	var table := UI.button("TABLA DE LA JORNADA" + (" · %d" % rows.size() if not rows.is_empty() else ""),
+		Palette.SECONDARY, _jornada_table, UI.BUTTON, 70)
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(table)
 	var who := UI.button("CAMBIAR MANAGER", Palette.SECONDARY, _pick_identity, UI.BUTTON, 70)
@@ -188,6 +202,31 @@ func _home() -> void:
 	column.add_child(row)
 	column.add_child(sound)
 	column.add_child(UI.label("versión %s" % ProjectSettings.get_setting("application/config/version"), false, UI.TEXT_S, Palette.MUTED))
+
+
+## A gold tag over the top-right corner of a button, pulsing gently: something new behind it.
+static func _new_badge(text: String) -> Control:
+	var badge := PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", LilloTheme.box(Palette.GOLD, Palette.GOLD.darkened(0.4), false, 12))
+	badge.anchor_left = 1
+	badge.anchor_right = 1
+	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	badge.offset_right = -10
+	badge.offset_top = -16
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(UI.label(" %s " % text, true, UI.TITLE_S, Palette.INK, false, false))
+	var pulse := badge.create_tween().set_loops()
+	pulse.tween_property(badge, "modulate:a", 0.7, 0.7)
+	pulse.tween_property(badge, "modulate:a", 1.0, 0.7)
+	return badge
+
+
+## This week's results from the codes in (`rows`, best first) as one line: who leads and who is
+## at the bottom, and how many are in.
+func _results_line(rows: Array) -> Control:
+	var ends := [rows[0]] if rows.size() == 1 else [rows[0], rows[-1]]
+	var parts := ends.map(func(row): return "%s %s" % [C.real(row["seat"])["name"], Chronicle.RESULT_NAME[row["result"]].to_lower()])
+	return UI.label("Esta jornada (%d): %s" % [rows.size(), " · ".join(parts)], false, UI.TEXT_S, Palette.GOLD)
 
 
 func _pick_identity() -> void:
@@ -207,7 +246,7 @@ func _pick_identity() -> void:
 		var b := UI.button(text, Palette.fill(id), func() -> void:
 			p["identity"] = id
 			_save()
-			_home(), 19, 112)
+			_home(), UI.TEXT_S, 112)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var face := "res://assets/avatars/%s.png" % id
 		if ResourceLoader.exists(face):
@@ -224,8 +263,7 @@ func _jornada_table() -> void:
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
 	var column := UI.card(hud, 160)
 	column.add_child(UI.label("JORNADA %d" % (week % 100), true, UI.TITLE_XL, Palette.GOLD))
-	var codes: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
-	var rows := Chronicle.table(codes)
+	var rows := Chronicle.table(Progress.week_codes(p, week))
 	if rows.is_empty():
 		column.add_child(UI.label("Aún no hay resultados. Juega la jornada y pega aquí los códigos que manden tus amigos al grupo.", false, UI.TEXT, Color.WHITE))
 	for row in rows:
@@ -306,6 +344,66 @@ func _draw_ceremony() -> void:
 		await get_tree().create_timer(1.2).timeout
 		if is_instance_valid(column):
 			go.call()
+
+
+## The first tournament's first shop straight away, `coach_steps` of its walk-through taken.
+func _first_shop() -> void:
+	if p["identity"] == "":
+		p["identity"] = "ruben"
+	p["tutorial_done"] = false
+	_start(false)
+	_clear()
+	await _open_asalto()
+	for k in coach_steps:
+		var step := t.coach_step()
+		if step.get("index", -1) >= 0:
+			_buy(step["index"])
+
+
+## Whether the first shop's walk-through shows: the first tournament, until the player skips it.
+func _coaching() -> bool:
+	return not demo and not p["tutorial_done"] and t.coaching()
+
+
+## The walk-through's line for `step` (Tournament.coach_step), numbered.
+func _coach_text(step: Dictionary) -> String:
+	var rival: String = t.info(t.rival_id())["name"]
+	var lesson := t.lesson_type()
+	match step["step"]:
+		"buy":
+			return "1/3 · Ficha la pareja de %s: le ganan a lo que más lleva %s." % [UI.TYPE_PLURAL[lesson], rival]
+		"fuse":
+			return "2/3 · Ficha un %s más: tres iguales se fusionan en uno de nivel 2, mucho más fuerte." % UI.TYPE_NAME[lesson].to_lower()
+	return "3/3 · ¡A la arena! Tu equipo juega solo; pulsa ¡VAMOS! una vez para darle un empujón."
+
+
+## A gold frame with a dark rim pulsing round `target`, the one control the walk-through points
+## at; the rim keeps it seen on the orange button and the cream cards alike.
+static func _spotlight(target: Control) -> void:
+	var frame := Control.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Over the neighbouring cards, which are drawn after it.
+	frame.z_index = 1
+	for ring in [[14.0, Palette.INK, 6], [9.0, Palette.GOLD, 8]]:
+		var edge := Panel.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0)
+		style.border_color = ring[1]
+		style.set_border_width_all(ring[2])
+		style.set_corner_radius_all(24)
+		edge.add_theme_stylebox_override("panel", style)
+		edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		edge.offset_left = -ring[0]
+		edge.offset_top = -ring[0]
+		edge.offset_right = ring[0]
+		edge.offset_bottom = ring[0]
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(edge)
+	target.add_child(frame)
+	var pulse := frame.create_tween().set_loops()
+	pulse.tween_property(frame, "modulate:a", 0.55, 0.5)
+	pulse.tween_property(frame, "modulate:a", 1.0, 0.5)
 
 
 ## Whether buying `card` gives the squad a synergy it lacks (a promesa counts once grown).
@@ -501,8 +599,9 @@ static func _arrivals(before: Array, after: Array) -> Array:
 
 
 ## The two plates; `hearts`, when given, shows those instead of the duel's (the asalto on screen
-## has not been settled for the eye yet).
-func _build_top(hearts := []) -> void:
+## has not been settled for the eye yet). `fight` cuts them to face, name and hearts, so the
+## pitch keeps the room while the ball flies.
+func _build_top(hearts := [], fight := false) -> void:
 	if top:
 		top.queue_free()
 	var d := t.player_duel()
@@ -519,7 +618,7 @@ func _build_top(hearts := []) -> void:
 	plates.add_theme_constant_override("separation", 8)
 	top.add_child(plates)
 	var shown: Array = hearts if not hearts.is_empty() else d["hearts"]
-	plates.add_child(_plate(t.info(t.me), t.me, shown[me], t.managers[t.me]["squad"], "Caja · %d M" % t.managers[t.me]["money"]))
+	plates.add_child(_plate(t.info(t.me), t.me, shown[me], t.managers[t.me]["squad"], "Caja · %d M" % t.managers[t.me]["money"], fight))
 	var vs := UI.label("VS", true, UI.TITLE_L, Palette.GOLD)
 	vs.autowrap_mode = TextServer.AUTOWRAP_OFF
 	vs.custom_minimum_size = Vector2(78, 0)
@@ -527,7 +626,7 @@ func _build_top(hearts := []) -> void:
 	plates.add_child(vs)
 	var info := t.info(rival)
 	plates.add_child(_plate(info, rival, shown[1 - me], t.managers[rival]["squad"],
-		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"]))
+		C.TOC[info["toc"]]["name"] + " · %d M" % t.managers[rival]["money"], fight))
 	var stage := "FIN DEL DUELO" if d["winner"] != "" else "ASALTO %d" % (d["asalto"] + 1)
 	# On a dark pill: it sits over the stands.
 	var stage_line := PanelContainer.new()
@@ -538,7 +637,7 @@ func _build_top(hearts := []) -> void:
 
 
 ## A seat's plate: its dark tone behind white text, its home kit as the lip.
-func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String) -> Control:
+func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String, fight := false) -> Control:
 	var plate := PanelContainer.new()
 	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plate.add_theme_stylebox_override("panel", LilloTheme.box(Palette.fill(id), Palette.KITS[id]["home"], false, 22))
@@ -556,13 +655,13 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	# One line beside the face: a size down so the longest nickname still fits half the screen.
 	var name := UI.label(info["name"], true, UI.TITLE_M - 4 if avatar else UI.TITLE_M, Color.WHITE, true, avatar == null)
 	face.add_child(name)
-	# One line each, so both plates stand as tall: the house, then the habit (or the cash).
-	var house := UI.label(info["house"], false, UI.TEXT_S, Color.WHITE, true, false)
-	house.clip_text = true
-	house.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	column.add_child(house)
-	column.add_child(UI.label(toc, false, UI.TEXT_S, Palette.MUTED, true, false))
-	column.add_child(UI.label("★ " + C.power(id)["name"], false, UI.TEXT_S, Palette.GOLD))
+	if not fight:
+		# One line each, so both plates stand as tall: the house, then the habit (or the cash).
+		for line in [[info["house"], Color.WHITE], [toc, Palette.MUTED], ["★ " + C.power(id)["name"], Palette.GOLD]]:
+			var l := UI.label(line[0], false, UI.TEXT_S, line[1], true, false)
+			l.clip_text = true
+			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			column.add_child(l)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
@@ -573,6 +672,8 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 			heart.full = i < hearts
 			heart.custom_minimum_size = Vector2(36, 32)
 		row.add_child(heart)
+	if fight:
+		return plate
 	var shape := Market.counts(squad)
 	var chips := HBoxContainer.new()
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -580,7 +681,7 @@ func _plate(info: Dictionary, id: String, hearts: int, squad: Array, toc: String
 	for type in [C.DEF, C.FWD, C.WNG]:
 		var chip := PanelContainer.new()
 		chip.add_theme_stylebox_override("panel", LilloTheme.box(Palette.TYPE[type], Palette.TYPE[type].darkened(0.4), false, 8))
-		chip.add_child(UI.label(" %d %s " % [shape[type], UI.TYPE_SHORT[type]], false, UI.TEXT_S, Color.WHITE, true, false))
+		chip.add_child(UI.label(" %d %s " % [shape[type], UI.TYPE_SHORT[type]], true, UI.TITLE_S, Color.WHITE, true, false))
 		chips.add_child(chip)
 	column.add_child(chips)
 	return plate
@@ -606,7 +707,17 @@ func _build_shop() -> void:
 	box.add_theme_constant_override("separation", 8)
 	hud.add_child(box)
 	panel = box
-	box.add_child(_tip(_tip_text(rival_id, answer)))
+	var coach := t.coach_step() if _coaching() else {}
+	if coach.is_empty():
+		box.add_child(_tip(_tip_text(rival_id, answer)))
+	else:
+		var tip := _tip(_coach_text(coach))
+		var skip := UI.button("SALTAR\nTUTORIAL", Palette.SECONDARY, func() -> void:
+			Progress.skip_tutorial(p)
+			_save()
+			_build_shop(), UI.TEXT_S, 60)
+		tip.get_child(0).add_child(skip)
+		box.add_child(tip)
 	var stars := HFlowContainer.new()
 	stars.alignment = FlowContainer.ALIGNMENT_CENTER
 	stars.add_theme_constant_override("h_separation", 8)
@@ -616,7 +727,7 @@ func _build_shop() -> void:
 			stars.add_child(UI.button("BLINDAR %s · %d M\ncláusula %d" % [u["star"], C.SHIELD_COST, u["clause"]],
 				Palette.SECONDARY, func() -> void:
 					t.shield(i)
-					_build_shop(), 18, 64, me["money"] >= C.SHIELD_COST))
+					_build_shop(), UI.TEXT_S, 64, me["money"] >= C.SHIELD_COST))
 	for i in rival["squad"].size():
 		var u: Dictionary = rival["squad"][i]
 		if u["star"] != "" and not rival.has("ghost") and not u.get("injured", false):
@@ -630,13 +741,19 @@ func _build_shop() -> void:
 					await _banner("¡CLAUSULAZO!", "Te llevas a %s%s\n%s" % [name,
 						"" if got["injured"] or got["fired"] else DEBUT_LINE, C.LINES["reporter"]["buyout"][0]], Palette.DANGER, 2.2)
 					await _jinx_banner(name, got)
-				_build_shop(), 18, 64, me["money"] >= u["clause"]))
+				_build_shop(), UI.TEXT_S, 64, me["money"] >= u["clause"]))
 	if stars.get_child_count() > 0:
 		box.add_child(stars)
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 6)
 	for i in t.shop.size():
-		cards.add_child(_card(t.shop[i], i, me, answer))
+		var card := _card(t.shop[i], i, me, answer)
+		if not coach.is_empty():
+			if coach["index"] == i:
+				_spotlight(card)
+			elif not card.disabled:
+				card.modulate = Color(0.62, 0.62, 0.68)
+		cards.add_child(card)
 	box.add_child(cards)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
@@ -660,6 +777,8 @@ func _build_shop() -> void:
 	var go := LilloTheme.button("¡A LA ARENA!", _fight, UI.BUTTON_MAIN, 80)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(go)
+	if coach.get("step", "") == "arena":
+		_spotlight(go)
 	box.add_child(actions)
 	var legend := HBoxContainer.new()
 	legend.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -675,7 +794,7 @@ func _build_shop() -> void:
 	box.add_child(legend)
 
 
-func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Control:
+func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Button:
 	var type: String = card["type"]
 	var cost := Market.price(card)
 	var star: bool = card["star"] != ""
@@ -719,18 +838,23 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 	picture.custom_minimum_size = Vector2.ZERO
 	var button := ShopCard.build({"fill": fill, "title": title, "subtitle": subtitle, "cost": cost, "badge": badge,
 		"ribbons": ribbons, "foil": star, "enabled": affordable, "wide": wide}, picture)
-	button.pressed.connect(func() -> void:
-		var before: Array = me["squad"].duplicate(true)
-		var result := t.buy(index)
-		if result.is_empty():
-			return
-		audio.play("fusion" if not result["fused"].is_empty() else "buy")
-		_show_lines(before)
-		_build_top()
-		if not result["fused"].is_empty():
-			LilloFx.toast(hud, "¡FUSIÓN! %s de nivel 2" % UI.TYPE_NAME[type].to_lower(), Palette.GOLD, Palette.INK, 1.4)
-		_build_shop())
+	button.pressed.connect(func() -> void: _buy(index))
 	return button
+
+
+## The player buys the shop's card at `index`; the newcomers drop in and a fusion is called out.
+func _buy(index: int) -> void:
+	var type: String = t.shop[index]["type"]
+	var before: Array = t.managers[t.me]["squad"].duplicate(true)
+	var result := t.buy(index)
+	if result.is_empty():
+		return
+	audio.play("fusion" if not result["fused"].is_empty() else "buy")
+	_show_lines(before)
+	_build_top()
+	if not result["fused"].is_empty():
+		LilloFx.toast(hud, "¡FUSIÓN! %s de nivel 2" % UI.TYPE_NAME[type].to_lower(), Palette.GOLD, Palette.INK, 1.4)
+	_build_shop()
 
 
 func _sell_panel() -> void:
@@ -828,7 +952,7 @@ func _fight() -> void:
 		await _banner("¡CLAUSULAZO DE ÚLTIMO MINUTO!", "%s se lleva a %s\n\"%s\"%s" % [t.info(a["thief"])["name"], a["star"],
 			_said(a["thief"], "buyout"), STEP_UP_LINE], Palette.DANGER, 2.6)
 	arena.show_squads([squads[me], squads[1 - me]], _kits())
-	_build_top(hearts_before)
+	_build_top(hearts_before, true)
 	var names := {}
 	for side in 2:
 		for i in squads[side].size():
@@ -843,7 +967,7 @@ func _fight() -> void:
 	if momentum_bar:
 		momentum_bar.queue_free()
 		momentum_bar = null
-	_build_top()
+	_build_top([], true)
 	var winner: int = report["result"]["winner"]
 	if winner >= 0:
 		arena.cheer(0 if winner == me else 1)
@@ -857,7 +981,7 @@ func _fight() -> void:
 		await _banner("ASALTO PARA %s" % t.info(rival)["name"].to_upper(), "+%d M para remontar" % report["earned"], Palette.fill(rival), 1.5)
 	else:
 		await _banner("¡CAEN TODOS!", "Nadie pierde corazón", Palette.INK, 1.5)
-	_build_top()
+	_build_top([], true)
 	busy = false
 	if not report["done"]:
 		_open_asalto()
