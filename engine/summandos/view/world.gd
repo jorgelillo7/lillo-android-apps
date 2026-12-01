@@ -161,6 +161,8 @@ var neutral_gates := false
 var rig := Vector3(7.5, 8.5, 9.0)
 ## How far the run's camera has pulled back from the close rig to the full one, 0 to 1 (pull_back).
 var pulled := 1.0
+## CLOSE_RIG upright; sideways the screen is short and the full rig already fills it.
+var close_rig := CLOSE_RIG
 
 
 func _init(colours: Dictionary, words: Dictionary) -> void:
@@ -403,11 +405,13 @@ func _fit_camera() -> void:
 		camera.keep_aspect = Camera3D.KEEP_WIDTH
 		camera.fov = FOV_UPRIGHT
 		rig = RIG_UPRIGHT
+		close_rig = CLOSE_RIG
 		count_in_fight = COUNT_IN_FIGHT_UPRIGHT
 	else:
 		camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		camera.fov = FOV_SIDEWAYS
 		rig = RIG_SIDEWAYS
+		close_rig = Vector3.ONE
 		count_in_fight = COUNT_IN_FIGHT_SIDEWAYS
 
 
@@ -767,15 +771,16 @@ static func pull_back(soldiers: int) -> float:
 	return smoothstep(float(CLOSE_UP_TO), float(FULL_RIG_FROM), float(soldiers))
 
 
-## The run's camera rig, `pulled` (pull_back) from the close rig to the full `full` one.
-static func run_rig(full: Vector3, pulled_back: float) -> Vector3:
-	return full * CLOSE_RIG.lerp(Vector3.ONE, pulled_back)
+## The run's camera rig, `pulled_back` (pull_back) from the `close` share of the full rig to the
+## full `full` one.
+static func run_rig(full: Vector3, pulled_back: float, close := CLOSE_RIG) -> Vector3:
+	return full * close.lerp(Vector3.ONE, pulled_back)
 
 
 ## The camera between the run's rig (0) and the boss fight's (1), eased. The fight's camera is
 ## worked out from the full rig, whatever the squad's size.
 func _view_for(near: float) -> Dictionary:
-	var near_rig := run_rig(rig, pulled)
+	var near_rig := run_rig(rig, pulled, close_rig)
 	var run_view := {"height": near_rig.x, "back": near_rig.y, "ahead": near_rig.z, "look_y": 0.0}
 	if near <= 0.0:
 		return run_view

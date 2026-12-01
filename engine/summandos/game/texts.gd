@@ -54,6 +54,8 @@ static func for_language(language: String) -> Dictionary:
 				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
 				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante", "Dragon.glb": "Alanegra"},
 			"boss_again": "%s II", "progress": "Avance",
+			"hint_steer": "Desliza el dedo hasta la puerta que da más soldados",
+			"hint_aim": "Ponte delante de la oleada para dispararle",
 		}
 	return {
 		"title": "Summandos", "stress": "Performance test",
@@ -104,4 +106,6 @@ static func for_language(language: String) -> Dictionary:
 			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
 			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion", "Dragon.glb": "Duskwing"},
 		"boss_again": "%s II", "progress": "Progress",
+		"hint_steer": "Slide your finger to the gate that gives more soldiers",
+		"hint_aim": "Stand in front of the wave to shoot it",
 	}

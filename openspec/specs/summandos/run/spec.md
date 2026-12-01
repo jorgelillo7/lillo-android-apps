@@ -85,6 +85,24 @@ The hand-made first level SHALL be won by sensible choices.
 - **WHEN** the first level is played taking the sensible side at each row **THEN** it is won
 - *Verifies:* `test_the_first_level_can_be_won_by_good_choices`
 
+### Requirement: Recruit level 1 teaches the two verbs on its first play
+
+Recruit level 1 SHALL open on an obvious gate pair (the better gate leaves at least 1.5 times the
+other's soldiers). On the first play of that level, and only then, the run SHALL show a hint with a
+finger sliding towards the better gate until the first row is taken, then a hint pointing at the
+first wave's lane, to stand in front of it, while that wave stands and no gate is about to be
+taken. Once that play is over, won or lost, the save SHALL remember it; a player who already has
+stars on the level SHALL see no hints.
+
+"How to play" is text behind a tap; a first-time player learns by doing.
+
+#### Scenario: teaching once
+- **WHEN** Recruit level 1 is generated **THEN** its first pair's better gate leaves at least 1.5 times the other's soldiers
+- **WHEN** Recruit level 1 is played for the first time **THEN** the steer hint points at the better gate until the first row, then the aim hint points at the first wave's lane, then no hint, never steering again
+- **WHEN** another level or mode is played, the first play has finished, or level 1 already has stars **THEN** no hint shows
+- *Verifies:* `test_the_first_gate_pair_is_obvious`, `test_level_one_teaches_steering_then_aiming`,
+  `test_hints_show_only_on_the_first_play_of_recruit_level_one`
+
 ### Requirement: A run can be paused
 
 A run in progress SHALL stop where it stands, the squad, the waves, the boss and the thinking

@@ -35,6 +35,8 @@ var levels := SummandosLevelsAhead.new()
 ## What the last frame saw, to sound what changed: rows taken, soldiers, kills, thinking seconds,
 ## whether the boss has shown up.
 var heard := {}
+## The run being played is the first play of Recruit level 1, which teaches (SummandosTutorial).
+var teaching := false
 
 
 func _exit_tree() -> void:
@@ -237,12 +239,18 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	world.reset(level, puzzles)
 	ui.show_boss_bar(level.boss, world.boss_title)
 	heard = {"row": 0, "soldiers": run.soldiers, "kills": 0, "think": 0, "boss": false}
+	teaching = mode == "play" and not endless and SummandosTutorial.wanted(difficulty, level_number)
+	ui.show_hint("")
 	_music("run")
 	ui.show_screen("run")
 
 
 func _finish() -> void:
 	var won := run.state == SummandosRun.State.WON
+	if teaching:
+		teaching = false
+		SummandosTutorial.finish()
+		ui.show_hint("")
 	if endless:
 		_finish_endless(won)
 		return
@@ -342,6 +350,8 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+	if teaching:
+		_teach()
 	var armed := run.damage if mode == "play" else 1.0
 	ui.show_weapon(armed, world.weapon_text(armed))
 	if run.state != SummandosRun.State.RUNNING and not ui.result.visible:
@@ -384,6 +394,20 @@ func _sound_run() -> void:
 	heard.soldiers = run.soldiers
 	heard.kills = run.kills
 	heard.think = seconds
+
+
+## The first level's hint for this moment: which way to slide, and what for.
+func _teach() -> void:
+	var now: Dictionary = SummandosTutorial.hint(run)
+	var away: float = now.x - run.x
+	var towards := 0.0 if absf(away) < 0.8 else signf(away)
+	match now.hint:
+		SummandosTutorial.Hint.STEER:
+			ui.show_hint(texts.hint_steer, towards)
+		SummandosTutorial.Hint.AIM:
+			ui.show_hint(texts.hint_aim, towards)
+		_:
+			ui.show_hint("")
 
 
 ## The mode and level being played, e.g. "Captain · Level 5"; empty in the performance test.

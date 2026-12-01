@@ -89,6 +89,8 @@ var weapon_shown := 1.0
 const WEAPON_BADGE_TOP := 120.0
 const WEAPON_BADGE_SIZE := Vector2i(150, 110)
 var think_label: Label
+## The first level's teaching hint over the run (SummandosTutorial).
+var teach_hint: SummandosHint
 var result_heading: Label
 var result_title: Label
 var result_detail: Label
@@ -736,11 +738,32 @@ func _build_hud() -> Control:
 	weapon_label = LilloTheme.title("", 26)
 	weapon_label.add_theme_color_override("font_color", palette.weapon)
 	weapon_badge.add_child(weapon_label)
+	teach_hint = SummandosHint.new(palette.flash, palette.outline, palette.weapon)
+	screen.add_child(teach_hint)
+	get_viewport().size_changed.connect(_place_hint)
+	_place_hint()
 	pause_button = LilloIconButton.new("pause", Color(palette.outline, 0.55))
 	pause_button.position = Vector2(16, 16)
 	pause_button.pressed.connect(func() -> void: pause_picked.emit())
 	screen.add_child(pause_button)
 	return screen
+
+
+## The teaching hint stands in the empty sky under the HUD upright, and sideways (where the gates
+## reach the HUD) over the left bank, clear of the gates and the squad's count.
+func _place_hint() -> void:
+	var area := get_viewport().get_visible_rect().size
+	var upright := area.y > area.x
+	teach_hint.anchor_left = 0.0
+	teach_hint.anchor_right = 1.0 if upright else 0.3
+	teach_hint.anchor_top = 0.17 if upright else 0.45
+	teach_hint.anchor_bottom = 0.3 if upright else 0.62
+
+
+## The teaching hint over the run: `text` with a finger sliding towards `towards` (-1 left,
+## 1 right, 0 in place); an empty text hides it.
+func show_hint(text: String, towards := 0.0) -> void:
+	teach_hint.say(text, towards)
 
 
 ## Shows the weapon for damage `multiplier` in the badge, or hides it at 1 (bare crossbows).
