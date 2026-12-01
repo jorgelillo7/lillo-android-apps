@@ -6,7 +6,8 @@ texture's light and shade (LilloMaterials.team), so each material becomes a grey
 atlas, lighter for the belly and darker for wings and claws. The eyes, rigged to their own bone in
 the pack, are bound to the head. Normals are smoothed so the cartoon outline never cracks, the
 dragon is turned and scaled to face and stand like a KayKit character and only the clips the game plays are kept,
-under the names it asks for: flying as Walking_B and Idle_Combat, the bite as 2H_Melee_Attack_Chop.
+under the names it asks for: flying as Walking_B and Idle_Combat, the rearing bite as
+2H_Melee_Attack_Chop. Its eyes glow amber.
 
 Usage (repo root):
     /Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/boss.py
@@ -33,15 +34,19 @@ HEIGHT = 2.4
 # Pack clip -> the names the game plays it under.
 CLIPS = {
     "Dragon_Flying": ["Walking_B", "Idle_Combat"],
-    "Dragon_Attack": ["2H_Melee_Attack_Chop"],
+    # The pack's first attack spins the dragon sideways, which reads as a glitch from the chase
+    # camera; the second rears up and bites forward, facing the squad.
+    "Dragon_Attack2": ["2H_Melee_Attack_Chop"],
 }
-# Pack material -> grey of its swatch (the game keeps the light and shade, not the hue).
+# Pack material -> its swatch: a grey (the game keeps the light and shade, not the hue) or, for
+# the eyes, a glowing amber the game's repaint leaves as it is (SummandosModels.SKINNED keeps such
+# warm tones, like the crossbowmen's faces).
 SWATCHES = {
     "Main": 0.62,
     "Belly": 0.92,
     "Wings": 0.34,
     "Claws": 0.16,
-    "Eyes": 0.05,
+    "Eyes": (1.0, 0.82, 0.2),
 }
 SWATCH_PIXELS = 16
 
@@ -68,8 +73,9 @@ def atlas(names: list) -> tuple:
     pixels = []
     for _row in range(SWATCH_PIXELS):
         for name in names:
-            grey = SWATCHES.get(name, 0.5)
-            pixels += [grey, grey, grey, 1.0] * SWATCH_PIXELS
+            colour = SWATCHES.get(name, 0.5)
+            rgb = list(colour) if isinstance(colour, tuple) else [colour] * 3
+            pixels += (rgb + [1.0]) * SWATCH_PIXELS
     image.pixels = pixels
     image.pack()
     centres = {name: ((i + 0.5) / len(names), 0.5) for i, name in enumerate(names)}

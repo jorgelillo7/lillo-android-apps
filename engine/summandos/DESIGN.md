@@ -53,7 +53,7 @@ Godot's own font.
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
   mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
-  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The endless run opens with a seventh boss, Alanegra (Duskwing), a winged dragon that flies in and breathes fireballs, then the six in turn: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
+  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The endless run opens with a seventh boss, Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs, then the six in turn: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
   outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.

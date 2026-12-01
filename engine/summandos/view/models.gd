@@ -15,8 +15,9 @@ const CLIP_STAND_INS := {"Walking_B": "Walking_A", "Idle_Combat": "Idle_A"}
 const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2}
 ## Spare kit on the crossbowman model that the squad does not carry.
 const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
-## Models whose skin stays skin when repainted; the skeletons' bones take the colour with the rest.
-const SKINNED := ["Rogue_Hooded.glb"]
+## Models whose warm tones stay as they are when repainted (the crossbowman's skin, the dragon's
+## amber eyes); the skeletons' bones take the colour with the rest.
+const SKINNED := ["Rogue_Hooded.glb", "Dragon.glb"]
 
 
 ## Models built by our own scripts and committed (tools/blender/boss.py), so always there.
