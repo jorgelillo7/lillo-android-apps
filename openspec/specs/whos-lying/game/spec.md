@@ -188,14 +188,16 @@ scores back to zero and opens setup; otherwise it SHALL offer "Play". A Chaos ga
 points and use up no round, its result SHALL go straight to the next game, and the home SHALL
 show no leader or round for it. The reveal card SHALL show the role in Original and Chaos, the
 hint or "no word" for impostors, and only the word in Mysterious; results SHALL show an
-impostor's hint.
+impostor's hint, and on a tablet sideways the word, the hint and the impostors side by side, so none
+falls below the buttons.
 
 #### Scenario: home and Chaos
 - **WHEN** the home shows a group at round 4 of 10 **THEN** it offers Continue match and New match, not Play; a Chaos group shows Play and no leader
 - **WHEN** a game is won in the app and the home's Continue match is tapped **THEN** the next round's reveal opens with one round played; New match instead opens setup with no scores and no rounds
 - **WHEN** a Chaos game ends in the app **THEN** nobody scores and no round is used
 - **WHEN** each kind of card is shown **THEN** civilians and impostors of Original are told their role, a hint shows as "Your hint", a journalist is told, and a Mysterious card shows only the word
-- *Verifies:* `homeWithGroup`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
+- **WHEN** a result is shown on a 10" tablet sideways **THEN** its facts sit in one row and the impostor's name is on screen
+- *Verifies:* `homeWithGroup`, `resultTabletLandscape`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
   `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`
 
 ### Requirement: A first-time host can try a sample round from the home

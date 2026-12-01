@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -608,6 +609,16 @@ class RoundScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun resultLandscape() = result("result_landscape")
+
+    /** A 10" tablet sideways: the word, the hint and the impostor side by side, all above the buttons. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land")
+    fun resultTabletLandscape() {
+        result("result_tablet_landscape")
+        compose.onNodeWithTag("result_facts_row").assertExists()
+        // The facts row comes first; "Impostor" also labels a role further down.
+        compose.onAllNodesWithText("Impostor")[0].assertIsDisplayed()
+    }
 
     @Test fun rankingPortrait() = ranking("ranking")
 
