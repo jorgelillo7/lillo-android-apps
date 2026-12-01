@@ -31,7 +31,7 @@ for locale in $CAPTURE_LOCALES; do
   shot "$locale" 04-result
   tap home 2
   tap daily 1
-  play_for 6
+  play_for 3   # early, before the first table can trip the kid
   shot "$locale" 05-daily
   wait_for final_score
 done
