@@ -2,7 +2,8 @@ extends Control
 ## El Gran Llorón: home, who you are, the draw, a shop before every asalto, the clash replayed from
 ## the arena's event log, the repesca, the chronicle for the group and the weekly jornada.
 ## Options after `--`: --me=<seat>, --seed=N, --level=N, --demo (the player's side shops and plays
-## by itself, for screenshots), --screen=home|who|jornada.
+## by itself, for screenshots), --screen=home|who|jornada|help|tutorial (the first tournament's
+## first shop; --steps=N follows N steps of its walk-through).
 
 const C := preload("res://game/catalog.gd")
 const Market := preload("res://game/market.gd")
@@ -30,6 +31,7 @@ var jornada := false
 var demo := false
 var forced_seed := -1
 var forced_level := -1
+var coach_steps := 0
 var arena: ArenaView
 var hud: Control
 var top: Control
@@ -57,6 +59,8 @@ func _ready() -> void:
 			forced_level = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--screen="):
 			screen = arg.get_slice("=", 1)
+		elif arg.begins_with("--steps="):
+			coach_steps = int(arg.get_slice("=", 1))
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
 	# Soft: the whole mix 6 dB down (the league found the first sounds too much).
@@ -78,6 +82,8 @@ func _ready() -> void:
 		_jornada_table()
 	elif screen == "help":
 		_help()
+	elif screen == "tutorial":
+		_first_shop()
 	elif demo:
 		if p["identity"] == "":
 			p["identity"] = C.GUEST
@@ -306,6 +312,64 @@ func _draw_ceremony() -> void:
 		await get_tree().create_timer(1.2).timeout
 		if is_instance_valid(column):
 			go.call()
+
+
+## The first tournament's first shop straight away, `coach_steps` of its walk-through taken.
+func _first_shop() -> void:
+	if p["identity"] == "":
+		p["identity"] = "ruben"
+	p["tutorial_done"] = false
+	_start(false)
+	_clear()
+	await _open_asalto()
+	for k in coach_steps:
+		var step := t.coach_step()
+		if step.get("index", -1) >= 0:
+			_buy(step["index"])
+
+
+## Whether the first shop's walk-through shows: the first tournament, until the player skips it.
+func _coaching() -> bool:
+	return not demo and not p["tutorial_done"] and t.coaching()
+
+
+## The walk-through's line for `step` (Tournament.coach_step), numbered.
+func _coach_text(step: Dictionary) -> String:
+	var rival: String = t.info(t.rival_id())["name"]
+	var lesson := t.lesson_type()
+	match step["step"]:
+		"buy":
+			return "1/3 · Ficha la pareja de %s: le ganan a lo que más lleva %s." % [UI.TYPE_PLURAL[lesson], rival]
+		"fuse":
+			return "2/3 · Ficha un %s más: tres iguales se fusionan en uno de nivel 2, mucho más fuerte." % UI.TYPE_NAME[lesson].to_lower()
+	return "3/3 · ¡A la arena! Tu equipo juega solo; pulsa ¡VAMOS! una vez para darle un empujón."
+
+
+## A gold frame with a dark rim pulsing round `target`, the one control the walk-through points
+## at; the rim keeps it seen on the orange button and the cream cards alike.
+static func _spotlight(target: Control) -> void:
+	var frame := Control.new()
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for ring in [[14.0, Palette.INK, 6], [9.0, Palette.GOLD, 8]]:
+		var edge := Panel.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0, 0, 0, 0)
+		style.border_color = ring[1]
+		style.set_border_width_all(ring[2])
+		style.set_corner_radius_all(24)
+		edge.add_theme_stylebox_override("panel", style)
+		edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		edge.offset_left = -ring[0]
+		edge.offset_top = -ring[0]
+		edge.offset_right = ring[0]
+		edge.offset_bottom = ring[0]
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(edge)
+	target.add_child(frame)
+	var pulse := frame.create_tween().set_loops()
+	pulse.tween_property(frame, "modulate:a", 0.55, 0.5)
+	pulse.tween_property(frame, "modulate:a", 1.0, 0.5)
 
 
 ## Whether buying `card` gives the squad a synergy it lacks (a promesa counts once grown).
@@ -609,7 +673,17 @@ func _build_shop() -> void:
 	box.add_theme_constant_override("separation", 8)
 	hud.add_child(box)
 	panel = box
-	box.add_child(_tip(_tip_text(rival_id, answer)))
+	var coach := t.coach_step() if _coaching() else {}
+	if coach.is_empty():
+		box.add_child(_tip(_tip_text(rival_id, answer)))
+	else:
+		var tip := _tip(_coach_text(coach))
+		var skip := UI.button("SALTAR\nTUTORIAL", Palette.SECONDARY, func() -> void:
+			p["tutorial_done"] = true
+			_save()
+			_build_shop(), UI.TEXT_S, 60)
+		tip.get_child(0).add_child(skip)
+		box.add_child(tip)
 	var stars := HFlowContainer.new()
 	stars.alignment = FlowContainer.ALIGNMENT_CENTER
 	stars.add_theme_constant_override("h_separation", 8)
@@ -639,7 +713,13 @@ func _build_shop() -> void:
 	var cards := HBoxContainer.new()
 	cards.add_theme_constant_override("separation", 6)
 	for i in t.shop.size():
-		cards.add_child(_card(t.shop[i], i, me, answer))
+		var card := _card(t.shop[i], i, me, answer)
+		if not coach.is_empty():
+			if coach["index"] == i:
+				_spotlight(card)
+			elif not card.disabled:
+				card.modulate = Color(0.62, 0.62, 0.68)
+		cards.add_child(card)
 	box.add_child(cards)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
@@ -663,6 +743,8 @@ func _build_shop() -> void:
 	var go := LilloTheme.button("¡A LA ARENA!", _fight, UI.BUTTON_MAIN, 80)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(go)
+	if coach.get("step", "") == "arena":
+		_spotlight(go)
 	box.add_child(actions)
 	var legend := HBoxContainer.new()
 	legend.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -678,7 +760,7 @@ func _build_shop() -> void:
 	box.add_child(legend)
 
 
-func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Control:
+func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Button:
 	var type: String = card["type"]
 	var cost := Market.price(card)
 	var star: bool = card["star"] != ""
@@ -722,18 +804,23 @@ func _card(card: Dictionary, index: int, me: Dictionary, answer: String) -> Cont
 	picture.custom_minimum_size = Vector2.ZERO
 	var button := ShopCard.build({"fill": fill, "title": title, "subtitle": subtitle, "cost": cost, "badge": badge,
 		"ribbons": ribbons, "foil": star, "enabled": affordable, "wide": wide}, picture)
-	button.pressed.connect(func() -> void:
-		var before: Array = me["squad"].duplicate(true)
-		var result := t.buy(index)
-		if result.is_empty():
-			return
-		audio.play("fusion" if not result["fused"].is_empty() else "buy")
-		_show_lines(before)
-		_build_top()
-		if not result["fused"].is_empty():
-			LilloFx.toast(hud, "¡FUSIÓN! %s de nivel 2" % UI.TYPE_NAME[type].to_lower(), Palette.GOLD, Palette.INK, 1.4)
-		_build_shop())
+	button.pressed.connect(func() -> void: _buy(index))
 	return button
+
+
+## The player buys the shop's card at `index`; the newcomers drop in and a fusion is called out.
+func _buy(index: int) -> void:
+	var type: String = t.shop[index]["type"]
+	var before: Array = t.managers[t.me]["squad"].duplicate(true)
+	var result := t.buy(index)
+	if result.is_empty():
+		return
+	audio.play("fusion" if not result["fused"].is_empty() else "buy")
+	_show_lines(before)
+	_build_top()
+	if not result["fused"].is_empty():
+		LilloFx.toast(hud, "¡FUSIÓN! %s de nivel 2" % UI.TYPE_NAME[type].to_lower(), Palette.GOLD, Palette.INK, 1.4)
+	_build_shop()
 
 
 func _sell_panel() -> void:

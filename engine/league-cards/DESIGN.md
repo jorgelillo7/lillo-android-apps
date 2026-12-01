@@ -129,6 +129,9 @@ base the phone draws at about 1.5 px a unit; nothing goes under secondary text (
   - five cards, tagged CONTRA and ¡FUSIÓN!;
   - Caja, Vender, Renovar and ¡A la arena!;
   - the triangle.
+  - on the first tournament's first asalto, a walk-through in the reporter's place, one control
+    at a time behind a pulsing gold frame (the others dimmed): the defenders' pair, one more
+    defender to fuse, then ¡A la arena!; SALTAR TUTORIAL ends it for good.
 - **The fight:** the plates cut to face, name and hearts; ×2, ¡VAMOS!, Saltar, the momentum bar, and banners for clausulazos, injuries, the veda and
   what each seat's power did that asalto.
 - **Duel over:** a victory, a trip to the repesca or a trip to the final del llanto, with the
