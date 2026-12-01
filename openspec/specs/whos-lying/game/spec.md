@@ -166,6 +166,7 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** two players try to start **THEN** it returns false and there is no game
 - **WHEN** four players start **THEN** the game has one impostor and the civilian word is stored in the recent words
 - **WHEN** three players reveal their cards and vote for the impostor in the app **THEN** the outcome is `CiviliansWin`
+- **WHEN** back is pressed on that result **THEN** setup shows, ready for the next game
 - **WHEN** Bea is renamed to "bea", then to " ANA " or a blank, then to " Beatriz " **THEN** the players are Ana, Beatriz and Carlos in their places; a civilian who scored and is renamed keeps the points under the new name
 - **WHEN** three players join, rounds are changed to 3, and six more join **THEN** three players get the recommended rounds and 3 minutes, and nine get 5 rounds and 9 minutes
 - **WHEN** setup is shown in Mysterious at the cap and in Chaos **THEN** the cap warning shows and "more impostors" is off, and Chaos shows the players but no impostor count
@@ -178,7 +179,7 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
   `belowTheCapThereIsNoWarning`,
   `addPlayerTrimsAndSkipsBlanksAndDuplicates`,
   `updateSettingsKeepsImpostorsWithinWhatThePlayersAllow`, `aGameNeedsEnoughPlayers`,
-  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`
+  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`, `backFromAResultIsSetup`
 
 ### Requirement: A match half played is continued or restarted from the home
 

@@ -89,6 +89,14 @@ class GameFlowTest {
         assertEquals(Outcome.CiviliansWin, viewModel().game.value!!.outcome)
     }
 
+    /** The store capture script relies on it: back from a result is setup, ready for the next game. */
+    @Test
+    fun backFromAResultIsSetup() {
+        aWholeGameEndsWithTheImpostorCaught()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+    }
+
     @Test
     fun aHalfPlayedMatchContinuesFromTheHome() {
         aWholeGameEndsWithTheImpostorCaught()

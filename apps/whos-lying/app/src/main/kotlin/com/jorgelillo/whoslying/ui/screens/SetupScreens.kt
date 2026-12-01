@@ -179,8 +179,8 @@ internal fun HomeScreen(
                 Spacer(Modifier.height(24.dp))
                 GroupSummary(summary)
             }
-            // Large text has no room left for it: the Packs shortcut's tag says it then.
-            if (seasonal != null && LocalDensity.current.fontScale < 1.5f) {
+            // Short screens and large text have no room left for it: the Packs shortcut's tag says it then.
+            if (seasonal != null && !isShortScreen() && LocalDensity.current.fontScale < 1.5f) {
                 SeasonalBanner(seasonal, onPacks, Modifier.padding(top = 16.dp))
             }
         }
@@ -441,7 +441,9 @@ internal fun SetupScreen(
                 subtitle = stringResource(R.string.setup_drawing_desc),
                 containerColor = Neon.Card
             ) {
-                NeonSwitch(settings.drawing, "drawing", stringResource(R.string.setup_drawing)) { v -> onChange { it.copy(drawing = v) } }
+                NeonSwitch(settings.drawing, "drawing", stringResource(R.string.setup_drawing)) { v ->
+                    onChange { it.copy(drawing = v) }
+                }
             }
             Text(
                 stringResource(R.string.setup_settings),
@@ -519,7 +521,11 @@ internal fun SetupScreen(
                                 stringResource(R.string.setup_last_guess),
                                 subtitle = stringResource(R.string.setup_last_guess_desc)
                             ) {
-                                NeonSwitch(settings.impostorLastGuess, "last_guess", stringResource(R.string.setup_last_guess)) { v ->
+                                NeonSwitch(
+                                    settings.impostorLastGuess,
+                                    "last_guess",
+                                    stringResource(R.string.setup_last_guess)
+                                ) { v ->
                                     onChange { it.copy(impostorLastGuess = v) }
                                 }
                             }

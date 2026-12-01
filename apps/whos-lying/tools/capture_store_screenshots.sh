@@ -147,6 +147,8 @@ draw_house() {
 }
 
 capture_start whos-lying com.jorgelillo.whoslying
+# Out of every season: the listing stays up all year, so no Christmas note or tile in it.
+capture_date 061512002026
 for locale in $CAPTURE_LOCALES; do
   names "$locale"
   rm -f "$RAW/$locale"/*.png

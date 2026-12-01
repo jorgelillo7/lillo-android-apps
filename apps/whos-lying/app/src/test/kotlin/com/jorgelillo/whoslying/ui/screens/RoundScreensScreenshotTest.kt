@@ -193,6 +193,25 @@ class RoundScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun homeOffersASampleRoundLandscape() = homeWithSample("home_sample_landscape")
 
+    /** The real first launch in December: Play, the sample round and the Christmas pack together. */
+    private fun firstLaunchInDecember(name: String) = shot(name, dark = false) {
+        HomeScreen(null, {}, {}, {}, {}, {}, {}, {}, seasonal = christmas, onSampleRound = {})
+    }
+
+    @Test fun homeFirstLaunchInDecember() = firstLaunchInDecember("home_first_december")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeFirstLaunchInDecemberLandscape() {
+        firstLaunchInDecember("home_first_december_landscape")
+        compose.onNodeWithTag("seasonal_pack").assertDoesNotExist()
+        compose.onNodeWithTag("packs_new", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeFirstLaunchLandscape() = home("home_landscape", null, dark = false)
+
     private val sample = SampleRound.deal(listOf("Alex", "Sam", "Maya"), WordPacks.builtIn("en"))
 
     /** Every step of the sample round carries the badge (the curtain hides a card, which fails the contrast check). */
