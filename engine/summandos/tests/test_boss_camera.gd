@@ -62,6 +62,8 @@ func test_boss_extents_match_the_models() -> void:
 func _reach(file: String) -> Vector3:
 	var height := 2.4
 	var holder := SummandosModels.character(file, "Walking_B", height, Color.RED, true)
+	if holder == null or not holder.has_meta("player"):
+		return Vector3.ZERO
 	var player: AnimationPlayer = holder.get_meta("player")
 	var box := AABB()
 	var first := true
