@@ -1,4 +1,6 @@
-New: Endless mode ♾️
-- Win the last level of all four ranks to open it
-- Levels one after another, each harder, until you lose one
-- Beat your record of levels cleared
+A new look ⚔️
+- A bridge over the river, gates with signs and a squad you can read soldier by soldier
+- Duskwing, a fire-breathing dragon, crowns Captain, Legend and Endless
+- Each rank climbs from its weakest boss to its strongest, seen whole in the fight
+- Both gates of a row add or both take away: you have to do the sum
+- A new icon and a brighter night mode
