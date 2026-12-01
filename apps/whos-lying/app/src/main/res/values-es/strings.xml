@@ -311,4 +311,11 @@
     <string name="result_impostor_guessed">¡El impostor adivinó la palabra!</string>
     <string name="modes_last_guess_title">Última oportunidad del impostor (Original)</string>
     <string name="modes_last_guess">Actívala en la configuración y el impostor eliminado tiene un intento para decir la palabra de los civiles: si acierta, gana la partida él solo; si falla, sigue eliminado y la partida continúa. Desactivada de serie.</string>
+    <string name="seasonal_new">Nuevo</string>
+    <string name="seasonal_pack_title">Paquete de %1$s</string>
+    <plurals name="seasonal_pack_until">
+        <item quantity="one">%1$d palabra · hasta el %2$s</item>
+        <item quantity="many">%1$d palabras · hasta el %2$s</item>
+        <item quantity="other">%1$d palabras · hasta el %2$s</item>
+    </plurals>
 </resources>

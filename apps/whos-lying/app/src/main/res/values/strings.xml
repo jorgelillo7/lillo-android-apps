@@ -311,4 +311,10 @@
     <string name="result_impostor_guessed">The impostor guessed the word!</string>
     <string name="modes_last_guess_title">Impostor\'s last guess (Original)</string>
     <string name="modes_last_guess">Turn it on in setup and a voted-out impostor gets one guess at the civilians\' word: right, they win the game alone; wrong, they stay out and the game goes on. Off by default.</string>
+    <string name="seasonal_new">New</string>
+    <string name="seasonal_pack_title">%1$s pack</string>
+    <plurals name="seasonal_pack_until">
+        <item quantity="one">%1$d word · until %2$s</item>
+        <item quantity="other">%1$d words · until %2$s</item>
+    </plurals>
 </resources>

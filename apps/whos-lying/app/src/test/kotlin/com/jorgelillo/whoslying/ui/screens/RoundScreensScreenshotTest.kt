@@ -40,6 +40,7 @@ import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.GameSettings
 import com.jorgelillo.whoslying.domain.Role
+import com.jorgelillo.whoslying.domain.SeasonalPacks
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
 import com.jorgelillo.whoslying.ui.DrawStroke
@@ -48,6 +49,7 @@ import com.jorgelillo.whoslying.ui.theme.Neon
 import com.jorgelillo.whoslying.ui.theme.NeonDark
 import com.jorgelillo.whoslying.ui.theme.NeonLight
 import com.jorgelillo.whoslying.ui.theme.NightStage
+import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -85,8 +87,10 @@ class RoundScreensScreenshotTest {
     }) { LilloTheme(if (dark) NeonDark else NeonLight) { content() } }
 
     /** Home with a group mid-match (summary header), and a first launch (no group yet). */
-    private fun home(name: String, group: HomeGroup?, dark: Boolean = true) =
-        shot(name, dark) { HomeScreen(group, {}, {}, {}, {}, {}, {}, {}) }
+    private fun home(name: String, group: HomeGroup?, dark: Boolean = true, seasonal: WordPack? = null) =
+        shot(name, dark) { HomeScreen(group, {}, {}, {}, {}, {}, {}, {}, seasonal = seasonal) }
+
+    private val christmas = SeasonalPacks.inSeason("en", LocalDate.of(2026, 12, 20)).single()
 
     private val group = HomeGroup(
         players,
@@ -176,6 +180,40 @@ class RoundScreensScreenshotTest {
     fun homeWithGroupLandscape() = home("home_group_landscape", group)
 
     @Test fun homeFirstLaunch() = home("home", null)
+
+    /** December: the Christmas pack is on the home with its "new" tag, first launch and with a group. */
+    @Test
+    fun homeInDecember() {
+        home("home_december", null, dark = false, seasonal = christmas)
+        compose.onNodeWithTag("seasonal_pack").assertIsDisplayed()
+        compose.onNodeWithText("Christmas pack").assertExists()
+        compose.onNodeWithText("32 words · until January 6").assertExists()
+    }
+
+    @Test
+    fun homeWithGroupInDecember() = home("home_group_december", group, seasonal = christmas)
+
+    /** No room for the note sideways: the Packs shortcut carries the tag. */
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeWithGroupInDecemberLandscape() {
+        home("home_group_december_landscape", group, seasonal = christmas)
+        compose.onNodeWithTag("seasonal_pack").assertDoesNotExist()
+        compose.onNodeWithTag("packs_new", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun homeWithGroupInDecemberLargestFont() =
+        home("home_group_december_large_font", group, dark = false, seasonal = christmas)
+
+    @Test
+    fun packPickerInDecember() {
+        shot("pack_picker_december") {
+            PackPickerScreen(listOf(christmas) + WordPacks.builtIn("en"), selected = emptySet(), onNewPack = {}, onDone = {})
+        }
+        compose.onNodeWithTag("pack_new_christmas", useUnmergedTree = true).assertExists()
+    }
 
     /** A pack the other phone would refuse: the share sheet says so instead of offering a link. */
     private val oversized =

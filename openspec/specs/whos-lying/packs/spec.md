@@ -1,6 +1,6 @@
 # Capability: packs
 
-The word packs the game draws from: 21 built-in packs per language, the user's own, and
+The word packs the game draws from: 21 built-in packs per language, dated seasonal packs, the user's own, and
 sharing a pack by link, with a picker that avoids repeating words.
 
 - **Source:** `apps/whos-lying/domain/` (word picker, pack parsing, `PackShare`),
@@ -46,6 +46,29 @@ as nothing.
 - **WHEN** text without a pack is imported **THEN** the result is null
 - *Verifies:* `parsesSeveralSimilarWordsPerLine`, `impostorGetsOneOfSeveralSimilarWords`,
   `builtInPacksAreWellFormed`, `importPackIgnoresTextWithoutAPack`
+
+### Requirement: Seasonal packs ship in the app and are offered only in their season
+
+A seasonal pack (`SeasonalPacks`) SHALL be offered only on the days of its season, ends included,
+read from the day the app opened: the Christmas pack (`SeasonalPacks.CHRISTMAS`) from 1 December to
+6 January. In season it SHALL come first among the built-in packs, in both languages, with a "new"
+tag on its tile and row and on the home's Packs shortcut, and a note on the home (its name, words
+and last day) wherever the home has room for it. Out of season it SHALL not be offered at all, and
+a stored choice of only seasonal packs SHALL play every pack. A seasonal pack SHALL follow the
+built-in rules (at least 30 words, two similar words each) and repeat no word of a built-in pack.
+No server is involved: the packs and their dates ship in the app.
+
+Packs are the content; a dated pack gives a group a reason to open the app again in its season.
+
+#### Scenario: the Christmas pack
+- **WHEN** the packs are asked for on 1 and 24 December, 1 and 6 January **THEN** the Christmas pack is offered; on 30 November, 7 January, in July and on 29 February it is not
+- **WHEN** a season within one year is checked **THEN** both ends are in it and the next day is not
+- **WHEN** the seasonal packs are checked in Spanish and English **THEN** they are well formed, share ids and seasons, and repeat no built-in word
+- **WHEN** the app opens on 20 December **THEN** the Christmas pack is first of 22 built-in packs; on 7 January there are the 21, and a choice of only the Christmas pack plays all of them
+- **WHEN** the home and the pack picker are shown in December **THEN** the home's note reads "Christmas pack", "32 words · until January 6", and the tile has its "new" tag; on a landscape phone the note gives way to the tag on the Packs shortcut
+- *Verifies:* `theChristmasPackIsOfferedFromDecemberToEpiphany`, `aSeasonWithinOneYearHasBothEnds`,
+  `seasonalPacksAreWellFormedAndRepeatNoBuiltInWord`, `theChristmasPackIsOfferedFirstOnlyInItsSeason`,
+  `homeInDecember`, `packPickerInDecember`, `homeWithGroupInDecemberLandscape`
 
 ### Requirement: A pack travels in a short link
 

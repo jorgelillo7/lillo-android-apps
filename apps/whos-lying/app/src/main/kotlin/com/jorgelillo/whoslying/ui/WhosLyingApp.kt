@@ -157,7 +157,8 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                 onHowTo = { showHowTo = true },
                 onModes = { showModes = true },
                 onPacks = { nav.navigate(Packs) },
-                onAbout = { showAbout = true }
+                onAbout = { showAbout = true },
+                seasonal = vm.seasonalPacks.firstOrNull()
             )
         }
         composable<Players> {
