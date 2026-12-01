@@ -5,7 +5,7 @@ or song every year, in an order that is the same for everyone within a year.
 
 - **Source:** `apps/christmas-countdown/domain/` (`AdventCalendar`, `AdventPlan`)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`AdventCalendarTest`,
-  `AdventPlanTest`)
+  `AdventPlanTest`), `apps/christmas-countdown/app/src/test/` (`AdventDoorsTest`)
 
 ---
 
@@ -21,6 +21,19 @@ Christmas Eve to the end of December.
 - **WHEN** it is 24 or 31 December **THEN** 24 doors are unlocked
 - *Verifies:* `lockedOutsideDecember`, `oneDoorPerDayInDecember`,
   `allDoorsOpenFromChristmasEve`
+
+### Requirement: Every door shows its day
+
+Each door in the grid SHALL show its day number whatever its state, and SHALL show its state
+apart from the number: a lock on a locked door, the berry colour on a door that can be opened
+now, a gift on a door already opened. Its spoken label SHALL name the day and the state.
+
+In a shuffled grid, a door without its number cannot be found again.
+
+#### Scenario: door states
+- **WHEN** door 1 is opened, doors 2 and 3 can be opened and door 4 is locked **THEN** each
+  door shows its number and is labelled opened, ready or locked with that number
+- *Verifies:* `everyDoorShowsItsDayNumberInEveryState`
 
 ### Requirement: The layout shuffles each year and a published year never changes
 

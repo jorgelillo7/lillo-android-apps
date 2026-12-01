@@ -5,6 +5,7 @@ Newest first. User-facing notes per language (as uploaded to Play) are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 14 | 4.10 | 2026-12-01 | Opened Advent doors keep their day number (deep pine by day, mint by night) with a small 🎁 in the corner, where locked doors show their lock: in a shuffled grid a door without its number could not be told apart |
 | 13 | 4.9 | 2026-11-30 | The door-of-the-day reminder goes out at 14:00 instead of 18:00, so a reminder Android delays still arrives well before the day ends; an unknown reminder slot no longer breaks the reminder chain |
 | 12 | 4.8 | 2026-11-25 (production upload through the Release workflow) | Advent moves on to a new day when the app comes back (core LilloToday), not only on a cold start; the song door's dialog scrolls; compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
 | 11 | 4.7 | 2026-11-15 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | About opens expanded and scrolls (core LilloSheet): Appearance, language, rate and privacy reachable in landscape and on handhelds, also under the widget card; baseline profile |

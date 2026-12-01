@@ -178,7 +178,6 @@ internal fun AdventScreen(
 
 @Composable
 private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
-    // Every opened door shows the same 🎁: say which door it is, and what tapping it does.
     val description = stringResource(
         when (state) {
             DoorState.Opened -> R.string.advent_door_opened
@@ -211,22 +210,31 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
+        // Every door keeps its day number; the corner says the state (lock or gift).
+        Text(
+            text = number.toString(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = when (state) {
+                DoorState.Locked -> look.doorLockedText
+                DoorState.Opened -> look.doorOpenedText
+                DoorState.Openable -> Color.White
+            }
+        )
         when (state) {
-            DoorState.Opened -> Text("🎁", fontSize = 26.sp, modifier = Modifier.clearAndSetSemantics { })
-
-            else -> Text(
-                text = number.toString(),
-                style = MaterialTheme.typography.headlineMedium,
-                color = if (state == DoorState.Locked) look.doorLockedText else Color.White
-            )
-        }
-        if (state == DoorState.Locked) {
-            Icon(
+            DoorState.Locked -> Icon(
                 imageVector = Icons.Filled.Lock,
                 contentDescription = null,
                 tint = look.doorLockIcon,
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(12.dp)
             )
+
+            DoorState.Opened -> Text(
+                text = "🎁",
+                fontSize = 14.sp,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics { }
+            )
+
+            DoorState.Openable -> Unit
         }
     }
 }

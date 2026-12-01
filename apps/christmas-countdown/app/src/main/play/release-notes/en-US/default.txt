@@ -1,2 +1,2 @@
-Reminders in good time 🎄
-- The "door still closed" reminder now comes at 2 pm, with the whole afternoon left to open it
+Every door keeps its number 🎄
+- Opened Advent doors now show their day number, with a small gift in the corner, so you always know which day is which
