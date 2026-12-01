@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Game
@@ -97,7 +98,7 @@ internal fun DebateScreen(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Emoji("💬", size = 72)
+                Illustration(R.drawable.art_debate, 120.dp, Modifier.entrance())
                 Text(
                     stringResource(R.string.debate_title),
                     color = Color.White,
@@ -126,7 +127,7 @@ internal fun DebateScreen(
                     // Keyed by the players left, so every round of discussion gets the full time.
                     key(alive.size) { CircularTimer(discussionSeconds, onTimeUp) }
                 } else {
-                    Emoji("🗣️", size = 110)
+                    Avatar(starter, game.cards.map { it.player }, 120.dp, Modifier.entrance(150), ring = Neon.Amber)
                     Text(
                         stringResource(R.string.debate_no_timer),
                         color = Color.White,
@@ -244,14 +245,14 @@ internal fun TimeUpScreen(onDone: () -> Unit) {
             done()
         }
         BackHandler {}
-        LilloPage(title = null, onBack = null, background = Neon.ImpostorsBackdrop, readable = true) {
+        LilloPage(title = null, onBack = null, background = Neon.RevealBackdrop, readable = true) {
             val short = isShortScreen()
             Column(
                 Modifier.weight(1f).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Emoji("⏰", size = if (short) 64 else 110)
+                Illustration(R.drawable.art_timeup, if (short) 96.dp else 180.dp, Modifier.entrance())
                 Text(
                     stringResource(R.string.time_up),
                     color = Color.White,

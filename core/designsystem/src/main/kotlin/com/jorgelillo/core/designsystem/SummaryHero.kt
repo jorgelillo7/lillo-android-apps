@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -41,7 +42,7 @@ data class HeroChip(val text: String, val tag: String? = null)
  * several things in progress); a home whose list already says it all uses [LilloScreenHeader].
  * A gradient card with the app's state at a glance (a [title], a one-line
  * [subtitle] such as "2 in progress · 1 finished", and [chips] for what matters now), a big [emoji]
- * and a few translucent circles. On short screens (landscape, handhelds) it shrinks to a strip so
+ * (or an app's [illustration], drawn at the size it is given) and a few translucent circles. On short screens (landscape, handhelds) it shrinks to a strip so
  * the list below keeps the room. It fades in on first show, the chips one after another.
  *
  * [colors] is the gradient, start to end (the app's [LilloPalette.hero] by default): dark enough
@@ -56,7 +57,8 @@ fun LilloSummaryHero(
     modifier: Modifier = Modifier,
     colors: List<Color> = LilloColors.current.hero,
     chips: List<HeroChip> = emptyList(),
-    contentColor: Color = Color.White
+    contentColor: Color = Color.White,
+    illustration: (@Composable (size: Dp) -> Unit)? = null
 ) {
     val compact = isShortScreen()
     Box(
@@ -88,7 +90,11 @@ fun LilloSummaryHero(
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(emoji, fontSize = 28.sp, modifier = Modifier.clearAndSetSemantics {})
+                if (illustration != null) {
+                    Box(Modifier.clearAndSetSemantics {}) { illustration(40.dp) }
+                } else {
+                    Text(emoji, fontSize = 28.sp, modifier = Modifier.clearAndSetSemantics {})
+                }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -106,11 +112,18 @@ fun LilloSummaryHero(
                 }
             }
         } else {
-            Text(
-                emoji,
-                fontSize = 56.sp,
-                modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).idleFloat().clearAndSetSemantics {}
-            )
+            if (illustration != null) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(12.dp).idleFloat().clearAndSetSemantics {
+                    }
+                ) { illustration(76.dp) }
+            } else {
+                Text(
+                    emoji,
+                    fontSize = 56.sp,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).idleFloat().clearAndSetSemantics {}
+                )
+            }
             Column(Modifier.padding(20.dp)) {
                 // Clear of the emoji in the corner; the chips below may run under it.
                 val clear = Modifier.padding(end = 72.dp)

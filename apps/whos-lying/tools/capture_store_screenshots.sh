@@ -109,6 +109,9 @@ for locale in $CAPTURE_LOCALES; do
   tap choose_packs 2
   shot "$locale" 06-packs
   look dark; shot "$locale" 06b-night; look light   # the same menu in the night look
+  # The games on the listing play everyday packs only: no brand or real person may show up as the word.
+  tap clear_packs 1
+  for pack in food places animals home jobs sports; do tap "pack_$pack" 1; done
   tap packs_done 2
 
   # Original game: reveal, debate, vote the impostor out, result.

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,7 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloDisplayFamily
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.entrance
+import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Elimination
 import com.jorgelillo.whoslying.domain.Game
@@ -62,33 +66,33 @@ internal fun ResultScreen(
         val outcome = game.outcome
         val impostors = game.cards.filter { it.role == Role.IMPOSTOR }
         val journalists = game.cards.filter { it.role == Role.JOURNALIST }
-        val (emojis, title, subtitle) = when (outcome) {
+        val (art, title, subtitle) = when (outcome) {
             Outcome.CiviliansWin -> Triple(
-                "😎🕵️😱",
+                R.drawable.art_win_civilians,
                 pluralStringResource(R.plurals.result_caught, impostors.size + journalists.size),
                 stringResource(R.string.result_sub_civilians)
             )
 
             Outcome.JournalistGuessed -> Triple(
-                "📰💡🤯",
+                R.drawable.art_win_journalist,
                 stringResource(R.string.result_journalist_guessed),
                 stringResource(R.string.result_sub_journalist)
             )
 
             Outcome.NoCivilians -> Triple(
-                "🎭🎭🎭",
+                R.drawable.art_win_impostors,
                 stringResource(R.string.result_nobody),
                 stringResource(R.string.result_sub_nobody)
             )
 
             Outcome.EndedEarly -> Triple(
-                "🏁",
+                R.drawable.art_home,
                 stringResource(R.string.result_ended),
                 stringResource(R.string.result_sub_ended)
             )
 
             is Outcome.InfiltratorsWin -> Triple(
-                "😏🕵️😏",
+                if (Role.IMPOSTOR in outcome.roles) R.drawable.art_win_impostors else R.drawable.art_win_journalist,
                 when (outcome.roles) {
                     setOf(Role.JOURNALIST) -> stringResource(R.string.result_journalists)
                     setOf(Role.IMPOSTOR) -> stringResource(R.string.result_impostors)
@@ -103,7 +107,7 @@ internal fun ResultScreen(
                 }
             )
 
-            null -> Triple("🕵️", "", "")
+            null -> Triple(R.drawable.art_home, "", "")
         }
         val background = when (outcome) {
             Outcome.CiviliansWin -> Neon.CiviliansBackdrop
@@ -157,12 +161,13 @@ internal fun ResultScreen(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(emojis, fontSize = 64.sp)
+                    Illustration(art, if (isShortScreen()) 110.dp else 200.dp, Modifier.entrance())
                     Text(
                         title,
                         color = Color.White,
-                        fontSize = 36.sp,
-                        lineHeight = 42.sp,
+                        fontSize = 38.sp,
+                        lineHeight = 44.sp,
+                        fontFamily = LilloDisplayFamily,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 8.dp).testTag("result_title")
@@ -188,7 +193,7 @@ internal fun ResultScreen(
                     }
                     Spacer(Modifier.height(20.dp))
                     ResultPanel {
-                        LabelValue(stringResource(R.string.result_secret_word), game.civilianWord)
+                        LabelValue(stringResource(R.string.result_secret_word), game.civilianWord, first = true)
                         impostors.firstNotNullOfOrNull { it.word ?: it.hint }?.let { decoy ->
                             LabelValue(stringResource(R.string.result_decoy), decoy)
                         }
@@ -235,8 +240,8 @@ internal fun ResultScreen(
                                 Modifier.fillMaxWidth().padding(top = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(Modifier.size(10.dp).clip(CircleShape).background(roleColor(card.role)))
-                                Spacer(Modifier.width(10.dp))
+                                Avatar(card.player, game.cards.map { it.player }, 36.dp, ring = roleColor(card.role))
+                                Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         card.player,
@@ -246,7 +251,8 @@ internal fun ResultScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        card.word ?: card.hint?.let { "💡 $it" } ?: "—",
+                                        card.word ?: card.hint?.let { stringResource(R.string.result_hint_word, it) }
+                                            ?: "—",
                                         color = Color.White.copy(alpha = 0.7f),
                                         style = MaterialTheme.typography.bodySmall
                                     )
@@ -259,7 +265,7 @@ internal fun ResultScreen(
                     if (onReport != null) {
                         TextButton(onClick = onReport, modifier = Modifier.padding(top = 8.dp).testTag("report")) {
                             Text(
-                                "⚠️  " + stringResource(R.string.report_action),
+                                stringResource(R.string.report_action),
                                 color = Color.White.copy(alpha = 0.85f)
                             )
                         }
@@ -282,7 +288,10 @@ private fun ResultPanel(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.LabelValue(label: String, value: String) {
+private fun ColumnScope.LabelValue(label: String, value: String, first: Boolean = false) {
+    if (!first) {
+        HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 4.dp), color = Color.White.copy(alpha = 0.18f))
+    }
     Text(
         label,
         color = Color.White.copy(alpha = 0.7f),

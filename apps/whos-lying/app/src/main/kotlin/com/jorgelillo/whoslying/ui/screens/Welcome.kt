@@ -40,7 +40,7 @@ internal fun WelcomeDialog(showCheckbox: Boolean, onDismiss: (dontShowAgain: Boo
         onDismissRequest = { onDismiss(dontShowAgain) },
         modifier = TestTagsAsResourceIds,
         containerColor = Neon.Card,
-        icon = { Text("🕵️", style = androidx.compose.material3.MaterialTheme.typography.displaySmall) },
+        icon = { Illustration(R.drawable.art_home, 120.dp) },
         title = { Text(stringResource(R.string.welcome_title), fontWeight = FontWeight.Black) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,2 +1,4 @@
-The whole colour picker 🎨
-- In landscape the colour wheel gets smaller and scrolls: brightness and Use are always in view
+A whole new look 🎭
+- Every role has its own character on the secret card: civilian, impostor, journalist
+- Illustrated packs, colourful player badges and a picture on every screen of the round
+- Warm sunset colours, navy at night, and a new icon

@@ -1,164 +1,118 @@
-"""Generates the launcher and store icons of Who's lying? from one geometry definition.
+"""Generates the launcher and store icons of Who's lying? from the drawn icon art (tools/art/icon.png,
+made by tools/art/illustrations.py): the masked impostor with a speech bubble, on the sunset gradient.
 
-A line-up of three: two lilac players and, in the middle, the pink one in a fedora, glancing
-sideways. The hat has a lilac outline so it still reads on the dark background at launcher size.
+Outputs (apps/whos-lying/):
+  app/src/main/res/drawable-v26/ic_launcher_background.xml        sunset gradient (adaptive background)
+  app/src/main/res/drawable-nodpi/ic_launcher_{foreground,monochrome}.png  adaptive layers, 432 px
+  app/src/main/res/mipmap-anydpi-v26/ic_launcher{,_round}.xml     adaptive icon
+  app/src/main/res/mipmap-*/ic_launcher{,_round}.png              legacy icons
+  store/play-icon-512.png                                         Play Store icon
+
+The art sits inside the adaptive safe zone (a circle of radius 33 in the 108 viewport). The
+monochrome layer is the art's silhouette with its dark parts (mask, hat band, eyes) cut out, so the
+system's tint still shows a face.
 
 Usage (repo root): .venv/bin/python apps/whos-lying/tools/generate_icon.py
 """
-import math
 import sys
 from pathlib import Path
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent.parent / "scripts"))
-from icon_lib import f, write_icon  # noqa: E402
+from icon_lib import ADAPTIVE, DENSITIES, LEGACY_CROP, STORE_CROP, background  # noqa: E402
 
-TOP, BOTTOM = "#3A2490", "#100E20"
-PLAYER, LIAR, EYE, INK = "#7C5CFF", "#FF4D94", "#F0EEFF", "#100E20"
-HAT, HAT_OUTLINE = "#17122E", "#A996FF"
-
-# Drawn in a 108x108 design space, then fitted (scaled around the drawing's middle) into the
-# adaptive viewport so everything stays inside the r=33 safe circle.
-SCALE, FROM_MID, TO_MID = 0.94, (54.0, 59.0), (54.0, 55.0)
-
-# Players: head centre, size. Head radius 5.2 * size; body below it.
-PLAYERS = [((34.0, 58.0), 1.0, PLAYER), ((74.0, 58.0), 1.0, PLAYER), ((54.0, 54.0), 1.28, LIAR)]
-EYES_AT, EYES_SIZE = (54.0, 55.0), 1.28
-HAT_AT, HAT_W, HAT_TILT, OUTLINE = (54.0, 48.6), 13.5, -8.0, 0.55
+ART = ROOT / "tools/art/icon.png"
+RES = ROOT / "app/src/main/res"
+TOP, BOTTOM = "#E8571E", "#A3122C"
+LAYER = 432
+# Box the art fits in, in the 108 viewport: centred, a little lower so the hat clears the top.
+ART_BOX, ART_CENTRE = 70.0, (54.0, 55.0)
 
 
-def fit(x, y):
-    return TO_MID[0] + (x - FROM_MID[0]) * SCALE, TO_MID[1] + (y - FROM_MID[1]) * SCALE
+def art_layer(size: int) -> Image.Image:
+    """The art fitted into ART_BOX on a transparent size×size canvas (the 108 viewport)."""
+    k = size / 108
+    art = Image.open(ART).convert("RGBA")
+    art.thumbnail((int(ART_BOX * k), int(ART_BOX * k)), Image.LANCZOS)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    x = int(ART_CENTRE[0] * k - art.width / 2)
+    y = int(ART_CENTRE[1] * k - art.height / 2)
+    layer.alpha_composite(art, (x, y))
+    return layer
 
 
-def chaikin(points, rounds=4):
-    """Corner cutting: turns a coarse polygon into a smooth closed curve."""
-    for _ in range(rounds):
-        out = []
-        for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
-            out += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
-        points = out
-    return points
-
-
-def fedora():
-    """Brim, crown and band polygons around the brim centre, tilted and placed, in viewport coordinates."""
-    w = HAT_W
-    hb, ht, h, dent = w * 0.52, w * 0.44, w * 0.70, w * 0.14
-    crown = chaikin([(-hb, 0.6), (-hb, 0), (-ht, -h), (-ht * 0.5, -h - 0.02 * w), (0, -h + dent),
-                     (ht * 0.5, -h - 0.02 * w), (ht, -h), (hb, 0), (hb, 0.6)])
-
-    def side(y):
-        return hb + (ht - hb) * (-y / h)
-
-    y0, y1 = -h * 0.12, -h * 0.40
-    band = [(-side(y0), y0), (-side(y1), y1), (side(y1), y1), (side(y0), y0)]
-    brim = [(w * math.cos(t), w * 0.16 * math.sin(t) - w * 0.09 * abs(math.cos(t)) ** 3)
-            for t in (i / 96 * math.tau for i in range(96))]
-    a = math.radians(HAT_TILT)
-    cx, cy = HAT_AT
-
-    def place(points):
-        return [fit(cx + x * math.cos(a) - y * math.sin(a), cy + x * math.sin(a) + y * math.cos(a)) for x, y in points]
-
-    return place(brim), place(crown), place(band)
-
-
-def player_shapes(centre, size):
-    """Head circle (cx, cy, r) and body rounded rect (x0, y0, x1, y1, r), in viewport coordinates."""
-    x, y = centre
-    hx, hy = fit(x, y)
-    bx0, by0 = fit(x - 8.5 * size, y + 7 * size)
-    bx1, by1 = fit(x + 8.5 * size, y + 22 * size)
-    return (hx, hy, 5.2 * size * SCALE), (bx0, by0, bx1, by1, 7 * size * SCALE)
-
-
-def eye_shapes():
-    """(eye ellipse cx, cy, rx, ry) and (pupil cx, cy, r) for both eyes, looking right."""
-    (x, y), s = EYES_AT, EYES_SIZE
-    out = []
-    for dx in (-2.4, 2.4):
-        ex, ey = fit(x + dx * s, y)
-        px, py = fit(x + dx * s + 0.9 * s, y + 0.2 * s)
-        out.append(((ex, ey, 1.9 * s * SCALE, 1.5 * s * SCALE), (px, py, 0.85 * s * SCALE)))
+def foreground() -> Image.Image:
+    """The art with a soft dark shadow under it, so it lifts off the gradient."""
+    art = art_layer(LAYER)
+    shadow = Image.new("RGBA", art.size, (40, 6, 20, 0))
+    shadow.putalpha(art.getchannel("A").point(lambda a: int(a * 0.45)).filter(ImageFilter.GaussianBlur(LAYER / 60)))
+    out = Image.new("RGBA", art.size, (0, 0, 0, 0))
+    out.alpha_composite(shadow, (0, int(LAYER / 90)))
+    out.alpha_composite(art)
     return out
 
 
-def rr(x0, y0, x1, y1, r):
-    return (f"M{f(x0 + r)},{f(y0)} H{f(x1 - r)} A{f(r)},{f(r)} 0 0 1 {f(x1)},{f(y0 + r)} V{f(y1 - r)} "
-            f"A{f(r)},{f(r)} 0 0 1 {f(x1 - r)},{f(y1)} H{f(x0 + r)} A{f(r)},{f(r)} 0 0 1 {f(x0)},{f(y1 - r)} "
-            f"V{f(y0 + r)} A{f(r)},{f(r)} 0 0 1 {f(x0 + r)},{f(y0)} Z")
+def monochrome() -> Image.Image:
+    """White silhouette of the art with its dark parts cut out."""
+    art = art_layer(LAYER)
+    alpha = art.getchannel("A")
+    light = art.convert("L").point(lambda v: 255 if v > 70 else 0)
+    mask = Image.composite(light, Image.new("L", art.size, 0), alpha.point(lambda a: 255 if a > 128 else 0))
+    out = Image.new("RGBA", art.size, (255, 255, 255, 0))
+    out.putalpha(mask.filter(ImageFilter.MedianFilter(5)))
+    return out
 
 
-def poly(points):
-    (x, y), *rest = points
-    return f"M{f(x)},{f(y)} " + " ".join(f"L{f(a)},{f(b)}" for a, b in rest) + " Z"
+def gradient(size: int, crop: tuple[int, int]) -> Image.Image:
+    """The diagonal sunset gradient, as the part `crop` of the 108 viewport shows it."""
+    lo, hi = crop
+    top, bottom = Image.new("RGB", (size, size), TOP), Image.new("RGB", (size, size), BOTTOM)
+    k = size / (hi - lo)
+    ramp = Image.new("L", (size, size))
+    ramp.putdata([int(255 * ((x + y) / k + 2 * lo) / 216) for y in range(size) for x in range(size)])
+    return Image.composite(bottom, top, ramp)
 
 
-def circle(cx, cy, r):
-    return f"M{f(cx - r)},{f(cy)} a{f(r)},{f(r)} 0 1 0 {f(2 * r)},0 a{f(r)},{f(r)} 0 1 0 {f(-2 * r)},0 Z"
+def full(size: int, crop: tuple[int, int], layer: Image.Image) -> Image.Image:
+    """Background and foreground together, as the launcher shows the part `crop` of the viewport."""
+    lo, hi = crop
+    k = LAYER / 108
+    part = layer.crop((int(lo * k), int(lo * k), int(hi * k), int(hi * k))).resize((size, size), Image.LANCZOS)
+    img = gradient(size, crop).convert("RGBA")
+    img.alpha_composite(part)
+    return img
 
 
-def ellipse(cx, cy, rx, ry):
-    return f"M{f(cx - rx)},{f(cy)} a{f(rx)},{f(ry)} 0 1 0 {f(2 * rx)},0 a{f(rx)},{f(ry)} 0 1 0 {f(-2 * rx)},0 Z"
-
-
-def path(d, color=None, stroke=None, width=None):
-    if color:
-        attrs = f'android:fillColor="{color}"'
-    else:
-        attrs = (f'android:strokeColor="{stroke}"\n        android:strokeWidth="{f(width)}"\n'
-                 '        android:strokeLineJoin="round"')
-    return f'    <path\n        {attrs}\n        android:pathData="{d}" />'
-
-
-def foreground():
-    brim, crown, band = fedora()
-    people = []
-    for centre, size, colour in PLAYERS:
-        head, body = player_shapes(centre, size)
-        people += [path(circle(*head), colour), path(rr(*body), colour)]
-    eyes = []
-    for eye, pupil in eye_shapes():
-        eyes += [path(ellipse(*eye), EYE), path(circle(*pupil), INK)]
-    outline_width = 2 * OUTLINE * SCALE
-    hat = ([path(poly(brim), stroke=HAT_OUTLINE, width=outline_width), path(poly(crown), stroke=HAT_OUTLINE, width=outline_width)]
-           + [path(poly(crown), HAT), path(poly(band), LIAR), path(poly(brim), HAT)])
-    return people + eyes + hat
-
-
-def monochrome():
-    """Themed icons: the two others at half strength, the liar and the hat solid."""
-    brim, crown, _ = fedora()
-    mono = []
-    for (centre, size, _), alpha in zip(PLAYERS, ("#80000000", "#80000000", "#FF000000")):
-        head, body = player_shapes(centre, size)
-        mono += [path(circle(*head), alpha), path(rr(*body), alpha)]
-    return mono + [path(poly(crown), "#FF000000"), path(poly(brim), "#FF000000")]
-
-
-def draw(img, P, k):
-    """The foreground with Pillow, matching the vector layers."""
-    d = ImageDraw.Draw(img)
-    for centre, scale, colour in PLAYERS:
-        (hx, hy, hr), (x0, y0, x1, y1, r) = player_shapes(centre, scale)
-        d.ellipse([P(hx - hr, hy - hr), P(hx + hr, hy + hr)], fill=colour)
-        d.rounded_rectangle([P(x0, y0), P(x1, y1)], radius=r * k, fill=colour)
-    for (ex, ey, rx, ry), (px, py, pr) in eye_shapes():
-        d.ellipse([P(ex - rx, ey - ry), P(ex + rx, ey + ry)], fill=EYE)
-        d.ellipse([P(px - pr, py - pr), P(px + pr, py + pr)], fill=INK)
-    brim, crown, band = fedora()
-    # Outline: the silhouette pushed out in a ring, behind the hat.
-    o = OUTLINE * SCALE
-    for j in range(36):
-        dx, dy = o * math.cos(j / 36 * math.tau), o * math.sin(j / 36 * math.tau)
-        for shape in (brim, crown):
-            d.polygon([P(x + dx, y + dy) for x, y in shape], fill=HAT_OUTLINE)
-    for shape, colour in ((crown, HAT), (band, LIAR), (brim, HAT)):
-        d.polygon([P(*p) for p in shape], fill=colour)
+def main() -> None:
+    nodpi, v26, anydpi = RES / "drawable-nodpi", RES / "drawable-v26", RES / "mipmap-anydpi-v26"
+    for folder in (nodpi, v26, anydpi):
+        folder.mkdir(parents=True, exist_ok=True)
+    for old in ("ic_launcher_foreground.xml", "ic_launcher_monochrome.xml"):
+        (RES / "drawable" / old).unlink(missing_ok=True)
+    (v26 / "ic_launcher_background.xml").write_text(background(TOP, BOTTOM, diagonal=True))
+    layer = foreground()
+    layer.save(nodpi / "ic_launcher_foreground.png", optimize=True)
+    monochrome().save(nodpi / "ic_launcher_monochrome.png", optimize=True)
+    (anydpi / "ic_launcher.xml").write_text(ADAPTIVE)
+    (anydpi / "ic_launcher_round.xml").write_text(ADAPTIVE)
+    for name, px in DENSITIES.items():
+        icon = full(px * 4, LEGACY_CROP, layer).resize((px, px), Image.LANCZOS)
+        for shape, filename in (("square", "ic_launcher.png"), ("circle", "ic_launcher_round.png")):
+            mask = Image.new("L", (px * 4, px * 4), 0)
+            draw = ImageDraw.Draw(mask)
+            if shape == "square":
+                draw.rounded_rectangle([0, 0, px * 4 - 1, px * 4 - 1], radius=px * 4 * 0.2, fill=255)
+            else:
+                draw.ellipse([0, 0, px * 4 - 1, px * 4 - 1], fill=255)
+            out = icon.copy()
+            out.putalpha(mask.resize((px, px), Image.LANCZOS))
+            out.save(RES / f"mipmap-{name}" / filename, optimize=True)
+    (ROOT / "store").mkdir(exist_ok=True)
+    full(512, STORE_CROP, layer).convert("RGB").save(ROOT / "store/play-icon-512.png", optimize=True)
+    print("Icons generated.")
 
 
 if __name__ == "__main__":
-    write_icon(ROOT, TOP, BOTTOM, foreground(), monochrome(), draw)
+    main()

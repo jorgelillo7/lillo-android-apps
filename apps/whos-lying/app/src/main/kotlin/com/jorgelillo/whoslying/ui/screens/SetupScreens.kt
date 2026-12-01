@@ -1,5 +1,6 @@
 package com.jorgelillo.whoslying.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -66,6 +68,7 @@ import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSettingRow
 import com.jorgelillo.core.designsystem.LilloSummaryHero
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.GameMode
@@ -111,9 +114,24 @@ internal fun HomeScreen(
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeChip("📖", stringResource(R.string.rules_short), onHowTo, Modifier.weight(1f).testTag("how_to"))
-            HomeChip("🎭", stringResource(R.string.modes_short), onModes, Modifier.weight(1f).testTag("modes"))
-            HomeChip("🗂️", stringResource(R.string.packs_short), onPacks, Modifier.weight(1f).testTag("packs"))
+            HomeChip(
+                R.drawable.art_rules,
+                stringResource(R.string.rules_short),
+                onHowTo,
+                Modifier.weight(1f).testTag("how_to")
+            )
+            HomeChip(
+                R.drawable.mode_mysterious,
+                stringResource(R.string.modes_short),
+                onModes,
+                Modifier.weight(1f).testTag("modes")
+            )
+            HomeChip(
+                R.drawable.art_packs_empty,
+                stringResource(R.string.packs_short),
+                onPacks,
+                Modifier.weight(1f).testTag("packs")
+            )
         }
     }, readable = true) {
         val summary = group?.takeIf { it.players.isNotEmpty() }
@@ -123,8 +141,12 @@ internal fun HomeScreen(
             GroupSummary(summary)
         } else {
             Spacer(Modifier.weight(1f))
-            Emoji("🕵️", size = if (summary != null) 80 else 110, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(16.dp))
+            Illustration(
+                R.drawable.art_home,
+                if (summary != null) 150.dp else 240.dp,
+                Modifier.align(Alignment.CenterHorizontally).entrance()
+            )
+            Spacer(Modifier.height(12.dp))
             Text(
                 stringResource(R.string.home_title),
                 style = MaterialTheme.typography.displayMedium,
@@ -189,13 +211,14 @@ private fun GroupSummary(group: HomeGroup) {
         title = stringResource(R.string.hero_title),
         subtitle = pluralStringResource(R.plurals.hero_players, group.players.size, group.players.size) + " · " + mode,
         colors = Neon.Hero,
-        emoji = "👥",
-        chips = chips
+        emoji = "",
+        chips = chips,
+        illustration = { size -> Illustration(R.drawable.art_podium, size) }
     )
 }
 
 @Composable
-private fun HomeChip(emoji: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun HomeChip(@DrawableRes art: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .clip(MaterialTheme.shapes.large)
@@ -204,7 +227,7 @@ private fun HomeChip(emoji: String, label: String, onClick: () -> Unit, modifier
             .padding(horizontal = 8.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(emoji, style = MaterialTheme.typography.titleLarge)
+        Illustration(art, 40.dp)
         Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -258,12 +281,19 @@ internal fun PlayersScreen(
                             imeAction = ImeAction.Done
                         ),
                         keyboardActions = KeyboardActions(onDone = { add() }),
+                        shape = CircleShape,
                         modifier = Modifier.weight(1f).testTag("player_name")
                     )
                     Spacer(Modifier.width(10.dp))
-                    FilledIconButton(onClick = {
-                        add()
-                    }, enabled = draft.isNotBlank(), modifier = Modifier.size(52.dp).testTag("add_player")) {
+                    FilledIconButton(
+                        onClick = { add() },
+                        enabled = draft.isNotBlank(),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Neon.Go,
+                            contentColor = Neon.OnFill
+                        ),
+                        modifier = Modifier.size(56.dp).testTag("add_player")
+                    ) {
                         if (renaming != null) {
                             Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.players_rename_save))
                         } else {
@@ -282,22 +312,39 @@ internal fun PlayersScreen(
         },
         readable = true
     ) {
-        Text(
-            if (players.size < Rules.MIN_PLAYERS) {
-                pluralStringResource(R.plurals.players_need_more, Rules.MIN_PLAYERS, Rules.MIN_PLAYERS)
-            } else {
-                stringResource(R.string.players_range, Rules.MIN_PLAYERS, Rules.MAX_PLAYERS)
-            },
-            color = Neon.Muted
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!isShortScreen()) {
+                Illustration(R.drawable.art_home, 76.dp)
+                Spacer(Modifier.width(14.dp))
+            }
+            Column {
+                Text(
+                    if (players.size < Rules.MIN_PLAYERS) {
+                        pluralStringResource(R.plurals.players_need_more, Rules.MIN_PLAYERS, Rules.MIN_PLAYERS)
+                    } else {
+                        stringResource(R.string.players_range, Rules.MIN_PLAYERS, Rules.MAX_PLAYERS)
+                    },
+                    color = Neon.Muted
+                )
+                if (players.isNotEmpty()) {
+                    Text(
+                        pluralStringResource(R.plurals.hero_players, players.size, players.size),
+                        color = Neon.TurquoiseText,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(players, key = { it }) { name ->
                 Row(
-                    Modifier.fillMaxWidth().clip(CircleShape).background(Neon.Card).padding(start = 10.dp),
+                    Modifier.fillMaxWidth().clip(CircleShape).background(Neon.Card).padding(start = 10.dp)
+                        .padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Avatar(name, players, 38.dp)
+                    Avatar(name, players, 44.dp)
                     Text(
                         name,
                         Modifier.weight(1f).padding(horizontal = 14.dp),
@@ -365,7 +412,7 @@ internal fun SetupScreen(
             ModePicker(settings.mode, onPick = { mode -> onChange { it.copy(mode = mode) } }, onInfo = onModesInfo)
             LilloSettingRow(
                 stringResource(R.string.setup_drawing),
-                leading = "🎨",
+                leadingContent = { Illustration(R.drawable.art_drawing, 36.dp) },
                 subtitle = stringResource(R.string.setup_drawing_desc),
                 containerColor = Neon.Card
             ) {
@@ -380,7 +427,7 @@ internal fun SetupScreen(
             )
             SettingsGroup {
                 GroupRow(
-                    "👥",
+                    R.drawable.art_home,
                     stringResource(R.string.players_title),
                     tag = "players_row",
                     onClick = onPlayers,
@@ -391,7 +438,7 @@ internal fun SetupScreen(
 
                     else -> {
                         GroupDivider()
-                        GroupRow("🕵️", stringResource(R.string.setup_impostors)) {
+                        GroupRow(R.drawable.mode_original, stringResource(R.string.setup_impostors)) {
                             Stepper(
                                 label = stringResource(R.string.setup_impostors),
                                 value = settings.impostors,
@@ -404,7 +451,7 @@ internal fun SetupScreen(
                         if (settings.mode == GameMode.MYSTERIOUS) {
                             GroupDivider()
                             GroupRow(
-                                "📰",
+                                R.drawable.role_journalist,
                                 stringResource(R.string.setup_journalists),
                                 subtitle = stringResource(R.string.setup_journalists_desc)
                             ) {
@@ -433,7 +480,7 @@ internal fun SetupScreen(
                         if (settings.mode == GameMode.ORIGINAL) {
                             GroupDivider()
                             GroupRow(
-                                "💡",
+                                R.drawable.art_hint,
                                 stringResource(R.string.setup_hint),
                                 subtitle = stringResource(R.string.setup_hint_desc)
                             ) {
@@ -449,7 +496,7 @@ internal fun SetupScreen(
                 // Chaos keeps no score, so it has no match to count rounds for.
                 if (settings.mode != GameMode.CHAOS) {
                     GroupRow(
-                        "🏆",
+                        R.drawable.art_podium,
                         stringResource(R.string.setup_rounds),
                         tag = "rounds_row",
                         onClick = { picking = PICK_ROUNDS },
@@ -458,7 +505,7 @@ internal fun SetupScreen(
                     GroupDivider()
                 }
                 GroupRow(
-                    "⏱️",
+                    R.drawable.art_timeup,
                     stringResource(R.string.setup_timer),
                     tag = "timer_row",
                     onClick = { picking = PICK_TIMER },
@@ -469,7 +516,7 @@ internal fun SetupScreen(
             val chosen = packs.filter { it.id in settings.packIds }
             LilloSettingRow(
                 stringResource(R.string.setup_packs),
-                leading = "🗂️",
+                leadingContent = { Illustration(R.drawable.art_packs_empty, 36.dp) },
                 subtitle = when {
                     settings.packIds.isEmpty() -> stringResource(R.string.pick_packs_all)
                     chosen.size <= 3 -> chosen.joinToString { "${it.emoji} ${it.name}" }
@@ -538,26 +585,30 @@ private fun timerLabel(seconds: Int): String = if (seconds == 0) {
 @Composable
 private fun ModePicker(selected: GameMode, onPick: (GameMode) -> Unit, onInfo: () -> Unit) {
     val modes = listOf(
-        Triple(GameMode.ORIGINAL, "🕵️", R.string.mode_original to R.string.mode_original_desc),
-        Triple(GameMode.MYSTERIOUS, "🎭", R.string.mode_mysterious to R.string.mode_mysterious_desc),
-        Triple(GameMode.CHAOS, "🌀", R.string.mode_chaos to R.string.mode_chaos_desc)
+        Triple(GameMode.ORIGINAL, R.drawable.mode_original, R.string.mode_original to R.string.mode_original_desc),
+        Triple(
+            GameMode.MYSTERIOUS,
+            R.drawable.mode_mysterious,
+            R.string.mode_mysterious to R.string.mode_mysterious_desc
+        ),
+        Triple(GameMode.CHAOS, R.drawable.mode_chaos, R.string.mode_chaos to R.string.mode_chaos_desc)
     )
     Column {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            modes.forEach { (mode, emoji, texts) ->
+            modes.forEach { (mode, art, texts) ->
                 val isSelected = mode == selected
                 Column(
                     Modifier
                         .weight(1f)
                         .clip(MaterialTheme.shapes.large)
                         .background(if (isSelected) Neon.CardHigh else Neon.Card)
-                        .border(2.dp, if (isSelected) Neon.Violet else Color.Transparent, MaterialTheme.shapes.large)
+                        .border(3.dp, if (isSelected) Neon.Brand else Color.Transparent, MaterialTheme.shapes.large)
                         .selectable(isSelected, role = Role.RadioButton) { onPick(mode) }
                         .padding(vertical = 14.dp, horizontal = 6.dp)
                         .testTag("mode_${mode.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(emoji, style = MaterialTheme.typography.headlineMedium)
+                    Illustration(art, 56.dp)
                     Text(
                         stringResource(texts.first),
                         fontWeight = FontWeight.Bold,
@@ -590,7 +641,7 @@ private fun SettingsGroup(content: @Composable () -> Unit) = Column(
 
 @Composable
 private fun GroupRow(
-    leading: String,
+    @DrawableRes art: Int,
     title: String,
     subtitle: String? = null,
     tag: String? = null,
@@ -599,7 +650,7 @@ private fun GroupRow(
     control: (@Composable () -> Unit)? = null
 ) = LilloSettingRow(
     title,
-    leading = leading,
+    leadingContent = { Illustration(art, 36.dp) },
     subtitle = subtitle,
     containerColor = Color.Transparent,
     tag = tag,
@@ -715,6 +766,6 @@ private fun NeonSwitch(checked: Boolean, tag: String, onChange: (Boolean) -> Uni
         checked = checked,
         onCheckedChange = onChange,
         modifier = Modifier.testTag(tag),
-        colors = SwitchDefaults.colors(checkedTrackColor = Neon.Violet, checkedThumbColor = Color.White)
+        colors = SwitchDefaults.colors(checkedTrackColor = Neon.Brand, checkedThumbColor = Color.White)
     )
 }

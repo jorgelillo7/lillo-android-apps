@@ -3,6 +3,7 @@ package com.jorgelillo.core.designsystem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * A settings-style row on a rounded card: optional [leading] emoji, a title and an optional
+ * A settings-style row on a rounded card: optional [leading] emoji (or [leadingContent], such as an
+ * app's illustration), a title and an optional
  * subtitle, and an optional [trailing] control (a switch, a stepper). Tappable when [onClick] is set.
  */
 @Composable
@@ -38,6 +40,7 @@ fun LilloSettingRow(
     tag: String? = null,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
+    leadingContent: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     val shape = MaterialTheme.shapes.large
@@ -52,9 +55,9 @@ fun LilloSettingRow(
             .then(if (tag != null) Modifier.testTag(tag) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (leading !=
-            null
-        ) {
+        if (leadingContent != null) {
+            Box(Modifier.padding(end = 14.dp)) { leadingContent() }
+        } else if (leading != null) {
             Text(leading, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(end = 14.dp))
         }
         Column(Modifier.weight(1f)) {

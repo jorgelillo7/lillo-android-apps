@@ -36,17 +36,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jorgelillo.core.designsystem.LilloAvatar
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloColors
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.ui.theme.Neon
 
-/** Player colors for avatars, by position in the group. */
-val avatarColors = listOf(Neon.Pink, Neon.Turquoise, Color(0xFF8B6EFF), Neon.Amber)
-
-/** A player's avatar in their group colour (by position in [players]). */
+/** A player's disc with their initial, coloured by their position in [players]. */
 @Composable
 internal fun Avatar(
     player: String,
@@ -54,14 +50,7 @@ internal fun Avatar(
     size: Dp,
     modifier: Modifier = Modifier,
     ring: Color? = null
-) = LilloAvatar(
-    player,
-    avatarColors[players.indexOf(player).coerceAtLeast(0) % avatarColors.size],
-    size,
-    modifier,
-    contentColor = Neon.OnFill,
-    ring = ring
-)
+) = InitialAvatar(player, players.indexOf(player), size, modifier, ring)
 
 /** Big emoji used as illustration (no image assets needed). */
 @Composable

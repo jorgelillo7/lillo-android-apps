@@ -55,7 +55,7 @@ motion:
 ## Overview
 
 Eight apps, one family. Each app has **its own colour** (gold for tournaments, green for the league,
-violet for the impostor, red and gold for Christmas…), and every app builds its screens **the same
+sunset orange on navy for the impostor, red and gold for Christmas…), and every app builds its screens **the same
 way** from it: same recipe for surfaces and text, same components from `:core:designsystem`, same
 rules for contrast and motion. Every app has a light and a dark look that follow the phone, with
 a choice in the About sheet (`LilloTheme(light, dark)`); each app's DESIGN.md says what its two

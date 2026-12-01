@@ -2,8 +2,14 @@ package com.jorgelillo.whoslying.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -16,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +32,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,10 +52,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -53,12 +65,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
+import com.jorgelillo.core.designsystem.animationsEnabled
+import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Card
 import com.jorgelillo.whoslying.domain.Game
@@ -106,17 +121,18 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
             // Clipped so the lifted curtain never covers the header.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val height = constraints.maxHeight.toFloat()
-                // Short screens (landscape phones, handhelds like the AYN Thor): smaller curtain content so it all fits.
-                val compact = maxHeight < 440.dp
+                // Short screens (landscape phones, handhelds like the AYN Thor) and large text: the portrait goes
+                // beside the text, so the word always fits. The full card is a 220dp portrait plus ~340dp of text at 1x.
+                val compact = maxHeight < 220.dp + 340.dp * LocalDensity.current.fontScale
                 Box(Modifier.fillMaxSize().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
-                    SecretCard(card, compact)
+                    SecretCard(card, compact, revealed = peeked)
                 }
                 Column(
                     Modifier
                         .fillMaxSize()
                         .offset { IntOffset(0, -lift.value.roundToInt()) }
                         .clip(MaterialTheme.shapes.extraLarge)
-                        .background(Curtain)
+                        .background(Neon.Curtain)
                         .border(2.dp, Color.White.copy(alpha = 0.25f), MaterialTheme.shapes.extraLarge)
                         .pointerInput(index) {
                             val drop: () -> Unit = {
@@ -146,7 +162,7 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         ) {
-                            Emoji("🤫", size = 56)
+                            Illustration(R.drawable.art_home, 104.dp)
                             Spacer(Modifier.width(24.dp))
                             Column {
                                 Text(
@@ -161,11 +177,14 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                                     color = Color.White
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                Text(
-                                    "⬆  " + stringResource(R.string.reveal_tap),
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    SwipeUpHint(24.dp)
+                                    Text(
+                                        stringResource(R.string.reveal_tap),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                             }
                         }
                     } else {
@@ -176,15 +195,16 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
                         )
                         Text(
                             card.player,
-                            style = MaterialTheme.typography.displayMedium,
+                            style = MaterialTheme.typography.displayLarge,
                             fontWeight = FontWeight.Black,
                             color = Color.White,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
-                        Spacer(Modifier.height(32.dp))
-                        Emoji("🤫", size = 84)
-                        Spacer(Modifier.height(24.dp))
-                        Text("⬆", color = Color.White, fontSize = 36.sp)
+                        Spacer(Modifier.height(20.dp))
+                        Illustration(R.drawable.art_home, 240.dp, Modifier.entrance())
+                        Spacer(Modifier.height(16.dp))
+                        SwipeUpHint(48.dp)
                         Text(
                             stringResource(R.string.reveal_tap),
                             color = Color.White,
@@ -199,13 +219,33 @@ internal fun RevealScreen(game: Game, onDone: () -> Unit, onQuit: () -> Unit) {
     }
 }
 
+/** An arrow pointing up that bobs gently (still with animations off): drag the curtain up. */
+@Composable
+private fun SwipeUpHint(size: Dp) {
+    val bob = if (animationsEnabled()) {
+        val transition = rememberInfiniteTransition(label = "hint")
+        transition.animateFloat(
+            0f,
+            -8f,
+            infiniteRepeatable(tween(700), RepeatMode.Reverse),
+            label = "bob"
+        ).value
+    } else {
+        0f
+    }
+    Icon(
+        Icons.Filled.KeyboardArrowUp,
+        contentDescription = null,
+        tint = Color.White,
+        modifier = Modifier.size(size).offset { IntOffset(0, (bob * density).roundToInt()) }
+    )
+}
+
 /** How far the curtain must be lifted (share of its height) to count as "seen". */
 private const val PEEK_SHARE = 0.22f
 
-private val Curtain = Brush.verticalGradient(listOf(Color(0xFF9B7DFF), Color(0xFF5A35E6)))
-
 @Composable
-internal fun SecretCard(card: Card, compact: Boolean) {
+internal fun SecretCard(card: Card, compact: Boolean, revealed: Boolean = true) {
     val noWord = card.word == null
     val accent = when {
         !card.knowsRole -> Neon.Turquoise
@@ -213,83 +253,127 @@ internal fun SecretCard(card: Card, compact: Boolean) {
         card.role == Role.JOURNALIST -> Neon.Amber
         else -> Neon.Pink
     }
+    // Mysterious: everyone who does not know their role gets the same sealed envelope, so the art gives nothing away.
+    val portrait = if (card.knowsRole) Art.role(card.role) else R.drawable.role_secret
+    val animate = animationsEnabled()
+    val pop by animateFloatAsState(
+        if (revealed || !animate) 1f else 0.8f,
+        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        label = "portrait"
+    )
+    // The card turns face up as the curtain passes the peek line: edge-on (90°) until then.
+    val flip by animateFloatAsState(
+        if (revealed || !animate) 0f else 90f,
+        tween(durationMillis = 420),
+        label = "flip"
+    )
+    val shape = MaterialTheme.shapes.extraLarge
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraLarge)
+            .graphicsLayer {
+                rotationY = flip
+                cameraDistance = 16 * density
+            }
+            .clip(shape)
             .background(Neon.Night)
-            .border(3.dp, accent, MaterialTheme.shapes.extraLarge)
-            .padding(if (compact) 14.dp else 28.dp),
+            .border(3.dp, accent, shape),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Short screens drop the name (it is on the curtain) and shrink everything so the word fits.
-        if (!compact) {
-            Text(card.player, color = Neon.Muted, style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(18.dp))
-        }
-        if (card.knowsRole) {
-            Emoji(
-                when (card.role) {
-                    Role.CIVILIAN -> "👥"
-                    Role.IMPOSTOR -> "🕵️"
-                    Role.JOURNALIST -> "📰"
-                },
-                size = if (compact) 36 else 64
-            )
-            Text(
-                when (card.role) {
-                    Role.CIVILIAN -> stringResource(R.string.role_civilian)
-                    Role.IMPOSTOR -> stringResource(R.string.reveal_you_are_impostor)
-                    Role.JOURNALIST -> stringResource(R.string.reveal_you_are_journalist)
-                },
-                color = accent,
-                style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag("secret_role")
-            )
-        }
-        if (noWord) {
-            val hint = card.hint
-            Text(
-                if (hint != null) {
-                    stringResource(R.string.reveal_hint, hint)
-                } else {
-                    stringResource(
-                        if (card.role ==
-                            Role.JOURNALIST
-                        ) {
-                            R.string.reveal_journalist_desc
-                        } else {
-                            R.string.reveal_impostor_desc
-                        }
-                    )
-                },
-                color = if (hint != null) Color.White else Neon.Muted,
-                style = if (hint != null) {
-                    MaterialTheme.typography.headlineSmall
-                } else if (compact) {
-                    MaterialTheme.typography.bodySmall
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
-                fontWeight = if (hint != null) FontWeight.Bold else null,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = if (compact) 2.dp else 8.dp).testTag("secret_hint")
-            )
+        if (compact) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Illustration(
+                    portrait,
+                    96.dp,
+                    Modifier.background(glow(accent)).graphicsLayer {
+                        scaleX = pop
+                        scaleY = pop
+                    }
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    SecretCardText(card, accent, noWord, compact = true)
+                }
+            }
         } else {
-            // Mysterious impostors also land here: the same layout as civilians, so nothing gives them away.
-            Text(stringResource(R.string.reveal_your_word), color = Neon.Muted)
-            Text(
-                card.word.orEmpty(),
-                color = accent,
-                fontSize = if (compact) 32.sp else 44.sp,
-                fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center,
-                lineHeight = if (compact) 36.sp else 48.sp,
-                modifier = Modifier.padding(vertical = if (compact) 2.dp else 8.dp).testTag("secret_word")
-            )
+            Box(
+                Modifier.fillMaxWidth().background(Neon.roleGlow(accent)).padding(top = 16.dp),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                Illustration(
+                    portrait,
+                    220.dp,
+                    Modifier.graphicsLayer {
+                        scaleX = pop
+                        scaleY = pop
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                    }
+                )
+            }
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(card.player, color = Neon.Muted, style = MaterialTheme.typography.titleMedium)
+                SecretCardText(card, accent, noWord, compact = false)
+            }
         }
+    }
+}
+
+@Composable
+private fun ColumnScope.SecretCardText(card: Card, accent: Color, noWord: Boolean, compact: Boolean) {
+    if (card.knowsRole) {
+        Text(
+            when (card.role) {
+                Role.CIVILIAN -> stringResource(R.string.role_civilian)
+                Role.IMPOSTOR -> stringResource(R.string.reveal_you_are_impostor)
+                Role.JOURNALIST -> stringResource(R.string.reveal_you_are_journalist)
+            },
+            color = accent,
+            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("secret_role")
+        )
+    }
+    if (noWord) {
+        val hint = card.hint
+        Text(
+            if (hint != null) {
+                stringResource(R.string.reveal_hint, hint)
+            } else {
+                stringResource(
+                    if (card.role == Role.JOURNALIST) R.string.reveal_journalist_desc else R.string.reveal_impostor_desc
+                )
+            },
+            color = if (hint != null) Color.White else Neon.Ink,
+            style = if (hint != null) {
+                if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall
+            } else if (compact) {
+                MaterialTheme.typography.bodySmall
+            } else {
+                MaterialTheme.typography.bodyLarge
+            },
+            fontWeight = if (hint != null) FontWeight.Bold else null,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = if (compact) 2.dp else 8.dp).testTag("secret_hint")
+        )
+    } else {
+        // Mysterious impostors also land here: the same layout as civilians, so nothing gives them away.
+        Text(stringResource(R.string.reveal_your_word), color = Neon.Muted)
+        Text(
+            card.word.orEmpty(),
+            color = accent,
+            fontSize = if (compact) 32.sp else 48.sp,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+            lineHeight = if (compact) 36.sp else 52.sp,
+            modifier = Modifier.padding(vertical = if (compact) 2.dp else 4.dp).testTag("secret_word")
+        )
     }
 }
 
