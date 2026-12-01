@@ -204,7 +204,7 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(top = if (short) 4.dp else 12.dp)
                         ) {
-                            Avatar(winner, players, if (short) 72.dp else 128.dp, ring = Neon.Amber)
+                            Avatar(winner, players, if (short) 72.dp else 128.dp, ring = Color.White, champion = true)
                         }
                         Text(
                             winner,

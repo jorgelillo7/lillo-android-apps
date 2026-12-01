@@ -24,6 +24,7 @@ import com.jorgelillo.core.designsystem.avatarInitial
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.WordPack
+import com.jorgelillo.whoslying.ui.theme.Neon
 
 /** The illustrations drawn by tools/art/illustrations.py, by what they show. */
 internal object Art {
@@ -90,10 +91,28 @@ private val avatarGradients = listOf(
     Color(0xFF0369A1) to Color(0xFF075985)
 )
 
+/** The winner's disc: gold, so it stands out on the red podium whatever their seat's colour. */
+private val championGradient = Color(0xFFFFD66B) to Color(0xFFF2A516)
+
 /** A player's disc: their seat's gradient and the first letter of their name in white. */
 @Composable
-internal fun InitialAvatar(name: String, seat: Int, size: Dp, modifier: Modifier = Modifier, ring: Color? = null) {
-    val (top, bottom) = avatarGradients[seat.coerceAtLeast(0) % avatarGradients.size]
+internal fun InitialAvatar(
+    name: String,
+    seat: Int,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    ring: Color? = null,
+    champion: Boolean = false
+) {
+    val (top, bottom) = if (champion) {
+        championGradient
+    } else {
+        avatarGradients[
+            seat.coerceAtLeast(
+                0
+            ) % avatarGradients.size
+        ]
+    }
     Box(
         modifier
             .size(size)
@@ -104,7 +123,7 @@ internal fun InitialAvatar(name: String, seat: Int, size: Dp, modifier: Modifier
     ) {
         Text(
             avatarInitial(name),
-            color = Color.White,
+            color = if (champion) Neon.OnFill else Color.White,
             fontSize = (size.value * 0.45f).sp,
             fontWeight = FontWeight.Black
         )

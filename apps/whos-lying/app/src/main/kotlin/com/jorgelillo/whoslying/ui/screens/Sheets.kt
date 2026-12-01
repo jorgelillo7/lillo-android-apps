@@ -4,18 +4,28 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -28,9 +38,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,21 +72,11 @@ val PLAY_STORE_URL = LilloLinks.playStore(BuildConfig.APPLICATION_ID)
 internal fun HowToSheet(onDismiss: () -> Unit) {
     LilloSheet(onDismiss, Neon.Card, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         listOf(
-            Triple("🤫", R.string.how_1_title, R.string.how_1),
-            Triple("💬", R.string.how_2_title, R.string.how_2),
-            Triple("🗳️", R.string.how_3_title, R.string.how_3),
-            Triple("🏆", R.string.how_4_title, R.string.how_4)
-        ).forEach { (emoji, title, body) ->
-            Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
-                Text(
-                    "$emoji  " + stringResource(title),
-                    color = Neon.AmberText,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(stringResource(body), modifier = Modifier.padding(top = 6.dp))
-            }
-        }
+            Triple(R.drawable.role_secret, R.string.how_1_title, R.string.how_1),
+            Triple(R.drawable.art_debate, R.string.how_2_title, R.string.how_2),
+            Triple(R.drawable.art_vote, R.string.how_3_title, R.string.how_3),
+            Triple(R.drawable.art_podium, R.string.how_4_title, R.string.how_4)
+        ).forEach { (art, title, body) -> IllustratedCard(art, title, body) }
     }
 }
 
@@ -140,21 +145,29 @@ internal fun ModesSheet(onDismiss: () -> Unit) {
             }
         }
         listOf(
-            Triple("🎨", R.string.modes_drawing_title, R.string.modes_drawing),
-            Triple("🏆", R.string.modes_scores_title, R.string.modes_scores),
-            Triple("💡", R.string.modes_hint_title, R.string.modes_hint),
-            Triple("⏱️", R.string.modes_timer_title, R.string.modes_timer)
-        ).forEach { (emoji, title, body) ->
-            Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
-                Text(
-                    "$emoji  " + stringResource(title),
-                    color = Neon.AmberText,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(stringResource(body), modifier = Modifier.padding(top = 6.dp))
-            }
+            Triple(R.drawable.art_drawing, R.string.modes_drawing_title, R.string.modes_drawing),
+            Triple(R.drawable.art_podium, R.string.modes_scores_title, R.string.modes_scores),
+            Triple(R.drawable.art_hint, R.string.modes_hint_title, R.string.modes_hint),
+            Triple(R.drawable.art_timeup, R.string.modes_timer_title, R.string.modes_timer)
+        ).forEach { (art, title, body) -> IllustratedCard(art, title, body) }
+    }
+}
+
+/** A rules card: its illustration beside the title, the explanation below. */
+@Composable
+private fun IllustratedCard(@DrawableRes art: Int, @StringRes title: Int, @StringRes body: Int) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(Neon.Night).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Illustration(art, 44.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                stringResource(title),
+                color = Neon.AmberText,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
+        Text(stringResource(body), modifier = Modifier.padding(top = 6.dp))
     }
 }
 
@@ -187,7 +200,7 @@ internal fun ReportSheet(word: String, decoy: String?, pack: String, language: S
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            "⚠️  " + stringResource(R.string.report_title),
+            stringResource(R.string.report_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Black
         )
@@ -211,7 +224,7 @@ internal fun ReportSheet(word: String, decoy: String?, pack: String, language: S
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(reason, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                Text(if (selected) "✅" else "⚪")
+                Tick(selected)
             }
         }
         OutlinedTextField(
@@ -252,34 +265,61 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
             fontWeight = FontWeight.Black
         )
         if (canPickAppLanguage) {
-            SettingsRow("🌐", stringResource(CoreR.string.lillo_language), currentAppLanguageName(), "language") {
+            SettingsRow(
+                RowIcon.Of(painterResource(R.drawable.ic_language)),
+                stringResource(CoreR.string.lillo_language),
+                currentAppLanguageName(),
+                "language"
+            ) {
                 pickLanguage =
                     true
             }
         }
         LilloThemeModeChoice(Modifier.padding(vertical = 4.dp))
-        SettingsRow("📖", stringResource(R.string.how_to_play), null, "settings_how_to") {
+        SettingsRow(RowIcon.Art(R.drawable.art_rules), stringResource(R.string.how_to_play), null, "settings_how_to") {
             onDismiss()
             onHowTo()
         }
-        SettingsRow("🎭", stringResource(R.string.modes_title), null, "settings_modes") {
+        SettingsRow(
+            RowIcon.Art(R.drawable.mode_mysterious),
+            stringResource(R.string.modes_title),
+            null,
+            "settings_modes"
+        ) {
             onDismiss()
             onModes()
         }
         SettingsRow(
-            "💌",
+            RowIcon.Of(rememberVectorPainter(Icons.Filled.Share)),
             stringResource(R.string.settings_share),
             stringResource(R.string.settings_share_desc),
             "share"
         ) {
             context.shareText(shareText)
         }
-        SettingsRow("🤝", stringResource(R.string.welcome_settings), null, "settings_welcome") {
+        SettingsRow(
+            RowIcon.Art(R.drawable.art_home),
+            stringResource(R.string.welcome_settings),
+            null,
+            "settings_welcome"
+        ) {
             onDismiss()
             onWelcome()
         }
-        SettingsRow("⭐", stringResource(R.string.about_rate), null, "rate") { uriHandler.openUri(PLAY_STORE_URL) }
-        SettingsRow("🔒", stringResource(R.string.about_privacy), null, "privacy") {
+        SettingsRow(
+            RowIcon.Of(rememberVectorPainter(Icons.Filled.Star)),
+            stringResource(R.string.about_rate),
+            null,
+            "rate"
+        ) {
+            uriHandler.openUri(PLAY_STORE_URL)
+        }
+        SettingsRow(
+            RowIcon.Of(rememberVectorPainter(Icons.Filled.Lock)),
+            stringResource(R.string.about_privacy),
+            null,
+            "privacy"
+        ) {
             uriHandler.openUri(PRIVACY_POLICY_URL)
         }
         Text(
@@ -297,14 +337,44 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
 }
 
 @Composable
-private fun SettingsRow(emoji: String, title: String, subtitle: String?, tag: String, onClick: () -> Unit) =
+private fun SettingsRow(icon: RowIcon, title: String, subtitle: String?, tag: String, onClick: () -> Unit) =
     LilloSettingRow(
         title,
         // Darker than the sheet's surfaceContainer, so the rows stand out on it.
         containerColor = Neon.Night,
         subtitle = subtitle,
-        leading = emoji,
+        leadingContent = {
+            when (icon) {
+                is RowIcon.Art -> Illustration(icon.id, 40.dp)
+
+                is RowIcon.Of -> Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(Neon.Hero)),
+                    contentAlignment = Alignment.Center
+                ) { Icon(icon.painter, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+            }
+        },
         tag = tag,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         onClick = onClick
     ) { Text("›", style = MaterialTheme.typography.headlineSmall, color = Neon.Muted) }
+
+/** What leads a settings row: one of the app's illustrations, or a plain icon on a brand disc. */
+private sealed interface RowIcon {
+    class Art(@param:DrawableRes val id: Int) : RowIcon
+    class Of(val painter: Painter) : RowIcon
+}
+
+/** A report reason's state: a turquoise tick when chosen, an empty ring when not. */
+@Composable
+private fun Tick(selected: Boolean) {
+    if (selected) {
+        Icon(
+            Icons.Filled.CheckCircle,
+            contentDescription = null,
+            tint = Neon.TurquoiseText,
+            modifier = Modifier.size(26.dp)
+        )
+    } else {
+        Box(Modifier.size(26.dp).padding(2.dp).border(2.dp, Neon.Muted, CircleShape))
+    }
+}

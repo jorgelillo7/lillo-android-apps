@@ -39,7 +39,7 @@ TITLES = {
     "both": "Impostors and Journalists win!",
     "journalists": "The Journalists win!",
     "guessed": "The Journalist guessed the word!",
-    "nobody": "Everyone was an impostor! 🎭",
+    "nobody": "Everyone was an impostor!",
     "ended": "Game over",
 }
 
