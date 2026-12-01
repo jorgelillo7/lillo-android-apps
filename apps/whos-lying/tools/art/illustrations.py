@@ -87,6 +87,7 @@ PIECES: dict[str, tuple[str, str, tuple[int, int]]] = {
     "pack_summer": ("1:1", "A beach scene in miniature: a striped beach umbrella over a small sand mound with a beach ball and a starfish." + OBJECT, (256, 256)),
     "pack_games": ("1:1", "A pair of red dice, a chess knight and a few blank playing cards arranged together." + OBJECT, (256, 256)),
     "pack_parties": ("1:1", "A party popper bursting confetti and streamers next to a bunch of three balloons and a wrapped gift." + OBJECT, (256, 256)),
+    "pack_christmas": ("1:1", "A small decorated Christmas tree with red and gold baubles and a star on top, next to a wrapped present with a red ribbon" + OBJECT, (256, 256)),
     "icon": ("1:1", "App icon art for a party game about finding the liar. Redraw exactly the character of the reference image: the same sly grinning head with the black domino eye mask, the same dark brown fedora, the same face, eyes glancing sideways, one eyebrow raised. No speech bubble or anything else beside the cheek or the chin, the cheek and jaw drawn whole. The whole head and the whole hat inside the picture with a clear margin all round, nothing cut off; readable at a tiny size.", (1024, 1024)),
     "icon_bubble": ("1:1", "App icon art: one chunky glossy orange speech bubble, rounded, with a short tail at its lower left, a soft white glossy highlight on its upper left, three small white dots inside it. Only the speech bubble, no character." + OBJECT, (1024, 1024)),
 }

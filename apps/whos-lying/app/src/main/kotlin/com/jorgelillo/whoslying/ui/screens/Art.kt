@@ -46,7 +46,8 @@ internal object Art {
         "fashion" to R.drawable.pack_fashion,
         "summer" to R.drawable.pack_summer,
         "games" to R.drawable.pack_games,
-        "parties" to R.drawable.pack_parties
+        "parties" to R.drawable.pack_parties,
+        "christmas" to R.drawable.pack_christmas
     )
 
     /** A built-in pack's tile art; null for the group's own packs (they keep their emoji). */
