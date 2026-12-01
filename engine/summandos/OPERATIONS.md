@@ -7,10 +7,12 @@ scripts/engine-assets.sh engine/summandos                   # fetch the 3D model
 scripts/engine-test.sh engine/summandos                     # tests
 engine/summandos/tools/smoke_test.sh                        # release APK played on the emulator (before an upload)
 scripts/godot.sh --path engine/summandos                    # open in the editor
-scripts/godot.sh --path engine/summandos -- --mode=stress   # performance test (not in the menu)
+scripts/godot.sh --path engine/summandos --print-fps --disable-vsync -- --mode=stress   # performance test (not in the menu; prints draw calls and primitives every 120 frames)
 scripts/godot.sh --headless --path engine/summandos --script tools/balance.gd   # difficulty curve
 .venv/bin/python engine/summandos/tools/generate_icon.py    # regenerate the icons
 .venv/bin/python engine/summandos/tools/generate_sounds.py  # regenerate effects and music
+.venv/bin/python engine/summandos/tools/art/illustrations.py [id ...]  # 2D art with Gemini (billed per image)
+/Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/props.py  # scenery props
 .venv/bin/python scripts/engine_icon_preview.py engine/summandos /tmp/icon.png  # check them
 scripts/engine-template.sh engine/summandos                 # slim engine (5 min, once per profile change)
 scripts/engine-export.sh --arm64 engine/summandos           # APK for a phone (export/, debug key)
@@ -33,6 +35,15 @@ python3 $T $E/characters/gltf/Necromancer.glb Necromancer.glb \
 
 The weapons (Kenney Blaster Kit, CC0 and free) are committed in `assets/weapons/`: `blaster-a`
 (pistol) and `blaster-h` (bazooka) with the kit's shared `Textures/colormap.png`.
+
+The scenery (`assets/props/props.glb`, 170 KB) is committed too: `tools/blender/props.py` fetches
+the KayKit Medieval Hexagon Pack pieces it lists (CC0, pinned to a commit of the official
+repository, each file checked by SHA-256; `-- --pins` prints the checksums after the list
+changes), joins each prop into one object standing on the origin and exports them with the
+pack's 15 KB colour atlas. The 2D art (`assets/art/`, `store/feature-art.png`) is drawn by
+`tools/art/illustrations.py` from the prompts in it; each prompt is also kept in
+`tools/art/prompts/`. Without an id it draws only what is missing; the key art is the style
+anchor, so redrawing it means looking again at everything drawn from it.
 
 Store listing graphics (8 phone and 8 tablet screenshots and the feature graphic, Spanish and
 English):

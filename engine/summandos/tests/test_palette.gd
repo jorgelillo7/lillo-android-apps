@@ -42,3 +42,20 @@ func test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger() -> void:
 			assert_gt(look.height, last_height)
 			last_height = look.height
 			assert_eq(SummandosLevel.generate(mode, number).boss, look, "the level carries its boss")
+
+
+## The skeletons are painted ENEMY_BRIGHTNESS times the enemy colour and the squad's hoods up to
+## 1 + TOP_LIGHT times the squad colour: those painted colours stay apart for everyone too.
+func test_painted_squad_and_enemies_stay_apart_for_everyone() -> void:
+	for theme in SummandosPalette.NAMES:
+		for squad in SummandosPalette.SQUADS:
+			var colours := SummandosPalette.named(theme, squad)
+			var enemy := _lit(colours.enemy, SummandosWorld.ENEMY_BRIGHTNESS)
+			for hood in [colours.squad, _lit(colours.squad, 1.0 + SummandosModels.TOP_LIGHT)]:
+				var worst := LilloColours.worst_difference(hood, enemy)
+				assert_gt(worst, SummandosPalette.MIN_DIFFERENCE, "%s squad in %s, lit %s against painted enemies: ΔE %.1f" % [
+					squad, theme, (hood as Color).to_html(false), worst])
+
+
+func _lit(colour: Color, times: float) -> Color:
+	return Color(minf(colour.r * times, 1.0), minf(colour.g * times, 1.0), minf(colour.b * times, 1.0))

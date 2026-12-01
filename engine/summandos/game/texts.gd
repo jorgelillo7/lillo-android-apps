@@ -38,7 +38,7 @@ static func for_language(language: String) -> Dictionary:
 			"music_off": "Música: no", "vibration_on": "Vibración: sí", "vibration_off": "Vibración: no",
 			"colour": "Color del pelotón", "colour_title": "Elige el color de tu pelotón",
 			"credits": [
-				{"what": "Personajes 3D", "who": "KayKit, de Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
+				{"what": "Personajes y escenario 3D", "who": "KayKit, de Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 				{"what": "Armas", "who": "Blaster Kit, de Kenney", "licence": "CC0", "link": "kenney.nl"},
 				{"what": "Tipografía", "who": "Luckiest Guy (Astigmatic) y Fredoka", "licence": "Apache 2.0 y OFL", "link": "fonts.google.com"},
 				{"what": "Motor", "who": "Godot Engine", "licence": "Licencia MIT", "link": "godotengine.org"},
@@ -49,6 +49,10 @@ static func for_language(language: String) -> Dictionary:
 			"about_note": "Sin anuncios, sin compras y sin datos que salgan del móvil.",
 			"privacy": "Política de privacidad",
 			"paused": "Pausa", "resume": "Seguir",
+			"boss_names": {"Skeleton_Warrior.glb": "Rompehuesos", "Skeleton_Mage.glb": "Brujacalavera",
+				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
+				"Necromancer.glb": "Nigromante", "Skeleton_Minion.glb": "Esbirro Gigante"},
+			"boss_again": "%s II", "progress": "Avance",
 		}
 	return {
 		"title": "Summandos", "stress": "Performance test",
@@ -83,7 +87,7 @@ static func for_language(language: String) -> Dictionary:
 		"music_off": "Music: off", "vibration_on": "Vibration: on", "vibration_off": "Vibration: off",
 		"colour": "Squad colour", "colour_title": "Pick your squad's colour",
 		"credits": [
-			{"what": "3D characters", "who": "KayKit by Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
+			{"what": "3D characters and scenery", "who": "KayKit by Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
 			{"what": "Weapons", "who": "Blaster Kit by Kenney", "licence": "CC0", "link": "kenney.nl"},
 			{"what": "Type", "who": "Luckiest Guy (Astigmatic) and Fredoka", "licence": "Apache 2.0 and OFL", "link": "fonts.google.com"},
 			{"what": "Engine", "who": "Godot Engine", "licence": "MIT licence", "link": "godotengine.org"},
@@ -94,4 +98,8 @@ static func for_language(language: String) -> Dictionary:
 		"about_note": "No ads, no purchases, no data leaves the phone.",
 		"privacy": "Privacy policy",
 		"paused": "Paused", "resume": "Resume",
+		"boss_names": {"Skeleton_Warrior.glb": "Bonebreaker", "Skeleton_Mage.glb": "Hexskull",
+			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
+			"Necromancer.glb": "Necromancer", "Skeleton_Minion.glb": "Giant Minion"},
+		"boss_again": "%s II", "progress": "Progress",
 	}

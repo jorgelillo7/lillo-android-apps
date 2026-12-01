@@ -65,3 +65,14 @@ length and standing on the crate.
 #### Scenario: weapon models
 - **WHEN** the ×2 and ×3 weapons are built at 1.5 m **THEN** the ×2 has two pistols, the ×3 one bazooka 1.5 m long, standing at height 0
 - *Verifies:* `test_weapons_show_as_pistols_or_a_bazooka`
+
+### Requirement: Every boss has its own name
+
+A boss SHALL be named after its model, in the player's language, over its head while it walks in
+and beside its portrait on the boss bar. A bought model drawn by its free stand-in SHALL take the
+stand-in's name with "II", so two bosses of a mode never share a name.
+
+#### Scenario: names
+- **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English
+- **WHEN** the Golem is named on a machine without the bought pack **THEN** it is "Rompehuesos II"; with the pack, "Gólem de Hueso"
+- *Verifies:* `test_every_boss_has_its_own_name`

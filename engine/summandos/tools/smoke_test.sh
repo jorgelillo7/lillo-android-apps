@@ -34,7 +34,7 @@ at() { "$ADB" shell input tap "$(awk "BEGIN{print int($1*$width)}")" "$(awk "BEG
 "$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
 sleep 8
 shot menu
-at 0.50 0.45          # Recruit
+at 0.50 0.49          # Recruit
 shot levels
 at 0.27 0.24 4        # level 1
 shot run

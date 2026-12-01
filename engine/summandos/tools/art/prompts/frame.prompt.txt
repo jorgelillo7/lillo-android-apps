@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: /private/tmp/claude-501/-Users-jorge-Projects-lillo-android-apps/858f3e97-7824-4b65-9f78-044ecb99e691/scratchpad/summandos-art/raw/keyart.png
+
+In the polished cartoon style of top casual mobile game ads: chunky toy-like shapes, thick dark brown outlines, bold flat colours with soft cel shading and glossy highlights, warm sunset light. Original characters only. No letters, no numbers, no words, no logos anywhere. An empty rectangular game UI panel seen straight from the front, filling the whole picture: a thick glossy wooden frame of warm brown planks with rounded corners, small gold studs and gold corner caps, and inside it a plain flat dark chocolate-brown panel with only a soft inner shadow along its edges and nothing drawn on it. Perfectly symmetric, no perspective, no ribbon, no title plate, nothing on the panel.

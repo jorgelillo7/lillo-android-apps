@@ -73,6 +73,7 @@ func _ready() -> void:
 		{"tile": palette.squad, "tile_lip": palette.squad_dark, "tab": Color(palette.outline, 0.7),
 			"star": palette.weapon, "arrow": palette.squad, "arrow_lip": palette.squad_dark})
 	ui = SummandosUi.new(palette, texts, map, SummandosPalette.swatches(theme_name), squad_choice, audio)
+	ui.boss_of = func(number: int) -> Dictionary: return SummandosLevel.boss_look(difficulty, number)
 	add_child(ui)
 	add_child(LilloCapture.new())
 	ui.mode_picked.connect(_open_levels)
@@ -234,6 +235,7 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	run = SummandosRun.new(level)
 	target_x = 0.0
 	world.reset(level, puzzles)
+	ui.show_boss_bar(level.boss, world.boss_title)
 	heard = {"row": 0, "soldiers": run.soldiers, "kills": 0, "think": 0, "boss": false}
 	_music("run")
 	ui.show_screen("run")
@@ -332,7 +334,13 @@ func _process(delta: float) -> void:
 	run.step(delta)
 	world.draw_run(run, delta)
 	_sound_run()
-	ui.update_hud(_heading(), _hud_text(), run.thinking, run.boss_health(), mode == "stress" and not capturing)
+	ui.update_hud(_heading(), _hud_text(), run.thinking, run.boss_health(), mode == "stress" and not capturing,
+		run.z / maxf(1.0, run.level.length))
+	if mode == "stress" and Engine.get_process_frames() % 120 == 0:
+		print("stress: %d draw calls, %d primitives, %.2f ms process" % [
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
 	var armed := run.damage if mode == "play" else 1.0
 	ui.show_weapon(armed, world.weapon_text(armed))
 	if run.state != SummandosRun.State.RUNNING and not ui.result.visible:

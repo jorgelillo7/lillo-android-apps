@@ -14,6 +14,11 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 | Accent (buttons, numbers, stars) | gold `#FFD23F` | `#FFD60A` |
 | Hurt (soldiers a boss's blow eats) | red `#FF3B30` | `#FF5C5C` |
 | Outline | `#3A1C0E` | `#000000` |
+| Gate frame (posts, balls, bar) | gold `#FFC83D` | `#FFD60A` |
+| Gate signs: grows / shrinks / grown-up | `#0E8A82` / `#6A2FC0` / `#2A1838` with a gold rim | `#0B6F86` / `#9C1652` / `#0B0E24`, cyan rim |
+| River | `#38B6E8` → `#1F7FC4`, shine `#E6FAFF` | `#0D1A4A` → `#070C2A`, neon shine `#3FE6FF`, pink city glow under the bridge |
+| Banks | grass `#7CC65A`, lip `#4E9A3C` | `#1E2858`, props tinted `#6D78B8` |
+| Bridge | rail `#8A5634`, deck and pillars `#6B4430` | glowing cyan rail, `#1A2050` |
 
 Squad against enemies is teal against purple: told apart with red–green colour blindness, and
 unlike the red-and-blue of the games this genre is known for.
@@ -23,25 +28,30 @@ unlike the red-and-blue of the games this genre is known for.
 enemies, boss and track with normal vision and simulated protanopia, deuteranopia and tritanopia
 (`tests/test_palette.gd`, `LilloColours`). Rejected for failing it: blue, red, pink, yellow, navy,
 black. Models are repainted with `LilloMaterials.team`, which keeps the texture's shading and
-takes the hue from the squad colour.
+takes the hue from the squad colour; faces and hands keep their skin tone, and what faces up
+(hoods, shoulders) is painted lighter, so a crowd seen from the chase camera splits into soldiers.
 
 ## Type
 
 Luckiest Guy for titles, buttons and numbers, white with a dark outline; numbers over the squad in
 gold on a badge. Fredoka at a medium weight for text meant to be read (the About card's names and
-licences), since Luckiest Guy is capitals only.
+licences), since Luckiest Guy is capitals only. Gate signs use Fredoka bold in white with a dark
+outline: its lowercase x never reads as ×, and the signs it lacks (√, most superscripts) come from
+Godot's own font.
 
 ## Characters
 
-- In the run: KayKit's CC0 hooded crossbowmen as the squad (washed teal), running between waves
-  and aiming and shooting bolts while a wave is in range; skeletons as the enemies (washed
-  purple). Bosses every fifth level take turns as six skeletons (warrior, mage, Golem,
+- In the run: KayKit's CC0 hooded crossbowmen as the squad (in the squad colour, outlined, the
+  leader a size bigger on a glowing gold ring), running between waves
+  and aiming and shooting bolts while a wave is in range; skeletons as the enemies (purple,
+  painted a third brighter and outlined, so a wave reads from afar). Bosses every fifth level take turns as six skeletons (warrior, mage, Golem,
   rogue, Necromancer, minion) in six boss colours, each boss bigger than the last and the Golem a
   third bigger again; the mage and the Necromancer throw fireballs. The Golem and Necromancer
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
   mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
-  colour and both tracks for every kind of colour vision (tests). Crowds step through four baked poses per clip;
+  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
+  outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.
 - Credits for every third-party piece are on the About card (menu → About).
@@ -49,29 +59,64 @@ licences), since Luckiest Guy is capitals only.
   colour, and the next boss of the chosen mode bottom-right in its combat stance
   (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`).
 
+## World
+
+The track is a wooden bridge over a river: a deck with a rail on posts each side and stone
+pillars in the water, grassy banks beyond with KayKit Medieval Hexagon props (trees, rocks, flags,
+tents, barrels, water lilies; CC0, picked and joined by `tools/blender/props.py` into
+`assets/props/props.glb`), wooded hills on the horizon and depth fog in the sky's colour, so props
+appearing far ahead never pop. Props repeat in 48 m tiles that follow the camera, each kind one
+MultiMesh (`SummandosScenery`). At night the same pieces are tinted blue, the rail glows cyan and
+the water glows pink under the bridge.
+
+## 2D art
+
+Drawn by Gemini through `tools/art/illustrations.py`, one style anchored on the key art (every
+other piece is drawn with it as reference; prompts kept in `tools/art/prompts/`): the key art
+(title screen), its wide version (`store/feature-art.png`, the feature graphic), the cards' wood
+and gold frame (`LilloTheme.card_frame`, a 9-slice), a badge per rank button and an icon per How
+to play section. Original characters only: the crossbowmen and skeletons of the game.
+
 ## Screens
 
-- **Menu**: the title breathing and the four rank buttons (Recruit, Soldier, Captain, Legend),
-  each with its operations in small type underneath, nothing else. Two quiet round icons
+- **Menu**: the key art at the top (beside the menu sideways, tinted at night) fading into the
+  sky, the title breathing over it and the four rank buttons (Recruit, Soldier, Captain, Legend)
+  plus Endless, glossy, each with its badge and its operations in small type underneath. Two quiet round icons
   top-right: a "?" with the How to play card, a speaker that mutes or unmutes everything, and a gear that
   opens **Settings** (sound, music, vibration, night mode, squad colour, About). The performance
   test is only a command-line option (`--mode=stress`).
 - **About**: the name and version, one block per credit (side by side when sideways) (what, who, licence and a tappable link),
   and the no-ads line. The bought pack (KayKit Skeletons EXTRA) gets its own line when its models
   are in the build.
-- **Level map**: rays, clouds and hills; tiles of 3 columns upright and 5 sideways, stars in a
-  tab, padlocks on locked levels; arrows, swipe and page dots; back bottom-left.
-- **Run**: the chase camera; gates are translucent panels with their half of the track painted,
-  teal when the gate keeps or grows the squad and purple when it shrinks it, except in grown-up
-  mode, where every gate is the same gold so the colour gives nothing away; the gate the squad is
-  heading through lights up and grows as it nears, the other dims; waves come down a lane and
-  bolts fly to it, so the squad has to stand in front of a wave to hurt it;
-  numbers rise when a gate is taken; "Think!" counts down in the top-left corner, clear of the gates; the mode and level sit above
-  the counts, and a boss's health bar under them while it is near. A boss strikes as it reaches the squad and then every second: it lunges (swinging its weapon when the model has the clip; the bought Golem and Necromancer only lunge), the camera shakes and what it ate rises over the squad in red. The mage boss throws fireballs at where the squad
-  stands, over a red ring on the track; moving out of the ring dodges them. Weapons go by name and
-  model (Kenney Blaster Kit): a pair of pistols ×2, a bazooka ×3, turning on their crate, with
-  thicker bolts; once taken, the weapon turns in a badge top-right with its name.
-- **Result**: the mode and level, then a dark card with stars popping in and confetti on a win.
+- **Level map**: rays, clouds and hills; glossy tiles of 3 columns upright and 5 sideways, stars
+  in a tab, padlocks on locked levels, the boss's portrait on every fifth level and the next level
+  to play pulsing; arrows, swipe and page dots; back bottom-left.
+- **Run**: the chase camera over the bridge. Each gate is a glossy gold frame (two posts with a
+  ball on each and a bar) holding a big rounded sign with the operation, and the equation under it
+  when there is one, in white; under the sign a translucent panel and its half of the track
+  painted teal when the gate keeps or grows the squad and purple when it shrinks it. In grown-up
+  and Legend modes every panel is the same gold so the colour gives nothing away, and the sign is a
+  dark plate with a gold rim. The two gates of a row read as two options by their frames and signs
+  even when they share a colour. The gate the squad is heading through lights up and grows as it
+  nears, the other dims. Waves come down a lane and bolts fly to it, so the squad has to stand in
+  front of a wave to hurt it; each hit flashes white and pops bone bits (at most one every 80 ms,
+  like the crunch). Numbers rise when a gate is taken. At the top: the mode and level, the counts
+  in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the
+  top-left corner, clear of the gates, beside a ring that empties. A boss shows from 150 m away,
+  walking in at full size with its name over its head; once it is near, the name moves to the
+  boss bar under the counts (its portrait in a round frame, its name, a fat bar in its colour). It
+  strikes as it reaches the squad and then every second: it lunges (swinging its weapon when the
+  model has the clip; the bought Golem and Necromancer only lunge), a shockwave spreads over the
+  deck, the camera shakes and what it ate rises over the squad in red. The mage boss throws
+  fireballs at where the squad stands, over a red ring on the track; moving out of the ring dodges
+  them. Weapons go by name and model (Kenney Blaster Kit): a pair of pistols ×2, a bazooka ×3,
+  turning on their crate, with thicker bolts; once taken, the weapon turns in a badge top-right
+  with its name.
+- **Result**: the illustrated card: on a win a crossbowman cheers on its top edge (upright), the
+  mode and level, then the stars landing with a bounce and confetti.
+- **Cards** (result, pause, settings, About, squad colour, How to play): the wood and gold frame;
+  How to play has an icon beside each section (the gate, aim, boss and stars icons, then each
+  rank's badge).
 
 ## Expert
 

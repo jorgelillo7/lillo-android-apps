@@ -91,13 +91,13 @@ Playtesting found one slip lost the level in every mode, Recruit included.
 
 ### Requirement: Every gate text fits its gate
 
-Every text a generated level puts on a gate (the operation, the equation under it, a weapon's
-name) SHALL fit inside its half of the track at a readable size, in Spanish and English; a long
-equation SHALL shrink and a short label SHALL stay at full size.
+Every text a generated level puts on a gate (the operation and the equation under it, on the
+gate's sign; a weapon's name over its crate) SHALL fit inside its sign at a readable size, in
+Spanish and English; a long equation SHALL shrink and a short label SHALL stay at full size.
 
 #### Scenario: texts fit
 - **WHEN** every gate of every level is measured in both languages **THEN** none is wider than its gate
-- **WHEN** `+x  3x+4=x+18` and `+5` are fitted **THEN** the equation gets a smaller size and `+5` keeps the largest
+- **WHEN** `+x  3x+4=x+18` and `+5` are fitted **THEN** the equation gets a smaller size and `+5` keeps the largest, on a sign too
 - *Verifies:* `test_every_gate_text_fits_its_gate`,
   `test_a_long_equation_shrinks_and_a_short_one_stays_big`
 

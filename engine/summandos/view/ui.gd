@@ -21,6 +21,16 @@ signal resume_picked
 const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 const READING_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/summandos/"
+## The Gemini-drawn pieces (tools/art/illustrations.py).
+const ART := "res://assets/art/"
+const FADE := preload("res://view/fade.gdshader")
+## How big the crossbowman and the next boss stand in the menu's corners.
+const MASCOT := Vector2i(256, 296)
+## The art for each rank button, Recruit to Legend, and Endless's.
+const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
+## The icon of each How to play section, in the order of texts.help_sections.
+const HELP_ICONS := ["icon-gate", "icon-aim", "icon-boss", "icon-stars", "badge-recruit", "badge-soldier",
+	"badge-captain", "badge-legend", "badge-endless"]
 
 var palette: Dictionary
 var texts: Dictionary
@@ -45,6 +55,15 @@ var pause_button: LilloIconButton
 var hud_heading: Label
 var hud_top: Label
 var boss_bar: ProgressBar
+## The boss bar's row (portrait, name, bar), its portrait's holder and its name.
+var boss_box: Control
+var boss_face: Control
+var boss_name: Label
+## How far into the level the squad is, under the counts.
+var progress_bar: ProgressBar
+## The thinking countdown's ring, and the seconds it started from.
+var think_ring: SummandosRing
+var think_total := 0.0
 var fps_label: Label
 var think_box: Control
 ## Top right of the run: the weapon the squad carries, turning, with its name.
@@ -67,6 +86,13 @@ var menu_buttons: Array[Button] = []
 ## The crossbowman in the menu's corner, and the invisible area over it that takes taps.
 var hero: Control
 var hero_zone: Control
+## The key art over the menu's sky.
+var key_art: TextureRect
+var menu_title: Label
+## (number) -> Dictionary: the boss look of a level of the mode on the map (SummandosLevel.boss_look).
+var boss_of: Callable
+## Where a won level's cheering crossbowman stands on the result card.
+var result_cheer: Control
 
 
 func _init(colours: Dictionary, words: Dictionary, map: LilloLevelMap, squads: Dictionary, squad: String,
@@ -81,6 +107,8 @@ func _init(colours: Dictionary, words: Dictionary, map: LilloLevelMap, squads: D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	LilloTheme.card_frame = _frame_style()
+	level_map.tile_dressing = _dress_tile
 	_build_decor()
 	var root := MarginContainer.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -112,11 +140,31 @@ func _ready() -> void:
 	root.add_child(swatches)
 	settings = _build_settings()
 	root.add_child(settings)
-	help = LilloInfoCard.new(texts.help, texts.help_sections, texts.close, palette.outline, palette.weapon, _reading())
+	var sections: Array = []
+	for i in texts.help_sections.size():
+		var section: Dictionary = texts.help_sections[i].duplicate()
+		if i < HELP_ICONS.size():
+			section.icon = art(HELP_ICONS[i])
+		sections.append(section)
+	help = LilloInfoCard.new(texts.help, sections, texts.close, palette.outline, palette.weapon, _reading())
 	help.closed.connect(show_screen.bind("menu"))
 	root.add_child(help)
 	corner = _build_corner()
 	root.add_child(corner)
+
+
+## One of the Gemini-drawn pieces in assets/art, by name.
+static func art(name: String) -> Texture2D:
+	return load(ART + name + ".png")
+
+
+## The illustrated wood-and-gold frame every card takes.
+static func _frame_style() -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = art("frame")
+	style.set_texture_margin_all(64)
+	style.set_content_margin_all(40)
+	return style
 
 
 ## Fredoka at a medium weight, for text meant to be read rather than shouted.
@@ -142,6 +190,7 @@ func show_screen(screen: String) -> void:
 	paused_card.visible = screen == "paused"
 	result.visible = screen == "result"
 	decor.visible = screen in ["menu", "levels", "about", "colours", "settings", "help", "cast"]
+	key_art.visible = screen == "menu"
 
 
 func show_levels(mode: int) -> void:
@@ -166,29 +215,68 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 			(failed_gate.other as LilloGate).label(), failed_gate.other_result]
 	for child in result_stars.get_children():
 		child.queue_free()
+	for child in result_cheer.get_children():
+		child.queue_free()
+	# A short screen (a phone on its side) has no room for him above the card.
+	if won and get_viewport().get_visible_rect().size.y >= 800.0:
+		var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
+			SummandosModels.ARCHER_SPARES, palette.outline)
+		if archer:
+			# Standing on the card's top edge, so the card keeps its size and its buttons their place.
+			var stage := LilloModelStage.new(archer, 1.0, Vector2i(180, 170), 0.3)
+			stage.set_anchors_preset(Control.PRESET_CENTER_TOP)
+			stage.offset_left = -90
+			stage.offset_right = 90
+			stage.offset_top = -200
+			stage.offset_bottom = -30
+			result_cheer.add_child(stage)
 	if won and stars > 0:
 		var row := LilloStars.new(stars, 30.0, palette.weapon)
 		result_stars.add_child(row)
-		LilloFx.pop_in(row, 0.3)
+		row.resized.connect(func() -> void: row.pivot_offset = row.size * 0.5)
+		row.scale = Vector2.ONE * 2.2
+		row.modulate.a = 0.0
+		var land := row.create_tween().set_parallel()
+		land.tween_property(row, "modulate:a", 1.0, 0.15).set_delay(0.3)
+		land.tween_property(row, "scale", Vector2.ONE, 0.7).set_delay(0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		for i in stars:
 			get_tree().create_timer(0.35 + i * 0.25).timeout.connect(audio.play.bind("star", 1.0 + i * 0.12))
 		LilloFx.confetti(result, [palette.weapon, palette.squad, palette.good_floor, Color.WHITE])
 	next_button.visible = has_next
 
 
-## `heading` names the mode and level above the counts in `top`; `boss` is the boss's health
-## (0 to 1) while it is near, else below 0; `show_fps` puts the frame rate in the corner (the
-## performance test only).
-func update_hud(heading: String, top: String, thinking: float, boss := -1.0, show_fps := false) -> void:
+## `heading` names the mode and level above the counts in `top`; `progress` (0 to 1) is how far
+## into the level the squad is; `boss` is the boss's health (0 to 1) while it is near, else below 0;
+## `show_fps` puts the frame rate in the corner (the performance test only).
+func update_hud(heading: String, top: String, thinking: float, boss := -1.0, show_fps := false, progress := -1.0) -> void:
 	hud_heading.text = heading
 	hud_heading.visible = heading != ""
 	hud_top.text = top
-	boss_bar.visible = boss >= 0.0
+	progress_bar.visible = progress >= 0.0
+	progress_bar.value = clampf(progress, 0.0, 1.0)
+	boss_box.visible = boss >= 0.0
 	boss_bar.value = maxf(boss, 0.0)
 	fps_label.visible = show_fps
 	think_box.visible = thinking > 0.0
+	think_total = maxf(think_total, thinking) if thinking > 0.0 else 0.0
+	think_ring.share = thinking / think_total if think_total > 0.0 else 0.0
+	think_ring.queue_redraw()
 	think_label.text = texts.think % ceili(thinking)
 	fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+
+
+## The boss of the level about to be played in the boss bar: its portrait and name.
+func show_boss_bar(look: Dictionary, name: String) -> void:
+	boss_name.text = name
+	if not look.is_empty():
+		(boss_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = SummandosPalette.BOSS_COLOURS[look.colour]
+	for child in boss_face.get_children():
+		child.queue_free()
+	if look.is_empty():
+		return
+	var face := SummandosPortraits.portrait(look, self)
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	boss_face.add_child(face)
 
 
 func _build_decor() -> void:
@@ -197,21 +285,34 @@ func _build_decor() -> void:
 	decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(decor)
 	decor.add_child(LilloBackdrop.new(palette))
+	key_art = TextureRect.new()
+	key_art.texture = art("keyart")
+	key_art.modulate = palette.art_tint
+	key_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	key_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	key_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key_art.material = ShaderMaterial.new()
+	(key_art.material as ShaderMaterial).shader = FADE
+	decor.add_child(key_art)
 	var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
 		SummandosModels.ARCHER_SPARES)
 	if archer:
-		hero = LilloModelStage.new(archer, 1.0, Vector2i(240, 280), 0.35)
+		hero = LilloModelStage.new(archer, 1.0, MASCOT, 0.35)
 	else:
 		hero = LilloSticker.new("soldier", palette.squad, palette.skin, palette.squad_dark, palette.outline)
 		hero.size = Vector2(230, 230)
 	decor.add_child(hero)
 	boss_corner = Control.new()
-	boss_corner.size = Vector2(240, 280)
+	boss_corner.size = Vector2(MASCOT)
 	boss_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	decor.add_child(boss_corner)
 	show_boss({})
 	var place := func() -> void:
 		var area := decor.get_viewport().get_visible_rect().size
+		var upright := area.y > area.x
+		key_art.position = Vector2.ZERO
+		key_art.size = Vector2(area.x, minf(area.x, area.y * 0.55)) if upright else Vector2(area.y * 1.1, area.y)
+		(key_art.material as ShaderMaterial).set_shader_parameter("vertical", 1.0 if upright else 0.0)
 		hero.position = Vector2(-10, area.y - hero.size.y)
 		boss_corner.position = Vector2(area.x - boss_corner.size.x + 10, area.y - boss_corner.size.y)
 	decor.get_viewport().size_changed.connect(place)
@@ -253,7 +354,7 @@ func show_boss(look: Dictionary) -> void:
 	if not look.is_empty():
 		boss = SummandosModels.character(look.model, "Idle_Combat", 1.6, SummandosPalette.BOSS_COLOURS[look.colour])
 	if boss:
-		boss_corner.add_child(LilloModelStage.new(boss, 1.6, Vector2i(240, 280), -0.35))
+		boss_corner.add_child(LilloModelStage.new(boss, 1.6, MASCOT, -0.35))
 	else:
 		var monster := LilloSticker.new("monster", palette.boss, palette.boss_belly, palette.boss_horns, palette.outline)
 		monster.size = Vector2(230, 230)
@@ -286,6 +387,7 @@ func _build_menu() -> Control:
 	var screen := _screen()
 	var box := _column(screen)
 	var title := LilloTheme.title(texts.title, 96)
+	menu_title = title
 	title.add_theme_color_override("font_color", palette.weapon)
 	box.add_child(title)
 	title.ready.connect(func() -> void:
@@ -365,6 +467,17 @@ func _mode_button(i: int) -> Button:
 		else:
 			mode_picked.emit(i)
 	var button := LilloTheme.button("", pick, 40, 100.0)
+	_gloss(button)
+	var badge := TextureRect.new()
+	badge.texture = art("badge-endless" if i < 0 else BADGES[i])
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	badge.offset_left = 8
+	badge.offset_right = 84
+	badge.offset_top = 6
+	badge.offset_bottom = -10
 	var lines := VBoxContainer.new()
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -380,7 +493,50 @@ func _mode_button(i: int) -> Button:
 	lines.add_child(hint)
 	if i < 0:
 		endless_hint = hint
+	button.add_child(badge)
 	return button
+
+
+## A glossy highlight over the top of `button`, like light on a toy.
+func _gloss(button: Control, radius := 14) -> void:
+	var shine := Panel.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1, 1, 1, 0.22)
+	style.set_corner_radius_all(radius)
+	shine.add_theme_stylebox_override("panel", style)
+	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shine.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	shine.anchor_bottom = 0.42
+	shine.offset_left = 8
+	shine.offset_right = -8
+	shine.offset_top = 5
+	button.add_child(shine)
+
+
+## A level map tile's dressing: a gloss on every tile, the boss's portrait on a boss level, and the
+## next level to play pulsing.
+func _dress_tile(number: int, button: Button, side: float) -> void:
+	_gloss(button)
+	if number % 5 == 0 and boss_of.is_valid():
+		var frame := PanelContainer.new()
+		var round := StyleBoxFlat.new()
+		round.bg_color = Color(palette.outline, 0.8)
+		round.set_corner_radius_all(int(side * 0.24))
+		round.set_border_width_all(3)
+		round.border_color = palette.weapon
+		frame.add_theme_stylebox_override("panel", round)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.size = Vector2.ONE * side * 0.48
+		frame.position = Vector2(side * 0.58, -side * 0.12)
+		var face := SummandosPortraits.portrait(boss_of.call(number), self)
+		face.custom_minimum_size = frame.size - Vector2(6, 6)
+		frame.add_child(face)
+		button.add_child(frame)
+	if number == level_map.next_to_play() and not button.disabled:
+		button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
+		var beat := button.create_tween().set_loops()
+		beat.tween_property(button, "scale", Vector2.ONE * 1.08, 0.45).set_trans(Tween.TRANS_SINE)
+		beat.tween_property(button, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
 
 
 ## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
@@ -402,8 +558,14 @@ func show_endless(open: bool, best: int) -> void:
 
 ## Five buttons do not fit a landscape phone at full height: shorter buttons, closer together.
 func _fit_menu() -> void:
-	var short := get_viewport().get_visible_rect().size.y < 900.0
+	var area := get_viewport().get_visible_rect().size
+	var short := area.y < 900.0
 	menu_box.add_theme_constant_override("separation", 8 if short else 18)
+	# Clear of the key art: under it upright, beside it sideways.
+	var centre := menu_box.get_parent() as Control
+	centre.anchor_left = 0.0 if area.y > area.x else 0.4
+	centre.anchor_top = 0.16 if area.y > area.x else 0.0
+	menu_title.add_theme_font_size_override("font_size", 96 if area.y > area.x else 76)
 	for button in menu_buttons:
 		button.custom_minimum_size.y = 84.0 if short else 100.0
 
@@ -438,18 +600,32 @@ func _refresh_settings() -> void:
 func _build_hud() -> Control:
 	var screen := _screen()
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The counts sit on a soft dark plate, so they read over gates and bosses passing behind.
+	var plate := PanelContainer.new()
+	var shade := StyleBoxFlat.new()
+	shade.bg_color = Color(palette.outline, 0.35)
+	shade.set_corner_radius_all(20)
+	shade.content_margin_left = 18
+	shade.content_margin_right = 18
+	shade.content_margin_bottom = 8
+	plate.add_theme_stylebox_override("panel", shade)
+	plate.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(plate)
 	var top := VBoxContainer.new()
-	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.add_theme_constant_override("separation", 0)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(top)
-	hud_heading = LilloTheme.title("", 24)
+	plate.add_child(top)
+	hud_heading = LilloTheme.title("", 30)
 	hud_heading.add_theme_color_override("font_color", palette.weapon)
 	top.add_child(hud_heading)
-	hud_top = LilloTheme.title("", 30)
+	hud_top = LilloTheme.title("", 38)
 	top.add_child(hud_top)
-	boss_bar = _boss_bar()
-	top.add_child(boss_bar)
+	progress_bar = _bar(Vector2(300, 16), palette.weapon)
+	top.add_child(progress_bar)
+	boss_box = _build_boss_box()
+	top.add_child(boss_box)
 	fps_label = Label.new()
 	fps_label.add_theme_font_size_override("font_size", 22)
 	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -462,10 +638,18 @@ func _build_hud() -> Control:
 	think_box.add_theme_constant_override("separation", 0)
 	think_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(think_box)
+	var think_row := HBoxContainer.new()
+	think_row.add_theme_constant_override("separation", 10)
+	think_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	think_box.add_child(think_row)
+	think_ring = SummandosRing.new(palette.weapon, palette.outline)
+	think_ring.custom_minimum_size = Vector2(64, 64)
+	think_ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	think_row.add_child(think_ring)
 	think_label = LilloTheme.title("", 52)
 	think_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	think_label.add_theme_color_override("font_color", palette.weapon)
-	think_box.add_child(think_label)
+	think_row.add_child(think_label)
 	var hint := LilloTheme.title(texts.think_hint, 22)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -507,33 +691,75 @@ func show_weapon(multiplier: float, name: String) -> void:
 		weapon_badge.move_child(stage, 0)
 
 
-## The boss's health under the counts: a thick bar in the boss's colour on a dark track.
-func _boss_bar() -> ProgressBar:
+## The boss's portrait in a round frame beside its name and a fat health bar in the boss's colour.
+func _build_boss_box() -> Control:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame := PanelContainer.new()
+	var round := StyleBoxFlat.new()
+	round.bg_color = Color(palette.outline, 0.75)
+	round.set_corner_radius_all(44)
+	round.set_border_width_all(4)
+	round.border_color = palette.weapon
+	frame.add_theme_stylebox_override("panel", round)
+	frame.custom_minimum_size = Vector2(88, 88)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(frame)
+	boss_face = Control.new()
+	boss_face.custom_minimum_size = Vector2(80, 80)
+	boss_face.clip_contents = true
+	boss_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(boss_face)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	boss_name = LilloTheme.title("", 28)
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	boss_name.add_theme_color_override("font_color", palette.weapon)
+	column.add_child(boss_name)
+	boss_bar = _bar(Vector2(280, 32), palette.boss)
+	column.add_child(boss_bar)
+	row.visible = false
+	return row
+
+
+## A rounded bar `size` big filling with `colour` on a dark track, for the boss's health and the
+## level's progress.
+func _bar(size: Vector2, colour: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.max_value = 1.0
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(320, 22)
+	bar.custom_minimum_size = size
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var radius := int(size.y * 0.5)
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(palette.outline, 0.6)
-	back.set_corner_radius_all(11)
+	back.set_corner_radius_all(radius)
 	back.set_border_width_all(3)
 	back.border_color = palette.outline
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = palette.boss
-	fill.set_corner_radius_all(11)
+	fill.bg_color = colour
+	fill.set_corner_radius_all(radius)
 	fill.set_border_width_all(3)
+	fill.border_color = palette.outline
+	fill.border_width_bottom = 6
 	fill.border_color = palette.outline
 	bar.add_theme_stylebox_override("background", back)
 	bar.add_theme_stylebox_override("fill", fill)
-	bar.visible = false
 	return bar
 
 
 func _build_result() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
+	result_cheer = Control.new()
+	result_cheer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(result_cheer)
 	result_heading = LilloTheme.title("", 24)
 	result_heading.add_theme_color_override("font_color", palette.weapon)
 	box.add_child(result_heading)

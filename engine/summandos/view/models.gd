@@ -15,6 +15,8 @@ const CLIP_STAND_INS := {"Walking_B": "Walking_A", "Idle_Combat": "Idle_A"}
 const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2}
 ## Spare kit on the crossbowman model that the squad does not carry.
 const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
+## Models whose skin stays skin when repainted; the skeletons' bones take the colour with the rest.
+const SKINNED := ["Rogue_Hooded.glb"]
 
 
 static func scene(file: String) -> PackedScene:
@@ -28,16 +30,47 @@ static func available(file: String) -> String:
 	return file
 
 
-## The model's texture repainted in `colour` (LilloMaterials.team).
-static func team(mesh: Mesh, colour: Color) -> Material:
+## How thick the cartoon outline round every character is, in pixels on a 540-wide screen.
+const OUTLINE_WIDTH := 2.2
+## How much lighter a character's upward-facing surfaces are painted, so hoods seen from the chase
+## camera stand apart from the dark gaps between them.
+const TOP_LIGHT := 0.9
+
+
+## A boss's name for `look` (SummandosLevel.boss_look) from `texts`: its model's, or, when a bought
+## model is drawn by its stand-in, the stand-in's with "II", so two bosses never share a name.
+static func boss_name(look: Dictionary, texts: Dictionary) -> String:
+	var model: String = look.get("model", "Skeleton_Warrior.glb")
+	var shown := available(model)
+	var name: String = texts.boss_names.get(shown, "")
+	return name if shown == model else texts.boss_again % name
+
+
+## The model's texture repainted in `colour` (LilloMaterials.team); `skin` keeps faces and hands in
+## their own tone (not for skeletons, whose bones would stay bone); with an `outline` colour (alpha
+## above 0), a dark rim drawn round it.
+static func team(mesh: Mesh, colour: Color, outline := Color(0, 0, 0, 0), brightness := 1.0, skin := true) -> Material:
 	var own: StandardMaterial3D = mesh.surface_get_material(0)
-	return LilloMaterials.team(own.albedo_texture, colour)
+	var material := LilloMaterials.team(own.albedo_texture, colour, 0.12, skin, brightness, TOP_LIGHT)
+	if outline.a > 0.0:
+		LilloMaterials.outlined(material, outline, outline_width())
+	return material
+
+
+## OUTLINE_WIDTH scaled to the screen this runs on, so the rim looks the same on every phone.
+static func outline_width() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return OUTLINE_WIDTH
+	var size := Vector2(tree.root.size)
+	return OUTLINE_WIDTH * clampf(minf(size.x, size.y) / 540.0, 1.0, 3.0)
 
 
 ## One character from `file` playing `animation` in a loop, `height` tall, painted `colour`;
-## `facing_us` turns it to look down -z. Null when the model is not there.
+## `facing_us` turns it to look down -z; `outline` draws a dark rim round it. Null when the model
+## is not there.
 static func character(file: String, animation: String, height: float, colour: Color, facing_us := false,
-		spares: Array = []) -> Node3D:
+		spares: Array = [], outline := Color(0, 0, 0, 0)) -> Node3D:
 	var packed := scene(available(file))
 	if packed == null:
 		return null
@@ -50,7 +83,7 @@ static func character(file: String, animation: String, height: float, colour: Co
 			part.free()
 	for part in body.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh:
-			part.material_override = team(part.mesh, colour)
+			part.material_override = team(part.mesh, colour, outline, 1.0, SKINNED.has(file))
 	var player: AnimationPlayer = body.find_children("*", "AnimationPlayer", true, false)[0]
 	for clip in player.get_animation_list():
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR

@@ -159,7 +159,13 @@ def screenshot_card(style, raw_path, headline):
 
 
 def feature_graphic(style, store, locale):
+    """Icon, title and tagline on the app's gradient; or, when the app has key art for it
+    (store/feature-art.png, its left side kept calm), the art mirrored with the title and tagline
+    in its calm side, darkened a little behind them (Play shows the icon beside it anyway)."""
     w, h = 1024, 500
+    art_path = store / "feature-art.png"
+    if art_path.exists():
+        return _feature_on_art(style, Image.open(art_path).convert("RGB"), locale, w, h)
     img = background(style, w, h, seed=style.feature_seed)
     icon = Image.open(store / "play-icon-512.png").convert("RGB").resize((240, 240), Image.LANCZOS)
     shadow = Image.new("RGBA", (300, 300), (0, 0, 0, 0))
@@ -198,6 +204,39 @@ def feature_graphic(style, store, locale):
     while d.textlength(locale["tagline"], font=tagline_font) > text_w:
         tagline_font = font(tagline_font.size - 1, DEMI)
     d.text((text_x, y + 16), locale["tagline"], font=tagline_font, fill=style.tagline)
+    return img
+
+
+def _feature_on_art(style, art, locale, w, h):
+    scale = max(w / art.width, h / art.height)
+    art = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+    left, top = (art.width - w) // 2, (art.height - h) // 2
+    img = art.crop((left, top, left + w, top + h)).transpose(Image.FLIP_LEFT_RIGHT)
+    scrim = Image.new("L", (w, h))
+    for x in range(w):
+        scrim.paste(int(165 * max(0.0, (x - w * 0.45) / (w * 0.55)) ** 0.7), (x, 0, x + 1, h))
+    img = Image.composite(Image.new("RGB", (w, h), (30, 14, 8)), img, scrim)
+    d = ImageDraw.Draw(img)
+    column_x, column_w = w - 420, 380
+    size = 96
+    f = font(size, HEAVY)
+    while d.textlength(locale["title"], font=f) > column_w and size > 48:
+        size -= 2
+        f = font(size, HEAVY)
+    tagline_font = font(34, DEMI)
+    # One line per "·"-separated part of the tagline.
+    lines = [part.strip() for part in locale["tagline"].split("·")]
+    while max(d.textlength(t, font=tagline_font) for t in lines) > column_w:
+        tagline_font = font(tagline_font.size - 1, DEMI)
+    y = h / 2 - (size * 1.15 + len(lines) * 44) / 2
+    shadow = (40, 18, 8)
+    x = column_x + (column_w - d.textlength(locale["title"], font=f)) / 2
+    d.text((x, y), locale["title"], font=f, fill=style.highlight, stroke_width=6, stroke_fill=shadow)
+    y += size * 1.15
+    for text in lines:
+        x = column_x + (column_w - d.textlength(text, font=tagline_font)) / 2
+        d.text((x, y), text, font=tagline_font, fill=style.headline, stroke_width=3, stroke_fill=shadow)
+        y += 44
     return img
 
 

@@ -225,7 +225,7 @@ static func boss_look(mode: Mode, number: int) -> Dictionary:
 	return {
 		"model": BOSS_MODELS[turn % BOSS_MODELS.size()],
 		"colour": (turn + turn / BOSS_MODELS.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
-		"height": 3.6 + mini(turn, 8) * 0.45,
+		"height": 5.0 + mini(turn, 8) * 0.5,
 	}
 
 

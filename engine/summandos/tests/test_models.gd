@@ -38,3 +38,20 @@ func test_weapons_show_as_pistols_or_a_bazooka() -> void:
 	assert_almost_eq(box.position.y, 0.0, 0.01)
 	pistols.free()
 	bazooka.free()
+
+
+## A boss is named after its model; a bought one drawn by its stand-in takes the stand-in's name
+## with "II".
+func test_every_boss_has_its_own_name() -> void:
+	var es := SummandosTexts.for_language("es")
+	var en := SummandosTexts.for_language("en")
+	assert_eq(SummandosModels.boss_name({"model": "Skeleton_Warrior.glb"}, es), "Rompehuesos")
+	assert_eq(SummandosModels.boss_name({"model": "Skeleton_Warrior.glb"}, en), "Bonebreaker")
+	var golem := SummandosModels.boss_name({"model": "Skeleton_Golem.glb"}, es)
+	if ResourceLoader.exists(SummandosModels.DIR + "Skeleton_Golem.glb"):
+		assert_eq(golem, "Gólem de Hueso")
+	else:
+		assert_eq(golem, "Rompehuesos II")
+	for model in SummandosLevel.BOSS_MODELS:
+		for texts in [es, en]:
+			assert_true(texts.boss_names.has(model), "%s has a name" % model)
