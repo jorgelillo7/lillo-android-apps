@@ -50,6 +50,10 @@ and everything on the floor keep their colours, so a run reads the same whatever
   composable scope (`Kitchen.look`). Pixel sizes are integers (no blurry scaling).
 - At night the backdrop gets darker, never the sprites: if something on the floor stops standing
   out, lighten the wall or the tiles.
+- Upright, the scene shows 58 world units across (about 0.7 s of what is coming at full speed), so
+  the kid and grandma read big; the wall above the ceiling carries two parallax rows of decoration
+  (half and a third of the house's speed, the far one smaller and dimmer) instead of bare paper.
+  Landscape and the home and result stills keep their framing.
 - HUD text always sits on a Raised panel (the tiles reach the top in landscape); points that pop
   over the scene sit on their own bubble.
 - Screenshots: every screen in both looks, upright and landscape (`<screen>` night,

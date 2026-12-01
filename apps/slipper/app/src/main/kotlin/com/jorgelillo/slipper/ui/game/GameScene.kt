@@ -42,15 +42,19 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** Where the floor is, as a share of the canvas height (upright, wide); the room above it. */
-private const val FLOOR_AT = 0.8f
+private const val FLOOR_AT = 0.84f
 private const val FLOOR_AT_WIDE = 0.88f
 private const val ROOM_H = 56.0
 
 /** The band that has to fit: the highest jump and the high slippers. */
 private const val ACTION_H = 34.0
 
-/** At least this many world units across (portrait), at most this many (landscape). */
-private const val VIEW_W = 68.0
+/**
+ * At least this many world units across (portrait), at most this many (landscape). Upright, the
+ * width is what limits the zoom: fewer units make the kid and grandma bigger but shorten what can
+ * be seen coming (58 × 0.64 ≈ 37 units, 0.7 s at full speed).
+ */
+private const val VIEW_W = 58.0
 private const val MAX_VIEW_W = 110.0
 
 /** The kid's place on screen, as a share of the width: the rest is what's coming. */
@@ -556,7 +560,8 @@ private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites
 
 /**
  * The band above the ceiling (upright screens show it under the score): striped wallpaper, a
- * picture rail and pictures, windows and clocks moving at half the speed of the house.
+ * picture rail with pictures, windows, clocks and plants moving at half the speed of the house, and
+ * on tall screens a second, farther row (smaller, dimmer, slower) so the wall is never bare.
  */
 private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSprites) {
     val rail = cam.y(ROOM_H) - cam.unit * 3
@@ -573,12 +578,32 @@ private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSpr
     }
     drawRect(k.beam.copy(alpha = 0.5f), Offset(0f, rail - cam.unit * 13), Size(size.width, cam.unit * 0.6f))
     if (rail < cam.unit * 14) return
-    var i = floor(back / UPSTAIRS_GAP).toInt()
-    while ((i * UPSTAIRS_GAP - back) * cam.unit < size.width) {
-        val name = listOf("window", "frame", "clock", "frame")[Math.floorMod(i, 4)]
+    drawDecorRow(k, cam, sprites, back, UPSTAIRS_GAP, NEAR_ROW, rail - cam.unit * 1.5f, scale = 1.0, alpha = 1f)
+    val farRail = rail - cam.unit * FAR_ROW_ABOVE
+    if (farRail < cam.unit * 12) return
+    drawRect(k.beam.copy(alpha = 0.35f), Offset(0f, farRail), Size(size.width, cam.unit * 0.6f))
+    val farBack = cam.left * FAR_SPEED
+    drawDecorRow(k, cam, sprites, farBack, FAR_GAP, FAR_ROW, farRail - cam.unit, scale = 0.8, alpha = 0.7f)
+}
+
+/** One row of wall decoration repeating every [gap] world units from [back], bottoms on [bottom]. */
+private fun DrawScope.drawDecorRow(
+    k: KitchenLook,
+    cam: Camera,
+    sprites: GameSprites,
+    back: Double,
+    gap: Double,
+    names: List<String>,
+    bottom: Float,
+    scale: Double,
+    alpha: Float
+) {
+    var i = floor(back / gap).toInt() - 1
+    while ((i * gap - back) * cam.unit < size.width) {
+        val name = names[Math.floorMod(i, names.size)]
         val s = sprites.scenery(name, k)
-        val pixel = (DECOR_H.getValue(name) * cam.unit / s.height).toFloat()
-        s.draw(this, ((i * UPSTAIRS_GAP - back) * cam.unit).toFloat(), rail - cam.unit * 1.5f, pixel)
+        val pixel = (DECOR_H.getValue(name) * scale * cam.unit / s.height).toFloat()
+        s.draw(this, ((i * gap - back) * cam.unit).toFloat(), bottom, pixel, alpha = alpha)
         i++
     }
 }
@@ -586,7 +611,14 @@ private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSpr
 /** How fast the upstairs layer moves against the house, its stripes and its pictures (world units). */
 private const val UPSTAIRS_SPEED = 0.5
 private const val STRIPE = 5.0
-private const val UPSTAIRS_GAP = 26.0
+private const val UPSTAIRS_GAP = 22.0
+private val NEAR_ROW = listOf("window", "frame", "plant", "clock", "frame", "shelf")
+
+/** The farther row: how high over the near one, how slow, how spread, and what hangs there. */
+private const val FAR_ROW_ABOVE = 16f
+private const val FAR_SPEED = 0.3
+private const val FAR_GAP = 17.0
+private val FAR_ROW = listOf("frame", "clock", "cabinet", "frame", "window", "shelf")
 
 /** Each wall decoration's height in world units, whatever its sprite's size. */
 private val DECOR_H = mapOf(
