@@ -40,28 +40,30 @@ the squad is still within its ring when it lands.
 #### Scenario: burning and dodging
 - **WHEN** the squad stays put under a mage **THEN** one fireball lands on it and burns 4 soldiers
 - **WHEN** the squad moves 3 m aside while a fireball flies **THEN** no soldier burns
-- **WHEN** the six bosses of Recruit are generated **THEN** only the mage's (level 10) and the Necromancer's (level 25) waves are ranged and burn
+- **WHEN** the six bosses of Recruit are generated **THEN** only the mage's (level 20) and the Necromancer's (level 30) waves are ranged and burn
 - *Verifies:* `test_a_mage_fireball_burns_the_squad_where_it_stood_unless_it_moves`,
   `test_only_the_mage_the_necromancer_and_the_dragon_throw_fireballs`
 
-### Requirement: Bosses take turns, each bigger, none alike
+### Requirement: Bosses climb to each rank's strongest, each bigger, none alike
 
-A rank's bosses SHALL take turns as warrior, mage, Golem, rogue, Necromancer and minion, each
-bigger than the last in its mode, and no two bosses in a mode SHALL share both model and colour.
-The Golem and the Necromancer come from a bought pack that is not in the repo; without it a
-free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the same. A seventh boss, the
-dragon (built by our own script from a CC0 model and committed, so in every build), SHALL open
-the endless run's turns, followed by the rank's six; adding it SHALL NOT change any rank level's
-boss or colour.
+A boss every fifth level SHALL climb from the weakest to the rank's strongest: Recruit and
+Soldier minion, rogue, warrior, mage, Golem, Necromancer; Captain rogue, warrior, mage, Golem,
+Necromancer and the dragon at level 30; Legend the Necromancer at 5 and the dragon at 10; the
+endless run minion, warrior, mage, Golem, Necromancer and the dragon at level 30, then round
+again. Each boss SHALL be bigger than the last in its mode, and no two bosses in a mode SHALL
+share both model and colour. The Golem and the Necromancer come from a bought pack that is not in
+the repo; without it a free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the
+same. The dragon is built by our own script from a CC0 model and committed, so it is in every
+build.
 
 #### Scenario: looks and stand-ins
 - **WHEN** every boss of every mode is looked up **THEN** no model and colour pair repeats, heights grow, and the level carries that look
 - **WHEN** a boss model is missing on this machine **THEN** its stand-in is drawn (the Golem as a warrior, the Necromancer as a mage), and a stand-in is never itself a bought model
 - **WHEN** a bought model's committed .import file is there without the model **THEN** the model counts as missing, so the level map, the menu and the run draw its stand-in instead of failing to load it
-- **WHEN** the bosses of every rank and of the endless run are looked up **THEN** the ranks keep their six bosses and colours, the endless run's first boss is the dragon and it breathes fire, and the dragon is there without fetching anything
+- **WHEN** the bosses of every rank and of the endless run are looked up **THEN** each climbs as above to its strongest, the endless run's second round is bigger, the dragon breathes fire, and the dragon is there without fetching anything
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
   `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
-  `test_the_dragon_opens_the_endless_run_and_leaves_the_ranks_alone`
+  `test_bosses_climb_to_the_strongest_in_every_mode`
 
 ### Requirement: Weapons show as what they are
 

@@ -47,13 +47,15 @@ Godot's own font.
 - In the run: KayKit's CC0 hooded crossbowmen as the squad (in the squad colour, outlined, the
   leader a size bigger on a glowing gold ring), running between waves
   and aiming and shooting bolts while a wave is in range; skeletons as the enemies (purple,
-  painted a third brighter and outlined, so a wave reads from afar). Bosses every fifth level take turns as six skeletons (warrior, mage, Golem,
-  rogue, Necromancer, minion) in six boss colours, each boss bigger than the last and the Golem a
-  third bigger again; the mage and the Necromancer throw fireballs. The Golem and Necromancer
+  painted a third brighter and outlined, so a wave reads from afar). A boss every fifth level, climbing to each rank's strongest
+  (Recruit and Soldier: minion, rogue, warrior, mage, Golem, Necromancer; Captain: rogue, warrior,
+  mage, Golem, Necromancer, dragon; Legend: Necromancer, dragon; endless: minion, warrior, mage,
+  Golem, Necromancer, dragon, then round again) in six boss colours, each boss bigger than the
+  last and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
   mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
-  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The endless run opens with a seventh boss, Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs, then the six in turn: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
+  colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The top boss is Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
   outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.

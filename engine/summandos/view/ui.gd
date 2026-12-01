@@ -345,7 +345,7 @@ func show_cast(squads: Array, bosses: Array) -> void:
 		for entry in row[0]:
 			var file: String = row[1] if row[1] != "" else entry.model
 			var colour: Color = entry if entry is Color else SummandosPalette.BOSS_COLOURS[entry.colour]
-			var body := SummandosModels.character(file, row[2], row[3], colour, false,
+			var body := SummandosModels.character(file, row[2], SummandosModels.stage_height(file, row[3]), colour, false,
 				SummandosModels.ARCHER_SPARES if row[1] != "" else [])
 			if body:
 				line.add_child(LilloModelStage.new(body, row[3], row[4], 0.25))
@@ -361,7 +361,8 @@ func show_boss(look: Dictionary) -> void:
 		child.queue_free()
 	var boss: Node3D = null
 	if not look.is_empty():
-		boss = SummandosModels.character(look.model, "Idle_Combat", 1.6, SummandosPalette.BOSS_COLOURS[look.colour])
+		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
+			SummandosPalette.BOSS_COLOURS[look.colour])
 	if boss:
 		boss_corner.add_child(LilloModelStage.new(boss, 1.6, MASCOT, -0.35))
 	else:

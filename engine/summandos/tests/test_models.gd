@@ -23,7 +23,7 @@ func test_only_the_mage_the_necromancer_and_the_dragon_throw_fireballs() -> void
 	for number in range(5, SummandosLevel.LEVELS_PER_MODE + 1, 5):
 		var level := SummandosLevel.generate(SummandosLevel.Mode.EASY, number)
 		var boss: Dictionary = level.waves[-1]
-		assert_eq(boss.ranged, number in [10, 25], "level %d: the mage is boss 2, the Necromancer boss 5" % number)
+		assert_eq(boss.ranged, number in [20, 30], "level %d: the mage is boss 4, the Necromancer boss 6" % number)
 		assert_eq(boss.get("burn", 0) > 0, boss.ranged, "level %d: only a ranged boss burns" % number)
 
 
@@ -59,25 +59,36 @@ func test_every_boss_has_its_own_name() -> void:
 			assert_true(texts.boss_names.has(model), "%s has a name" % model)
 
 
-## The dragon is our own build (tools/blender/boss.py, committed), so every build has it. It opens
-## the endless run's bosses and breathes fire there; the ranks' thirty levels keep the six bosses
-## they always had, in the same order and colours.
-func test_the_dragon_opens_the_endless_run_and_leaves_the_ranks_alone() -> void:
+## The dragon is our own build (tools/blender/boss.py, committed), so every build has it. Each
+## mode's bosses climb from the weakest to its strongest: Recruit and Soldier to the Necromancer,
+## Captain to the dragon, Legend's two are the Necromancer and the dragon; the endless run climbs
+## from the minion to the dragon at level 30 and goes round again, bigger.
+func test_bosses_climb_to_the_strongest_in_every_mode() -> void:
 	assert_eq(SummandosModels.available("Dragon.glb"), "Dragon.glb")
 	assert_not_null(SummandosModels.scene("Dragon.glb"), "committed, never fetched")
-	var ranks := ["Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb", "Skeleton_Rogue.glb",
-		"Necromancer.glb", "Skeleton_Minion.glb"]
-	for mode in SummandosLevel.Mode.values():
+	var Mode := SummandosLevel.Mode
+	var climbs := {
+		Mode.EASY: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+			"Skeleton_Golem.glb", "Necromancer.glb"],
+		Mode.NORMAL: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+			"Skeleton_Golem.glb", "Necromancer.glb"],
+		Mode.ADULT: ["Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+			"Necromancer.glb", "Dragon.glb"],
+		Mode.EXPERT: ["Necromancer.glb", "Dragon.glb"],
+	}
+	for mode in climbs:
+		var bosses := []
 		for number in range(5, SummandosLevel.level_count(mode) + 1, 5):
-			var turn := number / 5 - 1
-			var look := SummandosLevel.boss_look(mode, number)
-			assert_eq(look.model, ranks[turn], "mode %d level %d keeps its boss" % [mode, number])
-			assert_eq(look.colour, (turn + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
-				"mode %d level %d keeps its colour" % [mode, number])
-	var first := SummandosLevel.endless(5)
-	assert_eq(first.boss.model, "Dragon.glb", "the endless run's first boss")
-	assert_true(first.waves[-1].ranged, "it breathes fire")
-	assert_eq(SummandosLevel.endless(10).boss.model, "Skeleton_Warrior.glb", "then the ranks' bosses in turn")
+			bosses.append(SummandosLevel.boss_look(mode, number).model)
+		assert_eq(bosses, climbs[mode], "mode %d climbs to its strongest" % mode)
+	var endless := []
+	for number in range(5, 65, 5):
+		endless.append(SummandosLevel.endless(number).boss.model)
+	var climb := ["Skeleton_Minion.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+		"Necromancer.glb", "Dragon.glb"]
+	assert_eq(endless, climb + climb, "endless: minion to dragon at 30, then round again")
+	assert_gt(SummandosLevel.endless(35).boss.height, SummandosLevel.endless(5).boss.height, "bigger the second time")
+	assert_true(SummandosLevel.endless(30).waves[-1].ranged, "the dragon breathes fire")
 
 
 ## A bought model whose committed .import file is here without the model (a machine without the

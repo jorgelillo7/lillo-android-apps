@@ -11,6 +11,9 @@ const NATIVE_HEIGHT := 2.4
 const STAND_INS := {"Skeleton_Golem.glb": "Skeleton_Warrior.glb", "Necromancer.glb": "Skeleton_Mage.glb"}
 ## The bought pack's rigs name their clips differently; each asked-for clip and its stand-in.
 const CLIP_STAND_INS := {"Walking_B": "Walking_A", "Idle_Combat": "Idle_A"}
+## Models drawn smaller on a menu stage framed for a humanoid of the same height: the dragon's
+## head and spread wings reach well past its nominal height.
+const STAGE_FIT := {"Dragon.glb": 0.6}
 ## Models whose native height is not NATIVE_HEIGHT: the Golem is drawn a third bigger than the rest.
 const NATIVE_HEIGHTS := {"Skeleton_Golem.glb": 3.2}
 ## Spare kit on the crossbowman model that the squad does not carry.
@@ -177,3 +180,8 @@ static func bounds(root: Node3D) -> AABB:
 		box = piece if first else box.merge(piece)
 		first = false
 	return box
+
+
+## How tall to build `file` to stand on a LilloModelStage framed for `height`.
+static func stage_height(file: String, height: float) -> float:
+	return height * STAGE_FIT.get(file, 1.0)

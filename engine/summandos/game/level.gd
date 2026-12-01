@@ -49,11 +49,24 @@ var boss := {}
 
 ## The bosses that throw fireballs (the dragon breathes them).
 const RANGED_BOSSES := ["Skeleton_Mage.glb", "Necromancer.glb", "Dragon.glb"]
-## The models a boss can be, in turn. The Golem and the Necromancer come from a bought pack;
-## without it SummandosModels draws a free stand-in, so a level is the same either way. A rank's
-## six bosses are the first six; the dragon, last, opens the endless run's turns (boss_look).
-const BOSS_MODELS := ["Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb", "Skeleton_Rogue.glb",
-	"Necromancer.glb", "Skeleton_Minion.glb", "Dragon.glb"]
+## The models a boss can be, weakest to strongest. The Golem and the Necromancer come from a
+## bought pack; without it SummandosModels draws a free stand-in, so a level is the same either way.
+const BOSS_MODELS := ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+	"Skeleton_Golem.glb", "Necromancer.glb", "Dragon.glb"]
+## Each rank's bosses, one every fifth level, climbing to its strongest: Recruit and Soldier end on
+## the Necromancer, Captain on the dragon, Legend's two are the strongest pair.
+const BOSS_CLIMBS := {
+	Mode.EASY: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+		"Skeleton_Golem.glb", "Necromancer.glb"],
+	Mode.NORMAL: ["Skeleton_Minion.glb", "Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb",
+		"Skeleton_Golem.glb", "Necromancer.glb"],
+	Mode.ADULT: ["Skeleton_Rogue.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+		"Necromancer.glb", "Dragon.glb"],
+	Mode.EXPERT: ["Necromancer.glb", "Dragon.glb"],
+}
+## The endless run's climb, from the minion to the dragon at level 30, then round again bigger.
+const ENDLESS_CLIMB := ["Skeleton_Minion.glb", "Skeleton_Warrior.glb", "Skeleton_Mage.glb", "Skeleton_Golem.glb",
+	"Necromancer.glb", "Dragon.glb"]
 ## [{z, left, right, think?}] where left/right are {"gate": LilloGate} or {"weapon": damage multiplier}.
 var rows: Array[Dictionary] = []
 ## [{z, x, count, hp, boss?, bite?, burn?}]: x is the lane the wave comes down (0 the middle), hp
@@ -219,15 +232,15 @@ static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_ru
 	return level
 
 
-## How the boss of level `number` looks: models and colours rotate so no two bosses in a mode
-## share both, and each is bigger than the last, up to the size of the ninth. A rank's thirty
-## levels meet the first six models; the endless run starts its turns with the last (the dragon).
+## How the boss of level `number` looks: its mode's climb (BOSS_CLIMBS, ENDLESS_CLIMB) from the
+## weakest boss to the strongest, colours rotating so no two bosses in a mode share both model and
+## colour, and each bigger than the last, up to the size of the ninth.
 static func boss_look(mode: Mode, number: int, endless_run := false) -> Dictionary:
 	var turn := maxi(0, number / 5 - 1)
-	var model := turn + (BOSS_MODELS.size() - 1 if endless_run else 0)
+	var climb: Array = ENDLESS_CLIMB if endless_run else BOSS_CLIMBS[mode]
 	return {
-		"model": BOSS_MODELS[model % BOSS_MODELS.size()],
-		"colour": (turn + turn / BOSS_MODELS.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
+		"model": climb[turn % climb.size()],
+		"colour": (turn + turn / climb.size() + mode * 2) % SummandosPalette.BOSS_COLOURS.size(),
 		"height": 5.0 + mini(turn, 8) * 0.5,
 	}
 
