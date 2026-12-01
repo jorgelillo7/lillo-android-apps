@@ -59,6 +59,8 @@ Godot's own font.
   outline costs no more than the plain crowds did;
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.
+- The menu's top-left corner holds the daily level's button, "new today!" under it until that day's
+  level is won, then the day's stars and the days won.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance

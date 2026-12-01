@@ -36,6 +36,16 @@ func test_endless_opens_once_every_rank_is_finished_and_keeps_the_record() -> vo
 	assert_eq(SummandosProgress.endless_best(PATH), 7)
 
 
+## An endless run saves its record at every level won past the old one (main.gd shows it on the
+## card), so the record survives leaving the run; the loss that ends it saves nothing new.
+func test_an_endless_run_saves_its_record_at_every_level_won() -> void:
+	SummandosProgress.record_endless(12, PATH)
+	for won in range(1, 15):
+		assert_eq(SummandosProgress.record_endless(won, PATH), won > 12, "level %d won" % won)
+	assert_eq(SummandosProgress.endless_best(PATH), 14)
+	assert_false(SummandosProgress.record_endless(14, PATH), "losing level 15 clears 14: no new record")
+
+
 func test_the_secret_taps_open_endless_without_finishing_the_ranks() -> void:
 	assert_false(SummandosProgress.endless_unlocked(PATH))
 	SummandosProgress.unlock_endless(PATH)

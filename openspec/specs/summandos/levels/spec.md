@@ -7,7 +7,7 @@ by winning every mode's last level.
 
 - **Source:** `engine/summandos/game/level.gd` (`SummandosLevel`), gates and puzzles from
   `engine/core/addons/lillo_core/maths/`
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`, `test_endless`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`, `test_endless`, `test_daily`)
 
 ---
 
@@ -123,9 +123,29 @@ the record when they beat it. Each next level SHALL be generated while the curre
 - *Verifies:* `test_the_secret_taps_open_endless_without_finishing_the_ranks`,
   `test_seven_quick_taps_unlock_and_count_down_on_the_way`, `test_a_pause_starts_the_count_again`
 
+#### Scenario: the record on the card
+- **WHEN** endless levels 1 to 14 are won after a record of 12 **THEN** the record is saved at 13 and 14 as they are won, so leaving the run keeps it, and losing level 15 saves nothing new; the result card of every endless level shows the levels cleared and the record, or "New record" once the run has beaten it
+- *Verifies:* `test_an_endless_run_saves_its_record_at_every_level_won`
+
 #### Scenario: winnable, harder and repeatable
 - **WHEN** endless levels 1 to 60 are played with the best choices **THEN** each is won and the squad never falls below its floor
 - **WHEN** levels 30 to 34 are compared with levels 1 to 5 **THEN** the best choices keep a smaller share of their soldiers; level 12 is the same twice and level 10 has a boss
 - **WHEN** an endless level is made ahead **THEN** it is the one generated on the spot
 - *Verifies:* `test_every_endless_level_can_be_won_with_the_best_choices`,
   `test_endless_levels_get_harder_and_are_the_same_every_time`, `test_endless_levels_are_made_ahead`
+
+### Requirement: A daily level, the same for everybody that day
+
+The menu SHALL offer a daily level: one generated from the date, the same all day and another the
+next, with Soldier's gates and a boss, winnable by the best choices and generated ahead on a worker
+thread. Its button SHALL say "new today" until it is won that day, then that day's best stars and
+the days won. A day SHALL keep its best stars; the first win of a day SHALL count one more day won
+(the daily record), shown on the result card.
+
+After the 100 levels and Endless there was nothing to come back for each day.
+
+#### Scenario: today's level
+- **WHEN** the daily level of a day is generated twice and the next day's once **THEN** the first two match and the third differs; every one of 14 days has a boss and is won by the best choices; made ahead it is the same
+- **WHEN** a day is lost, won with 2 stars, then with 1, and the next day won **THEN** the first day keeps 2 stars, and 2 days are won
+- *Verifies:* `test_the_daily_level_is_the_same_all_day_and_winnable`,
+  `test_the_daily_level_keeps_its_stars_and_counts_days_won`

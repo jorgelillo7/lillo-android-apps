@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal mode_picked(mode: int)
 signal endless_picked
+signal daily_picked
 ## The menu's crossbowman was tapped (the secret way into endless mode).
 signal hero_tapped
 signal level_picked(number: int)
@@ -99,6 +100,9 @@ var next_button: Button
 ## The menu's Endless button: dimmed with how to open it until every rank's last level is won.
 var endless_button: Button
 var endless_hint: Label
+## The menu's daily level button (top left) and the line under it: new today, or today's stars.
+var daily_button: Button
+var daily_hint: Label
 var menu_box: VBoxContainer
 var menu_buttons: Array[Button] = []
 ## The crossbowman in the menu's corner, and the invisible area over it that takes taps.
@@ -480,6 +484,15 @@ func _build_corner() -> Control:
 	var gear := LilloIconButton.new("gear", quiet)
 	gear.pressed.connect(show_screen.bind("settings"))
 	row.add_child(gear)
+	var daily_box := VBoxContainer.new()
+	daily_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	daily_box.add_theme_constant_override("separation", 0)
+	layer.add_child(daily_box)
+	daily_button = LilloTheme.button(texts.daily, func() -> void: daily_picked.emit(), 26, 64.0)
+	_gloss(daily_button)
+	daily_box.add_child(daily_button)
+	daily_hint = LilloTheme.title("", 22)
+	daily_box.add_child(daily_hint)
 	return layer
 
 
@@ -619,6 +632,12 @@ func _fit_mascots() -> void:
 ## A short message at the bottom of the screen.
 func toast(text: String) -> void:
 	LilloFx.toast(menu, text, palette.weapon, palette.outline)
+
+
+## The menu's daily level button: "new today" until it is won today, then today's stars and the
+## days won.
+func show_daily(stars: int, wins: int) -> void:
+	daily_hint.text = texts.daily_new if stars == 0 else texts.daily_done % [stars, wins]
 
 
 ## The menu's Endless button: with the record when it is open, dimmed with how to open it if not.

@@ -56,6 +56,8 @@ static func for_language(language: String) -> Dictionary:
 			"boss_again": "%s II", "progress": "Avance",
 			"hint_steer": "Desliza el dedo hasta la puerta que da más soldados",
 			"hint_aim": "Ponte delante de la oleada para dispararle",
+			"daily": "Nivel del día", "daily_new": "¡nuevo hoy!", "daily_done": "hoy %d/3 · %d días",
+			"daily_record": "Niveles del día ganados: %d",
 		}
 	return {
 		"title": "Summandos", "stress": "Performance test",
@@ -108,4 +110,6 @@ static func for_language(language: String) -> Dictionary:
 		"boss_again": "%s II", "progress": "Progress",
 		"hint_steer": "Slide your finger to the gate that gives more soldiers",
 		"hint_aim": "Stand in front of the wave to shoot it",
+		"daily": "Daily level", "daily_new": "new today!", "daily_done": "today %d/3 · %d days",
+		"daily_record": "Daily levels won: %d",
 	}

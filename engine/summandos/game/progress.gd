@@ -49,3 +49,22 @@ static func record_endless(cleared: int, path := LilloSettings.PATH) -> bool:
 ## Opens endless mode without finishing the ranks.
 static func unlock_endless(path := LilloSettings.PATH) -> void:
 	LilloSettings.write("endless_open", true, path)
+
+
+## The stars won on the daily level of `day` (0 when not won that day).
+static func daily_stars(day: int, path := LilloSettings.PATH) -> int:
+	return LilloSettings.read("daily_stars", 0, path) if LilloSettings.read("daily_day", -1, path) == day else 0
+
+
+## Keeps the best stars of `day`'s daily level; the first win of a day counts one more day won.
+static func record_daily(day: int, earned: int, path := LilloSettings.PATH) -> void:
+	var before := daily_stars(day, path)
+	if earned > 0 and before == 0:
+		LilloSettings.write("daily_wins", daily_wins(path) + 1, path)
+	LilloSettings.write("daily_day", day, path)
+	LilloSettings.write("daily_stars", maxi(before, earned), path)
+
+
+## How many days' daily levels have been won, the daily record.
+static func daily_wins(path := LilloSettings.PATH) -> int:
+	return LilloSettings.read("daily_wins", 0, path)

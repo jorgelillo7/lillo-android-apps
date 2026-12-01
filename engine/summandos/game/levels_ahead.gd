@@ -8,10 +8,11 @@ var _levels := {}
 var _tasks := {}
 
 
-## Starts generating level `number` of `mode` (SummandosLevel.ENDLESS for the endless run) in the
+## Starts generating level `number` of `mode` (SummandosLevel.ENDLESS for the endless run,
+## SummandosLevel.DAILY with the day for the daily level) in the
 ## background, unless it is already there.
 func prepare(mode: int, number: int) -> void:
-	if number < 1 or (mode != SummandosLevel.ENDLESS and number > SummandosLevel.level_count(mode as SummandosLevel.Mode)):
+	if number < 1 or (mode >= 0 and number > SummandosLevel.level_count(mode as SummandosLevel.Mode)):
 		return
 	var key := _key(mode, number)
 	if _levels.has(key):
