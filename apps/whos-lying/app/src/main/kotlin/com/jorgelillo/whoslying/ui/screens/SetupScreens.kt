@@ -5,8 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -441,7 +441,7 @@ internal fun SetupScreen(
                 subtitle = stringResource(R.string.setup_drawing_desc),
                 containerColor = Neon.Card
             ) {
-                NeonSwitch(settings.drawing, "drawing") { v -> onChange { it.copy(drawing = v) } }
+                NeonSwitch(settings.drawing, "drawing", stringResource(R.string.setup_drawing)) { v -> onChange { it.copy(drawing = v) } }
             }
             Text(
                 stringResource(R.string.setup_settings),
@@ -509,7 +509,7 @@ internal fun SetupScreen(
                                 stringResource(R.string.setup_hint),
                                 subtitle = stringResource(R.string.setup_hint_desc)
                             ) {
-                                NeonSwitch(settings.impostorHint, "hint") { v ->
+                                NeonSwitch(settings.impostorHint, "hint", stringResource(R.string.setup_hint)) { v ->
                                     onChange { it.copy(impostorHint = v) }
                                 }
                             }
@@ -519,7 +519,7 @@ internal fun SetupScreen(
                                 stringResource(R.string.setup_last_guess),
                                 subtitle = stringResource(R.string.setup_last_guess_desc)
                             ) {
-                                NeonSwitch(settings.impostorLastGuess, "last_guess") { v ->
+                                NeonSwitch(settings.impostorLastGuess, "last_guess", stringResource(R.string.setup_last_guess)) { v ->
                                     onChange { it.copy(impostorLastGuess = v) }
                                 }
                             }
@@ -555,7 +555,9 @@ internal fun SetupScreen(
                 subtitle = when {
                     // Packs out of season are not offered: a choice of only those plays every pack.
                     settings.packIds.isEmpty() || chosen.isEmpty() -> stringResource(R.string.pick_packs_all)
+
                     chosen.size <= 3 -> chosen.joinToString { "${it.emoji} ${it.name}" }
+
                     else -> pluralStringResource(R.plurals.pick_packs_some, chosen.size, chosen.size)
                 } + "\n" + stringResource(R.string.setup_unplayed, left, total),
                 containerColor = Neon.Card,
@@ -797,11 +799,12 @@ private fun Stepper(
 }
 
 @Composable
-private fun NeonSwitch(checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun NeonSwitch(checked: Boolean, tag: String, label: String, onChange: (Boolean) -> Unit) {
     Switch(
         checked = checked,
         onCheckedChange = onChange,
-        modifier = Modifier.testTag(tag),
+        // Named after its row: two switches off would otherwise both read only "Off".
+        modifier = Modifier.semantics { contentDescription = label }.testTag(tag),
         colors = SwitchDefaults.colors(checkedTrackColor = Neon.Brand, checkedThumbColor = Color.White)
     )
 }

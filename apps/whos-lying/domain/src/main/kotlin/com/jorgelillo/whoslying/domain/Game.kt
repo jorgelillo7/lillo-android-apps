@@ -79,11 +79,7 @@ sealed interface Outcome {
 
 /** Result of voting someone out; [mustGuess]: they get one guess at the word before the game goes on. */
 @Serializable
-data class Elimination(
-    val player: String,
-    val role: Role,
-    @SerialName("journalistMustGuess") val mustGuess: Boolean
-)
+data class Elimination(val player: String, val role: Role, @SerialName("journalistMustGuess") val mustGuess: Boolean)
 
 /**
  * A game in progress. Immutable: every move returns the next state, so the UI (and tests) always

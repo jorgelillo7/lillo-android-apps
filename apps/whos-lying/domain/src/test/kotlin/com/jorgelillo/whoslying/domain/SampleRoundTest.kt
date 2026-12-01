@@ -18,7 +18,12 @@ class SampleRoundTest {
             assertNotNull(impostor.hint, language)
             assertTrue(game.cards.all { it.knowsRole })
             assertEquals(packs.first { it.id == "food" }.entries.first().word, game.civilianWord)
-            assertEquals(impostor.player, SampleRound.deal(players, packs).cards.single { it.role == Role.IMPOSTOR }.player)
+            assertEquals(
+                impostor.player,
+                SampleRound.deal(players, packs).cards.single {
+                    it.role == Role.IMPOSTOR
+                }.player
+            )
         }
     }
 

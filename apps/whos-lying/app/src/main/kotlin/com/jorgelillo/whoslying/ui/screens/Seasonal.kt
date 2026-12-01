@@ -46,7 +46,10 @@ internal fun SeasonalBanner(pack: WordPack, onClick: () -> Unit, modifier: Modif
     val locale = LocalConfiguration.current.locales[0]
     val until = SeasonalPacks.seasonOf(pack.id)?.last?.let { last ->
         // A leap year takes any day; only the day and month are shown.
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(last.atYear(2000))
+        DateTimeFormatter.ofPattern(
+            DateFormat.getBestDateTimePattern(locale, "dMMMM"),
+            locale
+        ).format(last.atYear(2000))
     }
     Row(
         modifier

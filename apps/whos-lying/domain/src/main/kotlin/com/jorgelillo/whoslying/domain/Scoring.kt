@@ -20,7 +20,11 @@ object Scoring {
         }
 
         // Whoever just guessed the word wins alone.
-        Outcome.JournalistGuessed, Outcome.ImpostorGuessed -> listOfNotNull(game.lastElimination?.player).associateWith { INFILTRATOR_WIN }
+        Outcome.JournalistGuessed, Outcome.ImpostorGuessed -> listOfNotNull(
+            game.lastElimination?.player
+        ).associateWith {
+            INFILTRATOR_WIN
+        }
 
         Outcome.NoCivilians, Outcome.EndedEarly, null -> emptyMap()
     }

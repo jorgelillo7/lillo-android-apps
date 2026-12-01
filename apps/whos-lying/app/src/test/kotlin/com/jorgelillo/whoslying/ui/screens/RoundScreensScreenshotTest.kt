@@ -23,8 +23,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -247,7 +247,8 @@ class RoundScreensScreenshotTest {
     @Test
     fun packPickerInDecember() {
         shot("pack_picker_december") {
-            PackPickerScreen(listOf(christmas) + WordPacks.builtIn("en"), selected = emptySet(), onNewPack = {}, onDone = {})
+            PackPickerScreen(listOf(christmas) + WordPacks.builtIn("en"), selected = emptySet(), onNewPack = {
+            }, onDone = {})
         }
         compose.onNodeWithTag("pack_new_christmas", useUnmergedTree = true).assertExists()
     }

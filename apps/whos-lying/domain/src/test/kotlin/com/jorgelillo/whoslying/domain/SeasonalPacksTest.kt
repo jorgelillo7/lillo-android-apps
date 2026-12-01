@@ -53,7 +53,13 @@ class SeasonalPacksTest {
                 }
             }
             val words = (builtIn + seasonal).flatMap { p -> p.entries.map { Rules.normalize(it.word) } }
-            assertEquals(emptyMap(), words.groupingBy { it }.eachCount().filterValues { it > 1 }, "repeated in $language")
+            assertEquals(
+                emptyMap(),
+                words.groupingBy {
+                    it
+                }.eachCount().filterValues { it > 1 },
+                "repeated in $language"
+            )
         }
         assertEquals(
             SeasonalPacks.all("es").map { it.pack.id to it.season },

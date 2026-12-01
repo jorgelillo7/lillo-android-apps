@@ -337,7 +337,12 @@ private fun PackRow(pack: WordPack, onClick: (() -> Unit)?, onShare: (() -> Unit
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(pack.name, fontWeight = FontWeight.Bold)
-                if (SeasonalPacks.isSeasonal(pack)) NewTag(Modifier.padding(start = 8.dp).testTag("pack_new_${pack.id}"))
+                if (SeasonalPacks.isSeasonal(
+                        pack
+                    )
+                ) {
+                    NewTag(Modifier.padding(start = 8.dp).testTag("pack_new_${pack.id}"))
+                }
             }
             Text(
                 pluralStringResource(R.plurals.pack_words, pack.entries.size, pack.entries.size),
