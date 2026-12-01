@@ -48,13 +48,17 @@ case "${1:-}" in
   demo)
     if [ "${2:-on}" = on ]; then
       "$ADB" shell settings put global sysui_demo_allowed 1
-      demo enter
-      demo clock -e hhmm 1225
-      demo battery -e level 100 -e plugged false
-      # Wi-Fi alone: with the mobile signal shown, API 37 draws a second Wi-Fi icon and "3G".
-      demo network -e wifi show -e level 4 -e fully true -e mobile hide -e sims 0 -e nosim hide
-      demo status -e vpn hide -e location hide -e alarm hide -e bluetooth hide -e mute hide -e volume hide
-      demo notifications -e visible false
+      # The first demo session after a boot draws the Wi-Fi icon twice; a second one draws it once.
+      for pass in 1 2; do
+        demo enter
+        demo clock -e hhmm 1225
+        demo battery -e level 100 -e plugged false
+        # Wi-Fi alone: with the mobile signal shown, API 37 draws a second Wi-Fi icon and "3G".
+        demo network -e wifi show -e level 4 -e fully true -e mobile hide -e sims 0 -e nosim hide
+        demo status -e vpn hide -e location hide -e alarm hide -e bluetooth hide -e mute hide -e volume hide
+        demo notifications -e visible false
+        if [ "$pass" = 1 ]; then demo exit; sleep 3; fi
+      done
     else
       demo exit
     fi

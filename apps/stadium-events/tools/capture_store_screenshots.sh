@@ -6,7 +6,7 @@
 # running emulator with internet; taps go by test tag. Then run:
 #   .venv/bin/python apps/stadium-events/tools/generate_store_assets.py
 #
-# The dates follow the agenda published on 2026-11-11: if it changes, pick days that show the same.
+# The dates follow the agenda published on 2026-12-01: if it changes, pick days that show the same.
 #
 # Usage: apps/stadium-events/tools/capture_store_screenshots.sh   (CAPTURE_DEVICE=tablet for tablets)
 set -euo pipefail
@@ -39,10 +39,10 @@ for locale in $CAPTURE_LOCALES; do
   else
     capture_open "$locale" 4 keep    # same downloaded events, another language
   fi
-  shot_on 112410002026 "$locale" 01-busy      # tomorrow: Atlético – Viking, Champions, 21:00
+  shot_on 120510002026 "$locale" 01-busy      # tomorrow: Atlético – Betis, LaLiga
   look dark; shot "$locale" 01b-night; look light   # the same answer in the dark look
-  shot_on 112510002026 "$locale" 01c-today     # the match day: today first, then tomorrow
-  shot_on 112610002026 "$locale" 02-calm      # tomorrow: nothing at the stadium
-  shot_on 120410002026 "$locale" 03-maybe     # Betis: Saturday 5 or Sunday 6, not fixed yet
+  shot_on 120610002026 "$locale" 01c-today     # the match day: today first, then tomorrow
+  shot_on 120810002026 "$locale" 02-calm      # tomorrow: nothing at the stadium
+  shot_on 010810002027 "$locale" 03-maybe     # Racing: Saturday 9 or Sunday 10, not fixed yet
   shot_on 060410002027 "$locale" 04-final     # tomorrow: the Champions League final
 done
