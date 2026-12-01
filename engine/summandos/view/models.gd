@@ -30,6 +30,9 @@ static func available(file: String) -> String:
 
 ## How thick the cartoon outline round every character is, in pixels on a 540-wide screen.
 const OUTLINE_WIDTH := 2.2
+## How much lighter a character's upward-facing surfaces are painted, so hoods seen from the chase
+## camera stand apart from the dark gaps between them.
+const TOP_LIGHT := 0.9
 
 
 ## A boss's name for `look` (SummandosLevel.boss_look) from `texts`: its model's, or, when a bought
@@ -46,7 +49,7 @@ static func boss_name(look: Dictionary, texts: Dictionary) -> String:
 ## above 0), a dark rim drawn round it.
 static func team(mesh: Mesh, colour: Color, outline := Color(0, 0, 0, 0), brightness := 1.0, skin := true) -> Material:
 	var own: StandardMaterial3D = mesh.surface_get_material(0)
-	var material := LilloMaterials.team(own.albedo_texture, colour, 0.12, skin, brightness)
+	var material := LilloMaterials.team(own.albedo_texture, colour, 0.12, skin, brightness, TOP_LIGHT)
 	if outline.a > 0.0:
 		LilloMaterials.outlined(material, outline, outline_width())
 	return material

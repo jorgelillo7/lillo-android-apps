@@ -163,7 +163,7 @@ static func _frame_style() -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
 	style.texture = art("frame")
 	style.set_texture_margin_all(64)
-	style.set_content_margin_all(46)
+	style.set_content_margin_all(40)
 	return style
 
 
@@ -217,7 +217,8 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 		child.queue_free()
 	for child in result_cheer.get_children():
 		child.queue_free()
-	if won:
+	# A short screen (a phone on its side) has no room for him above the buttons.
+	if won and get_viewport().get_visible_rect().size.y >= 800.0:
 		var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
 			SummandosModels.ARCHER_SPARES, palette.outline)
 		if archer:
