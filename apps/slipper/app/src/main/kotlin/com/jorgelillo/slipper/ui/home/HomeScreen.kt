@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -55,6 +58,7 @@ import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.isShortScreen
+import com.jorgelillo.core.designsystem.isWideScreen
 import com.jorgelillo.core.platform.LilloLinks
 import com.jorgelillo.slipper.BuildConfig
 import com.jorgelillo.slipper.R
@@ -114,11 +118,17 @@ internal fun HomeScreen(
     onRecetario: () -> Unit = {}
 ) {
     val sprites = rememberGameSprites()
+    // Tablets in landscape: the scene on the left, the pickers and the buttons on the right.
+    val wide = isWideScreen()
+    val actions: @Composable ColumnScope.() -> Unit = {
+        LilloBigButton(stringResource(R.string.play), onPlay, modifier = Modifier.testTag("play"))
+        DailyButton(saved, today, onDaily)
+    }
     LilloPage(
         title = null,
         onBack = null,
         sideActionsWhenShort = true,
-        readable = true,
+        readable = !wide,
         actions = {
             val sound = stringResource(if (saved.muted) R.string.sound_off else R.string.sound_on)
             TextButton(
@@ -135,81 +145,12 @@ internal fun HomeScreen(
                 Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about), tint = Kitchen.Ink)
             }
         },
-        bottom = {
-            LilloBigButton(stringResource(R.string.play), onPlay, modifier = Modifier.testTag("play"))
-            DailyButton(saved, today, onDaily)
-        }
+        bottom = { if (!wide) actions() }
     ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            Text(
-                stringResource(R.string.app_name),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Black,
-                color = Kitchen.Shout,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            )
-            Text(
-                stringResource(R.string.home_tagline),
-                color = Kitchen.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            )
-            // Short screens (landscape, handhelds): a smaller scene, so the slipper picker shows without scrolling.
-            val short = isShortScreen()
-            GameScene(
-                remember { PosterWorld },
-                sprites,
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .fillMaxWidth(if (short) 0.5f else 1f)
-                    .aspectRatio(if (short) 2.4f else 1.8f)
-                    .padding(vertical = 8.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                skin = saved.skin,
-                kidSkin = saved.kidSkin
-            )
-            if (saved.best > 0) {
-                Text(
-                    stringResource(R.string.best_score, formatScore(saved.best)),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Kitchen.Ink,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().testTag("best")
-                )
-            }
-            if (challenge != null) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().testTag("challenge_banner")
-                ) {
-                    Text(
-                        stringResource(R.string.challenge_banner, formatScore(challenge)),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Kitchen.Shout,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onDismissChallenge, modifier = Modifier.testTag("dismiss_challenge")) {
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.dismiss_challenge),
-                            tint = Kitchen.Muted
-                        )
-                    }
-                }
-                if (!challengeSameRun) {
-                    Text(
-                        stringResource(R.string.challenge_other_version),
-                        color = Kitchen.Muted,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
+        val showcase: @Composable ColumnScope.() -> Unit = {
+            Showcase(saved, sprites, challenge, challengeSameRun, onDismissChallenge, poster = !wide)
+        }
+        val choices: @Composable ColumnScope.() -> Unit = {
             SkinPicker(saved, sprites, onSkin)
             OutfitPicker(saved, sprites, onKidSkin)
             TextButton(
@@ -222,7 +163,127 @@ internal fun HomeScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
-            Spacer(Modifier.height(8.dp))
+        }
+        if (wide) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Column(
+                    Modifier.weight(1.2f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    showcase()
+                    GameScene(
+                        remember { PosterWorld },
+                        sprites,
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1.6f)
+                            .padding(vertical = 8.dp)
+                            .clip(RoundedCornerShape(20.dp)),
+                        skin = saved.skin,
+                        kidSkin = saved.kidSkin
+                    )
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    choices()
+                    Spacer(Modifier.height(16.dp))
+                    actions()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                showcase()
+                choices()
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+/**
+ * The title, the tagline, the home's still of a run (unless the layout places it itself: [poster]
+ * false), the best score and a friend's challenge.
+ */
+@Composable
+private fun ColumnScope.Showcase(
+    saved: Saved,
+    sprites: GameSprites,
+    challenge: Int?,
+    challengeSameRun: Boolean,
+    onDismissChallenge: () -> Unit,
+    poster: Boolean
+) {
+    Text(
+        stringResource(R.string.app_name),
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.Black,
+        color = Kitchen.Shout,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    )
+    Text(
+        stringResource(R.string.home_tagline),
+        color = Kitchen.Muted,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    )
+    if (poster) {
+        // Short screens (landscape, handhelds): a smaller scene, so the slipper picker shows without scrolling.
+        val short = isShortScreen()
+        GameScene(
+            remember { PosterWorld },
+            sprites,
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth(if (short) 0.5f else 1f)
+                .aspectRatio(if (short) 2.4f else 1.8f)
+                .padding(vertical = 8.dp)
+                .clip(RoundedCornerShape(20.dp)),
+            skin = saved.skin,
+            kidSkin = saved.kidSkin
+        )
+    }
+    if (saved.best > 0) {
+        Text(
+            stringResource(R.string.best_score, formatScore(saved.best)),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Kitchen.Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("best")
+        )
+    }
+    if (challenge != null) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().testTag("challenge_banner")
+        ) {
+            Text(
+                stringResource(R.string.challenge_banner, formatScore(challenge)),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Kitchen.Shout,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onDismissChallenge, modifier = Modifier.testTag("dismiss_challenge")) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.dismiss_challenge),
+                    tint = Kitchen.Muted
+                )
+            }
+        }
+        if (!challengeSameRun) {
+            Text(
+                stringResource(R.string.challenge_other_version),
+                color = Kitchen.Muted,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

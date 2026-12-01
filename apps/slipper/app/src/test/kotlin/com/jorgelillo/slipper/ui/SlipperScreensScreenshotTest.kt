@@ -93,6 +93,15 @@ class SlipperScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun firstHomeLandscapeLight() = firstHome("home_first_land", dark = false)
 
+    /** Tablet in landscape: the scene on the left, the pickers and the buttons on the right. */
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun homeTablet() = home("home_tablet")
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun homeTabletLight() = home("home_tablet", dark = false)
+
     /** The first frame of a run: the kitchen, the HUD and the tap hint. */
     private fun run(name: String, dark: Boolean = true) = shot(name, dark) {
         GameScreen(seed = 1, target = null, daily = false, skin = SlipperSkin.CLASSIC, muted = true, sounds = null) {}
