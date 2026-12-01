@@ -62,9 +62,13 @@ Godot's own font.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`); without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
+  (`LilloModelStage`), both outlined like the run's characters and the crossbowman in the leader's two tones; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
 
 ## World
+
+The chase camera films a small squad from lower and nearer, so five soldiers fill the frame as
+hundreds do, and glides back to its full height as the squad grows (full from 60 soldiers;
+`SummandosWorld.CLOSE_RIG`). A boss fight's camera is worked out from the full rig.
 
 The track is a wooden bridge over a river: a deck with a rail on posts each side and stone
 pillars in the water, grassy banks beyond with KayKit Medieval Hexagon props (trees, rocks, flags,

@@ -76,6 +76,14 @@ const FOV_UPRIGHT := 62.0
 const RIG_UPRIGHT := Vector3(7.0, 6.5, 12.0)
 const FOV_SIDEWAYS := 50.0
 const RIG_SIDEWAYS := Vector3(7.5, 9.0, 14.0)
+## A small squad is filmed closer, so a handful of soldiers fills the frame as a crowd of hundreds
+## does: the rig scaled by CLOSE_RIG up to CLOSE_UP_TO soldiers, back to the full rig from
+## FULL_RIG_FROM on. The camera glides between them at CAMERA_GLIDE (per second), never jumping
+## when a gate changes the count.
+const CLOSE_RIG := Vector3(0.72, 0.7, 0.88)
+const CLOSE_UP_TO := 10
+const FULL_RIG_FROM := 60
+const CAMERA_GLIDE := 2.5
 ## How far ahead of the squad a boss stops to fight it (SummandosRun blocks the squad 1 m short).
 const BOSS_STOP := 1.0
 ## Where the squad's count floats over the leader, and where it moves while a boss is on the squad,
@@ -144,6 +152,8 @@ var shown_row := 0
 var neutral_gates := false
 ## Camera rig for the current orientation: height, distance behind the squad, look-ahead.
 var rig := Vector3(7.5, 8.5, 9.0)
+## How far the run's camera has pulled back from the close rig to the full one, 0 to 1 (pull_back).
+var pulled := 1.0
 
 
 func _init(colours: Dictionary, words: Dictionary) -> void:
@@ -171,6 +181,7 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 	bullet_drift.clear()
 	formation_cache.clear()
 	shown_row = 0
+	pulled = pull_back(level.start_soldiers)
 	for node in row_nodes:
 		node.queue_free()
 	row_nodes.clear()
@@ -248,7 +259,7 @@ func _build() -> void:
 		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
 			palette.squad_glow)
 		leader_player = leader.get_meta("player")
-		_dress_like_the_crowd(leader)
+		dress_like_the_crowd(leader)
 	else:
 		var soldier: Array[Mesh] = [LilloFigure.build(0.75, palette.squad_dark, palette.skin, palette.squad)]
 		soldiers_view = LilloAnimatedCrowd.new(soldier, SOLDIER_CAPACITY, 1.0, LilloFigure.material(outline))
@@ -309,7 +320,7 @@ func _build() -> void:
 
 ## The leader drawn like the crowd behind it: the same bigger head (the clips only turn the head,
 ## so the scale set once holds) and the same two tones, in the model's own units.
-func _dress_like_the_crowd(model: Node3D) -> void:
+static func dress_like_the_crowd(model: Node3D) -> void:
 	for skeleton: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
 		for bone_name in SQUAD_GROW:
 			var bone := skeleton.find_bone(bone_name)
@@ -695,6 +706,7 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		boss_view.show_points(boss_points)
 	_draw_bullets(run, delta)
 	_draw_fireballs(run)
+	pulled = lerpf(pulled, pull_back(run.soldiers), 1.0 - exp(-CAMERA_GLIDE * delta))
 	var jolt := Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * 0.15 * shake / SHAKE_SECONDS
 	var view := _view_for(fight)
 	camera.position = Vector3(x * 0.35, view.height, run.z - view.back) + jolt
@@ -717,9 +729,21 @@ func _boss_strikes(eaten: int) -> void:
 	_shockwave(leader.position + Vector3(0, 0.08, 1.2))
 
 
-## The camera between the run's rig (0) and the boss fight's (1), eased.
+## How far the run's camera stands back for `soldiers`: 0 at the close rig, 1 at the full one.
+static func pull_back(soldiers: int) -> float:
+	return smoothstep(float(CLOSE_UP_TO), float(FULL_RIG_FROM), float(soldiers))
+
+
+## The run's camera rig, `pulled` (pull_back) from the close rig to the full `full` one.
+static func run_rig(full: Vector3, pulled_back: float) -> Vector3:
+	return full * CLOSE_RIG.lerp(Vector3.ONE, pulled_back)
+
+
+## The camera between the run's rig (0) and the boss fight's (1), eased. The fight's camera is
+## worked out from the full rig, whatever the squad's size.
 func _view_for(near: float) -> Dictionary:
-	var run_view := {"height": rig.x, "back": rig.y, "ahead": rig.z, "look_y": 0.0}
+	var near_rig := run_rig(rig, pulled)
+	var run_view := {"height": near_rig.x, "back": near_rig.y, "ahead": near_rig.z, "look_y": 0.0}
 	if near <= 0.0:
 		return run_view
 	var size := get_viewport().get_visible_rect().size

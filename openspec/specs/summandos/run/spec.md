@@ -42,6 +42,19 @@ Steering has two jobs, gates and aim; that tension is the game.
   `test_an_awake_wave_edges_towards_the_squad`, `test_a_big_squad_shoots_a_wave_down_before_it_arrives`,
   `test_a_small_squad_is_overrun`, `test_a_stronger_weapon_kills_faster`
 
+### Requirement: A small squad is filmed close
+
+The run's camera SHALL stand lower and nearer behind a small squad, so a handful of soldiers fills
+the frame as hundreds do, and SHALL pull back smoothly as the squad grows, never closer for more
+soldiers, up to the full rig at 60 soldiers. A boss fight's camera is worked out from the full rig
+whatever the squad's size.
+
+The squad of the first levels read as a cluster of hoods with the bottom third of the screen empty.
+
+#### Scenario: close and pulling back
+- **WHEN** the camera rig is worked out for 5 soldiers and for 60 **THEN** for 5 it is lower and nearer and the leader stands at least 30 % taller on screen; for 60 it is the full rig; in between it only moves back
+- *Verifies:* `test_a_small_squad_is_filmed_closer`
+
 ### Requirement: Thinking pauses stop the run until the player is ready
 
 A row marked to think SHALL stop the run before it for the level's think time (5 s), with

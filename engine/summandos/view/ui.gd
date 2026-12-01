@@ -311,8 +311,9 @@ func _build_decor() -> void:
 	(key_art.material as ShaderMaterial).shader = FADE
 	decor.add_child(key_art)
 	var archer := SummandosModels.character("Rogue_Hooded.glb", "Cheer", 1.0, palette.squad, false,
-		SummandosModels.ARCHER_SPARES)
+		SummandosModels.ARCHER_SPARES, palette.outline)
 	if archer:
+		SummandosWorld.dress_like_the_crowd(archer)
 		hero = LilloModelStage.new(archer, 1.0, MASCOT, 0.35)
 	else:
 		hero = LilloSticker.new("soldier", palette.squad, palette.skin, palette.squad_dark, palette.outline)
@@ -369,7 +370,7 @@ func show_boss(look: Dictionary) -> void:
 	var boss: Node3D = null
 	if not look.is_empty():
 		boss = SummandosModels.character(look.model, "Idle_Combat", SummandosModels.stage_height(look.model, 1.6),
-			SummandosPalette.BOSS_COLOURS[look.colour])
+			SummandosPalette.BOSS_COLOURS[look.colour], false, [], palette.outline)
 	boss_corner.set_meta("figure_width", MASCOT_WIDE_FIGURE if not look.is_empty() and look.model in WIDE_MASCOTS
 		else MASCOT_FIGURE_WIDTH)
 	_fit_mascots.call_deferred()
