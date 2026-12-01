@@ -113,7 +113,7 @@ func _import_copied_codes() -> void:
 	if DisplayServer.clipboard_has():
 		text += "\n" + DisplayServer.clipboard_get()
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
-	var known: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
+	var known := Progress.week_codes(p, week)
 	var names := []
 	for code in Chronicle.find_codes(text):
 		var d := Chronicle.decode(code)
@@ -179,10 +179,17 @@ func _home() -> void:
 	var jornada_text := "JORNADA %d · %s" % [week % 100, event["name"]] if official else "JORNADA %d · ya jugada, ahora es práctica" % (week % 100)
 	if not p["tutorial_done"]:
 		jornada_text = "JORNADA %d · se abre tras tu primer torneo" % (week % 100)
-	column.add_child(UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"]))
+	var play := UI.button(jornada_text, Palette.SECONDARY, func() -> void: _start(true), UI.BUTTON, 80, p["tutorial_done"])
+	column.add_child(play)
+	if Progress.jornada_is_new(p, week):
+		play.add_child(_new_badge("JORNADA NUEVA"))
+	var rows := Chronicle.table(Progress.week_codes(p, week))
+	if not rows.is_empty():
+		column.add_child(_results_line(rows))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var table := UI.button("TABLA DE LA JORNADA", Palette.SECONDARY, _jornada_table, UI.BUTTON, 70)
+	var table := UI.button("TABLA DE LA JORNADA" + (" · %d" % rows.size() if not rows.is_empty() else ""),
+		Palette.SECONDARY, _jornada_table, UI.BUTTON, 70)
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(table)
 	var who := UI.button("CAMBIAR MANAGER", Palette.SECONDARY, _pick_identity, UI.BUTTON, 70)
@@ -194,6 +201,31 @@ func _home() -> void:
 	column.add_child(row)
 	column.add_child(sound)
 	column.add_child(UI.label("versión %s" % ProjectSettings.get_setting("application/config/version"), false, UI.TEXT_S, Palette.MUTED))
+
+
+## A gold tag over the top-right corner of a button, pulsing gently: something new behind it.
+static func _new_badge(text: String) -> Control:
+	var badge := PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", LilloTheme.box(Palette.GOLD, Palette.GOLD.darkened(0.4), false, 12))
+	badge.anchor_left = 1
+	badge.anchor_right = 1
+	badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	badge.offset_right = -10
+	badge.offset_top = -16
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(UI.label(" %s " % text, true, UI.TITLE_S, Palette.INK, false, false))
+	var pulse := badge.create_tween().set_loops()
+	pulse.tween_property(badge, "modulate:a", 0.7, 0.7)
+	pulse.tween_property(badge, "modulate:a", 1.0, 0.7)
+	return badge
+
+
+## This week's results from the codes in (`rows`, best first) as one line: who leads and who is
+## at the bottom, and how many are in.
+func _results_line(rows: Array) -> Control:
+	var ends := [rows[0]] if rows.size() == 1 else [rows[0], rows[-1]]
+	var parts := ends.map(func(row): return "%s %s" % [C.real(row["seat"])["name"], Chronicle.RESULT_NAME[row["result"]].to_lower()])
+	return UI.label("Esta jornada (%d): %s" % [rows.size(), " · ".join(parts)], false, UI.TEXT_S, Palette.GOLD)
 
 
 func _pick_identity() -> void:
@@ -230,8 +262,7 @@ func _jornada_table() -> void:
 	var week := Progress.jornada_week(int(Time.get_unix_time_from_system()))
 	var column := UI.card(hud, 160)
 	column.add_child(UI.label("JORNADA %d" % (week % 100), true, UI.TITLE_XL, Palette.GOLD))
-	var codes: Dictionary = p["jornada"]["codes"] if p["jornada"]["week"] == week else {}
-	var rows := Chronicle.table(codes)
+	var rows := Chronicle.table(Progress.week_codes(p, week))
 	if rows.is_empty():
 		column.add_child(UI.label("Aún no hay resultados. Juega la jornada y pega aquí los códigos que manden tus amigos al grupo.", false, UI.TEXT, Color.WHITE))
 	for row in rows:

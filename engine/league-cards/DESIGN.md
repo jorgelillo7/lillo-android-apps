@@ -115,8 +115,10 @@ base the phone draws at about 1.5 px a unit; nothing goes under secondary text (
 
 ## Screens
 - **Home:** division, titles, Grandes Llorones, finals won against each friend, and the nemesis
-  ("Fabio te ha eliminado 3 veces. Revancha."). Buttons: Torneo, the week's Jornada, the jornada's
-  table, and changing manager.
+  ("Fabio te ha eliminado 3 veces. Revancha."). Buttons: Torneo, the week's Jornada (a gold
+  JORNADA NUEVA tag while this week's official run is unplayed), the jornada's table (with how many
+  codes are in, and a gold line under the Jornada with the leader and the bottom of the week), and
+  changing manager.
 - **¿Quién eres?:** the seven managers plus Invitado, each in its colour with its power's name.
   Home shows your power whole (good and bad side).
 - **The draw:** the round's duels with yours first, the rival's house, TOC and rule, its power, Rubén's

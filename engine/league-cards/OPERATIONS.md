@@ -48,7 +48,8 @@ scripts/engine-shot.sh --store --progress engine/league-cards/tools/samples/vete
 - `--screen=tutorial` opens the first tournament's first shop with its walk-through; `--steps=N`
   takes N of its steps (0 the pair, 1 the fusion, 2 the arena).
 - Screens that read the save (home, the jornada) take `--progress tools/samples/<file>.cfg`, so a
-  shot never depends on the Mac's own save.
+  shot never depends on the Mac's own save. `tools/sample_jornada.gd` writes one with this week's codes in
+  (`scripts/godot.sh --headless --path engine/league-cards --script res://tools/sample_jornada.gd -- /tmp/j.cfg`).
 
 ## Sounds
 ```bash

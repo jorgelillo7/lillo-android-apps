@@ -101,3 +101,23 @@ func test_a_pasted_chat_gives_every_code_in_it_once() -> void:
 	assert_eq(Chronicle.find_codes(chat), [a, b])
 	assert_eq(Chronicle.find_codes("nada por aquí"), [])
 	assert_eq(Chronicle.find_codes("granlloron://jornada/%s,%s" % [a, b]), [a, b], "a link with two codes")
+
+
+func test_the_home_flags_a_new_jornada_until_it_is_played() -> void:
+	var p := Progress.fresh()
+	p["identity"] = "javi"
+	assert_false(Progress.jornada_is_new(p, 202649))
+	p["tutorial_done"] = true
+	assert_true(Progress.jornada_is_new(p, 202649))
+	Progress.add_jornada_code(p, 202649, "fabio", "x")
+	assert_true(Progress.jornada_is_new(p, 202649))
+	Progress.add_jornada_code(p, 202649, "javi", "y")
+	assert_false(Progress.jornada_is_new(p, 202649))
+	assert_true(Progress.jornada_is_new(p, 202650))
+
+
+func test_only_this_weeks_codes_reach_the_home() -> void:
+	var p := Progress.fresh()
+	Progress.add_jornada_code(p, 202649, "fabio", "x")
+	assert_eq(Progress.week_codes(p, 202649), {"fabio": "x"})
+	assert_eq(Progress.week_codes(p, 202650), {})
