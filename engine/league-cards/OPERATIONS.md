@@ -77,7 +77,8 @@ scripts/engine-export.sh --arm64 engine/league-cards engine/league-cards/export/
 scripts/emulator.sh start
 engine/league-cards/tools/smoke_test.sh          # exports the release APK, plays it, PASSED/FAILED
 ```
-- It installs clean, picks Rubén, opens a tournament and plays two asaltos; it fails on a crash, the
+- It installs clean, picks Rubén, opens a tournament (the first, so its shop shows the walk-through;
+  ¡A LA ARENA! stays where it was and can always be tapped) and plays two asaltos; it fails on a crash, the
   process gone or any error Godot logs. Taps go by screen position (1080x2424, Pixel_9_API_37):
   when a screen moves, update them from its screenshots in `build/smoke-test/league-cards/`.
 
