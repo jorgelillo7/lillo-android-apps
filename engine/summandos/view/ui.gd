@@ -41,6 +41,8 @@ const MASCOT_EDGE := 8.0
 ## Bosses whose figure spreads wider across their stage (wings), and how much of it they fill.
 const WIDE_MASCOTS := ["Dragon.glb"]
 const MASCOT_WIDE_FIGURE := 0.95
+## The least room between the menu's title (at the top of its breath) and the corner buttons.
+const TITLE_GAP := 12.0
 ## The art for each rank button, Recruit to Legend, and Endless's.
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
@@ -111,6 +113,7 @@ var hero_zone: Control
 ## The key art over the menu's sky.
 var key_art: TextureRect
 var menu_title: Label
+var corner_row: HBoxContainer
 ## (number) -> Dictionary: the boss look of a level of the mode on the map (SummandosLevel.boss_look).
 var boss_of: Callable
 ## Where a won level's cheering crossbowman stands on the result card.
@@ -213,6 +216,8 @@ func show_screen(screen: String) -> void:
 	result.visible = screen == "result"
 	decor.visible = screen in ["menu", "levels", "about", "colours", "settings", "help", "cast"]
 	key_art.visible = screen == "menu"
+	if screen == "menu":
+		_clear_corner.call_deferred()
 
 
 func show_levels(mode: int) -> void:
@@ -430,6 +435,7 @@ func _build_menu() -> Control:
 	box.add_child(endless_button)
 	menu_box = box
 	box.item_rect_changed.connect(_fit_mascots)
+	box.item_rect_changed.connect(_clear_corner, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_fit_mascots, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_fit_menu)
 	_fit_menu.call_deferred()
@@ -465,6 +471,7 @@ func _build_corner() -> Control:
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := HBoxContainer.new()
+	corner_row = row
 	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.add_theme_constant_override("separation", 10)
@@ -658,6 +665,37 @@ func _fit_menu() -> void:
 	menu_title.add_theme_font_size_override("font_size", 96 if area.y > area.x else 76)
 	for button in menu_buttons:
 		button.custom_minimum_size.y = 84.0 if short else 100.0
+	_clear_corner.call_deferred()
+
+
+## Keeps the title clear of the corner buttons (a tablet sideways puts them over its right end):
+## moves the menu down into the room under it, and if that is not enough, makes the title narrower.
+## Worked out from the column's minimum size, since the containers have not laid it out yet.
+func _clear_corner() -> void:
+	if corner_row == null or not menu.visible:
+		return
+	var centre := menu_box.get_parent() as Control
+	var row := corner_row.get_global_rect().grow(TITLE_GAP)
+	var screen := menu.get_global_rect()
+	var top := centre.get_global_rect().position.y - centre.offset_top
+	var column := menu_box.get_combined_minimum_size()
+	var resting := top + (screen.end.y - top - column.y) * 0.5
+	# The title's letters, not its label (as wide as the column), breathing up to 6 % bigger.
+	var letters := menu_title.get_minimum_size()
+	var middle := centre.get_global_rect().get_center().x
+	var left := middle - letters.x * 1.06 * 0.5
+	var drop := 0.0
+	if left + letters.x * 1.06 > row.position.x and left < row.end.x:
+		var high := resting - letters.y * 0.03
+		drop = clampf(row.end.y - high, 0.0, maxf(0.0, screen.end.y - column.y - resting))
+		if high + drop < row.end.y:
+			var size := menu_title.get_theme_font_size("font_size")
+			var shrunk := int(size * (row.position.x - middle) * 2.0 / (letters.x * 1.06))
+			if shrunk < size:
+				menu_title.add_theme_font_size_override("font_size", shrunk)
+	# The column is centred in what is left under offset_top: moving that edge by d moves it by d / 2.
+	if absf(centre.offset_top - drop * 2.0) > 0.5:
+		centre.offset_top = drop * 2.0
 
 
 ## The settings card: sound, music and vibration switches, night mode, squad colour, About.

@@ -102,7 +102,9 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   sky, the title breathing over it and the four rank buttons (Recruit, Soldier, Captain, Legend)
   plus Endless, glossy, each with its badge and its operations in small type underneath. Two quiet round icons
   top-right: a "?" with the How to play card, a speaker that mutes or unmutes everything, and a gear that
-  opens **Settings** (sound, music, vibration, night mode, squad colour, About). The performance
+  opens **Settings** (sound, music, vibration, night mode, squad colour, About). Where the title
+  would meet those icons (a tablet sideways), the menu moves down under them, and the title
+  narrows only if there is no room to move. The performance
   test is only a command-line option (`--mode=stress`).
 - **About**: the name and version, one block per credit (side by side when sideways) (what, who, licence and a tappable link),
   and the no-ads line. The bought pack (KayKit Skeletons EXTRA) gets its own line when its models
