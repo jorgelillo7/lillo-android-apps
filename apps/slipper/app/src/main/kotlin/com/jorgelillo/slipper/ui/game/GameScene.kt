@@ -19,6 +19,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import com.jorgelillo.core.designsystem.animationsEnabled
 import com.jorgelillo.slipper.domain.Chunk
 import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
@@ -42,15 +43,19 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** Where the floor is, as a share of the canvas height (upright, wide); the room above it. */
-private const val FLOOR_AT = 0.8f
+private const val FLOOR_AT = 0.84f
 private const val FLOOR_AT_WIDE = 0.88f
 private const val ROOM_H = 56.0
 
 /** The band that has to fit: the highest jump and the high slippers. */
 private const val ACTION_H = 34.0
 
-/** At least this many world units across (portrait), at most this many (landscape). */
-private const val VIEW_W = 68.0
+/**
+ * At least this many world units across (portrait), at most this many (landscape). Upright, the
+ * width is what limits the zoom: fewer units make the kid and grandma bigger but shorten what can
+ * be seen coming (58 × 0.64 ≈ 37 units, 0.7 s at full speed).
+ */
+private const val VIEW_W = 58.0
 private const val MAX_VIEW_W = 110.0
 
 /** The kid's place on screen, as a share of the width: the rest is what's coming. */
@@ -79,7 +84,10 @@ internal class SceneLabels(
     val skates: String,
     val tupper: String,
     val remote: String,
-    val crash: String
+    val crash: String,
+    /** The first run's lesson, over its slow slippers: jump the low one, stay down for the high one. */
+    val jumpIt: String = "",
+    val stayDown: String = ""
 ) {
     fun power(kind: PowerKind): String = when (kind) {
         PowerKind.SANDWICH -> sandwich
@@ -113,26 +121,42 @@ internal fun GameScene(
 ) {
     val text = rememberTextMeasurer()
     val k = Kitchen.look
+    // "Remove animations" on: no shake, no blinking kid, a steady warning.
+    val flashes = animationsEnabled()
     Canvas(modifier.clipToBounds()) {
-        val floorPx = size.height * if (size.width > size.height) FLOOR_AT_WIDE else FLOOR_AT
-        val unit = max(size.width / MAX_VIEW_W, min(size.width / VIEW_W, floorPx * 0.9 / ACTION_H)).toFloat()
-        val view = size.width / unit
-        val cam = Camera(unit, world.distance - view * KID_AT, floorPx)
-
-        drawRect(k.background, size = size)
-        val (dx, dy) = shake(world)
-        translate(dx * unit, dy * unit) {
-            for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
-            drawUpstairs(k, cam, sprites)
-            drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
-            drawThings(world, cam, sprites)
-            drawGrandma(k, world, cam, sprites)
-            drawKid(k, world, cam, sprites, kidSkin)
-            drawSlippers(world, cam, sprites, skin)
-            drawEffects(k, world, cam, text, labels, sprites)
-        }
-        drawWarning(k, world, cam, sprites, skin)
+        drawScene(world, sprites, k, text, labels, skin, kidSkin, flashes)
     }
+}
+
+/** [GameScene]'s drawing, for anything that paints a moment of a run itself (the shared picture). */
+internal fun DrawScope.drawScene(
+    world: World,
+    sprites: GameSprites,
+    k: KitchenLook,
+    text: TextMeasurer,
+    labels: SceneLabels? = null,
+    skin: SlipperSkin = SlipperSkin.CLASSIC,
+    kidSkin: KidSkin = KidSkin.CLASSIC,
+    flashes: Boolean = true
+) {
+    val floorPx = size.height * if (size.width > size.height) FLOOR_AT_WIDE else FLOOR_AT
+    val unit = max(size.width / MAX_VIEW_W, min(size.width / VIEW_W, floorPx * 0.9 / ACTION_H)).toFloat()
+    val view = size.width / unit
+    val cam = Camera(unit, world.distance - view * KID_AT, floorPx)
+
+    drawRect(k.background, size = size)
+    val (dx, dy) = if (flashes) shake(world) else 0f to 0f
+    translate(dx * unit, dy * unit) {
+        for (chunk in world.chunks) drawRoom(k, chunk, cam, sprites)
+        drawUpstairs(k, cam, sprites)
+        drawRect(k.beam, Offset(0f, cam.y(ROOM_H) - unit * 2), Size(size.width, unit * 2))
+        drawThings(world, cam, sprites)
+        drawGrandma(k, world, cam, sprites)
+        drawKid(k, world, cam, sprites, kidSkin, flashes)
+        drawSlippers(world, cam, sprites, skin)
+        drawEffects(k, world, cam, text, labels, sprites)
+    }
+    drawWarning(k, world, cam, sprites, skin, flashes)
 }
 
 /** A short, fading shake after a hit, a stumble or the catch (world units). */
@@ -322,7 +346,14 @@ private const val LAND_TIME = 0.12
 private const val RUN_STEP = 3.5
 
 /** The kid: running, jumping, squashed for a moment on landing, blinking while he stumbles. */
-private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites, kidSkin: KidSkin) {
+private fun DrawScope.drawKid(
+    k: KitchenLook,
+    w: World,
+    cam: Camera,
+    sprites: GameSprites,
+    kidSkin: KidSkin,
+    flashes: Boolean
+) {
     val kid = sprites.kid(kidFrame(w), kidSkin)
     // One pixel size for every frame (set by the first run frame), so a pose never rescales him.
     val pixel = (C.KID_H * cam.unit / sprites["kid_run_1"].height).toFloat()
@@ -360,14 +391,21 @@ private fun DrawScope.drawKid(k: KitchenLook, w: World, cam: Camera, sprites: Ga
     val squash = if (w.time - w.kid.landedAt < 0.1) 0.82f else 1f
     val pixelX = pixel * (2 - squash)
     val pixelY = pixel * squash
-    val blinking = w.kid.stumble > 0 && (w.time * 14).toInt() % 2 == 1
+    // Stumbling: blinking, or with animations off a steady half-fade.
+    val faded = w.kid.stumble > 0 && (!flashes || (w.time * 14).toInt() % 2 == 1)
     kid.draw(
         this,
         centreX - kid.width * pixelX / 2,
         cam.y(w.kid.y),
         pixelX,
         pixelY,
-        alpha = if (blinking) 0.35f else 1f
+        alpha = if (!faded) {
+            1f
+        } else if (flashes) {
+            0.35f
+        } else {
+            0.6f
+        }
     )
     if (w.skates > 0) {
         val s = sprites["skates"]
@@ -465,6 +503,21 @@ private fun DrawScope.drawEffects(
             else -> Unit
         }
     }
+    if (labels != null) drawLesson(k, w, cam, text, labels)
+}
+
+/**
+ * The first run's lesson: what to do, over each slow slipper in flight and, while she winds up for
+ * one, at the screen's left edge at the height it will fly.
+ */
+private fun DrawScope.drawLesson(k: KitchenLook, w: World, cam: Camera, text: TextMeasurer, labels: SceneLabels) {
+    fun say(kind: SlipperKind, x: Double) {
+        val word = if (kind == SlipperKind.LOW) labels.jumpIt else labels.stayDown
+        val y = (if (kind == SlipperKind.LOW) C.LOW_Y else C.HIGH_Y) + C.SLIPPER_H + 2
+        pop(k, text, word, Offset(cam.x(x), cam.y(y)), 0f, cam.unit, k.shout, 1f, big = true)
+    }
+    for (s in w.slippers) if (s.lesson && !s.passed) say(s.kind, s.x + C.SLIPPER_W / 2)
+    if (w.lessonThrowNext && w.windingUp) say(w.nextKind, cam.left + 12)
 }
 
 /** A croqueta the tupper pulled in: it travels from where it was to the kid over [FLY_TIME]. */
@@ -529,12 +582,20 @@ private fun DrawScope.pop(
 }
 
 /**
- * She is off screen and about to throw: a blinking warning at the left edge, at the height the
- * slipper will fly (jump the low ones, stay down for the high ones).
+ * She is off screen and about to throw: a warning at the left edge, blinking unless animations are
+ * off, at the height the slipper will fly, with an arrow that says the same without colour or
+ * position: up for a low one (jump it), down for a high one (stay down).
  */
-private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites: GameSprites, skin: SlipperSkin) {
+private fun DrawScope.drawWarning(
+    k: KitchenLook,
+    w: World,
+    cam: Camera,
+    sprites: GameSprites,
+    skin: SlipperSkin,
+    flashes: Boolean
+) {
     if (!w.windingUp || cam.x(w.grandmaX) > 0) return
-    if ((w.time * 10).toInt() % 2 == 1) return
+    if (flashes && (w.time * 10).toInt() % 2 == 1) return
     val y = cam.y(if (w.nextKind == SlipperKind.LOW) C.LOW_Y + 1.5 else C.HIGH_Y + 1.5)
     val u = cam.unit
     val path = Path().apply {
@@ -552,11 +613,34 @@ private fun DrawScope.drawWarning(k: KitchenLook, w: World, cam: Camera, sprites
     val face = sprites["grandma_face"]
     val facePixel = 5 * u / face.height
     face.draw(this, u * 10.5f, y + face.height * facePixel / 2, facePixel)
+    // Above the slipper for a low one, below it for a high one: clear of the kid either way.
+    val low = w.nextKind == SlipperKind.LOW
+    drawWarningArrow(k, Offset(u * 6.75f, y + if (low) -u * 5.2f else u * 5.2f), u, up = low)
+}
+
+/** A white disc with an arrow in it, pointing [up] (jump) or down (stay down). */
+private fun DrawScope.drawWarningArrow(k: KitchenLook, centre: Offset, u: Float, up: Boolean) {
+    drawCircle(Color.White, radius = u * 2.4f, center = centre)
+    drawCircle(k.shout, radius = u * 2.4f, center = centre, style = Stroke(u * 0.4f))
+    val dir = if (up) -1f else 1f
+    val head = Path().apply {
+        moveTo(centre.x, centre.y + dir * u * 1.7f)
+        lineTo(centre.x - u * 1.4f, centre.y + dir * u * 0.1f)
+        lineTo(centre.x + u * 1.4f, centre.y + dir * u * 0.1f)
+        close()
+    }
+    drawPath(head, k.shout)
+    drawRect(
+        k.shout,
+        Offset(centre.x - u * 0.45f, if (up) centre.y else centre.y - u * 1.5f),
+        Size(u * 0.9f, u * 1.5f)
+    )
 }
 
 /**
  * The band above the ceiling (upright screens show it under the score): striped wallpaper, a
- * picture rail and pictures, windows and clocks moving at half the speed of the house.
+ * picture rail with pictures, windows, clocks and plants moving at half the speed of the house, and
+ * on tall screens a second, farther row (smaller, dimmer, slower) so the wall is never bare.
  */
 private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSprites) {
     val rail = cam.y(ROOM_H) - cam.unit * 3
@@ -573,12 +657,32 @@ private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSpr
     }
     drawRect(k.beam.copy(alpha = 0.5f), Offset(0f, rail - cam.unit * 13), Size(size.width, cam.unit * 0.6f))
     if (rail < cam.unit * 14) return
-    var i = floor(back / UPSTAIRS_GAP).toInt()
-    while ((i * UPSTAIRS_GAP - back) * cam.unit < size.width) {
-        val name = listOf("window", "frame", "clock", "frame")[Math.floorMod(i, 4)]
+    drawDecorRow(k, cam, sprites, back, UPSTAIRS_GAP, NEAR_ROW, rail - cam.unit * 1.5f, scale = 1.0, alpha = 1f)
+    val farRail = rail - cam.unit * FAR_ROW_ABOVE
+    if (farRail < cam.unit * 12) return
+    drawRect(k.beam.copy(alpha = 0.35f), Offset(0f, farRail), Size(size.width, cam.unit * 0.6f))
+    val farBack = cam.left * FAR_SPEED
+    drawDecorRow(k, cam, sprites, farBack, FAR_GAP, FAR_ROW, farRail - cam.unit, scale = 0.8, alpha = 0.7f)
+}
+
+/** One row of wall decoration repeating every [gap] world units from [back], bottoms on [bottom]. */
+private fun DrawScope.drawDecorRow(
+    k: KitchenLook,
+    cam: Camera,
+    sprites: GameSprites,
+    back: Double,
+    gap: Double,
+    names: List<String>,
+    bottom: Float,
+    scale: Double,
+    alpha: Float
+) {
+    var i = floor(back / gap).toInt() - 1
+    while ((i * gap - back) * cam.unit < size.width) {
+        val name = names[Math.floorMod(i, names.size)]
         val s = sprites.scenery(name, k)
-        val pixel = (DECOR_H.getValue(name) * cam.unit / s.height).toFloat()
-        s.draw(this, ((i * UPSTAIRS_GAP - back) * cam.unit).toFloat(), rail - cam.unit * 1.5f, pixel)
+        val pixel = (DECOR_H.getValue(name) * scale * cam.unit / s.height).toFloat()
+        s.draw(this, ((i * gap - back) * cam.unit).toFloat(), bottom, pixel, alpha = alpha)
         i++
     }
 }
@@ -586,7 +690,14 @@ private fun DrawScope.drawUpstairs(k: KitchenLook, cam: Camera, sprites: GameSpr
 /** How fast the upstairs layer moves against the house, its stripes and its pictures (world units). */
 private const val UPSTAIRS_SPEED = 0.5
 private const val STRIPE = 5.0
-private const val UPSTAIRS_GAP = 26.0
+private const val UPSTAIRS_GAP = 22.0
+private val NEAR_ROW = listOf("window", "frame", "plant", "clock", "frame", "shelf")
+
+/** The farther row: how high over the near one, how slow, how spread, and what hangs there. */
+private const val FAR_ROW_ABOVE = 16f
+private const val FAR_SPEED = 0.3
+private const val FAR_GAP = 17.0
+private val FAR_ROW = listOf("frame", "clock", "cabinet", "frame", "window", "shelf")
 
 /** Each wall decoration's height in world units, whatever its sprite's size. */
 private val DECOR_H = mapOf(

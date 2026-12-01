@@ -64,6 +64,14 @@ object GameConfig {
     const val MAX_SLIPPER_SPEED = 95.0
     const val FIRST_THROW = 2.5
 
+    /**
+     * The first run ever teaches the two throws before the usual schedule: a low slipper, then a
+     * high one, each at this share of the usual speed and this many seconds apart.
+     */
+    const val LESSON_PACE = 0.45
+    const val LESSON_GAP = 3.0
+    const val LESSON_THROWS = 2
+
     /** She raises the slipper this long before it leaves her hand: the player's warning. */
     const val WIND_UP = 0.45
     const val THROW_GAP_START = 2.2

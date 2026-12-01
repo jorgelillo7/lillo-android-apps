@@ -12,7 +12,8 @@ import kotlin.random.Random
  * shifts when the next slipper comes.
  */
 object Engine {
-    fun start(seed: Long): World = build(World(seed = seed))
+    /** A new run; [lesson] for the first run ever, which opens with two slow teaching throws. */
+    fun start(seed: Long, lesson: Boolean = false): World = build(World(seed = seed, lesson = lesson))
 
     fun step(w: World, input: Input, dt: Double = C.STEP): World {
         if (w.over) return w
@@ -82,12 +83,21 @@ object Engine {
         if (time >= nextThrow) {
             // Watching her soap opera she throws nothing, but the schedule still advances: the run
             // after it is the same one whether or not the remote was found.
+            val lessonThrow = w.lessonThrowNext
             if (!watching) {
-                val slipperSpeed = runSpeed(time) + min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
-                slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed)
+                val slipperSpeed = runSpeed(time) + if (lessonThrow) {
+                    C.SLIPPER_SPEED * C.LESSON_PACE
+                } else {
+                    min(C.MAX_SLIPPER_SPEED, C.SLIPPER_SPEED * (1 + w.anger))
+                }
+                slippers += Slipper(distance - gap + 4, nextKind, slipperSpeed, lesson = lessonThrow)
             }
             val rng = Streams.random(w.seed, Streams.THROWS, throws)
-            if (time >= C.DOUBLE_FROM && rng.nextDouble() < C.DOUBLE_SHARE) {
+            if (lessonThrow) {
+                // Low first, then high; after the last one the usual schedule takes over.
+                nextThrow += C.LESSON_GAP
+                nextKind = if (throws + 1 < C.LESSON_THROWS) SlipperKind.HIGH else SlipperKind.LOW
+            } else if (time >= C.DOUBLE_FROM && rng.nextDouble() < C.DOUBLE_SHARE) {
                 // A pair: the other kind, right behind.
                 nextThrow += C.DOUBLE_GAP
                 nextKind = if (nextKind == SlipperKind.LOW) SlipperKind.HIGH else SlipperKind.LOW

@@ -11,6 +11,7 @@ import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
 import com.jorgelillo.slipper.domain.Daily
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
 import java.time.LocalDate
@@ -103,6 +104,14 @@ class SlipperViewModel(
     fun chooseSkin(skin: SlipperSkin) {
         viewModelScope.launch { store.update { if (skin.unlocked(it.croquetas)) it.copy(skin = skin) else it } }
     }
+
+    /** [kind] was explained in a run: it is not explained again. */
+    fun markPowerSeen(kind: PowerKind) {
+        viewModelScope.launch { store.update { it.copy(powersSeen = it.powersSeen + kind) } }
+    }
+
+    /** The first run ever teaches the throws, unless it replays a friend's challenge. */
+    fun lessonNext(): Boolean = (saved.value?.runs ?: 0) == 0 && challenge.value == null
 
     fun toggleSound() {
         viewModelScope.launch { store.update { it.copy(muted = !it.muted) } }

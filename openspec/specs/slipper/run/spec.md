@@ -74,7 +74,7 @@ A tupper power-up SHALL, for `TUPPER_TIME` (6 s), eat every croqueta inside a
 `TUPPER_REACH_W` × `TUPPER_REACH_H` box centred on the kid: they score and count as eaten,
 but they SHALL NOT raise the grandma's anger (`angerEaten`). A chunk SHALL carry a power-up at
 `POWER_SHARE`, split sandwich 35%, skates 30% and tupper 35%. While a timed power-up is
-active the HUD SHALL show a bar that drains with its time.
+active the HUD SHALL show its picture, its name and an outlined bar that drains with its time, so it never reads by colour alone.
 
 Anger measures croquetas she saw taken from her plate; the tupper is the player's way to
 collect without paying for it.
@@ -170,6 +170,29 @@ and a score equal to the challenge SHALL read as a tie.
   `theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`, `theChallengeBannerIsGoneOnceTheHintIs`,
   `aScoreEqualToTheChallengeIsATie`
 
+### Requirement: The first run teaches the throws, and each power-up is explained once
+
+The first run ever (no run finished yet, not a friend's challenge, not the run of the day) SHALL
+open with `LESSON_THROWS` slow throws (`LESSON_PACE` of the usual speed, `LESSON_GAP` apart): a
+low slipper and then a high one, each with "Jump it!" or "Stay down!" over it in flight and at
+the screen's edge while she winds up; then the usual schedule takes over. Without the lesson no
+throw is a lesson throw, so every other run (and every challenge) is the one its seed gives. A
+lesson run SHALL offer no "Challenge a friend". The first time each power-up is picked up, the
+HUD SHALL say what it does, and that SHALL be remembered on the phone (`powersSeen`).
+
+#### Scenario: the lesson
+- **WHEN** a lesson run plays with no input **THEN** the first throw is low and the second high, both lesson throws slower than a usual one, and no later throw is one
+- **WHEN** the throws of a lesson run are timed **THEN** they come at `FIRST_THROW`, then `LESSON_GAP` and `LESSON_GAP` later
+- **WHEN** a run is not a lesson **THEN** no throw in 20 s is a lesson throw
+- **WHEN** nothing has been played **THEN** the next run is a lesson, but not with a friend's challenge set, and not after a run has finished
+- *Verifies:* `theFirstRunThrowsASlowLowSlipperThenASlowHighOne`,
+  `theLessonThrowsComeTheirGapApartAndThenTheRunGoesOn`, `withoutTheLessonNoThrowIsALesson`,
+  `onlyTheFirstRunEverIsALessonAndNeverAChallenge`
+
+#### Scenario: power-ups explained
+- **WHEN** a power-up is marked as explained, then another **THEN** both are kept, and a save holding them reads back
+- *Verifies:* `aPowerUpIsExplainedOnce`, `thePowerUpsAlreadyExplainedReadBackToo`
+
 ### Requirement: Croquetas score and chain into a combo
 
 Eating a croqueta SHALL count it and add `POINTS_PER_CROQUETA`; the score SHALL be
@@ -197,7 +220,7 @@ SHALL give the same run and another seed a different house. No furniture SHALL s
 the first `WARM_UP_CHUNKS` chunks, and at the start the house SHALL already reach 20 units
 behind the kid. Rooms SHALL follow in the order kitchen, hall, living room and then
 kitchen again every `CHUNKS_PER_ROOM`. Before `HIGH_FROM` seconds only low slippers SHALL
-be thrown. Over 200 seeds a decent bot SHALL last a median of 20 to 60 s, a careless one
+be thrown, except the first run's lesson throw. Over 200 seeds a decent bot SHALL last a median of 20 to 60 s, a careless one
 under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer median).
 
 #### Scenario: determinism and difficulty
@@ -210,6 +233,23 @@ under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer 
 - *Verifies:* `theSameSeedAndInputsGiveTheSameRun`, `theHouseIsBuiltAheadAndForgottenBehind`,
   `theFirstChunksAreBareFloor`, `theStartIsNeverEmpty`, `roomsFollowEachOther`,
   `noHighSlippersInTheFirstSeconds`, `runsLastLongEnoughToBeFunAndAlwaysEnd`
+
+### Requirement: The store screenshots come from a fixed demo
+
+A debug build launched with the `demo` extra SHALL play fixed runs (`Demo.SEED`, and the run of
+the day of `Demo.DAILY_DAY`) with `Demo.input` deciding every step, with no lesson and no power-up
+explanations, standing still at each of `Demo.STOPS` until a tap and letting go at
+`Demo.PILOT_UNTIL`. Both runs SHALL be free of hits and stumbles until then, the same at every
+stop every time, and caught soon after. A release build ignores the extra.
+
+Captures taken from live runs kept catching the kid mid-stumble.
+
+#### Scenario: the demo
+- **WHEN** both demo runs play on autopilot **THEN** no hit or stumble happens before `PILOT_UNTIL`, at every stop the kid is not stumbling and has eaten, and the run ends caught
+- **WHEN** a demo run plays twice **THEN** the worlds at the stops are equal
+- **WHEN** the app is launched with the extra and Play is tapped **THEN** it stands still at the first stop with the engine's score for it, goes on after a tap, and ends on its own
+- *Verifies:* `theDemoRunsAreCleanAtEveryStop`, `theDemoRunsEndSoonAfterThePilotLetsGo`,
+  `theDemoIsTheSameEveryTime`, `theDemoStandsStillAtEachStopAndEndsOnItsOwn`
 
 ### Requirement: A run can be played from start to being caught
 

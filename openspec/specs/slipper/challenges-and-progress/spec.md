@@ -32,11 +32,28 @@ and a current one as the same run.
 ### Requirement: The run of the day is the same all day
 
 The daily seed SHALL be the same for the whole day and today's best SHALL be kept from
-the best of the day's runs, starting from zero on a new day.
+the best of the day's runs, starting from zero on a new day. Until it is played on the day,
+the home SHALL mark it as not played today, in words.
 
 #### Scenario: the daily run
 - **WHEN** two daily runs score 300 and 200 **THEN** today's best is 300, and on the next day it reads 0 and the seed differs from the previous day's
 - *Verifies:* `theRunOfTheDayIsTheSameAllDayAndKeepsTodaysBest`
+
+#### Scenario: not played today
+- **WHEN** the home shows and the run of the day was last played on another day **THEN** its button carries the "Not played today" tag; played today, it does not
+- *Verifies:* `theRunOfTheDayIsMarkedUntilPlayedToday`, `theRunOfTheDayPlayedTodayIsNotMarked`
+
+### Requirement: The run of the day's result is shared as a picture
+
+The result of a run of the day SHALL offer "Share the picture" in place of "Challenge a friend":
+a square PNG with the house, the game's name, the day, the score, the croquetas and the golden
+ones, sent with a message holding the challenge link to the same run.
+
+A group chat is the game's only channel, and a picture travels better there than a link.
+
+#### Scenario: sharing the day's result
+- **WHEN** a run of the day ends and "Share the picture" is tapped **THEN** there is no challenge button, a PNG is written and the share sheet opens with it and the message
+- *Verifies:* `theRunOfTheDayResultSharesAPictureWithTheLink`
 
 ### Requirement: Progress is kept, and croquetas unlock skins
 

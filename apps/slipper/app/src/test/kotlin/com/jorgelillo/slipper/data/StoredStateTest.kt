@@ -2,6 +2,7 @@ package com.jorgelillo.slipper.data
 
 import com.jorgelillo.core.platform.JsonStore
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.SlipperSkin
 import kotlin.test.assertEquals
 import org.junit.Test
@@ -42,6 +43,16 @@ class StoredStateTest {
 
         assertEquals(
             Saved(golden = 7, recipes = 2, kidSkin = KidSkin.PAJAMAS),
+            JsonStore.decodeStored(Saved.serializer(), stored)
+        )
+    }
+
+    @Test
+    fun thePowerUpsAlreadyExplainedReadBackToo() {
+        val stored = """{"runs": 4, "powersSeen": ["SANDWICH", "TUPPER"]}"""
+
+        assertEquals(
+            Saved(runs = 4, powersSeen = setOf(PowerKind.SANDWICH, PowerKind.TUPPER)),
             JsonStore.decodeStored(Saved.serializer(), stored)
         )
     }

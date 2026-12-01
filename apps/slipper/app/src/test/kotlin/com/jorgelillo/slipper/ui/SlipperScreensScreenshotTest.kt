@@ -35,8 +35,10 @@ import com.jorgelillo.slipper.ui.game.Hud
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.game.sceneLabels
 import com.jorgelillo.slipper.ui.home.HomeScreen
+import com.jorgelillo.slipper.ui.over.DailyCard
 import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
+import com.jorgelillo.slipper.ui.over.dailyCardTexts
 import com.jorgelillo.slipper.ui.theme.KitchenDark
 import com.jorgelillo.slipper.ui.theme.KitchenLight
 import org.junit.Rule
@@ -75,6 +77,32 @@ class SlipperScreensScreenshotTest {
     private fun home(name: String, dark: Boolean = true) = shot(name, dark) {
         HomeScreen(saved, today = 20_000, challenge = 980, {}, {}, {}, {}, {}, {}, challengeSameRun = false)
     }
+
+    /** A first launch: nothing unlocked, and the run of the day not played today. */
+    private fun firstHome(name: String, dark: Boolean = true) = shot(name, dark) {
+        HomeScreen(Saved(), today = 20_000, challenge = null, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test fun firstHomePortrait() = firstHome("home_first")
+
+    @Test fun firstHomePortraitLight() = firstHome("home_first", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstHomeLandscape() = firstHome("home_first_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstHomeLandscapeLight() = firstHome("home_first_land", dark = false)
+
+    /** Tablet in landscape: the scene on the left, the pickers and the buttons on the right. */
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun homeTablet() = home("home_tablet")
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun homeTabletLight() = home("home_tablet", dark = false)
 
     /** The first frame of a run: the kitchen, the HUD and the tap hint. */
     private fun run(name: String, dark: Boolean = true) = shot(name, dark) {
@@ -282,6 +310,72 @@ class SlipperScreensScreenshotTest {
         GameOverScreen(result(null, previousBest = 2000, daily = false), SlipperSkin.CLASSIC, challenge = 1310, {
         }, {}, {})
     }
+
+    private val daily = result(null, previousBest = 860, daily = true).copy(golden = 1, day = 20_000)
+
+    /** The run of the day's result: "Share the picture" instead of the challenge button. */
+    private fun dailyResult(name: String, dark: Boolean = true) = shot(name, dark) {
+        GameOverScreen(daily, SlipperSkin.CLASSIC, challenge = null, {}, {}, {})
+    }
+
+    /** The picture the run of the day shares: a fixed square, the same whichever way the phone is held. */
+    private fun dailyCard(name: String, dark: Boolean = true) = shot(name, dark) {
+        DailyCard(dailyCardTexts(daily, 20_000), rememberGameSprites(), SlipperSkin.CHECKED, KidSkin.PAJAMAS)
+    }
+
+    @Test fun dailyResultPortrait() = dailyResult("result_daily")
+
+    @Test fun dailyResultPortraitLight() = dailyResult("result_daily", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun dailyResultLandscape() = dailyResult("result_daily_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun dailyResultLandscapeLight() = dailyResult("result_daily_land", dark = false)
+
+    @Test fun dailyCardPortrait() = dailyCard("daily_card")
+
+    @Test fun dailyCardPortraitLight() = dailyCard("daily_card", dark = false)
+
+    /**
+     * The first run's lesson: a slow low slipper in flight with "Jump it!" over it, and the sandwich
+     * just picked up for the first time with what it does.
+     */
+    private fun lesson(name: String, dark: Boolean = true) = shot(name, dark) {
+        val sprites = rememberGameSprites()
+        val w = World(
+            seed = 0,
+            time = 2.9,
+            distance = 95.0,
+            gap = 18.0,
+            chunks = (0 until 4).map { Chunk(it, 40.0 + it * 50, 90.0 + it * 50, Room.KITCHEN) },
+            croquetas = listOf(Croqueta(112.0, 3.0), Croqueta(118.0, 3.0)),
+            slippers = listOf(Slipper(84.0, SlipperKind.LOW, 50.0, spin = 0.3, lesson = true)),
+            shield = true,
+            throws = 1,
+            nextThrow = 5.5,
+            nextKind = SlipperKind.HIGH,
+            lesson = true
+        )
+        Box(Modifier.fillMaxSize()) {
+            GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
+            Hud(w, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
+        }
+    }
+
+    @Test fun lessonPortrait() = lesson("lesson")
+
+    @Test fun lessonPortraitLight() = lesson("lesson", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun lessonLandscape() = lesson("lesson_land")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun lessonLandscapeLight() = lesson("lesson_land", dark = false)
 
     @Test fun powersPortrait() = powers("powers")
 

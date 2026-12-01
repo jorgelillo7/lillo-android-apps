@@ -108,4 +108,13 @@
     <string name="outfit_wearing">Puesta: la verás en la próxima partida</string>
     <string name="outfit_wear">Ponérsela ahora</string>
     <string name="challenge_tie">¡Empate con el reto! 🤝</string>
+    <string name="daily_not_played">Sin jugar hoy</string>
+    <string name="share_picture">📸 Compartir la imagen</string>
+    <string name="share_daily">Reto del día: %1$s puntos. La misma carrera para todos hoy, ¿me ganas? 🩴 %2$s</string>
+    <string name="lesson_jump">¡Sáltala!</string>
+    <string name="lesson_stay_down">¡No saltes!</string>
+    <string name="tip_sandwich">Bocata: la próxima chancla o tropiezo no te hace nada</string>
+    <string name="tip_skates">Patines: más rápido un rato, y arrollas los muebles</string>
+    <string name="tip_tupper">Táper: coge las croquetas de alrededor sin que la abuela se enfade más</string>
+    <string name="tip_remote">Mando de la tele: la abuela ve su culebrón y no tira nada</string>
 </resources>

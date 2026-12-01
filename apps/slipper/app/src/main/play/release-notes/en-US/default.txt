@@ -1,5 +1,7 @@
-New power-ups 🩴
-- Tupper: for a few seconds the croquetas around you are eaten without angering grandma
-- TV remote: grandma sits down to her soap opera and throws nothing
-- Golden croquetas unlock 12 recipes in the Recetario, and outfits for the kid
-- Grandma calms down while you run clean
+Bigger and clearer 🩴
+- Upright, the kid and grandma are bigger, and the wall above has its own pictures
+- Share the run of the day as a picture, with the link to the same run
+- The run of the day says when you have not played it today
+- Your first run teaches the two throws, and each power-up says what it does
+- Tablets: the scene on one side, slippers and outfits on the other
+- Power-ups and the throw warning no longer rely on colour; no flashing with animations off

@@ -16,7 +16,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.domain.Daily
+import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.ui.book.RecetarioScreen
@@ -37,7 +40,7 @@ internal data object Home
 internal data object Recetario
 
 @Serializable
-internal data class Run(val seed: Long, val daily: Boolean = false)
+internal data class Run(val seed: Long, val daily: Boolean = false, val lesson: Boolean = false)
 
 @Serializable
 internal data class Result(
@@ -54,11 +57,17 @@ internal data class Result(
     val recipesBefore: Int = 0,
     val recipesAfter: Int = 0,
     /** The outfit this run unlocked, by name. */
-    val outfit: String? = null
+    val outfit: String? = null,
+    /** The first run's lesson: its slippers differ from the seed's, so it can't be a challenge. */
+    val lesson: Boolean = false
 )
 
 @Composable
-internal fun SlipperApp(vm: SlipperViewModel) {
+internal fun SlipperApp(
+    vm: SlipperViewModel,
+    /** Debug builds only, for the store screenshots: fixed runs played by [Demo], no lesson, no tips. */
+    demo: Boolean = false
+) {
     val saved by vm.saved.collectAsStateWithLifecycle()
     val challenge by vm.challenge.collectAsStateWithLifecycle()
     val invalidLink by vm.invalidLink.collectAsStateWithLifecycle()
@@ -85,8 +94,12 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 today = vm.today(),
                 challenge = challenge?.score,
                 challengeSameRun = challenge?.sameRun ?: true,
-                onPlay = { nav.navigate(Run(vm.nextSeed())) },
-                onDaily = { nav.navigate(Run(vm.dailySeed(), daily = true)) },
+                onPlay = {
+                    nav.navigate(if (demo) Run(Demo.SEED) else Run(vm.nextSeed(), lesson = vm.lessonNext()))
+                },
+                onDaily = {
+                    nav.navigate(Run(if (demo) Daily.seed(Demo.DAILY_DAY) else vm.dailySeed(), daily = true))
+                },
                 onDismissChallenge = vm::dismissChallenge,
                 onSkin = vm::chooseSkin,
                 onKidSkin = vm::chooseKidSkin,
@@ -105,7 +118,11 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                 skin = state.skin,
                 kidSkin = state.kidSkin,
                 muted = state.muted,
-                sounds = sounds
+                sounds = sounds,
+                lesson = run.lesson,
+                tips = if (demo) emptySet() else PowerKind.entries.toSet() - state.powersSeen,
+                onExplainPower = vm::markPowerSeen,
+                pilot = demo
             ) { world ->
                 val previousBest = if (run.daily) state.dailyBest(vm.today()) else state.best
                 val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden)
@@ -121,7 +138,8 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                         world.golden,
                         unlocks.recipesBefore,
                         unlocks.recipesAfter,
-                        unlocks.outfit?.name
+                        unlocks.outfit?.name,
+                        run.lesson
                     )
                 ) { popUpTo<Home>() }
             }
@@ -139,7 +157,8 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                     croquetasToNext = SlipperSkin.next(state.croquetas)?.let { it.unlockAt - state.croquetas },
                     golden = result.golden,
                     newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
-                    outfit = result.outfit?.let(KidSkin::valueOf)
+                    outfit = result.outfit?.let(KidSkin::valueOf),
+                    day = vm.today()
                 ),
                 skin = state.skin,
                 kidSkin = state.kidSkin,
@@ -148,9 +167,17 @@ internal fun SlipperApp(vm: SlipperViewModel) {
                     val seed = if (result.daily) vm.dailySeed() else vm.nextSeed()
                     nav.navigate(Run(seed, result.daily)) { popUpTo<Home>() }
                 },
+                canChallenge = !result.lesson,
                 onChallengeFriend = {
                     val link = vm.challengeLink(result.seed, result.score)
                     context.shareText(resources.getString(R.string.share_challenge, formatScore(result.score), link))
+                },
+                dailyMessage = {
+                    resources.getString(
+                        R.string.share_daily,
+                        formatScore(result.score),
+                        vm.challengeLink(result.seed, result.score)
+                    )
                 },
                 onHome = { nav.popBackStack<Home>(inclusive = false) },
                 onWear = vm::chooseSkin,

@@ -24,13 +24,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleLink(intent)
         setLilloContent(KitchenLight, KitchenDark) {
-            SlipperApp(vm)
+            SlipperApp(vm, demo = BuildConfig.DEBUG && intent.getBooleanExtra(EXTRA_DEMO, false))
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleLink(intent)
+    }
+
+    companion object {
+        /** Debug builds: `--ez demo true` plays the fixed demo runs the store screenshots are taken from. */
+        const val EXTRA_DEMO = "demo"
     }
 
     /** A challenge link opened from the browser or a chat, or text shared to the app. */

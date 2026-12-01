@@ -21,13 +21,15 @@ English and Spanish.
 | Edit the pixel art | `app/src/main/assets/sprites.txt` |
 
 UI test tags: `play`, `daily`, `sound`, `about`, `best`, `skin_<classic|checked|flip_flop|bunny>`,
-`challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
-`run_stats`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
+`daily_not_played`, `challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
+`run_stats`, `power_tip`, `share_daily`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
 
 | Also | Command |
 |---|---|
 | Balance report (bots over 200 seeds) | `./gradlew :apps:slipper:domain:test -i \| grep balance:` |
 | Regenerate the sounds | `python3 apps/slipper/tools/generate_sounds.py` |
+| Store screenshots (fixed demo runs) | `apps/slipper/tools/capture_store_screenshots.sh` (emulator) |
+| The demo by hand (debug build) | `adb shell am start -n com.jorgelillo.slipper/.MainActivity --ez demo true`: Play and the run of the day play `Demo` (domain) and stand still at `Demo.STOPS` until a tap (tag `demo_hold_<n>` at the n-th stop) |
 
 Changing anything that alters runs (GameConfig, House, Engine) bumps `GameConfig.VERSION`: challenge
 links carry it, and a seed only replays the same run on the same version.

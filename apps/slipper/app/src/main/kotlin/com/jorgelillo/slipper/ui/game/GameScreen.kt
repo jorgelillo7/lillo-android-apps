@@ -1,6 +1,8 @@
 package com.jorgelillo.slipper.ui.game
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,17 +50,20 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.slipper.R
+import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.Input
 import com.jorgelillo.slipper.domain.KidSkin
+import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.theme.Kitchen
 import kotlin.math.min
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /** The finger, between frames: a touch is one [tapped] step, [holding] while it stays down. */
 private class Finger {
@@ -73,7 +80,17 @@ private class Finger {
 internal class RunState : ViewModel() {
     var world: World? = null
     var paused = false
+
+    /** Demo: the next of [Demo.STOPS] to stand still at, and whether it is standing still now. */
+    var stop = 0
+    var held = false
+
+    /** The power-up being explained, and when (run time) it was picked up. */
+    var tip: Pair<PowerKind, Double>? = null
 }
+
+/** How long a power-up's explanation stays on screen (s). */
+private const val TIP_SECONDS = 3.5
 
 /** How long the caught moment stays on screen before the result. */
 private const val CAUGHT_PAUSE_MS = 900L
@@ -94,7 +111,9 @@ internal fun sceneLabels() = SceneLabels(
     skates = stringResource(R.string.pop_skates),
     tupper = stringResource(R.string.pop_tupper),
     remote = stringResource(R.string.pop_remote),
-    crash = stringResource(R.string.pop_crash)
+    crash = stringResource(R.string.pop_crash),
+    jumpIt = stringResource(R.string.lesson_jump),
+    stayDown = stringResource(R.string.lesson_stay_down)
 )
 
 /**
@@ -112,13 +131,24 @@ internal fun GameScreen(
     /** Loaded once for the whole app ([rememberSounds]): a pool made per run would miss its first sounds. */
     sounds: Sounds?,
     kidSkin: KidSkin = KidSkin.CLASSIC,
+    /** The first run ever: two slow teaching throws open it. */
+    lesson: Boolean = false,
+    /** Power-ups not yet explained: the first one picked up gets a line saying what it does. */
+    tips: Set<PowerKind> = emptySet(),
+    onExplainPower: (PowerKind) -> Unit = {},
+    /** The store screenshots' demo: [Demo.input] plays, standing still at each of [Demo.STOPS] until a tap. */
+    pilot: Boolean = false,
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
     val haptics = LocalHapticFeedback.current
     val finger = remember { Finger() }
     val run: RunState = viewModel(key = "run-$seed")
-    var world by remember(seed) { mutableStateOf(run.world ?: Engine.start(seed)) }
+    var world by remember(seed) { mutableStateOf(run.world ?: Engine.start(seed, lesson)) }
+    var tip by remember(seed) { mutableStateOf(run.tip) }
+    var held by remember(seed) { mutableStateOf(run.held) }
+    val unexplained by rememberUpdatedState(tips)
+    val seen by rememberUpdatedState(onExplainPower)
     var paused by remember(seed) { mutableStateOf(run.paused) }
     val caught by rememberUpdatedState(onCatch)
     val quiet by rememberUpdatedState(muted)
@@ -141,8 +171,13 @@ internal fun GameScreen(
         var pending = 0.0
         var frozenUntil = 0L
         while (!world.over) {
+            if (held) {
+                // Standing still asks for no frames: the screen goes idle, as a screenshot tool wants.
+                snapshotFlow { held }.first { !it }
+                last = 0L
+            }
             withFrameNanos { now ->
-                if (paused) {
+                if (paused || held) {
                     last = 0L
                     return@withFrameNanos
                 }
@@ -150,7 +185,14 @@ internal fun GameScreen(
                 last = now
                 var w = world
                 while (pending >= GameConfig.STEP && !w.over) {
-                    val next = Engine.step(w, finger.take())
+                    if (pilot && run.stop < Demo.STOPS.size && w.time >= Demo.STOPS[run.stop]) {
+                        run.stop++
+                        held = true
+                        run.held = true
+                        pending = 0.0
+                        break
+                    }
+                    val next = Engine.step(w, if (pilot) Demo.input(w) else finger.take())
                     for (e in next.eventsSince(w.time)) {
                         if (!quiet) sounds?.play(e.kind, next.combo)
                         when (e.kind) {
@@ -164,6 +206,12 @@ internal fun GameScreen(
                             )
 
                             else -> Unit
+                        }
+                        val power = if (e.kind == EventKind.POWER) PowerKind.entries[e.value] else null
+                        if (power != null && power in unexplained && tip?.first != power) {
+                            tip = power to e.at
+                            run.tip = tip
+                            seen(power)
                         }
                     }
                     w = next
@@ -185,11 +233,12 @@ internal fun GameScreen(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
-                    // The tap that resumes a paused run is not a jump.
-                    val resuming = paused
-                    if (resuming) {
+                    // The tap that resumes a paused (or held) run is not a jump.
+                    if (paused || held) {
                         paused = false
                         run.paused = false
+                        held = false
+                        run.held = false
                     } else {
                         finger.tapped = true
                         finger.holding = true
@@ -202,7 +251,17 @@ internal fun GameScreen(
             }
     ) {
         GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
-        Hud(world, target, daily, sprites, paused, kidSkin)
+        Hud(
+            world,
+            target,
+            daily,
+            sprites,
+            paused,
+            kidSkin,
+            tip = tip?.takeIf { world.time - it.second < TIP_SECONDS }?.first
+        )
+        // For the capture script: the demo stands still at its n-th stop, ready for a screenshot.
+        if (held) Box(Modifier.size(1.dp).testTag("demo_hold_${run.stop}"))
     }
 }
 
@@ -217,7 +276,9 @@ internal fun Hud(
     daily: Boolean,
     sprites: GameSprites,
     paused: Boolean = false,
-    kidSkin: KidSkin = KidSkin.CLASSIC
+    kidSkin: KidSkin = KidSkin.CLASSIC,
+    /** A power-up just picked up for the first time: a line says what it does. */
+    tip: PowerKind? = null
 ) {
     val banner = when {
         target != null -> stringResource(R.string.challenge_banner, formatScore(target))
@@ -237,13 +298,13 @@ internal fun Hud(
                     watching = world.remote > 0,
                     kidSkin = kidSkin
                 )
-                Counts(world, Modifier.panel())
+                Counts(world, sprites, Modifier.panel())
             }
         } else {
             Row(Modifier.fillMaxWidth().panel(), verticalAlignment = Alignment.CenterVertically) {
                 Score(world)
                 Spacer(Modifier.weight(1f))
-                Counts(world)
+                Counts(world, sprites)
             }
             ChaseMeter(
                 world.gap,
@@ -262,6 +323,20 @@ internal fun Hud(
                 style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(top = 8.dp).panel().testTag("banner")
             )
+        }
+        if (tip != null && !world.over) {
+            Row(
+                Modifier.padding(top = 8.dp).fillMaxWidth().panel().testTag("power_tip"),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PowerIcon(sprites[tip.name.lowercase()])
+                Text(
+                    stringResource(tip.explanation),
+                    color = Kitchen.Ink,
+                    fontWeight = FontWeight.Bold,
+                    style = if (short) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge
+                )
+            }
         }
         if (world.over) {
             Text(
@@ -319,7 +394,7 @@ private fun Score(world: World, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Counts(world: World, modifier: Modifier = Modifier) {
+private fun Counts(world: World, sprites: GameSprites, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.End) {
         Text(
             pluralStringResource(R.plurals.croquetas_count, world.eaten, world.eaten),
@@ -328,42 +403,81 @@ private fun Counts(world: World, modifier: Modifier = Modifier) {
             color = Kitchen.Muted
         )
         if (world.shield) {
-            Text(
-                stringResource(R.string.pop_sandwich),
-                color = Kitchen.GreenText,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.testTag("power")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PowerIcon(sprites["sandwich"])
+                Text(
+                    stringResource(R.string.pop_sandwich),
+                    color = Kitchen.GreenText,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("power")
+                )
+            }
+        }
+        if (world.skates > 0) {
+            PowerTimer(
+                stringResource(R.string.pop_skates),
+                world.skates / GameConfig.SKATES_TIME,
+                "skates",
+                sprites["skates"]
             )
         }
-        if (world.skates >
-            0
-        ) {
-            PowerTimer(stringResource(R.string.pop_skates), world.skates / GameConfig.SKATES_TIME, "skates")
-        }
-        if (world.tupper >
-            0
-        ) {
-            PowerTimer(stringResource(R.string.pop_tupper), world.tupper / GameConfig.TUPPER_TIME, "tupper")
+        if (world.tupper > 0) {
+            PowerTimer(
+                stringResource(R.string.pop_tupper),
+                world.tupper / GameConfig.TUPPER_TIME,
+                "tupper",
+                sprites["tupper"]
+            )
         }
     }
 }
 
-/** A timed power-up: its name and a bar that drains as the time runs out. */
-@Composable
-private fun PowerTimer(name: String, left: Double, tag: String) = Column(horizontalAlignment = Alignment.End) {
-    Text(name, color = Kitchen.GreenText, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("power_$tag"))
-    val fraction = left.toFloat().coerceIn(0f, 1f)
-    Box(
-        Modifier
-            .width(72.dp)
-            .height(6.dp)
-            .background(Kitchen.Muted.copy(alpha = 0.25f), RoundedCornerShape(3.dp))
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
-            .testTag("power_bar_$tag")
-    ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp)))
-    }
+/** What a power-up does, said the first time it is picked up. */
+private val PowerKind.explanation: Int get() = when (this) {
+    PowerKind.SANDWICH -> R.string.tip_sandwich
+    PowerKind.SKATES -> R.string.tip_skates
+    PowerKind.TUPPER -> R.string.tip_tupper
+    PowerKind.REMOTE -> R.string.tip_remote
 }
+
+/** The power-up's own picture beside its name: which one it is without reading colours. */
+@Composable
+private fun PowerIcon(sprite: PixelSprite) = Canvas(Modifier.padding(end = 6.dp).size(20.dp)) {
+    val pixel = min(size.width / sprite.width, size.height / sprite.height)
+    sprite.draw(this, (size.width - sprite.width * pixel) / 2, (size.height + sprite.height * pixel) / 2, pixel)
+}
+
+/**
+ * A timed power-up: its picture and name, and a bar that drains as the time runs out. The bar's
+ * track is outlined, so how much is left reads by length, not only by the fill's colour.
+ */
+@Composable
+private fun PowerTimer(name: String, left: Double, tag: String, sprite: PixelSprite) =
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        PowerIcon(sprite)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                name,
+                color = Kitchen.GreenText,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("power_$tag")
+            )
+            val fraction = left.toFloat().coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .width(72.dp)
+                    .height(8.dp)
+                    .border(1.dp, Kitchen.Muted, RoundedCornerShape(4.dp))
+                    .padding(1.5.dp)
+                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) }
+                    .testTag("power_bar_$tag")
+            ) {
+                Box(
+                    Modifier.fillMaxHeight().fillMaxWidth(fraction).background(Kitchen.Green, RoundedCornerShape(3.dp))
+                )
+            }
+        }
+    }
 
 /** HUD text sits on a cream panel: in landscape the tiled wall reaches the top of the screen. */
 @Composable

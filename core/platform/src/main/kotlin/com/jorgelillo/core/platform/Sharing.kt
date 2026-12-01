@@ -2,6 +2,7 @@ package com.jorgelillo.core.platform
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -34,4 +35,11 @@ fun Context.shareFile(file: File, mimeType: String, text: String? = null, subjec
     text?.let { send.putExtra(Intent.EXTRA_TEXT, it) }
     subject?.let { send.putExtra(Intent.EXTRA_SUBJECT, it) }
     startActivity(Intent.createChooser(send, null))
+}
+
+/** Opens the share sheet with [bitmap] as a PNG named [name] (a [sharedCacheFile]) and optional text. */
+fun Context.shareImage(bitmap: Bitmap, name: String, text: String? = null, subject: String? = null) {
+    val file = sharedCacheFile(name)
+    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    shareFile(file, "image/png", text = text, subject = subject)
 }

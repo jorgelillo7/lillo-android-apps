@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import com.jorgelillo.core.platform.shareFile
+import com.jorgelillo.core.platform.shareImage
 import com.jorgelillo.core.platform.sharedCacheFile
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.BracketLayout
@@ -32,9 +33,7 @@ private const val MAX_SIDE = 4096f
 /** The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. */
 fun shareImage(context: Context, t: Tournament) {
     val bitmap = if (t.eliminationRounds > 0) bracketBitmap(context, t) else standingsBitmap(context, t)
-    val file = context.sharedCacheFile("tournament.png")
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    context.shareFile(file, "image/png", subject = t.name)
+    context.shareImage(bitmap, "tournament.png", subject = t.name)
 }
 
 fun shareCsv(context: Context, t: Tournament) {
