@@ -1,6 +1,7 @@
-Nuevo aspecto ⚔️
-- Puente sobre el río, puertas con cartel y un pelotón que se lee soldado a soldado
-- Alanegra, un dragón que lanza fuego, corona Capitán, Leyenda e Infinito
-- Cada rango sube del jefe más flojo al más fuerte, que se ve entero al pelear
-- Las dos puertas de una fila suman o restan las dos: hay que hacer la cuenta
-- Nuevo icono y modo noche más claro
+Nivel del día y más claridad ⚔️
+- Nivel del día: uno nuevo cada día, el mismo para todos
+- El primer nivel de Recluta enseña a elegir puerta y a apuntar
+- La cámara se acerca a un pelotón pequeño y se aleja según crece
+- Al cruzar una puerta, el número sube o baja con un destello y una vibración
+- En Infinito, tu récord tras cada nivel
+- Carteles lejanos más grandes, que se leen en móviles pequeños
