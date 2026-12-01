@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: apps/whos-lying/tools/art/icon.png
+
+App icon art in the polished glossy 3D cartoon style of top casual mobile game icons: chunky rounded shapes, bold saturated colours, smooth soft shading, a crisp glossy highlight, warm studio lighting, a clean silhouette readable at a tiny size. Match the rendering, lighting and finish of the reference image but draw the new subject described. One subject, centered, filling the frame with a small margin all round, nothing cut off. No text, no letters, no numbers, no logos, no brands, no frame, no circle, no badge or rounded square behind it, no background scenery. A chunky glossy amber-yellow alarm bell ringing, little motion marks beside it, with a small cartoon stadium floodlight tower (a grid of glowing white lamps on a grey pole) standing behind the bell to its right. No club colours, no crest.
