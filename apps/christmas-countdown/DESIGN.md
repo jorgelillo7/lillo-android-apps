@@ -10,6 +10,7 @@ light:             # ChristmasLight (ui/theme/ChristmasTheme.kt)
   Berry: "#B5162F"        # brand fill: selected mode, tab, reminder button, music on; white text on it
   BerryText: "#A3122B"    # berry as text: "Days", screen titles, Christmas Day
   Pine: "#1E7A4A"         # opened doors (edge, 18% fill)
+  PineText: "#145C37"     # opened door numbers
   Locked: "#6E5A61"       # locked door numbers
   Flakes: "#8FA6BF"       # snow, blue-grey so it shows on white
 dark:              # ChristmasDark
@@ -20,6 +21,7 @@ dark:              # ChristmasDark
   Gold: "#FFC857"         # brand fill, dark text on it
   GoldText: "#F5CF6E"     # gold as text
   Pine: "#2A9D5C"         # opened doors
+  Mint: "#B9E4C9"         # opened door numbers
 both:              # ChristmasColors, the same in both looks
   Berry: "#E63946"        # openable doors (into #9B1B30), white numbers, gold edge
 hero: ["#E63946", "#9B1B30"]   # palette hero; no screen uses the summary hero
@@ -27,7 +29,7 @@ components:
   countdown: "the big number is the screen's hero: Figtree Black digits, 'Days' in accentText, glass unit boxes; no summary card"
   advent: "LilloScreenHeader (title in accentText, one line, 🎄), then the doors: the grid says the state, so no card above it"
   glass-card: "ChristmasLook.glass over the gradient, with a hairline border (white in dark, ink in light)"
-  advent-door: "locked: glass with a lock; openable: Berry gradient, gold edge; opened: Pine edge with 🎁; 4/6/8 columns by width"
+  advent-door: "locked: glass with a lock; openable: Berry gradient, gold edge; opened: Pine edge, number in deep pine (light) or mint (dark), 🎁 in the corner; every door keeps its number; 4/6/8 columns by width"
 ---
 
 ## Overview
