@@ -260,8 +260,8 @@ internal fun GameScreen(
             kidSkin,
             tip = tip?.takeIf { world.time - it.second < TIP_SECONDS }?.first
         )
-        // For the capture script: the demo stands still, ready for a screenshot.
-        if (held) Box(Modifier.size(1.dp).testTag("demo_hold"))
+        // For the capture script: the demo stands still at its n-th stop, ready for a screenshot.
+        if (held) Box(Modifier.size(1.dp).testTag("demo_hold_${run.stop}"))
     }
 }
 

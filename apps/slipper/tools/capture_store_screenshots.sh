@@ -10,10 +10,19 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 export CAPTURE_START_ARGS="--ez demo true"
 
-# Waits for the demo to stand still at its next stop, then takes the screenshot.
+# shot_at_stop <locale> <name> <n>: waits for the demo to stand still at its n-th stop (each stop
+# has its own tag, so a stale UI dump from the previous one can't match), then the screenshot.
 shot_at_stop() {
-  wait_for demo_hold 60 || { echo "the demo never stopped for $2" >&2; exit 1; }
+  wait_for "demo_hold_$3" 60 || { echo "the demo never stopped for $2" >&2; exit 1; }
   shot "$1" "$2"
+}
+
+# A tap in the middle of the screen (phone or tablet): the demo goes on to its next stop.
+go_on() {
+  local size
+  size="$("$ADB" shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')"
+  "$ADB" shell input tap $(( ${size%x*} / 2 )) $(( ${size#*x} / 2 ))
+  sleep 1
 }
 
 capture_start slipper com.jorgelillo.slipper
@@ -23,17 +32,17 @@ for locale in $CAPTURE_LOCALES; do
   shot "$locale" 01-home
   look dark; shot "$locale" 01b-night; look light   # grandma's house with the lamps on
   tap play 1
-  shot_at_stop "$locale" 02-run   # Demo.STOPS[0]
-  tap game 1
-  shot_at_stop "$locale" 03-run   # Demo.STOPS[1]
-  tap game 1                      # the autopilot lets go at Demo.PILOT_UNTIL: she catches him
+  shot_at_stop "$locale" 02-run 1   # Demo.STOPS[0]
+  go_on
+  shot_at_stop "$locale" 03-run 2   # Demo.STOPS[1]
+  go_on                             # the autopilot lets go at Demo.PILOT_UNTIL: she catches him
   wait_for final_score
   sleep 1
   shot "$locale" 04-result
   tap home 2
   tap daily 1
-  shot_at_stop "$locale" 05-daily
-  tap game 1
-  wait_for demo_hold 60 && tap game 1
+  shot_at_stop "$locale" 05-daily 1
+  go_on
+  wait_for demo_hold_2 60 && go_on
   wait_for final_score
 done

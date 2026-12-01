@@ -220,7 +220,7 @@ SHALL give the same run and another seed a different house. No furniture SHALL s
 the first `WARM_UP_CHUNKS` chunks, and at the start the house SHALL already reach 20 units
 behind the kid. Rooms SHALL follow in the order kitchen, hall, living room and then
 kitchen again every `CHUNKS_PER_ROOM`. Before `HIGH_FROM` seconds only low slippers SHALL
-be thrown. Over 200 seeds a decent bot SHALL last a median of 20 to 60 s, a careless one
+be thrown, except the first run's lesson throw. Over 200 seeds a decent bot SHALL last a median of 20 to 60 s, a careless one
 under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer median).
 
 #### Scenario: determinism and difficulty

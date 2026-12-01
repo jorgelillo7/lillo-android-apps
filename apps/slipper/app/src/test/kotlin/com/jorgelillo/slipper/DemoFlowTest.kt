@@ -60,7 +60,7 @@ class DemoFlowTest {
             compose.mainClock.autoAdvance = false
             advanceUntilShown("play")
             compose.onNodeWithTag("play").performClick()
-            advanceUntilShown("demo_hold")
+            advanceUntilShown("demo_hold_1")
             assertEquals(expectedFirstStop(), score(), "the same picture every time")
             repeat(20) { compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS) }
             assertEquals(expectedFirstStop(), score(), "still while held")
@@ -68,11 +68,11 @@ class DemoFlowTest {
             compose.onNodeWithTag("game").performClick()
             compose.waitUntil(TIMEOUT) {
                 compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-                !shown("demo_hold")
+                !shown("demo_hold_1")
             }
             repeat(5) { compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS) }
             assertTrue(score() > expectedFirstStop(), "going on after the tap")
-            advanceUntilShown("demo_hold")
+            advanceUntilShown("demo_hold_2")
             compose.onNodeWithTag("game").performClick()
             advanceUntilShown("final_score")
         }
