@@ -65,7 +65,10 @@ Godot's own font.
 - Credits for every third-party piece are on the About card (menu → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
-  (`LilloModelStage`), both outlined like the run's characters and the crossbowman in the leader's two tones; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
+  (`LilloModelStage`, drawn at the screen's own resolution with multisampling), both outlined
+  and the crossbowman in the leader's two tones; up close they are drawn on both sides (the cape's
+  inside is cloth, not outline), their outline only round their edges, 2 layout pixels thick at any
+  size, and the crossbow in its own wood and metal; without the models, the drawn soldier and monster (`LilloSticker`); upright they shrink a little when needed so their heads keep clear of the menu's last button, and on a screen too short for that (a tablet upright) they stand smaller in the margins beside the menu.
 
 ## World
 

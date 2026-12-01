@@ -6,6 +6,8 @@ const BANDS := preload("bands.gdshader")
 const BADGE := preload("badge.gdshader")
 const TEAM := preload("team.gdshader")
 
+static var _team_two_sided: Shader
+
 
 ## A plain colour; `transparent` for see-through panels, `glowing` for things that shine.
 static func flat(colour: Color, transparent := false, glowing := false) -> StandardMaterial3D:
@@ -65,3 +67,15 @@ static func outlined(material: Material, colour: Color, width: float) -> Materia
 	material.next_pass = rim
 	return material
 
+
+
+## `material` (a team material) drawn on both sides, for models with open shells seen up close
+## (a cape's inside); its outline, if any, pushed back so it stays round the edges.
+static func two_sided(material: ShaderMaterial, push := 0.02) -> void:
+	if _team_two_sided == null:
+		_team_two_sided = Shader.new()
+		_team_two_sided.code = TEAM.code.replace("render_mode ", "render_mode cull_disabled, ")
+	material.shader = _team_two_sided
+	var rim := material.next_pass as ShaderMaterial
+	if rim:
+		rim.set_shader_parameter("depth_push", push)

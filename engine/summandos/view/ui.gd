@@ -41,6 +41,10 @@ const MASCOT_EDGE := 8.0
 ## Bosses whose figure spreads wider across their stage (wings), and how much of it they fill.
 const WIDE_MASCOTS := ["Dragon.glb"]
 const MASCOT_WIDE_FIGURE := 0.95
+## How far back a mascot's outline is pushed (LilloMaterials.two_sided).
+const MENU_OUTLINE_PUSH := 0.002
+## A mascot's outline, in layout pixels.
+const MENU_OUTLINE := 2.0
 ## The least room between the menu's title (at the top of its breath) and the corner buttons.
 const TITLE_GAP := 12.0
 ## The art for each rank button, Recruit to Legend, and Endless's.
@@ -325,7 +329,9 @@ func _build_decor() -> void:
 		SummandosModels.ARCHER_SPARES, palette.outline)
 	if archer:
 		SummandosWorld.dress_like_the_crowd(archer)
+		_dress_for_menu(archer)
 		hero = LilloModelStage.new(archer, 1.0, MASCOT, 0.35)
+		(hero as LilloModelStage).outline_width = MENU_OUTLINE
 	else:
 		hero = LilloSticker.new("soldier", palette.squad, palette.skin, palette.squad_dark, palette.outline)
 		hero.size = Vector2(230, 230)
@@ -386,12 +392,27 @@ func show_boss(look: Dictionary) -> void:
 		else MASCOT_FIGURE_WIDTH)
 	_fit_mascots.call_deferred()
 	if boss:
-		boss_corner.add_child(LilloModelStage.new(boss, 1.6, MASCOT, -0.35))
+		_dress_for_menu(boss)
+		var stage := LilloModelStage.new(boss, 1.6, MASCOT, -0.35)
+		stage.outline_width = MENU_OUTLINE
+		boss_corner.add_child(stage)
 	else:
 		var monster := LilloSticker.new("monster", palette.boss, palette.boss_belly, palette.boss_horns, palette.outline)
 		monster.size = Vector2(230, 230)
 		monster.position = Vector2(10, 50)
 		boss_corner.add_child(monster)
+
+
+## A mascot seen up close: drawn on both sides (the inside of a cape), its outline only round its
+## edges, and the crossbow in its own wood and metal so it reads as one.
+static func _dress_for_menu(model: Node3D) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var material := part.material_override as ShaderMaterial
+		if material == null:
+			continue
+		LilloMaterials.two_sided(material, MENU_OUTLINE_PUSH)
+		if part.name == "2H_Crossbow":
+			material.set_shader_parameter("keep", 1.0)
 
 
 func _column(parent: Control, card := false) -> VBoxContainer:
