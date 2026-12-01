@@ -10,8 +10,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jorgelillo.whoslying"
-        versionCode = 17
-        versionName = "1.13"
+        versionCode = 18
+        versionName = "1.14"
     }
 
     // Release signing and R8: the jorgelillo.android.application convention plugin.

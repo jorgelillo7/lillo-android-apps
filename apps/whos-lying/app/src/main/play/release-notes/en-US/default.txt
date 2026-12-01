@@ -1,3 +1,6 @@
-A cleaner icon 🎭
-- The masked character keeps his hat and grin, and his speech bubble now floats clear of his face
-- The icon fits round and rounded-square launchers without anything cut at the edge
+Christmas is here 🎄
+- New Christmas pack: 32 festive words until 6 January
+- Try a sample round from the home before your first game
+- Impostor's last guess (Original): voted out, the impostor can still win by naming the word. Turn it on in setup
+- On tablets sideways the result shows the word, the hint and the impostor side by side
+- A cleaner icon: the speech bubble no longer covers the face

@@ -1,3 +1,6 @@
-Un icono más limpio 🎭
-- El personaje del antifaz conserva su sombrero y su sonrisa, y su bocadillo ya no le tapa la cara
-- El icono cabe en lanzadores redondos y cuadrados sin nada cortado en el borde
+Llega la Navidad 🎄
+- Nuevo paquete de Navidad: 32 palabras hasta el 6 de enero
+- Prueba una ronda de ejemplo desde el inicio antes de tu primera partida
+- Última oportunidad del impostor (Original): si lo eliminan, aún gana si dice la palabra. Actívala en la configuración
+- En tablets en horizontal, el resultado muestra la palabra, la pista y el impostor lado a lado
+- Un icono más limpio: el bocadillo ya no tapa la cara
