@@ -1114,7 +1114,8 @@ func _cable_car(xf: Transform3D) -> void:
 	var size := xf.basis.get_scale().x
 	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * size)
 	var foot := Transform3D(turn, xf.origin)
-	var steel: Color = colours.ink.lightened(0.25)
+	# Painted steel a shade under the rails' white: it stays part of the scene at dusk instead of a dark slab.
+	var steel: Color = colours.white.lerp(colours.ink, 0.22)
 	# Chunky legs splayed at the foot, braced, on a concrete plinth, so the pylon reads at a glance.
 	KIT.box(_props, _piece(foot, Vector3(0, 0.12, 0)), Vector3(0.7, 0.24, 1.0), colours.wall, colours.wall.lightened(0.1))
 	for z in [-0.32, 0.32]:
