@@ -9,6 +9,7 @@ const AIM_LENGTH := 4.5
 const TRAIL := 20
 ## Speed (m/s) at which the trail is at its fullest.
 const TRAIL_FULL := 4.5
+const GHOST := preload("res://view/ghost.gdshader")
 const SOFT_DOT := "shader_type spatial;\nrender_mode unshaded, shadows_disabled, depth_draw_never;\nuniform vec4 colour : source_color;\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5));\n\tALBEDO = colour.rgb;\n\tALPHA = colour.a * smoothstep(0.5, 0.15, d);\n}\n"
 
 var colours: Dictionary
@@ -27,6 +28,8 @@ var _history: Array[Vector3] = []
 var _last := Vector3.ZERO
 var _speed := 0.0
 var _trail_colour := Color.WHITE
+var _ghost_trails: MeshInstance3D
+var _ghost_trail_mesh := ImmediateMesh.new()
 
 
 func _init(palette: Dictionary, ball_colour: Color) -> void:
@@ -327,17 +330,26 @@ func set_ghosts(list: Array, font: Font) -> void:
 	for g in _ghosts:
 		g.node.queue_free()
 	_ghosts.clear()
+	if _ghost_trails == null:
+		_ghost_trails = MeshInstance3D.new()
+		_ghost_trails.mesh = _ghost_trail_mesh
+		_ghost_trails.material_override = _trail_material
+		_ghost_trails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_ghost_trails)
+	_ghost_trail_mesh.clear_surfaces()
 	for entry in list:
+		var tint := MinigolfPalette.ball(entry.ball)
 		var node := Node3D.new()
 		var mesh := MeshInstance3D.new()
 		var sphere := SphereMesh.new()
-		sphere.radius = MinigolfSim.RADIUS
-		sphere.height = MinigolfSim.RADIUS * 2.0
-		var m := StandardMaterial3D.new()
-		var tint := MinigolfPalette.ball(entry.ball)
-		m.albedo_color = Color(tint, 0.62)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sphere.radius = MinigolfSim.RADIUS * 1.15
+		sphere.height = MinigolfSim.RADIUS * 2.3
+		sphere.radial_segments = 16
+		sphere.rings = 8
+		var m := ShaderMaterial.new()
+		m.shader = GHOST
+		m.set_shader_parameter("colour", tint)
+		m.set_shader_parameter("rim", tint.lerp(Color.WHITE, 0.75))
 		sphere.material = m
 		mesh.mesh = sphere
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -356,22 +368,58 @@ func set_ghosts(list: Array, font: Font) -> void:
 		label.position = Vector3(0, 0.5, 0)
 		node.add_child(label)
 		add_child(node)
-		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label})
+		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label, "tint": tint})
 
 
 ## How far down the canvas the HUD's clock, hole name and strokes reach, at most.
 const HUD_DEPTH := 205.0
+## A ghost's trail: how many of its recorded places it spans, in ticks between them.
+const GHOST_TRAIL := 9
+const GHOST_TRAIL_STEP := 2.0
 
 
 func show_ghosts(tick: float) -> void:
+	var eye := get_viewport().get_camera_3d()
+	var canvas := get_viewport().get_visible_rect().size
+	_ghost_trail_mesh.clear_surfaces()
 	for g in _ghosts:
 		var ghost: MinigolfGhost = g.ghost
 		g.node.position = ghost.at(tick)
 		g.node.visible = tick < (ghost.points.size() - 1) * MinigolfGhost.EVERY + 120
-		# A name drawn under the clock and the hole's name would garble both: it hides up there.
-		var eye := get_viewport().get_camera_3d()
 		var label: Label3D = g.label
 		if eye:
 			var top := label.global_position
-			label.visible = eye.is_position_behind(top) \
-				or eye.unproject_position(top).y > HUD_DEPTH
+			var on_screen := eye.unproject_position(top)
+			# A name drawn under the clock and the hole's name would garble both: it hides up there.
+			label.visible = eye.is_position_behind(top) or on_screen.y > HUD_DEPTH
+			# By a screen edge the name runs inwards from its ghost instead of off the screen.
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on_screen.x < canvas.x * 0.22 \
+				else (HORIZONTAL_ALIGNMENT_RIGHT if on_screen.x > canvas.x * 0.78 else HORIZONTAL_ALIGNMENT_CENTER)
+		if g.node.visible:
+			_ghost_trail(ghost, tick, g.tint)
+
+
+## A short ribbon in the ghost's colour through its last places, only while it moves.
+func _ghost_trail(ghost: MinigolfGhost, tick: float, tint: Color) -> void:
+	var points: Array[Vector3] = []
+	for k in GHOST_TRAIL:
+		points.append(ghost.at(maxf(0.0, tick - k * GHOST_TRAIL_STEP)))
+	var speed := points[0].distance_to(points[points.size() - 1])
+	if speed < 0.15:
+		return
+	var strength := clampf(speed / 1.5, 0.3, 1.0)
+	_ghost_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in points.size():
+		var next: Vector3 = points[mini(i + 1, points.size() - 1)]
+		var back: Vector3 = points[maxi(i - 1, 0)]
+		var along := back - next
+		along.y = 0.0
+		var side := Vector3(-along.z, 0, along.x).normalized() if along.length() > 0.001 else Vector3.RIGHT
+		var fade := 1.0 - float(i) / (points.size() - 1)
+		var width := MinigolfSim.RADIUS * 0.8 * sqrt(fade)
+		var colour := Color(tint.lerp(Color.WHITE, 0.25), 0.55 * strength * fade)
+		_ghost_trail_mesh.surface_set_color(colour)
+		_ghost_trail_mesh.surface_add_vertex(points[i] + side * width)
+		_ghost_trail_mesh.surface_set_color(colour)
+		_ghost_trail_mesh.surface_add_vertex(points[i] - side * width)
+	_ghost_trail_mesh.surface_end()
