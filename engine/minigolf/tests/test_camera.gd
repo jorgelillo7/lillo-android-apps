@@ -112,3 +112,26 @@ func test_the_chase_sees_the_ball_past_the_lighthouse() -> void:
 		var flat := Vector2(p.x, p.z)
 		if flat.distance_to(tower) < float(columns[0][1]):
 			assert_gt(p.y, float(columns[0][2]), "the line of sight passes over the lighthouse")
+
+
+func test_upright_the_chase_fills_the_frame_with_the_course() -> void:
+	# Straight, a bend, a jump, the lighthouse and ice with a drop.
+	for id in ["meadow-1", "meadow-2", "sierra-3", "coast-5", "sierra-6"]:
+		var hole := MinigolfCourses.by_id(id)
+		for size in [Vector2i(540, 1170), Vector2i(1080, 2424)]:
+			var rig := _rig(size)
+			var ball := hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0)
+			rig.chase(hole, ball)
+			var at := "%s at %s" % [id, size]
+			var y: float = rig.unproject_position(ball).y / size.y
+			assert_between(y, 0.62, 0.84, "the ball in the lower third, " + at)
+			# The horizon: a point far ahead at the camera's own height.
+			var ahead := -rig.global_basis.z
+			ahead.y = 0.0
+			var horizon := rig.global_position + ahead.normalized() * 1000.0
+			var sky: float = 0.0 if rig.is_position_behind(horizon) else rig.unproject_position(horizon).y / size.y
+			assert_lt(sky, 0.12, "sky at most a sliver at the top, " + at)
+			var behind := hole.to_world(hole.tee) + (hole.to_world(hole.tee) - hole.to_world(hole.cup)).normalized() * 3.0
+			assert_gt(rig.unproject_position(ball).y, 0.0)
+			assert_true(rig.is_position_behind(behind) or rig.unproject_position(behind).y > size.y * 0.8,
+				"the ground behind the tee only at the bottom edge, " + at)

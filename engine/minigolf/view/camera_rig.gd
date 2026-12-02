@@ -8,9 +8,18 @@ extends Camera3D
 
 const OVERVIEW_PITCH := 52.0
 const CHASE_PITCH := 42.0
+## Upright the screen is tall, so a lens as wide as the overview's would see sky above and the
+## ground under the camera below: the chase narrows the lens and looks down more steeply, so the
+## track fills the frame from a thin edge behind the ball to the cup and a sliver of sky.
+const CHASE_PITCH_UPRIGHT := 54.0
+const CHASE_FOV_UPRIGHT := 44.0
+const OVERVIEW_FOV_UPRIGHT := 64.0
+const FOV_SIDEWAYS := 50.0
 ## Chase distance from its look point, metres: closest and farthest.
 const CHASE_NEAR := 7.5
 const CHASE_FAR := 13.0
+const CHASE_NEAR_UPRIGHT := 6.5
+const CHASE_FAR_UPRIGHT := 20.0
 ## How far along the track ahead of the ball the camera looks, metres.
 const LOOK_AHEAD := 6.0
 ## Near the cup the chase stops turning, so it never flips as the ball rolls past.
@@ -45,6 +54,9 @@ var _pull_goal := 0.0
 var _held_pull := 0.0
 var _fitted_for := Vector2.ZERO
 var _pitch := CHASE_PITCH
+var _chase_fov := CHASE_FOV_UPRIGHT
+var _wide_fov := OVERVIEW_FOV_UPRIGHT
+var _upright := true
 var _overview_pitch := OVERVIEW_PITCH
 ## [Vector2 centre, radius, height] of what could stand between the camera and the ball.
 var _columns: Array = []
@@ -59,12 +71,26 @@ func _ready() -> void:
 ## Upright the lens is set by its width (a phone held upright needs a wide view across the
 ## track); sideways by its height.
 func _lens(size: Vector2) -> void:
-	if size.x < size.y:
+	_upright = size.x < size.y
+	if _upright:
 		keep_aspect = Camera3D.KEEP_WIDTH
-		fov = 64.0
+		_wide_fov = OVERVIEW_FOV_UPRIGHT
+		_chase_fov = CHASE_FOV_UPRIGHT
 	else:
 		keep_aspect = Camera3D.KEEP_HEIGHT
-		fov = 50.0
+		_wide_fov = FOV_SIDEWAYS
+		_chase_fov = FOV_SIDEWAYS
+	fov = _chase_fov if chasing else _wide_fov
+
+
+## The chase's resting tilt for the screen's shape.
+func _base_pitch() -> float:
+	return CHASE_PITCH_UPRIGHT if _upright else CHASE_PITCH
+
+
+## The chase distances for the screen's shape: the narrower upright lens may stand farther back.
+func _chase_range() -> Vector2:
+	return Vector2(CHASE_NEAR_UPRIGHT, CHASE_FAR_UPRIGHT) if _upright else Vector2(CHASE_NEAR, CHASE_FAR)
 
 
 ## The overview of `on_hole`: the yaw that puts the cup at the far end, then the distance that
@@ -81,10 +107,11 @@ func frame(on_hole: MinigolfHole) -> void:
 	var height := (hole.lowest_level() + hole.highest_level()) * MinigolfHole.LEVEL / 2.0
 	_centre = Vector3(middle.x, height, middle.y)
 	_columns = tall_columns(hole)
-	_pitch = CHASE_PITCH
 	_focus = _centre
 	_fitted_for = Vector2.ZERO
 	_refit()
+	_pitch = _base_pitch()
+	fov = _wide_fov
 	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
 
 
@@ -121,7 +148,7 @@ func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
 	_focus = _ground_focus(ball, ball)
 	_goal_yaw = _unblocked_yaw(_focus, yaw_towards_track(hole, ball, _overview_yaw))
 	_yaw = _goal_yaw
-	_pitch = _clear_pitch(_focus, _yaw, CHASE_NEAR)
+	_pitch = _clear_pitch(_focus, _yaw, _chase_range().x)
 	_chase_distance = _fit_chase(_focus, _yaw)
 	_apply(_pose())
 
@@ -192,6 +219,8 @@ func _fit_overview(yaw: float) -> float:
 	var low := 4.0
 	var high := 120.0
 	var keep := transform
+	var keep_fov := fov
+	fov = _wide_fov
 	for i in 18:
 		var mid := (low + high) / 2.0
 		_apply(_overview_pose(yaw, mid))
@@ -209,6 +238,7 @@ func _fit_overview(yaw: float) -> float:
 		else:
 			low = mid
 	transform = keep
+	fov = keep_fov
 	return high
 
 
@@ -229,10 +259,10 @@ func _chase_pose_at(focus: Vector3, yaw: float, distance: float, pitch: float) -
 	return Transform3D(basis, target + basis.z * distance)
 
 
-## The lowest tilt from CHASE_PITCH up at which nothing tall stands between the camera and the
+## The lowest tilt from the chase's resting tilt up at which nothing tall stands between the camera and the
 ## ball.
 func _clear_pitch(focus: Vector3, yaw: float, distance: float) -> float:
-	var pitch := CHASE_PITCH
+	var pitch := _base_pitch()
 	while pitch < STEEPEST:
 		var eye := _chase_pose_at(focus, yaw, distance, pitch).origin
 		if not _blocked(eye, focus):
@@ -247,7 +277,7 @@ func _unblocked_yaw(focus: Vector3, yaw: float) -> float:
 		return yaw
 	for degrees in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 90.0, -90.0]:
 		var turned := yaw + deg_to_rad(degrees)
-		if _clear_pitch(focus, turned, CHASE_NEAR) <= CHASE_PITCH + 16.0:
+		if _clear_pitch(focus, turned, _chase_range().x) <= _base_pitch() + 16.0:
 			return turned
 	return yaw
 
@@ -306,8 +336,11 @@ func _fit_chase(focus: Vector3, yaw: float) -> float:
 	var forward := Vector2(-sin(yaw), -cos(yaw))
 	var cup_ahead := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward) > 0.5
 	var keep := transform
-	var low := CHASE_NEAR
-	var high := CHASE_FAR
+	var keep_fov := fov
+	fov = _chase_fov
+	var reach := _chase_range()
+	var low := reach.x
+	var high := reach.y
 	for i in 12:
 		var mid := (low + high) / 2.0
 		transform = _chase_pose(focus, yaw, mid)
@@ -316,22 +349,25 @@ func _fit_chase(focus: Vector3, yaw: float) -> float:
 		# Sideways the hint line sits closer to the ball's place.
 		if ball.y > size.y * (0.8 if size.x < size.y else 0.7):
 			ok = false
-		elif cup_ahead and (is_position_behind(cup) or unproject_position(cup).y < size.y * 0.2):
+		elif cup_ahead and (is_position_behind(cup) or unproject_position(cup).y < size.y * (0.17 if _upright else 0.2)):
 			ok = false
 		if ok:
 			high = mid
 		else:
 			low = mid
 	transform = keep
+	fov = keep_fov
 	return high
 
 
 func _pose() -> Transform3D:
 	var chase_pose := _chase_pose(_focus, _yaw, _chase_distance)
 	if _pull <= 0.001:
+		fov = _chase_fov
 		return chase_pose
 	var out := _overview_pose(_yaw, _fit_overview(_yaw))
 	var t := _pull * _pull * (3.0 - 2.0 * _pull)
+	fov = lerpf(_chase_fov, _wide_fov, t)
 	return Transform3D(chase_pose.basis.slerp(out.basis, t), chase_pose.origin.lerp(out.origin, t))
 
 
