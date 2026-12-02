@@ -570,6 +570,7 @@ func _chevrons(st: SurfaceTool, key: Vector2i, dir: String) -> void:
 ## sides.
 func _rails(st: SurfaceTool) -> void:
 	var low := hole.lowest_level() * MinigolfHole.LEVEL - 0.05
+	var heading := MinigolfCameraRig.tee_heading(hole)
 	var posts := []
 	for w in hole.walls:
 		if w.kind == "cliff":
@@ -593,10 +594,16 @@ func _rails(st: SurfaceTool) -> void:
 		else:
 			body = colours.wall
 			outer_colour = colours.wall
+		var curb := hole.is_behind_tee(w, heading)
+		if curb:
+			outer = half
 		var start := a - along * half
 		var end := b + along * half
 		var top_start: float = w.top
 		var top_end: float = w.top
+		if curb:
+			top_start = w.top - MinigolfHole.RAIL_HEIGHT + MinigolfHole.TEE_CURB_HEIGHT - 0.04
+			top_end = top_start
 		if w.kind == "rail":
 			var inside := -side * 0.01
 			var h0 := hole.height_at(a.x + along.x * 0.05 + inside.x, a.y + along.y * 0.05 + inside.y)
@@ -606,7 +613,7 @@ func _rails(st: SurfaceTool) -> void:
 				top_start = h0 + MinigolfHole.RAIL_HEIGHT
 				top_end = h1 + MinigolfHole.RAIL_HEIGHT
 		_beam(st, start, end, side, inner, outer, bottom, top_start + 0.04, top_end + 0.04, body, outer_colour, stripe)
-		if w.kind != "rail":
+		if w.kind != "rail" or curb:
 			continue
 		# A post caps each end without reaching past where the rail's end meets the ball.
 		var middle := (inner + outer) / 2.0

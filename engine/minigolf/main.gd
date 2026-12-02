@@ -6,6 +6,7 @@
 ## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
 ## (`--aim-pull=<0..1>` how far the camera pulls out for it, the game's own pull by default),
+## `--ball=<x>,<z>` and `--ball-from=<x>,<z>` place the resting ball (`_place_ball`),
 ## `--mode=stress` (the biggest hole, eight ghosts, every effect; prints the frame time),
 ## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
 extends Node3D
@@ -103,6 +104,7 @@ func _start_from(args: PackedStringArray) -> void:
 			if h:
 				mode = "stroll" if args.has("--stroll") else "course"
 				_play(h)
+				_place_ball(args)
 				if args.has("--hole-result"):
 					ui.show_hole_result(h.medals[0] - 40, 2, h.medals, true, false, true)
 				for a in args:
@@ -643,6 +645,29 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_aim_line() -> void:
 	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power,
 		LilloSettings.read("aim", true))
+
+
+## `--ball=<x>,<z>` puts the resting ball there (metres), the camera arriving from
+## `--ball-from=<x>,<z>` as it would in play: for screenshots of any moment of a hole.
+func _place_ball(args: PackedStringArray) -> void:
+	var at := Vector2.INF
+	var from := Vector2.INF
+	for arg in args:
+		if arg.begins_with("--ball="):
+			var parts := arg.trim_prefix("--ball=").split(",")
+			at = Vector2(float(parts[0]), float(parts[1]))
+		elif arg.begins_with("--ball-from="):
+			var parts := arg.trim_prefix("--ball-from=").split(",")
+			from = Vector2(float(parts[0]), float(parts[1]))
+	if at == Vector2.INF:
+		return
+	var ground := func(p: Vector2) -> Vector3:
+		var h := hole.height_at(p.x, p.y)
+		return Vector3(p.x, hole.height_at(hole.to_world(hole.cup).x, hole.to_world(hole.cup).z) if is_nan(h) else h, p.y) \
+			+ Vector3(0, MinigolfSim.RADIUS, 0)
+	camera.chase(hole, ground.call(from if from != Vector2.INF else at))
+	sim.position = ground.call(at)
+	_prev_ball = sim.position
 
 
 func _show_static_aim(angle: float, power: float) -> void:

@@ -92,11 +92,14 @@ cup framed below the clock when it is near. It follows the ball's x and z (never
 only while the ball rests and never during a drag; a drag pulls it a little out, a finger held
 still pulls it out to the whole hole. When something tall (the lighthouse) would stand between it
 and a resting ball it turns a little, and while the ball rolls behind one it tilts up to look
-over it. Upright it narrows its lens (44° across against the overview's 64°) and looks down
-more steeply (54°), so the course fills the tall screen with a sliver of sky: the ball always sits
-at 84 % of the height (the look ahead is fitted to it, so a short putt keeps the frame), the camera
-stands at a comfortable distance, farther if the cup needs it, and comes closer at the tee only so
-the rail behind drops past the bottom edge. The shot goes where the drawn line points on screen: the
+over it. Upright it narrows its lens (44° across) and looks down at 62°, and
+one rule frames it (`_fit_upright`): the ball sits at 84 % of the height (86 % with a rail just
+behind it, never above 70 %), the look point never leaves the track's bounds, and the distance is
+the closest at which the way ahead (the cup, or 8 m along a bend) and a view 3 m wide each side
+fit, nearer if that would look past the track or show the rail behind the ball as more than a
+thin edge, but never so near that the track's own sides touch the frame. The rail straight behind
+the tee is drawn as a low curb (the ball still meets the full rail), so the tee view starts
+clean. The shot goes where the drawn line points on screen: the
 drag is cast onto the ground at the ball, so the camera's tilt never bends it. Menus, cards and
 "Calm camera" use the still **overview** of the whole hole, its length up the screen when upright
 and across it sideways.

@@ -11,21 +11,35 @@ const CHASE_PITCH := 42.0
 ## Upright the screen is tall, so a lens as wide as the overview's would see sky above and the
 ## ground under the camera below: the chase narrows the lens and looks down more steeply, so the
 ## track fills the frame from a thin edge behind the ball to the cup and a sliver of sky.
-const CHASE_PITCH_UPRIGHT := 54.0
+const CHASE_PITCH_UPRIGHT := 62.0
 const CHASE_FOV_UPRIGHT := 44.0
 const OVERVIEW_FOV_UPRIGHT := 64.0
 const FOV_SIDEWAYS := 50.0
 ## Chase distance from its look point, metres: closest and farthest.
 const CHASE_NEAR := 7.5
 const CHASE_FAR := 13.0
-const CHASE_NEAR_UPRIGHT := 8.5
-## Upright, the closest the chase comes, while it drops a rail just behind the ball out of frame.
-const CHASE_CLOSEST_UPRIGHT := 4.5
-## How far behind the ball a rail counts as "just behind", metres.
-const RAIL_BEHIND := 2.5
-## Upright, where the resting ball sits down the screen (a share of its height): low enough that the
-## rail behind a tee is only a thin edge at the bottom, clear of the hint line.
+## Upright: the chase's closest distance, the margin kept at the frame's sides, how wide a view
+## the chase keeps at least each side of the ball, how far it looks for the track's edge (and how
+## much rail and grass it keeps beyond it), how far along a bend it frames the way ahead, and how
+## far past the track's bounds it may look (the islet reaches RIM beyond them, so this stays on it).
+const CHASE_CLOSEST_UPRIGHT := 4.0
+const SIDE_MARGIN := 0.04
+const SIDE_MIN := 3.0
+const SIDE_FLOOR := 2.2
+const SIDE_REACH := 4.5
+const RAIL_OUT_VIEW := 0.45
+const GOAL_AHEAD := 8.0
+const LOOK_SLACK := 2.5
+const RAIL_CLOSE := 2.5
+## How far a rail's foot reaches outwards from the track, and the share of the screen's height a
+## rail just behind the ball may take.
+const RAIL_FOOT := 0.3
+const RAIL_EDGE := 0.018
+## Upright, where the ball sits down the screen (shares of its height): where the chase puts it,
+## and the band it never leaves.
 const BALL_Y_UPRIGHT := 0.84
+const BALL_Y_HIGHEST := 0.70
+const BALL_Y_LOWEST := 0.86
 const CHASE_FAR_UPRIGHT := 24.0
 ## How far along the track ahead of the ball the camera looks, metres.
 const LOOK_AHEAD := 6.0
@@ -64,8 +78,12 @@ var _pitch := CHASE_PITCH
 var _chase_fov := CHASE_FOV_UPRIGHT
 var _wide_fov := OVERVIEW_FOV_UPRIGHT
 var _upright := true
+var _tee_heading := Vector2i(0, -1)
 ## Upright, how far ahead of the ball the chase looks, fitted with its distance.
 var _look := 3.0
+## The last fit (distance, look ahead, pitch) and the focus and yaw it was made for.
+var _fit := Vector3.ZERO
+var _fitted_at := Vector4.INF
 var _overview_pitch := OVERVIEW_PITCH
 ## [Vector2 centre, radius, height] of what could stand between the camera and the ball.
 var _columns: Array = []
@@ -99,7 +117,7 @@ func _base_pitch() -> float:
 
 ## The chase distances for the screen's shape: the narrower upright lens may stand farther back.
 func _chase_range() -> Vector2:
-	return Vector2(CHASE_NEAR_UPRIGHT, CHASE_FAR_UPRIGHT) if _upright else Vector2(CHASE_NEAR, CHASE_FAR)
+	return Vector2(CHASE_CLOSEST_UPRIGHT, CHASE_FAR_UPRIGHT) if _upright else Vector2(CHASE_NEAR, CHASE_FAR)
 
 
 ## The overview of `on_hole`: the yaw that puts the cup at the far end, then the distance that
@@ -111,6 +129,7 @@ func frame(on_hole: MinigolfHole) -> void:
 	_pull_goal = 0.0
 	_held_pull = 0.0
 	_overview_yaw = overview_yaw(hole)
+	_tee_heading = tee_heading(hole)
 	var bounds := hole.bounds()
 	var middle := bounds.get_center()
 	var height := (hole.lowest_level() + hole.highest_level()) * MinigolfHole.LEVEL / 2.0
@@ -158,9 +177,11 @@ func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
 	_goal_yaw = _unblocked_yaw(_focus, yaw_towards_track(hole, ball, _overview_yaw))
 	_yaw = _goal_yaw
 	_pitch = _clear_pitch(_focus, _yaw, _chase_range().x)
+	_fitted_at = Vector4.INF
 	var fit := _fit_chase(_focus, _yaw)
 	_chase_distance = fit.x
 	_look = fit.y
+	_pitch = fit.z
 	_apply(_pose())
 
 
@@ -343,9 +364,21 @@ func _ahead(focus: Vector3, yaw: float) -> float:
 ## the lower part of the screen and the cup, if ahead and near enough, below the clock. Upright the
 ## look ahead is fitted at each distance so the ball always sits at BALL_Y_UPRIGHT, however short
 ## the putt left; sideways it is `_ahead`.
-func _fit_chase(focus: Vector3, yaw: float) -> Vector2:
+func _fit_chase(focus: Vector3, yaw: float) -> Vector3:
+	# The fit is a search: done again only once the ball or the view has moved a little.
+	var key := Vector4(focus.x, focus.y, focus.z, yaw)
+	if _fitted_at != Vector4.INF and (key - _fitted_at).length() < 0.03:
+		return _fit
+	_fitted_at = key
 	if _upright:
-		return _fit_upright(focus, yaw)
+		_fit = _fit_upright(focus, yaw)
+	else:
+		var sideways := _fit_sideways(focus, yaw)
+		_fit = Vector3(sideways.x, sideways.y, _clear_pitch(focus, yaw, _chase_distance))
+	return _fit
+
+
+func _fit_sideways(focus: Vector3, yaw: float) -> Vector2:
 	var size := get_viewport().get_visible_rect().size
 	var cup := hole.to_world(hole.cup)
 	var forward := Vector2(-sin(yaw), -cos(yaw))
@@ -374,79 +407,158 @@ func _fit_chase(focus: Vector3, yaw: float) -> Vector2:
 	return Vector2(high, _look)
 
 
-## Upright: the ball pinned at BALL_Y_UPRIGHT; the distance the comfortable one, farther if the cup
-## ahead needs it to clear the clock, but closer while a rail stands just behind the ball (at the
-## tee) so the rail drops past the bottom edge instead of lying across it as a band.
-func _fit_upright(focus: Vector3, yaw: float) -> Vector2:
+## Upright, one rule frames the chase. The look ahead puts the ball at BALL_Y_UPRIGHT (lower with a
+## rail just behind it) but never looks past the track's bounds, and keeps the ball no higher than
+## BALL_Y_HIGHEST. The distance is the closest at which the way ahead (the cup, or the point
+## GOAL_AHEAD metres along a bend) and a view at least SIDE_MIN wide each side of the ball fit with
+## margins; nearer if standing back that far would look past the track's bounds or show a rail
+## behind the ball as more than a thin edge, but never so near that the track's own sides (or a
+## view SIDE_FLOOR wide each side) touch the frame.
+func _fit_upright(focus: Vector3, yaw: float) -> Vector3:
+	var keep_pitch := _pitch
+	_pitch = _clear_pitch(focus, yaw, _chase_distance)
 	var size := get_viewport().get_visible_rect().size
-	var cup := hole.to_world(hole.cup)
 	var forward := Vector2(-sin(yaw), -cos(yaw))
-	var cup_ahead := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward) > 0.5
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var keep := transform
 	var keep_fov := fov
 	var keep_look := _look
 	fov = _chase_fov
-	var ball_y := size.y * BALL_Y_UPRIGHT
-	var fits := func(distance: float, test: Callable) -> bool:
-		_look = _look_for(focus, yaw, distance, ball_y)
+	var goal_at: Variant = track_point(hole, focus, GOAL_AHEAD)
+	var goal := Vector3.ZERO
+	var goal_ahead := false
+	if goal_at != null:
+		var g: Vector2 = goal_at
+		goal = Vector3(g.x, focus.y, g.y)
+		goal_ahead = (g - Vector2(focus.x, focus.z)).dot(forward) > 0.5
+	# The track's own edges level with the ball (when within reach), and a wider comfortable view.
+	var edges: Array[Vector3] = []
+	var comfort: Array[Vector3] = []
+	for sign in [-1.0, 1.0]:
+		var side := _track_side(focus, right * sign)
+		var lift := Vector3(0, MinigolfHole.RAIL_HEIGHT, 0)
+		# Never closer than a view SIDE_FLOOR wide each side: a close camera warps the scenery.
+		edges.append(focus + right * sign * (side if side > 0.0 else SIDE_FLOOR) + lift)
+		if side > 0.0 and side < SIDE_FLOOR:
+			edges[edges.size() - 1] = focus + right * sign * SIDE_FLOOR + lift
+		comfort.append(focus + right * sign * maxf(SIDE_MIN, side) + lift)
+	var reach := _look_reach(focus, forward)
+	# A full rail just behind the ball sits a little lower, mostly past the bottom edge.
+	var rail: Variant = _rail_close_behind(focus, forward)
+	var ball_y := BALL_Y_LOWEST if rail != null else BALL_Y_UPRIGHT
+	var shows := func(distance: float, points: Array[Vector3]) -> bool:
+		_look = _framed_look(focus, yaw, distance, size.y, reach, ball_y)
 		transform = _chase_pose(focus, yaw, distance)
-		return test.call()
-	var cup_clear := func() -> bool:
-		return not cup_ahead or (not is_position_behind(cup) and unproject_position(cup).y >= size.y * 0.17)
+		for p in points:
+			if is_position_behind(p):
+				return false
+			var x := unproject_position(p).x
+			if x < size.x * SIDE_MARGIN or x > size.x * (1.0 - SIDE_MARGIN):
+				return false
+		if goal_ahead:
+			if is_position_behind(goal):
+				return false
+			var at := unproject_position(goal)
+			if at.y < size.y * 0.17 or at.x < size.x * SIDE_MARGIN or at.x > size.x * (1.0 - SIDE_MARGIN):
+				return false
+		return true
+	# Too far back, the ball would only stay low enough by looking past the track's bounds.
+	var in_bounds := func(distance: float) -> bool:
+		return _look_for(focus, yaw, distance, size.y * BALL_Y_HIGHEST) <= reach
+	var closest := _search(func(d: float) -> bool: return shows.call(d, edges), true)
+	var comfortable := _search(func(d: float) -> bool: return shows.call(d, comfort), true)
+	var farthest := _search(in_bounds, false)
+	if rail != null:
+		# Nearer, the rail behind the ball drops past the bottom edge: no farther than a thin edge.
+		var edge: Vector2 = rail
+		var top := Vector3(edge.x, focus.y + MinigolfHole.RAIL_HEIGHT, edge.y) \
+			+ Vector3(forward.x, 0, forward.y) * MinigolfHole.RAIL_HALF * 2.0
+		var foot := Vector3(edge.x, focus.y, edge.y) - Vector3(forward.x, 0, forward.y) * MinigolfCameraRig.RAIL_FOOT
+		var thin := func(distance: float) -> bool:
+			_look = _framed_look(focus, yaw, distance, size.y, reach, ball_y)
+			transform = _chase_pose(focus, yaw, distance)
+			var ys := []
+			for q in [top, foot]:
+				ys.append(2.0 if is_position_behind(q) else unproject_position(q).y / size.y)
+			return minf(1.0, maxf(ys[0], ys[1])) - minf(1.0, minf(ys[0], ys[1])) <= RAIL_EDGE
+		farthest = minf(farthest, _search(thin, false))
+	var high := maxf(closest, minf(comfortable, farthest))
+	var look := _framed_look(focus, yaw, high, size.y, reach, ball_y)
+	var pitch := _pitch
+	transform = keep
+	fov = keep_fov
+	_look = keep_look
+	_pitch = keep_pitch
+	return Vector3(high, look, pitch)
+
+
+## The chase distance at the edge of `holds` between the closest and the farthest: the smallest
+## that holds when `from_near` (it holds from there on), else the largest.
+func _search(holds: Callable, from_near: bool) -> float:
 	var low := CHASE_CLOSEST_UPRIGHT
 	var high := CHASE_FAR_UPRIGHT
 	for i in 12:
 		var mid := (low + high) / 2.0
-		if fits.call(mid, cup_clear):
+		if holds.call(mid) == from_near:
 			high = mid
 		else:
 			low = mid
-	var distance := maxf(high, CHASE_NEAR_UPRIGHT)
-	var rail: Variant = _rail_behind(focus, forward)
-	if rail != null:
-		var edge: Vector3 = rail
-		var rail_out := func() -> bool:
-			return is_position_behind(edge) or unproject_position(edge).y >= size.y * 0.975
-		# Here the rail wins over the cup: the path ahead fills the top of the frame instead.
-		low = CHASE_CLOSEST_UPRIGHT
-		high = CHASE_NEAR_UPRIGHT
-		if fits.call(low, rail_out):
-			for i in 12:
-				var mid := (low + high) / 2.0
-				if fits.call(mid, rail_out):
-					low = mid
-				else:
-					high = mid
-			distance = low
-	var look := _look_for(focus, yaw, distance, ball_y)
-	transform = keep
-	fov = keep_fov
-	_look = keep_look
-	return Vector2(distance, look)
+	return high if from_near else low
 
 
-## The top of the inner face of the rail straight behind `focus` (against `forward`), if it is
-## within RAIL_BEHIND metres; else null.
-func _rail_behind(focus: Vector3, forward: Vector2) -> Variant:
-	var p := Vector2(focus.x, focus.z)
-	var step := 0.05
+## The look ahead at `distance`: the one that puts the ball at `ball_y`, pulled back to `reach`
+## so the camera never looks past the track's bounds, but never so far back that the ball rises above
+## BALL_Y_HIGHEST.
+func _framed_look(focus: Vector3, yaw: float, distance: float, height: float, reach: float, ball_y: float) -> float:
+	var look := minf(_look_for(focus, yaw, distance, height * ball_y), reach)
+	return maxf(look, _look_for(focus, yaw, distance, height * BALL_Y_HIGHEST))
+
+
+## How far from `focus` the track runs along `direction` (with the rail and a strip of grass beyond
+## it), up to SIDE_REACH; 0 when it runs on past that.
+func _track_side(focus: Vector3, direction: Vector3) -> float:
 	var walked := 0.0
-	while walked < RAIL_BEHIND:
-		var next := p - forward * step
+	while walked < SIDE_REACH:
+		var p := focus + direction * (walked + 0.1)
+		if not hole.cells.has(Vector2i(floori(p.x / MinigolfHole.CELL), floori(p.z / MinigolfHole.CELL))):
+			return walked + 0.1 + RAIL_OUT_VIEW
+		walked += 0.1
+	return 0.0
+
+
+## Where the track ends behind `focus` at a full rail (not the tee's low curb) within RAIL_CLOSE
+## metres, or null.
+func _rail_close_behind(focus: Vector3, forward: Vector2) -> Variant:
+	var p := Vector2(focus.x, focus.z)
+	var walked := 0.0
+	while walked < RAIL_CLOSE:
+		var next := p - forward * 0.1
 		if not hole.cells.has(Vector2i(floori(next.x / MinigolfHole.CELL), floori(next.y / MinigolfHole.CELL))):
-			# The rail's inner face stands two half-widths in from the track's edge.
-			var face := p + forward * MinigolfHole.RAIL_HALF * 2.0
-			return Vector3(face.x, focus.y + MinigolfHole.RAIL_HEIGHT, face.y)
+			for w in hole.walls:
+				if w.kind == "rail" and not hole.is_behind_tee(w, _tee_heading) \
+						and Geometry2D.get_closest_point_to_segment(p, w.a, w.b).distance_to(p) < 0.35:
+					return p
+			return null
 		p = next
-		walked += step
+		walked += 0.1
 	return null
+
+
+## How far ahead of `focus` the camera may look before its look point leaves the track's bounds.
+func _look_reach(focus: Vector3, forward: Vector2) -> float:
+	var bounds := hole.bounds().grow(LOOK_SLACK)
+	var p := Vector2(focus.x, focus.z)
+	var reach := 0.0
+	while reach < 14.0 and bounds.has_point(p + forward * (reach + 0.1)):
+		reach += 0.1
+	return reach
 
 
 ## Upright, the look ahead at `distance` that puts the ball at screen height `y`.
 func _look_for(focus: Vector3, yaw: float, distance: float, y: float) -> float:
 	var low := -2.0
 	var high := 14.0
-	for i in 14:
+	for i in 11:
 		_look = (low + high) / 2.0
 		transform = _chase_pose(focus, yaw, distance)
 		if unproject_position(focus).y < y:
@@ -492,8 +604,8 @@ func follow(ball: Vector3, delta: float, aiming := false, resting := false, look
 		_goal_yaw = _unblocked_yaw(goal, yaw_towards_track(hole, ball, _goal_yaw))
 	if not aiming and not looking:
 		_yaw = lerp_angle(_yaw, _goal_yaw, clampf(delta * TURN_RATE, 0.0, 1.0))
-	_pitch = lerpf(_pitch, _clear_pitch(_focus, _yaw, _chase_distance), clampf(delta * 3.0, 0.0, 1.0))
 	var fit := _fit_chase(_focus, _yaw)
+	_pitch = lerpf(_pitch, fit.z, clampf(delta * 3.0, 0.0, 1.0))
 	_chase_distance = lerpf(_chase_distance, fit.x, clampf(delta * 2.0, 0.0, 1.0))
 	_look = lerpf(_look, fit.y, clampf(delta * 2.0, 0.0, 1.0))
 	_apply(_pose())
@@ -508,10 +620,35 @@ static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: flo
 	var here := Vector2(ball.x, ball.z)
 	if here.distance_to(Vector2(cup.x, cup.z)) < HOLD_NEAR_CUP:
 		return current
+	var aim: Variant = track_point(on_hole, ball, LOOK_AHEAD)
+	if aim == null:
+		return current
+	var d: Vector2 = aim - here
+	if d.length() < 0.3:
+		return current
+	return atan2(-d.x, -d.y)
+
+
+## The axis the chase looks along from the tee, as a grid step.
+static func tee_heading(on_hole: MinigolfHole) -> Vector2i:
+	var tee := on_hole.to_world(on_hole.tee)
+	var yaw := yaw_towards_track(on_hole, tee, overview_yaw(on_hole))
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	if absf(forward.x) > absf(forward.y):
+		return Vector2i(signi(roundi(signf(forward.x))), 0)
+	return Vector2i(0, signi(roundi(signf(forward.y))))
+
+
+## The point `metres` along the way from `ball` to the cup (straight at it when it is in plain sight
+## along the track; the cup itself when nearer than that), on the ground; null off the track or with
+## no way there.
+static func track_point(on_hole: MinigolfHole, ball: Vector3, metres: float) -> Variant:
+	var cup := on_hole.to_world(on_hole.cup)
+	var here := Vector2(ball.x, ball.z)
 	var start := Vector2i(floori(ball.x / MinigolfHole.CELL), floori(ball.z / MinigolfHole.CELL))
 	var goal := Vector2i(floori(on_hole.cup.x), floori(on_hole.cup.y))
 	if not on_hole.cells.has(start):
-		return current
+		return null
 	# A cup in plain sight along the track: look straight at it.
 	var cup_at := Vector2(cup.x, cup.z)
 	var straight := true
@@ -533,8 +670,7 @@ static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: flo
 			straight = false
 			break
 	if straight:
-		var to_cup := cup_at - here
-		return atan2(-to_cup.x, -to_cup.y)
+		return here.lerp(cup_at, minf(1.0, metres / maxf(0.001, here.distance_to(cup_at))))
 	var came := {start: start}
 	var queue := [start]
 	while not queue.is_empty() and not came.has(goal):
@@ -545,26 +681,21 @@ static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: flo
 					came[next] = at
 					queue.append(next)
 	if not came.has(goal):
-		return current
+		return null
 	var cells := [goal]
 	while cells[0] != start:
 		cells.push_front(came[cells[0]])
 	var points := [here]
 	for i in range(1, cells.size() - 1):
 		points.append((Vector2(cells[i]) + Vector2(0.5, 0.5)) * MinigolfHole.CELL)
-	points.append(Vector2(cup.x, cup.z))
-	var left := LOOK_AHEAD
-	var aim: Vector2 = points[points.size() - 1]
+	points.append(cup_at)
+	var left := metres
 	for i in points.size() - 1:
 		var seg: float = points[i].distance_to(points[i + 1])
 		if seg >= left:
-			aim = points[i].lerp(points[i + 1], left / seg)
-			break
+			return points[i].lerp(points[i + 1], left / seg)
 		left -= seg
-	var d := aim - here
-	if d.length() < 0.3:
-		return current
-	return atan2(-d.x, -d.y)
+	return points[points.size() - 1]
 
 
 ## The world angle (degrees, 0 along +x, 90 along +z) that a direction on screen points to from

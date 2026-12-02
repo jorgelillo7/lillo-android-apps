@@ -12,6 +12,10 @@ const LEVEL := 0.5
 const RAIL_HEIGHT := 0.25
 const RAIL_HALF := 0.08
 const WALL_HEIGHT := 0.4
+## The rail straight behind the tee is drawn as a low curb this high (the ball still meets the full
+## rail): from behind the tee the chase camera looks over it, and a full rail would lie across the
+## bottom of the screen.
+const TEE_CURB_HEIGHT := 0.07
 const DIRS := {"N": Vector2i(0, -1), "E": Vector2i(1, 0), "S": Vector2i(0, 1), "W": Vector2i(-1, 0)}
 const BOOSTS := {"^": "N", ">": "E", "v": "S", "<": "W"}
 const SURFACES := {"g": "grass", "s": "sand", "i": "ice"}
@@ -147,6 +151,23 @@ func highest_level() -> int:
 
 
 ## The track's extent in metres: Rect2(x, z, width, depth).
+## True for the rail straight behind the tee: on the tee cell's edge opposite `heading`, the way
+## play leaves the tee (the chase camera's view from the tee, `MinigolfCameraRig.tee_heading`).
+func is_behind_tee(wall: Dictionary, heading: Vector2i) -> bool:
+	if wall.kind != "rail":
+		return false
+	var dir := ""
+	for d in DIRS:
+		if DIRS[d] == -heading:
+			dir = d
+	if wall.dir != dir:
+		return false
+	var towards := (cup - tee).sign() * 0.001
+	var cell := Vector2(floorf(tee.x + towards.x), floorf(tee.y + towards.y))
+	var edge := (cell + Vector2(0.5, 0.5) + Vector2(DIRS[dir]) * 0.5) * CELL
+	return Geometry2D.get_closest_point_to_segment(edge, wall.a, wall.b).distance_to(edge) < 0.3
+
+
 func bounds() -> Rect2:
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)

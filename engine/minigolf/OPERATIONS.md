@@ -8,6 +8,7 @@ engine/minigolf/tools/smoke_test.sh                         # release APK played
 scripts/godot.sh --path engine/minigolf                     # open in the editor
 scripts/godot.sh --path engine/minigolf --print-fps --disable-vsync -- --mode=stress   # performance test: the biggest hole, eight ghosts, the reference shots; prints the frame time every 120 frames
 scripts/godot.sh --headless --path engine/minigolf --script res://tools/solve.gd -- all   # reference runs and medal times (or one hole id)
+scripts/godot.sh --headless --path engine/minigolf --script res://tools/frame_points.gd     # ball places at tee, midway and a short putt for every hole (shots with --ball=x,z --ball-from=x,z)
 .venv/bin/python engine/minigolf/tools/generate_sounds.py   # regenerate effects and music
 .venv/bin/python engine/minigolf/tools/generate_icon.py     # regenerate the launcher icons
 .venv/bin/python scripts/engine_icon_preview.py engine/minigolf /tmp/icon.png  # check them

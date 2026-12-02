@@ -108,12 +108,11 @@ all, never cut at the frame's edge.
 - **WHEN** the ball rests before a bend **THEN** the camera looks down the leg it is on, and after the bend down the next
 - **WHEN** a drag is held while the ball's way turns **THEN** the camera does not turn until it ends
 - **WHEN** the ball rests just past the lighthouse **THEN** the camera turns or tilts so the tower does not hide it
-- **WHEN** the ball rests at the tee upright, on a straight hole, a bend, a jump, the lighthouse or ice **THEN** the ball sits in the lower third, the rail behind the tee at most a thin edge at the bottom and the sky at most a sliver at the top
-- **WHEN** the ball rests a short putt from the cup upright **THEN** it stays in the lower third with the cup above it, and the camera keeps its distance
+- **WHEN** the ball rests on any of the 18 holes upright, at the tee, halfway or a short putt from the cup **THEN** the ball sits between 70 and 86 % down the screen, the camera looks no farther than the islet, the rail behind the ball is at most a thin edge (a low curb behind the tee), the track's sides stay inside the frame, the way ahead shows below the clock and open sky is at most a sliver
 - *Verifies:* `test_the_shot_follows_the_line_drawn_on_screen`, `test_dragging_down_shoots_up_the_track_towards_the_cup`,
   `test_the_chase_frames_the_cup_ahead_on_a_short_hole`, `test_on_a_bend_the_chase_looks_down_the_leg_the_ball_is_on`,
   `test_the_camera_never_turns_during_a_drag`, `test_the_chase_sees_the_ball_past_the_lighthouse`,
-  `test_upright_the_chase_fills_the_frame_with_the_course`, `test_upright_a_short_putt_keeps_the_frame`
+  `test_upright_the_chase_frames_every_hole_at_the_tee_midway_and_by_the_cup`
 
 #### Scenario: the still view
 - **WHEN** any Sierra hole is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
