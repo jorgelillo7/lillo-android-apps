@@ -47,6 +47,30 @@ static func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3
 	tri(st, a, d, c, colour)
 
 
+## A quad a-b-c-d like `quad`, each corner its own colour (a soft gradient across it).
+static func quad4(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color,
+		cd: Color) -> void:
+	for v in [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]]:
+		st.set_color(v[1])
+		st.add_vertex(v[0])
+
+
+## A quad facing the side `facing` points to, whichever way its corners were listed.
+static func face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color, facing: Vector3) -> void:
+	if (b - a).cross(c - a).dot(facing) > 0.0:
+		quad(st, a, d, c, b, colour)
+	else:
+		quad(st, a, b, c, d, colour)
+
+
+## A triangle facing the side `facing` points to, whichever way its corners were listed.
+static func tri_facing(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, colour: Color, facing: Vector3) -> void:
+	if (b - a).cross(c - a).dot(facing) < 0.0:
+		tri(st, a, c, b, colour)
+	else:
+		tri(st, a, b, c, colour)
+
+
 static func box(st: SurfaceTool, xf: Transform3D, size: Vector3, colour: Color, top_colour := Color(0, 0, 0, 0)) -> void:
 	var h := size / 2.0
 	var p := func(x: float, y: float, z: float) -> Vector3: return xf * Vector3(x * h.x, y * h.y, z * h.z)

@@ -22,3 +22,13 @@ func test_surfaces_and_the_ball_stand_out_from_the_fairway() -> void:
 		for i in MinigolfPalette.BALLS.size():
 			assert_gt(LilloColours.worst_difference(c.fairway, MinigolfPalette.BALLS[i]), MinigolfPalette.MIN_DIFFERENCE,
 				"ball colour %d in %s" % [i, look])
+
+
+func test_rails_stand_out_from_the_grass_round_the_track() -> void:
+	for look in MinigolfPalette.NAMES:
+		var c := MinigolfPalette.named(look)
+		for ground in ["fairway", "fairway_edge", "grass"]:
+			assert_gt(LilloColours.worst_difference(c.rail, c[ground]), MinigolfPalette.MIN_DIFFERENCE,
+				"rail against %s in %s" % [ground, look])
+			assert_gt(LilloColours.worst_difference(c.rail_side, c[ground]), MinigolfPalette.MIN_DIFFERENCE,
+				"rail side against %s in %s" % [ground, look])

@@ -7,10 +7,10 @@ class_name MinigolfCameraRig
 extends Camera3D
 
 const OVERVIEW_PITCH := 52.0
-const CHASE_PITCH := 40.0
+const CHASE_PITCH := 42.0
 ## Chase distance from its look point, metres: closest and farthest.
-const CHASE_NEAR := 5.5
-const CHASE_FAR := 11.0
+const CHASE_NEAR := 7.5
+const CHASE_FAR := 13.0
 ## How far along the track ahead of the ball the camera looks, metres.
 const LOOK_AHEAD := 6.0
 ## Near the cup the chase stops turning, so it never flips as the ball rolls past.
@@ -169,7 +169,7 @@ func _ahead(focus: Vector3, yaw: float) -> float:
 	var forward := Vector2(-sin(yaw), -cos(yaw))
 	var cup := hole.to_world(hole.cup)
 	var along := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward)
-	return clampf(along * 0.5, 0.8, 3.5)
+	return clampf(along * 0.55, 1.5, 5.0)
 
 
 ## The closest chase distance that keeps the ball in the lower part of the screen and the cup, if

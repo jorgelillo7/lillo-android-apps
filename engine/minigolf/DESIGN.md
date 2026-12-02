@@ -13,7 +13,9 @@ Every colour is in `game/palette.gd`, in two looks (Settings → Look):
 | Sky top / horizon | `#8FD3F4` / `#FDE9C9` | `#3B2F63` / `#F7A27A` |
 | Fairway / mown stripe | `#7ED67A` / `#6CC96A` | `#4FA98A` / `#449A7E` |
 | Islet grass / chalk band / coral underside | `#58B368` / `#F6E7C8` / `#E88F7A` | `#3C8C73` / `#D9B9A6` / `#A0527A` |
-| Rail body | `#FFF8EC` | `#F3E3D3` |
+| Rail body / its outer side | `#FFF8EC` / `#E6D6C4` | `#F3E3D3` / `#DCC6BA` |
+| Fairway's soft edge by a rail / islet's grass lip | `#5DB862` / `#6FC77A` | `#3D8F74` / `#4A9F82` |
+| Waterfall foam | `#E9FAFF` | `#FFE3D8` |
 | Course stripe: Meadow / Coast / Sierra | `#22B8A7` / `#FF6F59` / `#8B6FE8` | same |
 | Sand / ice / boost | `#FBE7B5` / `#CFEFFF` / `#FFD23F` | toned |
 | Ink (text, outlines) | `#2B2540` | `#1C1830` |
@@ -27,12 +29,19 @@ told by the rail's stripe; surfaces and every ball colour are checked against th
 Everything is built from the hole's data at run time (`view/world.gd`), flat-shaded with vertex
 colours, so a hole is three meshes plus its movers:
 
-- **Islets**: the track's footprint grown 1.3 m and rounded, cut where the track is open to the
-  sea (a boardwalk, a jump), each a grass top, a chalk band and a coral underside tapering to a
-  wobbly point. A prop standing beyond the rim gets its own small islet.
-- **Track**: cells at their heights, mown stripes by row, sand, ice, boost strips with chevrons,
-  cliff faces where a level drops.
-- **Rails**: white rounded rails with the course's stripe; interior walls in sandstone.
+- **Islets**: the track's footprint grown 2.3 m, rounded and given a pebble's wobbly rim, cut
+  where the track is open to the sea (a boardwalk, a jump) but always solid under every cell: a
+  grass top with a rounded lip, a chalk band, and an underside of faceted coral cones on a loose
+  grid, short at the rim and long in the middle, so any outline tapers like a pebble. One or two
+  waterfalls fall from a pool on the rim into the clouds (`view/water.gdshader`, still with
+  "Calm camera"). A prop standing beyond the rim gets its own small islet.
+- **Track**: cells at their heights in half-metre tiles, mown bands a metre wide, the grass
+  darkening softly towards a rail; sand, ice, boost strips with chevrons, cliff faces where a level
+  drops. The tee is a mat in the course's colour.
+- **Rails**: chunky bevelled beams. The face towards the play is exactly where the ball bounces;
+  the body grows 0.3 m outwards off the track, darker on its outer side, with the course's stripe
+  along the top and a post capping every end. Along a ramp a rail follows the slope. Interior
+  walls, in sandstone, keep the size the ball meets on both sides.
 - **Obstacles**: bumpers as striped fairground drums, the turning bar of the windmill hole, the
   sliding gate; the lighthouse is a round obstacle in Coast 5.
 - **Landmarks and props** (`_prop`): whitewashed windmill, striped lighthouse, bandstand, beach
