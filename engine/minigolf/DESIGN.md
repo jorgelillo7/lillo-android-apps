@@ -79,7 +79,8 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
 
 The shared `LilloTheme` (Luckiest Guy titles, Fredoka for reading, buttons with a lip). The menu
 stands over the day's first hole; the clock sits on a flag-shaped plate at the top, the biggest
-thing on screen, never over the ball. Results, the table, pass and play and settings are cream
+thing on screen, never over the ball; the HUD grows up to 1.3 times on a tall phone
+(`MinigolfUi.hud_scale`) and the plate beats with red digits while a medal is slipping. Results, the table, pass and play and settings are cream
 cards with an ink border. Avatars (`view/avatar.gd`) are drawn caricature types: the grandma with
 her bun, the lifeguard's visor, the waiter's moustache, the cyclist's cap…
 

@@ -71,11 +71,14 @@ Tables older than yesterday are tidied away.
 Every time SHALL read in the player's language with its unit, a decimal comma in Spanish ("1,8 s")
 and a point in English ("1.8 s"), on the clock, the cards, the day's table and the shared message.
 The clock SHALL sit inside its plate in dark ink, readable on it, and turn red only while a medal
-is about to be lost.
+is about to be lost, beating while it does. The HUD (clock, plate, hole name, strokes) SHALL grow
+with a tall screen, stay inside the safe area and keep the hole's name clear of the back button.
 
 #### Scenario: reading a time
 - **WHEN** a time is shown in Spanish or English **THEN** it has the language's decimal mark and "s"
 - **WHEN** the clock shows any time in either look **THEN** its digits stay inside the plate and read at 4.5:1 or more
 - **WHEN** the clock nears the best medal still in reach **THEN** it warns; otherwise it does not
+- **WHEN** the game is drawn on a small or a store-size phone upright, or a tablet either way **THEN** the plate sits in the safe area clear of the back button, its digits inside it, the longest hole name in either language clear of the back button, and a tall phone's clock is bigger
 - *Verifies:* `test_times_read_with_a_comma_in_spanish_and_a_point_in_english`, `test_the_clock_digits_sit_inside_their_plate`,
-  `test_the_clock_reads_against_its_plate`, `test_the_clock_warns_only_as_a_medal_is_about_to_slip`
+  `test_the_clock_reads_against_its_plate`, `test_the_clock_warns_only_as_a_medal_is_about_to_slip`,
+  `test_the_hud_scales_with_the_screen_and_stays_in_the_safe_area`

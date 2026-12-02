@@ -24,6 +24,13 @@ signal turn_started
 
 const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 const CLOCK_SIZE := 50
+## HUD sizes at scale 1, scaled together by `hud_scale`.
+const HOLE_SIZE := 32
+const STROKES_SIZE := 27
+const HINT_SIZE := 28
+const BACK_SIZE := 60.0
+## Room kept between the back button and the HUD's text.
+const BACK_GAP := 12.0
 ## The clock plate's padding above and below its digits, in shares of the font size.
 const CLOCK_TOP := 0.3
 const CLOCK_BOTTOM := 0.08
@@ -41,6 +48,10 @@ var hole_label: Label
 var strokes_label: Label
 var hint_label: Label
 var hud_back: LilloIconButton
+var clock_plate_node: PanelContainer
+var hud_top: VBoxContainer
+## The HUD's current scale (`hud_scale` of the canvas).
+var hud_factor := 1.0
 var countdown_label: Label
 var level_map: LilloLevelMap
 var map_course := 0
@@ -76,6 +87,7 @@ func _ready() -> void:
 	_toast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(_toast_layer)
 	_build_hud()
+	get_viewport().size_changed.connect(_fit_hud)
 
 
 ## Shows screen `name` (built by `make` the first time or always when `rebuild`), hiding the rest.
@@ -285,29 +297,24 @@ func _build_hud() -> void:
 	var hud := Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := VBoxContainer.new()
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 0)
-	hud.add_child(top)
-	var plate := clock_plate(colours)
-	clock_label = plate.get_child(0)
-	top.add_child(plate)
-	hole_label = _label("", 32, Color.WHITE)
-	hole_label.add_theme_constant_override("outline_size", 14)
-	top.add_child(hole_label)
-	strokes_label = _label("", 27, Color.WHITE)
-	strokes_label.add_theme_constant_override("outline_size", 12)
-	top.add_child(strokes_label)
-	hud_back = LilloIconButton.new("back", colours.ink, Color.WHITE, 60.0)
+	hud_top = VBoxContainer.new()
+	hud_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hud_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hud_top)
+	clock_plate_node = clock_plate(colours)
+	clock_label = clock_plate_node.get_child(0)
+	hud_top.add_child(clock_plate_node)
+	hole_label = _label("", HOLE_SIZE, Color.WHITE)
+	hud_top.add_child(hole_label)
+	strokes_label = _label("", STROKES_SIZE, Color.WHITE)
+	hud_top.add_child(strokes_label)
+	hud_back = LilloIconButton.new("back", colours.ink, Color.WHITE, BACK_SIZE)
 	hud_back.pressed.connect(func() -> void: menu_picked.emit())
 	hud.add_child(hud_back)
-	hint_label = _label("", 28, Color.WHITE)
-	hint_label.add_theme_constant_override("outline_size", 10)
+	hint_label = _label("", HINT_SIZE, Color.WHITE)
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hint_label.offset_top = -120
 	hud.add_child(hint_label)
 	countdown_label = _label("", 140, Color.WHITE)
 	countdown_label.add_theme_constant_override("outline_size", 28)
@@ -316,10 +323,56 @@ func _build_hud() -> void:
 	countdown_label.grow_vertical = Control.GROW_DIRECTION_BOTH
 	hud.add_child(countdown_label)
 	_set_screen("hud", hud)
+	_fit_hud()
+
+
+## How much bigger than its base size the HUD is drawn on a canvas of `canvas` (the stretched
+## viewport, 720 on its short side): a tall phone has room above the hole for a bigger clock, a
+## tablet upright a little, a screen held sideways none.
+static func hud_scale(canvas: Vector2) -> float:
+	if canvas.x >= canvas.y:
+		return 1.0
+	return clampf(1.0 + (canvas.y / canvas.x - 1.4) * 0.5, 1.0, 1.3)
+
+
+## Sizes the HUD for the canvas as it is now: the clock's plate, the hole's name (smaller still
+## when a long one would reach the back button), the strokes and the hint.
+func _fit_hud() -> void:
+	var canvas := get_viewport().get_visible_rect().size
+	hud_factor = hud_scale(canvas)
+	var f := hud_factor
+	_size_plate(clock_plate_node, f)
+	hud_top.add_theme_constant_override("separation", roundi(4 * f))
+	hole_label.add_theme_font_size_override("font_size", roundi(HOLE_SIZE * f))
+	hole_label.add_theme_constant_override("outline_size", roundi(14 * f))
+	strokes_label.add_theme_font_size_override("font_size", roundi(STROKES_SIZE * f))
+	strokes_label.add_theme_constant_override("outline_size", roundi(12 * f))
+	hint_label.add_theme_font_size_override("font_size", roundi(HINT_SIZE * f))
+	hint_label.add_theme_constant_override("outline_size", roundi(10 * f))
+	hint_label.offset_top = -120 * f
+	_fit_hole_label()
+
+
+## The width the HUD's centred text may take without reaching the back button.
+func hud_text_room() -> float:
+	var canvas := get_viewport().get_visible_rect().size
+	var side := root.get_theme_constant("margin_left") + BACK_SIZE + BACK_GAP
+	return canvas.x - 2.0 * side
+
+
+func _fit_hole_label() -> void:
+	var size := roundi(HOLE_SIZE * hud_factor)
+	var font := hole_label.get_theme_font("font")
+	var room := hud_text_room()
+	while size > 16 and font.get_string_size(hole_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x \
+			+ hole_label.get_theme_constant("outline_size") > room:
+		size -= 1
+	hole_label.add_theme_font_size_override("font_size", size)
 
 
 func show_hud(hole_text: String, stroll: bool) -> void:
 	hole_label.text = hole_text
+	_fit_hole_label()
 	clock_label.get_parent().visible = not stroll
 	strokes_label.text = texts.strokes % 0
 	hint_label.text = ""
@@ -331,26 +384,22 @@ func show_hud(hole_text: String, stroll: bool) -> void:
 func set_clock(ticks: int, strokes: int, slipping := false) -> void:
 	clock_label.text = MinigolfScore.time(ticks, texts.language)
 	clock_label.add_theme_color_override("font_color", colours.accent_lip if slipping else colours.ink)
+	# A heartbeat on the plate while the medal slips, twice a second.
+	var plate := clock_plate_node
+	plate.pivot_offset = plate.size / 2.0
+	var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)), 6.0) if slipping else 0.0
+	plate.scale = Vector2.ONE * (1.0 + 0.07 * beat)
 	strokes_label.text = texts.strokes % strokes
 
 
 ## The flag-shaped plate the race clock sits on, its label its only child. Luckiest Guy draws its
 ## capitals above the line box Godot gives it, so the plate pads the top more than the bottom to
 ## keep the digits inside and centred.
-static func clock_plate(palette: Dictionary) -> PanelContainer:
+static func clock_plate(palette: Dictionary, scale := 1.0) -> PanelContainer:
 	var plate := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = palette.panel
 	style.border_color = palette.ink
-	style.set_border_width_all(4)
-	style.corner_radius_top_left = 14
-	style.corner_radius_bottom_left = 26
-	style.corner_radius_top_right = 36
-	style.corner_radius_bottom_right = 36
-	style.content_margin_left = 28
-	style.content_margin_right = 34
-	style.content_margin_top = CLOCK_SIZE * CLOCK_TOP
-	style.content_margin_bottom = CLOCK_SIZE * CLOCK_BOTTOM
 	plate.add_theme_stylebox_override("panel", style)
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -359,9 +408,28 @@ static func clock_plate(palette: Dictionary) -> PanelContainer:
 	label.add_theme_color_override("font_color", palette.ink)
 	label.add_theme_constant_override("outline_size", 0)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.custom_minimum_size.x = CLOCK_SIZE * 3.6
 	plate.add_child(label)
+	_size_plate(plate, scale)
 	return plate
+
+
+## Sets the plate and its digits to `scale` times their base size.
+static func _size_plate(plate: PanelContainer, scale: float) -> void:
+	var style: StyleBoxFlat = plate.get_theme_stylebox("panel")
+	var size := roundi(CLOCK_SIZE * scale)
+	style.set_border_width_all(maxi(3, roundi(4 * scale)))
+	style.corner_radius_top_left = roundi(14 * scale)
+	style.corner_radius_bottom_left = roundi(26 * scale)
+	style.corner_radius_top_right = roundi(36 * scale)
+	style.corner_radius_bottom_right = roundi(36 * scale)
+	style.content_margin_left = 28 * scale
+	style.content_margin_right = 34 * scale
+	style.content_margin_top = size * CLOCK_TOP
+	style.content_margin_bottom = size * CLOCK_BOTTOM
+	var label: Label = plate.get_child(0)
+	label.add_theme_font_size_override("font_size", size)
+	label.custom_minimum_size.x = size * 3.6
+	plate.reset_size()
 
 
 func set_hint(text: String) -> void:
