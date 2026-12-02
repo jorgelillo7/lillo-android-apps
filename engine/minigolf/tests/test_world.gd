@@ -1,8 +1,8 @@
 extends GutTest
 ## The world round a hole as the overview frames it.
 
-## Phone upright, tablet upright and tablet sideways.
-const SIZES := [Vector2i(540, 1170), Vector2i(1600, 2560), Vector2i(2560, 1600)]
+## Phone upright (small and store size), tablet upright and tablet sideways.
+const SIZES := [Vector2i(540, 1170), Vector2i(1080, 2424), Vector2i(1600, 2560), Vector2i(2560, 1600)]
 
 
 func test_the_overview_never_cuts_a_cable_car_at_the_frame_edge() -> void:

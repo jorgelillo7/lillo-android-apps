@@ -334,7 +334,8 @@ func set_ghosts(list: Array, font: Font) -> void:
 		sphere.radius = MinigolfSim.RADIUS
 		sphere.height = MinigolfSim.RADIUS * 2.0
 		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(MinigolfPalette.ball(entry.ball), 0.5)
+		var tint := MinigolfPalette.ball(entry.ball)
+		m.albedo_color = Color(tint, 0.62)
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		sphere.material = m
@@ -344,14 +345,15 @@ func set_ghosts(list: Array, font: Font) -> void:
 		var label := Label3D.new()
 		label.text = entry.name
 		label.font = font
-		label.font_size = 48
+		label.font_size = 60
 		label.pixel_size = 0.006
-		label.outline_size = 14
-		label.modulate = Color(1, 1, 1, 0.9)
+		label.outline_size = 20
+		# The name in the ghost's own colour, lifted towards white so it reads on the grass.
+		label.modulate = tint.lerp(Color.WHITE, 0.35)
 		label.outline_modulate = colours.ink
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
-		label.position = Vector3(0, 0.45, 0)
+		label.position = Vector3(0, 0.5, 0)
 		node.add_child(label)
 		add_child(node)
 		_ghosts.append({"node": node, "ghost": entry.ghost})

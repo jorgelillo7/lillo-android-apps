@@ -1115,9 +1115,14 @@ func _cable_car(xf: Transform3D) -> void:
 	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * size)
 	var foot := Transform3D(turn, xf.origin)
 	var steel: Color = colours.ink.lightened(0.25)
-	for z in [-0.3, 0.3]:
-		KIT.box(_props, _piece(foot, Vector3(0, 1.3, z), Basis(Vector3.RIGHT, z * 0.2)), Vector3(0.14, 2.6, 0.14), steel)
-	KIT.box(_props, _piece(foot, Vector3(0.3, 2.65, 0)), Vector3(0.9, 0.12, 0.16), steel)
+	# Chunky legs splayed at the foot, braced, on a concrete plinth, so the pylon reads at a glance.
+	KIT.box(_props, _piece(foot, Vector3(0, 0.12, 0)), Vector3(0.7, 0.24, 1.0), colours.wall, colours.wall.lightened(0.1))
+	for z in [-0.32, 0.32]:
+		KIT.box(_props, _piece(foot, Vector3(0, 1.35, z), Basis(Vector3.RIGHT, z * 0.25)), Vector3(0.24, 2.6, 0.24), steel)
+	for y in [0.9, 1.8]:
+		KIT.box(_props, _piece(foot, Vector3(0, y, 0)), Vector3(0.16, 0.16, 0.7 - y * 0.12), stripe)
+	KIT.box(_props, _piece(foot, Vector3(0.3, 2.68, 0)), Vector3(1.0, 0.22, 0.4), steel)
+	KIT.ball(_props, _piece(foot, Vector3(0.6, 2.82, 0)), 0.13, 3, 6, stripe)
 	var top := Vector3(0.6, 2.7, 0)
 	var end := Vector3(9.0, -2.5, 0)
 	var length := top.distance_to(end)
@@ -1126,7 +1131,7 @@ func _cable_car(xf: Transform3D) -> void:
 	var hang := top.lerp(end, 0.24)
 	var cabin := _piece(foot, hang - Vector3(0, 0.85, 0))
 	KIT.cylinder(_props, cabin * Transform3D(Basis(), Vector3(0, 0.38, 0)), 0.03, 0.03, 0.5, 4, colours.ink)
-	KIT.box(_props, cabin, Vector3(0.75, 0.8, 0.95), stripe, colours.white)
+	KIT.box(_props, cabin, Vector3(0.85, 0.9, 1.05), stripe, colours.white)
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(-0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	var outline := PackedVector3Array()

@@ -114,6 +114,9 @@ func toast(text: String) -> void:
 func _label(text: String, size: int, colour := Color.WHITE, reading := false) -> Label:
 	var label := LilloTheme.title(text, size)
 	label.add_theme_color_override("font_color", colour)
+	if colour == colours.ink:
+		# Ink on a cream card needs no outline; the theme's ink outline only fattens it to a blot.
+		label.add_theme_constant_override("outline_size", 0)
 	if reading:
 		label.add_theme_font_override("font", READING)
 		label.add_theme_constant_override("outline_size", 0)
@@ -503,7 +506,7 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 		var cell := _column(2)
 		var hole := MinigolfCourses.by_id(h.hole)
 		cell.add_child(_medal_row(MinigolfScore.medal(h.ticks, hole.medals), false))
-		cell.add_child(_label(MinigolfScore.time(h.ticks, texts.language), 24, colours.ink))
+		cell.add_child(_label(MinigolfScore.time(h.ticks, texts.language), 28, colours.ink))
 		row.add_child(cell)
 	column.add_child(row)
 	column.add_child(_label(texts.official if official else texts.practice, 22, colours.ink, true))

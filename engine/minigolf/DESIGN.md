@@ -73,7 +73,7 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   spreads as it flies, a pulsing ring when it is ready to shoot, a ribbon trail that grows with
   speed, a puff of dust where it is struck, a squash and a puff on landings and rail hits; the flag rattles on a lip-out and
   hops and spins when the ball drops, with a burst of stars, and a medal throws confetti in its
-  colour from the cup. Friends' ghosts are translucent balls of their colour with their name.
+  colour from the cup. Friends' ghosts are translucent balls of their colour with their name above them in the same colour.
 
 ## Screens
 
