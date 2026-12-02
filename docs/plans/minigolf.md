@@ -1,6 +1,6 @@
 # Minigolf: study and proposal
 
-Status: **1.0 built** in `engine/minigolf` (concept A, "¿Quién emboca antes?" / "Putt Dash"); not on Play yet. What was built differs from this proposal where `engine/minigolf/README.md` and `docs/decisions.md` say (the ball is our own simulation; 18 holes, not 27). A new engine game (Godot, `engine/<game>/`) in the family's
+Status: **1.0 built** in `engine/minigolf` (concept A, "¿Hoyo en uno?" / "Putt Dash"); not on Play yet. What was built differs from this proposal where `engine/minigolf/README.md` and `docs/decisions.md` say (the ball is our own simulation; 18 holes, not 27). A new engine game (Godot, `engine/<game>/`) in the family's
 terms: free, no ads, no purchases, no account, no server. Written 2026-12-02; store facts were read
 from the Google Play listings that day (English listing, US store) unless a line says otherwise.
 
@@ -134,14 +134,13 @@ depend on having a group, but the group is why it is different.
 
 | | Recommended | Alternatives |
 |---|---|---|
-| Spanish (the question) | **¿Quién emboca antes?** | ¿Hoyo en uno? · ¿Quién llega al hoyo? |
+| Spanish (the question) | **¿Hoyo en uno?** (chosen) | ¿Quién llega al hoyo? |
 | English | **Putt Dash** | Putt Sprint · Putt Rally |
 
-- "Embocar" is the golf verb for holing the ball, and "antes" says it is a race, in the family's
-  question pattern ("¿Quién miente?", "¿Quién llora esta jornada?").
-- Checked on Play on 2026-12-02: no app titled "¿Quién emboca antes?" or "Quién emboca" (Spanish
-  store), and none titled "Putt Dash" (Spanish and US stores); the results are unrelated apps.
-  "¿Hoyo en uno?" is free as a title but its search is owned by Golf Battle and Uno.
+- A question in the family's pattern ("¿Quién miente?", "¿Quién llora esta jornada?") in words
+  every Spanish speaker uses for the best putt there is.
+- Checked on Play on 2026-12-02: "¿Hoyo en uno?" is free as a title, though its search is owned by
+  Golf Battle and Uno; no app is titled "Putt Dash" (Spanish and US stores).
 - Keep "Putt-Putt" (with the hyphen, a registered brand of courses and of old children's games)
   out of the title and the listing; "putt" alone is the common word.
 - Package `com.jorgelillo.minigolf` and folder `engine/minigolf`: English, generic, never changes

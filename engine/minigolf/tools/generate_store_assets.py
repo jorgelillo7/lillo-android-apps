@@ -19,12 +19,12 @@ CREAM, GOLD, CORAL, TEAL = (255, 253, 247), (255, 200, 61), (255, 111, 89), (34,
 
 LOCALES = {
     "es-ES": {
-        "title": "¿Quién emboca antes?",
+        "title": "¿Hoyo en uno?",
         "tagline": "Minigolf contrarreloj con tu grupo · Sin anuncios",
         "headlines": {
             "01-aim": ("Tira hacia atrás", "y suelta"),
             "02-ghosts": ("Tus amigos juegan contigo", "como fantasmas"),
-            "03-table": ("La ronda del día:", "¿quién emboca antes?"),
+            "03-table": ("La ronda del día:", "¿quién llega antes al hoyo?"),
             "04-lighthouse": ("18 hoyos", "sobre islas flotantes"),
             "05-party": ("Por turnos:", "de 2 a 4 en un móvil"),
             "06-dusk": ("Molinos, faros", "y un atardecer"),

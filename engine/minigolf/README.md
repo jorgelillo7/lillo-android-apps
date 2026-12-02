@@ -1,4 +1,4 @@
-# Putt Dash ("¿Quién emboca antes?")
+# Putt Dash ("¿Hoyo en uno?")
 
 A minigolf race for a group of friends, in Godot (`com.jorgelillo.minigolf`). Every day there is
 a round of three short holes, the same for everybody; the clock runs from "Go!" until the ball

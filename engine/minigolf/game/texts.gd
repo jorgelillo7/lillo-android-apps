@@ -9,7 +9,7 @@ static func for_language(language: String) -> Dictionary:
 
 const ES := {
 	"language": "es",
-	"title": "¿Quién emboca antes?", "subtitle": "Minigolf contrarreloj con tu grupo",
+	"title": "¿Hoyo en uno?", "subtitle": "Minigolf contrarreloj con tu grupo",
 	"today": "Ronda del día", "today_hint": "3 hoyos, los mismos para todos",
 	"today_done": "Tu tiempo: %s s", "courses": "Recorridos", "party": "Por turnos",
 	"party_hint": "De 2 a 4 en un móvil", "stroll": "Paseo", "stroll_hint": "Sin reloj, solo golpes",
@@ -21,7 +21,7 @@ const ES := {
 	"medals": ["", "Bronce", "Plata", "Oro"], "medal_times": "Oro %s s · Plata %s s · Bronce %s s",
 	"next": "Siguiente", "again": "Otra vez", "map": "Hoyos", "menu": "Menú",
 	"round_over": "Ronda terminada", "official": "Tiempo oficial del día", "practice": "Práctica: cuenta tu primera ronda del día",
-	"share": "Enviar al grupo", "share_text": "⛳ ¿Quién emboca antes? · %s: %s s %s\nCompite con mi fantasma: %s",
+	"share": "Enviar al grupo", "share_text": "⛳ ¿Hoyo en uno? · %s: %s s %s\nCompite con mi fantasma: %s",
 	"copied": "Copiado: pégalo en el grupo", "received": "%s se ha sumado a la tabla",
 	"refused": {"own": "Ese es tu propio resultado", "day": "Ese resultado es de otro día",
 		"round": "Ese resultado no es de la ronda del día", "invalid": "Ese código no es válido"},
@@ -33,7 +33,7 @@ const ES := {
 	"course_round": "Recorrido %s",
 	"locked": "Consigue una medalla en cada hoyo de %s",
 	"hints": {"pull": "Arrastra hacia atrás desde cualquier sitio y suelta", "cancel": "Vuelve al inicio para cancelar",
-		"bank": "Rebota en la banda para doblar la esquina", "clock": "El reloj corre: emboca rápido",
+		"bank": "Rebota en la banda para doblar la esquina", "clock": "El reloj corre: al hoyo, rápido",
 		"edge": "Sin barandilla: si caes, vuelves y +2 s", "jump": "Coge carrerilla para saltar", "ice": "El hielo apenas frena"},
 	"sound_on": "Sonido: sí", "sound_off": "Sonido: no", "music_on": "Música: sí", "music_off": "Música: no",
 	"vibration_on": "Vibración: sí", "vibration_off": "Vibración: no", "calm_on": "Cámara tranquila: sí",

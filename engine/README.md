@@ -2,7 +2,7 @@
 
 Games built on a game engine (Godot today) instead of Kotlin and Compose: Summandos,
 League Cards 2.0 ("El Gran Llorón", on Play since 2.0 in place of the Compose card game) and
-Putt Dash ("¿Quién emboca antes?", a minigolf race; its ball is our own simulation, not the
+Putt Dash ("¿Hoyo en uno?", a minigolf race; its ball is our own simulation, not the
 engine's physics).
 Games written in Compose, such as `whos-lying` or `slipper`, stay in `apps/`: this folder is
 about the tool, not the genre. Plans: [docs/plans/fake-ad-games.md](../docs/plans/fake-ad-games.md) and

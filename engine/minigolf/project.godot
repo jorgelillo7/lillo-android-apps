@@ -1,4 +1,4 @@
-; Putt Dash (ES "¿Quién emboca antes?"): a timed minigolf race for a group, by link.
+; Putt Dash (ES "¿Hoyo en uno?"): a timed minigolf race for a group, by link.
 ; Design: docs/plans/minigolf.md
 config_version=5
 
@@ -8,7 +8,7 @@ config/quit_on_go_back=false
 
 config/name="Putt Dash"
 config/name_localized={
-"es": "¿Quién emboca antes?"
+"es": "¿Hoyo en uno?"
 }
 config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"

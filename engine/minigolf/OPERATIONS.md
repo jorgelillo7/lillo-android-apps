@@ -70,7 +70,7 @@ engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]
 ## Release
 
 **First release, as for Summandos** (OPERATIONS of `engine/summandos`, "Release"): the owner runs
-`scripts/new-upload-key.sh minigolf`, creates the app "¿Quién emboca antes?" with package
+`scripts/new-upload-key.sh minigolf`, creates the app "¿Hoyo en uno?" with package
 `com.jorgelillo.minigolf` in Play Console and answers the forms above; then a signed bundle
 (`scripts/engine-export.sh --aab engine/minigolf`, `scripts/verify-bundle.sh`), the smoke test on
 the same build, the listing with `./gradlew :engine:minigolf:play:publishReleaseListing` (graphics

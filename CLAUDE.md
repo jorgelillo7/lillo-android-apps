@@ -24,8 +24,8 @@ Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed fr
 `com.jorgelillo.summandos`, a maths crowd runner in Godot, under `engine/`) and `league-cards`
 2.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
 `engine/league-cards`; it replaced the Compose card game, retired from the repo; design in
-`docs/plans/league-cards-2.0.md`). In development, not on Play yet: `minigolf` ("¿Quién emboca
-antes?", "Putt Dash", `com.jorgelillo.minigolf`, under `engine/minigolf`: a minigolf race for a group
+`docs/plans/league-cards-2.0.md`). In development, not on Play yet: `minigolf` ("¿Hoyo en
+uno?", "Putt Dash", `com.jorgelillo.minigolf`, under `engine/minigolf`: a minigolf race for a group
 by link, its ball our own simulation; design in `docs/plans/minigolf.md`). Write code,
 docs and scripts so they work for any app.
 

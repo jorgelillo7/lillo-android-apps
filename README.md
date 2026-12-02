@@ -35,7 +35,7 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 |---|---|---|---|
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
 | <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [El Gran Llorón · League Cards 2.0](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards) since 2.0, replacing the Compose card game | `engine/league-cards` |
-| <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Quién emboca antes? · Putt Dash, a minigolf race](engine/minigolf) | 1.0 built, not on Play yet | `engine/minigolf` |
+| <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | 1.0 built, not on Play yet | `engine/minigolf` |
 
 ## 🗂️ Repository layout
 
