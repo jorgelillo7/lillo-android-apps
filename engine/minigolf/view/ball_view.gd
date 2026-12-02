@@ -368,7 +368,8 @@ func set_ghosts(list: Array, font: Font) -> void:
 		label.position = Vector3(0, 0.5, 0)
 		node.add_child(label)
 		add_child(node)
-		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label, "tint": tint})
+		var half_width := font.get_string_size(entry.name, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x / 2.0
+		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label, "tint": tint, "half_width": half_width})
 
 
 ## How far down the canvas the HUD's clock, hole name and strokes reach, at most.
@@ -390,16 +391,19 @@ func show_ghosts(tick: float) -> void:
 		if eye:
 			var top := label.global_position
 			var on_screen := eye.unproject_position(top)
-			# A name drawn under the clock and the hole's name would garble both: it hides up there.
-			label.visible = eye.is_position_behind(top) or on_screen.y > HUD_DEPTH
+			# A name drawn under the clock and the hole's name would garble both: it hides up there, and
+			# with its ghost off the screen.
+			label.visible = not eye.is_position_behind(top) and on_screen.y > HUD_DEPTH \
+				and on_screen.x >= 0.0 and on_screen.x <= canvas.x
 			# By a screen edge the name runs inwards from its ghost instead of off the screen.
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on_screen.x < canvas.x * 0.22 \
-				else (HORIZONTAL_ALIGNMENT_RIGHT if on_screen.x > canvas.x * 0.78 else HORIZONTAL_ALIGNMENT_CENTER)
+			var half: float = g.half_width
+			label.offset.x = half if on_screen.x < canvas.x * 0.25 else (-half if on_screen.x > canvas.x * 0.75 else 0.0)
 		if g.node.visible:
 			_ghost_trail(ghost, tick, g.tint)
 
 
-## A short ribbon in the ghost's colour through its last places, only while it moves.
+## A short ribbon in the ghost's own saturated colour through its last places, only while it
+## moves, a darker edge on each side so it reads on light and dark grass alike.
 func _ghost_trail(ghost: MinigolfGhost, tick: float, tint: Color) -> void:
 	var points: Array[Vector3] = []
 	for k in GHOST_TRAIL:
@@ -407,19 +411,21 @@ func _ghost_trail(ghost: MinigolfGhost, tick: float, tint: Color) -> void:
 	var speed := points[0].distance_to(points[points.size() - 1])
 	if speed < 0.15:
 		return
-	var strength := clampf(speed / 1.5, 0.3, 1.0)
-	_ghost_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in points.size():
-		var next: Vector3 = points[mini(i + 1, points.size() - 1)]
-		var back: Vector3 = points[maxi(i - 1, 0)]
-		var along := back - next
-		along.y = 0.0
-		var side := Vector3(-along.z, 0, along.x).normalized() if along.length() > 0.001 else Vector3.RIGHT
-		var fade := 1.0 - float(i) / (points.size() - 1)
-		var width := MinigolfSim.RADIUS * 0.8 * sqrt(fade)
-		var colour := Color(tint.lerp(Color.WHITE, 0.25), 0.55 * strength * fade)
-		_ghost_trail_mesh.surface_set_color(colour)
-		_ghost_trail_mesh.surface_add_vertex(points[i] + side * width)
-		_ghost_trail_mesh.surface_set_color(colour)
-		_ghost_trail_mesh.surface_add_vertex(points[i] - side * width)
-	_ghost_trail_mesh.surface_end()
+	var strength := clampf(speed / 1.5, 0.4, 1.0)
+	var lift := Vector3(0, 0.01, 0)
+	for half in [1.0, -1.0]:
+		_ghost_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for i in points.size():
+			var next: Vector3 = points[mini(i + 1, points.size() - 1)]
+			var back: Vector3 = points[maxi(i - 1, 0)]
+			var along := back - next
+			along.y = 0.0
+			var side := Vector3(-along.z, 0, along.x).normalized() if along.length() > 0.001 else Vector3.RIGHT
+			var fade := 1.0 - float(i) / (points.size() - 1)
+			var width := MinigolfSim.RADIUS * 0.85 * sqrt(fade)
+			var alpha := (0.55 + 0.4 * strength) * sqrt(fade)
+			_ghost_trail_mesh.surface_set_color(Color(tint, alpha))
+			_ghost_trail_mesh.surface_add_vertex(points[i] + lift)
+			_ghost_trail_mesh.surface_set_color(Color(tint.darkened(0.35), alpha))
+			_ghost_trail_mesh.surface_add_vertex(points[i] + lift + side * width * half)
+		_ghost_trail_mesh.surface_end()
