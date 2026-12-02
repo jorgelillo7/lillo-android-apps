@@ -53,9 +53,14 @@ her bun, the lifeguard's visor, the waiter's moustache, the cyclist's cap…
 
 ## Camera
 
-`view/camera_rig.gd` frames the whole hole from behind the tee, the hole's length up the screen
-when upright and across it sideways, and drifts a little towards the ball; "Calm camera" holds it
-still. It never turns during a drag.
+`view/camera_rig.gd` has two modes. While a hole is played it **chases**: close behind and above
+the ball, looking along the track towards the cup (on a bend, down the leg the ball is on), the
+cup framed below the clock when it is near. It follows the ball's x and z (never a fall), turns
+only while the ball rests and never during a drag; a drag pulls it a little out, a finger held
+still pulls it out to the whole hole. The shot goes where the drawn line points on screen: the
+drag is cast onto the ground at the ball, so the camera's tilt never bends it. Menus, cards and
+"Calm camera" use the still **overview** of the whole hole, its length up the screen when upright
+and across it sideways.
 
 ## Sound
 

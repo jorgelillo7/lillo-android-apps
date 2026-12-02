@@ -34,6 +34,9 @@ var party: MinigolfParty
 var playing := false
 var counting := false
 var aiming := false
+## The finger is down during play (aiming or not); held still it pulls the camera out to look.
+var pressed := false
+var pressed_for := 0.0
 var drag_start := Vector2.ZERO
 var aim_shot := {}
 var aim_step := 0
@@ -241,7 +244,10 @@ func _stop() -> void:
 	playing = false
 	counting = false
 	aiming = false
+	pressed = false
 	ball_view.hide_aim()
+	if world.hole:
+		camera.frame(world.hole)
 
 
 # --- Playing a hole -----------------------------------------------------------------------
@@ -267,13 +273,15 @@ func _start_party(names: Array, use_today: bool) -> void:
 
 func _play(on_hole: MinigolfHole) -> void:
 	run_id += 1
+	pressed = false
+	aiming = false
 	hole = on_hole
 	course = hole.course
 	number = hole.number
 	sim = MinigolfSim.new(hole)
 	ghost = MinigolfGhost.new()
 	world.build(hole)
-	camera.frame(hole)
+	camera.chase(hole, sim.position)
 	_prev_ball = sim.position
 	ball_view.show_ball(sim.position, false, 0.0)
 	ball_view.set_ghosts(MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size()) if mode == "daily" else [],
@@ -394,7 +402,12 @@ func _process(delta: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	var shown := _prev_ball.lerp(sim.position, f) if playing else sim.position
 	ball_view.show_ball(shown, playing and sim.ready() and not aiming, delta)
-	camera.follow(shown, delta, aiming)
+	if pressed:
+		pressed_for += delta
+	var drawing: bool = aiming and not aim_shot.is_empty() and not aim_shot.cancelled
+	camera.follow(shown, delta, aiming, playing and sim.ready(), pressed and not drawing and pressed_for > 0.3)
+	if drawing:
+		_show_aim_line()
 	if stress:
 		_frames += 1
 		_frame_time += delta
@@ -571,6 +584,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not playing or sim == null or autoplay:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pressed = event.pressed
+		pressed_for = 0.0
 		if event.pressed and sim.ready():
 			aiming = true
 			drag_start = event.position
@@ -580,7 +595,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			aiming = false
 			ball_view.hide_aim()
 			if not aim_shot.is_empty() and not aim_shot.cancelled and sim.ready():
-				var angle := camera.world_angle(aim_shot.direction)
+				var angle := camera.world_angle(aim_shot.direction, sim.position)
 				sim.shoot(angle, aim_shot.power)
 				audio.play("putt", 0.8 + aim_shot.power * 0.5)
 				audio.buzz(20)
@@ -594,16 +609,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			if hole.hint == "pull":
 				ui.set_hint(texts.hints.cancel)
 		else:
-			ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction), aim_shot.power,
-				LilloSettings.read("aim", true))
+			_show_aim_line()
 		if aim_shot.step > aim_step:
 			audio.play("tick", 1.0 + aim_shot.step * 0.15)
 			audio.buzz(12)
 		aim_step = aim_shot.step
 
 
+## The aim line for the drag so far, from the camera as it stands now (it eases while pulling
+## out, and the shot on release reads the same camera).
+func _show_aim_line() -> void:
+	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power,
+		LilloSettings.read("aim", true))
+
+
 func _show_static_aim(angle: float, power: float) -> void:
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
+		camera.hold_pull(MinigolfCameraRig.AIM_PULL)
 		ball_view.show_aim(hole, sim.position, angle, power, true))
 
 

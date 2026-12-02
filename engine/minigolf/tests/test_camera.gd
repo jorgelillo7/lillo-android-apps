@@ -1,0 +1,94 @@
+extends GutTest
+## The chase camera: the shot follows the finger's line on screen whatever the camera's pose,
+## the chase looks down the track, frames the cup ahead and never turns during a drag.
+
+const SIZES := [Vector2i(540, 1170), Vector2i(1170, 540), Vector2i(2560, 1600)]
+
+
+func _rig(size: Vector2i) -> MinigolfCameraRig:
+	var port := SubViewport.new()
+	port.size = size
+	port.disable_3d = false
+	add_child_autofree(port)
+	var rig := MinigolfCameraRig.new()
+	port.add_child(rig)
+	rig.current = true
+	return rig
+
+
+## The on-screen direction from the ball of the world direction `angle` (degrees).
+static func _screen_direction(rig: Camera3D, ball: Vector3, angle: float) -> Vector2:
+	var a := deg_to_rad(angle)
+	var tip := ball + Vector3(cos(a), 0, sin(a)) * 0.5
+	return (rig.unproject_position(tip) - rig.unproject_position(ball)).normalized()
+
+
+func test_the_shot_follows_the_line_drawn_on_screen() -> void:
+	var hole := MinigolfCourses.by_id("meadow-5")
+	for size in SIZES:
+		var rig := _rig(size)
+		var ball := hole.to_world(Vector2(3.6, 2.4)) + Vector3(0, MinigolfSim.RADIUS, 0)
+		rig.chase(hole, ball)
+		for pull in [0.0, MinigolfCameraRig.AIM_PULL, 1.0]:
+			rig.hold_pull(pull)
+			for k in 12:
+				var drag := Vector2.from_angle(TAU * k / 12.0 + 0.1)
+				var shot := MinigolfShot.aim(Vector2(500, 500), Vector2(500, 500) + drag * 200.0, 1000.0)
+				var angle := rig.world_angle(shot.direction, ball)
+				var on_screen := _screen_direction(rig, ball, angle)
+				assert_almost_eq(on_screen.angle_to(shot.direction), 0.0, 0.01,
+					"%s pull %.1f drag %d" % [size, pull, k])
+
+
+func test_dragging_down_shoots_up_the_track_towards_the_cup() -> void:
+	var hole := MinigolfCourses.by_id("meadow-1")
+	var rig := _rig(Vector2i(540, 1170))
+	var ball := hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0)
+	rig.chase(hole, ball)
+	var shot := MinigolfShot.aim(Vector2(270, 600), Vector2(270, 900), 540.0)
+	var angle := rig.world_angle(shot.direction, ball)
+	var cup := hole.to_world(hole.cup)
+	var to_cup := rad_to_deg(atan2(cup.z - ball.z, cup.x - ball.x))
+	assert_almost_eq(angle_difference(deg_to_rad(angle), deg_to_rad(to_cup)), 0.0, 0.02)
+
+
+func test_the_chase_frames_the_cup_ahead_on_a_short_hole() -> void:
+	var hole := MinigolfCourses.by_id("meadow-1")
+	var rig := _rig(Vector2i(540, 1170))
+	var ball := hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0)
+	rig.chase(hole, ball)
+	var cup := rig.unproject_position(hole.to_world(hole.cup))
+	var at := rig.unproject_position(ball)
+	assert_false(rig.is_position_behind(hole.to_world(hole.cup)))
+	assert_between(cup.y, 1170 * 0.13, 1170 * 0.5)
+	assert_between(at.y, 1170 * 0.5, 1170 * 0.85)
+	assert_lt(at.y, 1170 * 0.85)
+	assert_lt(rig.global_position.distance_to(ball), 14.0, "close behind the ball, not the whole-hole view")
+
+
+func test_on_a_bend_the_chase_looks_down_the_leg_the_ball_is_on() -> void:
+	# Meadow 2 runs up from the tee, then left to the cup.
+	var hole := MinigolfCourses.by_id("meadow-2")
+	var tee := hole.to_world(hole.tee)
+	var yaw := MinigolfCameraRig.yaw_towards_track(hole, tee, 0.0)
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	assert_lt(forward.y, -0.6, "looks up the first leg")
+	var corner := hole.to_world(Vector2(2.5, 0.5))
+	yaw = MinigolfCameraRig.yaw_towards_track(hole, corner, 0.0)
+	forward = Vector2(-sin(yaw), -cos(yaw))
+	assert_lt(forward.x, -0.9, "then left along the second")
+
+
+func test_the_camera_never_turns_during_a_drag() -> void:
+	var hole := MinigolfCourses.by_id("meadow-2")
+	var rig := _rig(Vector2i(540, 1170))
+	var tee := hole.to_world(hole.tee)
+	rig.chase(hole, tee)
+	var corner := hole.to_world(Vector2(2.5, 0.5))
+	var yaw := rig.global_rotation.y
+	for i in 60:
+		rig.follow(corner, 1.0 / 60.0, true, true)
+	assert_almost_eq(rig.global_rotation.y, yaw, 0.0001)
+	for i in 120:
+		rig.follow(corner, 1.0 / 60.0, false, true)
+	assert_gt(absf(angle_difference(rig.global_rotation.y, yaw)), 0.5, "turns once the drag is over")

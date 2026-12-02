@@ -1,32 +1,69 @@
-## The automatic camera: frames the whole hole from behind the tee, the hole's length up the
-## screen when upright and across it when sideways, and drifts a little towards the ball. It never
-## turns during a drag. With `calm` it holds still.
+## The automatic camera, in two modes. The overview (`frame`) shows the whole hole from behind the
+## tee, its length up the screen when upright and across it sideways: the menus, cards and "Calm
+## camera" use it. The chase (`chase`) sits close behind and above the ball, looking along the
+## track towards the cup: it follows the ball, turns only while the ball rests and never during a
+## drag, frames the cup when it can, and pulls out towards the overview while the finger is down.
 class_name MinigolfCameraRig
 extends Camera3D
 
-const PITCH := 52.0
-const FOLLOW := 0.25
+const OVERVIEW_PITCH := 52.0
+const CHASE_PITCH := 40.0
+## Chase distance from its look point, metres: closest and farthest.
+const CHASE_NEAR := 5.5
+const CHASE_FAR := 11.0
+## How far along the track ahead of the ball the camera looks, metres.
+const LOOK_AHEAD := 6.0
+## Near the cup the chase stops turning, so it never flips as the ball rolls past.
+const HOLD_NEAR_CUP := 2.5
 const MARGIN := 0.86
+## How far towards the overview a drag pulls out; holding still pulls out all the way.
+const AIM_PULL := 0.4
+const LOOK_PULL := 1.0
+const TURN_RATE := 3.0
+const FOLLOW_RATE := 5.0
+const PULL_RATE := 4.0
 
 var hole: MinigolfHole
 var calm := false
+var chasing := false
+var _overview_yaw := 0.0
 var _yaw := 0.0
+var _goal_yaw := 0.0
 var _centre := Vector3.ZERO
-var _distance := 20.0
+var _overview_distance := 20.0
 var _focus := Vector3.ZERO
+var _chase_distance := CHASE_NEAR
+var _pull := 0.0
+var _pull_goal := 0.0
+var _held_pull := 0.0
 var _fitted_for := Vector2.ZERO
 
 
 func _ready() -> void:
-	fov = 50.0
 	near = 0.3
 	far = 300.0
+	_lens(Vector2(540, 1170))
 
 
-## Aims at `on_hole`: the yaw that puts the cup at the far end, then the distance that fits it.
+## Upright the lens is set by its width (a phone held upright needs a wide view across the
+## track); sideways by its height.
+func _lens(size: Vector2) -> void:
+	if size.x < size.y:
+		keep_aspect = Camera3D.KEEP_WIDTH
+		fov = 64.0
+	else:
+		keep_aspect = Camera3D.KEEP_HEIGHT
+		fov = 50.0
+
+
+## The overview of `on_hole`: the yaw that puts the cup at the far end, then the distance that
+## fits it. Stops chasing.
 func frame(on_hole: MinigolfHole) -> void:
 	hole = on_hole
-	_fitted_for = Vector2.ZERO
+	chasing = false
+	_pull = 0.0
+	_pull_goal = 0.0
+	_held_pull = 0.0
 	var tee := hole.to_world(hole.tee)
 	var cup := hole.to_world(hole.cup)
 	var along := Vector2(cup.x - tee.x, cup.z - tee.z)
@@ -38,20 +75,52 @@ func frame(on_hole: MinigolfHole) -> void:
 		along = Vector2(signf(along.x), 0)
 	elif absf(along.y) >= absf(along.x) or bounds.size.y >= bounds.size.x:
 		along = Vector2(0, signf(along.y) if along.y != 0.0 else -1.0)
-	_yaw = atan2(-along.x, -along.y)
+	_overview_yaw = atan2(-along.x, -along.y)
 	var middle := bounds.get_center()
 	var height := (hole.lowest_level() + hole.highest_level()) * MinigolfHole.LEVEL / 2.0
 	_centre = Vector3(middle.x, height, middle.y)
 	_focus = _centre
-	_fit()
+	_fitted_for = Vector2.ZERO
+	_refit()
+	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
 
 
-func _fit() -> void:
+## Starts chasing the ball at `ball` on `on_hole`, already in place (no easing in).
+func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
+	frame(on_hole)
+	if calm:
+		return
+	chasing = true
+	_goal_yaw = yaw_towards_track(hole, ball, _overview_yaw)
+	_yaw = _goal_yaw
+	_focus = _ground_focus(ball, ball)
+	_chase_distance = _fit_chase(_focus, _yaw)
+	_apply(_pose())
+
+
+## Holds the pull-out at `amount` (0 close, 1 the overview), for still shots of an aim.
+func hold_pull(amount: float) -> void:
+	_held_pull = amount
+	_pull_goal = amount
+	_pull = amount
+	if chasing:
+		_apply(_pose())
+
+
+func _sideways_turn() -> float:
+	var size := get_viewport().get_visible_rect().size
+	return PI / 2.0 if size.x > size.y else 0.0
+
+
+func _refit() -> void:
 	var size := get_viewport().get_visible_rect().size
 	_fitted_for = size
-	var sideways := size.x > size.y
-	var yaw := _yaw + (PI / 2.0 if sideways else 0.0)
-	rotation = Vector3(deg_to_rad(-PITCH), yaw, 0)
+	_lens(size)
+	_overview_distance = _fit_overview(_overview_yaw + _sideways_turn())
+
+
+func _fit_overview(yaw: float) -> float:
+	var size := get_viewport().get_visible_rect().size
 	var corners := []
 	var b := hole.bounds()
 	for x in [b.position.x, b.end.x]:
@@ -60,49 +129,186 @@ func _fit() -> void:
 				corners.append(Vector3(x, y, z))
 	var low := 4.0
 	var high := 120.0
+	var keep := transform
 	for i in 18:
 		var mid := (low + high) / 2.0
-		_place(_centre, mid)
+		_apply(_overview_pose(yaw, mid))
 		var inside := true
 		for c in corners:
 			if is_position_behind(c):
 				inside = false
 				break
 			var p := unproject_position(c)
-			var top_room := size.y * 0.13
-			if p.x < size.x * (1.0 - MARGIN) / 2.0 or p.x > size.x * (1.0 + MARGIN) / 2.0 or p.y < top_room or p.y > size.y * 0.94:
+			if p.x < size.x * (1.0 - MARGIN) / 2.0 or p.x > size.x * (1.0 + MARGIN) / 2.0 or p.y < size.y * 0.13 or p.y > size.y * 0.94:
 				inside = false
 				break
 		if inside:
 			high = mid
 		else:
 			low = mid
-	_distance = high
-	_place(_focus, _distance)
+	transform = keep
+	return high
 
 
-func _place(target: Vector3, distance: float) -> void:
-	position = target + global_basis.z * distance
+func _overview_pose(yaw: float, distance: float) -> Transform3D:
+	var basis := Basis.from_euler(Vector3(deg_to_rad(-OVERVIEW_PITCH), yaw, 0))
+	return Transform3D(basis, _centre + basis.z * distance)
 
 
-## Drifts towards `ball` unless calm or a drag is aiming.
-func follow(ball: Vector3, delta: float, aiming: bool) -> void:
+## The chase looks at a point ahead of the ball along `yaw`, from `distance` behind it.
+func _chase_pose(focus: Vector3, yaw: float, distance: float) -> Transform3D:
+	var basis := Basis.from_euler(Vector3(deg_to_rad(-CHASE_PITCH), yaw, 0))
+	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+	var target := focus + forward * _ahead(focus, yaw)
+	return Transform3D(basis, target + basis.z * distance)
+
+
+## How far ahead of the ball the camera looks: half the way to the cup along the view, within
+## limits, so the cup comes into frame as the ball nears it.
+func _ahead(focus: Vector3, yaw: float) -> float:
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	var cup := hole.to_world(hole.cup)
+	var along := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward)
+	return clampf(along * 0.5, 0.8, 3.5)
+
+
+## The closest chase distance that keeps the ball in the lower part of the screen and the cup, if
+## ahead and near enough, below the clock.
+func _fit_chase(focus: Vector3, yaw: float) -> float:
+	var size := get_viewport().get_visible_rect().size
+	var cup := hole.to_world(hole.cup)
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	var cup_ahead := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward) > 0.5
+	var keep := transform
+	var low := CHASE_NEAR
+	var high := CHASE_FAR
+	for i in 12:
+		var mid := (low + high) / 2.0
+		transform = _chase_pose(focus, yaw, mid)
+		var ok := true
+		var ball := unproject_position(focus)
+		# Sideways the hint line sits closer to the ball's place.
+		if ball.y > size.y * (0.8 if size.x < size.y else 0.7):
+			ok = false
+		elif cup_ahead and (is_position_behind(cup) or unproject_position(cup).y < size.y * 0.2):
+			ok = false
+		if ok:
+			high = mid
+		else:
+			low = mid
+	transform = keep
+	return high
+
+
+func _pose() -> Transform3D:
+	var chase_pose := _chase_pose(_focus, _yaw, _chase_distance)
+	if _pull <= 0.001:
+		return chase_pose
+	var out := _overview_pose(_yaw, _fit_overview(_yaw))
+	var t := _pull * _pull * (3.0 - 2.0 * _pull)
+	return Transform3D(chase_pose.basis.slerp(out.basis, t), chase_pose.origin.lerp(out.origin, t))
+
+
+func _apply(xf: Transform3D) -> void:
+	transform = xf
+
+
+## The ball's point to follow: its x and z, at the track's height under it (so a ball falling off
+## the islet or flying off a lip does not drag the camera down or up).
+func _ground_focus(ball: Vector3, previous: Vector3) -> Vector3:
+	var h := hole.height_at(ball.x, ball.z)
+	return Vector3(ball.x, previous.y if is_nan(h) else h, ball.z)
+
+
+## Follows `ball`: `resting` when it can be shot (the only time the chase turns), `aiming` while a
+## drag is on (never turns, pulls out a little), `looking` while the finger is held still (pulls
+## out all the way). Calm holds the overview.
+func follow(ball: Vector3, delta: float, aiming := false, resting := false, looking := false) -> void:
 	if hole == null:
 		return
 	if get_viewport().get_visible_rect().size != _fitted_for:
-		_fit()
-	if aiming:
+		_refit()
+		if not chasing:
+			_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
+	if not chasing:
 		return
-	var goal := _centre if calm else _centre.lerp(Vector3(ball.x, _centre.y, ball.z), FOLLOW)
-	_focus = _focus.lerp(goal, clampf(delta * 2.0, 0.0, 1.0))
-	_place(_focus, _distance)
+	_pull_goal = maxf(_held_pull, LOOK_PULL if looking else (AIM_PULL if aiming else 0.0))
+	_pull = move_toward(_pull, _pull_goal, delta * PULL_RATE)
+	var goal := _ground_focus(ball, _focus)
+	_focus = _focus.lerp(goal, clampf(delta * FOLLOW_RATE, 0.0, 1.0))
+	if resting and not aiming and not looking:
+		_goal_yaw = yaw_towards_track(hole, ball, _goal_yaw)
+	if not aiming and not looking:
+		_yaw = lerp_angle(_yaw, _goal_yaw, clampf(delta * TURN_RATE, 0.0, 1.0))
+	_chase_distance = lerpf(_chase_distance, _fit_chase(_focus, _yaw), clampf(delta * 2.0, 0.0, 1.0))
+	_apply(_pose())
 
 
-## The world angle (degrees, 0 along +x, 90 along +z) a direction on screen points to.
-func world_angle(screen_direction: Vector2) -> float:
-	var right := global_basis.x
-	var forward := -global_basis.z
-	right.y = 0.0
-	forward.y = 0.0
-	var d := right.normalized() * screen_direction.x + forward.normalized() * -screen_direction.y
+## The camera's yaw that looks from `ball` along the track towards the cup: at the point
+## LOOK_AHEAD metres along the shortest way through the cells, so on a bend it looks down the
+## leg the ball is on. Off the track or close to the cup it keeps `current`.
+static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: float) -> float:
+	var cup := on_hole.to_world(on_hole.cup)
+	var here := Vector2(ball.x, ball.z)
+	if here.distance_to(Vector2(cup.x, cup.z)) < HOLD_NEAR_CUP:
+		return current
+	var start := Vector2i(floori(ball.x / MinigolfHole.CELL), floori(ball.z / MinigolfHole.CELL))
+	var goal := Vector2i(floori(on_hole.cup.x), floori(on_hole.cup.y))
+	if not on_hole.cells.has(start):
+		return current
+	var came := {start: start}
+	var queue := [start]
+	while not queue.is_empty() and not came.has(goal):
+		var at: Vector2i = queue.pop_front()
+		for dir in MinigolfHole.DIRS:
+			for next in on_hole._neighbours(at, dir):
+				if not came.has(next):
+					came[next] = at
+					queue.append(next)
+	if not came.has(goal):
+		return current
+	var cells := [goal]
+	while cells[0] != start:
+		cells.push_front(came[cells[0]])
+	var points := [here]
+	for i in range(1, cells.size() - 1):
+		points.append((Vector2(cells[i]) + Vector2(0.5, 0.5)) * MinigolfHole.CELL)
+	points.append(Vector2(cup.x, cup.z))
+	var left := LOOK_AHEAD
+	var aim: Vector2 = points[points.size() - 1]
+	for i in points.size() - 1:
+		var seg: float = points[i].distance_to(points[i + 1])
+		if seg >= left:
+			aim = points[i].lerp(points[i + 1], left / seg)
+			break
+		left -= seg
+	var d := aim - here
+	if d.length() < 0.3:
+		return current
+	return atan2(-d.x, -d.y)
+
+
+## The world angle (degrees, 0 along +x, 90 along +z) that a direction on screen points to from
+## `at`: the screen line through the ball cast onto the ground at the ball's height, so the shot
+## follows the finger's line as drawn, foreshortening included.
+func world_angle(screen_direction: Vector2, at: Vector3) -> float:
+	var from := unproject_position(at)
+	var a: Variant = _on_plane(from, at.y)
+	var b: Variant = _on_plane(from + screen_direction.normalized() * 40.0, at.y)
+	if a == null or b == null or (b - a).length() < 0.0001:
+		var right := global_basis.x
+		var forward := -global_basis.z
+		right.y = 0.0
+		forward.y = 0.0
+		var flat := right.normalized() * screen_direction.x + forward.normalized() * -screen_direction.y
+		return rad_to_deg(atan2(flat.z, flat.x))
+	var d: Vector3 = b - a
 	return rad_to_deg(atan2(d.z, d.x))
+
+
+func _on_plane(screen: Vector2, height: float) -> Variant:
+	var origin := project_ray_origin(screen)
+	var ray := project_ray_normal(screen)
+	if ray.y > -0.0001:
+		return null
+	return origin + ray * ((height - origin.y) / ray.y)
