@@ -68,8 +68,8 @@ for everybody.
 ### Requirement: Every hole can be finished within gold
 
 Each hole's reference run SHALL hole out within its gold time, and SHALL still hole out when
-every shot is nudged by 0.1° or 0.4 % of power, so a last-bit difference between two CPUs cannot
-break it. The simulation SHALL run at least ten times faster than real time headless.
+every shot is nudged by 0.15° or 0.6 % of power (the nudges `tools/solve.gd` checks), a margin
+against a last-bit difference between two CPUs; CI replays them on Linux x86 as the Mac does on ARM. The simulation SHALL run at least ten times faster than real time headless.
 
 #### Scenario: reference runs
 - **WHEN** every reference run is replayed **THEN** each holes out under its gold time

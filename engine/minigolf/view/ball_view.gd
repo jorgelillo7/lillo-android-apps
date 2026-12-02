@@ -61,6 +61,10 @@ func _init(palette: Dictionary, ball_colour: Color) -> void:
 		_dots.append(dot)
 
 
+func set_colour(colour: Color) -> void:
+	((ball.mesh as SphereMesh).material as StandardMaterial3D).albedo_color = colour
+
+
 func show_ball(at: Vector3, ready: bool, delta: float) -> void:
 	_time += delta
 	ball.position = at

@@ -44,8 +44,9 @@ var map_course := 0
 var stars_of: Callable
 var open_of: Callable
 var course_open_of: Callable
+## () -> Dictionary: the switches as they are now ({sound, music, vibration, calm, aim, look}).
+var settings_of: Callable
 var _toast_layer: Control
-var _settings_state := {}
 var stroll_map := false
 
 
@@ -111,11 +112,23 @@ func _column(separation := 14) -> VBoxContainer:
 	return column
 
 
-func _centre(child: Control) -> CenterContainer:
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centre.add_child(child)
-	return centre
+## `child` centred on the screen, shrunk to fit when it is taller or wider (a phone sideways). A
+## plain Control holds it, so the card's size never pushes the screen's layout past its edges.
+func _centre(child: Control) -> Control:
+	var holder := Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(child)
+	var fit := func() -> void:
+		var need := child.get_combined_minimum_size()
+		child.size = need
+		var k := minf(1.0, minf(holder.size.x / maxf(need.x, 1.0), holder.size.y / maxf(need.y, 1.0)))
+		child.scale = Vector2(k, k)
+		child.position = (holder.size - need * k) / 2.0
+	holder.resized.connect(func() -> void: fit.call_deferred())
+	child.minimum_size_changed.connect(func() -> void: fit.call_deferred())
+	fit.call_deferred()
+	return holder
 
 
 func _button(text: String, action: Callable, fill := Color(0, 0, 0, 0), size := 30) -> Button:
@@ -233,7 +246,7 @@ func show_courses(stroll: bool) -> void:
 		for n in MinigolfCourses.hole_count(c):
 			earned += stars_of.call(c, n + 1)
 		var label := "%s   %d/%d ★" % [name, earned, MinigolfCourses.hole_count(c) * 3]
-		var b := _button(label if open else name + "  🔒", func() -> void:
+		var b := _button(label if open else name, func() -> void:
 			if open:
 				course_picked.emit(c)
 			else:
@@ -481,7 +494,7 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	field.custom_minimum_size = Vector2(420, 64)
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_centre_row(field))
-	column.add_child(_label(texts.pick_avatar, 26, colours.ink))
+	column.add_child(_label(texts.pick_avatar, 26, colours.ink, true))
 	var faces := GridContainer.new()
 	faces.columns = 6
 	faces.add_theme_constant_override("h_separation", 8)
@@ -500,7 +513,7 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 		face_buttons.append(b)
 		faces.add_child(b)
 	column.add_child(_centre_row(faces))
-	column.add_child(_label(texts.ball_colour, 26, colours.ink))
+	column.add_child(_label(texts.ball_colour, 26, colours.ink, true))
 	var balls := HBoxContainer.new()
 	balls.alignment = BoxContainer.ALIGNMENT_CENTER
 	balls.add_theme_constant_override("separation", 10)
@@ -608,11 +621,9 @@ func _cell(text: String, strong := false, left := false) -> Label:
 
 # --- Settings, help, about ------------------------------------------------------------------
 
-## The switches, each read from `state` ({sound, music, vibration, calm, aim, look}).
-func show_settings(state := {}) -> void:
-	if not state.is_empty():
-		_settings_state = state
-	var s := _settings_state
+## The switches as they are now, each a button that flips it.
+func show_settings() -> void:
+	var s: Dictionary = settings_of.call()
 	var panel := _panel()
 	var column := _column(10)
 	panel.add_child(column)
@@ -621,12 +632,10 @@ func show_settings(state := {}) -> void:
 		var on: bool = s.get(key, true)
 		column.add_child(_centre_row(_button(texts["%s_%s" % [key, "on" if on else "off"]], func() -> void:
 			setting_toggled.emit(key)
-			_settings_state[key] = not _settings_state.get(key, true)
 			show_settings(), Color(0, 0, 0, 0), 28)))
 	var look: String = s.get("look", "day")
 	column.add_child(_centre_row(_button(texts["look_" + look], func() -> void:
 		setting_toggled.emit("look")
-		_settings_state.look = "dusk" if _settings_state.get("look", "day") == "day" else "day"
 		show_settings(), Color(0, 0, 0, 0), 28)))
 	column.add_child(_centre_row(_button(texts.profile, func() -> void: setting_toggled.emit("profile"), Color(0, 0, 0, 0), 28)))
 	column.add_child(_centre_row(_button(texts.about, func() -> void: show_about(), colours.ink.lightened(0.25), 28)))
@@ -649,7 +658,7 @@ func show_about() -> void:
 		{"what": texts.credits_sound, "who": "", "licence": ""},
 	]
 	var about := LilloAbout.new(texts.title, texts.version % ProjectSettings.get_setting("application/config/version"),
-		credits, texts.about_note, texts.close, colours.ink, colours.gold, READING, "", [texts.about, PRIVACY])
+		credits, texts.about_note, texts.close, colours.ink, colours.gold, READING, "", [texts.privacy, PRIVACY])
 	about.closed.connect(func() -> void: show_settings())
 	_set_screen("about", about)
 	show_screen("about")

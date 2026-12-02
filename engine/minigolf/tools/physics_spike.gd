@@ -4,7 +4,7 @@
 ##   printf '[physics]\n3d/physics_engine="Jolt Physics"\n' > engine/minigolf/override.cfg
 ##   scripts/godot.sh --headless --path engine/minigolf --script res://tools/physics_spike.gd
 ## (and "GodotPhysics3D"). SPIKE_SCALE=10 in the environment shows what Engine.time_scale does
-## to the physics step.
+## to the physics step and the wall time.
 extends SceneTree
 
 const R := 0.12
@@ -22,9 +22,11 @@ var _results := {}
 
 
 func _initialize() -> void:
-	Engine.physics_ticks_per_second = TICKS
-	Engine.max_physics_steps_per_frame = 64
-	Engine.time_scale = float(OS.get_environment("SPIKE_SCALE")) if OS.get_environment("SPIKE_SCALE") != "" else 1.0
+	var scale := float(OS.get_environment("SPIKE_SCALE")) if OS.get_environment("SPIKE_SCALE") != "" else 1.0
+	# Faster than real time with the same step: more ticks a second, scaled back by time_scale.
+	Engine.physics_ticks_per_second = int(TICKS * scale)
+	Engine.max_physics_steps_per_frame = int(8 * scale)
+	Engine.time_scale = scale
 	_checks = [
 		["seam_split", func() -> void: _floor_split(); _launch(Vector3(-3, R, 0), Vector3(6, 0, 0.3))],
 		["seam_merged", func() -> void: _floor_merged(); _launch(Vector3(-3, R, 0), Vector3(6, 0, 0.3))],

@@ -2,7 +2,8 @@
 ## the 3D world and screens (view/), and handles the pull-back gesture and the back button.
 ## Options after `--`: `--hole=<id>` plays a hole, `--autoplay` plays its reference shots,
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
-## `--party-card` (a pass-and-play scorecard half played), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
+## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
+## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line,
 ## `--mode=stress` (the biggest hole, eight ghosts, every effect; prints the frame time),
 ## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
@@ -46,6 +47,8 @@ var _frames := 0
 var _frame_time := 0.0
 var _after_profile := ""
 var today := MinigolfDaily.today()
+## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
+var run_id := 0
 
 
 func _ready() -> void:
@@ -58,7 +61,7 @@ func _ready() -> void:
 		elif arg.begins_with("--look="):
 			look = arg.trim_prefix("--look=")
 			colours = MinigolfPalette.named(look)
-	autoplay = args.has("--autoplay")
+	autoplay = args.has("--autoplay") or args.has("--race-check")
 	MinigolfProgress.tidy(today)
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
@@ -75,6 +78,7 @@ func _ready() -> void:
 	ui.stars_of = func(c: int, n: int) -> int: return MinigolfProgress.stars(c, n)
 	ui.open_of = func(c: int, n: int) -> bool: return MinigolfProgress.hole_open(c, n)
 	ui.course_open_of = func(c: int) -> bool: return MinigolfProgress.course_open(c)
+	ui.settings_of = _settings_state
 	add_child(ui)
 	add_child(LilloCapture.new())
 	_connect_ui()
@@ -108,7 +112,9 @@ func _start_from(args: PackedStringArray) -> void:
 		if arg == "--mode=stress":
 			_stress()
 			return
-	if args.has("--daily"):
+	if args.has("--race-check"):
+		_start_daily()
+	elif args.has("--daily"):
 		_start_daily()
 	elif args.has("--courses"):
 		_show_courses(false)
@@ -120,7 +126,7 @@ func _start_from(args: PackedStringArray) -> void:
 		_show_table()
 	elif args.has("--settings"):
 		_show_menu()
-		ui.show_settings(_settings_state())
+		ui.show_settings()
 	elif args.has("--help-card"):
 		_show_menu()
 		ui.show_help()
@@ -231,6 +237,7 @@ func _show_table() -> void:
 
 
 func _stop() -> void:
+	run_id += 1
 	playing = false
 	counting = false
 	aiming = false
@@ -259,6 +266,7 @@ func _start_party(names: Array, use_today: bool) -> void:
 
 
 func _play(on_hole: MinigolfHole) -> void:
+	run_id += 1
 	hole = on_hole
 	course = hole.course
 	number = hole.number
@@ -291,13 +299,14 @@ func _play(on_hole: MinigolfHole) -> void:
 func _count_down() -> void:
 	playing = false
 	counting = true
+	var run := run_id
 	for i in COUNTDOWN.size():
 		get_tree().create_timer(0.55 * i).timeout.connect(func() -> void:
-			if counting:
+			if counting and run == run_id:
 				ui.countdown(COUNTDOWN[i])
 				audio.play("count"))
 	get_tree().create_timer(0.55 * COUNTDOWN.size()).timeout.connect(func() -> void:
-		if counting:
+		if counting and run == run_id:
 			ui.countdown(texts.go)
 			audio.play("go")
 			_go()
@@ -328,14 +337,18 @@ func _physics_process(_delta: float) -> void:
 	if sim.holed:
 		playing = false
 		ghost.record(sim.position)
-		get_tree().create_timer(0.9).timeout.connect(_hole_done)
+		var run := run_id
+		get_tree().create_timer(0.9).timeout.connect(func() -> void:
+			if run == run_id:
+				_hole_done())
 
 
 func _autoplay_step() -> void:
 	if auto_next >= hole.solution.size() or not sim.ready():
 		return
 	var shot: Array = hole.solution[auto_next]
-	if auto_wait < (int(shot[2]) if shot.size() > 2 else 0) + 20:
+	# The same timing as MinigolfSim.replay, so movers are where the reference run met them.
+	if auto_wait < (int(shot[2]) if shot.size() > 2 else 0):
 		auto_wait += 1
 		return
 	sim.shoot(float(shot[0]), float(shot[1]))
@@ -436,6 +449,27 @@ func _finish_round() -> void:
 	audio.play("fanfare")
 	LilloFx.confetti(ui.root, [colours.gold, colours.accent, colours.button, Color.WHITE])
 	ui.show_round_result(total, round_results, official)
+	if OS.get_cmdline_user_args().has("--race-check"):
+		_race_check()
+
+
+## `--race-check`: after an autoplayed round, shares it and pastes it back plus a friend's code
+## through the real clipboard, printing what each step left.
+func _race_check() -> void:
+	if MinigolfProgress.profile().name == "":
+		MinigolfProgress.save_profile("Check", 1, 2)
+	_share()
+	var shared := DisplayServer.clipboard_get()
+	var own := MinigolfShareCode.find_codes(shared)
+	print("race-check: shared %d chars, %d code(s); own code decodes: %s" % [shared.length(), own.size(),
+		not MinigolfShareCode.decode(own[0], AVATARS, MinigolfPalette.BALLS.size()).is_empty() if own.size() > 0 else false])
+	DisplayServer.clipboard_set(shared + "\n" + MinigolfDemo.friend_code(1, today))
+	_paste()
+	var rows := MinigolfProgress.standings(today)
+	print("race-check: table %s" % [rows.map(func(r: Dictionary) -> String:
+		return "%s%s %s" % [r.name, " (me)" if r.me else "", MinigolfScore.seconds(int(r.total))])])
+	print("race-check: ghosts on %s: %d" % [round_ids[0], MinigolfProgress.ghosts(today, round_ids[0], AVATARS,
+		MinigolfPalette.BALLS.size()).size()])
 
 
 func _demo_round_result() -> void:
@@ -493,6 +527,7 @@ func _paste() -> void:
 
 func _save_profile(name: String, avatar: int, ball: int) -> void:
 	MinigolfProgress.save_profile(name, avatar, ball)
+	ball_view.set_colour(MinigolfPalette.ball(ball))
 	if _after_profile == "share":
 		_after_profile = ""
 		_share()
