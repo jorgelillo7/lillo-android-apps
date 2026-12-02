@@ -26,10 +26,13 @@ for pair in es-ES:es en-US:en; do
   fi
   shot $game "$out/02-ghosts.png" 3.9 -- --lang=$lang --demo --daily
   shot $game "$out/03-table.png" 3 -- --lang=$lang --demo --table
-  # The lighthouse whole: the close chase upright, pulled out sideways where the clock would cut it.
-  pull=0
-  [ "$device" = tablet ] && pull=1
-  shot $game "$out/04-lighthouse.png" 3.2 -- --lang=$lang --hole=coast-5 --aim=224,0.9 --aim-pull=$pull
+  # The lighthouse whole and the cup clear of the clock: upright from the tee, sideways from the
+  # left of the tee, where the lighthouse does not stand in front of the cup.
+  if [ "$device" = tablet ]; then
+    shot $game "$out/04-lighthouse.png" 3.2 -- --lang=$lang --hole=coast-5 --ball=1.3,7.6 --aim=-85,0.75 --aim-pull=0
+  else
+    shot $game "$out/04-lighthouse.png" 3.2 -- --lang=$lang --hole=coast-5 --aim=224,0.9 --aim-pull=0
+  fi
   shot $game "$out/05-party.png" 3 -- --lang=$lang --party-card
   shot $game "$out/06-dusk.png" 3.5 -- --lang=$lang --hole=sierra-6 --look=dusk
   shot $game "$out/07-map.png" 3 -- --lang=$lang --map=1

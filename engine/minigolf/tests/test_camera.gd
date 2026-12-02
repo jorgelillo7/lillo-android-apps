@@ -141,7 +141,7 @@ func test_upright_the_chase_frames_every_hole_at_the_tee_midway_and_by_the_cup()
 
 ## (c): behind the tee a low curb at most; elsewhere a full rail, at a slant on a bend, at most this.
 const RAIL_BAND_TEE := 0.02
-const RAIL_BAND := 0.035
+const RAIL_BAND := 0.026
 
 
 ## The ball on `hole` at its tee, halfway along the way to the cup, or a short putt from it (`back`
@@ -161,10 +161,12 @@ static func _ball_at(hole: MinigolfHole, place: String, back := 0.0) -> Vector3:
 		length = m
 		var target := maxf(0.0, (length / 2.0 if place == "mid" else length - 0.9) - back)
 		p = MinigolfCameraRig.track_point(hole, tee, target)
+	# A ball never rests over a jump's gap: it lands on the far side.
+	var m2 := 0.0
+	while is_nan(hole.height_at(p.x, p.y)) and m2 < 6.0:
+		m2 += 0.25
+		p += (Vector2(cup.x, cup.z) - p).normalized() * 0.25
 	var h := hole.height_at(p.x, p.y)
-	if is_nan(h):
-		# Over a jump's gap: the height of the cup's side.
-		h = hole.height_at(cup.x, cup.z)
 	return Vector3(p.x, h, p.y) + Vector3(0, MinigolfSim.RADIUS, 0)
 
 

@@ -26,6 +26,9 @@ const CHASE_CLOSEST_UPRIGHT := 4.0
 const SIDE_MARGIN := 0.04
 const SIDE_MIN := 3.0
 const SIDE_FLOOR := 2.2
+## Sideways, how far down the screen the cup ahead stays at least: below the clock, the hole's name
+## and the strokes, which take more of a short screen.
+const CUP_TOP_SIDEWAYS := 0.36
 const SIDE_REACH := 4.5
 const RAIL_OUT_VIEW := 0.45
 const GOAL_AHEAD := 8.0
@@ -396,7 +399,7 @@ func _fit_sideways(focus: Vector3, yaw: float) -> Vector2:
 		# Sideways the hint line sits closer to the ball's place.
 		if ball.y > size.y * 0.7:
 			ok = false
-		elif cup_ahead and (is_position_behind(cup) or unproject_position(cup).y < size.y * 0.2):
+		elif cup_ahead and (is_position_behind(cup) or unproject_position(cup).y < size.y * CUP_TOP_SIDEWAYS):
 			ok = false
 		if ok:
 			high = mid
@@ -434,17 +437,20 @@ func _fit_upright(focus: Vector3, yaw: float) -> Vector3:
 	# The track's own edges level with the ball (when within reach), and a wider comfortable view.
 	var edges: Array[Vector3] = []
 	var comfort: Array[Vector3] = []
+	var rail: Variant = _rail_close_behind(focus, forward)
+	# With a rail just behind (on a bend, at a slant) the camera may come closer than the floor to
+	# keep that rail a thin edge; the track's own sides still stay in frame.
+	var floor_side := SIDE_FLOOR if rail == null else 0.0
 	for sign in [-1.0, 1.0]:
 		var side := _track_side(focus, right * sign)
 		var lift := Vector3(0, MinigolfHole.RAIL_HEIGHT, 0)
 		# Never closer than a view SIDE_FLOOR wide each side: a close camera warps the scenery.
-		edges.append(focus + right * sign * (side if side > 0.0 else SIDE_FLOOR) + lift)
-		if side > 0.0 and side < SIDE_FLOOR:
-			edges[edges.size() - 1] = focus + right * sign * SIDE_FLOOR + lift
+		var shown := maxf(side, floor_side) if side > 0.0 else floor_side
+		if shown > 0.0:
+			edges.append(focus + right * sign * shown + lift)
 		comfort.append(focus + right * sign * maxf(SIDE_MIN, side) + lift)
 	var reach := _look_reach(focus, forward)
 	# A full rail just behind the ball sits a little lower, mostly past the bottom edge.
-	var rail: Variant = _rail_close_behind(focus, forward)
 	var ball_y := BALL_Y_LOWEST if rail != null else BALL_Y_UPRIGHT
 	var shows := func(distance: float, points: Array[Vector3]) -> bool:
 		_look = _framed_look(focus, yaw, distance, size.y, reach, ball_y)
@@ -482,6 +488,13 @@ func _fit_upright(focus: Vector3, yaw: float) -> Vector3:
 				ys.append(2.0 if is_position_behind(q) else unproject_position(q).y / size.y)
 			return minf(1.0, maxf(ys[0], ys[1])) - minf(1.0, minf(ys[0], ys[1])) <= RAIL_EDGE
 		farthest = minf(farthest, _search(thin, false))
+		# Where the track's sides keep the camera too far back for that (a rail at a slant on a
+		# bend), it looks down more steeply instead, which flattens the rail.
+		while not thin.call(maxf(closest, minf(comfortable, farthest))) and _pitch < STEEPEST:
+			_pitch = minf(STEEPEST, _pitch + 3.0)
+			closest = _search(func(d: float) -> bool: return shows.call(d, edges), true)
+			comfortable = _search(func(d: float) -> bool: return shows.call(d, comfort), true)
+			farthest = minf(_search(in_bounds, false), _search(thin, false))
 	var high := maxf(closest, minf(comfortable, farthest))
 	var look := _framed_look(focus, yaw, high, size.y, reach, ball_y)
 	var pitch := _pitch
