@@ -18,7 +18,7 @@ for pair in es-ES:es en-US:en; do
   [ "$device" = tablet ] && out=$game/store/raw-tablet/$locale
   mkdir -p "$out"
   shot() { scripts/engine-shot.sh --$device --progress $progress "$@" >/dev/null; }
-  shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-6 --aim=-90,0.55
+  shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-6 --aim=-90,0.7 --aim-pull=0
   shot $game "$out/02-ghosts.png" 3.9 -- --lang=$lang --demo --daily
   shot $game "$out/03-table.png" 3 -- --lang=$lang --demo --table
   shot $game "$out/04-lighthouse.png" 2.5 -- --lang=$lang --hole=coast-5 --autoplay

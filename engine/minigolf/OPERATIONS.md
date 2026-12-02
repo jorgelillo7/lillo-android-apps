@@ -40,7 +40,7 @@ scripts/engine-shot.sh engine/minigolf table.png 4 -- --demo --table
 
 Game options after `--`: `--hole=<id>` plays a hole (`--stroll` without the clock), `--autoplay`
 plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily` today's round,
-`--demo` puts four made-up friends in today's table (written to the save: use it with
+`--aim-pull=<0..1>` how far the camera pulls out for it (the store shot uses 0, the close chase), `--demo` puts four made-up friends in today's table (written to the save: use it with
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
 `--map=<course>`, `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
 `--hole-result`, `--round-result`, `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.

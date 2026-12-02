@@ -4,7 +4,8 @@
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
 ## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
 ## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
-## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line,
+## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
+## (`--aim-pull=<0..1>` how far the camera pulls out for it, the game's own pull by default),
 ## `--mode=stress` (the biggest hole, eight ghosts, every effect; prints the frame time),
 ## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
 extends Node3D
@@ -645,8 +646,12 @@ func _show_aim_line() -> void:
 
 
 func _show_static_aim(angle: float, power: float) -> void:
+	var pull := MinigolfCameraRig.AIM_PULL
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--aim-pull="):
+			pull = float(arg.trim_prefix("--aim-pull="))
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
-		camera.hold_pull(MinigolfCameraRig.AIM_PULL)
+		camera.hold_pull(pull)
 		ball_view.show_aim(hole, sim.position, angle, power, true))
 
 
