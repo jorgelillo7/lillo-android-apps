@@ -82,6 +82,7 @@ func _ready() -> void:
 	ui.open_of = func(c: int, n: int) -> bool: return MinigolfProgress.hole_open(c, n)
 	ui.course_open_of = func(c: int) -> bool: return MinigolfProgress.course_open(c)
 	ui.settings_of = _settings_state
+	ui.calm = world.calm
 	add_child(ui)
 	add_child(LilloCapture.new())
 	_connect_ui()
@@ -345,6 +346,7 @@ func _physics_process(_delta: float) -> void:
 	ui.set_clock(sim.clock(), sim.strokes, mode != "stroll" and MinigolfScore.medal_slipping(sim.clock(), hole.medals))
 	if sim.holed:
 		playing = false
+		ui.still_clock()
 		ghost.record(sim.position)
 		var run := run_id
 		get_tree().create_timer(0.9).timeout.connect(func() -> void:
@@ -574,6 +576,7 @@ func _toggle(key: String) -> void:
 		"calm":
 			world.calm = not world.calm
 			camera.calm = world.calm
+			ui.calm = world.calm
 			LilloSettings.write("calm", world.calm)
 		"aim": LilloSettings.write("aim", not LilloSettings.read("aim", true))
 		"look":

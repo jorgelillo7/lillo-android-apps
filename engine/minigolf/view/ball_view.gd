@@ -345,9 +345,9 @@ func set_ghosts(list: Array, font: Font) -> void:
 		var label := Label3D.new()
 		label.text = entry.name
 		label.font = font
-		label.font_size = 60
+		label.font_size = 50
 		label.pixel_size = 0.006
-		label.outline_size = 20
+		label.outline_size = 16
 		# The name in the ghost's own colour, lifted towards white so it reads on the grass.
 		label.modulate = tint.lerp(Color.WHITE, 0.35)
 		label.outline_modulate = colours.ink

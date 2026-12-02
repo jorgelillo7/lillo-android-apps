@@ -19,7 +19,8 @@ func test_the_overview_never_cuts_a_cable_car_at_the_frame_edge() -> void:
 			port.add_child(rig)
 			rig.current = true
 			rig.frame(hole)
-			var frame := Rect2(Vector2.ZERO, Vector2(size))
+			# A whole pylon keeps a little air from the edge; a cut one has points beyond it.
+			var frame := Rect2(Vector2.ZERO, Vector2(size)).grow(-0.01 * size.x)
 			for outline in world.cable_cars:
 				var inside := 0
 				for p in outline:

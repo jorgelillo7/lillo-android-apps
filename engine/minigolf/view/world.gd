@@ -1135,12 +1135,16 @@ func _cable_car(xf: Transform3D) -> void:
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(-0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	var outline := PackedVector3Array()
-	for z in [-0.35, 0.35]:
-		outline.append(foot * Vector3(0, 0, z))
-		outline.append(foot * Vector3(0, 2.7, z))
-	for x in [-0.4, 0.4]:
-		for y in [-0.4, 0.4]:
-			outline.append(cabin * Vector3(x, y, 0))
+	for x in [-0.35, 0.35]:
+		for z in [-0.5, 0.5]:
+			outline.append(foot * Vector3(x, 0, z))
+	for z in [-0.2, 0.2]:
+		outline.append(foot * Vector3(-0.2, 2.8, z))
+		outline.append(foot * Vector3(0.8, 2.95, z))
+	for x in [-0.43, 0.43]:
+		for y in [-0.45, 0.45]:
+			for z in [-0.53, 0.53]:
+				outline.append(cabin * Vector3(x, y, z))
 	cable_cars.append(outline)
 
 

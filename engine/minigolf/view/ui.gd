@@ -52,6 +52,8 @@ var clock_plate_node: PanelContainer
 var hud_top: VBoxContainer
 ## The HUD's current scale (`hud_scale` of the canvas).
 var hud_factor := 1.0
+## "Calm camera": the slipping clock turns red without beating.
+var calm := false
 var countdown_label: Label
 var level_map: LilloLevelMap
 var map_course := 0
@@ -306,7 +308,13 @@ func _build_hud() -> void:
 	hud.add_child(hud_top)
 	clock_plate_node = clock_plate(colours)
 	clock_label = clock_plate_node.get_child(0)
-	hud_top.add_child(clock_plate_node)
+	# A plain holder, not a container, so the plate's heartbeat scale is not reset on every tick.
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	holder.add_child(clock_plate_node)
+	clock_plate_node.resized.connect(func() -> void: holder.custom_minimum_size = clock_plate_node.size)
+	hud_top.add_child(holder)
 	hole_label = _label("", HOLE_SIZE, Color.WHITE)
 	hud_top.add_child(hole_label)
 	strokes_label = _label("", STROKES_SIZE, Color.WHITE)
@@ -376,7 +384,8 @@ func _fit_hole_label() -> void:
 func show_hud(hole_text: String, stroll: bool) -> void:
 	hole_label.text = hole_text
 	_fit_hole_label()
-	clock_label.get_parent().visible = not stroll
+	clock_plate_node.get_parent().visible = not stroll
+	clock_plate_node.scale = Vector2.ONE
 	strokes_label.text = texts.strokes % 0
 	hint_label.text = ""
 	countdown_label.text = ""
@@ -390,7 +399,7 @@ func set_clock(ticks: int, strokes: int, slipping := false) -> void:
 	# A heartbeat on the plate while the medal slips, twice a second.
 	var plate := clock_plate_node
 	plate.pivot_offset = plate.size / 2.0
-	var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)), 6.0) if slipping else 0.0
+	var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)), 6.0) if slipping and not calm else 0.0
 	plate.scale = Vector2.ONE * (1.0 + 0.07 * beat)
 	strokes_label.text = texts.strokes % strokes
 
@@ -433,6 +442,11 @@ static func _size_plate(plate: PanelContainer, scale: float) -> void:
 	label.add_theme_font_size_override("font_size", size)
 	label.custom_minimum_size.x = size * 3.6
 	plate.reset_size()
+
+
+## Settles the clock's plate at its own size, as the ball drops.
+func still_clock() -> void:
+	clock_plate_node.scale = Vector2.ONE
 
 
 func set_hint(text: String) -> void:
