@@ -152,10 +152,14 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := _column(12)
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(column)
-	var title := _label(texts.title, 64, Color.WHITE)
+	var card := _panel(false)
+	(card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(colours.panel, 0.82)
+	card.add_child(column)
+	var holder := _centre(card)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(holder)
+	var title := _label(texts.title, 60, Color.WHITE)
 	title.add_theme_constant_override("outline_size", 18)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size.x = 560
@@ -595,7 +599,7 @@ func show_party_turn(party: MinigolfParty) -> void:
 
 
 func _cell(text: String, strong := false, left := false) -> Label:
-	var label := _label(text, 28 if strong else 26, colours.ink, not strong)
+	var label := _label(text, 30 if strong else 26, colours.accent if strong else colours.ink, true)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if left:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

@@ -2,7 +2,7 @@
 ## the 3D world and screens (view/), and handles the pull-back gesture and the back button.
 ## Options after `--`: `--hole=<id>` plays a hole, `--autoplay` plays its reference shots,
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
-## `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
+## `--party-card` (a pass-and-play scorecard half played), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line,
 ## `--mode=stress` (the biggest hole, eight ghosts, every effect; prints the frame time),
 ## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
@@ -130,6 +130,14 @@ func _start_from(args: PackedStringArray) -> void:
 	elif args.has("--profile"):
 		_show_menu()
 		ui.show_profile("Lola", 0, 1)
+	elif args.has("--party-card"):
+		party = MinigolfParty.new(["Lola", "Paco", "Abuela Mari", "Iker"], MinigolfDaily.round_of(today))
+		for t in [[260, 2], [310, 2], [420, 3], [290, 2], [240, 1], [500, 4], [380, 3], [270, 2]]:
+			party.record(t[0], t[1])
+		mode = "party"
+		world.build(MinigolfCourses.by_id(party.current_hole()))
+		camera.frame(world.hole)
+		ui.show_party_turn(party)
 	elif args.has("--round-result"):
 		_demo_round_result()
 	elif MinigolfProgress.best(MinigolfCourses.hole(0, 1).id) == 0 and not args.has("--menu"):
@@ -183,33 +191,42 @@ func _settings_state() -> Dictionary:
 func _show_menu() -> void:
 	_stop()
 	_music("menu")
-	if world.hole == null:
-		world.build(MinigolfCourses.by_id(MinigolfDaily.round_of(today)[0]))
-		camera.frame(world.hole)
+	_backdrop()
 	var own := MinigolfShareCode.decode(MinigolfProgress.official_code(today), AVATARS, MinigolfPalette.BALLS.size())
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
 
 
+## Today's first hole behind the screens, when nothing has been drawn yet.
+func _backdrop() -> void:
+	if world.hole == null:
+		world.build(MinigolfCourses.by_id(MinigolfDaily.round_of(today)[0]))
+		camera.frame(world.hole)
+
+
 func _show_courses(stroll: bool) -> void:
 	_stop()
+	_backdrop()
 	ui.show_courses(stroll)
 
 
 func _show_map(c: int) -> void:
 	_stop()
+	_backdrop()
 	course = c
 	ui.show_map(c)
 
 
 func _show_party() -> void:
 	_stop()
+	_backdrop()
 	var names: Array = LilloSettings.read("party_names", [])
 	ui.show_party_setup(names)
 
 
 func _show_table() -> void:
 	_stop()
+	_backdrop()
 	ui.show_table(MinigolfProgress.standings(today), MinigolfProgress.standings(today - 1))
 
 

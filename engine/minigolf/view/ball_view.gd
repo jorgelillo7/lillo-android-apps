@@ -181,4 +181,4 @@ func show_ghosts(tick: float) -> void:
 	for g in _ghosts:
 		var ghost: MinigolfGhost = g.ghost
 		g.node.position = ghost.at(tick)
-		g.node.visible = not ghost.finished(tick) or tick < 30
+		g.node.visible = tick < (ghost.points.size() - 1) * MinigolfGhost.EVERY + 120

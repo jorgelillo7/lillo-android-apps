@@ -44,3 +44,39 @@ plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily`
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
 `--map=<course>`, `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
 `--hole-result`, `--round-result`, `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
+
+## Store listing
+
+```bash
+engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]/<locale>/ (8 each)
+.venv/bin/python engine/minigolf/tools/generate_store_assets.py   # play/src/main/play/listings/
+.venv/bin/python engine/minigolf/tools/art/illustrations.py [icon-art|feature-art]   # Gemini, billed per image
+```
+
+## Play Console answers
+
+| Section | Answer |
+|---|---|
+| Package name | `com.jorgelillo.minigolf` (versionCode 1, version 1.0) |
+| App or game | Game · category **Sports** (or Casual) · Free · default language Spanish (Spain) |
+| Privacy policy | `https://jorgelillo7.github.io/privacy/minigolf/` (linked from About; the page itself is still to be written in that repo) |
+| App access | All functionality is available without special access |
+| Ads | No |
+| Content rating | IARC questionnaire, category **Game**: no violence, fear, sex, language, drugs or gambling; no purchases; users can't chat; results are shared only by the player copying a message into their own chat app (no in-app sharing of user content to others through a service); no location. Expected PEGI 3 / ESRB Everyone |
+| Target audience | 13+ as the other games (under-13s bring in the Families policy) |
+| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. A result code holds a name the player types and is copied by them to the clipboard; it never leaves the phone through the game |
+| Advertising ID | No |
+
+## Release
+
+**First release, as for Summandos** (OPERATIONS of `engine/summandos`, "Release"): the owner runs
+`scripts/new-upload-key.sh minigolf`, creates the app "¿Quién emboca antes?" with package
+`com.jorgelillo.minigolf` in Play Console and answers the forms above; then a signed bundle
+(`scripts/engine-export.sh --aab engine/minigolf`, `scripts/verify-bundle.sh`), the smoke test on
+the same build, the listing with `./gradlew :engine:minigolf:play:publishReleaseListing` (graphics
+moved aside the first time) and the bundle as a production draft. The game has no bought models,
+so nothing in it has to stay on the Mac. Later releases: bump `version/code` and `version/name` in
+`export_presets.cfg` (and `config/version` in `project.godot`), rewrite the release notes, add a
+row to `release-notes.md`, merge, smoke test, `scripts/engine-release.sh engine/minigolf`, then
+promote with the Release workflow (`-f app=minigolf -f action=promote`), which waits for the
+owner's approval.

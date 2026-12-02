@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Captures Putt Dash's raw store screenshots, drawn off-screen on the Mac: phone (1080x2424) into
+# store/raw/<locale>/ and 10" tablet sideways (2560x1600) into store/raw-tablet/<locale>/, for
+# tools/generate_store_assets.py. Friends in the table and ghosts come from --demo (made-up runs of
+# the reference shots); progress from tools/samples/progress.cfg. engine-shot.sh restores the
+# player's own save after each shot.
+# Usage (repo root): engine/minigolf/tools/capture_store_screenshots.sh
+set -euo pipefail
+
+game=engine/minigolf
+progress=$game/tools/samples/progress.cfg
+rm -f $game/store/raw/*/*.png $game/store/raw-tablet/*/*.png
+for device in store tablet; do
+for pair in es-ES:es en-US:en; do
+  locale=${pair%%:*}
+  lang=${pair##*:}
+  out=$game/store/raw/$locale
+  [ "$device" = tablet ] && out=$game/store/raw-tablet/$locale
+  mkdir -p "$out"
+  shot() { scripts/engine-shot.sh --$device --progress $progress "$@" >/dev/null; }
+  shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-6 --aim=-90,0.55
+  shot $game "$out/02-ghosts.png" 5.0 -- --lang=$lang --demo --daily
+  shot $game "$out/03-table.png" 3 -- --lang=$lang --demo --table
+  shot $game "$out/04-lighthouse.png" 3.6 -- --lang=$lang --hole=coast-5 --autoplay
+  shot $game "$out/05-party.png" 3 -- --lang=$lang --party-card
+  shot $game "$out/06-dusk.png" 3.5 -- --lang=$lang --hole=sierra-6 --look=dusk
+  shot $game "$out/07-map.png" 3 -- --lang=$lang --map=1
+  shot $game "$out/08-result.png" 3 -- --lang=$lang --round-result
+  echo "$device $locale done"
+done
+done
