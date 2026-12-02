@@ -356,7 +356,11 @@ func set_ghosts(list: Array, font: Font) -> void:
 		label.position = Vector3(0, 0.5, 0)
 		node.add_child(label)
 		add_child(node)
-		_ghosts.append({"node": node, "ghost": entry.ghost})
+		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label})
+
+
+## How far down the canvas the HUD's clock, hole name and strokes reach, at most.
+const HUD_DEPTH := 205.0
 
 
 func show_ghosts(tick: float) -> void:
@@ -364,3 +368,10 @@ func show_ghosts(tick: float) -> void:
 		var ghost: MinigolfGhost = g.ghost
 		g.node.position = ghost.at(tick)
 		g.node.visible = tick < (ghost.points.size() - 1) * MinigolfGhost.EVERY + 120
+		# A name drawn under the clock and the hole's name would garble both: it hides up there.
+		var eye := get_viewport().get_camera_3d()
+		var label: Label3D = g.label
+		if eye:
+			var top := label.global_position
+			label.visible = eye.is_position_behind(top) \
+				or eye.unproject_position(top).y > HUD_DEPTH
