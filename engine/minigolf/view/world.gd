@@ -738,9 +738,9 @@ func _build_clouds() -> void:
 	for i in 54:
 		var angle := random.randf() * TAU
 		var near := i >= 44
-		var dist := random.randf_range(13.0, 30.0) if near else sqrt(random.randf()) * 46.0 + 6.0
+		var dist := random.randf_range(20.0, 34.0) if near else sqrt(random.randf()) * 42.0 + 10.0
 		var at := centre + Vector2(cos(angle), sin(angle)) * dist
-		var y := low - (random.randf_range(2.5, 5.0) if near else random.randf_range(8.0, 9.5))
+		var y := low - (random.randf_range(4.0, 6.0) if near else random.randf_range(8.0, 9.5))
 		_cloud(st, Vector3(at.x, y, at.y), random.randf_range(1.0, 1.7), random)
 	var soft := KIT.material(1.0)
 	soft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -749,8 +749,8 @@ func _build_clouds() -> void:
 	_clouds.add_child(node)
 	for i in 4:
 		var angle := TAU * (i + random.randf() * 0.6) / 4.0
-		var at := centre + Vector2(cos(angle), sin(angle)) * random.randf_range(22.0, 32.0)
-		var top := low - random.randf_range(0.5, 4.0)
+		var at := centre + Vector2(cos(angle), sin(angle)) * random.randf_range(30.0, 40.0)
+		var top := low - random.randf_range(3.0, 6.0)
 		var circle := _rounded(Rect2(at - Vector2.ONE * 0.2, Vector2.ONE * 0.4), random.randf_range(1.3, 2.3))
 		_islet(_far_ground, _smooth(circle, 2), top, 2)
 		_tree(_foliage, Vector3(at.x, top, at.y), random.randf_range(0.8, 1.1), random.randi() % 3 == 0)

@@ -15,7 +15,10 @@ const CHASE_FAR := 13.0
 const LOOK_AHEAD := 6.0
 ## Near the cup the chase stops turning, so it never flips as the ball rolls past.
 const HOLD_NEAR_CUP := 2.5
+## Share of the screen's width the overview gives the track: less sideways, where the near rim's
+## props would otherwise crowd the foreground.
 const MARGIN := 0.86
+const MARGIN_SIDEWAYS := 0.6
 ## How far towards the overview a drag pulls out; holding still pulls out all the way.
 const AIM_PULL := 0.4
 const LOOK_PULL := 1.0
@@ -94,6 +97,14 @@ func frame(on_hole: MinigolfHole) -> void:
 	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
 
 
+## A turned phone or a resized window: the lens and the overview are fitted again.
+func _process(_delta: float) -> void:
+	if hole and get_viewport().get_visible_rect().size != _fitted_for:
+		_refit()
+		if not chasing:
+			_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
+
+
 ## Starts chasing the ball at `ball` on `on_hole`, already in place (no easing in).
 func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
 	frame(on_hole)
@@ -137,6 +148,7 @@ func _fit_overview(yaw: float) -> float:
 		for z in [b.position.y, b.end.y]:
 			for y in [hole.lowest_level() * MinigolfHole.LEVEL, hole.highest_level() * MinigolfHole.LEVEL + 0.4]:
 				corners.append(Vector3(x, y, z))
+	var margin := MARGIN if size.x < size.y else MARGIN_SIDEWAYS
 	var low := 4.0
 	var high := 120.0
 	var keep := transform
@@ -149,7 +161,7 @@ func _fit_overview(yaw: float) -> float:
 				inside = false
 				break
 			var p := unproject_position(c)
-			if p.x < size.x * (1.0 - MARGIN) / 2.0 or p.x > size.x * (1.0 + MARGIN) / 2.0 or p.y < size.y * 0.13 or p.y > size.y * 0.94:
+			if p.x < size.x * (1.0 - margin) / 2.0 or p.x > size.x * (1.0 + margin) / 2.0 or p.y < size.y * 0.13 or p.y > size.y * 0.94:
 				inside = false
 				break
 		if inside:
@@ -296,13 +308,7 @@ func _ground_focus(ball: Vector3, previous: Vector3) -> Vector3:
 ## drag is on (never turns, pulls out a little), `looking` while the finger is held still (pulls
 ## out all the way). Calm holds the overview.
 func follow(ball: Vector3, delta: float, aiming := false, resting := false, looking := false) -> void:
-	if hole == null:
-		return
-	if get_viewport().get_visible_rect().size != _fitted_for:
-		_refit()
-		if not chasing:
-			_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
-	if not chasing:
+	if hole == null or not chasing:
 		return
 	_pull_goal = maxf(_held_pull, LOOK_PULL if looking else (AIM_PULL if aiming else 0.0))
 	_pull = move_toward(_pull, _pull_goal, delta * PULL_RATE)
