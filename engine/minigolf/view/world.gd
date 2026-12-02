@@ -5,7 +5,7 @@ class_name MinigolfWorld
 extends Node3D
 
 const KIT := preload("res://view/mesh_kit.gd")
-const RIM := 2.3
+const RIM := 2.8
 ## How far a rail's body reaches out past the track's edge, off where the ball can go.
 const RAIL_OUT := 0.3
 const BEVEL := 0.06
@@ -33,6 +33,11 @@ var _water_material: ShaderMaterial
 var _props: SurfaceTool
 var _foliage: SurfaceTool
 var _ice_st: SurfaceTool
+## Thin cloth (parasols, the bandstand's roof): seen from below, lit through by the sun.
+var _canopy_st: SurfaceTool
+var _canopies := 0
+## Gentle grass mounds on the islet, off the play: [Vector2 centre, radius, height].
+var _mounds: Array = []
 var _ice_tiles := 0
 var _far_ground: SurfaceTool
 ## The islet outlines of the hole, for what stands on them.
@@ -96,6 +101,8 @@ func build(on_hole: MinigolfHole) -> void:
 	_props = KIT.begin()
 	_foliage = KIT.begin()
 	_ice_st = KIT.begin()
+	_canopy_st = KIT.begin()
+	_canopies = 0
 	_ice_tiles = 0
 	_water_st = KIT.begin()
 	_islands(ground)
@@ -106,6 +113,7 @@ func build(on_hole: MinigolfHole) -> void:
 	_tee(ground)
 	for p in hole.props:
 		_prop(String(p[0]), Vector2(p[1], p[2]) * MinigolfHole.CELL)
+	_mound_up(ground)
 	_landmark_islet(ground)
 	_scatter()
 	_far_ground = ground
@@ -132,6 +140,13 @@ func build(on_hole: MinigolfHole) -> void:
 	var outlined := KIT.material()
 	LilloMaterials.outlined(outlined, colours.ink, 2.0)
 	_content.add_child(_instance(KIT.finish(_props, outlined)))
+	if _canopies > 0:
+		var cloth := KIT.material()
+		cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cloth.backlight_enabled = true
+		cloth.backlight = Color(0.62, 0.6, 0.58)
+		LilloMaterials.outlined(cloth, colours.ink, 2.0)
+		_content.add_child(_instance(KIT.finish(_canopy_st, cloth)))
 	var leaves := ShaderMaterial.new()
 	_leaves = leaves
 	leaves.shader = FOLIAGE
@@ -874,8 +889,13 @@ static func _lobe(st: SurfaceTool, centre: Vector3, radius: float, squash: float
 func _prop(kind: String, at: Vector2) -> void:
 	var y := hole.height_at(at.x, at.y)
 	if is_nan(y):
-		y = hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+		y = _ground_at(at)
 	var base := Vector3(at.x, y, at.y)
+	# Decoration on the near side the overview looks over would fill the foreground; the hole's
+	# landmarks always stand.
+	if kind in ["tree", "pine", "palm", "parasol", "rock", "flowers"] and _in_overview_cone(at) \
+			and _distance_to_track(at) > 0.2:
+		return
 	var towards := _facing_point() - at
 	var xf := Transform3D(Basis(Vector3.UP, atan2(towards.x, towards.y)), base)
 	_taken.append([at, 1.0])
@@ -988,8 +1008,8 @@ func _parasol(xf: Transform3D) -> void:
 		var top := xf * Vector3(0, 1.95, 0)
 		var b := xf * Vector3(cos(a1) * 1.0, 1.5, sin(a1) * 1.0)
 		var c := xf * Vector3(cos(a0) * 1.0, 1.5, sin(a0) * 1.0)
-		KIT.tri_facing(_props, top, b, c, stripe if i % 2 == 0 else colours.white, Vector3.UP)
-		KIT.tri_facing(_props, top, c, b, colours.white.darkened(0.2), Vector3.DOWN)
+		KIT.tri_facing(_canopy_st, top, b, c, stripe if i % 2 == 0 else colours.white, Vector3.UP)
+	_canopies += 1
 
 
 ## The whitewashed windmill: a round tower with a red cap and four sails turning on its front.
@@ -1074,9 +1094,10 @@ func _bandstand(xf: Transform3D) -> void:
 	for i in 12:
 		var a0 := TAU * i / 12
 		var a1 := TAU * (i + 1) / 12
-		KIT.tri_facing(_props, xf * Vector3(0, 2.0, 0), xf * Vector3(cos(a0) * 1.12, 1.4, sin(a0) * 1.12),
+		KIT.tri_facing(_canopy_st, xf * Vector3(0, 2.0, 0), xf * Vector3(cos(a0) * 1.12, 1.4, sin(a0) * 1.12),
 			xf * Vector3(cos(a1) * 1.12, 1.4, sin(a1) * 1.12), stripe if i % 2 == 0 else colours.white,
 			xf.basis * Vector3(cos(a0 + 0.26), 0.8, sin(a0 + 0.26)))
+	_canopies += 1
 	KIT.ball(_props, _piece(xf, Vector3(0, 2.05, 0)), 0.1, 2, 5, colours.gold)
 
 
@@ -1091,17 +1112,30 @@ func _fountain(xf: Transform3D) -> void:
 	KIT.ball(_props, _piece(xf, Vector3(0, 1.42, 0)), 0.12, 3, 6, colours.foam, 1.6)
 
 
-## The Sierra's cable car: a pylon with a cable running out over the clouds and a cabin on it.
+## The Sierra's cable car: a short pylon, its cable running straight away from the hole and down
+## into the clouds (never across the view of the track), a cabin hanging on it.
 func _cable_car(xf: Transform3D) -> void:
-	for x in [-0.32, 0.32]:
-		KIT.box(_props, _piece(xf, Vector3(x, 1.6, 0), Basis(Vector3.FORWARD, -x * 0.25)), Vector3(0.14, 3.2, 0.14), colours.ink.lightened(0.25))
-	KIT.box(_props, _piece(xf, Vector3(0, 3.25, 0)), Vector3(1.4, 0.14, 0.18), colours.ink.lightened(0.25))
-	KIT.cylinder(_props, _piece(xf, Vector3(-0.6, 3.32, -7.0), Basis(Vector3.RIGHT, PI / 2.0)), 0.025, 0.025, 14.0, 4, colours.ink)
-	var cabin := _piece(xf, Vector3(-0.6, 2.25, 2.4))
-	KIT.cylinder(_props, cabin * Transform3D(Basis(), Vector3(0, 0.38, 0)), 0.03, 0.03, 0.7, 4, colours.ink)
-	KIT.box(_props, cabin, Vector3(0.95, 0.8, 0.75), stripe, colours.white)
-	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0, 0.08, 0.38)), Vector3(0.75, 0.32, 0.02), colours.sky)
-	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0, 0.08, -0.38)), Vector3(0.75, 0.32, 0.02), colours.sky)
+	var middle := hole.bounds().get_center()
+	var away := Vector2(xf.origin.x, xf.origin.z) - middle
+	away = away.normalized() if away.length() > 0.1 else Vector2(1, 0)
+	var size := xf.basis.get_scale().x
+	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * size)
+	var foot := Transform3D(turn, xf.origin)
+	var steel: Color = colours.ink.lightened(0.25)
+	for z in [-0.3, 0.3]:
+		KIT.box(_props, _piece(foot, Vector3(0, 1.3, z), Basis(Vector3.RIGHT, z * 0.2)), Vector3(0.14, 2.6, 0.14), steel)
+	KIT.box(_props, _piece(foot, Vector3(0.3, 2.65, 0)), Vector3(0.9, 0.12, 0.16), steel)
+	var top := Vector3(0.6, 2.7, 0)
+	var end := Vector3(9.0, -2.5, 0)
+	var length := top.distance_to(end)
+	var tilt := Basis(Vector3.BACK, atan2(end.y - top.y, end.x - top.x) - PI / 2.0)
+	KIT.cylinder(_props, _piece(foot, top, tilt), 0.025, 0.025, length, 4, colours.ink)
+	var hang := top.lerp(end, 0.24)
+	var cabin := _piece(foot, hang - Vector3(0, 0.85, 0))
+	KIT.cylinder(_props, cabin * Transform3D(Basis(), Vector3(0, 0.38, 0)), 0.03, 0.03, 0.5, 4, colours.ink)
+	KIT.box(_props, cabin, Vector3(0.75, 0.8, 0.95), stripe, colours.white)
+	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
+	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(-0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 
 
 ## The course's landmark on its own islet beyond the cup, off to one side so the flag stays clear,
@@ -1239,7 +1273,7 @@ func _scatter() -> void:
 					continue
 				if random.randf() < 0.3:
 					continue
-				var base := Vector3(p.x, top, p.y)
+				var base := Vector3(p.x, _ground_at(p), p.y)
 				var roll := random.randf()
 				# Behind the tee the camera looks over the grass: only low things there.
 				if (p - tee).dot(ahead) < 0.5:
@@ -1247,7 +1281,7 @@ func _scatter() -> void:
 					_taken.append([p, 0.4])
 					placed += 1
 					continue
-				var tall := clear > 1.25
+				var tall := clear > 1.25 and not _in_overview_cone(p)
 				match hole.course:
 					0:
 						if tall and roll < 0.4: _tree(_foliage, base, random.randf_range(0.75, 1.0), random.randf() < 0.35)
@@ -1268,6 +1302,81 @@ func _scatter() -> void:
 			z += 1.3
 	if hole.course != 1 and not _shapes.is_empty():
 		_fence(_shapes[0], random)
+
+
+## Gentle mounds on the islet's grass from the hole's id, each clear of the track, its rails and
+## the rim, so the ground rolls a little but never under the play.
+func _mound_up(st: SurfaceTool) -> void:
+	_mounds = []
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(hole.id + "mounds")
+	var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+	for shape: PackedVector2Array in _shapes:
+		var low := Vector2(INF, INF)
+		var high := -low
+		for p in shape:
+			low = low.min(p)
+			high = high.max(p)
+		for attempt in 120:
+			if _mounds.size() >= 12:
+				break
+			var p := Vector2(random.randf_range(low.x, high.x), random.randf_range(low.y, high.y))
+			var r := random.randf_range(0.6, 1.5)
+			if not Geometry2D.is_point_in_polygon(p, shape) or _rim_distance(p, shape) < r + 0.05:
+				continue
+			if _distance_to_track(p) < r + 0.45 or _taken.any(func(t: Array) -> bool: return (t[0] as Vector2).distance_to(p) < t[1] + r):
+				continue
+			var height := random.randf_range(0.3, 0.5) * minf(r, 1.2)
+			_mounds.append([p, r, height])
+			_mound(st, Vector3(p.x, top - 0.02, p.y), r, height + 0.02, random.randf() * TAU)
+
+
+## A low faceted dome of grass, lighter on top.
+func _mound(st: SurfaceTool, base: Vector3, radius: float, height: float, turn: float) -> void:
+	var rings := 3
+	var sides := 11
+	var point := func(k: int, ring: int) -> Vector3:
+		var v := PI / 2.0 * ring / rings
+		var u := TAU * k / sides + turn
+		return base + Vector3(cos(u) * cos(v) * radius, sin(v) * height, sin(u) * cos(v) * radius)
+	for ring in rings:
+		var colour: Color = colours.grass.lerp(colours.grass_light, float(ring) / (rings - 1))
+		for k in sides:
+			var a: Vector3 = point.call(k, ring)
+			var b: Vector3 = point.call(k + 1, ring)
+			var c: Vector3 = point.call(k + 1, ring + 1)
+			var d: Vector3 = point.call(k, ring + 1)
+			var out := (a + b) / 2.0 - base
+			if ring == rings - 1:
+				KIT.tri_facing(st, a, b, c, colour, Vector3.UP)
+			else:
+				KIT.face(st, a, b, c, d, colour, Vector3(out.x, 0.6, out.z))
+
+
+## The grass height at a point on the islet, mounds included.
+func _ground_at(p: Vector2) -> float:
+	var y := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+	var lift := 0.0
+	for m in _mounds:
+		var d := p.distance_to(m[0]) / float(m[1])
+		if d < 1.0:
+			lift = maxf(lift, float(m[2]) * sqrt(1.0 - d * d))
+	return y + lift
+
+
+## True on the near side of the islet the overview camera looks over, upright (behind the tee)
+## or sideways: tall things there would fill the foreground of the menus and cards.
+func _in_overview_cone(p: Vector2) -> bool:
+	var middle := hole.bounds().get_center()
+	var v := p - middle
+	if v.length() < 0.1:
+		return false
+	var yaw := MinigolfCameraRig.overview_yaw(hole)
+	for turn in [0.0, MinigolfCameraRig.sideways_turn(hole)]:
+		var eye := Vector2(sin(yaw + turn), cos(yaw + turn))
+		if v.normalized().dot(eye) > cos(deg_to_rad(45.0)):
+			return true
+	return false
 
 
 func _rim_distance(p: Vector2, shape: PackedVector2Array) -> float:
@@ -1304,11 +1413,11 @@ func _fence(shape: PackedVector2Array, random: RandomNumberGenerator) -> void:
 			continue
 		for j in run.size():
 			var p: Vector2 = run[j]
-			KIT.box(_props, Transform3D(Basis(), Vector3(p.x, top + 0.3, p.y)), Vector3(0.09, 0.6, 0.09), colour)
+			KIT.box(_props, Transform3D(Basis(), Vector3(p.x, _ground_at(p) + 0.3, p.y)), Vector3(0.09, 0.6, 0.09), colour)
 			if j > 0:
 				var q: Vector2 = run[j - 1]
 				var mid := (p + q) / 2.0
 				var turn := Basis(Vector3.UP, -atan2(p.y - q.y, p.x - q.x))
 				for h in [0.22, 0.45]:
-					KIT.box(_props, Transform3D(turn, Vector3(mid.x, top + h, mid.y)), Vector3(p.distance_to(q), 0.06, 0.04), colour)
+					KIT.box(_props, Transform3D(turn, Vector3(mid.x, _ground_at(mid) + h, mid.y)), Vector3(p.distance_to(q), 0.06, 0.04), colour)
 		return

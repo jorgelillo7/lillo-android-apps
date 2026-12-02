@@ -6,9 +6,9 @@ extends Node3D
 
 const DOTS := 14
 const AIM_LENGTH := 4.5
-const TRAIL := 14
+const TRAIL := 20
 ## Speed (m/s) at which the trail is at its fullest.
-const TRAIL_FULL := 6.0
+const TRAIL_FULL := 4.5
 const SOFT_DOT := "shader_type spatial;\nrender_mode unshaded, shadows_disabled, depth_draw_never;\nuniform vec4 colour : source_color;\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5));\n\tALBEDO = colour.rgb;\n\tALPHA = colour.a * smoothstep(0.5, 0.15, d);\n}\n"
 
 var colours: Dictionary
@@ -137,7 +137,7 @@ func _show_trail(at: Vector3) -> void:
 		if _history.size() > TRAIL:
 			_history.pop_back()
 	_trail_mesh.clear_surfaces()
-	var strength := clampf((_speed - 0.8) / TRAIL_FULL, 0.0, 1.0)
+	var strength := clampf((_speed - 0.5) / TRAIL_FULL, 0.0, 1.0)
 	if strength <= 0.01 or _history.size() < 2:
 		return
 	var points: Array[Vector3] = [at]
@@ -151,8 +151,8 @@ func _show_trail(at: Vector3) -> void:
 		along.y = 0.0
 		var side := Vector3(-along.z, 0, along.x).normalized() if along.length() > 0.001 else Vector3.RIGHT
 		var fade := 1.0 - float(i) / (points.size() - 1)
-		var width := MinigolfSim.RADIUS * (0.35 + 0.65 * strength) * fade
-		var colour := Color(_trail_colour, 0.75 * strength * fade)
+		var width := MinigolfSim.RADIUS * (0.6 + 0.9 * strength) * sqrt(fade)
+		var colour := Color(_trail_colour, (0.35 + 0.6 * strength) * fade)
 		_trail_mesh.surface_set_color(colour)
 		_trail_mesh.surface_add_vertex(p + side * width)
 		_trail_mesh.surface_set_color(colour)
@@ -164,13 +164,13 @@ func _show_trail(at: Vector3) -> void:
 func puff(at: Vector3, colour: Color, strength: float) -> void:
 	var dust := CPUParticles3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * 0.3
+	quad.size = Vector2.ONE * 0.42
 	dust.mesh = quad
 	dust.material_override = _sprite(colour)
-	dust.amount = 5 + int(strength * 5.0)
+	dust.amount = 7 + int(strength * 7.0)
 	dust.one_shot = true
 	dust.explosiveness = 1.0
-	dust.lifetime = 0.55
+	dust.lifetime = 0.7
 	dust.direction = Vector3.UP
 	dust.spread = 80.0
 	dust.initial_velocity_min = 0.6
@@ -183,7 +183,8 @@ func puff(at: Vector3, colour: Color, strength: float) -> void:
 	grow.add_point(Vector2(1, 1.6))
 	dust.scale_amount_curve = grow
 	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 0.9))
+	fade.set_color(0, Color(1, 1, 1, 1.0))
+	fade.add_point(0.5, Color(1, 1, 1, 0.85))
 	fade.set_color(1, Color(1, 1, 1, 0.0))
 	dust.color_ramp = fade
 	dust.position = at

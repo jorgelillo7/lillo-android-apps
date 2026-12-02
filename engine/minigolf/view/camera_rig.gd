@@ -27,7 +27,7 @@ const FOLLOW_RATE := 5.0
 const PULL_RATE := 4.0
 ## Props tall enough to hide the ball, and how high the chase may tilt to see past them.
 const TALL := {"lighthouse": 3.5, "windmill_house": 2.9, "windmill": 2.9, "bandstand": 2.1, "beach_bar": 1.9,
-	"cable_car": 3.4, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
+	"cable_car": 2.8, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
 const STEEPEST := 72.0
 
 var hole: MinigolfHole
@@ -45,6 +45,7 @@ var _pull_goal := 0.0
 var _held_pull := 0.0
 var _fitted_for := Vector2.ZERO
 var _pitch := CHASE_PITCH
+var _overview_pitch := OVERVIEW_PITCH
 ## [Vector2 centre, radius, height] of what could stand between the camera and the ball.
 var _columns: Array = []
 
@@ -74,18 +75,8 @@ func frame(on_hole: MinigolfHole) -> void:
 	_pull = 0.0
 	_pull_goal = 0.0
 	_held_pull = 0.0
-	var tee := hole.to_world(hole.tee)
-	var cup := hole.to_world(hole.cup)
-	var along := Vector2(cup.x - tee.x, cup.z - tee.z)
+	_overview_yaw = overview_yaw(hole)
 	var bounds := hole.bounds()
-	if along.length() < 0.5:
-		along = Vector2(0, -1)
-	# Upright the hole runs up the screen; along its longer side when the tee and cup are close.
-	if absf(along.x) > absf(along.y) * 1.2 and bounds.size.x > bounds.size.y:
-		along = Vector2(signf(along.x), 0)
-	elif absf(along.y) >= absf(along.x) or bounds.size.y >= bounds.size.x:
-		along = Vector2(0, signf(along.y) if along.y != 0.0 else -1.0)
-	_overview_yaw = atan2(-along.x, -along.y)
 	var middle := bounds.get_center()
 	var height := (hole.lowest_level() + hole.highest_level()) * MinigolfHole.LEVEL / 2.0
 	_centre = Vector3(middle.x, height, middle.y)
@@ -95,6 +86,22 @@ func frame(on_hole: MinigolfHole) -> void:
 	_fitted_for = Vector2.ZERO
 	_refit()
 	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
+
+
+## The overview's yaw for `on_hole` when upright (a quarter turn more sideways): the cup at the
+## far end, the hole up the screen along its longer side.
+static func overview_yaw(on_hole: MinigolfHole) -> float:
+	var tee := on_hole.to_world(on_hole.tee)
+	var cup := on_hole.to_world(on_hole.cup)
+	var along := Vector2(cup.x - tee.x, cup.z - tee.z)
+	var bounds := on_hole.bounds()
+	if along.length() < 0.5:
+		along = Vector2(0, -1)
+	if absf(along.x) > absf(along.y) * 1.2 and bounds.size.x > bounds.size.y:
+		along = Vector2(signf(along.x), 0)
+	elif absf(along.y) >= absf(along.x) or bounds.size.y >= bounds.size.x:
+		along = Vector2(0, signf(along.y) if along.y != 0.0 else -1.0)
+	return atan2(-along.x, -along.y)
 
 
 ## A turned phone or a resized window: the lens and the overview are fitted again.
@@ -130,14 +137,47 @@ func hold_pull(amount: float) -> void:
 
 func _sideways_turn() -> float:
 	var size := get_viewport().get_visible_rect().size
-	return PI / 2.0 if size.x > size.y else 0.0
+	return sideways_turn(hole) if size.x > size.y else 0.0
+
+
+## The quarter turn the overview makes sideways: towards the side of the hole with fewer tall
+## props, so they stand beyond the track rather than in the foreground.
+static func sideways_turn(on_hole: MinigolfHole) -> float:
+	var yaw := overview_yaw(on_hole)
+	var middle := on_hole.bounds().get_center()
+	var eye := Vector2(sin(yaw + PI / 2.0), cos(yaw + PI / 2.0))
+	var score := 0.0
+	for p in on_hole.props:
+		var kind := String(p[0])
+		if TALL.has(kind):
+			var weight := 3.0 if kind in ["cable_car", "windmill_house", "windmill", "bandstand", "beach_bar"] else 1.0
+			score += weight * signf((Vector2(p[1], p[2]) * MinigolfHole.CELL - middle).dot(eye))
+	return -PI / 2.0 if score > 0.0 else PI / 2.0
 
 
 func _refit() -> void:
 	var size := get_viewport().get_visible_rect().size
 	_fitted_for = size
 	_lens(size)
-	_overview_distance = _fit_overview(_overview_yaw + _sideways_turn())
+	var yaw := _overview_yaw + _sideways_turn()
+	# Tilt up past anything tall standing between the overview and the track.
+	_overview_pitch = OVERVIEW_PITCH
+	while true:
+		_overview_distance = _fit_overview(yaw)
+		if _overview_pitch >= STEEPEST or not _overview_blocked(_overview_pose(yaw, _overview_distance).origin):
+			break
+		_overview_pitch += 4.0
+
+
+## True when a tall prop stands between the overview's eye and the track's middle or near edge.
+func _overview_blocked(eye: Vector3) -> bool:
+	var b := hole.bounds()
+	var ground := hole.lowest_level() * MinigolfHole.LEVEL + MinigolfSim.RADIUS
+	var near := Vector2(clampf(eye.x, b.position.x, b.end.x), clampf(eye.z, b.position.y, b.end.y))
+	for target in [b.get_center(), near, (b.get_center() + near) / 2.0]:
+		if _blocked(eye, Vector3(target.x, ground, target.y)):
+			return true
+	return false
 
 
 func _fit_overview(yaw: float) -> float:
@@ -173,7 +213,7 @@ func _fit_overview(yaw: float) -> float:
 
 
 func _overview_pose(yaw: float, distance: float) -> Transform3D:
-	var basis := Basis.from_euler(Vector3(deg_to_rad(-OVERVIEW_PITCH), yaw, 0))
+	var basis := Basis.from_euler(Vector3(deg_to_rad(-_overview_pitch), yaw, 0))
 	return Transform3D(basis, _centre + basis.z * distance)
 
 

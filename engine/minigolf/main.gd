@@ -361,6 +361,7 @@ func _autoplay_step() -> void:
 		auto_wait += 1
 		return
 	sim.shoot(float(shot[0]), float(shot[1]))
+	_putt_puff(float(shot[1]))
 	audio.play("putt", 0.8 + float(shot[1]) * 0.5)
 	auto_next += 1
 	auto_wait = 0
@@ -449,6 +450,11 @@ func _hole_done() -> void:
 			party.record(ticks, sim.strokes)
 			audio.play("medal")
 			ui.show_party_turn(party)
+
+
+## A puff of grass dust where the ball is struck, bigger for a harder putt.
+func _putt_puff(power: float) -> void:
+	ball_view.puff(sim.position - Vector3(0, MinigolfSim.RADIUS * 0.8, 0), colours.dust, clampf(power, 0.3, 1.0))
 
 
 func _medal_sound(medal: MinigolfScore.Medal) -> void:
@@ -608,6 +614,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not aim_shot.is_empty() and not aim_shot.cancelled and sim.ready():
 				var angle := camera.world_angle(aim_shot.direction, sim.position)
 				sim.shoot(angle, aim_shot.power)
+				_putt_puff(aim_shot.power)
 				audio.play("putt", 0.8 + aim_shot.power * 0.5)
 				audio.buzz(20)
 				hint_left = ""

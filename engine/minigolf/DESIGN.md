@@ -31,12 +31,13 @@ Everything is built from the hole's data at run time (`view/world.gd`), flat-sha
 colours, so a hole is a handful of merged meshes (ground, rails, props, swaying foliage, water,
 clouds) plus its movers and turning parts; no bought or downloaded models:
 
-- **Islets**: the track's footprint grown 2.3 m, rounded and given a pebble's wobbly rim, cut
+- **Islets**: the track's footprint grown 2.8 m, rounded and given a pebble's wobbly rim, cut
   where the track is open to the sea (a boardwalk, a jump) but always solid under every cell: a
   grass top with a rounded lip, a chalk band, and an underside of faceted coral cones on a loose
   grid, short at the rim and long in the middle, so any outline tapers like a pebble. One or two
   waterfalls fall from a pool on the rim into the clouds (`view/water.gdshader`, still with
-  "Calm camera"). A prop standing beyond the rim gets its own small islet.
+  "Calm camera"). Gentle grass mounds roll on the rim, never under the track or its rails. A prop
+  standing beyond the rim gets its own small islet.
 - **Track**: cells at their heights in half-metre tiles, mown bands a metre wide, the grass
   darkening softly towards a rail; sand, ice, boost strips with chevrons, cliff faces where a level
   drops. The tee is a mat in the course's colour. Ice is its own glossy mesh (`view/ice.gdshader`):
@@ -50,13 +51,15 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   sliding gate; the lighthouse is a round obstacle in Coast 5.
 - **Landmarks and props** (`_prop`, `_landmark`): whitewashed windmill with turning sails,
   striped lighthouse with a turning lamp (a beam at dusk), bandstand, beach bar, tiled fountain,
-  parasols, buoys, a cable car in the Sierra. Each hole also gets its course's landmark on an
+  parasols and the bandstand's roof in cloth the sun shines through (light underneath), buoys, a
+  cable car in the Sierra whose cable runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
   islet of its own beyond the cup, off to one side so the flag stays clear, joined by a stone
   aqueduct when close, so every hole has a silhouette. Props turn their fronts to the tee.
 - **Dressing** (`_scatter`): trees (a round crown of faceted puffs, some in blossom), bushes,
   sandstone rock clusters and flowers scattered on the islet from the hole's id, palms on the
   Coast and snow-tipped pines in the Sierra; trees stand back from the rails and only flowers grow
-  behind the tee, where the camera looks over the grass; a short fence on the rim in the Meadow and
+  behind the tee and on the near side the overview looks over (which side sideways is chosen
+  away from the hole's tall props), so nothing tall crowds a menu's foreground; a short fence on the rim in the Meadow and
   the Sierra.
 - **Around**: a sea of clouds below that drifts: smooth puffy clusters lit by hand in
   `view/cloud.gdshader` (white tops, a soft shaded underside, a bright rim) floating on a pale
@@ -67,7 +70,7 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   waves, clouds drift, the balloon bobs. "Calm camera" stills all of it.
 - **Ball** in the player's colour with the core's outline and a soft shadow under it that
   spreads as it flies, a pulsing ring when it is ready to shoot, a ribbon trail that grows with
-  speed, a squash and a puff of dust on landings and hard rails; the flag rattles on a lip-out and
+  speed, a puff of dust where it is struck, a squash and a puff on landings and rail hits; the flag rattles on a lip-out and
   hops and spins when the ball drops, with a burst of stars, and a medal throws confetti in its
   colour from the cup. Friends' ghosts are translucent balls of their colour with their name.
 
