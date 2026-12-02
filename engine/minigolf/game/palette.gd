@@ -25,13 +25,14 @@ const LOOKS := {
 		"lamp": Color("#FFE7A3"), "lamp_energy": 0.0,
 		"rail_side": Color("#E6D6C4"), "fairway_edge": Color("#5DB862"), "grass_light": Color("#6FC77A"),
 		"foam": Color("#E9FAFF"), "shadow": Color("#2B2540"), "dust": Color("#FFF3DD"),
+		"ice_sheen": Color("#F2FBFF"), "ice_glow": 0.1, "cloud_rim": Color("#FFFFFF"),
 	},
 	"dusk": {
 		"sky_top": Color("#3B2F63"), "sky": Color("#F7A27A"), "ambient": Color("#C9A7C8"),
 		"sun": Color("#FFC59A"), "sun_energy": 0.95,
 		"fairway": Color("#4FA98A"), "fairway_stripe": Color("#449A7E"), "grass": Color("#3C8C73"),
 		"chalk": Color("#D9B9A6"), "underside": Color("#A0527A"), "underside_dark": Color("#7A3C66"),
-		"rail": Color("#F3E3D3"), "sand": Color("#D9B47A"), "ice": Color("#A9D6EE"), "boost": Color("#FFC83D"),
+		"rail": Color("#F3E3D3"), "sand": Color("#D9B47A"), "ice": Color("#A6DCFA"), "boost": Color("#FFC83D"),
 		"water": Color("#3F8FC4"), "cliff": Color("#C9A48E"),
 		"ball": Color("#FFFFFF"), "ink": Color("#1C1830"), "cloud": Color("#F6C3B4"), "cloud_shade": Color("#C99AB2"), "deep_sky": Color("#6E5A9E"),
 		"tree": Color("#2F8C66"), "tree_dark": Color("#246E55"), "blossom": Color("#E58AB4"), "trunk": Color("#7A5040"),
@@ -43,6 +44,7 @@ const LOOKS := {
 		"lamp": Color("#FFD27A"), "lamp_energy": 1.6,
 		"rail_side": Color("#DCC6BA"), "fairway_edge": Color("#3D8F74"), "grass_light": Color("#4A9F82"),
 		"foam": Color("#FFE3D8"), "shadow": Color("#1C1830"), "dust": Color("#F3D9C6"),
+		"ice_sheen": Color("#C9E9FF"), "ice_glow": 0.42, "cloud_rim": Color("#FFE8DC"),
 	},
 }
 

@@ -15,6 +15,7 @@ Every colour is in `game/palette.gd`, in two looks (Settings → Look):
 | Islet grass / chalk band / coral underside | `#58B368` / `#F6E7C8` / `#E88F7A` | `#3C8C73` / `#D9B9A6` / `#A0527A` |
 | Rail body / its outer side | `#FFF8EC` / `#E6D6C4` | `#F3E3D3` / `#DCC6BA` |
 | Fairway's soft edge by a rail / islet's grass lip | `#5DB862` / `#6FC77A` | `#3D8F74` / `#4A9F82` |
+| Ice sheen (glow) / cloud rim | `#F2FBFF` (0.1) / `#FFFFFF` | `#C9E9FF` (0.42) / `#FFE8DC` |
 | Waterfall foam / dust puffs / ball's soft shadow | `#E9FAFF` / `#FFF3DD` / `#2B2540` | `#FFE3D8` / `#F3D9C6` / `#1C1830` |
 | Course stripe: Meadow / Coast / Sierra | `#22B8A7` / `#FF6F59` / `#8B6FE8` | same |
 | Sand / ice / boost | `#FBE7B5` / `#CFEFFF` / `#FFD23F` | toned |
@@ -38,7 +39,9 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   "Calm camera"). A prop standing beyond the rim gets its own small islet.
 - **Track**: cells at their heights in half-metre tiles, mown bands a metre wide, the grass
   darkening softly towards a rail; sand, ice, boost strips with chevrons, cliff faces where a level
-  drops. The tee is a mat in the course's colour.
+  drops. The tee is a mat in the course's colour. Ice is its own glossy mesh (`view/ice.gdshader`):
+  faint streaks, a cold sheen at grazing angles that glows more at dusk so the warm sun never
+  turns it grey.
 - **Rails**: chunky bevelled beams. The face towards the play is exactly where the ball bounces;
   the body grows 0.3 m outwards off the track, darker on its outer side, with the course's stripe
   along the top and a post capping every end. Along a ramp a rail follows the slope. Interior
@@ -55,7 +58,9 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   Coast and snow-tipped pines in the Sierra; trees stand back from the rails and only flowers grow
   behind the tee, where the camera looks over the grass; a short fence on the rim in the Meadow and
   the Sierra.
-- **Around**: a sea of puffy clouds below that drifts, a few nearer ones for depth, far islets
+- **Around**: a sea of clouds below that drifts: smooth puffy clusters lit by hand in
+  `view/cloud.gdshader` (white tops, a soft shaded underside, a bright rim) floating on a pale
+  blanket that fades into the fog, a few nearer ones for depth, far islets
   with a tree, a striped hot-air balloon; one shadowed sun, a procedural sky in the look's colours.
 - **Motion**: crowns sway in the vertex shader (`view/foliage.gdshader`, the outline sways with
   them through the core's `sway.gdshaderinc`), sails and the lamp turn, waterfalls run, the flag

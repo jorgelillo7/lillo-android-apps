@@ -14,6 +14,8 @@ const SUB := 4
 const EDGE := 0.55
 const WATER := preload("res://view/water.gdshader")
 const FOLIAGE := preload("res://view/foliage.gdshader")
+const CLOUD := preload("res://view/cloud.gdshader")
+const ICE := preload("res://view/ice.gdshader")
 ## Each course's landmarks, one per hole in turn, on an islet of its own beyond the cup.
 const LANDMARKS := [["windmill_house", "bandstand", "fountain"], ["lighthouse", "beach_bar", "fountain"],
 	["cable_car", "windmill_house"]]
@@ -30,6 +32,8 @@ var _falls := 0
 var _water_material: ShaderMaterial
 var _props: SurfaceTool
 var _foliage: SurfaceTool
+var _ice_st: SurfaceTool
+var _ice_tiles := 0
 var _far_ground: SurfaceTool
 ## The islet outlines of the hole, for what stands on them.
 var _shapes: Array = []
@@ -91,6 +95,8 @@ func build(on_hole: MinigolfHole) -> void:
 	var rails := KIT.begin()
 	_props = KIT.begin()
 	_foliage = KIT.begin()
+	_ice_st = KIT.begin()
+	_ice_tiles = 0
 	_water_st = KIT.begin()
 	_islands(ground)
 	_track(ground)
@@ -106,6 +112,12 @@ func build(on_hole: MinigolfHole) -> void:
 	_build_clouds()
 	_content.add_child(_instance(KIT.finish(ground, _material)))
 	_content.add_child(_instance(KIT.finish(rails, _material)))
+	if _ice_tiles > 0:
+		var ice := ShaderMaterial.new()
+		ice.shader = ICE
+		ice.set_shader_parameter("sheen", colours.ice_sheen)
+		ice.set_shader_parameter("glow", colours.ice_glow)
+		_content.add_child(_instance(KIT.finish(_ice_st, ice)))
 	_water_material = ShaderMaterial.new()
 	_water_material.shader = WATER
 	_water_material.set_shader_parameter("water", colours.water)
@@ -486,7 +498,11 @@ func _track(st: SurfaceTool) -> void:
 					if bordered.E: edge = minf(edge, (x0 + c - p.x) / EDGE)
 					var shade: Color = colours.fairway_edge if cell.surface == "grass" else base.darkened(0.12)
 					tints.append(base.lerp(shade, 0.85 * (1.0 - clampf(edge, 0.0, 1.0))))
-				KIT.quad4(st, points[0], points[1], points[2], points[3], tints[0], tints[1], tints[2], tints[3])
+				if cell.surface == "ice":
+					KIT.quad4(_ice_st, points[0], points[1], points[2], points[3], tints[0], tints[1], tints[2], tints[3])
+					_ice_tiles += 1
+				else:
+					KIT.quad4(st, points[0], points[1], points[2], points[3], tints[0], tints[1], tints[2], tints[3])
 		if cell.boost != "":
 			_chevrons(st, key, cell.boost)
 		var inner := []
@@ -749,28 +765,49 @@ func _process(delta: float) -> void:
 
 
 
-## The sea of clouds below the islet: puffy clusters drifting, a few nearer ones for depth, far
-## islets each with a tree, and a hot-air balloon.
+## The sea of clouds below the islet: a deep layer of puffy clusters drifting, a few nearer ones
+## for depth, far islets each with a tree, and a hot-air balloon.
 func _build_clouds() -> void:
 	var centre := hole.bounds().get_center()
 	var low := hole.lowest_level() * MinigolfHole.LEVEL
 	_clouds = Node3D.new()
 	_content.add_child(_clouds)
-	var st := KIT.begin()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(hole.id)
-	for i in 54:
+	for i in 118:
 		var angle := random.randf() * TAU
-		var near := i >= 44
-		var dist := random.randf_range(20.0, 34.0) if near else sqrt(random.randf()) * 42.0 + 10.0
+		var near := i >= 110
+		var dist := random.randf_range(20.0, 34.0) if near else sqrt(random.randf()) * 50.0 + 8.0
 		var at := centre + Vector2(cos(angle), sin(angle)) * dist
-		var y := low - (random.randf_range(4.0, 6.0) if near else random.randf_range(8.0, 9.5))
-		_cloud(st, Vector3(at.x, y, at.y), random.randf_range(1.0, 1.7), random)
-	var soft := KIT.material(1.0)
-	soft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var node := _instance(KIT.finish(st, soft))
+		var y := low - (random.randf_range(4.5, 6.0) if near else random.randf_range(9.0, 10.5))
+		_cloud(st, Vector3(at.x, y, at.y), random.randf_range(1.2, 2.0), 4 if dist > 34.0 else 6, random)
+	var material := ShaderMaterial.new()
+	material.shader = CLOUD
+	material.set_shader_parameter("top", colours.cloud)
+	material.set_shader_parameter("shade", colours.cloud_shade)
+	material.set_shader_parameter("rim", colours.cloud_rim)
+	var mesh := st.commit()
+	mesh.surface_set_material(0, material)
+	var node := _instance(mesh)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_clouds.add_child(node)
+	# The blanket the puffs float on, so gaps between them read as cloud, not sky.
+	var floor_st := KIT.begin()
+	var floor_y := low - 9.6
+	for k in 24:
+		var a0 := TAU * k / 24.0
+		var a1 := TAU * (k + 1) / 24.0
+		KIT.tri_facing(floor_st, Vector3(centre.x, floor_y, centre.y),
+			Vector3(centre.x + cos(a0) * 90.0, floor_y, centre.y + sin(a0) * 90.0),
+			Vector3(centre.x + cos(a1) * 90.0, floor_y, centre.y + sin(a1) * 90.0), colours.cloud_shade, Vector3.UP)
+	var blanket := StandardMaterial3D.new()
+	blanket.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	blanket.albedo_color = colours.cloud_shade.lerp(colours.deep_sky, 0.45)
+	var floor_node := _instance(KIT.finish(floor_st, blanket))
+	floor_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_clouds.add_child(floor_node)
 	for i in 4:
 		var angle := TAU * (i + random.randf() * 0.6) / 4.0
 		var at := centre + Vector2(cos(angle), sin(angle)) * random.randf_range(30.0, 40.0)
@@ -799,16 +836,35 @@ func _build_clouds() -> void:
 	_content.add_child(_balloon)
 
 
-## One cloud: a few faceted puffs, flat underneath, shaded towards the bottom.
-func _cloud(st: SurfaceTool, at: Vector3, size: float, random: RandomNumberGenerator) -> void:
-	var puffs := random.randi_range(3, 5)
-	for k in puffs:
-		var offset := Vector3(random.randf_range(-1.6, 1.6), 0.0, random.randf_range(-1.0, 1.0)) * size
-		var r := random.randf_range(1.0, 1.7) * size * (1.25 if k == 0 else 1.0)
-		var colour: Color = colours.cloud.lerp(colours.cloud_shade, random.randf() * 0.25)
-		KIT.ball(st, Transform3D(Basis(Vector3.UP, k), at + offset), r, 4, 8, colour, 0.62, 0.0)
-		KIT.ball(st, Transform3D(Basis(Vector3.UP, k + 0.4), at + offset - Vector3(0, r * 0.12, 0)), r * 1.02, 4, 8,
-			colours.cloud_shade, 0.4, 0.0)
+## One cloud: a big lobe with smaller ones round it, their bottoms near one level so the
+## underside reads flat and soft, each smooth (its own normals) for the cloud shader to light.
+func _cloud(st: SurfaceTool, at: Vector3, size: float, lobes: int, random: RandomNumberGenerator) -> void:
+	for k in lobes:
+		var r := (random.randf_range(1.6, 2.1) if k == 0 else random.randf_range(0.9, 1.5)) * size
+		var angle := random.randf() * TAU
+		var spread := 0.0 if k == 0 else random.randf_range(1.2, 2.3) * size
+		var offset := Vector3(cos(angle) * spread * 1.3, r * 0.55, sin(angle) * spread)
+		_lobe(st, at + offset, r, 0.78)
+
+
+## A smooth squashed sphere.
+static func _lobe(st: SurfaceTool, centre: Vector3, radius: float, squash: float) -> void:
+	var rings := 4
+	var sides := 9
+	var point := func(u: float, v: float) -> Vector3:
+		return Vector3(sin(v) * cos(u), cos(v), sin(v) * sin(u))
+	for r in rings:
+		var v0 := PI * r / rings
+		var v1 := PI * (r + 1) / rings
+		for k in sides:
+			var u0 := TAU * k / sides
+			var u1 := TAU * (k + 1) / sides
+			var quad := [point.call(u0, v0), point.call(u1, v0), point.call(u1, v1), point.call(u0, v1)]
+			for i in [0, 1, 2, 0, 2, 3]:
+				var d: Vector3 = quad[i]
+				var n := Vector3(d.x, d.y / squash, d.z).normalized()
+				st.set_normal(n)
+				st.add_vertex(centre + Vector3(d.x, d.y * squash, d.z) * radius)
 
 
 # --- Props and landmarks ------------------------------------------------------------------------
