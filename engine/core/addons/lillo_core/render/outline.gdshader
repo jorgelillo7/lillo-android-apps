@@ -8,8 +8,10 @@ uniform float width = 3.0;
 // Pushes the rim back by this share of the view depth, so it loses to the model's own faces where
 // they lie together (a two-sided model's open edges, the inside of a cape) and shows only round it.
 uniform float depth_push = 0.0;
+#include "res://addons/lillo_core/render/sway.gdshaderinc"
 void vertex() {
-	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec3 local = swayed(VERTEX, MODEL_MATRIX, COLOR.a, TIME);
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(local, 1.0);
 	vec3 normal = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec2 push = (PROJECTION_MATRIX * vec4(normal, 0.0)).xy;
 	if (length(push) > 0.0001) {

@@ -13,6 +13,12 @@ const BEVEL := 0.06
 const SUB := 4
 const EDGE := 0.55
 const WATER := preload("res://view/water.gdshader")
+const FOLIAGE := preload("res://view/foliage.gdshader")
+## Each course's landmarks, one per hole in turn, on an islet of its own beyond the cup.
+const LANDMARKS := [["windmill_house", "bandstand", "fountain"], ["lighthouse", "beach_bar", "fountain"],
+	["cable_car", "windmill_house"]]
+## How far a crown sways, metres.
+const SWAY := 0.06
 
 var colours: Dictionary
 var hole: MinigolfHole
@@ -22,6 +28,15 @@ var _cuts: Array = []
 var _water_st: SurfaceTool
 var _falls := 0
 var _water_material: ShaderMaterial
+var _props: SurfaceTool
+var _foliage: SurfaceTool
+var _far_ground: SurfaceTool
+## The islet outlines of the hole, for what stands on them.
+var _shapes: Array = []
+## Places already used: [Vector2 centre, radius].
+var _taken: Array = []
+## Things that turn by themselves: [node, local axis, radians a second].
+var _spin: Array = []
 var _content: Node3D
 var _movers: Array = []
 var _flag: Node3D
@@ -61,18 +76,25 @@ func build(on_hole: MinigolfHole) -> void:
 	_content = Node3D.new()
 	add_child(_content)
 	_movers.clear()
+	_spin.clear()
+	_taken = []
 	var ground := KIT.begin()
 	var rails := KIT.begin()
-	var props := KIT.begin()
+	_props = KIT.begin()
+	_foliage = KIT.begin()
 	_water_st = KIT.begin()
 	_islands(ground)
 	_track(ground)
 	_rails(rails)
-	_bumpers(props)
-	_cup(props)
+	_bumpers(_props)
+	_cup(_props)
 	_tee(ground)
 	for p in hole.props:
-		_prop(props, String(p[0]), Vector2(p[1], p[2]) * MinigolfHole.CELL)
+		_prop(String(p[0]), Vector2(p[1], p[2]) * MinigolfHole.CELL)
+	_landmark_islet(ground)
+	_scatter()
+	_far_ground = ground
+	_build_clouds()
 	_content.add_child(_instance(KIT.finish(ground, _material)))
 	_content.add_child(_instance(KIT.finish(rails, _material)))
 	_water_material = ShaderMaterial.new()
@@ -88,9 +110,14 @@ func build(on_hole: MinigolfHole) -> void:
 		_content.add_child(falls)
 	var outlined := KIT.material()
 	LilloMaterials.outlined(outlined, colours.ink, 2.0)
-	_content.add_child(_instance(KIT.finish(props, outlined)))
+	_content.add_child(_instance(KIT.finish(_props, outlined)))
+	var leaves := ShaderMaterial.new()
+	leaves.shader = FOLIAGE
+	leaves.set_shader_parameter("sway", 0.0 if calm else SWAY)
+	LilloMaterials.outlined(leaves, colours.ink, 2.0)
+	(leaves.next_pass as ShaderMaterial).set_shader_parameter("sway", 0.0 if calm else SWAY)
+	_content.add_child(_instance(KIT.finish(_foliage, leaves)))
 	_build_movers()
-	_build_clouds()
 
 
 func _instance(mesh: Mesh) -> MeshInstance3D:
@@ -181,6 +208,7 @@ func _islands(st: SurfaceTool) -> void:
 		shapes = _union(shapes, PackedVector2Array([pad.position, Vector2(pad.end.x, pad.position.y), pad.end,
 			Vector2(pad.position.x, pad.end.y)]))
 	_falls = 0
+	_shapes = shapes
 	for shape in shapes:
 		_falls += _islet(st, shape, top, _falls)
 
@@ -361,6 +389,7 @@ func _waterfalls(ring: PackedVector2Array, normals: PackedVector2Array, rings: A
 		var side := (ring[j] - ring[i]).normalized() * 0.32
 		var w := _water_st
 		var pool := p - normals[i] * 0.45
+		_taken.append([pool, 0.7])
 		for s in 10:
 			var a0 := TAU * s / 10
 			var a1 := TAU * (s + 1) / 10
@@ -666,139 +695,519 @@ func _process(delta: float) -> void:
 		_flag.rotation.y = sin(_time * 1.6) * 0.25
 	if _clouds:
 		_clouds.position.x = fmod(_time * 0.25, 30.0) - 15.0 if not calm else 0.0
-	if _balloon:
+	if _balloon and not calm:
 		_balloon.position.y = 6.0 + sin(_time * 0.4) * 0.6
+	if not calm:
+		for s in _spin:
+			(s[0] as Node3D).rotate_object_local(s[1], s[2] * delta)
 
 
-## A sea of clouds below the islet, a few far islets and a balloon.
+
+
+## The sea of clouds below the islet: puffy clusters drifting, a few nearer ones for depth, far
+## islets each with a tree, and a hot-air balloon.
 func _build_clouds() -> void:
-	var bounds := hole.bounds()
-	var centre := bounds.get_center()
+	var centre := hole.bounds().get_center()
 	var low := hole.lowest_level() * MinigolfHole.LEVEL
 	_clouds = Node3D.new()
 	_content.add_child(_clouds)
 	var st := KIT.begin()
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(hole.id)
-	for i in 170:
+	for i in 54:
 		var angle := random.randf() * TAU
-		var dist := sqrt(random.randf()) * 48.0 + 3.0
+		var near := i >= 44
+		var dist := random.randf_range(13.0, 30.0) if near else sqrt(random.randf()) * 46.0 + 6.0
 		var at := centre + Vector2(cos(angle), sin(angle)) * dist
-		var r := random.randf_range(1.5, 3.8)
-		var colour: Color = colours.cloud.lerp(colours.cloud_shade, random.randf() * 0.6)
-		KIT.ball(st, Transform3D(Basis().scaled(Vector3(1.4, 0.5, 1.0)), Vector3(at.x, low - 7.5 + random.randf() * 1.2, at.y)), r, 4, 8, colour, 1.0, 0.15)
-	var cloud_material := KIT.material(1.0)
-	var node := _instance(KIT.finish(st, cloud_material))
+		var y := low - (random.randf_range(2.5, 5.0) if near else random.randf_range(8.0, 9.5))
+		_cloud(st, Vector3(at.x, y, at.y), random.randf_range(1.0, 1.7), random)
+	var soft := KIT.material(1.0)
+	soft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var node := _instance(KIT.finish(st, soft))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_clouds.add_child(node)
-	var far := KIT.begin()
 	for i in 4:
-		var angle := random.randf() * TAU
-		var at := centre + Vector2(cos(angle), sin(angle)) * random.randf_range(22.0, 34.0)
-		var y := low - random.randf_range(1.0, 4.0)
-		var r := random.randf_range(1.2, 2.4)
-		KIT.cylinder(far, Transform3D(Basis(), Vector3(at.x, y - 0.4, at.y)), r, r * 1.05, 0.4, 10, colours.chalk, colours.grass)
-		KIT.cylinder(far, Transform3D(Basis(Vector3.RIGHT, PI), Vector3(at.x, y - 0.4, at.y)), r * 1.05, 0.0, r * 1.6, 10, colours.underside)
-		_tree(far, Vector2(at.x, at.y), y, 0.9)
-	_content.add_child(_instance(KIT.finish(far, _material)))
+		var angle := TAU * (i + random.randf() * 0.6) / 4.0
+		var at := centre + Vector2(cos(angle), sin(angle)) * random.randf_range(22.0, 32.0)
+		var top := low - random.randf_range(0.5, 4.0)
+		var circle := _rounded(Rect2(at - Vector2.ONE * 0.2, Vector2.ONE * 0.4), random.randf_range(1.3, 2.3))
+		_islet(_far_ground, _smooth(circle, 2), top, 2)
+		_tree(_foliage, Vector3(at.x, top, at.y), random.randf_range(0.8, 1.1), random.randi() % 3 == 0)
 	_balloon = Node3D.new()
 	var b := KIT.begin()
-	KIT.ball(b, Transform3D(Basis(), Vector3(0, 1.2, 0)), 1.1, 6, 10, colours.accent, 1.15)
-	KIT.ball(b, Transform3D(Basis(), Vector3(0, 1.25, 0)), 1.12, 6, 10, colours.white, 0.35)
-	KIT.box(b, Transform3D(Basis(), Vector3(0, -0.4, 0)), Vector3(0.45, 0.35, 0.45), colours.trunk)
-	_balloon.add_child(_instance(KIT.finish(b, _material)))
-	_balloon.position = Vector3(centre.x + 14.0, 6.0, centre.y - 10.0)
+	for k in 10:
+		var colour: Color = colours.accent if k % 2 == 0 else colours.white
+		var a0 := TAU * k / 10.0
+		var a1 := TAU * (k + 1) / 10.0
+		for r in 6:
+			var v0 := PI * r / 6.0
+			var v1 := PI * (r + 1) / 6.0
+			var p := func(u: float, v: float) -> Vector3:
+				return Vector3(sin(v) * cos(u) * 1.1, 1.3 + cos(v) * 1.25 - (0.35 if v > PI * 0.6 else 0.0) * (v - PI * 0.6), sin(v) * sin(u) * 1.1)
+			KIT.face(b, p.call(a0, v0), p.call(a1, v0), p.call(a1, v1), p.call(a0, v1), colour,
+				Vector3(cos((a0 + a1) / 2.0), 0.3, sin((a0 + a1) / 2.0)))
+	KIT.box(b, Transform3D(Basis(), Vector3(0, -0.45, 0)), Vector3(0.5, 0.38, 0.5), colours.trunk)
+	var balloon_material := KIT.material()
+	LilloMaterials.outlined(balloon_material, colours.ink, 1.5)
+	_balloon.add_child(_instance(KIT.finish(b, balloon_material)))
+	_balloon.position = Vector3(centre.x + 14.0, 6.0, centre.y - 12.0)
 	_content.add_child(_balloon)
 
 
-## Decoration by kind at a point in metres, on whatever ground is there.
-func _prop(st: SurfaceTool, kind: String, at: Vector2) -> void:
+## One cloud: a few faceted puffs, flat underneath, shaded towards the bottom.
+func _cloud(st: SurfaceTool, at: Vector3, size: float, random: RandomNumberGenerator) -> void:
+	var puffs := random.randi_range(3, 5)
+	for k in puffs:
+		var offset := Vector3(random.randf_range(-1.6, 1.6), 0.0, random.randf_range(-1.0, 1.0)) * size
+		var r := random.randf_range(1.0, 1.7) * size * (1.25 if k == 0 else 1.0)
+		var colour: Color = colours.cloud.lerp(colours.cloud_shade, random.randf() * 0.25)
+		KIT.ball(st, Transform3D(Basis(Vector3.UP, k), at + offset), r, 4, 8, colour, 0.62, 0.0)
+		KIT.ball(st, Transform3D(Basis(Vector3.UP, k + 0.4), at + offset - Vector3(0, r * 0.12, 0)), r * 1.02, 4, 8,
+			colours.cloud_shade, 0.4, 0.0)
+
+
+# --- Props and landmarks ------------------------------------------------------------------------
+
+## Decoration from the hole's data by kind at a point in metres, on whatever ground is there,
+## turned to face the track.
+func _prop(kind: String, at: Vector2) -> void:
 	var y := hole.height_at(at.x, at.y)
 	if is_nan(y):
 		y = hole.lowest_level() * MinigolfHole.LEVEL - 0.03
 	var base := Vector3(at.x, y, at.y)
+	var towards := _facing_point() - at
+	var xf := Transform3D(Basis(Vector3.UP, atan2(towards.x, towards.y)), base)
+	_taken.append([at, 1.0])
 	match kind:
-		"tree": _tree(st, at, y, 1.0)
-		"pine": _pine(st, base)
-		"palm": _palm(st, base)
-		"rock": KIT.ball(st, Transform3D(Basis().scaled(Vector3(1.2, 0.7, 1.0)), base + Vector3(0, 0.15, 0)), 0.45, 3, 6, colours.rock)
-		"flowers":
-			for i in 5:
-				var p := base + Vector3(sin(i * 2.4) * 0.35, 0.08, cos(i * 2.4) * 0.35)
-				KIT.ball(st, Transform3D(Basis(), p), 0.1, 2, 5, colours.blossom if i % 2 == 0 else colours.white)
-		"windmill_house": _windmill_house(st, base)
-		"lighthouse": _lighthouse(st, base)
-		"parasol":
-			KIT.cylinder(st, Transform3D(Basis(), base), 0.04, 0.04, 1.6, 5, colours.white)
-			for i in 8:
-				var a0 := TAU * i / 8
-				var a1 := TAU * (i + 1) / 8
-				KIT.tri(st, base + Vector3(0, 1.85, 0), base + Vector3(cos(a1) * 0.9, 1.45, sin(a1) * 0.9),
-					base + Vector3(cos(a0) * 0.9, 1.45, sin(a0) * 0.9), stripe if i % 2 == 0 else colours.white)
+		"tree": _tree(_foliage, base, 1.0, int(absf(at.x * 7.0 + at.y * 3.0)) % 3 == 0)
+		"pine": _pine(_foliage, base, 1.0)
+		"palm": _palm(_foliage, base, 1.0)
+		"rock": _rock(base, 1.0, hash(at))
+		"flowers": _flowers(base, hash(at))
+		"parasol": _parasol(xf)
 		"buoy":
-			KIT.ball(st, Transform3D(Basis(), base + Vector3(0, 0.3, 0)), 0.32, 4, 8, colours.white)
-			KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 0.2, 0)), 0.33, 0.33, 0.16, 8, stripe)
-		"beach_bar":
-			KIT.box(st, Transform3D(Basis(), base + Vector3(0, 0.45, 0)), Vector3(1.4, 0.9, 0.9), colours.wall)
-			KIT.box(st, Transform3D(Basis(), base + Vector3(0, 0.95, 0)), Vector3(1.7, 0.1, 1.2), stripe)
-			KIT.box(st, Transform3D(Basis(), base + Vector3(0, 0.6, 0.47)), Vector3(1.2, 0.15, 0.06), colours.white)
-		"bandstand":
-			KIT.cylinder(st, Transform3D(Basis(), base), 0.9, 0.9, 0.2, 10, colours.wall)
-			for i in 6:
-				var a := TAU * i / 6
-				KIT.cylinder(st, Transform3D(Basis(), base + Vector3(cos(a) * 0.75, 0.2, sin(a) * 0.75)), 0.05, 0.05, 1.0, 5, colours.white)
-			KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 1.2, 0)), 1.05, 0.0, 0.6, 10, stripe)
-		"cable_car":
-			KIT.box(st, Transform3D(Basis(), base + Vector3(0, 2.4, 0)), Vector3(0.9, 0.75, 0.7), stripe, colours.white)
-			KIT.box(st, Transform3D(Basis(), base + Vector3(0, 2.4, 0.36)), Vector3(0.7, 0.3, 0.02), colours.sky)
-			KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 2.75, 0)), 0.03, 0.03, 0.8, 4, colours.ink)
-			KIT.cylinder(st, Transform3D(Basis(Vector3.FORWARD, PI / 2.0), base + Vector3(6, 3.55, 0)), 0.02, 0.02, 12.0, 4, colours.ink)
+			KIT.ball(_props, Transform3D(Basis(), base + Vector3(0, 0.3, 0)), 0.32, 4, 8, colours.white)
+			KIT.cylinder(_props, Transform3D(Basis(), base + Vector3(0, 0.2, 0)), 0.33, 0.33, 0.16, 8, stripe)
+		_: _landmark(kind, xf)
 
 
-func _tree(st: SurfaceTool, at: Vector2, y: float, size: float) -> void:
-	var base := Vector3(at.x, y, at.y)
-	var blossom := int(absf(at.x * 7.0 + at.y * 3.0)) % 3 == 0
-	KIT.cylinder(st, Transform3D(Basis(), base), 0.12 * size, 0.09 * size, 0.8 * size, 6, colours.trunk)
-	KIT.ball(st, Transform3D(Basis(), base + Vector3(0, 1.15 * size, 0)), 0.6 * size, 3, 7,
-		colours.blossom if blossom else colours.tree, 0.9, 0.08)
+## A landmark by kind, `xf` placing its foot (its front along local +z).
+func _landmark(kind: String, xf: Transform3D) -> void:
+	match kind:
+		"windmill", "windmill_house": _windmill_house(xf)
+		"lighthouse": _lighthouse(xf)
+		"beach_bar": _beach_bar(xf)
+		"bandstand": _bandstand(xf)
+		"cable_car": _cable_car(xf)
+		"fountain": _fountain(xf)
 
 
-func _pine(st: SurfaceTool, base: Vector3) -> void:
-	KIT.cylinder(st, Transform3D(Basis(), base), 0.1, 0.08, 0.5, 6, colours.trunk)
+func _piece(xf: Transform3D, at: Vector3, turn := Basis()) -> Transform3D:
+	return xf * Transform3D(turn, at)
+
+
+func _tree(st: SurfaceTool, base: Vector3, size: float, blossom: bool) -> void:
+	var trunk := Color(colours.trunk, 0.0)
+	KIT.cylinder(st, Transform3D(Basis(), base), 0.15 * size, 0.1 * size, 0.95 * size, 6, trunk)
+	var leaf: Color = colours.blossom if blossom else colours.tree
+	var dark: Color = colours.blossom.darkened(0.12) if blossom else colours.tree_dark
+	KIT.ball(st, Transform3D(Basis(), base + Vector3(0, 1.35, 0) * size), 0.72 * size, 3, 7, leaf, 0.92, 0.1)
+	KIT.ball(st, Transform3D(Basis(Vector3.UP, 0.6), base + Vector3(0.42, 1.05, 0.18) * size), 0.46 * size, 3, 6, dark, 0.9)
+	KIT.ball(st, Transform3D(Basis(Vector3.UP, 1.3), base + Vector3(-0.36, 1.12, -0.22) * size), 0.42 * size, 3, 6, dark, 0.9)
+	KIT.ball(st, Transform3D(Basis(), base + Vector3(0.05, 1.85, 0.05) * size), 0.36 * size, 3, 6, leaf.lightened(0.08), 0.9)
+
+
+func _pine(st: SurfaceTool, base: Vector3, size: float) -> void:
+	KIT.cylinder(st, Transform3D(Basis(), base), 0.12 * size, 0.09 * size, 0.55 * size, 6, Color(colours.trunk, 0.0))
 	for i in 3:
-		KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 0.4 + i * 0.42, 0)), 0.62 - i * 0.15, 0.0, 0.75, 7,
+		var at := base + Vector3(0, 0.45 + i * 0.5, 0) * size
+		KIT.cylinder(st, Transform3D(Basis(Vector3.UP, i * 0.5), at), (0.78 - i * 0.18) * size, 0.0, 0.9 * size, 7,
 			colours.tree_dark if i % 2 == 0 else colours.tree)
-	KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 1.55, 0)), 0.18, 0.0, 0.3, 7, colours.white)
+	if hole.course == 2:
+		KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 1.82, 0) * size), 0.22 * size, 0.0, 0.42 * size, 7, colours.white)
 
 
-func _palm(st: SurfaceTool, base: Vector3) -> void:
-	var top := base + Vector3(0.25, 1.7, 0)
-	for i in 5:
-		var a := base.lerp(top, i / 5.0) + Vector3(sin(i * 0.5) * 0.08, 0, 0)
-		KIT.cylinder(st, Transform3D(Basis(), a), 0.11 - i * 0.01, 0.1 - i * 0.01, 0.36, 6, colours.trunk.lightened(0.1 * (i % 2)))
+func _palm(st: SurfaceTool, base: Vector3, size: float) -> void:
+	var top := base + Vector3(0.3, 2.0, 0) * size
 	for i in 6:
-		var angle := TAU * i / 6
+		var a := base.lerp(top, i / 6.0) + Vector3(sin(i * 0.5) * 0.06, 0, 0) * size
+		KIT.cylinder(st, Transform3D(Basis(), a), (0.13 - i * 0.012) * size, (0.12 - i * 0.012) * size, 0.36 * size, 6,
+			Color(colours.trunk.lightened(0.12 * (i % 2)), 0.0))
+	for i in 7:
+		var angle := TAU * i / 7 + 0.3
 		var d := Vector3(cos(angle), 0, sin(angle))
-		var side := d.cross(Vector3.UP) * 0.18
-		KIT.tri(st, top, top + d * 1.0 - Vector3(0, 0.35, 0) + side, top + d * 1.0 - Vector3(0, 0.35, 0) - side, colours.tree)
-		KIT.tri(st, top, top + d * 1.0 - Vector3(0, 0.35, 0) - side, top + d * 1.0 - Vector3(0, 0.35, 0) + side, colours.tree)
-	KIT.ball(st, Transform3D(Basis(), top - Vector3(0, 0.08, 0)), 0.13, 2, 5, colours.trunk)
+		var side := d.cross(Vector3.UP) * 0.22 * size
+		var mid := top + d * 0.6 * size + Vector3(0, 0.12, 0) * size
+		var tip := top + d * 1.25 * size - Vector3(0, 0.45, 0) * size
+		var colour: Color = colours.tree if i % 2 == 0 else colours.tree_dark
+		KIT.tri_facing(st, top, mid + side, mid - side, colour, Vector3.UP)
+		KIT.tri_facing(st, mid + side, tip, mid - side, colour, Vector3.UP)
+		KIT.tri_facing(st, top, mid - side, mid + side, colour.darkened(0.15), Vector3.DOWN)
+		KIT.tri_facing(st, mid - side, tip, mid + side, colour.darkened(0.15), Vector3.DOWN)
+	KIT.ball(st, Transform3D(Basis(), top - Vector3(0, 0.08, 0)), 0.16 * size, 2, 5, Color(colours.trunk, 0.0))
 
 
-func _windmill_house(st: SurfaceTool, base: Vector3) -> void:
-	# The turning blades on the lane are the hole's mover; the whitewashed house stands beside it.
-	KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, -0.1, 0)), 0.7, 0.55, 1.9, 10, colours.white)
-	KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 1.8, 0)), 0.68, 0.0, 0.8, 10, colours.roof)
-	KIT.box(st, Transform3D(Basis(), base + Vector3(0, 0.4, 0.62)), Vector3(0.34, 0.6, 0.06), colours.ink)
+func _bush(base: Vector3, size: float, seed: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = seed
+	for k in 3:
+		var offset := Vector3(random.randf_range(-0.3, 0.3), 0.0, random.randf_range(-0.3, 0.3)) * size
+		var colour: Color = colours.tree if k % 2 == 0 else colours.tree_dark
+		KIT.ball(_foliage, Transform3D(Basis(Vector3.UP, k), base + offset + Vector3(0, 0.22, 0) * size),
+			random.randf_range(0.28, 0.4) * size, 3, 6, Color(colour, 0.35), 0.85, 0.08)
+
+
+func _rock(base: Vector3, size: float, seed: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = seed
+	for k in random.randi_range(2, 3):
+		var r := random.randf_range(0.22, 0.42) * size * (1.4 if k == 0 else 1.0)
+		var offset := Vector3(random.randf_range(-0.35, 0.35), 0.0, random.randf_range(-0.35, 0.35)) * size * (0.0 if k == 0 else 1.0)
+		var turn := Basis(Vector3.UP, random.randf() * TAU) * Basis(Vector3.RIGHT, random.randf_range(-0.3, 0.3))
+		KIT.ball(_props, Transform3D(turn, base + offset + Vector3(0, r * 0.45, 0)), r, 3, 5,
+			colours.rock.lerp(colours.rock.darkened(0.15), random.randf()), 0.72, 0.12)
+
+
+func _flowers(base: Vector3, seed: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = seed
+	var petals := [colours.blossom, colours.white, colours.gold]
+	for k in 5:
+		var p := base + Vector3(random.randf_range(-0.45, 0.45), 0.0, random.randf_range(-0.45, 0.45))
+		KIT.cylinder(_foliage, Transform3D(Basis(), p), 0.05, 0.0, 0.28, 4, Color(colours.grass_light, 0.0))
+		KIT.ball(_foliage, Transform3D(Basis(), p + Vector3(0, 0.26, 0)), 0.09, 2, 5,
+			Color(petals[k % petals.size()], 0.25))
+
+
+func _parasol(xf: Transform3D) -> void:
+	KIT.cylinder(_props, _piece(xf, Vector3.ZERO), 0.04, 0.04, 1.7, 5, colours.white)
+	for i in 8:
+		var a0 := TAU * i / 8
+		var a1 := TAU * (i + 1) / 8
+		var top := xf * Vector3(0, 1.95, 0)
+		var b := xf * Vector3(cos(a1) * 1.0, 1.5, sin(a1) * 1.0)
+		var c := xf * Vector3(cos(a0) * 1.0, 1.5, sin(a0) * 1.0)
+		KIT.tri_facing(_props, top, b, c, stripe if i % 2 == 0 else colours.white, Vector3.UP)
+		KIT.tri_facing(_props, top, c, b, colours.white.darkened(0.2), Vector3.DOWN)
+
+
+## The whitewashed windmill: a round tower with a red cap and four sails turning on its front.
+func _windmill_house(xf: Transform3D) -> void:
+	KIT.cylinder(_props, _piece(xf, Vector3(0, -0.1, 0)), 0.78, 0.6, 2.1, 12, colours.white)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, -0.1, 0)), 0.8, 0.79, 0.25, 12, stripe)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.95, 0)), 0.72, 0.0, 0.9, 12, colours.roof)
+	KIT.box(_props, _piece(xf, Vector3(0, 0.38, 0.66)), Vector3(0.36, 0.62, 0.08), colours.ink)
+	KIT.box(_props, _piece(xf, Vector3(0, 1.25, 0.6)), Vector3(0.22, 0.26, 0.06), colours.sky)
+	var hub := Node3D.new()
+	hub.transform = _piece(xf, Vector3(0, 1.85, 0.72))
+	var sails := KIT.begin()
+	KIT.cylinder(sails, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), 0.12, 0.1, 0.16, 8, colours.trunk)
 	for i in 4:
-		var a := TAU * i / 4 + 0.4
-		var tip := base + Vector3(cos(a) * 1.1, 1.7 + sin(a) * 1.1, 0.75)
-		KIT.box(st, Transform3D(Basis(Vector3.FORWARD, -a), (base + Vector3(0, 1.7, 0.75) + tip) / 2.0), Vector3(1.1, 0.22, 0.03), colours.wall)
+		var turn := Basis(Vector3.BACK, TAU * i / 4.0)
+		KIT.box(sails, Transform3D(turn, turn * Vector3(0.65, 0, 0.12)), Vector3(1.2, 0.05, 0.04), colours.trunk)
+		KIT.box(sails, Transform3D(turn, turn * Vector3(0.78, 0.13, 0.12)), Vector3(0.95, 0.26, 0.025), colours.wall)
+	var material := KIT.material()
+	LilloMaterials.outlined(material, colours.ink, 2.0)
+	hub.add_child(_instance(KIT.finish(sails, material)))
+	_content.add_child(hub)
+	_spin.append([hub, Vector3.BACK, 0.9])
 
 
-func _lighthouse(st: SurfaceTool, base: Vector3) -> void:
+## The striped lighthouse with a lamp that turns (and shines a beam at dusk).
+func _lighthouse(xf: Transform3D) -> void:
 	for i in 5:
-		KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, i * 0.5, 0)), 0.75 - i * 0.07, 0.68 - i * 0.07, 0.5, 12,
+		KIT.cylinder(_props, _piece(xf, Vector3(0, i * 0.5, 0)), 0.75 - i * 0.07, 0.68 - i * 0.07, 0.5, 12,
 			stripe if i % 2 == 1 else colours.white)
-	KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 2.5, 0)), 0.42, 0.42, 0.4, 10, colours.lamp)
-	KIT.cylinder(st, Transform3D(Basis(), base + Vector3(0, 2.9, 0)), 0.5, 0.0, 0.5, 10, colours.roof)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 2.5, 0)), 0.5, 0.5, 0.06, 12, colours.ink)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 2.98, 0)), 0.55, 0.0, 0.5, 12, colours.roof)
+	var lamp := Node3D.new()
+	lamp.transform = _piece(xf, Vector3(0, 2.56, 0))
+	var st := KIT.begin()
+	KIT.cylinder(st, Transform3D(), 0.4, 0.4, 0.42, 10, colours.lamp)
+	KIT.box(st, Transform3D(Basis(), Vector3(-0.3, 0.21, 0)), Vector3(0.22, 0.44, 0.5), colours.ink)
+	var glow := KIT.material(0.4)
+	glow.emission_enabled = true
+	glow.emission = colours.lamp
+	glow.emission_energy_multiplier = 0.4 + colours.lamp_energy
+	lamp.add_child(_instance(KIT.finish(st, glow)))
+	if colours.lamp_energy > 0.0:
+		var beam := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.15
+		cone.bottom_radius = 1.4
+		cone.height = 6.0
+		cone.radial_segments = 8
+		cone.rings = 1
+		cone.cap_top = false
+		cone.cap_bottom = false
+		beam.mesh = cone
+		beam.material_override = LilloMaterials.flat(Color(colours.lamp, 0.22), true)
+		beam.transform = Transform3D(Basis(Vector3.FORWARD, PI / 2.0), Vector3(3.2, 0.21, 0))
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_child(beam)
+	_content.add_child(lamp)
+	_spin.append([lamp, Vector3.UP, 1.2])
+
+
+func _beach_bar(xf: Transform3D) -> void:
+	KIT.box(_props, _piece(xf, Vector3(0, 0.45, 0)), Vector3(1.6, 0.9, 1.0), colours.wall)
+	KIT.box(_props, _piece(xf, Vector3(0, 0.95, 0.52)), Vector3(1.7, 0.08, 0.12), colours.trunk)
+	for x in [-0.75, 0.75]:
+		for z in [-0.45, 0.6]:
+			KIT.cylinder(_props, _piece(xf, Vector3(x, 0.9, z)), 0.05, 0.05, 0.7, 5, colours.trunk)
+	for k in 6:
+		var x := -0.85 + k * 0.34
+		KIT.box(_props, _piece(xf, Vector3(x, 1.68, 0.1), Basis(Vector3.RIGHT, 0.25)), Vector3(0.34, 0.08, 1.5),
+			stripe if k % 2 == 0 else colours.white)
+	for x in [-0.45, 0.0, 0.45]:
+		KIT.cylinder(_props, _piece(xf, Vector3(x, 0.0, 0.85)), 0.06, 0.06, 0.5, 5, colours.trunk)
+		KIT.cylinder(_props, _piece(xf, Vector3(x, 0.5, 0.85)), 0.16, 0.16, 0.06, 8, colours.white)
+
+
+func _bandstand(xf: Transform3D) -> void:
+	KIT.cylinder(_props, _piece(xf, Vector3.ZERO), 1.0, 1.0, 0.25, 12, colours.wall)
+	for i in 6:
+		var a := TAU * i / 6
+		KIT.cylinder(_props, _piece(xf, Vector3(cos(a) * 0.82, 0.25, sin(a) * 0.82)), 0.05, 0.05, 1.05, 5, colours.white)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.3, 0)), 1.15, 1.1, 0.1, 12, colours.white)
+	for i in 12:
+		var a0 := TAU * i / 12
+		var a1 := TAU * (i + 1) / 12
+		KIT.tri_facing(_props, xf * Vector3(0, 2.0, 0), xf * Vector3(cos(a0) * 1.12, 1.4, sin(a0) * 1.12),
+			xf * Vector3(cos(a1) * 1.12, 1.4, sin(a1) * 1.12), stripe if i % 2 == 0 else colours.white,
+			xf.basis * Vector3(cos(a0 + 0.26), 0.8, sin(a0 + 0.26)))
+	KIT.ball(_props, _piece(xf, Vector3(0, 2.05, 0)), 0.1, 2, 5, colours.gold)
+
+
+## A tiled fountain: an octagonal basin, blue tiles, a column and a spout.
+func _fountain(xf: Transform3D) -> void:
+	KIT.cylinder(_props, _piece(xf, Vector3.ZERO), 1.05, 1.0, 0.4, 8, colours.white)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.25, 0)), 1.06, 1.06, 0.1, 8, stripe)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.36, 0)), 0.88, 0.88, 0.02, 8, colours.water)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.3, 0)), 0.16, 0.12, 0.85, 8, colours.white)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.15, 0)), 0.42, 0.42, 0.08, 8, colours.white)
+	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.23, 0)), 0.36, 0.36, 0.02, 8, colours.water)
+	KIT.ball(_props, _piece(xf, Vector3(0, 1.42, 0)), 0.12, 3, 6, colours.foam, 1.6)
+
+
+## The Sierra's cable car: a pylon with a cable running out over the clouds and a cabin on it.
+func _cable_car(xf: Transform3D) -> void:
+	for x in [-0.32, 0.32]:
+		KIT.box(_props, _piece(xf, Vector3(x, 1.6, 0), Basis(Vector3.FORWARD, -x * 0.25)), Vector3(0.14, 3.2, 0.14), colours.ink.lightened(0.25))
+	KIT.box(_props, _piece(xf, Vector3(0, 3.25, 0)), Vector3(1.4, 0.14, 0.18), colours.ink.lightened(0.25))
+	KIT.cylinder(_props, _piece(xf, Vector3(-0.6, 3.32, -7.0), Basis(Vector3.RIGHT, PI / 2.0)), 0.025, 0.025, 14.0, 4, colours.ink)
+	var cabin := _piece(xf, Vector3(-0.6, 2.25, 2.4))
+	KIT.cylinder(_props, cabin * Transform3D(Basis(), Vector3(0, 0.38, 0)), 0.03, 0.03, 0.7, 4, colours.ink)
+	KIT.box(_props, cabin, Vector3(0.95, 0.8, 0.75), stripe, colours.white)
+	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0, 0.08, 0.38)), Vector3(0.75, 0.32, 0.02), colours.sky)
+	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0, 0.08, -0.38)), Vector3(0.75, 0.32, 0.02), colours.sky)
+
+
+## The course's landmark on its own islet beyond the cup, off to one side so the flag stays clear,
+## joined by a stone aqueduct when close: the hole's silhouette in a screenshot.
+func _landmark_islet(ground: SurfaceTool) -> void:
+	var present := {}
+	for p in hole.props:
+		present[String(p[0])] = true
+	var choices: Array = LANDMARKS[clampi(hole.course, 0, LANDMARKS.size() - 1)]
+	var kind: String = choices[(hole.number - 1) % choices.size()]
+	for k in choices.size():
+		if not present.has(kind):
+			break
+		kind = choices[(hole.number + k) % choices.size()]
+	var tee := Vector2(hole.tee) * MinigolfHole.CELL
+	var cup := Vector2(hole.cup) * MinigolfHole.CELL
+	var dir := (cup - tee).normalized() if cup.distance_to(tee) > 0.5 else Vector2(0, -1)
+	var reach := -INF
+	for key in hole.cells:
+		reach = maxf(reach, ((Vector2(key) + Vector2(0.5, 0.5)) * MinigolfHole.CELL).dot(dir) + MinigolfHole.CELL / 2.0)
+	var side := 1.0 if hole.number % 2 == 0 else -1.0
+	var at := cup + dir * (reach - cup.dot(dir) + RIM + 3.4) + dir.orthogonal() * side * 2.6
+	while _distance_to_track(at) < RIM + 3.0:
+		at += dir * 0.5
+	var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03 + 0.3
+	var circle := _smooth(_rounded(Rect2(at - Vector2.ONE * 0.3, Vector2.ONE * 0.6), 1.9), 2)
+	_falls += _islet(ground, circle, top, _falls)
+	var towards := _facing_point() - at
+	_landmark(kind, Transform3D(Basis(Vector3.UP, atan2(towards.x, towards.y)).scaled(Vector3.ONE * 1.35), Vector3(at.x, top, at.y)))
+	_taken.append([at, 2.2])
+	for k in 2:
+		var a := TAU * (k * 0.37 + 0.6) * side
+		var p := at + Vector2(cos(a), sin(a)) * 1.55
+		if k == 0:
+			_bush(Vector3(p.x, top, p.y), 1.0, hash(p))
+		else:
+			_flowers(Vector3(p.x, top, p.y), hash(p))
+	_aqueduct(at, top)
+
+
+## Arches of sandstone from the main islet's rim to the landmark's islet.
+func _aqueduct(to: Vector2, top_there: float) -> void:
+	var best := Vector2.ZERO
+	var nearest := INF
+	for shape: PackedVector2Array in _shapes:
+		for p in shape:
+			var d := p.distance_to(to)
+			if d < nearest:
+				nearest = d
+				best = p
+	if nearest > 7.5:
+		return
+	var dir := (to - best).normalized()
+	var start := best - dir * 0.6
+	var end := to - dir * 1.4
+	var length := start.distance_to(end)
+	var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+	var spans := maxi(2, int(round(length / 1.5)))
+	var xf := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), Vector3(start.x, 0, start.y))
+	var deck_top := maxf(top, top_there) + 0.02
+	KIT.box(_props, xf * Transform3D(Basis(), Vector3(0, deck_top - 0.12, length / 2.0)), Vector3(0.9, 0.24, length), colours.wall,
+		colours.wall.lightened(0.1))
+	for side in [-0.5, 0.5]:
+		KIT.box(_props, xf * Transform3D(Basis(), Vector3(side * 0.82, deck_top + 0.1, length / 2.0)), Vector3(0.1, 0.2, length), colours.rail)
+	var pier := 0.32
+	var span := length / spans
+	for k in spans + 1:
+		var z := k * span
+		KIT.box(_props, xf * Transform3D(Basis(), Vector3(0, deck_top - 1.6, z)), Vector3(0.8, 2.8, pier), colours.wall)
+	for k in spans:
+		var z0 := k * span + pier / 2.0
+		var z1 := (k + 1) * span - pier / 2.0
+		var radius := (z1 - z0) / 2.0
+		var mid := (z0 + z1) / 2.0
+		var spring := deck_top - 0.24 - radius - 0.05
+		for i in 8:
+			var a0 := PI * i / 8.0
+			var a1 := PI * (i + 1) / 8.0
+			for x in [-0.4, 0.4]:
+				var p0 := xf * Vector3(x, spring + sin(a0) * radius, mid - cos(a0) * radius)
+				var p1 := xf * Vector3(x, spring + sin(a1) * radius, mid - cos(a1) * radius)
+				var q0 := xf * Vector3(x, deck_top - 0.2, mid - cos(a0) * radius)
+				var q1 := xf * Vector3(x, deck_top - 0.2, mid - cos(a1) * radius)
+				KIT.face(_props, p0, p1, q1, q0, colours.wall, xf.basis * Vector3(x, 0, 0))
+			var u0 := xf * Vector3(-0.4, spring + sin(a0) * radius, mid - cos(a0) * radius)
+			var u1 := xf * Vector3(-0.4, spring + sin(a1) * radius, mid - cos(a1) * radius)
+			var v0 := xf * Vector3(0.4, spring + sin(a0) * radius, mid - cos(a0) * radius)
+			var v1 := xf * Vector3(0.4, spring + sin(a1) * radius, mid - cos(a1) * radius)
+			KIT.face(_props, u0, u1, v1, v0, colours.wall.darkened(0.15), Vector3.DOWN)
+
+
+## Where landmarks turn their fronts: a little behind the tee, where the camera starts.
+func _facing_point() -> Vector2:
+	var tee := Vector2(hole.tee) * MinigolfHole.CELL
+	var cup := Vector2(hole.cup) * MinigolfHole.CELL
+	return tee - (cup - tee).normalized() * 6.0 if cup.distance_to(tee) > 0.5 else tee
+
+
+func _distance_to_track(p: Vector2) -> float:
+	var nearest := INF
+	for key in hole.cells:
+		var r := _cell_rect(key)
+		var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
+		nearest = minf(nearest, p.distance_to(q))
+	return nearest
+
+
+## Trees, bushes, rocks and flowers scattered over the islet's grass from the hole's id, kept clear
+## of the track, the props and the pools; trees stand back from the rails so they never hide the
+## ball, and each course has its own mix. A fence along a stretch of the rim in the Meadow and the
+## Sierra.
+func _scatter() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(hole.id + "scatter")
+	var placed := 0
+	var tee := Vector2(hole.tee) * MinigolfHole.CELL
+	var ahead := (Vector2(hole.cup) * MinigolfHole.CELL - tee).normalized()
+	for shape: PackedVector2Array in _shapes:
+		var low := Vector2(INF, INF)
+		var high := -low
+		for p in shape:
+			low = low.min(p)
+			high = high.max(p)
+		var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+		var z := low.y + 0.6
+		while z < high.y and placed < 34:
+			var x := low.x + 0.6
+			while x < high.x and placed < 34:
+				var p := Vector2(x, z) + Vector2(random.randf_range(-0.5, 0.5), random.randf_range(-0.5, 0.5))
+				x += 1.5
+				if not Geometry2D.is_point_in_polygon(p, shape) or _rim_distance(p, shape) < 0.55:
+					continue
+				var clear := _distance_to_track(p)
+				if clear < 0.75 or _taken.any(func(t: Array) -> bool: return (t[0] as Vector2).distance_to(p) < t[1] + 0.6):
+					continue
+				if random.randf() < 0.3:
+					continue
+				var base := Vector3(p.x, top, p.y)
+				var roll := random.randf()
+				# Behind the tee the camera looks over the grass: only low things there.
+				if (p - tee).dot(ahead) < 0.5:
+					_flowers(base, random.randi())
+					_taken.append([p, 0.4])
+					placed += 1
+					continue
+				var tall := clear > 1.25
+				match hole.course:
+					0:
+						if tall and roll < 0.4: _tree(_foliage, base, random.randf_range(0.75, 1.0), random.randf() < 0.35)
+						elif roll < 0.6: _bush(base, random.randf_range(0.8, 1.1), random.randi())
+						elif roll < 0.85: _flowers(base, random.randi())
+						else: _rock(base, 0.7, random.randi())
+					1:
+						if tall and roll < 0.35: _palm(_foliage, base, random.randf_range(0.8, 1.05))
+						elif roll < 0.6: _rock(base, random.randf_range(0.6, 0.9), random.randi())
+						elif roll < 0.8: _flowers(base, random.randi())
+						else: _bush(base, 0.8, random.randi())
+					_:
+						if tall and roll < 0.45: _pine(_foliage, base, random.randf_range(0.8, 1.1))
+						elif roll < 0.75: _rock(base, random.randf_range(0.7, 1.1), random.randi())
+						else: _bush(base, 0.9, random.randi())
+				_taken.append([p, 0.4])
+				placed += 1
+			z += 1.3
+	if hole.course != 1 and not _shapes.is_empty():
+		_fence(_shapes[0], random)
+
+
+func _rim_distance(p: Vector2, shape: PackedVector2Array) -> float:
+	var nearest := INF
+	for i in shape.size():
+		var e := Geometry2D.get_closest_point_to_segment(p, shape[i], shape[(i + 1) % shape.size()])
+		nearest = minf(nearest, p.distance_to(e))
+	return nearest
+
+
+## A short fence just inside the rim where it is clear of the track.
+func _fence(shape: PackedVector2Array, random: RandomNumberGenerator) -> void:
+	var ring := _resample(shape, 0.55)
+	var n := ring.size()
+	var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
+	var colour: Color = colours.white if hole.course == 0 else colours.trunk
+	var start := random.randi_range(0, n - 1)
+	var tee := Vector2(hole.tee) * MinigolfHole.CELL
+	var ahead := (Vector2(hole.cup) * MinigolfHole.CELL - tee).normalized()
+	var centre := Vector2.ZERO
+	for p in ring:
+		centre += p
+	centre /= n
+	for k in n:
+		var i := (start + k) % n
+		var run := []
+		for j in 9:
+			var p := ring[(i + j) % n]
+			p = p + (centre - p).normalized() * 0.4
+			if (p - tee).dot(ahead) < 1.0 or _distance_to_track(p) < 1.3 or _taken.any(func(t: Array) -> bool: return (t[0] as Vector2).distance_to(p) < t[1]):
+				break
+			run.append(p)
+		if run.size() < 9:
+			continue
+		for j in run.size():
+			var p: Vector2 = run[j]
+			KIT.box(_props, Transform3D(Basis(), Vector3(p.x, top + 0.3, p.y)), Vector3(0.09, 0.6, 0.09), colour)
+			if j > 0:
+				var q: Vector2 = run[j - 1]
+				var mid := (p + q) / 2.0
+				var turn := Basis(Vector3.UP, -atan2(p.y - q.y, p.x - q.x))
+				for h in [0.22, 0.45]:
+					KIT.box(_props, Transform3D(turn, Vector3(mid.x, top + h, mid.y)), Vector3(p.distance_to(q), 0.06, 0.04), colour)
+		return

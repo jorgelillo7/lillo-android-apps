@@ -44,11 +44,21 @@ colours, so a hole is three meshes plus its movers:
   walls, in sandstone, keep the size the ball meets on both sides.
 - **Obstacles**: bumpers as striped fairground drums, the turning bar of the windmill hole, the
   sliding gate; the lighthouse is a round obstacle in Coast 5.
-- **Landmarks and props** (`_prop`): whitewashed windmill, striped lighthouse, bandstand, beach
-  bar, parasols, buoys, a cable-car cabin in the Sierra, round and cone trees (some in blossom),
-  palms, rocks and flowers.
-- **Around**: a sea of clouds below that drifts, far islets with a tree, a hot-air balloon; one
-  shadowed sun, a procedural sky in the look's colours.
+- **Landmarks and props** (`_prop`, `_landmark`): whitewashed windmill with turning sails,
+  striped lighthouse with a turning lamp (a beam at dusk), bandstand, beach bar, tiled fountain,
+  parasols, buoys, a cable car in the Sierra. Each hole also gets its course's landmark on an
+  islet of its own beyond the cup, off to one side so the flag stays clear, joined by a stone
+  aqueduct when close, so every hole has a silhouette. Props turn their fronts to the tee.
+- **Dressing** (`_scatter`): trees (a round crown of faceted puffs, some in blossom), bushes,
+  sandstone rock clusters and flowers scattered on the islet from the hole's id, palms on the
+  Coast and snow-tipped pines in the Sierra; trees stand back from the rails and only flowers grow
+  behind the tee, where the camera looks over the grass; a short fence on the rim in the Meadow and
+  the Sierra.
+- **Around**: a sea of puffy clouds below that drifts, a few nearer ones for depth, far islets
+  with a tree, a striped hot-air balloon; one shadowed sun, a procedural sky in the look's colours.
+- **Motion**: crowns sway in the vertex shader (`view/foliage.gdshader`, the outline sways with
+  them through the core's `sway.gdshaderinc`), sails and the lamp turn, waterfalls run, the flag
+  waves, clouds drift, the balloon bobs. "Calm camera" stills all of it.
 - **Ball** white with the core's outline, a pulsing ring when it is ready to shoot, a squash on
   landings and hard rails; friends' ghosts are translucent balls of their colour with their name.
 
