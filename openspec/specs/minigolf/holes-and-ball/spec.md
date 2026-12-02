@@ -106,6 +106,7 @@ SHALL go where the drawn line points on screen, whatever the camera's pose or th
 - **WHEN** the ball rests at the tee of a short hole **THEN** the cup shows ahead, below the clock, and the camera is close behind the ball
 - **WHEN** the ball rests before a bend **THEN** the camera looks down the leg it is on, and after the bend down the next
 - **WHEN** a drag is held while the ball's way turns **THEN** the camera does not turn until it ends
+- **WHEN** the ball rests just past the lighthouse **THEN** the camera turns or tilts so the tower does not hide it
 - *Verifies:* `test_the_shot_follows_the_line_drawn_on_screen`, `test_dragging_down_shoots_up_the_track_towards_the_cup`,
   `test_the_chase_frames_the_cup_ahead_on_a_short_hole`, `test_on_a_bend_the_chase_looks_down_the_leg_the_ball_is_on`,
-  `test_the_camera_never_turns_during_a_drag`
+  `test_the_camera_never_turns_during_a_drag`, `test_the_chase_sees_the_ball_past_the_lighthouse`

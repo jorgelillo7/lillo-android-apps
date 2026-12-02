@@ -24,7 +24,7 @@ const LOOKS := {
 		"gold": Color("#FFC83D"), "silver": Color("#C9D3DD"), "bronze": Color("#D9925B"),
 		"lamp": Color("#FFE7A3"), "lamp_energy": 0.0,
 		"rail_side": Color("#E6D6C4"), "fairway_edge": Color("#5DB862"), "grass_light": Color("#6FC77A"),
-		"foam": Color("#E9FAFF"), "shadow": Color("#2B2540"),
+		"foam": Color("#E9FAFF"), "shadow": Color("#2B2540"), "dust": Color("#FFF3DD"),
 	},
 	"dusk": {
 		"sky_top": Color("#3B2F63"), "sky": Color("#F7A27A"), "ambient": Color("#C9A7C8"),
@@ -42,7 +42,7 @@ const LOOKS := {
 		"gold": Color("#FFC83D"), "silver": Color("#C9D3DD"), "bronze": Color("#D9925B"),
 		"lamp": Color("#FFD27A"), "lamp_energy": 1.6,
 		"rail_side": Color("#DCC6BA"), "fairway_edge": Color("#3D8F74"), "grass_light": Color("#4A9F82"),
-		"foam": Color("#FFE3D8"), "shadow": Color("#1C1830"),
+		"foam": Color("#FFE3D8"), "shadow": Color("#1C1830"), "dust": Color("#F3D9C6"),
 	},
 }
 

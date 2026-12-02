@@ -689,6 +689,27 @@ func show_tick(tick: float) -> void:
 		node.rotation.y = -atan2(along.y, along.x) if m.kind == "windmill" else -atan2(along.y, along.x) + PI / 2.0
 
 
+## The flag hops and spins when the ball drops.
+func celebrate() -> void:
+	if _flag == null:
+		return
+	var base := _flag.position
+	var tw := _flag.create_tween()
+	tw.tween_property(_flag, "position", base + Vector3(0, 0.45, 0), 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(_flag, "rotation:y", _flag.rotation.y + TAU, 0.5)
+	tw.tween_property(_flag, "position", base, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BOUNCE)
+
+
+## The flag rattles in its cup when the ball lips out.
+func rattle() -> void:
+	if _flag == null:
+		return
+	var tw := _flag.create_tween()
+	for k in 4:
+		tw.tween_property(_flag, "rotation:z", 0.09 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.2), 0.05)
+	tw.tween_property(_flag, "rotation:z", 0.0, 0.05)
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	if _flag and not calm:

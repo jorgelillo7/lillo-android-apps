@@ -22,6 +22,10 @@ const LOOK_PULL := 1.0
 const TURN_RATE := 3.0
 const FOLLOW_RATE := 5.0
 const PULL_RATE := 4.0
+## Props tall enough to hide the ball, and how high the chase may tilt to see past them.
+const TALL := {"lighthouse": 3.5, "windmill_house": 2.9, "windmill": 2.9, "bandstand": 2.1, "beach_bar": 1.9,
+	"cable_car": 3.4, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
+const STEEPEST := 72.0
 
 var hole: MinigolfHole
 var calm := false
@@ -37,6 +41,9 @@ var _pull := 0.0
 var _pull_goal := 0.0
 var _held_pull := 0.0
 var _fitted_for := Vector2.ZERO
+var _pitch := CHASE_PITCH
+## [Vector2 centre, radius, height] of what could stand between the camera and the ball.
+var _columns: Array = []
 
 
 func _ready() -> void:
@@ -79,6 +86,8 @@ func frame(on_hole: MinigolfHole) -> void:
 	var middle := bounds.get_center()
 	var height := (hole.lowest_level() + hole.highest_level()) * MinigolfHole.LEVEL / 2.0
 	_centre = Vector3(middle.x, height, middle.y)
+	_columns = tall_columns(hole)
+	_pitch = CHASE_PITCH
 	_focus = _centre
 	_fitted_for = Vector2.ZERO
 	_refit()
@@ -91,9 +100,10 @@ func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
 	if calm:
 		return
 	chasing = true
-	_goal_yaw = yaw_towards_track(hole, ball, _overview_yaw)
-	_yaw = _goal_yaw
 	_focus = _ground_focus(ball, ball)
+	_goal_yaw = _unblocked_yaw(_focus, yaw_towards_track(hole, ball, _overview_yaw))
+	_yaw = _goal_yaw
+	_pitch = _clear_pitch(_focus, _yaw, CHASE_NEAR)
 	_chase_distance = _fit_chase(_focus, _yaw)
 	_apply(_pose())
 
@@ -157,10 +167,72 @@ func _overview_pose(yaw: float, distance: float) -> Transform3D:
 
 ## The chase looks at a point ahead of the ball along `yaw`, from `distance` behind it.
 func _chase_pose(focus: Vector3, yaw: float, distance: float) -> Transform3D:
-	var basis := Basis.from_euler(Vector3(deg_to_rad(-CHASE_PITCH), yaw, 0))
+	return _chase_pose_at(focus, yaw, distance, _pitch)
+
+
+func _chase_pose_at(focus: Vector3, yaw: float, distance: float, pitch: float) -> Transform3D:
+	var basis := Basis.from_euler(Vector3(deg_to_rad(-pitch), yaw, 0))
 	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
 	var target := focus + forward * _ahead(focus, yaw)
 	return Transform3D(basis, target + basis.z * distance)
+
+
+## The lowest tilt from CHASE_PITCH up at which nothing tall stands between the camera and the
+## ball.
+func _clear_pitch(focus: Vector3, yaw: float, distance: float) -> float:
+	var pitch := CHASE_PITCH
+	while pitch < STEEPEST:
+		var eye := _chase_pose_at(focus, yaw, distance, pitch).origin
+		if not _blocked(eye, focus):
+			return pitch
+		pitch += 4.0
+	return STEEPEST
+
+
+## `yaw`, or the nearest turn from it from which a modest tilt sees the ball past anything tall.
+func _unblocked_yaw(focus: Vector3, yaw: float) -> float:
+	if _columns.is_empty():
+		return yaw
+	for degrees in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 90.0, -90.0]:
+		var turned := yaw + deg_to_rad(degrees)
+		if _clear_pitch(focus, turned, CHASE_NEAR) <= CHASE_PITCH + 16.0:
+			return turned
+	return yaw
+
+
+func _blocked(eye: Vector3, ball: Vector3) -> bool:
+	for c in _columns:
+		var centre: Vector2 = c[0]
+		var reach: float = float(c[1]) + 0.25
+		var top: float = float(c[2]) + ball.y - MinigolfSim.RADIUS
+		for i in 25:
+			var p := eye.lerp(ball, i / 24.0)
+			if Vector2(p.x, p.z).distance_to(centre) < reach and p.y < top:
+				return true
+	return false
+
+
+## The tall things on or near the track: big round obstacles (the lighthouse) and props that
+## stand within a couple of metres of a cell.
+static func tall_columns(on_hole: MinigolfHole) -> Array:
+	var out := []
+	for b in on_hole.bumpers:
+		if float(b[2]) >= 0.35:
+			out.append([Vector2(b[0], b[1]) * MinigolfHole.CELL, float(b[2]) * MinigolfHole.CELL, TALL.lighthouse])
+	for p in on_hole.props:
+		var kind := String(p[0])
+		if not TALL.has(kind):
+			continue
+		var at := Vector2(p[1], p[2]) * MinigolfHole.CELL
+		var near := false
+		for key in on_hole.cells:
+			var r := Rect2(Vector2(key) * MinigolfHole.CELL, Vector2.ONE * MinigolfHole.CELL).grow(2.0)
+			if r.has_point(at):
+				near = true
+				break
+		if near:
+			out.append([at, 0.8, float(TALL[kind])])
+	return out
 
 
 ## How far ahead of the ball the camera looks: half the way to the cup along the view, within
@@ -237,9 +309,10 @@ func follow(ball: Vector3, delta: float, aiming := false, resting := false, look
 	var goal := _ground_focus(ball, _focus)
 	_focus = _focus.lerp(goal, clampf(delta * FOLLOW_RATE, 0.0, 1.0))
 	if resting and not aiming and not looking:
-		_goal_yaw = yaw_towards_track(hole, ball, _goal_yaw)
+		_goal_yaw = _unblocked_yaw(goal, yaw_towards_track(hole, ball, _goal_yaw))
 	if not aiming and not looking:
 		_yaw = lerp_angle(_yaw, _goal_yaw, clampf(delta * TURN_RATE, 0.0, 1.0))
+	_pitch = lerpf(_pitch, _clear_pitch(_focus, _yaw, _chase_distance), clampf(delta * 3.0, 0.0, 1.0))
 	_chase_distance = lerpf(_chase_distance, _fit_chase(_focus, _yaw), clampf(delta * 2.0, 0.0, 1.0))
 	_apply(_pose())
 

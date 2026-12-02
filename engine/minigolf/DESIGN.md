@@ -59,8 +59,11 @@ colours, so a hole is three meshes plus its movers:
 - **Motion**: crowns sway in the vertex shader (`view/foliage.gdshader`, the outline sways with
   them through the core's `sway.gdshaderinc`), sails and the lamp turn, waterfalls run, the flag
   waves, clouds drift, the balloon bobs. "Calm camera" stills all of it.
-- **Ball** white with the core's outline, a pulsing ring when it is ready to shoot, a squash on
-  landings and hard rails; friends' ghosts are translucent balls of their colour with their name.
+- **Ball** in the player's colour with the core's outline and a soft shadow under it that
+  spreads as it flies, a pulsing ring when it is ready to shoot, a ribbon trail that grows with
+  speed, a squash and a puff of dust on landings and hard rails; the flag rattles on a lip-out and
+  hops and spins when the ball drops, with a burst of stars, and a medal throws confetti in its
+  colour from the cup. Friends' ghosts are translucent balls of their colour with their name.
 
 ## Screens
 
@@ -76,7 +79,9 @@ her bun, the lifeguard's visor, the waiter's moustache, the cyclist's cap…
 the ball, looking along the track towards the cup (on a bend, down the leg the ball is on), the
 cup framed below the clock when it is near. It follows the ball's x and z (never a fall), turns
 only while the ball rests and never during a drag; a drag pulls it a little out, a finger held
-still pulls it out to the whole hole. The shot goes where the drawn line points on screen: the
+still pulls it out to the whole hole. When something tall (the lighthouse) would stand between it
+and a resting ball it turns a little, and while the ball rolls behind one it tilts up to look
+over it. The shot goes where the drawn line points on screen: the
 drag is cast onto the ground at the ball, so the camera's tilt never bends it. Menus, cards and
 "Calm camera" use the still **overview** of the whole hole, its length up the screen when upright
 and across it sideways.

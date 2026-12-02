@@ -92,3 +92,21 @@ func test_the_camera_never_turns_during_a_drag() -> void:
 	for i in 120:
 		rig.follow(corner, 1.0 / 60.0, false, true)
 	assert_gt(absf(angle_difference(rig.global_rotation.y, yaw)), 0.5, "turns once the drag is over")
+
+
+func test_the_chase_sees_the_ball_past_the_lighthouse() -> void:
+	var hole := MinigolfCourses.by_id("coast-5")
+	var rig := _rig(Vector2i(540, 1170))
+	var columns := MinigolfCameraRig.tall_columns(hole)
+	assert_almost_eq(float(columns[0][2]), MinigolfCameraRig.TALL.lighthouse, 0.001, "the lighthouse stands on the track")
+	var tower: Vector2 = columns[0][0]
+	# Just beyond the lighthouse, seen from the tee's side.
+	var ball := hole.to_world(tower / MinigolfHole.CELL + Vector2(0, -0.75)) + Vector3(0, MinigolfSim.RADIUS, 0)
+	rig.chase(hole, ball)
+	var eye := rig.global_position
+	var steps := 40
+	for i in steps + 1:
+		var p := eye.lerp(ball, float(i) / steps)
+		var flat := Vector2(p.x, p.z)
+		if flat.distance_to(tower) < float(columns[0][1]):
+			assert_gt(p.y, float(columns[0][2]), "the line of sight passes over the lighthouse")

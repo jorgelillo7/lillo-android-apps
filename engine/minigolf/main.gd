@@ -283,6 +283,7 @@ func _play(on_hole: MinigolfHole) -> void:
 	world.build(hole)
 	camera.chase(hole, sim.position)
 	_prev_ball = sim.position
+	ball_view.hole = hole
 	ball_view.show_ball(sim.position, false, 0.0)
 	ball_view.set_ghosts(MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size()) if mode == "daily" else [],
 		MinigolfUi.FONT)
@@ -374,6 +375,7 @@ func _on_event(e: Dictionary) -> void:
 				if speed > 3.0:
 					audio.buzz(15)
 					ball_view.squash(0.5)
+					ball_view.puff(sim.position, colours.dust, clampf(speed / 8.0, 0.0, 1.0))
 		"mover":
 			audio.play("rail", 0.7)
 		"bumper":
@@ -381,10 +383,12 @@ func _on_event(e: Dictionary) -> void:
 			audio.buzz(20)
 		"lip":
 			audio.play("lip")
+			world.rattle()
 		"land":
 			if e.speed > 1.0:
 				audio.play("land")
 				ball_view.squash(minf(e.speed / 4.0, 1.0))
+				ball_view.puff(sim.position - Vector3(0, MinigolfSim.RADIUS, 0), colours.dust, minf(e.speed / 4.0, 1.0))
 		"off":
 			audio.play("splash")
 			audio.buzz(60)
@@ -394,6 +398,7 @@ func _on_event(e: Dictionary) -> void:
 			audio.play("cup")
 			audio.buzz(40)
 			LilloBurst.spawn(world, hole.to_world(hole.cup) + Vector3(0, 0.3, 0), colours.gold, 1.2)
+			world.celebrate()
 
 
 func _process(delta: float) -> void:
@@ -442,6 +447,9 @@ func _hole_done() -> void:
 
 func _medal_sound(medal: MinigolfScore.Medal) -> void:
 	audio.play("fanfare" if medal == MinigolfScore.Medal.GOLD else "medal")
+	if medal != MinigolfScore.Medal.NONE:
+		ball_view.confetti(hole.to_world(hole.cup) + Vector3(0, 0.1, 0),
+			[MinigolfPalette.medal_colour(colours, medal), colours.accent, colours.button, Color.WHITE])
 	if medal == MinigolfScore.Medal.GOLD:
 		LilloFx.confetti(ui.root, [colours.gold, colours.accent, colours.button, Color.WHITE])
 
