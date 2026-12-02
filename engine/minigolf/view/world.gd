@@ -85,7 +85,8 @@ func _sky() -> void:
 	material.sky_top_color = colours.sky_top
 	material.sky_horizon_color = colours.sky
 	material.ground_horizon_color = colours.sky
-	material.ground_bottom_color = colours.cloud
+	material.ground_bottom_color = colours.deep_sky
+	material.ground_curve = 0.06
 	material.sun_angle_max = 30.0
 	sky.sky_material = material
 	env.background_mode = Environment.BG_SKY
@@ -94,8 +95,9 @@ func _sky() -> void:
 	env.ambient_light_color = colours.ambient
 	env.ambient_light_energy = 0.45
 	env.fog_enabled = true
-	env.fog_light_color = colours.sky
-	env.fog_density = 0.004
+	env.fog_light_color = colours.deep_sky
+	env.fog_density = 0.006
+	env.fog_sky_affect = 0.0
 	environment.environment = env
 	add_child(environment)
 	sun = DirectionalLight3D.new()
@@ -379,15 +381,14 @@ func _build_clouds() -> void:
 	var st := KIT.begin()
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(hole.id)
-	for i in 70:
+	for i in 170:
 		var angle := random.randf() * TAU
-		var dist := random.randf_range(4.0, 45.0)
+		var dist := sqrt(random.randf()) * 48.0 + 3.0
 		var at := centre + Vector2(cos(angle), sin(angle)) * dist
 		var r := random.randf_range(1.5, 3.8)
 		var colour: Color = colours.cloud.lerp(colours.cloud_shade, random.randf() * 0.6)
 		KIT.ball(st, Transform3D(Basis().scaled(Vector3(1.4, 0.5, 1.0)), Vector3(at.x, low - 7.5 + random.randf() * 1.2, at.y)), r, 4, 8, colour, 1.0, 0.15)
 	var cloud_material := KIT.material(1.0)
-	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var node := _instance(KIT.finish(st, cloud_material))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_clouds.add_child(node)
@@ -460,7 +461,7 @@ func _tree(st: SurfaceTool, at: Vector2, y: float, size: float) -> void:
 	var blossom := int(absf(at.x * 7.0 + at.y * 3.0)) % 3 == 0
 	KIT.cylinder(st, Transform3D(Basis(), base), 0.12 * size, 0.09 * size, 0.8 * size, 6, colours.trunk)
 	KIT.ball(st, Transform3D(Basis(), base + Vector3(0, 1.15 * size, 0)), 0.6 * size, 3, 7,
-		colours.blossom if blossom else colours.tree, 0.9, 0.25)
+		colours.blossom if blossom else colours.tree, 0.9, 0.08)
 
 
 func _pine(st: SurfaceTool, base: Vector3) -> void:

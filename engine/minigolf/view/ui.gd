@@ -368,7 +368,7 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 	show_screen("hole_result")
 
 
-func _medal_row(medal: MinigolfScore.Medal) -> Control:
+func _medal_row(medal: MinigolfScore.Medal, named := true) -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
@@ -380,7 +380,7 @@ func _medal_row(medal: MinigolfScore.Medal) -> Control:
 		disc.draw_circle(Vector2(28, 28), 23, colour)
 		disc.draw_colored_polygon(LilloStars.shape(Vector2(28, 29), 13), Color(1, 1, 1, 0.85)))
 	row.add_child(disc)
-	if medal != MinigolfScore.Medal.NONE:
+	if named and medal != MinigolfScore.Medal.NONE:
 		row.add_child(_label(texts.medals[int(medal)], 36, colours.ink))
 	return row
 
@@ -399,7 +399,7 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 	for h in holes:
 		var cell := _column(2)
 		var hole := MinigolfCourses.by_id(h.hole)
-		cell.add_child(_medal_row(MinigolfScore.medal(h.ticks, hole.medals)))
+		cell.add_child(_medal_row(MinigolfScore.medal(h.ticks, hole.medals), false))
 		cell.add_child(_label("%s s" % MinigolfScore.seconds(h.ticks), 24, colours.ink))
 		row.add_child(cell)
 	column.add_child(row)
