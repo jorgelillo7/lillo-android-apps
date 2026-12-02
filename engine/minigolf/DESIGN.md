@@ -52,7 +52,7 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
 - **Landmarks and props** (`_prop`, `_landmark`): whitewashed windmill with turning sails,
   striped lighthouse with a turning lamp (a beam at dusk), bandstand, beach bar, tiled fountain,
   parasols and the bandstand's roof in cloth the sun shines through (light underneath), buoys, a
-  cable car in the Sierra whose cable runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
+  cable car in the Sierra (a braced pylon on a plinth) whose cable runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
   islet of its own beyond the cup, off to one side so the flag stays clear, joined by a stone
   aqueduct when close, so every hole has a silhouette. Props turn their fronts to the tee.
 - **Dressing** (`_scatter`): trees (a round crown of faceted puffs, some in blossom), bushes,
