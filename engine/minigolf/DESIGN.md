@@ -93,8 +93,10 @@ only while the ball rests and never during a drag; a drag pulls it a little out,
 still pulls it out to the whole hole. When something tall (the lighthouse) would stand between it
 and a resting ball it turns a little, and while the ball rolls behind one it tilts up to look
 over it. Upright it narrows its lens (44° across against the overview's 64°) and looks down
-more steeply (54°), so the course fills the tall screen: the ball in the lower third, the rail behind
-it a thin edge, a sliver of sky. The shot goes where the drawn line points on screen: the
+more steeply (54°), so the course fills the tall screen with a sliver of sky: the ball always sits
+at 84 % of the height (the look ahead is fitted to it, so a short putt keeps the frame), the camera
+stands at a comfortable distance, farther if the cup needs it, and comes closer at the tee only so
+the rail behind drops past the bottom edge. The shot goes where the drawn line points on screen: the
 drag is cast onto the ground at the ball, so the camera's tilt never bends it. Menus, cards and
 "Calm camera" use the still **overview** of the whole hole, its length up the screen when upright
 and across it sideways.

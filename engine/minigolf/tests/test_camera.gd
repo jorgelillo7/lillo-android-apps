@@ -115,8 +115,8 @@ func test_the_chase_sees_the_ball_past_the_lighthouse() -> void:
 
 
 func test_upright_the_chase_fills_the_frame_with_the_course() -> void:
-	# Straight, a bend, a jump, the lighthouse and ice with a drop.
-	for id in ["meadow-1", "meadow-2", "sierra-3", "coast-5", "sierra-6"]:
+	# Straight, wide (Drums), a bend, a jump, the lighthouse and ice with a drop.
+	for id in ["meadow-1", "meadow-4", "meadow-2", "sierra-3", "coast-5", "sierra-6"]:
 		var hole := MinigolfCourses.by_id(id)
 		for size in [Vector2i(540, 1170), Vector2i(1080, 2424)]:
 			var rig := _rig(size)
@@ -124,14 +124,46 @@ func test_upright_the_chase_fills_the_frame_with_the_course() -> void:
 			rig.chase(hole, ball)
 			var at := "%s at %s" % [id, size]
 			var y: float = rig.unproject_position(ball).y / size.y
-			assert_between(y, 0.62, 0.84, "the ball in the lower third, " + at)
+			assert_between(y, 0.78, 0.88, "the ball in the lower third, " + at)
 			# The horizon: a point far ahead at the camera's own height.
 			var ahead := -rig.global_basis.z
 			ahead.y = 0.0
 			var horizon := rig.global_position + ahead.normalized() * 1000.0
 			var sky: float = 0.0 if rig.is_position_behind(horizon) else rig.unproject_position(horizon).y / size.y
 			assert_lt(sky, 0.12, "sky at most a sliver at the top, " + at)
-			var behind := hole.to_world(hole.tee) + (hole.to_world(hole.tee) - hole.to_world(hole.cup)).normalized() * 3.0
-			assert_gt(rig.unproject_position(ball).y, 0.0)
-			assert_true(rig.is_position_behind(behind) or rig.unproject_position(behind).y > size.y * 0.8,
-				"the ground behind the tee only at the bottom edge, " + at)
+			var band := _rail_band_behind_tee(rig, hole, size)
+			assert_lt(band, 0.02, "the rail behind the tee only a thin edge, " + at)
+
+
+## The share of the screen's height the rail behind the tee takes, from its inner top edge to its
+## outer foot, clipped to the frame.
+static func _rail_band_behind_tee(rig: Camera3D, hole: MinigolfHole, size: Vector2i) -> float:
+	var tee := hole.to_world(hole.tee)
+	var cup := hole.to_world(hole.cup)
+	var back := Vector2(tee.x - cup.x, tee.z - cup.z).normalized()
+	var p := Vector2(tee.x, tee.z)
+	while hole.cells.has(Vector2i(floori(p.x / MinigolfHole.CELL), floori(p.y / MinigolfHole.CELL))):
+		p += back * 0.02
+	var inner := p - back * MinigolfHole.RAIL_HALF * 2.0
+	var outer := p + back * 0.3
+	var top := Vector3(inner.x, tee.y + MinigolfHole.RAIL_HEIGHT, inner.y)
+	var foot := Vector3(outer.x, tee.y, outer.y)
+	var ys := []
+	for q in [top, foot]:
+		ys.append(2.0 if rig.is_position_behind(q) else rig.unproject_position(q).y / size.y)
+	return maxf(0.0, minf(1.0, maxf(ys[0], ys[1])) - minf(1.0, minf(ys[0], ys[1])))
+
+
+func test_upright_a_short_putt_keeps_the_frame() -> void:
+	for id in ["meadow-1", "meadow-4"]:
+		var hole := MinigolfCourses.by_id(id)
+		var cup := hole.to_world(hole.cup)
+		var tee := hole.to_world(hole.tee)
+		var size := Vector2i(1080, 2424)
+		var rig := _rig(size)
+		var ball := cup + (tee - cup).normalized() * 0.9 + Vector3(0, MinigolfSim.RADIUS, 0)
+		rig.chase(hole, ball)
+		var y: float = rig.unproject_position(ball).y / size.y
+		assert_between(y, 0.78, 0.88, "the ball stays in the lower third by the cup, " + id)
+		assert_gt(rig.global_position.distance_to(ball), 6.0, "the camera does not dive onto a short putt, " + id)
+		assert_lt(rig.unproject_position(cup).y, rig.unproject_position(ball).y, "the cup above the ball, " + id)
