@@ -41,15 +41,17 @@ func test_the_shot_follows_the_line_drawn_on_screen() -> void:
 
 
 func test_dragging_down_shoots_up_the_track_towards_the_cup() -> void:
-	var hole := MinigolfCourses.by_id("meadow-1")
-	var rig := _rig(Vector2i(540, 1170))
-	var ball := hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0)
-	rig.chase(hole, ball)
-	var shot := MinigolfShot.aim(Vector2(270, 600), Vector2(270, 900), 540.0)
-	var angle := rig.world_angle(shot.direction, ball)
-	var cup := hole.to_world(hole.cup)
-	var to_cup := rad_to_deg(atan2(cup.z - ball.z, cup.x - ball.x))
-	assert_almost_eq(angle_difference(deg_to_rad(angle), deg_to_rad(to_cup)), 0.0, 0.02)
+	# Meadow 3 and Coast 4 are two cells wide, the tee and cup on the line between them.
+	for id in ["meadow-1", "meadow-3", "coast-4"]:
+		var hole := MinigolfCourses.by_id(id)
+		var rig := _rig(Vector2i(540, 1170))
+		var ball := hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0)
+		rig.chase(hole, ball)
+		var shot := MinigolfShot.aim(Vector2(270, 600), Vector2(270, 900), 540.0)
+		var angle := rig.world_angle(shot.direction, ball)
+		var cup := hole.to_world(hole.cup)
+		var to_cup := rad_to_deg(atan2(cup.z - ball.z, cup.x - ball.x))
+		assert_almost_eq(angle_difference(deg_to_rad(angle), deg_to_rad(to_cup)), 0.0, 0.02, id)
 
 
 func test_the_chase_frames_the_cup_ahead_on_a_short_hole() -> void:

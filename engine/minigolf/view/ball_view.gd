@@ -164,13 +164,13 @@ func _show_trail(at: Vector3) -> void:
 func puff(at: Vector3, colour: Color, strength: float) -> void:
 	var dust := CPUParticles3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * 0.22
+	quad.size = Vector2.ONE * 0.3
 	dust.mesh = quad
 	dust.material_override = _sprite(colour)
 	dust.amount = 5 + int(strength * 5.0)
 	dust.one_shot = true
 	dust.explosiveness = 1.0
-	dust.lifetime = 0.45
+	dust.lifetime = 0.55
 	dust.direction = Vector3.UP
 	dust.spread = 80.0
 	dust.initial_velocity_min = 0.6

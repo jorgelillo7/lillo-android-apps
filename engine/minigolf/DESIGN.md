@@ -15,7 +15,7 @@ Every colour is in `game/palette.gd`, in two looks (Settings → Look):
 | Islet grass / chalk band / coral underside | `#58B368` / `#F6E7C8` / `#E88F7A` | `#3C8C73` / `#D9B9A6` / `#A0527A` |
 | Rail body / its outer side | `#FFF8EC` / `#E6D6C4` | `#F3E3D3` / `#DCC6BA` |
 | Fairway's soft edge by a rail / islet's grass lip | `#5DB862` / `#6FC77A` | `#3D8F74` / `#4A9F82` |
-| Waterfall foam | `#E9FAFF` | `#FFE3D8` |
+| Waterfall foam / dust puffs / ball's soft shadow | `#E9FAFF` / `#FFF3DD` / `#2B2540` | `#FFE3D8` / `#F3D9C6` / `#1C1830` |
 | Course stripe: Meadow / Coast / Sierra | `#22B8A7` / `#FF6F59` / `#8B6FE8` | same |
 | Sand / ice / boost | `#FBE7B5` / `#CFEFFF` / `#FFD23F` | toned |
 | Ink (text, outlines) | `#2B2540` | `#1C1830` |
@@ -27,7 +27,8 @@ told by the rail's stripe; surfaces and every ball colour are checked against th
 ## World
 
 Everything is built from the hole's data at run time (`view/world.gd`), flat-shaded with vertex
-colours, so a hole is three meshes plus its movers:
+colours, so a hole is a handful of merged meshes (ground, rails, props, swaying foliage, water,
+clouds) plus its movers and turning parts; no bought or downloaded models:
 
 - **Islets**: the track's footprint grown 2.3 m, rounded and given a pebble's wobbly rim, cut
   where the track is open to the sea (a boardwalk, a jump) but always solid under every cell: a

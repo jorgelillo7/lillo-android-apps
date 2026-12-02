@@ -253,7 +253,9 @@ func _ahead(focus: Vector3, yaw: float) -> float:
 	var forward := Vector2(-sin(yaw), -cos(yaw))
 	var cup := hole.to_world(hole.cup)
 	var along := Vector2(cup.x - focus.x, cup.z - focus.z).dot(forward)
-	return clampf(along * 0.55, 1.5, 5.0)
+	# Sideways the screen is short: a shorter look ahead keeps the ball above the hint line.
+	var size := get_viewport().get_visible_rect().size
+	return clampf(along * 0.55, 1.0, 5.0 if size.x < size.y else 2.0)
 
 
 ## The closest chase distance that keeps the ball in the lower part of the screen and the cup, if
@@ -323,9 +325,10 @@ func follow(ball: Vector3, delta: float, aiming := false, resting := false, look
 	_apply(_pose())
 
 
-## The camera's yaw that looks from `ball` along the track towards the cup: at the point
-## LOOK_AHEAD metres along the shortest way through the cells, so on a bend it looks down the
-## leg the ball is on. Off the track or close to the cup it keeps `current`.
+## The camera's yaw that looks from `ball` along the track towards the cup: straight at it when
+## the track runs there in a line, else at the point LOOK_AHEAD metres along the shortest way
+## through the cells, so on a bend it looks down the leg the ball is on. Off the track or close to
+## the cup it keeps `current`.
 static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: float) -> float:
 	var cup := on_hole.to_world(on_hole.cup)
 	var here := Vector2(ball.x, ball.z)
@@ -335,6 +338,29 @@ static func yaw_towards_track(on_hole: MinigolfHole, ball: Vector3, current: flo
 	var goal := Vector2i(floori(on_hole.cup.x), floori(on_hole.cup.y))
 	if not on_hole.cells.has(start):
 		return current
+	# A cup in plain sight along the track: look straight at it.
+	var cup_at := Vector2(cup.x, cup.z)
+	var straight := true
+	var steps := int(here.distance_to(cup_at) / 0.25) + 1
+	var last := start
+	for i in steps + 1:
+		var p := here.lerp(cup_at, float(i) / steps)
+		var key := Vector2i(floori(p.x / MinigolfHole.CELL), floori(p.y / MinigolfHole.CELL))
+		if on_hole.cells.has(key):
+			last = key
+			continue
+		# Off the cells the line may only cross a jump: a gap left by an open edge.
+		var out := Vector2i(signi(key.x - last.x), signi(key.y - last.y))
+		var dir := ""
+		for d in MinigolfHole.DIRS:
+			if MinigolfHole.DIRS[d] == out:
+				dir = d
+		if dir == "" or not on_hole.open.has("%d,%d,%s" % [last.x, last.y, dir]):
+			straight = false
+			break
+	if straight:
+		var to_cup := cup_at - here
+		return atan2(-to_cup.x, -to_cup.y)
 	var came := {start: start}
 	var queue := [start]
 	while not queue.is_empty() and not came.has(goal):

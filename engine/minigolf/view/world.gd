@@ -43,7 +43,16 @@ var _flag: Node3D
 var _clouds: Node3D
 var _balloon: Node3D
 var _time := 0.0
-var calm := false
+## Holds every motion still (sway, water, sails, clouds), for "Calm camera".
+var calm := false:
+	set(value):
+		calm = value
+		if _water_material:
+			_water_material.set_shader_parameter("flow", 0.0 if calm else 1.0)
+		if _leaves:
+			_leaves.set_shader_parameter("sway", 0.0 if calm else SWAY)
+			(_leaves.next_pass as ShaderMaterial).set_shader_parameter("sway", 0.0 if calm else SWAY)
+var _leaves: ShaderMaterial
 var sun: DirectionalLight3D
 var environment: WorldEnvironment
 
@@ -112,6 +121,7 @@ func build(on_hole: MinigolfHole) -> void:
 	LilloMaterials.outlined(outlined, colours.ink, 2.0)
 	_content.add_child(_instance(KIT.finish(_props, outlined)))
 	var leaves := ShaderMaterial.new()
+	_leaves = leaves
 	leaves.shader = FOLIAGE
 	leaves.set_shader_parameter("sway", 0.0 if calm else SWAY)
 	LilloMaterials.outlined(leaves, colours.ink, 2.0)
@@ -388,14 +398,14 @@ func _waterfalls(ring: PackedVector2Array, normals: PackedVector2Array, rings: A
 		var j := (i + 1) % n
 		var side := (ring[j] - ring[i]).normalized() * 0.32
 		var w := _water_st
-		var pool := p - normals[i] * 0.45
+		var pool := p - normals[i] * 0.38
 		_taken.append([pool, 0.7])
 		for s in 10:
 			var a0 := TAU * s / 10
 			var a1 := TAU * (s + 1) / 10
 			_water_vertex(w, Vector3(pool.x, top + 0.012, pool.y), Vector2(0.5, 0.6))
-			_water_vertex(w, Vector3(pool.x + cos(a1) * 0.55, top + 0.012, pool.y + sin(a1) * 0.45), Vector2(0.5, 0.6))
-			_water_vertex(w, Vector3(pool.x + cos(a0) * 0.55, top + 0.012, pool.y + sin(a0) * 0.45), Vector2(0.5, 0.6))
+			_water_vertex(w, Vector3(pool.x + cos(a1) * 0.42, top + 0.012, pool.y + sin(a1) * 0.34), Vector2(0.5, 0.6))
+			_water_vertex(w, Vector3(pool.x + cos(a0) * 0.42, top + 0.012, pool.y + sin(a0) * 0.34), Vector2(0.5, 0.6))
 		var path := []
 		for r in rings.size():
 			var q: Vector3 = rings[r][i]
@@ -522,7 +532,8 @@ func _chevrons(st: SurfaceTool, key: Vector2i, dir: String) -> void:
 
 ## Rails as chunky bevelled beams: the face towards the play is where the ball bounces, the body
 ## grows outwards off the track (darker on its outer side) and the course's stripe runs along the
-## top; a post caps every end. Interior walls keep the size the ball meets on both sides.
+## top; a post caps every end of a rail. Interior walls keep the size the ball meets on both
+## sides.
 func _rails(st: SurfaceTool) -> void:
 	var low := hole.lowest_level() * MinigolfHole.LEVEL - 0.05
 	var posts := []
@@ -561,15 +572,22 @@ func _rails(st: SurfaceTool) -> void:
 				top_start = h0 + MinigolfHole.RAIL_HEIGHT
 				top_end = h1 + MinigolfHole.RAIL_HEIGHT
 		_beam(st, start, end, side, inner, outer, bottom, top_start + 0.04, top_end + 0.04, body, outer_colour, stripe)
+		if w.kind != "rail":
+			continue
+		# A post caps each end without reaching past where the rail's end meets the ball.
 		var middle := (inner + outer) / 2.0
-		posts.append([start + side * middle, along, outer - inner, top_start, bottom])
-		posts.append([end + side * middle, along, outer - inner, top_end, bottom])
+		var back := (outer - inner) / 2.0 + 0.04
+		posts.append([start + side * middle + along * back, along, outer - inner, top_start, bottom, start + side * middle])
+		posts.append([end + side * middle - along * back, along, outer - inner, top_end, bottom, start + side * middle])
 	var placed := []
 	for p in posts:
 		var merged := false
 		for q in placed:
-			if (q[0] as Vector2).distance_to(p[0]) < 0.4:
-				q[0] = (q[0] + p[0]) / 2.0
+			if (q[0] as Vector2).distance_to(p[0]) < 0.7:
+				# Two rails meeting at a corner: the post stands where their middles cross, so it
+				# fills the corner without reaching into the play.
+				var cross: Variant = Geometry2D.line_intersects_line(q[5], q[1], p[5], p[1])
+				q[0] = cross if cross != null and absf((q[1] as Vector2).cross(p[1])) > 0.5 else (q[0] + p[0]) / 2.0
 				q[2] = maxf(q[2], p[2])
 				q[3] = maxf(q[3], p[3])
 				q[4] = minf(q[4], p[4])
@@ -660,6 +678,12 @@ func _build_movers() -> void:
 		var st := KIT.begin()
 		var at := Vector2(m.at[0], m.at[1]) * MinigolfHole.CELL
 		var y := hole.height_at(at.x, at.y)
+		if is_nan(y) and m.has("to"):
+			# A sliding gate starts off the track: it stands at the height of its way's middle.
+			var middle := (at + Vector2(m.to[0], m.to[1]) * MinigolfHole.CELL) / 2.0
+			y = hole.height_at(middle.x, middle.y)
+		if is_nan(y):
+			y = hole.lowest_level() * MinigolfHole.LEVEL
 		if m.kind == "windmill":
 			var length := float(m.get("length", 0.8)) * MinigolfHole.CELL * 2.0
 			KIT.box(st, Transform3D(Basis(), Vector3(0, 0.22, 0)), Vector3(length, 0.16, 0.18), colours.wall)
