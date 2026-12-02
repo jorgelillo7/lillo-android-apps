@@ -36,6 +36,21 @@ static func stars(ticks: int, medals: Array) -> int:
 	return maxi(1, int(medal(ticks, medals)))
 
 
-## "12.4" seconds, one decimal, for a time in ticks.
-static func seconds(ticks: int) -> String:
-	return "%.1f" % (ticks / 60.0)
+## "12.4" seconds, one decimal, for a time in ticks; Spanish writes the decimal comma ("12,4").
+static func seconds(ticks: int, language := "en") -> String:
+	var text := "%.1f" % (ticks / 60.0)
+	return text.replace(".", ",") if language == "es" else text
+
+
+## A time to read, with its unit: "12,4 s" in Spanish, "12.4 s" in English.
+static func time(ticks: int, language: String) -> String:
+	return "%s s" % seconds(ticks, language)
+
+
+## True when the clock is within `margin` ticks of passing the best medal a run can still earn:
+## the time to show it running out.
+static func medal_slipping(ticks: int, medals: Array, margin := 90) -> bool:
+	for limit in medals:
+		if ticks <= int(limit):
+			return int(limit) - ticks <= margin
+	return false

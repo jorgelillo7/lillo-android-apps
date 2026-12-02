@@ -23,6 +23,10 @@ signal setting_toggled(key: String)
 signal turn_started
 
 const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const CLOCK_SIZE := 50
+## The clock plate's padding above and below its digits, in shares of the font size.
+const CLOCK_TOP := 0.3
+const CLOCK_BOTTOM := 0.08
 const READING := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
 const PRIVACY := "jorgelillo7.github.io/privacy/minigolf/"
 
@@ -184,7 +188,7 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
 	var today := _button(texts.today, func() -> void: today_picked.emit(), colours.accent, 36)
 	today.custom_minimum_size.y = 96
 	column.add_child(_centre_row(today))
-	var note: String = texts.today_done % MinigolfScore.seconds(today_ticks) if today_ticks > 0 else texts.today_hint
+	var note: String = texts.today_done % MinigolfScore.time(today_ticks, texts.language) if today_ticks > 0 else texts.today_hint
 	column.add_child(_chip(note))
 	column.add_child(_centre_row(_button(texts.courses, func() -> void: courses_picked.emit())))
 	column.add_child(_centre_row(_button(texts.party, func() -> void: party_picked.emit())))
@@ -286,32 +290,14 @@ func _build_hud() -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 0)
 	hud.add_child(top)
-	var plate := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = colours.panel
-	style.border_color = colours.ink
-	style.set_border_width_all(4)
-	style.corner_radius_top_left = 14
-	style.corner_radius_bottom_left = 26
-	style.corner_radius_top_right = 36
-	style.corner_radius_bottom_right = 36
-	style.content_margin_left = 28
-	style.content_margin_right = 34
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
-	plate.add_theme_stylebox_override("panel", style)
-	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clock_label = _label("0.0", 64, colours.accent)
-	clock_label.add_theme_constant_override("outline_size", 0)
-	clock_label.custom_minimum_size.x = 190
-	plate.add_child(clock_label)
+	var plate := clock_plate(colours)
+	clock_label = plate.get_child(0)
 	top.add_child(plate)
-	hole_label = _label("", 26, Color.WHITE)
-	hole_label.add_theme_constant_override("outline_size", 10)
+	hole_label = _label("", 32, Color.WHITE)
+	hole_label.add_theme_constant_override("outline_size", 14)
 	top.add_child(hole_label)
-	strokes_label = _label("", 22, Color.WHITE)
-	strokes_label.add_theme_constant_override("outline_size", 8)
+	strokes_label = _label("", 27, Color.WHITE)
+	strokes_label.add_theme_constant_override("outline_size", 12)
 	top.add_child(strokes_label)
 	hud_back = LilloIconButton.new("back", colours.ink, Color.WHITE, 60.0)
 	hud_back.pressed.connect(func() -> void: menu_picked.emit())
@@ -341,9 +327,41 @@ func show_hud(hole_text: String, stroll: bool) -> void:
 	show_screen("hud")
 
 
-func set_clock(ticks: int, strokes: int) -> void:
-	clock_label.text = MinigolfScore.seconds(ticks)
+## The clock and strokes; `slipping` turns the clock red as a medal is about to be lost.
+func set_clock(ticks: int, strokes: int, slipping := false) -> void:
+	clock_label.text = MinigolfScore.time(ticks, texts.language)
+	clock_label.add_theme_color_override("font_color", colours.accent_lip if slipping else colours.ink)
 	strokes_label.text = texts.strokes % strokes
+
+
+## The flag-shaped plate the race clock sits on, its label its only child. Luckiest Guy draws its
+## capitals above the line box Godot gives it, so the plate pads the top more than the bottom to
+## keep the digits inside and centred.
+static func clock_plate(palette: Dictionary) -> PanelContainer:
+	var plate := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = palette.panel
+	style.border_color = palette.ink
+	style.set_border_width_all(4)
+	style.corner_radius_top_left = 14
+	style.corner_radius_bottom_left = 26
+	style.corner_radius_top_right = 36
+	style.corner_radius_bottom_right = 36
+	style.content_margin_left = 28
+	style.content_margin_right = 34
+	style.content_margin_top = CLOCK_SIZE * CLOCK_TOP
+	style.content_margin_bottom = CLOCK_SIZE * CLOCK_BOTTOM
+	plate.add_theme_stylebox_override("panel", style)
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := LilloTheme.title("0,0 s", CLOCK_SIZE)
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_color_override("font_color", palette.ink)
+	label.add_theme_constant_override("outline_size", 0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.x = CLOCK_SIZE * 3.6
+	plate.add_child(label)
+	return plate
 
 
 func set_hint(text: String) -> void:
@@ -371,10 +389,10 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 	if stroll:
 		column.add_child(_label(texts.one_stroke if strokes == 1 else texts.stroke_count % strokes, 44, colours.ink))
 	else:
-		column.add_child(_label("%s s" % MinigolfScore.seconds(ticks), 64, colours.ink))
+		column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
 		column.add_child(_medal_row(medal))
-		column.add_child(_label(texts.medal_times % [MinigolfScore.seconds(medals[0]), MinigolfScore.seconds(medals[1]),
-			MinigolfScore.seconds(medals[2])], 20, colours.ink, true))
+		column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
+			MinigolfScore.time(medals[2], texts.language)], 20, colours.ink, true))
 		if best:
 			column.add_child(_label(texts.new_best, 30, colours.button))
 	if has_next:
@@ -409,7 +427,7 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 	var column := _column(10)
 	panel.add_child(column)
 	column.add_child(_label(texts.round_over, 46, colours.accent))
-	column.add_child(_label("%s s" % MinigolfScore.seconds(total), 72, colours.ink))
+	column.add_child(_label(MinigolfScore.time(total, texts.language), 72, colours.ink))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -417,7 +435,7 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 		var cell := _column(2)
 		var hole := MinigolfCourses.by_id(h.hole)
 		cell.add_child(_medal_row(MinigolfScore.medal(h.ticks, hole.medals), false))
-		cell.add_child(_label("%s s" % MinigolfScore.seconds(h.ticks), 24, colours.ink))
+		cell.add_child(_label(MinigolfScore.time(h.ticks, texts.language), 24, colours.ink))
 		row.add_child(cell)
 	column.add_child(row)
 	column.add_child(_label(texts.official if official else texts.practice, 22, colours.ink, true))
@@ -470,7 +488,7 @@ func _table_row(place: int, row: Dictionary) -> Control:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name)
-	var time := _label("%s s" % MinigolfScore.seconds(int(row.total)), 30, colours.ink)
+	var time := _label(MinigolfScore.time(int(row.total), texts.language), 30, colours.ink)
 	time.add_theme_constant_override("outline_size", 0)
 	line.add_child(time)
 	return line
@@ -599,9 +617,9 @@ func show_party_turn(party: MinigolfParty) -> void:
 			var r: Array = party.results[p]
 			var text := "·"
 			if h < r.size():
-				text = str(r[h].strokes) if party.stroll else MinigolfScore.seconds(r[h].ticks)
+				text = str(r[h].strokes) if party.stroll else MinigolfScore.seconds(r[h].ticks, texts.language)
 			grid.add_child(_cell(text))
-		grid.add_child(_cell(str(party.total(p)) if party.stroll else MinigolfScore.seconds(party.total(p)), true))
+		grid.add_child(_cell(str(party.total(p)) if party.stroll else MinigolfScore.seconds(party.total(p), texts.language), true))
 	column.add_child(_centre_row(grid))
 	if party.finished():
 		column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.accent)))

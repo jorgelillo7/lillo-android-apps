@@ -65,3 +65,17 @@ Tables older than yesterday are tidied away.
 - *Verifies:* `test_the_first_round_of_the_day_is_the_official_one`, `test_a_friends_code_joins_the_table_and_the_standings`,
   `test_a_received_code_never_replaces_the_players_own_results`, `test_codes_from_another_day_or_round_are_refused`,
   `test_old_tables_are_tidied_away`
+
+### Requirement: The race clock
+
+Every time SHALL read in the player's language with its unit, a decimal comma in Spanish ("1,8 s")
+and a point in English ("1.8 s"), on the clock, the cards, the day's table and the shared message.
+The clock SHALL sit inside its plate in dark ink, readable on it, and turn red only while a medal
+is about to be lost.
+
+#### Scenario: reading a time
+- **WHEN** a time is shown in Spanish or English **THEN** it has the language's decimal mark and "s"
+- **WHEN** the clock shows any time in either look **THEN** its digits stay inside the plate and read at 4.5:1 or more
+- **WHEN** the clock nears the best medal still in reach **THEN** it warns; otherwise it does not
+- *Verifies:* `test_times_read_with_a_comma_in_spanish_and_a_point_in_english`, `test_the_clock_digits_sit_inside_their_plate`,
+  `test_the_clock_reads_against_its_plate`, `test_the_clock_warns_only_as_a_medal_is_about_to_slip`

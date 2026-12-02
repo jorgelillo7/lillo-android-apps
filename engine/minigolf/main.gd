@@ -342,7 +342,7 @@ func _physics_process(_delta: float) -> void:
 		_on_event(e)
 	world.show_tick(sim.tick)
 	ball_view.show_ghosts(sim.tick)
-	ui.set_clock(sim.clock(), sim.strokes)
+	ui.set_clock(sim.clock(), sim.strokes, mode != "stroll" and MinigolfScore.medal_slipping(sim.clock(), hole.medals))
 	if sim.holed:
 		playing = false
 		ghost.record(sim.position)
@@ -497,7 +497,7 @@ func _race_check() -> void:
 	_paste()
 	var rows := MinigolfProgress.standings(today)
 	print("race-check: table %s" % [rows.map(func(r: Dictionary) -> String:
-		return "%s%s %s" % [r.name, " (me)" if r.me else "", MinigolfScore.seconds(int(r.total))])])
+		return "%s%s %s" % [r.name, " (me)" if r.me else "", MinigolfScore.time(int(r.total), texts.language)])])
 	print("race-check: ghosts on %s: %d" % [round_ids[0], MinigolfProgress.ghosts(today, round_ids[0], AVATARS,
 		MinigolfPalette.BALLS.size()).size()])
 
@@ -535,7 +535,7 @@ func _share() -> void:
 	var medals := ""
 	for h in run.holes:
 		medals += ["⛳", "🥉", "🥈", "🥇"][int(MinigolfScore.medal(h.ticks, MinigolfCourses.by_id(h.hole).medals))]
-	var text: String = texts.share_text % [me.name, MinigolfScore.seconds(MinigolfShareCode.total(run)), medals,
+	var text: String = texts.share_text % [me.name, MinigolfScore.time(MinigolfShareCode.total(run), texts.language), medals,
 		MinigolfShareCode.link(code)]
 	DisplayServer.clipboard_set(text)
 	ui.toast(texts.copied)
