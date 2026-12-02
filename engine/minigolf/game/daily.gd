@@ -1,0 +1,24 @@
+## Today's round: three holes drawn from every course by the date, the same for everybody that
+## day, ordered as the courses go (easier first).
+class_name MinigolfDaily
+extends RefCounted
+
+const HOLES := 3
+
+
+## The round of `day` (days since 1970-01-01) as hole ids.
+static func round_of(day: int) -> Array:
+	var all := MinigolfCourses.all_holes()
+	var random := RandomNumberGenerator.new()
+	random.seed = hash("minigolf-daily-%d" % day)
+	var picked := []
+	while picked.size() < HOLES:
+		var i := random.randi_range(0, all.size() - 1)
+		if not picked.has(i):
+			picked.append(i)
+	picked.sort()
+	return picked.map(func(i: int) -> String: return all[i].id)
+
+
+static func today() -> int:
+	return LilloDaily.today()

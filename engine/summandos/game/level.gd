@@ -151,7 +151,7 @@ static func daily(day: int) -> SummandosLevel:
 
 ## Today's day number for the daily level, by the phone's own date.
 static func today() -> int:
-	return int(Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) / 86400)
+	return LilloDaily.today()
 
 
 ## How far into its rank level `number` of `mode` is: 0 for the first, 1 for the last.

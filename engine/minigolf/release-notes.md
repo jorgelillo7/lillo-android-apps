@@ -1,0 +1,10 @@
+# Putt Dash — Release notes
+
+Newest first. User-facing notes per language are in
+`play/src/main/play/release-notes/<locale>/default.txt` (the current version's).
+
+Before any upload: `engine/minigolf/tools/smoke_test.sh` on the emulator (OPERATIONS.md).
+
+| versionCode | Version | Date | Notes |
+|---|---|---|---|
+| 1 | 1.0 | 2026-12-02, not uploaded | First version. Today's round: three holes drawn from the date, the same for everybody, the first round of the day official; "Send to the group" copies a message with the time, medals and a link whose code carries each hole's time and the ball's path; "Paste a result" reads friends' codes from the clipboard into the day's table, and their ghosts race on the holes. Three courses of six holes (Meadow, Coast, Sierra: rails, bumpers, ramps, a windmill, sand, a boardwalk, a boost strip, jumps, ice, sliding gates), each with bronze, silver and gold times and a reference run the tests replay; courses open with a medal on every hole of the one before. Stroll (no clock) and pass and play for 2 to 4. Pull back anywhere to shoot, with a cancel zone, haptic steps and an aim line that shows the first bounce; shoot again as soon as the ball is slow. Rounded islets over a sea of clouds, white rails with each course's stripe, Spanish-summer landmarks, day and dusk looks. Spanish and English |

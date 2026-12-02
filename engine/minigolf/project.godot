@@ -1,0 +1,34 @@
+; Putt Dash (ES "¿Quién emboca antes?"): a timed minigolf race for a group, by link.
+; Design: docs/plans/minigolf.md
+config_version=5
+
+[application]
+
+config/quit_on_go_back=false
+
+config/name="Putt Dash"
+config/name_localized={
+"es": "¿Quién emboca antes?"
+}
+config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://main.tscn"
+config/version="1.0"
+config/icon="res://assets/icons/main_192.png"
+
+[display]
+
+; Upright and turned sideways: the layout adapts, never stretches or crops.
+window/size/viewport_width=720
+window/size/viewport_height=720
+window/handheld/orientation=6
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
