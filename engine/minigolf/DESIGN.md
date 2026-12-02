@@ -61,8 +61,9 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   behind the tee and on the near side the overview looks over (which side sideways is chosen
   away from the hole's tall props), so nothing tall crowds a menu's foreground; a short fence on the rim in the Meadow and
   the Sierra.
-- **Around**: a sea of clouds below that drifts: smooth puffy clusters lit by hand in
-  `view/cloud.gdshader` (white tops, a soft shaded underside, a bright rim) floating on a pale
+- **Around**: a sea of clouds below that drifts: clusters of round puffs, each a quad facing the camera that
+  `view/cloud.gdshader` shades as a sphere and gives a sphere's depth, so outlines stay round at any
+  size for two triangles a puff (white tops, a soft shaded underside, a bright rim) floating on a pale
   blanket that fades into the fog, a few nearer ones for depth, far islets
   with a tree, a striped hot-air balloon; one shadowed sun, a procedural sky in the look's colours.
 - **Motion**: crowns sway in the vertex shader (`view/foliage.gdshader`, the outline sways with

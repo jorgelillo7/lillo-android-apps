@@ -809,6 +809,8 @@ func _build_clouds() -> void:
 	var mesh := st.commit()
 	mesh.surface_set_material(0, material)
 	var node := _instance(mesh)
+	# The puffs are spread out by the shader, beyond the corners the mesh's box knows.
+	node.extra_cull_margin = 5.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_clouds.add_child(node)
 	# The blanket the puffs float on, so gaps between them read as cloud, not sky.
@@ -854,35 +856,23 @@ func _build_clouds() -> void:
 	_content.add_child(_balloon)
 
 
-## One cloud: a big lobe with smaller ones round it, their bottoms near one level so the
-## underside reads flat and soft, each smooth (its own normals) for the cloud shader to light.
+## One cloud: a big puff with smaller ones round it, their bottoms near one level so the
+## underside reads flat and soft.
 func _cloud(st: SurfaceTool, at: Vector3, size: float, lobes: int, random: RandomNumberGenerator) -> void:
 	for k in lobes:
 		var r := (random.randf_range(1.6, 2.1) if k == 0 else random.randf_range(0.9, 1.5)) * size
 		var angle := random.randf() * TAU
 		var spread := 0.0 if k == 0 else random.randf_range(1.2, 2.3) * size
 		var offset := Vector3(cos(angle) * spread * 1.3, r * 0.55, sin(angle) * spread)
-		_lobe(st, at + offset, r, 0.78)
+		_puff(st, at + offset, r, 0.85)
 
 
-## A smooth squashed sphere.
-static func _lobe(st: SurfaceTool, centre: Vector3, radius: float, squash: float) -> void:
-	var rings := 4
-	var sides := 9
-	var point := func(u: float, v: float) -> Vector3:
-		return Vector3(sin(v) * cos(u), cos(v), sin(v) * sin(u))
-	for r in rings:
-		var v0 := PI * r / rings
-		var v1 := PI * (r + 1) / rings
-		for k in sides:
-			var u0 := TAU * k / sides
-			var u1 := TAU * (k + 1) / sides
-			var quad := [point.call(u0, v0), point.call(u1, v0), point.call(u1, v1), point.call(u0, v1)]
-			for i in [0, 1, 2, 0, 2, 3]:
-				var d: Vector3 = quad[i]
-				var n := Vector3(d.x, d.y / squash, d.z).normalized()
-				st.set_normal(n)
-				st.add_vertex(centre + Vector3(d.x, d.y * squash, d.z) * radius)
+## One puff for the cloud shader: a quad whose corners all sit at `centre`, spread by the shader.
+static func _puff(st: SurfaceTool, centre: Vector3, radius: float, squash: float) -> void:
+	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		st.set_uv(corner)
+		st.set_uv2(Vector2(radius, squash))
+		st.add_vertex(centre)
 
 
 # --- Props and landmarks ------------------------------------------------------------------------
