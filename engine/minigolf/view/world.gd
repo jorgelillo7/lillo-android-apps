@@ -44,6 +44,8 @@ var _far_ground: SurfaceTool
 var _shapes: Array = []
 ## Places already used: [Vector2 centre, radius].
 var _taken: Array = []
+## Each cable car's pylon and cabin outline in world space, for the overview's framing check.
+var cable_cars: Array[PackedVector3Array] = []
 ## Things that turn by themselves: [node, local axis, radians a second].
 var _spin: Array = []
 var _content: Node3D
@@ -96,6 +98,7 @@ func build(on_hole: MinigolfHole) -> void:
 	_movers.clear()
 	_spin.clear()
 	_taken = []
+	cable_cars.clear()
 	var ground := KIT.begin()
 	var rails := KIT.begin()
 	_props = KIT.begin()
@@ -1136,6 +1139,14 @@ func _cable_car(xf: Transform3D) -> void:
 	KIT.box(_props, cabin, Vector3(0.75, 0.8, 0.95), stripe, colours.white)
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(-0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
+	var outline := PackedVector3Array()
+	for z in [-0.35, 0.35]:
+		outline.append(foot * Vector3(0, 0, z))
+		outline.append(foot * Vector3(0, 2.7, z))
+	for x in [-0.4, 0.4]:
+		for y in [-0.4, 0.4]:
+			outline.append(cabin * Vector3(x, y, 0))
+	cable_cars.append(outline)
 
 
 ## The course's landmark on its own islet beyond the cup, off to one side so the flag stays clear,

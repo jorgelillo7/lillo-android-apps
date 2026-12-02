@@ -98,7 +98,8 @@ While a hole is played the camera SHALL sit close behind and above the ball look
 track towards the cup, framing the cup when it is near; it SHALL turn only while the ball rests
 and never during a drag, and pull out towards the whole hole while the finger is down. The shot
 SHALL go where the drawn line points on screen, whatever the camera's pose or the screen's shape.
-"Calm camera" keeps the still view of the whole hole.
+"Calm camera" keeps the still view of the whole hole, which shows a tall landmark whole or not at
+all, never cut at the frame's edge.
 
 #### Scenario: following the ball
 - **WHEN** a drag is made in any direction, upright, sideways or on a tablet, close or pulled out **THEN** the shot's direction drawn on screen is the drag's reverse
@@ -110,3 +111,7 @@ SHALL go where the drawn line points on screen, whatever the camera's pose or th
 - *Verifies:* `test_the_shot_follows_the_line_drawn_on_screen`, `test_dragging_down_shoots_up_the_track_towards_the_cup`,
   `test_the_chase_frames_the_cup_ahead_on_a_short_hole`, `test_on_a_bend_the_chase_looks_down_the_leg_the_ball_is_on`,
   `test_the_camera_never_turns_during_a_drag`, `test_the_chase_sees_the_ball_past_the_lighthouse`
+
+#### Scenario: the still view
+- **WHEN** any Sierra hole is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
+- *Verifies:* `test_the_overview_never_cuts_a_cable_car_at_the_frame_edge`
