@@ -25,7 +25,7 @@ UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `load
 
 ## The feed
 
-`https://jorgelillo7.github.io/stadium/events.json`, rebuilt every day at 05:00 UTC by the
+`https://jorgelillo7.github.io/stadium/events.json`, rebuilt every day at 04:23 UTC by the
 **Stadium events** workflow of the `jorgelillo7.github.io` repo (`scripts/stadium_events.py`, tests in
 `scripts/test_stadium_events.py`). It reads:
 

@@ -34,7 +34,7 @@ is why slice size = probability, with no hidden weighting.
 
 ## 🎨 Design
 
-"Sunset" palette on a night background: coral, orange, sun, teal, blue, lilac (`ui/theme/WheelTheme.kt`).
+"Sunset" segments on warm paper by day and plum wine by night: coral, orange, sun, teal, blue, lilac (`ui/theme/WheelTheme.kt`).
 Neighbouring slices never share a colour, and each option keeps its colour when others are vetoed.
 
 ## 🛍️ Store listing

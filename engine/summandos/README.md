@@ -33,20 +33,29 @@ game/run.gd          one run without drawing: steering, gates, aimed shooting at
                      clashes, thinking pauses
 game/progress.gd     stars per mode and level, saved; which levels are open; the endless record;
                      the daily level's stars and days won
+game/levels_ahead.gd  generates the next levels on a worker thread so starting one never waits
 game/tutorial.gd     which hint Recruit level 1's first play shows, and that it was shown
 game/palette.gd      the colour themes (sunset, night): every colour the game uses
 game/texts.gd        every word on screen, English and Spanish
 view/world.gd        the 3D world: track, gates, squad, enemies, boss, bullets, chase camera
 view/ui.gd           the screens: menu, level map, HUD, pause card, result card
 view/hint.gd         the first level's hint: a line of text over a sliding fingertip
+view/models.gd       loads the third-party models and builds the team-coloured characters
+view/portraits.gd    the bosses' head-and-shoulders pictures, rendered once from their models
+view/ring.gd         the countdown ring
+view/scenery.gd      the bridge, river, banks and hills around the track
+view/*.gdshader      fade (key art), sign (gate signs), water
 assets/icons/        launcher icons, written by tools/generate_icon.py
 assets/models/       KayKit crossbowmen and skeletons (CC0), listed in models.txt, fetched by
                      scripts/engine-assets.sh; without them the game draws its own figures. The
                      Golem and Necromancer bosses come from a bought pack copied in from this Mac
                      (OPERATIONS.md); without it a free skeleton stands in
+assets/props/        scenery props (KayKit, CC0)
+assets/bosses/       the dragon boss model
+assets/art/          key art, badges and icons drawn for the screens
 assets/weapons/      Kenney Blaster Kit pistol and launcher (CC0), on weapon crates and in the HUD
 assets/sounds/       effects and the two music loops, synthesised by tools/generate_sounds.py
-store/               play-icon-512.png
+store/               play-icon-512.png, feature-art.png, icon-art.png
 tools/               generate_icon.py, generate_sounds.py, balance.gd (difficulty report),
                      capture_store_screenshots.sh + generate_store_assets.py (Play listing
                      graphics), smoke_test.sh (the release APK played on the emulator),
@@ -55,5 +64,6 @@ store/raw/<locale>/  raw store screenshots, phone 1080x2424 (raw-tablet/: 2560x1
 play/                Gradle module :engine:summandos:play, Gradle Play Publisher only (publishes the
                      listing); src/main/play/ holds the listing texts, graphics and release notes
 release-notes.md     version history
-tests/               GUT tests: runs, levels, progress, the addon link
+tests/               GUT tests: runs, levels (and those ahead), progress, daily, endless, boss camera,
+                     gate feel, signs and text, models, palette, tutorial, the addon link
 ```

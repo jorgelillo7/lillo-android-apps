@@ -16,7 +16,7 @@ scripts/godot.sh --headless --path engine/summandos --script tools/balance.gd   
 /Applications/Blender.app/Contents/MacOS/Blender -b -P engine/summandos/tools/blender/boss.py  # the dragon boss (-- --sheet out.png: contact sheet)
 .venv/bin/python scripts/engine_icon_preview.py engine/summandos /tmp/icon.png  # check them
 scripts/engine-template.sh engine/summandos                 # slim engine (5 min, once per profile change)
-scripts/engine-export.sh --arm64 engine/summandos           # APK for a phone (export/, debug key)
+scripts/engine-export.sh --arm64 engine/summandos           # APK for a phone (export/, upload key if keystore.properties exists, else debug key)
 ```
 
 The Golem and Necromancer come from KayKit Skeletons EXTRA, a bought pack that never goes in this
@@ -67,16 +67,17 @@ scripts/engine-shot.sh engine/summandos run.png 2.5 -- --mode=play --autosteer
 scripts/engine-shot.sh engine/summandos adult.png 2.5 -- --mode=play --difficulty=adult --level=12
 ```
 
-Game options after `--`: `--mode=play|stress` starts a run at once, `--difficulty=easy|normal|adult`
+Game options after `--`: `--mode=play|stress` starts a run at once, `--difficulty=easy|normal|adult|expert`
 and `--level=<n>` pick it, `--autosteer` takes the better gate, `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--levels` opens the level map,
 `--palette=sunset|night` overrides the saved choice, `--shot=<png> --after=<s>` saves a
-screenshot and quits.
+screenshot and quits. `main.gd`'s header lists the rest (`--lang`, `--squad`, `--paused`, `--about`,
+`--settings`, `--colours`, `--cast`, `--help-card`).
 
 ## Play Console answers
 
 | Section | Answer |
 |---|---|
-| Package name | `com.jorgelillo.summandos` (versionCode 1, version 1.0) |
+| Package name | `com.jorgelillo.summandos` (the first release was versionCode 1, version 1.0; later ones are in `release-notes.md`) |
 | App or game | Game · category **Casual** · Free · default language Spanish (Spain) |
 | Privacy policy | `https://jorgelillo7.github.io/privacy/summandos/` (also linked from the game's About card) |
 | App access | All functionality is available without special access |
@@ -93,7 +94,7 @@ screenshot and quits.
 
 ## Release
 
-**First release, straight to production as a draft** (Play only takes a draft until the app has
+**The first release, kept as a record: straight to production as a draft** (Play only takes a draft until the app has
 been published once; the API cannot create the app, so it is all by hand):
 
 1. Upload key, in your own terminal: `scripts/new-upload-key.sh summandos` (asks for a password,
