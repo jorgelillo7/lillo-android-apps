@@ -85,7 +85,7 @@ scripts/generate-baseline-profiles.sh <app|all>           # regenerate baseline 
 apps/<app>/tools/smoke_test.sh                            # release APK on emulator (per app; CI's Smoke workflow runs the apps a PR touches, each in its own job on the ATD image)
 ```
 
-Asset generators (icons, store graphics, developer profile) are Python + Pillow:
+Asset generators (icons, store graphics) are Python + Pillow:
 `scripts/setup-python.sh` once, then `.venv/bin/python <script>`. Generated images are committed;
 regenerate them instead of editing by hand. Shared pieces: `scripts/store_assets.py` (store
 graphics), `scripts/smoke_lib.sh` (smoke tests), `scripts/capture_lib.sh` (store screenshot captures:

@@ -5,7 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
-| 9 | 1.8 | (not uploaded yet) | New launcher and store icon drawn as art (a golden trophy on blue-into-navy, tools/art/illustrations.py, every size by tools/generate_icon.py); drawn pictures (WebP) instead of emoji in the summary hero (swords or trophy), the tournament cards (trophy, knight, swords) and the champion banner; an empty podium on a home with no tournament; the About sheet shows the icon on its blue |
+| 9 | 1.8 | 2026-12-01, production | New launcher and store icon drawn as art (a golden trophy on blue-into-navy, tools/art/illustrations.py, every size by tools/generate_icon.py); drawn pictures (WebP) instead of emoji in the summary hero (swords or trophy), the tournament cards (trophy, knight, swords) and the champion banner; an empty podium on a home with no tournament; the About sheet shows the icon on its blue |
 | 8 | 1.7 | 2026-11-25 (production upload through the Release workflow) | Result and Share sheets on core LilloSheet (48dp handle); the date picker opens as text input on short screens; compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
 | 7 | 1.6 | 2026-11-15 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | About opens expanded and scrolls (core LilloSheet): the language button and everything below it reachable in landscape and on handhelds; baseline profile |
 | 6 | 1.5 | 2026-11-14 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | A link is offered only if the other phone can read it; confetti honours Remove animations; baseline profile |
