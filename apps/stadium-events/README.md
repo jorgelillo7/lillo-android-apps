@@ -31,7 +31,7 @@ neighbours around it, with nothing to set up.**
 - `app/`: one Compose screen and its ViewModel; `data/FeedRepository` (plain HTTP GET, the last copy
   kept in a `JsonStore` for offline use); `evening/` (one WorkManager job at 09:00 and 19:00:
   download, the reminder that is due by the clock, widget, next run); `widget/` (Glance)
-- The feed is built by `tools/stadium_events.py` in the `jorgelillo7.github.io` repo (daily GitHub
+- The feed is built by `scripts/stadium_events.py` in the `jorgelillo7.github.io` repo (daily GitHub
   Actions job). Plan and decisions: [docs/plans/stadium-events.md](../../docs/plans/stadium-events.md)
 
 Commands: [OPERATIONS.md](OPERATIONS.md) · Colours and components: [DESIGN.md](DESIGN.md) ·
