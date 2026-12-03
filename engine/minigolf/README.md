@@ -1,0 +1,31 @@
+# Putt Dash ("¿Hoyo en uno?")
+
+A minigolf race for a group of friends, in Godot (`com.jorgelillo.minigolf`). Every day there is
+a round of three short holes, the same for everybody; the clock runs from "Go!" until the ball
+drops. The first round of the day is the official time, and a link carries it (with the ball's
+path as a ghost) to the group's chat; friends' links pasted back fill the day's table and race on
+your holes as ghosts. No server, no account, no ads, no purchases, the same ball for everybody.
+
+Also: three courses of six holes with bronze, silver and gold times (Meadow, Coast, Sierra),
+Stroll (any hole, no clock, strokes only) and pass and play for 2 to 4 on one phone. Spanish and
+English. Study and design: [docs/plans/minigolf.md](../../docs/plans/minigolf.md); design notes:
+[DESIGN.md](DESIGN.md); commands: [OPERATIONS.md](OPERATIONS.md); history:
+[release-notes.md](release-notes.md); behaviour: `openspec/specs/minigolf/`.
+
+Status: 1.0 built and tested, not on Play yet (the owner creates the app and its upload key).
+
+## Structure
+
+```
+game/      hole data and validation (hole.gd), the courses (courses.gd), the pull-back shot model,
+           medals and times, today's round, the share code and ghost, progress and the day's
+           table, pass and play, palette, texts, demo friends for screenshots
+sim/       the ball: our own fixed-step simulation on the hole's height field and walls
+           (docs/decisions.md says why it is not the engine's physics)
+view/      the 3D hole built from its data (islets, track, rails, props, sky and clouds), the
+           camera, the ball, aim line and ghosts, the avatars, every screen
+main.gd    wires them: modes, the clock, input, sharing, the back button
+tools/     solve.gd (finds reference runs and medal times), physics_spike.gd (the measurement
+           behind the physics decision), sounds, icon, store graphics, smoke test
+tests/     GUT tests of game/ and sim/, each cited by openspec/specs/minigolf/
+```

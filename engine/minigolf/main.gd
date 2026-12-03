@@ -1,0 +1,711 @@
+## Putt Dash's entry point: wires the holes and rules (game/), the ball's simulation (sim/) and
+## the 3D world and screens (view/), and handles the pull-back gesture and the back button.
+## Options after `--`: `--hole=<id>` plays a hole, `--autoplay` plays its reference shots,
+## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
+## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
+## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
+## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
+## (`--aim-pull=<0..1>` how far the camera pulls out for it, the game's own pull by default),
+## `--ball=<x>,<z>` and `--ball-from=<x>,<z>` place the resting ball (`_place_ball`),
+## `--mode=stress` (the biggest hole, eight ghosts, every effect; prints the frame time),
+## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
+extends Node3D
+
+const AVATARS := 12
+const COUNTDOWN := ["3", "2", "1"]
+
+var texts := MinigolfTexts.for_language(OS.get_locale_language())
+var look: String = LilloSettings.read("look", "day")
+var colours := MinigolfPalette.named(look)
+var audio: LilloAudio
+var world: MinigolfWorld
+var camera: MinigolfCameraRig
+var ball_view: MinigolfBallView
+var ui: MinigolfUi
+var sim: MinigolfSim
+var hole: MinigolfHole
+var ghost: MinigolfGhost
+## "course", "daily", "party" or "stroll".
+var mode := "course"
+var course := 0
+var number := 1
+var round_ids: Array = []
+var round_index := 0
+var round_results: Array = []
+var party: MinigolfParty
+var playing := false
+var counting := false
+var aiming := false
+## The finger is down during play (aiming or not); held still it pulls the camera out to look.
+var pressed := false
+var pressed_for := 0.0
+var drag_start := Vector2.ZERO
+var aim_shot := {}
+var aim_step := 0
+var autoplay := false
+var auto_next := 0
+var auto_wait := 0
+var stress := false
+var hint_left := ""
+var _prev_ball := Vector3.ZERO
+var _frames := 0
+var _frame_time := 0.0
+var _after_profile := ""
+var today := MinigolfDaily.today()
+## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
+var run_id := 0
+
+
+func _ready() -> void:
+	if LilloCapture.rehost(self):
+		return
+	var args := OS.get_cmdline_user_args()
+	for arg in args:
+		if arg.begins_with("--lang="):
+			texts = MinigolfTexts.for_language(arg.trim_prefix("--lang="))
+		elif arg.begins_with("--look="):
+			look = arg.trim_prefix("--look=")
+			colours = MinigolfPalette.named(look)
+	autoplay = args.has("--autoplay") or args.has("--race-check")
+	MinigolfProgress.tidy(today)
+	audio = LilloAudio.new(_sounds())
+	add_child(audio)
+	audio.click_on_buttons("click")
+	world = MinigolfWorld.new(colours)
+	world.calm = LilloSettings.read("calm", false)
+	add_child(world)
+	camera = MinigolfCameraRig.new()
+	camera.calm = world.calm
+	add_child(camera)
+	ball_view = MinigolfBallView.new(colours, MinigolfPalette.ball(MinigolfProgress.profile().ball))
+	add_child(ball_view)
+	ui = MinigolfUi.new(colours, texts, audio)
+	ui.stars_of = func(c: int, n: int) -> int: return MinigolfProgress.stars(c, n)
+	ui.open_of = func(c: int, n: int) -> bool: return MinigolfProgress.hole_open(c, n)
+	ui.course_open_of = func(c: int) -> bool: return MinigolfProgress.course_open(c)
+	ui.settings_of = _settings_state
+	ui.calm = world.calm
+	add_child(ui)
+	add_child(LilloCapture.new())
+	_connect_ui()
+	if not _self_check():
+		push_error("share code round trip failed")
+	if args.has("--demo"):
+		for i in 4:
+			MinigolfProgress.receive(MinigolfShareCode.decode(MinigolfDemo.friend_code(i, today), AVATARS,
+				MinigolfPalette.BALLS.size()), MinigolfDemo.friend_code(i, today), today)
+	_start_from(args)
+
+
+func _start_from(args: PackedStringArray) -> void:
+	for arg in args:
+		if arg.begins_with("--hole="):
+			var h := MinigolfCourses.by_id(arg.trim_prefix("--hole="))
+			if h:
+				mode = "stroll" if args.has("--stroll") else "course"
+				_play(h)
+				_place_ball(args)
+				if args.has("--hole-result"):
+					ui.show_hole_result(h.medals[0] - 40, 2, h.medals, true, false, true)
+				for a in args:
+					if a.begins_with("--aim="):
+						var parts := a.trim_prefix("--aim=").split(",")
+						_show_static_aim(float(parts[0]), float(parts[1]))
+				return
+		if arg.begins_with("--map="):
+			ui.show_courses(false)
+			_show_map(int(arg.trim_prefix("--map=")))
+			return
+		if arg == "--mode=stress":
+			_stress()
+			return
+	if args.has("--race-check"):
+		_start_daily()
+	elif args.has("--daily"):
+		_start_daily()
+	elif args.has("--courses"):
+		_show_courses(false)
+	elif args.has("--stroll"):
+		_show_courses(true)
+	elif args.has("--party"):
+		_show_party()
+	elif args.has("--table"):
+		_show_table()
+	elif args.has("--settings"):
+		_show_menu()
+		ui.show_settings()
+	elif args.has("--help-card"):
+		_show_menu()
+		ui.show_help()
+	elif args.has("--about"):
+		_show_menu()
+		ui.show_about()
+	elif args.has("--profile"):
+		_show_menu()
+		ui.show_profile("Lola", 0, 1)
+	elif args.has("--party-card"):
+		party = MinigolfParty.new(["Lola", "Paco", "Abuela Mari", "Iker"], MinigolfDaily.round_of(today))
+		for t in [[260, 2], [310, 2], [420, 3], [290, 2], [240, 1], [500, 4], [380, 3], [270, 2]]:
+			party.record(t[0], t[1])
+		mode = "party"
+		world.build(MinigolfCourses.by_id(party.current_hole()))
+		camera.frame(world.hole)
+		ui.show_party_turn(party)
+	elif args.has("--round-result"):
+		_demo_round_result()
+	elif MinigolfProgress.best(MinigolfCourses.hole(0, 1).id) == 0 and not args.has("--menu"):
+		# The first launch is the first hole: no menus before playing.
+		mode = "course"
+		_play(MinigolfCourses.hole(0, 1))
+	else:
+		_show_menu()
+
+
+func _sounds() -> Dictionary:
+	var effects := {}
+	for name in ["click", "putt", "rail", "bumper", "tick", "count", "go", "cup", "lip", "splash", "land", "medal", "fanfare"]:
+		effects[name] = load("res://assets/sounds/%s.wav" % name)
+	return effects
+
+
+func _music(name: String) -> void:
+	audio.music(LilloAudio.looping(load("res://assets/sounds/music_%s.wav" % name)))
+
+
+func _connect_ui() -> void:
+	ui.today_picked.connect(_start_daily)
+	ui.courses_picked.connect(func() -> void: _show_courses(ui.stroll_map if ui.current == "map" else false))
+	ui.course_picked.connect(_show_map)
+	ui.hole_picked.connect(func(c: int, n: int) -> void:
+		mode = "stroll" if ui.stroll_map else "course"
+		_play(MinigolfCourses.hole(c, n)))
+	ui.stroll_picked.connect(func() -> void: _show_courses(true))
+	ui.party_picked.connect(_show_party)
+	ui.party_started.connect(_start_party)
+	ui.turn_started.connect(func() -> void: _play(MinigolfCourses.by_id(party.current_hole())))
+	ui.table_picked.connect(_show_table)
+	ui.paste_picked.connect(_paste)
+	ui.share_picked.connect(_share)
+	ui.next_picked.connect(_next_hole)
+	ui.again_picked.connect(func() -> void: _play(hole))
+	ui.map_picked.connect(func() -> void: _show_map(hole.course))
+	ui.menu_picked.connect(_show_menu)
+	ui.profile_saved.connect(_save_profile)
+	ui.setting_toggled.connect(_toggle)
+
+
+func _settings_state() -> Dictionary:
+	return {"sound": audio.sound_on, "music": audio.music_on, "vibration": audio.vibration_on,
+		"calm": LilloSettings.read("calm", false), "aim": LilloSettings.read("aim", true), "look": look}
+
+
+# --- Screens ------------------------------------------------------------------------------
+
+func _show_menu() -> void:
+	_stop()
+	_music("menu")
+	_backdrop()
+	var own := MinigolfShareCode.decode(MinigolfProgress.official_code(today), AVATARS, MinigolfPalette.BALLS.size())
+	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
+	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
+
+
+## Today's first hole behind the screens, when nothing has been drawn yet.
+func _backdrop() -> void:
+	if world.hole == null:
+		world.build(MinigolfCourses.by_id(MinigolfDaily.round_of(today)[0]))
+		camera.frame(world.hole)
+
+
+func _show_courses(stroll: bool) -> void:
+	_stop()
+	_backdrop()
+	ui.show_courses(stroll)
+
+
+func _show_map(c: int) -> void:
+	_stop()
+	_backdrop()
+	course = c
+	ui.show_map(c)
+
+
+func _show_party() -> void:
+	_stop()
+	_backdrop()
+	var names: Array = LilloSettings.read("party_names", [])
+	ui.show_party_setup(names)
+
+
+func _show_table() -> void:
+	_stop()
+	_backdrop()
+	ui.show_table(MinigolfProgress.standings(today), MinigolfProgress.standings(today - 1))
+
+
+func _stop() -> void:
+	run_id += 1
+	playing = false
+	counting = false
+	aiming = false
+	pressed = false
+	ball_view.hide_aim()
+	if world.hole:
+		camera.frame(world.hole)
+
+
+# --- Playing a hole -----------------------------------------------------------------------
+
+func _start_daily() -> void:
+	mode = "daily"
+	round_ids = MinigolfDaily.round_of(today)
+	round_index = 0
+	round_results = []
+	_play(MinigolfCourses.by_id(round_ids[0]))
+
+
+func _start_party(names: Array, use_today: bool) -> void:
+	LilloSettings.write("party_names", names)
+	var ids: Array = MinigolfDaily.round_of(today) if use_today else []
+	if not use_today:
+		for n in MinigolfCourses.hole_count(0):
+			ids.append(MinigolfCourses.hole(0, n + 1).id)
+	party = MinigolfParty.new(names, ids)
+	mode = "party"
+	ui.show_party_turn(party)
+
+
+func _play(on_hole: MinigolfHole) -> void:
+	run_id += 1
+	pressed = false
+	aiming = false
+	hole = on_hole
+	course = hole.course
+	number = hole.number
+	sim = MinigolfSim.new(hole)
+	ghost = MinigolfGhost.new()
+	world.build(hole)
+	camera.chase(hole, sim.position)
+	_prev_ball = sim.position
+	ball_view.hole = hole
+	ball_view.show_ball(sim.position, false, 0.0)
+	ball_view.set_ghosts(MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size()) if mode == "daily" else [],
+		MinigolfUi.FONT)
+	auto_next = 0
+	auto_wait = 0
+	_music("play")
+	var label := "%s · %s" % [texts.hole % hole.number, hole.name_in(texts.language)]
+	if mode == "daily":
+		label = "%s · %s" % [texts.hole_of % [round_index + 1, round_ids.size()], hole.name_in(texts.language)]
+	elif mode == "party":
+		label = "%s · %s" % [texts.turn % party.players[party.current_player()], texts.hole_of % [party.hole_index + 1, party.holes.size()]]
+	ui.show_hud(label, mode == "stroll")
+	ui.set_clock(0, 0)
+	hint_left = texts.hints.get(hole.hint, "") if hole.hint != "" else ""
+	world.show_tick(0)
+	if mode == "stroll":
+		_go()
+	else:
+		_count_down()
+
+
+func _count_down() -> void:
+	playing = false
+	counting = true
+	var run := run_id
+	for i in COUNTDOWN.size():
+		get_tree().create_timer(0.55 * i).timeout.connect(func() -> void:
+			if counting and run == run_id:
+				ui.countdown(COUNTDOWN[i])
+				audio.play("count"))
+	get_tree().create_timer(0.55 * COUNTDOWN.size()).timeout.connect(func() -> void:
+		if counting and run == run_id:
+			ui.countdown(texts.go)
+			audio.play("go")
+			_go()
+			get_tree().create_timer(0.5).timeout.connect(func() -> void:
+				if ui.countdown_label.text == texts.go:
+					ui.countdown("")))
+
+
+func _go() -> void:
+	counting = false
+	playing = true
+	ui.set_hint(hint_left)
+
+
+func _physics_process(_delta: float) -> void:
+	if not playing or sim == null:
+		return
+	if autoplay:
+		_autoplay_step()
+	_prev_ball = sim.position
+	if sim.tick % MinigolfGhost.EVERY == 0:
+		ghost.record(sim.position)
+	for e in sim.step():
+		_on_event(e)
+	world.show_tick(sim.tick)
+	ball_view.show_ghosts(sim.tick)
+	ui.set_clock(sim.clock(), sim.strokes, mode != "stroll" and MinigolfScore.medal_slipping(sim.clock(), hole.medals))
+	if sim.holed:
+		playing = false
+		ui.still_clock()
+		ghost.record(sim.position)
+		var run := run_id
+		get_tree().create_timer(0.9).timeout.connect(func() -> void:
+			if run == run_id:
+				_hole_done())
+
+
+func _autoplay_step() -> void:
+	if auto_next >= hole.solution.size() or not sim.ready():
+		return
+	var shot: Array = hole.solution[auto_next]
+	# The same timing as MinigolfSim.replay, so movers are where the reference run met them.
+	if auto_wait < (int(shot[2]) if shot.size() > 2 else 0):
+		auto_wait += 1
+		return
+	sim.shoot(float(shot[0]), float(shot[1]))
+	_putt_puff(float(shot[1]))
+	audio.play("putt", 0.8 + float(shot[1]) * 0.5)
+	auto_next += 1
+	auto_wait = 0
+
+
+func _on_event(e: Dictionary) -> void:
+	match e.type:
+		"rail", "wall":
+			var speed: float = e.speed
+			if speed > 0.6:
+				audio.play("rail", 0.9 + minf(speed, 8.0) * 0.04, linear_to_db(clampf(speed / 6.0, 0.15, 1.0)))
+				if speed > 2.0:
+					ball_view.puff(sim.position, colours.dust, clampf(speed / 8.0, 0.0, 1.0))
+				if speed > 3.0:
+					audio.buzz(15)
+					ball_view.squash(0.5)
+		"mover":
+			audio.play("rail", 0.7)
+		"bumper":
+			audio.play("bumper")
+			audio.buzz(20)
+		"lip":
+			audio.play("lip")
+			world.rattle()
+		"land":
+			if e.speed > 1.0:
+				audio.play("land")
+				ball_view.squash(minf(e.speed / 4.0, 1.0))
+				ball_view.puff(sim.position - Vector3(0, MinigolfSim.RADIUS, 0), colours.dust, minf(e.speed / 4.0, 1.0))
+		"off":
+			audio.play("splash")
+			audio.buzz(60)
+			if mode != "stroll":
+				ui.toast(texts.penalty)
+		"holed":
+			audio.play("cup")
+			audio.buzz(40)
+			LilloBurst.spawn(world, hole.to_world(hole.cup) + Vector3(0, 0.3, 0), colours.gold, 1.2)
+			world.celebrate()
+			# On the hole itself, before the result card covers the cup.
+			var medal := MinigolfScore.medal(sim.clock(), hole.medals)
+			if mode == "course" and medal != MinigolfScore.Medal.NONE:
+				ball_view.confetti(hole.to_world(hole.cup) + Vector3(0, 0.1, 0),
+					[MinigolfPalette.medal_colour(colours, medal), colours.accent, colours.button, Color.WHITE])
+
+
+func _process(delta: float) -> void:
+	if sim == null:
+		return
+	var f := Engine.get_physics_interpolation_fraction()
+	var shown := _prev_ball.lerp(sim.position, f) if playing else sim.position
+	ball_view.show_ball(shown, playing and sim.ready() and not aiming, delta)
+	if pressed:
+		pressed_for += delta
+	var drawing: bool = aiming and not aim_shot.is_empty() and not aim_shot.cancelled
+	camera.follow(shown, delta, aiming, playing and sim.ready(), pressed and not drawing and pressed_for > 0.3)
+	if drawing:
+		_show_aim_line()
+	if stress:
+		_frames += 1
+		_frame_time += delta
+		if _frames % 120 == 0:
+			print("stress: %.2f ms a frame over the last %d frames" % [_frame_time * 1000.0 / 120.0, 120])
+			_frame_time = 0.0
+
+
+func _hole_done() -> void:
+	var ticks := sim.clock()
+	match mode:
+		"course":
+			var best := MinigolfProgress.record(hole.id, ticks)
+			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
+			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course))
+		"stroll":
+			audio.play("medal")
+			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
+		"daily":
+			MinigolfProgress.record(hole.id, ticks)
+			round_results.append({"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost})
+			round_index += 1
+			if round_index < round_ids.size():
+				_play(MinigolfCourses.by_id(round_ids[round_index]))
+			else:
+				_finish_round()
+		"party":
+			party.record(ticks, sim.strokes)
+			audio.play("medal")
+			ui.show_party_turn(party)
+
+
+## A puff of grass dust where the ball is struck, bigger for a harder putt.
+func _putt_puff(power: float) -> void:
+	ball_view.puff(sim.position - Vector3(0, MinigolfSim.RADIUS * 0.8, 0), colours.dust, clampf(power, 0.3, 1.0))
+
+
+func _medal_sound(medal: MinigolfScore.Medal) -> void:
+	audio.play("fanfare" if medal == MinigolfScore.Medal.GOLD else "medal")
+	if medal == MinigolfScore.Medal.GOLD:
+		LilloFx.confetti(ui.root, [colours.gold, colours.accent, colours.button, Color.WHITE])
+
+
+func _next_hole() -> void:
+	if number < MinigolfCourses.hole_count(course):
+		_play(MinigolfCourses.hole(course, number + 1))
+	else:
+		_show_map(course)
+
+
+func _finish_round() -> void:
+	var me := MinigolfProgress.profile()
+	var code := MinigolfShareCode.encode({"day": today, "id": MinigolfProgress.player_id(),
+		"name": me.name if me.name != "" else "?", "avatar": me.avatar, "ball": me.ball, "holes": round_results})
+	var official := MinigolfProgress.keep_official(today, code)
+	var total := MinigolfShareCode.total({"holes": round_results})
+	audio.play("fanfare")
+	LilloFx.confetti(ui.root, [colours.gold, colours.accent, colours.button, Color.WHITE])
+	ui.show_round_result(total, round_results, official)
+	if OS.get_cmdline_user_args().has("--race-check"):
+		_race_check()
+
+
+## `--race-check`: after an autoplayed round, shares it and pastes it back plus a friend's code
+## through the real clipboard, printing what each step left.
+func _race_check() -> void:
+	if MinigolfProgress.profile().name == "":
+		MinigolfProgress.save_profile("Check", 1, 2)
+	_share()
+	var shared := DisplayServer.clipboard_get()
+	var own := MinigolfShareCode.find_codes(shared)
+	print("race-check: shared %d chars, %d code(s); own code decodes: %s" % [shared.length(), own.size(),
+		not MinigolfShareCode.decode(own[0], AVATARS, MinigolfPalette.BALLS.size()).is_empty() if own.size() > 0 else false])
+	DisplayServer.clipboard_set(shared + "\n" + MinigolfDemo.friend_code(1, today))
+	_paste()
+	var rows := MinigolfProgress.standings(today)
+	print("race-check: table %s" % [rows.map(func(r: Dictionary) -> String:
+		return "%s%s %s" % [r.name, " (me)" if r.me else "", MinigolfScore.time(int(r.total), texts.language)])])
+	print("race-check: ghosts on %s: %d" % [round_ids[0], MinigolfProgress.ghosts(today, round_ids[0], AVATARS,
+		MinigolfPalette.BALLS.size()).size()])
+
+
+func _demo_round_result() -> void:
+	round_results = []
+	for id in MinigolfDaily.round_of(today):
+		var h := MinigolfCourses.by_id(id)
+		var run := MinigolfDemo.play(h, h.solution, 50)
+		round_results.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
+	world.build(MinigolfCourses.by_id(round_results[2].hole))
+	camera.frame(world.hole)
+	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true)
+
+
+# --- Sharing ------------------------------------------------------------------------------
+
+func _share() -> void:
+	var me := MinigolfProgress.profile()
+	if me.name == "":
+		_after_profile = "share"
+		ui.show_profile("", me.avatar, me.ball)
+		return
+	var code := MinigolfProgress.official_code(today)
+	if code == "":
+		return
+	var run := MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size())
+	if run.is_empty():
+		return
+	# The code was made before the name was asked: the shared one carries the name and face now.
+	run.name = me.name
+	run.avatar = me.avatar
+	run.ball = me.ball
+	code = MinigolfShareCode.encode(run)
+	var medals := ""
+	for h in run.holes:
+		medals += ["⛳", "🥉", "🥈", "🥇"][int(MinigolfScore.medal(h.ticks, MinigolfCourses.by_id(h.hole).medals))]
+	var text: String = texts.share_text % [me.name, MinigolfScore.time(MinigolfShareCode.total(run), texts.language), medals,
+		MinigolfShareCode.link(code)]
+	DisplayServer.clipboard_set(text)
+	ui.toast(texts.copied)
+
+
+func _paste() -> void:
+	var codes := MinigolfShareCode.find_codes(DisplayServer.clipboard_get())
+	if codes.is_empty():
+		ui.toast(texts.nothing_to_paste)
+		return
+	var said := ""
+	for code in codes:
+		var run := MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size())
+		var reason := MinigolfProgress.receive(run, code, today)
+		said = texts.received % run.name if reason == "ok" else texts.refused[reason]
+	ui.toast(said)
+	_show_table()
+
+
+func _save_profile(name: String, avatar: int, ball: int) -> void:
+	MinigolfProgress.save_profile(name, avatar, ball)
+	ball_view.set_colour(MinigolfPalette.ball(ball))
+	if _after_profile == "share":
+		_after_profile = ""
+		_share()
+		ui.show_screen("round_result") if ui.screens.has("round_result") else _show_menu()
+	else:
+		_show_menu()
+
+
+func _toggle(key: String) -> void:
+	match key:
+		"sound": audio.set_sound(not audio.sound_on)
+		"music": audio.set_music(not audio.music_on)
+		"vibration": audio.set_vibration(not audio.vibration_on)
+		"calm":
+			world.calm = not world.calm
+			camera.calm = world.calm
+			ui.calm = world.calm
+			LilloSettings.write("calm", world.calm)
+		"aim": LilloSettings.write("aim", not LilloSettings.read("aim", true))
+		"look":
+			look = "dusk" if look == "day" else "day"
+			LilloSettings.write("look", look)
+			colours = MinigolfPalette.named(look)
+			world.set_palette(colours)
+		"profile":
+			var me := MinigolfProgress.profile()
+			ui.show_profile(me.name, me.avatar, me.ball)
+
+
+func _self_check() -> bool:
+	var g := MinigolfGhost.new()
+	g.record(Vector3(1, 0.12, 1))
+	var id: String = MinigolfDaily.round_of(today)[0]
+	var code := MinigolfShareCode.encode({"day": today, "id": 7, "name": "a", "avatar": 0, "ball": 0,
+		"holes": [{"hole": id, "ticks": 60, "strokes": 1, "ghost": g}]})
+	return not MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size()).is_empty()
+
+
+# --- Input --------------------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not playing or sim == null or autoplay:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pressed = event.pressed
+		pressed_for = 0.0
+		if event.pressed and sim.ready():
+			aiming = true
+			drag_start = event.position
+			aim_step = 0
+			aim_shot = {}
+		elif not event.pressed and aiming:
+			aiming = false
+			ball_view.hide_aim()
+			if not aim_shot.is_empty() and not aim_shot.cancelled and sim.ready():
+				var angle := camera.world_angle(aim_shot.direction, sim.position)
+				sim.shoot(angle, aim_shot.power)
+				_putt_puff(aim_shot.power)
+				audio.play("putt", 0.8 + aim_shot.power * 0.5)
+				audio.buzz(20)
+				hint_left = ""
+				ui.set_hint("")
+	elif event is InputEventMouseMotion and aiming:
+		var size := get_viewport().get_visible_rect().size
+		aim_shot = MinigolfShot.aim(drag_start, event.position, minf(size.x, size.y))
+		if aim_shot.cancelled:
+			ball_view.hide_aim()
+			if hole.hint == "pull":
+				ui.set_hint(texts.hints.cancel)
+		else:
+			_show_aim_line()
+		if aim_shot.step > aim_step:
+			audio.play("tick", 1.0 + aim_shot.step * 0.15)
+			audio.buzz(12)
+		aim_step = aim_shot.step
+
+
+## The aim line for the drag so far, from the camera as it stands now (it eases while pulling
+## out, and the shot on release reads the same camera).
+func _show_aim_line() -> void:
+	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power,
+		LilloSettings.read("aim", true))
+
+
+## `--ball=<x>,<z>` puts the resting ball there (metres), the camera arriving from
+## `--ball-from=<x>,<z>` as it would in play: for screenshots of any moment of a hole.
+func _place_ball(args: PackedStringArray) -> void:
+	var at := Vector2.INF
+	var from := Vector2.INF
+	for arg in args:
+		if arg.begins_with("--ball="):
+			var parts := arg.trim_prefix("--ball=").split(",")
+			at = Vector2(float(parts[0]), float(parts[1]))
+		elif arg.begins_with("--ball-from="):
+			var parts := arg.trim_prefix("--ball-from=").split(",")
+			from = Vector2(float(parts[0]), float(parts[1]))
+	if at == Vector2.INF:
+		return
+	var ground := func(p: Vector2) -> Vector3:
+		var h := hole.height_at(p.x, p.y)
+		return Vector3(p.x, hole.height_at(hole.to_world(hole.cup).x, hole.to_world(hole.cup).z) if is_nan(h) else h, p.y) \
+			+ Vector3(0, MinigolfSim.RADIUS, 0)
+	camera.chase(hole, ground.call(from if from != Vector2.INF else at))
+	sim.position = ground.call(at)
+	_prev_ball = sim.position
+
+
+func _show_static_aim(angle: float, power: float) -> void:
+	var pull := MinigolfCameraRig.AIM_PULL
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--aim-pull="):
+			pull = float(arg.trim_prefix("--aim-pull="))
+	get_tree().create_timer(2.2).timeout.connect(func() -> void:
+		camera.hold_pull(pull)
+		ball_view.show_aim(hole, sim.position, angle, power, true))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if ui.current == "menu":
+			get_tree().quit()
+		elif ui.current == "map":
+			_show_courses(ui.stroll_map)
+		elif ui.current == "hud" and mode == "course":
+			_show_map(course)
+		else:
+			_show_menu()
+
+
+# --- The stress run -----------------------------------------------------------------------
+
+## The biggest hole with eight ghosts and the reference shots playing, printing the frame time.
+func _stress() -> void:
+	stress = true
+	autoplay = true
+	mode = "course"
+	var biggest: MinigolfHole = null
+	for h in MinigolfCourses.all_holes():
+		if biggest == null or h.cells.size() > biggest.cells.size():
+			biggest = h
+	_play(biggest)
+	var list := []
+	for i in 8:
+		var run := MinigolfDemo.play(biggest, biggest.solution, 20 + i * 15)
+		list.append({"name": MinigolfDemo.FRIENDS[i][0], "ball": MinigolfDemo.FRIENDS[i][2], "ghost": run.ghost})
+	ball_view.set_ghosts(list, MinigolfUi.FONT)

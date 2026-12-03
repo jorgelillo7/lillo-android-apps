@@ -1,0 +1,767 @@
+## Putt Dash's screens over the 3D hole: the menu, the courses and their hole maps, the HUD with
+## the clock, the countdown, hole and round results, the day's table, the profile, pass and play,
+## settings, How to play and About. Emits what the player chose; main.gd decides what happens.
+class_name MinigolfUi
+extends CanvasLayer
+
+signal today_picked
+signal courses_picked
+signal course_picked(course: int)
+signal hole_picked(course: int, number: int)
+signal party_picked
+signal party_started(names: Array, use_today: bool)
+signal stroll_picked
+signal table_picked
+signal paste_picked
+signal share_picked
+signal next_picked
+signal again_picked
+signal map_picked
+signal menu_picked
+signal profile_saved(name: String, avatar: int, ball: int)
+signal setting_toggled(key: String)
+signal turn_started
+
+const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const CLOCK_SIZE := 50
+## HUD sizes at scale 1, scaled together by `hud_scale`.
+const HOLE_SIZE := 32
+const STROKES_SIZE := 27
+const HINT_SIZE := 28
+const BACK_SIZE := 60.0
+## Room kept between the back button and the HUD's text.
+const BACK_GAP := 12.0
+## The clock plate's padding above and below its digits, in shares of the font size.
+const CLOCK_TOP := 0.3
+const CLOCK_BOTTOM := 0.08
+const READING := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+const PRIVACY := "jorgelillo7.github.io/privacy/minigolf/"
+
+var colours: Dictionary
+var texts: Dictionary
+var audio: LilloAudio
+var root: MarginContainer
+var screens := {}
+var current := ""
+var clock_label: Label
+var hole_label: Label
+var strokes_label: Label
+var hint_label: Label
+var hud_back: LilloIconButton
+var clock_plate_node: PanelContainer
+var hud_top: VBoxContainer
+## The HUD's current scale (`hud_scale` of the canvas).
+var hud_factor := 1.0
+## "Calm camera": the slipping clock turns red without beating.
+var calm := false
+var countdown_label: Label
+var level_map: LilloLevelMap
+var map_course := 0
+## (course, number) -> int and -> bool, from main.gd.
+var stars_of: Callable
+var open_of: Callable
+var course_open_of: Callable
+## () -> Dictionary: the switches as they are now ({sound, music, vibration, calm, aim, look}).
+var settings_of: Callable
+var _toast_layer: Control
+var stroll_map := false
+
+
+func _init(palette: Dictionary, words: Dictionary, sounds: LilloAudio) -> void:
+	colours = palette
+	texts = words
+	audio = sounds
+
+
+func _ready() -> void:
+	var holder := Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.theme = LilloTheme.build(FONT, colours.button, colours.ink)
+	add_child(holder)
+	root = MarginContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(root)
+	LilloSafeArea.attach(root)
+	_toast_layer = Control.new()
+	_toast_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_toast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(_toast_layer)
+	_build_hud()
+	get_viewport().size_changed.connect(_fit_hud)
+
+
+## Shows screen `name` (built by `make` the first time or always when `rebuild`), hiding the rest.
+func show_screen(name: String) -> void:
+	for key in screens:
+		screens[key].visible = key == name
+	current = name
+	if screens.has(name) and screens[name] is Control and name != "hud":
+		LilloFx.pop_in(screens[name])
+
+
+func _set_screen(name: String, node: Control) -> void:
+	if screens.has(name):
+		screens[name].queue_free()
+	screens[name] = node
+	node.visible = false
+	root.add_child(node)
+
+
+func toast(text: String) -> void:
+	LilloFx.toast(_toast_layer, text, Color.WHITE, colours.ink, 2.6)
+
+
+func _label(text: String, size: int, colour := Color.WHITE, reading := false) -> Label:
+	var label := LilloTheme.title(text, size)
+	label.add_theme_color_override("font_color", colour)
+	if colour == colours.ink:
+		# Ink on a cream card needs no outline; the theme's ink outline only fattens it to a blot.
+		label.add_theme_constant_override("outline_size", 0)
+	if reading:
+		label.add_theme_font_override("font", READING)
+		label.add_theme_constant_override("outline_size", 0)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _column(separation := 14) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", separation)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	return column
+
+
+## `child` centred on the screen, shrunk to fit when it is taller or wider (a phone sideways). A
+## plain Control holds it, so the card's size never pushes the screen's layout past its edges.
+func _centre(child: Control) -> Control:
+	var holder := Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(child)
+	var fit := func() -> void:
+		var need := child.get_combined_minimum_size()
+		child.size = need
+		var k := minf(1.0, minf(holder.size.x / maxf(need.x, 1.0), holder.size.y / maxf(need.y, 1.0)))
+		child.scale = Vector2(k, k)
+		child.position = (holder.size - need * k) / 2.0
+	holder.resized.connect(func() -> void: fit.call_deferred())
+	child.minimum_size_changed.connect(func() -> void: fit.call_deferred())
+	fit.call_deferred()
+	return holder
+
+
+func _button(text: String, action: Callable, fill := Color(0, 0, 0, 0), size := 30) -> Button:
+	var b := LilloTheme.button(text, action, size, 76.0)
+	b.custom_minimum_size.x = 420
+	if fill.a > 0.0:
+		b.add_theme_stylebox_override("normal", LilloTheme.box(fill, fill.darkened(0.35)))
+		b.add_theme_stylebox_override("hover", LilloTheme.box(fill.lightened(0.1), fill.darkened(0.35)))
+	return b
+
+
+func _panel(outline := true) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(colours.panel, 0.96)
+	style.set_corner_radius_all(28)
+	style.set_content_margin_all(26)
+	if outline:
+		style.border_color = colours.ink
+		style.set_border_width_all(4)
+	style.shadow_color = Color(0, 0, 0, 0.25)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 5)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+# --- Menu -----------------------------------------------------------------------------------
+
+## The menu: title, today's round (with today's time once played), courses, pass and play,
+## stroll, the day's table; settings, How to play and sound in the corner.
+func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
+	var screen := Control.new()
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := _column(12)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var card := _panel(false)
+	(card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(colours.panel, 0.82)
+	card.add_child(column)
+	var holder := _centre(card)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(holder)
+	var title := _label(texts.title, 60, Color.WHITE)
+	title.add_theme_constant_override("outline_size", 18)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size.x = 560
+	column.add_child(title)
+	var sub := _label(texts.subtitle, 26, colours.ink, true)
+	sub.add_theme_font_size_override("font_size", 26)
+	column.add_child(sub)
+	column.add_child(_gap(10))
+	var today := _button(texts.today, func() -> void: today_picked.emit(), colours.accent, 36)
+	today.custom_minimum_size.y = 96
+	column.add_child(_centre_row(today))
+	var note: String = texts.today_done % MinigolfScore.time(today_ticks, texts.language) if today_ticks > 0 else texts.today_hint
+	column.add_child(_chip(note))
+	column.add_child(_centre_row(_button(texts.courses, func() -> void: courses_picked.emit())))
+	column.add_child(_centre_row(_button(texts.party, func() -> void: party_picked.emit())))
+	column.add_child(_centre_row(_button(texts.stroll, func() -> void: stroll_picked.emit())))
+	var table_text: String = texts.table + ("  (%d)" % table_rows if table_rows > 0 else "")
+	column.add_child(_centre_row(_button(table_text, func() -> void: table_picked.emit(), colours.ink.lightened(0.25))))
+	var corner := HBoxContainer.new()
+	corner.add_theme_constant_override("separation", 10)
+	corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var gear := LilloIconButton.new("gear", colours.ink, Color.WHITE, 64.0)
+	gear.pressed.connect(func() -> void: show_settings())
+	var info := LilloIconButton.new("info", colours.ink, Color.WHITE, 64.0)
+	info.pressed.connect(func() -> void: show_help())
+	var mute := LilloIconButton.new("sound" if sound_on else "muted", colours.ink, Color.WHITE, 64.0)
+	mute.pressed.connect(func() -> void:
+		setting_toggled.emit("sound")
+		mute.set_kind("sound" if audio.sound_on else "muted"))
+	for b in [mute, info, gear]:
+		corner.add_child(b)
+	screen.add_child(corner)
+	_set_screen("menu", screen)
+	show_screen("menu")
+
+
+func _chip(text: String) -> Control:
+	var label := _label(text, 22, colours.ink, true)
+	label.add_theme_font_size_override("font_size", 24)
+	return label
+
+
+func _gap(height: float) -> Control:
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, height)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return gap
+
+
+func _centre_row(child: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(child)
+	return row
+
+
+# --- Courses and the hole map ---------------------------------------------------------------
+
+func show_courses(stroll: bool) -> void:
+	stroll_map = stroll
+	var column := _column(18)
+	column.add_child(_label(texts.stroll if stroll else texts.courses, 52))
+	if stroll:
+		column.add_child(_chip(texts.stroll_hint))
+	for c in MinigolfCourses.course_count():
+		var name := MinigolfCourses.course_name(c, texts.language)
+		var open: bool = course_open_of.call(c)
+		var earned := 0
+		for n in MinigolfCourses.hole_count(c):
+			earned += stars_of.call(c, n + 1)
+		var label := "%s   %d/%d ★" % [name, earned, MinigolfCourses.hole_count(c) * 3]
+		var b := _button(label if open else name, func() -> void:
+			if open:
+				course_picked.emit(c)
+			else:
+				toast(texts.locked % MinigolfCourses.course_name(c - 1, texts.language)),
+			MinigolfPalette.stripe(c) if open else Color(0.55, 0.55, 0.6), 32)
+		b.custom_minimum_size = Vector2(480, 96)
+		column.add_child(_centre_row(b))
+	column.add_child(_gap(6))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("courses", _centre(column))
+	show_screen("courses")
+
+
+func show_map(course: int) -> void:
+	map_course = course
+	var stripe := MinigolfPalette.stripe(course)
+	level_map = LilloLevelMap.new(MinigolfCourses.hole_count(course),
+		func(n: int) -> int: return stars_of.call(map_course, n),
+		func(n: int) -> bool: return stroll_map or open_of.call(map_course, n),
+		{"tile": stripe, "tile_lip": stripe.darkened(0.35), "tab": Color(colours.ink, 0.75),
+			"star": colours.gold, "arrow": colours.ink.lightened(0.2), "arrow_lip": colours.ink}, 6)
+	level_map.picked.connect(func(n: int) -> void: hole_picked.emit(map_course, n))
+	level_map.back_pressed.connect(func() -> void: courses_picked.emit())
+	_set_screen("map", level_map)
+	show_screen("map")
+	level_map.open(MinigolfCourses.course_name(course, texts.language))
+
+
+# --- HUD ------------------------------------------------------------------------------------
+
+func _build_hud() -> void:
+	var hud := Control.new()
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_top = VBoxContainer.new()
+	hud_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	hud_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hud_top)
+	clock_plate_node = clock_plate(colours)
+	clock_label = clock_plate_node.get_child(0)
+	# A plain holder, not a container, so the plate's heartbeat scale is not reset on every tick.
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	holder.add_child(clock_plate_node)
+	clock_plate_node.resized.connect(func() -> void: holder.custom_minimum_size = clock_plate_node.size)
+	hud_top.add_child(holder)
+	hole_label = _label("", HOLE_SIZE, Color.WHITE)
+	hud_top.add_child(hole_label)
+	strokes_label = _label("", STROKES_SIZE, Color.WHITE)
+	hud_top.add_child(strokes_label)
+	hud_back = LilloIconButton.new("back", colours.ink, Color.WHITE, BACK_SIZE)
+	hud_back.pressed.connect(func() -> void: menu_picked.emit())
+	hud.add_child(hud_back)
+	hint_label = _label("", HINT_SIZE, Color.WHITE)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hud.add_child(hint_label)
+	countdown_label = _label("", 140, Color.WHITE)
+	countdown_label.add_theme_constant_override("outline_size", 28)
+	countdown_label.set_anchors_preset(Control.PRESET_CENTER)
+	countdown_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	countdown_label.grow_vertical = Control.GROW_DIRECTION_BOTH
+	hud.add_child(countdown_label)
+	_set_screen("hud", hud)
+	_fit_hud()
+
+
+## How much bigger than its base size the HUD is drawn on a canvas of `canvas` (the stretched
+## viewport, 720 on its short side): a tall phone has room above the hole for a bigger clock, a
+## tablet upright a little, a screen held sideways none.
+static func hud_scale(canvas: Vector2) -> float:
+	if canvas.x >= canvas.y:
+		return 1.0
+	return clampf(1.0 + (canvas.y / canvas.x - 1.4) * 0.5, 1.0, 1.3)
+
+
+## Sizes the HUD for the canvas as it is now: the clock's plate, the hole's name (smaller still
+## when a long one would reach the back button), the strokes and the hint.
+func _fit_hud() -> void:
+	var canvas := get_viewport().get_visible_rect().size
+	hud_factor = hud_scale(canvas)
+	var f := hud_factor
+	_size_plate(clock_plate_node, f)
+	hud_top.add_theme_constant_override("separation", roundi(4 * f))
+	hole_label.add_theme_font_size_override("font_size", roundi(HOLE_SIZE * f))
+	hole_label.add_theme_constant_override("outline_size", roundi(14 * f))
+	strokes_label.add_theme_font_size_override("font_size", roundi(STROKES_SIZE * f))
+	strokes_label.add_theme_constant_override("outline_size", roundi(12 * f))
+	hint_label.add_theme_font_size_override("font_size", roundi(HINT_SIZE * f))
+	hint_label.add_theme_constant_override("outline_size", roundi(10 * f))
+	hint_label.offset_top = -120 * f
+	_fit_hole_label()
+
+
+## The width the HUD's centred text may take without reaching the back button.
+func hud_text_room() -> float:
+	var canvas := get_viewport().get_visible_rect().size
+	var side := root.get_theme_constant("margin_left") + BACK_SIZE + BACK_GAP
+	return canvas.x - 2.0 * side
+
+
+func _fit_hole_label() -> void:
+	var size := roundi(HOLE_SIZE * hud_factor)
+	var font := hole_label.get_theme_font("font")
+	var room := hud_text_room()
+	while size > 16 and font.get_string_size(hole_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x \
+			+ hole_label.get_theme_constant("outline_size") > room:
+		size -= 1
+	hole_label.add_theme_font_size_override("font_size", size)
+
+
+func show_hud(hole_text: String, stroll: bool) -> void:
+	hole_label.text = hole_text
+	_fit_hole_label()
+	clock_plate_node.get_parent().visible = not stroll
+	clock_plate_node.scale = Vector2.ONE
+	strokes_label.text = texts.strokes % 0
+	hint_label.text = ""
+	countdown_label.text = ""
+	show_screen("hud")
+
+
+## The clock and strokes; `slipping` turns the clock red as a medal is about to be lost.
+func set_clock(ticks: int, strokes: int, slipping := false) -> void:
+	clock_label.text = MinigolfScore.time(ticks, texts.language)
+	clock_label.add_theme_color_override("font_color", colours.accent_lip if slipping else colours.ink)
+	# A heartbeat on the plate while the medal slips, twice a second.
+	var plate := clock_plate_node
+	plate.pivot_offset = plate.size / 2.0
+	var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)), 6.0) if slipping and not calm else 0.0
+	plate.scale = Vector2.ONE * (1.0 + 0.07 * beat)
+	strokes_label.text = texts.strokes % strokes
+
+
+## The flag-shaped plate the race clock sits on, its label its only child. Luckiest Guy draws its
+## capitals above the line box Godot gives it, so the plate pads the top more than the bottom to
+## keep the digits inside and centred.
+static func clock_plate(palette: Dictionary, scale := 1.0) -> PanelContainer:
+	var plate := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = palette.panel
+	style.border_color = palette.ink
+	plate.add_theme_stylebox_override("panel", style)
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := LilloTheme.title("0,0 s", CLOCK_SIZE)
+	label.add_theme_font_override("font", FONT)
+	label.add_theme_color_override("font_color", palette.ink)
+	label.add_theme_constant_override("outline_size", 0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate.add_child(label)
+	_size_plate(plate, scale)
+	return plate
+
+
+## Sets the plate and its digits to `scale` times their base size.
+static func _size_plate(plate: PanelContainer, scale: float) -> void:
+	var style: StyleBoxFlat = plate.get_theme_stylebox("panel")
+	var size := roundi(CLOCK_SIZE * scale)
+	style.set_border_width_all(maxi(3, roundi(4 * scale)))
+	style.corner_radius_top_left = roundi(14 * scale)
+	style.corner_radius_bottom_left = roundi(26 * scale)
+	style.corner_radius_top_right = roundi(36 * scale)
+	style.corner_radius_bottom_right = roundi(36 * scale)
+	style.content_margin_left = 28 * scale
+	style.content_margin_right = 34 * scale
+	style.content_margin_top = size * CLOCK_TOP
+	style.content_margin_bottom = size * CLOCK_BOTTOM
+	var label: Label = plate.get_child(0)
+	label.add_theme_font_size_override("font_size", size)
+	label.custom_minimum_size.x = size * 3.6
+	plate.reset_size()
+
+
+## Settles the clock's plate at its own size, as the ball drops.
+func still_clock() -> void:
+	clock_plate_node.scale = Vector2.ONE
+
+
+func set_hint(text: String) -> void:
+	hint_label.text = text
+
+
+func countdown(text: String) -> void:
+	countdown_label.text = text
+	if text != "":
+		countdown_label.pivot_offset = countdown_label.size / 2.0
+		countdown_label.scale = Vector2(1.4, 1.4)
+		create_tween().tween_property(countdown_label, "scale", Vector2.ONE, 0.25)
+
+
+# --- Results --------------------------------------------------------------------------------
+
+## A finished hole: time, strokes, medal and the medal times; buttons to go on.
+func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, stroll: bool, has_next: bool) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	var medal := MinigolfScore.medal(ticks, medals)
+	var heading: String = texts.hole_in_one if strokes == 1 else texts.holed
+	column.add_child(_label(heading, 54, colours.accent))
+	if stroll:
+		column.add_child(_label(texts.one_stroke if strokes == 1 else texts.stroke_count % strokes, 44, colours.ink))
+	else:
+		column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
+		column.add_child(_medal_row(medal))
+		column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
+			MinigolfScore.time(medals[2], texts.language)], 20, colours.ink, true))
+		if best:
+			column.add_child(_label(texts.new_best, 30, colours.button))
+	if has_next:
+		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
+	column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))
+	column.add_child(_centre_row(_button(texts.map, func() -> void: map_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("hole_result", _centre(panel))
+	show_screen("hole_result")
+
+
+func _medal_row(medal: MinigolfScore.Medal, named := true) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var disc := Control.new()
+	disc.custom_minimum_size = Vector2(56, 56)
+	var colour := MinigolfPalette.medal_colour(colours, medal)
+	disc.draw.connect(func() -> void:
+		disc.draw_circle(Vector2(28, 28), 27, colours.ink)
+		disc.draw_circle(Vector2(28, 28), 23, colour)
+		disc.draw_colored_polygon(LilloStars.shape(Vector2(28, 29), 13), Color(1, 1, 1, 0.85)))
+	row.add_child(disc)
+	if named and medal != MinigolfScore.Medal.NONE:
+		row.add_child(_label(texts.medals[int(medal)], 36, colours.ink))
+	return row
+
+
+## The end of today's round: total, each hole, whether it is the official time; send it to the
+## group, the table, the menu.
+func show_round_result(total: int, holes: Array, official: bool) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	column.add_child(_label(texts.round_over, 46, colours.accent))
+	column.add_child(_label(MinigolfScore.time(total, texts.language), 72, colours.ink))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	for h in holes:
+		var cell := _column(2)
+		var hole := MinigolfCourses.by_id(h.hole)
+		cell.add_child(_medal_row(MinigolfScore.medal(h.ticks, hole.medals), false))
+		cell.add_child(_label(MinigolfScore.time(h.ticks, texts.language), 28, colours.ink))
+		row.add_child(cell)
+	column.add_child(row)
+	column.add_child(_label(texts.official if official else texts.practice, 22, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.share, func() -> void: share_picked.emit(), colours.accent, 32)))
+	column.add_child(_centre_row(_button(texts.table, func() -> void: table_picked.emit())))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("round_result", _centre(panel))
+	show_screen("round_result")
+
+
+# --- The day's table ------------------------------------------------------------------------
+
+## Today's times of everyone whose code was pasted, the player's own included; yesterday's below.
+func show_table(rows: Array, yesterday: Array) -> void:
+	var panel := _panel()
+	var column := _column(8)
+	column.custom_minimum_size.x = 540
+	panel.add_child(column)
+	column.add_child(_label(texts.table, 46, colours.accent))
+	if rows.is_empty():
+		column.add_child(_label(texts.table_empty, 24, colours.ink, true))
+	for i in rows.size():
+		column.add_child(_table_row(i + 1, rows[i]))
+	if not yesterday.is_empty():
+		column.add_child(_label(texts.yesterday, 30, colours.ink))
+		for i in mini(yesterday.size(), 4):
+			column.add_child(_table_row(i + 1, yesterday[i]))
+	column.add_child(_gap(4))
+	column.add_child(_centre_row(_button(texts.paste, func() -> void: paste_picked.emit(), colours.accent)))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var centre := CenterContainer.new()
+	centre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centre.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	centre.add_child(panel)
+	scroll.add_child(centre)
+	_set_screen("table", scroll)
+	show_screen("table")
+
+
+func _table_row(place: int, row: Dictionary) -> Control:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	line.add_child(_label("%d" % place, 30, colours.ink))
+	line.add_child(MinigolfAvatar.new(int(row.avatar), 52.0))
+	var name := _label(row.name + ("  (%s)" % texts.you if row.get("me", false) else ""), 28, colours.ink if not row.get("me", false) else colours.accent)
+	name.add_theme_constant_override("outline_size", 0)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(name)
+	var time := _label(MinigolfScore.time(int(row.total), texts.language), 30, colours.ink)
+	time.add_theme_constant_override("outline_size", 0)
+	line.add_child(time)
+	return line
+
+
+# --- Profile --------------------------------------------------------------------------------
+
+## Name, face and ball colour; asked the first time something is shared.
+func show_profile(name: String, avatar: int, ball: int) -> void:
+	var chosen := {"avatar": avatar, "ball": ball}
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	column.add_child(_label(texts.profile, 40, colours.accent))
+	var field := LineEdit.new()
+	field.text = name
+	field.placeholder_text = texts.your_name
+	field.max_length = MinigolfShareCode.NAME_CHARS
+	field.add_theme_font_size_override("font_size", 32)
+	field.add_theme_font_override("font", READING)
+	field.custom_minimum_size = Vector2(420, 64)
+	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_centre_row(field))
+	column.add_child(_label(texts.pick_avatar, 26, colours.ink, true))
+	var faces := GridContainer.new()
+	faces.columns = 6
+	faces.add_theme_constant_override("h_separation", 8)
+	faces.add_theme_constant_override("v_separation", 8)
+	var face_buttons := []
+	for i in MinigolfAvatar.KINDS.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(76, 76)
+		b.flat = true
+		b.add_child(MinigolfAvatar.new(i, 72.0))
+		b.pressed.connect(func() -> void:
+			chosen.avatar = i
+			for j in face_buttons.size():
+				face_buttons[j].modulate = Color.WHITE if j == i else Color(1, 1, 1, 0.45))
+		b.modulate = Color.WHITE if i == avatar else Color(1, 1, 1, 0.45)
+		face_buttons.append(b)
+		faces.add_child(b)
+	column.add_child(_centre_row(faces))
+	column.add_child(_label(texts.ball_colour, 26, colours.ink, true))
+	var balls := HBoxContainer.new()
+	balls.alignment = BoxContainer.ALIGNMENT_CENTER
+	balls.add_theme_constant_override("separation", 10)
+	var ball_buttons := []
+	for i in MinigolfPalette.BALLS.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(64, 64)
+		b.flat = true
+		var colour: Color = MinigolfPalette.BALLS[i]
+		b.draw.connect(func() -> void:
+			b.draw_circle(Vector2(32, 32), 28, colours.ink)
+			b.draw_circle(Vector2(32, 32), 24 if chosen.ball == i else 18, colour))
+		b.pressed.connect(func() -> void:
+			chosen.ball = i
+			for other in ball_buttons:
+				other.queue_redraw())
+		ball_buttons.append(b)
+		balls.add_child(b)
+	column.add_child(balls)
+	column.add_child(_centre_row(_button(texts.save, func() -> void:
+		profile_saved.emit(field.text, chosen.avatar, chosen.ball), colours.accent)))
+	_set_screen("profile", _centre(panel))
+	show_screen("profile")
+
+
+# --- Pass and play --------------------------------------------------------------------------
+
+func show_party_setup(names: Array) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	column.add_child(_label(texts.party, 46, colours.accent))
+	column.add_child(_label(texts.party_hint, 24, colours.ink, true))
+	var fields := []
+	for i in MinigolfParty.MAX_PLAYERS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(MinigolfAvatar.new(i * 3 % MinigolfAvatar.KINDS.size(), 56.0))
+		var field := LineEdit.new()
+		field.text = names[i] if i < names.size() else ""
+		field.placeholder_text = texts.player % (i + 1)
+		field.max_length = MinigolfShareCode.NAME_CHARS
+		field.add_theme_font_size_override("font_size", 28)
+		field.add_theme_font_override("font", READING)
+		field.custom_minimum_size = Vector2(360, 58)
+		row.add_child(field)
+		fields.append(field)
+		column.add_child(_centre_row(row))
+	var start := func(use_today: bool) -> void:
+		var chosen := []
+		for i in fields.size():
+			var text: String = fields[i].text.strip_edges()
+			if text != "" or i < MinigolfParty.MIN_PLAYERS:
+				chosen.append(MinigolfShareCode.clean_name(text if text != "" else texts.player % (i + 1)))
+		party_started.emit(chosen, use_today)
+	column.add_child(_centre_row(_button(texts.round_today, start.bind(true), colours.accent)))
+	column.add_child(_centre_row(_button(texts.course_round % MinigolfCourses.course_name(0, texts.language), start.bind(false))))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("party", _centre(panel))
+	show_screen("party")
+
+
+## Between turns: the scorecard so far and whose turn it is.
+func show_party_turn(party: MinigolfParty) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	if party.finished():
+		var winner: String = party.players[party.standings()[0]]
+		column.add_child(_label(texts.winner % winner, 50, colours.accent))
+	else:
+		column.add_child(_label(texts.pass_to % party.players[party.current_player()], 36, colours.accent))
+	var grid := GridContainer.new()
+	grid.columns = party.holes.size() + 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_child(_label("", 20, colours.ink))
+	for i in party.holes.size():
+		grid.add_child(_cell(str(i + 1), true))
+	grid.add_child(_cell("Σ", true))
+	for p in party.standings():
+		grid.add_child(_cell(party.players[p], false, true))
+		for h in party.holes.size():
+			var r: Array = party.results[p]
+			var text := "·"
+			if h < r.size():
+				text = str(r[h].strokes) if party.stroll else MinigolfScore.seconds(r[h].ticks, texts.language)
+			grid.add_child(_cell(text))
+		grid.add_child(_cell(str(party.total(p)) if party.stroll else MinigolfScore.seconds(party.total(p), texts.language), true))
+	column.add_child(_centre_row(grid))
+	if party.finished():
+		column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.accent)))
+	else:
+		column.add_child(_centre_row(_button(texts.start, func() -> void: turn_started.emit(), colours.accent)))
+	_set_screen("party_turn", _centre(panel))
+	show_screen("party_turn")
+
+
+func _cell(text: String, strong := false, left := false) -> Label:
+	var label := _label(text, 30 if strong else 26, colours.accent if strong else colours.ink, true)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if left:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return label
+
+
+# --- Settings, help, about ------------------------------------------------------------------
+
+## The switches as they are now, each a button that flips it.
+func show_settings() -> void:
+	var s: Dictionary = settings_of.call()
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	column.add_child(_label(texts.settings, 46, colours.accent))
+	for key in ["sound", "music", "vibration", "calm", "aim"]:
+		var on: bool = s.get(key, true)
+		column.add_child(_centre_row(_button(texts["%s_%s" % [key, "on" if on else "off"]], func() -> void:
+			setting_toggled.emit(key)
+			show_settings(), Color(0, 0, 0, 0), 28)))
+	var look: String = s.get("look", "day")
+	column.add_child(_centre_row(_button(texts["look_" + look], func() -> void:
+		setting_toggled.emit("look")
+		show_settings(), Color(0, 0, 0, 0), 28)))
+	column.add_child(_centre_row(_button(texts.profile, func() -> void: setting_toggled.emit("profile"), Color(0, 0, 0, 0), 28)))
+	column.add_child(_centre_row(_button(texts.about, func() -> void: show_about(), colours.ink.lightened(0.25), 28)))
+	column.add_child(_centre_row(_button(texts.close, func() -> void: menu_picked.emit(), colours.accent, 28)))
+	_set_screen("settings", _centre(panel))
+	show_screen("settings")
+
+
+func show_help() -> void:
+	var help := LilloInfoCard.new(texts.help, texts.help_sections, texts.close, colours.ink, colours.gold, READING)
+	help.closed.connect(func() -> void: menu_picked.emit())
+	_set_screen("help", help)
+	show_screen("help")
+
+
+func show_about() -> void:
+	var credits := [
+		{"what": texts.credits_game, "who": "", "licence": ""},
+		{"what": texts.credits_fonts, "who": "", "licence": ""},
+		{"what": texts.credits_sound, "who": "", "licence": ""},
+	]
+	var about := LilloAbout.new(texts.title, texts.version % ProjectSettings.get_setting("application/config/version"),
+		credits, texts.about_note, texts.close, colours.ink, colours.gold, READING, "", [texts.privacy, PRIVACY])
+	about.closed.connect(func() -> void: show_settings())
+	_set_screen("about", about)
+	show_screen("about")

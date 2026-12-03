@@ -1,0 +1,180 @@
+## A day's run as a code for the group's chat: the day, who played (an id, a name, an avatar, a
+## ball colour) and per hole the time, the strokes and the ghost, packed, deflated and written in
+## URL-safe base64 after "PD1". A code is untrusted input: decode() checks its length before and
+## after inflating, every field's range and that each ghost stays on its hole, and refuses
+## anything else.
+class_name MinigolfShareCode
+extends RefCounted
+
+const PREFIX := "PD1"
+const LINK := "https://jorgelillo7.github.io/g/#"
+const VERSION := 1
+const NAME_CHARS := 12
+const MAX_CODE_CHARS := 12000
+const MAX_INFLATED := 32768
+const MAX_TICKS := 60 * 60 * 10
+const MAX_STROKES := 99
+const BASE64URL := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+
+## The code for `run`: {day, id, name, avatar, ball, holes: [{hole (id), ticks, strokes, ghost
+## (MinigolfGhost)}]}.
+static func encode(run: Dictionary) -> String:
+	var b := PackedByteArray()
+	b.resize(9)
+	b.encode_u8(0, VERSION)
+	b.encode_u32(1, run.day)
+	b.encode_u32(5, run.id)
+	var name := clean_name(run.name).to_utf8_buffer()
+	b.append(name.size())
+	b.append_array(name)
+	b.append(int(run.avatar))
+	b.append(int(run.ball))
+	b.append(run.holes.size())
+	for h in run.holes:
+		b.append(_hole_index(h.hole))
+		var at := b.size()
+		b.resize(at + 2)
+		b.encode_u16(at, clampi(h.ticks, 0, 65535))
+		b.append(clampi(h.strokes, 0, 255))
+		b.append_array(h.ghost.encode())
+	var packed := b.compress(FileAccess.COMPRESSION_DEFLATE)
+	var head := PackedByteArray()
+	head.resize(6)
+	head.encode_u16(0, b.size())
+	head.encode_u32(2, checksum(packed))
+	return PREFIX + _to_base64url(head + packed)
+
+
+static func link(code: String) -> String:
+	return LINK + code
+
+
+## The run in `code`, or {} when anything in it is out of shape. `avatars` and `balls` are how many
+## of each the game has.
+static func decode(code: String, avatars: int, balls: int) -> Dictionary:
+	var text := code.strip_edges()
+	if not text.begins_with(PREFIX) or text.length() > MAX_CODE_CHARS or text.length() < PREFIX.length() + 8:
+		return {}
+	var raw := _from_base64url(text.substr(PREFIX.length()))
+	if raw.size() < 7:
+		return {}
+	var expected := raw.decode_u16(0)
+	if expected > MAX_INFLATED or expected < 12:
+		return {}
+	# A code cut short or changed in a chat fails here, before anything is inflated.
+	var packed := raw.slice(6)
+	if raw.decode_u32(2) != checksum(packed):
+		return {}
+	var b := packed.decompress_dynamic(MAX_INFLATED, FileAccess.COMPRESSION_DEFLATE)
+	if b.size() != expected:
+		return {}
+	if b.decode_u8(0) != VERSION:
+		return {}
+	var run := {"day": b.decode_u32(1), "id": b.decode_u32(5)}
+	var at := 9
+	var name_size := b.decode_u8(at)
+	at += 1
+	if name_size == 0 or name_size > NAME_CHARS * 4 or at + name_size + 3 > b.size():
+		return {}
+	run.name = clean_name(b.slice(at, at + name_size).get_string_from_utf8())
+	at += name_size
+	run.avatar = b.decode_u8(at)
+	run.ball = b.decode_u8(at + 1)
+	var count := b.decode_u8(at + 2)
+	at += 3
+	if run.avatar >= avatars or run.ball >= balls or count < 1 or count > MinigolfDaily.HOLES:
+		return {}
+	var all := MinigolfCourses.all_holes()
+	run.holes = []
+	for i in count:
+		if at + 4 > b.size():
+			return {}
+		var index := b.decode_u8(at)
+		if index >= all.size():
+			return {}
+		var hole: MinigolfHole = all[index]
+		var ticks := b.decode_u16(at + 1)
+		var strokes := b.decode_u8(at + 3)
+		at += 4
+		if ticks < 1 or ticks > MAX_TICKS or strokes < 1 or strokes > MAX_STROKES:
+			return {}
+		var read := MinigolfGhost.decode(b, at)
+		if read.is_empty():
+			return {}
+		var ghost: MinigolfGhost = read.ghost
+		at = read.next
+		var low := hole.lowest_level() * MinigolfHole.LEVEL - MinigolfSim.FALL_DEPTH - 1.0
+		var high := hole.highest_level() * MinigolfHole.LEVEL + 3.0
+		if ghost.points.size() > ticks / MinigolfGhost.EVERY + 2 or not ghost.inside(hole.bounds(), low, high):
+			return {}
+		run.holes.append({"hole": hole.id, "ticks": ticks, "strokes": strokes, "ghost": ghost})
+	if at != b.size():
+		return {}
+	return run
+
+
+## The total time of a run in ticks.
+static func total(run: Dictionary) -> int:
+	var sum := 0
+	for h in run.holes:
+		sum += h.ticks
+	return sum
+
+
+## Every code inside `text` (a pasted message or a whole chat), each once, in order.
+static func find_codes(text: String) -> Array:
+	var out := []
+	var at := text.find(PREFIX)
+	while at >= 0:
+		var end := at + PREFIX.length()
+		while end < text.length() and BASE64URL.contains(text[end]):
+			end += 1
+		var code := text.substr(at, end - at)
+		if not out.has(code) and code.length() <= MAX_CODE_CHARS:
+			out.append(code)
+		at = text.find(PREFIX, end)
+	return out
+
+
+## A name as shown: printable characters only, at most NAME_CHARS, never empty.
+static func clean_name(name: String) -> String:
+	var out := ""
+	for ch in name.strip_edges():
+		var c := ch.unicode_at(0)
+		if c >= 32 and c != 127 and c != 0xFFFD and out.length() < NAME_CHARS:
+			out += ch
+	out = out.strip_edges()
+	return out if out != "" else "?"
+
+
+## FNV-1a of `bytes`, 32 bits.
+static func checksum(bytes: PackedByteArray) -> int:
+	var h := 2166136261
+	for byte in bytes:
+		h = ((h ^ byte) * 16777619) & 0xFFFFFFFF
+	return h
+
+
+static func _hole_index(id: String) -> int:
+	var all := MinigolfCourses.all_holes()
+	for i in all.size():
+		if all[i].id == id:
+			return i
+	return 0
+
+
+static func _to_base64url(bytes: PackedByteArray) -> String:
+	return Marshalls.raw_to_base64(bytes).replace("+", "-").replace("/", "_").replace("=", "")
+
+
+static func _from_base64url(text: String) -> PackedByteArray:
+	if text.length() % 4 == 1:
+		return PackedByteArray()
+	for ch in text:
+		if not BASE64URL.contains(ch):
+			return PackedByteArray()
+	var padded := text.replace("-", "+").replace("_", "/")
+	while padded.length() % 4 != 0:
+		padded += "="
+	return Marshalls.base64_to_raw(padded)
