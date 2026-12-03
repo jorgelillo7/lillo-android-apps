@@ -12,7 +12,7 @@ English. Study and design: [docs/plans/minigolf.md](../../docs/plans/minigolf.md
 [DESIGN.md](DESIGN.md); commands: [OPERATIONS.md](OPERATIONS.md); history:
 [release-notes.md](release-notes.md); behaviour: `openspec/specs/minigolf/`.
 
-Status: 1.0 built and tested, not on Play yet (the owner creates the app and its upload key).
+Status: 1.0 on [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf).
 
 ## Structure
 
