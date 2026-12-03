@@ -47,7 +47,11 @@ Engine games (Godot): [`engine/README.md`](../engine/README.md).
 Design decisions of apps that needed a plan before coding:
 [`plans/fake-ad-games.md`](plans/fake-ad-games.md), [`plans/fake-ad-games-tech.md`](plans/fake-ad-games-tech.md),
 [`plans/tournaments.md`](plans/tournaments.md), [`plans/stadium-events.md`](plans/stadium-events.md),
-[`plans/slipper.md`](plans/slipper.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
+[`plans/slipper.md`](plans/slipper.md),
+[`plans/games-improvements.md`](plans/games-improvements.md),
+[`plans/league-cards-2.0.md`](plans/league-cards-2.0.md), [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md),
+[`plans/slipper-art-pass.md`](plans/slipper-art-pass.md), [`plans/summandos-art-pass.md`](plans/summandos-art-pass.md),
+[`plans/whos-lying-art-pass.md`](plans/whos-lying-art-pass.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
 
 Shared scripts: [`scripts/`](../scripts). Branding: [`branding/`](../branding).
 Claude Code skills: [`.claude/skills/`](../.claude/skills) — `new-android-app`, `release-android-app`, `upgrade-android-deps`, `check-android-env`, `play-status`, `engine-game`, `slim-engine`.

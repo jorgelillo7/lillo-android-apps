@@ -35,7 +35,7 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 | | Game | Status | Folder |
 |---|---|---|---|
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
-| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [El Gran Llorón · League Cards 2.0](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards) since 2.0, replacing the Compose card game | `engine/league-cards` |
+| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón (League Cards 2.0)](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards) since 2.0, replacing the Compose card game | `engine/league-cards` |
 | <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) (1.0) | `engine/minigolf` |
 
 ## 🗂️ Repository layout
@@ -94,8 +94,8 @@ Every change goes the same way, small enough to review in one sitting:
    ./gradlew spotlessApply                 # format (ktlint + Compose rules)
    ./gradlew test verifyRoborazziDebug lintDebug
    ```
-   Every app has screenshot tests, a ViewModel test and a whole-flow test through its real
-   `MainActivity`, all on the JVM (seconds, no emulator).
+   Every app has screenshot tests and a whole-flow test through its real `MainActivity`, and every
+   app but christmas-countdown has a ViewModel test, all on the JVM (seconds, no emulator).
    A deliberate UI change re-records its screenshots (`./gradlew recordRoborazziDebug`); the new
    images go in the PR and are reviewed like code.
 3. **A pull request**, checked by CI (all four required): **Lint** (format + Android lint),

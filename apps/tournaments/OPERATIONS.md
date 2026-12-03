@@ -36,7 +36,7 @@ are ~1.2 KB; above `Share.QR_MAX_CHARS` the QR is hidden and only the link is sh
 
 Opening the link in the app needs `jorgelillo7.github.io/.well-known/assetlinks.json` to list
 `com.jorgelillo.tournaments` with the SHA-256 of every signing certificate (debug key, upload key,
-Play app signing key). Until then: share to the app, or Import → paste.
+Play app signing key).
 
 ## Release
 
@@ -55,6 +55,4 @@ App integrity), not this one: Play re-signs the bundle. Play app signing SHA-256
 `55:3E:89:06:A5:92:3D:3F:D5:B0:2E:FF:C0:AA:5C:74:A6:D4:E7:2D:DD:F5:AF:A0:6C:F5:BB:F2:AE:6D:6A:B5`
 (in `assetlinks.json` since 2026-10-22, with the upload and debug keys).
 
-| versionCode | Version | Notes |
-|---|---|---|
-| 1 | 1.0 | Signed bundle ready; to upload once the app exists in Play Console |
+Version history: [release-notes.md](release-notes.md).

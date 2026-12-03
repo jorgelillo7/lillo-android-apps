@@ -22,7 +22,7 @@ needs beyond it.
   Mixamo's names without the prefix (Hips, Spine, Neck, Head, LeftUpLeg, RightLeg, RightFoot…), so
   any humanoid library retargets onto it by name. `view/models.gd` loads the clips into one
   library and builds a kick from the idle pose in code; a real kick clip replaces that.
-- Summandos uses KayKit characters on KayKit's `Rig_Medium`.
+- Summandos uses KayKit characters on KayKit's `Rig_Medium` (the Golem on `Rig_Large`).
 
 **Libraries.** CC0 only, from the author: KayKit Character Animations 1.2 and Quaternius'
 Universal Animation Library 1 and 2 are on OpenGameArt as direct zips
