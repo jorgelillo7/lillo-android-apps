@@ -14,7 +14,7 @@
 
 - ⏱️ **Live countdown** to the next Christmas, with real time left (daylight saving included)
 - 🌙 **Sleeps mode** — count the nights left, the way kids do
-- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities from a pool of 35 in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together; Christmas Eve on the 24th), picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared
+- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities from a pool of 34 in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together), and Christmas Eve on the 24th; the activities are picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared
 - 🏠 **Home-screen widget** built with Jetpack Glance
 - 🎶 **Carols** played by an on-device music-box synthesiser (no audio files shipped)
 - ❄️ **Falling snow** drawn with Compose Canvas
@@ -36,6 +36,7 @@ app/src/main/kotlin/com/jorgelillo/christmascountdown/
 ├── MainActivity.kt                 Splash screen, edge-to-edge, theme
 ├── ChristmasCountdownApplication   App-wide singletons (manual DI)
 ├── data/SettingsRepository         DataStore: sleeps mode, music, opened doors per year
+├── reminders/                      Season notifications, the reminder scheduler and its WorkManager worker
 ├── music/MusicBoxPlayer            Streams synthesised carols through AudioTrack
 ├── ui/                             ChristmasApp shell, countdown, advent and about screens
 └── widget/CountdownWidget          Glance home-screen widget
@@ -43,7 +44,7 @@ app/src/main/kotlin/com/jorgelillo/christmascountdown/
 
 ## 🎨 Icon
 
-All launcher and store icons are generated from a single geometry definition:
+All launcher and store icons are generated from the drawn art in `tools/art/icon.png` (redrawn by `tools/art/illustrations.py`):
 
 ```bash
 # from the repo root
@@ -60,7 +61,8 @@ by CI's Release workflow (or the same `publishBundle` / `publishListing` tasks f
 ```
 app/src/main/play/listings/<en-US|es-ES>/
 ├── title.txt, short-description.txt, full-description.txt
-└── graphics/                           icon/, feature-graphic/, phone-screenshots/
+└── graphics/                           icon/, feature-graphic/, phone-, tablet-
+                                        and large-tablet-screenshots/
 app/src/main/play/release-notes/<en-US|es-ES>/default.txt   this version's notes
 store/raw/<locale>/                     raw emulator screenshots used for the framed images
 ```
