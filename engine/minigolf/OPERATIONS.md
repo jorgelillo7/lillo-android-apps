@@ -81,3 +81,13 @@ so nothing in it has to stay on the Mac. Later releases: bump `version/code` and
 row to `release-notes.md`, merge, smoke test, `scripts/engine-release.sh engine/minigolf`, then
 promote with the Release workflow (`-f app=minigolf -f action=promote`), which waits for the
 owner's approval.
+
+Upload key (created 2 Dec 2026 with `scripts/new-upload-key.sh`, see [docs/signing.md](../../docs/signing.md)):
+
+| | |
+|---|---|
+| File | `~/Projects/documentation/keys/minigolf/upload-minigolf.jks` (+ Google Drive backup) |
+| Alias | `upload` |
+| Serial | `c79b03d83e308606` (valid until Apr 2054) |
+| SHA-1 | `3A:77:9C:E2:D0:67:20:6E:3C:E0:AF:A7:22:33:F3:4F:FB:A7:5C:B2` |
+| SHA-256 | `34:74:C1:9A:8A:F0:D6:5E:2D:35:D7:42:C0:84:AA:A5:90:8F:16:05:57:2C:B0:9D:1E:EB:48:22:24:3E:28:04` |
