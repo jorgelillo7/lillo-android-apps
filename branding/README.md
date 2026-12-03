@@ -11,9 +11,8 @@ Promotional text (≤ 140 chars, no language tags):
 - es: `Apps Android sencillas, útiles y sin anuncios. Hechas con cariño por un desarrollador independiente.`
 - en: `Simple, useful Android apps with no ads. Built with care by an independent developer.`
 
-Regenerate the images:
-```bash
-scripts/setup-python.sh   # once
-.venv/bin/python branding/tools/generate_developer_profile.py
-```
+The images follow jorgelillo7.github.io's look and show every app and game on Play. They are drawn
+from the site's own home by lillorepo's `scripts/site_share_images.py <site checkout> --play <out dir>`
+(needs Pillow, fontTools and brotli); redraw them when an app joins the site's shelf, copy them
+here under the names above and upload them.
 Upload them from a computer, not from iOS Photos (it resizes images and Play rejects the header).
