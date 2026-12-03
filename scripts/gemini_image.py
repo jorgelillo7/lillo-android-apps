@@ -10,10 +10,11 @@ made again or varied). Reference images steer the style and the characters: pass
 image to keep a set consistent. --transparent asks for a flat chroma background and keys it out to
 alpha: green by default, magenta (--key magenta) for subjects that are green themselves.
 
-The API key never touches a file: it comes from GEMINI_API_KEY when set, else it is read into
-memory from Secret Manager (secret LILLO_GEMINI_SECRET, default "be-water-secrets" in project
-LILLO_GEMINI_PROJECT, default "be-water-app", field "gemini_api_key_paid"), which needs
-`gcloud auth login`. Image generation is billed per image.
+The API key never touches a file: it comes from GEMINI_API_KEY when set, else from this Mac's
+Keychain (service LILLO_GEMINI_KEYCHAIN, default "lillo-gemini-android"). That key belongs to the
+Android project (lilloapps-play-publishing), with a daily cap per image model, so Android's
+Gemini spend is billed and metered apart from the other repos. Image generation is billed per
+image.
 """
 
 from __future__ import annotations
@@ -32,18 +33,16 @@ DEFAULT_MODEL = "gemini-3-pro-image"
 
 
 def api_key() -> str:
-    """The Gemini key, from the environment or Secret Manager; never written anywhere."""
+    """The Gemini key, from the environment or the Keychain; never written anywhere."""
     if os.environ.get("GEMINI_API_KEY"):
         return os.environ["GEMINI_API_KEY"]
-    secret = os.environ.get("LILLO_GEMINI_SECRET", "be-water-secrets")
-    project = os.environ.get("LILLO_GEMINI_PROJECT", "be-water-app")
-    raw = subprocess.run(
-        ["gcloud", "secrets", "versions", "access", "latest", f"--secret={secret}", f"--project={project}"],
+    service = os.environ.get("LILLO_GEMINI_KEYCHAIN", "lillo-gemini-android")
+    return subprocess.run(
+        ["security", "find-generic-password", "-s", service, "-w"],
         check=True,
         capture_output=True,
         text=True,
-    ).stdout
-    return json.loads(raw)["gemini_api_key_paid"]
+    ).stdout.strip()
 
 
 def generate(prompt: str, refs: list[Path], model: str, aspect: str | None) -> bytes:
