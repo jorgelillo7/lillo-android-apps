@@ -129,7 +129,8 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   including `compileSdk`/`targetSdk`/`minSdk` (the libraries' floor) and `appMinSdk` (24, every
   app's), which the convention plugins read from it.
 - **Convention plugins** in `build-logic/convention` (included build): `jorgelillo.android.application`,
-  `jorgelillo.android.library`, `jorgelillo.android.compose`, `jorgelillo.jvm.library`. They set
+  `jorgelillo.android.library`, `jorgelillo.android.compose`, `jorgelillo.android.robolectric`, `jorgelillo.android.screenshots`,
+  `jorgelillo.android.baselineprofile`, `jorgelillo.jvm.library`. They set
   SDK levels, Java 17 target and core library desugaring, so module build files only declare
   namespace, app id/version, signing and dependencies.
 - **Security floors** in `build-logic/settings` (`jorgelillo.security-floors`, applied in
@@ -182,8 +183,9 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   Core components take their colours from the app's Material 3 colour roles (`surfaceContainer`,
   `onSurfaceVariant`, `primary`…): set them in the app's `ColorScheme`, not per call. Unit tests that need Android
   classes use `jorgelillo.android.robolectric`, which also brings `:core:testing` (`MainDispatcherRule`,
-  Turbine's `awaitMatching`) for ViewModel tests. Every app has a ViewModel test and a whole-flow test
-  through the real `MainActivity` (`*FlowTest`); a new journey or ViewModel action gets one too.
+  Turbine's `awaitMatching`) for ViewModel tests. Every app has a whole-flow test
+  through the real `MainActivity` (`*FlowTest`), and every app but christmas-countdown has a ViewModel test;
+  a new journey or ViewModel action gets one too.
 - Snapshot tests pin anything users already see that is derived algorithmically (e.g. Christmas
   Countdown's yearly advent door order and `AdventPlan` contents); don't change those algorithms. Add
   advent activities or songs only outside December: later years are recomputed from the pool.
@@ -201,8 +203,8 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   `apps/<app>/release-notes.md` (the history).
 - Store listing texts/images live in `apps/<app>/app/src/main/play/listings/<locale>/` (Gradle Play
   Publisher, applied by the convention plugin). Publish with the **Release** workflow
-  (`gh workflow run release.yml -f app=<app> -f action=upload|promote -f track=internal|production`,
-  optional `-f listing=true`, `-f dry_run=true`); production waits for the user's approval in GitHub.
+  (`gh workflow run release.yml -f app=<app> -f action=upload|promote|listing -f track=internal|production`,
+  optional `-f listing=true`, `-f draft=true` for an app's first production release, `-f dry_run=true`); production waits for the user's approval in GitHub.
   The same tasks run from the terminal (`publishBundle`, `promoteArtifact`, `publishListing`).
   Secrets (upload keys per app environment) go in with
   `scripts/set-release-secrets.sh`, run by the user; the Play service account needs none (Workload
