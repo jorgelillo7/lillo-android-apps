@@ -4,15 +4,12 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.Clock
-import androidx.work.Configuration
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import com.jorgelillo.christmascountdown.TestChristmasCountdownApplication
+import com.jorgelillo.core.reminders.TestWorkManager
 import java.time.Duration
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -27,19 +24,14 @@ import org.robolectric.annotation.Config
 class ReminderSchedulerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val morning = LocalDateTime.of(2026, 11, 25, 9, 0)
-    private var clockMillis = morning.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private lateinit var work: TestWorkManager
 
     @Before
     fun startWorkManagerOnOurClock() {
-        val config = Configuration.Builder()
-            .setExecutor(SynchronousExecutor())
-            .setClock(Clock { clockMillis })
-            .build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+        work = TestWorkManager(context, morning)
     }
 
-    private fun pending() = WorkManager.getInstance(context).getWorkInfosForUniqueWork("season_reminders").get()
-        .filter { it.state == WorkInfo.State.ENQUEUED }
+    private fun pending() = work.pending("season_reminders")
 
     @Test
     fun theAppsStartKeepsTheReminderThatIsDue() {
@@ -48,7 +40,7 @@ class ReminderSchedulerTest {
         assertEquals(TimeUnit.HOURS.toMillis(1), due.initialDelayMillis, "25 November at 10:00: one month left")
 
         // 10:01 with the process dead: WorkManager starts the app to run it, and onCreate runs first.
-        clockMillis += TimeUnit.MINUTES.toMillis(61)
+        work.passMinutes(61)
         ReminderScheduler.ensureNext(context, morning.plusMinutes(61))
         assertEquals(due.id, pending().single().id)
     }
@@ -57,7 +49,7 @@ class ReminderSchedulerTest {
     fun theJobItselfMovesTheChainOn() {
         ReminderScheduler.ensureNext(context, morning)
         val first = pending().single()
-        clockMillis += TimeUnit.MINUTES.toMillis(61)
+        work.passMinutes(61)
         ReminderScheduler.scheduleNext(context, morning.plusMinutes(61))
         val next = pending().single()
         assertNotEquals(first.id, next.id)

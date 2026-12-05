@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
+import com.jorgelillo.core.screenshottesting.lookName
 import com.jorgelillo.whoslying.ui.theme.NeonDark
 import com.jorgelillo.whoslying.ui.theme.NeonLight
 import org.junit.Rule
@@ -31,7 +32,7 @@ class SheetsScreenshotTest {
         beforeCapture: () -> Unit = {
         },
         content: @Composable () -> Unit
-    ) = compose.captureScreenWithSheet(if (dark) name else "${name}_light", { beforeCapture() }) {
+    ) = compose.captureScreenWithSheet(lookName(name, dark), { beforeCapture() }) {
         LilloTheme(if (dark) NeonDark else NeonLight) { content() }
     }
 

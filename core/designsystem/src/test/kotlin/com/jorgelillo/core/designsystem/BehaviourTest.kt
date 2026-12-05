@@ -3,6 +3,7 @@ package com.jorgelillo.core.designsystem
 import android.app.Application
 import android.app.LocaleManager
 import android.provider.Settings
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,7 +35,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.jorgelillo.core.screenshottesting.tapTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -193,6 +197,16 @@ class BehaviourTest {
         compose.onNodeWithTag("pack_text").performTextInput("Look: https://jorgelillo7.github.io/p/#abc")
         compose.onNodeWithTag("pack_ok").assertIsEnabled().performClick()
         assertEquals(listOf("Look: https://jorgelillo7.github.io/p/#abc"), imported)
+    }
+
+    @Test
+    fun tapTagTapsATaggedNodeAndOtherwiseSaysWhatWasOnScreen() {
+        var taps = 0
+        compose.setContent { Text("Play", Modifier.testTag("play").clickable { taps++ }) }
+        compose.tapTag("play", timeoutMillis = 1_000)
+        assertEquals(1, taps)
+        val failure = assertThrows(AssertionError::class.java) { compose.tapTag("missing", timeoutMillis = 100) }
+        assertTrue(failure.message, failure.message!!.contains("'missing' never showed up") && failure.message!!.contains("Play"))
     }
 
     @Test

@@ -36,6 +36,7 @@ language, or clear it back to the phone's, and close. `LilloPasteLinkDialog` SHA
 - **WHEN** a burst and a rain of confetti start with "Remove animations" on **THEN** neither is drawn; with it off both are
 - **WHEN** the About sheet of an unpublished app is shown and "Privacy" is tapped **THEN** there is no "Rate", the language button is there, and the privacy URL is opened; a published app's "Rate" opens its Play Store link
 - **WHEN** an app's About sheet is shown with version name "1.2" **THEN** it reads "Version 1.2", "Rate on Google Play" and "Privacy policy", core's texts in every app
+- **WHEN** a test taps a tag that is on screen, and one that never shows up **THEN** the first is tapped, and the second fails naming the tag and listing what was on screen (`tapTag`, core/screenshot-testing)
 - **WHEN** the paste-link dialog is empty, and then a chat message with a link is pasted and "Import" tapped **THEN** "Import" is off, and then the whole pasted text is imported
 - **WHEN** "Español" and then "System" are picked in the language dialog **THEN** the app's locales are `es` and then empty, and the dialog closes
 - *Verifies:* `animationsFollowThePhonesSetting`, `animationsAreOnByDefault`,
@@ -43,6 +44,7 @@ language, or clear it back to the phone's, and close. `LilloPasteLinkDialog` SHA
   `theAboutSheetOpensThePrivacyPolicyAndRatesOnlyOncePublished`, `aPublishedAppOffersToRateIt`,
   `theAboutSheetLabelsItsVersionRateAndPrivacyWithCoresTexts`,
   `thePasteLinkDialogImportsWhatWasPastedOnceThereIsSomething`,
+  `tapTagTapsATaggedNodeAndOtherwiseSaysWhatWasOnScreen`,
   `theLanguageDialogSetsTheAppsLanguageOrGoesBackToThePhones`
 
 ### Requirement: A short page keeps its header's actions

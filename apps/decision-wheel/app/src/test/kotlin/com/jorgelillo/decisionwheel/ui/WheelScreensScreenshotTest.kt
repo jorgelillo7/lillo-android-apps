@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
@@ -47,11 +48,10 @@ class WheelScreensScreenshotTest {
         )
     )
 
-    /** Each screen in the dark look under its name, and in the light look with `_light` added. */
     private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) =
-        compose.captureScreenshot(if (dark) name else "${name}_light") {
-            LilloTheme(if (dark) WheelDark else WheelLight) { content() }
-        }
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) WheelDark else WheelLight, screen)
+        }, content = content)
 
     private fun home(name: String, dark: Boolean = true) =
         shot(name, dark) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) }

@@ -11,6 +11,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.Engine
 import kotlin.test.assertEquals
@@ -33,14 +35,7 @@ class DemoFlowTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
-
-    private fun advanceUntilShown(tag: String) {
-        compose.waitUntil(TIMEOUT) {
-            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-            shown(tag)
-        }
-    }
+    private fun advanceUntilShown(tag: String) = compose.advanceUntilShown(tag, TIMEOUT, FRAME_STEP_MILLIS)
 
     private fun score(): Int = compose.onNodeWithTag("score").fetchSemanticsNode()
         .config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
@@ -68,7 +63,7 @@ class DemoFlowTest {
             compose.onNodeWithTag("game").performClick()
             compose.waitUntil(TIMEOUT) {
                 compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-                !shown("demo_hold_1")
+                !compose.shown("demo_hold_1")
             }
             repeat(5) { compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS) }
             assertTrue(score() > expectedFirstStop(), "going on after the tap")

@@ -33,5 +33,5 @@ dependencies {
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.lifecycle.viewModelCompose)
-    testImplementation(libs.androidx.work.testing)
+    testImplementation(testFixtures(projects.core.reminders))
 }

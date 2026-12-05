@@ -16,6 +16,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.ui.GameViewModel
@@ -39,16 +40,7 @@ class GameFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun tap(tag: String) {
-        try {
-            compose.waitUntilExactlyOneExists(hasTestTag(tag), TIMEOUT)
-        } catch (e: ComposeTimeoutException) {
-            // Say which step and what was on screen instead: a bare timeout tells nothing on CI.
-            val screen = compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString()
-            throw AssertionError("'$tag' never showed up. On screen:\n$screen", e)
-        }
-        compose.onNodeWithTag(tag).performClick()
-    }
+    private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
 
     /** The app's own ViewModel, to vote for whoever got the impostor card. */
     private fun viewModel(): GameViewModel {

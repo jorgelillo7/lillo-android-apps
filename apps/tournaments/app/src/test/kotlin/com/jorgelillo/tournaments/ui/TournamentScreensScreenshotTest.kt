@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
@@ -62,11 +63,10 @@ class TournamentScreensScreenshotTest {
     ).let { Tournaments.record(it, Tournaments.pending(it).first(), 2, 0) }
     private val library = Library(listOf(cup, league))
 
-    /** Each screen in the dark look under its name, and in the light look with `_light` added. */
     private fun shot(name: String, dark: Boolean = true, content: @Composable () -> Unit) =
-        compose.captureScreenshot(if (dark) name else "${name}_light") {
-            LilloTheme(if (dark) ArenaDark else ArenaLight) { content() }
-        }
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) ArenaDark else ArenaLight, screen)
+        }, content = content)
 
     private fun home(name: String, dark: Boolean = true) = shot(name, dark) { HomeScreen(library, {}, {}, {}, {}, {}) }
 

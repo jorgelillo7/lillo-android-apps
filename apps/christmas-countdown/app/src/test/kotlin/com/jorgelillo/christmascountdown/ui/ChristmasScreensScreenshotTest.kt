@@ -15,6 +15,7 @@ import com.jorgelillo.christmascountdown.ui.countdown.CountdownUiState
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasDark
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLight
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import java.time.LocalDate
 import java.time.ZoneId
@@ -37,11 +38,10 @@ class ChristmasScreensScreenshotTest {
     private val october = ZonedDateTime.of(2026, 10, 21, 18, 30, 0, 0, ZoneId.of("Europe/Madrid"))
     private val december18 = LocalDate.of(2026, 12, 18)
 
-    /** Each screen in the dark look under its name, and in the light look with `_light` added. */
     private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) =
-        compose.captureScreenshot(if (dark) name else "${name}_light") {
-            LilloTheme(if (dark) ChristmasDark else ChristmasLight) { GradientBackground { content() } }
-        }
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) ChristmasDark else ChristmasLight) { GradientBackground { screen() } }
+        }, content = content)
 
     private fun countdown(name: String, dark: Boolean = true, sleeps: Boolean = false) = shot(name, dark) {
         CountdownScreen(

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Share
 import kotlin.test.assertEquals
@@ -37,10 +38,7 @@ class TournamentFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun tap(tag: String) {
-        compose.waitUntilExactlyOneExists(hasTestTag(tag), TIMEOUT)
-        compose.onNodeWithTag(tag).performClick()
-    }
+    private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
 
     private fun saved(): Library =
         runBlocking { (compose.activity.application as TournamentsApplication).repository.state.first() }
