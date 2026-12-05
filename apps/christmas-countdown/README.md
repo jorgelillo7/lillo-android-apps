@@ -35,7 +35,7 @@
 app/src/main/kotlin/com/jorgelillo/christmascountdown/
 ├── MainActivity.kt                 Splash screen, edge-to-edge, theme
 ├── ChristmasCountdownApplication   App-wide singletons (manual DI)
-├── data/SettingsRepository         DataStore: sleeps mode, music, opened doors per year
+├── data/SettingsRepository         DataStore: sleeps mode, music, reminder card answered, opened doors per year
 ├── reminders/                      Season notifications, the reminder scheduler and its WorkManager worker
 ├── music/MusicBoxPlayer            Streams synthesised carols through AudioTrack
 ├── ui/                             ChristmasApp shell, countdown, advent and about screens
@@ -64,7 +64,7 @@ app/src/main/play/listings/<en-US|es-ES>/
 └── graphics/                           icon/, feature-graphic/, phone-, tablet-
                                         and large-tablet-screenshots/
 app/src/main/play/release-notes/<en-US|es-ES>/default.txt   this version's notes
-store/raw/<locale>/                     raw emulator screenshots used for the framed images
+store/raw/<locale>/, store/raw-tablet/  raw emulator screenshots used for the framed images
 ```
 
 Regenerate the framed screenshots and feature graphic after new raw captures:

@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Fixed dates, so the countdown and the calendar look the same every day the tests run. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// A bare Application: the app's own onCreate (WorkManager, Firebase…) has no place in a screenshot.
+// A bare Application: the app's own onCreate (channels, WorkManager) has no place in a screenshot.
 @Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class ChristmasScreensScreenshotTest {
     @get:Rule
