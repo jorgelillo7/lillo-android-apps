@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs the release APK on the running emulator and checks the core flow: open a wheel, spin,
 # accept the result, history, create a wheel. Run it before every Play upload (R8 only affects
-# release builds). Taps go by test tag (testTagsAsResourceId), so any language works.
+# release builds). Taps go by test tag (testTagsAsResourceId), except the wheel card, which has no
+# tag and is opened by its English name: smoke_lib.sh runs the app in en-US.
 #
 # Usage: apps/decision-wheel/tools/smoke_test.sh
 set -euo pipefail

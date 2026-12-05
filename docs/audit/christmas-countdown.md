@@ -41,21 +41,21 @@ Anything that changes the advent door order or `AdventPlan` contents is deferred
 
 ## Reuse / moves
 
-Taken from `duplicates.md` and the crosscut verdicts:
+Taken from `docs/audit/crosscut.md` (items D11 to D24):
 
-- **DUP-D11 — should-fix, worth yes.** The About strings at `res/values/strings.xml:59,61,62` (and
+- **D11 — should-fix, worth yes.** The About strings at `res/values/strings.xml:59,61,62` (and
   `values-es`) are the same in all six apps. Fix: core `lillo_about_*` defaults in `AboutTexts`;
   `ui/about/AboutSheet.kt:36-42` then passes only the title and body.
-- **DUP-D14 — nit, worth yes.** The light/dark `shot()` wrapper at
+- **D14 — nit, worth yes.** The light/dark `shot()` wrapper at
   `ChristmasScreensScreenshotTest.kt:41-44`. Fix: core `captureLightDark`.
-- **DUP-D15 — nit, worth yes.** `@Config(sdk = [36])` sits in six test files here, the new
+- **D15 — nit, worth yes.** `@Config(sdk = [36])` sits in six test files here, the new
   `AdventViewModelTest` included. Fix: `robolectric.properties` written by the convention plugin.
-- **DUP-D16 — nit, worth low.** The WorkManager test clock at `ReminderSchedulerTest.kt:33-41`
+- **D16 — nit, worth low.** The WorkManager test clock at `ReminderSchedulerTest.kt:33-41`
   (`ReminderChainTest.kt:25`, `TestChristmasCountdownApplication.kt:11`). Fix: core/reminders test
   fixtures.
-- **DUP-D17 — nit, worth no.** The `scheduleNext`/`ensureNext` pair and the worker's try/finally at
+- **D17 — nit, worth no.** The `scheduleNext`/`ensureNext` pair and the worker's try/finally at
   `reminders/ReminderScheduler.kt:22,28` and `ReminderWorker.kt:32`.
-- **DUP-D23 and DUP-D24 — nit, worth no.** The app build file and `tools/generate_icon.py:51-60`.
+- **D23 and D24 — nit, worth no.** The app build file and `tools/generate_icon.py:51-60`.
 - Only this app uses `LilloScreenHeader` (`ui/advent/AdventScreen.kt:93`). That is a fact for the
   single-user list, not a move.
 

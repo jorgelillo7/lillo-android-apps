@@ -8,7 +8,7 @@ and the user's wheels, history and settings persist.
   `ClickSynth`), the persistence and screens in `apps/decision-wheel/app/`
 - **Verified by:** `apps/decision-wheel/domain/src/test/`,
   `apps/decision-wheel/app/src/test/` (the `WheelFlowTest` end-to-end flow, the
-  `WheelsViewModelTest`)
+  `WheelRotationTest`, the `WheelsViewModelTest`, the `StoredStateTest` and the screenshot tests)
 
 ---
 
@@ -59,8 +59,9 @@ aid; the cap and the window stop an old result from haunting an option forever.
 
 Neighbouring slices, including the last and the first, SHALL never share a colour, cycling
 a palette (`colorSlots` requires at least three colours). The number of boundaries crossed
-between two rotations SHALL drive a click per boundary, and the click sound SHALL be a
-short WAV.
+between two rotations SHALL drive the click: during a spin, a frame that crosses at least
+one boundary SHALL tick (a haptic tick, and the sound when sound is on), at most about 40 times a
+second. The click sound SHALL be a short WAV.
 
 #### Scenario: colours and click
 - **WHEN** 1 to 20 slices are coloured from a palette of six **THEN** no two neighbours match, the last and first included
@@ -80,7 +81,8 @@ overwriting an edited one or the user's own.
 - **WHEN** wheels c and b are starred in that order **THEN** the list is b, c, a, d, and unstarring b removes its star
 - **WHEN** d is a favourite and d, c, a were used most recently in that order **THEN** the shortcuts are d, c, a; with no history and no favourite there are none
 - **WHEN** presets are restored after one was deleted and another edited **THEN** the deleted one returns after the user's wheels and the edited one, with its new name and star, is kept
-- *Verifies:* `favouritesComeFirstKeepingTheUsersOrder`, `shortcutsAreFavouritesThenRecent`,
+- **WHEN** two favourites and two other recently used wheels are candidates **THEN** only three shortcuts are offered, the favourites first
+- *Verifies:* `favouritesComeFirstKeepingTheUsersOrder`, `shortcutsAreFavouritesThenRecent`, `shortcutsStopAtThree`,
   `restoringBringsBackOnlyDeletedPresets`,
   `restoringPresetsBringsBackOnlyTheMissingOnes`
 
@@ -96,12 +98,14 @@ SHALL drop its history and no one else's; accepting SHALL record the decision ne
 - **WHEN** a state with a wheel, a decision and the sound off is encoded and decoded **THEN** it is equal
 - **WHEN** 310 decisions are added **THEN** 300 remain and the last one added is first
 - **WHEN** a JSON saved without favourites is loaded **THEN** the wheel is not a favourite
+- **WHEN** the JSON the released app writes (wheels, a favourite, history, both settings off) is read through the app's store decoder **THEN** every field comes back as written
 - **WHEN** a new wheel is saved, then an existing one with the same id **THEN** the first is appended and the second replaces the original in its place
 - **WHEN** a wheel with decisions is deleted **THEN** only its decisions go
 - **WHEN** two results are accepted **THEN** the later is first; clearing a wheel's history empties it
 - **WHEN** avoid-repeats and sound are turned off and a wheel is starred **THEN** the stored state shows them and lists the starred wheel first
 - *Verifies:* `stateSurvivesAJsonRoundTrip`, `historyIsNewestFirstAndCapped`,
-  `stateSavedByVersion1StillLoads`, `savingAddsANewWheelAndReplacesAnExistingOne`,
+  `stateSavedByVersion1StillLoads`, `theStateTheReleasedAppWritesStillReads`,
+  `savingAddsANewWheelAndReplacesAnExistingOne`,
   `deletingAWheelDropsItsHistoryOnly`, `acceptingRecordsTheDecisionNewestFirst`,
   `settingsAndFavouritesAreSaved`
 
@@ -113,16 +117,21 @@ yet, the card SHALL offer a first spin on the first favourite, else the first wh
 SHALL show only while the list is unscrolled and leaves at least 240dp free under the wheels
 (more as the font grows),
 and never on short screens. Where the card does not show, the last decision SHALL be a compact
-line under the title instead; it SHALL never be said in both places.
+line under the title instead; it SHALL never be said in both places. When an option has been
+accepted more than once, the most picked option and its count SHALL be a line under the title.
 
 #### Scenario: the last result card
 - **WHEN** the history holds a decision for a deleted wheel and older ones **THEN** the last result is the newest decision whose wheel exists; with no history the first spin is offered on the favourite
 - **WHEN** the home has two wheels and decisions, or none, in either look **THEN** the card shows the last result, or the first-spin invitation
 - **WHEN** ten wheels fill the screen **THEN** no card shows and the last decision is a line under the title; at twice the font size the card shows only where it fits
 - **WHEN** the card shows **THEN** no line under the title repeats it
+- **WHEN** the home is shown on a phone turned sideways **THEN** no card shows and the last decision is a line under the title
+- **WHEN** one option was accepted twice **THEN** a line under the title names it as the most picked, with its count
 - **WHEN** a result was just accepted and the user goes back home and taps "Spin again" **THEN** that wheel opens
-- *Verifies:* `theHomeOffersTheLastResultElseAFirstSpinOnTheFavourite`, `homeFirstSpin`,
-  `homeFirstSpinLight`, `theLastResultNeedsRoom`, `theLastResultIsSaidOnce`, `homeLargestFont`, `spinAcceptAndCreateAWheel`
+- *Verifies:* `theHomeOffersTheLastResultElseAFirstSpinOnTheFavourite`, `homePortrait`,
+  `homePortraitLight`, `homeFirstSpin`, `homeFirstSpinLight`, `theLastResultNeedsRoom`,
+  `theLastResultIsSaidOnce`, `theLastResultNeverShowsOnShortScreens`,
+  `theMostPickedOptionIsALineUnderTheTitle`, `homeLargestFont`, `spinAcceptAndCreateAWheel`
 
 ### Requirement: Spinning, accepting and creating works end to end
 
@@ -132,3 +141,14 @@ A user SHALL be able to spin a wheel, accept the result and create a wheel in on
 - **WHEN** the user opens the eat-out preset, spins and accepts
 - **THEN** one decision is stored for that wheel with one of its options, and a new wheel "Smoke" with options One, Two and Three is created, saved with those options, and opens ready to spin
 - *Verifies:* `spinAcceptAndCreateAWheel`
+
+### Requirement: A spin survives the activity being recreated
+
+Turning the phone mid-spin SHALL NOT lose the spin: the wheel SHALL start again at the angle the
+spin was heading for and show the option under the pointer as the result. A finished spin SHALL
+keep its angle when the activity is recreated.
+
+#### Scenario: rotation
+- **WHEN** the activity is recreated 400 ms into a spin **THEN** the result card shows, and accepting it stores the option under the pointer
+- **WHEN** the activity is recreated after a spin has landed **THEN** the wheel's angle is unchanged
+- *Verifies:* `aSpinSurvivesTheActivityBeingRecreated`
