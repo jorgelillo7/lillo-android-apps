@@ -1,5 +1,5 @@
 ## The ball with its outline and a soft shadow under it, its ready ring, the aim line (dots that
-## grow with power, and the first bounce when aim help is on), a trail that grows with speed, dust
+## grow and warm from white through yellow to red with power, and the first bounce when aim help is on), a trail that grows with speed, dust
 ## puffs and confetti, and the friends' ghosts with their names.
 class_name MinigolfBallView
 extends Node3D
@@ -16,6 +16,7 @@ var colours: Dictionary
 var ball: MeshInstance3D
 var ring: MeshInstance3D
 var _dots: Array[MeshInstance3D] = []
+var _dot_material: StandardMaterial3D
 var _ghosts: Array = []
 var _time := 0.0
 var _squash := 0.0
@@ -93,6 +94,7 @@ func _init(palette: Dictionary, ball_colour: Color) -> void:
 	dm.albedo_color = colours.aim
 	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dot_mesh.material = dm
+	_dot_material = dm
 	for i in DOTS:
 		var dot := MeshInstance3D.new()
 		dot.mesh = dot_mesh
@@ -275,6 +277,7 @@ func show_aim(hole: MinigolfHole, from: Vector3, angle_deg: float, power: float,
 		path.append(bounce.at)
 		var rest := length - start.distance_to(bounce.at)
 		path.append(bounce.at + bounce.out * maxf(rest, 0.3))
+	_dot_material.albedo_color = power_colour(colours, power)
 	var total := 0.0
 	for i in path.size() - 1:
 		total += path[i].distance_to(path[i + 1])
@@ -287,6 +290,14 @@ func show_aim(hole: MinigolfHole, from: Vector3, angle_deg: float, power: float,
 		dot.position = Vector3(p.x, (from.y - MinigolfSim.RADIUS if is_nan(h) else h) + 0.06, p.y)
 		var s := (0.6 + power * 1.4) * (1.0 - 0.4 * float(i) / DOTS)
 		dot.scale = Vector3.ONE * s
+
+
+## The aim dots' colour for `power` (0..1): the palette's aim colour, then yellow, then red.
+static func power_colour(palette: Dictionary, power: float) -> Color:
+	var p := clampf(power, 0.0, 1.0)
+	if p < 0.5:
+		return (palette.aim as Color).lerp(palette.boost, p / 0.5)
+	return (palette.boost as Color).lerp(palette.flag, (p - 0.5) / 0.5)
 
 
 func hide_aim() -> void:

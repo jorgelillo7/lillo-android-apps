@@ -1,1 +1,3 @@
-Primera versión: la ronda del día contra tu grupo con fantasmas, 18 hoyos en 3 recorridos, paseo sin reloj y partidas por turnos.
+Molino y tiro más claros ⛳
+- El molino dibuja sus dos aspas en cruz: ya no chocas con una que no se veía
+- Los puntos de apuntar cambian de blanco a amarillo y a rojo según la fuerza del tiro

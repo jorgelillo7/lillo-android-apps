@@ -727,8 +727,14 @@ func _build_movers() -> void:
 			y = hole.lowest_level() * MinigolfHole.LEVEL
 		if m.kind == "windmill":
 			var length := float(m.get("length", 0.8)) * MinigolfHole.CELL * 2.0
-			KIT.box(st, Transform3D(Basis(), Vector3(0, 0.22, 0)), Vector3(length, 0.16, 0.18), colours.wall)
-			KIT.box(st, Transform3D(Basis(), Vector3(0, 0.32, 0)), Vector3(length * 0.9, 0.05, 0.2), stripe)
+			var count := int(m.get("blades", 2))
+			# One bar per blade, at the angles mover_segments gives them, so every bar the ball
+			# can hit is drawn.
+			for i in count:
+				var turn := Basis(Vector3.UP, -PI * float(i) / count)
+				var lift := 0.02 * i
+				KIT.box(st, Transform3D(turn, Vector3(0, 0.22 + lift, 0)), Vector3(length, 0.16, 0.18), colours.wall)
+				KIT.box(st, Transform3D(turn, Vector3(0, 0.32 + lift, 0)), Vector3(length * 0.9, 0.05, 0.2), stripe)
 			KIT.cylinder(st, Transform3D(Basis(), Vector3(0, 0.0, 0)), 0.16, 0.16, 0.42, 10, colours.white)
 		else:
 			var width := float(m.get("width", 0.4)) * MinigolfHole.CELL * 2.0
