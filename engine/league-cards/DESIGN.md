@@ -43,7 +43,8 @@ Each seat plays in its colour; the dark tone fills the buttons behind white text
 
 - On the penalty spot the shooter wears the home kit, except ManuPodcast, whose salmon reads as
   bare skin on the model and who plays in the away tone (`SKIN_LIKE_KITS` in `penalties.gd`). The
-  keeper wears the team's other tone (`_kit_colours` in `view/arena_view.gd`).
+  keeper wears a tone derived from the team's shirt colour, darkened when it is light and lightened
+  when it is dark (`_kit_colours` in `view/arena_view.gd`).
 - The pitch is a darker green (`2f7d3c` / `38893f`), so every home kit stands out on it.
 
 ## The players and the crowd

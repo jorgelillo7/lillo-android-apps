@@ -23,17 +23,17 @@ chart compares with the rival's.
   `test_a_rival_side_has_five_shooters_and_their_own_legend`,
   `test_side_stats_average_the_shooters_and_read_the_keeper`
 
-### Requirement: A trick does what its card says
+### Requirement: The tricks of four legends and El Gato do what their cards say
 
-A card's trick SHALL tip the kick the way its line on the card says (`pen_cards.gd` TRICKS),
+These tricks SHALL tip the kick the way their line on the card says (`pen_cards.gd` TRICKS),
 read by `game/shootout.gd`: todo o nada aims perfectly but sometimes sends it over; the gafe
-either trips the keeper or slips; the 9:47 audio holds the AI keeper in the centre; lo ve
+either trips the keeper (a shot on target goes in) or slips; the 9:47 audio holds the AI keeper in the centre; lo ve
 clarísimo reaches higher when the keeper's side is behind; the adivino senses the shot's side
 some of the time, never the wrong one.
 
 #### Scenario: tricks
 - **WHEN** rubenTodoONada shoots **THEN** the ball goes exactly where aimed, or about one time in five over the bar
-- **WHEN** lillogafe shoots **THEN** either the keeper trips and it goes in, or he slips and it goes over
+- **WHEN** lillogafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over
 - **WHEN** ManuPodcast shoots against the AI **THEN** the keeper stays in the centre far more often
 - **WHEN** Nostrajavi keeps and his side is behind **THEN** he saves shots he would not save level
 - **WHEN** El Gato keeps **THEN** the hint names the shot's side some of the time and never the other side

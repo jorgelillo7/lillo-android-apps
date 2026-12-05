@@ -12,10 +12,12 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
   out of a shootout or a pack except finishing it or killing the app. Fix: a `_notification` that
   steps back one screen (the home quits; a shootout asks before it is abandoned).
 - **B2 — should-fix (low), worth yes.** Each screen reads `_wide()` once, when it is built
-  (`penalties.gd:171`, `:263`, `:318`, `:368`, `:392`). Only the shootout's hand follows `resized`
-  (`:103`), and the orientation is sensor (`project.godot`, `orientation=6`). If the phone turns on the
-  home, picker, bracket, team or pack, the screen keeps the other orientation's layout until the
-  next screen is built. Not reproduced on a device. Fix: rebuild the current screen on `resized`.
+  (`penalties.gd:171`, `:263`, `:318`, `:368`, `:392`, `:945`), and the orientation is sensor
+  (`project.godot`, `orientation=6`). What does follow a turn: the 3D view re-frames on `resized`
+  (`view/arena_view.gd:107`, `_frame`, overridden in `view/penalty_view.gd:59`), and so does the
+  shootout's hand (`penalties.gd:103`, `_layout_hand` at `:649`). Only the HUD screens are stale: if
+  the phone turns on the home, picker, bracket, team, pack or result screen, the screen keeps the
+  other orientation's layout until the next screen is built. Not reproduced on a device. Fix: rebuild the current screen on `resized`.
 - **B3 — nit, worth yes.** The look spec promises that the two teams of a match look apart for every
   kind of colour vision. Its test (`tests/test_palette.gd:29`) checks `Palette.kits()`, which 3.0
   never calls. On the pitch, `penalties.gd:150` dresses the shooter in the home kit (ManuPodcast in
@@ -24,7 +26,8 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
   ManuPodcast's keeper 3.7, pabloChanchus against ManuPodcast 7.2, ManuPodcast against excelLucen
   7.7, ManuPodcast against LlorosFabio 9.7. They stand at opposite ends of the frame, so it rarely
   matters in play, but the test is green over code that is not drawn. Fix: test the pair actually
-  drawn, tune the keeper tone, and drop `Palette.kits()` (B9).
+  drawn, tune the keeper tone, and drop `Palette.kits()` (B9); and correct the comments at
+  `game/palette.gd:39-41` and `view/arena_view.gd:57`, which still describe the away switch.
 - **B4 — nit, worth low.** When a shootout is still level after `SUDDEN_MAX` sudden-death rounds,
   `over()` ends it with `winner() == -1` (`game/shootout.gd:90`). In two-player mode `_finish`
   (`penalties.gd:947-948`) then crowns player 2 with confetti; in the tournament the draw counts as
@@ -33,7 +36,8 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
 - **B5 — nit, worth low.** `penalties.gd:500-503` tags any pack card the player already owns "SUBE A
   NIVEL n", with n capped at 3. The tag shows even when the card is already at level 3, or boosted
   to 4 or 5 by training (`game/cup.gd:24`). Keeping it then says "ya estaba al máximo" and the pick is
-  wasted. `Cup.offer` does not leave out maxed cards (once in 2700 offers in a probe). Fix: tag it
+  wasted. A card boosted to level 4 or 5 is also drawn as "Nv3" (`mini(level + 1, MAX_LEVEL)`),
+  lower than it is. `Cup.offer` does not leave out maxed cards (once in 2700 offers in a probe). Fix: tag it
   "AL MÁXIMO", or leave maxed cards out of the pack.
 - **B6 — nit, worth low.** "Cambiar mánager" during a tournament changes `p.seat` but not `run.seat`
   (`penalties.gd:201`). The home then says "Juegas con X" (`:208`) while CONTINUAR TORNEO plays as
@@ -46,7 +50,7 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
   switch in `LilloSettings` that nothing toggles. 2.0.1 had a sound switch on the home and 2.0.2
   showed the version (`release-notes.md`). Summandos and minigolf use the core `LilloAbout`. Fix: a
   small row on the home with sound and About (`LilloAbout`, crediting Kenney and Quaternius).
-- **B9 — nit, worth yes.** Dead 2.x code is still in the tree; README now says so. Fix: delete it,
+- **B9 — nit, worth yes.** Dead 2.x code is still in the tree, as the README says. Fix: delete it,
   with the tests that cover only it.
   - `game/catalog.gd`: all but `MANAGERS`, `GUEST` and `GUEST_INFO`, read by `pen_progress.gd:73`
     and `tests/test_palette.gd:17`. The only other reads are the type constants (`C.DEF` and the
@@ -55,10 +59,11 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
     `replay` (:772) and `portrait` (:1022), and what only they reach: `_row_x`, `_drop_in`, `_unit`,
     `_figure`, `_type_tag`, `_crown`, `_head_top`, `cheer`, `_damage_number`, `_shake`,
     `_slow_motion`, `_rally`, `_ability_text`, `_team_share`, `_set_bar`, `_hit`, `_shoot`, `_fall`,
-    `_get_up`, `UI_SHORT`, `squad_root`, `nodes` and `shares`, and the `momentum` and `callout`
+    `_get_up`, `UI_SHORT`, `nodes` and `shares`, and `squad_root`, which `_ready` creates (:115) and
+    only they fill, and the `momentum` and `callout`
     signals.
-  - Keep `_kit` (:617), `_kit_colours` (:626) and `_play` (:738): `view/penalty_view.gd` and
-    `penalties.gd` use them, and they sit inside the same line range.
+  - Keep `_kit` (:617), `_kit_colours` (:626) and `_play` (:738): `view/penalty_view.gd`, which
+    extends this file, uses them, and so does the crowd (:425); they sit inside the same line range.
   - `Palette.TYPE`, `kits()` and `star_cap()`, with their tests
     `test_type_colours_stay_apart_for_everyone`, `test_a_stars_cap_stands_out_on_every_kit` and
     `test_both_teams_of_any_duel_look_apart_for_everyone`.
@@ -72,11 +77,12 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
     nothing in the game loads them. `badge-*.png` goes too once `badge()` goes, but
     `tools/art/ui_art.py:110` uses `badge-fwd.png` as the style reference for the stat icons, so
     move that one into `tools/art/` first.
-- **B10 — nit, worth low.** Card faces draw reading text under the documented floor of 21 units
-  (`view/ui.gd:15-16`). `_card_face` uses 15-17 (`penalties.gd:1008`, `:1017`, `:1019`),
-  `_hand_card` 14-16 (`:1055`, `:1060`), and `_option_face` 16 (`:493`, `:496`). DESIGN's type
-  table lists none of these sizes. OPERATIONS asks for a look at the cards at full size before each
-  upload. Fix: either raise them or add a "card faces" row to the table as a deliberate exception.
+- **B10 — nit, worth low.** Card faces draw reading text under the floor of 21 units stated in
+  `view/ui.gd:14-16` and DESIGN's type table: Fredoka 15-17 in `_card_face` (`penalties.gd:1008`,
+  `:1017`, `:1019`), 16 in `_hand_card` (`:1060`) and `_option_face` (`:493`, `:496`); the hand
+  card's name drops to 14 in the title face (`:1055`), under the table's smallest title, 20.
+  OPERATIONS asks for a look at the cards at full size before each upload. Fix: either raise them or
+  add a "card faces" row to the table as a deliberate exception.
 
 ## Reuse / moves
 
@@ -113,9 +119,9 @@ App-specific, not in crosscut:
 
 ## Specs and tests
 
-Already corrected: the cards spec gains "A trick does what its card says", with five new tests in
+The cards spec has "The tricks of four legends and El Gato do what their cards say", with five tests in
 `tests/test_penalties.gd`. They cover todo o nada, the gafe, the audio, lo ve clarísimo and the
-adivino; before, no trick but the reglamento and info had a scenario.
+adivino; no other trick but the reglamento and info has a scenario.
 
 For phase 2:
 
@@ -142,18 +148,6 @@ For phase 2:
   that a run started after a champion has only the youth team and the legend.
 
 ## Docs left
-
-Already corrected:
-- **README:** the 2.x code is not all in git history; `game/catalog.gd` and half of
-  `view/arena_view.gd` are still in the tree.
-- **DESIGN:**
-  - The rival no longer switches to an away kit through `Palette.kits()`. What is drawn is the home
-    kit, ManuPodcast in the away tone, and the keeper in the other tone.
-  - The dark tone's use is now stated: the fill behind white text.
-  - The kick clip is keyed in `tools/blender/clips.py`, not in `view/models.gd`.
-  - The quiet buttons are not one tone: the pairs use `UI.PANEL` lightened, the lone back and out
-    buttons `Palette.SECONDARY`, and the team screen's VOLVER the brand orange.
-- **OPERATIONS:** the store capture also writes `store/raw-tablet/`.
 
 Left: DESIGN's type table, see B10. Checked and true:
 - **README:** 24 cards in four rarities, 7 legends, the pack of three, and the layout.
@@ -198,7 +192,7 @@ Hand-written that a factory should provide:
 
 ## Probes
 
-Run once as a throwaway GUT test in the worktree, not committed:
+Each was a throwaway GUT test, not committed:
 
 - **B3.** For every ordered pair of seats, the shooter's shirt (`penalties.gd` `_kit`) was compared
   with the keeper's (`_kit_colours(_kit(b), true)[0]`) by `LilloColours.worst_difference`. Pairs
