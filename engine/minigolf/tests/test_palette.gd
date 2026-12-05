@@ -32,3 +32,11 @@ func test_rails_stand_out_from_the_grass_round_the_track() -> void:
 				"rail against %s in %s" % [ground, look])
 			assert_gt(LilloColours.worst_difference(c.rail_side, c[ground]), MinigolfPalette.MIN_DIFFERENCE,
 				"rail side against %s in %s" % [ground, look])
+
+
+func test_the_aim_dots_warm_from_white_to_yellow_to_red_with_power() -> void:
+	for name in ["day", "dusk"]:
+		var palette := MinigolfPalette.named(name)
+		assert_true(MinigolfBallView.power_colour(palette, 0.0).is_equal_approx(palette.aim), name)
+		assert_true(MinigolfBallView.power_colour(palette, 0.5).is_equal_approx(palette.boost), name)
+		assert_true(MinigolfBallView.power_colour(palette, 1.0).is_equal_approx(palette.flag), name)

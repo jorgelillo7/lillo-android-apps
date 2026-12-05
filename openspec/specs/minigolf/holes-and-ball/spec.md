@@ -55,15 +55,16 @@ The cup SHALL be a rule, not a pit: a ball passing within its radius slower than
 speed drops in; a faster one lips out with a small deflection. A ball that leaves the island
 SHALL return to where it was last shot from, with 2 seconds (120 ticks) added to the clock and
 no stroke limit. Movers SHALL stand where their data puts them at each tick since "go", the same
-for everybody.
+for everybody, and every blade the ball can hit SHALL be drawn.
 
 #### Scenario: cup, falling off and movers
 - **WHEN** a ball reaches the cup slowly **THEN** it drops; **WHEN** it arrives at full power **THEN** it lips out
 - **WHEN** a ball rolls off an open edge **THEN** it is back at its last shot and the clock is 120 ticks ahead of the ticks played
 - **WHEN** a windmill and a gate are asked where they are at given ticks **THEN** a quarter period turns the blade a quarter and half a period carries the gate across
+- **WHEN** a windmill with two blades is drawn **THEN** the drawing reaches as far across as along, a cross like the bars the ball bounces off
 - *Verifies:* `test_the_cup_takes_a_slow_ball_and_a_fast_one_lips_out`,
   `test_off_the_island_the_ball_returns_to_its_last_shot_with_two_seconds_more`,
-  `test_movers_stand_where_the_data_says_at_each_tick`
+  `test_movers_stand_where_the_data_says_at_each_tick`, `test_a_windmill_draws_every_blade_the_ball_can_hit`
 
 ### Requirement: Every hole can be finished within gold
 
@@ -82,15 +83,18 @@ against a last-bit difference between two CPUs; CI replays them on Linux x86 as 
 
 A drag from anywhere SHALL aim opposite to itself; its length SHALL set the power, the first half
 of the drag giving a third of it; a drag ending near its start SHALL cancel; the phone SHALL
-tick at one third, two thirds and full.
+tick at one third, two thirds and full. The aim dots SHALL show the power by colour too: the
+look's aim colour when soft, yellow at half, red at full.
 
 #### Scenario: the gesture as a model
 - **WHEN** the finger drags down **THEN** the shot goes up the screen
 - **WHEN** half the full drag is pulled **THEN** the power is a third
 - **WHEN** the finger comes back within the cancel zone **THEN** no shot is made
 - **WHEN** the drag grows **THEN** the steps reach 1, 2 and 3 at a third, two thirds and full
+- **WHEN** the power is none, half and full **THEN** the dots are the aim colour, yellow and red
 - *Verifies:* `test_the_shot_goes_opposite_to_the_drag`, `test_the_first_half_of_the_drag_gives_a_third_of_the_power`,
-  `test_dragging_back_to_the_start_cancels`, `test_the_phone_ticks_at_a_third_two_thirds_and_full`
+  `test_dragging_back_to_the_start_cancels`, `test_the_phone_ticks_at_a_third_two_thirds_and_full`,
+  `test_the_aim_dots_warm_from_white_to_yellow_to_red_with_power`
 
 ### Requirement: The chase camera
 

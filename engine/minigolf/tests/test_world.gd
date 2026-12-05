@@ -28,3 +28,22 @@ func test_the_overview_never_cuts_a_cable_car_at_the_frame_edge() -> void:
 						inside += 1
 				gut.p("%s %s: %d of %d points in frame" % [hole.id, size, inside, outline.size()])
 				assert_true(inside == 0 or inside == outline.size(), "%s at %s" % [hole.id, size])
+
+
+func test_a_windmill_draws_every_blade_the_ball_can_hit() -> void:
+	for course in MinigolfCourses.COURSES.size():
+		for n in MinigolfCourses.hole_count(course):
+			var hole := MinigolfCourses.hole(course, n + 1)
+			for m in hole.movers:
+				if m.kind != "windmill":
+					continue
+				var world := MinigolfWorld.new(MinigolfPalette.named("day"))
+				add_child_autofree(world)
+				world.build(hole)
+				var node: MeshInstance3D = world._movers.filter(func(pair): return pair[0] == m)[0][1]
+				var box := node.mesh.get_aabb()
+				var reach: float = float(m.length) * MinigolfHole.CELL * 2.0
+				# Two blades cross: the drawing reaches as far along z as along x.
+				var want_z: float = reach if int(m.get("blades", 2)) > 1 else 0.2
+				assert_almost_eq(box.size.x, reach, 0.05, hole.id)
+				assert_true(box.size.z >= want_z - 0.05, "%s: %.2f across" % [hole.id, box.size.z])

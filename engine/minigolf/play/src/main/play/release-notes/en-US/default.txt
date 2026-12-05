@@ -1,1 +1,3 @@
-First version: the daily round against your group with ghosts, 18 holes in 3 courses, a no-clock stroll and pass and play.
+Clearer windmill and shots ⛳
+- The windmill shows both its crossed sails: no more bumping into one you could not see
+- The aim dots turn from white to yellow to red as the shot gets stronger
