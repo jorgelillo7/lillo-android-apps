@@ -3,7 +3,12 @@
 ## Options after `--`: `--hole=<id>` plays a hole, `--autoplay` plays its reference shots,
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
 ## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
-## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
+## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`
+## (`--no-name` with no name yet), `--hole-result`, `--round-result`, `--round-intro` (today's round's card),
+## `--twist=<name>` forces today's twist (with `--hole=`, that hole alone as today's round on it),
+## `--locker`, `--unlocked` (a "New!" card over the menu), `--menu` (the menu even on a first launch),
+## `--challenge`, `--challenge-play` and `--challenge-result` (`--lost` for a lost one) with a demo
+## friend's challenge,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
 ## (`--aim-pull=<0..1>` how far the camera pulls out for it, the game's own pull by default),
 ## `--ball=<x>,<z>` and `--ball-from=<x>,<z>` place the resting ball (`_place_ball`),
