@@ -143,6 +143,17 @@ static func by_id(id: String) -> MinigolfHole:
 	return null
 
 
+## The hole `id` flipped left to right (MinigolfHole.mirror_data), built once; null for no such hole.
+static func mirrored(id: String) -> MinigolfHole:
+	var key := "mirrored-" + id
+	if not _cache.has(key):
+		var base := by_id(id)
+		if base == null:
+			return null
+		_cache[key] = MinigolfHole.from_data(MinigolfHole.mirror_data(base.data))
+	return _cache[key]
+
+
 static func all_holes() -> Array:
 	var out := []
 	for c in COURSES.size():

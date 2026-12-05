@@ -159,6 +159,19 @@ func test_a_version_2_code_carries_kind_twist_and_cosmetics() -> void:
 	assert_eq(back.holes.size(), 3)
 
 
+func test_a_ghost_that_flies_off_the_island_still_decodes() -> void:
+	var run := _run()
+	var hole := MinigolfCourses.by_id(run.holes[0].hole)
+	var flight := MinigolfGhost.new()
+	var start := hole.to_world(hole.tee)
+	for i in 12:
+		flight.record(start + Vector3(i * 1.4, -i * 0.25, 0))
+	run.holes[0].ghost = flight
+	run.holes[0].ticks = 600
+	assert_false(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS).is_empty(),
+		"a ball shot off the edge flies some metres before it falls")
+
+
 func test_a_version_1_code_still_decodes() -> void:
 	var run := _run()
 	var back := MinigolfShareCode.decode(_encode_v1(run), AVATARS, BALLS)

@@ -40,12 +40,15 @@ var medals: Array = []
 var solution: Array = []
 var hint := ""
 var walls: Array = []
+## The data the hole was built from.
+var data := {}
 var _near := {}
 
 
 ## The hole described by `data`, its walls built.
 static func from_data(data: Dictionary) -> MinigolfHole:
 	var hole := MinigolfHole.new()
+	hole.data = data
 	hole.id = data.get("id", "")
 	hole.course = data.get("course", 0)
 	hole.number = data.get("number", 1)
@@ -72,6 +75,52 @@ static func from_data(data: Dictionary) -> MinigolfHole:
 	hole.solution = data.get("solution", [])
 	hole._build_walls()
 	return hole
+
+
+## `source` flipped left to right: every row read backwards, east and west swapped on ramps,
+## boosts and open edges, every point's x taken from the far side, a windmill turning the other
+## way and the reference run's angles mirrored. The id stays: a ghost recorded on the mirrored
+## hole stays inside the same bounds.
+static func mirror_data(source: Dictionary) -> Dictionary:
+	var out := source.duplicate(true)
+	var lines: Array = source.get("rows", [])
+	var width := 0
+	for line in lines:
+		width = maxi(width, String(line).split(" ", false).size())
+	var flip_kind := {"E": "W", "W": "E", ">": "<", "<": ">"}
+	var rows := []
+	for line in lines:
+		var tokens := Array(String(line).split(" ", false))
+		while tokens.size() < width:
+			tokens.append("..")
+		tokens.reverse()
+		rows.append(" ".join(PackedStringArray(tokens.map(func(t: String) -> String:
+			return t[0] + flip_kind.get(t[1], t[1]) if t.length() == 2 else t))))
+	out.rows = rows
+	var flip_dir := {"E": "W", "W": "E", "N": "N", "S": "S"}
+	out.open = source.get("open", []).map(func(edge: String) -> String:
+		var parts := edge.split(",")
+		return "%d,%s,%s" % [width - 1 - int(parts[0]), parts[1], flip_dir[parts[2]]])
+	for key in ["tee", "cup"]:
+		if source.has(key):
+			out[key] = [width - float(source[key][0]), source[key][1]]
+	out.walls = source.get("walls", []).map(func(w: Array) -> Array:
+		return [width - float(w[0]), w[1], width - float(w[2]), w[3]])
+	out.bumpers = source.get("bumpers", []).map(func(b: Array) -> Array: return [width - float(b[0]), b[1], b[2]])
+	out.props = source.get("props", []).map(func(p: Array) -> Array: return [p[0], width - float(p[1]), p[2]])
+	out.movers = source.get("movers", []).map(func(m: Dictionary) -> Dictionary:
+		var flipped := m.duplicate(true)
+		flipped.at = [width - float(m.at[0]), m.at[1]]
+		if m.has("to"):
+			flipped.to = [width - float(m.to[0]), m.to[1]]
+		if m.kind == "windmill":
+			flipped.turn = -float(m.get("turn", 1.0))
+		return flipped)
+	out.solution = source.get("solution", []).map(func(shot: Array) -> Array:
+		var flipped := shot.duplicate()
+		flipped[0] = fposmod(180.0 - float(shot[0]), 360.0)
+		return flipped)
+	return out
 
 
 ## {level, surface, ramp, boost} for a two-character token, or {} for "..".

@@ -84,10 +84,10 @@ static func decode(bytes: PackedByteArray, offset := 0) -> Dictionary:
 	return {"ghost": ghost, "next": at}
 
 
-## True when every sample lies within `area` (x, z in metres) grown by a metre, and between
-## `low` and `high` in height.
-func inside(area: Rect2, low: float, high: float) -> bool:
-	var grown := area.grow(1.0)
+## True when every sample lies within `area` (x, z in metres) grown by `margin` metres, and
+## between `low` and `high` in height.
+func inside(area: Rect2, low: float, high: float, margin := 1.0) -> bool:
+	var grown := area.grow(margin)
 	for p in points:
 		if not grown.has_point(Vector2(p.x, p.z)) or p.y < low or p.y > high:
 			return false

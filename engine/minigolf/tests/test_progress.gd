@@ -56,7 +56,7 @@ func test_a_friends_code_joins_the_table_and_the_standings() -> void:
 	var rows := MinigolfProgress.standings(DAY, PATH)
 	assert_eq(rows.size(), 2)
 	assert_eq(rows[0].name, "F7", "fastest first")
-	assert_eq(MinigolfProgress.ghosts(DAY, MinigolfDaily.round_of(DAY)[1], 12, 6, PATH).size(), 2)
+	assert_eq(MinigolfProgress.ghosts(DAY, MinigolfDaily.round_of(DAY)[1], PATH).size(), 2)
 
 
 func test_a_received_code_never_replaces_the_players_own_results() -> void:
