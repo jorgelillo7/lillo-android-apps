@@ -74,16 +74,17 @@ keep the whole two-sided bracket, fitted, with zoom.
 
 #### Scenario: round by round
 - **WHEN** a four-player knockout is created, its first round played, then the final **THEN** the round to show is 1, then 2, and stays 2; a league without a knockout has none
-- **WHEN** an eight-player knockout with two results is shown on a phone upright, in both looks **THEN** it opens on the quarterfinals, one card per match
+- **WHEN** an eight-player knockout with two results is shown on a phone upright, in both looks **THEN** it opens on the quarterfinals, one card per match; once the quarterfinals are complete it opens on the semifinals
 - **WHEN** the same knockout is shown in landscape **THEN** the whole bracket shows, fitted
 - *Verifies:* `theRoundToShowIsTheOneBeingPlayed`, `bracketRoundByRound`, `bracketRoundByRoundLight`,
   `bracketFittedInLandscape`, `aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed`,
+  `aPhoneUprightOpensTheBracketOnTheNextRoundOnceOneIsComplete`,
   `landscapeShowsTheWholeBracketFitted`
 
 ### Requirement: Tablets in landscape show the matches beside the bracket
 
 A wide window (a tablet in landscape) SHALL show the match list in a pane of its own with the
-bracket or the standings beside it; a tablet held upright SHALL use the phone layout, one tab at
+bracket beside it (for a knockout); a tablet held upright SHALL use the phone layout, one tab at
 a time.
 
 #### Scenario: two panes
@@ -96,8 +97,8 @@ a time.
 
 A new tournament SHALL take its players from a typed or pasted list split at commas and
 semicolons, SHALL refuse a name already in (ignoring case and surrounding spaces) with a
-message, and SHALL store its name, game and player names trimmed. A Swiss SHALL play between 1
-and n − 1 rounds (n for an odd field), and a top cut SHALL be dropped unless it is smaller than the
+message, and SHALL store its name, game and player names trimmed. A Swiss SHALL play at most
+n − 1 rounds (n for an odd field), and a top cut SHALL be dropped unless it is smaller than the
 field.
 
 #### Scenario: players and settings

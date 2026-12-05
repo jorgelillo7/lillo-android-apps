@@ -1,7 +1,7 @@
 # Capability: swiss
 
 Swiss rounds: everyone plays every round against a similarly ranked opponent, with no
-rematches, one bye per player, organised-play points and tie-breakers, and an optional
+rematches over the recommended rounds, one bye per player, organised-play points and tie-breakers, and an optional
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
@@ -12,8 +12,7 @@ knockout of the best.
 ### Requirement: Rounds pair by ranking without rematches, one bye each
 
 The recommended number of rounds (`Swiss.recommendedRounds`) SHALL be enough for one
-undefeated player: 1 for 2 players, 2 for 4, 3 for 6 and 8, 4 for 11, 5 for 32. Pairing
-SHALL never repeat a match, and with an odd number of players every round SHALL give one
+undefeated player: 1 for 2 players, 2 for 4, 3 for 6 and 8, 4 for 11, 5 for 32. Over the recommended rounds, pairing SHALL never repeat a match, and with an odd number of players every round SHALL give one
 player a bye, never the same player twice; with an even number there SHALL be none. A
 bye SHALL count as a win (`Standings.WIN` points). A paired round with no result yet
 SHALL be re-pairable, and once a result is in it SHALL NOT.

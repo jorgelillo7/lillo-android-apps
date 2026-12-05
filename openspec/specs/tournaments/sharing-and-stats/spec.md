@@ -32,7 +32,7 @@ share sheet SHALL say the tournament is too big for a link and offer only the im
   `linkAndBareCode`, `garbageIsNull`, `onlyATournamentTheOtherPhoneAcceptsCanBeSent`,
   `shareTooBigPortrait`, `shareTooBigLandscape`, `aSendableTournamentOffersItsLinkAndQr`
 
-### Requirement: A link holds only what the app could have made
+### Requirement: A link is checked before it is stored
 
 A decoded link is untrusted input and is stored and drawn as is, so it SHALL be refused unless
 every match names players of the tournament, the players are at most 64 with distinct ids, the
@@ -99,9 +99,8 @@ doubled.
 ### Requirement: The library keeps reading and lists what matters first
 
 The library stored by a released version SHALL keep reading after any change to the model. The
-home SHALL list tournaments in progress first, then the most recent day, then the highest
-revision. Names and games used before SHALL be offered most used first (matched ignoring case,
-spelled as in the latest tournament), with blank games left out.
+home SHALL list tournaments in progress first, then the most recent day. Names and games used before SHALL be offered most used first (matched ignoring case,
+spelled as in the last tournament stored), with blank games left out.
 
 #### Scenario: the stored library
 - **WHEN** the JSON a released version wrote, with a played knockout and a Swiss with a draw and a top 2, is read **THEN** names, game, format, best-of, scores, comment, draw and cut come back

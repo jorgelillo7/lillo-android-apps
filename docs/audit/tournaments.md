@@ -6,7 +6,7 @@ Each entry: where, the failing scenario, severity (blocker / should-fix / nit), 
 
 ## Bugs
 
-No blocker. Five should-fix: a crash on a double tap (B1), rematches in a full round robin (B2),
+No blocker. Five should-fix: a crash on a double tap (B1), rematches when a Swiss runs more rounds than recommended (B2),
 a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the tournament screen
 (B4), and a link's results dropped when both phones made one change each (B5). The rest are small.
 
@@ -17,19 +17,22 @@ a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the 
   `check(canPairNextRound(t))` throws inside `JsonStore.update` in `viewModelScope`, which nothing
   catches: the app crashes. A throwaway ViewModel test with two `change { pairNextRound(it) }`
   calls in a row got `IllegalStateException: round not finished` uncaught on a dispatcher thread,
-  which on a phone kills the process. `LilloBigButton` does not debounce; `TournamentsApp.kt:90` already
+  which on a phone kills the process. The probe queued both changes directly; that a real double
+  tap lands inside one store write is likely but not measured. `LilloBigButton` does not debounce; `TournamentsApp.kt:90` already
   guards the same race for Start. should-fix; worth yes. Fix: make both changes no-ops when they
   are no longer allowed (`if (canPairNextRound(it)) pairNextRound(it) else it`), and the same for
   `startTopCut`, `unpairLastRound` and `draw`.
 - **B2** `domain/.../Swiss.kt:97-104` with `app/.../ui/setup/NewTournamentScreen.kt:244`. Setup lets
-  a Swiss run up to n − 1 rounds, the natural "everyone plays everyone" for a small group. The bye
-  is fixed before pairing, and when the backtracking finds no pairing without a rematch it falls
-  back to `pool.chunked(2)` with no word. With 6 players and 5 rounds (random 2–0 results), 44 of
-  300 seeds repeat a match in round 4 (seed 10: P2 against P4 again). At the recommended rounds no
-  rematch showed in 300 seeds for 3 to 16 players, with or without draws. The spec says pairing
-  SHALL never repeat a match. should-fix; worth yes. Fix: when the rounds reach n − 1 (n for an odd
-  field), pair by the circle method from round 1; otherwise search the bye together with the
-  pairing, and say so when a rematch cannot be avoided. The backtracking also blows up on big
+  a Swiss run up to n − 1 rounds. The bye is fixed before pairing, each round is paired greedily,
+  and when no pairing without a rematch remains it falls back to `pool.chunked(2)` with no word.
+  With random 2–0 results, 6 players repeat a match in 44–48 of 300 seeds from round 4, so already
+  with 4 rounds (3 recommended). 7 to 12 players do the same from about n − 2 rounds (21 to 54 of
+  300 seeds). At the recommended rounds no rematch showed in 300 seeds for 3 to 16 players, with or
+  without draws. The spec promises no rematch only over the recommended rounds; setup offers more.
+  should-fix; worth yes. Fix: when the rounds exceed the recommended count, pair so that later
+  rounds can still avoid rematches (circle method for small fields, or a search that keeps a
+  rematch-free completion), choosing the bye in that search; say so when a rematch cannot be
+  avoided. The backtracking also blows up on big
   fields with many rounds: at 64 players and 63 rounds (random results, 3 seeds), pairing rounds
   23 to 27 took from 0.2 to 17 s each on a desktop JVM, and each run then stalled past 20 s on
   round 25, 27 or 28. It runs inside the store update, so that save never lands and every later
@@ -63,15 +66,10 @@ a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the 
   ask-before-replacing dialog exists for this case but only opens on a higher revision
   (`replacedBy`, `Library.kt:40`). should-fix; worth yes. Fix: treat an equal revision with
   different content as divergent and offer the Replace dialog.
-- **B6** `app/src/main/AndroidManifest.xml:33`. The App Link filter is `pathPrefix="/t"`, with no
-  trailing slash. Today the site's only root path starting with "t" is `/t/`, and the app and the
-  site's "open in the app" button (`/t/?d=`) both use `/t/`, so nothing clashes yet. A future
-  `/terms/` or `/tools/` page would open this app and toast "That isn't a tournament link (or it
-  got cut off)" (`import_invalid`). A bare `/t/` (no code) already does: `sharedText()` passes the
-  URL and `codeFromLink` returns null. nit; worth yes (one line). Fix: `pathPrefix="/t/"`. The reverse clash
-  hits this app too: whos-lying's `/p` filter matches `/privacy/tournaments/`, the About sheet's
-  privacy link (`HomeScreen.kt:280`), on a phone with whos-lying installed. That one is whos-lying's
-  fix (see its audit).
+- **B6** `app/src/main/AndroidManifest.xml:33`. A bare `https://jorgelillo7.github.io/t/` (no code)
+  opens the app and toasts "That isn't a tournament link (or it got cut off)" (`import_invalid`):
+  `sharedText()` passes the URL and `codeFromLink` returns null. Nobody shares a bare `/t/`. nit;
+  worth no.
 - **B7** `app/.../ui/setup/NewTournamentScreen.kt:114,240-245,262` against `domain/.../Tournaments.kt:30-31`.
   Setup and `create` disagree once players are removed. Rounds set by hand stay on screen
   (5 shown, 3 created, after going from 8 players to 4). A top cut that no longer fits stays
@@ -103,20 +101,18 @@ From `docs/audit/crosscut.md`:
 - **D12** `action_cancel` (`strings.xml:18`, +es), used at `NewTournamentScreen.kt:386`,
   `HomeScreen.kt:264` and `TournamentScreen.kt:241`, repeats core `lillo_cancel`. nit; worth yes.
 - **D13** `TournamentFlowTest.kt:40-43` `tap(tag)`. nit; worth yes with the core helper.
-- **D14** `TournamentScreensScreenshotTest.kt:65-68` `shot(name, dark)`. nit; worth yes with core
+- **D14** `TournamentScreensScreenshotTest.kt:66-69` `shot(name, dark)`. nit; worth yes with core
   `captureLightDark`.
 - **D15** `@Config(sdk = [36])` in `TournamentFlowTest.kt:35`, `ResultSheetTest.kt:23`,
-  `TournamentScreensScreenshotTest.kt:34` (and the new `NewTournamentScreenTest`). nit; worth yes
+  `TournamentScreensScreenshotTest.kt:35` (and the new `NewTournamentScreenTest`). nit; worth yes
   with the convention plugin.
-- **D23** `app/build.gradle.kts:32` declares `androidx.dataStore.preferences`, which the app never
-  touches (`JsonStore` in core/platform holds it). nit; worth yes for that line.
 - **D24** `tools/generate_icon.py` `main()`. nit; worth no.
 
-From the cross-cutting duplicates list, not carried into `crosscut.md`:
+Duplicates seen across apps, not listed in `crosscut.md`:
 
-- **D18** `MainActivity.kt:25,31-39` link intake (`savedInstanceState == null`, `onNewIntent`,
+- **Link intake** `MainActivity.kt:25,31-39` (`savedInstanceState == null`, `onNewIntent`,
   `sharedText()`), the same lines as slipper's. nit; worth no (six lines on core `sharedText()`).
-- **D19** `domain/.../Share.kt:15-67` wraps core `ShareLink` with its own `isWellFormed` and
+- **Share-link wrapper** `domain/.../Share.kt:15-67` wraps core `ShareLink` with its own `isWellFormed` and
   `sendableLink`, like whos-lying's and slipper's. nit; worth no (each validates its own model). A
   shared `ShareLink(serializer, path, isValid)` would make B4's kind of check harder to forget.
 - `ui/Common.kt:25` `today()` against core `LilloToday` (left unverified by the cross-cutting
@@ -138,10 +134,12 @@ Missed by the cross-cutting audit:
   nit; worth low.
 - **R4** `ui/setup/NewTournamentScreen.kt:342-366` `Segmented`, a single-choice row with tags per
   option; core's About sheet builds its own appearance row the same way. nit; worth low.
+- **R5** `app/build.gradle.kts:32` declares `androidx.dataStore.preferences`, which the app never
+  imports (core `platform` exposes it with `api`). nit; worth yes (one line).
 
 ## Specs and tests
 
-Corrected in this PR (`openspec/specs/tournaments/`):
+Already corrected (`openspec/specs/tournaments/`):
 
 - `sharing-and-stats`: the requirement said a link for any played tournament is under 1,000
   characters. `smallEnoughForAQrCode` proves it for 16 players; a played 64-player knockout is
@@ -156,12 +154,14 @@ Corrected in this PR (`openspec/specs/tournaments/`):
   two new tests below).
 - `bracket`: the requirement "A knockout can be played from creation to champion" had no statement;
   it now has one.
-- `swiss`: the no-rematch scenario now says it runs at the recommended rounds, which is all
-  `noRematchesAndOneByeEach` covers. The requirement keeps "never" (B2).
+- `swiss`: the no-rematch requirement and scenario now say "over the recommended rounds", which is
+  all `noRematchesAndOneByeEach` covers (B2).
 - New tests that pin behaviour already shipped:
-  - `aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed` and `landscapeShowsTheWholeBracketFitted`:
+  - `aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed`,
+    `aPhoneUprightOpensTheBracketOnTheNextRoundOnceOneIsComplete` and `landscapeShowsTheWholeBracketFitted`:
     `bracketRoundByRound` and `bracketFittedInLandscape` only record images. These two check the
-    tags: round 1 selected with its four cards upright, the fitted bracket in landscape.
+    tags: upright, round 1 selected with its four cards while it is played, round 2 with its two
+    once round 1 is complete; the fitted bracket in landscape.
   - `aTabletInLandscapeShowsTheMatchesBesideTheBracket` and `aTabletUprightShowsOneTabAtATime`.
   - `aPastedListAddsEveryoneOnceAndStartCreatesTheTournament`: a pasted list adds everyone, and a
     repeated name (any case) is refused with a message.
@@ -171,8 +171,9 @@ Corrected in this PR (`openspec/specs/tournaments/`):
 
 For phase 2:
 
-- **S1** B2's fix needs a test at n − 1 rounds (and n for an odd field); `noRematchesAndOneByeEach`
-  only runs the recommended count. should-fix; worth yes.
+- **S1** B2's fix needs a test over every round count from the recommended one to n − 1 (n for an
+  odd field), at least 6 players with 4 rounds; `noRematchesAndOneByeEach` only runs the
+  recommended count. should-fix; worth yes.
 - **S2** B1, B3, B4 and B5 each need a test with their fix: a double `pairNextRound` change
   through the ViewModel, a Swiss edit after the cut, links with a round past the bracket or a
   duplicate match, and an equal-revision import that differs.
@@ -188,7 +189,7 @@ For phase 2:
 
 ## Docs left
 
-Corrected in this PR: `README.md` (how the bracket reads on a phone and where zoom is, "newest copy
+Already corrected: `README.md` (how the bracket reads on a phone and where zoom is, "newest copy
 wins" now asks first, the architecture row names core's `JsonStore`, `LilloQrCode` and sharing),
 `OPERATIONS.md` (app test commands, the minSdk reason, the tablet captures, missing and wrong test
 tags), `DESIGN.md` (zoom buttons only where the window is not short), the header of
@@ -201,6 +202,8 @@ Left as is:
   "Amplíalo con los dedos o gira el móvil"): since 1.4 a phone upright shows one round at a time
   and pinching works only once turned. Shipped copy; change it with the next release's listing.
   nit.
+- `app/.../ui/tournament/BracketView.kt:194` comment "Only in portrait": the buttons show where the
+  window is not short (tablets), never on a phone upright, which reads round by round.
 - `app/src/main/res/values/strings.xml:33` `import_newer_here` will be wrong for B5's case until
   that fix.
 
@@ -224,9 +227,9 @@ Hand-written that a factory should provide:
   says each app profiles "its main journeys by test tag". should-fix; worth yes: open a tournament
   and switch tabs by tag. Same as decision-wheel F1: the factory should make `journeys()` required.
 - **F2** Every link-sharing app hand-writes the same feature: the codec wrapper and its
-  well-formedness check (D19, where B4 slipped), the Activity intake (D18), the paste dialog (R1),
+  well-formedness check (where B4 slipped), the Activity intake, the paste dialog (R1),
   the share sheet (R2), the import toast and navigation (`ui/TournamentsApp.kt:55-71`) and the App
-  Link filter (B6, the same missing slash in whos-lying and slipper). A core share-link feature
-  with the filter written by the template would remove the copies and the slip.
+  Link filter (now checked by `scripts/check_app_links.py`). A core share-link feature with the
+  filter written by the template would remove the copies.
 - **F3** One flow test per module because of DataStore (S4); a core rule that gives each test its
   own store would let the journeys share a class (decision-wheel F3).

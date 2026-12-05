@@ -145,6 +145,16 @@ class TournamentScreensScreenshotTest {
     }
 
     @Test
+    fun aPhoneUprightOpensTheBracketOnTheNextRoundOnceOneIsComplete() {
+        val semis = openCup.let { t ->
+            Tournaments.pending(t).filter { it.round == 1 }.fold(t) { acc, m -> Tournaments.record(acc, m, 2, 1) }
+        }
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(semis, {}, {}, {}) } }
+        compose.onNodeWithTag("round_2").assertIsSelected()
+        (0..1).forEach { compose.onNodeWithTag("card_2_$it").assertExists() }
+    }
+
+    @Test
     @Config(qualifiers = "+land")
     fun landscapeShowsTheWholeBracketFitted() {
         compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(openCup, {}, {}, {}) } }
