@@ -58,7 +58,7 @@ engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]
 
 | Section | Answer |
 |---|---|
-| Package name | `com.jorgelillo.minigolf` (versionCode 2, version 1.0.1) |
+| Package name | `com.jorgelillo.minigolf` (versionCode 3, version 1.0.2) |
 | App or game | Game · category **Sports** (or Casual) · Free · default language Spanish (Spain) |
 | Privacy policy | `https://jorgelillo7.github.io/privacy/minigolf/` (linked from About; the page itself is still to be written in that repo) |
 | App access | All functionality is available without special access |

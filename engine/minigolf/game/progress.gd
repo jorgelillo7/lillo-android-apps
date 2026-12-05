@@ -21,6 +21,22 @@ static func record(hole_id: String, ticks: int, path := LilloSettings.PATH) -> b
 	return false
 
 
+## True only until the game has once opened straight on the first hole, and never for a player who
+## already has a time on any hole: after that the game opens on the menu.
+static func first_launch(path := LilloSettings.PATH) -> bool:
+	if LilloSettings.read("welcomed", false, path):
+		return false
+	for c in MinigolfCourses.COURSES.size():
+		for n in MinigolfCourses.hole_count(c):
+			if best(MinigolfCourses.hole(c, n + 1).id, path) > 0:
+				return false
+	return true
+
+
+static func mark_welcomed(path := LilloSettings.PATH) -> void:
+	LilloSettings.write("welcomed", true, path)
+
+
 static func stars(course: int, number: int, path := LilloSettings.PATH) -> int:
 	var hole := MinigolfCourses.hole(course, number)
 	return MinigolfScore.stars(best(hole.id, path), hole.medals)

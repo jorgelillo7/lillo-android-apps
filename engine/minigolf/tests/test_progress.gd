@@ -83,3 +83,14 @@ func test_old_tables_are_tidied_away() -> void:
 	MinigolfProgress.receive(friend[0], friend[1], DAY, PATH)
 	MinigolfProgress.tidy(DAY + 1, PATH)
 	assert_eq(MinigolfProgress.table(DAY - 1, PATH), {})
+
+
+func test_only_the_very_first_launch_opens_on_the_first_hole() -> void:
+	assert_true(MinigolfProgress.first_launch(PATH), "a fresh install")
+	MinigolfProgress.mark_welcomed(PATH)
+	assert_false(MinigolfProgress.first_launch(PATH), "the first hole left unfinished")
+
+
+func test_a_player_with_a_time_on_any_hole_opens_on_the_menu() -> void:
+	MinigolfProgress.record("coast-6", 400, PATH)
+	assert_false(MinigolfProgress.first_launch(PATH))
