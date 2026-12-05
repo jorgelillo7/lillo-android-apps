@@ -123,9 +123,8 @@ crossbowman has been tapped seven times in a row (a hidden shortcut, like Androi
 options), the menu SHALL offer Endless with the record underneath; until then its button SHALL
 show dimmed, saying under its name how to open it, and a tap SHALL explain it instead of
 starting a run. The store description and the How to play card SHALL mention it too. It SHALL play generated levels one after another, each the
-same every time, with Captain's gates and waves, enemies and a boss every fifth level that grow
-past Captain's last level up to endless level 30 (the waves; the boss's size up to level 45) and
-stay there after; every one SHALL be winnable with the best choices. A won level SHALL
+same every time, with Captain's gates, waves and enemies that grow past Captain's last level up to endless level
+30 and stay there after, and a boss every fifth level that grows in size up to level 45; every one SHALL be winnable with the best choices. A won level SHALL
 lead to the next; the first lost one SHALL end the run, and the levels cleared SHALL be kept as
 the record when they beat it. Each next level SHALL be generated while the current one is played.
 
@@ -145,7 +144,7 @@ the record when they beat it. Each next level SHALL be generated while the curre
 
 #### Scenario: winnable, harder and repeatable
 - **WHEN** endless levels 1, 2, 5, 10, 15, 20, 30, 40 and 60 are played with the best choices **THEN** each is won and the squad never falls below its floor
-- **WHEN** levels 30 to 34 are compared with levels 1 to 5 **THEN** the best choices keep a smaller share of their soldiers; level 12 has the same rows and reference twice and level 10 has a boss
+- **WHEN** levels 30 to 34 are compared with levels 1 to 5 **THEN** the best choices keep a smaller share of their soldiers; level 12 has the same row count and reference twice and level 10 has a boss
 - **WHEN** an endless level is made ahead **THEN** it is the one generated on the spot
 - *Verifies:* `test_every_endless_level_can_be_won_with_the_best_choices`,
   `test_endless_levels_get_harder_and_are_the_same_every_time`, `test_endless_levels_are_made_ahead`

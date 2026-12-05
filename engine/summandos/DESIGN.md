@@ -54,7 +54,7 @@ Godot's own font.
   Golem, Necromancer, dragon, then round again) in six boss colours, each boss bigger than the
   last up to the ninth's size (endless level 45) and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
-  mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
+  mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses of a rank, nor of the endless run's first 36, share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
   colour and both tracks for every kind of colour vision (tests). Each boss has a name (texts `boss_names`; a stand-in takes its own with "II"). The top boss is Alanegra (Duskwing), a winged dragon with glowing amber eyes that flies in, rears up to bite and breathes fireballs: Quaternius' CC0 dragon, made game-ready by `tools/blender/boss.py` (grey atlas for the repaint, eyes on the head bone, smooth normals, flying and bite clips) and committed in `assets/bosses/`, so every build has it. Crowds step through four baked poses per clip, kept at 20 % of the model's triangles so their
   outline costs no more than the plain crowds did;

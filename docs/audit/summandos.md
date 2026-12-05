@@ -36,7 +36,7 @@ what their specs say.
   Fix: ignore emulated motion (`event.device == InputEvent.DEVICE_ID_EMULATION`) and double the
   factor.
 - **B5, nit, worth it.** Dead code: `SummandosLevel.first()` (`game/level.gd:92-112`) is called
-  only by tests (`tests/test_run.gd:73`, `tests/test_levels.gd:197`); the texts `stress` and
+  only by tests (`tests/test_run.gd:73`, `tests/test_levels.gd:207`); the texts `stress` and
   `progress` (`game/texts.gd:9`, `:57`, `:64`, `:112`) are never shown. Fix: delete the texts; keep
   `first()` as a test fixture under `tests/` or delete it with its requirement.
 - **B6, nit, worth low.** `main.gd:153-155` fills the menu's daily button once, so a menu left open
@@ -45,7 +45,7 @@ what their specs say.
 - **B7, nit, owner decision.** `game/level.gd:37`, `:165`: endless depth stops growing at level 30
   (`1.0 + 30 × 0.05 = 2.5`) and boss size at level 45 (`:268`), while the How to play card
   (`game/texts.gd:26`, `:81`) and both store descriptions say every endless level is harder. README
-  and specs now say "up to the 30th". Fix: either raise `ENDLESS_MAX_D` (and re-check the winnable
+  and the levels spec say harder up to level 30. Fix: either raise `ENDLESS_MAX_D` (and re-check the winnable
   test past 60) or reword the help card and listing with the next release.
 
 ## Reuse/moves
@@ -95,17 +95,6 @@ Not in crosscut, found here (all nit):
 
 ## Specs and tests
 
-Already corrected in the specs: the run spec says how the run is stepped and calls
-`SummandosLevel.first()` what it is (a hand-made level only the tests play); every capability's
-"Verified by" lists all the test files its scenarios name; the bosses spec caps "each bigger" at the
-ninth boss and "none alike" at the endless run's first 36; the boss-extent scenario says what its
-test compares (top and half-width within 6 %); the endless scenarios name the levels the test
-plays and say the run stops getting harder at level 30. New tests, pure pins:
-`test_endless_bosses_grow_to_a_cap_and_do_not_repeat_for_36_bosses`,
-`test_a_lost_level_does_not_open_the_next`, `test_english_and_spanish_carry_the_same_words` and
-`test_another_language_gets_english` (with a new "Every word is in English and Spanish"
-requirement).
-
 For phase 2:
 
 - **S1, nit, worth it.** The endless record on the result card ("levels cleared · record", "New
@@ -134,13 +123,7 @@ For phase 2:
 
 ## Docs left
 
-Already corrected: README (the tools list now has `art/`, `blender/` and `engine-profile.py`; the
-endless run's difficulty; the test list), OPERATIONS (which options `main.gd`'s header lists),
-DESIGN (Settings, not the menu, holds night mode, squad colour and About; three corner icons, not
-two; far signs grow 1.9 times upright; the hit and crunch throttles; the Expert example's numbers
-were the wrong way round; the bosses' size cap).
-
-Left for phase 2, because they are comments in code or store texts that ride a release:
+Comments in code and store texts, left because they ride a release:
 
 - `tools/smoke_test.sh:41` says the swipe takes level 1's "+17 beats ÷2". Recruit level 1 now opens
   on `+19 | ×2` with 8 soldiers, and the swipe to the right takes ×2, the worse gate; the test does
