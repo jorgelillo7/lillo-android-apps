@@ -62,6 +62,19 @@ func test_medals_and_cups_unlock_patterns_and_flags() -> void:
 	assert_true(MinigolfCosmetics.unlocked("trail", 3, s))
 
 
+func test_a_finish_slower_than_bronze_counts_for_no_medal_or_cup() -> void:
+	for n in MinigolfCourses.hole_count(0):
+		var hole := MinigolfCourses.hole(0, n + 1)
+		MinigolfProgress.record(hole.id, hole.medals[2] + 1, PATH)
+	var s := MinigolfProgress.stats(PATH)
+	assert_eq([s.medals, s.golds, s.course_medals[0]], [0, 0, 0], "no medal shown, none counted")
+	assert_false(s.cups[0], "no cup for finishing slowly")
+	assert_false(MinigolfCosmetics.unlocked("pattern", 1, s))
+	assert_false(MinigolfCosmetics.unlocked("flag", 1, s))
+	assert_eq(MinigolfCosmetics.progress(MinigolfCosmetics.PATTERN_RULES[1], s), [0, 3])
+	assert_true(MinigolfProgress.course_open(1, PATH), "finishing still opens the next course")
+
+
 func test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept() -> void:
 	var day := 20900
 	for d in [day, day + 1, day + 2]:

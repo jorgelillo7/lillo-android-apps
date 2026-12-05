@@ -128,7 +128,7 @@ static func dressed(run: Dictionary, path := LilloSettings.PATH) -> Dictionary:
 	return out
 
 
-## What unlocks cosmetics: {medals, golds (holes with that medal), cups ([bool] per course: a
+## What unlocks cosmetics: {medals (holes with bronze or better), golds (holes with gold), cups ([bool] per course: a
 ## medal on every hole), gold_courses (courses with gold on every hole), days (days today's round
 ## was finished), best_streak (most such days in a row), course_medals ([int] per course: holes
 ## with a medal), most_course_golds (the most golds in one course)}.
@@ -143,9 +143,11 @@ static func stats(path := LilloSettings.PATH) -> Dictionary:
 		var with_medal := 0
 		var with_gold := 0
 		for n in MinigolfCourses.hole_count(c):
-			var s := stars(c, n + 1, path)
-			with_medal += 1 if s > 0 else 0
-			with_gold += 1 if s == 3 else 0
+			# A finish slower than bronze opens the next hole but earns no medal here.
+			var hole := MinigolfCourses.hole(c, n + 1)
+			var medal := MinigolfScore.medal(best(hole.id, path), hole.medals)
+			with_medal += 1 if medal != MinigolfScore.Medal.NONE else 0
+			with_gold += 1 if medal == MinigolfScore.Medal.GOLD else 0
 		medals += with_medal
 		golds += with_gold
 		cups.append(with_medal == MinigolfCourses.hole_count(c))
