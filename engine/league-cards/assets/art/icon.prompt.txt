@@ -1,0 +1,8 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: engine/league-cards/assets/cards/el-tanque.png
+
+Mobile game app icon subject in the same glossy cartoon sticker style as the reference: a classic black and white soccer ball with a big expressive crying face, huge watery eyes, two streams of cartoon tears flying out, mouth wide open wailing, thick dark outline, bold highlights and soft shading, a green goalkeeper glove reaching in from the lower right to grab it. Single centred subject, no text, no scenery, chunky silhouette readable at 48 px.
+
+Keyed out on green with --transparent, which also took the green glove: its alpha was filled back in from the art's silhouette.

@@ -1,4 +1,4 @@
-; League Cards 2.0, "El Gran Llorón": a knockout of the league's eight with a shop before every asalto.
+; League Cards 3.0, "El Gran Llorón": penalties with cards, a tournament and two players on one phone.
 ; Design: docs/plans/league-cards-2.0.md
 config_version=5
 
@@ -8,16 +8,16 @@ config/quit_on_go_back=false
 
 config/name="El Gran Lloron"
 config/features=PackedStringArray("4.7", "Mobile")
-run/main_scene="res://main.tscn"
-config/version="2.0.7"
+run/main_scene="res://penalties.tscn"
+config/version="3.0"
 config/icon="res://assets/icons/main_192.png"
 
 [display]
 
-; Upright only while the layout is portrait-first.
+; Either way round: the shootout plays upright and sideways.
 window/size/viewport_width=720
 window/size/viewport_height=720
-window/handheld/orientation=1
+window/handheld/orientation=6
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

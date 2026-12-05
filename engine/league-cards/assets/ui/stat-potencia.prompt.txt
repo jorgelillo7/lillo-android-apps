@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 1:1
+transparent: True (green)
+ref: /private/tmp/claude-501/s/952839519967/scratchpad/design/raw/ref-badge-fwd.png
+
+A single game UI stat icon for a mobile football game, in the polished cartoon style of top casual mobile game ads: chunky, thick dark navy outline, bold flat colours with soft cel shading and a glossy highlight, readable at a tiny size. Centered, filling the frame. No text, no letters, no numbers. No circle, disc, badge, frame or background shape behind it: only the object itself. Every football is round, white with black pentagons, never an American football or a rugby ball. Match the drawing style, line weight and colouring of the reference image exactly. POWER: a football blasting forward to the right, squashed by the force of a kick, with a fiery orange and red explosion burst bursting out behind it and three thick speed streaks.

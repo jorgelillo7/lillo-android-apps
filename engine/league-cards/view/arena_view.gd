@@ -144,11 +144,11 @@ func _box(size: Vector3, at: Vector3, colour: Color, parent: Node3D = null) -> M
 	return _mesh(mesh, at, colour, parent if parent else world)
 
 
-func _disc(radius: float, at: Vector3, colour: Color, parent: Node3D) -> MeshInstance3D:
+func _disc(radius: float, at: Vector3, colour: Color, parent: Node3D, height := 0.06) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
-	mesh.height = 0.06
+	mesh.height = height
 	return _mesh(mesh, at, colour, parent)
 
 
@@ -158,14 +158,15 @@ func _pitch() -> void:
 	for i in 6:
 		_grass(_box(Vector3(15, 0.21, 2), Vector3(0, -0.095, -11 + i * 4 + 1), Palette.PITCH_LIGHT))
 	_box(Vector3(14, 0.22, 0.12), Vector3(0, -0.09, 0), Color.WHITE)
-	_disc(0.16, Vector3(0, 0.0, 0), Color.WHITE, world)
+	_disc(0.16, Vector3(0, 0.0, 0), Color.WHITE, world, 0.02)
 	for side in [-1.0, 1.0]:
 		_box(Vector3(14, 0.22, 0.12), Vector3(0, -0.09, side * 11.5), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 23), Vector3(side * 7, -0.09, 0), Color.WHITE)
 		_box(Vector3(6, 0.22, 0.12), Vector3(0, -0.09, side * 8.5), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 3), Vector3(-3, -0.09, side * 10), Color.WHITE)
 		_box(Vector3(0.12, 0.22, 3), Vector3(3, -0.09, side * 10), Color.WHITE)
-		_disc(0.12, Vector3(0, 0.0, side * 9.4), Color.WHITE, world)
+		# Where the penalty view sets the ball down (PenaltyView.SPOT_Z).
+		_disc(0.1, Vector3(0, 0.0, side * 9.0), Color.WHITE, world, 0.02)
 		var arc := TorusMesh.new()
 		arc.inner_radius = 1.25
 		arc.outer_radius = 1.37
@@ -410,9 +411,10 @@ func _fill_with_fans(points: Dictionary) -> void:
 			fan_points[half].append(at)
 			fan_yaws[half].append(atan2(at.x, at.z))
 	var body := Models.footballer(1.0, null)
+	Models.add_long_hair(body)
 	var frames := LilloPoseBaker.bake_node(world, body, "cheer", 6, FAN_HEIGHT)
 	for half in 2:
-		var crowd := LilloAnimatedCrowd.new(frames, fan_points[half].size(), 6.0, Models.kit(Color.WHITE, Color.WHITE, Color.WHITE))
+		var crowd := LilloAnimatedCrowd.new(frames, fan_points[half].size(), 6.0, Models.crowd_kit(Color.WHITE, Color.WHITE, Color.WHITE))
 		world.add_child(crowd)
 		fans.append(crowd)
 	_dress_fans()

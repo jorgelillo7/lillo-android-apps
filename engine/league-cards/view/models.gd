@@ -28,6 +28,7 @@ static func kit(shirt: Color, shorts: Color, socks: Color) -> ShaderMaterial:
 	material.shader = KIT_SHADER
 	material.set_shader_parameter("skin", load(DIR + "kit.png"))
 	material.set_shader_parameter("mask", load(DIR + "kit_mask.png"))
+	material.set_shader_parameter("look", load(DIR + "look_mask.png"))
 	material.set_shader_parameter("shirt", shirt)
 	material.set_shader_parameter("shorts", shorts)
 	material.set_shader_parameter("socks", socks)
@@ -51,6 +52,46 @@ static func footballer(height: float, material: Material) -> Node3D:
 	body.scale = Vector3.ONE * (height / native_height(body))
 	holder.set_meta("player", player)
 	return holder
+
+
+## The same kit for a crowd: each member its own skin tone, hair colour and height, and long hair
+## on some (bake the body after add_long_hair).
+static func crowd_kit(shirt: Color, shorts: Color, socks: Color) -> ShaderMaterial:
+	var material := kit(shirt, shorts, socks)
+	material.set_shader_parameter("vary", true)
+	return material
+
+
+## Long hair on `holder`'s head (a footballer()): a fall at the back and a lock down each side of
+## the head to the shoulders, following the head. Its UVs sit past u = 1.5, which kit.gdshader reads
+## as hair: drawn in the member's hair colour on a crowd, folded away everywhere else.
+static func add_long_hair(holder: Node3D) -> void:
+	var skeleton: Skeleton3D = holder.find_children("*", "Skeleton3D", true, false)[0]
+	var head := skeleton.find_bone("Head")
+	var attach := BoneAttachment3D.new()
+	attach.bone_name = "Head"
+	skeleton.add_child(attach)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Boxes in the skeleton's rest space (the head spans x ±0.44, y 2.70-3.77, z -0.53-0.51).
+	# Inside the head's outline from the front, so it shows as hair falling below it, not a frame.
+	for part in [[Vector3(0.84, 1.05, 0.14), Vector3(0, 2.98, -0.55)],
+			[Vector3(0.09, 0.95, 0.72), Vector3(0.46, 2.98, -0.18)],
+			[Vector3(0.09, 0.95, 0.72), Vector3(-0.46, 2.98, -0.18)]]:
+		var box := BoxMesh.new()
+		box.size = part[0]
+		var arrays := box.get_mesh_arrays()
+		var uv := PackedVector2Array()
+		uv.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		uv.fill(Vector2(1.53, 0.03))
+		arrays[Mesh.ARRAY_TEX_UV] = uv
+		var piece := ArrayMesh.new()
+		piece.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		tool.append_from(piece, 0, skeleton.get_bone_global_rest(head).affine_inverse() * Transform3D(Basis(), part[1]))
+	var hair := MeshInstance3D.new()
+	hair.name = "LongHair"
+	hair.mesh = tool.commit()
+	attach.add_child(hair)
 
 
 ## Godot imports every clip of the pack as playing once: the loops are set here, once (the clips

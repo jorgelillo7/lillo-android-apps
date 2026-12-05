@@ -1,0 +1,234 @@
+extends GutTest
+## The penalty shootout's rules, the cards, the tournament run and the two-player hints.
+
+const Shootout := preload("res://game/shootout.gd")
+const Cards := preload("res://game/pen_cards.gd")
+const P := preload("res://game/pen_progress.gd")
+const Cup := preload("res://game/cup.gd")
+
+
+func _side(id: String, n := 5) -> Array:
+	var out := []
+	for i in n:
+		out.append({"id": id, "level": 1})
+	return out
+
+
+func _game(shooter := "ariete", keeper := "candado") -> Shootout:
+	return Shootout.new(_side(shooter), {"id": keeper, "level": 1}, _side(shooter), {"id": keeper, "level": 1}, "manu", 7)
+
+
+func test_a_dive_to_the_wrong_side_lets_any_shot_on_target_in() -> void:
+	for i in 20:
+		var s := _game("gacela")
+		var k := s.kick(0, 0, Vector2(0.7, 0.4), Shootout.LEFT)
+		if k.result != "miss" and k.result != "post":
+			assert_eq(k.result, "goal")
+
+
+func test_a_low_shot_to_the_side_the_keeper_dives_is_saved() -> void:
+	var s := _game("gacela", "pulpo")
+	var k := s.kick(0, 0, Vector2(0.65, 0.2), Shootout.RIGHT)
+	assert_eq(k.result, "save")
+
+
+func test_a_top_corner_beats_an_ordinary_keeper_who_guesses_right() -> void:
+	var s := _game("gacela", "portero_a")
+	var k := s.kick(0, 0, Vector2(0.8, 0.92), Shootout.RIGHT)
+	assert_eq(k.result, "goal")
+
+
+func test_a_keeper_who_stays_saves_down_the_middle() -> void:
+	var s := _game("gacela", "candado")
+	assert_eq(s.kick(0, 0, Vector2(0.0, 0.3), Shootout.CENTRE).result, "save")
+
+
+func test_aiming_outside_the_goal_misses() -> void:
+	var s := _game("gacela")
+	assert_true(["miss", "post"].has(s.kick(0, 0, Vector2(1.6, 0.4), Shootout.CENTRE).result))
+
+
+func test_better_aim_lands_nearer_the_target() -> void:
+	var near := [0.0, 0.0]
+	for pair in [["canterano_d", 0], ["gacela", 1]]:
+		for n in 200:
+			var s := Shootout.new(_side(pair[0]), {"id": "candado", "level": 1}, _side(pair[0]), {"id": "candado", "level": 1}, "manu", n)
+			near[pair[1]] += (s.kick(0, 0, Vector2(0.5, 0.5), Shootout.CENTRE).at - Vector2(0.5, 0.5)).length()
+	assert_lt(near[1], near[0] * 0.6, "La Gacela (aim 5) is far tighter than a 3-aim reserve")
+
+
+func test_five_kicks_each_then_sudden_death_and_it_stops_once_decided() -> void:
+	var s := _game()
+	# Side 0 scores everything, side 1 misses everything: 3-0 after three each is decided.
+	for i in 3:
+		s.kick(0, s.available(0)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+		assert_false(s.over())
+		s.kick(1, s.available(1)[0], Vector2(1.8, 0.3), Shootout.LEFT)
+	assert_true(s.over())
+	assert_eq(s.winner(), 0)
+	var t := _game()
+	for i in 6:
+		t.kick(0, t.available(0)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+		assert_false(t.over(), "level after %d" % i)
+		t.kick(1, t.available(1)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+	assert_true(t.sudden_death())
+	t.kick(0, t.available(0)[0], Vector2(1.8, 0.3), Shootout.LEFT)
+	assert_false(t.over(), "the rival still kicks")
+	t.kick(1, t.available(1)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+	assert_true(t.over())
+	assert_eq(t.winner(), 1)
+
+
+func test_each_shooter_kicks_once_per_round_of_five() -> void:
+	var s := _game()
+	var seen := []
+	for i in 5:
+		var idx: int = s.available(0)[0]
+		seen.append(idx)
+		s.kick(0, idx, Vector2(0.7, 0.3), Shootout.LEFT)
+		s.kick(1, s.available(1)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+	assert_eq(seen, [0, 1, 2, 3, 4])
+	assert_eq(s.available(0).size(), 5, "a new round of five")
+
+
+func test_the_same_seed_gives_the_same_shootout() -> void:
+	var a := _game()
+	var b := _game()
+	for i in 4:
+		assert_eq(a.ai_dive(0), b.ai_dive(0))
+		assert_eq(a.ai_aim(0), b.ai_aim(0))
+		assert_eq(a.kick(0, 0, Vector2(0.5, 0.5), Shootout.LEFT).at, b.kick(0, 0, Vector2(0.5, 0.5), Shootout.LEFT).at)
+
+
+func test_the_reglamento_repeats_one_miss_a_shootout() -> void:
+	var s := Shootout.new(_side("lucen"), {"id": "candado", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", 3)
+	assert_eq(s.kick(0, 0, Vector2(2.0, 0.4), Shootout.CENTRE).result, "retake")
+	assert_eq(s.kicks_taken(0), 0)
+	assert_eq(s.turn(), 0, "the same side kicks again")
+	assert_true(["miss", "post"].has(s.kick(0, 0, Vector2(2.0, 0.4), Shootout.CENTRE).result))
+
+
+func test_info_always_tells_the_side_of_the_rival_shot() -> void:
+	var s := Shootout.new(_side("ariete"), {"id": "fabio", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", 3)
+	assert_eq(s.hint(Vector2(0.7, 0.4)), Shootout.RIGHT)
+	assert_eq(s.hint(Vector2(-0.7, 0.4)), Shootout.LEFT)
+
+
+func test_a_keeper_learns_the_players_favourite_side() -> void:
+	var right := 0
+	for n in 200:
+		var s := Shootout.new(_side("ariete"), {"id": "candado", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "lucen", n)
+		for i in 3:
+			s.kick(0, s.available(0)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+			s.kick(1, s.available(1)[0], Vector2(0.7, 0.3), Shootout.LEFT)
+		right += 1 if s.ai_dive(s.available(0)[0]) == Shootout.RIGHT else 0
+	assert_gt(right, 110, "after three shots to the right the keeper goes right most of the time")
+
+
+func test_a_repeated_card_levels_up_to_the_cap() -> void:
+	var p := {"cards": Cup.team("")}
+	assert_eq(P.add_card(p, "gacela"), "new")
+	assert_eq(P.add_card(p, "gacela"), "up")
+	assert_eq(P.add_card(p, "gacela"), "up")
+	assert_eq(P.add_card(p, "gacela"), "max")
+	assert_eq(p.cards.gacela, Cards.MAX_LEVEL)
+
+
+func test_the_lineup_is_the_five_best_shooters_and_the_best_keeper() -> void:
+	var p := {"cards": Cup.team("")}
+	P.add_card(p, "gacela")
+	P.add_card(p, "pulpo")
+	var ids := P.lineup(p).map(func(e: Dictionary) -> String: return e.id)
+	assert_eq(ids.size(), 5)
+	assert_eq(ids[0], "gacela")
+	assert_eq(P.keeper(p).id, "pulpo")
+
+
+func test_a_rival_side_has_five_shooters_and_their_own_legend() -> void:
+	for seat in P.SEATS:
+		var side := P.rival_side(seat, 9)
+		assert_eq(side[0].size(), 5)
+		var ids: Array = side[0].map(func(e: Dictionary) -> String: return e.id) + [side[1].id]
+		assert_true(ids.has(seat), "%s plays in their own side" % seat)
+
+
+func test_hint_reads_the_keeping_side() -> void:
+	var s := Shootout.new(_side("ariete"), {"id": "candado", "level": 1}, _side("ariete"), {"id": "fabio", "level": 1}, "manu", 3)
+	assert_eq(s.hint(Vector2(0.7, 0.4), 1), Shootout.RIGHT, "the second player's info keeper reads the shot")
+	assert_eq(s.hint(Vector2(0.7, 0.4), 0), Shootout.CENTRE, "a keeper without a trick reads nothing")
+
+
+func test_cup_starts_with_eight_the_youth_team_and_your_legend() -> void:
+	var run := Cup.start("ruben", 11)
+	assert_eq(run.alive.size(), 8)
+	assert_true(run.alive.has("ruben"))
+	assert_true(run.alive.has("guest"))
+	assert_ne(Cup.rival(run), "ruben")
+	assert_true(run.cards.has("ruben"))
+	assert_eq(P.lineup(run)[0].id, "ruben", "the manager's legend leads the youth team")
+
+
+func test_cup_pack_offers_three_different_options_and_never_the_youth_cards() -> void:
+	for seed_ in 40:
+		var run := Cup.start("javi", seed_)
+		var offer := Cup.offer(run)
+		assert_eq(offer.size(), 3)
+		for option in offer:
+			assert_eq(offer.count(option), 1)
+			assert_false(Cards.STARTERS.has(option))
+		assert_eq(Cup.offer(run), offer, "the same pack however often it is asked for")
+
+
+func test_cup_take_keeps_one_card_or_trains_the_team() -> void:
+	var run := Cup.start("manu", 5)
+	assert_eq(Cup.take(run, "gacela"), "new")
+	assert_true(run.picked)
+	assert_eq(P.lineup(run)[0].id, "gacela")
+	var before := int(run.cards[P.keeper(run).id])
+	assert_eq(Cup.take(run, Cup.BOOST_KEEPER), "boost")
+	assert_eq(int(run.cards[P.keeper(run).id]), before + 1)
+	var levels := P.lineup(run).map(func(e: Dictionary) -> int: return e.level)
+	Cup.take(run, Cup.BOOST_SHOOTERS)
+	for i in 5:
+		assert_eq(P.lineup(run)[i].level, levels[i] + 1)
+
+
+func test_cup_a_retry_keeps_the_team_and_plays_a_new_shootout() -> void:
+	var run := Cup.start("pablo", 3)
+	Cup.take(run, Cup.offer(run)[0])
+	var cards: Dictionary = run.cards.duplicate()
+	var first := Cup.shootout_seed(run)
+	var rival := Cup.rival(run)
+	Cup.lose(run)
+	assert_eq(run.cards, cards)
+	assert_true(run.picked, "no new pack on a retry")
+	assert_eq(Cup.rival(run), rival)
+	assert_ne(Cup.shootout_seed(run), first)
+
+
+func test_cup_three_wins_make_the_champion() -> void:
+	var run := Cup.start("gafe", 8)
+	assert_false(Cup.win(run))
+	assert_eq(run.alive.size(), 4)
+	assert_false(run.picked, "a new pack before the semi-final")
+	assert_false(Cup.win(run))
+	assert_eq(run.alive.size(), 2)
+	assert_true(Cup.win(run))
+	assert_true(run.done)
+
+
+func test_side_stats_average_the_shooters_and_read_the_keeper() -> void:
+	var st := P.stats([{"id": "tanque", "level": 1}, {"id": "flecha", "level": 1}], {"id": "pulpo", "level": 2})
+	assert_almost_eq(st.pot, 3.0, 0.001, "(4 + 2) / 2")
+	assert_almost_eq(st.pun, 3.0, 0.001, "(2 + 4) / 2")
+	assert_almost_eq(st.alc, 6.0, 0.001, "5 + 1 level")
+	assert_almost_eq(st.ref, 4.0, 0.001)
+
+
+func test_cup_preview_shows_a_card_without_keeping_it() -> void:
+	var run := Cup.start("ruben", 4)
+	var before := P.side_stats(run)
+	var after := Cup.stats_with(run, Cup.BOOST_SHOOTERS)
+	assert_almost_eq(after.pot, before.pot + 1.0, 0.001)
+	assert_false(run.picked, "a preview keeps nothing")
+	assert_eq(P.side_stats(run), before)
