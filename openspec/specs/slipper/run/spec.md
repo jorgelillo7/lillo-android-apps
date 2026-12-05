@@ -5,8 +5,10 @@ jump (hold for higher), eat croquetas, land on furniture, and keep the gap to he
 The run is a deterministic simulation stepped at a fixed rate.
 
 - **Source:** `apps/slipper/domain/` (`Engine`, `World`, `House`, `GameConfig`)
-- **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `FeaturesTest`,
-  `BalanceTest`), `apps/slipper/app/src/test/` (`SlipperFlowTest`)
+- **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `FeaturesTest`, `GoldenTest`,
+  `LessonTest`, `DemoTest`, `BalanceTest`), `apps/slipper/app/src/test/` (`SlipperFlowTest`,
+  `LessonFlowTest`, `RunInterruptionTest`, `DemoFlowTest`, `HudAndVerdictTest`,
+  `SlipperViewModelTest`, `StoredStateTest`)
 
 ---
 
@@ -49,7 +51,7 @@ of a calm run.
 - **WHEN** a low slipper reaches a kid on the floor **THEN** it is gone and the gap is below `START_GAP` − `HIT_LOSS`
 - **WHEN** a high slipper passes a kid on the floor **THEN** the gap is not below `START_GAP`
 - **WHEN** the gap is 4 and the kid meets a chair **THEN** she catches him, the run is over, and a tap changes nothing
-- **WHEN** 20 croquetas have been eaten over 5 s from the same gap **THEN** the gap is smaller than without them
+- **WHEN** 5 s are run from the same gap with 20 croquetas' worth of anger and with none **THEN** the angry run ends with the smaller gap
 - *Verifies:* `runningCleanOpensTheGapUpToTheMax`,
   `runningIntoAChairStumblesOnceAndSheClosesIn`, `aLowSlipperHitsAKidOnTheFloor`,
   `aHighSlipperFliesOverAKidOnTheFloor`, `sheCatchesYouWhenTheGapCloses`,
@@ -86,10 +88,12 @@ collect without paying for it.
 - **WHEN** 6.1 s pass **THEN** the tupper is spent and a croqueta overhead is not eaten
 - **WHEN** a tupper is picked up **THEN** its time is `TUPPER_TIME`
 - **WHEN** power-ups are built over many seeds **THEN** about `POWER_SHARE` of the chunks carry one, split by the shares above
+- **WHEN** the HUD shows a run with a quarter of the tupper's time left **THEN** it shows the tupper's name and a bar at one quarter, and no other timed power-up
 - *Verifies:* `withTheTupperOpenCroquetasAroundHimAreEatenAndScore`,
   `theTupperDoesNotMakeHerAngrier`, `theTupperReachIsA28By20BoxAroundTheKid`,
   `theTupperRunsOutAfterItsTime`, `pickingUpTheTupperOpensItForItsTime`,
-  `aChunkGetsAPowerUpAtThePowerShareAndTheKindsAreSplitSandwichSkatesTupper`
+  `aChunkGetsAPowerUpAtThePowerShareAndTheKindsAreSplitSandwichSkatesTupper`,
+  `aTimedPowerUpShowsItsNameAndABarThatDrains`
 
 ### Requirement: The TV remote sends her to her soap opera
 
@@ -108,11 +112,12 @@ A seeded run must not depend on whether the player found the remote.
 - **WHEN** remotes are built over many seeds **THEN** they only stand in living-room chunks from chunk 10 on, and some do
 - **WHEN** living-room power-ups are counted **THEN** the remote has its share, the sandwich is at its reduced share and skates and tupper split the rest in ratio
 - **WHEN** the remote is picked up **THEN** its time is `REMOTE_TIME`
-- **WHEN** the gap is full for 2 s with the remote **THEN** it ends at `MAX_GAP` + `REMOTE_EXTRA_GAP`, and without it at `MAX_GAP`; from a closer gap she falls behind faster
+- **WHEN** the gap is full for 2 s with the remote **THEN** it ends at `MAX_GAP` + `REMOTE_EXTRA_GAP`, and without it at `MAX_GAP`
+- **WHEN** 1 s is run from a gap of 12 with and without the remote **THEN** with it the gap grows by at least 0.9 × the kid's speed × (`GRANDMA_PACE` − `REMOTE_PACE`) more
 - **WHEN** one run has the remote from the start and another does not **THEN** at every step they have the same throws, next throw time and next kind, while the first has no slipper in the air and no wind-up
 - *Verifies:* `theRemoteOnlyAppearsInTheLivingRoomFromItsChunkOn`,
   `inTheLivingRoomTheRemoteTakesItsShareAndTheSandwichDrops`, `pickingUpTheRemoteStartsTheSoapOpera`,
-  `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`,
+  `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`, `fromACloserGapTheRemoteOpensItAtHerSlowerPace`,
   `whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance`
 
 ### Requirement: A golden croqueta is rare, worth 100 and counts as five
@@ -181,13 +186,14 @@ lesson run SHALL offer no "Challenge a friend". The first time each power-up is 
 HUD SHALL say what it does, and that SHALL be remembered on the phone (`powersSeen`).
 
 #### Scenario: the lesson
-- **WHEN** a lesson run plays with no input **THEN** the first throw is low and the second high, both lesson throws slower than a usual one, and no later throw is one
+- **WHEN** a lesson run plays with no input **THEN** the first throw is low and the second high, both are lesson throws, the first is slower than a usual one, and no later throw is one
 - **WHEN** the throws of a lesson run are timed **THEN** they come at `FIRST_THROW`, then `LESSON_GAP` and `LESSON_GAP` later
 - **WHEN** a run is not a lesson **THEN** no throw in 20 s is a lesson throw
 - **WHEN** nothing has been played **THEN** the next run is a lesson, but not with a friend's challenge set, and not after a run has finished
+- **WHEN** the first run ever ends in the app **THEN** its result has no "Challenge a friend", and the next run's result has it
 - *Verifies:* `theFirstRunThrowsASlowLowSlipperThenASlowHighOne`,
   `theLessonThrowsComeTheirGapApartAndThenTheRunGoesOn`, `withoutTheLessonNoThrowIsALesson`,
-  `onlyTheFirstRunEverIsALessonAndNeverAChallenge`
+  `onlyTheFirstRunEverIsALessonAndNeverAChallenge`, `theLessonRunOffersNoChallengeButTheNextRunDoes`
 
 #### Scenario: power-ups explained
 - **WHEN** a power-up is marked as explained, then another **THEN** both are kept, and a save holding them reads back
@@ -253,6 +259,20 @@ Captures taken from live runs kept catching the kid mid-stumble.
 
 ### Requirement: A run can be played from start to being caught
 
+A run SHALL play in the app until she catches the kid, then show the final score and record the
+run; Retry SHALL start the next run, and the run of the day SHALL keep today's best.
+
 #### Scenario: the flow
 - **WHEN** a run is played in the app until the final score shows **THEN** one run and a best score above zero are stored; retrying starts a new one, and after three runs a best for today exists
 - *Verifies:* `aRunEndsCaughtAndTheNextOneStarts`
+
+### Requirement: A run waits while the app is away and survives turning the phone
+
+When the app is paused (a call, another app), a run in progress SHALL stop and show "Paused" until
+a tap, which goes on with the same run. Recreating the activity (turning the phone) SHALL bring
+back the same run, paused, not a new one from zero.
+
+#### Scenario: interrupted
+- **WHEN** the app is paused and resumed mid-run **THEN** "Paused" shows and the score does not move for 2 s; a tap goes on with the same run
+- **WHEN** the activity is recreated mid-run **THEN** the run comes back paused with at least the score it had
+- *Verifies:* `aRunWaitsWhileTheAppIsAwayAndSurvivesARotation`

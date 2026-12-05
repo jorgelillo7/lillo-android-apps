@@ -125,6 +125,19 @@ class SlipperViewModelTest {
     }
 
     @Test
+    fun aLockedSlipperOrOutfitChosenIsIgnored() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.chooseSkin(SlipperSkin.BUNNY)
+            vm.chooseKidSkin(KidSkin.CARNIVAL)
+            vm.toggleSound()
+            val saved = awaitMatching { it.muted }
+            assertEquals(SlipperSkin.CLASSIC, saved.skin)
+            assertEquals(KidSkin.CLASSIC, saved.kidSkin)
+        }
+    }
+
+    @Test
     fun theSoundToggles() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {

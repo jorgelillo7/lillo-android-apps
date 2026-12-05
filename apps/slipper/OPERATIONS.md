@@ -20,14 +20,20 @@ English and Spanish.
 | Tune the game | `domain/.../GameConfig.kt` (every number in one place) |
 | Edit the pixel art | `app/src/main/assets/sprites.txt` |
 
-UI test tags: `play`, `daily`, `sound`, `about`, `best`, `skin_<classic|checked|flip_flop|bunny>`,
-`daily_not_played`, `challenge_banner`, `dismiss_challenge`, `game`, `score`, `combo`, `power`, `chase`, `final_score`,
-`run_stats`, `power_tip`, `share_daily`, `verdict`, `unlocked`, `retry`, `challenge_friend`, `home`.
+UI test tags: home `play`, `daily`, `daily_not_played`, `sound`, `about`, `best`,
+`skin_<classic|checked|flip_flop|bunny>`, `outfit_<classic|pajamas|tracksuit|carnival>`, `recetario`,
+`challenge_banner`, `dismiss_challenge`; run `game`, `score`, `combo`, `chase`, `banner`, `paused`,
+`power` (sandwich), `power_<skates|tupper>`, `power_bar_<skates|tupper>`, `power_tip`,
+`demo_hold_<n>`; result `final_score`, `run_stats`, `golden_found`, `verdict`, `unlocked`, `wear`,
+`wearing`, `recipe_unlocked`, `outfit_unlocked`, `wear_outfit`, `share_daily`, `challenge_friend`,
+`retry`, `home`; Recetario `recetario_progress`, `recipe_<n>`.
 
 | Also | Command |
 |---|---|
 | Balance report (bots over 200 seeds) | `./gradlew :apps:slipper:domain:test -i \| grep balance:` |
 | Regenerate the sounds | `python3 apps/slipper/tools/generate_sounds.py` |
+| Store graphics (from the raw captures) | `.venv/bin/python apps/slipper/tools/generate_store_assets.py` |
+| Rebuild `sprites.txt` from the art drafts | `apps/slipper/tools/art/snap_all.sh` (snaps every draft, then runs `tools/art/build_sprites.py`) |
 | Store screenshots (fixed demo runs) | `apps/slipper/tools/capture_store_screenshots.sh` (emulator) |
 | The demo by hand (debug build) | `adb shell am start -n com.jorgelillo.slipper/.MainActivity --ez demo true`: Play and the run of the day play `Demo` (domain) and stand still at `Demo.STOPS` until a tap (tag `demo_hold_<n>` at the n-th stop) |
 
