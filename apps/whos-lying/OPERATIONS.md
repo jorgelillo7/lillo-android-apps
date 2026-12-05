@@ -85,7 +85,7 @@ in Google Forms. Field ids don't change, so the app keeps working.
 1. Edit `tools/create_report_form.gs` here, paste it into the Apps Script project above, save and **Run** `createReportForm`.
 2. From the execution log, copy the `Prefilled:` link. It holds the new form URL and one
    `entry.<id>=<PLACEHOLDER>` per field (placeholders are just markers; players never see them).
-3. Update `FORM_URL` and the `entry.*` constants in `WordReport`, ship a new version.
+3. Update `FORM_URL` and the `entry.*` constants in `WordReport` and in `WordReportTest`, which pins them; ship a new version.
 4. Keep the old form open until most players have updated (old versions still point to it), then
    close it in Forms (*Responses → Accepting responses: off*).
 

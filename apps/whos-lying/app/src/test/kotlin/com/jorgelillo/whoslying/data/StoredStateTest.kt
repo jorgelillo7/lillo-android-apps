@@ -75,7 +75,7 @@ class StoredStateTest {
         assertTrue(saved.welcomeSeen)
     }
 
-    /** The settings as the 1.10+ app writes them, field by field: a rename would lose them silently. */
+    /** The settings as the current app writes them, field by field: a rename would lose them silently. */
     @Test
     fun theSettingsTheCurrentAppWritesStillRead() {
         val stored = """

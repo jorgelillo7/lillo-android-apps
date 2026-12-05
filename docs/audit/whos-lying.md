@@ -22,11 +22,12 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
   straight over Home, with no Setup in the back stack. Every later step pops back to Setup
   (`popUpTo<Setup>()` at lines 214, 218, 273, 296, 303 and 316), and Navigation ignores a `popUpTo`
   whose destination is not on the stack. So in a match continued from the home: the back stack grows
-  by about five screens per round; back on a result goes to the finished game's expose or debate
-  screen, which sends the user straight back to the result, instead of going to setup
+  by about five screens per round; back on a result does not reach setup: the result stays on screen,
+  which is consistent with the finished game's expose or debate screen sending the user straight back
   (`backFromAResultIsSetup` covers only the normal path); and at the end
-  of the match the podium's "New match" (`popBackStack<Setup>` at line 327) resets the scores and
-  stays on the podium. Both reproduced (see "Probes" below). Fix: put Setup under Reveal
+  of the match the podium's "New match" (`popBackStack<Setup>` at line 327) leaves the podium on
+  screen; by reading line 326, it has already reset the scores. The podium staying and the result
+  staying were seen in a probe; the reset was not checked (see "Probes" below). Fix: put Setup under Reveal
   (`nav.navigate(Setup); nav.navigate(Reveal)`), with a flow test that plays a continued match to the
   podium and taps New match.
 - **B3 — should-fix, worth yes.** `ui/GameViewModel.kt:155-164` and `:213`: adding or removing a
@@ -73,7 +74,7 @@ From `duplicates.md` and the crosscut verdicts:
   the screen on a timeout). Fix: move it to `core/screenshot-testing` as `ComposeTestRule.tapTag`.
 - **DUP-D14 — nit, worth yes.** The `shot(name, dark)` wrapper at `RoundScreensScreenshotTest.kt:81-89`
   and `SheetsScreenshotTest.kt:29-37`. Fix: core `captureLightDark`.
-- **DUP-D15 — nit, worth yes.** `@Config(sdk = [36])` in three test classes here. Fix:
+- **DUP-D15 — nit, worth yes.** `@Config(sdk = [36])` in four test classes here (`WordReportTest`, added in this PR, is the fourth). Fix:
   `robolectric.properties` from the convention plugin.
 - **DUP-D4 — nit, worth yes.** `tools/art/illustrations.py` re-implements draw, export, target and
   main instead of `scripts/art_lib.run`. Fix: switch to `art_lib.run`.
@@ -92,6 +93,11 @@ Specific to this app:
   Fix: drop the line (part of D23).
 - **R2 — nit, worth yes.** `ui/screens/PackScreens.kt:464` hard-codes the 3-word minimum that
   `PackShare.MIN_WORDS` already names. Fix: use the constant, so the editor and the link agree.
+- **R3 — nit, worth yes.** The discussion countdown is written twice in the app:
+  `ui/screens/DebateScreens.kt:162-175` (`CircularTimer`) and `ui/screens/DrawingScreens.kt:265-278`
+  (`TimerBar`) hold the same seconds, pause, beep and time-up logic around different drawings. A fix
+  to one (for example, the timer only moves while the screen is composed) would miss the other. Fix:
+  one `rememberDiscussionTimer(seconds, onTimeUp)` state holder in the app, used by both.
 - `Season` (`domain/SeasonalPacks.kt:7-13`), `CircularTimer` and `beep()` (`ui/screens/DebateScreens.kt:162,229`),
   `ColorWheel` and the report form have no second user: they stay in the app.
 
@@ -187,13 +193,21 @@ Hand-written here that a factory should provide:
 - **Baseline profile:** no journeys; the factory gives the hook but no default round.
 - **Art:** `illustrations.py` predates `art_lib` (D4).
 
+## Not read in detail
+
+Read only where a finding or a spec led: `ui/screens/DrawingScreens.kt`, `ResultScreen.kt`,
+`SetupScreens.kt`, `Sheets.kt` and `ColorWheel.kt` beyond the parts cited above; the tools
+(`battery_test.py`, `capture_store_screenshots.sh`, `generate_*`, `illustrations.py`) were checked only
+for the test tags they use, which all exist. Every test a scenario names was read.
+
 ## Probes
 
 Run once on Robolectric (Pixel 7, through the real `MainActivity`), not committed:
 
 - B2: one game, rounds set to 2, Home, Continue match, the impostor voted out. Back on that result
-  leaves the result on screen: the finished game's debate or expose screen sends the user straight
-  back to it, so back cannot leave the result. Then See winner, podium, New match: after five
-  seconds the podium is still on screen.
+  leaves the result on screen (consistent with the finished game's debate or expose screen
+  navigating back to it). Then See winner, podium, New match: after five seconds the podium is still
+  on screen. Whether the scores were reset was not checked: the probe read the store without
+  waiting for it.
 - B4: with the main clock paused, two clicks on Confirm vote for the only impostor throw
   `IllegalStateException: Game is not waiting for a vote`.

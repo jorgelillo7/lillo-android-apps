@@ -228,10 +228,10 @@ explains it faster than the rules.
 The game in progress SHALL be kept in the ViewModel's saved state, so that when Android stops the
 app in the background mid-round (a call, the camera) the same cards, survivors, last elimination,
 forced vote and pending guess come back, and the round plays on. A game that had already scored
-SHALL NOT score again once brought back. Before the first game nothing SHALL be kept. The game holds
-every secret, so it SHALL never go to disk or backups.
+SHALL NOT score again once brought back. Before the first game nothing SHALL be kept.
 
-A party does not restart a round because someone took a call.
+A party does not restart a round because someone took a call. The game holds every secret, so it is
+kept only for the task, never on disk or in backups.
 
 #### Scenario: brought back
 - **WHEN** a round of five is stopped after a civilian was voted out and time ran out **THEN** it comes back with the same cards, word and survivors, the elimination and the forced vote, and voting out the impostor wins it
@@ -246,10 +246,10 @@ A party does not restart a round because someone took a call.
 
 "Report this word" SHALL open the Google Form in the browser, prefilled with the word, the similar
 word (empty when there is none), the pack, the language, the reasons ticked joined by commas, and the
-comment trimmed; the app itself SHALL send nothing over the network. The form's field ids are those
-of the live form (`WordReport`, `apps/whos-lying/OPERATIONS.md`).
+comment trimmed. The form's field ids are those of the live form (`WordReport`,
+`apps/whos-lying/OPERATIONS.md`).
 
-A player reports a bad word in two taps; the app keeps its no-network promise.
+A player reports a bad word in two taps, and the browser sends it: the app itself never goes online.
 
 #### Scenario: the form link
 - **WHEN** a report is made for "Café" with "Té", two reasons and a padded comment **THEN** the link points at the live form with each value in its field and the comment trimmed
