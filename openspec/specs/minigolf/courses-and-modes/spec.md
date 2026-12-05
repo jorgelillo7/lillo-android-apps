@@ -65,8 +65,11 @@ The ball's pattern, its trail and the flag SHALL be picked in Settings ("Ball, t
 among what is earned; the first of each is always there. Patterns come with medals (3, 12) and a
 course all in gold; flags with each course's cup and 18 golds; trails with days played (3), a
 best run of days in a row (5) and golds (9). Keeping a day's official round SHALL count the day
-once. Something not earned SHALL show a padlock that tells how to earn it, and SHALL never be
-worn or kept. They are drawn only; the simulation never reads them.
+once. Something not earned SHALL show a padlock that tells how to earn it and how far the player
+is ("Gold on 9 holes (7/9)"), and SHALL never be worn or kept; an earned one is put on as it is
+tapped. A hole or round result that unlocks something SHALL show it on a "New!" card with "Wear
+it", and a dot SHALL mark the gear and the locker until the locker is opened. The day's leader
+flies their flag on the day's table. They are drawn only; the simulation never reads them.
 
 #### Scenario: unlocking
 - **WHEN** a player starts **THEN** the first pattern, trail and flag are theirs
@@ -75,9 +78,12 @@ worn or kept. They are drawn only; the simulation never reads them.
 - **WHEN** the day's round is kept twice **THEN** the day counts once
 - **WHEN** something not earned is saved **THEN** the first of its kind is worn instead
 - **WHEN** a ball id is built **THEN** its colour and pattern come back from it
+- **WHEN** a padlock is tapped **THEN** its goal reads with the player's progress, never past the goal
+- **WHEN** a result crosses a goal **THEN** the item is news until the locker is opened, and "Wear it" puts it on, never something not earned
 - *Verifies:* `test_the_first_of_each_is_always_there`, `test_medals_and_cups_unlock_patterns_and_flags`,
   `test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept`, `test_keeping_the_days_official_round_counts_the_day_once`,
-  `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`
+  `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`,
+  `test_a_locked_item_says_how_far_the_player_is`, `test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened`
 
 ### Requirement: Words in both languages, colours told apart at night
 

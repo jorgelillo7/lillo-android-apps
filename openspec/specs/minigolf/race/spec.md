@@ -129,21 +129,27 @@ with a tall screen, stay inside the safe area and keep the hole's name clear of 
 ### Requirement: Some days bring a twist
 
 From 14 December 2026 (day 20801) each block of eight days SHALL hold four plain days and each
-twist once (mirrored, icy, small cup, night), shuffled by `hash("minigolf-twists-<block>")`;
-known days are pinned. A twist is part of the day: it SHALL be named on the round's card before
-it starts and on the HUD, and a friend's code SHALL carry its day's twist and be refused when it
-does not match. Mirrored, icy and small-cup times SHALL not stand as course bests (night only
-changes the picture); the official round and the day's table keep them. Courses, Stroll, pass and
-play and challenges are always played plain.
+twist once (mirrored, icy, small cup, night), shuffled by `hash("minigolf-twists-<block>-<try>")`:
+the first try that never gives the same twist two days running nor more than two twist days in a
+row, across the block's edges too, and whose first twist ever is mirrored or night; known days are
+pinned. A twist is part of the day: it SHALL be named on the menu, on the round's card before it
+starts and on the HUD, and a friend's code SHALL carry its day's twist and be refused when it does
+not match. Mirrored, icy and small-cup times SHALL earn no medals nor course bests (night only
+changes the picture): the round's result and the shared message show the twist's tag or badge
+instead of medals, and the card says "No medals or bests today"; the official round and the day's
+table keep the times. Courses, Stroll, pass and play and challenges are always played plain.
 
 #### Scenario: the day's twist
 - **WHEN** the days from 20801 are drawn **THEN** they give the pinned twists, and every block holds each twist once
+- **WHEN** 120 blocks are drawn **THEN** no twist falls on two days running, no more than two twist days come in a row, and the first twist is mirrored or night
 - **WHEN** a friend's code carries another twist than its day's **THEN** it is refused
 - **WHEN** a twisted round is the player's official one **THEN** it stays on the table, but sets no course best
+- **WHEN** an icy, small-cup or mirrored round is shared **THEN** the message has the twist's badge, not medals; a plain or night round has a medal per hole
 - **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
-- *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_a_friends_code_must_be_of_the_days_twist`,
+- *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_the_twists_never_repeat_or_pile_up_and_open_gently`,
+  `test_a_friends_code_must_be_of_the_days_twist`,
   `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
-  `test_a_challenge_is_played_plain_on_a_twisted_day`
+  `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`
 
 ### Requirement: Codes carry the player's cosmetics
 

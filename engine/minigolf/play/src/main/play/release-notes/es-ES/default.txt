@@ -1,4 +1,5 @@
 Sorpresas y premios ⛳
 - Algunos días la ronda trae sorpresa: hoyos en espejo, hielo, hoyo pequeño o de noche
 - Gana dibujos de bola, estelas y banderas con medallas, copas y días seguidos; elígelos en Ajustes
-- Tu fantasma lleva tu bola y tu estela en el juego de tus amigos, y tu enlace enseña tu bandera
+- Tu fantasma lleva tu bola y tu estela, y quien va primero luce su bandera
+- Avisa a tu grupo de que actualice: las versiones anteriores no leen los enlaces nuevos
