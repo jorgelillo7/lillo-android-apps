@@ -26,7 +26,7 @@ Simple, fun and professional, at the level of mobile game ads:
   pack puts the cards beside the chart.
 
 ## Kits
-Each seat plays in its colour, with a dark away kit when the two would look alike:
+Each seat plays in its colour; the dark tone fills the buttons behind white text:
 
   | Seat | Home | Away and fill |
   |---|---|---|
@@ -39,16 +39,18 @@ Each seat plays in its colour, with a dark away kit when the two would look alik
   | lillogafe | light green `7ad06b` | `294724` |
   | El Invitado | white `f2f2f2` | `5c5c5c` |
 
-- The rival switches to away when the two home kits would look alike to anyone
-  (`Palette.kits()`). The keeper wears the team's other tone.
+- On the penalty spot the shooter wears the home kit, except ManuPodcast, whose salmon reads as
+  bare skin on the model and who plays in the away tone (`SKIN_LIKE_KITS` in `penalties.gd`). The
+  keeper wears the team's other tone (`_kit_colours` in `view/arena_view.gd`).
 - The pitch is a darker green (`2f7d3c` / `38893f`), so every home kit stands out on it.
 
 ## The players and the crowd
 Footballers from Kenney's Animated Characters (CC0), committed in `assets/players/` with their
 licence, in a kit drawn by `tools/generate_kit.py` on Kenney's skater skin and coloured per team
 by `view/kit.gdshader`.
-- **The kick** is built on the idle pose in `view/models.gd` (thigh back, through and up), checked
-  by `test_footballer.gd`.
+- **The kick** is keyed on the idle pose in `tools/blender/clips.py` (thigh back, through and up),
+  baked into `football.glb`; `view/models.gd` times it (`KICK_CONTACT`), checked by
+  `test_footballer.gd`.
 - **The crowd** is the same body baked into poses and drawn as a MultiMesh. Each fan takes its own
   skin tone (six), hair colour (seven) and height from a hash of where it stands, and a share of
   them long hair: boxes on the head bone (`Models.add_long_hair`) the shader folds away on the

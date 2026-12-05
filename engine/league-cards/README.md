@@ -7,8 +7,9 @@ Behaviour: [openspec/specs/league-cards/](../../openspec/specs/league-cards/). L
 
 **Status: on Google Play** (`com.jorgelillo.leaguecards`). 3.0 (versionCode 19) replaced the 2.x
 auto-battler with the same package, upload key and save store: the manager picked in 2.x carries
-over, nothing else does. The 2.x code (shop, arena, jornada codes and the link plugin) lives in
-git history, up to the `league-cards/v18` tag.
+over, nothing else does. The 2.x shop, jornada codes and link plugin live in git history, up to
+the `league-cards/v18` tag; `game/catalog.gd` (all but the managers) and the arena half of
+`view/arena_view.gd` are 2.x code still in the tree and unused by 3.0.
 
 ## How it plays
 - **A kick:** the shooter picks a card from the hand and drags to the goal; the keeper dives left,

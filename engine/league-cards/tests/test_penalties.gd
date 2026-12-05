@@ -232,3 +232,56 @@ func test_cup_preview_shows_a_card_without_keeping_it() -> void:
 	assert_almost_eq(after.pot, before.pot + 1.0, 0.001)
 	assert_false(run.picked, "a preview keeps nothing")
 	assert_eq(P.side_stats(run), before)
+
+
+func test_todo_o_nada_shoots_exactly_where_aimed_or_into_the_clouds() -> void:
+	var sky := 0
+	for n in 100:
+		var s := Shootout.new(_side("ruben"), {"id": "candado", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", n)
+		var k := s.kick(0, 0, Vector2(0.6, 0.5), Shootout.CENTRE)
+		if k.why == "todo_o_nada":
+			sky += 1
+			assert_eq(k.result, "miss")
+		else:
+			assert_eq(k.at, Vector2(0.6, 0.5), "perfect aim")
+	assert_between(sky, 5, 40, "about one shot in five goes to the clouds")
+
+
+func test_the_gafe_either_trips_the_keeper_or_slips() -> void:
+	var seen := {}
+	for n in 60:
+		var s := Shootout.new(_side("gafe"), {"id": "pulpo", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", n)
+		var k := s.kick(0, 0, Vector2(0.6, 0.3), Shootout.RIGHT)
+		seen[k.why] = true
+		assert_eq(k.result, "goal" if k.why == "gafe_bien" else "miss", k.why)
+	assert_eq(seen.keys().size(), 2, "both ways happen")
+
+
+func test_the_audio_keeps_the_rival_keeper_in_the_centre() -> void:
+	var centre := {"manu": 0, "ariete": 0}
+	for id in centre:
+		for n in 200:
+			var s := Shootout.new(_side(id), {"id": "candado", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "lucen", n)
+			centre[id] += 1 if s.ai_dive(0) == Shootout.CENTRE else 0
+	assert_gt(centre.manu, centre.ariete * 3, "ManuPodcast's audio holds the keeper in the middle")
+
+
+func test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind() -> void:
+	var saves := [0, 0]
+	for behind in 2:
+		for n in 200:
+			var s := Shootout.new(_side("gacela"), {"id": "candado", "level": 1}, _side("ariete"), {"id": "javi", "level": 1}, "manu", n)
+			s.goals = [1, 0] if behind else [0, 0]
+			if s.kick(0, 0, Vector2(0.7, 0.65), Shootout.RIGHT).result == "save":
+				saves[behind] += 1
+	assert_gt(saves[1], saves[0] + 50, "behind, Nostrajavi flies")
+
+
+func test_the_adivino_names_the_right_side_or_nothing() -> void:
+	var named := 0
+	for n in 100:
+		var s := Shootout.new(_side("ariete"), {"id": "gato", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", n)
+		var hint := s.hint(Vector2(-0.7, 0.4))
+		assert_true([Shootout.LEFT, Shootout.CENTRE].has(hint))
+		named += 1 if hint == Shootout.LEFT else 0
+	assert_between(named, 30, 90, "about six times in ten")
