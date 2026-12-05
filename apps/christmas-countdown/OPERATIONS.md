@@ -13,6 +13,8 @@ Module paths: app `:apps:christmas-countdown:app`, logic `:apps:christmas-countd
 | Task | Command |
 |---|---|
 | Unit tests (domain logic) | `./gradlew :apps:christmas-countdown:domain:test` |
+| App tests (flow, ViewModel, reminders, screenshots) | `./gradlew :apps:christmas-countdown:app:testDebugUnitTest` |
+| Check / re-record screenshots | `./gradlew :apps:christmas-countdown:app:verifyRoborazziDebug` / `recordRoborazziDebug` → `app/src/test/screenshots/` |
 | All tests in the repo | `./gradlew test` |
 | Lint | `./gradlew :apps:christmas-countdown:app:lintDebug` → `apps/christmas-countdown/app/build/reports/lint-results-debug.html` |
 | Debug APK | `./gradlew :apps:christmas-countdown:app:assembleDebug` |
@@ -38,7 +40,8 @@ Module paths: app `:apps:christmas-countdown:app`, logic `:apps:christmas-countd
 
 ```bash
 # 1. Bump versionCode / versionName in apps/christmas-countdown/app/build.gradle.kts
-# 2. Release notes: app/src/main/play/release-notes/{en-US,es-ES}/default.txt
+# 2. Release notes: app/src/main/play/release-notes/{en-US,es-ES}/default.txt, and a row in release-notes.md
+#    If the code changed: scripts/generate-baseline-profiles.sh christmas-countdown (emulator running)
 # 3. Build, test and verify
 ./gradlew test :apps:christmas-countdown:app:lintDebug :apps:christmas-countdown:app:bundleRelease
 apps/christmas-countdown/tools/smoke_test.sh        # needs a running emulator
@@ -79,7 +82,8 @@ Release history and notes: [release-notes.md](release-notes.md).
 
 Rules in `domain/Reminders.kt` (unit tested); `reminders/ReminderScheduler` keeps one WorkManager
 job at the next slot (10:00 or 14:00 of a day with a possible reminder) and `ReminderWorker` shows
-it if it still applies, then schedules the next. Re-planned on every app start.
+it if it still applies, then schedules the next. Every app start makes sure a job is planned,
+without cancelling one that is due.
 
 Try one on the emulator: `scripts/emulator.sh date 120513582026` (5 Dec, 13:58), start the app,
 accept the reminders card, wait two minutes for "Door 5 is still closed"; `date 122509592026` for

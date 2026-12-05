@@ -3,9 +3,11 @@
 Twenty-four doors, one unlocking each day of December, behind them a different activity
 or song every year, in an order that is the same for everyone within a year.
 
-- **Source:** `apps/christmas-countdown/domain/` (`AdventCalendar`, `AdventPlan`)
+- **Source:** `apps/christmas-countdown/domain/` (`AdventCalendar`, `AdventPlan`),
+  `apps/christmas-countdown/app/` (`AdventViewModel`, `AdventScreen`, `SettingsRepository`)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`AdventCalendarTest`,
-  `AdventPlanTest`), `apps/christmas-countdown/app/src/test/` (`AdventDoorsTest`)
+  `AdventPlanTest`), `apps/christmas-countdown/app/src/test/` (`AdventDoorsTest`,
+  `AdventViewModelTest`, `ChristmasScreensScreenshotTest`)
 
 ---
 
@@ -33,7 +35,25 @@ In a shuffled grid, a door without its number cannot be found again.
 #### Scenario: door states
 - **WHEN** door 1 is opened, doors 2 and 3 can be opened and door 4 is locked **THEN** each
   door shows its number and is labelled opened, ready or locked with that number
-- *Verifies:* `everyDoorShowsItsDayNumberInEveryState`
+- **WHEN** the grid of 18 December is drawn with doors 1 to 14 opened **THEN** the opened
+  doors carry the gift, doors 15 to 18 the berry colour and the rest the lock, in both looks
+- *Verifies:* `everyDoorShowsItsDayNumberInEveryState`, `ChristmasScreensScreenshotTest.adventPortrait`,
+  `ChristmasScreensScreenshotTest.adventPortraitLight`
+
+### Requirement: An opened door stays open for the year, and the calendar follows the day
+
+Only a door that can be opened today SHALL be stored as opened. Opened doors SHALL be kept
+per year: they stay opened on the following days and a new year starts with every door
+closed. When the app comes back on a new day, the calendar SHALL move on to that day
+without a restart.
+
+A door a child opened yesterday must still show as opened this morning.
+
+#### Scenario: opening and coming back
+- **WHEN** it is 5 December and doors 6 and 5 are opened **THEN** only door 5 is stored as opened
+- **WHEN** the app comes back on 6 December **THEN** six doors are unlocked and door 5 is still opened
+- **WHEN** the app comes back on 2 January **THEN** no door is unlocked and none is opened
+- *Verifies:* `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`
 
 ### Requirement: The layout shuffles each year and a published year never changes
 

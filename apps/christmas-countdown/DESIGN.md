@@ -50,5 +50,6 @@ background, so every piece follows the look.
   shows its own state under a light `LilloScreenHeader`.
 - Snapshot tests pin the advent order and plan: colours may change, the algorithms may not.
 - Screenshots: countdown, sleeps and advent in both looks, countdown and advent in landscape too;
-  the countdown at twice the font size, upright and landscape (light).
+  the countdown at twice the font size, upright and landscape (light); Christmas Day upright (dark)
+  and in landscape (light).
 - The home-screen widget keeps its own dark card in both looks.
