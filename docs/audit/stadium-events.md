@@ -168,7 +168,7 @@ Left for phase 2 (main source):
 
 - `domain/Feed.kt:15` says the feed is built by `tools/stadium_events.py`; it is
   `scripts/stadium_events.py` in `jorgelillo7.github.io`. nit.
-- `app/src/main/res/values/strings.xml:24` and `values-es`: the plural is named `days_in_a_row`, but
+- `app/src/main/res/values/strings.xml:25` and `values-es`: the plural is named `days_in_a_row`, but
   a tour's nights need not be in a row (Harry Styles: 30 and 31 July, 2 August); the text itself
   ("3 days") is right. nit, worth low: rename to `days_count`.
 - S1's `DESIGN.md` line waits for the owner's call.
