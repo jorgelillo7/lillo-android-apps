@@ -10,6 +10,8 @@ scripts/godot.sh --path engine/minigolf --print-fps --disable-vsync -- --mode=st
 scripts/godot.sh --headless --path engine/minigolf --script res://tools/solve.gd -- all   # reference runs and medal times (or one hole id)
 scripts/godot.sh --headless --path engine/minigolf --script res://tools/frame_points.gd     # ball places at tee, midway and a short putt for every hole (shots with --ball=x,z --ball-from=x,z)
 .venv/bin/python engine/minigolf/tools/generate_sounds.py   # regenerate effects and music
+/Applications/Blender.app/Contents/MacOS/Blender -b -P engine/minigolf/tools/blender/landmarks.py -- [name ...]   # rebuild the landmark glbs, then --import
+/Applications/Blender.app/Contents/MacOS/Blender -b -P engine/minigolf/tools/blender/preview.py -- /tmp/pv engine/minigolf/assets/landmarks/*.glb   # renders to check them
 .venv/bin/python engine/minigolf/tools/generate_icon.py     # regenerate the launcher icons
 .venv/bin/python scripts/engine_icon_preview.py engine/minigolf /tmp/icon.png  # check them
 scripts/engine-template.sh engine/minigolf                  # slim engine (6 min, once per profile change)

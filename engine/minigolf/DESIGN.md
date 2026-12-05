@@ -52,9 +52,14 @@ shows each friend's ball and the leader's flag.
 
 ## World
 
-Everything is built from the hole's data at run time (`view/world.gd`), flat-shaded with vertex
+Everything is built from the hole's data at run time (`view/world.gd`), shaded with vertex
 colours, so a hole is a handful of merged meshes (ground, rails, props, swaying foliage, water,
-clouds) plus its movers and turning parts; no bought or downloaded models:
+clouds) plus its movers and turning parts; no bought or downloaded models. The landmarks are
+modelled in Blender by script (`tools/blender/landmarks.py`, glbs in `assets/landmarks/`): each
+face carries a palette role (its material's name: `white`, `roof`, `stripe` for the course's
+colour, `steel`…) and a shade, and `view/landmark_kit.gd` writes it into the same meshes in the
+look's colours, smoothing normals only within a region the script marks, so towers are round and
+boxes keep their edges:
 
 - **Islets**: the track's footprint grown 2.8 m, rounded and given a pebble's wobbly rim, cut
   where the track is open to the sea (a boardwalk, a jump) but always solid under every cell: a
@@ -74,12 +79,16 @@ clouds) plus its movers and turning parts; no bought or downloaded models:
   walls, in sandstone, keep the size the ball meets on both sides.
 - **Obstacles**: bumpers as striped fairground drums, the turning bar of the windmill hole, the
   sliding gate; the lighthouse is a round obstacle in Coast 5.
-- **Landmarks and props** (`_prop`, `_landmark`): whitewashed windmill with turning sails,
-  striped lighthouse with a turning lamp (a beam at dusk), bandstand, beach bar, tiled fountain,
-  parasols and the bandstand's roof in cloth the sun shines through (light underneath), buoys, a
-  cable car in the Sierra (a braced pylon on a plinth) whose cable runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
+- **Landmarks and props** (`_prop`, `_landmark`): a whitewashed windmill with a stone band, a
+  tail pole and four lattice sails that turn; a striped lighthouse with a dark gallery, a railing
+  and a red dome, its lamp turning (a beam at dusk); a bandstand with steps, a balustrade and a
+  striped onion roof; a beach bar under a striped tent roof and awning, with stools, a lifebuoy
+  and a surfboard; a fountain in blue-and-white tiles with an upper bowl spilling streams;
+  parasols and the cloth roofs in cloth the sun shines through (light underneath), buoys, a
+  cable car in the Sierra (a braced pylon on a plinth, a windowed cabin on its grip) whose cable
+  runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
   islet of its own beyond the cup, off to one side so the flag stays clear, joined by a stone
-  aqueduct when close, so every hole has a silhouette. Props turn their fronts to the tee.
+  aqueduct when close (piers and arches with lighter voussoirs, repeated and scaled to the gap), so every hole has a silhouette. Props turn their fronts to the tee.
 - **Dressing** (`_scatter`): trees (a round crown of faceted puffs, some in blossom), bushes,
   sandstone rock clusters and flowers scattered on the islet from the hole's id, palms on the
   Coast and snow-tipped pines in the Sierra; trees stand back from the rails and only flowers grow
