@@ -1,0 +1,6 @@
+model: gemini-3-pro-image
+aspect: 16:9
+transparent: True (green)
+ref: /private/tmp/claude-501/s/952839519967/scratchpad/design/raw/ref-badge-fwd.png
+
+A blank title banner for the home screen of a mobile football game, in the polished cartoon style of top casual mobile game ads: thick dark navy outlines, bold flat colours with soft cel shading and glossy highlights. A wide, gently arched ribbon banner in deep orange (#e0662f) with a bright gold (#ffc83d) rim, its two notched tails folded behind both ends in darker orange, and under its middle a smaller rounded dark navy (#2b2340) plate with a gold rim. Both the ribbon and the plate are completely blank and empty: absolutely no text, no letters, no symbols on them. A few small gold stars and white sparkles around the edges. Seen straight from the front, centered, filling the width. No background scenery.

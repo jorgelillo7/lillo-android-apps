@@ -6,6 +6,10 @@ const Palette := preload("res://game/palette.gd")
 
 const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
 const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+## The panels behind every menu: a deep navy the glossy panel skin is tinted with.
+const PANEL := Color("211c3a")
+## Fredoka is a variable font that loads Light by default; buttons and numbers read better heavier.
+static var BODY_BOLD: FontVariation = _bold()
 
 ## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
 ## TEXT_S is the floor for reading text: smaller Fredoka turns to mush on a phone, where a unit
@@ -34,7 +38,7 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
-	l.add_theme_font_override("font", TITLE_FONT if title else BODY_FONT)
+	l.add_theme_font_override("font", TITLE_FONT if title else BODY_BOLD)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", colour)
 	l.add_theme_color_override("font_outline_color", Palette.INK)
@@ -103,28 +107,26 @@ static func avatar(id: String, size: float) -> Control:
 static func button(text: String, fill: Color, action: Callable, size := BUTTON, height := 72.0, enabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_override("font", BODY_FONT)
+	# Big buttons speak in the title face; small ones in Fredoka at a readable weight.
+	b.add_theme_font_override("font", TITLE_FONT if size >= BUTTON_MAIN else BODY_BOLD)
 	b.add_theme_font_size_override("font_size", size)
 	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_outline_color", Palette.INK)
 	# The theme's thick outline suits big labels; on small ones it blurs the letters.
 	b.add_theme_constant_override("outline_size", 10 if size >= BUTTON_MAIN else 5)
 	# Still readable when it cannot be pressed: the dimmer box says it is off, the text must not.
 	b.add_theme_color_override("font_disabled_color", Palette.MUTED)
-	for state in ["normal", "hover", "focus"]:
-		b.add_theme_stylebox_override(state, LilloTheme.box(fill, fill.darkened(0.45), false, 16))
-	b.add_theme_stylebox_override("pressed", LilloTheme.box(fill, fill.darkened(0.45), true, 16))
-	b.add_theme_stylebox_override("disabled", LilloTheme.box(fill.darkened(0.35), fill.darkened(0.6), false, 16))
+	LilloSkin.dress(b, fill)
 	b.custom_minimum_size = Vector2(0, height)
 	b.disabled = not enabled
 	b.pressed.connect(action)
 	return b
 
 
-## A dark card centred near the top of `parent`, with a column to fill.
+## A dark glossy card centred near the top of `parent`, with a column to fill.
 static func card(parent: Control, top := 300.0) -> VBoxContainer:
-	var panel := LilloTheme.card(Palette.INK)
-	# Nearly opaque, so the crowd behind never runs through the text.
-	(panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(Palette.INK, CARD_OPACITY)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", LilloSkin.box("panel", PANEL))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	panel.offset_left = 30
 	panel.offset_right = -30
@@ -137,7 +139,19 @@ static func card(parent: Control, top := 300.0) -> VBoxContainer:
 	return column
 
 
-## The triangle as three coloured chips: DEF › DEL › EXT › DEF.
+## A heading on a glossy ribbon in `colour`, for the top of a card.
+static func ribbon(text: String, colour: Color, size := TITLE_M) -> Control:
+	var band := PanelContainer.new()
+	band.add_theme_stylebox_override("panel", LilloSkin.box("ribbon", colour))
+	band.custom_minimum_size = Vector2(0, 84)
+	band.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := label(text, true, size, Color.WHITE, true, false)
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	band.add_child(words)
+	return band
+
+
 static func triangle() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -169,3 +183,10 @@ class Heart extends Control:
 		draw_circle(Vector2(w * 0.3, h * 0.35), w * 0.24, c)
 		draw_circle(Vector2(w * 0.7, h * 0.35), w * 0.24, c)
 		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.08, h * 0.45), Vector2(w * 0.92, h * 0.45), Vector2(w * 0.5, h * 0.98)]), c)
+
+
+static func _bold() -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = BODY_FONT
+	font.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
+	return font

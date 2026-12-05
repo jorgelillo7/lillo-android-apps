@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds El Gran Llorón's icons from the drawn icon art (assets/art/icon.png, made by
-tools/art/portraits.py): the crying footballer hugging the crying cup, on the night pitch with a
-gold glow behind him.
+"""Builds El Gran Llorón's icons from the drawn icon art (assets/art/icon.png, drawn with
+scripts/gemini_image.py): the crying ball with a keeper's glove, on the night pitch with a gold
+glow behind it.
 
 Outputs (engine/league-cards/), the same files tools/generate_icon.py writes:
   assets/icons/main_192.png                                          legacy launcher icon
@@ -10,7 +10,7 @@ Outputs (engine/league-cards/), the same files tools/generate_icon.py writes:
 
 The art sits inside the adaptive safe zone (a circle of radius 33 in the 108 viewport). The
 monochrome layer is the art's silhouette with its dark outlines cut out, so the system's tint
-still shows the face and the cup.
+still shows the face.
 
 Usage (repo root): .venv/bin/python engine/league-cards/tools/art/icon_from_art.py
 """
