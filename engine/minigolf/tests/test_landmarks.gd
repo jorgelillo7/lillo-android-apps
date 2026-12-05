@@ -59,3 +59,16 @@ func test_a_drawn_landmark_wears_the_course_stripe() -> void:
 		if absf(c.h - stripe.h) < 0.01 and c.v <= stripe.v + 0.001 and c.v > stripe.v * 0.8:
 			violet = true
 	assert_true(violet, "the windmill's band wears the Sierra's stripe")
+
+
+func test_the_camera_knows_how_tall_every_landmark_is() -> void:
+	# Prop kinds the camera tilts over, by the model that draws them.
+	var models := {"lighthouse": "lighthouse", "windmill_house": "windmill", "windmill": "windmill",
+		"bandstand": "bandstand", "beach_bar": "beach_bar", "cable_car": "cable_car", "fountain": "fountain"}
+	for kind in models:
+		var top := -INF
+		for part in MinigolfLandmarkKit.parts(models[kind]).values():
+			for p in part.points:
+				top = maxf(top, (part.pivot * p).y)
+		assert_true(MinigolfCameraRig.TALL.has(kind), "%s is in TALL" % kind)
+		assert_gte(float(MinigolfCameraRig.TALL.get(kind, 0.0)), top, "%s: TALL covers its model" % kind)
