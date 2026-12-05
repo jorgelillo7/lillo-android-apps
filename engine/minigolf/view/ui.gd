@@ -37,7 +37,7 @@ const BACK_SIZE := 60.0
 ## Room kept between the back button and the HUD's text.
 const BACK_GAP := 12.0
 ## Room for the round card's twist, the longest (name, line and the note on bests) included.
-const ROUND_INTRO_TWIST_HEIGHT := 156.0
+const ROUND_INTRO_TWIST_HEIGHT := 176.0
 ## The smallest text on a card.
 const CARD_SMALLEST := 24
 ## A locker choice's square: 48 dp or more on a 1080-wide phone.
@@ -558,7 +558,7 @@ func show_challenge_intro(friend: String, avatar: int, ticks: int, where: String
 	column.add_child(_label(texts.challenge_intro % friend, 46, colours.accent))
 	column.add_child(_label(MinigolfScore.time(ticks, texts.language), 72, colours.ink))
 	column.add_child(_label(texts.challenge_target % where, 26, colours.ink, true))
-	column.add_child(_label(texts.hints.pull, 22, colours.ink, true))
+	column.add_child(_label(texts.hints.pull, CARD_SMALLEST, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.challenge_go, func() -> void: challenge_started.emit(), colours.accent, 34)))
 	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("challenge_intro", _centre(panel))
@@ -614,7 +614,7 @@ func show_round_result(total: int, holes: Array, official: bool, twist := Minigo
 		column.add_child(_twist_tag(twist, 30))
 		if not medals:
 			column.add_child(_label(texts.twist_best, 26, colours.ink, true))
-	column.add_child(_label(texts.official if official else texts.practice, 22, colours.ink, true))
+	column.add_child(_label(texts.official if official else texts.practice, CARD_SMALLEST, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.share, func() -> void: share_picked.emit(), colours.accent, 32)))
 	column.add_child(_centre_row(_button(texts.table, func() -> void: table_picked.emit())))
 	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
@@ -812,7 +812,7 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	field.custom_minimum_size = Vector2(420, 64)
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_centre_row(field))
-	column.add_child(_label(texts.name_note, 20, colours.ink, true))
+	column.add_child(_label(texts.name_note, CARD_SMALLEST, colours.ink, true))
 	column.add_child(_label(texts.pick_avatar, 26, colours.ink, true))
 	var faces := GridContainer.new()
 	faces.columns = 6

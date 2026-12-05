@@ -627,7 +627,7 @@ func _demo_round_result() -> void:
 		round_results.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
 	world.build(MinigolfCourses.by_id(round_results[2].hole))
 	camera.frame(world.hole)
-	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true)
+	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true, twist)
 
 
 # --- Sharing ------------------------------------------------------------------------------
