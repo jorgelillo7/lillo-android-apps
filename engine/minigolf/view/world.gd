@@ -12,6 +12,8 @@ const BEVEL := 0.06
 ## Tiles per cell side on the track, and the width of the soft darker edge along a rail.
 const SUB := 4
 const EDGE := 0.55
+## How far an icy day frosts the grass towards the ice's sheen.
+const FROST := 0.45
 const WATER := preload("res://view/water.gdshader")
 const FOLIAGE := preload("res://view/foliage.gdshader")
 const CLOUD := preload("res://view/cloud.gdshader")
@@ -115,6 +117,8 @@ func build(on_hole: MinigolfHole, rules := {}) -> void:
 	_water_st = KIT.begin()
 	_islands(ground)
 	_track(ground)
+	if bool(_rules.get("icy", false)):
+		_frost(ground)
 	_rails(rails)
 	_bumpers(_props)
 	_cup(_props)
@@ -484,9 +488,42 @@ static func _resample(outline: PackedVector2Array, spacing: float) -> PackedVect
 	return out
 
 
+## Frost glints on an icy day: small four-pointed stars lying on the grass, two per cell, placed
+## by the hole so they never move between builds.
+func _frost(st: SurfaceTool) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(hole.id + "-frost")
+	var c := MinigolfHole.CELL
+	for key: Vector2i in hole.cells:
+		if hole.cells[key].surface != "grass":
+			continue
+		for n in 2:
+			var at := Vector2(key.x * c + random.randf_range(0.3, c - 0.3), key.y * c + random.randf_range(0.3, c - 0.3))
+			var y := hole.height_at(at.x, at.y) + 0.012
+			var r := random.randf_range(0.07, 0.12)
+			var centre := Vector3(at.x, y, at.y)
+			for k in 4:
+				var d := Vector2.from_angle(k * PI / 2.0 + 0.4)
+				var tip := Vector3(d.x, 0, d.y) * r
+				var side := Vector3(-d.y, 0, d.x) * r * 0.22
+				KIT.tri(st, centre + side, centre + tip, centre - side, Color.WHITE)
+
+
+## How far `p` is from side `dir` of the cell at (`x0`, `z0`), `c` wide.
+static func _towards_edge(p: Vector2, x0: float, z0: float, c: float, dir: String) -> float:
+	match dir:
+		"N": return p.y - z0
+		"S": return z0 + c - p.y
+		"W": return p.x - x0
+	return x0 + c - p.x
+
+
 ## The track: each cell in half-metre tiles so the mown bands run a metre wide and the grass
-## darkens softly towards a rail; sand and ice, boost strips, cliff faces where a level drops.
+## darkens softly towards a rail; sand and ice, boost strips, cliff faces where a level drops. On
+## an icy day the grass is frosted; at night an open edge is lit.
 func _track(st: SurfaceTool) -> void:
+	var frosty := bool(_rules.get("icy", false))
+	var night := colours.has("glow")
 	var c := MinigolfHole.CELL
 	var tile := c / SUB
 	var low := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
@@ -507,6 +544,8 @@ func _track(st: SurfaceTool) -> void:
 					"ice": base = colours.ice
 				if cell.boost != "":
 					base = colours.fairway
+				if frosty and cell.surface == "grass":
+					base = base.lerp(colours.ice_sheen, FROST)
 				var corners := [Vector2(x0 + i * tile, z0 + j * tile), Vector2(x0 + (i + 1) * tile, z0 + j * tile),
 					Vector2(x0 + (i + 1) * tile, z0 + (j + 1) * tile), Vector2(x0 + i * tile, z0 + (j + 1) * tile)]
 				var points := []
@@ -520,6 +559,15 @@ func _track(st: SurfaceTool) -> void:
 					if bordered.W: edge = minf(edge, (p.x - x0) / EDGE)
 					if bordered.E: edge = minf(edge, (x0 + c - p.x) / EDGE)
 					var shade: Color = colours.fairway_edge if cell.surface == "grass" else base.darkened(0.12)
+					# At night an edge with no rail, where the ball falls, is lit instead of shaded.
+					var drop := 1.0
+					if night:
+						for dir in ["N", "S", "W", "E"]:
+							if bordered[dir] and hole.open.has("%d,%d,%s" % [key.x, key.y, dir]):
+								drop = minf(drop, _towards_edge(p, x0, z0, c, dir) / EDGE)
+					if drop < 1.0:
+						tints.append(base.lerp(colours.glow, 0.7 * (1.0 - clampf(drop, 0.0, 1.0))))
+						continue
 					tints.append(base.lerp(shade, 0.85 * (1.0 - clampf(edge, 0.0, 1.0))))
 				if cell.surface == "ice":
 					KIT.quad4(_ice_st, points[0], points[1], points[2], points[3], tints[0], tints[1], tints[2], tints[3])

@@ -355,7 +355,7 @@ func _world_look(night: bool) -> void:
 ## What the world draws besides the hole: the cup's size and the player's flag.
 func _world_rules() -> Dictionary:
 	return {"cup_radius": float(MinigolfTwist.rules(playing_twist).get("cup_radius", MinigolfSim.CUP_RADIUS)),
-		"flag": int(MinigolfProgress.profile().flag)}
+		"flag": int(MinigolfProgress.profile().flag), "icy": playing_twist == MinigolfTwist.ICY}
 
 
 func _start_party(names: Array, use_today: bool) -> void:

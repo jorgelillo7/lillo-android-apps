@@ -780,6 +780,14 @@ func _table_row(place: int, row: Dictionary) -> Control:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name)
+	if place == 1:
+		# The day's leader plants their flag.
+		var flag := Control.new()
+		flag.custom_minimum_size = Vector2(44, 52)
+		flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var flag_id := int(row.get("flag", 0))
+		flag.draw.connect(func() -> void: draw_flag(flag, 48.0, flag_id, ink))
+		line.add_child(flag)
 	var time := _label(MinigolfScore.time(int(row.total), texts.language), 30, colours.ink)
 	time.add_theme_constant_override("outline_size", 0)
 	line.add_child(time)

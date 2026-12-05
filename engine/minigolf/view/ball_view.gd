@@ -98,6 +98,10 @@ func _init(palette: Dictionary) -> void:
 		_dots.append(dot)
 
 
+## An earned trail is drawn wider and stronger than the plain one, to be seen at phone size.
+var _bold_trail := false
+
+
 ## Dresses the ball: `ball_id` its colour and pattern (MinigolfCosmetics), `trail` its trail.
 func wear(ball_id: int, trail: int) -> void:
 	var colour := MinigolfPalette.ball_colour(ball_id)
@@ -105,6 +109,7 @@ func wear(ball_id: int, trail: int) -> void:
 	_ball_material.set_shader_parameter("trim", MinigolfPalette.ball_trim(ball_id))
 	_ball_material.set_shader_parameter("pattern", MinigolfCosmetics.pattern_of(ball_id))
 	_trail.colour_at = MinigolfPalette.trail_colours(trail, colour, func() -> float: return _time)
+	_bold_trail = trail != 0
 
 
 ## At night the ball glows and lights the ground round it.
@@ -158,7 +163,9 @@ func show_ball(at: Vector3, ready: bool, delta: float) -> void:
 ## The trail behind a moving ball: wider and stronger with speed, gone while the ball is slow.
 func _show_trail(at: Vector3) -> void:
 	var strength := clampf((_speed - 0.5) / TRAIL_FULL, 0.0, 1.0)
-	_trail.draw(at, MinigolfSim.RADIUS * (0.6 + 0.9 * strength), 0.35 + 0.6 * strength if strength > 0.01 else 0.0)
+	var width := MinigolfSim.RADIUS * ((0.9 + 1.4 * strength) if _bold_trail else (0.6 + 0.9 * strength))
+	var alpha := (0.6 + 0.4 * strength) if _bold_trail else (0.35 + 0.6 * strength)
+	_trail.draw(at, width, alpha if strength > 0.01 else 0.0)
 
 
 ## A puff of dust at `at` (a rail hit, a landing), `strength` 0 to 1.
