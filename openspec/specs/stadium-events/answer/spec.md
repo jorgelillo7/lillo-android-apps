@@ -92,8 +92,8 @@ nothing to set up, and the About sheet SHALL open from the screen and close back
 
 ### Requirement: The answers follow the date
 
-Back in the app on a new day, today's and tomorrow's answers SHALL move on to the new date, from the
-copy on the phone.
+Back in the app on a new day, today's and tomorrow's answers SHALL move on to the new date.
+
 
 #### Scenario: a new day
 - **WHEN** the app was left on the day before the match and the user comes back on the match day **THEN** today answers the match and tomorrow is calm
@@ -103,7 +103,7 @@ copy on the phone.
 
 While no widget of the app is on the home screen, the screen SHALL offer it: with a button when the
 launcher accepts requests, always with the way to add it by hand. A request the launcher drops SHALL
-keep the offer, and a widget added by hand SHALL be noticed on the next return to the app.
+keep the offer, and a widget added by hand SHALL be noticed at the next check, which runs on every return to the app.
 
 #### Scenario: the widget offer
 - **WHEN** the launcher refuses requests **THEN** no request is made and the way by hand stays; **WHEN** it accepts and places the widget **THEN** the offer goes; **WHEN** it drops the request **THEN** the offer stays; **WHEN** the widget is added by hand **THEN** the next check sees it

@@ -52,19 +52,19 @@ class StoredStateTest {
         )
     }
 
-    /** Every field the current app writes, by name: a renamed field would drop the user's copy. */
+    /** Every field the current app writes, by name, each away from its default: a renamed field would drop the user's copy. */
     @Test
     fun theStateTheCurrentAppWritesStillReads() {
         val stored = """
             {
                 "feed": {
-                    "version": 1,
+                    "version": 2,
                     "events": [
                         {
                             "id": "atletico-vs-racing",
                             "title": "Atlético de Madrid vs Racing",
                             "kind": "match",
-                            "level": "busy",
+                            "level": "max",
                             "days": ["2027-01-09", "2027-01-10"],
                             "either": true,
                             "time": "18:30",
@@ -83,7 +83,7 @@ class StoredStateTest {
             "atletico-vs-racing",
             "Atlético de Madrid vs Racing",
             Kind.MATCH,
-            Level.BUSY,
+            Level.MAX,
             listOf("2027-01-09", "2027-01-10"),
             either = true,
             time = "18:30",
@@ -92,7 +92,7 @@ class StoredStateTest {
         )
         assertEquals(
             AppState(
-                EventFeed(events = listOf(event)),
+                EventFeed(version = 2, events = listOf(event)),
                 fetchedAt = 1_795_000_000_000L,
                 notificationsAsked = true,
                 remindedFor = LocalDate.of(2027, 1, 9)

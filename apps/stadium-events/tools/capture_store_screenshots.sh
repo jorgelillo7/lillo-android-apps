@@ -6,7 +6,8 @@
 # running emulator with internet; taps go by test tag. Then run:
 #   .venv/bin/python apps/stadium-events/tools/generate_store_assets.py
 #
-# The dates follow the agenda published on 2026-12-01: if it changes, pick days that show the same.
+# The days depend on events in the feed (Betis on 6 Dec 2026, Racing on 9 or 10 Jan 2027, the
+# Champions League final on 5 Jun 2027): pick new ones once any of them is past or moves.
 #
 # Usage: apps/stadium-events/tools/capture_store_screenshots.sh   (CAPTURE_DEVICE=tablet for tablets)
 set -euo pipefail

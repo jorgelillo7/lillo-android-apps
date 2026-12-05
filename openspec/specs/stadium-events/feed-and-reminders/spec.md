@@ -18,7 +18,7 @@ day, or that morning when the evening's did not arrive.
 
 The feed SHALL ignore unknown fields (at the top level and on events), map an unknown
 `kind` to `OTHER` and an unknown `level` to `BUSY`, and read dates, so a feed written for a
-newer app does not break an older one. The file is downloaded, so it SHALL be refused over 256 KB,
+newer app does not break an older one. The file is downloaded, so it SHALL be refused over 256 K characters,
 and its lists and texts SHALL be cut to what the screen, the widget and the notification show (at
 most 200 events, 7 days each).
 
@@ -28,7 +28,7 @@ most 200 events, 7 days each).
 - *Verifies:* `theFeedIgnoresUnknownFieldsAndValues`, `theFeedTheSitePublishesReadsAsItIs`
 
 #### Scenario: bounds
-- **WHEN** a file is larger than 256 KB **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** the first ones are kept
+- **WHEN** a file is longer than 256 K characters **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** only the limit is kept
 - *Verifies:* `aFeedLargerThanAnyRealOneIsRefused`, `everyListAndTextIsCutToWhatTheAppShows`,
   `aFeedWithMoreEventsThanTheAppShowsKeepsTheFirstOnes`
 
