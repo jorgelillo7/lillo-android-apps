@@ -5,6 +5,7 @@ import com.jorgelillo.christmascountdown.data.SettingsRepository
 import com.jorgelillo.christmascountdown.music.MusicBoxPlayer
 import com.jorgelillo.christmascountdown.reminders.ReminderScheduler
 import com.jorgelillo.christmascountdown.reminders.SeasonNotifications
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
@@ -16,6 +17,9 @@ open class ChristmasCountdownApplication : Application() {
     val appScope = CoroutineScope(SupervisorJob())
     val settings by lazy { SettingsRepository(this) }
     val musicPlayer by lazy { MusicBoxPlayer(appScope) }
+
+    /** The time the countdown reads; the JVM tests' subclass pins it to a day with a countdown. */
+    open fun now(): ZonedDateTime = ZonedDateTime.now()
 
     override fun onCreate() {
         super.onCreate()

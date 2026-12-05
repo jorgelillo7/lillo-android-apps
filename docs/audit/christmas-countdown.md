@@ -5,13 +5,6 @@ Anything that changes the advent door order or `AdventPlan` contents is deferred
 
 ## Bugs
 
-- **B1 — should-fix, worth yes, before 25 December.** `ui/countdown/CountdownScreen.kt:71` draws
-  Christmas Day without the Time/Sleeps selector, and `CountdownViewModel.kt:32` reads the real clock.
-  On 25 December `CountdownFlowTest.kt:58` (`tap(R.string.mode_sleeps)`) times out, so the Test job
-  fails on every PR that day. `tools/smoke_test.sh:9` (`tap "Time"`) fails the same way on the
-  emulator's real date. Fix: give `CountdownViewModel` a clock (default `ZonedDateTime::now`), pin a
-  date that is not Christmas Day in the flow test, and skip the mode taps in the smoke test when the
-  Christmas Day title is on screen.
 - **B2 — nit, worth yes (one line).** `music/MusicBoxPlayer.kt:24-25,31,37`: `stop()` then `play()`
   happens on every rotation (`ChristmasApp.kt:108-111`; the manifest has no `configChanges`). The
   cancelled job can still be inside `MusicBoxSynth.render`, which cannot be cancelled. Its

@@ -9,7 +9,6 @@ import com.jorgelillo.christmascountdown.ChristmasCountdownApplication
 import com.jorgelillo.christmascountdown.domain.ChristmasCountdown
 import com.jorgelillo.christmascountdown.domain.CountdownState
 import com.jorgelillo.christmascountdown.widget.updateCountdownWidgets
-import java.time.ZonedDateTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +28,7 @@ class CountdownViewModel(private val app: ChristmasCountdownApplication) : ViewM
     /** Emits the current time at the start of every wall-clock second. */
     private val clock = flow {
         while (true) {
-            val now = ZonedDateTime.now()
+            val now = app.now()
             emit(now)
             delay(1_000L - now.nano / 1_000_000)
         }
@@ -41,7 +40,7 @@ class CountdownViewModel(private val app: ChristmasCountdownApplication) : ViewM
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = CountdownUiState(ChristmasCountdown.stateAt(ZonedDateTime.now()))
+            initialValue = CountdownUiState(ChristmasCountdown.stateAt(app.now()))
         )
 
     init {

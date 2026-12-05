@@ -6,8 +6,12 @@
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/smoke_lib.sh"
 smoke_start christmas-countdown com.jorgelillo.christmascountdown 12
-tap "Time"; shot countdown
-tap "Sleeps"; shot sleeps
+if [ "$("$ADB" shell date +%m%d | tr -d '\r')" != 1225 ]; then   # Christmas Day hides the selector
+  tap "Time"; shot countdown
+  tap "Sleeps"; shot sleeps
+else
+  shot christmas_day
+fi
 tap "Advent" 5; shot advent
 tap "About" 5; shot about
 back 2
