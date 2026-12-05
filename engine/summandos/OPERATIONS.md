@@ -70,8 +70,8 @@ scripts/engine-shot.sh engine/summandos adult.png 2.5 -- --mode=play --difficult
 Game options after `--`: `--mode=play|stress` starts a run at once, `--difficulty=easy|normal|adult|expert`
 and `--level=<n>` pick it, `--autosteer` takes the better gate, `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--levels` opens the level map,
 `--palette=sunset|night` overrides the saved choice, `--shot=<png> --after=<s>` saves a
-screenshot and quits. `main.gd`'s header lists the rest (`--lang`, `--squad`, `--paused`, `--about`,
-`--settings`, `--colours`, `--cast`, `--help-card`).
+screenshot and quits. `main.gd`'s header lists the rest (`--lang`, `--squad`, `--paused`, `--about`, `--colours`,
+`--cast`), except `--settings` and `--help-card`, which open the Settings and How to play cards.
 
 ## Play Console answers
 

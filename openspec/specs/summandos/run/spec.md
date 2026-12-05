@@ -2,10 +2,12 @@
 
 One run of a level, without drawing: the squad runs forward, the player steers it left or
 right through gates, it shoots the waves coming down the lanes, and the run ends won at the
-finish or lost when no soldier is left. Stepped at a fixed rate, so it is deterministic.
+finish or lost when no soldier is left. Stepped by the time it is given: the game passes each
+frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step replays the same run.
 
 - **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing: `main.gd`, `view/ui.gd`
-- **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`); pausing:
+- **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
+  `test_gate_feel`, `test_tutorial`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -77,12 +79,14 @@ Either way the row is then taken as usual.
 - **WHEN** the player is done thinking early **THEN** the run moves on and takes the row
 - *Verifies:* `test_a_think_row_stops_the_run_for_five_seconds`
 
-### Requirement: The first level teaches by being winnable
+### Requirement: The hand-made level is winnable
 
-The hand-made first level SHALL be won by sensible choices.
+`SummandosLevel.first()`, a hand-made level with gates, two weapon crates, three waves and a boss,
+SHALL be won by sensible choices. The game itself never plays it (Recruit level 1 is generated);
+the tests use it as a fixed level.
 
-#### Scenario: first level
-- **WHEN** the first level is played taking the sensible side at each row **THEN** it is won
+#### Scenario: the hand-made level
+- **WHEN** the hand-made level is played taking the sensible side at each row **THEN** it is won
 - *Verifies:* `test_the_first_level_can_be_won_by_good_choices`
 
 ### Requirement: Recruit level 1 teaches the two verbs on its first play
