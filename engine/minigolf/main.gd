@@ -35,6 +35,8 @@ var party: MinigolfParty
 var playing := false
 var counting := false
 var aiming := false
+## Whether the aim line is drawn, read from the settings once per drag.
+var aim_line := true
 ## The finger is down during play (aiming or not); held still it pulls the camera out to look.
 var pressed := false
 var pressed_for := 0.0
@@ -55,7 +57,8 @@ var today := MinigolfDaily.today()
 var twist := MinigolfTwist.of_day(MinigolfDaily.today())
 ## The twist the hole being played is on: today's in the round, none elsewhere.
 var playing_twist := MinigolfTwist.NONE
-## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened.
+## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
+## at its end, or on the menu when it was left unfinished.
 var _round_stats := {}
 ## The screen an unlock card goes back to.
 var _reveal_back := "menu"
@@ -304,6 +307,10 @@ func _show_menu() -> void:
 	var own := MinigolfShareCode.read(MinigolfProgress.official_code(today))
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
+	if not _round_stats.is_empty():
+		var before := _round_stats
+		_round_stats = {}
+		_reveal_unlocks(before, "menu")
 
 
 ## Today's first hole behind the screens, when nothing has been drawn yet.
@@ -585,7 +592,7 @@ func _hole_done() -> void:
 	match mode:
 		"course":
 			var before := MinigolfProgress.stats()
-			var best := MinigolfProgress.record(hole.id, ticks)
+			var best := MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course), true)
 			_reveal_unlocks(before, "hole_result")
@@ -597,8 +604,7 @@ func _hole_done() -> void:
 			audio.play("medal")
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
 		"daily":
-			if MinigolfTwist.counts_for_bests(playing_twist):
-				MinigolfProgress.record(hole.id, ticks)
+			MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 			round_results.append({"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost})
 			round_index += 1
 			if round_index < round_ids.size():
@@ -641,6 +647,7 @@ func _finish_round() -> void:
 		_race_check()
 	elif not _round_stats.is_empty():
 		_reveal_unlocks(_round_stats, "round_result")
+	_round_stats = {}
 
 
 ## `--race-check`: after an autoplayed round, shares it and pastes it back plus a friend's code
@@ -717,8 +724,7 @@ func _send_challenge() -> void:
 		return
 	if last_run.is_empty():
 		return
-	var code := MinigolfShareCode.encode(MinigolfProgress.dressed({"day": today, "id": MinigolfProgress.player_id(),
-		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [last_run]}))
+	var code := MinigolfShareCode.encode(MinigolfProgress.challenge_run(last_run, today))
 	var on := MinigolfCourses.by_id(last_run.hole)
 	_send(texts.challenge_text % [me.name, _where(on), MinigolfScore.time(last_run.ticks, texts.language),
 		MinigolfShareCode.link(code)])
@@ -866,6 +872,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and sim.ready():
 			aiming = true
 			drag_start = event.position
+			aim_line = LilloSettings.read("aim", true)
 			aim_step = 0
 			aim_shot = {}
 		elif not event.pressed and aiming:
@@ -897,8 +904,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The aim line for the drag so far, from the camera as it stands now (it eases while pulling
 ## out, and the shot on release reads the same camera).
 func _show_aim_line() -> void:
-	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power,
-		LilloSettings.read("aim", true))
+	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power, aim_line)
 
 
 ## `--ball=<x>,<z>` puts the resting ball there (metres), the camera arriving from

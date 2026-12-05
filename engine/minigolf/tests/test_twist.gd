@@ -183,6 +183,17 @@ func test_a_twisted_time_never_stands_as_a_course_best() -> void:
 		assert_false(MinigolfTwist.counts_for_bests(twist), MinigolfTwist.NAMES[twist])
 
 
+func test_only_a_course_hole_or_a_round_that_counts_sets_a_best() -> void:
+	assert_true(MinigolfProgress.record_hole("course", "meadow-1", 400, MinigolfTwist.NONE, PATH))
+	for twist in [MinigolfTwist.MIRRORED, MinigolfTwist.ICY, MinigolfTwist.SMALL_CUP]:
+		assert_false(MinigolfProgress.record_hole("daily", "meadow-1", 100, twist, PATH), MinigolfTwist.NAMES[twist])
+	for mode in ["challenge", "stroll", "party"]:
+		assert_false(MinigolfProgress.record_hole(mode, "meadow-1", 100, MinigolfTwist.NONE, PATH), mode)
+	assert_eq(MinigolfProgress.best("meadow-1", PATH), 400, "no twisted round, challenge, stroll or party set it")
+	assert_true(MinigolfProgress.record_hole("daily", "meadow-1", 300, MinigolfTwist.NIGHT, PATH), "night counts")
+	assert_eq(MinigolfProgress.best("meadow-1", PATH), 300)
+
+
 func test_a_friends_code_must_be_of_the_days_twist() -> void:
 	var day := _day_with(MinigolfTwist.MIRRORED)
 	assert_gt(day, 0)
@@ -217,10 +228,12 @@ func test_a_challenge_is_played_plain_on_a_twisted_day() -> void:
 	var day := _day_with(MinigolfTwist.ICY)
 	var hole := MinigolfCourses.by_id("meadow-2")
 	var played := MinigolfDemo.play(hole, hole.solution, 30)
-	var code := MinigolfShareCode.encode({"day": day, "id": 4242, "name": "Paco", "avatar": 1, "ball": 3,
-		"kind": MinigolfShareCode.KIND_CHALLENGE,
-		"holes": [{"hole": hole.id, "ticks": played.ticks, "strokes": played.strokes, "ghost": played.ghost}]})
+	MinigolfProgress.save_profile("Paco", 1, 3, PATH)
+	var last := {"hole": hole.id, "ticks": played.ticks, "strokes": played.strokes, "ghost": played.ghost}
+	var code := MinigolfShareCode.encode(MinigolfProgress.challenge_run(last, day, PATH))
 	var run := MinigolfShareCode.read(code)
+	assert_eq([run.name, run.kind], ["Paco", MinigolfShareCode.KIND_CHALLENGE])
+	run.id = 4242
 	assert_false(run.is_empty(), "a challenge decodes on a twisted day")
 	assert_eq(run.twist, MinigolfTwist.NONE)
 	assert_eq(MinigolfProgress.receive(run, code, day, PATH), "challenge",

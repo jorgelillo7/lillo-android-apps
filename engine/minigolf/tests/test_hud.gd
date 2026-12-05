@@ -22,7 +22,9 @@ func test_the_hud_scales_with_the_screen_and_stays_in_the_safe_area() -> void:
 		var port := SubViewport.new()
 		port.size = canvas
 		add_child_autofree(port)
-		var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, LilloAudio.new({}))
+		var audio := LilloAudio.new({})
+		autofree(audio)
+		var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, audio)
 		port.add_child(ui)
 		await wait_process_frames(2)
 		var scale := MinigolfUi.hud_scale(Vector2(canvas))

@@ -90,7 +90,8 @@ played against. "Reply" is offered after a win or a tie; after a loss the card s
 
 #### Scenario: a challenge
 - **WHEN** a challenge code is received **THEN** it holds its one hole and the day's table refuses it
-- *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`
+- **WHEN** a hole is finished in a challenge, Stroll or pass and play **THEN** no course best changes
+- *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`, `test_only_a_course_hole_or_a_round_that_counts_sets_a_best`
 
 #### Scenario: the challenge's end
 - **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** the player is slower **THEN** it shows the gap, offers no "Reply" and "Again" leads
@@ -177,7 +178,7 @@ table keep the times. Courses, Stroll, pass and play and challenges are always p
 - **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
 - *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_the_twists_never_repeat_or_pile_up_and_open_gently`,
   `test_a_friends_code_must_be_of_the_days_twist`,
-  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
+  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`, `test_only_a_course_hole_or_a_round_that_counts_sets_a_best`,
   `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`,
   `test_a_round_on_a_day_that_earns_no_medals_says_so`
 
