@@ -8,7 +8,7 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
   `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
   `engine/minigolf/game/cosmetics.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`),
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`),
   `engine/core/tests/test_android.gd`
 
 ---
@@ -47,8 +47,11 @@ printable characters. Every code in a pasted chat SHALL be found, each once.
 - **WHEN** an avatar, a time, the strokes or a ghost is out of range **THEN** the code is refused
 - **WHEN** a name has control characters or is too long **THEN** it is cleaned and cut
 - **WHEN** a chat holds two codes, one twice **THEN** both are found once
+- **WHEN** a code with a true checksum has a byte left over, an unknown version, an empty or overlong name, a colour or pattern the game lacks, no holes or four, a hole the game lacks, a time over ten minutes, 100 strokes, a ghost over 1,200 samples or a size other than the one it states **THEN** it is refused
+- **WHEN** such a code is cut anywhere from its 12th byte on (shorter is refused by its stated size) **THEN** it is refused
 - *Verifies:* `test_cut_short_or_tampered_codes_are_refused`, `test_oversized_codes_and_inflation_bombs_are_refused`,
-  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`
+  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`,
+  `test_well_formed_codes_with_a_bad_field_are_refused`, `test_a_code_cut_anywhere_is_refused_even_with_a_true_checksum`
 
 ### Requirement: Format 2 carries what a code is
 
@@ -79,6 +82,10 @@ played against. "Reply" is offered only after a win; after a loss the card shows
 - **WHEN** a challenge code is received **THEN** it holds its one hole and the day's table refuses it
 - *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`
 
+#### Scenario: the challenge's end
+- **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** the player is slower **THEN** it shows the gap, offers no "Reply" and "Again" leads
+- *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`
+
 ### Requirement: Links open the game
 
 Sending SHALL go through Android's share sheet, and through the clipboard where there is none. The
@@ -108,6 +115,10 @@ offered today's round there first.
 - *Verifies:* `test_the_first_round_of_the_day_is_the_official_one`, `test_a_friends_code_joins_the_table_and_the_standings`,
   `test_a_received_code_never_replaces_the_players_own_results`, `test_codes_from_another_day_or_round_are_refused`,
   `test_old_tables_are_tidied_away`
+
+#### Scenario: friends on the table before the player has played
+- **WHEN** the table has a friend and the player has not played today **THEN** it names the friend to beat and offers today's round; **WHEN** the player has played **THEN** it does not
+- *Verifies:* `test_the_table_offers_todays_round_to_a_player_who_has_not_played`
 
 ### Requirement: The race clock
 
@@ -145,11 +156,13 @@ table keep the times. Courses, Stroll, pass and play and challenges are always p
 - **WHEN** a friend's code carries another twist than its day's **THEN** it is refused
 - **WHEN** a twisted round is the player's official one **THEN** it stays on the table, but sets no course best
 - **WHEN** an icy, small-cup or mirrored round is shared **THEN** the message has the twist's badge, not medals; a plain or night round has a medal per hole
+- **WHEN** an icy, small-cup or mirrored round ends **THEN** its card says "No medals or bests today"; a plain or night one does not
 - **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
 - *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_the_twists_never_repeat_or_pile_up_and_open_gently`,
   `test_a_friends_code_must_be_of_the_days_twist`,
   `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
-  `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`
+  `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`,
+  `test_a_round_on_a_day_that_earns_no_medals_says_so`
 
 ### Requirement: Codes carry the player's cosmetics
 
@@ -162,5 +175,6 @@ round the hole).
 - **WHEN** a code with a patterned ball, a trail and a flag is decoded **THEN** all three come back, and an unknown pattern is refused
 - **WHEN** a round is shared **THEN** it wears the player's chosen and earned cosmetics
 - **WHEN** a ghost leaves the hole's bounds in flight **THEN** the code still decodes
+- **WHEN** full-power shots are played from every tee in eight directions, plain, mirrored and on ice **THEN** every ghost decodes
 - *Verifies:* `test_a_code_carries_the_ball_pattern_trail_and_flag`, `test_a_shared_code_wears_the_players_cosmetics`,
-  `test_a_ghost_that_flies_off_the_island_still_decodes`
+  `test_a_ghost_that_flies_off_the_island_still_decodes`, `test_full_power_shots_from_every_tee_still_decode`
