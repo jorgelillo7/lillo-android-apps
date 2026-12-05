@@ -7,7 +7,8 @@ export_presets.cfg), and per Play track
 inProgress for a staged rollout, halted). Google's publishing API doesn't say whether a release is
 "in review": that only shows in Play Console. When `gh` works (the workflow gives it a token), each
 app also gets its last Release workflow run (when, what, how it ended), the best hint for "just
-sent, probably in review".
+sent, probably in review". A second table gives each app's app signing key SHA-256 (Play's
+key, not the upload key), the fingerprint `assetlinks.json` needs for App Links.
 
 Reads the Play service account key from $ANDROID_PUBLISHER_CREDENTIALS (the JSON itself) or from
 ~/.config/lillo-android-apps/play-service-account.json, else Application Default Credentials (the
@@ -90,6 +91,15 @@ def play_tracks(session, package):
         session.delete(f"{API}/{package}/edits/{edit_id}")  # read only: nothing is ever committed
 
 
+def signing_keys(session, package, version_code):
+    """The app signing certificates' SHA-256 (colon-separated, upper case) Play used for `version_code`."""
+    reply = session.get(f"{API}/{package}/generatedApks/{version_code}")
+    if not reply.ok:
+        return []
+    found = {g.get("certificateSha256Hash", "") for g in reply.json().get("generatedApks", [])}
+    return sorted(":".join(h[i:i + 2] for i in range(0, len(h), 2)).upper() for h in found if h)
+
+
 def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True, timeout=60, check=True).stdout
 
@@ -146,6 +156,7 @@ def main():
     session.headers["Authorization"] = "Bearer " + credentials().token
     runs = last_releases()
     rows = ["| App | Repo | Production | Internal | Other tracks | Last Release run |", "|---|---|---|---|---|---|"]
+    keys = ["| App | Package | App signing key SHA-256 |", "|---|---|---|"]
     for folder, package, code, name in repo_apps():
         tracks = play_tracks(session, package)
         if tracks is None:
@@ -154,6 +165,9 @@ def main():
         others = "<br>".join(f"{t}: {show(r)}" for t, r in tracks.items() if t not in ("production", "internal"))
         live = max((int(v) for codes, _, s, _ in tracks.get("production", []) if s == "completed" for v in codes), default=0)
         ahead = " ⬆️" if code and code > live else ""
+        newest = max((int(v) for releases in tracks.values() for codes, _, _, _ in releases for v in codes), default=0)
+        if newest:
+            keys.append(f"| {folder} | `{package}` | {'<br>'.join(f'`{k}`' for k in signing_keys(session, package, newest)) or '—'} |")
         rows.append(
             f"| {folder} | {code} ({name}){ahead} | {show(tracks.get('production'))} | "
             f"{show(tracks.get('internal'))} | {others} | {runs.get(folder, '—')} |"
@@ -162,6 +176,7 @@ def main():
     print("\n⬆️ the repo is ahead of what production serves. Status: completed = live, or in review if the last "
           "run sent it in the last few days; draft = not sent for review yet; inProgress = staged rollout (share of "
           "users); halted = rollout stopped. \"In review\" only shows in Play Console.")
+    print("\n" + "\n".join(keys))
 
 
 if __name__ == "__main__":
