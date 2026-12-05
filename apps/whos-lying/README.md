@@ -23,7 +23,7 @@
 - 🎨 **Drawing mode** (with any mode): clues are drawn together on one canvas (7 inks and a colour wheel, undo, clear) instead of said; the drawing is shown and shareable at the end
 - 🏆 **Matches**: 3/5/7/10 rounds or no limit (rounds and time follow the group size); winners score (civilians 5, impostors/journalists 15), ranking with rounds left, final podium with confetti; the home continues a match half played or starts a new one
 - 📘 In-app guide to every mode (home → Modes, or "Which mode?" in setup)
-- ⚙️ Settings (info icon, top right of the home): in-app language (Android 13+), look, rules, the welcome note, share with friends, rate, privacy
+- ⚙️ Settings (info icon, top right of the home): in-app language (Android 13+), look, rules, modes, the welcome note, share with friends, rate, privacy
 - 🚩 Report a word from the result: opens a prefilled Google Form in the browser (the app itself never goes online)
 - 🚫 No ads, no accounts, no network, no data collected
 - 🔗 Share your own word packs by link or QR code (`jorgelillo7.github.io/p/#…`, the pack travels in the link): open it, share it to the app from a chat, or paste it in Packs → Import

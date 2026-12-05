@@ -8,8 +8,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * "Report this word" opens the Google Form prefilled: the field ids must stay those of the live
- * form (OPERATIONS.md, "Report-a-word form"), or reports arrive empty.
+ * "Report this word" opens the Google Form prefilled. Pins the form URL and field ids copied from
+ * the live form (OPERATIONS.md, "Report-a-word form"); a changed id sends reports with empty fields.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], application = Application::class)

@@ -9,20 +9,24 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
 - **B1 — should-fix, worth yes.** `apps/whos-lying/app/src/main/AndroidManifest.xml:32` declares the
   verified App Link with `android:pathPrefix="/p"`. That is a plain string prefix, so it also matches
   `https://jorgelillo7.github.io/privacy/…`: the site has a `privacy/` folder, and
-  `/.well-known/assetlinks.json` lists `com.jorgelillo.whoslying` with the Play signing key. On a phone
-  with ¿Quién miente? installed from Play, Android 12 and later open every privacy link of every app
+  `/.well-known/assetlinks.json` lists `com.jorgelillo.whoslying` with the Play signing key and the
+  upload key. On a phone with a verified install of ¿Quién miente?, Android 7 and later (App Links
+  are verified since Android 6) open every privacy link of every app
   straight in ¿Quién miente?, without a chooser. That includes the "Privacy policy" button of this
   app's own settings sheet (`ui/screens/Sheets.kt:69`) and of the other apps' About sheets. Instead of
   the policy, the user gets the "not a valid pack" toast and the Packs screen (`MainActivity.kt:36`,
-  `ui/WhosLyingApp.kt:142-147`). Not reproduced here: verification needs a Play-signed install. To
-  reproduce, install from Play, open Settings and tap Privacy policy. Fix: `android:pathPrefix="/p/"`.
+  `ui/WhosLyingApp.kt:142-147`). Not reproduced here. `assetlinks.json` also lists the upload key, so a
+  release build signed with it (as `apps/whos-lying/tools/smoke_test.sh` builds on the Mac) should
+  verify too, on an emulator that can reach the site: install it, open Settings and tap Privacy
+  policy. Fix: `android:pathPrefix="/p/"`, safe because the app has only ever written `/p/#…` links.
+  PR #328 (open, expected to merge first) makes that change, so phase 2 only needs the release.
   The same check is worth doing on tournaments (`/t`) and slipper (`/c`), although the site has no
   other folder starting with those letters today.
 - **B2 — should-fix, worth yes.** `ui/WhosLyingApp.kt:154`: "Continue match" on the home opens Reveal
   straight over Home, with no Setup in the back stack. Every later step pops back to Setup
-  (`popUpTo<Setup>()` at lines 214, 218, 273, 296, 303 and 316), and Navigation ignores a `popUpTo`
+  (`popUpTo<Setup>()` at lines 214, 218, 222, 273, 296, 303 and 316), and Navigation ignores a `popUpTo`
   whose destination is not on the stack. So in a match continued from the home: the back stack grows
-  by about five screens per round; back on a result does not reach setup: the result stays on screen,
+  by six screens per round; back on a result does not reach setup: the result stays on screen,
   which is consistent with the finished game's expose or debate screen sending the user straight back
   (`backFromAResultIsSetup` covers only the normal path); and at the end
   of the match the podium's "New match" (`popBackStack<Setup>` at line 327) leaves the podium on
@@ -32,9 +36,9 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
   podium and taps New match.
 - **B3 — should-fix, worth yes.** `ui/GameViewModel.kt:155-164` and `:213`: adding or removing a
   player sets `rounds` to `Match.recommendedRounds(players)`, and `startGame` silently wipes the scores
-  when `roundsPlayed >= rounds`. Five players at round 7 of 10 add a sixth: rounds become 7, the
+  when `roundsPlayed >= rounds`. Five players who have played 7 of 10 rounds add a sixth: rounds become 7, the
   match counts as over, and the next Start clears every score with no podium; the home stops offering
-  "Continue match". Lowering the rounds in setup below the rounds already played does the same. Fix:
+  "Continue match". Lowering the rounds in setup to or below the rounds already played does the same. Fix:
   during a match never set rounds below `roundsPlayed + 1`, or send the group to the podium first;
   with a ViewModel test.
 - **B4 — should-fix, worth yes.** `ui/GameViewModel.kt:228-236` passes every vote and guess to `Game`, which
@@ -54,35 +58,35 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
   writes such a link (`WordPacks.parseEntries` drops both). Fix: run imported entries through
   `parseEntries`' rules.
 - **B7 — nit, worth low.** `ui/WhosLyingApp.kt:414-416` fills the report's "similar word" from the
-  cards. In Original without the hint, and in drawing games, no card carries one, so the form reaches
+  cards. In Original or Chaos without the hint, and in Mysterious drawing games, no card carries one, so the form reaches
   the owner without the similar word that is often the thing reported. Fix: keep the dealt similar
   word on `Game`.
 - **B8 — nit, worth yes.** `apps/whos-lying/baselineprofile/src/main/kotlin/com/jorgelillo/whoslying/baselineprofile/Profiles.kt:6`
-  declares no `journeys()`, so the committed profile covers startup only, not setup or the pass-the-phone
-  round as the root CLAUDE.md describes. Fix: add the setup and round journeys by test tag.
+  declares no `journeys()`, so the committed profile covers startup only, not the main journeys the root
+  CLAUDE.md asks for. Only slipper declares `journeys()` today, so this belongs in `crosscut.md` too. Fix: add the setup and round journeys by test tag.
 
 ## Reuse / moves
 
-From `duplicates.md` and the crosscut verdicts:
+From `docs/audit/crosscut.md` (D11–D15, D23, D24 and the unnumbered entries named below):
 
-- **DUP-D11 — should-fix (low), worth yes.** The About strings `about_version`, `about_privacy`,
+- **D11 — should-fix (low), worth yes.** The About strings `about_version`, `about_privacy`,
   `about_rate` (`res/values/strings.xml:132,134,135` and `values-es`). Fix: core `lillo_about_*`
   defaults; the settings sheet takes them too.
-- **DUP-D12 — nit, worth yes.** `cancel` and `vote_cancel` (`strings.xml:301,64`) repeat core's
+- **D12 — nit, worth yes.** `cancel` and `vote_cancel` (`strings.xml:301,64`) repeat core's
   `lillo_cancel`. Fix: use `CoreR.string.lillo_cancel`.
-- **DUP-D13 — nit, worth yes.** `GameFlowTest.kt:42-51` has the best `tap(tag)` of the repo (it dumps
+- **D13 — nit, worth yes.** `GameFlowTest.kt:42-51` has the best `tap(tag)` of the repo (it dumps
   the screen on a timeout). Fix: move it to `core/screenshot-testing` as `ComposeTestRule.tapTag`.
-- **DUP-D14 — nit, worth yes.** The `shot(name, dark)` wrapper at `RoundScreensScreenshotTest.kt:81-89`
-  and `SheetsScreenshotTest.kt:29-37`. Fix: core `captureLightDark`.
-- **DUP-D15 — nit, worth yes.** `@Config(sdk = [36])` in four test classes here (`WordReportTest`, added in this PR, is the fourth). Fix:
+- **D14 — nit, worth yes.** The light/dark wrappers `shot(name, dark)` at `RoundScreensScreenshotTest.kt:81-89`
+  and `sheet(name, dark)` at `SheetsScreenshotTest.kt:29-37`. Fix: core `captureLightDark`.
+- **D15 — nit, worth yes.** `@Config(sdk = [36])` in four test classes here (`GameFlowTest`, `RoundScreensScreenshotTest`, `SheetsScreenshotTest`, `WordReportTest`). Fix:
   `robolectric.properties` from the convention plugin.
-- **DUP-D4 — nit, worth yes.** `tools/art/illustrations.py` re-implements draw, export, target and
+- **`illustrations.py` drivers (crosscut, Moves and duplicates) — nit, worth yes.** `tools/art/illustrations.py` re-implements draw, export, target and
   main instead of `scripts/art_lib.run`. Fix: switch to `art_lib.run`.
-- **DUP-D21 — owner decision.** `ui/screens/Art.kt:86-118` `InitialAvatar` is core's unused
+- **`LilloAvatar` (crosscut, Owner decisions) — owner decision.** `ui/screens/Art.kt:86-118` `InitialAvatar` is core's unused
   `LilloAvatar` with a gradient. Either give `LilloAvatar` a brush and use it here, or delete it.
-- **DUP-D18, DUP-D19, DUP-D22, DUP-D23, DUP-D24 — nit, worth no.** The link intake in
-  `MainActivity.kt:23,30-37`, the `ShareLink` wrapper in `PackShare.kt:22,30`, the settings sheet
-  built from core parts (`Sheets.kt:253-340`, deliberate), the build file and `generate_icon.py`.
+- **D23, D24 and three app-only nits — worth no.** The build file (D23), `generate_icon.py` (D24),
+  the link intake in `MainActivity.kt:23,30-37`, the `ShareLink` wrapper in `PackShare.kt:22,30`, and
+  the settings sheet built from core parts (`Sheets.kt:253-340`, deliberate).
 - Single-user core APIs, whos-lying only: `ConfettiRain`, `LilloSettingRow`, `captureScreenWithSheet`.
   A fact for the single-user list, not a move.
 
@@ -103,7 +107,7 @@ Specific to this app:
 
 ## Specs and tests
 
-Changed in this PR:
+Changed by this audit:
 
 - `game`: a new requirement, "A round in progress survives Android stopping the app", naming the six
   tests that already prove it (`GameViewModelTest`: back after process death, not scored twice, nothing
@@ -128,12 +132,12 @@ Changed in this PR:
 - Docs corrected here: the README now lists the impostor's last guess, seasonal packs, the sample
   round, the colour wheel, the report and the full settings sheet, and its architecture table names
   `JsonStore` and the domain's newer parts. In OPERATIONS, the minSdk reason is fixed and the app
-  tests command added. 19 test tags in the code were not documented; they are listed
+  tests command added. 24 test tags in the code were not documented; they are listed
   now.
 
 For phase 2:
 
-- **S1 — nit, worth yes.** `apps/whos-lying/app/src/test/kotlin/com/jorgelillo/whoslying/data/StoredStateTest.kt:100`
+- **S1 — nit, worth yes.** `apps/whos-lying/app/src/test/kotlin/com/jorgelillo/whoslying/data/StoredStateTest.kt:135`
   checks `"\"chaos\": true" !in json`, but compact JSON has no space after the colon, so the check
   can never fail. Fix: test `"\"chaos\":"`, or decode the JSON and check the key.
 - **S2 — should-fix, worth yes.** B2 and B3 need flow or ViewModel tests: a match continued from the
@@ -154,8 +158,8 @@ For phase 2:
 ## Docs left
 
 - `domain/Model.kt:22` still says similar words are "for CLASSIC/DRIFTER", the modes' names before
-  1.10; `domain/Game.kt:119` documents `wordGuessed` in the KDoc of `guess`. Main-source comments, so
-  not in this PR.
+  1.10; `domain/Game.kt:119` documents `wordGuessed` in the KDoc of `guess`. Main-source comments:
+  phase 2.
 - Store listings (`app/src/main/play/listings/*/full-description.txt`) do not mention the Christmas
   pack, the sample round or the impostor's last guess, all shipped in 1.14. Add them with the next
   listing upload.
@@ -191,7 +195,7 @@ Hand-written here that a factory should provide:
   against the site's folders (B1). A convention (`pathPrefix` with the trailing slash, or one
   manifest snippet from core) would catch it.
 - **Baseline profile:** no journeys; the factory gives the hook but no default round.
-- **Art:** `illustrations.py` predates `art_lib` (D4).
+- **Art:** `illustrations.py` predates `art_lib` (crosscut, `illustrations.py` drivers).
 
 ## Not read in detail
 

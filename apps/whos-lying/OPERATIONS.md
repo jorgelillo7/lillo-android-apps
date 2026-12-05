@@ -34,7 +34,8 @@ UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `welcome_ok`
 `guess_text`, `guess`, `reveal_all`, `play_again`, `home`, `new_pack`, `pack_name`, `pack_words`,
 `save_pack`, `back`, `import_pack` (`pack_import_text`, `pack_import_ok`), `share_pack_<id>` (`pack_send`, `pack_qr`,
 `pack_too_big`), `copy_pack_ok`, `report` (result; `report_sheet`, `reason_<n>`, `report_comment`, `report_send`),
-`result_facts_row`, `impostors`, `journalists`.
+`result_facts_row`, `impostors`, `journalists`, `settings_how_to`, `settings_modes`, `settings_welcome` (settings sheet
+rows), `hero_leader`, `hero_match` (home hero chips).
 
 ## Release
 

@@ -244,15 +244,16 @@ kept only for the task, never on disk or in backups.
 
 ### Requirement: A word can be reported from the result
 
-"Report this word" SHALL open the Google Form in the browser, prefilled with the word, the similar
+"Report this word" SHALL build the Google Form link, prefilled with the word, the similar
 word (empty when there is none), the pack, the language, the reasons ticked joined by commas, and the
-comment trimmed. The form's field ids are those of the live form (`WordReport`,
-`apps/whos-lying/OPERATIONS.md`).
+comment trimmed. The form URL and field ids are `WordReport`'s constants, copied from the live form's
+prefilled link (`apps/whos-lying/OPERATIONS.md`, "Report-a-word form"); the test pins them against
+accidental edits, not against the live form.
 
 A player reports a bad word in two taps, and the browser sends it: the app itself never goes online.
 
 #### Scenario: the form link
-- **WHEN** a report is made for "Café" with "Té", two reasons and a padded comment **THEN** the link points at the live form with each value in its field and the comment trimmed
+- **WHEN** a report is made for "Café" with "Té", two reasons and a padded comment **THEN** the link points at `WordReport`'s form with each value in its field and the comment trimmed
 - **WHEN** a report has no similar word and no reasons **THEN** both fields are sent empty
 - *Verifies:* `aReportOpensTheFormPrefilledWithTheWordAndTheReasons`, `aReportWithNoSimilarWordSendsItEmpty`
 
