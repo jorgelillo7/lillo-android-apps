@@ -4,13 +4,14 @@ Run from the **repo root** after `source scripts/env.sh`. Repo-wide commands and
 [docs/operations.md](../../docs/operations.md).
 
 Module paths: app `:apps:whos-lying:app`, logic `:apps:whos-lying:domain`.
-Package: `com.jorgelillo.whoslying` (minSdk 24: navigation-compose needs it).
+Package: `com.jorgelillo.whoslying` (minSdk 24, every app's).
 
 ## Develop
 
 | Task | Command |
 |---|---|
-| Unit tests | `./gradlew :apps:whos-lying:domain:test` |
+| Unit tests (rules) | `./gradlew :apps:whos-lying:domain:test` |
+| App tests (ViewModel, flow, stored state, screenshots) | `./gradlew :apps:whos-lying:app:testDebugUnitTest` |
 | Lint | `./gradlew :apps:whos-lying:app:lintDebug` |
 | Install debug | `./gradlew :apps:whos-lying:app:installDebug` |
 | Reset (players, packs, settings) | `$ADB shell pm clear com.jorgelillo.whoslying` |
@@ -21,7 +22,7 @@ Package: `com.jorgelillo.whoslying` (minSdk 24: navigation-compose needs it).
 | Regenerate icons (from `tools/art/icon.png`) | `.venv/bin/python apps/whos-lying/tools/generate_icon.py` |
 | Store screenshots | emulator running + app installed: `apps/whos-lying/tools/capture_store_screenshots.sh`, check `store/raw/`, then `.venv/bin/python apps/whos-lying/tools/generate_store_assets.py` |
 
-UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `play`, `how_to`, `modes`,
+UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `welcome_ok`, `welcome_dont_show`, `welcome_feedback`, `play`, `how_to`, `modes`,
 `packs`, `about`, `modes_info`, `modes_sheet`, `timer`,
 `choose_packs`, `pack_<id>`, `select_all_packs`, `clear_packs`, `packs_done`, `picker_new_pack`, `settings_sheet`, `language`,
 `language_system|es|en`, `share`, `rate`, `privacy`, `player_name`, `add_player`, `continue`, `players_row`, `rename_<player>`, `mode_original|mysterious|chaos`, `mode_desc`, `impostors_plus|minus`, `journalists_plus|minus`, `cap_warning`, `continue_match`, `home_new_match`,
@@ -31,7 +32,10 @@ UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `play`, `how
 `drawing`, `canvas`, `ink_0..6`, `ink_wheel` (colour wheel: `color_wheel`, `color_brightness`, `color_use`), `players_full`, `undo`, `clear`, `share_drawing`, `play_again` (result → ranking), `next_round`, `rank_<player>`, `reset_scores`,
 `sample_round` (home, no group yet), `sample_badge`, `seasonal_pack`, `packs_new`, `pack_new_<id>`, `last_guess`,
 `guess_text`, `guess`, `reveal_all`, `play_again`, `home`, `new_pack`, `pack_name`, `pack_words`,
-`save_pack`, `back`.
+`save_pack`, `back`, `import_pack` (`pack_import_text`, `pack_import_ok`), `share_pack_<id>` (`pack_send`, `pack_qr`,
+`pack_too_big`), `copy_pack_ok`, `report` (result; `report_sheet`, `reason_<n>`, `report_comment`, `report_send`),
+`result_facts_row`, `impostors`, `journalists`, `settings_how_to`, `settings_modes`, `settings_welcome` (settings sheet
+rows), `hero_leader`, `hero_match` (home hero chips).
 
 ## Release
 
@@ -82,7 +86,7 @@ in Google Forms. Field ids don't change, so the app keeps working.
 1. Edit `tools/create_report_form.gs` here, paste it into the Apps Script project above, save and **Run** `createReportForm`.
 2. From the execution log, copy the `Prefilled:` link. It holds the new form URL and one
    `entry.<id>=<PLACEHOLDER>` per field (placeholders are just markers; players never see them).
-3. Update `FORM_URL` and the `entry.*` constants in `WordReport`, ship a new version.
+3. Update `FORM_URL` and the `entry.*` constants in `WordReport` and in `WordReportTest`, which pins them; ship a new version.
 4. Keep the old form open until most players have updated (old versions still point to it), then
    close it in Forms (*Responses → Accepting responses: off*).
 

@@ -75,6 +75,41 @@ class StoredStateTest {
         assertTrue(saved.welcomeSeen)
     }
 
+    /** The settings as the current app writes them, field by field: a rename would lose them silently. */
+    @Test
+    fun theSettingsTheCurrentAppWritesStillRead() {
+        val stored = """
+            {
+                "settings": {
+                    "mode": "MYSTERIOUS",
+                    "impostors": 0,
+                    "impostorHint": false,
+                    "impostorLastGuess": true,
+                    "journalists": 2,
+                    "packIds": ["food", "custom-1"],
+                    "discussionSeconds": 300,
+                    "drawing": true,
+                    "rounds": 5
+                }
+            }
+        """.trimIndent()
+
+        assertEquals(
+            GameSettings(
+                mode = GameMode.MYSTERIOUS,
+                impostors = 0,
+                impostorHint = false,
+                impostorLastGuess = true,
+                journalists = 2,
+                packIds = setOf("food", "custom-1"),
+                discussionSeconds = 300,
+                drawing = true,
+                rounds = 5
+            ),
+            JsonStore.decodeStored(SavedState.serializer(), stored).settings
+        )
+    }
+
     @Test
     fun theModesOfEarlierVersionsMapOntoTheNewOnes() {
         fun read(settings: String) =

@@ -6,8 +6,8 @@ sharing a pack by link, with a picker that avoids repeating words.
 - **Source:** `apps/whos-lying/domain/` (word picker, pack parsing, `PackShare`),
   `apps/whos-lying/app/` (`GameViewModel` pack handling),
   `core/sharelink` (the link and QR limits)
-- **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`, `PackShareTest`),
-  `apps/whos-lying/app/src/test/` (`GameViewModelTest`)
+- **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`, `PackShareTest`, `SeasonalPacksTest`),
+  `apps/whos-lying/app/src/test/` (`GameViewModelTest`, `RoundScreensScreenshotTest`)
 
 ---
 
@@ -41,7 +41,7 @@ as nothing.
 
 #### Scenario: parsing and built-ins
 - **WHEN** `"Playa / Piscina / lago / Playa"`, a blank line, `"  Cine  "` and `"playa / Mar"` are parsed **THEN** the entries are Playa with Piscina and lago, and Cine, and the line writes back as `Playa / Piscina / lago`
-- **WHEN** 60 seeded classic games are dealt for a word with three similar words **THEN** the impostor's word takes each of the three at some point
+- **WHEN** 60 seeded Mysterious games are dealt for a word with three similar words **THEN** the impostor's word takes each of the three at some point
 - **WHEN** the built-in packs are checked in Spanish and English **THEN** the rules above hold
 - **WHEN** text without a pack is imported **THEN** the result is null
 - *Verifies:* `parsesSeveralSimilarWordsPerLine`, `impostorGetsOneOfSeveralSimilarWords`,
@@ -68,7 +68,8 @@ Packs are the content; a dated pack gives a group a reason to open the app again
 - **WHEN** the home and the pack picker are shown in December **THEN** the home's note reads "Christmas pack", "32 words · until January 6", and the tile has its "new" tag; on a landscape phone the note gives way to the tag on the Packs shortcut
 - *Verifies:* `theChristmasPackIsOfferedFromDecemberToEpiphany`, `aSeasonWithinOneYearHasBothEnds`,
   `seasonalPacksAreWellFormedAndRepeatNoBuiltInWord`, `theChristmasPackIsOfferedFirstOnlyInItsSeason`,
-  `homeInDecember`, `packPickerInDecember`, `homeWithGroupInDecemberLandscape`
+  `homeInDecember`, `packPickerInDecember`, `homeWithGroupInDecemberLandscape`,
+  `homeFirstLaunchInDecemberLandscape`
 
 ### Requirement: A pack travels in a short link
 
@@ -86,6 +87,9 @@ neither the link nor a QR code.
 - **WHEN** any built-in pack is shared **THEN** its link fits `PackShare.QR_MAX_CHARS`, so the share sheet shows its QR code
 - **WHEN** a pack with the most words a link may carry (500) is shared **THEN** its link is over the QR limit (the sheet offers the link alone) and still reads back whole
 - **WHEN** a pack has 501 words, a 41-character name, or so many long words and decoys that its code passes the codec's limit **THEN** no link is offered and the share sheet shows the too-big note, with no send button and no QR; every built-in pack and a 500-word pack can be sent
+- **WHEN** a link is imported **THEN** the pack gets a new id of its own each time, so a link never replaces a saved pack
+- **WHEN** a link carries more than 500 words, a word over 60 characters, a name over 40 or more than 10 similar words **THEN** it is refused; every built-in pack in both languages is accepted
 - *Verifies:* `aPackTravelsInAShortLink`, `unplayableOrForeignLinksAreIgnored`, `builtInPacksFitInAQrCode`,
+  `anImportedPackGetsAnIdOfItsOwn`, `aPackLargerThanTheAppMakesIsRefused`, `everyBuiltInPackFitsTheLimits`,
   `aFullPackTravelsByLinkOnly`, `onlyAPackTheOtherPhoneAcceptsCanBeSent`, `packShareTooBig`,
   `packShareTooBigLandscape`, `aSendablePackOffersItsLinkAndQr`
