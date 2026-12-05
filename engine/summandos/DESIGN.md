@@ -5,7 +5,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 
 ## Palettes
 
-| | Sunset (default) | Night (menu toggle) |
+| | Sunset (default) | Night (Settings toggle) |
 |---|---|---|
 | Sky | `#FF8F6B` → `#FFD3A8` | `#070A1A` → `#26305E` |
 | Squad | teal `#13A89E`, helmets `#0B5E58` | cyan `#22D3EE`, `#0E7490`; any squad colour shines a little (`squad_glow`) so the blue night light does not turn orange brown |
@@ -24,7 +24,7 @@ with our own art. Colours live in `game/palette.gd`; change them there, nowhere 
 Squad against enemies is teal against purple: told apart with red–green colour blindness, and
 unlike the red-and-blue of the games this genre is known for.
 
-**Squad colour** (menu → Squad colour): the palette's own, sky `#38BDF8`, orange `#FF8A1F`, lime
+**Squad colour** (Settings → Squad colour): the palette's own, sky `#38BDF8`, orange `#FF8A1F`, lime
 `#A3E635` or white `#F2F2F7`. Each keeps a colour difference of ΔE ≥ 19 from both palettes'
 enemies, boss and track with normal vision and simulated protanopia, deuteranopia and tritanopia
 (`tests/test_palette.gd`, `LilloColours`). Rejected for failing it: blue, red, pink, yellow, navy,
@@ -52,7 +52,7 @@ Godot's own font.
   (Recruit and Soldier: minion, rogue, warrior, mage, Golem, Necromancer; Captain: rogue, warrior,
   mage, Golem, Necromancer, dragon; Legend: Necromancer, dragon; endless: minion, warrior, mage,
   Golem, Necromancer, dragon, then round again) in six boss colours, each boss bigger than the
-  last and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
+  last up to the ninth's size (endless level 45) and the Golem a third bigger again; the mage, the Necromancer and the dragon throw fireballs. The Golem and Necromancer
   come from a bought pack (KayKit Skeletons EXTRA); a build without it draws the warrior and the
   mage in their place, with the same fight (`SummandosModels.STAND_INS`). No two bosses in a mode share both
   model and colour (`SummandosLevel.boss_look`). Boss colours keep ΔE ≥ 19 from every squad
@@ -62,7 +62,7 @@ Godot's own font.
   own toon figures (`LilloFigure`) with a horned monster boss.
 - The menu's top-left corner holds the daily level's button, "new today!" under it until that day's
   level is won, then the day's stars and the days won.
-- Credits for every third-party piece are on the About card (menu → About).
+- Credits for every third-party piece are on the About card (Settings → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance
   (`LilloModelStage`, drawn at the screen's own resolution with multisampling), both outlined
@@ -103,7 +103,7 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
 
 - **Menu**: the key art at the top (beside the menu sideways, tinted at night) fading into the
   sky, the title breathing over it and the four rank buttons (Recruit, Soldier, Captain, Legend)
-  plus Endless, glossy, each with its badge and its operations in small type underneath. Two quiet round icons
+  plus Endless, glossy, each with its badge and its operations in small type underneath. Three quiet round icons
   top-right: a "?" with the How to play card, a speaker that mutes or unmutes everything, and a gear that
   opens **Settings** (sound, music, vibration, night mode, squad colour, About). Where the title
   would meet those icons (a tablet sideways), the menu moves down under them, and the title
@@ -122,10 +122,10 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
   and Legend modes every panel is the same gold so the colour gives nothing away, and the sign is a
   dark plate with a gold rim. The two gates of a row read as two options by their frames and signs
   even when they share a colour. The gate the squad is heading through lights up and grows as it
-  nears, the other dims. Far signs are drawn bigger (up to 1.6 times from 48 m, full size within
+  nears, the other dims. Far signs are drawn bigger (up to 1.9 times from 48 m upright, 1.6 sideways, full size within
   16 m), pushed apart and lifted, so the next rows can be read before they are close. Waves come down a lane and bolts fly to it, so the squad has to stand in
   front of a wave to hurt it; each hit flashes white and pops bone bits (at most one every 80 ms,
-  like the crunch). Numbers rise when a gate is taken. At the top: the mode and level, the counts
+  the crunch sound at most one every 60 ms). Numbers rise when a gate is taken. At the top: the mode and level, the counts
   in big type and a gold bar for how far into the level the squad is; "Think!" counts down in the
   top-left corner, clear of the gates, beside a ring that empties. A boss shows from 150 m away,
   walking in at full size with its name over its head; once it is near, the name moves to the
@@ -148,8 +148,8 @@ to play section. Original characters only: the crossbowmen and skeletons of the 
 ## Expert
 
 Ten levels for the very keen: every gate is a two-step sum, every gate pauses for 5 seconds, gates
-are all gold, and taking the worse gate ends the level on the spot with "Wrong gate! ×(√100÷2)
-left 45 soldiers and +(2³+9) left 26." Random choices never win one (balance report).
+are all gold, and taking the worse gate ends the level on the spot with "Wrong gate! +(2³+9)
+left 26 soldiers and ×(√100÷2) left 45." Random choices never win one (balance report).
 
 ## Sound
 

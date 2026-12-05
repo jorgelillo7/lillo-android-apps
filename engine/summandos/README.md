@@ -17,7 +17,7 @@ Status: [on Google Play](https://play.google.com/store/apps/details?id=com.jorge
   at every gate, where the worse gate loses the level at once.
 - 30 generated levels per mode (10 in expert), the same every time, each winnable by the best choices; 1–3 stars
   by soldiers left, the next level opening on a win; a boss every fifth level with a health bar, which eats soldiers until shot down; enemies take several shots, so a weapon shows.
-- **Endless**, once every rank's last level is won (or after seven quick taps on the menu's crossbowman): levels one after another, harder each time,
+- **Endless**, once every rank's last level is won (or after seven quick taps on the menu's crossbowman): levels one after another, harder each time up to the 30th,
   until one is lost; the levels cleared are the record, shown on every level's card (`SummandosLevel.endless`, `SummandosProgress`).
 - A **daily level** from the date, the same for everybody that day, with its stars and the days won
   (the menu's top-left button; `SummandosLevel.daily`).
@@ -59,11 +59,15 @@ store/               play-icon-512.png, feature-art.png, icon-art.png
 tools/               generate_icon.py, generate_sounds.py, balance.gd (difficulty report),
                      capture_store_screenshots.sh + generate_store_assets.py (Play listing
                      graphics), smoke_test.sh (the release APK played on the emulator),
-                     samples/ (progress files)
+                     samples/ (progress files), art/illustrations.py (2D art with Gemini,
+                     prompts in art/prompts/), blender/props.py and blender/boss.py (scenery
+                     props, the dragon boss)
+engine-profile.py    the Godot modules the slim engine leaves out (slim-engine skill)
 store/raw/<locale>/  raw store screenshots, phone 1080x2424 (raw-tablet/: 2560x1600), off-screen
 play/                Gradle module :engine:summandos:play, Gradle Play Publisher only (publishes the
                      listing); src/main/play/ holds the listing texts, graphics and release notes
 release-notes.md     version history
 tests/               GUT tests: runs, levels (and those ahead), progress, daily, endless, boss camera,
-                     gate feel, signs and text, models, palette, tutorial, the addon link
+                     gate feel, signs and text, models, palette, tutorial, the two
+                     languages' texts, the addon link
 ```

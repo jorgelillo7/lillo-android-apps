@@ -7,7 +7,7 @@ away, and the mage, the Necromancer and the dragon throw fireballs the player ca
 - **Source:** `engine/summandos/game/run.gd`, `engine/summandos/game/level.gd`,
   `engine/summandos/view/models.gd` (`SummandosModels`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_models`,
-  `test_palette`)
+  `test_palette`, `test_boss_camera`)
 
 ---
 
@@ -50,8 +50,9 @@ A boss every fifth level SHALL climb from the weakest to the rank's strongest: R
 Soldier minion, rogue, warrior, mage, Golem, Necromancer; Captain rogue, warrior, mage, Golem,
 Necromancer and the dragon at level 30; Legend the Necromancer at 5 and the dragon at 10; the
 endless run minion, warrior, mage, Golem, Necromancer and the dragon at level 30, then round
-again. Each boss SHALL be bigger than the last in its mode, and no two bosses in a mode SHALL
-share both model and colour. The Golem and the Necromancer come from a bought pack that is not in
+again. Each boss SHALL be bigger than the last in its mode up to the size of the ninth (in the
+endless run, level 45 on keeps that size), and no two bosses of a rank, nor of the endless run's
+first 36 (to level 180), SHALL share both model and colour. The Golem and the Necromancer come from a bought pack that is not in
 the repo; without it a free stand-in (warrior, mage) SHALL be drawn and the fight SHALL be the
 same. The dragon is built by our own script from a CC0 model and committed, so it is in every
 build.
@@ -61,7 +62,9 @@ build.
 - **WHEN** a boss model is missing on this machine **THEN** its stand-in is drawn (the Golem as a warrior, the Necromancer as a mage), and a stand-in is never itself a bought model
 - **WHEN** a bought model's committed .import file is there without the model **THEN** the model counts as missing, so the level map, the menu and the run draw its stand-in instead of failing to load it
 - **WHEN** the bosses of every rank and of the endless run are looked up **THEN** each climbs as above to its strongest, the endless run's second round is bigger, the dragon breathes fire, and the dragon is there without fetching anything
+- **WHEN** the endless run's bosses to level 180 are looked up **THEN** they grow up to level 45 and keep that 9 m after it, and no model and colour pair repeats
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
+  `test_endless_bosses_grow_to_a_cap_and_do_not_repeat_for_36_bosses`,
   `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
   `test_bosses_climb_to_the_strongest_in_every_mode`
 
@@ -77,7 +80,7 @@ wings behind the HUD.
 
 #### Scenario: framing the fight
 - **WHEN** every rank's bosses and the endless run's up to the size cap are framed for a phone and a tablet, upright and sideways **THEN** each one's top is under the HUD, its sides are on screen and the squad's front shows
-- **WHEN** each boss walks and strikes **THEN** its reach stays within the table the camera frames it by
+- **WHEN** each boss whose own model is on this machine walks and strikes **THEN** its top and half-width match the table the camera frames it by, within 6 % of its height
 - *Verifies:* `test_every_boss_fight_fits_under_the_hud`, `test_screen_points_follow_the_camera`,
   `test_boss_extents_match_the_models`
 

@@ -5,7 +5,7 @@ everybody must be able to tell apart: their squad against the enemies, bosses an
 
 - **Source:** `engine/summandos/game/progress.gd` (`SummandosProgress`),
   `engine/summandos/game/run.gd` (`stars`), `engine/summandos/game/palette.gd` (`SummandosPalette`)
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`)
 
 ---
 
@@ -23,7 +23,9 @@ next one, and only that one.
 
 #### Scenario: best stars, next level
 - **WHEN** Captain level 1 is won with 2 stars and then with 1 **THEN** it keeps 2, level 2 is open and level 3 is not
-- *Verifies:* `test_progress_keeps_the_best_stars_and_opens_the_next_level`
+- **WHEN** Recruit level 1 is lost **THEN** it has no stars and level 2 stays shut until a win
+- *Verifies:* `test_progress_keeps_the_best_stars_and_opens_the_next_level`,
+  `test_a_lost_level_does_not_open_the_next`
 
 ### Requirement: The squad is told apart by everyone
 
@@ -44,3 +46,14 @@ blindness is common enough to design for.
   `test_painted_squad_and_enemies_stay_apart_for_everyone`,
   `test_boss_colours_stay_apart_from_every_squad_and_track`,
   `test_picking_a_squad_colour_changes_only_the_squad`
+
+### Requirement: Every word is in English and Spanish
+
+Every text the game shows SHALL exist in English and Spanish, with the same entries and the same
+placeholders, so neither language misses a line or breaks a format; Spanish phones get Spanish
+and every other language English.
+
+#### Scenario: both languages
+- **WHEN** the English and Spanish texts are compared **THEN** they have the same keys, lists of the same length and the same `%d`/`%s` in every text
+- **WHEN** a French phone asks for its texts **THEN** it gets English
+- *Verifies:* `test_english_and_spanish_carry_the_same_words`, `test_another_language_gets_english`

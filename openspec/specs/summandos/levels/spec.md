@@ -7,7 +7,8 @@ by winning every mode's last level.
 
 - **Source:** `engine/summandos/game/level.gd` (`SummandosLevel`), gates and puzzles from
   `engine/core/addons/lillo_core/maths/`
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`, `test_endless`, `test_daily`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`,
+  `test_gate_signs`, `test_endless`, `test_daily`), `engine/core/tests/test_secret_taps.gd`
 
 ---
 
@@ -123,7 +124,8 @@ options), the menu SHALL offer Endless with the record underneath; until then it
 show dimmed, saying under its name how to open it, and a tap SHALL explain it instead of
 starting a run. The store description and the How to play card SHALL mention it too. It SHALL play generated levels one after another, each the
 same every time, with Captain's gates and waves, enemies and a boss every fifth level that grow
-past Captain's last level; every one SHALL be winnable with the best choices. A won level SHALL
+past Captain's last level up to endless level 30 (the waves; the boss's size up to level 45) and
+stay there after; every one SHALL be winnable with the best choices. A won level SHALL
 lead to the next; the first lost one SHALL end the run, and the levels cleared SHALL be kept as
 the record when they beat it. Each next level SHALL be generated while the current one is played.
 
@@ -142,8 +144,8 @@ the record when they beat it. Each next level SHALL be generated while the curre
 - *Verifies:* `test_an_endless_run_saves_its_record_at_every_level_won`
 
 #### Scenario: winnable, harder and repeatable
-- **WHEN** endless levels 1 to 60 are played with the best choices **THEN** each is won and the squad never falls below its floor
-- **WHEN** levels 30 to 34 are compared with levels 1 to 5 **THEN** the best choices keep a smaller share of their soldiers; level 12 is the same twice and level 10 has a boss
+- **WHEN** endless levels 1, 2, 5, 10, 15, 20, 30, 40 and 60 are played with the best choices **THEN** each is won and the squad never falls below its floor
+- **WHEN** levels 30 to 34 are compared with levels 1 to 5 **THEN** the best choices keep a smaller share of their soldiers; level 12 has the same rows and reference twice and level 10 has a boss
 - **WHEN** an endless level is made ahead **THEN** it is the one generated on the spot
 - *Verifies:* `test_every_endless_level_can_be_won_with_the_best_choices`,
   `test_endless_levels_get_harder_and_are_the_same_every_time`, `test_endless_levels_are_made_ahead`
