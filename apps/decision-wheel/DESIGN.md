@@ -10,7 +10,7 @@ light:             # WheelLight (ui/theme/WheelTheme.kt)
   Muted: "#6E5466"        # secondary text
   Raspberry: "#C2185B"    # brand fill: New wheel, Spin, favourite star and edge; white text on it
   RaspberryText: "#A3124B" # raspberry as text: title, option counts, result
-  Teal: "#00796B"         # Save
+  Teal: "#00796B"         # the Add (option) button
   Danger: "#B3261E"       # delete
 dark:              # WheelDark
   Wine: "#1E0A1B"         # background (from #2A0F25 at the top)
@@ -20,12 +20,12 @@ dark:              # WheelDark
   Muted: "#D4B6C8"        # secondary text
   Sun: "#FFD93D"          # brand fill, wine text on it
   SunText: "#F3D56A"      # sun as text
-  Teal: "#4ECDC4"         # Save
+  Teal: "#4ECDC4"         # the Add (option) button
   Danger: "#EA8080"       # delete
 wheel:             # WheelColors, the same in both looks
   Segments: ["#FF6B6B", "#FFB347", "#FFD93D", "#4ECDC4", "#6C8EF5", "#C792EA"]  # neighbours contrast
   Ink: "#1E0A1B"          # hub, pointer outline, labels on light segments
-  Cream: "#FBEAF2"        # pointer, labels on dark segments
+  Cream: "#FBEAF2"        # labels on dark segments (the pointer is golden)
 hero: ["#C2185B", "#7B1FA2"]   # palette hero (raspberry into grape, white text); the home doesn't use it
 icon: "a glossy six-colour prize wheel with a golden rim of bulbs and a cream pointer, on the hero's raspberry-to-grape gradient (#C2185B → #5E1780); drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py, with a hand-drawn wheel glyph for the themed icon"
 components:
@@ -55,5 +55,5 @@ by night**, so the app no longer shares the violet night of whos-lying and tourn
   never both).
 - On short screens "New wheel" sits in the title row (a floating button covered the last star).
 - Screenshots: home and wheel in both looks, upright and landscape; the home before any decision
-  in both looks; the wheel at twice the font
-  size, upright and landscape.
+  in both looks; the home at twice the font size; the wheel at twice the font size, upright and
+  landscape.

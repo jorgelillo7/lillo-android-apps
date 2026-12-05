@@ -27,7 +27,7 @@
 | Module | What lives there |
 |---|---|
 | `domain` | Pure Kotlin: weights (repeats, vetoes), slice geometry, pointer hit test, spin plan and easing, colour slots, tick synth, `AppState` (kotlinx.serialization). Unit tested, including a 20,000-spin check that results match slice sizes. |
-| `app` | Compose UI (home, wheel, edit, history, about), one `WheelsViewModel`, DataStore JSON persistence, SoundPool tick, navigation-compose. |
+| `app` | Compose UI (home, wheel, edit, history, about), one `WheelsViewModel`, persistence as one JSON document in core's `JsonStore`, launcher shortcuts (`data/Shortcuts.kt`), SoundPool tick, navigation-compose. |
 
 The landing angle of a spin is uniform; the winner is whatever slice ends under the pointer. That
 is why slice size = probability, with no hidden weighting.
@@ -39,12 +39,13 @@ Neighbouring slices never share a colour, and each option keeps its colour when 
 
 ## 🛍️ Store listing
 
-Texts and images in [`app/src/main/play/`](app/src/main/play) (Gradle Play Publisher layout). Regenerate after UI changes:
+Texts and images in [`app/src/main/play/`](app/src/main/play) (Gradle Play Publisher layout). Regenerate after UI changes
+(the capture script installs a clean debug build itself):
 
 ```bash
 scripts/emulator.sh start
-./gradlew :apps:decision-wheel:app:installRelease
-apps/decision-wheel/tools/capture_store_screenshots.sh
+apps/decision-wheel/tools/capture_store_screenshots.sh                         # phone: store/raw/
+CAPTURE_DEVICE=tablet apps/decision-wheel/tools/capture_store_screenshots.sh   # tablet: store/raw-tablet/
 .venv/bin/python apps/decision-wheel/tools/generate_store_assets.py
 ```
 

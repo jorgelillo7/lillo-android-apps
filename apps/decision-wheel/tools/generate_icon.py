@@ -2,7 +2,7 @@
 made by tools/art/illustrations.py): a glossy six-colour prize wheel with a golden rim, on the
 raspberry-to-grape gradient of the app's hero.
 
-Outputs: see scripts/icon_lib.py (write_raster_icon): adaptive layers as PNGs, gradient background,
+Outputs: see scripts/icon_lib.py (write_raster_icon): adaptive layers as WebP, gradient background,
 legacy mipmaps, store/play-icon-512.png. The script fails if the art leaves the adaptive safe zone.
 
 Usage (repo root): .venv/bin/python apps/decision-wheel/tools/generate_icon.py [--preview OUT.png]

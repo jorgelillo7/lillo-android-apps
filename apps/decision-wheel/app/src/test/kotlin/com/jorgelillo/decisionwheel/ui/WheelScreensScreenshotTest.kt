@@ -2,6 +2,7 @@ package com.jorgelillo.decisionwheel.ui
 
 import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// A bare Application: the app's own onCreate (WorkManager, Firebase…) has no place in a screenshot.
+// A bare Application: screens are drawn on their own, without the app's singletons.
 @Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class WheelScreensScreenshotTest {
     @get:Rule
@@ -102,6 +103,22 @@ class WheelScreensScreenshotTest {
         compose.setContent { LilloTheme(WheelLight) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) } }
         compose.onNodeWithTag("last_result").assertExists()
         compose.onNodeWithTag("hero_last").assertDoesNotExist()
+    }
+
+    /** A short screen never shows the card, even with room to spare: the last result is a line. */
+    @Test
+    @Config(qualifiers = "+land")
+    fun theLastResultNeverShowsOnShortScreens() {
+        compose.setContent { LilloTheme(WheelLight) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) } }
+        compose.onNodeWithTag("last_result").assertDoesNotExist()
+        compose.onNodeWithTag("hero_last").assertExists()
+    }
+
+    /** An option accepted more than once is named under the title, with its count. */
+    @Test
+    fun theMostPickedOptionIsALineUnderTheTitle() {
+        compose.setContent { LilloTheme(WheelLight) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) } }
+        compose.onNodeWithTag("hero_top").assertTextContains("Pizza (2)", substring = true)
     }
 
     @Test fun wheelPortrait() = wheel("wheel")

@@ -44,6 +44,15 @@ class FavoritesTest {
     }
 
     @Test
+    fun shortcutsStopAtThree() {
+        val s = state.toggleFavorite("b").toggleFavorite("a")
+            .withDecision(Decision("d", "1", 100))
+            .withDecision(Decision("c", "1", 200))
+        assertEquals(3, AppState.MAX_SHORTCUTS)
+        assertEquals(listOf("a", "b", "c"), s.shortcutWheels().map { it.id })
+    }
+
+    @Test
     fun restoringBringsBackOnlyDeletedPresets() {
         val presets = listOf(Wheel("preset-1", "Eat", listOf("x", "y")), Wheel("preset-2", "Play", listOf("x", "y")))
         val edited = presets[0].copy(name = "Lunch", favorite = true)

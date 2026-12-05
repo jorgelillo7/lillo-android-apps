@@ -10,7 +10,9 @@ Package: `com.jorgelillo.decisionwheel` (minSdk 24: navigation-compose needs it)
 
 | Task | Command |
 |---|---|
-| Unit tests | `./gradlew :apps:decision-wheel:domain:test` |
+| Unit tests (domain) | `./gradlew :apps:decision-wheel:domain:test` |
+| App tests (flow, ViewModel, screenshots) | `./gradlew :apps:decision-wheel:app:testDebugUnitTest` |
+| Screenshot tests | `./gradlew :apps:decision-wheel:app:verifyRoborazziDebug` (re-record on purpose: `recordRoborazziDebug`) |
 | Lint | `./gradlew :apps:decision-wheel:app:lintDebug` |
 | Install debug | `./gradlew :apps:decision-wheel:app:installDebug` |
 | Launch | `$ADB shell am start -n com.jorgelillo.decisionwheel/.MainActivity` |
@@ -22,7 +24,9 @@ Package: `com.jorgelillo.decisionwheel` (minSdk 24: navigation-compose needs it)
 
 UI test tags (usable with `scripts/tap-text.sh`): `new_wheel`, `more`, `spin`, `accept`, `again`,
 `history`, `edit`, `back`, `name`, `new_option`, `save`, `favorite_<wheel id>` (home cards and
-the wheel's top bar), `restore_presets` (overflow menu). Launcher shortcuts open
+the wheel's top bar), `restore_presets` (overflow menu), `last_result`, `last_result_option` and
+`spin_again` (the home's last-result card), `hero_last` and `hero_top` (the lines under the title).
+The wheel cards have no tag: open one by its name. Launcher shortcuts open
 `MainActivity` with the extra `wheel_id`.
 
 ## Release
