@@ -1,7 +1,2 @@
-Bigger and clearer 🩴
-- Upright, the kid and grandma are bigger, and the wall above has its own pictures
-- Share the run of the day as a picture, with the link to the same run
-- The run of the day says when you have not played it today
-- Your first run teaches the two throws, and each power-up says what it does
-- Tablets: the scene on one side, slippers and outfits on the other
-- Power-ups and the throw warning no longer rely on colour; no flashing with animations off
+Faster 🚀
+- Opens sooner and the first screens run smoother
