@@ -222,5 +222,8 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   `/.well-known/assetlinks.json` live in that repo): free static GitHub Pages, data in the link
   fragment, no server. The domain is tied to the GitHub username, which the user keeps for good,
   so no custom domain is planned; changing it would break every link already shared.
+  Each app's `pathPrefix` is its whole folder with the closing slash (`/p/`, never `/p`): the
+  domain is verified for every app, so `/p` would also take `/privacy/`. `scripts/check_app_links.py`
+  (CI's Lint job) enforces it.
 - Privacy policies are served from the separate repo `jorgelillo7/jorgelillo7.github.io`
   (`/privacy/<app>/`), never from this repo, so renaming this repo can't break them.
