@@ -1155,7 +1155,7 @@ func _lighthouse(xf: Transform3D) -> void:
 	_spin.append([lamp, Vector3.UP, 1.2])
 
 
-## A chiringuito: a hut and a counter on a plank deck under a thatched roof, a striped awning,
+## A chiringuito: a hut and a counter on a plank deck under a striped tent roof and awning,
 ## stools, a lifebuoy and a surfboard.
 func _beach_bar(xf: Transform3D) -> void:
 	LANDMARK.draw(_props, "beach_bar", "body", xf, colours, stripe)

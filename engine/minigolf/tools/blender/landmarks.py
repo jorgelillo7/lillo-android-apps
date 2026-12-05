@@ -171,7 +171,7 @@ def beach_bar():
     for k in range(7):
         body.box((-0.9 + k * 0.3, 0.05, 0.05), (0.28, 0.1, 1.7), "trunk", shade=1.0 if k % 2 == 0 else 0.9,
                  bevel=0.012)
-    # The hut at the back, its counter at the front, posts holding a thatched roof.
+    # The hut at the back, its counter at the front, posts holding a tent roof.
     body.box((0, 0.6, -0.42), (1.7, 1.0, 0.7), "wall", bevel=0.03)
     body.box((0, 0.2, -0.42), (1.74, 0.14, 0.74), "stripe")
     for x in (-0.45, 0.45):
@@ -183,11 +183,8 @@ def beach_bar():
     for x in (-0.86, 0.86):
         for z in (-0.74, 0.62):
             body.cylinder(x, 0.1, z, 0.055, 1.45, 6, "trunk")
-    roof = scale(1.0, 1.0, 0.74) @ at(0, 0, -0.06)
-    body.lathe([(1.66, 1.48), (1.66, 1.53), (0.0, 1.95)], 4, "rock", xf=roof, phase=TAU / 8, shades=[0.85, 1.05])
-    body.lathe([(1.66, 1.48), (1.6, 1.36)], 4, "rock", xf=roof, phase=TAU / 8, shade=0.9, cap_bottom=False,
-               cap_top=False)
-    body.ball((0, 1.96, -0.06), 0.06, "trunk")
+    body.box((0, 1.5, -0.06), (1.86, 0.06, 1.5), "trunk", shade=0.9)
+    body.ball((0, 1.98, -0.06), 0.08, "stripe")
     # Stools, glasses on the counter, a lifebuoy on a post and a surfboard against the side.
     for k, x in enumerate((-0.55, 0.0, 0.55)):
         body.cylinder(x, 0.1, 1.0, 0.035, 0.42, 5, "trunk")
@@ -200,6 +197,21 @@ def beach_bar():
               xf=at(-1.12, 0.6, 0.25) @ rot_z(-0.22) @ scale(0.28, 1.0, 0.06))
 
     awning = Part("canopy", gradient=False)
+    # A tent roof striped from the ridge down, a scalloped hem round its eaves.
+    eaves = [(-1.05, -0.9), (1.05, -0.9), (1.05, 0.78), (-1.05, 0.78)]
+    apex = (0.0, 1.95, -0.06)
+    for i in range(4):
+        (ax, az), (bx, bz) = eaves[i], eaves[(i + 1) % 4]
+        out = ((ax + bx) / 2, 0.6, (az + bz) / 2 + 0.06)
+        n = 6 if i % 2 == 0 else 5
+        for k in range(n):
+            t0, t1 = k / n, (k + 1) / n
+            p0 = (ax + (bx - ax) * t0, 1.5, az + (bz - az) * t0)
+            p1 = (ax + (bx - ax) * t1, 1.5, az + (bz - az) * t1)
+            role = "stripe" if k % 2 == 0 else "white"
+            awning.face((p0, p1, apex), role, facing=out)
+            mid = ((p0[0] + p1[0]) / 2, 1.38, (p0[2] + p1[2]) / 2)
+            awning.face((p0, p1, mid), role, shade=0.92, facing=(out[0], 0, out[2]))
     strips = 8
     for k in range(strips):
         x0, x1 = -1.0 + 2.0 * k / strips, -1.0 + 2.0 * (k + 1) / strips
