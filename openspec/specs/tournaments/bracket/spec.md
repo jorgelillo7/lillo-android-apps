@@ -89,12 +89,13 @@ a time.
 #### Scenario: two panes
 - **WHEN** a played eight-player knockout is shown on a tablet in landscape **THEN** the matches and the bracket show side by side
 - **WHEN** it is shown on a tablet held upright **THEN** the phone layout shows, with its tabs
-- *Verifies:* `tournamentTablet`, `tournamentTabletUpright`
+- *Verifies:* `tournamentTablet`, `tournamentTabletUpright`, `aTabletInLandscapeShowsTheMatchesBesideTheBracket`,
+  `aTabletUprightShowsOneTabAtATime`
 
 ### Requirement: Setting up a tournament
 
-A new tournament SHALL take its players from a typed or pasted list split at commas, semicolons
-and line breaks, SHALL refuse a name already in (ignoring case and surrounding spaces) with a
+A new tournament SHALL take its players from a typed or pasted list split at commas and
+semicolons, SHALL refuse a name already in (ignoring case and surrounding spaces) with a
 message, and SHALL store its name, game and player names trimmed. A Swiss SHALL play between 1
 and n − 1 rounds (n for an odd field), and a top cut SHALL be dropped unless it is smaller than the
 field.

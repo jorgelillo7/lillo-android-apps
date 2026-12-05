@@ -175,6 +175,22 @@ class TournamentScreensScreenshotTest {
     @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
     fun tournamentTablet() = tournament("tournament_tablet")
 
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun aTabletInLandscapeShowsTheMatchesBesideTheBracket() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(cup, {}, {}, {}) } }
+        compose.onNodeWithTag("matches").assertExists()
+        compose.onNodeWithTag("bracket").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET_UPRIGHT)
+    fun aTabletUprightShowsOneTabAtATime() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(cup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket").assertExists()
+        compose.onNodeWithTag("matches").assertDoesNotExist()
+    }
+
     /** Tablet upright: not wide enough for two panes, the phone layout. */
     @Test
     @Config(qualifiers = TABLET_UPRIGHT)

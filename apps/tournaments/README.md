@@ -13,7 +13,7 @@
 - ⚔️ **Knockout** with any number of players (byes spread with standard seeding) and a
   **two-sided bracket**: left half, right half, final in the middle. A phone held upright reads it
   one round at a time; landscape and tablets show it whole, fitted, with pinch to zoom (and
-  −/Fit/+ where the screen is not short)
+  −/Fit/+ buttons when the screen is not short and the bracket does not fit at full size)
 - ♟️ **Swiss**: rounds by ranking without rematches, one bye per player, 3/1/0 points and the
   organised-play tie-breakers (OMW, GW, OGW, floored at 33 %); optional top 2/4/8 knockout
 - 🎲 Random draw, re-draw until the first result is in

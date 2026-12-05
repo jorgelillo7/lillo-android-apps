@@ -29,7 +29,8 @@ UI test tags (`scripts/tap-text.sh`, dialogs included): `new`, `import`, `import
 order 1-8, 4-5, 2-7, 3-6…), `card_<round>_<slot>`, `winner_a|b`, `draw`, `score_<loser games>`,
 `comment`, `preview`, `save`, `clear`, `next_round`, `top_cut`, `champion`, `matches`, `bracket`,
 `bracket_rounds` and `round_<n>` (a phone upright: one round at a time), `zoom_in|out|fit` (a
-fitted bracket on a screen that is not short, such as a tablet; a landscape phone has pinch only),
+fitted bracket too big for full size on a screen that is not short, such as a tablet; a landscape
+phone has pinch only),
 `standings`, `qr`, `send_link`, `share_image`, `share_too_big`, `replace_dialog`, `replace_keep`,
 `replace_confirm`, `leaderboard`, `back`.
 

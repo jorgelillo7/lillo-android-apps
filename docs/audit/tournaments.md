@@ -15,7 +15,9 @@ a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the 
   "Start top N") sends two changes before the screen recomposes. DataStore runs them one after the
   other, so the second `pairNextRound` sees the round just paired, unplayed, and its
   `check(canPairNextRound(t))` throws inside `JsonStore.update` in `viewModelScope`, which nothing
-  catches: the app crashes. `LilloBigButton` does not debounce; `TournamentsApp.kt:90` already
+  catches: the app crashes. A throwaway ViewModel test with two `change { pairNextRound(it) }`
+  calls in a row got `IllegalStateException: round not finished` uncaught on a dispatcher thread,
+  which on a phone kills the process. `LilloBigButton` does not debounce; `TournamentsApp.kt:90` already
   guards the same race for Start. should-fix; worth yes. Fix: make both changes no-ops when they
   are no longer allowed (`if (canPairNextRound(it)) pairNextRound(it) else it`), and the same for
   `startTopCut`, `unpairLastRound` and `draw`.
@@ -27,8 +29,12 @@ a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the 
   rematch showed in 300 seeds for 3 to 16 players, with or without draws. The spec says pairing
   SHALL never repeat a match. should-fix; worth yes. Fix: when the rounds reach n − 1 (n for an odd
   field), pair by the circle method from round 1; otherwise search the bye together with the
-  pairing, and say so when a rematch cannot be avoided. The backtracking is also exponential when
-  no pairing exists, which matters at 64 players with many rounds.
+  pairing, and say so when a rematch cannot be avoided. The backtracking also blows up on big
+  fields with many rounds: at 64 players and 63 rounds (random results, 3 seeds), pairing rounds
+  23 to 27 took from 0.2 to 17 s each on a desktop JVM, and each run then stalled past 20 s on
+  round 25, 27 or 28. It runs inside the store update, so that save never lands and every later
+  change queues behind it. Nobody needs 25 rounds for 64 players (6 are recommended), so this
+  part is nit; worth it only together with the pairing rewrite.
 - **B3** `app/.../ui/tournament/Matches.kt:130` and `domain/.../Tournaments.kt:53-69`. Swiss results
   stay editable after the top cut has started (`canUnpairLastRound` checks `eliminationRounds == 0`;
   `record` does not). An 8-player Swiss with a top 4: after the cut starts, a corrected round-3
@@ -60,9 +66,9 @@ a top cut that keeps stale seeds (B3), a crafted link that hangs or crashes the 
 - **B6** `app/src/main/AndroidManifest.xml:33`. The App Link filter is `pathPrefix="/t"`, with no
   trailing slash. Today the site's only root path starting with "t" is `/t/`, and the app and the
   site's "open in the app" button (`/t/?d=`) both use `/t/`, so nothing clashes yet. A future
-  `/terms/` or `/tools/` page would open this app and show "not a tournament link". A bare `/t/`
-  (no code) already does: `sharedText()` passes the URL, `codeFromLink` returns null, and the toast
-  says the link is broken. nit; worth yes (one line). Fix: `pathPrefix="/t/"`. The reverse clash
+  `/terms/` or `/tools/` page would open this app and toast "That isn't a tournament link (or it
+  got cut off)" (`import_invalid`). A bare `/t/` (no code) already does: `sharedText()` passes the
+  URL and `codeFromLink` returns null. nit; worth yes (one line). Fix: `pathPrefix="/t/"`. The reverse clash
   hits this app too: whos-lying's `/p` filter matches `/privacy/tournaments/`, the About sheet's
   privacy link (`HomeScreen.kt:280`), on a phone with whos-lying installed. That one is whos-lying's
   fix (see its audit).
@@ -146,7 +152,8 @@ Corrected in this PR (`openspec/specs/tournaments/`):
   (`aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
   `everyTournamentTheAppMakesIsWellFormed`). The released stored format still reads
   (`theLibraryTheReleasedAppWritesStillReads`). Tablets show two panes in landscape and the phone
-  layout upright (`tournamentTablet`, `tournamentTabletUpright`).
+  layout upright (`tournamentTablet`, `tournamentTabletUpright`, which only record images, plus
+  two new tests below).
 - `bracket`: the requirement "A knockout can be played from creation to champion" had no statement;
   it now has one.
 - `swiss`: the no-rematch scenario now says it runs at the recommended rounds, which is all
@@ -155,6 +162,7 @@ Corrected in this PR (`openspec/specs/tournaments/`):
   - `aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed` and `landscapeShowsTheWholeBracketFitted`:
     `bracketRoundByRound` and `bracketFittedInLandscape` only record images. These two check the
     tags: round 1 selected with its four cards upright, the fitted bracket in landscape.
+  - `aTabletInLandscapeShowsTheMatchesBesideTheBracket` and `aTabletUprightShowsOneTabAtATime`.
   - `aPastedListAddsEveryoneOnceAndStartCreatesTheTournament`: a pasted list adds everyone, and a
     repeated name (any case) is refused with a message.
   - `aNewTournamentTrimsItsTextsAndFitsItsSwissSettings`.

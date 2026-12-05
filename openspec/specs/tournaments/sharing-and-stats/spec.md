@@ -35,10 +35,9 @@ share sheet SHALL say the tournament is too big for a link and offer only the im
 ### Requirement: A link holds only what the app could have made
 
 A decoded link is untrusted input and is stored and drawn as is, so it SHALL be refused unless
-every match names players of the tournament, the players are 2 to 64 with distinct ids and
-non-blank names, the texts are no longer than the app lets anyone type, the best-of is 1, 3 or 5,
-the top cut one the app offers, and no score is beyond the best-of. Every tournament the app
-creates SHALL pass.
+every match names players of the tournament, the players are at most 64 with distinct ids, the
+texts are no longer than the app lets anyone type, the best-of is 1, 3 or 5, and no score is
+beyond the best-of. Every tournament the app creates SHALL pass.
 
 #### Scenario: validating a link
 - **WHEN** a link's match names a player id the tournament does not have **THEN** it decodes to nothing
