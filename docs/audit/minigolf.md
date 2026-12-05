@@ -8,8 +8,10 @@ none was run on a phone.
 ## Bugs
 
 No blocker. Checked and clean:
-- **The share-code decoder** (`game/share_code.gd:72-149`). It checks every field after the checksum. The new
-  tests pin each check, and a cut at any byte, with a checksum recomputed to pass, is refused.
+- **The share-code decoder** (`game/share_code.gd:72-149`). It checks every field after the checksum. Tests
+  check that a code with any one bad field, or cut at any byte, is refused even with a checksum recomputed to
+  pass; the empty-name, name-length, hole-count and ghost-count cases are also caught by later checks, so they do
+  not pin their own check.
 - **Ghost bounds.** 3,456 full-power flights were played: from each tee and three cells of every hole, 16
   directions, plain, mirrored and icy. Every ghost stays inside the 20 m margin.
 - **Twist schedule.** Its 256-try fallback (`game/twist.gd:71`) is never reached: across 3,000 blocks no draw
@@ -30,13 +32,16 @@ No blocker. Checked and clean:
   - The player's own row is missing from the table (`game/progress.gd:244-245`).
   - The menu shows no time (`main.gd:269-271`).
   - Every later round that day is practice, so the day cannot be shared at all.
+  - A course hole over ten minutes sent as a challenge (`main.gd:678`) is refused by every friend's game.
 
-  Fix: clamp to `MAX_TICKS` and `MAX_STROKES` in `encode`, so the game's own codes always read back, and add a
-  test that a run over ten minutes reads back.
+  Fix: clamp to `MAX_TICKS` and `MAX_STROKES` in `encode`, so the game's own codes (rounds and challenges)
+  always read back, and add a test that a run over ten minutes reads back.
 - **B2, should-fix (low), worth yes.** A link opened while a hole is being played throws the round away. The
   sequence is `main.gd:894-896` → `_check_link` → `_take_codes` (`:696-714`) → `_show_table()` or
   `_start_challenge()`, and both call `_stop()`. A player in the middle of today's round who switches to the
-  chat and taps a friend's result or challenge comes back to the table with `round_results` gone. Fix: while
+  chat and taps a friend's challenge, or a result that joins the table, comes back to the challenge card or the
+  table: the round is abandoned and cannot be resumed, so the holes already played are lost. A refused day code
+  only shows a toast (`:712-713`). Fix: while
   `playing` or `counting`, keep the link's codes and act on them when the hole or round ends; or, for day
   codes, receive them and only toast.
 - **B3, should-fix (low), worth yes.** `today` and `twist` are fixed when the game starts (`main.gd:53-55`;
@@ -46,8 +51,9 @@ No blocker. Checked and clean:
   - refuses a friend's code of the real day as "from another day" (`game/progress.gd:215`, compared with the
     stale `today`).
 
-  `stats()` meanwhile reads the live day (`game/progress.gd:158`). Fix: on `NOTIFICATION_APPLICATION_RESUMED`,
-  when no hole is being played, recompute both and redraw the menu if it is showing.
+  `stats()` meanwhile reads the live day (`game/progress.gd:158`). Fix: recompute both in `_show_menu` and on
+  `NOTIFICATION_APPLICATION_RESUMED` when no hole is being played (a game left in the foreground past midnight
+  with the screen on never resumes), and redraw the menu if it is showing.
 - **B4, nit, worth yes.** An unlock earned in a daily round that is never finished is never announced.
   - The stats are taken at the start (`main.gd:343`). Bests are recorded hole by hole on plain and night days
     (`:558-559`), but the unlocks are compared only in `_finish_round` (`:600-601`).
@@ -66,23 +72,29 @@ No blocker. Checked and clean:
   world origin for two seconds (`view/ball_view.gd:406-407` with `game/ghost.gd:22-25`). The game always
   records at least one sample, so only a hand-made code has none. Fix: refuse `count == 0`.
 - **B8, nit, worth yes.** `clean_name` (`game/share_code.gd:176-184`) keeps U+202E (right-to-left override),
-  U+200B and C1 controls such as U+0085 (probe). A friend's name can therefore reverse the text after it on
-  the table row and over the ghost. Fix: also drop U+0080-U+009F, U+200B-U+200F, U+202A-U+202E, U+2066-U+2069
+  U+200B and C1 controls such as U+0085 (probe); the slim engine keeps `text_server_adv`, so bidi controls apply.
+  On the table row and over the ghost the name has a label of its own, so an override reverses only the name.
+  Where the name sits inside a longer string, it can flip the text after it: `challenge_vs` ("You %s · %s %s",
+  the friend's time follows), the `received` toast, `challenge_intro` and the challenge headings. Nothing was
+  seen rendered. Fix: also drop U+0080-U+009F, U+200B-U+200F, U+202A-U+202E, U+2066-U+2069
   and U+FEFF.
 - **B9, nit, worth low.** A ghost keeps at most 1,200 samples, which is two minutes (`game/ghost.gd:11-19`).
   On a longer hole the friend's ghost stops part-way, then disappears, and the sample at the cup
   (`main.gd:457`) is dropped. Fix: thin the samples when the limit is reached, or accept it and say so in
   the race spec.
-- **B10, nit, worth yes.** Text under 24 px on two cards:
+- **B10, nit, worth yes.** Text under 24 px on three cards:
   - The hole result's medal times are 20 px (`view/ui.gd:518-519`).
   - How to play's body is 22 px (`engine/core/addons/lillo_core/ui/info_card.gd:37`, shared with
     summandos).
+  - The About card (core `LilloAbout`, opened at `view/ui.gd:1159`): version, story and note 22 px, credit
+    headings 22 px, licence 20 px (`engine/core/addons/lillo_core/ui/about.gd:36`, `:39`, `:47`, `:51`, `:56`),
+    privacy link 21 px (`:100`); shared by every engine game.
 
-  DESIGN.md and the 1.2 release notes now say exactly where the 24 px floor holds. Fix: 24 px for both; the
-  core change also reaches summandos's help card.
-- **B11, nit, owner decision.** The challenge card offers "Reply" on a tie too (`view/ui.gd:581`,
-  `mine <= theirs`). The race spec says "only after a win". Fix: decide, then change the code or the spec
-  sentence. The new scenario pins only a win and a loss.
+  DESIGN.md and the 1.2 release-notes row state where the 24 px floor holds. Fix: 24 px for all three; the
+  core changes also reach the other engine games.
+- **B11, nit, decided by the owner: a tie keeps "Reply".** The challenge card offers "Reply" on a tie
+  (`view/ui.gd:581`, `mine <= theirs`), while the race spec says "only after a win". Fix in phase 2: the spec
+  says "after a win or a tie", with a scenario and a test of the tie card; the code stays.
 - **B12, nit, worth low.** `LilloSettings.read` loads and parses the whole `settings.cfg` on every call
   (`engine/core/addons/lillo_core/save/settings.gd:9-13`).
   - **Hot spots:** `_show_aim_line` reads `aim` on every frame of a drag (`main.gd:857-858`), and `stats()` makes
@@ -93,13 +105,14 @@ No blocker. Checked and clean:
     small.
 
   Fix: read `aim` once per drag.
-- **B13, nit, owner decision.** The cosmetics' "Medals on n holes" and "A medal on every hole of …" count
+- **B13, nit, decided by the owner: only bronze or better counts.** The cosmetics' "Medals on n holes" and "A medal on every hole of …" count
   every finished hole: `stats()` counts `stars > 0` (`game/progress.gd:146-147`), and a finish slower than
   bronze earns one star (`game/score.gd:33-36`). The hole result shows no medal for such a finish
-  (`view/ui.gd:532`). So the locker can read "Medals on 3 holes (3/3)" after three results that showed no
+  (`view/ui.gd:544`, `named and medal != NONE`). So the locker can read "Medals on 3 holes (3/3)" after three results that showed no
   medal. `tests/test_cosmetics.gd` earns its medals at the bronze time, so no test covers a slower finish.
-  Fix: either count medals (`MinigolfScore.medal(...) != NONE`) for the cosmetics, or word the rules as
-  finished holes.
+  Fix in phase 2: count only holes with a medal (`MinigolfScore.medal(...) != NONE`) for the "medals" and
+  "cup" rules and their progress, with a test of a finish slower than bronze; course unlocking keeps counting
+  finished holes, as its spec says.
 - **Shared bug from crosscut that matters here:** `LilloSettings.write` overwrites an unreadable
   `settings.cfg`. That one file holds the bests, the official run, both days' tables, the streak and every
   cosmetic.
@@ -156,13 +169,12 @@ From `docs/audit/crosscut.md`, the items that touch minigolf:
 
 Not in crosscut (all nit):
 
-- **Same as summandos's audit**, worth it with the next game:
-  - the `--key=` option loop (`main.gd:73-82`);
-  - `_sounds` and `_music` (`:218-226`), for `LilloArgs` and `LilloAudio.load_effects` in core;
-  - the 13 settings strings in both languages in `game/texts.gd`, for `LilloTexts.common`;
-  - the sky, fog and sun in `view/world.gd` (`_sky`);
-  - the store capture loop in `tools/capture_store_screenshots.sh`;
-  - the 2D art driver in `tools/art/illustrations.py`.
+- **Same as summandos's audit**, with its ratings:
+  - worth it with the next game: the `--key=` option loop (`main.gd:73-82`); `_sounds` and `_music`
+    (`:218-226`), for `LilloArgs` and `LilloAudio.load_effects` in core;
+  - worth it: the 13 settings strings in both languages in `game/texts.gd`, for `LilloTexts.common`;
+  - worth low: the sky, fog and sun in `view/world.gd` (`_sky`); the store capture loop in
+    `tools/capture_store_screenshots.sh`; the 2D art driver in `tools/art/illustrations.py`.
 - **`MinigolfDaily.today()`** (`game/daily.gd:23-24`) only wraps `LilloDaily.today()`, and `game/progress.gd:158`
   already calls the core directly. Worth low: call `LilloDaily.today()` everywhere.
 - **What minigolf has that core should take when a second game shares results by link.** `PENDING.md` already
@@ -178,18 +190,6 @@ Not in crosscut (all nit):
 
 ## Specs and tests
 
-Already corrected: the race spec now names tests for:
-- the decoder's checks after the checksum;
-- a code cut at any byte;
-- real full-power flights on plain, mirrored and icy holes;
-- the table offering today's round to a player who has not played (a requirement sentence that had no
-  scenario);
-- the challenge card's end (Reply after a win; the gap and Again after a loss);
-- the "No medals or bests today" note on a round card.
-
-New tests: `tests/test_share_code.gd` (three) and `tests/test_screens.gd` (three). GUT goes from 95 to 101
-tests, all passing.
-
 For phase 2:
 
 - **S1, should-fix (low), worth yes.** No test checks two spec rules, because both live in `main.gd`
@@ -202,11 +202,6 @@ For phase 2:
 - **S2, nit, worth yes.** "A challenge is sent on a twisted day **THEN** it carries no twist": the test
   builds the code by hand (`tests/test_twist.gd:216-227`), while the game's `_send_challenge`
   (`main.gd:678-679`) is untested. Fix: a static `challenge_run(last_run, profile, day)` and a test.
-- **S9, nit, worth low.** Building the same screen twice in one frame logs a script error: `_set_screen` frees
-  the old card (`view/ui.gd:121-126`) while its deferred `fit` (`:160-167`) is still queued ("Cannot call
-  method 'get_combined_minimum_size' on a null value"). It showed in the new screen tests until they waited a
-  frame between two `show_table` calls; no path in the game was found that does it. A test that builds
-  screens back to back must wait a frame, or `fit` could check that `child` is still valid.
 - **S3, nit, worth yes (one line).** `tests/test_hud.gd:25` never frees its `LilloAudio`, which leaves 4 orphans
   on every run. Fix: `autofree` it, as `tests/test_screens.gd` does.
 - **S4, nit, worth yes.** Links: the scenario checks only the off-Android path, and "acted on once, again when tapped
@@ -220,6 +215,15 @@ For phase 2:
 - **S7, nit, worth yes with B10.** No test holds the 24 px floor that DESIGN.md states (B10). Fix: walk every card's labels in
   `test_screens.gd`.
 - **S8, should-fix with B1, worth yes.** A run over ten minutes reads back once `encode` clamps.
+- **S9, nit, worth low.** Building the same screen twice in one frame logs a script error: `_set_screen` frees
+  the old card (`view/ui.gd:121-126`) while its deferred `fit` (`:160-167`) is still queued ("Cannot call
+  method 'get_combined_minimum_size' on a null value"). Two `show_table` calls in one frame trigger it; no path
+  in the game does that. A test that builds
+  screens back to back must wait a frame, or `fit` could check that `child` is still valid.
+- **S10, nit, worth yes (with B11).** The tie card: a test that it offers "Reply", and the race spec's
+  sentence and scenario say "after a win or a tie".
+- **S11, nit, worth yes (with B13).** A test that a finish slower than bronze counts towards no "medals" or
+  "cup" rule.
 
 ## Docs left
 
@@ -233,13 +237,6 @@ For phase 2:
 - **`docs/plans/minigolf.md:420-421`** names `tools/hole_board.py` and `tools/medals.gd`. Neither was written:
   `tools/solve.gd` finds the reference runs and medal times. Line 513 puts `LilloShareCode` in the core, but it
   is still `MinigolfShareCode` (`PENDING.md`).
-
-Already corrected:
-- OPERATIONS: the version in the Play Console table, the privacy page that "is still to be written", the
-  share sheet and the App Link in the content-rating and data-safety answers, and the missing screenshot
-  options.
-- DESIGN and the 1.2 release-notes row: where the 24 px floor holds.
-- The plan: its status line and the twist draw's seed and rules.
 
 ## Factory evidence
 
@@ -291,5 +288,5 @@ A scratch script was run headless on the Mac and not kept. It found:
 - `clean_name` keeps U+202E, U+200B and U+0085 (B8);
 - the twist draw needs at most try 22 in 3,000 blocks;
 - `LilloSettings.read` and `stats()` timings, with 8 and 200 table rows (B12);
-- 3,456 full-power flights, none outside the ghost bounds. The pinned part is now
-  `test_full_power_shots_from_every_tee_still_decode`.
+- 3,456 full-power flights, none outside the ghost bounds; `test_full_power_shots_from_every_tee_still_decode`
+  pins the tee flights.

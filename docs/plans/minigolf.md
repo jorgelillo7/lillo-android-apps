@@ -421,7 +421,7 @@ solution: [[tick, angle, power], ...]                   the reference run a test
   of Summandos; `tools/medals.gd` replays the solutions and proposes medal times.
 - Today's round is `hash("minigolf-daily-%d" % day)` over the hole list, the way
   Summandos' daily level is drawn from the date; its twist comes from a shuffle of each block of
-  eight days, `hash("minigolf-twists-%d-%d" % [block, try])`: four plain days and each twist once, the first try that never repeats a twist on consecutive days nor gives more than two twist days in a row (1.2).
+  eight days, `hash("minigolf-twists-%d-%d" % [block, try])`: four plain days and each twist once, the first try that never repeats a twist on consecutive days nor gives more than two twist days in a row, and the first block opens on mirrored or night (1.2).
 
 ### The link
 

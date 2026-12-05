@@ -28,6 +28,16 @@ func _words(ui: MinigolfUi, name: String) -> Array:
 	return out
 
 
+## The buttons' texts under `node`, top to bottom.
+func _buttons(node: Node) -> Array:
+	var out := []
+	for child in node.get_children():
+		if child is Button:
+			out.append(child.text)
+		out.append_array(_buttons(child))
+	return out
+
+
 func _row(name: String, total: int) -> Dictionary:
 	return {"name": name, "avatar": 1, "ball": 1, "flag": 0, "total": total, "holes": [total], "me": false, "id": 7}
 
@@ -41,19 +51,21 @@ func test_the_table_offers_todays_round_to_a_player_who_has_not_played() -> void
 	assert_has(words, _texts.beat_one % "Paco")
 	ui.show_table([_row("Paco", 900)], [], true)
 	await wait_process_frames(1)
-	assert_does_not_have(_words(ui, "table"), _texts.round_today, "not once the round is played")
+	var after := _words(ui, "table")
+	assert_does_not_have(after, _texts.round_today, "not once the round is played")
+	assert_does_not_have(after, _texts.beat_one % "Paco")
 
 
 func test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again() -> void:
 	var ui := _ui()
 	ui.show_challenge_result(300, 400, "Paco")
 	await wait_process_frames(1)
-	assert_has(_words(ui, "challenge_result"), _texts.reply)
+	assert_eq(_buttons(ui.screens["challenge_result"])[0], _texts.reply, "Reply leads after a win")
 	ui.show_challenge_result(460, 400, "Paco")
 	await wait_process_frames(1)
 	var lost := _words(ui, "challenge_result")
 	assert_does_not_have(lost, _texts.reply)
-	assert_has(lost, _texts.again)
+	assert_eq(_buttons(ui.screens["challenge_result"])[0], _texts.again, "Again leads after a loss")
 	assert_has(lost, _texts.challenge_gap % MinigolfScore.time(60, "en"))
 
 

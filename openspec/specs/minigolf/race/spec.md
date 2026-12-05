@@ -48,7 +48,7 @@ printable characters. Every code in a pasted chat SHALL be found, each once.
 - **WHEN** a name has control characters or is too long **THEN** it is cleaned and cut
 - **WHEN** a chat holds two codes, one twice **THEN** both are found once
 - **WHEN** a code with a true checksum has a byte left over, an unknown version, an empty or overlong name, a colour or pattern the game lacks, no holes or four, a hole the game lacks, a time over ten minutes, 100 strokes, a ghost over 1,200 samples or a size other than the one it states **THEN** it is refused
-- **WHEN** such a code is cut at any byte **THEN** it is refused
+- **WHEN** such a code is cut anywhere from its 12th byte on (shorter is refused by its stated size) **THEN** it is refused
 - *Verifies:* `test_cut_short_or_tampered_codes_are_refused`, `test_oversized_codes_and_inflation_bombs_are_refused`,
   `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`,
   `test_well_formed_codes_with_a_bad_field_are_refused`, `test_a_code_cut_anywhere_is_refused_even_with_a_true_checksum`
