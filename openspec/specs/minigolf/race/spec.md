@@ -38,8 +38,9 @@ printable characters. Every code in a pasted chat SHALL be found, each once.
 #### Scenario: round trip and size
 - **WHEN** a round is encoded and decoded **THEN** day, id, name, avatar, ball and every hole's time and strokes come back, and every ghost point within 5 cm
 - **WHEN** three 25-second holes are encoded **THEN** the code is under 4,000 characters
+- **WHEN** a hole took over ten minutes or 99 strokes **THEN** the game's own code keeps it at the limit and reads back, a round's and a challenge's alike
 - *Verifies:* `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
-  `test_a_day_of_long_holes_still_fits_a_chat_link`
+  `test_a_day_of_long_holes_still_fits_a_chat_link`, `test_a_run_over_ten_minutes_reads_back_at_the_limit`
 
 #### Scenario: hostile codes
 - **WHEN** a code is cut short, has a character changed, carries foreign characters or another prefix **THEN** it is refused

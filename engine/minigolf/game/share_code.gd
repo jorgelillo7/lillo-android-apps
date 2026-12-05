@@ -26,7 +26,8 @@ const BASE64URL := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567
 
 
 ## The code for `run`: {day, id, name, avatar, ball, holes: [{hole (id), ticks, strokes, ghost
-## (MinigolfGhost)}]} and, when not 0, trail, flag, kind and twist.
+## (MinigolfGhost)}]} and, when not 0, trail, flag, kind and twist. A hole's time is kept to ten
+## minutes and its strokes to 99.
 static func encode(run: Dictionary) -> String:
 	var b := PackedByteArray()
 	b.resize(9)
@@ -45,8 +46,9 @@ static func encode(run: Dictionary) -> String:
 		b.append(_hole_index(h.hole))
 		var at := b.size()
 		b.resize(at + 2)
-		b.encode_u16(at, clampi(h.ticks, 0, 65535))
-		b.append(clampi(h.strokes, 0, 255))
+		# Clamped to what decode accepts, so the game's own codes always read back.
+		b.encode_u16(at, clampi(h.ticks, 0, MAX_TICKS))
+		b.append(clampi(h.strokes, 0, MAX_STROKES))
 		b.append_array(h.ghost.encode())
 	var packed := b.compress(FileAccess.COMPRESSION_DEFLATE)
 	var head := PackedByteArray()

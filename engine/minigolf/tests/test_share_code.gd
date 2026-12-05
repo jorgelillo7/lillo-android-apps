@@ -103,6 +103,19 @@ func test_codes_out_of_range_are_refused() -> void:
 	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS), {}, "a ghost longer than its time")
 
 
+func test_a_run_over_ten_minutes_reads_back_at_the_limit() -> void:
+	var run := _run()
+	run.holes[0].ticks = 40000
+	run.holes[1].strokes = 150
+	var back := MinigolfShareCode.read(MinigolfShareCode.encode(run))
+	assert_false(back.is_empty(), "the game's own code always reads back")
+	assert_eq(back.holes[0].ticks, MinigolfShareCode.MAX_TICKS)
+	assert_eq(back.holes[1].strokes, MinigolfShareCode.MAX_STROKES)
+	var challenge := MinigolfShareCode.encode({"day": 20789, "id": 1, "name": "A", "avatar": 0, "ball": 0,
+		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [run.holes[0]]})
+	assert_false(MinigolfShareCode.read(challenge).is_empty(), "a challenge over ten minutes reads back too")
+
+
 func test_names_are_cleaned_and_cut() -> void:
 	assert_eq(MinigolfShareCode.clean_name("  Lola\n\t"), "Lola")
 	assert_eq(MinigolfShareCode.clean_name("A very long name indeed"), "A very long")
