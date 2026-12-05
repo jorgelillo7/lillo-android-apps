@@ -5,6 +5,7 @@ class_name MinigolfWorld
 extends Node3D
 
 const KIT := preload("res://view/mesh_kit.gd")
+const LANDMARK := preload("res://view/landmark_kit.gd")
 const RIM := 2.8
 ## How far a rail's body reaches out past the track's edge, off where the ball can go.
 const RAIL_OUT := 0.3
@@ -1097,21 +1098,14 @@ func _parasol(xf: Transform3D) -> void:
 	_canopies += 1
 
 
-## The whitewashed windmill: a round tower with a red cap and four sails turning on its front.
+## The whitewashed windmill: a round tower with a red cap, a tail pole and four lattice sails
+## turning on its front.
 func _windmill_house(xf: Transform3D) -> void:
-	KIT.cylinder(_props, _piece(xf, Vector3(0, -0.1, 0)), 0.78, 0.6, 2.1, 12, colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, -0.1, 0)), 0.8, 0.79, 0.25, 12, stripe)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.95, 0)), 0.72, 0.0, 0.9, 12, colours.roof)
-	KIT.box(_props, _piece(xf, Vector3(0, 0.38, 0.66)), Vector3(0.36, 0.62, 0.08), colours.ink)
-	KIT.box(_props, _piece(xf, Vector3(0, 1.25, 0.6)), Vector3(0.22, 0.26, 0.06), colours.sky)
+	LANDMARK.draw(_props, "windmill", "body", xf, colours, stripe)
 	var hub := Node3D.new()
-	hub.transform = _piece(xf, Vector3(0, 1.85, 0.72))
+	hub.transform = xf * LANDMARK.pivot("windmill", "sails")
 	var sails := KIT.begin()
-	KIT.cylinder(sails, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), 0.12, 0.1, 0.16, 8, colours.trunk)
-	for i in 4:
-		var turn := Basis(Vector3.BACK, TAU * i / 4.0)
-		KIT.box(sails, Transform3D(turn, turn * Vector3(0.65, 0, 0.12)), Vector3(1.2, 0.05, 0.04), colours.trunk)
-		KIT.box(sails, Transform3D(turn, turn * Vector3(0.78, 0.13, 0.12)), Vector3(0.95, 0.26, 0.025), colours.wall)
+	LANDMARK.draw(sails, "windmill", "sails", Transform3D(), colours, stripe, false)
 	var material := KIT.material()
 	LilloMaterials.outlined(material, colours.ink, 2.0)
 	hub.add_child(_instance(KIT.finish(sails, material)))
@@ -1121,21 +1115,21 @@ func _windmill_house(xf: Transform3D) -> void:
 
 ## The striped lighthouse with a lamp that turns (and shines a beam at dusk).
 func _lighthouse(xf: Transform3D) -> void:
-	for i in 5:
-		KIT.cylinder(_props, _piece(xf, Vector3(0, i * 0.5, 0)), 0.75 - i * 0.07, 0.68 - i * 0.07, 0.5, 12,
-			stripe if i % 2 == 1 else colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 2.5, 0)), 0.5, 0.5, 0.06, 12, colours.ink)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 2.98, 0)), 0.55, 0.0, 0.5, 12, colours.roof)
+	LANDMARK.draw(_props, "lighthouse", "body", xf, colours, stripe)
 	var lamp := Node3D.new()
-	lamp.transform = _piece(xf, Vector3(0, 2.56, 0))
+	lamp.transform = xf * LANDMARK.pivot("lighthouse", "lamp")
 	var st := KIT.begin()
-	KIT.cylinder(st, Transform3D(), 0.4, 0.4, 0.42, 10, colours.lamp)
-	KIT.box(st, Transform3D(Basis(), Vector3(-0.3, 0.21, 0)), Vector3(0.22, 0.44, 0.5), colours.ink)
+	LANDMARK.draw(st, "lighthouse", "lamp", Transform3D(), colours, stripe, false)
 	var glow := KIT.material(0.4)
 	glow.emission_enabled = true
 	glow.emission = colours.lamp
 	glow.emission_energy_multiplier = 0.4 + colours.lamp_energy
 	lamp.add_child(_instance(KIT.finish(st, glow)))
+	var frame := KIT.begin()
+	LANDMARK.draw(frame, "lighthouse", "lamp_frame", Transform3D(), colours, stripe, false)
+	var outlined := KIT.material()
+	LilloMaterials.outlined(outlined, colours.ink, 2.0)
+	lamp.add_child(_instance(KIT.finish(frame, outlined)))
 	if colours.lamp_energy > 0.0:
 		var beam := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
@@ -1161,46 +1155,26 @@ func _lighthouse(xf: Transform3D) -> void:
 	_spin.append([lamp, Vector3.UP, 1.2])
 
 
+## A chiringuito: a hut and a counter on a plank deck under a thatched roof, a striped awning,
+## stools, a lifebuoy and a surfboard.
 func _beach_bar(xf: Transform3D) -> void:
-	KIT.box(_props, _piece(xf, Vector3(0, 0.45, 0)), Vector3(1.6, 0.9, 1.0), colours.wall)
-	KIT.box(_props, _piece(xf, Vector3(0, 0.95, 0.52)), Vector3(1.7, 0.08, 0.12), colours.trunk)
-	for x in [-0.75, 0.75]:
-		for z in [-0.45, 0.6]:
-			KIT.cylinder(_props, _piece(xf, Vector3(x, 0.9, z)), 0.05, 0.05, 0.7, 5, colours.trunk)
-	for k in 6:
-		var x := -0.85 + k * 0.34
-		KIT.box(_props, _piece(xf, Vector3(x, 1.68, 0.1), Basis(Vector3.RIGHT, 0.25)), Vector3(0.34, 0.08, 1.5),
-			stripe if k % 2 == 0 else colours.white)
-	for x in [-0.45, 0.0, 0.45]:
-		KIT.cylinder(_props, _piece(xf, Vector3(x, 0.0, 0.85)), 0.06, 0.06, 0.5, 5, colours.trunk)
-		KIT.cylinder(_props, _piece(xf, Vector3(x, 0.5, 0.85)), 0.16, 0.16, 0.06, 8, colours.white)
-
-
-func _bandstand(xf: Transform3D) -> void:
-	KIT.cylinder(_props, _piece(xf, Vector3.ZERO), 1.0, 1.0, 0.25, 12, colours.wall)
-	for i in 6:
-		var a := TAU * i / 6
-		KIT.cylinder(_props, _piece(xf, Vector3(cos(a) * 0.82, 0.25, sin(a) * 0.82)), 0.05, 0.05, 1.05, 5, colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.3, 0)), 1.15, 1.1, 0.1, 12, colours.white)
-	for i in 12:
-		var a0 := TAU * i / 12
-		var a1 := TAU * (i + 1) / 12
-		KIT.tri_facing(_canopy_st, xf * Vector3(0, 2.0, 0), xf * Vector3(cos(a0) * 1.12, 1.4, sin(a0) * 1.12),
-			xf * Vector3(cos(a1) * 1.12, 1.4, sin(a1) * 1.12), stripe if i % 2 == 0 else colours.white,
-			xf.basis * Vector3(cos(a0 + 0.26), 0.8, sin(a0 + 0.26)))
+	LANDMARK.draw(_props, "beach_bar", "body", xf, colours, stripe)
+	LANDMARK.draw(_canopy_st, "beach_bar", "canopy", xf, colours, stripe)
 	_canopies += 1
-	KIT.ball(_props, _piece(xf, Vector3(0, 2.05, 0)), 0.1, 2, 5, colours.gold)
 
 
-## A tiled fountain: an octagonal basin, blue tiles, a column and a spout.
+## A bandstand: an octagonal plinth with steps, slender columns and a balustrade under a striped
+## onion roof.
+func _bandstand(xf: Transform3D) -> void:
+	LANDMARK.draw(_props, "bandstand", "body", xf, colours, stripe)
+	LANDMARK.draw(_canopy_st, "bandstand", "canopy", xf, colours, stripe)
+	_canopies += 1
+
+
+## A tiled fountain: an octagonal basin in blue-and-white tiles, a column, an upper bowl spilling
+## streams and a spout.
 func _fountain(xf: Transform3D) -> void:
-	KIT.cylinder(_props, _piece(xf, Vector3.ZERO), 1.05, 1.0, 0.4, 8, colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.25, 0)), 1.06, 1.06, 0.1, 8, stripe)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.36, 0)), 0.88, 0.88, 0.02, 8, colours.water)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 0.3, 0)), 0.16, 0.12, 0.85, 8, colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.15, 0)), 0.42, 0.42, 0.08, 8, colours.white)
-	KIT.cylinder(_props, _piece(xf, Vector3(0, 1.23, 0)), 0.36, 0.36, 0.02, 8, colours.water)
-	KIT.ball(_props, _piece(xf, Vector3(0, 1.42, 0)), 0.12, 3, 6, colours.foam, 1.6)
+	LANDMARK.draw(_props, "fountain", "body", xf, colours, stripe)
 
 
 ## The Sierra's cable car: a short pylon, its cable running straight away from the hole and down
@@ -1212,27 +1186,15 @@ func _cable_car(xf: Transform3D) -> void:
 	var size := xf.basis.get_scale().x
 	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * size)
 	var foot := Transform3D(turn, xf.origin)
-	# Painted steel a shade under the rails' white: it stays part of the scene at dusk instead of a dark slab.
-	var steel: Color = colours.white.lerp(colours.ink, 0.22)
-	# Chunky legs splayed at the foot, braced, on a concrete plinth, so the pylon reads at a glance.
-	KIT.box(_props, _piece(foot, Vector3(0, 0.12, 0)), Vector3(0.7, 0.24, 1.0), colours.wall, colours.wall.lightened(0.1))
-	for z in [-0.32, 0.32]:
-		KIT.box(_props, _piece(foot, Vector3(0, 1.35, z), Basis(Vector3.RIGHT, z * 0.25)), Vector3(0.24, 2.6, 0.24), steel)
-	for y in [0.9, 1.8]:
-		KIT.box(_props, _piece(foot, Vector3(0, y, 0)), Vector3(0.16, 0.16, 0.7 - y * 0.12), stripe)
-	KIT.box(_props, _piece(foot, Vector3(0.3, 2.68, 0)), Vector3(1.0, 0.22, 0.4), steel)
-	KIT.ball(_props, _piece(foot, Vector3(0.6, 2.82, 0)), 0.13, 3, 6, stripe)
+	LANDMARK.draw(_props, "cable_car", "pylon", foot, colours, stripe)
 	var top := Vector3(0.6, 2.7, 0)
 	var end := Vector3(9.0, -2.5, 0)
 	var length := top.distance_to(end)
 	var tilt := Basis(Vector3.BACK, atan2(end.y - top.y, end.x - top.x) - PI / 2.0)
 	KIT.cylinder(_props, _piece(foot, top, tilt), 0.025, 0.025, length, 4, colours.ink)
 	var hang := top.lerp(end, 0.24)
+	LANDMARK.draw(_props, "cable_car", "cabin", _piece(foot, hang), colours, stripe)
 	var cabin := _piece(foot, hang - Vector3(0, 0.85, 0))
-	KIT.cylinder(_props, cabin * Transform3D(Basis(), Vector3(0, 0.38, 0)), 0.03, 0.03, 0.5, 4, colours.ink)
-	KIT.box(_props, cabin, Vector3(0.85, 0.9, 1.05), stripe, colours.white)
-	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
-	KIT.box(_props, cabin * Transform3D(Basis(), Vector3(-0.38, 0.08, 0)), Vector3(0.02, 0.32, 0.75), colours.sky)
 	var outline := PackedVector3Array()
 	for x in [-0.35, 0.35]:
 		for z in [-0.5, 0.5]:
@@ -1305,35 +1267,18 @@ func _aqueduct(to: Vector2, top_there: float) -> void:
 	var spans := maxi(2, int(round(length / 1.5)))
 	var xf := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)), Vector3(start.x, 0, start.y))
 	var deck_top := maxf(top, top_there) + 0.02
-	KIT.box(_props, xf * Transform3D(Basis(), Vector3(0, deck_top - 0.12, length / 2.0)), Vector3(0.9, 0.24, length), colours.wall,
-		colours.wall.lightened(0.1))
-	for side in [-0.5, 0.5]:
-		KIT.box(_props, xf * Transform3D(Basis(), Vector3(side * 0.82, deck_top + 0.1, length / 2.0)), Vector3(0.1, 0.2, length), colours.rail)
-	var pier := 0.32
+	LANDMARK.draw(_props, "aqueduct", "deck", xf * Transform3D(Basis().scaled(Vector3(1, 1, length)),
+		Vector3(0, deck_top, 0)), colours, stripe)
+	var pier := 0.34
 	var span := length / spans
 	for k in spans + 1:
-		var z := k * span
-		KIT.box(_props, xf * Transform3D(Basis(), Vector3(0, deck_top - 1.6, z)), Vector3(0.8, 2.8, pier), colours.wall)
+		LANDMARK.draw(_props, "aqueduct", "pier", xf * Transform3D(Basis(), Vector3(0, deck_top - 0.2, k * span)), colours,
+			stripe)
+	# Each arch is drawn for a one-metre gap: scaled up and along to the gap between two piers.
+	var gap := span - pier
 	for k in spans:
-		var z0 := k * span + pier / 2.0
-		var z1 := (k + 1) * span - pier / 2.0
-		var radius := (z1 - z0) / 2.0
-		var mid := (z0 + z1) / 2.0
-		var spring := deck_top - 0.24 - radius - 0.05
-		for i in 8:
-			var a0 := PI * i / 8.0
-			var a1 := PI * (i + 1) / 8.0
-			for x in [-0.4, 0.4]:
-				var p0 := xf * Vector3(x, spring + sin(a0) * radius, mid - cos(a0) * radius)
-				var p1 := xf * Vector3(x, spring + sin(a1) * radius, mid - cos(a1) * radius)
-				var q0 := xf * Vector3(x, deck_top - 0.2, mid - cos(a0) * radius)
-				var q1 := xf * Vector3(x, deck_top - 0.2, mid - cos(a1) * radius)
-				KIT.face(_props, p0, p1, q1, q0, colours.wall, xf.basis * Vector3(x, 0, 0))
-			var u0 := xf * Vector3(-0.4, spring + sin(a0) * radius, mid - cos(a0) * radius)
-			var u1 := xf * Vector3(-0.4, spring + sin(a1) * radius, mid - cos(a1) * radius)
-			var v0 := xf * Vector3(0.4, spring + sin(a0) * radius, mid - cos(a0) * radius)
-			var v1 := xf * Vector3(0.4, spring + sin(a1) * radius, mid - cos(a1) * radius)
-			KIT.face(_props, u0, u1, v1, v0, colours.wall.darkened(0.15), Vector3.DOWN)
+		LANDMARK.draw(_props, "aqueduct", "arch", xf * Transform3D(Basis().scaled(Vector3(1, gap, gap)),
+			Vector3(0, deck_top - 0.2, k * span + pier / 2.0)), colours, stripe)
 
 
 ## Where landmarks turn their fronts: a little behind the tee, where the camera starts.
