@@ -6,7 +6,8 @@ description: Show which version of every app is in this repo and on each Google 
 # Play status: repo versions vs Google Play
 
 The data comes from `scripts/play_status.py`, run by the **Play status** workflow
-(`.github/workflows/play-status.yml`) with the Play service account key that only GitHub holds.
+(`.github/workflows/play-status.yml`) through Workload Identity Federation: the run authenticates as the Play service account with a
+short-lived token, and no key is stored in GitHub.
 Read only: it opens an edit, reads the tracks and deletes the edit.
 
 ## 1. Run it

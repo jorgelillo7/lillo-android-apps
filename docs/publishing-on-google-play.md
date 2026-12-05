@@ -100,8 +100,9 @@ One Google Cloud service account publishes every app of the developer account:
 4. Play Console → *Users and permissions* → *Invite new users* → the service account's e-mail →
    app permissions for the apps (*Release to testing tracks*, *Release to production*, *Manage
    store presence*) → invite. It can take a few minutes to work.
-5. A brand-new app's **first** bundle still goes through Play Console by hand (the API can't create it),
-   and so do the App content forms (§4); every later release goes from CI or the terminal.
+5. A brand-new app is created in Play Console by hand (the API can't), and so are the App content
+   forms (§4); its first bundle then goes through the Release workflow like every later one (the first
+   production release with `-f draft=true`).
 
 ### From CI: the Release workflow (once: secrets)
 

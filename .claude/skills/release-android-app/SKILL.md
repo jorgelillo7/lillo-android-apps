@@ -65,7 +65,7 @@ look on screen (`scripts/emulator.sh start`; ask the user to close Chrome first,
 
 ## 4. Store listing (only if features changed)
 
-- Update `full_description.txt`/`short_description.txt` per locale.
+- Update `full-description.txt`/`short-description.txt` per locale.
 - New screenshots: `apps/<app>/tools/capture_store_screenshots.sh`, then
   `.venv/bin/python apps/<app>/tools/generate_store_assets.py`. Look at the images before handing
   them over.
@@ -102,8 +102,8 @@ gh workflow run release.yml -f app=<app> -f action=promote -f track=production  
 - `-f dry_run=true` builds and checks everything and publishes nothing.
 - Production runs wait in GitHub (Actions → the run → *Review deployments*) until the user approves.
 - Follow it with `gh run watch`; the run's summary shows the bundle check.
-- "No upload key" / "No Play service account": the user runs `scripts/set-release-secrets.sh <app>`
-  or `--play` in their own terminal.
+- "No upload key": the user runs `scripts/set-release-secrets.sh <app>` in their own terminal. A
+  Play authentication error means the run is not from `master` (Workload Identity Federation).
 
 **From the terminal** (same tasks, the key and service account from this Mac):
 `./gradlew :apps:<app>:app:publishBundle` (internal), `promoteArtifact --from-track internal

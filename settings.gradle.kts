@@ -48,12 +48,10 @@ include(":apps:whos-lying:app")
 include(":apps:whos-lying:domain")
 include(":apps:whos-lying:baselineprofile")
 
-// ¿Quién gana? (tournaments)
+// ¿Solo quedará uno? (tournaments)
 include(":apps:tournaments:app")
 include(":apps:tournaments:domain")
 include(":apps:tournaments:baselineprofile")
-
-// ¿Quién llora esta jornada? (fantasy-league card game)
 
 // ¿Te pilla la chancla? (slipper runner)
 include(":apps:slipper:app")
@@ -67,6 +65,9 @@ include(":apps:stadium-events:baselineprofile")
 
 // Sumandos: suma y dispara (Godot game in engine/; this module only publishes it)
 include(":engine:summandos:play")
+
+// ¿Quién llora esta jornada? / El Gran Llorón (Godot penalty shootout; this module only publishes it)
 include(":engine:league-cards:play")
+
 // ¿Hoyo en uno? / Putt Dash (Godot minigolf race; this module only publishes it)
 include(":engine:minigolf:play")

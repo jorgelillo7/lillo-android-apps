@@ -50,8 +50,11 @@ apps. Pick a package id that never changes: `com.jorgelillo.<name>`.
 
 Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 
-- `apps/<app>/domain` (pure Kotlin: all rules, unit tested) and `apps/<app>/app` (Compose UI).
-- Register both in `settings.gradle.kts`.
+- `apps/<app>/domain` (pure Kotlin: all rules, unit tested), `apps/<app>/app` (Compose UI) and
+  `apps/<app>/baselineprofile`.
+- Register the three in `settings.gradle.kts`.
+- `apps/<app>/DESIGN.md` (read `docs/design.md` first), a `StoredStateTest` when the state is on
+  `JsonStore`, and `openspec/specs/<app>/` with its row in `openspec/project.md`.
 - Before adding a library, read its AAR `minCompileSdk`/`minAndroidGradlePluginVersion`
   (see the upgrade-android-deps skill) and add it to `gradle/libs.versions.toml`.
 - Persistence: DataStore (+ kotlinx.serialization JSON for small object graphs). Room only when
@@ -100,8 +103,9 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
   `tools/generate_store_assets.py` (only `STYLE` + `LOCALES`, the drawing is `scripts/store_assets.py`).
 - `app/src/main/play/listings/{en-US,es-ES}/` with `title.txt` (≤30), `short-description.txt` (≤80),
   `full-description.txt`, and `app/src/main/play/release-notes/{en-US,es-ES}/default.txt`
-  (Gradle Play Publisher layout; `generateReleasePlayResources` validates it). The first bundle
-  goes to Play Console by hand; later ones with `publishBundle`.
+  (Gradle Play Publisher layout; `generateReleasePlayResources` validates it). Every bundle,
+  the first included, goes through the Release workflow (`-f draft=true` for the first production
+  release).
 
 ## 6. Repo bookkeeping
 
@@ -109,7 +113,8 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
   closest one, e.g. `tournaments` for an app with no data) and an app card in the pinned "Apps" block of `index.html` and
   `en/index.html`. Publish only after the user previews it.
 - `apps/<app>/README.md`, `OPERATIONS.md` (uppercase), `release-notes.md`; add the app to the
-  root README table, `docs/README.md` per-app table and `PENDING.md` (a line per open item).
+  root README table, `docs/README.md` per-app table and `PENDING.md` (a line per open item),
+  and the "Apps today" line in `CLAUDE.md`.
 - Add the app to the `app` choices of `.github/workflows/release.yml` (CI and Smoke need nothing).
 - Branch + PR; merged once CI is green.
 
@@ -117,7 +122,7 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 
 Hand over to the `release-android-app` skill. For a brand-new app the Play Console also needs, by
 hand and once (the Play API can't do them): create the app, the App content declarations (data safety, content rating, target
-audience, ads, privacy policy…) and the **first bundle**. A personal developer account created
+audience, ads, privacy policy…). The first bundle goes through the Release workflow. A personal developer account created
 after November 2023 also needs a closed test (12 testers, 14 days) before production.
 
 The upload key: the user runs `scripts/new-upload-key.sh <app>` in their own terminal (never ask

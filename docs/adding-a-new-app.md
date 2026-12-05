@@ -8,9 +8,11 @@ Example: a roulette app, `com.jorgelillo.roulette`.
 apps/roulette/
 ├── app/          Android app (Compose UI, resources)
 ├── domain/       pure Kotlin logic (no android.*), unit tested
+├── baselineprofile/  the app's baseline profile (startup and main journeys)
 ├── store/        raw screenshots and the 512 px icon the listing graphics are made from
 │               (the listing itself: app/src/main/play/, Gradle Play Publisher layout)
 ├── tools/        app-specific scripts (icon, screenshots, smoke test)
+├── DESIGN.md        the app's two looks, on the shared system in docs/design.md
 ├── OPERATIONS.md    commands to run, test and release
 ├── release-notes.md version history
 └── README.md
@@ -27,6 +29,7 @@ dependencies { testImplementation(libs.kotlin.test) }
 plugins {
     alias(libs.plugins.jorgelillo.android.application)
     alias(libs.plugins.jorgelillo.android.compose)
+    alias(libs.plugins.jorgelillo.android.screenshots)
 }
 android {
     namespace = "com.jorgelillo.roulette"
@@ -76,17 +79,21 @@ Notes from app #2:
 - Apps get `minSdk` 24 (`appMinSdk` in the catalogue): Play's automatic protection, navigation-compose
   and WorkManager 2.12 need it. Raising it for an app with users drops the phones below it (they keep
   the version they have): check how many first.
-- Wrap the content in `Modifier.semantics { testTagsAsResourceId = true }` and give buttons a
-  `testTag`: some Compose components (e.g. extended FABs) don't expose their text to UI Automator.
+- Give buttons a `testTag`: some Compose components (e.g. extended FABs) don't expose their text to
+  UI Automator. `setLilloContent` exposes the tags on the root; only dialogs and sheets need
+  `TestTagsAsResourceIds` of their own.
 
 ## 2. Theme and shared components
 
-Wrap the UI in `LilloTheme(colorScheme = RouletteColorScheme) { … }` from `:core:designsystem`, and
-put `TestTagsAsResourceIds` on the root and on every dialog or sheet. Also in core: `LilloPage`
-(header with back button, content, bottom actions), `LilloBigButton` and `isShortScreen()` for
-landscape phones and handhelds. Apps wrap them with their own colours (see `whos-lying`
-`ui/screens/Common.kt`). If a component is useful to a second app, move it into
-`core/designsystem` then, not before.
+In `MainActivity`, call `installLilloWindow(darkDesign = startsDark())` before `super.onCreate`, then
+`setLilloContent(RouletteLight, RouletteDark) { … }` from `:core:designsystem`: two `LilloStyle`s (a
+`ColorScheme` plus a `LilloPalette`), a look that follows the phone unless the user picks one in the
+About sheet. Also in core: `LilloPage` (header with back button, content, bottom actions),
+`LilloBigButton` and `isShortScreen()` for landscape phones and handhelds. Call them directly: they
+read `LilloColors` and the Material colour roles. A wrapper in the app's `ui/Common.kt` is only for
+the app's own style, never a plain pass-through. Before writing a component, look for it in `core/`
+and in the other apps; if another app has it, move it to core in the same change and switch both
+apps over (CLAUDE.md, "Reuse first").
 
 ## 3. Icon and store assets
 
@@ -100,12 +107,20 @@ landscape phones and handhelds. Apps wrap them with their own colours (see `whos
   steps with `tap`/`shot`, then `smoke_finish`.
 - `scripts/setup-python.sh` creates the Python environment once.
 
-## 4. Privacy policy
+## 4. Behaviour and registration
+
+- `DESIGN.md` for the app's palette and components; a `StoredStateTest` if the app stores its state
+  with `JsonStore`; a ViewModel test and a `*FlowTest` through the real `MainActivity`.
+- `openspec/specs/<app>/` and its row in `openspec/project.md`.
+- A row in the README table and in `docs/README.md`, the "Apps today" line in `CLAUDE.md`, and the
+  `app` choices of `.github/workflows/release.yml` (CI and Smoke discover the app on their own).
+
+## 5. Privacy policy
 
 Add `privacy/roulette/index.html` to `jorgelillo7/jorgelillo7.github.io` and list the app on its
 home page. Link it from the app's About screen.
 
-## 5. Publish
+## 6. Publish
 
 Follow [publishing-on-google-play.md](publishing-on-google-play.md). Android developer
 verification is done by Play for apps it distributes; act only if Play Console raises a task.

@@ -37,7 +37,7 @@ generator, the privacy pages and the Release workflow, and little else:
 
 | | Kotlin + Compose app | Godot engine game |
 |---|---|---|
-| Folder | `apps/<app>/` (`app/`, `domain/`, `baselineprofile/`) | `engine/<game>/` (`game/` rules, `view/` drawing, `main.gd`) |
+| Folder | `apps/<app>/` (`app/`, `domain/`, `baselineprofile/`) | `engine/<game>/` (`game/` rules, `view/` drawing, `main.gd`; league-cards: `penalties.gd`) |
 | Shared code | `core/` (Compose design system, platform, reminders) | `engine/core/addons/lillo_core/`, linked into each game |
 | Language and tests | Kotlin; JUnit/Robolectric, Roborazzi screenshots, `./gradlew test` | GDScript; GUT, `scripts/engine-test.sh engine/<game>` |
 | Version | `versionCode`/`versionName` in `app/build.gradle.kts` | `version/code`/`version/name` in `export_presets.cfg` (+ `config/version` in `project.godot`) |
@@ -160,10 +160,10 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   more apps share: `LilloPage` (with `sideActionsWhenShort`) / `LilloBigButton` / `LilloSecondaryButton` (they take the
   app's background and brand from `LilloColors`), `LilloAboutSheet` (appearance, language, rate, privacy),
   `LilloLanguageDialog`, `isShortScreen()` for landscape and handhelds, `isWideScreen()` for two panes (tablets in landscape), `TestTagsAsResourceIds`,
-  `ConfettiBurst` / `ConfettiRain`, `LilloAvatar`, `LilloSummaryHero` (opt-in home header: gradient, state at a glance, chips), `LilloScreenHeader` (the light header), `Modifier.accentEdge` (a card's state or kind as a coloured edge), `Modifier.entrance` / `animationsEnabled()` (motion that honours "Remove animations"), `LilloSettingRow`, `LilloSectionTitle`, `LilloQrCode`, `LilloWidgetCard` (an app's home-screen widget: a button when the launcher accepts the request, the way by hand always). Each core component has a
+  `ConfettiBurst` / `ConfettiRain`, `LilloSummaryHero` (opt-in home header: gradient, state at a glance, chips), `LilloScreenHeader` (the light header), `Modifier.accentEdge` (a card's state or kind as a coloured edge), `Modifier.entrance` / `animationsEnabled()` (motion that honours "Remove animations"), `LilloSettingRow`, `LilloSectionTitle`, `LilloQrCode`, `LilloWidgetCard` (an app's home-screen widget: a button when the launcher accepts the request, the way by hand always). Each core component has a
   `@Preview` in `core/designsystem/.../Catalogue.kt`; `CatalogueScreenshotTest` captures every preview there
   in both looks (`_light` added to the light one; with the accessibility checks), so a new component needs a preview, not a hand-written screenshot test. `:core:platform` has
-  `JsonStore` (an unreadable stored document is set aside, never overwritten; each app's `StoredStateTest` pins its released format), `AppWidgetPins` (is the app's widget placed, can the launcher be asked to place it), sharing and links; `:core:reminders` has notifications (`LilloNotifications`: channels,
+  `JsonStore` (an unreadable stored document is set aside, never overwritten; each app on `JsonStore` has a `StoredStateTest` that pins its released format), `AppWidgetPins` (is the app's widget placed, can the launcher be asked to place it), sharing and links; `:core:reminders` has notifications (`LilloNotifications`: channels,
   permission check, tap to open) and reminder chains (`LilloSchedule`: one WorkManager job at a time; `ensure` from `Application.onCreate`, never `at`, which the job itself uses to move on); `:core:sharelink` (pure Kotlin) puts any serializable value in a
   `jorgelillo7.github.io/<path>/#…` link (tournaments `/t/`, impostor packs `/p/`, slipper challenges `/c/`).
 - **Reuse first; the second copy goes to core.** Every app should get what the others already
@@ -218,7 +218,7 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   `app/src/release/generated/baselineProfiles/` is committed and ships in the bundle; regenerate it
   with `scripts/generate-baseline-profiles.sh <app>` before a release whose code changed.
 - `targetSdk` must meet Google Play's current requirement (API 36 since Aug 2026; the apps target 37 since 2026-11).
-- Share links and App Links use `jorgelillo7.github.io` (`/t/`, `/p/`, `/c/` and
+- Share links and App Links use `jorgelillo7.github.io` (`/t/`, `/p/`, `/c/`, `/g/` and
   `/.well-known/assetlinks.json` live in that repo): free static GitHub Pages, data in the link
   fragment, no server. The domain is tied to the GitHub username, which the user keeps for good,
   so no custom domain is planned; changing it would break every link already shared.

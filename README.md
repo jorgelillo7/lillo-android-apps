@@ -36,7 +36,7 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 |---|---|---|---|
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
 | <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards); 3.0 is a penalty shootout with cards | `engine/league-cards` |
-| <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) (1.0) | `engine/minigolf` |
+| <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) | `engine/minigolf` |
 
 ## 🗂️ Repository layout
 
@@ -140,7 +140,7 @@ Start at [docs/README.md](docs/README.md): publishing checklist, decisions, tool
 ## 🔐 Signing
 
 Each app reads its release signing values from a git-ignored
-`apps/<app>/keystore.properties`:
+`apps/<app>/keystore.properties` (an engine game, from `engine/<game>/keystore.properties`):
 
 ```properties
 storeFile=/absolute/path/to/upload-key.jks

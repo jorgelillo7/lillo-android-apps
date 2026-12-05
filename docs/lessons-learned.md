@@ -105,8 +105,9 @@ Short, one line each. Add to it whenever something bites.
   `globals()` is ignored without a word, and the engine builds with the modules still in.
 - **Godot's fallback text server can break a display font's kerning** ("CAPTAIN" drew as "AIN
   CAPT" with Luckiest Guy). Keep `text_server_adv` in slim engines; it costs ~1.7 MB.
-- **Godot's Gradle template build needs JDK 17**; with only JDK 25/26 installed, drop the custom
-  `libgodot_android.so` into the official template APK of the same version instead.
+- **Godot's Gradle template build needs JDK 17 to 23** (`--aab` runs it on Homebrew's openjdk@21);
+  JDK 25/26 alone does not work. The APK path reuses the official template APK of the same version;
+  the bundle path swaps the custom `libgodot_android.so` into the template's `.aar`.
 - **`sdkmanager` is deprecated**, and `yes | sdkmanager` exits 141 under `pipefail` even when it
   worked: use `cmdline-tools/latest/bin/android sdk install <package>`.
 - **A cold Android emulator can fail to create the Vulkan surface** on an app's first launch.
