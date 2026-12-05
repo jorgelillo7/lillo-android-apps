@@ -54,6 +54,10 @@ var _after_profile := ""
 var today := MinigolfDaily.today()
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
+## The friend's run being played against in "challenge" mode (a decoded code).
+var challenge := {}
+## The last hole finished: {hole, ticks, strokes, ghost}, what a challenge sends.
+var last_run := {}
 
 
 func _ready() -> void:
@@ -95,6 +99,14 @@ func _ready() -> void:
 			MinigolfProgress.receive(MinigolfShareCode.decode(MinigolfDemo.friend_code(i, today), AVATARS,
 				MinigolfPalette.BALLS.size()), MinigolfDemo.friend_code(i, today), today)
 	_start_from(args)
+	_check_link()
+
+
+## A link the game was opened or brought back with: its codes are handled like a paste.
+func _check_link() -> void:
+	var link := LilloAndroid.new_link()
+	if link != "":
+		_take_codes(link, false)
 
 
 func _start_from(args: PackedStringArray) -> void:
@@ -106,7 +118,7 @@ func _start_from(args: PackedStringArray) -> void:
 				_play(h)
 				_place_ball(args)
 				if args.has("--hole-result"):
-					ui.show_hole_result(h.medals[0] - 40, 2, h.medals, true, false, true)
+					ui.show_hole_result(h.medals[0] - 40, 2, h.medals, true, false, true, true)
 				for a in args:
 					if a.begins_with("--aim="):
 						var parts := a.trim_prefix("--aim=").split(",")
@@ -119,6 +131,22 @@ func _start_from(args: PackedStringArray) -> void:
 		if arg == "--mode=stress":
 			_stress()
 			return
+	if args.has("--challenge") or args.has("--challenge-play") or args.has("--challenge-result"):
+		# A demo friend's challenge on Coast's fourth hole, to see it without a phone.
+		var on := MinigolfCourses.hole(1, 4)
+		var played := MinigolfDemo.play(on, on.solution, 60)
+		var code := MinigolfShareCode.encode({"day": today, "id": 7, "name": "Paco", "avatar": 2, "ball": 3,
+			"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [{"hole": on.id, "ticks": played.ticks,
+			"strokes": played.strokes, "ghost": played.ghost}]})
+		_take_codes(MinigolfShareCode.link(code), false)
+		if args.has("--challenge"):
+			return
+		if args.has("--challenge-play"):
+			_play(on)
+			return
+		if args.has("--challenge-result"):
+			ui.show_challenge_result(played.ticks + (90 if args.has("--lost") else -25), played.ticks, "Paco")
+		return
 	if args.has("--race-check"):
 		_start_daily()
 	elif args.has("--daily"):
@@ -142,7 +170,7 @@ func _start_from(args: PackedStringArray) -> void:
 		ui.show_about()
 	elif args.has("--profile"):
 		_show_menu()
-		ui.show_profile("Lola", 0, 1)
+		ui.show_profile("" if args.has("--no-name") else "Lola", 0, 1)
 	elif args.has("--party-card"):
 		party = MinigolfParty.new(["Lola", "Paco", "Abuela Mari", "Iker"], MinigolfDaily.round_of(today))
 		for t in [[260, 2], [310, 2], [420, 3], [290, 2], [240, 1], [500, 4], [380, 3], [270, 2]]:
@@ -187,6 +215,8 @@ func _connect_ui() -> void:
 	ui.table_picked.connect(_show_table)
 	ui.paste_picked.connect(_paste)
 	ui.share_picked.connect(_share)
+	ui.challenge_picked.connect(_send_challenge)
+	ui.challenge_started.connect(func() -> void: _play(MinigolfCourses.by_id(challenge.holes[0].hole)))
 	ui.next_picked.connect(_next_hole)
 	ui.again_picked.connect(func() -> void: _play(hole))
 	ui.map_picked.connect(func() -> void: _show_map(hole.course))
@@ -241,7 +271,8 @@ func _show_party() -> void:
 func _show_table() -> void:
 	_stop()
 	_backdrop()
-	ui.show_table(MinigolfProgress.standings(today), MinigolfProgress.standings(today - 1))
+	ui.show_table(MinigolfProgress.standings(today), MinigolfProgress.standings(today - 1),
+		MinigolfProgress.official_code(today) != "")
 
 
 func _stop() -> void:
@@ -290,14 +321,21 @@ func _play(on_hole: MinigolfHole) -> void:
 	_prev_ball = sim.position
 	ball_view.hole = hole
 	ball_view.show_ball(sim.position, false, 0.0)
-	ball_view.set_ghosts(MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size()) if mode == "daily" else [],
-		MinigolfUi.FONT)
+	var racing: Array = []
+	if mode == "daily":
+		racing = MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size())
+	elif mode == "challenge":
+		racing = [{"name": challenge.name, "avatar": challenge.avatar, "ball": challenge.ball, "ghost": challenge.holes[0].ghost}]
+	ball_view.set_ghosts(racing, MinigolfUi.FONT)
 	auto_next = 0
 	auto_wait = 0
 	_music("play")
 	var label := "%s · %s" % [texts.hole % hole.number, hole.name_in(texts.language)]
 	if mode == "daily":
 		label = "%s · %s" % [texts.hole_of % [round_index + 1, round_ids.size()], hole.name_in(texts.language)]
+	elif mode == "challenge":
+		label = "%s · %s" % [texts.challenge_of % [challenge.name, MinigolfScore.time(challenge.holes[0].ticks, texts.language)],
+			hole.name_in(texts.language)]
 	elif mode == "party":
 		label = "%s · %s" % [texts.turn % party.players[party.current_player()], texts.hole_of % [party.hole_index + 1, party.holes.size()]]
 	ui.show_hud(label, mode == "stroll")
@@ -436,11 +474,16 @@ func _process(delta: float) -> void:
 
 func _hole_done() -> void:
 	var ticks := sim.clock()
+	last_run = {"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost}
 	match mode:
 		"course":
 			var best := MinigolfProgress.record(hole.id, ticks)
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
-			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course))
+			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course), true)
+		"challenge":
+			var theirs: int = challenge.holes[0].ticks
+			_medal_sound(MinigolfScore.Medal.GOLD if ticks < theirs else MinigolfScore.Medal.NONE)
+			ui.show_challenge_result(ticks, theirs, challenge.name)
 		"stroll":
 			audio.play("medal")
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
@@ -541,24 +584,77 @@ func _share() -> void:
 	var medals := ""
 	for h in run.holes:
 		medals += ["⛳", "🥉", "🥈", "🥇"][int(MinigolfScore.medal(h.ticks, MinigolfCourses.by_id(h.hole).medals))]
-	var text: String = texts.share_text % [me.name, MinigolfScore.time(MinigolfShareCode.total(run), texts.language), medals,
+	var date := Time.get_date_dict_from_unix_time(int(run.day) * 86400)
+	var month: String = texts.months[date.month - 1]
+	var when := "%s %d" % [month, date.day] if texts.language == "en" else "%d %s" % [date.day, month]
+	var text: String = texts.share_text % [when, me.name, MinigolfScore.time(MinigolfShareCode.total(run), texts.language), medals,
 		MinigolfShareCode.link(code)]
-	DisplayServer.clipboard_set(text)
-	ui.toast(texts.copied)
+	_send(text)
+
+
+## The share sheet with `text`; off Android, or when it cannot open, the clipboard.
+func _send(text: String) -> void:
+	if OS.get_cmdline_user_args().has("--race-check") or not LilloAndroid.share_text(text, texts.share):
+		DisplayServer.clipboard_set(text)
+		ui.toast(texts.copied)
+
+
+## Sends the hole just finished as a challenge: its time, strokes and ghost.
+func _send_challenge() -> void:
+	var me := MinigolfProgress.profile()
+	if me.name == "":
+		_after_profile = "challenge"
+		ui.show_profile("", me.avatar, me.ball)
+		return
+	if last_run.is_empty():
+		return
+	var code := MinigolfShareCode.encode({"day": today, "id": MinigolfProgress.player_id(), "name": me.name,
+		"avatar": me.avatar, "ball": me.ball, "kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [last_run]})
+	var on := MinigolfCourses.by_id(last_run.hole)
+	_send(texts.challenge_text % [me.name, _where(on), MinigolfScore.time(last_run.ticks, texts.language),
+		MinigolfShareCode.link(code)])
+
+
+## "The jump (Coast 4)": a hole and where it is.
+func _where(on: MinigolfHole) -> String:
+	return "%s (%s %d)" % [on.name_in(texts.language), MinigolfCourses.course_name(on.course, texts.language), on.number]
 
 
 func _paste() -> void:
-	var codes := MinigolfShareCode.find_codes(DisplayServer.clipboard_get())
+	_take_codes(DisplayServer.clipboard_get(), true)
+
+
+## Every code in `text`: a day's result joins the table, a challenge starts on its hole (the first
+## one). `pasted` says it came from the paste button, which tells when nothing was found.
+func _take_codes(text: String, pasted: bool) -> void:
+	var codes := MinigolfShareCode.find_codes(text)
 	if codes.is_empty():
-		ui.toast(texts.nothing_to_paste)
+		if pasted:
+			ui.toast(texts.nothing_to_paste)
 		return
 	var said := ""
+	var joined := false
 	for code in codes:
 		var run := MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size())
+		if int(run.get("kind", -1)) == MinigolfShareCode.KIND_CHALLENGE and run.id != MinigolfProgress.player_id():
+			_start_challenge(run)
+			return
 		var reason := MinigolfProgress.receive(run, code, today)
+		joined = joined or reason == "ok"
 		said = texts.received % run.name if reason == "ok" else texts.refused[reason]
 	ui.toast(said)
-	_show_table()
+	if joined or pasted:
+		_show_table()
+
+
+func _start_challenge(run: Dictionary) -> void:
+	_stop()
+	challenge = run
+	mode = "challenge"
+	var on := MinigolfCourses.by_id(run.holes[0].hole)
+	world.build(on)
+	camera.frame(world.hole)
+	ui.show_challenge_intro(run.name, run.avatar, run.holes[0].ticks, _where(on))
 
 
 func _save_profile(name: String, avatar: int, ball: int) -> void:
@@ -568,6 +664,11 @@ func _save_profile(name: String, avatar: int, ball: int) -> void:
 		_after_profile = ""
 		_share()
 		ui.show_screen("round_result") if ui.screens.has("round_result") else _show_menu()
+	elif _after_profile == "challenge":
+		_after_profile = ""
+		var back := "challenge_result" if mode == "challenge" else "hole_result"
+		_send_challenge()
+		ui.show_screen(back) if ui.screens.has(back) else _show_menu()
 	else:
 		_show_menu()
 
@@ -682,6 +783,8 @@ func _show_static_aim(angle: float, power: float) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and ui != null:
+		_check_link()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if ui.current == "menu":
 			get_tree().quit()

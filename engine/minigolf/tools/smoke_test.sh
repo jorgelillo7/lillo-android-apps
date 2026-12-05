@@ -42,7 +42,7 @@ shot first_hole
 putt 0.213
 sleep 7
 shot holed
-at 0.50 0.661 4       # the result card's third button: the hole map
+at 0.50 0.688 4       # the result card's fourth button: the hole map
 shot map
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # map -> courses
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # courses -> menu

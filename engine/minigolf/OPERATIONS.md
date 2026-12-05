@@ -65,7 +65,7 @@ engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]
 | Ads | No |
 | Content rating | IARC questionnaire, category **Game**: no violence, fear, sex, language, drugs or gambling; no purchases; users can't chat; results are shared only by the player copying a message into their own chat app (no in-app sharing of user content to others through a service); no location. Expected PEGI 3 / ESRB Everyone |
 | Target audience | 13+ as the other games (under-13s bring in the Families policy) |
-| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. A result code holds a name the player types and is copied by them to the clipboard; it never leaves the phone through the game |
+| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. A result or challenge code holds a name the player types and goes out only through the share sheet (or the clipboard) to the app the player picks; the game sends nothing itself. `puttdash://g/<code>` links are read like a paste |
 | Advertising ID | No |
 
 ## Release

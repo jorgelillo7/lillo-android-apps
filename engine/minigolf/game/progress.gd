@@ -106,6 +106,8 @@ static func receive(run: Dictionary, code: String, today: int, path := LilloSett
 		return "invalid"
 	if run.id == player_id(path):
 		return "own"
+	if int(run.get("kind", MinigolfShareCode.KIND_DAY)) != MinigolfShareCode.KIND_DAY:
+		return "challenge"
 	if run.day != today and run.day != today - 1:
 		return "day"
 	var round_ids := MinigolfDaily.round_of(run.day)

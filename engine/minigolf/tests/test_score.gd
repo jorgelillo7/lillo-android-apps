@@ -26,8 +26,8 @@ func test_times_read_with_a_comma_in_spanish_and_a_point_in_english() -> void:
 	assert_eq(MinigolfScore.seconds(743, "es"), "12,4")
 	assert_eq(MinigolfScore.seconds(743, "en"), "12.4")
 	var es := MinigolfTexts.for_language("es")
-	assert_eq(es.share_text % ["Lola", MinigolfScore.time(1044, "es"), "🥇", "x"],
-		"⛳ ¿Hoyo en uno? · Lola: 17,4 s 🥇\nCompite con mi fantasma: x")
+	assert_eq(es.share_text % ["5 dic", "Lola", MinigolfScore.time(1044, "es"), "🥇", "x"],
+		"⛳ ¿Hoyo en uno? · Ronda del 5 dic · Lola: 17,4 s 🥇\nCompite con mi fantasma: x")
 	assert_eq(es.medal_times % [MinigolfScore.time(210, "es"), MinigolfScore.time(330, "es"), MinigolfScore.time(480, "es")],
 		"Oro 3,5 s · Plata 5,5 s · Bronce 8,0 s")
 

@@ -15,6 +15,8 @@ signal table_picked
 signal paste_picked
 signal share_picked
 signal next_picked
+signal challenge_picked
+signal challenge_started
 signal again_picked
 signal map_picked
 signal menu_picked
@@ -464,7 +466,7 @@ func countdown(text: String) -> void:
 # --- Results --------------------------------------------------------------------------------
 
 ## A finished hole: time, strokes, medal and the medal times; buttons to go on.
-func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, stroll: bool, has_next: bool) -> void:
+func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, stroll: bool, has_next: bool, can_challenge := false) -> void:
 	var panel := _panel()
 	var column := _column(10)
 	panel.add_child(column)
@@ -482,6 +484,8 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 			column.add_child(_label(texts.new_best, 30, colours.button))
 	if has_next:
 		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
+	if can_challenge:
+		column.add_child(_centre_row(_button(texts.challenge, func() -> void: challenge_picked.emit(), colours.button)))
 	column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))
 	column.add_child(_centre_row(_button(texts.map, func() -> void: map_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("hole_result", _centre(panel))
@@ -503,6 +507,48 @@ func _medal_row(medal: MinigolfScore.Medal, named := true) -> Control:
 	if named and medal != MinigolfScore.Medal.NONE:
 		row.add_child(_label(texts.medals[int(medal)], 36, colours.ink))
 	return row
+
+
+## A friend's challenge before it starts: who, the time to beat, where, and how to shoot.
+func show_challenge_intro(friend: String, avatar: int, ticks: int, where: String) -> void:
+	var panel := _panel()
+	var column := _column(12)
+	panel.add_child(column)
+	var face := Control.new()
+	face.custom_minimum_size = Vector2(96, 96)
+	face.add_child(MinigolfAvatar.new(avatar, 96.0))
+	column.add_child(_centre_row(face))
+	column.add_child(_label(texts.challenge_intro % friend, 46, colours.accent))
+	column.add_child(_label(MinigolfScore.time(ticks, texts.language), 72, colours.ink))
+	column.add_child(_label(texts.challenge_target % where, 26, colours.ink, true))
+	column.add_child(_label(texts.hints.pull, 22, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.challenge_go, func() -> void: challenge_started.emit(), colours.accent, 34)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("challenge_intro", _centre(panel))
+	show_screen("challenge_intro")
+
+
+## The end of a friend's challenge: who won, both times, and sending one's own time back.
+func show_challenge_result(mine: int, theirs: int, friend: String) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	var heading: String = texts.challenge_win if mine < theirs else (texts.challenge_tie if mine == theirs else texts.challenge_lose)
+	column.add_child(_label(heading % friend, 46, colours.accent))
+	column.add_child(_label(MinigolfScore.time(mine, texts.language), 64, colours.ink))
+	column.add_child(_label(texts.challenge_vs % [MinigolfScore.time(mine, texts.language), friend,
+		MinigolfScore.time(theirs, texts.language)], 24, colours.ink, true))
+	if mine > theirs:
+		column.add_child(_label(texts.challenge_gap % MinigolfScore.time(mine - theirs, texts.language), 26, colours.button))
+	# Reply sends one's own time: worth it only after a win; after a loss, Again leads.
+	if mine <= theirs:
+		column.add_child(_centre_row(_button(texts.reply, func() -> void: challenge_picked.emit(), colours.accent, 32)))
+		column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))
+	else:
+		column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit(), colours.accent, 32)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("challenge_result", _centre(panel))
+	show_screen("challenge_result")
 
 
 ## The end of today's round: total, each hole, whether it is the official time; send it to the
@@ -534,7 +580,7 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 # --- The day's table ------------------------------------------------------------------------
 
 ## Today's times of everyone whose code was pasted, the player's own included; yesterday's below.
-func show_table(rows: Array, yesterday: Array) -> void:
+func show_table(rows: Array, yesterday: Array, played := true) -> void:
 	var panel := _panel()
 	var column := _column(8)
 	column.custom_minimum_size.x = 540
@@ -549,7 +595,15 @@ func show_table(rows: Array, yesterday: Array) -> void:
 		for i in mini(yesterday.size(), 4):
 			column.add_child(_table_row(i + 1, yesterday[i]))
 	column.add_child(_gap(4))
-	column.add_child(_centre_row(_button(texts.paste, func() -> void: paste_picked.emit(), colours.accent)))
+	if not played:
+		if rows.size() == 1:
+			column.add_child(_label(texts.beat_one % rows[0].name, 24, colours.ink, true))
+		elif rows.size() > 1:
+			column.add_child(_label(texts.beat_them, 24, colours.ink, true))
+		column.add_child(_centre_row(_button(texts.round_today, func() -> void: today_picked.emit(), colours.accent, 32)))
+		column.add_child(_centre_row(_button(texts.paste, func() -> void: paste_picked.emit())))
+	else:
+		column.add_child(_centre_row(_button(texts.paste, func() -> void: paste_picked.emit(), colours.accent)))
 	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -597,6 +651,7 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	field.custom_minimum_size = Vector2(420, 64)
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_centre_row(field))
+	column.add_child(_label(texts.name_note, 20, colours.ink, true))
 	column.add_child(_label(texts.pick_avatar, 26, colours.ink, true))
 	var faces := GridContainer.new()
 	faces.columns = 6
@@ -636,8 +691,14 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 		ball_buttons.append(b)
 		balls.add_child(b)
 	column.add_child(balls)
-	column.add_child(_centre_row(_button(texts.save, func() -> void:
-		profile_saved.emit(field.text, chosen.avatar, chosen.ball), colours.accent)))
+	var save := _button(texts.save, func() -> void:
+		profile_saved.emit(field.text.strip_edges(), chosen.avatar, chosen.ball), colours.accent)
+	# Friends see this name on every result and challenge: no saving without one.
+	var dim: Color = colours.accent.lerp(Color(0.62, 0.62, 0.62), 0.65)
+	save.add_theme_stylebox_override("disabled", LilloTheme.box(dim, dim.darkened(0.3)))
+	save.disabled = name.strip_edges() == ""
+	field.text_changed.connect(func(t: String) -> void: save.disabled = t.strip_edges() == "")
+	column.add_child(_centre_row(save))
 	_set_screen("profile", _centre(panel))
 	show_screen("profile")
 

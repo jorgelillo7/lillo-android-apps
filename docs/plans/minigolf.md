@@ -438,8 +438,12 @@ solution: [[tick, angle, power], ...]                   the reference run a test
   page goes there too) with a button for the game's own scheme, plus the clipboard path. The
   scheme needs an Android manifest entry, which League Cards 2.x added with its export plugin
   `addons/league_android` (removed in 3.0, in history up to `league-cards/v18`); that forces Godot's Gradle build, and League Cards' phone APK is about
-  55 MB that way against about 25 MB without. **Decide in milestone 3** whether the tap-to-open is
-  worth it or the clipboard is enough at first; the Play download size of both is measured then.
+  55 MB that way against about 25 MB without. **Decided in 1.1:** kept. The phone APK grows
+  (the engine is stored uncompressed, 49 MB) but the Play bundle does not (18.9 MB for 1.1
+  against 28.1 MB for 1.0.2's), so the Play download is not hurt. The plugin is
+  `engine/minigolf/addons/minigolf_android`; the Android calls are the core's `LilloAndroid`. The
+  shared `/g/` link is a verified App Link: the Play signing key's SHA-256, printed by the Play
+  status workflow, is in the site's `assetlinks.json`.
 
 ### Reuse from `lillo_core`
 
@@ -525,7 +529,7 @@ course, weekly group seasons, reminders for the daily round if the group asks.
 | A solo player finds little to do | 27 holes with medals and the daily round work alone; pass and play needs no group |
 | Level design takes longer than code | Holes are data with a board and a solution test; the editor later lets the group help |
 | Looks too close to the reference | The replacement table in section 4 and the side-by-side review before the store shots |
-| The link plugin doubles the phone APK | Clipboard first; decide with the measured Play download size |
+| The link plugin doubles the phone APK | Kept in 1.1: only the sideloaded APK grows; the Play bundle stayed under 1.0.2's |
 
 ## Sources
 

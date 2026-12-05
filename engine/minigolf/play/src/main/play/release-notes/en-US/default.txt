@@ -1,4 +1,4 @@
-Windmill, shots and menu ⛳
-- The windmill shows both its crossed sails: no more bumping into one you could not see
-- The aim dots turn from white to yellow to red as the shot gets stronger
-- The game opens on the menu; only the very first time does it start straight on the first hole
+Challenges and links ⛳
+- "Send to the group" opens your phone's share menu: pick the chat and you are done
+- Challenge anyone on any course hole: they play against your ghost and can answer back
+- Tap a friend's link to go straight to their table or their challenge

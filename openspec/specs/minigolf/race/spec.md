@@ -7,7 +7,8 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
   `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`)
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`),
+  `engine/core/tests/test_android.gd`
 
 ---
 
@@ -48,13 +49,54 @@ printable characters. Every code in a pasted chat SHALL be found, each once.
 - *Verifies:* `test_cut_short_or_tampered_codes_are_refused`, `test_oversized_codes_and_inflation_bombs_are_refused`,
   `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`
 
+### Requirement: Format 2 carries what a code is
+
+A version 2 code SHALL also hold the player's trail and flag, the kind (the day's round, or a
+challenge on one hole) and the day's twist, each refused when the game does not know it; a
+challenge SHALL hold exactly one hole. Version 1 codes SHALL still decode, read as a day's round
+with no twist and no cosmetics.
+
+#### Scenario: versions and kinds
+- **WHEN** a version 2 code is encoded and decoded **THEN** trail, flag, twist and kind come back
+- **WHEN** a code written by version 1 is decoded **THEN** it is a day's round with every extra at 0
+- **WHEN** a trail, flag, twist or kind is unknown, or a challenge holds three holes **THEN** the code is refused
+- *Verifies:* `test_a_version_2_code_carries_kind_twist_and_cosmetics`, `test_a_version_1_code_still_decodes`,
+  `test_unknown_kinds_twists_and_cosmetics_are_refused`
+
+### Requirement: Challenges on any hole
+
+After a course hole the player SHALL be able to send it as a challenge: its time, strokes and
+ghost. A friend's challenge, opened from its link or pasted, SHALL start that hole against the
+ghost after a card with the friend's face, the time to beat, the hole and its course, and how to
+shoot; the HUD keeps the time to beat. It SHALL end on who won with both times, and offer to send
+one's own time back. A challenge SHALL
+never join the day's table nor change the courses' progress; the player's own challenge is not
+played against. "Reply" is offered only after a win; after a loss the card shows the gap and
+"Again" leads.
+
+#### Scenario: a challenge
+- **WHEN** a challenge code is received **THEN** it holds its one hole and the day's table refuses it
+- *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`
+
+### Requirement: Links open the game
+
+Sending SHALL go through Android's share sheet, and through the clipboard where there is none. The
+game SHALL answer the shared `https://jorgelillo7.github.io/g/#<code>` (a verified App Link) and
+`puttdash://g/<code>` (the `/g/` page's "Open in the game"), at start and when
+brought back, acting on each opening once; tapping the same link again opens it again.
+
+#### Scenario: an opened link
+- **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used
+- *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the release check opens a link cold, warm and twice)
+
 ### Requirement: The day's table
 
 The first finished round of a day SHALL be kept as the official one; later rounds are practice.
 A friend's code of today or yesterday's round SHALL join that day's table under the friend's id,
 and its ghosts SHALL race on those holes. A code carrying the player's own id SHALL be refused
 and SHALL never change the player's own results; codes of other days or rounds are refused.
-Tables older than yesterday are tidied away.
+Tables older than yesterday are tidied away. A player who has friends on today's table but has not played yet SHALL be
+offered today's round there first.
 
 #### Scenario: receiving codes
 - **WHEN** two rounds are kept on the same day **THEN** the first stays official

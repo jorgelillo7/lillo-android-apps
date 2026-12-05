@@ -1,4 +1,4 @@
-Molino, tiro y menú ⛳
-- El molino dibuja sus dos aspas en cruz: ya no chocas con una que no se veía
-- Los puntos de apuntar cambian de blanco a amarillo y a rojo según la fuerza del tiro
-- El juego abre en el menú; solo la primera vez empieza directamente en el primer hoyo
+Retos y enlaces ⛳
+- «Enviar al grupo» abre el menú de compartir del móvil: elige el chat y listo
+- Reta a quien quieras en cualquier hoyo de los recorridos: juega contra tu fantasma y te puede responder
+- Toca el enlace de un amigo y entras directo a su tabla o a su reto
