@@ -22,9 +22,9 @@ Apps today, live on Play: `christmas-countdown` ("¿Ya es Navidad?", `com.jorgel
 Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed from
 `jorgelillo7.github.io`). Engine games, live on Play: `summandos` ("Sumandos",
 `com.jorgelillo.summandos`, a maths squad shooter in Godot, under `engine/`), `league-cards`
-2.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
-`engine/league-cards`; it replaced the Compose card game, retired from the repo; design in
-`docs/plans/league-cards-2.0.md`) and `minigolf` ("¿Hoyo en
+3.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
+`engine/league-cards`: a penalty shootout with cards, a tournament and two players on one phone;
+it replaced the 2.x auto-battler, which had replaced the Compose card game) and `minigolf` ("¿Hoyo en
 uno?", "Putt Dash", `com.jorgelillo.minigolf`, under `engine/minigolf`: a minigolf race for a group
 by link, its ball our own simulation; design in `docs/plans/minigolf.md`). Write code,
 docs and scripts so they work for any app.
@@ -165,7 +165,7 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   in both looks (`_light` added to the light one; with the accessibility checks), so a new component needs a preview, not a hand-written screenshot test. `:core:platform` has
   `JsonStore` (an unreadable stored document is set aside, never overwritten; each app's `StoredStateTest` pins its released format), `AppWidgetPins` (is the app's widget placed, can the launcher be asked to place it), sharing and links; `:core:reminders` has notifications (`LilloNotifications`: channels,
   permission check, tap to open) and reminder chains (`LilloSchedule`: one WorkManager job at a time; `ensure` from `Application.onCreate`, never `at`, which the job itself uses to move on); `:core:sharelink` (pure Kotlin) puts any serializable value in a
-  `jorgelillo7.github.io/<path>/#…` link (tournaments `/t/`, impostor packs `/p/`, slipper challenges `/c/`, league-cards matchdays `/j/`).
+  `jorgelillo7.github.io/<path>/#…` link (tournaments `/t/`, impostor packs `/p/`, slipper challenges `/c/`; `/j/` was league-cards 2.x's matchdays, retired in 3.0).
 - **Reuse first; the second copy goes to core.** Every app should get what the others already
   proved. Before writing a composable, helper, Gradle setting or script, look for it in `core/`,
   `build-logic/`, `scripts/` and the other apps (`git grep`). If it is in core, use it. If another

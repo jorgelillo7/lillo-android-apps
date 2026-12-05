@@ -35,7 +35,7 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 | | Game | Status | Folder |
 |---|---|---|---|
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
-| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón (League Cards 2.0)](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards) since 2.0, replacing the Compose card game | `engine/league-cards` |
+| <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards); 3.0 is a penalty shootout with cards | `engine/league-cards` |
 | <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) (1.0) | `engine/minigolf` |
 
 ## 🗂️ Repository layout
