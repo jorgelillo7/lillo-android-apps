@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.jorgelillo.android.application)
     alias(libs.plugins.jorgelillo.android.compose)
-    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.jorgelillo.android.screenshots)
 }
 
@@ -30,7 +29,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
-    implementation(libs.androidx.dataStore.preferences)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
     implementation(libs.androidx.lifecycle.runtimeCompose)
