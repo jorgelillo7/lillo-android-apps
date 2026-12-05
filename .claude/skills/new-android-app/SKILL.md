@@ -50,8 +50,11 @@ apps. Pick a package id that never changes: `com.jorgelillo.<name>`.
 
 Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 
-- `apps/<app>/domain` (pure Kotlin: all rules, unit tested) and `apps/<app>/app` (Compose UI).
-- Register both in `settings.gradle.kts`.
+- `apps/<app>/domain` (pure Kotlin: all rules, unit tested), `apps/<app>/app` (Compose UI) and
+  `apps/<app>/baselineprofile`.
+- Register the three in `settings.gradle.kts`.
+- `apps/<app>/DESIGN.md` (read `docs/design.md` first), a `StoredStateTest` when the state is on
+  `JsonStore`, and `openspec/specs/<app>/` with its row in `openspec/project.md`.
 - Before adding a library, read its AAR `minCompileSdk`/`minAndroidGradlePluginVersion`
   (see the upgrade-android-deps skill) and add it to `gradle/libs.versions.toml`.
 - Persistence: DataStore (+ kotlinx.serialization JSON for small object graphs). Room only when
@@ -110,7 +113,8 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
   closest one, e.g. `tournaments` for an app with no data) and an app card in the pinned "Apps" block of `index.html` and
   `en/index.html`. Publish only after the user previews it.
 - `apps/<app>/README.md`, `OPERATIONS.md` (uppercase), `release-notes.md`; add the app to the
-  root README table, `docs/README.md` per-app table and `PENDING.md` (a line per open item).
+  root README table, `docs/README.md` per-app table and `PENDING.md` (a line per open item),
+  and the "Apps today" line in `CLAUDE.md`.
 - Add the app to the `app` choices of `.github/workflows/release.yml` (CI and Smoke need nothing).
 - Branch + PR; merged once CI is green.
 

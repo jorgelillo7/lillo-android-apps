@@ -1,7 +1,9 @@
 # Operations — repo-wide runbook
 
 Commands shared by every app. Per-app commands (module paths, release steps, signing) live in
-`apps/<app>/OPERATIONS.md`; release history in `apps/<app>/release-notes.md`.
+`apps/<app>/OPERATIONS.md`; release history in `apps/<app>/release-notes.md`. This runbook covers
+the Kotlin + Compose apps: an engine game keeps its commands in `engine/<game>/OPERATIONS.md` and
+is uploaded from the Mac with `scripts/engine-release.sh`.
 
 ## Prerequisites
 

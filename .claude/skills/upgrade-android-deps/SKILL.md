@@ -86,9 +86,9 @@ aar androidx/compose/foundation foundation-android 1.12.1
 ```bash
 ./gradlew help --warning-mode all | grep -i deprecat   # fix ours; plugin-internal ones are fine
 ./gradlew test
-for app in apps/*/; do a=$(basename $app); ./gradlew :apps:$a:app:lintDebug :apps:$a:app:bundleRelease; done
+for d in apps/*/app; do a=$(basename $(dirname $d)); ./gradlew :apps:$a:app:lintDebug :apps:$a:app:bundleRelease; done
 scripts/emulator.sh start
-for app in apps/*/; do ${app}tools/smoke_test.sh; done   # RELEASE build on the emulator
+for t in apps/*/tools/smoke_test.sh; do $t; done   # RELEASE build on the emulator
 scripts/emulator.sh stop
 scripts/verify-bundle.sh apps/<app>/app/build/outputs/bundle/release/app-release.aab
 ```

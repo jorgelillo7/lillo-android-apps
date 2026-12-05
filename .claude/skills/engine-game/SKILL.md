@@ -16,7 +16,7 @@ Background: `engine/README.md` (layout, core classes, rules). Game specifics:
   callbacks as arguments. Never copy core code into a game.
 - **Rules in `game/`, drawing in `view/`.** `game/` is plain `RefCounted` scripts, unit tested;
   `view/` builds nodes; `main.gd` only wires them.
-- Colours only in `game/palette.gd`, words only in `game/texts.gd` (English and Spanish).
+- Colours only in `game/palette.gd`, words only in one texts file in `game/` (`game/texts.gd`, English and Spanish; league-cards: `game/pen_texts.gd`, Spanish only).
 - **Behaviour lives in `openspec/specs/<game>/`** (shared addon: `engine-core/`). A change to a
   rule updates its spec in the same PR, and each scenario names its GUT test
   (`` `test_a_small_squad_is_overrun` ``); `python3 scripts/check_specs.py` checks the names.
@@ -87,9 +87,8 @@ the run moves 9 m/s. Keep the frame rate and test-only labels off the pictures.
 **Read every card at full size (1080x1920) before showing it.** The phone shrinks to about 60% in
 a card, and a downscaled contact sheet hides the problem. Text that read fine in the game turned to
 mush in League Cards' first listing: translucent cards let a busy 3D scene run through the text, and
-a thick outline on small letters blurs them. Keep panels behind text nearly opaque, keep thick
-outlines for titles, and take shop shots before a `--demo` run spends the money (unaffordable cards
-are dimmed).
+a thick outline on small letters blurs them. Keep panels behind text nearly opaque and keep thick
+outlines for titles.
 
 **Web pages: the Mac has Google Chrome.** `"/Applications/Google Chrome.app/Contents/MacOS/Google
 Chrome" --headless=new --hide-scrollbars --window-size=600,1000 --screenshot=<png> <url>`
@@ -127,8 +126,8 @@ bundle carries bought models that never leave the Mac. Steps: the game's `OPERAT
 scripts/engine-export.sh --arm64 engine/<game> /tmp/<game>.apk
 ```
 
-About 25 MB with arm64 only (a game with an Android export plugin, such as League Cards with its
-jornada link, builds through Gradle and stores the engine uncompressed: about 55 MB, over the file
+About 25 MB with arm64 only (a game with an Android export plugin, such as Putt Dash with its
+/g/ link, builds through Gradle and stores the engine uncompressed: about 55 MB, over the file
 limit, so send the link to the internal track instead) (the full APK with x86_64 is twice that and over the 30 MB file
 limit); send it with SendUserFile. It is signed with Godot's debug key: the owner may need to
 uninstall a build signed otherwise.
@@ -143,6 +142,14 @@ uninstall a build signed otherwise.
 3. README, DESIGN, OPERATIONS from the start; a row in the root README's engine table; its
    capabilities in `openspec/specs/<game>/` and a row in `openspec/project.md`.
 4. CI picks the project up through `scripts/engine-test.sh`; check the Engine workflow runs it.
+5. Publishing: a thin `play/` module (copy `engine/minigolf/play/`, change the namespace) and its
+   `include(":engine:<game>:play")` in `settings.gradle.kts`; the game in the `app` choices of
+   `.github/workflows/release.yml`; the upload key with `scripts/new-upload-key.sh <game>`
+   (`engine/<game>/keystore.properties`, on the Mac only).
+6. `engine-profile.py` for the slim engine (the `slim-engine` skill) and `tools/smoke_test.sh`
+   (copy one; it runs the exported release APK by screen position).
+7. Bookkeeping: the row in `docs/README.md`, the games list in `CLAUDE.md` and the privacy page in
+   `jorgelillo7.github.io`.
 
 ## Pitfalls already met
 

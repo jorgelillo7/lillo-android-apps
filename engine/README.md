@@ -66,8 +66,8 @@ engine/<game>/
   DESIGN.md                   palette, type, characters, screens
   OPERATIONS.md               commands to run, test, screenshot, export and release
   engine-profile.py           the Godot modules this game's engine leaves out (slim-engine skill)
-  project.godot, export_presets.cfg, main.tscn
-  main.gd                     entry point: wires game/ and view/, input, back button, options
+  project.godot, export_presets.cfg, main.tscn (league-cards: penalties.tscn)
+  main.gd                     entry point (league-cards: penalties.gd): wires game/ and view/, input, back button, options
   game/                       rules without drawing (levels, a run, progress, palette, texts),
                               unit tested
   view/                       drawing: the 3D world and the screens; no rules
@@ -116,9 +116,12 @@ scripts/engine-template.sh engine/<game>                     # slim engine from 
 scripts/godot-templates.sh                                   # Android export templates (once per machine)
 scripts/engine-export.sh [--arm64] engine/<game>             # Android APK
 scripts/engine-export.sh --aab engine/<game>                 # Play bundle, through Godot's Gradle build
+scripts/engine-release.sh engine/<game>                      # build and upload the bundle from the Mac
+engine/<game>/tools/smoke_test.sh                            # the exported release APK on the emulator
 ```
 
-CI's **Engine** workflow runs every project's tests when `engine/` or these scripts change.
+CI's **Engine** workflow runs every project's tests when `engine/`, `scripts/godot.sh` or
+`scripts/engine-test.sh` change.
 
 Exporting needs, once per machine, Godot's Android export templates for the pinned version in
 Godot's data folder (`scripts/godot-templates.sh` keeps `android_release.apk`, `android_debug.apk`

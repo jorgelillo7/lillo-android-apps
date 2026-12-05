@@ -37,7 +37,7 @@ generator, the privacy pages and the Release workflow, and little else:
 
 | | Kotlin + Compose app | Godot engine game |
 |---|---|---|
-| Folder | `apps/<app>/` (`app/`, `domain/`, `baselineprofile/`) | `engine/<game>/` (`game/` rules, `view/` drawing, `main.gd`) |
+| Folder | `apps/<app>/` (`app/`, `domain/`, `baselineprofile/`) | `engine/<game>/` (`game/` rules, `view/` drawing, `main.gd`; league-cards: `penalties.gd`) |
 | Shared code | `core/` (Compose design system, platform, reminders) | `engine/core/addons/lillo_core/`, linked into each game |
 | Language and tests | Kotlin; JUnit/Robolectric, Roborazzi screenshots, `./gradlew test` | GDScript; GUT, `scripts/engine-test.sh engine/<game>` |
 | Version | `versionCode`/`versionName` in `app/build.gradle.kts` | `version/code`/`version/name` in `export_presets.cfg` (+ `config/version` in `project.godot`) |
