@@ -3,7 +3,7 @@
 scripts/gemini_image.py): the crying ball with a keeper's glove, on the night pitch with a gold
 glow behind it.
 
-Outputs (engine/league-cards/), the same files tools/generate_icon.py writes:
+Outputs (engine/league-cards/):
   assets/icons/main_192.png                                          legacy launcher icon
   assets/icons/adaptive_{foreground,background,monochrome}_432.png   adaptive icon layers
   store/play-icon-512.png                                            Play Store icon

@@ -1,7 +1,7 @@
 # engine/
 
 Games built on a game engine (Godot today) instead of Kotlin and Compose: Summandos,
-League Cards 2.0 ("El Gran Llorón", on Play since 2.0 in place of the Compose card game) and
+El Gran Llorón ("¿Quién llora esta jornada?", League Cards 3.0: penalties with cards) and
 Putt Dash ("¿Hoyo en uno?", a minigolf race; its ball is our own simulation, not the
 engine's physics).
 Games written in Compose, such as `whos-lying` or `slipper`, stay in `apps/`: this folder is
@@ -38,6 +38,9 @@ engine/
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),
                               LilloColours (ΔE under simulated colour blindness, for palette tests)
+                              LilloSkin (glossy 9-slice buttons, panels, ribbons and bars from
+                              ui/skins/, tinted to any colour), LilloStatChart (two sides
+                              compared stat by stat on glossy bars, with a previewed gain)
                               LilloAudio (effects, looping music and vibration, each with a saved
                               switch; throttles rapid effects; clicks on every button)
       save/                   LilloSettings (player preferences and progress, kept on the phone),

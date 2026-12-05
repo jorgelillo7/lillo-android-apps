@@ -7,29 +7,25 @@
 set -euo pipefail
 
 game=engine/league-cards
-# The home reads the save: a sample with this week's friends' codes in, never the Mac's own.
-sample="$(mktemp -t league-jornada)"
-trap 'rm -f "$sample"' EXIT
-scripts/godot.sh --headless --path $game --script res://tools/sample_jornada.gd -- "$sample" >/dev/null
 out=$game/store/raw/es-ES
+rm -rf "$game/store/raw" "$game/store/raw-tablet"
 mkdir -p "$out"
 shot() { scripts/engine-shot.sh --store "$@" >/dev/null; }  # phone, 1080x2424
-shot $game "$out/01-shop.png" 1.8 -- --demo --seed=3 --me=ruben
-shot $game "$out/02-clash.png" 6.0 -- --demo --seed=3 --me=ruben
-shot $game "$out/03-draw.png" 0.9 -- --demo --seed=3 --me=ruben
-shot $game "$out/04-who.png" 1.5 -- --screen=who
-shot --progress "$sample" $game "$out/05-home.png" 1.5 -- --me=gafe
+shot $game "$out/01-shoot.png" 2.5 -- --me=ruben --screen=shoot --seed=7
+shot $game "$out/02-pick.png" 3.0 -- --me=ruben --screen=pick --seed=7
+shot $game "$out/03-bracket.png" 2.0 -- --me=ruben --screen=bracket --seed=7
+shot $game "$out/04-curtain.png" 2.0 -- --screen=curtain
+shot $game "$out/05-home.png" 2.5 -- --me=ruben
 tab=$game/store/raw-tablet/es-ES
 mkdir -p "$tab"
 shot() { scripts/engine-shot.sh "$@" >/dev/null; }
-# Upright on tablets too (the game is locked to portrait): 1600x2560.
-# Six shots, dealt out by generate_store_assets.py: odd ones to 10", even ones to 7".
-shot --tablet-portrait $game "$tab/01-shop.png" 1.8 -- --demo --seed=3 --me=ruben
-shot --tablet-portrait $game "$tab/02-clash.png" 6.0 -- --demo --seed=3 --me=ruben
-shot --tablet-portrait $game "$tab/03-draw.png" 0.9 -- --demo --seed=7 --me=gafe
-shot --tablet-portrait $game "$tab/04-who.png" 1.5 -- --screen=who
-shot --tablet-portrait --progress "$sample" $game "$tab/05-home.png" 1.5 -- --me=pablo
-shot --tablet-portrait $game "$tab/06-clash.png" 6.5 -- --demo --seed=11 --me=lucen
+# Six upright shots, dealt out by generate_store_assets.py: odd ones to 10", even ones to 7".
+shot --tablet-portrait $game "$tab/01-shoot.png" 2.5 -- --me=ruben --screen=shoot --seed=7
+shot --tablet-portrait $game "$tab/02-pick.png" 3.0 -- --me=ruben --screen=pick --seed=7
+shot --tablet-portrait $game "$tab/03-bracket.png" 2.0 -- --me=lucen --screen=bracket --seed=11
+shot --tablet-portrait $game "$tab/04-curtain.png" 2.0 -- --screen=curtain
+shot --tablet-portrait $game "$tab/05-home.png" 2.5 -- --me=pablo
+shot --tablet-portrait $game "$tab/06-who.png" 2.0 -- --screen=who
 for kind in raw raw-tablet; do
   rm -rf "$game/store/$kind/en-US"
   cp -R "$game/store/$kind/es-ES" "$game/store/$kind/en-US"

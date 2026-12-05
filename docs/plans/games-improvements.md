@@ -33,7 +33,7 @@ Ranked per game by impact on players and on store conversion. Cost: **S** = up t
 | 7 | Tablet | *(seen)* The result card in landscape hides the impostor row behind Continue. Put the three facts side by side on wide screens (`sideActionsWhenShort` is already used elsewhere). | result screen | S |
 | 8 | Size/perf | The art pass added about 1 MB of WebP; confirm the bundle delta with `scripts/verify-bundle.sh` and regenerate the baseline profile with the illustrated screens in the journey. | `apps/whos-lying/baselineprofile` | S |
 
-## league-cards ("El Gran Llorón", 2.0.6)
+## league-cards ("El Gran Llorón", 2.0.6; superseded by 3.0, the penalty game)
 
 | # | Area | What to change | Where | Cost |
 |---|---|---|---|---|

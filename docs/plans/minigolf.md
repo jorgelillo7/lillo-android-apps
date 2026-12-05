@@ -436,8 +436,8 @@ solution: [[tick, angle, power], ...]                   the reference run a test
   tests feed it truncated, oversized and hostile codes.
 - Opening it: the web page `/g/` on `jorgelillo7.github.io` (new; the repo has `/c/`, `/j/`, `/p/`, `/t/` and `/stadium/` today, so `/g/` is free; the game's privacy
   page goes there too) with a button for the game's own scheme, plus the clipboard path. The
-  scheme needs an Android manifest entry, which League Cards adds with its export plugin
-  `addons/league_android`; that forces Godot's Gradle build, and League Cards' phone APK is about
+  scheme needs an Android manifest entry, which League Cards 2.x added with its export plugin
+  `addons/league_android` (removed in 3.0, in history up to `league-cards/v18`); that forces Godot's Gradle build, and League Cards' phone APK is about
   55 MB that way against about 25 MB without. **Decide in milestone 3** whether the tap-to-open is
   worth it or the clipboard is enough at first; the Play download size of both is measured then.
 
@@ -576,4 +576,4 @@ In the repo: `engine/README.md`, `docs/decisions.md`, `docs/plans/game-ideas.md`
 `.claude/skills/{new-android-app,engine-game,slim-engine}/SKILL.md`,
 `engine/summandos/engine-profile.py`, `engine/summandos/game/level.gd` (daily level),
 `engine/league-cards/game/chronicle.gd` and `addons/league_android/android_export.gd` (the
-jornada link).
+jornada link; both in history up to `league-cards/v18`).

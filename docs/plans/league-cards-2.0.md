@@ -1,5 +1,10 @@
 # League Cards 2.0, El Gran Llorón: design
 
+> **Superseded by 3.0** (December 2026): the game is now a penalty shootout with cards and its
+> 2.x code has left the repo (history up to the `league-cards/v18` tag). This plan is kept as the
+> record of 2.x; the current game is in `engine/league-cards/README.md` and
+> `openspec/specs/league-cards/`.
+
 The design agreed and built for 2.0 (formerly `openspec/changes/league-cards-gran-lloron/design.md`;
 the behaviour it led to is in `openspec/specs/league-cards/`). Kept as the record of the choices
 and the measured balance.

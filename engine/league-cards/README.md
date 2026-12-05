@@ -1,80 +1,46 @@
-# League Cards 2.0: El Gran Llorón
+# El Gran Llorón 3.0: penalties
 
-The Godot version of League Cards ("¿Quién llora esta jornada?"). Eight seats of the league go into
-a knockout, each with its own habit (TOC). A shop opens before every asalto, and the clash plays out
-in an arena seen from above. Whoever loses twice ends up in the final del llanto, and its loser is
-el Gran Llorón. Design and decisions: [docs/plans/league-cards-2.0.md](../../docs/plans/league-cards-2.0.md)
-(the deck's lines: [league-cards-2.0-deck.md](../../docs/plans/league-cards-2.0-deck.md)); behaviour:
-[openspec/specs/league-cards/](../../openspec/specs/league-cards/).
-Look: [DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md).
+"¿Quién llora esta jornada?": a penalty shootout with cards, starring the league's seven managers.
+Behaviour: [openspec/specs/league-cards/](../../openspec/specs/league-cards/). Look:
+[DESIGN.md](DESIGN.md). Commands: [OPERATIONS.md](OPERATIONS.md). History:
+[release-notes.md](release-notes.md).
 
-**Status: on Google Play since 2.0** (`com.jorgelillo.leaguecards`, versionCode 11), as an update
-of the Compose card game 1.x, signed with the same upload key.
-- Everyone starts afresh: 2.0 does not read what 1.x saved (2.0 and 2.0.1 did, to show a veteran
-  line; the owner chose a clean start from 2.0.2).
-- User-data backup is on, as in 1.x.
-- The Compose card game (1.x) is retired from the repo; its history is in `release-notes.md`.
-- The icon is the crying cup from the royal box (`tools/generate_icon.py`); the Play listing's
-  texts and graphics are in `play/src/main/play/listings/` (`tools/capture_store_screenshots.sh`,
-  `tools/generate_store_assets.py`).
+**Status: on Google Play** (`com.jorgelillo.leaguecards`). 3.0 (versionCode 19) replaced the 2.x
+auto-battler with the same package, upload key and save store: the manager picked in 2.x carries
+over, nothing else does. The 2.x code (shop, arena, jornada codes and the link plugin) lives in
+git history, up to the `league-cards/v18` tag.
 
 ## How it plays
-- **Who you are.** On first launch the player picks one of the seven managers or "Invitado". That
-  seat is theirs, and the free one goes to "El Invitado", a rival with no habit. The reporter is in
-  the game but never plays.
-- **The tournament** runs over three rounds:
-  - quarter-finals;
-  - semis, plus the Repesca de los Llorones for the quarter-final losers;
-  - the final, plus the final del llanto between the two who lost the repesca.
-
-  Everyone plays two or three duels.
-- **A duel** is best of three asaltos (two hearts each). Before each asalto there is a shop with
-  five cards, a reroll that costs more each time, selling, shields and clausulazos. A card is one
-  player, a pair of one type at a discount, or a promesa: a 2 M canterano who plays as a bought
-  player from his second asalto.
-- **The economy:**
-  - 20 M to start;
-  - income that grows with each asalto (15, 18, 21… up to 30);
-  - +8 M after losing an asalto;
-  - interest of 1 M per 10 M saved, at most 3;
-  - a clausulazo's money reaches the victim at their next shop.
-- **Seven-a-side squads:** a keeper and six players. There are three field types in a triangle
-  (defender › forward › winger › defender, 1.32×), plus the keeper.
-  - Three alike fuse into a level-2 unit, and two canteranos fill the gap.
-  - Three or more bought units of one type get the chant (+15% toughness).
-  - Some mixes play better together (synergies): two wingers and a forward, two defenders and two
-    forwards, or a defender, a forward and a winger each give the squad a bonus.
-  - Once per asalto a side can call the ¡VAMOS! rally: every player standing heals 30% of his
-    toughness and hits 35% harder for two turns. Rivals call it when their team falls under 60%.
-  - Twelve stars, each unique in the league, each with its role's ability.
-- **Each seat has a power** from its deck character, with a good and a bad side, for whoever sits
-  there, the player included (`docs/plans/league-cards-2.0.md` § 8b): Manu's audio, Fabio's insider tip, Lucen's cup,
-  Pablo's chanchullos, Rubén's coin, Javi's predictions, lillogafe's jinx, the guest's bonus.
-- **Each team plays in its deck colour**, with a dark away kit when two look alike (DESIGN.md).
-- **The rivals' TOCs** each show one rule. All eight keep trading after they are knocked out, and
-  their clausulazos can hit anyone. Rivals shop before you, so you see their line-up for the asalto,
-  except the last-minute one, who shops after you.
-- **Difficulty:** five divisions (Tercera to Champions) that adapt by themselves. A title moves you
-  up, the Gran Llorón title moves you down. Rivals get sharper by round and by division, and from
-  Primera they start richer and pay clauses more readily.
-- **The group:** a chronicle front page that mocks the Gran Llorón, shared to WhatsApp as text.
-- **The weekly jornada** is the same for everyone: same seed, Segunda. It gives a code to paste
-  into the group. Pasting a friend's code builds the jornada's table and brings their real squads
-  back as a ghost team in your jornada.
+- **A kick:** the shooter picks a card from the hand and drags to the goal; the keeper dives left,
+  stays or dives right. Where the ball goes and where the keeper went decide it; the cards tip it.
+- **Cards:** 24, in four rarities (cantera, plata, oro, leyenda). Shooters have power and aim,
+  keepers reach and reflexes, and some a trick. The seven managers are the legends, each with
+  their habit. A side lines up its five best shooters and its best keeper; a repeated card levels
+  up.
+- **Tournament:** pick your manager, a random knockout of eight (quarter-finals, semi-final,
+  final). Before each match a pack of three: keep one card or a training that levels the shooters
+  or the keeper. A chart compares your side with the rival's, and previews the card marked. Lose,
+  and retry the same match with the same team. Win the final or give up; the next tournament
+  starts from the youth team again.
+- **2 players:** each picks a manager and keeps one card of a pack, then a real shootout (five
+  each, over once decided, then sudden death). Between aiming and keeping a curtain asks to pass
+  the phone, so the keeper never sees the shot.
+- Upright and sideways; Spanish only.
 
 ## Layout
 ```
-main.gd            screens and flow: home, who you are, draw, shop, fight, end, jornada table
-game/              rules, no nodes: catalog (every number and name, the powers), arena (the asalto as an
-                   event log), market, ai (shop and TOCs), tournament, progress, chronicle, palette
-view/              arena_view (3D arena, squads, replay), models (the footballers), kit.gdshader
-                   (team colours on the kit), card_face.gdshader (a card's face), shop_card (a shop
-                   card), android (the opened link and the share sheet), ui (labels, buttons, cards, triangle)
-assets/players/    Kenney's Animated Characters (CC0, with its licence) and the kit drawn on it
-assets/stadium/    the stadium models (.glb)
-tools/generate_kit.py  draws the kit and its mask on Kenney's skater skin
+penalties.gd       screens and flow: home, manager, bracket, pack, shootout, end, 2 players
+game/              rules, no nodes: pen_cards (the cards), pen_progress (sides, lineup, stats),
+                   cup (the tournament), shootout (kicks and rules), pen_texts (words), catalog
+                   (the managers), palette
+view/              penalty_view (the penalty end: camera, shooter, keeper, ball), arena_view (the
+                   stadium it extends), models (footballers, long hair for the crowd), kit.gdshader
+                   (team colours, and each fan's skin, hair and height), ui (labels, buttons,
+                   cards, ribbons)
+assets/            players/ (Kenney's Animated Characters, CC0, the kit and the ball), stadium/,
+                   cards/, avatars/, art/ (icon art), ui/ (stat icons, title banner), sounds/
+tools/             pen_balance.gd, generate_kit.py, generate_sounds.py, art/ (icon, portraits,
+                   UI art), store captures and graphics, smoke_test.sh, blender/
 tests/             GUT: scripts/engine-test.sh engine/league-cards
-tools/balance.gd   plays many tournaments with set strategies (OPERATIONS.md)
-tools/matchups.gd  same-money squads of one type against each other
-addons/lillo_core  link to engine/core/addons/lillo_core (fonts, figures, crowds, theme, fx)
+addons/lillo_core  link to engine/core/addons/lillo_core (LilloSkin and LilloStatChart included)
 ```

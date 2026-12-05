@@ -105,3 +105,19 @@ the browser) after the credits' links; without one it SHALL show only the credit
 - **WHEN** a card is made with ["Privacy policy", an address] **THEN** its links read the credit's address, then "Privacy policy"
 - **WHEN** a card is made without one **THEN** its only link is the credit's address
 - *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`
+
+### Requirement: Glossy skins and a stat chart in any colour
+
+A skin SHALL be tinted to the colour asked, baked once per skin and colour, and keep its 9-slice
+margins; a dressed button SHALL have a skin for every state. A stat chart SHALL draw both sides of
+each stat on a common scale, stop a value past the scale at its end, and draw a preview as a gain
+behind the player's bar.
+
+#### Scenario: skins and chart
+- **WHEN** the button skin is asked twice in orange **THEN** the same texture comes back, warm in the middle, and another colour gives another
+- **WHEN** the panel skin is boxed **THEN** its slice and content margins are the skin's
+- **WHEN** a button is dressed **THEN** normal, hover, pressed, disabled and focus all have a skin
+- **WHEN** a row has 3 against 1.5 with a preview of 4.5 on a scale of 6 **THEN** the bars fill half and a quarter, the gain three quarters; a 9 fills the whole bar
+- *Verifies:* `test_a_skin_is_tinted_baked_once_and_cached`, `test_a_skin_box_keeps_the_slice_margins`,
+  `test_dress_gives_every_button_state_a_skin`,
+  `test_the_chart_draws_both_sides_on_the_scale_and_a_preview_as_a_gain`

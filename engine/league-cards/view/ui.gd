@@ -1,7 +1,7 @@
 extends RefCounted
-## Small UI builders shared by the screens: outlined labels, buttons, cards, hearts, the triangle.
+## Small UI builders shared by the screens: outlined labels, glossy buttons, cards and ribbons,
+## avatars and drawn icons.
 
-const C := preload("res://game/catalog.gd")
 const Palette := preload("res://game/palette.gd")
 
 const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
@@ -21,16 +21,7 @@ const TITLE_S := 20
 const TEXT := 24
 const TEXT_S := 21
 const BUTTON := 20
-const CARD_OPACITY := 0.94
 const BUTTON_MAIN := 30
-
-const TYPE_NAME := {C.DEF: "DEFENSA", C.FWD: "DELANTERO", C.WNG: "EXTREMO", C.GK: "PORTERO"}
-const TYPE_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
-const TYPE_PLURAL := {C.DEF: "defensas", C.FWD: "delanteros", C.WNG: "extremos", C.GK: "porteros"}
-const TYPE_ROLE := {C.DEF: "frena\na los DEL", C.FWD: "arrolla\na los EXT", C.WNG: "desborda\na los DEF", C.GK: "se levanta\nuna vez"}
-## The same for a shop card: two short lines at most.
-const CARD_ROLE := {C.DEF: "frena a DEL", C.FWD: "arrolla a EXT", C.WNG: "desborda a DEF", C.GK: "se levanta 1 vez"}
-const ABILITY_NAME := {C.DEF: "aguanta 4 golpes", C.FWD: "arrolla a 3", C.WNG: "tira dos veces", C.GK: "se levanta 2 veces"}
 
 
 static func label(text: String, title: bool, size: int, colour: Color, outline := true, wrap := true) -> Label:
@@ -53,11 +44,6 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 static func badge(type: String) -> Texture2D:
 	var path := "res://assets/art/badge-%s.png" % type.to_lower()
 	return load(path) if ResourceLoader.exists(path) else null
-
-
-## A type's badge as a small icon `size` tall, or null.
-static func badge_icon(type: String, size: float) -> Control:
-	return _icon(badge(type), size)
 
 
 ## A drawn piece of assets/art/ (coin, heart…) as an icon `size` tall, or null.
@@ -150,39 +136,6 @@ static func ribbon(text: String, colour: Color, size := TITLE_M) -> Control:
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	band.add_child(words)
 	return band
-
-
-static func triangle() -> Control:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
-	for t in [C.DEF, C.FWD, C.WNG, C.DEF]:
-		if row.get_child_count() > 0:
-			row.add_child(label("›", true, TITLE_S, Color.WHITE, true, false))
-		var chip := PanelContainer.new()
-		chip.add_theme_stylebox_override("panel", LilloTheme.box(Palette.TYPE[t], Palette.TYPE[t].darkened(0.4), false, 10))
-		var inside := HBoxContainer.new()
-		inside.add_theme_constant_override("separation", 2)
-		var icon := badge_icon(t, 26)
-		if icon:
-			inside.add_child(icon)
-		inside.add_child(label("%s " % TYPE_SHORT[t] if icon else " %s " % TYPE_SHORT[t], true, TITLE_S, Color.WHITE, true, false))
-		chip.add_child(inside)
-		row.add_child(chip)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return row
-
-
-class Heart extends Control:
-	var full := true
-
-	func _draw() -> void:
-		var c := Palette.DANGER if full else Color(0.2, 0.18, 0.28)
-		var w := size.x
-		var h := size.y
-		draw_circle(Vector2(w * 0.3, h * 0.35), w * 0.24, c)
-		draw_circle(Vector2(w * 0.7, h * 0.35), w * 0.24, c)
-		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.08, h * 0.45), Vector2(w * 0.92, h * 0.45), Vector2(w * 0.5, h * 0.98)]), c)
 
 
 static func _bold() -> FontVariation:
