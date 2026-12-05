@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiBurst
 import com.jorgelillo.core.designsystem.LilloColors
 import com.jorgelillo.core.designsystem.LilloSheet
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.domain.AppState
@@ -214,7 +215,7 @@ internal fun WheelScreen(
                     IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
+                            contentDescription = stringResource(CoreR.string.lillo_back)
                         )
                     }
                 },

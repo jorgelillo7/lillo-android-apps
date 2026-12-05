@@ -15,19 +15,14 @@
         <item quantity="other">En juego · faltan %d partidas</item>
     </plurals>
     <string name="status_next_round">Listo para la siguiente ronda</string>
-    <string name="action_import">Importar</string>
     <string name="action_about">Información</string>
-    <string name="action_cancel">Cancelar</string>
     <string name="action_more">Más</string>
     <string name="action_share">Compartir</string>
     <string name="action_delete">Borrar</string>
     <string name="about_body">Torneos entre amigos, solo en tu móvil: sin cuentas, sin servidores y sin anuncios. Para llevar un torneo a otro móvil, comparte su enlace o su código QR: el torneo entero viaja dentro.</string>
-    <string name="about_open_privacy">Política de privacidad</string>
-    <string name="about_version">Versión %s</string>
 
     <!-- Import -->
     <string name="import_title">Importar un torneo</string>
-    <string name="import_body">Pega el enlace que te han mandado (o el mensaje entero). También puedes compartirlo directamente a esta app desde el chat.</string>
     <string name="import_invalid">Eso no es un enlace de torneo (o ha llegado cortado)</string>
     <string name="import_added">Torneo añadido</string>
     <string name="import_updated">Torneo actualizado con los últimos resultados</string>
@@ -149,7 +144,6 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: toca la siguiente ronda</string>
     <string name="hero_last_champion">🏆 Último campeón: %s</string>
-    <string name="about_rate">Valorar en Google Play</string>
     <string name="hero_first">👑 Crea el primero: eliminatoria o suizo</string>
     <string name="hero_none">Aún no hay ninguno</string>
 </resources>

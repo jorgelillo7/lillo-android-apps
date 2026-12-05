@@ -11,4 +11,9 @@
     <string name="lillo_theme_system">Auto</string>
     <string name="lillo_theme_light">Light</string>
     <string name="lillo_theme_dark">Dark</string>
+    <string name="lillo_about_version">Version %1$s</string>
+    <string name="lillo_about_rate">Rate on Google Play</string>
+    <string name="lillo_about_privacy">Privacy policy</string>
+    <string name="lillo_import">Import</string>
+    <string name="lillo_import_body">Paste the link someone sent you (or the whole message). You can also share it straight to this app from the chat.</string>
 </resources>

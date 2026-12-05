@@ -310,7 +310,7 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
         }
         SettingsRow(
             RowIcon.Of(rememberVectorPainter(Icons.Filled.Star)),
-            stringResource(R.string.about_rate),
+            stringResource(CoreR.string.lillo_about_rate),
             null,
             "rate"
         ) {
@@ -318,7 +318,7 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
         }
         SettingsRow(
             RowIcon.Of(rememberVectorPainter(Icons.Filled.Lock)),
-            stringResource(R.string.about_privacy),
+            stringResource(CoreR.string.lillo_about_privacy),
             null,
             "privacy"
         ) {
@@ -326,7 +326,7 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
         }
         Text(
             stringResource(R.string.about_body) + "\n" +
-                stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                stringResource(CoreR.string.lillo_about_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodySmall,
             color = Neon.Muted,
             textAlign = TextAlign.Center,

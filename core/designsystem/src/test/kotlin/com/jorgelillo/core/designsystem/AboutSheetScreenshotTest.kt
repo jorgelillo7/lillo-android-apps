@@ -44,11 +44,9 @@ class AboutSheetScreenshotTest {
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     texts = AboutTexts(
                         title = "Busy day? Metropolitano",
-                        version = "Version 1.3",
+                        versionName = "1.3",
                         body = "Tells the neighbours whether tomorrow there is a match, a concert or a final, " +
-                            "with a reminder the evening before. No ads, no account, no location.",
-                        rate = "Rate on Google Play",
-                        privacy = "Privacy policy"
+                            "with a reminder the evening before. No ads, no account, no location."
                     ),
                     privacyUrl = "https://example.org/privacy",
                     playStoreUrl = "https://play.google.com/store/apps/details?id=x",

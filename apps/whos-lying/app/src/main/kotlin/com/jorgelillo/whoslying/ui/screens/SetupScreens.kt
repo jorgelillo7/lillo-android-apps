@@ -71,6 +71,7 @@ import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSettingRow
 import com.jorgelillo.core.designsystem.LilloSummaryHero
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
@@ -738,7 +739,7 @@ private fun OptionDialog(
     onDismissRequest = onDismiss,
     confirmButton = {},
     dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.lillo_cancel)) }
     },
     title = { Text(title) },
     text = {

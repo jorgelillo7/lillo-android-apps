@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSectionTitle
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.tournaments.R
@@ -383,7 +384,7 @@ private fun DateDialog(day: Long, onPick: (Long) -> Unit, onDismiss: () -> Unit)
                 Text(stringResource(android.R.string.ok))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.lillo_cancel)) } }
     ) { DatePicker(state) }
 }
 

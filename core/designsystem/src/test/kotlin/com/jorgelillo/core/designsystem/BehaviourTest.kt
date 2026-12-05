@@ -23,10 +23,15 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -124,7 +129,7 @@ class BehaviourTest {
                     icon = ColorPainter(Color.Red),
                     iconBackground = Color.White,
                     containerColor = Color.White,
-                    texts = AboutTexts("App", "Version 1", "Body", rate = "Rate", privacy = "Privacy"),
+                    texts = AboutTexts("App", versionName = "1.2", body = "Body"),
                     privacyUrl = "https://example.org/privacy",
                     playStoreUrl = playStoreUrl,
                     onDismiss = {},
@@ -141,6 +146,14 @@ class BehaviourTest {
         compose.onNodeWithTag("language").assertExists()
         compose.onNodeWithTag("privacy").performClick()
         assertEquals(listOf("https://example.org/privacy"), opened)
+    }
+
+    @Test
+    fun theAboutSheetLabelsItsVersionRateAndPrivacyWithCoresTexts() {
+        about(playStoreUrl = "https://play.google.com/store/apps/details?id=x")
+        compose.onNodeWithText("Version 1.2").assertExists()
+        compose.onNodeWithTag("rate").assertTextEquals("Rate on Google Play")
+        compose.onNodeWithTag("privacy").assertTextEquals("Privacy policy")
     }
 
     @Test
@@ -166,6 +179,20 @@ class BehaviourTest {
         compose.onNodeWithTag("theme_dark").assertHeightIsAtLeast(40.dp)
         compose.onNodeWithTag("privacy").performClick()
         assertEquals(listOf("https://example.org/privacy"), opened)
+    }
+
+    @Test
+    fun thePasteLinkDialogImportsWhatWasPastedOnceThereIsSomething() {
+        val imported = mutableListOf<String>()
+        compose.setContent {
+            LilloPasteLinkDialog("Import a pack", "https://…", onImport = {
+                imported += it
+            }, onDismiss = {}, tagPrefix = "pack")
+        }
+        compose.onNodeWithTag("pack_ok").assertIsNotEnabled()
+        compose.onNodeWithTag("pack_text").performTextInput("Look: https://jorgelillo7.github.io/p/#abc")
+        compose.onNodeWithTag("pack_ok").assertIsEnabled().performClick()
+        assertEquals(listOf("Look: https://jorgelillo7.github.io/p/#abc"), imported)
     }
 
     @Test

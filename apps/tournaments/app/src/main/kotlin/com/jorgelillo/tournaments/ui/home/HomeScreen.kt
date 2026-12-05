@@ -51,6 +51,7 @@ import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloSummaryHero
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.accentEdge
 import com.jorgelillo.core.designsystem.idleFloat
@@ -81,7 +82,7 @@ internal fun HomeScreen(
         onBack = null,
         actions = {
             TextButton(onClick = onImport, modifier = Modifier.testTag("import")) {
-                Text(stringResource(R.string.action_import))
+                Text(stringResource(CoreR.string.lillo_import))
             }
             if (library.tournaments.isNotEmpty()) {
                 IconButton(onClick = onStats, modifier = Modifier.testTag("stats")) {
@@ -232,39 +233,6 @@ private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
     }
 }
 
-/** Paste a link (or a whole chat message with one) from another phone. */
-@Composable
-internal fun ImportDialog(onImport: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = TestTagsAsResourceIds,
-        title = { Text(stringResource(R.string.import_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.import_body), color = Arena.Muted)
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = { Text("https://jorgelillo7.github.io/t/#…") },
-                    maxLines = 4,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    modifier = Modifier.fillMaxWidth().testTag("import_text")
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onImport(text)
-            }, enabled = text.isNotBlank(), modifier = Modifier.testTag("import_ok")) {
-                Text(stringResource(R.string.action_import))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
-    )
-}
-
 @Composable
 internal fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     icon = painterResource(R.drawable.ic_launcher_foreground),
@@ -272,12 +240,10 @@ internal fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     containerColor = Arena.Raised,
     texts = AboutTexts(
         title = stringResource(R.string.app_name),
-        version = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-        body = stringResource(R.string.about_body),
-        rate = stringResource(R.string.about_rate),
-        privacy = stringResource(R.string.about_open_privacy)
+        versionName = BuildConfig.VERSION_NAME,
+        body = stringResource(R.string.about_body)
     ),
     privacyUrl = LilloLinks.privacyPolicy("tournaments"),
-    playStoreUrl = LilloLinks.playStore("com.jorgelillo.tournaments"),
+    playStoreUrl = LilloLinks.playStore(BuildConfig.APPLICATION_ID),
     onDismiss = onDismiss
 )

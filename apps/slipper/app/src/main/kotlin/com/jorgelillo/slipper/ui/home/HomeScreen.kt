@@ -435,10 +435,8 @@ internal fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     containerColor = Kitchen.Raised,
     texts = AboutTexts(
         title = stringResource(R.string.app_name),
-        version = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-        body = stringResource(R.string.about_body),
-        rate = stringResource(R.string.about_rate),
-        privacy = stringResource(R.string.about_open_privacy)
+        versionName = BuildConfig.VERSION_NAME,
+        body = stringResource(R.string.about_body)
     ),
     privacyUrl = LilloLinks.privacyPolicy("slipper"),
     playStoreUrl = LilloLinks.playStore(BuildConfig.APPLICATION_ID),

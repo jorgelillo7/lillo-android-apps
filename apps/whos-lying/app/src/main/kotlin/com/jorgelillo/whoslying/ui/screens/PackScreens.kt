@@ -61,9 +61,11 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.LilloPasteLinkDialog
 import com.jorgelillo.core.designsystem.LilloQrCode
 import com.jorgelillo.core.designsystem.LilloSectionTitle
 import com.jorgelillo.core.designsystem.LilloSheet
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.accentEdge
 import com.jorgelillo.core.platform.shareText
@@ -241,7 +243,7 @@ internal fun PacksScreen(
         onBack = onBack,
         actions = {
             TextButton(onClick = { importing = true }, modifier = Modifier.testTag("import_pack")) {
-                Text(stringResource(R.string.pack_import), color = Neon.TurquoiseText)
+                Text(stringResource(CoreR.string.lillo_import), color = Neon.TurquoiseText)
             }
         },
         bottom = {
@@ -287,14 +289,22 @@ internal fun PacksScreen(
                     Text(stringResource(R.string.pack_copy_ok))
                 }
             },
-            dismissButton = { TextButton(onClick = { copying = null }) { Text(stringResource(R.string.vote_cancel)) } }
+            dismissButton = {
+                TextButton(onClick = { copying = null }) { Text(stringResource(CoreR.string.lillo_cancel)) }
+            }
         )
     }
     if (importing) {
-        PackImportDialog(onImport = {
-            onImport(it)
-            importing = false
-        }, onDismiss = { importing = false })
+        LilloPasteLinkDialog(
+            title = stringResource(R.string.pack_import_title),
+            placeholder = "https://jorgelillo7.github.io/p/#…",
+            tagPrefix = "pack_import",
+            onImport = {
+                onImport(it)
+                importing = false
+            },
+            onDismiss = { importing = false }
+        )
     }
 }
 
@@ -413,38 +423,6 @@ private fun ColumnScope.PackShareItems(pack: WordPack) {
         }, modifier = Modifier.testTag("pack_send"))
     }
     Spacer(Modifier.height(12.dp))
-}
-
-/** Paste a pack link (or the whole chat message) someone sent you. */
-@Composable
-private fun PackImportDialog(onImport: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = TestTagsAsResourceIds,
-        title = { Text(stringResource(R.string.pack_import_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.pack_import_body), color = Neon.Muted)
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = { Text("https://jorgelillo7.github.io/p/#…") },
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth().testTag("pack_import_text")
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onImport(text)
-            }, enabled = text.isNotBlank(), modifier = Modifier.testTag("pack_import_ok")) {
-                Text(stringResource(R.string.pack_import))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.vote_cancel)) } }
-    )
 }
 
 /** Editor for a custom pack: one entry per line, "word / similar word" with the second part optional. */

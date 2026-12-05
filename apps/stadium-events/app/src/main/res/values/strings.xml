@@ -56,8 +56,5 @@
 
     <string name="action_about">About</string>
     <string name="about_title">Busy day? Metropolitano</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">Tells the neighbours around the Riyadh Air Metropolitano whether tomorrow there is a match, a concert or a final, with a reminder the evening before (or that morning, if the evening\'s didn\'t arrive). The data comes from the stadium\'s official agenda and Atlético de Madrid\'s fixtures, checked every day. An independent app: not related to the stadium, the club or the organisers. No ads, no account, no location.</string>
-    <string name="about_rate">Rate on Google Play</string>
-    <string name="about_privacy">Privacy policy</string>
 </resources>

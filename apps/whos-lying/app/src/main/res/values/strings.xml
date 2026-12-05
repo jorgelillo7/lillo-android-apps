@@ -61,7 +61,6 @@
     <string name="countdown_ready">Get ready!</string>
 
     <!-- Vote -->
-    <string name="vote_cancel">Cancel</string>
     <string name="vote_reveal_all">End and reveal</string>
     <string name="out_was_civilian">%1$s was a civilian</string>
     <string name="out_was_impostor">%1$s was an impostor!</string>
@@ -97,9 +96,7 @@
         <item quantity="one">%d word</item>
         <item quantity="other">%d words</item>
     </plurals>
-    <string name="pack_import">Import</string>
     <string name="pack_import_title">Import a pack</string>
-    <string name="pack_import_body">Paste the link someone sent you (or the whole message). You can also share it straight to this app from the chat.</string>
     <string name="pack_imported">Pack “%1$s” added to your packs</string>
     <string name="pack_import_invalid">That isn\'t a word pack link (or it got cut off)</string>
     <string name="pack_share">Share pack</string>
@@ -129,10 +126,7 @@
     <string name="how_4">Civilians win by voting out every impostor. Impostors win if only one civilian is left. A Journalist can also win by guessing the word when voted out.</string>
 
     <!-- About -->
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">Free forever: every pack, no ads, no subscriptions, no tracking. Made with care by Jorge Lillo.</string>
-    <string name="about_privacy">Privacy policy</string>
-    <string name="about_rate">Rate on Google Play</string>
 
     <!-- Home shortcuts, discussion timer, word pool -->
     <string name="rules_short">Rules</string>
@@ -298,7 +292,6 @@
     <string name="players_range">From %1$d to %2$d players</string>
     <string name="players_rename">Rename %1$s</string>
     <string name="players_rename_save">Save</string>
-    <string name="cancel">Cancel</string>
     <string name="players_close">Close</string>
     <string name="setup_fewer">%1$s: fewer</string>
     <string name="setup_more">%1$s: more</string>
