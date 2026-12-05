@@ -44,7 +44,7 @@ plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily`
 `--aim-pull=<0..1>` how far the camera pulls out for it (the store shot uses 0, the close chase), `--demo` puts four made-up friends in today's table (written to the save: use it with
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
 `--map=<course>`, `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
-`--hole-result`, `--round-result`, `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
+`--hole-result`, `--round-result`, `--party-card` (a pass-and-play scorecard half played), `--challenge` (a demo friend's challenge card; `--challenge-play` plays it, `--challenge-result` shows its end, `--lost` the losing one), `--race-check` (an autoplayed round shared and pasted back, printing the table), `--ball=<x>,<z>` and `--ball-from=<x>,<z>` (the resting ball and where the camera comes from), `--no-name` (with `--profile`), `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
 `--twist=none|mirrored|icy|small_cup|night` sets today's twist (with `--hole=<id>`, that hole
 alone as today's round on it), `--round-intro` shows the round's card before it starts (`--daily`
 skips it), `--locker` the ball, trail and flag picker, `--unlocked` the "New!" card a new trail gets. `--progress
@@ -63,14 +63,14 @@ engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]
 
 | Section | Answer |
 |---|---|
-| Package name | `com.jorgelillo.minigolf` (versionCode 3, version 1.0.2) |
+| Package name | `com.jorgelillo.minigolf` (version and versionCode in `export_presets.cfg`) |
 | App or game | Game · category **Sports** (or Casual) · Free · default language Spanish (Spain) |
-| Privacy policy | `https://jorgelillo7.github.io/privacy/minigolf/` (linked from About; the page itself is still to be written in that repo) |
+| Privacy policy | `https://jorgelillo7.github.io/privacy/minigolf/` (linked from About; the page lives in that repo) |
 | App access | All functionality is available without special access |
 | Ads | No |
-| Content rating | IARC questionnaire, category **Game**: no violence, fear, sex, language, drugs or gambling; no purchases; users can't chat; results are shared only by the player copying a message into their own chat app (no in-app sharing of user content to others through a service); no location. Expected PEGI 3 / ESRB Everyone |
+| Content rating | IARC questionnaire, category **Game**: no violence, fear, sex, language, drugs or gambling; no purchases; users can't chat; results are shared only by the player sending a message through Android's share sheet (or the clipboard) to their own chat app (no in-app sharing of user content to others through a service); no location. Expected PEGI 3 / ESRB Everyone |
 | Target audience | 13+ as the other games (under-13s bring in the Families policy) |
-| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. A result or challenge code holds a name the player types and goes out only through the share sheet (or the clipboard) to the app the player picks; the game sends nothing itself. `puttdash://g/<code>` links are read like a paste |
+| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. A result or challenge code holds a name the player types and goes out only through the share sheet (or the clipboard) to the app the player picks; the game sends nothing itself. `https://jorgelillo7.github.io/g/#<code>` and `puttdash://g/<code>` links are read like a paste |
 | Advertising ID | No |
 
 ## Release

@@ -1,6 +1,6 @@
 # Minigolf: study and proposal
 
-Status: **1.0 live on Google Play** from `engine/minigolf` (concept A, "¿Hoyo en uno?" / "Putt Dash"). What was built differs from this proposal where `engine/minigolf/README.md` and `docs/decisions.md` say (the ball is our own simulation; 18 holes, not 27). A new engine game (Godot, `engine/<game>/`) in the family's
+Status: **1.1 live on Google Play**, 1.2 (twists and cosmetics) merged from `engine/minigolf` (concept A, "¿Hoyo en uno?" / "Putt Dash"). What was built differs from this proposal where `engine/minigolf/README.md` and `docs/decisions.md` say (the ball is our own simulation; 18 holes, not 27). A new engine game (Godot, `engine/<game>/`) in the family's
 terms: free, no ads, no purchases, no account, no server. Written 2026-12-02; store facts were read
 from the Google Play listings that day (English listing, US store) unless a line says otherwise.
 
@@ -421,7 +421,7 @@ solution: [[tick, angle, power], ...]                   the reference run a test
   of Summandos; `tools/medals.gd` replays the solutions and proposes medal times.
 - Today's round is `hash("minigolf-daily-%d" % day)` over the hole list, the way
   Summandos' daily level is drawn from the date; its twist comes from a shuffle of each block of
-  eight days, `hash("minigolf-twists-%d" % block)`: four plain days and each twist once (1.2).
+  eight days, `hash("minigolf-twists-%d-%d" % [block, try])`: four plain days and each twist once, the first try that never repeats a twist on consecutive days nor gives more than two twist days in a row (1.2).
 
 ### The link
 

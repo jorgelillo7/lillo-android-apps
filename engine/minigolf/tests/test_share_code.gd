@@ -208,3 +208,74 @@ func test_a_challenge_carries_one_hole_and_never_joins_the_table() -> void:
 	assert_eq(MinigolfProgress.standings(20789, path).size(), 0)
 	DirAccess.remove_absolute(path)
 
+
+## The inflated bytes of `code`.
+func _inflated(code: String) -> PackedByteArray:
+	var text := code.substr(3).replace("-", "+").replace("_", "/")
+	while text.length() % 4 != 0:
+		text += "="
+	return Marshalls.base64_to_raw(text).slice(6).decompress_dynamic(32768, FileAccess.COMPRESSION_DEFLATE)
+
+
+## `b` as a code with a true checksum (and a true size unless `size_said`): only the checks after
+## the checksum can refuse it.
+func _repack(b: PackedByteArray, size_said := -1) -> String:
+	var packed := b.compress(FileAccess.COMPRESSION_DEFLATE)
+	var head := PackedByteArray()
+	head.resize(6)
+	head.encode_u16(0, b.size() if size_said < 0 else size_said)
+	head.encode_u32(2, MinigolfShareCode.checksum(packed))
+	return "PD1" + Marshalls.raw_to_base64(head + packed).replace("+", "-").replace("/", "_").replace("=", "")
+
+
+func test_well_formed_codes_with_a_bad_field_are_refused() -> void:
+	# Version 2, name "Lola": avatar at 14, ball 15, trail 16, flag 17, kind 18, twist 19, count 20,
+	# then the first hole's index 21, ticks 22-23, strokes 24 and ghost sample count 25-26.
+	var good := _inflated(MinigolfShareCode.encode(_run()))
+	assert_false(MinigolfShareCode.decode(_repack(good), AVATARS, BALLS).is_empty(), "repacked untouched, it reads")
+	var cases := {
+		"a byte left over": func(b: PackedByteArray) -> void: b.append(0),
+		"version 0": func(b: PackedByteArray) -> void: b[0] = 0,
+		"version 3": func(b: PackedByteArray) -> void: b[0] = 3,
+		"an empty name": func(b: PackedByteArray) -> void: b[9] = 0,
+		"a name of 49 bytes": func(b: PackedByteArray) -> void: b[9] = 49,
+		"a colour the game lacks": func(b: PackedByteArray) -> void: b[15] = BALLS,
+		"a pattern the game lacks": func(b: PackedByteArray) -> void: b[15] = 16 * MinigolfCosmetics.PATTERNS.size(),
+		"no holes": func(b: PackedByteArray) -> void: b[20] = 0,
+		"four holes": func(b: PackedByteArray) -> void: b[20] = 4,
+		"a hole the game lacks": func(b: PackedByteArray) -> void: b[21] = MinigolfCourses.all_holes().size(),
+		"over ten minutes": func(b: PackedByteArray) -> void: b.encode_u16(22, MinigolfShareCode.MAX_TICKS + 1),
+		"100 strokes": func(b: PackedByteArray) -> void: b[24] = 100,
+		"a ghost of 1,201 samples": func(b: PackedByteArray) -> void: b.encode_u16(25, MinigolfGhost.MAX_SAMPLES + 1),
+	}
+	for name in cases:
+		var b := good.duplicate()
+		cases[name].call(b)
+		assert_eq(MinigolfShareCode.decode(_repack(b), AVATARS, BALLS), {}, name)
+	assert_eq(MinigolfShareCode.decode(_repack(good, good.size() + 1), AVATARS, BALLS), {}, "a size that is not the one said")
+
+
+func test_a_code_cut_anywhere_is_refused_even_with_a_true_checksum() -> void:
+	var good := _inflated(MinigolfShareCode.encode(_run()))
+	for n in range(12, good.size()):
+		assert_eq(MinigolfShareCode.decode(_repack(good.slice(0, n)), AVATARS, BALLS), {}, "cut at %d of %d" % [n, good.size()])
+
+
+func test_full_power_shots_from_every_tee_still_decode() -> void:
+	for twist in [MinigolfTwist.NONE, MinigolfTwist.MIRRORED, MinigolfTwist.ICY]:
+		for base: MinigolfHole in MinigolfCourses.all_holes():
+			var hole := MinigolfTwist.hole(base.id, twist)
+			for a in 8:
+				var sim := MinigolfSim.new(hole, MinigolfTwist.rules(twist))
+				var ghost := MinigolfGhost.new()
+				sim.shoot(a * 45.0, 1.0)
+				for t in 600:
+					if sim.tick % MinigolfGhost.EVERY == 0:
+						ghost.record(sim.position)
+					sim.step()
+					if sim.holed or (t > 5 and sim.ready()):
+						break
+				var code := MinigolfShareCode.encode({"day": 20789, "id": 1, "name": "A", "avatar": 0, "ball": 0, "twist": twist,
+					"holes": [{"hole": hole.id, "ticks": maxi(sim.clock(), 1), "strokes": 1, "ghost": ghost}]})
+				assert_false(MinigolfShareCode.read(code).is_empty(), "%s on %s at %d°" % [hole.id, MinigolfTwist.NAMES[twist], a * 45])
+
