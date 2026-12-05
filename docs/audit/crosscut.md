@@ -51,6 +51,6 @@ Not decided here; each needs the owner's call before any code changes.
 ## Smaller nits
 
 - `SlipperViewModel.kt:36` reads the day directly and `SlipperApp.kt:94` reads it during composition, so a home left open past midnight shows yesterday's run of the day until something recomposes (the run itself uses a fresh seed). Worth low.
-- `apps/tournaments/.../ui/home/HomeScreen.kt:281` hard-codes `playStore("com.jorgelillo.tournaments")` instead of `BuildConfig.APPLICATION_ID`.
+- `apps/tournaments/.../ui/home/HomeScreen.kt:281` hard-codes `playStore("com.jorgelillo.tournaments")` instead of `BuildConfig.APPLICATION_ID`: a renamed package would rate the old one. Nit, worth it (one line): use `BuildConfig.APPLICATION_ID`.
 - Compose core pieces with one app user (`LilloScreenHeader`: christmas-countdown; `LilloSettingRow` and `ConfettiRain`: whos-lying) stay in core; no action.
 - Left as they are, by design: `engine-profile.py` per game (the per-game knob, and SCons reads only flat variables), `export_presets.cfg` and `project.godot` per game (Godot has no includes), and the engine core pieces used by one game (`engine/README.md`: anything a second game would need lives in core from the start).
