@@ -2,7 +2,8 @@
 
 The review's open work for minigolf ("¿Hoyo en uno?" / "Putt Dash"); this file is deleted when phase 2 lands.
 Paths are under `engine/minigolf/` unless given in full. Line numbers refer to master at `ada2a0ef` (1.2 merged,
-not yet released).
+not yet released). Every finding was read from the code and, where it says so, probed headless on the Mac;
+none was run on a phone.
 
 ## Bugs
 
@@ -92,13 +93,13 @@ No blocker. Checked and clean:
     small.
 
   Fix: read `aim` once per drag.
-- **B13, nit, worth low.** Building the same screen twice in one frame logs a script error.
-  - `_set_screen` frees the old card (`view/ui.gd:121-126`) while that card's deferred `fit` is still queued
-    (`:160-167`), so the error reads "Cannot call method 'get_combined_minimum_size' on a null value".
-  - It was seen in the new screen tests until they waited a frame between two `show_table` calls.
-  - No path in the game was found that does this, but the smoke test counts such errors.
-
-  Fix: connect `fit` with a check that `child` is still valid.
+- **B13, nit, owner decision.** The cosmetics' "Medals on n holes" and "A medal on every hole of …" count
+  every finished hole: `stats()` counts `stars > 0` (`game/progress.gd:146-147`), and a finish slower than
+  bronze earns one star (`game/score.gd:33-36`). The hole result shows no medal for such a finish
+  (`view/ui.gd:532`). So the locker can read "Medals on 3 holes (3/3)" after three results that showed no
+  medal. `tests/test_cosmetics.gd` earns its medals at the bronze time, so no test covers a slower finish.
+  Fix: either count medals (`MinigolfScore.medal(...) != NONE`) for the cosmetics, or word the rules as
+  finished holes.
 - **Shared bug from crosscut that matters here:** `LilloSettings.write` overwrites an unreadable
   `settings.cfg`. That one file holds the bests, the official run, both days' tables, the streak and every
   cosmetic.
@@ -136,7 +137,7 @@ From `docs/audit/crosscut.md`, the items that touch minigolf:
 
 - **D1, should-fix (low), worth it before a fourth game.** `play/build.gradle.kts` is one of three near-identical
   engine Play modules. Fix: the `jorgelillo.engine.play` convention plugin.
-- **Engine smoke-test start block, nit, worth it with the next game.** `tools/smoke_test.sh:20-40` and
+- **Engine smoke-test start block, nit, worth it with the next game.** `tools/smoke_test.sh:20-39` and
   `:66-68` (export, boot wait, `wm size`, `px`/`at`, clean install, rotation lock, logcat, launch, Godot-error
   count). Fix: `engine_smoke_start` and `godot_errors` in `scripts/smoke_lib.sh`.
 - **Engine `generate_icon.py`, nit, worth it with the next game.** It differs from summandos's only in
@@ -201,19 +202,24 @@ For phase 2:
 - **S2, nit, worth yes.** "A challenge is sent on a twisted day **THEN** it carries no twist": the test
   builds the code by hand (`tests/test_twist.gd:216-227`), while the game's `_send_challenge`
   (`main.gd:678-679`) is untested. Fix: a static `challenge_run(last_run, profile, day)` and a test.
+- **S9, nit, worth low.** Building the same screen twice in one frame logs a script error: `_set_screen` frees
+  the old card (`view/ui.gd:121-126`) while its deferred `fit` (`:160-167`) is still queued ("Cannot call
+  method 'get_combined_minimum_size' on a null value"). It showed in the new screen tests until they waited a
+  frame between two `show_table` calls; no path in the game was found that does it. A test that builds
+  screens back to back must wait a frame, or `fit` could check that `child` is still valid.
 - **S3, nit, worth yes (one line).** `tests/test_hud.gd:25` never frees its `LilloAudio`, which leaves 4 orphans
   on every run. Fix: `autofree` it, as `tests/test_screens.gd` does.
-- **S4, nit.** Links: the scenario checks only the off-Android path, and "acted on once, again when tapped
+- **S4, nit, worth yes.** Links: the scenario checks only the off-Android path, and "acted on once, again when tapped
   again" (`engine/core/addons/lillo_core/platform/android.gd:28-35`) is checked by hand. The comment at
   `engine/core/tests/test_android.gd:2` says `tools/smoke_test.sh` covers it, but minigolf's smoke test opens
   no link. Fix: an `am start -d https://jorgelillo7.github.io/g/#<code>` step in the smoke test, cold and warm.
-- **S5, nit.** The twisted-holes scenario lists bumpers, movers and props as flipped.
+- **S5, nit, worth low.** The twisted-holes scenario lists bumpers, movers and props as flipped.
   `test_a_mirrored_hole_is_the_same_hole_flipped` checks only cells, wall count, tee and cup. Fix: assert the
   mirrored positions of bumpers, movers and props too.
-- **S6, nit.** Pass and play "ties in turn order" has no assertion (`tests/test_party.gd`).
-- **S7, nit.** No test holds the 24 px floor that DESIGN.md states (B10). Fix: walk every card's labels in
+- **S6, nit, worth low.** Pass and play "ties in turn order" has no assertion (`tests/test_party.gd`).
+- **S7, nit, worth yes with B10.** No test holds the 24 px floor that DESIGN.md states (B10). Fix: walk every card's labels in
   `test_screens.gd`.
-- **S8, with B1.** A run over ten minutes reads back once `encode` clamps.
+- **S8, should-fix with B1, worth yes.** A run over ten minutes reads back once `encode` clamps.
 
 ## Docs left
 
@@ -264,6 +270,17 @@ Already corrected:
 
 **Rightly the game's own:** the hole format, the ball simulation and its solver, the twists, the cosmetics'
 rules, the world, the camera and the race rules.
+
+## Not read in detail
+
+Read in full: `game/` (all but `hole.gd`, `palette.gd`, `demo.gd`, `shot.gd`), `main.gd`, the parts of `view/ui.gd`
+cited above, `view/ball_view.gd`'s ghosts, `sim/ball_sim.gd`'s step, cup and fall, the Android addon and core
+`android.gd`, and the tests of the race spec (`test_share_code`, `test_progress`, `test_twist`, `test_texts`,
+`test_party`, the start of `test_cosmetics`, `test_hud`, the names in `test_sim`). Not read in detail:
+`game/hole.gd` (data parsing and walls), `game/palette.gd` against DESIGN's hex table, `view/world.gd`,
+`view/camera_rig.gd`, most of `view/ui.gd`, and `test_camera`, `test_holes`, `test_shot`, `test_score`,
+`test_palette`, `test_world` beyond their names (check_specs resolves every one). The two layout
+nice-to-haves need a shot.
 
 ## Probes
 

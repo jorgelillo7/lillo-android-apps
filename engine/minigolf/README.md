@@ -31,5 +31,6 @@ view/      the 3D hole built from its data (islets, track, rails, props, sky and
 main.gd    wires them: modes, the clock, input, sharing, the back button
 tools/     solve.gd (finds reference runs and medal times), physics_spike.gd (the measurement
            behind the physics decision), sounds, icon, store graphics, smoke test
-tests/     GUT tests of game/ and sim/, each cited by openspec/specs/minigolf/
+tests/     GUT tests of game/ and sim/ and of view/'s screens, HUD, camera and world, each cited by
+           openspec/specs/minigolf/
 ```

@@ -83,7 +83,7 @@ played against. "Reply" is offered only after a win; after a loss the card shows
 - *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`
 
 #### Scenario: the challenge's end
-- **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** it is not **THEN** it shows the gap, offers no "Reply" and "Again" leads
+- **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** the player is slower **THEN** it shows the gap, offers no "Reply" and "Again" leads
 - *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`
 
 ### Requirement: Links open the game
