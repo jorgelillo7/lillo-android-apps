@@ -271,6 +271,18 @@ class FeaturesTest {
         assertTrue(far - closer > kidSpeed * (1 - C.REMOTE_PACE - 0.93) * 0.8, "far $far vs $closer")
     }
 
+    /** With the remote she runs at `REMOTE_PACE` of his speed instead of `GRANDMA_PACE`: the gap opens that much faster. */
+    @Test
+    fun fromACloserGapTheRemoteOpensItAtHerSlowerPace() {
+        val slow = bare().copy(gap = 12.0)
+        val closer = run(slow, 1.0).gap
+        val far = run(slow.copy(remote = C.REMOTE_TIME), 1.0).gap
+        val kidSpeed = Engine.runSpeed(0.5)
+        assertTrue(C.GRANDMA_PACE > C.REMOTE_PACE)
+        assertTrue(far - closer > kidSpeed * (C.GRANDMA_PACE - C.REMOTE_PACE) * 0.9, "far $far vs $closer")
+        assertTrue(far < C.MAX_GAP + C.REMOTE_EXTRA_GAP, "not capped: the pace is what is measured")
+    }
+
     @Test
     fun whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance() {
         // Same seed and inputs; one run has the remote on from the start, so every throw due in

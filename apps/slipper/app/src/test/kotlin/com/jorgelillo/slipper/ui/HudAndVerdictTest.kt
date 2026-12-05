@@ -2,6 +2,7 @@ package com.jorgelillo.slipper.ui
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -13,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.slipper.R
 import com.jorgelillo.slipper.data.Saved
+import com.jorgelillo.slipper.domain.GameConfig
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.game.Hud
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
@@ -57,6 +59,23 @@ class HudAndVerdictTest {
     @Test
     fun theChallengeBannerIsGoneOnceTheHintIs() {
         assertEquals(false, banner(time = 20.0))
+    }
+
+    /** A timed power-up reads by its name and by the length of its bar, not by colour alone. */
+    @Test
+    fun aTimedPowerUpShowsItsNameAndABarThatDrains() {
+        val half = World(seed = 1, tupper = GameConfig.TUPPER_TIME / 2)
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                Hud(half, target = null, daily = false, sprites = rememberGameSprites())
+            }
+        }
+        val name = ApplicationProvider.getApplicationContext<Application>().getString(R.string.pop_tupper)
+        compose.onNodeWithTag("power_tupper").assertTextEquals(name)
+        val bar = compose.onNodeWithTag("power_bar_tupper").fetchSemanticsNode()
+            .config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(0.5f, bar.current, 0.01f)
+        assertEquals(false, compose.onAllNodes(hasTestTag("power_skates")).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test
