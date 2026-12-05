@@ -7,8 +7,8 @@ win, and a match of several games crowns whoever scored most.
 - **Source:** `apps/whos-lying/domain/` (`Game`, `Settings`, the match scoring),
   `apps/whos-lying/app/` (`GameViewModel`, the home)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`,
-  `ExhaustiveGameTest`), `apps/whos-lying/app/src/test/` (`GameViewModelTest`,
-  `GameFlowTest`, `RoundScreensScreenshotTest`)
+  `ExhaustiveGameTest`, `GameSerializationTest`, `SampleRoundTest`), `apps/whos-lying/app/src/test/`
+  (`GameViewModelTest`, `GameFlowTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
 
 ---
 
@@ -49,8 +49,9 @@ being decided before it is played.
 #### Scenario: settings saved by earlier versions
 - **WHEN** settings written with modes CLASSIC, BLIND, DRIFTER or the chaos switch are read **THEN** they become Mysterious, Original without hint, Mysterious with one journalist and Chaos, and an unknown mode reads as Original
 - **WHEN** new settings are written and read back **THEN** they are the same and use no old name
+- **WHEN** settings in the shape the current app writes (mode, impostors, hint, last guess, journalists, packs, timer, drawing, rounds) are read **THEN** every field keeps its value
 - *Verifies:* `theModesOfEarlierVersionsMapOntoTheNewOnes`, `theNewSettingsReadBackAsWritten`,
-  `theStateTheReleasedAppWritesStillReads`
+  `theStateTheReleasedAppWritesStillReads`, `theSettingsTheCurrentAppWritesStillRead`
 
 ### Requirement: The game ends the moment someone wins
 
@@ -197,9 +198,11 @@ falls below the buttons.
 - **WHEN** a game is won in the app and the home's Continue match is tapped **THEN** the next round's reveal opens with one round played; New match instead opens setup with no scores and no rounds
 - **WHEN** a Chaos game ends in the app **THEN** nobody scores and no round is used
 - **WHEN** each kind of card is shown **THEN** civilians and impostors of Original are told their role, a hint shows as "Your hint", a journalist is told, and a Mysterious card shows only the word
+- **WHEN** a Mysterious impostor's card is shown in place of a civilian's **THEN** it shows the same texts but for the word, and no role or hint line
 - **WHEN** a result is shown on a 10" tablet sideways **THEN** its facts sit in one row and the impostor's name is on screen
 - *Verifies:* `homeWithGroup`, `resultTabletLandscape`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
-  `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`
+  `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`,
+  `aMysteriousImpostorsCardReadsLikeACiviliansCard`
 
 ### Requirement: A first-time host can try a sample round from the home
 
@@ -217,7 +220,41 @@ explains it faster than the rules.
 - **WHEN** a host with no group taps "Try a sample round", reveals the three cards and votes **THEN** the result shows with the badge and no report, Continue goes back to the home, and the saved state still has no players, words, scores or rounds, and no game
 - **WHEN** the home has no group, and when the vote and result of a sample round are shown **THEN** the button and the badge are on screen, upright and sideways
 - *Verifies:* `aSampleRoundIsTheSameOriginalGameOfThreeWithOneHintedImpostor`, `anyVoteInTheSampleRoundEndsIt`,
-  `aSampleRoundPlaysThroughAndSavesNothing`, `sampleRoundVote`, `sampleRoundResultLandscape`
+  `aSampleRoundPlaysThroughAndSavesNothing`, `homeOffersASampleRound`, `homeOffersASampleRoundLandscape`,
+  `sampleRoundVote`, `sampleRoundVoteLandscape`, `sampleRoundResult`, `sampleRoundResultLandscape`
+
+### Requirement: A round in progress survives Android stopping the app
+
+The game in progress SHALL be kept in the ViewModel's saved state, so that when Android stops the
+app in the background mid-round (a call, the camera) the same cards, survivors, last elimination,
+forced vote and pending guess come back, and the round plays on. A game that had already scored
+SHALL NOT score again once brought back. Before the first game nothing SHALL be kept. The game holds
+every secret, so it SHALL never go to disk or backups.
+
+A party does not restart a round because someone took a call.
+
+#### Scenario: brought back
+- **WHEN** a round of five is stopped after a civilian was voted out and time ran out **THEN** it comes back with the same cards, word and survivors, the elimination and the forced vote, and voting out the impostor wins it
+- **WHEN** a finished, scored game comes back and is revealed again **THEN** the round count and the scores do not change
+- **WHEN** the app is stopped before any game **THEN** no game comes back
+- **WHEN** a game waiting for a journalist's guess, or mid-vote, is written and read back **THEN** it is the same game and plays on; every outcome reads back
+- *Verifies:* `aRoundInProgressComesBackAfterAndroidStopsTheApp`, `aFinishedGameBroughtBackIsNotScoredAgain`,
+  `noGameIsKeptBeforeTheFirstOne`, `aJournalistWaitingToGuessComesBackWaiting`,
+  `aGameMidVoteComesBackWithTheSameSurvivors`, `everyOutcomeReadsBack`
+
+### Requirement: A word can be reported from the result
+
+"Report this word" SHALL open the Google Form in the browser, prefilled with the word, the similar
+word (empty when there is none), the pack, the language, the reasons ticked joined by commas, and the
+comment trimmed; the app itself SHALL send nothing over the network. The form's field ids are those
+of the live form (`WordReport`, `apps/whos-lying/OPERATIONS.md`).
+
+A player reports a bad word in two taps; the app keeps its no-network promise.
+
+#### Scenario: the form link
+- **WHEN** a report is made for "Café" with "Té", two reasons and a padded comment **THEN** the link points at the live form with each value in its field and the comment trimmed
+- **WHEN** a report has no similar word and no reasons **THEN** both fields are sent empty
+- *Verifies:* `aReportOpensTheFormPrefilledWithTheWordAndTheReasons`, `aReportWithNoSimilarWordSendsItEmpty`
 
 ### Requirement: Settings are one tap away from the home
 
@@ -229,4 +266,6 @@ report and pack-share sheets.
 #### Scenario: a landscape phone
 - **WHEN** the home is shown on a landscape phone and the top-right icon is tapped **THEN** it is on screen and opens the settings
 - **WHEN** the modes guide is opened **THEN** it opens expanded on Original, and covers Mysterious and Chaos
-- *Verifies:* `theHomeOpensTheSettingsFromTheTopRight`, `theModesSheetOpensFullyOnTheThreeModes`
+- **WHEN** Dark is picked in the settings sheet **THEN** the app's look becomes Dark
+- *Verifies:* `theHomeOpensTheSettingsFromTheTopRight`, `theModesSheetOpensFullyOnTheThreeModes`,
+  `theSettingsOfferTheLook`

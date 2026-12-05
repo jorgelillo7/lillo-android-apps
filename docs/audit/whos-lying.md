@@ -22,10 +22,11 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
   straight over Home, with no Setup in the back stack. Every later step pops back to Setup
   (`popUpTo<Setup>()` at lines 214, 218, 273, 296, 303 and 316), and Navigation ignores a `popUpTo`
   whose destination is not on the stack. So in a match continued from the home: the back stack grows
-  by about five screens per round; back on a result returns to the expose or debate screen of a
-  finished game, not to setup (`backFromAResultIsSetup` covers only the normal path); and at the end
+  by about five screens per round; back on a result goes to the finished game's expose or debate
+  screen, which sends the user straight back to the result, instead of going to setup
+  (`backFromAResultIsSetup` covers only the normal path); and at the end
   of the match the podium's "New match" (`popBackStack<Setup>` at line 327) resets the scores and
-  stays on the podium, which now shows "nobody won". Fix: put Setup under Reveal
+  stays on the podium. Both reproduced (see "Probes" below). Fix: put Setup under Reveal
   (`nav.navigate(Setup); nav.navigate(Reveal)`), with a flow test that plays a continued match to the
   podium and taps New match.
 - **B3 — should-fix, worth yes.** `ui/GameViewModel.kt:155-164` and `:213`: adding or removing a
@@ -35,11 +36,12 @@ Paths are under `apps/whos-lying/app/src/main/kotlin/com/jorgelillo/whoslying/` 
   "Continue match". Lowering the rounds in setup below the rounds already played does the same. Fix:
   during a match never set rounds below `roundsPlayed + 1`, or send the group to the podium first;
   with a ViewModel test.
-- **B4 — nit, worth yes.** `ui/GameViewModel.kt:228-236` passes every vote and guess to `Game`, which
+- **B4 — should-fix, worth yes.** `ui/GameViewModel.kt:228-236` passes every vote and guess to `Game`, which
   throws when it cannot take the move (`Game.kt:112`, `:121`). A second tap on "Confirm vote" or
   "Guess" that lands before the screen leaves calls the ViewModel again; once the first vote ended
-  the game, or the guess was already taken, the app crashes with `IllegalStateException`. The throw
-  is certain; whether the UI delivers the second tap depends on timing (see "Probes" below). Fix:
+  the game, or the guess was already taken, the app crashes with `IllegalStateException`. Reproduced
+  on Robolectric with the clock paused (see "Probes" below); on a phone it needs two taps within a
+  frame or two. Fix:
   ignore a move when `game.isOver` or the guess is not pending, in the ViewModel.
 - **B5 — nit, worth yes (one line).** `ui/screens/PackScreens.kt:91` starts the picker from the stored
   ids without dropping those that are no longer offered. A group that picked only the Christmas pack
@@ -117,6 +119,11 @@ Changed in this PR:
   scenario names the three tests it left out (own id on import, oversized links refused, every
   built-in pack fits); the Christmas scenario names `homeFirstLaunchInDecemberLandscape`.
 - Both `Verified by` headers now list every test class the scenarios name.
+- Docs corrected here: the README now lists the impostor's last guess, seasonal packs, the sample
+  round, the colour wheel, the report and the full settings sheet, and its architecture table names
+  `JsonStore` and the domain's newer parts. In OPERATIONS, the minSdk reason is fixed and the app
+  tests command added. 19 test tags in the code were not documented; they are listed
+  now.
 
 For phase 2:
 
@@ -182,7 +189,11 @@ Hand-written here that a factory should provide:
 
 ## Probes
 
-Run once on Robolectric, not committed:
+Run once on Robolectric (Pixel 7, through the real `MainActivity`), not committed:
 
-- B2: (filled in after the probe run)
-- B4: (filled in after the probe run)
+- B2: one game, rounds set to 2, Home, Continue match, the impostor voted out. Back on that result
+  leaves the result on screen: the finished game's debate or expose screen sends the user straight
+  back to it, so back cannot leave the result. Then See winner, podium, New match: after five
+  seconds the podium is still on screen.
+- B4: with the main clock paused, two clicks on Confirm vote for the only impostor throw
+  `IllegalStateException: Game is not waiting for a vote`.
