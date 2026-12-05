@@ -7,7 +7,7 @@ not yet released).
 ## Bugs
 
 No blocker. Checked and clean:
-- **The share-code decoder** (`game/share_code.gd:68-151`). It checks every field after the checksum. The new
+- **The share-code decoder** (`game/share_code.gd:72-149`). It checks every field after the checksum. The new
   tests pin each check, and a cut at any byte, with a checksum recomputed to pass, is refused.
 - **Ghost bounds.** 3,456 full-power flights were played: from each tee and three cells of every hole, 16
   directions, plain, mirrored and icy. Every ghost stays inside the 20 m margin.
@@ -21,8 +21,8 @@ No blocker. Checked and clean:
 - **Unlock counts never fall:** `tidy()` erases only `table_` and `daily_` keys.
 
 - **B1, should-fix, worth yes.** `main.gd:591-593` keeps the official code without reading it back. `encode`
-  clamps a hole's ticks to 65535 and strokes to 255 (`game/share_code.gd:47-49`), but `decode` refuses more
-  than ten minutes or 99 strokes (`:122-123`). The clock keeps running while the player is idle on a hole,
+  clamps a hole's ticks to 65535 and strokes to 255 (`game/share_code.gd:48-49`), but `decode` refuses more
+  than ten minutes or 99 strokes (`:135`). The clock keeps running while the player is idle on a hole,
   and Godot keeps the screen on. So a daily hole left for ten minutes gives an official code the game
   cannot read (the probe's `read()` returned `{}`). After that:
   - "Send to the group" does nothing (`main.gd:644-646`).
@@ -57,18 +57,18 @@ No blocker. Checked and clean:
 - **B5, nit, worth low.** Only the first item unlocked gets a card (`main.gd:788`). The others only light the
   dot. One hole can cross two goals, for example the 12th medal (dots) and the 9th gold (comet). Fix: queue
   the cards.
-- **B6, nit, worth low.** `decode` accepts a challenge that carries a twist (`game/share_code.gd:119-124`). Its
-  ghost is checked on the twisted hole (`:136`), but the challenge is played on the plain hole (`main.gd:244`,
+- **B6, nit, worth low.** `decode` accepts a challenge that carries a twist (`game/share_code.gd:118-120`). Its
+  ghost is checked on the twisted hole (`:131`), but the challenge is played on the plain hole (`main.gd:244`,
   `:721`). A mirrored challenge was accepted in the probe. Only a hand-made code does this. Fix: refuse
   `kind == KIND_CHALLENGE and twist != NONE`.
-- **B7, nit, worth low.** A ghost of 0 samples decodes (`game/ghost.gd:63-82`; probe). It is drawn at the
-  world origin for two seconds (`view/ball_view.gd:405-406` with `game/ghost.gd:23-24`). The game always
+- **B7, nit, worth low.** A ghost of 0 samples decodes (`game/ghost.gd:62-85`; probe). It is drawn at the
+  world origin for two seconds (`view/ball_view.gd:406-407` with `game/ghost.gd:22-25`). The game always
   records at least one sample, so only a hand-made code has none. Fix: refuse `count == 0`.
-- **B8, nit, worth yes.** `clean_name` (`game/share_code.gd:172-179`) keeps U+202E (right-to-left override),
+- **B8, nit, worth yes.** `clean_name` (`game/share_code.gd:176-184`) keeps U+202E (right-to-left override),
   U+200B and C1 controls such as U+0085 (probe). A friend's name can therefore reverse the text after it on
   the table row and over the ghost. Fix: also drop U+0080-U+009F, U+200B-U+200F, U+202A-U+202E, U+2066-U+2069
   and U+FEFF.
-- **B9, nit, worth low.** A ghost keeps at most 1,200 samples, which is two minutes (`game/ghost.gd:13-19`).
+- **B9, nit, worth low.** A ghost keeps at most 1,200 samples, which is two minutes (`game/ghost.gd:11-19`).
   On a longer hole the friend's ghost stops part-way, then disappears, and the sample at the cup
   (`main.gd:457`) is dropped. Fix: thin the samples when the limit is reached, or accept it and say so in
   the race spec.
@@ -119,11 +119,11 @@ No blocker. Checked and clean:
   - How to play's body at 22 px comes from the core `LilloInfoCard`, shared with summandos (B10).
 - **Not re-checked (needs a shot):**
   - In the locker held sideways, the hint line touches "Back". The column's separation is 8
-    (`view/ui.gd:875`, `:909-910`).
+    (`view/ui.gd:874`, `:908-909`).
   - The small-cup card's tag nearly fills its chip upright.
 - **Done or not reproducible:**
   - The locker row in Settings carries the dot (`view/ui.gd:1132-1133`).
-  - The menu's "7.8 s" decimal point: every time is formatted with `texts.language` (`view/ui.gd:224`, and
+  - The menu's "7.8 s" decimal point: every time is formatted with `texts.language` (`view/ui.gd:226`, and
     every other `MinigolfScore.time` call). Not reproducible from the code. Close it unless a Spanish shot
     shows it again.
   - The 1.1 refusal: the Play notes tell the group to update.
@@ -167,7 +167,7 @@ Not in crosscut (all nit):
 - **What minigolf has that core should take when a second game shares results by link.** `PENDING.md` already
   names the first two.
   - The code envelope: prefix, inflated size, FNV-1a, deflate and URL-safe base64, plus `find_codes` and
-    `clean_name`, in `game/share_code.gd:39-58`, `:82-93`, `:162-215`. Target: `LilloShareCode`.
+    `clean_name`, in `game/share_code.gd:30-56`, `:73-87`, `:161-215`. Target: `LilloShareCode`.
   - The App Link export plugin, `addons/minigolf_android/android_export.gd`, with the scheme and hosts as
     parameters.
   - `MinigolfGhost`, a delta-coded path.
