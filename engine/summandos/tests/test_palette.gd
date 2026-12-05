@@ -44,6 +44,24 @@ func test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger() -> void:
 			assert_eq(SummandosLevel.generate(mode, number).boss, look, "the level carries its boss")
 
 
+## The endless run's bosses grow up to the ninth's size (level 45) and stay there, and none of the
+## first 36 (to level 180) repeats another's model and colour.
+func test_endless_bosses_grow_to_a_cap_and_do_not_repeat_for_36_bosses() -> void:
+	var seen := {}
+	var last_height := 0.0
+	for number in range(5, 185, 5):
+		var look := SummandosLevel.boss_look(SummandosLevel.Mode.ADULT, number, true)
+		var key := "%s/%d" % [look.model, look.colour]
+		assert_false(seen.has(key), "endless level %d repeats %s" % [number, key])
+		seen[key] = true
+		if number <= 45:
+			assert_gt(look.height, last_height, "endless level %d is bigger" % number)
+		else:
+			assert_eq(look.height, last_height, "endless level %d keeps the cap" % number)
+		last_height = look.height
+	assert_eq(last_height, 9.0)
+
+
 ## The skeletons are painted ENEMY_BRIGHTNESS times the enemy colour and the squad up to
 ## 1 + squad_glow times its colour, its hoods up to 1 + TOP_LIGHT times more and its bodies
 ## SQUAD_BODY_SHADE darker: those painted colours stay apart for everyone too.

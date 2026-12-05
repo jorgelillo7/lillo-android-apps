@@ -98,6 +98,16 @@ func test_progress_keeps_the_best_stars_and_opens_the_next_level() -> void:
 	assert_false(SummandosProgress.unlocked(mode, 3, PATH))
 
 
+## A lost run records no stars, so the next level stays shut, and a later win opens it.
+func test_a_lost_level_does_not_open_the_next() -> void:
+	var mode := SummandosLevel.Mode.EASY
+	SummandosProgress.record(mode, 1, 0, PATH)
+	assert_eq(SummandosProgress.stars(mode, 1, PATH), 0)
+	assert_false(SummandosProgress.unlocked(mode, 2, PATH), "a loss opens nothing")
+	SummandosProgress.record(mode, 1, 1, PATH)
+	assert_true(SummandosProgress.unlocked(mode, 2, PATH))
+
+
 func _label(pick: Dictionary) -> String:
 	return pick.gate.label() if pick.has("gate") else "weapon %s" % pick.weapon
 
