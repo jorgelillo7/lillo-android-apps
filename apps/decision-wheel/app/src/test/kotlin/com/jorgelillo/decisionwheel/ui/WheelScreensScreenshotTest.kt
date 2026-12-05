@@ -105,7 +105,7 @@ class WheelScreensScreenshotTest {
         compose.onNodeWithTag("hero_last").assertDoesNotExist()
     }
 
-    /** A short screen never shows the card, even with room to spare: the last result is a line. */
+    /** A phone turned sideways shows the last result as a line under the title, not as the card. */
     @Test
     @Config(qualifiers = "+land")
     fun theLastResultNeverShowsOnShortScreens() {

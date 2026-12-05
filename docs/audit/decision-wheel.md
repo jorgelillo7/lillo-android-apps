@@ -6,7 +6,7 @@ Each entry: where, the failing scenario, severity (blocker / should-fix / nit), 
 
 ## Bugs
 
-No blocker. The result card and the pointer can disagree in three ways (B1 to B3); the rest are
+No blocker. The result card and the pointer can disagree in four ways (B1 to B3, B10); the rest are
 small.
 
 - **B1** `app/.../ui/wheel/WheelScreen.kt:247-265`. A spin lands on "Pizza" and the result card
@@ -28,11 +28,17 @@ small.
   change).
 - **B4** `app/.../ui/edit/EditScreen.kt:86`. If the user types an option into "Add option" and
   taps Save without pressing Add or Done, that option is silently dropped: Save uses `options`
-  only, and `draft` is discarded. With one option plus the draft, Save stays disabled with no hint
-  why. should-fix; worth yes. Fix: include a non-blank `draft` in `cleanOptions` (and in `valid`).
+  only, and `draft` is discarded. With one option plus the draft, Save stays disabled while "Add at
+  least two options" shows, though a second option is typed. should-fix; worth yes. Fix: include a non-blank `draft` in `cleanOptions` (and in `valid`).
+- **B10** `app/.../ui/wheel/WheelScreen.kt:223, 389-397`. With avoid-repeats on (the default) and a
+  result showing, History, then Clear, empties the wheel's history: the recent penalties go, the
+  slices resize under the fixed pointer, and the card keeps the old winner. History is also enabled
+  mid-spin; a clear then redraws the slices while the running spin still lands on the ones it
+  started with. should-fix; worth yes. Fix: one rule for B2, B3 and B10: clear `winner` whenever
+  `segments` change outside a spin, and disable History while spinning.
 - **B5** `app/.../sound/TickPlayer.kt:22-25` with `DecisionWheelApplication.kt:11` and
   `ui/DecisionWheelApp.kt:93`. `TickPlayer` is created lazily on the first tick of the first spin.
-  That first tick writes `tick.wav` on the main thread mid-animation, then calls `play()` before
+  That first tick writes `tick.wav` on the main thread mid-animation when the cache has no copy, then calls `play()` before
   SoundPool's asynchronous `load()` has finished, so the first ticks of each process's first spin
   are silent. nit; worth low. Fix: touch `tickPlayer` when the wheel screen opens (or in
   `onCreate` off the main thread), or wait for `setOnLoadCompleteListener`.
@@ -53,24 +59,24 @@ small.
 
 ## Reuse and moves
 
-From `duplicates.md` and the reviewer's verdicts in `crosscut-review.md`:
+From `docs/audit/crosscut.md` (items D11 to D24):
 
-- **DUP-D11** about strings `app/src/main/res/values/strings.xml:55,57,58` (+es) and
+- **D11** about strings `app/src/main/res/values/strings.xml:55,57,58` (+es) and
   `ui/about/AboutSheet.kt:22-28` rebuilding `AboutTexts`. should-fix low; worth yes, with every app.
   Fix: core `lillo_about_*` defaults in `AboutTexts`.
-- **DUP-D12** `edit_cancel` and `action_back` (`strings.xml:20,50`, +es) duplicate core
+- **D12** `edit_cancel` and `action_back` (`strings.xml:20,50`, +es) duplicate core
   `lillo_cancel`/`lillo_back`. nit; worth yes. Fix: use `CoreR.string.*` and delete the app's.
-- **DUP-D13** `WheelFlowTest.kt:36-39` `tap(tag)`. nit; worth yes with the core test helper.
-- **DUP-D14** `WheelScreensScreenshotTest.kt:50-53` `shot(name, dark)`. nit; worth yes with core
+- **D13** `WheelFlowTest.kt:36-39` `tap(tag)`. nit; worth yes with the core test helper.
+- **D14** `WheelScreensScreenshotTest.kt:50-53` `shot(name, dark)`. nit; worth yes with core
   `captureLightDark`.
-- **DUP-D15** `@Config(sdk = [36])` in `WheelFlowTest`, `WheelRotationTest`,
+- **D15** `@Config(sdk = [36])` in `WheelFlowTest`, `WheelRotationTest`,
   `WheelScreensScreenshotTest`. nit; worth yes with the convention plugin.
-- **DUP-D20** `sound/TickPlayer.kt:12-20` SoundPool builder (same as slipper). Not releasing it is
+- **D20** `sound/TickPlayer.kt:12-20` SoundPool builder (same as slipper). Not releasing it is
   not a defect (Application-scoped). nit; worth no.
-- **DUP-D23** `app/build.gradle.kts`: the common dependency block; also `:32`
+- **D23** `app/build.gradle.kts`: the common dependency block; also `:32`
   `androidx.dataStore.preferences` is declared although the app never touches DataStore directly
   (`core/platform` exposes it as `api`). nit; worth yes for that one line.
-- **DUP-D24** `tools/generate_icon.py:47-56` `main()`. nit; worth no.
+- **D24** `tools/generate_icon.py:47-56` `main()`. nit; worth no.
 
 Missed by the cross-cutting audit:
 
@@ -101,8 +107,10 @@ Corrected in this PR (`openspec/specs/decision-wheel/wheel/spec.md`):
   `JsonStore` (`theStateTheReleasedAppWritesStillReads`), and the home with decisions in both looks
   (`homePortrait`, `homePortraitLight`).
 - New tests that pin behaviour the spec already states: `shortcutsStopAtThree` (the "up to 3" cap;
-  the old test had exactly three candidates), `theLastResultNeverShowsOnShortScreens` (the "never on
-  short screens" clause had only a landscape image) and `theMostPickedOptionIsALineUnderTheTitle`
+  the old test had exactly three candidates), `theLastResultNeverShowsOnShortScreens` (the landscape
+  home shows the line, not the card; the room rule alone already hides the card there, so the
+  `!short` term in `HomeScreen.kt:110` is not pinned on its own, and no short screen with a wheel
+  leaves the 240dp it needs) and `theMostPickedOptionIsALineUnderTheTitle`
   (the most-picked line, stated in DESIGN.md and now in the spec).
 
 For phase 2:
@@ -117,7 +125,9 @@ For phase 2:
   distinct trimmed options, a duplicate is not added, deleting asks first), a launcher shortcut
   opening its wheel (and one to a deleted wheel staying on the home), the sound and avoid-repeats
   toggles in the overflow menu, vetoing from the chips and "Reset vetoes", the history sheet and
-  its clear button, the "needs two options" state on the wheel. should-fix; worth yes for editing
+  its clear button, the "needs two options" state on the wheel. Turning the wheel by hand never
+  ticks (only a spin's animation does), and the per-frame tick and its ~40/s throttle
+  (`WheelScreen.kt:173-179`) have no test. nit; worth low. should-fix; worth yes for editing
   and the shortcut intent (B4 changes editing, so specify it together with that fix).
 - **S4** Each Robolectric test that opens `MainActivity` must be alone in its class because the
   DataStore file can only be opened once per process (`WheelFlowTest.kt:27`,
@@ -160,4 +170,4 @@ Hand-written that a factory should provide:
 - **F3** One flow test per class because of DataStore (S4): a core test rule that gives each test
   its own store, or closes it, would let an app keep its journeys in one class. nit; worth low.
 - **F4** Spin, Let's go, top bars and the delete dialog are hand-built (R1, R2); the About strings
-  are copied (DUP-D11). A new app from `new-android-app` gets the same copies.
+  are copied (D11). A new app from `new-android-app` gets the same copies.

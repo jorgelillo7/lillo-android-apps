@@ -59,7 +59,7 @@ aid; the cap and the window stop an old result from haunting an option forever.
 
 Neighbouring slices, including the last and the first, SHALL never share a colour, cycling
 a palette (`colorSlots` requires at least three colours). The number of boundaries crossed
-between two rotations SHALL drive the click: while the wheel turns, a frame that crosses at least
+between two rotations SHALL drive the click: during a spin, a frame that crosses at least
 one boundary SHALL tick (a haptic tick, and the sound when sound is on), at most about 40 times a
 second. The click sound SHALL be a short WAV.
 
@@ -125,7 +125,7 @@ accepted more than once, the most picked option and its count SHALL be a line un
 - **WHEN** the home has two wheels and decisions, or none, in either look **THEN** the card shows the last result, or the first-spin invitation
 - **WHEN** ten wheels fill the screen **THEN** no card shows and the last decision is a line under the title; at twice the font size the card shows only where it fits
 - **WHEN** the card shows **THEN** no line under the title repeats it
-- **WHEN** the home is shown on a short (landscape) screen with room to spare **THEN** no card shows and the last decision is a line under the title
+- **WHEN** the home is shown on a phone turned sideways **THEN** no card shows and the last decision is a line under the title
 - **WHEN** one option was accepted twice **THEN** a line under the title names it as the most picked, with its count
 - **WHEN** a result was just accepted and the user goes back home and taps "Spin again" **THEN** that wheel opens
 - *Verifies:* `theHomeOffersTheLastResultElseAFirstSpinOnTheFavourite`, `homePortrait`,
