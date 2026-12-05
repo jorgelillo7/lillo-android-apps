@@ -1,4 +1,4 @@
-"""Generates the launcher and store icons of Busy around the stadium? from the drawn icon art (tools/art/icon.png,
+"""Generates the launcher and store icons of Busy day? Metropolitano from the drawn icon art (tools/art/icon.png,
 made by tools/art/illustrations.py): a ringing amber bell with a stadium floodlight behind it, on
 the house's dark-blue gradient: something on at the stadium, told in time. No club colours or crest.
 

@@ -7,7 +7,7 @@ Metropolitano stadium (and today, on an event day), and what the next busy days 
   `apps/stadium-events/app/` (`JaleoViewModel`, the texts)
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
   `apps/stadium-events/app/src/test/` (`JaleoTextsTest`, `JaleoViewModelTest`,
-  `JaleoFlowTest`)
+  `JaleoFlowTest`, `JaleoThemeTest`, `JaleoScreenshotTest`)
 
 ---
 
@@ -46,7 +46,8 @@ Tapping the morning's "Hoy hay jaleo" reminder used to land on tomorrow's answer
 
 #### Scenario: the event day
 - **WHEN** the date is an event day **THEN** today's answer is that event, the widget answers today, and tomorrow is answered as usual; **WHEN** today is calm **THEN** only tomorrow is answered and the widget answers tomorrow
-- *Verifies:* `JaleoTest.todayAndTomorrowAreAnsweredByTheSameRule`, `JaleoTest.theWidgetAnswersTodayWhileTodayIsBusyElseTomorrow`, `JaleoViewModelTest.theEventDayAnswersTodayToo`, `JaleoViewModelTest.aCalmTodayIsNotAnswered`
+- *Verifies:* `JaleoTest.todayAndTomorrowAreAnsweredByTheSameRule`, `JaleoTest.theWidgetAnswersTodayWhileTodayIsBusyElseTomorrow`, `JaleoViewModelTest.theEventDayAnswersTodayToo`, `JaleoViewModelTest.aCalmTodayIsNotAnswered`,
+  `JaleoScreenshotTest.busyToday`, `JaleoScreenshotTest.busyTodayLandscape`
 
 ### Requirement: The next busy days are few and skip tomorrow and the past
 
@@ -75,14 +76,43 @@ and "el 24 nov a las 8:05" later.
 - **WHEN** a four-day tour is listed **THEN** it reads "Concierto · Karol G · 4 días"
 - **WHEN** the last check was at 08:05 on the 24th **THEN** it reads "Revisado hoy a las 8:05" that day and "Revisado el 24 nov a las 8:05" the next
 - **WHEN** Spain play England on Sunday 15 at 20:45 **THEN** the evening's title is "Mañana, domingo 15, hay jaleo en el Metropolitano", the morning's "Hoy hay jaleo en el Metropolitano", the text "Partido · 20:45 · España – Inglaterra (Nations League). Más gente y tráfico desde las 18:45 aprox. por Canillejas, Las Rosas, Coslada y la M-40." and the label "Hoy, domingo 15"
+- **WHEN** a match has no start time and no competition **THEN** it reads "Partido", the title alone, and the notification says "Más gente y tráfico de lo normal por la zona del estadio."
 - *Verifies:* `theReminderSaysWhatWhenAndFromWhen`, `anUnfixedMatchShowsBothDays`,
-  `aTourCountsItsNights`, `checkedTodayOrOnADay`, `theEveningTitleNamesTheDayAndTheMorningOneSaysToday`
+  `aTourCountsItsNights`, `checkedTodayOrOnADay`, `theEveningTitleNamesTheDayAndTheMorningOneSaysToday`,
+  `aMatchWithNoTimeAndNoCompetitionReadsCleanly`
 
 ### Requirement: The first open answers tomorrow
+
+The first open SHALL download the events and show tomorrow's answer and the next busy days with
+nothing to set up, and the About sheet SHALL open from the screen and close back to it.
 
 #### Scenario: the first open
 - **WHEN** the app is opened for the first time **THEN** it shows the busy answer, the Viking match, the Betis match and the Champions League final rows, stores the fetch time, and the about screen opens and closes back to the answer
 - *Verifies:* `firstOpenAnswersTomorrowAndShowsWhatsNext`
+
+### Requirement: The answers follow the date
+
+Back in the app on a new day, today's and tomorrow's answers SHALL move on to the new date.
+
+
+#### Scenario: a new day
+- **WHEN** the app was left on the day before the match and the user comes back on the match day **THEN** today answers the match and tomorrow is calm
+- *Verifies:* `JaleoViewModelTest.backInTheAppOnANewDayTheAnswersMoveOn`
+
+### Requirement: The widget is offered until one is placed
+
+While no widget of the app is on the home screen, the screen SHALL offer it: with a button when the
+launcher accepts requests, always with the way to add it by hand. A request the launcher drops SHALL
+keep the offer, and a widget added by hand SHALL be noticed at the next check, which runs on every return to the app.
+
+#### Scenario: the widget offer
+- **WHEN** the launcher refuses requests **THEN** no request is made and the way by hand stays; **WHEN** it accepts and places the widget **THEN** the offer goes; **WHEN** it drops the request **THEN** the offer stays; **WHEN** the widget is added by hand **THEN** the next check sees it
+- *Verifies:* `JaleoViewModelTest.aLauncherThatRefusesRequestsStillGetsTheWidgetOfferedByHand`,
+  `JaleoViewModelTest.aLauncherThatAcceptsIsAskedAndTheOfferGoesOnceTheWidgetIsPlaced`,
+  `JaleoViewModelTest.aRequestTheLauncherDropsSilentlyKeepsTheOffer`,
+  `JaleoViewModelTest.aWidgetAddedByHandIsNoticedOnReturningToTheApp`,
+  `JaleoScreenshotTest.widgetOffered`, `JaleoScreenshotTest.widgetOfferedLandscape`,
+  `JaleoScreenshotTest.widgetByHand`, `JaleoScreenshotTest.widgetByHandLandscape`
 
 ### Requirement: The look follows the phone unless the user picks one
 

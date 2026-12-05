@@ -8,7 +8,7 @@ day, or that morning when the evening's did not arrive.
   `apps/stadium-events/app/` (`JaleoViewModel`, `evening/`); the feed itself is built daily by the
   `jorgelillo7.github.io` repository
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
-  `apps/stadium-events/app/src/test/` (`JaleoViewModelTest`, `EveningSchedulerTest`,
+  `apps/stadium-events/app/src/test/` (`JaleoViewModelTest`, `FeedRepositoryTest`, `JaleoTextsTest`, `EveningSchedulerTest`,
   `EveningChainTest`, `EveningWorkerBusyTest`, `MorningWorkerTest`, `NoPermissionWorkerTest`,
   `EveningWorkerCalmTest`, `StoredStateTest`)
 
@@ -18,18 +18,27 @@ day, or that morning when the evening's did not arrive.
 
 The feed SHALL ignore unknown fields (at the top level and on events), map an unknown
 `kind` to `OTHER` and an unknown `level` to `BUSY`, and read dates, so a feed written for a
-newer app does not break an older one.
+newer app does not break an older one. The file is downloaded, so it SHALL be refused over 256 K characters,
+and its lists and texts SHALL be cut to what the screen, the widget and the notification show (at
+most 200 events, 7 days each).
 
 #### Scenario: reading
 - **WHEN** a feed has a future field, an unknown event field, kind "festival" and level "huge" **THEN** it parses, the kind is OTHER, the level BUSY and the date is read
-- *Verifies:* `theFeedIgnoresUnknownFieldsAndValues`
+- **WHEN** an excerpt of the file the site publishes is read **THEN** the kinds, levels and days come through, tomorrow's match is busy from two hours before, the unfixed match is a maybe and a tour's night off is calm
+- *Verifies:* `theFeedIgnoresUnknownFieldsAndValues`, `theFeedTheSitePublishesReadsAsItIs`
+
+#### Scenario: bounds
+- **WHEN** a file is longer than 256 K characters **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** only the limit is kept
+- *Verifies:* `aFeedLargerThanAnyRealOneIsRefused`, `everyListAndTextIsCutToWhatTheAppShows`,
+  `aFeedWithMoreEventsThanTheAppShowsKeepsTheFirstOnes`
 
 ### Requirement: A failed download keeps the last copy; a recent copy is not downloaded again
 
 The first open SHALL download the events, answer tomorrow, list the upcoming events and
 store the fetch time. A failed download SHALL keep the saved copy and its fetch time and
 mark the state offline. Opening SHALL download again only a copy older than three hours
-(`STALE_MILLIS`); an explicit refresh SHALL always download.
+(`STALE_MILLIS`); an explicit refresh SHALL always download. A download cancelled because the
+screen or the job went away SHALL stop the caller, not read as offline.
 
 #### Scenario: downloading
 - **WHEN** the app opens with nothing saved **THEN** it answers busy with the Viking match, lists Betis, the Champions League final and Karol G, and stores the fetch time
@@ -39,6 +48,11 @@ mark the state offline. Opening SHALL download again only a copy older than thre
 - *Verifies:* `firstOpenDownloadsTheEventsAndAnswersTomorrow`,
   `aFailedDownloadKeepsTheLastCopyAndSaysSo`, `aRecentCopyIsNotDownloadedAgain`,
   `aCopyOverThreeHoursOldIsDownloadedAgain`
+
+#### Scenario: a failed or cancelled download
+- **WHEN** the download throws **THEN** the refresh reports false; **WHEN** it is cancelled **THEN** the cancellation reaches the caller
+- *Verifies:* `FeedRepositoryTest.aFailedDownloadReportsFalse`,
+  `FeedRepositoryTest.aCancelledDownloadStopsTheCallerInsteadOfReadingAsOffline`
 
 ### Requirement: The notifications question is asked once
 
@@ -112,5 +126,6 @@ The state a released version wrote (the feed, the fetch time, the permission que
 keep reading, with no day reminded yet, and the day reminded SHALL be stored as an ISO date.
 
 #### Scenario: stored state
-- **WHEN** 1.1's state is read **THEN** it decodes unchanged; **WHEN** a reminded day is stored **THEN** it reads back as that date
-- *Verifies:* `StoredStateTest.theStateTheReleasedAppWritesStillReads`, `StoredStateTest.theDayLastRemindedIsStoredAsADate`
+- **WHEN** 1.1's state is read **THEN** it decodes unchanged; **WHEN** today's state, every field by name, is read **THEN** it decodes unchanged; **WHEN** a reminded day is written **THEN** it is an ISO date, and it reads back as that date
+- *Verifies:* `StoredStateTest.theStateTheReleasedAppWritesStillReads`, `StoredStateTest.theStateTheCurrentAppWritesStillReads`,
+  `StoredStateTest.theDayLastRemindedIsWrittenAsAnIsoDate`, `StoredStateTest.theDayLastRemindedIsStoredAsADate`
