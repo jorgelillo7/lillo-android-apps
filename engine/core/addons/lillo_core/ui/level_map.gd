@@ -131,7 +131,7 @@ func _tile(number: int, side: float) -> Control:
 	face.border_width_top = 5
 	button.add_theme_stylebox_override("normal", face)
 	if not open_level:
-		button.add_child(_padlock())
+		button.add_child(LilloUnlockRow.padlock())
 	tile.add_child(button)
 	if tile_dressing.is_valid():
 		tile_dressing.call(number, button, side)
@@ -147,20 +147,6 @@ func _tile(number: int, side: float) -> Control:
 	tab.add_child(LilloStars.new(stars_of.call(number), side * 0.11, colours.star))
 	tile.add_child(tab)
 	return tile
-
-
-func _padlock() -> Control:
-	var lock := Control.new()
-	lock.set_anchors_preset(Control.PRESET_FULL_RECT)
-	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lock.draw.connect(func() -> void:
-		var k := lock.size.x / 96.0
-		var c := lock.size * 0.5 + Vector2(0, 6) * k
-		var colour := Color(1, 1, 1, 0.85)
-		lock.draw_arc(c + Vector2(0, -12) * k, 10.0 * k, PI, TAU, 16, colour, 5.0 * k, true)
-		lock.draw_rect(Rect2(c + Vector2(-16, -12) * k, Vector2(32, 26) * k), colour)
-		lock.draw_circle(c, 3.5 * k, Color(0.35, 0.35, 0.4)))
-	return lock
 
 
 func _on_input(event: InputEvent) -> void:
