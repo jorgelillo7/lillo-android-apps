@@ -30,7 +30,7 @@ components:
   champion-banner: "Gold fill, ink text, the trophy picture"
   art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative"
   bracket-rounds: "a phone upright: a tab per round (opening on the one being played) over full-width cards, 16sp names, winner in the gold text tone"
-  bracket-fit: "landscape and tablets: the two-sided bracket fitted, zoom -/Fit/+; Faint lines, Gold for the winners' path"
+  bracket-fit: "landscape and tablets: the two-sided bracket fitted, pinch to zoom, -/Fit/+ buttons where the screen is not short (tablets); Faint lines, Gold for the winners' path"
   export: "the shared bracket image always uses the night colours (ArenaNight)"
 ---
 

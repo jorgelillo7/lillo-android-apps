@@ -57,8 +57,9 @@ for locale in $CAPTURE_LOCALES; do
   swipe_in matches 150 900
   shot "$locale" 01-champion
   look dark; shot "$locale" 01b-night; look light   # the same screen in the night look
-  # Phones: zoom in twice (semifinals, final and part of the quarters fill the width), centre on
-  # the final. Tablets show the whole bracket at full size: no zoom buttons, nothing to do.
+  # A phone upright shows the bracket one round at a time (no zoom buttons). Where the fitted
+  # bracket shows zoom buttons, zoom in twice and centre on the final; a tablet that fits it at
+  # full size shows none.
   tap tab_bracket 2
   if on_screen zoom_in; then
     tap zoom_in 1; tap zoom_in 1

@@ -3,11 +3,12 @@
 Casual knockout tournaments for any number of players: a seeded bracket with byes, the
 best-of series per match, a two-sided layout, and the champion's path.
 
-- **Source:** `apps/tournaments/domain/` (`Bracket`, `BracketLayout`, `Model`),
-  `apps/tournaments/app/` (`TournamentsViewModel`)
+- **Source:** `apps/tournaments/domain/` (`Bracket`, `BracketLayout`, `Model`, `Tournaments`),
+  `apps/tournaments/app/` (`TournamentsViewModel`, `ui/setup/`, `ui/tournament/`)
 - **Verified by:** `apps/tournaments/domain/src/test/` (`BracketTest`,
   `LayoutStatsLibraryTest`), `apps/tournaments/app/src/test/`
-  (`TournamentFlowTest`, `TournamentsViewModelTest`)
+  (`TournamentFlowTest`, `ResultSheetTest`, `TournamentScreensScreenshotTest`,
+  `NewTournamentScreenTest`)
 
 ---
 
@@ -76,9 +77,39 @@ keep the whole two-sided bracket, fitted, with zoom.
 - **WHEN** an eight-player knockout with two results is shown on a phone upright, in both looks **THEN** it opens on the quarterfinals, one card per match
 - **WHEN** the same knockout is shown in landscape **THEN** the whole bracket shows, fitted
 - *Verifies:* `theRoundToShowIsTheOneBeingPlayed`, `bracketRoundByRound`, `bracketRoundByRoundLight`,
-  `bracketFittedInLandscape`
+  `bracketFittedInLandscape`, `aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed`,
+  `landscapeShowsTheWholeBracketFitted`
+
+### Requirement: Tablets in landscape show the matches beside the bracket
+
+A wide window (a tablet in landscape) SHALL show the match list in a pane of its own with the
+bracket or the standings beside it; a tablet held upright SHALL use the phone layout, one tab at
+a time.
+
+#### Scenario: two panes
+- **WHEN** a played eight-player knockout is shown on a tablet in landscape **THEN** the matches and the bracket show side by side
+- **WHEN** it is shown on a tablet held upright **THEN** the phone layout shows, with its tabs
+- *Verifies:* `tournamentTablet`, `tournamentTabletUpright`
+
+### Requirement: Setting up a tournament
+
+A new tournament SHALL take its players from a typed or pasted list split at commas, semicolons
+and line breaks, SHALL refuse a name already in (ignoring case and surrounding spaces) with a
+message, and SHALL store its name, game and player names trimmed. A Swiss SHALL play between 1
+and n − 1 rounds (n for an odd field), and a top cut SHALL be dropped unless it is smaller than the
+field.
+
+#### Scenario: players and settings
+- **WHEN** "Ann, Bob;Cat, ann" is added and Start is tapped **THEN** Ann, Bob and Cat are in, "ann" is refused with a message, and the tournament has those three players
+- **WHEN** a tournament is created with spaces around its name, game and player names **THEN** they are stored trimmed
+- **WHEN** a four-player Swiss asks for 10 rounds and a top 4, and a five-player one for 10 rounds and a top 2 **THEN** the first gets 3 rounds and no cut, the second 5 rounds and its top 2
+- *Verifies:* `aPastedListAddsEveryoneOnceAndStartCreatesTheTournament`,
+  `aNewTournamentTrimsItsTextsAndFitsItsSwissSettings`
 
 ### Requirement: A knockout can be played from creation to champion
+
+Through the real app, a user SHALL be able to create a knockout, record every match from the
+matches tab and see the champion, with the tournament stored on the phone.
 
 #### Scenario: the flow
 - **WHEN** a user creates "Smoke cup" with Ann, Bob, Cat and Dan, starts it and records the three matches in the matches tab **THEN** the champion is shown and one tournament named "Smoke cup" is stored

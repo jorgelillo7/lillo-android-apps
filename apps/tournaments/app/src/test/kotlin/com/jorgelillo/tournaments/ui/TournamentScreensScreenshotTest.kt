@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.ui
 import android.app.Application
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -133,6 +134,23 @@ class TournamentScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun bracketFittedInLandscape() = tournament("bracket_fit_landscape", dark = false, t = openCup)
+
+    @Test
+    fun aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(openCup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket_rounds").assertExists()
+        compose.onNodeWithTag("bracket").assertDoesNotExist()
+        compose.onNodeWithTag("round_1").assertIsSelected()
+        (0..3).forEach { compose.onNodeWithTag("card_1_$it").assertExists() }
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun landscapeShowsTheWholeBracketFitted() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(openCup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket").assertExists()
+        compose.onNodeWithTag("bracket_rounds").assertDoesNotExist()
+    }
 
     @Test
     fun statsPortraitLight() = stats("stats", dark = false)

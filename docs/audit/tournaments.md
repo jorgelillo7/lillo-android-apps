@@ -128,7 +128,8 @@ Missed by the cross-cutting audit:
   line, a "send link" button through `shareText`) matches whos-lying's pack share
   (`PackScreens.kt:405-414`). nit; worth yes together with R1.
 - **R3** `ui/tournament/TournamentScreen.kt:226-244` the delete confirmation is the same
-  title/body/Delete/Cancel `AlertDialog` as decision-wheel's (`EditScreen.kt:163`). nit; worth low.
+  Delete/Cancel `AlertDialog` as decision-wheel's (`EditScreen.kt:162-175`, without a title).
+  nit; worth low.
 - **R4** `ui/setup/NewTournamentScreen.kt:342-366` `Segmented`, a single-choice row with tags per
   option; core's About sheet builds its own appearance row the same way. nit; worth low.
 
