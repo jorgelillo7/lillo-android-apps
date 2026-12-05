@@ -1,0 +1,56 @@
+This file is the open work of the cross-cutting review and is deleted when phase 2 lands.
+
+# Cross-cutting review: open work
+
+What needs a code change, as opposed to the documentation corrections already made. Each entry: location, the failing scenario, severity (`should-fix` or `nit`), whether it is worth doing, and the proposed fix in one line. Line numbers refer to the tree this file was written against.
+
+## Owner decisions
+
+Not decided here; each needs the owner's call before any code changes.
+
+- **B7, the appearance choice is not in backups.** `LilloThemeModes` keeps the light/dark choice in SharedPreferences (`lillo_theme`, `core/designsystem/.../LilloTheme.kt`), outside `lillo_backup_rules.xml` and `lillo_data_extraction_rules.xml`, which cover only `files/datastore/`. `docs/decisions.md` records that backups copy only `files/datastore/`, so the choice does not reach a new phone. Options: keep it as is (no work), or add the preferences file to both XML files. Worth doing only if the look should travel.
+- **`LilloAvatar` / `AvatarStyle`: delete or adopt.** No app uses them (only `Avatar.kt` and `Catalogue.kt` reference them). whos-lying's `InitialAvatar` has the same shape with a gradient. Either delete the core component with its preview and screenshots, or give it the gradient and switch whos-lying to it.
+- **`scripts/contact_sheet.py`: keep or delete.** No caller, doc, skill or workflow mentions it apart from `scripts/README.md`.
+
+## Bugs
+
+- **B1 `scripts/project_dir.sh:6`.** It tests `[ -d "$root/apps/$1" ]` before the engine branch, so a leftover ignored `apps/league-cards/` folder wins over `engine/league-cards`. Today both `keystore.properties` hold the same values, so nothing wrong is read: `backup-upload-key.sh all` backs league-cards up twice, and loops over `apps/*/` fail on `:apps:league-cards:app`. It becomes a wrong-key backup the day the two files differ. Severity nit, worth it. Fix: test `apps/$1/app/build.gradle.kts` in `project_dir`, and delete the local leftover folder (untracked, nothing to commit).
+- **B2 `scripts/engine-release.sh:37`.** `git status --porcelain -- "$project"` does not follow the `addons/lillo_core` symlink, so uncommitted edits in `engine/core` are exported, uploaded and tagged (line 55, `<game>/v<code>`) on a commit that lacks them. Nothing checks HEAD against `origin/master` either, although the error text says "release from a clean master". Severity should-fix, worth it. Fix: also check `engine/core` for changes and require `HEAD == origin/master`.
+- **B8 `engine/core/addons/lillo_core/save/settings.gd:16-20`.** `write()` ignores the result of `file.load(path)` and saves. A `settings.cfg` that fails to parse (or was truncated by a kill mid-save, since `ConfigFile.save` writes in place) is replaced by a file with only the key being written; the keys after the bad line are lost, and that one file holds settings and progress for every game. `JsonStore` on the Kotlin side already sets unreadable documents aside (`docs/decisions.md`). `test_settings.gd` has no unreadable-file case. Severity should-fix, worth it. Fix: on a load error other than `ERR_FILE_NOT_FOUND`, rename the file aside before writing, with a GUT test; optionally enable `OS.set_use_file_access_save_and_swap(true)` once in core.
+- **Silent full-engine export, `scripts/engine-export.sh:80`.** The slim engine is used only if `export/template-release.apk` exists; otherwise the game exports with the full engine without a word, and `engine-release.sh` does not check. A release from a clean `export/` folder uploads a bundle about a third bigger. Severity nit, worth it. Fix: make `engine-release.sh` fail when the game has an `engine-profile.py` and no built template.
+- **B3 `scripts/engine-release.sh:55` and `.github/workflows/release.yml:193`.** `git tag … && git push … || echo "… already exists"` turns an authentication or network failure into a warning on a green run. Severity nit, worth it. Fix: check whether the tag exists first and let a failed push fail the step.
+- **B4 `scripts/engine-export.sh:66-68`.** It exports `storePassword` and never reads `keyPassword`; Godot has one password variable, so a hand-made key whose key password differs fails. `new-upload-key.sh` uses one password for both. Severity nit, worth no unless a key is made by hand.
+- **B5 `scripts/engine-test.sh:15-16`.** GUT is cached under `${GODOT_HOME:-…}`, which in `godot.sh` means one Godot version's binary folder, and it is installed only when `addons/gut` is missing, so a `GUT_VERSION` bump never reaches an existing checkout. CI is fresh and unaffected. Severity nit, worth no.
+- **B6 `build-logic/convention/src/main/kotlin/AndroidApplicationConventionPlugin.kt:52`.** `keystore.getProperty("storeFile").trim()` throws an NPE with no hint at configuration time when the key is missing; the other keys use `?.trim()`. Severity nit, worth it. Fix: `?.trim()` plus a clear error naming the file and the key.
+
+## Dead public API
+
+- **`LilloAvatar` / `AvatarStyle`** (`core/designsystem/.../Avatar.kt`, `Catalogue.kt`): see Owner decisions.
+- **`LilloAndroid.share_image`** (`engine/core/addons/lillo_core/platform/android.gd:54-69`): no caller in any game (only `engine/core/tests/test_android.gd:9`). It uses `MediaStore.Images.Media.insertImage` (deprecated since API 29), needs `WRITE_EXTERNAL_STORAGE` below API 29 which no preset requests, and leaves a copy in the gallery on every share. Severity nit, worth it. Fix: delete it and its test.
+- **`setLilloContent(colorScheme, content)`** (`core/designsystem/.../Activity.kt:72`): no caller anywhere; `LilloTheme(colorScheme)` (`LilloTheme.kt:110`) is called only by core's `AboutSheetScreenshotTest`. Severity nit, worth it. Fix: delete the single-look overload and move the test to the two-look `LilloTheme`.
+- **Public but used only inside core:** `LilloShapes`, `LilloTypography`, `LilloReadableWidth`, `springPress`. Severity nit, worth low. Fix: make them `internal`.
+
+## Moves and duplicates
+
+- **`docs/plans/slipper-art/`** (95 files, 13 MB) is a build input, not a plan: `apps/slipper/tools/art/build_sprites.py:27` reads `docs/plans/slipper-art/sprites` and `snap_all.sh` writes there. Severity nit, worth low. Fix: `git mv` it to `apps/slipper/tools/art/drafts/`, update the two script paths and the four links in `docs/plans/slipper-art-pass.md`. Side effect: art-only commits then start slipper's Smoke job (`smoke.yml` filters on `apps/**`).
+- **D1 `engine/{summandos,league-cards,minigolf}/play/build.gradle.kts`**: 36 lines each, differing only in the comment (line 4) and the namespace (line 16); the Play credentials block copies `AndroidApplicationConventionPlugin.kt:94-104`. Severity should-fix (low), worth it before the fourth game. Fix: a `jorgelillo.engine.play` convention plugin that reads `../export_presets.cfg` and shares a `configurePlayPublisher()` helper with the app plugin.
+- **Engine smoke-test start block** (`engine/*/tools/smoke_test.sh`, about 15 lines: export, `adb wait-for-device`, boot wait, `wm size`, `at()`, clean install, rotation lock, `logcat -c`, launch; plus the Godot-error count before `smoke_finish`). The logic is the same in all three but not byte-identical (league-cards exports `--arm64`; the `px`/`py`/`at` helpers differ per game; summandos adds a "still" check). Severity nit, worth it with the next game. Fix: `engine_smoke_start <game> <pkg>` and `godot_errors` in `scripts/smoke_lib.sh`.
+- **D11 `about_*` strings** (rate, privacy, open privacy, version) in all six apps, with `AboutTexts` rebuilt in each; English and Spanish are identical. A real breach of "the second copy goes to core". Severity should-fix (low), worth it. Fix: `lillo_about_*` defaults in core's `AboutTexts`; whos-lying's Settings sheet takes them too.
+- **D12 Cancel/Back strings** that repeat core's `lillo_cancel` / `lillo_back` (decision-wheel `edit_cancel`, `action_back`; tournaments `action_cancel`; whos-lying `cancel`, `vote_cancel`). Severity nit, worth it. Fix: use `CoreR.string.lillo_cancel` / `lillo_back`.
+- **D13 test helpers**: the flow tests' `tap(tag)` (whos-lying has the best version, with a screen dump on timeout), slipper's `shown()` (four files) and `advanceUntilShown()` (three). Severity nit, worth it. Fix: `ComposeTestRule.tapTag` and `advanceUntilShown` in `core/screenshot-testing`.
+- **D14 `shot(name, dark)` light/dark wrapper** in six apps (christmas-countdown, decision-wheel, slipper, stadium-events, tournaments, whos-lying). Severity nit, worth it. Fix: `captureLightDark` in `core/screenshot-testing`, theme as a lambda.
+- **D15 `@Config(sdk = [36])`** hard-coded 40 times. Severity nit, worth it. Fix: the robolectric convention plugin writes `robolectric.properties` with `sdk=36`.
+- **D16 WorkManager test clock** (movable clock plus `jobs()`/`pending()`) copied in christmas-countdown, stadium-events and core's `LilloScheduleTest`. Severity nit, worth low. Fix: a test fixture in core/reminders.
+- **D2 `AndroidBaselineProfileConventionPlugin.kt:26`** re-implements `libs.intVersion("targetSdk")`. Severity nit, worth it. Fix: use the helper (one line).
+- **D23 app build files**: the six `app/build.gradle.kts` share a common subset of dependencies plus `buildConfig`, and the six `baselineprofile` build files differ only in namespace; stadium-events applies `kotlin.serialization` with no `@Serializable` in its `app/src/main`. Severity nit, worth no for the explicit dependencies. Fix, if touched: derive the baseline-profile namespace from the parent and drop the unused plugin.
+- **D24 `generate_icon.py` `main()`**: the same 10 lines in six apps. Severity nit, worth no. Fix, if touched anyway: `icon_lib.main(...)`.
+- **Engine `generate_icon.py`**: summandos and minigolf differ only in the docstring and five constants; league-cards' `icon_from_art.py` re-implements part of `icon_lib`. Severity nit, worth it with the next game. Fix: `write_engine_icon(...)` in `scripts/icon_lib.py`.
+- **`illustrations.py` drivers**: whos-lying re-implements draw/export/target/main instead of `art_lib.run`. Severity nit, worth it for whos-lying only. Fix: switch it to `art_lib.run`.
+- **`chord()`** is identical in summandos' and minigolf's `generate_sounds.py`. Severity nit, worth it. Fix: move it into `lillo_sfx.py`; do not rewrite slipper's generator, which would change shipped sounds.
+
+## Smaller nits
+
+- `SlipperViewModel.kt:36` reads the day directly and `SlipperApp.kt:94` reads it during composition, so a home left open past midnight shows yesterday's run of the day until something recomposes (the run itself uses a fresh seed). Worth low.
+- `apps/tournaments/.../ui/home/HomeScreen.kt:281` hard-codes `playStore("com.jorgelillo.tournaments")` instead of `BuildConfig.APPLICATION_ID`.
+- Compose core pieces with one app user (`LilloScreenHeader`: christmas-countdown; `LilloSettingRow` and `ConfettiRain`: whos-lying) stay in core; no action.
+- Left as they are, by design: `engine-profile.py` per game (the per-game knob, and SCons reads only flat variables), `export_presets.cfg` and `project.godot` per game (Godot has no includes), and the engine core pieces used by one game (`engine/README.md`: anything a second game would need lives in core from the start).
