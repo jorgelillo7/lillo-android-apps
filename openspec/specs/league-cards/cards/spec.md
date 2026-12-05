@@ -1,6 +1,7 @@
 # Capability: cards
 
-- **Source:** `engine/league-cards/game/pen_progress.gd`, `engine/league-cards/game/pen_cards.gd`
+- **Source:** `engine/league-cards/game/pen_progress.gd`, `engine/league-cards/game/pen_cards.gd`,
+  `engine/league-cards/game/shootout.gd` (tricks)
 - **Verified by:** `engine/league-cards/tests/test_penalties.gd`
 
 ---
@@ -21,3 +22,22 @@ chart compares with the rival's.
   `test_the_lineup_is_the_five_best_shooters_and_the_best_keeper`,
   `test_a_rival_side_has_five_shooters_and_their_own_legend`,
   `test_side_stats_average_the_shooters_and_read_the_keeper`
+
+### Requirement: The tricks of four legends and El Gato do what their cards say
+
+These tricks SHALL tip the kick the way their line on the card says (`pen_cards.gd` TRICKS),
+read by `game/shootout.gd`: todo o nada aims perfectly but sometimes sends it over; the gafe
+either trips the keeper (a shot on target goes in) or slips; the 9:47 audio holds the AI keeper in the centre; lo ve
+clarísimo reaches higher when the keeper's side is behind; the adivino senses the shot's side
+some of the time, never the wrong one.
+
+#### Scenario: tricks
+- **WHEN** rubenTodoONada shoots **THEN** the ball goes exactly where aimed, or about one time in five over the bar
+- **WHEN** lillogafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over
+- **WHEN** ManuPodcast shoots against the AI **THEN** the keeper stays in the centre far more often
+- **WHEN** Nostrajavi keeps and his side is behind **THEN** he saves shots he would not save level
+- **WHEN** El Gato keeps **THEN** the hint names the shot's side some of the time and never the other side
+- *Verifies:* `test_todo_o_nada_shoots_exactly_where_aimed_or_into_the_clouds`,
+  `test_the_gafe_either_trips_the_keeper_or_slips`, `test_the_audio_keeps_the_rival_keeper_in_the_centre`,
+  `test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind`,
+  `test_the_adivino_names_the_right_side_or_nothing`

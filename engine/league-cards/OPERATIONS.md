@@ -28,7 +28,7 @@ scripts/engine-shot.sh --landscape engine/league-cards /tmp/pick.png 3 -- --me=r
 ```bash
 .venv/bin/python engine/league-cards/tools/art/icon_from_art.py        # assets/icons/ and store/play-icon-512.png
 .venv/bin/python scripts/engine_icon_preview.py engine/league-cards /tmp/icon.png   # check it at every size
-engine/league-cards/tools/capture_store_screenshots.sh                 # store/raw/<locale>/, off-screen
+engine/league-cards/tools/capture_store_screenshots.sh                 # store/raw{,-tablet}/<locale>/, off-screen
 .venv/bin/python engine/league-cards/tools/generate_store_assets.py    # play/src/main/play/listings/
 ```
 - The icon art is `assets/art/icon.png`, drawn with `scripts/gemini_image.py` (prompt beside it).
