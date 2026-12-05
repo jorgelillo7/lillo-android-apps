@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: screens are drawn on their own, without the app's singletons.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class WheelScreensScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

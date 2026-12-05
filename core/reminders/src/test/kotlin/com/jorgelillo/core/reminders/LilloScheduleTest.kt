@@ -20,7 +20,6 @@ import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 
 class NoopWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result = Result.success()
@@ -31,7 +30,6 @@ class OtherWorker(context: Context, params: WorkerParameters) : Worker(context, 
 }
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
 class LilloScheduleTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val now = LocalDateTime.of(2026, 12, 1, 10, 0)

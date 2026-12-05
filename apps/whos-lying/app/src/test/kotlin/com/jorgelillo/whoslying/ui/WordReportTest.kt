@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
  * the live form (OPERATIONS.md, "Report-a-word form"); a changed id sends reports with empty fields.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class WordReportTest {
     @Test
     fun aReportOpensTheFormPrefilledWithTheWordAndTheReasons() {

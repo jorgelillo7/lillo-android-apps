@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: the app's own onCreate (WorkManager, Firebase…) has no place in a screenshot.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class TournamentScreensScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

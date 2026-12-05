@@ -32,7 +32,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class TournamentFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()

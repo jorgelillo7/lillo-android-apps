@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 
 /** Motion, confetti, the About sheet and the language dialog, beyond what the catalogue shows. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class BehaviourTest {
     @get:Rule
     val compose = createComposeRule()

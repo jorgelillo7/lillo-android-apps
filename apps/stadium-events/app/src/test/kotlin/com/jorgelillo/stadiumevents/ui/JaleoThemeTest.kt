@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 
 /** The look picked in About wins over the phone's mode, for the answer colours too. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = Application::class, qualifiers = "notnight")
+@Config(application = Application::class, qualifiers = "notnight")
 class JaleoThemeTest {
     @get:Rule
     val compose = createComposeRule()

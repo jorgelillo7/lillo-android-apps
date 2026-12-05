@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 
 /** The season's chain: the app's start never cancels the job WorkManager started the process for. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = TestChristmasCountdownApplication::class)
+@Config(application = TestChristmasCountdownApplication::class)
 class ReminderSchedulerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val morning = LocalDateTime.of(2026, 11, 25, 9, 0)

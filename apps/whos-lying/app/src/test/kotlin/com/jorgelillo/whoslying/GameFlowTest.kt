@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class GameFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()

@@ -17,14 +17,12 @@ import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 
 /**
  * The reminder chain: one job at the next 09:00 or 19:00 local time, replaced (never stacked) when the
  * job plans the next, and kept when the app starts.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
 class EveningSchedulerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 

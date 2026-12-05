@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The sheets over the home screen: settings, the rules, the modes guide and a word report. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class SheetsScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

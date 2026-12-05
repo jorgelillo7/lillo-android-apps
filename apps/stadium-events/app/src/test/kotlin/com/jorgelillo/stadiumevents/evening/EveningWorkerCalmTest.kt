@@ -47,7 +47,7 @@ class QuietTomorrowApplication : StadiumEventsApplication() {
 
 /** The evening run when tomorrow is quiet. One test per class: the app's DataStore file opens once per process. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = QuietTomorrowApplication::class)
+@Config(application = QuietTomorrowApplication::class)
 class EveningWorkerCalmTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
 

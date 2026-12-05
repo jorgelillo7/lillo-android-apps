@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * per class: the worker opens the app's DataStore, which can only be open once per process.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = TestStadiumEventsApplication::class)
+@Config(application = TestStadiumEventsApplication::class)
 class EveningChainTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 

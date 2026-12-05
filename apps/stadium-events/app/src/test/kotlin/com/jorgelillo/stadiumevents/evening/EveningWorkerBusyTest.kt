@@ -28,7 +28,7 @@ class EveningApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
  * file can only be open once per process.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = EveningApplication::class)
+@Config(application = EveningApplication::class)
 class EveningWorkerBusyTest {
     private val app: EveningApplication = ApplicationProvider.getApplicationContext()
     private val manager get() = app.getSystemService(NotificationManager::class.java)

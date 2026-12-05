@@ -17,7 +17,7 @@ class NoPermissionApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
 /** Without the permission nothing is shown, so nothing counts as reminded. One test per class (DataStore). */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = NoPermissionApplication::class)
+@Config(application = NoPermissionApplication::class)
 class NoPermissionWorkerTest {
     private val app: NoPermissionApplication = ApplicationProvider.getApplicationContext()
 
