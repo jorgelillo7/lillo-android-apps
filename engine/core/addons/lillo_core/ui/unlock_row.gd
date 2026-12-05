@@ -13,8 +13,10 @@ var _locked: Array = []
 
 
 ## `locked`: per choice, true while it is not earned. `draw_item`: `func(canvas: Control, index:
-## int, size: float)` draws choice `index` in a square of `size`. `ring`: the chosen one's ring.
-func _init(locked: Array, chosen: int, draw_item: Callable, ring: Color, size := 64.0) -> void:
+## int, size: float)` draws choice `index` in a square of `size`. `ring`: the chosen one's ring;
+## `lock`: the padlock's colour, dark to read on a light card.
+func _init(locked: Array, chosen: int, draw_item: Callable, ring: Color, size := 64.0,
+		lock := Color(0.17, 0.15, 0.25, 0.9)) -> void:
 	_locked = locked
 	selected = chosen
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -29,8 +31,9 @@ func _init(locked: Array, chosen: int, draw_item: Callable, ring: Color, size :=
 				b.draw_arc(Vector2(size, size) / 2.0, size * 0.47, 0.0, TAU, 32, ring, maxf(3.0, size * 0.07), true)
 			draw_item.call(b, i, size))
 		if locked[i]:
-			b.modulate = Color(1, 1, 1, 0.5)
-			b.add_child(padlock())
+			# Only the choice fades; the padlock over it stays solid.
+			b.self_modulate = Color(1, 1, 1, 0.35)
+			b.add_child(padlock(lock))
 		b.pressed.connect(func() -> void: press(i))
 		buttons.append(b)
 		add_child(b)
@@ -50,14 +53,13 @@ func press(index: int) -> void:
 
 
 ## A padlock drawn over the whole of its parent, for anything not open yet.
-static func padlock() -> Control:
+static func padlock(colour := Color(1, 1, 1, 0.85)) -> Control:
 	var lock := Control.new()
 	lock.set_anchors_preset(Control.PRESET_FULL_RECT)
 	lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lock.draw.connect(func() -> void:
 		var k := lock.size.x / 96.0
 		var c := lock.size * 0.5 + Vector2(0, 6) * k
-		var colour := Color(1, 1, 1, 0.85)
 		lock.draw_arc(c + Vector2(0, -12) * k, 10.0 * k, PI, TAU, 16, colour, 5.0 * k, true)
 		lock.draw_rect(Rect2(c + Vector2(-16, -12) * k, Vector2(32, 26) * k), colour)
 		lock.draw_circle(c, 3.5 * k, Color(0.35, 0.35, 0.4)))

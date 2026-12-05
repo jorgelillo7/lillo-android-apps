@@ -66,6 +66,7 @@ var calm := false:
 var _leaves: ShaderMaterial
 var sun: DirectionalLight3D
 var environment: WorldEnvironment
+var _rules := {}
 
 
 func _init(palette: Dictionary) -> void:
@@ -77,19 +78,22 @@ func _ready() -> void:
 	_sky()
 
 
-func set_palette(palette: Dictionary) -> void:
+## Redraws the sky in `palette`, and the hole too when `rebuild` (otherwise the next `build` does).
+func set_palette(palette: Dictionary, rebuild := true) -> void:
 	colours = palette
 	for child in get_children():
 		child.queue_free()
 	_content = null
 	_sky()
-	if hole:
-		build(hole)
+	if hole and rebuild:
+		build(hole, _rules)
 
 
-## Draws `on_hole`, replacing whatever was there.
-func build(on_hole: MinigolfHole) -> void:
+## Draws `on_hole`, replacing whatever was there. `rules`: {cup_radius (the cup drawn to the
+## day's size), flag (MinigolfCosmetics.FLAGS)}.
+func build(on_hole: MinigolfHole, rules := {}) -> void:
 	hole = on_hole
+	_rules = rules
 	stripe = MinigolfPalette.stripe(hole.course)
 	if _content:
 		_content.queue_free()
@@ -690,21 +694,47 @@ func _bumpers(st: SurfaceTool) -> void:
 		KIT.cylinder(st, Transform3D(Basis(), Vector3(at.x, y + 0.4, at.y)), r * 0.9, r * 0.5, 0.08, 14, colours.white)
 
 
+## The cup at the day's size (a white lip, a shaded rim, the hole), the player's flag in it and, at
+## night, a lamp over it.
 func _cup(st: SurfaceTool) -> void:
 	var at := hole.to_world(hole.cup)
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.004, 0)), 0.34, 0.34, 0.006, 20, colours.white)
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.008, 0)), 0.27, 0.27, 0.004, 20, colours.cup.lightened(0.18))
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.01, 0)), 0.2, 0.2, 0.004, 20, colours.cup)
+	var k := float(_rules.get("cup_radius", MinigolfSim.CUP_RADIUS)) / MinigolfSim.CUP_RADIUS
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.004, 0)), 0.34 * k, 0.34 * k, 0.006, 20, colours.white)
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.008, 0)), 0.27 * k, 0.27 * k, 0.004, 20, colours.cup.lightened(0.18))
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.01, 0)), 0.2 * k, 0.2 * k, 0.004, 20, colours.cup)
 	_flag = Node3D.new()
 	_flag.position = at + Vector3(0.0, 0.0, 0.0)
 	_content.add_child(_flag)
 	var flag := KIT.begin()
+	var cloth: Array = MinigolfPalette.flag(int(_rules.get("flag", 0)))
 	KIT.cylinder(flag, Transform3D(Basis(), Vector3(0, 0, 0)), 0.025, 0.025, 1.5, 6, colours.white)
-	KIT.tri(flag, Vector3(0, 1.48, 0), Vector3(0.55, 1.33, 0.0), Vector3(0, 1.15, 0), colours.flag)
-	KIT.tri(flag, Vector3(0, 1.48, 0), Vector3(0, 1.15, 0), Vector3(0.55, 1.33, 0.0), colours.flag)
+	for side in [[Vector3(0.55, 1.33, 0.0), Vector3(0, 1.15, 0)], [Vector3(0, 1.15, 0), Vector3(0.55, 1.33, 0.0)]]:
+		KIT.tri(flag, Vector3(0, 1.48, 0), side[0], side[1], cloth[0])
+	# A band by the pole in the flag's second colour, on both faces.
+	var band := [Vector3(0.03, 1.47, 0), Vector3(0.15, 1.44, 0), Vector3(0.15, 1.2, 0), Vector3(0.03, 1.16, 0)]
+	for face in [[0.004, [0, 1, 2, 0, 2, 3]], [-0.004, [0, 2, 1, 0, 3, 2]]]:
+		var lift := Vector3(0, 0, face[0])
+		var order: Array = face[1]
+		for t in 2:
+			KIT.tri(flag, band[order[t * 3]] + lift, band[order[t * 3 + 1]] + lift, band[order[t * 3 + 2]] + lift, cloth[1])
 	var m := KIT.material()
 	LilloMaterials.outlined(m, colours.ink, 2.0)
 	_flag.add_child(_instance(KIT.finish(flag, m)))
+	if colours.has("glow"):
+		var lamp := OmniLight3D.new()
+		lamp.light_color = colours.glow
+		lamp.light_energy = 2.2
+		lamp.omni_range = 3.2
+		lamp.position = at + Vector3(0, 1.0, 0)
+		_content.add_child(lamp)
+		var ring := StandardMaterial3D.new()
+		ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.albedo_color = colours.glow
+		var glow := KIT.begin()
+		var outer := 0.34 * k + 0.07
+		# Under the cup's lip, so only a ring of it shows round the cup.
+		KIT.cylinder(glow, Transform3D(Basis(), at + Vector3(0, 0.001, 0)), outer, outer, 0.003, 24, colours.glow)
+		_content.add_child(_instance(KIT.finish(glow, ring)))
 
 
 func _tee(st: SurfaceTool) -> void:

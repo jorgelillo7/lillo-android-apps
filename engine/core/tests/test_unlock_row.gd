@@ -40,4 +40,4 @@ func test_every_choice_is_drawn_and_only_locked_ones_wear_a_padlock() -> void:
 	assert_eq(row.buttons.size(), 3)
 	assert_eq(row.buttons[0].get_child_count(), 0)
 	assert_eq(row.buttons[1].get_child_count(), 1, "a padlock over the one not earned")
-	assert_lt(row.buttons[1].modulate.a, 1.0, "and dimmed")
+	assert_lt(row.buttons[1].self_modulate.a, 1.0, "and dimmed")

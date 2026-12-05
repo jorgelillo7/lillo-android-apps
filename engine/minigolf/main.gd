@@ -122,6 +122,11 @@ func _start_from(args: PackedStringArray) -> void:
 			var h := MinigolfCourses.by_id(arg.trim_prefix("--hole="))
 			if h:
 				mode = "stroll" if args.has("--stroll") else "course"
+				if MinigolfTwist.forced >= 0:
+					# `--twist=` with `--hole=`: that hole alone as today's round on that twist.
+					mode = "daily"
+					round_ids = [h.id]
+					h = MinigolfTwist.hole(h.id, twist)
 				_play(h)
 				_place_ball(args)
 				if args.has("--hole-result"):

@@ -21,6 +21,8 @@ signal again_picked
 signal map_picked
 signal menu_picked
 signal profile_saved(name: String, avatar: int, ball: int)
+signal locker_saved(pattern: int, trail: int, flag: int)
+signal round_started
 signal setting_toggled(key: String)
 signal turn_started
 
@@ -67,6 +69,10 @@ var course_open_of: Callable
 var settings_of: Callable
 var _toast_layer: Control
 var stroll_map := false
+## Today's twist (MinigolfTwist), named on the menu.
+var today_twist := MinigolfTwist.NONE
+## Said after the strokes on the HUD: the twist the hole is played on.
+var _twist_note := ""
 
 
 func _init(palette: Dictionary, words: Dictionary, sounds: LilloAudio) -> void:
@@ -207,7 +213,11 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
 	var today := _button(texts.today, func() -> void: today_picked.emit(), colours.accent, 36)
 	today.custom_minimum_size.y = 96
 	column.add_child(_centre_row(today))
-	var note: String = texts.today_done % MinigolfScore.time(today_ticks, texts.language) if today_ticks > 0 else texts.today_hint
+	var note: String = texts.today_hint
+	if today_ticks > 0:
+		note = texts.today_done % MinigolfScore.time(today_ticks, texts.language)
+	elif today_twist != MinigolfTwist.NONE:
+		note = texts.today_twist % twist_name(today_twist)
 	column.add_child(_chip(note))
 	column.add_child(_centre_row(_button(texts.courses, func() -> void: courses_picked.emit())))
 	column.add_child(_centre_row(_button(texts.party, func() -> void: party_picked.emit())))
@@ -383,12 +393,13 @@ func _fit_hole_label() -> void:
 	hole_label.add_theme_font_size_override("font_size", size)
 
 
-func show_hud(hole_text: String, stroll: bool) -> void:
+func show_hud(hole_text: String, stroll: bool, twist := MinigolfTwist.NONE) -> void:
 	hole_label.text = hole_text
+	_twist_note = "" if twist == MinigolfTwist.NONE else " · " + twist_name(twist)
 	_fit_hole_label()
 	clock_plate_node.get_parent().visible = not stroll
 	clock_plate_node.scale = Vector2.ONE
-	strokes_label.text = texts.strokes % 0
+	strokes_label.text = texts.strokes % 0 + _twist_note
 	hint_label.text = ""
 	countdown_label.text = ""
 	show_screen("hud")
@@ -403,7 +414,7 @@ func set_clock(ticks: int, strokes: int, slipping := false) -> void:
 	plate.pivot_offset = plate.size / 2.0
 	var beat := pow(maxf(0.0, sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)), 6.0) if slipping and not calm else 0.0
 	plate.scale = Vector2.ONE * (1.0 + 0.07 * beat)
-	strokes_label.text = texts.strokes % strokes
+	strokes_label.text = texts.strokes % strokes + _twist_note
 
 
 ## The flag-shaped plate the race clock sits on, its label its only child. Luckiest Guy draws its
@@ -577,6 +588,55 @@ func show_round_result(total: int, holes: Array, official: bool) -> void:
 	show_screen("round_result")
 
 
+## Today's round before it starts: its three holes and the day's twist, what it does and whether
+## its times count as course bests.
+func show_round_intro(hole_ids: Array, twist: int) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	column.custom_minimum_size.x = 520
+	panel.add_child(column)
+	column.add_child(_label(texts.today, 46, colours.accent))
+	for i in hole_ids.size():
+		var hole := MinigolfCourses.by_id(hole_ids[i])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var stripe := ColorRect.new()
+		stripe.color = MinigolfPalette.stripe(hole.course)
+		stripe.custom_minimum_size = Vector2(10, 44)
+		row.add_child(stripe)
+		var name := _label("%d · %s" % [i + 1, hole.name_in(texts.language)], 30, colours.ink)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name)
+		var where := _label("%s %d" % [MinigolfCourses.course_name(hole.course, texts.language), hole.number], 22,
+			colours.ink, true)
+		where.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(where)
+		column.add_child(row)
+	column.add_child(_gap(4))
+	if twist == MinigolfTwist.NONE:
+		column.add_child(_label(texts.round_plain, 24, colours.ink, true))
+	else:
+		var tag := PanelContainer.new()
+		tag.add_theme_stylebox_override("panel", LilloTheme.box(colours.ink, colours.ink, false, 18))
+		tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var title := _label(texts.today_twist % twist_name(twist), 34, colours.gold)
+		tag.add_child(title)
+		column.add_child(tag)
+		column.add_child(_label(texts.twists[MinigolfTwist.NAMES[twist]].line, 26, colours.ink, true))
+		if not MinigolfTwist.counts_for_bests(twist):
+			column.add_child(_label(texts.twist_best, 20, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.round_go, func() -> void: round_started.emit(), colours.accent, 34)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("round_intro", _centre(panel))
+	show_screen("round_intro")
+
+
+## A twist's name in the player's language.
+func twist_name(twist: int) -> String:
+	return texts.twists[MinigolfTwist.NAMES[clampi(twist, 0, MinigolfTwist.count() - 1)]].name
+
+
 # --- The day's table ------------------------------------------------------------------------
 
 ## Today's times of everyone whose code was pasted, the player's own included; yesterday's below.
@@ -622,6 +682,13 @@ func _table_row(place: int, row: Dictionary) -> Control:
 	line.add_theme_constant_override("separation", 12)
 	line.add_child(_label("%d" % place, 30, colours.ink))
 	line.add_child(MinigolfAvatar.new(int(row.avatar), 52.0))
+	var ball := Control.new()
+	ball.custom_minimum_size = Vector2(30, 52)
+	ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ink: Color = colours.ink
+	var ball_id := int(row.get("ball", 0))
+	ball.draw.connect(func() -> void: draw_ball(ball, Vector2(15, 26), 11.0, ball_id, ink))
+	line.add_child(ball)
 	var name := _label(row.name + ("  (%s)" % texts.you if row.get("me", false) else ""), 28, colours.ink if not row.get("me", false) else colours.accent)
 	name.add_theme_constant_override("outline_size", 0)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -701,6 +768,122 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	column.add_child(_centre_row(save))
 	_set_screen("profile", _centre(panel))
 	show_screen("profile")
+
+
+## The ball's pattern, its trail and the flag: what is earned can be picked; tapping a padlock
+## tells how to earn it. `me` is MinigolfProgress.profile(), `stats` MinigolfProgress.stats().
+func show_locker(me: Dictionary, stats: Dictionary) -> void:
+	var chosen := {"pattern": int(me.pattern), "trail": int(me.trail), "flag": int(me.flag)}
+	var colour := int(me.colour)
+	var panel := _panel()
+	var column := _column(8)
+	column.custom_minimum_size.x = 560
+	panel.add_child(column)
+	column.add_child(_label(texts.locker, 40, colours.accent))
+	var rule := _label(texts.unlock_hint, 22, colours.ink, true)
+	var rows := {}
+	var draws := {
+		"pattern": func(canvas: Control, i: int, size: float) -> void:
+			draw_ball(canvas, Vector2(size, size) / 2.0, size * 0.36, MinigolfCosmetics.ball_id(colour, i), colours.ink),
+		"trail": func(canvas: Control, i: int, size: float) -> void:
+			draw_trail(canvas, size, i, MinigolfPalette.ball(colour), colours.ink),
+		"flag": func(canvas: Control, i: int, size: float) -> void:
+			draw_flag(canvas, size, i, colours.ink),
+	}
+	var names := {"pattern": texts.patterns, "trail": texts.trails, "flag": texts.flags}
+	for kind in ["pattern", "trail", "flag"]:
+		var heading := _label("%s: %s" % [texts[kind], names[kind][chosen[kind]]], 26, colours.ink, true)
+		column.add_child(heading)
+		var locked := []
+		for i in MinigolfCosmetics.rules_of(kind).size():
+			locked.append(not MinigolfCosmetics.unlocked(kind, i, stats))
+		var row := LilloUnlockRow.new(locked, chosen[kind], draws[kind], colours.accent, 72.0)
+		row.picked.connect(func(i: int) -> void:
+			chosen[kind] = i
+			heading.text = "%s: %s" % [texts[kind], names[kind][i]]
+			rule.text = texts.unlock_hint)
+		row.locked_picked.connect(func(i: int) -> void:
+			rule.text = "%s: %s" % [names[kind][i], rule_text(MinigolfCosmetics.rules_of(kind)[i])])
+		rows[kind] = row
+		column.add_child(row)
+	column.add_child(_gap(2))
+	column.add_child(rule)
+	column.add_child(_label(texts.earned % [stats.medals, stats.golds, stats.days, stats.best_streak], 20, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.save, func() -> void:
+		locker_saved.emit(chosen.pattern, chosen.trail, chosen.flag), colours.accent)))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: show_settings(), colours.ink.lightened(0.25))))
+	_set_screen("locker", _centre(panel))
+	show_screen("locker")
+
+
+## How to earn something, in words (a MinigolfCosmetics rule).
+func rule_text(rule: Dictionary) -> String:
+	for key in rule:
+		if key == "cup":
+			return texts.rules.cup % MinigolfCourses.course_name(int(rule.cup), texts.language)
+		if key == "gold_course":
+			return texts.rules.gold_course
+		return texts.rules[key] % int(rule[key])
+	return ""
+
+
+## A ball of `ball_id` (colour and pattern) drawn flat, as in the locker and on the table.
+static func draw_ball(canvas: Control, centre: Vector2, radius: float, ball_id: int, ink: Color) -> void:
+	var base := MinigolfPalette.ball_colour(ball_id)
+	var trim := MinigolfPalette.ball_trim(ball_id)
+	canvas.draw_circle(centre, radius + 3.0, ink)
+	canvas.draw_circle(centre, radius, base)
+	match MinigolfCosmetics.pattern_of(ball_id):
+		1:
+			# The circle's points within 29 % of the radius of the middle: an arc on each side.
+			var reach := asin(0.29)
+			var band := PackedVector2Array()
+			for side in [0.0, PI]:
+				for k in 13:
+					var a: float = side + lerpf(-reach, reach, k / 12.0)
+					band.append(centre + Vector2(cos(a), sin(a)) * radius)
+			canvas.draw_colored_polygon(band, trim)
+		2:
+			for spot in [Vector2(0, 0), Vector2(-0.55, -0.45), Vector2(0.55, -0.45), Vector2(-0.55, 0.5), Vector2(0.55, 0.5)]:
+				canvas.draw_circle(centre + spot * radius, radius * 0.22, trim)
+		3:
+			var half := PackedVector2Array()
+			for k in 17:
+				var a := lerpf(-PI / 2.0, PI / 2.0, k / 16.0)
+				half.append(centre + Vector2(cos(a), sin(a)) * radius)
+			canvas.draw_colored_polygon(half, trim)
+	canvas.draw_circle(centre + Vector2(-0.35, -0.4) * radius, radius * 0.16, Color(1, 1, 1, 0.55))
+
+
+## Trail `trail` of a ball of `colour` drawn as a short curved ribbon with the ball at its head.
+static func draw_trail(canvas: Control, size: float, trail: int, colour: Color, ink: Color) -> void:
+	var colour_at := MinigolfPalette.trail_colours(trail, colour, func() -> float: return 0.3)
+	var steps := 10
+	for k in steps:
+		var f := float(k) / steps
+		var at := Vector2(size * (0.78 - 0.6 * f), size * (0.5 + 0.12 * sin(f * PI * 1.6)))
+		var c: Color = colour_at.call(f)
+		c.a = 1.0 - f * 0.8
+		canvas.draw_circle(at, size * 0.13 * (1.0 - f * 0.7), c)
+	canvas.draw_circle(Vector2(size * 0.78, size * 0.5), size * 0.15, ink)
+	canvas.draw_circle(Vector2(size * 0.78, size * 0.5), size * 0.12, colour)
+
+
+## Flag `flag` on its pole.
+static func draw_flag(canvas: Control, size: float, flag: int, ink: Color) -> void:
+	var cloth: Array = MinigolfPalette.flag(flag)
+	var foot := Vector2(size * 0.32, size * 0.88)
+	var top := Vector2(size * 0.32, size * 0.14)
+	canvas.draw_line(foot, top, ink, maxf(3.0, size * 0.06))
+	var tip := Vector2(size * 0.86, size * 0.3)
+	var low := Vector2(size * 0.34, size * 0.5)
+	var shape := PackedVector2Array([top + Vector2(size * 0.02, 0), tip, low])
+	canvas.draw_colored_polygon(shape, cloth[0])
+	var band := PackedVector2Array([top + Vector2(size * 0.02, 0), top + Vector2(size * 0.14, size * 0.04),
+		low + Vector2(size * 0.12, -size * 0.04), low])
+	canvas.draw_colored_polygon(band, cloth[1])
+	canvas.draw_polyline(PackedVector2Array([top + Vector2(size * 0.02, 0), tip, low, top + Vector2(size * 0.02, 0)]), ink,
+		maxf(2.0, size * 0.03), true)
 
 
 # --- Pass and play --------------------------------------------------------------------------
@@ -802,6 +985,7 @@ func show_settings() -> void:
 		setting_toggled.emit("look")
 		show_settings(), Color(0, 0, 0, 0), 28)))
 	column.add_child(_centre_row(_button(texts.profile, func() -> void: setting_toggled.emit("profile"), Color(0, 0, 0, 0), 28)))
+	column.add_child(_centre_row(_button(texts.locker, func() -> void: setting_toggled.emit("locker"), Color(0, 0, 0, 0), 28)))
 	column.add_child(_centre_row(_button(texts.about, func() -> void: show_about(), colours.ink.lightened(0.25), 28)))
 	column.add_child(_centre_row(_button(texts.close, func() -> void: menu_picked.emit(), colours.accent, 28)))
 	_set_screen("settings", _centre(panel))

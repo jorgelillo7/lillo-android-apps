@@ -1,6 +1,8 @@
-## The ball with its outline and a soft shadow under it, its ready ring, the aim line (dots that
-## grow and warm from white through yellow to red with power, and the first bounce when aim help is on), a trail that grows with speed, dust
-## puffs and confetti, and the friends' ghosts with their names.
+## The ball in the player's colour and pattern with its outline, rolling as it moves, and a soft
+## shadow under it, its ready ring, the aim line (dots that grow and warm from white through yellow
+## to red with power, and the first bounce when aim help is on), a trail in the player's style that
+## grows with speed, a glow and a light of its own at night, dust puffs and confetti, and the
+## friends' ghosts in their colours, patterns and trails, with their names.
 class_name MinigolfBallView
 extends Node3D
 
@@ -9,6 +11,7 @@ const AIM_LENGTH := 4.5
 const TRAIL := 20
 ## Speed (m/s) at which the trail is at its fullest.
 const TRAIL_FULL := 4.5
+const BALL := preload("res://view/ball.gdshader")
 const GHOST := preload("res://view/ghost.gdshader")
 const SOFT_DOT := "shader_type spatial;\nrender_mode unshaded, shadows_disabled, depth_draw_never;\nuniform vec4 colour : source_color;\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5));\n\tALBEDO = colour.rgb;\n\tALPHA = colour.a * smoothstep(0.5, 0.15, d);\n}\n"
 
@@ -20,20 +23,19 @@ var _dot_material: StandardMaterial3D
 var _ghosts: Array = []
 var _time := 0.0
 var _squash := 0.0
+var _roll := Basis()
 var hole: MinigolfHole
 var _blob: MeshInstance3D
-var _trail: MeshInstance3D
-var _trail_mesh := ImmediateMesh.new()
-var _trail_material: StandardMaterial3D
-var _history: Array[Vector3] = []
+var _ball_material: ShaderMaterial
+var _trail: LilloRibbonTrail
 var _last := Vector3.ZERO
 var _speed := 0.0
-var _trail_colour := Color.WHITE
+var _light: OmniLight3D
 var _ghost_trails: MeshInstance3D
 var _ghost_trail_mesh := ImmediateMesh.new()
 
 
-func _init(palette: Dictionary, ball_colour: Color) -> void:
+func _init(palette: Dictionary) -> void:
 	colours = palette
 	ball = MeshInstance3D.new()
 	var sphere := SphereMesh.new()
@@ -41,13 +43,11 @@ func _init(palette: Dictionary, ball_colour: Color) -> void:
 	sphere.height = MinigolfSim.RADIUS * 2.0
 	sphere.radial_segments = 16
 	sphere.rings = 8
-	var m := StandardMaterial3D.new()
-	m.albedo_color = ball_colour
-	m.roughness = 0.35
-	LilloMaterials.outlined(m, colours.ink, 3.0)
-	sphere.material = m
+	_ball_material = ShaderMaterial.new()
+	_ball_material.shader = BALL
+	LilloMaterials.outlined(_ball_material, colours.ink, 3.0)
+	sphere.material = _ball_material
 	ball.mesh = sphere
-	_trail_colour = ball_colour
 	add_child(ball)
 	ring = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -75,16 +75,10 @@ func _init(palette: Dictionary, ball_colour: Color) -> void:
 	_blob.material_override = blob_material
 	_blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_blob)
-	_trail = MeshInstance3D.new()
-	_trail.mesh = _trail_mesh
-	_trail_material = StandardMaterial3D.new()
-	_trail_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_trail_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_trail_material.vertex_color_use_as_albedo = true
-	_trail_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_trail.material_override = _trail_material
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_trail = LilloRibbonTrail.new()
+	_trail.length = TRAIL
 	add_child(_trail)
+	wear(0, 0)
 	var dot_mesh := SphereMesh.new()
 	dot_mesh.radius = 0.05
 	dot_mesh.height = 0.1
@@ -104,9 +98,27 @@ func _init(palette: Dictionary, ball_colour: Color) -> void:
 		_dots.append(dot)
 
 
-func set_colour(colour: Color) -> void:
-	_trail_colour = colour
-	((ball.mesh as SphereMesh).material as StandardMaterial3D).albedo_color = colour
+## Dresses the ball: `ball_id` its colour and pattern (MinigolfCosmetics), `trail` its trail.
+func wear(ball_id: int, trail: int) -> void:
+	var colour := MinigolfPalette.ball_colour(ball_id)
+	_ball_material.set_shader_parameter("base", colour)
+	_ball_material.set_shader_parameter("trim", MinigolfPalette.ball_trim(ball_id))
+	_ball_material.set_shader_parameter("pattern", MinigolfCosmetics.pattern_of(ball_id))
+	_trail.colour_at = MinigolfPalette.trail_colours(trail, colour, func() -> float: return _time)
+
+
+## At night the ball glows and lights the ground round it.
+func set_night(on: bool) -> void:
+	_ball_material.set_shader_parameter("glow", 0.45 if on else 0.0)
+	if on and _light == null:
+		_light = OmniLight3D.new()
+		_light.light_color = colours.get("glow", Color("#FFE7A3"))
+		_light.light_energy = 1.6
+		_light.omni_range = 2.6
+		_light.shadow_enabled = false
+		add_child(_light)
+	if _light:
+		_light.visible = on
 
 
 func show_ball(at: Vector3, ready: bool, delta: float) -> void:
@@ -115,9 +127,17 @@ func show_ball(at: Vector3, ready: bool, delta: float) -> void:
 		var moved := at.distance_to(_last)
 		_speed = lerpf(_speed, moved / delta if moved < 2.0 else 0.0, clampf(delta * 12.0, 0.0, 1.0))
 		if moved > 2.0:
-			_history.clear()
+			_trail.clear()
+		elif moved > 0.0001:
+			# Rolling without slipping: the ball turns about the axis across its way.
+			var way := Vector3(at.x - _last.x, 0, at.z - _last.z)
+			if way.length() > 0.0001:
+				_roll = Basis(Vector3.UP.cross(way).normalized(), way.length() / MinigolfSim.RADIUS) * _roll
+				_roll = _roll.orthonormalized()
 	_last = at
 	_show_trail(at)
+	if _light:
+		_light.position = at + Vector3(0, 0.35, 0)
 	var ground := NAN if hole == null else hole.height_at(at.x, at.z)
 	_blob.visible = not is_nan(ground) and at.y - ground < 1.5
 	if _blob.visible:
@@ -131,38 +151,14 @@ func show_ball(at: Vector3, ready: bool, delta: float) -> void:
 	ring.scale = Vector3(pulse, 1.0, pulse)
 	if _squash > 0.0:
 		_squash = maxf(0.0, _squash - delta * 4.0)
-	ball.scale = Vector3(1.0 + _squash * 0.25, 1.0 - _squash * 0.3, 1.0 + _squash * 0.25)
+	var squash := Basis.from_scale(Vector3(1.0 + _squash * 0.25, 1.0 - _squash * 0.3, 1.0 + _squash * 0.25))
+	ball.transform = Transform3D(squash * _roll, at)
 
 
-## The trail behind a moving ball: a ribbon through its last places, wider and stronger with speed,
-## fading towards its tail.
+## The trail behind a moving ball: wider and stronger with speed, gone while the ball is slow.
 func _show_trail(at: Vector3) -> void:
-	if _history.is_empty() or _history[0].distance_to(at) > 0.06:
-		_history.push_front(at)
-		if _history.size() > TRAIL:
-			_history.pop_back()
-	_trail_mesh.clear_surfaces()
 	var strength := clampf((_speed - 0.5) / TRAIL_FULL, 0.0, 1.0)
-	if strength <= 0.01 or _history.size() < 2:
-		return
-	var points: Array[Vector3] = [at]
-	points.append_array(_history.slice(1))
-	_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for i in points.size():
-		var p: Vector3 = points[i]
-		var next: Vector3 = points[mini(i + 1, points.size() - 1)]
-		var back: Vector3 = points[maxi(i - 1, 0)]
-		var along := (back - next)
-		along.y = 0.0
-		var side := Vector3(-along.z, 0, along.x).normalized() if along.length() > 0.001 else Vector3.RIGHT
-		var fade := 1.0 - float(i) / (points.size() - 1)
-		var width := MinigolfSim.RADIUS * (0.6 + 0.9 * strength) * sqrt(fade)
-		var colour := Color(_trail_colour, (0.35 + 0.6 * strength) * fade)
-		_trail_mesh.surface_set_color(colour)
-		_trail_mesh.surface_add_vertex(p + side * width)
-		_trail_mesh.surface_set_color(colour)
-		_trail_mesh.surface_add_vertex(p - side * width)
-	_trail_mesh.surface_end()
+	_trail.draw(at, MinigolfSim.RADIUS * (0.6 + 0.9 * strength), 0.35 + 0.6 * strength if strength > 0.01 else 0.0)
 
 
 ## A puff of dust at `at` (a rail hit, a landing), `strength` 0 to 1.
@@ -336,7 +332,7 @@ static func _first_hit(hole: MinigolfHole, start: Vector2, d: Vector2, length: f
 	return best
 
 
-## Friends' ghosts on this hole: [{name, ball (colour index), ghost (MinigolfGhost)}].
+## Friends' ghosts on this hole: [{name, ball (MinigolfCosmetics id), trail, ghost (MinigolfGhost)}].
 func set_ghosts(list: Array, font: Font) -> void:
 	for g in _ghosts:
 		g.node.queue_free()
@@ -344,12 +340,13 @@ func set_ghosts(list: Array, font: Font) -> void:
 	if _ghost_trails == null:
 		_ghost_trails = MeshInstance3D.new()
 		_ghost_trails.mesh = _ghost_trail_mesh
-		_ghost_trails.material_override = _trail_material
+		_ghost_trails.material_override = _trail.material_override
 		_ghost_trails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_ghost_trails)
 	_ghost_trail_mesh.clear_surfaces()
 	for entry in list:
-		var tint := MinigolfPalette.ball(entry.ball)
+		var ball_id := int(entry.ball)
+		var tint := MinigolfPalette.ball_colour(ball_id)
 		var node := Node3D.new()
 		var mesh := MeshInstance3D.new()
 		var sphere := SphereMesh.new()
@@ -360,6 +357,8 @@ func set_ghosts(list: Array, font: Font) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = GHOST
 		m.set_shader_parameter("colour", tint)
+		m.set_shader_parameter("trim", MinigolfPalette.ball_trim(ball_id))
+		m.set_shader_parameter("pattern", MinigolfCosmetics.pattern_of(ball_id))
 		m.set_shader_parameter("rim", tint.lerp(Color.WHITE, 0.75))
 		sphere.material = m
 		mesh.mesh = sphere
@@ -380,7 +379,8 @@ func set_ghosts(list: Array, font: Font) -> void:
 		node.add_child(label)
 		add_child(node)
 		var half_width := font.get_string_size(entry.name, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x / 2.0
-		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label, "tint": tint, "half_width": half_width})
+		_ghosts.append({"node": node, "ghost": entry.ghost, "label": label, "half_width": half_width,
+			"colour_at": MinigolfPalette.trail_colours(int(entry.get("trail", 0)), tint, func() -> float: return _time)})
 
 
 ## How far down the canvas the HUD's clock, hole name and strokes reach, at most.
@@ -410,12 +410,13 @@ func show_ghosts(tick: float) -> void:
 			var half: float = g.half_width
 			label.offset.x = half if on_screen.x < canvas.x * 0.25 else (-half if on_screen.x > canvas.x * 0.75 else 0.0)
 		if g.node.visible:
-			_ghost_trail(ghost, tick, g.tint)
+			_ghost_trail(ghost, tick, g.colour_at)
 
 
-## A short ribbon in the ghost's own saturated colour through its last places, only while it
-## moves, a darker edge on each side so it reads on light and dark grass alike.
-func _ghost_trail(ghost: MinigolfGhost, tick: float, tint: Color) -> void:
+## A short ribbon in the ghost's trail colours (`colour_at`, as the friend's own trail) through
+## its last places, only while it moves, a darker edge on each side so it reads on light and dark
+## grass alike.
+func _ghost_trail(ghost: MinigolfGhost, tick: float, colour_at: Callable) -> void:
 	var points: Array[Vector3] = []
 	for k in GHOST_TRAIL:
 		points.append(ghost.at(maxf(0.0, tick - k * GHOST_TRAIL_STEP)))
@@ -435,6 +436,7 @@ func _ghost_trail(ghost: MinigolfGhost, tick: float, tint: Color) -> void:
 			var fade := 1.0 - float(i) / (points.size() - 1)
 			var width := MinigolfSim.RADIUS * 0.85 * sqrt(fade)
 			var alpha := (0.55 + 0.4 * strength) * sqrt(fade)
+			var tint: Color = colour_at.call(1.0 - fade)
 			_ghost_trail_mesh.surface_set_color(Color(tint, alpha))
 			_ghost_trail_mesh.surface_add_vertex(points[i] + lift)
 			_ghost_trail_mesh.surface_set_color(Color(tint.darkened(0.35), alpha))
