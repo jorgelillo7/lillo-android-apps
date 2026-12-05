@@ -20,11 +20,20 @@ FOLDER = re.compile(r"^/[a-z0-9-]+/$")
 
 
 def manifest_prefixes(path: Path) -> list[str]:
-    """The pathPrefix values of the intent filters that name HOST."""
+    """The pathPrefix values of the intent filters that name HOST.
+
+    A filter on HOST with no pathPrefix, or with any other path attribute, would take more than
+    one folder, so it is reported as the prefix "(none)" or the attribute itself, which fail.
+    """
     found = []
     for block in re.findall(r"<intent-filter.*?</intent-filter>", path.read_text(), re.S):
-        if HOST in block:
-            found += re.findall(r'android:pathPrefix="([^"]*)"', block)
+        if HOST not in block:
+            continue
+        prefixes = re.findall(r'android:pathPrefix="([^"]*)"', block)
+        others = re.findall(r'android:(path|pathPattern|pathAdvancedPattern|pathSuffix)="', block)
+        found += prefixes + [f"({name})" for name in others]
+        if not prefixes and not others:
+            found.append("(none)")
     return found
 
 
