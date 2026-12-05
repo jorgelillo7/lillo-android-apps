@@ -48,12 +48,18 @@ var falls := 0
 ## Where the ball was shot from last: where it comes back after leaving the island.
 var last_rest := Vector3.ZERO
 var events: Array = []
+## The day's rules (MinigolfTwist.rules): every surface's resistance is multiplied by
+## `resistance`, and the cup takes a ball within `cup_radius`.
+var resistance := 1.0
+var cup_radius := CUP_RADIUS
 var _lipped := false
 var _sub := 0
 
 
-func _init(on_hole: MinigolfHole) -> void:
+func _init(on_hole: MinigolfHole, rules := {}) -> void:
 	hole = on_hole
+	resistance = float(rules.get("resistance", 1.0))
+	cup_radius = float(rules.get("cup_radius", CUP_RADIUS))
 	var tee := hole.to_world(hole.tee)
 	position = tee + Vector3(0, RADIUS, 0)
 	last_rest = position
@@ -143,7 +149,7 @@ func _roll(dt: float, ground: float) -> void:
 		var push := Vector2(MinigolfHole.DIRS[cell.boost])
 		if flat.dot(push) < BOOST_TOP:
 			flat += push * BOOST * dt
-	var resist: float = RESISTANCE.get(cell.get("surface", "grass"), RESISTANCE.grass)
+	var resist: float = RESISTANCE.get(cell.get("surface", "grass"), RESISTANCE.grass) * resistance
 	if flat.length() < SETTLE_SPEED and slope == Vector2.ZERO:
 		resist += SETTLE_EXTRA
 	var speed := flat.length()
@@ -227,8 +233,9 @@ func _bounce_segment(a: Vector2, b: Vector2, half: float, moving: Vector2, spin:
 
 
 ## The blades of a mover at time `t` in ticks: [[a, b, velocity, spin, centre]] in metres.
-## windmill: {at, length, blades, period, phase} turns round `at`; gate: {at, to, width, period,
-## phase} slides a bar of `width` across between `at` and `to`.
+## windmill: {at, length, blades, period, phase, turn (1, or -1 for the other way round)} turns
+## round `at`; gate: {at, to, width, period, phase} slides a bar of `width` across between `at`
+## and `to`.
 static func mover_segments(m: Dictionary, t: float) -> Array:
 	var centre := Vector2(m.at[0], m.at[1]) * MinigolfHole.CELL
 	var period := float(m.get("period", 240))
@@ -237,9 +244,10 @@ static func mover_segments(m: Dictionary, t: float) -> Array:
 	if m.kind == "windmill":
 		var length := float(m.get("length", 0.8)) * MinigolfHole.CELL
 		var count := int(m.get("blades", 2))
-		var spin := TAU * TICKS / period
+		var turn := float(m.get("turn", 1.0))
+		var spin := turn * TAU * TICKS / period
 		for i in count:
-			var angle := TAU * (t / period + phase + float(i) / count / 2.0)
+			var angle := turn * TAU * (t / period + phase + float(i) / count / 2.0)
 			var d := Vector2(cos(angle), sin(angle))
 			# Each blade crosses the hub: it reaches out on both sides.
 			out.append([centre - d * length, centre + d * length, Vector2.ZERO, spin, centre])
@@ -271,7 +279,7 @@ func _cup() -> void:
 		return
 	var centre := hole.to_world(hole.cup)
 	var off := Vector2(position.x - centre.x, position.z - centre.z)
-	if off.length() >= CUP_RADIUS:
+	if off.length() >= cup_radius:
 		_lipped = false
 		return
 	var v := Vector2(velocity.x, velocity.z)
@@ -284,7 +292,7 @@ func _cup() -> void:
 		_lipped = true
 		var side := signf(v.orthogonal().dot(off))
 		side = 1.0 if side == 0.0 else side
-		v = v.rotated(-side * LIP_TURN * (1.0 - off.length() / CUP_RADIUS)) * 0.85
+		v = v.rotated(-side * LIP_TURN * (1.0 - off.length() / cup_radius)) * 0.85
 		velocity.x = v.x
 		velocity.z = v.y
 		events.append({"type": "lip"})
@@ -314,9 +322,10 @@ func _settle() -> void:
 
 
 ## Plays `shots` ([angle, power] or [angle, power, wait ticks]) each as soon as the ball is ready,
-## for at most `limit` ticks. Returns {holed, ticks (the clock), strokes, falls}.
-static func replay(on_hole: MinigolfHole, shots: Array, limit := 60 * 90) -> Dictionary:
-	var sim := MinigolfSim.new(on_hole)
+## for at most `limit` ticks under the day's `rules`. Returns {holed, ticks (the clock), strokes,
+## falls}.
+static func replay(on_hole: MinigolfHole, shots: Array, limit := 60 * 90, rules := {}) -> Dictionary:
+	var sim := MinigolfSim.new(on_hole, rules)
 	var next := 0
 	var waited := 0
 	while sim.tick < limit and not sim.holed:

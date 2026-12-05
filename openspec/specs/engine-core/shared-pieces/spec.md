@@ -6,7 +6,7 @@ formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_formation`, `test_about`)
+  `test_colours`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -121,3 +121,21 @@ behind the player's bar.
 - *Verifies:* `test_a_skin_is_tinted_baked_once_and_cached`, `test_a_skin_box_keeps_the_slice_margins`,
   `test_dress_gives_every_button_state_a_skin`,
   `test_the_chart_draws_both_sides_on_the_scale_and_a_preview_as_a_gain`
+
+### Requirement: Choices to earn and a trail behind a moving thing
+
+`LilloUnlockRow` SHALL show a row of choices drawn by the game, ring the chosen one, and put a
+padlock on each one not earned: tapping it emits `locked_picked` and never changes the choice.
+`LilloRibbonTrail` SHALL draw a ribbon through its head's last places, narrowing and fading
+towards the tail in the colours the game gives along it, nothing once faded out; a rainbow runs
+through the hues.
+
+#### Scenario: unlock row and ribbon
+- **WHEN** an earned choice is tapped **THEN** it is picked; a locked one is not, and says so; a tap out of range does nothing
+- **WHEN** the row is drawn **THEN** every choice is drawn by the game and only locked ones wear a padlock, dimmed
+- **WHEN** the head moves **THEN** the ribbon follows its last places, narrowing and fading in the game's colours
+- **WHEN** the trail is faded out **THEN** nothing is drawn
+- *Verifies:* `test_an_earned_choice_is_picked`, `test_a_choice_not_earned_is_never_picked`,
+  `test_every_choice_is_drawn_and_only_locked_ones_wear_a_padlock`, `test_a_moving_head_leaves_a_ribbon_of_its_last_places`,
+  `test_nothing_is_drawn_while_it_is_faded_out`, `test_it_fades_and_narrows_towards_the_tail_in_the_games_colours`,
+  `test_a_rainbow_runs_through_the_hues`

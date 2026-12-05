@@ -12,9 +12,12 @@ const BEVEL := 0.06
 ## Tiles per cell side on the track, and the width of the soft darker edge along a rail.
 const SUB := 4
 const EDGE := 0.55
+## How far an icy day frosts the grass towards the ice's sheen.
+const FROST := 0.45
 const WATER := preload("res://view/water.gdshader")
 const FOLIAGE := preload("res://view/foliage.gdshader")
 const CLOUD := preload("res://view/cloud.gdshader")
+const BEAM := preload("res://view/beam.gdshader")
 const ICE := preload("res://view/ice.gdshader")
 ## Each course's landmarks, one per hole in turn, on an islet of its own beyond the cup.
 const LANDMARKS := [["windmill_house", "bandstand", "fountain"], ["lighthouse", "beach_bar", "fountain"],
@@ -66,6 +69,7 @@ var calm := false:
 var _leaves: ShaderMaterial
 var sun: DirectionalLight3D
 var environment: WorldEnvironment
+var _rules := {}
 
 
 func _init(palette: Dictionary) -> void:
@@ -77,19 +81,22 @@ func _ready() -> void:
 	_sky()
 
 
-func set_palette(palette: Dictionary) -> void:
+## Redraws the sky in `palette`, and the hole too when `rebuild` (otherwise the next `build` does).
+func set_palette(palette: Dictionary, rebuild := true) -> void:
 	colours = palette
 	for child in get_children():
 		child.queue_free()
 	_content = null
 	_sky()
-	if hole:
-		build(hole)
+	if hole and rebuild:
+		build(hole, _rules)
 
 
-## Draws `on_hole`, replacing whatever was there.
-func build(on_hole: MinigolfHole) -> void:
+## Draws `on_hole`, replacing whatever was there. `rules`: {cup_radius (the cup drawn to the
+## day's size), flag (MinigolfCosmetics.FLAGS)}.
+func build(on_hole: MinigolfHole, rules := {}) -> void:
 	hole = on_hole
+	_rules = rules
 	stripe = MinigolfPalette.stripe(hole.course)
 	if _content:
 		_content.queue_free()
@@ -110,6 +117,8 @@ func build(on_hole: MinigolfHole) -> void:
 	_water_st = KIT.begin()
 	_islands(ground)
 	_track(ground)
+	if bool(_rules.get("icy", false)):
+		_frost(ground)
 	_rails(rails)
 	_bumpers(_props)
 	_cup(_props)
@@ -479,9 +488,42 @@ static func _resample(outline: PackedVector2Array, spacing: float) -> PackedVect
 	return out
 
 
+## Frost glints on an icy day: small four-pointed stars lying on the grass, two per cell, placed
+## by the hole so they never move between builds.
+func _frost(st: SurfaceTool) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(hole.id + "-frost")
+	var c := MinigolfHole.CELL
+	for key: Vector2i in hole.cells:
+		if hole.cells[key].surface != "grass":
+			continue
+		for n in 2:
+			var at := Vector2(key.x * c + random.randf_range(0.3, c - 0.3), key.y * c + random.randf_range(0.3, c - 0.3))
+			var y := hole.height_at(at.x, at.y) + 0.012
+			var r := random.randf_range(0.07, 0.12)
+			var centre := Vector3(at.x, y, at.y)
+			for k in 4:
+				var d := Vector2.from_angle(k * PI / 2.0 + 0.4)
+				var tip := Vector3(d.x, 0, d.y) * r
+				var side := Vector3(-d.y, 0, d.x) * r * 0.22
+				KIT.tri(st, centre + side, centre + tip, centre - side, Color.WHITE)
+
+
+## How far `p` is from side `dir` of the cell at (`x0`, `z0`), `c` wide.
+static func _towards_edge(p: Vector2, x0: float, z0: float, c: float, dir: String) -> float:
+	match dir:
+		"N": return p.y - z0
+		"S": return z0 + c - p.y
+		"W": return p.x - x0
+	return x0 + c - p.x
+
+
 ## The track: each cell in half-metre tiles so the mown bands run a metre wide and the grass
-## darkens softly towards a rail; sand and ice, boost strips, cliff faces where a level drops.
+## darkens softly towards a rail; sand and ice, boost strips, cliff faces where a level drops. On
+## an icy day the grass is frosted; at night an open edge is lit.
 func _track(st: SurfaceTool) -> void:
+	var frosty := bool(_rules.get("icy", false))
+	var night := colours.has("glow")
 	var c := MinigolfHole.CELL
 	var tile := c / SUB
 	var low := hole.lowest_level() * MinigolfHole.LEVEL - 0.03
@@ -502,6 +544,8 @@ func _track(st: SurfaceTool) -> void:
 					"ice": base = colours.ice
 				if cell.boost != "":
 					base = colours.fairway
+				if frosty and cell.surface == "grass":
+					base = base.lerp(colours.ice_sheen, FROST)
 				var corners := [Vector2(x0 + i * tile, z0 + j * tile), Vector2(x0 + (i + 1) * tile, z0 + j * tile),
 					Vector2(x0 + (i + 1) * tile, z0 + (j + 1) * tile), Vector2(x0 + i * tile, z0 + (j + 1) * tile)]
 				var points := []
@@ -515,6 +559,15 @@ func _track(st: SurfaceTool) -> void:
 					if bordered.W: edge = minf(edge, (p.x - x0) / EDGE)
 					if bordered.E: edge = minf(edge, (x0 + c - p.x) / EDGE)
 					var shade: Color = colours.fairway_edge if cell.surface == "grass" else base.darkened(0.12)
+					# At night an edge with no rail, where the ball falls, is lit instead of shaded.
+					var drop := 1.0
+					if night:
+						for dir in ["N", "S", "W", "E"]:
+							if bordered[dir] and hole.open.has("%d,%d,%s" % [key.x, key.y, dir]):
+								drop = minf(drop, _towards_edge(p, x0, z0, c, dir) / EDGE)
+					if drop < 1.0:
+						tints.append(base.lerp(colours.glow, 0.7 * (1.0 - clampf(drop, 0.0, 1.0))))
+						continue
 					tints.append(base.lerp(shade, 0.85 * (1.0 - clampf(edge, 0.0, 1.0))))
 				if cell.surface == "ice":
 					KIT.quad4(_ice_st, points[0], points[1], points[2], points[3], tints[0], tints[1], tints[2], tints[3])
@@ -690,21 +743,47 @@ func _bumpers(st: SurfaceTool) -> void:
 		KIT.cylinder(st, Transform3D(Basis(), Vector3(at.x, y + 0.4, at.y)), r * 0.9, r * 0.5, 0.08, 14, colours.white)
 
 
+## The cup at the day's size (a white lip, a shaded rim, the hole), the player's flag in it and, at
+## night, a lamp over it.
 func _cup(st: SurfaceTool) -> void:
 	var at := hole.to_world(hole.cup)
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.004, 0)), 0.34, 0.34, 0.006, 20, colours.white)
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.008, 0)), 0.27, 0.27, 0.004, 20, colours.cup.lightened(0.18))
-	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.01, 0)), 0.2, 0.2, 0.004, 20, colours.cup)
+	var k := float(_rules.get("cup_radius", MinigolfSim.CUP_RADIUS)) / MinigolfSim.CUP_RADIUS
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.004, 0)), 0.34 * k, 0.34 * k, 0.006, 20, colours.white)
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.008, 0)), 0.27 * k, 0.27 * k, 0.004, 20, colours.cup.lightened(0.18))
+	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.01, 0)), 0.2 * k, 0.2 * k, 0.004, 20, colours.cup)
 	_flag = Node3D.new()
 	_flag.position = at + Vector3(0.0, 0.0, 0.0)
 	_content.add_child(_flag)
 	var flag := KIT.begin()
+	var cloth: Array = MinigolfPalette.flag(int(_rules.get("flag", 0)))
 	KIT.cylinder(flag, Transform3D(Basis(), Vector3(0, 0, 0)), 0.025, 0.025, 1.5, 6, colours.white)
-	KIT.tri(flag, Vector3(0, 1.48, 0), Vector3(0.55, 1.33, 0.0), Vector3(0, 1.15, 0), colours.flag)
-	KIT.tri(flag, Vector3(0, 1.48, 0), Vector3(0, 1.15, 0), Vector3(0.55, 1.33, 0.0), colours.flag)
+	for side in [[Vector3(0.55, 1.33, 0.0), Vector3(0, 1.15, 0)], [Vector3(0, 1.15, 0), Vector3(0.55, 1.33, 0.0)]]:
+		KIT.tri(flag, Vector3(0, 1.48, 0), side[0], side[1], cloth[0])
+	# A band by the pole in the flag's second colour, on both faces.
+	var band := [Vector3(0.03, 1.47, 0), Vector3(0.15, 1.44, 0), Vector3(0.15, 1.2, 0), Vector3(0.03, 1.16, 0)]
+	for face in [[0.004, [0, 1, 2, 0, 2, 3]], [-0.004, [0, 2, 1, 0, 3, 2]]]:
+		var lift := Vector3(0, 0, face[0])
+		var order: Array = face[1]
+		for t in 2:
+			KIT.tri(flag, band[order[t * 3]] + lift, band[order[t * 3 + 1]] + lift, band[order[t * 3 + 2]] + lift, cloth[1])
 	var m := KIT.material()
 	LilloMaterials.outlined(m, colours.ink, 2.0)
 	_flag.add_child(_instance(KIT.finish(flag, m)))
+	if colours.has("glow"):
+		var lamp := OmniLight3D.new()
+		lamp.light_color = colours.glow
+		lamp.light_energy = 2.2
+		lamp.omni_range = 3.2
+		lamp.position = at + Vector3(0, 1.0, 0)
+		_content.add_child(lamp)
+		var ring := StandardMaterial3D.new()
+		ring.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.albedo_color = colours.glow
+		var glow := KIT.begin()
+		var outer := 0.34 * k + 0.07
+		# Under the cup's lip, so only a ring of it shows round the cup.
+		KIT.cylinder(glow, Transform3D(Basis(), at + Vector3(0, 0.001, 0)), outer, outer, 0.003, 24, colours.glow)
+		_content.add_child(_instance(KIT.finish(glow, ring)))
 
 
 func _tee(st: SurfaceTool) -> void:
@@ -1064,11 +1143,17 @@ func _lighthouse(xf: Transform3D) -> void:
 		cone.bottom_radius = 1.4
 		cone.height = 6.0
 		cone.radial_segments = 8
-		cone.rings = 1
+		cone.rings = 6
 		cone.cap_top = false
 		cone.cap_bottom = false
 		beam.mesh = cone
-		beam.material_override = LilloMaterials.flat(Color(colours.lamp, 0.22), true)
+		# Added light that fades away from the lamp: an alpha-blended cone was drawn as a solid
+		# wedge over the sky and clouds.
+		var light := ShaderMaterial.new()
+		light.shader = BEAM
+		light.set_shader_parameter("colour", colours.lamp)
+		light.set_shader_parameter("half_length", cone.height / 2.0)
+		beam.material_override = light
 		beam.transform = Transform3D(Basis(Vector3.FORWARD, PI / 2.0), Vector3(3.2, 0.21, 0))
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lamp.add_child(beam)

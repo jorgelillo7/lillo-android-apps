@@ -70,9 +70,111 @@ static func player_id(path := LilloSettings.PATH) -> int:
 	return id
 
 
+## The player as friends see them: name, avatar, ball (colour and pattern, MinigolfCosmetics),
+## trail and flag; a pattern, trail or flag no longer earned shows as the first one.
 static func profile(path := LilloSettings.PATH) -> Dictionary:
+	var earned := stats(path)
+	var colour := MinigolfCosmetics.colour_of(int(LilloSettings.read("ball", 0, path)))
+	var pattern := MinigolfCosmetics.worn("pattern", LilloSettings.read("pattern", 0, path), earned)
 	return {"name": LilloSettings.read("name", "", path), "avatar": LilloSettings.read("avatar", 0, path),
-		"ball": LilloSettings.read("ball", 0, path)}
+		"ball": MinigolfCosmetics.ball_id(colour, pattern), "colour": colour, "pattern": pattern,
+		"trail": MinigolfCosmetics.worn("trail", LilloSettings.read("trail", 0, path), earned),
+		"flag": MinigolfCosmetics.worn("flag", LilloSettings.read("flag", 0, path), earned)}
+
+
+## Stores the pattern, trail and flag picked; one not yet earned is not kept.
+static func save_cosmetics(pattern: int, trail: int, flag: int, path := LilloSettings.PATH) -> void:
+	var earned := stats(path)
+	LilloSettings.write("pattern", MinigolfCosmetics.worn("pattern", pattern, earned), path)
+	LilloSettings.write("trail", MinigolfCosmetics.worn("trail", trail, earned), path)
+	LilloSettings.write("flag", MinigolfCosmetics.worn("flag", flag, earned), path)
+
+
+## Puts on item `index` of `kind` ("pattern", "trail" or "flag"), keeping the other two.
+static func wear(kind: String, index: int, path := LilloSettings.PATH) -> void:
+	var me := profile(path)
+	var chosen := {"pattern": int(me.pattern), "trail": int(me.trail), "flag": int(me.flag)}
+	chosen[kind] = index
+	save_cosmetics(chosen.pattern, chosen.trail, chosen.flag, path)
+
+
+## What the results since `before` (a stats() taken earlier) have just unlocked, [[kind, index]],
+## remembered as news for the locker until it is opened (`locker_news`).
+static func unlocks_since(before: Dictionary, path := LilloSettings.PATH) -> Array:
+	var found := MinigolfCosmetics.newly_unlocked(before, stats(path))
+	if not found.is_empty():
+		LilloSettings.write("locker_news", true, path)
+	return found
+
+
+## True while something unlocked has not been seen in the locker.
+static func locker_news(path := LilloSettings.PATH) -> bool:
+	return LilloSettings.read("locker_news", false, path)
+
+
+static func locker_seen(path := LilloSettings.PATH) -> void:
+	LilloSettings.write("locker_news", false, path)
+
+
+## `run` (a code's fields) as the player is now: name, face and cosmetics from the profile.
+static func dressed(run: Dictionary, path := LilloSettings.PATH) -> Dictionary:
+	var me := profile(path)
+	var out := run.duplicate()
+	out.name = me.name if me.name != "" else "?"
+	out.avatar = me.avatar
+	out.ball = me.ball
+	out.trail = me.trail
+	out.flag = me.flag
+	return out
+
+
+## What unlocks cosmetics: {medals, golds (holes with that medal), cups ([bool] per course: a
+## medal on every hole), gold_courses (courses with gold on every hole), days (days today's round
+## was finished), best_streak (most such days in a row), course_medals ([int] per course: holes
+## with a medal), most_course_golds (the most golds in one course)}.
+static func stats(path := LilloSettings.PATH) -> Dictionary:
+	var medals := 0
+	var golds := 0
+	var cups := []
+	var gold_courses := 0
+	var course_medals := []
+	var most_course_golds := 0
+	for c in MinigolfCourses.course_count():
+		var with_medal := 0
+		var with_gold := 0
+		for n in MinigolfCourses.hole_count(c):
+			var s := stars(c, n + 1, path)
+			with_medal += 1 if s > 0 else 0
+			with_gold += 1 if s == 3 else 0
+		medals += with_medal
+		golds += with_gold
+		cups.append(with_medal == MinigolfCourses.hole_count(c))
+		gold_courses += 1 if with_gold == MinigolfCourses.hole_count(c) else 0
+		course_medals.append(with_medal)
+		most_course_golds = maxi(most_course_golds, with_gold)
+	return {"medals": medals, "golds": golds, "cups": cups, "gold_courses": gold_courses,
+		"course_medals": course_medals, "most_course_golds": most_course_golds,
+		"days": LilloSettings.read("rounds_days", 0, path), "best_streak": LilloSettings.read("rounds_best_streak", 0, path),
+		"streak": streak(LilloDaily.today(), path)}
+
+
+## Days in a row today's round was finished, up to `today` (a run that ended yesterday still
+## counts until today is over).
+static func streak(today: int, path := LilloSettings.PATH) -> int:
+	var last: int = LilloSettings.read("rounds_last_day", -10, path)
+	return LilloSettings.read("rounds_streak", 0, path) if last >= today - 1 else 0
+
+
+## Counts `day` as a day today's round was finished: days played, the streak and the best streak.
+static func count_day(day: int, path := LilloSettings.PATH) -> void:
+	var last: int = LilloSettings.read("rounds_last_day", -10, path)
+	if last == day:
+		return
+	var run: int = LilloSettings.read("rounds_streak", 0, path) + 1 if last == day - 1 else 1
+	LilloSettings.write("rounds_last_day", day, path)
+	LilloSettings.write("rounds_streak", run, path)
+	LilloSettings.write("rounds_days", int(LilloSettings.read("rounds_days", 0, path)) + 1, path)
+	LilloSettings.write("rounds_best_streak", maxi(run, LilloSettings.read("rounds_best_streak", 0, path)), path)
 
 
 static func save_profile(name: String, avatar: int, ball: int, path := LilloSettings.PATH) -> void:
@@ -91,6 +193,7 @@ static func keep_official(day: int, code: String, path := LilloSettings.PATH) ->
 	if official_code(day, path) != "":
 		return false
 	LilloSettings.write("daily_%d" % day, code, path)
+	count_day(day, path)
 	return true
 
 
@@ -100,7 +203,8 @@ static func table(day: int, path := LilloSettings.PATH) -> Dictionary:
 
 
 ## Adds a friend's run (decoded) to its day's table. Refused, with the reason, when it is the
-## player's own, from another day than today or yesterday, or not for that day's round.
+## player's own, from another day than today or yesterday, not for that day's round, or played
+## on another twist than that day's (a game from before twists plays every day plain).
 static func receive(run: Dictionary, code: String, today: int, path := LilloSettings.PATH) -> String:
 	if run.is_empty():
 		return "invalid"
@@ -114,8 +218,10 @@ static func receive(run: Dictionary, code: String, today: int, path := LilloSett
 	var ids: Array = run.holes.map(func(h: Dictionary) -> String: return h.hole)
 	if ids != round_ids:
 		return "round"
+	if int(run.get("twist", MinigolfTwist.NONE)) != MinigolfTwist.of_day(run.day):
+		return "twist"
 	var day_table := table(run.day, path)
-	day_table[run.id] = {"name": run.name, "avatar": run.avatar, "ball": run.ball,
+	day_table[run.id] = {"name": run.name, "avatar": run.avatar, "ball": run.ball, "flag": run.get("flag", 0),
 		"total": MinigolfShareCode.total(run), "holes": run.holes.map(func(h: Dictionary) -> int: return h.ticks),
 		"code": code}
 	LilloSettings.write("table_%d" % run.day, day_table, path)
@@ -135,24 +241,24 @@ static func standings(day: int, path := LilloSettings.PATH) -> Array:
 	var own := official_code(day, path)
 	if own != "":
 		var me := profile(path)
-		var run := MinigolfShareCode.decode(own, 255, 255)
+		var run := MinigolfShareCode.read(own)
 		if not run.is_empty():
-			rows.append({"name": me.name if me.name != "" else run.name, "avatar": me.avatar, "ball": me.ball,
+			rows.append({"name": me.name if me.name != "" else run.name, "avatar": me.avatar, "ball": me.ball, "flag": me.flag,
 				"total": MinigolfShareCode.total(run), "holes": run.holes.map(func(h: Dictionary) -> int: return h.ticks),
 				"me": true, "code": own, "id": run.id})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.total < b.total)
 	return rows
 
 
-## Today's ghosts for a hole from the table: [{name, avatar, ball, ghost}].
-static func ghosts(day: int, hole_id: String, avatars: int, balls: int, path := LilloSettings.PATH) -> Array:
+## Today's ghosts for a hole from the table: [{name, avatar, ball, trail, ghost}].
+static func ghosts(day: int, hole_id: String, path := LilloSettings.PATH) -> Array:
 	var out := []
 	var day_table := table(day, path)
 	for id in day_table:
-		var run := MinigolfShareCode.decode(day_table[id].code, avatars, balls)
+		var run := MinigolfShareCode.read(day_table[id].code)
 		for h in run.get("holes", []):
 			if h.hole == hole_id:
-				out.append({"name": run.name, "avatar": run.avatar, "ball": run.ball, "ghost": h.ghost})
+				out.append({"name": run.name, "avatar": run.avatar, "ball": run.ball, "trail": run.trail, "ghost": h.ghost})
 	return out
 
 

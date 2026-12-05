@@ -6,13 +6,17 @@ drops. The first round of the day is the official time, and a link carries it (w
 path as a ghost) to the group's chat; friends' links pasted back fill the day's table and race on
 your holes as ghosts. No server, no account, no ads, no purchases, the same ball for everybody.
 
+Some days the round brings a twist (`game/twist.gd`): mirrored holes, ice, a small cup or night.
+The ball's pattern, its trail and the flag are earned by playing (`game/cosmetics.gd`), travel in
+the link and never change a shot.
+
 Also: three courses of six holes with bronze, silver and gold times (Meadow, Coast, Sierra),
 Stroll (any hole, no clock, strokes only) and pass and play for 2 to 4 on one phone. Spanish and
 English. Study and design: [docs/plans/minigolf.md](../../docs/plans/minigolf.md); design notes:
 [DESIGN.md](DESIGN.md); commands: [OPERATIONS.md](OPERATIONS.md); history:
 [release-notes.md](release-notes.md); behaviour: `openspec/specs/minigolf/`.
 
-Status: 1.0 on [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf).
+Status: 1.1 on [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf).
 
 ## Structure
 

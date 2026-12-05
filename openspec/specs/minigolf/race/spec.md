@@ -6,8 +6,9 @@ group's chat as a link, and friends' codes pasted back join the day's table and 
 as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
-  `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`),
+  `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
+  `engine/minigolf/game/cosmetics.gd`
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`),
   `engine/core/tests/test_android.gd`
 
 ---
@@ -124,3 +125,42 @@ with a tall screen, stay inside the safe area and keep the hole's name clear of 
 - *Verifies:* `test_times_read_with_a_comma_in_spanish_and_a_point_in_english`, `test_the_clock_digits_sit_inside_their_plate`,
   `test_the_clock_reads_against_its_plate`, `test_the_clock_warns_only_as_a_medal_is_about_to_slip`,
   `test_the_hud_scales_with_the_screen_and_stays_in_the_safe_area`
+
+### Requirement: Some days bring a twist
+
+From 14 December 2026 (day 20801) each block of eight days SHALL hold four plain days and each
+twist once (mirrored, icy, small cup, night), shuffled by `hash("minigolf-twists-<block>-<try>")`:
+the first try that never gives the same twist two days running nor more than two twist days in a
+row, across the block's edges too, and whose first twist ever is mirrored or night; known days are
+pinned. A twist is part of the day: it SHALL be named on the menu, on the round's card before it
+starts and on the HUD, and a friend's code SHALL carry its day's twist and be refused when it does
+not match. Mirrored, icy and small-cup times SHALL earn no medals nor course bests (night only
+changes the picture): the round's result and the shared message show the twist's tag or badge
+instead of medals, and the card says "No medals or bests today"; the official round and the day's
+table keep the times. Courses, Stroll, pass and play and challenges are always played plain.
+
+#### Scenario: the day's twist
+- **WHEN** the days from 20801 are drawn **THEN** they give the pinned twists, and every block holds each twist once
+- **WHEN** 120 blocks are drawn **THEN** no twist falls on two days running, no more than two twist days come in a row, and the first twist is mirrored or night
+- **WHEN** a friend's code carries another twist than its day's **THEN** it is refused
+- **WHEN** a twisted round is the player's official one **THEN** it stays on the table, but sets no course best
+- **WHEN** an icy, small-cup or mirrored round is shared **THEN** the message has the twist's badge, not medals; a plain or night round has a medal per hole
+- **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
+- *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_the_twists_never_repeat_or_pile_up_and_open_gently`,
+  `test_a_friends_code_must_be_of_the_days_twist`,
+  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
+  `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`
+
+### Requirement: Codes carry the player's cosmetics
+
+A code SHALL carry the ball as one byte, colour + 16 × pattern, so a plain ball keeps its format 1
+id, plus the trail and flag; the format stays 2. Sending SHALL wear only what the player has
+earned. A ghost whose ball flew off the island and came back SHALL still decode (a 20 m margin
+round the hole).
+
+#### Scenario: cosmetics in a code
+- **WHEN** a code with a patterned ball, a trail and a flag is decoded **THEN** all three come back, and an unknown pattern is refused
+- **WHEN** a round is shared **THEN** it wears the player's chosen and earned cosmetics
+- **WHEN** a ghost leaves the hole's bounds in flight **THEN** the code still decodes
+- *Verifies:* `test_a_code_carries_the_ball_pattern_trail_and_flag`, `test_a_shared_code_wears_the_players_cosmetics`,
+  `test_a_ghost_that_flies_off_the_island_still_decodes`

@@ -3,13 +3,14 @@
 class_name MinigolfDemo
 extends RefCounted
 
-const FRIENDS := [["Lola", 0, 1], ["Paco", 2, 3], ["Abuela Mari", 4, 2], ["Iker", 6, 4], ["Nerea", 8, 5],
-	["Toni", 10, 1], ["Sara", 5, 3], ["Dani", 9, 2]]
+## Name, avatar, ball (colour + 16 × pattern), trail, flag.
+const FRIENDS := [["Lola", 0, 1, 1, 1], ["Paco", 2, 19, 0, 0], ["Abuela Mari", 4, 34, 2, 2], ["Iker", 6, 4, 3, 4],
+	["Nerea", 8, 53, 1, 3], ["Toni", 10, 1, 0, 0], ["Sara", 5, 3, 2, 1], ["Dani", 9, 2, 0, 0]]
 
 
-## A run of `shots` on `hole` with its ghost: {ticks, strokes, ghost, holed}.
-static func play(hole: MinigolfHole, shots: Array, aim_pause := 0) -> Dictionary:
-	var sim := MinigolfSim.new(hole)
+## A run of `shots` on `hole` with its ghost, under the day's `rules`: {ticks, strokes, ghost, holed}.
+static func play(hole: MinigolfHole, shots: Array, aim_pause := 0, rules := {}) -> Dictionary:
+	var sim := MinigolfSim.new(hole, rules)
 	var ghost := MinigolfGhost.new()
 	var next := 0
 	var waited := 0
@@ -31,14 +32,15 @@ static func play(hole: MinigolfHole, shots: Array, aim_pause := 0) -> Dictionary
 	return {"ticks": sim.clock(), "strokes": sim.strokes, "ghost": ghost, "holed": sim.holed}
 
 
-## Code of friend `index`'s run of `day`'s round: the reference shots after a pause that grows
-## with the index, so the friends finish apart.
-static func friend_code(index: int, day: int) -> String:
+## Code of friend `index`'s run of `day`'s round on `twist` (the day's own when -1): the
+## reference shots after a pause that grows with the index, so the friends finish apart.
+static func friend_code(index: int, day: int, twist := -1) -> String:
 	var f: Array = FRIENDS[index % FRIENDS.size()]
+	var on := MinigolfTwist.of_day(day) if twist < 0 else twist
 	var holes := []
 	for id in MinigolfDaily.round_of(day):
-		var hole := MinigolfCourses.by_id(id)
-		var run := play(hole, hole.solution, 40 + index * 23)
+		var hole := MinigolfTwist.hole(id, on)
+		var run := play(hole, hole.solution, 40 + index * 23, MinigolfTwist.rules(on))
 		holes.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
 	return MinigolfShareCode.encode({"day": day, "id": 1000 + index, "name": f[0], "avatar": f[1], "ball": f[2],
-		"holes": holes})
+		"trail": f[3], "flag": f[4], "twist": on, "holes": holes})

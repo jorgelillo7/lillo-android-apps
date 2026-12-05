@@ -419,8 +419,9 @@ solution: [[tick, angle, power], ...]                   the reference run a test
   editor (concept E) cheap later.
 - `tools/hole_board.py` draws every hole top-down on one sheet for review, like the balance report
   of Summandos; `tools/medals.gd` replays the solutions and proposes medal times.
-- Today's round is `hash("minigolf-daily-%d" % day)` over the hole list and the twists, the way
-  Summandos' daily level is drawn from the date.
+- Today's round is `hash("minigolf-daily-%d" % day)` over the hole list, the way
+  Summandos' daily level is drawn from the date; its twist comes from a shuffle of each block of
+  eight days, `hash("minigolf-twists-%d" % block)`: four plain days and each twist once (1.2).
 
 ### The link
 

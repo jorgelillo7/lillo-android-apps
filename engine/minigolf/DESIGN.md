@@ -25,6 +25,31 @@ The fairway is the brightest large surface and the ball the brightest small one.
 told by the rail's stripe; surfaces and every ball colour are checked against the fairway with
 `LilloColours` under every kind of colour vision (`tests/test_palette.gd`).
 
+**Night** is a third look only a night twist brings (`MinigolfPalette.night()`): a navy sky
+(`#1A2250` deep, `#3B4677` clouds), dark teal grass, the ball and cup lit by a warm glow
+(`#FFE7A3`) and a light over the cup; an edge with no rail is lit with that glow, so a drop
+reads in the dark. It passes the same checks as the other two. An **icy** day frosts the grass
+45 % towards `ice_sheen` and scatters white glints on it.
+
+**Twist tags.** Each twist has a drawn icon (`MinigolfUi.draw_twist_icon`: mirrored flags, a
+snowflake, a target, a moon) on a gold-on-ink tag: on the menu, the round's card and its result.
+Nothing on a card is smaller than 24 px (`CARD_SMALLEST`); the note "No medals or bests today" is
+28 px in the coral's dark lip. The How to play card is opaque ink.
+
+**Lighthouse beam.** Added light (`view/beam.gdshader`: additive, no depth write, no fog) that
+fades from the lamp; an alpha-blended cone drew as a solid wedge over the sky and clouds.
+
+**Cosmetics.** A ball id is colour + 16 × pattern (plain, band, dots, halves), the pattern in
+`BALL_TRIMS` (red on the white ball, white on the others) drawn by `view/ball.gdshader` and the
+ghosts' shader; the ball rolls so the pattern shows the spin. Trails: the ball's colour, sparkle
+(white to gold), rainbow and comet (cream to red), drawn by `LilloRibbonTrail`. Flags: a cloth
+and a band near the pole (`FLAG_CLOTHS`, `FLAG_BANDS`): red, meadow teal, coast coral, sierra
+violet, gold. An earned trail is drawn wider and stronger than the plain one. The locker draws
+them flat in 88 px squares (`MinigolfUi.draw_ball`, `draw_trail`, `draw_flag`; sparkle as glints,
+comet as one flame), puts on what is tapped and gives each padlock's progress; a "New!" card shows
+what a result unlocked, and a coral dot marks the gear until the locker is opened. The day's table
+shows each friend's ball and the leader's flag.
+
 ## World
 
 Everything is built from the hole's data at run time (`view/world.gd`), flat-shaded with vertex

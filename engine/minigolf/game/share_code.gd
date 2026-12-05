@@ -1,5 +1,5 @@
 ## A run as a code for the group's chat: the day, who played (an id, a name, an avatar, a ball
-## colour, a trail and a flag), what it is (the day's round, or a challenge on one hole), the
+## with its colour and pattern, a trail and a flag), what it is (the day's round, or a challenge on one hole), the
 ## day's twist, and per hole the time, the strokes and the ghost, packed, deflated and written in
 ## URL-safe base64 after "PD1". Version 1 codes (no trail, flag, kind or twist) still decode. A code is untrusted input: decode() checks its length before and
 ## after inflating, every field's range and that each ghost stays on its hole, and refuses
@@ -12,11 +12,16 @@ const LINK := "https://jorgelillo7.github.io/g/#"
 const VERSION := 2
 const KIND_DAY := 0
 const KIND_CHALLENGE := 1
+## The faces a player can pick (MinigolfAvatar.KINDS).
+const AVATARS := 12
 const NAME_CHARS := 12
 const MAX_CODE_CHARS := 12000
 const MAX_INFLATED := 32768
 const MAX_TICKS := 60 * 60 * 10
 const MAX_STROKES := 99
+## How far beyond its hole (metres) a ghost may go: a ball shot off the island at full speed flies
+## this far before it falls deep enough to be brought back.
+const FLY_MARGIN := 20.0
 const BASE64URL := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 
@@ -55,8 +60,15 @@ static func link(code: String) -> String:
 	return LINK + code
 
 
-## The run in `code`, or {} when anything in it is out of shape. `avatars`, `balls`, `trails`,
-## `flags` and `twists` are how many of each the game has. A challenge holds exactly one hole.
+## The run in `code` checked against everything this game has, or {} (see decode).
+static func read(code: String) -> Dictionary:
+	return decode(code, AVATARS, MinigolfPalette.BALLS.size(), MinigolfCosmetics.TRAILS.size(),
+		MinigolfCosmetics.FLAGS.size(), MinigolfTwist.count())
+
+
+## The run in `code`, or {} when anything in it is out of shape. `avatars`, `balls` (colours; a
+## ball id also carries its pattern, MinigolfCosmetics), `trails`, `flags` and `twists` are how
+## many of each the game has. A challenge holds exactly one hole.
 static func decode(code: String, avatars: int, balls: int, trails := 1, flags := 1, twists := 1) -> Dictionary:
 	var text := code.strip_edges()
 	if not text.begins_with(PREFIX) or text.length() > MAX_CODE_CHARS or text.length() < PREFIX.length() + 8:
@@ -101,7 +113,7 @@ static func decode(code: String, avatars: int, balls: int, trails := 1, flags :=
 		at += 4
 	var count := b.decode_u8(at)
 	at += 1
-	if run.avatar >= avatars or run.ball >= balls or count < 1 or count > MinigolfDaily.HOLES:
+	if run.avatar >= avatars or not MinigolfCosmetics.ball_known(run.ball, balls) or count < 1 or count > MinigolfDaily.HOLES:
 		return {}
 	if run.trail >= trails or run.flag >= flags or run.twist >= twists or run.kind > KIND_CHALLENGE:
 		return {}
@@ -115,7 +127,8 @@ static func decode(code: String, avatars: int, balls: int, trails := 1, flags :=
 		var index := b.decode_u8(at)
 		if index >= all.size():
 			return {}
-		var hole: MinigolfHole = all[index]
+		# The ghost is checked on the hole as the day's twist laid it out.
+		var hole := MinigolfTwist.hole(all[index].id, run.twist)
 		var ticks := b.decode_u16(at + 1)
 		var strokes := b.decode_u8(at + 3)
 		at += 4
@@ -128,7 +141,7 @@ static func decode(code: String, avatars: int, balls: int, trails := 1, flags :=
 		at = read.next
 		var low := hole.lowest_level() * MinigolfHole.LEVEL - MinigolfSim.FALL_DEPTH - 1.0
 		var high := hole.highest_level() * MinigolfHole.LEVEL + 3.0
-		if ghost.points.size() > ticks / MinigolfGhost.EVERY + 2 or not ghost.inside(hole.bounds(), low, high):
+		if ghost.points.size() > ticks / MinigolfGhost.EVERY + 2 or not ghost.inside(hole.bounds(), low, high, FLY_MARGIN):
 			return {}
 		run.holes.append({"hole": hole.id, "ticks": ticks, "strokes": strokes, "ghost": ghost})
 	if at != b.size():

@@ -11,7 +11,6 @@
 ## `--look=day|dusk`, `--lang=es|en`, and LilloCapture's `--shot=<png> --after=<s>`.
 extends Node3D
 
-const AVATARS := 12
 const COUNTDOWN := ["3", "2", "1"]
 
 var texts := MinigolfTexts.for_language(OS.get_locale_language())
@@ -52,6 +51,14 @@ var _frames := 0
 var _frame_time := 0.0
 var _after_profile := ""
 var today := MinigolfDaily.today()
+## Today's twist (MinigolfTwist), or the one `--twist=<name>` asks for.
+var twist := MinigolfTwist.of_day(MinigolfDaily.today())
+## The twist the hole being played is on: today's in the round, none elsewhere.
+var playing_twist := MinigolfTwist.NONE
+## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened.
+var _round_stats := {}
+## The screen an unlock card goes back to.
+var _reveal_back := "menu"
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
 ## The friend's run being played against in "challenge" mode (a decoded code).
@@ -70,6 +77,9 @@ func _ready() -> void:
 		elif arg.begins_with("--look="):
 			look = arg.trim_prefix("--look=")
 			colours = MinigolfPalette.named(look)
+		elif arg.begins_with("--twist="):
+			MinigolfTwist.forced = MinigolfTwist.named(arg.trim_prefix("--twist="))
+			twist = MinigolfTwist.of_day(today)
 	autoplay = args.has("--autoplay") or args.has("--race-check")
 	MinigolfProgress.tidy(today)
 	audio = LilloAudio.new(_sounds())
@@ -81,8 +91,9 @@ func _ready() -> void:
 	camera = MinigolfCameraRig.new()
 	camera.calm = world.calm
 	add_child(camera)
-	ball_view = MinigolfBallView.new(colours, MinigolfPalette.ball(MinigolfProgress.profile().ball))
+	ball_view = MinigolfBallView.new(colours)
 	add_child(ball_view)
+	_wear()
 	ui = MinigolfUi.new(colours, texts, audio)
 	ui.stars_of = func(c: int, n: int) -> int: return MinigolfProgress.stars(c, n)
 	ui.open_of = func(c: int, n: int) -> bool: return MinigolfProgress.hole_open(c, n)
@@ -96,8 +107,8 @@ func _ready() -> void:
 		push_error("share code round trip failed")
 	if args.has("--demo"):
 		for i in 4:
-			MinigolfProgress.receive(MinigolfShareCode.decode(MinigolfDemo.friend_code(i, today), AVATARS,
-				MinigolfPalette.BALLS.size()), MinigolfDemo.friend_code(i, today), today)
+			var code := MinigolfDemo.friend_code(i, today, twist)
+			MinigolfProgress.receive(MinigolfShareCode.read(code), code, today)
 	_start_from(args)
 	_check_link()
 
@@ -115,6 +126,11 @@ func _start_from(args: PackedStringArray) -> void:
 			var h := MinigolfCourses.by_id(arg.trim_prefix("--hole="))
 			if h:
 				mode = "stroll" if args.has("--stroll") else "course"
+				if MinigolfTwist.forced >= 0:
+					# `--twist=` with `--hole=`: that hole alone as today's round on that twist.
+					mode = "daily"
+					round_ids = [h.id]
+					h = MinigolfTwist.hole(h.id, twist)
 				_play(h)
 				_place_ball(args)
 				if args.has("--hole-result"):
@@ -147,10 +163,19 @@ func _start_from(args: PackedStringArray) -> void:
 		if args.has("--challenge-result"):
 			ui.show_challenge_result(played.ticks + (90 if args.has("--lost") else -25), played.ticks, "Paco")
 		return
-	if args.has("--race-check"):
+	if args.has("--race-check") or args.has("--daily"):
+		_begin_daily()
+	elif args.has("--round-intro"):
 		_start_daily()
-	elif args.has("--daily"):
-		_start_daily()
+	elif args.has("--locker"):
+		_show_menu()
+		_show_locker()
+	elif args.has("--unlocked"):
+		# The card a new trail gets, over the menu (the menu then wears the gear's dot).
+		LilloSettings.write("locker_news", true)
+		_show_menu()
+		_reveal_back = "menu"
+		ui.show_unlocked("trail", 3, int(MinigolfProgress.profile().colour), "menu")
 	elif args.has("--courses"):
 		_show_courses(false)
 	elif args.has("--stroll"):
@@ -222,6 +247,9 @@ func _connect_ui() -> void:
 	ui.map_picked.connect(func() -> void: _show_map(hole.course))
 	ui.menu_picked.connect(_show_menu)
 	ui.profile_saved.connect(_save_profile)
+	ui.locker_saved.connect(_save_locker)
+	ui.unlock_worn.connect(_wear_unlocked)
+	ui.round_started.connect(_begin_daily)
 	ui.setting_toggled.connect(_toggle)
 
 
@@ -236,7 +264,9 @@ func _show_menu() -> void:
 	_stop()
 	_music("menu")
 	_backdrop()
-	var own := MinigolfShareCode.decode(MinigolfProgress.official_code(today), AVATARS, MinigolfPalette.BALLS.size())
+	ui.today_twist = twist
+	ui.locker_news = MinigolfProgress.locker_news()
+	var own := MinigolfShareCode.read(MinigolfProgress.official_code(today))
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
 
@@ -244,7 +274,7 @@ func _show_menu() -> void:
 ## Today's first hole behind the screens, when nothing has been drawn yet.
 func _backdrop() -> void:
 	if world.hole == null:
-		world.build(MinigolfCourses.by_id(MinigolfDaily.round_of(today)[0]))
+		world.build(MinigolfCourses.by_id(MinigolfDaily.round_of(today)[0]), _world_rules())
 		camera.frame(world.hole)
 
 
@@ -282,18 +312,50 @@ func _stop() -> void:
 	aiming = false
 	pressed = false
 	ball_view.hide_aim()
+	if world.colours != colours:
+		_world_look(false)
+		if world.hole:
+			world.build(world.hole, _world_rules())
 	if world.hole:
 		camera.frame(world.hole)
 
 
 # --- Playing a hole -----------------------------------------------------------------------
 
+## Today's round starts on its card: the three holes and the day's twist.
 func _start_daily() -> void:
+	_stop()
 	mode = "daily"
 	round_ids = MinigolfDaily.round_of(today)
+	playing_twist = twist
+	_world_look(twist == MinigolfTwist.NIGHT)
+	world.build(MinigolfTwist.hole(round_ids[0], twist), _world_rules())
+	camera.frame(world.hole)
+	ui.show_round_intro(round_ids, twist)
+
+
+func _begin_daily() -> void:
+	mode = "daily"
+	round_ids = MinigolfDaily.round_of(today)
+	playing_twist = twist
 	round_index = 0
 	round_results = []
-	_play(MinigolfCourses.by_id(round_ids[0]))
+	_round_stats = MinigolfProgress.stats()
+	_play(MinigolfTwist.hole(round_ids[0], twist))
+
+
+## The world drawn at night (the twist) or in the player's look.
+func _world_look(night: bool) -> void:
+	var wanted := MinigolfPalette.night() if night else colours
+	if world.colours != wanted:
+		world.set_palette(wanted, false)
+	ball_view.set_night(night)
+
+
+## What the world draws besides the hole: the cup's size and the player's flag.
+func _world_rules() -> Dictionary:
+	return {"cup_radius": float(MinigolfTwist.rules(playing_twist).get("cup_radius", MinigolfSim.CUP_RADIUS)),
+		"flag": int(MinigolfProgress.profile().flag), "icy": playing_twist == MinigolfTwist.ICY}
 
 
 func _start_party(names: Array, use_today: bool) -> void:
@@ -314,18 +376,21 @@ func _play(on_hole: MinigolfHole) -> void:
 	hole = on_hole
 	course = hole.course
 	number = hole.number
-	sim = MinigolfSim.new(hole)
+	playing_twist = twist if mode == "daily" else MinigolfTwist.NONE
+	_world_look(playing_twist == MinigolfTwist.NIGHT)
+	sim = MinigolfSim.new(hole, MinigolfTwist.rules(playing_twist))
 	ghost = MinigolfGhost.new()
-	world.build(hole)
+	world.build(hole, _world_rules())
 	camera.chase(hole, sim.position)
 	_prev_ball = sim.position
 	ball_view.hole = hole
 	ball_view.show_ball(sim.position, false, 0.0)
 	var racing: Array = []
 	if mode == "daily":
-		racing = MinigolfProgress.ghosts(today, hole.id, AVATARS, MinigolfPalette.BALLS.size())
+		racing = MinigolfProgress.ghosts(today, hole.id)
 	elif mode == "challenge":
-		racing = [{"name": challenge.name, "avatar": challenge.avatar, "ball": challenge.ball, "ghost": challenge.holes[0].ghost}]
+		racing = [{"name": challenge.name, "avatar": challenge.avatar, "ball": challenge.ball, "trail": challenge.trail,
+			"ghost": challenge.holes[0].ghost}]
 	ball_view.set_ghosts(racing, MinigolfUi.FONT)
 	auto_next = 0
 	auto_wait = 0
@@ -338,7 +403,7 @@ func _play(on_hole: MinigolfHole) -> void:
 			hole.name_in(texts.language)]
 	elif mode == "party":
 		label = "%s · %s" % [texts.turn % party.players[party.current_player()], texts.hole_of % [party.hole_index + 1, party.holes.size()]]
-	ui.show_hud(label, mode == "stroll")
+	ui.show_hud(label, mode == "stroll", playing_twist)
 	ui.set_clock(0, 0)
 	hint_left = texts.hints.get(hole.hint, "") if hole.hint != "" else ""
 	world.show_tick(0)
@@ -477,9 +542,11 @@ func _hole_done() -> void:
 	last_run = {"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost}
 	match mode:
 		"course":
+			var before := MinigolfProgress.stats()
 			var best := MinigolfProgress.record(hole.id, ticks)
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course), true)
+			_reveal_unlocks(before, "hole_result")
 		"challenge":
 			var theirs: int = challenge.holes[0].ticks
 			_medal_sound(MinigolfScore.Medal.GOLD if ticks < theirs else MinigolfScore.Medal.NONE)
@@ -488,11 +555,12 @@ func _hole_done() -> void:
 			audio.play("medal")
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
 		"daily":
-			MinigolfProgress.record(hole.id, ticks)
+			if MinigolfTwist.counts_for_bests(playing_twist):
+				MinigolfProgress.record(hole.id, ticks)
 			round_results.append({"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost})
 			round_index += 1
 			if round_index < round_ids.size():
-				_play(MinigolfCourses.by_id(round_ids[round_index]))
+				_play(MinigolfTwist.hole(round_ids[round_index], twist))
 			else:
 				_finish_round()
 		"party":
@@ -520,16 +588,17 @@ func _next_hole() -> void:
 
 
 func _finish_round() -> void:
-	var me := MinigolfProgress.profile()
-	var code := MinigolfShareCode.encode({"day": today, "id": MinigolfProgress.player_id(),
-		"name": me.name if me.name != "" else "?", "avatar": me.avatar, "ball": me.ball, "holes": round_results})
+	var code := MinigolfShareCode.encode(MinigolfProgress.dressed({"day": today, "id": MinigolfProgress.player_id(),
+		"twist": twist, "holes": round_results}))
 	var official := MinigolfProgress.keep_official(today, code)
 	var total := MinigolfShareCode.total({"holes": round_results})
 	audio.play("fanfare")
 	LilloFx.confetti(ui.root, [colours.gold, colours.accent, colours.button, Color.WHITE])
-	ui.show_round_result(total, round_results, official)
+	ui.show_round_result(total, round_results, official, twist)
 	if OS.get_cmdline_user_args().has("--race-check"):
 		_race_check()
+	elif not _round_stats.is_empty():
+		_reveal_unlocks(_round_stats, "round_result")
 
 
 ## `--race-check`: after an autoplayed round, shares it and pastes it back plus a friend's code
@@ -541,14 +610,13 @@ func _race_check() -> void:
 	var shared := DisplayServer.clipboard_get()
 	var own := MinigolfShareCode.find_codes(shared)
 	print("race-check: shared %d chars, %d code(s); own code decodes: %s" % [shared.length(), own.size(),
-		not MinigolfShareCode.decode(own[0], AVATARS, MinigolfPalette.BALLS.size()).is_empty() if own.size() > 0 else false])
+		not MinigolfShareCode.read(own[0]).is_empty() if own.size() > 0 else false])
 	DisplayServer.clipboard_set(shared + "\n" + MinigolfDemo.friend_code(1, today))
 	_paste()
 	var rows := MinigolfProgress.standings(today)
 	print("race-check: table %s" % [rows.map(func(r: Dictionary) -> String:
 		return "%s%s %s" % [r.name, " (me)" if r.me else "", MinigolfScore.time(int(r.total), texts.language)])])
-	print("race-check: ghosts on %s: %d" % [round_ids[0], MinigolfProgress.ghosts(today, round_ids[0], AVATARS,
-		MinigolfPalette.BALLS.size()).size()])
+	print("race-check: ghosts on %s: %d" % [round_ids[0], MinigolfProgress.ghosts(today, round_ids[0]).size()])
 
 
 func _demo_round_result() -> void:
@@ -559,7 +627,7 @@ func _demo_round_result() -> void:
 		round_results.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
 	world.build(MinigolfCourses.by_id(round_results[2].hole))
 	camera.frame(world.hole)
-	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true)
+	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true, twist)
 
 
 # --- Sharing ------------------------------------------------------------------------------
@@ -568,25 +636,24 @@ func _share() -> void:
 	var me := MinigolfProgress.profile()
 	if me.name == "":
 		_after_profile = "share"
-		ui.show_profile("", me.avatar, me.ball)
+		ui.show_profile("", me.avatar, me.colour)
 		return
 	var code := MinigolfProgress.official_code(today)
 	if code == "":
 		return
-	var run := MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size())
+	var run := MinigolfShareCode.read(code)
 	if run.is_empty():
 		return
-	# The code was made before the name was asked: the shared one carries the name and face now.
-	run.name = me.name
-	run.avatar = me.avatar
-	run.ball = me.ball
+	# The code was made before the name was asked: the shared one carries the name, face and
+	# cosmetics as they are now.
+	run = MinigolfProgress.dressed(run)
 	code = MinigolfShareCode.encode(run)
-	var medals := ""
-	for h in run.holes:
-		medals += ["⛳", "🥉", "🥈", "🥇"][int(MinigolfScore.medal(h.ticks, MinigolfCourses.by_id(h.hole).medals))]
+	var medals := MinigolfTwist.share_marks(run.holes, int(run.twist))
 	var date := Time.get_date_dict_from_unix_time(int(run.day) * 86400)
 	var month: String = texts.months[date.month - 1]
 	var when := "%s %d" % [month, date.day] if texts.language == "en" else "%d %s" % [date.day, month]
+	if int(run.twist) != MinigolfTwist.NONE:
+		when += " (%s)" % texts.twists[MinigolfTwist.NAMES[run.twist]].name
 	var text: String = texts.share_text % [when, me.name, MinigolfScore.time(MinigolfShareCode.total(run), texts.language), medals,
 		MinigolfShareCode.link(code)]
 	_send(text)
@@ -604,12 +671,12 @@ func _send_challenge() -> void:
 	var me := MinigolfProgress.profile()
 	if me.name == "":
 		_after_profile = "challenge"
-		ui.show_profile("", me.avatar, me.ball)
+		ui.show_profile("", me.avatar, me.colour)
 		return
 	if last_run.is_empty():
 		return
-	var code := MinigolfShareCode.encode({"day": today, "id": MinigolfProgress.player_id(), "name": me.name,
-		"avatar": me.avatar, "ball": me.ball, "kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [last_run]})
+	var code := MinigolfShareCode.encode(MinigolfProgress.dressed({"day": today, "id": MinigolfProgress.player_id(),
+		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [last_run]}))
 	var on := MinigolfCourses.by_id(last_run.hole)
 	_send(texts.challenge_text % [me.name, _where(on), MinigolfScore.time(last_run.ticks, texts.language),
 		MinigolfShareCode.link(code)])
@@ -635,7 +702,7 @@ func _take_codes(text: String, pasted: bool) -> void:
 	var said := ""
 	var joined := false
 	for code in codes:
-		var run := MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size())
+		var run := MinigolfShareCode.read(code)
 		if int(run.get("kind", -1)) == MinigolfShareCode.KIND_CHALLENGE and run.id != MinigolfProgress.player_id():
 			_start_challenge(run)
 			return
@@ -652,14 +719,14 @@ func _start_challenge(run: Dictionary) -> void:
 	challenge = run
 	mode = "challenge"
 	var on := MinigolfCourses.by_id(run.holes[0].hole)
-	world.build(on)
+	world.build(on, _world_rules())
 	camera.frame(world.hole)
 	ui.show_challenge_intro(run.name, run.avatar, run.holes[0].ticks, _where(on))
 
 
 func _save_profile(name: String, avatar: int, ball: int) -> void:
 	MinigolfProgress.save_profile(name, avatar, ball)
-	ball_view.set_colour(MinigolfPalette.ball(ball))
+	_wear()
 	if _after_profile == "share":
 		_after_profile = ""
 		_share()
@@ -691,7 +758,49 @@ func _toggle(key: String) -> void:
 			world.set_palette(colours)
 		"profile":
 			var me := MinigolfProgress.profile()
-			ui.show_profile(me.name, me.avatar, me.ball)
+			ui.show_profile(me.name, me.avatar, me.colour)
+		"locker":
+			_show_locker()
+
+
+## The player's ball, trail and flag as the profile has them.
+func _wear() -> void:
+	var me := MinigolfProgress.profile()
+	ball_view.wear(me.ball, me.trail)
+
+
+## What can be worn, what is earned and the rule of what is not.
+func _show_locker() -> void:
+	MinigolfProgress.locker_seen()
+	ui.locker_news = false
+	var me := MinigolfProgress.profile()
+	ui.show_locker(me, MinigolfProgress.stats())
+
+
+## After a result: the first thing the results since `before` (a stats()) unlocked, on its own
+## card over screen `back`.
+func _reveal_unlocks(before: Dictionary, back: String) -> void:
+	var found := MinigolfProgress.unlocks_since(before)
+	if found.is_empty():
+		return
+	ui.locker_news = true
+	_reveal_back = back
+	ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+
+
+## The ball and trail change at once; a new flag stands in the next cup built.
+func _wear_unlocked(kind: String, index: int) -> void:
+	MinigolfProgress.wear(kind, index)
+	_wear()
+	ui.show_screen(_reveal_back)
+
+
+func _save_locker(pattern: int, trail: int, flag: int) -> void:
+	MinigolfProgress.save_cosmetics(pattern, trail, flag)
+	_wear()
+	if world.hole:
+		world.build(world.hole, _world_rules())
+		camera.frame(world.hole)
 
 
 func _self_check() -> bool:
@@ -700,7 +809,7 @@ func _self_check() -> bool:
 	var id: String = MinigolfDaily.round_of(today)[0]
 	var code := MinigolfShareCode.encode({"day": today, "id": 7, "name": "a", "avatar": 0, "ball": 0,
 		"holes": [{"hole": id, "ticks": 60, "strokes": 1, "ghost": g}]})
-	return not MinigolfShareCode.decode(code, AVATARS, MinigolfPalette.BALLS.size()).is_empty()
+	return not MinigolfShareCode.read(code).is_empty()
 
 
 # --- Input --------------------------------------------------------------------------------
@@ -811,5 +920,5 @@ func _stress() -> void:
 	var list := []
 	for i in 8:
 		var run := MinigolfDemo.play(biggest, biggest.solution, 20 + i * 15)
-		list.append({"name": MinigolfDemo.FRIENDS[i][0], "ball": MinigolfDemo.FRIENDS[i][2], "ghost": run.ghost})
+		list.append({"name": MinigolfDemo.FRIENDS[i][0], "ball": MinigolfDemo.FRIENDS[i][2], "trail": MinigolfDemo.FRIENDS[i][3], "ghost": run.ghost})
 	ball_view.set_ghosts(list, MinigolfUi.FONT)
