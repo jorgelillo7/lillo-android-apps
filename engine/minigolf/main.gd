@@ -153,8 +153,9 @@ func _start_from(args: PackedStringArray) -> void:
 		ui.show_party_turn(party)
 	elif args.has("--round-result"):
 		_demo_round_result()
-	elif MinigolfProgress.best(MinigolfCourses.hole(0, 1).id) == 0 and not args.has("--menu"):
+	elif MinigolfProgress.first_launch() and not args.has("--menu"):
 		# The first launch is the first hole: no menus before playing.
+		MinigolfProgress.mark_welcomed()
 		mode = "course"
 		_play(MinigolfCourses.hole(0, 1))
 	else:

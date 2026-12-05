@@ -24,6 +24,18 @@ course SHALL open once every hole of the one before has been finished: gold is n
 - *Verifies:* `test_medals_add_aiming_time_and_rise`, `test_a_time_earns_the_best_medal_it_beats`,
   `test_a_slower_round_never_takes_a_best_time_away`, `test_holes_and_courses_open_in_order`
 
+### Requirement: The first launch plays, later launches open the menu
+
+The game's very first launch SHALL open straight on the first hole, with no menu before playing.
+Every later launch SHALL open on the menu, whether or not that first hole was finished; a player
+who already has a time on any hole SHALL never be dropped into it.
+
+#### Scenario: where the game opens
+- **WHEN** the game opens on a fresh install **THEN** it is the first hole; **WHEN** it opens again with that hole unfinished **THEN** it is the menu
+- **WHEN** the player has a time on any hole **THEN** the game opens on the menu
+- *Verifies:* `test_only_the_very_first_launch_opens_on_the_first_hole`,
+  `test_a_player_with_a_time_on_any_hole_opens_on_the_menu`
+
 ### Requirement: Pass and play
 
 Pass and play SHALL take 2 to 4 players (a fifth is left out); each plays the current hole in

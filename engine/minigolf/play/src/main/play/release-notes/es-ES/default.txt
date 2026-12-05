@@ -1,3 +1,4 @@
-Molino y tiro más claros ⛳
+Molino, tiro y menú ⛳
 - El molino dibuja sus dos aspas en cruz: ya no chocas con una que no se veía
 - Los puntos de apuntar cambian de blanco a amarillo y a rojo según la fuerza del tiro
+- El juego abre en el menú; solo la primera vez empieza directamente en el primer hoyo
