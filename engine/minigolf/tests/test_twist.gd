@@ -5,7 +5,8 @@ extends GutTest
 
 const PATH := "user://test_minigolf_twist.cfg"
 ## Days and their twists as released: everybody must keep getting the same.
-const PINNED := {20801: 0, 20802: 0, 20803: 2, 20804: 4, 20805: 0, 20806: 0, 20807: 3, 20808: 1}
+const PINNED := {20801: 0, 20802: 4, 20803: 2, 20804: 0, 20805: 0, 20806: 3, 20807: 0, 20808: 1, 20809: 0,
+	20810: 0, 20811: 0, 20812: 1, 20813: 3, 20814: 0, 20815: 4, 20816: 2}
 
 
 func before_each() -> void:
@@ -41,6 +42,25 @@ func test_twists_are_drawn_from_the_date_and_pinned() -> void:
 			assert_eq(counts.get(twist, 0), 1, "%s once in every eight days" % MinigolfTwist.NAMES[twist])
 	assert_eq(MinigolfTwist.named("icy"), MinigolfTwist.ICY)
 	assert_eq(MinigolfTwist.named("nonsense"), MinigolfTwist.NONE)
+
+
+func test_the_twists_never_repeat_or_pile_up_and_open_gently() -> void:
+	var first := MinigolfTwist.NONE
+	var run := 0
+	var yesterday := MinigolfTwist.NONE
+	for day in range(MinigolfTwist.FIRST_DAY, MinigolfTwist.FIRST_DAY + 8 * 120):
+		var twist := MinigolfTwist.of_day(day)
+		if first == MinigolfTwist.NONE:
+			first = twist
+		run = run + 1 if twist != MinigolfTwist.NONE else 0
+		assert_lte(run, MinigolfTwist.MOST_IN_A_ROW, "day %d: at most two twist days in a row" % day)
+		if twist != MinigolfTwist.NONE:
+			assert_ne(twist, yesterday, "day %d: not the same twist as yesterday" % day)
+		yesterday = twist
+	assert_has(MinigolfTwist.FIRST_TWISTS, first, "the first twist is mirrored or night")
+	assert_false(MinigolfTwist.fits([MinigolfTwist.NONE, MinigolfTwist.ICY], [MinigolfTwist.ICY]))
+	assert_false(MinigolfTwist.fits([], [MinigolfTwist.ICY, MinigolfTwist.NIGHT, MinigolfTwist.MIRRORED]))
+	assert_false(MinigolfTwist.fits([], [MinigolfTwist.NONE, MinigolfTwist.ICY], true), "ice never opens")
 
 
 func test_a_mirrored_hole_is_the_same_hole_flipped() -> void:
@@ -205,3 +225,14 @@ func test_a_challenge_is_played_plain_on_a_twisted_day() -> void:
 	assert_eq(run.twist, MinigolfTwist.NONE)
 	assert_eq(MinigolfProgress.receive(run, code, day, PATH), "challenge",
 		"the table turns it away as a challenge, never for its twist")
+
+
+func test_a_twisted_round_is_shared_with_its_badge_not_medals() -> void:
+	var holes := []
+	for id in MinigolfDaily.round_of(20900):
+		holes.append({"hole": id, "ticks": 30, "strokes": 1})
+	assert_eq(MinigolfTwist.share_marks(holes, MinigolfTwist.NONE), "🥇🥇🥇")
+	assert_eq(MinigolfTwist.share_marks(holes, MinigolfTwist.NIGHT), "🥇🥇🥇", "night counts")
+	assert_eq(MinigolfTwist.share_marks(holes, MinigolfTwist.ICY), "🧊")
+	assert_eq(MinigolfTwist.share_marks(holes, MinigolfTwist.SMALL_CUP), "🎯")
+	assert_eq(MinigolfTwist.share_marks(holes, MinigolfTwist.MIRRORED), "🪞")

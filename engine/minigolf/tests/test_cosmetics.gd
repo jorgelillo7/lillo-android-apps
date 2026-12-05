@@ -144,3 +144,29 @@ func test_a_shared_code_wears_the_players_cosmetics() -> void:
 	var dressed := MinigolfProgress.dressed({"day": 1, "id": 2, "name": "?", "avatar": 0, "ball": 0, "holes": []}, PATH)
 	assert_eq([dressed.name, dressed.avatar, dressed.ball, dressed.trail, dressed.flag],
 		["Lola", 2, MinigolfCosmetics.ball_id(5, 3), 3, 4])
+
+
+func test_a_locked_item_says_how_far_the_player_is() -> void:
+	_medals(7, true)
+	var s := MinigolfProgress.stats(PATH)
+	assert_eq(MinigolfCosmetics.progress({"golds": 9}, s), [7, 9])
+	assert_eq(MinigolfCosmetics.progress({"medals": 3}, s), [3, 3], "never more than the goal")
+	assert_eq(MinigolfCosmetics.progress({"cup": 1}, s), [1, 6], "Coast: one hole of six with a medal")
+	assert_eq(MinigolfCosmetics.progress({"gold_course": 1}, s), [6, 6])
+	assert_eq(MinigolfCosmetics.progress({"streak": 5}, s), [0, 5])
+	assert_eq(MinigolfCosmetics.progress({}, s), [1, 1])
+
+
+func test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened() -> void:
+	var before := MinigolfProgress.stats(PATH)
+	assert_eq(MinigolfProgress.unlocks_since(before, PATH), [], "nothing new, nothing to tell")
+	assert_false(MinigolfProgress.locker_news(PATH))
+	_medals(3, false)
+	assert_eq(MinigolfProgress.unlocks_since(before, PATH), [["pattern", 1]], "three medals: the band")
+	assert_true(MinigolfProgress.locker_news(PATH), "a dot on the gear")
+	MinigolfProgress.wear("pattern", 1, PATH)
+	assert_eq(MinigolfProgress.profile(PATH).pattern, 1, "\"Wear it\" puts it on")
+	MinigolfProgress.wear("trail", 2, PATH)
+	assert_eq(MinigolfProgress.profile(PATH).trail, 0, "never something not earned")
+	MinigolfProgress.locker_seen(PATH)
+	assert_false(MinigolfProgress.locker_news(PATH))

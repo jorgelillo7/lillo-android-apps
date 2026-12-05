@@ -90,6 +90,32 @@ static func save_cosmetics(pattern: int, trail: int, flag: int, path := LilloSet
 	LilloSettings.write("flag", MinigolfCosmetics.worn("flag", flag, earned), path)
 
 
+## Puts on item `index` of `kind` ("pattern", "trail" or "flag"), keeping the other two.
+static func wear(kind: String, index: int, path := LilloSettings.PATH) -> void:
+	var me := profile(path)
+	var chosen := {"pattern": int(me.pattern), "trail": int(me.trail), "flag": int(me.flag)}
+	chosen[kind] = index
+	save_cosmetics(chosen.pattern, chosen.trail, chosen.flag, path)
+
+
+## What the results since `before` (a stats() taken earlier) have just unlocked, [[kind, index]],
+## remembered as news for the locker until it is opened (`locker_news`).
+static func unlocks_since(before: Dictionary, path := LilloSettings.PATH) -> Array:
+	var found := MinigolfCosmetics.newly_unlocked(before, stats(path))
+	if not found.is_empty():
+		LilloSettings.write("locker_news", true, path)
+	return found
+
+
+## True while something unlocked has not been seen in the locker.
+static func locker_news(path := LilloSettings.PATH) -> bool:
+	return LilloSettings.read("locker_news", false, path)
+
+
+static func locker_seen(path := LilloSettings.PATH) -> void:
+	LilloSettings.write("locker_news", false, path)
+
+
 ## `run` (a code's fields) as the player is now: name, face and cosmetics from the profile.
 static func dressed(run: Dictionary, path := LilloSettings.PATH) -> Dictionary:
 	var me := profile(path)
@@ -104,24 +130,30 @@ static func dressed(run: Dictionary, path := LilloSettings.PATH) -> Dictionary:
 
 ## What unlocks cosmetics: {medals, golds (holes with that medal), cups ([bool] per course: a
 ## medal on every hole), gold_courses (courses with gold on every hole), days (days today's round
-## was finished), best_streak (most such days in a row)}.
+## was finished), best_streak (most such days in a row), course_medals ([int] per course: holes
+## with a medal), most_course_golds (the most golds in one course)}.
 static func stats(path := LilloSettings.PATH) -> Dictionary:
 	var medals := 0
 	var golds := 0
 	var cups := []
 	var gold_courses := 0
+	var course_medals := []
+	var most_course_golds := 0
 	for c in MinigolfCourses.course_count():
-		var all_medals := true
-		var all_gold := true
+		var with_medal := 0
+		var with_gold := 0
 		for n in MinigolfCourses.hole_count(c):
 			var s := stars(c, n + 1, path)
-			medals += 1 if s > 0 else 0
-			golds += 1 if s == 3 else 0
-			all_medals = all_medals and s > 0
-			all_gold = all_gold and s == 3
-		cups.append(all_medals)
-		gold_courses += 1 if all_gold else 0
+			with_medal += 1 if s > 0 else 0
+			with_gold += 1 if s == 3 else 0
+		medals += with_medal
+		golds += with_gold
+		cups.append(with_medal == MinigolfCourses.hole_count(c))
+		gold_courses += 1 if with_gold == MinigolfCourses.hole_count(c) else 0
+		course_medals.append(with_medal)
+		most_course_golds = maxi(most_course_golds, with_gold)
 	return {"medals": medals, "golds": golds, "cups": cups, "gold_courses": gold_courses,
+		"course_medals": course_medals, "most_course_golds": most_course_golds,
 		"days": LilloSettings.read("rounds_days", 0, path), "best_streak": LilloSettings.read("rounds_best_streak", 0, path),
 		"streak": streak(LilloDaily.today(), path)}
 

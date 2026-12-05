@@ -5,6 +5,9 @@ extends Control
 
 signal closed
 
+## The card itself, for a game to restyle (an opaque fill over a busy scene).
+var card: PanelContainer
+
 
 ## `sections`: [{"heading", "body", "icon"?}]; an icon (a Texture2D) stands left of its section.
 func _init(title: String, sections: Array, close_text: String, outline: Color, accent: Color, reading: Font) -> void:
@@ -12,7 +15,7 @@ func _init(title: String, sections: Array, close_text: String, outline: Color, a
 	var centre := CenterContainer.new()
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(centre)
-	var card := LilloTheme.card(outline)
+	card = LilloTheme.card(outline)
 	centre.add_child(card)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)

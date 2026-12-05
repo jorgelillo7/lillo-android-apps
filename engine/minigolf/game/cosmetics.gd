@@ -65,6 +65,37 @@ static func meets(rule: Dictionary, stats: Dictionary) -> bool:
 	return true
 
 
+## How far `stats` are towards `rule`: [have, need], `have` never above `need` ([1, 1] for no rule).
+static func progress(rule: Dictionary, stats: Dictionary) -> Array:
+	for key in rule:
+		var need := int(rule[key])
+		var have := 0
+		match key:
+			"medals", "golds", "days":
+				have = int(stats.get(key, 0))
+			"streak":
+				have = int(stats.get("best_streak", 0))
+			"cup":
+				var holes: Array = stats.get("course_medals", [])
+				need = MinigolfCourses.hole_count(int(rule.cup))
+				have = int(holes[int(rule.cup)]) if int(rule.cup) < holes.size() else 0
+			"gold_course":
+				need = MinigolfCourses.hole_count(0)
+				have = int(stats.get("most_course_golds", 0))
+		return [mini(have, need), need]
+	return [1, 1]
+
+
+## The items stats `after` unlock that `before` did not: [[kind, index], ...].
+static func newly_unlocked(before: Dictionary, after: Dictionary) -> Array:
+	var found := []
+	for kind in ["pattern", "trail", "flag"]:
+		for i in rules_of(kind).size():
+			if unlocked(kind, i, after) and not unlocked(kind, i, before):
+				found.append([kind, i])
+	return found
+
+
 static func unlocked(kind: String, index: int, stats: Dictionary) -> bool:
 	var rules := rules_of(kind)
 	return index >= 0 and index < rules.size() and meets(rules[index], stats)
