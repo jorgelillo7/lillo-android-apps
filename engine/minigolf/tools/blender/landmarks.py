@@ -70,11 +70,12 @@ def windmill():
     sails.ball((0, 0, 0.22), 0.07, "gold", xf=axis)
     for i in range(4):
         arm = axis @ rot_z(TAU * i / 4)
-        sails.box((0.74, 0, 0.12), (1.48, 0.08, 0.07), "trunk", xf=arm)
-        sails.box((0.87, 0.38, 0.12), (1.14, 0.045, 0.045), "trunk", xf=arm)
-        for x in (0.3, 0.68, 1.06, 1.44):
-            sails.box((x, 0.19, 0.12), (0.045, 0.39, 0.045), "trunk", xf=arm)
-        sails.box((0.87, 0.19, 0.1), (1.12, 0.35, 0.018), "wall", xf=arm)
+        # The reach of the old sails (1.3 m): props stand close to the rails.
+        sails.box((0.66, 0, 0.12), (1.32, 0.08, 0.07), "trunk", xf=arm)
+        sails.box((0.79, 0.36, 0.12), (0.98, 0.045, 0.045), "trunk", xf=arm)
+        for x in (0.3, 0.63, 0.96, 1.28):
+            sails.box((x, 0.18, 0.12), (0.045, 0.37, 0.045), "trunk", xf=arm)
+        sails.box((0.79, 0.18, 0.1), (0.96, 0.33, 0.018), "wall", xf=arm)
     return [body, sails]
 
 
