@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -54,6 +55,7 @@ import com.jorgelillo.whoslying.ui.theme.NightStage
 import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -173,6 +175,25 @@ class RoundScreensScreenshotTest {
 
     @Test fun secretCardsPortrait() = secretCards("secret_cards")
 
+    /** Mysterious: an impostor's card reads exactly like a civilian's but for the word, and names no role. */
+    @Test
+    fun aMysteriousImpostorsCardReadsLikeACiviliansCard() {
+        val card = mutableStateOf(Card("Eva", Role.CIVILIAN, "Beach", hint = null, knowsRole = false))
+        compose.setContent { LilloTheme(NeonDark) { NightStage { SecretCard(card.value, compact = false) } } }
+        val civilian = cardTexts()
+        assertTrue("Beach" in civilian, civilian.toString())
+        card.value = Card("Eva", Role.IMPOSTOR, "Pool", hint = null, knowsRole = false)
+        compose.waitForIdle()
+        assertEquals(civilian.map { if (it == "Beach") "Pool" else it }, cardTexts())
+        compose.onNodeWithTag("secret_role").assertDoesNotExist()
+        compose.onNodeWithTag("secret_hint").assertDoesNotExist()
+    }
+
+    private fun cardTexts() =
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+
     @Test
     @Config(qualifiers = "+land")
     fun secretCardsLandscape() = secretCards("secret_cards_landscape")
@@ -184,8 +205,10 @@ class RoundScreensScreenshotTest {
     @Test fun homeFirstLaunch() = home("home", null)
 
     /** A host with no group yet can try a sample round from the home. */
-    private fun homeWithSample(name: String) =
+    private fun homeWithSample(name: String) {
         shot(name, dark = false) { HomeScreen(null, {}, {}, {}, {}, {}, {}, {}, onSampleRound = {}) }
+        compose.onNodeWithTag("sample_round").assertIsDisplayed()
+    }
 
     @Test fun homeOffersASampleRound() = homeWithSample("home_sample")
 
