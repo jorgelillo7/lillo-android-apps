@@ -1,6 +1,6 @@
 extends GutTest
 ## What the result and table cards offer: today's round to a player with friends on the table,
-## Reply after a won challenge, and the note instead of medals on a day that earns none.
+## Reply after a won or tied challenge, and the note instead of medals on a day that earns none.
 
 var _texts := MinigolfTexts.for_language("en")
 
@@ -67,6 +67,16 @@ func test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again() -> void
 	assert_does_not_have(lost, _texts.reply)
 	assert_eq(_buttons(ui.screens["challenge_result"])[0], _texts.again, "Again leads after a loss")
 	assert_has(lost, _texts.challenge_gap % MinigolfScore.time(60, "en"))
+
+
+func test_a_tied_challenge_offers_reply() -> void:
+	var ui := _ui()
+	ui.show_challenge_result(400, 400, "Paco")
+	await wait_process_frames(1)
+	var words := _words(ui, "challenge_result")
+	assert_has(words, _texts.challenge_tie % "Paco")
+	assert_eq(_buttons(ui.screens["challenge_result"])[0], _texts.reply, "Reply leads after a tie")
+	assert_does_not_have(words, _texts.challenge_gap % MinigolfScore.time(0, "en"), "no gap on a tie")
 
 
 func test_a_round_on_a_day_that_earns_no_medals_says_so() -> void:

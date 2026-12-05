@@ -577,7 +577,7 @@ func show_challenge_result(mine: int, theirs: int, friend: String) -> void:
 		MinigolfScore.time(theirs, texts.language)], 24, colours.ink, true))
 	if mine > theirs:
 		column.add_child(_label(texts.challenge_gap % MinigolfScore.time(mine - theirs, texts.language), 26, colours.button))
-	# Reply sends one's own time: worth it only after a win; after a loss, Again leads.
+	# Reply sends one's own time: worth it after a win or a tie; after a loss, Again leads.
 	if mine <= theirs:
 		column.add_child(_centre_row(_button(texts.reply, func() -> void: challenge_picked.emit(), colours.accent, 32)))
 		column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))

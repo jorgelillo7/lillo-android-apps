@@ -76,7 +76,7 @@ ghost after a card with the friend's face, the time to beat, the hole and its co
 shoot; the HUD keeps the time to beat. It SHALL end on who won with both times, and offer to send
 one's own time back. A challenge SHALL
 never join the day's table nor change the courses' progress; the player's own challenge is not
-played against. "Reply" is offered only after a win; after a loss the card shows the gap and
+played against. "Reply" is offered after a win or a tie; after a loss the card shows the gap and
 "Again" leads.
 
 #### Scenario: a challenge
@@ -85,7 +85,8 @@ played against. "Reply" is offered only after a win; after a loss the card shows
 
 #### Scenario: the challenge's end
 - **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** the player is slower **THEN** it shows the gap, offers no "Reply" and "Again" leads
-- *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`
+- **WHEN** the times are equal **THEN** the card says it is a tie and "Reply" leads
+- *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`, `test_a_tied_challenge_offers_reply`
 
 ### Requirement: Links open the game
 
