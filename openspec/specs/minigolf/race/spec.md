@@ -7,8 +7,8 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
   `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
-  `engine/minigolf/game/cosmetics.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`),
+  `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/game/held_links.gd`, `engine/minigolf/main.gd`
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`, `test_held_links`),
   `engine/core/tests/test_android.gd`
 
 ---
@@ -17,13 +17,19 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 The round of a day SHALL be three different holes drawn by `hash("minigolf-daily-<day>")` over
 every hole, in course order; known days are pinned, since players on different versions must get
-the same round.
+the same round. A game left open past midnight SHALL move to the new day and its twist when the
+menu, the round's card or a friend's code next comes up, or when it is brought back; a round
+already under way, or its result still on screen, SHALL end and be shared under its own day.
 
 #### Scenario: the round from the date
 - **WHEN** 2 and 3 December 2026 are drawn **THEN** they give the pinned rounds
 - **WHEN** sixty days are drawn **THEN** each is three different holes in course order
 - *Verifies:* `test_todays_round_is_the_same_for_everybody_and_pinned`,
   `test_a_round_is_three_different_holes_in_course_order`
+
+#### Scenario: a game left open overnight
+- **WHEN** the clock passes midnight with no round under way **THEN** the game plays the new day; **WHEN** a round of the day before is on **THEN** it keeps that day
+- *Verifies:* `test_the_day_moves_on_unless_a_round_of_the_kept_day_is_on`
 
 ### Requirement: A code carries a run and nothing else gets in
 
@@ -93,11 +99,17 @@ played against. "Reply" is offered after a win or a tie; after a loss the card s
 Sending SHALL go through Android's share sheet, and through the clipboard where there is none. The
 game SHALL answer the shared `https://jorgelillo7.github.io/g/#<code>` (a verified App Link) and
 `puttdash://g/<code>` (the `/g/` page's "Open in the game"), at start and when
-brought back, acting on each opening once; tapping the same link again opens it again.
+brought back, acting on each opening once; tapping the same link again opens it again. A link
+opened while a hole is being played SHALL be kept, with a toast, and acted on once the player
+leaves play, so the round is never thrown away.
 
 #### Scenario: an opened link
 - **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used
 - *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the release check opens a link cold, warm and twice)
+
+#### Scenario: a link opened mid-hole
+- **WHEN** a link comes in while a hole is on **THEN** it waits, and is acted on once when the player is done
+- *Verifies:* `test_a_link_opened_while_playing_waits_and_is_acted_on_once`
 
 ### Requirement: The day's table
 

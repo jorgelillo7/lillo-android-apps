@@ -20,5 +20,11 @@ static func round_of(day: int) -> Array:
 	return picked.map(func(i: int) -> String: return all[i].id)
 
 
+## The day the game plays: the clock's day `now`, or `kept` while `holding` (a round of that day
+## is being played or its result is on screen, so it ends and is shared under its own day).
+static func current(kept: int, now: int, holding: bool) -> int:
+	return kept if holding else now
+
+
 static func today() -> int:
 	return LilloDaily.today()

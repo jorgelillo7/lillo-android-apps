@@ -61,6 +61,8 @@ var _round_stats := {}
 var _reveal_back := "menu"
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
+## Links opened while a hole was being played, acted on once the player leaves play.
+var held_links := MinigolfHeldLinks.new()
 ## The friend's run being played against in "challenge" mode (a decoded code).
 var challenge := {}
 ## The last hole finished: {hole, ticks, strokes, ghost}, what a challenge sends.
@@ -110,14 +112,46 @@ func _ready() -> void:
 			var code := MinigolfDemo.friend_code(i, today, twist)
 			MinigolfProgress.receive(MinigolfShareCode.read(code), code, today)
 	_start_from(args)
-	_check_link()
+	_check_link(true)
 
 
-## A link the game was opened or brought back with: its codes are handled like a paste.
-func _check_link() -> void:
+## A link the game was opened or brought back with: its codes are handled like a paste, or kept
+## until the player is done when it comes in the middle of a hole. A link the game was opened
+## with (`cold`) always acts: no round was under way.
+func _check_link(cold := false) -> void:
 	var link := LilloAndroid.new_link()
-	if link != "":
-		_take_codes(link, false)
+	var now := held_links.take(link, not cold and _busy())
+	if now != "":
+		_take_codes(now, false)
+	elif link != "":
+		ui.toast(texts.link_held)
+
+
+## True while a hole is on: counting down, being played or holed with its result still to come.
+func _busy() -> bool:
+	return playing or counting or ui.current == "hud"
+
+
+func _release_links() -> void:
+	if held_links.has_any() and not _busy():
+		_take_codes(held_links.release(), false)
+
+
+## Moves `today` and its twist to the clock's day, unless `holding` (MinigolfDaily.current). True
+## when the day changed.
+func _roll_day(holding := false) -> bool:
+	var now := MinigolfDaily.current(today, MinigolfDaily.today(), holding)
+	if now == today:
+		return false
+	today = now
+	twist = MinigolfTwist.of_day(today)
+	MinigolfProgress.tidy(today)
+	return true
+
+
+## A round of the kept day is on: being played, or its result on screen.
+func _holding_day() -> bool:
+	return _busy() or ui.current == "round_result"
 
 
 func _start_from(args: PackedStringArray) -> void:
@@ -262,6 +296,7 @@ func _settings_state() -> Dictionary:
 
 func _show_menu() -> void:
 	_stop()
+	_roll_day()
 	_music("menu")
 	_backdrop()
 	ui.today_twist = twist
@@ -312,6 +347,8 @@ func _stop() -> void:
 	aiming = false
 	pressed = false
 	ball_view.hide_aim()
+	if held_links.has_any():
+		_release_links.call_deferred()
 	if world.colours != colours:
 		_world_look(false)
 		if world.hole:
@@ -325,6 +362,7 @@ func _stop() -> void:
 ## Today's round starts on its card: the three holes and the day's twist.
 func _start_daily() -> void:
 	_stop()
+	_roll_day()
 	mode = "daily"
 	round_ids = MinigolfDaily.round_of(today)
 	playing_twist = twist
@@ -335,6 +373,10 @@ func _start_daily() -> void:
 
 
 func _begin_daily() -> void:
+	if _roll_day():
+		# The card was drawn on the day before: show today's round instead.
+		_start_daily()
+		return
 	mode = "daily"
 	round_ids = MinigolfDaily.round_of(today)
 	playing_twist = twist
@@ -694,6 +736,7 @@ func _paste() -> void:
 ## Every code in `text`: a day's result joins the table, a challenge starts on its hole (the first
 ## one). `pasted` says it came from the paste button, which tells when nothing was found.
 func _take_codes(text: String, pasted: bool) -> void:
+	_roll_day(_holding_day())
 	var codes := MinigolfShareCode.find_codes(text)
 	if codes.is_empty():
 		if pasted:
@@ -893,6 +936,8 @@ func _show_static_aim(angle: float, power: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and ui != null:
+		if _roll_day(_holding_day()) and ui.current == "menu":
+			_show_menu()
 		_check_link()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if ui.current == "menu":
