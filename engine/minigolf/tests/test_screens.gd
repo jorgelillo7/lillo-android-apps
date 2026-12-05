@@ -92,3 +92,51 @@ func test_a_round_on_a_day_that_earns_no_medals_says_so() -> void:
 			assert_does_not_have(words, _texts.twist_best, MinigolfTwist.NAMES[twist])
 		else:
 			assert_has(words, _texts.twist_best, MinigolfTwist.NAMES[twist])
+
+
+## Every visible label's and button's font size on screen `name`, with its text: [[size, text]].
+func _sizes(ui: MinigolfUi, name: String) -> Array:
+	var out := []
+	var stack: Array = [ui.screens[name]]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if (node is Label or node is Button) and node.is_visible_in_tree() and node.text != "":
+			out.append([node.get_theme_font_size("font_size"), node.text])
+		stack.append_array(node.get_children())
+	return out
+
+
+func test_no_card_of_the_game_has_text_under_24_px() -> void:
+	var ui := _ui()
+	ui.stars_of = func(_c: int, _n: int) -> int: return 2
+	ui.open_of = func(_c: int, _n: int) -> bool: return true
+	ui.course_open_of = func(_c: int) -> bool: return true
+	ui.settings_of = func() -> Dictionary:
+		return {"sound": true, "music": true, "vibration": true, "calm": false, "aim": true, "look": "day"}
+	var round := MinigolfDaily.round_of(20789)
+	var holes := round.map(func(id: String) -> Dictionary: return {"hole": id, "ticks": 300, "strokes": 2})
+	var hole := MinigolfCourses.by_id(round[0])
+	var party := MinigolfParty.new(["Lola", "Paco"], round)
+	party.record(300, 2)
+	var me := {"name": "Lola", "avatar": 1, "ball": 2, "colour": 2, "pattern": 0, "trail": 0, "flag": 0}
+	var builds := {
+		"menu": func() -> void: ui.show_menu(900, 2, true),
+		"courses": func() -> void: ui.show_courses(false),
+		"hole_result": func() -> void: ui.show_hole_result(400, 3, hole.medals, true, false, true, true),
+		"challenge_intro": func() -> void: ui.show_challenge_intro("Paco", 2, 400, "The jump (Coast 4)"),
+		"challenge_result": func() -> void: ui.show_challenge_result(460, 400, "Paco"),
+		"round_result": func() -> void: ui.show_round_result(900, holes, true, MinigolfTwist.ICY),
+		"round_intro": func() -> void: ui.show_round_intro(round, MinigolfTwist.ICY),
+		"table": func() -> void: ui.show_table([_row("Paco", 900)], [_row("Iker", 950)], false),
+		"profile": func() -> void: ui.show_profile("Lola", 1, 2),
+		"locker": func() -> void: ui.show_locker(me, {}),
+		"unlocked": func() -> void: ui.show_unlocked("trail", 1, 2, "menu"),
+		"party": func() -> void: ui.show_party_setup(["Lola", "Paco"]),
+		"party_turn": func() -> void: ui.show_party_turn(party),
+		"settings": func() -> void: ui.show_settings(),
+	}
+	for name in builds:
+		builds[name].call()
+		await wait_process_frames(1)
+		for size_text in _sizes(ui, name):
+			assert_gte(size_text[0], MinigolfUi.CARD_SMALLEST, "%s: \"%s\"" % [name, size_text[1]])

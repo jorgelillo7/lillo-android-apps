@@ -516,7 +516,7 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 		column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
 		column.add_child(_medal_row(medal))
 		column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
-			MinigolfScore.time(medals[2], texts.language)], 20, colours.ink, true))
+			MinigolfScore.time(medals[2], texts.language)], CARD_SMALLEST, colours.ink, true))
 		if best:
 			column.add_child(_label(texts.new_best, 30, colours.button))
 	if has_next:
@@ -1079,7 +1079,7 @@ func show_party_turn(party: MinigolfParty) -> void:
 	var grid := GridContainer.new()
 	grid.columns = party.holes.size() + 2
 	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_child(_label("", 20, colours.ink))
+	grid.add_child(_label("", 24, colours.ink))
 	for i in party.holes.size():
 		grid.add_child(_cell(str(i + 1), true))
 	grid.add_child(_cell("Σ", true))

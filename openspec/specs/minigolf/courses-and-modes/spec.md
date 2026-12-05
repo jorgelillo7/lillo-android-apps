@@ -5,7 +5,7 @@ plays any hole without the clock; pass and play takes 2 to 4 players round the h
 
 - **Source:** `engine/minigolf/game/score.gd`, `engine/minigolf/game/progress.gd`,
   `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`)
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`)
 
 ---
 
@@ -100,3 +100,12 @@ colour and a flag's band from its cloth.
 - **WHEN** the night palette is checked **THEN** every pair is more than 12 ΔE apart
 - *Verifies:* `test_spanish_and_english_hold_the_same_words`, `test_every_twist_and_cosmetic_has_a_name_in_both_languages`,
   `test_the_night_world_keeps_what_must_be_told_apart`, `test_a_balls_pattern_and_a_flags_band_show_on_them`
+
+### Requirement: Cards are readable
+
+No text on the game's own cards (menu, courses, results, challenges, the round's card, the table,
+profile, locker, unlock card, pass and play, Settings) SHALL be smaller than 24 px.
+
+#### Scenario: the smallest text
+- **WHEN** every card of the game is built **THEN** no label or button on it is under 24 px
+- *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`
