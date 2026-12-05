@@ -2,6 +2,7 @@ package com.jorgelillo.core.designsystem
 
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,7 @@ class AboutSheetScreenshotTest {
         if (scrolledToEnd) onNodeWithTag("privacy").performScrollTo()
     }) {
         CompositionLocalProvider(LocalLilloThemeMode provides remember { mutableStateOf(LilloThemeMode.System) }) {
-            LilloTheme(lightColorScheme()) {
+            LilloTheme(LilloStyle(lightColorScheme()), LilloStyle(darkColorScheme())) {
                 LilloPage(title = "App", onBack = null) {}
                 LilloAboutSheet(
                     icon = ColorPainter(Color(0xFF1B3A5C)),

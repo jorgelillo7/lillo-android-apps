@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: same rule as lillo_data_extraction_rules.xml, only files/datastore/. -->
+<!-- Android 11 and older: same rule as lillo_data_extraction_rules.xml, files/datastore/ and
+     the lillo_theme shared preferences. -->
 <full-backup-content>
     <include domain="file" path="datastore/" />
+    <include domain="sharedpref" path="lillo_theme.xml" />
 </full-backup-content>

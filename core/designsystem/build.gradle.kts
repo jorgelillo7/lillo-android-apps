@@ -18,4 +18,6 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.zxing.core)
     testImplementation(libs.composablePreviewScanner.android)
+    // The backup rules the look choice must be in.
+    testImplementation(projects.core.platform)
 }

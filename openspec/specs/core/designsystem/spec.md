@@ -3,9 +3,9 @@
 The shared Compose pieces. Only the logic that is not drawing is specified; the look is
 frozen by screenshot tests.
 
-- **Source:** `core/designsystem/` (`Avatar`)
+- **Source:** `core/designsystem/` (`Avatar`, `LilloTheme`)
 - **Verified by:** `core/designsystem/src/test/` (`AvatarInitialTest`, `BehaviourTest`,
-  `CatalogueScreenshotTest`, `AboutSheetScreenshotTest`)
+  `CatalogueScreenshotTest`, `AboutSheetScreenshotTest`, `LookBackupTest`)
 
 ---
 
@@ -62,3 +62,13 @@ expanded without scrolling and cut everything after the description or the look 
 #### Scenario: a landscape phone
 - **WHEN** the About sheet of a published app with a tall extra block is shown on a landscape phone **THEN** the look's "Dark" segment (at least 40dp tall), the language, "Rate" and "Privacy" can each be scrolled to and are displayed, and "Privacy" opens its link
 - *Verifies:* `everyAboutRowIsReachableOnAShortScreen`
+
+### Requirement: The chosen look travels to a new phone
+
+The light/dark choice (`LilloThemeModes`, shared preferences `lillo_theme`) SHALL be in both of
+core/platform's backup rule files, next to `files/datastore/`: Android 12+ cloud backup and
+device transfer, and the older full backup.
+
+#### Scenario: backup rules
+- **WHEN** the backup rule files are read **THEN** each of cloud backup, device transfer and the older full backup includes `lillo_theme.xml` and `datastore/`
+- *Verifies:* `theLookChoiceIsInEveryBackup`

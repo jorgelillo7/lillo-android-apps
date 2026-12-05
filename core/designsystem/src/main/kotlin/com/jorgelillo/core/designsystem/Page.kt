@@ -156,7 +156,7 @@ fun LilloPage(
 private val SIDE_ACTIONS_WIDTH = 300.dp
 
 /** The widest a [LilloPage] with `readable` gets: lists, forms and text on tablets. */
-val LilloReadableWidth = 640.dp
+internal val LilloReadableWidth = 640.dp
 
 /** What a page keeps clear of: the system bars and the display cutout (landscape notches). */
 private val PageInsets: WindowInsets

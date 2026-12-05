@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -64,15 +63,6 @@ fun ComponentActivity.setLilloContent(light: LilloStyle, dark: LilloStyle, conte
             LilloTheme(light, dark) {
                 Box(Modifier.fillMaxSize().then(TestTagsAsResourceIds)) { content() }
             }
-        }
-    }
-}
-
-/** The content of an app with a single look, with test tags exposed for scripts/tap-text.sh. */
-fun ComponentActivity.setLilloContent(colorScheme: ColorScheme, content: @Composable () -> Unit) {
-    setContent {
-        LilloTheme(colorScheme = colorScheme) {
-            Box(Modifier.fillMaxSize().then(TestTagsAsResourceIds)) { content() }
         }
     }
 }
