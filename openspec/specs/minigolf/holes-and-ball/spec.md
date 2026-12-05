@@ -7,7 +7,7 @@ reference run that proves it can be finished within its gold time.
 
 - **Source:** `engine/minigolf/game/hole.gd`, `engine/minigolf/sim/ball_sim.gd`,
   `engine/minigolf/game/shot.gd`, `engine/minigolf/game/courses.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_holes`, `test_sim`, `test_shot`)
+- **Verified by:** `engine/minigolf/tests/` (`test_holes`, `test_sim`, `test_shot`, `test_twist`)
 
 ---
 
@@ -121,3 +121,22 @@ all, never cut at the frame's edge.
 #### Scenario: the still view
 - **WHEN** any Sierra hole is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
 - *Verifies:* `test_the_overview_never_cuts_a_cable_car_at_the_frame_edge`
+
+### Requirement: Twists change the hole's data and the simulation, never the camera
+
+A mirrored hole SHALL be built from the hole's data flipped left to right (tiles, slopes,
+arrows, walls, bumpers, movers, props, the tee and the cup), its windmills turning the other way
+and its reference run's angles flipped. Ice SHALL halve the rolling resistance and the small cup
+SHALL take a radius of 0.2 m, both as parameters of the same simulation; replays take the same
+parameters. Every hole SHALL still be holed on every twist.
+
+#### Scenario: twisted holes
+- **WHEN** a hole is mirrored **THEN** its tiles, walls, tee and cup sit at the flipped places
+- **WHEN** a mirrored hole's reference run is replayed **THEN** it holes out
+- **WHEN** a windmill is mirrored **THEN** it turns the other way
+- **WHEN** the same shot is played on ice **THEN** it rolls further
+- **WHEN** a ball the usual cup takes reaches the small cup **THEN** it rolls past
+- **WHEN** each hole is played on each twist **THEN** it can be holed
+- *Verifies:* `test_a_mirrored_hole_is_the_same_hole_flipped`, `test_every_mirrored_reference_run_still_holes_out`,
+  `test_a_mirrored_windmill_turns_the_other_way`, `test_ice_lets_the_same_shot_roll_further`,
+  `test_the_small_cup_turns_away_a_ball_the_usual_cup_takes`, `test_every_hole_can_still_be_holed_on_every_twist`

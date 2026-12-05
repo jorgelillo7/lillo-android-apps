@@ -4,8 +4,8 @@ Three courses of six holes (Meadow, Coast, Sierra) with bronze, silver and gold 
 plays any hole without the clock; pass and play takes 2 to 4 players round the holes in turn.
 
 - **Source:** `engine/minigolf/game/score.gd`, `engine/minigolf/game/progress.gd`,
-  `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`)
+  `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/main.gd`
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`)
 
 ---
 
@@ -58,3 +58,36 @@ colour vision, in the day and dusk looks.
 - **WHEN** the palette is checked with LilloColours **THEN** every pair above is more than 12 ΔE apart
 - *Verifies:* `test_course_stripes_stay_apart_from_each_other_and_the_rail`,
   `test_surfaces_and_the_ball_stand_out_from_the_fairway`
+
+### Requirement: Cosmetics are earned by playing and never change a shot
+
+The ball's pattern, its trail and the flag SHALL be picked in Settings ("Ball, trail and flag")
+among what is earned; the first of each is always there. Patterns come with medals (3, 12) and a
+course all in gold; flags with each course's cup and 18 golds; trails with days played (3), a
+best run of days in a row (5) and golds (9). Keeping a day's official round SHALL count the day
+once. Something not earned SHALL show a padlock that tells how to earn it, and SHALL never be
+worn or kept. They are drawn only; the simulation never reads them.
+
+#### Scenario: unlocking
+- **WHEN** a player starts **THEN** the first pattern, trail and flag are theirs
+- **WHEN** medals and cups are won **THEN** the patterns and flags of their rules open
+- **WHEN** days are played in a row **THEN** the trails open and the best run is kept after a gap
+- **WHEN** the day's round is kept twice **THEN** the day counts once
+- **WHEN** something not earned is saved **THEN** the first of its kind is worn instead
+- **WHEN** a ball id is built **THEN** its colour and pattern come back from it
+- *Verifies:* `test_the_first_of_each_is_always_there`, `test_medals_and_cups_unlock_patterns_and_flags`,
+  `test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept`, `test_keeping_the_days_official_round_counts_the_day_once`,
+  `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`
+
+### Requirement: Words in both languages, colours told apart at night
+
+Spanish and English SHALL hold the same words, with a name for every twist, pattern, trail, flag
+and unlock rule. The night world SHALL keep sand, ice, boost strips, the cup, the rail and every
+ball apart from the fairway like the other looks; a ball's pattern SHALL stand out from its
+colour and a flag's band from its cloth.
+
+#### Scenario: texts and night colours
+- **WHEN** the two languages are compared **THEN** they have the same keys and every twist and cosmetic is named
+- **WHEN** the night palette is checked **THEN** every pair is more than 12 ΔE apart
+- *Verifies:* `test_spanish_and_english_hold_the_same_words`, `test_every_twist_and_cosmetic_has_a_name_in_both_languages`,
+  `test_the_night_world_keeps_what_must_be_told_apart`, `test_a_balls_pattern_and_a_flags_band_show_on_them`

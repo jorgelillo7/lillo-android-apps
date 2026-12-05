@@ -22,11 +22,14 @@ engine/
                               work out, four tiers)
       render/                 LilloMaterials (flat, banded ground, camera-facing badge, a
                               textured model repainted in a team colour) and their shaders,
-                              LilloBurst (a cartoon impact: a flash and a spray of stars)
+                              LilloBurst (a cartoon impact: a flash and a spray of stars),
+                              LilloRibbonTrail (a fading ribbon behind a moving thing, coloured
+                              along its length by the game)
       fonts/                  Luckiest Guy (Apache 2.0) and Fredoka (OFL) with their licences,
                               shared by every game
       ui/                     LilloTheme (font, outlined text, buttons with a lip, cards, an
                               optional illustrated card frame),
+                              LilloUnlockRow (a row of choices to earn: padlocks that say how),
                               LilloLevelMap (paged level map with stars and padlocks; a hook
                               dresses each tile),
                               LilloStars, LilloBackdrop (rays, clouds, hills), LilloSticker

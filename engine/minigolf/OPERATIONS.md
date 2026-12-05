@@ -45,6 +45,11 @@ plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily`
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
 `--map=<course>`, `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
 `--hole-result`, `--round-result`, `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
+`--twist=none|mirrored|icy|small_cup|night` sets today's twist (with `--hole=<id>`, that hole
+alone as today's round on it), `--round-intro` shows the round's card before it starts (`--daily`
+skips it), `--locker` the ball, trail and flag picker. `--progress
+engine/minigolf/tools/samples/cosmetics.cfg` (an `engine-shot.sh` option, before the project)
+loads a player with every course medalled and some cosmetics earned, for the locker and table.
 
 ## Store listing
 

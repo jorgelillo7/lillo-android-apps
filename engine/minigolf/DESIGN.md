@@ -25,6 +25,18 @@ The fairway is the brightest large surface and the ball the brightest small one.
 told by the rail's stripe; surfaces and every ball colour are checked against the fairway with
 `LilloColours` under every kind of colour vision (`tests/test_palette.gd`).
 
+**Night** is a third look only a night twist brings (`MinigolfPalette.night()`): a navy sky
+(`#1A2250` deep, `#3B4677` clouds), dark teal grass, the ball and cup lit by a warm glow
+(`#FFE7A3`) and a light over the cup. It passes the same checks as the other two.
+
+**Cosmetics.** A ball id is colour + 16 × pattern (plain, band, dots, halves), the pattern in
+`BALL_TRIMS` (red on the white ball, white on the others) drawn by `view/ball.gdshader` and the
+ghosts' shader; the ball rolls so the pattern shows the spin. Trails: the ball's colour, sparkle
+(white to gold), rainbow and comet (cream to red), drawn by `LilloRibbonTrail`. Flags: a cloth
+and a band near the pole (`FLAG_CLOTHS`, `FLAG_BANDS`): red, meadow teal, coast coral, sierra
+violet, gold. The locker draws them flat (`MinigolfUi.draw_ball`, `draw_trail`, `draw_flag`);
+the day's table shows each friend's ball.
+
 ## World
 
 Everything is built from the hole's data at run time (`view/world.gd`), flat-shaded with vertex
