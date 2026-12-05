@@ -49,7 +49,8 @@ Design decisions of apps that needed a plan before coding:
 [`plans/tournaments.md`](plans/tournaments.md), [`plans/stadium-events.md`](plans/stadium-events.md),
 [`plans/slipper.md`](plans/slipper.md),
 [`plans/games-improvements.md`](plans/games-improvements.md),
-[`plans/league-cards-2.0.md`](plans/league-cards-2.0.md), [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md),
+[`plans/minigolf.md`](plans/minigolf.md),
+[`plans/league-cards-2.0.md`](plans/league-cards-2.0.md) and [`plans/league-cards-2.0-deck.md`](plans/league-cards-2.0-deck.md) (both superseded by 3.0),
 [`plans/slipper-art-pass.md`](plans/slipper-art-pass.md), [`plans/summandos-art-pass.md`](plans/summandos-art-pass.md),
 [`plans/whos-lying-art-pass.md`](plans/whos-lying-art-pass.md); ideas not started yet: [`plans/game-ideas.md`](plans/game-ideas.md).
 

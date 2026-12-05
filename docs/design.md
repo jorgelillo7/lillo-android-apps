@@ -55,13 +55,12 @@ motion:
 
 ## Overview
 
-Eight apps, one family. Each app has **its own colour** (gold for tournaments, green for the league,
+Six apps, one family. Each app has **its own colour** (gold for tournaments,
 sunset orange on navy for the impostor, red and gold for Christmas…), and every app builds its screens **the same
 way** from it: same recipe for surfaces and text, same components from `:core:designsystem`, same
 rules for contrast and motion. Every app has a light and a dark look that follow the phone, with
 a choice in the About sheet (`LilloTheme(light, dark)`); each app's DESIGN.md says what its two
-looks are (slipper's night is the same house with the lamps on, league-cards' day is the chat in
-daylight, stadium-events stays light by default for its older readers).
+looks are (slipper's night is the same house with the lamps on, stadium-events stays light by default for its older readers).
 
 The goal is not award-winning flash but **comfortable and usable**: calm tinted backgrounds, one
 vivid colour where it matters, text that reads at a glance on a handheld in the sun.
@@ -79,7 +78,7 @@ colour vivid** for fills (primary button, champion banner, summary hero), where 
   `surface` at the bottom.
 - Cards: `container`, raised ones `containerHigh` (lighter = higher, as Material's dark theme says).
 - Text: off-white around 15:1, secondary text `muted` (~7.6:1). When the seed tints text too much
-  (league green, Christmas red), text comes from the Neutral scheme instead.
+  (Christmas red), text comes from the Neutral scheme instead.
 - Accents as **text** use a softer `<Accent>Text` tone: saturated colours vibrate as small text on
   dark backgrounds. As **fills** (buttons, chips, edges, headers) they stay vivid.
 - Colour carries meaning: in progress, finished, favourite, own pack, danger. Decoration alone is
@@ -105,10 +104,10 @@ user-made or unbounded (cards, labels), down to a readable minimum, then scrolls
 
 - `LilloPage` for every screen: 20dp gutters, bottom actions, side actions on short screens
   (landscape, handhelds), readable width (640dp) on tablets, two panes from 840dp where a screen
-  has two things to show (tournaments, league-cards).
+  has two things to show (christmas-countdown, slipper, tournaments, whos-lying).
 - Short screens (< 480dp tall) are first-class: every screen has a landscape screenshot test.
-  Large fonts are checked on league-cards' play screen only (`play_large_font`,
-  `play_landscape_large_font`); the other apps have no large-font test yet.
+  Large fonts (`fontScale = 2f`) are checked in christmas-countdown, decision-wheel and
+  whos-lying; the other apps have no large-font test yet.
 
 ## Components
 
@@ -153,13 +152,12 @@ wins. Everything decorative goes through `animationsEnabled()` and stays still w
 ## Haptics
 
 A light *confirm* tick on the primary button (in `LilloBigButton`), and one at each game's key
-moment: the impostor's word showing under the curtain, a league card answered with a swipe, a
+moment: the impostor's word showing under the curtain, a
 tournament's champion decided. Never on every tap; never as the only feedback.
 
 ## Characters that react
 
-Where an app has a face, it reacts to how things are going (Focus Friend's lesson): league-cards'
-header shows 😎 leading the season, 🙂 in the top half, 😭 at the bottom; tournaments' shows ⚔️
+Where an app has a face, it reacts to how things are going (Focus Friend's lesson): tournaments' header shows ⚔️
 while something is being played and 🏆 once everything is decided.
 
 ## Do's and Don'ts

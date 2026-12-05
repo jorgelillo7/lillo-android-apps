@@ -100,8 +100,9 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
   `tools/generate_store_assets.py` (only `STYLE` + `LOCALES`, the drawing is `scripts/store_assets.py`).
 - `app/src/main/play/listings/{en-US,es-ES}/` with `title.txt` (≤30), `short-description.txt` (≤80),
   `full-description.txt`, and `app/src/main/play/release-notes/{en-US,es-ES}/default.txt`
-  (Gradle Play Publisher layout; `generateReleasePlayResources` validates it). The first bundle
-  goes to Play Console by hand; later ones with `publishBundle`.
+  (Gradle Play Publisher layout; `generateReleasePlayResources` validates it). Every bundle,
+  the first included, goes through the Release workflow (`-f draft=true` for the first production
+  release).
 
 ## 6. Repo bookkeeping
 
@@ -117,7 +118,7 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 
 Hand over to the `release-android-app` skill. For a brand-new app the Play Console also needs, by
 hand and once (the Play API can't do them): create the app, the App content declarations (data safety, content rating, target
-audience, ads, privacy policy…) and the **first bundle**. A personal developer account created
+audience, ads, privacy policy…). The first bundle goes through the Release workflow. A personal developer account created
 after November 2023 also needs a closed test (12 testers, 14 days) before production.
 
 The upload key: the user runs `scripts/new-upload-key.sh <app>` in their own terminal (never ask

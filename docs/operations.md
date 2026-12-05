@@ -46,7 +46,8 @@ Commands shared by every app. Per-app commands (module paths, release steps, sig
    smoke-tests the app's release build on an emulator.
 2. Merged: **Actions → Release** (or `gh workflow run release.yml -f app=<app> …`) publishes it to
    internal testing, promotes it, or sends it straight to production (approval in GitHub).
-3. By hand only for an app's first bundle and the App content forms:
+3. By hand only for creating an app in Play Console and the App content forms (an app's first
+   production release still goes through the workflow, with `-f draft=true`):
    [publishing-on-google-play.md](publishing-on-google-play.md#6-release).
 
 Locally, to look at a release build: `scripts/emulator.sh start && apps/<app>/tools/smoke_test.sh &&

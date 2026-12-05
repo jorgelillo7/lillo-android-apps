@@ -13,6 +13,8 @@
 | Compose BOM | 2026.11.01 | `gradle/libs.versions.toml` |
 | Baseline profile plugin / Macrobenchmark | 1.5.0 | `gradle/libs.versions.toml` |
 | Java bytecode target | 17 | `build-logic/.../KotlinAndroid.kt` |
+| Godot (engine games) | 4.7.2 | `scripts/godot.sh` |
+| GUT (engine game tests) | 9.6.1 | `scripts/engine-test.sh` |
 
 All dependency versions live in **one file**, `gradle/libs.versions.toml`. Shared Android/Kotlin
 settings live in the convention plugins under `build-logic/`.
@@ -34,10 +36,11 @@ The shell's default `java` (Homebrew) is newer than Gradle supports; always use 
    - Kotlin: https://kotlinlang.org/docs/releases.html
    - AndroidX: https://developer.android.com/jetpack/androidx/versions
 2. Bump versions in `libs.versions.toml`. For Gradle, edit `distributionUrl` in
-   `gradle/wrapper/gradle-wrapper.properties`, then run `./gradlew wrapper --gradle-version X` to
-   refresh the scripts.
+   `gradle/wrapper/gradle-wrapper.properties`, then run
+   `./gradlew wrapper --gradle-version X --gradle-distribution-sha256-sum "$(curl -sL https://services.gradle.org/distributions/gradle-X-bin.zip.sha256)"`
+   to refresh the scripts and keep the pinned checksum.
 3. If `checkDebugAarMetadata` fails with *"requires compileSdk N / AGP X"*, a library needs a newer
-   platform: bump `compileSdk` (and install it: `sdkmanager "platforms;android-N.0"`; a minor level
+   platform: bump `compileSdk` (and install it: `cmdline-tools/latest/bin/android sdk install "platforms;android-N.0"`, since `sdkmanager` is deprecated; a minor level
    such as `37.1` goes in the catalog as `"37.1"` and installs as `"platforms;android-37.1"`) or AGP.
 4. Run `./gradlew test lint bundleRelease`, then the app's `tools/smoke_test.sh`
    (**release build**, not debug: R8 rules only bite there).
