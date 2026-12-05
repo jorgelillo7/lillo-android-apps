@@ -109,7 +109,7 @@ leaves play, so the round is never thrown away.
 
 #### Scenario: an opened link
 - **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used
-- *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the release check opens a link cold, warm and twice)
+- *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the game's smoke test opens a challenge link warm, again and cold)
 
 #### Scenario: a link opened mid-hole
 - **WHEN** a link comes in while a hole is on **THEN** it waits, and is acted on once when the player is done
