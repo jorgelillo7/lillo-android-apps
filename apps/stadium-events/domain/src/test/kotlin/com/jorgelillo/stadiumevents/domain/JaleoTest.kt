@@ -190,6 +190,88 @@ class JaleoTest {
         assertEquals(listOf(LocalDate.of(2026, 11, 25)), only.dates)
     }
 
+    /** An excerpt of stadium/events.json as jorgelillo7.github.io's scripts/stadium_events.py writes it. */
+    @Test
+    fun theFeedTheSitePublishesReadsAsItIs() {
+        val feed = EventFeed.parse(
+            """
+            {
+             "version": 1,
+             "sources": [
+              "https://www.riyadhairmetropolitano.com/",
+              "https://www.atleticodemadrid.com/calendario-completo-primer-equipo/"
+             ],
+             "events": [
+              {
+               "id": "atletico-vs-betis",
+               "title": "Atlético de Madrid vs Betis",
+               "kind": "match",
+               "level": "busy",
+               "days": ["2026-12-06"],
+               "either": false,
+               "time": "21:00",
+               "competition": "LaLiga",
+               "url": "https://www.riyadhairmetropolitano.com/eventos/atletico-vs-betis"
+              },
+              {
+               "id": "atletico-vs-racing",
+               "title": "Atlético de Madrid vs Racing",
+               "kind": "match",
+               "level": "busy",
+               "days": ["2027-01-09", "2027-01-10"],
+               "either": true,
+               "time": null,
+               "competition": "LaLiga",
+               "url": "https://www.riyadhairmetropolitano.com/eventos/atletico-vs-racing"
+              },
+              {
+               "id": "2027-uefa-champions-league-final",
+               "title": "2027 UEFA Champions League Final",
+               "kind": "final",
+               "level": "max",
+               "days": ["2027-06-05"],
+               "either": false,
+               "time": null,
+               "competition": null,
+               "url": "https://www.riyadhairmetropolitano.com/eventos/2027-uefa-champions-league-final"
+              },
+              {
+               "id": "harry-styles",
+               "title": "Harry Styles",
+               "kind": "concert",
+               "level": "max",
+               "days": ["2027-07-30", "2027-07-31", "2027-08-02"],
+               "either": false,
+               "time": null,
+               "competition": null,
+               "url": "https://www.riyadhairmetropolitano.com/eventos/harry-styles"
+              }
+             ]
+            }
+            """.trimIndent()
+        )
+        assertEquals(
+            listOf(Kind.MATCH, Kind.MATCH, Kind.FINAL, Kind.CONCERT),
+            feed.events.map { it.kind }
+        )
+        assertEquals(listOf(Level.BUSY, Level.BUSY, Level.MAX, Level.MAX), feed.events.map { it.level })
+
+        val betis = assertIs<Day.Busy>(Jaleo.tomorrow(feed.events, LocalDate.of(2026, 12, 5)))
+        assertEquals("atletico-vs-betis", betis.event.id)
+        assertFalse(betis.maybe)
+        assertEquals("19:00", Jaleo.busyFrom(betis.event.time))
+        assertEquals("Atlético – Betis", Jaleo.shortTitle(betis.event.title))
+
+        val racing = assertIs<Day.Busy>(Jaleo.tomorrow(feed.events, LocalDate.of(2027, 1, 8)))
+        assertTrue(racing.maybe)
+        assertNull(Jaleo.busyFrom(racing.event.time))
+
+        val tour = feed.events.last()
+        assertEquals(3, tour.dates.size)
+        assertIs<Day.Calm>(Jaleo.on(feed.events, LocalDate.of(2027, 8, 1)), "the night off between two concerts")
+        assertIs<Day.Busy>(Jaleo.on(feed.events, LocalDate.of(2027, 8, 2)))
+    }
+
     @Test
     fun aFeedLargerThanAnyRealOneIsRefused() {
         val huge = """{"events": [], "padding": "${"x".repeat(EventFeed.MAX_CHARS)}"}"""

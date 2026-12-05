@@ -8,6 +8,8 @@ import com.jorgelillo.stadiumevents.domain.Level
 import com.jorgelillo.stadiumevents.domain.StadiumEvent
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
 import org.junit.Test
 
 /** What users already have on their phones must keep reading after any change to the model. */
@@ -48,6 +50,61 @@ class StoredStateTest {
             AppState(EventFeed(events = listOf(event)), fetchedAt = 1_795_000_000_000L, notificationsAsked = true),
             JsonStore.decodeStored(AppState.serializer(), stored)
         )
+    }
+
+    /** Every field the current app writes, by name: a renamed field would drop the user's copy. */
+    @Test
+    fun theStateTheCurrentAppWritesStillReads() {
+        val stored = """
+            {
+                "feed": {
+                    "version": 1,
+                    "events": [
+                        {
+                            "id": "atletico-vs-racing",
+                            "title": "Atlético de Madrid vs Racing",
+                            "kind": "match",
+                            "level": "busy",
+                            "days": ["2027-01-09", "2027-01-10"],
+                            "either": true,
+                            "time": "18:30",
+                            "competition": "LaLiga",
+                            "url": "https://www.riyadhairmetropolitano.com/eventos/atletico-vs-racing"
+                        }
+                    ]
+                },
+                "fetchedAt": 1795000000000,
+                "notificationsAsked": true,
+                "remindedFor": "2027-01-09"
+            }
+        """.trimIndent()
+
+        val event = StadiumEvent(
+            "atletico-vs-racing",
+            "Atlético de Madrid vs Racing",
+            Kind.MATCH,
+            Level.BUSY,
+            listOf("2027-01-09", "2027-01-10"),
+            either = true,
+            time = "18:30",
+            competition = "LaLiga",
+            url = "https://www.riyadhairmetropolitano.com/eventos/atletico-vs-racing"
+        )
+        assertEquals(
+            AppState(
+                EventFeed(events = listOf(event)),
+                fetchedAt = 1_795_000_000_000L,
+                notificationsAsked = true,
+                remindedFor = LocalDate.of(2027, 1, 9)
+            ),
+            JsonStore.decodeStored(AppState.serializer(), stored)
+        )
+    }
+
+    @Test
+    fun theDayLastRemindedIsWrittenAsAnIsoDate() {
+        val written = Json.encodeToString(AppState.serializer(), AppState(remindedFor = LocalDate.of(2026, 11, 15)))
+        assertTrue("\"remindedFor\":\"2026-11-15\"" in written, written)
     }
 
     @Test

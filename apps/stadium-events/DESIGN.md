@@ -4,12 +4,12 @@ description: Busy days around the stadium, for neighbours aged 50–70 — light
 colors:            # ui/theme/JaleoTheme.kt (LightPalette, DarkPalette; JaleoLight / JaleoDark)
   Background: "#FBF7F1"   # cream (dark: #141B2D)
   Surface: "#FFFFFF"      # list rows (dark: #1F2940)
-  Text: "#1E1B18"         # ink, also on every answer card in both themes
+  Text: "#1E1B18"         # ink (dark: #F4F1EA); Ink stays on every answer card in both looks
   SecondaryText: "#3F3A35"  # darker than usual on purpose: older eyes (dark: #D3D8E2)
   Accent: "#2F5D8A"       # primary (dark: #8FB8F2)
-  Busy: "#F2B544"         # amber: a match tomorrow
-  Max: "#E8705F"          # coral: concerts, finals, Champions League nights, Real Madrid and Barcelona
-  Calm: "#8CC7A4"         # green: a quiet day
+  Busy: "#F2B544"         # amber: a match tomorrow (dark: #F6C453)
+  Max: "#E8705F"          # coral: concerts, finals, Champions League nights, Real Madrid and Barcelona (dark: #F08A7E)
+  Calm: "#8CC7A4"         # green: a quiet day (dark: #93D3AE)
 components:
   answer-card: "Busy / Max / Calm fill, Ink text, 28 dp corners, 40 sp answer; a 64 dp drawn picture beside the day line, never over the answer: a cone and a car (busy), a megaphone with confetti (biggest days), a bench with a sleeping cat (quiet)"
   offline-card: "a sleepy cloud with its cable unplugged beside the message"

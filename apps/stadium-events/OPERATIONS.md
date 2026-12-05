@@ -17,11 +17,11 @@ Package: `com.jorgelillo.stadiumevents`.
 | Smoke test (release) | `apps/stadium-events/tools/smoke_test.sh` (needs internet on the emulator) |
 | Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/stadium-events/tools/generate_icon.py` |
 | Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/stadium-events/tools/art/illustrations.py [id ...]` |
-| Store screenshots | emulator running, with internet: `apps/stadium-events/tools/capture_store_screenshots.sh` (and `CAPTURE_DEVICE=tablet …`), check `store/raw*/`, then `.venv/bin/python apps/stadium-events/tools/generate_store_assets.py`. The widget's screenshot (`05-widget`) is drawn, not captured (a launcher can't be made to place a widget reliably): `.venv/bin/python apps/stadium-events/tools/compose_widget_screenshot.py` redraws it from the widget's layout and Android Studio's Roboto; run it when the widget's look or texts change. The days it moves the clock to follow the agenda of 2026-11: pick new ones when it changes |
+| Store screenshots | emulator running, with internet: `apps/stadium-events/tools/capture_store_screenshots.sh` (and `CAPTURE_DEVICE=tablet …`), check `store/raw*/`, then `.venv/bin/python apps/stadium-events/tools/generate_store_assets.py`. The widget's screenshot (`05-widget`) is drawn, not captured (a launcher can't be made to place a widget reliably): `.venv/bin/python apps/stadium-events/tools/compose_widget_screenshot.py` redraws it from the widget's layout and Android Studio's Roboto; run it when the widget's look or texts change. The days it moves the clock to follow the agenda published on 2026-12-01: pick new ones when it changes |
 | Baseline profile | emulator running: `scripts/generate-baseline-profiles.sh stadium-events` |
 | Try the reminders | the day before an event in the feed, set the emulator's clock to 18:57 (`scripts/emulator.sh date MMDD1857YYYY`), open the app once, press HOME and kill its process (`$ADB shell am kill com.jorgelillo.stadiumevents`, never `force-stop`, which drops the job): the evening reminder arrives at 19:00. For the morning one, the event day at 08:57 with nothing shown the evening before (clear the app's data first). Change the clock before the app's process starts: a running process keeps the job it planned |
 
-UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `loading`, `upcoming_<event id>`, `retry`, `about`.
+UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `loading`, `upcoming_<event id>`, `retry`, `about`; from core, `widget_card` and `widget_add` (the widget offer) and `about_sheet`.
 
 ## The feed
 
@@ -37,8 +37,10 @@ UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `load
 Format (version 1): `{"version": 1, "sources": [...], "events": [{"id", "title", "kind":
 "match|final|concert", "level": "busy|max", "days": ["2026-12-05", "2026-12-06"], "either": true,
 "time": "21:00" | null, "competition", "url"}]}`. The app ignores unknown fields and falls back to
-defaults for unknown values, so the feed can grow; renaming or removing a field needs a new
-`version`.
+defaults for unknown values, so the feed can grow. The app does not read `version`: renaming or
+removing a field breaks every installed copy, so such a change needs a new file next to this one,
+kept until the old versions are gone. The app cuts what it reads to 200 events, 7 days each
+(`EventFeed.MAX_*`).
 
 If the workflow fails, a source page changed: fix the reader there, run its tests, and the next run
 publishes again. Meanwhile the last good file stays published and the apps keep their last copy.
