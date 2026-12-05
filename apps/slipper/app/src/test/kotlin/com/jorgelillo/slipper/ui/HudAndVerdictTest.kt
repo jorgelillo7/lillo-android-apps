@@ -64,17 +64,17 @@ class HudAndVerdictTest {
     /** A timed power-up reads by its name and by the length of its bar, not by colour alone. */
     @Test
     fun aTimedPowerUpShowsItsNameAndABarThatDrains() {
-        val half = World(seed = 1, tupper = GameConfig.TUPPER_TIME / 2)
+        val quarter = World(seed = 1, tupper = GameConfig.TUPPER_TIME / 4)
         compose.setContent {
             LilloTheme(KitchenLight) {
-                Hud(half, target = null, daily = false, sprites = rememberGameSprites())
+                Hud(quarter, target = null, daily = false, sprites = rememberGameSprites())
             }
         }
         val name = ApplicationProvider.getApplicationContext<Application>().getString(R.string.pop_tupper)
         compose.onNodeWithTag("power_tupper").assertTextEquals(name)
         val bar = compose.onNodeWithTag("power_bar_tupper").fetchSemanticsNode()
             .config[SemanticsProperties.ProgressBarRangeInfo]
-        assertEquals(0.5f, bar.current, 0.01f)
+        assertEquals(0.25f, bar.current, 0.01f)
         assertEquals(false, compose.onAllNodes(hasTestTag("power_skates")).fetchSemanticsNodes().isNotEmpty())
     }
 

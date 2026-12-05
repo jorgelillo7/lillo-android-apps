@@ -88,7 +88,7 @@ collect without paying for it.
 - **WHEN** 6.1 s pass **THEN** the tupper is spent and a croqueta overhead is not eaten
 - **WHEN** a tupper is picked up **THEN** its time is `TUPPER_TIME`
 - **WHEN** power-ups are built over many seeds **THEN** about `POWER_SHARE` of the chunks carry one, split by the shares above
-- **WHEN** the HUD shows a run with the tupper half spent **THEN** it shows the tupper's name and a bar at one half, and no other timed power-up
+- **WHEN** the HUD shows a run with a quarter of the tupper's time left **THEN** it shows the tupper's name and a bar at one quarter, and no other timed power-up
 - *Verifies:* `withTheTupperOpenCroquetasAroundHimAreEatenAndScore`,
   `theTupperDoesNotMakeHerAngrier`, `theTupperReachIsA28By20BoxAroundTheKid`,
   `theTupperRunsOutAfterItsTime`, `pickingUpTheTupperOpensItForItsTime`,
@@ -268,9 +268,9 @@ run; Retry SHALL start the next run, and the run of the day SHALL keep today's b
 
 ### Requirement: A run waits while the app is away and survives turning the phone
 
-When the app is paused (a call, another app, the notification shade) or loses window focus, a run
-in progress SHALL stop and show "Paused" until a tap, and that tap SHALL NOT jump. Recreating the
-activity (turning the phone) SHALL bring back the same run, paused, not a new one from zero.
+When the app is paused (a call, another app), a run in progress SHALL stop and show "Paused" until
+a tap, which goes on with the same run. Recreating the activity (turning the phone) SHALL bring
+back the same run, paused, not a new one from zero.
 
 #### Scenario: interrupted
 - **WHEN** the app is paused and resumed mid-run **THEN** "Paused" shows and the score does not move for 2 s; a tap goes on with the same run

@@ -9,10 +9,11 @@ Paths are under `apps/slipper/app/src/main/kotlin/com/jorgelillo/slipper/` (app)
 - **B1 — should-fix, worth yes.** `ui/SlipperApp.kt:88`: `LaunchedEffect(challenge) { if (challenge != null)
   nav.popBackStack(Home, inclusive = false) }` is meant for a link that arrives during a run, but it
   also runs again whenever the activity is recreated, because the challenge stays in the ViewModel.
-  Rotation, a look change and a language change all recreate the activity, and the app supports
-  landscape. So turning the phone during a friend's challenge run, on that run's result, or in the
-  Recetario while a challenge is set sends the user back to Home. The run is thrown away: it is not
-  counted, not saved and gets no verdict. Reproduced once on Robolectric through the real
+  Rotation and a change of the phone's own dark mode or language recreate the activity, and the
+  app supports landscape. So turning the phone during a friend's challenge run, on that run's result, or in the
+  Recetario while a challenge is set sends the user back to Home. Mid-run, the run is thrown away:
+  it is not counted, not saved and gets no verdict. On its result, the run is already recorded, but
+  the result and verdict are gone. Reproduced once on Robolectric through the real
   `MainActivity` (see "Probes" below). Fix: pop only when a new link is imported, for example with a
   one-shot event from `importText` or a saveable "last challenge handled". Add a flow test that
   recreates the activity in the middle of a challenge run.
@@ -22,7 +23,9 @@ Paths are under `apps/slipper/app/src/main/kotlin/com/jorgelillo/slipper/` (app)
   `previousBest` compares the run with the wrong day. The share card (`SlipperApp.kt:161`, `day =
   vm.today()`) prints the new date over a link to yesterday's run. This adds to the crosscut nit
   about `SlipperViewModel.kt:36` (the home reads the day during composition). Fix: carry the day in
-  the `Run` route (`Run(seed, daily, day)`) and pass it to `finish` and to the card.
+  the `Run` route (`Run(seed, daily, day)`) and pass it to `finish` and to the card. Its test
+  side: `SlipperFlowTest.kt:81` reads `LocalDate.now()` after the run, so it can fail when it runs
+  across midnight (the same class as christmas-countdown's Christmas Day fix); pass a clock.
 - **B3 — nit, worth no.** `ui/game/GameScreen.kt:80-90`: `RunState` is a plain `ViewModel`. After
   process death the restored `Run` route starts its seed again from zero, and a challenge being
   played is gone, because a challenge is never stored (`Challenge.kt:39-41`). The run then has no
@@ -49,13 +52,13 @@ From `docs/audit/crosscut.md` (D numbers where it has them):
 - **D15 — nit, worth yes.** `@Config(sdk = [36])` in seven test classes here. Fix:
   `robolectric.properties` from the convention plugin.
 - **`docs/plans/slipper-art/` (crosscut, Moves and duplicates) — nit, worth low.** `tools/art/build_sprites.py`
-  and `tools/art/snap_all.sh:6` read and write `docs/plans/slipper-art`. Fix: move it under
+  and `tools/art/snap_all.sh:7` read and write `docs/plans/slipper-art`. Fix: move it under
   `apps/slipper/tools/art/drafts/`.
-- **Sound synth (crosscut, `chord()` entry) — worth no.** `apps/slipper/tools/generate_sounds.py`
+- **Sound synth (crosscut, `chord()` entry) — nit, worth no.** `apps/slipper/tools/generate_sounds.py`
   has its own synth instead of `lillo_sfx.py`. Rewriting it would change the sounds already shipped.
-- **Stale day on the home (crosscut, Smaller nits) — worth low.** See B2. The fix is the same: one
+- **Stale day on the home (crosscut, Smaller nits) — nit, worth low.** See B2. The fix is the same: one
   day per run, carried in the route.
-- **Worth no:** the link intake in `MainActivity.kt:25,31-33,42` (the same as tournaments), the
+- **Worth no** (D23, D24 and three app-only nits): the link intake in `MainActivity.kt:25,31-33,42` (the same as tournaments), the
   `ShareLink` wrapper at `Challenge.kt:27-44`, the `SoundPool` builder at `ui/game/Sounds.kt:15-23`,
   the build file (D23) and `generate_icon.py` (D24).
 
@@ -130,6 +133,10 @@ For phase 2:
   check it in the smoke test.
 - **S6 — nit, worth low.** `HudAndVerdictTest.theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`
   only checks the start; the hiding is the other test. Rename it to `…ShowsAtTheStart`.
+- **S7 — nit, worth low.** The pause on losing window focus (the notification shade,
+  `GameScreen.kt:161-166`) and the resuming tap that does not jump (`GameScreen.kt:236-239`) have
+  no test, so the spec does not claim them. Fix: a test with `isWindowFocused` false, and a check
+  that the resuming tap leaves `kid.vy` at 0.
 
 ## Docs left
 
@@ -177,7 +184,7 @@ Hand-written here that a factory should provide:
   goes idle.
 - **One-shot UI events:** the app turns state (`challenge`, `invalidLink`) into one-off navigation
   and toasts with `LaunchedEffect`, and B1 comes from exactly that. Core offers no event pattern,
-  and tournaments and whos-lying take links in by hand too (D18).
+  and tournaments and whos-lying take links in by hand too.
 - **A screen's state that survives recreation:** `RunState` (`GameScreen.kt:80-90`) is the app's own
   way to keep a running game across rotation, separate from the screen-level `ViewModel`.
 - **Art pipeline:** `tools/art/` (snap and build sprites from drafts) is slipper's own and reads its
