@@ -17,6 +17,7 @@ the script.
 |---|---|---|
 | `check_specs.py` | Every test a behaviour spec cites exists | CI |
 | `check_paid_assets.py` | No file from a bought asset pack is in git, or about to be | CI |
+| `check_app_links.py` | Each App Link path on jorgelillo7.github.io is its own folder ending in `/`, so no app catches another page (such as `/privacy/`) | CI |
 | `check_scripts_index.py` | Every `scripts/` folder has a README naming each of its scripts | CI |
 | `check_android_env.py` | The local Android setup's health against what the repo says about it, as one table | hand |
 | `play_status.py` | Every app's version here next to what each Google Play track holds | CI |
