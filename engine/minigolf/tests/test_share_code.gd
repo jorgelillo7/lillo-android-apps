@@ -124,6 +124,24 @@ func test_names_are_cleaned_and_cut() -> void:
 	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS).name, "Abc")
 
 
+func test_names_lose_bidi_and_zero_width_controls() -> void:
+	assert_eq(MinigolfShareCode.clean_name("Lo\u202Ela"), "Lola", "right-to-left override")
+	assert_eq(MinigolfShareCode.clean_name("Lo\u200Bla\u0085"), "Lola", "zero-width space and a C1 control")
+	assert_eq(MinigolfShareCode.clean_name("\u2066Lola\u2069\uFEFF\u200F"), "Lola", "isolates, BOM and a direction mark")
+	assert_eq(MinigolfShareCode.clean_name("Íñigo 🙂"), "Íñigo 🙂", "accents and emoji stay")
+
+
+func test_a_challenge_with_a_twist_or_a_ghost_of_no_samples_is_refused() -> void:
+	var run := _run()
+	var challenge := {"day": 20789, "id": 9, "name": "A", "avatar": 0, "ball": 0, "kind": MinigolfShareCode.KIND_CHALLENGE,
+		"holes": [run.holes[0]]}
+	assert_false(MinigolfShareCode.read(MinigolfShareCode.encode(challenge)).is_empty(), "a plain challenge reads")
+	challenge.twist = MinigolfTwist.MIRRORED
+	assert_eq(MinigolfShareCode.read(MinigolfShareCode.encode(challenge)), {}, "a challenge is played plain")
+	run.holes[1].ghost = MinigolfGhost.new()
+	assert_eq(MinigolfShareCode.read(MinigolfShareCode.encode(run)), {}, "a ghost with no sample")
+
+
 func test_every_code_is_found_in_a_pasted_chat() -> void:
 	var a := MinigolfShareCode.encode(_run(20789, "Lola"))
 	var b := MinigolfShareCode.encode(_run(20789, "Paco"))

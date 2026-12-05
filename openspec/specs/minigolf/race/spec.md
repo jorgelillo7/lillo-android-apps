@@ -38,8 +38,9 @@ hole the time, strokes and ghost (the ball ten times a second, to 5 cm), deflate
 base64 after "PD1". Decoding SHALL refuse a code longer than 12,000 characters, one whose
 inflated size is not what it says or above 32 KB, one cut short, tampered or with bytes left
 over, and any field out of range (avatar, ball, holes, a time of 0 or over ten minutes, strokes
-of 0 or over 99, a ghost off its hole or longer than its time). Names SHALL be cleaned to
-printable characters. Every code in a pasted chat SHALL be found, each once.
+of 0 or over 99, a ghost off its hole, longer than its time or with no sample, a challenge with a
+twist). Names SHALL be cleaned to printable characters, without bidi or zero-width controls.
+Every code in a pasted chat SHALL be found, each once.
 
 #### Scenario: round trip and size
 - **WHEN** a round is encoded and decoded **THEN** day, id, name, avatar, ball and every hole's time and strokes come back, and every ghost point within 5 cm
@@ -53,11 +54,12 @@ printable characters. Every code in a pasted chat SHALL be found, each once.
 - **WHEN** a code is longer than the limit, or inflates to far more than it says **THEN** it is refused
 - **WHEN** an avatar, a time, the strokes or a ghost is out of range **THEN** the code is refused
 - **WHEN** a name has control characters or is too long **THEN** it is cleaned and cut
+- **WHEN** a name carries bidi, zero-width or C1 controls **THEN** they are dropped, and accents and emoji stay
 - **WHEN** a chat holds two codes, one twice **THEN** both are found once
 - **WHEN** a code with a true checksum has a byte left over, an unknown version, an empty or overlong name, a colour or pattern the game lacks, no holes or four, a hole the game lacks, a time over ten minutes, 100 strokes, a ghost over 1,200 samples or a size other than the one it states **THEN** it is refused
 - **WHEN** such a code is cut anywhere from its 12th byte on (shorter is refused by its stated size) **THEN** it is refused
 - *Verifies:* `test_cut_short_or_tampered_codes_are_refused`, `test_oversized_codes_and_inflation_bombs_are_refused`,
-  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`,
+  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_names_lose_bidi_and_zero_width_controls`, `test_every_code_is_found_in_a_pasted_chat`,
   `test_well_formed_codes_with_a_bad_field_are_refused`, `test_a_code_cut_anywhere_is_refused_even_with_a_true_checksum`
 
 ### Requirement: Format 2 carries what a code is
@@ -71,8 +73,9 @@ with no twist and no cosmetics.
 - **WHEN** a version 2 code is encoded and decoded **THEN** trail, flag, twist and kind come back
 - **WHEN** a code written by version 1 is decoded **THEN** it is a day's round with every extra at 0
 - **WHEN** a trail, flag, twist or kind is unknown, or a challenge holds three holes **THEN** the code is refused
+- **WHEN** a challenge carries a twist, or a ghost holds no sample **THEN** the code is refused
 - *Verifies:* `test_a_version_2_code_carries_kind_twist_and_cosmetics`, `test_a_version_1_code_still_decodes`,
-  `test_unknown_kinds_twists_and_cosmetics_are_refused`
+  `test_unknown_kinds_twists_and_cosmetics_are_refused`, `test_a_challenge_with_a_twist_or_a_ghost_of_no_samples_is_refused`
 
 ### Requirement: Challenges on any hole
 

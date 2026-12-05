@@ -119,7 +119,8 @@ static func decode(code: String, avatars: int, balls: int, trails := 1, flags :=
 		return {}
 	if run.trail >= trails or run.flag >= flags or run.twist >= twists or run.kind > KIND_CHALLENGE:
 		return {}
-	if run.kind == KIND_CHALLENGE and count != 1:
+	# A challenge is played on the plain hole, so it never carries a twist.
+	if run.kind == KIND_CHALLENGE and (count != 1 or run.twist != MinigolfTwist.NONE):
 		return {}
 	var all := MinigolfCourses.all_holes()
 	run.holes = []
@@ -174,15 +175,23 @@ static func find_codes(text: String) -> Array:
 	return out
 
 
-## A name as shown: printable characters only, at most NAME_CHARS, never empty.
+## A name as shown: printable characters only, at most NAME_CHARS, never empty. Bidi and
+## zero-width controls go too, so a name cannot turn round the text written after it.
 static func clean_name(name: String) -> String:
 	var out := ""
 	for ch in name.strip_edges():
 		var c := ch.unicode_at(0)
-		if c >= 32 and c != 127 and c != 0xFFFD and out.length() < NAME_CHARS:
+		if c >= 32 and not _hidden(c) and out.length() < NAME_CHARS:
 			out += ch
 	out = out.strip_edges()
 	return out if out != "" else "?"
+
+
+## True for DEL, C1 controls, zero-width and direction marks, bidi embeddings and isolates, the
+## byte-order mark and the replacement character.
+static func _hidden(c: int) -> bool:
+	return (c >= 0x7F and c <= 0x9F) or (c >= 0x200B and c <= 0x200F) or (c >= 0x202A and c <= 0x202E) \
+		or (c >= 0x2066 and c <= 0x2069) or c == 0xFEFF or c == 0xFFFD
 
 
 ## FNV-1a of `bytes`, 32 bits.
