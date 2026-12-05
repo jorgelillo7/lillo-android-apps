@@ -10,8 +10,10 @@ Simple, fun and professional, at the level of mobile game ads:
 - **Glossy pieces from the core:** `LilloSkin` tints the 9-slice skins in
   `lillo_core/ui/skins/` (button, pressed button, panel, ribbon, bar), each a grey body with a
   white shine baked over it.
-- **Buttons:** the main action brand orange `e0662f`, every quiet action one tone (`UI.PANEL`
-  lightened). On the home the two modes, TORNEO and 2 JUGADORES, are identical in size, colour and
+- **Buttons:** the main action brand orange `e0662f`; quiet actions in pairs (Mi equipo / Inicio,
+  Nuevo torneo / Cambiar mánager) in `UI.PANEL` lightened, and the lone way back or out (VOLVER,
+  INICIO, Me rindo) in `Palette.SECONDARY` `3d3756`; the team screen's VOLVER, its only action, is
+  the main orange. On the home the two modes, TORNEO and 2 JUGADORES, are identical in size, colour and
   face; the small actions sit below in a row of equal buttons.
 - **Panels:** deep navy `211c3a`, nearly opaque so the crowd never runs through text, topped by
   a ribbon: orange on the pack and the manager picker, gold on the bracket and the team.

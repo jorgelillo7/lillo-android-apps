@@ -15,8 +15,7 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
   (`penalties.gd:171`, `:263`, `:318`, `:368`, `:392`). Only the shootout's hand follows `resized`
   (`:103`), and the orientation is sensor (`project.godot`, `orientation=6`). If the phone turns on the
   home, picker, bracket, team or pack, the screen keeps the other orientation's layout until the
-  next screen is built. The upright pack in a 720-unit-high landscape probably pushes "ME QUEDO
-  ESTA" below the edge. Not reproduced on a device. Fix: rebuild the current screen on `resized`.
+  next screen is built. Not reproduced on a device. Fix: rebuild the current screen on `resized`.
 - **B3 — nit, worth yes.** The look spec promises that the two teams of a match look apart for every
   kind of colour vision. Its test (`tests/test_palette.gd:29`) checks `Palette.kits()`, which 3.0
   never calls. On the pitch, `penalties.gd:150` dresses the shooter in the home kit (ManuPodcast in
@@ -49,19 +48,30 @@ file is deleted when phase 2 lands. Paths are under `engine/league-cards/` unles
   small row on the home with sound and About (`LilloAbout`, crediting Kenney and Quaternius).
 - **B9 — nit, worth yes.** Dead 2.x code is still in the tree; README now says so. Fix: delete it,
   with the tests that cover only it.
-  - `game/catalog.gd`: all but `MANAGERS`, `GUEST` and `GUEST_INFO`. Move those to
-    `pen_progress.gd`.
-  - `view/arena_view.gd:510-1060`: `show_squads`, `replay`, `portrait`, units, plates, damage
-    numbers, rallies and the `momentum` and `callout` signals.
+  - `game/catalog.gd`: all but `MANAGERS`, `GUEST` and `GUEST_INFO`, read by `pen_progress.gd:73`
+    and `tests/test_palette.gd:17`. The only other reads are the type constants (`C.DEF` and the
+    rest) and `C.RALLY_HEAL`, all from the dead arena code below and `Palette.TYPE`.
+  - `view/arena_view.gd`: the arena half has no caller outside the file. That is `show_squads` (:510),
+    `replay` (:772) and `portrait` (:1022), and what only they reach: `_row_x`, `_drop_in`, `_unit`,
+    `_figure`, `_type_tag`, `_crown`, `_head_top`, `cheer`, `_damage_number`, `_shake`,
+    `_slow_motion`, `_rally`, `_ability_text`, `_team_share`, `_set_bar`, `_hit`, `_shoot`, `_fall`,
+    `_get_up`, `UI_SHORT`, `squad_root`, `nodes` and `shares`, and the `momentum` and `callout`
+    signals.
+  - Keep `_kit` (:617), `_kit_colours` (:626) and `_play` (:738): `view/penalty_view.gd` and
+    `penalties.gd` use them, and they sit inside the same line range.
   - `Palette.TYPE`, `kits()` and `star_cap()`, with their tests
     `test_type_colours_stay_apart_for_everyone`, `test_a_stars_cap_stands_out_on_every_kit` and
     `test_both_teams_of_any_duel_look_apart_for_everyone`.
-  - `pen_texts.gd`: `WIN_LINES` and `share()`. `shootout.gd`: `summary()`. `ui.gd`: `badge()`.
-  - The `"cheer"` sound emitted by `view/penalty_view.gd:230` and `arena_view.gd:768`, which no
-    loaded effect matches, so nothing plays.
-  - The `clausulazo`, `buy` and `fusion` sounds, still used as stand-ins, and the 2.x words in
-    `tools/generate_sounds.py`'s docstring.
-  - The art `assets/art/badge-*.png`, `coin.png`, `heart*.png`, `trophy.png` and `keyart.png`.
+  - `view/ui.gd`'s `badge()`, called only by `_type_tag`.
+  - `pen_texts.gd`: `WIN_LINES` and `share()`. `shootout.gd`: `summary()`. No caller.
+  - The `"cheer"` sound emitted by `view/penalty_view.gd:230`, which no loaded effect matches
+    (`penalties.gd:130`), so nothing plays.
+  - The `clausulazo` (the post), `buy` and `fusion` (the pack) sounds are still used. Only the 2.x
+    words in `tools/generate_sounds.py`'s docstring are stale.
+  - The art `assets/art/coin.png`, `heart.png`, `heart-lost.png`, `trophy.png` and `keyart.png`:
+    nothing in the game loads them. `badge-*.png` goes too once `badge()` goes, but
+    `tools/art/ui_art.py:110` uses `badge-fwd.png` as the style reference for the stat icons, so
+    move that one into `tools/art/` first.
 - **B10 — nit, worth low.** Card faces draw reading text under the documented floor of 21 units
   (`view/ui.gd:15-16`). `_card_face` uses 15-17 (`penalties.gd:1008`, `:1017`, `:1019`),
   `_hand_card` 14-16 (`:1055`, `:1060`), and `_option_face` 16 (`:493`, `:496`). DESIGN's type
@@ -141,6 +151,8 @@ Already corrected:
     kit, ManuPodcast in the away tone, and the keeper in the other tone.
   - The dark tone's use is now stated: the fill behind white text.
   - The kick clip is keyed in `tools/blender/clips.py`, not in `view/models.gd`.
+  - The quiet buttons are not one tone: the pairs use `UI.PANEL` lightened, the lone back and out
+    buttons `Palette.SECONDARY`, and the team screen's VOLVER the brand orange.
 - **OPERATIONS:** the store capture also writes `store/raw-tablet/`.
 
 Left: DESIGN's type table, see B10. Checked and true:
@@ -150,7 +162,7 @@ Left: DESIGN's type table, see B10. Checked and true:
     line omits.
   - `pen_balance.gd` gives 50 % at the first try in the quarter-finals, as stated.
   - The profile is identical to Summandos'.
-- **The smoke test's steps.**
+- **The smoke test's steps**, as OPERATIONS describes them.
 - **release-notes.md:** row 19 matches `export_presets.cfg` (code 19, 3.0).
 - **Both store listings:**
   - Every feature they name exists.
@@ -180,6 +192,29 @@ Hand-written that a factory should provide:
 - An About/sound row: the other two games have one, this one forgot it (B8).
 - The JSON save restore with float-to-int fixes: a typed save helper in core (`LilloSettings.read_json`
   with a schema of int keys) would remove it from every game.
-- The Blender pipeline (`tools/blender/`, nine scripts) is this game's own. Summandos has its own
-  archive fetch (crosscut's duplicates list, Blender pinned-archive fetch), worth a shared
-  `scripts/asset_fetch.py` only if a third game needs it.
+- The Blender pipeline (`tools/blender/`, nine scripts) is this game's own. `football_pack.py`
+  fetches a pinned archive of free models, as Summandos' Blender scripts do. A shared fetch helper
+  in `scripts/` is worth it only if a third game needs one.
+
+## Probes
+
+Run once as a throwaway GUT test in the worktree, not committed:
+
+- **B3.** For every ordered pair of seats, the shooter's shirt (`penalties.gd` `_kit`) was compared
+  with the keeper's (`_kit_colours(_kit(b), true)[0]`) by `LilloColours.worst_difference`. Pairs
+  under 19: LlorosFabio against ManuPodcast 3.7, pabloChanchus against ManuPodcast 7.2, ManuPodcast
+  against excelLucen 7.7, ManuPodcast against LlorosFabio 9.7, ManuPodcast against lillogafe 9.9,
+  ManuPodcast against rubenTodoONada 10.3, excelLucen against ManuPodcast 10.7, ManuPodcast against
+  pabloChanchus 14.2, LlorosFabio against El Invitado 16.3.
+- **B4.** 3000 shootouts were played to the end, with El Ariete against El Candado on both sides,
+  random aims and random dives. 1556 went to sudden death, and one ended level at the limit
+  (`winner() == -1`).
+- **B5.** 300 runs as Nostrajavi, keeping the first option of each pack. One of 2700 options
+  offered was a card the player already held at level 3 or more.
+- **Save restore.** For `Cup.start("ruben", 12345)`, `Cup.offer` gave `ariete, cohete, tanque`.
+  After a `JSON.stringify` / `JSON.parse_string` round trip without the int fix it gave `ariete,
+  pulpo, entreno_tiro`.
+- **The wrong-side test.** Seed 7's kick at (0.7, 0.4) against a dive left is a goal, so the 20
+  identical iterations each assert once.
+- **Balance.** `tools/pen_balance.gd` printed a first-try win rate of 50 % in the quarter-finals,
+  35 % in the semi-final and 31 % in the final, and 8.7 matches per cup.
