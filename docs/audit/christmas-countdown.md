@@ -29,9 +29,14 @@ Anything that changes the advent door order or `AdventPlan` contents is deferred
   show the hours left, or the sleeps.
 - **B5 — should-fix, worth yes, defer to January.** `domain/AdventPlan.kt:11-14` (and the root
   CLAUDE.md, "Add advent activities or songs only outside December") say new activities may be
-  added outside December. But `leastUsed` and `shuffled` (`AdventPlan.kt:118,124-125,133`) take one
-  random draw per pool entry, so any new `AdventActivity` or `AdventSong` changes the 2026 plan
-  (`AdventPlanTest.the2026CalendarNeverChanges` fails) and every year after it. Fix: give each entry
+  added outside December. Each year draws from one SplitMix stream in a fixed order (songs, then
+  each activity block), and `leastUsed`/`shuffled` (`AdventPlan.kt:118,124-125,133`) take one draw
+  per pool entry. A new song keeps which days have music but changes the songs picked and every
+  activity; a new activity in a block changes that block and the later ones; both from 2026 on.
+  Only the current year's plan is ever shown, so an addition between January and November changes
+  no calendar anyone sees. The cost is `AdventPlanTest.the2026CalendarNeverChanges` turning red
+  with no documented way to update it, and the least-used rotation recomputed against a 2026 plan
+  that was never shown. Fix: give each entry
   the first year it joins the pool and plan each year from the pool of that year, or freeze the
   published years as data.
 - **B6 — nit, worth yes (accessibility).** `ui/components/Snowfall.kt:38-46` ignores core's
@@ -115,9 +120,8 @@ For phase 2:
   WhatsApp", but sharing uses the system chooser (`core/platform` `shareText`); the English text
   says "with your friends". This is published text: fix it with the next listing upload.
 - Neither listing mentions the reminders, a feature since 4.1. Add them with the next listing upload.
-- Root `CLAUDE.md`, "Add advent activities or songs only outside December": not true as the code
-  stands (B5). Correct it together with the B5 fix. It is left alone here because another agent is
-  editing the repo docs.
+- Root `CLAUDE.md`, "Add advent activities or songs only outside December": incomplete, since an
+  addition moves the pinned 2026 plan (B5). Correct it together with the B5 fix.
 
 ## Factory evidence
 
