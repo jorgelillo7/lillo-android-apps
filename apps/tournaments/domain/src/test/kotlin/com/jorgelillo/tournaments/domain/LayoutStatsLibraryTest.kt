@@ -125,6 +125,26 @@ class LayoutStatsLibraryTest {
         assertEquals(listOf("Pepe", "Luis"), updated.knownNames.sorted().reversed())
     }
 
+    @Test
+    fun theHomeListsTournamentsInProgressFirstThenTheMostRecent() {
+        val finished = played(listOf("A", "B"), id = "finished").copy(epochDay = 30)
+        val older = Tournaments.create("older", "Cup", 10, listOf("A", "B"), Format.ELIMINATION)
+        val newer = Tournaments.create("newer", "Cup", 20, listOf("A", "B"), Format.ELIMINATION)
+        val lib = Library(listOf(finished, older, newer))
+        assertEquals(listOf("newer", "older", "finished"), lib.sorted.map { it.id })
+    }
+
+    @Test
+    fun namesAndGamesUsedBeforeComeMostFrequentFirst() {
+        fun t(id: String, game: String, vararg names: String) =
+            Tournament(id, "Cup", game, epochDay = 0, players = names.mapIndexed { i, n -> Player(i + 1, n) })
+        val lib = Library(
+            listOf(t("1", "Magic", "Ann", "Bob"), t("2", "magic", "ANN", "Cat"), t("3", "Chess"), t("4", ""))
+        )
+        assertEquals(listOf("ANN", "Bob", "Cat"), lib.knownNames)
+        assertEquals(listOf("magic", "Chess"), lib.knownGames)
+    }
+
     /**
      * Only a newer copy of a tournament already here replaces something, so only that one is
      * asked about: a phone's own results could be in the copy it would overwrite.

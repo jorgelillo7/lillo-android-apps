@@ -11,7 +11,9 @@
 ## ✨ Features
 
 - ⚔️ **Knockout** with any number of players (byes spread with standard seeding) and a
-  **two-sided bracket**: left half, right half, final in the middle; pinch or −/+ to zoom
+  **two-sided bracket**: left half, right half, final in the middle. A phone held upright reads it
+  one round at a time; landscape and tablets show it whole, fitted, with pinch to zoom (and
+  −/Fit/+ buttons when the screen is not short and the bracket does not fit at full size)
 - ♟️ **Swiss**: rounds by ranking without rematches, one bye per player, 3/1/0 points and the
   organised-play tie-breakers (OMW, GW, OGW, floored at 33 %); optional top 2/4/8 knockout
 - 🎲 Random draw, re-draw until the first result is in
@@ -20,7 +22,8 @@
 - 🏆 Victory line: the winner's connector turns gold, the champion's path is thicker, confetti
 - 📲 **Another phone without a database**: the whole tournament travels inside a link / QR code
   (`https://jorgelillo7.github.io/t/#…`, data after the `#`, never sent to a server); import by
-  opening it, sharing it to the app, or pasting it. Newest copy wins
+  opening it, sharing it to the app, or pasting it. A copy with a higher revision asks before it
+  replaces the one on the phone
 - 🖼️ Export the bracket or standings as an image, and every match as CSV
 - 📊 Hall of fame across tournaments (by player name): titles, finals, record, win-rate bar
 - 🚫 No permissions at all, no ads, no analytics
@@ -31,7 +34,7 @@
 | Piece | Where |
 |---|---|
 | `domain` | Pure Kotlin: model, bracket (seeding, byes, advancing), Swiss pairing and standings, two-sided layout, stats, CSV, share-link codec, library import. Unit tested. |
-| `app` | Compose UI, `TournamentsViewModel`, DataStore (one JSON document), navigation-compose, QR with ZXing core (encoding only), PNG export with `android.graphics.Canvas` + FileProvider |
+| `app` | Compose UI, `TournamentsViewModel`, core `JsonStore` (one JSON document on DataStore), navigation-compose, core `LilloQrCode` for the QR, PNG export drawn with `android.graphics.Canvas` and shared through core's FileProvider helpers |
 | Links and privacy | `jorgelillo7.github.io`: `/t/`, `/.well-known/assetlinks.json`, `/privacy/tournaments/` |
 
 Decisions and competitor notes: [docs/plans/tournaments.md](../../docs/plans/tournaments.md).

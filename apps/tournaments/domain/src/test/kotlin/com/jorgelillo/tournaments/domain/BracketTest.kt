@@ -125,6 +125,21 @@ class BracketTest {
     }
 
     @Test
+    fun aNewTournamentTrimsItsTextsAndFitsItsSwissSettings() {
+        val cup = Tournaments.create("t", "  Cup  ", 0, listOf(" Ann ", "Bob  "), Format.ELIMINATION, game = " Magic ")
+        assertEquals("Cup", cup.name)
+        assertEquals("Magic", cup.game)
+        assertEquals(listOf("Ann", "Bob"), cup.players.map { it.name })
+
+        val four = Tournaments.create("s", "League", 0, names(4), Format.SWISS, swissRounds = 10, topCut = 4)
+        assertEquals(3, four.swissRounds)
+        assertEquals(0, four.topCut)
+        val five = Tournaments.create("s", "League", 0, names(5), Format.SWISS, swissRounds = 10, topCut = 2)
+        assertEquals(5, five.swissRounds)
+        assertEquals(2, five.topCut)
+    }
+
+    @Test
     fun bestOfOneAndFive() {
         val bo1 = Tournaments.create("t", "Cup", 0, names(2), Format.ELIMINATION, bestOf = 1)
         assertEquals(bo1.matches.single().a, Tournaments.record(bo1, bo1.matches.single(), 1, 0).champion)

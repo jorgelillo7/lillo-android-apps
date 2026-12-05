@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.ui
 import android.app.Application
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -135,6 +136,33 @@ class TournamentScreensScreenshotTest {
     fun bracketFittedInLandscape() = tournament("bracket_fit_landscape", dark = false, t = openCup)
 
     @Test
+    fun aPhoneUprightOpensTheBracketOnTheRoundBeingPlayed() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(openCup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket_rounds").assertExists()
+        compose.onNodeWithTag("bracket").assertDoesNotExist()
+        compose.onNodeWithTag("round_1").assertIsSelected()
+        (0..3).forEach { compose.onNodeWithTag("card_1_$it").assertExists() }
+    }
+
+    @Test
+    fun aPhoneUprightOpensTheBracketOnTheNextRoundOnceOneIsComplete() {
+        val semis = openCup.let { t ->
+            Tournaments.pending(t).filter { it.round == 1 }.fold(t) { acc, m -> Tournaments.record(acc, m, 2, 1) }
+        }
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(semis, {}, {}, {}) } }
+        compose.onNodeWithTag("round_2").assertIsSelected()
+        (0..1).forEach { compose.onNodeWithTag("card_2_$it").assertExists() }
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun landscapeShowsTheWholeBracketFitted() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(openCup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket").assertExists()
+        compose.onNodeWithTag("bracket_rounds").assertDoesNotExist()
+    }
+
+    @Test
     fun statsPortraitLight() = stats("stats", dark = false)
 
     @Test fun homePortrait() = home("home")
@@ -156,6 +184,22 @@ class TournamentScreensScreenshotTest {
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
     fun tournamentTablet() = tournament("tournament_tablet")
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
+    fun aTabletInLandscapeShowsTheMatchesBesideTheBracket() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(cup, {}, {}, {}) } }
+        compose.onNodeWithTag("matches").assertExists()
+        compose.onNodeWithTag("bracket").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET_UPRIGHT)
+    fun aTabletUprightShowsOneTabAtATime() {
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(cup, {}, {}, {}) } }
+        compose.onNodeWithTag("bracket").assertExists()
+        compose.onNodeWithTag("matches").assertDoesNotExist()
+    }
 
     /** Tablet upright: not wide enough for two panes, the phone layout. */
     @Test

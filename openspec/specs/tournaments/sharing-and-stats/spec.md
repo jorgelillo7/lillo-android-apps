@@ -6,7 +6,8 @@ library merges what comes back, and the hall of fame and CSV summarise past tour
 - **Source:** `apps/tournaments/domain/` (`Share`, `Library`, `Stats`),
   `apps/tournaments/app/` (`TournamentsViewModel`), `core/sharelink`
 - **Verified by:** `apps/tournaments/domain/src/test/` (`ShareTest`,
-  `LayoutStatsLibraryTest`), `apps/tournaments/app/src/test/` (`TournamentsViewModelTest`)
+  `LayoutStatsLibraryTest`), `apps/tournaments/app/src/test/` (`TournamentsViewModelTest`,
+  `TournamentFlowTest`, `TournamentScreensScreenshotTest`, `StoredStateTest`)
 
 ---
 
@@ -14,21 +15,36 @@ library merges what comes back, and the hall of fame and CSV summarise past tour
 
 A tournament SHALL be encodable into a link `https://jorgelillo7.github.io/t/#1…` whose
 data is never sent to a server, decodable back to an equal tournament from the link, the
-bare code, or the website's `?d=` form. A link for a played tournament SHALL be under 1,000
-characters, and a played 64-player knockout SHALL stay under `Share.QR_MAX_CHARS`. Empty
+bare code, or the website's `?d=` form. A link for a played 16-player knockout with comments
+SHALL be under 1,000 characters, and a played 64-player knockout SHALL stay under
+`Share.QR_MAX_CHARS`. Empty
 text, text that is not valid base64, a truncated code and a link to another site SHALL
 decode to nothing. A link SHALL be offered only when this app reads it back; otherwise the
 share sheet SHALL say the tournament is too big for a link and offer only the image and CSV.
 
 #### Scenario: the codec
 - **WHEN** a played tournament is encoded and decoded **THEN** it is equal
-- **WHEN** its link is made **THEN** it is under 1,000 characters, and a played 64-player knockout stays under `QR_MAX_CHARS`
+- **WHEN** the link of a played 16-player knockout is made **THEN** it is under 1,000 characters, and a played 64-player knockout stays under `QR_MAX_CHARS`
 - **WHEN** the code is taken from the link, from the bare code and from a `?d=` website link **THEN** each decodes to the same tournament
 - **WHEN** the text is empty, `1notbase64!!`, a code with its last 20 characters dropped, or an `example.com` link **THEN** the result is null
 - **WHEN** a tournament carries a comment longer than the app allows **THEN** no link is offered, and the share sheet shows the too-big note with no send button and no QR, keeping the image; a played tournament offers both
 - *Verifies:* `roundTrip`, `smallEnoughForAQrCode`, `sixtyFourPlayersStillFitAQrCode`,
   `linkAndBareCode`, `garbageIsNull`, `onlyATournamentTheOtherPhoneAcceptsCanBeSent`,
   `shareTooBigPortrait`, `shareTooBigLandscape`, `aSendableTournamentOffersItsLinkAndQr`
+
+### Requirement: A link is checked before it is stored
+
+A decoded link is untrusted input and is stored and drawn as is, so it SHALL be refused unless
+every match names players of the tournament, the players are at most 64 with distinct ids, the
+texts are no longer than the app lets anyone type, the best-of is 1, 3 or 5, and no score is
+beyond the best-of. Every tournament the app creates SHALL pass.
+
+#### Scenario: validating a link
+- **WHEN** a link's match names a player id the tournament does not have **THEN** it decodes to nothing
+- **WHEN** a link has 65 players, a name over `MAX_NAME`, a 500-character comment, a best of 4, duplicate player ids or a score of 99 **THEN** each decodes to nothing
+- **WHEN** the app creates a played knockout, a nine-player Swiss with a top 4 and a 64-player knockout **THEN** each is well formed
+- *Verifies:* `aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
+  `everyTournamentTheAppMakesIsWellFormed`
 
 ### Requirement: Importing keeps the newest copy
 
@@ -79,3 +95,16 @@ doubled.
 - **WHEN** a tournament named `Cup, 2026` has a comment `20 vidas a 0, "fácil"` **THEN** the first data row starts with `"Cup, 2026"` and ends with the comment quoted with its inner quotes doubled
 - **WHEN** one player has a title and a final, another a title only, another a final only, another a better win rate and no final **THEN** they rank in that order, with titles, finals and win rate counted per player
 - *Verifies:* `statsMatchPlayersByName`, `csvQuotesCommas`, `theHallOfFameRanksByTitlesThenFinalsThenWinRate`
+
+### Requirement: The library keeps reading and lists what matters first
+
+The library stored by a released version SHALL keep reading after any change to the model. The
+home SHALL list tournaments in progress first, then the most recent day. Names and games used before SHALL be offered most used first (matched ignoring case,
+spelled as in the last tournament stored), with blank games left out.
+
+#### Scenario: the stored library
+- **WHEN** the JSON a released version wrote, with a played knockout and a Swiss with a draw and a top 2, is read **THEN** names, game, format, best-of, scores, comment, draw and cut come back
+- **WHEN** a finished tournament is newer than two in progress **THEN** the home lists the two in progress first, the more recent of them on top, then the finished one
+- **WHEN** "Ann" and "ANN" played in two tournaments, Bob and Cat in one each, and the games were "Magic", "magic", "Chess" and none **THEN** the names offered are ANN, Bob, Cat and the games magic, Chess
+- *Verifies:* `theLibraryTheReleasedAppWritesStillReads`,
+  `theHomeListsTournamentsInProgressFirstThenTheMostRecent`, `namesAndGamesUsedBeforeComeMostFrequentFirst`

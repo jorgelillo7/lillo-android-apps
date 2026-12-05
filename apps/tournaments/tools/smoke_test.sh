@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the release APK on the running emulator and plays a 4-player knockout end to end: new
-# tournament, results (with a comment), champion, bracket, share sheet with the QR code, image
-# export, hall of fame. Run it before every Play upload (R8 only affects release builds). Taps go
+# tournament, results (with a comment), champion, bracket, share sheet with the QR code, hall of
+# fame. Run it before every Play upload (R8 only affects release builds). Taps go
 # by test tag, so any language works.
 #
 # Usage: apps/tournaments/tools/smoke_test.sh

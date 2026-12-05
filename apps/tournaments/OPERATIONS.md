@@ -4,19 +4,21 @@ Run from the **repo root** after `source scripts/env.sh`. Repo-wide commands and
 [docs/operations.md](../../docs/operations.md).
 
 Module paths: app `:apps:tournaments:app`, logic `:apps:tournaments:domain`.
-Package: `com.jorgelillo.tournaments` (minSdk 24: navigation-compose needs it).
+Package: `com.jorgelillo.tournaments` (minSdk 24, every app's `appMinSdk`).
 
 ## Develop
 
 | Task | Command |
 |---|---|
-| Unit tests | `./gradlew :apps:tournaments:domain:test` |
+| Unit tests (domain) | `./gradlew :apps:tournaments:domain:test` |
+| App tests (flow, ViewModel, screens, screenshots) | `./gradlew :apps:tournaments:app:testDebugUnitTest` |
+| Screenshot tests | `./gradlew :apps:tournaments:app:verifyRoborazziDebug` (re-record on purpose: `recordRoborazziDebug`) |
 | Lint | `./gradlew :apps:tournaments:app:lintDebug` |
 | Install debug | `./gradlew :apps:tournaments:app:installDebug` |
 | Smoke test (release) | `apps/tournaments/tools/smoke_test.sh` |
 | Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/tournaments/tools/generate_icon.py` |
 | Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/tournaments/tools/art/illustrations.py [id ...]` |
-| Store screenshots | emulator running: `apps/tournaments/tools/capture_store_screenshots.sh`, check `store/raw/`, then `.venv/bin/python apps/tournaments/tools/generate_store_assets.py` |
+| Store screenshots | emulator running: `apps/tournaments/tools/capture_store_screenshots.sh` (`CAPTURE_DEVICE=tablet` for `store/raw-tablet/`), check `store/raw/`, then `.venv/bin/python apps/tournaments/tools/generate_store_assets.py` |
 | Import a shared link on the emulator | `adb shell "am start -a android.intent.action.VIEW -d '<link>' com.jorgelillo.tournaments"` |
 
 UI test tags (`scripts/tap-text.sh`, dialogs included): `new`, `import`, `import_text`,
@@ -25,8 +27,12 @@ UI test tags (`scripts/tap-text.sh`, dialogs included): `new`, `import`, `import
 `redraw_menu`, `export_image`, `delete`, `delete_ok`, `tab_matches|bracket|standings`,
 `match_<stage>_<round>_<slot>` (stage `elimination` or `swiss`; round-1 slots follow the seed
 order 1-8, 4-5, 2-7, 3-6…), `card_<round>_<slot>`, `winner_a|b`, `draw`, `score_<loser games>`,
-`comment`, `preview`, `save`, `clear`, `next_round`, `top_cut`, `champion`, `bracket`,
-`bracket_rounds` and `round_<n>` (a phone upright: one round at a time), `zoom_in|out|fit` (landscape and tablets), `standings`, `qr`, `send_link`, `share_image`, `leaderboard`, `back`.
+`comment`, `preview`, `save`, `clear`, `next_round`, `top_cut`, `champion`, `matches`, `bracket`,
+`bracket_rounds` and `round_<n>` (a phone upright: one round at a time), `zoom_in|out|fit` (a
+fitted bracket too big for full size on a screen that is not short, such as a tablet; a landscape
+phone has pinch only),
+`standings`, `qr`, `send_link`, `share_image`, `share_too_big`, `replace_dialog`, `replace_keep`,
+`replace_confirm`, `leaderboard`, `back`.
 
 ## Share links (App Links)
 
