@@ -35,6 +35,8 @@ const HINT_SIZE := 28
 const BACK_SIZE := 60.0
 ## Room kept between the back button and the HUD's text.
 const BACK_GAP := 12.0
+## Room for the round card's twist, the longest (name, line and the note on bests) included.
+const ROUND_INTRO_TWIST_HEIGHT := 156.0
 ## The clock plate's padding above and below its digits, in shares of the font size.
 const CLOCK_TOP := 0.3
 const CLOCK_BOTTOM := 0.08
@@ -614,18 +616,24 @@ func show_round_intro(hole_ids: Array, twist: int) -> void:
 		row.add_child(where)
 		column.add_child(row)
 	column.add_child(_gap(4))
+	# The twist's block keeps one height on every day, so Play sits at the same place on every card.
+	var about := VBoxContainer.new()
+	about.add_theme_constant_override("separation", 8)
+	about.alignment = BoxContainer.ALIGNMENT_CENTER
+	about.custom_minimum_size.y = ROUND_INTRO_TWIST_HEIGHT
+	column.add_child(about)
 	if twist == MinigolfTwist.NONE:
-		column.add_child(_label(texts.round_plain, 24, colours.ink, true))
+		about.add_child(_label(texts.round_plain, 24, colours.ink, true))
 	else:
 		var tag := PanelContainer.new()
 		tag.add_theme_stylebox_override("panel", LilloTheme.box(colours.ink, colours.ink, false, 18))
 		tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		var title := _label(texts.today_twist % twist_name(twist), 34, colours.gold)
 		tag.add_child(title)
-		column.add_child(tag)
-		column.add_child(_label(texts.twists[MinigolfTwist.NAMES[twist]].line, 26, colours.ink, true))
+		about.add_child(tag)
+		about.add_child(_label(texts.twists[MinigolfTwist.NAMES[twist]].line, 26, colours.ink, true))
 		if not MinigolfTwist.counts_for_bests(twist):
-			column.add_child(_label(texts.twist_best, 20, colours.ink, true))
+			about.add_child(_label(texts.twist_best, 20, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.round_go, func() -> void: round_started.emit(), colours.accent, 34)))
 	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("round_intro", _centre(panel))

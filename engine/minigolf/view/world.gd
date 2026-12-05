@@ -1098,7 +1098,8 @@ func _lighthouse(xf: Transform3D) -> void:
 		cone.cap_top = false
 		cone.cap_bottom = false
 		beam.mesh = cone
-		beam.material_override = LilloMaterials.flat(Color(colours.lamp, 0.22), true)
+		# Fainter on the night sky, where the dusk strength reads as a solid wedge.
+		beam.material_override = LilloMaterials.flat(Color(colours.lamp, 0.1 if colours.has("glow") else 0.22), true)
 		beam.transform = Transform3D(Basis(Vector3.FORWARD, PI / 2.0), Vector3(3.2, 0.21, 0))
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lamp.add_child(beam)

@@ -49,7 +49,7 @@ shot map
 shot menu
 at 0.50 0.455 3       # Today's round: its card with the holes and the twist
 shot round_intro
-at 0.50 0.607 14      # the card's Play (the same height with or without a twist), then the countdown
+at 0.50 0.618 14      # the card's Play (ui.gd keeps it at one height on every twist), then the countdown
 putt 0.15
 sleep 6
 shot daily

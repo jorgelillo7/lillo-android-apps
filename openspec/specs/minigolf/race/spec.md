@@ -6,7 +6,8 @@ group's chat as a link, and friends' codes pasted back join the day's table and 
 as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
-  `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`
+  `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
+  `engine/minigolf/game/cosmetics.gd`
 - **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`),
   `engine/core/tests/test_android.gd`
 
@@ -132,14 +133,17 @@ twist once (mirrored, icy, small cup, night), shuffled by `hash("minigolf-twists
 known days are pinned. A twist is part of the day: it SHALL be named on the round's card before
 it starts and on the HUD, and a friend's code SHALL carry its day's twist and be refused when it
 does not match. Mirrored, icy and small-cup times SHALL not stand as course bests (night only
-changes the picture); the official round and the day's table keep them.
+changes the picture); the official round and the day's table keep them. Courses, Stroll, pass and
+play and challenges are always played plain.
 
 #### Scenario: the day's twist
 - **WHEN** the days from 20801 are drawn **THEN** they give the pinned twists, and every block holds each twist once
 - **WHEN** a friend's code carries another twist than its day's **THEN** it is refused
 - **WHEN** a twisted round is the player's official one **THEN** it stays on the table, but sets no course best
+- **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
 - *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_a_friends_code_must_be_of_the_days_twist`,
-  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`
+  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
+  `test_a_challenge_is_played_plain_on_a_twisted_day`
 
 ### Requirement: Codes carry the player's cosmetics
 

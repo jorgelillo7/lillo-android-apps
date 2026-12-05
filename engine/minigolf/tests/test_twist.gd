@@ -191,3 +191,17 @@ func test_the_players_own_twisted_round_stays_on_the_table() -> void:
 	assert_eq(rows.size(), 1)
 	assert_true(rows[0].me)
 	assert_eq(rows[0].name, "Lola")
+
+
+func test_a_challenge_is_played_plain_on_a_twisted_day() -> void:
+	var day := _day_with(MinigolfTwist.ICY)
+	var hole := MinigolfCourses.by_id("meadow-2")
+	var played := MinigolfDemo.play(hole, hole.solution, 30)
+	var code := MinigolfShareCode.encode({"day": day, "id": 4242, "name": "Paco", "avatar": 1, "ball": 3,
+		"kind": MinigolfShareCode.KIND_CHALLENGE,
+		"holes": [{"hole": hole.id, "ticks": played.ticks, "strokes": played.strokes, "ghost": played.ghost}]})
+	var run := MinigolfShareCode.read(code)
+	assert_false(run.is_empty(), "a challenge decodes on a twisted day")
+	assert_eq(run.twist, MinigolfTwist.NONE)
+	assert_eq(MinigolfProgress.receive(run, code, day, PATH), "challenge",
+		"the table turns it away as a challenge, never for its twist")
