@@ -1,6 +1,7 @@
-## A day's run as a code for the group's chat: the day, who played (an id, a name, an avatar, a
-## ball colour) and per hole the time, the strokes and the ghost, packed, deflated and written in
-## URL-safe base64 after "PD1". A code is untrusted input: decode() checks its length before and
+## A run as a code for the group's chat: the day, who played (an id, a name, an avatar, a ball
+## colour, a trail and a flag), what it is (the day's round, or a challenge on one hole), the
+## day's twist, and per hole the time, the strokes and the ghost, packed, deflated and written in
+## URL-safe base64 after "PD1". Version 1 codes (no trail, flag, kind or twist) still decode. A code is untrusted input: decode() checks its length before and
 ## after inflating, every field's range and that each ghost stays on its hole, and refuses
 ## anything else.
 class_name MinigolfShareCode
@@ -8,7 +9,9 @@ extends RefCounted
 
 const PREFIX := "PD1"
 const LINK := "https://jorgelillo7.github.io/g/#"
-const VERSION := 1
+const VERSION := 2
+const KIND_DAY := 0
+const KIND_CHALLENGE := 1
 const NAME_CHARS := 12
 const MAX_CODE_CHARS := 12000
 const MAX_INFLATED := 32768
@@ -18,7 +21,7 @@ const BASE64URL := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567
 
 
 ## The code for `run`: {day, id, name, avatar, ball, holes: [{hole (id), ticks, strokes, ghost
-## (MinigolfGhost)}]}.
+## (MinigolfGhost)}]} and, when not 0, trail, flag, kind and twist.
 static func encode(run: Dictionary) -> String:
 	var b := PackedByteArray()
 	b.resize(9)
@@ -30,6 +33,8 @@ static func encode(run: Dictionary) -> String:
 	b.append_array(name)
 	b.append(int(run.avatar))
 	b.append(int(run.ball))
+	for key in ["trail", "flag", "kind", "twist"]:
+		b.append(int(run.get(key, 0)))
 	b.append(run.holes.size())
 	for h in run.holes:
 		b.append(_hole_index(h.hole))
@@ -50,9 +55,9 @@ static func link(code: String) -> String:
 	return LINK + code
 
 
-## The run in `code`, or {} when anything in it is out of shape. `avatars` and `balls` are how many
-## of each the game has.
-static func decode(code: String, avatars: int, balls: int) -> Dictionary:
+## The run in `code`, or {} when anything in it is out of shape. `avatars`, `balls`, `trails`,
+## `flags` and `twists` are how many of each the game has. A challenge holds exactly one hole.
+static func decode(code: String, avatars: int, balls: int, trails := 1, flags := 1, twists := 1) -> Dictionary:
 	var text := code.strip_edges()
 	if not text.begins_with(PREFIX) or text.length() > MAX_CODE_CHARS or text.length() < PREFIX.length() + 8:
 		return {}
@@ -69,21 +74,38 @@ static func decode(code: String, avatars: int, balls: int) -> Dictionary:
 	var b := packed.decompress_dynamic(MAX_INFLATED, FileAccess.COMPRESSION_DEFLATE)
 	if b.size() != expected:
 		return {}
-	if b.decode_u8(0) != VERSION:
+	var version := b.decode_u8(0)
+	if version != 1 and version != VERSION:
 		return {}
 	var run := {"day": b.decode_u32(1), "id": b.decode_u32(5)}
 	var at := 9
 	var name_size := b.decode_u8(at)
 	at += 1
-	if name_size == 0 or name_size > NAME_CHARS * 4 or at + name_size + 3 > b.size():
+	var extra := 4 if version >= 2 else 0
+	if name_size == 0 or name_size > NAME_CHARS * 4 or at + name_size + 3 + extra > b.size():
 		return {}
 	run.name = clean_name(b.slice(at, at + name_size).get_string_from_utf8())
 	at += name_size
 	run.avatar = b.decode_u8(at)
 	run.ball = b.decode_u8(at + 1)
-	var count := b.decode_u8(at + 2)
-	at += 3
+	at += 2
+	run.trail = 0
+	run.flag = 0
+	run.kind = KIND_DAY
+	run.twist = 0
+	if version >= 2:
+		run.trail = b.decode_u8(at)
+		run.flag = b.decode_u8(at + 1)
+		run.kind = b.decode_u8(at + 2)
+		run.twist = b.decode_u8(at + 3)
+		at += 4
+	var count := b.decode_u8(at)
+	at += 1
 	if run.avatar >= avatars or run.ball >= balls or count < 1 or count > MinigolfDaily.HOLES:
+		return {}
+	if run.trail >= trails or run.flag >= flags or run.twist >= twists or run.kind > KIND_CHALLENGE:
+		return {}
+	if run.kind == KIND_CHALLENGE and count != 1:
 		return {}
 	var all := MinigolfCourses.all_holes()
 	run.holes = []

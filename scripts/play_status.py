@@ -97,7 +97,8 @@ def signing_keys(session, package, version_code):
     if not reply.ok:
         return []
     found = {g.get("certificateSha256Hash", "") for g in reply.json().get("generatedApks", [])}
-    return sorted(":".join(h[i:i + 2] for i in range(0, len(h), 2)).upper() for h in found if h)
+    # The API already writes the hash in colon-separated pairs ("F4:2C:…"), as assetlinks.json takes it.
+    return sorted(h.upper() for h in found if h)
 
 
 def gh(*args):

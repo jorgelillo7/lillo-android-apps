@@ -118,3 +118,80 @@ func test_every_code_is_found_in_a_pasted_chat() -> void:
 		MinigolfShareCode.link(a), b, MinigolfShareCode.link(a)]
 	assert_eq(MinigolfShareCode.find_codes(chat), [a, b])
 	assert_eq(MinigolfShareCode.find_codes("nothing here"), [])
+
+
+## The run as version 1 wrote it (no trail, flag, kind or twist), as 1.0.x builds still send.
+func _encode_v1(run: Dictionary) -> String:
+	var b := PackedByteArray()
+	b.resize(9)
+	b.encode_u8(0, 1)
+	b.encode_u32(1, run.day)
+	b.encode_u32(5, run.id)
+	var name := String(run.name).to_utf8_buffer()
+	b.append(name.size())
+	b.append_array(name)
+	b.append(int(run.avatar))
+	b.append(int(run.ball))
+	b.append(run.holes.size())
+	var all := MinigolfCourses.all_holes()
+	for h in run.holes:
+		b.append(all.find(MinigolfCourses.by_id(h.hole)))
+		var at := b.size()
+		b.resize(at + 2)
+		b.encode_u16(at, h.ticks)
+		b.append(h.strokes)
+		b.append_array(h.ghost.encode())
+	var packed := b.compress(FileAccess.COMPRESSION_DEFLATE)
+	var head := PackedByteArray()
+	head.resize(6)
+	head.encode_u16(0, b.size())
+	head.encode_u32(2, MinigolfShareCode.checksum(packed))
+	return MinigolfShareCode.PREFIX + Marshalls.raw_to_base64(head + packed).replace("+", "-").replace("/", "_").replace("=", "")
+
+
+func test_a_version_2_code_carries_kind_twist_and_cosmetics() -> void:
+	var run := _run()
+	run.trail = 2
+	run.flag = 1
+	run.twist = 3
+	var back := MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS, 4, 4, 5)
+	assert_eq([back.trail, back.flag, back.twist, back.kind], [2, 1, 3, MinigolfShareCode.KIND_DAY])
+	assert_eq(back.holes.size(), 3)
+
+
+func test_a_version_1_code_still_decodes() -> void:
+	var run := _run()
+	var back := MinigolfShareCode.decode(_encode_v1(run), AVATARS, BALLS)
+	assert_eq(back.name, "Lola")
+	assert_eq([back.trail, back.flag, back.twist, back.kind], [0, 0, 0, MinigolfShareCode.KIND_DAY])
+	assert_eq(back.holes.map(func(h: Dictionary) -> int: return h.ticks), run.holes.map(func(h: Dictionary) -> int: return h.ticks))
+
+
+func test_unknown_kinds_twists_and_cosmetics_are_refused() -> void:
+	for key in ["trail", "flag", "twist"]:
+		var run := _run()
+		run[key] = 1
+		assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS), {}, key)
+	var run := _run()
+	run.kind = 7
+	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS), {}, "kind")
+	run = _run()
+	run.kind = MinigolfShareCode.KIND_CHALLENGE
+	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS), {}, "a challenge of three holes")
+
+
+func test_a_challenge_carries_one_hole_and_never_joins_the_table() -> void:
+	var path := "user://test_challenge.cfg"
+	DirAccess.remove_absolute(path)
+	var hole := MinigolfCourses.hole(1, 4)
+	var played := MinigolfDemo.play(hole, hole.solution, 60)
+	var run := {"day": 20789, "id": 77, "name": "Paco", "avatar": 1, "ball": 0, "kind": MinigolfShareCode.KIND_CHALLENGE,
+		"holes": [{"hole": hole.id, "ticks": played.ticks, "strokes": played.strokes, "ghost": played.ghost}]}
+	var code := MinigolfShareCode.encode(run)
+	var back := MinigolfShareCode.decode(code, AVATARS, BALLS)
+	assert_eq(back.kind, MinigolfShareCode.KIND_CHALLENGE)
+	assert_eq(back.holes[0].hole, hole.id)
+	assert_eq(MinigolfProgress.receive(back, code, 20789, path), "challenge")
+	assert_eq(MinigolfProgress.standings(20789, path).size(), 0)
+	DirAccess.remove_absolute(path)
+
