@@ -1,4 +1,2 @@
-Trofeos con brillo 🏆
-- Icono nuevo: un trofeo dorado reluciente
-- Trofeos, espadas y caballos de ajedrez dibujados en el inicio, los torneos y el campeón
-- Un podio vacío espera a tu primer campeón
+Más rápida 🚀
+- Se abre antes y las primeras pantallas van más fluidas

@@ -1,4 +1,2 @@
-Shinier trophies 🏆
-- New icon: a gleaming golden trophy
-- Drawn trophies, swords and chess knights on the home, the tournaments and the champion banner
-- An empty podium waits for your first champion
+Faster 🚀
+- Opens sooner and the first screens run smoother

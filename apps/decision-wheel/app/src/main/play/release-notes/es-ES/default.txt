@@ -1,4 +1,2 @@
-Una ruleta con brillo 🎡
-- Icono nuevo: una ruleta de premios con borde dorado
-- La ruleta gira con un borde dorado de bombillas, acabado brillante y centro dorado
-- Tu última decisión viene con un dardo en la diana, y dos dados te invitan a la primera tirada
+Más rápida 🚀
+- Se abre antes y las primeras pantallas van más fluidas

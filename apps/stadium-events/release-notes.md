@@ -5,6 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 7 | 1.5.1 | 2026-12-05 | Baseline profiles regenerated against the current code, so the app starts sooner and its first screens run smoother; nothing else changes for users |
 | 6 | 1.5 | 2026-12-01, production | New launcher and store icon drawn as art (a ringing amber bell with a generic floodlight on the house's dark blue, tools/art/illustrations.py, every size by tools/generate_icon.py, hand-drawn themed glyph); drawn pictures (WebP) beside the day line on the answer cards (busy, biggest days, quiet) and on the offline card; text sizes unchanged |
 | 5 | 1.4 | 2026-11-25 (production upload through the Release workflow) | Back in the app on a new day: the answers move on (core LilloToday) and a stale feed is downloaded again; compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
 | 4 | 1.3 | 2026-11-15 (production upload through the Release workflow; waits for the approval in GitHub, then Google's review) | About opens expanded and scrolls (core LilloSheet); widget picker name and description say "Busy day?" (it answers today on event days); the test feed's Champions night is max; baseline profile |

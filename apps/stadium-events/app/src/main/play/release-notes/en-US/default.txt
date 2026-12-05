@@ -1,4 +1,2 @@
-A friendlier look 🔔
-- New icon: a ringing bell with a stadium floodlight
-- Each answer comes with a picture beside the day: traffic on busy days, a megaphone on the biggest ones, a quiet bench when nothing is on
-- The same big, clear text as always
+Faster 🚀
+- Opens sooner and the first screens run smoother

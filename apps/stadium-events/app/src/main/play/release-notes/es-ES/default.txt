@@ -1,4 +1,2 @@
-Un aspecto más amable 🔔
-- Icono nuevo: una campana sonando con un foco del estadio
-- Cada respuesta lleva un dibujo junto al día: tráfico los días de jaleo, un megáfono en los más grandes y un banco tranquilo cuando no hay nada
-- El mismo texto grande y claro de siempre
+Más rápida 🚀
+- Se abre antes y las primeras pantallas van más fluidas
