@@ -37,8 +37,8 @@ import com.jorgelillo.tournaments.ui.theme.Arena
  * through any chat. The whole tournament travels inside the link; nothing is uploaded.
  */
 @Composable
-internal fun ShareSheet(t: Tournament, onDismiss: () -> Unit) {
-    LilloSheet(onDismiss, Arena.Raised) { ShareContent(t, scrolls = false) }
+internal fun ShareSheet(t: Tournament, exporting: Boolean, onExportImage: () -> Unit, onDismiss: () -> Unit) {
+    LilloSheet(onDismiss, Arena.Raised) { ShareContent(t, exporting, onExportImage, scrolls = false) }
 }
 
 /**
@@ -46,7 +46,13 @@ internal fun ShareSheet(t: Tournament, onDismiss: () -> Unit) {
  * [scrolls] off when it already sits in a scrolling sheet ([LilloSheet]).
  */
 @Composable
-internal fun ShareContent(t: Tournament, modifier: Modifier = Modifier, scrolls: Boolean = true) {
+internal fun ShareContent(
+    t: Tournament,
+    exporting: Boolean,
+    onExportImage: () -> Unit,
+    modifier: Modifier = Modifier,
+    scrolls: Boolean = true
+) {
     val context = LocalContext.current
     val link = remember(t) { Share.sendableLink(t) }
     val own = if (scrolls) {
@@ -80,9 +86,11 @@ internal fun ShareContent(t: Tournament, modifier: Modifier = Modifier, scrolls:
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = {
-                shareImage(context, t)
-            }, modifier = Modifier.weight(1f).testTag("share_image")) {
+            OutlinedButton(
+                onClick = onExportImage,
+                enabled = !exporting,
+                modifier = Modifier.weight(1f).testTag("share_image")
+            ) {
                 Text(stringResource(R.string.export_image_short))
             }
             OutlinedButton(onClick = { shareCsv(context, t) }, modifier = Modifier.weight(1f)) {

@@ -72,7 +72,9 @@ class TournamentScreensScreenshotTest {
     /** A tournament the other phone would refuse: the sheet says so and keeps the image and CSV. */
     private val unsendable = cup.copy(matches = cup.matches.map { it.copy(comment = "x".repeat(81)) })
 
-    private fun shareTooBig(name: String) = shot(name) { Surface(color = Arena.Raised) { ShareContent(unsendable) } }
+    private fun shareTooBig(name: String) = shot(name) {
+        Surface(color = Arena.Raised) { ShareContent(unsendable, exporting = false, onExportImage = {}) }
+    }
 
     @Test
     fun shareTooBigPortrait() {
@@ -87,7 +89,9 @@ class TournamentScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun shareTooBigLandscape() = shareTooBig("share_too_big_landscape")
 
-    private fun shareSendable(name: String) = shot(name) { Surface(color = Arena.Raised) { ShareContent(cup) } }
+    private fun shareSendable(name: String) = shot(name) {
+        Surface(color = Arena.Raised) { ShareContent(cup, exporting = false, onExportImage = {}) }
+    }
 
     @Test
     fun aSendableTournamentOffersItsLinkAndQr() {

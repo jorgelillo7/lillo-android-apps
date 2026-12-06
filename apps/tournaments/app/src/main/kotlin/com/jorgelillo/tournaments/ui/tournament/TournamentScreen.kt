@@ -1,5 +1,6 @@
 package com.jorgelillo.tournaments.ui.tournament
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +65,7 @@ import com.jorgelillo.tournaments.ui.bestOfLabel
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 private enum class Tab { MATCHES, BRACKET, STANDINGS }
 
@@ -71,9 +74,11 @@ internal fun TournamentScreen(
     t: Tournament,
     onChange: ((Tournament) -> Tournament) -> Unit,
     onDelete: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    exportImage: suspend (Context, Tournament) -> Unit = { context, t -> shareImage(context, t) }
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val tabs = buildList {
         add(Tab.MATCHES)
@@ -86,6 +91,21 @@ internal fun TournamentScreen(
     var sharing by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+
+    // Two exports at once would rewrite the one shared file while the first share sheet has it open.
+    var exporting by remember { mutableStateOf(false) }
+    val export: () -> Unit = {
+        if (!exporting) {
+            exporting = true
+            scope.launch {
+                try {
+                    exportImage(context, t)
+                } finally {
+                    exporting = false
+                }
+            }
+        }
+    }
 
     // Wide screens show the matches and one other tab side by side; the tab picked on a phone is kept
     // for when the window narrows again.
@@ -142,15 +162,17 @@ internal fun TournamentScreen(
                                 onClick = {
                                     menu = false
                                     onChange(Tournaments::unpairLastRound)
-                                }
+                                },
+                                modifier = Modifier.testTag("unpair_menu")
                             )
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.export_image)) },
                             onClick = {
                                 menu = false
-                                shareImage(context, t)
+                                export()
                             },
+                            enabled = !exporting,
                             modifier = Modifier.testTag("export_image")
                         )
                         DropdownMenuItem(
@@ -158,7 +180,8 @@ internal fun TournamentScreen(
                             onClick = {
                                 menu = false
                                 shareCsv(context, t)
-                            }
+                            },
+                            modifier = Modifier.testTag("export_csv")
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_delete), color = Arena.CoralText) },
@@ -235,7 +258,7 @@ internal fun TournamentScreen(
             )
         }
     }
-    if (sharing) ShareSheet(t, onDismiss = { sharing = false })
+    if (sharing) ShareSheet(t, exporting, onExportImage = export, onDismiss = { sharing = false })
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },

@@ -30,10 +30,14 @@ private const val MARGIN = 48f
 private const val TITLE_H = 150f
 private const val MAX_SIDE = 4096f
 
-/** The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. */
-fun shareImage(context: Context, t: Tournament) {
-    val bitmap = if (t.eliminationRounds > 0) bracketBitmap(context, t) else standingsBitmap(context, t)
-    context.shareImage(bitmap, "tournament.png", subject = t.name)
+/**
+ * The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. A big
+ * bracket is a multi-megapixel bitmap, so it is drawn and encoded off the main thread.
+ */
+suspend fun shareImage(context: Context, t: Tournament) {
+    context.shareImage("tournament.png", subject = t.name) {
+        if (t.eliminationRounds > 0) bracketBitmap(context, t) else standingsBitmap(context, t)
+    }
 }
 
 fun shareCsv(context: Context, t: Tournament) {
