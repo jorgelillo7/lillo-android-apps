@@ -21,7 +21,6 @@ const KEEP_WAIT := 1.3
 const RARITY_COLOUR := {"comun": Color("8d8aa3"), "plata": Color("c9d3dd"), "oro": Color("ffc83d"), "leyenda": Color("b46cff")}
 const BOOST_COLOUR := Color("5fd86b")
 const CONFETTI: Array[Color] = [Color("ffc83d"), Color("ff7a3d"), Color.WHITE]
-const SKIN_LIKE_KITS := ["manu"]
 const CUP := "cup"
 ## The stats the chart compares: key, name, icon in assets/ui/stat-<icon>.png.
 const STATS := [["pot", "POTENCIA", "potencia"], ["pun", "PUNTERÍA", "punteria"], ["alc", "ALCANCE", "alcance"], ["ref", "REFLEJOS", "reflejos"]]
@@ -199,11 +198,8 @@ func _clear() -> void:
 	_help = null
 
 
-## A manager's shirt on the pitch: the home kit, or the away one where the home colour reads as
-## bare skin on the footballer model.
 func _kit(seat: String) -> Color:
-	var kit: Dictionary = Palette.KITS.get(seat, Palette.KITS["guest"])
-	return kit["away"] if SKIN_LIKE_KITS.has(seat) else kit["home"]
+	return Palette.shirt(seat)
 
 
 func _seed() -> int:

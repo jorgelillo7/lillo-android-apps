@@ -30,7 +30,7 @@ Simple, fun and professional, at the level of mobile game ads:
 ## Kits
 Each seat plays in its colour; the dark tone fills the buttons behind white text:
 
-  | Seat | Home | Away and fill |
+  | Seat | Home | Dark tone and fill |
   |---|---|---|
   | ManuPodcast | salmon `f39679` | `57362c` |
   | LlorosFabio | pink `e86f9c` | `a24e6d` |
@@ -42,9 +42,10 @@ Each seat plays in its colour; the dark tone fills the buttons behind white text
   | El Invitado | white `f2f2f2` | `5c5c5c` |
 
 - On the penalty spot the shooter wears the home kit, except ManuPodcast, whose salmon reads as
-  bare skin on the model and who plays in the away tone (`SKIN_LIKE_KITS` in `penalties.gd`). The
-  keeper wears a tone derived from the team's shirt colour, darkened when it is light and lightened
-  when it is dark (`_kit_colours` in `view/arena_view.gd`).
+  bare skin on the model and who plays in the dark tone (`Palette.shirt`, `SKIN_LIKE_KITS`). The
+  keeper wears a tone of the team's shirt colour, darkened when it is light and lightened when it
+  is dark; when that tone looks like the shooter's shirt to anyone, the other tone or the shirt
+  colour itself (`Palette.keeper_shirt`, held by `test_palette.gd` for every pair).
 - The pitch is a darker green (`2f7d3c` / `38893f`), so every home kit stands out on it.
 
 ## The players and the crowd

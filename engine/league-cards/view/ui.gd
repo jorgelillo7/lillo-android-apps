@@ -39,13 +39,6 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	return l
 
 
-## A type's drawn badge (assets/art/badge-<type>.png: shield, flaming boot, winged boot, glove), or
-## null when it has not been drawn.
-static func badge(type: String) -> Texture2D:
-	var path := "res://assets/art/badge-%s.png" % type.to_lower()
-	return load(path) if ResourceLoader.exists(path) else null
-
-
 ## A drawn piece of assets/art/ (coin, heart…) as an icon `size` tall, or null.
 static func art_icon(name: String, size: float) -> Control:
 	var path := "res://assets/art/%s.png" % name

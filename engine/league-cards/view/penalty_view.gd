@@ -244,5 +244,3 @@ func react(shooter_won: bool) -> void:
 	_play(shooter, "celebrate" if shooter_won else "cry", 1.4)
 	if not shooter_won:
 		_play(keeper, "celebrate", 1.4)
-	if shooter_won:
-		sound.emit("cheer", 1.0)

@@ -1,6 +1,7 @@
-"""Generates El Gran Llorón's sounds into assets/sounds/ (committed), all soft: the kick, a short
-pip at the start of an asalto and three at the end of a duel, a clausulazo's falling note, a
-signing's coin, a fusion's sparkle and the button click.
+"""Generates El Gran Llorón's sounds into assets/sounds/ (committed), all soft: the kick, the
+whistle at the start and the end of a shootout (whistle, whistle_end), the post's falling note
+(clausulazo), a coin as each pack card deals (buy), the sparkle of a level up or a training
+(fusion) and the button click.
 
 Every sound is synthesised with engine/core/tools/lillo_sfx.py: nothing is sampled from anywhere.
 Usage (repo root): .venv/bin/python engine/league-cards/tools/generate_sounds.py

@@ -50,21 +50,12 @@ const AFTER := {
 		"Te la ha colado por donde no mirabas"],
 }
 
-const WIN_LINES := ["Ganas la tanda. Hoy llora otro", "Victoria. El rival ya está buscando excusas en el grupo",
-	"Tanda ganada. Lloriquín toma nota para la crónica"]
 const LOSE_LINES := ["Tanda perdida. Ve sacando los pañuelos", "Derrota. Mañana dirás que el césped estaba alto",
 	"Pierdes. Ya tienes excusa: la culpa es del árbitro"]
 
 
 static func pick(lines: Array, salt: int) -> String:
 	return lines[absi(salt) % lines.size()]
-
-
-## The message for the group with today's code.
-static func share(seat_name: String, rival_name: String, scored: int, conceded: int, code: String) -> String:
-	var verdict := "gané" if scored > conceded else "perdí"
-	return "⚽ Tanda del día: %s %d-%d %s (%s). ¿Quién llora esta semana?\n%s" % [seat_name, scored,
-		conceded, rival_name, verdict, code]
 
 
 ## Training in a tournament pack.

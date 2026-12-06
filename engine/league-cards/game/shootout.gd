@@ -280,12 +280,3 @@ func _result(at: Vector2, dive: int, pot: int, trick: String, k: Dictionary, k_l
 				reach += 0.2
 	return "save" if at.y <= reach else "goal"
 
-
-## The score as the shootout's summary for a code: one letter per counted kick, in order
-## (g goal, s save, p post, m miss).
-func summary() -> String:
-	var out := ""
-	for k in kicks:
-		if k.result != "retake":
-			out += (k.result as String).substr(0, 1)
-	return out

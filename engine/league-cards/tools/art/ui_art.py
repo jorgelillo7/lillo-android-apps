@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the game's interface art with Gemini (scripts/gemini_image.py), in the style of the card
-badges in assets/art/: the four stat icons of the team chart (on a plain transparent background, so
+"""Draws the game's interface art with Gemini (scripts/gemini_image.py), in the style of the
+striker's badge beside this script: the four stat icons of the team chart (on a plain transparent background, so
 another game can put its own set in the same chart) and the blank title banner of the home screen
 (the game sets its title on it). Everything lands in assets/ui/, each image with its prompt.
 
@@ -25,7 +25,8 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[4]
 UI = ROOT / "engine/league-cards/assets/ui"
-ART = ROOT / "engine/league-cards/assets/art"
+# The style reference for the first piece: a type badge from the 2.x game, kept for that alone.
+STYLE_REF = Path(__file__).resolve().parent / "badge-fwd.png"
 
 ICON = (
     "A single game UI stat icon for a mobile football game, in the polished cartoon style of top "
@@ -107,7 +108,7 @@ def draw(piece: str, raw: Path) -> None:
     """Draws `piece` raw into `raw` and its trimmed, scaled game copy (with its prompt) into assets/ui/."""
     out = raw / f"{piece}.png"
     if piece == ANCHOR or piece == "title-banner":
-        ref = flat_ref(ART / "badge-fwd.png", raw)
+        ref = flat_ref(STYLE_REF, raw)
     else:
         anchor = raw / f"{ANCHOR}.png"
         ref = flat_ref(anchor if anchor.exists() else UI / f"{ANCHOR}.png", raw)

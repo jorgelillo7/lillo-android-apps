@@ -7,16 +7,17 @@
 
 ### Requirement: Kits and text read for everyone
 
-Every seat SHALL have a kit; every kit SHALL stand out on the pitch; the two teams of any match
-SHALL look apart for every kind of colour vision; white text SHALL read on every seat's fill.
+Every seat SHALL have a kit; every kit SHALL stand out on the pitch; on the penalty spot the
+shooter's shirt and the keeper's SHALL look apart for every kind of colour vision, whoever meets
+whom; white text SHALL read on every seat's fill.
 
 #### Scenario: colours
 - **WHEN** any seat is drawn **THEN** it has a kit that stands out on the grass
-- **WHEN** any two seats meet **THEN** their kits look apart, also with colour-blindness
+- **WHEN** any seat shoots at any other's keeper **THEN** the two shirts on screen look apart, also with colour-blindness
 - **WHEN** white text sits on a seat's colour **THEN** it meets the contrast floor
 - *Verifies:* `test_every_seat_has_a_kit`, `test_every_kit_stands_out_on_the_pitch`,
-  `test_both_teams_of_any_duel_look_apart_for_everyone`, `test_white_text_reads_on_every_seat_fill`,
-  `test_type_colours_stay_apart_for_everyone`, `test_a_stars_cap_stands_out_on_every_kit`
+  `test_the_shooter_and_the_keeper_look_apart_for_everyone`,
+  `test_the_view_dresses_the_keeper_in_the_palettes_shirt`, `test_white_text_reads_on_every_seat_fill`
 
 ### Requirement: The footballer moves as asked
 
