@@ -279,7 +279,7 @@ private fun ColumnScope.Showcase(
                 color = Kitchen.Muted,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("challenge_other_version")
             )
         }
     }

@@ -230,6 +230,32 @@ class EngineTest {
         assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = -5))))
         assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = Challenges.MAX_SCORE + 1))))
         assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = 900, version = 0))))
+        assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = 900, version = Int.MAX_VALUE))))
+        // A newer game's link still reads (the home notes it was made with another version).
+        assertEquals(4, Challenges.fromText(Challenges.link(Challenge(seed = 1, score = 900, version = 4)))?.version)
+    }
+
+    /** Links already in chats, as the released versions wrote them, keep reading the same. */
+    @Test
+    fun linksAlreadySharedStillRead() {
+        val prefix = "https://jorgelillo7.github.io/c/#"
+        // {"s":123456789,"p":1240,"v":3}
+        val third = Challenge(123456789, 1240, 3)
+        assertEquals(third, Challenges.fromText("¿Me ganas? ${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE"))
+        // {"s":123456789,"p":1240,"v":1}
+        assertEquals(
+            Challenge(123456789, 1240, 1),
+            Challenges.fromText("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKgIxaAA")
+        )
+        // {"s":123456789,"p":1240}, written before links carried the version: read as this version's.
+        assertEquals(Challenge(123456789, 1240), Challenges.fromText("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMagE"))
+        // {"s":-7,"p":5,"v":3,"x":1}: a negative seed is a seed, an unknown key is ignored.
+        assertEquals(Challenge(-7, 5, 3), Challenges.fromText("${prefix}1q1YqVrLSNddRKlCyMtVRKlOyMtZRqlCyMqwFAA"))
+        // The website's "open in the app" form.
+        assertEquals(
+            third,
+            Challenges.fromText("https://jorgelillo7.github.io/c/?d=1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE")
+        )
     }
 
     @Test

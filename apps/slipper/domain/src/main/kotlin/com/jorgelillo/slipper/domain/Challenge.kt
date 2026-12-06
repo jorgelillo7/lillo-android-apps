@@ -34,12 +34,15 @@ object Challenges {
     /** Higher than any run can score; a link claiming more is not a real run. */
     const val MAX_SCORE = 10_000_000
 
+    /** Far above any version the game will reach: a link from a newer game still reads, with its note. */
+    const val MAX_VERSION = 1_000
+
     /**
      * The challenge in a link, a chat message containing one, or a bare code; null if none, or if
-     * its score or version is one no game could have produced. A challenge is never stored: it
-     * lives in memory until dismissed.
+     * its score or version is one no game could have produced. Any seed is a run. A challenge is
+     * never stored: it lives in memory until dismissed.
      */
     fun fromText(text: String): Challenge? = links.codeFromLink(text)?.let(links::decode)?.takeIf {
-        it.score in 0..MAX_SCORE && it.version > 0
+        it.score in 0..MAX_SCORE && it.version in 1..MAX_VERSION
     }
 }

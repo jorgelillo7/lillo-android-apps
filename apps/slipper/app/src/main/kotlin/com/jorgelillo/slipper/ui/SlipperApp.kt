@@ -71,6 +71,7 @@ internal fun SlipperApp(
     val saved by vm.saved.collectAsStateWithLifecycle()
     val challenge by vm.challenge.collectAsStateWithLifecycle()
     val invalidLink by vm.invalidLink.collectAsStateWithLifecycle()
+    val challengeArrived by vm.challengeArrived.collectAsStateWithLifecycle()
     val state = saved ?: return // first disk read in progress (a few ms)
     val nav = rememberNavController()
     val sounds = rememberSounds()
@@ -84,8 +85,13 @@ internal fun SlipperApp(
             vm.dismissInvalidLink()
         }
     }
-    // A challenge opened while playing waits on the home screen.
-    LaunchedEffect(challenge) { if (challenge != null) nav.popBackStack(Home, inclusive = false) }
+    // A link opened while playing goes to the home, once: turning the phone keeps the run or result on screen.
+    LaunchedEffect(challengeArrived) {
+        if (challengeArrived) {
+            nav.popBackStack(Home, inclusive = false)
+            vm.challengeShown()
+        }
+    }
 
     NavHost(nav, startDestination = Home) {
         composable<Home> {

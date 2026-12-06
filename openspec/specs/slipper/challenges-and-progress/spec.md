@@ -7,7 +7,7 @@ unlock skins, and the best score and totals kept on the phone.
   `apps/slipper/app/` (`SlipperViewModel`, the `JsonStore`), `core/sharelink`
 - **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `GoldenTest`),
   `apps/slipper/app/src/test/` (`SlipperViewModelTest`, `HudAndVerdictTest`,
-  `RecetarioFlowTest`, `StoredStateTest`)
+  `ChallengeFlowTest`, `RecetarioFlowTest`, `StoredStateTest`)
 
 ---
 
@@ -18,7 +18,10 @@ read back equal from a message holding it and as nothing from text without one. 
 SHALL carry the game version (`GameConfig.VERSION`): a link written now holds it, one
 written for version 1 reads back as version 1 and as not the same run (`sameRun` false),
 and a current one as the same run. A link whose score is below 0 or above
-`Challenges.MAX_SCORE`, or whose version is not above 0, SHALL read as nothing.
+`Challenges.MAX_SCORE`, or whose version is not between 1 and `Challenges.MAX_VERSION`, SHALL
+read as nothing; any seed is a run, and a newer game's version still reads. Links the released
+versions wrote SHALL keep reading the same, including those written before links carried a
+version (read as this version's).
 
 #### Scenario: the link
 - **WHEN** a challenge of seed 123456789 and score 1240 is linked **THEN** the link has the prefix and reads back equal from "¿Me ganas? <link>"; "no link here" reads as nothing
@@ -27,10 +30,39 @@ and a current one as the same run. A link whose score is below 0 or above
 - **WHEN** the app imports a challenge text **THEN** the challenge is set and its seed is the next one until dismissed, after which the previous seed returns
 - **WHEN** it imports text without a challenge **THEN** the invalid-link flag is set until dismissed
 - **WHEN** a challenge link is made for seed 5 and score 321 **THEN** it reads back as that challenge
-- **WHEN** a link carries a score of −5, a score above `MAX_SCORE` or version 0 **THEN** it reads as nothing
+- **WHEN** a link carries a score of −5, a score above `MAX_SCORE`, version 0 or a version above `MAX_VERSION` **THEN** it reads as nothing; version 4 reads as version 4
+- **WHEN** literal links as versions 3 and 1 wrote them, one without a version, one with a negative seed and an unknown key, and the website's `?d=` form are read **THEN** each reads back as the challenge it holds
 - *Verifies:* `aChallengeTravelsInALink`, `aChallengeLinkCarriesTheGameVersion`, `aChallengeNoRunCouldScoreIsRefused`,
-  `aLinkMadeNowWritesItsVersionToo`, `aChallengeLinkSetsTheSeedUntilDismissed`,
+  `linksAlreadySharedStillRead`, `aLinkMadeNowWritesItsVersionToo`, `aChallengeLinkSetsTheSeedUntilDismissed`,
   `textWithoutAChallengeIsReported`, `theChallengeLinkCarriesSeedAndScore`
+
+### Requirement: A link opened during a run goes to the home once
+
+A challenge link opened while a run or its result is on screen SHALL go back to the home, where
+the challenge shows. It SHALL do so once: turning the phone (the activity recreated) during a
+challenge run SHALL keep the same run going, not go back to the home. A challenge made with
+another version of the game SHALL carry a note on the home that the run will differ.
+
+#### Scenario: a link while playing
+- **WHEN** a challenge is imported **THEN** it is announced once; once shown it is no longer announced, and the challenge stays
+- **WHEN** a challenge run is going and the phone is turned **THEN** the run is still on screen with its score; **WHEN** another link then arrives **THEN** the home shows with its challenge
+- **WHEN** the home shows a challenge from another version **THEN** the note is there; from this version it is not
+- *Verifies:* `anImportedChallengeIsAnnouncedOnceWhileItStays`,
+  `aChallengeRunSurvivesARotationAndANewLinkDuringARunGoesHome`, `aChallengeFromAnotherVersionIsNotedOnTheHome`,
+  `aChallengeFromThisVersionHasNoNote`
+
+### Requirement: The result reads as a verdict
+
+Against a challenge, the result SHALL read as won above its score, a tie at its score, and lost
+below it, naming the challenge's score. Without a challenge, a score above a best that is above
+0 SHALL read as a new record; the first run and a score below the best show no verdict.
+
+#### Scenario: verdicts
+- **WHEN** a run scores 1311, 1310 or 900 against a challenge of 1310 **THEN** it reads won, a tie, or lost naming 1,310
+- **WHEN** a run scores 1310 with no challenge **THEN** over a best of 100 it is a new record; over a best of 0 there is no verdict; 90 against 100 has none
+- *Verifies:* `aScoreAboveTheChallengeBeatsIt`, `aScoreEqualToTheChallengeIsATie`,
+  `aScoreBelowTheChallengeNamesItsScore`, `withoutAChallengeABetterScoreThanTheBestIsARecord`,
+  `theFirstRunSetsNoRecord`, `aScoreBelowTheBestHasNoVerdict`
 
 ### Requirement: The run of the day is the same all day
 
