@@ -207,56 +207,28 @@ internal fun GameOverScreen(
                 )
             }
             if (result.outfit != null) {
-                Text(
-                    "🎉 " + stringResource(R.string.outfit_unlocked, stringResource(result.outfit.label)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Kitchen.Shout,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 12.dp).testTag("outfit_unlocked")
+                UnlockedRow(
+                    announce = stringResource(R.string.outfit_unlocked, stringResource(result.outfit.label)),
+                    tag = "outfit_unlocked",
+                    worn = kidSkin == result.outfit,
+                    wearing = stringResource(R.string.outfit_wearing),
+                    wearingTag = "wearing_outfit",
+                    wear = stringResource(R.string.outfit_wear),
+                    wearTag = "wear_outfit",
+                    onWear = { onWearOutfit(result.outfit) }
                 )
-                if (kidSkin == result.outfit) {
-                    Text(
-                        "✓ " + stringResource(R.string.outfit_wearing),
-                        color = Kitchen.GreenText,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                } else {
-                    TextButton(onClick = { onWearOutfit(result.outfit) }, modifier = Modifier.testTag("wear_outfit")) {
-                        Text(
-                            stringResource(R.string.outfit_wear),
-                            color = Kitchen.GreenText,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
             }
             if (result.unlocked != null) {
-                Text(
-                    "🎉 " + stringResource(R.string.skin_unlocked, stringResource(result.unlocked.label)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Kitchen.Shout,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 12.dp).testTag("unlocked")
+                UnlockedRow(
+                    announce = stringResource(R.string.skin_unlocked, stringResource(result.unlocked.label)),
+                    tag = "unlocked",
+                    worn = skin == result.unlocked,
+                    wearing = stringResource(R.string.skin_wearing),
+                    wearingTag = "wearing",
+                    wear = stringResource(R.string.skin_wear),
+                    wearTag = "wear",
+                    onWear = { onWear(result.unlocked) }
                 )
-                if (skin == result.unlocked) {
-                    Text(
-                        "✓ " + stringResource(R.string.skin_wearing),
-                        color = Kitchen.GreenText,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 4.dp).testTag("wearing")
-                    )
-                } else {
-                    TextButton(onClick = { onWear(result.unlocked) }, modifier = Modifier.testTag("wear")) {
-                        Text(
-                            stringResource(R.string.skin_wear),
-                            color = Kitchen.GreenText,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
                 Text(
                     stringResource(R.string.skin_where),
                     color = Kitchen.Muted,
@@ -271,6 +243,40 @@ internal fun GameOverScreen(
                     modifier = Modifier.padding(top = 12.dp)
                 )
             }
+        }
+    }
+}
+
+/** Something the run unlocked: [announce] it, then "wearing it" if [worn], or a button to wear it now. */
+@Composable
+private fun UnlockedRow(
+    announce: String,
+    tag: String,
+    worn: Boolean,
+    wearing: String,
+    wearingTag: String,
+    wear: String,
+    wearTag: String,
+    onWear: () -> Unit
+) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(
+        "🎉 $announce",
+        style = MaterialTheme.typography.titleMedium,
+        color = Kitchen.Shout,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 12.dp).testTag(tag)
+    )
+    if (worn) {
+        Text(
+            "✓ $wearing",
+            color = Kitchen.GreenText,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 4.dp).testTag(wearingTag)
+        )
+    } else {
+        TextButton(onClick = onWear, modifier = Modifier.testTag(wearTag)) {
+            Text(wear, color = Kitchen.GreenText, fontWeight = FontWeight.Bold)
         }
     }
 }
