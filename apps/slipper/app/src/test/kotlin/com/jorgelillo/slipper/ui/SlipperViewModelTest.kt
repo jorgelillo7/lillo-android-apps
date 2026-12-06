@@ -159,6 +159,19 @@ class SlipperViewModelTest {
     }
 
     @Test
+    fun anImportedChallengeIsAnnouncedOnceWhileItStays() = runTest {
+        val vm = viewModel()
+        assertFalse(vm.challengeArrived.value)
+        vm.importText(Challenges.link(Challenge(seed = 99, score = 1240)))
+        assertTrue(vm.challengeArrived.value)
+        vm.challengeShown()
+        assertFalse(vm.challengeArrived.value)
+        assertEquals(Challenge(99, 1240), vm.challenge.value, "the challenge itself stays")
+        vm.importText("see you at 8")
+        assertFalse(vm.challengeArrived.value, "text without a challenge announces nothing")
+    }
+
+    @Test
     fun textWithoutAChallengeIsReported() = runTest {
         val vm = viewModel()
         vm.importText("see you at 8")

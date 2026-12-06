@@ -49,9 +49,23 @@ class SlipperViewModel(
     /** Text was shared to the app but held no challenge. */
     val invalidLink: StateFlow<Boolean> = _invalidLink.asStateFlow()
 
+    private val _challengeArrived = MutableStateFlow(false)
+
+    /** A link was just imported and not yet shown: the screen goes to the home once, then calls [challengeShown]. */
+    val challengeArrived: StateFlow<Boolean> = _challengeArrived.asStateFlow()
+
     fun importText(text: String) {
         val challenge = Challenges.fromText(text)
-        if (challenge == null) _invalidLink.value = true else _challenge.value = challenge
+        if (challenge == null) {
+            _invalidLink.value = true
+        } else {
+            _challenge.value = challenge
+            _challengeArrived.value = true
+        }
+    }
+
+    fun challengeShown() {
+        _challengeArrived.value = false
     }
 
     fun dismissChallenge() {

@@ -36,6 +36,8 @@ class ShareLinkTest {
         assertNull(links.fromText("1notbase64!!"))
         assertNull(links.decode(links.encode(thing).dropLast(10)))
         assertNull(links.fromText("https://example.com/"))
+        assertNull(links.fromText("https://jorgelillo7.github.io/x/?d=%zz"))
+        assertNull(links.fromText("https://jorgelillo7.github.io/x/?d=1abc%"))
         assertNull(ShareLink(Thing.serializer(), "/y/").codeFromLink(links.link(thing)))
     }
 
