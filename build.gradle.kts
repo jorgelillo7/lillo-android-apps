@@ -16,19 +16,23 @@ plugins {
 spotless {
     kotlin {
         target("**/*.kt")
-        targetExclude("**/build/**")
+        targetExclude("**/build/**", ".claude/**")
         // Plus the community's Compose rules (modifier order, naming, state hoisting…).
         val composeRules = libs.composeRules.ktlint.get()
         ktlint()
             .customRuleSets(listOf("${composeRules.module}:${composeRules.version}"))
             // The theme's own CompositionLocals: the app's palette and the user's light/dark choice (LilloTheme.kt).
             .editorConfigOverride(
-                mapOf("compose_allowed_composition_locals" to "LocalLilloPalette,LocalLilloThemeMode")
+                mapOf(
+                    "compose_allowed_composition_locals" to "LocalLilloPalette,LocalLilloThemeMode",
+                    // Off by default in ktlint 1.x and marked for removal in 2.0: an unused import fails spotlessCheck.
+                    "ktlint_standard_no-unused-imports" to "enabled"
+                )
             )
     }
     kotlinGradle {
         target("**/*.gradle.kts")
-        targetExclude("**/build/**")
+        targetExclude("**/build/**", ".claude/**")
         ktlint()
     }
 }
