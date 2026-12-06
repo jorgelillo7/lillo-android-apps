@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 
 class NoPermissionApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
-/** Without the permission nothing is shown, so nothing counts as reminded. One test per class (DataStore). */
+/** Without the permission nothing is shown, so nothing counts as reminded. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = NoPermissionApplication::class)
 class NoPermissionWorkerTest {

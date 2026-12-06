@@ -38,7 +38,7 @@ class QuietTomorrowApplication : ClockedApplication(LocalDate.of(2026, 11, 24)) 
     }
 }
 
-/** The evening run when tomorrow is quiet. One test per class: the app's DataStore file opens once per process. */
+/** The evening run when tomorrow is quiet. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = QuietTomorrowApplication::class)
 class EveningWorkerCalmTest {

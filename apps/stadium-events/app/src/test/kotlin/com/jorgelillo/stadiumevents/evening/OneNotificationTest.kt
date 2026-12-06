@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
 /** Tuesday 24 November 2026: the Viking match is on the 25th, the unfixed Betis match on 5 or 6 December. */
 class OneNotificationApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
-/** The evening's and the morning's reminders share one id. One test per class: DataStore opens once per process. */
+/** The evening's and the morning's reminders share one id. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = OneNotificationApplication::class)
 class OneNotificationTest {

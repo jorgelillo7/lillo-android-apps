@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * A friend's challenge through the real MainActivity: opened from a link, played, the phone turned
  * mid-run (the same run goes on), then another link arriving during the run (back to the home, with
  * the new challenge). The game asks for a frame every frame, so the test moves Compose's clock
- * itself. One test per class: the DataStore file opens once per process.
+ * itself.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

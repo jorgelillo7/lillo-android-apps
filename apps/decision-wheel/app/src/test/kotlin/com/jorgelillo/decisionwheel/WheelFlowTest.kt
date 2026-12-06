@@ -23,8 +23,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The app's main journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an
- * emulator but in seconds: spin a preset wheel and accept the result, then create a wheel. One test
- * per class: the app's DataStore file can only be open once per process.
+ * emulator but in seconds: spin a preset wheel and accept the result; create a wheel. Robolectric
+ * gives each test its own app data, so each starts from an empty store.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -39,7 +39,7 @@ class WheelFlowTest {
         runBlocking { (compose.activity.application as DecisionWheelApplication).repository.state.first() }
 
     @Test
-    fun spinAcceptAndCreateAWheel() {
+    fun spinAPresetWheelAndAcceptTheResult() {
         compose.waitUntilExactlyOneExists(hasTestTag("wheel_preset-eat-out"), TIMEOUT)
         tap("wheel_preset-eat-out")
 
@@ -64,8 +64,11 @@ class WheelFlowTest {
         compose.waitUntilExactlyOneExists(hasText(decision.option), TIMEOUT)
         tap("spin_again")
         compose.waitUntilExactlyOneExists(hasTestTag("spin"), TIMEOUT)
+    }
 
-        tap("back")
+    @Test
+    fun createAWheel() {
+        compose.waitUntilExactlyOneExists(hasTestTag("new_wheel"), TIMEOUT)
         tap("new_wheel")
         compose.onNodeWithTag("name").performTextInput("Smoke")
         listOf("One", "Two", "Three").forEach { option ->

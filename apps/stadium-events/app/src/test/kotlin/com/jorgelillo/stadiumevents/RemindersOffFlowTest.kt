@@ -36,7 +36,6 @@ class NoEventsApplication : StadiumEventsApplication() {
 /**
  * The notifications question was answered "Don't allow": the calm day says the reminders are off,
  * opens the app's notification settings, and drops the notice once they are on and the user is back.
- * One test per class: the app's DataStore file can only be open once per process.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

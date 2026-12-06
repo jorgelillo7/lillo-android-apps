@@ -23,8 +23,7 @@ import org.robolectric.annotation.Config
 class EveningApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
 /**
- * The evening before a busy day, and the slots after it. One test per class: the app's DataStore
- * file can only be open once per process.
+ * The evening before a busy day, and the slots after it.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(application = EveningApplication::class)

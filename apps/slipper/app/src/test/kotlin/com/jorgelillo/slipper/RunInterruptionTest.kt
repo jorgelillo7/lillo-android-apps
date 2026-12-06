@@ -20,8 +20,7 @@ import org.robolectric.annotation.Config
 /**
  * A run through the real MainActivity, interrupted: leaving the app pauses it until a tap, and
  * turning the phone (the activity recreated) keeps it instead of starting over. The game asks for
- * a frame every frame, so the test moves Compose's clock itself. One test per class: the DataStore
- * file opens once per process.
+ * a frame every frame, so the test moves Compose's clock itself.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

@@ -15,10 +15,7 @@ import org.robolectric.annotation.Config
 /** Tuesday 24 November 2026 at noon: the job planned at start is the 19:00 one. */
 class ChainApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
-/**
- * The job planned at start runs through WorkManager's own queue and plans the next one. One test
- * per class: the worker opens the app's DataStore, which can only be open once per process.
- */
+/** The job planned at start runs through WorkManager's own queue and plans the next one. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = ChainApplication::class)
 class EveningChainTest {

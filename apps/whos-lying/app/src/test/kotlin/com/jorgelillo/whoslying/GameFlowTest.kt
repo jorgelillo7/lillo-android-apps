@@ -30,8 +30,7 @@ import org.robolectric.annotation.Config
 /**
  * One whole game through the real app on the JVM, like tools/smoke_test.sh on an emulator but in
  * seconds: welcome, players, setup, the pass-the-phone reveal, countdown, debate, vote, exposure,
- * result. Taps go by test tag, as on the emulator. One test per class: the app's DataStore file
- * can only be open once per process.
+ * result. Taps go by test tag, as on the emulator.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

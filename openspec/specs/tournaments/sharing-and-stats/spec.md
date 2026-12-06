@@ -99,7 +99,7 @@ exactly as it was and open it.
 - **WHEN** the dialog is shown upright and in landscape **THEN** it passes the accessibility checks
 - *Verifies:* `aCopyAtTheSameRevisionWithOtherResultsIsOfferedForReplacing`,
   `aLinkWithOtherResultsAtTheSameRevisionAsksAndReplaces`, `onlyANewerCopyReplacesWhatIsHere`, `aSharedLinkIsImportedOnceThenUpdated`,
-  `aNewerCopyCanBeTurnedDown`, `aKnockoutFromNewTournamentToChampion`, `replaceDialog`,
+  `aNewerCopyCanBeTurnedDown`, `aNewerCopyFromALinkReplacesTheTournamentOnlyWhenConfirmed`, `replaceDialog`,
   `replaceDialogLandscape`
 
 ### Requirement: Stats match players by name, and every match exports as CSV
