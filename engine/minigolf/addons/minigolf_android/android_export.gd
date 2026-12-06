@@ -29,9 +29,10 @@ func _get_android_manifest_application_element_contents(platform: EditorExportPl
 	return link_alias()
 
 
-## The alias that answers both links. Godot writes it before its own activity tag, but the manifest
-## merger keeps GodotApp (from the template's main manifest) ahead of it, as Android needs an alias
-## after its target; scripts/check_link_targets.py checks both on every export.
+## The alias that answers both links. Godot writes it before its own activity tag; AGP's manifest
+## merger moves each activity-alias right after its target, as Android needs, so its
+## targetActivity must stay the full class name. scripts/check_link_targets.py checks both on every
+## export.
 static func link_alias() -> String:
 	return """
         <activity-alias

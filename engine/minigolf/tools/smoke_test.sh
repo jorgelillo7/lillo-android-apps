@@ -3,8 +3,9 @@
 # through the real screens: the first launch's first hole (a putt up the lane that holes in one),
 # its result card, the Meadow hole map, the menu, today's round (a putt on its first hole, so the
 # share code and ghosts run on the phone's own engine), the day's table, the menu turned
-# sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, a link that does not land straight in the game (Android's
-# "Open with" chooser), or any error Godot logs (a script error, a
+# sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, a link that does not land in the game once and on top (a
+# second copy of the game, or Android's "Open with" chooser, which only a root caller such as
+# `adb root` would see; scripts/check_link_targets.py guards the manifest itself), or any error Godot logs (a script error, a
 # resource the export left out, the share code's self-check at start). Run it before every upload.
 #
 # Godot draws everything itself and its launcher passes no options, so taps go by position, as
