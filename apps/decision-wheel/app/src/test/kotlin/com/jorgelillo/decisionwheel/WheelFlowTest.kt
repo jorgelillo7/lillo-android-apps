@@ -5,14 +5,13 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.decisionwheel.domain.AppState
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
@@ -41,9 +40,12 @@ class WheelFlowTest {
 
     @Test
     fun spinAcceptAndCreateAWheel() {
-        val eatOut = compose.activity.getString(R.string.preset_eat_out)
-        compose.waitUntilExactlyOneExists(hasText(eatOut), TIMEOUT)
-        compose.onNodeWithText(eatOut).performClick()
+        compose.waitUntilExactlyOneExists(hasTestTag("wheel_preset-eat-out"), TIMEOUT)
+        tap("wheel_preset-eat-out")
+
+        // The tick is ready before the first spin: written to the cache when the wheel opens.
+        val tick = File(compose.activity.cacheDir, "tick.wav")
+        compose.waitUntil(TIMEOUT) { tick.exists() }
 
         // The spin takes a few seconds of animation; the result card offers to accept it. A spin
         // turned down with "Spin again" is not history: only an accepted result is.
