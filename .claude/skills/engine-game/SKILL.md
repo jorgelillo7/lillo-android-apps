@@ -142,7 +142,8 @@ uninstall a build signed otherwise.
 3. README, DESIGN, OPERATIONS from the start; a row in the root README's engine table; its
    capabilities in `openspec/specs/<game>/` and a row in `openspec/project.md`.
 4. CI picks the project up through `scripts/engine-test.sh`; check the Engine workflow runs it.
-5. Publishing: a thin `play/` module (copy `engine/minigolf/play/`, change the namespace) and its
+5. Publishing: a thin `play/` module (copy `engine/minigolf/play/`: the `jorgelillo.engine.play` plugin reads
+   the package and version from `export_presets.cfg`) and its
    `include(":engine:<game>:play")` in `settings.gradle.kts`; the game in the `app` choices of
    `.github/workflows/release.yml`; the upload key with `scripts/new-upload-key.sh <game>`
    (`engine/<game>/keystore.properties`, on the Mac only).

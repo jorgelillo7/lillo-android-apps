@@ -117,6 +117,7 @@ jorgelillo-android-application = { id = "jorgelillo.android.application" }
 jorgelillo-android-library = { id = "jorgelillo.android.library" }
 jorgelillo-android-compose = { id = "jorgelillo.android.compose" }
 jorgelillo-jvm-library = { id = "jorgelillo.jvm.library" }
+jorgelillo-engine-play = { id = "jorgelillo.engine.play" }
 jorgelillo-android-robolectric = { id = "jorgelillo.android.robolectric" }
 jorgelillo-android-screenshots = { id = "jorgelillo.android.screenshots" }
 jorgelillo-android-baselineprofile = { id = "jorgelillo.android.baselineprofile" }

@@ -45,6 +45,10 @@ gradlePlugin {
             id = libs.plugins.jorgelillo.android.baselineprofile.get().pluginId
             implementationClass = "AndroidBaselineProfileConventionPlugin"
         }
+        register("enginePlay") {
+            id = libs.plugins.jorgelillo.engine.play.get().pluginId
+            implementationClass = "EnginePlayConventionPlugin"
+        }
         register("jvmLibrary") {
             id = libs.plugins.jorgelillo.jvm.library.get().pluginId
             implementationClass = "JvmLibraryConventionPlugin"
