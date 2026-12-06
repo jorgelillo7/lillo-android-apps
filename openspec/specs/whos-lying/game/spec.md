@@ -64,7 +64,8 @@ SHALL let the game go on, and a wrong guess by the last infiltrator SHALL give t
 civilians the win. In a chaos game where everyone is an impostor, the game SHALL end as
 `NoCivilians` when one player is left. A move SHALL NOT change the game it started from,
 voting SHALL be refused once someone has won, and ending a game early SHALL end it as
-`EndedEarly`, not `NoCivilians`.
+`EndedEarly`, not `NoCivilians`. In the app, a vote or a guess the game is not waiting for (a
+second tap on "Confirm vote" or "Guess" before the screen leaves) SHALL be ignored, not crash.
 
 #### Scenario: outcomes
 - **WHEN** the only impostor of a Mysterious game is eliminated **THEN** the civilians win, and the game dealt earlier still has no outcome
@@ -87,8 +88,9 @@ voting SHALL be refused once someone has won, and ending a game early SHALL end 
 - **WHEN** four all-impostor chaos players are eliminated one by one **THEN** nothing is decided after two and the game ends as `NoCivilians` with one player alive after three
 - **WHEN** someone has won in a game of four with a journalist **THEN** a further elimination fails
 - **WHEN** a game with a journalist is revealed with nothing decided **THEN** the outcome is `EndedEarly`
+- **WHEN** the app's vote is confirmed twice, or a vote comes while a guess is pending, or a guess comes after the game ended **THEN** the extra move is ignored and the game is unchanged
 - *Verifies:* `anAllImpostorGameEndsWhenTheVotesLeaveOnePlayer`, `votingStopsAsSoonAsSomeoneWins`,
-  `endingEarlyIsNotANoCiviliansGame`
+  `endingEarlyIsNotANoCiviliansGame`, `aSecondVoteOrGuessIsIgnored`
 
 ### Requirement: In Original, a voted-out impostor can steal the win by naming the word
 
@@ -156,7 +158,9 @@ would let a match end without anyone having played it.
 
 Names SHALL be trimmed and blanks and case-insensitive duplicates skipped; a player SHALL be
 renamed in place, keeping their points; every change to the group SHALL set rounds and
-discussion time to what suits its size (`Match.recommendedRounds`, a minute per player); a requested
+discussion time to what suits its size (`Match.recommendedRounds`, a minute per player); no change to
+the group or the settings SHALL end a match in progress: a length at or below the rounds already played
+becomes the next of `Match.ROUND_OPTIONS` past them, or no limit (`Match.keepGoing`); a requested
 impostor count SHALL be reduced to what the players allow; a game SHALL not start with
 too few players; starting SHALL deal the game and remember its civilian word as a recent
 word. A whole game SHALL be playable from the welcome screen to catching the impostor.
@@ -173,6 +177,8 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** setup is shown in Mysterious at the cap and in Chaos **THEN** the cap warning shows and "more impostors" is off, and Chaos shows the players but no impostor count
 - **WHEN** setup is at the cap with 3 and with 24 players, in Original and in Mysterious **THEN** the warning reads "Max 1 impostor (or journalist) for 3 players" and "Max 12 impostors (and journalists) for 24 players"; 15 players with 6 of 7 show no warning
 - **WHEN** the players are opened from setup and Ana is renamed **THEN** the list closes back to setup with the new name
+- **WHEN** four players have played 3 rounds of 10 and nine more join (13 are recommended 3 rounds), or 3 rounds are picked in setup **THEN** the match length becomes 5 and the next start keeps the scores and the 3 rounds played; with 7 of 10 played a pick of 5 or 7 becomes 10, and past every option it becomes no limit; before a match, or once it is over, the length asked for stands
+- *Verifies:* `aGroupChangeMidMatchKeepsTheMatchGoing`, `aSettingsChangeNeverEndsAMatchInProgress`
 - *Verifies:* `renamingAPlayerKeepsTheirPlaceAndPoints`, `aRenamedPlayerKeepsTheirScore`,
   `theGroupSizeSetsRoundsAndDiscussionTime`, `setupMysteriousAtTheCap`,
   `setupChaosHasNoImpostorCount`, `theGroupIsOneRowAwayFromSetup`,
@@ -196,12 +202,15 @@ falls below the buttons.
 #### Scenario: home and Chaos
 - **WHEN** the home shows a group at round 4 of 10 **THEN** it offers Continue match and New match, not Play; a Chaos group shows Play and no leader
 - **WHEN** a game is won in the app and the home's Continue match is tapped **THEN** the next round's reveal opens with one round played; New match instead opens setup with no scores and no rounds
+- **WHEN** a round continued from the home ends and back is pressed on its result **THEN** setup shows, as in a match started from setup
+- **WHEN** the last round of a match continued from the home is won and the podium's New match is tapped **THEN** setup shows, the podium is gone, and the scores and rounds are back to zero
 - **WHEN** a Chaos game ends in the app **THEN** nobody scores and no round is used
 - **WHEN** each kind of card is shown **THEN** civilians and impostors of Original are told their role, a hint shows as "Your hint", a journalist is told, and a Mysterious card shows only the word
 - **WHEN** a Mysterious impostor's card is shown in place of a civilian's **THEN** it shows the same texts but for the word, and no role or hint line
 - **WHEN** a result is shown on a 10" tablet sideways **THEN** its facts sit in one row and the impostor's name is on screen
 - *Verifies:* `homeWithGroup`, `resultTabletLandscape`, `aChaosGroupHasNoMatchToContinue`, `aHalfPlayedMatchContinuesFromTheHome`,
-  `aNewMatchFromTheHomeStartsFromZero`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`,
+  `aNewMatchFromTheHomeStartsFromZero`, `backFromAContinuedRoundsResultIsSetup`,
+  `aMatchContinuedFromTheHomePlaysToThePodium`, `aChaosGameScoresNothingAndUsesNoRound`, `secretCardsPortrait`,
   `aMysteriousImpostorsCardReadsLikeACiviliansCard`
 
 ### Requirement: A first-time host can try a sample round from the home
@@ -245,7 +254,8 @@ kept only for the task, never on disk or in backups.
 ### Requirement: A word can be reported from the result
 
 "Report this word" SHALL build the Google Form link, prefilled with the word, the similar
-word (empty when there is none), the pack, the language, the reasons ticked joined by commas, and the
+word dealt for the game (`Game.similarWord`, kept whether or not a card shows it; empty when the pack had
+none), the pack, the language, the reasons ticked joined by commas, and the
 comment trimmed. The form URL and field ids are `WordReport`'s constants, copied from the live form's
 prefilled link (`apps/whos-lying/OPERATIONS.md`, "Report-a-word form"); the test pins them against
 accidental edits, not against the live form.
@@ -255,7 +265,31 @@ A player reports a bad word in two taps, and the browser sends it: the app itsel
 #### Scenario: the form link
 - **WHEN** a report is made for "Café" with "Té", two reasons and a padded comment **THEN** the link points at `WordReport`'s form with each value in its field and the comment trimmed
 - **WHEN** a report has no similar word and no reasons **THEN** both fields are sent empty
-- *Verifies:* `aReportOpensTheFormPrefilledWithTheWordAndTheReasons`, `aReportWithNoSimilarWordSendsItEmpty`
+- **WHEN** a game is dealt in Original without the hint, in Mysterious drawing, or in Original with it, and plays on **THEN** the game keeps the similar word dealt; a pack with no other word keeps none
+- *Verifies:* `aReportOpensTheFormPrefilledWithTheWordAndTheReasons`, `aReportWithNoSimilarWordSendsItEmpty`,
+  `theDealtSimilarWordIsKeptWhenNoCardShowsIt`
+
+### Requirement: The discussion timer pauses on a tap and forces the vote at zero
+
+With a discussion time set, the debate (a round countdown) and the drawing screen (a timer bar)
+SHALL count it down from the full time at every round of discussion, pause and resume on a tap, and at
+zero beep, show "Time's up!" and open the vote with no way back to the debate, by button or by back.
+Both screens SHALL share one countdown (`rememberDiscussionTimer`).
+
+A timer the group can pause keeps a debate moving without cutting off a good argument.
+
+#### Scenario: the clock runs out
+- **WHEN** three players reach the debate and the timer is tapped **THEN** it stands still well past the discussion time; tapped again, at zero "Time's up!" shows and the vote opens forced, with no way back to the debate, and back leaves the vote on screen
+- *Verifies:* `theDiscussionTimerPausesAndThenForcesTheVote`
+
+### Requirement: In drawing mode the canvas lasts the game
+
+In drawing mode the shared canvas SHALL keep its strokes across the rounds of discussion of one game,
+and a new game SHALL start on a blank canvas. The canvas SHALL not be kept when Android stops the app.
+
+#### Scenario: strokes
+- **WHEN** a stroke is drawn, a civilian is voted out and the group goes on **THEN** the stroke is still there; starting the next game clears it
+- *Verifies:* `theDrawingIsKeptAcrossRoundsAndClearedByANewGame`
 
 ### Requirement: Settings are one tap away from the home
 

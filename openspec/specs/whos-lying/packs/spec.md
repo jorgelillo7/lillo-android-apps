@@ -7,7 +7,7 @@ sharing a pack by link, with a picker that avoids repeating words.
   `apps/whos-lying/app/` (`GameViewModel` pack handling),
   `core/sharelink` (the link and QR limits)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`, `PackShareTest`, `SeasonalPacksTest`),
-  `apps/whos-lying/app/src/test/` (`GameViewModelTest`, `RoundScreensScreenshotTest`)
+  `apps/whos-lying/app/src/test/` (`GameViewModelTest`, `RoundScreensScreenshotTest`, `PackLinkFlowTest`)
 
 ---
 
@@ -26,8 +26,9 @@ A repeated word in the first rounds would be the one complaint players make.
 - **WHEN** a pack of two words has one of them recent **THEN** the other is picked
 - **WHEN** 90 games are played from a pool of 100 **THEN** no word repeats and 10 of 100 are unplayed; the next 50 games never pick one of the 89 most recent
 - **WHEN** one pack and an unknown id are chosen **THEN** only the known pack is kept; choosing all built-in packs stores the empty set
+- **WHEN** a game starts with 3000 words already remembered **THEN** its word comes first and the oldest is forgotten, leaving 3000
 - *Verifies:* `pickerAvoidsRecentWords`, `noWordRepeatsUntilAlmostAllWerePlayed`,
-  `choosingPacksKeepsASubsetAndEveryPackMeansAll`
+  `choosingPacksKeepsASubsetAndEveryPackMeansAll`, `playedWordsAreRememberedUpToTheLimit`
 
 ### Requirement: A word can have several similar words, and the built-in packs are well formed
 
@@ -54,7 +55,8 @@ read from the day the app opened: the Christmas pack (`SeasonalPacks.CHRISTMAS`)
 6 January. In season it SHALL come first among the built-in packs, in both languages, with a "new"
 tag on its tile and row and on the home's Packs shortcut, and a note on the home (its name, words
 and last day) wherever the home has room for it. Out of season it SHALL not be offered at all, and
-a stored choice of only seasonal packs SHALL play every pack. A seasonal pack SHALL follow the
+a stored choice of only seasonal packs SHALL play every pack, and the pack picker SHALL open on every
+pack, not on a count of packs it no longer shows. A seasonal pack SHALL follow the
 built-in rules (at least 30 words, two similar words each) and repeat no word of a built-in pack.
 No server is involved: the packs and their dates ship in the app.
 
@@ -65,11 +67,12 @@ Packs are the content; a dated pack gives a group a reason to open the app again
 - **WHEN** a season within one year is checked **THEN** both ends are in it and the next day is not
 - **WHEN** the seasonal packs are checked in Spanish and English **THEN** they are well formed, share ids and seasons, and repeat no built-in word
 - **WHEN** the app opens on 20 December **THEN** the Christmas pack is first of 22 built-in packs; on 7 January there are the 21, and a choice of only the Christmas pack plays all of them
+- **WHEN** the pack picker opens after the season on a choice of only the Christmas pack **THEN** it reads "All packs" and Continue keeps every pack
 - **WHEN** the home and the pack picker are shown in December **THEN** the home's note reads "Christmas pack", "32 words · until January 6", and the tile has its "new" tag; on a landscape phone the note gives way to the tag on the Packs shortcut
 - *Verifies:* `theChristmasPackIsOfferedFromDecemberToEpiphany`, `aSeasonWithinOneYearHasBothEnds`,
   `seasonalPacksAreWellFormedAndRepeatNoBuiltInWord`, `theChristmasPackIsOfferedFirstOnlyInItsSeason`,
   `homeInDecember`, `packPickerInDecember`, `homeWithGroupInDecemberLandscape`,
-  `homeFirstLaunchInDecemberLandscape`
+  `homeFirstLaunchInDecemberLandscape`, `aChoiceOfPacksNoLongerOfferedOpensWithEveryPack`
 
 ### Requirement: A pack travels in a short link
 
@@ -79,7 +82,9 @@ ignored when its pack has fewer than `PackShare.MIN_WORDS` = 3 words, a blank na
 it belongs to another page (the tournaments page), or when the text is not a link. A pack
 SHALL be offered for sending only when this app reads its own link back; otherwise the share
 sheet SHALL say it is too big (at most `PackShare.MAX_WORDS` words, short texts) and offer
-neither the link nor a QR code.
+neither the link nor a QR code. An imported pack SHALL get the pack editor's rules
+(`WordPacks.tidy`): no blank similar word, never the word as its own similar word, no blank or
+repeated word; the count of words is checked after that. Links already shared SHALL keep reading.
 
 #### Scenario: sharing
 - **WHEN** a pack is shared **THEN** the link starts with the p-page prefix, is under 300 characters and the pack is read back from a message containing it
@@ -88,8 +93,26 @@ neither the link nor a QR code.
 - **WHEN** a pack with the most words a link may carry (500) is shared **THEN** its link is over the QR limit (the sheet offers the link alone) and still reads back whole
 - **WHEN** a pack has 501 words, a 41-character name, or so many long words and decoys that its code passes the codec's limit **THEN** no link is offered and the share sheet shows the too-big note, with no send button and no QR; every built-in pack and a 500-word pack can be sent
 - **WHEN** a link is imported **THEN** the pack gets a new id of its own each time, so a link never replaces a saved pack
+- **WHEN** a link in the format phones already send is read **THEN** its pack and similar words read back as written
+- **WHEN** a hand-made link carries blank similar words, the word as its own similar word or a padded word **THEN** they are dropped and the word trimmed; a link left with fewer than three words is refused
 - **WHEN** a link carries more than 500 words, a word over 60 characters, a name over 40 or more than 10 similar words **THEN** it is refused; every built-in pack in both languages is accepted
 - *Verifies:* `aPackTravelsInAShortLink`, `unplayableOrForeignLinksAreIgnored`, `builtInPacksFitInAQrCode`,
   `anImportedPackGetsAnIdOfItsOwn`, `aPackLargerThanTheAppMakesIsRefused`, `everyBuiltInPackFitsTheLimits`,
   `aFullPackTravelsByLinkOnly`, `onlyAPackTheOtherPhoneAcceptsCanBeSent`, `packShareTooBig`,
-  `packShareTooBigLandscape`, `aSendablePackOffersItsLinkAndQr`
+  `packShareTooBigLandscape`, `aSendablePackOffersItsLinkAndQr`, `aLinkInTheSharedFormatStillReads`,
+  `importedSimilarWordsFollowTheEditorsRules`
+
+### Requirement: A group keeps packs of its own
+
+From Packs a group SHALL make a pack of its own, copy a built-in one to edit (the built-in one stays),
+edit and delete its own, and import one from a pasted link or code; the editor SHALL ask for a name
+and at least `PackShare.MIN_WORDS` words, the same minimum a link needs. Deleting a pack SHALL drop it
+from the packs chosen for the next games. A pack link opened from a chat SHALL open the app, save the
+pack under an id of its own and show the packs.
+
+A group's own words (the class, the office, the family) make the game theirs.
+
+#### Scenario: own packs
+- **WHEN** a pack is made, a built-in one copied, the made one renamed, then deleted while chosen with a built-in one **THEN** both are saved as the group's own beside every built-in pack, the rename replaces it, and the delete leaves the copy and only the built-in pack chosen
+- **WHEN** a pack link is opened from a chat **THEN** the app opens on the packs, which list it, and it is saved with its words as one of the group's own
+- *Verifies:* `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`
