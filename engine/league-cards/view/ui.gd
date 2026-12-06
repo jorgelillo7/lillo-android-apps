@@ -13,7 +13,7 @@ static var BODY_BOLD: FontVariation = _bold()
 
 ## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
 ## TEXT_S is the floor for reading text: smaller Fredoka turns to mush on a phone, where a unit
-## of the 720 base is about 1.5 px.
+## of the 720 base is about 1.5 px. Card faces are the one exception (DESIGN.md, Type).
 const TITLE_XL := 64
 const TITLE_L := 44
 const TITLE_M := 28

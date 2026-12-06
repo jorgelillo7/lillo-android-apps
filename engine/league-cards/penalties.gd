@@ -3,7 +3,7 @@ extends Control
 ## knockout, a pack before each match to keep one card, retry a lost match with the same team) and
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
-## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|duo|curtain, --seed=N,
+## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|duo|curtain|about, --seed=N,
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
 const Shootout := preload("res://game/shootout.gd")
@@ -25,6 +25,7 @@ const CUP := "cup"
 ## The stats the chart compares: key, name, icon in assets/ui/stat-<icon>.png.
 const STATS := [["pot", "POTENCIA", "potencia"], ["pun", "PUNTERÍA", "punteria"], ["alc", "ALCANCE", "alcance"], ["ref", "REFLEJOS", "reflejos"]]
 const DUO := "duo"
+const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/league-cards/"
 
 ## What is kept between launches: the seat, the tournament in progress (or null) and the cups won.
 var p := {"seat": "", "run": null, "cups": 0}
@@ -146,6 +147,8 @@ func _ready() -> void:
 			_duo_begin("manu", "fabio")
 			if start == "curtain":
 				_curtain(Vector2(0.6, 0.4))
+		"about":
+			_about()
 		_:
 			_home()
 
@@ -256,6 +259,37 @@ func _home() -> void:
 	var status := _status()
 	if status != "":
 		buttons.add_child(UI.label(status, false, UI.TEXT_S, Color.WHITE))
+	buttons.add_child(_pair([_sound_text(), _toggle_sound], ["Acerca de", _about]))
+
+
+func _sound_text() -> String:
+	return "🔊 Sonido: sí" if audio.sound_on else "🔇 Sonido: no"
+
+
+func _toggle_sound() -> void:
+	audio.set_sound(not audio.sound_on)
+	_home()
+
+
+## The version, the credits and the privacy policy (core LilloAbout); back or Cerrar goes home.
+func _about() -> void:
+	_clear()
+	_screen("about", _about, _home)
+	# The stadium stays behind, dimmed, so the crowd never runs through the credits.
+	var dim := ColorRect.new()
+	dim.color = Color(Palette.INK, 0.8)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.offset_top = -200
+	dim.offset_bottom = 200
+	dim.offset_left = -200
+	dim.offset_right = 200
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(dim)
+	var about := LilloAbout.new("El Gran Llorón", "Versión %s" % ProjectSettings.get_setting("application/config/version", ""),
+		T.CREDITS, "Sin anuncios, sin compras y sin datos que salgan del móvil.", "Cerrar",
+		Palette.INK, Palette.GOLD, UI.BODY_BOLD, "", ["Política de privacidad", PRIVACY_POLICY])
+	about.closed.connect(_home)
+	hud.add_child(about)
 
 
 ## The home's line: who the player is, and the cups won. A tournament under way keeps the manager

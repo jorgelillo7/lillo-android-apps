@@ -156,3 +156,20 @@ func test_two_players_are_told_a_trick_only_works_against_the_ai() -> void:
 	assert_gt(at, -1, "ManuPodcast's audio is in his own hand")
 	game._choose(at)
 	assert_string_contains(game._help.text, "solo funciona contra la máquina")
+
+
+func test_the_home_has_a_sound_switch_and_an_about_card() -> void:
+	var was: bool = game.audio.sound_on
+	game._toggle_sound()
+	assert_ne(game.audio.sound_on, was, "the switch flips the sound")
+	var texts := []
+	for b in _shown().find_children("*", "Button", true, false):
+		texts.append(b.text)
+	assert_has(texts, game._sound_text(), "and the home says which way it is")
+	game._toggle_sound()
+	assert_eq(game.audio.sound_on, was)
+	game._about()
+	assert_eq(game.screen, "about")
+	assert_true(_shown() is LilloAbout)
+	game.back.go_back()
+	assert_eq(game.screen, "home")

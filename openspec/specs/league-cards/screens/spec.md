@@ -51,3 +51,15 @@ SHALL be told it only works against the machine.
 - **WHEN** a second player is keeping and the shooter picks the pillo or the audio **THEN** the shooter is told it only works against the AI
 - *Verifies:* `test_a_manager_changed_during_a_tournament_plays_from_the_next_one`,
   `test_two_players_are_told_a_trick_only_works_against_the_ai`
+
+### Requirement: Sound and About from the home
+
+The home SHALL carry a sound switch that says which way it is and is kept between launches
+(`LilloAudio`), and an About card (core `LilloAbout`) with the version, the credits of the
+footballers, the animations, the type and the engine, and the privacy policy; back or "Cerrar"
+SHALL go home.
+
+#### Scenario: sound and About
+- **WHEN** the sound switch is pressed **THEN** the sound flips and the home says which way it is
+- **WHEN** About is opened and back is used **THEN** the home shows
+- *Verifies:* `test_the_home_has_a_sound_switch_and_an_about_card`

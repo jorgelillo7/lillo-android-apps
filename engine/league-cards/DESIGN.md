@@ -11,7 +11,7 @@ Simple, fun and professional, at the level of mobile game ads:
   `lillo_core/ui/skins/` (button, pressed button, panel, ribbon, bar), each a grey body with a
   white shine baked over it.
 - **Buttons:** the main action brand orange `e0662f`; quiet actions in pairs (Mi equipo / Inicio,
-  Nuevo torneo / Cambiar mánager) in `UI.PANEL` lightened, and the lone way back or out (VOLVER,
+  Nuevo torneo / Cambiar mánager, Sonido / Acerca de) in `UI.PANEL` lightened, and the lone way back or out (VOLVER,
   INICIO, Me rindo) in `Palette.SECONDARY` `3d3756`; the team screen's VOLVER, its only action, is
   the main orange. On the home the two modes, TORNEO and 2 JUGADORES, are identical in size, colour and
   face; the small actions sit below in a row of equal buttons.
@@ -86,3 +86,8 @@ about 1.5 px a unit:
 | Text | Fredoka | 24 |
 | Secondary text, the smallest reading text | Fredoka | 21 |
 | Buttons | Fredoka 20, the main ones Luckiest Guy 30 |
+| Card faces (pack, team, hand) | Fredoka 15-17, names Luckiest Guy 14-20 |
+
+Card faces are the one deliberate exception to the 21-unit floor: a card is a picture read at a
+glance, and five must fit across an upright phone. Look at them at full size (1080x1920) before an
+upload, as OPERATIONS says.

@@ -21,6 +21,14 @@ const TRICKS_SHORT := {
 	"chanchullo": "Chanchullo", "clarisimo": "Lo ve clarísimo",
 }
 
+## The About card's credits (LilloAbout).
+const CREDITS := [
+	{"what": "Futbolistas", "who": "Animated Characters de Kenney", "licence": "CC0", "link": "kenney.nl"},
+	{"what": "Animaciones", "who": "Universal Animation Library de Quaternius", "licence": "CC0", "link": "quaternius.com"},
+	{"what": "Letras", "who": "Luckiest Guy (Astigmatic) y Fredoka", "licence": "Apache 2.0 y OFL", "link": "fonts.google.com"},
+	{"what": "Motor", "who": "Godot Engine", "licence": "Licencia MIT", "link": "godotengine.org"},
+]
+
 ## Tricks that read the AI keeper: with two players they do nothing, and the shooter is told so.
 const AGAINST_THE_AI := ["pillo", "audio"]
 const AGAINST_THE_AI_NOTE := "«%s» solo funciona contra la máquina"
