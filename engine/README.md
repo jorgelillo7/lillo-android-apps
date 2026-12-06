@@ -40,6 +40,8 @@ engine/
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),
+                              LilloBack (the Android back button as a ladder of steps; quits
+                              on the first screen),
                               LilloColours (ΔE under simulated colour blindness, for palette tests)
                               LilloSkin (glossy 9-slice buttons, panels, ribbons and bars from
                               ui/skins/, tinted to any colour), LilloStatChart (two sides
