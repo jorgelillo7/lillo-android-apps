@@ -43,6 +43,10 @@ var levels := SummandosLevelsAhead.new()
 var heard := {}
 ## The run being played is the first play of Recruit level 1, which teaches (SummandosTutorial).
 var teaching := false
+## The Android back button: on the pause card it carries on, during a run it pauses, after a run it
+## leaves the result card, on About and the colours it goes to Settings, on the level map, Settings
+## and How to play to the menu; on the menu it quits.
+var back := LilloBack.new()
 
 
 func _exit_tree() -> void:
@@ -97,6 +101,12 @@ func _ready() -> void:
 	ui.menu_picked.connect(_show_menu)
 	ui.pause_picked.connect(_pause)
 	ui.resume_picked.connect(_resume)
+	back.when(func() -> bool: return run != null and get_tree().paused, _resume) \
+		.when(func() -> bool: return run != null and run.state == SummandosRun.State.RUNNING, _pause) \
+		.when(func() -> bool: return run != null, _leave_result) \
+		.when(func() -> bool: return ui.about.visible or ui.swatches.visible,
+			func() -> void: ui.show_screen("settings")) \
+		.when(func() -> bool: return ui.level_map.visible or ui.settings.visible or ui.help.visible, _show_menu)
 	ui.show_boss(_next_boss())
 	if args.has("--endless") or args.has("--daily") or start != "":
 		if args.has("--endless"):
@@ -361,25 +371,12 @@ func _resume() -> void:
 
 
 ## Leaving the game (a call, the home button, the notification shade) pauses the run; the back
-## button pauses it too, and on the pause card carries on.
+## button goes where `back` says.
 func _notification(what: int) -> void:
 	# Only on the phone: a desktop window losing focus would pause the runs screenshots are taken of.
 	if what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("mobile")):
 		_pause()
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
-		return
-	if run != null and get_tree().paused:
-		_resume()
-	elif run != null and run.state == SummandosRun.State.RUNNING:
-		_pause()
-	elif run != null:
-		_leave_result()
-	elif ui.about.visible or ui.swatches.visible:
-		ui.show_screen("settings")
-	elif ui.level_map.visible or ui.settings.visible or ui.help.visible:
-		_show_menu()
-	else:
-		get_tree().quit()
+	back.handle(what)
 
 
 func _process(delta: float) -> void:
