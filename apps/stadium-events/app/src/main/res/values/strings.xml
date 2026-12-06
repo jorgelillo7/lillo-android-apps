@@ -11,6 +11,8 @@
     <string name="answer_calm">NO, a quiet day</string>
     <string name="calm_line">Nothing on at the stadium</string>
     <string name="calm_reminder">We\'ll let you know the evening before if there is</string>
+    <string name="reminders_off">Reminders are off: we can\'t let you know the evening before</string>
+    <string name="reminders_turn_on">Turn on reminders</string>
     <string name="upcoming_title">Next busy days</string>
     <string name="upcoming_none">No busy days announced yet</string>
 
@@ -22,7 +24,7 @@
     <string name="or_separator">" or "</string>
     <string name="date_pattern_long">EEEE d MMMM</string>
     <string name="day_to_be_fixed">day to be confirmed</string>
-    <plurals name="days_in_a_row">
+    <plurals name="days_count">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>

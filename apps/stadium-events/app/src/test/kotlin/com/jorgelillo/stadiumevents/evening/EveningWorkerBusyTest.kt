@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.ListenableWorker
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.jorgelillo.stadiumevents.ClockedApplication
@@ -38,10 +37,6 @@ class EveningWorkerBusyTest {
         TestListenableWorkerBuilder<EveningWorker>(app).build().doWork()
     }
 
-    private fun pending() = WorkManager.getInstance(app)
-        .getWorkInfosForUniqueWork("evening_reminder").get()
-        .filter { it.state == WorkInfo.State.ENQUEUED }
-
     @Test
     fun theEveningBeforeABusyDayRemindsOnceAndTheMorningAfterStaysSilent() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -57,13 +52,13 @@ class EveningWorkerBusyTest {
         )
         assertTrue("Atlético – Viking FK" in reminder.extras.getCharSequence("android.text").toString())
         assertEquals(LocalDate.of(2026, 11, 25), runBlocking { app.repository.state.first().remindedFor })
-        assertEquals(1, pending().size, "the chain goes on after every run")
+        assertEquals(1, app.pending().size, "the chain goes on after every run")
 
         manager.cancelAll()
         runAt(LocalDateTime.of(2026, 11, 24, 19, 5))
         runAt(LocalDateTime.of(2026, 11, 25, 0, 30))
         runAt(LocalDateTime.of(2026, 11, 25, 9, 0))
         assertEquals(0, shadowOf(manager).size(), "a second evening run, the night and the morning after stay silent")
-        assertEquals(1, pending().size)
+        assertEquals(1, app.pending().size)
     }
 }

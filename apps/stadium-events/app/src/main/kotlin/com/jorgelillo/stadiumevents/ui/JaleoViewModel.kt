@@ -61,20 +61,27 @@ class JaleoViewModel(
 ) : ViewModel() {
     private val day = LilloToday(today)
     private val refreshing = MutableStateFlow(false)
-    private val offline = MutableStateFlow(false)
+
+    /** The last download failed with this copy on the phone; null when it worked. */
+    private val failedWith = MutableStateFlow<Failure?>(null)
     private val _widget = MutableStateFlow(widgets.offer())
+
+    private data class Failure(val fetchedAt: Long?)
 
     /** The home-screen widget: offered until one is placed (checked again on every return to the app). */
     val widget: StateFlow<WidgetOffer> = _widget.asStateFlow()
 
-    /** Null until the first read from disk, so the screen doesn't flash the wrong answer. */
-    val state: StateFlow<JaleoUiState?> = combine(repository.state, refreshing, offline, day.date) {
+    /**
+     * Null until the first read from disk, so the screen doesn't flash the wrong answer. Offline only
+     * while the copy is the one the failure saw: a later download (the reminder job's) clears it.
+     */
+    val state: StateFlow<JaleoUiState?> = combine(repository.state, refreshing, failedWith, day.date) {
             app,
             busy,
-            failed,
+            failure,
             date
         ->
-        JaleoUiState.from(app, date, busy, failed)
+        JaleoUiState.from(app, date, busy, offline = failure != null && failure.fetchedAt == app.fetchedAt)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
@@ -94,7 +101,8 @@ class JaleoViewModel(
         refreshing.value = true
         viewModelScope.launch {
             try {
-                offline.value = !repository.refresh(now())
+                val copy = repository.state.first().fetchedAt
+                failedWith.value = if (repository.refresh(now())) null else Failure(copy)
             } finally {
                 refreshing.value = false
             }

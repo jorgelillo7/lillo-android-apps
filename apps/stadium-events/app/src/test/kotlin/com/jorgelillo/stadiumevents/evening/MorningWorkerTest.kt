@@ -4,8 +4,6 @@ import android.Manifest
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.jorgelillo.stadiumevents.ClockedApplication
 import java.time.LocalDate
@@ -49,8 +47,6 @@ class MorningWorkerTest {
         runAt(LocalDateTime.of(2026, 11, 25, 10, 0))
         runAt(LocalDateTime.of(2026, 11, 25, 21, 30))
         assertEquals(0, shadowOf(manager).size(), "once a day, and the 26th is calm")
-        val pending = WorkManager.getInstance(app).getWorkInfosForUniqueWork("evening_reminder").get()
-            .filter { it.state == WorkInfo.State.ENQUEUED }
-        assertEquals(1, pending.size)
+        assertEquals(1, app.pending().size)
     }
 }

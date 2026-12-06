@@ -31,6 +31,9 @@ object Jaleo {
     /** How long before the start the area gets busy: a rule of thumb, not traffic data. */
     const val BUSY_HOURS_BEFORE = 2L
 
+    /** How long after the start an event stops being today's answer on the widget: about a match or a concert. */
+    const val OVER_HOURS_AFTER_START = 3L
+
     /** "2027 UEFA Champions League Final": the year is noise next to a date. */
     private val LEADING_YEAR = Regex("^\\d{4}\\s+")
 
@@ -46,9 +49,18 @@ object Jaleo {
 
     fun tomorrow(events: List<StadiumEvent>, today: LocalDate): Day = on(events, today.plusDays(1))
 
-    /** The widget's one answer: today while today is busy, else tomorrow. */
-    fun headline(events: List<StadiumEvent>, today: LocalDate): Day =
-        on(events, today) as? Day.Busy ?: tomorrow(events, today)
+    /**
+     * The widget's one answer at [now]: today while today is busy, else tomorrow. Today's event drops
+     * out [OVER_HOURS_AFTER_START] hours after its start; one with no start time stays all day.
+     */
+    fun headline(events: List<StadiumEvent>, now: LocalDateTime): Day {
+        val today = now.toLocalDate()
+        val notOver = events.filterNot { today in it.dates && over(it, now) }
+        return on(notOver, today) as? Day.Busy ?: tomorrow(events, today)
+    }
+
+    private fun over(event: StadiumEvent, now: LocalDateTime): Boolean =
+        startTime(event.time)?.let { now >= now.toLocalDate().atTime(it).plusHours(OVER_HOURS_AFTER_START) } ?: false
 
     /** The next run of the reminder job: the first [Slot] strictly after [now]. */
     fun nextSlot(now: LocalDateTime): LocalDateTime = (0L..1L).asSequence()
@@ -93,13 +105,14 @@ object Jaleo {
 
     /**
      * The next busy days after tomorrow, one row per event (its first day after tomorrow), soonest
-     * first. Tomorrow's own event is left out: the answer card already shows it.
+     * first. Tomorrow's own date is left out, as the answer card already shows it: a tour's later
+     * nights stay, and tomorrow's unfixed match is left out whole, since the card names both days.
      */
     fun upcoming(events: List<StadiumEvent>, today: LocalDate, limit: Int = 3): List<UpcomingDay> {
-        val shown = (tomorrow(events, today) as? Day.Busy)?.event?.id
+        val shown = (tomorrow(events, today) as? Day.Busy)?.event
         val after = today.plusDays(1)
         return events
-            .filter { it.id != shown }
+            .filterNot { shown != null && shown.either && it.id == shown.id }
             .mapNotNull { event ->
                 event.dates.firstOrNull { it > after }?.let { UpcomingDay(event, it, event.either) }
             }

@@ -4,10 +4,10 @@
 Metropolitano stadium (and today, on an event day), and what the next busy days are.
 
 - **Source:** `apps/stadium-events/domain/` (`Jaleo`, `Feed`),
-  `apps/stadium-events/app/` (`JaleoViewModel`, the texts)
+  `apps/stadium-events/app/` (`JaleoViewModel`, the texts, `widget/JaleoWidget`)
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
   `apps/stadium-events/app/src/test/` (`JaleoTextsTest`, `JaleoViewModelTest`,
-  `JaleoFlowTest`, `JaleoThemeTest`, `JaleoScreenshotTest`)
+  `JaleoFlowTest`, `JaleoThemeTest`, `JaleoScreenshotTest`, `JaleoScreenTest`, `JaleoWidgetTest`)
 
 ---
 
@@ -40,26 +40,51 @@ stated rather than hidden.
 On a busy day, the screen SHALL show today's answer ("Hoy, domingo 15") above tomorrow's and
 ask "¿Hay jaleo?" instead of "¿Hay jaleo mañana?", and the widget SHALL show today's answer
 ("Hoy") instead of tomorrow's. On a calm day only tomorrow is answered. Today and tomorrow
-SHALL be answered by the same rule (`Jaleo.on`).
+SHALL be answered by the same rule (`Jaleo.on`). On the widget, today's event SHALL give way
+three hours after its start (`OVER_HOURS_AFTER_START`), counted on the date and time so a late
+start stays until the hours are past; an event with no usable start time SHALL stay all day, and
+an event that is over SHALL not hide a later one the same day.
 
-Tapping the morning's "Hoy hay jaleo" reminder used to land on tomorrow's answer.
+Tapping the morning's "Hoy hay jaleo" reminder used to land on tomorrow's answer. A widget that
+still says "Hoy · Partido · 14:00" at 20:00, when the evening's reminder has just announced
+tomorrow's concert, contradicts it.
 
 #### Scenario: the event day
 - **WHEN** the date is an event day **THEN** today's answer is that event, the widget answers today, and tomorrow is answered as usual; **WHEN** today is calm **THEN** only tomorrow is answered and the widget answers tomorrow
 - *Verifies:* `JaleoTest.todayAndTomorrowAreAnsweredByTheSameRule`, `JaleoTest.theWidgetAnswersTodayWhileTodayIsBusyElseTomorrow`, `JaleoViewModelTest.theEventDayAnswersTodayToo`, `JaleoViewModelTest.aCalmTodayIsNotAnswered`,
   `JaleoScreenshotTest.busyToday`, `JaleoScreenshotTest.busyTodayLandscape`
 
+#### Scenario: the widget moves on after today's event
+- **WHEN** a 14:00 match is today and a concert tomorrow **THEN** the widget answers the match until 16:59 and the concert from 17:00; **WHEN** a 21:00 match is today **THEN** it is still today's at 23:59; **WHEN** the start is 22:00 **THEN** it stays until midnight; **WHEN** the start is missing or unreadable **THEN** it stays all day; **WHEN** a 12:00 and a 20:00 event are today **THEN** at 16:00 the 20:00 one is the answer
+- *Verifies:* `JaleoTest.theWidgetMovesOnAboutThreeHoursAfterTodaysStart`, `JaleoTest.aLateStartStaysTodaysAnswerUntilMidnight`,
+  `JaleoTest.anEventWithNoUsableStartTimeStaysTodaysAnswerAllDay`, `JaleoTest.anOverEventDoesNotHideALaterOneTheSameDay`,
+  `JaleoWidgetTest.aBusyTomorrowAndThenTodayUntilAboutThreeHoursAfterTheStart`
+
+### Requirement: The widget says the answer in a few words
+
+Before the first download the widget SHALL say "Abre la app"; after it, "Mañana" or "Hoy" with
+"Día tranquilo", the kind and time ("Partido · 21:00") and the short title, or "Puede haber
+partido" for an unfixed day, on the answer's colour (green, amber or coral).
+
+#### Scenario: the widget's states
+- **WHEN** nothing was downloaded yet, tomorrow is calm, tomorrow is the Viking match, or tomorrow is the unfixed Betis match **THEN** the widget reads "Open the app", "Tomorrow · Quiet day", "Tomorrow · Match · 21:00 · Atlético – Viking FK (Champions)" on coral, and "Tomorrow · Maybe a match" on amber
+- *Verifies:* `JaleoWidgetTest.beforeTheFirstDownloadItAsksToOpenTheApp`, `JaleoWidgetTest.aQuietTomorrowIsCalm`,
+  `JaleoWidgetTest.aBusyTomorrowAndThenTodayUntilAboutThreeHoursAfterTheStart`, `JaleoWidgetTest.anUnfixedMatchIsAMaybe`
+
 ### Requirement: The next busy days are few and skip tomorrow and the past
 
-The list of upcoming days SHALL leave out tomorrow's event and past events, be ordered by
-date, carry the maybe flag, and hold at most three entries by default. Titles SHALL be
+The list of upcoming days SHALL leave out tomorrow's date and past events, be ordered by
+date, carry the maybe flag, and hold at most three entries by default. A tour with a night
+tomorrow SHALL stay listed from its next night; tomorrow's unfixed match SHALL be left out
+whole, as the answer card already names both days. Titles SHALL be
 shortened: "A vs B" becomes "A – B" with "Atlético de Madrid" as "Atlético", and a leading year is dropped.
 
 #### Scenario: the list
 - **WHEN** a concert, a past event, the Betis match and tomorrow's Viking match are listed **THEN** the upcoming are the Betis match (5 December, maybe) and the concert, in that order
 - **WHEN** nine events are listed **THEN** three are returned
 - **WHEN** titles are shortened **THEN** "Atlético de Madrid vs Viking FK" is "Atlético – Viking FK", "España vs Inglaterra" is "España – Inglaterra", "Harry Styles" is unchanged and "2027 UEFA Champions League Final" is "UEFA Champions League Final"
-- *Verifies:* `upcomingSkipsTomorrowsEventAndThePast`, `upcomingIsShort`, `shortTitles`
+- **WHEN** a tour plays 30 and 31 July and 2 August **THEN** on 29 July the list shows 31 July and on 30 July it shows 2 August; **WHEN** tomorrow is an unfixed match **THEN** it is not listed
+- *Verifies:* `upcomingSkipsTomorrowsEventAndThePast`, `upcomingIsShort`, `shortTitles`, `aToursLaterNightsStayListedWhenOneIsTomorrow`
 
 ### Requirement: The texts say what, when and from when
 
@@ -118,9 +143,18 @@ keep the offer, and a widget added by hand SHALL be noticed at the next check, w
 
 The app SHALL show its light look on a phone in light mode and its dark look in dark mode, and
 the look picked in About → Appearance SHALL win over the phone's mode, the answer and list
-colours included. The home-screen widget SHALL follow the phone's mode.
+colours included. The home-screen widget SHALL follow the phone's mode: the answer colours
+with dark text on a light phone, and deep tones of them with light text and an edge in the
+answer colour on a dark one (a widget cannot read the in-app choice). On Android 11 and older, where the
+widget's text colour is fixed when it is drawn, the background SHALL be fixed with it, so text and
+background always match and the look follows the phone at the next update.
 
 #### Scenario: the look
 - **WHEN** the phone is light and nothing is picked **THEN** the light colours show
 - **WHEN** the phone is light and "Dark" is picked **THEN** the dark colours show
-- *Verifies:* `aLightPhoneShowsTheLightLookByDefault`, `theChosenDarkLookWinsOverALightPhone`
+- **WHEN** the widget is busy, on the biggest day or calm **THEN** it shows its light look on a light phone and its dark look on a dark phone
+- **WHEN** the phone runs Android 11 or older **THEN** a dark phone gets the dark background picked in code and a light one the light background; **WHEN** it runs Android 12 or later **THEN** the background is left to the launcher
+- *Verifies:* `aLightPhoneShowsTheLightLookByDefault`, `theChosenDarkLookWinsOverALightPhone`,
+  `JaleoWidgetTest.busyLight`, `JaleoWidgetTest.busyDark`, `JaleoWidgetTest.biggestLight`, `JaleoWidgetTest.biggestDark`,
+  `JaleoWidgetTest.calmLight`, `JaleoWidgetTest.calmDark`, `JaleoWidgetTest.anOldDarkPhoneGetsTheDarkBackgroundFixedWithTheText`,
+  `JaleoWidgetTest.anOldLightPhoneGetsTheLightBackground`, `JaleoWidgetTest.aNewDarkPhoneLeavesTheBackgroundToTheLauncher`

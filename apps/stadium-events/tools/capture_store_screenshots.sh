@@ -40,10 +40,10 @@ for locale in $CAPTURE_LOCALES; do
   else
     capture_open "$locale" 4 keep    # same downloaded events, another language
   fi
-  shot_on 120510002026 "$locale" 01-busy      # tomorrow: Atlético – Betis, LaLiga
+  shot_on 121210002026 "$locale" 01-busy      # tomorrow: Atlético – Valencia, LaLiga, 14:00
   look dark; shot "$locale" 01b-night; look light   # the same answer in the dark look
-  shot_on 120610002026 "$locale" 01c-today     # the match day: today first, then tomorrow
-  shot_on 120810002026 "$locale" 02-calm      # tomorrow: nothing at the stadium
+  shot_on 121310002026 "$locale" 01c-today     # the match day: today first, then tomorrow
+  shot_on 121510002026 "$locale" 02-calm      # tomorrow: nothing at the stadium
   shot_on 010810002027 "$locale" 03-maybe     # Racing: Saturday 9 or Sunday 10, not fixed yet
   shot_on 060410002027 "$locale" 04-final     # tomorrow: the Champions League final
 done

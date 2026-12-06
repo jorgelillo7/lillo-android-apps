@@ -11,6 +11,8 @@
     <string name="answer_calm">NO, día tranquilo</string>
     <string name="calm_line">No hay nada en el estadio</string>
     <string name="calm_reminder">Te avisamos la víspera si lo hay</string>
+    <string name="reminders_off">Los avisos están desactivados: no podemos avisarte la víspera</string>
+    <string name="reminders_turn_on">Activar avisos</string>
     <string name="upcoming_title">Próximos días con jaleo</string>
     <string name="upcoming_none">Aún no hay días con jaleo anunciados</string>
 
@@ -22,7 +24,7 @@
     <string name="or_separator">" o "</string>
     <string name="date_pattern_long">EEEE d \'de\' MMMM</string>
     <string name="day_to_be_fixed">día por confirmar</string>
-    <plurals name="days_in_a_row">
+    <plurals name="days_count">
         <item quantity="one">%1$d día</item>
         <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
