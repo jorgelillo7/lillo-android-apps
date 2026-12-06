@@ -1,0 +1,88 @@
+# Capability: screens
+
+- **Source:** `engine/league-cards/penalties.gd`, `engine/league-cards/view/penalty_view.gd`
+- **Verified by:** `engine/league-cards/tests/test_screens.gd`
+
+---
+
+### Requirement: The Android back gesture steps back one screen
+
+Back SHALL leave the game from the home and step up one screen from any other: the team and
+the tournament's pack lead to the bracket; the bracket, the manager picker, a two-player pack and
+the end of a shootout lead to the home. During a shootout back SHALL pause it under a question instead of throwing it away; back
+again, or "SEGUIR JUGANDO", SHALL close the question and the shootout goes on. Leaving a
+tournament shootout SHALL count as a lost try, so the retry is a different shootout and leaving
+never previews the one to come; leaving a two-player shootout SHALL go home. A kick in flight
+when the player leaves SHALL never land in the next shootout.
+
+#### Scenario: back
+- **WHEN** back is used on the home **THEN** the game closes
+- **WHEN** back is used on the team, the pack, the bracket or the manager picker **THEN** the screen above it shows
+- **WHEN** back is used during a shootout **THEN** it pauses under a question, and back again resumes it
+- **WHEN** the player leaves a tournament shootout **THEN** the bracket shows and the try counts as lost
+- **WHEN** the players leave a two-player shootout, even behind the curtain **THEN** the home shows and the curtain goes
+- **WHEN** the player leaves during or just after a kick **THEN** the next shootout has only its own kicks
+- **WHEN** back is used after the deciding kick **THEN** nothing happens: the end screen follows
+- **WHEN** sudden death runs long **THEN** each side's row of kicks shows the last eight, so it stays on screen
+- *Verifies:* `test_back_on_the_home_leaves_the_game`, `test_back_steps_up_one_screen`,
+  `test_back_in_a_shootout_asks_before_leaving_it`,
+  `test_leaving_a_tournament_shootout_counts_as_a_lost_try`,
+  `test_leaving_a_two_player_shootout_goes_home`, `test_leaving_mid_kick_leaves_nothing_behind`,
+  `test_leaving_after_a_kick_drops_its_pending_turn`,
+  `test_back_after_the_deciding_kick_waits_for_the_end_screen`,
+  `test_a_long_sudden_death_keeps_the_scoreboard_on_screen`
+
+### Requirement: Every screen follows a turn of the phone
+
+A screen SHALL be laid out for the way the phone is held at every moment, not only when it was
+built: a turn SHALL build the screen on show again for the new way round, keeping what the player
+had marked on it.
+
+#### Scenario: turn
+- **WHEN** the phone turns on the home **THEN** it is laid out sideways at once
+- **WHEN** the phone turns on the pack with a card marked **THEN** the pack is laid out again with that card still marked
+- **WHEN** the phone turns on the end of a shootout **THEN** the score stays right: upright the scoreboard keeps the final score, sideways the card carries it and the scoreboard hides under it
+- **WHEN** a card's name is longer than its face **THEN** it wraps between words and shrinks until each word fits, never breaking mid-word
+- **WHEN** a manager's name is drawn **THEN** the title face (card faces, scoreboard, headings, the end card, big buttons) shows it in capitals and the body face (sentences, lists, small buttons) as stored
+- **WHEN** the sound switch is flipped outside the demo **THEN** it is saved for the next launch
+- *Verifies:* `test_a_turn_of_the_phone_lays_the_screen_out_again`,
+  `test_the_end_screen_keeps_the_final_score_and_follows_a_turn`,
+  `test_card_names_shrink_to_fit_instead_of_breaking`,
+  `test_a_name_shows_in_capitals_in_the_title_face_and_as_stored_in_sentences`,
+  `test_the_scoreboard_shows_names_in_capitals`, `test_the_sound_switch_is_kept_between_launches`
+
+### Requirement: The home and the shootout say what will happen
+
+The home SHALL name the manager the player is playing with: during a tournament, the one it
+started with, and a manager changed since SHALL be named as the one for the next tournament. With
+two players, a shooter who picks a card whose trick reads the AI keeper (the pillo, the audio)
+SHALL be told it only works against the machine.
+
+#### Scenario: honest lines
+- **WHEN** the manager is changed during a tournament **THEN** the home says the tournament keeps its manager and the new one plays from the next
+- **WHEN** a second player is keeping and the shooter picks the pillo or the audio **THEN** the shooter is told it only works against the AI
+- *Verifies:* `test_a_manager_changed_during_a_tournament_plays_from_the_next_one`,
+  `test_two_players_are_told_a_trick_only_works_against_the_ai`
+
+### Requirement: Sound and About from the home
+
+The home SHALL carry a sound switch that says which way it is and is kept between launches
+(`LilloAudio`), and an About card (core `LilloAbout`) with the version, the credits of the
+footballers, the animations, the type and the engine, and the privacy policy; back or "Cerrar"
+SHALL go home.
+
+#### Scenario: sound and About
+- **WHEN** the sound switch is pressed **THEN** the sound flips and the home says which way it is
+- **WHEN** About is opened and back is used **THEN** the home shows
+- *Verifies:* `test_the_home_has_a_sound_switch_and_an_about_card`
+
+### Requirement: Two players pass the phone
+
+With two players, the shooter's aim SHALL be hidden behind a curtain that names the keeper; the
+keeper SHALL pick a side only after taking the phone, and the kick SHALL be the one the shooter
+aimed.
+
+#### Scenario: the curtain
+- **WHEN** the shooter lets go of the aim **THEN** a curtain asks to pass the phone to the keeper by name
+- **WHEN** the keeper takes the phone and picks a side **THEN** the hidden shot is taken against it
+- *Verifies:* `test_two_players_pass_the_phone_behind_a_curtain`

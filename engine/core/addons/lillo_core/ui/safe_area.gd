@@ -8,7 +8,13 @@ const MINIMUM := 16
 ## Sets `root`'s margins now and whenever the window changes size or turns.
 static func attach(root: MarginContainer) -> void:
 	fit(root)
-	root.get_viewport().size_changed.connect(fit.bind(root))
+	var viewport := root.get_viewport()
+	var refit := func() -> void: fit(root)
+	viewport.size_changed.connect(refit)
+	# A root that leaves the tree stops listening, so a freed one is never refitted.
+	root.tree_exiting.connect(func() -> void:
+		if viewport.size_changed.is_connected(refit):
+			viewport.size_changed.disconnect(refit), CONNECT_ONE_SHOT)
 
 
 static func fit(root: MarginContainer) -> void:

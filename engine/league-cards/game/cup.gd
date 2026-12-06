@@ -26,6 +26,48 @@ const BOOST_MAX_LEVEL := 5
 const RIVAL_STRENGTH := [[0, 1], [1, 1], [1, 2]]
 
 
+## What penalties.gd keeps between launches, {seat, run, cups}, from its saved JSON (`saved`) and
+## the 2.x card game's ("progress", `old`), whose seat carries over when none is saved. Anything
+## unreadable falls back to a fresh start.
+static func restore_save(saved: String, old: String) -> Dictionary:
+	var p := {"seat": "", "run": null, "cups": 0}
+	var data: Variant = _json(saved)
+	if data is Dictionary:
+		p.merge(data, true)
+	if not (p.seat is String) or p.seat == "":
+		p.seat = ""
+		var previous: Variant = _json(old)
+		if previous is Dictionary and P.SEATS.has(previous.get("identity", "")):
+			p.seat = previous.identity
+	p.run = restore(p.run)
+	# A shootout still on when the app closed counts as lost: the retry is another shootout.
+	p.left_midway = p.get("left_midway", false) == true
+	if p.run != null and p.run.playing:
+		lose(p.run)
+		p.left_midway = true
+	p.cups = int(p.cups) if (p.cups is float or p.cups is int) else 0
+	return p
+
+
+## `text` parsed, or null when it is not JSON (quietly: a broken save is not an error to log).
+static func _json(text: String) -> Variant:
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
+## A run read back from JSON, or null when it is not one. JSON hands numbers back as floats; the
+## run's draws hash them, so they turn back into ints, or the next pack would change.
+static func restore(run: Variant) -> Variant:
+	if not (run is Dictionary) or not run.has("alive") or not (run.get("cards") is Dictionary):
+		return null
+	for key in ["seed", "round", "tries"]:
+		run[key] = int(run.get(key, 0))
+	run.playing = run.get("playing", false) == true
+	for id in run.cards:
+		run.cards[id] = int(run.cards[id])
+	return run
+
+
 ## A new run for `seat`: the bracket shuffled from `seed_`, the youth team plus the manager's own
 ## legend card.
 static func start(seat: String, seed_: int) -> Dictionary:
@@ -42,7 +84,7 @@ static func start(seat: String, seed_: int) -> Dictionary:
 		field[i] = field[j]
 		field[j] = t
 	return {"seat": seat, "seed": seed_, "alive": field, "round": 0, "cards": team(seat),
-		"offer": [], "picked": false, "tries": 0, "done": false}
+		"offer": [], "picked": false, "tries": 0, "done": false, "playing": false}
 
 
 ## The cards a manager's side starts with: five youth shooters, the youth keeper, its legend.
@@ -61,8 +103,8 @@ static func rival(run: Dictionary) -> String:
 	return run.alive[at ^ 1]
 
 
-## This round's pack: three different options, each a card id or a boost, the same however often
-## it is asked for. Stored in the run once drawn.
+## This round's pack: three different options, each a card id or a boost, never a card the team
+## already has at Cards.MAX_LEVEL or above, the same however often it is asked for. Stored in the run once drawn.
 static func offer(run: Dictionary) -> Array:
 	if not run.offer.is_empty():
 		return run.offer
@@ -84,9 +126,12 @@ static func offer(run: Dictionary) -> Array:
 				if roll <= 0:
 					rarity = r
 					break
-			# The youth cards every team starts with are never offered.
+			# The youth cards every team starts with are never offered, nor a card the team already
+			# has at the top level: keeping it would do nothing.
 			var pool := Cards.of_rarity(rarity).filter(func(card: Dictionary) -> bool:
-				return not Cards.STARTERS.has(card.id))
+				return not Cards.STARTERS.has(card.id) and int(run.cards.get(card.id, 0)) < Cards.MAX_LEVEL)
+			if pool.is_empty():
+				continue
 			option = pool[rng.randi_range(0, pool.size() - 1)].id
 		if not out.has(option):
 			out.append(option)
@@ -138,6 +183,7 @@ static func win(run: Dictionary) -> bool:
 			next.append(run.seat)
 		else:
 			next.append(a if rng.randi_range(0, 1) == 0 else b)
+	run.playing = false
 	run.alive = next
 	run.round += 1
 	run.offer = []
@@ -149,6 +195,7 @@ static func win(run: Dictionary) -> bool:
 
 ## The player lost this round's match: it can be played again with the same team.
 static func lose(run: Dictionary) -> void:
+	run.playing = false
 	run.tries += 1
 
 

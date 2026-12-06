@@ -7,7 +7,7 @@ const WHY := {
 	"todo_o_nada": "Todo o nada… y fue nada: a las nubes",
 	"gafe_bien": "¡El portero tropieza solo! Cosas del gafe",
 	"gafe_mal": "Resbala en el punto de penalti. Gafe de manual",
-	"reglamento": "excelLucen saca el reglamento: se repite",
+	"reglamento": "ExcelLucen saca el reglamento: se repite",
 }
 
 const RARITY_NAME := {"comun": "CANTERA", "plata": "PLATA", "oro": "ORO", "leyenda": "LEYENDA"}
@@ -21,6 +21,20 @@ const TRICKS_SHORT := {
 	"chanchullo": "Chanchullo", "clarisimo": "Lo ve clarísimo",
 }
 
+## The About card's credits (LilloAbout).
+const LEFT_MIDWAY := "La tanda que dejaste a medias cuenta como derrota: la repites con otra tanda."
+
+const CREDITS := [
+	{"what": "Futbolistas", "who": "Animated Characters de Kenney", "licence": "CC0", "link": "kenney.nl"},
+	{"what": "Animaciones", "who": "Universal Animation Library de Quaternius", "licence": "CC0", "link": "quaternius.com"},
+	{"what": "Letras", "who": "Luckiest Guy (Astigmatic) y Fredoka", "licence": "Apache 2.0 y OFL", "link": "fonts.google.com"},
+	{"what": "Motor", "who": "Godot Engine", "licence": "Licencia MIT", "link": "godotengine.org"},
+]
+
+## Tricks that read the AI keeper: with two players they do nothing, and the shooter is told so.
+const AGAINST_THE_AI := ["pillo", "audio"]
+const AGAINST_THE_AI_NOTE := "«%s» solo funciona contra la máquina"
+
 const SHOOT_HELP := "Arrastra el dedo a la portería y suelta para chutar"
 const KEEP_HELP := "Toca izquierda, centro o derecha para tirarte"
 const PICK_HELP := "Elige quién tira"
@@ -30,11 +44,11 @@ const PICK_HELP := "Elige quién tira"
 const HABIT_TIP := {
 	"manu": "ManuPodcast se queda mucho en el centro: está escuchando un audio de 9:47",
 	"fabio": "LlorosFabio se tira casi siempre a la derecha, y chuta a la izquierda",
-	"lucen": "excelLucen nunca se queda quieto: se tira a un lado sí o sí",
-	"pablo": "pabloChanchus chuta casi siempre a la derecha. Al límite de lo legal",
-	"ruben": "rubenTodoONada se tira siempre, y a veces la pica por el centro",
-	"javi": "Nostrajavi lo ve clarísimo: se tira a la izquierda. Casi siempre",
-	"gafe": "lillogafe: ni él sabe adónde va. Que no te mire",
+	"lucen": "ExcelLucen nunca se queda quieto: se tira a un lado sí o sí",
+	"pablo": "PabloChanchus chuta casi siempre a la derecha. Al límite de lo legal",
+	"ruben": "RubenTodoONada se tira siempre, y a veces la pica por el centro",
+	"javi": "NostraJavi lo ve clarísimo: se tira a la izquierda. Casi siempre",
+	"gafe": "LilloGafe: ni él sabe adónde va. Que no te mire",
 	"guest": "El Invitado va donde puede",
 }
 
@@ -50,21 +64,12 @@ const AFTER := {
 		"Te la ha colado por donde no mirabas"],
 }
 
-const WIN_LINES := ["Ganas la tanda. Hoy llora otro", "Victoria. El rival ya está buscando excusas en el grupo",
-	"Tanda ganada. Lloriquín toma nota para la crónica"]
 const LOSE_LINES := ["Tanda perdida. Ve sacando los pañuelos", "Derrota. Mañana dirás que el césped estaba alto",
 	"Pierdes. Ya tienes excusa: la culpa es del árbitro"]
 
 
 static func pick(lines: Array, salt: int) -> String:
 	return lines[absi(salt) % lines.size()]
-
-
-## The message for the group with today's code.
-static func share(seat_name: String, rival_name: String, scored: int, conceded: int, code: String) -> String:
-	var verdict := "gané" if scored > conceded else "perdí"
-	return "⚽ Tanda del día: %s %d-%d %s (%s). ¿Quién llora esta semana?\n%s" % [seat_name, scored,
-		conceded, rival_name, verdict, code]
 
 
 ## Training in a tournament pack.

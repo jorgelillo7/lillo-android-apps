@@ -9,7 +9,6 @@ extends RefCounted
 const Cards := preload("res://game/pen_cards.gd")
 
 const ROUNDS := 5
-const SUDDEN_MAX := 10
 const LEFT := -1
 const CENTRE := 0
 const RIGHT := 1
@@ -76,7 +75,8 @@ func kicks_taken(side: int) -> int:
 	return kicks.filter(func(k: Dictionary) -> bool: return k.side == side and k.result != "retake").size()
 
 
-## Over when one side cannot be caught in the first five, or after an even sudden-death pair.
+## Over when one side cannot be caught in the first five, or after a sudden-death pair one side
+## won: sudden death has no limit, so every shootout has a winner.
 func over() -> bool:
 	var a := kicks_taken(0)
 	var b := kicks_taken(1)
@@ -87,10 +87,10 @@ func over() -> bool:
 			return false
 	if a != b:
 		return false
-	return goals[0] != goals[1] or a >= ROUNDS + SUDDEN_MAX
+	return goals[0] != goals[1]
 
 
-## 0 when the player won, 1 when the rival did, -1 while it lasts or after a draw at the limit.
+## 0 when the player won, 1 when the rival did, -1 while it lasts.
 func winner() -> int:
 	if not over() or goals[0] == goals[1]:
 		return -1
@@ -280,12 +280,3 @@ func _result(at: Vector2, dive: int, pot: int, trick: String, k: Dictionary, k_l
 				reach += 0.2
 	return "save" if at.y <= reach else "goal"
 
-
-## The score as the shootout's summary for a code: one letter per counted kick, in order
-## (g goal, s save, p post, m miss).
-func summary() -> String:
-	var out := ""
-	for k in kicks:
-		if k.result != "retake":
-			out += (k.result as String).substr(0, 1)
-	return out

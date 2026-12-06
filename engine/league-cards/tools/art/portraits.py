@@ -30,23 +30,9 @@ SIZE = (360, 480)
 AVATAR_SIZE = (256, 256)
 ART = ROOT / "engine/league-cards/assets/art"
 ART_SIZE = (640, 640)
-# Bigger pieces: the title screen's key art, the type badges and the app icon's art.
-BADGE = (
-    "A single game UI badge icon for a mobile football card game, in the polished cartoon style of top "
-    "casual mobile game ads: chunky, thick dark outline, bold flat colours with soft cel shading and a "
-    "glossy highlight, readable at a tiny size. Centered, filling the frame, no text, no background. "
-)
+# The app icon's art, bigger.
 SCENES = {
-    "badge-def": BADGE + "A sturdy blue (#2f6fdb) heater shield with a gold rim and, in its middle, a round soccer ball (white with black pentagons, not an American football).",
-    "badge-fwd": BADGE + "An orange (#f2a516) football boot kicking, trailing bright flames, with a small white football.",
-    "badge-wng": BADGE + "A green (#1f9e6e) football boot with two small white wings on its heel, motion streaks behind it.",
-    "badge-gk": BADGE + "A big pink (#f06aa8) goalkeeper glove, palm out, with a white cuff and a gold star on the palm.",
-    "trophy": BADGE + "A big shiny golden football trophy cup with two large handles on a dark wooden plinth with a gold plate, sparkles around it, triumphant.",
-    "heart": BADGE + "A plump glossy red heart, a life in the game.",
-    "heart-lost": BADGE + "A cracked, broken heart in dull dark grey-purple, with a small sad crack down the middle, a life lost in the game.",
-    "coin": BADGE + "A thick shiny gold coin seen slightly from the side, with a big embossed letter M on its face.",
     "icon": "App icon art for a mobile football card game called El Gran Llorón, in the polished cartoon style of top casual mobile game ads: thick dark outlines, bold flat colours, soft cel shading, glossy highlights. A tight close-up of a chibi footballer's big head with a blue headband, bawling with two fountains of cartoon tears, hugging the top of a shiny golden trophy cup that also sheds one big blue tear. Match the drawing style of the reference character exactly. The face and the cup fill the frame, readable at a tiny size. No text, no background.",
-    "keyart": "Key art for the title screen of a mobile football card game called El Gran Llorón (the big cry-baby), in the polished cartoon style of top casual mobile game ads: thick dark outlines, bold flat colours with soft cel shading and glossy highlights. A chibi footballer in a white kit hugging an oversized shiny golden trophy cup with two big handles, comically bawling with fountains of cartoon tears, while the cup itself also sheds one big glossy blue tear; gold confetti and a few small footballs flying around him. Match the drawing style of the reference character exactly. Centered, full figure, no text, no background scenery.",
 }
 AVATAR_STYLE = (
     "A round-friendly head-and-shoulders avatar for a mobile game's player badge, in the polished "
@@ -61,11 +47,11 @@ AVATAR_STYLE = (
 MANAGERS = {
     "manu": "ManuPodcast, a podcaster: big headphones round his neck, a studio microphone in front of him, mid-sentence with a raised finger, a farmer's straw hat (he farms stars).",
     "fabio": "LlorosFabio, a man who always ends up crying: comic big tears welling up but a hopeful smile, holding binoculars (he hunts the leader's stars), a red scarf.",
-    "lucen": "excelLucen, a spreadsheet wizard: rectangular glasses, a sly calculating smile, a pencil behind his ear. Beside his face he holds up exactly one small laptop, turned towards the viewer so its open screen faces us, glowing bright white with a colourful spreadsheet (yellow and blue cells, a red bar chart). No other laptop or screen anywhere.",
-    "pablo": "pabloChanchus, a laid-back wheeler-dealer: sunglasses on his forehead, a little pink piggy-bank badge on his jacket, a patient knowing grin.",
-    "ruben": "rubenTodoONada, an all-or-nothing gambler: sweating, gritted grin, a stopwatch in his hand at the last second, a poker chip behind his ear.",
-    "javi": "Nostrajavi, a fortune teller: a purple robe with stars, a glowing crystal ball in his hands, mysterious raised eyebrow, a tiny pointed hat.",
-    "gafe": "lillogafe, a jinx: a little rain cloud with a lightning bolt over his head, a black cat on his shoulder, holding a small paper lantern, awkward smile.",
+    "lucen": "ExcelLucen, a spreadsheet wizard: rectangular glasses, a sly calculating smile, a pencil behind his ear. Beside his face he holds up exactly one small laptop, turned towards the viewer so its open screen faces us, glowing bright white with a colourful spreadsheet (yellow and blue cells, a red bar chart). No other laptop or screen anywhere.",
+    "pablo": "PabloChanchus, a laid-back wheeler-dealer: sunglasses on his forehead, a little pink piggy-bank badge on his jacket, a patient knowing grin.",
+    "ruben": "RubenTodoONada, an all-or-nothing gambler: sweating, gritted grin, a stopwatch in his hand at the last second, a poker chip behind his ear.",
+    "javi": "NostraJavi, a fortune teller: a purple robe with stars, a glowing crystal ball in his hands, mysterious raised eyebrow, a tiny pointed hat.",
+    "gafe": "LilloGafe, a jinx: a little rain cloud with a lightning bolt over his head, a black cat on his shoulder, holding a small paper lantern, awkward smile.",
     "guest": "El Invitado, the guest who sits on the sofa: comfy hoodie, a bowl of popcorn, a cushion under his arm, curious friendly face.",
     "reporter": "the league's reporter: a press badge on a lanyard, a big microphone held up, a notebook and pen behind his ear, an excited scoop face.",
 }
@@ -100,7 +86,7 @@ CHARACTERS = {
 }
 ANCHOR = "def"
 # Green subjects are drawn on magenta, so keying the background out leaves them whole.
-MAGENTA_KEY = {"badge-wng", "wng", "la-flecha", "el-cohete", "la-gacela"}
+MAGENTA_KEY = {"wng", "la-flecha", "el-cohete", "la-gacela"}
 
 
 def draw(card: str, raw: Path) -> None:
@@ -126,7 +112,7 @@ def draw(card: str, raw: Path) -> None:
     box = image.getchannel("A").getbbox()
     if box:
         image = image.crop(box)
-    image.thumbnail((128, 128) if card.startswith("badge-") or card in ("heart", "heart-lost", "coin") else ART_SIZE if scene else AVATAR_SIZE if avatar else SIZE, Image.Resampling.LANCZOS)
+    image.thumbnail(ART_SIZE if scene else AVATAR_SIZE if avatar else SIZE, Image.Resampling.LANCZOS)
     folder = ART if scene else AVATARS if avatar else CARDS
     folder.mkdir(parents=True, exist_ok=True)
     image.save(folder / f"{card}.png", optimize=True)

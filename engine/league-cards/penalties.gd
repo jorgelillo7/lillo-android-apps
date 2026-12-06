@@ -3,7 +3,7 @@ extends Control
 ## knockout, a pack before each match to keep one card, retry a lost match with the same team) and
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
-## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|duo|curtain, --seed=N,
+## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|sudden|duo|curtain|about, --seed=N,
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
 const Shootout := preload("res://game/shootout.gd")
@@ -21,11 +21,13 @@ const KEEP_WAIT := 1.3
 const RARITY_COLOUR := {"comun": Color("8d8aa3"), "plata": Color("c9d3dd"), "oro": Color("ffc83d"), "leyenda": Color("b46cff")}
 const BOOST_COLOUR := Color("5fd86b")
 const CONFETTI: Array[Color] = [Color("ffc83d"), Color("ff7a3d"), Color.WHITE]
-const SKIN_LIKE_KITS := ["manu"]
 const CUP := "cup"
 ## The stats the chart compares: key, name, icon in assets/ui/stat-<icon>.png.
 const STATS := [["pot", "POTENCIA", "potencia"], ["pun", "PUNTERÍA", "punteria"], ["alc", "ALCANCE", "alcance"], ["ref", "REFLEJOS", "reflejos"]]
 const DUO := "duo"
+## The most kicks a side's row of dots shows.
+const DOTS := 8
+const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/league-cards/"
 
 ## What is kept between launches: the seat, the tournament in progress (or null) and the cups won.
 var p := {"seat": "", "run": null, "cups": 0}
@@ -51,29 +53,31 @@ var _hand: HBoxContainer
 var _help: Label
 var _last_kick := {}
 var _pack_buttons: Array = []
+## The Android back gesture: closes the leave-the-shootout question, asks it during a shootout,
+## otherwise steps up from the screen on show; the home quits.
+var back := LilloBack.new()
+## The screen on show, by name; `_redraw` builds it again when the phone turns, `_up` is where back
+## goes from it.
+var screen := ""
+var _redraw := Callable()
+var _up := Callable()
+var _screen_id := 0
+var _redrawing := false
+var _was_wide := false
+## The "leave the shootout?" question while it is open; the game is paused under it.
+var _asking: Control
+## The settled end of the tournament shootout just decided, until its end screen shows.
+var _settled := {}
+## Why the last try was spent, shown on the home and bracket until the next shootout.
+var _notice := ""
 
 
 func _ready() -> void:
 	if LilloCapture.rehost(self):
 		return
 	theme = LilloTheme.build(UI.BODY_FONT, Palette.BRAND, Palette.INK)
-	var saved: Variant = JSON.parse_string(str(LilloSettings.read(SAVE_KEY, "{}")))
-	if saved is Dictionary:
-		p.merge(saved, true)
-	if p.seat == "":
-		# The seat chosen in the 2.x card game carries over.
-		var old: Variant = JSON.parse_string(str(LilloSettings.read("progress", "{}")))
-		if old is Dictionary and P.SEATS.has(old.get("identity", "")):
-			p.seat = old.identity
-	if not (p.run is Dictionary) or not p.run.has("alive"):
-		p.run = null
-	else:
-		# JSON hands numbers back as floats: the run's draws hash them, so they must be ints again.
-		for key in ["seed", "round", "tries"]:
-			p.run[key] = int(p.run[key])
-		for id in p.run.cards:
-			p.run.cards[id] = int(p.run.cards[id])
-	var screen := ""
+	p = Cup.restore_save(str(LilloSettings.read(SAVE_KEY, "{}")), str(LilloSettings.read("progress", "{}")))
+	var start := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--demo":
 			demo = true
@@ -82,7 +86,7 @@ func _ready() -> void:
 		elif arg.begins_with("--seed="):
 			forced_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--screen="):
-			screen = arg.get_slice("=", 1)
+			start = arg.get_slice("=", 1)
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
 	AudioServer.set_bus_volume_db(0, -6.0)
@@ -99,28 +103,52 @@ func _ready() -> void:
 	hud = Control.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe.add_child(hud)
-	add_child(LilloCapture.new())
-	resized.connect(_layout_hand)
-	if p.seat == "" and screen != "":
+	var capture := LilloCapture.new()
+	# Screenshots of the leave question, which pauses the game.
+	capture.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(capture)
+	resized.connect(_on_resized)
+	_was_wide = _wide()
+	# A decided shootout is a moment from its end screen: back waits for it.
+	back.when(func() -> bool: return _asking != null, _keep_playing) \
+		.when(func() -> bool: return s != null and s.over(), func() -> void: pass) \
+		.when(func() -> bool: return s != null, _ask_to_leave) \
+		.when(func() -> bool: return _up.is_valid(), func() -> void: _up.call())
+	if p.seat == "" and start != "":
 		p.seat = "ruben"
-	match screen:
+	match start:
 		"who":
 			_pick_seat("¿QUIÉN ERES?", "", func(seat: String) -> void: _home())
-		"bracket", "pack", "pick", "shoot":
+		"bracket", "pack", "pick", "shoot", "leave", "end", "sudden":
 			_new_cup()
-			if screen == "pack" or screen == "pick":
+			if start == "pack" or start == "pick":
 				_pack()
-				if screen == "pick":
+				if start == "pick":
 					get_tree().create_timer(1.4).timeout.connect(func() -> void: _pack_buttons[0].pressed.emit())
-			elif screen == "shoot":
+			elif start == "shoot" or start == "leave":
 				Cup.take(p.run, Cup.offer(p.run)[0])
 				_cup_match()
+				if start == "leave":
+					get_tree().create_timer(0.3).timeout.connect(_ask_to_leave)
+			elif start == "end" or start == "sudden":
+				_cup_match()
+				var rounds := 4 if start == "end" else 14
+				for i in rounds:
+					s.kicks.append({"side": 0, "result": "goal" if i < 1 or start == "sudden" else "miss"})
+					s.kicks.append({"side": 1, "result": "goal"})
+				s.goals = [1, 4] if start == "end" else [14, 14]
+				if start == "end":
+					_next()
+				else:
+					_scoreboard()
 			else:
 				_bracket()
 		"duo", "curtain":
 			_duo_begin("manu", "fabio")
-			if screen == "curtain":
+			if start == "curtain":
 				_curtain(Vector2(0.6, 0.4))
+		"about":
+			_about()
 		_:
 			_home()
 
@@ -130,6 +158,34 @@ func _sounds() -> Dictionary:
 	for name in ["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"]:
 		effects[name] = load("res://assets/sounds/%s.wav" % name)
 	return effects
+
+
+func _notification(what: int) -> void:
+	back.handle(what)
+
+
+## Starts screen `name`: `redraw` builds it again after a turn of the phone, `up` is where back
+## goes from it (none for the home, which quits).
+func _screen(name: String, redraw: Callable, up: Callable) -> void:
+	screen = name
+	_redraw = redraw
+	_up = up
+	if not _redrawing:
+		_screen_id += 1
+
+
+## Each screen is laid out for the way the phone is held: a turn builds the one on show again. The
+## shootout follows the turn by itself (the hand here, the camera in the view).
+func _on_resized() -> void:
+	_layout_hand()
+	var wide := _wide()
+	if wide == _was_wide:
+		return
+	_was_wide = wide
+	if s == null and _redraw.is_valid():
+		_redrawing = true
+		_redraw.call()
+		_redrawing = false
 
 
 func _save() -> void:
@@ -145,11 +201,8 @@ func _clear() -> void:
 	_help = null
 
 
-## A manager's shirt on the pitch: the home kit, or the away one where the home colour reads as
-## bare skin on the footballer model.
 func _kit(seat: String) -> Color:
-	var kit: Dictionary = Palette.KITS.get(seat, Palette.KITS["guest"])
-	return kit["away"] if SKIN_LIKE_KITS.has(seat) else kit["home"]
+	return Palette.shirt(seat)
 
 
 func _seed() -> int:
@@ -157,14 +210,14 @@ func _seed() -> int:
 
 
 func _wide() -> bool:
-	var screen := get_viewport_rect().size
-	return screen.x > screen.y
+	return size.x > size.y
 
 
 # --- Home and seats ---------------------------------------------------------------------------
 
 func _home() -> void:
 	_clear()
+	_screen("home", _home, Callable())
 	s = null
 	mode = CUP
 	view.set_players(_kit(p.seat if p.seat != "" else "guest"), _kit("guest"))
@@ -180,7 +233,9 @@ func _home() -> void:
 	page.alignment = BoxContainer.ALIGNMENT_CENTER
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(page)
-	page.add_child(_title_block(560.0 if wide else 640.0, 150.0 if wide else 230.0))
+	# Sideways the title and the buttons share the width, up to 560 each (a tablet is short of 1200).
+	var half := minf(560.0, (size.x - 90.0) / 2.0)
+	page.add_child(_title_block(half if wide else 640.0, 150.0 if wide else 230.0))
 	if not wide:
 		var gap := Control.new()
 		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -190,7 +245,7 @@ func _home() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	if wide:
-		buttons.custom_minimum_size = Vector2(560, 0)
+		buttons.custom_minimum_size = Vector2(half, 0)
 	page.add_child(buttons)
 	# The two modes look exactly alike: same colour, size and face; only the words differ.
 	var cup_text := "CONTINUAR TORNEO" if p.run != null else "TORNEO"
@@ -203,13 +258,75 @@ func _home() -> void:
 		buttons.add_child(_pair(["Nuevo torneo", _cup_begin], change))
 	else:
 		buttons.add_child(_pair(change))
-	var status := ""
-	if p.seat != "":
-		status = "Juegas con %s" % P.manager_name(p.seat)
-	if int(p.cups) > 0:
-		status += "  ·  🏆 × %d" % p.cups
+	_notice_label(buttons)
+	var status := _status()
 	if status != "":
 		buttons.add_child(UI.label(status, false, UI.TEXT_S, Color.WHITE))
+	buttons.add_child(_pair([_sound_text(), _toggle_sound], ["Acerca de", _about]))
+
+
+## Says once that a shootout left by closing the app counted as lost, on the home and the
+## bracket until the next shootout starts.
+func _notice_label(parent: Control) -> void:
+	if p.get("left_midway", false):
+		p.left_midway = false
+		_notice = T.LEFT_MIDWAY
+		_save()
+	if _notice != "":
+		var panel := PanelContainer.new()
+		panel.name = "Notice"
+		panel.add_theme_stylebox_override("panel", LilloSkin.box("panel", UI.PANEL))
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(UI.label(_notice, false, UI.TEXT_S, Palette.GOLD))
+		parent.add_child(panel)
+
+
+func _sound_text() -> String:
+	return "Sonido: sí" if audio.sound_on else "Sonido: no"
+
+
+## Flips the sound; kept between launches except in demo, which saves nothing.
+func _toggle_sound() -> void:
+	if demo:
+		audio.sound_on = not audio.sound_on
+	else:
+		audio.set_sound(not audio.sound_on)
+	_home()
+
+
+## The version, the credits and the privacy policy (core LilloAbout); back or Cerrar goes home.
+func _about() -> void:
+	_clear()
+	_screen("about", _about, _home)
+	# The stadium stays behind, dimmed, so the crowd never runs through the credits.
+	var dim := ColorRect.new()
+	dim.color = Color(Palette.INK, 0.8)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.offset_top = -200
+	dim.offset_bottom = 200
+	dim.offset_left = -200
+	dim.offset_right = 200
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(dim)
+	var about := LilloAbout.new("El Gran Llorón", "Versión %s" % ProjectSettings.get_setting("application/config/version", ""),
+		T.CREDITS, "Sin anuncios, sin compras y sin datos que salgan del móvil.", "Cerrar",
+		Palette.INK, Palette.GOLD, UI.BODY_BOLD, "", ["Política de privacidad", PRIVACY_POLICY])
+	about.closed.connect(_home)
+	hud.add_child(about)
+
+
+## The home's line: who the player is, and the cups won. A tournament under way keeps the manager
+## it started with; a manager changed since plays from the next one.
+func _status() -> String:
+	var status := ""
+	var playing: String = p.run.seat if p.run != null else p.seat
+	if playing != "":
+		status = "Juegas con %s" % P.manager_name(playing)
+	if p.run != null and p.seat != "" and p.seat != playing:
+		status += "\nDesde el próximo torneo, %s" % P.manager_name(p.seat)
+	if int(p.cups) > 0:
+		status += "  ·  🏆 × %d" % p.cups
+	return status
 
 
 ## The crying ball over the title banner: "EL GRAN LLORÓN" on the ribbon, "PENALTIS" on its plate.
@@ -259,6 +376,7 @@ func _pair(first: Array, second: Array = []) -> HBoxContainer:
 ## becomes the player's own when `remember`.
 func _pick_seat(heading: String, exclude: String, then: Callable, remember := true) -> void:
 	_clear()
+	_screen("who", _pick_seat.bind(heading, exclude, then, remember), _home)
 	view.set_players(_kit("guest"), _kit("guest"))
 	var column := UI.card(hud, 40 if _wide() else 120)
 	column.add_child(UI.ribbon(heading, Palette.BRAND))
@@ -311,6 +429,7 @@ func _new_cup() -> void:
 ## The bracket of the current round, the player's match lit, and what comes next.
 func _bracket() -> void:
 	_clear()
+	_screen("bracket", _bracket, _home)
 	mode = CUP
 	var run: Dictionary = p.run
 	var rival := Cup.rival(run)
@@ -330,6 +449,7 @@ func _bracket() -> void:
 	column.add_child(UI.label(T.HABIT_TIP.get(rival, ""), false, UI.TEXT_S, Palette.REPORTER))
 	if not _wide():
 		_stat_chart(column, P.side_stats(run), Cup.rival_stats(run), run.seat, rival, {})
+	_notice_label(column)
 	if int(run.tries) > 0:
 		column.add_child(UI.label("Intento %d" % (int(run.tries) + 1), false, UI.TEXT_S, Palette.MUTED))
 	if not run.picked:
@@ -364,6 +484,7 @@ func _match_row(a: String, b: String, mine: bool) -> Control:
 ## The player's team in the tournament: five shooters and a keeper, as cards.
 func _team() -> void:
 	_clear()
+	_screen("team", _team, _bracket)
 	var run: Dictionary = p.run
 	var column := UI.card(hud, 30 if _wide() else 90)
 	column.add_child(UI.ribbon("MI EQUIPO", Palette.GOLD.darkened(0.1)))
@@ -381,14 +502,21 @@ func _team() -> void:
 func _pack() -> void:
 	var run: Dictionary = p.run
 	_offer(run, "SOBRE: QUÉDATE UNA", Cup.rival_stats(run), Cup.rival(run),
-		func(_r: String) -> void: _bracket())
+		func(_r: String) -> void: _bracket(), _bracket)
 
 
 ## Shows `run`'s pack as three cards. Tapping one marks it and shows what it does to the team next
 ## to the rival (`rival` stats of `rival_seat`); confirming keeps it and runs `then` with what
-## happened.
-func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: String, then: Callable) -> void:
+## happened. Back goes to `up`; `marked` is the option marked before the phone turned.
+func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: String, then: Callable,
+		up: Callable, marked := "") -> void:
 	_clear()
+	var picked := {"option": ""}
+	_screen("pack", func() -> void:
+		# Once kept, the pack is on its way out: drawn again it would deal from the changed team.
+		if not run.picked:
+			_offer(run, heading, rival, rival_seat, then, up, picked.option), up)
+	var shown := _screen_id
 	var wide := _wide()
 	var column := UI.card(hud, 20 if wide else 90)
 	column.add_child(UI.ribbon(heading, Palette.BRAND))
@@ -411,9 +539,22 @@ func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: Str
 	var mine := P.side_stats(run)
 	_stat_chart(chart, mine, rival, run.seat, rival_seat, {})
 	var options := Cup.offer(run)
-	var picked := {"option": ""}
 	var buttons := []
 	_pack_buttons = buttons
+	var mark := func(i: int) -> void:
+		if run.picked:
+			return
+		picked.option = options[i]
+		for k in buttons.size():
+			var other: Button = buttons[k]
+			other.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.45)
+			# Tweened, so the lift outlasts the row laying its cards out.
+			other.create_tween().tween_property(other, "position:y", -14.0 if k == i else 0.0, 0.08)
+		for c in chart.get_children():
+			c.queue_free()
+		_stat_chart(chart, mine, rival, run.seat, rival_seat, Cup.stats_with(run, options[i]))
+		keep.disabled = false
+		keep.text = "ME QUEDO ESTA"
 	for i in options.size():
 		var option: String = options[i]
 		var face := _option_face(run, option, 150.0 if wide else 180.0)
@@ -426,24 +567,17 @@ func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: Str
 			child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.modulate.a = 0.0
 		buttons.append(b)
-		b.pressed.connect(func() -> void:
-			if run.picked:
-				return
-			picked.option = option
-			for k in buttons.size():
-				var other: Button = buttons[k]
-				other.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.45)
-				other.position.y = -14 if k == i else 0
-			for c in chart.get_children():
-				c.queue_free()
-			_stat_chart(chart, mine, rival, run.seat, rival_seat, Cup.stats_with(run, option))
-			keep.disabled = false
-			keep.text = "ME QUEDO ESTA")
+		b.pressed.connect(mark.bind(i))
 		row.add_child(b)
-		var tw := create_tween()
+		if marked != "":
+			b.modulate.a = 1.0
+			continue
+		var tw := b.create_tween()
 		tw.tween_interval(0.25 + i * 0.35)
 		tw.tween_callback(func() -> void: audio.play("buy", 1.0 + i * 0.1))
 		tw.tween_property(b, "modulate:a", 1.0, 0.25)
+	if options.has(marked):
+		mark.call(options.find(marked))
 	keep.pressed.connect(func() -> void:
 		if run.picked or picked.option == "":
 			return
@@ -451,7 +585,9 @@ func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: Str
 		audio.play("fusion" if got == "boost" or got == "up" else "buy")
 		_save()
 		LilloFx.toast(hud, _took_text(picked.option, got), Palette.GOLD, Palette.INK, 1.6)
-		get_tree().create_timer(0.9).timeout.connect(func() -> void: then.call(got)))
+		get_tree().create_timer(0.9).timeout.connect(func() -> void:
+			if _screen_id == shown:
+				then.call(got)))
 
 
 ## The player's side against the rival's, stat by stat (core LilloStatChart): shooters' power and
@@ -470,7 +606,7 @@ func _stat_chart(parent: Control, mine: Dictionary, rival: Dictionary, my_seat: 
 
 func _side(seat: String, colour: Color) -> Dictionary:
 	var face := "res://assets/avatars/%s.png" % seat
-	return {"name": P.manager_name(seat), "colour": colour, "face": load(face) if ResourceLoader.exists(face) else null}
+	return {"name": UI.shown(P.manager_name(seat), true), "colour": colour, "face": load(face) if ResourceLoader.exists(face) else null}
 
 
 func _took_text(option: String, got: String) -> String:
@@ -507,6 +643,9 @@ func _cup_match() -> void:
 	mode = CUP
 	var run: Dictionary = p.run
 	var side := Cup.rival_side(run)
+	# Saved at once: a shootout cut short by closing the app counts as lost on the next launch.
+	run.playing = true
+	_save()
 	_start(Shootout.new(P.lineup(run), P.keeper(run), side[0], side[1], Cup.rival(run), Cup.shootout_seed(run)))
 
 
@@ -525,12 +664,12 @@ func _duo_second(b: String, a: String) -> void:
 	duo = [Cup.start(a, hash([seed_, 0])), Cup.start(b, hash([seed_, 1]))]
 	for run in duo:
 		run.round = 1
-	_offer(duo[0], "SOBRE DE %s" % P.manager_name(a).to_upper(), P.side_stats(duo[1]), b, _duo_pack_two)
+	_offer(duo[0], "SOBRE DE %s" % P.manager_name(a), P.side_stats(duo[1]), b, _duo_pack_two, _home)
 
 
 func _duo_pack_two(_got: String) -> void:
-	_offer(duo[1], "SOBRE DE %s" % P.manager_name(duo[1].seat).to_upper(), P.side_stats(duo[0]),
-		duo[0].seat, func(_g: String) -> void: _duo_match())
+	_offer(duo[1], "SOBRE DE %s" % P.manager_name(duo[1].seat), P.side_stats(duo[0]),
+		duo[0].seat, func(_g: String) -> void: _duo_match(), _home)
 
 
 ## Straight into a two-player shootout between `a` and `b`, for screenshots.
@@ -578,9 +717,9 @@ func _curtain(aim: Vector2) -> void:
 		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		column.add_child(face)
 	column.add_child(UI.label("PÁSALE EL MÓVIL A", true, UI.TITLE_M, Color.WHITE))
-	column.add_child(UI.label(keeper.to_upper(), true, UI.TITLE_L, Palette.GOLD))
+	column.add_child(UI.label(keeper, true, UI.TITLE_L, Palette.GOLD))
 	column.add_child(UI.label("%s ya ha apuntado. ¡Que no mire!" % P.manager_name(_seat_of(_shooter)), false, UI.TEXT, Palette.MUTED))
-	column.add_child(UI.button("SOY %s: A PARAR" % keeper.to_upper(), Palette.BRAND, func() -> void:
+	column.add_child(UI.button("SOY %s: A PARAR" % keeper, Palette.BRAND, func() -> void:
 		cover.queue_free()
 		_duo_keep(), UI.BUTTON_MAIN, 96))
 
@@ -597,7 +736,10 @@ func _duo_keep() -> void:
 		_say("%s lo intuye: va a la %s" % [P.manager_name(_seat_of(keeping)), "izquierda" if hint < 0 else "derecha"], Palette.GOLD)
 	_dive_buttons(true)
 	# The tap that closed the curtain must not count as the dive.
-	await get_tree().create_timer(0.2).timeout
+	var game := s
+	await get_tree().create_timer(0.2, false).timeout
+	if s != game:
+		return
 	busy = false
 	_keeping = true
 
@@ -606,6 +748,8 @@ func _duo_keep() -> void:
 
 func _start(shootout: Shootout) -> void:
 	_clear()
+	_screen("shootout", Callable(), Callable())
+	_notice = ""
 	s = shootout
 	_build_hud()
 	audio.play("whistle")
@@ -615,6 +759,7 @@ func _start(shootout: Shootout) -> void:
 func _build_hud() -> void:
 	# A dark band behind the scoreboard and Lloriquín's line, so they read over the crowd.
 	var band := ColorRect.new()
+	band.name = "Band"
 	band.color = Color(Palette.INK, 0.82)
 	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	band.offset_top = -200
@@ -676,6 +821,8 @@ func _scoreboard() -> void:
 		name.custom_minimum_size = Vector2(250, 0)
 		row.add_child(name)
 		var mine := s.kicks.filter(func(k: Dictionary) -> bool: return k.side == side and k.result != "retake")
+		# Sudden death has no limit: the row shows the last DOTS kicks so it always fits.
+		mine = mine.slice(maxi(0, mine.size() - DOTS))
 		for i in maxi(5, mine.size()):
 			var dot := ColorRect.new()
 			dot.custom_minimum_size = Vector2(22, 22)
@@ -732,7 +879,10 @@ func _next() -> void:
 		var first := mode == CUP and s.kicks.is_empty()
 		_say(T.HABIT_TIP[s.rival] + "\n" + help if first else help)
 		if demo and mode == CUP:
-			get_tree().create_timer(0.6).timeout.connect(func() -> void:
+			var game := s
+			get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
+				if s != game:
+					return
 				_choose(s.available(0)[0])
 				_shoot(Vector2(0.62, 0.35)))
 	else:
@@ -778,9 +928,12 @@ func _choose(i: int) -> void:
 		if not b.disabled:
 			b.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.55)
 			b.position.y = -18 if k == i else 0
-	_say(T.SHOOT_HELP)
-	var c := s.card(s.lineups[_shooter][i])
-	if c.get("trick", "") == "pillo" and mode == CUP:
+	var trick: String = s.card(s.lineups[_shooter][i]).get("trick", "")
+	if mode == DUO and T.AGAINST_THE_AI.has(trick):
+		_say("%s\n%s" % [T.SHOOT_HELP, T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]], Palette.GOLD)
+	else:
+		_say(T.SHOOT_HELP)
+	if trick == "pillo" and mode == CUP:
 		view.lean(s.lean(s.ai_dive(i)))
 
 
@@ -834,12 +987,14 @@ func _shoot(aim: Vector2) -> void:
 	view.show_aim(null)
 	_help.text = ""
 	var index := chosen
-	var dive := s.ai_dive(index)
+	var game := s
+	var dive := game.ai_dive(index)
 	view.play_kick(aim, func() -> int: return dive, func(d: int) -> String:
-		_last_kick = s.kick(0, index, aim, d)
+		_last_kick = game.kick(0, index, aim, d)
 		return _last_kick.result)
 	await view.landed
-	_after_kick(_last_kick)
+	if s == game:
+		_after_kick(_last_kick)
 
 
 func _rival_kick() -> void:
@@ -853,12 +1008,17 @@ func _rival_kick() -> void:
 	_dive_buttons(true)
 	if demo:
 		_dive = Shootout.RIGHT
-	await get_tree().create_timer(KEEP_WAIT).timeout
+	var game := s
+	await get_tree().create_timer(KEEP_WAIT, false).timeout
+	if s != game:
+		return
 	view.play_kick(aim, func() -> int: return _dive, func(d: int) -> String:
 		busy = true
-		_last_kick = s.kick(1, index, aim, d)
+		_last_kick = game.kick(1, index, aim, d)
 		return _last_kick.result)
 	await view.landed
+	if s != game:
+		return
 	_dive_buttons(false)
 	_after_kick(_last_kick)
 
@@ -909,10 +1069,13 @@ func _duo_kick() -> void:
 	var side := _shooter
 	var aim := _pending_aim
 	var dive := _dive
+	var game := s
 	view.play_kick(aim, func() -> int: return dive, func(d: int) -> String:
-		_last_kick = s.kick(side, index, aim, d)
+		_last_kick = game.kick(side, index, aim, d)
 		return _last_kick.result)
 	await view.landed
+	if s != game:
+		return
 	_dive_buttons(false)
 	_after_kick(_last_kick)
 
@@ -932,8 +1095,12 @@ func _after_kick(kick: Dictionary) -> void:
 		line = T.pick(T.AFTER["they_scored" if result == "goal" else "you_saved"], s.kicks.size())
 	_say(line, Palette.REPORTER)
 	view.react(result == "goal")
-	await get_tree().create_timer(1.6).timeout
-	_next()
+	if s.over() and mode == CUP:
+		_settle()
+	var game := s
+	await get_tree().create_timer(1.6, false).timeout
+	if s == game:
+		_next()
 
 
 func _finish() -> void:
@@ -941,55 +1108,158 @@ func _finish() -> void:
 	for c in _hand.get_children():
 		c.queue_free()
 	_help.text = ""
-	var score := "%s %d - %d %s" % [P.manager_name(_seat_of(0)), s.goals[0], s.goals[1], P.manager_name(_seat_of(1))]
-	var column := UI.card(hud, 60 if _wide() else 220)
+	var end := _settle()
 	if mode == DUO:
-		var winner := _seat_of(0 if s.winner() == 0 else 1)
-		var loser := _seat_of(1 if s.winner() == 0 else 0)
-		column.add_child(UI.label("¡GANA %s!" % P.manager_name(winner).to_upper(), true, UI.TITLE_L, Palette.GOLD))
-		column.add_child(UI.label(score, true, UI.TITLE_M, Color.WHITE))
-		column.add_child(UI.label(T.duo_line(P.manager_name(loser), s.kicks.size()), false, UI.TEXT, Palette.REPORTER))
+		end = {"score": _score_line(), "kind": "duo", "winner": _seat_of(0 if s.winner() == 0 else 1),
+			"line": T.duo_line(P.manager_name(_seat_of(1 if s.winner() == 0 else 0)), s.kicks.size())}
+	_settled = {}
+	if end.kind != "lost":
 		LilloFx.confetti(hud, CONFETTI)
-		column.add_child(UI.button("REVANCHA", Palette.BRAND, _duo_match, UI.BUTTON_MAIN, 88))
-		column.add_child(UI.button("INICIO", Palette.SECONDARY, _home, UI.BUTTON, 64))
-		s = null
-		return
-	var run: Dictionary = p.run
-	var won := s.winner() == 0
-	if won:
-		var champion := Cup.win(run)
-		if champion:
+	s = null
+	_result(end)
+
+
+func _score_line() -> String:
+	return "%s %d - %d %s" % [P.manager_name(_seat_of(0)), s.goals[0], s.goals[1], P.manager_name(_seat_of(1))]
+
+
+## Settles a decided tournament shootout once, at its deciding kick: the run moves on or spends a
+## try and is saved, so closing the app before the end screen keeps the result. Returns the end
+## screen's contents; empty in two-player mode.
+func _settle() -> Dictionary:
+	if mode != CUP or not _settled.is_empty():
+		return _settled
+	var end := {"score": _score_line()}
+	if s.winner() == 0:
+		var run: Dictionary = p.run
+		if Cup.win(run):
 			p.cups = int(p.cups) + 1
 			p.run = null
-			column.add_child(UI.label("¡CAMPEÓN!", true, UI.TITLE_XL, Palette.GOLD))
-			column.add_child(UI.label(score, true, UI.TITLE_M, Color.WHITE))
-			column.add_child(UI.label(T.pick(T.CHAMPION_LINES, s.kicks.size()), false, UI.TEXT, Palette.REPORTER))
-			LilloFx.confetti(hud, CONFETTI)
-			column.add_child(UI.button("OTRO TORNEO", Palette.BRAND, _cup_begin, UI.BUTTON_MAIN, 88))
+			end.kind = "champion"
+			end.line = T.pick(T.CHAMPION_LINES, s.kicks.size())
 		else:
+			end.kind = "won"
+			end.line = "Pasas a la %s" % Cup.ROUND_NAME[run.round].to_lower()
+	else:
+		Cup.lose(p.run)
+		end.kind = "lost"
+		end.line = T.pick(T.LOSE_LINES, s.kicks.size())
+	_save()
+	_settled = end
+	return end
+
+
+## The end of a shootout over its scoreboard: who won, the score, and what next.
+func _result(end: Dictionary) -> void:
+	_screen("result", _result.bind(end), _home)
+	var old := hud.get_node_or_null("Result")
+	if old:
+		old.name = "Gone"
+		old.queue_free()
+	var wide := _wide()
+	# Sideways the card covers the scoreboard's place and carries the score itself.
+	for top in [_top, hud.get_node_or_null("Band")]:
+		if top:
+			top.visible = not wide
+	var column := UI.card(hud, 60 if wide else 220)
+	column.get_parent().name = "Result"
+	match end.kind:
+		"duo":
+			column.add_child(UI.label("¡GANA %s!" % P.manager_name(end.winner), true, UI.TITLE_L, Palette.GOLD))
+			column.add_child(UI.label(end.score, true, UI.TITLE_M, Color.WHITE))
+			column.add_child(UI.label(end.line, false, UI.TEXT, Palette.REPORTER))
+			column.add_child(UI.button("REVANCHA", Palette.BRAND, _duo_match, UI.BUTTON_MAIN, 88))
+			column.add_child(UI.button("INICIO", Palette.SECONDARY, _home, UI.BUTTON, 64))
+			return
+		"champion":
+			column.add_child(UI.label("¡CAMPEÓN!", true, UI.TITLE_XL, Palette.GOLD))
+			column.add_child(UI.label(end.score, true, UI.TITLE_M, Color.WHITE))
+			column.add_child(UI.label(end.line, false, UI.TEXT, Palette.REPORTER))
+			column.add_child(UI.button("OTRO TORNEO", Palette.BRAND, _cup_begin, UI.BUTTON_MAIN, 88))
+		"won":
 			column.add_child(UI.label("¡GANAS!", true, UI.TITLE_XL, Palette.GOLD))
-			column.add_child(UI.label(score, true, UI.TITLE_M, Color.WHITE))
-			column.add_child(UI.label("Pasas a la %s" % Cup.ROUND_NAME[run.round].to_lower(), false, UI.TEXT, Palette.REPORTER))
-			LilloFx.confetti(hud, CONFETTI)
+			column.add_child(UI.label(end.score, true, UI.TITLE_M, Color.WHITE))
+			column.add_child(UI.label(end.line, false, UI.TEXT, Palette.REPORTER))
 			var go := UI.button("SIGUIENTE RONDA", Palette.BRAND, _bracket, UI.BUTTON_MAIN, 88)
 			column.add_child(go)
 			LilloFx.squishy(go)
-	else:
-		Cup.lose(run)
-		column.add_child(UI.label("ELIMINADO", true, UI.TITLE_XL, Palette.DANGER))
-		column.add_child(UI.label(score, true, UI.TITLE_M, Color.WHITE))
-		column.add_child(UI.label(T.pick(T.LOSE_LINES, s.kicks.size()), false, UI.TEXT, Palette.REPORTER))
-		column.add_child(UI.label("¿REINTENTAR?", true, UI.TITLE_L, Color.WHITE))
-		var again := UI.button("🔁 SÍ, OTRA VEZ", Palette.BRAND, _cup_match, UI.BUTTON_MAIN, 96)
-		column.add_child(again)
-		LilloFx.squishy(again)
-		column.add_child(UI.button("Me rindo", Palette.SECONDARY, func() -> void:
-			p.run = null
-			_save()
-			_home(), UI.BUTTON, 60))
-	_save()
+		_:
+			column.add_child(UI.label("ELIMINADO", true, UI.TITLE_XL, Palette.DANGER))
+			column.add_child(UI.label(end.score, true, UI.TITLE_M, Color.WHITE))
+			column.add_child(UI.label(end.line, false, UI.TEXT, Palette.REPORTER))
+			column.add_child(UI.label("¿REINTENTAR?", true, UI.TITLE_L, Color.WHITE))
+			var again := UI.button("🔁 SÍ, OTRA VEZ", Palette.BRAND, _cup_match, UI.BUTTON_MAIN, 96)
+			column.add_child(again)
+			LilloFx.squishy(again)
+			column.add_child(UI.button("Me rindo", Palette.SECONDARY, _give_up, UI.BUTTON, 60))
 	column.add_child(UI.button("INICIO", Palette.SECONDARY, _home, UI.BUTTON, 56))
+
+
+## Ends the tournament after a loss: the next one starts from the youth team.
+func _give_up() -> void:
+	p.run = null
+	_save()
+	_home()
+
+
+# --- Leaving a shootout -----------------------------------------------------------------------
+
+## Back during a shootout: the game pauses under a question, so a stray swipe never throws it away.
+func _ask_to_leave() -> void:
+	get_tree().paused = true
+	_dragging = false
+	view.show_aim(null)
+	var cover := ColorRect.new()
+	cover.name = "Leave"
+	cover.process_mode = Node.PROCESS_MODE_ALWAYS
+	cover.color = Color(Palette.INK, 0.88)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.offset_top = -200
+	cover.offset_bottom = 200
+	cover.offset_left = -200
+	cover.offset_right = 200
+	add_child(cover)
+	_asking = cover
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	column.custom_minimum_size = Vector2(560, 0)
+	column.add_theme_constant_override("separation", 20)
+	cover.add_child(column)
+	column.add_child(UI.label("¿DEJAS LA TANDA?", true, UI.TITLE_L, Color.WHITE))
+	var why := "Cuenta como derrota, pero sigues en el torneo: la repites con otra tanda." if mode == CUP else "Nadie gana esta tanda."
+	column.add_child(UI.label(why, false, UI.TEXT, Palette.MUTED))
+	column.add_child(UI.button("SEGUIR JUGANDO", Palette.BRAND, _keep_playing, UI.BUTTON_MAIN, 96))
+	column.add_child(UI.button("SALIR", Palette.SECONDARY, _leave, UI.BUTTON, 64))
+
+
+func _keep_playing() -> void:
+	if _asking:
+		_asking.queue_free()
+	_asking = null
+	get_tree().paused = false
+
+
+## Abandons the shootout through the leave question: in the tournament it counts as a lost try,
+## as closing the app does (the retry is a different shootout, so leaving never previews it); two
+## players go home.
+func _leave() -> void:
+	_keep_playing()
+	var curtain := get_node_or_null("Curtain")
+	if curtain:
+		curtain.queue_free()
+	view.stop_kick()
 	s = null
+	busy = false
+	_keeping = false
+	_dragging = false
+	if mode == CUP and p.run != null:
+		Cup.lose(p.run)
+		_save()
+		_bracket()
+	else:
+		_home()
 
 
 # --- Cards ------------------------------------------------------------------------------------
@@ -1010,7 +1280,7 @@ func _card_face(c: Dictionary, level: int, width: float, tag := "") -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	col.add_child(UI.label(c.name, true, 20, Color.WHITE))
+	col.add_child(UI.label(c.name, true, UI.fit_size(c.name, 20, width - 24), Color.WHITE))
 	var stats := "POT %d · PUN %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)]
 	if c.role == Cards.KEEPER:
 		stats = "ALC %d · REF %d" % [Cards.stat(c, "alc", level), Cards.stat(c, "ref", level)]
@@ -1052,7 +1322,7 @@ func _hand_card(c: Dictionary, level: int) -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	var name := UI.label(c.name, true, 19 if c.name.length() <= 11 else 14, Color.WHITE)
+	var name := UI.label(c.name, true, UI.fit_size(c.name, 19, 114), Color.WHITE)
 	name.custom_minimum_size = Vector2(114, 0)
 	col.add_child(name)
 	col.add_child(UI.label("%d · %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)], true, 22, Palette.GOLD, false))

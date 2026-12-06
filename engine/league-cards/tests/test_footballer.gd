@@ -26,7 +26,9 @@ func test_the_footballer_has_its_clips_and_the_right_ones_loop() -> void:
 		assert_true(player.has_animation(clip), clip)
 	for clip in Models.LOOPS:
 		assert_eq(player.get_animation(clip).loop_mode, Animation.LOOP_LINEAR, clip + " loops")
-	assert_eq(player.get_animation("fall").loop_mode, Animation.LOOP_NONE, "a fall stays down")
+	for clip in player.get_animation_list():
+		if not Models.LOOPS.has(clip):
+			assert_eq(player.get_animation(clip).loop_mode, Animation.LOOP_NONE, clip + " plays once")
 
 
 func test_the_kick_sends_the_right_foot_forward_at_contact_and_brings_it_home() -> void:

@@ -1,20 +1,12 @@
 extends SubViewportContainer
-## The arena seen from above, a stadium at night: the pitch with goals and LED boards, tiered stands
-## full of fans, four floodlights, the royal box with the crying cup and the reporter, and both
-## squads in rows by type. Replays an asalto's event log.
+## A stadium at night: the pitch with goals and LED boards, tiered stands full of fans, four
+## floodlights, the royal box with the crying cup and the reporter. `view/penalty_view.gd` extends it
+## with the penalty end.
 
-const C := preload("res://game/catalog.gd")
 const Palette := preload("res://game/palette.gd")
 const Models := preload("res://view/models.gd")
 const UI := preload("res://view/ui.gd")
-const UI_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
-## The footballers are chibi (a big head): drawn a little taller than the figures to read as big.
-const FOOTBALLER_SCALE := 1.6
 const FAN_HEIGHT := 1.05
-## How far out the wingers stand, near the touchlines (at ±7).
-const WING_X := 5.4
-## Hits this hard or harder show their number (smaller ones would bury the pitch in numbers).
-const BIG_HIT := 6.0
 const GRASS := "res://assets/art/grass_detail.png"
 ## The stadium props and the sizes they were built to (tools/blender/stadium_pack.py).
 const STADIUM := "res://assets/stadium/"
@@ -37,30 +29,13 @@ const END_FRONT := 13.4
 const GOAL_SCALE := 0.55
 ## The cartoon outline round every footballer, in screen pixels.
 const OUTLINE := 3.0
-## The replay's pace: a tick's length, the most between two kicks in it, a lobbed ball's flight.
-const TICK_SECONDS := 0.45
-const KICK_GAP := 0.09
-const BALL_SECONDS := 0.28
-const UI_SHORT := {C.DEF: "DEF", C.FWD: "DEL", C.WNG: "EXT", C.GK: "POR"}
-
-signal momentum(share_you: float, share_rival: float)
-signal callout(text: String)
-## An effect to play ("kick"), at `pitch`; main.gd ignores names it has no sound for.
+## An effect to play ("kick"), at `pitch`; penalties.gd ignores names it has no sound for.
 signal sound(name: String, pitch: float)
 
 var world: Node3D
-var squad_root: Node3D
-## nodes[view side][squad index]; view side 0 is the player's (near the camera).
-var nodes := [[], []]
-var shares := [[], []]
-var speed := 1.0
-## The body colours of [the player's side, the rival's], from Palette.kits().
+## The shirt colours of [the shooter's side, the keeper's], from penalties.gd's `_kit`.
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var kit_materials := {}
-## The asalto being replayed, which main.gd may swap for a replayed one (the player's rally), and
-## the turn on screen.
-var live := {}
-var tick_now := 0
 var camera: Camera3D
 ## The fans: one animated crowd per half of the ground, the player's half nearest the camera, in
 ## its team's kit; their places and the turn that faces each one to the pitch.
@@ -68,7 +43,6 @@ var fans: Array[LilloAnimatedCrowd] = []
 var fan_points := [PackedVector3Array(), PackedVector3Array()]
 var fan_yaws := [PackedFloat32Array(), PackedFloat32Array()]
 var ball_material: StandardMaterial3D
-var skipping := false
 
 
 func _ready() -> void:
@@ -112,11 +86,9 @@ func _ready() -> void:
 	_pitch()
 	_stands()
 	_royal_box()
-	squad_root = Node3D.new()
-	world.add_child(squad_root)
 
 
-## Upright the pitch's width fills the screen; sideways its length does, so both squads stay in.
+## Upright the pitch's width fills the screen; sideways its length does.
 func _frame() -> void:
 	var wide := size.x > size.y
 	camera.keep_aspect = Camera3D.KEEP_HEIGHT if wide else Camera3D.KEEP_WIDTH
@@ -182,7 +154,6 @@ func _pitch() -> void:
 	_boards()
 
 
-## A goal on the line at `side`: white posts and bar, a see-through net behind.
 ## Painted grass tufts over a pitch piece, tiled in world space so the stripes line up.
 func _grass(piece: MeshInstance3D) -> void:
 	if not ResourceLoader.exists(GRASS):
@@ -195,6 +166,7 @@ func _grass(piece: MeshInstance3D) -> void:
 	piece.material_override = material
 
 
+## A goal on the line at `side`: white posts and bar, a see-through net behind.
 func _goal(side: float) -> void:
 	var z := side * 11.5
 	var goal := _prop("goal", Vector3(0, 0, z), 0.0 if side < 0 else PI, GOAL_SCALE)
@@ -234,7 +206,7 @@ func _boards() -> void:
 	for half in [["#NOALOS", -4.7], ["CLAUSULAZOS", 4.7]]:
 		var motto := Label3D.new()
 		motto.text = half[0]
-		motto.font = UI_FONT
+		motto.font = UI.TITLE_FONT
 		motto.font_size = 110
 		motto.pixel_size = 0.006
 		motto.modulate = Color("a791f5")
@@ -504,242 +476,31 @@ func _trophy_part(part: MeshInstance3D) -> void:
 	_glow(part, 0.25)
 
 
-## Both squads in rows by type, nearest the centre first: forwards, wingers, defenders, keeper;
-## the injured lie on the touchline. `squads` is [the player's, the rival's]; `kits_` their body
-## colours (Palette.kits()), or the last ones; `arrived`, indices of the player's squad that drop in.
-func show_squads(squads: Array, kits_ := [], arrived := []) -> void:
-	if not kits_.is_empty():
-		kits = kits_
-		_dress_fans()
-	for child in squad_root.get_children():
-		child.queue_free()
-	nodes = [[], []]
-	shares = [[], []]
-	for view_side in 2:
-		var sign := 1.0 if view_side == 0 else -1.0
-		var squad: Array = squads[view_side]
-		var placed := {}
-		var depth := 2.0
-		var injured := 0
-		# As a football team: forwards nearest the halfway line, wingers, defenders, the keeper in goal.
-		for type in [C.FWD, C.WNG, C.DEF, C.GK]:
-			var idx := []
-			for i in squad.size():
-				if squad[i]["type"] == type:
-					if squad[i].get("injured", false):
-						placed[i] = _unit(squad[i], Vector3(6.3 * sign, 0, (4.0 + injured * 2.0) * sign), view_side)
-						injured += 1
-					else:
-						idx.append(i)
-			if type == C.GK:
-				depth = maxf(depth, 8.6)
-			if idx.is_empty():
-				continue
-			for k in idx.size():
-				var x := _row_x(type, k, idx.size())
-				# A slight stagger so a row reads as players, not a queue.
-				var z := depth + (0.35 if k % 2 == 1 else 0.0)
-				placed[idx[k]] = _unit(squad[idx[k]], Vector3(x * sign, 0, z * sign), view_side)
-			depth += 2.2
-		for i in squad.size():
-			nodes[view_side].append(placed[i])
-			shares[view_side].append(0.0 if squad[i].get("injured", false) else 1.0)
-	for k in arrived.size():
-		_drop_in(nodes[0][arrived[k]], k)
-
-
-## Where the `k`-th of `n` players of `type` stands across the pitch, as a football team: wingers
-## out on the touchlines, forwards through the middle, defenders spread across.
-static func _row_x(type: String, k: int, n: int) -> float:
-	if type == C.WNG:
-		if n == 1:
-			return WING_X
-		return lerpf(-WING_X, WING_X, float(k) / float(n - 1))
-	var spacing: float = 3.0 if type == C.FWD else 3.6
-	return (k - (n - 1) / 2.0) * spacing
-
-
-## A newcomer falls onto his spot and settles with a small bounce.
-func _drop_in(node: Node3D, order: int) -> void:
-	var rest := node.position
-	node.position = rest + Vector3(0, 6.0, 0)
-	node.scale = Vector3.ONE * 0.6
-	var tween := node.create_tween().set_parallel()
-	tween.tween_property(node, "position", rest, 0.45).set_delay(order * 0.05) \
-		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(node, "scale", Vector3.ONE, 0.3).set_delay(order * 0.05)
-
-
-func _unit(u: Dictionary, at: Vector3, view_side: int) -> Node3D:
-	var star: bool = u["star"] != ""
-	var height: float = 3.3 if star else [1.8, 2.4, 3.1][u["level"]]
-	var kit: Color = kits[view_side]
-	var node := Node3D.new()
-	node.position = at
-	node.set_meta("type", u["type"])
-	node.set_meta("height", height)
-	squad_root.add_child(node)
-	var model := Models.footballer(height * FOOTBALLER_SCALE, _kit(view_side, u["type"] == C.GK))
-	if model:
-		# The model looks down +z: the player's side turns to face the rival.
-		model.rotation.y = PI if view_side == 0 else 0.0
-		node.add_child(model)
-		node.set_meta("model", model)
-		var player: AnimationPlayer = model.get_meta("player")
-		player.seek(randf() * player.current_animation_length)
-	else:
-		node.add_child(_figure(u, height, kit, view_side))
-	var type_colour: Color = Palette.TYPE[u["type"]]
-	var radius: float = (0.75 + 0.15 * u["level"]) * (0.8 if model else 1.0)
-	_disc(radius, Vector3(0, 0.03, 0), type_colour if not star else Palette.GOLD, node)
-	_type_tag(u["type"], node)
-	if star:
-		_crown(height, node)
-	var bar := Node3D.new()
-	bar.name = "Bar"
-	bar.position = Vector3(0, _head_top(height) + 0.15, 0)
-	node.add_child(bar)
-	_box(Vector3(1.3, 0.08, 0.22), Vector3.ZERO, Palette.INK, bar)
-	var fill := _box(Vector3(1.24, 0.1, 0.18), Vector3.ZERO, Color("5fd86b"), bar)
-	fill.name = "Fill"
-	bar.visible = false
-	if u.get("injured", false):
-		node.set_meta("down", true)
-		node.rotation.z = PI / 2
-		node.position.y = 0.45
-		_box(Vector3(0.9, 0.25, 0.25), Vector3(0, 0.9, 0.6), Color("e23b3b"), node)
-		_box(Vector3(0.25, 0.9, 0.25), Vector3(0, 0.9, 0.6), Color("e23b3b"), node)
-	return node
-
-
-## The kit of view side `side`: shirt in the team's colour, darker shorts; the keeper wears the
-## team's other tone, as keepers do. One material per side and role, reused by every unit.
+## The kit of side `side` (0 the shooter's, 1 the keeper's): shirt in the team's colour, darker
+## shorts; the keeper wears a tone of it that stands apart from the shooter's shirt. One material
+## per side, role and pair of colours.
 func _kit(side: int, keeper: bool) -> Material:
-	var key := [side, keeper, kits[side]]
+	var key := [side, keeper, kits[side], kits[0]]
 	if not kit_materials.has(key):
-		var wear := _kit_colours(kits[side], keeper)
+		var wear := _kit_colours(kits[side], keeper, kits[0])
 		kit_materials[key] = LilloMaterials.outlined(Models.kit(wear[0], wear[1], wear[0]), Palette.INK, OUTLINE)
 	return kit_materials[key]
 
 
-## [shirt, shorts] for a team whose body colour is `colour`: the keeper wears its other tone.
-static func _kit_colours(colour: Color, keeper: bool) -> Array:
-	var light := colour.get_luminance() > 0.45
-	var shirt: Color = (colour.darkened(0.55) if light else colour.lightened(0.55)) if keeper else colour
+## [shirt, shorts] for a team whose body colour is `colour`; a keeper's shirt is
+## `Palette.keeper_shirt` against the shooter's `against`.
+static func _kit_colours(colour: Color, keeper: bool, against := Color.BLACK) -> Array:
+	var shirt: Color = Palette.keeper_shirt(colour, against) if keeper else colour
 	var shorts: Color = shirt.darkened(0.45) if shirt.get_luminance() > 0.3 else shirt.lightened(0.6)
 	return [shirt, shorts]
 
 
-## The type's short name over the unit's health bar, always facing the camera and never hidden,
-## so type never rests on colour alone and reads on its own unit.
-## Where the top of a unit `height` tall is: its footballer is drawn FOOTBALLER_SCALE taller.
-static func _head_top(height: float) -> float:
-	return height * FOOTBALLER_SCALE
-
-
-## The unit's type over its head: its drawn badge (shield, flaming boot, winged boot, glove), or its
-## short name when the badge has not been drawn.
-func _type_tag(type: String, node: Node3D) -> void:
-	var at := Vector3(0, _head_top(node.get_meta("height")) + 0.75, 0)
-	var texture := UI.badge(type)
-	if texture:
-		var badge := Sprite3D.new()
-		badge.texture = texture
-		badge.pixel_size = 0.005
-		badge.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		badge.no_depth_test = true
-		badge.render_priority = 5
-		badge.position = at
-		node.add_child(badge)
-		return
-	var tag := Label3D.new()
-	tag.text = UI_SHORT[type]
-	tag.font = UI_FONT
-	tag.pixel_size = 0.007
-	tag.outline_size = 18
-	tag.outline_modulate = Palette.INK
-	tag.modulate = Palette.TYPE[type].lightened(0.35)
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.no_depth_test = true
-	tag.font_size = 56
-	tag.position = at
-	node.add_child(tag)
-
-
-## A star's gold crown, floating over its head.
-## A gold crown resting on the head at `height`: a band, five points with a ball on each, and a
-## red jewel at the front.
-func _crown(height: float, node: Node3D) -> void:
-	var crown := Node3D.new()
-	crown.position = Vector3(0, height - 0.14, 0)
-	node.add_child(crown)
-	var band := CylinderMesh.new()
-	band.top_radius = 0.27
-	band.bottom_radius = 0.25
-	band.height = 0.12
-	_glow(_mesh(band, Vector3.ZERO, Palette.GOLD, crown), 0.35)
-	for k in 5:
-		var angle := TAU * k / 5.0
-		var point := PrismMesh.new()
-		point.size = Vector3(0.13, 0.2, 0.05)
-		var spike := _mesh(point, Vector3(sin(angle) * 0.24, 0.16, cos(angle) * 0.24), Palette.GOLD, crown)
-		spike.rotation.y = angle
-		_glow(spike, 0.35)
-		var ball := SphereMesh.new()
-		ball.radius = 0.035
-		ball.height = 0.07
-		_mesh(ball, Vector3(sin(angle) * 0.24, 0.27, cos(angle) * 0.24), Palette.CARD_EDGE, crown)
-	var jewel := SphereMesh.new()
-	jewel.radius = 0.045
-	jewel.height = 0.09
-	_glow(_mesh(jewel, Vector3(0, 0.0, 0.26), Palette.COUNTER, crown), 0.6)
-
-
-## The cartoon figure with its type's prop, when the models are not there.
-func _figure(u: Dictionary, height: float, kit: Color, view_side: int) -> MeshInstance3D:
-	var star: bool = u["star"] != ""
-	var figure := MeshInstance3D.new()
-	# Seen from above the cap is what shows most: the team's colour, a star's gold.
-	figure.mesh = LilloFigure.build(height, kit, Palette.SKIN, Palette.star_cap(kit) if star else kit)
-	figure.material_override = LilloFigure.material(Palette.INK)
-	if view_side == 1:
-		figure.rotation.y = PI
-	var s := height / 2.0
-	var type_colour: Color = Palette.TYPE[u["type"]]
-	match u["type"]:
-		C.DEF:
-			_box(Vector3(1.0, 1.2, 0.16) * s, Vector3(0, 0.6 * s, -0.42 * s), type_colour.lightened(0.3), figure)
-		C.FWD:
-			var lance := CylinderMesh.new()
-			lance.top_radius = 0.03 * s
-			lance.bottom_radius = 0.08 * s
-			lance.height = 2.4 * s
-			_mesh(lance, Vector3(0.45 * s, 0.9 * s, -0.6 * s), type_colour.lightened(0.4), figure).rotation.x = -1.1
-		C.WNG:
-			var bow := TorusMesh.new()
-			bow.inner_radius = 0.42 * s
-			bow.outer_radius = 0.5 * s
-			var b := _mesh(bow, Vector3(0.5 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), figure)
-			b.rotation.z = PI / 2
-			b.scale = Vector3(1, 1, 0.5)
-		C.GK:
-			var glove := SphereMesh.new()
-			glove.radius = 0.2 * s
-			glove.height = 0.4 * s
-			for side in [-1.0, 1.0]:
-				_mesh(glove, Vector3(side * 0.55 * s, 0.75 * s, -0.1 * s), type_colour.lightened(0.3), figure)
-	return figure
-
-
-## Plays `clip` ("idle", "run", "jump") on a footballer for `seconds` (0: once through), then back to
-## idle; nothing for a figure.
-## Plays `clip` on a unit's footballer: back to idle when it ends, after `seconds` when given, or
-## never when `hold` (a fall stays down).
+## Plays `clip` on a footballer: back to idle when it ends, after `seconds` when given, or never
+## when `hold`; nothing for a stand-in box.
 func _play(node: Node3D, clip: String, seconds := 0.0, hold := false) -> void:
 	if not node.has_meta("model"):
 		return
 	var player: AnimationPlayer = node.get_meta("model").get_meta("player")
-	player.speed_scale = speed
 	player.play(clip, 0.12)
 	if hold:
 		player.clear_queue()
@@ -747,10 +508,10 @@ func _play(node: Node3D, clip: String, seconds := 0.0, hold := false) -> void:
 	if seconds <= 0.0:
 		player.queue("idle")
 		return
-	# A timer on the player itself, so it goes when the unit does (the squads are rebuilt often).
+	# A timer on the player itself, so it goes when the footballer does.
 	var back := Timer.new()
 	back.one_shot = true
-	back.wait_time = seconds / speed
+	back.wait_time = seconds
 	player.add_child(back)
 	back.timeout.connect(func() -> void:
 		if player.current_animation == clip:
@@ -758,316 +519,3 @@ func _play(node: Node3D, clip: String, seconds := 0.0, hold := false) -> void:
 		back.queue_free())
 	back.start()
 
-
-## Every standing unit of view side `side` celebrates; the other side's cry.
-func cheer(side: int) -> void:
-	for view_side in 2:
-		for node in nodes[view_side]:
-			if not node.get_meta("down", false):
-				_play(node, "celebrate" if view_side == side else "cry", 3.0)
-	sound.emit("cheer", 1.0)
-
-
-## Plays `result` (Arena.simulate between [player, rival] with the player as `me`).
-func replay(result: Dictionary, me: int, names: Dictionary) -> void:
-	var view := [nodes[0], nodes[1]] if me == 0 else [nodes[1], nodes[0]]
-	var share := [shares[0], shares[1]] if me == 0 else [shares[1], shares[0]]
-	for side in 2:
-		for node in view[side]:
-			if node.get_meta("down", false):
-				continue
-			node.get_node("Bar").visible = true
-			create_tween().tween_property(node, "position:z", node.position.z - signf(node.position.z) * 1.6, 0.8 / speed)
-			_play(node, "run", 0.8)
-	if not skipping:
-		await get_tree().create_timer(0.85 / speed).timeout
-	var called := {}
-	live = result
-	tick_now = 0
-	while tick_now < live["ticks"].size():
-		var tick: Array = live["ticks"][tick_now]
-		for side in 2:
-			if live["rallied"][side] == tick_now:
-				_rally(view, share, side, me)
-		# One kick per attacker (a ram or a double hits several times with one ball), one after
-		# another, each landing its hits when its ball arrives.
-		var kicks := {}
-		for e in tick:
-			var key := [e[0], e[1]]
-			if not kicks.has(key):
-				kicks[key] = []
-			kicks[key].append(e)
-		var gap := minf(KICK_GAP, TICK_SECONDS / maxf(kicks.size(), 1.0)) / speed
-		for key in kicks:
-			var events: Array = kicks[key]
-			var land := func() -> void:
-				for e in events:
-					share[e[2]][e[3]] = e[7]
-					var hit: Node3D = view[e[2]][e[3]]
-					_set_bar(hit, e[7])
-					if not skipping:
-						var chest := Vector3(0, hit.get_meta("height") * FOOTBALLER_SCALE * 0.55, 0)
-						LilloBurst.spawn(world, hit.position + chest, Palette.GOLD, 1.5 if e[5] else 1.0)
-						if e[5] or e[4] >= BIG_HIT:
-							_damage_number(hit, e[4], e[2] == me)
-					if e[5]:
-						_fall(hit, not skipping)
-						if not skipping:
-							var last: bool = share[e[2]].all(func(v): return v <= 0.0)
-							_shake(0.45 if last else 0.2)
-							if last:
-								_slow_motion()
-					elif e[6]:
-						_get_up(hit)
-					elif not skipping and not hit.get_meta("down", false):
-						_play(hit, "hit")
-				momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
-			var first: Array = events[0]
-			if skipping:
-				land.call()
-			else:
-				_hit(view[first[0]][first[1]], view[first[2]][first[3]], land)
-				await get_tree().create_timer(gap).timeout
-		for e in tick:
-			var ability: String = e[8]
-			if ability != "" and not called.has([ability, e[0], e[1]]) and not called.has([ability, e[2], e[3]]):
-				var who: Array = [e[2], e[3]] if ability in ["wall", "saves"] else [e[0], e[1]]
-				called[[ability, who[0], who[1]]] = true
-				var name: String = names.get(who, "")
-				if name != "" and not skipping:
-					callout.emit(_ability_text(ability, name))
-		if not skipping:
-			await get_tree().create_timer(maxf(TICK_SECONDS / speed - gap * kicks.size(), 0.05)).timeout
-		tick_now += 1
-	await get_tree().create_timer(0.4 + (0.0 if skipping else BALL_SECONDS / speed)).timeout
-	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
-
-
-## A small number rising from a hit unit: red when it is the player's, white when the rival's.
-func _damage_number(node: Node3D, amount: float, mine: bool) -> void:
-	var label := Label3D.new()
-	label.text = "-%d" % maxi(1, roundi(amount))
-	label.font = UI_FONT
-	label.font_size = 64
-	label.outline_size = 18
-	label.pixel_size = 0.0065
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.modulate = Palette.DANGER if mine else Color.WHITE
-	label.outline_modulate = Palette.INK
-	var at := node.position + Vector3(0.5, _head_top(node.get_meta("height")) + 0.2, 0)
-	label.position = at
-	world.add_child(label)
-	var tw := label.create_tween().set_parallel()
-	tw.tween_property(label, "position", at + Vector3(0, 0.9, 0), 0.7).set_ease(Tween.EASE_OUT)
-	tw.tween_property(label, "modulate:a", 0.0, 0.5).set_delay(0.3)
-	tw.chain().tween_callback(label.queue_free)
-
-
-## The camera shakes by `amount` metres and settles.
-func _shake(amount: float) -> void:
-	var rest := camera.position
-	var tw := create_tween()
-	for k in 5:
-		var off := Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)) * amount * (1.0 - k / 5.0)
-		tw.tween_property(camera, "position", rest + off, 0.04)
-	tw.tween_property(camera, "position", rest, 0.05)
-
-
-## The decisive fall plays slow for a moment, as on television.
-func _slow_motion() -> void:
-	Engine.time_scale = 0.3
-	get_tree().create_timer(0.7, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
-
-
-## Simulation side `side`'s rally on screen (`me` is the player's side): its standing players heal,
-## glow gold and jump, and the callout says whose it was.
-func _rally(view: Array, share: Array, side: int, me: int) -> void:
-	for i in view[side].size():
-		var node: Node3D = view[side][i]
-		if node.get_meta("down", false):
-			continue
-		share[side][i] = minf(1.0, share[side][i] + C.RALLY_HEAL)
-		_set_bar(node, share[side][i])
-		if not skipping:
-			LilloBurst.spawn(world, node.position + Vector3(0, 0.4, 0), Palette.GOLD, 1.4)
-			_play(node, "celebrate", 0.6)
-	if not skipping:
-		callout.emit("¡VAMOS!" if side == me else "¡EL RIVAL APRIETA!")
-		sound.emit("cheer", 1.2)
-	momentum.emit(_team_share(share[me]), _team_share(share[1 - me]))
-
-
-static func _ability_text(ability: String, name: String) -> String:
-	match ability:
-		"wall":
-			return "¡%s AGUANTA!" % name.to_upper()
-		"ram":
-			return "¡%s ARROLLA!" % name.to_upper()
-		"double":
-			return "¡DOBLETE DE %s!" % name.to_upper()
-		"saves":
-			return "¡%s SE LEVANTA!" % name.to_upper()
-	return ""
-
-
-static func _team_share(list: Array) -> float:
-	if list.is_empty():
-		return 0.0
-	var total := 0.0
-	for s in list:
-		total += s
-	return total / list.size()
-
-
-func _set_bar(node: Node3D, share: float) -> void:
-	var fill: Node3D = node.get_node("Bar/Fill")
-	fill.scale.x = maxf(share, 0.01)
-	fill.position.x = -0.62 * (1.0 - share)
-	fill.material_override.albedo_color = Color("5fd86b") if share > 0.4 else Color("f2b134") if share > 0.2 else Color("e23b3b")
-
-
-## The attacker kicks a ball at the target, and `land` runs when it arrives: defenders and
-## forwards step in and drive it low, wingers and keepers lob it from where they stand.
-func _hit(attacker: Node3D, target: Node3D, land: Callable) -> void:
-	var close: bool = attacker.get_meta("type") in [C.DEF, C.FWD]
-	var from := attacker.position
-	var tw := create_tween()
-	if close:
-		tw.tween_property(attacker, "position", from.lerp(target.position, 0.3), 0.1 / speed)
-	tw.tween_callback(func() -> void: _play(attacker, "kick"))
-	tw.tween_interval(Models.KICK_CONTACT / speed)
-	tw.tween_callback(func() -> void:
-		sound.emit("kick", randf_range(0.85, 1.15))
-		_shoot(attacker, target, not close, land))
-	if close:
-		tw.tween_property(attacker, "position", from, 0.14 / speed)
-
-
-## A football from the attacker's feet to the target, low or lobbed, with its shadow on the
-## grass so its height reads from above; `land` runs when it arrives.
-func _shoot(attacker: Node3D, target: Node3D, lob: bool, land: Callable) -> void:
-	if not is_instance_valid(attacker) or not is_instance_valid(target):
-		land.call()
-		return
-	var ball: Node3D = _prop("ball", Vector3.ZERO, 0.0, 1.3)
-	if ball == null:
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.17
-		sphere.height = 0.34
-		var plain := MeshInstance3D.new()
-		plain.mesh = sphere
-		plain.material_override = ball_material
-		plain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		world.add_child(plain)
-		ball = plain
-	var shadow := _disc(0.16, Vector3.ZERO, Color(0, 0, 0, 0.35), world)
-	shadow.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var facing := signf(target.position.z - attacker.position.z)
-	var start := attacker.position + Vector3(0, 0.17, 0.5 * facing)
-	var end := target.position + Vector3(0, 0.5, -0.4 * facing)
-	var height := 1.6 if lob else 0.25
-	var seconds := (BALL_SECONDS if lob else BALL_SECONDS * 0.6) / speed
-	var tw := create_tween()
-	tw.tween_method(func(t: float) -> void:
-		ball.position = start.lerp(end, t) + Vector3(0, height * 4.0 * t * (1.0 - t), 0)
-		ball.rotation.x = -t * 10.0 * facing
-		shadow.position = Vector3(ball.position.x, 0.04, ball.position.z), 0.0, 1.0, seconds)
-	tw.tween_callback(func() -> void:
-		ball.queue_free()
-		shadow.queue_free()
-		land.call())
-
-
-## A unit goes down: its footballer falls and stays lying, faded; the stand-in figure tips over.
-func _fall(node: Node3D, animated: bool) -> void:
-	if node.get_meta("down", false):
-		return
-	node.get_node("Bar").visible = false
-	if animated:
-		sound.emit("fall", randf_range(0.9, 1.1))
-	node.set_meta("down", true)
-	if node.has_meta("model"):
-		_play(node, "fall", 0.0, true)
-		if not animated:
-			var player: AnimationPlayer = node.get_meta("model").get_meta("player")
-			player.seek(player.current_animation_length, true)
-	elif animated:
-		var tw := create_tween()
-		tw.tween_property(node, "rotation:z", PI / 2, 0.25 / speed)
-		tw.parallel().tween_property(node, "position:y", 0.3, 0.25 / speed)
-		tw.parallel().tween_property(node, "scale", Vector3.ONE * 0.6, 0.25 / speed)
-	else:
-		node.rotation.z = PI / 2
-		node.position.y = 0.3
-		node.scale = Vector3.ONE * 0.6
-	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		mesh.transparency = 0.7
-
-
-func _get_up(node: Node3D) -> void:
-	node.set_meta("down", false)
-	_play(node, "idle")
-	node.get_node("Bar").visible = true
-	node.rotation.z = 0
-	node.position.y = 0
-	node.scale = Vector3.ONE
-	node.get_node("Bar").visible = true
-	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		mesh.transparency = 0.0
-
-
-## A shop card's picture: `count` of the player's footballers of `type` (a star crowned, a promesa
-## smaller), in the player's kit, drawn once into a small transparent viewport.
-func portrait(type: String, star: bool, count: int, prospect: bool, size: Vector2i) -> SubViewportContainer:
-	var box := SubViewportContainer.new()
-	box.stretch = true
-	box.custom_minimum_size = Vector2(size)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var view := SubViewport.new()
-	view.size = size
-	view.own_world_3d = true
-	view.transparent_bg = true
-	box.add_child(view)
-	# Drawn live until the idle pose has settled, then held: again whenever its card resizes it.
-	var settle := func() -> void:
-		if not box.is_inside_tree():
-			return
-		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		var hold := Timer.new()
-		hold.one_shot = true
-		hold.wait_time = 0.4
-		box.add_child(hold)
-		hold.timeout.connect(func() -> void:
-			view.render_target_update_mode = SubViewport.UPDATE_ONCE
-			hold.queue_free())
-		hold.start()
-	box.tree_entered.connect(settle)
-	box.resized.connect(settle)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.75, 0.75, 0.8)
-	view.add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-35, 25, 0)
-	view.add_child(sun)
-	var height := 3.0 if star else (2.0 if prospect else 2.6)
-	for k in count:
-		var tall := height * FOOTBALLER_SCALE * 0.55
-		var model := Models.footballer(tall, _kit(0, type == C.GK))
-		if model == null:
-			continue
-		model.position = Vector3((k - (count - 1) / 2.0) * 0.9, 0, -0.25 * k)
-		model.rotation.y = 0.35 * (1 if k == 0 else -1) if count > 1 else 0.25
-		view.add_child(model)
-		if star:
-			_crown(tall, model)
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	var top := 3.0 * FOOTBALLER_SCALE * 0.55 + 0.6
-	camera.size = top * 1.04
-	camera.position = Vector3(0, top / 2.0, 4)
-	camera.rotation_degrees.x = -4
-	view.add_child(camera)
-	return box

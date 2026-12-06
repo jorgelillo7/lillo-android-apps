@@ -5,6 +5,7 @@ const Shootout := preload("res://game/shootout.gd")
 const Cards := preload("res://game/pen_cards.gd")
 const P := preload("res://game/pen_progress.gd")
 const Cup := preload("res://game/cup.gd")
+const Catalog := preload("res://game/catalog.gd")
 
 
 func _side(id: String, n := 5) -> Array:
@@ -19,11 +20,17 @@ func _game(shooter := "ariete", keeper := "candado") -> Shootout:
 
 
 func test_a_dive_to_the_wrong_side_lets_any_shot_on_target_in() -> void:
-	for i in 20:
-		var s := _game("gacela")
-		var k := s.kick(0, 0, Vector2(0.7, 0.4), Shootout.LEFT)
-		if k.result != "miss" and k.result != "post":
-			assert_eq(k.result, "goal")
+	var goals := 0
+	for seed_ in 60:
+		for side in [Shootout.LEFT, Shootout.RIGHT]:
+			var s := Shootout.new(_side("gacela"), {"id": "candado", "level": 1}, _side("gacela"),
+				{"id": "candado", "level": 1}, "manu", seed_)
+			# Aimed at the side the keeper leaves open, as the shooter sees it.
+			var k := s.kick(0, 0, Vector2(0.7 * -side, 0.4), side)
+			if k.result != "miss" and k.result != "post":
+				assert_eq(k.result, "goal", "seed %d, dive %d" % [seed_, side])
+				goals += 1
+	assert_gt(goals, 90, "most of the 120 kicks land on target")
 
 
 func test_a_low_shot_to_the_side_the_keeper_dives_is_saved() -> void:
@@ -274,7 +281,7 @@ func test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind() -> void:
 			s.goals = [1, 0] if behind else [0, 0]
 			if s.kick(0, 0, Vector2(0.7, 0.65), Shootout.RIGHT).result == "save":
 				saves[behind] += 1
-	assert_gt(saves[1], saves[0] + 50, "behind, Nostrajavi flies")
+	assert_gt(saves[1], saves[0] + 50, "behind, NostraJavi flies")
 
 
 func test_the_adivino_names_the_right_side_or_nothing() -> void:
@@ -285,3 +292,124 @@ func test_the_adivino_names_the_right_side_or_nothing() -> void:
 		assert_true([Shootout.LEFT, Shootout.CENTRE].has(hint))
 		named += 1 if hint == Shootout.LEFT else 0
 	assert_between(named, 30, 90, "about six times in ten")
+
+
+func test_sudden_death_goes_on_until_a_pair_is_won() -> void:
+	var s := _game()
+	for i in 20:
+		for side in 2:
+			s.kicks.append({"side": side, "result": "goal"})
+			s.goals[side] += 1
+	assert_false(s.over(), "level after 20 each: still going")
+	assert_eq(s.winner(), -1)
+	s.kicks.append({"side": 0, "result": "goal"})
+	s.goals[0] += 1
+	s.kicks.append({"side": 1, "result": "save"})
+	assert_true(s.over())
+	assert_eq(s.winner(), 0)
+
+
+func test_cup_pack_never_offers_a_card_already_at_the_top_level() -> void:
+	for seed_ in 200:
+		var run := Cup.start("javi", seed_)
+		for c in Cards.CARDS:
+			if not Cards.STARTERS.has(c.id) and c.rarity != Cards.LEGEND:
+				run.cards[c.id] = Cards.MAX_LEVEL + (seed_ % 3)
+		for option in Cup.offer(run):
+			assert_true(Cup.is_boost(option) or int(run.cards.get(option, 0)) < Cards.MAX_LEVEL,
+				"seed %d offered %s at level %d" % [seed_, option, int(run.cards.get(option, 0))])
+
+
+func test_a_saved_run_reads_back_with_the_same_pack() -> void:
+	for seed_ in [12345, 7, 99]:
+		var run := Cup.start("ruben", seed_)
+		var fresh := Cup.start("ruben", seed_)
+		var saved := JSON.stringify({"seat": "ruben", "run": run, "cups": 2})
+		var back := Cup.restore_save(saved, "{}")
+		assert_eq(back.seat, "ruben")
+		assert_eq(back.cups, 2)
+		assert_typeof(back.run.seed, TYPE_INT)
+		assert_eq(Cup.offer(back.run), Cup.offer(fresh), "seed %d: the same pack after a launch" % seed_)
+
+
+func test_the_2x_manager_carries_over_and_nothing_else_does() -> void:
+	var p := Cup.restore_save("", JSON.stringify({"identity": "lucen", "squad": [1, 2]}))
+	assert_eq(p.seat, "lucen")
+	assert_null(p.run)
+	assert_eq(p.cups, 0)
+	assert_eq(Cup.restore_save(JSON.stringify({"seat": "javi"}), JSON.stringify({"identity": "lucen"})).seat, "javi",
+		"a seat picked in 3.0 wins")
+	assert_eq(Cup.restore_save("{not json", JSON.stringify({"identity": "nobody"})).seat, "", "unreadable: a fresh start")
+	assert_null(Cup.restore_save(JSON.stringify({"run": {"seed": 3}}), "").run, "half a run is no run")
+
+
+func test_every_name_follows_its_style() -> void:
+	var managers := {}
+	for m in Catalog.MANAGERS:
+		managers[m.id] = m.name
+		assert_true(_pascal(m.name), "a manager is one PascalCase word: " + m.name)
+	assert_eq(P.manager_name(Catalog.GUEST), "El Invitado")
+	for c in Cards.CARDS:
+		if managers.has(c.id):
+			assert_eq(c.name, managers[c.id], "a legend carries its manager's name")
+			continue
+		var words: PackedStringArray = c.name.split(" ")
+		for i in words.size():
+			var small: bool = i > 0 and words[i] in ["de", "del", "la", "el", "y"]
+			var first := words[i].substr(0, 1)
+			assert_eq(first, first.to_lower() if small else first.to_upper(), "Spanish title case: " + c.name)
+
+
+func test_a_saved_run_holds_ids_never_names() -> void:
+	var run := Cup.start("lucen", 7)
+	Cup.take(run, Cup.offer(run)[0])
+	var saved := JSON.stringify(run)
+	for m in Catalog.MANAGERS:
+		assert_false(saved.contains(m.name), "a save keeps ids, so a renamed manager still loads")
+
+
+func _pascal(name: String) -> bool:
+	var re := RegEx.create_from_string("^([A-Z][a-z]*)+$")
+	return re.search(name) != null
+
+
+func _saved_mid_shootout(playing: Variant) -> Dictionary:
+	var run := Cup.start("ruben", 7)
+	Cup.take(run, Cup.offer(run)[0])
+	if playing != null:
+		run.playing = playing
+	else:
+		run.erase("playing")
+	return run
+
+
+func test_a_shootout_cut_short_by_closing_the_app_costs_one_try_and_changes_only_that_shootout() -> void:
+	var run := _saved_mid_shootout(true)
+	var before := run.duplicate(true)
+	var p := Cup.restore_save(JSON.stringify({"seat": "ruben", "run": run, "cups": 0}), "{}")
+	assert_eq(p.run.tries, 1, "one try spent")
+	assert_false(p.run.playing)
+	assert_true(p.left_midway, "the home will say why")
+	assert_ne(Cup.shootout_seed(p.run), Cup.shootout_seed(before), "the retry is another shootout")
+	assert_eq(Cup.rival(p.run), Cup.rival(before), "the same rival")
+	assert_eq(Cup.offer(p.run), Cup.offer(before), "the same pack")
+	assert_eq(p.run.alive, before.alive)
+	assert_eq(hash([p.run.seed, p.run.round, "others"]), hash([before.seed, before.round, "others"]))
+
+
+func test_a_save_without_the_flag_reads_as_no_shootout_on() -> void:
+	for playing in [null, false]:
+		var run := _saved_mid_shootout(playing)
+		var p := Cup.restore_save(JSON.stringify({"seat": "ruben", "run": run, "cups": 0}), "{}")
+		assert_eq(p.run.tries, 0, "an old save loses nothing")
+		assert_false(p.run.playing)
+		assert_false(p.left_midway)
+
+
+func test_a_won_or_lost_shootout_clears_the_flag() -> void:
+	var run := _saved_mid_shootout(true)
+	Cup.lose(run)
+	assert_false(run.playing)
+	run.playing = true
+	Cup.win(run)
+	assert_false(run.playing)

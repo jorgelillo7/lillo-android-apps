@@ -24,9 +24,9 @@ kick() {
   sleep 6
 }
 shot home
-at 0.50 0.804 4       # TORNEO
+at 0.50 0.761 4       # TORNEO
 shot who
-at 0.30 0.350 4       # rubenTodoONada
+at 0.30 0.350 4       # RubenTodoONada
 shot bracket
 at 0.50 0.606 5       # ABRIR EL SOBRE (Lloriquín's tip above may take one line or two)
 shot pack
@@ -40,13 +40,14 @@ for corner in "0.50 0.78 0.47" "0.18 0.24 0.50" "0.82 0.70 0.55"; do
   at 0.12 0.50 8        # the rival shoots: dive left
 done
 shot after_three
-# Two players on the same phone, from a fresh launch (the home now offers CONTINUAR TORNEO too):
+# Two players on the same phone, from a fresh launch. The force-stop cuts the shootout short, so
+# the home offers CONTINUAR TORNEO and shows the left-midway notice, which lifts the buttons:
 # both pick a manager and a card, then one shot, the curtain and the dive.
 "$ADB" shell am force-stop "$PKG"
 "$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
 sleep 9
 shot duo_home
-at 0.50 0.860 3       # 2 JUGADORES
+at 0.50 0.739 3       # 2 JUGADORES (measured on the home with the notice, 1080x2424)
 at 0.30 0.233 3       # player 1: ManuPodcast
 at 0.30 0.233 4       # player 2: the first left, LlorosFabio
 at 0.50 0.272 2       # player 1 marks the middle card

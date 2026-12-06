@@ -1,4 +1,8 @@
-El Gran Llorón is now a penalty game ⚽😭
-- Tournament: pick a manager, a pack before every match (keep one card) and retry if knocked out
-- Two players on one phone: aim, pass the phone, your friend dives without looking
-- Drag to the goal to shoot; tap a side to save
+- Back steps back one screen; during a shootout it asks before you leave
+- Closing the app mid-shootout counts as a loss: you retry with another one
+- Turning the phone lays out every screen again
+- Sound and About on the home
+- Sudden death goes on until someone wins: no more draws
+- Packs no longer offer cards you have at the top level
+- The keeper no longer dresses almost like the shooter
+- Names are written the same way everywhere

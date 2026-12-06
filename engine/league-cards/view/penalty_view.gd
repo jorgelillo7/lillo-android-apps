@@ -23,6 +23,8 @@ var shooter: Node3D
 var ball: MeshInstance3D
 var marker: MeshInstance3D
 var _actors: Node3D
+## The tweens of the kick in flight, so a shootout left half-way can stop it.
+var _kick_tweens: Array[Tween] = []
 
 
 func _ready() -> void:
@@ -152,8 +154,9 @@ func lean(side: int) -> void:
 ## last moment a player keeping goal can still choose.
 func play_kick(at: Vector2, dive_of: Callable, result_of: Callable, on_strike := Callable()) -> void:
 	marker.visible = false
+	_kick_tweens = _kick_tweens.filter(func(t: Tween) -> bool: return t.is_valid())
 	_play(shooter, "run", 0.0, true)
-	var tw := create_tween()
+	var tw := _kick_tween()
 	tw.tween_property(shooter, "position", Vector3(0.22, 0, SPOT_Z - 0.4), RUN_UP)
 	tw.tween_callback(func() -> void: _play(shooter, "kick", 1.0))
 	tw.tween_interval(Models.KICK_CONTACT)
@@ -178,7 +181,7 @@ func _strike(at: Vector2, dive: int, result_of: Callable, on_strike: Callable) -
 			end = goal_point(Vector2(clampf(at.x, -1.0, 1.0), clampf(at.y, 0.0, 1.0)), 0.0)
 		_:
 			end = goal_point(at, 2.5)
-	var tw := create_tween()
+	var tw := _kick_tween()
 	var lift := 0.25 + at.y * 0.2
 	tw.tween_method(func(t: float) -> void:
 		ball.position = start.lerp(end, t) + Vector3(0, sin(t * PI) * lift, 0)
@@ -187,7 +190,7 @@ func _strike(at: Vector2, dive: int, result_of: Callable, on_strike: Callable) -
 
 
 func _after(result: String, end: Vector3) -> void:
-	var tw := create_tween()
+	var tw := _kick_tween()
 	match result:
 		"goal":
 			tw.tween_property(ball, "position", Vector3(end.x * 0.95, 0.11, end.z + 0.1), 0.35) \
@@ -204,6 +207,21 @@ func _after(result: String, end: Vector3) -> void:
 	tw.tween_callback(func() -> void: landed.emit(result))
 
 
+func _kick_tween() -> Tween:
+	var tw := create_tween()
+	_kick_tweens.append(tw)
+	return tw
+
+
+## Stops the kick in flight, if any, and puts the ball back on the spot; `landed` is not emitted.
+func stop_kick() -> void:
+	for tw in _kick_tweens:
+		if tw.is_valid():
+			tw.kill()
+	_kick_tweens.clear()
+	reset_ball()
+
+
 ## The keeper's dive: the dive clip leans to his right, the shooter's left; to the other side it
 ## plays mirrored. Staying, he crouches and jumps on the spot.
 func _dive(dive: int, at: Vector2) -> void:
@@ -212,7 +230,7 @@ func _dive(dive: int, at: Vector2) -> void:
 	if dive == 0:
 		_play(keeper, "jump", 1.0)
 		return
-	var tw := create_tween()
+	var tw := _kick_tween()
 	keeper.scale = Vector3(1 if dive < 0 else -1, 1, 1)
 	_play(keeper, "dive", 0.0, true)
 	var height := clampf(at.y, 0.1, 0.8) * GOAL_TOP * 0.5
@@ -226,5 +244,3 @@ func react(shooter_won: bool) -> void:
 	_play(shooter, "celebrate" if shooter_won else "cry", 1.4)
 	if not shooter_won:
 		_play(keeper, "celebrate", 1.4)
-	if shooter_won:
-		sound.emit("cheer", 1.0)

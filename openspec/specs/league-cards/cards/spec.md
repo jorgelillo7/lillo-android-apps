@@ -32,12 +32,24 @@ clarísimo reaches higher when the keeper's side is behind; the adivino senses t
 some of the time, never the wrong one.
 
 #### Scenario: tricks
-- **WHEN** rubenTodoONada shoots **THEN** the ball goes exactly where aimed, or about one time in five over the bar
-- **WHEN** lillogafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over
+- **WHEN** RubenTodoONada shoots **THEN** the ball goes exactly where aimed, or about one time in five over the bar
+- **WHEN** LilloGafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over
 - **WHEN** ManuPodcast shoots against the AI **THEN** the keeper stays in the centre far more often
-- **WHEN** Nostrajavi keeps and his side is behind **THEN** he saves shots he would not save level
+- **WHEN** NostraJavi keeps and his side is behind **THEN** he saves shots he would not save level
 - **WHEN** El Gato keeps **THEN** the hint names the shot's side some of the time and never the other side
 - *Verifies:* `test_todo_o_nada_shoots_exactly_where_aimed_or_into_the_clouds`,
   `test_the_gafe_either_trips_the_keeper_or_slips`, `test_the_audio_keeps_the_rival_keeper_in_the_centre`,
   `test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind`,
   `test_the_adivino_names_the_right_side_or_nothing`
+
+### Requirement: Names follow one style
+
+Each manager SHALL be one PascalCase word (ManuPodcast, ExcelLucen); the guest is El Invitado; a
+legend card carries its manager's name; every other card is in Spanish title case, small words
+(de, del, la, el, y) in lower case after the first. A save SHALL keep ids, never names, so a
+renamed manager still loads.
+
+#### Scenario: names
+- **WHEN** every manager and card is read **THEN** each name follows its style
+- **WHEN** a run is saved **THEN** it holds ids and no manager's name
+- *Verifies:* `test_every_name_follows_its_style`, `test_a_saved_run_holds_ids_never_names`

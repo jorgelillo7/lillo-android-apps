@@ -165,3 +165,14 @@ through the hues.
   `test_every_choice_is_drawn_and_only_locked_ones_wear_a_padlock`, `test_a_moving_head_leaves_a_ribbon_of_its_last_places`,
   `test_nothing_is_drawn_while_it_is_faded_out`, `test_it_fades_and_narrows_towards_the_tail_in_the_games_colours`,
   `test_a_rainbow_runs_through_the_hues`
+
+### Requirement: The safe area follows the window and lets go of a freed screen
+
+`LilloSafeArea` SHALL give a container margins clear of cutouts and system bars, at least
+`MINIMUM`, refit them on every resize, and stop listening once the container is freed, so a screen
+built again never leaves a listener on a freed one.
+
+#### Scenario: safe area
+- **WHEN** a container is attached **THEN** it gets margins and listens to the window
+- **WHEN** attached containers are freed **THEN** no listener is left behind and a resize raises no error
+- *Verifies:* `test_an_attached_container_gets_margins_and_follows_resizes`, `test_a_freed_container_is_never_refitted`
