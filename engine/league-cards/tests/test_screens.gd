@@ -231,3 +231,26 @@ func test_two_players_pass_the_phone_behind_a_curtain() -> void:
 	await wait_seconds(2.0)
 	assert_eq(game.s.kicks.size(), 1)
 	assert_eq(game.s.kicks[0].side, 0, "the hidden shot is the one taken")
+
+
+func test_back_after_the_deciding_kick_waits_for_the_end_screen() -> void:
+	game._cup_begin()
+	game._cup_match()
+	for i in 3:
+		game.s.kicks.append({"side": 0, "result": "goal"})
+		game.s.kicks.append({"side": 1, "result": "miss"})
+	game.s.goals = [3, 0]
+	game.back.go_back()
+	assert_null(game._asking, "no question over a decided shootout")
+	assert_false(quit)
+
+
+func test_a_long_sudden_death_keeps_the_scoreboard_on_screen() -> void:
+	game._cup_begin()
+	game._cup_match()
+	for i in 20:
+		game.s.kicks.append({"side": 0, "result": "goal"})
+		game.s.kicks.append({"side": 1, "result": "goal"})
+	game._scoreboard()
+	var row: HBoxContainer = game._top.get_child(game._top.get_child_count() - 1)
+	assert_eq(row.get_children().filter(func(c: Node) -> bool: return c is ColorRect).size(), game.DOTS)

@@ -24,7 +24,7 @@ kick() {
   sleep 6
 }
 shot home
-at 0.50 0.804 4       # TORNEO
+at 0.50 0.761 4       # TORNEO
 shot who
 at 0.30 0.350 4       # rubenTodoONada
 shot bracket
@@ -46,7 +46,7 @@ shot after_three
 "$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
 sleep 9
 shot duo_home
-at 0.50 0.860 3       # 2 JUGADORES
+at 0.50 0.811 3       # 2 JUGADORES
 at 0.30 0.233 3       # player 1: ManuPodcast
 at 0.30 0.233 4       # player 2: the first left, LlorosFabio
 at 0.50 0.272 2       # player 1 marks the middle card

@@ -25,6 +25,8 @@ const CUP := "cup"
 ## The stats the chart compares: key, name, icon in assets/ui/stat-<icon>.png.
 const STATS := [["pot", "POTENCIA", "potencia"], ["pun", "PUNTERÍA", "punteria"], ["alc", "ALCANCE", "alcance"], ["ref", "REFLEJOS", "reflejos"]]
 const DUO := "duo"
+## The most kicks a side's row of dots shows.
+const DOTS := 8
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/league-cards/"
 
 ## What is kept between launches: the seat, the tournament in progress (or null) and the cups won.
@@ -103,7 +105,9 @@ func _ready() -> void:
 	add_child(capture)
 	resized.connect(_on_resized)
 	_was_wide = _wide()
+	# A decided shootout is a moment from its end screen: back waits for it.
 	back.when(func() -> bool: return _asking != null, _keep_playing) \
+		.when(func() -> bool: return s != null and s.over(), func() -> void: pass) \
 		.when(func() -> bool: return s != null, _ask_to_leave) \
 		.when(func() -> bool: return _up.is_valid(), func() -> void: _up.call())
 	if p.seat == "" and start != "":
@@ -218,7 +222,9 @@ func _home() -> void:
 	page.alignment = BoxContainer.ALIGNMENT_CENTER
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(page)
-	page.add_child(_title_block(560.0 if wide else 640.0, 150.0 if wide else 230.0))
+	# Sideways the title and the buttons share the width, up to 560 each (a tablet is short of 1200).
+	var half := minf(560.0, (size.x - 90.0) / 2.0)
+	page.add_child(_title_block(half if wide else 640.0, 150.0 if wide else 230.0))
 	if not wide:
 		var gap := Control.new()
 		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -228,7 +234,7 @@ func _home() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	if wide:
-		buttons.custom_minimum_size = Vector2(560, 0)
+		buttons.custom_minimum_size = Vector2(half, 0)
 	page.add_child(buttons)
 	# The two modes look exactly alike: same colour, size and face; only the words differ.
 	var cup_text := "CONTINUAR TORNEO" if p.run != null else "TORNEO"
@@ -777,6 +783,8 @@ func _scoreboard() -> void:
 		name.custom_minimum_size = Vector2(250, 0)
 		row.add_child(name)
 		var mine := s.kicks.filter(func(k: Dictionary) -> bool: return k.side == side and k.result != "retake")
+		# Sudden death has no limit: the row shows the last DOTS kicks so it always fits.
+		mine = mine.slice(maxi(0, mine.size() - DOTS))
 		for i in maxi(5, mine.size()):
 			var dot := ColorRect.new()
 			dot.custom_minimum_size = Vector2(22, 22)

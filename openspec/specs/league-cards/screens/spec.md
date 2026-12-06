@@ -22,11 +22,15 @@ when the player leaves SHALL never land in the next shootout.
 - **WHEN** the player leaves a tournament shootout **THEN** the bracket shows and the try counts as lost
 - **WHEN** the players leave a two-player shootout, even behind the curtain **THEN** the home shows and the curtain goes
 - **WHEN** the player leaves during or just after a kick **THEN** the next shootout has only its own kicks
+- **WHEN** back is used after the deciding kick **THEN** nothing happens: the end screen follows
+- **WHEN** sudden death runs long **THEN** each side's row of kicks shows the last eight, so it stays on screen
 - *Verifies:* `test_back_on_the_home_leaves_the_game`, `test_back_steps_up_one_screen`,
   `test_back_in_a_shootout_asks_before_leaving_it`,
   `test_leaving_a_tournament_shootout_counts_as_a_lost_try`,
   `test_leaving_a_two_player_shootout_goes_home`, `test_leaving_mid_kick_leaves_nothing_behind`,
-  `test_leaving_after_a_kick_drops_its_pending_turn`
+  `test_leaving_after_a_kick_drops_its_pending_turn`,
+  `test_back_after_the_deciding_kick_waits_for_the_end_screen`,
+  `test_a_long_sudden_death_keeps_the_scoreboard_on_screen`
 
 ### Requirement: Every screen follows a turn of the phone
 
