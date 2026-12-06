@@ -135,6 +135,45 @@ class HudAndVerdictTest {
         assertNull(verdict(score = 90, previousBest = 100, challenge = null))
     }
 
+    /** The test tags shown for an outfit unlocked by the run, while the kid wears [wearing]. */
+    private fun outfitRow(wearing: com.jorgelillo.slipper.domain.KidSkin): Pair<Boolean, Boolean> {
+        val result = RunResult(
+            score = 500,
+            previousBest = 900,
+            croquetas = 3,
+            nearMisses = 0,
+            daily = false,
+            unlocked = null,
+            croquetasToNext = null,
+            outfit = com.jorgelillo.slipper.domain.KidSkin.PAJAMAS
+        )
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                GameOverScreen(
+                    result,
+                    com.jorgelillo.slipper.domain.SlipperSkin.CLASSIC,
+                    challenge = null,
+                    {},
+                    {},
+                    {},
+                    kidSkin = wearing
+                )
+            }
+        }
+        fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        return shown("wear_outfit") to shown("wearing_outfit")
+    }
+
+    @Test
+    fun anUnlockedOutfitNotWornOffersWearIt() {
+        assertEquals(true to false, outfitRow(wearing = com.jorgelillo.slipper.domain.KidSkin.CLASSIC))
+    }
+
+    @Test
+    fun anUnlockedOutfitAlreadyWornSaysSo() {
+        assertEquals(false to true, outfitRow(wearing = com.jorgelillo.slipper.domain.KidSkin.PAJAMAS))
+    }
+
     private fun otherVersionNote(sameRun: Boolean): Boolean {
         compose.setContent {
             LilloTheme(KitchenLight) {

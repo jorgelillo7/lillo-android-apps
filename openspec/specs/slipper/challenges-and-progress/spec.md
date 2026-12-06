@@ -20,8 +20,10 @@ written for version 1 reads back as version 1 and as not the same run (`sameRun`
 and a current one as the same run. A link whose score is below 0 or above
 `Challenges.MAX_SCORE`, or whose version is not between 1 and `Challenges.MAX_VERSION`, SHALL
 read as nothing; any seed is a run, and a newer game's version still reads. Links the released
-versions wrote SHALL keep reading the same, including those written before links carried a
-version (read as this version's).
+versions wrote (version 2 from 1.0 to 1.5, version 3 since 1.6) SHALL keep reading the same. A
+link with no version (no release wrote one; only the 0.1 prototype) reads as this version's. A
+challenge made with another version of the game SHALL carry a note on the home that the run will
+differ.
 
 #### Scenario: the link
 - **WHEN** a challenge of seed 123456789 and score 1240 is linked **THEN** the link has the prefix and reads back equal from "¿Me ganas? <link>"; "no link here" reads as nothing
@@ -31,25 +33,26 @@ version (read as this version's).
 - **WHEN** it imports text without a challenge **THEN** the invalid-link flag is set until dismissed
 - **WHEN** a challenge link is made for seed 5 and score 321 **THEN** it reads back as that challenge
 - **WHEN** a link carries a score of −5, a score above `MAX_SCORE`, version 0 or a version above `MAX_VERSION` **THEN** it reads as nothing; version 4 reads as version 4
-- **WHEN** literal links as versions 3 and 1 wrote them, one without a version, one with a negative seed and an unknown key, and the website's `?d=` form are read **THEN** each reads back as the challenge it holds; the game writes the version-3 one byte for byte; a `?d=` form with a broken escape (`%zz`, a trailing `%`) reads as nothing
+- **WHEN** literal links as versions 3 and 2 wrote them (version 2's not the same run), a version-1 one, one without a version, one with a negative seed and an unknown key, and the website's `?d=` form are read **THEN** each reads back as the challenge it holds; the game writes the version-3 one byte for byte; a `?d=` form with a broken escape (`%zz`, a trailing `%`) reads as nothing
 - *Verifies:* `aChallengeTravelsInALink`, `aChallengeLinkCarriesTheGameVersion`, `aChallengeNoRunCouldScoreIsRefused`,
   `linksAlreadySharedStillRead`, `aLinkMadeNowWritesItsVersionToo`, `aChallengeLinkSetsTheSeedUntilDismissed`,
   `textWithoutAChallengeIsReported`, `theChallengeLinkCarriesSeedAndScore`
+
+#### Scenario: another version's challenge on the home
+- **WHEN** the home shows a challenge from another version **THEN** the note is there; from this version it is not
+- *Verifies:* `aChallengeFromAnotherVersionIsNotedOnTheHome`, `aChallengeFromThisVersionHasNoNote`
 
 ### Requirement: A link opened during a run goes to the home once
 
 A challenge link opened while a run or its result is on screen SHALL go back to the home, where
 the challenge shows. It SHALL do so once: turning the phone (the activity recreated) during a
-challenge run SHALL keep the same run going, not go back to the home. A challenge made with
-another version of the game SHALL carry a note on the home that the run will differ.
+challenge run SHALL keep the same run going, not go back to the home.
 
 #### Scenario: a link while playing
 - **WHEN** a challenge is imported **THEN** it is announced once; once shown it is no longer announced, and the challenge stays
 - **WHEN** a challenge run is going and the phone is turned **THEN** the run is still on screen with its score; **WHEN** another link then arrives **THEN** the home shows with its challenge
-- **WHEN** the home shows a challenge from another version **THEN** the note is there; from this version it is not
 - *Verifies:* `anImportedChallengeIsAnnouncedOnceWhileItStays`,
-  `aChallengeRunSurvivesARotationAndANewLinkDuringARunGoesHome`, `aChallengeFromAnotherVersionIsNotedOnTheHome`,
-  `aChallengeFromThisVersionHasNoNote`
+  `aChallengeRunSurvivesARotationAndANewLinkDuringARunGoesHome`
 
 ### Requirement: The result reads as a verdict
 
@@ -126,3 +129,7 @@ yet unlocked as "???". A save written before these existed SHALL still read.
   `goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit`, `onlyAnUnlockedOutfitCanBeChosen`,
   `theRecipeBookShowsTheEarnedRecipesAndHidesTheRest`, `theGoldenCroquetasRecipesAndOutfitReadBackToo`,
   `theSaveTheReleasedAppWritesStillReads`
+
+#### Scenario: wearing an unlocked outfit from the result
+- **WHEN** a run unlocks an outfit the kid is not wearing **THEN** the result offers "Wear it"; already wearing it, it says so and offers nothing
+- *Verifies:* `anUnlockedOutfitNotWornOffersWearIt`, `anUnlockedOutfitAlreadyWornSaysSo`

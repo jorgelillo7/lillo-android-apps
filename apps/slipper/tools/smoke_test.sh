@@ -13,7 +13,7 @@ tap play 1
 # A few jumps by tapping the middle of the run's touch area (the `game` element); the run ends by
 # itself sooner or later. A screen that never goes idle can make the dump come back empty: then
 # the middle of the screen, which the game element fills.
-wait_for game 10 || true
+wait_for game 2 || true
 box="$(bounds game || true)"
 if [ -n "$box" ]; then
   echo "jumps: inside the game element ($box)"

@@ -244,12 +244,17 @@ class EngineTest {
         // The game writes exactly this link today: the literals below are the released format.
         assertEquals("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE", Challenges.link(third))
         assertEquals(third, Challenges.fromText("¿Me ganas? ${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE"))
+        // {"s":123456789,"p":1240,"v":2}, as 1.0 to 1.5 wrote it: another version's run.
+        val second = Challenges.fromText("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMagE")!!
+        assertEquals(Challenge(123456789, 1240, 2), second)
+        assertFalse(second.sameRun)
         // {"s":123456789,"p":1240,"v":1}
         assertEquals(
             Challenge(123456789, 1240, 1),
             Challenges.fromText("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKgIxaAA")
         )
-        // {"s":123456789,"p":1240}, written before links carried the version: read as this version's.
+        // {"s":123456789,"p":1240}: no released version wrote it (only the 0.1 prototype); it still
+        // reads, as this version's.
         assertEquals(Challenge(123456789, 1240), Challenges.fromText("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMagE"))
         // {"s":-7,"p":5,"v":3,"x":1}: a negative seed is a seed, an unknown key is ignored.
         assertEquals(Challenge(-7, 5, 3), Challenges.fromText("${prefix}1q1YqVrLSNddRKlCyMtVRKlOyMtZRqlCyMqwFAA"))
