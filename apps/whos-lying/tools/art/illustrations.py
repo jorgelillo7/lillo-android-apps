@@ -19,11 +19,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
-from art_lib import Piece, run  # noqa: E402
+from art_lib import SAME_STYLE, Piece, run  # noqa: E402
 
 APP = Path(__file__).resolve().parents[2]
 ANCHOR = "role_civilian"
 ICON_HEAD = "apps/whos-lying/tools/art/icon.png"
+# The icon's pieces redraw the committed head as described, not a new subject in its style.
+ICON_SAME_STYLE = SAME_STYLE.replace("but draw the new subject described", "as described")
 
 STYLE = (
     "Polished glossy 3D cartoon illustration for a mobile party game, in the style of modern "
@@ -81,8 +83,8 @@ PIECES = {
     "pack_games": Piece("1:1", "A pair of red dice, a chess knight and a few blank playing cards arranged together." + OBJECT, size=(256, 256), ref=ANCHOR, key="magenta"),
     "pack_parties": Piece("1:1", "A party popper bursting confetti and streamers next to a bunch of three balloons and a wrapped gift." + OBJECT, size=(256, 256), ref=ANCHOR),
     "pack_christmas": Piece("1:1", "A small decorated Christmas tree with red and gold baubles and a star on top, next to a wrapped present with a red ribbon" + OBJECT, size=(256, 256), ref=ANCHOR),
-    "icon": Piece("1:1", "App icon art for a party game about finding the liar. Redraw exactly the character of the reference image: the same sly grinning head with the black domino eye mask, the same dark brown fedora, the same face, eyes glancing sideways, one eyebrow raised. No speech bubble or anything else beside the cheek or the chin, the cheek and jaw drawn whole. The whole head and the whole hat inside the picture with a clear margin all round, nothing cut off; readable at a tiny size.", ref=ICON_HEAD),
-    "icon_bubble": Piece("1:1", "App icon art: one chunky glossy orange speech bubble, rounded, with a short tail at its lower left, a soft white glossy highlight on its upper left, three small white dots inside it. Only the speech bubble, no character." + OBJECT, ref=ICON_HEAD, key="magenta"),
+    "icon": Piece("1:1", "App icon art for a party game about finding the liar. Redraw exactly the character of the reference image: the same sly grinning head with the black domino eye mask, the same dark brown fedora, the same face, eyes glancing sideways, one eyebrow raised. No speech bubble or anything else beside the cheek or the chin, the cheek and jaw drawn whole. The whole head and the whole hat inside the picture with a clear margin all round, nothing cut off; readable at a tiny size.", ref=ICON_HEAD, same_style=ICON_SAME_STYLE),
+    "icon_bubble": Piece("1:1", "App icon art: one chunky glossy orange speech bubble, rounded, with a short tail at its lower left, a soft white glossy highlight on its upper left, three small white dots inside it. Only the speech bubble, no character." + OBJECT, ref=ICON_HEAD, same_style=ICON_SAME_STYLE, key="magenta"),
 }
 
 if __name__ == "__main__":

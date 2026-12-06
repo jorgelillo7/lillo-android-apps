@@ -14,6 +14,7 @@ import com.jorgelillo.whoslying.data.StateRepository
 import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
+import com.jorgelillo.whoslying.domain.PackShare
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.Scoring
 import com.jorgelillo.whoslying.domain.WordPack
@@ -471,6 +472,31 @@ class GameViewModelTest {
             val recent = awaitMatching { it.recentWords.first() == word }.recentWords
             assertEquals(WordPicker.RECENT_MEMORY, recent.size)
             assertEquals(listOf(word) + old.dropLast(1), recent)
+        }
+    }
+
+    /** Links arrive unasked: the same pack twice is saved once, and the own packs stop at a cap. */
+    @Test
+    fun importsSkipARepeatAndStopAtTheCap() = runTest {
+        val pack = WordPack("custom-x", "Class", "🏫", WordPacks.parseEntries("Desk\nChalk\nBell"))
+        val link = PackShare.link(pack)
+        val store = store()
+        val vm = viewModel(store)
+        vm.saved.filterNotNull().test {
+            awaitItem()
+            val first = assertNotNull(vm.importPack(link))
+            awaitMatching { it.customPacks.size == 1 }
+            assertEquals(first.id, vm.importPack(link)?.id, "the saved one, not a second copy")
+            vm.markWelcomeSeen() // once this later write is saved, a second copy would have been too
+            assertEquals(1, awaitMatching { it.welcomeSeen }.customPacks.size)
+
+            val full = (1 until GameViewModel.MAX_CUSTOM_PACKS).map { pack.copy(id = "custom-$it", name = "Pack $it") }
+            store.update { it.copy(customPacks = it.customPacks + full) }
+            awaitMatching { it.customPacks.size == GameViewModel.MAX_CUSTOM_PACKS }
+            assertNull(vm.importPack(PackShare.link(pack.copy(name = "One more"))))
+            vm.markWelcomeSeen()
+            vm.addPlayer("Ana")
+            assertEquals(GameViewModel.MAX_CUSTOM_PACKS, awaitMatching { it.players.isNotEmpty() }.customPacks.size)
         }
     }
 

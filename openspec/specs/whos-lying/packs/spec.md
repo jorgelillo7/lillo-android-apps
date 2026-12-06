@@ -108,11 +108,15 @@ From Packs a group SHALL make a pack of its own, copy a built-in one to edit (th
 edit and delete its own, and import one from a pasted link or code; the editor SHALL ask for a name
 and at least `PackShare.MIN_WORDS` words, the same minimum a link needs. Deleting a pack SHALL drop it
 from the packs chosen for the next games. A pack link opened from a chat SHALL open the app, save the
-pack under an id of its own and show the packs.
+pack under an id of its own and show the packs. Since links arrive unasked, an import of a pack already
+saved with the same name and words SHALL save nothing new, and once the group keeps
+`GameViewModel.MAX_CUSTOM_PACKS` = 100 packs an import SHALL be refused as invalid.
 
 A group's own words (the class, the office, the family) make the game theirs.
 
 #### Scenario: own packs
 - **WHEN** a pack is made, a built-in one copied, the made one renamed, then deleted while chosen with a built-in one **THEN** both are saved as the group's own beside every built-in pack, the rename replaces it, and the delete leaves the copy and only the built-in pack chosen
 - **WHEN** a pack link is opened from a chat **THEN** the app opens on the packs, which list it, and it is saved with its words as one of the group's own
-- *Verifies:* `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`
+- **WHEN** one link is imported twice, and a new one when 100 packs are kept **THEN** one pack is saved and the second import returns it; the new one is refused and nothing is saved
+- *Verifies:* `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
+  `importsSkipARepeatAndStopAtTheCap`

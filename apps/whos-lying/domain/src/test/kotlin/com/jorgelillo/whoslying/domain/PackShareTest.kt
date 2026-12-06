@@ -130,7 +130,7 @@ class PackShareTest {
             listOf(Entry("Pizarra", listOf("Tiza")), Entry("Recreo"), Entry("Mochila")),
             imported.entries
         )
-        // Tidied down to fewer than three words, a link is refused.
+        // Tidied down to fewer than three words (a repeat but for case), a link is refused.
         assertNull(PackShare.fromText(TOO_FEW_ONCE_TIDIED_LINK))
     }
 
@@ -154,9 +154,9 @@ class PackShareTest {
                 "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITklBAcgtgEuEAFlKsbU6cD0KQanJRan5CiiaUFT45i" +
                 "dnZOagmgoTi62NrQUA"
 
-        /** Three words, one blank and one a repeat of another: Pizarra, "  ", pizarra. */
+        /** Three words, one a repeat of another but for case: Pizarra, pizarra, Recreo. */
         const val TOO_FEW_ONCE_TIDIED_LINK =
             "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
-                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKVaHbiQggIyrwCmILYWAA"
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKVaHbhQAaZQUGpyUWq-Um1sLQA"
     }
 }

@@ -178,7 +178,6 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** setup is at the cap with 3 and with 24 players, in Original and in Mysterious **THEN** the warning reads "Max 1 impostor (or journalist) for 3 players" and "Max 12 impostors (and journalists) for 24 players"; 15 players with 6 of 7 show no warning
 - **WHEN** the players are opened from setup and Ana is renamed **THEN** the list closes back to setup with the new name
 - **WHEN** four players have played 3 rounds of 10 and nine more join (13 are recommended 3 rounds), or 3 rounds are picked in setup **THEN** the match length becomes 5 and the next start keeps the scores and the 3 rounds played; with 7 of 10 played a pick of 5 or 7 becomes 10, and past every option it becomes no limit; before a match, or once it is over, the length asked for stands
-- *Verifies:* `aGroupChangeMidMatchKeepsTheMatchGoing`, `aSettingsChangeNeverEndsAMatchInProgress`
 - *Verifies:* `renamingAPlayerKeepsTheirPlaceAndPoints`, `aRenamedPlayerKeepsTheirScore`,
   `theGroupSizeSetsRoundsAndDiscussionTime`, `setupMysteriousAtTheCap`,
   `setupChaosHasNoImpostorCount`, `theGroupIsOneRowAwayFromSetup`,
@@ -186,7 +185,8 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
   `belowTheCapThereIsNoWarning`,
   `addPlayerTrimsAndSkipsBlanksAndDuplicates`,
   `updateSettingsKeepsImpostorsWithinWhatThePlayersAllow`, `aGameNeedsEnoughPlayers`,
-  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`, `backFromAResultIsSetup`
+  `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`, `backFromAResultIsSetup`,
+  `aGroupChangeMidMatchKeepsTheMatchGoing`, `aSettingsChangeNeverEndsAMatchInProgress`
 
 ### Requirement: A match half played is continued or restarted from the home
 

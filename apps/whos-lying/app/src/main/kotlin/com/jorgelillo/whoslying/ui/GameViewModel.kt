@@ -198,12 +198,27 @@ class GameViewModel(
         s.copy(customPacks = others + pack.copy(custom = true))
     }
 
-    /** A pack shared from another phone (link, chat message or code); null if the text has none. */
+    /**
+     * A pack shared from another phone (link, chat message or code); null if the text has none, or the
+     * group already keeps [MAX_CUSTOM_PACKS]. A pack already saved with the same name and words is not
+     * saved again: the saved one is returned.
+     */
     fun importPack(text: String): WordPack? {
         val pack = PackShare.fromText(text) ?: return null
-        savePack(pack)
+        val own = saved.value?.customPacks.orEmpty()
+        own.firstOrNull { it.sameAs(pack) }?.let { return it }
+        if (own.size >= MAX_CUSTOM_PACKS) return null
+        update { s ->
+            if (s.customPacks.size >= MAX_CUSTOM_PACKS || s.customPacks.any { it.sameAs(pack) }) {
+                s
+            } else {
+                s.copy(customPacks = s.customPacks + pack.copy(custom = true))
+            }
+        }
         return pack
     }
+
+    private fun WordPack.sameAs(other: WordPack) = name == other.name && entries == other.entries
 
     fun deletePack(id: String) = update { s ->
         s.copy(
@@ -303,6 +318,9 @@ class GameViewModel(
 
     companion object {
         private const val GAME_KEY = "game_in_progress"
+
+        /** Own packs a group can import up to: links arrive unasked, so the stored state stays bounded. */
+        const val MAX_CUSTOM_PACKS = 100
         private val json = Json { ignoreUnknownKeys = true }
 
         /** [language] picks the built-in packs: Spanish for "es", English otherwise. */

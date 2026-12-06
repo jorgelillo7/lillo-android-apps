@@ -47,6 +47,7 @@ class Piece:
     size: tuple[int, int] | None = None   # None: icon art kept as PNG in tools/art/
     ref: str | None = None                # repo-relative image path or another piece's id
     key: str = "green"
+    same_style: str | None = None         # what follows the prompt with a reference; default SAME_STYLE
 
 
 def _target(app: Path, piece_id: str, piece: Piece) -> Path:
@@ -62,7 +63,7 @@ def _draw(app: Path, pieces: dict[str, Piece], piece_id: str, raw: Path, style: 
                "--transparent", "--key", piece.key, "--aspect", piece.aspect]
     if piece.ref:
         ref = raw / f"{piece.ref}.png" if piece.ref in pieces else ROOT / piece.ref
-        command[3] = prompt + SAME_STYLE
+        command[3] = prompt + (piece.same_style or SAME_STYLE)
         command += ["--ref", str(ref)]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     prompts = app / "tools/art/prompts"

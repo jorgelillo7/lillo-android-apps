@@ -102,7 +102,10 @@ class Game private constructor(
     val pendingGuess: String? = null,
     /** Who the last vote sent out, and what they were. */
     val lastElimination: Elimination? = null,
-    /** The similar word dealt for this game, whether or not a card shows it; null when the pack had none. */
+    /**
+     * The similar word dealt for this game, whether or not a card shows it (another word of the pack when
+     * the entry has none); null only when the pack has no other word.
+     */
     val similarWord: String? = null
 ) {
     val alive: List<Card> get() = cards.filter { it.player !in eliminated }
