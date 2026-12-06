@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
-import com.jorgelillo.core.screenshottesting.captureScreenshot
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
 import com.jorgelillo.decisionwheel.domain.Wheel
@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: screens are drawn on their own, without the app's singletons.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class WheelScreensScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -47,11 +47,10 @@ class WheelScreensScreenshotTest {
         )
     )
 
-    /** Each screen in the dark look under its name, and in the light look with `_light` added. */
     private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) =
-        compose.captureScreenshot(if (dark) name else "${name}_light") {
-            LilloTheme(if (dark) WheelDark else WheelLight) { content() }
-        }
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) WheelDark else WheelLight, screen)
+        }, content = content)
 
     private fun home(name: String, dark: Boolean = true) =
         shot(name, dark) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) }

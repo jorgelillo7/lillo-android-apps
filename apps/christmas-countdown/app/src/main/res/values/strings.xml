@@ -56,10 +56,7 @@
 
     <!-- About -->
     <string name="about_title">Is it Christmas yet? Countdown</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">No ads, no tracking and no data collected. Made with care by Jorge Lillo.</string>
-    <string name="about_privacy">Privacy policy</string>
-    <string name="about_rate">Rate on Google Play</string>
 
     <!-- Widget -->
     <string name="widget_name">Christmas countdown</string>

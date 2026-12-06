@@ -25,7 +25,7 @@ import org.robolectric.annotation.Config
  * DataStore file can only be open once per process.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = TestChristmasCountdownApplication::class)
+@Config(application = TestChristmasCountdownApplication::class)
 class AdventViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()

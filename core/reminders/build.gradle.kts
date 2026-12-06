@@ -10,10 +10,12 @@ android {
     defaultConfig {
         consumerProguardFiles("consumer-rules.pro")
     }
+    // WorkManager on a clock the test moves (TestWorkManager), for this module's tests and the apps'.
+    testFixtures.enable = true
 }
 
 dependencies {
     api(libs.androidx.work.runtime)
     implementation(libs.androidx.core.ktx)
-    testImplementation(libs.androidx.work.testing)
+    testFixturesApi(libs.androidx.work.testing)
 }

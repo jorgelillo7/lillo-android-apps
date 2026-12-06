@@ -23,7 +23,7 @@ class MorningApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
 /** The morning catch-up on the event day. One test per class: the app's DataStore opens once per process. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = MorningApplication::class)
+@Config(application = MorningApplication::class)
 class MorningWorkerTest {
     private val app: MorningApplication = ApplicationProvider.getApplicationContext()
     private val manager get() = app.getSystemService(NotificationManager::class.java)

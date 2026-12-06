@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 /** The result sheet offers only the scores a best-of length allows. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class ResultSheetTest {
     @get:Rule
     val compose = createComposeRule()

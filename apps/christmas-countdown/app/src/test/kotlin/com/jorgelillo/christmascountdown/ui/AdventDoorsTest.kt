@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 
 /** What each advent door tells, beyond what its picture shows. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class AdventDoorsTest {
     @get:Rule
     val compose = createComposeRule()

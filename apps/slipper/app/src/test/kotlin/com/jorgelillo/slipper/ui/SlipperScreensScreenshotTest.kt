@@ -9,7 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
-import com.jorgelillo.core.screenshottesting.captureScreenshot
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Cat
 import com.jorgelillo.slipper.domain.Chunk
@@ -51,16 +51,15 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: the app's own singletons have no place in a screenshot.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class SlipperScreensScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** Each screen in the night look under its name, and in the day look with `_light` added. */
     private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) =
-        compose.captureScreenshot(if (dark) name else "${name}_light") {
-            LilloTheme(if (dark) KitchenDark else KitchenLight) { content() }
-        }
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) KitchenDark else KitchenLight, screen)
+        }, content = content)
 
     private val saved =
         Saved(

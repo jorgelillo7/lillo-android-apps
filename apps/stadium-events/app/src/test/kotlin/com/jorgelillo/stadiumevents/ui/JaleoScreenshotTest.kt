@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: the app's own onCreate (WorkManager, downloads) has no place in a screenshot.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class JaleoScreenshotTest {
     @get:Rule
     val compose = createComposeRule()

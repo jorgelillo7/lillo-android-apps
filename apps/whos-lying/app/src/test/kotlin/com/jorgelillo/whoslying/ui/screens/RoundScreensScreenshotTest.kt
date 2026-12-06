@@ -35,7 +35,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.designsystem.LilloThemeMode
 import com.jorgelillo.core.designsystem.LocalLilloThemeMode
-import com.jorgelillo.core.screenshottesting.captureScreenshot
+import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.whoslying.domain.Card
 import com.jorgelillo.whoslying.domain.Entry
 import com.jorgelillo.whoslying.domain.Game
@@ -69,7 +69,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 // A bare Application: the app's own onCreate (WorkManager, Firebase…) has no place in a screenshot.
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class RoundScreensScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -79,16 +79,19 @@ class RoundScreensScreenshotTest {
 
     private fun deal(settings: GameSettings) = Game.deal(players, settings, pack, pack.entries.first(), Random(3))
 
-    /** Each screen in the dark look under its name, and in the light look with `_light` added. */
     private fun shot(
         name: String,
         dark: Boolean = true,
         beforeCapture: () -> Unit = {
         },
         content: @Composable () -> Unit
-    ) = compose.captureScreenshot(if (dark) name else "${name}_light", {
-        beforeCapture()
-    }) { LilloTheme(if (dark) NeonDark else NeonLight) { content() } }
+    ) = compose.captureLightDark(
+        name,
+        dark,
+        { isDark, screen -> LilloTheme(if (isDark) NeonDark else NeonLight, screen) },
+        { beforeCapture() },
+        content
+    )
 
     /** Home with a group mid-match (summary header), and a first launch (no group yet). */
     private fun home(name: String, group: HomeGroup?, dark: Boolean = true, seasonal: WordPack? = null) =

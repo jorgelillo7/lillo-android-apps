@@ -76,10 +76,8 @@ private fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     texts = AboutTexts(
         title = stringResource(R.string.about_title),
-        version = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-        body = stringResource(R.string.about_body),
-        rate = stringResource(R.string.about_rate),
-        privacy = stringResource(R.string.about_privacy)
+        versionName = BuildConfig.VERSION_NAME,
+        body = stringResource(R.string.about_body)
     ),
     privacyUrl = LilloLinks.privacyPolicy("stadium-events"),
     playStoreUrl = LilloLinks.playStore(BuildConfig.APPLICATION_ID),

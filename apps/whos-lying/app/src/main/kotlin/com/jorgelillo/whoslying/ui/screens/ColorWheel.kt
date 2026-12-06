@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.ui.theme.Neon
@@ -66,7 +67,7 @@ internal fun ColorWheelDialog(initial: Color, onPick: (Color) -> Unit, onDismiss
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.vote_cancel), color = Neon.Muted) }
+            TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.lillo_cancel), color = Neon.Muted) }
         }
     )
 }

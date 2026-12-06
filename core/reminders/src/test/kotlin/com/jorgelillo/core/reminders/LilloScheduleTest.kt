@@ -3,16 +3,11 @@ package com.jorgelillo.core.reminders
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.work.Clock
-import androidx.work.Configuration
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import androidx.work.testing.SynchronousExecutor
-import androidx.work.testing.WorkManagerTestInitHelper
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -20,7 +15,6 @@ import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 
 class NoopWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result = Result.success()
@@ -31,27 +25,20 @@ class OtherWorker(context: Context, params: WorkerParameters) : Worker(context, 
 }
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
 class LilloScheduleTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val now = LocalDateTime.of(2026, 12, 1, 10, 0)
 
-    /** WorkManager's own clock, moved by hand: a job becomes due without running. */
-    private var clockMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private lateinit var work: TestWorkManager
 
     @Before
     fun startWorkManager() {
-        val config = Configuration.Builder()
-            .setExecutor(SynchronousExecutor())
-            .setClock(Clock { clockMillis })
-            .build()
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, config)
+        work = TestWorkManager(context, now)
     }
 
-    private fun infos(name: String): List<WorkInfo> =
-        WorkManager.getInstance(context).getWorkInfosForUniqueWork(name).get()
+    private fun infos(name: String) = work.jobs(name)
 
-    private fun pending(name: String) = infos(name).filter { it.state == WorkInfo.State.ENQUEUED }
+    private fun pending(name: String) = work.pending(name)
 
     private fun schedule(name: String, at: LocalDateTime) =
         LilloSchedule.at(context, name, NoopWorker::class.java, at, now = now)
@@ -59,9 +46,7 @@ class LilloScheduleTest {
     private fun ensure(name: String, at: LocalDateTime, startedAt: LocalDateTime = now) =
         LilloSchedule.ensure(context, name, NoopWorker::class.java, at, now = startedAt)
 
-    private fun passMinutes(minutes: Long) {
-        clockMillis += TimeUnit.MINUTES.toMillis(minutes)
-    }
+    private fun passMinutes(minutes: Long) = work.passMinutes(minutes)
 
     @Test
     fun aJobWaitsForTheGivenTime() {

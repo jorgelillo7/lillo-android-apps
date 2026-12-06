@@ -9,16 +9,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.jorgelillo.core.designsystem.LilloPasteLinkDialog
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.ui.home.AboutSheet
 import com.jorgelillo.tournaments.ui.home.HomeScreen
-import com.jorgelillo.tournaments.ui.home.ImportDialog
 import com.jorgelillo.tournaments.ui.home.ReplaceDialog
 import com.jorgelillo.tournaments.ui.setup.NewTournamentScreen
 import com.jorgelillo.tournaments.ui.stats.StatsScreen
@@ -122,7 +123,14 @@ internal fun TournamentsApp(vm: TournamentsViewModel) {
         }
     }
 
-    if (showImport) ImportDialog(onImport = vm::importText, onDismiss = { showImport = false })
+    if (showImport) {
+        LilloPasteLinkDialog(
+            title = stringResource(R.string.import_title),
+            placeholder = "https://jorgelillo7.github.io/t/#…",
+            onImport = vm::importText,
+            onDismiss = { showImport = false }
+        )
+    }
     pendingReplace?.let { ReplaceDialog(it, onReplace = vm::replace, onKeep = vm::keepHere) }
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
 }

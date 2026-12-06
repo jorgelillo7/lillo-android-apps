@@ -33,7 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Small behaviours of the HUD and the result screen that a picture would not pin down. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class HudAndVerdictTest {
     @get:Rule
     val compose = createComposeRule()

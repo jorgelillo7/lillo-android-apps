@@ -41,9 +41,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.domain.Wheel
-import com.jorgelillo.decisionwheel.ui.theme.WheelColors
 import com.jorgelillo.decisionwheel.ui.wheel.segmentColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +77,7 @@ internal fun EditScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back)
+                            contentDescription = stringResource(CoreR.string.lillo_back)
                         )
                     }
                 },
@@ -169,7 +169,7 @@ internal fun EditScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.edit_cancel)) }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(CoreR.string.lillo_cancel)) }
             }
         )
     }

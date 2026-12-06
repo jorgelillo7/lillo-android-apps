@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.decisionwheel.domain.AppState
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,15 +29,12 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class WheelFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun tap(tag: String) {
-        compose.waitUntilExactlyOneExists(hasTestTag(tag), TIMEOUT)
-        compose.onNodeWithTag(tag).performClick()
-    }
+    private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
 
     private fun saved(): AppState =
         runBlocking { (compose.activity.application as DecisionWheelApplication).repository.state.first() }

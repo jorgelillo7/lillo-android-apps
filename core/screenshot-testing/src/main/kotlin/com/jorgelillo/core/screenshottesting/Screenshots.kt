@@ -86,6 +86,21 @@ fun ComposeContentTestRule.captureScreenshot(
     onRoot().checkAccessibility()
 }
 
+/** A screenshot's name in one of an app's two looks: the dark one as [name], the light one with `_light` added. */
+fun lookName(name: String, dark: Boolean): String = if (dark) name else "${name}_light"
+
+/**
+ * [captureScreenshot] in the app's dark or light look, named by [lookName]. [theme] puts the
+ * content in the app's look for `dark`, for example `{ dark, content -> LilloTheme(if (dark) D else L, content) }`.
+ */
+fun ComposeContentTestRule.captureLightDark(
+    name: String,
+    dark: Boolean,
+    theme: @Composable (dark: Boolean, content: @Composable () -> Unit) -> Unit,
+    beforeCapture: ComposeContentTestRule.() -> Unit = {},
+    content: @Composable () -> Unit
+) = captureScreenshot(lookName(name, dark), beforeCapture) { theme(dark, content) }
+
 /**
  * Like [captureScreenshot], for a screen with a bottom sheet or a dialog open: those live in their
  * own window, out of reach of a root capture. Captures every window as the screen shows them and

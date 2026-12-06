@@ -1,6 +1,7 @@
 import androidx.baselineprofile.gradle.producer.BaselineProfileProducerExtension
 import com.android.build.api.dsl.TestExtension
 import com.jorgelillo.buildlogic.configureKotlinAndroid
+import com.jorgelillo.buildlogic.intVersion
 import com.jorgelillo.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -23,7 +24,7 @@ class AndroidBaselineProfileConventionPlugin : Plugin<Project> {
             configureKotlinAndroid(this)
             // Generating a profile without root needs Android 13; Macrobenchmark itself, Android 9.
             defaultConfig.minSdk = MIN_SDK
-            defaultConfig.targetSdk = libs.findVersion("targetSdk").get().requiredVersion.toInt()
+            defaultConfig.targetSdk = libs.intVersion("targetSdk")
             defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             // Emulators give noisy timings: fine for generating profiles and for comparing, flagged
             // in the results.

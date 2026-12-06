@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 
 /** Setting up a tournament: the players' list and what Start hands over. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class NewTournamentScreenTest {
     @get:Rule
     val compose = createComposeRule()

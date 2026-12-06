@@ -2,13 +2,14 @@ package com.jorgelillo.slipper
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -24,21 +25,14 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class RunInterruptionTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
-
     private fun advance(millis: Long = FRAME_STEP_MILLIS) = compose.mainClock.advanceTimeBy(millis)
 
-    private fun advanceUntilShown(tag: String) {
-        compose.waitUntil(TIMEOUT) {
-            advance()
-            shown(tag)
-        }
-    }
+    private fun advanceUntilShown(tag: String) = compose.advanceUntilShown(tag, TIMEOUT, FRAME_STEP_MILLIS)
 
     private fun score(): Int = compose.onNodeWithTag("score").fetchSemanticsNode()
         .config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
@@ -57,21 +51,21 @@ class RunInterruptionTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         advance()
-        assertTrue(shown("paused"))
+        assertTrue(compose.shown("paused"))
         repeat(20) { advance() }
         assertEquals(away, score())
 
         // A tap goes on with the same run.
         compose.onNodeWithTag("game").performClick()
         repeat(10) { advance() }
-        assertTrue(!shown("paused"))
+        assertTrue(!compose.shown("paused"))
         val beforeTurning = score()
         assertTrue(beforeTurning > away)
 
         // Turned: the same run comes back, paused, not a new one from zero.
         compose.activityRule.scenario.recreate()
         advanceUntilShown("score")
-        assertTrue(shown("paused"))
+        assertTrue(compose.shown("paused"))
         assertTrue(score() >= beforeTurning)
     }
 

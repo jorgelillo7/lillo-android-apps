@@ -82,8 +82,8 @@ From `docs/audit/crosscut.md` (D11–D15, D23, D24 and the unnumbered entries na
   `robolectric.properties` from the convention plugin.
 - **`illustrations.py` drivers (crosscut, Moves and duplicates) — nit, worth yes.** `tools/art/illustrations.py` re-implements draw, export, target and
   main instead of `scripts/art_lib.run`. Fix: switch to `art_lib.run`.
-- **`LilloAvatar` (crosscut, Owner decisions) — owner decision.** `ui/screens/Art.kt:86-118` `InitialAvatar` is core's unused
-  `LilloAvatar` with a gradient. Either give `LilloAvatar` a brush and use it here, or delete it.
+- **`LilloAvatar` (crosscut, Owner decisions) — deleted in #338.** The owner chose to delete core's unused `LilloAvatar`;
+  `ui/screens/Art.kt:86-118` `InitialAvatar` stays whos-lying's own. Nothing left here.
 - **D23, D24 and three app-only nits — worth no.** The build file (D23), `generate_icon.py` (D24),
   the link intake in `MainActivity.kt:23,30-37`, the `ShareLink` wrapper in `PackShare.kt:22,30`, and
   the settings sheet built from core parts (`Sheets.kt:253-340`, deliberate).

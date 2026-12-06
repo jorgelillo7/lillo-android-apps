@@ -55,10 +55,7 @@
     <string name="advent_close">Cerrar</string>
 
     <string name="about_title">¿Ya es Navidad? Cuenta atrás</string>
-    <string name="about_version">Versión %1$s</string>
     <string name="about_body">Sin anuncios, sin rastreo y sin recoger datos. Hecha con cariño por Jorge Lillo.</string>
-    <string name="about_privacy">Política de privacidad</string>
-    <string name="about_rate">Valorar en Google Play</string>
 
     <string name="widget_name">Cuenta atrás de Navidad</string>
     <string name="widget_description">Días o noches hasta Navidad en tu pantalla de inicio.</string>

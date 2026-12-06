@@ -3,7 +3,6 @@ package com.jorgelillo.slipper
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -11,6 +10,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.domain.Demo
 import com.jorgelillo.slipper.domain.Engine
 import kotlin.test.assertEquals
@@ -28,19 +29,12 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class DemoFlowTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
-
-    private fun advanceUntilShown(tag: String) {
-        compose.waitUntil(TIMEOUT) {
-            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-            shown(tag)
-        }
-    }
+    private fun advanceUntilShown(tag: String) = compose.advanceUntilShown(tag, TIMEOUT, FRAME_STEP_MILLIS)
 
     private fun score(): Int = compose.onNodeWithTag("score").fetchSemanticsNode()
         .config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
@@ -68,7 +62,7 @@ class DemoFlowTest {
             compose.onNodeWithTag("game").performClick()
             compose.waitUntil(TIMEOUT) {
                 compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-                !shown("demo_hold_1")
+                !compose.shown("demo_hold_1")
             }
             repeat(5) { compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS) }
             assertTrue(score() > expectedFirstStop(), "going on after the tap")
