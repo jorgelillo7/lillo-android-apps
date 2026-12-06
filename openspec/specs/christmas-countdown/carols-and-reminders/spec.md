@@ -4,10 +4,12 @@ Carols played by an on-device music-box synthesiser (no audio files), a shuffled
 that does not repeat back to back, and reminders at the moments that matter.
 
 - **Source:** `apps/christmas-countdown/domain/` (`Melody`, `ShuffledPlaylist`,
-  `Reminders`)
+  `Reminders`), `apps/christmas-countdown/app/` (`MusicBoxPlayer`, `ReminderWorker`,
+  `ReminderScheduler`, `SeasonNotifications`, the reminder card in `ChristmasApp`)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`MelodyTest`,
   `ShuffledPlaylistTest`, `RemindersTest`), `apps/christmas-countdown/app/src/test/`
-  (`ReminderSchedulerTest`, `ReminderChainTest`)
+  (`MusicBoxPlayerTest`, `ReminderSchedulerTest`, `ReminderChainTest`, `ReminderWorkerTest`,
+  `AdventFromNotificationTest`, `CountdownFlowTest`)
 
 ---
 
@@ -28,6 +30,18 @@ render SHALL be longer than a looping one, so the last note rings out.
 - *Verifies:* `parsesPitchesSharpsAndRests`, `carolsFillWholeBars`,
   `carolsStayInAMusicBoxRange`, `synthRendersAudibleUnclippedLoop`,
   `nonLoopingRenderLetsTheLastNoteRingOut`
+
+### Requirement: One carol at a time, even across a rotation
+
+The player SHALL run one job at a time: when it is stopped and started again (a rotation) while
+a carol is still being synthesised, the new job SHALL wait for the stopped one before it renders.
+
+Synthesis cannot be cancelled halfway, and the rendered cache and the playlist are not safe to
+share between two threads.
+
+#### Scenario: stop and play while rendering
+- **WHEN** the player is stopped and started while the first carol renders **THEN** no second render starts until the first ends, and the next carol renders after it
+- *Verifies:* `aStoppedCarolStillRenderingNeverRunsAlongsideTheNextOne`
 
 ### Requirement: The playlist plays everything once a round and never repeats back to back
 
@@ -71,3 +85,31 @@ alive at its time.
 - **WHEN** the job planned at start runs through WorkManager **THEN** one new job is planned after it
 - *Verifies:* `ReminderSchedulerTest.theAppsStartKeepsTheReminderThatIsDue`, `ReminderSchedulerTest.theJobItselfMovesTheChainOn`,
   `ReminderChainTest.theJobPlannedAtStartRunsAndPlansTheNextOne`
+
+### Requirement: The job shows a reminder only on its day and while it applies
+
+A job that runs on another day than the one it was planned for (the phone was off) SHALL show
+nothing. The door reminder SHALL show while that day's door is closed and not once it is
+opened. A tap on an advent reminder SHALL open the app on the advent tab.
+
+A reminder about yesterday, or about a door already opened, is noise.
+
+#### Scenario: the job runs
+- **WHEN** yesterday's afternoon job runs today **THEN** no notification shows
+- **WHEN** today's afternoon job runs with the door closed **THEN** the door reminder shows and its tap carries the advent flag
+- **WHEN** it runs again once the door is opened **THEN** nothing shows
+- **WHEN** the app is opened with the advent flag **THEN** the advent calendar shows
+- *Verifies:* `ReminderWorkerTest.aLateJobShowsNothingAndTheDoorReminderOnlyWhileTheDoorIsClosed`,
+  `AdventFromNotificationTest.anAdventReminderOpensTheAdventTab`
+
+### Requirement: Reminders are asked for once
+
+On Android 13 and later, with no notification permission yet, the countdown SHALL show a card
+asking whether to remind. Its answer (or a denial of the permission) SHALL be stored, and the card
+SHALL not show again.
+
+Asking in context, once, is what makes people say yes; asking again after a no is nagging.
+
+#### Scenario: the reminder card
+- **WHEN** the app starts with no permission and no answer **THEN** the card shows; after "No" the answer is stored and the card goes
+- *Verifies:* `modesAdventAboutAndCarols`

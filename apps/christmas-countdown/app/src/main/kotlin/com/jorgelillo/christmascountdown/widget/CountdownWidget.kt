@@ -28,8 +28,6 @@ import com.jorgelillo.christmascountdown.ChristmasCountdownApplication
 import com.jorgelillo.christmascountdown.MainActivity
 import com.jorgelillo.christmascountdown.R
 import com.jorgelillo.christmascountdown.domain.ChristmasCountdown
-import com.jorgelillo.christmascountdown.domain.CountdownState
-import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 
 /** Home-screen widget with the days (or sleeps) left. Refreshed every 30 minutes and on app changes. */
@@ -38,16 +36,8 @@ class CountdownWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as ChristmasCountdownApplication
         val sleepsMode = app.settings.sleepsMode.first()
-        val (value, label) = when (val state = ChristmasCountdown.stateAt(ZonedDateTime.now())) {
-            CountdownState.ChristmasDay -> "🎄" to context.getString(R.string.widget_christmas)
-
-            is CountdownState.Counting -> {
-                val count = if (sleepsMode) state.sleeps else state.timeLeft.days
-                val plural = if (sleepsMode) R.plurals.sleeps_left else R.plurals.widget_days
-                count.toString() to context.resources.getQuantityString(plural, count.toInt())
-            }
-        }
-        provideContent { WidgetContent(value, label) }
+        val face = widgetFace(context.resources, ChristmasCountdown.stateAt(app.now()), sleepsMode)
+        provideContent { WidgetContent(face.value, face.label) }
     }
 }
 

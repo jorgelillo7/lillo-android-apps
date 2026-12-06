@@ -20,10 +20,12 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     name
             }
         }
+        val app = applicationContext as ChristmasCountdownApplication
+        val now = app.now()
         try {
             // Ran late (phone off all day): a reminder for another day is no use any more.
-            if (date != null && slot != null && date == LocalDate.now()) {
-                val settings = (applicationContext as ChristmasCountdownApplication).settings
+            if (date != null && slot != null && date == now.toLocalDate()) {
+                val settings = app.settings
                 val opened = date.dayOfMonth in settings.openedDoors(date.year).first()
                 Reminders.due(date, slot, doorOpenedToday = opened)?.let {
                     SeasonNotifications.show(applicationContext, it, date)
@@ -31,7 +33,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         } finally {
             // Whatever happened to this one, the chain goes on (else it waits for the app to open).
-            ReminderScheduler.scheduleNext(applicationContext)
+            ReminderScheduler.scheduleNext(applicationContext, now.toLocalDateTime())
         }
         return Result.success()
     }

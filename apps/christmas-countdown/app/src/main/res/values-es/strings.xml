@@ -64,6 +64,11 @@
         <item quantity="other">días</item>
         <item quantity="many">días</item>
     </plurals>
+    <plurals name="widget_hours">
+        <item quantity="one">hora</item>
+        <item quantity="many">horas</item>
+        <item quantity="other">horas</item>
+    </plurals>
     <string name="widget_christmas">¡Feliz Navidad!</string>
 
     <!-- Advent: one per AdventActivity (domain); which ones show each year is decided by AdventPlan. -->

@@ -16,10 +16,20 @@ import kotlinx.coroutines.launch
 /**
  * Plays the carols one after another in shuffled order, forever. Each carol is synthesised on
  * the device the first time it comes up (no audio files in the APK) and streamed in small chunks.
+ * [render] synthesises one carol; tests replace it.
  */
-class MusicBoxPlayer(private val scope: CoroutineScope) {
+class MusicBoxPlayer(
+    private val scope: CoroutineScope,
+    private val render: (Melody) -> ShortArray = {
+        MusicBoxSynth.render(it, MusicBoxSynth.DEFAULT_SAMPLE_RATE, loop = false)
+    }
+) {
 
     private val sampleRate = MusicBoxSynth.DEFAULT_SAMPLE_RATE
+
+    // One thread: a stopped job may still be inside render (it cannot be cancelled), and the next
+    // job must not touch the rendered cache or the playlist at the same time.
+    private val playerThread = Dispatchers.Default.limitedParallelism(1)
     private val chunkSize = sampleRate / 10
     private val playlist = ShuffledPlaylist(Carols.all)
     private val rendered = mutableMapOf<Melody, ShortArray>()
@@ -28,13 +38,13 @@ class MusicBoxPlayer(private val scope: CoroutineScope) {
 
     fun play() {
         if (job?.isActive == true) return
-        job = scope.launch(Dispatchers.Default) {
+        job = scope.launch(playerThread) {
             val track = createTrack()
             try {
                 track.play()
                 while (isActive) {
                     val carol = playlist.next()
-                    val pcm = rendered.getOrPut(carol) { MusicBoxSynth.render(carol, sampleRate, loop = false) }
+                    val pcm = rendered.getOrPut(carol) { render(carol) }
                     stream(track, pcm)
                     stream(track, gap)
                 }

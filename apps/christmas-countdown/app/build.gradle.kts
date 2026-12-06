@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jorgelillo.christmascountdown"
-        versionCode = 16
-        versionName = "4.11.1"
+        versionCode = 17
+        versionName = "4.12"
     }
 
     // Release signing and R8: the jorgelillo.android.application convention plugin.

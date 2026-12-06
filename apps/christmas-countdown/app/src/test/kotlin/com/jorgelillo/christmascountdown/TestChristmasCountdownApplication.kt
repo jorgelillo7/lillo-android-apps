@@ -16,5 +16,8 @@ class TestChristmasCountdownApplication : ChristmasCountdownApplication() {
         super.onCreate()
     }
 
-    override fun now(): ZonedDateTime = ZonedDateTime.of(2026, 12, 1, 10, 0, 0, 0, ZoneId.of("Europe/Madrid"))
+    /** What [now] answers; a test may move it. */
+    var clock: ZonedDateTime = ZonedDateTime.of(2026, 12, 1, 10, 0, 0, 0, ZoneId.of("Europe/Madrid"))
+
+    override fun now(): ZonedDateTime = clock
 }
