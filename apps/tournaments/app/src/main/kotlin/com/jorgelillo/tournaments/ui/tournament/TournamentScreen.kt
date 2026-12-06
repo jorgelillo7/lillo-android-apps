@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,11 +93,22 @@ internal fun TournamentScreen(
     val wide = isWideScreen() && sideTabs.isNotEmpty()
     val sideTab = if (tab == Tab.MATCHES) sideTabs.firstOrNull() ?: Tab.MATCHES else tab
 
-    // Confetti only when the champion is decided while watching, not every time the screen opens.
-    val championAtOpen = rememberSaveable(t.id) { t.champion ?: -1 }
-    val celebrate = t.champion?.takeIf { it != championAtOpen }
+    // Confetti only when the champion is decided while watching: not when the screen opens, and not
+    // again when it is recreated (rotation), so the champion celebrated is saved.
+    var celebrated by rememberSaveable(t.id) { mutableIntStateOf(t.champion ?: NO_CHAMPION) }
+    var burst by remember { mutableStateOf<Int?>(null) }
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(celebrate) { if (celebrate != null) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    val champion = t.champion
+    LaunchedEffect(champion) {
+        if (champion == null) {
+            celebrated = NO_CHAMPION
+            burst = null
+        } else if (champion != celebrated) {
+            celebrated = champion
+            burst = champion
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         LilloPage(
@@ -200,7 +212,7 @@ internal fun TournamentScreen(
                 Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, tab, onEdit) }
             }
         }
-        ConfettiBurst(celebrate, Arena.Confetti, Modifier.fillMaxSize())
+        ConfettiBurst(burst, Arena.Confetti, Modifier.fillMaxSize())
     }
 
     editing?.let { key ->
@@ -246,6 +258,7 @@ internal fun TournamentScreen(
 }
 
 private val MATCHES_PANE_WIDTH = 400.dp
+private const val NO_CHAMPION = -1
 
 @Composable
 private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {

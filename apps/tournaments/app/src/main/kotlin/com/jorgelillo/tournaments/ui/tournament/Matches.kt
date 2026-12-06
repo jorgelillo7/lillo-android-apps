@@ -53,6 +53,7 @@ import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Match
 import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Tournament
+import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.resultSentence
 import com.jorgelillo.tournaments.ui.roundName
 import com.jorgelillo.tournaments.ui.theme.Arena
@@ -131,6 +132,14 @@ private fun MatchCard(t: Tournament, m: Match, onEdit: (Match) -> Unit) {
         PlayerLine(t.player(m.a)?.name, m.winsA, done, winner == m.a && winner != null)
         PlayerLine(t.player(m.b)?.name, m.winsB, done, winner == m.b && winner != null)
         if (m.draw) Text(stringResource(R.string.match_draw), color = Arena.Muted, fontSize = 12.sp)
+        if (isRematch(t, m)) {
+            Text(
+                stringResource(R.string.match_rematch),
+                color = Arena.Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.testTag("rematch")
+            )
+        }
         if (m.comment.isNotBlank()) {
             Text(
                 "“${m.comment}”",
@@ -147,6 +156,14 @@ private fun MatchCard(t: Tournament, m: Match, onEdit: (Match) -> Unit) {
             Text(stringResource(R.string.match_tap_to_score), color = Arena.AccentText, fontSize = 12.sp)
         }
     }
+}
+
+/** A Swiss pairing of two players who already met in an earlier round (when no other pairing was left). */
+private fun isRematch(t: Tournament, m: Match): Boolean {
+    val a = m.a ?: return false
+    val b = m.b ?: return false
+    return m.stage == Stage.SWISS &&
+        t.matches.any { it.stage == Stage.SWISS && it.round < m.round && it.involves(a) && it.involves(b) }
 }
 
 @Composable
@@ -246,12 +263,20 @@ internal fun ResultSheet(
     } else {
         null
     }
-    val laterReset = match.stage == Stage.ELIMINATION &&
+    val picked = when (outcome) {
+        0 -> match.a
+        1 -> match.b
+        else -> null
+    }
+    val laterScored = match.stage == Stage.ELIMINATION &&
         t.matches.any {
             it.stage == Stage.ELIMINATION && it.round > match.round &&
                 it.slot == match.slot shr (it.round - match.round) &&
                 (it.winsA + it.winsB > 0)
         }
+    // A new score with the same winner moves nobody on, so nothing after it is cleared; clearing it does.
+    val laterReset = laterScored && picked != current
+    val clearResets = laterScored && !laterReset && match.isDone(t.bestOf)
 
     LilloSheet(onDismiss, Arena.Raised) {
         Text(res.roundName(t, match), color = Arena.GoldText, fontWeight = FontWeight.Bold)
@@ -325,7 +350,26 @@ internal fun ResultSheet(
             Text(
                 stringResource(R.string.result_resets_later),
                 color = Arena.CoralText,
-                fontSize = 13.sp
+                fontSize = 13.sp,
+                modifier = Modifier.testTag("resets_later")
+            )
+        }
+        if (clearResets) {
+            Text(
+                stringResource(R.string.result_clear_resets_later),
+                color = Arena.CoralText,
+                fontSize = 13.sp,
+                modifier = Modifier.testTag("clear_resets_later")
+            )
+        }
+        if (match.stage == Stage.SWISS && Tournaments.topCutStarted(t)) {
+            Text(
+                stringResource(
+                    if (Tournaments.canReseedTopCut(t)) R.string.result_reseeds_cut else R.string.result_cut_stays
+                ),
+                color = Arena.CoralText,
+                fontSize = 13.sp,
+                modifier = Modifier.testTag("cut_warning")
             )
         }
         LilloBigButton(stringResource(R.string.result_save), {

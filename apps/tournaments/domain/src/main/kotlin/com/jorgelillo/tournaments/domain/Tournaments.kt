@@ -27,15 +27,21 @@ object Tournaments {
         val base = Tournament(
             id = id, name = name.trim(), game = game.trim(), epochDay = epochDay, bestOf = bestOf,
             format = format, players = players,
-            swissRounds = if (format == Format.SWISS) swissRounds.coerceIn(1, names.size - 1 + names.size % 2) else 0,
-            topCut = if (format == Format.SWISS) topCut.takeIf { it < names.size } ?: 0 else 0
+            swissRounds = if (format == Format.SWISS) swissRounds.coerceIn(1, Swiss.maxRounds(names.size)) else 0,
+            topCut = if (format == Format.SWISS) fittingTopCut(topCut, names.size) else 0
         )
         return draw(base, random)
     }
 
-    /** The random draw, again. Only before any result is in. */
+    /** [topCut] if it leaves someone out of a field of [players], else no cut. */
+    fun fittingTopCut(topCut: Int, players: Int): Int = topCut.takeIf { it < players } ?: 0
+
+    /**
+     * The random draw, again. Only before any result is in: otherwise [t] comes back as it is
+     * (a second tap after the first one's results landed).
+     */
     fun draw(t: Tournament, random: Random): Tournament {
-        check(canRedraw(t)) { "results already in" }
+        if (!canRedraw(t)) return t
         val matches = when (t.format) {
             Format.ELIMINATION -> Bracket.build(Bracket.draw(t.players, random))
             Format.SWISS -> Swiss.pairRound(t.copy(matches = emptyList()), 1, random)
@@ -65,7 +71,25 @@ object Tournaments {
         require(!draw || match.stage == Stage.SWISS) { "no draws in elimination" }
         val updated = match.copy(winsA = winsA, winsB = winsB, draw = draw && winsA == winsB, comment = comment.trim())
         val matches = t.matches.map { if (it.sameAs(match)) updated else it }
-        return t.copy(matches = Bracket.advance(matches, t.bestOf), revision = t.revision + 1)
+        val next = t.copy(matches = Bracket.advance(matches, t.bestOf), revision = t.revision + 1)
+        return if (match.stage == Stage.SWISS && canReseedTopCut(t)) reseedTopCut(next) else next
+    }
+
+    /** The top cut has started: a Swiss result changed now may move who is in it. */
+    fun topCutStarted(t: Tournament): Boolean = t.format == Format.SWISS && t.eliminationRounds > 0
+
+    /** The top cut has started and none of its results is in: a Swiss change seeds it again. */
+    fun canReseedTopCut(t: Tournament): Boolean =
+        topCutStarted(t) && t.matches.none { it.stage == Stage.ELIMINATION && it.winsA + it.winsB > 0 }
+
+    /** The cut seeded again from the Swiss table, or taken away while the Swiss rounds are not all decided. */
+    private fun reseedTopCut(t: Tournament): Tournament {
+        val swiss = t.copy(matches = t.matches.filter { it.stage == Stage.SWISS })
+        return if (swiss.isSwissOver) {
+            swiss.copy(matches = swiss.matches + Bracket.build(Swiss.topCut(swiss, t.topCut)))
+        } else {
+            swiss
+        }
     }
 
     /** Wipes a result (the match is played again). */
@@ -81,8 +105,9 @@ object Tournaments {
     fun currentSwissRound(t: Tournament): Int =
         t.matches.filter { it.stage == Stage.SWISS }.maxOfOrNull { it.round } ?: 0
 
+    /** [t] as it is when the round can't be paired (a second tap on the button). */
     fun pairNextRound(t: Tournament, random: Random = Random.Default): Tournament {
-        check(canPairNextRound(t)) { "round not finished" }
+        if (!canPairNextRound(t)) return t
         val next = Swiss.pairRound(t, currentSwissRound(t) + 1, random)
         return t.copy(matches = t.matches + next, revision = t.revision + 1)
     }
@@ -94,8 +119,9 @@ object Tournaments {
             t.round(Stage.SWISS, current).none { !it.isBye && (it.winsA + it.winsB > 0 || it.draw) }
     }
 
+    /** [t] as it is when the round can no longer be undone. */
     fun unpairLastRound(t: Tournament): Tournament {
-        check(canUnpairLastRound(t))
+        if (!canUnpairLastRound(t)) return t
         val current = currentSwissRound(t)
         return t.copy(
             matches = t.matches.filterNot { it.stage == Stage.SWISS && it.round == current },
@@ -106,8 +132,9 @@ object Tournaments {
 
     fun canStartTopCut(t: Tournament): Boolean = t.topCut > 0 && t.isSwissOver && t.eliminationRounds == 0
 
+    /** [t] as it is when the cut can't start (already started, Swiss not over). */
     fun startTopCut(t: Tournament): Tournament {
-        check(canStartTopCut(t))
+        if (!canStartTopCut(t)) return t
         return t.copy(matches = t.matches + Bracket.build(Swiss.topCut(t, t.topCut)), revision = t.revision + 1)
     }
 

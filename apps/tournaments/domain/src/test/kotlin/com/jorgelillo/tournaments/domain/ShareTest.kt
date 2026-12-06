@@ -146,4 +146,141 @@ class ShareTest {
         )
         assertTrue(Share.isWellFormed(biggest))
     }
+
+    /**
+     * Links made by the released app (knockouts of 3, 16 and 64, a Swiss of 9 with a top 4, an odd
+     * Swiss played to its most rounds with draws, a Swiss edited after its cut started) still
+     * decode, to the same tournament: every field, defaults included, as the released app read it.
+     */
+    @Test
+    fun linksTheReleasedAppMadeStillDecodeIdentically() {
+        val lines = checkNotNull(javaClass.getResource("/released-links.txt")).readText().lines().filter {
+            it.isNotBlank()
+        }
+        lines.chunked(3).forEach { (label, code, content) ->
+            assertEquals(content, Share.decode(code)?.toString(), label)
+        }
+    }
+
+    /**
+     * A crafted link can put a match where no tournament has one: a knockout round past the
+     * bracket (round 25 would lay out 2^24 cells), a slot past its round, two matches in one place
+     * (the lists key matches by place), a Swiss round past the rounds played, a draw in a
+     * knockout. Or a day no calendar shows, a revision about to overflow, a cut as big as the field.
+     */
+    @Test
+    fun aLinkWithAMatchWhereNoTournamentHasOneIsRefused() {
+        val t = played()
+        val first = t.matches.first()
+        fun with(vararg extra: Match) = t.copy(matches = t.matches + extra)
+        val swiss = Tournaments.create(
+            "s1",
+            "Suizo",
+            20_000,
+            names.take(9),
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        listOf(
+            with(Match(Stage.ELIMINATION, 25, 0, 1, 2)),
+            with(Match(Stage.ELIMINATION, 5, 0)),
+            with(Match(Stage.ELIMINATION, 1, 8, 1, 2)),
+            with(first.copy(a = first.b, b = first.a)),
+            with(Match(Stage.SWISS, 1, 0, 1, 2)),
+            t.copy(
+                matches = t.matches.mapIndexed { i, m ->
+                    if (i ==
+                        0
+                    ) {
+                        m.copy(winsA = 1, winsB = 1, draw = true)
+                    } else {
+                        m
+                    }
+                }
+            ),
+            t.copy(epochDay = Long.MAX_VALUE),
+            t.copy(revision = Int.MAX_VALUE),
+            t.copy(swissRounds = 3),
+            swiss.copy(matches = swiss.matches + Match(Stage.SWISS, swiss.swissRounds + 1, 0, 1, 2)),
+            swiss.copy(matches = swiss.matches + Match(Stage.SWISS, 1, 5, 1, 2)),
+            swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 3, 0, 1, 2)),
+            swiss.copy(swissRounds = Swiss.maxRounds(9) + 1),
+            Tournaments.create("s2", "Suizo", 20_000, names.take(8), Format.SWISS, random = Random(2)).copy(topCut = 8),
+            t.copy(matches = t.matches.filter { it.stage == Stage.ELIMINATION && it.round == 2 && it.slot == 3 }),
+            t.copy(matches = t.matches.drop(1)),
+            swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 1, 0, 1, 2))
+        ).forEachIndexed { i, crafted ->
+            assertNull(Share.decode(Share.encode(crafted)), "crafted link $i")
+        }
+    }
+
+    /**
+     * Whatever the app does to a tournament (results, draws, corrections, cleared results, pairings,
+     * undone pairings, redraws, top cuts), of any size and either format, it stays well formed, so
+     * it can always be sent.
+     */
+    @Test
+    fun everyStepTheAppTakesStaysWellFormed() {
+        val random = Random(11)
+        repeat(300) { run ->
+            val n = random.nextInt(Tournaments.MIN_PLAYERS, Tournaments.MAX_PLAYERS + 1).let {
+                if (run % 3 ==
+                    0
+                ) {
+                    it
+                } else {
+                    it % 12 + 2
+                }
+            }
+            val format = if (random.nextBoolean()) Format.SWISS else Format.ELIMINATION
+            var t = Tournaments.create(
+                "r$run",
+                "Run $run",
+                20_000,
+                (1..n).map { "P$it" },
+                format,
+                bestOf = Tournaments.BEST_OF.random(random),
+                swissRounds = random.nextInt(1, Swiss.maxRounds(n) + 1),
+                topCut = Tournaments.TOP_CUTS.random(random),
+                random = random
+            )
+            repeat(200) {
+                assertTrue(Share.isWellFormed(t), "run $run: $t")
+                val needed = Match.needed(t.bestOf)
+                val playable = t.matches.filter { it.a != null && it.b != null }
+                t = when (random.nextInt(8)) {
+                    0, 1, 2 -> Tournaments.pending(t).firstOrNull()?.let { m ->
+                        if (random.nextBoolean()) {
+                            Tournaments.record(
+                                t,
+                                m,
+                                needed,
+                                random.nextInt(needed)
+                            )
+                        } else {
+                            Tournaments.record(t, m, random.nextInt(needed), needed)
+                        }
+                    } ?: t
+
+                    3 -> playable.randomOrNull(random)?.let { m ->
+                        if (m.stage == Stage.SWISS && random.nextBoolean()) {
+                            Tournaments.record(t, m, needed - 1, needed - 1, draw = true)
+                        } else {
+                            Tournaments.record(t, m, needed, 0, "fix")
+                        }
+                    } ?: t
+
+                    4 -> playable.randomOrNull(random)?.let { Tournaments.clear(t, it) } ?: t
+
+                    5 -> Tournaments.pairNextRound(t, random)
+
+                    6 -> if (random.nextInt(4) == 0) Tournaments.unpairLastRound(t) else Tournaments.draw(t, random)
+
+                    else -> Tournaments.startTopCut(t)
+                }
+            }
+            assertTrue(Share.isWellFormed(t), "run $run: $t")
+        }
+    }
 }

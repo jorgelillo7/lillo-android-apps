@@ -4,7 +4,7 @@ Card tournament on Friday? Office ping-pong league? Set it up in seconds and see
 Knockout for any number of players (byes are spread for you) or Swiss, where everyone plays every round, with a final knockout for the best if you like.
 
 🏆 TWO-SIDED BRACKET
-The classic bracket with the final in the middle. A gold line follows each winner all the way to the champion. Pinch to zoom or turn the phone to see it whole.
+The classic bracket with the final in the middle. A gold line follows each winner all the way to the champion. Upright, a phone shows it round by round; turn it to see the whole bracket and pinch to zoom.
 
 📝 RESULTS IN ONE TAP
 "Pepe beat Luis 2–1", with an optional comment ("20 life to 0"). One game, best of 3 or best of 5.

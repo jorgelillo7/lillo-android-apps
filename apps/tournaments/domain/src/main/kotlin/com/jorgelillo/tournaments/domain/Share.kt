@@ -1,6 +1,7 @@
 package com.jorgelillo.tournaments.domain
 
 import com.jorgelillo.core.sharelink.ShareLink
+import java.time.LocalDate
 
 /**
  * A whole tournament inside a link (`https://jorgelillo7.github.io/t/#…`), so it moves to another
@@ -30,30 +31,61 @@ object Share {
     const val MAX_PLAYER_NAME = 200
     const val MAX_COMMENT = 80
 
-    /** Every match points at players of the tournament, sizes and texts within what the app creates. */
+    /** Days the app can show: years 1 to 9999. */
+    val DAYS = LocalDate.of(1, 1, 1).toEpochDay()..LocalDate.of(9999, 12, 31).toEpochDay()
+
+    /** Far above the changes any tournament sees, far below an overflow. */
+    const val MAX_REVISION = 1_000_000_000
+
+    /**
+     * Everything within what the app creates: texts and sizes, players with distinct ids, and each
+     * match in a place the tournament has (a knockout round its bracket has, a Swiss round it plays,
+     * a slot that round has, one match per place) between its own players. A knockout is whole,
+     * every place of its bracket filled, or (a top cut not started yet) absent.
+     */
     fun isWellFormed(t: Tournament): Boolean {
+        val n = t.players.size
         val ids = t.players.map { it.id }.toSet()
-        val maxRounds = Tournaments.MAX_PLAYERS
-        val maxMatches = Tournaments.MAX_PLAYERS * (maxRounds + 1)
+        val swiss = t.format == Format.SWISS
+        val knockoutSize = when {
+            !swiss -> Bracket.size(n)
+            t.topCut > 0 -> Bracket.size(t.topCut)
+            else -> 0
+        }
+        val knockoutRounds = if (knockoutSize == 0) 0 else Bracket.rounds(knockoutSize)
+        val knockoutMatches = t.matches.count { it.stage == Stage.ELIMINATION }
+        val wholeKnockout = knockoutMatches == knockoutSize - 1 || (swiss && knockoutMatches == 0)
+        val needed = Match.needed(t.bestOf)
+        fun inPlace(m: Match): Boolean = when (m.stage) {
+            Stage.SWISS -> swiss && m.round in 1..t.swissRounds && m.slot in 0 until (n + 1) / 2
+            Stage.ELIMINATION -> m.round in 1..knockoutRounds && m.slot in 0 until (knockoutSize shr m.round) && !m.draw
+        }
         return t.id.length in 1..MAX_ID &&
             t.name.length <= MAX_NAME &&
             t.game.length <= MAX_GAME &&
-            t.players.size in Tournaments.MIN_PLAYERS..Tournaments.MAX_PLAYERS &&
-            ids.size == t.players.size &&
-            t.players.all { it.name.isNotBlank() && it.name.length <= MAX_PLAYER_NAME } &&
+            t.epochDay in DAYS &&
+            n in Tournaments.MIN_PLAYERS..Tournaments.MAX_PLAYERS &&
+            ids.size == n &&
+            t.players.all {
+                it.id in 1..Tournaments.MAX_PLAYERS && it.name.isNotBlank() &&
+                    it.name.length <= MAX_PLAYER_NAME
+            } &&
             t.bestOf in Tournaments.BEST_OF &&
+            (if (swiss) t.swissRounds in 1..Swiss.maxRounds(n) else t.swissRounds == 0) &&
             t.topCut in Tournaments.TOP_CUTS &&
-            t.swissRounds in 0..t.players.size &&
-            t.revision >= 0 &&
-            t.matches.size <= maxMatches &&
+            (if (swiss) Tournaments.fittingTopCut(t.topCut, n) == t.topCut else t.topCut == 0) &&
+            t.revision in 0..MAX_REVISION &&
+            wholeKnockout &&
+            t.matches.distinctBy { Triple(it.stage, it.round, it.slot) }.size == t.matches.size &&
             t.matches.all { m ->
                 (m.a == null || m.a in ids) &&
                     (m.b == null || m.b in ids) &&
                     (m.a == null || m.a != m.b) &&
-                    m.round in 1..maxRounds &&
-                    m.slot in 0 until Tournaments.MAX_PLAYERS &&
-                    m.winsA in 0..Match.needed(t.bestOf) &&
-                    m.winsB in 0..Match.needed(t.bestOf) &&
+                    inPlace(m) &&
+                    m.winsA in 0..needed &&
+                    m.winsB in 0..needed &&
+                    !(m.winsA == needed && m.winsB == needed) &&
+                    (!m.draw || m.winsA == m.winsB) &&
                     m.comment.length <= MAX_COMMENT
             }
     }

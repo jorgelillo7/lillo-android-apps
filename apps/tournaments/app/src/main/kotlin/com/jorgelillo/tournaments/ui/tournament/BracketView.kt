@@ -191,7 +191,8 @@ internal fun BracketView(t: Tournament, onEdit: (Match) -> Unit) {
                 }
             }
         }
-        // Only in portrait, where it doesn't fit at full size; in landscape they'd cover cards (pinch still works).
+        // Only where the window is not short (tablets; a phone upright reads round by round), when the bracket
+        // doesn't fit at full size; on a short window they'd cover cards (pinch still works).
         if (fit < 1f && !short) {
             ZoomButtons(
                 onOut = { userZoom = (zoom / ZOOM_STEP).coerceAtLeast(MIN_ZOOM) },

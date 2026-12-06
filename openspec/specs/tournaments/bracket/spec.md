@@ -8,7 +8,7 @@ best-of series per match, a two-sided layout, and the champion's path.
 - **Verified by:** `apps/tournaments/domain/src/test/` (`BracketTest`,
   `LayoutStatsLibraryTest`), `apps/tournaments/app/src/test/`
   (`TournamentFlowTest`, `ResultSheetTest`, `TournamentScreensScreenshotTest`,
-  `NewTournamentScreenTest`)
+  `NewTournamentScreenTest`, `CelebrationTest`, `TournamentsViewModelTest`)
 
 ---
 
@@ -47,10 +47,32 @@ A result edited under later rounds would leave a bracket nobody actually played.
 - **WHEN** a tournament has no results **THEN** it can be redrawn, which changes the matches; after one result it cannot
 - **WHEN** a result is entered **THEN** best of 1 offers no score, best of 3 offers 2–0 and 2–1, best of 5 offers 3–0, 3–1 and 3–2 (never 3–3), and a Swiss draw in best of 3 offers 0–0 and 1–1
 - **WHEN** a tournament is changed (a result, a cleared result, a new Swiss round) **THEN** its revision goes up by one each time, and a shared copy keeps its day, revision and champion
-- *Verifies:* `playingItOutCrownsAChampion`, `changingAnEarlierResultClearsWhatFollowed`,
+- **WHEN** the result of a semifinal whose final has a score is edited **THEN** the warning that later matches are cleared shows only once the other player is picked as winner; until then the sheet says clearing the result clears them
+- *Verifies:* `theClearsWhatFollowedWarningShowsOnlyWhenTheWinnerChanges`, `playingItOutCrownsAChampion`, `changingAnEarlierResultClearsWhatFollowed`,
   `bestOfOneAndFive`, `redrawOnlyBeforeResults`, `theScoresOfferedFollowTheBestOf`,
   `bestOfThreeOffersTwoScores`, `bestOfOneHasNoScoreToPick`, `aSwissDrawOffersLevelScoresOnly`,
   `everyChangeBumpsTheRevision`
+### Requirement: A second tap on a step already taken changes nothing
+
+"Pair round N", "Start top N", undoing pairings and the redraw SHALL leave the tournament as it
+is when they are no longer allowed: a double tap sends the change twice, and the second one
+lands after the first.
+
+#### Scenario: double taps
+- **WHEN** a round is paired, then paired again; undone, then undone again; the cut started, then started again; a played knockout redrawn **THEN** each second change returns the tournament unchanged
+- **WHEN** two "pair the next round" changes reach the ViewModel in a row **THEN** one round is paired and the revision goes up once
+- *Verifies:* `aSecondTapOnAStepAlreadyTakenChangesNothing`, `aDoubleTapOnPairNextRoundPairsOnce`
+
+### Requirement: The champion is celebrated once
+
+Confetti and a long-press buzz SHALL mark a champion decided while the tournament is on screen,
+not one already decided when it opens, and not again when the screen is recreated (rotation).
+
+#### Scenario: celebrating
+- **WHEN** a two-player final gets its result while shown, then the screen is recreated **THEN** the phone buzzed once
+- **WHEN** the final's result is then cleared and entered again **THEN** the phone buzzes a second time
+- *Verifies:* `theChampionIsCelebratedOnceNotAgainWhenTheScreenIsRecreated`
+
 ### Requirement: The two-sided layout and the champion's path
 
 For three rounds the layout SHALL have 5 columns and 2 rows with 7 cells, the first-round
@@ -97,16 +119,20 @@ a time.
 
 A new tournament SHALL take its players from a typed or pasted list split at commas and
 semicolons, SHALL refuse a name already in (ignoring case and surrounding spaces) with a
-message, and SHALL store its name, game and player names trimmed. A Swiss SHALL play at most
+message, and SHALL store its name, game and player names trimmed. A pasted list that would pass
+64 players SHALL add who fits and say how many were left out. A Swiss SHALL play at most
 n − 1 rounds (n for an odd field), and a top cut SHALL be dropped unless it is smaller than the
-field.
+field; the rounds and cut shown SHALL be those, for the field as it is now.
 
 #### Scenario: players and settings
 - **WHEN** "Ann, Bob;Cat, ann" is added and Start is tapped **THEN** Ann, Bob and Cat are in, "ann" is refused with a message, and the tournament has those three players
 - **WHEN** a tournament is created with spaces around its name, game and player names **THEN** they are stored trimmed
 - **WHEN** a four-player Swiss asks for 10 rounds and a top 4, and a five-player one for 10 rounds and a top 2 **THEN** the first gets 3 rounds and no cut, the second 5 rounds and its top 2
+- **WHEN** 66 names are pasted **THEN** the message says 2 were left out, and the tournament has 64 players
+- **WHEN** eight players get five rounds and a top 4, then four are removed **THEN** the screen shows 3 rounds and no cut, + stays at 3, and Start creates 3 rounds and no cut
 - *Verifies:* `aPastedListAddsEveryoneOnceAndStartCreatesTheTournament`,
-  `aNewTournamentTrimsItsTextsAndFitsItsSwissSettings`
+  `aNewTournamentTrimsItsTextsAndFitsItsSwissSettings`, `aPastedListPastSixtyFourSaysHowManyWereLeftOut`,
+  `theRoundsAndCutShownFitTheFieldAsItIsNow`
 
 ### Requirement: A knockout can be played from creation to champion
 

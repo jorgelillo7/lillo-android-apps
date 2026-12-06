@@ -107,12 +107,28 @@ internal fun NewTournamentScreen(
         val names = raw.split(',', '\n', ';').map { it.trim() }.filter { it.isNotEmpty() }
         val taken = players.map(Stats::key).toMutableSet()
         val (added, duplicates) = names.partition { taken.add(Stats.key(it)) }
-        added.take(Tournaments.MAX_PLAYERS - players.size).forEach(players::add)
-        error = if (duplicates.isNotEmpty()) duplicateMessage.format(duplicates.first()) else null
+        val room = Tournaments.MAX_PLAYERS - players.size
+        added.take(room).forEach(players::add)
+        val leftOut = added.size - room
+        error = when {
+            leftOut > 0 -> resources.getQuantityString(
+                R.plurals.setup_left_out,
+                leftOut,
+                leftOut,
+                Tournaments.MAX_PLAYERS
+            )
+
+            duplicates.isNotEmpty() -> duplicateMessage.format(duplicates.first())
+
+            else -> null
+        }
         newPlayer = ""
     }
 
-    val rounds = if (swissRounds == 0) Swiss.recommendedRounds(players.size) else swissRounds
+    // What is shown is what gets created: rounds and cut fitted to the field as it is now.
+    val maxRounds = Swiss.maxRounds(players.size)
+    val rounds = (if (swissRounds == 0) Swiss.recommendedRounds(players.size) else swissRounds).coerceIn(1, maxRounds)
+    val cut = Tournaments.fittingTopCut(topCut, players.size)
     val defaultName = stringResource(R.string.setup_default_name, formatDay(day))
     val canStart = players.size >= Tournaments.MIN_PLAYERS
     val start = {
@@ -126,7 +142,7 @@ internal fun NewTournamentScreen(
                 bestOf = bestOf,
                 game = game,
                 swissRounds = rounds,
-                topCut = topCut
+                topCut = cut
             )
         )
     }
@@ -239,11 +255,16 @@ internal fun NewTournamentScreen(
                         Text(stringResource(R.string.setup_swiss_rounds), modifier = Modifier.weight(1f))
                         IconButton(onClick = {
                             swissRounds = (rounds - 1).coerceAtLeast(1)
-                        }) { Text("−", fontSize = 22.sp) }
-                        Text("$rounds", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        }, modifier = Modifier.testTag("rounds_less")) { Text("−", fontSize = 22.sp) }
+                        Text(
+                            "$rounds",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            modifier = Modifier.testTag("rounds")
+                        )
                         IconButton(onClick = {
-                            swissRounds = (rounds + 1).coerceAtMost(maxOf(1, players.size - 1))
-                        }) { Icon(Icons.Filled.Add, null) }
+                            swissRounds = (rounds + 1).coerceAtMost(maxRounds)
+                        }, modifier = Modifier.testTag("rounds_more")) { Icon(Icons.Filled.Add, null) }
                     }
                     Label(stringResource(R.string.setup_top_cut))
                     Segmented(
@@ -257,7 +278,7 @@ internal fun NewTournamentScreen(
                                     stringResource(R.string.setup_top_cut_n, it)
                                 }
                         },
-                        selected = topCut,
+                        selected = cut,
                         onSelect = { topCut = it },
                         tag = "cut",
                         enabled = { it == 0 || it < players.size }

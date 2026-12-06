@@ -1,11 +1,11 @@
 # Capability: swiss
 
 Swiss rounds: everyone plays every round against a similarly ranked opponent, with no
-rematches over the recommended rounds, one bye per player, organised-play points and tie-breakers, and an optional
+rematches over the recommended rounds and the last two counts setup offers, one bye per player, organised-play points and tie-breakers, and an optional
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
-- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`)
+- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`)
 
 ---
 
@@ -25,6 +25,40 @@ SHALL be re-pairable, and once a result is in it SHALL NOT.
 - *Verifies:* `recommendedRounds`, `noRematchesAndOneByeEach`, `byeCountsAsAWin`,
   `unpairWhileTheRoundIsUntouched`
 
+### Requirement: More rounds than recommended: by points, a rotation at the last two counts
+
+Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`). For a Swiss not set to
+the last two counts, pairing up to the recommended rounds SHALL be the released app's, pairing for pairing. Past them it SHALL still go by
+points, with the bye chosen inside a search bounded to 50,000 steps, and
+SHALL repeat a match or give a second bye only when that search finds no pairing that avoids both;
+for fields it can search through (checked against every pairing for 5 to 10 players) that means
+only when none exists. A Swiss set to the last two counts setup offers
+(`Swiss.usesRotation`: n − 2 and n − 1 for an even field, n − 1 and n for an odd one) SHALL pair
+every round after the first from a round-robin rotation (the circle method) seated from round
+1's pairings, each round the unused rotation round whose pairs sit closest in the standings: no
+pair SHALL meet twice and nobody SHALL get two byes. One whose rounds don't follow the rotation
+(paired by an earlier version) SHALL go by points. Pairing SHALL return at once for the biggest
+field, whatever its history, and a pairing that repeats an earlier match SHALL be marked as a
+rematch in the match list.
+
+Measured over 300 tournaments each, pairing by points leaves a rematch only at those two counts
+(6 % of 8-player, 13 % of 12-player and 25 % of 16-player tournaments), while the rotation puts a
+winner against a loser in round 2 in 41 to 95 % of them. A round runs inside the store update: a
+search that grows with the history would stall every save.
+
+#### Scenario: pairing past the recommended rounds
+- **WHEN** 3 to 16 players play the recommended rounds, five seeds each, with random results and draws **THEN** every round pairs exactly as the released app paired it
+- **WHEN** 5 to 10 players play a count past the recommended one and below the last two, twenty seeds each **THEN** a round repeats a match only when trying every pairing finds none without a rematch or a second bye
+- **WHEN** 3 to 16 players play one of the last two counts, twenty seeds each **THEN** no pair meets twice, nobody has two byes and everyone is seated every round; for 8 players those counts are 6 and 7, for 6 players 4 and 5
+- **WHEN** 64 players play 63 rounds (the rotation) and 61 rounds (by points) **THEN** each run takes well under 30 seconds, and the 63 rounds have no rematch
+- **WHEN** a crafted link holds 62 rounds of 64 players all played across a group of 33 and one of 31 **THEN** the next round, which no pairing can give without a rematch, is paired in well under a second
+- **WHEN** six players paired by the earlier greedy pairing, one rematch already in, ask for round 5 **THEN** it is paired with everyone seated
+- **WHEN** the match list shows a Swiss round that replays an earlier match **THEN** that card, and only that one, says "Rematch"
+- *Verifies:* `upToTheRecommendedRoundsPairingIsTheReleasedOne`, `extraRoundsAvoidARematchWhileAPairingWithoutOneExists`,
+  `theLastTwoRoundCountsNeverRematch`, `sixtyFourPlayersPairQuicklyForEveryRound`,
+  `aCraftedHistoryThatExhaustsTheSearchStillPairsQuickly`, `aTournamentPairedTheOldWayStillGetsItsNextRound`,
+  `aRepeatedSwissPairingIsMarkedAsARematch`
+
 ### Requirement: Standings follow the organised-play rules
 
 A win SHALL score `Standings.WIN` = 3 and a draw `Standings.DRAW` = 1. Ties SHALL break by
@@ -41,3 +75,18 @@ semifinals of a top four, and the bracket's winner is champion.
 - **WHEN** players are level on points **THEN** the opponents' match-win percentage decides before the game-win percentage, which decides before the opponents' game-win percentage, and a winless opponent counts as one third
 - *Verifies:* `drawsAndTieBreakers`, `swissWithoutCutEndsWithTheLeader`,
   `topCutSeedsTheBestIntoABracket`, `tieBreakersInOrderWithAOneThirdFloor`
+
+### Requirement: A Swiss result changed after the cut started keeps the cut true
+
+Swiss results stay editable after the top cut starts. While no cut match has a result, a
+changed Swiss result SHALL seed the cut again from the new standings; a cleared one SHALL take
+the cut away until the Swiss is over again. Once a cut match has a result the cut SHALL stay as
+it is. The result sheet of a Swiss match SHALL say which of the two applies.
+
+#### Scenario: editing under the cut
+- **WHEN** an eight-player Swiss with a top 4 has started its cut and round 1 is turned around **THEN** the semifinals hold the new first against the new fourth and the new second against the new third
+- **WHEN** a Swiss result is then cleared **THEN** the cut is gone and cannot start until the result is back
+- **WHEN** a semifinal has a result and a Swiss result changes **THEN** the semifinals stay as they were
+- **WHEN** the result sheet opens on a Swiss match after the cut started **THEN** it says the cut is seeded again, or, once the cut has a result, that it stays
+- *Verifies:* `aSwissResultChangedAfterTheCutSeedsItAgain`, `aSwissResultAfterTheCutStartedSaysItSeedsTheCutAgain`,
+  `aSwissResultAfterTheCutHasResultsSaysTheCutStays`

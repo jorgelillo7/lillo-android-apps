@@ -1,5 +1,6 @@
 package com.jorgelillo.tournaments.domain
 
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.random.Random
@@ -84,41 +85,165 @@ object Swiss {
     /** The usual number of rounds: enough for one undefeated player (log2 of the field). */
     fun recommendedRounds(players: Int): Int = ceil(ln(players.coerceAtLeast(2).toDouble()) / ln(2.0)).toInt()
 
+    /** The most rounds a field can play without a rematch: everyone meets everyone (and, if odd, sits out once). */
+    fun maxRounds(players: Int): Int = maxOf(1, players - 1 + players % 2)
+
     /**
-     * Pairings for the next round: players by points, each paired with the closest one they
-     * haven't played yet; with an odd number, the lowest-ranked player without a bye gets one.
-     * Round 1 is a random draw.
+     * A Swiss set to this many rounds pairs every round after the first from a round-robin rotation:
+     * the last two counts setup offers ([maxRounds] and one less), where pairing by points left a
+     * rematch in 6 to 25 % of tournaments of 8 to 16 players.
+     */
+    fun usesRotation(players: Int, rounds: Int): Boolean =
+        rounds > recommendedRounds(players) && rounds >= maxRounds(players) - 1
+
+    /**
+     * Pairings for the next round. Round 1 is a random draw. Then players go by points, each with
+     * the closest one they haven't played yet. Up to the recommended rounds the lowest-ranked player
+     * without a bye gets it (odd fields) and, if no pairing avoids a rematch, players pair in table
+     * order. Past them the bye is chosen inside the search, which is bounded, and if no pairing
+     * avoids a rematch each player takes the nearest one not met, else the nearest. A Swiss set to
+     * [usesRotation]'s counts follows a round-robin rotation seated from round 1 instead (no
+     * rematch, one bye each), each round the unused one closest to the standings; one whose rounds
+     * don't follow it (paired by an earlier version) goes by points.
      */
     fun pairRound(t: Tournament, round: Int, random: Random): List<Match> {
-        val previous = t.matches.filter { it.stage == Stage.SWISS }
+        val previous = t.matches.filter { it.stage == Stage.SWISS && it.round < round }
         val ranking = if (round == 1) t.players.map { it.id }.shuffled(random) else Standings.of(t).map { it.player }
-        val pool = ranking.toMutableList()
-        val pairs = mutableListOf<Pair<Int, Int?>>()
-        if (pool.size % 2 == 1) {
-            val hadBye = previous.filter { it.isBye }.mapNotNull { it.a ?: it.b }.toSet()
-            val byePlayer = pool.lastOrNull { it !in hadBye } ?: pool.last()
-            pool.remove(byePlayer)
-            pairs += byePlayer to null
+        if (round > 1 && usesRotation(t.players.size, t.swissRounds)) {
+            RoundRobin.of(previous, t.players.size)?.next(previous, ranking)?.let {
+                return toMatches(round, it, ranking)
+            }
         }
-        fun played(x: Int, y: Int) = previous.any { it.involves(x) && it.involves(y) }
-        val paired = pairWithoutRematches(pool, ::played) ?: pool.chunked(2).map { it[0] to it[1] }
-        val ordered = paired.map { (x, y) -> x to y as Int? } + pairs
+        val met = HashSet<Long>()
+        previous.forEach { m -> if (m.a != null && m.b != null) met += pairKey(m.a, m.b) }
+        val played = { x: Int, y: Int -> pairKey(x, y) in met }
+        val hadBye = previous.filter { it.isBye }.mapNotNull { it.a ?: it.b }.toSet()
+        val extraRound = round > recommendedRounds(t.players.size)
+        val byeCandidates: List<Int?> = when {
+            ranking.size % 2 == 0 -> listOf(null)
+            !extraRound -> listOf(ranking.lastOrNull { it !in hadBye } ?: ranking.last())
+            else -> ranking.reversed().filter { it !in hadBye }.ifEmpty { listOf(ranking.last()) }
+        }
+        val budget = Budget(SEARCH_STEPS)
+        for (bye in byeCandidates) {
+            val pool = ranking.filter { it != bye }
+            pairWithoutRematches(pool, played, budget)?.let { return toMatches(round, it + (bye to null), ranking) }
+            if (budget.spent) break
+        }
+        val bye = byeCandidates.first()
+        val pool = ranking.filter { it != bye }
+        val fallback = if (extraRound) fewestRematches(pool, played) else pool.chunked(2).map { it[0] to it[1] }
+        return toMatches(round, fallback + (bye to null), ranking)
+    }
+
+    private fun pairKey(x: Int, y: Int): Long = minOf(x, y).toLong() shl 32 or maxOf(x, y).toLong()
+
+    /** Real pairs top table first (by the better-ranked player), the bye last. */
+    private fun toMatches(round: Int, pairs: List<Pair<Int?, Int?>>, ranking: List<Int>): List<Match> {
+        val rank = ranking.withIndex().associate { (i, p) -> p to i }
+        val (real, byes) = pairs.filter { it.first != null || it.second != null }.partition {
+            it.first != null &&
+                it.second != null
+        }
+        val ordered = real.sortedBy { (x, y) -> minOf(rank.getValue(x!!), rank.getValue(y!!)) } +
+            byes.map { (x, y) -> (x ?: y) to null }
         return ordered.mapIndexed { slot, (x, y) -> Match(Stage.SWISS, round, slot, x, y) }
     }
 
+    private class Budget(var left: Int) {
+        val spent: Boolean get() = left <= 0
+    }
+
     /** Backtracking: top-down, each player with the nearest-ranked opponent not met before. */
-    private fun pairWithoutRematches(pool: List<Int>, played: (Int, Int) -> Boolean): List<Pair<Int, Int>>? {
+    private fun pairWithoutRematches(
+        pool: List<Int>,
+        played: (Int, Int) -> Boolean,
+        budget: Budget
+    ): List<Pair<Int?, Int?>>? {
         if (pool.isEmpty()) return emptyList()
+        if (--budget.left < 0) return null
         val first = pool.first()
         for (i in 1 until pool.size) {
             val other = pool[i]
             if (played(first, other)) continue
             val rest = pool.filterIndexed { index, _ -> index != 0 && index != i }
-            pairWithoutRematches(rest, played)?.let { return listOf(first to other) + it }
+            pairWithoutRematches(rest, played, budget)?.let { return listOf<Pair<Int?, Int?>>(first to other) + it }
+            if (budget.spent) return null
         }
         return null
     }
 
+    /** Each player, top-down, with the nearest-ranked one not met before, else the nearest. */
+    private fun fewestRematches(pool: List<Int>, played: (Int, Int) -> Boolean): List<Pair<Int?, Int?>> {
+        val left = pool.toMutableList()
+        val pairs = mutableListOf<Pair<Int?, Int?>>()
+        while (left.size >= 2) {
+            val first = left.removeAt(0)
+            val other = left.firstOrNull { !played(first, it) } ?: left.first()
+            left.remove(other)
+            pairs += first to other
+        }
+        return pairs
+    }
+
+    /**
+     * The circle method: seat 0 stays, the others turn one seat each round, seat i meets seat
+     * m - 1 - i. With an odd field seat 0 is empty: whoever faces it has the bye.
+     */
+    private class RoundRobin(private val seats: List<Int?>) {
+        private val size = seats.size
+
+        fun round(k: Int): Set<Set<Int?>> {
+            fun at(j: Int) = if (j == 0) seats[0] else seats[1 + (j - 1 + k) % (size - 1)]
+            return (0 until size / 2).map { i -> setOf(at(i), at(size - 1 - i)) }.toSet()
+        }
+
+        /** The unused rotation round whose pairs are closest in the standings, or null if none is left. */
+        fun next(previous: List<Match>, ranking: List<Int>): List<Pair<Int?, Int?>>? {
+            val used = previous.groupBy { it.round }.values.map { pairsOf(it) }.toSet()
+            val rank = ranking.withIndex().associate { (i, p) -> p to i }
+            fun distance(pair: Set<Int?>): Int {
+                val (x, y) = pair.toList().let { it[0] to it.getOrNull(1) }
+                return when {
+                    x == null -> ranking.size - rank.getValue(y!!)
+                    y == null -> ranking.size - rank.getValue(x)
+                    else -> abs(rank.getValue(x) - rank.getValue(y))
+                }
+            }
+            return (1 until size - 1).map(::round).filter { it !in used }
+                .minByOrNull { r -> r.sumOf(::distance) }
+                ?.map { pair -> pair.toList().let { it[0] to it.getOrNull(1) } }
+        }
+
+        companion object {
+            private fun pairsOf(round: List<Match>): Set<Set<Int?>> = round.map { setOf(it.a, it.b) }.toSet()
+
+            /**
+             * The rotation seated from round 1, if every round so far is one of its rounds;
+             * null for a tournament paired otherwise.
+             */
+            fun of(previous: List<Match>, players: Int): RoundRobin? {
+                val first = previous.filter { it.round == 1 }.sortedBy { it.slot }
+                val size = players + players % 2
+                if (first.size != size / 2) return null
+                val (real, byes) = first.partition { it.a != null && it.b != null }
+                if (byes.size != players % 2) return null
+                val seats = arrayOfNulls<Int>(size)
+                val pairs = byes.map { null to (it.a ?: it.b) } + real.map { it.a to it.b }
+                pairs.forEachIndexed { i, (x, y) ->
+                    seats[i] = x
+                    seats[size - 1 - i] = y
+                }
+                val robin = RoundRobin(seats.toList())
+                val rounds = (0 until size - 1).map(robin::round).toSet()
+                val played = previous.groupBy { it.round }.values.map(::pairsOf)
+                return robin.takeIf { played.all { it in rounds } && played.toSet().size == played.size }
+            }
+        }
+    }
+
     /** Top-cut seeds: the best [cut] players of the Swiss table, in order. */
     fun topCut(t: Tournament, cut: Int): List<Int> = Standings.of(t).take(cut).map { it.player }
+
+    private const val SEARCH_STEPS = 50_000
 }

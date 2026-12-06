@@ -64,15 +64,23 @@ object Stats {
             )
     }
 
+    /**
+     * A typed text as a CSV cell a spreadsheet shows as text: one starting with `=`, `+`, `-`, `@`,
+     * a tab or a carriage return would run as a formula (a name from a link can be anything).
+     */
+    private fun text(field: String): String = if (field.firstOrNull() in FORMULA_STARTS) "'$field" else field
+
+    private val FORMULA_STARTS = setOf('=', '+', '-', '@', '\t', '\r')
+
     /** Every match as CSV (one row per match), for a spreadsheet. */
     fun csv(t: Tournament, roundName: (Match) -> String): String = buildString {
         appendLine("tournament,game,date_epoch_day,stage,round,player_a,player_b,games_a,games_b,winner,comment")
         t.matches.filter { it.a != null || it.b != null }.forEach { m ->
             val winner = m.winner(t.bestOf)?.let { t.player(it)?.name } ?: if (m.draw) "draw" else ""
             listOf(
-                t.name, t.game, t.epochDay.toString(), roundName(m), m.round.toString(),
-                t.player(m.a)?.name.orEmpty(), t.player(m.b)?.name.orEmpty(),
-                m.winsA.toString(), m.winsB.toString(), winner, m.comment
+                text(t.name), text(t.game), t.epochDay.toString(), text(roundName(m)), m.round.toString(),
+                text(t.player(m.a)?.name.orEmpty()), text(t.player(m.b)?.name.orEmpty()),
+                m.winsA.toString(), m.winsB.toString(), text(winner), text(m.comment)
             ).joinTo(this, ",") { field ->
                 if (field.any { it in ",\"\n" }) "\"" + field.replace("\"", "\"\"") + "\"" else field
             }

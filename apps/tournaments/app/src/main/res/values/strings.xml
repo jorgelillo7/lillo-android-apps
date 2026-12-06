@@ -28,7 +28,7 @@
     <string name="import_newer_here">Your copy has more recent results: kept yours</string>
     <string name="replace_title">Replace your copy of “%1$s”?</string>
     <string name="replace_played">Matches played: %1$d in the link, %2$d on this phone.</string>
-    <string name="replace_body">The link has a newer version. Results entered only on this phone will be lost.</string>
+    <string name="replace_body">The link brings another copy, with other results. Results entered only on this phone will be lost.</string>
     <string name="replace_confirm">Replace</string>
     <string name="replace_keep">Keep mine</string>
     <string name="import_kept">Kept your copy</string>
@@ -56,6 +56,10 @@
     <string name="setup_add">Add player</string>
     <string name="setup_remove">Remove %s</string>
     <string name="setup_duplicate">%s is already in</string>
+    <plurals name="setup_left_out">
+        <item quantity="one">%1$d left out: a tournament takes up to %2$d players</item>
+        <item quantity="other">%1$d left out: a tournament takes up to %2$d players</item>
+    </plurals>
     <plurals name="setup_byes">
         <item quantity="one">%d player goes straight to round 2 (bye)</item>
         <item quantity="other">%d players go straight to round 2 (bye)</item>
@@ -74,6 +78,7 @@
     <string name="top_cut_prefix">Top cut</string>
     <string name="champion_label">Champion</string>
     <string name="match_bye">%s goes straight through (bye)</string>
+    <string name="match_rematch">Rematch</string>
     <string name="match_draw">Draw</string>
     <string name="match_tbd">To be decided</string>
     <string name="match_tap_to_score">Tap to enter the result</string>
@@ -101,6 +106,9 @@
     <string name="result_sentence">%1$s beat %2$s %3$d–%4$d</string>
     <string name="result_draw_sentence">%1$s and %2$s drew %3$d–%4$d</string>
     <string name="result_resets_later">Changing this result clears the matches that came after it.</string>
+    <string name="result_reseeds_cut">The top cut has started: changing this result seeds it again from the new standings.</string>
+    <string name="result_cut_stays">The top cut already has results: it stays as it is, whatever this result becomes.</string>
+    <string name="result_clear_resets_later">Clearing this result also clears the matches that came after it.</string>
     <string name="result_save">Save result</string>
     <string name="result_clear">Clear result</string>
 
