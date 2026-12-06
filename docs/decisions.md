@@ -43,6 +43,7 @@ lives in the PR. Add a line when a decision is taken; change it when it is rever
 |---|---|---|
 | Community-standard tools, adopted natively (refactors welcome) | Custom glue is what rots; the repo should be a good example | 2026-10 |
 | Convention plugins in `build-logic` + one version catalog | Each module only declares what is its own | 2026-10 |
+| An app is registered by its folder: `scripts/check_registrations.py` holds one entry per kind of app (folder, marker file, required files and modules) and fails CI when an app is missing from Gradle, the Release choices or the docs that list apps | A forgotten registration used to show up only on release day; a third kind of app, or another engine, is one more entry | 2026-12 |
 | Gradle build cache, saved from master's CI runs; screenshot images are test inputs | Untouched modules come from the cache instead of rebuilding every PR; a changed image alone still re-runs its tests | #74 |
 | Smoke runs only the apps a PR touches (all when shared code changes) | Six emulators for a one-app change was most of the CI time | #74 |
 | Smoke also runs on every push to master, building each app's release APK without the emulator | setup-gradle saves a cache only from master; without one per Smoke job, a PR's Smoke job restored another workflow's cache, lacking what only the release build resolves, and Maven Central sometimes refused the download (HTTP 429) | #355 |

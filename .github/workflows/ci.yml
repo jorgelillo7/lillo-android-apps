@@ -45,6 +45,8 @@ jobs:
       - run: python3 scripts/check_app_links.py
       # Every script is in scripts/README.md, and no row names one that is gone.
       - run: python3 scripts/check_scripts_index.py
+      # Every app folder is in settings.gradle.kts, the Release choices and the docs that list apps.
+      - run: python3 scripts/check_registrations.py
       # Formatting (Spotless + ktlint, rules in .editorconfig), then Android lint in every module
       # (all apps and core); any error fails the build. Fix formatting with ./gradlew spotlessApply.
       - run: ./gradlew spotlessCheck lintDebug -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
