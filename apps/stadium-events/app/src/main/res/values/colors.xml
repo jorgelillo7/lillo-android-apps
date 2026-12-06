@@ -2,4 +2,6 @@
 <resources>
     <color name="splash_background">#FFFBF7F1</color>
     <color name="notification_accent">#FFE0A12E</color>
+    <!-- The widget's text: Ink on the answer colours; a light tone at night (values-night). -->
+    <color name="widget_text">#FF1E1B18</color>
 </resources>

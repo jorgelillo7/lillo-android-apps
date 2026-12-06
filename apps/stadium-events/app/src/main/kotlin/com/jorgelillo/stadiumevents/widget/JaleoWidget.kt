@@ -25,65 +25,70 @@ import androidx.glance.unit.ColorProvider
 import com.jorgelillo.stadiumevents.MainActivity
 import com.jorgelillo.stadiumevents.R
 import com.jorgelillo.stadiumevents.StadiumEventsApplication
+import com.jorgelillo.stadiumevents.domain.AppState
 import com.jorgelillo.stadiumevents.domain.Day
 import com.jorgelillo.stadiumevents.domain.Jaleo
 import com.jorgelillo.stadiumevents.domain.Level
 import com.jorgelillo.stadiumevents.ui.JaleoTexts
-import com.jorgelillo.stadiumevents.ui.theme.Ink
-import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
 
 /**
- * Home-screen widget with tomorrow's answer (today's on an event day), for people who never open the
- * app. Recomputed every 30 minutes from the copy on the phone (so it moves on at midnight) and after
- * every download.
+ * Home-screen widget with tomorrow's answer (today's on an event day, until about three hours after
+ * its start), for people who never open the app. Recomputed every 30 minutes from the copy on the
+ * phone (so it moves on at midnight) and after every download. Its look follows the phone's mode.
  */
 class JaleoWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as StadiumEventsApplication
-        val state = app.repository.state.first()
-        val texts = JaleoTexts(context.resources)
-        val today = LocalDate.now()
-        val answer = Jaleo.headline(state.feed.events, today)
-        val label = context.getString(if (answer.date == today) R.string.widget_today else R.string.widget_tomorrow)
-        val content = when {
-            state.fetchedAt == null -> WidgetText(
-                context.getString(R.string.widget_name),
-                context.getString(R.string.widget_empty),
-                "",
-                R.drawable.widget_calm
-            )
-
-            answer is Day.Calm -> WidgetText(
-                label,
-                context.getString(R.string.widget_calm),
-                context.getString(R.string.widget_calm_line),
-                R.drawable.widget_calm
-            )
-
-            answer is Day.Busy -> WidgetText(
-                label,
-                if (answer.maybe) {
-                    context.getString(R.string.widget_maybe, texts.kind(answer.event).lowercase())
-                } else {
-                    texts.what(answer.event)
-                },
-                texts.title(answer.event),
-                if (answer.event.level == Level.MAX) R.drawable.widget_max else R.drawable.widget_busy
-            )
-
-            else -> error("unreachable")
-        }
+        val content = widgetText(context, app.repository.state.first(), LocalDateTime.now(app.clock))
         provideContent { WidgetContent(content) }
     }
 }
 
-private data class WidgetText(val label: String, val headline: String, val line: String, val background: Int)
+/** What the widget says, and its background (each has a night version in drawable-night). */
+internal data class WidgetText(val label: String, val headline: String, val line: String, val background: Int)
+
+/** The widget's content for the copy on the phone at [now] (Jaleo.headline). */
+internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): WidgetText {
+    val texts = JaleoTexts(context.resources)
+    val answer = Jaleo.headline(state.feed.events, now)
+    val label = context.getString(
+        if (answer.date == now.toLocalDate()) R.string.widget_today else R.string.widget_tomorrow
+    )
+    return when {
+        state.fetchedAt == null -> WidgetText(
+            context.getString(R.string.widget_name),
+            context.getString(R.string.widget_empty),
+            "",
+            R.drawable.widget_calm
+        )
+
+        answer is Day.Busy -> WidgetText(
+            label,
+            if (answer.maybe) {
+                context.getString(R.string.widget_maybe, texts.kind(answer.event).lowercase())
+            } else {
+                texts.what(answer.event)
+            },
+            texts.title(answer.event),
+            if (answer.event.level == Level.MAX) R.drawable.widget_max else R.drawable.widget_busy
+        )
+
+        else -> WidgetText(
+            label,
+            context.getString(R.string.widget_calm),
+            context.getString(R.string.widget_calm_line),
+            R.drawable.widget_calm
+        )
+    }
+}
 
 @Composable
-private fun WidgetContent(text: WidgetText) {
-    val ink = ColorProvider(Ink)
+internal fun WidgetContent(text: WidgetText) {
+    // A colour resource, so the launcher picks its night tone (values-night) with the night backgrounds.
+    val ink = ColorProvider(R.color.widget_text)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()

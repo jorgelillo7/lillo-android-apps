@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget's text on its deep night backgrounds (drawable-night/widget_*.xml). -->
+    <color name="widget_text">#FFF4F1EA</color>
+</resources>

@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -58,7 +60,10 @@ internal fun JaleoScreen(
     onRetry: () -> Unit,
     /** The home-screen widget card, offered until one is placed. */
     widget: WidgetOffer = WidgetOffer(placed = true, pinnable = false),
-    onAddWidget: () -> Unit = {}
+    onAddWidget: () -> Unit = {},
+    /** Notifications can't be shown: the calm card says so instead of promising a reminder. */
+    remindersOff: Boolean = false,
+    onTurnOnReminders: () -> Unit = {}
 ) {
     val resources = LocalResources.current
     val texts = remember(resources, resources.configuration) { JaleoTexts(resources) }
@@ -93,13 +98,21 @@ internal fun JaleoScreen(
             when {
                 state == null -> Unit
 
-                state.fetchedAt == null -> LoadingCard(state.offline, palette, onRetry)
+                state.fetchedAt == null -> LoadingCard(state.offline, state.refreshing, palette, onRetry)
 
                 else -> {
                     if (state.todayAnswer is Day.Busy) {
                         AnswerCard(state.todayAnswer, texts.todayLabel(state.today), texts, palette, tag = "today")
                     }
-                    AnswerCard(state.tomorrow, texts.tomorrowLabel(state.tomorrow.date), texts, palette, tag = "answer")
+                    AnswerCard(
+                        state.tomorrow,
+                        texts.tomorrowLabel(state.tomorrow.date),
+                        texts,
+                        palette,
+                        tag = "answer",
+                        remindersOff = remindersOff,
+                        onTurnOnReminders = onTurnOnReminders
+                    )
                     Upcoming(state.upcoming, texts, palette)
                     if (!widget.placed) {
                         LilloWidgetCard(
@@ -123,7 +136,15 @@ private fun Card(colour: Color, tag: String, content: @Composable () -> Unit) = 
 ) { content() }
 
 @Composable
-private fun AnswerCard(day: Day, label: String, texts: JaleoTexts, palette: JaleoPalette, tag: String) {
+private fun AnswerCard(
+    day: Day,
+    label: String,
+    texts: JaleoTexts,
+    palette: JaleoPalette,
+    tag: String,
+    remindersOff: Boolean = false,
+    onTurnOnReminders: () -> Unit = {}
+) {
     val colour = when (day) {
         is Day.Calm -> palette.calm
         is Day.Busy -> if (day.event.level == Level.MAX) palette.max else palette.busy
@@ -172,11 +193,23 @@ private fun AnswerCard(day: Day, label: String, texts: JaleoTexts, palette: Jale
                 is Day.Calm -> {
                     Text(stringResource(R.string.calm_line), fontSize = 22.sp, color = palette.onCard)
                     Text(
-                        stringResource(R.string.calm_reminder),
+                        stringResource(if (remindersOff) R.string.reminders_off else R.string.calm_reminder),
                         fontSize = 19.sp,
                         lineHeight = 26.sp,
                         color = palette.onCard
                     )
+                    if (remindersOff) {
+                        Button(
+                            onClick = onTurnOnReminders,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.onCard,
+                                contentColor = palette.calm
+                            ),
+                            modifier = Modifier.testTag("reminders_on")
+                        ) {
+                            Text(stringResource(R.string.reminders_turn_on), fontSize = 19.sp)
+                        }
+                    }
                 }
             }
         }
@@ -214,16 +247,16 @@ private fun Upcoming(days: List<UpcomingDay>, texts: JaleoTexts, palette: JaleoP
 }
 
 @Composable
-private fun LoadingCard(offline: Boolean, palette: JaleoPalette, onRetry: () -> Unit) =
+private fun LoadingCard(offline: Boolean, refreshing: Boolean, palette: JaleoPalette, onRetry: () -> Unit) =
     Card(palette.surface, tag = "loading") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(if (offline) R.string.offline else R.string.loading),
+                    stringResource(if (offline && !refreshing) R.string.offline else R.string.loading),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                if (offline) RetryButton(onRetry)
+                if (offline) RetryButton(onRetry, enabled = !refreshing)
             }
             if (offline) LilloIllustration(R.drawable.art_offline, 72.dp, Modifier.padding(start = 12.dp))
         }
@@ -237,13 +270,19 @@ private fun Footer(state: JaleoUiState, texts: JaleoTexts, palette: JaleoPalette
             Text(texts.checkedAt(it, state.today, state.zone), fontSize = 15.sp, color = palette.secondaryText)
         }
         if (state.offline) {
-            Text(stringResource(R.string.offline), fontSize = 15.sp, color = palette.secondaryText)
-            RetryButton(onRetry)
+            // While "Try again" is downloading, it says so: a button that seems to do nothing reads as broken.
+            Text(
+                stringResource(if (state.refreshing) R.string.loading else R.string.offline),
+                fontSize = 15.sp,
+                color = palette.secondaryText
+            )
+            RetryButton(onRetry, enabled = !state.refreshing)
         }
     }
 }
 
 @Composable
-private fun RetryButton(onRetry: () -> Unit) = TextButton(onClick = onRetry, modifier = Modifier.testTag("retry")) {
-    Text(stringResource(R.string.retry), fontSize = 18.sp)
-}
+private fun RetryButton(onRetry: () -> Unit, enabled: Boolean) =
+    TextButton(onClick = onRetry, enabled = enabled, modifier = Modifier.testTag("retry")) {
+        Text(stringResource(R.string.retry), fontSize = 18.sp)
+    }

@@ -104,7 +104,7 @@ class JaleoTexts(private val resources: Resources) {
         if (!day.event.either &&
             nights > 1
         ) {
-            parts += resources.getQuantityString(R.plurals.days_in_a_row, nights, nights)
+            parts += resources.getQuantityString(R.plurals.days_count, nights, nights)
         }
         return parts.joinToString(" · ")
     }

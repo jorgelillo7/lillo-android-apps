@@ -9,11 +9,14 @@ then frames it like the other screenshots.
 Usage (repo root): .venv/bin/python apps/stadium-events/tools/compose_widget_screenshot.py
 Needs Android Studio's Roboto (layoutlib fonts) and the 512px icon in store/.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT.parent.parent / "scripts"))
+from store_assets import rounded  # noqa: E402
 FONT = Path("/Applications/Android Studio.app/Contents/plugins/design-tools/resources/layoutlib/data/fonts/Roboto-Regular.ttf")
 W, H, DP = 1080, 2424, 2.625
 
@@ -60,14 +63,6 @@ def diagonal_gradient(size, start, end) -> Image.Image:
             t = (x / w + y / h) / 2
             px_[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(start, end))
     return img
-
-
-def rounded(img: Image.Image, radius: int) -> Image.Image:
-    mask = Image.new("L", img.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, img.width - 1, img.height - 1], radius=radius, fill=255)
-    out = img.convert("RGBA")
-    out.putalpha(mask)
-    return out
 
 
 def widget(texts) -> Image.Image:

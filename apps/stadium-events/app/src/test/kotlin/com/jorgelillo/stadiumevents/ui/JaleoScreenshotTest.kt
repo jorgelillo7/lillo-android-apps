@@ -44,7 +44,13 @@ class JaleoScreenshotTest {
         offline = offline
     ).copy(zone = madrid)
 
-    private fun shot(name: String, state: JaleoUiState, dark: Boolean = false, widget: WidgetOffer? = null) {
+    private fun shot(
+        name: String,
+        state: JaleoUiState,
+        dark: Boolean = false,
+        widget: WidgetOffer? = null,
+        remindersOff: Boolean = false
+    ) {
         val palette: JaleoPalette = if (dark) DarkPalette else LightPalette
         compose.captureScreenshot(
             name,
@@ -59,7 +65,7 @@ class JaleoScreenshotTest {
         ) {
             LilloTheme(if (dark) JaleoDark else JaleoLight) {
                 if (widget == null) {
-                    JaleoScreen(state, palette, onAbout = {}, onRetry = {})
+                    JaleoScreen(state, palette, onAbout = {}, onRetry = {}, remindersOff = remindersOff)
                 } else {
                     JaleoScreen(state, palette, onAbout = {}, onRetry = {}, widget = widget)
                 }
@@ -102,15 +108,50 @@ class JaleoScreenshotTest {
     @Config(qualifiers = "+land")
     fun busyTodayLandscape() = shot("today_landscape", state(day = today.plusDays(1)))
 
+    /** The notifications were refused: the calm card says so and offers the settings. */
+    @Test fun remindersOff() = shot("reminders_off", state(day = today.plusDays(3)), remindersOff = true)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun remindersOffLandscape() =
+        shot("reminders_off_landscape", state(day = today.plusDays(3)), remindersOff = true)
+
     @Test fun maybeTomorrow() = shot("maybe", state(day = today.plusDays(10)))
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun maybeTomorrowLandscape() = shot("maybe_landscape", state(day = today.plusDays(10)))
 
     @Test fun biggestDay() = shot("final", state(day = today.plusDays(192)))
 
+    @Test
+    @Config(qualifiers = "+land")
+    fun biggestDayLandscape() = shot("final_landscape", state(day = today.plusDays(192)))
+
+    /** The first open, still downloading. */
+    @Test fun firstOpenLoading() = shot("loading", state(fetched = false))
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstOpenLoadingLandscape() = shot("loading_landscape", state(fetched = false))
+
     @Test fun firstOpenOffline() = shot("offline", state(fetched = false, offline = true))
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun firstOpenOfflineLandscape() = shot("offline_landscape", state(fetched = false, offline = true))
 
     @Test fun darkMode() = shot("busy_dark", state(), dark = true)
 
     @Test
+    @Config(qualifiers = "+land")
+    fun darkModeLandscape() = shot("busy_dark_landscape", state(), dark = true)
+
+    @Test
     @Config(qualifiers = "+es")
     fun busyTomorrowInSpanish() = shot("busy_es", state())
+
+    @Test
+    @Config(qualifiers = "+es-land")
+    fun busyTomorrowInSpanishLandscape() = shot("busy_es_landscape", state())
 }

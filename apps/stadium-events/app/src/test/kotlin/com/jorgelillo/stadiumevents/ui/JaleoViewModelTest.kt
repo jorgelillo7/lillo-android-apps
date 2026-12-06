@@ -19,8 +19,10 @@ import java.io.IOException
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -139,6 +141,45 @@ class JaleoViewModelTest {
             val state = awaitMatching { it.offline }
             assertIs<Day.Busy>(state.tomorrow)
             assertEquals(now - 5 * 60 * 60 * 1000L, state.fetchedAt)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    /** The reminder job downloaded the events while the app was in the background. */
+    @Test
+    fun aDownloadElsewhereClearsTheOfflineNotice() = runTest {
+        val saved = store(AppState(SampleFeed.feed(today), fetchedAt = now - 5 * 60 * 60 * 1000L))
+        val vm = viewModel(saved, FeedFetcher { throw IOException("no network") })
+        vm.state.filterNotNull().test(timeout = StoreTimeout) {
+            awaitMatching { it.offline }
+            saved.update { it.copy(fetchedAt = now) }
+            val fresh = awaitMatching { it.fetchedAt == now }
+            assertFalse(fresh.offline)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun tryAgainSaysItIsLookingWhileItDownloads() = runTest {
+        val release = CompletableDeferred<Unit>()
+        var failing = true
+        val saved = store(AppState(SampleFeed.feed(today), fetchedAt = now - 5 * 60 * 60 * 1000L))
+        val vm = viewModel(
+            saved,
+            FeedFetcher {
+                if (failing) throw IOException("no network")
+                release.await()
+                SampleFeed.json(today)
+            }
+        )
+        vm.state.filterNotNull().test(timeout = StoreTimeout) {
+            awaitMatching { it.offline && !it.refreshing }
+            failing = false
+            vm.refresh()
+            awaitMatching { it.refreshing }
+            release.complete(Unit)
+            val done = awaitMatching { !it.refreshing && it.fetchedAt == now }
+            assertFalse(done.offline)
             cancelAndIgnoreRemainingEvents()
         }
     }

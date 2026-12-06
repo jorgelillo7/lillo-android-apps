@@ -10,7 +10,7 @@ day, or that morning when the evening's did not arrive.
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
   `apps/stadium-events/app/src/test/` (`JaleoViewModelTest`, `FeedRepositoryTest`, `JaleoTextsTest`, `EveningSchedulerTest`,
   `EveningChainTest`, `EveningWorkerBusyTest`, `MorningWorkerTest`, `NoPermissionWorkerTest`,
-  `EveningWorkerCalmTest`, `StoredStateTest`)
+  `EveningWorkerCalmTest`, `OneNotificationTest`, `JaleoScreenTest`, `StoredStateTest`)
 
 ---
 
@@ -20,7 +20,7 @@ The feed SHALL ignore unknown fields (at the top level and on events), map an un
 `kind` to `OTHER` and an unknown `level` to `BUSY`, and read dates, so a feed written for a
 newer app does not break an older one. The file is downloaded, so it SHALL be refused over 256 K characters,
 and its lists and texts SHALL be cut to what the screen, the widget and the notification show (at
-most 200 events, 7 days each).
+most 200 events, 31 days each: a run of more than a week keeps every night).
 
 #### Scenario: reading
 - **WHEN** a feed has a future field, an unknown event field, kind "festival" and level "huge" **THEN** it parses, the kind is OTHER, the level BUSY and the date is read
@@ -28,15 +28,17 @@ most 200 events, 7 days each).
 - *Verifies:* `theFeedIgnoresUnknownFieldsAndValues`, `theFeedTheSitePublishesReadsAsItIs`
 
 #### Scenario: bounds
-- **WHEN** a file is longer than 256 K characters **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** only the limit is kept
+- **WHEN** a file is longer than 256 K characters **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** only the limit is kept; **WHEN** a run lasts fourteen nights **THEN** every night is kept and busy
 - *Verifies:* `aFeedLargerThanAnyRealOneIsRefused`, `everyListAndTextIsCutToWhatTheAppShows`,
-  `aFeedWithMoreEventsThanTheAppShowsKeepsTheFirstOnes`
+  `aFeedWithMoreEventsThanTheAppShowsKeepsTheFirstOnes`, `aRunOfTwoWeeksKeepsEveryNight`
 
 ### Requirement: A failed download keeps the last copy; a recent copy is not downloaded again
 
 The first open SHALL download the events, answer tomorrow, list the upcoming events and
 store the fetch time. A failed download SHALL keep the saved copy and its fetch time and
-mark the state offline. Opening SHALL download again only a copy older than three hours
+mark the state offline, until the copy on the phone changes (the reminder job downloaded it
+meanwhile). While "Try again" downloads, the screen SHALL say it is looking for events and the
+button SHALL be disabled. Opening SHALL download again only a copy older than three hours
 (`STALE_MILLIS`); an explicit refresh SHALL always download. A download cancelled because the
 screen or the job went away SHALL stop the caller, not read as offline.
 
@@ -45,20 +47,38 @@ screen or the job went away SHALL stop the caller, not read as offline.
 - **WHEN** the download throws and a copy from five hours ago is saved **THEN** the state is offline, tomorrow is still answered and the fetch time is unchanged
 - **WHEN** the copy is an hour old **THEN** opening downloads nothing, and refreshing downloads once and updates the fetch time
 - **WHEN** the copy is just over three hours old (`STALE_MILLIS`) **THEN** opening downloads it again once
+- **WHEN** the app is offline and the reminder job downloads the events **THEN** the offline notice goes
+- **WHEN** "Try again" is downloading **THEN** the state is refreshing, the button is disabled and the screen reads "Looking for events…", on the first open and with a copy; **WHEN** it is idle and offline **THEN** the button is enabled
 - *Verifies:* `firstOpenDownloadsTheEventsAndAnswersTomorrow`,
   `aFailedDownloadKeepsTheLastCopyAndSaysSo`, `aRecentCopyIsNotDownloadedAgain`,
-  `aCopyOverThreeHoursOldIsDownloadedAgain`
+  `aCopyOverThreeHoursOldIsDownloadedAgain`, `aDownloadElsewhereClearsTheOfflineNotice`,
+  `tryAgainSaysItIsLookingWhileItDownloads`, `JaleoScreenTest.tryAgainWithACopyIsDisabledAndSaysItIsLookingWhileItDownloads`,
+  `JaleoScreenTest.tryAgainOnTheFirstOpenIsDisabledAndSaysItIsLookingWhileItDownloads`, `JaleoScreenTest.offlineAndIdleTryAgainIsThere`
 
 #### Scenario: a failed or cancelled download
 - **WHEN** the download throws **THEN** the refresh reports false; **WHEN** it is cancelled **THEN** the cancellation reaches the caller
 - *Verifies:* `FeedRepositoryTest.aFailedDownloadReportsFalse`,
   `FeedRepositoryTest.aCancelledDownloadStopsTheCallerInsteadOfReadingAsOffline`
 
-### Requirement: The notifications question is asked once
+### Requirement: The notifications question is asked once, and reminders that are off say so
+
+The system question SHALL be asked once, at the first open. Once it was answered, while the
+app's notifications cannot be shown (the permission refused on Android 13+, or the app's
+notifications blocked on any version), the calm answer SHALL say the reminders are off instead
+of promising one, with a button to the app's notification settings; it is checked again on
+every return to the app.
+
+A neighbour who tapped "Don't allow" by mistake otherwise gets no reminder ever, while the
+screen keeps promising one.
 
 #### Scenario: permission
 - **WHEN** the question has not been asked and the app records that it was **THEN** the state starts false and is stored true
 - *Verifies:* `theNotificationsQuestionIsAskedOnce`
+
+#### Scenario: reminders off
+- **WHEN** the reminders are off on a calm day **THEN** the card says so and its button opens the settings; **WHEN** they are on **THEN** it promises the reminder and has no button
+- *Verifies:* `JaleoScreenTest.withTheRemindersOffTheCalmDaySaysSoAndOpensTheSettings`, `JaleoScreenTest.withTheRemindersOnTheCalmDayPromisesTheReminder`,
+  `JaleoScreenshotTest.remindersOff`, `JaleoScreenshotTest.remindersOffLandscape`
 
 ### Requirement: One reminder job, two slots
 
@@ -114,6 +134,11 @@ home; a reminder at night, or twice for one day, would teach them to silence the
 
 - **WHEN** the permission is missing **THEN** nothing is recorded as reminded
 - *Verifies:* `NoPermissionWorkerTest.aReminderThatCouldNotBeShownIsNotMarkedAsGiven`
+
+#### Scenario: One notification at a time
+
+- **WHEN** an evening's "Mañana" is still showing and a later morning reminds about today **THEN** the morning's replaces it on the same channel
+- *Verifies:* `OneNotificationTest.theMorningsReminderReplacesAStaleTomorrow`
 
 #### Scenario: A quiet tomorrow
 

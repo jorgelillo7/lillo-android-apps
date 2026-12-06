@@ -15,7 +15,7 @@ components:
   offline-card: "a sleepy cloud with its cable unplugged beside the message"
   art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative, text sizes untouched"
   upcoming-row: "Surface, 10 dp edge in Busy or Max, 21 sp day + 18 sp what"
-  widget: "Same colours as the answer card (drawable/widget_*.xml), Ink text"
+  widget: "Follows the phone's mode: light, the answer card's colours with Ink text (drawable/widget_*.xml); dark, deep tones of them (busy #6E5217, max #7A3229, calm #2B5A40) with #F4F1EA text and a 2 dp edge in the dark palette's answer colour (drawable-night/, values-night/colors.xml widget_text)"
   icon: "a ringing glossy amber bell with a stadium floodlight behind it, on the house's dark-blue gradient (#2A5682 → #13263A); drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py, a hand-drawn bell glyph for the themed icon; a generic floodlight, no club colours or crest"
 ---
 
@@ -24,7 +24,8 @@ components:
 **Light by default**, because dark text on a light background reads best for the people it is for,
 outdoors and with tired eyes. The dark look follows the phone's dark mode, or the choice in About →
 Appearance, like every app with two looks (`JaleoLight` / `JaleoDark`, `LilloStyle`). The home-screen
-widget follows the phone's mode only: a widget can't read the in-app choice.
+widget follows the phone's mode only (a widget can't read the in-app choice): on a dark phone it
+keeps the answer's colour as a deep tone with light text, so it does not glare among dark widgets.
 
 One screen, one question. The answer card's colour is the answer: amber for a match, coral for the
 biggest days (concerts, finals, Champions League nights, Real Madrid and Barcelona), green for a quiet day. Text never sits in a light grey: secondary

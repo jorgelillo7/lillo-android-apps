@@ -81,10 +81,47 @@ class JaleoTest {
     @Test
     fun theWidgetAnswersTodayWhileTodayIsBusyElseTomorrow() {
         val eventDay = LocalDate.of(2026, 11, 25)
-        assertEquals(eventDay, Jaleo.headline(listOf(viking), eventDay).date)
-        assertIs<Day.Busy>(Jaleo.headline(listOf(viking), eventDay))
-        assertEquals(eventDay, Jaleo.headline(listOf(viking), today).date)
-        assertEquals(Day.Calm(eventDay.plusDays(2)), Jaleo.headline(listOf(viking), eventDay.plusDays(1)))
+        assertEquals(eventDay, Jaleo.headline(listOf(viking), eventDay.atTime(10, 0)).date)
+        assertIs<Day.Busy>(Jaleo.headline(listOf(viking), eventDay.atTime(10, 0)))
+        assertEquals(eventDay, Jaleo.headline(listOf(viking), today.atTime(10, 0)).date)
+        assertEquals(Day.Calm(eventDay.plusDays(2)), Jaleo.headline(listOf(viking), eventDay.plusDays(1).atTime(10, 0)))
+    }
+
+    /** A 14:00 match on Saturday and a concert on Sunday: from 17:00 on Saturday the widget answers Sunday. */
+    @Test
+    fun theWidgetMovesOnAboutThreeHoursAfterTodaysStart() {
+        val match = event("match", "2026-12-05", time = "14:00")
+        val concert = event("concert", "2026-12-06", level = Level.MAX)
+        val events = listOf(match, concert)
+        assertEquals(match, assertIs<Day.Busy>(Jaleo.headline(events, at("2026-12-05", "16:59"))).event)
+        assertEquals(concert, assertIs<Day.Busy>(Jaleo.headline(events, at("2026-12-05", "17:00"))).event)
+        assertEquals(
+            Day.Calm(LocalDate.of(2026, 11, 26)),
+            Jaleo.headline(listOf(viking), at("2026-11-25", "23:59")),
+            "a 21:00 match is over at midnight"
+        )
+    }
+
+    @Test
+    fun aLateStartStaysTodaysAnswerUntilMidnight() {
+        val late = event("late", "2026-11-25", time = "22:00")
+        assertEquals(late, assertIs<Day.Busy>(Jaleo.headline(listOf(late), at("2026-11-25", "23:59"))).event)
+    }
+
+    @Test
+    fun anEventWithNoUsableStartTimeStaysTodaysAnswerAllDay() {
+        listOf(null, "por c", "99:99").forEach { time ->
+            val concert = event("concert", "2026-11-25", time = time)
+            val answer = Jaleo.headline(listOf(concert), at("2026-11-25", "23:59"))
+            assertEquals(concert, assertIs<Day.Busy>(answer).event, "time $time")
+        }
+    }
+
+    @Test
+    fun anOverEventDoesNotHideALaterOneTheSameDay() {
+        val early = event("early", "2026-11-25", time = "12:00")
+        val late = event("late", "2026-11-25", time = "20:00")
+        assertEquals(late, assertIs<Day.Busy>(Jaleo.headline(listOf(early, late), at("2026-11-25", "16:00"))).event)
     }
 
     @Test
@@ -153,6 +190,21 @@ class JaleoTest {
         assertEquals(listOf("betis", "karol-g"), upcoming.map { it.event.id })
         assertEquals(LocalDate.of(2026, 12, 5), upcoming.first().date)
         assertTrue(upcoming.first().maybe)
+    }
+
+    /** Harry Styles on 30 and 31 July and 2 August: with one night tomorrow, the later ones stay listed. */
+    @Test
+    fun aToursLaterNightsStayListedWhenOneIsTomorrow() {
+        val tour = event("harry-styles", "2027-07-30", "2027-07-31", "2027-08-02", level = Level.MAX)
+        assertEquals(
+            listOf(LocalDate.of(2027, 7, 31)),
+            Jaleo.upcoming(listOf(tour), LocalDate.of(2027, 7, 29)).map { it.date }
+        )
+        assertEquals(
+            listOf(LocalDate.of(2027, 8, 2)),
+            Jaleo.upcoming(listOf(tour), LocalDate.of(2027, 7, 30)).map { it.date }
+        )
+        assertEquals(emptyList(), Jaleo.upcoming(listOf(betis), LocalDate.of(2026, 12, 4)), "tomorrow's maybe stays out")
     }
 
     @Test
@@ -290,6 +342,14 @@ class JaleoTest {
         assertEquals(EventFeed.MAX_TIME, e.time!!.length)
         assertEquals(EventFeed.MAX_COMPETITION, e.competition!!.length)
         assertEquals(EventFeed.MAX_URL, e.url!!.length)
+    }
+
+    @Test
+    fun aRunOfTwoWeeksKeepsEveryNight() {
+        val days = (1..14).joinToString { "\"2027-06-%02d\"".format(it) }
+        val run = EventFeed.parse("""{"events": [{"id": "run", "title": "Run", "days": [$days]}]}""").events.single()
+        assertEquals(14, run.dates.size)
+        assertIs<Day.Busy>(Jaleo.on(listOf(run), LocalDate.of(2027, 6, 14)))
     }
 
     @Test
