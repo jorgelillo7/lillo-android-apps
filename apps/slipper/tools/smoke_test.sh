@@ -10,8 +10,17 @@ smoke_start slipper com.jorgelillo.slipper
 
 shot home
 tap play 1
-# A few jumps by tapping the middle of the screen; the run ends by itself sooner or later.
-for _ in 1 2 3; do "$ADB" shell input tap 540 1500; sleep 0.6; done
+# A few jumps by tapping the middle of the run's touch area (the `game` element); the run ends by
+# itself sooner or later. A screen that never goes idle can make the dump come back empty: then
+# the middle of the screen, which the game element fills.
+wait_for game 10 || true
+box="$(bounds game || true)"
+if [ -z "$box" ]; then
+  size="$("$ADB" shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')"
+  box="0 0 ${size%x*} ${size#*x}"
+fi
+read -r -a jump <<<"$(in_box "$box" 500 500)"
+for _ in 1 2 3; do "$ADB" shell input tap "${jump[0]}" "${jump[1]}"; sleep 0.6; done
 shot run
 wait_for final_score
 shot result
