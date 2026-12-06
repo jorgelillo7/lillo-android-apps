@@ -23,6 +23,7 @@ import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
 import com.jorgelillo.slipper.ui.theme.KitchenLight
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,7 +53,7 @@ class HudAndVerdictTest {
      * only covers the action.
      */
     @Test
-    fun theChallengeBannerShowsAtTheStartAndHidesAfterTheHint() {
+    fun theChallengeBannerShowsAtTheStart() {
         assertTrue(banner(time = 1.0), "shown at the start")
     }
 
@@ -78,11 +79,11 @@ class HudAndVerdictTest {
         assertEquals(false, compose.onAllNodes(hasTestTag("power_skates")).fetchSemanticsNodes().isNotEmpty())
     }
 
-    @Test
-    fun aScoreEqualToTheChallengeIsATie() {
+    /** The result screen's verdict for a run of [score], or null when it shows none. */
+    private fun verdict(score: Int, previousBest: Int, challenge: Int?): String? {
         val result = RunResult(
-            score = 1310,
-            previousBest = 100,
+            score = score,
+            previousBest = previousBest,
             croquetas = 3,
             nearMisses = 1,
             daily = false,
@@ -91,11 +92,118 @@ class HudAndVerdictTest {
         )
         compose.setContent {
             LilloTheme(KitchenLight) {
-                GameOverScreen(result, com.jorgelillo.slipper.domain.SlipperSkin.CLASSIC, challenge = 1310, {}, {}, {})
+                GameOverScreen(result, com.jorgelillo.slipper.domain.SlipperSkin.CLASSIC, challenge, {}, {}, {})
             }
         }
-        val tie = ApplicationProvider.getApplicationContext<Application>().getString(R.string.challenge_tie)
-        compose.onNodeWithTag("verdict").assertTextEquals(tie)
+        val nodes = compose.onAllNodes(hasTestTag("verdict")).fetchSemanticsNodes()
+        return nodes.singleOrNull()?.config?.get(SemanticsProperties.Text)?.joinToString("")
+    }
+
+    private fun text(id: Int, vararg args: Any): String =
+        ApplicationProvider.getApplicationContext<Application>().getString(id, *args)
+
+    @Test
+    fun aScoreEqualToTheChallengeIsATie() {
+        assertEquals(text(R.string.challenge_tie), verdict(score = 1310, previousBest = 100, challenge = 1310))
+    }
+
+    @Test
+    fun aScoreAboveTheChallengeBeatsIt() {
+        assertEquals(text(R.string.challenge_won), verdict(score = 1311, previousBest = 5_000, challenge = 1310))
+    }
+
+    @Test
+    fun aScoreBelowTheChallengeNamesItsScore() {
+        assertEquals(
+            text(R.string.challenge_lost, formatScore(1310)),
+            verdict(score = 900, previousBest = 100, challenge = 1310)
+        )
+    }
+
+    @Test
+    fun withoutAChallengeABetterScoreThanTheBestIsARecord() {
+        assertEquals(text(R.string.new_record), verdict(score = 1310, previousBest = 100, challenge = null))
+    }
+
+    @Test
+    fun theFirstRunSetsNoRecord() {
+        assertNull(verdict(score = 1310, previousBest = 0, challenge = null))
+    }
+
+    @Test
+    fun aScoreBelowTheBestHasNoVerdict() {
+        assertNull(verdict(score = 90, previousBest = 100, challenge = null))
+    }
+
+    /** The test tags shown for an outfit unlocked by the run, while the kid wears [wearing]. */
+    private fun outfitRow(wearing: com.jorgelillo.slipper.domain.KidSkin): Pair<Boolean, Boolean> {
+        val result = RunResult(
+            score = 500,
+            previousBest = 900,
+            croquetas = 3,
+            nearMisses = 0,
+            daily = false,
+            unlocked = null,
+            croquetasToNext = null,
+            outfit = com.jorgelillo.slipper.domain.KidSkin.PAJAMAS
+        )
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                GameOverScreen(
+                    result,
+                    com.jorgelillo.slipper.domain.SlipperSkin.CLASSIC,
+                    challenge = null,
+                    {},
+                    {},
+                    {},
+                    kidSkin = wearing
+                )
+            }
+        }
+        fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        return shown("wear_outfit") to shown("wearing_outfit")
+    }
+
+    @Test
+    fun anUnlockedOutfitNotWornOffersWearIt() {
+        assertEquals(true to false, outfitRow(wearing = com.jorgelillo.slipper.domain.KidSkin.CLASSIC))
+    }
+
+    @Test
+    fun anUnlockedOutfitAlreadyWornSaysSo() {
+        assertEquals(false to true, outfitRow(wearing = com.jorgelillo.slipper.domain.KidSkin.PAJAMAS))
+    }
+
+    private fun otherVersionNote(sameRun: Boolean): Boolean {
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                HomeScreen(
+                    Saved(),
+                    today = 20_000,
+                    challenge = 900,
+                    challengeSameRun = sameRun,
+                    onPlay = {},
+                    onDaily = {},
+                    onDismissChallenge = {},
+                    onSkin = {},
+                    onKidSkin = {},
+                    onRecetario = {},
+                    onToggleSound = {},
+                    onAbout = {}
+                )
+            }
+        }
+        return compose.onAllNodes(hasTestTag("challenge_other_version")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun aChallengeFromAnotherVersionIsNotedOnTheHome() {
+        assertTrue(otherVersionNote(sameRun = false))
+    }
+
+    @Test
+    fun aChallengeFromThisVersionHasNoNote() {
+        assertEquals(false, otherVersionNote(sameRun = true))
     }
 
     private fun notPlayedMark(saved: Saved): Boolean {

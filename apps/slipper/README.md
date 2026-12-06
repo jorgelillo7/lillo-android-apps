@@ -45,5 +45,5 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 sprites file), `FeaturesTest` (near misses, combo, power-ups, the cat, throws, anger),
 `GoldenTest`, `LessonTest`, `DemoTest` and `BalanceTest` (bots over 200 seeds). `app`:
 `SlipperViewModelTest`, `StoredStateTest`, `HudAndVerdictTest`, the flows through `MainActivity`
-(`SlipperFlowTest`, `LessonFlowTest`, `RunInterruptionTest`, `DemoFlowTest`, `RecetarioFlowTest`)
+(`SlipperFlowTest`, `ChallengeFlowTest`, `LessonFlowTest`, `RunInterruptionTest`, `DemoFlowTest`, `RecetarioFlowTest`)
 and screenshot tests with the accessibility checks. Release smoke test: `tools/smoke_test.sh`.

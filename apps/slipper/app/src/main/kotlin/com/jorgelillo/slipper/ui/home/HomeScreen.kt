@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.AboutTexts
 import com.jorgelillo.core.designsystem.LilloAboutSheet
@@ -279,7 +281,7 @@ private fun ColumnScope.Showcase(
                 color = Kitchen.Muted,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("challenge_other_version")
             )
         }
     }
@@ -317,90 +319,84 @@ private fun DailyButton(saved: Saved, today: Long, onDaily: () -> Unit) = Box(Mo
 
 /** The slipper she throws: unlocked with croquetas eaten over all runs; the locked ones say how many. */
 @Composable
-private fun SkinPicker(saved: Saved, sprites: GameSprites, onSkin: (SlipperSkin) -> Unit) = Column {
-    Text(
-        stringResource(R.string.skins_title),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = Kitchen.Muted,
-        modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
-    )
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SlipperSkin.entries.forEach { skin ->
-            val unlocked = skin.unlocked(saved.croquetas)
-            val selected = saved.skin == skin
-            val name = stringResource(skin.label)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (selected) Kitchen.Raised else Kitchen.Raised.copy(alpha = 0.5f))
-                    .border(2.dp, if (selected) Kitchen.Green else Color.Transparent, RoundedCornerShape(16.dp))
-                    .selectable(selected, enabled = unlocked, role = Role.RadioButton) { onSkin(skin) }
-                    .padding(vertical = 8.dp)
-                    .testTag("skin_${skin.name.lowercase()}"),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val slipper = sprites.slipper(skin)
-                Canvas(Modifier.size(44.dp, 22.dp).alpha(if (unlocked) 1f else 0.35f)) {
-                    val pixel = min(size.width / slipper.width, size.height / slipper.height)
-                    val left = (size.width - slipper.width * pixel) / 2
-                    slipper.draw(this, left, size.height / 2 + slipper.height * pixel / 2, pixel)
-                }
-                Text(
-                    if (unlocked) {
-                        name
-                    } else {
-                        "🔒 " +
-                            pluralStringResource(R.plurals.skin_locked, skin.unlockAt, skin.unlockAt)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Kitchen.Ink,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2
-                )
-            }
-        }
-    }
+private fun SkinPicker(saved: Saved, sprites: GameSprites, onSkin: (SlipperSkin) -> Unit) = CosmeticPicker(
+    title = stringResource(R.string.skins_title),
+    options = SlipperSkin.entries,
+    selected = saved.skin,
+    unlocked = { it.unlocked(saved.croquetas) },
+    tag = { "skin_${it.name.lowercase()}" },
+    label = { stringResource(it.label) },
+    locked = { pluralStringResource(R.plurals.skin_locked, it.unlockAt, it.unlockAt) },
+    spriteSize = DpSize(44.dp, 22.dp),
+    onPick = onSkin
+) { skin ->
+    val slipper = sprites.slipper(skin)
+    val pixel = min(size.width / slipper.width, size.height / slipper.height)
+    val left = (size.width - slipper.width * pixel) / 2
+    slipper.draw(this, left, size.height / 2 + slipper.height * pixel / 2, pixel)
 }
 
 /** What the kid wears: unlocked with recipes (every few golden croquetas); the locked ones say how many. */
 @Composable
-private fun OutfitPicker(saved: Saved, sprites: GameSprites, onKidSkin: (KidSkin) -> Unit) = Column {
+private fun OutfitPicker(saved: Saved, sprites: GameSprites, onKidSkin: (KidSkin) -> Unit) = CosmeticPicker(
+    title = stringResource(R.string.outfits_title),
+    options = KidSkin.entries,
+    selected = saved.kidSkin,
+    unlocked = { it.unlocked(saved.recipes) },
+    tag = { "outfit_${it.name.lowercase()}" },
+    label = { stringResource(it.label) },
+    locked = { pluralStringResource(R.plurals.outfit_locked, it.unlockAt, it.unlockAt) },
+    spriteSize = DpSize(28.dp, 36.dp),
+    onPick = onKidSkin
+) { skin ->
+    val kid = sprites.kid("kid_run_1", skin)
+    val pixel = min(size.width / kid.width, size.height / kid.height)
+    val left = (size.width - kid.width * pixel) / 2
+    kid.draw(this, left, size.height, pixel)
+}
+
+/**
+ * A row of tiles to choose one of [options]: each draws its sprite with [drawSprite] and its
+ * [label]; a locked one is faded, cannot be chosen and reads [locked] (how many to unlock it).
+ */
+@Composable
+private fun <T> CosmeticPicker(
+    title: String,
+    options: List<T>,
+    selected: T,
+    unlocked: (T) -> Boolean,
+    tag: (T) -> String,
+    label: @Composable (T) -> String,
+    locked: @Composable (T) -> String,
+    spriteSize: DpSize,
+    onPick: (T) -> Unit,
+    drawSprite: DrawScope.(T) -> Unit
+) = Column {
     Text(
-        stringResource(R.string.outfits_title),
+        title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Bold,
         color = Kitchen.Muted,
         modifier = Modifier.padding(top = 12.dp, bottom = 6.dp)
     )
     Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        KidSkin.entries.forEach { skin ->
-            val unlocked = skin.unlocked(saved.recipes)
-            val selected = saved.kidSkin == skin
+        options.forEach { option ->
+            val open = unlocked(option)
+            val chosen = selected == option
             Column(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (selected) Kitchen.Raised else Kitchen.Raised.copy(alpha = 0.5f))
-                    .border(2.dp, if (selected) Kitchen.Green else Color.Transparent, RoundedCornerShape(16.dp))
-                    .selectable(selected, enabled = unlocked, role = Role.RadioButton) { onKidSkin(skin) }
+                    .background(if (chosen) Kitchen.Raised else Kitchen.Raised.copy(alpha = 0.5f))
+                    .border(2.dp, if (chosen) Kitchen.Green else Color.Transparent, RoundedCornerShape(16.dp))
+                    .selectable(chosen, enabled = open, role = Role.RadioButton) { onPick(option) }
                     .padding(vertical = 8.dp)
-                    .testTag("outfit_${skin.name.lowercase()}"),
+                    .testTag(tag(option)),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val kid = sprites.kid("kid_run_1", skin)
-                Canvas(Modifier.size(28.dp, 36.dp).alpha(if (unlocked) 1f else 0.35f)) {
-                    val pixel = min(size.width / kid.width, size.height / kid.height)
-                    val left = (size.width - kid.width * pixel) / 2
-                    kid.draw(this, left, size.height, pixel)
-                }
+                Canvas(Modifier.size(spriteSize).alpha(if (open) 1f else 0.35f)) { drawSprite(option) }
                 Text(
-                    if (unlocked) {
-                        stringResource(skin.label)
-                    } else {
-                        "🔒 " + pluralStringResource(R.plurals.outfit_locked, skin.unlockAt, skin.unlockAt)
-                    },
+                    if (open) label(option) else "🔒 " + locked(option),
                     style = MaterialTheme.typography.labelMedium,
                     color = Kitchen.Ink,
                     textAlign = TextAlign.Center,

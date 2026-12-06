@@ -22,10 +22,10 @@ English and Spanish.
 
 UI test tags: home `play`, `daily`, `daily_not_played`, `sound`, `about`, `best`,
 `skin_<classic|checked|flip_flop|bunny>`, `outfit_<classic|pajamas|tracksuit|carnival>`, `recetario`,
-`challenge_banner`, `dismiss_challenge`; run `game`, `score`, `combo`, `chase`, `banner`, `paused`,
+`challenge_banner`, `challenge_other_version`, `dismiss_challenge`; run `game`, `score`, `combo`, `chase`, `banner`, `paused`,
 `power` (sandwich), `power_<skates|tupper>`, `power_bar_<skates|tupper>`, `power_tip`,
 `demo_hold_<n>`; result `final_score`, `run_stats`, `golden_found`, `verdict`, `unlocked`, `wear`,
-`wearing`, `recipe_unlocked`, `outfit_unlocked`, `wear_outfit`, `share_daily`, `challenge_friend`,
+`wearing`, `recipe_unlocked`, `outfit_unlocked`, `wear_outfit`, `wearing_outfit`, `share_daily`, `challenge_friend`,
 `retry`, `home`; Recetario `recetario_progress`, `recipe_<n>`.
 
 | Also | Command |

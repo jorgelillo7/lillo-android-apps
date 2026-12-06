@@ -258,17 +258,12 @@ class FeaturesTest {
     }
 
     @Test
-    fun whileTheRemoteIsOnSheFallsBehindFasterAndFurther() {
+    fun whileTheRemoteIsOnSheFallsFurtherBehind() {
         val full = bare().copy(gap = C.MAX_GAP)
         val calm = run(full, 2.0)
         val watching = run(full.copy(remote = C.REMOTE_TIME), 2.0)
         assertEquals(C.MAX_GAP, calm.gap, 1e-9)
         assertEquals(C.MAX_GAP + C.REMOTE_EXTRA_GAP, watching.gap, 1e-9)
-        val slow = bare().copy(gap = 12.0)
-        val closer = run(slow, 1.0).gap
-        val far = run(slow.copy(remote = C.REMOTE_TIME), 1.0).gap
-        val kidSpeed = Engine.runSpeed(0.5)
-        assertTrue(far - closer > kidSpeed * (1 - C.REMOTE_PACE - 0.93) * 0.8, "far $far vs $closer")
     }
 
     /** With the remote she runs at `REMOTE_PACE` of his speed instead of `GRANDMA_PACE`: the gap opens that much faster. */

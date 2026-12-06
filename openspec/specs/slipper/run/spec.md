@@ -117,7 +117,7 @@ A seeded run must not depend on whether the player found the remote.
 - **WHEN** one run has the remote from the start and another does not **THEN** at every step they have the same throws, next throw time and next kind, while the first has no slipper in the air and no wind-up
 - *Verifies:* `theRemoteOnlyAppearsInTheLivingRoomFromItsChunkOn`,
   `inTheLivingRoomTheRemoteTakesItsShareAndTheSandwichDrops`, `pickingUpTheRemoteStartsTheSoapOpera`,
-  `whileTheRemoteIsOnSheFallsBehindFasterAndFurther`, `fromACloserGapTheRemoteOpensItAtHerSlowerPace`,
+  `whileTheRemoteIsOnSheFallsFurtherBehind`, `fromACloserGapTheRemoteOpensItAtHerSlowerPace`,
   `whileTheRemoteIsOnSheDoesNotWindUpOrThrowButTheThrowsStillAdvance`
 
 ### Requirement: A golden croqueta is rare, worth 100 and counts as five
@@ -172,7 +172,7 @@ and a score equal to the challenge SHALL read as a tie.
 - **WHEN** the HUD is shown at 1 s with a challenge **THEN** the banner is there; at 20 s it is gone
 - **WHEN** the final score equals the challenge **THEN** the verdict reads as a tie
 - *Verifies:* `aPowerUpFloatsAtAVariedPlaceAndHeightInsideItsChunk`,
-  `theChallengeBannerShowsAtTheStartAndHidesAfterTheHint`, `theChallengeBannerIsGoneOnceTheHintIs`,
+  `theChallengeBannerShowsAtTheStart`, `theChallengeBannerIsGoneOnceTheHintIs`,
   `aScoreEqualToTheChallengeIsATie`
 
 ### Requirement: The first run teaches the throws, and each power-up is explained once
