@@ -6,7 +6,7 @@ formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_theme`, `test_texts`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+  `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -68,6 +68,19 @@ the same keys in both, English for any other language, as a copy the game can ex
 - **WHEN** a switch is read **THEN** its on and off texts name its state, and the version takes a number
 - *Verifies:* `test_both_languages_carry_the_same_keys`, `test_spanish_is_asked_for_and_anything_else_gets_english`,
   `test_a_switch_says_its_state`
+
+### Requirement: Command-line options are read the same way in every game
+
+`LilloArgs` SHALL read a `--name=value` option as everything after its first equals sign, the last
+one when it is repeated, a given fallback when it is absent, and tell an option with a value from
+a bare flag.
+
+#### Scenario: options
+- **WHEN** `--seed=7` and `--url=a=b` are given **THEN** the values are 7 and `a=b`
+- **WHEN** `--lang=es` and then `--lang=en` are given **THEN** the value is en
+- **WHEN** an option is absent, or only a bare flag **THEN** the fallback comes back and `has` is false
+- *Verifies:* `test_a_value_is_what_follows_the_equals_sign`, `test_the_last_of_a_repeated_option_wins`,
+  `test_a_missing_option_gives_the_fallback`, `test_has_tells_an_option_with_a_value_from_a_bare_flag`
 
 ### Requirement: The level map opens where the player left off
 

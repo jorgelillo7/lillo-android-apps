@@ -79,16 +79,12 @@ func _ready() -> void:
 		return
 	theme = LilloTheme.build(UI.BODY_FONT, Palette.BRAND, Palette.INK)
 	p = Cup.restore_save(str(LilloSettings.read(SAVE_KEY, "{}")), str(LilloSettings.read("progress", "{}")))
-	var start := ""
-	for arg in OS.get_cmdline_user_args():
-		if arg == "--demo":
-			demo = true
-		elif arg.begins_with("--me="):
-			p.seat = arg.get_slice("=", 1)
-		elif arg.begins_with("--seed="):
-			forced_seed = int(arg.get_slice("=", 1))
-		elif arg.begins_with("--screen="):
-			start = arg.get_slice("=", 1)
+	var args := OS.get_cmdline_user_args()
+	if args.has("--demo"):
+		demo = true
+	p.seat = LilloArgs.value("--me", p.seat, args)
+	forced_seed = int(LilloArgs.value("--seed", str(forced_seed), args))
+	var start := LilloArgs.value("--screen", "", args)
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
 	AudioServer.set_bus_volume_db(0, -6.0)

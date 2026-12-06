@@ -87,15 +87,14 @@ func _ready() -> void:
 	if LilloCapture.rehost(self):
 		return
 	var args := OS.get_cmdline_user_args()
-	for arg in args:
-		if arg.begins_with("--lang="):
-			texts = MinigolfTexts.for_language(arg.trim_prefix("--lang="))
-		elif arg.begins_with("--look="):
-			look = arg.trim_prefix("--look=")
-			colours = MinigolfPalette.named(look)
-		elif arg.begins_with("--twist="):
-			MinigolfTwist.forced = MinigolfTwist.named(arg.trim_prefix("--twist="))
-			twist = MinigolfTwist.of_day(today)
+	if LilloArgs.has("--lang", args):
+		texts = MinigolfTexts.for_language(LilloArgs.value("--lang", "", args))
+	if LilloArgs.has("--look", args):
+		look = LilloArgs.value("--look", "", args)
+		colours = MinigolfPalette.named(look)
+	if LilloArgs.has("--twist", args):
+		MinigolfTwist.forced = MinigolfTwist.named(LilloArgs.value("--twist", "", args))
+		twist = MinigolfTwist.of_day(today)
 	autoplay = args.has("--autoplay") or args.has("--race-check")
 	MinigolfProgress.tidy(today)
 	audio = LilloAudio.new(_sounds())
@@ -965,10 +964,7 @@ func _place_ball(args: PackedStringArray) -> void:
 
 
 func _show_static_aim(angle: float, power: float) -> void:
-	var pull := MinigolfCameraRig.AIM_PULL
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--aim-pull="):
-			pull = float(arg.trim_prefix("--aim-pull="))
+	var pull := float(LilloArgs.value("--aim-pull", str(MinigolfCameraRig.AIM_PULL)))
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
 		camera.hold_pull(pull)
 		ball_view.show_aim(hole, sim.position, angle, power, true))

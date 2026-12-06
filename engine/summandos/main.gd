@@ -33,7 +33,7 @@ var run: SummandosRun
 var target_x := 0.0
 var dragging := false
 ## True when run to take a screenshot: the frame rate stays off the picture.
-var capturing := " ".join(OS.get_cmdline_user_args()).contains("--shot=")
+var capturing := LilloArgs.has("--shot")
 var world: SummandosWorld
 var ui: SummandosUi
 var audio: LilloAudio
@@ -57,22 +57,16 @@ func _ready() -> void:
 	if LilloCapture.rehost(self):
 		return
 	var args := OS.get_cmdline_user_args()
-	var start := ""
-	for arg in args:
-		if arg.begins_with("--palette="):
-			theme_name = arg.trim_prefix("--palette=")
-			palette = SummandosPalette.named(theme_name, squad_choice)
-		elif arg.begins_with("--squad="):
-			squad_choice = arg.trim_prefix("--squad=")
-			palette = SummandosPalette.named(theme_name, squad_choice)
-		elif arg.begins_with("--mode="):
-			start = arg.trim_prefix("--mode=")
-		elif arg.begins_with("--difficulty="):
-			difficulty = maxi(0, MODES.find(arg.trim_prefix("--difficulty="))) as SummandosLevel.Mode
-		elif arg.begins_with("--lang="):
-			texts = SummandosTexts.for_language(arg.trim_prefix("--lang="))
-		elif arg.begins_with("--level="):
-			level_number = int(arg.trim_prefix("--level="))
+	if LilloArgs.has("--palette", args) or LilloArgs.has("--squad", args):
+		theme_name = LilloArgs.value("--palette", theme_name, args)
+		squad_choice = LilloArgs.value("--squad", squad_choice, args)
+		palette = SummandosPalette.named(theme_name, squad_choice)
+	var start := LilloArgs.value("--mode", "", args)
+	if LilloArgs.has("--difficulty", args):
+		difficulty = maxi(0, MODES.find(LilloArgs.value("--difficulty", "", args))) as SummandosLevel.Mode
+	if LilloArgs.has("--lang", args):
+		texts = SummandosTexts.for_language(LilloArgs.value("--lang", "", args))
+	level_number = int(LilloArgs.value("--level", str(level_number), args))
 	audio = LilloAudio.new(_sounds())
 	audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(audio)
