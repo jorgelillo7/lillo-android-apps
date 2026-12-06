@@ -85,8 +85,8 @@ class SlipperViewModel(
     /** Today, as epoch day. */
     fun today(): Long = clock()
 
-    /** Records a finished run; returns what it unlocked, if anything. */
-    fun finish(score: Int, croquetas: Int, daily: Boolean, golden: Int = 0): RunUnlocks {
+    /** Records a finished run, a run of the day under the [day] it was started on; returns what it unlocked. */
+    fun finish(score: Int, croquetas: Int, daily: Boolean, golden: Int = 0, day: Long = today()): RunUnlocks {
         val before = saved.value ?: Saved()
         val skin = SlipperSkin.entries.firstOrNull {
             !it.unlocked(before.croquetas) &&
@@ -94,7 +94,6 @@ class SlipperViewModel(
         }
         val recipesNow = Recipe.unlockedBy(before.golden + golden)
         val outfit = KidSkin.entries.firstOrNull { !it.unlocked(before.recipes) && it.unlocked(recipesNow) }
-        val day = today()
         viewModelScope.launch {
             store.update {
                 it.copy(
@@ -134,8 +133,8 @@ class SlipperViewModel(
     fun challengeLink(seed: Long, score: Int): String = Challenges.link(Challenge(seed, score))
 
     companion object {
-        fun factory(store: SavedStore): ViewModelProvider.Factory = viewModelFactory {
-            initializer { SlipperViewModel(store) }
+        fun factory(store: SavedStore, clock: () -> Long): ViewModelProvider.Factory = viewModelFactory {
+            initializer { SlipperViewModel(store, clock = clock) }
         }
     }
 }

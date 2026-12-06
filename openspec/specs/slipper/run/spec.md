@@ -7,7 +7,7 @@ The run is a deterministic simulation stepped at a fixed rate.
 - **Source:** `apps/slipper/domain/` (`Engine`, `World`, `House`, `GameConfig`)
 - **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `FeaturesTest`, `GoldenTest`,
   `LessonTest`, `DemoTest`, `BalanceTest`), `apps/slipper/app/src/test/` (`SlipperFlowTest`,
-  `LessonFlowTest`, `RunInterruptionTest`, `DemoFlowTest`, `HudAndVerdictTest`,
+  `LessonFlowTest`, `RunInterruptionTest`, `RunPauseTest`, `DemoFlowTest`, `HudAndVerdictTest`,
   `SlipperViewModelTest`, `StoredStateTest`)
 
 ---
@@ -197,7 +197,10 @@ HUD SHALL say what it does, and that SHALL be remembered on the phone (`powersSe
 
 #### Scenario: power-ups explained
 - **WHEN** a power-up is marked as explained, then another **THEN** both are kept, and a save holding them reads back
-- *Verifies:* `aPowerUpIsExplainedOnce`, `thePowerUpsAlreadyExplainedReadBackToo`
+- **WHEN** the HUD is given a power-up just picked up for the first time **THEN** a line says what it does, and with none given, or once the run is over, no line shows
+- *Verifies:* `aPowerUpIsExplainedOnce`, `thePowerUpsAlreadyExplainedReadBackToo`,
+  `aPowerUpMetForTheFirstTimeIsExplained`, `aPowerUpAlreadyExplainedShowsNoTip`,
+  `theTipGivesWayOnceTheRunIsOver`
 
 ### Requirement: Croquetas score and chain into a combo
 
@@ -269,10 +272,14 @@ run; Retry SHALL start the next run, and the run of the day SHALL keep today's b
 ### Requirement: A run waits while the app is away and survives turning the phone
 
 When the app is paused (a call, another app), a run in progress SHALL stop and show "Paused" until
-a tap, which goes on with the same run. Recreating the activity (turning the phone) SHALL bring
+a tap, which goes on with the same run; the same when the window loses focus without the app
+pausing (the notification shade). The tap that resumes a run SHALL NOT also make the kid jump. Recreating the activity (turning the phone) SHALL bring
 back the same run, paused, not a new one from zero.
 
 #### Scenario: interrupted
 - **WHEN** the app is paused and resumed mid-run **THEN** "Paused" shows and the score does not move for 2 s; a tap goes on with the same run
 - **WHEN** the activity is recreated mid-run **THEN** the run comes back paused with at least the score it had
-- *Verifies:* `aRunWaitsWhileTheAppIsAwayAndSurvivesARotation`
+- **WHEN** the window loses focus mid-run **THEN** "Paused" shows and the run does not move
+- **WHEN** a paused run is tapped **THEN** it goes on and the kid is still on the floor (`vy` 0)
+- *Verifies:* `aRunWaitsWhileTheAppIsAwayAndSurvivesARotation`, `aRunWaitsWhenTheWindowLosesFocus`,
+  `theTapThatResumesARunDoesNotJump`

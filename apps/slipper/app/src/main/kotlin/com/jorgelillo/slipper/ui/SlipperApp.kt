@@ -40,7 +40,13 @@ internal data object Home
 internal data object Recetario
 
 @Serializable
-internal data class Run(val seed: Long, val daily: Boolean = false, val lesson: Boolean = false)
+internal data class Run(
+    val seed: Long,
+    val daily: Boolean = false,
+    val lesson: Boolean = false,
+    /** The day a run of the day was started (epoch day): the day it counts for if it ends after midnight. */
+    val day: Long = 0
+)
 
 @Serializable
 internal data class Result(
@@ -48,6 +54,8 @@ internal data class Result(
     val score: Int,
     val previousBest: Int,
     val daily: Boolean = false,
+    /** The day the run of the day was started (epoch day). */
+    val day: Long = 0,
     val croquetas: Int = 0,
     val nearMisses: Int = 0,
     /** The skin this run unlocked, by name. */
@@ -104,7 +112,10 @@ internal fun SlipperApp(
                     nav.navigate(if (demo) Run(Demo.SEED) else Run(vm.nextSeed(), lesson = vm.lessonNext()))
                 },
                 onDaily = {
-                    nav.navigate(Run(if (demo) Daily.seed(Demo.DAILY_DAY) else vm.dailySeed(), daily = true))
+                    val day = vm.today()
+                    nav.navigate(
+                        Run(if (demo) Daily.seed(Demo.DAILY_DAY) else Daily.seed(day), daily = true, day = day)
+                    )
                 },
                 onDismissChallenge = vm::dismissChallenge,
                 onSkin = vm::chooseSkin,
@@ -130,14 +141,15 @@ internal fun SlipperApp(
                 onExplainPower = vm::markPowerSeen,
                 pilot = demo
             ) { world ->
-                val previousBest = if (run.daily) state.dailyBest(vm.today()) else state.best
-                val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden)
+                val previousBest = if (run.daily) state.dailyBest(run.day) else state.best
+                val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden, run.day)
                 nav.navigate(
                     Result(
                         run.seed,
                         world.score,
                         previousBest,
                         run.daily,
+                        run.day,
                         world.eaten,
                         world.nearMisses,
                         unlocks.skin?.name,
@@ -164,14 +176,15 @@ internal fun SlipperApp(
                     golden = result.golden,
                     newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
                     outfit = result.outfit?.let(KidSkin::valueOf),
-                    day = vm.today()
+                    day = result.day
                 ),
                 skin = state.skin,
                 kidSkin = state.kidSkin,
                 challenge = if (result.daily) null else challenge?.score,
                 onRetry = {
-                    val seed = if (result.daily) vm.dailySeed() else vm.nextSeed()
-                    nav.navigate(Run(seed, result.daily)) { popUpTo<Home>() }
+                    val day = vm.today()
+                    val seed = if (result.daily) Daily.seed(day) else vm.nextSeed()
+                    nav.navigate(Run(seed, result.daily, day = day)) { popUpTo<Home>() }
                 },
                 canChallenge = !result.lesson,
                 onChallengeFriend = {

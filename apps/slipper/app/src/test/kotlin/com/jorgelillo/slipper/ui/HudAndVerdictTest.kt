@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -15,6 +17,8 @@ import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.slipper.R
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.GameConfig
+import com.jorgelillo.slipper.domain.PowerKind
+import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.game.Hud
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
@@ -172,6 +176,94 @@ class HudAndVerdictTest {
     @Test
     fun anUnlockedOutfitAlreadyWornSaysSo() {
         assertEquals(false to true, outfitRow(wearing = com.jorgelillo.slipper.domain.KidSkin.PAJAMAS))
+    }
+
+    private fun tipShown(tip: PowerKind?, world: World = World(seed = 1)): Boolean {
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                Hud(world, target = null, daily = false, sprites = rememberGameSprites(), tip = tip)
+            }
+        }
+        return compose.onAllNodes(hasTestTag("power_tip")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** A power-up met for the first time is explained in words, so what it does never has to be guessed. */
+    @Test
+    fun aPowerUpMetForTheFirstTimeIsExplained() {
+        assertTrue(tipShown(PowerKind.TUPPER), "the tip shows")
+        compose.onNode(hasTestTag("power_tip") and hasAnyDescendant(hasText(text(R.string.tip_tupper)))).assertExists()
+    }
+
+    @Test
+    fun aPowerUpAlreadyExplainedShowsNoTip() {
+        assertEquals(false, tipShown(tip = null))
+    }
+
+    @Test
+    fun theTipGivesWayOnceTheRunIsOver() {
+        assertEquals(false, tipShown(PowerKind.SKATES, World(seed = 1, caught = true)))
+    }
+
+    /** The result's slipper unlock: the tags shown while the kid wears [wearing]. */
+    private fun slipperRow(wearing: SlipperSkin): Pair<Boolean, Boolean> {
+        val result = RunResult(
+            score = 500,
+            previousBest = 900,
+            croquetas = 3,
+            nearMisses = 0,
+            daily = false,
+            unlocked = SlipperSkin.CHECKED,
+            croquetasToNext = null
+        )
+        compose.setContent {
+            LilloTheme(KitchenLight) { GameOverScreen(result, wearing, challenge = null, {}, {}, {}) }
+        }
+        fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        return shown("wear") to shown("wearing")
+    }
+
+    @Test
+    fun anUnlockedSlipperNotWornOffersWearIt() {
+        assertEquals(true to false, slipperRow(wearing = SlipperSkin.CLASSIC))
+    }
+
+    @Test
+    fun anUnlockedSlipperAlreadyWornSaysSo() {
+        assertEquals(false to true, slipperRow(wearing = SlipperSkin.CHECKED))
+    }
+
+    private fun skinsNextLine(unlocked: SlipperSkin?, croquetasToNext: Int?): Boolean {
+        val result = RunResult(
+            score = 500,
+            previousBest = 900,
+            croquetas = 3,
+            nearMisses = 0,
+            daily = false,
+            unlocked = unlocked,
+            croquetasToNext = croquetasToNext
+        )
+        compose.setContent {
+            LilloTheme(KitchenLight) { GameOverScreen(result, SlipperSkin.CLASSIC, challenge = null, {}, {}, {}) }
+        }
+        val line = ApplicationProvider.getApplicationContext<Application>().resources
+            .getQuantityString(R.plurals.skin_next, 7, 7)
+        return compose.onAllNodes(hasText(line)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** The result tells how many croquetas the next slipper still needs, until one is unlocked or none is left. */
+    @Test
+    fun theResultCountsTheCroquetasToTheNextSlipper() {
+        assertTrue(skinsNextLine(unlocked = null, croquetasToNext = 7), "7 to go")
+    }
+
+    @Test
+    fun noCountShowsWhenASlipperWasJustUnlockedOrNoneIsLeft() {
+        assertEquals(false, skinsNextLine(unlocked = SlipperSkin.CHECKED, croquetasToNext = 7))
+    }
+
+    @Test
+    fun noCountShowsWhenNoSlipperIsLeftToUnlock() {
+        assertEquals(false, skinsNextLine(unlocked = null, croquetasToNext = null))
     }
 
     private fun otherVersionNote(sameRun: Boolean): Boolean {

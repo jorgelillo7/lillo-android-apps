@@ -1,0 +1,60 @@
+package com.jorgelillo.slipper
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.slipper.data.Saved
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** A run of the day that starts before midnight and ends after it, through the real MainActivity. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = TestSlipperApplication::class)
+class DailyAtMidnightFlowTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val app get() = compose.activity.application as TestSlipperApplication
+
+    private fun saved(): Saved = runBlocking { app.store.state.first() }
+
+    /**
+     * A run of the day counts for the day it started on, whatever the clock says when the kid is caught:
+     * its score belongs to that day's run, not to the one the new day brings.
+     */
+    @Test
+    fun aRunOfTheDayCaughtAfterMidnightCountsForTheDayItStartedOn() {
+        val started = TestSlipperApplication.START_DAY
+        compose.mainClock.autoAdvance = false
+        compose.advanceUntilShown("daily", TIMEOUT, FRAME_STEP_MILLIS)
+        compose.onNodeWithTag("daily").performClick()
+        compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+
+        app.day = started + 1
+
+        compose.advanceUntilShown("final_score", TIMEOUT, FRAME_STEP_MILLIS)
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+            saved().runs == 1
+        }
+        assertEquals(started, saved().dailyDay)
+        assertTrue(saved().dailyBest(started) > 0)
+        assertEquals(0, saved().dailyBest(started + 1))
+    }
+
+    private companion object {
+        const val TIMEOUT = 60_000L
+        const val FRAME_STEP_MILLIS = 100L
+    }
+}
