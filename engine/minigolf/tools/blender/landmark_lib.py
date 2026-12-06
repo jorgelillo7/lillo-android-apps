@@ -136,6 +136,7 @@ class Part:
         self.gradient = gradient
         self.bm = bmesh.new()
         self.shade = self.bm.faces.layers.float.new("face_shade")
+        self.uv = None
         self.roles = []
 
     def _role(self, role):
@@ -262,6 +263,53 @@ class Part:
         m = (xf or Matrix.Identity(4)) @ at(*((a + b) / 2.0)) @ basis
         return self.box((0, 0, 0), (thickness, length, depth or thickness), role, shade, xf=m)
 
+    def _uv_face(self, points, uvs, role):
+        if self.uv is None:
+            self.uv = self.bm.loops.layers.uv.new("UVMap")
+        f = self.bm.faces.new(self.verts([Vector(p) for p in points], Matrix.Identity(4)))
+        for loop, (u, v) in zip(f.loops, uvs):
+            # glTF's v runs down from the top: stored flipped so the game reads v as given.
+            loop[self.uv].uv = (u, 1.0 - v)
+        return self.paint([f], role)
+
+    def stream(self, path, widths, role, v_per_metre=1.5):
+        """Running water along `path` for the game's water shader: two ribbons crossed along it, so
+        it reads from any side, u across each ribbon (foam at its edges) and v the distance along
+        it (the foam bands slide down v). `widths` gives one width per point."""
+        path = [Vector(p) for p in path]
+        v = [0.0]
+        for a, b in zip(path, path[1:]):
+            v.append(v[-1] + (b - a).length * v_per_metre)
+        sides = []
+        for k, p in enumerate(path):
+            t = (path[min(k + 1, len(path) - 1)] - path[max(k - 1, 0)]).normalized()
+            across = Vector((-t.z, 0.0, t.x))
+            if across.length < 1e-4:
+                across = Vector((1.0, 0.0, 0.0))
+            across.normalize()
+            sides.append((across, t.cross(across).normalized()))
+        for ribbon in (0, 1):
+            for k in range(len(path) - 1):
+                a, b = path[k], path[k + 1]
+                da, db = sides[k][ribbon] * widths[k] / 2, sides[k + 1][ribbon] * widths[k + 1] / 2
+                self._uv_face((a - da, a + da, b + db, b - db),
+                              ((0.0, v[k]), (1.0, v[k]), (1.0, v[k + 1]), (0.0, v[k + 1])), role)
+
+    def ripple(self, centre, radius, role, sides=10, inner=0.0, reach=0.15):
+        """A flat disc (or ring from `inner`) of water whose foam rings spread outwards: v grows
+        from the middle to `reach` at the rim, u is 0.5 inside and 0 at the rim, a foamy edge."""
+        c = Vector(centre)
+        for i in range(sides):
+            a0, a1 = math.tau * i / sides, math.tau * (i + 1) / sides
+            o0 = c + Vector((math.cos(a0), 0.0, -math.sin(a0))) * radius
+            o1 = c + Vector((math.cos(a1), 0.0, -math.sin(a1))) * radius
+            if inner <= 0.0:
+                self._uv_face((c, o0, o1), ((0.5, 0.0), (0.0, reach), (0.0, reach)), role)
+            else:
+                i0 = c + Vector((math.cos(a0), 0.0, -math.sin(a0))) * inner
+                i1 = c + Vector((math.cos(a1), 0.0, -math.sin(a1))) * inner
+                self._uv_face((i0, o0, o1, i1), ((0.5, 0.0), (0.0, reach), (0.0, reach), (0.5, 0.0)), role)
+
     def ball(self, centre, radius, role, rings=3, sides=6, squash=1.0, shade=1.0, xf=None):
         profile = []
         for r in range(rings + 1):
@@ -315,7 +363,7 @@ def export(parts, path):
         o.select_set(True)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
-                              export_apply=True, export_texcoords=False, export_normals=False,
+                              export_apply=True, export_texcoords=True, export_normals=False,
                               export_materials="EXPORT", export_vertex_color="ACTIVE")
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
     return objs, tris

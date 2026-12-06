@@ -61,8 +61,35 @@ const PULL_RATE := 4.0
 ## Props tall enough to hide the ball, and how high the chase may tilt to see past them (a
 ## landmark's at least its model's top; the windmill's with its sails turned diagonal).
 const TALL := {"lighthouse": 3.7, "windmill_house": 3.4, "windmill": 3.4, "bandstand": 2.3, "beach_bar": 2.1,
-	"cable_car": 3.0, "fountain": 1.7, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
+	"cable_car": 3.0, "fountain": 1.85, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
 const STEEPEST := 72.0
+## The still overview also frames the hole's landmark islet whole, clear of the HUD. Round the
+## landmark's top it keeps a small ring (a cap, a dome); its reach round the middle is measured from
+## the model (landmark_reach). The cable car's cabin hangs this far from its pylon.
+const LANDMARK_TOP_REACH := 0.5
+const CABIN_REACH := 4.4
+## How far the look point may slide from the track's middle for the landmark (each metre weighed as
+## SLIDE_COST of the distance), and how much farther back the camera may stand than the track alone
+## needs. RISE_COST: _landmark_cost.
+const LOOK_SLIDE := 12.0
+const SLIDE_COST := 0.02
+const LANDMARK_PULL_OUT := 2.2
+const RISE_COST := 3.0
+## The HUD, as shares of the screen: upright a band across the top (the clock, the hole's name, the
+## strokes); sideways the top's middle and the back button, both with room for a status bar above
+## them. tests/test_camera.gd checks them against the HUD's layout.
+const HUD_BAND_UPRIGHT := 0.19
+const HUD_SIDEWAYS := Rect2(0.31, 0.0, 0.38, 0.29)
+const BACK_SIDEWAYS := Rect2(0.0, 0.0, 0.08, 0.17)
+## The edge the frame keeps round the landmark, and round a cable car by the track when it shows;
+## sideways the slid view lets the track reach nearer the sides than the plain overview.
+const FRAME_EDGE := 0.02
+const CABLE_CAR_EDGE := 0.02
+const MARGIN_SIDEWAYS_SLID := 0.92
+## Parts that turn about their pivot's z (a windmill's sails) reach their full length every way.
+const TURNING := ["sails"]
+## Landmark kinds drawn from another kind's model.
+const MODEL_OF := {"windmill_house": "windmill"}
 
 var hole: MinigolfHole
 var calm := false
@@ -72,6 +99,18 @@ var _yaw := 0.0
 var _goal_yaw := 0.0
 var _centre := Vector3.ZERO
 var _overview_distance := 20.0
+## Where the still overview looks: the track's middle, or slid towards the landmark.
+var _overview_look := Vector3.ZERO
+## The landmark framings worked out so far, by hole, screen and pose.
+static var _landmark_fits := {}
+static var _reaches := {}
+## How far down the screen the plain overview has the track's near end (shares of the height).
+var _plain_lowest := 1.0
+## What the landmark's framing keeps in its limits besides the landmark: _measure_track.
+var _track_corners := PackedVector3Array()
+var _spots := PackedVector3Array()
+## Outlines of the cable cars standing by the track (not the one on the landmark's islet).
+var _prop_cable_cars: Array[PackedVector3Array] = []
 var _focus := Vector3.ZERO
 var _chase_distance := CHASE_NEAR
 var _pull := 0.0
@@ -125,8 +164,14 @@ func _chase_range() -> Vector2:
 
 
 ## The overview of `on_hole`: the yaw that puts the cup at the far end, then the distance that
-## fits it. Stops chasing.
+## fits it and its landmark. Stops chasing.
 func frame(on_hole: MinigolfHole) -> void:
+	_frame(on_hole, true)
+
+
+## The overview's fit for `on_hole`; `still` when it is to be shown (the landmark's framing is
+## worked out only then: the chase does not need it).
+func _frame(on_hole: MinigolfHole, still: bool) -> void:
 	hole = on_hole
 	chasing = false
 	_pull = 0.0
@@ -142,9 +187,11 @@ func frame(on_hole: MinigolfHole) -> void:
 	_focus = _centre
 	_fitted_for = Vector2.ZERO
 	_refit()
+	if still:
+		_frame_landmark()
 	_pitch = _base_pitch()
 	fov = _wide_fov
-	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
+	_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance, _overview_look))
 
 
 ## The overview's yaw for `on_hole` when upright (a quarter turn more sideways): the cup at the
@@ -168,12 +215,13 @@ func _process(_delta: float) -> void:
 	if hole and get_viewport().get_visible_rect().size != _fitted_for:
 		_refit()
 		if not chasing:
-			_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance))
+			_frame_landmark()
+			_apply(_overview_pose(_overview_yaw + _sideways_turn(), _overview_distance, _overview_look))
 
 
 ## Starts chasing the ball at `ball` on `on_hole`, already in place (no easing in).
 func chase(on_hole: MinigolfHole, ball: Vector3) -> void:
-	frame(on_hole)
+	_frame(on_hole, calm)
 	if calm:
 		return
 	chasing = true
@@ -225,11 +273,258 @@ func _refit() -> void:
 	var yaw := _overview_yaw + _sideways_turn()
 	# Tilt up past anything tall standing between the overview and the track.
 	_overview_pitch = OVERVIEW_PITCH
+	_overview_look = _centre
 	while true:
 		_overview_distance = _fit_overview(yaw)
 		if _overview_pitch >= STEEPEST or not _overview_blocked(_overview_pose(yaw, _overview_distance).origin):
 			break
 		_overview_pitch += 4.0
+
+
+## Points round the hole's landmark the still overview keeps in frame: rings at its foot and up to
+## its widest (a windmill's sails), a small one at its top, and for the cable car round the cabin too.
+static func landmark_points(on_hole: MinigolfHole) -> PackedVector3Array:
+	var spot := MinigolfWorld.landmark_spot(on_hole)
+	var at: Vector2 = spot.at
+	var foot: float = spot.foot
+	var top := foot + float(TALL.get(spot.kind, 2.0)) * MinigolfWorld.LANDMARK_SCALE
+	var reach := landmark_reach(spot.kind)
+	var middles := [at]
+	if spot.kind == "cable_car":
+		middles.append(at + (at - on_hole.bounds().get_center()).normalized() * CABIN_REACH)
+	var out := PackedVector3Array()
+	for c: Vector2 in middles:
+		for k in 8:
+			var a := TAU * k / 8.0
+			for ring: Vector2 in [Vector2(reach, foot), Vector2(reach, lerpf(foot, top, 0.6)),
+					Vector2(LANDMARK_TOP_REACH, top)]:
+				out.append(Vector3(c.x + cos(a) * ring.x, ring.y, c.y + sin(a) * ring.x))
+	return out
+
+
+## How far a landmark of `kind`, as placed on its islet, reaches sideways from its foot: its
+## model's widest point, a turning part at its full length (the cable car's cabin hangs elsewhere).
+static func landmark_reach(kind: String) -> float:
+	if not _reaches.has(kind):
+		var model: String = MODEL_OF.get(kind, kind)
+		var reach := 0.0
+		for part_name: String in MinigolfLandmarkKit.parts(model):
+			if part_name == "cabin":
+				continue
+			var part: Dictionary = MinigolfLandmarkKit.parts(model)[part_name]
+			var pivot: Transform3D = part.pivot
+			for p: Vector3 in part.points:
+				if part_name in TURNING:
+					var hub := Vector2(pivot.origin.x, pivot.origin.z).length()
+					reach = maxf(reach, hub + Vector2(p.x, p.y).length())
+				else:
+					var at := pivot * p
+					reach = maxf(reach, Vector2(at.x, at.z).length())
+		_reaches[kind] = reach * MinigolfWorld.LANDMARK_SCALE
+	return _reaches[kind]
+
+
+## Slides the still overview's look point and backs it off, as little as it can, until the hole's
+## landmark stands whole in the frame clear of the HUD while the track keeps its own limits; keeps
+## the plain overview when that takes too far a pull-out or a tall prop would stand in the way.
+## Remembered per hole, screen and pose: the search takes a moment.
+func _frame_landmark() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var yaw := _overview_yaw + _sideways_turn()
+	# The data, not the id: a mirrored hole keeps its id.
+	var key := "%s %s %s %.3f" % [hole.id, hash(hole.data), size, yaw]
+	if not _landmark_fits.has(key):
+		var fit := [_overview_pitch, _overview_distance, _centre]
+		# From the plain overview's own tilt up, as far as a tall prop in the way of the slid
+		# view needs: farther back, it may see over what blocked the plain one.
+		_overview_pitch = OVERVIEW_PITCH
+		_overview_distance = _fit_overview(yaw)
+		while true:
+			var found := _landmark_fit(yaw)
+			# At the steepest tilt it stands as the plain overview does, blocked or not.
+			if found[2] and (_overview_pitch >= STEEPEST
+					or not _overview_blocked(_overview_pose(yaw, found[0], found[1]).origin)):
+				fit = [_overview_pitch, found[0], found[1]]
+				break
+			if _overview_pitch >= STEEPEST:
+				break
+			_overview_pitch += 4.0
+			_overview_distance = _fit_overview(yaw)
+		_landmark_fits[key] = fit
+	var fit: Array = _landmark_fits[key]
+	_overview_pitch = fit[0]
+	_overview_distance = fit[1]
+	_overview_look = fit[2]
+
+
+## [distance, look point, whether it is within the pull-out allowed] of the still overview along
+## `yaw` that frames the landmark.
+func _landmark_fit(yaw: float) -> Array:
+	var points := landmark_points(hole)
+	var base := _overview_distance
+	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var keep := transform
+	var keep_fov := fov
+	fov = _wide_fov
+	var look := _centre
+	_measure_track()
+	_plain_lowest = _track_lowest(yaw, base)
+	var best := _landmark_distance(yaw, look, base, points)
+	var cost := _landmark_cost(yaw, look, best, base)
+	# A start from a coarse grid of looks (a fit often needs a slide before it exists at all),
+	# then a finer search round it.
+	var start := look
+	for a in range(-2, 3):
+		for b in range(-2, 3):
+			if a == 0 and b == 0:
+				continue
+			var tried: Vector3 = _centre + forward * (3.0 * a) + right * (3.0 * b)
+			var distance := _landmark_distance(yaw, tried, base, points)
+			var c := _landmark_cost(yaw, tried, distance, base)
+			if c < cost - 0.001:
+				cost = c
+				best = distance
+				start = tried
+	look = start
+	for step in [2.0, 1.0, 0.5]:
+		var moved := true
+		while moved:
+			moved = false
+			for d in [forward, -forward, right, -right]:
+				var tried: Vector3 = look + d * step
+				var slide := Vector2(tried.x - _centre.x, tried.z - _centre.z).length()
+				if slide > LOOK_SLIDE:
+					continue
+				var distance := _landmark_distance(yaw, tried, base, points)
+				var c := _landmark_cost(yaw, tried, distance, base)
+				if c < cost - 0.001:
+					cost = c
+					best = distance
+					look = tried
+					moved = true
+	transform = keep
+	fov = keep_fov
+	return [best, look, best <= base * LANDMARK_PULL_OUT]
+
+
+## The closest distance, from `base` out, at which the overview looking at `look` frames the
+## landmark's `points` and keeps the track inside its limits; INF when none does.
+func _landmark_distance(yaw: float, look: Vector3, base: float, points: PackedVector3Array) -> float:
+	# The search reaches past the pull-out allowed, so it can slide downhill from a look point
+	# that needs more.
+	if not _frames_landmark(yaw, look, base * LANDMARK_PULL_OUT * 2.0, points):
+		return INF
+	if _frames_landmark(yaw, look, base, points):
+		return base
+	var low := base
+	var high := base * LANDMARK_PULL_OUT * 2.0
+	for i in 8:
+		var mid := (low + high) / 2.0
+		if _frames_landmark(yaw, look, mid, points):
+			high = mid
+		else:
+			low = mid
+	return high
+
+
+func _frames_landmark(yaw: float, look: Vector3, distance: float, points: PackedVector3Array) -> bool:
+	var size := get_viewport().get_visible_rect().size
+	var upright := size.x < size.y
+	_apply(_overview_pose(yaw, distance, look))
+	# The landmark first: it is what most tries miss.
+	var frame := Rect2(Vector2.ONE * FRAME_EDGE, Vector2.ONE * (1.0 - 2.0 * FRAME_EDGE))
+	for c in points:
+		if is_position_behind(c):
+			return false
+		var p := unproject_position(c) / size
+		if not frame.has_point(p) or not landmark_clear_of_hud(p, upright):
+			return false
+	# Sideways the track may reach nearer the sides than the plain overview lets it: the camera
+	# never comes closer than that overview, so the foreground stays as it was.
+	var margin := MARGIN if upright else MARGIN_SIDEWAYS_SLID
+	for c in _track_corners:
+		if is_position_behind(c):
+			return false
+		var p := unproject_position(c) / size
+		if p.x < (1.0 - margin) / 2.0 or p.x > (1.0 + margin) / 2.0 or p.y < 0.13 or p.y > 0.94:
+			return false
+	# Sideways the tee and the cup stay clear of the HUD (upright the track's top limit keeps them
+	# below it).
+	if not upright:
+		for c in _spots:
+			if not landmark_clear_of_hud(unproject_position(c) / size, upright):
+				return false
+	# A cable car standing by the track shows whole, with air from the edge, or not at all.
+	var whole := Rect2(Vector2.ONE * CABLE_CAR_EDGE, Vector2.ONE * (1.0 - 2.0 * CABLE_CAR_EDGE))
+	for outline in _prop_cable_cars:
+		var inside := 0
+		var seen := 0
+		for c in outline:
+			if is_position_behind(c):
+				continue
+			var p := unproject_position(c) / size
+			inside += 1 if whole.has_point(p) else 0
+			seen += 1 if Rect2(0, 0, 1, 1).has_point(p) else 0
+		if inside != outline.size() and seen > 0:
+			return false
+	return true
+
+
+## The track's bounding corners and, round the tee and the cup, the points kept clear of the HUD
+## (a ring and the flag's top).
+func _measure_track() -> void:
+	_track_corners = PackedVector3Array()
+	var b := hole.bounds()
+	for x in [b.position.x, b.end.x]:
+		for z in [b.position.y, b.end.y]:
+			for y in [hole.lowest_level() * MinigolfHole.LEVEL, hole.highest_level() * MinigolfHole.LEVEL + 0.4]:
+				_track_corners.append(Vector3(x, y, z))
+	_prop_cable_cars.clear()
+	for p in hole.props:
+		if String(p[0]) == "cable_car":
+			var at := Vector2(p[1], p[2]) * MinigolfHole.CELL
+			var y := hole.height_at(at.x, at.y)
+			y = hole.lowest_level() * MinigolfHole.LEVEL if is_nan(y) else y
+			var foot := MinigolfWorld.cable_car_foot(hole, Transform3D(Basis(), Vector3(at.x, y, at.y)))
+			_prop_cable_cars.append(MinigolfWorld.cable_car_outline(foot))
+	_spots = PackedVector3Array()
+	for cell in [hole.tee, hole.cup]:
+		var spot := hole.to_world(cell)
+		for corner in [Vector3(-0.6, 0, -0.6), Vector3(0.6, 0, -0.6), Vector3(-0.6, 0, 0.6), Vector3(0.6, 0, 0.6),
+				Vector3(0, 1.3, 0)]:
+			_spots.append(spot + corner)
+
+
+## What a framing costs: its distance in plain overviews, plus SLIDE_COST for each metre the look
+## point slides and, upright, RISE_COST for each share of the screen the track's near end rises
+## above where the plain overview has it (open sky would show under it). INF when it does not frame.
+func _landmark_cost(yaw: float, look: Vector3, distance: float, base: float) -> float:
+	if distance == INF:
+		return INF
+	var cost := distance / base + SLIDE_COST * Vector2(look.x - _centre.x, look.z - _centre.z).length()
+	var size := get_viewport().get_visible_rect().size
+	if size.x < size.y:
+		cost += RISE_COST * maxf(0.0, _plain_lowest - _track_lowest(yaw, distance, look))
+	return cost
+
+
+## How far down the screen the track's lowest corner stands in the overview at `distance`.
+func _track_lowest(yaw: float, distance: float, look := Vector3.INF) -> float:
+	var size := get_viewport().get_visible_rect().size
+	_apply(_overview_pose(yaw, distance, look))
+	var lowest := 0.0
+	for c in _track_corners:
+		lowest = maxf(lowest, unproject_position(c).y / size.y)
+	return lowest
+
+
+## True when a point at `p` (shares of the screen) is clear of the HUD over the overview (the
+## landmark's, the tee's and the cup's).
+static func landmark_clear_of_hud(p: Vector2, upright: bool) -> bool:
+	if upright:
+		return p.y >= HUD_BAND_UPRIGHT
+	return not HUD_SIDEWAYS.has_point(p) and not BACK_SIDEWAYS.has_point(p)
 
 
 ## True when a tall prop stands between the overview's eye and the track's middle or near edge.
@@ -278,9 +573,9 @@ func _fit_overview(yaw: float) -> float:
 	return high
 
 
-func _overview_pose(yaw: float, distance: float) -> Transform3D:
+func _overview_pose(yaw: float, distance: float, look := Vector3.INF) -> Transform3D:
 	var basis := Basis.from_euler(Vector3(deg_to_rad(-_overview_pitch), yaw, 0))
-	return Transform3D(basis, _centre + basis.z * distance)
+	return Transform3D(basis, (_centre if look == Vector3.INF else look) + basis.z * distance)
 
 
 ## The chase looks at a point ahead of the ball along `yaw`, from `distance` behind it.
