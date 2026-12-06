@@ -8,13 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "core" / "tools"))
-from lillo_sfx import mix, note, noise, sequence, silence, song, tone, write  # noqa: E402
+from lillo_sfx import chord, mix, note, noise, sequence, silence, song, tone, write  # noqa: E402
 
 OUT = ROOT / "assets" / "sounds"
-
-
-def chord(names, length, shape="triangle", volume=0.25, decay=2.5):
-    return mix(*[tone(note(n), note(n), length, shape, volume, decay=decay) for n in names])
 
 
 SOUNDS = {
