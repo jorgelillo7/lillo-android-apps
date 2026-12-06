@@ -129,6 +129,8 @@ func test_names_lose_bidi_and_zero_width_controls() -> void:
 	assert_eq(MinigolfShareCode.clean_name("Lo\u200Bla\u0085"), "Lola", "zero-width space and a C1 control")
 	assert_eq(MinigolfShareCode.clean_name("\u2066Lola\u2069\uFEFF\u200F"), "Lola", "isolates, BOM and a direction mark")
 	assert_eq(MinigolfShareCode.clean_name("Íñigo 🙂"), "Íñigo 🙂", "accents and emoji stay")
+	assert_eq(MinigolfShareCode.clean_name("Lola 👩\u200D💻"), "Lola 👩\u200D💻", "an emoji joined by a ZWJ stays whole")
+	assert_eq(MinigolfShareCode.clean_name("Lo\u061Cla\u2028\u2060"), "Lola", "Arabic letter mark, line separator, word joiner")
 
 
 func test_a_challenge_with_a_twist_or_a_ghost_of_no_samples_is_refused() -> void:
@@ -149,6 +151,18 @@ func test_every_code_is_found_in_a_pasted_chat() -> void:
 		MinigolfShareCode.link(a), b, MinigolfShareCode.link(a)]
 	assert_eq(MinigolfShareCode.find_codes(chat), [a, b])
 	assert_eq(MinigolfShareCode.find_codes("nothing here"), [])
+
+
+func test_a_hostile_text_is_read_only_so_far() -> void:
+	var many := []
+	for i in 40:
+		many.append("PD1AAAAAAA%02d" % i)
+	var found := MinigolfShareCode.find_codes(" ".join(many))
+	assert_eq(found.size(), MinigolfShareCode.MAX_CODES, "at most %d codes" % MinigolfShareCode.MAX_CODES)
+	assert_eq(found, many.slice(0, MinigolfShareCode.MAX_CODES), "the first ones, in order")
+	var late := " ".repeat(MinigolfShareCode.MAX_SCANNED) + "PD1BBBBBBBB"
+	assert_eq(MinigolfShareCode.find_codes(late), [], "nothing past the characters read")
+	assert_eq(MinigolfShareCode.find_codes("PD1CCCC PD1CCCC PD1DDDD"), ["PD1CCCC", "PD1DDDD"], "each once")
 
 
 ## The run as version 1 wrote it (no trail, flag, kind or twist), as 1.0.x builds still send.

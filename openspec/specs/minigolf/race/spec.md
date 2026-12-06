@@ -29,7 +29,9 @@ already under way, or its result still on screen, SHALL end and be shared under 
 
 #### Scenario: a game left open overnight
 - **WHEN** the clock passes midnight with no round under way **THEN** the game plays the new day; **WHEN** a round of the day before is on **THEN** it keeps that day
-- *Verifies:* `test_the_day_moves_on_unless_a_round_of_the_kept_day_is_on`
+- **WHEN** a round's card drawn before midnight is played after it **THEN** the card is drawn again with the new day's round and twist
+- *Verifies:* `test_the_day_moves_on_unless_a_round_of_the_kept_day_is_on`, `test_a_round_card_drawn_on_another_day_is_stale`
+  (the rules; their wiring in main.gd is checked by hand)
 
 ### Requirement: A code carries a run and nothing else gets in
 
@@ -54,7 +56,7 @@ Every code in a pasted chat SHALL be found, each once.
 - **WHEN** a code is longer than the limit, or inflates to far more than it says **THEN** it is refused
 - **WHEN** an avatar, a time, the strokes or a ghost is out of range **THEN** the code is refused
 - **WHEN** a name has control characters or is too long **THEN** it is cleaned and cut
-- **WHEN** a name carries bidi, zero-width or C1 controls **THEN** they are dropped, and accents and emoji stay
+- **WHEN** a name carries bidi, zero-width or C1 controls **THEN** they are dropped, and accents and emoji (joined ones too) stay
 - **WHEN** a chat holds two codes, one twice **THEN** both are found once
 - **WHEN** a code with a true checksum has a byte left over, an unknown version, an empty or overlong name, a colour or pattern the game lacks, no holes or four, a hole the game lacks, a time over ten minutes, 100 strokes, a ghost over 1,200 samples or a size other than the one it states **THEN** it is refused
 - **WHEN** such a code is cut anywhere from its 12th byte on (shorter is refused by its stated size) **THEN** it is refused
@@ -104,8 +106,10 @@ Sending SHALL go through Android's share sheet, and through the clipboard where 
 game SHALL answer the shared `https://jorgelillo7.github.io/g/#<code>` (a verified App Link) and
 `puttdash://g/<code>` (the `/g/` page's "Open in the game"), at start and when
 brought back, acting on each opening once; tapping the same link again opens it again. A link
-opened while a hole is being played SHALL be kept, with a toast, and acted on once the player
-leaves play, so the round is never thrown away.
+opened while a hole is being played, or between pass-and-play turns, SHALL be kept, with a toast,
+and acted on once the player leaves play, so the round is never thrown away; only the latest four
+are kept, and a link too long to hold a code is dropped. A text is read for at most 32 codes in
+its first 96,000 characters.
 
 #### Scenario: an opened link
 - **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used
@@ -113,7 +117,10 @@ leaves play, so the round is never thrown away.
 
 #### Scenario: a link opened mid-hole
 - **WHEN** a link comes in while a hole is on **THEN** it waits, and is acted on once when the player is done
-- *Verifies:* `test_a_link_opened_while_playing_waits_and_is_acted_on_once`
+- **WHEN** a link is too long, or more than four come in **THEN** the long one is dropped and the latest four are kept
+- **WHEN** a text holds forty codes, or a code past its first 96,000 characters **THEN** only the first 32 are read, and nothing past that point
+- *Verifies:* `test_a_link_opened_while_playing_waits_and_is_acted_on_once`, `test_an_overlong_link_is_dropped_and_only_the_latest_are_kept`,
+  `test_a_hostile_text_is_read_only_so_far` (the hold's wiring in main.gd is checked by hand and by the smoke test)
 
 ### Requirement: The day's table
 

@@ -26,5 +26,10 @@ static func current(kept: int, now: int, holding: bool) -> int:
 	return kept if holding else now
 
 
+## True when `ids` and `twist` (what a round's card shows) are still the round of `day`.
+static func is_round_of(ids: Array, twist: int, day: int) -> bool:
+	return ids == round_of(day) and twist == MinigolfTwist.of_day(day)
+
+
 static func today() -> int:
 	return LilloDaily.today()

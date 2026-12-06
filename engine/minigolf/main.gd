@@ -135,14 +135,21 @@ func _check_link(cold := false) -> void:
 		ui.toast(texts.link_held)
 
 
-## True while a hole is on: counting down, being played or holed with its result still to come.
+## True while a hole is on (counting down, being played or holed with its result still to come)
+## and between pass-and-play turns, whose scorecard a link must not throw away.
 func _busy() -> bool:
-	return playing or counting or ui.current == "hud"
+	return playing or counting or ui.current == "hud" \
+		or (ui.current == "party_turn" and party != null and not party.finished())
 
 
 func _release_links() -> void:
-	if held_links.has_any() and not _busy():
-		_take_codes(held_links.release(), false)
+	if not held_links.has_any() or _busy():
+		return
+	if ui.current == "unlocked":
+		# Not over a New! card: try again once it is closed.
+		get_tree().create_timer(0.5).timeout.connect(_release_links)
+		return
+	_take_codes(held_links.release(), false)
 
 
 ## Moves `today` and its twist to the clock's day, unless `holding` (MinigolfDaily.current). True
@@ -206,7 +213,7 @@ func _start_from(args: PackedStringArray) -> void:
 			ui.show_challenge_result(played.ticks + (90 if args.has("--lost") else -25), played.ticks, "Paco")
 		return
 	if args.has("--race-check") or args.has("--daily"):
-		_begin_daily()
+		_begin_daily(false)
 	elif args.has("--round-intro"):
 		_start_daily()
 	elif args.has("--locker"):
@@ -291,7 +298,7 @@ func _connect_ui() -> void:
 	ui.profile_saved.connect(_save_profile)
 	ui.locker_saved.connect(_save_locker)
 	ui.unlock_worn.connect(_wear_unlocked)
-	ui.round_started.connect(_begin_daily)
+	ui.round_started.connect(func() -> void: _begin_daily())
 	ui.setting_toggled.connect(_toggle)
 
 
@@ -308,14 +315,14 @@ func _show_menu() -> void:
 	_music("menu")
 	_backdrop()
 	ui.today_twist = twist
+	# A round left unfinished: what it unlocked is news before the menu draws its gear's dot.
+	var found := MinigolfProgress.unlocks_since(_round_stats) if not _round_stats.is_empty() else []
+	_round_stats = {}
 	ui.locker_news = MinigolfProgress.locker_news()
 	var own := MinigolfShareCode.read(MinigolfProgress.official_code(today))
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
-	if not _round_stats.is_empty():
-		var before := _round_stats
-		_round_stats = {}
-		_reveal_unlocks(before, "menu")
+	_show_unlock(found, "menu", 0.0)
 
 
 ## Today's first hole behind the screens, when nothing has been drawn yet.
@@ -386,9 +393,12 @@ func _start_daily() -> void:
 	ui.show_round_intro(round_ids, twist)
 
 
-func _begin_daily() -> void:
-	if _roll_day():
-		# The card was drawn on the day before: show today's round instead.
+## Today's round from its card. A card drawn on another day (left open past midnight, or the day
+## rolled while it showed) is drawn again with today's round instead. `from_card` false starts
+## the round with no card (`--daily`, `--race-check`).
+func _begin_daily(from_card := true) -> void:
+	_roll_day()
+	if from_card and not MinigolfDaily.is_round_of(round_ids, playing_twist, today):
 		_start_daily()
 		return
 	mode = "daily"
@@ -596,10 +606,11 @@ func _process(delta: float) -> void:
 func _hole_done() -> void:
 	var ticks := sim.clock()
 	last_run = {"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost}
+	var before := MinigolfProgress.stats() if mode == "course" else {}
+	# The one place a finished hole is recorded: record_hole decides what each mode may change.
+	var best := MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 	match mode:
 		"course":
-			var before := MinigolfProgress.stats()
-			var best := MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course), true)
 			_reveal_unlocks(before, "hole_result")
@@ -611,7 +622,6 @@ func _hole_done() -> void:
 			audio.play("medal")
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
 		"daily":
-			MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 			round_results.append({"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost})
 			round_index += 1
 			if round_index < round_ids.size():
@@ -838,16 +848,24 @@ func _show_locker() -> void:
 ## After a result: the first thing the results since `before` (a stats()) unlocked, on its own
 ## card over screen `back`.
 func _reveal_unlocks(before: Dictionary, back: String) -> void:
-	var found := MinigolfProgress.unlocks_since(before)
+	_show_unlock(MinigolfProgress.unlocks_since(before), back, 1.6)
+
+
+## The first of `found` ([[kind, index]]) on its card over screen `back`, after `beat` seconds (so
+## a result's time is seen first) unless the player has moved on by then.
+func _show_unlock(found: Array, back: String, beat: float) -> void:
 	if found.is_empty():
 		return
 	ui.locker_news = true
 	_reveal_back = back
-	# After a beat, so the result's time is seen before the card covers it.
+	var show := func() -> void: ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+	if beat <= 0.0:
+		show.call()
+		return
 	var run := run_id
-	get_tree().create_timer(1.6).timeout.connect(func() -> void:
+	get_tree().create_timer(beat).timeout.connect(func() -> void:
 		if run == run_id and ui.current == back:
-			ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back))
+			show.call())
 
 
 ## The ball and trail change at once; a new flag stands in the next cup built.

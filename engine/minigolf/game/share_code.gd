@@ -17,6 +17,9 @@ const AVATARS := 12
 const NAME_CHARS := 12
 const MAX_CODE_CHARS := 12000
 const MAX_INFLATED := 32768
+## find_codes reads at most this many characters and keeps at most this many codes.
+const MAX_SCANNED := MAX_CODE_CHARS * 8
+const MAX_CODES := 32
 const MAX_TICKS := 60 * 60 * 10
 const MAX_STROKES := 99
 ## How far beyond its hole (metres) a ghost may go: a ball shot off the island at full speed flies
@@ -160,18 +163,22 @@ static func total(run: Dictionary) -> int:
 	return sum
 
 
-## Every code inside `text` (a pasted message or a whole chat), each once, in order.
+## Every code inside `text` (a pasted message or a whole chat), each once, in order: at most
+## MAX_CODES, read from the first MAX_SCANNED characters, so a hostile link cannot stall the game.
 static func find_codes(text: String) -> Array:
+	var scanned := text.substr(0, MAX_SCANNED)
+	var seen := {}
 	var out := []
-	var at := text.find(PREFIX)
-	while at >= 0:
+	var at := scanned.find(PREFIX)
+	while at >= 0 and out.size() < MAX_CODES:
 		var end := at + PREFIX.length()
-		while end < text.length() and BASE64URL.contains(text[end]):
+		while end < scanned.length() and BASE64URL.contains(scanned[end]):
 			end += 1
-		var code := text.substr(at, end - at)
-		if not out.has(code) and code.length() <= MAX_CODE_CHARS:
+		var code := scanned.substr(at, end - at)
+		if not seen.has(code) and code.length() <= MAX_CODE_CHARS:
+			seen[code] = true
 			out.append(code)
-		at = text.find(PREFIX, end)
+		at = scanned.find(PREFIX, end)
 	return out
 
 
@@ -187,11 +194,14 @@ static func clean_name(name: String) -> String:
 	return out if out != "" else "?"
 
 
-## True for DEL, C1 controls, zero-width and direction marks, bidi embeddings and isolates, the
-## byte-order mark and the replacement character.
+## True for DEL, C1 controls, the zero-width space, direction marks (Arabic letter mark, LRM,
+## RLM), line and paragraph separators, invisible operators and word joiner, bidi embeddings and
+## isolates, the byte-order mark and the replacement character. The zero-width joiner and
+## non-joiner stay: emoji sequences and some scripts need them.
 static func _hidden(c: int) -> bool:
-	return (c >= 0x7F and c <= 0x9F) or (c >= 0x200B and c <= 0x200F) or (c >= 0x202A and c <= 0x202E) \
-		or (c >= 0x2066 and c <= 0x2069) or c == 0xFEFF or c == 0xFFFD
+	return (c >= 0x7F and c <= 0x9F) or c == 0x061C or c == 0x200B or c == 0x200E or c == 0x200F \
+		or c == 0x2028 or c == 0x2029 or (c >= 0x202A and c <= 0x202E) or (c >= 0x2060 and c <= 0x2069) \
+		or c == 0xFEFF or c == 0xFFFD
 
 
 ## FNV-1a of `bytes`, 32 bits.
