@@ -41,7 +41,11 @@ had marked on it.
 #### Scenario: turn
 - **WHEN** the phone turns on the home **THEN** it is laid out sideways at once
 - **WHEN** the phone turns on the pack with a card marked **THEN** the pack is laid out again with that card still marked
-- *Verifies:* `test_a_turn_of_the_phone_lays_the_screen_out_again`
+- **WHEN** the phone turns on the end of a shootout **THEN** the score stays right: upright the scoreboard keeps the final score, sideways the card carries it and the scoreboard hides under it
+- **WHEN** a card's name is longer than its face **THEN** it shrinks to fit on one line, never breaking mid-word
+- *Verifies:* `test_a_turn_of_the_phone_lays_the_screen_out_again`,
+  `test_the_end_screen_keeps_the_final_score_and_follows_a_turn`,
+  `test_card_names_shrink_to_fit_instead_of_breaking`
 
 ### Requirement: The home and the shootout say what will happen
 

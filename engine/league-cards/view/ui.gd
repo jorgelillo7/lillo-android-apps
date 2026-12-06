@@ -24,6 +24,15 @@ const BUTTON := 20
 const BUTTON_MAIN := 30
 
 
+## The largest title size, up to `largest`, at which `text` fits on one line `width` wide (never
+## under 12), so a card's name shrinks instead of breaking mid-word.
+static func fit_size(text: String, largest: int, width: float) -> int:
+	var size := largest
+	while size > 12 and TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8 > width:
+		size -= 1
+	return size
+
+
 static func label(text: String, title: bool, size: int, colour: Color, outline := true, wrap := true) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -39,7 +48,7 @@ static func label(text: String, title: bool, size: int, colour: Color, outline :
 	return l
 
 
-## A drawn piece of assets/art/ (coin, heart…) as an icon `size` tall, or null.
+## A drawn piece of assets/art/ (the icon) as an icon `size` tall, or null.
 static func art_icon(name: String, size: float) -> Control:
 	var path := "res://assets/art/%s.png" % name
 	return _icon(load(path) if ResourceLoader.exists(path) else null, size)

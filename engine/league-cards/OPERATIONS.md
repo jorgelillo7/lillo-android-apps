@@ -23,7 +23,7 @@ scripts/engine-shot.sh --landscape engine/league-cards /tmp/pick.png 3 -- --me=r
 - `--me` sets the manager, `--seed` the tournament.
 - `--screen=`: `who` (pick a manager), `bracket`, `pack`, `pick` (a card marked, the chart's
   preview), `shoot` (the first kick), `leave` (the question back asks during a shootout), `end` (a
-  lost match), `duo` and `curtain` (2 players), `about`.
+  lost match), `sudden` (a long sudden death), `duo` and `curtain` (2 players), `about`.
 
 ## Icon and Play listing
 ```bash

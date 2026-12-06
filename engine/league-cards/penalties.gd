@@ -3,7 +3,7 @@ extends Control
 ## knockout, a pack before each match to keep one card, retry a lost match with the same team) and
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
-## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|duo|curtain|about, --seed=N,
+## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|sudden|duo|curtain|about, --seed=N,
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
 const Shootout := preload("res://game/shootout.gd")
@@ -115,7 +115,7 @@ func _ready() -> void:
 	match start:
 		"who":
 			_pick_seat("¿QUIÉN ERES?", "", func(seat: String) -> void: _home())
-		"bracket", "pack", "pick", "shoot", "leave", "end":
+		"bracket", "pack", "pick", "shoot", "leave", "end", "sudden":
 			_new_cup()
 			if start == "pack" or start == "pick":
 				_pack()
@@ -126,10 +126,17 @@ func _ready() -> void:
 				_cup_match()
 				if start == "leave":
 					get_tree().create_timer(0.3).timeout.connect(_ask_to_leave)
-			elif start == "end":
+			elif start == "end" or start == "sudden":
 				_cup_match()
-				s.goals = [2, 3]
-				_finish()
+				var rounds := 4 if start == "end" else 14
+				for i in rounds:
+					s.kicks.append({"side": 0, "result": "goal" if i < 1 or start == "sudden" else "miss"})
+					s.kicks.append({"side": 1, "result": "goal"})
+				s.goals = [1, 4] if start == "end" else [14, 14]
+				if start == "end":
+					_next()
+				else:
+					_scoreboard()
 			else:
 				_bracket()
 		"duo", "curtain":
@@ -254,11 +261,15 @@ func _home() -> void:
 
 
 func _sound_text() -> String:
-	return "🔊 Sonido: sí" if audio.sound_on else "🔇 Sonido: no"
+	return "Sonido: sí" if audio.sound_on else "Sonido: no"
 
 
+## Flips the sound; kept between launches except in demo, which saves nothing.
 func _toggle_sound() -> void:
-	audio.set_sound(not audio.sound_on)
+	if demo:
+		audio.sound_on = not audio.sound_on
+	else:
+		audio.set_sound(not audio.sound_on)
 	_home()
 
 
@@ -722,6 +733,7 @@ func _start(shootout: Shootout) -> void:
 func _build_hud() -> void:
 	# A dark band behind the scoreboard and Lloriquín's line, so they read over the crowd.
 	var band := ColorRect.new()
+	band.name = "Band"
 	band.color = Color(Palette.INK, 0.82)
 	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	band.offset_top = -200
@@ -1102,7 +1114,12 @@ func _result(end: Dictionary) -> void:
 	if old:
 		old.name = "Gone"
 		old.queue_free()
-	var column := UI.card(hud, 60 if _wide() else 220)
+	var wide := _wide()
+	# Sideways the card covers the scoreboard's place and carries the score itself.
+	for top in [_top, hud.get_node_or_null("Band")]:
+		if top:
+			top.visible = not wide
+	var column := UI.card(hud, 60 if wide else 220)
 	column.get_parent().name = "Result"
 	match end.kind:
 		"duo":
@@ -1169,7 +1186,7 @@ func _ask_to_leave() -> void:
 	column.add_theme_constant_override("separation", 20)
 	cover.add_child(column)
 	column.add_child(UI.label("¿DEJAS LA TANDA?", true, UI.TITLE_L, Color.WHITE))
-	var why := "Cuenta como perdido: luego lo reintentas con otra tanda." if mode == CUP else "Nadie gana esta tanda."
+	var why := "Cuenta como derrota, pero sigues en el torneo: la repites con otra tanda." if mode == CUP else "Nadie gana esta tanda."
 	column.add_child(UI.label(why, false, UI.TEXT, Palette.MUTED))
 	column.add_child(UI.button("SEGUIR JUGANDO", Palette.BRAND, _keep_playing, UI.BUTTON_MAIN, 96))
 	column.add_child(UI.button("SALIR", Palette.SECONDARY, _leave, UI.BUTTON, 64))
@@ -1220,7 +1237,7 @@ func _card_face(c: Dictionary, level: int, width: float, tag := "") -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	col.add_child(UI.label(c.name, true, 20, Color.WHITE))
+	col.add_child(UI.label(c.name, true, UI.fit_size(c.name, 20, width - 24), Color.WHITE, true, false))
 	var stats := "POT %d · PUN %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)]
 	if c.role == Cards.KEEPER:
 		stats = "ALC %d · REF %d" % [Cards.stat(c, "alc", level), Cards.stat(c, "ref", level)]
@@ -1262,7 +1279,7 @@ func _hand_card(c: Dictionary, level: int) -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	var name := UI.label(c.name, true, 19 if c.name.length() <= 11 else 14, Color.WHITE)
+	var name := UI.label(c.name, true, UI.fit_size(c.name, 19, 114), Color.WHITE, true, false)
 	name.custom_minimum_size = Vector2(114, 0)
 	col.add_child(name)
 	col.add_child(UI.label("%d · %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)], true, 22, Palette.GOLD, false))

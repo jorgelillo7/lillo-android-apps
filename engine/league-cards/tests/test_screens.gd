@@ -3,6 +3,7 @@ extends GutTest
 
 const Penalties := preload("res://penalties.tscn")
 const Cup := preload("res://game/cup.gd")
+const UI := preload("res://view/ui.gd")
 const UPRIGHT := Vector2(720, 1280)
 const SIDEWAYS := Vector2(1280, 720)
 
@@ -254,3 +255,34 @@ func test_a_long_sudden_death_keeps_the_scoreboard_on_screen() -> void:
 	game._scoreboard()
 	var row: HBoxContainer = game._top.get_child(game._top.get_child_count() - 1)
 	assert_eq(row.get_children().filter(func(c: Node) -> bool: return c is ColorRect).size(), game.DOTS)
+
+
+func test_the_end_screen_keeps_the_final_score_and_follows_a_turn() -> void:
+	game._cup_begin()
+	game._cup_match()
+	for i in 4:
+		game.s.kicks.append({"side": 0, "result": "goal" if i < 1 else "miss"})
+		game.s.kicks.append({"side": 1, "result": "goal"})
+	game.s.goals = [1, 4]
+	game._next()
+	assert_eq(game.screen, "result")
+	var board := func() -> String:
+		var words := []
+		for l in game._top.find_children("*", "Label", true, false):
+			if not l.is_queued_for_deletion() and not l.get_parent().is_queued_for_deletion():
+				words.append(l.text)
+		return " ".join(words)
+	assert_string_contains(board.call(), "rubenTodoONada  1", "the scoreboard keeps the final score")
+	assert_true(game._top.visible)
+	_turn(SIDEWAYS)
+	assert_eq(game.screen, "result")
+	assert_false(game._top.visible, "sideways the card carries the score and hides the scoreboard")
+	_turn(UPRIGHT)
+	assert_true(game._top.visible)
+	assert_string_contains(board.call(), "  4", "and after the turns it still shows it")
+
+
+func test_card_names_shrink_to_fit_instead_of_breaking() -> void:
+	for name in ["rubenTodoONada", "ManuPodcast", "El Suplente"]:
+		var size := UI.fit_size(name, 19, 114)
+		assert_lte(UI.TITLE_FONT.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8, 114.0, name)
