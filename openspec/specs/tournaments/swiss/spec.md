@@ -27,9 +27,9 @@ SHALL be re-pairable, and once a result is in it SHALL NOT.
 
 ### Requirement: More rounds than recommended: by points, a rotation at the last two counts
 
-Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`). Up to the recommended
-rounds pairing SHALL be the released app's, pairing for pairing. Past them it SHALL still go by
-points, with the bye chosen inside a search bounded to `Swiss.SEARCH_STEPS` (50,000) steps, and
+Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`). For a Swiss not set to
+the last two counts, pairing up to the recommended rounds SHALL be the released app's, pairing for pairing. Past them it SHALL still go by
+points, with the bye chosen inside a search bounded to 50,000 steps, and
 SHALL repeat a match or give a second bye only when that search finds no pairing that avoids both;
 for fields it can search through (checked against every pairing for 5 to 10 players) that means
 only when none exists. A Swiss set to the last two counts setup offers
