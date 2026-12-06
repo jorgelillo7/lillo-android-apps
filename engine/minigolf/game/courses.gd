@@ -39,7 +39,7 @@ const COURSES := [
 			"medals": [570, 870, 1260], "solution": [[309.5, 0.55], [152.5, 0.85]]},
 	]},
 	{"id": "coast", "name": {"es": "Costa", "en": "Coast"}, "holes": [
-		{"id": "coast-1", "name": {"es": "Bunker", "en": "Sand trap"},
+		{"id": "coast-1", "name": {"es": "Búnker", "en": "Sand trap"},
 			"rows": ["0g 0g 0g", "0g 0s 0g", "0s 0s 0s", "0g 0s 0g", "0g 0g 0g"],
 			"tee": [1.5, 4.5], "cup": [1.5, 0.5],
 			"props": [["palm", -0.6, 2.5], ["parasol", 3.6, 1.5], ["palm", 3.7, 4.2]],

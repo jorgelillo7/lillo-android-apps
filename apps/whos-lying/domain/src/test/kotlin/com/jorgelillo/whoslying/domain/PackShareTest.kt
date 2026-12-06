@@ -111,10 +111,52 @@ class PackShareTest {
         }
     }
 
+    /** A link in the format phones already send keeps reading, with its similar words as they were. */
+    @Test
+    fun aLinkInTheSharedFormatStillReads() {
+        val imported = assertNotNull(PackShare.fromText(SHARED_LINK))
+        assertEquals("Clase", imported.name)
+        assertEquals(
+            listOf(Entry("Pizarra", listOf("Tiza")), Entry("Recreo"), Entry("Mochila", listOf("Estuche"))),
+            imported.entries
+        )
+    }
+
+    /** A hand-made link gets the editor's rules: no blank similar word, never the word as its own. */
+    @Test
+    fun importedSimilarWordsFollowTheEditorsRules() {
+        val imported = assertNotNull(PackShare.fromText(HAND_MADE_LINK))
+        assertEquals(
+            listOf(Entry("Pizarra", listOf("Tiza")), Entry("Recreo"), Entry("Mochila")),
+            imported.entries
+        )
+        // Tidied down to fewer than three words (a repeat but for case), a link is refused.
+        assertNull(PackShare.fromText(TOO_FEW_ONCE_TIDIED_LINK))
+    }
+
     @Test
     fun everyBuiltInPackFitsTheLimits() {
         (WordPacks.builtIn("es") + WordPacks.builtIn("en")).forEach {
             assertNotNull(PackShare.fromText(PackShare.link(it)), it.id)
         }
+    }
+
+    private companion object {
+        /** "Clase": Pizarra / Tiza, Recreo, Mochila / Estuche. */
+        const val SHARED_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITikEKKYUW6sDVxSUmlyUmq-EJOKbn5yRmYOqzbW4pD" +
+                "Q5IxWoM7YWAA"
+
+        /** Pizarra with "  ", "pizarra" and "Tiza"; " Recreo " with ""; Mochila with "Mochila". */
+        const val HAND_MADE_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITklBAcgtgEuEAFlKsbU6cD0KQanJRan5CiiaUFT45i" +
+                "dnZOagmgoTi62NrQUA"
+
+        /** Three words, one a repeat of another but for case: Pizarra, pizarra, Recreo. */
+        const val TOO_FEW_ONCE_TIDIED_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKVaHbhQAaZQUGpyUWq-Um1sLQA"
     }
 }

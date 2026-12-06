@@ -5,7 +5,8 @@
 Sizes are metres at scale 1 with the foot at y = 0 and the front towards +z (the game turns it to
 the tee and scales the landmark on its own islet by 1.35). Parts the game drives are separate nodes:
 the windmill's `sails` (turned about their pivot's z), the lighthouse's `lamp` (turned about y, its
-beam along +x), cloth in a `canopy` node (drawn two-sided), the cable car's `pylon` and `cabin`, the
+beam along +x), cloth in a `canopy` node (drawn two-sided), the fountain's `water` (ribbons with UVs, drawn
+in the waterfalls' shader), the cable car's `pylon` and `cabin`, the
 aqueduct's `pier`, `arch` and `deck` (repeated and stretched along a span). Roles and shades:
 landmark_lib.py.
 """
@@ -148,23 +149,37 @@ def fountain():
     body.lathe([(0.84, 0.44), (1.06, 0.44), (1.06, 0.52), (0.84, 0.52), (0.84, 0.44)], 8, "white", phase=phase,
                cap_bottom=False, cap_top=False)
     body.cylinder(0, 0.3, 0, 0.86, 0.1, 8, "water", phase=phase)
-    # The column, its tiled collar, the upper bowl, the spout and a bell of falling water.
+    # The column, its tiled collar, the upper bowl and the spout.
     body.lathe([(0.24, 0.38), (0.17, 0.5), (0.12, 0.98)], 8, "white", phase=phase)
     body.cylinder(0, 0.62, 0, 0.15, 0.12, 8, "stripe", phase=phase)
     body.lathe([(0.12, 0.96), (0.42, 1.1), (0.48, 1.18), (0.0, 1.18)], 12, "white", shades=[0.9, 1.0, 1.0])
     body.cylinder(0, 1.17, 0, 0.42, 0.03, 12, "water")
+    body.cylinder(0, 1.18, 0, 0.07, 0.2, 8, "white")
+    body.ball((0, 1.42, 0), 0.06, "stripe")
+
+    # The running water, drawn by the game's water shader (no outline): a jet out of the spout that
+    # opens into a crown falling into the upper bowl, thin streams arcing from the bowl's lip into
+    # the basin, and rings spreading where they land.
+    water = Part("water", gradient=False)
+    water.stream([(0, 1.44, 0), (0, 1.62, 0), (0, 1.78, 0)], [0.07, 0.06, 0.05], "water")
+
+    def arc(direction, r0, y0, r1, y1, rise, steps=7):
+        """A falling arc out from the middle along `direction`: up by `rise` at first, then down."""
+        fall = rise + (y0 - y1)
+        return [(direction[0] * (r0 + (r1 - r0) * s), y0 + rise * s - fall * s * s, direction[1] * (r0 + (r1 - r0) * s))
+                for s in (k / steps for k in range(steps + 1))]
+    for i in range(5):
+        a = TAU * i / 5
+        d = (math.sin(a), math.cos(a))
+        water.stream(arc(d, 0.02, 1.78, 0.3, 1.205, 0.06, 5), [0.05, 0.05, 0.055, 0.06, 0.065, 0.07], "water")
+    water.ripple((0, 1.205, 0), 0.4, "water", sides=12, inner=0.1, reach=0.3)
     for i in range(6):
         a = TAU * i / 6 + TAU / 12
         d = (math.sin(a), math.cos(a))
-        lip = (d[0] * 0.47, 1.15, d[1] * 0.47)
-        bend = (d[0] * 0.6, 0.95, d[1] * 0.6)
-        foot = (d[0] * 0.68, 0.42, d[1] * 0.68)
-        body.beam(lip, bend, 0.07, "water", shade=1.35, depth=0.03)
-        body.beam(bend, foot, 0.07, "water", shade=1.35, depth=0.03)
-    body.cylinder(0, 1.18, 0, 0.07, 0.2, 8, "white")
-    body.ball((0, 1.42, 0), 0.06, "stripe")
-    body.ball((0, 1.56, 0), 0.1, "foam", rings=4, sides=8, squash=1.3)
-    return [body]
+        water.stream(arc(d, 0.49, 1.17, 0.74, 0.405, 0.1), [0.08, 0.08, 0.085, 0.09, 0.1, 0.105, 0.11, 0.12],
+                     "water")
+        water.ripple((d[0] * 0.74, 0.41, d[1] * 0.74), 0.14, "water", sides=8)
+    return [body, water]
 
 
 def beach_bar():
@@ -172,7 +187,7 @@ def beach_bar():
     for k in range(7):
         body.box((-0.9 + k * 0.3, 0.05, 0.05), (0.28, 0.1, 1.7), "trunk", shade=1.0 if k % 2 == 0 else 0.9,
                  bevel=0.012)
-    # The hut at the back, its counter at the front, posts holding a tent roof.
+    # The hut at the back, its counter at the front, posts holding a thatched roof.
     body.box((0, 0.6, -0.42), (1.7, 1.0, 0.7), "wall", bevel=0.03)
     body.box((0, 0.2, -0.42), (1.74, 0.14, 0.74), "stripe")
     for x in (-0.45, 0.45):
@@ -183,43 +198,60 @@ def beach_bar():
     body.box((0, 0.9, 0.48), (1.86, 0.07, 0.46), "white", bevel=0.02)
     for x in (-0.86, 0.86):
         for z in (-0.74, 0.62):
-            body.cylinder(x, 0.1, z, 0.055, 1.45, 6, "trunk")
-    body.box((0, 1.5, -0.06), (1.86, 0.06, 1.5), "trunk", shade=0.9)
-    body.ball((0, 1.98, -0.06), 0.08, "stripe")
+            body.cylinder(x, 0.1, z, 0.055, 1.36, 6, "trunk")
+    # A palm-thatch gable roof: on each slope three layers, each lying over the one below with a
+    # ragged fringe of leaf tips, boarded gable ends and a bound bundle along the ridge.
+    ridge_y, ridge_z, pitch, slope = 1.86, -0.06, math.radians(28.0), 1.14
+    width = 2.3
+    for turn in (0.0, math.pi):
+        side = at(0, ridge_y, ridge_z) @ rot_y(turn) @ rot_x(pitch)
+        for k, (z0, z1) in enumerate(((0.72, slope), (0.38, 0.8), (0.0, 0.46))):
+            lift = 0.035 * k
+            body.box((0, lift, (z0 + z1) / 2), (width - 0.04 * k, 0.07, z1 - z0), "rock",
+                     shade=(0.8, 0.86, 0.92)[k], xf=side)
+            # A shadowed crease under each layer's hem, then the hem's leaf tips.
+            body.box((0, lift + 0.03, z1 - 0.03), (width - 0.04 * k, 0.02, 0.06), "trunk", shade=1.1, xf=side)
+            tips = 15
+            for t in range(tips):
+                x0 = -width / 2 + width * t / tips
+                x1 = x0 + width / tips
+                dip = 0.12 + 0.06 * ((t * 7 + k * 3) % 3) / 2
+                tip = ((x0 + x1) / 2 + 0.025 * ((t % 3) - 1), lift + 0.01, z1 + dip)
+                body.face(((x0, lift + 0.045, z1 - 0.02), (x1, lift + 0.045, z1 - 0.02), tip), "rock",
+                          shade=(0.86, 0.92, 0.98)[k] - 0.1 * (t % 2), xf=side, facing=(0, 1, 0))
+                if k == 0:
+                    body.face(((x0, lift - 0.035, z1), (x1, lift - 0.035, z1), tip), "rock", shade=0.7, xf=side,
+                              facing=(0, -1, 0))
+    for x in (-1.0, 1.0):
+        reach = 1.02 * math.cos(pitch)
+        drop = 1.02 * math.sin(pitch)
+        body.face(((x, ridge_y - drop, ridge_z - reach), (x, ridge_y - drop, ridge_z + reach), (x, ridge_y, ridge_z)),
+                  "trunk", shade=0.9, facing=(x, 0, 0))
+    body.cylinder(0, 0, 0, 0.09, width + 0.04, 8, "rock", shade=0.84,
+                  xf=at(-(width + 0.04) / 2, ridge_y + 0.1, ridge_z) @ rot_z(-TAU / 4))
+    for x in (-0.75, 0.0, 0.75):
+        body.cylinder(0, 0, 0, 0.1, 0.05, 8, "trunk", xf=at(x - 0.025, ridge_y + 0.1, ridge_z) @ rot_z(-TAU / 4))
     # Stools, glasses on the counter, a lifebuoy on a post and a surfboard against the side.
     for k, x in enumerate((-0.55, 0.0, 0.55)):
         body.cylinder(x, 0.1, 1.0, 0.035, 0.42, 5, "trunk")
         body.cylinder(x, 0.5, 1.0, 0.15, 0.07, 10, "stripe" if k % 2 == 0 else "white")
     for x in (-0.5, -0.36, 0.42):
         body.cylinder(x, 0.935, 0.5, 0.04, 0.11, 6, "sky", shade=1.15)
-    body.ring((0, 0, 0), 0.17, 0.05, 12, "white", xf=at(0.86, 1.08, 0.7) @ rot_x(TAU / 4),
+    body.ring((0, 0, 0), 0.17, 0.05, 12, "white", xf=at(0.86, 1.0, 0.7) @ rot_x(TAU / 4),
               side_roles=["white", "white", "white", "stripe", "stripe", "stripe"])
     body.ball((0, 0, 0), 0.5, "stripe", rings=4, sides=8,
               xf=at(-1.12, 0.6, 0.25) @ rot_z(-0.22) @ scale(0.28, 1.0, 0.06))
 
     awning = Part("canopy", gradient=False)
-    # A tent roof striped from the ridge down, a scalloped hem round its eaves.
-    eaves = [(-1.05, -0.9), (1.05, -0.9), (1.05, 0.78), (-1.05, 0.78)]
-    apex = (0.0, 1.95, -0.06)
-    for i in range(4):
-        (ax, az), (bx, bz) = eaves[i], eaves[(i + 1) % 4]
-        out = ((ax + bx) / 2, 0.6, (az + bz) / 2 + 0.06)
-        n = 6 if i % 2 == 0 else 5
-        for k in range(n):
-            t0, t1 = k / n, (k + 1) / n
-            p0 = (ax + (bx - ax) * t0, 1.5, az + (bz - az) * t0)
-            p1 = (ax + (bx - ax) * t1, 1.5, az + (bz - az) * t1)
-            role = "stripe" if k % 2 == 0 else "white"
-            awning.face((p0, p1, apex), role, facing=out)
-            mid = ((p0[0] + p1[0]) / 2, 1.38, (p0[2] + p1[2]) / 2)
-            awning.face((p0, p1, mid), role, shade=0.92, facing=(out[0], 0, out[2]))
+    # A pitched awning out of the front eave over the stools, striped down its slope, with a
+    # scalloped hem.
     strips = 8
     for k in range(strips):
         x0, x1 = -1.0 + 2.0 * k / strips, -1.0 + 2.0 * (k + 1) / strips
         role = "stripe" if k % 2 == 0 else "white"
-        awning.face(((x0, 1.48, 0.62), (x1, 1.48, 0.62), (x1, 1.28, 1.12), (x0, 1.28, 1.12)), role,
+        awning.face(((x0, 1.36, 0.78), (x1, 1.36, 0.78), (x1, 1.14, 1.3), (x0, 1.14, 1.3)), role,
                     facing=(0, 1, 0.4))
-        awning.face(((x0, 1.28, 1.12), (x1, 1.28, 1.12), ((x0 + x1) / 2, 1.16, 1.14)), role, facing=(0, 0, 1))
+        awning.face(((x0, 1.14, 1.3), (x1, 1.14, 1.3), ((x0 + x1) / 2, 1.02, 1.32)), role, facing=(0, 0, 1))
     return [body, awning]
 
 

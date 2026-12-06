@@ -1,2 +1,3 @@
-Faster 🚀
-- Opens sooner and the first screens run smoother
+Christmas Eve 🎄
+- On Christmas Eve the widget counts the hours left instead of "0 days"
+- With "Remove animations" on, the snow stays still

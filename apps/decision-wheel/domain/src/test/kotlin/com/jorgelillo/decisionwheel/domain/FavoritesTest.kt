@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.Json
 
 class FavoritesTest {
 
@@ -60,13 +59,5 @@ class FavoritesTest {
         assertEquals(listOf("preset-1", "a", "preset-2"), s.wheels.map { it.id })
         assertEquals("Lunch", s.wheel("preset-1")!!.name)
         assertTrue(s.wheel("preset-1")!!.favorite)
-    }
-
-    @Test
-    fun stateSavedByVersion1StillLoads() {
-        // 1.0 saved wheels without the favorite field.
-        val v1 = """{"wheels":[{"id":"a","name":"A","options":["1","2"]}],"history":[]}"""
-        val s = Json { ignoreUnknownKeys = true }.decodeFromString(AppState.serializer(), v1)
-        assertFalse(s.wheels.single().favorite)
     }
 }

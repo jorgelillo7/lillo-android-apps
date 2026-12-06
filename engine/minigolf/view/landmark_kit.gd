@@ -21,8 +21,9 @@ const DERIVED := ["stripe", "steel"]
 const SMOOTH_BASE := 1
 
 ## kind -> {part: {"pivot": Transform3D, "roles": PackedStringArray, "points": PackedVector3Array,
-## "shades": PackedFloat32Array, "role_of": PackedInt32Array, "groups": PackedInt32Array}}, one entry
-## per triangle corner.
+## "shades": PackedFloat32Array, "role_of": PackedInt32Array, "groups": PackedInt32Array,
+## "uvs": PackedVector2Array}}, one entry per triangle corner (`uvs` only for a part that has them:
+## running water).
 static var _cache := {}
 
 
@@ -43,12 +44,14 @@ static func parts(kind: String) -> Dictionary:
 		var shades := PackedFloat32Array()
 		var role_of := PackedInt32Array()
 		var groups := PackedInt32Array()
+		var uvs := PackedVector2Array()
 		for s in node.mesh.get_surface_count():
 			var role := String(node.mesh.surface_get_material(s).resource_name).get_slice(".", 0)
 			roles.append(role)
 			var arrays := node.mesh.surface_get_arrays(s)
 			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var corner_colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			var surface_uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			if indices.is_empty():
 				indices = PackedInt32Array(range(vertices.size()))
@@ -58,8 +61,10 @@ static func parts(kind: String) -> Dictionary:
 				shades.append(c.r * 2.0)
 				groups.append(roundi(c.g * 255.0) + 256 * roundi(c.b * 255.0))
 				role_of.append(roles.size() - 1)
+				if surface_uvs is PackedVector2Array and (surface_uvs as PackedVector2Array).size() > i:
+					uvs.append(surface_uvs[i])
 		out[String(node.name)] = {"pivot": _local(node, root), "roles": roles, "points": points,
-			"shades": shades, "role_of": role_of, "groups": groups}
+			"shades": shades, "role_of": role_of, "groups": groups, "uvs": uvs}
 	root.free()
 	_cache[kind] = out
 	return out
@@ -97,6 +102,18 @@ static func draw(st: SurfaceTool, kind: String, part: String, xf: Transform3D, c
 		st.set_smooth_group(SMOOTH_BASE + groups[i])
 		st.add_vertex(place * points[i])
 	st.set_smooth_group(0)
+
+
+## Writes `part` of `kind`, running water, into `st` for the water shader: its corners and their UVs
+## only (the shader colours it), `xf` placing the model's foot.
+static func draw_water(st: SurfaceTool, kind: String, part: String, xf: Transform3D) -> void:
+	var p: Dictionary = parts(kind)[part]
+	var place: Transform3D = xf * p.pivot
+	var points: PackedVector3Array = p.points
+	var uvs: PackedVector2Array = p.uvs
+	for i in points.size():
+		st.set_uv(uvs[i])
+		st.add_vertex(place * points[i])
 
 
 ## `colour` darkened below a shade of 1 and lightened above it.

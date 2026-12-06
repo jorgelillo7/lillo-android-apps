@@ -1,8 +1,6 @@
 package com.jorgelillo.decisionwheel.ui.wheel
 
-import android.os.Build
 import android.text.format.DateUtils
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
@@ -40,13 +38,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -69,9 +64,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
@@ -84,7 +80,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiBurst
+import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloColors
+import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSheet
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -120,12 +118,15 @@ internal fun WheelScreen(
     onToggleFavorite: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val view = LocalView.current
+    val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val savedText = stringResource(R.string.saved_to_history)
 
     var vetoed by rememberSaveable(wheel.id) { mutableStateOf(listOf<String>()) }
     var winner by rememberSaveable(wheel.id) { mutableStateOf<String?>(null) }
+
+    // The slices the shown result was drawn from; saved so it outlives a trip to Edit or a rotation.
+    var winnerSlices by rememberSaveable(wheel.id) { mutableStateOf<String?>(null) }
     var spinning by remember { mutableStateOf(false) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var celebration by remember { mutableStateOf<Int?>(null) }
@@ -144,20 +145,31 @@ internal fun WheelScreen(
         avoidRepeats = state.avoidRepeats
     )
     val segments = DecisionEngine.segments(weights)
+    val slices = segments.joinToString("\n") { "${it.option}\t${it.sweepFraction}" }
     val canSpin = segments.size >= 2 && !spinning
     val chipColors = segmentColors(wheel.options.size)
     val colorByOption = wheel.options.zip(chipColors).toMap()
 
-    fun land(): String? {
+    fun land() {
         val angle = rotation.value.mod(FULL_TURN)
         restDegrees = angle
         landingDegrees = null
-        return DecisionEngine.segmentAtPointer(segments, angle.toDouble())?.option
+        winner = DecisionEngine.segmentAtPointer(segments, angle.toDouble())?.option
+        winnerSlices = slices
     }
 
     // A spin cut short by a configuration change: the wheel starts at its landing, show the result.
     LaunchedEffect(wheel.id) {
-        if (landingDegrees != null) winner = land()
+        if (landingDegrees != null) land()
+    }
+
+    // Options edited away, vetoes reset or history cleared move the slices under the pointer: the
+    // result no longer matches the wheel, so it goes.
+    LaunchedEffect(slices, winner, spinning) {
+        if (!spinning && winner != null && winnerSlices != slices) winner = null
+    }
+    LaunchedEffect(wheel.options) {
+        vetoed = vetoed.filter { it in wheel.options }
     }
 
     fun spin(fling: Float? = null) {
@@ -174,7 +186,7 @@ internal fun WheelScreen(
                 if (DecisionEngine.boundariesCrossed(segments, last, now) > 0) {
                     val t = System.nanoTime()
                     if (t - lastTickAt > 25_000_000) { // at most ~40 ticks per second
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         if (state.soundOn) onTick()
                         lastTickAt = t
                     }
@@ -182,16 +194,8 @@ internal fun WheelScreen(
                 last = now
             }
             rotation.snapTo(rotation.value.mod(FULL_TURN))
-            winner = land()
-            view.performHapticFeedback(
-                if (Build.VERSION.SDK_INT >=
-                    Build.VERSION_CODES.R
-                ) {
-                    HapticFeedbackConstants.CONFIRM
-                } else {
-                    HapticFeedbackConstants.LONG_PRESS
-                }
-            )
+            land()
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             celebration = (celebration ?: 0) + 1
             spinning = false
         }
@@ -221,7 +225,11 @@ internal fun WheelScreen(
                 },
                 actions = {
                     FavoriteButton(wheel, onToggleFavorite)
-                    IconButton(onClick = { showHistory = true }, modifier = Modifier.testTag("history")) {
+                    IconButton(
+                        onClick = { showHistory = true },
+                        enabled = !spinning,
+                        modifier = Modifier.testTag("history")
+                    ) {
                         Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.action_history))
                     }
                     IconButton(onClick = onEdit, enabled = !spinning, modifier = Modifier.testTag("edit")) {
@@ -242,6 +250,7 @@ internal fun WheelScreen(
                         var previousAngle = 0f
                         detectDragGestures(
                             onDragStart = { start ->
+                                winner = null
                                 tracker.resetTracking()
                                 previousAngle = angleOf(start, size.width / 2f, size.height / 2f)
                             },
@@ -280,21 +289,12 @@ internal fun WheelScreen(
             Spacer(Modifier.height(12.dp))
 
             AnimatedVisibility(visible = winner == null) {
-                Button(
+                LilloBigButton(
+                    text = stringResource(if (spinning) R.string.spinning else R.string.spin),
                     onClick = { spin() },
                     enabled = canSpin,
-                    modifier = Modifier.widthIn(min = 200.dp).height(56.dp).testTag("spin"),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = LilloColors.current.brand,
-                        contentColor = LilloColors.current.onBrand
-                    )
-                ) {
-                    Text(
-                        stringResource(if (spinning) R.string.spinning else R.string.spin),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                }
+                    modifier = Modifier.widthIn(max = 420.dp).testTag("spin")
+                )
             }
 
             AnimatedVisibility(
@@ -343,9 +343,14 @@ internal fun WheelScreen(
                 }
             }
             if (vetoed.isNotEmpty()) {
-                TextButton(onClick = {
-                    vetoed = emptyList()
-                }, enabled = !spinning) { Text(stringResource(R.string.veto_reset)) }
+                TextButton(
+                    onClick = {
+                        winner = null
+                        vetoed = emptyList()
+                    },
+                    enabled = !spinning,
+                    modifier = Modifier.testTag("veto_reset")
+                ) { Text(stringResource(R.string.veto_reset)) }
             }
             if (weights.values.any { it < 1.0 }) {
                 Spacer(Modifier.height(6.dp))
@@ -410,7 +415,7 @@ private fun angleOf(point: Offset, cx: Float, cy: Float): Float = Math.toDegrees
 ).toFloat()
 
 @Composable
-private fun ResultCard(winner: String, onAccept: () -> Unit, onAgain: () -> Unit) {
+internal fun ResultCard(winner: String, onAccept: () -> Unit, onAgain: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -430,21 +435,19 @@ private fun ResultCard(winner: String, onAccept: () -> Unit, onAgain: () -> Unit
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = 8.dp)
+            modifier = Modifier.padding(vertical = 8.dp).testTag("result")
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onAgain, modifier = Modifier.testTag("again")) {
-                Text(stringResource(R.string.result_again))
-            }
-            Button(
-                onClick = onAccept,
-                modifier = Modifier.testTag("accept"),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = LilloColors.current.brand,
-                    contentColor = LilloColors.current.onBrand
-                )
-            ) { Text(stringResource(R.string.result_accept), fontWeight = FontWeight.Bold) }
-        }
+        LilloBigButton(
+            stringResource(R.string.result_accept),
+            onClick = onAccept,
+            modifier = Modifier.testTag("accept")
+        )
+        Spacer(Modifier.height(8.dp))
+        LilloSecondaryButton(
+            stringResource(R.string.result_again),
+            onClick = onAgain,
+            modifier = Modifier.testTag("again")
+        )
     }
 }
 
@@ -509,7 +512,9 @@ private fun HistorySheet(entries: List<Pair<String, Long>>, onClear: () -> Unit,
                     )
                 }
             }
-            TextButton(onClick = onClear) { Text(stringResource(R.string.history_clear)) }
+            TextButton(onClick = onClear, modifier = Modifier.testTag("history_clear")) {
+                Text(stringResource(R.string.history_clear))
+            }
         }
     }
 }

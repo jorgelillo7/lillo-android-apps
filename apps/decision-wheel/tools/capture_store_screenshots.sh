@@ -7,13 +7,13 @@
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
-# Wheel to open and veto candidates, per locale (macOS bash 3.2: no associative arrays).
+# Veto candidates per locale (macOS bash 3.2: no associative arrays).
 # The winner's chip gets a "⏱" suffix, so it is skipped automatically (its exact label no longer
 # matches); the first two candidates that do match are vetoed.
 labels() {
   case "$1" in
-    en-US) WHEEL="Where should we eat?"; VETOES=("Indian" "Chinese" "Thai" "Tacos") ;;
-    es-ES) WHEEL="¿Dónde comemos?"; VETOES=("Ginos" "Lizarran" "TGB" "Goiko") ;;
+    en-US) VETOES=("Indian" "Chinese" "Thai" "Tacos") ;;
+    es-ES) VETOES=("Ginos" "Lizarran" "TGB" "Goiko") ;;
   esac
 }
 
@@ -23,7 +23,7 @@ for locale in $CAPTURE_LOCALES; do
   capture_open "$locale" 5                                     # fresh presets, empty history
 
   shot "$locale" 04-home
-  tap "$WHEEL" 5
+  tap wheel_preset-eat-out 5
   shot "$locale" 01-wheel
   look dark; shot "$locale" 01b-night; look light   # the same wheel in the night look
   tap spin 7                                                   # spin lasts ~5 s

@@ -101,7 +101,12 @@ class Game private constructor(
     /** The eliminated journalist, or impostor with [impostorsGuess], who still gets a guess at the word. */
     val pendingGuess: String? = null,
     /** Who the last vote sent out, and what they were. */
-    val lastElimination: Elimination? = null
+    val lastElimination: Elimination? = null,
+    /**
+     * The similar word dealt for this game, whether or not a card shows it (another word of the pack when
+     * the entry has none); null only when the pack has no other word.
+     */
+    val similarWord: String? = null
 ) {
     val alive: List<Card> get() = cards.filter { it.player !in eliminated }
     val isOver: Boolean get() = outcome != null
@@ -116,7 +121,7 @@ class Game private constructor(
         return if (mustGuess) next.copy(pendingGuess = player) else next.copy(outcome = next.evaluate())
     }
 
-    /** The eliminated player's last chance; [wordGuessed] tells whether it was the word. */
+    /** The eliminated player's last chance at the word. */
     fun guess(text: String): Game {
         val guesser = checkNotNull(pendingGuess) { "Nobody is guessing" }
         val right = Rules.normalize(text) == Rules.normalize(civilianWord)
@@ -124,6 +129,7 @@ class Game private constructor(
         return copy(pendingGuess = null, outcome = if (right) won else evaluate())
     }
 
+    /** The game ended on a right guess at the word, by a journalist or an impostor. */
     val wordGuessed: Boolean get() = outcome == Outcome.JournalistGuessed || outcome == Outcome.ImpostorGuessed
 
     /** Ends the game now and shows who was who. */
@@ -151,7 +157,8 @@ class Game private constructor(
         eliminated,
         outcome,
         pendingGuess,
-        lastElimination
+        lastElimination,
+        similarWord
     )
 
     private fun evaluate(): Outcome? {
@@ -237,7 +244,8 @@ class Game private constructor(
                 pack.name,
                 starter,
                 scored = settings.mode != GameMode.CHAOS,
-                impostorsGuess = settings.mode == GameMode.ORIGINAL && settings.impostorLastGuess
+                impostorsGuess = settings.mode == GameMode.ORIGINAL && settings.impostorLastGuess,
+                similarWord = decoy
             )
         }
     }

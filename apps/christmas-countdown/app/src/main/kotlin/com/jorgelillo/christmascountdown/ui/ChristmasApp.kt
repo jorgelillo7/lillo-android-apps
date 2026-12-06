@@ -65,7 +65,10 @@ import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.core.reminders.LilloNotifications
 import kotlinx.coroutines.launch
 
-private enum class Tab(val label: Int) { Countdown(R.string.tab_countdown), Advent(R.string.tab_advent) }
+private enum class Tab(val label: Int, val tag: String) {
+    Countdown(R.string.tab_countdown, "tab_countdown"),
+    Advent(R.string.tab_advent, "tab_advent")
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,7 +143,7 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
                         IconButton(onClick = { context.shareCountdown(countdown.countdown, countdown.sleepsMode) }) {
                             Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.action_share))
                         }
-                        IconButton(onClick = { showAbout = true }) {
+                        IconButton(onClick = { showAbout = true }, modifier = Modifier.testTag("about")) {
                             Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.action_about))
                         }
                     }
@@ -152,6 +155,7 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
                         NavigationBarItem(
                             selected = tab == item.ordinal,
                             onClick = { tab = item.ordinal },
+                            modifier = Modifier.testTag(item.tag),
                             icon = {
                                 Icon(
                                     imageVector =
@@ -191,28 +195,8 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
     if (showAbout) AboutSheet(onDismiss = { showAbout = false })
 }
 
-/** The shared text follows the mode on screen: "81 days and 13 hours" or "82 sleeps". */
 private fun Context.shareCountdown(state: CountdownState, sleepsMode: Boolean) {
-    val message = when (state) {
-        CountdownState.ChristmasDay -> getString(R.string.share_text_christmas)
-
-        is CountdownState.Counting -> if (sleepsMode) {
-            val sleeps = state.sleeps.toInt()
-            resources.getQuantityString(R.plurals.share_text_sleeps, sleeps, sleeps)
-        } else {
-            val days = state.timeLeft.days.toInt()
-            val hours = state.timeLeft.hours
-            val daysText = resources.getQuantityString(R.plurals.share_days, days, days)
-            val hoursText = resources.getQuantityString(R.plurals.share_hours, hours, hours)
-            when {
-                days > 0 && hours > 0 -> getString(R.string.share_text_time_two, daysText, hoursText)
-                days > 0 -> getString(R.string.share_text_time_one, daysText)
-                hours > 0 -> getString(R.string.share_text_time_one, hoursText)
-                else -> getString(R.string.share_text_time_soon)
-            }
-        }
-    }
-    shareText("$message\n$PLAY_STORE_URL", getString(R.string.share_chooser))
+    shareText("${shareMessage(resources, state, sleepsMode)}\n$PLAY_STORE_URL", getString(R.string.share_chooser))
 }
 
 @Composable

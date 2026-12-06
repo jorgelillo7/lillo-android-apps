@@ -19,8 +19,8 @@ enum class GameMode {
 }
 
 /**
- * One secret: the civilians' word and, for CLASSIC/DRIFTER, similar words for the impostor (one is
- * picked per game, so a repeated word still plays differently).
+ * One secret: the civilians' word and similar words for the impostor, a hint in Original and Chaos and
+ * their word in Mysterious (one is picked per game, so a repeated word still plays differently).
  */
 @Serializable
 data class Entry(val word: String, val decoys: List<String> = emptyList())

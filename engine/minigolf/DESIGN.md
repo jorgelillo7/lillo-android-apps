@@ -82,8 +82,11 @@ boxes keep their edges:
 - **Landmarks and props** (`_prop`, `_landmark`): a whitewashed windmill with a stone band, a
   tail pole and four lattice sails that turn; a striped lighthouse with a dark gallery, a railing
   and a red dome, its lamp turning (a beam at dusk); a bandstand with steps, a balustrade and a
-  striped onion roof; a beach bar under a striped tent roof and awning, with stools, a lifebuoy
-  and a surfboard; a fountain in blue-and-white tiles with an upper bowl spilling streams;
+  striped onion roof; a beach bar under a pitched roof of palm thatch (layered rows of fronds with
+  ragged leaf tips, a ridge bundle) and a striped awning over the counter, with stools, a lifebuoy
+  and a surfboard; a fountain in blue-and-white tiles whose jet, crown and spill from the upper
+  bowl are thin crossed ribbons of water in the waterfalls' shader (foam sliding down them, one
+  mesh with the falls, so no extra draw call);
   parasols and the cloth roofs in cloth the sun shines through (light underneath), buoys, a
   cable car in the Sierra (a braced pylon on a plinth, a windowed cabin on its grip) whose cable
   runs straight away from the hole into the clouds. Each hole also gets its course's landmark on an
@@ -136,7 +139,10 @@ the tee is drawn as a low curb (the ball still meets the full rail), so the tee 
 clean. The shot goes where the drawn line points on screen: the
 drag is cast onto the ground at the ball, so the camera's tilt never bends it. Menus, cards and
 "Calm camera" use the still **overview** of the whole hole, its length up the screen when upright
-and across it sideways.
+and across it sideways. The overview also frames the hole's landmark whole on its islet: it tilts
+up, slides its look point and pulls out the least it needs (a search in `camera_rig.gd`, cached per
+hole and screen size) so the landmark sits clear of the clock, the hole's name and the back button,
+while the track keeps its margins; the HUD's room is pinned by a test against the real layout.
 
 ## Sound
 

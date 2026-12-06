@@ -1,2 +1,5 @@
-Más rápida 🚀
-- Se abre antes y las primeras pantallas van más fluidas
+Arreglos 🎯
+- El resultado siempre coincide con donde paró la flecha: girar la ruleta, quitar los vetos o editar las opciones lo retira
+- Una opción que aún estás escribiendo al pulsar Guardar ya no se pierde
+- El primer giro suena desde el principio
+- Botones de ¡Gira! y ¡Vamos! más grandes

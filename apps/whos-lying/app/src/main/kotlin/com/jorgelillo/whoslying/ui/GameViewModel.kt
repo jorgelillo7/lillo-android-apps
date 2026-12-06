@@ -151,10 +151,14 @@ class GameViewModel(
         }
     }
 
-    /** A new group size resets rounds and discussion time to what suits it, and keeps the counts within its cap. */
+    /**
+     * A new group size resets rounds and discussion time to what suits it, and keeps the counts within
+     * its cap; a match in progress keeps going ([fitted]).
+     */
     private fun withGroup(s: SavedState, players: List<String>): SavedState = s.copy(
         players = players,
-        settings = Rules.fit(
+        settings = fitted(
+            s,
             s.settings.copy(
                 rounds = Match.recommendedRounds(players.size),
                 discussionSeconds = Rules.recommendedTimer(players.size)
@@ -164,8 +168,14 @@ class GameViewModel(
     )
 
     fun updateSettings(transform: (GameSettings) -> GameSettings) = update { s ->
-        s.copy(settings = Rules.fit(transform(s.settings), s.players.size))
+        s.copy(settings = fitted(s, transform(s.settings), s.players.size))
     }
+
+    /** [next] within the group's cap, with a match length that does not end the match in progress. */
+    private fun fitted(s: SavedState, next: GameSettings, players: Int): GameSettings = Rules.fit(
+        next.copy(rounds = Match.keepGoing(next.rounds, s.settings.rounds, s.roundsPlayed)),
+        players
+    )
 
     /**
      * The packs for the next games: empty, or every pack, means all of them (packs made later
@@ -188,12 +198,27 @@ class GameViewModel(
         s.copy(customPacks = others + pack.copy(custom = true))
     }
 
-    /** A pack shared from another phone (link, chat message or code); null if the text has none. */
+    /**
+     * A pack shared from another phone (link, chat message or code); null if the text has none, or the
+     * group already keeps [MAX_CUSTOM_PACKS]. A pack already saved with the same name and words is not
+     * saved again: the saved one is returned.
+     */
     fun importPack(text: String): WordPack? {
         val pack = PackShare.fromText(text) ?: return null
-        savePack(pack)
+        val own = saved.value?.customPacks.orEmpty()
+        own.firstOrNull { it.sameAs(pack) }?.let { return it }
+        if (own.size >= MAX_CUSTOM_PACKS) return null
+        update { s ->
+            if (s.customPacks.size >= MAX_CUSTOM_PACKS || s.customPacks.any { it.sameAs(pack) }) {
+                s
+            } else {
+                s.copy(customPacks = s.customPacks + pack.copy(custom = true))
+            }
+        }
         return pack
     }
+
+    private fun WordPack.sameAs(other: WordPack) = name == other.name && entries == other.entries
 
     fun deletePack(id: String) = update { s ->
         s.copy(
@@ -225,15 +250,22 @@ class GameViewModel(
         return true
     }
 
+    /** Votes [player] out; a vote the game is not waiting for (a second tap on Confirm) is ignored. */
     fun eliminate(player: String) {
+        val game = _game.value ?: return
+        if (game.isOver || game.pendingGuess != null) return
         _voteForced.value = false
         val next = move { it.eliminate(player) } ?: return
         _lastElimination.value = next.lastElimination
         keep()
     }
 
-    /** True if the journalist guessed the word. */
-    fun guess(text: String): Boolean = move { it.guess(text) }?.wordGuessed ?: false
+    /** True if the guesser named the word; a guess nobody is waiting for (a second tap) changes nothing. */
+    fun guess(text: String): Boolean {
+        val game = _game.value ?: return false
+        if (game.pendingGuess == null) return game.wordGuessed
+        return move { it.guess(text) }?.wordGuessed ?: false
+    }
 
     fun dismissElimination() {
         _lastElimination.value = null
@@ -286,6 +318,9 @@ class GameViewModel(
 
     companion object {
         private const val GAME_KEY = "game_in_progress"
+
+        /** Own packs a group can import up to: links arrive unasked, so the stored state stays bounded. */
+        const val MAX_CUSTOM_PACKS = 100
         private val json = Json { ignoreUnknownKeys = true }
 
         /** [language] picks the built-in packs: Spanish for "es", English otherwise. */

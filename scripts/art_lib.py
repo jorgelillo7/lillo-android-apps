@@ -1,7 +1,8 @@
 """Shared driver of an app's tools/art/illustrations.py: draws its pieces with Gemini
 (scripts/gemini_image.py) in one style, trims each to its subject and writes the app's copy.
 
-An app lists its pieces (`Piece`) and calls `run(app_dir, pieces)`. A piece is drawn on a flat chroma
+An app lists its pieces (`Piece`) and calls `run(app_dir, pieces)`, optionally with a style of its own
+in place of `STYLE`. A piece is drawn on a flat chroma
 background that is keyed out (`key="magenta"` for green subjects), with an optional style reference
 (a repo-relative path or another piece's id, drawn first). Its prompt is kept in
 tools/art/prompts/<id>.prompt.txt so it can be redrawn alike; raw images go to --raw.
@@ -46,6 +47,7 @@ class Piece:
     size: tuple[int, int] | None = None   # None: icon art kept as PNG in tools/art/
     ref: str | None = None                # repo-relative image path or another piece's id
     key: str = "green"
+    same_style: str | None = None         # what follows the prompt with a reference; default SAME_STYLE
 
 
 def _target(app: Path, piece_id: str, piece: Piece) -> Path:
@@ -54,14 +56,14 @@ def _target(app: Path, piece_id: str, piece: Piece) -> Path:
     return app / "app/src/main/res/drawable-nodpi" / f"{piece_id}.webp"
 
 
-def _draw(app: Path, pieces: dict[str, Piece], piece_id: str, raw: Path) -> None:
+def _draw(app: Path, pieces: dict[str, Piece], piece_id: str, raw: Path, style: str = STYLE) -> None:
     piece = pieces[piece_id]
-    prompt = STYLE + " " + piece.description
+    prompt = style + " " + piece.description
     command = [sys.executable, str(ROOT / "scripts/gemini_image.py"), str(raw / f"{piece_id}.png"), prompt,
                "--transparent", "--key", piece.key, "--aspect", piece.aspect]
     if piece.ref:
         ref = raw / f"{piece.ref}.png" if piece.ref in pieces else ROOT / piece.ref
-        command[3] = prompt + SAME_STYLE
+        command[3] = prompt + (piece.same_style or SAME_STYLE)
         command += ["--ref", str(ref)]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     prompts = app / "tools/art/prompts"
@@ -91,7 +93,7 @@ def _export(app: Path, pieces: dict[str, Piece], piece_id: str, raw: Path) -> No
     print(f"{piece_id}: {image.size}", flush=True)
 
 
-def run(app: Path, pieces: dict[str, Piece], doc: str | None = None) -> int:
+def run(app: Path, pieces: dict[str, Piece], doc: str | None = None, style: str = STYLE) -> int:
     """Command line: [id ...] [--raw DIR] [--jobs N] [--export-only]. Without ids it draws every
     piece whose output is missing; with ids it redraws those."""
     parser = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -113,11 +115,11 @@ def run(app: Path, pieces: dict[str, Piece], doc: str | None = None) -> int:
     anchors = {pieces[p].ref for p in todo if pieces[p].ref in pieces}
     for anchor in anchors:
         if anchor in todo:
-            _draw(app, pieces, anchor, args.raw)
+            _draw(app, pieces, anchor, args.raw, style)
         elif not (args.raw / f"{anchor}.png").exists():
             Image.open(_target(app, anchor, pieces[anchor])).save(args.raw / f"{anchor}.png")
     rest = [p for p in todo if p not in anchors]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for future in [pool.submit(_draw, app, pieces, p, args.raw) for p in rest]:
+        for future in [pool.submit(_draw, app, pieces, p, args.raw, style) for p in rest]:
             future.result()
     return 0

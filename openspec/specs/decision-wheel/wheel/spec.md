@@ -8,7 +8,8 @@ and the user's wheels, history and settings persist.
   `ClickSynth`), the persistence and screens in `apps/decision-wheel/app/`
 - **Verified by:** `apps/decision-wheel/domain/src/test/`,
   `apps/decision-wheel/app/src/test/` (the `WheelFlowTest` end-to-end flow, the
-  `WheelRotationTest`, the `WheelsViewModelTest`, the `StoredStateTest` and the screenshot tests)
+  `WheelRotationTest`, the `ShortcutFlowTest`, the `WheelResultTest` and `EditScreenTest` screen
+  tests, the `WheelsViewModelTest`, the `StoredStateTest`, the `ShortcutsTest` and the screenshot tests)
 
 ---
 
@@ -61,20 +62,27 @@ Neighbouring slices, including the last and the first, SHALL never share a colou
 a palette (`colorSlots` requires at least three colours). The number of boundaries crossed
 between two rotations SHALL drive the click: during a spin, a frame that crosses at least
 one boundary SHALL tick (a haptic tick, and the sound when sound is on), at most about 40 times a
-second. The click sound SHALL be a short WAV.
+second. Turning the wheel by hand SHALL NOT tick. The click sound SHALL be a short WAV, written and
+loaded when a wheel opens, so the first spin's ticks are heard.
 
 #### Scenario: colours and click
 - **WHEN** 1 to 20 slices are coloured from a palette of six **THEN** no two neighbours match, the last and first included
 - **WHEN** four equal slices turn from 10° to 80°, 80° to 100° and 0.5° to 720.5° **THEN** 0, 1 and 8 boundaries are crossed
 - **WHEN** the click is rendered **THEN** it has 500 to 1,500 samples and its WAV starts with `RIFF` and is 44 bytes plus two per sample
+- **WHEN** a wheel opens **THEN** the click's WAV is in the cache before the first spin
+- **WHEN** the wheel is dragged round slowly by hand **THEN** it turns and nothing ticks
 - *Verifies:* `neighboursNeverShareAColour`, `countsBoundariesForTheClick`,
-  `clickIsShortAndProducesAValidWav`
+  `clickIsShortAndProducesAValidWav`, `spinAcceptAndCreateAWheel`,
+  `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`
 
 ### Requirement: Favourites lead, shortcuts follow use, presets can be restored
 
 Wheels SHALL list favourites first, each group in the user's order. Launcher shortcuts
 SHALL be the favourites then the most recently used wheels, up to `AppState.MAX_SHORTCUTS`
-= 3. Restoring presets SHALL bring back only the example wheels that were deleted, never
+= 3. A shortcut SHALL open its wheel ready to spin; one to a wheel deleted since SHALL leave the
+user on the home. Its short label SHALL be the name cut to 25 UTF-16 units, never through a
+surrogate pair, and through a character only when the first character alone is longer than the
+label; a name the launcher refuses SHALL leave that shortcut out. Restoring presets SHALL bring back only the example wheels that were deleted, never
 overwriting an edited one or the user's own.
 
 #### Scenario: order, shortcuts and presets
@@ -82,9 +90,13 @@ overwriting an edited one or the user's own.
 - **WHEN** d is a favourite and d, c, a were used most recently in that order **THEN** the shortcuts are d, c, a; with no history and no favourite there are none
 - **WHEN** presets are restored after one was deleted and another edited **THEN** the deleted one returns after the user's wheels and the edited one, with its new name and star, is kept
 - **WHEN** two favourites and two other recently used wheels are candidates **THEN** only three shortcuts are offered, the favourites first
+- **WHEN** the app is opened from a shortcut **THEN** its wheel shows ready to spin; from a shortcut to a deleted wheel **THEN** the home shows
+- **WHEN** a name longer than 25 units has an emoji across the cut **THEN** the short label stops before the emoji
+- **WHEN** the name's first character alone is longer than 25 units **THEN** the label is its first 25 units, or 24 when the 25th would split a surrogate pair, never empty
 - *Verifies:* `favouritesComeFirstKeepingTheUsersOrder`, `shortcutsAreFavouritesThenRecent`, `shortcutsStopAtThree`,
   `restoringBringsBackOnlyDeletedPresets`,
-  `restoringPresetsBringsBackOnlyTheMissingOnes`
+  `restoringPresetsBringsBackOnlyTheMissingOnes`,
+  `aShortcutOpensItsWheelAndOneToADeletedWheelStaysHome`, `aLongNameIsCutWithoutSplittingACharacter`
 
 ### Requirement: State persists, history is capped, an old save still loads
 
@@ -97,7 +109,7 @@ SHALL drop its history and no one else's; accepting SHALL record the decision ne
 #### Scenario: persistence
 - **WHEN** a state with a wheel, a decision and the sound off is encoded and decoded **THEN** it is equal
 - **WHEN** 310 decisions are added **THEN** 300 remain and the last one added is first
-- **WHEN** a JSON saved without favourites is loaded **THEN** the wheel is not a favourite
+- **WHEN** a JSON saved without favourites is read through the app's store decoder **THEN** the wheel is not a favourite
 - **WHEN** the JSON the released app writes (wheels, a favourite, history, both settings off) is read through the app's store decoder **THEN** every field comes back as written
 - **WHEN** a new wheel is saved, then an existing one with the same id **THEN** the first is appended and the second replaces the original in its place
 - **WHEN** a wheel with decisions is deleted **THEN** only its decisions go
@@ -132,6 +144,43 @@ accepted more than once, the most picked option and its count SHALL be a line un
   `homePortraitLight`, `homeFirstSpin`, `homeFirstSpinLight`, `theLastResultNeedsRoom`,
   `theLastResultIsSaidOnce`, `theLastResultNeverShowsOnShortScreens`,
   `theMostPickedOptionIsALineUnderTheTitle`, `homeLargestFont`, `spinAcceptAndCreateAWheel`
+
+### Requirement: The result card names the slice under the pointer
+
+The result card SHALL show only while its option is the slice under the pointer. Whatever moves
+the slices outside a spin SHALL take the card away: turning the wheel by hand, clearing the
+vetoes, editing the wheel's options, clearing its history (which lifts the recent penalties). A
+trip to Edit or a rotation that changes none of them SHALL keep the card. History SHALL be locked
+while a spin runs, and an option vetoed and then removed from the wheel SHALL leave no veto
+behind. Tapping an option vetoes it for this wheel's spins; with fewer than two options left the
+wheel SHALL NOT spin.
+
+"Let's go!" records what the card says; a card that no longer matches the pointer would record
+an option the wheel did not land on, or one it no longer has.
+
+#### Scenario: the card and the pointer agree
+- **WHEN** the wheel is dragged by hand under the fling speed after a spin **THEN** the card goes and Spin is offered
+- **WHEN** an option is vetoed, the wheel spun and the vetoes cleared **THEN** the card goes
+- **WHEN** the user leaves the wheel and comes back with nothing changed **THEN** the card is still there
+- **WHEN** the winner and the vetoed option were removed from the wheel while away **THEN** the card and "Clear vetoes" are gone
+- **WHEN** a spin is running **THEN** History cannot be opened; **WHEN** the history is cleared with a result showing **THEN** the card goes
+- **WHEN** three of four options are vetoed **THEN** Spin is disabled
+- *Verifies:* `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`, `clearingTheVetoesTakesTheResultAway`,
+  `aResultSurvivesATripAwayUnlessTheOptionsChanged`, `clearingTheHistoryTakesTheResultAwayAndWaitsForTheSpin`,
+  `aWheelWithOneOptionLeftCannotSpin`
+
+### Requirement: Editing a wheel
+
+A wheel SHALL need a name and at least two distinct options, each trimmed. An option already in
+the list SHALL NOT be added again. An option typed but not added with Add or Done SHALL count, and
+Save SHALL keep it. Deleting a wheel SHALL ask first.
+
+#### Scenario: editing
+- **WHEN** one option is added and a second is left typed in the field **THEN** Save is enabled and saves both
+- **WHEN** "Pizza" is added twice, the second time with spaces around it **THEN** the list has one "Pizza"; Save waits for a name and a second option, and a cleared name disables it again
+- **WHEN** Delete is tapped and the dialog cancelled **THEN** nothing is deleted; confirmed **THEN** the wheel is deleted
+- *Verifies:* `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
+  `deletingAsksFirst`
 
 ### Requirement: Spinning, accepting and creating works end to end
 

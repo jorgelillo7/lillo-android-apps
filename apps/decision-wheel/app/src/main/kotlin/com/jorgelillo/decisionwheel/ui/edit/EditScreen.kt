@@ -59,7 +59,8 @@ internal fun EditScreen(
     var options by rememberSaveable { mutableStateOf(initial.options) }
     var draft by rememberSaveable { mutableStateOf("") }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    val cleanOptions = options.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    // An option still in the field counts, so Save keeps it without a tap on Add.
+    val cleanOptions = (options + draft).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     val valid = name.isNotBlank() && cleanOptions.size >= 2
 
     fun addDraft() {
@@ -74,7 +75,7 @@ internal fun EditScreen(
             TopAppBar(
                 title = { Text(stringResource(if (isNew) R.string.edit_title_new else R.string.edit_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(CoreR.string.lillo_back)
@@ -150,7 +151,10 @@ internal fun EditScreen(
                 }
                 if (!isNew) {
                     item {
-                        TextButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 16.dp)) {
+                        TextButton(
+                            onClick = { confirmDelete = true },
+                            modifier = Modifier.padding(top = 16.dp).testTag("delete")
+                        ) {
                             Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -164,7 +168,7 @@ internal fun EditScreen(
             onDismissRequest = { confirmDelete = false },
             text = { Text(stringResource(R.string.edit_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = onDelete) {
+                TextButton(onClick = onDelete, modifier = Modifier.testTag("delete_confirm")) {
                     Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
                 }
             },

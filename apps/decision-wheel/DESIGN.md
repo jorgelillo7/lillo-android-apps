@@ -35,6 +35,7 @@ components:
   wheel: "Segments in order; label in Ink or Cream, whichever contrasts (onSegment); a game-show finish round them: a golden rim (RimLight → Rim → RimDeep) with 18 bulbs, a soft shadow, a gloss from the top left, a golden hub and pointer. Gold is the frame, never a segment"
   art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi: a dart in the bullseye on the last decision, two dice on the invitation to spin"
   wheel-title: "the wheel's name shrinks to fit (16–22sp), then ends in an ellipsis"
+  spin-and-result: "Spin is core LilloBigButton (full width, at most the wheel's 420dp); the result card stacks Let's go! (LilloBigButton) over Spin again (LilloSecondaryButton), as in the other apps"
 ---
 
 ## Overview

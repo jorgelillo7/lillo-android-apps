@@ -65,6 +65,10 @@
         <item quantity="one">day to go</item>
         <item quantity="other">days to go</item>
     </plurals>
+    <plurals name="widget_hours">
+        <item quantity="one">hour to go</item>
+        <item quantity="other">hours to go</item>
+    </plurals>
     <string name="widget_christmas">Merry Christmas!</string>
 
     <!-- Advent: one per AdventActivity (domain); which ones show each year is decided by AdventPlan. -->

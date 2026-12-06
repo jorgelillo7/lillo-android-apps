@@ -298,6 +298,22 @@ class RoundScreensScreenshotTest {
         compose.onNodeWithTag("pack_new_christmas", useUnmergedTree = true).assertExists()
     }
 
+    /** A choice of only the Christmas pack, opened after its season: every pack offered is ticked. */
+    @Test
+    fun aChoiceOfPacksNoLongerOfferedOpensWithEveryPack() {
+        var done: Set<String>? = null
+        compose.setContent {
+            LilloTheme(NeonDark) {
+                PackPickerScreen(WordPacks.builtIn("en"), selected = setOf("christmas"), onNewPack = {}, onDone = {
+                    done = it
+                })
+            }
+        }
+        compose.onNodeWithText("All packs").assertExists()
+        compose.onNodeWithTag("packs_done").performClick()
+        assertEquals(emptySet(), done)
+    }
+
     /** A pack the other phone would refuse: the share sheet says so instead of offering a link. */
     private val oversized =
         WordPack("custom-big", "Everything", "🍕", (1..501).map { Entry("Word $it") }, custom = true)

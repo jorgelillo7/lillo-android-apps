@@ -107,7 +107,11 @@
     <string name="pack_words_help">Las parecidas son opcionales y puedes poner varias (Playa / Piscina / Lago): el impostor recibe una al azar. Sin ellas, recibe otra palabra del paquete.</string>
     <string name="pack_save">Guardar</string>
     <string name="pack_delete">Borrar paquete</string>
-    <string name="pack_need">Pon un nombre y al menos 3 palabras</string>
+    <plurals name="pack_need">
+        <item quantity="one">Pon un nombre y al menos %1$d palabra</item>
+        <item quantity="many">Pon un nombre y al menos %1$d palabras</item>
+        <item quantity="other">Pon un nombre y al menos %1$d palabras</item>
+    </plurals>
 
     <string name="how_1_title">1 · Recibe tu palabra</string>
     <string name="how_1">Pasaos el móvil y mirad vuestra tarjeta en secreto. Los civiles comparten la palabra secreta; los impostores reciben una pista, una palabra parecida o nada, según el modo.</string>

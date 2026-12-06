@@ -2,7 +2,7 @@ extends GutTest
 ## The landmarks made in Blender, as the world reads them.
 
 const PARTS := {
-	"windmill": ["body", "sails"], "lighthouse": ["body", "lamp", "lamp_frame"], "fountain": ["body"],
+	"windmill": ["body", "sails"], "lighthouse": ["body", "lamp", "lamp_frame"], "fountain": ["body", "water"],
 	"beach_bar": ["body", "canopy"], "bandstand": ["body", "canopy"], "aqueduct": ["deck", "pier", "arch"],
 	"cable_car": ["pylon", "cabin"],
 }
@@ -30,6 +30,20 @@ func test_every_face_has_a_colour_in_every_look() -> void:
 			var shades: PackedFloat32Array = part.shades
 			for s in shades:
 				assert_between(s, 0.4, 2.0, "%s shade" % kind)
+
+
+func test_the_fountain_water_carries_its_flow() -> void:
+	# Running water is drawn by the water shader, which reads the flow from the UVs.
+	var water: Dictionary = MinigolfLandmarkKit.parts("fountain").water
+	assert_eq(water.uvs.size(), water.points.size(), "a UV per corner")
+	var along := 0.0
+	for uv: Vector2 in water.uvs:
+		along = maxf(along, uv.y)
+	assert_gt(along, 1.0, "the streams' v runs along them")
+	var st := MinigolfMeshKit.begin()
+	MinigolfLandmarkKit.draw_water(st, "fountain", "water", Transform3D())
+	var arrays := st.commit_to_arrays()
+	assert_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), water.points.size())
 
 
 func test_the_lighthouse_lamp_stays_where_the_beam_starts() -> void:
@@ -72,3 +86,21 @@ func test_the_camera_knows_how_tall_every_landmark_is() -> void:
 				top = maxf(top, (part.pivot * p).y)
 		assert_true(MinigolfCameraRig.TALL.has(kind), "%s is in TALL" % kind)
 		assert_gte(float(MinigolfCameraRig.TALL.get(kind, 0.0)), top, "%s: TALL covers its model" % kind)
+
+
+func test_the_overview_reach_covers_every_landmark_model() -> void:
+	for kind in ["windmill_house", "lighthouse", "bandstand", "beach_bar", "fountain", "cable_car"]:
+		var model: String = MinigolfCameraRig.MODEL_OF.get(kind, kind)
+		var reach := MinigolfCameraRig.landmark_reach(kind)
+		var widest := 0.0
+		for part_name: String in MinigolfLandmarkKit.parts(model):
+			if part_name == "cabin":
+				continue
+			var part: Dictionary = MinigolfLandmarkKit.parts(model)[part_name]
+			# A turning part is checked at every eighth of a turn.
+			for k in 8 if part_name in MinigolfCameraRig.TURNING else 1:
+				var turn := Transform3D(Basis(Vector3.BACK, TAU * k / 8.0), Vector3.ZERO)
+				for p: Vector3 in part.points:
+					var at: Vector3 = part.pivot * turn * p * MinigolfWorld.LANDMARK_SCALE
+					widest = maxf(widest, Vector2(at.x, at.z).length())
+		assert_gte(reach + 0.001, widest, "%s: the overview's reach covers its model" % kind)

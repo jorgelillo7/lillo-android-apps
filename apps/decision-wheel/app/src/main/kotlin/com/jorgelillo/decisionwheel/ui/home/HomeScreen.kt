@@ -249,6 +249,7 @@ private fun WheelCard(wheel: Wheel, onClick: () -> Unit, onToggleFavorite: () ->
             // Favourites (first in the list, launcher shortcuts) get the star's colour on their edge.
             .then(if (wheel.favorite) Modifier.accentEdge(LilloColors.current.brand) else Modifier)
             .clickable(onClick = onClick)
+            .testTag("wheel_${wheel.id}")
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
