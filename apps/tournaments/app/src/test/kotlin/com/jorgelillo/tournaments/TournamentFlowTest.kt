@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.platform.JsonStoreRule
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Share
@@ -25,16 +26,19 @@ import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /**
- * A whole 4-player knockout through the real MainActivity on the JVM, like tools/smoke_test.sh on
- * an emulator but in seconds: new tournament, three results, champion; then a link with a newer
- * copy of it opened from a chat, turned down once and accepted the second time. One test in the module: the app's
- * DataStore file can only be open once per process.
+ * Whole journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an emulator
+ * but in seconds: a 4-player knockout from new tournament to champion, and a link with a newer copy
+ * of a tournament opened from a chat, turned down once and accepted the second time. Each test
+ * starts from an empty library ([JsonStoreRule]).
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class TournamentFlowTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val stores = JsonStoreRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
@@ -71,13 +75,18 @@ class TournamentFlowTest {
         }
     }
 
-    @Test
-    fun aKnockoutFromNewTournamentToChampion() {
+    private fun newCup() {
         tap("new")
         compose.onNodeWithTag("name").performTextInput("Smoke cup")
         compose.onNodeWithTag("player").performTextInput("Ann,Bob,Cat,Dan")
         compose.onNodeWithTag("player").performImeAction()
         tap("start")
+        compose.waitUntil(TIMEOUT) { saved().tournaments.isNotEmpty() }
+    }
+
+    @Test
+    fun aKnockoutFromNewTournamentToChampion() {
+        newCup()
 
         tap("tab_matches")
         result("match_elimination_1_0", "winner_a")
@@ -89,6 +98,12 @@ class TournamentFlowTest {
         assertEquals("Smoke cup", cup.name)
         assertEquals(listOf("Ann", "Bob", "Cat", "Dan"), cup.players.map { it.name })
         assertTrue(cup.isOver)
+    }
+
+    @Test
+    fun aNewerCopyFromALinkReplacesTheTournamentOnlyWhenConfirmed() {
+        newCup()
+        val cup = saved().tournaments.single()
 
         val newer = Share.link(cup.copy(name = "Final", revision = cup.revision + 1))
         open(newer)

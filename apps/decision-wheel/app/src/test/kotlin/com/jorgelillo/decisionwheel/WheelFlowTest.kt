@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.platform.JsonStoreRule
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.decisionwheel.domain.AppState
 import java.io.File
@@ -23,14 +24,17 @@ import org.robolectric.annotation.Config
 
 /**
  * The app's main journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an
- * emulator but in seconds: spin a preset wheel and accept the result, then create a wheel. One test
- * per class: the app's DataStore file can only be open once per process.
+ * emulator but in seconds: spin a preset wheel and accept the result; create a wheel. Each test
+ * starts from the preset wheels ([JsonStoreRule]).
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class WheelFlowTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val stores = JsonStoreRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
@@ -39,7 +43,7 @@ class WheelFlowTest {
         runBlocking { (compose.activity.application as DecisionWheelApplication).repository.state.first() }
 
     @Test
-    fun spinAcceptAndCreateAWheel() {
+    fun spinAPresetWheelAndAcceptTheResult() {
         compose.waitUntilExactlyOneExists(hasTestTag("wheel_preset-eat-out"), TIMEOUT)
         tap("wheel_preset-eat-out")
 
@@ -64,8 +68,11 @@ class WheelFlowTest {
         compose.waitUntilExactlyOneExists(hasText(decision.option), TIMEOUT)
         tap("spin_again")
         compose.waitUntilExactlyOneExists(hasTestTag("spin"), TIMEOUT)
+    }
 
-        tap("back")
+    @Test
+    fun createAWheel() {
+        compose.waitUntilExactlyOneExists(hasTestTag("new_wheel"), TIMEOUT)
         tap("new_wheel")
         compose.onNodeWithTag("name").performTextInput("Smoke")
         listOf("One", "Two", "Three").forEach { option ->

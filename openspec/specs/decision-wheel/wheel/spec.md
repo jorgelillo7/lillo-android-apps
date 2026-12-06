@@ -54,7 +54,7 @@ aid; the cap and the window stop an old result from haunting an option forever.
 - *Verifies:* `everyOptionHasTheSameWeightWithoutHistory`,
   `recentResultsGetLessChanceNewestFirst`, `oldHistoryAndDisabledSettingDoNotPenalise`,
   `vetoedOptionsAreOutAndOrderIsKept`, `onlyTheThreeNewestDistinctResultsArePenalised`,
-  `spinAcceptAndCreateAWheel`
+  `spinAPresetWheelAndAcceptTheResult`
 
 ### Requirement: The wheel reads well and clicks as it turns
 
@@ -72,7 +72,7 @@ loaded when a wheel opens, so the first spin's ticks are heard.
 - **WHEN** a wheel opens **THEN** the click's WAV is in the cache before the first spin
 - **WHEN** the wheel is dragged round slowly by hand **THEN** it turns and nothing ticks
 - *Verifies:* `neighboursNeverShareAColour`, `countsBoundariesForTheClick`,
-  `clickIsShortAndProducesAValidWav`, `spinAcceptAndCreateAWheel`,
+  `clickIsShortAndProducesAValidWav`, `spinAPresetWheelAndAcceptTheResult`,
   `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`
 
 ### Requirement: Favourites lead, shortcuts follow use, presets can be restored
@@ -143,7 +143,7 @@ accepted more than once, the most picked option and its count SHALL be a line un
 - *Verifies:* `theHomeOffersTheLastResultElseAFirstSpinOnTheFavourite`, `homePortrait`,
   `homePortraitLight`, `homeFirstSpin`, `homeFirstSpinLight`, `theLastResultNeedsRoom`,
   `theLastResultIsSaidOnce`, `theLastResultNeverShowsOnShortScreens`,
-  `theMostPickedOptionIsALineUnderTheTitle`, `homeLargestFont`, `spinAcceptAndCreateAWheel`
+  `theMostPickedOptionIsALineUnderTheTitle`, `homeLargestFont`, `spinAPresetWheelAndAcceptTheResult`
 
 ### Requirement: The result card names the slice under the pointer
 
@@ -189,7 +189,7 @@ A user SHALL be able to spin a wheel, accept the result and create a wheel in on
 #### Scenario: the flow
 - **WHEN** the user opens the eat-out preset, spins and accepts
 - **THEN** one decision is stored for that wheel with one of its options, and a new wheel "Smoke" with options One, Two and Three is created, saved with those options, and opens ready to spin
-- *Verifies:* `spinAcceptAndCreateAWheel`
+- *Verifies:* `spinAPresetWheelAndAcceptTheResult`, `createAWheel`
 
 ### Requirement: A spin survives the activity being recreated
 

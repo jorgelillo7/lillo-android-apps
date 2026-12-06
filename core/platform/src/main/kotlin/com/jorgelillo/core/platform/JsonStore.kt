@@ -2,6 +2,7 @@ package com.jorgelillo.core.platform
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -30,7 +31,7 @@ class JsonStore<T> internal constructor(
     private val default: () -> T
 ) {
     constructor(context: Context, name: String, serializer: KSerializer<T>, default: () -> T) : this(
-        PreferenceDataStoreFactory.create { context.applicationContext.preferencesDataStoreFile(name) },
+        PreferenceDataStoreFactory.create { context.applicationContext.preferencesDataStoreFile(fileFor(name)) },
         serializer,
         default
     )
@@ -88,6 +89,15 @@ class JsonStore<T> internal constructor(
         private const val UNREADABLE_PREFIX = "unreadable."
         private val KEY = stringPreferencesKey("state")
         private val json = Json { ignoreUnknownKeys = true }
+
+        /**
+         * The DataStore file a store named `name` opens. Identity in the app; a test swaps it through
+         * `JsonStoreRule` (this module's test fixtures) so each test gets a fresh file of its own,
+         * since a DataStore file can be open only once per process.
+         */
+        @VisibleForTesting
+        @Volatile
+        var fileFor: (String) -> String = { it }
 
         private fun unreadableIndex(key: String): Int? = key.removePrefix(UNREADABLE_PREFIX)
             .takeIf { key.startsWith(UNREADABLE_PREFIX) }
