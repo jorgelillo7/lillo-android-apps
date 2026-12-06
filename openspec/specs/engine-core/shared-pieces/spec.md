@@ -4,7 +4,7 @@ What the shared Godot addon guarantees to every engine game beyond the maths: sa
 settings, the back button, sound switches, the level map, colour checks for colour blindness, crowd
 formations and the About card.
 
-- **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
+- **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`, `dev/`, `render/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
   `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_sky`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
