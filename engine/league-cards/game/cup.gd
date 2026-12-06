@@ -61,8 +61,8 @@ static func rival(run: Dictionary) -> String:
 	return run.alive[at ^ 1]
 
 
-## This round's pack: three different options, each a card id or a boost, the same however often
-## it is asked for. Stored in the run once drawn.
+## This round's pack: three different options, each a card id or a boost, never a card the team
+## already has at Cards.MAX_LEVEL or above, the same however often it is asked for. Stored in the run once drawn.
 static func offer(run: Dictionary) -> Array:
 	if not run.offer.is_empty():
 		return run.offer
@@ -84,9 +84,12 @@ static func offer(run: Dictionary) -> Array:
 				if roll <= 0:
 					rarity = r
 					break
-			# The youth cards every team starts with are never offered.
+			# The youth cards every team starts with are never offered, nor a card the team already
+			# has at the top level: keeping it would do nothing.
 			var pool := Cards.of_rarity(rarity).filter(func(card: Dictionary) -> bool:
-				return not Cards.STARTERS.has(card.id))
+				return not Cards.STARTERS.has(card.id) and int(run.cards.get(card.id, 0)) < Cards.MAX_LEVEL)
+			if pool.is_empty():
+				continue
 			option = pool[rng.randi_range(0, pool.size() - 1)].id
 		if not out.has(option):
 			out.append(option)

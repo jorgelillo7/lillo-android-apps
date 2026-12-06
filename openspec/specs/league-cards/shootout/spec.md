@@ -32,16 +32,18 @@ keeper went decide it, and the cards only tip it.
 ### Requirement: Real shootout rules
 
 A shootout SHALL be five kicks each, over as soon as one side cannot be caught, then sudden
-death. Each shooter SHALL kick once per round of five. The same seed SHALL give the same
+death with no limit, so every shootout has a winner. Each shooter SHALL kick once per round of five. The same seed SHALL give the same
 shootout. A manager's trick SHALL repeat one missed kick per shootout.
 
 #### Scenario: rules
 - **WHEN** one side leads by more than the other has kicks left **THEN** the shootout ends there
 - **WHEN** it is level after five each **THEN** it goes on one kick each until a round is won
+- **WHEN** it is still level after many sudden-death pairs **THEN** it goes on; it never ends in a draw
 - **WHEN** five kicks are taken **THEN** each of the five shooters took one
 - **WHEN** a shootout is played twice from the same seed **THEN** it plays the same
 - **WHEN** a side with the reglamento trick misses twice **THEN** only the first miss is retaken
 - *Verifies:* `test_five_kicks_each_then_sudden_death_and_it_stops_once_decided`,
+  `test_sudden_death_goes_on_until_a_pair_is_won`,
   `test_each_shooter_kicks_once_per_round_of_five`, `test_the_same_seed_gives_the_same_shootout`,
   `test_the_reglamento_repeats_one_miss_a_shootout`
 

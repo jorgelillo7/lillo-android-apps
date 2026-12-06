@@ -253,13 +253,23 @@ func _home() -> void:
 		buttons.add_child(_pair(["Nuevo torneo", _cup_begin], change))
 	else:
 		buttons.add_child(_pair(change))
-	var status := ""
-	if p.seat != "":
-		status = "Juegas con %s" % P.manager_name(p.seat)
-	if int(p.cups) > 0:
-		status += "  ·  🏆 × %d" % p.cups
+	var status := _status()
 	if status != "":
 		buttons.add_child(UI.label(status, false, UI.TEXT_S, Color.WHITE))
+
+
+## The home's line: who the player is, and the cups won. A tournament under way keeps the manager
+## it started with; a manager changed since plays from the next one.
+func _status() -> String:
+	var status := ""
+	var playing: String = p.run.seat if p.run != null else p.seat
+	if playing != "":
+		status = "Juegas con %s" % P.manager_name(playing)
+	if p.run != null and p.seat != "" and p.seat != playing:
+		status += "\nDesde el próximo torneo, %s" % P.manager_name(p.seat)
+	if int(p.cups) > 0:
+		status += "  ·  🏆 × %d" % p.cups
+	return status
 
 
 ## The crying ball over the title banner: "EL GRAN LLORÓN" on the ribbon, "PENALTIS" on its plate.
@@ -853,9 +863,12 @@ func _choose(i: int) -> void:
 		if not b.disabled:
 			b.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.55)
 			b.position.y = -18 if k == i else 0
-	_say(T.SHOOT_HELP)
-	var c := s.card(s.lineups[_shooter][i])
-	if c.get("trick", "") == "pillo" and mode == CUP:
+	var trick: String = s.card(s.lineups[_shooter][i]).get("trick", "")
+	if mode == DUO and T.AGAINST_THE_AI.has(trick):
+		_say("%s\n%s" % [T.SHOOT_HELP, T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]], Palette.GOLD)
+	else:
+		_say(T.SHOOT_HELP)
+	if trick == "pillo" and mode == CUP:
 		view.lean(s.lean(s.ai_dive(i)))
 
 

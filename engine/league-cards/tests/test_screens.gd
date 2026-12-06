@@ -138,3 +138,21 @@ func test_a_turn_of_the_phone_lays_the_screen_out_again() -> void:
 	for b in _shown().find_children("*", "Button", true, false):
 		texts.append(b.text)
 	assert_has(texts, "ME QUEDO ESTA", "and the card marked before the turn is still marked")
+
+
+func test_a_manager_changed_during_a_tournament_plays_from_the_next_one() -> void:
+	game._cup_begin()
+	game.p.seat = "javi"
+	assert_string_starts_with(game._status(), "Juegas con rubenTodoONada", "the run keeps its manager")
+	assert_string_contains(game._status(), "Desde el próximo torneo, Nostrajavi")
+	game.p.run = null
+	assert_eq(game._status(), "Juegas con Nostrajavi")
+
+
+func test_two_players_are_told_a_trick_only_works_against_the_ai() -> void:
+	game._duo_begin("manu", "fabio")
+	var lineup: Array = game.s.lineups[0]
+	var at := lineup.map(func(e: Dictionary) -> String: return e.id).find("manu")
+	assert_gt(at, -1, "ManuPodcast's audio is in his own hand")
+	game._choose(at)
+	assert_string_contains(game._help.text, "solo funciona contra la máquina")

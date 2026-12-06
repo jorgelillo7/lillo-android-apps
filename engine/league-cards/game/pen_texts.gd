@@ -21,6 +21,10 @@ const TRICKS_SHORT := {
 	"chanchullo": "Chanchullo", "clarisimo": "Lo ve clarísimo",
 }
 
+## Tricks that read the AI keeper: with two players they do nothing, and the shooter is told so.
+const AGAINST_THE_AI := ["pillo", "audio"]
+const AGAINST_THE_AI_NOTE := "«%s» solo funciona contra la máquina"
+
 const SHOOT_HELP := "Arrastra el dedo a la portería y suelta para chutar"
 const KEEP_HELP := "Toca izquierda, centro o derecha para tirarte"
 const PICK_HELP := "Elige quién tira"

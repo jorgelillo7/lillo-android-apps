@@ -285,3 +285,29 @@ func test_the_adivino_names_the_right_side_or_nothing() -> void:
 		assert_true([Shootout.LEFT, Shootout.CENTRE].has(hint))
 		named += 1 if hint == Shootout.LEFT else 0
 	assert_between(named, 30, 90, "about six times in ten")
+
+
+func test_sudden_death_goes_on_until_a_pair_is_won() -> void:
+	var s := _game()
+	for i in 20:
+		for side in 2:
+			s.kicks.append({"side": side, "result": "goal"})
+			s.goals[side] += 1
+	assert_false(s.over(), "level after 20 each: still going")
+	assert_eq(s.winner(), -1)
+	s.kicks.append({"side": 0, "result": "goal"})
+	s.goals[0] += 1
+	s.kicks.append({"side": 1, "result": "save"})
+	assert_true(s.over())
+	assert_eq(s.winner(), 0)
+
+
+func test_cup_pack_never_offers_a_card_already_at_the_top_level() -> void:
+	for seed_ in 200:
+		var run := Cup.start("javi", seed_)
+		for c in Cards.CARDS:
+			if not Cards.STARTERS.has(c.id) and c.rarity != Cards.LEGEND:
+				run.cards[c.id] = Cards.MAX_LEVEL + (seed_ % 3)
+		for option in Cup.offer(run):
+			assert_true(Cup.is_boost(option) or int(run.cards.get(option, 0)) < Cards.MAX_LEVEL,
+				"seed %d offered %s at level %d" % [seed_, option, int(run.cards.get(option, 0))])

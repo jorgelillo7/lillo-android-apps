@@ -38,3 +38,16 @@ had marked on it.
 - **WHEN** the phone turns on the home **THEN** it is laid out sideways at once
 - **WHEN** the phone turns on the pack with a card marked **THEN** the pack is laid out again with that card still marked
 - *Verifies:* `test_a_turn_of_the_phone_lays_the_screen_out_again`
+
+### Requirement: The home and the shootout say what will happen
+
+The home SHALL name the manager the player is playing with: during a tournament, the one it
+started with, and a manager changed since SHALL be named as the one for the next tournament. With
+two players, a shooter who picks a card whose trick reads the AI keeper (the pillo, the audio)
+SHALL be told it only works against the machine.
+
+#### Scenario: honest lines
+- **WHEN** the manager is changed during a tournament **THEN** the home says the tournament keeps its manager and the new one plays from the next
+- **WHEN** a second player is keeping and the shooter picks the pillo or the audio **THEN** the shooter is told it only works against the AI
+- *Verifies:* `test_a_manager_changed_during_a_tournament_plays_from_the_next_one`,
+  `test_two_players_are_told_a_trick_only_works_against_the_ai`
