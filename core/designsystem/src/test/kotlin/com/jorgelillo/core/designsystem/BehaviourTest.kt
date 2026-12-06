@@ -206,7 +206,10 @@ class BehaviourTest {
         compose.tapTag("play", timeoutMillis = 1_000)
         assertEquals(1, taps)
         val failure = assertThrows(AssertionError::class.java) { compose.tapTag("missing", timeoutMillis = 100) }
-        assertTrue(failure.message, failure.message!!.contains("'missing' never showed up") && failure.message!!.contains("Play"))
+        assertTrue(
+            failure.message,
+            failure.message!!.contains("'missing' never showed up") && failure.message!!.contains("Play")
+        )
     }
 
     @Test

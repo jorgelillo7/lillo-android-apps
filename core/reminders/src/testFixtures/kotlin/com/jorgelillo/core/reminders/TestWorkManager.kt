@@ -1,5 +1,9 @@
+// Test code: it runs on the JVM, where java.time is there whatever the app's minSdk.
+@file:SuppressLint("NewApi")
+
 package com.jorgelillo.core.reminders
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.work.Clock
 import androidx.work.Configuration
