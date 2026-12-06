@@ -1,0 +1,41 @@
+package @@PACKAGE@@.ui
+
+import androidx.lifecycle.viewModelScope
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.cash.turbine.test
+import com.jorgelillo.core.platform.JsonStore
+import com.jorgelillo.core.testing.MainDispatcherRule
+import com.jorgelillo.core.testing.awaitMatching
+import @@PACKAGE@@.domain.AppState
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The ViewModel against a real store (DataStore on Robolectric): what each action saves. */
+@RunWith(AndroidJUnit4::class)
+class @@PREFIX@@ViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    // One DataStore per file and process: every test gets its own file.
+    private fun viewModel() = @@PREFIX@@ViewModel(
+        JsonStore(ApplicationProvider.getApplicationContext(), "test-${UUID.randomUUID()}", AppState.serializer()) {
+            AppState()
+        }
+    ).also { main.cancelAtEnd(it.viewModelScope) }
+
+    @Test
+    fun everyTapIsSaved() = runTest {
+        val vm = viewModel()
+        vm.state.filterNotNull().test {
+            vm.tap()
+            vm.tap()
+            assertEquals(2, awaitMatching { it.taps == 2 }.taps)
+        }
+    }
+}

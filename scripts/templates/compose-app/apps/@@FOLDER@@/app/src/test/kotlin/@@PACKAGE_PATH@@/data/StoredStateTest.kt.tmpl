@@ -1,0 +1,23 @@
+package @@PACKAGE@@.data
+
+import com.jorgelillo.core.platform.JsonStore
+import @@PACKAGE@@.domain.AppState
+import kotlin.test.assertEquals
+import org.junit.Test
+
+/** What users already have on their phones must keep reading after any change to the model. */
+class StoredStateTest {
+    @Test
+    fun theStateTheReleasedAppWritesStillReads() {
+        val stored = """{"taps":3}"""
+
+        val state = JsonStore.decodeStored(AppState.serializer(), stored)
+
+        assertEquals(AppState(taps = 3), state)
+    }
+
+    @Test
+    fun anEmptyDocumentReadsAsTheDefaults() {
+        assertEquals(AppState(), JsonStore.decodeStored(AppState.serializer(), "{}"))
+    }
+}

@@ -1,0 +1,31 @@
+package @@PACKAGE@@.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import @@PACKAGE@@.data.StateRepository
+import @@PACKAGE@@.domain.AppState
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** Exposes the state and every mutation; each one is saved before the next state is read. */
+class @@PREFIX@@ViewModel(private val repository: StateRepository) : ViewModel() {
+
+    /** Null until the first read from disk, so screens don't flash empty. */
+    val state: StateFlow<AppState?> = repository.state
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun tap() {
+        viewModelScope.launch { repository.update { it.tapped() } }
+    }
+
+    companion object {
+        fun factory(repository: StateRepository): ViewModelProvider.Factory = viewModelFactory {
+            initializer { @@PREFIX@@ViewModel(repository) }
+        }
+    }
+}

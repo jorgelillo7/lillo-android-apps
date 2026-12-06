@@ -48,8 +48,15 @@ apps. Pick a package id that never changes: `com.jorgelillo.<name>`.
 
 ## 4. Scaffold
 
-[docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md) lists every file, the live app to
-read for each (`apps/decision-wheel/` by default) and every registration. Checklist:
+Start with the generator, which writes a Compose app that already builds and passes its tests:
+
+```bash
+python3 scripts/new_app.py <folder> --package com.jorgelillo.<id> --title "<Play title>"
+```
+
+[docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md) says what it writes and what it
+leaves to you, lists every file, the live app to read for each (`apps/decision-wheel/` by
+default) and every registration. Build the app's own part on what it generated, then this checklist:
 
 - `apps/<app>/domain` (pure Kotlin: all rules, unit tested), `apps/<app>/app` (Compose UI) and
   `apps/<app>/baselineprofile`, each `build.gradle.kts` read from the reference app, not from

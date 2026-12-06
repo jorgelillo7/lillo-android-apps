@@ -1,0 +1,15 @@
+package @@PACKAGE@@.domain
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class AppStateTest {
+    @Test
+    fun eachTapCountsOneMoreAndLeavesTheOldStateAlone() {
+        val start = AppState()
+        val after = start.tapped().tapped()
+
+        assertEquals(2, after.taps)
+        assertEquals(0, start.taps)
+    }
+}

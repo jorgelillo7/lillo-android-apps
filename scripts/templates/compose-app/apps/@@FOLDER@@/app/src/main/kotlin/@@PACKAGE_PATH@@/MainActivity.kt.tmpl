@@ -1,0 +1,21 @@
+package @@PACKAGE@@
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import com.jorgelillo.core.designsystem.installLilloWindow
+import com.jorgelillo.core.designsystem.setLilloContent
+import com.jorgelillo.core.designsystem.startsDark
+import @@PACKAGE@@.ui.@@PREFIX@@App
+import @@PACKAGE@@.ui.theme.@@PREFIX@@Dark
+import @@PACKAGE@@.ui.theme.@@PREFIX@@Light
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installLilloWindow(darkDesign = startsDark())
+        super.onCreate(savedInstanceState)
+        val app = application as @@PREFIX@@Application
+        setLilloContent(@@PREFIX@@Light, @@PREFIX@@Dark) {
+            @@PREFIX@@App(app)
+        }
+    }
+}

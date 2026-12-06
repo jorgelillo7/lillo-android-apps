@@ -1,0 +1,48 @@
+package @@PACKAGE@@.ui
+
+import android.app.Application
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.captureLightDark
+import @@PACKAGE@@.domain.AppState
+import @@PACKAGE@@.ui.home.HomeScreen
+import @@PACKAGE@@.ui.theme.@@PREFIX@@Dark
+import @@PACKAGE@@.ui.theme.@@PREFIX@@Light
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+// A bare Application: screens are drawn on their own, without the app's singletons.
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+class HomeScreenshotTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun shot(name: String, dark: Boolean, content: @Composable () -> Unit) =
+        compose.captureLightDark(name, dark, { isDark, screen ->
+            LilloTheme(if (isDark) @@PREFIX@@Dark else @@PREFIX@@Light, screen)
+        }, content = content)
+
+    private fun home(name: String, dark: Boolean = true) {
+        shot(name, dark) { HomeScreen(AppState(taps = 3), {}, {}) }
+    }
+
+    @Test fun homePortrait() = home("home")
+
+    @Test fun homePortraitLight() = home("home", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeLandscape() = home("home_landscape")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeLandscapeLight() = home("home_landscape", dark = false)
+}

@@ -6,7 +6,9 @@ competitors, design, name) is in the `new-android-app` skill for a Compose app a
 on. `scripts/check_registrations.py` (CI's Lint job) fails while any registration below is
 missing, so a forgotten one shows up in the PR, not on release day.
 
-Start from a live app, never from an inline example here: the live one compiles and is up to date.
+A Compose app starts from the generator; an engine game from the `engine-game` skill. Read a live
+app for whatever the generator does not write, never an inline example here: the live one compiles
+and is up to date.
 
 | Kind | Folder | Reference to read | Why that one |
 |---|---|---|---|
@@ -17,10 +19,39 @@ Start from a live app, never from an inline example here: the live one compiles 
 
 ## Kotlin + Compose app
 
+### Start with the generator
+
+```bash
+python3 scripts/new_app.py <folder> --package com.jorgelillo.<id> --title "<Play title>"
+```
+
+It writes `apps/<folder>/` and `openspec/specs/<folder>/` from `scripts/templates/compose-app/`,
+adds the three includes to `settings.gradle.kts` and the app to the Release workflow's choices,
+and runs `scripts/check_registrations.py` to print the rows it cannot write for you (the README
+rows, `docs/README.md`, `CLAUDE.md`, `openspec/project.md`). The package never changes once the
+app is on Play; the title is at most 30 characters.
+
+What it generates builds and passes its tests as it stands. CI's New app workflow generates a throwaway app and runs its tests, lint and release
+build whenever `core/`, `build-logic/`, the catalogue or the templates change, so the generator
+never lags behind them. Change what new apps start with in `scripts/templates/compose-app/`, never
+by copying an app.
+
+Left to you after it runs, in this order:
+
+1. The app's own rules, screens, strings (both languages) and palette (`DESIGN.md` first).
+2. The listing texts (the generated ones say `TODO`), the icon (`tools/generate_icon.py` and
+   `tools/art/`; the generated one is a placeholder) and the store graphics.
+3. `./gradlew :apps:<app>:app:recordRoborazziDebug`, and review the images.
+4. `scripts/generate-baseline-profiles.sh <app>`.
+5. The registrations the generator printed, and the ones under "Not checked, by hand".
+
 ### Files
 
 Each is the reference app's file with the names changed; what is the app's own goes in it from the
-start. Package `com.jorgelillo.<name>`, chosen once (it never changes).
+start. Package `com.jorgelillo.<name>`, chosen once (it never changes). The generator writes every
+file except `tools/capture_store_screenshots.sh`, `tools/generate_store_assets.py`,
+`tools/art/` and `tools/generate_icon.py`, which need the app's art; its launcher icon is a
+placeholder.
 
 | Path under `apps/<app>/` | What it holds |
 |---|---|

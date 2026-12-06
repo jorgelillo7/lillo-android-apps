@@ -1,0 +1,17 @@
+# @@TITLE@@
+
+TODO: what the app is, in two lines, and its Spanish name.
+
+## Features
+
+- TODO
+
+## Architecture
+
+| Module | What lives there |
+|---|---|
+| `domain` | Pure Kotlin: the rules and `AppState` (kotlinx.serialization). Unit tested. |
+| `app` | Compose UI, one `@@PREFIX@@ViewModel`, persistence as one JSON document in core's `JsonStore`. |
+| `baselineprofile` | The journeys the baseline profile is generated from. |
+
+Commands: [OPERATIONS.md](OPERATIONS.md). Look: [DESIGN.md](DESIGN.md). History: [release-notes.md](release-notes.md).

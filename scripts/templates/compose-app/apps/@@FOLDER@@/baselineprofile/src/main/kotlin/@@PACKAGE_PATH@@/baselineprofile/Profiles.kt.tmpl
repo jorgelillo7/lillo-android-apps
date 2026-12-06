@@ -1,0 +1,16 @@
+package @@PACKAGE@@.baselineprofile
+
+import androidx.benchmark.macro.MacrobenchmarkScope
+import com.jorgelillo.core.baselineprofile.AppBaselineProfile
+import com.jorgelillo.core.baselineprofile.AppStartupBenchmark
+import com.jorgelillo.core.baselineprofile.tap
+
+class BaselineProfile : AppBaselineProfile() {
+    /** The home screen's main action, then the About sheet. */
+    override fun MacrobenchmarkScope.journeys() {
+        tap("tap")
+        tap("about")
+    }
+}
+
+class StartupBenchmark : AppStartupBenchmark()
