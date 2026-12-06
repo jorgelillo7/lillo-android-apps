@@ -16,8 +16,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The first run ever through the real MainActivity: it is the lesson, whose slippers are not the
- * seed's, so its result offers no "Challenge a friend"; the next run's result does. One test per
- * class: the DataStore file opens once per process.
+ * seed's, so its result offers no "Challenge a friend"; the next run's result does.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
