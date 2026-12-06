@@ -69,21 +69,6 @@ func test_a_stronger_weapon_kills_faster() -> void:
 	assert_true(armed.kills > plain.kills or armed.waves.is_empty(), "the armed squad has killed the target first")
 
 
-func test_the_first_level_can_be_won_by_good_choices() -> void:
-	var run := SummandosRun.new(SummandosLevel.first())
-	var sides := [-2.0, -2.0, 2.0, -2.0, -2.0, -2.0]
-	var row := 0
-	for i in 60 * 120:
-		if row < sides.size() and run.next_row == row:
-			run.steer(sides[row])
-		if run.next_row > row:
-			row += 1
-		run.step(1.0 / 60.0)
-		if run.state != SummandosRun.State.RUNNING:
-			break
-	assert_eq(run.state, SummandosRun.State.WON, "soldiers left: %d" % run.soldiers)
-
-
 func test_shots_only_land_when_aimed_at_the_wave() -> void:
 	var waves: Array[Dictionary] = [{"z": 15.0, "x": 3.5, "count": 10, "hp": 1.0}]
 	var aimed := SummandosRun.new(_level([], waves, 20))

@@ -22,6 +22,21 @@ static func unlocked(mode: SummandosLevel.Mode, number: int, path := LilloSettin
 	return number == 1 or stars(mode, number - 1, path) > 0
 
 
+## The furthest open level of `mode`, within that mode's own level count: the one its map opens on
+## and whose boss the menu shows.
+static func next_to_play(mode: SummandosLevel.Mode, path := LilloSettings.PATH) -> int:
+	var next := 1
+	while next < SummandosLevel.level_count(mode) and unlocked(mode, next + 1, path):
+		next += 1
+	return next
+
+
+## The level of the next boss the player meets in `mode`: the first fifth level from the next one
+## to play.
+static func next_boss(mode: SummandosLevel.Mode, path := LilloSettings.PATH) -> int:
+	return ceili(next_to_play(mode, path) / 5.0) * 5
+
+
 ## Endless mode opens once every rank's last level has been won, or through the secret taps on the
 ## menu's crossbowman (unlock_endless).
 static func endless_unlocked(path := LilloSettings.PATH) -> bool:

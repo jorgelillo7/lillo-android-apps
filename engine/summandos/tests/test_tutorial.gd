@@ -18,7 +18,7 @@ func test_the_first_gate_pair_is_obvious() -> void:
 	var row: Dictionary = level.rows[0]
 	var left: int = row.left.gate.apply(level.start_soldiers)
 	var right: int = row.right.gate.apply(level.start_soldiers)
-	assert_gte(maxi(left, right), mini(left, right) * 1.5, "%d against %d" % [left, right])
+	assert_gte(float(maxi(left, right)), float(mini(left, right)) * 1.5, "%d against %d" % [left, right])
 
 
 ## Hints are only for the first play of Recruit level 1, and never once it is over or for a player

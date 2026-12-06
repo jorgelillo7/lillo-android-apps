@@ -51,7 +51,7 @@ const TITLE_GAP := 12.0
 const BADGES := ["badge-recruit", "badge-soldier", "badge-captain", "badge-legend"]
 ## The icon of each How to play section, in the order of texts.help_sections.
 const HELP_ICONS := ["icon-gate", "icon-aim", "icon-boss", "icon-stars", "badge-recruit", "badge-soldier",
-	"badge-captain", "badge-legend", "badge-endless"]
+	"badge-captain", "badge-legend", "badge-endless", "icon-stars"]
 
 var palette: Dictionary
 var texts: Dictionary
@@ -109,6 +109,8 @@ var endless_hint: Label
 ## The menu's daily level button (top left) and the line under it: new today, or today's stars.
 var daily_button: Button
 var daily_hint: Label
+## The pause and result cards' second button, which show_leave names.
+var leave_buttons: Array[Button] = []
 var menu_box: VBoxContainer
 var menu_buttons: Array[Button] = []
 ## The crossbowman in the menu's corner, and the invisible area over it that takes taps.
@@ -665,13 +667,13 @@ func toast(text: String) -> void:
 ## The menu's daily level button: "new today" until it is won today, then today's stars and the
 ## days won.
 func show_daily(stars: int, wins: int) -> void:
-	daily_hint.text = texts.daily_new if stars == 0 else texts.daily_done % [stars, wins]
+	daily_hint.text = SummandosCards.daily_line(texts, stars, wins)
 
 
 ## The menu's Endless button: with the record when it is open, dimmed with how to open it if not.
 func show_endless(open: bool, best: int) -> void:
-	endless_button.modulate = Color.WHITE if open else Color(1, 1, 1, 0.6)
-	endless_hint.text = texts.endless_hint % best if open else texts.endless_locked
+	endless_button.modulate = Color.WHITE if open else Color(1, 1, 1, SummandosCards.LOCKED_ALPHA)
+	endless_hint.text = SummandosCards.endless_line(texts, open, best)
 
 
 ## Five buttons do not fit a landscape phone at full height: shorter buttons, closer together.
@@ -947,16 +949,24 @@ func _build_result() -> Control:
 	next_button = LilloTheme.button(texts.next, func() -> void: next_picked.emit())
 	box.add_child(next_button)
 	box.add_child(LilloTheme.button(texts.again, func() -> void: again_picked.emit()))
-	box.add_child(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
+	leave_buttons.append(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
+	box.add_child(leave_buttons[-1])
 	return screen
 
 
-## The card over a paused run: carry on, start the level again, or back to the level map.
+## Names the pause and result cards' second button: Menu where it leads to the menu, else Levels.
+func show_leave(label: String) -> void:
+	for button in leave_buttons:
+		button.text = label
+
+
+## The card over a paused run: carry on, start the level again, or leave (show_leave).
 func _build_paused() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
 	box.add_child(LilloTheme.title(texts.paused, 72))
 	box.add_child(LilloTheme.button(texts.resume, func() -> void: resume_picked.emit()))
 	box.add_child(LilloTheme.button(texts.again, func() -> void: again_picked.emit()))
-	box.add_child(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
+	leave_buttons.append(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
+	box.add_child(leave_buttons[-1])
 	return screen

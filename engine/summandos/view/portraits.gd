@@ -1,5 +1,5 @@
 ## Head-and-shoulders pictures of the bosses, rendered once from their 3D model in its colour and
-## kept, for the boss bar and the level map. Without the models, the drawn monster's face.
+## kept, for the boss bar and the level map. Without the models the picture stays empty.
 class_name SummandosPortraits
 extends RefCounted
 

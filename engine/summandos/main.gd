@@ -2,8 +2,10 @@
 ## handles input and the back button. Options after `--`: `--mode=play|stress` starts a run at
 ## once (stress is the 1,000-unit performance test, reachable only from here;
 ## `--difficulty=easy|normal|adult|expert --level=<n>` pick a level, `--autosteer` takes the better gate),
-## `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--paused` pauses the run a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card, `--palette=sunset|night` and `--squad=<colour>` override the saved choices, `--colours` opens the
-## squad colour picker, and
+## `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--paused` pauses any of
+## these runs a moment after it starts, `--levels` opens the level map, `--cast` lines up the characters (store), `--about` the About card,
+## `--settings` the Settings card, `--help-card` How to play, `--palette=sunset|night` and `--squad=<colour>` override the saved choices,
+## `--colours` opens the squad colour picker, and
 ## `--lang=es|en` overrides the phone's language, and LilloCapture's `--shot=<png> --after=<s>
 ## [--shot-size=WxH]` saves a screenshot and quits.
 extends Node3D
@@ -90,24 +92,19 @@ func _ready() -> void:
 	ui.night_toggled.connect(_toggle_night)
 	ui.squad_picked.connect(_pick_squad)
 	ui.next_picked.connect(func() -> void: _start("play", level_number + 1))
-	ui.again_picked.connect(func() -> void:
-		if endless:
-			_start_endless(1)
-		elif daily:
-			_start_daily()
-		else:
-			_start(mode, level_number))
+	ui.again_picked.connect(_again)
 	ui.levels_picked.connect(_leave_result)
 	ui.menu_picked.connect(_show_menu)
 	ui.pause_picked.connect(_pause)
 	ui.resume_picked.connect(_resume)
 	ui.show_boss(_next_boss())
-	if args.has("--endless"):
-		_start_endless(level_number)
-	elif args.has("--daily"):
-		_start_daily()
-	elif start != "":
-		_start(start, level_number)
+	if args.has("--endless") or args.has("--daily") or start != "":
+		if args.has("--endless"):
+			_start_endless(level_number)
+		elif args.has("--daily"):
+			_start_daily()
+		else:
+			_start(start, level_number)
 		if args.has("--paused"):
 			get_tree().create_timer(PAUSED_AFTER).timeout.connect(_pause)
 	elif args.has("--levels"):
@@ -187,10 +184,24 @@ func _tap_hero() -> void:
 		ui.toast(texts.endless_taps_one if left == 1 else texts.endless_taps % left)
 
 
-## The result card's second button and the back button after a run: the level map, or the menu
-## after an endless run.
+## "Again" on the pause or result card: the same level, except that an endless run over starts a
+## new run from level 1 (SummandosCards.endless_again).
+func _again() -> void:
+	if endless:
+		var over := run == null or run.state != SummandosRun.State.RUNNING
+		if over:
+			endless_beat = false
+		_start("play", SummandosCards.endless_again(over, level_number))
+	elif daily:
+		_start_daily()
+	else:
+		_start(mode, level_number)
+
+
+## The cards' second button and the back button after a run: the level map, or the menu after an
+## endless or daily run.
 func _leave_result() -> void:
-	if endless or daily:
+	if SummandosCards.leaves_to_menu(endless, daily):
 		_show_menu()
 	else:
 		_open_levels(-1)
@@ -198,8 +209,7 @@ func _leave_result() -> void:
 
 ## The look of the next boss the player will meet in the current mode.
 func _next_boss() -> Dictionary:
-	var next := ui.level_map.next_to_play()
-	return SummandosLevel.boss_look(difficulty, ceili(next / 5.0) * 5)
+	return SummandosLevel.boss_look(difficulty, SummandosProgress.next_boss(difficulty))
 
 
 ## Opens the level map of `picked` mode (-1 keeps the current one).
@@ -268,6 +278,7 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	heard = {"row": 0, "soldiers": run.soldiers, "kills": 0, "think": 0, "boss": false}
 	teaching = mode == "play" and not endless and not daily and SummandosTutorial.wanted(difficulty, level_number)
 	ui.show_hint("")
+	ui.show_leave(SummandosCards.leave_label(texts, endless, daily))
 	_music("run")
 	ui.show_screen("run")
 
@@ -305,8 +316,7 @@ func _finish_endless(won: bool) -> void:
 	var cleared := level_number if won else level_number - 1
 	if SummandosProgress.record_endless(cleared):
 		endless_beat = true
-	var record: String = texts.endless_record % cleared if endless_beat and cleared == SummandosProgress.endless_best() \
-		else texts.endless_over % [cleared, SummandosProgress.endless_best()]
+	var record := SummandosCards.endless_result(texts, cleared, endless_beat, SummandosProgress.endless_best())
 	if won:
 		ui.result_detail.text += "\n" + record
 	else:
@@ -409,8 +419,8 @@ func _sound_run() -> void:
 			audio.play("gate_up", clampf(1.0 + (run.soldiers - before) / maxf(1.0, before) * 0.25, 1.0, 1.6))
 		else:
 			audio.play("gate_down")
-		# A tick for a gain, a longer one for a loss; LilloAudio skips it with Vibration off.
-		audio.buzz(20 if run.soldiers >= heard.soldiers else 45)
+		# LilloAudio skips the buzz with Vibration off.
+		audio.buzz(SummandosWorld.GAIN_BUZZ_MS if run.soldiers >= heard.soldiers else SummandosWorld.LOSS_BUZZ_MS)
 	if not run.target().is_empty() and run.soldiers > 0:
 		audio.play("shot", randf_range(0.9, 1.15), -16.0)
 	if run.kills > heard.kills:
