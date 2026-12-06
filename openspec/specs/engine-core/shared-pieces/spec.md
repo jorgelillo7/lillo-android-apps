@@ -14,18 +14,21 @@ formations and the About card.
 
 A setting SHALL read back what was written and its fallback when never written. A settings file
 that cannot be read SHALL be set aside under a numbered name before the next write, never
-overwritten, and a write SHALL leave no temporary file behind. The sound,
+overwritten (when it cannot be set aside, the write SHALL leave it as it is); a write whose new
+contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap.
 
 #### Scenario: settings and audio
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
 - **WHEN** the settings file cannot be parsed and a key is written **THEN** the broken file is kept whole as `.unreadable.1` (a second one as `.unreadable.2`) and the key reads back
+- **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
 - *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
-  `test_a_write_leaves_no_temporary_file`,
+  `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
+  `test_a_failed_save_never_touches_the_saved_file`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`
 
 ### Requirement: Back steps back one screen, then leaves
@@ -114,16 +117,17 @@ its letters, so no dark ghost of the number stays behind.
 - *Verifies:* `test_an_outlined_material_draws_its_rim_as_a_next_pass`, `test_a_burst_flashes_sprays_stars_and_frees_itself`,
   `test_a_rising_text_draws_over_bursts_and_fades_whole`
 
-### Requirement: The About card links the privacy policy; About and How to play read at 24 px
+### Requirement: The About card links the privacy policy; About and How to play are set at 24 px or more
 
 An About card given a privacy policy SHALL show a link named for it (opening its address in
 the browser) after the credits' links; without one it SHALL show only the credits' links. No text
-on the About card or on How to play's card (`LilloInfoCard`) SHALL be under 24 px.
+on the About card or on How to play's card (`LilloInfoCard`) SHALL be set under 24 px; the About
+card may shrink to fit a short or narrow screen.
 
 #### Scenario: privacy link
 - **WHEN** a card is made with ["Privacy policy", an address] **THEN** its links read the credit's address, then "Privacy policy"
 - **WHEN** a card is made without one **THEN** its only link is the credit's address
-- **WHEN** an About card and a How to play card are drawn **THEN** no text on either is under 24 px
+- **WHEN** an About card and a How to play card are drawn **THEN** no text on either is set under 24 px (the card may shrink to fit a short screen)
 - **WHEN** a credit has an empty "who" and "licence" **THEN** the card shows no blank line for them
 - *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`,
   `test_no_text_on_the_about_or_help_card_is_under_24_px`, `test_an_empty_who_or_licence_takes_no_line`

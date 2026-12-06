@@ -9,8 +9,9 @@
 #
 # Needs the game's keystore.properties (scripts/new-upload-key.sh), the models
 # (scripts/engine-assets.sh) and the Play service account (~/.config/lillo-android-apps/). Run the
-# game's tools/smoke_test.sh first. Refuses to run off a clean origin/master (the game and engine/core)
-# or, for a game with an engine profile, without its slim engine. Tags the commit as
+# game's tools/smoke_test.sh first. Refuses uncommitted changes in the game or engine/core, an
+# upload from anything but origin/master (--dry-run builds from any clean branch) and, for a game
+# with an engine profile, a build without its slim engine. Tags the commit as
 # <game>/v<versionCode> and pushes the tag; a failed push fails the run.
 set -euo pipefail
 
@@ -38,8 +39,11 @@ module=":engine:$game:play"
 [ -f "$project/keystore.properties" ] || { echo "$project/keystore.properties missing: the bundle must be signed with the upload key" >&2; exit 1; }
 # The game links engine/core through a symlink git status does not follow: check both folders.
 [ -z "$(git status --porcelain -- "$project" engine/core)" ] || { echo "$project or engine/core has uncommitted changes: release from a clean master" >&2; exit 1; }
-git fetch -q origin master
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || { echo "HEAD is not origin/master: release from a clean, up-to-date master" >&2; exit 1; }
+# A dry run may build and check a bundle from any clean branch; an upload only from origin/master.
+if ! $dry_run; then
+  git fetch -q origin master
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || { echo "HEAD is not origin/master: release from a clean, up-to-date master" >&2; exit 1; }
+fi
 if [ -f "$project/engine-profile.py" ] && [ ! -f "$project/export/template-release.apk" ]; then
   echo "$project has an engine profile but no slim engine: run scripts/engine-template.sh $project first" >&2
   exit 1

@@ -1,7 +1,7 @@
 ## An About card: the game's name and version, then one block per credit (what it is in the
 ## display font, who made it, its licence and a tappable link in a reading font) and a button to
 ## close it. The credits sit side by side on a wide screen, and the card shrinks when it still
-## does not fit the height. Emits
+## does not fit the screen. Emits
 ## `closed`.
 class_name LilloAbout
 extends Control
@@ -71,11 +71,12 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	resized.connect(lay_out)
 
 
-## Too tall for the screen (many credits, a short landscape phone): shrinks the whole card,
+## Too tall or too wide for the screen (many credits, a short landscape phone, a long credit heading
+## on one row): shrinks the whole card,
 ## round its centre once laid out. The container resets its child's scale, so `centre` is scaled.
 func _fit(centre: Control, card: Control) -> void:
 	await get_tree().process_frame
-	var shrink := minf(1.0, (size.y - FIT_MARGIN) / card.size.y)
+	var shrink := minf(1.0, minf((size.y - FIT_MARGIN) / card.size.y, (size.x - FIT_MARGIN) / card.size.x))
 	centre.scale = Vector2.ONE * shrink
 	centre.position = size * 0.5 - (card.position + card.size * 0.5) * shrink
 

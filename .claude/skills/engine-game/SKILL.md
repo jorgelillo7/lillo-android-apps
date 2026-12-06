@@ -114,7 +114,9 @@ to `release-notes.md` and `play/src/main/play/release-notes/<locale>/default.txt
 
 Bump `version/code` and `version/name` in `export_presets.cfg`, merge, smoke test, then upload from
 master on the Mac with `scripts/engine-release.sh engine/<game>` (`--listing`, `--draft`,
-`--dry-run`), which uploads to internal testing only. Production is always the Release workflow's
+`--dry-run`), which uploads to internal testing only. It refuses uncommitted changes in the game or
+`engine/core`, an upload from anything but `origin/master` and a game whose slim engine is not built;
+`--dry-run` builds and checks the bundle from any clean branch. Production is always the Release workflow's
 promote, which waits for the owner's approval as for every app, even when the owner asked for
 production: League Cards 2.0 once went straight to production from the Mac and skipped that gate.
 Promote and listing-only runs go through the Release workflow (`-f app=<game> -f action=promote|listing`); its `upload` refuses an engine game, whose
