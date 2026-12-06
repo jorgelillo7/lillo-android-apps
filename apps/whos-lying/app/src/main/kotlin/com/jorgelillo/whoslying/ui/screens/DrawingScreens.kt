@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,7 +66,6 @@ import com.jorgelillo.whoslying.ui.InkColors
 import com.jorgelillo.whoslying.ui.PaperColor
 import com.jorgelillo.whoslying.ui.drawStrokes
 import com.jorgelillo.whoslying.ui.theme.Neon
-import kotlinx.coroutines.delay
 
 /** Drawing mode's clue round: everyone adds to one picture, passing the phone, no talking. */
 @Composable

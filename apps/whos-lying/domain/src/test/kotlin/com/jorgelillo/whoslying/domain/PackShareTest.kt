@@ -143,16 +143,20 @@ class PackShareTest {
 
     private companion object {
         /** "Clase": Pizarra / Tiza, Recreo, Mochila / Estuche. */
-        const val SHARED_LINK = "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5" +
-            "-VmZQP6H-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITikEKKYUW6sDVxSUmlyUmq-EJOKbn5yRmYOqzbW4pDQ5IxWoM7YWAA"
+        const val SHARED_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITikEKKYUW6sDVxSUmlyUmq-EJOKbn5yRmYOqzbW4pD" +
+                "Q5IxWoM7YWAA"
 
         /** Pizarra with "  ", "pizarra" and "Tiza"; " Recreo " with ""; Mochila with "Mochila". */
-        const val HAND_MADE_LINK = "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCu" +
-            "am5-VmZQP6H-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITklBAcgtgEuEAFlKsbU6cD0KQanJRan5CiiaUFT45idnZOag" +
-            "mgoTi62NrQUA"
+        const val HAND_MADE_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKBkSmpyfiVITklBAcgtgEuEAFlKsbU6cD0KQanJRan5CiiaUFT45i" +
+                "dnZOagmgoTi62NrQUA"
 
         /** Three words, one blank and one a repeat of another: Pizarra, "  ", pizarra. */
-        const val TOO_FEW_ONCE_TIDIED_LINK = "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKO" +
-            "uckFqcCuam5-VmZQP6H-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKVaHbiQggIyrwCmILYWAA"
+        const val TOO_FEW_ONCE_TIDIED_LINK =
+            "https://jorgelillo7.github.io/p/#1q1bKTFGyUkouLS7Jz9U1NDI2UdJRykvMTQUKOuckFqcCuam5-VmZQP6H" +
+                "-f2rQdy8kqLM1GIlq-hqpfL8IpD2gMyqxKKiRKVaHbiQggIyrwCmILYWAA"
     }
 }

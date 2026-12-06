@@ -471,7 +471,13 @@ internal fun PackEditScreen(
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("pack_words")
         )
         Text(
-            if (valid) stringResource(R.string.pack_words_help) else stringResource(R.string.pack_need, PackShare.MIN_WORDS),
+            if (valid) {
+                stringResource(
+                    R.string.pack_words_help
+                )
+            } else {
+                pluralStringResource(R.plurals.pack_need, PackShare.MIN_WORDS, PackShare.MIN_WORDS)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = if (valid) Neon.Muted else Neon.PinkText,
             modifier = Modifier.padding(top = 6.dp)

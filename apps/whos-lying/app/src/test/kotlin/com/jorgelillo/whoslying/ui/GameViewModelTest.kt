@@ -419,7 +419,12 @@ class GameViewModelTest {
             assertEquals(vm.builtInPacks.size + 2, vm.allPacks(saved).size, "a copy leaves the built-in pack")
 
             vm.savePack(own.copy(name = "Class 3B"))
-            assertEquals("Class 3B", awaitMatching { it.customPacks.any { p -> p.name == "Class 3B" } }.customPacks[1].name)
+            assertEquals(
+                "Class 3B",
+                awaitMatching {
+                    it.customPacks.any { p -> p.name == "Class 3B" }
+                }.customPacks[1].name
+            )
 
             // Deleting a chosen pack drops it from the choice too.
             vm.choosePacks(setOf(own.id, builtIn.id))

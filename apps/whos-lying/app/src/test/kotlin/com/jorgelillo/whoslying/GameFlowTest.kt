@@ -13,11 +13,14 @@ import androidx.compose.ui.test.swipeUp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.ui.GameViewModel
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -157,9 +160,10 @@ class GameFlowTest {
         compose.onNodeWithTag("time_up").assertDoesNotExist()
 
         tap("timer")
-        compose.mainClock.advanceTimeBy(DISCUSSION_MILLIS + 1_000)
-        compose.onNodeWithTag("time_up").assertExists()
-        compose.mainClock.advanceTimeBy(3_000)
+        // The whole discussion time still lies ahead: no "Time's up!" a few seconds early.
+        compose.mainClock.advanceTimeBy(DISCUSSION_MILLIS - 5_000)
+        assertFalse(compose.shown("time_up"))
+        compose.advanceUntilShown("time_up", TIMEOUT, 500)
         compose.mainClock.autoAdvance = true
         compose.waitUntilExactlyOneExists(hasTestTag("confirm_vote"), TIMEOUT)
         assertEquals(true, viewModel().voteForced.value)
@@ -170,8 +174,9 @@ class GameFlowTest {
         compose.onNodeWithTag("go_vote").assertDoesNotExist()
     }
 
+    /** The time left on the timer, "m:ss". */
     private fun timerText(): String =
-        compose.onNodeWithTag("timer").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString(" ")
+        compose.onNodeWithTag("timer").fetchSemanticsNode().config[SemanticsProperties.Text].first().text
 
     @Test
     fun aNewMatchFromTheHomeStartsFromZero() {
