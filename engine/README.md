@@ -40,16 +40,19 @@ engine/
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),
+                              LilloBack (the Android back button as a ladder of steps; quits
+                              on the first screen),
                               LilloColours (ΔE under simulated colour blindness, for palette tests)
                               LilloSkin (glossy 9-slice buttons, panels, ribbons and bars from
                               ui/skins/, tinted to any colour), LilloStatChart (two sides
                               compared stat by stat on glossy bars, with a previewed gain)
                               LilloAudio (effects, looping music and vibration, each with a saved
                               switch; throttles rapid effects; clicks on every button)
-      save/                   LilloSettings (player preferences and progress, kept on the phone),
+      save/                   LilloSettings (player preferences and progress, kept on the phone;
+                              an unreadable file is set aside, never overwritten),
                               LilloDaily (the day number daily content is drawn from)
-      platform/               LilloAndroid (the link the game was opened with, sharing text or a
-                              picture through the share sheet; no plugin, nothing off Android)
+      platform/               LilloAndroid (the link the game was opened with, sharing text
+                              through the share sheet; no plugin, nothing off Android)
       dev/                    LilloCapture (--shot screenshots), keep_animations.gd (import
                               script that drops a model's unused animations)
     tests/                    GUT tests, res://tests/test_*.gd
@@ -120,6 +123,7 @@ scripts/godot-templates.sh                                   # Android export te
 scripts/engine-export.sh [--arm64] engine/<game>             # Android APK
 scripts/engine-export.sh --aab engine/<game>                 # Play bundle, through Godot's Gradle build
 scripts/engine-release.sh engine/<game>                      # build and upload the bundle from the Mac
+                                                             # (clean origin/master; --dry-run: any clean branch)
 engine/<game>/tools/smoke_test.sh                            # the exported release APK on the emulator
 ```
 

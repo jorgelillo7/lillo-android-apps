@@ -12,27 +12,8 @@
 #
 # Usage: engine/summandos/tools/smoke_test.sh [--no-export]
 set -euo pipefail
-source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, smoke_finish
-PKG=com.jorgelillo.summandos
-OUT="$ROOT/build/smoke-test/summandos"
-APK="$ROOT/engine/summandos/export/summandos.apk"
-mkdir -p "$OUT"
-
-[ "${1:-}" = "--no-export" ] || "$ROOT/scripts/engine-export.sh" engine/summandos >/dev/null
-# Godot's export restarts adb, which leaves the emulator offline for a few seconds.
-"$ADB" wait-for-device
-until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 1; done
-read -r width height < <("$ADB" shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\)/\1 \2/p' | tail -1)
-# Taps a point given as fractions of the upright screen.
-at() { "$ADB" shell input tap "$(awk "BEGIN{print int($1*$width)}")" "$(awk "BEGIN{print int($2*$height)}")"; sleep "${3:-3}"; }
-
-"$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
-"$ADB" install -r "$APK" | tail -1
-"$ADB" shell settings put system accelerometer_rotation 0
-"$ADB" shell settings put system user_rotation 0
-"$ADB" logcat -c
-"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
-sleep 8
+source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, at, engine_smoke_start, smoke_finish
+engine_smoke_start summandos com.jorgelillo.summandos 8 "$@"
 shot menu
 at 0.50 0.49          # Recruit
 shot levels
@@ -62,7 +43,6 @@ shot menu_sideways
 "$ADB" shell settings put system user_rotation 0
 sleep 2
 
-errors="$("$ADB" logcat -d | grep -cE "(E|W) godot +: (ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR)" || true)"
-[ "$errors" = 0 ] || "$ADB" logcat -d | grep -E "(E|W) godot +: " | head -20
-smoke_finish "$([ "$errors" = 0 ] && [ "$still" = 1 ] && echo 1 || echo 0)" \
-  "Godot errors logged: $errors · paused run stood still: $([ "$still" = 1 ] && echo yes || echo NO)"
+engine_godot_errors
+smoke_finish "$([ "$GODOT_ERRORS" = 0 ] && [ "$still" = 1 ] && echo 1 || echo 0)" \
+  "Godot errors logged: $GODOT_ERRORS · paused run stood still: $([ "$still" = 1 ] && echo yes || echo NO)"

@@ -2,7 +2,7 @@
 
 How to lift "¿Te pilla la chancla?" (`apps/slipper`) to the look of the casual game ads on
 Android, the bar League Cards 2.0.6 reached: characters with personality, a full screen, juicy
-hits. Two style samples are in [`slipper-art/`](slipper-art/).
+hits. Two style samples are in [`apps/slipper/tools/art/drafts/`](../../apps/slipper/tools/art/drafts/).
 
 ## Today
 
@@ -54,7 +54,7 @@ sprite. Record the change in `docs/decisions.md` when the pass starts.
 ### Pipeline
 
 1. `scripts/gemini_image.py OUT.png "<style paragraph> + <piece>" --transparent --ref
-   docs/plans/slipper-art/grandma.png` (the approved anchor; the default green key: magenta would
+   apps/slipper/tools/art/drafts/grandma.png` (the approved anchor; the default green key: magenta would
    eat the purple dress and the pink skins). Prompts live in a committed script,
    `apps/slipper/tools/art/sprites_prompts.py`, so a piece can be redrawn alike.
 2. `apps/slipper/tools/art/snap_sprite.py IN.png NAME --height 44`: trims, downsamples with nearest
@@ -105,8 +105,8 @@ the cheapest big win and needs no art.
 
 ## Samples
 
-- [`slipper-art/grandma.png`](slipper-art/grandma.png): grandma mid-throw, the style anchor.
-- [`slipper-art/slipper.png`](slipper-art/slipper.png): the slipper in flight, drawn with grandma
+- [`drafts/grandma.png`](../../apps/slipper/tools/art/drafts/grandma.png): grandma mid-throw, the style anchor.
+- [`drafts/slipper.png`](../../apps/slipper/tools/art/drafts/slipper.png): the slipper in flight, drawn with grandma
   as reference.
 
 Both are concepts at the model's resolution; they become sprites only through `snap_sprite.py`.

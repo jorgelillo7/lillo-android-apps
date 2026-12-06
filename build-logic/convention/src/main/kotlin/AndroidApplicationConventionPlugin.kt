@@ -4,9 +4,9 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.HostTestBuilder
 import com.github.triplet.gradle.play.PlayPublisherExtension
 import com.jorgelillo.buildlogic.configureKotlinAndroid
+import com.jorgelillo.buildlogic.configurePlayPublisher
 import com.jorgelillo.buildlogic.intVersion
 import com.jorgelillo.buildlogic.libs
-import java.io.File
 import java.util.Properties
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Plugin
@@ -26,11 +26,8 @@ import org.gradle.kotlin.dsl.dependencies
  * Publishing (Gradle Play Publisher): the store listing, graphics and release notes live in
  * `app/src/main/play/`; `./gradlew :apps:<app>:app:publishBundle` uploads the signed bundle with
  * its notes to the internal testing track, `promoteArtifact --track production` moves it on and
- * `publishListing` updates the listing. One Google Cloud service account serves every app: its key
- * is read from the Gradle property `play.credentials`, else
- * `~/.config/lillo-android-apps/play-service-account.json`, else Application Default Credentials
- * when `GOOGLE_APPLICATION_CREDENTIALS` is set (the Release workflow, through Workload Identity
- * Federation), else `ANDROID_PUBLISHER_CREDENTIALS`.
+ * `publishListing` updates the listing. One Google Cloud service account serves every app and
+ * engine game (`configurePlayPublisher`).
  *
  * An app with a sibling `baselineprofile` module (`jorgelillo.android.baselineprofile`) ships its
  * baseline profile: generated into `app/src/release/generated/baselineProfiles/`, committed, and
@@ -94,17 +91,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
             }
         }
-        extensions.configure<PlayPublisherExtension> {
-            defaultToAppBundles.set(true)
-            track.set("internal")
-            val credentials = providers.gradleProperty("play.credentials").orNull?.let(::File)
-                ?: File(System.getProperty("user.home"), ".config/lillo-android-apps/play-service-account.json")
-            if (credentials.isFile) {
-                serviceAccountCredentials.set(credentials)
-            } else if (providers.environmentVariable("GOOGLE_APPLICATION_CREDENTIALS").isPresent) {
-                useApplicationDefaultCredentials.set(true)
-            }
-        }
+        configurePlayPublisher()
     }
 }
 

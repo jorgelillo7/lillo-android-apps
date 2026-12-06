@@ -1,7 +1,7 @@
 ## An About card: the game's name and version, then one block per credit (what it is in the
 ## display font, who made it, its licence and a tappable link in a reading font) and a button to
 ## close it. The credits sit side by side on a wide screen, and the card shrinks when it still
-## does not fit the height. Emits
+## does not fit the screen. Emits
 ## `closed`.
 class_name LilloAbout
 extends Control
@@ -12,7 +12,8 @@ signal closed
 const FIT_MARGIN := 24.0
 
 
-## `credits`: [{"what", "who", "licence", "link"}] ("link" optional, opened in the browser).
+## `credits`: [{"what", "who", "licence", "link"}] ("link" optional, opened in the browser; an empty
+## "who" or "licence" takes no line).
 ## `reading` is the font for names and licences; `accent` colours the headings; `story`, when
 ## given, is a line under the version (where the name comes from, say). `privacy`, when given, is
 ## [text, address]: a link to the privacy policy under the note.
@@ -33,10 +34,10 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	var heading := LilloTheme.title(title, 56)
 	heading.add_theme_color_override("font_color", accent)
 	box.add_child(heading)
-	box.add_child(_text(version, reading, 22, Color(1, 1, 1, 0.7)))
+	box.add_child(_text(version, reading, 24, Color(1, 1, 1, 0.7)))
 	if story != "":
 		box.add_child(_gap(6))
-		box.add_child(_text(story, reading, 22, Color.WHITE))
+		box.add_child(_text(story, reading, 24, Color.WHITE))
 	box.add_child(grid)
 	for credit in credits:
 		var block := VBoxContainer.new()
@@ -44,16 +45,18 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 		block.add_theme_constant_override("separation", 2)
 		grid.add_child(block)
 		block.add_child(_gap(10))
-		var what := LilloTheme.title(String(credit.what).to_upper(), 22)
+		var what := LilloTheme.title(String(credit.what).to_upper(), 24)
 		what.add_theme_color_override("font_color", accent)
 		block.add_child(what)
-		block.add_child(_text(credit.who, reading, 24, Color.WHITE))
-		block.add_child(_text(credit.licence, reading, 20, Color(1, 1, 1, 0.8)))
+		if String(credit.get("who", "")) != "":
+			block.add_child(_text(credit.who, reading, 24, Color.WHITE))
+		if String(credit.get("licence", "")) != "":
+			block.add_child(_text(credit.licence, reading, 24, Color(1, 1, 1, 0.8)))
 		if credit.has("link"):
 			block.add_child(_link(String(credit.link), reading, accent))
 	if note != "":
 		box.add_child(_gap(16))
-		box.add_child(_text(note, reading, 22, Color(1, 1, 1, 0.85)))
+		box.add_child(_text(note, reading, 24, Color(1, 1, 1, 0.85)))
 	if privacy.size() == 2:
 		box.add_child(_gap(4))
 		box.add_child(_link(String(privacy[1]), reading, accent, String(privacy[0])))
@@ -68,11 +71,12 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	resized.connect(lay_out)
 
 
-## Too tall for the screen (many credits, a short landscape phone): shrinks the whole card,
+## Too tall or too wide for the screen (many credits, a short landscape phone, a long credit heading
+## on one row): shrinks the whole card,
 ## round its centre once laid out. The container resets its child's scale, so `centre` is scaled.
 func _fit(centre: Control, card: Control) -> void:
 	await get_tree().process_frame
-	var shrink := minf(1.0, (size.y - FIT_MARGIN) / card.size.y)
+	var shrink := minf(1.0, minf((size.y - FIT_MARGIN) / card.size.y, (size.x - FIT_MARGIN) / card.size.x))
 	centre.scale = Vector2.ONE * shrink
 	centre.position = size * 0.5 - (card.position + card.size * 0.5) * shrink
 
@@ -97,7 +101,7 @@ static func _link(address: String, font: Font, accent: Color, text := "") -> Con
 	link.underline = LinkButton.UNDERLINE_MODE_ALWAYS
 	link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	link.add_theme_font_override("font", font)
-	link.add_theme_font_size_override("font_size", 21)
+	link.add_theme_font_size_override("font_size", 24)
 	link.add_theme_color_override("font_color", accent)
 	link.add_theme_color_override("font_hover_color", accent.lightened(0.3))
 	link.add_theme_color_override("font_pressed_color", accent.lightened(0.5))

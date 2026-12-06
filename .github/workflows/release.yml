@@ -190,4 +190,5 @@ jobs:
         if: ${{ !inputs.dry_run && inputs.action == 'upload' }}
         run: |
           tag="$APP/v${{ steps.version.outputs.code }}"
-          git tag "$tag" && git push origin "$tag" || echo "::warning::$tag already exists"
+          git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git tag "$tag"
+          git push origin "$tag"

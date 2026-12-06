@@ -12,7 +12,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 project="$(cd "${1:?usage: scripts/engine-test.sh <project dir>}" && pwd)"
 godot="$root/scripts/godot.sh"
 
-if [ ! -f "$project/addons/gut/gut_cmdln.gd" ]; then
+# A checkout holding another GUT version (after a GUT_VERSION bump) gets the pinned one.
+if ! grep -qx "version=\"$GUT_VERSION\"" "$project/addons/gut/plugin.cfg" 2>/dev/null; then
+  rm -rf "$project/addons/gut"
   cache="${GODOT_HOME:-$HOME/.cache/lillo-android-apps}/gut-$GUT_VERSION.tar.gz"
   mkdir -p "$(dirname "$cache")"
   [ -f "$cache" ] || curl -fsSL -o "$cache" "https://github.com/bitwes/Gut/archive/refs/tags/v${GUT_VERSION}.tar.gz"

@@ -82,6 +82,8 @@ if [ -f "$project/engine-profile.py" ] && [ -f "$template" ]; then
     python3 "$root/scripts/engine_profile_check.py" "$project"; exit 1; }
   use_template=true
   arm64_only=true   # the slim template carries arm64 only
+elif [ -f "$project/engine-profile.py" ]; then
+  echo "WARNING: $project has an engine profile but no export/template-release.apk: exporting with the full engine (scripts/engine-template.sh builds the slim one)" >&2
 fi
 if $arm64_only || $use_template; then
   cp "$presets" "$presets.full"

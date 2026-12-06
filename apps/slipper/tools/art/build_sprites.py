@@ -24,7 +24,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[1]
 SPRITES_TXT = APP / "app/src/main/assets/sprites.txt"
-ART = APP.parents[1] / "docs/plans/slipper-art/sprites"
+ART = HERE / "drafts/sprites"
 
 # group -> sprite name in sprites.txt -> snapped PNG under ART
 CHARACTERS = [

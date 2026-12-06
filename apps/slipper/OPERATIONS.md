@@ -33,7 +33,7 @@ UI test tags: home `play`, `daily`, `daily_not_played`, `sound`, `about`, `best`
 | Balance report (bots over 200 seeds) | `./gradlew :apps:slipper:domain:test -i \| grep balance:` |
 | Regenerate the sounds | `python3 apps/slipper/tools/generate_sounds.py` |
 | Store graphics (from the raw captures) | `.venv/bin/python apps/slipper/tools/generate_store_assets.py` |
-| Rebuild `sprites.txt` from the art drafts | `apps/slipper/tools/art/snap_all.sh` (snaps every draft, then runs `tools/art/build_sprites.py`) |
+| Rebuild `sprites.txt` from the art drafts | `apps/slipper/tools/art/snap_all.sh` (snaps every draft in `tools/art/drafts/`, then runs `tools/art/build_sprites.py`) |
 | Store screenshots (fixed demo runs) | `apps/slipper/tools/capture_store_screenshots.sh` (emulator) |
 | The demo by hand (debug build) | `adb shell am start -n com.jorgelillo.slipper/.MainActivity --ez demo true`: Play and the run of the day play `Demo` (domain) and stand still at `Demo.STOPS` until a tap (tag `demo_hold_<n>` at the n-th stop) |
 

@@ -67,6 +67,11 @@ def mix(*parts) -> list:
     return [sum(p[i] for p in parts if i < len(p)) for i in range(length)]
 
 
+def chord(names, length, shape="triangle", volume=0.25, decay=2.5) -> list:
+    """Notes (by name) struck together."""
+    return mix(*[tone(note(n), note(n), length, shape, volume, decay=decay) for n in names])
+
+
 def sequence(*parts, gap=0.0) -> list:
     """Parts one after another, `gap` seconds of silence between them."""
     out = []

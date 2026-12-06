@@ -130,7 +130,8 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   app's), which the convention plugins read from it.
 - **Convention plugins** in `build-logic/convention` (included build): `jorgelillo.android.application`,
   `jorgelillo.android.library`, `jorgelillo.android.compose`, `jorgelillo.android.robolectric`, `jorgelillo.android.screenshots`,
-  `jorgelillo.android.baselineprofile`, `jorgelillo.jvm.library`. They set
+  `jorgelillo.android.baselineprofile`, `jorgelillo.jvm.library`, `jorgelillo.engine.play` (an engine game's
+  `play/` module, versioned from its `export_presets.cfg`). They set
   SDK levels, Java 17 target and core library desugaring, so module build files only declare
   namespace, app id/version, signing and dependencies.
 - **Security floors** in `build-logic/settings` (`jorgelillo.security-floors`, applied in

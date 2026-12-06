@@ -245,3 +245,76 @@ def write_raster_icon(root: Path, top, bottom, foreground, monochrome, diagonal=
             monochrome.save(icons / "adaptive_monochrome_432.png")
             board(Path(tmp), Path(preview))
     print("Icons generated.")
+
+
+# Engine games: one drawn subject on a gradient sky with soft rays, written as Godot's icon files.
+
+def write_engine_icon(root: Path, art: Path, top, bottom, rays, centre, side, mono_cut=0.3):
+    """Writes an engine game's icons at `root` from the RGBA `art`, its box's centre and largest side
+    in the 108 viewport, on a `top`→`bottom` sky with twelve `rays` (an RGBA fill) fanning from
+    behind it; the monochrome layer cuts out what is darker than `mono_cut`:
+
+      assets/icons/main_192.png                                         legacy launcher icon
+      assets/icons/adaptive_{foreground,background,monochrome}_432.png  adaptive icon layers
+      store/play-icon-512.png                                           Play Store icon
+    """
+    import math
+
+    def subject(px_per_unit, lo):
+        image = Image.open(art).convert("RGBA")
+        scale = side * px_per_unit / max(image.size)
+        image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+        x = (centre[0] - lo) * px_per_unit - image.width / 2
+        y = (centre[1] - lo) * px_per_unit - image.height / 2
+        return image, (round(x), round(y))
+
+    def background(size, crop):
+        img, P, k = canvas(size, crop, top, bottom)
+        img = img.convert("RGBA")
+        # Hard-edged beams keep the icon files small.
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(layer)
+        cx, cy = P(*centre)
+        reach = 120 * k
+        for i in range(12):
+            a = i * math.tau / 12
+            w = math.tau / 48
+            draw.polygon([(cx, cy), (cx + reach * math.cos(a - w), cy + reach * math.sin(a - w)),
+                          (cx + reach * math.cos(a + w), cy + reach * math.sin(a + w))], fill=rays)
+        img.alpha_composite(layer)
+        return img
+
+    def full(size, crop):
+        img = background(size, crop)
+        image, at = subject(img.width / (crop[1] - crop[0]), crop[0])
+        img.alpha_composite(image, at)
+        return img.resize((size, size), Image.LANCZOS)
+
+    def foreground(size):
+        s = size * 4
+        img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+        image, at = subject(s / 108, 0)
+        img.alpha_composite(image, at)
+        return img.resize((size, size), Image.LANCZOS)
+
+    def monochrome(size):
+        layer = foreground(size)
+        light = layer.convert("L").point(lambda v: 255 if v > mono_cut * 255 else 0)
+        mask = Image.composite(layer.getchannel("A"), Image.new("L", layer.size, 0), light)
+        out = Image.new("RGBA", layer.size, (255, 255, 255, 0))
+        out.putalpha(mask)
+        return out
+
+    icons = root / "assets/icons"
+    icons.mkdir(parents=True, exist_ok=True)
+    legacy = full(192, LEGACY_CROP)
+    mask = Image.new("L", (768, 768), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 767, 767], radius=154, fill=255)
+    legacy.putalpha(mask.resize((192, 192), Image.LANCZOS))
+    legacy.save(icons / "main_192.png", optimize=True)
+    foreground(LAYER).save(icons / "adaptive_foreground_432.png", optimize=True)
+    background(LAYER, (0, 108)).resize((LAYER, LAYER), Image.LANCZOS).convert("RGB").save(
+        icons / "adaptive_background_432.png", optimize=True)
+    monochrome(LAYER).save(icons / "adaptive_monochrome_432.png", optimize=True)
+    full(512, STORE_CROP).convert("RGB").save(root / "store/play-icon-512.png", optimize=True)
+    print("Icons generated.")

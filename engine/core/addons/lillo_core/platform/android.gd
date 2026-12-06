@@ -1,7 +1,7 @@
 ## What a game asks of Android through Godot's AndroidRuntime and JavaClassWrapper, with no plugin:
-## the link it was opened (or brought back) with, and sharing text or a picture through the share
-## sheet. Off Android every call answers as if there were nothing to do, so callers keep their
-## plain path (the clipboard, no link).
+## the link it was opened (or brought back) with, and sharing text through the share sheet. Off
+## Android every call answers as if there were nothing to do, so callers keep their plain path (the
+## clipboard, no link).
 class_name LilloAndroid
 extends RefCounted
 
@@ -48,22 +48,3 @@ static func share_text(text: String, title: String) -> bool:
 	activity.startActivity(intents.createChooser(send, title))
 	return true
 
-
-## Shares the PNG at `path` (an absolute path the app can read) with `text`: the picture goes to
-## the phone's gallery first, which hands out a link any app can open. False when it could not.
-static func share_image(path: String, text: String, title: String) -> bool:
-	var activity := _activity()
-	if activity == null:
-		return false
-	var media := JavaClassWrapper.wrap("android.provider.MediaStore$Images$Media")
-	var link = media.insertImage(activity.getContentResolver(), path, title, text)
-	if link == null or str(link) == "":
-		return false
-	var intents := JavaClassWrapper.wrap("android.content.Intent")
-	var send = intents.parseUri("intent:#Intent;action=android.intent.action.SEND;type=image/png;end", 0)
-	var uri = JavaClassWrapper.wrap("android.net.Uri").parse(str(link))
-	send.putExtra("android.intent.extra.STREAM", uri)
-	send.putExtra("android.intent.extra.TEXT", text)
-	send.addFlags(1)  # FLAG_GRANT_READ_URI_PERMISSION
-	activity.startActivity(intents.createChooser(send, title))
-	return true
