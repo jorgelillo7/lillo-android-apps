@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Snaps every Gemini draft in docs/plans/slipper-art/ to its 1x sprite, then rebuilds sprites.txt.
+# Snaps every Gemini draft in tools/art/drafts/ to its 1x sprite, then rebuilds sprites.txt.
 # Usage (repo root): apps/slipper/tools/art/snap_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 PY="${PY:-.venv/bin/python}"
-D=docs/plans/slipper-art
+D=apps/slipper/tools/art/drafts
 snap() { "$PY" apps/slipper/tools/art/snap_sprite.py "$@" --dark-share 35 | tail -1; }
 
 # Characters
