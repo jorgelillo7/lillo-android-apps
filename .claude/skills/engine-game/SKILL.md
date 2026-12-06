@@ -136,23 +136,25 @@ uninstall a build signed otherwise.
 
 ## Starting a new game
 
+The files and registrations are listed in `docs/adding-a-new-app.md` ("Godot engine game",
+"Registrations"); read `engine/minigolf/` for each one. Steps:
+
 1. Plan in `docs/plans/`, competitors studied as for an app (the `new-android-app` skill's study
    step), package `com.jorgelillo.<englishname>`.
-2. Copy the layout in `engine/README.md`: `project.godot` (sensor orientation, 720x720 base,
-   `canvas_items` + `expand`, mobile renderer, ETC2/ASTC on), `export_presets.cfg` from Summandos
-   with the package changed, the `addons/lillo_core` symlink, `tests/test_core_link.gd`.
-3. README, DESIGN, OPERATIONS from the start; a row in the root README's engine table; its
-   capabilities in `openspec/specs/<game>/` and a row in `openspec/project.md`.
-4. CI picks the project up through `scripts/engine-test.sh`; check the Engine workflow runs it.
-5. Publishing: a thin `play/` module (copy `engine/minigolf/play/`: the `jorgelillo.engine.play` plugin reads
-   the package and version from `export_presets.cfg`) and its
-   `include(":engine:<game>:play")` in `settings.gradle.kts`; the game in the `app` choices of
-   `.github/workflows/release.yml`; the upload key with `scripts/new-upload-key.sh <game>`
+2. The layout in `engine/README.md` ("A game's layout"): `project.godot` (sensor orientation,
+   720x720 base, `canvas_items` + `expand`, mobile renderer, ETC2/ASTC on), `export_presets.cfg`
+   with the package and `version/code=1`, the `addons/lillo_core` symlink,
+   `tests/test_core_link.gd`. CI's Engine workflow finds the project by its `project.godot`.
+3. README, DESIGN, OPERATIONS and `release-notes.md` from the start; its capabilities in
+   `openspec/specs/<game>/`.
+4. The thin `play/` module (`play/build.gradle.kts` on `jorgelillo.engine.play`, which reads the
+   package and version from `export_presets.cfg`; `play/.gdignore`; listings and release notes
+   under `play/src/main/play/`); the upload key with `scripts/new-upload-key.sh <game>`
    (`engine/<game>/keystore.properties`, on the Mac only).
-6. `engine-profile.py` for the slim engine (the `slim-engine` skill) and `tools/smoke_test.sh`
-   (copy one; it runs the exported release APK by screen position).
-7. Bookkeeping: the row in `docs/README.md`, the games list in `CLAUDE.md` and the privacy page in
-   `jorgelillo7.github.io`.
+5. `engine-profile.py` for the slim engine (the `slim-engine` skill) and `tools/smoke_test.sh` on
+   `scripts/smoke_lib.sh` (it runs the exported release APK by screen position).
+6. The registrations: `python3 scripts/check_registrations.py` names each one still missing.
+   Then the privacy page in `jorgelillo7.github.io`.
 
 ## Pitfalls already met
 

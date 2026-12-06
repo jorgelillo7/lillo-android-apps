@@ -48,11 +48,12 @@ apps. Pick a package id that never changes: `com.jorgelillo.<name>`.
 
 ## 4. Scaffold
 
-Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
+[docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md) lists every file, the live app to
+read for each (`apps/decision-wheel/` by default) and every registration. Checklist:
 
 - `apps/<app>/domain` (pure Kotlin: all rules, unit tested), `apps/<app>/app` (Compose UI) and
-  `apps/<app>/baselineprofile`.
-- Register the three in `settings.gradle.kts`.
+  `apps/<app>/baselineprofile`, each `build.gradle.kts` read from the reference app, not from
+  memory: the plugins and core modules move on.
 - `apps/<app>/DESIGN.md` (read `docs/design.md` first), a `StoredStateTest` when the state is on
   `JsonStore`, and `openspec/specs/<app>/` with its row in `openspec/project.md`.
 - Before adding a library, read its AAR `minCompileSdk`/`minAndroidGradlePluginVersion`
@@ -89,8 +90,8 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 ## 5. Assets
 
 - Icon: draw one bold subject with a `tools/art/illustrations.py` on `scripts/art_lib.py` (Gemini,
-  glossy cartoon, prompts in `tools/art/prompts/`), then copy christmas-countdown's
-  `tools/generate_icon.py` (`icon_lib.write_raster_icon`, WebP): adaptive + hand-drawn monochrome glyph +
+  glossy cartoon, prompts in `tools/art/prompts/`), then `tools/generate_icon.py` on
+  `scripts/icon_lib.py` (`write_raster_icon`, WebP; read decision-wheel's): adaptive + hand-drawn monochrome glyph +
   legacy + `store/play-icon-512.png`, failing if the art leaves the safe zone. House style: glossy
   cartoon on the app's gradient, checked with `--preview` at 48/72 px next to the other apps; study
   the competitors' icons first.
@@ -112,10 +113,10 @@ Follow [docs/adding-a-new-app.md](../../../docs/adding-a-new-app.md). Checklist:
 - Privacy policy: `privacy/<app>/index.html` in `~/Projects/jorgelillo7.github.io` (copy the
   closest one, e.g. `tournaments` for an app with no data) and an app card in the pinned "Apps" block of `index.html` and
   `en/index.html`. Publish only after the user previews it.
-- `apps/<app>/README.md`, `OPERATIONS.md` (uppercase), `release-notes.md`; add the app to the
-  root README table, `docs/README.md` per-app table and `PENDING.md` (a line per open item),
-  and the "Apps today" line in `CLAUDE.md`.
-- Add the app to the `app` choices of `.github/workflows/release.yml` (CI and Smoke need nothing).
+- `apps/<app>/README.md`, `OPERATIONS.md` (uppercase), `release-notes.md`, and the
+  registrations in docs/adding-a-new-app.md ("Registrations"): `python3
+  scripts/check_registrations.py` must pass (CI's Lint job runs it). `PENDING.md` gets a line per
+  open item; CI and Smoke find the app on their own.
 - Branch + PR; merged once CI is green.
 
 ## 7. First release
