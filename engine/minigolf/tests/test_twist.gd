@@ -93,6 +93,44 @@ func test_a_mirrored_hole_is_the_same_hole_flipped() -> void:
 		assert_eq(flipped.height_at(width * MinigolfHole.CELL - 0.3, 0.7), base.height_at(0.3, 0.7), base.id)
 
 
+func test_a_mirrored_hole_flips_its_bumpers_movers_and_props() -> void:
+	var seen := {"bumpers": 0, "movers": 0, "props": 0}
+	for base: MinigolfHole in MinigolfCourses.all_holes():
+		var flipped := MinigolfCourses.mirrored(base.id)
+		var width := float(base.columns)
+		assert_eq(flipped.bumpers.size(), base.bumpers.size(), base.id)
+		for i in base.bumpers.size():
+			var a: Array = base.bumpers[i]
+			var b: Array = flipped.bumpers[i]
+			assert_almost_eq(float(b[0]), width - float(a[0]), 0.001, "%s bumper %d x" % [base.id, i])
+			assert_almost_eq(float(b[1]), float(a[1]), 0.001, "%s bumper %d z" % [base.id, i])
+			assert_almost_eq(float(b[2]), float(a[2]), 0.001, "%s bumper %d radius" % [base.id, i])
+			seen.bumpers += 1
+		assert_eq(flipped.props.size(), base.props.size(), base.id)
+		for i in base.props.size():
+			var a: Array = base.props[i]
+			var b: Array = flipped.props[i]
+			assert_eq(b[0], a[0], "%s prop %d kind" % [base.id, i])
+			assert_almost_eq(float(b[1]), width - float(a[1]), 0.001, "%s prop %d x" % [base.id, i])
+			assert_almost_eq(float(b[2]), float(a[2]), 0.001, "%s prop %d z" % [base.id, i])
+			seen.props += 1
+		assert_eq(flipped.movers.size(), base.movers.size(), base.id)
+		for i in base.movers.size():
+			var a: Dictionary = base.movers[i]
+			var b: Dictionary = flipped.movers[i]
+			assert_eq(b.kind, a.kind, "%s mover %d kind" % [base.id, i])
+			assert_almost_eq(float(b.at[0]), width - float(a.at[0]), 0.001, "%s mover %d x" % [base.id, i])
+			assert_almost_eq(float(b.at[1]), float(a.at[1]), 0.001, "%s mover %d z" % [base.id, i])
+			if a.has("to"):
+				assert_almost_eq(float(b.to[0]), width - float(a.to[0]), 0.001, "%s mover %d end x" % [base.id, i])
+				assert_almost_eq(float(b.to[1]), float(a.to[1]), 0.001, "%s mover %d end z" % [base.id, i])
+			if a.kind == "windmill":
+				assert_almost_eq(float(b.get("turn", 1.0)), -float(a.get("turn", 1.0)), 0.001, "%s turns the other way" % base.id)
+			seen.movers += 1
+	for kind in seen:
+		assert_gt(seen[kind], 0, "some hole has %s, so the check is not empty" % kind)
+
+
 func test_every_mirrored_reference_run_still_holes_out() -> void:
 	for base: MinigolfHole in MinigolfCourses.all_holes():
 		var flipped := MinigolfCourses.mirrored(base.id)

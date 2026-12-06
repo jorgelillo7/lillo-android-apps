@@ -153,3 +153,30 @@ func test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day() -> v
 	ui.show_party_setup([])
 	await wait_process_frames(1)
 	assert_has(_words(ui, "party"), note)
+
+
+func test_several_unlocks_from_one_hole_each_get_a_card_in_turn() -> void:
+	var ui := _ui()
+	ui.show_menu(900, 2, true)
+	ui.show_unlocks([["pattern", 1], ["flag", 2]], 2, "menu")
+	await wait_process_frames(1)
+	var first := _words(ui, "unlocked")
+	assert_has(first, "%s: %s" % [_texts.pattern, _texts.patterns[1]])
+	assert_eq(ui.current, "unlocked")
+	ui.next_unlock()
+	await wait_process_frames(1)
+	assert_has(_words(ui, "unlocked"), "%s: %s" % [_texts.flag, _texts.flags[2]], "the second card follows the first")
+	assert_eq(ui.current, "unlocked")
+	ui.next_unlock()
+	assert_eq(ui.current, "menu", "after the last card the player is back where the result was")
+
+
+func test_a_card_freed_while_its_fit_is_pending_leaves_no_error() -> void:
+	var ui := _ui()
+	ui.show_table([_row("Paco", 900)], [], false)
+	ui.screens["table"].free()
+	ui.screens.erase("table")
+	await wait_process_frames(2)
+	ui.show_table([_row("Iker", 950)], [], false)
+	await wait_process_frames(2)
+	assert_has(_words(ui, "table"), "Iker")

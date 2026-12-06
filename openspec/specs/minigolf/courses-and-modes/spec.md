@@ -46,9 +46,11 @@ and play, and its card SHALL say so.
 #### Scenario: turns and the scorecard
 - **WHEN** three players play two holes **THEN** turns go round each hole and the standings sort by total time
 - **WHEN** five names are given in Stroll **THEN** four play and the fewest strokes rank first
+- **WHEN** players tie on time (or strokes in Stroll) **THEN** they rank in turn order
 - **WHEN** pass and play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
 - *Verifies:* `test_each_player_takes_the_hole_in_turn_then_the_next_hole`,
-  `test_stroll_counts_strokes_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`
+  `test_stroll_counts_strokes_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`,
+  `test_equal_totals_rank_in_turn_order`
 
 ### Requirement: Colours carry no rule alone
 
@@ -70,8 +72,8 @@ counts towards medals and cups (a slower finish opens the next hole but earns no
 best run of days in a row (5) and golds (9). Keeping a day's official round SHALL count the day
 once. Something not earned SHALL show a padlock that tells how to earn it and how far the player
 is ("Gold on 9 holes (7/9)"), and SHALL never be worn or kept; an earned one is put on as it is
-tapped. A hole or round result that unlocks something SHALL show it on a "New!" card with "Wear
-it", and a dot SHALL mark the gear and the locker until the locker is opened. The day's leader
+tapped. A hole or round result that unlocks something SHALL show each item on its own "New!" card with "Wear
+it", one after another, and a dot SHALL mark the gear and the locker until the locker is opened. The day's leader
 flies their flag on the day's table. They are drawn only; the simulation never reads them.
 
 #### Scenario: unlocking
@@ -84,11 +86,13 @@ flies their flag on the day's table. They are drawn only; the simulation never r
 - **WHEN** a ball id is built **THEN** its colour and pattern come back from it
 - **WHEN** a padlock is tapped **THEN** its goal reads with the player's progress, never past the goal
 - **WHEN** a result crosses a goal **THEN** the item is news until the locker is opened, and "Wear it" puts it on, never something not earned
+- **WHEN** one result crosses two goals **THEN** each item gets its card in turn, and the last one leads back to the result
 - *Verifies:* `test_the_first_of_each_is_always_there`, `test_medals_and_cups_unlock_patterns_and_flags`,
   `test_a_finish_slower_than_bronze_counts_for_no_medal_or_cup`,
   `test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept`, `test_keeping_the_days_official_round_counts_the_day_once`,
   `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`,
-  `test_a_locked_item_says_how_far_the_player_is`, `test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened`
+  `test_a_locked_item_says_how_far_the_player_is`, `test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened`,
+  `test_several_unlocks_from_one_hole_each_get_a_card_in_turn`
 
 ### Requirement: Words in both languages, colours told apart at night
 

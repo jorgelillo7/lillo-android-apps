@@ -36,7 +36,7 @@ already under way, or its result still on screen, SHALL end and be shared under 
 ### Requirement: A code carries a run and nothing else gets in
 
 A code SHALL hold the day, the player's id, name (12 characters), avatar and ball colour, and per
-hole the time, strokes and ghost (the ball ten times a second, to 5 cm), deflated in URL-safe
+hole the time, strokes and ghost (the ball ten times a second, to 5 cm, the first two minutes of the hole: past that the ghost rests where it was and leaves two seconds later), deflated in URL-safe
 base64 after "PD1". Decoding SHALL refuse a code longer than 12,000 characters, one whose
 inflated size is not what it says or above 32 KB, one cut short, tampered or with bytes left
 over, and any field out of range (avatar, ball, holes, a time of 0 or over ten minutes, strokes
@@ -48,7 +48,8 @@ Every code in a pasted chat SHALL be found, each once.
 - **WHEN** a round is encoded and decoded **THEN** day, id, name, avatar, ball and every hole's time and strokes come back, and every ghost point within 5 cm
 - **WHEN** three 25-second holes are encoded **THEN** the code is under 4,000 characters
 - **WHEN** a hole took over ten minutes or 99 strokes **THEN** the game's own code keeps it at the limit and reads back, a round's and a challenge's alike
-- *Verifies:* `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
+- **WHEN** a hole takes longer than two minutes **THEN** its ghost keeps the first 1,200 samples, rests at the last and the code reads back
+- *Verifies:* `test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample`, `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
   `test_a_day_of_long_holes_still_fits_a_chat_link`, `test_a_run_over_ten_minutes_reads_back_at_the_limit`
 
 #### Scenario: hostile codes

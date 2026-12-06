@@ -80,6 +80,9 @@ var stroll_map := false
 var today_twist := MinigolfTwist.NONE
 ## True while something unlocked has not been seen in the locker: a dot on the gear.
 var locker_news := false
+var _unlock_queue: Array = []
+var _unlock_colour := 0
+var _unlock_back := "menu"
 ## Said after the strokes on the HUD: the twist the hole is played on.
 var _twist_note := ""
 
@@ -157,12 +160,20 @@ func _centre(child: Control) -> Control:
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(child)
+	# The deferred call can outlive the card (a screen rebuilt in the same frame frees it), and a
+	# lambda holding a freed node errors before its body runs: it holds ids and looks the nodes up.
+	var holder_id := holder.get_instance_id()
+	var child_id := child.get_instance_id()
 	var fit := func() -> void:
-		var need := child.get_combined_minimum_size()
-		child.size = need
-		var k := minf(1.0, minf(holder.size.x / maxf(need.x, 1.0), holder.size.y / maxf(need.y, 1.0)))
-		child.scale = Vector2(k, k)
-		child.position = (holder.size - need * k) / 2.0
+		var box := instance_from_id(holder_id) as Control
+		var card := instance_from_id(child_id) as Control
+		if box == null or card == null:
+			return
+		var need := card.get_combined_minimum_size()
+		card.size = need
+		var k := minf(1.0, minf(box.size.x / maxf(need.x, 1.0), box.size.y / maxf(need.y, 1.0)))
+		card.scale = Vector2(k, k)
+		card.position = (box.size - need * k) / 2.0
 	holder.resized.connect(func() -> void: fit.call_deferred())
 	child.minimum_size_changed.connect(func() -> void: fit.call_deferred())
 	fit.call_deferred()
@@ -916,9 +927,27 @@ func show_locker(me: Dictionary, stats: Dictionary) -> void:
 	show_screen("locker")
 
 
+## Everything one result earned (`found`: [[kind, index]]), one card after another, then screen `back`.
+func show_unlocks(found: Array, colour: int, back: String) -> void:
+	_unlock_queue = found.duplicate()
+	_unlock_colour = colour
+	_unlock_back = back
+	next_unlock()
+
+
+## The next card of `show_unlocks`, or screen `back` once there is none.
+func next_unlock() -> void:
+	if _unlock_queue.is_empty():
+		show_screen(_unlock_back)
+		return
+	var item: Array = _unlock_queue.pop_front()
+	show_unlocked(item[0], item[1], _unlock_colour, _unlock_back)
+
+
 ## Something just earned: the item drawn big, its name, "Wear it" (`unlock_worn`) and "Later",
-## which goes back to screen `back`.
+## which goes on to the next card, or back to screen `back` after the last.
 func show_unlocked(kind: String, index: int, colour: int, back: String) -> void:
+	_unlock_back = back
 	var panel := _panel()
 	var column := _column(12)
 	column.custom_minimum_size.x = 460
@@ -940,7 +969,7 @@ func show_unlocked(kind: String, index: int, colour: int, back: String) -> void:
 	var names := {"pattern": texts.patterns, "trail": texts.trails, "flag": texts.flags}
 	column.add_child(_label("%s: %s" % [texts[kind], names[kind][index]], 32, colours.ink))
 	column.add_child(_centre_row(_button(texts.wear_it, func() -> void: unlock_worn.emit(kind, index), colours.accent, 32)))
-	column.add_child(_centre_row(_button(texts.later, func() -> void: show_screen(back), colours.ink.lightened(0.25))))
+	column.add_child(_centre_row(_button(texts.later, next_unlock, colours.ink.lightened(0.25))))
 	_set_screen("unlocked", _centre(panel))
 	show_screen("unlocked")
 	LilloFx.confetti(root, [colours.gold, colours.accent, colours.button, Color.WHITE])

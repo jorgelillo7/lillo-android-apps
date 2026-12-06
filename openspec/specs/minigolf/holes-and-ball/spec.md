@@ -137,11 +137,12 @@ parameters. Every hole SHALL still be holed on every twist.
 
 #### Scenario: twisted holes
 - **WHEN** a hole is mirrored **THEN** its tiles, walls, tee and cup sit at the flipped places
+- **WHEN** a hole is mirrored **THEN** its bumpers, movers and props sit at the flipped places
 - **WHEN** a mirrored hole's reference run is replayed **THEN** it holes out
 - **WHEN** a windmill is mirrored **THEN** it turns the other way
 - **WHEN** the same shot is played on ice **THEN** it rolls further
 - **WHEN** a ball the usual cup takes reaches the small cup **THEN** it rolls past
 - **WHEN** each hole is played on each twist **THEN** it can be holed
-- *Verifies:* `test_a_mirrored_hole_is_the_same_hole_flipped`, `test_every_mirrored_reference_run_still_holes_out`,
+- *Verifies:* `test_a_mirrored_hole_is_the_same_hole_flipped`, `test_a_mirrored_hole_flips_its_bumpers_movers_and_props`, `test_every_mirrored_reference_run_still_holes_out`,
   `test_a_mirrored_windmill_turns_the_other_way`, `test_ice_lets_the_same_shot_roll_further`,
   `test_the_small_cup_turns_away_a_ball_the_usual_cup_takes`, `test_every_hole_can_still_be_holed_on_every_twist`
