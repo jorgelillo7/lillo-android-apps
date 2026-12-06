@@ -218,27 +218,11 @@ func reset(level: SummandosLevel, neutral := false) -> void:
 
 func _build() -> void:
 	var environment := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = palette.sky_top
-	sky_material.sky_horizon_color = palette.sky
-	sky_material.ground_horizon_color = palette.sky
-	sky_material.ground_bottom_color = palette.sky
-	sky_material.sun_angle_max = 0.0
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = palette.ambient
-	env.ambient_light_energy = 0.6
+	var env := LilloSky.environment(palette.sky_top, palette.sky, palette.sky, palette.ambient, 0.6, palette.sky, 0.0)
 	# Distance melts into the sky, so the props popping in far ahead never show.
-	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = palette.sky
 	env.fog_depth_begin = 70.0
 	env.fog_depth_end = 190.0
-	env.fog_sky_affect = 0.0
 	environment.environment = env
 	add_child(environment)
 

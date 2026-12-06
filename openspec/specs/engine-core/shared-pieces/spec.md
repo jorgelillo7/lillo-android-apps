@@ -6,7 +6,7 @@ formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+  `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_sky`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -140,6 +140,21 @@ per pose, never once more for each pose baked before it.
 #### Scenario: growing a bone
 - **WHEN** a character with a head half as wide as its body is baked with its head grown twice, over three poses **THEN** every pose is the asked height, the head is as wide as the body, and the three poses are the same size
 - *Verifies:* `test_a_grown_bone_bakes_bigger_and_only_once`
+
+### Requirement: A world sits in a painted sky with fog that leaves it clear
+
+`LilloSky` SHALL give a 3D world an environment whose sky runs from the top colour to the horizon
+colour with no seam at the horizon and the given colour below it, flat ambient light in the game's
+colour and energy, and fog in the game's colour that never veils the sky itself; the sun disc and
+the ground curve SHALL be Godot's own unless the game changes them.
+
+#### Scenario: sky environment
+- **WHEN** an environment is made with a top, horizon and ground colour **THEN** the sky material carries them, the horizon colour above and below the horizon line
+- **WHEN** no sun disc or ground curve is given **THEN** they are Godot's own; when given, they are the given ones
+- **WHEN** an ambient and a fog colour are given **THEN** the ambient light and the fog take them, and the fog leaves the sky clear
+- *Verifies:* `test_the_sky_runs_from_the_top_colour_to_the_horizon_and_below`,
+  `test_the_sun_disc_and_ground_curve_default_to_godots_and_can_be_changed`,
+  `test_ambient_light_and_fog_come_in_the_games_colours_without_veiling_the_sky`
 
 ### Requirement: Cartoon outlines and impact bursts
 

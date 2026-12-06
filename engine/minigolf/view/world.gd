@@ -188,25 +188,9 @@ func _instance(mesh: Mesh) -> MeshInstance3D:
 
 func _sky() -> void:
 	environment = WorldEnvironment.new()
-	var env := Environment.new()
-	var sky := Sky.new()
-	var material := ProceduralSkyMaterial.new()
-	material.sky_top_color = colours.sky_top
-	material.sky_horizon_color = colours.sky
-	material.ground_horizon_color = colours.sky
-	material.ground_bottom_color = colours.deep_sky
-	material.ground_curve = 0.06
-	material.sun_angle_max = 30.0
-	sky.sky_material = material
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = colours.ambient
-	env.ambient_light_energy = 0.32
-	env.fog_enabled = true
-	env.fog_light_color = colours.deep_sky
+	var env := LilloSky.environment(colours.sky_top, colours.sky, colours.deep_sky, colours.ambient, 0.32,
+		colours.deep_sky, 30.0, 0.06)
 	env.fog_density = 0.006
-	env.fog_sky_affect = 0.0
 	environment.environment = env
 	add_child(environment)
 	sun = DirectionalLight3D.new()
