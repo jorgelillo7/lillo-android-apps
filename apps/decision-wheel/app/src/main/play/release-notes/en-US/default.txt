@@ -1,2 +1,5 @@
-Faster 🚀
-- Opens sooner and the first screens run smoother
+Fixes 🎯
+- The result always matches where the pointer stopped: turning the wheel, clearing vetoes or editing the options takes it away
+- An option still typed when you tap Save is kept
+- The first spin clicks from the very start
+- Bigger Spin! and Let's go! buttons

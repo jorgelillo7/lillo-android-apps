@@ -5,6 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 12 | 1.9.2 | 2026-12-06 | Fixes from the review: the result card goes whenever the slices move outside a spin (a slow drag, cleared vetoes, options edited away, cleared history), so "Let's go!" never records an option the pointer is not on; History locked mid-spin; Save keeps an option still typed in the field; Spin and Let's go! are core LilloBigButton (the result's buttons stacked); the first spin ticks from the start; shortcut labels never split an emoji; baseline-profile journey through a spin |
 | 11 | 1.9.1 | 2026-12-05 | Baseline profiles regenerated against the current code, so the app starts sooner and its first screens run smoother; nothing else changes for users |
 | 10 | 1.9 | 2026-12-01, production | New launcher and store icon drawn as art (a glossy prize wheel on raspberry-to-grape, tools/art/illustrations.py, every size by tools/generate_icon.py, hand-drawn themed glyph); the wheel drawn as a game-show wheel (golden rim of bulbs, shadow, gloss, golden hub and pointer); the last-decision card shows a dart in the bullseye or two dice (WebP) instead of its emoji; the About sheet shows the icon on raspberry |
 | 9 | 1.8 | 2026-11-25 (production upload through the Release workflow) | History sheet on core LilloSheet: opens full height and scrolls (no nested list); compileSdk 37.2, Compose BOM 2026.11, Lifecycle 2.11.1; baseline profile |
