@@ -6,15 +6,23 @@
 # pull request touches run; a change to shared code (core, build-logic, gradle, scripts) runs them
 # all, and so does a manual run. "Smoke" sums them up: it is the required check, so it reports on
 # every pull request, and a docs-only change skips the emulators and passes in seconds.
+#
+# A push to master only builds each app's release APK, no emulator, so setup-gradle (which writes
+# only from master) saves each Smoke job's own Gradle cache for pull requests to read. Otherwise a
+# Smoke job restores another workflow's cache, which lacks what only the release build resolves,
+# and fetches it from Maven Central, which can answer HTTP 429.
 name: Smoke
 
 on:
   pull_request:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
   group: smoke-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled master run saves no cache.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -29,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name == 'pull_request'
         id: filter
         with:
           list-files: json
@@ -79,6 +88,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # Hardware acceleration for the emulator on GitHub's Linux runners.
       - name: Enable KVM
+        if: github.event_name != 'push'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -87,6 +97,7 @@ jobs:
       - name: Build the release APK
         run: ./gradlew :apps:${{ matrix.app }}:app:assembleRelease -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - name: Smoke test
+        if: github.event_name != 'push'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: "37.0"
