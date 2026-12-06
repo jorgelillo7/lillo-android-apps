@@ -273,7 +273,12 @@ func _notice_label(parent: Control) -> void:
 		_notice = T.LEFT_MIDWAY
 		_save()
 	if _notice != "":
-		parent.add_child(UI.label(_notice, false, UI.TEXT_S, Palette.GOLD))
+		var panel := PanelContainer.new()
+		panel.name = "Notice"
+		panel.add_theme_stylebox_override("panel", LilloSkin.box("panel", UI.PANEL))
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(UI.label(_notice, false, UI.TEXT_S, Palette.GOLD))
+		parent.add_child(panel)
 
 
 func _sound_text() -> String:

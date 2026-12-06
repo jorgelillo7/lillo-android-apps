@@ -368,12 +368,20 @@ func test_a_try_spent_by_closing_the_app_is_explained_once() -> void:
 	var says := func() -> bool:
 		for l in _shown().find_children("*", "Label", true, false):
 			if l.text == game.T.LEFT_MIDWAY:
+				assert_eq(l.get_parent().name, "Notice", "on its own dark panel")
 				return true
 		return false
 	assert_true(says.call(), "the home says why")
 	assert_false(game.p.left_midway, "and only once")
 	game._bracket()
 	assert_true(says.call(), "the bracket too, beside the try count")
+	game._home()
+	assert_true(says.call(), "until the next shootout")
+	_turn(SIDEWAYS)
+	assert_true(says.call(), "a turn keeps it")
+	_turn(UPRIGHT)
 	game._cup_match()
 	game._leave()
 	assert_false(says.call(), "gone once a shootout has started")
+	game._home()
+	assert_false(says.call(), "and it stays gone")
