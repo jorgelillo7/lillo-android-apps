@@ -122,7 +122,19 @@ func test_expert_is_ten_levels_of_two_step_sums_with_a_pause_at_every_gate() -> 
 			assert_true(row.get("think", false), "every expert gate pauses")
 			assert_true(row.left.has("gate") and row.right.has("gate"), "no weapons in expert")
 			for side in [row.left, row.right]:
-				assert_ne(side.gate.shown, "", "legend level %d: %s is a two-step sum" % [number, side.gate.label()])
+				assert_eq(_steps(side.gate), 2, "legend level %d: %s %s is a two-step sum" % [number, side.gate.label(),
+					side.gate.note])
+
+
+## How many operations a gate's written operand asks for: "2³−5" and "√144÷3" two, "x" with
+## "3x+4=x+18" (x on both sides) two, a plain number none.
+func _steps(gate: LilloGate) -> int:
+	if gate.shown == "x":
+		return 2 if gate.note.count("x") == 2 and gate.note.contains("=") else 1
+	var steps := 0
+	for symbol in ["+", "−", "×", "÷", "√"] + LilloMathPuzzle.SUPERSCRIPTS.values():
+		steps += gate.shown.count(symbol)
+	return steps
 
 
 func test_in_expert_the_worse_gate_loses_at_once() -> void:
@@ -204,7 +216,7 @@ func test_one_wrong_gate_is_forgiven_more_in_easier_modes() -> void:
 
 
 func test_both_gates_of_a_row_go_the_same_way_and_differ() -> void:
-	var levels: Array[SummandosLevel] = [SummandosLevel.first()]
+	var levels: Array[SummandosLevel] = []
 	for mode in SummandosLevel.Mode.values():
 		for number in range(1, SummandosLevel.level_count(mode) + 1):
 			levels.append(SummandosLevel.generate(mode, number))

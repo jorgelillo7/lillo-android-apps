@@ -100,6 +100,9 @@ const COUNT_MOVES_WITHIN := Vector2(14.0, 4.0)
 ## After a gate the count runs up (or down) to the new number over this many seconds, flashing
 ## the gain or loss colour.
 const COUNT_UP_SECONDS := 0.45
+## The phone's buzz for a gate, in milliseconds: a short tick for a gain, a longer one for a loss.
+const GAIN_BUZZ_MS := 20
+const LOSS_BUZZ_MS := 45
 
 var palette: Dictionary
 var texts: Dictionary

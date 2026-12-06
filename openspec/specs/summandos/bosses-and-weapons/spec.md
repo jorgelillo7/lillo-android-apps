@@ -5,9 +5,9 @@ squad's damage. A boss is a real fight: it eats soldiers on contact instead of b
 away, and the mage, the Necromancer and the dragon throw fireballs the player can dodge.
 
 - **Source:** `engine/summandos/game/run.gd`, `engine/summandos/game/level.gd`,
-  `engine/summandos/view/models.gd` (`SummandosModels`)
+  `engine/summandos/view/models.gd` (`SummandosModels`), `engine/summandos/game/progress.gd` (`next_boss`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_models`,
-  `test_palette`, `test_boss_camera`)
+  `test_palette`, `test_boss_camera`, `test_cards`)
 
 ---
 
@@ -63,8 +63,9 @@ build.
 - **WHEN** a bought model's committed .import file is there without the model **THEN** the model counts as missing, so the level map, the menu and the run draw its stand-in instead of failing to load it
 - **WHEN** the bosses of every rank and of the endless run are looked up **THEN** each climbs as above to its strongest, the endless run's second round is bigger, the dragon breathes fire, and the dragon is there without fetching anything
 - **WHEN** the endless run's bosses to level 180 are looked up **THEN** they grow up to level 45 and keep that 9 m after it, and no model and colour pair repeats
+- **WHEN** every Legend level is won, or Captain is open to level 23 **THEN** the menu shows level 10's boss, or level 25's, counted within that rank's own levels whatever map was open last
 - *Verifies:* `test_no_two_bosses_in_a_mode_look_alike_and_each_is_bigger`,
-  `test_endless_bosses_grow_to_a_cap_and_do_not_repeat_for_36_bosses`,
+  `test_endless_bosses_grow_to_a_cap_and_do_not_repeat_for_36_bosses`, `test_the_menu_shows_the_next_boss_of_the_saved_rank`,
   `test_a_missing_bought_model_falls_back_to_a_free_one`, `test_an_import_file_without_its_model_is_not_a_model`,
   `test_bosses_climb_to_the_strongest_in_every_mode`
 

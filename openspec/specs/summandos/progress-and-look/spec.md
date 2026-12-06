@@ -5,7 +5,7 @@ everybody must be able to tell apart: their squad against the enemies, bosses an
 
 - **Source:** `engine/summandos/game/progress.gd` (`SummandosProgress`),
   `engine/summandos/game/run.gd` (`stars`), `engine/summandos/game/palette.gd` (`SummandosPalette`)
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`)
 
 ---
 
@@ -57,3 +57,12 @@ and every other language English.
 - **WHEN** the English and Spanish texts are compared **THEN** they have the same keys, lists of the same length and the same `%d`/`%s` in every text
 - **WHEN** a French phone asks for its texts **THEN** it gets English
 - *Verifies:* `test_english_and_spanish_carry_the_same_words`, `test_another_language_gets_english`
+
+### Requirement: How to play shows a picture for every section
+
+Every section of the How to play card SHALL carry one of the game's drawn pictures, so no section
+reads as missing its icon.
+
+#### Scenario: icons
+- **WHEN** the How to play sections and their icons are counted in both languages **THEN** there are as many icons as sections, and every icon's picture exists
+- *Verifies:* `test_every_how_to_play_section_has_an_icon`

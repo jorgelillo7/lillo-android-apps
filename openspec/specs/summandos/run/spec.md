@@ -5,9 +5,10 @@ right through gates, it shoots the waves coming down the lanes, and the run ends
 finish or lost when no soldier is left. Stepped by the time it is given: the game passes each
 frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step replays the same run.
 
-- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing: `main.gd`, `view/ui.gd`
+- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing: `main.gd`, `view/ui.gd`,
+  `game/cards.gd` (`SummandosCards`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
-  `test_gate_feel`, `test_tutorial`); pausing:
+  `test_gate_feel`, `test_tutorial`, `test_cards`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -79,16 +80,6 @@ Either way the row is then taken as usual.
 - **WHEN** the player is done thinking early **THEN** the run moves on and takes the row
 - *Verifies:* `test_a_think_row_stops_the_run_for_five_seconds`
 
-### Requirement: The hand-made level is winnable
-
-`SummandosLevel.first()`, a hand-made level with gates, two weapon crates, three waves and a boss,
-SHALL be won by sensible choices. The game itself never plays it (Recruit level 1 is generated);
-the tests use it as a fixed level.
-
-#### Scenario: the hand-made level
-- **WHEN** the hand-made level is played taking the sensible side at each row **THEN** it is won
-- *Verifies:* `test_the_first_level_can_be_won_by_good_choices`
-
 ### Requirement: Recruit level 1 teaches the two verbs on its first play
 
 Recruit level 1 SHALL open on an obvious gate pair (the better gate leaves at least 1.5 times the
@@ -111,11 +102,26 @@ stars on the level SHALL see no hints.
 
 A run in progress SHALL stop where it stands, the squad, the waves, the boss and the thinking
 countdown, when the player taps the pause button, presses back, or leaves the game (a call, the
-home button, the notification shade), and show a card to carry on, start the level again or go
-back to the level map. Back on that card SHALL carry on. A run that is over SHALL not pause.
+home button, the notification shade), and show a card to carry on, start the level again or leave.
+Back on that card SHALL carry on. A run that is over SHALL not pause.
+
+In an endless run the pause card SHALL offer Resume and Menu, no Again: an endless level is the
+same every time and its gates never lose at once, so Again would undo a bad gate for free. Again on
+a lost endless level's result card SHALL start a new run from level 1; a won level's result card
+SHALL offer Next level and Menu, no Again, since Again there would throw the run away. Rank and
+daily levels keep Again on both cards. The second
+button of the pause and result cards SHALL go to the level map after a rank's level, and to the
+menu after an endless or daily level, and say so ("Levels" or "Menu").
 
 #### Scenario: pausing on the phone
 - **WHEN** the pause button is tapped during level 1 on the emulator **THEN** two screens taken 3 s apart are the same, and back carries on to the result card
 
-> **GAP — no GUT test.** Pausing stops the whole scene tree, GUT's runner with it; the
-> emulator smoke test (`engine/summandos/tools/smoke_test.sh`) checks it instead.
+> **GAP — no GUT test of the pause itself.** Pausing stops the whole scene tree, GUT's runner with
+> it; the emulator smoke test (`engine/summandos/tools/smoke_test.sh`) checks it instead. Where
+> the buttons lead is decided by `SummandosCards`, which is tested.
+
+#### Scenario: where the cards' buttons lead
+- **WHEN** an endless level is paused **THEN** its card has no Again; a paused rank or daily level's card has it
+- **WHEN** an endless level is won or lost **THEN** the won card has no Again and the lost card's Again starts a new run; every other result card has Again
+- **WHEN** an endless, a daily or a rank's level is paused or over **THEN** the second button says Menu, Menu or Levels, and leads there
+- *Verifies:* `test_the_cards_buttons_lead_where_they_say`

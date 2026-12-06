@@ -2,7 +2,7 @@
 ## shoots the nearest wave in range and loses a soldier for every enemy that reaches it. A boss is
 ## not traded away: it strikes as it reaches the squad, eating `slam` soldiers on top of the blow,
 ## then strikes every BOSS_STRIKE_EVERY seconds, eating `bite` soldiers a second, until shot down. A
-## ranged boss (the mage, the Necromancer) also throws fireballs from afar at where the squad stands; moving away
+## ranged boss (the mage, the Necromancer, the dragon) also throws fireballs from afar at where the squad stands; moving away
 ## before one lands dodges it.
 class_name SummandosRun
 extends RefCounted

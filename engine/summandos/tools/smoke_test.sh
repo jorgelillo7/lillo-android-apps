@@ -19,7 +19,8 @@ at 0.50 0.49          # Recruit
 shot levels
 at 0.27 0.24 4        # level 1
 shot run
-# A drag steers: to the right, through level 1's first gate (+17 beats ÷2).
+# A drag steers to the right, through whichever gate of level 1's first row is on that side;
+# the test does not need a win.
 "$ADB" shell input swipe "$((width / 2))" "$((height * 3 / 4))" "$((width * 2 / 3))" "$((height * 3 / 4))" 400
 sleep 3
 at 0.09 0.08 2        # the pause button, top left

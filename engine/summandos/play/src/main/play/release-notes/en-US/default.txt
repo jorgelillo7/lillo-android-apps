@@ -1,3 +1,6 @@
-Cleaner menu ✨
-- On tablets the title no longer runs under the top buttons
-- Sharper, cleaner menu characters, with a real wooden crossbow
+Fixes ✨
+- Endless: a won level offers Next level and Menu, and the pause card Resume and Menu
+- After an Endless or daily level, the card's button now says Menu
+- The menu shows the right next boss
+- How to play: the daily level has its picture, and Endless explains how its difficulty grows
+- Safer saving of your progress

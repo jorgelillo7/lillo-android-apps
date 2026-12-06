@@ -6,9 +6,9 @@ Recruit, Soldier and Captain with 30 levels each, Legend with 10; and the endles
 by winning every mode's last level.
 
 - **Source:** `engine/summandos/game/level.gd` (`SummandosLevel`), gates and puzzles from
-  `engine/core/addons/lillo_core/maths/`
+  `engine/core/addons/lillo_core/maths/`; the menu's and result card's lines: `engine/summandos/game/cards.gd`
 - **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`,
-  `test_gate_signs`, `test_endless`, `test_daily`), `engine/core/tests/test_secret_taps.gd`
+  `test_gate_signs`, `test_endless`, `test_daily`, `test_cards`), `engine/core/tests/test_secret_taps.gd`
 
 ---
 
@@ -42,7 +42,7 @@ thinking pause is what makes working it out fair on a running track.
 - **WHEN** every Recruit level is generated **THEN** no gate shows a puzzle, and every gate is +, −, ×2 or ÷2
 - **WHEN** Captain level 20 is generated **THEN** more than two gates show puzzles and one to three rows pause to think
 - **WHEN** every Captain level is generated **THEN** each has at least one row that pauses to think
-- **WHEN** Legend is counted and every level generated **THEN** there are 10 levels, strict, pausing 5 s at every row, with a two-step sum on both sides of every row
+- **WHEN** Legend is counted and every level generated **THEN** there are 10 levels, strict, pausing 5 s at every row, with a two-step sum on both sides of every row (two operations, such as `2³−5` or `√144÷3`, or x on both sides of its equation)
 - **WHEN** the worse gate of Legend level 1 is taken **THEN** the run is lost at the first row, and the other gate would have left more soldiers
 - *Verifies:* `test_easy_gates_are_plain_and_adult_ones_are_puzzles`,
   `test_expert_is_ten_levels_of_two_step_sums_with_a_pause_at_every_gate`,
@@ -58,7 +58,7 @@ number (+20 against ×2, −15 against ÷2; never +5 against +20). No gate is ×
 A plus beside a minus is taken without reading either, and the sum, which is the game, is skipped.
 
 #### Scenario: no gate wins at a glance
-- **WHEN** level one, every level of every mode and the first endless levels are generated **THEN** at every row both gates grow the squad or both shrink it, plain gates differ in operation, and more than 20 rows ask for the lesser loss
+- **WHEN** every level of every mode and the first endless levels are generated **THEN** at every row both gates grow the squad or both shrink it, plain gates differ in operation, and more than 20 rows ask for the lesser loss
 - *Verifies:* `test_both_gates_of_a_row_go_the_same_way_and_differ`
 
 ### Requirement: The best choices win, and still cost soldiers
@@ -97,7 +97,7 @@ gate's sign; a weapon's name over its crate) SHALL fit inside its sign at a read
 Spanish and English; a long equation SHALL shrink and a short label SHALL stay at full size.
 
 #### Scenario: texts fit
-- **WHEN** every gate of every level is measured in both languages **THEN** none is wider than its gate
+- **WHEN** every gate of every rank's levels, of endless levels 1, 5, 10, 20, 30 and 40 and of a week of daily levels is measured in both languages **THEN** none is wider than its gate
 - **WHEN** `+x  3x+4=x+18` and `+5` are fitted **THEN** the equation gets a smaller size and `+5` keeps the largest, on a sign too
 - *Verifies:* `test_every_gate_text_fits_its_gate`,
   `test_a_long_equation_shrinks_and_a_short_one_stays_big`
@@ -122,7 +122,8 @@ Once the last level of Recruit, Soldier, Captain and Legend has been won, or the
 crossbowman has been tapped seven times in a row (a hidden shortcut, like Android's developer
 options), the menu SHALL offer Endless with the record underneath; until then its button SHALL
 show dimmed, saying under its name how to open it, and a tap SHALL explain it instead of
-starting a run. The store description and the How to play card SHALL mention it too. It SHALL play generated levels one after another, each the
+starting a run. The store description and the How to play card SHALL mention it too, saying it
+gets tougher until it hits full strength at level 30. It SHALL play generated levels one after another, each the
 same every time, with Captain's gates, waves and enemies that grow past Captain's last level up to endless level
 30 and stay there after, and a boss every fifth level that grows in size up to level 45; every one SHALL be winnable with the best choices. A won level SHALL
 lead to the next; the first lost one SHALL end the run, and the levels cleared SHALL be kept as
@@ -140,7 +141,14 @@ the record when they beat it. Each next level SHALL be generated while the curre
 
 #### Scenario: the record on the card
 - **WHEN** endless levels 1 to 14 are won after a record of 12 **THEN** the record is saved at 13 and 14 as they are won, so leaving the run keeps it, and losing level 15 saves nothing new; the result card of every endless level shows the levels cleared and the record, or "New record" once the run has beaten it
-- *Verifies:* `test_an_endless_run_saves_its_record_at_every_level_won`
+- **WHEN** 4 levels are cleared against a record of 12, the run stands on a new record of 13, or it equals the record of 12 **THEN** the card reads "4 levels cleared · record: 12", "New record: 13 levels!" and "12 levels cleared · record: 12"
+- *Verifies:* `test_an_endless_run_saves_its_record_at_every_level_won`, `test_the_endless_result_line_says_the_record`
+
+#### Scenario: the menu's Endless line
+- **WHEN** Endless is locked **THEN** its button is dimmed, the line under it says to clear all 4 ranks, and a tap says how to open it; open, the line gives the record and a tap starts the run
+- **WHEN** the How to play card's Endless section is read in either language **THEN** it names level 30, where the generator stops making levels harder
+- *Verifies:* `test_the_menu_lines_say_how_to_open_endless_and_todays_daily`,
+  `test_how_to_play_says_endless_grows_harder_up_to_level_30`
 
 #### Scenario: winnable, harder and repeatable
 - **WHEN** endless levels 1, 2, 5, 10, 15, 20, 30, 40 and 60 are played with the best choices **THEN** each is won and the squad never falls below its floor
@@ -162,5 +170,6 @@ After the 100 levels and Endless there was nothing to come back for each day.
 #### Scenario: today's level
 - **WHEN** the daily level of a day is generated twice and the next day's once **THEN** the first two match and the third differs; every one of 14 days has a boss and is won by the best choices; made ahead it is the same
 - **WHEN** a day is lost, won with 2 stars, then with 1, and the next day won **THEN** the first day keeps 2 stars, and 2 days are won
+- **WHEN** today's level is not won yet, then won with 2 stars on the 6th day won **THEN** the line under the button reads "new today!", then "today 2/3 · 6 days"
 - *Verifies:* `test_the_daily_level_is_the_same_all_day_and_winnable`,
-  `test_the_daily_level_keeps_its_stars_and_counts_days_won`
+  `test_the_daily_level_keeps_its_stars_and_counts_days_won`, `test_the_menu_lines_say_how_to_open_endless_and_todays_daily`
