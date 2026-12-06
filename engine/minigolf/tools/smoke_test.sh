@@ -11,33 +11,12 @@
 #
 # Usage: engine/minigolf/tools/smoke_test.sh [--no-export]
 set -euo pipefail
-source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, smoke_finish
-PKG=com.jorgelillo.minigolf
-OUT="$ROOT/build/smoke-test/minigolf"
-APK="$ROOT/engine/minigolf/export/minigolf.apk"
-mkdir -p "$OUT"
-
-[ "${1:-}" = "--no-export" ] || "$ROOT/scripts/engine-export.sh" engine/minigolf >/dev/null
-# Godot's export restarts adb, which leaves the emulator offline for a few seconds.
-"$ADB" wait-for-device
-until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 1; done
-read -r width height < <("$ADB" shell wm size | sed -n 's/.*: \([0-9]*\)x\([0-9]*\)/\1 \2/p' | tail -1)
-px() { awk "BEGIN{print int($1*$2)}"; }
-# Taps a point given as fractions of the upright screen.
-at() { "$ADB" shell input tap "$(px "$1" "$width")" "$(px "$2" "$height")"; sleep "${3:-3}"; }
+source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, at, engine_smoke_start, smoke_finish
+engine_smoke_start minigolf com.jorgelillo.minigolf 14 "$@"   # the first launch is the first hole: its 3, 2, 1, go
 # A pull back of `fraction` of the screen's width, straight down from the middle: a putt up the screen.
 putt() {
-  "$ADB" shell input swipe "$((width / 2))" "$(px 0.62 "$height")" "$((width / 2))" \
-    "$(( $(px 0.62 "$height") + $(px "$1" "$width") ))" 700
+  "$ADB" shell input swipe "$((width / 2))" "$(py 0.62)" "$((width / 2))" "$(( $(py 0.62) + $(px "$1") ))" 700
 }
-
-"$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
-"$ADB" install -r "$APK" | tail -1
-"$ADB" shell settings put system accelerometer_rotation 0
-"$ADB" shell settings put system user_rotation 0
-"$ADB" logcat -c
-"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
-sleep 14              # the first launch is the first hole: its 3, 2, 1, go
 shot first_hole
 putt 0.213
 sleep 7
@@ -75,6 +54,5 @@ shot link_again
 link 10
 shot link_cold
 
-errors="$("$ADB" logcat -d | grep -cE "(E|W) godot +: (ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR)" || true)"
-[ "$errors" = 0 ] || "$ADB" logcat -d | grep -E "(E|W) godot +: " | head -20
-smoke_finish "$([ "$errors" = 0 ] && echo 1 || echo 0)" "Godot errors logged: $errors"
+engine_godot_errors
+smoke_finish "$([ "$GODOT_ERRORS" = 0 ] && echo 1 || echo 0)" "Godot errors logged: $GODOT_ERRORS"
