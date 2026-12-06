@@ -1,15 +1,8 @@
 package com.jorgelillo.tournaments.ui
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.testTag
-import com.jorgelillo.core.designsystem.LilloBigButton
-import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Match

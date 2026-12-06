@@ -47,6 +47,7 @@ lives in the PR. Add a line when a decision is taken; change it when it is rever
 | Smoke runs only the apps a PR touches (all when shared code changes) | Six emulators for a one-app change was most of the CI time | #74 |
 | Releases from a manual Release workflow (Gradle Play Publisher): upload to internal or production, promote, listing; production needs an approval | No Play Console visits after an app's first release, and nothing goes live without a click; keys stay in GitHub environments | #75 |
 | Spotless + ktlint (Android Studio style) + Compose rules, 120 columns | One formatter, checked in CI; 120 keeps Compose call chains readable | #53, #62 |
+| ktlint's `no-unused-imports` turned on in Spotless, and `.claude/` left out of its targets | Off by default in ktlint 1.x, so unused imports piled up unseen; the rule is deprecated upstream (it can drop a needed import), but that shows as a compile error. `.claude/worktrees/` holds agents' checkouts, which `spotlessApply` must not rewrite | 2026-12 |
 | Renovate for dependency PRs, grouped (Kotlin, AGP, AndroidX, GitHub Actions), on Mondays | Weekly, reviewable updates; the chained groups are reviewed together | #53 |
 | targetSdk raised as soon as the platform is stable, not when Play requires it (37 in 2026-11, required Aug 2027) | The behaviour changes land in one calm PR with the emulator at hand, not under a deadline; the local and CI emulators run that API |
 | Gradle Play Publisher, listing in its own `app/src/main/play` layout | Publish from the terminal; a Gradle plugin, no Ruby | #51 |
