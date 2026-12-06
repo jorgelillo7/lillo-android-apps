@@ -584,7 +584,7 @@ func _stat_chart(parent: Control, mine: Dictionary, rival: Dictionary, my_seat: 
 
 func _side(seat: String, colour: Color) -> Dictionary:
 	var face := "res://assets/avatars/%s.png" % seat
-	return {"name": P.manager_name(seat), "colour": colour, "face": load(face) if ResourceLoader.exists(face) else null}
+	return {"name": UI.shown(P.manager_name(seat), true), "colour": colour, "face": load(face) if ResourceLoader.exists(face) else null}
 
 
 func _took_text(option: String, got: String) -> String:
@@ -639,11 +639,11 @@ func _duo_second(b: String, a: String) -> void:
 	duo = [Cup.start(a, hash([seed_, 0])), Cup.start(b, hash([seed_, 1]))]
 	for run in duo:
 		run.round = 1
-	_offer(duo[0], "SOBRE DE %s" % P.manager_name(a).to_upper(), P.side_stats(duo[1]), b, _duo_pack_two, _home)
+	_offer(duo[0], "SOBRE DE %s" % P.manager_name(a), P.side_stats(duo[1]), b, _duo_pack_two, _home)
 
 
 func _duo_pack_two(_got: String) -> void:
-	_offer(duo[1], "SOBRE DE %s" % P.manager_name(duo[1].seat).to_upper(), P.side_stats(duo[0]),
+	_offer(duo[1], "SOBRE DE %s" % P.manager_name(duo[1].seat), P.side_stats(duo[0]),
 		duo[0].seat, func(_g: String) -> void: _duo_match(), _home)
 
 
@@ -692,9 +692,9 @@ func _curtain(aim: Vector2) -> void:
 		face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		column.add_child(face)
 	column.add_child(UI.label("PÁSALE EL MÓVIL A", true, UI.TITLE_M, Color.WHITE))
-	column.add_child(UI.label(keeper.to_upper(), true, UI.TITLE_L, Palette.GOLD))
+	column.add_child(UI.label(keeper, true, UI.TITLE_L, Palette.GOLD))
 	column.add_child(UI.label("%s ya ha apuntado. ¡Que no mire!" % P.manager_name(_seat_of(_shooter)), false, UI.TEXT, Palette.MUTED))
-	column.add_child(UI.button("SOY %s: A PARAR" % keeper.to_upper(), Palette.BRAND, func() -> void:
+	column.add_child(UI.button("SOY %s: A PARAR" % keeper, Palette.BRAND, func() -> void:
 		cover.queue_free()
 		_duo_keep(), UI.BUTTON_MAIN, 96))
 
@@ -1123,7 +1123,7 @@ func _result(end: Dictionary) -> void:
 	column.get_parent().name = "Result"
 	match end.kind:
 		"duo":
-			column.add_child(UI.label("¡GANA %s!" % P.manager_name(end.winner).to_upper(), true, UI.TITLE_L, Palette.GOLD))
+			column.add_child(UI.label("¡GANA %s!" % P.manager_name(end.winner), true, UI.TITLE_L, Palette.GOLD))
 			column.add_child(UI.label(end.score, true, UI.TITLE_M, Color.WHITE))
 			column.add_child(UI.label(end.line, false, UI.TEXT, Palette.REPORTER))
 			column.add_child(UI.button("REVANCHA", Palette.BRAND, _duo_match, UI.BUTTON_MAIN, 88))
@@ -1237,7 +1237,7 @@ func _card_face(c: Dictionary, level: int, width: float, tag := "") -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	col.add_child(UI.label(c.name, true, UI.fit_size(c.name, 20, width - 24), Color.WHITE, true, false))
+	col.add_child(UI.label(c.name, true, UI.fit_size(c.name, 20, width - 24), Color.WHITE))
 	var stats := "POT %d · PUN %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)]
 	if c.role == Cards.KEEPER:
 		stats = "ALC %d · REF %d" % [Cards.stat(c, "alc", level), Cards.stat(c, "ref", level)]
@@ -1279,7 +1279,7 @@ func _hand_card(c: Dictionary, level: int) -> Control:
 	if art:
 		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(art)
-	var name := UI.label(c.name, true, UI.fit_size(c.name, 19, 114), Color.WHITE, true, false)
+	var name := UI.label(c.name, true, UI.fit_size(c.name, 19, 114), Color.WHITE)
 	name.custom_minimum_size = Vector2(114, 0)
 	col.add_child(name)
 	col.add_child(UI.label("%d · %d" % [Cards.stat(c, "pot", level), Cards.stat(c, "pun", level)], true, 22, Palette.GOLD, false))

@@ -26,7 +26,7 @@ kick() {
 shot home
 at 0.50 0.761 4       # TORNEO
 shot who
-at 0.30 0.350 4       # rubenTodoONada
+at 0.30 0.350 4       # RubenTodoONada
 shot bracket
 at 0.50 0.606 5       # ABRIR EL SOBRE (Lloriquín's tip above may take one line or two)
 shot pack

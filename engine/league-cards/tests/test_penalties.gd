@@ -5,6 +5,7 @@ const Shootout := preload("res://game/shootout.gd")
 const Cards := preload("res://game/pen_cards.gd")
 const P := preload("res://game/pen_progress.gd")
 const Cup := preload("res://game/cup.gd")
+const Catalog := preload("res://game/catalog.gd")
 
 
 func _side(id: String, n := 5) -> Array:
@@ -280,7 +281,7 @@ func test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind() -> void:
 			s.goals = [1, 0] if behind else [0, 0]
 			if s.kick(0, 0, Vector2(0.7, 0.65), Shootout.RIGHT).result == "save":
 				saves[behind] += 1
-	assert_gt(saves[1], saves[0] + 50, "behind, Nostrajavi flies")
+	assert_gt(saves[1], saves[0] + 50, "behind, NostraJavi flies")
 
 
 func test_the_adivino_names_the_right_side_or_nothing() -> void:
@@ -340,3 +341,33 @@ func test_the_2x_manager_carries_over_and_nothing_else_does() -> void:
 		"a seat picked in 3.0 wins")
 	assert_eq(Cup.restore_save("{not json", JSON.stringify({"identity": "nobody"})).seat, "", "unreadable: a fresh start")
 	assert_null(Cup.restore_save(JSON.stringify({"run": {"seed": 3}}), "").run, "half a run is no run")
+
+
+func test_every_name_follows_its_style() -> void:
+	var managers := {}
+	for m in Catalog.MANAGERS:
+		managers[m.id] = m.name
+		assert_true(_pascal(m.name), "a manager is one PascalCase word: " + m.name)
+	assert_eq(P.manager_name(Catalog.GUEST), "El Invitado")
+	for c in Cards.CARDS:
+		if managers.has(c.id):
+			assert_eq(c.name, managers[c.id], "a legend carries its manager's name")
+			continue
+		var words: PackedStringArray = c.name.split(" ")
+		for i in words.size():
+			var small: bool = i > 0 and words[i] in ["de", "del", "la", "el", "y"]
+			var first := words[i].substr(0, 1)
+			assert_eq(first, first.to_lower() if small else first.to_upper(), "Spanish title case: " + c.name)
+
+
+func test_a_saved_run_holds_ids_never_names() -> void:
+	var run := Cup.start("lucen", 7)
+	Cup.take(run, Cup.offer(run)[0])
+	var saved := JSON.stringify(run)
+	for m in Catalog.MANAGERS:
+		assert_false(saved.contains(m.name), "a save keeps ids, so a renamed manager still loads")
+
+
+func _pascal(name: String) -> bool:
+	var re := RegEx.create_from_string("^([A-Z][a-z]*)+$")
+	return re.search(name) != null

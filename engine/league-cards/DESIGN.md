@@ -34,11 +34,11 @@ Each seat plays in its colour; the dark tone fills the buttons behind white text
   |---|---|---|
   | ManuPodcast | salmon `f39679` | `57362c` |
   | LlorosFabio | pink `e86f9c` | `a24e6d` |
-  | excelLucen | green `4cc38a` | `1d4a34` |
-  | pabloChanchus | teal `2ec4b6` | `114742` |
-  | rubenTodoONada | gold `e5b33e` | `453613` |
-  | Nostrajavi | blue `53bdeb` | `204859` |
-  | lillogafe | light green `7ad06b` | `294724` |
+  | ExcelLucen | green `4cc38a` | `1d4a34` |
+  | PabloChanchus | teal `2ec4b6` | `114742` |
+  | RubenTodoONada | gold `e5b33e` | `453613` |
+  | NostraJavi | blue `53bdeb` | `204859` |
+  | LilloGafe | light green `7ad06b` | `294724` |
   | El Invitado | white `f2f2f2` | `5c5c5c` |
 
 - On the penalty spot the shooter wears the home kit, except ManuPodcast, whose salmon reads as
@@ -86,8 +86,15 @@ about 1.5 px a unit:
 | Text | Fredoka | 24 |
 | Secondary text, the smallest reading text | Fredoka | 21 |
 | Buttons | Fredoka 20, the main ones Luckiest Guy 30 |
-| Card faces (pack, team, hand) | Fredoka 15-17, names Luckiest Guy 14-20 |
+| Card faces (pack, team, hand) | Fredoka 15-17, names Luckiest Guy 12-20, shrunk to fit (`UI.fit_size`) |
 
 Card faces are the one deliberate exception to the 21-unit floor: a card is a picture read at a
 glance, and five must fit across an upright phone. Look at them at full size (1080x1920) before an
 upload, as OPERATIONS says.
+
+**Names.** Managers are one PascalCase word (ManuPodcast, ExcelLucen, RubenTodoONada); the guest
+is El Invitado; other cards are in Spanish title case (El Muro, El del Filial). How a name is drawn
+follows the face, through `UI.shown`: Luckiest Guy writes it in capitals (card faces, scoreboard,
+ribbons, the end card, the player's own bracket match, big buttons, the pack's stat chart) and
+Fredoka keeps the stored form (sentences, tips, the home's status line, the other bracket matches,
+small buttons such as the manager picker).

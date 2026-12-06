@@ -7,7 +7,7 @@ const WHY := {
 	"todo_o_nada": "Todo o nada… y fue nada: a las nubes",
 	"gafe_bien": "¡El portero tropieza solo! Cosas del gafe",
 	"gafe_mal": "Resbala en el punto de penalti. Gafe de manual",
-	"reglamento": "excelLucen saca el reglamento: se repite",
+	"reglamento": "ExcelLucen saca el reglamento: se repite",
 }
 
 const RARITY_NAME := {"comun": "CANTERA", "plata": "PLATA", "oro": "ORO", "leyenda": "LEYENDA"}
@@ -42,11 +42,11 @@ const PICK_HELP := "Elige quién tira"
 const HABIT_TIP := {
 	"manu": "ManuPodcast se queda mucho en el centro: está escuchando un audio de 9:47",
 	"fabio": "LlorosFabio se tira casi siempre a la derecha, y chuta a la izquierda",
-	"lucen": "excelLucen nunca se queda quieto: se tira a un lado sí o sí",
-	"pablo": "pabloChanchus chuta casi siempre a la derecha. Al límite de lo legal",
-	"ruben": "rubenTodoONada se tira siempre, y a veces la pica por el centro",
-	"javi": "Nostrajavi lo ve clarísimo: se tira a la izquierda. Casi siempre",
-	"gafe": "lillogafe: ni él sabe adónde va. Que no te mire",
+	"lucen": "ExcelLucen nunca se queda quieto: se tira a un lado sí o sí",
+	"pablo": "PabloChanchus chuta casi siempre a la derecha. Al límite de lo legal",
+	"ruben": "RubenTodoONada se tira siempre, y a veces la pica por el centro",
+	"javi": "NostraJavi lo ve clarísimo: se tira a la izquierda. Casi siempre",
+	"gafe": "LilloGafe: ni él sabe adónde va. Que no te mire",
 	"guest": "El Invitado va donde puede",
 }
 

@@ -47,11 +47,11 @@ AVATAR_STYLE = (
 MANAGERS = {
     "manu": "ManuPodcast, a podcaster: big headphones round his neck, a studio microphone in front of him, mid-sentence with a raised finger, a farmer's straw hat (he farms stars).",
     "fabio": "LlorosFabio, a man who always ends up crying: comic big tears welling up but a hopeful smile, holding binoculars (he hunts the leader's stars), a red scarf.",
-    "lucen": "excelLucen, a spreadsheet wizard: rectangular glasses, a sly calculating smile, a pencil behind his ear. Beside his face he holds up exactly one small laptop, turned towards the viewer so its open screen faces us, glowing bright white with a colourful spreadsheet (yellow and blue cells, a red bar chart). No other laptop or screen anywhere.",
-    "pablo": "pabloChanchus, a laid-back wheeler-dealer: sunglasses on his forehead, a little pink piggy-bank badge on his jacket, a patient knowing grin.",
-    "ruben": "rubenTodoONada, an all-or-nothing gambler: sweating, gritted grin, a stopwatch in his hand at the last second, a poker chip behind his ear.",
-    "javi": "Nostrajavi, a fortune teller: a purple robe with stars, a glowing crystal ball in his hands, mysterious raised eyebrow, a tiny pointed hat.",
-    "gafe": "lillogafe, a jinx: a little rain cloud with a lightning bolt over his head, a black cat on his shoulder, holding a small paper lantern, awkward smile.",
+    "lucen": "ExcelLucen, a spreadsheet wizard: rectangular glasses, a sly calculating smile, a pencil behind his ear. Beside his face he holds up exactly one small laptop, turned towards the viewer so its open screen faces us, glowing bright white with a colourful spreadsheet (yellow and blue cells, a red bar chart). No other laptop or screen anywhere.",
+    "pablo": "PabloChanchus, a laid-back wheeler-dealer: sunglasses on his forehead, a little pink piggy-bank badge on his jacket, a patient knowing grin.",
+    "ruben": "RubenTodoONada, an all-or-nothing gambler: sweating, gritted grin, a stopwatch in his hand at the last second, a poker chip behind his ear.",
+    "javi": "NostraJavi, a fortune teller: a purple robe with stars, a glowing crystal ball in his hands, mysterious raised eyebrow, a tiny pointed hat.",
+    "gafe": "LilloGafe, a jinx: a little rain cloud with a lightning bolt over his head, a black cat on his shoulder, holding a small paper lantern, awkward smile.",
     "guest": "El Invitado, the guest who sits on the sofa: comfy hoodie, a bowl of popcorn, a cushion under his arm, curious friendly face.",
     "reporter": "the league's reporter: a press badge on a lanyard, a big microphone held up, a notebook and pen behind his ear, an excited scoop face.",
 }

@@ -24,18 +24,32 @@ const BUTTON := 20
 const BUTTON_MAIN := 30
 
 
-## The largest title size, up to `largest`, at which `text` fits on one line `width` wide (never
-## under 12), so a card's name shrinks instead of breaking mid-word.
+## The largest title size, up to `largest` and never under 12, at which every word of `text` fits
+## `width`, so a card's name wraps between words and shrinks instead of breaking mid-word.
 static func fit_size(text: String, largest: int, width: float) -> int:
 	var size := largest
-	while size > 12 and TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8 > width:
+	while size > 12 and widest_word(text, size) > width:
 		size -= 1
 	return size
 
 
+## The width the widest word of `text` takes in the title face at `size`, margin included.
+static func widest_word(text: String, size: int) -> float:
+	var widest := 0.0
+	for word in shown(text, true).split(" "):
+		widest = maxf(widest, TITLE_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8)
+	return widest
+
+
+## Text as drawn: the title face writes in capitals, so a name reads the same on every card,
+## scoreboard and heading; the body face keeps the stored form (ManuPodcast) in sentences and lists.
+static func shown(text: String, title: bool) -> String:
+	return text.to_upper() if title else text
+
+
 static func label(text: String, title: bool, size: int, colour: Color, outline := true, wrap := true) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = shown(text, title)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
 	l.add_theme_font_override("font", TITLE_FONT if title else BODY_BOLD)
@@ -94,7 +108,7 @@ static func avatar(id: String, size: float) -> Control:
 
 static func button(text: String, fill: Color, action: Callable, size := BUTTON, height := 72.0, enabled := true) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = shown(text, size >= BUTTON_MAIN)
 	# Big buttons speak in the title face; small ones in Fredoka at a readable weight.
 	b.add_theme_font_override("font", TITLE_FONT if size >= BUTTON_MAIN else BODY_BOLD)
 	b.add_theme_font_size_override("font_size", size)

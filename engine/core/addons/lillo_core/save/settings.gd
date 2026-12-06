@@ -4,9 +4,13 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 const SECTION := "player"
+## When set, reads and writes meant for PATH go to this file instead: tests use it to stay off the
+## real settings.
+static var redirect := ""
 
 
 static func read(key: String, fallback: Variant, path := PATH) -> Variant:
+	path = _target(path)
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return fallback
@@ -18,6 +22,7 @@ static func read(key: String, fallback: Variant, path := PATH) -> Variant:
 ## parsed is renamed to `<path>.unreadable.<n>` first, and left alone (the key unsaved) when that
 ## rename fails: it holds every game's progress.
 static func write(key: String, value: Variant, path := PATH) -> void:
+	path = _target(path)
 	var file := ConfigFile.new()
 	var loaded := file.load(path)
 	if loaded != OK and loaded != ERR_FILE_NOT_FOUND:
@@ -50,3 +55,7 @@ static func unreadable(path := PATH) -> PackedStringArray:
 static func set_aside(path: String) -> Error:
 	var n := unreadable(path).size() + 1
 	return DirAccess.rename_absolute(path, "%s.unreadable.%d" % [path, n])
+
+
+static func _target(path: String) -> String:
+	return redirect if path == PATH and redirect != "" else path

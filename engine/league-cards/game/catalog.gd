@@ -6,10 +6,10 @@ const GUEST := "guest"
 const MANAGERS := [
 	{"id": "manu", "name": "ManuPodcast"},
 	{"id": "fabio", "name": "LlorosFabio"},
-	{"id": "lucen", "name": "excelLucen"},
-	{"id": "pablo", "name": "pabloChanchus"},
-	{"id": "ruben", "name": "rubenTodoONada"},
-	{"id": "javi", "name": "Nostrajavi"},
-	{"id": "gafe", "name": "lillogafe"},
+	{"id": "lucen", "name": "ExcelLucen"},
+	{"id": "pablo", "name": "PabloChanchus"},
+	{"id": "ruben", "name": "RubenTodoONada"},
+	{"id": "javi", "name": "NostraJavi"},
+	{"id": "gafe", "name": "LilloGafe"},
 ]
 const GUEST_INFO := {"id": GUEST, "name": "El Invitado"}

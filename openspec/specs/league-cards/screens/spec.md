@@ -42,10 +42,14 @@ had marked on it.
 - **WHEN** the phone turns on the home **THEN** it is laid out sideways at once
 - **WHEN** the phone turns on the pack with a card marked **THEN** the pack is laid out again with that card still marked
 - **WHEN** the phone turns on the end of a shootout **THEN** the score stays right: upright the scoreboard keeps the final score, sideways the card carries it and the scoreboard hides under it
-- **WHEN** a card's name is longer than its face **THEN** it shrinks to fit on one line, never breaking mid-word
+- **WHEN** a card's name is longer than its face **THEN** it wraps between words and shrinks until each word fits, never breaking mid-word
+- **WHEN** a manager's name is drawn **THEN** the title face (card faces, scoreboard, headings, the end card, big buttons) shows it in capitals and the body face (sentences, lists, small buttons) as stored
+- **WHEN** the sound switch is flipped outside the demo **THEN** it is saved for the next launch
 - *Verifies:* `test_a_turn_of_the_phone_lays_the_screen_out_again`,
   `test_the_end_screen_keeps_the_final_score_and_follows_a_turn`,
-  `test_card_names_shrink_to_fit_instead_of_breaking`
+  `test_card_names_shrink_to_fit_instead_of_breaking`,
+  `test_a_name_shows_in_capitals_in_the_title_face_and_as_stored_in_sentences`,
+  `test_the_scoreboard_shows_names_in_capitals`, `test_the_sound_switch_is_kept_between_launches`
 
 ### Requirement: The home and the shootout say what will happen
 

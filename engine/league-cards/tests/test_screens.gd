@@ -4,6 +4,7 @@ extends GutTest
 const Penalties := preload("res://penalties.tscn")
 const Cup := preload("res://game/cup.gd")
 const UI := preload("res://view/ui.gd")
+const Cards := preload("res://game/pen_cards.gd")
 const UPRIGHT := Vector2(720, 1280)
 const SIDEWAYS := Vector2(1280, 720)
 
@@ -12,6 +13,8 @@ var quit := false
 
 
 func before_each() -> void:
+	LilloSettings.redirect = "user://test-screens-settings.cfg"
+	DirAccess.remove_absolute(LilloSettings.redirect)
 	quit = false
 	game = Penalties.instantiate()
 	# demo: nothing is saved over the Mac's own game.
@@ -26,6 +29,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
+	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.redirect = ""
 
 
 func _turn(size: Vector2) -> void:
@@ -145,10 +150,10 @@ func test_a_turn_of_the_phone_lays_the_screen_out_again() -> void:
 func test_a_manager_changed_during_a_tournament_plays_from_the_next_one() -> void:
 	game._cup_begin()
 	game.p.seat = "javi"
-	assert_string_starts_with(game._status(), "Juegas con rubenTodoONada", "the run keeps its manager")
-	assert_string_contains(game._status(), "Desde el próximo torneo, Nostrajavi")
+	assert_string_starts_with(game._status(), "Juegas con RubenTodoONada", "the run keeps its manager")
+	assert_string_contains(game._status(), "Desde el próximo torneo, NostraJavi")
 	game.p.run = null
-	assert_eq(game._status(), "Juegas con Nostrajavi")
+	assert_eq(game._status(), "Juegas con NostraJavi")
 
 
 func test_two_players_are_told_a_trick_only_works_against_the_ai() -> void:
@@ -158,6 +163,16 @@ func test_two_players_are_told_a_trick_only_works_against_the_ai() -> void:
 	assert_gt(at, -1, "ManuPodcast's audio is in his own hand")
 	game._choose(at)
 	assert_string_contains(game._help.text, "solo funciona contra la máquina")
+
+
+func test_the_sound_switch_is_kept_between_launches() -> void:
+	game.demo = false
+	game._toggle_sound()
+	assert_false(game.audio.sound_on)
+	assert_false(LilloSettings.read("sound", true), "saved, in the test's own settings file")
+	game._toggle_sound()
+	assert_true(LilloSettings.read("sound", false))
+	game.demo = true
 
 
 func test_the_home_has_a_sound_switch_and_an_about_card() -> void:
@@ -264,25 +279,59 @@ func test_the_end_screen_keeps_the_final_score_and_follows_a_turn() -> void:
 		game.s.kicks.append({"side": 0, "result": "goal" if i < 1 else "miss"})
 		game.s.kicks.append({"side": 1, "result": "goal"})
 	game.s.goals = [1, 4]
+	var rival: String = game.P.manager_name(game._seat_of(1)).to_upper()
 	game._next()
 	assert_eq(game.screen, "result")
+	var card := func() -> String:
+		var words := []
+		for l in game.hud.get_node("Result").find_children("*", "Label", true, false):
+			words.append(l.text)
+		return " ".join(words)
+	assert_string_contains(card.call(), "1 - 4 " + rival, "the card names the rival")
 	var board := func() -> String:
 		var words := []
 		for l in game._top.find_children("*", "Label", true, false):
 			if not l.is_queued_for_deletion() and not l.get_parent().is_queued_for_deletion():
 				words.append(l.text)
 		return " ".join(words)
-	assert_string_contains(board.call(), "rubenTodoONada  1", "the scoreboard keeps the final score")
+	assert_string_contains(board.call(), "RUBENTODOONADA  1", "the scoreboard keeps the final score")
 	assert_true(game._top.visible)
 	_turn(SIDEWAYS)
 	assert_eq(game.screen, "result")
+	assert_string_contains(card.call(), "1 - 4 " + rival, "a turn keeps the rival's name")
 	assert_false(game._top.visible, "sideways the card carries the score and hides the scoreboard")
 	_turn(UPRIGHT)
 	assert_true(game._top.visible)
 	assert_string_contains(board.call(), "  4", "and after the turns it still shows it")
+	assert_string_contains(card.call(), "1 - 4 " + rival)
 
 
 func test_card_names_shrink_to_fit_instead_of_breaking() -> void:
-	for name in ["rubenTodoONada", "ManuPodcast", "El Suplente"]:
-		var size := UI.fit_size(name, 19, 114)
-		assert_lte(UI.TITLE_FONT.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8, 114.0, name)
+	for c in Cards.CARDS:
+		var size := UI.fit_size(c.name, 19, 114)
+		assert_lte(UI.widest_word(c.name, size), 114.0, c.name)
+
+
+## Every place a name is drawn, by face: the title face in capitals, the body face as stored.
+func test_a_name_shows_in_capitals_in_the_title_face_and_as_stored_in_sentences() -> void:
+	var made: Array[Control] = [UI.label("ExcelLucen", true, 20, Color.WHITE),
+		UI.label("Juegas con ExcelLucen", false, 20, Color.WHITE),
+		UI.button("ExcelLucen", Color.WHITE, func() -> void: pass, UI.BUTTON_MAIN),
+		UI.button("ExcelLucen", Color.WHITE, func() -> void: pass)]
+	assert_eq(made[0].text, "EXCELLUCEN", "cards, scoreboard, headings")
+	assert_eq(made[1].text, "Juegas con ExcelLucen", "sentences")
+	assert_eq(made[2].text, "EXCELLUCEN", "big buttons")
+	assert_eq(made[3].text, "ExcelLucen", "small buttons")
+	for c in made:
+		c.free()
+
+
+func test_the_scoreboard_shows_names_in_capitals() -> void:
+	game._cup_begin()
+	game._cup_match()
+	var rival: String = game.P.manager_name(game.s.rival)
+	var top := []
+	for l in game._top.find_children("*", "Label", true, false):
+		top.append(l.text)
+	assert_has(top, "%s  0" % rival.to_upper(), "the scoreboard")
+	assert_has(top, "RUBENTODOONADA  0")

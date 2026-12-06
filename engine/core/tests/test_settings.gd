@@ -70,3 +70,13 @@ func test_a_failed_save_never_touches_the_saved_file() -> void:
 	DirAccess.make_dir_absolute(PATH + ".tmp")
 	LilloSettings.write("night", true, PATH)
 	assert_eq(FileAccess.get_file_as_string(PATH), before)
+
+
+func test_a_redirect_keeps_the_real_settings_untouched() -> void:
+	var real := FileAccess.get_file_as_string(LilloSettings.PATH)
+	LilloSettings.redirect = PATH
+	LilloSettings.write("sound", false)
+	assert_false(LilloSettings.read("sound", true), "the default path reads the redirect")
+	LilloSettings.redirect = ""
+	assert_eq(FileAccess.get_file_as_string(LilloSettings.PATH), real, "the real file is never written")
+	assert_false(LilloSettings.read("sound", true, PATH))
