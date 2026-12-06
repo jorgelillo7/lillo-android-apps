@@ -48,6 +48,18 @@ private data class GameInProgress(
     val scored: Boolean = false
 )
 
+/** What [GameViewModel.importPack] made of a shared text. */
+sealed interface PackImport {
+    /** The pack is among the group's own: just added, or already saved with the same name and words. */
+    data class Saved(val pack: WordPack) : PackImport
+
+    /** The text carries no pack the app can read. */
+    data object NotAPack : PackImport
+
+    /** The group already keeps [GameViewModel.MAX_CUSTOM_PACKS] packs; nothing was saved. */
+    data object Full : PackImport
+}
+
 /**
  * Saved setup (players, settings, custom packs) plus the game in progress. The game is kept in
  * [savedState], so it comes back when Android stops the app in the background mid-round (a call,
@@ -199,15 +211,15 @@ class GameViewModel(
     }
 
     /**
-     * A pack shared from another phone (link, chat message or code); null if the text has none, or the
-     * group already keeps [MAX_CUSTOM_PACKS]. A pack already saved with the same name and words is not
-     * saved again: the saved one is returned.
+     * A pack shared from another phone (link, chat message or code): [PackImport.NotAPack] if the text
+     * has none, [PackImport.Full] if the group already keeps [MAX_CUSTOM_PACKS]. A pack already saved
+     * with the same name and words is not saved again: the saved one is returned.
      */
-    fun importPack(text: String): WordPack? {
-        val pack = PackShare.fromText(text) ?: return null
+    fun importPack(text: String): PackImport {
+        val pack = PackShare.fromText(text) ?: return PackImport.NotAPack
         val own = saved.value?.customPacks.orEmpty()
-        own.firstOrNull { it.sameAs(pack) }?.let { return it }
-        if (own.size >= MAX_CUSTOM_PACKS) return null
+        own.firstOrNull { it.sameAs(pack) }?.let { return PackImport.Saved(it) }
+        if (own.size >= MAX_CUSTOM_PACKS) return PackImport.Full
         update { s ->
             if (s.customPacks.size >= MAX_CUSTOM_PACKS || s.customPacks.any { it.sameAs(pack) }) {
                 s
@@ -215,7 +227,7 @@ class GameViewModel(
                 s.copy(customPacks = s.customPacks + pack.copy(custom = true))
             }
         }
-        return pack
+        return PackImport.Saved(pack)
     }
 
     private fun WordPack.sameAs(other: WordPack) = name == other.name && entries == other.entries
