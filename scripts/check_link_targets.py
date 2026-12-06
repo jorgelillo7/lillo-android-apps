@@ -22,7 +22,10 @@ PATH_ATTRIBUTES = ("path", "pathPrefix", "pathPattern", "pathAdvancedPattern", "
 
 
 def aapt2() -> str:
-    tools = Path(os.environ.get("ANDROID_HOME", Path.home() / "Library/Android/sdk")) / "build-tools"
+    sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if not sdk:
+        sys.exit("check_link_targets: ANDROID_HOME is not set (source scripts/env.sh)")
+    tools = Path(sdk) / "build-tools"
     found = sorted(tools.glob("*/aapt2"), key=lambda p: [int(n) for n in re.findall(r"\d+", p.parent.name)])
     if not found:
         sys.exit(f"check_link_targets: no aapt2 under {tools} (source scripts/env.sh)")

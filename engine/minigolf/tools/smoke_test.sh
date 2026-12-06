@@ -59,6 +59,11 @@ shot link_again
 "$ADB" shell am force-stop "$PKG"
 link 10 cold
 shot link_cold
+# The launcher icon after a link: the same game comes back, never a second copy.
+"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
+sleep 3
+engine_game_on_top "launcher after a link"
+shot launcher_after_link
 
 engine_godot_errors
 smoke_finish "$([ "$GODOT_ERRORS" = 0 ] && echo 1 || echo 0)" "Godot errors logged: $GODOT_ERRORS"
