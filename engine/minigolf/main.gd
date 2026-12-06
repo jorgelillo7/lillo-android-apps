@@ -26,6 +26,12 @@ var world: MinigolfWorld
 var camera: MinigolfCameraRig
 var ball_view: MinigolfBallView
 var ui: MinigolfUi
+## The Android back button: from a course's map to the courses, from a hole of a course to its
+## map, from any other screen to the menu; on the menu it quits.
+var back := LilloBack.new() \
+	.when(func() -> bool: return ui.current == "map", func() -> void: _show_courses(ui.stroll_map)) \
+	.when(func() -> bool: return ui.current == "hud" and mode == "course", func() -> void: _show_map(course)) \
+	.when(func() -> bool: return ui.current != "menu", _show_menu)
 var sim: MinigolfSim
 var hole: MinigolfHole
 var ghost: MinigolfGhost
@@ -57,9 +63,9 @@ var _prev_ball := Vector3.ZERO
 var _frames := 0
 var _frame_time := 0.0
 var _after_profile := ""
-var today := MinigolfDaily.today()
+var today := LilloDaily.today()
 ## Today's twist (MinigolfTwist), or the one `--twist=<name>` asks for.
-var twist := MinigolfTwist.of_day(MinigolfDaily.today())
+var twist := MinigolfTwist.of_day(LilloDaily.today())
 ## The twist the hole being played is on: today's in the round, none elsewhere.
 var playing_twist := MinigolfTwist.NONE
 ## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
@@ -81,15 +87,14 @@ func _ready() -> void:
 	if LilloCapture.rehost(self):
 		return
 	var args := OS.get_cmdline_user_args()
-	for arg in args:
-		if arg.begins_with("--lang="):
-			texts = MinigolfTexts.for_language(arg.trim_prefix("--lang="))
-		elif arg.begins_with("--look="):
-			look = arg.trim_prefix("--look=")
-			colours = MinigolfPalette.named(look)
-		elif arg.begins_with("--twist="):
-			MinigolfTwist.forced = MinigolfTwist.named(arg.trim_prefix("--twist="))
-			twist = MinigolfTwist.of_day(today)
+	if LilloArgs.has("--lang", args):
+		texts = MinigolfTexts.for_language(LilloArgs.value("--lang", "", args))
+	if LilloArgs.has("--look", args):
+		look = LilloArgs.value("--look", "", args)
+		colours = MinigolfPalette.named(look)
+	if LilloArgs.has("--twist", args):
+		MinigolfTwist.forced = MinigolfTwist.named(LilloArgs.value("--twist", "", args))
+		twist = MinigolfTwist.of_day(today)
 	autoplay = args.has("--autoplay") or args.has("--race-check")
 	MinigolfProgress.tidy(today)
 	audio = LilloAudio.new(_sounds())
@@ -155,7 +160,7 @@ func _release_links() -> void:
 ## Moves `today` and its twist to the clock's day, unless `holding` (MinigolfDaily.current). True
 ## when the day changed.
 func _roll_day(holding := false) -> bool:
-	var now := MinigolfDaily.current(today, MinigolfDaily.today(), holding)
+	var now := MinigolfDaily.current(today, LilloDaily.today(), holding)
 	if now == today:
 		return false
 	today = now
@@ -265,10 +270,7 @@ func _start_from(args: PackedStringArray) -> void:
 
 
 func _sounds() -> Dictionary:
-	var effects := {}
-	for name in ["click", "putt", "rail", "bumper", "tick", "count", "go", "cup", "lip", "splash", "land", "medal", "fanfare"]:
-		effects[name] = load("res://assets/sounds/%s.wav" % name)
-	return effects
+	return LilloAudio.load_effects(["click", "putt", "rail", "bumper", "tick", "count", "go", "cup", "lip", "splash", "land", "medal", "fanfare"])
 
 
 func _music(name: String) -> void:
@@ -962,10 +964,7 @@ func _place_ball(args: PackedStringArray) -> void:
 
 
 func _show_static_aim(angle: float, power: float) -> void:
-	var pull := MinigolfCameraRig.AIM_PULL
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--aim-pull="):
-			pull = float(arg.trim_prefix("--aim-pull="))
+	var pull := float(LilloArgs.value("--aim-pull", str(MinigolfCameraRig.AIM_PULL)))
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
 		camera.hold_pull(pull)
 		ball_view.show_aim(hole, sim.position, angle, power, true))
@@ -976,15 +975,7 @@ func _notification(what: int) -> void:
 		if _roll_day(_holding_day()) and ui.current == "menu":
 			_show_menu()
 		_check_link()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if ui.current == "menu":
-			get_tree().quit()
-		elif ui.current == "map":
-			_show_courses(ui.stroll_map)
-		elif ui.current == "hud" and mode == "course":
-			_show_map(course)
-		else:
-			_show_menu()
+	back.handle(what)
 
 
 # --- The stress run -----------------------------------------------------------------------

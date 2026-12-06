@@ -4,8 +4,8 @@ extends RefCounted
 
 const Palette := preload("res://game/palette.gd")
 
-const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
-const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+const TITLE_FONT := LilloTheme.TITLE_FONT
+const BODY_FONT := LilloTheme.BODY_FONT
 ## The panels behind every menu: a deep navy the glossy panel skin is tinted with.
 const PANEL := Color("211c3a")
 ## Fredoka is a variable font that loads Light by default; buttons and numbers read better heavier.

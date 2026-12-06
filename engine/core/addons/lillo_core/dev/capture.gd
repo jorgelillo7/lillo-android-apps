@@ -37,20 +37,16 @@ static func rehost(main: Node) -> bool:
 
 
 static func _shot_size() -> Vector2i:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--shot-size="):
-			var parts := arg.trim_prefix("--shot-size=").split("x")
-			return Vector2i(int(parts[0]), int(parts[1]))
-	return Vector2i.ZERO
+	if not LilloArgs.has("--shot-size"):
+		return Vector2i.ZERO
+	var parts := LilloArgs.value("--shot-size").split("x")
+	return Vector2i(int(parts[0]), int(parts[1]))
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--shot="):
-			path = arg.trim_prefix("--shot=")
-		elif arg.begins_with("--after="):
-			after = float(arg.trim_prefix("--after="))
+	path = LilloArgs.value("--shot", path)
+	after = float(LilloArgs.value("--after", str(after)))
 	set_process(path != "")
 
 

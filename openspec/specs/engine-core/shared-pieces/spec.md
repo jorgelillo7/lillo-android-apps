@@ -4,9 +4,9 @@ What the shared Godot addon guarantees to every engine game beyond the maths: sa
 settings, the back button, sound switches, the level map, colour checks for colour blindness, crowd
 formations and the About card.
 
-- **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
+- **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`, `dev/`, `render/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+  `test_colours`, `test_theme`, `test_texts`, `test_args`, `test_sky`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -17,7 +17,8 @@ that cannot be read SHALL be set aside under a numbered name before the next wri
 overwritten (when it cannot be set aside, the write SHALL leave it as it is); a write whose new
 contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
-same effect SHALL not repeat inside its minimum gap.
+same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
+its sounds folder in one call.
 
 #### Scenario: settings and audio
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
@@ -25,11 +26,13 @@ same effect SHALL not repeat inside its minimum gap.
 - **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
+- **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
 - *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
   `test_a_failed_save_never_touches_the_saved_file`,
-  `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`
+  `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`,
+  `test_effects_load_by_name_from_a_folder`
 
 ### Requirement: Back steps back one screen, then leaves
 
@@ -43,6 +46,41 @@ left alone.
 - **WHEN** another notification arrives **THEN** nothing runs
 - *Verifies:* `test_back_runs_the_first_step_that_applies`, `test_back_on_the_first_screen_leaves_the_game`,
   `test_other_notifications_are_ignored`
+
+### Requirement: Every game draws with the same two typefaces
+
+`LilloTheme` SHALL hold the title face and the body face every game uses, two different fonts with
+glyphs, so a change of typeface stays inside the core.
+
+#### Scenario: typefaces
+- **WHEN** a game asks the theme for its title and body fonts **THEN** they are two different fonts, and the title face draws text
+- *Verifies:* `test_the_title_and_body_faces_are_two_different_fonts`
+
+### Requirement: Settings and About words are written once
+
+`LilloTexts` SHALL give every game the words of its Settings and About screens (Settings, About,
+Close, Version, the privacy link, How to play and the state of each switch) in Spanish and English,
+the same keys in both, English for any other language, as a copy the game can extend.
+
+#### Scenario: shared words
+- **WHEN** the shared words are asked in both languages **THEN** both carry the same keys and the same placeholders
+- **WHEN** Spanish is asked **THEN** Spanish comes back; any other language gets English
+- **WHEN** a switch is read **THEN** its on and off texts name its state, and the version takes a number
+- *Verifies:* `test_both_languages_carry_the_same_keys`, `test_spanish_is_asked_for_and_anything_else_gets_english`,
+  `test_a_switch_says_its_state`
+
+### Requirement: Command-line options are read the same way in every game
+
+`LilloArgs` SHALL read a `--name=value` option as everything after its first equals sign, the last
+one when it is repeated, a given fallback when it is absent, and tell an option with a value from
+a bare flag.
+
+#### Scenario: options
+- **WHEN** `--seed=7` and `--url=a=b` are given **THEN** the values are 7 and `a=b`
+- **WHEN** `--lang=es` and then `--lang=en` are given **THEN** the value is en
+- **WHEN** an option is absent, or only a bare flag **THEN** the fallback comes back and `has` is false
+- *Verifies:* `test_a_value_is_what_follows_the_equals_sign`, `test_the_last_of_a_repeated_option_wins`,
+  `test_a_missing_option_gives_the_fallback`, `test_has_tells_an_option_with_a_value_from_a_bare_flag`
 
 ### Requirement: The level map opens where the player left off
 
@@ -102,6 +140,21 @@ per pose, never once more for each pose baked before it.
 #### Scenario: growing a bone
 - **WHEN** a character with a head half as wide as its body is baked with its head grown twice, over three poses **THEN** every pose is the asked height, the head is as wide as the body, and the three poses are the same size
 - *Verifies:* `test_a_grown_bone_bakes_bigger_and_only_once`
+
+### Requirement: A world sits in a painted sky with fog that leaves it clear
+
+`LilloSky` SHALL give a 3D world an environment whose sky runs from the top colour to the horizon
+colour with no seam at the horizon and the given colour below it, flat ambient light in the game's
+colour and energy, and fog in the game's colour that never veils the sky itself; the sun disc and
+the ground curve SHALL be Godot's own unless the game changes them.
+
+#### Scenario: sky environment
+- **WHEN** an environment is made with a top, horizon and ground colour **THEN** the sky material carries them, the horizon colour above and below the horizon line
+- **WHEN** no sun disc or ground curve is given **THEN** they are Godot's own; when given, they are the given ones
+- **WHEN** an ambient and a fog colour are given **THEN** the ambient light and the fog take them, and the fog leaves the sky clear
+- *Verifies:* `test_the_sky_runs_from_the_top_colour_to_the_horizon_and_below`,
+  `test_the_sun_disc_and_ground_curve_default_to_godots_and_can_be_changed`,
+  `test_ambient_light_and_fog_come_in_the_games_colours_without_veiling_the_sky`
 
 ### Requirement: Cartoon outlines and impact bursts
 

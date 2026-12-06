@@ -3,6 +3,11 @@
 class_name LilloTheme
 extends RefCounted
 
+## The chunky face for titles and big buttons (Luckiest Guy), and the rounded one for text meant to
+## be read (Fredoka, a variable font that loads Light by default).
+const TITLE_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const BODY_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+
 
 ## A Theme for a whole UI tree: `accent` buttons with white outlined text.
 static func build(font: Font, accent: Color, outline: Color) -> Theme:

@@ -5,7 +5,7 @@ plays any hole without the clock; pass and play takes 2 to 4 players round the h
 
 - **Source:** `engine/minigolf/game/score.gd`, `engine/minigolf/game/progress.gd`,
   `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`)
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`, `test_back`)
 
 ---
 
@@ -111,3 +111,15 @@ profile, locker, unlock card, pass and play, Settings) SHALL be smaller than 24 
 #### Scenario: the smallest text
 - **WHEN** every card of the game is built **THEN** no label or button on it is under 24 px
 - *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`
+
+### Requirement: Back steps back one screen, then leaves
+
+On a hole of a course the Android back button SHALL show that course's map, on a map the courses,
+on any other screen the menu, and on the menu it SHALL leave the game.
+
+#### Scenario: back ladder
+- **WHEN** back is pressed on a hole of a course, and then on its map **THEN** the first shows the map, the second the courses
+- **WHEN** back is pressed on the courses, on a hole outside a course, or on Settings **THEN** the menu shows
+- **WHEN** back is pressed on the menu **THEN** the game leaves
+- *Verifies:* `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
+  `test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu`, `test_back_on_the_menu_leaves_the_game`

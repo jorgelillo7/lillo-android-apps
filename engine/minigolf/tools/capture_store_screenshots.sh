@@ -7,6 +7,8 @@
 # Usage (repo root): engine/minigolf/tools/capture_store_screenshots.sh
 set -euo pipefail
 
+source "$(dirname "$0")/../../../scripts/engine_capture_lib.sh"   # engine_capture_each
+
 game=engine/minigolf
 progress=$game/tools/samples/progress.cfg
 # The same player with "Calm camera" on, for a shot in the still overview.
@@ -14,14 +16,7 @@ calm="$(mktemp)"
 trap 'rm -f "$calm"' EXIT
 cp $progress "$calm"
 echo "calm=true" >> "$calm"
-rm -f $game/store/raw/*/*.png $game/store/raw-tablet/*/*.png
-for device in store tablet; do
-for pair in es-ES:es en-US:en; do
-  locale=${pair%%:*}
-  lang=${pair##*:}
-  out=$game/store/raw/$locale
-  [ "$device" = tablet ] && out=$game/store/raw-tablet/$locale
-  mkdir -p "$out"
+capture_locale() {
   shot() { scripts/engine-shot.sh --$device --progress $progress "$@" >/dev/null; }
   shot_calm() { scripts/engine-shot.sh --$device --progress "$calm" "$@" >/dev/null; }
   # Sideways the clock sits over the far end of a straight hole: the tablet aims on the bend.
@@ -57,6 +52,6 @@ for pair in es-ES:es en-US:en; do
   fi
   shot $game "$out/07-map.png" 3 -- --lang=$lang --map=1
   shot $game "$out/08-result.png" 3 -- --lang=$lang --round-result
-  echo "$device $locale done"
-done
-done
+}
+
+engine_capture_each $game capture_locale

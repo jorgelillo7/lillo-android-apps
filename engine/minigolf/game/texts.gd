@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func for_language(language: String) -> Dictionary:
-	return ES if language == "es" else EN
+	return LilloTexts.common(language).merged(ES if language == "es" else EN)
 
 
 const ES := {
@@ -13,8 +13,8 @@ const ES := {
 	"today": "Ronda del día", "today_hint": "3 hoyos, los mismos para todos",
 	"today_done": "Tu tiempo: %s", "courses": "Recorridos", "party": "Por turnos",
 	"party_hint": "De 2 a 4 en un móvil", "party_plain": "Por turnos, los hoyos de hoy van sin sorpresa (%s)", "stroll": "Paseo", "stroll_hint": "Sin reloj, solo golpes",
-	"table": "Tabla del día", "paste": "Pegar resultado", "settings": "Ajustes", "help": "Cómo se juega",
-	"about": "Acerca de", "privacy": "Política de privacidad", "close": "Cerrar", "back": "Volver", "version": "Versión %s",
+	"table": "Tabla del día", "paste": "Pegar resultado",
+	"back": "Volver",
 	"hole": "Hoyo %d", "hole_of": "Hoyo %d de %d", "strokes": "Golpes: %d", "stroke_count": "%d golpes",
 	"one_stroke": "1 golpe", "penalty": "¡Al agua! +2 s", "go": "¡Ya!",
 	"holed": "¡Dentro!", "hole_in_one": "¡Hoyo en uno!", "new_best": "¡Nuevo récord!",
@@ -56,8 +56,7 @@ const ES := {
 	"hints": {"pull": "Arrastra hacia atrás desde cualquier sitio y suelta", "cancel": "Vuelve al inicio para cancelar",
 		"bank": "Rebota en la banda para doblar la esquina", "clock": "El reloj corre: al hoyo, rápido",
 		"edge": "Sin barandilla: si caes, vuelves y +2 s", "jump": "Coge carrerilla para saltar", "ice": "El hielo apenas frena"},
-	"sound_on": "Sonido: sí", "sound_off": "Sonido: no", "music_on": "Música: sí", "music_off": "Música: no",
-	"vibration_on": "Vibración: sí", "vibration_off": "Vibración: no", "calm_on": "Cámara tranquila: sí",
+	"calm_on": "Cámara tranquila: sí",
 	"calm_off": "Cámara tranquila: no", "aim_on": "Ayuda de tiro: sí", "aim_off": "Ayuda de tiro: no",
 	"look_day": "Aspecto: día", "look_dusk": "Aspecto: atardecer", "profile": "Tu nombre y tu cara",
 	"help_sections": [
@@ -77,8 +76,8 @@ const EN := {
 	"today": "Today's round", "today_hint": "3 holes, the same for everybody",
 	"today_done": "Your time: %s", "courses": "Courses", "party": "Pass and play",
 	"party_hint": "2 to 4 on one phone", "party_plain": "Taking turns, today's holes are played without the twist (%s)", "stroll": "Stroll", "stroll_hint": "No clock, strokes only",
-	"table": "Today's table", "paste": "Paste a result", "settings": "Settings", "help": "How to play",
-	"about": "About", "privacy": "Privacy policy", "close": "Close", "back": "Back", "version": "Version %s",
+	"table": "Today's table", "paste": "Paste a result",
+	"back": "Back",
 	"hole": "Hole %d", "hole_of": "Hole %d of %d", "strokes": "Strokes: %d", "stroke_count": "%d strokes",
 	"one_stroke": "1 stroke", "penalty": "Splash! +2 s", "go": "Go!",
 	"holed": "In!", "hole_in_one": "Hole in one!", "new_best": "New best!",
@@ -120,8 +119,7 @@ const EN := {
 	"hints": {"pull": "Pull back from anywhere and let go", "cancel": "Drag back to the start to cancel",
 		"bank": "Bank it off the rail round the corner", "clock": "The clock is running: hole it fast",
 		"edge": "No rail here: fall off and it is +2 s", "jump": "Take a run-up to jump", "ice": "Ice barely slows the ball"},
-	"sound_on": "Sound: on", "sound_off": "Sound: off", "music_on": "Music: on", "music_off": "Music: off",
-	"vibration_on": "Vibration: on", "vibration_off": "Vibration: off", "calm_on": "Calm camera: on",
+	"calm_on": "Calm camera: on",
 	"calm_off": "Calm camera: off", "aim_on": "Aim help: on", "aim_off": "Aim help: off",
 	"look_day": "Look: day", "look_dusk": "Look: dusk", "profile": "Your name and face",
 	"help_sections": [

@@ -8,16 +8,12 @@
 # Usage (repo root): engine/summandos/tools/capture_store_screenshots.sh
 set -euo pipefail
 
+source "$(dirname "$0")/../../../scripts/engine_capture_lib.sh"   # engine_capture_each
+
 game=engine/summandos
 progress=$game/tools/samples/progress-easy.cfg
-rm -f $game/store/raw/*/*.png $game/store/raw-tablet/*/*.png
-for device in store tablet; do
-for pair in es-ES:es en-US:en; do
-  locale=${pair%%:*}
-  lang=${pair##*:}
-  out=$game/store/raw/$locale
-  [ "$device" = tablet ] && out=$game/store/raw-tablet/$locale
-  mkdir -p "$out"
+
+capture_locale() {
   shot() { scripts/engine-shot.sh --$device "$@" >/dev/null; }
   shot --progress $progress $game "$out/01-menu.png" 2.5 -- --lang=$lang
   shot $game "$out/02-gates.png" 1.3 -- --lang=$lang --mode=play --difficulty=normal --level=8 --autosteer
@@ -27,6 +23,6 @@ for pair in es-ES:es en-US:en; do
   shot $game "$out/06-think.png" 3 -- --lang=$lang --mode=play --difficulty=expert --level=3 --squad=lime
   shot --progress $progress $game "$out/07-levels.png" 2.5 -- --lang=$lang --levels
   shot $game "$out/08-endless.png" 12 -- --lang=$lang --endless --level=24 --autosteer --palette=night --squad=sky
-  echo "$device $locale done"
-done
-done
+}
+
+engine_capture_each $game capture_locale

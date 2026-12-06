@@ -23,12 +23,15 @@ engine/
       render/                 LilloMaterials (flat, banded ground, camera-facing badge, a
                               textured model repainted in a team colour) and their shaders,
                               LilloBurst (a cartoon impact: a flash and a spray of stars),
+                              LilloSky (a painted sky, ambient light and fog for a 3D world),
                               LilloRibbonTrail (a fading ribbon behind a moving thing, coloured
                               along its length by the game)
       fonts/                  Luckiest Guy (Apache 2.0) and Fredoka (OFL) with their licences,
                               shared by every game
-      ui/                     LilloTheme (font, outlined text, buttons with a lip, cards, an
-                              optional illustrated card frame),
+      ui/                     LilloTheme (the two typefaces as TITLE_FONT and BODY_FONT, outlined
+                              text, buttons with a lip, cards, an optional illustrated card frame),
+                              LilloTexts (the Settings and About words every game shares, in
+                              Spanish and English),
                               LilloUnlockRow (a row of choices to earn: padlocks that say how),
                               LilloLevelMap (paged level map with stars and padlocks; a hook
                               dresses each tile),
@@ -47,14 +50,16 @@ engine/
                               ui/skins/, tinted to any colour), LilloStatChart (two sides
                               compared stat by stat on glossy bars, with a previewed gain)
                               LilloAudio (effects, looping music and vibration, each with a saved
-                              switch; throttles rapid effects; clicks on every button)
+                              switch; throttles rapid effects; clicks on every button; loads a
+                              game's effects by name)
       save/                   LilloSettings (player preferences and progress, kept on the phone;
                               an unreadable file is set aside, never overwritten),
                               LilloDaily (the day number daily content is drawn from)
       platform/               LilloAndroid (the link the game was opened with, sharing text
                               through the share sheet; no plugin, nothing off Android)
-      dev/                    LilloCapture (--shot screenshots), keep_animations.gd (import
-                              script that drops a model's unused animations)
+      dev/                    LilloCapture (--shot screenshots), LilloArgs (the --name=value
+                              options after `--`), keep_animations.gd (import script that
+                              drops a model's unused animations)
     tests/                    GUT tests, res://tests/test_*.gd
     tools/lillo_sfx.py        a tiny synthesiser (tones, noise, sequences, loops → WAV) for a
                               game's tools/generate_sounds.py: every sound is ours

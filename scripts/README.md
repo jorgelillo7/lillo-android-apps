@@ -48,6 +48,7 @@ the script.
 | `engine-release.sh` | Builds a game's signed Play bundle on this Mac and uploads it through its `play/` module | hand |
 | `engine-template.sh` | Builds a game's slim Android release template | hand |
 | `engine-shot.sh` | A screenshot of a game drawn by the real renderer on the Mac | hand |
+| `engine_capture_lib.sh` | The loop of a game's store-screenshot capture: every device and locale, its raw folder made | library |
 | `engine-assets.sh` | Fetches a game's third-party models, each pinned by checksum | hand |
 | `engine_icon_preview.py` | One image to judge a game's launcher icon before a release | hand |
 | `engine_profile_check.py` | A game's code uses nothing its engine profile leaves out | hand |

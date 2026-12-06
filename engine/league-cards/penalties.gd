@@ -29,6 +29,8 @@ const DUO := "duo"
 const DOTS := 8
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/league-cards/"
 
+## What Settings and About say that every game says the same way.
+var words := LilloTexts.common("es")
 ## What is kept between launches: the seat, the tournament in progress (or null) and the cups won.
 var p := {"seat": "", "run": null, "cups": 0}
 var s: Shootout
@@ -77,16 +79,12 @@ func _ready() -> void:
 		return
 	theme = LilloTheme.build(UI.BODY_FONT, Palette.BRAND, Palette.INK)
 	p = Cup.restore_save(str(LilloSettings.read(SAVE_KEY, "{}")), str(LilloSettings.read("progress", "{}")))
-	var start := ""
-	for arg in OS.get_cmdline_user_args():
-		if arg == "--demo":
-			demo = true
-		elif arg.begins_with("--me="):
-			p.seat = arg.get_slice("=", 1)
-		elif arg.begins_with("--seed="):
-			forced_seed = int(arg.get_slice("=", 1))
-		elif arg.begins_with("--screen="):
-			start = arg.get_slice("=", 1)
+	var args := OS.get_cmdline_user_args()
+	if args.has("--demo"):
+		demo = true
+	p.seat = LilloArgs.value("--me", p.seat, args)
+	forced_seed = int(LilloArgs.value("--seed", str(forced_seed), args))
+	var start := LilloArgs.value("--screen", "", args)
 	audio = LilloAudio.new(_sounds())
 	add_child(audio)
 	AudioServer.set_bus_volume_db(0, -6.0)
@@ -154,10 +152,7 @@ func _ready() -> void:
 
 
 func _sounds() -> Dictionary:
-	var effects := {}
-	for name in ["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"]:
-		effects[name] = load("res://assets/sounds/%s.wav" % name)
-	return effects
+	return LilloAudio.load_effects(["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"])
 
 
 func _notification(what: int) -> void:
@@ -262,7 +257,7 @@ func _home() -> void:
 	var status := _status()
 	if status != "":
 		buttons.add_child(UI.label(status, false, UI.TEXT_S, Color.WHITE))
-	buttons.add_child(_pair([_sound_text(), _toggle_sound], ["Acerca de", _about]))
+	buttons.add_child(_pair([_sound_text(), _toggle_sound], [words.about, _about]))
 
 
 ## Says once that a shootout left by closing the app counted as lost, on the home and the
@@ -282,7 +277,7 @@ func _notice_label(parent: Control) -> void:
 
 
 func _sound_text() -> String:
-	return "Sonido: sí" if audio.sound_on else "Sonido: no"
+	return words.sound_on if audio.sound_on else words.sound_off
 
 
 ## Flips the sound; kept between launches except in demo, which saves nothing.
@@ -308,9 +303,9 @@ func _about() -> void:
 	dim.offset_right = 200
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(dim)
-	var about := LilloAbout.new("El Gran Llorón", "Versión %s" % ProjectSettings.get_setting("application/config/version", ""),
-		T.CREDITS, "Sin anuncios, sin compras y sin datos que salgan del móvil.", "Cerrar",
-		Palette.INK, Palette.GOLD, UI.BODY_BOLD, "", ["Política de privacidad", PRIVACY_POLICY])
+	var about := LilloAbout.new("El Gran Llorón", words.version % ProjectSettings.get_setting("application/config/version", ""),
+		T.CREDITS, "Sin anuncios, sin compras y sin datos que salgan del móvil.", words.close,
+		Palette.INK, Palette.GOLD, UI.BODY_BOLD, "", [words.privacy, PRIVACY_POLICY])
 	about.closed.connect(_home)
 	hud.add_child(about)
 

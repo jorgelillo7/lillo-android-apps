@@ -19,8 +19,8 @@ signal menu_picked
 signal pause_picked
 signal resume_picked
 
-const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
-const READING_FONT := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+const FONT := LilloTheme.TITLE_FONT
+const READING_FONT := LilloTheme.BODY_FONT
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/summandos/"
 ## The Gemini-drawn pieces (tools/art/illustrations.py).
 const ART := "res://assets/art/"
