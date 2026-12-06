@@ -15,20 +15,22 @@ object Shortcuts {
     const val EXTRA_WHEEL_ID = "wheel_id"
 
     fun update(context: Context, wheels: List<Wheel>) {
-        val shortcuts = wheels.mapIndexed { rank, wheel ->
+        // Best effort: some launchers limit or refuse dynamic shortcuts, and no wheel's name may stop the app.
+        val shortcuts = wheels.mapIndexedNotNull { rank, wheel ->
             val intent = Intent(context, MainActivity::class.java)
                 .setAction(Intent.ACTION_VIEW)
                 .putExtra(EXTRA_WHEEL_ID, wheel.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            ShortcutInfoCompat.Builder(context, "wheel-${wheel.id}")
-                .setShortLabel(shortLabel(wheel.name))
-                .setLongLabel(wheel.name)
-                .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
-                .setIntent(intent)
-                .setRank(rank)
-                .build()
+            runCatching {
+                ShortcutInfoCompat.Builder(context, "wheel-${wheel.id}")
+                    .setShortLabel(shortLabel(wheel.name))
+                    .setLongLabel(wheel.name)
+                    .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+                    .setIntent(intent)
+                    .setRank(rank)
+                    .build()
+            }.getOrNull()
         }
-        // Best effort: some launchers limit or refuse dynamic shortcuts.
         runCatching { ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts) }
     }
 
@@ -41,7 +43,11 @@ object Shortcuts {
     internal fun shortLabel(name: String): String {
         if (name.length <= SHORT_LABEL_MAX) return name
         val characters = BreakIterator.getCharacterInstance().apply { setText(name) }
-        return name.substring(0, characters.preceding(SHORT_LABEL_MAX + 1))
+        val end = characters.preceding(SHORT_LABEL_MAX + 1)
+        if (end > 0) return name.substring(0, end)
+        // One character longer than the label (a letter under a pile of accents): cut it, never a surrogate pair.
+        val cut = if (name[SHORT_LABEL_MAX - 1].isHighSurrogate()) SHORT_LABEL_MAX - 1 else SHORT_LABEL_MAX
+        return name.substring(0, cut)
     }
 
     private const val SHORT_LABEL_MAX = 25

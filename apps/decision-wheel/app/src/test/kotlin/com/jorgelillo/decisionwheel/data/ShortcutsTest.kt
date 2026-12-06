@@ -10,5 +10,7 @@ class ShortcutsTest {
         assertEquals("a".repeat(24), Shortcuts.shortLabel("a".repeat(24) + "🍕 night"))
         assertEquals("b".repeat(25), Shortcuts.shortLabel("b".repeat(30)))
         assertEquals("Lunch", Shortcuts.shortLabel("Lunch"))
+        // A single character longer than the label still leaves a label: the launcher refuses an empty one.
+        assertEquals(25, Shortcuts.shortLabel("e" + "\u0301".repeat(30) + "x").length)
     }
 }

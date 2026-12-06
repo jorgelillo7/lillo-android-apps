@@ -42,7 +42,7 @@ object WheelColors {
 
 private val Raspberry = Color(0xFFC2185B)
 
-/** The palette's hero gradient in both looks (raspberry into grape, white text on top); no screen draws it today. */
+/** The palette's hero gradient in both looks (raspberry into grape, white text on top); no screen draws it. */
 private val Hero = listOf(Raspberry, Color(0xFF7B1FA2))
 
 private val Paper = Color(0xFFFFF6EC)
