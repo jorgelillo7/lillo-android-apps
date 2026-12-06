@@ -24,6 +24,7 @@ import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -475,7 +476,7 @@ class GameViewModelTest {
         }
     }
 
-    /** Links arrive unasked: the same pack twice is saved once, and the own packs stop at a cap. */
+    /** Links arrive unasked: the same pack twice is saved once; at the cap the import says so, not "not a pack". */
     @Test
     fun importsSkipARepeatAndStopAtTheCap() = runTest {
         val pack = WordPack("custom-x", "Class", "🏫", WordPacks.parseEntries("Desk\nChalk\nBell"))
@@ -484,16 +485,17 @@ class GameViewModelTest {
         val vm = viewModel(store)
         vm.saved.filterNotNull().test {
             awaitItem()
-            val first = assertNotNull(vm.importPack(link))
+            val first = assertIs<PackImport.Saved>(vm.importPack(link)).pack
             awaitMatching { it.customPacks.size == 1 }
-            assertEquals(first.id, vm.importPack(link)?.id, "the saved one, not a second copy")
+            val again = assertIs<PackImport.Saved>(vm.importPack(link))
+            assertEquals(first.id, again.pack.id, "the saved one, not a second copy")
             vm.markWelcomeSeen() // once this later write is saved, a second copy would have been too
             assertEquals(1, awaitMatching { it.welcomeSeen }.customPacks.size)
 
             val full = (1 until GameViewModel.MAX_CUSTOM_PACKS).map { pack.copy(id = "custom-$it", name = "Pack $it") }
             store.update { it.copy(customPacks = it.customPacks + full) }
             awaitMatching { it.customPacks.size == GameViewModel.MAX_CUSTOM_PACKS }
-            assertNull(vm.importPack(PackShare.link(pack.copy(name = "One more"))))
+            assertEquals(PackImport.Full, vm.importPack(PackShare.link(pack.copy(name = "One more"))))
             vm.markWelcomeSeen()
             vm.addPlayer("Ana")
             assertEquals(GameViewModel.MAX_CUSTOM_PACKS, awaitMatching { it.players.isNotEmpty() }.customPacks.size)
@@ -502,6 +504,6 @@ class GameViewModelTest {
 
     @Test
     fun importPackIgnoresTextWithoutAPack() = runTest {
-        assertNull(viewModel().importPack("see you at 8"))
+        assertEquals(PackImport.NotAPack, viewModel().importPack("see you at 8"))
     }
 }

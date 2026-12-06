@@ -99,6 +99,7 @@
     <string name="pack_import_title">Import a pack</string>
     <string name="pack_imported">Pack “%1$s” added to your packs</string>
     <string name="pack_import_invalid">That isn\'t a word pack link (or it got cut off)</string>
+    <string name="pack_import_full">You already have %1$d packs: delete one to add another</string>
     <string name="pack_share">Share pack</string>
     <string name="pack_share_qr_help">Scan it with the other phone\'s camera. The whole pack is inside the code: no internet or account needed.</string>
     <string name="pack_share_send">Send link</string>
