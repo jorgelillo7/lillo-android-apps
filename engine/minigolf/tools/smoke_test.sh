@@ -2,8 +2,8 @@
 # Exports the release APK (slim engine, arm64), installs it clean on the running emulator and plays
 # through the real screens: the first launch's first hole (a putt up the lane that holes in one),
 # its result card, the Meadow hole map, the menu, today's round (a putt on its first hole, so the
-# share code and ghosts run on the phone's own engine), the day's table, then the menu turned
-# sideways. Fails on a crash, the process gone, or any error Godot logs (a script error, a
+# share code and ghosts run on the phone's own engine), the day's table, the menu turned
+# sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, or any error Godot logs (a script error, a
 # resource the export left out, the share code's self-check at start). Run it before every upload.
 #
 # Godot draws everything itself and its launcher passes no options, so taps go by position, as
@@ -62,6 +62,18 @@ sleep 4
 shot menu_sideways
 "$ADB" shell settings put system user_rotation 0
 sleep 2
+# A friend's challenge by link (its own id, so never the player's): brought back with it, the same
+# link again, and started by it. Each opening shows the challenge's card once.
+link() { "$ADB" shell am start -W -a android.intent.action.VIEW -d "$CHALLENGE" "$PKG" >/dev/null; sleep "$1"; }
+CHALLENGE="puttdash://g/PD1eABVIatHeJx9xNENQDAUQNHblgh2MIsVxAp8iVjBAGYxW6tf3iMR9e_m5Nq2gwLI-3mZRuvAYMyOaRjcuvFfxNf4imAJJ0cSvwuZUCaXIPpS5VacUj49UiIf"
+link 4
+shot link_warm
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # the challenge's card -> menu
+link 4
+shot link_again
+"$ADB" shell am force-stop "$PKG"
+link 10
+shot link_cold
 
 errors="$("$ADB" logcat -d | grep -cE "(E|W) godot +: (ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR)" || true)"
 [ "$errors" = 0 ] || "$ADB" logcat -d | grep -E "(E|W) godot +: " | head -20

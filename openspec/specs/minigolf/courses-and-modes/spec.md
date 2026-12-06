@@ -5,7 +5,7 @@ plays any hole without the clock; pass and play takes 2 to 4 players round the h
 
 - **Source:** `engine/minigolf/game/score.gd`, `engine/minigolf/game/progress.gd`,
   `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`)
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`)
 
 ---
 
@@ -40,13 +40,15 @@ who already has a time on any hole SHALL never be dropped into it.
 
 Pass and play SHALL take 2 to 4 players (a fifth is left out); each plays the current hole in
 turn, then the first player starts the next hole. The scorecard SHALL sum times, or strokes in
-Stroll, and rank the least first, ties in turn order.
+Stroll, and rank the least first, ties in turn order. On a twist day, today's holes are played plain in pass
+and play, and its card SHALL say so.
 
 #### Scenario: turns and the scorecard
 - **WHEN** three players play two holes **THEN** turns go round each hole and the standings sort by total time
 - **WHEN** five names are given in Stroll **THEN** four play and the fewest strokes rank first
+- **WHEN** pass and play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
 - *Verifies:* `test_each_player_takes_the_hole_in_turn_then_the_next_hole`,
-  `test_stroll_counts_strokes_and_a_party_has_at_most_four`
+  `test_stroll_counts_strokes_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`
 
 ### Requirement: Colours carry no rule alone
 
@@ -63,7 +65,8 @@ colour vision, in the day and dusk looks.
 
 The ball's pattern, its trail and the flag SHALL be picked in Settings ("Ball, trail and flag")
 among what is earned; the first of each is always there. Patterns come with medals (3, 12) and a
-course all in gold; flags with each course's cup and 18 golds; trails with days played (3), a
+course all in gold; flags with each course's cup and 18 golds; only a hole with bronze or better
+counts towards medals and cups (a slower finish opens the next hole but earns none); trails with days played (3), a
 best run of days in a row (5) and golds (9). Keeping a day's official round SHALL count the day
 once. Something not earned SHALL show a padlock that tells how to earn it and how far the player
 is ("Gold on 9 holes (7/9)"), and SHALL never be worn or kept; an earned one is put on as it is
@@ -74,6 +77,7 @@ flies their flag on the day's table. They are drawn only; the simulation never r
 #### Scenario: unlocking
 - **WHEN** a player starts **THEN** the first pattern, trail and flag are theirs
 - **WHEN** medals and cups are won **THEN** the patterns and flags of their rules open
+- **WHEN** every hole of a course is finished slower than bronze **THEN** no medal or cup counts, though the next course opens
 - **WHEN** days are played in a row **THEN** the trails open and the best run is kept after a gap
 - **WHEN** the day's round is kept twice **THEN** the day counts once
 - **WHEN** something not earned is saved **THEN** the first of its kind is worn instead
@@ -81,6 +85,7 @@ flies their flag on the day's table. They are drawn only; the simulation never r
 - **WHEN** a padlock is tapped **THEN** its goal reads with the player's progress, never past the goal
 - **WHEN** a result crosses a goal **THEN** the item is news until the locker is opened, and "Wear it" puts it on, never something not earned
 - *Verifies:* `test_the_first_of_each_is_always_there`, `test_medals_and_cups_unlock_patterns_and_flags`,
+  `test_a_finish_slower_than_bronze_counts_for_no_medal_or_cup`,
   `test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept`, `test_keeping_the_days_official_round_counts_the_day_once`,
   `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`,
   `test_a_locked_item_says_how_far_the_player_is`, `test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened`
@@ -97,3 +102,12 @@ colour and a flag's band from its cloth.
 - **WHEN** the night palette is checked **THEN** every pair is more than 12 ΔE apart
 - *Verifies:* `test_spanish_and_english_hold_the_same_words`, `test_every_twist_and_cosmetic_has_a_name_in_both_languages`,
   `test_the_night_world_keeps_what_must_be_told_apart`, `test_a_balls_pattern_and_a_flags_band_show_on_them`
+
+### Requirement: Cards are readable
+
+No text on the game's own cards (menu, courses, results, challenges, the round's card, the table,
+profile, locker, unlock card, pass and play, Settings) SHALL be smaller than 24 px.
+
+#### Scenario: the smallest text
+- **WHEN** every card of the game is built **THEN** no label or button on it is under 24 px
+- *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`

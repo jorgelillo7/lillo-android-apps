@@ -103,12 +103,45 @@ func test_codes_out_of_range_are_refused() -> void:
 	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS), {}, "a ghost longer than its time")
 
 
+func test_a_run_over_ten_minutes_reads_back_at_the_limit() -> void:
+	var run := _run()
+	run.holes[0].ticks = 40000
+	run.holes[1].strokes = 150
+	var back := MinigolfShareCode.read(MinigolfShareCode.encode(run))
+	assert_false(back.is_empty(), "the game's own code always reads back")
+	assert_eq(back.holes[0].ticks, MinigolfShareCode.MAX_TICKS)
+	assert_eq(back.holes[1].strokes, MinigolfShareCode.MAX_STROKES)
+	var challenge := MinigolfShareCode.encode({"day": 20789, "id": 1, "name": "A", "avatar": 0, "ball": 0,
+		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [run.holes[0]]})
+	assert_false(MinigolfShareCode.read(challenge).is_empty(), "a challenge over ten minutes reads back too")
+
+
 func test_names_are_cleaned_and_cut() -> void:
 	assert_eq(MinigolfShareCode.clean_name("  Lola\n\t"), "Lola")
 	assert_eq(MinigolfShareCode.clean_name("A very long name indeed"), "A very long")
 	assert_eq(MinigolfShareCode.clean_name("\u0007\u0001"), "?")
 	var run := _run(20789, "Ab\u0007c")
 	assert_eq(MinigolfShareCode.decode(MinigolfShareCode.encode(run), AVATARS, BALLS).name, "Abc")
+
+
+func test_names_lose_bidi_and_zero_width_controls() -> void:
+	assert_eq(MinigolfShareCode.clean_name("Lo\u202Ela"), "Lola", "right-to-left override")
+	assert_eq(MinigolfShareCode.clean_name("Lo\u200Bla\u0085"), "Lola", "zero-width space and a C1 control")
+	assert_eq(MinigolfShareCode.clean_name("\u2066Lola\u2069\uFEFF\u200F"), "Lola", "isolates, BOM and a direction mark")
+	assert_eq(MinigolfShareCode.clean_name("Íñigo 🙂"), "Íñigo 🙂", "accents and emoji stay")
+	assert_eq(MinigolfShareCode.clean_name("Lola 👩\u200D💻"), "Lola 👩\u200D💻", "an emoji joined by a ZWJ stays whole")
+	assert_eq(MinigolfShareCode.clean_name("Lo\u061Cla\u2028\u2060"), "Lola", "Arabic letter mark, line separator, word joiner")
+
+
+func test_a_challenge_with_a_twist_or_a_ghost_of_no_samples_is_refused() -> void:
+	var run := _run()
+	var challenge := {"day": 20789, "id": 9, "name": "A", "avatar": 0, "ball": 0, "kind": MinigolfShareCode.KIND_CHALLENGE,
+		"holes": [run.holes[0]]}
+	assert_false(MinigolfShareCode.read(MinigolfShareCode.encode(challenge)).is_empty(), "a plain challenge reads")
+	challenge.twist = MinigolfTwist.MIRRORED
+	assert_eq(MinigolfShareCode.read(MinigolfShareCode.encode(challenge)), {}, "a challenge is played plain")
+	run.holes[1].ghost = MinigolfGhost.new()
+	assert_eq(MinigolfShareCode.read(MinigolfShareCode.encode(run)), {}, "a ghost with no sample")
 
 
 func test_every_code_is_found_in_a_pasted_chat() -> void:
@@ -118,6 +151,18 @@ func test_every_code_is_found_in_a_pasted_chat() -> void:
 		MinigolfShareCode.link(a), b, MinigolfShareCode.link(a)]
 	assert_eq(MinigolfShareCode.find_codes(chat), [a, b])
 	assert_eq(MinigolfShareCode.find_codes("nothing here"), [])
+
+
+func test_a_hostile_text_is_read_only_so_far() -> void:
+	var many := []
+	for i in 40:
+		many.append("PD1AAAAAAA%02d" % i)
+	var found := MinigolfShareCode.find_codes(" ".join(many))
+	assert_eq(found.size(), MinigolfShareCode.MAX_CODES, "at most %d codes" % MinigolfShareCode.MAX_CODES)
+	assert_eq(found, many.slice(0, MinigolfShareCode.MAX_CODES), "the first ones, in order")
+	var late := " ".repeat(MinigolfShareCode.MAX_SCANNED) + "PD1BBBBBBBB"
+	assert_eq(MinigolfShareCode.find_codes(late), [], "nothing past the characters read")
+	assert_eq(MinigolfShareCode.find_codes("PD1CCCC PD1CCCC PD1DDDD"), ["PD1CCCC", "PD1DDDD"], "each once")
 
 
 ## The run as version 1 wrote it (no trail, flag, kind or twist), as 1.0.x builds still send.

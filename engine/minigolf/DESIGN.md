@@ -33,7 +33,7 @@ reads in the dark. It passes the same checks as the other two. An **icy** day fr
 
 **Twist tags.** Each twist has a drawn icon (`MinigolfUi.draw_twist_icon`: mirrored flags, a
 snowflake, a target, a moon) on a gold-on-ink tag: on the menu, the round's card and its result.
-Nothing on the round's card or the locker is smaller than 24 px (`CARD_SMALLEST`; the hole result's medal times are 20 px; How to play's body, from the core's info card, is 22 px, and the About card's small print, from the core's About, 20-22 px); the note "No medals or bests today" is
+Nothing on the game's own cards is smaller than 24 px (`CARD_SMALLEST`, held by `test_no_card_of_the_game_has_text_under_24_px`); How to play's body, from the core's info card, is 22 px, and the About card's small print, from the core's About, 20-22 px, until the core raises them; the note "No medals or bests today" is
 28 px in the coral's dark lip. The How to play card is opaque ink.
 
 **Lighthouse beam.** Added light (`view/beam.gdshader`: additive, no depth write, no fog) that

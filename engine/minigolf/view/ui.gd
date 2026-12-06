@@ -516,7 +516,7 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 		column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
 		column.add_child(_medal_row(medal))
 		column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
-			MinigolfScore.time(medals[2], texts.language)], 20, colours.ink, true))
+			MinigolfScore.time(medals[2], texts.language)], CARD_SMALLEST, colours.ink, true))
 		if best:
 			column.add_child(_label(texts.new_best, 30, colours.button))
 	if has_next:
@@ -577,7 +577,7 @@ func show_challenge_result(mine: int, theirs: int, friend: String) -> void:
 		MinigolfScore.time(theirs, texts.language)], 24, colours.ink, true))
 	if mine > theirs:
 		column.add_child(_label(texts.challenge_gap % MinigolfScore.time(mine - theirs, texts.language), 26, colours.button))
-	# Reply sends one's own time: worth it only after a win; after a loss, Again leads.
+	# Reply sends one's own time: worth it after a win or a tie; after a loss, Again leads.
 	if mine <= theirs:
 		column.add_child(_centre_row(_button(texts.reply, func() -> void: challenge_picked.emit(), colours.accent, 32)))
 		column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))
@@ -670,7 +670,12 @@ func show_round_intro(hole_ids: Array, twist: int) -> void:
 ## The twist's tag: its icon and `text` (its name by default) in gold on ink.
 func _twist_tag(twist: int, size: int, text := "") -> Control:
 	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", LilloTheme.box(colours.ink, colours.ink, false, 18))
+	# Flat, with no button's lip or shadow: a tag is read, never tapped.
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = colours.ink
+	flat.set_corner_radius_all(18)
+	flat.set_content_margin_all(10)
+	tag.add_theme_stylebox_override("panel", flat)
 	tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var line := HBoxContainer.new()
@@ -1060,6 +1065,8 @@ func show_party_setup(names: Array) -> void:
 				chosen.append(MinigolfShareCode.clean_name(text if text != "" else texts.player % (i + 1)))
 		party_started.emit(chosen, use_today)
 	column.add_child(_centre_row(_button(texts.round_today, start.bind(true), colours.accent)))
+	if today_twist != MinigolfTwist.NONE:
+		column.add_child(_label(texts.party_plain % twist_name(today_twist).to_lower(), CARD_SMALLEST, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.course_round % MinigolfCourses.course_name(0, texts.language), start.bind(false))))
 	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("party", _centre(panel))
@@ -1079,7 +1086,7 @@ func show_party_turn(party: MinigolfParty) -> void:
 	var grid := GridContainer.new()
 	grid.columns = party.holes.size() + 2
 	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_child(_label("", 20, colours.ink))
+	grid.add_child(_label("", 24, colours.ink))
 	for i in party.holes.size():
 		grid.add_child(_cell(str(i + 1), true))
 	grid.add_child(_cell("Σ", true))

@@ -17,6 +17,9 @@ const AVATARS := 12
 const NAME_CHARS := 12
 const MAX_CODE_CHARS := 12000
 const MAX_INFLATED := 32768
+## find_codes reads at most this many characters and keeps at most this many codes.
+const MAX_SCANNED := MAX_CODE_CHARS * 8
+const MAX_CODES := 32
 const MAX_TICKS := 60 * 60 * 10
 const MAX_STROKES := 99
 ## How far beyond its hole (metres) a ghost may go: a ball shot off the island at full speed flies
@@ -26,7 +29,8 @@ const BASE64URL := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567
 
 
 ## The code for `run`: {day, id, name, avatar, ball, holes: [{hole (id), ticks, strokes, ghost
-## (MinigolfGhost)}]} and, when not 0, trail, flag, kind and twist.
+## (MinigolfGhost)}]} and, when not 0, trail, flag, kind and twist. A hole's time is kept to ten
+## minutes and its strokes to 99.
 static func encode(run: Dictionary) -> String:
 	var b := PackedByteArray()
 	b.resize(9)
@@ -45,8 +49,9 @@ static func encode(run: Dictionary) -> String:
 		b.append(_hole_index(h.hole))
 		var at := b.size()
 		b.resize(at + 2)
-		b.encode_u16(at, clampi(h.ticks, 0, 65535))
-		b.append(clampi(h.strokes, 0, 255))
+		# Clamped to what decode accepts, so the game's own codes always read back.
+		b.encode_u16(at, clampi(h.ticks, 0, MAX_TICKS))
+		b.append(clampi(h.strokes, 0, MAX_STROKES))
 		b.append_array(h.ghost.encode())
 	var packed := b.compress(FileAccess.COMPRESSION_DEFLATE)
 	var head := PackedByteArray()
@@ -117,7 +122,8 @@ static func decode(code: String, avatars: int, balls: int, trails := 1, flags :=
 		return {}
 	if run.trail >= trails or run.flag >= flags or run.twist >= twists or run.kind > KIND_CHALLENGE:
 		return {}
-	if run.kind == KIND_CHALLENGE and count != 1:
+	# A challenge is played on the plain hole, so it never carries a twist.
+	if run.kind == KIND_CHALLENGE and (count != 1 or run.twist != MinigolfTwist.NONE):
 		return {}
 	var all := MinigolfCourses.all_holes()
 	run.holes = []
@@ -157,30 +163,45 @@ static func total(run: Dictionary) -> int:
 	return sum
 
 
-## Every code inside `text` (a pasted message or a whole chat), each once, in order.
+## Every code inside `text` (a pasted message or a whole chat), each once, in order: at most
+## MAX_CODES, read from the first MAX_SCANNED characters, so a hostile link cannot stall the game.
 static func find_codes(text: String) -> Array:
+	var scanned := text.substr(0, MAX_SCANNED)
+	var seen := {}
 	var out := []
-	var at := text.find(PREFIX)
-	while at >= 0:
+	var at := scanned.find(PREFIX)
+	while at >= 0 and out.size() < MAX_CODES:
 		var end := at + PREFIX.length()
-		while end < text.length() and BASE64URL.contains(text[end]):
+		while end < scanned.length() and BASE64URL.contains(scanned[end]):
 			end += 1
-		var code := text.substr(at, end - at)
-		if not out.has(code) and code.length() <= MAX_CODE_CHARS:
+		var code := scanned.substr(at, end - at)
+		if not seen.has(code) and code.length() <= MAX_CODE_CHARS:
+			seen[code] = true
 			out.append(code)
-		at = text.find(PREFIX, end)
+		at = scanned.find(PREFIX, end)
 	return out
 
 
-## A name as shown: printable characters only, at most NAME_CHARS, never empty.
+## A name as shown: printable characters only, at most NAME_CHARS, never empty. Bidi and
+## zero-width controls go too, so a name cannot turn round the text written after it.
 static func clean_name(name: String) -> String:
 	var out := ""
 	for ch in name.strip_edges():
 		var c := ch.unicode_at(0)
-		if c >= 32 and c != 127 and c != 0xFFFD and out.length() < NAME_CHARS:
+		if c >= 32 and not _hidden(c) and out.length() < NAME_CHARS:
 			out += ch
 	out = out.strip_edges()
 	return out if out != "" else "?"
+
+
+## True for DEL, C1 controls, the zero-width space, direction marks (Arabic letter mark, LRM,
+## RLM), line and paragraph separators, invisible operators and word joiner, bidi embeddings and
+## isolates, the byte-order mark and the replacement character. The zero-width joiner and
+## non-joiner stay: emoji sequences and some scripts need them.
+static func _hidden(c: int) -> bool:
+	return (c >= 0x7F and c <= 0x9F) or c == 0x061C or c == 0x200B or c == 0x200E or c == 0x200F \
+		or c == 0x2028 or c == 0x2029 or (c >= 0x202A and c <= 0x202E) or (c >= 0x2060 and c <= 0x2069) \
+		or c == 0xFEFF or c == 0xFFFD
 
 
 ## FNV-1a of `bytes`, 32 bits.

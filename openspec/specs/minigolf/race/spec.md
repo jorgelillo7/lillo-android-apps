@@ -7,8 +7,8 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
   `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
-  `engine/minigolf/game/cosmetics.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`),
+  `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/game/held_links.gd`, `engine/minigolf/main.gd`
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`, `test_held_links`),
   `engine/core/tests/test_android.gd`
 
 ---
@@ -17,13 +17,21 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 
 The round of a day SHALL be three different holes drawn by `hash("minigolf-daily-<day>")` over
 every hole, in course order; known days are pinned, since players on different versions must get
-the same round.
+the same round. A game left open past midnight SHALL move to the new day and its twist when the
+menu, the round's card or a friend's code next comes up, or when it is brought back; a round
+already under way, or its result still on screen, SHALL end and be shared under its own day.
 
 #### Scenario: the round from the date
 - **WHEN** 2 and 3 December 2026 are drawn **THEN** they give the pinned rounds
 - **WHEN** sixty days are drawn **THEN** each is three different holes in course order
 - *Verifies:* `test_todays_round_is_the_same_for_everybody_and_pinned`,
   `test_a_round_is_three_different_holes_in_course_order`
+
+#### Scenario: a game left open overnight
+- **WHEN** the clock passes midnight with no round under way **THEN** the game plays the new day; **WHEN** a round of the day before is on **THEN** it keeps that day
+- **WHEN** a round's card drawn before midnight is played after it **THEN** the card is drawn again with the new day's round and twist
+- *Verifies:* `test_the_day_moves_on_unless_a_round_of_the_kept_day_is_on`, `test_a_round_card_drawn_on_another_day_is_stale`
+  (the rules; their wiring in main.gd is checked by hand)
 
 ### Requirement: A code carries a run and nothing else gets in
 
@@ -32,25 +40,28 @@ hole the time, strokes and ghost (the ball ten times a second, to 5 cm), deflate
 base64 after "PD1". Decoding SHALL refuse a code longer than 12,000 characters, one whose
 inflated size is not what it says or above 32 KB, one cut short, tampered or with bytes left
 over, and any field out of range (avatar, ball, holes, a time of 0 or over ten minutes, strokes
-of 0 or over 99, a ghost off its hole or longer than its time). Names SHALL be cleaned to
-printable characters. Every code in a pasted chat SHALL be found, each once.
+of 0 or over 99, a ghost off its hole, longer than its time or with no sample, a challenge with a
+twist). Names SHALL be cleaned to printable characters, without bidi or zero-width controls.
+Every code in a pasted chat SHALL be found, each once.
 
 #### Scenario: round trip and size
 - **WHEN** a round is encoded and decoded **THEN** day, id, name, avatar, ball and every hole's time and strokes come back, and every ghost point within 5 cm
 - **WHEN** three 25-second holes are encoded **THEN** the code is under 4,000 characters
+- **WHEN** a hole took over ten minutes or 99 strokes **THEN** the game's own code keeps it at the limit and reads back, a round's and a challenge's alike
 - *Verifies:* `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
-  `test_a_day_of_long_holes_still_fits_a_chat_link`
+  `test_a_day_of_long_holes_still_fits_a_chat_link`, `test_a_run_over_ten_minutes_reads_back_at_the_limit`
 
 #### Scenario: hostile codes
 - **WHEN** a code is cut short, has a character changed, carries foreign characters or another prefix **THEN** it is refused
 - **WHEN** a code is longer than the limit, or inflates to far more than it says **THEN** it is refused
 - **WHEN** an avatar, a time, the strokes or a ghost is out of range **THEN** the code is refused
 - **WHEN** a name has control characters or is too long **THEN** it is cleaned and cut
+- **WHEN** a name carries bidi, zero-width or C1 controls **THEN** they are dropped, and accents and emoji (joined ones too) stay
 - **WHEN** a chat holds two codes, one twice **THEN** both are found once
 - **WHEN** a code with a true checksum has a byte left over, an unknown version, an empty or overlong name, a colour or pattern the game lacks, no holes or four, a hole the game lacks, a time over ten minutes, 100 strokes, a ghost over 1,200 samples or a size other than the one it states **THEN** it is refused
 - **WHEN** such a code is cut anywhere from its 12th byte on (shorter is refused by its stated size) **THEN** it is refused
 - *Verifies:* `test_cut_short_or_tampered_codes_are_refused`, `test_oversized_codes_and_inflation_bombs_are_refused`,
-  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_every_code_is_found_in_a_pasted_chat`,
+  `test_codes_out_of_range_are_refused`, `test_names_are_cleaned_and_cut`, `test_names_lose_bidi_and_zero_width_controls`, `test_every_code_is_found_in_a_pasted_chat`,
   `test_well_formed_codes_with_a_bad_field_are_refused`, `test_a_code_cut_anywhere_is_refused_even_with_a_true_checksum`
 
 ### Requirement: Format 2 carries what a code is
@@ -64,8 +75,9 @@ with no twist and no cosmetics.
 - **WHEN** a version 2 code is encoded and decoded **THEN** trail, flag, twist and kind come back
 - **WHEN** a code written by version 1 is decoded **THEN** it is a day's round with every extra at 0
 - **WHEN** a trail, flag, twist or kind is unknown, or a challenge holds three holes **THEN** the code is refused
+- **WHEN** a challenge carries a twist, or a ghost holds no sample **THEN** the code is refused
 - *Verifies:* `test_a_version_2_code_carries_kind_twist_and_cosmetics`, `test_a_version_1_code_still_decodes`,
-  `test_unknown_kinds_twists_and_cosmetics_are_refused`
+  `test_unknown_kinds_twists_and_cosmetics_are_refused`, `test_a_challenge_with_a_twist_or_a_ghost_of_no_samples_is_refused`
 
 ### Requirement: Challenges on any hole
 
@@ -75,27 +87,40 @@ ghost after a card with the friend's face, the time to beat, the hole and its co
 shoot; the HUD keeps the time to beat. It SHALL end on who won with both times, and offer to send
 one's own time back. A challenge SHALL
 never join the day's table nor change the courses' progress; the player's own challenge is not
-played against. "Reply" is offered only after a win; after a loss the card shows the gap and
+played against. "Reply" is offered after a win or a tie; after a loss the card shows the gap and
 "Again" leads.
 
 #### Scenario: a challenge
 - **WHEN** a challenge code is received **THEN** it holds its one hole and the day's table refuses it
-- *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`
+- **WHEN** a hole is finished in a challenge, Stroll or pass and play **THEN** no course best changes
+- *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`, `test_only_a_course_hole_or_a_round_that_counts_sets_a_best`
 
 #### Scenario: the challenge's end
 - **WHEN** the friend's time is beaten **THEN** the card offers "Reply"; **WHEN** the player is slower **THEN** it shows the gap, offers no "Reply" and "Again" leads
-- *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`
+- **WHEN** the times are equal **THEN** the card says it is a tie and "Reply" leads
+- *Verifies:* `test_a_won_challenge_offers_reply_and_a_lost_one_leads_with_again`, `test_a_tied_challenge_offers_reply`
 
 ### Requirement: Links open the game
 
 Sending SHALL go through Android's share sheet, and through the clipboard where there is none. The
 game SHALL answer the shared `https://jorgelillo7.github.io/g/#<code>` (a verified App Link) and
 `puttdash://g/<code>` (the `/g/` page's "Open in the game"), at start and when
-brought back, acting on each opening once; tapping the same link again opens it again.
+brought back, acting on each opening once; tapping the same link again opens it again. A link
+opened while a hole is being played, or between pass-and-play turns, SHALL be kept, with a toast,
+and acted on once the player leaves play, so the round is never thrown away; only the latest four
+are kept, and a link too long to hold a code is dropped. A text is read for at most 32 codes in
+its first 96,000 characters.
 
 #### Scenario: an opened link
 - **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used
-- *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the release check opens a link cold, warm and twice)
+- *Verifies:* `test_off_android_there_is_no_link_and_nothing_is_shared` (on the phone: the game's smoke test opens a challenge link warm, again and cold)
+
+#### Scenario: a link opened mid-hole
+- **WHEN** a link comes in while a hole is on **THEN** it waits, and is acted on once when the player is done
+- **WHEN** a link is too long, or more than four come in **THEN** the long one is dropped and the latest four are kept
+- **WHEN** a text holds forty codes, or a code past its first 96,000 characters **THEN** only the first 32 are read, and nothing past that point
+- *Verifies:* `test_a_link_opened_while_playing_waits_and_is_acted_on_once`, `test_an_overlong_link_is_dropped_and_only_the_latest_are_kept`,
+  `test_a_hostile_text_is_read_only_so_far` (the hold's wiring in main.gd is checked by hand and by the smoke test)
 
 ### Requirement: The day's table
 
@@ -160,7 +185,7 @@ table keep the times. Courses, Stroll, pass and play and challenges are always p
 - **WHEN** a challenge is sent on a twisted day **THEN** it carries no twist, decodes, and is played on the plain hole
 - *Verifies:* `test_twists_are_drawn_from_the_date_and_pinned`, `test_the_twists_never_repeat_or_pile_up_and_open_gently`,
   `test_a_friends_code_must_be_of_the_days_twist`,
-  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`,
+  `test_the_players_own_twisted_round_stays_on_the_table`, `test_a_twisted_time_never_stands_as_a_course_best`, `test_only_a_course_hole_or_a_round_that_counts_sets_a_best`,
   `test_a_twisted_round_is_shared_with_its_badge_not_medals`, `test_a_challenge_is_played_plain_on_a_twisted_day`,
   `test_a_round_on_a_day_that_earns_no_medals_says_so`
 

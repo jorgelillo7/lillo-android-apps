@@ -3,7 +3,12 @@
 ## Options after `--`: `--hole=<id>` plays a hole, `--autoplay` plays its reference shots,
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--stroll`, `--party`, `--table`,
 ## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
-## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`, `--hole-result`, `--round-result`,
+## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`
+## (`--no-name` with no name yet), `--hole-result`, `--round-result`, `--round-intro` (today's round's card),
+## `--twist=<name>` forces today's twist (with `--hole=`, that hole alone as today's round on it),
+## `--locker`, `--unlocked` (a "New!" card over the menu), `--menu` (the menu even on a first launch),
+## `--challenge`, `--challenge-play` and `--challenge-result` (`--lost` for a lost one) with a demo
+## friend's challenge,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
 ## (`--aim-pull=<0..1>` how far the camera pulls out for it, the game's own pull by default),
 ## `--ball=<x>,<z>` and `--ball-from=<x>,<z>` place the resting ball (`_place_ball`),
@@ -35,6 +40,8 @@ var party: MinigolfParty
 var playing := false
 var counting := false
 var aiming := false
+## Whether the aim line is drawn, read from the settings once per drag.
+var aim_line := true
 ## The finger is down during play (aiming or not); held still it pulls the camera out to look.
 var pressed := false
 var pressed_for := 0.0
@@ -55,12 +62,15 @@ var today := MinigolfDaily.today()
 var twist := MinigolfTwist.of_day(MinigolfDaily.today())
 ## The twist the hole being played is on: today's in the round, none elsewhere.
 var playing_twist := MinigolfTwist.NONE
-## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened.
+## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
+## at its end, or on the menu when it was left unfinished.
 var _round_stats := {}
 ## The screen an unlock card goes back to.
 var _reveal_back := "menu"
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
+## Links opened while a hole was being played, acted on once the player leaves play.
+var held_links := MinigolfHeldLinks.new()
 ## The friend's run being played against in "challenge" mode (a decoded code).
 var challenge := {}
 ## The last hole finished: {hole, ticks, strokes, ghost}, what a challenge sends.
@@ -110,14 +120,53 @@ func _ready() -> void:
 			var code := MinigolfDemo.friend_code(i, today, twist)
 			MinigolfProgress.receive(MinigolfShareCode.read(code), code, today)
 	_start_from(args)
-	_check_link()
+	_check_link(true)
 
 
-## A link the game was opened or brought back with: its codes are handled like a paste.
-func _check_link() -> void:
+## A link the game was opened or brought back with: its codes are handled like a paste, or kept
+## until the player is done when it comes in the middle of a hole. A link the game was opened
+## with (`cold`) always acts: no round was under way.
+func _check_link(cold := false) -> void:
 	var link := LilloAndroid.new_link()
-	if link != "":
-		_take_codes(link, false)
+	var now := held_links.take(link, not cold and _busy())
+	if now != "":
+		_take_codes(now, false)
+	elif link != "":
+		ui.toast(texts.link_held)
+
+
+## True while a hole is on (counting down, being played or holed with its result still to come)
+## and between pass-and-play turns, whose scorecard a link must not throw away.
+func _busy() -> bool:
+	return playing or counting or ui.current == "hud" \
+		or (ui.current == "party_turn" and party != null and not party.finished())
+
+
+func _release_links() -> void:
+	if not held_links.has_any() or _busy():
+		return
+	if ui.current == "unlocked":
+		# Not over a New! card: try again once it is closed.
+		get_tree().create_timer(0.5).timeout.connect(_release_links)
+		return
+	_take_codes(held_links.release(), false)
+
+
+## Moves `today` and its twist to the clock's day, unless `holding` (MinigolfDaily.current). True
+## when the day changed.
+func _roll_day(holding := false) -> bool:
+	var now := MinigolfDaily.current(today, MinigolfDaily.today(), holding)
+	if now == today:
+		return false
+	today = now
+	twist = MinigolfTwist.of_day(today)
+	MinigolfProgress.tidy(today)
+	return true
+
+
+## A round of the kept day is on: being played, or its result on screen.
+func _holding_day() -> bool:
+	return _busy() or ui.current == "round_result"
 
 
 func _start_from(args: PackedStringArray) -> void:
@@ -164,7 +213,7 @@ func _start_from(args: PackedStringArray) -> void:
 			ui.show_challenge_result(played.ticks + (90 if args.has("--lost") else -25), played.ticks, "Paco")
 		return
 	if args.has("--race-check") or args.has("--daily"):
-		_begin_daily()
+		_begin_daily(false)
 	elif args.has("--round-intro"):
 		_start_daily()
 	elif args.has("--locker"):
@@ -249,7 +298,7 @@ func _connect_ui() -> void:
 	ui.profile_saved.connect(_save_profile)
 	ui.locker_saved.connect(_save_locker)
 	ui.unlock_worn.connect(_wear_unlocked)
-	ui.round_started.connect(_begin_daily)
+	ui.round_started.connect(func() -> void: _begin_daily())
 	ui.setting_toggled.connect(_toggle)
 
 
@@ -262,13 +311,18 @@ func _settings_state() -> Dictionary:
 
 func _show_menu() -> void:
 	_stop()
+	_roll_day()
 	_music("menu")
 	_backdrop()
 	ui.today_twist = twist
+	# A round left unfinished: what it unlocked is news before the menu draws its gear's dot.
+	var found := MinigolfProgress.unlocks_since(_round_stats) if not _round_stats.is_empty() else []
+	_round_stats = {}
 	ui.locker_news = MinigolfProgress.locker_news()
 	var own := MinigolfShareCode.read(MinigolfProgress.official_code(today))
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on)
+	_show_unlock(found, "menu", 0.0)
 
 
 ## Today's first hole behind the screens, when nothing has been drawn yet.
@@ -294,6 +348,8 @@ func _show_map(c: int) -> void:
 func _show_party() -> void:
 	_stop()
 	_backdrop()
+	_roll_day()
+	ui.today_twist = twist
 	var names: Array = LilloSettings.read("party_names", [])
 	ui.show_party_setup(names)
 
@@ -312,6 +368,8 @@ func _stop() -> void:
 	aiming = false
 	pressed = false
 	ball_view.hide_aim()
+	if held_links.has_any():
+		_release_links.call_deferred()
 	if world.colours != colours:
 		_world_look(false)
 		if world.hole:
@@ -325,6 +383,7 @@ func _stop() -> void:
 ## Today's round starts on its card: the three holes and the day's twist.
 func _start_daily() -> void:
 	_stop()
+	_roll_day()
 	mode = "daily"
 	round_ids = MinigolfDaily.round_of(today)
 	playing_twist = twist
@@ -334,7 +393,14 @@ func _start_daily() -> void:
 	ui.show_round_intro(round_ids, twist)
 
 
-func _begin_daily() -> void:
+## Today's round from its card. A card drawn on another day (left open past midnight, or the day
+## rolled while it showed) is drawn again with today's round instead. `from_card` false starts
+## the round with no card (`--daily`, `--race-check`).
+func _begin_daily(from_card := true) -> void:
+	_roll_day()
+	if from_card and not MinigolfDaily.is_round_of(round_ids, playing_twist, today):
+		_start_daily()
+		return
 	mode = "daily"
 	round_ids = MinigolfDaily.round_of(today)
 	playing_twist = twist
@@ -540,10 +606,11 @@ func _process(delta: float) -> void:
 func _hole_done() -> void:
 	var ticks := sim.clock()
 	last_run = {"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost}
+	var before := MinigolfProgress.stats() if mode == "course" else {}
+	# The one place a finished hole is recorded: record_hole decides what each mode may change.
+	var best := MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 	match mode:
 		"course":
-			var before := MinigolfProgress.stats()
-			var best := MinigolfProgress.record(hole.id, ticks)
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, false, number < MinigolfCourses.hole_count(course), true)
 			_reveal_unlocks(before, "hole_result")
@@ -555,8 +622,6 @@ func _hole_done() -> void:
 			audio.play("medal")
 			ui.show_hole_result(ticks, sim.strokes, hole.medals, false, true, number < MinigolfCourses.hole_count(course))
 		"daily":
-			if MinigolfTwist.counts_for_bests(playing_twist):
-				MinigolfProgress.record(hole.id, ticks)
 			round_results.append({"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost})
 			round_index += 1
 			if round_index < round_ids.size():
@@ -599,6 +664,7 @@ func _finish_round() -> void:
 		_race_check()
 	elif not _round_stats.is_empty():
 		_reveal_unlocks(_round_stats, "round_result")
+	_round_stats = {}
 
 
 ## `--race-check`: after an autoplayed round, shares it and pastes it back plus a friend's code
@@ -625,7 +691,9 @@ func _demo_round_result() -> void:
 		var h := MinigolfCourses.by_id(id)
 		var run := MinigolfDemo.play(h, h.solution, 50)
 		round_results.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
-	world.build(MinigolfCourses.by_id(round_results[2].hole))
+	playing_twist = twist
+	_world_look(twist == MinigolfTwist.NIGHT)
+	world.build(MinigolfTwist.hole(round_results[2].hole, twist), _world_rules())
 	camera.frame(world.hole)
 	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true, twist)
 
@@ -675,8 +743,7 @@ func _send_challenge() -> void:
 		return
 	if last_run.is_empty():
 		return
-	var code := MinigolfShareCode.encode(MinigolfProgress.dressed({"day": today, "id": MinigolfProgress.player_id(),
-		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [last_run]}))
+	var code := MinigolfShareCode.encode(MinigolfProgress.challenge_run(last_run, today))
 	var on := MinigolfCourses.by_id(last_run.hole)
 	_send(texts.challenge_text % [me.name, _where(on), MinigolfScore.time(last_run.ticks, texts.language),
 		MinigolfShareCode.link(code)])
@@ -694,6 +761,7 @@ func _paste() -> void:
 ## Every code in `text`: a day's result joins the table, a challenge starts on its hole (the first
 ## one). `pasted` says it came from the paste button, which tells when nothing was found.
 func _take_codes(text: String, pasted: bool) -> void:
+	_roll_day(_holding_day())
 	var codes := MinigolfShareCode.find_codes(text)
 	if codes.is_empty():
 		if pasted:
@@ -780,12 +848,24 @@ func _show_locker() -> void:
 ## After a result: the first thing the results since `before` (a stats()) unlocked, on its own
 ## card over screen `back`.
 func _reveal_unlocks(before: Dictionary, back: String) -> void:
-	var found := MinigolfProgress.unlocks_since(before)
+	_show_unlock(MinigolfProgress.unlocks_since(before), back, 1.6)
+
+
+## The first of `found` ([[kind, index]]) on its card over screen `back`, after `beat` seconds (so
+## a result's time is seen first) unless the player has moved on by then.
+func _show_unlock(found: Array, back: String, beat: float) -> void:
 	if found.is_empty():
 		return
 	ui.locker_news = true
 	_reveal_back = back
-	ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+	var show := func() -> void: ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+	if beat <= 0.0:
+		show.call()
+		return
+	var run := run_id
+	get_tree().create_timer(beat).timeout.connect(func() -> void:
+		if run == run_id and ui.current == back:
+			show.call())
 
 
 ## The ball and trail change at once; a new flag stands in the next cup built.
@@ -823,6 +903,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and sim.ready():
 			aiming = true
 			drag_start = event.position
+			aim_line = LilloSettings.read("aim", true)
 			aim_step = 0
 			aim_shot = {}
 		elif not event.pressed and aiming:
@@ -854,8 +935,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The aim line for the drag so far, from the camera as it stands now (it eases while pulling
 ## out, and the shot on release reads the same camera).
 func _show_aim_line() -> void:
-	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power,
-		LilloSettings.read("aim", true))
+	ball_view.show_aim(hole, sim.position, camera.world_angle(aim_shot.direction, sim.position), aim_shot.power, aim_line)
 
 
 ## `--ball=<x>,<z>` puts the resting ball there (metres), the camera arriving from
@@ -893,6 +973,8 @@ func _show_static_aim(angle: float, power: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and ui != null:
+		if _roll_day(_holding_day()) and ui.current == "menu":
+			_show_menu()
 		_check_link()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if ui.current == "menu":

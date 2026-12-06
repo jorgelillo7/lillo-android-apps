@@ -21,6 +21,23 @@ static func record(hole_id: String, ticks: int, path := LilloSettings.PATH) -> b
 	return false
 
 
+## Records a hole finished in `mode` ("course", "daily", "challenge", "stroll" or "party") on
+## `twist`: a course hole and a daily hole on a twist that counts for bests keep the better time;
+## a twisted round, a challenge, Stroll and pass and play never change the courses' progress.
+## True when it set a new best.
+static func record_hole(mode: String, hole_id: String, ticks: int, twist: int, path := LilloSettings.PATH) -> bool:
+	if mode == "course" or (mode == "daily" and MinigolfTwist.counts_for_bests(twist)):
+		return record(hole_id, ticks, path)
+	return false
+
+
+## The hole just finished (`last`: {hole, ticks, strokes, ghost}) as a challenge on `day`, worn as
+## the player is now: always played plain, so it carries no twist.
+static func challenge_run(last: Dictionary, day: int, path := LilloSettings.PATH) -> Dictionary:
+	return dressed({"day": day, "id": player_id(path), "kind": MinigolfShareCode.KIND_CHALLENGE,
+		"twist": MinigolfTwist.NONE, "holes": [last]}, path)
+
+
 ## True only until the game has once opened straight on the first hole, and never for a player who
 ## already has a time on any hole: after that the game opens on the menu.
 static func first_launch(path := LilloSettings.PATH) -> bool:
@@ -128,7 +145,7 @@ static func dressed(run: Dictionary, path := LilloSettings.PATH) -> Dictionary:
 	return out
 
 
-## What unlocks cosmetics: {medals, golds (holes with that medal), cups ([bool] per course: a
+## What unlocks cosmetics: {medals (holes with bronze or better), golds (holes with gold), cups ([bool] per course: a
 ## medal on every hole), gold_courses (courses with gold on every hole), days (days today's round
 ## was finished), best_streak (most such days in a row), course_medals ([int] per course: holes
 ## with a medal), most_course_golds (the most golds in one course)}.
@@ -143,9 +160,11 @@ static func stats(path := LilloSettings.PATH) -> Dictionary:
 		var with_medal := 0
 		var with_gold := 0
 		for n in MinigolfCourses.hole_count(c):
-			var s := stars(c, n + 1, path)
-			with_medal += 1 if s > 0 else 0
-			with_gold += 1 if s == 3 else 0
+			# A finish slower than bronze opens the next hole but earns no medal here.
+			var hole := MinigolfCourses.hole(c, n + 1)
+			var medal := MinigolfScore.medal(best(hole.id, path), hole.medals)
+			with_medal += 1 if medal != MinigolfScore.Medal.NONE else 0
+			with_gold += 1 if medal == MinigolfScore.Medal.GOLD else 0
 		medals += with_medal
 		golds += with_gold
 		cups.append(with_medal == MinigolfCourses.hole_count(c))

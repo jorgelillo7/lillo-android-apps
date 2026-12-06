@@ -50,6 +50,7 @@ Not decided here; each needs the owner's call before any code changes.
 
 ## Smaller nits
 
+- Engine core text under 24 px, in every engine game: How to play's body (`engine/core/addons/lillo_core/ui/info_card.gd:37`, 22 px) and the About card (`engine/core/addons/lillo_core/ui/about.gd:36`, `:39`, `:47`, `:51`, `:56`, 20-22 px; the privacy link `:100`, 21 px). Nit, worth yes, for the core-engine PR: 24 px, then check summandos' and minigolf's How to play and About upright and sideways (minigolf's `DESIGN.md` names the exception until then).
 - `SlipperViewModel.kt:36` reads the day directly and `SlipperApp.kt:94` reads it during composition, so a home left open past midnight shows yesterday's run of the day until something recomposes (the run itself uses a fresh seed). Worth low.
 - `apps/tournaments/.../ui/home/HomeScreen.kt:281` hard-codes `playStore("com.jorgelillo.tournaments")` instead of `BuildConfig.APPLICATION_ID`: a renamed package would rate the old one. Nit, worth it (one line): use `BuildConfig.APPLICATION_ID`.
 - Compose core pieces with one app user (`LilloScreenHeader`: christmas-countdown; `LilloSettingRow` and `ConfettiRain`: whos-lying) stay in core; no action.

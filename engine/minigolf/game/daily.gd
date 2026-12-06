@@ -20,5 +20,16 @@ static func round_of(day: int) -> Array:
 	return picked.map(func(i: int) -> String: return all[i].id)
 
 
+## The day the game plays: the clock's day `now`, or `kept` while `holding` (a round of that day
+## is being played or its result is on screen, so it ends and is shared under its own day).
+static func current(kept: int, now: int, holding: bool) -> int:
+	return kept if holding else now
+
+
+## True when `ids` and `twist` (what a round's card shows) are still the round of `day`.
+static func is_round_of(ids: Array, twist: int, day: int) -> bool:
+	return ids == round_of(day) and twist == MinigolfTwist.of_day(day)
+
+
 static func today() -> int:
 	return LilloDaily.today()

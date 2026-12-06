@@ -58,12 +58,12 @@ static func _put(out: PackedByteArray, d: int) -> void:
 
 
 ## The ghost in `bytes` from `offset`, and where it ended: {ghost, next}; {} if the bytes are cut
-## short or hold more samples than a ghost may.
+## short, hold no sample or more samples than a ghost may.
 static func decode(bytes: PackedByteArray, offset := 0) -> Dictionary:
 	if offset + 2 > bytes.size():
 		return {}
 	var count := bytes.decode_u16(offset)
-	if count > MAX_SAMPLES:
+	if count == 0 or count > MAX_SAMPLES:
 		return {}
 	var at := offset + 2
 	var ghost := MinigolfGhost.new()
