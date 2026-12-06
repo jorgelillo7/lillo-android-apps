@@ -132,7 +132,8 @@ class StoredStateTest {
             GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)
         )) {
             val json = Json.encodeToString(SavedState.serializer(), SavedState(settings = settings))
-            assertFalse("CLASSIC" in json || "\"chaos\": true" in json, json)
+            // Compact JSON: a key reads `"chaos":`, with no space.
+            assertFalse("CLASSIC" in json || "\"chaos\":" in json, json)
             assertEquals(settings, JsonStore.decodeStored(SavedState.serializer(), json).settings)
         }
     }

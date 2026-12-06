@@ -273,6 +273,37 @@ class GameTest {
     }
 
     @Test
+    fun aSettingsChangeNeverEndsAMatchInProgress() {
+        // 7 of 10 played: a sixth player's 7 recommended rounds, or a pick of 5, would end it.
+        assertEquals(10, Match.keepGoing(requested = 7, current = 10, played = 7))
+        assertEquals(10, Match.keepGoing(requested = 5, current = 10, played = 7))
+        assertEquals(0, Match.keepGoing(requested = 5, current = 0, played = 12), "past every option: no limit")
+        // A length still ahead of the match, no limit, no match yet, or a match already over: as asked.
+        assertEquals(10, Match.keepGoing(requested = 10, current = 7, played = 5))
+        assertEquals(0, Match.keepGoing(requested = 0, current = 10, played = 7))
+        assertEquals(3, Match.keepGoing(requested = 3, current = 10, played = 0))
+        assertEquals(3, Match.keepGoing(requested = 3, current = 5, played = 5))
+    }
+
+    @Test
+    fun theDealtSimilarWordIsKeptWhenNoCardShowsIt() {
+        val settings = listOf(
+            GameSettings(GameMode.ORIGINAL, impostorHint = false),
+            GameSettings(GameMode.MYSTERIOUS, drawing = true),
+            GameSettings(GameMode.ORIGINAL)
+        )
+        for (setting in settings) {
+            val game = deal(setting)
+            assertEquals("Piscina", game.similarWord, "$setting")
+            // It survives the moves of the game.
+            val civilian = game.cards.first { it.role == Role.CIVILIAN }.player
+            assertEquals("Piscina", game.eliminate(civilian).reveal().similarWord, "$setting")
+        }
+        val noSimilar = WordPack("q", "Solo", "1", listOf(Entry("Playa")))
+        assertNull(Game.deal(players, mysterious, noSimilar, noSimilar.entries.first(), Random(1)).similarWord)
+    }
+
+    @Test
     fun pickerAvoidsRecentWords() {
         val (_, entry) = WordPicker.pick(listOf(pack), recent = listOf("Playa"), random = Random(1))
         assertEquals("Cine", entry.word)

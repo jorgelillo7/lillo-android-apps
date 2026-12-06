@@ -50,6 +50,16 @@ object Match {
 
     fun remaining(played: Int, rounds: Int): Int = (rounds - played).coerceAtLeast(0)
 
+    /**
+     * The match length to keep when [requested] replaces [current] after [played] rounds: a match in
+     * progress is never ended by a settings change, so a length it has already reached becomes the next
+     * option past [played] (or no limit). Before a match, or once it is over, [requested] stands.
+     */
+    fun keepGoing(requested: Int, current: Int, played: Int): Int = when {
+        played == 0 || isOver(played, current) || !isOver(played, requested) -> requested
+        else -> ROUND_OPTIONS.firstOrNull { it > played } ?: 0
+    }
+
     /** Players tied at the top, or nobody if no one scored. */
     fun leaders(scores: Map<String, Int>): List<String> {
         val best = scores.values.maxOrNull()?.takeIf { it > 0 } ?: return emptyList()

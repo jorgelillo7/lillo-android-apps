@@ -88,7 +88,8 @@ internal fun PackPickerScreen(
     onDone: (Set<String>?) -> Unit
 ) {
     val ids = packs.map { it.id }
-    var chosen by rememberSaveable { mutableStateOf(selected.ifEmpty { ids.toSet() }.toList()) }
+    // A stored choice can name packs no longer offered (a seasonal pack out of season): they are not shown.
+    var chosen by rememberSaveable { mutableStateOf(selected.intersect(ids.toSet()).ifEmpty { ids.toSet() }.toList()) }
     val all = chosen.containsAll(ids)
     // Every pack is the empty set (it also takes in packs made later); none keeps what there was.
     val result = {
@@ -437,7 +438,7 @@ internal fun PackEditScreen(
         mutableStateOf(initial.entries.joinToString("\n", transform = WordPacks::toLine))
     }
     val entries = WordPacks.parseEntries(text)
-    val valid = name.isNotBlank() && entries.size >= 3
+    val valid = name.isNotBlank() && entries.size >= PackShare.MIN_WORDS
 
     LilloPage(
         title = stringResource(if (isNew) R.string.packs_new else R.string.packs),
@@ -470,7 +471,13 @@ internal fun PackEditScreen(
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("pack_words")
         )
         Text(
-            if (valid) stringResource(R.string.pack_words_help) else stringResource(R.string.pack_need),
+            if (valid) {
+                stringResource(
+                    R.string.pack_words_help
+                )
+            } else {
+                pluralStringResource(R.plurals.pack_need, PackShare.MIN_WORDS, PackShare.MIN_WORDS)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = if (valid) Neon.Muted else Neon.PinkText,
             modifier = Modifier.padding(top = 6.dp)

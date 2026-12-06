@@ -151,7 +151,14 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         composable<Home> {
             HomeScreen(
                 group = HomeGroup(state.players, state.settings, state.scores, state.roundsPlayed),
-                onContinueMatch = { if (vm.startGame()) nav.navigate(Reveal) },
+                // Setup goes under the round, as when the match started there: every later screen
+                // pops back to it, and a pop to a screen not on the stack would leave the old one up.
+                onContinueMatch = {
+                    if (vm.startGame()) {
+                        nav.navigate(Setup)
+                        nav.navigate(Reveal)
+                    }
+                },
                 onNewMatch = {
                     vm.resetScores()
                     nav.navigate(Setup)
@@ -411,9 +418,7 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
     if (showReport && reported != null) {
         ReportSheet(
             word = reported.civilianWord,
-            decoy = reported.cards.firstNotNullOfOrNull { card ->
-                card.hint ?: card.word?.takeIf { it != reported.civilianWord }
-            },
+            decoy = reported.similarWord,
             pack = reported.category,
             language = language,
             onDismiss = { showReport = false }

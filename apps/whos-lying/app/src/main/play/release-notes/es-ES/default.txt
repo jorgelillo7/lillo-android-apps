@@ -1,2 +1,7 @@
-Más rápida 🚀
-- Se abre antes y las primeras pantallas van más fluidas
+Arreglos 🛠️
+- Una partida seguida desde el inicio acaba en el podio, y atrás desde un resultado vuelve a la preparación
+- Añadir un jugador a media partida ya no borra los puntos
+- Un doble toque rápido en Confirmar voto o Adivinar ya no cierra la app
+- El botón Política de privacidad ahora abre la política de privacidad, no los paquetes del juego
+- Pasada la Navidad, el selector de paquetes ya no se abre sin ninguno marcado
+- Al avisar de una palabra se envía también la palabra parecida

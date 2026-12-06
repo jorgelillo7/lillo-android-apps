@@ -20,15 +20,20 @@ object WordPacks {
      * One entry per line: "Playa / Piscina / Lago" → Entry(Playa, [Piscina, Lago]); "Playa" →
      * Entry(Playa). Blank lines, empty or repeated similar words and repeated entries are dropped.
      */
-    fun parseEntries(text: String): List<Entry> = text.lines()
-        .map { line -> line.split("/").map { it.trim() } }
-        .filter { it.first().isNotEmpty() }
-        .map { parts ->
-            val word = parts.first()
-            Entry(
-                word,
-                parts.drop(1).filter {
-                    it.isNotEmpty() && !it.equals(word, ignoreCase = true)
+    fun parseEntries(text: String): List<Entry> =
+        tidy(text.lines().map { line -> line.split("/").let { Entry(it.first(), it.drop(1)) } })
+
+    /**
+     * [entries] under [parseEntries]' rules: words trimmed, blank words and repeated entries dropped,
+     * and blank or repeated similar words, or the word itself as its own similar word, dropped.
+     */
+    fun tidy(entries: List<Entry>): List<Entry> = entries
+        .map { Entry(it.word.trim(), it.decoys.map(String::trim)) }
+        .filter { it.word.isNotEmpty() }
+        .map { entry ->
+            entry.copy(
+                decoys = entry.decoys.filter {
+                    it.isNotEmpty() && !it.equals(entry.word, ignoreCase = true)
                 }.distinctBy { it.lowercase() }
             )
         }

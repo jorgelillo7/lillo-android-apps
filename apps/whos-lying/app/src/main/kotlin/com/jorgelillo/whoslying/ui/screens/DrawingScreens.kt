@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,7 +66,6 @@ import com.jorgelillo.whoslying.ui.InkColors
 import com.jorgelillo.whoslying.ui.PaperColor
 import com.jorgelillo.whoslying.ui.drawStrokes
 import com.jorgelillo.whoslying.ui.theme.Neon
-import kotlinx.coroutines.delay
 
 /** Drawing mode's clue round: everyone adds to one picture, passing the phone, no talking. */
 @Composable
@@ -259,22 +257,10 @@ private fun DrawingCanvas(strokes: SnapshotStateList<DrawStroke>, ink: Color, mo
 /** Countdown as a shrinking bar. Tap to pause or resume; at zero it beeps and the vote is forced. */
 @Composable
 private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
-    var left by rememberSaveable { mutableIntStateOf(seconds) }
-    var paused by rememberSaveable { mutableStateOf(false) }
-    val timeUp by rememberUpdatedState(onTimeUp)
-    LaunchedEffect(paused) {
-        while (!paused && left > 0) {
-            delay(1_000)
-            left--
-            if (left == 0) {
-                beep()
-                timeUp()
-            }
-        }
-    }
+    val timer = rememberDiscussionTimer(seconds, onTimeUp)
     val color = when {
-        left == 0 -> Neon.Pink
-        left <= 10 -> Neon.Amber
+        timer.isUp -> Neon.Pink
+        timer.left <= 10 -> Neon.Amber
         else -> Neon.Turquoise
     }
     Box(
@@ -283,25 +269,22 @@ private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
             .height(40.dp)
             .clip(CircleShape)
             .background(Neon.Card)
-            .clickable(enabled = left > 0) { paused = !paused }
+            .clickable(enabled = !timer.isUp) { timer.toggle() }
             .testTag("timer"),
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier.align(
                 Alignment.CenterStart
-            ).fillMaxHeight().fillMaxWidth(left.toFloat() / seconds).background(color.copy(alpha = 0.35f))
+            ).fillMaxHeight().fillMaxWidth(timer.fraction).background(color.copy(alpha = 0.35f))
         )
         Text(
-            if (left ==
-                0
-            ) {
+            if (timer.isUp) {
                 stringResource(R.string.timer_up)
             } else {
-                "%d:%02d".format(left / 60, left % 60) +
-                    if (paused) "  ⏸" else ""
+                timer.clock + if (timer.paused) "  ⏸" else ""
             },
-            color = if (left == 0) Neon.PinkText else Neon.Ink,
+            color = if (timer.isUp) Neon.PinkText else Neon.Ink,
             fontWeight = FontWeight.Black
         )
     }
