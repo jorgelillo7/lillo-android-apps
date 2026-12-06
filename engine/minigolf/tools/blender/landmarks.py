@@ -207,15 +207,17 @@ def beach_bar():
         for k, (z0, z1) in enumerate(((0.72, slope), (0.38, 0.8), (0.0, 0.46))):
             lift = 0.035 * k
             body.box((0, lift, (z0 + z1) / 2), (width - 0.04 * k, 0.07, z1 - z0), "rock",
-                     shade=(0.94, 1.02, 1.08)[k], xf=side)
-            tips = 13
+                     shade=(0.8, 0.86, 0.92)[k], xf=side)
+            # A shadowed crease under each layer's hem, then the hem's leaf tips.
+            body.box((0, lift + 0.03, z1 - 0.03), (width - 0.04 * k, 0.02, 0.06), "trunk", shade=1.1, xf=side)
+            tips = 15
             for t in range(tips):
                 x0 = -width / 2 + width * t / tips
                 x1 = x0 + width / tips
-                dip = 0.09 + 0.05 * ((t * 7 + k * 3) % 3) / 2
-                tip = ((x0 + x1) / 2 + 0.02 * ((t % 3) - 1), lift + 0.005, z1 + dip)
-                body.face(((x0, lift + 0.035, z1), (x1, lift + 0.035, z1), tip), "rock",
-                          shade=(0.86, 0.94, 1.0)[k] - 0.06 * (t % 2), xf=side, facing=(0, 1, 0))
+                dip = 0.12 + 0.06 * ((t * 7 + k * 3) % 3) / 2
+                tip = ((x0 + x1) / 2 + 0.025 * ((t % 3) - 1), lift + 0.01, z1 + dip)
+                body.face(((x0, lift + 0.045, z1 - 0.02), (x1, lift + 0.045, z1 - 0.02), tip), "rock",
+                          shade=(0.86, 0.92, 0.98)[k] - 0.1 * (t % 2), xf=side, facing=(0, 1, 0))
                 if k == 0:
                     body.face(((x0, lift - 0.035, z1), (x1, lift - 0.035, z1), tip), "rock", shade=0.7, xf=side,
                               facing=(0, -1, 0))

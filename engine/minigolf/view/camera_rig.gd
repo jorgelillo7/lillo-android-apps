@@ -61,7 +61,7 @@ const PULL_RATE := 4.0
 ## Props tall enough to hide the ball, and how high the chase may tilt to see past them (a
 ## landmark's at least its model's top; the windmill's with its sails turned diagonal).
 const TALL := {"lighthouse": 3.7, "windmill_house": 3.4, "windmill": 3.4, "bandstand": 2.3, "beach_bar": 2.1,
-	"cable_car": 3.0, "fountain": 1.7, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
+	"cable_car": 3.0, "fountain": 1.85, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
 const STEEPEST := 72.0
 
 var hole: MinigolfHole

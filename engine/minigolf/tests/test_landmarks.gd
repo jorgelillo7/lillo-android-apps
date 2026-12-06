@@ -2,7 +2,7 @@ extends GutTest
 ## The landmarks made in Blender, as the world reads them.
 
 const PARTS := {
-	"windmill": ["body", "sails"], "lighthouse": ["body", "lamp", "lamp_frame"], "fountain": ["body"],
+	"windmill": ["body", "sails"], "lighthouse": ["body", "lamp", "lamp_frame"], "fountain": ["body", "water"],
 	"beach_bar": ["body", "canopy"], "bandstand": ["body", "canopy"], "aqueduct": ["deck", "pier", "arch"],
 	"cable_car": ["pylon", "cabin"],
 }
@@ -30,6 +30,20 @@ func test_every_face_has_a_colour_in_every_look() -> void:
 			var shades: PackedFloat32Array = part.shades
 			for s in shades:
 				assert_between(s, 0.4, 2.0, "%s shade" % kind)
+
+
+func test_the_fountain_water_carries_its_flow() -> void:
+	# Running water is drawn by the water shader, which reads the flow from the UVs.
+	var water: Dictionary = MinigolfLandmarkKit.parts("fountain").water
+	assert_eq(water.uvs.size(), water.points.size(), "a UV per corner")
+	var along := 0.0
+	for uv: Vector2 in water.uvs:
+		along = maxf(along, uv.y)
+	assert_gt(along, 1.0, "the streams' v runs along them")
+	var st := MinigolfMeshKit.begin()
+	MinigolfLandmarkKit.draw_water(st, "fountain", "water", Transform3D())
+	var arrays := st.commit_to_arrays()
+	assert_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), water.points.size())
 
 
 func test_the_lighthouse_lamp_stays_where_the_beam_starts() -> void:
