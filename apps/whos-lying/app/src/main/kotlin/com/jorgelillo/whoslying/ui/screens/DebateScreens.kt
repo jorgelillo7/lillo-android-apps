@@ -160,21 +160,10 @@ internal fun DebateScreen(
 /** Big round countdown. Tap to pause or resume; at zero it beeps and the vote is forced. */
 @Composable
 private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
-    var left by rememberSaveable { mutableIntStateOf(seconds) }
-    var paused by rememberSaveable { mutableStateOf(false) }
-    val timeUp by rememberUpdatedState(onTimeUp)
-    LaunchedEffect(paused) {
-        while (!paused && left > 0) {
-            delay(1_000)
-            left--
-            if (left == 0) {
-                beep()
-                timeUp()
-            }
-        }
-    }
+    val timer = rememberDiscussionTimer(seconds, onTimeUp)
+    val left = timer.left
     val color = when {
-        left == 0 -> Neon.Pink
+        timer.isUp -> Neon.Pink
         left <= 10 -> Neon.Amber
         else -> Color.White
     }
@@ -184,7 +173,7 @@ private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
             .fillMaxWidth(0.75f)
             .aspectRatio(1f)
             .clip(CircleShape)
-            .clickable(enabled = left > 0) { paused = !paused }
+            .clickable(enabled = !timer.isUp) { timer.toggle() }
             .testTag("timer"),
         contentAlignment = Alignment.Center
     ) {
@@ -199,7 +188,7 @@ private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
             drawArc(
                 color = color,
                 startAngle = -90f,
-                sweepAngle = 360f * left / seconds,
+                sweepAngle = 360f * timer.fraction,
                 useCenter = false,
                 topLeft = Offset(stroke / 2, stroke / 2),
                 size = Size(size.width - stroke, size.height - stroke),
@@ -207,33 +196,23 @@ private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("%d:%02d".format(left / 60, left % 60), color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
+            Text(timer.clock, color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
             Text(
                 stringResource(
                     when {
-                        left == 0 -> R.string.timer_up
-                        paused -> R.string.timer_paused
+                        timer.isUp -> R.string.timer_up
+                        timer.paused -> R.string.timer_paused
                         else -> R.string.timer_pause
                     }
                 ),
-                color = if (left == 0) Neon.PinkText else Color.White.copy(alpha = 0.8f),
+                color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.bodySmall,
-                fontWeight = if (left == 0) FontWeight.Bold else null,
+                fontWeight = if (timer.isUp) FontWeight.Bold else null,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
         }
     }
-}
-
-internal fun beep() {
-    val tone = runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, ToneGenerator.MAX_VOLUME) }.getOrNull()
-        ?: return
-    if (runCatching { tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 600) }.isFailure) {
-        tone.release()
-        return
-    }
-    Handler(Looper.getMainLooper()).postDelayed({ tone.release() }, 1_000)
 }
 
 /** "Time's up!" for a moment, then straight to the vote. */

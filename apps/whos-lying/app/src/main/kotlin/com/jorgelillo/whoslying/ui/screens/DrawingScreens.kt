@@ -259,22 +259,10 @@ private fun DrawingCanvas(strokes: SnapshotStateList<DrawStroke>, ink: Color, mo
 /** Countdown as a shrinking bar. Tap to pause or resume; at zero it beeps and the vote is forced. */
 @Composable
 private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
-    var left by rememberSaveable { mutableIntStateOf(seconds) }
-    var paused by rememberSaveable { mutableStateOf(false) }
-    val timeUp by rememberUpdatedState(onTimeUp)
-    LaunchedEffect(paused) {
-        while (!paused && left > 0) {
-            delay(1_000)
-            left--
-            if (left == 0) {
-                beep()
-                timeUp()
-            }
-        }
-    }
+    val timer = rememberDiscussionTimer(seconds, onTimeUp)
     val color = when {
-        left == 0 -> Neon.Pink
-        left <= 10 -> Neon.Amber
+        timer.isUp -> Neon.Pink
+        timer.left <= 10 -> Neon.Amber
         else -> Neon.Turquoise
     }
     Box(
@@ -283,25 +271,22 @@ private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
             .height(40.dp)
             .clip(CircleShape)
             .background(Neon.Card)
-            .clickable(enabled = left > 0) { paused = !paused }
+            .clickable(enabled = !timer.isUp) { timer.toggle() }
             .testTag("timer"),
         contentAlignment = Alignment.Center
     ) {
         Box(
             Modifier.align(
                 Alignment.CenterStart
-            ).fillMaxHeight().fillMaxWidth(left.toFloat() / seconds).background(color.copy(alpha = 0.35f))
+            ).fillMaxHeight().fillMaxWidth(timer.fraction).background(color.copy(alpha = 0.35f))
         )
         Text(
-            if (left ==
-                0
-            ) {
+            if (timer.isUp) {
                 stringResource(R.string.timer_up)
             } else {
-                "%d:%02d".format(left / 60, left % 60) +
-                    if (paused) "  ⏸" else ""
+                timer.clock + if (timer.paused) "  ⏸" else ""
             },
-            color = if (left == 0) Neon.PinkText else Neon.Ink,
+            color = if (timer.isUp) Neon.PinkText else Neon.Ink,
             fontWeight = FontWeight.Black
         )
     }

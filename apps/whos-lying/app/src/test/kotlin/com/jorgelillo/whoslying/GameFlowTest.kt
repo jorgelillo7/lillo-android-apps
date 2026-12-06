@@ -1,5 +1,6 @@
 package com.jorgelillo.whoslying
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -45,8 +46,8 @@ class GameFlowTest {
         return ViewModelProvider(activity, factory)["game-en", GameViewModel::class.java]
     }
 
-    @Test
-    fun aWholeGameEndsWithTheImpostorCaught() {
+    /** Welcome, three players, setup and Start: the first card waits to be revealed. */
+    private fun startAGameOfThree() {
         tap("welcome_ok")
         tap("play")
         listOf("Ana", "Bea", "Carlos").forEach { name ->
@@ -54,26 +55,36 @@ class GameFlowTest {
             compose.onNodeWithTag("player_name").performImeAction()
         }
         // "Continue" turns on once the third player is saved, off the UI thread: tapping it before
-        // that lands taps a disabled button and the game never starts (the CI flake of 2026-10).
+        // that lands taps a disabled button and the game never starts.
         compose.waitUntil(TIMEOUT) { viewModel().saved.value?.players?.size == 3 }
         tap("continue")
         tap("start")
+    }
 
-        // Pass the phone: each player slides the curtain up, reads the card and hides it.
-        repeat(3) {
-            compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
-            compose.onNodeWithTag("tap_to_reveal").performTouchInput { swipeUp() }
-            tap("hide")
-        }
+    /** Pass the phone: each player slides the curtain up, reads the card and hides it. */
+    private fun revealEveryCard() = repeat(3) {
+        compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
+        compose.onNodeWithTag("tap_to_reveal").performTouchInput { swipeUp() }
+        tap("hide")
+    }
 
-        // The 3-2-1 countdown, then the debate.
+    /** From the debate (after the 3-2-1 countdown), votes out the only impostor: the result shows. */
+    private fun voteOutTheImpostor() {
         tap("go_vote")
         val impostor = viewModel().game.value!!.cards.single { it.role == Role.IMPOSTOR }.player
         tap("vote_$impostor")
         tap("confirm_vote")
-
         // "Exposed in 3, 2, 1…", then straight to the result: catching the only impostor ends the game.
         compose.waitUntilExactlyOneExists(hasTestTag("result_title"), TIMEOUT)
+    }
+
+    private fun pressBack() = compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+    @Test
+    fun aWholeGameEndsWithTheImpostorCaught() {
+        startAGameOfThree()
+        revealEveryCard()
+        voteOutTheImpostor()
         assertEquals(Outcome.CiviliansWin, viewModel().game.value!!.outcome)
     }
 
@@ -81,7 +92,7 @@ class GameFlowTest {
     @Test
     fun backFromAResultIsSetup() {
         aWholeGameEndsWithTheImpostorCaught()
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        pressBack()
         compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
     }
 
@@ -95,6 +106,72 @@ class GameFlowTest {
         compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
         assertEquals(1, viewModel().saved.value?.roundsPlayed)
     }
+
+    /** A match continued from the home ends on the podium, whose New match opens setup from zero. */
+    @Test
+    fun aMatchContinuedFromTheHomePlaysToThePodium() {
+        aWholeGameEndsWithTheImpostorCaught()
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.roundsPlayed == 1 }
+        compose.runOnUiThread { viewModel().updateSettings { it.copy(rounds = 2) } }
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.settings?.rounds == 2 }
+        tap("home")
+        tap("continue_match")
+        revealEveryCard()
+        voteOutTheImpostor()
+        tap("see_winner")
+        tap("new_match")
+        compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+        compose.onNodeWithTag("podium_title").assertDoesNotExist()
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.roundsPlayed == 0 }
+        assertEquals(emptyMap(), viewModel().saved.value?.scores)
+    }
+
+    /** Back from the result of a round continued from the home is setup, as in a match started there. */
+    @Test
+    fun backFromAContinuedRoundsResultIsSetup() {
+        aWholeGameEndsWithTheImpostorCaught()
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.roundsPlayed == 1 }
+        tap("home")
+        tap("continue_match")
+        revealEveryCard()
+        voteOutTheImpostor()
+        pressBack()
+        compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+        compose.onNodeWithTag("result_title").assertDoesNotExist()
+    }
+
+    /**
+     * The discussion timer on the main clock: a tap pauses it, and at zero "Time's up!" sends the
+     * group to a vote with no way back to the debate.
+     */
+    @Test
+    fun theDiscussionTimerPausesAndThenForcesTheVote() {
+        startAGameOfThree()
+        revealEveryCard()
+        compose.waitUntilExactlyOneExists(hasTestTag("timer"), TIMEOUT)
+        compose.mainClock.autoAdvance = false
+        tap("timer")
+        val paused = timerText()
+        compose.mainClock.advanceTimeBy(DISCUSSION_MILLIS + 20_000)
+        assertEquals(paused, timerText(), "paused")
+        compose.onNodeWithTag("time_up").assertDoesNotExist()
+
+        tap("timer")
+        compose.mainClock.advanceTimeBy(DISCUSSION_MILLIS + 1_000)
+        compose.onNodeWithTag("time_up").assertExists()
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.mainClock.autoAdvance = true
+        compose.waitUntilExactlyOneExists(hasTestTag("confirm_vote"), TIMEOUT)
+        assertEquals(true, viewModel().voteForced.value)
+        compose.onNodeWithTag("back_to_debate").assertDoesNotExist()
+        pressBack()
+        compose.waitForIdle()
+        compose.onNodeWithTag("confirm_vote").assertExists()
+        compose.onNodeWithTag("go_vote").assertDoesNotExist()
+    }
+
+    private fun timerText(): String =
+        compose.onNodeWithTag("timer").fetchSemanticsNode().config[SemanticsProperties.Text].joinToString(" ")
 
     @Test
     fun aNewMatchFromTheHomeStartsFromZero() {
@@ -157,5 +234,8 @@ class GameFlowTest {
     private companion object {
         // Generous: on a busy CI runner the first DataStore read and screen can take over 10 s.
         const val TIMEOUT = 30_000L
+
+        /** Three players get the recommended minute each. */
+        const val DISCUSSION_MILLIS = 180_000L
     }
 }

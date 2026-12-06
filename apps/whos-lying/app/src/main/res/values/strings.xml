@@ -113,7 +113,7 @@
     <string name="pack_words_help">Similar words are optional and you can add several (Beach / Pool / Lake): the impostor gets one at random. Without them, they get another word from the pack.</string>
     <string name="pack_save">Save</string>
     <string name="pack_delete">Delete pack</string>
-    <string name="pack_need">Add a name and at least 3 words</string>
+    <string name="pack_need">Add a name and at least %1$d words</string>
 
     <!-- How to play -->
     <string name="how_1_title">1 · Get your word</string>

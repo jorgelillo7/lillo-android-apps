@@ -25,10 +25,14 @@ object PackShare {
      * The pack in a link, a chat message with one, or a bare code, ready to save as one of the
      * user's packs under a new id of its own (a link can't overwrite a pack the user has); null if
      * there is none, it isn't playable (no name, fewer than 3 words) or it is larger than any pack
-     * the app makes.
+     * the app makes. Its entries are tidied as the pack editor tidies them ([WordPacks.tidy]), so a
+     * hand-made link cannot deal a blank similar word, or the word itself as its similar word.
      */
     fun fromText(text: String, newId: () -> String = { "custom-" + UUID.randomUUID() }): WordPack? =
-        links.fromText(text)?.takeIf(::isWellFormed)?.copy(id = newId(), custom = true)
+        links.fromText(text)
+            ?.let { it.copy(entries = WordPacks.tidy(it.entries)) }
+            ?.takeIf(::isWellFormed)
+            ?.copy(id = newId(), custom = true)
 
     const val MIN_WORDS = 3
     const val MAX_WORDS = 500

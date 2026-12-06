@@ -1,5 +1,6 @@
 package com.jorgelillo.whoslying.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
@@ -15,7 +16,9 @@ import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.Scoring
+import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
+import com.jorgelillo.whoslying.domain.WordPicker
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -342,6 +345,128 @@ class GameViewModelTest {
         val savedState = SavedStateHandle()
         viewModel(savedState = savedState)
         assertNull(viewModel(savedState = savedState.afterProcessDeath()).game.value)
+    }
+
+    /** Plays one game of the group to its end by voting out every impostor. */
+    private fun GameViewModel.winARound() {
+        assertTrue(startGame())
+        game.value!!.cards.filter { it.role == Role.IMPOSTOR }.forEach { eliminate(it.player) }
+        assertTrue(game.value!!.isOver)
+    }
+
+    @Test
+    fun aGroupChangeMidMatchKeepsTheMatchGoing() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani")
+            awaitMatching { it.players.size == 4 }
+            repeat(3) { round ->
+                vm.winARound()
+                awaitMatching { it.roundsPlayed == round + 1 }
+            }
+            val scores = vm.saved.value!!.scores
+            // Thirteen players are recommended 3 rounds: the 3 already played would end the match.
+            vm.addPlayers("Eva", "Fran", "Gus", "Hugo", "Inés", "Juan", "Kike", "Lola", "Mar")
+            assertEquals(5, awaitMatching { it.players.size == 13 }.settings.rounds)
+            // Picking 3 rounds in setup does not end it either.
+            vm.updateSettings { it.copy(rounds = 3, discussionSeconds = 60) }
+            assertEquals(5, awaitMatching { it.settings.discussionSeconds == 60 }.settings.rounds)
+            // The next start keeps the scores: the match goes on.
+            assertTrue(vm.startGame())
+            val next = awaitMatching { it.recentWords.size == 4 }
+            assertEquals(3 to scores, next.roundsPlayed to next.scores)
+        }
+    }
+
+    /** A second tap on Confirm vote or Guess, landing before the screen leaves, is ignored. */
+    @Test
+    fun aSecondVoteOrGuessIsIgnored() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani")
+            awaitMatching { it.players.size == 4 }
+            vm.updateSettings { it.copy(impostorLastGuess = true) }
+            awaitMatching { it.settings.impostorLastGuess }
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertTrue(vm.startGame())
+        val game = vm.game.value!!
+        val impostor = game.cards.single { it.role == Role.IMPOSTOR }.player
+        val civilian = game.cards.first { it.role == Role.CIVILIAN }.player
+        vm.eliminate(impostor)
+        vm.eliminate(impostor) // the guess is pending: no vote
+        vm.eliminate(civilian)
+        assertEquals(impostor, vm.game.value!!.pendingGuess)
+        assertTrue(vm.guess(game.civilianWord))
+        assertTrue(vm.guess("wrong"), "the game already ended on the right guess")
+        vm.eliminate(civilian)
+        assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
+        assertEquals(3, vm.game.value!!.alive.size)
+    }
+
+    @Test
+    fun ownPacksAreSavedCopiedAndDeleted() = runTest {
+        val vm = viewModel()
+        val builtIn = vm.builtInPacks.first()
+        val own = WordPack(vm.newPackId(), "Class", "🏫", WordPacks.parseEntries("Desk\nChalk\nBell"))
+        val copy = builtIn.copy(id = vm.newPackId(), name = "My ${builtIn.name}", custom = true)
+        vm.saved.filterNotNull().test {
+            vm.savePack(own)
+            vm.savePack(copy)
+            val saved = awaitMatching { it.customPacks.size == 2 }
+            assertEquals(listOf(own.id, copy.id), saved.customPacks.map { it.id })
+            assertTrue(saved.customPacks.all { it.custom })
+            assertEquals(vm.builtInPacks.size + 2, vm.allPacks(saved).size, "a copy leaves the built-in pack")
+
+            vm.savePack(own.copy(name = "Class 3B"))
+            assertEquals("Class 3B", awaitMatching { it.customPacks.any { p -> p.name == "Class 3B" } }.customPacks[1].name)
+
+            // Deleting a chosen pack drops it from the choice too.
+            vm.choosePacks(setOf(own.id, builtIn.id))
+            awaitMatching { it.settings.packIds.size == 2 }
+            vm.deletePack(own.id)
+            val after = awaitMatching { it.customPacks.size == 1 }
+            assertEquals(listOf(copy.id), after.customPacks.map { it.id })
+            assertEquals(setOf(builtIn.id), after.settings.packIds)
+        }
+    }
+
+    /** Drawing mode: the canvas is kept across the rounds of a game and cleared by a new game. */
+    @Test
+    fun theDrawingIsKeptAcrossRoundsAndClearedByANewGame() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani", "Eva")
+            awaitMatching { it.players.size == 5 }
+            vm.updateSettings { it.copy(drawing = true) }
+            awaitMatching { it.settings.drawing }
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertTrue(vm.startGame())
+        val stroke = DrawStroke(InkColors.first()).apply { points += Offset(0.1f, 0.2f) }
+        vm.strokes += stroke
+        vm.eliminate(vm.game.value!!.cards.first { it.role == Role.CIVILIAN }.player)
+        vm.dismissElimination()
+        assertEquals(listOf(stroke), vm.strokes.toList(), "kept for the next round of discussion")
+        assertTrue(vm.startGame())
+        assertTrue(vm.strokes.isEmpty())
+    }
+
+    /** The picker remembers up to WordPicker.RECENT_MEMORY played words, newest first. */
+    @Test
+    fun playedWordsAreRememberedUpToTheLimit() = runTest {
+        val store = store()
+        val old = (1..WordPicker.RECENT_MEMORY).map { "old-$it" }
+        store.update { it.copy(players = listOf("Ana", "Bea", "Carlos"), recentWords = old) }
+        val vm = viewModel(store)
+        vm.saved.filterNotNull().test {
+            awaitMatching { it.players.size == 3 }
+            assertTrue(vm.startGame())
+            val word = vm.game.value!!.civilianWord
+            val recent = awaitMatching { it.recentWords.first() == word }.recentWords
+            assertEquals(WordPicker.RECENT_MEMORY, recent.size)
+            assertEquals(listOf(word) + old.dropLast(1), recent)
+        }
     }
 
     @Test
