@@ -95,11 +95,9 @@ class JaleoTest {
         val events = listOf(match, concert)
         assertEquals(match, assertIs<Day.Busy>(Jaleo.headline(events, at("2026-12-05", "16:59"))).event)
         assertEquals(concert, assertIs<Day.Busy>(Jaleo.headline(events, at("2026-12-05", "17:00"))).event)
-        assertEquals(
-            Day.Calm(LocalDate.of(2026, 11, 26)),
-            Jaleo.headline(listOf(viking), at("2026-11-25", "23:59")),
-            "a 21:00 match is over at midnight"
-        )
+        val evening = event("evening", "2026-11-25", time = "20:00")
+        assertIs<Day.Busy>(Jaleo.headline(listOf(evening), at("2026-11-25", "22:59")))
+        assertEquals(Day.Calm(LocalDate.of(2026, 11, 26)), Jaleo.headline(listOf(evening), at("2026-11-25", "23:00")))
     }
 
     @Test

@@ -2,6 +2,8 @@ package com.jorgelillo.stadiumevents.widget
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.ui.unit.DpSize
@@ -115,6 +117,9 @@ class JaleoWidgetTest {
             View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
         )
         host.layout(0, 0, width, height)
-        host.captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = LilloRoborazziOptions)
+        // Drawn into a bitmap: a launcher's RemoteViews have no Activity, which a view capture needs.
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        host.draw(Canvas(bitmap))
+        bitmap.captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = LilloRoborazziOptions)
     }
 }
