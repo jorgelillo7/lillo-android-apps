@@ -75,7 +75,7 @@ static func _render(look: Dictionary, key: String, host) -> void:
 	var texture := ImageTexture.create_from_image(viewport.get_texture().get_image())
 	viewport.queue_free()
 	_done[key] = texture
-	for picture: TextureRect in _waiting.get(key, []):
+	for picture in _waiting.get(key, []):
 		if is_instance_valid(picture):
 			picture.texture = texture
 	_waiting.erase(key)

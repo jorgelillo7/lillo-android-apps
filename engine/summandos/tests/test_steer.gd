@@ -32,3 +32,10 @@ func test_a_mouse_steers_as_far_as_a_finger() -> void:
 
 func test_events_that_are_not_drags_do_not_steer() -> void:
 	assert_eq(SummandosSteer.shift(InputEventKey.new(), true, 720.0, 10.0), 0.0)
+
+
+func test_a_second_finger_steers_by_the_same_reach() -> void:
+	var second := _touch_drag(72.0)
+	second.index = 1
+	assert_almost_eq(SummandosSteer.shift(second, true, 720.0, 10.0), 72.0 / 720.0 * 10.0 * 2.8, 0.0001,
+		"Godot emulates the mouse for the first finger only, so a second one steers by the full reach")
