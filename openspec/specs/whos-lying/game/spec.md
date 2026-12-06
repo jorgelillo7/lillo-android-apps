@@ -325,4 +325,4 @@ A note shown on every launch would only teach the group to dismiss it unread.
 - **WHEN** the app starts for the first time and Ok is tapped with the box as it came **THEN** the note closes and `welcomeSeen` is saved
 - **WHEN** the box is unticked and Ok is tapped **THEN** the note closes, the home is behind it and `welcomeSeen` stays unsaved
 - *Verifies:* `theWelcomeNoteIsRememberedWhenClosedWithTheBoxTickedByDefault`,
-  `theWelcomeNoteComesBackNextTimeWhenTheBoxIsUntickedBeforeClosing`
+  `theWelcomeNoteIsNotMarkedSeenWhenTheBoxIsUntickedBeforeClosing`

@@ -10,7 +10,6 @@ import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.whoslying.ui.GameViewModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,17 +46,19 @@ class WelcomeNoteFlowTest {
         assertFalse(noteShown())
     }
 
-    /** Unticking the box closes the note for now only: it is not remembered, so the next start shows it again. */
+    /** Unticking the box closes the note for now only: it is not marked seen, so a later start shows it again. */
     @Test
-    fun theWelcomeNoteComesBackNextTimeWhenTheBoxIsUntickedBeforeClosing() {
+    fun theWelcomeNoteIsNotMarkedSeenWhenTheBoxIsUntickedBeforeClosing() {
         compose.waitUntil(TIMEOUT) { noteShown() }
         tap("welcome_dont_show")
         tap("welcome_ok")
-        compose.waitUntil(TIMEOUT) { !noteShown() }
+        compose.waitUntil(TIMEOUT) { !noteShown() && playShown() }
+        assertEquals(false, viewModel().saved.value?.welcomeSeen)
         compose.waitForIdle()
         assertEquals(false, viewModel().saved.value?.welcomeSeen)
-        assertTrue(compose.onAllNodes(hasTestTag("play")).fetchSemanticsNodes().isNotEmpty(), "the home is behind it")
     }
+
+    private fun playShown() = compose.onAllNodes(hasTestTag("play")).fetchSemanticsNodes().isNotEmpty()
 
     private companion object {
         const val TIMEOUT = 10_000L
