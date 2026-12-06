@@ -1,4 +1,2 @@
-El Gran Llorón is now a penalty game ⚽😭
-- Tournament: pick a manager, a pack before every match (keep one card) and retry if knocked out
-- Two players on one phone: aim, pass the phone, your friend dives without looking
-- Drag to the goal to shoot; tap a side to save
+- The back button or gesture steps back one screen and leaves the game from the home; during a shootout it asks before you leave
+- Turning the phone lays out every screen for the new way round

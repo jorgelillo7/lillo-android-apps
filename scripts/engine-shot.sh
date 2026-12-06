@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Screenshot of a game-engine project on the Mac, drawn by the real renderer:
-#   scripts/engine-shot.sh [--landscape|--store|--tablet] [--progress <file.cfg>] engine/<game> <out.png> <seconds> [-- game options]
+#   scripts/engine-shot.sh [--landscape|--store|--tablet|--tablet-portrait] [--progress <file.cfg>] engine/<game> <out.png> <seconds> [-- game options]
 # Upright 540x1170 unless --landscape (1170x540) or --store (1080x2424, drawn off-screen at
 # Play's phone size; the game's main scene must call LilloCapture.rehost) or --tablet (2560x1600,
-# a 10" tablet sideways, the same way). --progress puts a settings.cfg in the game's
+# a 10" tablet sideways, the same way) or --tablet-portrait (1600x2560, the tablet upright). --progress puts a settings.cfg in the game's
 # user folder for the shot (e.g. stars for a level map) and restores the player's own afterwards.
 # Needs the screen unlocked: with it locked Godot draws nothing (use the emulator instead). With no
 # picture it fails and prints Godot's errors, which are usually the reason (a script that does not

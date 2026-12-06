@@ -4,7 +4,7 @@ Every command runs from the repo root.
 
 ## Tests and checks
 ```bash
-scripts/engine-test.sh engine/league-cards          # GUT tests: shootout, cup, cards, palette, footballer
+scripts/engine-test.sh engine/league-cards          # GUT tests: shootout, cup, cards, palette, footballer, screens
 python3 scripts/engine_profile_check.py engine/league-cards
 ```
 
@@ -22,7 +22,8 @@ scripts/engine-shot.sh --landscape engine/league-cards /tmp/pick.png 3 -- --me=r
 ```
 - `--me` sets the manager, `--seed` the tournament.
 - `--screen=`: `who` (pick a manager), `bracket`, `pack`, `pick` (a card marked, the chart's
-  preview), `shoot` (the first kick), `duo` and `curtain` (2 players).
+  preview), `shoot` (the first kick), `leave` (the question back asks during a shootout), `end` (a
+  lost match), `duo` and `curtain` (2 players).
 
 ## Icon and Play listing
 ```bash
