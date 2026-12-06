@@ -16,8 +16,9 @@
   −/Fit/+ buttons when the screen is not short and the bracket does not fit at full size)
 - ♟️ **Swiss**: rounds by ranking without rematches, one bye per player, 3/1/0 points and the
   organised-play tie-breakers (OMW, GW, OGW, floored at 33 %); optional top 2/4/8 knockout. Past
-  the recommended rounds (up to everyone meeting everyone) the rounds follow a round-robin
-  rotation, the round closest to the standings each time, so no rematch ever comes up; a result
+  the recommended rounds pairing still goes by points, replaying a match only when nothing else is
+  left; a Swiss set to the last two counts (everyone meets everyone, or all but one) pairs every
+  round after the first from a round-robin rotation instead, so no rematch ever comes up; a result
   corrected after the top cut started seeds the cut again while it has no result
 - 🎲 Random draw, re-draw until the first result is in
 - 📝 Best of 1, 3 or 5; results like "Pepe beat Luis 2–1" with an optional comment ("20 vidas a 0");

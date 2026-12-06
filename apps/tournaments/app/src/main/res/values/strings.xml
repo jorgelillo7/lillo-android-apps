@@ -107,7 +107,7 @@
     <string name="result_draw_sentence">%1$s and %2$s drew %3$d–%4$d</string>
     <string name="result_resets_later">Changing this result clears the matches that came after it.</string>
     <string name="result_reseeds_cut">The top cut has started: changing this result seeds it again from the new standings.</string>
-    <string name="result_cut_stays">The top cut already has results: it stays as it is whatever this result.</string>
+    <string name="result_cut_stays">The top cut already has results: it stays as it is, whatever this result becomes.</string>
     <string name="result_clear_resets_later">Clearing this result also clears the matches that came after it.</string>
     <string name="result_save">Save result</string>
     <string name="result_clear">Clear result</string>

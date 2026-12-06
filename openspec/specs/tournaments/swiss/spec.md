@@ -1,11 +1,11 @@
 # Capability: swiss
 
 Swiss rounds: everyone plays every round against a similarly ranked opponent, with no
-rematches over any number of rounds setup offers, one bye per player, organised-play points and tie-breakers, and an optional
+rematches over the recommended rounds and the last two counts setup offers, one bye per player, organised-play points and tie-breakers, and an optional
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
-- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`)
+- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`)
 
 ---
 
@@ -25,26 +25,37 @@ SHALL be re-pairable, and once a result is in it SHALL NOT.
 - *Verifies:* `recommendedRounds`, `noRematchesAndOneByeEach`, `byeCountsAsAWin`,
   `unpairWhileTheRoundIsUntouched`
 
-### Requirement: More rounds than recommended still pair without rematches
+### Requirement: More rounds than recommended: by points, a rotation at the last two counts
 
-Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`), where pairing each
-round greedily by points runs out of new opponents. Past the recommended rounds the rounds
-SHALL follow a round-robin rotation (the circle method) seated from round 1's pairings, each
-round the unused rotation round whose pairs sit closest in the standings: no pair SHALL meet
-twice and nobody SHALL get two byes, for any round count setup offers. Pairing SHALL return at
-once for the biggest field at its most rounds. A tournament whose rounds don't follow the
-rotation (paired by an earlier version) SHALL still get its next round, from a bounded search,
-and a pairing that repeats an earlier match SHALL be marked as a rematch in the match list.
+Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`). Up to the recommended
+rounds pairing SHALL be the released app's, pairing for pairing. Past them it SHALL still go by
+points, with the bye chosen inside a bounded search, and SHALL repeat a match or give a second
+bye only when no pairing avoids both. A Swiss set to the last two counts setup offers
+(`Swiss.usesRotation`: n − 2 and n − 1 for an even field, n − 1 and n for an odd one) SHALL pair
+every round after the first from a round-robin rotation (the circle method) seated from round
+1's pairings, each round the unused rotation round whose pairs sit closest in the standings: no
+pair SHALL meet twice and nobody SHALL get two byes. One whose rounds don't follow the rotation
+(paired by an earlier version) SHALL go by points. Pairing SHALL return at once for the biggest
+field, whatever its history, and a pairing that repeats an earlier match SHALL be marked as a
+rematch in the match list.
 
-A round runs inside the store update: a search that grows with the field would stall every save.
+Measured over 300 tournaments each, pairing by points leaves a rematch only at those two counts
+(6 % of 8-player, 13 % of 12-player and 25 % of 16-player tournaments), while the rotation puts a
+winner against a loser in round 2 in 41 to 95 % of them. A round runs inside the store update: a
+search that grows with the history would stall every save.
 
-#### Scenario: any round count
-- **WHEN** 3 to 12 players play every round count from the recommended one to the most, twenty seeds each, with random results and draws **THEN** no pair meets twice, nobody has two byes and everyone is seated every round
-- **WHEN** eight players play five rounds **THEN** round 4's first table holds one of the top two of the standings
-- **WHEN** 64 players play 63 rounds **THEN** every round pairs, the whole run takes well under 30 seconds, with no rematch
+#### Scenario: pairing past the recommended rounds
+- **WHEN** 3 to 16 players play the recommended rounds, five seeds each, with random results and draws **THEN** every round pairs exactly as the released app paired it
+- **WHEN** 5 to 10 players play a count past the recommended one and below the last two, twenty seeds each **THEN** a round repeats a match only when trying every pairing finds none without a rematch or a second bye
+- **WHEN** 3 to 16 players play one of the last two counts, twenty seeds each **THEN** no pair meets twice, nobody has two byes and everyone is seated every round; for 8 players those counts are 6 and 7, for 6 players 4 and 5
+- **WHEN** 64 players play 63 rounds (the rotation) and 61 rounds (by points) **THEN** each run takes well under 30 seconds, and the 63 rounds have no rematch
+- **WHEN** a crafted link holds 62 rounds of 64 players all played across a group of 33 and one of 31 **THEN** the next round, which no pairing can give without a rematch, is paired in well under a second
 - **WHEN** six players paired by the earlier greedy pairing, one rematch already in, ask for round 5 **THEN** it is paired with everyone seated
-- *Verifies:* `anyRoundCountSetupOffersPairsWithoutRematches`, `pastTheRecommendedRoundsTheLeadersStillMeet`,
-  `sixtyFourPlayersAndSixtyThreeRoundsPairQuickly`, `aTournamentPairedTheOldWayStillGetsItsNextRound`
+- **WHEN** the match list shows a Swiss round that replays an earlier match **THEN** that card, and only that one, says "Rematch"
+- *Verifies:* `upToTheRecommendedRoundsPairingIsTheReleasedOne`, `extraRoundsAvoidARematchWhileAPairingWithoutOneExists`,
+  `theLastTwoRoundCountsNeverRematch`, `sixtyFourPlayersPairQuicklyForEveryRound`,
+  `aCraftedHistoryThatExhaustsTheSearchStillPairsQuickly`, `aTournamentPairedTheOldWayStillGetsItsNextRound`,
+  `aRepeatedSwissPairingIsMarkedAsARematch`
 
 ### Requirement: Standings follow the organised-play rules
 

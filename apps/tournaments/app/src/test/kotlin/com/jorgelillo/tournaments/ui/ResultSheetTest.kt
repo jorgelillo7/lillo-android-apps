@@ -142,6 +142,6 @@ class ResultSheetTest {
         val t = Tournaments.record(cut, cut.round(Stage.ELIMINATION, 1).first(), 2, 0)
         open(t, t.round(Stage.SWISS, 1).first())
         compose.onNodeWithTag("cut_warning")
-            .assertTextEquals("The top cut already has results: it stays as it is whatever this result.")
+            .assertTextEquals("The top cut already has results: it stays as it is, whatever this result becomes.")
     }
 }

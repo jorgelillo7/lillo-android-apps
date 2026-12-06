@@ -70,6 +70,7 @@ not one already decided when it opens, and not again when the screen is recreate
 
 #### Scenario: celebrating
 - **WHEN** a two-player final gets its result while shown, then the screen is recreated **THEN** the phone buzzed once
+- **WHEN** the final's result is then cleared and entered again **THEN** the phone buzzes a second time
 - *Verifies:* `theChampionIsCelebratedOnceNotAgainWhenTheScreenIsRecreated`
 
 ### Requirement: The two-sided layout and the champion's path

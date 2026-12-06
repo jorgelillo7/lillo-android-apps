@@ -60,5 +60,15 @@ class CelebrationTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
         assertEquals(1, buzzes)
+
+        // The final's result cleared, then the same winner entered again: celebrated again.
+        val final = cup.round(Stage.ELIMINATION, 1).single()
+        cup = Tournaments.clear(cup, final)
+        compose.runOnIdle { shown = cup }
+        compose.waitForIdle()
+        cup = Tournaments.record(cup, cup.round(Stage.ELIMINATION, 1).single(), 2, 0)
+        compose.runOnIdle { shown = cup }
+        compose.waitForIdle()
+        assertEquals(2, buzzes)
     }
 }
