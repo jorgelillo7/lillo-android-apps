@@ -22,7 +22,7 @@ on:
 concurrency:
   group: smoke-${{ github.ref }}
   # A cancelled master run saves no cache.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
