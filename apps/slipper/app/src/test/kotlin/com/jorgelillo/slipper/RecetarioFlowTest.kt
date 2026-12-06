@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The recipe book from the home screen: the recipes earned by golden croquetas show their names, the
- * rest read "???", and back returns home. One test per class: the DataStore file opens once per process.
+ * rest read "???", and back returns home.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

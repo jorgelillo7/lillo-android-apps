@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.jorgelillo.core.platform.JsonStoreRule
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.decisionwheel.domain.AppState
 import java.io.File
@@ -24,17 +23,14 @@ import org.robolectric.annotation.Config
 
 /**
  * The app's main journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an
- * emulator but in seconds: spin a preset wheel and accept the result; create a wheel. Each test
- * starts from the preset wheels ([JsonStoreRule]).
+ * emulator but in seconds: spin a preset wheel and accept the result; create a wheel. Robolectric
+ * gives each test its own app data, so each starts from an empty store.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class WheelFlowTest {
-    @get:Rule(order = 0)
-    val stores = JsonStoreRule()
-
-    @get:Rule(order = 1)
+    @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)

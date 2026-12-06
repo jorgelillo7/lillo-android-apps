@@ -19,8 +19,7 @@ import org.robolectric.annotation.Config
 /**
  * The app's one journey through the real MainActivity on the JVM, like tools/smoke_test.sh on an
  * emulator but in seconds: first open downloads the events and answers tomorrow (a sample match),
- * lists the next busy days, and the About sheet opens and closes. One test per class: the app's
- * DataStore file can only be open once per process.
+ * lists the next busy days, and the About sheet opens and closes.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

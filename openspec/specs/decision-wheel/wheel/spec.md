@@ -184,12 +184,18 @@ Save SHALL keep it. Deleting a wheel SHALL ask first.
 
 ### Requirement: Spinning, accepting and creating works end to end
 
-A user SHALL be able to spin a wheel, accept the result and create a wheel in one session.
+A user SHALL be able to spin a wheel and accept the result, and to create a wheel, through the
+real app.
 
-#### Scenario: the flow
+#### Scenario: spin and accept
 - **WHEN** the user opens the eat-out preset, spins and accepts
-- **THEN** one decision is stored for that wheel with one of its options, and a new wheel "Smoke" with options One, Two and Three is created, saved with those options, and opens ready to spin
-- *Verifies:* `spinAPresetWheelAndAcceptTheResult`, `createAWheel`
+- **THEN** one decision is stored for that wheel with one of its options, home shows it, and "Spin again" opens that wheel
+- *Verifies:* `spinAPresetWheelAndAcceptTheResult`
+
+#### Scenario: create a wheel
+- **WHEN** the user creates a wheel "Smoke" with options One, Two and Three
+- **THEN** it is saved with those options and opens ready to spin
+- *Verifies:* `createAWheel`
 
 ### Requirement: A spin survives the activity being recreated
 

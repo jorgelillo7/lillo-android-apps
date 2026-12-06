@@ -6,13 +6,10 @@ plugins {
 
 android {
     namespace = "com.jorgelillo.core.platform"
-    testFixtures { enable = true }
 }
 
 dependencies {
     api(libs.androidx.dataStore.preferences)
     api(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)
-
-    testFixturesApi(libs.junit)
 }

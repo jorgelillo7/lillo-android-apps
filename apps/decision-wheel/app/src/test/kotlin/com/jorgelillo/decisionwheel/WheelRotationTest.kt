@@ -22,8 +22,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Turning the phone recreates the activity: a spin in flight still lands and shows what the pointer
- * shows, and a finished spin keeps its angle. One test per class: the app's DataStore file can only
- * be open once per process.
+ * shows, and a finished spin keeps its angle.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

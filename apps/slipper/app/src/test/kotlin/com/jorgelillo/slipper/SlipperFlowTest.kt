@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 /**
  * A whole run through the real MainActivity on the JVM: play, get caught (no taps: the kid runs
  * into furniture and slippers until the grandma closes the gap), the result, and the next run. The game asks for a frame every frame, so
- * the test moves Compose's clock itself. One test per class: the DataStore file opens once per process.
+ * the test moves Compose's clock itself.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 /** The Viking match is on Wednesday 25 November 2026 at 21:00; nothing reminded the evening before. */
 class MorningApplication : ClockedApplication(LocalDate.of(2026, 11, 24))
 
-/** The morning catch-up on the event day. One test per class: the app's DataStore opens once per process. */
+/** The morning catch-up on the event day. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = MorningApplication::class)
 class MorningWorkerTest {

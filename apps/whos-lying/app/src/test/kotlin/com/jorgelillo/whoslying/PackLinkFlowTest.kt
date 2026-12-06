@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 
 /**
  * A pack link opened from a chat starts the real MainActivity, which saves the pack as one of the
- * group's own and shows the packs. One test per class: the DataStore file opens once per process.
+ * group's own and shows the packs.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

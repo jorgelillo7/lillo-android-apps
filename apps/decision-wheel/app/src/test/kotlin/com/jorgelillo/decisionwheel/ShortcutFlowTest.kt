@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 
 /**
  * A launcher shortcut opens its wheel ready to spin; one to a wheel deleted since stays on the
- * home. One test per class: the app's DataStore file can only be open once per process.
+ * home.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

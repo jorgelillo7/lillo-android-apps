@@ -24,8 +24,7 @@ import org.robolectric.annotation.Config
 /**
  * The store screenshots' demo through the real MainActivity, launched with the debug extra: the
  * fixed run, no lesson, standing still at its first stop on the same score the engine gives, a
- * tap going on to the next, and the run ending once the autopilot lets go. One test per class: the
- * DataStore file opens once per process.
+ * tap going on to the next, and the run ending once the autopilot lets go.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)

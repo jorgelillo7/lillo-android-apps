@@ -10,7 +10,6 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.jorgelillo.core.platform.JsonStoreRule
 import com.jorgelillo.core.screenshottesting.tapTag
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Share
@@ -28,17 +27,14 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter
 /**
  * Whole journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an emulator
  * but in seconds: a 4-player knockout from new tournament to champion, and a link with a newer copy
- * of a tournament opened from a chat, turned down once and accepted the second time. Each test
- * starts from an empty library ([JsonStoreRule]).
+ * of a tournament opened from a chat, turned down once and accepted the second time. Robolectric
+ * gives each test its own app data, so each starts from an empty store.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class TournamentFlowTest {
-    @get:Rule(order = 0)
-    val stores = JsonStoreRule()
-
-    @get:Rule(order = 1)
+    @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)

@@ -32,6 +32,4 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.lifecycle.viewModelCompose)
     implementation(libs.androidx.navigation.compose)
-
-    testImplementation(testFixtures(projects.core.platform))
 }
