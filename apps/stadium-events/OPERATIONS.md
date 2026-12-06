@@ -37,9 +37,10 @@ UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `load
 Format (version 1): `{"version": 1, "sources": [...], "events": [{"id", "title", "kind":
 "match|final|concert", "level": "busy|max", "days": ["2026-12-05", "2026-12-06"], "either": true,
 "time": "21:00" | null, "competition", "url"}]}`. The app ignores unknown fields and falls back to
-defaults for unknown values, so the feed can grow. The app does not read `version`: renaming or
-removing a field breaks every installed copy, so such a change needs a new file next to this one,
-kept until the old versions are gone. The app cuts what it reads to 200 events, 31 days each
+defaults for unknown values, so the feed can grow. The app refuses a file whose `version` is newer than
+the one it reads (`EventFeed.SUPPORTED_VERSION`) and keeps its last copy, so a change that renames or
+removes a field raises `version` and needs a new file next to this one for the old apps, kept until
+they are gone. The app cuts what it reads to 200 events, 31 days each
 (`EventFeed.MAX_*`).
 
 If the workflow fails, a source page changed: fix the reader there, run its tests, and the next run

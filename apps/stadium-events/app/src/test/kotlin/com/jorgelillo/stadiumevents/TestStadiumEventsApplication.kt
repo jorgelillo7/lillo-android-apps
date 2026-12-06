@@ -1,8 +1,9 @@
 package com.jorgelillo.stadiumevents
 
-import androidx.work.testing.WorkManagerTestInitHelper
+import com.jorgelillo.core.reminders.TestWorkManager
 import com.jorgelillo.stadiumevents.data.FeedFetcher
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * The app on the JVM: Robolectric doesn't run App Startup, so WorkManager (evening reminder,
@@ -13,7 +14,7 @@ class TestStadiumEventsApplication : StadiumEventsApplication() {
     override val fetcher = FeedFetcher { SampleFeed.json(LocalDate.now()) }
 
     override fun onCreate() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(this)
+        TestWorkManager(this, LocalDateTime.now())
         super.onCreate()
     }
 }
