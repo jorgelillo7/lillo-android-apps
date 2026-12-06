@@ -27,7 +27,7 @@ signal round_started
 signal setting_toggled(key: String)
 signal turn_started
 
-const FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const FONT := LilloTheme.TITLE_FONT
 const CLOCK_SIZE := 50
 ## HUD sizes at scale 1, scaled together by `hud_scale`.
 const HOLE_SIZE := 32
@@ -45,7 +45,7 @@ const LOCKER_SWATCH := 88.0
 ## The clock plate's padding above and below its digits, in shares of the font size.
 const CLOCK_TOP := 0.3
 const CLOCK_BOTTOM := 0.08
-const READING := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
+const READING := LilloTheme.BODY_FONT
 const PRIVACY := "jorgelillo7.github.io/privacy/minigolf/"
 
 var colours: Dictionary

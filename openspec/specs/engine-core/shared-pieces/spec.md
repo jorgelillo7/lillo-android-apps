@@ -6,7 +6,7 @@ formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+  `test_colours`, `test_theme`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -46,6 +46,15 @@ left alone.
 - **WHEN** another notification arrives **THEN** nothing runs
 - *Verifies:* `test_back_runs_the_first_step_that_applies`, `test_back_on_the_first_screen_leaves_the_game`,
   `test_other_notifications_are_ignored`
+
+### Requirement: Every game draws with the same two typefaces
+
+`LilloTheme` SHALL hold the title face and the body face every game uses, two different fonts with
+glyphs, so a change of typeface stays inside the core.
+
+#### Scenario: typefaces
+- **WHEN** a game asks the theme for its title and body fonts **THEN** they are two different fonts, and the title face draws text
+- *Verifies:* `test_the_title_and_body_faces_are_two_different_fonts`
 
 ### Requirement: The level map opens where the player left off
 

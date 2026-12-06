@@ -46,8 +46,8 @@ const NOTE_FONT := 90
 ## The smallest font a gate's text shrinks to; the tests check every generated gate fits above it.
 const MIN_GATE_FONT := 60
 const SIGN_SHADER := preload("res://view/sign.gdshader")
-const GATE_FACE := preload("res://addons/lillo_core/fonts/Fredoka.ttf")
-const NAME_FONT := preload("res://addons/lillo_core/fonts/LuckiestGuy-Regular.ttf")
+const GATE_FACE := LilloTheme.BODY_FONT
+const NAME_FONT := LilloTheme.TITLE_FONT
 ## How long the weapon on a crate is, and how high its name floats above it, in metres.
 const WEAPON_LENGTH := 2.4
 const WEAPON_LABEL_HEIGHT := 2.7
