@@ -10,7 +10,8 @@ day, or that morning when the evening's did not arrive.
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
   `apps/stadium-events/app/src/test/` (`JaleoViewModelTest`, `FeedRepositoryTest`, `JaleoTextsTest`, `EveningSchedulerTest`,
   `EveningChainTest`, `EveningWorkerBusyTest`, `MorningWorkerTest`, `NoPermissionWorkerTest`,
-  `EveningWorkerCalmTest`, `OneNotificationTest`, `JaleoScreenTest`, `RemindersOffFlowTest`, `StoredStateTest`)
+  `EveningWorkerCalmTest`, `OneNotificationTest`, `JaleoScreenTest`, `RemindersOffFlowTest`, `NotificationsQuestionOldAndroidTest`,
+  `NotificationsQuestionNewAndroidTest`, `StoredStateTest`)
 
 ---
 
@@ -18,7 +19,9 @@ day, or that morning when the evening's did not arrive.
 
 The feed SHALL ignore unknown fields (at the top level and on events), map an unknown
 `kind` to `OTHER` and an unknown `level` to `BUSY`, and read dates, so a feed written for a
-newer app does not break an older one. The file is downloaded, so it SHALL be refused over 256 K characters,
+newer app does not break an older one. A feed whose `version` is newer than the app reads
+(`EventFeed.SUPPORTED_VERSION`) SHALL be refused like a failed download, keeping the last copy, since it may have
+renamed what the app relies on; a missing `version` reads as 1. The file is downloaded, so it SHALL be refused over 256 K characters,
 and its lists and texts SHALL be cut to what the screen, the widget and the notification show (at
 most 200 events, 31 days each: a run of more than a week keeps every night).
 
@@ -26,6 +29,12 @@ most 200 events, 31 days each: a run of more than a week keeps every night).
 - **WHEN** a feed has a future field, an unknown event field, kind "festival" and level "huge" **THEN** it parses, the kind is OTHER, the level BUSY and the date is read
 - **WHEN** an excerpt of the file the site publishes is read **THEN** the kinds, levels and days come through, tomorrow's match is busy from two hours before, the unfixed match is a maybe and a tour's night off is calm
 - *Verifies:* `theFeedIgnoresUnknownFieldsAndValues`, `theFeedTheSitePublishesReadsAsItIs`
+
+#### Scenario: a newer version
+- **WHEN** a feed says `version` 2 **THEN** it is refused; **WHEN** it says 1 or nothing **THEN** it is read
+- **WHEN** a download after a good one carries a newer version **THEN** the refresh reports failure and the stored events and fetch time are the good ones
+- *Verifies:* `aFeedFromANewerVersionIsRefused`, `aFeedAtTheVersionTheAppReadsOrWithNoneIsRead`,
+  `FeedRepositoryTest.aFeedFromANewerVersionKeepsTheLastCopy`
 
 #### Scenario: bounds
 - **WHEN** a file is longer than 256 K characters **THEN** it is refused; **WHEN** an event has oversized texts or 50 days **THEN** each is cut to its limit; **WHEN** a file has more events than the limit **THEN** only the limit is kept; **WHEN** a run lasts fourteen nights **THEN** every night is kept and busy
@@ -73,7 +82,10 @@ screen keeps promising one.
 
 #### Scenario: permission
 - **WHEN** the question has not been asked and the app records that it was **THEN** the state starts false and is stored true
-- *Verifies:* `theNotificationsQuestionIsAskedOnce`
+- **WHEN** the app first opens on Android 12 or older **THEN** no permission dialog is requested and the question is stored as asked
+- **WHEN** the app first opens on Android 13 or newer **THEN** the notifications permission is requested and the question is not stored as asked until it is answered
+- *Verifies:* `theNotificationsQuestionIsAskedOnce`, `androidTwelveAndOlderNeverShowTheNotificationsQuestion`,
+  `androidThirteenAndNewerAskForTheNotificationsPermissionOnTheFirstOpen`
 
 #### Scenario: reminders off
 - **WHEN** the reminders are off on a calm day **THEN** the card says so and its button opens the settings; **WHEN** they are on **THEN** it promises the reminder and has no button

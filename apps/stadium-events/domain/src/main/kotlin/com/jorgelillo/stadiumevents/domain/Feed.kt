@@ -14,8 +14,9 @@ import kotlinx.serialization.json.Json
  * The events file published daily at [FEED_URL] (built from the stadium's agenda and Atlético de
  * Madrid's fixtures by jorgelillo7.github.io's scripts/stadium_events.py). Unknown fields are ignored
  * and unknown values fall back to the defaults, so the file can grow without breaking old apps.
- * The file is downloaded, so it is untrusted: [parse] refuses one over [MAX_CHARS] and cuts every
- * list and text to a size the screen, the widget and the evening notification can show.
+ * The file is downloaded, so it is untrusted: [parse] refuses one over [MAX_CHARS] or with a
+ * `version` past [SUPPORTED_VERSION], and cuts every list and text to a size the screen, the widget
+ * and the evening notification can show.
  */
 @Serializable
 data class EventFeed(val version: Int = 1, val events: List<StadiumEvent> = emptyList()) {
@@ -26,6 +27,9 @@ data class EventFeed(val version: Int = 1, val events: List<StadiumEvent> = empt
             ignoreUnknownKeys = true
             coerceInputValues = true
         }
+
+        /** The newest `version` of the file this app reads; a newer one may have renamed what it relies on. */
+        const val SUPPORTED_VERSION = 1
 
         /** The real file is a few KB; anything this large is not ours. */
         const val MAX_CHARS = 256 * 1024
@@ -39,7 +43,9 @@ data class EventFeed(val version: Int = 1, val events: List<StadiumEvent> = empt
 
         fun parse(text: String): EventFeed {
             require(text.length <= MAX_CHARS) { "feed too large: ${text.length} chars" }
-            return json.decodeFromString(serializer(), text).bounded()
+            val feed = json.decodeFromString(serializer(), text)
+            require(feed.version <= SUPPORTED_VERSION) { "feed version ${feed.version} is newer than this app reads" }
+            return feed.bounded()
         }
 
         private fun EventFeed.bounded() = copy(
