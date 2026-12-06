@@ -31,7 +31,7 @@ version (read as this version's).
 - **WHEN** it imports text without a challenge **THEN** the invalid-link flag is set until dismissed
 - **WHEN** a challenge link is made for seed 5 and score 321 **THEN** it reads back as that challenge
 - **WHEN** a link carries a score of −5, a score above `MAX_SCORE`, version 0 or a version above `MAX_VERSION` **THEN** it reads as nothing; version 4 reads as version 4
-- **WHEN** literal links as versions 3 and 1 wrote them, one without a version, one with a negative seed and an unknown key, and the website's `?d=` form are read **THEN** each reads back as the challenge it holds
+- **WHEN** literal links as versions 3 and 1 wrote them, one without a version, one with a negative seed and an unknown key, and the website's `?d=` form are read **THEN** each reads back as the challenge it holds; the game writes the version-3 one byte for byte; a `?d=` form with a broken escape (`%zz`, a trailing `%`) reads as nothing
 - *Verifies:* `aChallengeTravelsInALink`, `aChallengeLinkCarriesTheGameVersion`, `aChallengeNoRunCouldScoreIsRefused`,
   `linksAlreadySharedStillRead`, `aLinkMadeNowWritesItsVersionToo`, `aChallengeLinkSetsTheSeedUntilDismissed`,
   `textWithoutAChallengeIsReported`, `theChallengeLinkCarriesSeedAndScore`

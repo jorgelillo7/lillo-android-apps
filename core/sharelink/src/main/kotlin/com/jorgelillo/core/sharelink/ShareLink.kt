@@ -68,7 +68,8 @@ class ShareLink<T>(private val serializer: KSerializer<T>, val path: String) {
         val rest = link.substringAfter("$HOST$path", "")
         return rest.substringAfter('#', "").takeIf { it.isNotBlank() }
             ?: rest.substringAfter("d=", "").substringBefore('&').takeIf { it.isNotBlank() }
-                ?.let { URLDecoder.decode(it, "UTF-8") }
+                // A broken escape (`%zz`, a trailing `%`) throws: such a link holds nothing.
+                ?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }
             ?: link.takeIf { it.startsWith(VERSION) && ' ' !in it }
     }
 

@@ -15,7 +15,10 @@ tap play 1
 # the middle of the screen, which the game element fills.
 wait_for game 10 || true
 box="$(bounds game || true)"
-if [ -z "$box" ]; then
+if [ -n "$box" ]; then
+  echo "jumps: inside the game element ($box)"
+else
+  echo "jumps: the game element was not in the dump; the middle of the screen"
   size="$("$ADB" shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')"
   box="0 0 ${size%x*} ${size#*x}"
 fi

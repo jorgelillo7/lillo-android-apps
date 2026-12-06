@@ -241,6 +241,8 @@ class EngineTest {
         val prefix = "https://jorgelillo7.github.io/c/#"
         // {"s":123456789,"p":1240,"v":3}
         val third = Challenge(123456789, 1240, 3)
+        // The game writes exactly this link today: the literals below are the released format.
+        assertEquals("${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE", Challenges.link(third))
         assertEquals(third, Challenges.fromText("¿Me ganas? ${prefix}1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE"))
         // {"s":123456789,"p":1240,"v":1}
         assertEquals(
@@ -256,6 +258,8 @@ class EngineTest {
             third,
             Challenges.fromText("https://jorgelillo7.github.io/c/?d=1q1YqVrIyNDI2MTUzt7DUUSoA8UwMdJTKlKyMawE")
         )
+        assertNull(Challenges.fromText("https://jorgelillo7.github.io/c/?d=%zz"), "a broken escape is no link")
+        assertNull(Challenges.fromText("https://jorgelillo7.github.io/c/?d=100%"), "nor is a trailing %")
     }
 
     @Test
