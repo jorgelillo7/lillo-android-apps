@@ -12,15 +12,20 @@ formations and the About card.
 
 ### Requirement: Settings and sound switches are kept
 
-A setting SHALL read back what was written and its fallback when never written. The sound,
+A setting SHALL read back what was written and its fallback when never written. A settings file
+that cannot be read SHALL be set aside under a numbered name before the next write, never
+overwritten, and a write SHALL leave no temporary file behind. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap.
 
 #### Scenario: settings and audio
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
+- **WHEN** the settings file cannot be parsed and a key is written **THEN** the broken file is kept whole as `.unreadable.1` (a second one as `.unreadable.2`) and the key reads back
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
 - *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
+  `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
+  `test_a_write_leaves_no_temporary_file`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`
 
 ### Requirement: The level map opens where the player left off

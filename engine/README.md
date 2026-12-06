@@ -46,10 +46,11 @@ engine/
                               compared stat by stat on glossy bars, with a previewed gain)
                               LilloAudio (effects, looping music and vibration, each with a saved
                               switch; throttles rapid effects; clicks on every button)
-      save/                   LilloSettings (player preferences and progress, kept on the phone),
+      save/                   LilloSettings (player preferences and progress, kept on the phone;
+                              an unreadable file is set aside, never overwritten),
                               LilloDaily (the day number daily content is drawn from)
-      platform/               LilloAndroid (the link the game was opened with, sharing text or a
-                              picture through the share sheet; no plugin, nothing off Android)
+      platform/               LilloAndroid (the link the game was opened with, sharing text
+                              through the share sheet; no plugin, nothing off Android)
       dev/                    LilloCapture (--shot screenshots), keep_animations.gd (import
                               script that drops a model's unused animations)
     tests/                    GUT tests, res://tests/test_*.gd
