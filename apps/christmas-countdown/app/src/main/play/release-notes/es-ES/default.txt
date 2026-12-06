@@ -1,2 +1,4 @@
-Más rápida 🚀
-- Se abre antes y las primeras pantallas van más fluidas
+Nochebuena 🎄
+- En Nochebuena el widget cuenta las horas que faltan en vez de "0 días"
+- Si quitas las animaciones del móvil, la nieve se queda quieta
+- Villancicos más estables al girar el móvil

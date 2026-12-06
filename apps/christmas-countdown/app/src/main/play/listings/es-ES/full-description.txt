@@ -7,10 +7,13 @@ Días, horas, minutos y segundos hasta el día de Navidad, siempre hacia la pró
 Cambia a "noches" y cuenta las noches que faltan, como hacen los peques. En las dos últimas semanas aparece una lunita por cada noche que queda.
 
 🎁 CALENDARIO DE ADVIENTO
-24 puertas para abrir, una cada día de diciembre hasta Nochebuena. Detrás de cada una hay un plan para hacer en familia (primero preparar la casa, luego hacer cosas juntos y al final reuniros) o un villancico para escuchar. Cambian cada año y puedes compartir por WhatsApp lo que te ha tocado.
+24 puertas para abrir, una cada día de diciembre hasta Nochebuena. Detrás de cada una hay un plan para hacer en familia (primero preparar la casa, luego hacer cosas juntos y al final reuniros) o un villancico para escuchar. Cambian cada año y puedes compartir con quien quieras lo que te ha tocado.
 
 🏠 WIDGET PARA LA PANTALLA DE INICIO
-Añade el widget y mira los días (o noches) que faltan sin abrir la app.
+Añade el widget y mira los días (o noches) que faltan sin abrir la app, y las horas en Nochebuena.
+
+🔔 RECORDATORIOS
+Un aviso cuando falta un mes, cuando se abre el calendario de adviento, una semana antes y el día de Navidad, y otro por la tarde si la puerta del día sigue cerrada. Solo si permites las notificaciones, y cada tipo se puede desactivar por separado.
 
 🎶 VILLANCICOS
 Toca la nota musical para escuchar cinco villancicos clásicos en orden aleatorio, tocados por una caja de música: Noche de paz, Jingle Bells, Oh árbol de Navidad, Joy to the World y We Wish You a Merry Christmas.
