@@ -7,6 +7,8 @@ extends Node3D
 const KIT := preload("res://view/mesh_kit.gd")
 const LANDMARK := preload("res://view/landmark_kit.gd")
 const RIM := 2.8
+## How much bigger than its model a landmark stands on its own islet.
+const LANDMARK_SCALE := 1.35
 ## How far a rail's body reaches out past the track's edge, off where the ball can go.
 const RAIL_OUT := 0.3
 const BEVEL := 0.06
@@ -1217,30 +1219,16 @@ func _cable_car(xf: Transform3D) -> void:
 ## The course's landmark on its own islet beyond the cup, off to one side so the flag stays clear,
 ## joined by a stone aqueduct when close: the hole's silhouette in a screenshot.
 func _landmark_islet(ground: SurfaceTool) -> void:
-	var present := {}
-	for p in hole.props:
-		present[String(p[0])] = true
-	var choices: Array = LANDMARKS[clampi(hole.course, 0, LANDMARKS.size() - 1)]
-	var kind: String = choices[(hole.number - 1) % choices.size()]
-	for k in choices.size():
-		if not present.has(kind):
-			break
-		kind = choices[(hole.number + k) % choices.size()]
-	var tee := Vector2(hole.tee) * MinigolfHole.CELL
-	var cup := Vector2(hole.cup) * MinigolfHole.CELL
-	var dir := (cup - tee).normalized() if cup.distance_to(tee) > 0.5 else Vector2(0, -1)
-	var reach := -INF
-	for key in hole.cells:
-		reach = maxf(reach, ((Vector2(key) + Vector2(0.5, 0.5)) * MinigolfHole.CELL).dot(dir) + MinigolfHole.CELL / 2.0)
+	var spot := landmark_spot(hole)
+	var kind: String = spot.kind
+	var at: Vector2 = spot.at
+	var top: float = spot.foot
 	var side := 1.0 if hole.number % 2 == 0 else -1.0
-	var at := cup + dir * (reach - cup.dot(dir) + RIM + 3.4) + dir.orthogonal() * side * 2.6
-	while _distance_to_track(at) < RIM + 3.0:
-		at += dir * 0.5
-	var top := hole.lowest_level() * MinigolfHole.LEVEL - 0.03 + 0.3
 	var circle := _smooth(_rounded(Rect2(at - Vector2.ONE * 0.3, Vector2.ONE * 0.6), 1.9), 2)
 	_falls += _islet(ground, circle, top, _falls)
 	var towards := _facing_point() - at
-	_landmark(kind, Transform3D(Basis(Vector3.UP, atan2(towards.x, towards.y)).scaled(Vector3.ONE * 1.35), Vector3(at.x, top, at.y)))
+	_landmark(kind, Transform3D(Basis(Vector3.UP, atan2(towards.x, towards.y)).scaled(Vector3.ONE * LANDMARK_SCALE),
+		Vector3(at.x, top, at.y)))
 	_taken.append([at, 2.2])
 	for k in 2:
 		var a := TAU * (k * 0.37 + 0.6) * side
@@ -1250,6 +1238,32 @@ func _landmark_islet(ground: SurfaceTool) -> void:
 		else:
 			_flowers(Vector3(p.x, top, p.y), hash(p))
 	_aqueduct(at, top)
+
+
+## Where `on_hole`'s landmark islet stands: {"kind", "at" (its middle, metres), "foot" (the height
+## the landmark stands on)}; beyond the cup, off to one side, clear of the track. The overview
+## frames it too.
+static func landmark_spot(on_hole: MinigolfHole) -> Dictionary:
+	var present := {}
+	for p in on_hole.props:
+		present[String(p[0])] = true
+	var choices: Array = LANDMARKS[clampi(on_hole.course, 0, LANDMARKS.size() - 1)]
+	var kind: String = choices[(on_hole.number - 1) % choices.size()]
+	for k in choices.size():
+		if not present.has(kind):
+			break
+		kind = choices[(on_hole.number + k) % choices.size()]
+	var tee := Vector2(on_hole.tee) * MinigolfHole.CELL
+	var cup := Vector2(on_hole.cup) * MinigolfHole.CELL
+	var dir := (cup - tee).normalized() if cup.distance_to(tee) > 0.5 else Vector2(0, -1)
+	var reach := -INF
+	for key in on_hole.cells:
+		reach = maxf(reach, ((Vector2(key) + Vector2(0.5, 0.5)) * MinigolfHole.CELL).dot(dir) + MinigolfHole.CELL / 2.0)
+	var side := 1.0 if on_hole.number % 2 == 0 else -1.0
+	var at := cup + dir * (reach - cup.dot(dir) + RIM + 3.4) + dir.orthogonal() * side * 2.6
+	while _track_distance(on_hole, at) < RIM + 3.0:
+		at += dir * 0.5
+	return {"kind": kind, "at": at, "foot": on_hole.lowest_level() * MinigolfHole.LEVEL - 0.03 + 0.3}
 
 
 ## Arches of sandstone from the main islet's rim to the landmark's islet.
@@ -1294,9 +1308,13 @@ func _facing_point() -> Vector2:
 
 
 func _distance_to_track(p: Vector2) -> float:
+	return _track_distance(hole, p)
+
+
+static func _track_distance(on_hole: MinigolfHole, p: Vector2) -> float:
 	var nearest := INF
-	for key in hole.cells:
-		var r := _cell_rect(key)
+	for key in on_hole.cells:
+		var r := Rect2(Vector2(key) * MinigolfHole.CELL, Vector2.ONE * MinigolfHole.CELL)
 		var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
 		nearest = minf(nearest, p.distance_to(q))
 	return nearest

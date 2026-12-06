@@ -240,3 +240,80 @@ static func frame_of(rig: MinigolfCameraRig, hole: MinigolfHole, ball: Vector3, 
 	var horizon := rig.global_position + ahead.normalized() * 1000.0
 	out.sky = 0.0 if rig.is_position_behind(horizon) else rig.unproject_position(horizon).y / h
 	return out
+
+
+## Phone upright (small and store size), phone sideways, tablet sideways and upright.
+const OVERVIEW_SIZES := [Vector2i(540, 1170), Vector2i(1080, 2424), Vector2i(1170, 540), Vector2i(2560, 1600),
+	Vector2i(1600, 2560)]
+
+
+func test_the_overview_shows_every_hole_landmark_whole_and_clear_of_the_hud() -> void:
+	for c in MinigolfCourses.course_count():
+		for n in MinigolfCourses.hole_count(c):
+			var hole := MinigolfCourses.hole(c, n + 1)
+			var points := MinigolfCameraRig.landmark_points(hole)
+			for size in OVERVIEW_SIZES:
+				var rig := _rig(size)
+				rig.frame(hole)
+				var whole := true
+				var clear := true
+				for p in points:
+					var at := rig.unproject_position(p) / Vector2(size)
+					whole = whole and not rig.is_position_behind(p) and Rect2(0, 0, 1, 1).has_point(at)
+					clear = clear and MinigolfCameraRig.landmark_clear_of_hud(at, size.x < size.y)
+				var what := "%s at %s" % [hole.id, size]
+				assert_true(whole, "the landmark whole in the frame, " + what)
+				assert_true(clear, "the landmark clear of the HUD, " + what)
+				# The track keeps the limits the plain overview gives it: nothing of it above the
+				# clock's top edge or under the hint at the bottom, and a little air at the sides.
+				var b := hole.bounds()
+				for x in [b.position.x, b.end.x]:
+					for z in [b.position.y, b.end.y]:
+						var q := rig.unproject_position(Vector3(x, hole.lowest_level() * MinigolfHole.LEVEL, z)) / Vector2(size)
+						assert_true(q.x >= 0.03 and q.x <= 0.97 and q.y >= 0.12 and q.y <= 0.95,
+							"track corner %s, %s" % [q, what])
+
+
+func test_the_hud_stays_where_the_overview_leaves_it_room() -> void:
+	# Canvases (the stretched viewport) of a phone upright, a store-size phone, a tablet upright and
+	# sideways, and a phone sideways.
+	for canvas in [Vector2i(720, 1560), Vector2i(720, 1616), Vector2i(720, 1152), Vector2i(1152, 720),
+			Vector2i(1560, 720)]:
+		for language in ["es", "en"]:
+			var texts := MinigolfTexts.for_language(language)
+			var port := SubViewport.new()
+			port.size = canvas
+			add_child_autofree(port)
+			var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, LilloAudio.new({}))
+			port.add_child(ui)
+			# The widest hole label the HUD shows: today's round with the longest hole's name, on a
+			# night twist. (A pass-and-play turn with a very long player's name may reach wider.)
+			var widest := ""
+			for c in MinigolfCourses.course_count():
+				for n in MinigolfCourses.hole_count(c):
+					var label := "%s · %s" % [texts.hole_of % [3, 3], MinigolfCourses.hole(c, n + 1).name_in(language)]
+					widest = label if label.length() > widest.length() else widest
+			ui.show_hud(widest, false, MinigolfTwist.NIGHT)
+			ui.clock_label.text = "188,8 s"
+			await wait_process_frames(2)
+			var upright: bool = canvas.x < canvas.y
+			var parts: Array[Rect2] = [ui.clock_plate_node.get_global_rect()]
+			for label: Label in [ui.hole_label, ui.strokes_label]:
+				var font := label.get_theme_font("font")
+				var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+					label.get_theme_font_size("font_size")).x + label.get_theme_constant("outline_size")
+				var r := label.get_global_rect()
+				parts.append(Rect2(r.get_center().x - width / 2.0, r.position.y, width, r.size.y))
+			var at := "%s at %s" % [widest, canvas]
+			for r in parts:
+				var share := Rect2(r.position / Vector2(canvas), r.size / Vector2(canvas))
+				if upright:
+					assert_lt(share.end.y, MinigolfCameraRig.HUD_BAND_UPRIGHT, "HUD %s above the band, %s" % [share, at])
+				else:
+					assert_true(MinigolfCameraRig.HUD_SIDEWAYS.encloses(share), "HUD %s in its room, %s" % [share, at])
+			var back := ui.hud_back.get_global_rect()
+			var back_share := Rect2(back.position / Vector2(canvas), back.size / Vector2(canvas))
+			if upright:
+				assert_lt(back_share.end.y, MinigolfCameraRig.HUD_BAND_UPRIGHT, "back above the band at %s" % canvas)
+			else:
+				assert_true(MinigolfCameraRig.BACK_SIDEWAYS.encloses(back_share), "back %s in its room at %s" % [back_share, canvas])
