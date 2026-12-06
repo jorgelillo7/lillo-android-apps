@@ -1,2 +1,6 @@
-- El botón o gesto de atrás vuelve a la pantalla anterior y sale del juego desde el inicio; en plena tanda pregunta antes de dejarla
-- Al girar el móvil, cada pantalla se coloca para la nueva postura
+- Atrás vuelve a la pantalla anterior; en plena tanda pregunta antes de dejarla
+- Al girar el móvil, cada pantalla se recoloca
+- Sonido y Acerca de en el inicio
+- La muerte súbita sigue hasta que alguien gana: ya no hay empates
+- El sobre ya no ofrece cartas que tienes al máximo
+- El portero ya no viste casi igual que el tirador

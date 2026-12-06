@@ -1,2 +1,6 @@
-- The back button or gesture steps back one screen and leaves the game from the home; during a shootout it asks before you leave
-- Turning the phone lays out every screen for the new way round
+- Back steps back one screen; during a shootout it asks before you leave
+- Turning the phone lays out every screen again
+- Sound and About on the home
+- Sudden death goes on until someone wins: no more draws
+- Packs no longer offer cards you have at the top level
+- The keeper no longer dresses almost like the shooter
