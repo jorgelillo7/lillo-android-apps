@@ -30,7 +30,7 @@ start. Package `com.jorgelillo.<name>`, chosen once (it never changes).
 | `app/src/main/AndroidManifest.xml` | Application, `MainActivity`, the app's intent filters |
 | `app/src/main/res/resources.properties` | `unqualifiedResLocale=en-US`, read by the language list |
 | `app/src/main/res/values{,-es}/strings.xml` | Every string in English and Spanish, plurals included |
-| `app/src/main/res/values{,-night}/themes.xml`, `colors.xml` | The splash theme and launcher background |
+| `app/src/main/res/values/themes.xml`, `values{,-night}/colors.xml` | The splash theme and launcher background |
 | `app/src/main/kotlin/…/<Name>Application.kt` | App-wide singletons (no DI framework) |
 | `app/src/main/kotlin/…/MainActivity.kt` | `installLilloWindow`, then `setLilloContent(Light, Dark) { … }` |
 | `app/src/main/kotlin/…/data/StateRepository.kt` | The app's `JsonStore` |
@@ -76,7 +76,7 @@ Checked by `scripts/check_registrations.py`:
 - `settings.gradle.kts`: an `include` for each Gradle module (`:apps:<app>:app`, `:domain`,
   `:baselineprofile`; a game's `:engine:<game>:play`).
 - `.github/workflows/release.yml`: the app in the `app` input's `options`.
-- `README.md`: a row naming `` `apps/<app>/` `` or `` `engine/<game>/` ``.
+- `README.md`: a row naming `` `apps/<app>` `` or `` `engine/<game>` ``.
 - `docs/README.md`: a row linking into the app's folder (its `OPERATIONS.md`).
 - `CLAUDE.md`: the app in "Apps today", as `` `<app>` ``.
 - `openspec/project.md`: a row `` | `<app>` ``, and its specs in `openspec/specs/<app>/`.

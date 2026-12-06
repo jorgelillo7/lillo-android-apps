@@ -211,7 +211,7 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   `scripts/set-release-secrets.sh`, run by the user; the Play service account needs none (Workload
   Identity Federation from `master`). Details: docs/publishing-on-google-play.md §6.
   Publish the listing together with the release that adds what it describes. A new app goes into
-  the workflow's `app` choices (`scripts/check_registrations.py`, in CI's Lint job, lists every place an app is registered). An engine game is uploaded from the Mac with
+  the workflow's `app` choices (`scripts/check_registrations.py`, in CI's Lint job, fails naming any registration still missing; the list is in `docs/adding-a-new-app.md`). An engine game is uploaded from the Mac with
   `scripts/engine-release.sh engine/<game>` (its bundle carries bought models); the workflow
   promotes it and publishes its listing.
 - **Baseline profiles**: each app has `apps/<app>/baselineprofile` (`jorgelillo.android.baselineprofile`,

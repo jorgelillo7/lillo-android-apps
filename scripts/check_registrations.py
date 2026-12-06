@@ -72,7 +72,9 @@ KINDS = (
             "tools/smoke_test.sh",
             "play/build.gradle.kts",
             "play/src/main/play/listings/en-US/title.txt",
+            "play/src/main/play/listings/es-ES/title.txt",
             "play/src/main/play/release-notes/en-US/default.txt",
+            "play/src/main/play/release-notes/es-ES/default.txt",
         ),
         modules=("play",),
         required_modules=("play",),
@@ -127,8 +129,8 @@ def problems() -> list[str]:
                 out.append(f'settings.gradle.kts: no include("{path}")')
         if name not in choices:
             out.append(f".github/workflows/release.yml: {name} is not an `app` choice")
-        if f"`{where}" not in docs["README.md"]:
-            out.append(f"README.md: no row naming `{where}/`")
+        if f"`{where}`" not in docs["README.md"] and f"`{where}/`" not in docs["README.md"]:
+            out.append(f"README.md: no row naming `{where}`")
         if f"../{where}/" not in docs["docs/README.md"]:
             out.append(f"docs/README.md: no link into ../{where}/")
         if f"`{name}`" not in docs["CLAUDE.md"]:
