@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,6 +32,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -160,6 +162,49 @@ class WheelResultTest {
         compose.onNodeWithTag("history_clear").performClick()
         compose.waitForIdle()
         noResult()
+    }
+
+    /**
+     * A spin ticks the sound as the pointer passes slices, but never faster than about 40 a second:
+     * more would blur into a buzz and flood the sound pool.
+     */
+    @Test
+    fun aSpinTicksWithTheSoundOnNoFasterThanAboutFortyASecond() {
+        show()
+        val start = System.nanoTime()
+        spinToAResult()
+        val elapsedMillis = (System.nanoTime() - start) / 1_000_000
+
+        assertTrue(ticks >= 1, "a spin ticks")
+        assertTrue(ticks <= elapsedMillis / 25 + 1, "$ticks ticks in $elapsedMillis ms")
+    }
+
+    @Test
+    fun withTheSoundOffASpinNeverTicksTheSound() {
+        state = state.copy(soundOn = false)
+        show()
+        spinToAResult()
+        assertEquals(0, ticks)
+    }
+
+    private fun recentlyAcceptedChips(avoidRepeats: Boolean): Boolean {
+        val now = System.currentTimeMillis()
+        state = state.copy(avoidRepeats = avoidRepeats, history = listOf(Decision("food", "Pizza", now - 60_000)))
+        show()
+        return compose.onAllNodes(hasText("Pizza \u23F1")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** With "avoid repeats" on, a result accepted a minute ago shows its chip as recent and the hint explains it. */
+    @Test
+    fun avoidRepeatsMarksARecentResultAsLessLikely() {
+        assertTrue(recentlyAcceptedChips(avoidRepeats = true))
+        compose.onNodeWithText("\u23F1 Picked recently: smaller slice, less chance").assertExists()
+    }
+
+    @Test
+    fun withAvoidRepeatsOffNothingIsMarkedRecent() {
+        assertEquals(false, recentlyAcceptedChips(avoidRepeats = false))
+        compose.onNodeWithText("\u23F1 Picked recently: smaller slice, less chance").assertDoesNotExist()
     }
 
     @Test
