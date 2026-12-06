@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 /** What the app says, in Spanish: the notification, the list rows and when the data was checked. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = "es")
+@Config(qualifiers = "es")
 class JaleoTextsTest {
     private val texts = JaleoTexts(ApplicationProvider.getApplicationContext<android.app.Application>().resources)
     private val today = LocalDate.of(2026, 11, 24)

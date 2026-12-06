@@ -17,7 +17,6 @@
     <string name="action_more">More</string>
 
     <!-- Wheel -->
-    <string name="action_back">Back</string>
     <string name="action_edit">Edit</string>
     <string name="action_history">History</string>
     <string name="spin">Spin!</string>
@@ -47,15 +46,11 @@
     <string name="edit_save">Save</string>
     <string name="edit_delete">Delete wheel</string>
     <string name="edit_delete_confirm">Delete this wheel and its history?</string>
-    <string name="edit_cancel">Cancel</string>
     <string name="edit_need_name">Give it a name</string>
     <string name="edit_need_two">Add at least two options</string>
 
     <!-- About -->
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">No ads, no tracking and no data collected. Everything stays on your phone. Made with care by Jorge Lillo.</string>
-    <string name="about_privacy">Privacy policy</string>
-    <string name="about_rate">Rate on Google Play</string>
 
     <!-- Presets, seeded on first launch (users can edit or delete them) -->
     <string name="preset_eat_out">Where should we eat?</string>

@@ -49,7 +49,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             androidResources.generateLocaleConfig = true
             signingConfigs.create("release") {
                 if (keystoreFile.exists()) {
-                    storeFile = file(keystore.getProperty("storeFile").trim())
+                    storeFile = file(
+                        keystore.getProperty("storeFile")?.trim()
+                            ?: error("$keystoreFile has no storeFile: the path to the upload key's .jks")
+                    )
                     storePassword = keystore.getProperty("storePassword")?.trim()
                     keyAlias = keystore.getProperty("keyAlias")?.trim()
                     keyPassword = keystore.getProperty("keyPassword")?.trim()

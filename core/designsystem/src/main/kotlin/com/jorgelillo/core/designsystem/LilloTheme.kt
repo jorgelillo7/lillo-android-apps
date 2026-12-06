@@ -105,14 +105,10 @@ fun LilloTheme(style: LilloStyle, content: @Composable () -> Unit) {
     }
 }
 
-/** An app with a single look, from its scheme alone. */
-@Composable
-fun LilloTheme(colorScheme: ColorScheme = darkColorScheme(), content: @Composable () -> Unit) =
-    LilloTheme(LilloStyle(colorScheme), content)
-
 /** Remembers the user's [LilloThemeMode] for this app (one per app: preferences are per package). */
 object LilloThemeModes {
-    private const val FILE = "lillo_theme"
+    /** The shared preferences file; core/platform's backup rules include it by this name. */
+    internal const val FILE = "lillo_theme"
     private const val KEY = "mode"
 
     fun read(context: Context): LilloThemeMode = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -146,7 +142,7 @@ private fun TextStyle.display(weight: FontWeight, tabular: Boolean = false) = co
     fontFeatureSettings = if (tabular) TABULAR_NUMBERS else null
 )
 
-val LilloTypography = Base.copy(
+internal val LilloTypography = Base.copy(
     displayLarge = Base.displayLarge.display(FontWeight.Black, tabular = true),
     displayMedium = Base.displayMedium.display(FontWeight.Black, tabular = true),
     displaySmall = Base.displaySmall.display(FontWeight.ExtraBold, tabular = true),
@@ -157,7 +153,7 @@ val LilloTypography = Base.copy(
     labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
 )
 
-val LilloShapes = Shapes(
+internal val LilloShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(28.dp)

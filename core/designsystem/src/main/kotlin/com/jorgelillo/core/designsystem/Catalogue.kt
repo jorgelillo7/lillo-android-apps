@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -178,24 +177,6 @@ private fun AccentEdgePreview() = CatalogueTheme {
                 .accentEdge(color)
                 .padding(20.dp)
         )
-    }
-}
-
-@Preview(name = "Avatars")
-@Composable
-private fun AvatarsPreview() = CatalogueTheme {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        LilloAvatar("Ana", Color(0xFFFF4D8D), 56.dp)
-        LilloAvatar("álvaro", Color(0xFF00D2B4), 56.dp, ring = Color(0xFFFFC83D))
-        // A tinted initial is drawn in its colour: the light look needs a darker one.
-        LilloAvatar(
-            "Bea",
-            if (lilloIsDark()) Color(0xFFB3A1FF) else Color(0xFF4A2FB0),
-            56.dp,
-            style = AvatarStyle.Tinted
-        )
-        LilloAvatar("🦁 Leones", Color(0xFFFFC83D), 56.dp, style = AvatarStyle.Tinted)
-        LilloAvatar("👨‍🍳 Chef", Color(0xFF3DDC97), 56.dp)
     }
 }
 

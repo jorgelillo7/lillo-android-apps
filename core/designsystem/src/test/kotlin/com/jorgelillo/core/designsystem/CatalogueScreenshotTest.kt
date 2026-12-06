@@ -27,7 +27,7 @@ import sergio.sastre.composable.preview.scanner.core.preview.ComposablePreview
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class CatalogueScreenshotTest(
     private val preview: ComposablePreview<AndroidPreviewInfo>,
     private val mode: LilloThemeMode
@@ -46,7 +46,7 @@ class CatalogueScreenshotTest(
 
     @RunWith(ParameterizedRobolectricTestRunner::class)
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
     class Landscape(private val preview: ComposablePreview<AndroidPreviewInfo>, private val mode: LilloThemeMode) {
         @get:Rule
         val compose = createComposeRule()

@@ -48,6 +48,7 @@ import com.jorgelillo.core.designsystem.ConfettiBurst
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.core.designsystem.isWideScreen
@@ -238,7 +239,7 @@ internal fun TournamentScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(CoreR.string.lillo_cancel)) }
             }
         )
     }

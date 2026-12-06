@@ -3,7 +3,6 @@ package com.jorgelillo.slipper.ui.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -29,7 +27,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -435,10 +432,8 @@ internal fun AboutSheet(onDismiss: () -> Unit) = LilloAboutSheet(
     containerColor = Kitchen.Raised,
     texts = AboutTexts(
         title = stringResource(R.string.app_name),
-        version = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
-        body = stringResource(R.string.about_body),
-        rate = stringResource(R.string.about_rate),
-        privacy = stringResource(R.string.about_open_privacy)
+        versionName = BuildConfig.VERSION_NAME,
+        body = stringResource(R.string.about_body)
     ),
     privacyUrl = LilloLinks.privacyPolicy("slipper"),
     playStoreUrl = LilloLinks.playStore(BuildConfig.APPLICATION_ID),

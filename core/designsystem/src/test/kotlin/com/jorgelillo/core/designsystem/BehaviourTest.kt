@@ -3,6 +3,7 @@ package com.jorgelillo.core.designsystem
 import android.app.Application
 import android.app.LocaleManager
 import android.provider.Settings
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,13 +24,21 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.jorgelillo.core.screenshottesting.tapTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +47,7 @@ import org.robolectric.annotation.Config
 
 /** Motion, confetti, the About sheet and the language dialog, beyond what the catalogue shows. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = Application::class)
+@Config(application = Application::class)
 class BehaviourTest {
     @get:Rule
     val compose = createComposeRule()
@@ -124,7 +133,7 @@ class BehaviourTest {
                     icon = ColorPainter(Color.Red),
                     iconBackground = Color.White,
                     containerColor = Color.White,
-                    texts = AboutTexts("App", "Version 1", "Body", rate = "Rate", privacy = "Privacy"),
+                    texts = AboutTexts("App", versionName = "1.2", body = "Body"),
                     privacyUrl = "https://example.org/privacy",
                     playStoreUrl = playStoreUrl,
                     onDismiss = {},
@@ -141,6 +150,14 @@ class BehaviourTest {
         compose.onNodeWithTag("language").assertExists()
         compose.onNodeWithTag("privacy").performClick()
         assertEquals(listOf("https://example.org/privacy"), opened)
+    }
+
+    @Test
+    fun theAboutSheetLabelsItsVersionRateAndPrivacyWithCoresTexts() {
+        about(playStoreUrl = "https://play.google.com/store/apps/details?id=x")
+        compose.onNodeWithText("Version 1.2").assertExists()
+        compose.onNodeWithTag("rate").assertTextEquals("Rate on Google Play")
+        compose.onNodeWithTag("privacy").assertTextEquals("Privacy policy")
     }
 
     @Test
@@ -166,6 +183,33 @@ class BehaviourTest {
         compose.onNodeWithTag("theme_dark").assertHeightIsAtLeast(40.dp)
         compose.onNodeWithTag("privacy").performClick()
         assertEquals(listOf("https://example.org/privacy"), opened)
+    }
+
+    @Test
+    fun thePasteLinkDialogImportsWhatWasPastedOnceThereIsSomething() {
+        val imported = mutableListOf<String>()
+        compose.setContent {
+            LilloPasteLinkDialog("Import a pack", "https://…", onImport = {
+                imported += it
+            }, onDismiss = {}, tagPrefix = "pack")
+        }
+        compose.onNodeWithTag("pack_ok").assertIsNotEnabled()
+        compose.onNodeWithTag("pack_text").performTextInput("Look: https://jorgelillo7.github.io/p/#abc")
+        compose.onNodeWithTag("pack_ok").assertIsEnabled().performClick()
+        assertEquals(listOf("Look: https://jorgelillo7.github.io/p/#abc"), imported)
+    }
+
+    @Test
+    fun tapTagTapsATaggedNodeAndOtherwiseSaysWhatWasOnScreen() {
+        var taps = 0
+        compose.setContent { Text("Play", Modifier.testTag("play").clickable { taps++ }) }
+        compose.tapTag("play", timeoutMillis = 1_000)
+        assertEquals(1, taps)
+        val failure = assertThrows(AssertionError::class.java) { compose.tapTag("missing", timeoutMillis = 100) }
+        assertTrue(
+            failure.message,
+            failure.message!!.contains("'missing' never showed up") && failure.message!!.contains("Play")
+        )
     }
 
     @Test

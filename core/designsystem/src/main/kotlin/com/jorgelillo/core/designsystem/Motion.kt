@@ -74,7 +74,7 @@ fun Modifier.accentEdge(color: Color, width: Dp = 5.dp): Modifier = drawWithCont
  * with a small bounce (Material 3 Expressive's press feedback). Still with animations off.
  */
 @Composable
-fun Modifier.springPress(interactionSource: InteractionSource): Modifier {
+internal fun Modifier.springPress(interactionSource: InteractionSource): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
     val animate = animationsEnabled()
     val scale by animateFloatAsState(

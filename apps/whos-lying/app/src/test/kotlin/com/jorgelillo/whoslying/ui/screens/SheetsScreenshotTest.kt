@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
+import com.jorgelillo.core.screenshottesting.lookName
 import com.jorgelillo.whoslying.ui.theme.NeonDark
 import com.jorgelillo.whoslying.ui.theme.NeonLight
 import org.junit.Rule
@@ -20,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The sheets over the home screen: settings, the rules, the modes guide and a word report. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class SheetsScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
@@ -31,7 +32,7 @@ class SheetsScreenshotTest {
         beforeCapture: () -> Unit = {
         },
         content: @Composable () -> Unit
-    ) = compose.captureScreenWithSheet(if (dark) name else "${name}_light", { beforeCapture() }) {
+    ) = compose.captureScreenWithSheet(lookName(name, dark), { beforeCapture() }) {
         LilloTheme(if (dark) NeonDark else NeonLight) { content() }
     }
 

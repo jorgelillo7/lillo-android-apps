@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
@@ -156,7 +154,7 @@ fun LilloPage(
 private val SIDE_ACTIONS_WIDTH = 300.dp
 
 /** The widest a [LilloPage] with `readable` gets: lists, forms and text on tablets. */
-val LilloReadableWidth = 640.dp
+internal val LilloReadableWidth = 640.dp
 
 /** What a page keeps clear of: the system bars and the display cutout (landscape notches). */
 private val PageInsets: WindowInsets

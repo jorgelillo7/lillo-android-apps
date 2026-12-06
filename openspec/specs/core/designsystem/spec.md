@@ -3,9 +3,9 @@
 The shared Compose pieces. Only the logic that is not drawing is specified; the look is
 frozen by screenshot tests.
 
-- **Source:** `core/designsystem/` (`Avatar`)
+- **Source:** `core/designsystem/` (`Avatar`, `LilloTheme`)
 - **Verified by:** `core/designsystem/src/test/` (`AvatarInitialTest`, `BehaviourTest`,
-  `CatalogueScreenshotTest`, `AboutSheetScreenshotTest`)
+  `CatalogueScreenshotTest`, `AboutSheetScreenshotTest`, `LookBackupTest`)
 
 ---
 
@@ -22,22 +22,29 @@ accented letters and ñ), a question mark for an empty or blank name, and a whol
 - *Verifies:* `aLetterUpperCased`, `aBlankNameIsAQuestionMark`,
   `aWholeEmojiNeverHalfOfOne`
 
-### Requirement: Motion honours "Remove animations"; About and language do what they say
+### Requirement: Motion honours "Remove animations"; About, language and import do what they say
 
 `animationsEnabled()` SHALL be false when the phone's animator duration scale is 0 and true
 otherwise, and `ConfettiBurst` and `ConfettiRain` SHALL draw nothing while it is false. The
 About sheet SHALL open the privacy policy, SHALL offer "Rate" only when the app has a Play
 Store link, and SHALL offer the language choice; the language dialog SHALL set the app's
-language, or clear it back to the phone's, and close.
+language, or clear it back to the phone's, and close. `LilloPasteLinkDialog` SHALL offer
+"Import" only once something is pasted and SHALL hand over the pasted text as it is.
 
 #### Scenario: behaviour
 - **WHEN** "Remove animations" is on, or off **THEN** `animationsEnabled()` is false, or true
 - **WHEN** a burst and a rain of confetti start with "Remove animations" on **THEN** neither is drawn; with it off both are
 - **WHEN** the About sheet of an unpublished app is shown and "Privacy" is tapped **THEN** there is no "Rate", the language button is there, and the privacy URL is opened; a published app's "Rate" opens its Play Store link
+- **WHEN** an app's About sheet is shown with version name "1.2" **THEN** it reads "Version 1.2", "Rate on Google Play" and "Privacy policy", core's texts in every app
+- **WHEN** a test taps a tag that is on screen, and one that never shows up **THEN** the first is tapped, and the second fails naming the tag and listing what was on screen (`tapTag`, core/screenshot-testing)
+- **WHEN** the paste-link dialog is empty, and then a chat message with a link is pasted and "Import" tapped **THEN** "Import" is off, and then the whole pasted text is imported
 - **WHEN** "Español" and then "System" are picked in the language dialog **THEN** the app's locales are `es` and then empty, and the dialog closes
 - *Verifies:* `animationsFollowThePhonesSetting`, `animationsAreOnByDefault`,
   `noConfettiWithAnimationsRemoved`, `confettiWithAnimationsOn`,
   `theAboutSheetOpensThePrivacyPolicyAndRatesOnlyOncePublished`, `aPublishedAppOffersToRateIt`,
+  `theAboutSheetLabelsItsVersionRateAndPrivacyWithCoresTexts`,
+  `thePasteLinkDialogImportsWhatWasPastedOnceThereIsSomething`,
+  `tapTagTapsATaggedNodeAndOtherwiseSaysWhatWasOnScreen`,
   `theLanguageDialogSetsTheAppsLanguageOrGoesBackToThePhones`
 
 ### Requirement: A short page keeps its header's actions
@@ -62,3 +69,13 @@ expanded without scrolling and cut everything after the description or the look 
 #### Scenario: a landscape phone
 - **WHEN** the About sheet of a published app with a tall extra block is shown on a landscape phone **THEN** the look's "Dark" segment (at least 40dp tall), the language, "Rate" and "Privacy" can each be scrolled to and are displayed, and "Privacy" opens its link
 - *Verifies:* `everyAboutRowIsReachableOnAShortScreen`
+
+### Requirement: The chosen look travels to a new phone
+
+The light/dark choice (`LilloThemeModes`, shared preferences `lillo_theme`) SHALL be in both of
+core/platform's backup rule files, next to `files/datastore/`: Android 12+ cloud backup and
+device transfer, and the older full backup.
+
+#### Scenario: backup rules
+- **WHEN** the backup rule files are read **THEN** each of cloud backup, device transfer and the older full backup includes `lillo_theme.xml` and `datastore/`
+- *Verifies:* `theLookChoiceIsInEveryBackup`

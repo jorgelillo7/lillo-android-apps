@@ -28,7 +28,6 @@ class LilloNotificationsTest {
         LilloNotifications.show(context, channel, style, id, "title", text, Intent(Intent.ACTION_MAIN))
 
     @Test
-    @Config(sdk = [36])
     fun fromAndroid13NotificationsNeedThePermission() {
         assertFalse(LilloNotifications.canNotify(context))
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -43,14 +42,12 @@ class LilloNotificationsTest {
     }
 
     @Test
-    @Config(sdk = [36])
     fun nothingIsShownWithoutThePermission() {
         assertFalse(show(), "says it showed nothing")
         assertEquals(0, shadowOf(manager).size())
     }
 
     @Test
-    @Config(sdk = [36])
     fun aNotificationIsShownOnItsChannelAndANewOneWithTheSameIdReplacesIt() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         assertTrue(show(id = 7, text = "first"), "says it was shown")
@@ -63,7 +60,6 @@ class LilloNotificationsTest {
     }
 
     @Test
-    @Config(sdk = [36])
     fun channelsAreCreatedOnceWhateverTheNumberOfStarts() {
         val other = LilloChannel("other", android.R.string.ok, android.R.string.cancel)
         repeat(3) { LilloNotifications.createChannels(context, listOf(channel, other)) }

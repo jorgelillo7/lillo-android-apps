@@ -41,8 +41,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** Texts of [LilloAboutSheet], from the app's own resources. */
-data class AboutTexts(val title: String, val version: String, val body: String, val rate: String?, val privacy: String)
+/**
+ * The app's own texts in [LilloAboutSheet]: its [title], its [versionName] (shown as "Version …")
+ * and what it does ([body]). The rate and privacy labels are core's.
+ */
+data class AboutTexts(val title: String, val versionName: String, val body: String)
 
 /**
  * A modal bottom sheet that opens fully expanded and scrolls its content, so every row stays
@@ -120,17 +123,17 @@ fun LilloAboutSheet(
                 Text(stringResource(R.string.lillo_language) + ": " + currentAppLanguageName())
             }
         }
-        if (playStoreUrl != null && texts.rate != null) {
+        if (playStoreUrl != null) {
             OutlinedButton(onClick = {
                 uriHandler.openUri(playStoreUrl)
             }, modifier = Modifier.fillMaxWidth().testTag("rate")) {
-                Text(texts.rate)
+                Text(stringResource(R.string.lillo_about_rate))
             }
         }
         OutlinedButton(onClick = {
             uriHandler.openUri(privacyUrl)
         }, modifier = Modifier.fillMaxWidth().testTag("privacy")) {
-            Text(texts.privacy)
+            Text(stringResource(R.string.lillo_about_privacy))
         }
     }
     if (pickLanguage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -150,7 +153,7 @@ private fun AboutIdentity(icon: Painter, iconBackground: Color, texts: AboutText
     }
     val version = @Composable {
         Text(
-            texts.version,
+            stringResource(R.string.lillo_about_version, texts.versionName),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

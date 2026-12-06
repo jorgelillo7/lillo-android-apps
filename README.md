@@ -52,7 +52,7 @@ branding/                          Developer-profile graphics for Google Play (d
 build-logic/                       Gradle convention plugins: Android, Compose, screenshots, Robolectric, baseline profiles, publishing
 gradle/libs.versions.toml          Single source of truth for every dependency version
 core/
-├── designsystem/                  Theme and Compose components every app uses (page, buttons, rows, avatar, about…)
+├── designsystem/                  Theme and Compose components every app uses (page, buttons, rows, about…)
 ├── platform/                      Android helpers without UI: JsonStore, sharing, links, backup rules
 ├── sharelink/                     Pure Kotlin: any value inside a share link
 ├── screenshot-testing/            What every screenshot test shares (capture, accessibility checks)

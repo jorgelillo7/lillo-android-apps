@@ -13,19 +13,14 @@
         <item quantity="other">In progress · %d matches to play</item>
     </plurals>
     <string name="status_next_round">Ready for the next round</string>
-    <string name="action_import">Import</string>
     <string name="action_about">About</string>
-    <string name="action_cancel">Cancel</string>
     <string name="action_more">More</string>
     <string name="action_share">Share</string>
     <string name="action_delete">Delete</string>
     <string name="about_body">Tournaments among friends, on your phone only: no account, no servers, no ads. To carry a tournament to another phone, share its link or QR code: the whole tournament travels inside it.</string>
-    <string name="about_open_privacy">Privacy policy</string>
-    <string name="about_version">Version %s</string>
 
     <!-- Import -->
     <string name="import_title">Import a tournament</string>
-    <string name="import_body">Paste the link someone sent you (or the whole message). You can also share it straight to this app from the chat.</string>
     <string name="import_invalid">That isn\'t a tournament link (or it got cut off)</string>
     <string name="import_added">Tournament added</string>
     <string name="import_updated">Tournament updated with the latest results</string>
@@ -142,7 +137,6 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: next round</string>
     <string name="hero_last_champion">🏆 Last champion: %s</string>
-    <string name="about_rate">Rate on Google Play</string>
     <string name="hero_first">👑 Make your first one: knockout or Swiss</string>
     <string name="hero_none">None yet</string>
 </resources>

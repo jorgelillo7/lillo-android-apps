@@ -1,12 +1,13 @@
 package com.jorgelillo.slipper
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
@@ -23,7 +24,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class SlipperFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
@@ -32,15 +33,7 @@ class SlipperFlowTest {
         (compose.activity.application as SlipperApplication).store.state.first()
     }
 
-    private fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
-
-    /** Moves the frozen clock until [tag] is on screen (the run plays meanwhile). */
-    private fun advanceUntilShown(tag: String) {
-        compose.waitUntil(TIMEOUT) {
-            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-            shown(tag)
-        }
-    }
+    private fun advanceUntilShown(tag: String) = compose.advanceUntilShown(tag, TIMEOUT, FRAME_STEP_MILLIS)
 
     private fun tap(tag: String) {
         advanceUntilShown(tag)
@@ -63,7 +56,7 @@ class SlipperFlowTest {
         // The previous result fades out first: wait for it to go, then for the next one.
         compose.waitUntil(TIMEOUT) {
             compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-            !shown("final_score")
+            !compose.shown("final_score")
         }
         advanceUntilShown("final_score")
         compose.waitUntil(TIMEOUT) {
