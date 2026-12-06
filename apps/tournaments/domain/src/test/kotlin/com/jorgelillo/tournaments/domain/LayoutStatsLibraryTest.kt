@@ -180,4 +180,17 @@ class LayoutStatsLibraryTest {
         assertEquals(there, replaced.tournament("t"))
         assertEquals(null, replaced.replacedBy(there))
     }
+
+    /** A name, game or comment from a link that starts like a formula is written as text, not run by the spreadsheet. */
+    @Test
+    fun csvWritesFormulaLikeTextsAsText() {
+        val names = listOf("=HYPERLINK(\"https://example.invalid\",\"Pepe\")", "@Luis")
+        val created = Tournaments.create("t", "=1+1", 0, names, Format.ELIMINATION, game = "+Magic", random = Random(1))
+        val t = Tournaments.record(created, created.matches.single(), 2, 0, "-gg")
+        val row = Stats.csv(t) { "Final" }.lines()[1]
+        assertTrue(row.startsWith("'=1+1,'+Magic,0,Final,1,"), row)
+        assertTrue("\"'=HYPERLINK(" in row, row)
+        assertTrue(",'@Luis," in row, row)
+        assertTrue(row.endsWith(",'-gg"), row)
+    }
 }

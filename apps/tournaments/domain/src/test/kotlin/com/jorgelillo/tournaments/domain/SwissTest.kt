@@ -168,85 +168,155 @@ class SwissTest {
         }
     }
 
+    private fun playOut(
+        n: Int,
+        rounds: Int,
+        random: Random,
+        onPaired: (before: Tournament, after: Tournament) -> Unit = {
+                _,
+                _
+            ->
+        }
+    ): Tournament {
+        var t = Tournaments.create(
+            "t",
+            "League",
+            0,
+            (1..n).map {
+                "P$it"
+            },
+            Format.SWISS,
+            swissRounds = rounds,
+            random = random
+        )
+        while (true) {
+            t = playRandom(t, random)
+            if (!Tournaments.canPairNextRound(t)) break
+            val before = t
+            t = Tournaments.pairNextRound(t, random)
+            onPaired(before, t)
+        }
+        return t
+    }
+
     /**
-     * Setup lets a Swiss run more rounds than recommended, up to everyone meeting everyone: every
-     * round count, from the recommended one up, still pairs with no rematch and one bye each.
+     * Up to the recommended rounds pairing is the released app's: the pairings it made for 3 to 16
+     * players, five seeds each, random results and draws, come out the same.
      */
     @Test
-    fun anyRoundCountSetupOffersPairsWithoutRematches() {
-        for (n in 3..12) {
-            for (rounds in Swiss.recommendedRounds(n)..Swiss.maxRounds(n)) {
+    fun upToTheRecommendedRoundsPairingIsTheReleasedOne() {
+        val expected = checkNotNull(javaClass.getResource("/released-swiss-pairings.txt")).readText().lines()
+            .filter { it.isNotBlank() }
+        val actual = (3..16).flatMap { n ->
+            (1..5).map { seed ->
+                val t = playOut(n, Swiss.recommendedRounds(n), Random(seed * 1000 + n))
+                val pairs = (1..t.swissRounds).joinToString(" | ") { r ->
+                    t.round(Stage.SWISS, r).joinToString(" ") { "${it.a}-${it.b ?: "bye"}" }
+                }
+                "$n $seed $pairs"
+            }
+        }
+        assertEquals(expected, actual)
+    }
+
+    /** Whether any pairing of [players] avoids a rematch, a bye going to someone who had none. */
+    private fun rematchFreePairingExists(t: Tournament, round: Int): Boolean {
+        val previous = t.matches.filter { it.stage == Stage.SWISS && it.round < round }
+        val met = previous.filter { !it.isBye }.map { setOf(it.a, it.b) }.toSet()
+        val hadBye = previous.filter { it.isBye }.mapNotNull { it.a ?: it.b }.toSet()
+        fun pairs(pool: List<Int>): Boolean {
+            if (pool.isEmpty()) return true
+            val first = pool.first()
+            return pool.drop(1).any { other -> setOf(first, other) !in met && pairs(pool - first - other) }
+        }
+        val ids = t.players.map { it.id }
+        return if (ids.size % 2 == 0) pairs(ids) else ids.filter { it !in hadBye }.any { pairs(ids - it) }
+    }
+
+    /**
+     * Past the recommended rounds, below the last two counts, each round pairs by points with no
+     * rematch and no second bye whenever such a pairing exists (checked by trying them all).
+     */
+    @Test
+    fun extraRoundsAvoidARematchWhileAPairingWithoutOneExists() {
+        for (n in 5..10) {
+            for (rounds in Swiss.recommendedRounds(n) + 1 until Swiss.maxRounds(n) - 1) {
                 for (seed in 1..20) {
-                    val random = Random(seed * 100 + n)
-                    var t = Tournaments.create(
-                        "t",
-                        "League",
-                        0,
-                        (1..n).map { "P$it" },
-                        Format.SWISS,
-                        swissRounds = rounds,
-                        random = random
-                    )
-                    while (true) {
-                        t = playRandom(t, random)
-                        if (!Tournaments.canPairNextRound(t)) break
-                        t = Tournaments.pairNextRound(t, random)
+                    playOut(n, rounds, Random(seed * 100 + n)) { before, after ->
+                        val round = Tournaments.currentSwissRound(after)
+                        val repeated = after.round(Stage.SWISS, round).any { m ->
+                            before.matches.any { it.stage == Stage.SWISS && setOf(it.a, it.b) == setOf(m.a, m.b) }
+                        }
+                        if (repeated) {
+                            assertFalse(
+                                rematchFreePairingExists(before, round),
+                                "n=$n rounds=$rounds seed=$seed round=$round"
+                            )
+                        }
                     }
-                    assertTrue(t.isSwissOver)
-                    assertFairSwiss(t, "n=$n rounds=$rounds seed=$seed")
                 }
             }
         }
     }
 
-    /** Past the recommended rounds the winners still meet: the top two of the table play each other. */
+    /**
+     * A Swiss set to the last two counts setup offers (everyone meets everyone, or all but one)
+     * follows the round-robin rotation: no rematch and one bye each, always.
+     */
     @Test
-    fun pastTheRecommendedRoundsTheLeadersStillMeet() {
-        var t = Tournaments.create(
-            "t",
-            "League",
-            0,
-            (1..8).map {
-                "P$it"
-            },
-            Format.SWISS,
-            swissRounds = 5,
-            random = Random(3)
-        )
-        repeat(3) {
-            t = playRound(t)
-            t = Tournaments.pairNextRound(t)
+    fun theLastTwoRoundCountsNeverRematch() {
+        for (n in 3..16) {
+            for (rounds in Swiss.recommendedRounds(n)..Swiss.maxRounds(n)) {
+                if (!Swiss.usesRotation(n, rounds)) continue
+                for (seed in 1..20) {
+                    val t = playOut(n, rounds, Random(seed * 100 + n))
+                    assertTrue(t.isSwissOver)
+                    assertFairSwiss(t, "n=$n rounds=$rounds seed=$seed")
+                }
+            }
         }
-        val table = Standings.of(t).map { it.player }
-        val top = t.round(Stage.SWISS, 4).first()
-        assertTrue(table.indexOf(top.a!!) <= 1 || table.indexOf(top.b!!) <= 1, "top table $top")
+        assertEquals(listOf(6, 7), (1..7).filter { Swiss.usesRotation(8, it) })
+        assertEquals(listOf(4, 5), (1..5).filter { Swiss.usesRotation(6, it) })
     }
 
-    /** The biggest field playing every round it can: each round pairs at once, with no rematch. */
+    /** The biggest field, on the rotation (63 rounds) and on the search (61 rounds): every round pairs at once. */
     @Test
-    fun sixtyFourPlayersAndSixtyThreeRoundsPairQuickly() {
-        val random = Random(7)
-        var t = Tournaments.create(
-            "t",
-            "Big",
-            0,
-            (1..64).map {
-                "P$it"
-            },
-            Format.SWISS,
-            swissRounds = 63,
-            random = random
-        )
-        val started = System.nanoTime()
-        while (true) {
-            t = playRandom(t, random)
-            if (!Tournaments.canPairNextRound(t)) break
-            t = Tournaments.pairNextRound(t, random)
+    fun sixtyFourPlayersPairQuicklyForEveryRound() {
+        for (rounds in listOf(63, 61)) {
+            val started = System.nanoTime()
+            val t = playOut(64, rounds, Random(rounds))
+            val seconds = (System.nanoTime() - started) / 1e9
+            assertTrue(seconds < 30, "$rounds rounds took $seconds s")
+            assertEquals(rounds, Tournaments.currentSwissRound(t))
+            if (rounds == 63) assertFairSwiss(t, "64 players") else assertTrue(t.isSwissOver)
         }
+    }
+
+    /**
+     * A crafted link: 64 players, groups of 33 and 31, 62 rounds in which every match was across
+     * the groups. No pairing avoids a rematch, so the search spends its whole budget: it still
+     * answers in well under a second.
+     */
+    @Test
+    fun aCraftedHistoryThatExhaustsTheSearchStillPairsQuickly() {
+        val matches = (1..62).flatMap { r ->
+            (0 until 32).map { s -> Match(Stage.SWISS, r, s, 1 + (r + s) % 33, 34 + s % 31, 2, 0) }
+        }
+        val t = Tournament(
+            "x",
+            "Crafted",
+            epochDay = 0,
+            format = Format.SWISS,
+            swissRounds = 63,
+            players = (1..64).map { Player(it, "P$it") },
+            matches = matches
+        )
+        assertTrue(Share.isWellFormed(t))
+        val started = System.nanoTime()
+        val next = Tournaments.pairNextRound(t)
         val seconds = (System.nanoTime() - started) / 1e9
-        assertTrue(seconds < 30, "took $seconds s")
-        assertEquals(63, Tournaments.currentSwissRound(t))
-        assertFairSwiss(t, "64 players")
+        assertEquals(63, Tournaments.currentSwissRound(next))
+        assertTrue(seconds < 1, "took $seconds s")
     }
 
     /**
