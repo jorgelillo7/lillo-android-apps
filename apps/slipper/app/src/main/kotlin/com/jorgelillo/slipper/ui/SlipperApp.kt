@@ -44,8 +44,11 @@ internal data class Run(
     val seed: Long,
     val daily: Boolean = false,
     val lesson: Boolean = false,
-    /** The day a run of the day was started (epoch day): the day it counts for if it ends after midnight. */
-    val day: Long = 0
+    /**
+     * The day a run of the day was started (epoch day): the day it counts for if it ends after midnight.
+     * Null in a route saved before it existed, which then reads as today.
+     */
+    val day: Long? = null
 )
 
 @Serializable
@@ -55,7 +58,7 @@ internal data class Result(
     val previousBest: Int,
     val daily: Boolean = false,
     /** The day the run of the day was started (epoch day). */
-    val day: Long = 0,
+    val day: Long? = null,
     val croquetas: Int = 0,
     val nearMisses: Int = 0,
     /** The skin this run unlocked, by name. */
@@ -141,15 +144,16 @@ internal fun SlipperApp(
                 onExplainPower = vm::markPowerSeen,
                 pilot = demo
             ) { world ->
-                val previousBest = if (run.daily) state.dailyBest(run.day) else state.best
-                val unlocks = vm.finish(world.score, world.eaten, run.daily, world.golden, run.day)
+                val day = run.day ?: vm.today()
+                val previousBest = if (run.daily) state.dailyBest(day) else state.best
+                val unlocks = vm.finish(world.score, world.eaten, run.daily, day, world.golden)
                 nav.navigate(
                     Result(
                         run.seed,
                         world.score,
                         previousBest,
                         run.daily,
-                        run.day,
+                        day,
                         world.eaten,
                         world.nearMisses,
                         unlocks.skin?.name,

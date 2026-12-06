@@ -9,7 +9,6 @@ import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.data.SavedStore
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
-import com.jorgelillo.slipper.domain.Daily
 import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
@@ -79,14 +78,11 @@ class SlipperViewModel(
     /** The challenge's seed (same slippers as the friend), or a new random run. */
     fun nextSeed(): Long = challenge.value?.seed ?: newRandomSeed()
 
-    /** Today's run: the same house and slippers for everyone today. */
-    fun dailySeed(): Long = Daily.seed(today())
-
     /** Today, as epoch day. */
     fun today(): Long = clock()
 
     /** Records a finished run, a run of the day under the [day] it was started on; returns what it unlocked. */
-    fun finish(score: Int, croquetas: Int, daily: Boolean, golden: Int = 0, day: Long = today()): RunUnlocks {
+    fun finish(score: Int, croquetas: Int, daily: Boolean, day: Long, golden: Int = 0): RunUnlocks {
         val before = saved.value ?: Saved()
         val skin = SlipperSkin.entries.firstOrNull {
             !it.unlocked(before.croquetas) &&

@@ -1,6 +1,7 @@
 package com.jorgelillo.slipper
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -31,19 +32,22 @@ class DailyAtMidnightFlowTest {
 
     /**
      * A run of the day counts for the day it started on, whatever the clock says when the kid is caught:
-     * its score belongs to that day's run, not to the one the new day brings.
+     * its score belongs to that day's run, not to the one the new day brings. The result compares it with
+     * that day's best, so beating the first run's score of 1 reads as a new record.
      */
     @Test
     fun aRunOfTheDayCaughtAfterMidnightCountsForTheDayItStartedOn() {
         val started = TestSlipperApplication.START_DAY
         compose.mainClock.autoAdvance = false
         compose.advanceUntilShown("daily", TIMEOUT, FRAME_STEP_MILLIS)
+        runBlocking { app.store.update { it.copy(dailyDay = started, dailyBest = 1) } }
         compose.onNodeWithTag("daily").performClick()
         compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
 
         app.day = started + 1
 
         compose.advanceUntilShown("final_score", TIMEOUT, FRAME_STEP_MILLIS)
+        compose.onNodeWithTag("verdict").assertTextEquals(compose.activity.getString(R.string.new_record))
         compose.waitUntil(TIMEOUT) {
             compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
             saved().runs == 1
