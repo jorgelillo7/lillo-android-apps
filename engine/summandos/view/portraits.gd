@@ -32,12 +32,14 @@ static func portrait(look: Dictionary, host: Node) -> TextureRect:
 	return picture
 
 
-static func _render(look: Dictionary, key: String, host: Node) -> void:
+## `host` is untyped: a typed parameter errors on a freed node before the validity check below.
+static func _render(look: Dictionary, key: String, host) -> void:
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		_waiting.erase(key)
+		return
 	var height := 2.0
 	var body := SummandosModels.character(look.model, "Idle_Combat", height, SummandosPalette.BOSS_COLOURS[look.colour])
-	if body == null or not is_instance_valid(host) or not host.is_inside_tree():
-		if body:
-			body.free()
+	if body == null:
 		_waiting.erase(key)
 		return
 	(body.get_meta("player") as AnimationPlayer).pause()
@@ -67,6 +69,9 @@ static func _render(look: Dictionary, key: String, host: Node) -> void:
 	camera.look_at(Vector3(0, height * framing.x, 0))
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	if not is_instance_valid(viewport):
+		_waiting.erase(key)
+		return
 	var texture := ImageTexture.create_from_image(viewport.get_texture().get_image())
 	viewport.queue_free()
 	_done[key] = texture

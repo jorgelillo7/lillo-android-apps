@@ -67,15 +67,21 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 		var wide := area.x > area.y * 1.2
 		grid.columns = mini(3, credits.size()) if wide else 1
 		box.custom_minimum_size.x = minf(area.x - 80.0, 880.0) if wide else 460.0
-		_fit.call_deferred(centre, card)
+		_fit_next_frame.call_deferred(centre, card)
 	resized.connect(lay_out)
+
+
+func _fit_next_frame(centre: Control, card: Control) -> void:
+	# Connected to this method, the wait ends with the card; an `await` would resume on a freed one.
+	var fit := _fit.bind(centre, card)
+	if not get_tree().process_frame.is_connected(fit):
+		get_tree().process_frame.connect(fit, CONNECT_ONE_SHOT)
 
 
 ## Too tall or too wide for the screen (many credits, a short landscape phone, a long credit heading
 ## on one row): shrinks the whole card,
 ## round its centre once laid out. The container resets its child's scale, so `centre` is scaled.
 func _fit(centre: Control, card: Control) -> void:
-	await get_tree().process_frame
 	var shrink := minf(1.0, minf((size.y - FIT_MARGIN) / card.size.y, (size.x - FIT_MARGIN) / card.size.x))
 	centre.scale = Vector2.ONE * shrink
 	centre.position = size * 0.5 - (card.position + card.size * 0.5) * shrink
