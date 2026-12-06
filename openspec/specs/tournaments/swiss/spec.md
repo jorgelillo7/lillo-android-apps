@@ -29,8 +29,10 @@ SHALL be re-pairable, and once a result is in it SHALL NOT.
 
 Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`). Up to the recommended
 rounds pairing SHALL be the released app's, pairing for pairing. Past them it SHALL still go by
-points, with the bye chosen inside a bounded search, and SHALL repeat a match or give a second
-bye only when no pairing avoids both. A Swiss set to the last two counts setup offers
+points, with the bye chosen inside a search bounded to `Swiss.SEARCH_STEPS` (50,000) steps, and
+SHALL repeat a match or give a second bye only when that search finds no pairing that avoids both;
+for fields it can search through (checked against every pairing for 5 to 10 players) that means
+only when none exists. A Swiss set to the last two counts setup offers
 (`Swiss.usesRotation`: n − 2 and n − 1 for an even field, n − 1 and n for an odd one) SHALL pair
 every round after the first from a round-robin rotation (the circle method) seated from round
 1's pairings, each round the unused rotation round whose pairs sit closest in the standings: no
