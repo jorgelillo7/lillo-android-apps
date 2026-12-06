@@ -12,7 +12,8 @@ signal closed
 const FIT_MARGIN := 24.0
 
 
-## `credits`: [{"what", "who", "licence", "link"}] ("link" optional, opened in the browser).
+## `credits`: [{"what", "who", "licence", "link"}] ("link" optional, opened in the browser; an empty
+## "who" or "licence" takes no line).
 ## `reading` is the font for names and licences; `accent` colours the headings; `story`, when
 ## given, is a line under the version (where the name comes from, say). `privacy`, when given, is
 ## [text, address]: a link to the privacy policy under the note.
@@ -47,8 +48,10 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 		var what := LilloTheme.title(String(credit.what).to_upper(), 24)
 		what.add_theme_color_override("font_color", accent)
 		block.add_child(what)
-		block.add_child(_text(credit.who, reading, 24, Color.WHITE))
-		block.add_child(_text(credit.licence, reading, 24, Color(1, 1, 1, 0.8)))
+		if String(credit.get("who", "")) != "":
+			block.add_child(_text(credit.who, reading, 24, Color.WHITE))
+		if String(credit.get("licence", "")) != "":
+			block.add_child(_text(credit.licence, reading, 24, Color(1, 1, 1, 0.8)))
 		if credit.has("link"):
 			block.add_child(_link(String(credit.link), reading, accent))
 	if note != "":

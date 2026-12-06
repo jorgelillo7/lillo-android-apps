@@ -24,8 +24,9 @@ static func write(key: String, value: Variant, path := PATH) -> void:
 		file = ConfigFile.new()
 	file.set_value(SECTION, key, value)
 	var temporary := path + ".tmp"
-	if file.save(temporary) == OK:
-		DirAccess.rename_absolute(temporary, path)
+	if file.save(temporary) != OK or DirAccess.rename_absolute(temporary, path) != OK:
+		DirAccess.remove_absolute(temporary)
+		file.save(path)
 
 
 ## Files set aside by [method write], oldest first.

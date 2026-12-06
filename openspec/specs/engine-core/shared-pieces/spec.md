@@ -124,8 +124,9 @@ on the About card or on How to play's card (`LilloInfoCard`) SHALL be under 24 p
 - **WHEN** a card is made with ["Privacy policy", an address] **THEN** its links read the credit's address, then "Privacy policy"
 - **WHEN** a card is made without one **THEN** its only link is the credit's address
 - **WHEN** an About card and a How to play card are drawn **THEN** no text on either is under 24 px
+- **WHEN** a credit has an empty "who" and "licence" **THEN** the card shows no blank line for them
 - *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`,
-  `test_no_text_on_the_about_or_help_card_is_under_24_px`
+  `test_no_text_on_the_about_or_help_card_is_under_24_px`, `test_an_empty_who_or_licence_takes_no_line`
 
 ### Requirement: Glossy skins and a stat chart in any colour
 

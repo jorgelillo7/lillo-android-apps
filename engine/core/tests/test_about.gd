@@ -24,6 +24,14 @@ func test_without_a_privacy_policy_only_the_credits_link() -> void:
 	assert_eq(_links(_about([])), ["godotengine.org"] as Array[String])
 
 
+func test_an_empty_who_or_licence_takes_no_line() -> void:
+	var about := LilloAbout.new("Game", "Version 1", [{"what": "Fonts", "who": "", "licence": ""}], "", "Close",
+		Color.BLACK, Color.YELLOW, SystemFont.new())
+	add_child_autofree(about)
+	var texts := about.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_false(texts.has(""), "no blank label: %s" % [texts])
+
+
 func _smallest_text(card: Control) -> int:
 	var smallest := 1000
 	for node in card.find_children("*", "Control", true, false):
