@@ -165,14 +165,18 @@ class GameViewModel(
 
     /**
      * A new group size resets rounds and discussion time to what suits it, and keeps the counts within
-     * its cap; a match in progress keeps going ([fitted]).
+     * its cap; a match in progress keeps the length it was started with ([fitted]).
      */
     private fun withGroup(s: SavedState, players: List<String>): SavedState = s.copy(
         players = players,
         settings = fitted(
             s,
             s.settings.copy(
-                rounds = Match.recommendedRounds(players.size),
+                rounds = if (Match.inProgress(s.roundsPlayed, s.settings.rounds)) {
+                    s.settings.rounds
+                } else {
+                    Match.recommendedRounds(players.size)
+                },
                 discussionSeconds = Rules.recommendedTimer(players.size)
             ),
             players.size

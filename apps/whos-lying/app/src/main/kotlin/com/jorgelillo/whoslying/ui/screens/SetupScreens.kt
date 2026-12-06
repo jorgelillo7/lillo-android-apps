@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -411,7 +412,9 @@ internal fun SetupScreen(
     onModesInfo: () -> Unit,
     onChoosePacks: () -> Unit,
     onStart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Rounds already played in the match in progress: the lengths it has reached are not offered. */
+    roundsPlayed: Int = 0
 ) {
     val playerCount = players.size
     val cap = Rules.maxInfiltrators(playerCount).coerceAtLeast(1)
@@ -592,6 +595,7 @@ internal fun SetupScreen(
             recommended = recommendedRounds,
             label = { roundsLabel(it) },
             tag = "rounds",
+            enabled = { Match.canPick(it, settings.rounds, roundsPlayed) },
             onPick = { v -> onChange { it.copy(rounds = v) } },
             onDismiss = { picking = null }
         )
@@ -611,6 +615,9 @@ internal fun SetupScreen(
 
 private const val PICK_ROUNDS = "rounds"
 private const val PICK_TIMER = "timer"
+
+/** Material's opacity for content that cannot be used. */
+private const val DISABLED_ALPHA = 0.38f
 
 @Composable
 private fun roundsLabel(rounds: Int): String = if (rounds == 0) {
@@ -734,7 +741,9 @@ private fun OptionDialog(
     label: @Composable (Int) -> String,
     tag: String,
     onPick: (Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** An option that cannot be picked now is shown dimmed and does nothing. */
+    enabled: (Int) -> Boolean = { true }
 ) = AlertDialog(
     onDismissRequest = onDismiss,
     confirmButton = {},
@@ -748,10 +757,11 @@ private fun OptionDialog(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .selectable(option == selected, role = Role.RadioButton) {
+                        .selectable(option == selected, enabled = enabled(option), role = Role.RadioButton) {
                             onPick(option)
                             onDismiss()
                         }
+                        .alpha(if (enabled(option)) 1f else DISABLED_ALPHA)
                         .padding(vertical = 12.dp)
                         .testTag("${tag}_option_$option"),
                     verticalAlignment = Alignment.CenterVertically

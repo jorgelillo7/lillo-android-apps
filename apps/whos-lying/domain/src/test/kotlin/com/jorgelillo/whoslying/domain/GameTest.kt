@@ -286,6 +286,24 @@ class GameTest {
     }
 
     @Test
+    fun aMatchInProgressOffersOnlyTheLengthsItHasNotReached() {
+        val offered = { current: Int, played: Int -> Match.ROUND_OPTIONS.filter { Match.canPick(it, current, played) } }
+        assertEquals(listOf(7, 10, 0), offered(10, 6))
+        assertEquals(listOf(10, 0), offered(10, 7))
+        assertEquals(listOf(0), offered(0, 12), "past every option: no limit")
+        assertEquals(Match.ROUND_OPTIONS, offered(10, 0), "no match yet")
+        assertEquals(Match.ROUND_OPTIONS, offered(10, 10), "a match already over: the next one is free")
+    }
+
+    @Test
+    fun aMatchIsInProgressFromItsFirstRoundUntilItIsOver() {
+        assertFalse(Match.inProgress(played = 0, rounds = 10))
+        assertTrue(Match.inProgress(played = 6, rounds = 10))
+        assertFalse(Match.inProgress(played = 10, rounds = 10))
+        assertTrue(Match.inProgress(played = 40, rounds = 0), "no limit never ends")
+    }
+
+    @Test
     fun theDealtSimilarWordIsKeptWhenNoCardShowsIt() {
         val settings = listOf(
             GameSettings(GameMode.ORIGINAL, impostorHint = false),

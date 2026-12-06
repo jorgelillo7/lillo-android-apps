@@ -8,7 +8,7 @@ win, and a match of several games crowns whoever scored most.
   `apps/whos-lying/app/` (`GameViewModel`, the home)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`,
   `ExhaustiveGameTest`, `GameSerializationTest`, `SampleRoundTest`), `apps/whos-lying/app/src/test/`
-  (`GameViewModelTest`, `GameFlowTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
+  (`GameViewModelTest`, `GameFlowTest`, `WelcomeNoteFlowTest`, `RoundsDialogTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
 
 ---
 
@@ -158,9 +158,11 @@ would let a match end without anyone having played it.
 
 Names SHALL be trimmed and blanks and case-insensitive duplicates skipped; a player SHALL be
 renamed in place, keeping their points; every change to the group SHALL set rounds and
-discussion time to what suits its size (`Match.recommendedRounds`, a minute per player); no change to
+discussion time to what suits its size (`Match.recommendedRounds`, a minute per player), except that a
+match in progress (`Match.inProgress`) keeps the length it has; no change to
 the group or the settings SHALL end a match in progress: a length at or below the rounds already played
-becomes the next of `Match.ROUND_OPTIONS` past them, or no limit (`Match.keepGoing`); a requested
+becomes the next of `Match.ROUND_OPTIONS` past them, or no limit (`Match.keepGoing`); the match length
+dialog SHALL show those lengths as unavailable and ignore a tap on them (`Match.canPick`); a requested
 impostor count SHALL be reduced to what the players allow; a game SHALL not start with
 too few players; starting SHALL deal the game and remember its civilian word as a recent
 word. A whole game SHALL be playable from the welcome screen to catching the impostor.
@@ -177,7 +179,9 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** setup is shown in Mysterious at the cap and in Chaos **THEN** the cap warning shows and "more impostors" is off, and Chaos shows the players but no impostor count
 - **WHEN** setup is at the cap with 3 and with 24 players, in Original and in Mysterious **THEN** the warning reads "Max 1 impostor (or journalist) for 3 players" and "Max 12 impostors (and journalists) for 24 players"; 15 players with 6 of 7 show no warning
 - **WHEN** the players are opened from setup and Ana is renamed **THEN** the list closes back to setup with the new name
-- **WHEN** four players have played 3 rounds of 10 and nine more join (13 are recommended 3 rounds), or 3 rounds are picked in setup **THEN** the match length becomes 5 and the next start keeps the scores and the 3 rounds played; with 7 of 10 played a pick of 5 or 7 becomes 10, and past every option it becomes no limit; before a match, or once it is over, the length asked for stands
+- **WHEN** four players have played 3 rounds of 10 and nine more join (13 are recommended 3 rounds) **THEN** the match length stays 10 and the discussion time follows the group; picking 3 rounds in setup makes it 5, and the next start keeps the scores and the 3 rounds played
+- **WHEN** 7 of 10 rounds are played **THEN** a pick of 5 or 7 becomes 10 and past every option it becomes no limit; before a match, or once it is over, the length asked for stands
+- **WHEN** the match length dialog opens with 6 of 10 rounds played **THEN** 3 and 5 are unavailable and tapping one picks nothing, while 7, 10 and no limit can be picked; with no round played, or the match over, every length can be picked
 - *Verifies:* `renamingAPlayerKeepsTheirPlaceAndPoints`, `aRenamedPlayerKeepsTheirScore`,
   `theGroupSizeSetsRoundsAndDiscussionTime`, `setupMysteriousAtTheCap`,
   `setupChaosHasNoImpostorCount`, `theGroupIsOneRowAwayFromSetup`,
@@ -186,7 +190,10 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
   `addPlayerTrimsAndSkipsBlanksAndDuplicates`,
   `updateSettingsKeepsImpostorsWithinWhatThePlayersAllow`, `aGameNeedsEnoughPlayers`,
   `startingAGameDealsAndRemembersTheWord`, `aWholeGameEndsWithTheImpostorCaught`, `backFromAResultIsSetup`,
-  `aGroupChangeMidMatchKeepsTheMatchGoing`, `aSettingsChangeNeverEndsAMatchInProgress`
+  `aGroupChangeMidMatchKeepsTheMatchGoing`, `aSettingsChangeNeverEndsAMatchInProgress`,
+  `aMatchIsInProgressFromItsFirstRoundUntilItIsOver`, `aMatchInProgressOffersOnlyTheLengthsItHasNotReached`,
+  `theRoundsDialogDisablesTheLengthsAlreadyReached`, `aDisabledLengthPicksNothing`,
+  `beforeAMatchEveryLengthCanBePicked`, `onceAMatchIsOverEveryLengthCanBePickedForTheNextOne`
 
 ### Requirement: A match half played is continued or restarted from the home
 
@@ -304,3 +311,18 @@ report and pack-share sheets.
 - **WHEN** Dark is picked in the settings sheet **THEN** the app's look becomes Dark
 - *Verifies:* `theHomeOpensTheSettingsFromTheTopRight`, `theModesSheetOpensFullyOnTheThreeModes`,
   `theSettingsOfferTheLook`
+
+### Requirement: The welcome note is shown until the host asks not to see it again
+
+On a first launch the home SHALL show a welcome note with "Don't show this again" ticked. Closing
+it with the box ticked SHALL keep it closed on every later start (`welcomeSeen`); closing it with
+the box unticked SHALL close it for this start only, so the next start shows it again. Once it is remembered, the
+settings sheet SHALL still show it on request, with no checkbox.
+
+A note shown on every launch would only teach the group to dismiss it unread.
+
+#### Scenario: the welcome note
+- **WHEN** the app starts for the first time and Ok is tapped with the box as it came **THEN** the note closes and `welcomeSeen` is saved
+- **WHEN** the box is unticked and Ok is tapped **THEN** the note closes, the home is behind it and `welcomeSeen` stays unsaved
+- *Verifies:* `theWelcomeNoteIsRememberedWhenClosedWithTheBoxTickedByDefault`,
+  `theWelcomeNoteIsNotMarkedSeenWhenTheBoxIsUntickedBeforeClosing`
