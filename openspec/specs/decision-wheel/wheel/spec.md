@@ -81,7 +81,8 @@ Wheels SHALL list favourites first, each group in the user's order. Launcher sho
 SHALL be the favourites then the most recently used wheels, up to `AppState.MAX_SHORTCUTS`
 = 3. A shortcut SHALL open its wheel ready to spin; one to a wheel deleted since SHALL leave the
 user on the home. Its short label SHALL be the name cut to 25 UTF-16 units, never through a
-character. Restoring presets SHALL bring back only the example wheels that were deleted, never
+surrogate pair, and through a character only when the first character alone is longer than the
+label; a name the launcher refuses SHALL leave that shortcut out. Restoring presets SHALL bring back only the example wheels that were deleted, never
 overwriting an edited one or the user's own.
 
 #### Scenario: order, shortcuts and presets
@@ -91,6 +92,7 @@ overwriting an edited one or the user's own.
 - **WHEN** two favourites and two other recently used wheels are candidates **THEN** only three shortcuts are offered, the favourites first
 - **WHEN** the app is opened from a shortcut **THEN** its wheel shows ready to spin; from a shortcut to a deleted wheel **THEN** the home shows
 - **WHEN** a name longer than 25 units has an emoji across the cut **THEN** the short label stops before the emoji
+- **WHEN** the name's first character alone is longer than 25 units **THEN** the label is its first 25 units, or 24 when the 25th would split a surrogate pair, never empty
 - *Verifies:* `favouritesComeFirstKeepingTheUsersOrder`, `shortcutsAreFavouritesThenRecent`, `shortcutsStopAtThree`,
   `restoringBringsBackOnlyDeletedPresets`,
   `restoringPresetsBringsBackOnlyTheMissingOnes`,
