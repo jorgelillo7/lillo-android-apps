@@ -1,0 +1,36 @@
+# @@TITLE@@ (@@FOLDER@@) — Operations
+
+Run from the **repo root** after `source scripts/env.sh`. Repo-wide commands and scripts:
+[docs/operations.md](../../docs/operations.md).
+
+Module paths: app `:apps:@@FOLDER@@:app`, logic `:apps:@@FOLDER@@:domain`.
+Package: `@@PACKAGE@@` (minSdk 24).
+
+## Develop
+
+| Task | Command |
+|---|---|
+| Unit tests (domain) | `./gradlew :apps:@@FOLDER@@:domain:test` |
+| App tests (flow, ViewModel, screenshots) | `./gradlew :apps:@@FOLDER@@:app:testDebugUnitTest` |
+| Screenshot tests | `./gradlew :apps:@@FOLDER@@:app:verifyRoborazziDebug` (re-record on purpose: `recordRoborazziDebug`) |
+| Lint | `./gradlew :apps:@@FOLDER@@:app:lintDebug` |
+| Install debug | `./gradlew :apps:@@FOLDER@@:app:installDebug` |
+| Launch | `$ADB shell am start -n @@PACKAGE@@/.MainActivity` |
+| Reset the app's data | `$ADB shell pm clear @@PACKAGE@@` |
+| Smoke test (release build, emulator running) | `apps/@@FOLDER@@/tools/smoke_test.sh` |
+
+UI test tags (usable with `scripts/tap-text.sh`): `tap`, `count`, `about`.
+
+## Release
+
+Not on Google Play yet. First steps: [docs/adding-a-new-app.md](../../docs/adding-a-new-app.md),
+then the `release-android-app` skill and
+[docs/publishing-on-google-play.md](../../docs/publishing-on-google-play.md).
+
+```bash
+./gradlew :apps:@@FOLDER@@:app:bundleRelease
+apps/@@FOLDER@@/tools/smoke_test.sh
+scripts/verify-bundle.sh apps/@@FOLDER@@/app/build/outputs/bundle/release/app-release.aab
+```
+
+Store listing texts and images: `app/src/main/play/listings/<locale>/`.

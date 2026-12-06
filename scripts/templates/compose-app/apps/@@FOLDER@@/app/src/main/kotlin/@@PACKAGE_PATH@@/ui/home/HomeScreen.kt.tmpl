@@ -1,0 +1,49 @@
+package @@PACKAGE@@.ui.home
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloPage
+import @@PACKAGE@@.R
+import @@PACKAGE@@.domain.AppState
+
+@Composable
+internal fun HomeScreen(state: AppState, onTap: () -> Unit, onAbout: () -> Unit) {
+    LilloPage(
+        title = stringResource(R.string.home_title),
+        onBack = null,
+        actions = {
+            IconButton(onClick = onAbout, modifier = Modifier.testTag("about")) {
+                Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.action_about))
+            }
+        },
+        readable = true,
+        bottom = {
+            LilloBigButton(
+                text = stringResource(R.string.tap),
+                onClick = onTap,
+                modifier = Modifier.testTag("tap").padding(16.dp)
+            )
+        }
+    ) {
+        Text(
+            text = pluralStringResource(R.plurals.taps_count, state.taps, state.taps),
+            modifier = Modifier.fillMaxWidth().padding(24.dp).testTag("count"),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center
+        )
+    }
+}

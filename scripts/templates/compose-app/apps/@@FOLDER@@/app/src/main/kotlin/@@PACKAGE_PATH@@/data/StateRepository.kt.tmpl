@@ -1,0 +1,12 @@
+package @@PACKAGE@@.data
+
+import android.content.Context
+import com.jorgelillo.core.platform.JsonStore
+import @@PACKAGE@@.domain.AppState
+
+/** The whole app state as one JSON document. */
+typealias StateRepository = JsonStore<AppState>
+
+/** The app's single store: DataStore file "@@STORE_NAME@@". Its name never changes once users have data. */
+fun stateRepository(context: Context): StateRepository =
+    JsonStore(context, "@@STORE_NAME@@", AppState.serializer()) { AppState() }

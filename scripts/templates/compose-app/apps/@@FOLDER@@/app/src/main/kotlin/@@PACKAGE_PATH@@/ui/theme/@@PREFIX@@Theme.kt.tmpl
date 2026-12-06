@@ -1,0 +1,72 @@
+package @@PACKAGE@@.ui.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.jorgelillo.core.designsystem.LilloPalette
+import com.jorgelillo.core.designsystem.LilloStyle
+
+/** The launcher icon's background, behind the icon in the About sheet. */
+val @@PREFIX@@IconBackground = Color(0xFF00695C)
+
+private val Teal = Color(0xFF00695C)
+private val Mist = Color(0xFFF4F8F7)
+private val DeepInk = Color(0xFF14201E)
+
+/** A neutral starting look; the real palette is written in DESIGN.md first and set here. */
+val @@PREFIX@@Light = LilloStyle(
+    lightColorScheme(
+        primary = Teal,
+        onPrimary = Color.White,
+        secondary = Color(0xFF3F5F5A),
+        onSecondary = Color.White,
+        error = Color(0xFFB3261E),
+        background = Mist,
+        onBackground = DeepInk,
+        surface = Mist,
+        onSurface = DeepInk,
+        onSurfaceVariant = Color(0xFF45605B),
+        surfaceContainerLow = Color.White,
+        surfaceContainer = Color.White,
+        surfaceContainerHigh = Color(0xFFE6EFED),
+        outline = Color(0x3314201E)
+    ),
+    LilloPalette(
+        background = Brush.verticalGradient(listOf(Mist, Color(0xFFE6EFED))),
+        hero = listOf(Teal, Color(0xFF004D40)),
+        brand = Teal,
+        onBrand = Color.White,
+        accentText = Color(0xFF00574C)
+    )
+)
+
+private val Night = Color(0xFF0F1F1D)
+private val Aqua = Color(0xFF4DB6AC)
+private val Frost = Color(0xFFE3EFEC)
+
+val @@PREFIX@@Dark = LilloStyle(
+    darkColorScheme(
+        primary = Aqua,
+        onPrimary = Night,
+        secondary = Color(0xFF9CC7C1),
+        onSecondary = Night,
+        error = Color(0xFFEA8080),
+        background = Night,
+        onBackground = Frost,
+        surface = Night,
+        onSurface = Frost,
+        onSurfaceVariant = Color(0xFFB4CFCA),
+        surfaceContainerLow = Color(0xFF172B28),
+        surfaceContainer = Color(0xFF172B28),
+        surfaceContainerHigh = Color(0xFF203936),
+        outline = Color(0x55E3EFEC)
+    ),
+    LilloPalette(
+        background = Brush.verticalGradient(listOf(Color(0xFF14292B), Night)),
+        hero = listOf(Teal, Color(0xFF004D40)),
+        brand = Aqua,
+        onBrand = Night,
+        accentText = Color(0xFF7FD1C8)
+    )
+)

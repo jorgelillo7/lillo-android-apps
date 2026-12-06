@@ -1,0 +1,9 @@
+package @@PACKAGE@@.domain
+
+import kotlinx.serialization.Serializable
+
+/** The app's whole stored state: replaced on every change, never mutated. */
+@Serializable
+data class AppState(val taps: Int = 0) {
+    fun tapped(): AppState = copy(taps = taps + 1)
+}

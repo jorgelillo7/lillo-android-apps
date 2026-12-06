@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Installs the release APK on the running emulator and checks the core flow: tap, then open and
+# close the About sheet. Run it before every Play upload (R8 only affects release builds). Taps go
+# by test tag (testTagsAsResourceId).
+#
+# Usage: apps/@@FOLDER@@/tools/smoke_test.sh
+set -euo pipefail
+source "$(dirname "$0")/../../../scripts/smoke_lib.sh"
+smoke_start @@FOLDER@@ @@PACKAGE@@
+
+shot home
+tap tap 1
+tap tap 1; shot tapped
+tap about 2; shot about
+back 2
+
+smoke_finish

@@ -1,0 +1,9 @@
+package @@PACKAGE@@
+
+import android.app.Application
+import @@PACKAGE@@.data.stateRepository
+
+/** App-wide singletons (manual DI: the app is small enough not to need Hilt). */
+class @@PREFIX@@Application : Application() {
+    val repository by lazy { stateRepository(this) }
+}

@@ -1,0 +1,43 @@
+# Capability: home
+
+The home screen counts the user's taps and keeps the count between launches.
+
+- **Source:** `apps/@@FOLDER@@/domain/` (`AppState`), the persistence and screens in `apps/@@FOLDER@@/app/`
+- **Verified by:** `apps/@@FOLDER@@/domain/src/test/`, `apps/@@FOLDER@@/app/src/test/` (the
+  `@@PREFIX@@FlowTest` end-to-end flow, the `@@PREFIX@@ViewModelTest`, the `StoredStateTest` and the
+  screenshot tests)
+
+---
+
+### Requirement: Every tap is counted and saved
+
+Each tap on the main button SHALL add one to the count shown on the home screen and SHALL be
+written to the app's store before the next state is read.
+
+A count that is only in memory would be lost when the system ends the app.
+
+#### Scenario: tapping
+- **WHEN** the user taps twice **THEN** the count reads 2 and 2 is what is stored
+- **WHEN** the state is tapped **THEN** a new state with one more tap is returned and the old one is unchanged
+- *Verifies:* `tappingCountsAndSavesEveryTap`, `everyTapIsSaved`,
+  `eachTapCountsOneMoreAndLeavesTheOldStateAlone`
+
+### Requirement: What the released app stored still reads
+
+A document written by an earlier version SHALL read after any change to the model, and a missing
+field SHALL take its default.
+
+Users keep their data across updates.
+
+#### Scenario: stored state
+- **WHEN** a stored document with 3 taps is read **THEN** the state has 3 taps
+- **WHEN** an empty document is read **THEN** the state is the default
+- *Verifies:* `theStateTheReleasedAppWritesStillReads`, `anEmptyDocumentReadsAsTheDefaults`
+
+### Requirement: The About sheet opens from the home screen
+
+The home screen SHALL offer an About action that opens the sheet with the version.
+
+#### Scenario: about
+- **WHEN** the user taps About **THEN** the sheet shows the app's version
+- *Verifies:* `theAboutSheetOpensFromTheHomeScreen`

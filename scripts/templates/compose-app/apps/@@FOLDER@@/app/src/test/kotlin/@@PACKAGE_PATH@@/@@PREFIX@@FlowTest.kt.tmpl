@@ -1,0 +1,56 @@
+package @@PACKAGE@@
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.tapTag
+import @@PACKAGE@@.domain.AppState
+import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * The app's main journeys through the real MainActivity on the JVM, like tools/smoke_test.sh on an
+ * emulator but in seconds.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class @@PREFIX@@FlowTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun tap(tag: String) = compose.tapTag(tag, TIMEOUT)
+
+    private fun saved(): AppState =
+        runBlocking { (compose.activity.application as @@PREFIX@@Application).repository.state.first() }
+
+    @Test
+    fun tappingCountsAndSavesEveryTap() {
+        tap("tap")
+        tap("tap")
+
+        compose.waitUntil(TIMEOUT) { saved().taps == 2 }
+        compose.onNodeWithTag("count").assertTextContains("2", substring = true)
+        assertEquals(2, saved().taps)
+    }
+
+    @Test
+    fun theAboutSheetOpensFromTheHomeScreen() {
+        tap("about")
+
+        compose.waitUntilAtLeastOneExists(hasText("Version", substring = true), TIMEOUT)
+    }
+
+    private companion object {
+        const val TIMEOUT = 10_000L
+    }
+}
