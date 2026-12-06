@@ -48,6 +48,7 @@ components:
   spring-press: "Modifier.springPress — buttons shrink a little when pressed and spring back (in LilloBigButton and LilloSecondaryButton)"
   idle-float: "Modifier.idleFloat — a slow 4dp bob for the summary hero's emoji"
   confetti: "ConfettiBurst / ConfettiRain — wins only"
+  share-link: "LilloShareLink — a link for another phone: its QR code when short enough to scan, a help line in onSurfaceVariant, the send button"
 motion:
   entrance: "450 ms, FastOutSlowIn, 16dp lift; chips staggered 120 ms"
   respect: "animationsEnabled() — the system's 'Remove animations'"

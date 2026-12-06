@@ -232,3 +232,24 @@ private fun WidgetCardPreview() = CatalogueTheme {
 private fun WidgetCardByHandPreview() = CatalogueTheme {
     LilloWidgetCard("¿Hay jaleo?", pinnable = false, onAdd = {})
 }
+
+/** A link short enough to scan: its QR code, the help line and the send button. */
+@Preview(name = "Share link")
+@Composable
+private fun ShareLinkPreview() = CatalogueTheme { SampleShareLink(showQr = true) }
+
+/** A link too long for a QR code: only the send button. */
+@Preview(name = "Share link, no QR")
+@Composable
+private fun ShareLinkNoQrPreview() = CatalogueTheme { SampleShareLink(showQr = false) }
+
+@Composable
+private fun SampleShareLink(showQr: Boolean) = LilloShareLink(
+    link = "https://jorgelillo7.github.io/t/#office-ping-pong",
+    showQr = showQr,
+    qrHelp = "Scan it with the other phone's camera, or send the link through any chat.",
+    sendLabel = "Send link",
+    onSend = {},
+    qrTag = "qr",
+    sendTag = "send_link"
+)
