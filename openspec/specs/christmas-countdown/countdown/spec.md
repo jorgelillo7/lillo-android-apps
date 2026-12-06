@@ -3,9 +3,10 @@
 A live countdown to the next Christmas with real time left.
 
 - **Source:** `apps/christmas-countdown/domain/` (the countdown rules),
-  `apps/christmas-countdown/app/` (modes, widget)
+  `apps/christmas-countdown/app/` (modes, share text, widget, snow)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`ChristmasCountdownTest`),
-  `apps/christmas-countdown/app/src/test/` (`CountdownFlowTest`)
+  `apps/christmas-countdown/app/src/test/` (`CountdownFlowTest`, `ShareAndWidgetTextTest`,
+  `SnowfallTest`)
 
 ---
 
@@ -36,6 +37,37 @@ off (stored).
 
 #### Scenario: the modes
 - **WHEN** the user taps the sleeps mode, then the time mode **THEN** the sleeps setting is stored on, then off
-- **WHEN** the user opens the advent tab and the about screen and goes back to the countdown **THEN** the screens are reachable
+- **WHEN** the user opens the advent tab, then the about screen, and goes back to the countdown **THEN** the advent calendar's title, the about screen's title and the countdown's modes are shown in turn
 - **WHEN** the music is switched on and off **THEN** the music setting is stored on, then off
 - *Verifies:* `modesAdventAboutAndCarols`
+
+### Requirement: The shared text and the widget say the time left in the mode on screen
+
+The shared message SHALL follow the mode: in time mode the days and hours ("Christmas in 81
+days and 15 hours!"), the days or the hours alone when the other is zero, and "less than an
+hour" in the last hour; in sleeps mode the sleeps; on Christmas Day a greeting. The home-screen
+widget SHALL show the days left in time mode and the sleeps in sleeps mode; on Christmas Eve in
+time mode, when no whole day is left, it SHALL show the hours left rounded up, never 0 days;
+on Christmas Day a tree and a greeting.
+
+Christmas Eve is the day the widget is looked at most; "0 days to go" all that day says nothing.
+
+#### Scenario: share text and widget
+- **WHEN** the countdown is shared on 4 October at 10:00, on 23 December at 00:00, and on Christmas Eve at 22:30 and 23:30 **THEN** the text says 81 days and 15 hours, 2 days, 1 hour, and less than an hour
+- **WHEN** it is shared in sleeps mode on Christmas Eve, or on Christmas Day **THEN** it says 1 sleep, or Merry Christmas
+- **WHEN** the widget is drawn on 6 December at 10:00 **THEN** it shows 18 days to go, or 19 sleeps left in sleeps mode
+- **WHEN** the widget is drawn on Christmas Eve at 10:30 and 23:30 in time mode **THEN** it shows 14 hours and 1 hour to go; in sleeps mode, 1 sleep left
+- **WHEN** the widget is drawn on Christmas Day **THEN** it shows the tree and Merry Christmas
+- *Verifies:* `theSharedMessageFollowsTheModeAndTheTimeLeft`, `theWidgetShowsDaysOrSleepsAndTheHoursOnChristmasEve`
+
+### Requirement: The snow honours "Remove animations"
+
+The falling snow behind every screen SHALL stay still when the phone's "Remove animations"
+is on, and fall otherwise.
+
+People who turn motion off for comfort must not get a screen that never stops moving.
+
+#### Scenario: snow and the animator scale
+- **WHEN** two seconds pass with animations on **THEN** the snow has moved
+- **WHEN** two seconds pass with "Remove animations" on **THEN** the snow is drawn exactly the same
+- *Verifies:* `snowFalls`, `snowStaysStillWithRemoveAnimationsOn`

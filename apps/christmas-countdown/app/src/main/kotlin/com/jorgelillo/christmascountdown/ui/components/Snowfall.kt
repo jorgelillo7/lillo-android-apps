@@ -12,13 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLook
+import com.jorgelillo.core.designsystem.animationsEnabled
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
 private class Flake(val x: Float, val y: Float, val radius: Float, val speed: Float, val phase: Float)
 
-/** Gently falling snow. Only the draw phase reads the clock, so it never triggers recomposition. */
+/**
+ * Gently falling snow. Only the draw phase reads the clock, so it never triggers recomposition.
+ * With "Remove animations" on, the flakes stay still.
+ */
 @Composable
 internal fun Snowfall(modifier: Modifier = Modifier, flakeCount: Int = 70) {
     val snow = ChristmasLook.current.snow
@@ -35,12 +39,14 @@ internal fun Snowfall(modifier: Modifier = Modifier, flakeCount: Int = 70) {
         }
     }
     var time by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        var last = withFrameNanos { it }
-        while (true) {
-            withFrameNanos { now ->
-                time += (now - last) / 1_000_000_000f
-                last = now
+    if (animationsEnabled()) {
+        LaunchedEffect(Unit) {
+            var last = withFrameNanos { it }
+            while (true) {
+                withFrameNanos { now ->
+                    time += (now - last) / 1_000_000_000f
+                    last = now
+                }
             }
         }
     }
