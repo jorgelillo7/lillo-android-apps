@@ -21,7 +21,7 @@ shared Compose code in `core/`, plus games built with Godot in `engine/` (shared
 | `christmas-countdown` | `com.jorgelillo.christmascountdown` | [`countdown`](specs/christmas-countdown/countdown/spec.md), [`advent-calendar`](specs/christmas-countdown/advent-calendar/spec.md), [`carols-and-reminders`](specs/christmas-countdown/carols-and-reminders/spec.md) |
 | `decision-wheel` | `com.jorgelillo.decisionwheel` | [`wheel`](specs/decision-wheel/wheel/spec.md) |
 | `whos-lying` | `com.jorgelillo.whoslying` | [`game`](specs/whos-lying/game/spec.md), [`packs`](specs/whos-lying/packs/spec.md) |
-| `tournaments` | `com.jorgelillo.tournaments` | [`bracket`](specs/tournaments/bracket/spec.md), [`swiss`](specs/tournaments/swiss/spec.md), [`sharing-and-stats`](specs/tournaments/sharing-and-stats/spec.md) |
+| `tournaments` | `com.jorgelillo.tournaments` | [`bracket`](specs/tournaments/bracket/spec.md), [`swiss`](specs/tournaments/swiss/spec.md), [`sharing-and-stats`](specs/tournaments/sharing-and-stats/spec.md), [`home-and-setup`](specs/tournaments/home-and-setup/spec.md), [`tournament-menu`](specs/tournaments/tournament-menu/spec.md) |
 | `stadium-events` | `com.jorgelillo.stadiumevents` | [`answer`](specs/stadium-events/answer/spec.md), [`feed-and-reminders`](specs/stadium-events/feed-and-reminders/spec.md) |
 | `slipper` | `com.jorgelillo.slipper` | [`run`](specs/slipper/run/spec.md), [`challenges-and-progress`](specs/slipper/challenges-and-progress/spec.md) |
 | `summandos` (engine, Godot) | `com.jorgelillo.summandos` | [`levels`](specs/summandos/levels/spec.md), [`run`](specs/summandos/run/spec.md), [`bosses-and-weapons`](specs/summandos/bosses-and-weapons/spec.md), [`progress-and-look`](specs/summandos/progress-and-look/spec.md) |

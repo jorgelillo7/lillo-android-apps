@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.core.content.FileProvider
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Opens the share sheet with plain text (a message, a link). */
 fun Context.shareText(text: String, chooserTitle: String? = null) {
@@ -40,6 +42,17 @@ fun Context.shareFile(file: File, mimeType: String, text: String? = null, subjec
 /** Opens the share sheet with [bitmap] as a PNG named [name] (a [sharedCacheFile]) and optional text. */
 fun Context.shareImage(bitmap: Bitmap, name: String, text: String? = null, subject: String? = null) {
     val file = sharedCacheFile(name)
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.writePng(file)
     shareFile(file, "image/png", text = text, subject = subject)
 }
+
+/**
+ * [shareImage] for a picture that takes long to make: [draw] and the PNG encoding run off the
+ * calling thread, and the share sheet opens once the file is written.
+ */
+suspend fun Context.shareImage(name: String, text: String? = null, subject: String? = null, draw: () -> Bitmap) {
+    val file = withContext(Dispatchers.Default) { sharedCacheFile(name).also { draw().writePng(it) } }
+    shareFile(file, "image/png", text = text, subject = subject)
+}
+
+private fun Bitmap.writePng(file: File) = file.outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) }

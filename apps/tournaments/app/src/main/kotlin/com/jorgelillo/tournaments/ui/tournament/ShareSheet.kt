@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +32,7 @@ import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Share
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.ui.theme.Arena
+import kotlinx.coroutines.launch
 
 /**
  * Hand the tournament to another phone: a QR code the other phone's camera opens, or the link
@@ -48,6 +50,7 @@ internal fun ShareSheet(t: Tournament, onDismiss: () -> Unit) {
 @Composable
 internal fun ShareContent(t: Tournament, modifier: Modifier = Modifier, scrolls: Boolean = true) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val link = remember(t) { Share.sendableLink(t) }
     val own = if (scrolls) {
         Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()
@@ -81,7 +84,7 @@ internal fun ShareContent(t: Tournament, modifier: Modifier = Modifier, scrolls:
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = {
-                shareImage(context, t)
+                scope.launch { shareImage(context, t) }
             }, modifier = Modifier.weight(1f).testTag("share_image")) {
                 Text(stringResource(R.string.export_image_short))
             }

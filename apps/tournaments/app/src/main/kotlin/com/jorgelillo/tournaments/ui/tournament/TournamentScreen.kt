@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +64,7 @@ import com.jorgelillo.tournaments.ui.bestOfLabel
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 private enum class Tab { MATCHES, BRACKET, STANDINGS }
 
@@ -74,6 +76,7 @@ internal fun TournamentScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val tabs = buildList {
         add(Tab.MATCHES)
@@ -142,14 +145,15 @@ internal fun TournamentScreen(
                                 onClick = {
                                     menu = false
                                     onChange(Tournaments::unpairLastRound)
-                                }
+                                },
+                                modifier = Modifier.testTag("unpair_menu")
                             )
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.export_image)) },
                             onClick = {
                                 menu = false
-                                shareImage(context, t)
+                                scope.launch { shareImage(context, t) }
                             },
                             modifier = Modifier.testTag("export_image")
                         )
@@ -158,7 +162,8 @@ internal fun TournamentScreen(
                             onClick = {
                                 menu = false
                                 shareCsv(context, t)
-                            }
+                            },
+                            modifier = Modifier.testTag("export_csv")
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.action_delete), color = Arena.CoralText) },
