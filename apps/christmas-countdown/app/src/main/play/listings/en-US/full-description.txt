@@ -13,7 +13,7 @@ Switch to "sleeps" and count the nights left, just like kids do. In the last two
 Add the widget and see the days (or sleeps) left without opening the app, and the hours on Christmas Eve.
 
 🔔 REMINDERS
-A nudge when there is one month left, when the advent calendar opens, one week before and on Christmas Day, plus an afternoon reminder when the day's door is still closed. Only if you allow notifications, and each kind can be turned off on its own.
+A nudge when there is one month left, when the advent calendar opens, one week before and on Christmas Day, plus an afternoon reminder when the day's door is still closed. Only if you allow notifications; the countdown, advent and Christmas Day reminders can each be turned off in the phone's settings.
 
 🎶 CHRISTMAS CAROLS
 Tap the music note to play five classic carols in random order, played by a music box: Silent Night, Jingle Bells, O Christmas Tree, Joy to the World and We Wish You a Merry Christmas.

@@ -13,7 +13,7 @@ Cambia a "noches" y cuenta las noches que faltan, como hacen los peques. En las 
 Añade el widget y mira los días (o noches) que faltan sin abrir la app, y las horas en Nochebuena.
 
 🔔 RECORDATORIOS
-Un aviso cuando falta un mes, cuando se abre el calendario de adviento, una semana antes y el día de Navidad, y otro por la tarde si la puerta del día sigue cerrada. Solo si permites las notificaciones, y cada tipo se puede desactivar por separado.
+Un aviso cuando falta un mes, cuando se abre el calendario de adviento, una semana antes y el día de Navidad, y otro por la tarde si la puerta del día sigue cerrada. Solo si permites las notificaciones; los avisos de la cuenta atrás, del adviento y del día de Navidad se pueden desactivar por separado en los ajustes del móvil.
 
 🎶 VILLANCICOS
 Toca la nota musical para escuchar cinco villancicos clásicos en orden aleatorio, tocados por una caja de música: Noche de paz, Jingle Bells, Oh árbol de Navidad, Joy to the World y We Wish You a Merry Christmas.
