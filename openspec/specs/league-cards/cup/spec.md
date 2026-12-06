@@ -1,7 +1,7 @@
 # Capability: cup
 
-- **Source:** `engine/league-cards/game/cup.gd`
-- **Verified by:** `engine/league-cards/tests/test_penalties.gd`
+- **Source:** `engine/league-cards/game/cup.gd`, `engine/league-cards/penalties.gd` (the end of a match)
+- **Verified by:** `engine/league-cards/tests/test_penalties.gd`, `engine/league-cards/tests/test_screens.gd`
 
 ---
 
@@ -32,3 +32,21 @@ run away.
   `test_cup_take_keeps_one_card_or_trains_the_team`,
   `test_cup_a_retry_keeps_the_team_and_plays_a_new_shootout`,
   `test_cup_three_wins_make_the_champion`, `test_cup_preview_shows_a_card_without_keeping_it`
+
+### Requirement: The tournament is kept between launches
+
+The seat, the tournament under way and the cups won SHALL be kept between launches and read back
+exactly, so the next pack is the one it would have been. The manager picked in the 2.x card game
+SHALL carry over when no seat is saved; nothing else from 2.x does, and an unreadable save SHALL
+start afresh. Winning the final SHALL add a cup and end the tournament; the next one SHALL start
+from the youth team and the legend. Giving up after a loss SHALL end the tournament.
+
+#### Scenario: keeping the run
+- **WHEN** the game is relaunched mid-tournament **THEN** the run reads back and the next pack is the same
+- **WHEN** a 2.x player opens 3.0 for the first time **THEN** their manager is picked and nothing else carries over
+- **WHEN** the player wins the final **THEN** the cups go up by one and the next tournament starts from the youth team
+- **WHEN** the player gives up after a loss **THEN** the tournament ends and the home shows
+- *Verifies:* `test_a_saved_run_reads_back_with_the_same_pack`,
+  `test_the_2x_manager_carries_over_and_nothing_else_does`,
+  `test_winning_the_final_adds_a_cup_and_the_next_tournament_starts_from_scratch`,
+  `test_giving_up_ends_the_tournament`

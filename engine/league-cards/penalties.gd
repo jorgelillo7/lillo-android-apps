@@ -70,22 +70,7 @@ func _ready() -> void:
 	if LilloCapture.rehost(self):
 		return
 	theme = LilloTheme.build(UI.BODY_FONT, Palette.BRAND, Palette.INK)
-	var saved: Variant = JSON.parse_string(str(LilloSettings.read(SAVE_KEY, "{}")))
-	if saved is Dictionary:
-		p.merge(saved, true)
-	if p.seat == "":
-		# The seat chosen in the 2.x card game carries over.
-		var old: Variant = JSON.parse_string(str(LilloSettings.read("progress", "{}")))
-		if old is Dictionary and P.SEATS.has(old.get("identity", "")):
-			p.seat = old.identity
-	if not (p.run is Dictionary) or not p.run.has("alive"):
-		p.run = null
-	else:
-		# JSON hands numbers back as floats: the run's draws hash them, so they must be ints again.
-		for key in ["seed", "round", "tries"]:
-			p.run[key] = int(p.run[key])
-		for id in p.run.cards:
-			p.run.cards[id] = int(p.run.cards[id])
+	p = Cup.restore_save(str(LilloSettings.read(SAVE_KEY, "{}")), str(LilloSettings.read("progress", "{}")))
 	var start := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--demo":

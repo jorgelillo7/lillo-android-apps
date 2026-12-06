@@ -2,6 +2,7 @@ extends GutTest
 ## The screens: where the Android back gesture leads from each one, and a turn of the phone.
 
 const Penalties := preload("res://penalties.tscn")
+const Cup := preload("res://game/cup.gd")
 const UPRIGHT := Vector2(720, 1280)
 const SIDEWAYS := Vector2(1280, 720)
 
@@ -173,3 +174,60 @@ func test_the_home_has_a_sound_switch_and_an_about_card() -> void:
 	assert_true(_shown() is LilloAbout)
 	game.back.go_back()
 	assert_eq(game.screen, "home")
+
+
+## Ends the shootout on screen with the player 3-0 up after three kicks each.
+func _win_now() -> void:
+	for i in 3:
+		game.s.kicks.append({"side": 0, "result": "goal"})
+		game.s.kicks.append({"side": 1, "result": "miss"})
+	game.s.goals = [3, 0]
+	game._finish()
+
+
+func test_winning_the_final_adds_a_cup_and_the_next_tournament_starts_from_scratch() -> void:
+	game._cup_begin()
+	game.p.cups = 1
+	Cup.take(game.p.run, Cup.BOOST_SHOOTERS)
+	Cup.win(game.p.run)
+	Cup.win(game.p.run)
+	game._cup_match()
+	_win_now()
+	assert_eq(game.p.cups, 2, "one more cup")
+	assert_null(game.p.run, "the tournament is over")
+	assert_string_contains(game._status(), "🏆 × 2")
+	game._cup_begin()
+	assert_eq(game.p.run.cards, Cup.team("ruben"), "only the youth team and the legend")
+	assert_eq(int(game.p.run.round), 0)
+
+
+func test_giving_up_ends_the_tournament() -> void:
+	game._cup_begin()
+	game._cup_match()
+	game.s.goals = [0, 3]
+	for i in 3:
+		game.s.kicks.append({"side": 0, "result": "miss"})
+		game.s.kicks.append({"side": 1, "result": "goal"})
+	game._finish()
+	assert_eq(game.screen, "result")
+	game._give_up()
+	assert_null(game.p.run)
+	assert_eq(game.screen, "home")
+
+
+func test_two_players_pass_the_phone_behind_a_curtain() -> void:
+	game._duo_begin("manu", "fabio")
+	game._choose(game.s.available(0)[0])
+	game._curtain(Vector2(0.6, 0.4))
+	var curtain: Control = game.get_node("Curtain")
+	assert_true(game.busy, "the shot is hidden and waits")
+	var face := curtain.find_children("*", "Button", true, false)
+	assert_eq(face.size(), 1)
+	assert_string_contains(face[0].text, "LLOROSFABIO", "the keeper takes the phone")
+	face[0].pressed.emit()
+	await wait_seconds(0.3)
+	assert_true(game._keeping, "now the keeper picks a side")
+	game._pick_dive(Vector2(10, 300))
+	await wait_seconds(2.0)
+	assert_eq(game.s.kicks.size(), 1)
+	assert_eq(game.s.kicks[0].side, 0, "the hidden shot is the one taken")

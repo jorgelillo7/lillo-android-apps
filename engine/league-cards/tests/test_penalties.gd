@@ -19,11 +19,17 @@ func _game(shooter := "ariete", keeper := "candado") -> Shootout:
 
 
 func test_a_dive_to_the_wrong_side_lets_any_shot_on_target_in() -> void:
-	for i in 20:
-		var s := _game("gacela")
-		var k := s.kick(0, 0, Vector2(0.7, 0.4), Shootout.LEFT)
-		if k.result != "miss" and k.result != "post":
-			assert_eq(k.result, "goal")
+	var goals := 0
+	for seed_ in 60:
+		for side in [Shootout.LEFT, Shootout.RIGHT]:
+			var s := Shootout.new(_side("gacela"), {"id": "candado", "level": 1}, _side("gacela"),
+				{"id": "candado", "level": 1}, "manu", seed_)
+			# Aimed at the side the keeper leaves open, as the shooter sees it.
+			var k := s.kick(0, 0, Vector2(0.7 * -side, 0.4), side)
+			if k.result != "miss" and k.result != "post":
+				assert_eq(k.result, "goal", "seed %d, dive %d" % [seed_, side])
+				goals += 1
+	assert_gt(goals, 90, "most of the 120 kicks land on target")
 
 
 func test_a_low_shot_to_the_side_the_keeper_dives_is_saved() -> void:
@@ -311,3 +317,26 @@ func test_cup_pack_never_offers_a_card_already_at_the_top_level() -> void:
 		for option in Cup.offer(run):
 			assert_true(Cup.is_boost(option) or int(run.cards.get(option, 0)) < Cards.MAX_LEVEL,
 				"seed %d offered %s at level %d" % [seed_, option, int(run.cards.get(option, 0))])
+
+
+func test_a_saved_run_reads_back_with_the_same_pack() -> void:
+	for seed_ in [12345, 7, 99]:
+		var run := Cup.start("ruben", seed_)
+		var fresh := Cup.start("ruben", seed_)
+		var saved := JSON.stringify({"seat": "ruben", "run": run, "cups": 2})
+		var back := Cup.restore_save(saved, "{}")
+		assert_eq(back.seat, "ruben")
+		assert_eq(back.cups, 2)
+		assert_typeof(back.run.seed, TYPE_INT)
+		assert_eq(Cup.offer(back.run), Cup.offer(fresh), "seed %d: the same pack after a launch" % seed_)
+
+
+func test_the_2x_manager_carries_over_and_nothing_else_does() -> void:
+	var p := Cup.restore_save("", JSON.stringify({"identity": "lucen", "squad": [1, 2]}))
+	assert_eq(p.seat, "lucen")
+	assert_null(p.run)
+	assert_eq(p.cups, 0)
+	assert_eq(Cup.restore_save(JSON.stringify({"seat": "javi"}), JSON.stringify({"identity": "lucen"})).seat, "javi",
+		"a seat picked in 3.0 wins")
+	assert_eq(Cup.restore_save("{not json", JSON.stringify({"identity": "nobody"})).seat, "", "unreadable: a fresh start")
+	assert_null(Cup.restore_save(JSON.stringify({"run": {"seed": 3}}), "").run, "half a run is no run")

@@ -63,3 +63,14 @@ SHALL go home.
 - **WHEN** the sound switch is pressed **THEN** the sound flips and the home says which way it is
 - **WHEN** About is opened and back is used **THEN** the home shows
 - *Verifies:* `test_the_home_has_a_sound_switch_and_an_about_card`
+
+### Requirement: Two players pass the phone
+
+With two players, the shooter's aim SHALL be hidden behind a curtain that names the keeper; the
+keeper SHALL pick a side only after taking the phone, and the kick SHALL be the one the shooter
+aimed.
+
+#### Scenario: the curtain
+- **WHEN** the shooter lets go of the aim **THEN** a curtain asks to pass the phone to the keeper by name
+- **WHEN** the keeper takes the phone and picks a side **THEN** the hidden shot is taken against it
+- *Verifies:* `test_two_players_pass_the_phone_behind_a_curtain`

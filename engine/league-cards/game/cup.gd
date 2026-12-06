@@ -26,6 +26,42 @@ const BOOST_MAX_LEVEL := 5
 const RIVAL_STRENGTH := [[0, 1], [1, 1], [1, 2]]
 
 
+## What penalties.gd keeps between launches, {seat, run, cups}, from its saved JSON (`saved`) and
+## the 2.x card game's ("progress", `old`), whose seat carries over when none is saved. Anything
+## unreadable falls back to a fresh start.
+static func restore_save(saved: String, old: String) -> Dictionary:
+	var p := {"seat": "", "run": null, "cups": 0}
+	var data: Variant = _json(saved)
+	if data is Dictionary:
+		p.merge(data, true)
+	if not (p.seat is String) or p.seat == "":
+		p.seat = ""
+		var previous: Variant = _json(old)
+		if previous is Dictionary and P.SEATS.has(previous.get("identity", "")):
+			p.seat = previous.identity
+	p.run = restore(p.run)
+	p.cups = int(p.cups) if (p.cups is float or p.cups is int) else 0
+	return p
+
+
+## `text` parsed, or null when it is not JSON (quietly: a broken save is not an error to log).
+static func _json(text: String) -> Variant:
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
+
+
+## A run read back from JSON, or null when it is not one. JSON hands numbers back as floats; the
+## run's draws hash them, so they turn back into ints, or the next pack would change.
+static func restore(run: Variant) -> Variant:
+	if not (run is Dictionary) or not run.has("alive") or not (run.get("cards") is Dictionary):
+		return null
+	for key in ["seed", "round", "tries"]:
+		run[key] = int(run.get(key, 0))
+	for id in run.cards:
+		run.cards[id] = int(run.cards[id])
+	return run
+
+
 ## A new run for `seat`: the bracket shuffled from `seed_`, the youth team plus the manager's own
 ## legend card.
 static func start(seat: String, seed_: int) -> Dictionary:
