@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.domain.Wheel
-import com.jorgelillo.decisionwheel.ui.theme.WheelColors
 import com.jorgelillo.decisionwheel.ui.wheel.segmentColors
 
 @OptIn(ExperimentalMaterial3Api::class)

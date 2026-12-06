@@ -10,7 +10,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureLightDark
-import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Cat
 import com.jorgelillo.slipper.domain.Chunk

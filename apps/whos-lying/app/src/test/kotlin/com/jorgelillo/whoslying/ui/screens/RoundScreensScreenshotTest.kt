@@ -36,7 +36,6 @@ import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.designsystem.LilloThemeMode
 import com.jorgelillo.core.designsystem.LocalLilloThemeMode
 import com.jorgelillo.core.screenshottesting.captureLightDark
-import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.whoslying.domain.Card
 import com.jorgelillo.whoslying.domain.Entry
 import com.jorgelillo.whoslying.domain.Game

@@ -16,7 +16,6 @@ import com.jorgelillo.christmascountdown.ui.theme.ChristmasDark
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLight
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureLightDark
-import com.jorgelillo.core.screenshottesting.captureScreenshot
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
