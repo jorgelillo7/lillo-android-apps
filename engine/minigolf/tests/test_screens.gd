@@ -171,10 +171,12 @@ func test_several_unlocks_from_one_hole_each_get_a_card_in_turn() -> void:
 	assert_eq(ui.current, "menu", "after the last card the player is back where the result was")
 
 
-func test_building_a_screen_twice_in_one_frame_leaves_no_stale_fit() -> void:
+func test_a_card_freed_while_its_fit_is_pending_leaves_no_error() -> void:
 	var ui := _ui()
 	ui.show_table([_row("Paco", 900)], [], false)
+	ui.screens["table"].free()
+	ui.screens.erase("table")
+	await wait_process_frames(2)
 	ui.show_table([_row("Iker", 950)], [], false)
 	await wait_process_frames(2)
 	assert_has(_words(ui, "table"), "Iker")
-	assert_does_not_have(_words(ui, "table"), "Paco")

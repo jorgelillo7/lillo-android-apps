@@ -71,7 +71,6 @@ var playing_twist := MinigolfTwist.NONE
 ## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
 ## at its end, or on the menu when it was left unfinished.
 var _round_stats := {}
-## The screen an unlock card goes back to.
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
 ## Links opened while a hole was being played, acted on once the player leaves play.

@@ -36,7 +36,7 @@ already under way, or its result still on screen, SHALL end and be shared under 
 ### Requirement: A code carries a run and nothing else gets in
 
 A code SHALL hold the day, the player's id, name (12 characters), avatar and ball colour, and per
-hole the time, strokes and ghost (the ball ten times a second, to 5 cm, the first two minutes of the hole: past that the ghost rests where it was and leaves a few seconds later), deflated in URL-safe
+hole the time, strokes and ghost (the ball ten times a second, to 5 cm, the first two minutes of the hole: past that the ghost rests where it was and leaves two seconds later), deflated in URL-safe
 base64 after "PD1". Decoding SHALL refuse a code longer than 12,000 characters, one whose
 inflated size is not what it says or above 32 KB, one cut short, tampered or with bytes left
 over, and any field out of range (avatar, ball, holes, a time of 0 or over ten minutes, strokes
