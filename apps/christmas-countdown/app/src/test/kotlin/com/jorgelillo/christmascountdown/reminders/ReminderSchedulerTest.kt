@@ -3,7 +3,6 @@ package com.jorgelillo.christmascountdown.reminders
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.work.WorkManager
 import com.jorgelillo.christmascountdown.TestChristmasCountdownApplication
 import com.jorgelillo.core.reminders.TestWorkManager
 import java.time.Duration

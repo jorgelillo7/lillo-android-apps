@@ -98,6 +98,11 @@ strict full mode stripped `WorkDatabase_Impl()` (Room via WorkManager/Glance) an
 on launch. Read crashes with `$ADB logcat -d -b crash` and check R8 output in
 `apps/<app>/app/build/outputs/mapping/release/mapping.txt`.
 
+After a Spotless or ktlint bump, check the unused-import guard still works: add an unused import to
+any Kotlin file and run `./gradlew spotlessCheck`, which must fail. ktlint 1.x runs
+`no-unused-imports` only because `build.gradle.kts` enables it, and ktlint 2.0 removes the rule;
+when it goes, pick a replacement before merging the bump.
+
 ## 6. Finish
 
 - Update the README badges, the versions table and any new gotcha in `docs/setup/toolchain.md`; add a line to

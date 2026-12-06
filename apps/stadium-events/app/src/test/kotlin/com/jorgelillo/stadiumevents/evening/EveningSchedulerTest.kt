@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import com.jorgelillo.core.reminders.TestWorkManager
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
