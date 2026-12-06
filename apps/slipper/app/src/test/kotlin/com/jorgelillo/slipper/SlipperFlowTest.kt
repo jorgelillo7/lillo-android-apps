@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = TestSlipperApplication::class)
 class SlipperFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
@@ -73,7 +73,7 @@ class SlipperFlowTest {
             compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
             saved().runs == 3
         }
-        assertTrue(saved().dailyBest(java.time.LocalDate.now().toEpochDay()) > 0)
+        assertTrue(saved().dailyBest(TestSlipperApplication.START_DAY) > 0)
     }
 
     private companion object {

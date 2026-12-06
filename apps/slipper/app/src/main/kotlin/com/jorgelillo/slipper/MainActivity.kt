@@ -16,7 +16,8 @@ import com.jorgelillo.slipper.ui.theme.KitchenLight
 class MainActivity : ComponentActivity() {
 
     private val vm: SlipperViewModel by viewModels {
-        SlipperViewModel.factory((application as SlipperApplication).store)
+        val app = application as SlipperApplication
+        SlipperViewModel.factory(app.store, app::today)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
