@@ -40,7 +40,8 @@ object Share {
     /**
      * Everything within what the app creates: texts and sizes, players with distinct ids, and each
      * match in a place the tournament has (a knockout round its bracket has, a Swiss round it plays,
-     * a slot that round has, one match per place) between its own players.
+     * a slot that round has, one match per place) between its own players. A knockout is whole,
+     * every place of its bracket filled, or (a top cut not started yet) absent.
      */
     fun isWellFormed(t: Tournament): Boolean {
         val n = t.players.size
@@ -52,6 +53,8 @@ object Share {
             else -> 0
         }
         val knockoutRounds = if (knockoutSize == 0) 0 else Bracket.rounds(knockoutSize)
+        val knockoutMatches = t.matches.count { it.stage == Stage.ELIMINATION }
+        val wholeKnockout = knockoutMatches == knockoutSize - 1 || (swiss && knockoutMatches == 0)
         val needed = Match.needed(t.bestOf)
         fun inPlace(m: Match): Boolean = when (m.stage) {
             Stage.SWISS -> swiss && m.round in 1..t.swissRounds && m.slot in 0 until (n + 1) / 2
@@ -72,6 +75,7 @@ object Share {
             t.topCut in Tournaments.TOP_CUTS &&
             (if (swiss) Tournaments.fittingTopCut(t.topCut, n) == t.topCut else t.topCut == 0) &&
             t.revision in 0..MAX_REVISION &&
+            wholeKnockout &&
             t.matches.distinctBy { Triple(it.stage, it.round, it.slot) }.size == t.matches.size &&
             t.matches.all { m ->
                 (m.a == null || m.a in ids) &&

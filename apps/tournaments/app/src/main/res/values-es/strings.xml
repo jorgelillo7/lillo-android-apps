@@ -112,6 +112,7 @@
     <string name="result_resets_later">Al cambiar este resultado se borran las partidas que venían después.</string>
     <string name="result_reseeds_cut">El corte ya ha empezado: al cambiar este resultado se vuelve a sembrar con la nueva clasificación.</string>
     <string name="result_cut_stays">El corte ya tiene resultados: se queda como está, cambie lo que cambie este resultado.</string>
+    <string name="result_clear_resets_later">Al borrar este resultado también se borran las partidas que venían después.</string>
     <string name="result_save">Guardar resultado</string>
     <string name="result_clear">Borrar resultado</string>
 

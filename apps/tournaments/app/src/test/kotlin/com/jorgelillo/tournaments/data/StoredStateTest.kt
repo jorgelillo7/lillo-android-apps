@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.data
 import com.jorgelillo.core.platform.JsonStore
 import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
+import com.jorgelillo.tournaments.domain.Share
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -139,5 +140,7 @@ class StoredStateTest {
         assertEquals(1, swiss.bestOf)
         assertEquals(2, swiss.topCut)
         assertTrue(swiss.matches.first().draw)
+        // What a released version stored is what its links carried: the link check accepts it.
+        assertTrue(library.tournaments.all(Share::isWellFormed))
     }
 }

@@ -47,7 +47,7 @@ A result edited under later rounds would leave a bracket nobody actually played.
 - **WHEN** a tournament has no results **THEN** it can be redrawn, which changes the matches; after one result it cannot
 - **WHEN** a result is entered **THEN** best of 1 offers no score, best of 3 offers 2–0 and 2–1, best of 5 offers 3–0, 3–1 and 3–2 (never 3–3), and a Swiss draw in best of 3 offers 0–0 and 1–1
 - **WHEN** a tournament is changed (a result, a cleared result, a new Swiss round) **THEN** its revision goes up by one each time, and a shared copy keeps its day, revision and champion
-- **WHEN** the result of a semifinal whose final has a score is edited **THEN** the warning that later matches are cleared shows only once the other player is picked as winner
+- **WHEN** the result of a semifinal whose final has a score is edited **THEN** the warning that later matches are cleared shows only once the other player is picked as winner; until then the sheet says clearing the result clears them
 - *Verifies:* `theClearsWhatFollowedWarningShowsOnlyWhenTheWinnerChanges`, `playingItOutCrownsAChampion`, `changingAnEarlierResultClearsWhatFollowed`,
   `bestOfOneAndFive`, `redrawOnlyBeforeResults`, `theScoresOfferedFollowTheBestOf`,
   `bestOfThreeOffersTwoScores`, `bestOfOneHasNoScoreToPick`, `aSwissDrawOffersLevelScoresOnly`,

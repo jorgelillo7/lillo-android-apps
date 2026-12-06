@@ -150,17 +150,15 @@ class ShareTest {
     /**
      * Links made by the released app (knockouts of 3, 16 and 64, a Swiss of 9 with a top 4, an odd
      * Swiss played to its most rounds with draws, a Swiss edited after its cut started) still
-     * decode, to the same tournament: encoding it again gives the same code.
+     * decode, to the same tournament: every field, defaults included, as the released app read it.
      */
     @Test
     fun linksTheReleasedAppMadeStillDecodeIdentically() {
         val lines = checkNotNull(javaClass.getResource("/released-links.txt")).readText().lines().filter {
             it.isNotBlank()
         }
-        lines.chunked(2).forEach { (label, code) ->
-            val t = Share.decode(code)
-            assertTrue(t != null, label)
-            assertEquals(code, Share.encode(t), label)
+        lines.chunked(3).forEach { (label, code, content) ->
+            assertEquals(content, Share.decode(code)?.toString(), label)
         }
     }
 
@@ -208,7 +206,10 @@ class ShareTest {
             swiss.copy(matches = swiss.matches + Match(Stage.SWISS, 1, 5, 1, 2)),
             swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 3, 0, 1, 2)),
             swiss.copy(swissRounds = Swiss.maxRounds(9) + 1),
-            Tournaments.create("s2", "Suizo", 20_000, names.take(8), Format.SWISS, random = Random(2)).copy(topCut = 8)
+            Tournaments.create("s2", "Suizo", 20_000, names.take(8), Format.SWISS, random = Random(2)).copy(topCut = 8),
+            t.copy(matches = t.matches.filter { it.stage == Stage.ELIMINATION && it.round == 2 && it.slot == 3 }),
+            t.copy(matches = t.matches.drop(1)),
+            swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 1, 0, 1, 2))
         ).forEachIndexed { i, crafted ->
             assertNull(Share.decode(Share.encode(crafted)), "crafted link $i")
         }

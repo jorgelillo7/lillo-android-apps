@@ -102,6 +102,7 @@ internal fun TournamentScreen(
     LaunchedEffect(champion) {
         if (champion == null) {
             celebrated = NO_CHAMPION
+            burst = null
         } else if (champion != celebrated) {
             celebrated = champion
             burst = champion

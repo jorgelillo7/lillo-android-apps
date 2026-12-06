@@ -39,7 +39,8 @@ every match names players of the tournament, the players are at most 64 with dis
 texts are no longer than the app lets anyone type, the best-of is 1, 3 or 5, and no score is
 beyond the best-of. Each match SHALL sit in a place the tournament has: a knockout round its
 bracket has (the field's, or the top cut's), a Swiss round within its rounds, a slot its round
-has, one match per place, a draw only in Swiss. The day SHALL be one a calendar shows (years 1
+has, one match per place, a draw only in Swiss, and a knockout either whole (every place of its
+bracket) or, for a top cut not started, absent. The day SHALL be one a calendar shows (years 1
 to 9999), the revision at most `Share.MAX_REVISION`, the Swiss rounds and cut within what setup
 allows. Every tournament the app creates, and every step taken on it, SHALL pass, and links the
 released app made SHALL keep decoding to the same tournament.
@@ -52,18 +53,20 @@ home: each would also stay stored.
 - **WHEN** a link's match names a player id the tournament does not have **THEN** it decodes to nothing
 - **WHEN** a link has 65 players, a name over `MAX_NAME`, a 500-character comment, a best of 4, duplicate player ids or a score of 99 **THEN** each decodes to nothing
 - **WHEN** the app creates a played knockout, a nine-player Swiss with a top 4 and a 64-player knockout **THEN** each is well formed
-- **WHEN** a link has a knockout round 25, a round or slot past its bracket, two matches in one place, a Swiss match in a knockout, a draw in a knockout, the largest day, the largest revision, Swiss rounds in a knockout or past the most, a Swiss round or slot past its own, or a cut as big as the field **THEN** each decodes to nothing
+- **WHEN** a link has a knockout round 25, a round or slot past its bracket, two matches in one place, a Swiss match in a knockout, a draw in a knockout, the largest day, the largest revision, Swiss rounds in a knockout or past the most, a Swiss round or slot past its own, a cut as big as the field, a knockout with a single match or one match missing, or a cut match in a Swiss whose cut is not whole **THEN** each decodes to nothing
 - **WHEN** 300 tournaments of any size and either format take 200 random steps each (results, draws, corrections, cleared results, pairings, undone pairings, redraws, cuts) **THEN** every step is well formed
-- **WHEN** codes made by the released app (knockouts of 3, 16 and 64, Swiss with a cut, an odd Swiss to its most rounds with draws, a Swiss edited after its cut) are decoded **THEN** each decodes and encodes back to the same code
+- **WHEN** codes made by the released app (knockouts of 3, 16 and 64, Swiss with a cut, an odd Swiss to its most rounds with draws, a Swiss edited after its cut) are decoded **THEN** each decodes to the same tournament, every field and default as the released app read it; the tournaments in the stored library a released version wrote are well formed too
 - *Verifies:* `aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
   `everyTournamentTheAppMakesIsWellFormed`, `aLinkWithAMatchWhereNoTournamentHasOneIsRefused`,
-  `everyStepTheAppTakesStaysWellFormed`, `linksTheReleasedAppMadeStillDecodeIdentically`
+  `everyStepTheAppTakesStaysWellFormed`, `linksTheReleasedAppMadeStillDecodeIdentically`,
+  `theLibraryTheReleasedAppWritesStillReads`
 
 ### Requirement: Importing keeps the newest copy
 
-A tournament arriving from a link SHALL be added if new, SHALL be offered as an update only
-when its `revision` (bumped on every change) is higher (the user then decides, see below),
-SHALL be reported as already up to date when equal and as "newer here" when older. Opening the same link twice SHALL
+A tournament arriving from a link SHALL be added if new, SHALL be offered as an update when its
+`revision` (bumped on every change) is higher, or equal with other content (the user then
+decides, see below), SHALL be reported as already up to date when identical and as "newer here"
+when older. Opening the same link twice SHALL
 update, not duplicate, and a broken link SHALL produce an event with no result and no id.
 New ids SHALL be 10 characters and distinct, a change to a stored tournament SHALL apply
 to it, a change to a deleted one SHALL be ignored, and delete SHALL remove it.

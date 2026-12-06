@@ -84,7 +84,8 @@ class ResultSheetTest {
 
     /**
      * A knockout semifinal whose final has a score: a new score with the same winner clears
-     * nothing, so the warning shows only once the other player is picked.
+     * nothing, so the warning shows only once the other player is picked; until then the sheet says
+     * that clearing the result clears the final.
      */
     @Test
     fun theClearsWhatFollowedWarningShowsOnlyWhenTheWinnerChanges() {
@@ -100,10 +101,12 @@ class ResultSheetTest {
         t = Tournaments.record(t, t.round(Stage.ELIMINATION, 2).single(), 2, 1)
         open(t, t.round(Stage.ELIMINATION, 1).first())
         compose.onNodeWithTag("resets_later").assertDoesNotExist()
+        compose.onNodeWithTag("clear_resets_later").assertExists()
         compose.onNodeWithTag("score_1").performClick()
         compose.onNodeWithTag("resets_later").assertDoesNotExist()
         compose.onNodeWithTag("winner_b").performClick()
         compose.onNodeWithTag("resets_later").assertExists()
+        compose.onNodeWithTag("clear_resets_later").assertDoesNotExist()
     }
 
     private fun swissWithItsCut(): Tournament {

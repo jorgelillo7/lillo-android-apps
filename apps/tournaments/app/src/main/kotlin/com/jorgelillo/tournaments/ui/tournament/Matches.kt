@@ -268,13 +268,15 @@ internal fun ResultSheet(
         1 -> match.b
         else -> null
     }
-    // A new score with the same winner moves nobody on, so nothing after it is cleared.
-    val laterReset = match.stage == Stage.ELIMINATION && picked != current &&
+    val laterScored = match.stage == Stage.ELIMINATION &&
         t.matches.any {
             it.stage == Stage.ELIMINATION && it.round > match.round &&
                 it.slot == match.slot shr (it.round - match.round) &&
                 (it.winsA + it.winsB > 0)
         }
+    // A new score with the same winner moves nobody on, so nothing after it is cleared; clearing it does.
+    val laterReset = laterScored && picked != current
+    val clearResets = laterScored && !laterReset && match.isDone(t.bestOf)
 
     LilloSheet(onDismiss, Arena.Raised) {
         Text(res.roundName(t, match), color = Arena.GoldText, fontWeight = FontWeight.Bold)
@@ -350,6 +352,14 @@ internal fun ResultSheet(
                 color = Arena.CoralText,
                 fontSize = 13.sp,
                 modifier = Modifier.testTag("resets_later")
+            )
+        }
+        if (clearResets) {
+            Text(
+                stringResource(R.string.result_clear_resets_later),
+                color = Arena.CoralText,
+                fontSize = 13.sp,
+                modifier = Modifier.testTag("clear_resets_later")
             )
         }
         if (match.stage == Stage.SWISS && Tournaments.topCutStarted(t)) {
