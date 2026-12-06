@@ -55,6 +55,19 @@ func test_the_menu_lines_say_how_to_open_endless_and_todays_daily() -> void:
 	assert_eq(SummandosCards.daily_line(texts, 2, 6), "today 2/3 · 6 days")
 
 
+## A menu left open past midnight redraws its daily line for the new day: yesterday's stars are not today's.
+func test_the_daily_line_is_redone_when_the_day_changes() -> void:
+	var texts := SummandosTexts.for_language(EN)
+	var save := "user://test_cards_daily.cfg"
+	SummandosProgress.record_daily(100, 2, save)
+	assert_eq(SummandosCards.daily_line(texts, SummandosProgress.daily_stars(100, save), 1), "today 2/3 · 1 days")
+	assert_false(SummandosCards.daily_line_stale(100, 100), "the same day needs no redraw")
+	assert_true(SummandosCards.daily_line_stale(100, 101), "after midnight the line is stale")
+	assert_eq(SummandosCards.daily_line(texts, SummandosProgress.daily_stars(101, save), 1), "new today!",
+		"and the redrawn line offers the new day's level")
+	DirAccess.remove_absolute(save)
+
+
 ## An endless run's pause card has no Again, and a won endless level's card neither; a lost one's
 ## Again starts a new run. Rank and daily levels keep Again on both cards. The second button says Menu where it leads there (endless
 ## and daily runs) and Levels after a rank's level.

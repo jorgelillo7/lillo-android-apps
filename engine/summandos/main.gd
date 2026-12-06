@@ -24,6 +24,8 @@ var level_number := 1
 var endless := false
 ## The run in progress (or just over) is the daily level; level_number is then its day.
 var daily := false
+## The day the menu's daily line was last drawn for.
+var _daily_shown := 0
 ## An endless run that has beaten the record so far (it is saved at every level won).
 var endless_beat := false
 ## Seven quick taps on the menu's crossbowman open endless mode, like Android's developer options.
@@ -85,6 +87,11 @@ func _ready() -> void:
 	ui.mode_picked.connect(_open_levels)
 	ui.endless_picked.connect(_pick_endless)
 	ui.daily_picked.connect(_start_daily)
+	var midnight_watch := Timer.new()
+	midnight_watch.wait_time = 30.0
+	midnight_watch.autostart = true
+	midnight_watch.timeout.connect(_refresh_daily)
+	add_child(midnight_watch)
 	ui.hero_tapped.connect(_tap_hero)
 	ui.level_picked.connect(func(number: int) -> void: _start("play", number))
 	ui.night_toggled.connect(_toggle_night)
@@ -148,13 +155,24 @@ func _show_menu() -> void:
 	_music("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
-	var today := SummandosLevel.today()
-	ui.show_daily(SummandosProgress.daily_stars(today), SummandosProgress.daily_wins())
-	levels.prepare(SummandosLevel.DAILY, today)
+	_show_daily()
 	ui.show_endless(SummandosProgress.endless_unlocked(), SummandosProgress.endless_best())
 	ui.show_screen("menu")
 	if SummandosProgress.endless_unlocked():
 		levels.prepare(SummandosLevel.ENDLESS, 1)
+
+
+## The daily button's line and level for today's date.
+func _show_daily() -> void:
+	_daily_shown = SummandosLevel.today()
+	ui.show_daily(SummandosProgress.daily_stars(_daily_shown), SummandosProgress.daily_wins())
+	levels.prepare(SummandosLevel.DAILY, _daily_shown)
+
+
+## A menu left open past midnight offers the new day's level: its line and its level are redone.
+func _refresh_daily() -> void:
+	if run == null and ui.menu.visible and SummandosCards.daily_line_stale(_daily_shown, SummandosLevel.today()):
+		_show_daily()
 
 
 ## The menu's Endless button: starts the run once open, else says how to open it.
@@ -342,8 +360,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		dragging = event.pressed
 		if not event.pressed and run.thinking > 0.0:
 			run.done_thinking()
-	elif (event is InputEventScreenDrag) or (event is InputEventMouseMotion and dragging):
-		target_x = _clamp_x(target_x + event.relative.x / width * SummandosWorld.TRACK_WIDTH * 1.4)
+	else:
+		target_x = _clamp_x(target_x + SummandosSteer.shift(event, dragging, width, SummandosWorld.TRACK_WIDTH))
 
 
 ## Stops a run in progress where it stands and shows the pause card; nothing moves until
@@ -367,6 +385,8 @@ func _notification(what: int) -> void:
 	# Only on the phone: a desktop window losing focus would pause the runs screenshots are taken of.
 	if what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("mobile")):
 		_pause()
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		_refresh_daily()
 	back.handle(what)
 
 

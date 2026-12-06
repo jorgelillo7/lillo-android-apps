@@ -171,5 +171,6 @@ After the 100 levels and Endless there was nothing to come back for each day.
 - **WHEN** the daily level of a day is generated twice and the next day's once **THEN** the first two match and the third differs; every one of 14 days has a boss and is won by the best choices; made ahead it is the same
 - **WHEN** a day is lost, won with 2 stars, then with 1, and the next day won **THEN** the first day keeps 2 stars, and 2 days are won
 - **WHEN** today's level is not won yet, then won with 2 stars on the 6th day won **THEN** the line under the button reads "new today!", then "today 2/3 · 6 days"
-- *Verifies:* `test_the_daily_level_is_the_same_all_day_and_winnable`,
+- **WHEN** the menu stays open past midnight, or the game resumes on a new day **THEN** the daily line and level are redone for the new day
+- *Verifies:* `test_the_daily_level_is_the_same_all_day_and_winnable`, `test_the_daily_line_is_redone_when_the_day_changes`,
   `test_the_daily_level_keeps_its_stars_and_counts_days_won`, `test_the_menu_lines_say_how_to_open_endless_and_todays_daily`

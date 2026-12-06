@@ -18,6 +18,12 @@ static func daily_line(texts: Dictionary, stars: int, wins: int) -> String:
 	return texts.daily_new if stars == 0 else texts.daily_done % [stars, wins]
 
 
+## Whether the menu's daily line, drawn for day `shown`, is out of date on day `today`: the menu
+## was left open past midnight.
+static func daily_line_stale(shown: int, today: int) -> bool:
+	return shown != today
+
+
 ## The endless line on a result card: "New record" once this run has beaten the record (`beat`)
 ## and stands on it, else the levels cleared and the record.
 static func endless_result(texts: Dictionary, cleared: int, beat: bool, best: int) -> String:
