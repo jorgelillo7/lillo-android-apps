@@ -71,7 +71,6 @@ the script.
 | `gemini_image.py` | Generates an illustration with Gemini, for game art and store graphics (Android's own key) | hand |
 | `art_lib.py` | The shared driver of each app's `tools/art/illustrations.py` | library |
 | `icon_lib.py` | The shared part of each app's `tools/generate_icon.py` | library |
-| `contact_sheet.py` | An app's design contact sheet | hand |
 | `store_assets.py` | The Play listing graphics every app shares, from raw emulator screenshots | hand |
 | `status_bar_sheet.py` | The status bar of every raw store screenshot of an app on one sheet | hand |
 
