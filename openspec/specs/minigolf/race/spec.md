@@ -8,7 +8,7 @@ as ghosts. No server: a code is untrusted data and is checked before it is kept.
 - **Source:** `engine/minigolf/game/daily.gd`, `engine/minigolf/game/share_code.gd`,
   `engine/minigolf/game/ghost.gd`, `engine/minigolf/game/progress.gd`, `engine/minigolf/game/twist.gd`,
   `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/game/held_links.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`, `test_held_links`),
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_share_code`, `test_progress`, `test_twist`, `test_cosmetics`, `test_screens`, `test_held_links`, `test_android_export`),
   `engine/core/tests/test_android.gd`
 
 ---
@@ -109,7 +109,12 @@ brought back, acting on each opening once; tapping the same link again opens it 
 opened while a hole is being played, or between pass-and-play turns, SHALL be kept, with a toast,
 and acted on once the player leaves play, so the round is never thrown away; only the latest four
 are kept, and a link too long to hold a code is dropped. A text is read for at most 32 codes in
-its first 96,000 characters.
+its first 96,000 characters. Each link SHALL be answered by one component of the app, so it opens
+the game straight away and never Android's "Open with" chooser.
+
+#### Scenario: one target per link
+- **WHEN** the game is exported **THEN** both links are declared on one activity alias of Godot's activity, and none through the hook Godot copies onto two components
+- *Verifies:* `test_links_go_on_one_alias_and_never_through_the_activity_hook` (on the built APK or bundle: scripts/check_link_targets.py, run by every engine export; on the phone: the smoke test fails unless each link lands on the game, once)
 
 #### Scenario: an opened link
 - **WHEN** the game runs off Android **THEN** there is no link and nothing is shared, so the clipboard is used

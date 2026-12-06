@@ -13,6 +13,8 @@
 #                                         install, upright, launched; sets width and height
 #   px / py / at                          fractions of the upright screen, and a tap there
 #   engine_godot_errors                   counts Godot's logged errors into GODOT_ERRORS, shows them
+#   engine_game_on_top <step>             fails unless the game is on top, once (not Android's
+#                                         "Open with" chooser in front of a link, not a second copy)
 
 # shellcheck disable=SC2034  # OUT/PKG are used by the calling script
 source "$(dirname "${BASH_SOURCE[0]}")/ui_lib.sh"   # ROOT, tap, type_in, hide_keyboard, swipe_up, back
@@ -80,4 +82,16 @@ engine_smoke_start() {
 engine_godot_errors() {
   GODOT_ERRORS="$("$ADB" logcat -d | grep -cE "(E|W) godot +: (ERROR|SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR)" || true)"
   [ "$GODOT_ERRORS" = 0 ] || "$ADB" logcat -d | grep -E "(E|W) godot +: " | head -20
+}
+
+engine_game_on_top() {
+  local activities top copies
+  activities="$("$ADB" shell dumpsys activity activities)"
+  top="$(grep -m1 -E "topResumedActivity=|mResumedActivity:" <<<"$activities" || true)"
+  copies="$(grep -cE "Hist +#[0-9]+: ActivityRecord\{[^}]* $PKG/" <<<"$activities" || true)"
+  if ! grep -q " $PKG/" <<<"$top" || [ "$copies" != 1 ]; then
+    echo "$1: the game should be on top, once. On top: ${top:-nothing}; the game's activities: $copies"
+    echo "SMOKE TEST FAILED"
+    exit 1
+  fi
 }
