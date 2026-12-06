@@ -1,8 +1,11 @@
 package com.jorgelillo.tournaments.ui
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -22,6 +25,7 @@ import com.jorgelillo.tournaments.ui.tournament.TournamentScreen
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,10 +50,20 @@ class TournamentMenuTest {
     private val changes = mutableListOf<(Tournament) -> Tournament>()
     private var deleted = 0
 
-    private fun open(t: Tournament) {
+    private fun open(t: Tournament, exportImage: (suspend (Context, Tournament) -> Unit)? = null) {
         compose.setContent {
             LilloTheme(ArenaDark) {
-                TournamentScreen(t, onChange = { changes += it }, onDelete = { deleted++ }, onBack = {})
+                if (exportImage == null) {
+                    TournamentScreen(t, onChange = { changes += it }, onDelete = { deleted++ }, onBack = {})
+                } else {
+                    TournamentScreen(
+                        t,
+                        onChange = { changes += it },
+                        onDelete = { deleted++ },
+                        onBack = {},
+                        exportImage = exportImage
+                    )
+                }
             }
         }
         compose.onNodeWithTag("menu").performClick()
@@ -133,6 +147,7 @@ class TournamentMenuTest {
         open(knockout)
         compose.onNodeWithTag("delete").performClick()
         assertTrue(shown("delete_ok"))
+        compose.onNodeWithText("Delete \u201CCup\u201D?").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(false, shown("delete_ok"))
         assertEquals(0, deleted)
@@ -166,6 +181,34 @@ class TournamentMenuTest {
         assertEquals("Cup", send.getStringExtra(Intent.EXTRA_SUBJECT))
         val app = ApplicationProvider.getApplicationContext<Application>()
         assertTrue(app.cacheDir.resolve("shared/tournament.png").length() > 0, "the picture is written")
+    }
+
+    /**
+     * Two exports at once would rewrite the one shared file while the first share sheet has it open: while
+     * one runs, the menu entry is off and a second tap starts nothing; once it ends the entry works again.
+     */
+    @Test
+    fun aSecondTapWhileAnExportRunsDoesNothing() {
+        val release = CompletableDeferred<Unit>()
+        var started = 0
+        open(knockout) { _, _ ->
+            started++
+            release.await()
+        }
+        compose.onNodeWithTag("export_image").performClick()
+        compose.waitUntil(EXPORT_TIMEOUT) { started == 1 }
+
+        compose.onNodeWithTag("menu").performClick()
+        compose.onNodeWithTag("export_image").assertIsNotEnabled().performClick()
+        compose.waitForIdle()
+        assertEquals(1, started)
+
+        release.complete(Unit)
+        compose.waitUntil(EXPORT_TIMEOUT) {
+            compose.onAllNodes(hasTestTag("export_image") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("export_image").performClick()
+        compose.waitUntil(EXPORT_TIMEOUT) { started == 2 }
     }
 
     /** Before a bracket exists, a Swiss exports its standings table as the picture. */

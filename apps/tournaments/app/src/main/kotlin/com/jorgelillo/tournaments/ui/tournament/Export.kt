@@ -31,8 +31,8 @@ private const val TITLE_H = 150f
 private const val MAX_SIDE = 4096f
 
 /**
- * The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. A
- * 64-player bracket is a 3696 x 2536 px bitmap, so it is drawn and encoded off the main thread.
+ * The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. A big
+ * bracket is a multi-megapixel bitmap, so it is drawn and encoded off the main thread.
  */
 suspend fun shareImage(context: Context, t: Tournament) {
     context.shareImage("tournament.png", subject = t.name) {

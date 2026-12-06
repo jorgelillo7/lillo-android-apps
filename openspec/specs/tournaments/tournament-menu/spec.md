@@ -13,7 +13,7 @@ What the tournament screen's "more" menu does: draw again, undo a Swiss round, e
 
 "Draw again" SHALL be offered only while no result is in, and it SHALL keep the players, bump the
 revision and draw anew. "Undo the last round" SHALL be offered only for a Swiss past its first
-round, with no bracket yet and none of that round's results in, and SHALL remove only that
+round and none of that round's results in, and SHALL remove only that
 round's pairings.
 
 A result is the players' work: a redraw or an undo that threw it away would be a trap in a menu.
@@ -41,13 +41,17 @@ once, and Cancel SHALL leave the tournament as it was.
 
 "Export image" SHALL share a PNG of the bracket, or of the standings table while a Swiss has no
 bracket, with the tournament's name as subject; the picture SHALL be drawn and encoded off the main
-thread, since a 64-player bracket is 3696 × 2536 px. "Export CSV" SHALL share a header and one row
+thread, since a big bracket is a multi-megapixel bitmap. While an export runs, the image entries SHALL be
+off and a second tap SHALL start nothing, since two exports would rewrite the one shared file while the first
+share sheet has it open. "Export CSV" SHALL share a header and one row
 per match with a player.
 
 #### Scenario: exporting
 - **WHEN** a knockout's image is exported **THEN** the share sheet opens with an `image/png` named for the tournament and the file is written
 - **WHEN** a Swiss with no bracket is exported as an image **THEN** the share sheet opens with an `image/png`
 - **WHEN** its CSV is exported **THEN** the share sheet opens with `text/csv` holding the header and a row per match drawn
-- **WHEN** a picture is shared through `shareImage` with a drawing lambda **THEN** the lambda runs off the calling thread and a PNG is written
+- **WHEN** a picture is shared through `shareImage` with a drawing lambda **THEN** the lambda runs off the calling thread, and the PNG is fully encoded while the calling thread is held
+- **WHEN** an image export is running and the entry is tapped again **THEN** the entry is disabled and nothing starts; **WHEN** it ends **THEN** the entry works again
 - *Verifies:* `exportingTheImageSharesAPngOfTheBracket`, `aSwissWithNoBracketYetExportsItsStandingsAsAPng`,
-  `exportingTheCsvSharesOneRowPerMatchDrawn`, `aSlowPictureIsDrawnAndEncodedOffTheCallingThread`
+  `exportingTheCsvSharesOneRowPerMatchDrawn`, `aSlowPictureIsDrawnAndEncodedOffTheCallingThread`,
+  `theEncodingFinishesWhileTheCallingThreadIsHeld`, `aSecondTapWhileAnExportRunsDoesNothing`

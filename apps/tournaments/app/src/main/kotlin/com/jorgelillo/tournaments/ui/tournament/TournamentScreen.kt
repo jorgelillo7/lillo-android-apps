@@ -1,5 +1,6 @@
 package com.jorgelillo.tournaments.ui.tournament
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,7 +74,8 @@ internal fun TournamentScreen(
     t: Tournament,
     onChange: ((Tournament) -> Tournament) -> Unit,
     onDelete: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    exportImage: suspend (Context, Tournament) -> Unit = { context, t -> shareImage(context, t) }
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -89,6 +91,21 @@ internal fun TournamentScreen(
     var sharing by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+
+    // Two exports at once would rewrite the one shared file while the first share sheet has it open.
+    var exporting by remember { mutableStateOf(false) }
+    val export: () -> Unit = {
+        if (!exporting) {
+            exporting = true
+            scope.launch {
+                try {
+                    exportImage(context, t)
+                } finally {
+                    exporting = false
+                }
+            }
+        }
+    }
 
     // Wide screens show the matches and one other tab side by side; the tab picked on a phone is kept
     // for when the window narrows again.
@@ -153,8 +170,9 @@ internal fun TournamentScreen(
                             text = { Text(stringResource(R.string.export_image)) },
                             onClick = {
                                 menu = false
-                                scope.launch { shareImage(context, t) }
+                                export()
                             },
+                            enabled = !exporting,
                             modifier = Modifier.testTag("export_image")
                         )
                         DropdownMenuItem(
@@ -240,7 +258,7 @@ internal fun TournamentScreen(
             )
         }
     }
-    if (sharing) ShareSheet(t, onDismiss = { sharing = false })
+    if (sharing) ShareSheet(t, exporting, onExportImage = export, onDismiss = { sharing = false })
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
