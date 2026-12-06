@@ -7,7 +7,8 @@
 # JDK 17 to 23 for the template's Gradle ($ENGINE_JAVA_HOME, else Homebrew's openjdk@21).
 # A game with an Android export plugin (addons/*/android_export.gd: manifest entries such as a link
 # that opens it) always builds through Gradle, the APK too, since the prebuilt template takes no
-# manifest changes.
+# manifest changes. The export fails when a link is answered by more than one component
+# (scripts/check_link_targets.py), which would put Android's chooser in front of it.
 # A game with an engine-profile.py and a built export/template-release.apk (scripts/engine-template.sh)
 # exports with that slim engine, arm64 only, after checking it uses nothing the profile removes.
 #
@@ -132,4 +133,5 @@ fi
 rm -f "$out"
 "$root/scripts/godot.sh" --headless --path "$project" --export-release "Android" "$out"
 [ -f "$out" ] || { echo "Godot reported no error but wrote no $out" >&2; exit 1; }
+python3 "$root/scripts/check_link_targets.py" "$out"
 ls -lh "$out"

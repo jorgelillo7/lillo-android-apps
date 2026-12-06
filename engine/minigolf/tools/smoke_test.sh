@@ -3,7 +3,8 @@
 # through the real screens: the first launch's first hole (a putt up the lane that holes in one),
 # its result card, the Meadow hole map, the menu, today's round (a putt on its first hole, so the
 # share code and ghosts run on the phone's own engine), the day's table, the menu turned
-# sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, or any error Godot logs (a script error, a
+# sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, a link that does not land straight in the game (Android's
+# "Open with" chooser), or any error Godot logs (a script error, a
 # resource the export left out, the share code's self-check at start). Run it before every upload.
 #
 # Godot draws everything itself and its launcher passes no options, so taps go by position, as
@@ -42,16 +43,21 @@ shot menu_sideways
 "$ADB" shell settings put system user_rotation 0
 sleep 2
 # A friend's challenge by link (its own id, so never the player's): brought back with it, the same
-# link again, and started by it. Each opening shows the challenge's card once.
-link() { "$ADB" shell am start -W -a android.intent.action.VIEW -d "$CHALLENGE" "$PKG" >/dev/null; sleep "$1"; }
+# link again, and started by it. Each opening shows the challenge's card once, straight in the game:
+# with two components answering the link, Android would ask which one first.
+link() {
+  "$ADB" shell am start -W -a android.intent.action.VIEW -d "$CHALLENGE" "$PKG" >/dev/null
+  sleep "$1"
+  engine_game_on_top "link $2"
+}
 CHALLENGE="puttdash://g/PD1eABVIatHeJx9xNENQDAUQNHblgh2MIsVxAp8iVjBAGYxW6tf3iMR9e_m5Nq2gwLI-3mZRuvAYMyOaRjcuvFfxNf4imAJJ0cSvwuZUCaXIPpS5VacUj49UiIf"
-link 4
+link 4 warm
 shot link_warm
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # the challenge's card -> menu
-link 4
+link 4 again
 shot link_again
 "$ADB" shell am force-stop "$PKG"
-link 10
+link 10 cold
 shot link_cold
 
 engine_godot_errors
