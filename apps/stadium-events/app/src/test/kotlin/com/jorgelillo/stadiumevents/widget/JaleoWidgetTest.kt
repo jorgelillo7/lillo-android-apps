@@ -83,6 +83,27 @@ class JaleoWidgetTest {
         )
     }
 
+    /** Android 11 and older: the text colour is fixed when drawn, so the background is too. */
+    @Test
+    @Config(sdk = [30], qualifiers = "+night")
+    fun anOldDarkPhoneGetsTheDarkBackgroundFixedWithTheText() {
+        assertEquals(R.drawable.widget_max_dark, text(downloaded, feedDay.atTime(12, 0)).background)
+        assertEquals(R.drawable.widget_calm_dark, text(downloaded, matchDay.plusDays(1).atTime(12, 0)).background)
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun anOldLightPhoneGetsTheLightBackground() {
+        assertEquals(R.drawable.widget_max, text(downloaded, feedDay.atTime(12, 0)).background)
+    }
+
+    /** Android 12 and later: the launcher swaps the background itself (drawable-night-v31). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun aNewDarkPhoneLeavesTheBackgroundToTheLauncher() {
+        assertEquals(R.drawable.widget_max, text(downloaded, feedDay.atTime(12, 0)).background)
+    }
+
     @Test fun busyLight() = shot("widget_busy_light", feedDay.plusDays(10))
 
     @Test

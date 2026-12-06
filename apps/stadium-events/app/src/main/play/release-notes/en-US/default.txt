@@ -1,6 +1,6 @@
 Dark widget and clearer reminders 🌙
 - The home-screen widget turns dark with your phone
-- After today's match or concert, the widget moves on to tomorrow
+- A few hours after today's match starts, the widget moves on to tomorrow
 - If reminders are off, the app says so and takes you to turn them on
 - "Try again" shows it is looking for events
-- A tour's later nights stay in the list, and long runs keep every night
+- A tour's later nights stay in the list

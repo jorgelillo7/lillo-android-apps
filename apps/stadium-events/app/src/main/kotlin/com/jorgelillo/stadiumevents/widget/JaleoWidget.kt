@@ -1,6 +1,9 @@
 package com.jorgelillo.stadiumevents.widget
 
 import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,12 +52,13 @@ class JaleoWidget : GlanceAppWidget() {
     }
 }
 
-/** What the widget says, and its background (each has a night version in drawable-night). */
+/** What the widget says, and its background ([widgetBackground]). */
 internal data class WidgetText(val label: String, val headline: String, val line: String, val background: Int)
 
 /** The widget's content for the copy on the phone at [now] (Jaleo.headline). */
 internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): WidgetText {
     val texts = JaleoTexts(context.resources)
+    fun background(answer: WidgetAnswer) = widgetBackground(context, answer)
     val answer = Jaleo.headline(state.feed.events, now)
     val label = context.getString(
         if (answer.date == now.toLocalDate()) R.string.widget_today else R.string.widget_tomorrow
@@ -64,7 +68,7 @@ internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): 
             context.getString(R.string.widget_name),
             context.getString(R.string.widget_empty),
             "",
-            R.drawable.widget_calm
+            background(WidgetAnswer.CALM)
         )
 
         answer is Day.Busy -> WidgetText(
@@ -75,21 +79,39 @@ internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): 
                 texts.what(answer.event)
             },
             texts.title(answer.event),
-            if (answer.event.level == Level.MAX) R.drawable.widget_max else R.drawable.widget_busy
+            background(if (answer.event.level == Level.MAX) WidgetAnswer.MAX else WidgetAnswer.BUSY)
         )
 
         else -> WidgetText(
             label,
             context.getString(R.string.widget_calm),
             context.getString(R.string.widget_calm_line),
-            R.drawable.widget_calm
+            background(WidgetAnswer.CALM)
         )
     }
 }
 
+/** The answer's colour on the widget, with its light and dark backgrounds. */
+internal enum class WidgetAnswer(@param:DrawableRes val light: Int, @param:DrawableRes val dark: Int) {
+    BUSY(R.drawable.widget_busy, R.drawable.widget_busy_dark),
+    MAX(R.drawable.widget_max, R.drawable.widget_max_dark),
+    CALM(R.drawable.widget_calm, R.drawable.widget_calm_dark)
+}
+
+/**
+ * From Android 12 the launcher swaps the background (drawable-night-v31) and the text colour live
+ * when the phone's mode changes. Before, Glance fixes the text colour when it draws the widget, so
+ * the background is fixed with it: the dark one when the phone is dark now, until the next update.
+ */
+internal fun widgetBackground(context: Context, answer: WidgetAnswer): Int {
+    val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        Configuration.UI_MODE_NIGHT_YES
+    return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && night) answer.dark else answer.light
+}
+
 @Composable
 internal fun WidgetContent(text: WidgetText) {
-    // Ink on the answer colours; the dark look's text on the night backgrounds (drawable-night).
+    // Ink on the answer colours; the dark look's text on the night backgrounds (widgetBackground).
     val ink = ColorProvider(day = Ink, night = DarkPalette.text)
     Column(
         modifier = GlanceModifier

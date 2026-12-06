@@ -145,12 +145,16 @@ The app SHALL show its light look on a phone in light mode and its dark look in 
 the look picked in About → Appearance SHALL win over the phone's mode, the answer and list
 colours included. The home-screen widget SHALL follow the phone's mode: the answer colours
 with dark text on a light phone, and deep tones of them with light text and an edge in the
-answer colour on a dark one (a widget cannot read the in-app choice).
+answer colour on a dark one (a widget cannot read the in-app choice). On Android 11 and older, where the
+widget's text colour is fixed when it is drawn, the background SHALL be fixed with it, so text and
+background always match and the look follows the phone at the next update.
 
 #### Scenario: the look
 - **WHEN** the phone is light and nothing is picked **THEN** the light colours show
 - **WHEN** the phone is light and "Dark" is picked **THEN** the dark colours show
 - **WHEN** the widget is busy, on the biggest day or calm **THEN** it shows its light look on a light phone and its dark look on a dark phone
+- **WHEN** the phone runs Android 11 or older **THEN** a dark phone gets the dark background picked in code and a light one the light background; **WHEN** it runs Android 12 or later **THEN** the background is left to the launcher
 - *Verifies:* `aLightPhoneShowsTheLightLookByDefault`, `theChosenDarkLookWinsOverALightPhone`,
   `JaleoWidgetTest.busyLight`, `JaleoWidgetTest.busyDark`, `JaleoWidgetTest.biggestLight`, `JaleoWidgetTest.biggestDark`,
-  `JaleoWidgetTest.calmLight`, `JaleoWidgetTest.calmDark`
+  `JaleoWidgetTest.calmLight`, `JaleoWidgetTest.calmDark`, `JaleoWidgetTest.anOldDarkPhoneGetsTheDarkBackgroundFixedWithTheText`,
+  `JaleoWidgetTest.anOldLightPhoneGetsTheLightBackground`, `JaleoWidgetTest.aNewDarkPhoneLeavesTheBackgroundToTheLauncher`
