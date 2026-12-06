@@ -1,2 +1,6 @@
-Faster 🚀
-- Opens sooner and the first screens run smoother
+Fairer Swiss 🏆
+- More rounds than recommended: nobody plays the same opponent twice
+- Correcting a result after the top cut started puts the right players in it
+- When two phones each entered a result, the app asks before replacing yours
+- Setup shows the rounds and top cut you will get
+- A quick double tap on "Pair round" no longer closes the app

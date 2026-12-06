@@ -23,11 +23,11 @@ Package: `com.jorgelillo.tournaments` (minSdk 24, every app's `appMinSdk`).
 
 UI test tags (`scripts/tap-text.sh`, dialogs included): `new`, `import`, `import_text`,
 `import_ok`, `stats`, `about`, `tournament_<id>`, `name`, `game`, `date`, `date_ok`,
-`format_0|1`, `bo_0|1|2`, `cut_0..3`, `player`, `add_player`, `start`, `share`, `menu`,
+`format_0|1`, `bo_0|1|2`, `rounds_less`, `rounds`, `rounds_more`, `cut_0..3`, `player`, `add_player`, `start`, `share`, `menu`,
 `redraw_menu`, `export_image`, `delete`, `delete_ok`, `tab_matches|bracket|standings`,
 `match_<stage>_<round>_<slot>` (stage `elimination` or `swiss`; round-1 slots follow the seed
 order 1-8, 4-5, 2-7, 3-6…), `card_<round>_<slot>`, `winner_a|b`, `draw`, `score_<loser games>`,
-`comment`, `preview`, `save`, `clear`, `next_round`, `top_cut`, `champion`, `matches`, `bracket`,
+`comment`, `preview`, `resets_later`, `cut_warning`, `rematch`, `save`, `clear`, `next_round`, `top_cut`, `champion`, `matches`, `bracket`,
 `bracket_rounds` and `round_<n>` (a phone upright: one round at a time), `zoom_in|out|fit` (a
 fitted bracket too big for full size on a screen that is not short, such as a tablet; a landscape
 phone has pinch only),

@@ -1,2 +1,6 @@
-Más rápida 🚀
-- Se abre antes y las primeras pantallas van más fluidas
+Suizo más justo 🏆
+- Más rondas de las recomendadas: nadie repite rival
+- Si corriges un resultado con el corte ya empezado, entran los que tocan
+- Si dos móviles apuntaron un resultado cada uno, te pregunta antes de sustituir el tuyo
+- La configuración muestra las rondas y el corte que tendrás
+- Un doble toque rápido en "Emparejar ronda" ya no cierra la app
