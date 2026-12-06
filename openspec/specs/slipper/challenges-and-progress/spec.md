@@ -7,7 +7,7 @@ unlock skins, and the best score and totals kept on the phone.
   `apps/slipper/app/` (`SlipperViewModel`, the `JsonStore`), `core/sharelink`
 - **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `GoldenTest`),
   `apps/slipper/app/src/test/` (`SlipperViewModelTest`, `HudAndVerdictTest`,
-  `ChallengeFlowTest`, `RecetarioFlowTest`, `StoredStateTest`)
+  `ChallengeFlowTest`, `DailyAtMidnightFlowTest`, `RecetarioFlowTest`, `StoredStateTest`)
 
 ---
 
@@ -71,11 +71,16 @@ below it, naming the challenge's score. Without a challenge, a score above a bes
 
 The daily seed SHALL be the same for the whole day and today's best SHALL be kept from
 the best of the day's runs, starting from zero on a new day. Until it is played on the day,
-the home SHALL mark it as not played today, in words.
+the home SHALL mark it as not played today, in words. A run of the day SHALL count for the day
+it was started on, even when she catches the kid after midnight.
 
 #### Scenario: the daily run
 - **WHEN** two daily runs score 300 and 200 **THEN** today's best is 300, and on the next day it reads 0 and the seed differs from the previous day's
 - *Verifies:* `theRunOfTheDayIsTheSameAllDayAndKeepsTodaysBest`
+
+#### Scenario: caught after midnight
+- **WHEN** a run of the day starts before midnight and ends after it **THEN** its score is kept as the best of the day it started on, and the new day reads as not played
+- *Verifies:* `aRunOfTheDayCaughtAfterMidnightCountsForTheDayItStartedOn`
 
 #### Scenario: not played today
 - **WHEN** the home shows and the run of the day was last played on another day **THEN** its button carries the "Not played today" tag; played today, it does not
@@ -129,6 +134,15 @@ yet unlocked as "???". A save written before these existed SHALL still read.
   `goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit`, `onlyAnUnlockedOutfitCanBeChosen`,
   `theRecipeBookShowsTheEarnedRecipesAndHidesTheRest`, `theGoldenCroquetasRecipesAndOutfitReadBackToo`,
   `theSaveTheReleasedAppWritesStillReads`
+
+#### Scenario: wearing an unlocked slipper from the result
+- **WHEN** a run unlocks a slipper the kid is not wearing **THEN** the result offers "Wear it"; already wearing it, it says so and offers nothing
+- *Verifies:* `anUnlockedSlipperNotWornOffersWearIt`, `anUnlockedSlipperAlreadyWornSaysSo`
+
+#### Scenario: the croquetas to the next slipper
+- **WHEN** a result has croquetas still to go for the next slipper and no slipper was just unlocked **THEN** it counts them; with a slipper just unlocked, or none left to unlock, no count shows
+- *Verifies:* `theResultCountsTheCroquetasToTheNextSlipper`,
+  `noCountShowsWhenASlipperWasJustUnlockedOrNoneIsLeft`, `noCountShowsWhenNoSlipperIsLeftToUnlock`
 
 #### Scenario: wearing an unlocked outfit from the result
 - **WHEN** a run unlocks an outfit the kid is not wearing **THEN** the result offers "Wear it"; already wearing it, it says so and offers nothing
