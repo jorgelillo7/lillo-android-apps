@@ -33,6 +33,8 @@ var _material: StandardMaterial3D
 var _cuts: Array = []
 var _water_st: SurfaceTool
 var _falls := 0
+## Fountains drawn into the waterfalls' mesh.
+var _streams := 0
 var _water_material: ShaderMaterial
 var _props: SurfaceTool
 var _foliage: SurfaceTool
@@ -116,6 +118,7 @@ func build(on_hole: MinigolfHole, rules := {}) -> void:
 	_canopies = 0
 	_ice_tiles = 0
 	_water_st = KIT.begin()
+	_streams = 0
 	_islands(ground)
 	_track(ground)
 	if bool(_rules.get("icy", false)):
@@ -144,7 +147,7 @@ func build(on_hole: MinigolfHole, rules := {}) -> void:
 	_water_material.set_shader_parameter("water", colours.water)
 	_water_material.set_shader_parameter("foam", colours.foam)
 	_water_material.set_shader_parameter("flow", 0.0 if calm else 1.0)
-	if _falls > 0:
+	if _falls + _streams > 0:
 		var water := _water_st.commit()
 		water.surface_set_material(0, _water_material)
 		var falls := _instance(water)
@@ -1171,10 +1174,12 @@ func _bandstand(xf: Transform3D) -> void:
 	_canopies += 1
 
 
-## A tiled fountain: an octagonal basin in blue-and-white tiles, a column, an upper bowl spilling
-## streams and a spout.
+## A tiled fountain: an octagonal basin in blue-and-white tiles, a column, an upper bowl and a
+## spout, its jet and streams running in the waterfalls' water.
 func _fountain(xf: Transform3D) -> void:
 	LANDMARK.draw(_props, "fountain", "body", xf, colours, stripe)
+	LANDMARK.draw_water(_water_st, "fountain", "water", xf)
+	_streams += 1
 
 
 ## The Sierra's cable car: a short pylon, its cable running straight away from the hole and down
