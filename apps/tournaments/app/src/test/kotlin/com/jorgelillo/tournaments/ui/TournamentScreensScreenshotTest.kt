@@ -87,13 +87,19 @@ class TournamentScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun shareTooBigLandscape() = shareTooBig("share_too_big_landscape")
 
+    private fun shareSendable(name: String) = shot(name) { Surface(color = Arena.Raised) { ShareContent(cup) } }
+
     @Test
     fun aSendableTournamentOffersItsLinkAndQr() {
-        compose.setContent { LilloTheme(ArenaDark) { ShareContent(cup) } }
+        shareSendable("share_sendable")
         compose.onNodeWithTag("send_link").assertExists()
         compose.onNodeWithTag("qr").assertExists()
         compose.onNodeWithTag("share_too_big").assertDoesNotExist()
     }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun shareSendableLandscape() = shareSendable("share_sendable_landscape")
 
     private fun tournament(name: String, dark: Boolean = true, t: Tournament = cup) =
         shot(name, dark) { TournamentScreen(t, {}, {}, {}) }
