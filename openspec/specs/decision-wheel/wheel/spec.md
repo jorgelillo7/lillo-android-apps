@@ -8,7 +8,7 @@ and the user's wheels, history and settings persist.
   `ClickSynth`), the persistence and screens in `apps/decision-wheel/app/`
 - **Verified by:** `apps/decision-wheel/domain/src/test/`,
   `apps/decision-wheel/app/src/test/` (the `WheelFlowTest` end-to-end flow, the
-  `WheelRotationTest`, the `ShortcutFlowTest`, the `WheelResultTest` and `EditScreenTest` screen
+  `WheelRotationTest`, the `ShortcutFlowTest`, the `WheelResultTest`, `HomeMenuTest` and `EditScreenTest` screen
   tests, the `WheelsViewModelTest`, the `StoredStateTest`, the `ShortcutsTest` and the screenshot tests)
 
 ---
@@ -51,7 +51,9 @@ aid; the cap and the window stop an old result from haunting an option forever.
 - **WHEN** an option is vetoed **THEN** it is out and the others keep their order
 - **WHEN** four distinct results were accepted, the newest twice **THEN** the three newest distinct ones weigh 0.25, 0.5 and 0.75 and the fourth 1.0
 - **WHEN** a spin's result is turned down with "Spin again" **THEN** nothing enters the history until a result is accepted
-- *Verifies:* `everyOptionHasTheSameWeightWithoutHistory`,
+- **WHEN** a result was accepted a minute ago **THEN** with "avoid repeats" on its chip is marked recent and the hint explains the smaller slice; with it off nothing is marked
+- *Verifies:* `avoidRepeatsMarksARecentResultAsLessLikely`, `withAvoidRepeatsOffNothingIsMarkedRecent`,
+  `everyOptionHasTheSameWeightWithoutHistory`,
   `recentResultsGetLessChanceNewestFirst`, `oldHistoryAndDisabledSettingDoNotPenalise`,
   `vetoedOptionsAreOutAndOrderIsKept`, `onlyTheThreeNewestDistinctResultsArePenalised`,
   `spinAPresetWheelAndAcceptTheResult`
@@ -71,9 +73,11 @@ loaded when a wheel opens, so the first spin's ticks are heard.
 - **WHEN** the click is rendered **THEN** it has 500 to 1,500 samples and its WAV starts with `RIFF` and is 44 bytes plus two per sample
 - **WHEN** a wheel opens **THEN** the click's WAV is in the cache before the first spin
 - **WHEN** the wheel is dragged round slowly by hand **THEN** it turns and nothing ticks
+- **WHEN** a spin plays with the sound on **THEN** it ticks at least once and no two ticks come less than about 25 ms apart; with the sound off it never ticks the sound
 - *Verifies:* `neighboursNeverShareAColour`, `countsBoundariesForTheClick`,
   `clickIsShortAndProducesAValidWav`, `spinAPresetWheelAndAcceptTheResult`,
-  `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`
+  `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`,
+  `aSpinTicksWithTheSoundOnNoFasterThanAboutFortyASecond`, `withTheSoundOffASpinNeverTicksTheSound`
 
 ### Requirement: Favourites lead, shortcuts follow use, presets can be restored
 
@@ -115,7 +119,10 @@ SHALL drop its history and no one else's; accepting SHALL record the decision ne
 - **WHEN** a wheel with decisions is deleted **THEN** only its decisions go
 - **WHEN** two results are accepted **THEN** the later is first; clearing a wheel's history empties it
 - **WHEN** avoid-repeats and sound are turned off and a wheel is starred **THEN** the stored state shows them and lists the starred wheel first
-- *Verifies:* `stateSurvivesAJsonRoundTrip`, `historyIsNewestFirstAndCapped`,
+- **WHEN** the home's menu entries Sound and Avoid repeats are tapped **THEN** each flips its setting: an entry that is on turns it off and one that is off turns it on, and the other setting is untouched
+- *Verifies:* `theSoundEntryTurnsASoundThatIsOnOff`, `theSoundEntryTurnsASoundThatIsOffOn`,
+  `theAvoidRepeatsEntryTurnsTheSettingOffWhenItIsOn`, `theAvoidRepeatsEntryTurnsTheSettingOnWhenItIsOff`,
+  `stateSurvivesAJsonRoundTrip`, `historyIsNewestFirstAndCapped`,
   `stateSavedByVersion1StillLoads`, `theStateTheReleasedAppWritesStillReads`,
   `savingAddsANewWheelAndReplacesAnExistingOne`,
   `deletingAWheelDropsItsHistoryOnly`, `acceptingRecordsTheDecisionNewestFirst`,
