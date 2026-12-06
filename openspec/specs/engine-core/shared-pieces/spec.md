@@ -17,7 +17,8 @@ that cannot be read SHALL be set aside under a numbered name before the next wri
 overwritten (when it cannot be set aside, the write SHALL leave it as it is); a write whose new
 contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
-same effect SHALL not repeat inside its minimum gap.
+same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
+its sounds folder in one call.
 
 #### Scenario: settings and audio
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
@@ -25,11 +26,13 @@ same effect SHALL not repeat inside its minimum gap.
 - **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
+- **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
 - *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
   `test_a_failed_save_never_touches_the_saved_file`,
-  `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`
+  `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`,
+  `test_effects_load_by_name_from_a_folder`
 
 ### Requirement: Back steps back one screen, then leaves
 

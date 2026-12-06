@@ -265,10 +265,7 @@ func _start_from(args: PackedStringArray) -> void:
 
 
 func _sounds() -> Dictionary:
-	var effects := {}
-	for name in ["click", "putt", "rail", "bumper", "tick", "count", "go", "cup", "lip", "splash", "land", "medal", "fanfare"]:
-		effects[name] = load("res://assets/sounds/%s.wav" % name)
-	return effects
+	return LilloAudio.load_effects(["click", "putt", "rail", "bumper", "tick", "count", "go", "cup", "lip", "splash", "land", "medal", "fanfare"])
 
 
 func _music(name: String) -> void:

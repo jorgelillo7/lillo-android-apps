@@ -44,3 +44,12 @@ func test_nothing_plays_with_sound_off() -> void:
 	audio.set_sound(false)
 	audio.play("click")
 	assert_false(audio._last.has("click"))
+
+
+func test_effects_load_by_name_from_a_folder() -> void:
+	var effects := LilloAudio.load_effects(["ping"], "res://tests/fixtures")
+	assert_eq(effects.keys(), ["ping"])
+	assert_true(effects["ping"] is AudioStreamWAV, "each name loads its wav")
+	var audio := LilloAudio.new(effects)
+	add_child_autofree(audio)
+	assert_true(audio._players.has("ping"), "the loaded effects are what the audio plays by name")

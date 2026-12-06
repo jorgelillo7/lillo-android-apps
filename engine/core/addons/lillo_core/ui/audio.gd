@@ -106,6 +106,14 @@ func _notification(what: int) -> void:
 		_music.stream_paused = false
 
 
+## The `effects` dictionary the constructor takes: each of `names` loaded from `<folder>/<name>.wav`.
+static func load_effects(names: Array, folder := "res://assets/sounds") -> Dictionary:
+	var effects := {}
+	for name in names:
+		effects[name] = load("%s/%s.wav" % [folder, name])
+	return effects
+
+
 ## A WAV that loops end to end, for music written without loop points.
 static func looping(stream: AudioStreamWAV) -> AudioStreamWAV:
 	var copy: AudioStreamWAV = stream.duplicate()

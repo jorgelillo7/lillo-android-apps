@@ -139,10 +139,7 @@ func _ready() -> void:
 
 ## Every effect in assets/sounds, and the two music loops.
 func _sounds() -> Dictionary:
-	var effects := {}
-	for name in ["click", "gate_up", "gate_down", "shot", "crunch", "tick", "boss", "star", "win", "lose"]:
-		effects[name] = load("res://assets/sounds/%s.wav" % name)
-	return effects
+	return LilloAudio.load_effects(["click", "gate_up", "gate_down", "shot", "crunch", "tick", "boss", "star", "win", "lose"])
 
 
 func _music(name: String) -> void:

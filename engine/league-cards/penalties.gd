@@ -154,10 +154,7 @@ func _ready() -> void:
 
 
 func _sounds() -> Dictionary:
-	var effects := {}
-	for name in ["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"]:
-		effects[name] = load("res://assets/sounds/%s.wav" % name)
-	return effects
+	return LilloAudio.load_effects(["click", "kick", "whistle", "whistle_end", "clausulazo", "buy", "fusion"])
 
 
 func _notification(what: int) -> void:
