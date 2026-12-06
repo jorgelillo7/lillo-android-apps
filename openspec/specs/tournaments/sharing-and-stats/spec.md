@@ -30,7 +30,8 @@ share sheet SHALL say the tournament is too big for a link and offer only the im
 - **WHEN** a tournament carries a comment longer than the app allows **THEN** no link is offered, and the share sheet shows the too-big note with no send button and no QR, keeping the image; a played tournament offers both
 - *Verifies:* `roundTrip`, `smallEnoughForAQrCode`, `sixtyFourPlayersStillFitAQrCode`,
   `linkAndBareCode`, `garbageIsNull`, `onlyATournamentTheOtherPhoneAcceptsCanBeSent`,
-  `shareTooBigPortrait`, `shareTooBigLandscape`, `aSendableTournamentOffersItsLinkAndQr`
+  `shareTooBigPortrait`, `shareTooBigLandscape`, `aSendableTournamentOffersItsLinkAndQr`,
+  `shareSendableLandscape`
 
 ### Requirement: A link is checked before it is stored
 

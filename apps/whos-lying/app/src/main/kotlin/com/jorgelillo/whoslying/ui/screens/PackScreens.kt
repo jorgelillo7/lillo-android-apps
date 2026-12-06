@@ -60,8 +60,8 @@ import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloPasteLinkDialog
-import com.jorgelillo.core.designsystem.LilloQrCode
 import com.jorgelillo.core.designsystem.LilloSectionTitle
+import com.jorgelillo.core.designsystem.LilloShareLink
 import com.jorgelillo.core.designsystem.LilloSheet
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
@@ -412,14 +412,16 @@ private fun ColumnScope.PackShareItems(pack: WordPack) {
             modifier = Modifier.testTag("pack_too_big")
         )
     } else {
-        if (link.length <= PackShare.QR_MAX_CHARS) {
-            LilloQrCode(link, Modifier.testTag("pack_qr"))
-            Text(stringResource(R.string.pack_share_qr_help), color = Neon.Muted, textAlign = TextAlign.Center)
-        }
         val message = stringResource(R.string.pack_share_message, pack.emoji, pack.name, link)
-        LilloBigButton(stringResource(R.string.pack_share_send), {
-            context.shareText(message)
-        }, modifier = Modifier.testTag("pack_send"))
+        LilloShareLink(
+            link = link,
+            showQr = link.length <= PackShare.QR_MAX_CHARS,
+            qrHelp = stringResource(R.string.pack_share_qr_help),
+            sendLabel = stringResource(R.string.pack_share_send),
+            onSend = { context.shareText(message) },
+            qrTag = "pack_qr",
+            sendTag = "pack_send"
+        )
     }
     Spacer(Modifier.height(12.dp))
 }

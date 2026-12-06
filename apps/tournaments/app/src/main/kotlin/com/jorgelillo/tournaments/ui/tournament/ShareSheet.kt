@@ -23,8 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jorgelillo.core.designsystem.LilloBigButton
-import com.jorgelillo.core.designsystem.LilloQrCode
+import com.jorgelillo.core.designsystem.LilloShareLink
 import com.jorgelillo.core.designsystem.LilloSheet
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.platform.shareText
@@ -69,19 +68,16 @@ internal fun ShareContent(t: Tournament, modifier: Modifier = Modifier, scrolls:
                 modifier = Modifier.testTag("share_too_big")
             )
         } else {
-            if (link.length <= Share.QR_MAX_CHARS) {
-                LilloQrCode(link, Modifier.testTag("qr"))
-                Text(
-                    stringResource(R.string.share_qr_help),
-                    color = Arena.Muted,
-                    textAlign = TextAlign.Center,
-                    fontSize = 14.sp
-                )
-            }
             val message = stringResource(R.string.share_message, t.name, link)
-            LilloBigButton(stringResource(R.string.share_send_link), {
-                context.shareText(message)
-            }, modifier = Modifier.testTag("send_link"))
+            LilloShareLink(
+                link = link,
+                showQr = link.length <= Share.QR_MAX_CHARS,
+                qrHelp = stringResource(R.string.share_qr_help),
+                sendLabel = stringResource(R.string.share_send_link),
+                onSend = { context.shareText(message) },
+                qrTag = "qr",
+                sendTag = "send_link"
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = {

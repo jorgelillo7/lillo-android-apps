@@ -99,7 +99,8 @@ repeated word; the count of words is checked after that. Links already shared SH
 - *Verifies:* `aPackTravelsInAShortLink`, `unplayableOrForeignLinksAreIgnored`, `builtInPacksFitInAQrCode`,
   `anImportedPackGetsAnIdOfItsOwn`, `aPackLargerThanTheAppMakesIsRefused`, `everyBuiltInPackFitsTheLimits`,
   `aFullPackTravelsByLinkOnly`, `onlyAPackTheOtherPhoneAcceptsCanBeSent`, `packShareTooBig`,
-  `packShareTooBigLandscape`, `aSendablePackOffersItsLinkAndQr`, `aLinkInTheSharedFormatStillReads`,
+  `packShareTooBigLandscape`, `aSendablePackOffersItsLinkAndQr`, `packShareSendableLandscape`,
+  `aLinkInTheSharedFormatStillReads`,
   `importedSimilarWordsFollowTheEditorsRules`
 
 ### Requirement: A group keeps packs of its own

@@ -332,15 +332,21 @@ class RoundScreensScreenshotTest {
     @Config(qualifiers = "+land")
     fun packShareTooBigLandscape() = packTooBig("pack_share_too_big_landscape")
 
+    private fun packSendable(name: String) = shot(name) {
+        Surface(color = Neon.Card) { PackShareContent(pack.copy(entries = List(3) { Entry("Beach $it") })) }
+    }
+
     @Test
     fun aSendablePackOffersItsLinkAndQr() {
-        compose.setContent {
-            LilloTheme(NeonDark) { PackShareContent(pack.copy(entries = List(3) { Entry("Beach $it") })) }
-        }
+        packSendable("pack_share_sendable")
         compose.onNodeWithTag("pack_send").assertExists()
         compose.onNodeWithTag("pack_qr").assertExists()
         compose.onNodeWithTag("pack_too_big").assertDoesNotExist()
     }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun packShareSendableLandscape() = packSendable("pack_share_sendable_landscape")
 
     @Test
     fun homeWithGroupLight() = home("home_group", group, dark = false)
