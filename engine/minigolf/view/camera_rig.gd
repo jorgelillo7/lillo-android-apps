@@ -66,20 +66,25 @@ const STEEPEST := 72.0
 ## The still overview also frames the hole's landmark islet whole, clear of the HUD: how far round
 ## its middle the landmark reaches (a windmill's sails) and at its top (a cap, a dome), how far the
 ## cable car's cabin hangs from its pylon, how far the look point may slide from the track's middle
-## for it and how much farther back the camera may stand than the track alone needs. Upright the
+## for it (each metre weighed as SLIDE_COST of the distance) and how much farther back the camera
+## may stand than the track alone needs. Upright the
 ## HUD is a band across the top (the clock, the hole's name, the strokes); sideways it is the top's
-## middle and the back button (tests/test_camera.gd checks both against the HUD's layout). The
-## frame keeps an edge, and sideways the slid view lets the track reach nearer the sides.
+## middle and the back button, both with room for a status bar above them (tests/test_camera.gd
+## checks them against the HUD's layout). The
+## frame keeps an edge; sideways the slid view lets the track reach nearer the sides and keeps the
+## tee and the cup clear of the HUD. RISE_COST: _landmark_cost.
 const LANDMARK_REACH := 1.8
 const LANDMARK_TOP_REACH := 0.5
 const CABIN_REACH := 4.4
 const LOOK_SLIDE := 12.0
-const LANDMARK_PULL_OUT := 1.7
-const HUD_BAND_UPRIGHT := 0.15
-const HUD_SIDEWAYS := Rect2(0.31, 0.0, 0.38, 0.23)
-const BACK_SIDEWAYS := Rect2(0.0, 0.0, 0.08, 0.12)
+const SLIDE_COST := 0.02
+const LANDMARK_PULL_OUT := 2.2
+const HUD_BAND_UPRIGHT := 0.19
+const HUD_SIDEWAYS := Rect2(0.31, 0.0, 0.38, 0.29)
+const BACK_SIDEWAYS := Rect2(0.0, 0.0, 0.08, 0.17)
 const FRAME_EDGE := 0.02
 const MARGIN_SIDEWAYS_SLID := 0.92
+const RISE_COST := 3.0
 
 var hole: MinigolfHole
 var calm := false
@@ -93,6 +98,11 @@ var _overview_distance := 20.0
 var _overview_look := Vector3.ZERO
 ## The landmark framings worked out so far, by hole, screen and pose.
 static var _landmark_fits := {}
+## How far down the screen the plain overview has the track's near end (shares of the height).
+var _plain_lowest := 1.0
+## What the landmark's framing keeps in its limits besides the landmark: _measure_track.
+var _track_corners := PackedVector3Array()
+var _spots := PackedVector3Array()
 var _focus := Vector3.ZERO
 var _chase_distance := CHASE_NEAR
 var _pull := 0.0
@@ -326,17 +336,38 @@ func _landmark_fit(yaw: float) -> Array:
 	var keep_fov := fov
 	fov = _wide_fov
 	var look := _centre
+	_measure_track()
+	_plain_lowest = _track_lowest(yaw, base)
 	var best := _landmark_distance(yaw, look, base, points)
-	for step in [4.0, 2.0, 1.0, 0.5]:
+	var cost := _landmark_cost(yaw, look, best, base)
+	# A start from a coarse grid of looks (a fit often needs a slide before it exists at all),
+	# then a finer search round it.
+	var start := look
+	for a in range(-2, 3):
+		for b in range(-2, 3):
+			if a == 0 and b == 0:
+				continue
+			var tried: Vector3 = _centre + forward * (3.0 * a) + right * (3.0 * b)
+			var distance := _landmark_distance(yaw, tried, base, points)
+			var c := _landmark_cost(yaw, tried, distance, base)
+			if c < cost - 0.001:
+				cost = c
+				best = distance
+				start = tried
+	look = start
+	for step in [2.0, 1.0, 0.5]:
 		var moved := true
 		while moved:
 			moved = false
 			for d in [forward, -forward, right, -right]:
 				var tried: Vector3 = look + d * step
-				if Vector2(tried.x - _centre.x, tried.z - _centre.z).length() > LOOK_SLIDE:
+				var slide := Vector2(tried.x - _centre.x, tried.z - _centre.z).length()
+				if slide > LOOK_SLIDE:
 					continue
 				var distance := _landmark_distance(yaw, tried, base, points)
-				if distance < best - 0.01:
+				var c := _landmark_cost(yaw, tried, distance, base)
+				if c < cost - 0.001:
+					cost = c
 					best = distance
 					look = tried
 					moved = true
@@ -356,7 +387,7 @@ func _landmark_distance(yaw: float, look: Vector3, base: float, points: PackedVe
 		return base
 	var low := base
 	var high := base * LANDMARK_PULL_OUT * 2.0
-	for i in 11:
+	for i in 8:
 		var mid := (low + high) / 2.0
 		if _frames_landmark(yaw, look, mid, points):
 			high = mid
@@ -369,19 +400,7 @@ func _frames_landmark(yaw: float, look: Vector3, distance: float, points: Packed
 	var size := get_viewport().get_visible_rect().size
 	var upright := size.x < size.y
 	_apply(_overview_pose(yaw, distance, look))
-	var b := hole.bounds()
-	# Sideways the track may reach nearer the sides than the plain overview lets it: the camera
-	# never comes closer than that overview, so the foreground stays as it was.
-	var margin := MARGIN if upright else MARGIN_SIDEWAYS_SLID
-	for x in [b.position.x, b.end.x]:
-		for z in [b.position.y, b.end.y]:
-			for y in [hole.lowest_level() * MinigolfHole.LEVEL, hole.highest_level() * MinigolfHole.LEVEL + 0.4]:
-				var c := Vector3(x, y, z)
-				if is_position_behind(c):
-					return false
-				var p := unproject_position(c) / size
-				if p.x < (1.0 - margin) / 2.0 or p.x > (1.0 + margin) / 2.0 or p.y < 0.13 or p.y > 0.94:
-					return false
+	# The landmark first: it is what most tries miss.
 	var frame := Rect2(Vector2.ONE * FRAME_EDGE, Vector2.ONE * (1.0 - 2.0 * FRAME_EDGE))
 	for c in points:
 		if is_position_behind(c):
@@ -389,10 +408,66 @@ func _frames_landmark(yaw: float, look: Vector3, distance: float, points: Packed
 		var p := unproject_position(c) / size
 		if not frame.has_point(p) or not landmark_clear_of_hud(p, upright):
 			return false
+	# Sideways the track may reach nearer the sides than the plain overview lets it: the camera
+	# never comes closer than that overview, so the foreground stays as it was.
+	var margin := MARGIN if upright else MARGIN_SIDEWAYS_SLID
+	for c in _track_corners:
+		if is_position_behind(c):
+			return false
+		var p := unproject_position(c) / size
+		if p.x < (1.0 - margin) / 2.0 or p.x > (1.0 + margin) / 2.0 or p.y < 0.13 or p.y > 0.94:
+			return false
+	# Sideways the tee and the cup stay clear of the HUD (upright the track's top limit keeps them
+	# below it).
+	if not upright:
+		for c in _spots:
+			if not landmark_clear_of_hud(unproject_position(c) / size, upright):
+				return false
 	return true
 
 
-## True when a point at `p` (shares of the screen) is clear of the HUD over the overview.
+## The track's bounding corners and, round the tee and the cup, the points kept clear of the HUD
+## (a ring and the flag's top).
+func _measure_track() -> void:
+	_track_corners = PackedVector3Array()
+	var b := hole.bounds()
+	for x in [b.position.x, b.end.x]:
+		for z in [b.position.y, b.end.y]:
+			for y in [hole.lowest_level() * MinigolfHole.LEVEL, hole.highest_level() * MinigolfHole.LEVEL + 0.4]:
+				_track_corners.append(Vector3(x, y, z))
+	_spots = PackedVector3Array()
+	for cell in [hole.tee, hole.cup]:
+		var spot := hole.to_world(cell)
+		for corner in [Vector3(-0.6, 0, -0.6), Vector3(0.6, 0, -0.6), Vector3(-0.6, 0, 0.6), Vector3(0.6, 0, 0.6),
+				Vector3(0, 1.3, 0)]:
+			_spots.append(spot + corner)
+
+
+## What a framing costs: its distance in plain overviews, plus SLIDE_COST for each metre the look
+## point slides and, upright, RISE_COST for each share of the screen the track's near end rises
+## above where the plain overview has it (open sky would show under it). INF when it does not frame.
+func _landmark_cost(yaw: float, look: Vector3, distance: float, base: float) -> float:
+	if distance == INF:
+		return INF
+	var cost := distance / base + SLIDE_COST * Vector2(look.x - _centre.x, look.z - _centre.z).length()
+	var size := get_viewport().get_visible_rect().size
+	if size.x < size.y:
+		cost += RISE_COST * maxf(0.0, _plain_lowest - _track_lowest(yaw, distance, look))
+	return cost
+
+
+## How far down the screen the track's lowest corner stands in the overview at `distance`.
+func _track_lowest(yaw: float, distance: float, look := Vector3.INF) -> float:
+	var size := get_viewport().get_visible_rect().size
+	_apply(_overview_pose(yaw, distance, look))
+	var lowest := 0.0
+	for c in _track_corners:
+		lowest = maxf(lowest, unproject_position(c).y / size.y)
+	return lowest
+
+
+## True when a point at `p` (shares of the screen) is clear of the HUD over the overview (the
+## landmark's, the tee's and the cup's).
 static func landmark_clear_of_hud(p: Vector2, upright: bool) -> bool:
 	if upright:
 		return p.y >= HUD_BAND_UPRIGHT

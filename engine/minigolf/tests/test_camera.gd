@@ -286,6 +286,8 @@ func test_the_hud_stays_where_the_overview_leaves_it_room() -> void:
 			add_child_autofree(port)
 			var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, LilloAudio.new({}))
 			port.add_child(ui)
+			# A phone's status bar above it: 48 px of the canvas, about 32 dp.
+			ui.root.add_theme_constant_override("margin_top", 48)
 			# The widest hole label the HUD shows: today's round with the longest hole's name, on a
 			# night twist. (A pass-and-play turn with a very long player's name may reach wider.)
 			var widest := ""
