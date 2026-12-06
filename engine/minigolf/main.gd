@@ -57,9 +57,9 @@ var _prev_ball := Vector3.ZERO
 var _frames := 0
 var _frame_time := 0.0
 var _after_profile := ""
-var today := MinigolfDaily.today()
+var today := LilloDaily.today()
 ## Today's twist (MinigolfTwist), or the one `--twist=<name>` asks for.
-var twist := MinigolfTwist.of_day(MinigolfDaily.today())
+var twist := MinigolfTwist.of_day(LilloDaily.today())
 ## The twist the hole being played is on: today's in the round, none elsewhere.
 var playing_twist := MinigolfTwist.NONE
 ## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
@@ -155,7 +155,7 @@ func _release_links() -> void:
 ## Moves `today` and its twist to the clock's day, unless `holding` (MinigolfDaily.current). True
 ## when the day changed.
 func _roll_day(holding := false) -> bool:
-	var now := MinigolfDaily.current(today, MinigolfDaily.today(), holding)
+	var now := MinigolfDaily.current(today, LilloDaily.today(), holding)
 	if now == today:
 		return false
 	today = now

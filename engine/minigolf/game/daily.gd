@@ -30,6 +30,3 @@ static func current(kept: int, now: int, holding: bool) -> int:
 static func is_round_of(ids: Array, twist: int, day: int) -> bool:
 	return ids == round_of(day) and twist == MinigolfTwist.of_day(day)
 
-
-static func today() -> int:
-	return LilloDaily.today()
