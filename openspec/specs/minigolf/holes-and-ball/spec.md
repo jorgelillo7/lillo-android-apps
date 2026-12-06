@@ -120,8 +120,8 @@ the hole's name and the back button.
   `test_upright_the_chase_frames_every_hole_at_the_tee_midway_and_by_the_cup`
 
 #### Scenario: the still view
-- **WHEN** any Sierra hole is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
-- **WHEN** any of the 18 holes is seen whole on a phone or a tablet, upright or sideways **THEN** the landmark on its islet is all inside the frame and clear of the clock, the hole's name and the back button, and the track keeps a little air at the sides and stays below the clock
+- **WHEN** any Sierra hole, plain or mirrored, is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
+- **WHEN** any of the 18 holes, plain or mirrored, is seen whole on a phone or a tablet, upright or sideways **THEN** the landmark on its islet is all inside the frame and clear of the clock, the hole's name and the back button, and the track keeps a little air at the sides and stays below the clock
 - **WHEN** the clock, the widest hole name and the strokes are laid out upright or sideways, in Spanish or English, under a status bar **THEN** they stay inside the room the still view leaves them
 - *Verifies:* `test_the_overview_never_cuts_a_cable_car_at_the_frame_edge`,
   `test_the_overview_shows_every_hole_landmark_whole_and_clear_of_the_hud`,

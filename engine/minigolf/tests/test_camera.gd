@@ -250,28 +250,34 @@ const OVERVIEW_SIZES := [Vector2i(540, 1170), Vector2i(1080, 2424), Vector2i(117
 func test_the_overview_shows_every_hole_landmark_whole_and_clear_of_the_hud() -> void:
 	for c in MinigolfCourses.course_count():
 		for n in MinigolfCourses.hole_count(c):
-			var hole := MinigolfCourses.hole(c, n + 1)
-			var points := MinigolfCameraRig.landmark_points(hole)
-			for size in OVERVIEW_SIZES:
-				var rig := _rig(size)
-				rig.frame(hole)
-				var whole := true
-				var clear := true
-				for p in points:
-					var at := rig.unproject_position(p) / Vector2(size)
-					whole = whole and not rig.is_position_behind(p) and Rect2(0, 0, 1, 1).has_point(at)
-					clear = clear and MinigolfCameraRig.landmark_clear_of_hud(at, size.x < size.y)
-				var what := "%s at %s" % [hole.id, size]
-				assert_true(whole, "the landmark whole in the frame, " + what)
-				assert_true(clear, "the landmark clear of the HUD, " + what)
-				# The track keeps the limits the plain overview gives it: nothing of it above the
-				# clock's top edge or under the hint at the bottom, and a little air at the sides.
-				var b := hole.bounds()
-				for x in [b.position.x, b.end.x]:
-					for z in [b.position.y, b.end.y]:
-						var q := rig.unproject_position(Vector3(x, hole.lowest_level() * MinigolfHole.LEVEL, z)) / Vector2(size)
-						assert_true(q.x >= 0.03 and q.x <= 0.97 and q.y >= 0.12 and q.y <= 0.95,
-							"track corner %s, %s" % [q, what])
+			var plain := MinigolfCourses.hole(c, n + 1)
+			for hole in [plain, MinigolfCourses.mirrored(plain.id)]:
+				_check_landmark_framing(hole, hole != plain)
+
+
+## The overview of `hole` shows its landmark whole, clear of the HUD, at every size.
+func _check_landmark_framing(hole: MinigolfHole, mirrored: bool) -> void:
+	var points := MinigolfCameraRig.landmark_points(hole)
+	for size in OVERVIEW_SIZES:
+		var rig := _rig(size)
+		rig.frame(hole)
+		var whole := true
+		var clear := true
+		for p in points:
+			var at := rig.unproject_position(p) / Vector2(size)
+			whole = whole and not rig.is_position_behind(p) and Rect2(0, 0, 1, 1).has_point(at)
+			clear = clear and MinigolfCameraRig.landmark_clear_of_hud(at, size.x < size.y)
+		var what := "%s%s at %s" % [hole.id, " mirrored" if mirrored else "", size]
+		assert_true(whole, "the landmark whole in the frame, " + what)
+		assert_true(clear, "the landmark clear of the HUD, " + what)
+		# The track keeps the limits the plain overview gives it: nothing of it above the
+		# clock's top edge or under the hint at the bottom, and a little air at the sides.
+		var b := hole.bounds()
+		for x in [b.position.x, b.end.x]:
+			for z in [b.position.y, b.end.y]:
+				var q := rig.unproject_position(Vector3(x, hole.lowest_level() * MinigolfHole.LEVEL, z)) / Vector2(size)
+				assert_true(q.x >= 0.03 and q.x <= 0.97 and q.y >= 0.12 and q.y <= 0.95,
+					"track corner %s, %s" % [q, what])
 
 
 func test_the_hud_stays_where_the_overview_leaves_it_room() -> void:
@@ -284,7 +290,7 @@ func test_the_hud_stays_where_the_overview_leaves_it_room() -> void:
 			var port := SubViewport.new()
 			port.size = canvas
 			add_child_autofree(port)
-			var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, LilloAudio.new({}))
+			var ui := MinigolfUi.new(MinigolfPalette.named("day"), texts, autofree(LilloAudio.new({})))
 			port.add_child(ui)
 			# A phone's status bar above it: 48 px of the canvas, about 32 dp.
 			ui.root.add_theme_constant_override("margin_top", 48)

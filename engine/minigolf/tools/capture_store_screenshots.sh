@@ -28,9 +28,16 @@ for pair in es-ES:es en-US:en; do
   if [ "$device" = tablet ]; then
     shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-2 --aim=-90,0.7 --aim-pull=0
   else
-    shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-6 --aim=-90,0.7 --aim-pull=0
+    # The drag held pulls the camera out over the whole hole: the windmill and the fountain whole.
+    shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-6 --aim=-90,0.7 --aim-pull=1
   fi
-  shot $game "$out/02-ghosts.png" 3.9 -- --lang=$lang --demo --daily
+  # Sideways the still overview keeps the cup, the ghosts reaching it and the lighthouse clear of
+  # the HUD; the chase would put the cup under the hole's name.
+  if [ "$device" = tablet ]; then
+    shot_calm $game "$out/02-ghosts.png" 3.9 -- --lang=$lang --demo --daily
+  else
+    shot $game "$out/02-ghosts.png" 3.9 -- --lang=$lang --demo --daily
+  fi
   shot $game "$out/03-table.png" 3 -- --lang=$lang --demo --table
   # The lighthouse whole and the cup clear of the clock: upright from the tee, sideways from the
   # left of the tee, where the lighthouse does not stand in front of the cup.

@@ -86,3 +86,21 @@ func test_the_camera_knows_how_tall_every_landmark_is() -> void:
 				top = maxf(top, (part.pivot * p).y)
 		assert_true(MinigolfCameraRig.TALL.has(kind), "%s is in TALL" % kind)
 		assert_gte(float(MinigolfCameraRig.TALL.get(kind, 0.0)), top, "%s: TALL covers its model" % kind)
+
+
+func test_the_overview_reach_covers_every_landmark_model() -> void:
+	for kind in ["windmill_house", "lighthouse", "bandstand", "beach_bar", "fountain", "cable_car"]:
+		var model: String = MinigolfCameraRig.MODEL_OF.get(kind, kind)
+		var reach := MinigolfCameraRig.landmark_reach(kind)
+		var widest := 0.0
+		for part_name: String in MinigolfLandmarkKit.parts(model):
+			if part_name == "cabin":
+				continue
+			var part: Dictionary = MinigolfLandmarkKit.parts(model)[part_name]
+			# A turning part is checked at every eighth of a turn.
+			for k in 8 if part_name in MinigolfCameraRig.TURNING else 1:
+				var turn := Transform3D(Basis(Vector3.BACK, TAU * k / 8.0), Vector3.ZERO)
+				for p: Vector3 in part.points:
+					var at: Vector3 = part.pivot * turn * p * MinigolfWorld.LANDMARK_SCALE
+					widest = maxf(widest, Vector2(at.x, at.z).length())
+		assert_gte(reach + 0.001, widest, "%s: the overview's reach covers its model" % kind)

@@ -63,30 +63,33 @@ const PULL_RATE := 4.0
 const TALL := {"lighthouse": 3.7, "windmill_house": 3.4, "windmill": 3.4, "bandstand": 2.3, "beach_bar": 2.1,
 	"cable_car": 3.0, "fountain": 1.85, "palm": 2.2, "pine": 2.1, "tree": 2.1, "parasol": 2.0}
 const STEEPEST := 72.0
-## The still overview also frames the hole's landmark islet whole, clear of the HUD: how far round
-## its middle the landmark reaches (a windmill's sails) and at its top (a cap, a dome), how far the
-## cable car's cabin hangs from its pylon, how far the look point may slide from the track's middle
-## for it (each metre weighed as SLIDE_COST of the distance) and how much farther back the camera
-## may stand than the track alone needs. Upright the
-## HUD is a band across the top (the clock, the hole's name, the strokes); sideways it is the top's
-## middle and the back button, both with room for a status bar above them (tests/test_camera.gd
-## checks them against the HUD's layout). The
-## frame keeps an edge; sideways the slid view lets the track reach nearer the sides and keeps the
-## tee and the cup clear of the HUD. RISE_COST: _landmark_cost.
-const LANDMARK_REACH := 1.8
+## The still overview also frames the hole's landmark islet whole, clear of the HUD. Round the
+## landmark's top it keeps a small ring (a cap, a dome); its reach round the middle is measured from
+## the model (landmark_reach). The cable car's cabin hangs this far from its pylon.
 const LANDMARK_TOP_REACH := 0.5
 const CABIN_REACH := 4.4
+## How far the look point may slide from the track's middle for the landmark (each metre weighed as
+## SLIDE_COST of the distance), and how much farther back the camera may stand than the track alone
+## needs. RISE_COST: _landmark_cost.
 const LOOK_SLIDE := 12.0
 const SLIDE_COST := 0.02
 const LANDMARK_PULL_OUT := 2.2
+const RISE_COST := 3.0
+## The HUD, as shares of the screen: upright a band across the top (the clock, the hole's name, the
+## strokes); sideways the top's middle and the back button, both with room for a status bar above
+## them. tests/test_camera.gd checks them against the HUD's layout.
 const HUD_BAND_UPRIGHT := 0.19
 const HUD_SIDEWAYS := Rect2(0.31, 0.0, 0.38, 0.29)
 const BACK_SIDEWAYS := Rect2(0.0, 0.0, 0.08, 0.17)
+## The edge the frame keeps round the landmark, and round a cable car by the track when it shows;
+## sideways the slid view lets the track reach nearer the sides than the plain overview.
 const FRAME_EDGE := 0.02
-## How far from the frame's edge a cable car by the track keeps when it shows.
 const CABLE_CAR_EDGE := 0.02
 const MARGIN_SIDEWAYS_SLID := 0.92
-const RISE_COST := 3.0
+## Parts that turn about their pivot's z (a windmill's sails) reach their full length every way.
+const TURNING := ["sails"]
+## Landmark kinds drawn from another kind's model.
+const MODEL_OF := {"windmill_house": "windmill"}
 
 var hole: MinigolfHole
 var calm := false
@@ -100,6 +103,7 @@ var _overview_distance := 20.0
 var _overview_look := Vector3.ZERO
 ## The landmark framings worked out so far, by hole, screen and pose.
 static var _landmark_fits := {}
+static var _reaches := {}
 ## How far down the screen the plain overview has the track's near end (shares of the height).
 var _plain_lowest := 1.0
 ## What the landmark's framing keeps in its limits besides the landmark: _measure_track.
@@ -284,6 +288,7 @@ static func landmark_points(on_hole: MinigolfHole) -> PackedVector3Array:
 	var at: Vector2 = spot.at
 	var foot: float = spot.foot
 	var top := foot + float(TALL.get(spot.kind, 2.0)) * MinigolfWorld.LANDMARK_SCALE
+	var reach := landmark_reach(spot.kind)
 	var middles := [at]
 	if spot.kind == "cable_car":
 		middles.append(at + (at - on_hole.bounds().get_center()).normalized() * CABIN_REACH)
@@ -291,10 +296,32 @@ static func landmark_points(on_hole: MinigolfHole) -> PackedVector3Array:
 	for c: Vector2 in middles:
 		for k in 8:
 			var a := TAU * k / 8.0
-			for ring: Vector2 in [Vector2(LANDMARK_REACH, foot), Vector2(LANDMARK_REACH, lerpf(foot, top, 0.6)),
+			for ring: Vector2 in [Vector2(reach, foot), Vector2(reach, lerpf(foot, top, 0.6)),
 					Vector2(LANDMARK_TOP_REACH, top)]:
 				out.append(Vector3(c.x + cos(a) * ring.x, ring.y, c.y + sin(a) * ring.x))
 	return out
+
+
+## How far a landmark of `kind`, as placed on its islet, reaches sideways from its foot: its
+## model's widest point, a turning part at its full length (the cable car's cabin hangs elsewhere).
+static func landmark_reach(kind: String) -> float:
+	if not _reaches.has(kind):
+		var model: String = MODEL_OF.get(kind, kind)
+		var reach := 0.0
+		for part_name: String in MinigolfLandmarkKit.parts(model):
+			if part_name == "cabin":
+				continue
+			var part: Dictionary = MinigolfLandmarkKit.parts(model)[part_name]
+			var pivot: Transform3D = part.pivot
+			for p: Vector3 in part.points:
+				if part_name in TURNING:
+					var hub := Vector2(pivot.origin.x, pivot.origin.z).length()
+					reach = maxf(reach, hub + Vector2(p.x, p.y).length())
+				else:
+					var at := pivot * p
+					reach = maxf(reach, Vector2(at.x, at.z).length())
+		_reaches[kind] = reach * MinigolfWorld.LANDMARK_SCALE
+	return _reaches[kind]
 
 
 ## Slides the still overview's look point and backs it off, as little as it can, until the hole's
@@ -304,7 +331,8 @@ static func landmark_points(on_hole: MinigolfHole) -> PackedVector3Array:
 func _frame_landmark() -> void:
 	var size := get_viewport().get_visible_rect().size
 	var yaw := _overview_yaw + _sideways_turn()
-	var key := "%s %s %s %s %.3f" % [hole.id, hole.tee, hole.cup, size, yaw]
+	# The data, not the id: a mirrored hole keeps its id.
+	var key := "%s %s %s %.3f" % [hole.id, hash(hole.data), size, yaw]
 	if not _landmark_fits.has(key):
 		var fit := [_overview_pitch, _overview_distance, _centre]
 		# From the plain overview's own tilt up, as far as a tall prop in the way of the slid
