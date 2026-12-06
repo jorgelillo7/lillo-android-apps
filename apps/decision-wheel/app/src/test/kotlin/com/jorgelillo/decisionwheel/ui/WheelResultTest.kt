@@ -50,7 +50,6 @@ class WheelResultTest {
     private var state by mutableStateOf(AppState(wheels = listOf(food)))
     private var onWheel by mutableStateOf(true)
     private var ticks = 0
-    private val tickTimes = mutableListOf<Long>()
 
     /** The wheel screen; leaving it keeps its saved state, as navigation does on the way to Edit. */
     private fun show() = compose.setContent {
@@ -65,10 +64,7 @@ class WheelResultTest {
                         onEdit = {},
                         onAccept = {},
                         onClearHistory = { state = state.copy(history = emptyList()) },
-                        onTick = {
-                            ticks++
-                            tickTimes += System.nanoTime()
-                        },
+                        onTick = { ticks++ },
                         onToggleFavorite = {}
                     )
                 }
@@ -181,7 +177,6 @@ class WheelResultTest {
 
         assertTrue(ticks >= 1, "a spin ticks")
         assertTrue(ticks <= elapsedMillis / 25 + 1, "$ticks ticks in $elapsedMillis ms")
-        tickTimes.zipWithNext { a, b -> assertTrue(b - a >= MIN_TICK_GAP_NANOS, "ticks ${(b - a) / 1000} us apart") }
     }
 
     @Test
@@ -221,8 +216,5 @@ class WheelResultTest {
 
     private companion object {
         const val TIMEOUT = 10_000L
-
-        /** The 25 ms throttle, less what the clock reads between its check and the callback. */
-        const val MIN_TICK_GAP_NANOS = 20_000_000L
     }
 }

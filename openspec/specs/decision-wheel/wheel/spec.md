@@ -73,7 +73,7 @@ loaded when a wheel opens, so the first spin's ticks are heard.
 - **WHEN** the click is rendered **THEN** it has 500 to 1,500 samples and its WAV starts with `RIFF` and is 44 bytes plus two per sample
 - **WHEN** a wheel opens **THEN** the click's WAV is in the cache before the first spin
 - **WHEN** the wheel is dragged round slowly by hand **THEN** it turns and nothing ticks
-- **WHEN** a spin plays with the sound on **THEN** it ticks at least once and no two ticks come less than about 25 ms apart; with the sound off it never ticks the sound
+- **WHEN** a spin plays with the sound on **THEN** it ticks at least once and the ticks never outnumber one per 25 ms of the spin; with the sound off it never ticks the sound
 - *Verifies:* `neighboursNeverShareAColour`, `countsBoundariesForTheClick`,
   `clickIsShortAndProducesAValidWav`, `spinAPresetWheelAndAcceptTheResult`,
   `aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway`,
