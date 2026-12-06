@@ -147,4 +147,31 @@ class BracketTest {
         assertNull(Tournaments.record(bo5, bo5.matches.single(), 2, 1).champion)
         assertEquals(bo5.matches.single().b, Tournaments.record(bo5, bo5.matches.single(), 2, 3).champion)
     }
+
+    /**
+     * A second tap on "Pair round N", "Start top N", "Undo pairings" or "Redraw" lands after the
+     * first one's change: it changes nothing instead of failing.
+     */
+    @Test
+    fun aSecondTapOnAStepAlreadyTakenChangesNothing() {
+        var swiss = Tournaments.create("s", "League", 0, names(8), Format.SWISS, topCut = 4, random = Random(1))
+        swiss = Tournaments.pending(swiss).fold(swiss) { acc, m -> Tournaments.record(acc, m, 2, 0) }
+        val paired = Tournaments.pairNextRound(swiss)
+        assertEquals(paired, Tournaments.pairNextRound(paired))
+        val unpaired = Tournaments.unpairLastRound(paired)
+        assertEquals(unpaired, Tournaments.unpairLastRound(unpaired))
+        var over = paired
+        while (Tournaments.pending(over).isNotEmpty() || Tournaments.canPairNextRound(over)) {
+            over = if (Tournaments.canPairNextRound(over)) {
+                Tournaments.pairNextRound(over)
+            } else {
+                Tournaments.pending(over).fold(over) { acc, m -> Tournaments.record(acc, m, 2, 1) }
+            }
+        }
+        val cut = Tournaments.startTopCut(over)
+        assertTrue(cut.eliminationRounds > 0)
+        assertEquals(cut, Tournaments.startTopCut(cut))
+        val played = Tournaments.record(elimination(4), elimination(4).matches.first(), 2, 0)
+        assertEquals(played, Tournaments.draw(played, Random(5)))
+    }
 }

@@ -34,10 +34,16 @@ data class Library(@SerialName("tournaments") val tournaments: List<Tournament> 
 
     /**
      * The copy on this phone that importing [t] would replace, or null when importing it replaces
-     * nothing (a new tournament, or one that is not newer). Revisions count changes on each phone
-     * separately, so a "newer" link can still lack results entered only here: the app asks first.
+     * nothing (a new tournament, the same copy, or an older one). Revisions count changes on each
+     * phone separately, so a "newer" link can still lack results entered only here, and two phones
+     * that each made one change reach the same revision with different results: the app asks first.
      */
-    fun replacedBy(t: Tournament): Tournament? = tournament(t.id)?.takeIf { t.revision > it.revision }
+    fun replacedBy(t: Tournament): Tournament? =
+        tournament(t.id)?.takeIf { t.revision > it.revision || (t.revision == it.revision && t != it) }
+
+    /** [t] in place of the copy here, once the user said so. */
+    fun replace(t: Tournament): Pair<Library, ImportResult> =
+        save(t) to if (tournament(t.id) == null) ImportResult.ADDED else ImportResult.UPDATED
 
     /** In progress first, then the most recent. */
     val sorted: List<Tournament>

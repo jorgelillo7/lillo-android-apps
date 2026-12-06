@@ -1,11 +1,11 @@
 # Capability: swiss
 
 Swiss rounds: everyone plays every round against a similarly ranked opponent, with no
-rematches over the recommended rounds, one bye per player, organised-play points and tie-breakers, and an optional
+rematches over any number of rounds setup offers, one bye per player, organised-play points and tie-breakers, and an optional
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
-- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`)
+- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`)
 
 ---
 
@@ -25,6 +25,27 @@ SHALL be re-pairable, and once a result is in it SHALL NOT.
 - *Verifies:* `recommendedRounds`, `noRematchesAndOneByeEach`, `byeCountsAsAWin`,
   `unpairWhileTheRoundIsUntouched`
 
+### Requirement: More rounds than recommended still pair without rematches
+
+Setup offers up to n − 1 rounds (n for an odd field, `Swiss.maxRounds`), where pairing each
+round greedily by points runs out of new opponents. Past the recommended rounds the rounds
+SHALL follow a round-robin rotation (the circle method) seated from round 1's pairings, each
+round the unused rotation round whose pairs sit closest in the standings: no pair SHALL meet
+twice and nobody SHALL get two byes, for any round count setup offers. Pairing SHALL return at
+once for the biggest field at its most rounds. A tournament whose rounds don't follow the
+rotation (paired by an earlier version) SHALL still get its next round, from a bounded search,
+and a pairing that repeats an earlier match SHALL be marked as a rematch in the match list.
+
+A round runs inside the store update: a search that grows with the field would stall every save.
+
+#### Scenario: any round count
+- **WHEN** 3 to 12 players play every round count from the recommended one to the most, twenty seeds each, with random results and draws **THEN** no pair meets twice, nobody has two byes and everyone is seated every round
+- **WHEN** eight players play five rounds **THEN** round 4's first table holds one of the top two of the standings
+- **WHEN** 64 players play 63 rounds **THEN** every round pairs, the whole run takes well under 30 seconds, with no rematch
+- **WHEN** six players paired by the earlier greedy pairing, one rematch already in, ask for round 5 **THEN** it is paired with everyone seated
+- *Verifies:* `anyRoundCountSetupOffersPairsWithoutRematches`, `pastTheRecommendedRoundsTheLeadersStillMeet`,
+  `sixtyFourPlayersAndSixtyThreeRoundsPairQuickly`, `aTournamentPairedTheOldWayStillGetsItsNextRound`
+
 ### Requirement: Standings follow the organised-play rules
 
 A win SHALL score `Standings.WIN` = 3 and a draw `Standings.DRAW` = 1. Ties SHALL break by
@@ -41,3 +62,18 @@ semifinals of a top four, and the bracket's winner is champion.
 - **WHEN** players are level on points **THEN** the opponents' match-win percentage decides before the game-win percentage, which decides before the opponents' game-win percentage, and a winless opponent counts as one third
 - *Verifies:* `drawsAndTieBreakers`, `swissWithoutCutEndsWithTheLeader`,
   `topCutSeedsTheBestIntoABracket`, `tieBreakersInOrderWithAOneThirdFloor`
+
+### Requirement: A Swiss result changed after the cut started keeps the cut true
+
+Swiss results stay editable after the top cut starts. While no cut match has a result, a
+changed Swiss result SHALL seed the cut again from the new standings; a cleared one SHALL take
+the cut away until the Swiss is over again. Once a cut match has a result the cut SHALL stay as
+it is. The result sheet of a Swiss match SHALL say which of the two applies.
+
+#### Scenario: editing under the cut
+- **WHEN** an eight-player Swiss with a top 4 has started its cut and round 1 is turned around **THEN** the semifinals hold the new first against the new fourth and the new second against the new third
+- **WHEN** a Swiss result is then cleared **THEN** the cut is gone and cannot start until the result is back
+- **WHEN** a semifinal has a result and a Swiss result changes **THEN** the semifinals stay as they were
+- **WHEN** the result sheet opens on a Swiss match after the cut started **THEN** it says the cut is seeded again, or, once the cut has a result, that it stays
+- *Verifies:* `aSwissResultChangedAfterTheCutSeedsItAgain`, `aSwissResultAfterTheCutStartedSaysItSeedsTheCutAgain`,
+  `aSwissResultAfterTheCutHasResultsSaysTheCutStays`

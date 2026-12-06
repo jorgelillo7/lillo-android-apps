@@ -37,14 +37,27 @@ share sheet SHALL say the tournament is too big for a link and offer only the im
 A decoded link is untrusted input and is stored and drawn as is, so it SHALL be refused unless
 every match names players of the tournament, the players are at most 64 with distinct ids, the
 texts are no longer than the app lets anyone type, the best-of is 1, 3 or 5, and no score is
-beyond the best-of. Every tournament the app creates SHALL pass.
+beyond the best-of. Each match SHALL sit in a place the tournament has: a knockout round its
+bracket has (the field's, or the top cut's), a Swiss round within its rounds, a slot its round
+has, one match per place, a draw only in Swiss. The day SHALL be one a calendar shows (years 1
+to 9999), the revision at most `Share.MAX_REVISION`, the Swiss rounds and cut within what setup
+allows. Every tournament the app creates, and every step taken on it, SHALL pass, and links the
+released app made SHALL keep decoding to the same tournament.
+
+A knockout round past the bracket lays out 2^(round − 1) cells (an ANR), two matches in one
+place crash the lists that key matches by place, and a day past year 999,999,999 crashes the
+home: each would also stay stored.
 
 #### Scenario: validating a link
 - **WHEN** a link's match names a player id the tournament does not have **THEN** it decodes to nothing
 - **WHEN** a link has 65 players, a name over `MAX_NAME`, a 500-character comment, a best of 4, duplicate player ids or a score of 99 **THEN** each decodes to nothing
 - **WHEN** the app creates a played knockout, a nine-player Swiss with a top 4 and a 64-player knockout **THEN** each is well formed
+- **WHEN** a link has a knockout round 25, a round or slot past its bracket, two matches in one place, a Swiss match in a knockout, a draw in a knockout, the largest day, the largest revision, Swiss rounds in a knockout or past the most, a Swiss round or slot past its own, or a cut as big as the field **THEN** each decodes to nothing
+- **WHEN** 300 tournaments of any size and either format take 200 random steps each (results, draws, corrections, cleared results, pairings, undone pairings, redraws, cuts) **THEN** every step is well formed
+- **WHEN** codes made by the released app (knockouts of 3, 16 and 64, Swiss with a cut, an odd Swiss to its most rounds with draws, a Swiss edited after its cut) are decoded **THEN** each decodes and encodes back to the same code
 - *Verifies:* `aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
-  `everyTournamentTheAppMakesIsWellFormed`
+  `everyTournamentTheAppMakesIsWellFormed`, `aLinkWithAMatchWhereNoTournamentHasOneIsRefused`,
+  `everyStepTheAppTakesStaysWellFormed`, `linksTheReleasedAppMadeStillDecodeIdentically`
 
 ### Requirement: Importing keeps the newest copy
 
@@ -67,18 +80,21 @@ to it, a change to a deleted one SHALL be ignored, and delete SHALL remove it.
 ### Requirement: A newer copy replaces the one here only when the user says so
 
 Revisions are counted on each phone, so a link's "newer" copy can lack results entered only on
-this one. A link carrying a higher revision of a tournament already stored SHALL NOT be stored
-at once: it SHALL wait while a dialog shows the matches played in the link and on the phone,
+this one, and two phones that each entered one result reach the same revision with different
+results. A link carrying a higher revision of a tournament already stored, or the same revision
+with other content, SHALL NOT be stored at once: it SHALL wait while a dialog shows the matches played in the link and on the phone,
 and SHALL replace the stored copy only on "Replace". "Keep mine" SHALL leave the stored copy
 exactly as it was and open it.
 
 #### Scenario: asking before replacing
 - **WHEN** only a newer copy of a stored tournament is offered **THEN** it is the one reported as replacing something; an equal or older copy, or an unknown tournament, replaces nothing
+- **WHEN** two copies of one tournament each got a different result **THEN** at the same revision the other is offered for replacing, and Replace stores it as UPDATED, through the ViewModel too
 - **WHEN** a newer copy is imported **THEN** nothing is stored or announced until the user answers; "Replace" stores it and reports UPDATED
 - **WHEN** the user keeps the copy here **THEN** the stored tournament is unchanged and the event opens it
 - **WHEN** a newer link is opened while the app runs and turned down, then opened again and accepted **THEN** the stored copy stays, then is replaced
 - **WHEN** the dialog is shown upright and in landscape **THEN** it passes the accessibility checks
-- *Verifies:* `onlyANewerCopyReplacesWhatIsHere`, `aSharedLinkIsImportedOnceThenUpdated`,
+- *Verifies:* `aCopyAtTheSameRevisionWithOtherResultsIsOfferedForReplacing`,
+  `aLinkWithOtherResultsAtTheSameRevisionAsksAndReplaces`, `onlyANewerCopyReplacesWhatIsHere`, `aSharedLinkIsImportedOnceThenUpdated`,
   `aNewerCopyCanBeTurnedDown`, `aKnockoutFromNewTournamentToChampion`, `replaceDialog`,
   `replaceDialogLandscape`
 

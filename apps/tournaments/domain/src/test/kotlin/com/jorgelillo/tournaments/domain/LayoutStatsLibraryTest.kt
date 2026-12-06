@@ -161,4 +161,23 @@ class LayoutStatsLibraryTest {
         assertEquals(0, t.playedMatches)
         assertEquals(1, played.playedMatches)
     }
+
+    /**
+     * Two phones each enter a different result on the same copy: both reach the same revision.
+     * The other phone's copy is not "older": it is offered for replacing, and replacing stores it.
+     */
+    @Test
+    fun aCopyAtTheSameRevisionWithOtherResultsIsOfferedForReplacing() {
+        val t = Tournaments.create("t", "Cup", 0, listOf("A", "B", "C", "D"), Format.ELIMINATION, random = Random(1))
+        val (first, second) = t.round(Stage.ELIMINATION, 1)
+        val here = Tournaments.record(t, first, 2, 0)
+        val there = Tournaments.record(t, second, 0, 2)
+        assertEquals(here.revision, there.revision)
+        val lib = Library().save(here)
+        assertEquals(here, lib.replacedBy(there))
+        val (replaced, result) = lib.replace(there)
+        assertEquals(Library.ImportResult.UPDATED, result)
+        assertEquals(there, replaced.tournament("t"))
+        assertEquals(null, replaced.replacedBy(there))
+    }
 }

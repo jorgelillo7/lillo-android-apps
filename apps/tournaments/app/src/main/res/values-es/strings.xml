@@ -30,7 +30,7 @@
     <string name="import_newer_here">Tu copia tiene resultados más recientes: se queda la tuya</string>
     <string name="replace_title">¿Sustituir tu copia de «%1$s»?</string>
     <string name="replace_played">Partidas jugadas: %1$d en el enlace, %2$d en este móvil.</string>
-    <string name="replace_body">El enlace trae una versión más nueva. Los resultados apuntados solo en este móvil se perderán.</string>
+    <string name="replace_body">El enlace trae otra copia, con otros resultados. Los resultados apuntados solo en este móvil se perderán.</string>
     <string name="replace_confirm">Sustituir</string>
     <string name="replace_keep">Quedarme la mía</string>
     <string name="import_kept">Se queda tu copia</string>
@@ -58,6 +58,11 @@
     <string name="setup_add">Añadir jugador</string>
     <string name="setup_remove">Quitar a %s</string>
     <string name="setup_duplicate">%s ya está apuntado</string>
+    <plurals name="setup_left_out">
+        <item quantity="one">%1$d se ha quedado fuera: un torneo admite hasta %2$d jugadores</item>
+        <item quantity="many">%1$d se han quedado fuera: un torneo admite hasta %2$d jugadores</item>
+        <item quantity="other">%1$d se han quedado fuera: un torneo admite hasta %2$d jugadores</item>
+    </plurals>
     <plurals name="setup_byes">
         <item quantity="one">%d jugador pasa directo a la segunda ronda</item>
         <item quantity="many">%d jugadores pasan directos a la segunda ronda</item>
@@ -77,6 +82,7 @@
     <string name="top_cut_prefix">Eliminatoria</string>
     <string name="champion_label">Campeón</string>
     <string name="match_bye">%s pasa directo</string>
+    <string name="match_rematch">Revancha</string>
     <string name="match_draw">Empate</string>
     <string name="match_tbd">Por decidir</string>
     <string name="match_tap_to_score">Toca para apuntar el resultado</string>
@@ -104,6 +110,8 @@
     <string name="result_sentence">%1$s ganó %3$d a %4$d a %2$s</string>
     <string name="result_draw_sentence">%1$s y %2$s empataron %3$d a %4$d</string>
     <string name="result_resets_later">Al cambiar este resultado se borran las partidas que venían después.</string>
+    <string name="result_reseeds_cut">El corte ya ha empezado: al cambiar este resultado se vuelve a sembrar con la nueva clasificación.</string>
+    <string name="result_cut_stays">El corte ya tiene resultados: se queda como está, cambie lo que cambie este resultado.</string>
     <string name="result_save">Guardar resultado</string>
     <string name="result_clear">Borrar resultado</string>
 

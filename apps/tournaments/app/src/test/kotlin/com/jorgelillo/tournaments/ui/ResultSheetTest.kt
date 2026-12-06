@@ -8,6 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.tournaments.domain.Format
+import com.jorgelillo.tournaments.domain.Match
+import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.theme.ArenaDark
@@ -25,9 +27,9 @@ class ResultSheetTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun open(t: Tournament) {
+    private fun open(t: Tournament, match: Match = Tournaments.pending(t).first()) {
         compose.setContent {
-            LilloTheme(ArenaDark) { ResultSheet(t, Tournaments.pending(t).first(), { _, _, _, _ -> }, {}, {}) }
+            LilloTheme(ArenaDark) { ResultSheet(t, match, { _, _, _, _ -> }, {}, {}) }
         }
     }
 
@@ -78,5 +80,65 @@ class ResultSheetTest {
         open(league)
         compose.onNodeWithTag("draw").performClick()
         assertScores("0 - 0", "1 - 1")
+    }
+
+    /**
+     * A knockout semifinal whose final has a score: a new score with the same winner clears
+     * nothing, so the warning shows only once the other player is picked.
+     */
+    @Test
+    fun theClearsWhatFollowedWarningShowsOnlyWhenTheWinnerChanges() {
+        var t = Tournaments.create(
+            "t",
+            "Cup",
+            0,
+            listOf("Ann", "Bob", "Cat", "Dan"),
+            Format.ELIMINATION,
+            random = Random(1)
+        )
+        t.round(Stage.ELIMINATION, 1).forEach { t = Tournaments.record(t, it, 2, 0) }
+        t = Tournaments.record(t, t.round(Stage.ELIMINATION, 2).single(), 2, 1)
+        open(t, t.round(Stage.ELIMINATION, 1).first())
+        compose.onNodeWithTag("resets_later").assertDoesNotExist()
+        compose.onNodeWithTag("score_1").performClick()
+        compose.onNodeWithTag("resets_later").assertDoesNotExist()
+        compose.onNodeWithTag("winner_b").performClick()
+        compose.onNodeWithTag("resets_later").assertExists()
+    }
+
+    private fun swissWithItsCut(): Tournament {
+        var t = Tournaments.create(
+            "s",
+            "League",
+            0,
+            (1..8).map { "P$it" },
+            Format.SWISS,
+            topCut = 4,
+            random = Random(1)
+        )
+        while (true) {
+            t = Tournaments.pending(t).fold(t) { acc, m -> Tournaments.record(acc, m, 2, 0) }
+            if (!Tournaments.canPairNextRound(t)) break
+            t = Tournaments.pairNextRound(t)
+        }
+        return Tournaments.startTopCut(t)
+    }
+
+    /** A Swiss result edited after the top cut started says what happens to the cut. */
+    @Test
+    fun aSwissResultAfterTheCutStartedSaysItSeedsTheCutAgain() {
+        val t = swissWithItsCut()
+        open(t, t.round(Stage.SWISS, 1).first())
+        compose.onNodeWithTag("cut_warning")
+            .assertTextEquals("The top cut has started: changing this result seeds it again from the new standings.")
+    }
+
+    @Test
+    fun aSwissResultAfterTheCutHasResultsSaysTheCutStays() {
+        val cut = swissWithItsCut()
+        val t = Tournaments.record(cut, cut.round(Stage.ELIMINATION, 1).first(), 2, 0)
+        open(t, t.round(Stage.SWISS, 1).first())
+        compose.onNodeWithTag("cut_warning")
+            .assertTextEquals("The top cut already has results: it stays as it is whatever this result.")
     }
 }

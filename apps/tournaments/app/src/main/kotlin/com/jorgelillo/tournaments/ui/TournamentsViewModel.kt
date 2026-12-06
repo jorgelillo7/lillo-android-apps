@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  */
 data class ImportEvent(val result: Library.ImportResult?, val id: String?, val keptHere: Boolean = false)
 
-/** A link with a newer copy of a tournament on the phone, waiting for the user to say replace or keep. */
+/** A link with a newer or different copy of a tournament on the phone, waiting for the user to say replace or keep. */
 data class PendingReplace(val incoming: Tournament, val here: Tournament)
 
 /** Single ViewModel for the whole (small) app: exposes the library and every change. */
@@ -38,7 +38,7 @@ class TournamentsViewModel(private val repository: LibraryRepository) : ViewMode
 
     private val pending = MutableStateFlow<PendingReplace?>(null)
 
-    /** Set while a newer copy waits for [replace] or [keepHere]. */
+    /** Set while a newer or different copy waits for [replace] or [keepHere]. */
     val pendingReplace: StateFlow<PendingReplace?> = pending.asStateFlow()
 
     private val importEvents = Channel<ImportEvent>(Channel.BUFFERED)
@@ -79,17 +79,17 @@ class TournamentsViewModel(private val repository: LibraryRepository) : ViewMode
         }
     }
 
-    /** Stores the waiting newer copy in place of the one here. */
+    /** Stores the waiting copy in place of the one here. */
     fun replace() {
         val waiting = pending.value ?: return
         pending.value = null
         viewModelScope.launch {
-            val result = repository.updateAndGet { it.import(waiting.incoming) }
+            val result = repository.updateAndGet { it.replace(waiting.incoming) }
             importEvents.send(ImportEvent(result, waiting.incoming.id))
         }
     }
 
-    /** Drops the waiting newer copy and opens the one here. */
+    /** Drops the waiting copy and opens the one here. */
     fun keepHere() {
         val waiting = pending.value ?: return
         pending.value = null
