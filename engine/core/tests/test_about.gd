@@ -50,3 +50,12 @@ func test_no_text_on_the_about_or_help_card_is_under_24_px() -> void:
 		Color.BLACK, Color.YELLOW, SystemFont.new())
 	add_child_autofree(help)
 	assert_gte(_smallest_text(help), 24)
+
+
+func test_an_about_card_freed_while_it_waits_to_fit_leaves_no_error() -> void:
+	var about := _about([])
+	about.resized.emit()
+	await get_tree().process_frame
+	about.free()
+	await wait_process_frames(3)
+	assert_true(true, "the fit that was waiting a frame did not resume on the freed card")

@@ -5,10 +5,10 @@ right through gates, it shoots the waves coming down the lanes, and the run ends
 finish or lost when no soldier is left. Stepped by the time it is given: the game passes each
 frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step replays the same run.
 
-- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing and the back button:
+- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`), `engine/summandos/game/steer.gd` (`SummandosSteer`); pausing and the back button:
   `main.gd` (its `back`, core's `LilloBack`), `view/ui.gd`, `game/cards.gd` (`SummandosCards`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
-  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`); pausing:
+  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`, `test_steer`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -23,8 +23,12 @@ it is steered.
 - **WHEN** 10 soldiers pass `+10 | ×3` on the left **THEN** there are 20, and on the right 30
 - **WHEN** 10 soldiers pass `weapon ×2 | +30` on the left **THEN** they are still 10, with damage 2
 - **WHEN** the squad is steered to 99 **THEN** it stands at the track's edge
+- **WHEN** a single finger drags **THEN** the squad is steered as before: once, by the touch and not again by the mouse motion Godot emulates from it, and a mouse drag steers as far as a finger
+- **WHEN** a second finger drags **THEN** it steers by the same reach (Godot emulates the mouse for the first finger only, so it steers twice as far as it once did)
 - *Verifies:* `test_the_side_the_squad_is_on_picks_the_gate`,
-  `test_taking_a_weapon_skips_the_gate_next_to_it`, `test_the_squad_never_leaves_the_track`
+  `test_taking_a_weapon_skips_the_gate_next_to_it`, `test_the_squad_never_leaves_the_track`,
+  `test_a_finger_steers_once_not_as_a_touch_and_again_as_its_emulated_mouse`, `test_a_mouse_steers_as_far_as_a_finger`,
+  `test_a_second_finger_steers_by_the_same_reach`
 
 ### Requirement: Waves are fought by aiming at their lane
 

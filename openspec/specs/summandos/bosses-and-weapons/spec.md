@@ -7,7 +7,7 @@ away, and the mage, the Necromancer and the dragon throw fireballs the player ca
 - **Source:** `engine/summandos/game/run.gd`, `engine/summandos/game/level.gd`,
   `engine/summandos/view/models.gd` (`SummandosModels`), `engine/summandos/game/progress.gd` (`next_boss`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_models`,
-  `test_palette`, `test_boss_camera`, `test_cards`)
+  `test_palette`, `test_boss_camera`, `test_cards`, `test_portraits`)
 
 ---
 
@@ -103,4 +103,5 @@ stand-in's name with "II", so two bosses of a mode never share a name.
 #### Scenario: names
 - **WHEN** the warrior boss is named **THEN** it is "Rompehuesos" in Spanish and "Bonebreaker" in English; the dragon is "Alanegra" and "Duskwing"
 - **WHEN** the Golem is named on a machine without the bought pack **THEN** it is "Rompehuesos II"; with the pack, "Gólem de Hueso"
-- *Verifies:* `test_every_boss_has_its_own_name`
+- **WHEN** the screen that asked for a boss portrait is freed before it renders **THEN** the portrait is dropped and its request is not left waiting
+- *Verifies:* `test_every_boss_has_its_own_name`, `test_a_portrait_whose_host_is_freed_before_it_renders_is_dropped`

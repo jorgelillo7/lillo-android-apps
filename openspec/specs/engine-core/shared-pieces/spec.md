@@ -182,8 +182,10 @@ card may shrink to fit a short or narrow screen.
 - **WHEN** a card is made without one **THEN** its only link is the credit's address
 - **WHEN** an About card and a How to play card are drawn **THEN** no text on either is set under 24 px (the card may shrink to fit a short screen)
 - **WHEN** a credit has an empty "who" and "licence" **THEN** the card shows no blank line for them
+- **WHEN** an About card is freed while it waits a frame to fit **THEN** nothing resumes on the freed card
 - *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`,
-  `test_no_text_on_the_about_or_help_card_is_under_24_px`, `test_an_empty_who_or_licence_takes_no_line`
+  `test_no_text_on_the_about_or_help_card_is_under_24_px`, `test_an_empty_who_or_licence_takes_no_line`,
+  `test_an_about_card_freed_while_it_waits_to_fit_leaves_no_error`
 
 ### Requirement: Glossy skins and a stat chart in any colour
 
