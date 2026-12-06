@@ -113,8 +113,7 @@ class JaleoScreenshotTest {
 
     @Test
     @Config(qualifiers = "+land")
-    fun remindersOffLandscape() =
-        shot("reminders_off_landscape", state(day = today.plusDays(3)), remindersOff = true)
+    fun remindersOffLandscape() = shot("reminders_off_landscape", state(day = today.plusDays(3)), remindersOff = true)
 
     @Test fun maybeTomorrow() = shot("maybe", state(day = today.plusDays(10)))
 

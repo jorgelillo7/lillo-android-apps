@@ -14,6 +14,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
@@ -21,7 +22,6 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.jorgelillo.stadiumevents.MainActivity
 import com.jorgelillo.stadiumevents.R
 import com.jorgelillo.stadiumevents.StadiumEventsApplication
@@ -30,6 +30,8 @@ import com.jorgelillo.stadiumevents.domain.Day
 import com.jorgelillo.stadiumevents.domain.Jaleo
 import com.jorgelillo.stadiumevents.domain.Level
 import com.jorgelillo.stadiumevents.ui.JaleoTexts
+import com.jorgelillo.stadiumevents.ui.theme.DarkPalette
+import com.jorgelillo.stadiumevents.ui.theme.Ink
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.first
 
@@ -87,8 +89,8 @@ internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): 
 
 @Composable
 internal fun WidgetContent(text: WidgetText) {
-    // A colour resource, so the launcher picks its night tone (values-night) with the night backgrounds.
-    val ink = ColorProvider(R.color.widget_text)
+    // Ink on the answer colours; the dark look's text on the night backgrounds (drawable-night).
+    val ink = ColorProvider(day = Ink, night = DarkPalette.text)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()

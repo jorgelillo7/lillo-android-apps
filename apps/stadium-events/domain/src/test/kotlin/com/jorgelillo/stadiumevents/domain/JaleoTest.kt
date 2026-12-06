@@ -202,7 +202,11 @@ class JaleoTest {
             listOf(LocalDate.of(2027, 8, 2)),
             Jaleo.upcoming(listOf(tour), LocalDate.of(2027, 7, 30)).map { it.date }
         )
-        assertEquals(emptyList(), Jaleo.upcoming(listOf(betis), LocalDate.of(2026, 12, 4)), "tomorrow's maybe stays out")
+        assertEquals(
+            emptyList(),
+            Jaleo.upcoming(listOf(betis), LocalDate.of(2026, 12, 4)),
+            "tomorrow's maybe stays out"
+        )
     }
 
     @Test
