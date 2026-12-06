@@ -643,7 +643,6 @@ func _cup_match() -> void:
 	mode = CUP
 	var run: Dictionary = p.run
 	var side := Cup.rival_side(run)
-	_notice = ""
 	# Saved at once: a shootout cut short by closing the app counts as lost on the next launch.
 	run.playing = true
 	_save()
@@ -750,6 +749,7 @@ func _duo_keep() -> void:
 func _start(shootout: Shootout) -> void:
 	_clear()
 	_screen("shootout", Callable(), Callable())
+	_notice = ""
 	s = shootout
 	_build_hud()
 	audio.play("whistle")

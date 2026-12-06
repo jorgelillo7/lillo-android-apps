@@ -52,7 +52,7 @@ home and bracket SHALL say so once. A save without the flag SHALL read as no sho
 - **WHEN** the app is closed mid-shootout and opened again **THEN** one try is spent, the rival, pack and other matches stay, and only the retried shootout changes
 - **WHEN** an older save has no flag **THEN** nothing is spent
 - **WHEN** a shootout is won, lost or left **THEN** the flag is cleared; the deciding kick settles and saves the result before the end screen
-- **WHEN** a try was spent by closing the app **THEN** the home and the bracket say why, until the next shootout
+- **WHEN** a try was spent by closing the app **THEN** the home and the bracket say why, on a dark panel, until the next shootout of any kind
 - *Verifies:* `test_a_saved_run_reads_back_with_the_same_pack`,
   `test_the_2x_manager_carries_over_and_nothing_else_does`,
   `test_winning_the_final_adds_a_cup_and_the_next_tournament_starts_from_scratch`,
@@ -61,4 +61,5 @@ home and bracket SHALL say so once. A save without the flag SHALL read as no sho
   `test_a_save_without_the_flag_reads_as_no_shootout_on`, `test_a_won_or_lost_shootout_clears_the_flag`,
   `test_a_tournament_shootout_is_flagged_while_on_and_leaving_clears_it`,
   `test_the_deciding_kick_settles_the_result_before_the_end_screen`,
-  `test_a_try_spent_by_closing_the_app_is_explained_once`
+  `test_a_try_spent_by_closing_the_app_is_explained_once`,
+  `test_a_two_player_game_is_also_the_next_shootout_for_the_notice`

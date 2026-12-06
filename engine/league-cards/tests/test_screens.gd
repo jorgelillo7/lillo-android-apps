@@ -385,3 +385,15 @@ func test_a_try_spent_by_closing_the_app_is_explained_once() -> void:
 	assert_false(says.call(), "gone once a shootout has started")
 	game._home()
 	assert_false(says.call(), "and it stays gone")
+
+
+func test_a_two_player_game_is_also_the_next_shootout_for_the_notice() -> void:
+	game._cup_begin()
+	game.p.left_midway = true
+	game._home()
+	assert_eq(game._notice, game.T.LEFT_MIDWAY)
+	game._duo_begin("manu", "fabio")
+	game._leave()
+	assert_eq(game._notice, "", "gone after any shootout")
+	for l in _shown().find_children("*", "Label", true, false):
+		assert_ne(l.text, game.T.LEFT_MIDWAY)
