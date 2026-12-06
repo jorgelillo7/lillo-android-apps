@@ -83,6 +83,8 @@ const HUD_BAND_UPRIGHT := 0.19
 const HUD_SIDEWAYS := Rect2(0.31, 0.0, 0.38, 0.29)
 const BACK_SIDEWAYS := Rect2(0.0, 0.0, 0.08, 0.17)
 const FRAME_EDGE := 0.02
+## How far from the frame's edge a cable car by the track keeps when it shows.
+const CABLE_CAR_EDGE := 0.02
 const MARGIN_SIDEWAYS_SLID := 0.92
 const RISE_COST := 3.0
 
@@ -103,6 +105,8 @@ var _plain_lowest := 1.0
 ## What the landmark's framing keeps in its limits besides the landmark: _measure_track.
 var _track_corners := PackedVector3Array()
 var _spots := PackedVector3Array()
+## Outlines of the cable cars standing by the track (not the one on the landmark's islet).
+var _prop_cable_cars: Array[PackedVector3Array] = []
 var _focus := Vector3.ZERO
 var _chase_distance := CHASE_NEAR
 var _pull := 0.0
@@ -423,6 +427,19 @@ func _frames_landmark(yaw: float, look: Vector3, distance: float, points: Packed
 		for c in _spots:
 			if not landmark_clear_of_hud(unproject_position(c) / size, upright):
 				return false
+	# A cable car standing by the track shows whole, with air from the edge, or not at all.
+	var whole := Rect2(Vector2.ONE * CABLE_CAR_EDGE, Vector2.ONE * (1.0 - 2.0 * CABLE_CAR_EDGE))
+	for outline in _prop_cable_cars:
+		var inside := 0
+		var seen := 0
+		for c in outline:
+			if is_position_behind(c):
+				continue
+			var p := unproject_position(c) / size
+			inside += 1 if whole.has_point(p) else 0
+			seen += 1 if Rect2(0, 0, 1, 1).has_point(p) else 0
+		if inside != outline.size() and seen > 0:
+			return false
 	return true
 
 
@@ -435,6 +452,14 @@ func _measure_track() -> void:
 		for z in [b.position.y, b.end.y]:
 			for y in [hole.lowest_level() * MinigolfHole.LEVEL, hole.highest_level() * MinigolfHole.LEVEL + 0.4]:
 				_track_corners.append(Vector3(x, y, z))
+	_prop_cable_cars.clear()
+	for p in hole.props:
+		if String(p[0]) == "cable_car":
+			var at := Vector2(p[1], p[2]) * MinigolfHole.CELL
+			var y := hole.height_at(at.x, at.y)
+			y = hole.lowest_level() * MinigolfHole.LEVEL if is_nan(y) else y
+			var foot := MinigolfWorld.cable_car_foot(hole, Transform3D(Basis(), Vector3(at.x, y, at.y)))
+			_prop_cable_cars.append(MinigolfWorld.cable_car_outline(foot))
 	_spots = PackedVector3Array()
 	for cell in [hole.tee, hole.cup]:
 		var spot := hole.to_world(cell)

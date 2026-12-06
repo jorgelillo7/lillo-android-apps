@@ -103,7 +103,8 @@ track towards the cup, framing the cup when it is near; it SHALL turn only while
 and never during a drag, and pull out towards the whole hole while the finger is down. The shot
 SHALL go where the drawn line points on screen, whatever the camera's pose or the screen's shape.
 "Calm camera" keeps the still view of the whole hole, which shows a tall landmark whole or not at
-all, never cut at the frame's edge.
+all, never cut at the frame's edge, and shows the hole's own landmark whole, clear of the clock,
+the hole's name and the back button.
 
 #### Scenario: following the ball
 - **WHEN** a drag is made in any direction, upright, sideways or on a tablet, close or pulled out **THEN** the shot's direction drawn on screen is the drag's reverse
@@ -120,7 +121,11 @@ all, never cut at the frame's edge.
 
 #### Scenario: the still view
 - **WHEN** any Sierra hole is seen whole upright on a phone or a tablet, or sideways on a tablet **THEN** each cable car is all inside the frame or all outside it
-- *Verifies:* `test_the_overview_never_cuts_a_cable_car_at_the_frame_edge`
+- **WHEN** any of the 18 holes is seen whole on a phone or a tablet, upright or sideways **THEN** the landmark on its islet is all inside the frame and clear of the clock, the hole's name and the back button, and the track keeps a little air at the sides and stays below the clock
+- **WHEN** the clock, the widest hole name and the strokes are laid out upright or sideways, in Spanish or English, under a status bar **THEN** they stay inside the room the still view leaves them
+- *Verifies:* `test_the_overview_never_cuts_a_cable_car_at_the_frame_edge`,
+  `test_the_overview_shows_every_hole_landmark_whole_and_clear_of_the_hud`,
+  `test_the_hud_stays_where_the_overview_leaves_it_room`
 
 ### Requirement: Twists change the hole's data and the simulation, never the camera
 

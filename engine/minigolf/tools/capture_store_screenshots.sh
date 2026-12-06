@@ -9,6 +9,11 @@ set -euo pipefail
 
 game=engine/minigolf
 progress=$game/tools/samples/progress.cfg
+# The same player with "Calm camera" on, for a shot in the still overview.
+calm="$(mktemp)"
+trap 'rm -f "$calm"' EXIT
+cp $progress "$calm"
+echo "calm=true" >> "$calm"
 rm -f $game/store/raw/*/*.png $game/store/raw-tablet/*/*.png
 for device in store tablet; do
 for pair in es-ES:es en-US:en; do
@@ -18,6 +23,7 @@ for pair in es-ES:es en-US:en; do
   [ "$device" = tablet ] && out=$game/store/raw-tablet/$locale
   mkdir -p "$out"
   shot() { scripts/engine-shot.sh --$device --progress $progress "$@" >/dev/null; }
+  shot_calm() { scripts/engine-shot.sh --$device --progress "$calm" "$@" >/dev/null; }
   # Sideways the clock sits over the far end of a straight hole: the tablet aims on the bend.
   if [ "$device" = tablet ]; then
     shot $game "$out/01-aim.png" 3.2 -- --lang=$lang --hole=meadow-2 --aim=-90,0.7 --aim-pull=0
@@ -34,7 +40,14 @@ for pair in es-ES:es en-US:en; do
     shot $game "$out/04-lighthouse.png" 3.2 -- --lang=$lang --hole=coast-5 --aim=224,0.9 --aim-pull=0
   fi
   shot $game "$out/05-party.png" 3 -- --lang=$lang --party-card
-  shot $game "$out/06-dusk.png" 3.5 -- --lang=$lang --hole=sierra-6 --look=dusk
+  # The night twist's lighthouse with its beam: upright from midway up the hole, sideways in the
+  # still overview ("Calm camera"), which frames the landmark whole.
+  if [ "$device" = tablet ]; then
+    shot_calm $game "$out/06-night.png" 3.5 -- --lang=$lang --hole=coast-1 --twist=night
+  else
+    shot $game "$out/06-night.png" 3.5 -- --lang=$lang --hole=coast-1 --twist=night --ball=3,5 --ball-from=3,9 \
+      --aim=-90,0.6 --aim-pull=0
+  fi
   shot $game "$out/07-map.png" 3 -- --lang=$lang --map=1
   shot $game "$out/08-result.png" 3 -- --lang=$lang --round-result
   echo "$device $locale done"

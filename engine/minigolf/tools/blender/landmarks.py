@@ -5,7 +5,8 @@
 Sizes are metres at scale 1 with the foot at y = 0 and the front towards +z (the game turns it to
 the tee and scales the landmark on its own islet by 1.35). Parts the game drives are separate nodes:
 the windmill's `sails` (turned about their pivot's z), the lighthouse's `lamp` (turned about y, its
-beam along +x), cloth in a `canopy` node (drawn two-sided), the cable car's `pylon` and `cabin`, the
+beam along +x), cloth in a `canopy` node (drawn two-sided), the fountain's `water` (ribbons with UVs, drawn
+in the waterfalls' shader), the cable car's `pylon` and `cabin`, the
 aqueduct's `pier`, `arch` and `deck` (repeated and stretched along a span). Roles and shades:
 landmark_lib.py.
 """

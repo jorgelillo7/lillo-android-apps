@@ -9,6 +9,11 @@ const LANDMARK := preload("res://view/landmark_kit.gd")
 const RIM := 2.8
 ## How much bigger than its model a landmark stands on its own islet.
 const LANDMARK_SCALE := 1.35
+## A cable car's cable, from the pylon's top down into the clouds, in its foot's space, and how far
+## along it the cabin hangs.
+const CABLE_TOP := Vector3(0.6, 2.7, 0)
+const CABLE_END := Vector3(9.0, -2.5, 0)
+const CABIN_ALONG := 0.24
 ## How far a rail's body reaches out past the track's edge, off where the ball can go.
 const RAIL_OUT := 0.3
 const BEVEL := 0.06
@@ -1160,7 +1165,7 @@ func _lighthouse(xf: Transform3D) -> void:
 	_spin.append([lamp, Vector3.UP, 1.2])
 
 
-## A chiringuito: a hut and a counter on a plank deck under a striped tent roof and awning,
+## A chiringuito: a hut and a counter on a plank deck under a palm-thatch roof and a striped awning,
 ## stools, a lifebuoy and a surfboard.
 func _beach_bar(xf: Transform3D) -> void:
 	LANDMARK.draw(_props, "beach_bar", "body", xf, colours, stripe)
@@ -1187,21 +1192,26 @@ func _fountain(xf: Transform3D) -> void:
 ## The Sierra's cable car: a short pylon, its cable running straight away from the hole and down
 ## into the clouds (never across the view of the track), a cabin hanging on it.
 func _cable_car(xf: Transform3D) -> void:
-	var middle := hole.bounds().get_center()
-	var away := Vector2(xf.origin.x, xf.origin.z) - middle
-	away = away.normalized() if away.length() > 0.1 else Vector2(1, 0)
-	var size := xf.basis.get_scale().x
-	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * size)
-	var foot := Transform3D(turn, xf.origin)
+	var foot := cable_car_foot(hole, xf)
 	LANDMARK.draw(_props, "cable_car", "pylon", foot, colours, stripe)
-	var top := Vector3(0.6, 2.7, 0)
-	var end := Vector3(9.0, -2.5, 0)
-	var length := top.distance_to(end)
-	var tilt := Basis(Vector3.BACK, atan2(end.y - top.y, end.x - top.x) - PI / 2.0)
-	KIT.cylinder(_props, _piece(foot, top, tilt), 0.025, 0.025, length, 4, colours.ink)
-	var hang := top.lerp(end, 0.24)
-	LANDMARK.draw(_props, "cable_car", "cabin", _piece(foot, hang), colours, stripe)
-	var cabin := _piece(foot, hang - Vector3(0, 0.85, 0))
+	var length := CABLE_TOP.distance_to(CABLE_END)
+	var tilt := Basis(Vector3.BACK, atan2(CABLE_END.y - CABLE_TOP.y, CABLE_END.x - CABLE_TOP.x) - PI / 2.0)
+	KIT.cylinder(_props, _piece(foot, CABLE_TOP, tilt), 0.025, 0.025, length, 4, colours.ink)
+	LANDMARK.draw(_props, "cable_car", "cabin", _piece(foot, CABLE_TOP.lerp(CABLE_END, CABIN_ALONG)), colours, stripe)
+	cable_cars.append(cable_car_outline(foot))
+
+
+## Where a cable car at `xf` (its foot and size) stands, turned so its cable runs away from the hole.
+static func cable_car_foot(on_hole: MinigolfHole, xf: Transform3D) -> Transform3D:
+	var away := Vector2(xf.origin.x, xf.origin.z) - on_hole.bounds().get_center()
+	away = away.normalized() if away.length() > 0.1 else Vector2(1, 0)
+	var turn := Basis(Vector3.UP, atan2(-away.y, away.x)).scaled(Vector3.ONE * xf.basis.get_scale().x)
+	return Transform3D(turn, xf.origin)
+
+
+## A cable car's pylon and cabin outline in world space, from its foot.
+static func cable_car_outline(foot: Transform3D) -> PackedVector3Array:
+	var cabin := foot * Transform3D(Basis(), CABLE_TOP.lerp(CABLE_END, CABIN_ALONG) - Vector3(0, 0.85, 0))
 	var outline := PackedVector3Array()
 	for x in [-0.35, 0.35]:
 		for z in [-0.5, 0.5]:
@@ -1213,7 +1223,7 @@ func _cable_car(xf: Transform3D) -> void:
 		for y in [-0.45, 0.45]:
 			for z in [-0.53, 0.53]:
 				outline.append(cabin * Vector3(x, y, z))
-	cable_cars.append(outline)
+	return outline
 
 
 ## The course's landmark on its own islet beyond the cup, off to one side so the flag stays clear,
