@@ -12,9 +12,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.work.testing.WorkManagerTestInitHelper
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.reminders.TestWorkManager
 import com.jorgelillo.stadiumevents.data.FeedFetcher
+import java.time.LocalDateTime
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -28,7 +29,7 @@ class NoEventsApplication : StadiumEventsApplication() {
     override val fetcher = FeedFetcher { """{"version": 1, "events": []}""" }
 
     override fun onCreate() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(this)
+        TestWorkManager(this, LocalDateTime.now())
         super.onCreate()
     }
 }

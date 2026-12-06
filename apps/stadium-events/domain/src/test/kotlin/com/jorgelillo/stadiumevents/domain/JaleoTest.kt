@@ -326,6 +326,21 @@ class JaleoTest {
         assertIs<Day.Busy>(Jaleo.on(feed.events, LocalDate.of(2027, 8, 2)))
     }
 
+    /**
+     * A feed written for a newer app may have renamed what this one reads (days, either): reading it
+     * as it is would show wrong days, so it is refused and the last good copy stays.
+     */
+    @Test
+    fun aFeedFromANewerVersionIsRefused() {
+        assertFailsWith<IllegalArgumentException> { EventFeed.parse("""{"version": 2, "events": []}""") }
+    }
+
+    @Test
+    fun aFeedAtTheVersionTheAppReadsOrWithNoneIsRead() {
+        assertEquals(1, EventFeed.parse("""{"version": 1, "events": []}""").version)
+        assertEquals(1, EventFeed.parse("""{"events": []}""").version)
+    }
+
     @Test
     fun aFeedLargerThanAnyRealOneIsRefused() {
         val huge = """{"events": [], "padding": "${"x".repeat(EventFeed.MAX_CHARS)}"}"""
