@@ -158,10 +158,11 @@ func _show_menu() -> void:
 
 ## The menu's Endless button: starts the run once open, else says how to open it.
 func _pick_endless() -> void:
-	if SummandosProgress.endless_unlocked():
+	var notice := SummandosCards.endless_notice(texts, SummandosProgress.endless_unlocked())
+	if notice == "":
 		_start_endless(1)
 	else:
-		ui.toast(texts.endless_how)
+		ui.toast(notice)
 
 
 ## A tap on the menu's crossbowman: the last few of seven quick ones count down, the seventh opens
@@ -184,14 +185,14 @@ func _tap_hero() -> void:
 		ui.toast(texts.endless_taps_one if left == 1 else texts.endless_taps % left)
 
 
-## "Again" on the pause or result card: the same level, except that an endless run over starts a
+## "Again" on the pause or result card: the same level, except that a lost endless run starts a
 ## new run from level 1 (SummandosCards.endless_again).
 func _again() -> void:
 	if endless:
-		var over := run == null or run.state != SummandosRun.State.RUNNING
-		if over:
+		var number := SummandosCards.endless_again(run.state, level_number)
+		if number == 1:
 			endless_beat = false
-		_start("play", SummandosCards.endless_again(over, level_number))
+		_start("play", number)
 	elif daily:
 		_start_daily()
 	else:
@@ -312,7 +313,8 @@ func _finish() -> void:
 func _finish_endless(won: bool) -> void:
 	audio.play("win" if won else "lose")
 	audio.buzz(80 if won else 200)
-	ui.show_result(_heading(), won, run.soldiers, run.kills, 0, won, run.failed_gate)
+	ui.show_result(_heading(), won, run.soldiers, run.kills, 0, won, run.failed_gate,
+		SummandosCards.result_has_again(true, won))
 	var cleared := level_number if won else level_number - 1
 	if SummandosProgress.record_endless(cleared):
 		endless_beat = true

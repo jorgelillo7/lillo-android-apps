@@ -48,16 +48,25 @@ func test_the_menu_lines_say_how_to_open_endless_and_todays_daily() -> void:
 	assert_eq(SummandosCards.endless_line(texts, false, 0), "clear all 4 ranks to open it")
 	assert_eq(SummandosCards.endless_line(texts, true, 7), "record: 7 levels")
 	assert_lt(SummandosCards.LOCKED_ALPHA, 1.0, "a locked Endless button shows dimmed")
+	assert_eq(SummandosCards.endless_notice(texts, false),
+		"Win the last level of all four ranks to open Endless mode", "a tap on it says how to open it")
+	assert_eq(SummandosCards.endless_notice(texts, true), "", "open, a tap starts the run")
 	assert_eq(SummandosCards.daily_line(texts, 0, 5), "new today!")
 	assert_eq(SummandosCards.daily_line(texts, 2, 6), "today 2/3 · 6 days")
 
 
-## On the pause card of an endless run, Again plays the same level again and the run goes on; on
-## the result card it starts a new run. The second button says Menu where it leads there (endless
+## On the pause card of an endless run, Again plays the same level again and the run goes on; on a
+## lost level's card it starts a new run, and a won level's card has no Again. The second button says Menu where it leads there (endless
 ## and daily runs) and Levels after a rank's level.
 func test_the_cards_buttons_lead_where_they_say() -> void:
-	assert_eq(SummandosCards.endless_again(false, 8), 8, "paused on endless level 8: level 8 again")
-	assert_eq(SummandosCards.endless_again(true, 8), 1, "the run is over: a new run")
+	var State := SummandosRun.State
+	assert_eq(SummandosCards.endless_again(State.RUNNING, 8), 8, "paused on endless level 8: level 8 again")
+	assert_eq(SummandosCards.endless_again(State.LOST, 8), 1, "lost: a new run")
+	assert_eq(SummandosCards.endless_again(State.WON, 8), 8, "won: never throws the run away")
+	assert_false(SummandosCards.result_has_again(true, true), "a won endless card offers Next level, not Again")
+	assert_true(SummandosCards.result_has_again(true, false), "a lost endless card offers a new run")
+	assert_true(SummandosCards.result_has_again(false, true))
+	assert_true(SummandosCards.result_has_again(false, false))
 	var texts := SummandosTexts.for_language(EN)
 	assert_true(SummandosCards.leaves_to_menu(true, false))
 	assert_true(SummandosCards.leaves_to_menu(false, true))

@@ -106,7 +106,8 @@ home button, the notification shade), and show a card to carry on, start the lev
 Back on that card SHALL carry on. A run that is over SHALL not pause.
 
 In an endless run, Again on the pause card SHALL play the same endless level again, the run going
-on; Again on the result card, the run being over, SHALL start a new run from level 1. The second
+on; Again on a lost level's result card SHALL start a new run from level 1; a won level's result
+card SHALL offer Next level and Menu, no Again, since Again there would throw the run away. The second
 button of the pause and result cards SHALL go to the level map after a rank's level, and to the
 menu after an endless or daily level, and say so ("Levels" or "Menu").
 
@@ -118,6 +119,6 @@ menu after an endless or daily level, and say so ("Levels" or "Menu").
 > the buttons lead is decided by `SummandosCards`, which is tested.
 
 #### Scenario: where the cards' buttons lead
-- **WHEN** Again is picked on the pause card at endless level 8 **THEN** level 8 starts again; on the result card, level 1
+- **WHEN** Again's level is asked for endless level 8 while the run goes on (the pause card), once it is lost, or once it is won **THEN** 8, 1 and 8; a won endless level's card has no Again, a lost one's and every other result card has it
 - **WHEN** an endless, a daily or a rank's level is paused or over **THEN** the second button says Menu, Menu or Levels, and leads there
 - *Verifies:* `test_the_cards_buttons_lead_where_they_say`

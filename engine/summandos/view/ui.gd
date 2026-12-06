@@ -103,6 +103,8 @@ var result_title: Label
 var result_detail: Label
 var result_stars: CenterContainer
 var next_button: Button
+## The result card's Again, hidden where SummandosCards.result_has_again says so.
+var again_button: Button
 ## The menu's Endless button: dimmed with how to open it until every rank's last level is won.
 var endless_button: Button
 var endless_hint: Label
@@ -238,7 +240,7 @@ func show_levels(mode: int) -> void:
 ## `heading` names the mode and level; `failed_gate` (SummandosRun.failed_gate) explains an expert
 ## level lost on a gate.
 func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: int, has_next: bool,
-		failed_gate := {}) -> void:
+		failed_gate := {}, has_again := true) -> void:
 	show_screen("result")
 	result_heading.text = heading
 	result_title.text = texts.won if won else texts.lost
@@ -276,6 +278,7 @@ func show_result(heading: String, won: bool, soldiers: int, kills: int, stars: i
 			get_tree().create_timer(0.35 + i * 0.25).timeout.connect(audio.play.bind("star", 1.0 + i * 0.12))
 		LilloFx.confetti(result, [palette.weapon, palette.squad, palette.good_floor, Color.WHITE])
 	next_button.visible = has_next
+	again_button.visible = has_again
 
 
 ## `heading` names the mode and level above the counts in `top`; `progress` (0 to 1) is how far
@@ -948,7 +951,8 @@ func _build_result() -> Control:
 	box.add_child(result_stars)
 	next_button = LilloTheme.button(texts.next, func() -> void: next_picked.emit())
 	box.add_child(next_button)
-	box.add_child(LilloTheme.button(texts.again, func() -> void: again_picked.emit()))
+	again_button = LilloTheme.button(texts.again, func() -> void: again_picked.emit())
+	box.add_child(again_button)
 	leave_buttons.append(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
 	box.add_child(leave_buttons[-1])
 	return screen

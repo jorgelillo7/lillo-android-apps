@@ -145,7 +145,7 @@ the record when they beat it. Each next level SHALL be generated while the curre
 - *Verifies:* `test_an_endless_run_saves_its_record_at_every_level_won`, `test_the_endless_result_line_says_the_record`
 
 #### Scenario: the menu's Endless line
-- **WHEN** Endless is locked **THEN** its button is dimmed and the line under it says to clear all 4 ranks; open, it gives the record
+- **WHEN** Endless is locked **THEN** its button is dimmed, the line under it says to clear all 4 ranks, and a tap says how to open it; open, the line gives the record and a tap starts the run
 - **WHEN** the How to play card's Endless section is read in either language **THEN** it names level 30, where the generator stops making levels harder
 - *Verifies:* `test_the_menu_lines_say_how_to_open_endless_and_todays_daily`,
   `test_how_to_play_says_endless_grows_harder_up_to_level_30`

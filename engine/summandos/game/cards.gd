@@ -26,10 +26,23 @@ static func endless_result(texts: Dictionary, cleared: int, beat: bool, best: in
 	return texts.endless_over % [cleared, best]
 
 
-## The endless level "Again" starts: the same level from the pause card (the run goes on), level 1
-## from the result card (`over`: a new run).
-static func endless_again(over: bool, number: int) -> int:
-	return 1 if over else number
+## The endless level "Again" starts, by the run's state: the same level from the pause card
+## (RUNNING: the run goes on), level 1 from a lost level's card (a new run). A won level's card has
+## no Again (result_has_again); asked anyway, it plays the same level.
+static func endless_again(state: SummandosRun.State, number: int) -> int:
+	return 1 if state == SummandosRun.State.LOST else number
+
+
+## Whether the result card offers Again: not after a won endless level, where Next level carries
+## the run on and Again would throw it away.
+static func result_has_again(endless: bool, won: bool) -> bool:
+	return not (endless and won)
+
+
+## What a tap on the menu's Endless button says instead of starting a run: how to open it while
+## locked, nothing once open.
+static func endless_notice(texts: Dictionary, open: bool) -> String:
+	return "" if open else texts.endless_how
 
 
 ## The cards' second button: the menu after an endless or daily run, the level map after a rank's

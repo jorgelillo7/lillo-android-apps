@@ -1,5 +1,6 @@
 Fixes ✨
-- Again on the Endless pause card replays the same level
+- Again on the Endless pause card replays the same level; a won Endless level offers Next level and Menu
 - After an Endless or daily level, the card's button now says Menu
 - The menu shows the right next boss
-- How to play: the daily level has its picture, and Endless says it gets harder up to level 30
+- How to play: the daily level has its picture, and Endless explains how its difficulty grows
+- Safer saving of your progress
