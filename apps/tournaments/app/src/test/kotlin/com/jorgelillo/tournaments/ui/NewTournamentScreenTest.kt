@@ -5,7 +5,9 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,11 +19,14 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Tournament
+import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.setup.NewTournamentScreen
 import com.jorgelillo.tournaments.ui.theme.ArenaDark
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,5 +102,75 @@ class NewTournamentScreenTest {
         compose.onNodeWithTag("start").performClick()
         assertEquals(3, created?.swissRounds)
         assertEquals(0, created?.topCut)
+    }
+
+    private fun played(game: String, vararg names: String) =
+        Tournaments.create("p$game", "Old", 20_000, names.toList(), Format.ELIMINATION, game = game)
+
+    private fun setupWith(library: Library, onCreate: (Tournament) -> Unit) = compose.setContent {
+        LilloTheme(ArenaDark) { NewTournamentScreen(library, newId = { "t1" }, onCreate = onCreate, onBack = {}) }
+    }
+
+    /** Names used before are one tap away, and a name already in the list is not offered again. */
+    @Test
+    fun namesUsedBeforeAreOfferedAsChipsUntilTheyAreInTheList() {
+        var created: Tournament? = null
+        setupWith(Library(listOf(played("Magic", "Ann", "Bob")))) { created = it }
+        compose.onNodeWithText("+ Ann").assertExists()
+        compose.onNodeWithText("+ Bob").assertExists()
+        compose.onNodeWithText("+ Ann").performClick()
+        compose.onNodeWithText("+ Ann").assertDoesNotExist()
+        compose.onNodeWithText("+ Bob").performClick()
+        compose.onNodeWithTag("start").performClick()
+        assertEquals(listOf("Ann", "Bob"), created?.players?.map { it.name })
+    }
+
+    /** Games played before come ahead of the suggestions; tapping one fills the game, tapping it again clears it. */
+    @Test
+    fun gamesPlayedBeforeAreChipsThatFillTheGameAndTapAgainClearsIt() {
+        var created: Tournament? = null
+        setupWith(Library(listOf(played("Zelda", "Ann", "Bob")))) { created = it }
+        compose.onNodeWithTag("player").performTextInput("Ann, Bob")
+        compose.onNodeWithTag("player").performImeAction()
+        compose.onNode(hasText("Zelda") and !hasSetTextAction()).performClick()
+        compose.onNodeWithTag("start").performClick()
+        assertEquals("Zelda", created?.game)
+
+        compose.onNode(hasText("Zelda") and !hasSetTextAction()).performClick()
+        compose.onNodeWithTag("start").performClick()
+        assertEquals("", created?.game)
+    }
+
+    /** Five or more players on a knockout of eight say how many go straight to round 2 (byes). */
+    @Test
+    fun aKnockoutThatIsNotAPowerOfTwoSaysHowManyGetABye() {
+        setup {}
+        compose.onNodeWithTag("player").performTextInput("A, B, C, D, E")
+        compose.onNodeWithTag("player").performImeAction()
+        compose.onNodeWithText("3 players go straight to round 2 (bye)", useUnmergedTree = true).assertExists()
+    }
+
+    private fun openDate() {
+        compose.onNodeWithTag("date").performClick()
+        compose.onNodeWithTag("date_ok").assertExists()
+    }
+
+    /** The date picker opens on the day shown; Ok with nothing changed keeps it, and Cancel never changes it. */
+    @Test
+    fun theDatePickerKeepsTheDayWhenOkedUntouchedOrCancelled() {
+        var created: Tournament? = null
+        setup { created = it }
+        compose.onNodeWithTag("player").performTextInput("Ann, Bob")
+        compose.onNodeWithTag("player").performImeAction()
+        val before = today()
+
+        openDate()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag("date_ok").assertDoesNotExist()
+        openDate()
+        compose.onNodeWithTag("date_ok").performClick()
+        compose.onNodeWithTag("date_ok").assertDoesNotExist()
+        compose.onNodeWithTag("start").performClick()
+        assertTrue(created?.epochDay in before..today(), "still today: ${created?.epochDay}")
     }
 }
