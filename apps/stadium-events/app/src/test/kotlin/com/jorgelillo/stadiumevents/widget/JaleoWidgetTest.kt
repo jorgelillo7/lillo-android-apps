@@ -12,6 +12,7 @@ import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.jorgelillo.core.screenshottesting.LilloRoborazziOptions
 import com.jorgelillo.stadiumevents.R
@@ -33,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = Application::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
 class JaleoWidgetTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val feedDay = LocalDate.of(2026, 11, 24)

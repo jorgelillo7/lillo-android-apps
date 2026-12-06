@@ -21,7 +21,7 @@ Package: `com.jorgelillo.stadiumevents`.
 | Baseline profile | emulator running: `scripts/generate-baseline-profiles.sh stadium-events` |
 | Try the reminders | the day before an event in the feed, set the emulator's clock to 18:57 (`scripts/emulator.sh date MMDD1857YYYY`), open the app once, press HOME and kill its process (`$ADB shell am kill com.jorgelillo.stadiumevents`, never `force-stop`, which drops the job): the evening reminder arrives at 19:00. For the morning one, the event day at 08:57 with nothing shown the evening before (clear the app's data first). Change the clock before the app's process starts: a running process keeps the job it planned |
 
-UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `loading`, `upcoming_<event id>`, `retry`, `about`; from core, `widget_card` and `widget_add` (the widget offer) and `about_sheet`.
+UI test tags (`scripts/tap-text.sh`): `answer`, `today` (on an event day), `loading`, `upcoming_<event id>`, `retry`, `reminders_on` (when the reminders are off), `about`; from core, `widget_card` and `widget_add` (the widget offer) and `about_sheet`.
 
 ## The feed
 

@@ -49,16 +49,17 @@ class JaleoScreenshotTest {
         state: JaleoUiState,
         dark: Boolean = false,
         widget: WidgetOffer? = null,
-        remindersOff: Boolean = false
+        remindersOff: Boolean = false,
+        scrollTo: String? = if (widget != null) "widget_card" else null
     ) {
         val palette: JaleoPalette = if (dark) DarkPalette else LightPalette
         compose.captureScreenshot(
             name,
             beforeCapture = {
-                if (widget != null) {
+                if (scrollTo != null) {
                     // Finding a node waits for idle, which a frozen clock never reaches: run it for the scroll.
                     mainClock.autoAdvance = true
-                    onNodeWithTag("widget_card").performScrollTo()
+                    onNodeWithTag(scrollTo).performScrollTo()
                     mainClock.autoAdvance = false
                 }
             }
@@ -113,7 +114,12 @@ class JaleoScreenshotTest {
 
     @Test
     @Config(qualifiers = "+land")
-    fun remindersOffLandscape() = shot("reminders_off_landscape", state(day = today.plusDays(3)), remindersOff = true)
+    fun remindersOffLandscape() = shot(
+        "reminders_off_landscape",
+        state(day = today.plusDays(3)),
+        remindersOff = true,
+        scrollTo = "reminders_on"
+    )
 
     @Test fun maybeTomorrow() = shot("maybe", state(day = today.plusDays(10)))
 

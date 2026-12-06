@@ -17,7 +17,7 @@ neighbours around it, with nothing to set up.**
   día por confirmar"; concert tours count their nights
 - 🌙 A reminder **the evening before** every busy day (19:00), on from the first launch, and
   **that morning** (09:00) if the evening's did not arrive; never at night, never twice for a day
-- 🏠 Home-screen widget with tomorrow's answer, today's on an event day (the screen shows both)
+- 🏠 Home-screen widget with tomorrow's answer, today's on an event day until about three hours after its start (the screen shows both); light or dark with the phone
 - 📰 Where the data comes from, on screen: the stadium's official agenda and Atlético de Madrid's
   fixtures, merged daily into `https://jorgelillo7.github.io/stadium/events.json`
 - 👵 Made for 50–70 year olds: light theme, large text, one screen; dark if the phone is, or if

@@ -10,7 +10,7 @@ day, or that morning when the evening's did not arrive.
 - **Verified by:** `apps/stadium-events/domain/src/test/` (`JaleoTest`),
   `apps/stadium-events/app/src/test/` (`JaleoViewModelTest`, `FeedRepositoryTest`, `JaleoTextsTest`, `EveningSchedulerTest`,
   `EveningChainTest`, `EveningWorkerBusyTest`, `MorningWorkerTest`, `NoPermissionWorkerTest`,
-  `EveningWorkerCalmTest`, `OneNotificationTest`, `JaleoScreenTest`, `StoredStateTest`)
+  `EveningWorkerCalmTest`, `OneNotificationTest`, `JaleoScreenTest`, `RemindersOffFlowTest`, `StoredStateTest`)
 
 ---
 
@@ -77,7 +77,8 @@ screen keeps promising one.
 
 #### Scenario: reminders off
 - **WHEN** the reminders are off on a calm day **THEN** the card says so and its button opens the settings; **WHEN** they are on **THEN** it promises the reminder and has no button
-- *Verifies:* `JaleoScreenTest.withTheRemindersOffTheCalmDaySaysSoAndOpensTheSettings`, `JaleoScreenTest.withTheRemindersOnTheCalmDayPromisesTheReminder`,
+- **WHEN** the question was answered "Don't allow" **THEN** the calm day offers the button, which opens the app's notification settings, and once the permission is given and the user is back the button is gone
+- *Verifies:* `RemindersOffFlowTest.refusedRemindersSayTheyAreOffAndLeadToTheSettings`, `JaleoScreenTest.withTheRemindersOffTheCalmDaySaysSoAndOpensTheSettings`, `JaleoScreenTest.withTheRemindersOnTheCalmDayPromisesTheReminder`,
   `JaleoScreenshotTest.remindersOff`, `JaleoScreenshotTest.remindersOffLandscape`
 
 ### Requirement: One reminder job, two slots
