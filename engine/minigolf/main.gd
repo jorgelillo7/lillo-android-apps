@@ -26,6 +26,12 @@ var world: MinigolfWorld
 var camera: MinigolfCameraRig
 var ball_view: MinigolfBallView
 var ui: MinigolfUi
+## The Android back button: from a course's map to the courses, from a hole of a course to its
+## map, from any other screen to the menu; on the menu it quits.
+var back := LilloBack.new() \
+	.when(func() -> bool: return ui.current == "map", func() -> void: _show_courses(ui.stroll_map)) \
+	.when(func() -> bool: return ui.current == "hud" and mode == "course", func() -> void: _show_map(course)) \
+	.when(func() -> bool: return ui.current != "menu", _show_menu)
 var sim: MinigolfSim
 var hole: MinigolfHole
 var ghost: MinigolfGhost
@@ -973,15 +979,7 @@ func _notification(what: int) -> void:
 		if _roll_day(_holding_day()) and ui.current == "menu":
 			_show_menu()
 		_check_link()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if ui.current == "menu":
-			get_tree().quit()
-		elif ui.current == "map":
-			_show_courses(ui.stroll_map)
-		elif ui.current == "hud" and mode == "course":
-			_show_map(course)
-		else:
-			_show_menu()
+	back.handle(what)
 
 
 # --- The stress run -----------------------------------------------------------------------
