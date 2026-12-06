@@ -16,6 +16,7 @@ import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.PackShare
 import com.jorgelillo.whoslying.domain.Role
+import com.jorgelillo.whoslying.domain.Rules
 import com.jorgelillo.whoslying.domain.Scoring
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.domain.WordPacks
@@ -367,9 +368,10 @@ class GameViewModelTest {
                 awaitMatching { it.roundsPlayed == round + 1 }
             }
             val scores = vm.saved.value!!.scores
-            // Thirteen players are recommended 3 rounds: the 3 already played would end the match.
+            // Thirteen players are recommended 3 rounds, but a match in progress keeps the length chosen.
             vm.addPlayers("Eva", "Fran", "Gus", "Hugo", "Inés", "Juan", "Kike", "Lola", "Mar")
-            assertEquals(5, awaitMatching { it.players.size == 13 }.settings.rounds)
+            val grown = awaitMatching { it.players.size == 13 }.settings
+            assertEquals(10 to Rules.recommendedTimer(13), grown.rounds to grown.discussionSeconds)
             // Picking 3 rounds in setup does not end it either.
             vm.updateSettings { it.copy(rounds = 3, discussionSeconds = 60) }
             assertEquals(5, awaitMatching { it.settings.discussionSeconds == 60 }.settings.rounds)
