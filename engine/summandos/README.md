@@ -34,6 +34,8 @@ game/run.gd          one run without drawing: steering, gates, aimed shooting at
 game/progress.gd     stars per mode and level, saved; which levels are open; the endless record;
                      the daily level's stars and days won
 game/levels_ahead.gd  generates the next levels on a worker thread so starting one never waits
+game/cards.gd        the menu's Endless and daily lines, the endless result line, where the
+                     pause and result cards' buttons lead
 game/tutorial.gd     which hint Recruit level 1's first play shows, and that it was shown
 game/palette.gd      the colour themes (sunset, night): every colour the game uses
 game/texts.gd        every word on screen, English and Spanish
@@ -68,6 +70,6 @@ play/                Gradle module :engine:summandos:play, Gradle Play Publisher
                      listing); src/main/play/ holds the listing texts, graphics and release notes
 release-notes.md     version history
 tests/               GUT tests: runs, levels (and those ahead), progress, daily, endless, boss camera,
-                     gate feel, signs and text, models, palette, tutorial, the two
+                     gate feel, signs and text, models, palette, tutorial, cards, the two
                      languages' texts, the addon link
 ```

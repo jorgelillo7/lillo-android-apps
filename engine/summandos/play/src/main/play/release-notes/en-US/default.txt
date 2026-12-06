@@ -1,3 +1,5 @@
-Cleaner menu ✨
-- On tablets the title no longer runs under the top buttons
-- Sharper, cleaner menu characters, with a real wooden crossbow
+Fixes ✨
+- Again on the Endless pause card replays the same level
+- After an Endless or daily level, the card's button now says Menu
+- The menu shows the right next boss
+- How to play: the daily level has its picture, and Endless says it gets harder up to level 30

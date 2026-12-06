@@ -1,3 +1,5 @@
-Menú más limpio ✨
-- En tabletas el título ya no queda bajo los botones de arriba
-- Personajes del menú más nítidos y limpios, con una ballesta de madera de verdad
+Arreglos ✨
+- "Otra vez" en la pausa del modo Infinito repite el mismo nivel
+- Tras un nivel Infinito o del día, el botón de la tarjeta dice Menú
+- El menú muestra el siguiente jefe correcto
+- Cómo se juega: el nivel del día tiene su dibujo, e Infinito dice que se endurece hasta el nivel 30
