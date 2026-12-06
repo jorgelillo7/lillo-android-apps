@@ -5,7 +5,7 @@ extends RefCounted
 
 static func for_language(language: String) -> Dictionary:
 	if language == "es":
-		return {
+		return LilloTexts.common(language).merged({
 			"title": "Sumandos",
 			"night_on": "Modo noche: sí", "night_off": "Modo noche: no",
 			"won": "¡Victoria!", "lost": "Derrota", "again": "Otra vez", "menu": "Niveles", "to_menu": "Menú",
@@ -13,7 +13,6 @@ static func for_language(language: String) -> Dictionary:
 			"detail": "%d soldados en pie · %d bajas enemigas",
 			"modes": ["Recluta", "Soldado", "Capitán", "Leyenda"],
 			"mode_hints": ["+  −  ×2  ÷2", "%  y  sumas sencillas", "potencias, raíces y x", "dos pasos, sin fallar"],
-			"help": "Cómo se juega",
 			"help_sections": [
 				{"heading": "Elige puerta", "body": "Desliza el dedo para mover el pelotón y pasa por la puerta que deje más soldados. La que vas a coger se ilumina."},
 				{"heading": "Apunta", "body": "Ponte delante de cada oleada: solo aciertas a lo que tienes enfrente. Los enemigos aguantan varios disparos; un arma los tumba antes."},
@@ -34,9 +33,6 @@ static func for_language(language: String) -> Dictionary:
 			"endless_unlocked": "¡Modo Infinito desbloqueado!", "endless_already": "El modo Infinito ya está desbloqueado",
 			"wrong_gate": "¡Puerta equivocada! %s dejaba %d soldados y %s dejaba %d.",
 			"think": "¡Piensa! %d", "think_hint": "Elige puerta y suelta el dedo",
-			"settings": "Ajustes", "about": "Acerca de", "close": "Cerrar", "version": "Versión %s",
-			"sound_on": "Sonido: sí", "sound_off": "Sonido: no", "music_on": "Música: sí",
-			"music_off": "Música: no", "vibration_on": "Vibración: sí", "vibration_off": "Vibración: no",
 			"colour": "Color del pelotón", "colour_title": "Elige el color de tu pelotón",
 			"credits": [
 				{"what": "Personajes y escenario 3D", "who": "KayKit, de Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
@@ -49,7 +45,6 @@ static func for_language(language: String) -> Dictionary:
 				"licence": "CC0", "link": "kaylousberg.itch.io/kaykit-skeletons"},
 			"name_story": "¿Por qué Sumandos? Por los sumandos, los números que se suman, y por los comandos, el pelotón que los convierte en soldados.",
 			"about_note": "Sin anuncios, sin compras y sin datos que salgan del móvil.",
-			"privacy": "Política de privacidad",
 			"paused": "Pausa", "resume": "Seguir",
 			"boss_names": {"Skeleton_Warrior.glb": "Rompehuesos", "Skeleton_Mage.glb": "Brujacalavera",
 				"Skeleton_Golem.glb": "Gólem de Hueso", "Skeleton_Rogue.glb": "Sombra Tibia",
@@ -59,8 +54,8 @@ static func for_language(language: String) -> Dictionary:
 			"hint_aim": "Ponte delante de la oleada para dispararle",
 			"daily": "Nivel del día", "daily_new": "¡nuevo hoy!", "daily_done": "hoy %d/3 · %d días",
 			"daily_record": "Niveles del día ganados: %d",
-		}
-	return {
+		})
+	return LilloTexts.common(language).merged({
 		"title": "Summandos",
 		"night_on": "Night mode: on", "night_off": "Night mode: off",
 		"won": "Victory!", "lost": "Defeat", "again": "Again", "menu": "Levels", "to_menu": "Menu",
@@ -68,7 +63,6 @@ static func for_language(language: String) -> Dictionary:
 		"detail": "%d soldiers standing · %d enemies down",
 		"modes": ["Recruit", "Soldier", "Captain", "Legend"],
 		"mode_hints": ["+  −  ×2  ÷2", "%  and small sums", "powers, roots and x", "two steps, no mistakes"],
-		"help": "How to play",
 		"help_sections": [
 			{"heading": "Pick a gate", "body": "Slide your finger to move the squad and go through the gate that leaves more soldiers. The one you will take lights up."},
 			{"heading": "Aim", "body": "Stand in front of each wave: you only hit what is ahead of you. Enemies take several shots; a weapon brings them down sooner."},
@@ -89,9 +83,6 @@ static func for_language(language: String) -> Dictionary:
 		"endless_unlocked": "Endless mode unlocked!", "endless_already": "Endless mode is already unlocked",
 		"wrong_gate": "Wrong gate! %s left %d soldiers and %s left %d.",
 		"think": "Think! %d", "think_hint": "Pick a gate and lift your finger",
-		"settings": "Settings", "about": "About", "close": "Close", "version": "Version %s",
-		"sound_on": "Sound: on", "sound_off": "Sound: off", "music_on": "Music: on",
-		"music_off": "Music: off", "vibration_on": "Vibration: on", "vibration_off": "Vibration: off",
 		"colour": "Squad colour", "colour_title": "Pick your squad's colour",
 		"credits": [
 			{"what": "3D characters and scenery", "who": "KayKit by Kay Lousberg", "licence": "CC0", "link": "kaylousberg.com"},
@@ -104,7 +95,6 @@ static func for_language(language: String) -> Dictionary:
 			"licence": "CC0", "link": "kaylousberg.itch.io/kaykit-skeletons"},
 		"name_story": "Why Summandos? Summands, the numbers you add, and commandos, the squad that turns them into soldiers.",
 		"about_note": "No ads, no purchases, no data leaves the phone.",
-		"privacy": "Privacy policy",
 		"paused": "Paused", "resume": "Resume",
 		"boss_names": {"Skeleton_Warrior.glb": "Bonebreaker", "Skeleton_Mage.glb": "Hexskull",
 			"Skeleton_Golem.glb": "Bone Golem", "Skeleton_Rogue.glb": "Shinshadow",
@@ -114,4 +104,4 @@ static func for_language(language: String) -> Dictionary:
 		"hint_aim": "Stand in front of the wave to shoot it",
 		"daily": "Daily level", "daily_new": "new today!", "daily_done": "today %d/3 · %d days",
 		"daily_record": "Daily levels won: %d",
-	}
+	})

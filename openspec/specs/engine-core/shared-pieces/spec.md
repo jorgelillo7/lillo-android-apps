@@ -6,7 +6,7 @@ formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
 - **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
-  `test_colours`, `test_theme`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
+  `test_colours`, `test_theme`, `test_texts`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
 
@@ -55,6 +55,19 @@ glyphs, so a change of typeface stays inside the core.
 #### Scenario: typefaces
 - **WHEN** a game asks the theme for its title and body fonts **THEN** they are two different fonts, and the title face draws text
 - *Verifies:* `test_the_title_and_body_faces_are_two_different_fonts`
+
+### Requirement: Settings and About words are written once
+
+`LilloTexts` SHALL give every game the words of its Settings and About screens (Settings, About,
+Close, Version, the privacy link, How to play and the state of each switch) in Spanish and English,
+the same keys in both, English for any other language, as a copy the game can extend.
+
+#### Scenario: shared words
+- **WHEN** the shared words are asked in both languages **THEN** both carry the same keys and the same placeholders
+- **WHEN** Spanish is asked **THEN** Spanish comes back; any other language gets English
+- **WHEN** a switch is read **THEN** its on and off texts name its state, and the version takes a number
+- *Verifies:* `test_both_languages_carry_the_same_keys`, `test_spanish_is_asked_for_and_anything_else_gets_english`,
+  `test_a_switch_says_its_state`
 
 ### Requirement: The level map opens where the player left off
 
