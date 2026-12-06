@@ -371,3 +371,45 @@ func test_a_saved_run_holds_ids_never_names() -> void:
 func _pascal(name: String) -> bool:
 	var re := RegEx.create_from_string("^([A-Z][a-z]*)+$")
 	return re.search(name) != null
+
+
+func _saved_mid_shootout(playing: Variant) -> Dictionary:
+	var run := Cup.start("ruben", 7)
+	Cup.take(run, Cup.offer(run)[0])
+	if playing != null:
+		run.playing = playing
+	else:
+		run.erase("playing")
+	return run
+
+
+func test_a_shootout_cut_short_by_closing_the_app_costs_one_try_and_changes_only_that_shootout() -> void:
+	var run := _saved_mid_shootout(true)
+	var before := run.duplicate(true)
+	var p := Cup.restore_save(JSON.stringify({"seat": "ruben", "run": run, "cups": 0}), "{}")
+	assert_eq(p.run.tries, 1, "one try spent")
+	assert_false(p.run.playing)
+	assert_true(p.left_midway, "the home will say why")
+	assert_ne(Cup.shootout_seed(p.run), Cup.shootout_seed(before), "the retry is another shootout")
+	assert_eq(Cup.rival(p.run), Cup.rival(before), "the same rival")
+	assert_eq(Cup.offer(p.run), Cup.offer(before), "the same pack")
+	assert_eq(p.run.alive, before.alive)
+	assert_eq(hash([p.run.seed, p.run.round, "others"]), hash([before.seed, before.round, "others"]))
+
+
+func test_a_save_without_the_flag_reads_as_no_shootout_on() -> void:
+	for playing in [null, false]:
+		var run := _saved_mid_shootout(playing)
+		var p := Cup.restore_save(JSON.stringify({"seat": "ruben", "run": run, "cups": 0}), "{}")
+		assert_eq(p.run.tries, 0, "an old save loses nothing")
+		assert_false(p.run.playing)
+		assert_false(p.left_midway)
+
+
+func test_a_won_or_lost_shootout_clears_the_flag() -> void:
+	var run := _saved_mid_shootout(true)
+	Cup.lose(run)
+	assert_false(run.playing)
+	run.playing = true
+	Cup.win(run)
+	assert_false(run.playing)

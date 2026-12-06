@@ -335,3 +335,45 @@ func test_the_scoreboard_shows_names_in_capitals() -> void:
 		top.append(l.text)
 	assert_has(top, "%s  0" % rival.to_upper(), "the scoreboard")
 	assert_has(top, "RUBENTODOONADA  0")
+
+func test_a_tournament_shootout_is_flagged_while_on_and_leaving_clears_it() -> void:
+	game._cup_begin()
+	game._cup_match()
+	assert_true(game.p.run.playing, "saved as on when it starts")
+	game._ask_to_leave()
+	game._leave()
+	assert_false(game.p.run.playing)
+	assert_eq(game.p.run.tries, 1)
+
+
+func test_the_deciding_kick_settles_the_result_before_the_end_screen() -> void:
+	game._cup_begin()
+	game._cup_match()
+	for i in 5:
+		game.s.kicks.append({"side": 0, "result": "goal"})
+		game.s.kicks.append({"side": 1, "result": "miss"})
+	game.s.goals = [5, 0]
+	game._after_kick({"side": 1, "result": "miss", "why": ""})
+	assert_eq(game.p.run.round, 1, "won and saved at the kick")
+	assert_false(game.p.run.playing)
+	game._finish()
+	assert_eq(game.p.run.round, 1, "the end screen never counts it twice")
+	assert_eq(game.screen, "result")
+
+
+func test_a_try_spent_by_closing_the_app_is_explained_once() -> void:
+	game._cup_begin()
+	game.p.left_midway = true
+	game._home()
+	var says := func() -> bool:
+		for l in _shown().find_children("*", "Label", true, false):
+			if l.text == game.T.LEFT_MIDWAY:
+				return true
+		return false
+	assert_true(says.call(), "the home says why")
+	assert_false(game.p.left_midway, "and only once")
+	game._bracket()
+	assert_true(says.call(), "the bracket too, beside the try count")
+	game._cup_match()
+	game._leave()
+	assert_false(says.call(), "gone once a shootout has started")

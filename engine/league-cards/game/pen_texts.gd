@@ -22,6 +22,8 @@ const TRICKS_SHORT := {
 }
 
 ## The About card's credits (LilloAbout).
+const LEFT_MIDWAY := "La tanda que dejaste a medias cuenta como derrota: la repites con otra tanda."
+
 const CREDITS := [
 	{"what": "Futbolistas", "who": "Animated Characters de Kenney", "licence": "CC0", "link": "kenney.nl"},
 	{"what": "Animaciones", "who": "Universal Animation Library de Quaternius", "licence": "CC0", "link": "quaternius.com"},

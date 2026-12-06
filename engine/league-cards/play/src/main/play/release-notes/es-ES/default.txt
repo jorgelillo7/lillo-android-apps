@@ -1,4 +1,5 @@
 - Atrás vuelve a la pantalla anterior; en plena tanda pregunta antes de dejarla
+- Cerrar la app a media tanda cuenta como derrota: la repites con otra
 - Al girar el móvil, cada pantalla se recoloca
 - Sonido y Acerca de en el inicio
 - La muerte súbita sigue hasta que alguien gana: ya no hay empates

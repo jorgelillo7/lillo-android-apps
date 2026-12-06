@@ -39,14 +39,26 @@ The seat, the tournament under way and the cups won SHALL be kept between launch
 exactly, so the next pack is the one it would have been. The manager picked in the 2.x card game
 SHALL carry over when no seat is saved; nothing else from 2.x does, and an unreadable save SHALL
 start afresh. Winning the final SHALL add a cup and end the tournament; the next one SHALL start
-from the youth team and the legend. Giving up after a loss SHALL end the tournament.
+from the youth team and the legend. Giving up after a loss SHALL end the tournament. A tournament
+shootout SHALL be saved as on when it starts and settled at its deciding kick; one still on when the
+app closed SHALL count as a lost try on the next launch, changing only that shootout's seed, and the
+home and bracket SHALL say so once. A save without the flag SHALL read as no shootout on.
 
 #### Scenario: keeping the run
 - **WHEN** the game is relaunched mid-tournament **THEN** the run reads back and the next pack is the same
 - **WHEN** a 2.x player opens 3.0 for the first time **THEN** their manager is picked and nothing else carries over
 - **WHEN** the player wins the final **THEN** the cups go up by one and the next tournament starts from the youth team
 - **WHEN** the player gives up after a loss **THEN** the tournament ends and the home shows
+- **WHEN** the app is closed mid-shootout and opened again **THEN** one try is spent, the rival, pack and other matches stay, and only the retried shootout changes
+- **WHEN** an older save has no flag **THEN** nothing is spent
+- **WHEN** a shootout is won, lost or left **THEN** the flag is cleared; the deciding kick settles and saves the result before the end screen
+- **WHEN** a try was spent by closing the app **THEN** the home and the bracket say why, until the next shootout
 - *Verifies:* `test_a_saved_run_reads_back_with_the_same_pack`,
   `test_the_2x_manager_carries_over_and_nothing_else_does`,
   `test_winning_the_final_adds_a_cup_and_the_next_tournament_starts_from_scratch`,
-  `test_giving_up_ends_the_tournament`
+  `test_giving_up_ends_the_tournament`,
+  `test_a_shootout_cut_short_by_closing_the_app_costs_one_try_and_changes_only_that_shootout`,
+  `test_a_save_without_the_flag_reads_as_no_shootout_on`, `test_a_won_or_lost_shootout_clears_the_flag`,
+  `test_a_tournament_shootout_is_flagged_while_on_and_leaving_clears_it`,
+  `test_the_deciding_kick_settles_the_result_before_the_end_screen`,
+  `test_a_try_spent_by_closing_the_app_is_explained_once`

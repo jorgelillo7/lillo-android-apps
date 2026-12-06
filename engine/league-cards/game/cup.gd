@@ -40,6 +40,11 @@ static func restore_save(saved: String, old: String) -> Dictionary:
 		if previous is Dictionary and P.SEATS.has(previous.get("identity", "")):
 			p.seat = previous.identity
 	p.run = restore(p.run)
+	# A shootout still on when the app closed counts as lost: the retry is another shootout.
+	p.left_midway = p.get("left_midway", false) == true
+	if p.run != null and p.run.playing:
+		lose(p.run)
+		p.left_midway = true
 	p.cups = int(p.cups) if (p.cups is float or p.cups is int) else 0
 	return p
 
@@ -57,6 +62,7 @@ static func restore(run: Variant) -> Variant:
 		return null
 	for key in ["seed", "round", "tries"]:
 		run[key] = int(run.get(key, 0))
+	run.playing = run.get("playing", false) == true
 	for id in run.cards:
 		run.cards[id] = int(run.cards[id])
 	return run
@@ -78,7 +84,7 @@ static func start(seat: String, seed_: int) -> Dictionary:
 		field[i] = field[j]
 		field[j] = t
 	return {"seat": seat, "seed": seed_, "alive": field, "round": 0, "cards": team(seat),
-		"offer": [], "picked": false, "tries": 0, "done": false}
+		"offer": [], "picked": false, "tries": 0, "done": false, "playing": false}
 
 
 ## The cards a manager's side starts with: five youth shooters, the youth keeper, its legend.
@@ -177,6 +183,7 @@ static func win(run: Dictionary) -> bool:
 			next.append(run.seat)
 		else:
 			next.append(a if rng.randi_range(0, 1) == 0 else b)
+	run.playing = false
 	run.alive = next
 	run.round += 1
 	run.offer = []
@@ -188,6 +195,7 @@ static func win(run: Dictionary) -> bool:
 
 ## The player lost this round's match: it can be played again with the same team.
 static func lose(run: Dictionary) -> void:
+	run.playing = false
 	run.tries += 1
 
 

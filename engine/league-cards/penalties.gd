@@ -66,6 +66,10 @@ var _redrawing := false
 var _was_wide := false
 ## The "leave the shootout?" question while it is open; the game is paused under it.
 var _asking: Control
+## The settled end of the tournament shootout just decided, until its end screen shows.
+var _settled := {}
+## Why the last try was spent, shown on the home and bracket until the next shootout.
+var _notice := ""
 
 
 func _ready() -> void:
@@ -254,10 +258,22 @@ func _home() -> void:
 		buttons.add_child(_pair(["Nuevo torneo", _cup_begin], change))
 	else:
 		buttons.add_child(_pair(change))
+	_notice_label(buttons)
 	var status := _status()
 	if status != "":
 		buttons.add_child(UI.label(status, false, UI.TEXT_S, Color.WHITE))
 	buttons.add_child(_pair([_sound_text(), _toggle_sound], ["Acerca de", _about]))
+
+
+## Says once that a shootout left by closing the app counted as lost, on the home and the
+## bracket until the next shootout starts.
+func _notice_label(parent: Control) -> void:
+	if p.get("left_midway", false):
+		p.left_midway = false
+		_notice = T.LEFT_MIDWAY
+		_save()
+	if _notice != "":
+		parent.add_child(UI.label(_notice, false, UI.TEXT_S, Palette.GOLD))
 
 
 func _sound_text() -> String:
@@ -428,6 +444,7 @@ func _bracket() -> void:
 	column.add_child(UI.label(T.HABIT_TIP.get(rival, ""), false, UI.TEXT_S, Palette.REPORTER))
 	if not _wide():
 		_stat_chart(column, P.side_stats(run), Cup.rival_stats(run), run.seat, rival, {})
+	_notice_label(column)
 	if int(run.tries) > 0:
 		column.add_child(UI.label("Intento %d" % (int(run.tries) + 1), false, UI.TEXT_S, Palette.MUTED))
 	if not run.picked:
@@ -621,6 +638,10 @@ func _cup_match() -> void:
 	mode = CUP
 	var run: Dictionary = p.run
 	var side := Cup.rival_side(run)
+	_notice = ""
+	# Saved at once: a shootout cut short by closing the app counts as lost on the next launch.
+	run.playing = true
+	_save()
 	_start(Shootout.new(P.lineup(run), P.keeper(run), side[0], side[1], Cup.rival(run), Cup.shootout_seed(run)))
 
 
@@ -1069,6 +1090,8 @@ func _after_kick(kick: Dictionary) -> void:
 		line = T.pick(T.AFTER["they_scored" if result == "goal" else "you_saved"], s.kicks.size())
 	_say(line, Palette.REPORTER)
 	view.react(result == "goal")
+	if s.over() and mode == CUP:
+		_settle()
 	var game := s
 	await get_tree().create_timer(1.6, false).timeout
 	if s == game:
@@ -1080,12 +1103,29 @@ func _finish() -> void:
 	for c in _hand.get_children():
 		c.queue_free()
 	_help.text = ""
-	var end := {"score": "%s %d - %d %s" % [P.manager_name(_seat_of(0)), s.goals[0], s.goals[1], P.manager_name(_seat_of(1))]}
+	var end := _settle()
 	if mode == DUO:
-		end.kind = "duo"
-		end.winner = _seat_of(0 if s.winner() == 0 else 1)
-		end.line = T.duo_line(P.manager_name(_seat_of(1 if s.winner() == 0 else 0)), s.kicks.size())
-	elif s.winner() == 0:
+		end = {"score": _score_line(), "kind": "duo", "winner": _seat_of(0 if s.winner() == 0 else 1),
+			"line": T.duo_line(P.manager_name(_seat_of(1 if s.winner() == 0 else 0)), s.kicks.size())}
+	_settled = {}
+	if end.kind != "lost":
+		LilloFx.confetti(hud, CONFETTI)
+	s = null
+	_result(end)
+
+
+func _score_line() -> String:
+	return "%s %d - %d %s" % [P.manager_name(_seat_of(0)), s.goals[0], s.goals[1], P.manager_name(_seat_of(1))]
+
+
+## Settles a decided tournament shootout once, at its deciding kick: the run moves on or spends a
+## try and is saved, so closing the app before the end screen keeps the result. Returns the end
+## screen's contents; empty in two-player mode.
+func _settle() -> Dictionary:
+	if mode != CUP or not _settled.is_empty():
+		return _settled
+	var end := {"score": _score_line()}
+	if s.winner() == 0:
 		var run: Dictionary = p.run
 		if Cup.win(run):
 			p.cups = int(p.cups) + 1
@@ -1099,12 +1139,9 @@ func _finish() -> void:
 		Cup.lose(p.run)
 		end.kind = "lost"
 		end.line = T.pick(T.LOSE_LINES, s.kicks.size())
-	if mode == CUP:
-		_save()
-	if end.kind != "lost":
-		LilloFx.confetti(hud, CONFETTI)
-	s = null
-	_result(end)
+	_save()
+	_settled = end
+	return end
 
 
 ## The end of a shootout over its scoreboard: who won, the score, and what next.
@@ -1199,8 +1236,9 @@ func _keep_playing() -> void:
 	get_tree().paused = false
 
 
-## Abandons the shootout: in the tournament it counts as a lost try (the retry is a different
-## shootout, so leaving never previews the one to come); two players go home.
+## Abandons the shootout through the leave question: in the tournament it counts as a lost try,
+## as closing the app does (the retry is a different shootout, so leaving never previews it); two
+## players go home.
 func _leave() -> void:
 	_keep_playing()
 	var curtain := get_node_or_null("Curtain")
