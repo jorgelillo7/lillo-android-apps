@@ -39,6 +39,16 @@ LEGACY_ICON_RGB = (0x00, 0x69, 0x5C)
 IMPORT = re.compile(r"^import (\S+)$")
 
 
+def used_packages() -> set[str]:
+    """Every applicationId under apps/ and package of an engine game."""
+    found: set[str] = set()
+    for gradle in (ROOT / "apps").glob("*/app/build.gradle.kts"):
+        found.update(re.findall(r'applicationId\s*=\s*"([^"]+)"', gradle.read_text()))
+    for cfg in (ROOT / "engine").glob("*/export_presets.cfg"):
+        found.update(re.findall(r'package/unique_name="([^"]+)"', cfg.read_text()))
+    return found
+
+
 def check_inputs(folder: str, package: str, title: str) -> list[str]:
     """Every reason these arguments cannot make an app, before anything is written."""
     errors = []
@@ -50,8 +60,11 @@ def check_inputs(folder: str, package: str, title: str) -> list[str]:
         errors.append(f"title: 1 to {MAX_TITLE} characters (Google Play's limit), got {len(title)}")
     if any(c in title for c in FORBIDDEN_IN_TITLE) or title != title.strip():
         errors.append(f"title: no {FORBIDDEN_IN_TITLE} and no surrounding spaces")
-    if (ROOT / "apps" / folder).exists():
-        errors.append(f"apps/{folder}/ already exists")
+    for kind in ("apps", "engine"):
+        if (ROOT / kind / folder).exists():
+            errors.append(f"{kind}/{folder}/ already exists")
+    if package in used_packages():
+        errors.append(f"package {package} is already an app's or game's id")
     if (ROOT / "openspec" / "specs" / folder).exists():
         errors.append(f"openspec/specs/{folder}/ already exists")
     return errors
@@ -154,10 +167,12 @@ def write_app(files: dict[Path, str], folder: str) -> list[Path]:
     return written
 
 
-def register_gradle(folder: str, title: str) -> None:
-    """Add the app's three includes after the last app's, in settings.gradle.kts."""
+def plan_gradle(folder: str, title: str) -> tuple[Path, str] | None:
+    """settings.gradle.kts with the app's three includes after the last app's; None if already there."""
     path = ROOT / "settings.gradle.kts"
     text = path.read_text()
+    if f'include(":apps:{folder}:app")' in text:
+        return None
     last = list(re.finditer(r'^include\(":apps:[^"]+:baselineprofile"\)\n', text, re.M))
     if not last:
         sys.exit("settings.gradle.kts: no apps include to insert after")
@@ -167,18 +182,19 @@ def register_gradle(folder: str, title: str) -> None:
         f'include(":apps:{folder}:domain")\n'
         f'include(":apps:{folder}:baselineprofile")\n'
     )
-    path.write_text(text[: last[-1].end()] + block + text[last[-1].end() :])
+    return path, text[: last[-1].end()] + block + text[last[-1].end() :]
 
 
-def register_release(folder: str) -> None:
-    """Add the app to the Release workflow's `app` choices, in the shape check_registrations.py reads."""
+def plan_release(folder: str) -> tuple[Path, str] | None:
+    """release.yml with the app among the `app` choices, in the shape check_registrations.py reads."""
     path = ROOT / ".github" / "workflows" / "release.yml"
     text = path.read_text()
-    pattern = re.compile(r"(\n\s+app:\n(?:.*\n)*?\s+options:\s*\[)([^\]]*)(\])")
-    match = pattern.search(text)
+    match = re.search(r"(\n\s+app:\n(?:.*\n)*?\s+options:\s*\[)([^\]]*)(\])", text)
     if not match:
         sys.exit("release.yml: no `app` input with an options list")
-    path.write_text(text[: match.start(2)] + f"{match.group(2)}, {folder}" + text[match.end(2) :])
+    if folder in [o.strip() for o in match.group(2).split(",")]:
+        return None
+    return path, text[: match.start(2)] + f"{match.group(2)}, {folder}" + text[match.end(2) :]
 
 
 def still_missing(folder: str) -> list[str]:
@@ -212,21 +228,22 @@ def main() -> int:
         return 2
 
     files = rendered(placeholders(args.folder, args.package, args.title))
+    edits = [e for e in (plan_gradle(args.folder, args.title), plan_release(args.folder)) if e]
     written = write_app(files, args.folder)
-    register_gradle(args.folder, args.title)
-    register_release(args.folder)
+    for path, text in edits:
+        path.write_text(text)
     print(f"Wrote {len(written)} files under apps/{args.folder}/ and openspec/specs/{args.folder}/")
-    print("Added the three includes to settings.gradle.kts and the app to release.yml.")
+    print(f"Registered in {', '.join(path.name for path, _ in edits) or 'nothing (already registered)'}.")
     if args.ci:
         return 0
 
     print("\nStill missing:")
     for line in still_missing(args.folder):
         print(f"- {line}")
-    print("\nscripts/check_registrations.py:", flush=True)
-    check = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_registrations.py")], cwd=ROOT)
+    print("\nRegistrations still to write by hand (scripts/check_registrations.py):", flush=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "check_registrations.py")], cwd=ROOT)
     print("\nThen: python3 scripts/check_specs.py once the new files are tracked (git add).")
-    return check.returncode
+    return 0
 
 
 if __name__ == "__main__":

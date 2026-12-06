@@ -1,8 +1,10 @@
 # The new-app generator (scripts/new_app.py) still produces an app that builds and passes its tests.
 # It generates a throwaway app in the runner and runs what the first commit of a real app has to
-# pass: domain and app unit tests, lint, formatting and the R8 release build. It runs when the
-# generator, its templates or anything the generated app builds on (core, build-logic, the version
-# catalogue, settings) changes, and on master, which saves the build cache.
+# pass: its spec check, formatting, domain and app unit tests, lint, the baseline profile module's
+# compile, the Play listing check and the R8 release build. It runs when the generator, its
+# templates or anything the generated app builds on (core, build-logic, the version catalogue,
+# settings, root build and formatting files, the Release workflow the generator edits) changes,
+# and on master, which saves the build cache.
 name: New app
 
 on:
@@ -12,8 +14,13 @@ on:
       - build-logic/**
       - gradle/**
       - settings.gradle.kts
+      - build.gradle.kts
+      - .editorconfig
+      - gradle.properties
+      - .github/workflows/release.yml
       - scripts/new_app.py
       - scripts/templates/**
+      - scripts/check_specs.py
       - .github/workflows/new-app.yml
   push:
     branches: [master]
@@ -22,8 +29,13 @@ on:
       - build-logic/**
       - gradle/**
       - settings.gradle.kts
+      - build.gradle.kts
+      - .editorconfig
+      - gradle.properties
+      - .github/workflows/release.yml
       - scripts/new_app.py
       - scripts/templates/**
+      - scripts/check_specs.py
       - .github/workflows/new-app.yml
   workflow_dispatch:
 
@@ -48,11 +60,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       # --ci: no registrations check; the app is not committed, only built.
       - run: python3 scripts/new_app.py generated-app --package com.jorgelillo.generatedapp --title "Generated App" --ci
+      # check_specs.py reads tracked files only: intent-to-add makes the generated ones count.
+      - run: |
+          git add -N apps/generated-app openspec/specs/generated-app
+          python3 scripts/check_specs.py
       - run: >
           ./gradlew spotlessCheck
           :apps:generated-app:domain:test
           :apps:generated-app:app:testDebugUnitTest
           :apps:generated-app:app:lintDebug
+          :apps:generated-app:baselineprofile:compileBenchmarkReleaseKotlin
+          :apps:generated-app:app:generateReleasePlayResources
           :apps:generated-app:app:assembleRelease
           -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - name: Upload reports

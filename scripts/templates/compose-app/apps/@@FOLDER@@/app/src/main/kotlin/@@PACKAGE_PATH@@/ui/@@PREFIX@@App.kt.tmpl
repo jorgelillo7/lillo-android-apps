@@ -22,7 +22,8 @@ internal data object Home
 
 @Composable
 internal fun @@PREFIX@@App(app: @@PREFIX@@Application) {
-    val viewModel: @@PREFIX@@ViewModel = viewModel(factory = @@PREFIX@@ViewModel.factory(app.repository))
+    val factory = @@PREFIX@@ViewModel.factory(app.repository)
+    val viewModel: @@PREFIX@@ViewModel = viewModel(factory = factory)
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state ?: return // first disk read in progress (a few ms)
     val nav = rememberNavController()
