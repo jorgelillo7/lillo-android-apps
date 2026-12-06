@@ -40,13 +40,15 @@ who already has a time on any hole SHALL never be dropped into it.
 
 Pass and play SHALL take 2 to 4 players (a fifth is left out); each plays the current hole in
 turn, then the first player starts the next hole. The scorecard SHALL sum times, or strokes in
-Stroll, and rank the least first, ties in turn order.
+Stroll, and rank the least first, ties in turn order. On a twist day, today's holes are played plain in pass
+and play, and its card SHALL say so.
 
 #### Scenario: turns and the scorecard
 - **WHEN** three players play two holes **THEN** turns go round each hole and the standings sort by total time
 - **WHEN** five names are given in Stroll **THEN** four play and the fewest strokes rank first
+- **WHEN** pass and play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
 - *Verifies:* `test_each_player_takes_the_hole_in_turn_then_the_next_hole`,
-  `test_stroll_counts_strokes_and_a_party_has_at_most_four`
+  `test_stroll_counts_strokes_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`
 
 ### Requirement: Colours carry no rule alone
 

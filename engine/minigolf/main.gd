@@ -341,6 +341,8 @@ func _show_map(c: int) -> void:
 func _show_party() -> void:
 	_stop()
 	_backdrop()
+	_roll_day()
+	ui.today_twist = twist
 	var names: Array = LilloSettings.read("party_names", [])
 	ui.show_party_setup(names)
 
@@ -679,7 +681,9 @@ func _demo_round_result() -> void:
 		var h := MinigolfCourses.by_id(id)
 		var run := MinigolfDemo.play(h, h.solution, 50)
 		round_results.append({"hole": id, "ticks": run.ticks, "strokes": run.strokes, "ghost": run.ghost})
-	world.build(MinigolfCourses.by_id(round_results[2].hole))
+	playing_twist = twist
+	_world_look(twist == MinigolfTwist.NIGHT)
+	world.build(MinigolfTwist.hole(round_results[2].hole, twist), _world_rules())
 	camera.frame(world.hole)
 	ui.show_round_result(MinigolfShareCode.total({"holes": round_results}), round_results, true, twist)
 
@@ -839,7 +843,11 @@ func _reveal_unlocks(before: Dictionary, back: String) -> void:
 		return
 	ui.locker_news = true
 	_reveal_back = back
-	ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+	# After a beat, so the result's time is seen before the card covers it.
+	var run := run_id
+	get_tree().create_timer(1.6).timeout.connect(func() -> void:
+		if run == run_id and ui.current == back:
+			ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back))
 
 
 ## The ball and trail change at once; a new flag stands in the next cup built.

@@ -670,7 +670,12 @@ func show_round_intro(hole_ids: Array, twist: int) -> void:
 ## The twist's tag: its icon and `text` (its name by default) in gold on ink.
 func _twist_tag(twist: int, size: int, text := "") -> Control:
 	var tag := PanelContainer.new()
-	tag.add_theme_stylebox_override("panel", LilloTheme.box(colours.ink, colours.ink, false, 18))
+	# Flat, with no button's lip or shadow: a tag is read, never tapped.
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = colours.ink
+	flat.set_corner_radius_all(18)
+	flat.set_content_margin_all(10)
+	tag.add_theme_stylebox_override("panel", flat)
 	tag.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var line := HBoxContainer.new()
@@ -1060,6 +1065,8 @@ func show_party_setup(names: Array) -> void:
 				chosen.append(MinigolfShareCode.clean_name(text if text != "" else texts.player % (i + 1)))
 		party_started.emit(chosen, use_today)
 	column.add_child(_centre_row(_button(texts.round_today, start.bind(true), colours.accent)))
+	if today_twist != MinigolfTwist.NONE:
+		column.add_child(_label(texts.party_plain % twist_name(today_twist).to_lower(), CARD_SMALLEST, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.course_round % MinigolfCourses.course_name(0, texts.language), start.bind(false))))
 	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("party", _centre(panel))

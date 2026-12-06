@@ -108,6 +108,7 @@ func _sizes(ui: MinigolfUi, name: String) -> Array:
 
 func test_no_card_of_the_game_has_text_under_24_px() -> void:
 	var ui := _ui()
+	ui.today_twist = MinigolfTwist.ICY
 	ui.stars_of = func(_c: int, _n: int) -> int: return 2
 	ui.open_of = func(_c: int, _n: int) -> bool: return true
 	ui.course_open_of = func(_c: int) -> bool: return true
@@ -140,3 +141,15 @@ func test_no_card_of_the_game_has_text_under_24_px() -> void:
 		await wait_process_frames(1)
 		for size_text in _sizes(ui, name):
 			assert_gte(size_text[0], MinigolfUi.CARD_SMALLEST, "%s: \"%s\"" % [name, size_text[1]])
+
+
+func test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day() -> void:
+	var ui := _ui()
+	ui.show_party_setup([])
+	await wait_process_frames(1)
+	var note: String = _texts.party_plain % ui.twist_name(MinigolfTwist.ICY).to_lower()
+	assert_does_not_have(_words(ui, "party"), note, "a plain day needs no note")
+	ui.today_twist = MinigolfTwist.ICY
+	ui.show_party_setup([])
+	await wait_process_frames(1)
+	assert_has(_words(ui, "party"), note)
