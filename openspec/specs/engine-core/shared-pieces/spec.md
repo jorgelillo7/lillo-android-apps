@@ -1,11 +1,11 @@
 # Capability: shared-pieces
 
 What the shared Godot addon guarantees to every engine game beyond the maths: saved
-settings, sound switches, the level map, colour checks for colour blindness, crowd
+settings, the back button, sound switches, the level map, colour checks for colour blindness, crowd
 formations and the About card.
 
 - **Source:** `engine/core/addons/lillo_core/` (`save/`, `ui/`, `crowd/`)
-- **Verified by:** `engine/core/tests/` (`test_settings`, `test_audio`, `test_level_map`,
+- **Verified by:** `engine/core/tests/` (`test_settings`, `test_back`, `test_audio`, `test_level_map`,
   `test_colours`, `test_formation`, `test_about`, `test_unlock_row`, `test_ribbon_trail`)
 
 ---
@@ -27,6 +27,19 @@ same effect SHALL not repeat inside its minimum gap.
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`
+
+### Requirement: Back steps back one screen, then leaves
+
+`LilloBack` SHALL run the first step of its ladder whose condition holds on a back request, and
+quit (or run the game's own `on_first_screen`) when none does; any other notification SHALL be
+left alone.
+
+#### Scenario: back ladder
+- **WHEN** back is pressed while paused, and then on the map **THEN** the first resumes, the second goes to the menu
+- **WHEN** back is pressed where no step applies **THEN** the game leaves
+- **WHEN** another notification arrives **THEN** nothing runs
+- *Verifies:* `test_back_runs_the_first_step_that_applies`, `test_back_on_the_first_screen_leaves_the_game`,
+  `test_other_notifications_are_ignored`
 
 ### Requirement: The level map opens where the player left off
 
@@ -101,15 +114,18 @@ its letters, so no dark ghost of the number stays behind.
 - *Verifies:* `test_an_outlined_material_draws_its_rim_as_a_next_pass`, `test_a_burst_flashes_sprays_stars_and_frees_itself`,
   `test_a_rising_text_draws_over_bursts_and_fades_whole`
 
-### Requirement: The About card links the privacy policy
+### Requirement: The About card links the privacy policy; About and How to play read at 24 px
 
 An About card given a privacy policy SHALL show a link named for it (opening its address in
-the browser) after the credits' links; without one it SHALL show only the credits' links.
+the browser) after the credits' links; without one it SHALL show only the credits' links. No text
+on the About card or on How to play's card (`LilloInfoCard`) SHALL be under 24 px.
 
 #### Scenario: privacy link
 - **WHEN** a card is made with ["Privacy policy", an address] **THEN** its links read the credit's address, then "Privacy policy"
 - **WHEN** a card is made without one **THEN** its only link is the credit's address
-- *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`
+- **WHEN** an About card and a How to play card are drawn **THEN** no text on either is under 24 px
+- *Verifies:* `test_the_privacy_policy_link_shows_its_name`, `test_without_a_privacy_policy_only_the_credits_link`,
+  `test_no_text_on_the_about_or_help_card_is_under_24_px`
 
 ### Requirement: Glossy skins and a stat chart in any colour
 

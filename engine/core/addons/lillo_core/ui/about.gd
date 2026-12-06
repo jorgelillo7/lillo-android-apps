@@ -33,10 +33,10 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	var heading := LilloTheme.title(title, 56)
 	heading.add_theme_color_override("font_color", accent)
 	box.add_child(heading)
-	box.add_child(_text(version, reading, 22, Color(1, 1, 1, 0.7)))
+	box.add_child(_text(version, reading, 24, Color(1, 1, 1, 0.7)))
 	if story != "":
 		box.add_child(_gap(6))
-		box.add_child(_text(story, reading, 22, Color.WHITE))
+		box.add_child(_text(story, reading, 24, Color.WHITE))
 	box.add_child(grid)
 	for credit in credits:
 		var block := VBoxContainer.new()
@@ -44,16 +44,16 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 		block.add_theme_constant_override("separation", 2)
 		grid.add_child(block)
 		block.add_child(_gap(10))
-		var what := LilloTheme.title(String(credit.what).to_upper(), 22)
+		var what := LilloTheme.title(String(credit.what).to_upper(), 24)
 		what.add_theme_color_override("font_color", accent)
 		block.add_child(what)
 		block.add_child(_text(credit.who, reading, 24, Color.WHITE))
-		block.add_child(_text(credit.licence, reading, 20, Color(1, 1, 1, 0.8)))
+		block.add_child(_text(credit.licence, reading, 24, Color(1, 1, 1, 0.8)))
 		if credit.has("link"):
 			block.add_child(_link(String(credit.link), reading, accent))
 	if note != "":
 		box.add_child(_gap(16))
-		box.add_child(_text(note, reading, 22, Color(1, 1, 1, 0.85)))
+		box.add_child(_text(note, reading, 24, Color(1, 1, 1, 0.85)))
 	if privacy.size() == 2:
 		box.add_child(_gap(4))
 		box.add_child(_link(String(privacy[1]), reading, accent, String(privacy[0])))
@@ -97,7 +97,7 @@ static func _link(address: String, font: Font, accent: Color, text := "") -> Con
 	link.underline = LinkButton.UNDERLINE_MODE_ALWAYS
 	link.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	link.add_theme_font_override("font", font)
-	link.add_theme_font_size_override("font_size", 21)
+	link.add_theme_font_size_override("font_size", 24)
 	link.add_theme_color_override("font_color", accent)
 	link.add_theme_color_override("font_hover_color", accent.lightened(0.3))
 	link.add_theme_color_override("font_pressed_color", accent.lightened(0.5))

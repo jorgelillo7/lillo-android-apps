@@ -34,7 +34,7 @@ func _init(title: String, sections: Array, close_text: String, outline: Color, a
 	for section in sections:
 		var name := LilloTheme.title(String(section.heading).to_upper(), 24)
 		name.add_theme_color_override("font_color", accent)
-		var text := LilloAbout._text(section.body, reading, 22, Color.WHITE)
+		var text := LilloAbout._text(section.body, reading, 24, Color.WHITE)
 		if section.get("icon") is Texture2D:
 			name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
