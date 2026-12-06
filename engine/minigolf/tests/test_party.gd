@@ -28,3 +28,16 @@ func test_stroll_counts_strokes_and_a_party_has_at_most_four() -> void:
 	party.record(100, 2)
 	party.record(100, 2)
 	assert_eq(party.standings()[0], 0, "fewest strokes wins in Stroll")
+
+
+func test_equal_totals_rank_in_turn_order() -> void:
+	var party := MinigolfParty.new(["Ana", "Bea", "Carlos"], ["meadow-1"])
+	party.record(300, 2)
+	party.record(200, 1)
+	party.record(300, 4)
+	assert_eq(party.standings(), [1, 0, 2], "Ana and Carlos tie on 300: Ana, who went first, ranks ahead")
+	var stroll := MinigolfParty.new(["Ana", "Bea", "Carlos"], ["meadow-1"], true)
+	stroll.record(900, 3)
+	stroll.record(100, 3)
+	stroll.record(100, 3)
+	assert_eq(stroll.standings(), [0, 1, 2], "three equal stroke counts keep the turn order")

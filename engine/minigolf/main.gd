@@ -72,7 +72,6 @@ var playing_twist := MinigolfTwist.NONE
 ## at its end, or on the menu when it was left unfinished.
 var _round_stats := {}
 ## The screen an unlock card goes back to.
-var _reveal_back := "menu"
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
 ## Links opened while a hole was being played, acted on once the player leaves play.
@@ -228,7 +227,6 @@ func _start_from(args: PackedStringArray) -> void:
 		# The card a new trail gets, over the menu (the menu then wears the gear's dot).
 		LilloSettings.write("locker_news", true)
 		_show_menu()
-		_reveal_back = "menu"
 		ui.show_unlocked("trail", 3, int(MinigolfProgress.profile().colour), "menu")
 	elif args.has("--courses"):
 		_show_courses(false)
@@ -847,20 +845,19 @@ func _show_locker() -> void:
 	ui.show_locker(me, MinigolfProgress.stats())
 
 
-## After a result: the first thing the results since `before` (a stats()) unlocked, on its own
+## After a result: everything the results since `before` (a stats()) unlocked, each on its own
 ## card over screen `back`.
 func _reveal_unlocks(before: Dictionary, back: String) -> void:
 	_show_unlock(MinigolfProgress.unlocks_since(before), back, 1.6)
 
 
-## The first of `found` ([[kind, index]]) on its card over screen `back`, after `beat` seconds (so
+## `found` ([[kind, index]]) on cards over screen `back`, after `beat` seconds (so
 ## a result's time is seen first) unless the player has moved on by then.
 func _show_unlock(found: Array, back: String, beat: float) -> void:
 	if found.is_empty():
 		return
 	ui.locker_news = true
-	_reveal_back = back
-	var show := func() -> void: ui.show_unlocked(found[0][0], found[0][1], int(MinigolfProgress.profile().colour), back)
+	var show := func() -> void: ui.show_unlocks(found, int(MinigolfProgress.profile().colour), back)
 	if beat <= 0.0:
 		show.call()
 		return
@@ -874,7 +871,7 @@ func _show_unlock(found: Array, back: String, beat: float) -> void:
 func _wear_unlocked(kind: String, index: int) -> void:
 	MinigolfProgress.wear(kind, index)
 	_wear()
-	ui.show_screen(_reveal_back)
+	ui.next_unlock()
 
 
 func _save_locker(pattern: int, trail: int, flag: int) -> void:

@@ -324,3 +324,15 @@ func test_full_power_shots_from_every_tee_still_decode() -> void:
 					"holes": [{"hole": hole.id, "ticks": maxi(sim.clock(), 1), "strokes": 1, "ghost": ghost}]})
 				assert_false(MinigolfShareCode.read(code).is_empty(), "%s on %s at %d°" % [hole.id, MinigolfTwist.NAMES[twist], a * 45])
 
+
+
+func test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample() -> void:
+	var ghost := MinigolfGhost.new()
+	for i in MinigolfGhost.MAX_SAMPLES + 50:
+		ghost.record(Vector3(i * 0.01, 0.12, 0.0))
+	assert_eq(ghost.points.size(), MinigolfGhost.MAX_SAMPLES, "samples past two minutes are dropped")
+	var last := ghost.points[MinigolfGhost.MAX_SAMPLES - 1]
+	assert_eq(ghost.at(MinigolfGhost.MAX_SAMPLES * MinigolfGhost.EVERY * 3.0), last, "it rests where it was")
+	assert_true(ghost.finished(MinigolfGhost.MAX_SAMPLES * MinigolfGhost.EVERY))
+	var back: MinigolfGhost = MinigolfGhost.decode(ghost.encode()).ghost
+	assert_eq(back.points.size(), MinigolfGhost.MAX_SAMPLES, "a full ghost still reads back")
