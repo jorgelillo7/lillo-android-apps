@@ -210,7 +210,8 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                 onModesInfo = { showModes = true },
                 onChoosePacks = { nav.navigate(PickPacks) },
                 onStart = { if (vm.startGame()) nav.navigate(Reveal) },
-                onBack = { nav.popBackStack() }
+                onBack = { nav.popBackStack() },
+                roundsPlayed = state.roundsPlayed
             )
         }
         composable<Reveal> {

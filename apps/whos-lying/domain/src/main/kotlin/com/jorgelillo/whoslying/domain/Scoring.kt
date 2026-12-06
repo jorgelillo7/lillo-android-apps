@@ -60,6 +60,12 @@ object Match {
         else -> ROUND_OPTIONS.firstOrNull { it > played } ?: 0
     }
 
+    /** A match with at least one round played and not yet over. */
+    fun inProgress(played: Int, rounds: Int): Boolean = played > 0 && !isOver(played, rounds)
+
+    /** Whether [option] can be picked as the length of the match [current] after [played] rounds: [keepGoing] leaves it as asked. */
+    fun canPick(option: Int, current: Int, played: Int): Boolean = keepGoing(option, current, played) == option
+
     /** Players tied at the top, or nobody if no one scored. */
     fun leaders(scores: Map<String, Int>): List<String> {
         val best = scores.values.maxOrNull()?.takeIf { it > 0 } ?: return emptyList()
