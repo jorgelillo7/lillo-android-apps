@@ -4,10 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -47,9 +45,8 @@ class WheelRotationTest {
 
     @Test
     fun aSpinSurvivesTheActivityBeingRecreated() {
-        val eatOut = compose.activity.getString(R.string.preset_eat_out)
-        compose.waitUntilExactlyOneExists(hasText(eatOut), TIMEOUT)
-        compose.onNodeWithText(eatOut).performClick()
+        compose.waitUntilExactlyOneExists(hasTestTag("wheel_preset-eat-out"), TIMEOUT)
+        compose.onNodeWithTag("wheel_preset-eat-out").performClick()
         compose.waitUntilExactlyOneExists(hasTestTag("spin"), TIMEOUT)
 
         // Turned mid-spin: the spin lands where it was going and its result is the option under the pointer.

@@ -1,0 +1,175 @@
+package com.jorgelillo.decisionwheel.ui
+
+import android.app.Application
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.decisionwheel.domain.AppState
+import com.jorgelillo.decisionwheel.domain.Decision
+import com.jorgelillo.decisionwheel.domain.Wheel
+import com.jorgelillo.decisionwheel.ui.theme.WheelLight
+import com.jorgelillo.decisionwheel.ui.wheel.WheelDegrees
+import com.jorgelillo.decisionwheel.ui.wheel.WheelScreen
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** The result card always names the slice under the pointer: whatever moves the slices takes it away. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7, application = Application::class)
+class WheelResultTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val food = Wheel("food", "Food", listOf("Pizza", "Sushi", "Tacos", "Burger"))
+    private var state by mutableStateOf(AppState(wheels = listOf(food)))
+    private var onWheel by mutableStateOf(true)
+    private var ticks = 0
+
+    /** The wheel screen; leaving it keeps its saved state, as navigation does on the way to Edit. */
+    private fun show() = compose.setContent {
+        val saved = rememberSaveableStateHolder()
+        LilloTheme(WheelLight) {
+            if (onWheel) {
+                saved.SaveableStateProvider("food") {
+                    WheelScreen(
+                        wheel = state.wheel("food")!!,
+                        state = state,
+                        onBack = {},
+                        onEdit = {},
+                        onAccept = {},
+                        onClearHistory = { state = state.copy(history = emptyList()) },
+                        onTick = { ticks++ },
+                        onToggleFavorite = {}
+                    )
+                }
+            } else {
+                Text("Editing")
+            }
+        }
+    }
+
+    private fun spinToAResult(): String {
+        compose.onNodeWithTag("spin").performClick()
+        compose.waitUntilExactlyOneExists(hasTestTag("accept"), TIMEOUT)
+        return compose.onNodeWithTag("result").fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+    }
+
+    private fun wheelDegrees(): Float =
+        compose.onNode(SemanticsMatcher.keyIsDefined(WheelDegrees)).fetchSemanticsNode().config[WheelDegrees]
+
+    private fun noResult() = compose.onNodeWithTag("accept").assertDoesNotExist()
+
+    @Test
+    fun aSlowDragTurnsTheWheelWithoutTickingAndTakesTheResultAway() {
+        show()
+        spinToAResult()
+        val before = wheelDegrees()
+        val ticksBefore = ticks
+
+        // A quarter turn clockwise in three seconds: well under a fling, so no new spin starts.
+        compose.onNode(SemanticsMatcher.keyIsDefined(WheelDegrees)).performTouchInput {
+            val radius = width * 0.3f
+            fun at(degrees: Double) = Offset(
+                center.x + radius * cos(Math.toRadians(degrees)).toFloat(),
+                center.y + radius * sin(Math.toRadians(degrees)).toFloat()
+            )
+            down(at(-90.0))
+            for (step in 1..60) {
+                advanceEventTime(50)
+                moveTo(at(-90.0 + step * 1.5))
+            }
+            up()
+        }
+        compose.waitForIdle()
+
+        assertNotEquals(before, wheelDegrees())
+        assertEquals(ticksBefore, ticks)
+        noResult()
+        compose.onNodeWithTag("spin").assertIsEnabled()
+    }
+
+    @Test
+    fun clearingTheVetoesTakesTheResultAway() {
+        show()
+        compose.onNodeWithText("Burger").performClick()
+        spinToAResult()
+        compose.onNodeWithTag("veto_reset").performClick()
+        noResult()
+    }
+
+    @Test
+    fun aResultSurvivesATripAwayUnlessTheOptionsChanged() {
+        show()
+        compose.onNodeWithText("Burger").performClick()
+        val winner = spinToAResult()
+
+        onWheel = false
+        compose.waitForIdle()
+        onWheel = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("accept").assertExists()
+
+        // Edited while away: the winner and the vetoed option are gone from the wheel.
+        onWheel = false
+        compose.waitForIdle()
+        state = state.copy(wheels = listOf(food.copy(options = food.options - winner - "Burger")))
+        onWheel = true
+        compose.waitForIdle()
+        noResult()
+        compose.onNodeWithTag("veto_reset").assertDoesNotExist()
+    }
+
+    @Test
+    fun clearingTheHistoryTakesTheResultAwayAndWaitsForTheSpin() {
+        val yesterday = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+        state = state.copy(history = listOf(Decision("food", "Pizza", yesterday)))
+        show()
+
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("spin").performClick()
+        compose.mainClock.advanceTimeBy(400)
+        compose.onNodeWithTag("history").assertIsNotEnabled()
+        compose.mainClock.autoAdvance = true
+        compose.waitUntilExactlyOneExists(hasTestTag("accept"), TIMEOUT)
+
+        compose.onNodeWithTag("history").performClick()
+        compose.onNodeWithTag("history_clear").performClick()
+        compose.waitForIdle()
+        noResult()
+    }
+
+    @Test
+    fun aWheelWithOneOptionLeftCannotSpin() {
+        show()
+        listOf("Pizza", "Sushi", "Tacos").forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithTag("spin").assertIsNotEnabled()
+    }
+
+    private companion object {
+        const val TIMEOUT = 10_000L
+    }
+}

@@ -23,7 +23,7 @@ class ModelAndSynthTest {
         var state = AppState()
         repeat(AppState.MAX_HISTORY + 10) { state = state.withDecision(Decision("w", "o$it", it.toLong())) }
         assertEquals(AppState.MAX_HISTORY, state.history.size)
-        assertEquals("o${AppState.MAX_HISTORY + 9}", state.historyOf("w").first().option)
+        assertEquals("o${AppState.MAX_HISTORY + 9}", state.history.first().option)
     }
 
     @Test

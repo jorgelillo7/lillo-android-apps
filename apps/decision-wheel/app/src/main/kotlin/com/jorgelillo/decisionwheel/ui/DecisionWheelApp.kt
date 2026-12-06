@@ -22,7 +22,9 @@ import com.jorgelillo.decisionwheel.ui.about.AboutSheet
 import com.jorgelillo.decisionwheel.ui.edit.EditScreen
 import com.jorgelillo.decisionwheel.ui.home.HomeScreen
 import com.jorgelillo.decisionwheel.ui.wheel.WheelScreen
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 // Destinations, as type-safe routes (Navigation Compose + kotlinx.serialization). Internal, not
@@ -83,6 +85,8 @@ internal fun DecisionWheelApp(app: DecisionWheelApplication, openWheelId: String
                 return@composable
             }
             LaunchedEffect(wheel.id) { Shortcuts.reportUsed(context, wheel.id) }
+            // The tick is written to disk and loaded by SoundPool before the first spin, not during it.
+            LaunchedEffect(Unit) { withContext(Dispatchers.IO) { app.tickPlayer } }
             WheelScreen(
                 wheel = wheel,
                 state = current,

@@ -1,10 +1,17 @@
 package com.jorgelillo.decisionwheel.ui
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
@@ -15,6 +22,7 @@ import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.home.HomeScreen
 import com.jorgelillo.decisionwheel.ui.theme.WheelDark
 import com.jorgelillo.decisionwheel.ui.theme.WheelLight
+import com.jorgelillo.decisionwheel.ui.wheel.ResultCard
 import com.jorgelillo.decisionwheel.ui.wheel.WheelScreen
 import org.junit.Rule
 import org.junit.Test
@@ -119,6 +127,26 @@ class WheelScreensScreenshotTest {
         compose.setContent { LilloTheme(WheelLight) { HomeScreen(state, {}, {}, {}, {}, {}, {}, {}) } }
         compose.onNodeWithTag("hero_top").assertTextContains("Pizza (2)", substring = true)
     }
+
+    /** The result card on its own: every wheel capture above is taken before a spin. */
+    private fun result(name: String, dark: Boolean = true) = shot(name, dark) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.padding(20.dp)) { ResultCard(winner = "Pizza", onAccept = {}, onAgain = {}) }
+        }
+    }
+
+    @Test fun resultCard() = result("result_card")
+
+    @Test fun resultCardLight() = result("result_card", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun resultCardLandscape() = result("result_card_landscape")
+
+    // The longer Spanish labels at the largest text: both buttons still read whole.
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun resultCardSpanishLargestFont() = result("result_card_es_large_font", dark = false)
 
     @Test fun wheelPortrait() = wheel("wheel")
 

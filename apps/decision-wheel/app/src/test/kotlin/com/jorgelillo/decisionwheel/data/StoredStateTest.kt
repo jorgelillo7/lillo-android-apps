@@ -53,4 +53,12 @@ class StoredStateTest {
         assertEquals(false, state.avoidRepeats)
         assertEquals(false, state.soundOn)
     }
+
+    @Test
+    fun stateSavedByVersion1StillLoads() {
+        // 1.0 saved wheels without the favorite field.
+        val v1 = """{"wheels":[{"id":"a","name":"A","options":["1","2"]}],"history":[]}"""
+        val state = JsonStore.decodeStored(AppState.serializer(), v1)
+        assertEquals(false, state.wheels.single().favorite)
+    }
 }

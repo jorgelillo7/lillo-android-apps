@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Installs the release APK on the running emulator and checks the core flow: open a wheel, spin,
 # accept the result, history, create a wheel. Run it before every Play upload (R8 only affects
-# release builds). Taps go by test tag (testTagsAsResourceId), except the wheel card, which has no
-# tag and is opened by its English name: smoke_lib.sh runs the app in en-US.
+# release builds). Taps go by test tag (testTagsAsResourceId).
 #
 # Usage: apps/decision-wheel/tools/smoke_test.sh
 set -euo pipefail
@@ -11,7 +10,7 @@ smoke_start decision-wheel com.jorgelillo.decisionwheel
 
 shot home
 tap favorite_preset-dinner 2; shot favorite
-tap "Where should we eat?" 5; shot wheel
+tap wheel_preset-eat-out 5; shot wheel
 tap spin 1; shot spinning
 sleep 7; shot result
 tap accept 3
