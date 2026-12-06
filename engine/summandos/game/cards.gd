@@ -26,11 +26,11 @@ static func endless_result(texts: Dictionary, cleared: int, beat: bool, best: in
 	return texts.endless_over % [cleared, best]
 
 
-## The endless level "Again" starts, by the run's state: the same level from the pause card
-## (RUNNING: the run goes on), level 1 from a lost level's card (a new run). A won level's card has
-## no Again (result_has_again); asked anyway, it plays the same level.
-static func endless_again(state: SummandosRun.State, number: int) -> int:
-	return 1 if state == SummandosRun.State.LOST else number
+## Whether the pause card offers Again: not in an endless run, where an endless level is the same
+## every time and its gates never lose at once, so Again would undo a bad gate for free; Resume and
+## Menu remain.
+static func pause_has_again(endless: bool) -> bool:
+	return not endless
 
 
 ## Whether the result card offers Again: not after a won endless level, where Next level carries

@@ -1,5 +1,5 @@
 Arreglos ✨
-- "Otra vez" en la pausa del modo Infinito repite el mismo nivel; al ganar un nivel Infinito, Siguiente nivel y Menú
+- Infinito: al ganar un nivel, Siguiente nivel y Menú; en la pausa, Seguir y Menú
 - Tras un nivel Infinito o del día, el botón de la tarjeta dice Menú
 - El menú muestra el siguiente jefe correcto
 - Cómo se juega: el nivel del día tiene su dibujo, e Infinito explica cómo sube la dificultad

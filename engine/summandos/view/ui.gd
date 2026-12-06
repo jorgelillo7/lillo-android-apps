@@ -105,6 +105,8 @@ var result_stars: CenterContainer
 var next_button: Button
 ## The result card's Again, hidden where SummandosCards.result_has_again says so.
 var again_button: Button
+## The pause card's Again, hidden in endless runs (SummandosCards.pause_has_again).
+var pause_again_button: Button
 ## The menu's Endless button: dimmed with how to open it until every rank's last level is won.
 var endless_button: Button
 var endless_hint: Label
@@ -964,13 +966,15 @@ func show_leave(label: String) -> void:
 		button.text = label
 
 
-## The card over a paused run: carry on, start the level again, or leave (show_leave).
+## The card over a paused run: carry on, start the level again (not in endless runs), or leave
+## (show_leave).
 func _build_paused() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
 	box.add_child(LilloTheme.title(texts.paused, 72))
 	box.add_child(LilloTheme.button(texts.resume, func() -> void: resume_picked.emit()))
-	box.add_child(LilloTheme.button(texts.again, func() -> void: again_picked.emit()))
+	pause_again_button = LilloTheme.button(texts.again, func() -> void: again_picked.emit())
+	box.add_child(pause_again_button)
 	leave_buttons.append(LilloTheme.button(texts.menu, func() -> void: levels_picked.emit()))
 	box.add_child(leave_buttons[-1])
 	return screen

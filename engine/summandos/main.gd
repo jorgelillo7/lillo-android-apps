@@ -185,14 +185,11 @@ func _tap_hero() -> void:
 		ui.toast(texts.endless_taps_one if left == 1 else texts.endless_taps % left)
 
 
-## "Again" on the pause or result card: the same level, except that a lost endless run starts a
-## new run from level 1 (SummandosCards.endless_again).
+## "Again" on the pause or result card: the same level; in an endless run it is only on a lost
+## level's card (SummandosCards), and starts a new run from level 1.
 func _again() -> void:
 	if endless:
-		var number := SummandosCards.endless_again(run.state, level_number)
-		if number == 1:
-			endless_beat = false
-		_start("play", number)
+		_start_endless(1)
 	elif daily:
 		_start_daily()
 	else:
@@ -280,6 +277,7 @@ func _begin(level: SummandosLevel, puzzles: bool) -> void:
 	teaching = mode == "play" and not endless and not daily and SummandosTutorial.wanted(difficulty, level_number)
 	ui.show_hint("")
 	ui.show_leave(SummandosCards.leave_label(texts, endless, daily))
+	ui.pause_again_button.visible = SummandosCards.pause_has_again(endless)
 	_music("run")
 	ui.show_screen("run")
 

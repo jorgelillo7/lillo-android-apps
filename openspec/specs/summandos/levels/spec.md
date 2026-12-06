@@ -123,7 +123,7 @@ crossbowman has been tapped seven times in a row (a hidden shortcut, like Androi
 options), the menu SHALL offer Endless with the record underneath; until then its button SHALL
 show dimmed, saying under its name how to open it, and a tap SHALL explain it instead of
 starting a run. The store description and the How to play card SHALL mention it too, saying it
-gets harder up to level 30. It SHALL play generated levels one after another, each the
+gets tougher until it hits full strength at level 30. It SHALL play generated levels one after another, each the
 same every time, with Captain's gates, waves and enemies that grow past Captain's last level up to endless level
 30 and stay there after, and a boss every fifth level that grows in size up to level 45; every one SHALL be winnable with the best choices. A won level SHALL
 lead to the next; the first lost one SHALL end the run, and the levels cleared SHALL be kept as
