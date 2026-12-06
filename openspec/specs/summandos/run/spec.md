@@ -5,10 +5,10 @@ right through gates, it shoots the waves coming down the lanes, and the run ends
 finish or lost when no soldier is left. Stepped by the time it is given: the game passes each
 frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step replays the same run.
 
-- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing: `main.gd`, `view/ui.gd`,
-  `game/cards.gd` (`SummandosCards`)
+- **Source:** `engine/summandos/game/run.gd` (`SummandosRun`); pausing and the back button:
+  `main.gd` (its `back`, core's `LilloBack`), `view/ui.gd`, `game/cards.gd` (`SummandosCards`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
-  `test_gate_feel`, `test_tutorial`, `test_cards`); pausing:
+  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -116,12 +116,32 @@ menu after an endless or daily level, and say so ("Levels" or "Menu").
 #### Scenario: pausing on the phone
 - **WHEN** the pause button is tapped during level 1 on the emulator **THEN** two screens taken 3 s apart are the same, and back carries on to the result card
 
-> **GAP — no GUT test of the pause itself.** Pausing stops the whole scene tree, GUT's runner with
-> it; the emulator smoke test (`engine/summandos/tools/smoke_test.sh`) checks it instead. Where
-> the buttons lead is decided by `SummandosCards`, which is tested.
+> **GAP — no GUT test that a paused run stands still.** Pausing stops the whole scene tree, GUT's
+> runner with it, so GUT checks only that back pauses the tree and carries on (below); the emulator
+> smoke test (`engine/summandos/tools/smoke_test.sh`) checks the frozen frames. Where the buttons
+> lead is decided by `SummandosCards`, which is tested.
 
 #### Scenario: where the cards' buttons lead
 - **WHEN** an endless level is paused **THEN** its card has no Again; a paused rank or daily level's card has it
 - **WHEN** an endless level is won or lost **THEN** the won card has no Again and the lost card's Again starts a new run; every other result card has Again
 - **WHEN** an endless, a daily or a rank's level is paused or over **THEN** the second button says Menu, Menu or Levels, and leads there
 - *Verifies:* `test_the_cards_buttons_lead_where_they_say`
+
+### Requirement: The Android back button steps back one screen
+
+Back SHALL pause a run in progress, carry on from the pause card, and leave a result card as its
+second button does: to the level map after a rank's level, to the menu after an endless or daily
+one. Away from a run, back on About or the squad colours SHALL go to Settings; on Settings, How to
+play or the level map, to the menu; on the menu it SHALL leave the game.
+
+#### Scenario: back from each screen
+- **WHEN** back is pressed during a run **THEN** the run pauses on its card; back again carries on
+- **WHEN** back is pressed on a rank level's result card **THEN** the level map shows; on an endless or daily level's, the menu
+- **WHEN** back is pressed on About or the colours **THEN** Settings shows; on Settings, How to play or the level map, the menu
+- **WHEN** back is pressed on the menu **THEN** the game closes
+- *Verifies:* `test_back_pauses_a_run_and_on_the_pause_card_carries_on`,
+  `test_back_after_a_rank_level_goes_to_the_level_map`,
+  `test_back_after_an_endless_or_daily_level_goes_to_the_menu`,
+  `test_back_on_about_and_the_colours_goes_to_settings`,
+  `test_back_on_settings_how_to_play_and_the_level_map_goes_to_the_menu`,
+  `test_back_on_the_menu_leaves_the_game`
