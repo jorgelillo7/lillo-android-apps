@@ -5,6 +5,7 @@ Newest first. User-facing notes per language are in
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 11 | 1.7.3 | 2026-12-07 | A run of the day caught after midnight counts for the day it started on: its best, result and date stay on that day. Store listing texts name the first-run lesson and the shared picture. Compose BOM 2026.12.00 |
 | 10 | 1.7.2 | 2026-12-06 | Turning the phone during a challenge run, on its result or in the Recetario no longer goes back to the home (a link goes home once, when it arrives); a challenge link's version must be 1 to 1000, and a `?d=` link with a broken escape reads as no link instead of crashing (core `ShareLink`); the slipper and outfit pickers and the "unlocked" rows share one composable each. Game version unchanged (3) |
 | 9 | 1.7.1 | 2026-12-05 | Baseline profiles regenerated against the current code, so the app starts sooner and its first screens run smoother; nothing else changes for users |
 | 8 | 1.7 | 2026-12-01, production | Closer upright camera and a second parallax row on the upper wall; run of the day shared as a picture (core `shareImage`) with its link; "not played today" tag on the run of the day; first-run lesson (a slow low slipper, then a slow high one, with hints; no challenge from it) and each power-up explained once (`powersSeen`); two panes on wide screens; power-up icons, outlined bars and a direction arrow on the throw warning, no flashing with animations off; debug demo with scripted jumps for deterministic store captures. Game version unchanged (3) |

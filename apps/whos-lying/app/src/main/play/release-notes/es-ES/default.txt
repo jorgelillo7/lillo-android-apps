@@ -1,8 +1,3 @@
 Arreglos 🛠️
-- Una partida seguida desde el inicio acaba en el podio, y atrás desde un resultado vuelve a la preparación
-- Añadir un jugador a media partida ya no borra los puntos
-- Un doble toque en Confirmar voto o Adivinar ya no cierra la app
-- El botón Política de privacidad ya abre la política, no los paquetes
-- Pasada la Navidad, el selector ya no se abre sin paquetes marcados
-- Avisar de una palabra envía también la parecida
-- Con 100 paquetes, importar otro pide borrar uno
+- A media partida, la duración ya alcanzada aparece desactivada
+- Cambiar el grupo a media partida mantiene la duración elegida

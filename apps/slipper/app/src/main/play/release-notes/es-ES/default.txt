@@ -1,3 +1,2 @@
 Arreglos 🩴
-- Girar el móvil durante el reto de un amigo ya no tira la partida
-- Un enlace de reto roto ya no cierra la app
+- Una carrera del día que acaba pasada la medianoche cuenta para el día en que empezó
