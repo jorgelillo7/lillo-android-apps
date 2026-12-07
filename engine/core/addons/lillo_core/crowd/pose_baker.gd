@@ -1,7 +1,7 @@
 ## Turns an animated character (a glTF scene with a skeleton) into a few still meshes along one
 ## animation, so a crowd of hundreds can be drawn as instances and still look like it moves.
-## Each frame is one mesh, scaled to `height`, facing -z like LilloFigure, and simplified to about
-## `detail` of its triangles.
+## Each frame is one mesh, scaled to `height`, facing -z like LilloFigure, and simplified to at
+## most `triangles` triangles when that is above 0.
 class_name LilloPoseBaker
 extends RefCounted
 
@@ -10,14 +10,14 @@ extends RefCounted
 ## weapons, shields). `grow` scales bones by name ({"head": 1.3} gives a crowd bigger heads, which
 ## read from further away). `host` must be in the scene tree: the character is posed there and removed.
 static func bake(host: Node, scene: PackedScene, animation: String, frames: int, height: float,
-		skip: PackedStringArray = PackedStringArray(), detail := 0.3, grow := {}) -> Array[Mesh]:
-	return bake_node(host, scene.instantiate(), animation, frames, height, skip, detail, grow)
+		skip: PackedStringArray = PackedStringArray(), triangles := 0, grow := {}) -> Array[Mesh]:
+	return bake_node(host, scene.instantiate(), animation, frames, height, skip, triangles, grow)
 
 
 ## The same from a character already built (for one whose clips come from other files): `root`
 ## holds a Skeleton3D and an AnimationPlayer with `animation`; it is added to `host` and freed.
 static func bake_node(host: Node, root: Node3D, animation: String, frames: int, height: float,
-		skip: PackedStringArray = PackedStringArray(), detail := 0.3, grow := {}) -> Array[Mesh]:
+		skip: PackedStringArray = PackedStringArray(), triangles := 0, grow := {}) -> Array[Mesh]:
 	host.add_child(root)
 	var player: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
 	var skeleton: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
@@ -45,7 +45,7 @@ static func bake_node(host: Node, root: Node3D, animation: String, frames: int, 
 	var fit := Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * k), Vector3(0, -box.position.y * k, 0))
 	var result: Array[Mesh] = []
 	for mesh in raw:
-		result.append(_simplify(_transformed(mesh, fit), detail))
+		result.append(simplify(_transformed(mesh, fit), triangles))
 	return result
 
 
@@ -133,25 +133,47 @@ static func _transformed(mesh: ArrayMesh, place: Transform3D) -> ArrayMesh:
 	return result
 
 
-## The same mesh with fewer triangles, from Godot's own LOD generator; unchanged when `detail` >= 1.
-static func _simplify(mesh: ArrayMesh, detail: float) -> ArrayMesh:
-	if detail >= 1.0:
-		return mesh
-	var importer := ImporterMesh.new()
+## The same mesh with at most about `triangles` triangles over all its surfaces (each keeps its
+## share), from Godot's own LOD generator; unchanged when `triangles` is 0 or the mesh is already
+## that small. A surface the generator cannot take that low (it keeps texture seams and hard edges)
+## gets the smallest level it makes.
+static func simplify(mesh: ArrayMesh, triangles: int) -> ArrayMesh:
+	var total := 0
 	for surface in mesh.get_surface_count():
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(surface), [], {},
-			mesh.surface_get_material(surface))
-	importer.generate_lods(25.0, 60.0, [])
+		total += _triangle_count(mesh.surface_get_arrays(surface))
+	if triangles <= 0 or total <= triangles:
+		return mesh
 	var result := ArrayMesh.new()
-	for surface in importer.get_surface_count():
-		var arrays := importer.get_surface_arrays(surface)
-		var full: int = (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
-		var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		for lod in importer.get_surface_lod_count(surface):
-			var indices := importer.get_surface_lod_indices(surface, lod)
-			if indices.size() >= full * detail:
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var budget := maxi(1, int(float(triangles) * _triangle_count(arrays) / total))
+		var importer := ImporterMesh.new()
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		importer.generate_lods(25.0, 60.0, [])
+		var best: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else _counting(arrays)
+		for lod in importer.get_surface_lod_count(0):
+			var indices := importer.get_surface_lod_indices(0, lod)
+			var over := best.size() / 3 > budget
+			var fits := indices.size() / 3 <= budget
+			# Over the budget, any smaller level is better; within it, the largest that still fits.
+			if (over and indices.size() < best.size()) or (fits and indices.size() > best.size()):
 				best = indices
 		arrays[Mesh.ARRAY_INDEX] = best
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		result.surface_set_material(surface, importer.get_surface_material(surface))
+		result.surface_set_material(surface, mesh.surface_get_material(surface))
 	return result
+
+
+static func _triangle_count(arrays: Array) -> int:
+	var indices: Variant = arrays[Mesh.ARRAY_INDEX]
+	if indices != null:
+		return (indices as PackedInt32Array).size() / 3
+	return (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+
+
+## A triangle list for a surface with none: its vertices in order.
+static func _counting(arrays: Array) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for i in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+		indices.append(i)
+	return indices

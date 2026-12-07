@@ -141,6 +141,21 @@ per pose, never once more for each pose baked before it.
 - **WHEN** a character with a head half as wide as its body is baked with its head grown twice, over three poses **THEN** every pose is the asked height, the head is as wide as the body, and the three poses are the same size
 - *Verifies:* `test_a_grown_bone_bakes_bigger_and_only_once`
 
+### Requirement: A baked crowd figure keeps to its triangle budget
+
+A character baked into crowd poses with a triangle budget SHALL come out with at most about that
+many triangles, at its size, so a crowd of hundreds stays light on a slow phone's graphics. A
+budget of 0, or one the figure already fits, SHALL leave it whole; a part the simplifier cannot
+take that low SHALL keep the smallest shape it can make, never lose triangles it needs.
+
+#### Scenario: a triangle budget
+- **WHEN** a sphere of about 4,000 triangles is held to 300 **THEN** it has between 50 and 300, at its size; with a budget of 0 or 100,000 it is the same mesh
+- **WHEN** a sphere whose every triangle has its own patch of texture is held to 300 **THEN** it keeps every triangle; held to 1, a plain sphere keeps its smallest level, never nothing
+- *Verifies:* `test_a_simplified_mesh_stays_within_its_budget_and_its_shape`,
+  `test_a_budget_below_every_level_gets_the_smallest_one`,
+  `test_a_mesh_with_no_budget_or_within_it_is_kept`,
+  `test_a_mesh_that_cannot_reach_its_budget_keeps_every_triangle_it_must`
+
 ### Requirement: A world sits in a painted sky with fog that leaves it clear
 
 `LilloSky` SHALL give a 3D world an environment whose sky runs from the top colour to the horizon
