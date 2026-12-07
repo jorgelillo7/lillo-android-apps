@@ -1,8 +1,3 @@
-- Back steps back one screen; during a shootout it asks before you leave
-- Closing the app mid-shootout counts as a loss: you retry with another one
-- Turning the phone lays out every screen again
-- Sound and About on the home
-- Sudden death goes on until someone wins: no more draws
-- Packs no longer offer cards you have at the top level
-- The keeper no longer dresses almost like the shooter
-- Names are written the same way everywhere
+Cleaner stands 🏟️
+- The crowd no longer looks squashed together: the back row stands on the seats
+- Lighter stands, so the game runs better on less powerful phones

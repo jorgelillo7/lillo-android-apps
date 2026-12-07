@@ -1,6 +1,4 @@
-Arreglos ✨
-- Infinito: al ganar un nivel, Siguiente nivel y Menú; en la pausa, Seguir y Menú
-- Tras un nivel Infinito o del día, el botón de la tarjeta dice Menú
-- El menú muestra el siguiente jefe correcto
-- Cómo se juega: el nivel del día tiene su dibujo, e Infinito explica cómo sube la dificultad
-- Tu progreso se guarda de forma más segura
+Más fluido en más móviles ⚔️
+- Oleadas de esqueletos más ligeras: el juego va mejor en móviles menos potentes
+- Con el menú abierto pasada la medianoche, aparece el nivel del nuevo día
+- Mover la escuadra con el dedo es más estable
