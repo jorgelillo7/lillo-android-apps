@@ -1,8 +1,3 @@
-- Atrás vuelve a la pantalla anterior; en plena tanda pregunta antes de dejarla
-- Cerrar la app a media tanda cuenta como derrota: la repites con otra
-- Al girar el móvil, cada pantalla se recoloca
-- Sonido y Acerca de en el inicio
-- La muerte súbita sigue hasta que alguien gana: ya no hay empates
-- El sobre ya no ofrece cartas que tienes al máximo
-- El portero ya no viste casi igual que el tirador
-- Los nombres se escriben igual en todas partes
+Gradas más limpias 🏟️
+- El público ya no se ve amontonado: la fila de atrás está sobre los asientos
+- Gradas más ligeras: el juego va mejor en móviles menos potentes
