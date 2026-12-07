@@ -24,7 +24,7 @@ the script.
 | `check_scripts_index.py` | Every `scripts/` folder has a README naming each of its scripts | CI |
 | `check_android_env.py` | The local Android setup's health against what the repo says about it, as one table | hand |
 | `play_status.py` | Every app's version here next to what each Google Play track holds | CI |
-| `play_vitals.py` | Android vitals of every app on Google Play, as one table | hand |
+| `play_vitals.py` | Android vitals of every app on Google Play, as one table; `--devices` lists the models with the most slow frames | hand |
 | `verify-bundle.sh` | Checks a release bundle before it is uploaded to Play | CI |
 
 ## Releasing

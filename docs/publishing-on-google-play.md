@@ -128,7 +128,9 @@ in this repo next to each Play track's releases and their status (`completed`, `
 (`scripts/play_status.py`). "In review" isn't in Google's API: Play Console shows it.
 
 **Android vitals**: `.venv/bin/python scripts/play_vitals.py` prints every app's user-perceived
-crash, ANR, low-memory-kill and slow-start rates over 28 days, next to Google's thresholds. Same
+crash, ANR, low-memory-kill, slow-start and slow-frame rates over 28 days, next to Google's
+thresholds; `--devices` adds each app's phone models with the most slow frames, the place to
+check a report that a game lags on some phone. Same
 service account, through the Play Developer Reporting API (enabled in `lilloapps-play-publishing`
 on 2026-11-07). Below Google's minimum of users an app gets no data ("—"): on 2026-11-07 every app did.
 
