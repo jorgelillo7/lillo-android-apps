@@ -18,8 +18,11 @@ const STEP_DEPTH := 1.15
 const STEP_RISE := 0.75
 const FIRST_TREAD := 0.5
 const TREADS := 4
-## Where on a tread the fans stand, from its front edge: in front of the seats, and on them.
-const FAN_ROWS := [0.3, 0.72]
+## Where on a tread the fans stand: from its front edge, and above it. The back row stands on the
+## seats, high enough for its heads to clear the row in front.
+const FAN_ROWS := [Vector2(0.3, 0.0), Vector2(0.72, 0.35)]
+## Room for each fan along a row: their arms go out when they cheer.
+const FAN_SPACING := 1.0
 const ROYAL_HALF := 4.5
 const ROYAL_FLOOR := 1.6
 const ROYAL_PLINTH_TOP := 1.98
@@ -345,11 +348,11 @@ func _tread_fans(rng: RandomNumberGenerator, at: Vector3, yaw: float, length: fl
 	var turn := Basis(Vector3.UP, yaw)
 	for k in TREADS:
 		for row in FAN_ROWS:
-			var x: float = -length / 2.0 + 0.45 + row * 0.4
+			var x: float = -length / 2.0 + 0.45 + row.x * FAN_SPACING / 2.0
 			while x < length / 2.0 - 0.3:
 				if rng.randf() < 0.85:
-					out.append(at + turn * Vector3(x + rng.randf_range(-0.08, 0.08), _tread_top(k), -(_tread_front(k) + row)))
-				x += 0.8
+					out.append(at + turn * Vector3(x + rng.randf_range(-0.08, 0.08), _tread_top(k) + row.y, -(_tread_front(k) + row.x)))
+				x += FAN_SPACING
 	return out
 
 
@@ -359,12 +362,12 @@ func _corner_fans(rng: RandomNumberGenerator, at: Vector3, yaw: float) -> Packed
 	var turn := Basis(Vector3.UP, yaw)
 	for k in TREADS:
 		for row in FAN_ROWS:
-			var radius: float = _tread_front(k) + row
-			var count := maxi(1, int(radius * PI / 2.0 / 0.8))
+			var radius: float = _tread_front(k) + row.x
+			var count := maxi(1, int(radius * PI / 2.0 / FAN_SPACING))
 			for i in count:
 				var angle := (i + 0.5) / count * PI / 2.0
 				if rng.randf() < 0.85:
-					out.append(at + turn * Vector3(-sin(angle) * radius, _tread_top(k), -cos(angle) * radius))
+					out.append(at + turn * Vector3(-sin(angle) * radius, _tread_top(k) + row.y, -cos(angle) * radius))
 	return out
 
 
