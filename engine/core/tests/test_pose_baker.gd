@@ -91,7 +91,10 @@ func _sphere(patched: bool) -> ArrayMesh:
 		tool.set_uv(Vector2(fmod(patch * 0.618, 1.0), fmod(patch * 0.382, 1.0)))
 		tool.add_vertex(faces[i])
 	tool.generate_normals()
-	return tool.commit()
+	tool.index()
+	var mesh := tool.commit()
+	assert_ne(mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX], null, "an indexed surface, as a baked figure's")
+	return mesh
 
 
 func test_a_mesh_with_no_budget_or_within_it_is_kept() -> void:
@@ -110,6 +113,21 @@ func test_a_simplified_mesh_stays_within_its_budget_and_its_shape() -> void:
 func test_a_budget_below_every_level_gets_the_smallest_one() -> void:
 	var simple := LilloPoseBaker.simplify(_sphere(false), 1)
 	assert_between(simple.get_faces().size() / 3, 2, 50, "the smallest level, not nothing")
+
+
+func test_each_part_keeps_its_share_of_the_budget_and_its_material() -> void:
+	var sphere := _sphere(false)
+	var two := ArrayMesh.new()
+	var paints: Array[StandardMaterial3D] = [StandardMaterial3D.new(), StandardMaterial3D.new()]
+	for i in 2:
+		two.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.surface_get_arrays(0))
+		two.surface_set_material(i, paints[i])
+	var simple := LilloPoseBaker.simplify(two, 600)
+	assert_eq(simple.get_surface_count(), 2, "both parts")
+	for i in 2:
+		assert_same(simple.surface_get_material(i), paints[i], "part %d keeps its material" % i)
+		var arrays := simple.surface_get_arrays(i)
+		assert_between(arrays[Mesh.ARRAY_INDEX].size() / 3, 50, 300, "part %d keeps about half the budget" % i)
 
 
 func test_a_mesh_that_cannot_reach_its_budget_keeps_every_triangle_it_must() -> void:

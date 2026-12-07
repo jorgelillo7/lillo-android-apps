@@ -151,7 +151,9 @@ take that low SHALL keep the smallest shape it can make, never lose triangles it
 #### Scenario: a triangle budget
 - **WHEN** a sphere of about 4,000 triangles is held to 300 **THEN** it has between 50 and 300, at its size; with a budget of 0 or 100,000 it is the same mesh
 - **WHEN** a sphere whose every triangle has its own patch of texture is held to 300 **THEN** it keeps every triangle; held to 1, a plain sphere keeps its smallest level, never nothing
+- **WHEN** a figure of two parts with their own materials is held to 600 **THEN** each part keeps about half and its own material
 - *Verifies:* `test_a_simplified_mesh_stays_within_its_budget_and_its_shape`,
+  `test_each_part_keeps_its_share_of_the_budget_and_its_material`,
   `test_a_budget_below_every_level_gets_the_smallest_one`,
   `test_a_mesh_with_no_budget_or_within_it_is_kept`,
   `test_a_mesh_that_cannot_reach_its_budget_keeps_every_triangle_it_must`
