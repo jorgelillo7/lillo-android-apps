@@ -1,8 +1,3 @@
 Fixes 🛠️
-- A match continued from the home ends on the podium, and back from a result goes to setup
-- Adding a player mid-match no longer wipes the scores
-- A quick double tap on Confirm vote or Guess no longer closes the app
-- The Privacy policy button now opens the privacy policy, not the game's packs
-- After the Christmas season, the pack picker no longer opens with nothing ticked
-- Word reports include the similar word
-- At 100 packs, importing another says to delete one first
+- Mid-match, the match length dialog greys out lengths you have already reached
+- Changing the group mid-match keeps the match length you chose

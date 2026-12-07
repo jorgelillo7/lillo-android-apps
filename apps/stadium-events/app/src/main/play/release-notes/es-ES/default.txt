@@ -1,6 +1,2 @@
-Widget oscuro y avisos más claros 🌙
-- El widget de la pantalla de inicio se oscurece con el móvil
-- Unas horas después de empezar el partido de hoy, el widget pasa a mañana
-- Si los avisos están desactivados, la app lo dice y te lleva a activarlos
-- "Reintentar" muestra que está buscando eventos
-- Las siguientes noches de una gira siguen en la lista
+Arreglos 🏟️
+- Si la lista de eventos cambia de formato, la app conserva la última buena en vez de mostrar días erróneos

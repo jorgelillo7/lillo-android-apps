@@ -1,3 +1,2 @@
 Fixes 🩴
-- Turning the phone during a friend's challenge no longer throws the run away
-- A broken challenge link no longer closes the app
+- A run of the day that ends after midnight counts for the day it started
