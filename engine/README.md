@@ -163,7 +163,11 @@ openjdk@21`, or `ENGINE_JAVA_HOME`): Android Studio's JDK 25 is too new for it.
   `LilloFigure` characters instead. The exception is a small free CC0 kit used whole (Kenney's
   blasters in summandos, Kenney's Animated Characters in league-cards), committed with its credit on the About card.
 - **Characters from models**: hundreds of skinned characters are too much for a phone, so crowds
-  use `LilloPoseBaker` (four poses, about 30 % of the triangles) and only the few hero characters
+  use `LilloPoseBaker` (a few poses, each figure held to a triangle budget) and only the few hero characters
   (leader, boss) play the full animation.
 - Upgrading Godot or GUT: change the version and checksums at the top of `scripts/godot.sh` and
-  `scripts/godot-templates.sh` (Godot), or `scripts/engine-test.sh` (GUT).
+  `scripts/godot-templates.sh` (Godot), or `scripts/engine-test.sh` (GUT). A new Godot can
+  simplify meshes differently: look at Summandos' squad and skeletons and El Gran Llorón's fans
+  again, since their triangle budgets (`SQUAD_TRIANGLES`, `ENEMY_TRIANGLES`, `FAN_TRIANGLES`) sit
+  just above a level of this version's simplifier, and a figure that no longer fits drops to the
+  next level down.

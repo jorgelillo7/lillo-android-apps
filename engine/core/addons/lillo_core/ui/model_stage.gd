@@ -23,7 +23,7 @@ func _init(character: Node3D, height: float, pixels: Vector2i, turn := 0.0) -> v
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true
 	viewport.msaa_3d = Viewport.MSAA_4X
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(viewport)
 	character.rotation.y = turn
 	viewport.add_child(character)

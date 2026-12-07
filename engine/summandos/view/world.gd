@@ -62,9 +62,12 @@ const SQUAD_RIM := 0.8
 const SQUAD_OUTLINE := 3.2
 ## How much brighter than the palette's colour the skeletons are painted, so a wave reads from afar.
 const ENEMY_BRIGHTNESS := 1.3
-## Share of a model's triangles each crowd member keeps: small on screen, and the outline draws
-## every one twice.
-const CROWD_DETAIL := 0.2
+## Most triangles each crowd member keeps: up to 1,300 on the track at once, and the outline draws
+## every one twice. The archer's simplified levels go about 3,000, 1,200, then about 30, so the
+## squad keeps 1,200 (below it the hoods turn to shards); the skeletons' level under 350 has about
+## 250 and keeps their shape.
+const SQUAD_TRIANGLES := 1400
+const ENEMY_TRIANGLES := 350
 const RUN := "Running_A"
 const SHOOT := "2H_Ranged_Shooting"
 ## The boss's blow; models without it (the bought Golem and Necromancer) only lunge.
@@ -247,7 +250,7 @@ func _build() -> void:
 	var minion := SummandosModels.scene("Skeleton_Minion.glb")
 	var spares := SummandosModels.ARCHER_SPARES
 	if archer and minion:
-		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW)
+		var running := LilloPoseBaker.bake(self, archer, RUN, 4, FIGURE_HEIGHT, spares, SQUAD_TRIANGLES, SQUAD_GROW)
 		var tint: ShaderMaterial = SummandosModels.team(running[0], palette.squad, palette.outline)
 		tint.set_shader_parameter("body_shade", SQUAD_BODY_SHADE)
 		tint.set_shader_parameter("neck", FIGURE_HEIGHT * SQUAD_NECK)
@@ -256,8 +259,8 @@ func _build() -> void:
 		tint.set_shader_parameter("fade", SQUAD_FADE)
 		(tint.next_pass as ShaderMaterial).set_shader_parameter("width", SummandosModels.outline_width() * SQUAD_OUTLINE / SummandosModels.OUTLINE_WIDTH)
 		soldiers_view = LilloAnimatedCrowd.new(running, SOLDIER_CAPACITY, 10.0, tint)
-		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, CROWD_DETAIL, SQUAD_GROW))
-		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), CROWD_DETAIL)
+		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, SQUAD_TRIANGLES, SQUAD_GROW))
+		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), ENEMY_TRIANGLES)
 		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
 		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
 			palette.squad_glow)

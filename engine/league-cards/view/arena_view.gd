@@ -7,6 +7,8 @@ const Palette := preload("res://game/palette.gd")
 const Models := preload("res://view/models.gd")
 const UI := preload("res://view/ui.gd")
 const FAN_HEIGHT := 1.05
+## Most triangles each fan keeps: far from the camera, and about 420 of them in the stands.
+const FAN_TRIANGLES := 300
 const GRASS := "res://assets/art/grass_detail.png"
 ## The stadium props and the sizes they were built to (tools/blender/stadium_pack.py).
 const STADIUM := "res://assets/stadium/"
@@ -384,7 +386,7 @@ func _fill_with_fans(points: Dictionary) -> void:
 			fan_yaws[half].append(atan2(at.x, at.z))
 	var body := Models.footballer(1.0, null)
 	Models.add_long_hair(body)
-	var frames := LilloPoseBaker.bake_node(world, body, "cheer", 6, FAN_HEIGHT)
+	var frames := LilloPoseBaker.bake_node(world, body, "cheer", 6, FAN_HEIGHT, PackedStringArray(), FAN_TRIANGLES)
 	for half in 2:
 		var crowd := LilloAnimatedCrowd.new(frames, fan_points[half].size(), 6.0, Models.crowd_kit(Color.WHITE, Color.WHITE, Color.WHITE))
 		world.add_child(crowd)

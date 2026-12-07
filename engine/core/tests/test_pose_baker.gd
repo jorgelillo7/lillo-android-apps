@@ -61,8 +61,8 @@ func _head_width(mesh: Mesh) -> float:
 func test_a_grown_bone_bakes_bigger_and_only_once() -> void:
 	var host := Node3D.new()
 	add_child_autofree(host)
-	var plain := LilloPoseBaker.bake_node(host, _character(), "idle", 1, 2.0, PackedStringArray(), 1.0)
-	var grown := LilloPoseBaker.bake_node(host, _character(), "idle", 3, 2.0, PackedStringArray(), 1.0, {"head": 2.0})
+	var plain := LilloPoseBaker.bake_node(host, _character(), "idle", 1, 2.0, PackedStringArray(), 0)
+	var grown := LilloPoseBaker.bake_node(host, _character(), "idle", 3, 2.0, PackedStringArray(), 0, {"head": 2.0})
 	assert_almost_eq(plain[0].get_aabb().size.y, 2.0, 0.01, "scaled to the asked height")
 	assert_almost_eq(grown[0].get_aabb().size.y, 2.0, 0.01, "still the asked height")
 	# Unscaled the head is half the body's width; grown twice it is as wide as the body.
@@ -71,3 +71,66 @@ func test_a_grown_bone_bakes_bigger_and_only_once() -> void:
 	for frame in grown:
 		assert_almost_eq(frame.get_aabb().size, grown[0].get_aabb().size, Vector3.ONE * 0.01,
 			"every frame grows the head once, not once more per frame")
+
+
+## A sphere of about 4,000 triangles; `patched` gives every triangle its own patch of the texture,
+## which Godot's LOD generator keeps as seams and cannot simplify at all.
+func _sphere(patched: bool) -> ArrayMesh:
+	var sphere := SphereMesh.new()
+	sphere.radial_segments = 64
+	sphere.rings = 32
+	if not patched:
+		var plain := ArrayMesh.new()
+		plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.get_mesh_arrays())
+		return plain
+	var faces := sphere.get_faces()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in faces.size():
+		var patch := i / 3
+		tool.set_uv(Vector2(fmod(patch * 0.618, 1.0), fmod(patch * 0.382, 1.0)))
+		tool.add_vertex(faces[i])
+	tool.generate_normals()
+	tool.index()
+	var mesh := tool.commit()
+	assert_ne(mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX], null, "an indexed surface, as a baked figure's")
+	return mesh
+
+
+func test_a_mesh_with_no_budget_or_within_it_is_kept() -> void:
+	var sphere := _sphere(false)
+	assert_same(LilloPoseBaker.simplify(sphere, 0), sphere, "no budget")
+	assert_same(LilloPoseBaker.simplify(sphere, 100000), sphere, "already small enough")
+
+
+func test_a_simplified_mesh_stays_within_its_budget_and_its_shape() -> void:
+	var sphere := _sphere(false)
+	var simple := LilloPoseBaker.simplify(sphere, 300)
+	assert_between(simple.get_faces().size() / 3, 50, 300, "within the budget, still a shape")
+	assert_almost_eq(simple.get_aabb().size, sphere.get_aabb().size, Vector3.ONE * 0.15, "the same size")
+
+
+func test_a_budget_below_every_level_gets_the_smallest_one() -> void:
+	var simple := LilloPoseBaker.simplify(_sphere(false), 1)
+	assert_between(simple.get_faces().size() / 3, 2, 50, "the smallest level, not nothing")
+
+
+func test_each_part_keeps_its_share_of_the_budget_and_its_material() -> void:
+	var sphere := _sphere(false)
+	var two := ArrayMesh.new()
+	var paints: Array[StandardMaterial3D] = [StandardMaterial3D.new(), StandardMaterial3D.new()]
+	for i in 2:
+		two.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere.surface_get_arrays(0))
+		two.surface_set_material(i, paints[i])
+	var simple := LilloPoseBaker.simplify(two, 600)
+	assert_eq(simple.get_surface_count(), 2, "both parts")
+	for i in 2:
+		assert_same(simple.surface_get_material(i), paints[i], "part %d keeps its material" % i)
+		var arrays := simple.surface_get_arrays(i)
+		assert_between(arrays[Mesh.ARRAY_INDEX].size() / 3, 50, 300, "part %d keeps about half the budget" % i)
+
+
+func test_a_mesh_that_cannot_reach_its_budget_keeps_every_triangle_it_must() -> void:
+	var sphere := _sphere(true)
+	var simple := LilloPoseBaker.simplify(sphere, 300)
+	assert_eq(simple.get_faces().size(), sphere.get_faces().size(), "nothing left out to meet the budget")
