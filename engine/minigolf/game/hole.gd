@@ -38,6 +38,10 @@ var movers: Array = []
 var props: Array = []
 var medals: Array = []
 var solution: Array = []
+## Strokes a good player takes (Normal's scorecard).
+var par := 0
+## The middle of the hole's widest one-shot window, [angle, power], on Hole in one's ladder only.
+var ace: Array = []
 var hint := ""
 var walls: Array = []
 ## The data the hole was built from.
@@ -73,6 +77,8 @@ static func from_data(data: Dictionary) -> MinigolfHole:
 	hole.props = data.get("props", [])
 	hole.medals = data.get("medals", [])
 	hole.solution = data.get("solution", [])
+	hole.par = int(data.get("par", 0))
+	hole.ace = data.get("ace", [])
 	hole._build_walls()
 	return hole
 
@@ -352,7 +358,8 @@ func _neighbours(at: Vector2i, dir: String) -> Array:
 
 
 ## Problems with the data, empty when the hole is sound: tee and cup on the track and on flat
-## ground, every cell reachable from the tee, movers and bumpers on the track, medals rising.
+## ground, every cell reachable from the tee, movers and bumpers on the track, medals rising, a par
+## no lower than the reference run's shots.
 func problems() -> Array:
 	var found := []
 	for point in [["tee", tee], ["cup", cup]]:
@@ -381,6 +388,8 @@ func problems() -> Array:
 			found.append("an obstacle at %s is off the track" % [thing])
 	if medals.size() != 3 or not (medals[0] < medals[1] and medals[1] < medals[2]):
 		found.append("medals must be three rising times")
+	if par < maxi(1, solution.size()):
+		found.append("par must be at least the reference run's shots")
 	if solution.is_empty():
 		found.append("no reference run")
 	return found

@@ -26,6 +26,22 @@ func test_the_same_shot_gives_the_same_result_every_time() -> void:
 	assert_eq(a, b)
 
 
+func test_the_clock_starts_at_the_first_shot() -> void:
+	var hole := MinigolfCourses.by_id("meadow-1")
+	var sim := MinigolfSim.new(hole)
+	_run(sim, 300)
+	assert_eq(sim.clock(), 0, "lining up the first putt costs no time")
+	assert_eq(sim.tick, 300, "movers still run from the hole's start")
+	sim.shoot(float(hole.solution[0][0]), float(hole.solution[0][1]))
+	_run(sim, 90)
+	assert_eq(sim.clock(), 90)
+	assert_eq(sim.elapsed(), 90)
+	var straight := MinigolfSim.replay(hole, hole.solution)
+	var waited := MinigolfSim.replay(hole, [[hole.solution[0][0], hole.solution[0][1], 200]])
+	assert_true(waited.holed)
+	assert_eq(waited.ticks, straight.ticks, "a wait before the first shot leaves the time as it is")
+
+
 func test_every_reference_run_holes_out_within_its_gold_time() -> void:
 	for hole in MinigolfCourses.all_holes():
 		var r := MinigolfSim.replay(hole, hole.solution)

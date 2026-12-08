@@ -40,8 +40,10 @@ var velocity := Vector3.ZERO
 var grounded := true
 var at_rest := true
 var holed := false
-## Ticks since "go"; movers read it, so they stand at the same place for everybody.
+## Ticks since the hole began; movers read it, so they stand at the same place for everybody.
 var tick := 0
+## The tick of the first shot, -1 before it: the clock starts there.
+var start_tick := -1
 var penalty_ticks := 0
 var strokes := 0
 var falls := 0
@@ -65,9 +67,14 @@ func _init(on_hole: MinigolfHole, rules := {}) -> void:
 	last_rest = position
 
 
-## The time on the clock in ticks: ticks played plus penalties.
+## The time on the clock in ticks: ticks since the first shot plus penalties; 0 before it.
 func clock() -> int:
-	return tick + penalty_ticks
+	return elapsed() + penalty_ticks
+
+
+## Ticks since the first shot, 0 before it: what ghosts are recorded and played on.
+func elapsed() -> int:
+	return tick - start_tick if start_tick >= 0 else 0
 
 
 func ready() -> bool:
@@ -83,6 +90,8 @@ func shoot(angle_deg: float, power: float) -> bool:
 	var a := deg_to_rad(angle_deg)
 	velocity = Vector3(cos(a), 0.0, sin(a)) * speed
 	last_rest = position
+	if start_tick < 0:
+		start_tick = tick
 	strokes += 1
 	at_rest = false
 	events.append({"type": "shot", "power": power})

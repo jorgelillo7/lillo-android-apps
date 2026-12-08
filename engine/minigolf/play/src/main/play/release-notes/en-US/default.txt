@@ -1,2 +1,4 @@
-Fixes ⛳
-- Unlocking two rewards on one hole now shows both, one after the other
+New ⛳
+- Three ways to play: Normal (the 18 holes in a row, no clock, against par), Against the clock, and Hole in one: one putt a hole, miss and it's over
+- The clock starts at your first putt: update along with your group so your times compare
+- Local play: 2 to 4 on one phone, with or without the clock

@@ -21,13 +21,68 @@ static func record(hole_id: String, ticks: int, path := LilloSettings.PATH) -> b
 	return false
 
 
-## Records a hole finished in `mode` ("course", "daily", "challenge", "stroll" or "party") on
-## `twist`: a course hole and a daily hole on a twist that counts for bests keep the better time;
-## a twisted round, a challenge, Stroll and pass and play never change the courses' progress.
+## Records a hole finished in `mode` ("course", "daily", "challenge", "normal", "ace" or "party")
+## on `twist`: a course hole and a daily hole on a twist that counts for bests keep the better time;
+## a twisted round, a challenge, Normal, Hole in one and pass and play never change the courses'
+## progress.
 ## True when it set a new best.
 static func record_hole(mode: String, hole_id: String, ticks: int, twist: int, path := LilloSettings.PATH) -> bool:
 	if mode == "course" or (mode == "daily" and MinigolfTwist.counts_for_bests(twist)):
 		return record(hole_id, ticks, path)
+	return false
+
+
+## Normal's round under way: the scores of the holes played so far; empty when none is.
+static func normal_round(path := LilloSettings.PATH) -> MinigolfNormalRound:
+	return MinigolfNormalRound.new(LilloSettings.read("normal_round", [], path))
+
+
+## Keeps Normal's round as it stands; a finished one is cleared, its total kept when it is the
+## best. True when it set a new best.
+static func save_normal_round(played: MinigolfNormalRound, path := LilloSettings.PATH) -> bool:
+	# The hole just recorded starts the next one at no strokes.
+	LilloSettings.write("normal_strokes", 0, path)
+	if not played.finished():
+		LilloSettings.write("normal_round", played.scores, path)
+		return false
+	LilloSettings.write("normal_round", [], path)
+	var old := normal_best(path)
+	if old == 0 or played.total() < old:
+		LilloSettings.write("normal_best", played.total(), path)
+		return true
+	return false
+
+
+## Strokes already played on Normal's hole under way: leaving the hole keeps them.
+static func normal_strokes(path := LilloSettings.PATH) -> int:
+	return LilloSettings.read("normal_strokes", 0, path)
+
+
+static func keep_normal_strokes(strokes: int, path := LilloSettings.PATH) -> void:
+	LilloSettings.write("normal_strokes", strokes, path)
+
+
+## Drops Normal's round under way, its best kept.
+static func drop_normal_round(path := LilloSettings.PATH) -> void:
+	LilloSettings.write("normal_round", [], path)
+	LilloSettings.write("normal_strokes", 0, path)
+
+
+## The fewest strokes over a whole Normal round, 0 before one is finished.
+static func normal_best(path := LilloSettings.PATH) -> int:
+	return LilloSettings.read("normal_best", 0, path)
+
+
+## The most holes made in a row in Hole in one.
+static func ace_best(path := LilloSettings.PATH) -> int:
+	return LilloSettings.read("ace_best", 0, path)
+
+
+## Keeps `holed` when it beats the best run; true when it did.
+static func record_ace(holed: int, path := LilloSettings.PATH) -> bool:
+	if holed > ace_best(path):
+		LilloSettings.write("ace_best", holed, path)
+		return true
 	return false
 
 

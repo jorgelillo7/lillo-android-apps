@@ -2,8 +2,8 @@
 
 A hole is data on a 2 m grid; the ball is our own fixed-step simulation on that data (not the
 engine's physics, `docs/decisions.md`). The player pulls back anywhere on the screen to shoot,
-the clock counts physics ticks from "go" until the ball drops, and every hole ships with a
-reference run that proves it can be finished within its gold time.
+the clock counts physics ticks from the first putt until the ball drops, and every hole ships with
+a reference run that proves it can be finished within its gold time, and a par.
 
 - **Source:** `engine/minigolf/game/hole.gd`, `engine/minigolf/sim/ball_sim.gd`,
   `engine/minigolf/game/shot.gd`, `engine/minigolf/game/courses.gd`
@@ -14,7 +14,8 @@ reference run that proves it can be finished within its gold time.
 ### Requirement: Hole data is checked and builds its own walls
 
 Every hole SHALL have its tee and cup on flat track, every cell reachable from the tee, its
-obstacles on the track, three rising medal times and a reference run. Rails SHALL be built from
+obstacles on the track, three rising medal times, a reference run and a par of one more than that
+run's shots (2 or 3; 39 over the 18 holes), never fewer than its shots. Rails SHALL be built from
 the data round every side without a neighbour (except edges listed as open), merged into long
 walls so the ball never meets a joint; a higher neighbour SHALL be a cliff face and a lower one a
 drop.
@@ -22,7 +23,8 @@ drop.
 #### Scenario: sound data
 - **WHEN** every hole of the three courses is read **THEN** there are 18 and none has a problem
 - **WHEN** a hole has its tee on a ramp, its cup off the track, a cell cut off, a bumper off the track, falling medals and no run **THEN** each is reported
-- *Verifies:* `test_every_hole_is_sound`, `test_broken_hole_data_is_reported`
+- **WHEN** each hole's par is read **THEN** it is one more than its reference run's shots, 39 in all, and a par below the run's shots is reported
+- *Verifies:* `test_every_hole_is_sound`, `test_broken_hole_data_is_reported`, `test_every_hole_has_a_par_its_reference_run_makes`
 
 #### Scenario: the text form and the walls
 - **WHEN** cells are read **THEN** a level digit and a kind give grass, sand, ice, a ramp rising one level or a boost strip, and ".." no cell
@@ -54,16 +56,19 @@ SHALL be possible again as soon as the ball is slower than 0.3 m/s, before it fu
 The cup SHALL be a rule, not a pit: a ball passing within its radius slower than the capture
 speed drops in; a faster one lips out with a small deflection. A ball that leaves the island
 SHALL return to where it was last shot from, with 2 seconds (120 ticks) added to the clock and
-no stroke limit. Movers SHALL stand where their data puts them at each tick since "go", the same
-for everybody, and every blade the ball can hit SHALL be drawn.
+no stroke limit. The clock SHALL read 0 until the first shot and count from it, so lining up the
+first putt costs no time; movers SHALL stand where their data puts them at each tick since the hole
+began, the same for everybody, and every blade the ball can hit SHALL be drawn. Play starts as the
+hole shows, with no countdown.
 
 #### Scenario: cup, falling off and movers
 - **WHEN** a ball reaches the cup slowly **THEN** it drops; **WHEN** it arrives at full power **THEN** it lips out
 - **WHEN** a ball rolls off an open edge **THEN** it is back at its last shot and the clock is 120 ticks ahead of the ticks played
+- **WHEN** five seconds pass before the first shot **THEN** the clock still reads 0, movers have run on, and the run's time is the same as with no wait
 - **WHEN** a windmill and a gate are asked where they are at given ticks **THEN** a quarter period turns the blade a quarter and half a period carries the gate across
 - **WHEN** a windmill with two blades is drawn **THEN** the drawing reaches as far across as along, a cross like the bars the ball bounces off
 - *Verifies:* `test_the_cup_takes_a_slow_ball_and_a_fast_one_lips_out`,
-  `test_off_the_island_the_ball_returns_to_its_last_shot_with_two_seconds_more`,
+  `test_off_the_island_the_ball_returns_to_its_last_shot_with_two_seconds_more`, `test_the_clock_starts_at_the_first_shot`,
   `test_movers_stand_where_the_data_says_at_each_tick`, `test_a_windmill_draws_every_blade_the_ball_can_hit`
 
 ### Requirement: Every hole can be finished within gold

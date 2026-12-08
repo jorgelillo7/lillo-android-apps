@@ -1,11 +1,14 @@
 # Capability: courses-and-modes
 
-Three courses of six holes (Meadow, Coast, Sierra) with bronze, silver and gold times; Stroll
-plays any hole without the clock; pass and play takes 2 to 4 players round the holes in turn.
+Three ways to play the 18 holes: Normal (all 18 in a row, no clock, against par), Against the
+clock (three courses of six holes, Meadow, Coast and Sierra, with bronze, silver and gold times)
+and Hole in one (one putt a hole up a ladder, a miss ends the run); local play takes 2 to 4 players
+round the holes in turn on one phone, with the clock or counting strokes.
 
 - **Source:** `engine/minigolf/game/score.gd`, `engine/minigolf/game/progress.gd`,
+  `engine/minigolf/game/normal_round.gd`, `engine/minigolf/game/ace_run.gd`, `engine/minigolf/tools/ace_window.gd`,
   `engine/minigolf/game/party.gd`, `engine/minigolf/game/palette.gd`, `engine/minigolf/game/cosmetics.gd`, `engine/minigolf/main.gd`
-- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`, `test_back`)
+- **Verified by:** `engine/minigolf/tests/` (`test_score`, `test_progress`, `test_modes`, `test_modes_play`, `test_party`, `test_palette`, `test_cosmetics`, `test_texts`, `test_screens`, `test_back`)
 
 ---
 
@@ -24,6 +27,61 @@ course SHALL open once every hole of the one before has been finished: gold is n
 - *Verifies:* `test_medals_add_aiming_time_and_rise`, `test_a_time_earns_the_best_medal_it_beats`,
   `test_a_slower_round_never_takes_a_best_time_away`, `test_holes_and_courses_open_in_order`
 
+### Requirement: Normal is the 18 holes against par
+
+Normal SHALL play the 18 holes in course order (Meadow, Coast, Sierra), every hole open whatever
+the courses' progress, with no clock. A hole SHALL end when the ball drops, or when the sixth
+stroke comes to rest (or falls off) outside the cup, which scores 7; no seventh stroke can be
+played. Each hole's card SHALL show its strokes against its par and the round's total against par
+so far; the 18th leads to the scorecard (both nines, par and strokes, the total against par and the
+best round). The round SHALL be kept stroke by stroke: a hole's score is kept as soon as it is
+decided, and strokes already played on a hole still count when the player leaves and comes back.
+The menu says which hole the round is on, and Normal then asks to carry on there or start a new
+round; a finished round SHALL keep the fewest strokes as
+the best, a worse one never taking it away.
+
+#### Scenario: a round of Normal
+- **WHEN** a round is played to the end **THEN** it took the 18 holes in course order, and par on each makes 39, even
+- **WHEN** a hole is not in after six strokes **THEN** it scores 7; holed on the sixth it scores 6
+- **WHEN** two holes are played and the round is left **THEN** it comes back on the third hole with its total
+- **WHEN** rounds of 54 and then 72 are finished **THEN** the best stays 54 and no round is under way
+- **WHEN** a stroke is played, the player leaves and picks Normal again **THEN** a card offers to carry on or start a new round, and carrying on keeps the stroke; a hole holed and left before its card is kept
+- **WHEN** six strokes on a hole come to rest in the game **THEN** no seventh can be played, the hole's card shows, 7 is kept and Normal starts again on the next hole
+- *Verifies:* `test_normal_plays_the_eighteen_holes_in_order`, `test_after_six_strokes_a_hole_scores_seven`,
+  `test_a_normal_round_left_halfway_carries_on`, `test_a_finished_normal_round_keeps_the_best_total`,
+  `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_and_its_score`
+
+### Requirement: Hole in one is one putt a hole
+
+Hole in one SHALL play a fixed ladder of eight holes, easiest first: holes without movers (where
+movers stand when the player putts depends on the player) whose widest one-shot window, found by
+sweeping every direction and power (`tools/ace_window.gd`), is at least about 2° and 0.1 of power or
+reaches full power. Each SHALL still drop in one when its `ace` shot, the middle of that window, is
+off by 1° or 0.02 of power, since a thumb is not a solver. One putt
+SHALL be played on each hole; a putt that comes to rest or falls off without dropping SHALL end
+the run. The card SHALL show how many holes were made in a row and the best run; the best run
+SHALL be kept with every hole made, so leaving a run keeps it, and shown on the menu. A run of the
+whole ladder is perfect.
+
+#### Scenario: the ladder
+- **WHEN** each ladder hole's ace shot is nudged by 1° or 0.02 of power **THEN** it still drops in one; every ladder hole is there once, has no movers, and only ladder holes have an ace shot
+- **WHEN** two holes are made and the third missed **THEN** the run ends on two, and nothing counts after it; **WHEN** all are made **THEN** it is perfect
+- **WHEN** runs of 3, 2, 3 and 5 end **THEN** the best is 3, then 5
+- **WHEN** a hole is made and the player leaves before its card **THEN** the best run is one
+- **WHEN** a putt stops short, or falls off the island, in the game **THEN** no second putt can be played and the run ends on its card
+- *Verifies:* `test_every_ladder_hole_holes_in_one_with_room_to_spare`, `test_a_miss_ends_the_hole_in_one_run`,
+  `test_the_best_hole_in_one_run_is_kept`, `test_a_hole_in_one_putt_that_stops_short_ends_the_run`,
+  `test_a_hole_in_one_putt_off_the_island_ends_the_run`, `test_a_hole_made_in_one_is_kept_as_the_best_run_even_if_the_player_leaves`
+
+### Requirement: Normal and Hole in one keep only their own scores
+
+Neither mode SHALL change a course's best times, open a hole or a course, or count towards a medal,
+cup or day for unlocks.
+
+#### Scenario: no course progress
+- **WHEN** holes are finished in Normal and Hole in one and their rounds are kept **THEN** the courses' bests, openings and unlock counts are as before
+- *Verifies:* `test_normal_and_hole_in_one_change_no_course_progress`
+
 ### Requirement: The first launch plays, later launches open the menu
 
 The game's very first launch SHALL open straight on the first hole, with no menu before playing.
@@ -36,21 +94,24 @@ who already has a time on any hole SHALL never be dropped into it.
 - *Verifies:* `test_only_the_very_first_launch_opens_on_the_first_hole`,
   `test_a_player_with_a_time_on_any_hole_opens_on_the_menu`
 
-### Requirement: Pass and play
+### Requirement: Local play
 
-Pass and play SHALL take 2 to 4 players (a fifth is left out); each plays the current hole in
-turn, then the first player starts the next hole. The scorecard SHALL sum times, or strokes in
-Stroll, and rank the least first, ties in turn order. On a twist day, today's holes are played plain in pass
-and play, and its card SHALL say so.
+Local play ("Partida local") SHALL take 2 to 4 players on one phone (a fifth is left out); each
+plays the current hole in turn, then the first player starts the next hole. A switch on its card
+SHALL play it with the clock (the default) or without, remembered for next time; without the clock
+there is no clock on the HUD, strokes are the score and a hole ends after six strokes, scored 7, as
+in Normal. The scorecard SHALL sum times, or strokes, and rank the least first, ties in turn order.
+On a twist day, today's holes are played plain in local play, and its card SHALL say so.
 
 #### Scenario: turns and the scorecard
 - **WHEN** three players play two holes **THEN** turns go round each hole and the standings sort by total time
-- **WHEN** five names are given in Stroll **THEN** four play and the fewest strokes rank first
-- **WHEN** players tie on time (or strokes in Stroll) **THEN** they rank in turn order
-- **WHEN** pass and play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
+- **WHEN** five names are given to a party counting strokes **THEN** four play and the fewest strokes rank first
+- **WHEN** players tie on time (or strokes) **THEN** they rank in turn order
+- **WHEN** the clock is switched off and a course round started **THEN** the party counts strokes, the switch is remembered, the HUD has no clock and six strokes end a hole at 7
+- **WHEN** local play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
 - *Verifies:* `test_each_player_takes_the_hole_in_turn_then_the_next_hole`,
-  `test_stroll_counts_strokes_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`,
-  `test_equal_totals_rank_in_turn_order`
+  `test_counting_strokes_ranks_the_fewest_first_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`,
+  `test_equal_totals_rank_in_turn_order`, `test_local_play_without_the_clock_counts_strokes`
 
 ### Requirement: Colours carry no rule alone
 
@@ -109,8 +170,9 @@ colour and a flag's band from its cloth.
 
 ### Requirement: Cards are readable
 
-No text on the game's own cards (menu, courses, results, challenges, the round's card, the table,
-profile, locker, unlock card, pass and play, Settings) SHALL be smaller than 24 px.
+No text on the game's own cards (menu, courses, results, Normal's hole card and scorecard, Hole in
+one's card, challenges, the round's card, the table, profile, locker, unlock card, local play,
+Settings) SHALL be smaller than 24 px.
 
 #### Scenario: the smallest text
 - **WHEN** every card of the game is built **THEN** no label or button on it is under 24 px
@@ -123,7 +185,7 @@ on any other screen the menu, and on the menu it SHALL leave the game.
 
 #### Scenario: back ladder
 - **WHEN** back is pressed on a hole of a course, and then on its map **THEN** the first shows the map, the second the courses
-- **WHEN** back is pressed on the courses, on a hole outside a course, or on Settings **THEN** the menu shows
+- **WHEN** back is pressed on the courses, on a hole outside a course (today's round, Normal, Hole in one), or on Settings **THEN** the menu shows
 - **WHEN** back is pressed on the menu **THEN** the game leaves
 - *Verifies:* `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
   `test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu`, `test_back_on_the_menu_leaves_the_game`

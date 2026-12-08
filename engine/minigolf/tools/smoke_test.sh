@@ -2,7 +2,8 @@
 # Exports the release APK (slim engine, arm64), installs it clean on the running emulator and plays
 # through the real screens: the first launch's first hole (a putt up the lane that holes in one),
 # its result card, the Meadow hole map, the menu, today's round (a putt on its first hole, so the
-# share code and ghosts run on the phone's own engine), the day's table, the menu turned
+# share code and ghosts run on the phone's own engine), Normal's first hole and its card, Hole in
+# one's first putt and its card, the day's table, the menu turned
 # sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, a link that does not land in the game once and on top (a
 # second copy of the game, or Android's "Open with" chooser, which only a root caller such as
 # `adb root` would see; scripts/check_link_targets.py guards the manifest itself), or any error Godot logs (a script error, a
@@ -14,7 +15,7 @@
 # Usage: engine/minigolf/tools/smoke_test.sh [--no-export]
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, at, engine_smoke_start, smoke_finish
-engine_smoke_start minigolf com.jorgelillo.minigolf 14 "$@"   # the first launch is the first hole: its 3, 2, 1, go
+engine_smoke_start minigolf com.jorgelillo.minigolf 12 "$@"   # the first launch is the first hole
 # A pull back of `fraction` of the screen's width, straight down from the middle: a putt up the screen.
 putt() {
   "$ADB" shell input swipe "$((width / 2))" "$(py 0.62)" "$((width / 2))" "$(( $(py 0.62) + $(px "$1") ))" 700
@@ -28,14 +29,24 @@ shot map
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # map -> courses
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # courses -> menu
 shot menu
-at 0.50 0.455 3       # Today's round: its card with the holes and the twist
+at 0.50 0.43 3        # Today's round: its card with the holes and the twist
 shot round_intro
-at 0.50 0.625 14      # the card's Play (ui.gd keeps it at one height on every twist), then the countdown
+at 0.50 0.625 6       # the card's Play (ui.gd keeps it at one height on every twist)
 putt 0.15
 sleep 6
 shot daily
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # the round -> menu
-at 0.50 0.715 3       # the day's table
+at 0.50 0.52 6        # Normal: its first hole, the same putt as the first launch's
+putt 0.213
+sleep 7
+shot normal_hole
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # Normal's card -> menu
+at 0.50 0.63 6        # Hole in one: the same first hole, one putt
+putt 0.213
+sleep 7
+shot ace_hole
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # Hole in one's card -> menu
+at 0.50 0.74 3        # the day's table
 shot table
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2
 "$ADB" shell settings put system user_rotation 1

@@ -9,17 +9,17 @@ const FRIENDS := [["Lola", 0, 1, 1, 1], ["Paco", 2, 19, 0, 0], ["Abuela Mari", 4
 
 
 ## A run of `shots` on `hole` with its ghost, under the day's `rules`: {ticks, strokes, ghost, holed}.
+## Each shot after the first waits `aim_pause` ticks more than its own wait, and the time carries
+## the pause once more, as a friend slower to the first putt would have.
 static func play(hole: MinigolfHole, shots: Array, aim_pause := 0, rules := {}) -> Dictionary:
 	var sim := MinigolfSim.new(hole, rules)
 	var ghost := MinigolfGhost.new()
 	var next := 0
 	var waited := 0
 	while sim.tick < 60 * 60 and not sim.holed:
-		if sim.tick % MinigolfGhost.EVERY == 0:
-			ghost.record(sim.position)
 		if next < shots.size() and sim.ready():
 			var shot: Array = shots[next]
-			if waited >= (int(shot[2]) if shot.size() > 2 else 0) + aim_pause:
+			if waited >= (int(shot[2]) if shot.size() > 2 else 0) + (aim_pause if next > 0 else 0):
 				sim.shoot(float(shot[0]), float(shot[1]))
 				next += 1
 				waited = 0
@@ -27,9 +27,10 @@ static func play(hole: MinigolfHole, shots: Array, aim_pause := 0, rules := {}) 
 				waited += 1
 		elif next >= shots.size() and sim.at_rest:
 			break
+		ghost.follow(sim)
 		sim.step()
 	ghost.record(sim.position)
-	return {"ticks": sim.clock(), "strokes": sim.strokes, "ghost": ghost, "holed": sim.holed}
+	return {"ticks": sim.clock() + aim_pause, "strokes": sim.strokes, "ghost": ghost, "holed": sim.holed}
 
 
 ## Code of friend `index`'s run of `day`'s round on `twist` (the day's own when -1): the

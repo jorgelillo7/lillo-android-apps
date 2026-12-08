@@ -22,6 +22,17 @@ func test_broken_hole_data_is_reported() -> void:
 	assert_true(found.has("no reference run"))
 
 
+func test_every_hole_has_a_par_its_reference_run_makes() -> void:
+	var total := 0
+	for hole in MinigolfCourses.all_holes():
+		assert_eq(hole.par, hole.solution.size() + 1, "%s: one more than its reference run" % hole.id)
+		total += hole.par
+	assert_eq(total, 39, "par of the 18 holes")
+	var broken := MinigolfHole.from_data({"rows": ["0g"], "tee": [0.5, 0.5], "cup": [0.5, 0.5],
+		"medals": [1, 2, 3], "par": 1, "solution": [[0, 1], [0, 1]]})
+	assert_true(broken.problems().has("par must be at least the reference run's shots"))
+
+
 func test_cells_read_level_surface_ramp_and_boost() -> void:
 	assert_eq(MinigolfHole.parse_cell("2s"), {"level": 2, "surface": "sand", "ramp": "", "boost": ""})
 	assert_eq(MinigolfHole.parse_cell("0N").ramp, "N")

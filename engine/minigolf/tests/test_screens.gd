@@ -119,11 +119,18 @@ func test_no_card_of_the_game_has_text_under_24_px() -> void:
 	var hole := MinigolfCourses.by_id(round[0])
 	var party := MinigolfParty.new(["Lola", "Paco"], round)
 	party.record(300, 2)
+	var normal := MinigolfNormalRound.new([2, 3, 2, 2, 7])
+	var ace := MinigolfAceRun.new()
+	ace.record(true)
+	ace.record(false)
 	var me := {"name": "Lola", "avatar": 1, "ball": 2, "colour": 2, "pattern": 0, "trail": 0, "flag": 0}
 	var builds := {
-		"menu": func() -> void: ui.show_menu(900, 2, true),
-		"courses": func() -> void: ui.show_courses(false),
-		"hole_result": func() -> void: ui.show_hole_result(400, 3, hole.medals, true, false, true, true),
+		"menu": func() -> void: ui.show_menu(900, 2, true, 7, 4),
+		"courses": func() -> void: ui.show_courses(),
+		"hole_result": func() -> void: ui.show_hole_result(400, 3, hole.medals, true, true, true),
+		"normal_hole": func() -> void: ui.show_normal_hole(hole, 6, false, normal),
+		"normal_card": func() -> void: ui.show_normal_card(MinigolfNormalRound.new([2, 3, 2, 2, 7, 3, 1, 2, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2]), 38, false),
+		"ace_result": func() -> void: ui.show_ace_result(ace, 6, false),
 		"challenge_intro": func() -> void: ui.show_challenge_intro("Paco", 2, 400, "The jump (Coast 4)"),
 		"challenge_result": func() -> void: ui.show_challenge_result(460, 400, "Paco"),
 		"round_result": func() -> void: ui.show_round_result(900, holes, true, MinigolfTwist.ICY),

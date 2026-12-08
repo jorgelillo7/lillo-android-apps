@@ -30,6 +30,15 @@ scripts/godot.sh --headless --path engine/minigolf --script res://tools/solve.gd
 The solver keeps only runs that still hole out when every shot is nudged, so a hole whose only
 runs are knife-edge is reported as unsolved: make it more forgiving rather than the test looser.
 
+Each hole's `par` is one more than its reference run's shots. Hole in one's ladder
+(`MinigolfCourses.ACE_LADDER`) comes from how forgiving each one-shot hole is; after changing a
+hole or the ball, measure again and keep the ladder to holes with room (about 1° and 0.1 of power,
+or a window that reaches full power):
+
+```bash
+scripts/godot.sh --headless --path engine/minigolf --script res://tools/ace_window.gd
+```
+
 ## Screenshots
 
 `scripts/engine-shot.sh` (`--landscape` sideways, `--store` 1080x2424, `--tablet` 2560x1600):
@@ -41,11 +50,12 @@ scripts/engine-shot.sh engine/minigolf run.png 5 -- --hole=coast-5 --autoplay
 scripts/engine-shot.sh engine/minigolf table.png 4 -- --demo --table
 ```
 
-Game options after `--`: `--hole=<id>` plays a hole (`--stroll` without the clock), `--autoplay`
+Game options after `--`: `--hole=<id>` plays a hole, `--autoplay`
 plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily` today's round,
 `--aim-pull=<0..1>` how far the camera pulls out for it (the store shot uses 0, the close chase), `--demo` puts four made-up friends in today's table (written to the save: use it with
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
-`--map=<course>`, `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
+`--map=<course>`, `--normal` (Normal's round), `--normal-card` (a finished round's scorecard), `--ace`
+(Hole in one), `--ace-result` (a run ended on its fourth hole), `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
 `--hole-result`, `--round-result`, `--party-card` (a pass-and-play scorecard half played), `--challenge` (a demo friend's challenge card; `--challenge-play` plays it, `--challenge-result` shows its end, `--lost` the losing one), `--race-check` (an autoplayed round shared and pasted back, printing the table), `--ball=<x>,<z>` and `--ball-from=<x>,<z>` (the resting ball and where the camera comes from), `--no-name` (with `--profile`), `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
 `--twist=none|mirrored|icy|small_cup|night` sets today's twist (with `--hole=<id>`, that hole
 alone as today's round on it), `--round-intro` shows the round's card before it starts (`--daily`
