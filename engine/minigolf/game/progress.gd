@@ -42,6 +42,7 @@ static func normal_round(path := LilloSettings.PATH) -> MinigolfNormalRound:
 static func save_normal_round(played: MinigolfNormalRound, path := LilloSettings.PATH) -> bool:
 	# The hole just recorded starts the next one at no strokes.
 	LilloSettings.write("normal_strokes", 0, path)
+	LilloSettings.write("normal_ball", [], path)
 	if not played.finished():
 		LilloSettings.write("normal_round", played.scores, path)
 		return false
@@ -62,10 +63,21 @@ static func keep_normal_strokes(strokes: int, path := LilloSettings.PATH) -> voi
 	LilloSettings.write("normal_strokes", strokes, path)
 
 
+## Where the ball of Normal's hole in progress lies (or was last putted from, if it was still
+## rolling), [x, y, z]; [] on the tee.
+static func normal_ball(path := LilloSettings.PATH) -> Array:
+	return LilloSettings.read("normal_ball", [], path)
+
+
+static func keep_normal_ball(at: Vector3, path := LilloSettings.PATH) -> void:
+	LilloSettings.write("normal_ball", [at.x, at.y, at.z], path)
+
+
 ## Drops Normal's round under way, its best kept.
 static func drop_normal_round(path := LilloSettings.PATH) -> void:
 	LilloSettings.write("normal_round", [], path)
 	LilloSettings.write("normal_strokes", 0, path)
+	LilloSettings.write("normal_ball", [], path)
 
 
 ## The fewest strokes over a whole Normal round, 0 before one is finished.

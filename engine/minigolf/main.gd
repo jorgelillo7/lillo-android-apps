@@ -273,8 +273,13 @@ func _start_from(args: PackedStringArray) -> void:
 		_show_menu()
 		ui.show_profile("" if args.has("--no-name") else "Lola", 0, 1)
 	elif args.has("--party-card"):
-		party = MinigolfParty.new(["Lola", "Paco", "Abuela Mari", "Iker"], MinigolfDaily.round_of(today))
-		for t in [[260, 2], [310, 2], [420, 3], [290, 2], [240, 1], [500, 4], [380, 3], [270, 2]]:
+		# With --strokes: a finished round without the clock, two players sharing the best total.
+		var strokes_only := args.has("--strokes")
+		party = MinigolfParty.new(["Lola", "Paco", "Abuela Mari", "Iker"], MinigolfDaily.round_of(today), strokes_only)
+		var turns := [[260, 2], [310, 2], [420, 3], [290, 2], [240, 1], [500, 4], [380, 3], [270, 2]]
+		if strokes_only:
+			turns += [[300, 3], [350, 3], [330, 3], [400, 2]]
+		for t in turns:
 			party.record(t[0], t[1])
 		mode = "party"
 		world.build(MinigolfCourses.by_id(party.current_hole()))
@@ -471,6 +476,13 @@ func _start_normal() -> void:
 	mode = "normal"
 	_play(normal.current_hole())
 	sim.strokes = MinigolfProgress.normal_strokes()
+	var lies: Array = MinigolfProgress.normal_ball()
+	if lies.size() == 3 and sim.strokes > 0:
+		sim.position = Vector3(lies[0], lies[1], lies[2])
+		sim.last_rest = sim.position
+		_prev_ball = sim.position
+		camera.chase(hole, sim.position)
+		ball_view.show_ball(sim.position, false, 0.0)
 	# Left after the last stroke and before it came to rest: the hole is over at the limit.
 	if MinigolfNormalRound.out_of_strokes(sim.strokes):
 		_missed()
@@ -668,6 +680,8 @@ func _on_event(e: Dictionary) -> void:
 				_missed()
 			elif _counting_strokes() and MinigolfNormalRound.out_of_strokes(sim.strokes):
 				_missed()
+			elif mode == "normal":
+				MinigolfProgress.keep_normal_ball(sim.position)
 		"holed":
 			audio.play("cup")
 			audio.buzz(40)
@@ -768,6 +782,8 @@ func _keep_result(holed: bool) -> void:
 func _stroke_taken() -> void:
 	if mode == "normal":
 		MinigolfProgress.keep_normal_strokes(sim.strokes)
+		# Left while it rolls, the ball comes back to where it was putted from.
+		MinigolfProgress.keep_normal_ball(sim.last_rest)
 
 
 ## Normal's hole card (the scorecard after the 18th).

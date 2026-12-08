@@ -114,17 +114,20 @@ func test_a_hole_made_in_one_is_kept_as_the_best_run_even_if_the_player_leaves()
 	assert_eq(game.ace_best_before, 1)
 
 
-func test_leaving_a_normal_hole_keeps_its_strokes_and_its_score() -> void:
+func test_leaving_a_normal_hole_keeps_its_strokes_its_ball_and_its_score() -> void:
 	game._start_normal()
 	game.sim.shoot(90.0, MinigolfSim.MIN_POWER)
 	game._stroke_taken()
 	_play_out()
+	var rested: Vector3 = game.sim.position
+	assert_ne(rested, game.hole.to_world(game.hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0))
 	game._show_menu()
 	game._pick_normal()
 	assert_eq(game.ui.current, "normal_start", "a round under way asks to carry on or start again")
 	game._start_normal()
 	assert_eq(game.hole.id, "meadow-1")
 	assert_eq(game.sim.strokes, 1, "the stroke played before leaving still counts")
+	assert_almost_eq(game.sim.position, rested, Vector3.ONE * 0.001, "and the ball is where it stopped")
 	game.sim.strokes = 0
 	_hole_it()
 	game._show_menu()
@@ -174,3 +177,16 @@ func test_a_normal_hole_left_after_its_sixth_stroke_ends_at_seven_on_return() ->
 	assert_eq(game.ui.current, "normal_hole")
 	assert_eq(game.normal.scores, [7])
 	assert_eq(MinigolfProgress.normal_strokes(), 0)
+
+
+func test_a_normal_hole_left_while_the_ball_rolls_comes_back_where_it_was_putted() -> void:
+	game._start_normal()
+	var tee: Vector3 = game.sim.position
+	game.sim.shoot(90.0, 0.5)
+	game._stroke_taken()
+	for i in 10:
+		game._physics_process(1.0 / 60.0)
+	game._show_menu()
+	game._start_normal()
+	assert_eq(game.sim.strokes, 1)
+	assert_almost_eq(game.sim.position, tee, Vector3.ONE * 0.001)

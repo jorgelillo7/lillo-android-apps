@@ -1205,8 +1205,12 @@ func show_party_turn(party: MinigolfParty) -> void:
 	var column := _column(10)
 	panel.add_child(column)
 	if party.finished():
-		var winner: String = party.players[party.standings()[0]]
-		column.add_child(_label(texts.winner % winner, 50, colours.accent))
+		var names: Array = party.winners().map(func(p: int) -> String: return party.players[p])
+		if names.size() == 1:
+			column.add_child(_label(texts.winner % names[0], 50, colours.accent))
+		else:
+			var listed: String = ", ".join(names.slice(0, -1)) + texts.and_last + names[-1]
+			column.add_child(_label(texts.tie % listed, 44, colours.accent))
 	else:
 		column.add_child(_label(texts.pass_to % party.players[party.current_player()], 36, colours.accent))
 	var grid := GridContainer.new()

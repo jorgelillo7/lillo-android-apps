@@ -54,6 +54,12 @@ func total(player: int) -> int:
 	return sum
 
 
+## The players with the best total: more than one on a tie.
+func winners() -> Array:
+	var best := total(standings()[0])
+	return standings().filter(func(p: int) -> bool: return total(p) == best)
+
+
 ## Player indices, best first (least time, or fewest strokes); ties keep turn order.
 func standings() -> Array:
 	var order := range(players.size())
