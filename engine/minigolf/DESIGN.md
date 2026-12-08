@@ -147,5 +147,5 @@ while the track keeps its margins; the HUD's room is pinned by a test against th
 ## Sound
 
 `tools/generate_sounds.py` on the shared synthesiser: the putt (higher for a stronger shot), rail
-knocks scaled by speed, bumpers, the countdown and "Go!", the cup's rattle and drop, a lip-out,
+knocks scaled by speed, bumpers, the cup's rattle and drop, a lip-out,
 the splash, landings, medal jingles; a menu tune and a quicker one while playing.

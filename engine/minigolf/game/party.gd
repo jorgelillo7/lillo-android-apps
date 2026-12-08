@@ -1,5 +1,5 @@
 ## Pass and play: 2 to 4 players on one phone take each hole in turn against the clock; the
-## scorecard sums their times. In Stroll it counts strokes instead.
+## scorecard sums their times, or their strokes when it counts strokes.
 class_name MinigolfParty
 extends RefCounted
 
@@ -8,7 +8,7 @@ const MAX_PLAYERS := 4
 
 var players: Array = []
 var holes: Array = []
-var stroll := false
+var strokes_only := false
 ## results[player][hole] = {ticks, strokes}
 var results: Array = []
 var hole_index := 0
@@ -18,7 +18,7 @@ var player_index := 0
 func _init(names: Array, hole_ids: Array, counting_strokes := false) -> void:
 	players = names.slice(0, MAX_PLAYERS)
 	holes = hole_ids
-	stroll = counting_strokes
+	strokes_only = counting_strokes
 	for p in players:
 		results.append([])
 
@@ -50,11 +50,11 @@ func record(ticks: int, strokes: int) -> void:
 func total(player: int) -> int:
 	var sum := 0
 	for r in results[player]:
-		sum += r.strokes if stroll else r.ticks
+		sum += r.strokes if strokes_only else r.ticks
 	return sum
 
 
-## Player indices, best first (least time, or fewest strokes in Stroll); ties keep turn order.
+## Player indices, best first (least time, or fewest strokes); ties keep turn order.
 func standings() -> Array:
 	var order := range(players.size())
 	order.sort_custom(func(a: int, b: int) -> bool:

@@ -36,7 +36,7 @@ already under way, or its result still on screen, SHALL end and be shared under 
 ### Requirement: A code carries a run and nothing else gets in
 
 A code SHALL hold the day, the player's id, name (12 characters), avatar and ball colour, and per
-hole the time, strokes and ghost (the ball ten times a second, to 5 cm, the first two minutes of the hole: past that the ghost rests where it was and leaves two seconds later), deflated in URL-safe
+hole the time, strokes and ghost (the ball ten times a second from the first putt, to 5 cm, the first two minutes: past that the ghost rests where it was and leaves two seconds later), deflated in URL-safe
 base64 after "PD1". Decoding SHALL refuse a code longer than 12,000 characters, one whose
 inflated size is not what it says or above 32 KB, one cut short, tampered or with bytes left
 over, and any field out of range (avatar, ball, holes, a time of 0 or over ten minutes, strokes
@@ -49,7 +49,8 @@ Every code in a pasted chat SHALL be found, each once.
 - **WHEN** three 25-second holes are encoded **THEN** the code is under 4,000 characters
 - **WHEN** a hole took over ten minutes or 99 strokes **THEN** the game's own code keeps it at the limit and reads back, a round's and a challenge's alike
 - **WHEN** a hole takes longer than two minutes **THEN** its ghost keeps the first 1,200 samples, rests at the last and the code reads back
-- *Verifies:* `test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample`, `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
+- **WHEN** a player waits five seconds before the first putt **THEN** the ghost starts at the tee as the ball is struck, plays from 0 on the clock, and the code is good
+- *Verifies:* `test_a_ghost_starts_with_the_first_shot`, `test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample`, `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
   `test_a_day_of_long_holes_still_fits_a_chat_link`, `test_a_run_over_ten_minutes_reads_back_at_the_limit`
 
 #### Scenario: hostile codes
@@ -93,7 +94,7 @@ played against. "Reply" is offered after a win or a tie; after a loss the card s
 
 #### Scenario: a challenge
 - **WHEN** a challenge code is received **THEN** it holds its one hole and the day's table refuses it
-- **WHEN** a hole is finished in a challenge, Stroll or pass and play **THEN** no course best changes
+- **WHEN** a hole is finished in a challenge, Normal, Hole in one or local play **THEN** no course best changes
 - *Verifies:* `test_a_challenge_carries_one_hole_and_never_joins_the_table`, `test_only_a_course_hole_or_a_round_that_counts_sets_a_best`
 
 #### Scenario: the challenge's end
@@ -179,7 +180,7 @@ starts and on the HUD, and a friend's code SHALL carry its day's twist and be re
 not match. Mirrored, icy and small-cup times SHALL earn no medals nor course bests (night only
 changes the picture): the round's result and the shared message show the twist's tag or badge
 instead of medals, and the card says "No medals or bests today"; the official round and the day's
-table keep the times. Courses, Stroll, pass and play and challenges are always played plain.
+table keep the times. Courses, Normal, Hole in one, local play and challenges are always played plain.
 
 #### Scenario: the day's twist
 - **WHEN** the days from 20801 are drawn **THEN** they give the pinned twists, and every block holds each twist once

@@ -23,9 +23,6 @@ SOUNDS = {
     "bumper": lambda: sequence(tone(note("C5"), note("G5"), 0.09, "square", 0.25, decay=18),
                                tone(note("G5"), note("C6"), 0.06, "square", 0.18, decay=25)),
     "tick": lambda: mix(tone(1800, 1600, 0.03, "sine", 0.45, decay=120), noise(0.02, 0.1, decay=200, seed=4)),
-    "count": lambda: tone(note("A5"), note("A5"), 0.12, "sine", 0.45, decay=16),
-    "go": lambda: mix(tone(note("E6"), note("E6"), 0.3, "sine", 0.45, decay=8),
-                      tone(note("B6"), note("B6"), 0.3, "sine", 0.2, decay=10)),
     # The cup: a rattle, then the drop.
     "cup": lambda: sequence(noise(0.05, 0.3, decay=60, smooth=0.4, seed=13),
                             tone(700, 640, 0.05, "sine", 0.35, decay=50),

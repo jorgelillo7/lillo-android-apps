@@ -1,5 +1,5 @@
 ## Putt Dash's screens over the 3D hole: the menu, the courses and their hole maps, the HUD with
-## the clock, the countdown, hole and round results, the day's table, the profile, pass and play,
+## the clock, hole and round results, Normal's hole and scorecard, Hole in one's results, the day's table, the profile, pass and play,
 ## settings, How to play and About. Emits what the player chose; main.gd decides what happens.
 class_name MinigolfUi
 extends CanvasLayer
@@ -9,8 +9,11 @@ signal courses_picked
 signal course_picked(course: int)
 signal hole_picked(course: int, number: int)
 signal party_picked
-signal party_started(names: Array, use_today: bool)
-signal stroll_picked
+signal party_started(names: Array, use_today: bool, strokes_only: bool)
+signal normal_picked
+signal normal_resumed
+signal normal_restarted
+signal ace_picked
 signal table_picked
 signal paste_picked
 signal share_picked
@@ -65,7 +68,6 @@ var hud_top: VBoxContainer
 var hud_factor := 1.0
 ## "Calm camera": the slipping clock turns red without beating.
 var calm := false
-var countdown_label: Label
 var level_map: LilloLevelMap
 var map_course := 0
 ## (course, number) -> int and -> bool, from main.gd.
@@ -75,7 +77,6 @@ var course_open_of: Callable
 ## () -> Dictionary: the switches as they are now ({sound, music, vibration, calm, aim, look}).
 var settings_of: Callable
 var _toast_layer: Control
-var stroll_map := false
 ## Today's twist (MinigolfTwist), named on the menu.
 var today_twist := MinigolfTwist.NONE
 ## True while something unlocked has not been seen in the locker: a dot on the gear.
@@ -83,7 +84,7 @@ var locker_news := false
 var _unlock_queue: Array = []
 var _unlock_colour := 0
 var _unlock_back := "menu"
-## Said after the strokes on the HUD: the twist the hole is played on.
+## Said after the strokes on the HUD: the twist the hole is played on, or its par.
 var _twist_note := ""
 
 
@@ -207,9 +208,10 @@ func _panel(outline := true) -> PanelContainer:
 
 # --- Menu -----------------------------------------------------------------------------------
 
-## The menu: title, today's round (with today's time once played), courses, pass and play,
-## stroll, the day's table; settings, How to play and sound in the corner.
-func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
+## The menu: title, today's round (with today's time once played), the three modes (Normal with
+## the hole it is on, Hole in one with its best run), pass and play, the day's table; settings,
+## How to play and sound in the corner.
+func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0, ace_best := 0) -> void:
 	var screen := Control.new()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -239,9 +241,12 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool) -> void:
 		column.add_child(_twist_tag(today_twist, 28, texts.today_twist % twist_name(today_twist)))
 	else:
 		column.add_child(_chip(texts.today_hint))
+	var normal_text: String = texts.normal_on % normal_on if normal_on > 0 else texts.normal
+	column.add_child(_centre_row(_button(normal_text, func() -> void: normal_picked.emit())))
 	column.add_child(_centre_row(_button(texts.courses, func() -> void: courses_picked.emit())))
+	var ace_text: String = texts.ace_on % ace_best if ace_best > 0 else texts.ace
+	column.add_child(_centre_row(_button(ace_text, func() -> void: ace_picked.emit())))
 	column.add_child(_centre_row(_button(texts.party, func() -> void: party_picked.emit())))
-	column.add_child(_centre_row(_button(texts.stroll, func() -> void: stroll_picked.emit())))
 	var table_text: String = texts.table + ("  (%d)" % table_rows if table_rows > 0 else "")
 	column.add_child(_centre_row(_button(table_text, func() -> void: table_picked.emit(), colours.ink.lightened(0.25))))
 	var corner := HBoxContainer.new()
@@ -303,12 +308,9 @@ func _centre_row(child: Control) -> HBoxContainer:
 
 # --- Courses and the hole map ---------------------------------------------------------------
 
-func show_courses(stroll: bool) -> void:
-	stroll_map = stroll
+func show_courses() -> void:
 	var column := _column(18)
-	column.add_child(_label(texts.stroll if stroll else texts.courses, 52))
-	if stroll:
-		column.add_child(_chip(texts.stroll_hint))
+	column.add_child(_label(texts.courses, 52))
 	for c in MinigolfCourses.course_count():
 		var name := MinigolfCourses.course_name(c, texts.language)
 		var open: bool = course_open_of.call(c)
@@ -335,7 +337,7 @@ func show_map(course: int) -> void:
 	var stripe := MinigolfPalette.stripe(course)
 	level_map = LilloLevelMap.new(MinigolfCourses.hole_count(course),
 		func(n: int) -> int: return stars_of.call(map_course, n),
-		func(n: int) -> bool: return stroll_map or open_of.call(map_course, n),
+		func(n: int) -> bool: return open_of.call(map_course, n),
 		{"tile": stripe, "tile_lip": stripe.darkened(0.35), "tab": Color(colours.ink, 0.75),
 			"star": colours.gold, "arrow": colours.ink.lightened(0.2), "arrow_lip": colours.ink}, 6)
 	level_map.picked.connect(func(n: int) -> void: hole_picked.emit(map_course, n))
@@ -376,12 +378,6 @@ func _build_hud() -> void:
 	hint_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hud.add_child(hint_label)
-	countdown_label = _label("", 140, Color.WHITE)
-	countdown_label.add_theme_constant_override("outline_size", 28)
-	countdown_label.set_anchors_preset(Control.PRESET_CENTER)
-	countdown_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	countdown_label.grow_vertical = Control.GROW_DIRECTION_BOTH
-	hud.add_child(countdown_label)
 	_set_screen("hud", hud)
 	_fit_hud()
 
@@ -430,15 +426,18 @@ func _fit_hole_label() -> void:
 	hole_label.add_theme_font_size_override("font_size", size)
 
 
-func show_hud(hole_text: String, stroll: bool, twist := MinigolfTwist.NONE) -> void:
+## The HUD for a hole: its name, the clock unless `clockless`, the strokes followed by the twist's
+## name or `note` (Normal's par, Hole in one's single putt).
+func show_hud(hole_text: String, clockless: bool, twist := MinigolfTwist.NONE, note := "") -> void:
 	hole_label.text = hole_text
 	_twist_note = "" if twist == MinigolfTwist.NONE else " · " + twist_name(twist)
+	if note != "":
+		_twist_note += " · " + note
 	_fit_hole_label()
-	clock_plate_node.get_parent().visible = not stroll
+	clock_plate_node.get_parent().visible = not clockless
 	clock_plate_node.scale = Vector2.ONE
 	strokes_label.text = texts.strokes % 0 + _twist_note
 	hint_label.text = ""
-	countdown_label.text = ""
 	show_screen("hud")
 
 
@@ -503,33 +502,22 @@ func set_hint(text: String) -> void:
 	hint_label.text = text
 
 
-func countdown(text: String) -> void:
-	countdown_label.text = text
-	if text != "":
-		countdown_label.pivot_offset = countdown_label.size / 2.0
-		countdown_label.scale = Vector2(1.4, 1.4)
-		create_tween().tween_property(countdown_label, "scale", Vector2.ONE, 0.25)
-
-
 # --- Results --------------------------------------------------------------------------------
 
 ## A finished hole: time, strokes, medal and the medal times; buttons to go on.
-func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, stroll: bool, has_next: bool, can_challenge := false) -> void:
+func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, has_next: bool, can_challenge := false) -> void:
 	var panel := _panel()
 	var column := _column(10)
 	panel.add_child(column)
 	var medal := MinigolfScore.medal(ticks, medals)
 	var heading: String = texts.hole_in_one if strokes == 1 else texts.holed
 	column.add_child(_label(heading, 54, colours.accent))
-	if stroll:
-		column.add_child(_label(texts.one_stroke if strokes == 1 else texts.stroke_count % strokes, 44, colours.ink))
-	else:
-		column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
-		column.add_child(_medal_row(medal))
-		column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
-			MinigolfScore.time(medals[2], texts.language)], CARD_SMALLEST, colours.ink, true))
-		if best:
-			column.add_child(_label(texts.new_best, 30, colours.button))
+	column.add_child(_label(MinigolfScore.time(ticks, texts.language), 64, colours.ink))
+	column.add_child(_medal_row(medal))
+	column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
+		MinigolfScore.time(medals[2], texts.language)], CARD_SMALLEST, colours.ink, true))
+	if best:
+		column.add_child(_label(texts.new_best, 30, colours.button))
 	if has_next:
 		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
 	if can_challenge:
@@ -538,6 +526,107 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, strol
 	column.add_child(_centre_row(_button(texts.map, func() -> void: map_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("hole_result", _centre(panel))
 	show_screen("hole_result")
+
+
+## A hole of Normal: its strokes against its par, the round's total against par so far, and on to
+## the next hole (or the scorecard after the last).
+func show_normal_hole(hole: MinigolfHole, strokes: int, holed: bool, played: MinigolfNormalRound) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	var heading: String = texts.hole_in_one if holed and strokes == 1 else (texts.holed if holed else texts.out_of_strokes)
+	column.add_child(_label(heading, 54 if holed else 40, colours.accent))
+	var score := MinigolfNormalRound.score(strokes, holed)
+	column.add_child(_label(texts.one_stroke if score == 1 else texts.stroke_count % score, 44, colours.ink))
+	column.add_child(_label("%s · %s" % [texts.par % hole.par, MinigolfNormalRound.to_par_text(score - hole.par, texts.language)], 30, colours.ink))
+	column.add_child(_label(texts.par_total % [played.total(), MinigolfNormalRound.to_par_text(played.to_par(), texts.language)]
+		+ "  ·  " + texts.hole_of % [played.index(), MinigolfNormalRound.hole_ids().size()], CARD_SMALLEST, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("normal_hole", _centre(panel))
+	show_screen("normal_hole")
+
+
+## Normal with a round under way: carry on from hole `on_hole`, or start a new round.
+func show_normal_start(on_hole: int) -> void:
+	var panel := _panel()
+	var column := _column(12)
+	panel.add_child(column)
+	column.add_child(_label(texts.normal, 52, colours.accent))
+	column.add_child(_label(texts.normal_hint, 26, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.normal_carry_on % on_hole, func() -> void: normal_resumed.emit(), colours.accent, 32)))
+	column.add_child(_centre_row(_button(texts.normal_new, func() -> void: normal_restarted.emit())))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("normal_start", _centre(panel))
+	show_screen("normal_start")
+
+
+## Normal's scorecard: each hole's par and strokes in two halves of nine, the total against par and
+## the best round.
+func show_normal_card(played: MinigolfNormalRound, best: int, new_best: bool) -> void:
+	var panel := _panel()
+	var column := _column(8)
+	panel.add_child(column)
+	column.add_child(_label(texts.scorecard, 44, colours.accent))
+	var ids := MinigolfNormalRound.hole_ids()
+	for half in 2:
+		var grid := GridContainer.new()
+		grid.columns = 10
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 2)
+		grid.add_child(_cell("", true, true))
+		for i in range(half * 9, half * 9 + 9):
+			grid.add_child(_cell(str(i + 1), true))
+		grid.add_child(_cell("Par", false, true))
+		for i in range(half * 9, half * 9 + 9):
+			grid.add_child(_cell(str(MinigolfCourses.by_id(ids[i]).par)))
+		grid.add_child(_cell(texts.you.capitalize(), true, true))
+		for i in range(half * 9, half * 9 + 9):
+			var text := str(played.scores[i]) if i < played.scores.size() else "·"
+			var cell := _cell(text, true)
+			if i < played.scores.size():
+				var over: int = int(played.scores[i]) - MinigolfCourses.by_id(ids[i]).par
+				if over < 0:
+					cell.add_theme_color_override("font_color", colours.button)
+			grid.add_child(cell)
+		column.add_child(_centre_row(grid))
+	column.add_child(_label(texts.par_total % [played.total(), MinigolfNormalRound.to_par_text(played.to_par(), texts.language)], 40, colours.ink))
+	if new_best:
+		column.add_child(_label(texts.new_best, 30, colours.button))
+	elif best > 0:
+		column.add_child(_label(texts.best_round % best, CARD_SMALLEST, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit(), colours.accent)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("normal_card", _centre(panel))
+	show_screen("normal_card")
+
+
+## Hole in one after a putt: made (on up the ladder), missed (the run's end, with the best run) or
+## the whole ladder made.
+func show_ace_result(run: MinigolfAceRun, best: int, new_best: bool) -> void:
+	var panel := _panel()
+	var column := _column(10)
+	panel.add_child(column)
+	var total := MinigolfAceRun.length()
+	if run.perfect():
+		column.add_child(_label(texts.ace_perfect % total, 46, colours.accent))
+	elif run.over:
+		column.add_child(_label(texts.ace_missed, 54, colours.accent))
+		column.add_child(_label(texts.ace_run % run.holed, 44, colours.ink))
+	else:
+		column.add_child(_label(texts.hole_in_one, 54, colours.accent))
+		column.add_child(_label(texts.hole_of % [run.holed, total], 36, colours.ink))
+	if run.finished():
+		if new_best:
+			column.add_child(_label(texts.new_best, 30, colours.button))
+		else:
+			column.add_child(_label(texts.ace_record % [best, total], 28, colours.ink, true))
+		column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit(), colours.accent)))
+	else:
+		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
+	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	_set_screen("ace_result", _centre(panel))
+	show_screen("ace_result")
 
 
 func _medal_row(medal: MinigolfScore.Medal, named := true) -> Control:
@@ -1063,9 +1152,11 @@ static func draw_flag(canvas: Control, size: float, flag: int, ink: Color) -> vo
 		maxf(2.0, size * 0.03), true)
 
 
-# --- Pass and play --------------------------------------------------------------------------
+# --- Local play ------------------------------------------------------------------------------
 
-func show_party_setup(names: Array) -> void:
+func show_party_setup(names: Array, counting_strokes := false) -> void:
+	# In a dictionary: lambdas capture locals by value, and the switch and the start buttons share it.
+	var choice := {"strokes_only": counting_strokes}
 	var panel := _panel()
 	var column := _column(10)
 	panel.add_child(column)
@@ -1086,13 +1177,19 @@ func show_party_setup(names: Array) -> void:
 		row.add_child(field)
 		fields.append(field)
 		column.add_child(_centre_row(row))
+	var clock_toggle := _button(texts.party_clock_off if choice.strokes_only else texts.party_clock_on, func() -> void: pass)
+	clock_toggle.name = "ClockSwitch"
+	clock_toggle.pressed.connect(func() -> void:
+		choice.strokes_only = not choice.strokes_only
+		clock_toggle.text = texts.party_clock_off if choice.strokes_only else texts.party_clock_on)
+	column.add_child(_centre_row(clock_toggle))
 	var start := func(use_today: bool) -> void:
 		var chosen := []
 		for i in fields.size():
 			var text: String = fields[i].text.strip_edges()
 			if text != "" or i < MinigolfParty.MIN_PLAYERS:
 				chosen.append(MinigolfShareCode.clean_name(text if text != "" else texts.player % (i + 1)))
-		party_started.emit(chosen, use_today)
+		party_started.emit(chosen, use_today, choice.strokes_only)
 	column.add_child(_centre_row(_button(texts.round_today, start.bind(true), colours.accent)))
 	if today_twist != MinigolfTwist.NONE:
 		column.add_child(_label(texts.party_plain % twist_name(today_twist).to_lower(), CARD_SMALLEST, colours.ink, true))
@@ -1125,9 +1222,9 @@ func show_party_turn(party: MinigolfParty) -> void:
 			var r: Array = party.results[p]
 			var text := "·"
 			if h < r.size():
-				text = str(r[h].strokes) if party.stroll else MinigolfScore.seconds(r[h].ticks, texts.language)
+				text = str(r[h].strokes) if party.strokes_only else MinigolfScore.seconds(r[h].ticks, texts.language)
 			grid.add_child(_cell(text))
-		grid.add_child(_cell(str(party.total(p)) if party.stroll else MinigolfScore.seconds(party.total(p), texts.language), true))
+		grid.add_child(_cell(str(party.total(p)) if party.strokes_only else MinigolfScore.seconds(party.total(p), texts.language), true))
 	column.add_child(_centre_row(grid))
 	if party.finished():
 		column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.accent)))

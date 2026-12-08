@@ -821,7 +821,7 @@ func _build_movers() -> void:
 		_movers.append([m, node])
 
 
-## Puts the movers where they stand `tick` ticks after "go".
+## Puts the movers where they stand `tick` ticks after the hole began.
 func show_tick(tick: float) -> void:
 	for pair in _movers:
 		var m: Dictionary = pair[0]

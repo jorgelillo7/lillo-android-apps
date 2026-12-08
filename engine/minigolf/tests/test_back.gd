@@ -46,9 +46,16 @@ func test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_c
 
 
 func test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu() -> void:
-	game._show_courses(false)
+	game._show_courses()
 	_back()
 	assert_eq(game.ui.current, "menu", "from the courses")
+	game._start_normal()
+	assert_eq(game.ui.current, "hud")
+	_back()
+	assert_eq(game.ui.current, "menu", "from a hole of Normal")
+	game._start_ace()
+	_back()
+	assert_eq(game.ui.current, "menu", "from a hole of Hole in one")
 	game.mode = "daily"
 	game._play(MinigolfCourses.hole(0, 1))
 	assert_eq(game.ui.current, "hud")

@@ -225,9 +225,9 @@ func test_only_a_course_hole_or_a_round_that_counts_sets_a_best() -> void:
 	assert_true(MinigolfProgress.record_hole("course", "meadow-1", 400, MinigolfTwist.NONE, PATH))
 	for twist in [MinigolfTwist.MIRRORED, MinigolfTwist.ICY, MinigolfTwist.SMALL_CUP]:
 		assert_false(MinigolfProgress.record_hole("daily", "meadow-1", 100, twist, PATH), MinigolfTwist.NAMES[twist])
-	for mode in ["challenge", "stroll", "party"]:
+	for mode in ["challenge", "normal", "ace", "party"]:
 		assert_false(MinigolfProgress.record_hole(mode, "meadow-1", 100, MinigolfTwist.NONE, PATH), mode)
-	assert_eq(MinigolfProgress.best("meadow-1", PATH), 400, "no twisted round, challenge, stroll or party set it")
+	assert_eq(MinigolfProgress.best("meadow-1", PATH), 400, "no twisted round, challenge, Normal, Hole in one or party set it")
 	assert_true(MinigolfProgress.record_hole("daily", "meadow-1", 300, MinigolfTwist.NIGHT, PATH), "night counts")
 	assert_eq(MinigolfProgress.best("meadow-1", PATH), 300)
 

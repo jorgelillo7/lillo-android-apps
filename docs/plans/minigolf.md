@@ -150,7 +150,7 @@ depend on having a group, but the group is why it is different.
 
 ### The idea in two lines
 
-A round is three short holes on floating islands; the clock runs from "go" until the third ball
+A round is three short holes on floating islands; the clock runs from the first putt until the third ball
 drops. Everybody gets the same round each day, and a link carries your time and your ghost to the
 group, where each friend races it on their own phone.
 
@@ -201,7 +201,8 @@ group, where each friend races it on their own phone.
 | **Today's round** | Three holes picked by the date, the same for everybody, with a daily twist some days (mirrored, icy, small cup, night). The first finished run is the official time; after it the round is practice, as the jornada does |
 | **Courses** | The 27 holes one by one or as a 9-hole course against the clock; bronze, silver, gold; a course's gold cup |
 | **Pass and play** | 2 to 4 players on one device, a round or a course; each plays the hole in turn against the clock, the scorecard between holes; names and avatars remembered |
-| **Stroll** | Any hole with no clock: strokes only. For children, for calm, and the accessibility answer to time pressure |
+| **Normal** | The 18 holes in a row with no clock, each against its par (it replaced Stroll, any hole with no clock, when the first players asked for a round of golf). For children, for calm, and the accessibility answer to time pressure |
+| **Hole in one** | One putt a hole up a ladder of the holes with a forgiving one-shot window; a miss ends the run. What the game's Spanish name promises |
 
 ### Progression
 
@@ -248,7 +249,7 @@ or synthesised, with its own switch. Haptics on shot, rail, cup.
 
 ### Accessibility
 
-- Stroll mode removes time pressure; aim help can stay on for ever.
+- Normal removes time pressure; aim help can stay on for ever.
 - Colours carry no rule alone: ready ring, surfaces and ghosts differ by shape or pattern too, and
   the palette passes `LilloColours`' colour-vision test like Summandos' squad colours.
 - A "calm camera" switch (no shake, no zoom punches) that follows the system's "remove animations".
@@ -366,7 +367,7 @@ that.
 - **The cup is a rule**: an `Area3D` plus speed check, then a scripted drop. No hole in the floor
   collider, so no edge to catch.
 - **Moving obstacles** are `AnimatableBody3D`s whose position is a pure function of the tick
-  count since "go".
+  count since the hole began.
 - **Fallback** if neither engine gives clean rolling: our own fixed-step ball simulation in
   `game/` (a sphere against the same merged boxes and arcs, a height function per piece). It is
   more code but pure, fully testable and lets the physics module go again. The level format

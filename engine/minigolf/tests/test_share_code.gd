@@ -32,6 +32,26 @@ func test_a_code_carries_the_whole_run() -> void:
 	assert_eq(MinigolfShareCode.total(back), MinigolfShareCode.total(run))
 
 
+func test_a_ghost_starts_with_the_first_shot() -> void:
+	var hole := MinigolfCourses.by_id("coast-4")
+	var sim := MinigolfSim.new(hole)
+	var ghost := MinigolfGhost.new()
+	for t in 600:
+		if t == 300:
+			sim.shoot(float(hole.solution[0][0]), float(hole.solution[0][1]))
+		ghost.follow(sim)
+		sim.step()
+		if sim.holed:
+			break
+	ghost.record(sim.position)
+	assert_true(sim.holed)
+	assert_eq(ghost.points[0], hole.to_world(hole.tee) + Vector3(0, MinigolfSim.RADIUS, 0), "the first sample is the tee as the ball is struck")
+	assert_eq(ghost.at(0.0), ghost.points[0])
+	var code := MinigolfShareCode.encode({"day": 20789, "id": 1, "name": "A", "avatar": 0, "ball": 0,
+		"kind": MinigolfShareCode.KIND_CHALLENGE, "holes": [{"hole": hole.id, "ticks": sim.clock(), "strokes": 1, "ghost": ghost}]})
+	assert_false(MinigolfShareCode.read(code).is_empty(), "five seconds lining up the putt still make a good code")
+
+
 func test_a_ghost_comes_back_within_five_centimetres() -> void:
 	var ghost: MinigolfGhost = MinigolfDemo.play(MinigolfCourses.by_id("sierra-5"), MinigolfCourses.by_id("sierra-5").solution).ghost
 	var back: MinigolfGhost = MinigolfGhost.decode(ghost.encode()).ghost
@@ -315,8 +335,7 @@ func test_full_power_shots_from_every_tee_still_decode() -> void:
 				var ghost := MinigolfGhost.new()
 				sim.shoot(a * 45.0, 1.0)
 				for t in 600:
-					if sim.tick % MinigolfGhost.EVERY == 0:
-						ghost.record(sim.position)
+					ghost.follow(sim)
 					sim.step()
 					if sim.holed or (t > 5 and sim.ready()):
 						break

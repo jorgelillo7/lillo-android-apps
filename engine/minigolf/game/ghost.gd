@@ -18,7 +18,13 @@ func record(position: Vector3) -> void:
 		points.append(position)
 
 
-## Where the ghost is `tick` ticks after "go", between its samples.
+## Records `sim`'s ball when a sample is due: from the first shot, on the clock's ticks.
+func follow(sim: MinigolfSim) -> void:
+	if sim.start_tick >= 0 and sim.elapsed() % EVERY == 0:
+		record(sim.position)
+
+
+## Where the ghost is `tick` ticks after its first shot, between its samples.
 func at(tick: float) -> Vector3:
 	if points.is_empty():
 		return Vector3.ZERO
