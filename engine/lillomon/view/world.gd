@@ -19,6 +19,11 @@ var ground: Texture2D = preload("res://assets/tiles/ground.png")
 var pictures := {}
 ## Everything standing on the map, drawn from the back of the map to the front.
 var standing: Node2D
+## The hour of the day the map is lit for, 0 to 23.
+var hour := 12
+var _tint: CanvasModulate
+var _blades: Sprite2D
+var _bumped := Vector2i(-99, -99)
 var map := ""
 var hero := "chica"
 var player: Sprite2D
@@ -45,10 +50,27 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	for child in get_children():
 		child.queue_free()
 	people.clear()
+	var water := LillomonWater.new()
+	water.ground = ground
+	water.quarters = _open_water()
+	add_child(water)
 	standing = Node2D.new()
 	standing.y_sort_enabled = true
 	add_child(standing)
 	_stand_things()
+	_blades = Sprite2D.new()
+	_blades.texture = ground
+	_blades.centered = false
+	_blades.region_enabled = true
+	_blades.region_rect = Rect2(0, LillomonTiles.TERRAINS.find("tall") * TILE + 9, TILE, 7)
+	_blades.offset = Vector2(0, -7)
+	_blades.visible = false
+	standing.add_child(_blades)
+	var clouds := LillomonClouds.new()
+	var size := Vector2(LillomonMaps.size(map) * TILE)
+	clouds.area = Rect2(-size * 0.3, size * 1.6)
+	add_child(clouds)
+	_light()
 	for n in LillomonMaps.MAPS[map].npcs:
 		add_person(n.id, n.actor, Vector2i(n.at[0], n.at[1]), n.facing)
 	player = _sprite(hero)
@@ -57,8 +79,101 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	facing = look
 	moving = false
 	_place(player, at, facing, 0)
+	_in_grass(false)
 	queue_redraw()
 	_follow()
+
+
+## The quarters of water tiles that are open water, which LillomonWater keeps moving.
+func _open_water() -> Array:
+	var found: Array = []
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			var at := Vector2i(x, y)
+			if LillomonTiles.ground(map, at) != "water":
+				continue
+			for q in 4:
+				var corner := Vector2i(q % 2, q / 2)
+				var side := corner * 2 - Vector2i.ONE
+				if LillomonTiles.ground(map, at + Vector2i(0, side.y)) == "water" \
+						and LillomonTiles.ground(map, at + Vector2i(side.x, 0)) == "water" \
+						and LillomonTiles.ground(map, at + side) == "water":
+					found.append({"at": at, "corner": corner})
+	return found
+
+
+## Tints the map for the hour and lights the lamps after dark.
+func _light() -> void:
+	_tint = CanvasModulate.new()
+	var dark := hour >= 21 or hour < 6
+	var low := hour in [6, 7, 19, 20]
+	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
+	add_child(_tint)
+	if not (dark or low):
+		return
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(1.0, 0.9, 0.5, 0.75), Color(1.0, 0.8, 0.3, 0.0)])
+	var glow := GradientTexture2D.new()
+	glow.gradient = gradient
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			if LillomonMaps.tile(map, Vector2i(x, y)) == "l":
+				var light := Sprite2D.new()
+				light.texture = glow
+				light.material = add
+				light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				light.position = Vector2(x + 0.5, y - 0.6) * TILE
+				light.scale = Vector2(1.1, 1.1)
+				add_child(light)
+
+
+## The grass covers the player's feet while they stand in it; `stir` throws a few blades up.
+func _in_grass(stir: bool) -> void:
+	var deep := LillomonTiles.ground(map, player_at) == "tall"
+	_blades.visible = deep
+	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5)
+	if not (deep and stir):
+		return
+	LillomonSound.play("rustle")
+	var blades := CPUParticles2D.new()
+	blades.amount = 8
+	blades.one_shot = true
+	blades.explosiveness = 1.0
+	blades.lifetime = 0.4
+	blades.direction = Vector2.UP
+	blades.spread = 60.0
+	blades.initial_velocity_min = 25.0
+	blades.initial_velocity_max = 55.0
+	blades.gravity = Vector2(0, 160)
+	blades.scale_amount_min = 1.0
+	blades.scale_amount_max = 2.0
+	blades.color = Color("7ed05a")
+	blades.position = Vector2(player_at.x + 0.5, player_at.y + 0.8) * TILE
+	add_child(blades)
+	blades.emitting = true
+	get_tree().create_timer(0.8).timeout.connect(blades.queue_free)
+
+
+## A "!" pops over the player's head. Await it.
+func surprise() -> void:
+	var mark := Sprite2D.new()
+	mark.texture = _picture("res://assets/objects/alert.png")
+	mark.position = Vector2(player_at.x + 0.5, player_at.y - 1.2) * TILE
+	mark.scale = Vector2.ZERO
+	mark.z_index = 10
+	add_child(mark)
+	var tween := create_tween()
+	tween.tween_property(mark, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.45)
+	await tween.finished
+	mark.queue_free()
 
 
 func _stand_things() -> void:
@@ -219,14 +334,20 @@ func _try_step(direction: Vector2i) -> void:
 	var target := player_at + direction
 	_place(player, player_at, facing, 0)
 	if not LillomonMaps.walkable(map, target) or person_at(target) != "":
+		if _bumped != target:
+			_bumped = target
+			LillomonSound.play("bump")
 		return
+	_bumped = Vector2i(-99, -99)
 	moving = true
+	_blades.visible = false
 	var tween := create_tween()
 	tween.tween_property(player, "position", _spot(target), STEP_SECONDS)
 	tween.finished.connect(func() -> void:
 		moving = false
 		player_at = target
 		_place(player, player_at, facing, 0)
+		_in_grass(true)
 		stepped.emit(player_at))
 
 

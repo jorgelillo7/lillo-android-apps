@@ -4,7 +4,7 @@ extends RefCounted
 
 const WORDS := {
 	"es": {
-		"title": "Lillomon", "subtitle": "Corredor del Henares", "beta": "Beta 0.1 · Coslada",
+		"title": "Lillomon", "subtitle": "Corredor del Henares", "beta": "Beta 0.3 · Coslada",
 		"new_game": "Empezar", "continue": "Continuar", "erase": "Partida nueva",
 		"who": "¿Quién eres?", "chica": "Chica", "chico": "Chico",
 		"choose": "Elige a tu lillomon", "choose_hint": "Toca uno para verlo; este será tu compañero",
@@ -64,7 +64,7 @@ const WORDS := {
 		"revisor": ["La línea a San Fernando abre muy pronto. De momento, Coslada es toda tuya."],
 	},
 	"en": {
-		"title": "Lillomon", "subtitle": "Corredor del Henares", "beta": "Beta 0.1 · Coslada",
+		"title": "Lillomon", "subtitle": "Corredor del Henares", "beta": "Beta 0.3 · Coslada",
 		"new_game": "Start", "continue": "Continue", "erase": "New game",
 		"who": "Who are you?", "chica": "Girl", "chico": "Boy",
 		"choose": "Choose your lillomon", "choose_hint": "Tap one to see it; this one will be your partner",

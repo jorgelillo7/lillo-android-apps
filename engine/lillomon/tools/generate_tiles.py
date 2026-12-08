@@ -7,8 +7,7 @@ tiles/ground.png: one row of 16x16 tiles per terrain, in view/tiles.gd's TERRAIN
 0-3 are whole tiles (variants); 4 has its four corners rounded off, 5 its top and bottom edges,
 6 its left and right edges, 7 its four inside corners. The view picks each 8x8 quarter of a tile
 from the column its neighbours call for.
-objects/*.png: things standing on the ground. buildings/<style>_<bottom row>.png: one per building
-in game/maps.gd, named after the map characters of its bottom row.
+objects/*.png: things standing on the ground. (Buildings come from tools/art/buildings.py.)
 """
 import math
 import random
@@ -270,120 +269,22 @@ def fountain():
     return outlined(im)
 
 
-# The town's blocks of flats: brick, green awnings, a flat roof.
-BRICK = [(204, 118, 78, 255), (176, 94, 64, 255), (140, 70, 54, 255)]
-GLASS = [(150, 206, 236, 255), (92, 150, 204, 255)]
-CREAM = (240, 232, 208, 255)
-
-
-def window(d, x, y, w=10, h=9, awning=None):
-    d.rectangle((x, y, x + w - 1, y + h - 1), fill=CREAM)
-    d.rectangle((x + 1, y + 1, x + w - 2, y + h - 2), fill=GLASS[1])
-    d.line((x + 2, y + h - 3, x + w - 4, y + 2), fill=GLASS[0])
-    d.line((x + w // 2, y + 1, x + w // 2, y + h - 2), fill=CREAM)
-    d.line((x, y + h, x + w - 1, y + h), fill=(110, 56, 46, 255))
-    if awning:
-        d.rectangle((x - 1, y - 1, x + w, y + 2), fill=awning[0])
-        for sx in range(x, x + w, 3):
-            d.line((sx, y - 1, sx, y + 2), fill=awning[1])
-        d.line((x - 1, y + 3, x + w, y + 3), fill=(40, 60, 50, 255))
-
-
-def door(d, x, y, colour):
-    d.rectangle((x, y, x + 9, y + 13), fill=(60, 44, 44, 255))
-    d.rectangle((x + 1, y + 1, x + 8, y + 13), fill=colour)
-    d.rectangle((x + 2, y + 2, x + 7, y + 7), fill=GLASS[1])
-    d.line((x + 3, y + 6, x + 6, y + 3), fill=GLASS[0])
-    d.point((x + 7, y + 9), fill=(240, 220, 120, 255))
-
-
-def plaque(d, x, y):
-    d.rectangle((x, y, x + 11, y + 7), fill=(44, 60, 110, 255))
-    d.rectangle((x + 1, y + 1, x + 10, y + 6), fill=(60, 92, 160, 255))
-    for ly in (y + 2, y + 4):
-        d.line((x + 2, ly, x + 9, ly), fill=(236, 240, 250, 255))
-
-
-def building(style, row):
-    """A building `len(row)` tiles wide over a footprint three tiles deep; `row` is its bottom row
-    of map characters (D a door, W a window, s a plaque, B plain wall)."""
-    w, roof, wall = len(row) * S, 22, 58
-    h = roof + wall
-    im = Image.new("RGBA", (w, h + 2), CLEAR)
-    d = ImageDraw.Draw(im)
-    if style == "block":
-        tops, face, awning = [(150, 144, 150, 255), (120, 114, 124, 255), (186, 180, 184, 255)], BRICK, ((58, 150, 96, 255), (226, 240, 226, 255))
-    else:
-        tops, face, awning = [(92, 108, 132, 255), (70, 84, 108, 255), (130, 146, 168, 255)], [(232, 228, 220, 255), (206, 202, 198, 255), (150, 148, 156, 255)], None
-    d.rectangle((0, 0, w - 1, roof - 1), fill=tops[0])
-    d.rectangle((0, 0, w - 1, 2), fill=tops[2])
-    d.rectangle((0, roof - 4, w - 1, roof - 1), fill=tops[1])
-    d.line((0, roof - 5, w - 1, roof - 5), fill=tops[2])
-    if style == "block":
-        for x in range(10, w - 12, 34):
-            d.rectangle((x, 7, x + 8, 13), fill=(214, 214, 222, 255))
-            d.line((x, 14, x + 8, 14), fill=tops[1])
-            d.line((x + 12, 4, x + 12, 13), fill=(60, 60, 70, 255))
-            d.line((x + 10, 5, x + 14, 5), fill=(60, 60, 70, 255))
-    d.rectangle((0, roof, w - 1, h - 1), fill=face[0])
-    if style == "block":
-        for y in range(roof + 3, h, 4):
-            d.line((0, y, w - 1, y), fill=face[1])
-            for x in range((y // 4 % 2) * 4, w, 8):
-                d.point((x, y - 2), fill=face[1])
-    else:
-        d.rectangle((0, roof, w - 1, roof + 5), fill=(46, 150, 150, 255))
-        d.line((0, roof + 6, w - 1, roof + 6), fill=(30, 104, 110, 255))
-        d.rectangle((0, h - 6, w - 1, h - 1), fill=face[1])
-    d.rectangle((w - 3, roof, w - 1, h - 1), fill=face[2])
-    d.line((0, roof, 0, h - 1), fill=face[1])
-    for i, c in enumerate(row):
-        x = i * S + 3
-        if style == "block":
-            for floor in (0, 1):
-                window(d, x, roof + 6 + floor * 17, awning=awning if (i + floor) % 2 == 0 else None)
-        if c == "D":
-            door(d, x, h - 14, (58, 110, 84, 255) if style == "block" else (46, 120, 130, 255))
-        elif c == "W" and style == "station":
-            window(d, x - 2, roof + 14, 14, 24)
-        elif c == "W":
-            window(d, x, h - 15, 10, 9)
-        elif c == "s":
-            plaque(d, x - 1, roof + 22)
-    if style == "station":
-        d.ellipse((w // 2 - 5, 5, w // 2 + 5, 15), fill=CREAM)
-        d.line((w // 2, 10, w // 2, 7), fill=INK)
-        d.line((w // 2, 10, w // 2 + 2, 11), fill=INK)
-    d.rectangle((0, 0, w - 1, h - 1), outline=INK)
-    d.line((0, roof, w - 1, roof), fill=INK)
-    d.rectangle((1, h, w - 1, h + 1), fill=SHADOW)
-    return im
-
-
-## style -> the bottom rows of the buildings drawn in that style.
-BUILDINGS = {
-    "block": ["BDWB", "BWDB", "BWDWWB"],
-    "station": ["BWWDWWB", "BWWsWWB"],
-}
-
-
-def backdrop():
-    """The line of woods behind a fight, tileable sideways."""
-    tree = pack(5, 16, 2, 2)
-    im = Image.new("RGBA", (64, 32), CLEAR)
-    for x in (-16, 0, 16, 32, 48):
-        im.alpha_composite(tree, (x, 2)) if x >= 0 else im.alpha_composite(tree.crop((16, 0, 32, 32)), (0, 2))
-    return im
-
-
 def stand():
-    """The patch of ground a creature stands on in a fight."""
+    """The shadow under a creature in a fight."""
     im = Image.new("RGBA", (64, 20), CLEAR)
-    d = ImageDraw.Draw(im)
-    d.ellipse((0, 2, 63, 19), fill=(36, 140, 52, 255))
-    d.ellipse((2, 2, 61, 16), fill=(104, 208, 88, 255))
-    d.ellipse((8, 4, 55, 13), fill=(140, 226, 110, 255))
+    ImageDraw.Draw(im).ellipse((2, 4, 61, 17), fill=(20, 24, 50, 90))
     return im
+
+
+def alert():
+    """The "!" over someone's head."""
+    im = Image.new("RGBA", (12, 15), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 1, 10, 10), 2, fill=(248, 246, 234, 255))
+    d.polygon([(4, 10), (7, 10), (5, 13)], fill=(248, 246, 234, 255))
+    d.rectangle((5, 3, 6, 6), fill=(226, 85, 58, 255))
+    d.rectangle((5, 8, 6, 8), fill=(226, 85, 58, 255))
+    return outlined(im)
 
 
 def main():
@@ -392,16 +293,11 @@ def main():
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
-        "barn": pack(6, 0, 5, 5),
+        "alert": alert(),
     }
     for name, im in objects.items():
         im.save(out / "objects" / f"{name}.png")
-    for style, rows in BUILDINGS.items():
-        for row in rows:
-            building(style, row).save(out / "buildings" / f"{style}_{row}.png")
-    backdrop().save(out / "battle" / "woods.png")
     stand().save(out / "battle" / "stand.png")
-    pack(1, 10).save(out / "battle" / "grass.png")
     print(out)
 
 

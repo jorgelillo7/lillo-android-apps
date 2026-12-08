@@ -44,25 +44,44 @@ func close() -> void:
 
 
 func show_title(can_continue: bool) -> void:
-	var column := _open(LillomonPalette.SKY)
-	var art := HBoxContainer.new()
-	art.alignment = BoxContainer.ALIGNMENT_CENTER
-	for id in LillomonDex.STARTERS:
-		art.add_child(LillomonWidgets.creature(id, 128))
-	column.add_child(art)
-	var title := LilloTheme.title(texts.t("title"), 96)
+	var column := _open(LillomonPalette.INK)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/title/title.png")
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(art)
+	move_child(art, 1)
+	var centre: CenterContainer = column.get_parent()
+	centre.remove_child(column)
+	centre.queue_free()
+	var page := VBoxContainer.new()
+	_holder.add_child(page)
+	var title := LilloTheme.title(texts.t("title"), 110)
 	title.add_theme_font_override("font", LilloTheme.TITLE_FONT)
-	title.add_theme_color_override("font_color", LillomonPalette.ACCENT)
-	column.add_child(title)
-	var sub := LillomonWidgets.text(texts.t("subtitle"), 34)
+	title.add_theme_color_override("font_color", LillomonPalette.PAPER)
+	title.add_theme_color_override("font_outline_color", LillomonPalette.ACCENT)
+	title.add_theme_constant_override("outline_size", 22)
+	page.add_child(title)
+	var sub := LillomonWidgets.text(texts.t("subtitle"), 34, LillomonPalette.PAPER, true)
+	sub.add_theme_constant_override("outline_size", 10)
+	sub.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(sub)
+	page.add_child(sub)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(gap)
+	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	page.add_child(column)
+	LilloFx.pop_in(title)
 	if can_continue:
 		column.add_child(LilloTheme.button(texts.t("continue"), func() -> void: continued.emit(), 36, 84))
 		column.add_child(LilloTheme.button(texts.t("erase"), func() -> void: new_game.emit(), 28, 64))
 	else:
 		column.add_child(LilloTheme.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
-	var beta := LillomonWidgets.text(texts.t("beta"), 22, LillomonPalette.MUTED)
+	var beta := LillomonWidgets.text(texts.t("beta"), 22, LillomonPalette.PAPER)
+	beta.add_theme_constant_override("outline_size", 8)
+	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	beta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(beta)
 

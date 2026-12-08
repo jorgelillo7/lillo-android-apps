@@ -1,0 +1,81 @@
+"""The map's buildings drawn by Gemini and cut to the tile grid, into assets/buildings/.
+
+  .venv/bin/python engine/lillomon/tools/art/buildings.py [name...]   (no names: all; from the repo root)
+Billed per image. The small block of flats (block_4) is the view and style reference of the wide
+block and the station. Each is as wide as its footprint on the map (16 pixels a tile) and 24 colours.
+Nothing in them is drawn from a real brand or sign.
+"""
+import subprocess, sys, tempfile
+from pathlib import Path
+from PIL import Image
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "buildings"
+RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+STYLE = ("Pixel art sprite of a single building for the overworld map of a 16-bit handheld role-playing game. "
+  "Top-down three-quarter view as in classic 2D RPG maps: the camera looks down from the front, so the front "
+  "wall faces the viewer squarely and the roof is seen from above behind it; no perspective to the sides, "
+  "the building is a straight-on rectangle. Bright daylight from the upper left, cheerful saturated colours, "
+  "crisp square pixels, no anti-aliasing, dark navy one-pixel outlines, two or three shading steps per colour. "
+  "Only the building, centred, filling most of the picture: no ground, no shadow on the ground, no people, no "
+  "trees, no text, no letters, no logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
+## name -> (description, width in tiles)
+BUILDINGS = {
+  "farm_5": ("A Spanish country farmhouse: whitewashed walls, a terracotta tiled roof seen from above, a green wooden door in the middle, two small windows with wooden shutters, a chimney, a stork's nest of twigs on the roof. One storey, wider than tall.", 5),
+  "block_4": ("A small three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with an aerial, two columns of windows with green striped awnings and small balconies, a glass front door in the middle at street level. About as wide as tall.", 4),
+  "block_6": ("A three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with two aerials, four columns of windows with green striped awnings and small balconies, a glass front door at street level. Wider than tall.", 6),
+  "station_7": ("A small modern commuter railway station building: pale concrete and glass front with a teal band along the top, a flat roof seen from above, wide glass doors in the middle, tall windows, a round clock above the doors. One storey, much wider than tall.", 7),
+}
+
+
+def key(path: Path):
+    """Turns the flat magenta round the building into alpha, flood-filled from the corners."""
+    im = Image.open(path).convert("RGBA")
+    px = im.load()
+    seen = set()
+    stack = [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)]
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in seen or not (0 <= x < im.width and 0 <= y < im.height):
+            continue
+        r, g, b, _ = px[x, y]
+        if not (r > 150 and b > 150 and g < 120):
+            continue
+        seen.add((x, y))
+        px[x, y] = (0, 0, 0, 0)
+        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    return im
+
+
+def main(names):
+    RAW.mkdir(exist_ok=True)
+    for name in names or BUILDINGS:
+        text, tiles = BUILDINGS[name]
+        raw = RAW / f"building_{name}.png"
+        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + text, "--aspect", "1:1"]
+        ref = RAW / "building_block_4.png"
+        if name != "block_4" and name != "farm_5" and ref.exists():
+            cmd += ["--ref", str(ref)]
+            cmd[3] += (" Use exactly the same straight-on front view, pixel size, outline and shading as the reference "
+                "image: the front wall is a flat rectangle facing the viewer, with no side wall visible and no "
+                "diagonal lines; it is not isometric. The reference shows the style and the view only.")
+        subprocess.run(cmd, check=True)
+        im = key(raw)
+        im = im.crop(im.getbbox())
+        wide = tiles * 16
+        small = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
+        alpha = small.getchannel("A").point(lambda a: 255 if a > 120 else 0)
+        rgb = small.convert("RGB").quantize(24, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        out = Image.merge("RGBA", (*rgb.split(), alpha))
+        px = out.load()
+        for y in range(out.height):
+            for x in range(out.width):
+                r, g, b, a = px[x, y]
+                # What is left of the magenta on thin things such as aerials.
+                if a and r > 140 and b > 90 and g < 90 and r - g > 80 and b - g > 40:
+                    px[x, y] = (40, 40, 70, 255)
+        out.save(OUT / f"{name}.png")
+        print("made", name, small.size)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

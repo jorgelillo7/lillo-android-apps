@@ -73,8 +73,11 @@ func _show_line() -> void:
 
 func _process(delta: float) -> void:
 	if visible and _text.visible_ratio < 1.0:
+		var before := int(_text.visible_ratio * _text.text.length()) / 3
 		_text.visible_ratio = minf(1.0, _text.visible_ratio + delta * LETTERS_PER_SECOND / maxf(1.0, _text.text.length()))
-	_more.modulate.a = 1.0 if _text.visible_ratio >= 1.0 else 0.0
+		if int(_text.visible_ratio * _text.text.length()) / 3 != before:
+			LillomonSound.play("blip")
+	_more.modulate.a = (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _text.visible_ratio >= 1.0 else 0.0
 
 
 ## A tap or the action button: finishes the line being typed, then moves on.

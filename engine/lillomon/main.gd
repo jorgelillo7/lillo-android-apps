@@ -5,6 +5,10 @@ extends Node2D
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
+## map -> the tune that plays there.
+const TUNES := {"granja": "campo", "humedal": "campo", "valleaguado": "barrio", "estacion": "barrio"}
+## map -> the picture behind its fights.
+const SCENES := {"granja": "campo", "humedal": "humedal", "valleaguado": "barrio", "estacion": "estacion"}
 const HOME := ["valleaguado", Vector2i(3, 5)]
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]
@@ -18,6 +22,7 @@ var pad := LillomonPad.new()
 var dialog := LillomonDialog.new()
 var screens := LillomonScreens.new()
 var battle_view := LillomonBattleView.new()
+var transition := LillomonTransition.new()
 var place: Label
 var rng := RandomNumberGenerator.new()
 var in_world := false
@@ -32,6 +37,11 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(LillomonPalette.INK)
 	add_child(LilloCapture.new())
 	rng.randomize()
+	var audio := LilloAudio.new(LilloAudio.load_effects(LillomonSound.EFFECTS))
+	add_child(audio)
+	LillomonSound.audio = audio
+	audio.click_on_buttons("click")
+	world.hour = int(LilloArgs.value("--hour", str(Time.get_time_dict_from_system().hour), args))
 	add_child(world)
 	add_child(layer)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -52,6 +62,7 @@ func _ready() -> void:
 	ui.add_child(battle_view)
 	ui.add_child(screens)
 	ui.add_child(dialog)
+	ui.add_child(transition)
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
 	world.stepped.connect(_stepped)
@@ -96,6 +107,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 func _show_title() -> void:
 	in_world = false
 	pad.visible = false
+	LillomonSound.music("title")
 	screens.show_title(save.started())
 
 
@@ -122,6 +134,7 @@ func _enter_world() -> void:
 
 
 func _announce() -> void:
+	LillomonSound.music(TUNES.get(world.map, "campo"))
 	place.text = texts.t("map_" + world.map)
 	place.modulate.a = 1.0
 	var tween := create_tween()
@@ -171,6 +184,7 @@ func _interacted(kind: String, id: String) -> void:
 			await _say("madre", "", "madre")
 			save.heal()
 			_keep()
+			LillomonSound.play("heal")
 			await _tell(texts.t("healed"))
 		_:
 			await _say(id, "", id)
@@ -209,13 +223,44 @@ func _first_lillomon() -> void:
 func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 	world.locked = true
 	pad.release()
+	var hurried := battle_view._hurried()
+	if not hurried:
+		LillomonSound.play("encounter")
+		LillomonSound.music("combate" if wild else "rival")
+		if wild:
+			await world.surprise()
+		await transition.into_fight()
 	pad.visible = false
+	battle_view.scene = SCENES.get(world.map, "campo")
 	battle_view.start(LillomonBattle.new(save.lead(), foe, wild), opening)
+	if not hurried:
+		transition.open()
 	var result: Array = await battle_view.finished
 	pad.visible = true
 	world.locked = false
 	_keep()
+	if not hurried:
+		transition.fade = 1.0
+		LillomonSound.music(TUNES.get(world.map, "campo"))
+		transition.lighten()
 	return result[0]
+
+
+## Moves to another map through a short fade.
+func _travel(map: String, at: Vector2i, look: String) -> void:
+	save.map = map
+	save.at = at
+	if battle_view._hurried():
+		world.show_map(map, at, look)
+	else:
+		world.locked = true
+		LillomonSound.play("door")
+		await transition.darken()
+		world.show_map(map, at, look)
+		world.locked = false
+		transition.lighten()
+	_keep()
+	_announce()
 
 
 func _stepped(at: Vector2i) -> void:
@@ -228,11 +273,7 @@ func _stepped(at: Vector2i) -> void:
 			world.show_map(world.map, at + Vector2i.UP, "up")
 			save.at = world.player_at
 			return
-		save.map = exit.to
-		save.at = Vector2i(exit.land[0], exit.land[1])
-		world.show_map(save.map, save.at, world.facing)
-		_keep()
-		_announce()
+		await _travel(exit.to, Vector2i(exit.land[0], exit.land[1]), world.facing)
 		return
 	if not save.started():
 		return
@@ -246,11 +287,7 @@ func _stepped(at: Vector2i) -> void:
 	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name())
 	if not won and save.lead().fainted():
 		save.heal()
-		save.map = HOME[0]
-		save.at = HOME[1]
-		world.show_map(save.map, save.at, "up")
-		_keep()
-		_announce()
+		await _travel(HOME[0], HOME[1], "up")
 		await _say("madre", "", "madre")
 
 

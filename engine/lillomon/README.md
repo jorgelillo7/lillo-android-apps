@@ -17,7 +17,10 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
 
 ## Art
 
-The meadow, woods, barn and the walking figure are cut from "Zelda-like tilesets and sprites" by
-ArMM1998 (CC0; source and checksum in `tools/art/pack/README.md`). The town's ground, blocks of
-flats, station, fences and street furniture are drawn by `tools/generate_tiles.py` in the same
-palette; `tools/generate_actors.py` recolours the figure into each person.
+- The meadow, woods, water and the walking figure are cut from "Zelda-like tilesets and sprites" by
+  ArMM1998 (CC0; source and checksum in `tools/art/pack/README.md`). `tools/generate_tiles.py`
+  adds the town's ground, fences and street furniture in the same palette, and
+  `tools/generate_actors.py` recolours the figure into each person.
+- Creatures, portraits, buildings, battle backdrops and the title picture are drawn by Gemini with
+  the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
+- Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.
