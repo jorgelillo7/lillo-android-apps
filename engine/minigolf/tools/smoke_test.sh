@@ -3,7 +3,7 @@
 # through the real screens: the first launch's first hole (a putt up the lane that holes in one),
 # its result card, the Meadow hole map, the menu, today's round (a putt on its first hole, so the
 # share code and ghosts run on the phone's own engine), Normal's first hole and its card, Hole in
-# one's first putt and its card, the day's table, the menu turned
+# one's first putt and its card, the local-play card, the day's table, the menu turned
 # sideways, then a friend's challenge opened by link: warm, the same link again, and cold. Fails on a crash, the process gone, a link that does not land in the game once and on top (a
 # second copy of the game, or Android's "Open with" chooser, which only a root caller such as
 # `adb root` would see; scripts/check_link_targets.py guards the manifest itself), or any error Godot logs (a script error, a
@@ -46,6 +46,9 @@ putt 0.213
 sleep 7
 shot ace_hole
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # Hole in one's card -> menu
+at 0.50 0.685 3       # Local play: its card with the clock switch
+shot local_play
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # local play -> menu
 at 0.50 0.74 3        # the day's table
 shot table
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2

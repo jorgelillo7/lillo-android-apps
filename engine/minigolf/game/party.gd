@@ -1,4 +1,4 @@
-## Pass and play: 2 to 4 players on one phone take each hole in turn against the clock; the
+## Local play: 2 to 4 players on one phone take each hole in turn against the clock; the
 ## scorecard sums their times, or their strokes when it counts strokes.
 class_name MinigolfParty
 extends RefCounted

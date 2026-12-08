@@ -162,3 +162,15 @@ func test_local_play_without_the_clock_counts_strokes() -> void:
 	await _beat()
 	assert_eq(game.ui.current, "party_turn")
 	assert_eq(game.party.results[0][0].strokes, 7)
+
+
+func test_a_normal_hole_left_after_its_sixth_stroke_ends_at_seven_on_return() -> void:
+	game._start_normal()
+	MinigolfProgress.keep_normal_strokes(MinigolfCourses.MAX_STROKES)
+	game._show_menu()
+	game._start_normal()
+	assert_false(game.playing, "no stroke is left on that hole")
+	await _beat()
+	assert_eq(game.ui.current, "normal_hole")
+	assert_eq(game.normal.scores, [7])
+	assert_eq(MinigolfProgress.normal_strokes(), 0)
