@@ -26,6 +26,7 @@ the script.
 | `play_status.py` | Every app's version here next to what each Google Play track holds | CI |
 | `play_vitals.py` | Android vitals of every app on Google Play, as one table; `--devices` lists the models with the most slow frames | hand |
 | `verify-bundle.sh` | Checks a release bundle before it is uploaded to Play | CI |
+| `check_page_size.py` | Fails when a bundle's 64-bit native libraries do not support 16 KB pages (Play's rule from February 2027); `verify-bundle.sh` runs it | CI |
 
 ## Releasing
 
