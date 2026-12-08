@@ -1,4 +1,3 @@
-New ⛳
-- Three ways to play: Normal (the 18 holes in a row, no clock, against par), Against the clock, and Hole in one: one putt a hole, miss and it's over
-- The clock starts at your first putt: update along with your group so your times compare
-- Local play: 2 to 4 on one phone, with or without the clock
+Fixes ⛳
+- Local play: a tie on top names every winner
+- Normal: carrying on a hole keeps your ball where it stopped

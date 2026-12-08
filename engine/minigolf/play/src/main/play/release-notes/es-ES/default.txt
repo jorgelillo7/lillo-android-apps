@@ -1,4 +1,3 @@
-Novedades ⛳
-- Tres modos: Normal (los 18 hoyos seguidos, sin reloj, contra el par), Contrarreloj y Hoyo en uno: un solo golpe por hoyo; si fallas, se acaba
-- El reloj empieza con tu primer golpe: actualizad todos el juego para que los tiempos se comparen
-- Partida local: de 2 a 4 en un móvil, con o sin reloj
+Arreglos ⛳
+- Partida local: si hay empate en cabeza, ganan todos los empatados
+- Normal: al seguir un hoyo, la bola sigue donde se paró
