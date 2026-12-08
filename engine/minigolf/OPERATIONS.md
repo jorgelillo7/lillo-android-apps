@@ -56,7 +56,7 @@ plays its reference shots, `--aim=<angle>,<power>` shows the aim line, `--daily`
 `engine-shot.sh`, which restores the player's own afterwards), `--menu`, `--courses`,
 `--map=<course>`, `--normal` (Normal's round), `--normal-card` (a finished round's scorecard), `--ace`
 (Hole in one), `--ace-result` (a run ended on its fourth hole), `--party`, `--table`, `--settings`, `--help-card`, `--about`, `--profile`,
-`--hole-result`, `--round-result`, `--party-card` (a pass-and-play scorecard half played), `--challenge` (a demo friend's challenge card; `--challenge-play` plays it, `--challenge-result` shows its end, `--lost` the losing one), `--race-check` (an autoplayed round shared and pasted back, printing the table), `--ball=<x>,<z>` and `--ball-from=<x>,<z>` (the resting ball and where the camera comes from), `--no-name` (with `--profile`), `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
+`--hole-result`, `--round-result`, `--party-card` (a local-play scorecard half played; with `--strokes`, a finished one without the clock and a tie on top), `--challenge` (a demo friend's challenge card; `--challenge-play` plays it, `--challenge-result` shows its end, `--lost` the losing one), `--race-check` (an autoplayed round shared and pasted back, printing the table), `--ball=<x>,<z>` and `--ball-from=<x>,<z>` (the resting ball and where the camera comes from), `--no-name` (with `--profile`), `--mode=stress`, `--look=day|dusk`, `--lang=es|en`.
 `--twist=none|mirrored|icy|small_cup|night` sets today's twist (with `--hole=<id>`, that hole
 alone as today's round on it), `--round-intro` shows the round's card before it starts (`--daily`
 skips it), `--locker` the ball, trail and flag picker, `--unlocked` the "New!" card a new trail gets. `--progress

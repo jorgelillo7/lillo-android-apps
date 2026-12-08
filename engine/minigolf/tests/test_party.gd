@@ -41,3 +41,15 @@ func test_equal_totals_rank_in_turn_order() -> void:
 	strokes.record(100, 3)
 	strokes.record(100, 3)
 	assert_eq(strokes.standings(), [0, 1, 2], "three equal stroke counts keep the turn order")
+
+
+func test_a_tie_on_top_names_every_winner() -> void:
+	var party := MinigolfParty.new(["Ana", "Bea", "Carla"], ["meadow-1"], true)
+	party.record(300, 3)
+	party.record(200, 2)
+	party.record(400, 2)
+	assert_eq(party.winners(), [1, 2], "both on 2 strokes win")
+	var clocked := MinigolfParty.new(["Ana", "Bea"], ["meadow-1"])
+	clocked.record(300, 3)
+	clocked.record(200, 3)
+	assert_eq(clocked.winners(), [1])

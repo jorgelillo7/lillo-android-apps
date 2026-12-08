@@ -36,7 +36,8 @@ played. Each hole's card SHALL show its strokes against its par and the round's 
 so far; the 18th leads to the scorecard (both nines, par and strokes, the total against par and the
 best round). The round SHALL be kept stroke by stroke: a hole's score is kept as soon as it is
 decided, and strokes already played on a hole still count when the player leaves and comes back (the ball
-back on the tee; a hole left after its sixth stroke ends at 7 on return).
+where it stopped, or where it was putted from if it was still rolling; a hole left after its sixth
+stroke ends at 7 on return).
 The menu says which hole the round is on, and Normal then asks to carry on there or start a new
 round; a finished round SHALL keep the fewest strokes as
 the best, a worse one never taking it away.
@@ -51,7 +52,8 @@ the best, a worse one never taking it away.
 - **WHEN** six strokes on a hole come to rest in the game **THEN** no seventh can be played, the hole's card shows, 7 is kept and Normal starts again on the next hole
 - *Verifies:* `test_normal_plays_the_eighteen_holes_in_order`, `test_after_six_strokes_a_hole_scores_seven`,
   `test_a_normal_round_left_halfway_carries_on`, `test_a_finished_normal_round_keeps_the_best_total`,
-  `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_and_its_score`,
+  `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_its_ball_and_its_score`,
+  `test_a_normal_hole_left_while_the_ball_rolls_comes_back_where_it_was_putted`,
   `test_a_normal_hole_left_after_its_sixth_stroke_ends_at_seven_on_return`
 
 ### Requirement: Hole in one is one putt a hole
@@ -103,18 +105,21 @@ Local play ("Partida local") SHALL take 2 to 4 players on one phone (a fifth is 
 plays the current hole in turn, then the first player starts the next hole. A switch on its card
 SHALL play it with the clock (the default) or without, remembered for next time; without the clock
 there is no clock on the HUD, strokes are the score and a hole ends after six strokes, scored 7, as
-in Normal. The scorecard SHALL sum times, or strokes, and rank the least first, ties in turn order.
+in Normal. The scorecard SHALL sum times, or strokes, and rank the least first, ties in turn order; its
+last card SHALL name every player on the best total, as a tie when there is more than one.
 On a twist day, today's holes are played plain in local play, and its card SHALL say so.
 
 #### Scenario: turns and the scorecard
 - **WHEN** three players play two holes **THEN** turns go round each hole and the standings sort by total time
 - **WHEN** five names are given to a party counting strokes **THEN** four play and the fewest strokes rank first
 - **WHEN** players tie on time (or strokes) **THEN** they rank in turn order
+- **WHEN** two players share the best total **THEN** both are named the winners
 - **WHEN** the clock is switched off and a course round started **THEN** the party counts strokes, the switch is remembered, the HUD has no clock and six strokes end a hole at 7
 - **WHEN** local play is opened on a twist day **THEN** its card says today's holes are played plain; on a plain day it says nothing
 - *Verifies:* `test_each_player_takes_the_hole_in_turn_then_the_next_hole`,
   `test_counting_strokes_ranks_the_fewest_first_and_a_party_has_at_most_four`, `test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day`,
-  `test_equal_totals_rank_in_turn_order`, `test_local_play_without_the_clock_counts_strokes`
+  `test_equal_totals_rank_in_turn_order`, `test_local_play_without_the_clock_counts_strokes`,
+  `test_a_tie_on_top_names_every_winner`
 
 ### Requirement: Colours carry no rule alone
 
