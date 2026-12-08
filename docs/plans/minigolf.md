@@ -200,7 +200,7 @@ group, where each friend races it on their own phone.
 |---|---|
 | **Today's round** | Three holes picked by the date, the same for everybody, with a daily twist some days (mirrored, icy, small cup, night). The first finished run is the official time; after it the round is practice, as the jornada does |
 | **Courses** | The 27 holes one by one or as a 9-hole course against the clock; bronze, silver, gold; a course's gold cup |
-| **Pass and play** | 2 to 4 players on one device, a round or a course; each plays the hole in turn against the clock, the scorecard between holes; names and avatars remembered |
+| **Local play** (was Pass and play) | 2 to 4 players on one device, a round or a course; each plays the hole in turn, against the clock or, with the clock off, counting strokes; the scorecard between holes, every winner named on a tie; names, avatars and the clock switch remembered |
 | **Normal** | The 18 holes in a row with no clock, each against its par (it replaced Stroll, any hole with no clock, when the first players asked for a round of golf). For children, for calm, and the accessibility answer to time pressure |
 | **Hole in one** | One putt a hole up a ladder of the holes with a forgiving one-shot window; a miss ends the run. What the game's Spanish name promises |
 
