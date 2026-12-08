@@ -1,0 +1,144 @@
+## The screens before the world: the title, who you are, and the choice of a first lillomon.
+class_name LillomonScreens
+extends Control
+
+signal new_game
+signal continued
+signal hero_chosen(hero: String)
+signal starter_chosen(species: String)
+
+var texts: LillomonTexts
+var _holder: MarginContainer
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+
+
+func _open(colour: Color) -> VBoxContainer:
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	var back := ColorRect.new()
+	back.color = colour
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	_holder = MarginContainer.new()
+	_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_holder)
+	LilloSafeArea.attach(_holder)
+	var centre := CenterContainer.new()
+	_holder.add_child(centre)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	column.custom_minimum_size = Vector2(560, 0)
+	centre.add_child(column)
+	return column
+
+
+func close() -> void:
+	visible = false
+	for child in get_children():
+		child.queue_free()
+
+
+func show_title(can_continue: bool) -> void:
+	var column := _open(LillomonPalette.SKY)
+	var art := HBoxContainer.new()
+	art.alignment = BoxContainer.ALIGNMENT_CENTER
+	for id in LillomonDex.STARTERS:
+		art.add_child(LillomonWidgets.creature(id, 128))
+	column.add_child(art)
+	var title := LilloTheme.title(texts.t("title"), 96)
+	title.add_theme_font_override("font", LilloTheme.TITLE_FONT)
+	title.add_theme_color_override("font_color", LillomonPalette.ACCENT)
+	column.add_child(title)
+	var sub := LillomonWidgets.text(texts.t("subtitle"), 34)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(sub)
+	if can_continue:
+		column.add_child(LilloTheme.button(texts.t("continue"), func() -> void: continued.emit(), 36, 84))
+		column.add_child(LilloTheme.button(texts.t("erase"), func() -> void: new_game.emit(), 28, 64))
+	else:
+		column.add_child(LilloTheme.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
+	var beta := LillomonWidgets.text(texts.t("beta"), 22, LillomonPalette.MUTED)
+	beta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(beta)
+
+
+func show_heroes() -> void:
+	var column := _open(LillomonPalette.SKY)
+	var title := LillomonWidgets.text(texts.t("who"), 56, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	column.add_child(row)
+	for hero in ["chica", "chico"]:
+		var card := VBoxContainer.new()
+		var face := TextureRect.new()
+		face.texture = load("res://assets/portraits/%s.png" % hero)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.custom_minimum_size = Vector2(250, 250)
+		card.add_child(face)
+		card.add_child(LilloTheme.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 34, 80))
+		row.add_child(card)
+
+
+func show_starters() -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 12)
+	var title := LillomonWidgets.text(texts.t("choose"), 46, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	column.add_child(grid)
+	var about := LillomonWidgets.text(texts.t("choose_hint"), 26, LillomonPalette.MUTED)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	about.custom_minimum_size = Vector2(0, 76)
+	var pick := LilloTheme.button(texts.t("pick"), func() -> void: pass, 36, 84)
+	pick.disabled = true
+	var chosen := {"id": ""}
+	pick.pressed.connect(func() -> void:
+		if chosen.id != "":
+			starter_chosen.emit(chosen.id))
+	var cards := {}
+	for id in LillomonDex.STARTERS:
+		var d := LillomonDex.species(id)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(270, 250)
+		card.add_theme_stylebox_override("normal", LillomonWidgets.paper(8))
+		card.add_theme_stylebox_override("hover", LillomonWidgets.paper(8))
+		card.add_theme_stylebox_override("pressed", LillomonWidgets.paper(8))
+		var inside := VBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.alignment = BoxContainer.ALIGNMENT_CENTER
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(inside)
+		var sprite := LillomonWidgets.creature(id, 150)
+		sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		inside.add_child(sprite)
+		var name := LillomonWidgets.text(d.name, 30, LillomonPalette.INK, true)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(name)
+		var chip := LillomonWidgets.element_chip(d.element, texts)
+		chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		inside.add_child(chip)
+		cards[id] = card
+		card.pressed.connect(func() -> void:
+			chosen.id = id
+			about.text = texts.t("about_" + id)
+			about.add_theme_color_override("font_color", LillomonPalette.INK)
+			pick.disabled = false
+			for other in cards:
+				cards[other].modulate = Color.WHITE if other == id else Color(1, 1, 1, 0.55))
+		grid.add_child(card)
+	column.add_child(about)
+	column.add_child(pick)

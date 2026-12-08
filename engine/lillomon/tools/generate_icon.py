@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Draws the launcher icon into assets/icons/: the stork chick on a sky disc.
+
+  .venv/bin/python engine/lillomon/tools/generate_icon.py
+"""
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "assets" / "icons"
+SKY, GRASS = (191, 227, 245, 255), (124, 195, 107, 255)
+
+
+def creature(side):
+    im = Image.open(ROOT / "assets" / "creatures" / "ciguin.png").convert("RGBA")
+    im = im.crop(im.getbbox())
+    scale = side // max(im.size)
+    return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+
+
+def background(side):
+    im = Image.new("RGBA", (side, side), SKY)
+    ImageDraw.Draw(im).rectangle((0, int(side * 0.66), side, side), fill=GRASS)
+    return im
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    back = background(432)
+    back.save(OUT / "adaptive_background_432.png")
+    # The adaptive safe zone is the middle 66%: the creature stays inside it.
+    front = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+    c = creature(230)
+    front.paste(c, ((432 - c.width) // 2, (432 - c.height) // 2 + 6), c)
+    front.save(OUT / "adaptive_foreground_432.png")
+    mono = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+    alpha = front.getchannel("A")
+    mono.paste(Image.new("RGBA", (432, 432), (255, 255, 255, 255)), (0, 0), alpha)
+    mono.save(OUT / "adaptive_monochrome_432.png")
+    whole = Image.alpha_composite(back, front)
+    mask = Image.new("L", (432, 432), 0)
+    ImageDraw.Draw(mask).ellipse((36, 36, 396, 396), fill=255)
+    round_icon = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+    round_icon.paste(whole, (0, 0), mask)
+    round_icon.crop((36, 36, 396, 396)).resize((192, 192), Image.LANCZOS).save(OUT / "main_192.png")
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,45 @@
+"""Dialogue portraits drawn by Gemini, into assets/portraits/<id>.png (256x256, transparent).
+
+  .venv/bin/python engine/lillomon/tools/art/portraits.py [id...]   (no ids: all; from the repo root)
+Billed per image. The first portrait (chica) is the style reference of the others. Every
+character is invented: none is drawn from a real person or an existing character.
+"""
+import subprocess, sys, tempfile
+from pathlib import Path
+from PIL import Image
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "portraits"
+RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+STYLE = ("Anime style character portrait for a dialogue box in a 2D role-playing game: head and shoulders bust, "
+  "facing the viewer slightly turned, clean confident line art, cel shading with two tones, bright saturated "
+  "colours, large expressive anime eyes, simple readable shapes. A single character, centred, nothing else in "
+  "the picture: no text, no frame, no background scenery. An original character: it must not resemble any "
+  "character from an existing game, film or series. ")
+PEOPLE = {
+  "chica": "A cheerful 12-year-old girl from a Spanish town, long dark brown hair in a loose ponytail with a fringe, brown eyes, a yellow zip jacket over a white t-shirt, a small teal backpack strap, determined bright smile.",
+  "chico": "A cheerful 12-year-old boy from a Spanish town, messy short brown hair, brown eyes, a teal hoodie with white drawstrings, a small red backpack strap, eager confident grin.",
+  "rival": "A 13-year-old boy rival, sharp spiky silver-white hair with one lock over an eye, cold violet eyes, a black high-collar coat with a purple scarf, arms crossed, arrogant smirk, competitive and intense.",
+  "charo": "A warm sturdy woman farmer in her sixties, grey hair in a short braid under a straw hat, sun-tanned face with laugh lines, green work overalls over a checked shirt, kind amused smile.",
+}
+
+def main(names):
+    RAW.mkdir(exist_ok=True)
+    ref = RAW / "portrait_chica.png"
+    for name in names or PEOPLE:
+        raw = RAW / f"portrait_{name}.png"
+        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name == "charo" else "green", "--aspect", "1:1"]
+        if name != "chica" and ref.exists():
+            cmd += ["--ref", str(ref)]
+            cmd[3] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."
+        subprocess.run(cmd, check=True)
+        im = Image.open(raw).convert("RGBA")
+        im = im.crop(im.getbbox())
+        side = max(im.size)
+        sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        sq.paste(im, ((side - im.width) // 2, side - im.height))
+        OUT.mkdir(parents=True, exist_ok=True)
+        sq.resize((256, 256), Image.LANCZOS).save(OUT / f"{name}.png")
+        print("made", name)
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

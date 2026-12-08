@@ -1,0 +1,108 @@
+## How the map's characters become pictures: the terrain under each tile, which piece of
+## assets/tiles/ground.png each quarter of a tile takes, and the things standing on it.
+## tools/generate_tiles.py draws the art in the same order.
+class_name LillomonTiles
+extends RefCounted
+
+const SIZE := 16
+const HALF := 8
+const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track"]
+const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
+	"-": "road", "x": "plaza", "p": "platform", "t": "track"}
+## Things that stand on whatever ground is to their left.
+const ON_NEIGHBOUR := "lbsF"
+## Small things drawn flat on the ground.
+const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush"}
+## Tall things the player can walk behind: name and size in pixels.
+const TALL := {"T": "tree", "l": "lamp", "F": "fountain"}
+const BUILDING := "RBWD"
+const STYLES := {"granja": "barn", "valleaguado": "block", "estacion": "station"}
+## Columns of ground.png after the four whole-tile variants.
+const OUTER := 4
+const ROWS_EDGE := 5
+const COLUMNS_EDGE := 6
+const INNER := 7
+
+
+## The terrain at `at`. Past the map's edge the edge tile carries on straight out, so a path that
+## leaves the map does not stop at a wall of trees.
+static func ground(map: String, at: Vector2i) -> String:
+	var size := LillomonMaps.size(map)
+	var inside := at.clamp(Vector2i.ZERO, size - Vector2i.ONE)
+	if inside != at:
+		if inside.x != at.x and inside.y != at.y:
+			return "grass"
+		return GROUND.get(LillomonMaps.tile(map, inside), "grass")
+	var tile := LillomonMaps.tile(map, at)
+	if GROUND.has(tile):
+		return GROUND[tile]
+	if tile in ON_NEIGHBOUR:
+		return GROUND.get(LillomonMaps.tile(map, at + Vector2i.LEFT), "grass")
+	return "grass"
+
+
+## The column of ground.png for one quarter of a tile, given whether the tiles beside it
+## vertically, horizontally and diagonally are the same terrain; -1 is a whole-tile piece.
+static func piece(vertical: bool, horizontal: bool, diagonal: bool) -> int:
+	if not vertical and not horizontal:
+		return OUTER
+	if not vertical:
+		return ROWS_EDGE
+	if not horizontal:
+		return COLUMNS_EDGE
+	return -1 if diagonal else INNER
+
+
+## A number from 0 to `of` - 1 that is always the same for a tile, to vary what is drawn there.
+static func variant(at: Vector2i, of: int) -> int:
+	return absi(at.x * 7349 + at.y * 9151 + at.x * at.y * 31) % of
+
+
+## Which of the sixteen fence pieces joins the fences next to `at`.
+static func fence(map: String, at: Vector2i) -> int:
+	var mask := 0
+	var bit := 1
+	for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if _inside(map, at + d) and LillomonMaps.tile(map, at + d) == "f":
+			mask |= bit
+		bit *= 2
+	return mask
+
+
+## True for a sign that hangs on a building's wall, which the building's own picture shows.
+static func on_wall(map: String, at: Vector2i) -> bool:
+	return LillomonMaps.tile(map, at) == "s" and _inside(map, at + Vector2i.LEFT) \
+		and LillomonMaps.tile(map, at + Vector2i.LEFT) in BUILDING
+
+
+## The map's buildings: [{at (top left tile), size (tiles), picture}].
+static func buildings(map: String) -> Array:
+	var found: Array = []
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			var at := Vector2i(x, y)
+			if not _built(map, at) or _built(map, at + Vector2i.LEFT) or _built(map, at + Vector2i.UP):
+				continue
+			var wide := 1
+			while _built(map, at + Vector2i(wide, 0)):
+				wide += 1
+			var deep := 1
+			while _built(map, at + Vector2i(0, deep)):
+				deep += 1
+			var style: String = STYLES.get(map, "block")
+			var picture := "res://assets/objects/barn.png"
+			if style != "barn":
+				var row := str(LillomonMaps.rows(map)[y + deep - 1]).substr(x, wide)
+				picture = "res://assets/buildings/%s_%s.png" % [style, row]
+			found.append({"at": at, "size": Vector2i(wide, deep), "picture": picture})
+	return found
+
+
+static func _built(map: String, at: Vector2i) -> bool:
+	return _inside(map, at) and (LillomonMaps.tile(map, at) in BUILDING or on_wall(map, at))
+
+
+static func _inside(map: String, at: Vector2i) -> bool:
+	var size := LillomonMaps.size(map)
+	return at.x >= 0 and at.y >= 0 and at.x < size.x and at.y < size.y

@@ -1,0 +1,98 @@
+## The dialogue box: a speaker's name and portrait, text that types itself out, a tap for more.
+class_name LillomonDialog
+extends Control
+
+signal done
+
+const LETTERS_PER_SECOND := 45.0
+
+var _lines: Array = []
+var _index := 0
+var _name: Label
+var _text: Label
+var _portrait: TextureRect
+var _more: Label
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visible = false
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	LilloSafeArea.attach(margin)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_END
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(column)
+	_portrait = TextureRect.new()
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.custom_minimum_size = Vector2(220, 220)
+	_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_portrait)
+	var panel := LillomonWidgets.panel(20)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.custom_minimum_size = Vector2(0, 190)
+	column.add_child(panel)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 6)
+	panel.add_child(inside)
+	_name = LillomonWidgets.text("", 28, LillomonPalette.ACCENT, true)
+	inside.add_child(_name)
+	_text = LillomonWidgets.text("", 30)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inside.add_child(_text)
+	_more = LillomonWidgets.text("▼", 22, LillomonPalette.MUTED)
+	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	inside.add_child(_more)
+
+
+## Shows `lines` one at a time, spoken by `speaker` (with a portrait when `portrait` names one).
+## Await `done`.
+func say(speaker: String, portrait: String, lines: Array) -> void:
+	_lines = lines
+	_index = 0
+	_name.text = speaker
+	_name.visible = speaker != ""
+	var path := "res://assets/portraits/%s.png" % portrait
+	_portrait.texture = load(path) if portrait != "" and ResourceLoader.exists(path) else null
+	_portrait.visible = _portrait.texture != null
+	visible = true
+	_show_line()
+
+
+func _show_line() -> void:
+	_text.text = str(_lines[_index])
+	_text.visible_ratio = 0.0
+
+
+func _process(delta: float) -> void:
+	if visible and _text.visible_ratio < 1.0:
+		_text.visible_ratio = minf(1.0, _text.visible_ratio + delta * LETTERS_PER_SECOND / maxf(1.0, _text.text.length()))
+	_more.modulate.a = 1.0 if _text.visible_ratio >= 1.0 else 0.0
+
+
+## A tap or the action button: finishes the line being typed, then moves on.
+func advance() -> void:
+	if not visible:
+		return
+	if _text.visible_ratio < 1.0:
+		_text.visible_ratio = 1.0
+		return
+	_index += 1
+	if _index >= _lines.size():
+		visible = false
+		done.emit()
+	else:
+		_show_line()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		advance()
+		accept_event()
