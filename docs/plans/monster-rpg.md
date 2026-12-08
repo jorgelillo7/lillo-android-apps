@@ -31,14 +31,52 @@ Not legal advice; the line the plan is drawn on.
   due in November 2026 and was **not found**: check it before release. Menu-driven, turn-based
   capture is the oldest form and the one this plan uses.
 - **Precedent.** Coromon (about 4.5M installs, 4.5), EvoCreo (1.8M, 4.2) and EvoCreo 2 (paid,
-  4.7), and Nexomon are on Google Play with their own creatures and worlds (tracker figures, not
-  read from the listings: to be read on Play in the competitor pass).
+  4.7), and Nexomon are on Google Play with their own creatures and worlds (section 1b).
 - **Real places, invented people.** Town names of the Corredor del Henares are place names and
   free to use. No real person appears: every leader, the rival and the final champion are invented
   characters, and no real business or brand is drawn or named.
 - **Name.** A web search found no game, app or trademark called "Lillomon". Before it is fixed:
-  search Google Play and the EUIPO and Spanish registers. The "-mon" ending is used by several
+  search the EUIPO and Spanish registers (Google Play has none, section 1b). The "-mon" ending is used by several
   unrelated games.
+
+## 1b. Competition on Google Play
+
+Read from each listing on 2026-12-08 (English listing, US store).
+
+| Game (developer) | Installs | Rating (reviews) | Price | Ads / IAP | Size of the game | Updated |
+|---|---|---|---|---|---|---|
+| Coromon (Freedom Games) | 1M+ | 4.6 (24.6K) | Free start, $4.99 unlocks the story | IAP | 120+ creatures, 6 zones, online duels, difficulty settings | Sep 2025 |
+| Nexomon: Extinction (VEWO) | 1M+ | 4.6 (52.4K) | First chapter free | ads + IAP | 381 creatures, 9 elements | Jun 2026 |
+| Nexomon (VEWO) | 1M+ | 3.9 (56.1K) | Free start, $0.99 unlocks | ads + IAP | 300+ creatures, 10 regions, 7 starters | Jun 2026 |
+| EvoCreo (ilmfinity) | 1M+ | 4.4 (56.1K) | Free | ads + IAP | 170+ creatures, 30 hours, offline, arena | Oct 2026 |
+| EvoCreo 2 (ilmfinity) | 100K+ | 4.7 (20.6K) | $4.99 | IAP (DLC), no ads | 300+ creatures, 200+ moves, 100+ traits, offline | Nov 2026 |
+| Battlemons (FDG) | 100K+ | 4.3 (3.8K) | Free | ads + IAP | 56 creatures, 10 elements, 5 regions, stamina, auto battle | Nov 2026 |
+| Siralim 3 (Thylacine) | 10K+ | 4.7 (1.1K) | $4.99 | none | 700+ creatures, random dungeons, gamepad | Jul 2019 |
+
+### What players say
+
+- **Paywalls and ads are the loudest complaint.** Nexomon: "free, up till the third boss, then you
+  are REQUIRED to make a purchase"; Nexomon: Extinction: "an ad before and after every capture";
+  Coromon: a player stopped at the paywall after three years of the demo. The two best rated
+  (EvoCreo 2, Siralim 3) are the ones with no ads, and say so in their listings.
+- **Slow and grindy battles.** Coromon: "grindy at times, battles are sometimes slow"; Battlemons:
+  "our turn takes a lot of time". Players ask for a faster battle speed.
+- **Too little variety between creatures' moves.** Nexomon: Extinction: "not a massive amount of
+  move variety"; EvoCreo: "too few attacking abilities… a lot are similar".
+- **Lost saves.** Nexomon and EvoCreo reviews both tell of progress gone on reinstall.
+- **What is praised**: pixel art and creature designs, roaming "without being level gated",
+  difficulty options, a story with humour, nicknames for creatures (asked for where missing).
+- The comparison with the genre's leader is made in almost every review, as praise: "clearly took
+  inspiration… but improved on them with their own originality". None of these games was taken down.
+
+### The gap
+
+Every one of them is a fantasy world in English, big (120 to 700 creatures) and paid for somehow.
+None is **free with no ads and no purchase**, none is set in **a real place its players know**,
+and none is written in Spanish first. That is the room for this game: smaller (150), whole and
+free, quick battles (a speed setting from the start), techniques that differ, a save that
+survives a reinstall (Android backup, plus an export link), and the towns of the Corredor.
+No app on Play is called Lillomon or close to it (nearest: "Lillio", a nursery app; "Drakomon").
 
 ## 2. The game in a few lines
 
@@ -150,7 +188,7 @@ done in the order the player likes. Saved on the phone; three save slots.
 
 | # | What | Cost |
 |---|---|---|
-| 0 | **Competitor pass on Google Play** (read the listings and reviews of the four above and what players miss) and the name check | 1 session |
+| 0 | **Competitor pass on Google Play** (section 1b, done) and the name check in the trademark registers | done / owner |
 | 1 | **Art test**: 12 creatures (4 lines), one tile set, the player and two people. The owner says yes or no to the look | 2 sessions |
 | 2 | **A playable slice**: Coslada, two routes, San Fernando and its leader; 15 creatures, 12 technique families, capture, the box, saving, running and the rod | 6 to 8 sessions |
 | 3 | The owner plays it on the phone and decides: go on, change or stop | — |
