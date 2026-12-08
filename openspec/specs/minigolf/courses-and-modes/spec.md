@@ -35,7 +35,8 @@ stroke comes to rest (or falls off) outside the cup, which scores 7; no seventh 
 played. Each hole's card SHALL show its strokes against its par and the round's total against par
 so far; the 18th leads to the scorecard (both nines, par and strokes, the total against par and the
 best round). The round SHALL be kept stroke by stroke: a hole's score is kept as soon as it is
-decided, and strokes already played on a hole still count when the player leaves and comes back.
+decided, and strokes already played on a hole still count when the player leaves and comes back (the ball
+back on the tee; a hole left after its sixth stroke ends at 7 on return).
 The menu says which hole the round is on, and Normal then asks to carry on there or start a new
 round; a finished round SHALL keep the fewest strokes as
 the best, a worse one never taking it away.
@@ -46,10 +47,12 @@ the best, a worse one never taking it away.
 - **WHEN** two holes are played and the round is left **THEN** it comes back on the third hole with its total
 - **WHEN** rounds of 54 and then 72 are finished **THEN** the best stays 54 and no round is under way
 - **WHEN** a stroke is played, the player leaves and picks Normal again **THEN** a card offers to carry on or start a new round, and carrying on keeps the stroke; a hole holed and left before its card is kept
+- **WHEN** a hole is left after its sixth stroke, before the ball rests, and Normal carries on **THEN** the hole ends at 7 at once
 - **WHEN** six strokes on a hole come to rest in the game **THEN** no seventh can be played, the hole's card shows, 7 is kept and Normal starts again on the next hole
 - *Verifies:* `test_normal_plays_the_eighteen_holes_in_order`, `test_after_six_strokes_a_hole_scores_seven`,
   `test_a_normal_round_left_halfway_carries_on`, `test_a_finished_normal_round_keeps_the_best_total`,
-  `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_and_its_score`
+  `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_and_its_score`,
+  `test_a_normal_hole_left_after_its_sixth_stroke_ends_at_seven_on_return`
 
 ### Requirement: Hole in one is one putt a hole
 

@@ -23,7 +23,7 @@ static func record(hole_id: String, ticks: int, path := LilloSettings.PATH) -> b
 
 ## Records a hole finished in `mode` ("course", "daily", "challenge", "normal", "ace" or "party")
 ## on `twist`: a course hole and a daily hole on a twist that counts for bests keep the better time;
-## a twisted round, a challenge, Normal, Hole in one and pass and play never change the courses'
+## a twisted round, a challenge, Normal, Hole in one and local play never change the courses'
 ## progress.
 ## True when it set a new best.
 static func record_hole(mode: String, hole_id: String, ticks: int, twist: int, path := LilloSettings.PATH) -> bool:

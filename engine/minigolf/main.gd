@@ -4,7 +4,7 @@
 ## `--daily` today's round, `--courses`, `--map=<course>`, `--normal` (Normal's round, `--normal-card`
 ## its scorecard part played), `--ace` (Hole in one, `--ace-result` a run ended on its fourth hole),
 ## `--party`, `--table`,
-## `--party-card` (a pass-and-play scorecard half played), `--race-check` (an autoplayed round
+## `--party-card` (a local-play scorecard half played), `--race-check` (an autoplayed round
 ## shared and pasted back with a friend's, printing the table), `--settings`, `--help-card`, `--about`, `--profile`
 ## (`--no-name` with no name yet), `--hole-result`, `--round-result`, `--round-intro` (today's round's card),
 ## `--twist=<name>` forces today's twist (with `--hole=`, that hole alone as today's round on it),
@@ -148,7 +148,7 @@ func _check_link(cold := false) -> void:
 
 
 ## True while a hole is on (being played or holed with its result still to come)
-## and between pass-and-play turns, whose scorecard a link must not throw away.
+## and between local-play turns, whose scorecard a link must not throw away.
 func _busy() -> bool:
 	return playing or ui.current == "hud" \
 		or (ui.current == "party_turn" and party != null and not party.finished()) \
@@ -471,6 +471,9 @@ func _start_normal() -> void:
 	mode = "normal"
 	_play(normal.current_hole())
 	sim.strokes = MinigolfProgress.normal_strokes()
+	# Left after the last stroke and before it came to rest: the hole is over at the limit.
+	if MinigolfNormalRound.out_of_strokes(sim.strokes):
+		_missed()
 
 
 ## A new Normal round, the one under way dropped.
@@ -745,6 +748,7 @@ func _missed() -> void:
 			party.record(sim.clock(), MinigolfNormalRound.score(sim.strokes, false))
 			audio.play("lip")
 			ui.show_party_turn(party)
+			ui.toast(texts.out_of_strokes)
 		else:
 			_ace_done())
 

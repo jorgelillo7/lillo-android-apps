@@ -1,5 +1,5 @@
 ## Putt Dash's screens over the 3D hole: the menu, the courses and their hole maps, the HUD with
-## the clock, hole and round results, Normal's hole and scorecard, Hole in one's results, the day's table, the profile, pass and play,
+## the clock, hole and round results, Normal's hole and scorecard, Hole in one's results, the day's table, the profile, local play,
 ## settings, How to play and About. Emits what the player chose; main.gd decides what happens.
 class_name MinigolfUi
 extends CanvasLayer
@@ -209,7 +209,7 @@ func _panel(outline := true) -> PanelContainer:
 # --- Menu -----------------------------------------------------------------------------------
 
 ## The menu: title, today's round (with today's time once played), the three modes (Normal with
-## the hole it is on, Hole in one with its best run), pass and play, the day's table; settings,
+## the hole it is on, Hole in one with its best run), local play, the day's table; settings,
 ## How to play and sound in the corner.
 func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0, ace_best := 0) -> void:
 	var screen := Control.new()
