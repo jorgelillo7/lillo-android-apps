@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks a release bundle before uploading it to Play: signing certificate, version, permissions
-# and the baseline profile.
+# Checks a release bundle before uploading it to Play: signing certificate, version, permissions,
+# 16 KB page support of native libraries and the baseline profile.
 # Usage: scripts/verify-bundle.sh <path/to/app-release.aab>
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
@@ -29,6 +29,9 @@ echo "$manifest" | grep -A1 'E: uses-permission' | grep -oE '"[^"]+"' | tr -d '"
 
 echo "== Native libraries (Play warns about missing debug symbols if any)"
 unzip -l "$aab" | awk '/\.so$/ {print $4}' | sed 's#.*/##' | sort -u
+
+echo "== 16 KB pages (Play refuses updates without them from 1 Feb 2027)"
+python3 "$(dirname "$0")/check_page_size.py" "$aab"
 
 echo "== Baseline profile (precompiled startup; scripts/generate-baseline-profiles.sh)"
 # grep without -q: with pipefail, -q's early exit fails unzip (SIGPIPE) and the check reads "none".

@@ -31,7 +31,7 @@ is uploaded from the Mac with `scripts/engine-release.sh`.
 | `emulator.sh demo on\|off` | Clean status bar for screenshots |
 | `screenshot.sh <out.png>` | Screenshot, dismissing "isn't responding" dialogs first |
 | `tap-text.sh "<label or tag>"` | Tap an element by its on-screen text or Compose test tag (any language, any layout) |
-| `verify-bundle.sh <aab>` | Signature, versionCode, permissions and native libs of a bundle |
+| `verify-bundle.sh <aab>` | Signature, versionCode, permissions, native libs and their 16 KB page support (fails without it) of a bundle |
 | `check_android_env.py` | Health of the local Android setup, as a table (the `check-android-env` skill) |
 | `update_android_studio.sh` | Install the latest stable Android Studio from Google, checking checksum and signature |
 | `setup-python.sh` | Create `.venv` with Pillow/numpy |
