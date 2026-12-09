@@ -8,7 +8,7 @@ signal finished(won: bool, ran: bool)
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
 const NORMAL_PAUSE := 1.1
-const FAST_PAUSE := 0.45
+const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
 
@@ -665,13 +665,11 @@ func _on_technique(e: Dictionary) -> void:
 		_drain(e.who, e.user_left)
 	if e.who == "mine":
 		_show_aliento()
-	await _wait()
 	if e.crit:
-		await _say(texts.t("crit"))
-	if reads > 0:
-		await _say(texts.t("strong"))
-	elif reads < 0:
-		await _say(texts.t("weak"))
+		_message.text += " " + texts.t("crit")
+	if reads != 0:
+		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
+	await _wait()
 	if e.fainted:
 		await _fall(other)
 	if e.get("user_fainted", false):
@@ -717,6 +715,8 @@ func _pay(shares: Array, line_key: String) -> void:
 		var was := m.name()
 		var grown := m.gain(share[1])
 		if m != battle.mine:
+			if line_key == "gains" and grown.levels == 0:
+				continue
 			var line: String = texts.t("gains") % [was, share[1]]
 			if grown.levels > 0:
 				line += " " + texts.t("level_up") % [was, m.level]

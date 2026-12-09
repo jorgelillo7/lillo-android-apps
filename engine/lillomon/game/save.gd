@@ -23,7 +23,7 @@ var flags := {}
 ## How many wild creatures the player has caught.
 var captures := 0
 ## True when the lines of a fight go by quickly.
-var fast := false
+var fast := true
 ## One of LillomonBattle.DIFFICULTY's; it can be changed at any time.
 var difficulty := LillomonBattle.NORMAL
 

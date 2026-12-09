@@ -91,6 +91,8 @@ an attack never holds the fight for a second.
 Each foe SHALL pay as it falls, once, so a creature can level up and evolve in the middle of a
 fight and go on in its new form.
 
+A new game reads its fight lines fast; a saved game keeps the speed it had.
+
 #### Scenario: who earns what
 - **WHEN** the first of two foes falls **THEN** its reward is given then, the creature that is out can evolve before the second comes, and the end of the fight pays only the rest
 - **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
@@ -99,7 +101,8 @@ fight and go on in its new form.
 - *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
   `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`,
   `test_each_foe_pays_as_it_falls_and_never_twice`,
-  `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`
+  `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`,
+  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`
 
 ### Requirement: Leaders
 

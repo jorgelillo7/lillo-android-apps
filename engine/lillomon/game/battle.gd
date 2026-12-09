@@ -17,8 +17,8 @@ extends RefCounted
 const DIFFICULTY := {
 	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0,
 		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
-	"normal": {"foe_best": 0.75, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1,
-		"tactics": 0.35, "switches": 1, "all_smart": false, "counter": false},
+	"normal": {"foe_best": 0.65, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1,
+		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false},
 	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 0, "bocatas": 2,
 		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }

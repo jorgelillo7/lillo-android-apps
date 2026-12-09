@@ -1138,3 +1138,8 @@ func test_each_foe_pays_as_it_falls_and_never_twice() -> void:
 	var nexts: Array = events.filter(func(e: Dictionary) -> bool: return e.type == "next")
 	if not nexts.is_empty():
 		assert_eq(nexts[0].fallen, first, "the event names the foe that fell")
+
+
+func test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed() -> void:
+	assert_true(LillomonSave.new().fast)
+	assert_false(LillomonSave.from_dict({"version": 4, "party": [{"species": "cardillo", "level": 5}]}).fast)

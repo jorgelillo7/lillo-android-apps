@@ -91,7 +91,7 @@ class Strike extends Node2D:
 		var edge := PackedVector2Array()
 		for corner in shape:
 			edge.append(at + (corner - at) * 1.25)
-		draw_colored_polygon(edge, LillomonPalette.INK)
+		draw_colored_polygon(edge, Color(LillomonPalette.INK, colour.a))
 		draw_colored_polygon(shape, colour)
 
 	func _bolt(a: Vector2, b: Vector2, salt: int) -> void:
@@ -233,8 +233,8 @@ class Strike extends Node2D:
 						var lane := way.orthogonal() * (i - 1) * 34.0
 						draw_line(head + lane - way * 120.0, head + lane, Color(_shade(0), 0.85), 10.0 - absi(i - 1) * 3.0)
 				else:
-					_shard(to, 60.0 + 70.0 * hit, 0.3, Color(_shade(0), fade), 6, 0.45)
-					_shard(to, 34.0 + 40.0 * hit, 0.3, Color(_shade(1), fade), 6, 0.45)
+					_shard(to, 36.0 + 30.0 * hit, 0.3, Color(_shade(0), fade), 6, 0.45)
+					_shard(to, 20.0 + 18.0 * hit, 0.3, Color(_shade(1), fade), 6, 0.45)
 
 
 ## A white wash over `parent` that fades: lightning and light.

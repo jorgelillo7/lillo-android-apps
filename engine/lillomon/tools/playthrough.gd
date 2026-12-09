@@ -17,9 +17,12 @@ func _init() -> void:
 	for difficulty in (OS.get_cmdline_user_args() if not OS.get_cmdline_user_args().is_empty() else ["easy", "normal", "hard"]):
 		for starter: String in LillomonDex.STARTERS:
 			var totals := {}
+			var lost_to := {}
 			for run in RUNS:
 				rng.seed = hash([difficulty, starter, run])
 				var gates := _play(starter, difficulty)
+				for who: String in gates.leader.to:
+					lost_to[who] = int(lost_to.get(who, 0)) + int(gates.leader.to[who])
 				for gate: String in gates:
 					var sum: Dictionary = totals.get(gate, {"wild": 0, "lost": 0, "money": 0, "lead": 0, "rest": 0.0, "team": 0})
 					for key: String in sum:
@@ -31,6 +34,10 @@ func _init() -> void:
 				print("   %-12s wild fights %5.1f  lost %4.1f  coins %5.1f  team of %.1f  lead lv %4.1f  others lv %4.1f" % [gate,
 					float(sum.wild) / RUNS, float(sum.lost) / RUNS, float(sum.money) / RUNS, float(sum.team) / RUNS,
 					float(sum.lead) / RUNS, sum.rest / RUNS])
+			var where := ""
+			for who: String in lost_to:
+				where += "  %s %.1f" % [who, float(lost_to[who]) / RUNS]
+			print("   lost to:" + where)
 	quit()
 
 
@@ -38,7 +45,7 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	var save := LillomonSave.new()
 	save.difficulty = difficulty
 	save.party = [LillomonMonster.new(starter, 5)]
-	var state := {"wild": 0, "lost": 0}
+	var state := {"wild": 0, "lost": 0, "to": {}}
 	var gates := {}
 	_fight(save, [_foe(LillomonDex.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)], false, false)
 	save.heal()
@@ -50,13 +57,14 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["captures"] = _mark(save, state)
 	_gate(save, state, func() -> Array:
 		var now := maxi(3, save.best_level() - 1)
-		return [_foe(Game.RIVAL_SECOND, maxi(2, now - 1)), _foe(LillomonDex.grown(LillomonDex.rival_of(starter), now), now)], false)
+		return [_foe(Game.RIVAL_SECOND, maxi(2, now - 1)), _foe(LillomonDex.grown(LillomonDex.rival_of(starter), now), now)], false, "rematch")
 	gates["rematch"] = _mark(save, state)
 	for id in ["entrenador_1", "entrenadora_2", "aprendiz_1", "aprendiza_2"]:
-		_gate(save, state, func() -> Array: return _team(id, save, false), false)
+		_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 	gates["apprentices"] = _mark(save, state)
-	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true)
+	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
+	gates["leader"]["to"] = state.to
 	return gates
 
 
@@ -80,7 +88,7 @@ func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.
-func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool) -> void:
+func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool, who: String) -> void:
 	for attempt in 60:
 		_rest(save)
 		var team: Array = foes.call()
@@ -91,6 +99,7 @@ func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool) 
 			save.money += prize
 			return
 		state.lost += 1
+		state.to[who] = int(state.to.get(who, 0)) + 1
 		save.heal()
 		for i in 3:
 			_wild(save, state, false)
@@ -132,7 +141,11 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		elif battle.must_switch:
 			battle.turn(LillomonBattle.SWITCH + str(save.party.find(LillomonBattle._first_up(save.party))))
 		else:
-			battle.turn(LillomonBattle.best_choice(battle.mine, battle.foe))
+			for e: Dictionary in battle.turn(LillomonBattle.best_choice(battle.mine, battle.foe)):
+				if e.type == "next" and e.has("fallen"):
+					for share: Array in battle.rewards(e.fallen):
+						share[0].gain(share[1])
+					battle.paid.append(e.fallen)
 	var won := battle.won()
 	if won:
 		for share: Array in battle.rewards():
