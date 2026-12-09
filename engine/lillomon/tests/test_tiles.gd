@@ -24,7 +24,7 @@ func test_a_path_that_leaves_the_map_carries_on_past_its_edge() -> void:
 
 
 func test_a_lamp_stands_on_the_ground_beside_it() -> void:
-	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(9, 12)), "F")
+	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(9, 12)), "M")
 	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(9, 12)), "plaza")
 
 

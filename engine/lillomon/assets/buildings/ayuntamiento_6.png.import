@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6ryu725bv6ww"
-path="res://.godot/imported/townhall_6.png-ea4a2b6774b6742d6f9e07860798a014.ctex"
+uid="uid://dqo1aswoh0jxn"
+path="res://.godot/imported/ayuntamiento_6.png-0ea325730c033309cf2425de8cf1a17d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/townhall_6.png"
-dest_files=["res://.godot/imported/townhall_6.png-ea4a2b6774b6742d6f9e07860798a014.ctex"]
+source_file="res://assets/buildings/ayuntamiento_6.png"
+dest_files=["res://.godot/imported/ayuntamiento_6.png-0ea325730c033309cf2425de8cf1a17d.ctex"]
 
 [params]
 

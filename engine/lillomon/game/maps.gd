@@ -2,7 +2,7 @@
 ##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
-##   S statue   C cedar   v olive tree
+##   S statue   C cedar   v olive tree   M sculpture   N big wheel
 class_name LillomonMaps
 extends RefCounted
 
@@ -65,8 +65,8 @@ const MAPS := {
 			"T..rwwwwwwwr~~~~~~~~~~",
 			"T..rwwwwwwwr~~~~~~~~~~",
 			"T..rwwwwwwr.~........T",
-			"T...rrrrrr..~..o.o...T",
-			"T...........~........T",
+			"T...rrrrrr..~..o.oN..T",
+			"T...........~......s.T",
 			"T.,,,,......~...s....T",
 			"T.,,,,,.....~..,,,,..T",
 			"T.,,,,,..b..~..,,,,..T",
@@ -82,7 +82,7 @@ const MAPS := {
 			{"id": "pescador", "at": [14, 9], "actor": "abuelo", "facing": "down", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
-		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
+		"signs": [{"at": [16, 12], "text": "sign_humedal"}, {"at": [19, 11], "text": "sign_ferial"}], "pictures": {},
 		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
 	},
 	"casco": {
@@ -121,7 +121,7 @@ const MAPS := {
 			{"id": "peregrino", "at": [6, 12], "actor": "abuelo", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
-		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "townhall_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,14": "station_7"},
+		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,14": "station_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"valleaguado": {
@@ -129,7 +129,7 @@ const MAPS := {
 			"TTTTTTTTTTTTTTTTTTTT==TT",
 			"T.RRRR.RRRR..RRRRRR.==.T",
 			"T.RRRR.RRRR..RRRRRR.==.T",
-			"T.BDWB.BWDB..BWDWWB.==.T",
+			"T.BDWB.BWDB.sBWDWWB.==.T",
 			"T======================T",
 			"T======================T",
 			"-----------------------T",
@@ -138,8 +138,8 @@ const MAPS := {
 			"=======================T",
 			"T.l..xxxxxxxxxx.l......T",
 			"T....xxxxxxxxxx..rrrrr.T",
-			"T.b..xxxxFxxxxx.rwwwwwrT",
-			"T....xxxxxxxxxxxxxwwwwrT",
+			"T.b..xxxxMxxxxx.rwwwwwrT",
+			"T....xxxxxxsxxxxxxwwwwrT",
 			"T.l..xxxxxxxxxx.rwwwwwrT",
 			"T.............~..rrrrr.T",
 			"T.TT..TT..TT..f........T",
@@ -155,7 +155,7 @@ const MAPS := {
 			{"id": "guardia_cerro", "at": [14, 15], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
 			{"id": "patinadora", "at": [9, 15], "actor": "nina", "facing": "up", "team": [["nocturcio", 6], ["liebarro", 7]], "gives": "cantimplora"},
 		],
-		"signs": [], "pictures": {},
+		"signs": [{"at": [12, 3], "text": "sign_rambla"}, {"at": [11, 13], "text": "sign_mujer"}], "pictures": {"13,1": "library_6"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"estacion": {

@@ -1,7 +1,8 @@
-Beta 0.9.15
+Beta 0.9.16
 - Tres entrenadores más por el camino y una líder con tres lillomon
 - Descansar compensa: te llevas medio golpe y el siguiente tuyo pega la mitad más
 - Quien entra de relevo se cubre
 - Se juega entero con mando
 - La plaza del Real Sitio, con su estatua, sus cedros y sus olivos
-- Retratos en píxel, como el resto del juego
+- Coslada, más Coslada: el ayuntamiento redondo, la biblioteca de la Rambla, la Mujer en su rotonda y la noria del recinto ferial
+- Portada y retratos nuevos en píxel

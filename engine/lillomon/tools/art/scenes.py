@@ -27,21 +27,21 @@ SCENES = {
   "barrio": "The ground is a paved town square of warm stone slabs. Scenery: a row of five-storey red-brick blocks of flats with green striped awnings on the windows, plane trees, a street lamp, a bench.",
   "estacion": "The ground is a grey paved railway platform with a yellow safety line. Scenery: railway tracks with overhead wires, a small modern commuter station building with a clock, a platform canopy, brick flats far away.",
 }
-TITLE = ("Anime style key art for the title screen of a 2D monster-collecting role-playing game, tall vertical poster. "
-  "Golden hour on a grassy hill above a Spanish town of red-brick flats and a church tower in a wide river "
-  "valley with poplars. A 12-year-old girl in a yellow jacket and a 12-year-old boy in a teal hoodie sit side by "
-  "side on the grass, seen from the front, smiling, with the town behind them. With them are the four small round "
-  "cartoon creatures of the last reference image, drawn in the poster's anime style with the same shapes and "
-  "colours, cute and simple, all four whole and clearly visible, huddled close to the children: the round green "
-  "parakeet with a curled head feather sits on top of the girl's head; the small orange-red crayfish with a water "
-  "drop on its head sits on her lap; the chubby sand-coloured lizard with grey slates on its back lies across the "
-  "boy's knees; the small plump dusty-brown sparrow with a black bib, wings folded, and a yellow lightning-bolt "
-  "shaped tail perches on the boy's shoulder. No other creatures and no other animals. The whole group fits inside "
-  "the middle half of the picture's width and sits in the lower middle of the picture; the left and right "
-  "quarters hold only grass and scenery. The upper third of the picture is open sky with soft clouds and nothing "
-  "else, left empty for a logo; the bottom sixth is plain grass. Clean line art, cel shading, bright saturated "
-  "colours. No text, no letters, no logos, no frame. Original characters: they must not resemble any character "
-  "from an existing game, film or series.")
+TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-collecting role-playing game, tall vertical poster, in the "
+  "polished style of the best box art of 1990s handheld role-playing games redrawn as pixel art. True pixel art on a grid about 240 pixels "
+  "wide: crisp square pixels, no anti-aliasing, no blur, no smooth gradients, dark navy outlines, three or four flat shading steps per "
+  "colour, a rich bright saturated palette. Golden hour on a grassy hill above a Spanish town of red-brick flats and a church tower in a "
+  "wide river valley with poplars, the sky warm pink and orange with pixel clouds. The girl and the boy of the first two reference images "
+  "(the same hair, faces and clothes: a girl with a long dark ponytail and a yellow zip jacket, a boy with messy brown hair and a teal "
+  "hoodie) sit side by side on the grass, seen from the front, large in the picture, with carefully drawn expressive pixel-art faces: big "
+  "bright eyes with highlights, eyebrows, noses and wide happy smiles. With them are the four small round creatures of the last reference "
+  "image, same shapes and colours, all four whole and clearly visible: the round green parakeet with a curled head feather on the girl's "
+  "head; the small orange-red crayfish with a water drop on its head on her lap; the chubby sand-coloured lizard with grey slates on its "
+  "back across the boy's knees; the small plump brown sparrow with a black bib and a yellow lightning-bolt tail on the boy's shoulder. No "
+  "other creatures or animals. The group fits inside the middle half of the picture's width and sits in the lower middle; the left and "
+  "right quarters hold only grass, flowers and scenery. The upper third is open sky with clouds and nothing else, left empty for a logo; "
+  "the bottom sixth is plain grass. No text, no letters, no logos, no frame, no interface. Original characters: they must not resemble any "
+  "character from an existing game, film or series.")
 ## The creatures on the cover, shown to the model on one sheet.
 COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
@@ -57,7 +57,7 @@ def main(names):
         if name == "title":
             cmd = [sys.executable, "scripts/gemini_image.py", str(raw), TITLE, "--aspect", "9:16"]
             for ref in ("chica", "chico"):
-                cmd += ["--ref", str(ASSETS / "portraits" / f"{ref}.png")]
+                cmd += ["--ref", str(SOURCE.parent / "portraits" / f"{ref}.png")]
             sheet = Image.new("RGB", (256 * len(COVER), 256), "white")
             for i, creature in enumerate(COVER):
                 sprite = Image.open(ASSETS / "creatures" / f"{creature}.png").convert("RGBA").resize((256, 256), Image.NEAREST)

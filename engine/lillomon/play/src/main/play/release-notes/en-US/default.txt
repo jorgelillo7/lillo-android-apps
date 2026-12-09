@@ -1,7 +1,8 @@
-Beta 0.9.15
+Beta 0.9.16
 - Three more trainers on the way and a leader with three lillomon
 - Resting pays: you take half the hit and your next one lands half as hard again
 - A lillomon that comes in takes cover
 - The whole game plays with a controller
 - The Real Sitio square, with its statue, cedars and olive trees
-- Portraits in pixels, like the rest of the game
+- More of Coslada: the round town hall, the library on La Rambla, the Woman on her roundabout and the fairground big wheel
+- A new cover and portraits in pixel art

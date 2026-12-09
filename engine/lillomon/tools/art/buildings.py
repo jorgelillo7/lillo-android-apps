@@ -1,4 +1,5 @@
-"""The map's buildings drawn by Gemini and cut to the tile grid, into assets/buildings/.
+"""The map's buildings drawn by Gemini and cut to the tile grid, into assets/buildings/, and the
+few standing things too rich to draw by code (THINGS), into assets/objects/.
 
   .venv/bin/python engine/lillomon/tools/art/buildings.py [name...]   (no names: all; from the repo root)
 Billed per image. The small block of flats (block_4) is the view and style reference of the wide
@@ -23,12 +24,25 @@ BUILDINGS = {
   "farm_5": ("A Spanish country farmhouse: whitewashed walls, a terracotta tiled roof seen from above, a green wooden door in the middle, two small windows with wooden shutters, a chimney, a stork's nest of twigs on the roof. One storey, wider than tall.", 5),
   "block_4": ("A small three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with an aerial, two columns of windows with green striped awnings and small balconies, a glass front door in the middle at street level. About as wide as tall.", 4),
   "block_6": ("A three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with two aerials, four columns of windows with green striped awnings and small balconies, a glass front door at street level. Wider than tall.", 6),
-  "townhall_6": ("A small Spanish town hall: cream plaster front with a brick base, a row of round arches at street level, a balcony with three plain flagpoles and no flags, a square clock above the middle door, a terracotta tiled roof seen from above. Two storeys, wider than tall.", 6),
   "vet_4": ("A small neighbourhood veterinary clinic: white tiled front with a mint-green band, a big shop window showing a pet bed, a glass door in the middle, a plain green cross sign above the door with a paw print, a flat roof seen from above. One storey, about as wide as tall.", 4),
   "brick_4": ("An eighteenth-century Spanish town house: front of red brick with small pale flint stones set in rows, a wooden door in the middle, two windows with iron balconies above, a long terracotta tiled roof seen from above. Two storeys, about as wide as tall.", 4),
   "factory_8": ("The front of an eighteenth-century royal cloth factory in Spain: pale grey stone, five tall bays with large windows, the middle bay standing forward with a big arched wooden door and a carved stone shield with no figure on it above, a long slate roof seen from above with two small dormers. Two storeys, much wider than tall, grand and symmetrical.", 8),
   "shop_4": ("A small Spanish neighbourhood corner shop that sells everything: plain plaster front, a wide shop window crammed with goods, crates of fruit and stacked bottles on the pavement by the open door, a striped orange and white awning, a blank signboard above with no letters, a flat roof seen from above. One storey, about as wide as tall.", 4),
+  "ayuntamiento_6": ("A modern Spanish town hall of the 1990s: a wide round drum of warm red brick, like a low cylinder seen straight from the front, with three rows of small square windows, the top row tiny, tall glass doors in the middle at street level between brick pillars, two plain flagpoles with no flags by the door, a flat roof seen from above. Three storeys, a little wider than tall.", 6),
+  "library_6": ("A modern public library: a clean box of three floors, the ground floor of pale grey stone with a glass door in the middle, the two floors above each a long band of tall glass windows separated by narrow upright panels of warm orange wood, thin pale zinc bands between the floors, and a plain white band along the top with no letters; a flat roof seen from above. Much wider than tall.", 6),
   "station_7": ("A small modern commuter railway station building: pale concrete and glass front with a teal band along the top, a flat roof seen from above, wide glass doors in the middle, tall windows, a round clock above the doors. One storey, much wider than tall.", 7),
+}
+
+
+## Things that stand on the map, into assets/objects/: name -> (description, width in pixels)
+THING = ("Pixel art sprite of a single object for the overworld map of a 16-bit handheld role-playing game, seen from "
+  "the front and slightly from above as in classic 2D RPG maps. Bright daylight from the upper left, crisp square "
+  "pixels, no anti-aliasing, dark navy one-pixel outlines, two or three shading steps per colour. Only the object, "
+  "centred, filling most of the picture: no ground, no shadow on the ground, no people, no text, no letters, no "
+  "logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
+THINGS = {
+  "mujer": ("A monumental public sculpture in dark grey bronze: the head, neck, shoulders and upper chest of a woman rising straight out of the ground as if the rest were buried, arms going down into the ground at her sides, her face lifted to the sky, hair gathered at the nape, smooth simplified forms like a modern statue, plain and dignified, with no detail on the chest.", 36),
+  "noria": ("A small fairground big wheel drawn very simply and boldly: a thick red round rim, six thick white spokes from a yellow hub, six chunky cabins hanging from the rim in yellow, teal and blue, on a thick grey A-shaped stand, with a little red-and-white striped ticket booth at its foot. Few big shapes, nothing thin. Daytime, bright colours; the magenta shows between the spokes.", 56),
 }
 
 
@@ -53,10 +67,11 @@ def key(path: Path):
 
 def main(names):
     RAW.mkdir(exist_ok=True)
-    for name in names or BUILDINGS:
-        text, tiles = BUILDINGS[name]
+    for name in names or [*BUILDINGS, *THINGS]:
+        thing = name in THINGS
+        text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
-        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + text, "--aspect", "1:1"]
+        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else STYLE) + text, "--aspect", "1:1"]
         ref = RAW / "building_block_4.png"
         if not ref.exists() and (OUT / "block_4.png").exists():
             # The finished block, enlarged on magenta, stands in for its lost raw picture.
@@ -65,15 +80,23 @@ def main(names):
             sheet = Image.new("RGB", (max(done.size) + 64,) * 2, (255, 0, 255))
             sheet.paste(done, ((sheet.width - done.width) // 2, (sheet.height - done.height) // 2), done)
             sheet.save(ref)
-        if name != "block_4" and name != "farm_5" and ref.exists():
+        if not thing and name != "block_4" and name != "farm_5" and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += (" Use exactly the same straight-on front view, pixel size, outline and shading as the reference "
                 "image: the front wall is a flat rectangle facing the viewer, with no side wall visible and no "
                 "diagonal lines; it is not isometric. The reference shows the style and the view only.")
         subprocess.run(cmd, check=True)
         im = key(raw)
+        if thing:
+            # A thing may be open inside, as a wheel between its spokes: magenta goes wherever it is.
+            px = im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    r, g, b, _ = px[x, y]
+                    if r > 150 and b > 150 and g < 120:
+                        px[x, y] = (0, 0, 0, 0)
         im = im.crop(im.getbbox())
-        wide = tiles * 16
+        wide = tiles if thing else tiles * 16
         small = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
         alpha = small.getchannel("A").point(lambda a: 255 if a > 120 else 0)
         rgb = small.convert("RGB").quantize(24, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
@@ -85,7 +108,7 @@ def main(names):
                 # What is left of the magenta on thin things such as aerials.
                 if a and r > 140 and b > 90 and g < 90 and r - g > 80 and b - g > 40:
                     px[x, y] = (40, 40, 70, 255)
-        out.save(OUT / f"{name}.png")
+        out.save((OUT.parent / "objects" if thing else OUT) / f"{name}.png")
         print("made", name, small.size)
 
 
