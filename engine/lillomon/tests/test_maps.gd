@@ -8,7 +8,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMP".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqk".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -163,3 +163,14 @@ func test_the_pass_and_the_resting_place_are_saved() -> void:
 	assert_eq(old.goal()[0], "goal_sanfer", "a save that ended the old beta is sent on")
 	var lost := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "estacion", "x": 5, "y": 8})
 	assert_true(LillomonMaps.walkable(lost.map, lost.at), "a place that is no longer ground is not kept")
+
+
+func test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter() -> void:
+	var leads := func(from: String) -> Array:
+		return LillomonMaps.MAPS[from].exits.map(func(e: Dictionary) -> String: return e.to)
+	assert_true(leads.call("humedal").has("puerto"))
+	assert_false(leads.call("humedal").has("casco"), "the old town is not next to the wetland")
+	assert_true(leads.call("puerto").has("casco"))
+	assert_true(leads.call("casco").has("puerto"))
+	for e: Dictionary in LillomonMaps.MAPS.puerto.exits + LillomonMaps.MAPS.humedal.exits + LillomonMaps.MAPS.casco.exits:
+		assert_true(LillomonMaps.walkable(e.to, Vector2i(e.land[0], e.land[1])), "%s lands on ground" % e.to)

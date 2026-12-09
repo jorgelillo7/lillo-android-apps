@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 26 | 0.9.17 | 2026-12-10 | Coslada laid out as on the real map: a new quarter, Barrio del Puerto, between the Humedal and the old town; Valleaguado in order from west to east, with the Woman on her roundabout, the library, La Rambla's pond, its playground on a floor of colours and the shopping centre, and the sports centre to the north; Coslada Central drawn from the station; a boardwalk over the Humedal's lagoon. |
 | 25 | 0.9.16 | 2026-12-09 | Coslada drawn from the place: the round brick town hall, the Woman of Coslada on her roundabout, and a wider Valleaguado with the library, La Rambla's shopping centre and playground, and the sports centre with its court; each with its sign. A new cover in pixel art. |
 | 24 | 0.9.15 | 2026-12-09 | Fights ask for more thought: a rest lets half the hit through and the next hit lands half as hard again, and a creature that comes in takes cover; three more trainers on the way (the wetland, Valleaguado, the station), the leader with three creatures. A controller or a keyboard plays the whole game. The Real Sitio's square has its statue, cedars and olive trees; the portraits share the game's pixel grain. |
 | 23 | 0.9.14 | 2026-12-09 | The strength step "+" opens at level 8 instead of 12, so choosing strength against breath is played inside the demo; the foe's breath is drawn as a bar under its health. |

@@ -4,6 +4,7 @@ extends RefCounted
 
 const WORDS := {
 	"es": {
+			"map_puerto": "Barrio del Puerto",
 			"map_casco": "El Casco",
 			"map_canada": "La Cañada",
 			"map_realsitio": "San Fernando · Real Sitio",
@@ -29,6 +30,10 @@ const WORDS := {
 			"vet_broke": ["Curados. ¿No te llega? Te lo apunto. Esto no es una ONG, pero tampoco soy un monstruo."],
 			"won_money": "Ganas %d monedas.", "money": "Monedas: %d",
 			"funcionario": ["¿La credencial de los sellos? Ventanilla tres.", "Solo hay dos ventanillas."],
+			"vecina_puerto": ["Calle Mar Báltico, calle Océano Pacífico, calle Puerto de Bilbao… y el mar más cercano, a cuatro horas en coche."],
+			"jubilado_puerto": ["Cuando yo era chico esto era campo. Ahora es campo con pisos."],
+			"corredor_puerto": ["Doy vueltas a la pista hasta que mi Liebarro se canse. Todavía no ha pasado."],
+			"sign_puerto": "BARRIO DEL PUERTO. Al sur, el Humedal. Al este, Coslada Central y el Casco.",
 			"jubilado_casco": ["Yo bajo a ver el cartel de las incidencias. Dos días es el récord. Lo vi con estos ojos."],
 			"vecina_estacion": ["¿Has visto el cartel? «San Fernando». Y la estación está en Coslada, en nuestro barrio.", "Es nuestra. Que conste."],
 			"megafonia": ["Lejanías informa: los trenes circulan con retraso debido a la huelga.", "Rogamos disculpen las molestias. Otra vez."],
@@ -307,6 +312,7 @@ const WORDS := {
 		"madre": ["¡Pero bueno, qué pinta traéis! Venga, a descansar un rato."],
 	},
 	"en": {
+			"map_puerto": "Barrio del Puerto",
 			"map_casco": "El Casco",
 			"map_canada": "La Cañada",
 			"map_realsitio": "San Fernando · Real Sitio",
@@ -332,6 +338,10 @@ const WORDS := {
 			"vet_broke": ["All healed. Not enough on you? I will put it on the slate. This is no charity, but I am no monster either."],
 			"won_money": "You win %d coins.", "money": "Coins: %d",
 			"funcionario": ["The pass for the stamps? Window three.", "There are only two windows."],
+			"vecina_puerto": ["Baltic Sea Street, Pacific Ocean Street, Port of Bilbao Street… and the nearest sea four hours away by car."],
+			"jubilado_puerto": ["When I was a boy this was all fields. Now it is fields with flats."],
+			"corredor_puerto": ["I run laps of the court until my Liebarro gets tired. It hasn't happened yet."],
+			"sign_puerto": "BARRIO DEL PUERTO. South, the Humedal. East, Coslada Central and the old town.",
 			"jubilado_casco": ["I come down to watch the incident board. Two days is the record. I saw it with these eyes."],
 			"vecina_estacion": ["Have you seen the sign? “San Fernando”. And the station is in Coslada, in our quarter.", "It is ours. For the record."],
 			"megafonia": ["Lejanías informs: trains are running late because of the strike.", "We apologise for the inconvenience. Again."],

@@ -9,10 +9,10 @@ extends Node2D
 const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio"}
+	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio"}
+	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio"}
 const HOME := ["valleaguado", Vector2i(3, 5)]
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
@@ -33,7 +33,7 @@ const CHARO_BASKETS := 5
 const RIVAL_SECOND := "nocturcio"
 ## Where the mascot waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
-const MASCOT_AT := Vector2i(12, 11)
+const MASCOT_AT := Vector2i(18, 12)
 const MASCOT_LEVEL := 5
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]

@@ -2,11 +2,11 @@
 ##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
-##   S statue   C cedar   v olive tree   M sculpture   P playground
+##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk
 class_name LillomonMaps
 extends RefCounted
 
-const WALKABLE := ".,=-~xpo"
+const WALKABLE := ".,=-~xpoqk"
 const START_MAP := "granja"
 const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.
@@ -55,15 +55,15 @@ const MAPS := {
 	},
 	"humedal": {
 		"rows": [
-			"TTTTTTTTTT~~TTTTTTTTTT",
-			"T.........~~....,,,,,T",
-			"T..,,,....~~....,,,,,T",
-			"T..,,,....~~.....,,,.T",
-			"T.........~~.........T",
+			"T~~TTTTTTT~~TTTTTTTTTT",
+			"T~~.......~~....,,,,,T",
+			"T~~,,,....~~....,,,,,T",
+			"T~~,,,....~~.....,,,.T",
+			"T~~~~~~~~~~~.........T",
 			"T...rrrrrr~~..b......T",
 			"T..rwwwwwwr~.........T",
-			"T..rwwwwwwwr~~~~~~~~~~",
-			"T..rwwwwwwwr~~~~~~~~~~",
+			"T..rwwwwkkkk~~~~~~...T",
+			"T..rwwwwwwwr~........T",
 			"T..rwwwwwwr.~........T",
 			"T...rrrrrr..~..o.o...T",
 			"T...........~........T",
@@ -74,16 +74,44 @@ const MAPS := {
 			"T..,,,...............T",
 			"TTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [10, 0], "to": "granja", "land": [10, 12]}, {"at": [11, 0], "to": "granja", "land": [11, 12]}, {"at": [21, 7], "to": "casco", "land": [1, 8]}, {"at": [21, 8], "to": "casco", "land": [1, 9]}],
+		"exits": [{"at": [10, 0], "to": "granja", "land": [10, 12]}, {"at": [11, 0], "to": "granja", "land": [11, 12]}, {"at": [1, 0], "to": "puerto", "land": [11, 14]}, {"at": [2, 0], "to": "puerto", "land": [12, 14]}],
 		"npcs": [
 			{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"},
-			{"id": "pajarera", "at": [13, 4], "actor": "nina", "facing": "down"},
+			{"id": "pajarera", "at": [8, 7], "actor": "nina", "facing": "left"},
 			{"id": "corredor", "at": [8, 13], "actor": "vecino", "facing": "up"},
 			{"id": "pescador", "at": [14, 9], "actor": "abuelo", "facing": "down", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
 		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
+	},
+	"puerto": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTT",
+			"T.RRRR.RRRR..RRRRRR....T",
+			"T.RRRR.RRRR..RRRRRR..o.T",
+			"T.BDWB.BWDB..BWDWWB.s..T",
+			"T======================T",
+			"T======================T",
+			"T-----------------------",
+			"T-----------------------",
+			"T=======================",
+			"T=======================",
+			"T.l..xxxxxx~~l.........T",
+			"T....xxFxxx~~.RRRRRR...T",
+			"T.b..xxxxxx~~.RRRRRR...T",
+			"T....xxxxxx~~.BBBBBB.b.T",
+			"T..........~~..........T",
+			"TTTTTTTTTTT~~TTTTTTTTTTT",
+		],
+		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
+		"npcs": [
+			{"id": "vecina_puerto", "at": [8, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
+			{"id": "jubilado_puerto", "at": [3, 12], "actor": "abuelo", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
+			{"id": "corredor_puerto", "at": [16, 14], "actor": "vecino", "facing": "up", "name": "corredor", "says": "corredor_puerto"},
+		],
+		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"14,11": "court_6"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"casco": {
 		"rows": [
@@ -111,7 +139,7 @@ const MAPS := {
 			"TffffffffffffffffffffffffT",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 8], "to": "humedal", "land": [20, 7]}, {"at": [0, 9], "to": "humedal", "land": [20, 8]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}],
+		"exits": [{"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}],
 		"npcs": [
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
@@ -121,42 +149,42 @@ const MAPS := {
 			{"id": "peregrino", "at": [6, 12], "actor": "abuelo", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
-		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,14": "station_7"},
+		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,14": "central_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"valleaguado": {
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTT==TTTTTTTTTT",
-			"TTRRRRRRRxxxxRRRRRR.==.RRRRRRR.T",
-			"TTRRRRRRRxPxxRRRRRR.==.RRRRRRR.T",
-			"TsBWWDWWBxxxsBWDWWB.==sBWWDWWB.T",
+			"T.RRRR.RRRR.RRRRRR..==.RRRRRRR.T",
+			"T.RRRR.RRRR.RRRRRR..==.RRRRRRR.T",
+			"T.BDWB.BWDB.BBBBBB..==sBWWDWWB.T",
 			"T==============================T",
 			"T==============================T",
-			"-------------------------------T",
-			"-------------------------------T",
+			"--------xxxx-------------------T",
+			"--------xMxx-------------------T",
+			"============s==================T",
 			"===============================T",
-			"===============================T",
-			"T.l..xxxxxxxxxx.l..............T",
-			"T....xxxxxxxxxx..rrrrr..RRRRRR.T",
-			"T.b..xxxxMxxxxx.rwwwwwr.RRRRRR.T",
-			"T....xxxxxxsxxxxxxwwwwr.BBBBBB.T",
-			"T.l..xxxxxxxxxx.rwwwwwr........T",
-			"T.............~..rrrrr.........T",
-			"T.TT..TT..TT..f................T",
+			"T.l.....l..rrrrr......l........T",
+			"T.RRRRRR..rwwwwwr.qqqq.RRRRRRR.T",
+			"T.RRRRRR..rwwwwwr.qqPq.RRRRRRR.T",
+			"T.BWDWWB.srwwwwwr.qqqq.BWWDWWB.T",
+			"T..........rrrrr.sqqqq.........T",
+			"T.............~................T",
+			"T.TT..TT..TT..f..TT..TT..TT....T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
 		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}],
 		"npcs": [
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
-			{"id": "nina", "at": [9, 13], "actor": "nina", "facing": "up"},
+			{"id": "nina", "at": [19, 13], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 10], "actor": "vecino", "facing": "down"},
-			{"id": "jubilado", "at": [3, 11], "actor": "abuelo", "facing": "right"},
+			{"id": "jubilado", "at": [6, 9], "actor": "abuelo", "facing": "right"},
 			{"id": "vecina", "at": [20, 10], "actor": "madre", "facing": "left"},
-			{"id": "suplente", "at": [26, 14], "actor": "vecino", "facing": "up"},
+			{"id": "suplente", "at": [14, 4], "actor": "vecino", "facing": "up"},
 			{"id": "guardia_cerro", "at": [14, 15], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
 			{"id": "patinadora", "at": [9, 15], "actor": "nina", "facing": "up", "team": [["nocturcio", 6], ["liebarro", 7]], "gives": "cantimplora"},
 		],
-		"signs": [{"at": [1, 3], "text": "sign_rambla"}, {"at": [12, 3], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [11, 13], "text": "sign_mujer"}], "pictures": {"2,1": "rambla_7", "13,1": "library_6", "23,1": "poli_7", "24,11": "court_6"},
+		"signs": [{"at": [17, 14], "text": "sign_rambla"}, {"at": [9, 13], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"12,1": "court_6", "23,1": "poli_7", "2,11": "library_6", "23,11": "rambla_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"estacion": {

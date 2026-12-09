@@ -1,8 +1,8 @@
-Beta 0.9.16
-- Tres entrenadores más por el camino y una líder con tres lillomon
-- Descansar compensa: te llevas medio golpe y el siguiente tuyo pega la mitad más
-- Quien entra de relevo se cubre
-- Se juega entero con mando
-- La plaza del Real Sitio, con su estatua, sus cedros y sus olivos
-- Coslada, más Coslada: el ayuntamiento redondo, la Rambla, la biblioteca, la Mujer y el polideportivo
-- Portada y retratos nuevos en píxel
+Beta 0.9.17
+- Coslada, como en el mapa: barrio del Puerto nuevo entre el Humedal y el Casco
+- Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, la Rambla con su plaza de colores y el polideportivo
+- Coslada Central, el ayuntamiento redondo y una pasarela en el Humedal
+- Tres entrenadores más y una líder con tres lillomon
+- Descansar compensa y quien entra de relevo se cubre
+- Todo el juego se maneja con mando
+- Portada nueva en píxel

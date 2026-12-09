@@ -1,8 +1,8 @@
-Beta 0.9.16
-- Three more trainers on the way and a leader with three lillomon
-- Resting pays: you take half the hit and your next one lands half as hard again
-- A lillomon that comes in takes cover
+Beta 0.9.17
+- Coslada as on the map: a new quarter, Barrio del Puerto, between the Humedal and the old town
+- Valleaguado in order: the Woman on her roundabout, the library, La Rambla with its square of colours and the sports centre
+- Coslada Central, the round town hall and a boardwalk in the Humedal
+- Three more trainers and a leader with three lillomon
+- Resting pays, and a lillomon that comes in takes cover
 - The whole game plays with a controller
-- The Real Sitio square, with its statue, cedars and olive trees
-- More of Coslada: the round town hall, La Rambla, the library, the Woman and the sports centre
-- A new cover and portraits in pixel art
+- A new cover in pixel art

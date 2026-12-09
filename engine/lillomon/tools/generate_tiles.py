@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 PACK = Image.open(ROOT / "tools" / "art" / "pack" / "Overworld.png").convert("RGBA")
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards"]
 
 INK = (23, 23, 23, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -80,6 +80,32 @@ def track(seed):
     return im
 
 
+RUBBER = [(242, 214, 110, 255), (236, 150, 160, 255), (124, 184, 226, 255), (140, 204, 150, 255)]
+
+
+def rubber(seed):
+    """Soft playground flooring: four pastel patches a tile, turned by `seed`."""
+    im = Image.new("RGBA", (S, S))
+    d = ImageDraw.Draw(im)
+    for i, (x, y) in enumerate(((0, 0), (8, 0), (8, 8), (0, 8))):
+        colour = RUBBER[(i + seed) % 4]
+        d.rectangle((x, y, x + 7, y + 7), fill=colour)
+        d.point((x + 2 + seed, y + 5), fill=tuple(max(0, c - 22) for c in colour[:3]) + (255,))
+    return im
+
+
+def boards(seed):
+    """A wooden walkway: planks across, their ends staggered."""
+    im = Image.new("RGBA", (S, S), (168, 128, 92, 255))
+    d = ImageDraw.Draw(im)
+    for y in (3, 7, 11, 15):
+        d.line((0, y, 15, y), fill=(112, 80, 60, 255))
+    for row, y in enumerate((0, 4, 8, 12)):
+        d.line((0, y, 15, y), fill=(190, 150, 110, 255))
+        d.line(((5 + 6 * row + 3 * seed) % 16, y, (5 + 6 * row + 3 * seed) % 16, y + 2), fill=(112, 80, 60, 255))
+    return im
+
+
 def fills(name):
     """The four whole-tile variants of a terrain."""
     if name == "grass":
@@ -100,6 +126,10 @@ def fills(name):
         return [pack(13, 15), pack(14, 15), pack(13, 16), pack(14, 16)]
     if name == "platform":
         return [platform(s) for s in range(4)]
+    if name == "colour":
+        return [rubber(s) for s in range(4)]
+    if name == "boards":
+        return [boards(s) for s in range(4)]
     return [track(s) for s in range(4)]
 
 
@@ -114,6 +144,8 @@ EDGES = {
     "plaza": (0, 0, [(120, 74, 44, 255)]),
     "platform": (0, 0, []),
     "track": (0, 0, []),
+    "colour": (0, 0, []),
+    "boards": (0, 0, [(67, 46, 39, 255)]),
 }
 
 

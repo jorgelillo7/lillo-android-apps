@@ -6,9 +6,9 @@ extends RefCounted
 
 const SIZE := 16
 const HALF := 8
-const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track"]
+const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
-	"-": "road", "x": "plaza", "p": "platform", "t": "track"}
+	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards"}
 ## Things that stand on whatever ground is to their left.
 const ON_NEIGHBOUR := "lbsFSCvMP"
 ## Small things drawn flat on the ground.

@@ -69,6 +69,21 @@ Run both after changing a team, a reward, a price or a rule of the fight.
   for code (the sculpture, the playground), into `assets/objects/`. A prompt never names an existing character; every new creature is checked by
   eye against the known ones of the genre before it is kept.
 
+## The real places
+
+The maps follow Coslada's street map (OpenStreetMap), west to east; keep the order when a map changes.
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `granja` | invented farm | north of the Humedal in the game only | `humedal` |
+| `humedal` | Parque del Humedal | the south-west | `puerto` (north-west) |
+| `puerto` | Barrio del Puerto | north-west of the Humedal, west of the station | `casco` (east) |
+| `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
+| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, La Rambla's pond and shopping centre; north of it the sports centre | the centre and north-east | `estacion` (north) |
+| `estacion` | Barrio de la Estación | the far north-east | `canada` |
+| `canada` | Cañada Real | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
+| `realsitio` | Plaza de Fernando VI, San Fernando de Henares | the east | |
+
 ## Controller
 
 A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
