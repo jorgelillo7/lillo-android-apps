@@ -5,9 +5,11 @@ extends Control
 signal new_game
 signal continued
 signal hero_chosen(hero: String)
+signal difficulty_chosen(difficulty: String)
 signal starter_chosen(species: String)
 signal team_closed
 signal shop_closed
+signal demo_closed
 signal speed_changed
 
 var texts: LillomonTexts
@@ -38,6 +40,13 @@ func _open(colour: Color) -> VBoxContainer:
 	column.custom_minimum_size = Vector2(560, 0)
 	centre.add_child(column)
 	return column
+
+
+## The phone's back button on a screen opened from the world: whichever it is, it closes.
+func back() -> void:
+	team_closed.emit()
+	shop_closed.emit()
+	demo_closed.emit()
 
 
 func close() -> void:
@@ -96,7 +105,7 @@ func show_title(can_continue: bool) -> void:
 		column.add_child(LilloTheme.button(texts.t("erase"), _confirm_erase, 28, 64))
 	else:
 		column.add_child(LilloTheme.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
-	var beta := LillomonWidgets.text(texts.t("beta"), 22, LillomonPalette.PAPER)
+	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
 	beta.add_theme_constant_override("outline_size", 8)
 	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	beta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -133,6 +142,33 @@ func show_heroes() -> void:
 		card.add_child(face)
 		card.add_child(LilloTheme.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 34, 80))
 		row.add_child(card)
+
+
+## Normal or tough, each with what it means, before the game starts.
+func show_difficulty() -> void:
+	var column := _open(LillomonPalette.SKY)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 1040.0 if wide else 620.0
+	var title := LillomonWidgets.text(texts.t("how_hard"), 54, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var row: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	column.add_child(row)
+	for difficulty in [LillomonBattle.NORMAL, "hard"]:
+		var card := LillomonWidgets.panel(14)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var inside := VBoxContainer.new()
+		inside.add_theme_constant_override("separation", 8)
+		card.add_child(inside)
+		for line: String in texts.lines("about_" + difficulty):
+			inside.add_child(LillomonWidgets.text("· " + line, 26 if wide else 30, LillomonPalette.INK))
+		inside.add_child(LilloTheme.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 76))
+		row.add_child(card)
+	var note := LillomonWidgets.text(texts.t("how_hard_note"), 26, LillomonPalette.MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(note)
 
 
 func show_starters() -> void:
@@ -449,6 +485,51 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 			show_techniques(save, index, now), 26, 64)
 	done.disabled = not now.any(func(t: String) -> bool: return LillomonTechniques.hits(t))
 	column.add_child(done)
+
+
+## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
+func show_demo_end(save: LillomonSave, version: String) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 12)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 900.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("demo_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var team := HBoxContainer.new()
+	team.alignment = BoxContainer.ALIGNMENT_CENTER
+	team.add_theme_constant_override("separation", 4)
+	for m: LillomonMonster in save.party:
+		team.add_child(LillomonWidgets.creature(m.species, 84.0 if wide or save.party.size() > 4 else 104.0))
+	column.add_child(team)
+	for words in [[texts.t("demo_thanks"), LillomonPalette.INK], [texts.t("demo_ask"), LillomonPalette.INK]]:
+		var label := LillomonWidgets.text(words[0], 24, words[1])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		LillomonWidgets.fit(label, column.custom_minimum_size.x * 0.82)
+		column.add_child(label)
+	var card := LillomonWidgets.panel(12)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 5)
+	card.add_child(inside)
+	for line: String in LillomonFeedback.summary(save, texts, version):
+		var label := LillomonWidgets.text(line, 22, LillomonPalette.MUTED)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(label)
+	column.add_child(card)
+	var buttons: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+	var made: Array[Button] = []
+	made.append(LilloTheme.button(texts.t("demo_send"), func() -> void:
+		var message := LillomonFeedback.message(save, texts, version)
+		if not LilloAndroid.share_text(message, texts.t("feedback_title")):
+			DisplayServer.clipboard_set(message)
+			made[0].text = texts.t("demo_copied"), 28, 68))
+	for b in [made[0], LilloTheme.button(texts.t("demo_go_on"), func() -> void: demo_closed.emit(), 28, 68)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
 
 
 ## The bag: every item carried, with what it does. A tap on one that helps a creature asks

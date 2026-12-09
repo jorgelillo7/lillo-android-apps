@@ -16,7 +16,7 @@ var texts: LillomonTexts
 var battle: LillomonBattle
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
-## who ("mine"/"foe") -> {name, level, chips, bar, sprite}
+## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
 var _sides := {}
 var _aliento: ProgressBar
 var _aliento_text: Label
@@ -105,6 +105,10 @@ func _side(who: String) -> Control:
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 6)
 	inside.add_child(chips)
+	var stages := HBoxContainer.new()
+	stages.add_theme_constant_override("separation", 6)
+	stages.visible = false
+	inside.add_child(stages)
 	var bar := LillomonWidgets.bar(LillomonPalette.HP)
 	inside.add_child(bar)
 	if who == "mine":
@@ -135,7 +139,7 @@ func _side(who: String) -> Control:
 	shadow.position.y = -shadow.size.y * 0.55
 	spot.add_child(shadow)
 	side.add_child(spot)
-	_sides[who] = {"name": name, "level": level, "chips": chips, "bar": bar, "sprite": sprite}
+	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite}
 	return side
 
 
@@ -171,6 +175,15 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
 	if m.state != "":
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state), LillomonPalette.STATE[m.state]))
+	var stages: HBoxContainer = _sides[who].stages
+	for child in stages.get_children():
+		child.queue_free()
+	for stat: String in m.stages:
+		var by := int(m.stages[stat])
+		if by != 0:
+			stages.add_child(LillomonWidgets.chip("%s %s%d" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(by)],
+				LillomonPalette.BUTTON if by > 0 else LillomonPalette.ACCENT))
+	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
 
 
 func _colour_bar(bar: ProgressBar) -> void:
@@ -499,7 +512,9 @@ func _on_recovered(e: Dictionary) -> void:
 
 
 func _on_stage(e: Dictionary) -> void:
+	_show_chips(e.who)
 	LillomonSound.play("up" if e.by > 0 else "down")
+	LillomonEffects.arrows(self, _centre(e.who), e.by > 0, LillomonPalette.BUTTON if e.by > 0 else LillomonPalette.ACCENT)
 	LillomonEffects.number(self, _centre(e.who) + Vector2(-20, -120), "+" if e.by > 0 else "−",
 		LillomonPalette.HP if e.by > 0 else LillomonPalette.ACCENT)
 	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_2" if absi(e.by) > 1 else "")
@@ -532,13 +547,14 @@ func _on_item(e: Dictionary) -> void:
 func _on_drain(e: Dictionary) -> void:
 	if e.who == "mine":
 		_show_aliento()
-	LillomonEffects.burst(self, "viento", _centre(e.who), 12)
+	LillomonSound.play("down")
+	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)
 	await _say(texts.t("drained") % _monster(e.who).name())
 
 
 func _on_switch(e: Dictionary) -> void:
 	if e.who == "foe":
-		_message.text = texts.t("foe_switch")
+		await _say(texts.t("foe_switch"))
 		await _on_next(e)
 		return
 	var sprite: Control = _sides["mine"].sprite

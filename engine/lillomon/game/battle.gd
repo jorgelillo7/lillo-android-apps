@@ -9,11 +9,18 @@ extends RefCounted
 ## What each difficulty sets: `foe_best` the share of turns the foe plays its hardest-hitting
 ## technique, `bench` the share of the reward for the creatures that stayed behind, `split` whether
 ## they divide it among them, `leader` the levels added to a leader's team, `bocatas` how many a
-## leader carries.
+## leader carries with a stamp held (one fewer for the first leader met and for any other trainer
+## who plays with their head), `tactics` how often such a foe raises its own figures or lowers the
+## player's when it pays, `switches` how many times it changes creature, `all_smart` whether every
+## trainer plays so and not only leaders, `counter` whether a trainer leads with the creature best
+## matched against the player's.
 const DIFFICULTY := {
-	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0},
-	"normal": {"foe_best": 0.75, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1},
-	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 1, "bocatas": 1},
+	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0,
+		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
+	"normal": {"foe_best": 0.75, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1,
+		"tactics": 0.35, "switches": 1, "all_smart": false, "counter": false},
+	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 0, "bocatas": 2,
+		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }
 const NORMAL := "normal"
 ## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
@@ -26,8 +33,10 @@ const GAP_MOST := 1.4
 ## target's, and the most it adds.
 const CRIT_BY_SPEED := 0.25
 const CRIT_MOST := 0.25
-## The health share under which a leader feeds its strongest creature.
+## The health share under which a leader feeds its strongest creature, and the one above which a
+## foe still spends a turn on its figures.
 const FOE_HUNGRY := 0.35
+const FOE_FRESH := 0.5
 const FOE_SWITCH := "foe_switch"
 const FOE_ITEM := "foe_item"
 ## Levels the rival's first creature stands below the player's.
@@ -71,10 +80,11 @@ var clean := true
 var fought: Array = []
 ## The fight's difficulty: one of DIFFICULTY's.
 var rules: Dictionary = DIFFICULTY[NORMAL]
-## A leader plays with its head: it changes creature once when badly matched and carries bocatas.
+## A foe that plays with its head: it changes creature when badly matched, carries bocatas and
+## works on the figures.
 var smart := false
 var foe_bocatas := 0
-var _foe_switched := false
+var _foe_switches := 0
 var _resting := {"mine": false, "foe": false}
 
 
@@ -93,12 +103,39 @@ func _init(player: Variant, enemy: Variant, is_wild := false, seed_value := 0, i
 		rng.randomize()
 
 
-## Sets the fight's difficulty, and makes the foe a leader when `leader`. The first leader a
-## player meets, with no `stamps` held yet, carries no bocata.
+## Sets the fight's difficulty, and makes the foe a leader when `leader`, with `stamps` held by
+## the player. On a difficulty where every trainer plays with their head, so does this one.
 func set_up(difficulty: String, leader := false, stamps := 1) -> void:
 	rules = DIFFICULTY.get(difficulty, DIFFICULTY[NORMAL])
-	smart = leader
-	foe_bocatas = int(rules.bocatas) if leader and stamps > 0 else 0
+	smart = leader or (bool(rules.all_smart) and not wild)
+	var carried := int(rules.bocatas) - (0 if leader and stamps > 0 else 1)
+	foe_bocatas = maxi(0, carried) if smart else 0
+	if smart and bool(rules.counter):
+		foe = _best_against(mine, null)
+
+
+## How much the player's `threat` endangers `m`: the worst its elements do to it, as
+## LillomonElements.reads gives it.
+static func _danger(threat: LillomonMonster, m: LillomonMonster) -> int:
+	var worst := -1
+	for element: String in threat.elements():
+		worst = maxi(worst, LillomonElements.reads(LillomonElements.against(element, m.elements())))
+	return worst
+
+
+## The foe's standing creature best matched against `threat`, leaving out `but`: the one least in
+## danger from it, then the one that hits it hardest.
+func _best_against(threat: LillomonMonster, but: LillomonMonster) -> LillomonMonster:
+	var best: LillomonMonster = null
+	var most := -99
+	for m: LillomonMonster in foes:
+		if m == but or m.fainted():
+			continue
+		var score := _danger(m, threat) * 2 - _danger(threat, m) * 3
+		if score > most:
+			most = score
+			best = m
+	return best
 
 
 static func _first_up(side: Array) -> LillomonMonster:
@@ -207,11 +244,38 @@ static func best_choice(who: LillomonMonster, target: LillomonMonster) -> String
 ## What the foe does: its hardest hit most turns, any technique it can pay for on the others,
 ## so a fight is never the same twice.
 func foe_choice() -> String:
+	if smart and rng.randf() < float(rules.tactics):
+		var move := _foe_tactic()
+		if move != "":
+			return move
 	var best := best_choice(foe, mine)
-	var can: Array = foe.techniques().filter(func(t: String) -> bool: return can_use(foe, t))
+	var can: Array = foe.techniques().filter(func(t: String) -> bool:
+		return can_use(foe, t) and (not smart or LillomonTechniques.hits(t)))
 	if can.is_empty() or rng.randf() < float(rules.foe_best):
 		return best
 	return can[rng.randi() % can.size()]
+
+
+## A technique that works on the figures and pays now: raising one of the foe's own that is not
+## raised yet, or lowering one of the player's that is not lowered yet. None ("") when the foe can
+## finish the player's creature this turn, or is too hurt to spend the turn.
+func _foe_tactic() -> String:
+	if foe.hp < foe.max_hp() * FOE_FRESH:
+		return ""
+	var hit := best_choice(foe, mine)
+	if hit != LillomonTechniques.REST and damage(foe, mine, hit, 0.85, best_rank(foe, hit)) >= mine.hp:
+		return ""
+	var worth: Array = []
+	for t: String in foe.techniques():
+		var family: Dictionary = LillomonTechniques.FAMILIES[t]
+		if LillomonTechniques.hits(t) or not family.has("stat") or not can_use(foe, t):
+			continue
+		var on_self: bool = family.get("on", "foe") == "self"
+		var who := foe if on_self else mine
+		var now := int(who.stages.get(family.stat, 0))
+		if (on_self and int(family.by) > 0 and now < 1) or (not on_self and int(family.by) < 0 and now > -1):
+			worth.append(t)
+	return "" if worth.is_empty() else str(worth[rng.randi() % worth.size()])
 
 
 ## The chance (0 to 1) that a beaten `target` takes `treat` and joins: by its species, by the treat,
@@ -296,7 +360,7 @@ func turn(choice: String) -> Array:
 ## What the foe does this turn: a leader may change creature or feed its strongest instead of a technique.
 func _foe_plan() -> String:
 	if smart:
-		if not _foe_switched and _foe_answer() != null:
+		if _foe_switches < int(rules.switches) and _foe_answer() != null:
 			return FOE_SWITCH
 		if foe_bocatas > 0 and foe.hp <= foe.max_hp() * FOE_HUNGRY \
 				and foes.all(func(m: LillomonMonster) -> bool: return m.level <= foe.level):
@@ -304,22 +368,20 @@ func _foe_plan() -> String:
 	return foe_choice()
 
 
-## The creature a leader would send out instead: only when the one that is out is weak to the
-## player's element and another standing is not.
+## The creature a foe that plays with its head would send out instead: only when the one that is
+## out is weak to one of the player's elements and another standing is not.
 func _foe_answer() -> LillomonMonster:
-	if LillomonElements.reads(LillomonElements.against(mine.element(), foe.elements())) <= 0:
+	if _danger(mine, foe) <= 0:
 		return null
-	for m: LillomonMonster in foes:
-		if m != foe and not m.fainted() and LillomonElements.reads(LillomonElements.against(mine.element(), m.elements())) <= 0:
-			return m
-	return null
+	var other := _best_against(mine, foe)
+	return other if other != null and _danger(mine, other) <= 0 else null
 
 
 func _foe_acts(plan: String, events: Array) -> void:
 	if plan == FOE_SWITCH:
 		foe.stages.clear()
 		foe = _foe_answer()
-		_foe_switched = true
+		_foe_switches += 1
 		events.append({"type": "switch", "who": "foe"})
 	elif plan == FOE_ITEM:
 		foe_bocatas -= 1

@@ -124,7 +124,7 @@ func _ready() -> void:
 	screens.new_game.connect(_new_game)
 	screens.continued.connect(_continue)
 	screens.speed_changed.connect(_set_speed)
-	if not LilloArgs.has("--fresh", args):
+	if not (LilloArgs.has("--fresh", args) or "--fresh" in args):
 		save = LillomonSave.load_from()
 	if LilloArgs.has("--hero", args):
 		save.hero = LilloArgs.value("--hero", "chica", args)
@@ -144,9 +144,37 @@ func _beat_for_the_picture(beaten: LillomonMonster) -> void:
 	battle_view._choose(LillomonBattle.best_choice(save.lead(), beaten))
 
 
+## Grows the creature that is out into its next form, as a win that earns it would.
+func _evolve_for_the_picture() -> void:
+	await get_tree().create_timer(1.5).timeout
+	var mine: LillomonMonster = battle_view.battle.mine
+	mine.species = LillomonDex.SPECIES[mine.species].evolves
+	battle_view._evolve()
+
+
+## Freezes an attack over the fight: `at` is element, flight (0 to 1), mark (0 to 1) and who throws it.
+func _strike_for_the_picture(at: PackedStringArray) -> void:
+	await get_tree().create_timer(1.2).timeout
+	var strike := LillomonEffects.Strike.new()
+	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
+	strike.element = at[0]
+	strike.aim(battle_view._centre(thrower), battle_view._centre("mine" if thrower == "foe" else "foe"))
+	strike.z_index = 5
+	battle_view.add_child(strike)
+	strike.t = float(at[1])
+	strike.hit = float(at[2])
+
+
+func _play_for_the_picture(choice: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	if LilloArgs.has("--foe-hp", OS.get_cmdline_user_args()):
+		battle_view.battle.foe_bocatas = 0
+	battle_view._choose(choice)
+
+
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -166,7 +194,17 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "leader":
 			save.stamps = ["pano"]
-			_fight([_wild("sedalia", 23), _wild("erizal", 21)], false, "", true)
+			var team: Array = []
+			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
+				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
+			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
+			_fight(team, false, "", true)
+			if LilloArgs.has("--play", args):
+				_play_for_the_picture(LilloArgs.value("--play", "", args))
+			if LilloArgs.has("--evolve", args):
+				_evolve_for_the_picture()
+			if LilloArgs.has("--strike", args):
+				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
@@ -190,6 +228,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			beaten.hp = 1
 			_fight(beaten, true, "")
 			_beat_for_the_picture(beaten)
+		elif screen == "difficulty":
+			screens.show_difficulty()
+		elif screen == "demo":
+			save.stamps = ["pano"]
+			for id in LilloArgs.value("--team", "parlotin,liebarro", args).split(","):
+				save.party.append(LillomonMonster.new(id, 8))
+			_demo_end()
 		elif screen == "board":
 			_interacted("sign", "sign_incidents")
 		elif screen == "rematch":
@@ -240,6 +285,8 @@ func _new_game() -> void:
 	_set_speed()
 	screens.show_heroes()
 	save.hero = await screens.hero_chosen
+	screens.show_difficulty()
+	save.difficulty = await screens.difficulty_chosen
 	screens.close()
 	_enter_world()
 	await _say("carta", "", "intro")
@@ -415,6 +462,8 @@ func _challenge(who: Dictionary) -> void:
 	var speaker: String = who.get("name", id)
 	if save.flags.get("beat_" + id, false):
 		await _say(speaker, "", id + "_after")
+		if who.has("stamp"):
+			await _demo_end()
 		return
 	for other in who.get("needs", []):
 		if not save.flags.get("beat_" + other, false):
@@ -449,8 +498,24 @@ func _challenge(who: Dictionary) -> void:
 		save.stamps.append(who.stamp)
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
-		await _tell(texts.t("beta_end"))
+		await _demo_end()
 	_keep()
+	_show_goal()
+
+
+## The end of the demo, until the player goes on.
+func _demo_end() -> void:
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	goal.visible = false
+	world.locked = true
+	screens.show_demo_end(save, str(ProjectSettings.get_setting("application/config/version")))
+	await screens.demo_closed
+	screens.close()
+	pad.visible = true
+	team_button.visible = true
+	world.locked = false
 	_show_goal()
 
 
@@ -726,5 +791,7 @@ func _notification(what: int) -> void:
 				_keep()
 			world.locked = false
 			_show_title()
+		elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
+			screens.back()
 		elif not in_world:
 			get_tree().quit()

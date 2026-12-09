@@ -27,6 +27,7 @@ shared Compose code in `core/`, plus games built with Godot in `engine/` (shared
 | `summandos` (engine, Godot) | `com.jorgelillo.summandos` | [`levels`](specs/summandos/levels/spec.md), [`run`](specs/summandos/run/spec.md), [`bosses-and-weapons`](specs/summandos/bosses-and-weapons/spec.md), [`progress-and-look`](specs/summandos/progress-and-look/spec.md) |
 | `league-cards` (engine, Godot) | `com.jorgelillo.leaguecards` | [`shootout`](specs/league-cards/shootout/spec.md), [`cup`](specs/league-cards/cup/spec.md), [`cards`](specs/league-cards/cards/spec.md), [`look`](specs/league-cards/look/spec.md), [`screens`](specs/league-cards/screens/spec.md) |
 | `minigolf` (engine, Godot) | `com.jorgelillo.minigolf` | [`holes-and-ball`](specs/minigolf/holes-and-ball/spec.md), [`courses-and-modes`](specs/minigolf/courses-and-modes/spec.md), [`race`](specs/minigolf/race/spec.md) |
+| `lillomon` (engine, Godot; a beta, not on Play) | `com.jorgelillo.lillomon` | [`fights`](specs/lillomon/fights/spec.md), [`creatures`](specs/lillomon/creatures/spec.md), [`story`](specs/lillomon/story/spec.md) |
 | `engine-core` (shared Godot addon) | — | [`maths`](specs/engine-core/maths/spec.md), [`shared-pieces`](specs/engine-core/shared-pieces/spec.md) |
 | `core` | — | [`platform`](specs/core/platform/spec.md), [`sharelink`](specs/core/sharelink/spec.md), [`designsystem`](specs/core/designsystem/spec.md), [`reminders`](specs/core/reminders/spec.md) |
 

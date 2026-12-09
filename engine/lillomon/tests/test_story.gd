@@ -43,6 +43,10 @@ func test_a_new_game_starts_at_the_farm_with_the_letter() -> void:
 	assert_true(game.screens.visible, "who are you?")
 	game.screens.hero_chosen.emit("chico")
 	await get_tree().process_frame
+	assert_true(game.screens.visible, "normal or tough?")
+	game.screens.difficulty_chosen.emit("hard")
+	await get_tree().process_frame
+	assert_eq(game.save.difficulty, "hard")
 	assert_eq(game.world.map, "granja")
 	assert_eq(game.world.hero, "chico")
 	assert_true(game.dialog.visible, "the letter")
@@ -124,7 +128,9 @@ func test_a_beaten_wild_creature_takes_a_treat_and_joins_the_team() -> void:
 				game.battle_view._choose(LillomonBattle.ITEM + "pipas" if battle.yielded != null else LillomonBattle.best_choice(battle.mine, battle.foe))
 			await get_tree().process_frame
 		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
-		assert_eq(game.save.bag.pipas, 2, "each offer spends one treat")
+		var left: int = game.save.bag.pipas
+		assert_true(left == 2 or (left == 3 and game.save.party.size() < 2),
+			"each offer spends one treat; one that did not join may leave a treat behind (%d left)" % left)
 	assert_eq(game.save.party.size(), 2)
 	assert_eq(game.save.party[1].species, "liebarro")
 	assert_eq(LillomonSave.load_from().party.size(), 2, "and the game is saved with it")
@@ -335,11 +341,23 @@ func test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp() -> 
 	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 	assert_false(game.battle_view.visible, "apprentices first")
 	assert_eq(game.save.stamps, [])
-	for id in ["aprendiz_1", "aprendiza_2", "hilaria"]:
+	for id in ["aprendiz_1", "aprendiza_2"]:
 		_talk_to("realsitio", id)
 		await _play(func() -> bool: return game.battle_view.visible)
 		await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	_talk_to("realsitio", "hilaria")
+	await _play(func() -> bool: return game.battle_view.visible)
+	game.screens.close()
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_true(game.world.locked, "the demo's end waits for the player")
 	assert_eq(game.save.stamps, ["pano"])
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	_talk_to("realsitio", "hilaria")
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_false(game.battle_view.visible, "beaten, she shows the demo's end again and does not fight")
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
 	assert_string_contains(game.goal.text, game.texts.t("goal_done"))
 	assert_eq(LillomonSave.load_from().stamps, ["pano"], "and it is saved")
 	game.screens.show_pass(game.save)
@@ -392,3 +410,17 @@ func test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen() -> void
 	await game.battle_view._on_drain({"type": "drain", "who": "foe", "amount": 2})
 	await game.battle_view._on_item({"type": "item", "who": "foe", "item": "bocata"})
 	pass_test("every new event has its scene")
+
+
+func test_the_phone_s_back_button_closes_the_team_screen() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	game.screens.close()
+	game._open_team()
+	await get_tree().process_frame
+	assert_true(game.screens.visible)
+	game.screens.show_summary(game.save, 0)
+	game.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_true(game.in_world, "and the game stays in the world")

@@ -71,3 +71,6 @@ include(":engine:league-cards:play")
 
 // ¿Hoyo en uno? / Putt Dash (Godot minigolf race; this module only publishes it)
 include(":engine:minigolf:play")
+
+// Lillomon (Godot monster-taming RPG, a beta sent as an APK; this module only holds its Play side)
+include(":engine:lillomon:play")

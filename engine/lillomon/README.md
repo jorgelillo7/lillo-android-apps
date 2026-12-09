@@ -1,10 +1,15 @@
 # Lillomon (prototype)
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-This beta covers the opening: choose a hero, pick one of four lillomon at Aunt Charo's farm, fight
-the rival, then walk four areas of Coslada with wild fights in the tall grass.
+The demo is the first stamp of nine: choose a hero, pick one of three lillomon at Aunt Charo's
+farm, fight the rival, catch three wild ones in Coslada, win the rematch at the station, cross to
+San Fernando and beat the leader Hilaria for the Cloth Stamp. A closing screen then asks for
+feedback, and both towns stay open.
 
-Not registered for release: no `play/` module, smoke test, engine profile or specs yet.
+Commands and the demo's checks are in [OPERATIONS.md](OPERATIONS.md), the look in
+[DESIGN.md](DESIGN.md), the versions in [release-notes.md](release-notes.md) and the behaviour in
+`openspec/specs/lillomon/`. Not on Google Play: it has its `play/` module (title and release notes) and a place in the
+Release workflow, but no upload key, listing or engine profile yet.
 
 ```bash
 scripts/engine-test.sh engine/lillomon

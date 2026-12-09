@@ -4,6 +4,8 @@ extends RefCounted
 
 const EFFECTS := ["click", "blip", "bump", "rustle", "door", "encounter", "hit", "strong", "weak", "faint",
 	"neutral", "fuego", "agua", "planta", "viento", "roca", "rayo", "metal", "tierra", "luz", "oscuridad",
+	"impact_neutral", "impact_fuego", "impact_agua", "impact_planta", "impact_viento", "impact_roca", "impact_rayo",
+	"impact_metal", "impact_tierra", "impact_luz", "impact_oscuridad",
 	"throw", "wobble", "caught", "up", "down", "rest", "run", "heal", "levelup", "evolve", "victory", "defeat"]
 
 static var audio: LilloAudio

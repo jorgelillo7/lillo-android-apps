@@ -1,0 +1,58 @@
+# Capability: creatures
+
+The lillomon: their figures, growth, the techniques they learn and use, their dons, and the
+bestiary and box that keep them.
+
+- **Source:** `engine/lillomon/game/dex.gd`, `engine/lillomon/game/monster.gd`,
+  `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/save.gd`, `engine/lillomon/game/texts.gd`
+- **Verified by:** `engine/lillomon/tests/test_rules.gd`
+
+---
+
+### Requirement: Growth
+
+A creature SHALL gain levels with experience and grow into its line's next form at that line's own
+level; lines do not all grow at the same levels. The mascot grows into the form of its temperament.
+
+#### Scenario: growing
+- **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
+- *Verifies:* `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`,
+  `test_the_mascot_grows_into_a_form_of_its_temperament`
+
+### Requirement: Techniques learnt and used
+
+Every element SHALL have two technique families with different jobs. A creature learns more
+techniques than the four it uses; its trainer picks them (one to four it has learnt, one of them a
+hit), the choice is saved and survives growing. Untouched, it uses its newest hit of its own
+element, its newest other hit and the newest of the rest. Every technique explains itself in both
+languages.
+
+#### Scenario: picking four
+- **WHEN** five techniques are picked, or none that hits, or one not learnt **THEN** the choice is refused and nothing changes
+- **WHEN** nothing was picked **THEN** the creature uses four, two of them hits, one of its own element when it has learnt one
+- *Verifies:* `test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_four`,
+  `test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages`,
+  `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`
+
+### Requirement: Dons
+
+Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or
+temperament and nothing else.
+
+#### Scenario: the seven dons
+- **WHEN** a creature with Siesta rests for the first time in a fight **THEN** its bar fills, and only that once
+- **WHEN** a creature with Head start uses its first technique **THEN** it costs no breath
+- *Verifies:* `test_each_don_bends_aliento_rest_states_or_temperament`
+
+### Requirement: Pages, bestiary and box
+
+Every species SHALL have a name, figures, a picture and a bestiary page in both languages. The
+bestiary keeps what was met and what was had; the box opens anywhere and never takes the last
+creature able to fight.
+
+#### Scenario: whole and kept
+- **WHEN** any species is read **THEN** it has every field, a page in Spanish and English and a don
+- **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
+- *Verifies:* `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
+  `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,
+  `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`

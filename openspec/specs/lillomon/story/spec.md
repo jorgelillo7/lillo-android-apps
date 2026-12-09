@@ -1,0 +1,67 @@
+# Capability: story
+
+The demo's route from the farm to the first stamp, the people on it, money, and the saved game.
+
+- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
+  `engine/lillomon/game/feedback.gd`, `engine/lillomon/view/screens.gd`
+- **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)
+
+---
+
+### Requirement: The route to the stamp
+
+A new game SHALL start at the farm, which cannot be left without a lillomon. Choosing one brings
+the rival and a fight, then Coslada opens. After three captures the rival waits at the station;
+beating him opens the road to San Fernando. The leader wants her two apprentices beaten first and
+then gives the stamp. Losing a fight wakes the player, healed, where the team last rested.
+
+#### Scenario: gates
+- **WHEN** the player tries the road to San Fernando before the rematch **THEN** the rival stops them
+- **WHEN** the leader is spoken to before her apprentices are beaten **THEN** she does not fight
+- **WHEN** the leader is beaten **THEN** the stamp is on the pass and saved
+- *Verifies:* `test_the_farm_cannot_be_left_without_a_lillomon`,
+  `test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens`,
+  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
+  `test_the_road_to_san_fernando_waits_for_the_rematch`,
+  `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`
+
+### Requirement: The demo's end
+
+Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
+game went (build, difficulty, team, seen, owned and caught) and a button that shares that with
+three questions to answer, through the share sheet, or the clipboard where there is none. The
+leader shows it again whenever she is spoken to. The message carries nothing about the person.
+
+#### Scenario: the closing screen
+- **WHEN** the leader is beaten **THEN** the closing screen is up and the world waits until "Keep playing"
+- **WHEN** she is spoken to again **THEN** she does not fight and the screen opens again
+- **WHEN** the message is built **THEN** it has the build, the difficulty, the team and the three questions, in the game's language
+- *Verifies:* `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_the_feedback_message_says_how_the_game_went_and_asks_three_questions`
+
+### Requirement: Money, shops and the vet
+
+A beaten trainer SHALL pay by the level of their strongest creature. A shop sells at its price and
+refuses without enough coins. The vet heals at once for a fee, takes what the player has when it is
+less, and is where the player wakes after a lost fight.
+
+#### Scenario: coins
+- **WHEN** the player buys with too few coins **THEN** nothing is sold
+- **WHEN** the vet heals **THEN** the team is whole and the fee is paid
+- *Verifies:* `test_a_shop_sells_at_its_price_and_refuses_without_enough_coins`,
+  `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
+  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`
+
+### Requirement: Saved games and the back button
+
+The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
+earlier betas. The phone's back button closes a screen opened from the world and, in the world,
+saves and returns to the title.
+
+#### Scenario: keeping a game
+- **WHEN** a save of the last beta is loaded **THEN** its party, stamps and coins are there and the difficulty is normal
+- **WHEN** back is pressed on a creature's page **THEN** the team screen closes and the game stays in the world
+- *Verifies:* `test_the_save_keeps_the_party_the_box_and_the_bag`, `test_a_saved_game_of_the_last_beta_still_loads`,
+  `test_an_older_save_counts_its_captures_and_keeps_its_story`,
+  `test_the_phone_s_back_button_closes_the_team_screen`

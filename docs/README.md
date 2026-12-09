@@ -38,6 +38,7 @@ One entry per document. Runbooks first, then setup, then reference.
 | ¿Te pilla la chancla? (slipper runner) | [`OPERATIONS.md`](../apps/slipper/OPERATIONS.md) | [`release-notes.md`](../apps/slipper/release-notes.md) |
 | ¿Hay jaleo? Metropolitano (stadium events) | [`OPERATIONS.md`](../apps/stadium-events/OPERATIONS.md) | [`release-notes.md`](../apps/stadium-events/release-notes.md) |
 | ¿Hoyo en uno? / Putt Dash (minigolf race, engine game) | [`OPERATIONS.md`](../engine/minigolf/OPERATIONS.md) | [`release-notes.md`](../engine/minigolf/release-notes.md) |
+| Lillomon (monster-taming RPG, engine game, a beta not on Play) | [`OPERATIONS.md`](../engine/lillomon/OPERATIONS.md) | [`release-notes.md`](../engine/lillomon/release-notes.md) |
 | Summandos (engine game) | [`OPERATIONS.md`](../engine/summandos/OPERATIONS.md) | [`release-notes.md`](../engine/summandos/release-notes.md) |
 
 ## Plans

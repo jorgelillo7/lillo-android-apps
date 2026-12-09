@@ -1,0 +1,110 @@
+# Capability: fights
+
+Turn-based fights between the player's team and a wild creature or a trainer's team: ten elements,
+breath spent by techniques, states, treats that make a beaten wild creature join, and what a win
+teaches.
+
+- **Source:** `engine/lillomon/game/battle.gd`, `engine/lillomon/game/elements.gd`,
+  `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/items.gd`, `engine/lillomon/view/battle_view.gd`
+- **Verified by:** `engine/lillomon/tests/` (`test_rules`, `test_story`)
+
+---
+
+### Requirement: Elements and temperaments
+
+A technique SHALL hit a creature of an element it beats harder and one it is weak to softer. Against
+a creature of two elements the two effects multiply, never beyond half or double, and one strong
+with one weak SHALL read as neither. A technique of any of its user's own elements hits harder. A
+temperament adds a little against the one it beats.
+
+#### Scenario: the chart, two elements and temperaments
+- **WHEN** water hits fire and rock **THEN** the hit is doubled, and no more
+- **WHEN** fire hits plant and water **THEN** it reads as neither strong nor weak
+- **WHEN** the three starters meet at the same level **THEN** each beats one and loses to another
+- *Verifies:* `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
+  `test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own`,
+  `test_the_three_starters_beat_each_other_in_a_ring`, `test_a_temperament_adds_a_little_against_the_one_it_beats`
+
+### Requirement: Breath, rest and order
+
+A technique SHALL cost breath by its rank and never be used without enough; resting goes first,
+softens the hit taken and gives half the bar back. Then a technique that always goes first acts,
+then the faster creature. The faster creature SHALL land critical hits more often, within a cap.
+
+#### Scenario: paying, resting and going first
+- **WHEN** a creature rests with no breath **THEN** it gets half its bar back and takes a softer hit
+- **WHEN** a slowed creature uses a technique that goes first **THEN** it acts before a faster foe
+- **WHEN** a faster creature attacks **THEN** its critical chance is above the plain one and under the cap
+- *Verifies:* `test_a_technique_spends_aliento_and_rest_gives_it_back`,
+  `test_a_rest_goes_first_softens_the_hit_and_breath_comes_back`,
+  `test_the_player_chooses_the_rank_and_never_pays_more_than_they_have`,
+  `test_the_new_jobs_do_what_they_say`, `test_the_faster_creature_lands_more_critical_hits`
+
+### Requirement: A beaten wild creature can join
+
+A wild creature beaten SHALL wait for a treat or to be let go, once; a better treat and a win with
+nobody fallen make it likelier to join. Without treats, or against a trainer, it just falls. A
+capture teaches half of what a win does.
+
+#### Scenario: the offer
+- **WHEN** a wild creature reaches no health and the player holds a treat **THEN** the fight waits for the treat or for letting it go
+- **WHEN** the player lets it go **THEN** the fight is won and no treat is spent
+- **WHEN** the creature joins **THEN** the team earns half the experience
+- *Verifies:* `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
+  `test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats`,
+  `test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join`,
+  `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,
+  `test_a_capture_teaches_half_of_what_a_win_does`
+
+### Requirement: Rewards and difficulty
+
+Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
+Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
+The difficulty (gentle, normal, tough) is saved, can change at any time and moves that share and
+how often a foe picks its best technique. A new game asks for normal or tough before it starts.
+
+### Requirement: Foes that play with their head
+
+A leader on any difficulty, and every trainer on tough, SHALL change creature when the one out is
+weak to either of the player's elements and another is not (once; twice on tough), eat a bocata
+when low, and on normal and tough spend a turn raising a figure of its own or lowering one of the
+player's when that figure is not moved yet, it is over half its health and it cannot finish the
+player's creature. On tough a trainer leads with the creature best matched against the player's.
+A wild creature never plays so. Raised and lowered figures show in the fight box.
+
+#### Scenario: brains, not levels
+- **WHEN** a trainer who is no leader fights on normal **THEN** it leads with its first creature
+- **WHEN** the same trainer fights on tough **THEN** the creature that beats the player's leads
+- **WHEN** a foe with its head holds a technique that raises a figure not yet raised **THEN** it uses it most turns, never twice over, and never when it can finish the player's creature
+- *Verifies:* `test_on_tough_every_trainer_plays_with_their_head_and_leads_with_a_counter`,
+  `test_a_foe_with_its_head_works_on_the_figures_when_it_pays`
+
+### Requirement: Attacks on screen
+
+Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and
+an attack never holds the fight for a second.
+
+#### Scenario: nothing missing
+- **WHEN** any technique family is looked up **THEN** its element has colours and both sounds
+- *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
+
+#### Scenario: who earns what
+- **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
+- **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
+- **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
+- *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
+  `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`
+
+### Requirement: Leaders
+
+A leader's strongest creature SHALL stand at level 11 plus 4 for each stamp the player holds, the
+rest of its team keeping their steps and grown into their later forms. A leader changes creature
+once when badly matched and feeds its strongest one bocata when nearly down, except the first
+leader a player meets and on gentle. Each of these plays on screen.
+
+#### Scenario: a leader with its head
+- **WHEN** the player holds three stamps **THEN** the leader's ace is at level 23
+- **WHEN** the leader's creature is weak to the player's **THEN** it changes creature first, once
+- **WHEN** its ace is nearly down and the player holds a stamp **THEN** it eats a bocata, once
+- *Verifies:* `test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head`,
+  `test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen`

@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Exports the APK (arm64), installs it clean on the running emulator and plays the opening on the
+# real screens: the title, a new game, the hero, the letter, the walk to Aunt Charo, the choice of
+# a lillomon, the fight with the rival and the team screen; then the game is killed and started
+# again, and "Continue" must bring the farm back, upright and sideways.
+# Fails on a crash, the process gone, the game not in front, or any error Godot logs (a script
+# error, a resource the export left out). Run it before sending a build to anybody: the editor
+# and the tests never run the exported one. Read the screenshots too: a tap that misses still passes.
+#
+# Godot draws everything itself and its launcher passes no command-line options, so taps go by
+# position, as fractions of the screen, on the upright 1080x2424 layout of the Pixel_9_API_37 AVD
+# (scripts/emulator.sh). An arm64 emulator is needed.
+#
+# Usage: engine/lillomon/tools/smoke_test.sh [--no-export]
+set -euo pipefail
+source "$(dirname "$0")/../../../scripts/smoke_lib.sh"   # ROOT, ADB, shot, at, engine_smoke_start, smoke_finish
+ENGINE_EXPORT_OPTS=--arm64
+engine_smoke_start lillomon com.jorgelillo.lillomon 12 "$@"
+engine_game_on_top "first start after the install"
+shot title
+at 0.50 0.933         # New game
+shot hero
+at 0.31 0.622 2       # Girl
+shot difficulty
+at 0.50 0.478 5       # Normal
+shot letter
+# Holds a point of the pad, given as fractions of the upright screen, for $3 milliseconds.
+hold() { "$ADB" shell input swipe "$(px "$1")" "$(py "$2")" "$(px "$1")" "$(py "$2")" "$3"; sleep 1; }
+a_button() { at 0.857 0.908 "${1:-1.5}"; }
+a_button 2            # the letter closes
+hold 0.176 0.868 4000 # up the path to the house
+hold 0.259 0.906 2500 # right, to Aunt Charo's side
+hold 0.259 0.906 300  # facing her
+shot charo
+for _ in 1 2 3 4 5 6 7; do a_button; done
+shot choose
+at 0.236 0.485 2      # the first lillomon
+at 0.50 0.645 3       # "You are coming with me!"
+for _ in 1 2 3 4 5; do a_button; done
+shot fight
+# The first technique, then whatever the fight or the people say next, until it is over.
+for _ in $(seq 1 22); do at 0.256 0.860 1.2; a_button 1.2; done
+shot after_fight
+at 0.857 0.826        # Team
+shot team
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # back closes the team screen
+shot farm
+"$ADB" shell am force-stop "$PKG"
+"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
+sleep 12
+engine_game_on_top "second start"
+shot title_again
+at 0.50 0.882 5       # Continue (above "New game")
+shot continued
+"$ADB" shell settings put system user_rotation 1
+sleep 3
+shot continued_sideways
+"$ADB" shell settings put system user_rotation 0
+sleep 2
+
+engine_godot_errors
+smoke_finish "$([ "$GODOT_ERRORS" = 0 ] && echo 1 || echo 0)" "Godot errors logged: $GODOT_ERRORS"

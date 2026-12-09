@@ -30,7 +30,7 @@ on:
       app:
         description: App
         type: choice
-        options: [christmas-countdown, decision-wheel, whos-lying, tournaments, league-cards, slipper, stadium-events, summandos, minigolf]
+        options: [christmas-countdown, decision-wheel, whos-lying, tournaments, league-cards, slipper, stadium-events, summandos, minigolf, lillomon]
       action:
         description: "upload: build and upload this version · promote: move the internal release on · listing: only the store listing (texts and graphics)"
         type: choice

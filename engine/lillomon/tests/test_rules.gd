@@ -943,7 +943,9 @@ func test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head() -> void:
 	var later := LillomonMaps.leader_team(team, 3)
 	assert_eq(later[1][1], LillomonMaps.LEADER_BASE + 3 * LillomonMaps.LEADER_STEP)
 	assert_eq(later[0], ["erizal", later[1][1] - 2], "the team keeps its steps and grows into its later forms")
-	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 12, "a harder game adds a level")
+	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 12, "an offset moves the whole team")
+	assert_eq(LillomonBattle.DIFFICULTY.hard.leader, 0, "tough is brains, not levels")
+	assert_eq(LillomonBattle.DIFFICULTY.easy.leader, -1)
 	assert_eq(LillomonMaps.leader_team(team, 20)[1][1], LillomonMonster.MAX_LEVEL)
 	var mine := LillomonMonster.new("chivasco", 30)
 	var weak_one := LillomonMonster.new("cardillo", 30)
@@ -971,7 +973,7 @@ func test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head() -> void:
 	var first := _fight(LillomonMonster.new("murallon", 40), LillomonMonster.new("latacol", 30), false, 3)
 	first.foe.hp = 3
 	first.set_up("normal", true, 0)
-	assert_false(_types(first.turn(LillomonTechniques.REST)).has("item"), "nor for the first leader a player meets")
+	assert_false(_types(first.turn(LillomonTechniques.REST)).has("item"), "nor for the first leader a player meets on normal")
 	var plain := _fight(LillomonMonster.new("chivasco", 30), [LillomonMonster.new("cardillo", 30), LillomonMonster.new("cangrillo", 30)], false, 3)
 	assert_false(_types(plain.turn("embestida")).has("switch"), "a trainer who is no leader never changes")
 
@@ -998,3 +1000,123 @@ func test_both_languages_have_the_same_texts() -> void:
 			+ LillomonDex.SPECIES.keys().map(func(id: String) -> String: return "page_" + id):
 		assert_ne(es.t(key), key, "es: " + key)
 		assert_ne(en.t(key), key, "en: " + key)
+
+
+func test_the_feedback_message_says_how_the_game_went_and_asks_three_questions() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 10), LillomonMonster.new("parlotin", 8)]
+	save.difficulty = "hard"
+	save.captures = 4
+	for language in ["es", "en"]:
+		var texts := LillomonTexts.new()
+		texts.language = language
+		var message := LillomonFeedback.message(save, texts, "0.9.1")
+		for piece in ["0.9.1", texts.t("difficulty_hard"), "Cangrillo", "Parlotín", texts.t("feedback_liked"), texts.t("feedback_change"), texts.t("feedback_stuck")]:
+			assert_string_contains(message, piece)
+		assert_false(message.contains("demo_") or message.contains("feedback_"), "every text exists in " + language)
+
+
+func test_a_saved_game_of_the_last_beta_still_loads() -> void:
+	var old := {"version": 4, "money": 42, "stamps": ["pano"], "rest": ["realsitio", 5, 14], "hero": "chica", "captures": 3,
+		"fast": true, "bag": {"cesta": 2, "bocata": 1}, "seen": ["cangrillo", "madejo", "ciguin"], "caught": ["cangrillo", "madejo"],
+		"map": "realsitio", "x": 6, "y": 14, "flags": {"rival": true, "rematch": true, "beat_hilaria": true},
+		"party": [{"species": "cangrillo", "level": 11, "hp": 20, "aliento": 9, "xp": 5, "temperament": "madrugador"},
+			{"species": "madejo", "level": 8, "hp": 30, "aliento": 12, "xp": 0, "temperament": "siestero"}],
+		"box": [{"species": "ciguin", "level": 6, "hp": 10, "aliento": 5, "xp": 3, "temperament": "trasnochador"}]}
+	var stood := Vector2i.ZERO
+	for y in 30:
+		for x in 30:
+			if stood == Vector2i.ZERO and LillomonMaps.walkable("realsitio", Vector2i(x, y)):
+				stood = Vector2i(x, y)
+	old["x"] = stood.x
+	old["y"] = stood.y
+	var save := LillomonSave.from_dict(old)
+	assert_eq(save.at, stood)
+	assert_eq(save.difficulty, "normal")
+	assert_eq(save.stamps, ["pano"])
+	assert_eq(save.money, 42)
+	assert_eq(save.party.size(), 2)
+	assert_eq(save.box.size(), 1)
+	assert_eq(save.map, "realsitio")
+	assert_true(save.fast)
+	assert_eq(save.party[0].hp, 20)
+	assert_eq(save.seen.size(), 3)
+	assert_eq(save.party[0].techniques().size(), LillomonTechniques.KNOWN, "no choice saved: its usual techniques")
+	assert_gt(save.party[1].max_hp(), 0)
+	assert_eq(int(save.bag.get(LillomonItems.PIPAS, 0)), 2, "the old name of the treat is mapped")
+	assert_eq(LillomonSave.from_dict(save.to_dict()).party[0].level, 11)
+
+
+func test_on_tough_every_trainer_plays_with_their_head_and_leads_with_a_counter() -> void:
+	var mine := LillomonMonster.new("chivasco", 20)
+	var weak_one := LillomonMonster.new("cardillo", 20)
+	var counter := LillomonMonster.new("cangrillo", 20)
+	var normal := _fight(mine, [weak_one, counter], false, 3)
+	normal.set_up("normal")
+	assert_false(normal.smart, "on normal a trainer who is no leader just fights")
+	assert_eq(normal.foe, weak_one)
+	var tough := _fight(mine, [weak_one, counter], false, 3)
+	tough.set_up("hard")
+	assert_true(tough.smart)
+	assert_eq(tough.foe, counter, "the one that beats the player's creature comes out first")
+	assert_eq(tough.foe_bocatas, 1, "a trainer carries one bocata, a leader two")
+	var leader := _fight(mine, [weak_one, counter], false, 3)
+	leader.set_up("hard", true, 1)
+	assert_eq(leader.foe_bocatas, 2)
+	var wild := _fight(mine, weak_one, true, 3)
+	wild.set_up("hard")
+	assert_false(wild.smart, "a wild creature never does")
+	var twice := _fight(LillomonMonster.new("chivasco", 20), [LillomonMonster.new("cardillo", 20), LillomonMonster.new("cangrillo", 20)], false, 3)
+	twice.set_up("hard")
+	twice.foe = twice.foes[0]
+	assert_eq(twice.turn("embestida")[0], {"type": "switch", "who": "foe"})
+	assert_eq(twice.rules.switches, 2)
+	var both := LillomonMonster.new("hornazo", 30)
+	var danger := _fight(both, [LillomonMonster.new("latacol", 30), LillomonMonster.new("acequion", 30)], false, 3)
+	danger.set_up("normal", true)
+	assert_eq(LillomonBattle._danger(both, danger.foes[0]), 1, "either of the player's elements counts: fire beats metal")
+
+
+func test_a_foe_with_its_head_works_on_the_figures_when_it_pays() -> void:
+	var raised := 0
+	var lowered := 0
+	var finished := 0
+	for s in range(1, 120):
+		var foe := LillomonMonster.new("cardillo", 20)
+		assert_true(foe.choose(["embestida", "guardia"]))
+		var battle := _fight(LillomonMonster.new("latacol", 20), foe, false, s)
+		battle.set_up("hard", true)
+		if battle.foe_choice() == "guardia":
+			raised += 1
+		foe.stages["defence"] = 1
+		assert_ne(battle.foe_choice(), "guardia", "never the same figure twice over")
+		var feinter := LillomonMonster.new("lucerna", 20)
+		assert_true(feinter.choose(["embestida", "amago"]))
+		var second := _fight(LillomonMonster.new("latacol", 20), feinter, false, s)
+		second.set_up("hard", true)
+		if second.foe_choice() == "amago":
+			lowered += 1
+		second.mine.hp = 1
+		if second.foe_choice() == "embestida":
+			finished += 1
+		feinter.hp = 1
+		second.mine.hp = second.mine.max_hp()
+		assert_ne(second.foe_choice(), "amago", "nor when it is nearly down itself")
+	assert_gt(raised, 60, "it raises its own figures")
+	assert_gt(lowered, 60, "and lowers the player's")
+	assert_eq(finished, 119, "but finishes a creature it can finish")
+	var plain := LillomonMonster.new("cardillo", 20)
+	plain.choose(["embestida", "guardia"])
+	var easy := _fight(LillomonMonster.new("latacol", 20), plain, false, 5)
+	easy.set_up("easy", true)
+	assert_eq(easy.rules.tactics, 0.0)
+
+
+func test_every_element_has_its_attack_its_colours_and_two_sounds() -> void:
+	for id in LillomonTechniques.FAMILIES:
+		var element: String = LillomonTechniques.element(id)
+		assert_true(LillomonEffects.COLOURS.has(element), id)
+		for sound in [element, "impact_" + element]:
+			assert_true(LillomonSound.EFFECTS.has(sound), sound)
+			assert_true(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), sound)
+	assert_lt(LillomonEffects.FLIGHT + LillomonEffects.MARK, 1.0, "an attack never holds the fight up for long")
