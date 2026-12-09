@@ -60,7 +60,7 @@ capture teaches half of what a win does.
 
 Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
 Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
-The difficulty (gentle, normal, tough) is saved, can change at any time and moves that share and
+The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves that share and
 how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
 
 ### Requirement: Foes that play with their head

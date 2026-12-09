@@ -122,11 +122,15 @@ func _ready() -> void:
 	pad.action.connect(_action)
 	world.stepped.connect(_stepped)
 	world.interacted.connect(_interacted)
-	screens.new_game.connect(_new_game)
-	screens.continued.connect(_continue)
+	screens.play_pressed.connect(_show_slots)
+	screens.slot_chosen.connect(_open_slot)
+	screens.slot_erased.connect(func(slot: int) -> void:
+		LillomonSave.erase(LilloSettings.PATH, slot)
+		_show_slots())
+	screens.slots_closed.connect(_show_title)
 	screens.speed_changed.connect(_set_speed)
 	if not (LilloArgs.has("--fresh", args) or "--fresh" in args):
-		save = LillomonSave.load_from()
+		save = LillomonSave.load_from(LilloSettings.PATH, LillomonSave.last_slot())
 	if LilloArgs.has("--hero", args):
 		save.hero = LilloArgs.value("--hero", "chica", args)
 	if LilloArgs.has("--party", args):
@@ -259,6 +263,16 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_open_team()
 			screens.show_box(save, 0, ["box", 1] if LilloArgs.has("--pick", args) else [])
 		return true
+	if screen == "slots":
+		if LilloArgs.has("--starter", args):
+			var tough := LillomonSave.new()
+			tough.difficulty = "hard"
+			tough.stamps = ["pano"]
+			tough.keep(_wild(LilloArgs.value("--starter", "cangrillo", args), 14))
+			screens.show_slots([tough, LillomonSave.new(), LillomonSave.new()])
+		else:
+			_show_slots()
+		return true
 	if screen == "heroes":
 		screens.show_heroes()
 		return true
@@ -279,11 +293,30 @@ func _show_title() -> void:
 	team_button.visible = false
 	goal.visible = false
 	LillomonSound.music("title")
-	screens.show_title(save.started())
+	screens.show_title()
 
 
-func _new_game() -> void:
+func _show_slots() -> void:
+	var games := []
+	for slot in LillomonSave.SLOTS:
+		games.append(LillomonSave.load_from(LilloSettings.PATH, slot))
+	screens.show_slots(games)
+
+
+## Goes on with the game kept in `slot`, or starts one there.
+func _open_slot(slot: int) -> void:
+	LillomonSave.remember_slot(slot)
+	save = LillomonSave.load_from(LilloSettings.PATH, slot)
+	if save.started():
+		_set_speed()
+		_continue()
+	else:
+		_new_game(slot)
+
+
+func _new_game(slot := 0) -> void:
 	save = LillomonSave.new()
+	save.slot = slot
 	_set_speed()
 	screens.show_heroes()
 	save.hero = await screens.hero_chosen

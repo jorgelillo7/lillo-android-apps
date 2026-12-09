@@ -1,5 +1,5 @@
-Beta 0.9.6
+Beta 0.9.7
+- Three saved games, each with its own difficulty, chosen at the start
+- A new logo
 - One pixel typeface for the whole game, and square buttons and panels
-- Menus redrawn as a paper sheet, with no cut texts
 - A fight explains breath, resting and the arrows the first time they show
-- Longer music: each tune lasts over a minute

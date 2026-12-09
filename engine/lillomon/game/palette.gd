@@ -14,7 +14,9 @@ const HP_LOW := Color("e8b030")
 const ALIENTO := Color("4f9be0")
 const XP := Color("f0c040")
 ## The letters of the game's name, in turn.
-const LOGO := [Color("ff6a4d"), Color("ffc93c"), Color("6fd66b"), Color("4db8ff"), Color("b88cff"), Color("ff8a3c")]
+const LOGO_FACE := Color("ffc93c")
+const LOGO_SHINE := Color("fff1b8")
+const LOGO_SLAB := Color("e2553a")
 const ELEMENT := {
 	"neutral": Color("b0763c"), "fuego": Color("e2553a"), "agua": Color("3f8fd8"),
 	"planta": Color("4fa35a"), "viento": Color("7fb8c9"), "roca": Color("9a8f7c"), "rayo": Color("e0b020"),

@@ -53,6 +53,15 @@ less, and is where the player wakes after a lost fight.
   `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
   `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`
 
+### Requirement: Three games side by side
+
+The game SHALL keep three games apart, each with the difficulty it was started on; the first is
+where the only game of an earlier beta is found. A game is erased from its own row, after asking.
+
+#### Scenario: one game does not touch another
+- **WHEN** a game is saved or erased **THEN** the other two are as they were, and an earlier beta's game opens as the first
+- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`
+
 ### Requirement: Saved games and the back button
 
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of

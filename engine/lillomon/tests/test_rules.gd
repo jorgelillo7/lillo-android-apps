@@ -1161,3 +1161,27 @@ func test_a_fight_explains_each_thing_once_when_it_first_shows() -> void:
 	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "", "nothing is said twice")
 	var grown := _fight([LillomonMonster.new("cangrillo", 12)], [LillomonMonster.new("ciguin", 5)])
 	assert_eq(LillomonTips.next(grown, {}, told), "tip_rank", "from the level that opens strengths, they are explained")
+
+
+func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
+	var path := "user://test_slots.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var old := LillomonSave.new()
+	old.keep(LillomonMonster.new("cangrillo", 9))
+	LilloSettings.write(LillomonSave.KEY, old.to_dict(), path)
+	assert_eq(LillomonSave.load_from(path, 0).lead().level, 9, "the only game of an earlier beta is the first one")
+	var second := LillomonSave.new()
+	second.slot = 1
+	second.difficulty = "hard"
+	second.keep(LillomonMonster.new("chispin", 5))
+	second.store(path)
+	assert_eq(LillomonSave.load_from(path, 1).lead().species, "chispin")
+	assert_eq(LillomonSave.load_from(path, 1).difficulty, "hard", "each game keeps the difficulty it was started on")
+	assert_eq(LillomonSave.load_from(path, 0).lead().species, "cangrillo", "and saving one leaves the others alone")
+	assert_false(LillomonSave.load_from(path, 2).started(), "a place never used is empty")
+	LillomonSave.erase(path, 1)
+	assert_false(LillomonSave.load_from(path, 1).started())
+	assert_true(LillomonSave.load_from(path, 0).started(), "erasing one leaves the others alone")
+	LillomonSave.remember_slot(2, path)
+	assert_eq(LillomonSave.last_slot(path), 2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

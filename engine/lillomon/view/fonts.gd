@@ -11,10 +11,20 @@ const SCALE := 1.15
 const BUTTON_SCALE := 1.25
 
 static var _font: FontVariation
+static var _logo: FontVariation
 
 
 static func title() -> Font:
 	return body()
+
+
+## The face made heavier, for the game's name alone.
+static func logo() -> Font:
+	if _logo == null:
+		_logo = FontVariation.new()
+		_logo.base_font = FACE
+		_logo.variation_embolden = 0.9
+	return _logo
 
 
 static func body() -> Font:

@@ -2,8 +2,10 @@
 class_name LillomonScreens
 extends Control
 
-signal new_game
-signal continued
+signal play_pressed
+signal slot_chosen(slot: int)
+signal slot_erased(slot: int)
+signal slots_closed
 signal hero_chosen(hero: String)
 signal difficulty_chosen(difficulty: String)
 signal starter_chosen(species: String)
@@ -118,7 +120,7 @@ const COVER_FOCUS := Vector2(0.5, 0.66)
 const COVER_POSTER_SHARE := 0.4
 
 
-func show_title(can_continue: bool) -> void:
+func show_title() -> void:
 	var column := _open(LillomonPalette.INK)
 	var art := LillomonCover.new()
 	art.texture = load("res://assets/title/title.png")
@@ -144,7 +146,7 @@ func show_title(can_continue: bool) -> void:
 		_holder.add_child(row)
 	else:
 		_holder.add_child(page)
-	var title := LillomonLogo.new(texts.t("title"), 112)
+	var title := LillomonLogo.new(texts.t("title"), 140)
 	page.add_child(title)
 	var sub := LillomonWidgets.text(texts.t("subtitle"), 34, LillomonPalette.PAPER, true)
 	sub.add_theme_constant_override("outline_size", 10)
@@ -157,11 +159,7 @@ func show_title(can_continue: bool) -> void:
 	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	page.add_child(column)
 	LilloFx.pop_in(title)
-	if can_continue:
-		column.add_child(LillomonWidgets.button(texts.t("continue"), func() -> void: continued.emit(), 36, 84))
-		column.add_child(LillomonWidgets.button(texts.t("erase"), _confirm_erase, 28, 64))
-	else:
-		column.add_child(LillomonWidgets.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
+	column.add_child(LillomonWidgets.button(texts.t("play"), func() -> void: play_pressed.emit(), 36, 84))
 	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
 	beta.add_theme_constant_override("outline_size", 8)
 	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)
@@ -169,15 +167,65 @@ func show_title(can_continue: bool) -> void:
 	column.add_child(beta)
 
 
-## Asks before a saved game is thrown away.
-func _confirm_erase() -> void:
+## The games kept, one row each: a tap goes on with one or starts one in an empty place. A game
+## that exists can be erased from its row, after asking.
+func show_slots(games: Array) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	var title := LillomonWidgets.text(texts.t("slots_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	for slot in games.size():
+		var game: LillomonSave = games[slot]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		column.add_child(row)
+		var open := Button.new()
+		open.custom_minimum_size = Vector2(0, 116)
+		open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "focus"]:
+			open.add_theme_stylebox_override(state, LillomonWidgets.paper(8))
+		open.pressed.connect(func() -> void: slot_chosen.emit(slot))
+		row.add_child(open)
+		var inside := HBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.offset_left = 12
+		inside.offset_right = -12
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 12)
+		open.add_child(inside)
+		var face: Control = LillomonWidgets.creature(game.lead().species, 84) if game.started() else Control.new()
+		face.custom_minimum_size = Vector2(84, 84)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(face)
+		var words := VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_theme_constant_override("separation", 0)
+		inside.add_child(words)
+		words.add_child(LillomonWidgets.text(texts.t("slot_name") % (slot + 1), 28, LillomonPalette.INK, true))
+		if game.started():
+			words.add_child(LillomonWidgets.text(texts.t("slot_line") % [game.lead().name(), game.lead().level, game.stamps.size()], 22, LillomonPalette.INK))
+			words.add_child(LillomonWidgets.text(texts.t("difficulty_" + game.difficulty), 20, LillomonPalette.MUTED))
+			var erase := LillomonWidgets.button("×", func() -> void: _confirm_erase(slot), 30, 116)
+			erase.custom_minimum_size.x = 72
+			erase.add_theme_stylebox_override("normal", LilloTheme.box(LillomonPalette.MUTED, LillomonPalette.MUTED.darkened(0.3), false, LillomonWidgets.CORNER))
+			row.add_child(erase)
+		else:
+			words.add_child(LillomonWidgets.text(texts.t("slot_empty"), 22, LillomonPalette.MUTED))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: slots_closed.emit(), 28, 64))
+
+
+## Asks before the game in `slot` is thrown away.
+func _confirm_erase(slot: int) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	var ask := LillomonWidgets.text(texts.t("erase_sure"), 34, LillomonPalette.INK, true)
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(ask)
-	column.add_child(LillomonWidgets.button(texts.t("no"), func() -> void: show_title(true), 36, 84))
-	column.add_child(LillomonWidgets.button(texts.t("yes_erase"), func() -> void: new_game.emit(), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("no"), func() -> void: play_pressed.emit(), 36, 84))
+	column.add_child(LillomonWidgets.button(texts.t("yes_erase"), func() -> void: slot_erased.emit(slot), 28, 64))
 
 
 func show_heroes() -> void:
@@ -319,11 +367,6 @@ func show_team(save: LillomonSave) -> void:
 			LillomonWidgets.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
 			LillomonWidgets.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
 			LillomonWidgets.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
-			LillomonWidgets.button(texts.t("difficulty_" + save.difficulty), func() -> void:
-				var order: Array = LillomonBattle.DIFFICULTY.keys()
-				save.difficulty = order[(order.find(save.difficulty) + 1) % order.size()]
-				speed_changed.emit()
-				show_team(save), 26, 68),
 			LillomonWidgets.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
 				save.fast = not save.fast
 				speed_changed.emit()

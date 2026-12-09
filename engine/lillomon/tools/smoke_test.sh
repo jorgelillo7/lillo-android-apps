@@ -18,7 +18,9 @@ ENGINE_EXPORT_OPTS=--arm64
 engine_smoke_start lillomon com.jorgelillo.lillomon 12 "$@"
 engine_game_on_top "first start after the install"
 shot title
-at 0.50 0.933         # New game
+at 0.50 0.933         # Play
+shot games
+at 0.40 0.437 2       # the first game, empty
 shot hero
 at 0.31 0.622 2       # Girl
 shot difficulty
@@ -50,7 +52,9 @@ shot farm
 sleep 12
 engine_game_on_top "second start"
 shot title_again
-at 0.50 0.882 5       # Continue (above "New game")
+at 0.50 0.933         # Play
+shot games_again
+at 0.40 0.437 5       # the first game, now kept
 shot continued
 "$ADB" shell settings put system user_rotation 1
 sleep 3

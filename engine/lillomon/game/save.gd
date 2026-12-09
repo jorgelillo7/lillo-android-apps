@@ -4,10 +4,15 @@ class_name LillomonSave
 extends RefCounted
 
 const KEY := "game"
+const LAST := "game_slot"
+## How many games are kept side by side.
+const SLOTS := 3
 const PARTY_MAX := 5
 ## Slots on one page of the box.
 const BOX_PAGE := 20
 
+## Which of the SLOTS this game is kept in; not part of what is saved.
+var slot := 0
 var hero := "chica"
 ## The creatures that travel with the player, PARTY_MAX at most; the rest wait in the box.
 var party: Array = []
@@ -249,14 +254,30 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	return s
 
 
+## Where the game in `slot` is kept: the first slot is where the only game used to be.
+static func key(slot: int) -> String:
+	return KEY if slot == 0 else "%s_%d" % [KEY, slot + 1]
+
+
 func store(path := LilloSettings.PATH) -> void:
-	LilloSettings.write(KEY, to_dict(), path)
+	LilloSettings.write(key(slot), to_dict(), path)
 
 
-static func load_from(path := LilloSettings.PATH) -> LillomonSave:
-	var d: Variant = LilloSettings.read(KEY, {}, path)
-	return from_dict(d if d is Dictionary else {})
+static func load_from(path := LilloSettings.PATH, from_slot := 0) -> LillomonSave:
+	var d: Variant = LilloSettings.read(key(from_slot), {}, path)
+	var s := from_dict(d if d is Dictionary else {})
+	s.slot = from_slot
+	return s
 
 
-static func erase(path := LilloSettings.PATH) -> void:
-	LilloSettings.write(KEY, {}, path)
+static func erase(path := LilloSettings.PATH, from_slot := 0) -> void:
+	LilloSettings.write(key(from_slot), {}, path)
+
+
+## The slot played last, so the game opens on it.
+static func last_slot(path := LilloSettings.PATH) -> int:
+	return clampi(int(LilloSettings.read(LAST, 0, path)), 0, SLOTS - 1)
+
+
+static func remember_slot(played: int, path := LilloSettings.PATH) -> void:
+	LilloSettings.write(LAST, played, path)

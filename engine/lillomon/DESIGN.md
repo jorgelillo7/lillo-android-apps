@@ -17,7 +17,7 @@ Every colour is in `game/palette.gd`.
 | Muted text | `#6B7388` |
 | Health / low health | `#58C870` / `#E8B030` |
 | Breath / experience | `#4F9BE0` / `#F0C040` |
-| The name's letters | `#FF6A4D` `#FFC93C` `#6FD66B` `#4DB8FF` `#B88CFF` `#FF8A3C` |
+| The name: face / shine / slab | `#FFC93C` / `#FFF1B8` / `#E2553A` |
 
 Each of the ten elements and the four states has its colour (`ELEMENT`, `STATE`): a technique's
 button, its chip and a creature's chips all wear it.
