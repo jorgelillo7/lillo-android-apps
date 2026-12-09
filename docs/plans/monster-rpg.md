@@ -82,7 +82,7 @@ No app on Play is called Lillomon or close to it (nearest: "Lillio", a nursery a
 ## 2. The game in a few lines
 
 A child of Coslada gets a first creature and follows the Corredor east, town by town, earning
-**sellos** (badges), comes back by Cercanías through Vallecas for the ninth, crosses a fairground
+**sellos** (badges), comes back by train through Vallecas for the ninth, crosses a fairground
 by night and reaches the Liga in Madrid and, at its top, the **President of the Community**, an invented character. A rival from the
 same street keeps turning up. A thread runs under it: something is waking the old creatures of the
 Henares (the river, the Roman city under Alcalá), and the player finds out why.
@@ -118,8 +118,9 @@ Hita's tournament is our own event in the spirit of a medieval joust: the real f
 programme, performers and organisers are not used.
 
 Routes follow what is really there: the Henares and the Jarama (water to cross and fish), the
-railway and the A-2, the cerros (Viso, Ecce Homo), the Vía Verde for the bike. **The Cercanías is
-fast travel**: a station opens once its town is reached.
+railway and the A-2, the cerros (Viso, Ecce Homo), the Vía Verde for the bike. **The commuter train is
+fast travel**: a station opens once its town is reached. In the game it is called "Lejanías", with a sign of
+its own drawn from nothing, never the real service's name or mark.
 
 ### The real ground
 
@@ -206,8 +207,8 @@ A validator played some 100,000 fights with the real rules in December 2026. Kep
 
 The player goes where they like, so nobody's level is fixed.
 
-- **Leaders** by badges held: their strongest stands at 12 + 4 × badges (12 for the first, 44
-  for the ninth), with teams of two growing to five. The Liga stands near 48.
+- **Leaders** by badges held: their strongest stands at 11 + 4 × badges (11 for the first, 43
+  for the ninth; technique ranks open at 12, so the first leader has none the player lacks), with teams of two growing to five. The Liga stands near 48.
 - **Route trainers** three to five levels under the next leader.
 - **Wild creatures** have a floor that rises with badges and never stand above the player's
   strongest less one.
@@ -230,7 +231,11 @@ creature to a friend later.
 
 ### The rest
 
-Capture with a thrown **cesta** (basket) from the battle menu, odds from health and state. A box
+Capture comes after the fight, not in it: a wild creature left without health yields, and the player
+offers it a treat or lets it go. One offer; odds from the species, the treat (**pipas**, then **palomitas**)
+and a clean win; a capture gives half the experience. Treats, food and water are bought with coins won from
+trainers in corner shops; a **vet** in each town heals in one press and charges. In a beta, roads not built
+yet are closed by a guard. A box
 opened anywhere. Saved on the phone; three save slots.
 
 ## 4. Look: a 2D tile world
