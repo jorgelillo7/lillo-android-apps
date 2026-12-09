@@ -1,7 +1,8 @@
 # Monster-taming RPG ("Lillomon", working title): study and proposal
 
-Status: **proposal, nothing built**. The owner's brief: a creature-collecting RPG for Android in the
-classic handheld mould (about 150 creatures, 8 badges, run, bike, fish, cross water), modernised,
+Status: **a playable beta of Coslada on the branch `feat/lillomon-beta`** (26 creatures, fights,
+capture, a box, a bestiary, a rival); not registered as an app yet. The owner's brief: a creature-collecting RPG for Android in the
+classic handheld mould (about 150 creatures, nine badges, run, bike, fish, cross water), modernised,
 with a top-down 2D look like an RPG Maker game, set in the Corredor del Henares, mixing ideas from
 the monster-taming genre, from partner-monster games with branching evolutions, and from the old
 console RPGs with spell ranks. **Nothing copied**: no creature, name, map, story, text, sprite or
@@ -81,7 +82,7 @@ No app on Play is called Lillomon or close to it (nearest: "Lillio", a nursery a
 ## 2. The game in a few lines
 
 A child of Coslada gets a first creature and follows the Corredor east, town by town, earning
-**sellos** (badges), comes back by Cercanías through Vallecas for the eighth, crosses a fairground
+**sellos** (badges), comes back by train through Vallecas for the ninth, crosses a fairground
 by night and reaches the Liga in Madrid and, at its top, the **President of the Community**, an invented character. A rival from the
 same street keeps turning up. A thread runs under it: something is waking the old creatures of the
 Henares (the river, the Roman city under Alcalá), and the player finds out why.
@@ -90,18 +91,26 @@ Henares (the river, the Roman city under Alcalá), and the player finds out why.
 
 | # | Town | Its place in the game |
 |---|---|---|
-| start | **Coslada** | Home, the first creature, the first route along the railway |
+| start | **Coslada** | Home, the first creature, the mascot in the square of Valleaguado |
 | 1 | **San Fernando de Henares** | Riverside woods and the old royal factory: first leader |
 | 2 | **Mejorada del Campo** | Where the Henares meets the Jarama; a hand-built cathedral of scrap as a puzzle dungeon |
 | 3 | **Torrejón de Ardoz** | A park of miniature monuments as a second puzzle dungeon |
-| 4 | **Paracuellos de Jarama** | The cliffs over the Jarama; the bike |
+| 4 | **Paracuellos de Jarama** | A detour north of Torrejón: the cliffs over the Jarama; the bike |
 | 5 | **Alcalá de Henares** | The biggest town: university, storks on every tower, the Roman city below as the long dungeon |
-| 6 | **Meco** | Cereal plains, wind, steppe birds |
-| 7 | **Villalbilla / Los Santos de la Humosa** | The hills south of the river; caves |
-| 8 | **Vallecas** | Back west on the train, into the city: the last leader, the hardest streets |
+| 6 | **Los Santos de la Humosa** | A village on a height south of the river, reached over the hills of **Villalbilla**; gypsum gullies |
+| 7 | **Meco** | Cereal plains, wind, steppe birds; a station a long walk from its town |
+| 8 | **Rivas-Vaciamadrid** | Lagoons and cliffs by the Jarama, south of Mejorada, on the way to the city |
+| 9 | **Vallecas** | Into the city: the last leader on the seven hills of the Cerro del Tío Pío, the hardest streets |
 | before the league | **The fairground** | An invented amusement park in the Casa de Campo, closed for the night: the last dungeon, its rides as the way through |
-| league | **Madrid, Puerta del Sol** | The Liga and the President |
-| after the ending | **Guadalajara province** | Over the regional border once the Liga is won: **Villanueva de la Torre** (the first town across), **Azuqueca de Henares** (warehouses and lagoons, the best fishing), **Guadalajara** (the palace town at the end of the line) and **Hita**, a walled hill village whose summer medieval fair is the last challenge: a **tournament in the lists**, fight after fight with no rest between, against knights and masked botargas |
+| league | **Madrid, Puerta del Sol** | The Liga and the President, in the building with the clock |
+| after the ending | **Guadalajara province** | Over the regional border once the Liga is won, each town with a stamp of its own: **Villanueva de la Torre** (the first town across), **Alovera** ("Madrid's beach", an artificial lagoon with sand: the joke is that Madrid's beach is in Guadalajara), **Azuqueca de Henares** (warehouses, glass and lagoons, the best fishing), **Guadalajara** (the palace town at the end of the line) and **Hita**, a walled hill village with cellars dug into the hill as caves, whose summer medieval fair is the last challenge: a **tournament in the lists**, fight after fight with no rest between, against knights and masked botargas |
+
+- **Nine badges, and the game says so**: people remark that everywhere else there are always
+  eight (no other game is named). After the first, the Madrid badges can be won in any order; the
+  order above is the one that never doubles back.
+- **The badges are stamps on a pass** (*credencial*), as on a pilgrim's way: fourteen in all with
+  the five of Guadalajara. Lost pilgrims turn up along the route. The shell and the arrow are
+  drawn by us; the official emblem of the real way is not used.
 
 Every badge is won in the Community of Madrid, so its President is the champion of all of them.
 The fairground is our own: no real park's name, rides, mascots or layout.
@@ -109,8 +118,35 @@ Hita's tournament is our own event in the spirit of a medieval joust: the real f
 programme, performers and organisers are not used.
 
 Routes follow what is really there: the Henares and the Jarama (water to cross and fish), the
-railway and the A-2, the cerros (Viso, Ecce Homo), the Vía Verde for the bike. **The Cercanías is
-fast travel**: a station opens once its town is reached.
+railway and the A-2, the cerros (Viso, Ecce Homo), the Vía Verde for the bike. **The commuter train is
+fast travel**: a station opens once its town is reached. In the game it is called "Lejanías", with a sign of
+its own drawn from nothing, never the real service's name or mark.
+
+### The real ground
+
+Towns are drawn from what is there, their quarters kept, as little invented as possible. A study
+of each town (quarters, layout, landmarks, feasts, what to leave out) was made in December 2026
+from Wikipedia, OpenStreetMap and town sites; these are the facts the maps rest on. Each is
+checked again when its town is built.
+
+- **The Henares** runs east to west through the whole route and meets **the Jarama** north-west
+  of Mejorada; the Jarama runs north to south under Paracuellos' cliff and east of San Fernando.
+- **The railway and the A-2** follow the north bank: Guadalajara, Azuqueca, Meco,
+  Alcalá-Universidad, Alcalá, La Garena, Soto del Henares, Torrejón, San Fernando, Coslada,
+  Vicálvaro, Santa Eugenia, Vallecas, Atocha. No train reaches Mejorada, Paracuellos, Villalbilla,
+  Los Santos, Rivas' lagoons, Villanueva, Alovera's lagoon or Hita: those are walked or cycled.
+- **Coslada**: the town's own station is **Coslada Central**, in El Casco, between the Humedal
+  and Valleaguado; the metro stops at Barrio del Puerto, Coslada Central and La Rambla.
+  Valleaguado's landmark is the lake of La Rambla with its waterfall and stage. The Barrio de la
+  Estación is to the north, and its station is called **San Fernando** though it stands in
+  Coslada, on the boundary: a joke the game makes. The beta's maps are rebuilt to this.
+- **Local colour worth keeping**: the tortilla day of February in three towns; storks on every
+  tower of Alcalá; a real piece of a famous wall in Torrejón's park; Vallecas' water fight of
+  July, a "seaport" with no sea; a road really called "of the potato" and a winged victory on a
+  roundabout in Villanueva; a church moved stone by stone in Azuqueca.
+- **Left out**: Paracuellos' cemetery, Meco's prison, any football club, band, living artist's
+  work or real person, any brand (the lagoon's promoter, factories, bakeries, the neon sign in the
+  Puerta del Sol), the real amusement park and zoo, coats of arms, and the Hita festival's name.
 
 ### Getting about, without field moves
 
@@ -124,13 +160,22 @@ a lantern for caves, shears for brambles. Each opens routes back in earlier town
 
 Two axes, so a creature is read in two ways and the chart is not any existing one.
 
-- **Element** (one, sometimes two), ten in all, named after the land: **Brasa** (fire), **Río**
-  (water), **Monte** (plants), **Cierzo** (wind), **Piedra** (rock), **Chispa** (electric),
-  **Hierro** (metal), **Barro** (earth and poison), **Luz**, **Sombra**. Each beats two or three
-  and loses to two or three; the table is designed for balance and written from nothing.
-- **Temperament**, a triangle on top, from the partner-monster tradition: **Noble** beats
-  **Pillo**, Pillo beats **Sabio**, Sabio beats Noble (names open). It adds a quarter to damage,
-  not a doubling, so it tips a close fight and never decides one alone.
+- **Element** (one, sometimes two), ten in all, with plain names a player already knows:
+  **Fuego**, **Agua**, **Planta**, **Viento**, **Roca**, **Rayo**, **Metal**, **Tierra**, **Luz**,
+  **Oscuridad**. Eight form a wheel where each beats two and loses to two, every link one a
+  player can guess (water puts out fire and wears down rock; rock stops wind and does not carry
+  lightning; lightning runs through water and metal; earth grounds lightning and smothers fire;
+  fire burns plants and melts metal; plants drink water and break earth; metal cuts rock and
+  plants; wind lifts earth). **Luz and Oscuridad** beat each other, are neutral to the rest and
+  are rare. No immunities.
+- **Three starters that are not fire, plant and water**: **Cangrillo** (Agua, a river crayfish),
+  **Lagarroca** (Roca, a lizard with a back of slates) and **Chispín** (Rayo, a sparrow charged by
+  the cables): water beats rock, rock beats lightning, lightning beats water. The rival takes the
+  one that beats the player's.
+- **Temperament**, a triangle on top, from the partner-monster tradition: **Madrugador** (early
+  bird) beats **Siestero** (napper), Siestero beats **Trasnochador** (night owl), Trasnochador
+  beats Madrugador. It adds a tenth to damage, so it tips a close fight and never decides one
+  alone: at a quarter, simulation showed it deciding nine fights in ten between equals.
 
 ### Techniques in ranks (the old console RPG idea)
 
@@ -145,25 +190,61 @@ technique, and it can change more than power: + may hit every enemy, ++ may add 
 - What is **not** taken from those games: a time bar, classes or parties of four acting at once.
   Battles stay one against one (two against two for some leaders), in turns, by speed.
 
-### Evolution that branches
+### What simulation settled
 
-About **60 lines** make the 150: most creatures have two stages, and many second stages **fork**
-by how the creature was raised (its temperament, what it fought most, an item, the time of day).
-Two players with the same first creature end with different ones. No trading is needed to
+A validator played some 100,000 fights with the real rules in December 2026. Kept from it:
+
+- **Fights of about four turns at every level.** Shorter, and only the match-up of elements
+  matters: breath, rest, states and support techniques never come into play.
+- **Four figures are enough** (health, attack, defence, speed); no hidden values per creature.
+  Three simple additions are agreed for later: a favourite figure each creature is born with
+  (+10 %, shown on its page), a figure the player raises at levels 10, 20, 30 and 40, and speed
+  that adds to the chance of a critical hit.
+- **Level 50 is the top.** Reaching the mid-forties by the last badge takes about 340 beaten
+  creatures, which the trainers and the tall grass of nine towns give.
+
+### Levels that follow the player
+
+The player goes where they like, so nobody's level is fixed.
+
+- **Leaders** by badges held: their strongest stands at 11 + 4 × badges (11 for the first, 43
+  for the ninth; technique ranks open at 12, so the first leader has none the player lacks), with teams of two growing to five. The Liga stands near 48.
+- **Route trainers** three to five levels under the next leader.
+- **Wild creatures** have a floor that rises with badges and never stand above the player's
+  strongest less one.
+- **The rival** stands a level under the player's strongest, within reach of the next leader.
+
+### Evolution: mostly straight, a few that branch
+
+About **60 lines** make the 150: some thirty of three stages, twenty of two, ten creatures that
+never change, and **five or six lines that fork** by a rule the player can see (temperament, the
+time of day, the place). A web where anything becomes anything is not wanted: it sends players to
+a guide. One or two lines may end in the same last form, as a surprise.
+
+**The mascot is the first to fork.** **Parlotín**, a monk parakeet of the parks that repeats
+whatever it hears, joins every player in Valleaguado and grows by its temperament into
+**Pregonal** (Luz), **Siestal** (Monte) or **Verbenal** (Chispa).
+
+Two players with the same first creature can end with different ones. No trading is needed to
 complete anything; a link (as in the other games here, data in the link, no server) can pass a
 creature to a friend later.
 
 ### The rest
 
-Capture with a thrown **cesta** (basket) from the battle menu, odds from health and state. A box
-in every town's station. Leaders' teams grow with the player's badge count, so towns 2 to 7 can be
-done in the order the player likes. Saved on the phone; three save slots.
+Capture comes after the fight, not in it: a wild creature left without health yields, and the player
+offers it a treat or lets it go. One offer; odds from the species, the treat (**pipas**, then **palomitas**)
+and a clean win; a capture gives half the experience. Treats, food and water are bought with coins won from
+trainers in corner shops; a **vet** in each town heals in one press and charges. In a beta, roads not built
+yet are closed by a guard. A box
+opened anywhere. Saved on the phone; three save slots.
 
 ## 4. Look: a 2D tile world
 
 - **Top-down, 16×16 tiles drawn at whole multiples**, four-direction walking sprites, the look of
   a 16-bit handheld RPG or an RPG Maker game; our own palette and tiles. Upright and sideways.
 - **Battles**: the two creatures as large pixel sprites (front and back), a plain panel below.
+- **Rounded cartoon creatures, not realistic animals**: a few big simple shapes, a large head,
+  large eyes, no drawn fur or feathers. The mascot is the style reference of every other.
 - **Creatures from the land**: storks, bustards and kestrels, carp and crayfish of the Henares,
   foxes and hares of the cerros, bats of the Roman cellars, things of rail and warehouse. Our own
   designs, each checked against the genre's well-known creatures before it is kept.
@@ -204,7 +285,7 @@ Milestones 0 to 2 answer whether the game is worth its size. Nothing after 3 is 
 | Size: content is months of work | Chapters that are each a whole game to play; stop after any |
 | A creature or name too close to an existing one | Each checked before it is kept; the chart, techniques and world are our own |
 | A patent on a mechanic | Menu-driven turn-based capture only; the lawsuit's outcome checked before release |
-| Balance over 150 creatures | Reference teams in tests; leaders scale with badges |
+| Balance over 150 creatures | Reference teams in tests; leaders scale with badges; the simulation is run again with each batch of creatures |
 
 ## Sources
 
