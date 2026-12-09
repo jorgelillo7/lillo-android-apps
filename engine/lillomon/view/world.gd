@@ -12,6 +12,10 @@ const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
 const ZOOM := 4.0
+## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
+const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
+## One plain grass tile in this many has wild flowers.
+const WILD_FLOWER_ONE_IN := 17
 ## Tiles of woods drawn round every map.
 const BORDER := 14
 
@@ -276,8 +280,13 @@ func _draw() -> void:
 			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
 			if inside:
 				_draw_flat(at)
+				if LillomonMaps.tile(map, at) == "." and LillomonTiles.variant(at, WILD_FLOWER_ONE_IN) == 0:
+					draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(Vector2(at * TILE), Vector2(TILE, TILE)),
+						Rect2(LillomonTiles.variant(at + Vector2i.ONE, 2) * TILE, 0, TILE, TILE))
 			elif LillomonTiles.ground(map, at) == "grass":
-				draw_texture(tree, Vector2(x * TILE - 8 + (y % 2) * 6 - 3, y * TILE - 16))
+				var nudge := Vector2(LillomonTiles.variant(at, 5) - 2, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2)
+				draw_texture(tree, Vector2(x * TILE - 8 + (y % 2) * 6 - 3, y * TILE - 16) + nudge,
+					WOOD_SHADES[LillomonTiles.variant(at + Vector2i(1, 2), WOOD_SHADES.size())])
 
 
 func _draw_ground(at: Vector2i) -> void:

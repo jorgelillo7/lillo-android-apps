@@ -287,16 +287,29 @@ def alert():
     return outlined(im)
 
 
-def basket():
-    """The cesta thrown at a wild creature."""
-    im = Image.new("RGBA", (16, 14), CLEAR)
+def seeds():
+    """A paper cone of sunflower seeds."""
+    im = Image.new("RGBA", (14, 16), CLEAR)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((1, 5, 14, 12), 2, fill=(206, 160, 90, 255))
-    d.rectangle((1, 5, 14, 6), fill=(232, 196, 120, 255))
-    for x in range(3, 14, 3):
-        d.line((x, 7, x, 12), fill=(160, 116, 64, 255))
-    d.line((2, 9, 13, 9), fill=(160, 116, 64, 255))
-    d.arc((3, 0, 12, 9), 180, 360, fill=(176, 132, 72, 255))
+    d.polygon([(1, 5), (12, 5), (7, 15)], fill=(236, 226, 196, 255))
+    d.polygon([(8, 5), (12, 5), (7, 15)], fill=(208, 194, 158, 255))
+    for x, y in [(3, 3), (6, 2), (9, 3), (5, 4), (8, 4), (10, 1)]:
+        d.rectangle((x, y, x + 1, y + 1), fill=(70, 62, 60, 255))
+        d.point((x, y), fill=(222, 222, 214, 255))
+    return outlined(im, WOOD_INK)
+
+
+def popcorn():
+    """A striped tub of popcorn."""
+    im = Image.new("RGBA", (14, 16), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(2, 6), (11, 6), (10, 15), (3, 15)], fill=(244, 240, 228, 255))
+    for x in (3, 6, 9):
+        d.line((x, 6, x + (1 if x < 6 else 0), 15), fill=(92, 170, 200, 255), width=2)
+    for box in [(1, 2, 5, 6), (4, 0, 8, 5), (8, 2, 12, 6), (5, 3, 9, 7)]:
+        d.ellipse(box, fill=(250, 232, 150, 255))
+    d.point((6, 2), fill=(255, 250, 220, 255))
+    d.point((10, 4), fill=(255, 250, 220, 255))
     return outlined(im, WOOD_INK)
 
 
@@ -354,7 +367,7 @@ def main():
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
-        "alert": alert(), "cesta": basket(), "bocata": sandwich(), "cantimplora": canteen(),
+        "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():

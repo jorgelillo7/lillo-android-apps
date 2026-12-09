@@ -23,6 +23,11 @@ BUILDINGS = {
   "farm_5": ("A Spanish country farmhouse: whitewashed walls, a terracotta tiled roof seen from above, a green wooden door in the middle, two small windows with wooden shutters, a chimney, a stork's nest of twigs on the roof. One storey, wider than tall.", 5),
   "block_4": ("A small three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with an aerial, two columns of windows with green striped awnings and small balconies, a glass front door in the middle at street level. About as wide as tall.", 4),
   "block_6": ("A three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with two aerials, four columns of windows with green striped awnings and small balconies, a glass front door at street level. Wider than tall.", 6),
+  "townhall_6": ("A small Spanish town hall: cream plaster front with a brick base, a row of round arches at street level, a balcony with three plain flagpoles and no flags, a square clock above the middle door, a terracotta tiled roof seen from above. Two storeys, wider than tall.", 6),
+  "vet_4": ("A small neighbourhood veterinary clinic: white tiled front with a mint-green band, a big shop window showing a pet bed, a glass door in the middle, a plain green cross sign above the door with a paw print, a flat roof seen from above. One storey, about as wide as tall.", 4),
+  "brick_4": ("An eighteenth-century Spanish town house: front of red brick with small pale flint stones set in rows, a wooden door in the middle, two windows with iron balconies above, a long terracotta tiled roof seen from above. Two storeys, about as wide as tall.", 4),
+  "factory_8": ("The front of an eighteenth-century royal cloth factory in Spain: pale grey stone, five tall bays with large windows, the middle bay standing forward with a big arched wooden door and a carved stone shield with no figure on it above, a long slate roof seen from above with two small dormers. Two storeys, much wider than tall, grand and symmetrical.", 8),
+  "shop_4": ("A small Spanish neighbourhood corner shop that sells everything: plain plaster front, a wide shop window crammed with goods, crates of fruit and stacked bottles on the pavement by the open door, a striped orange and white awning, a blank signboard above with no letters, a flat roof seen from above. One storey, about as wide as tall.", 4),
   "station_7": ("A small modern commuter railway station building: pale concrete and glass front with a teal band along the top, a flat roof seen from above, wide glass doors in the middle, tall windows, a round clock above the doors. One storey, much wider than tall.", 7),
 }
 
@@ -53,6 +58,13 @@ def main(names):
         raw = RAW / f"building_{name}.png"
         cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + text, "--aspect", "1:1"]
         ref = RAW / "building_block_4.png"
+        if not ref.exists() and (OUT / "block_4.png").exists():
+            # The finished block, enlarged on magenta, stands in for its lost raw picture.
+            done = Image.open(OUT / "block_4.png").convert("RGBA")
+            done = done.resize((done.width * 8, done.height * 8), Image.NEAREST)
+            sheet = Image.new("RGB", (max(done.size) + 64,) * 2, (255, 0, 255))
+            sheet.paste(done, ((sheet.width - done.width) // 2, (sheet.height - done.height) // 2), done)
+            sheet.save(ref)
         if name != "block_4" and name != "farm_5" and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += (" Use exactly the same straight-on front view, pixel size, outline and shading as the reference "

@@ -1,5 +1,5 @@
 extends GutTest
-## Coslada's maps hold together.
+## The maps hold together.
 
 
 func test_every_map_is_a_rectangle_of_known_tiles() -> void:
@@ -85,7 +85,14 @@ func test_both_languages_have_the_same_words() -> void:
 	for id in LillomonMaps.MAPS:
 		assert_true(LillomonTexts.WORDS.es.has("map_" + id))
 		for n in LillomonMaps.MAPS[id].npcs:
-			assert_true(LillomonTexts.WORDS.es.has("name_" + n.id), n.id)
+			assert_true(LillomonTexts.WORDS.es.has("name_" + n.get("name", n.id)), n.id)
+			if n.has("team"):
+				for key in [n.id, n.id + "_lost", n.id + "_after"]:
+					assert_true(LillomonTexts.WORDS.es.has(key), key)
+				for member in n.team:
+					assert_true(LillomonDex.SPECIES.has(member[0]), n.id)
+			elif not n.get("vet", false) and not n.has("shop") and not ["charo", "madre"].has(n.id):
+				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
 
 
 func test_wild_creatures_stay_under_the_players_best() -> void:
@@ -112,3 +119,47 @@ func test_a_rare_creature_comes_out_now_and_then() -> void:
 	assert_true(LillomonMaps.locals().has("lucerna"))
 	for starter in LillomonDex.STARTERS:
 		assert_false(LillomonMaps.locals().has(starter), "%s is only given" % starter)
+
+
+func test_a_closed_road_has_a_guard_and_no_exit() -> void:
+	var guards := 0
+	for id in LillomonMaps.MAPS:
+		for n in LillomonMaps.MAPS[id].npcs:
+			if n.actor != "guardia":
+				continue
+			guards += 1
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				assert_true(LillomonMaps.exit_at(id, Vector2i(n.at[0], n.at[1]) + d).is_empty(), "%s guards no way out" % n.id)
+	assert_gt(guards, 3)
+
+
+func test_every_named_building_has_its_picture() -> void:
+	for id in LillomonMaps.MAPS:
+		var found := LillomonTiles.buildings(id)
+		for b in found:
+			assert_true(ResourceLoader.exists(b.picture), "%s %s" % [id, b.picture])
+		for spot in LillomonMaps.MAPS[id].pictures:
+			var top_left := false
+			for b in found:
+				top_left = top_left or "%d,%d" % [b.at.x, b.at.y] == spot
+			assert_true(top_left, "%s has no building at %s" % [id, spot])
+
+
+func test_the_pass_and_the_resting_place_are_saved() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 9)]
+	save.flags = {"rival": true, "rematch": true}
+	save.stamps = ["pano"]
+	save.rest("casco", Vector2i(22, 5))
+	var back := LillomonSave.from_dict(save.to_dict())
+	assert_eq(back.stamps, ["pano"])
+	assert_eq(back.rest_map, "casco")
+	assert_eq(back.rest_at, Vector2i(22, 5))
+	assert_eq(back.goal()[0], "goal_done")
+	var old := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "valleaguado", "x": 21, "y": 16,
+		"flags": {"rival": true, "rematch": true}})
+	assert_eq(old.stamps, [])
+	assert_eq(old.rest_map, "")
+	assert_eq(old.goal()[0], "goal_sanfer", "a save that ended the old beta is sent on")
+	var lost := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "estacion", "x": 5, "y": 8})
+	assert_true(LillomonMaps.walkable(lost.map, lost.at), "a place that is no longer ground is not kept")

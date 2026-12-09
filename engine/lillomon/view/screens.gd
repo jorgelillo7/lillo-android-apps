@@ -7,6 +7,7 @@ signal continued
 signal hero_chosen(hero: String)
 signal starter_chosen(species: String)
 signal team_closed
+signal shop_closed
 signal speed_changed
 
 var texts: LillomonTexts
@@ -45,12 +46,17 @@ func close() -> void:
 		child.queue_free()
 
 
+## Where the children and their lillomon stand on the cover.
+const COVER_FOCUS := Vector2(0.5, 0.66)
+## On a wide screen the cover stands whole in this share of the width and the title takes the rest.
+const COVER_POSTER_SHARE := 0.4
+
+
 func show_title(can_continue: bool) -> void:
 	var column := _open(LillomonPalette.INK)
-	var art := TextureRect.new()
+	var art := LillomonCover.new()
 	art.texture = load("res://assets/title/title.png")
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.focus = COVER_FOCUS
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(art)
 	move_child(art, 1)
@@ -58,12 +64,21 @@ func show_title(can_continue: bool) -> void:
 	centre.remove_child(column)
 	centre.queue_free()
 	var page := VBoxContainer.new()
-	_holder.add_child(page)
-	var title := LilloTheme.title(texts.t("title"), 110)
-	title.add_theme_font_override("font", LilloTheme.TITLE_FONT)
-	title.add_theme_color_override("font_color", LillomonPalette.PAPER)
-	title.add_theme_color_override("font_outline_color", LillomonPalette.ACCENT)
-	title.add_theme_constant_override("outline_size", 22)
+	var view := get_viewport_rect().size
+	if view.x > view.y:
+		art.poster_share = COVER_POSTER_SHARE
+		var row := HBoxContainer.new()
+		var poster := Control.new()
+		poster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		poster.size_flags_stretch_ratio = COVER_POSTER_SHARE
+		row.add_child(poster)
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.size_flags_stretch_ratio = 1.0 - COVER_POSTER_SHARE
+		row.add_child(page)
+		_holder.add_child(row)
+	else:
+		_holder.add_child(page)
+	var title := LillomonLogo.new(texts.t("title"), 112)
 	page.add_child(title)
 	var sub := LillomonWidgets.text(texts.t("subtitle"), 34, LillomonPalette.PAPER, true)
 	sub.add_theme_constant_override("outline_size", 10)
@@ -210,6 +225,7 @@ func show_team(save: LillomonSave) -> void:
 	for b in [LilloTheme.button(texts.t("bag"), func() -> void: show_bag(save), 26, 68),
 			LilloTheme.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
 			LilloTheme.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
+			LilloTheme.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
 			LilloTheme.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
 				save.fast = not save.fast
 				speed_changed.emit()
@@ -217,6 +233,46 @@ func show_team(save: LillomonSave) -> void:
 			LilloTheme.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
+
+
+## The pass with a place for each stamp, the ones won pressed on it.
+func show_pass(save: LillomonSave, places := 9) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("pass_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var count := LillomonWidgets.text(texts.t("pass_count") % [save.stamps.size(), places], 26, LillomonPalette.INK)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(count)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for i in places:
+		var won: String = save.stamps[i] if i < save.stamps.size() else ""
+		var cell := VBoxContainer.new()
+		cell.custom_minimum_size = Vector2(168, 0)
+		var mark := TextureRect.new()
+		mark.texture = load("res://assets/stamps/%s.png" % (won if won != "" else "empty"))
+		mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		mark.custom_minimum_size = Vector2(96, 96)
+		mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		mark.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cell.add_child(mark)
+		var name := LillomonWidgets.text(texts.t("stamp_" + won) if won != "" else texts.t("pass_empty"), 20,
+			LillomonPalette.INK if won != "" else LillomonPalette.MUTED)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(name)
+		grid.add_child(cell)
+	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.custom_minimum_size = Vector2(0, 44)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
 ## What the player is after now, in words.
@@ -309,6 +365,9 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	var title := LillomonWidgets.text(texts.t("bag"), 44, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	var purse := LillomonWidgets.text(texts.t("money") % save.money, 26, LillomonPalette.INK)
+	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(purse)
 	var carried: Array = LillomonItems.ORDER.filter(func(item: String) -> bool: return int(save.bag.get(item, 0)) > 0)
 	var said := LillomonWidgets.text(note if note != "" else (texts.t("empty_bag") if carried.is_empty() else ""), 22,
 		LillomonPalette.ACCENT if note != "" else LillomonPalette.MUTED)
@@ -317,12 +376,46 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	column.add_child(said)
 	for item in carried:
 		var row := LillomonWidgets.item_row(item, save.bag[item], texts)
-		if item == LillomonItems.CESTA:
+		if LillomonItems.is_treat(item):
 			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild")))
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)
 	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+
+
+## A shop's counter: what it sells, each at its price, and the coins left.
+func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("shop_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var purse := LillomonWidgets.text(texts.t("money") % save.money, 26, LillomonPalette.INK)
+	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(purse)
+	var said := LillomonWidgets.text(note, 22, LillomonPalette.ACCENT)
+	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(said)
+	var view := get_viewport_rect().size
+	var shelf := GridContainer.new()
+	shelf.columns = 2 if view.x > view.y else 1
+	shelf.add_theme_constant_override("h_separation", 10)
+	shelf.add_theme_constant_override("v_separation", 10)
+	column.add_child(shelf)
+	for item: String in stock:
+		var price: int = LillomonItems.PRICES[item]
+		var row := LillomonWidgets.item_row(item, 0, texts, texts.t("price") % [price, int(save.bag.get(item, 0))])
+		row.modulate.a = 1.0 if save.money >= price else 0.55
+		row.pressed.connect(func() -> void:
+			if save.buy(item):
+				LillomonSound.play("heal")
+				show_shop(save, stock, texts.t("bought") % texts.t("item_" + item).to_lower())
+			else:
+				show_shop(save, stock, texts.t("too_dear")))
+		row.custom_minimum_size.x = 500
+		shelf.add_child(row)
+	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
 
 
 ## Asks which creature of the party gets `item`, and gives it.

@@ -216,6 +216,9 @@ func _show_aliento() -> void:
 func _fill_menu() -> void:
 	for child in _menu.get_children():
 		child.queue_free()
+	if battle.yielded != null:
+		_fill_offer()
+		return
 	var mine := battle.mine
 	var ranks := HBoxContainer.new()
 	ranks.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -262,22 +265,6 @@ func _fill_menu() -> void:
 		grid.add_child(b)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var baskets := int(battle.bag.get(LillomonItems.CESTA, 0))
-	if battle.wild and baskets > 0:
-		var ease := LillomonBattle.catch_ease(battle.foe)
-		var words: String = texts.t("basket_n") % baskets + " · " + texts.t("ease_" + ease)
-		var throw := LilloTheme.button(words, func() -> void: _choose(LillomonBattle.ITEM + LillomonItems.CESTA), 26, 48 if _wide() else 64)
-		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
-		throw.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
-		throw.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
-		throw.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true))
-		throw.add_child(_basket_icon())
-		throw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if _wide():
-			throw.size_flags_stretch_ratio = 2.2
-			row.add_child(throw)
-		else:
-			_menu.add_child(throw)
 	_menu.add_child(row)
 	if ranks.get_child_count() > 0 and _wide():
 		row.add_child(ranks)
@@ -293,8 +280,29 @@ func _fill_menu() -> void:
 			row.add_child(b)
 
 
-func _basket_icon() -> Control:
-	var icon := LillomonWidgets.object(LillomonItems.CESTA, 40)
+## The choices before a beaten wild creature: each treat carried, with how it would fare, or let it go.
+func _fill_offer() -> void:
+	var row: BoxContainer = HBoxContainer.new() if _wide() else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_menu.add_child(row)
+	for treat: String in battle.treats():
+		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
+		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
+		var offer := LilloTheme.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, 48 if _wide() else 64)
+		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
+		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
+		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
+		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true))
+		offer.add_child(_treat_icon(treat))
+		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(offer)
+	var leave := LilloTheme.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, 48 if _wide() else 64)
+	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(leave)
+
+
+func _treat_icon(treat: String) -> Control:
+	var icon := LillomonWidgets.object(treat, 40)
 	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	icon.position.x += 14
 	icon.position.y -= 20
@@ -412,7 +420,7 @@ func _open_bag() -> void:
 		b.pressed.connect(func() -> void:
 			_close_overlay()
 			_choose(LillomonBattle.ITEM + item))
-		b.disabled = item == LillomonItems.CESTA and not battle.wild
+		b.disabled = LillomonItems.is_treat(item)
 		b.modulate.a = 0.5 if b.disabled else 1.0
 		rows.add_child(b)
 
@@ -444,6 +452,9 @@ func _choose(choice: String, forced := false) -> void:
 		await call("_on_" + e.type, e)
 	if battle.over():
 		await _finish()
+	elif battle.yielded != null:
+		_message.text = texts.t("offer_ask")
+		_set_enabled(true)
 	elif battle.must_switch:
 		_open_team(true)
 	else:
@@ -535,52 +546,57 @@ func _on_next(_e: Dictionary) -> void:
 	await _say(texts.t("foe_next") % battle.foe.name())
 
 
-## The basket flies, the creature goes in, and it holds or it does not.
+## The treat is held out: the creature hops up and joins, or eats it and goes.
 func _on_capture(e: Dictionary) -> void:
-	_message.text = texts.t("throw")
+	_message.text = texts.t("throw") % texts.t("item_" + e.item).to_lower()
 	LillomonSound.play("throw")
 	var sprite: Control = _sides["foe"].sprite
-	var basket := TextureRect.new()
-	basket.texture = load("res://assets/objects/cesta.png")
-	basket.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	basket.size = Vector2(96, 84)
-	basket.pivot_offset = basket.size / 2.0
-	basket.z_index = 6
-	add_child(basket)
-	var from := _centre("mine") - basket.size / 2.0
-	var to := _centre("foe") - basket.size / 2.0 + Vector2(0, sprite.size.y * 0.3)
-	basket.position = from
+	var treat := LillomonWidgets.object(e.item, 72)
+	treat.size = Vector2(72, 72)
+	treat.z_index = 6
+	add_child(treat)
+	var from := _centre("mine") - treat.size / 2.0
+	var to := _centre("foe") - treat.size / 2.0 + Vector2(0, sprite.size.y * 0.3)
+	treat.position = from
 	if not _hurried():
 		var flight := create_tween()
-		flight.tween_property(basket, "position:x", to.x, 0.4)
-		flight.parallel().tween_property(basket, "position:y", minf(from.y, to.y) - 160.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		flight.tween_property(basket, "position:y", to.y, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		flight.tween_property(treat, "position:x", to.x, 0.4)
+		flight.parallel().tween_property(treat, "position:y", minf(from.y, to.y) - 160.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		flight.tween_property(treat, "position:y", to.y, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		await flight.finished
-		sprite.pivot_offset = sprite.size / 2.0
-		var into := create_tween()
-		into.tween_property(sprite, "scale", Vector2.ZERO, 0.2)
-		await into.finished
 		LillomonSound.play("wobble")
-		var hop := create_tween()
-		hop.tween_property(basket, "position:y", to.y - 40.0, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		hop.tween_property(basket, "position:y", to.y, 0.18).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-		hop.tween_interval(0.5)
-		await hop.finished
+		var sniff := create_tween()
+		sniff.tween_property(sprite, "scale", Vector2.ONE, 0.2)
+		sniff.tween_interval(0.5)
+		await sniff.finished
+	treat.queue_free()
 	if e.caught:
 		LillomonSound.play("caught")
 		LillomonEffects.burst(self, "luz", _centre("foe"), 40)
+		if not _hurried():
+			var home := sprite.position.y
+			var hop := create_tween()
+			for i in 2:
+				hop.tween_property(sprite, "position:y", home - 36.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+				hop.tween_property(sprite, "position:y", home, 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			await hop.finished
 		await _say(texts.t("caught") % battle.foe.name())
 		await _wait()
 	else:
-		basket.queue_free()
 		LillomonEffects.burst(self, "neutral", _centre("foe"), 20)
-		sprite.scale = Vector2.ONE
-		await _say(texts.t("escaped"))
-	if is_instance_valid(basket):
-		basket.queue_free()
+		create_tween().tween_property(sprite, "modulate:a", 0.0, 0.35)
+		await _say(texts.t("escaped") % battle.foe.name())
 
 
-## One technique: the lunge, the element's effect, the hit and what it did.
+func _on_yielded(_e: Dictionary) -> void:
+	pass
+
+
+func _on_left(_e: Dictionary) -> void:
+	create_tween().tween_property(_sides["foe"].sprite, "modulate:a", 0.0, 0.35)
+	await _say(texts.t("left") % battle.foe.name())
+
+
 func _on_technique(e: Dictionary) -> void:
 	var actor := _monster(e.who)
 	var other := "foe" if e.who == "mine" else "mine"
@@ -631,6 +647,12 @@ func _drain(who: String, left: float) -> void:
 func _fall(who: String) -> void:
 	var sprite: Control = _sides[who].sprite
 	var home := sprite.position.y
+	if who == "foe" and battle.yielded != null:
+		LillomonSound.play("faint")
+		sprite.pivot_offset = Vector2(sprite.size.x / 2.0, sprite.size.y)
+		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82), 0.25)
+		await _say(texts.t("yielded") % _sides[who].name.text)
+		return
 	LillomonSound.play("faint")
 	var fall := create_tween()
 	fall.tween_property(sprite, "position:y", home + 90.0, 0.4)

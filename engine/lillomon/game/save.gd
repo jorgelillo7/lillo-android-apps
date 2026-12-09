@@ -25,6 +25,14 @@ var captures := 0
 ## True when the lines of a fight go by quickly.
 var fast := false
 
+## Coins: won from trainers, spent at the vet's.
+var money := 0
+## The stamps on the pass, in the order won.
+var stamps: Array = []
+## Where the player wakes after a lost fight: the last place somebody healed the team.
+var rest_map := ""
+var rest_at := Vector2i.ZERO
+
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
 
@@ -128,8 +136,10 @@ func best_level() -> int:
 func goal() -> Array:
 	if not flags.get("rival", false):
 		return ["goal_charo", 0, 0]
-	if flags.get("rematch", false):
+	if not stamps.is_empty():
 		return ["goal_done", 0, 0]
+	if flags.get("rematch", false):
+		return ["goal_stamp" if flags.get("sanfer", false) else "goal_sanfer", 0, 0]
 	if captures < CAPTURES_FOR_RIVAL:
 		return ["goal_catch", captures, CAPTURES_FOR_RIVAL]
 	return ["goal_rival", 0, 0]
@@ -158,9 +168,33 @@ func heal() -> void:
 		m.restore()
 
 
+## Pays up to `price` and returns what was paid: somebody without enough pays what they have.
+func pay(price: int) -> int:
+	var paid := mini(price, money)
+	money -= paid
+	return paid
+
+
+## Buys one `item` at its shop price. Returns false, and takes nothing, without enough coins.
+func buy(item: String) -> bool:
+	var price: int = LillomonItems.PRICES[item]
+	if money < price:
+		return false
+	money -= price
+	give({item: 1})
+	return true
+
+
+## Heals the team and makes `map`, `at` the place to wake after a lost fight.
+func rest(map_id: String, spot: Vector2i) -> void:
+	heal()
+	rest_map = map_id
+	rest_at = spot
+
+
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
-	return {"version": 3, "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+	return {"version": 4, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
 		"map": map, "x": at.x, "y": at.y, "flags": flags}
 
@@ -186,9 +220,10 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 		s.give(LillomonItems.FIRST_BAG)
 	var carried: Variant = d.get("bag", {})
 	if carried is Dictionary:
-		for item in LillomonItems.ORDER:
-			if int(carried.get(item, 0)) > 0:
-				s.bag[item] = int(carried[item])
+		for item in carried:
+			var now: String = LillomonItems.FORMER.get(str(item), str(item))
+			if LillomonItems.ORDER.has(now) and int(carried[item]) > 0:
+				s.bag[now] = int(s.bag.get(now, 0)) + int(carried[item])
 	var where := str(d.get("map", LillomonMaps.START_MAP))
 	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
 	if LillomonMaps.MAPS.has(where) and LillomonMaps.walkable(where, spot):
@@ -197,6 +232,16 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	s.flags = old_flags if old_flags is Dictionary else {}
 	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
 	s.fast = bool(d.get("fast", false))
+	s.money = maxi(0, int(d.get("money", 0)))
+	var won: Variant = d.get("stamps", [])
+	if won is Array:
+		for stamp in won:
+			s.stamps.append(str(stamp))
+	var rest: Variant = d.get("rest", [])
+	if rest is Array and rest.size() == 3 and LillomonMaps.MAPS.has(str(rest[0])) \
+			and LillomonMaps.walkable(str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))):
+		s.rest_map = str(rest[0])
+		s.rest_at = Vector2i(int(rest[1]), int(rest[2]))
 	return s
 
 

@@ -1,0 +1,75 @@
+"""Draws the game's own marks: the Lejanías sign and the stamps of the pass.
+
+  .venv/bin/python engine/lillomon/tools/generate_marks.py   (from the repo root)
+Nothing here is drawn from a real operator's sign or a real way's emblem.
+"""
+import math
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+INK = (36, 40, 74, 255)
+
+
+def lejanias():
+    """A snail on a rail, white on violet: the slow train's sign."""
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 1, 30, 30), 6, fill=(122, 82, 170, 255), outline=INK)
+    white = (250, 248, 240, 255)
+    d.ellipse((12, 8, 24, 20), fill=white)
+    d.ellipse((15, 11, 21, 17), fill=(122, 82, 170, 255))
+    d.rectangle((17, 13, 19, 15), fill=white)
+    d.rectangle((6, 18, 24, 21), fill=white)
+    d.rectangle((6, 13, 8, 18), fill=white)
+    d.point([(5, 11), (9, 11)], fill=white)
+    d.line((5, 12, 6, 13), fill=white)
+    d.line((9, 12, 8, 13), fill=white)
+    d.rectangle((4, 24, 27, 24), fill=(244, 196, 48, 255))
+    for x in range(6, 27, 4):
+        d.rectangle((x, 25, x, 26), fill=(244, 196, 48, 255))
+    return im.resize((128, 128), Image.NEAREST)
+
+
+def stamp(colour, draw_inside):
+    """A round rubber stamp, slightly broken up, with `draw_inside` painting its middle."""
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((1, 1, 30, 30), outline=colour, width=2)
+    d.ellipse((5, 5, 26, 26), outline=colour)
+    draw_inside(d, colour)
+    px = im.load()
+    for i in range(40):
+        x, y = (i * 37 + 5) % 32, (i * 53 + 11) % 32
+        px[x, y] = (0, 0, 0, 0)
+    return im.rotate(-12, resample=Image.NEAREST).resize((96, 96), Image.NEAREST)
+
+
+def spool(d, colour):
+    """A bobbin of thread, for the cloth stamp."""
+    d.rectangle((11, 9, 20, 10), fill=colour)
+    d.rectangle((11, 21, 20, 22), fill=colour)
+    for y in range(12, 21, 2):
+        d.rectangle((12, y, 19, y), fill=colour)
+    d.line((20, 13, 23, 17), fill=colour)
+
+
+def empty():
+    im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i in range(0, 360, 20):
+        a = math.radians(i)
+        x, y = 15.5 + 13 * math.cos(a), 15.5 + 13 * math.sin(a)
+        d.point((round(x), round(y)), fill=(150, 150, 170, 255))
+    return im.resize((96, 96), Image.NEAREST)
+
+
+def main():
+    (ROOT / "assets" / "stamps").mkdir(exist_ok=True)
+    lejanias().save(ROOT / "assets" / "portraits" / "lejanias.png")
+    stamp((196, 60, 60, 255), spool).save(ROOT / "assets" / "stamps" / "pano.png")
+    empty().save(ROOT / "assets" / "stamps" / "empty.png")
+
+
+if __name__ == "__main__":
+    main()

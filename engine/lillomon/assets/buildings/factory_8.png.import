@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp76xj5a6qvd7"
-path="res://.godot/imported/cesta.png-34afd623e05e02e397806acc588639dd.ctex"
+uid="uid://dn778jbyx0dmj"
+path="res://.godot/imported/factory_8.png-f0f7df3674a977df7b8b69c5b2788fef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/objects/cesta.png"
-dest_files=["res://.godot/imported/cesta.png-34afd623e05e02e397806acc588639dd.ctex"]
+source_file="res://assets/buildings/factory_8.png"
+dest_files=["res://.godot/imported/factory_8.png-f0f7df3674a977df7b8b69c5b2788fef.ctex"]
 
 [params]
 

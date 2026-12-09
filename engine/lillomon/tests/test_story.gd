@@ -103,26 +103,46 @@ func test_mum_heals() -> void:
 	assert_eq(game.save.lead().hp, game.save.lead().max_hp())
 
 
-func test_a_basket_adds_a_wild_creature_to_the_team() -> void:
-	game.save.party = [LillomonMonster.new("ciguin", 9)]
-	game.save.bag = {"cesta": 40}
+func test_a_beaten_wild_creature_takes_a_treat_and_joins_the_team() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 12)]
 	game.save.flags["rival"] = true
 	game._enter_world()
-	var wild := LillomonMonster.new("liebarro", 2)
-	wild.hp = 1
-	game._fight(wild, true, "")
-	await get_tree().process_frame
-	for i in 3000:
-		if not game.battle_view.visible:
-			break
-		if not game.battle_view._busy:
-			game.battle_view._choose(LillomonBattle.ITEM + "cesta")
+	var tries := 0
+	while game.save.party.size() < 2 and tries < 12:
+		tries += 1
+		game.save.bag = {"pipas": 3}
+		game.save.party[0].restore()
+		var wild := LillomonMonster.new("liebarro", 2)
+		wild.hp = 1
+		game._fight(wild, true, "")
 		await get_tree().process_frame
-	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+		for i in 3000:
+			if not game.battle_view.visible:
+				break
+			if not game.battle_view._busy:
+				var battle: LillomonBattle = game.battle_view.battle
+				game.battle_view._choose(LillomonBattle.ITEM + "pipas" if battle.yielded != null else LillomonBattle.best_choice(battle.mine, battle.foe))
+			await get_tree().process_frame
+		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+		assert_eq(game.save.bag.pipas, 2, "each offer spends one treat")
 	assert_eq(game.save.party.size(), 2)
 	assert_eq(game.save.party[1].species, "liebarro")
-	assert_lt(game.save.bag.cesta, 40)
 	assert_eq(LillomonSave.load_from().party.size(), 2, "and the game is saved with it")
+
+
+func test_a_shopkeeper_opens_the_counter_and_buying_is_saved() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 9)]
+	game.save.flags["rival"] = true
+	game.save.money = 50
+	game._enter_world()
+	_talk_to("casco", "tendero_casco")
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_true(game.save.buy("pipas"))
+	game.screens.shop_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_eq(LillomonSave.load_from().bag.get("pipas", 0), 1)
+	assert_eq(LillomonSave.load_from().money, 50 - LillomonItems.PRICES.pipas)
 
 
 func test_the_first_bag_comes_after_the_first_fight() -> void:
@@ -143,7 +163,7 @@ func _at_the_station(party: Array) -> void:
 	game._enter_world()
 
 
-func test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_ends_the_beta() -> void:
+func test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road() -> void:
 	_at_the_station([LillomonMonster.new("campanaria", 40), LillomonMonster.new("hornazo", 40),
 		LillomonMonster.new("acequion", 40), LillomonMonster.new("cardonal", 40)])
 	assert_eq(game.world.person_at(game.RIVAL_WAITS_AT), "rival")
@@ -156,7 +176,7 @@ func test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_en
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_true(game.save.flags.get("rematch", false))
 	assert_false(game.world.people.has("rival"), "he leaves")
-	assert_string_contains(game.goal.text, game.texts.t("goal_done"))
+	assert_string_contains(game.goal.text, game.texts.t("goal_sanfer"))
 	assert_true(LillomonSave.load_from().flags.get("rematch", false), "and it is saved")
 
 
@@ -212,3 +232,131 @@ func test_the_mascot_waits_in_the_square_and_joins_the_player_once() -> void:
 	assert_eq(game.save.captures, 0, "a friend is not a capture")
 	game._enter_world()
 	assert_false(game.world.people.has(game.MASCOT), "and it does not come back")
+
+
+func _strong() -> Array:
+	return [LillomonMonster.new("acequion", 40), LillomonMonster.new("murallon", 40)]
+
+
+func _talk_to(map: String, id: String) -> void:
+	var n := LillomonMaps.npc(map, id)
+	var at := Vector2i(n.at[0], n.at[1])
+	for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		if LillomonMaps.walkable(map, at + d):
+			game.world.show_map(map, at + d, {Vector2i.DOWN: "up", Vector2i.UP: "down", Vector2i.LEFT: "right", Vector2i.RIGHT: "left"}[d])
+			game.save.map = map
+			game.save.at = at + d
+			game.world.interact()
+			return
+	fail_test("nobody can stand by %s" % id)
+
+
+func test_the_road_to_san_fernando_waits_for_the_rematch() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.map = "estacion"
+	game.save.at = Vector2i(20, 10)
+	game._enter_world()
+	game._stepped(Vector2i(21, 10))
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.world.map, "estacion", "not yet")
+	game.save.flags["rematch"] = true
+	game._stepped(Vector2i(21, 10))
+	await _play(func() -> bool: return game.world.map == "canada" and not game.world.locked)
+	assert_eq(game.world.map, "canada")
+
+
+func test_the_vet_heals_at_once_and_is_where_the_player_wakes() -> void:
+	game.save.party = [LillomonMonster.new("cangrillo", 5)]
+	game.save.party[0].hp = 1
+	game.save.flags["rival"] = true
+	game.save.money = game.VET_FEE + 3
+	game._enter_world()
+	_talk_to("casco", "vet_casco")
+	assert_eq(game.save.lead().hp, game.save.lead().max_hp(), "healed before a word is read")
+	assert_eq(game.save.money, 3, "and paid for")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.rest_map, "casco")
+	game.save.party[0].hp = 1
+	_talk_to("casco", "vet_casco")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.lead().hp, game.save.lead().max_hp(), "without enough coins she heals all the same")
+	assert_eq(game.save.money, 0)
+	game.save.party[0].hp = 0
+	game._wake()
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.world.map, "casco")
+	assert_eq(game.save.lead().hp, game.save.lead().max_hp())
+
+
+func test_reading_the_board_brings_an_incident_and_the_count_goes_to_nought() -> void:
+	game.save.party = [LillomonMonster.new("cangrillo", 5)]
+	game._enter_world()
+	game.today = 100
+	game._interacted("sign", "sign_incidents")
+	await get_tree().process_frame
+	assert_string_contains(game.dialog._lines[0], "2")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(int(game.save.flags.incident_day), 100)
+	game._interacted("sign", "sign_incidents")
+	await get_tree().process_frame
+	assert_string_contains(game.dialog._lines[0], "0")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	game.today = 101
+	game._interacted("sign", "sign_incidents")
+	await get_tree().process_frame
+	assert_string_contains(game.dialog._lines[0], "1")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(int(game.save.flags.incident_day), 101, "and it starts again")
+
+
+func test_a_trainer_fights_once_and_gives_something() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	_talk_to("canada", "entrenador_1")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.battle.foes.size(), 2)
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	assert_true(game.save.flags.get("beat_entrenador_1", false))
+	assert_eq(game.save.bag.get("bocata", 0), 1)
+	assert_eq(game.save.money, game.PRIZE_PER_LEVEL * 7, "and pays for losing")
+	_talk_to("canada", "entrenador_1")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_false(game.battle_view.visible, "no second fight")
+
+
+func test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.flags["rematch"] = true
+	game._enter_world()
+	_talk_to("realsitio", "hilaria")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_false(game.battle_view.visible, "apprentices first")
+	assert_eq(game.save.stamps, [])
+	for id in ["aprendiz_1", "aprendiza_2", "hilaria"]:
+		_talk_to("realsitio", id)
+		await _play(func() -> bool: return game.battle_view.visible)
+		await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.stamps, ["pano"])
+	assert_string_contains(game.goal.text, game.texts.t("goal_done"))
+	assert_eq(LillomonSave.load_from().stamps, ["pano"], "and it is saved")
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	assert_true(game.screens.visible)
+
+
+func test_losing_to_the_leader_wakes_the_player_where_they_last_rested() -> void:
+	var weak := LillomonMonster.new("cangrillo", 3)
+	weak.hp = 1
+	game.save.party = [weak]
+	game.save.flags = {"rival": true, "rematch": true, "beat_aprendiz_1": true, "beat_aprendiza_2": true}
+	game.save.rest_map = "realsitio"
+	game.save.rest_at = Vector2i(20, 16)
+	game._enter_world()
+	_talk_to("realsitio", "hilaria")
+	await _play(func() -> bool: return game.battle_view.visible)
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked and game.world.player_at == Vector2i(20, 16))
+	assert_eq(game.save.stamps, [])
+	assert_eq(game.save.lead().hp, game.save.lead().max_hp())

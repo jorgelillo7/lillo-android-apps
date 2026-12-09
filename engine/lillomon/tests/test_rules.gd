@@ -293,32 +293,117 @@ func test_the_fight_is_lost_only_when_the_whole_party_is_down() -> void:
 	assert_false(battle.won())
 
 
-func test_a_basket_holds_a_weak_creature_more_easily() -> void:
+func test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join() -> void:
 	var wild := LillomonMonster.new("liebarro", 3)
-	var whole := LillomonBattle.catch_chance(wild)
+	var plain := LillomonBattle.catch_chance(wild)
+	assert_gt(LillomonBattle.catch_chance(wild, LillomonItems.PALOMITAS), plain)
+	assert_gt(LillomonBattle.catch_chance(wild, LillomonItems.PIPAS, true), plain)
 	wild.hp = 1
-	var weak := LillomonBattle.catch_chance(wild)
-	wild.state = "enredado"
-	assert_gt(weak, whole * 3)
-	assert_gt(LillomonBattle.catch_chance(wild), weak)
-	assert_lte(LillomonBattle.catch_chance(wild), 0.95)
+	assert_eq(LillomonBattle.catch_chance(wild), plain, "its health no longer counts: it has been beaten")
+	assert_lte(LillomonBattle.catch_chance(LillomonMonster.new("liebarro", 3), LillomonItems.PALOMITAS, true), 0.95)
+	var words := {}
+	for id in LillomonDex.SPECIES:
+		for treat in LillomonItems.TREATS:
+			words[LillomonBattle.catch_ease(LillomonMonster.new(id, 5), treat, false)] = true
+	assert_gt(words.size(), 1, "the word the player reads is not the same for every creature")
 
 
-func test_a_basket_catches_a_wild_creature_and_never_a_rival_s() -> void:
-	var bag := {"cesta": 30}
+## Fights with `battle` until the wild creature yields or the fight ends.
+func _beat(battle: LillomonBattle) -> void:
+	var turns := 0
+	while battle.yielded == null and not battle.over() and turns < 60:
+		battle.turn(LillomonBattle.best_choice(battle.mine, battle.foe))
+		turns += 1
+
+
+func test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go() -> void:
+	var bag := {"pipas": 2}
 	var wild := LillomonMonster.new("liebarro", 3)
-	wild.hp = 1
-	var battle := _fight(LillomonMonster.new("cardillo", 9), wild, true, 5, bag)
-	var throws := 0
-	while not battle.over() and throws < 30:
-		battle.turn(LillomonBattle.ITEM + "cesta")
-		throws += 1
-	assert_eq(battle.caught, wild)
+	var battle := _fight(LillomonMonster.new("cardillo", 12), wild, true, 5, bag)
+	assert_eq(battle.turn(LillomonBattle.ITEM + "pipas"), [], "no treat before it is beaten")
+	_beat(battle)
+	assert_eq(battle.yielded, wild)
+	assert_false(battle.over(), "the fight waits for the player")
+	assert_false(battle.must_switch)
+	assert_eq(battle.turn("embestida"), [], "nothing else can be done")
+	var events := battle.turn(LillomonBattle.ITEM + "pipas")
+	assert_eq(events[0].type, "capture")
+	assert_eq(bag.pipas, 1, "the offer spends a treat")
+	assert_true(battle.over(), "one offer: it joins or it goes")
 	assert_true(battle.won())
-	assert_eq(bag.cesta, 30 - throws, "each throw spends a basket")
-	var duel := _fight(LillomonMonster.new("cardillo", 9), LillomonMonster.new("chivasco", 3), false, 5, bag)
-	assert_eq(duel.turn(LillomonBattle.ITEM + "cesta"), [])
-	assert_eq(_fight(LillomonMonster.new("cardillo", 9), wild, true, 5, {}).turn(LillomonBattle.ITEM + "cesta"), [], "no baskets, no throw")
+	assert_eq(battle.caught, wild if events[0].caught else null)
+
+
+func test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats() -> void:
+	var bag := {"pipas": 2}
+	var battle := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5, bag)
+	_beat(battle)
+	assert_eq(battle.turn(LillomonBattle.LEAVE)[0].type, "left")
+	assert_true(battle.won())
+	assert_null(battle.caught)
+	assert_eq(bag.pipas, 2)
+
+
+func test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls() -> void:
+	var empty := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5, {"bocata": 2})
+	_beat(empty)
+	assert_null(empty.yielded)
+	assert_true(empty.won())
+	var duel := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("chivasco", 3), false, 5, {"pipas": 3})
+	_beat(duel)
+	assert_null(duel.yielded)
+	assert_true(duel.won())
+	assert_eq(duel.turn(LillomonBattle.ITEM + "pipas"), [])
+
+
+func test_a_creature_that_falls_to_a_burn_yields_too_and_a_lost_fight_offers_nothing() -> void:
+	var wild := LillomonMonster.new("liebarro", 3)
+	wild.hp = 1
+	wild.state = "quemado"
+	wild.state_turns = 3
+	var battle := _fight(LillomonMonster.new("cardillo", 12), wild, true, 5, {"pipas": 1})
+	battle.turn(LillomonTechniques.REST)
+	assert_true(battle.yielded == wild or wild.hp > 0, "a tick that drops it makes it yield")
+	var weak := LillomonMonster.new("ciguin", 2)
+	weak.hp = 1
+	var strong := LillomonMonster.new("hornazo", 40)
+	var lost := _fight(weak, strong, true, 5, {"pipas": 1})
+	var turns := 0
+	while not lost.over() and turns < 10:
+		lost.turn(LillomonTechniques.REST)
+		turns += 1
+	assert_null(lost.yielded)
+	assert_false(lost.won())
+
+
+func test_a_fallen_creature_of_the_player_s_spoils_the_clean_win() -> void:
+	var first := LillomonMonster.new("ciguin", 2)
+	first.hp = 1
+	var second := LillomonMonster.new("cardillo", 20)
+	var battle := _fight([first, second], LillomonMonster.new("liebarro", 6), true, 5, {"pipas": 1})
+	assert_true(battle.clean)
+	var turns := 0
+	while battle.yielded == null and not battle.over() and turns < 60:
+		battle.turn(LillomonBattle.SWITCH + "1" if battle.must_switch else LillomonBattle.best_choice(battle.mine, battle.foe))
+		turns += 1
+	assert_true(first.fainted())
+	assert_false(battle.clean)
+	assert_not_null(battle.yielded)
+
+
+func test_a_shop_sells_at_its_price_and_refuses_without_enough_coins() -> void:
+	var save := LillomonSave.new()
+	save.money = LillomonItems.PRICES.pipas + 3
+	assert_true(save.buy("pipas"))
+	assert_eq(save.money, 3)
+	assert_eq(save.bag, {"pipas": 1})
+	assert_false(save.buy("pipas"), "no discount for the short of coins")
+	assert_eq(save.money, 3)
+	assert_eq(save.bag, {"pipas": 1})
+	for map in LillomonMaps.MAPS:
+		for npc in LillomonMaps.MAPS[map].npcs:
+			for item in npc.get("shop", []):
+				assert_true(LillomonItems.PRICES.has(item), item)
 
 
 func test_food_and_water_restore_and_cost_the_turn() -> void:
@@ -343,8 +428,8 @@ func test_the_save_keeps_the_party_the_box_and_the_bag() -> void:
 	for i in LillomonSave.PARTY_MAX:
 		assert_true(save.keep(LillomonMonster.new("liebarro", 2 + i)))
 	assert_false(save.keep(LillomonMonster.new("lucerna", 4)), "a full party sends it to the box")
-	save.give({"cesta": 5})
-	save.give({"cesta": 1, "bocata": 2})
+	save.give({"pipas": 5})
+	save.give({"pipas": 1, "bocata": 2})
 	save.lead_with(3)
 	assert_eq(save.lead().level, 5)
 	save.note_owned()
@@ -352,7 +437,7 @@ func test_the_save_keeps_the_party_the_box_and_the_bag() -> void:
 	assert_eq(back.to_dict(), save.to_dict())
 	assert_eq(back.party.size(), 5)
 	assert_eq(back.box.size(), 1)
-	assert_eq(back.bag, {"cesta": 6, "bocata": 2})
+	assert_eq(back.bag, {"pipas": 6, "bocata": 2})
 	save.party[0].hp = 0
 	assert_false(save.worn_out())
 
@@ -490,8 +575,10 @@ func test_people_say_something_new_each_time_and_come_round_again() -> void:
 		texts.language = language
 		for map in LillomonMaps.MAPS:
 			for npc in LillomonMaps.MAPS[map].npcs:
-				assert_true(texts.t("name_" + npc.id) != "name_" + npc.id, "%s has a name" % npc.id)
-				assert_true(npc.id == "charo" or not texts.lines(npc.id).is_empty(), "%s has something to say" % npc.id)
+				var name: String = npc.get("name", npc.id)
+				var says: String = "vet" if npc.get("vet", false) else ("shop" if npc.has("shop") else npc.get("says", npc.id))
+				assert_true(texts.t("name_" + name) != "name_" + name, "%s has a name" % npc.id)
+				assert_true(npc.id == "charo" or not texts.lines(says).is_empty(), "%s has something to say" % npc.id)
 
 
 func test_every_technique_explains_itself() -> void:
@@ -504,24 +591,15 @@ func test_every_technique_explains_itself() -> void:
 	assert_true(LillomonWidgets.technique_about("ascua", LillomonMonster.new("chivasco", 5), texts).contains("Potencia 50 ·"))
 
 
-func test_a_capture_teaches_as_much_as_a_win() -> void:
-	var mine := LillomonMonster.new("ciguin", 6)
-	var wild := LillomonMonster.new("liebarro", 4)
-	wild.hp = 1
-	var battle := LillomonBattle.new(mine, wild, true, 1, {LillomonItems.CESTA: 30})
-	while battle.caught == null and not battle.over():
-		battle.turn(LillomonBattle.ITEM + LillomonItems.CESTA)
-	assert_not_null(battle.caught)
-	assert_true(battle.won())
-	assert_eq(battle.rewards(), [[mine, LillomonBattle.reward(wild)]])
-
-
-func test_a_basket_says_how_likely_it_is_to_hold() -> void:
-	var wild := LillomonMonster.new("liebarro", 4)
-	assert_eq(LillomonBattle.catch_ease(wild), "hard", "at full health")
-	wild.hp = 1
-	wild.state = "enredado"
-	assert_eq(LillomonBattle.catch_ease(wild), "easy", "worn down and tangled")
+func test_a_capture_teaches_half_of_what_a_win_does() -> void:
+	for s in range(1, 40):
+		var mine := LillomonMonster.new("ciguin", 12)
+		var wild := LillomonMonster.new("liebarro", 4)
+		var battle := LillomonBattle.new(mine, wild, true, s, {LillomonItems.PIPAS: 1})
+		_beat(battle)
+		battle.turn(LillomonBattle.ITEM + LillomonItems.PIPAS)
+		var whole := LillomonBattle.reward(wild)
+		assert_eq(battle.rewards(), [[mine, int(whole * LillomonBattle.CAUGHT_SHARE) if battle.caught != null else whole]])
 
 
 func test_a_stat_that_can_go_no_further_says_so() -> void:
@@ -568,8 +646,12 @@ func test_the_goal_follows_the_story() -> void:
 	save.captures = LillomonSave.CAPTURES_FOR_RIVAL
 	assert_true(save.rival_waits(), "with enough captures the rival waits at the station")
 	save.flags["rematch"] = true
-	assert_eq(save.goal()[0], "goal_done")
+	assert_eq(save.goal()[0], "goal_sanfer")
 	assert_false(save.rival_waits())
+	save.flags["sanfer"] = true
+	assert_eq(save.goal()[0], "goal_stamp", "once in San Fernando, the stamp")
+	save.stamps = ["pano"]
+	assert_eq(save.goal()[0], "goal_done")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -578,9 +660,9 @@ func test_people_top_the_bag_up_and_no_further() -> void:
 	assert_eq(save.top_up(LillomonItems.BOCATA, 3), 2)
 	assert_eq(save.bag[LillomonItems.BOCATA], 3)
 	assert_eq(save.top_up(LillomonItems.BOCATA, 3), 0)
-	save.give({LillomonItems.CESTA: 9})
-	assert_eq(save.top_up(LillomonItems.CESTA, 5), 0, "more than the top stays")
-	assert_eq(save.bag[LillomonItems.CESTA], 9)
+	save.give({LillomonItems.PIPAS: 9})
+	assert_eq(save.top_up(LillomonItems.PIPAS, 5), 0, "more than the top stays")
+	assert_eq(save.bag[LillomonItems.PIPAS], 9)
 
 
 func test_an_older_save_counts_its_captures_and_keeps_its_story() -> void:
@@ -591,7 +673,7 @@ func test_an_older_save_counts_its_captures_and_keeps_its_story() -> void:
 	assert_eq(save.captures, 2, "everything but the first lillomon was caught")
 	assert_false(save.fast)
 	assert_eq(save.goal(), ["goal_catch", 2, 3])
-	assert_eq(save.bag, {"cesta": 2})
+	assert_eq(save.bag, {"pipas": 2}, "baskets of an old game are seeds now")
 	var again := LillomonSave.from_dict(save.to_dict())
 	assert_eq(again.captures, 2)
 	assert_eq(again.flags, {"rival": true})
@@ -608,3 +690,13 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN)
 	assert_eq(LillomonDex.nexts("parlotin").size(), 3)
 	assert_eq(LillomonDex.nexts("ciguin"), ["cigona"])
+
+
+func test_the_cover_keeps_its_characters_in_view_on_a_wide_screen() -> void:
+	var picture := Vector2(900, 1600)
+	var tall := LillomonCover.region(picture, Vector2(540, 1170), Vector2(0.5, 0.66))
+	assert_almost_eq(tall.size.y, 1600.0, 0.5, "upright the whole height shows")
+	var wide := LillomonCover.region(picture, Vector2(1170, 540), Vector2(0.5, 0.66))
+	assert_almost_eq(wide.size.x, 900.0, 0.5, "sideways the whole width shows")
+	assert_true(wide.position.y < 1056.0 and wide.end.y > 1056.0, "round the point asked for")
+	assert_true(LillomonCover.region(picture, Vector2(1170, 540), Vector2(0.5, 1.0)).end.y <= 1600.0, "never past the picture")

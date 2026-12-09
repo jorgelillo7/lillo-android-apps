@@ -16,6 +16,7 @@ const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush
 ## Tall things the player can walk behind: name and size in pixels.
 const TALL := {"T": "tree", "l": "lamp", "F": "fountain"}
 const BUILDING := "RBWD"
+## map -> the look of its buildings, for those the map gives no picture of their own.
 const STYLES := {"granja": "farm", "valleaguado": "block", "estacion": "station"}
 ## Columns of ground.png after the four whole-tile variants.
 const OUTER := 4
@@ -90,7 +91,8 @@ static func buildings(map: String) -> Array:
 			var deep := 1
 			while _built(map, at + Vector2i(0, deep)):
 				deep += 1
-			var picture := "res://assets/buildings/%s_%d.png" % [STYLES.get(map, "block"), wide]
+			var named: String = LillomonMaps.MAPS[map].pictures.get("%d,%d" % [x, y], "")
+			var picture := "res://assets/buildings/%s.png" % (named if named != "" else "%s_%d" % [STYLES.get(map, "block"), wide])
 			found.append({"at": at, "size": Vector2i(wide, deep), "picture": picture})
 	return found
 

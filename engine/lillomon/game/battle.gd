@@ -16,6 +16,14 @@ const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
 const SWITCH := "switch:"
 const ITEM := "item:"
+## The choice that lets a beaten wild creature go.
+const LEAVE := "leave"
+## How much a beaten creature is drawn to a treat, over its species' own figure, and how much
+## more when none of the player's creatures fell in the fight.
+const BEATEN_PULL := 1.4
+const CLEAN_WIN := 1.25
+## The share of a win's experience that a capture gives.
+const CAUGHT_SHARE := 0.5
 
 var party: Array = []
 var foes: Array = []
@@ -30,6 +38,10 @@ var wild := false
 var caught: LillomonMonster
 ## True when the player's creature is down and another must be sent in before the next turn.
 var must_switch := false
+## The wild creature that has been beaten and waits for a treat or to be let go.
+var yielded: LillomonMonster
+## False once one of the player's creatures has fallen in this fight.
+var clean := true
 ## The party's creatures that have been out in this fight: they earn the whole reward.
 var fought: Array = []
 ## The share of the reward for a creature that stayed behind.
@@ -64,11 +76,11 @@ static func _all_down(side: Array) -> bool:
 
 
 func over() -> bool:
-	return caught != null or _all_down(party) or _all_down(foes)
+	return caught != null or _all_down(party) or (_all_down(foes) and yielded == null)
 
 
 func won() -> bool:
-	return caught != null or (_all_down(foes) and not _all_down(party))
+	return caught != null or (_all_down(foes) and yielded == null and not _all_down(party))
 
 
 ## Ends what only lasts a fight, on both sides, and gives the party its breath back.
@@ -138,18 +150,25 @@ func foe_choice() -> String:
 	return can[rng.randi() % can.size()]
 
 
-## The chance (0 to 1) that a basket holds `target`: better the weaker it is, and when something ails it.
-static func catch_chance(target: LillomonMonster) -> float:
-	var odds: float = target.data().catch * (1.6 - 1.3 * target.hp / target.max_hp())
-	if target.state != "":
-		odds *= 1.5
+## The chance (0 to 1) that a beaten `target` takes `treat` and joins: by its species, by the treat,
+## and better after a `clean_win`, with none of the player's creatures fallen.
+static func catch_chance(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> float:
+	var odds: float = target.data().catch * BEATEN_PULL * LillomonItems.TREATS[treat]
+	if clean_win:
+		odds *= CLEAN_WIN
 	return clampf(odds, 0.05, 0.95)
 
 
-## How a basket would fare now, for the player: "hard", "fair" or "easy".
-static func catch_ease(target: LillomonMonster) -> String:
-	var odds := catch_chance(target)
-	return "hard" if odds < 0.25 else ("fair" if odds < 0.6 else "easy")
+## How `treat` would fare, for the player: "hard", "fair" or "easy".
+static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> String:
+	var odds := catch_chance(target, treat, clean_win)
+	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
+
+
+## The treats the player carries, in the bag's order.
+func treats() -> Array:
+	return LillomonItems.ORDER.filter(func(item: String) -> bool:
+		return LillomonItems.is_treat(item) and int(bag.get(item, 0)) > 0)
 
 
 ## Plays one turn. `choice` is a technique (its highest rank that can be paid for, or one from
@@ -158,11 +177,19 @@ static func catch_ease(target: LillomonMonster) -> String:
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
 ## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to}, "item" {item}, "capture"
-## {caught}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
+## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
+## "left" {}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
 func turn(choice: String) -> Array:
 	var events := []
 	if over():
+		return events
+	if yielded != null:
+		if choice == LEAVE:
+			yielded = null
+			events.append({"type": "left"})
+		elif choice.begins_with(ITEM):
+			_offer(choice.trim_prefix(ITEM), events)
 		return events
 	if must_switch:
 		if choice.begins_with(SWITCH):
@@ -209,16 +236,7 @@ func _switch(index: int, events: Array) -> bool:
 func _use(item: String, events: Array) -> bool:
 	if int(bag.get(item, 0)) <= 0:
 		return false
-	if item == LillomonItems.CESTA:
-		if not wild:
-			return false
-		bag[item] -= 1
-		var held := rng.randf() < catch_chance(foe)
-		if held:
-			caught = foe
-		events.append({"type": "capture", "caught": held})
-		return true
-	if not LillomonItems.use(item, mine):
+	if LillomonItems.is_treat(item) or not LillomonItems.use(item, mine):
 		return false
 	bag[item] -= 1
 	events.append({"type": "item", "item": item})
@@ -278,6 +296,18 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			events.append({"type": "stage" if moved else "maxed", "who": who if on_self else other, "stat": family.stat, "by": family.by})
 
 
+## Offers `item` to the creature that has yielded: it joins, or eats it and goes.
+func _offer(item: String, events: Array) -> void:
+	if not LillomonItems.is_treat(item) or int(bag.get(item, 0)) <= 0:
+		return
+	bag[item] -= 1
+	var held := rng.randf() < catch_chance(yielded, item, clean)
+	if held:
+		caught = yielded
+	yielded = null
+	events.append({"type": "capture", "caught": held, "item": item})
+
+
 func _end_of_turn(events: Array) -> void:
 	for side in [["mine", mine], ["foe", foe]]:
 		var m: LillomonMonster = side[1]
@@ -297,19 +327,27 @@ func _end_of_turn(events: Array) -> void:
 		if m.state_turns <= 0 and not m.fainted():
 			events.append({"type": "recovered", "who": side[0], "state": m.state})
 			m.state = ""
+	if mine.fainted():
+		clean = false
 	if foe.fainted() and not _all_down(foes):
 		foe = _first_up(foes)
 		events.append({"type": "next", "who": "foe"})
-	if mine.fainted() and not _all_down(party):
+	if wild and _all_down(foes) and not _all_down(party) and not treats().is_empty():
+		yielded = foe
+		events.append({"type": "yielded"})
+	elif mine.fainted() and not _all_down(party):
 		must_switch = true
 
 
 ## What each creature of the party earns for the win: [[creature, experience]]. Those that
-## fought get the whole of it, those that stayed behind and are still standing a share.
+## fought get the whole of it, those that stayed behind and are still standing a share. A capture
+## gives a share of a win's.
 func rewards() -> Array:
 	var amount := 0
 	for beaten in foes:
 		amount += reward(beaten)
+	if caught != null:
+		amount = int(amount * CAUGHT_SHARE)
 	var out := []
 	for m in party:
 		if not m.fainted():

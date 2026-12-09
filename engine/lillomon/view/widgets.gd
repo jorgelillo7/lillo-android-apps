@@ -164,7 +164,7 @@ static func object(name: String, side: float) -> TextureRect:
 
 
 ## An item of the bag as a row to tap: its picture, name, how many and what it does.
-static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
+static func item_row(item: String, count: int, texts: LillomonTexts, tail := "") -> Button:
 	var row := Button.new()
 	row.custom_minimum_size = Vector2(0, 116)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
@@ -188,7 +188,7 @@ static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(about, 400.0)
 	words.add_child(about)
-	inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
+	inside.add_child(text(tail if tail != "" else "×%d" % count, 30 if tail == "" else 24, LillomonPalette.ACCENT, true))
 	return row
 
 

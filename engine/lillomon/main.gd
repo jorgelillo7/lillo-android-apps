@@ -8,12 +8,24 @@ extends Node2D
 ## A beaten wild creature leaves a basket behind one time in this many.
 const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
-const TUNES := {"granja": "campo", "humedal": "campo", "valleaguado": "barrio", "estacion": "barrio"}
+const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
+	"estacion": "barrio", "realsitio": "barrio"}
 ## map -> the picture behind its fights.
-const SCENES := {"granja": "campo", "humedal": "humedal", "valleaguado": "barrio", "estacion": "estacion"}
+const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
+	"estacion": "estacion", "realsitio": "barrio"}
 const HOME := ["valleaguado", Vector2i(3, 5)]
 ## Where the rival waits at the station for another fight.
-const RIVAL_WAITS_AT := Vector2i(10, 7)
+const RIVAL_WAITS_AT := Vector2i(13, 9)
+## The road the rival will not let the player take before their second fight.
+const RIVAL_GUARDS := "canada"
+## The most the station's board has ever counted, and the days it shows after a quiet spell.
+const QUIET_DAYS := 2
+## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Charo's
+## pocket money with the first bag.
+const VET_FEE := 10
+const PRIZE_PER_LEVEL := 6
+const POCKET_MONEY := 30
+const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const CHARO_BASKETS := 5
@@ -45,6 +57,8 @@ var goal: Label
 var _calm := 0
 var rng := RandomNumberGenerator.new()
 var in_world := false
+## The day the station's board counts from; a test sets it.
+var today := -1
 
 
 func _ready() -> void:
@@ -124,9 +138,15 @@ func _ready() -> void:
 		_show_title()
 
 
+## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.
+func _beat_for_the_picture(beaten: LillomonMonster) -> void:
+	await get_tree().create_timer(1.5).timeout
+	battle_view._choose(LillomonBattle.best_choice(save.lead(), beaten))
+
+
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), 5)]
 			save.give(LillomonItems.FIRST_BAG)
@@ -151,6 +171,21 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "summary":
 			_open_team()
 			screens.show_summary(save, 0)
+		elif screen == "pass":
+			save.stamps = ["pano"]
+			_open_team()
+			screens.show_pass(save)
+		elif screen == "shop":
+			save.money = 60
+			screens.show_shop(save, LillomonMaps.npc("realsitio", "tendero_realsitio").shop)
+		elif screen == "offer":
+			save.give({LillomonItems.PALOMITAS: 2})
+			var beaten := _wild("liebarro", 5)
+			beaten.hp = 1
+			_fight(beaten, true, "")
+			_beat_for_the_picture(beaten)
+		elif screen == "board":
+			_interacted("sign", "sign_incidents")
 		elif screen == "rematch":
 			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name])
 		elif screen == "bestiary" or screen == "entry":
@@ -249,6 +284,8 @@ func _show_goal() -> void:
 
 
 func _announce() -> void:
+	if world.map == "realsitio" and not save.flags.get("sanfer", false):
+		save.flags["sanfer"] = true
 	_people()
 	_show_goal()
 	LillomonSound.music(TUNES.get(world.map, "campo"))
@@ -290,13 +327,17 @@ func _action() -> void:
 
 func _interacted(kind: String, id: String) -> void:
 	if kind == "sign":
-		await _tell(texts.t(id))
+		if id == "sign_incidents":
+			await _incidents()
+		else:
+			await _tell(texts.t(id))
 		return
+	var who := LillomonMaps.npc(world.map, id)
 	match id:
 		"charo":
 			if save.started():
 				await _say("charo", "charo", "charo_again")
-				var baskets := save.top_up(LillomonItems.CESTA, CHARO_BASKETS)
+				var baskets := save.top_up(LillomonItems.PIPAS, CHARO_BASKETS)
 				if baskets > 0:
 					_keep()
 					LillomonSound.play("heal")
@@ -305,7 +346,7 @@ func _interacted(kind: String, id: String) -> void:
 				await _first_lillomon()
 		"madre":
 			await _say("madre", "", "madre")
-			save.heal()
+			save.rest(HOME[0], HOME[1])
 			_keep()
 			LillomonSound.play("heal")
 			await _tell(texts.t("healed"))
@@ -318,7 +359,103 @@ func _interacted(kind: String, id: String) -> void:
 		MASCOT:
 			await _meet_mascot()
 		_:
-			await _say(id, "", id)
+			if who.has("shop"):
+				await _say(who.get("name", id), "", "shop")
+				pad.release()
+				pad.visible = false
+				team_button.visible = false
+				goal.visible = false
+				world.locked = true
+				screens.show_shop(save, who.shop)
+				await screens.shop_closed
+				screens.close()
+				_show_goal()
+				pad.visible = true
+				team_button.visible = true
+				world.locked = false
+				_keep()
+			elif who.get("vet", false):
+				save.rest(world.map, world.player_at)
+				var short := save.money < VET_FEE
+				save.pay(VET_FEE)
+				_keep()
+				LillomonSound.play("heal")
+				var words: String = texts.saying("vet_broke" if short else "vet", _spoken.get("vet", 0))[0]
+				_spoken["vet"] = int(_spoken.get("vet", 0)) + 1
+				await _tell(words % VET_FEE if not short else words)
+			elif who.has("team") and save.started():
+				await _challenge(who)
+			else:
+				await _say(who.get("name", id), "", who.get("says", id))
+
+
+## The station's board counts the days since its last incident; reading it brings one.
+func _incidents() -> void:
+	var day := today if today >= 0 else int(Time.get_unix_time_from_system() / 86400.0)
+	var quiet := clampi(day - int(save.flags.get("incident_day", day - QUIET_DAYS)), 0, QUIET_DAYS)
+	await _tell(texts.t("sign_incidents") % quiet)
+	if quiet == 0:
+		return
+	LillomonSound.play("blip")
+	await _say("megafonia", "lejanias", "megafonia")
+	save.flags["incident_day"] = day
+	_keep()
+	await _tell(texts.t("sign_incidents_reset"))
+
+
+## A fight against somebody who waits for it: once won, they only talk. A leader gives a stamp.
+func _challenge(who: Dictionary) -> void:
+	var id: String = who.id
+	var speaker: String = who.get("name", id)
+	if save.flags.get("beat_" + id, false):
+		await _say(speaker, "", id + "_after")
+		return
+	for other in who.get("needs", []):
+		if not save.flags.get("beat_" + other, false):
+			await _say(speaker, "", id + "_wait")
+			return
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	await _say(speaker, "", id)
+	var foes: Array = []
+	for member in who.team:
+		foes.append(_wild(member[0], member[1]))
+	var won: bool = await _fight(foes, false, "%s: %s" % [texts.t("name_" + speaker), foes[0].name()])
+	if not won:
+		await _wake()
+		return
+	save.flags["beat_" + id] = true
+	await _say(speaker, "", id + "_lost")
+	var prize := 0
+	for foe: LillomonMonster in foes:
+		prize = maxi(prize, PRIZE_PER_LEVEL * foe.level)
+	save.money += prize
+	await _tell(texts.t("won_money") % prize)
+	if who.has("gives"):
+		save.give({who.gives: 1})
+		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
+	if who.has("stamp") and not save.stamps.has(who.stamp):
+		save.stamps.append(who.stamp)
+		LillomonSound.play("levelup")
+		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
+		await _tell(texts.t("beta_end"))
+	_keep()
+	_show_goal()
+
+
+## After a fight with nobody left standing: the player wakes, healed, where the team last rested.
+func _wake() -> void:
+	if not save.worn_out():
+		return
+	var at_home := save.rest_map == "" or save.rest_map == HOME[0]
+	save.heal()
+	if at_home:
+		await _travel(HOME[0], HOME[1], "up")
+		await _say("madre", "", "madre")
+	else:
+		await _travel(save.rest_map, save.rest_at, "up")
+		await _tell(texts.t("woke_at_vet"))
 
 
 ## Aunt Charo's three lillomon, the choice, the rival and the first fight.
@@ -350,6 +487,7 @@ func _first_lillomon() -> void:
 	save.heal()
 	save.flags["rival"] = true
 	save.give(LillomonItems.FIRST_BAG)
+	save.money += POCKET_MONEY
 	_keep()
 	await _say("charo", "charo", "charo_gift")
 	LillomonSound.play("heal")
@@ -369,11 +507,8 @@ func _rematch() -> void:
 		world.remove_person("rival")
 		_keep()
 		_show_goal()
-		await _tell(texts.t("beta_end"))
-	elif save.worn_out():
-		save.heal()
-		await _travel(HOME[0], HOME[1], "up")
-		await _say("madre", "", "madre")
+	else:
+		await _wake()
 
 
 func _rival_team() -> Array:
@@ -443,9 +578,9 @@ func _fight(against: Variant, wild: bool, opening: String) -> bool:
 		if save.rival_waits() and save.captures == LillomonSave.CAPTURES_FOR_RIVAL:
 			await _tell(texts.t("goal_rival") + ".")
 	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
-		save.give({LillomonItems.CESTA: 1})
+		save.give({LillomonItems.PIPAS: 1})
 		_keep()
-		await _tell(texts.t("found_basket") % foe.name())
+		await _tell(texts.t("found_treat"))
 	return result[0]
 
 
@@ -524,6 +659,13 @@ func _stepped(at: Vector2i) -> void:
 			world.show_map(world.map, at + Vector2i.UP, "up")
 			save.at = world.player_at
 			return
+		if exit.to == RIVAL_GUARDS and not save.flags.get("rematch", false):
+			world.locked = true
+			await _tell(texts.t("road_closed_rival"))
+			world.show_map(world.map, at + Vector2i.LEFT, "left")
+			save.at = world.player_at
+			_people()
+			return
 		await _travel(exit.to, Vector2i(exit.land[0], exit.land[1]), world.facing)
 		return
 	if not save.started():
@@ -539,10 +681,8 @@ func _stepped(at: Vector2i) -> void:
 		return
 	var foe := _wild(met.species, met.level)
 	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name())
-	if not won and save.worn_out():
-		save.heal()
-		await _travel(HOME[0], HOME[1], "up")
-		await _say("madre", "", "madre")
+	if not won:
+		await _wake()
 
 
 func _keep() -> void:
