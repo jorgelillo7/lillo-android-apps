@@ -37,21 +37,42 @@ smoke test checks the game is in front.
 ## Balance
 
 ```bash
-scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 ```
 
-A bot plays the demo's route under the real rules (wild levels, treats, the vet's fee, prizes) for
-each starter and difficulty, and prints wild fights, lost fights, coins and levels at each gate.
-On normal it reaches the stamp after about ten wild fights and one to three lost fights; on tough,
-about twenty-five wild fights. Run it after changing a team, a reward or a price.
+Two bots play under the real rules (wild levels, treats, the vet's fee, prizes): `naive` always
+uses its hardest hit; `thinker` changes creature on a bad matchup, spends only the strength a
+knock-out needs, works on the figures and eats when hurt. The gap between them is what thinking is
+worth, and a change to a fight rule is judged by it.
+
+- **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
+  fights, coins and levels at each gate. On normal the naive bot reaches the stamp after seven to
+  ten wild fights and one or two lost fights, most of them to the leader.
+- **`duel`**: the share of fights each bot wins against each trainer with the team a player has
+  there (`MEETS`). On normal the naive bot wins nine in ten against the first trainers and about
+  one in seven against the leader; the thinker about half. A third bot, `rester`, rests before
+  every hit: it must stay under the thinker, or resting has become the whole answer.
+
+Run both after changing a team, a reward, a price or a rule of the fight.
 
 ## Maps and art
 
-- The `MAPS` block of `game/maps.gd` is generated: edit its generator, not the block.
-- Tiles, people, marks, the icon and sounds: `tools/generate_*.py` (`.venv/bin/python`).
+- Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
+  letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
+- Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
+  `tools/generate_*.py` (`.venv/bin/python`), drawn by code.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
-  billed per image. A prompt never names an existing character; every new creature is checked by
+  billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
+  the game) and cut to the game's pixel grain: `scenes.py --recut title`, `portraits.py --recut`
+  cut them again with no new image. A prompt never names an existing character; every new creature is checked by
   eye against the known ones of the genre before it is kept.
+
+## Controller
+
+A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
+walk and move the focus, A talks and presses, B goes back, Start, X or Y opens the team. On the
+emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_START`.
 
 ## Saved games
 

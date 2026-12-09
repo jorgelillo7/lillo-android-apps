@@ -2,6 +2,7 @@
 ##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
+##   S statue   C cedar   v olive tree
 class_name LillomonMaps
 extends RefCounted
 
@@ -214,12 +215,12 @@ const MAPS := {
 			"T........RRRRRRRR........T",
 			"T........RRRRRRRR........T",
 			"T........BWWWDWWB........T",
-			"T..RRRR.xxxxxxxxxx.RRRR..T",
+			"T..RRRR.xvxxxxxxvx.RRRR..T",
 			"T..RRRR.xxxxxxxxxx.RRRR..T",
 			"T..BDWB.xxxxxxxxxx.BWDB..T",
-			"T.......xxxxxxxxxx.......T",
-			"T..l....xxxxFxxxxx....l..T",
-			"T.......xxxxxxxxxx.......T",
+			"T......Cxxxoooxxxx.C.....T",
+			"T..l....xbxoSoxxbx....l..T",
+			"T......Cxxxoooxsxx.C.....T",
 			"=========================T",
 			"=========================T",
 			"T..RRRR....~.......RRRR..T",
@@ -241,7 +242,7 @@ const MAPS := {
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 			{"id": "guardia_huerta", "at": [24, 10], "actor": "guardia", "facing": "left", "name": "guardia", "says": "guardia_huerta"},
 		],
-		"signs": [], "pictures": {"9,1": "factory_8", "3,4": "brick_4", "19,4": "brick_4", "3,12": "shop_4", "19,12": "vet_4"},
+		"signs": [{"at": [15, 9], "text": "sign_fernando"}], "pictures": {"9,1": "factory_8", "3,4": "brick_4", "19,4": "brick_4", "3,12": "shop_4", "19,12": "vet_4"},
 		"wild": ["cardillo", "liebarro"], "night": [], "rare": "", "levels": [7, 9],
 	},
 }

@@ -1,10 +1,7 @@
-Beta 0.9.14
-- Tres partidas guardadas, cada una con su dificultad, que se elige al empezar
-- Logo nuevo
-- Una sola letra de píxel en todo el juego, y botones y marcos cuadrados
-- El combate explica el aliento, el descanso y las flechas la primera vez que salen
-- Una descarga más ligera
-- La música suena entera, y girar el móvil en un combate ya no esconde los botones
-- Nuevo color del logo y textos más claros
-- Tres técnicas por lillomon, que eliges en su ficha cuando quieras
-- Elige la fuerza del golpe desde el nivel 8 y ve el aliento del rival
+Beta 0.9.15
+- Tres entrenadores más por el camino y una líder con tres lillomon
+- Descansar compensa: te llevas medio golpe y el siguiente tuyo pega la mitad más
+- Quien entra de relevo se cubre
+- Se juega entero con mando
+- La plaza del Real Sitio, con su estatua, sus cedros y sus olivos
+- Portada y retratos en píxel, como el resto del juego

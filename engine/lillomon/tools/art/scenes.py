@@ -2,9 +2,9 @@
 
   .venv/bin/python engine/lillomon/tools/art/scenes.py [name...]   (no names: all; from the repo root)
 Billed per image; `--recut` cuts the backdrops again from the pictures kept in the temp folder,
-with no new image. Backdrops are cut to a GRID x GRID pixel grid and 48 colours: at four screen
-measures a pixel, the creatures' own grain, that fills a phone held either way. The title keeps its
-size. Nothing in them is drawn from a real brand, sign or person.
+and the title from tools/art/source/title.png, with no new image. Backdrops are cut to a GRID x GRID
+pixel grid and 48 colours: at four screen measures a pixel, the creatures' own grain, that fills a
+phone held either way. The title is cut to TITLE_GRID pixels across and 96 colours, the same grain. Nothing in them is drawn from a real brand, sign or person.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -13,6 +13,9 @@ from PIL import Image
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
 GRID = 420
+## The title picture as drawn, kept out of the game, and the pixels across it is cut to.
+SOURCE = Path(__file__).resolve().parent / "source" / "title.png"
+TITLE_GRID = 256
 BACKDROP = ("Pixel art background for a turn-based creature battle in a 16-bit handheld role-playing game. Seen from "
   "eye level, bright daylight, cheerful saturated colours, crisp square pixels, no anti-aliasing, dark navy "
   "outlines, two or three shading steps per colour. The lower half of the picture is open, flat, empty ground "
@@ -48,7 +51,7 @@ def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
     if recut:
-        names = names or list(SCENES)
+        names = names or [*SCENES, "title"]
     RAW.mkdir(exist_ok=True)
     for name in names or [*SCENES, "title"]:
         raw = RAW / f"scene_{name}.png"
@@ -62,10 +65,14 @@ def main(names):
                 sheet.paste(sprite, (256 * i, 0), sprite)
             sheet.save(RAW / "cover_creatures.png")
             cmd += ["--ref", str(RAW / "cover_creatures.png")]
-            subprocess.run(cmd, check=True)
+            if not (recut and SOURCE.exists()):
+                subprocess.run(cmd, check=True)
+                im = Image.open(raw).convert("RGB")
+                im.resize((768, round(768 * im.height / im.width)), Image.LANCZOS).save(SOURCE)
             (ASSETS / "title").mkdir(exist_ok=True)
-            im = Image.open(raw).convert("RGB")
-            im.resize((768, round(768 * im.height / im.width)), Image.LANCZOS).save(ASSETS / "title" / "title.png")
+            im = Image.open(SOURCE).convert("RGB")
+            im = im.resize((TITLE_GRID, round(TITLE_GRID * im.height / im.width)), Image.BOX)
+            im.quantize(96, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB").save(ASSETS / "title" / "title.png")
         else:
             if not (recut and raw.exists()):
                 subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "1:1"], check=True)

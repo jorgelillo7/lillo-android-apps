@@ -269,6 +269,83 @@ def fountain():
     return outlined(im)
 
 
+KING = (
+    "......LLL.....",
+    ".....LLLLS....",
+    ".....LLDLS....",
+    "....SLLLLSS...",
+    "......LSS...G.",
+    "....LLLLSS..L.",
+    "...LLLLLSSSLL.",
+    "...LLLDLSSSL..",
+    "...LLLDLSSS...",
+    "...LLLDLSSD...",
+    "...LLLDLSSD...",
+    "...LLLDLSSD...",
+    "..LLLLDLSSDD..",
+    "..LLLLLSSSDD..",
+)
+
+
+def statue():
+    """A stone king in a cloak on a tall pedestal, as in a town's main square."""
+    im = Image.new("RGBA", (22, 46), CLEAR)
+    d = ImageDraw.Draw(im)
+    stone, lit, dark = (206, 208, 220, 255), (240, 240, 246, 255), (146, 150, 176, 255)
+    d.rectangle((2, 41, 19, 44), fill=dark)
+    d.rectangle((3, 38, 18, 41), fill=stone)
+    d.rectangle((5, 24, 16, 38), fill=stone)
+    d.rectangle((5, 24, 8, 38), fill=lit)
+    d.rectangle((15, 24, 16, 38), fill=dark)
+    d.rectangle((9, 28, 12, 34), fill=dark)
+    d.rectangle((4, 21, 17, 24), fill=lit)
+    d.line((4, 24, 17, 24), fill=dark)
+    tones = {"L": lit, "S": stone, "D": dark, "G": (236, 200, 96, 255)}
+    for y, row in enumerate(KING):
+        for x, c in enumerate(row):
+            if c in tones:
+                im.putpixel((x + 4, y + 7), tones[c])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((3, 45, 18, 45), fill=SHADOW)
+    return im
+
+
+def cedar():
+    """A tall dark conifer in tiers, the kind that shades a Castilian square."""
+    im = Image.new("RGBA", (28, 46), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((12, 36, 15, 44), fill=WOOD[2])
+    d.line((12, 36, 12, 44), fill=WOOD[1])
+    deep, mid, lit = (22, 82, 70, 255), (34, 112, 88, 255), (62, 148, 108, 255)
+    for top, half in ((2, 5), (10, 8), (19, 11), (28, 13)):
+        d.polygon(((14 - half, top + 11), (13, top), (14, top), (13 + half, top + 11)), fill=mid)
+        d.polygon(((14 - half, top + 11), (13, top), (13, top + 11)), fill=lit)
+        d.line((14 - half, top + 11, 13 + half, top + 11), fill=deep)
+        d.line((14 - half + 2, top + 10, 13 + half - 2, top + 10), fill=deep)
+    im = outlined(im)
+    ImageDraw.Draw(im).line((8, 45, 19, 45), fill=SHADOW)
+    return im
+
+
+def olive():
+    """A small olive tree: a twisted trunk under a round grey-green crown."""
+    im = Image.new("RGBA", (22, 28), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon(((9, 26), (12, 26), (12, 16), (10, 13), (9, 17)), fill=WOOD[1])
+    d.line((9, 17, 9, 26), fill=WOOD[0])
+    d.ellipse((1, 1, 20, 16), fill=(120, 150, 116, 255))
+    d.ellipse((3, 2, 14, 10), fill=(160, 186, 150, 255))
+    d.arc((1, 1, 20, 16), 20, 160, fill=(84, 114, 92, 255))
+    rng = random.Random(7)
+    for _ in range(16):
+        x, y = rng.randrange(3, 19), rng.randrange(3, 14)
+        if im.getpixel((x, y))[3]:
+            im.putpixel((x, y), (92, 124, 98, 255) if rng.random() < 0.6 else (190, 208, 176, 255))
+    im = outlined(im)
+    ImageDraw.Draw(im).line((6, 27, 15, 27), fill=SHADOW)
+    return im
+
+
 def stand():
     """The shadow under a creature in a fight."""
     im = Image.new("RGBA", (64, 20), CLEAR)
@@ -367,6 +444,7 @@ def main():
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
+        "statue": statue(), "cedar": cedar(), "olive": olive(),
         "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "cantimplora": canteen(),
         **temper_icons(),
     }

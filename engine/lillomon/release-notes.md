@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 24 | 0.9.15 | 2026-12-09 | Fights ask for more thought: a rest lets half the hit through and the next hit lands half as hard again, and a creature that comes in takes cover; three more trainers on the way (the wetland, Valleaguado, the station), the leader with three creatures. A controller or a keyboard plays the whole game. The Real Sitio's square has its statue, cedars and olive trees; the cover and the portraits share the game's pixel grain. |
 | 23 | 0.9.14 | 2026-12-09 | The strength step "+" opens at level 8 instead of 12, so choosing strength against breath is played inside the demo; the foe's breath is drawn as a bar under its health. |
 | 22 | 0.9.13 | 2026-12-09 | The two heroes lose the pale rim round them. The learn message names the technique the creature stops using; Aunt Charo explains the "?" and the "+" on the fight buttons; picker rows fill the sheet. |
 | 21 | 0.9.12 | 2026-12-09 | A technique learnt in a fight is announced, and once a creature knows more than the three it uses the game says where to choose them. |
