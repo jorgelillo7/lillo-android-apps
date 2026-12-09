@@ -18,7 +18,7 @@ STYLE = ("Anime style character portrait for a dialogue box in a 2D role-playing
 PEOPLE = {
   "chica": "A cheerful 12-year-old girl from a Spanish town, long dark brown hair in a loose ponytail with a fringe, brown eyes, a yellow zip jacket over a white t-shirt, a small teal backpack strap, determined bright smile.",
   "chico": "A cheerful 12-year-old boy from a Spanish town, messy short brown hair, brown eyes, a teal hoodie with white drawstrings, a small red backpack strap, eager confident grin.",
-  "rival": "A 13-year-old boy rival, sharp spiky silver-white hair with one lock over an eye, cold violet eyes, a black high-collar coat with a purple scarf, arms crossed, arrogant smirk, competitive and intense.",
+  "rival": "A 13-year-old boy from a Spanish commuter town, the neighbourhood show-off: short dark curly hair shaved short at the sides, thick eyebrows, warm brown eyes, light brown skin, a zipped-up sports tracksuit jacket in deep purple with black sleeves and a plain white stripe on the shoulder, white earbuds hanging round his neck, chin up, arms crossed, cocky lopsided grin, competitive but likeable.",
   "charo": "A warm sturdy woman farmer in her sixties, grey hair in a short braid under a straw hat, sun-tanned face with laugh lines, green work overalls over a checked shirt, kind amused smile.",
 }
 

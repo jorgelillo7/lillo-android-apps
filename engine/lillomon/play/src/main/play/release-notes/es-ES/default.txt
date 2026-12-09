@@ -1,4 +1,4 @@
-Beta 0.9.3
-- Un lillomon sube de nivel y evoluciona al caer cada rival, sin esperar al final
-- Elige normal o difícil al empezar; en difícil los rivales juegan con cabeza
-- Cada elemento tiene su ataque en pantalla, con su sonido
+Beta 0.9.4
+- Combates redibujados en un solo estilo de píxel: fondos, ataques y criaturas que respiran
+- Un modo normal más ágil y frases de combate más cortas
+- Un lillomon sube de nivel y evoluciona al caer cada rival

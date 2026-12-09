@@ -1,4 +1,4 @@
-Beta 0.9.3
-- A lillomon levels up and evolves as each rival falls, not after the fight
-- Pick normal or tough when you start; tough rivals play with their head
-- Every element has its own attack on screen, with its own sound
+Beta 0.9.4
+- Fights redrawn in one pixel style: backdrops, attacks and creatures that breathe
+- A quicker normal game and shorter fight lines
+- A lillomon levels up and evolves as each rival falls

@@ -33,7 +33,7 @@ ACTORS = {
               "halo": True},
     "chica": {"hair": (84, 52, 40), "top": (255, 206, 40), "legs": (60, 110, 196), "extras": ["long", "pack"], "pack": (36, 150, 150),
               "halo": True},
-    "rival": {"hair": (206, 212, 226), "top": (52, 50, 66), "legs": (40, 40, 54), "extras": ["spikes", "scarf"]},
+    "rival": {"hair": (58, 44, 40), "top": (104, 62, 160), "legs": (40, 40, 54), "extras": []},
     "charo": {"hair": (176, 176, 184), "top": (204, 70, 70), "legs": (80, 130, 90), "extras": ["hat"]},
     "madre": {"hair": (150, 84, 50), "top": (232, 130, 150), "legs": (110, 90, 150), "extras": ["long"]},
     "abuelo": {"hair": (214, 214, 220), "top": (130, 150, 110), "legs": (110, 96, 80), "extras": ["cap"], "cap": (96, 80, 70)},
