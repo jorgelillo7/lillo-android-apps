@@ -24,6 +24,8 @@ var flags := {}
 var captures := 0
 ## True when the lines of a fight go by quickly.
 var fast := false
+## One of LillomonBattle.DIFFICULTY's; it can be changed at any time.
+var difficulty := LillomonBattle.NORMAL
 
 ## Coins: won from trainers, spent at the vet's.
 var money := 0
@@ -194,7 +196,7 @@ func rest(map_id: String, spot: Vector2i) -> void:
 
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
-	return {"version": 4, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+	return {"version": 5, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
 		"map": map, "x": at.x, "y": at.y, "flags": flags}
 
@@ -232,6 +234,8 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	s.flags = old_flags if old_flags is Dictionary else {}
 	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
 	s.fast = bool(d.get("fast", false))
+	var asked := str(d.get("difficulty", LillomonBattle.NORMAL))
+	s.difficulty = asked if LillomonBattle.DIFFICULTY.has(asked) else LillomonBattle.NORMAL
 	s.money = maxi(0, int(d.get("money", 0)))
 	var won: Variant = d.get("stamps", [])
 	if won is Array:

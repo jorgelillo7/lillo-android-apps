@@ -118,14 +118,14 @@ func test_a_creature_learns_techniques_as_it_grows() -> void:
 
 
 func test_a_technique_spends_aliento_and_rest_gives_it_back() -> void:
-	var mine := LillomonMonster.new("chivasco", 5)
+	var mine := LillomonMonster.new("cangrillo", 5)
 	var foe := LillomonMonster.new("cardillo", 5)
 	var battle := LillomonBattle.new(mine, foe, false, 7)
 	var before := mine.aliento
-	battle.turn("ascua")
-	assert_eq(mine.aliento, before - LillomonTechniques.cost("ascua", 0) + LillomonTechniques.BREATH)
+	battle.turn("chorro")
+	assert_eq(mine.aliento, before - LillomonTechniques.cost("chorro", 0) + LillomonTechniques.BREATH)
 	mine.aliento = 0
-	assert_false(LillomonBattle.can_use(mine, "ascua"))
+	assert_false(LillomonBattle.can_use(mine, "chorro"))
 	battle.turn(LillomonTechniques.REST)
 	assert_gt(mine.aliento, 0)
 
@@ -190,6 +190,7 @@ func test_a_technique_can_miss_and_can_land_a_critical_hit() -> void:
 func test_a_technique_can_leave_a_state_that_wears_off() -> void:
 	for s in range(1, 200):
 		var mine := LillomonMonster.new("hornazo", 30)
+		mine.choose(["embestida", "ascua", "amago", "pedrada"])
 		var foe := LillomonMonster.new("acequion", 40)
 		var battle := _fight(mine, foe, false, s)
 		var events := battle.turn("ascua")
@@ -500,6 +501,8 @@ func test_the_box_swaps_with_the_team_and_keeps_a_fighter_in_it() -> void:
 
 func test_the_player_chooses_the_rank_and_never_pays_more_than_they_have() -> void:
 	var mine := LillomonMonster.new("hornazo", 30)
+	mine.choose(["embestida", "ascua", "amago", "pedrada"])
+	mine.opened = true
 	var foe := LillomonMonster.new("latacol", 30)
 	assert_eq(LillomonBattle.best_rank(mine, "ascua"), 2)
 	assert_eq(LillomonBattle.best_rank(mine, "ascua", 0), 0)
@@ -531,7 +534,7 @@ func test_a_rest_goes_first_softens_the_hit_and_breath_comes_back() -> void:
 			if e.type == "technique" and e.who == "foe" and not e.missed and not e.crit:
 				plain += e.damage
 	assert_lt(softened, plain)
-	var mine := LillomonMonster.new("ciguin", 9)
+	var mine := LillomonMonster.new("cardillo", 9)
 	mine.aliento = 0
 	var battle := _fight(mine, LillomonMonster.new("liebarro", 2))
 	battle.turn(LillomonTechniques.REST)
@@ -540,17 +543,39 @@ func test_a_rest_goes_first_softens_the_hit_and_breath_comes_back() -> void:
 	assert_eq(mine.aliento, mine.max_aliento(), "a fight over, its breath is back")
 
 
-func test_the_whole_party_shares_the_reward() -> void:
+func test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap() -> void:
 	var out := LillomonMonster.new("ciguin", 9)
-	var bench := LillomonMonster.new("liebarro", 3)
+	var bench := LillomonMonster.new("liebarro", 9)
+	var third := LillomonMonster.new("cardillo", 9)
 	var down := LillomonMonster.new("chispin", 3)
 	down.hp = 0
-	var battle := _fight([out, bench, down], LillomonMonster.new("lagarroca", 2))
+	var battle := _fight([out, bench, third, down], LillomonMonster.new("lagarroca", 9))
 	var whole := LillomonBattle.reward(battle.foe)
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2]], "a fallen one earns nothing")
+	var each := int(whole * LillomonBattle.DIFFICULTY.normal.bench / 2)
+	assert_lt(each, whole / 2)
+	assert_eq(battle.rewards(), [[out, whole], [bench, each], [third, each]], "the bench divides its share; a fallen one earns nothing")
+	battle.set_up("easy")
+	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2], [third, whole / 2]], "on gentle each of the bench gets the half")
+	battle.set_up("hard")
+	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 4], [third, whole / 4]])
+	var alone := _fight([LillomonMonster.new("ciguin", 9), LillomonMonster.new("liebarro", 9)], LillomonMonster.new("lagarroca", 9))
+	assert_eq(alone.rewards()[1][1], whole / 2, "one alone on the bench never earns more than half")
+	battle.set_up("normal")
 	battle.turn(LillomonBattle.SWITCH + "1")
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole]], "one that came out earns it all")
-
+	assert_eq(battle.rewards()[1], [bench, whole], "one that came out earns it all")
+	assert_eq(LillomonBattle.gap(9, 9), 1.0)
+	assert_gt(LillomonBattle.gap(12, 9), 1.0, "a foe above teaches more")
+	assert_eq(LillomonBattle.gap(8, 9), 1.0, "one level below still teaches it all: wild ones are always a level under the best")
+	assert_lt(LillomonBattle.gap(6, 9), 1.0, "and one further below, less")
+	assert_eq(LillomonBattle.gap(40, 5), LillomonBattle.GAP_MOST)
+	assert_eq(LillomonBattle.gap(2, 40), LillomonBattle.GAP_LEAST)
+	var high := LillomonMonster.new("ciguin", 12)
+	var low := LillomonMonster.new("liebarro", 6)
+	var uneven := _fight([high, low], LillomonMonster.new("lagarroca", 9))
+	uneven.turn(LillomonBattle.SWITCH + "1")
+	var shares := uneven.rewards()
+	assert_lt(shares[0][1], whole)
+	assert_gt(shares[1][1], whole, "the one behind catches up")
 
 func test_a_creature_cannot_be_stunned_twice_in_a_row() -> void:
 	var foe := LillomonMonster.new("hornazo", 40)
@@ -598,8 +623,8 @@ func test_a_capture_teaches_half_of_what_a_win_does() -> void:
 		var battle := LillomonBattle.new(mine, wild, true, s, {LillomonItems.PIPAS: 1})
 		_beat(battle)
 		battle.turn(LillomonBattle.ITEM + LillomonItems.PIPAS)
-		var whole := LillomonBattle.reward(wild)
-		assert_eq(battle.rewards(), [[mine, int(whole * LillomonBattle.CAUGHT_SHARE) if battle.caught != null else whole]])
+		var whole := LillomonBattle.reward(wild) * LillomonBattle.gap(wild.level, mine.level)
+		assert_eq(battle.rewards(), [[mine, int(whole * (LillomonBattle.CAUGHT_SHARE if battle.caught != null else 1.0))]])
 
 
 func test_a_stat_that_can_go_no_further_says_so() -> void:
@@ -631,8 +656,14 @@ func test_fights_last_about_four_turns_at_every_level() -> void:
 func test_a_line_is_known_by_its_first_form_and_grows_with_level() -> void:
 	assert_eq(LillomonDex.base_of("campanaria"), "ciguin")
 	assert_eq(LillomonDex.base_of("liebarro"), "liebarro")
-	assert_eq(LillomonDex.grown("chivasco", 15), "chivasco")
-	assert_eq(LillomonDex.grown("chivasco", 16), "cabrasa")
+	var first: int = LillomonDex.species("chivasco").at
+	assert_eq(LillomonDex.grown("chivasco", first - 1), "chivasco")
+	assert_eq(LillomonDex.grown("chivasco", first), "cabrasa")
+	var levels := {}
+	for id in LillomonDex.SPECIES:
+		if LillomonDex.SPECIES[id].at > 0:
+			levels[LillomonDex.SPECIES[id].at] = true
+	assert_gt(levels.size(), 4, "lines do not all grow at the same levels")
 	assert_eq(LillomonDex.grown("chivasco", 40), "hornazo")
 
 
@@ -700,3 +731,270 @@ func test_the_cover_keeps_its_characters_in_view_on_a_wide_screen() -> void:
 	assert_almost_eq(wide.size.x, 900.0, 0.5, "sideways the whole width shows")
 	assert_true(wide.position.y < 1056.0 and wide.end.y > 1056.0, "round the point asked for")
 	assert_true(LillomonCover.region(picture, Vector2(1170, 540), Vector2(0.5, 1.0)).end.y <= 1600.0, "never past the picture")
+
+
+func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_four() -> void:
+	var m := LillomonMonster.new("chisparron", 26)
+	assert_gt(m.learnt().size(), LillomonTechniques.KNOWN)
+	for id in LillomonDex.SPECIES:
+		for level in [12, 20, 30, 40]:
+			var usual := LillomonMonster.new(id, level).techniques()
+			var who := LillomonMonster.new(id, level)
+			assert_eq(usual.size(), LillomonTechniques.KNOWN, "%s at %d" % [id, level])
+			var own := func(t: String) -> bool: return LillomonTechniques.hits(t) and who.elements().has(LillomonTechniques.element(t))
+			if who.learnt().any(own):
+				assert_true(usual.any(own), "untouched, %s at %d keeps a hit of its own element" % [id, level])
+			assert_gte(usual.filter(func(t: String) -> bool: return LillomonTechniques.hits(t)).size(), 2, "and two hits: %s at %d" % [id, level])
+	assert_true(m.techniques().has(m.learnt()[m.learnt().size() - 1]), "and its newest technique")
+	assert_true(m.choose(["picotazo", "calambre", "descarga"]))
+	assert_eq(m.techniques(), ["picotazo", "calambre", "descarga"])
+	assert_false(m.choose(["picotazo", "calambre", "descarga", "soplido", "brio"]), "never more than four")
+	assert_false(m.choose(["brio"]), "one of them must hit")
+	assert_false(m.choose(["ascua"]), "only what it has learnt")
+	assert_false(m.choose([]))
+	assert_eq(m.techniques(), ["picotazo", "calambre", "descarga"], "a refused choice changes nothing")
+	var back := LillomonMonster.from_dict(m.to_dict())
+	assert_eq(back.techniques(), ["picotazo", "calambre", "descarga"], "the choice is saved")
+	m.gain(100000)
+	assert_eq(m.species, "relampardal")
+	assert_eq(m.techniques(), ["picotazo", "calambre", "descarga"], "and it survives growing")
+	for id in LillomonDex.SPECIES:
+		assert_gt(LillomonMonster.new(id, 40).learnt().size(), LillomonTechniques.KNOWN, id)
+		for t in LillomonDex.SPECIES[id].techniques:
+			assert_true(LillomonTechniques.FAMILIES.has(t[0]), "%s: %s" % [id, t[0]])
+
+
+func test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages() -> void:
+	var by_element := {}
+	for id in LillomonTechniques.FAMILIES:
+		var family: Dictionary = LillomonTechniques.FAMILIES[id]
+		by_element[family.element] = by_element.get(family.element, []) + [id]
+		assert_true(str(family.es) != "" and str(family.en) != "", id)
+		for r in 3:
+			assert_gt(LillomonTechniques.cost(id, r), 0, id)
+	for element in LillomonElements.BEATS:
+		assert_eq(by_element[element].size(), 2, element)
+	for language in ["es", "en"]:
+		var texts := LillomonTexts.new()
+		texts.language = language
+		for id in LillomonTechniques.FAMILIES:
+			assert_false(LillomonWidgets.technique_about(id, LillomonMonster.new("ciguin", 30), texts).contains("tech_"), id)
+
+
+func test_the_new_jobs_do_what_they_say() -> void:
+	var slow := LillomonMonster.new("murallon", 40)
+	slow.species = "liebarro"
+	slow.choose(["soplido"])
+	slow.stages["speed"] = -2
+	var quick := LillomonMonster.new("campanaria", 40)
+	quick.choose([quick.learnt()[0]])
+	var order := _fight(slow, quick, false, 3)
+	order.rules = {"foe_best": 1.0, "bench": 0.5, "split": true, "leader": 0, "bocatas": 0}
+	var went_first := 0
+	for i in 6:
+		var events := order.turn("soplido")
+		if events.is_empty() or order.over():
+			break
+		var acted: Array = events.filter(func(e: Dictionary) -> bool: return e.type in ["technique", "rest", "blocked"])
+		if acted.size() == 2 and acted[0].type == "technique" and acted[1].type == "technique" and not LillomonTechniques.first(acted[1].technique):
+			assert_eq(acted[0].who, "mine", "a technique that goes first beats speed")
+			went_first += 1
+	assert_gt(went_first, 0, "the slow one never got to go first")
+	var burner := LillomonMonster.new("hornazo", 30)
+	burner.choose(["fogonazo"])
+	burner.opened = true
+	var hit: Dictionary = _fight(burner, LillomonMonster.new("cardonal", 30), false, 4).turn("fogonazo").filter(
+		func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+	assert_true(hit.missed or burner.hp < burner.max_hp(), "a flare-up costs its user health")
+	var drinker := LillomonMonster.new("cardonal", 30)
+	drinker.choose(["savia"])
+	drinker.hp = 10
+	var sipped := _fight(drinker, LillomonMonster.new("acequion", 30), false, 4)
+	sipped.rules = {"foe_best": 0.0, "bench": 0.5, "split": true, "leader": 0, "bocatas": 0}
+	var sip: Dictionary = sipped.turn("savia").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0] if not drinker.fainted() else {}
+	if not sip.is_empty():
+		assert_true(sip.has("user_left"), "sap gives health back")
+	var tired := LillomonMonster.new("acequion", 30)
+	var dust := LillomonMonster.new("liebarro", 30)
+	dust.choose(["polvareda"])
+	var before := tired.aliento
+	var drained := _fight(dust, tired, false, 4).turn("polvareda")
+	assert_true(_types(drained).has("drain"))
+	assert_lt(tired.aliento, before + LillomonTechniques.BREATH)
+	var clear := LillomonMonster.new("lucerna", 30)
+	clear.choose(["clarear", "destello"])
+	clear.state = "empapado"
+	clear.state_turns = 3
+	_fight(clear, LillomonMonster.new("latacol", 5), false, 4).turn("clarear")
+	assert_eq(clear.state, "", "daybreak ends its user's state")
+	var target := LillomonMonster.new("latacol", 30)
+	var plain := LillomonBattle.damage(LillomonMonster.new("verbenal", 30), target, "descarga")
+	target.state = "quemado"
+	assert_gt(LillomonBattle.damage(LillomonMonster.new("verbenal", 30), target, "descarga"), plain, "a discharge hits a foe with a state harder")
+	var walled := LillomonMonster.new("latacol", 30)
+	var open := LillomonBattle.damage(LillomonMonster.new("nocturcio", 30), walled, "acecho")
+	walled.stages["defence"] = 2
+	assert_eq(LillomonBattle.damage(LillomonMonster.new("nocturcio", 30), walled, "acecho"), open, "lurk ignores a raised defence")
+	assert_lt(LillomonBattle.damage(LillomonMonster.new("nocturcio", 30), walled, "susto"), LillomonBattle.damage(LillomonMonster.new("nocturcio", 30), LillomonMonster.new("latacol", 30), "susto"))
+
+
+func test_the_faster_creature_lands_more_critical_hits() -> void:
+	var quick := LillomonMonster.new("ciguin", 20)
+	var slow := LillomonMonster.new("latacol", 20)
+	var base := 1.0 / LillomonBattle.CRIT_ONE_IN
+	assert_eq(LillomonBattle.crit_chance(slow, quick), base, "the slower one keeps the plain chance")
+	assert_gt(LillomonBattle.crit_chance(quick, slow), base)
+	assert_lte(LillomonBattle.crit_chance(quick, slow), base + LillomonBattle.CRIT_MOST)
+	assert_eq(LillomonBattle.crit_chance(quick, LillomonMonster.new("ciguin", 20)), base)
+
+
+func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own() -> void:
+	assert_eq(LillomonElements.against("agua", ["fuego", "roca"]), LillomonElements.MOST, "never more than double")
+	assert_eq(LillomonElements.against("fuego", ["agua", "fuego"]), LillomonElements.LEAST, "never less than half")
+	assert_eq(LillomonElements.reads(LillomonElements.against("fuego", ["planta", "agua"])), 0, "one strong and one weak read as neither")
+	assert_eq(LillomonElements.against("agua", ["fuego"]), LillomonElements.STRONG)
+	assert_eq(LillomonElements.reads(LillomonElements.STRONG), 1)
+	assert_eq(LillomonElements.reads(LillomonElements.WEAK), -1)
+	var two := LillomonMonster.new("hornazo", 30)
+	assert_eq(two.elements(), ["fuego", "roca"])
+	var target := LillomonMonster.new("liebarro", 30)
+	var neutral := LillomonMonster.new("liebarro", 30)
+	assert_gt(float(LillomonBattle.damage(two, target, "pedrada")) / LillomonTechniques.power("pedrada", 2),
+		float(LillomonBattle.damage(two, neutral, "embestida")) / LillomonTechniques.power("embestida", 2), "its second element is its own too")
+	for id in LillomonDex.STARTERS:
+		assert_eq(LillomonDex.elements(id).size(), 1, "the three first ones keep one element: the ring holds")
+	var twice := 0
+	for id in LillomonDex.SPECIES:
+		twice += 1 if LillomonDex.elements(id).size() == 2 else 0
+		for element in LillomonDex.elements(id):
+			assert_true(LillomonElements.BEATS.has(element), id)
+	assert_between(twice, 6, LillomonDex.SPECIES.size() / 2)
+
+
+func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
+	for id in LillomonDex.SPECIES:
+		assert_true(LillomonDex.DONS.has(LillomonDex.SPECIES[id].get("don", "")), id)
+		assert_eq(LillomonDex.SPECIES[LillomonDex.base_of(id)].don, LillomonDex.SPECIES[id].don, "a line keeps its don")
+	var bellows := LillomonMonster.new("ciguin", 9)
+	bellows.aliento = 0
+	var plain := LillomonMonster.new("cardillo", 9)
+	plain.aliento = 0
+	_fight(bellows, plain, false, 3).turn(LillomonTechniques.REST)
+	assert_eq(bellows.aliento, int(ceil(bellows.max_aliento() * 0.5)) + LillomonTechniques.BREATH + 1, "bellows: one more a turn")
+	var sleeper := LillomonMonster.new("madejo", 9)
+	sleeper.aliento = 0
+	var nap := _fight(sleeper, LillomonMonster.new("latacol", 2), false, 3)
+	nap.turn(LillomonTechniques.REST)
+	assert_eq(sleeper.aliento, sleeper.max_aliento(), "siesta: the first rest fills the bar")
+	sleeper.aliento = 0
+	nap.turn(LillomonTechniques.REST)
+	assert_lt(sleeper.aliento, sleeper.max_aliento(), "only the first")
+	var starter := LillomonMonster.new("chivasco", 9)
+	assert_eq(LillomonBattle.cost(starter, "ascua", 0), 0, "head start: the first technique is free")
+	var opened := _fight(starter, LillomonMonster.new("latacol", 9), false, 3)
+	opened.turn("ascua")
+	assert_eq(LillomonBattle.cost(starter, "ascua", 0), LillomonTechniques.cost("ascua", 0), "and only the first")
+	var proud := LillomonMonster.new("parlotin", 9)
+	var other := LillomonMonster.new("ciguin", 9)
+	proud.temperament = "madrugador"
+	other.temperament = "siestero"
+	assert_almost_eq(LillomonBattle.temper(proud, other), 1.0 + (LillomonElements.TEMPER - 1.0) * 2.0, 0.001, "character: the edge counts double")
+	assert_eq(LillomonBattle.temper(other, proud), LillomonElements.TEMPER_WEAK)
+	var same := LillomonMonster.new("latacol", 9)
+	same.temperament = "siestero"
+	assert_eq(LillomonBattle.temper(other, same), 1.0)
+	for s in range(1, 300):
+		var jolter := LillomonMonster.new("verbenal", 30)
+		jolter.choose(["calambre"])
+		var rock := LillomonMonster.new("lagarroca", 30)
+		_fight(jolter, rock, false, s).turn("calambre")
+		assert_ne(rock.state, "aturdido", "steadfast: never stunned")
+	var shaken := 0
+	for s in range(1, 300):
+		var burner := LillomonMonster.new("hornazo", 30)
+		burner.choose(["ascua"])
+		var thistle := LillomonMonster.new("cardillo", 30)
+		var fight := _fight(burner, thistle, false, s)
+		fight.turn("ascua")
+		if thistle.state == "quemado":
+			assert_lte(thistle.state_turns, LillomonTechniques.STATES.quemado.turns - 1, "shake-off: a turn less")
+			shaken += 1
+			break
+	assert_gt(shaken, 0, "the thistle never burnt")
+	var shelled := 0
+	var bare := 0
+	for s in range(1, 80):
+		for pair in [["cangrillo", true], ["cardillo", false]]:
+			var resting := LillomonMonster.new(pair[0], 20)
+			var fight := _fight(resting, LillomonMonster.new("liebarro", 20), false, s)
+			fight.rules = {"foe_best": 1.0, "bench": 0.5, "split": true, "leader": 0, "bocatas": 0}
+			for e in fight.turn(LillomonTechniques.REST):
+				if e.type == "technique" and e.who == "foe" and not e.missed and not e.crit:
+					if pair[1]:
+						shelled += e.damage * 100 / resting.max_hp()
+					else:
+						bare += e.damage * 100 / resting.max_hp()
+	assert_lt(shelled, bare, "shell: resting, it takes less of a hit")
+
+
+func test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head() -> void:
+	var team := [["cardillo", 9], ["madejo", 11]]
+	assert_eq(LillomonMaps.leader_team(team, 0), [["cardillo", 9], ["madejo", 11]], "with no stamps, as written")
+	var later := LillomonMaps.leader_team(team, 3)
+	assert_eq(later[1][1], LillomonMaps.LEADER_BASE + 3 * LillomonMaps.LEADER_STEP)
+	assert_eq(later[0], ["erizal", later[1][1] - 2], "the team keeps its steps and grows into its later forms")
+	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 12, "a harder game adds a level")
+	assert_eq(LillomonMaps.leader_team(team, 20)[1][1], LillomonMonster.MAX_LEVEL)
+	var mine := LillomonMonster.new("chivasco", 30)
+	var weak_one := LillomonMonster.new("cardillo", 30)
+	var answer := LillomonMonster.new("cangrillo", 30)
+	var battle := _fight(mine, [weak_one, answer], false, 3)
+	battle.set_up("normal", true)
+	var events := battle.turn("embestida")
+	assert_eq(events[0], {"type": "switch", "who": "foe"}, "badly matched, the leader changes creature first")
+	assert_eq(battle.foe, answer)
+	assert_false(_types(battle.turn("embestida")).has("switch"), "once")
+	var strong := LillomonMonster.new("murallon", 40)
+	var ace := LillomonMonster.new("latacol", 30)
+	ace.hp = 3
+	var fed := _fight(strong, ace, false, 3)
+	fed.set_up("normal", true)
+	strong.hp = strong.max_hp()
+	var fed_events := fed.turn(LillomonTechniques.REST)
+	assert_eq(fed_events[0], {"type": "item", "who": "foe", "item": "bocata"}, "its strongest, nearly down, gets a bocata")
+	assert_gt(ace.hp, 3)
+	assert_false(_types(fed.turn(LillomonTechniques.REST)).has("item"), "one bocata")
+	var gentle := _fight(LillomonMonster.new("murallon", 40), LillomonMonster.new("latacol", 30), false, 3)
+	gentle.foe.hp = 3
+	gentle.set_up("easy", true)
+	assert_false(_types(gentle.turn(LillomonTechniques.REST)).has("item"), "none on gentle")
+	var first := _fight(LillomonMonster.new("murallon", 40), LillomonMonster.new("latacol", 30), false, 3)
+	first.foe.hp = 3
+	first.set_up("normal", true, 0)
+	assert_false(_types(first.turn(LillomonTechniques.REST)).has("item"), "nor for the first leader a player meets")
+	var plain := _fight(LillomonMonster.new("chivasco", 30), [LillomonMonster.new("cardillo", 30), LillomonMonster.new("cangrillo", 30)], false, 3)
+	assert_false(_types(plain.turn("embestida")).has("switch"), "a trainer who is no leader never changes")
+
+
+func test_the_difficulty_is_saved_and_an_unknown_one_is_normal() -> void:
+	var save := LillomonSave.new()
+	assert_eq(save.difficulty, "normal")
+	save.difficulty = "hard"
+	assert_eq(LillomonSave.from_dict(save.to_dict()).difficulty, "hard")
+	assert_eq(LillomonSave.from_dict({"difficulty": "impossible"}).difficulty, "normal")
+	assert_lt(LillomonBattle.DIFFICULTY.easy.foe_best, LillomonBattle.DIFFICULTY.hard.foe_best)
+
+
+func test_both_languages_have_the_same_texts() -> void:
+	var es := LillomonTexts.new()
+	es.language = "es"
+	var en := LillomonTexts.new()
+	en.language = "en"
+	for key in ["tech_first", "tech_recoil", "tech_sip", "tech_pounce", "tech_pierce", "tech_cleanse", "tech_breath", "tech_drain",
+			"drained", "foe_switch", "foe_item", "don_line", "pick_techniques", "pick_title", "pick_done",
+			"difficulty_easy", "difficulty_normal", "difficulty_hard"] \
+			+ LillomonDex.DONS.keys().map(func(d: String) -> String: return "don_" + d) \
+			+ LillomonDex.DONS.keys().map(func(d: String) -> String: return "don_about_" + d) \
+			+ LillomonDex.SPECIES.keys().map(func(id: String) -> String: return "page_" + id):
+		assert_ne(es.t(key), key, "es: " + key)
+		assert_ne(en.t(key), key, "en: " + key)

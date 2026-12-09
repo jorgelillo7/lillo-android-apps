@@ -20,6 +20,11 @@ var state_turns := 0
 var stages := {}
 ## Turns left in which it cannot be stunned.
 var stun_rest := 0
+## The techniques its trainer picked, at most LillomonTechniques.KNOWN; empty for the last it learnt.
+var chosen: Array = []
+## In this fight: whether it has rested, and whether it has used a technique.
+var rested := false
+var opened := false
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
@@ -40,18 +45,70 @@ func element() -> String:
 	return data().element
 
 
+## Its elements: one, or two.
+func elements() -> Array:
+	var d := data()
+	return [d.element, d.second] if d.has("second") else [d.element]
+
+
+## Its don ("" for none): what it does differently, by its line.
+func don() -> String:
+	return data().get("don", "")
+
+
 ## The highest technique rank it has unlocked.
 func rank() -> int:
 	return LillomonTechniques.rank(level)
 
 
-## The techniques it uses: the last LillomonTechniques.KNOWN it learnt.
-func techniques() -> Array:
+## Every technique it has learnt by its level, in the order learnt.
+func learnt() -> Array:
 	var known: Array = []
 	for t in data().techniques:
-		if level >= t[1]:
+		if level >= t[1] and not known.has(t[0]):
 			known.append(t[0])
-	return known.slice(maxi(0, known.size() - LillomonTechniques.KNOWN))
+	return known
+
+
+## The techniques it uses: those chosen for it that it still knows, else its usual ones.
+func techniques() -> Array:
+	var known := learnt()
+	var picked: Array = chosen.filter(func(t: String) -> bool: return known.has(t))
+	if picked.is_empty():
+		return usual()
+	return picked.slice(0, LillomonTechniques.KNOWN)
+
+
+## What it uses when nobody has picked: its newest hit of its own element, its newest other hit,
+## then the newest of the rest, in the order learnt.
+func usual() -> Array:
+	var known := learnt()
+	if known.size() <= LillomonTechniques.KNOWN:
+		return known
+	var newest := known.duplicate()
+	newest.reverse()
+	var own: Array = newest.filter(func(t: String) -> bool:
+		return LillomonTechniques.hits(t) and elements().has(LillomonTechniques.element(t)))
+	var kept: Array = own.slice(0, 1)
+	for t: String in newest:
+		if kept.size() < 2 and LillomonTechniques.hits(t) and not kept.has(t):
+			kept.append(t)
+	for t: String in newest:
+		if kept.size() < LillomonTechniques.KNOWN and not kept.has(t):
+			kept.append(t)
+	return known.filter(func(t: String) -> bool: return kept.has(t))
+
+
+## Picks the techniques it uses. Returns false, and changes nothing, unless `picked` is one to
+## LillomonTechniques.KNOWN techniques it has learnt, one of them a hit.
+func choose(picked: Array) -> bool:
+	var known := learnt()
+	if picked.is_empty() or picked.size() > LillomonTechniques.KNOWN \
+			or not picked.all(func(t: String) -> bool: return known.has(t)) \
+			or not picked.any(func(t: String) -> bool: return LillomonTechniques.hits(t)):
+		return false
+	chosen = picked.duplicate()
+	return true
 
 
 func max_hp() -> int:
@@ -90,6 +147,8 @@ func settle() -> void:
 	state = ""
 	state_turns = 0
 	stun_rest = 0
+	rested = false
+	opened = false
 
 
 func fainted() -> bool:
@@ -128,7 +187,8 @@ func gain(amount: int) -> Dictionary:
 
 
 func to_dict() -> Dictionary:
-	return {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament}
+	return {"species": species, "level": level, "hp": hp, "aliento": aliento, "xp": xp, "temperament": temperament,
+		"chosen": chosen}
 
 
 static func from_dict(d: Dictionary) -> LillomonMonster:
@@ -139,4 +199,7 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	var temper := str(d.get("temperament", ""))
 	temper = LillomonElements.OLD_TEMPERAMENTS.get(temper, temper)
 	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "madrugador"
+	var picked: Variant = d.get("chosen", [])
+	if picked is Array:
+		m.choose(picked.map(func(t: Variant) -> String: return str(t)))
 	return m

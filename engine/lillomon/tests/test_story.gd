@@ -360,3 +360,35 @@ func test_losing_to_the_leader_wakes_the_player_where_they_last_rested() -> void
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked and game.world.player_at == Vector2i(20, 16))
 	assert_eq(game.save.stamps, [])
 	assert_eq(game.save.lead().hp, game.save.lead().max_hp())
+
+
+func test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen() -> void:
+	var mine := LillomonMonster.new("chivasco", 16)
+	mine.choose(["ascua", "embestida", "pedrada"])
+	game.save.party = [mine]
+	game.save.flags["rival"] = true
+	game.save.stamps = ["pano"]
+	game._enter_world()
+	var foes := [LillomonMonster.new("cardillo", 12), LillomonMonster.new("cangrillo", 12)]
+	foes[1].choose(["pinza", "chorro"])
+	var seen := {}
+	game._fight(foes, false, "", true)
+	await get_tree().process_frame
+	var battle: LillomonBattle = game.battle_view.battle
+	assert_true(battle.smart)
+	assert_eq(battle.foe_bocatas, 1)
+	for i in 6000:
+		if not game.battle_view.visible:
+			break
+		if not game.battle_view._busy and not battle.must_switch:
+			for e in battle.turn(LillomonBattle.best_choice(battle.mine, battle.foe)):
+				seen[e.type + ":" + str(e.get("who", ""))] = true
+				await game.battle_view.call("_on_" + e.type, e)
+			if battle.over():
+				await game.battle_view._finish()
+		await get_tree().process_frame
+	assert_true(seen.has("switch:foe"), "the leader changed creature")
+	await game.battle_view._on_drain({"type": "drain", "who": "mine", "amount": 2})
+	await game.battle_view._on_drain({"type": "drain", "who": "foe", "amount": 2})
+	await game.battle_view._on_item({"type": "item", "who": "foe", "item": "bocata"})
+	pass_test("every new event has its scene")

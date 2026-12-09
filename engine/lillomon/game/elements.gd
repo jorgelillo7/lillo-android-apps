@@ -10,6 +10,13 @@ const WEAK := 0.67
 ## What a temperament adds against the one it beats, and loses against the one that beats it.
 const TEMPER := 1.1
 const TEMPER_WEAK := 0.92
+## What an attack gains from being of one of its user's elements.
+const SAME := 1.2
+## The least and the most an attack does to a creature of two elements.
+const LEAST := 0.5
+const MOST := 2.0
+## A result this close to 1 reads as neither strong nor weak.
+const EVEN := 0.05
 
 ## attacker -> the elements it beats. An element is weak against whatever beats it.
 const BEATS := {
@@ -38,6 +45,20 @@ static func multiplier(attack: String, defender: String) -> float:
 	if BEATS.get(defender, []).has(attack) or (attack == defender and attack != NEUTRAL):
 		return WEAK
 	return 1.0
+
+
+## What an `attack` element does to a creature of `elements` (one or two): the two results
+## multiplied, never under LEAST nor over MOST.
+static func against(attack: String, elements: Array) -> float:
+	var result := 1.0
+	for element: String in elements:
+		result *= multiplier(attack, element)
+	return clampf(result, LEAST, MOST)
+
+
+## How a result reads: 1 for strong, -1 for weak, 0 for neither.
+static func reads(result: float) -> int:
+	return 0 if absf(result - 1.0) <= EVEN else (1 if result > 1.0 else -1)
 
 
 ## What the attacker's temperament does against the defender's: TEMPER, TEMPER_WEAK or 1.

@@ -275,6 +275,25 @@ static func npc_at(map: String, at: Vector2i) -> Dictionary:
 
 
 ## The person `id` of `map`, {} for nobody.
+## A leader's strongest creature stands at LEADER_BASE with no stamps held and LEADER_STEP higher for each.
+const LEADER_BASE := 11
+const LEADER_STEP := 4
+
+
+## A leader's `team` [[species, level]] for a player with `stamps` stamps, `offset` levels by the
+## difficulty: every creature moved by the same levels, and grown into what it would be by then.
+static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
+	var top := 0
+	for member in team:
+		top = maxi(top, int(member[1]))
+	var shift := LEADER_BASE + LEADER_STEP * stamps + offset - top
+	var out := []
+	for member in team:
+		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
+		out.append([LillomonDex.grown(LillomonDex.base_of(member[0]), level), level])
+	return out
+
+
 static func npc(map: String, id: String) -> Dictionary:
 	for n in MAPS[map].npcs:
 		if n.id == id:

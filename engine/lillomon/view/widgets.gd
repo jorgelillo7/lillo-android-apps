@@ -132,7 +132,7 @@ static func arrow(up: bool, colour: Color, side := 18.0) -> Control:
 
 
 ## A temperament as its picture and name on a rounded label.
-static func temper_chip(temperament: String, texts: LillomonTexts) -> Control:
+static func temper_chip(temperament: String, texts: LillomonTexts, short := false) -> Control:
 	var back := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = LillomonPalette.MUTED
@@ -146,7 +146,10 @@ static func temper_chip(temperament: String, texts: LillomonTexts) -> Control:
 	row.add_theme_constant_override("separation", 4)
 	back.add_child(row)
 	row.add_child(object(temperament, 20))
-	row.add_child(text(texts.t("temper_" + temperament), 20, Color.WHITE))
+	if short:
+		style.content_margin_right = 6
+	else:
+		row.add_child(text(texts.t("temper_" + temperament), 20, Color.WHITE))
 	return back
 
 
@@ -204,7 +207,7 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		lines.append("%s · %s" % [texts.t("tech_power") % powers, texts.t("tech_cost") % costs])
 		if LillomonTechniques.accuracy(id) < 100:
 			lines.append(texts.t("tech_accuracy") % LillomonTechniques.accuracy(id))
-		if family.element == who.element():
+		if who.elements().has(family.element):
 			lines.append(texts.t("same_element") % who.name())
 	else:
 		lines.append("%s %s" % [texts.t("tech_none"), texts.t("tech_cost") % costs])
@@ -220,6 +223,13 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 			lines.append(texts.t("tech_may_down_foe") % [stat, chances])
 		else:
 			lines.append(texts.t("tech_down_foe" + much) % stat)
+	for job in ["first", "recoil", "sip", "pounce", "pierce", "cleanse"]:
+		if family.has(job):
+			lines.append(texts.t("tech_" + job))
+	for job in ["breath", "drain"]:
+		if family.has(job):
+			lines.append(texts.t("tech_" + job) % " / ".join(ranks.map(func(r: int) -> String:
+				return str(LillomonTechniques.by_rank(id, job, r)))))
 	return "\n".join(lines)
 
 
@@ -273,7 +283,8 @@ static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> But
 	var name := text(m.name(), 26, LillomonPalette.INK, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name)
-	top.add_child(element_chip(m.element(), texts))
+	for element: String in m.elements():
+		top.add_child(element_chip(element, texts))
 	top.add_child(text(texts.t("level") % m.level, 22, LillomonPalette.MUTED))
 	var health := bar(LillomonPalette.HP if m.hp > m.max_hp() * 0.3 else LillomonPalette.HP_LOW, 10)
 	health.max_value = m.max_hp()

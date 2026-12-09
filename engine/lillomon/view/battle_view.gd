@@ -163,8 +163,9 @@ func _show_chips(who: String) -> void:
 	var chips: HBoxContainer = _sides[who].chips
 	for child in chips.get_children():
 		child.queue_free()
-	chips.add_child(LillomonWidgets.element_chip(m.element(), texts))
-	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts))
+	for element: String in m.elements():
+		chips.add_child(LillomonWidgets.element_chip(element, texts))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1))
 	var edge := LillomonElements.temper(m.temperament, _monster("foe" if who == "mine" else "mine").temperament)
 	if edge != 1.0:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
@@ -242,11 +243,11 @@ func _fill_menu() -> void:
 	for t in mine.techniques():
 		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
 		var shown := r if r >= 0 else 0
-		var label := "%s · %d" % [LillomonTechniques.label(t, shown, texts.language), LillomonTechniques.cost(t, shown)]
+		var label := "%s · %d" % [LillomonTechniques.label(t, shown, texts.language), LillomonBattle.cost(mine, t, shown)]
 		var b := LilloTheme.button(label, func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 56 if _wide() else 76)
 		if LillomonTechniques.hits(t):
 			var hint: Control
-			var effect := LillomonElements.multiplier(LillomonTechniques.element(t), battle.foe.element())
+			var effect := float(LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))) + 1.0
 			if not known.has(battle.foe.species):
 				hint = LillomonWidgets.text("?", 22, Color.WHITE, true)
 			elif effect != 1.0:
@@ -519,15 +520,27 @@ func _on_tick(e: Dictionary) -> void:
 
 
 func _on_item(e: Dictionary) -> void:
+	var who: String = e.get("who", "mine")
 	LillomonSound.play("heal")
-	LillomonEffects.burst(self, "luz", _centre("mine"), 24)
+	LillomonEffects.burst(self, "luz", _centre(who), 24)
 	_show_aliento()
-	create_tween().tween_property(_sides["mine"].bar, "value", battle.mine.hp, 0.3)
-	_colour_bar(_sides["mine"].bar)
-	await _say(texts.t("used_item") % [texts.t("item_" + e.item).to_lower(), battle.mine.name()])
+	create_tween().tween_property(_sides[who].bar, "value", _monster(who).hp, 0.3)
+	_colour_bar(_sides[who].bar)
+	await _say(texts.t("used_item" if who == "mine" else "foe_item") % [texts.t("item_" + e.item).to_lower(), _monster(who).name()])
+
+
+func _on_drain(e: Dictionary) -> void:
+	if e.who == "mine":
+		_show_aliento()
+	LillomonEffects.burst(self, "viento", _centre(e.who), 12)
+	await _say(texts.t("drained") % _monster(e.who).name())
 
 
 func _on_switch(e: Dictionary) -> void:
+	if e.who == "foe":
+		_message.text = texts.t("foe_switch")
+		await _on_next(e)
+		return
 	var sprite: Control = _sides["mine"].sprite
 	if sprite.modulate.a > 0.0 and not _hurried():
 		_message.text = texts.t("switch_out") % _sides["mine"].name.text
@@ -618,23 +631,30 @@ func _on_technique(e: Dictionary) -> void:
 	if e.missed:
 		await _say(texts.t("missed"))
 		return
-	LillomonSound.play("strong" if e.effect > 1.0 or e.crit else ("weak" if e.effect < 1.0 else "hit"))
+	var reads := LillomonElements.reads(e.effect)
+	LillomonSound.play("strong" if reads > 0 or e.crit else ("weak" if reads < 0 else "hit"))
 	LillomonEffects.blink(_sides[other].sprite)
 	_shake(_sides[other].sprite)
-	if e.effect > 1.0 or e.crit:
+	if reads > 0 or e.crit:
 		LillomonEffects.shake(self)
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
-		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if e.effect > 1.0 else Color.WHITE))
+		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE))
 	_drain(other, e.left)
+	if e.has("user_left"):
+		_drain(e.who, e.user_left)
+	if e.who == "mine":
+		_show_aliento()
 	await _wait()
 	if e.crit:
 		await _say(texts.t("crit"))
-	if e.effect > 1.0:
+	if reads > 0:
 		await _say(texts.t("strong"))
-	elif e.effect < 1.0:
+	elif reads < 0:
 		await _say(texts.t("weak"))
 	if e.fainted:
 		await _fall(other)
+	if e.get("user_fainted", false):
+		await _fall(e.who)
 
 
 ## Brings `who`'s health bar down to `left`.

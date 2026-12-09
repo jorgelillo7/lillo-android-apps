@@ -146,9 +146,9 @@ func _beat_for_the_picture(beaten: LillomonMonster) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader"]:
 		if not save.started():
-			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), 5)]
+			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
 		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
 		save.map = parts[0]
@@ -164,6 +164,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 				save.meet(met.species)
 			_fight(met, true, texts.t("wild") % met.name())
 			_debug_open(LilloArgs.value("--open", "", args))
+		elif screen == "leader":
+			save.stamps = ["pano"]
+			_fight([_wild("sedalia", 23), _wild("erizal", 21)], false, "", true)
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
@@ -175,6 +178,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 			save.stamps = ["pano"]
 			_open_team()
 			screens.show_pass(save)
+		elif screen == "techniques":
+			save.party = [LillomonMonster.new("chisparron", 26)]
+			screens.show_techniques(save, 0)
 		elif screen == "shop":
 			save.money = 60
 			screens.show_shop(save, LillomonMaps.npc("realsitio", "tendero_realsitio").shop)
@@ -418,10 +424,14 @@ func _challenge(who: Dictionary) -> void:
 		await _tell(texts.t("tired"))
 		return
 	await _say(speaker, "", id)
+	var leader: bool = who.has("stamp")
+	var team: Array = who.team
+	if leader:
+		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
 	var foes: Array = []
-	for member in who.team:
+	for member in team:
 		foes.append(_wild(member[0], member[1]))
-	var won: bool = await _fight(foes, false, "%s: %s" % [texts.t("name_" + speaker), foes[0].name()])
+	var won: bool = await _fight(foes, false, "%s: %s" % [texts.t("name_" + speaker), foes[0].name()], leader)
 	if not won:
 		await _wake()
 		return
@@ -529,7 +539,7 @@ func _starter() -> String:
 
 
 ## Plays a fight against `foe`. Returns true when won; a lost wild fight sends the player home.
-func _fight(against: Variant, wild: bool, opening: String) -> bool:
+func _fight(against: Variant, wild: bool, opening: String, leader := false) -> bool:
 	var foes: Array = against if against is Array else [against]
 	var foe: LillomonMonster = foes[0]
 	goal.visible = false
@@ -549,6 +559,7 @@ func _fight(against: Variant, wild: bool, opening: String) -> bool:
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
+	battle.set_up(save.difficulty, leader, save.stamps.size())
 	battle_view.start(battle, opening)
 	if not hurried:
 		transition.open()

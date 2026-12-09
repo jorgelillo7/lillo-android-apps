@@ -29,7 +29,11 @@ const REST_COVER := 0.7
 
 ## id -> {es, en, element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
 ##        state + chance [per rank] (optional: leaves the target in that state),
-##        stat + by + on ("self"/"foe") + chance [per rank] (optional: moves a stat a stage)}
+##        stat + by + on ("self"/"foe") + chance [per rank] (optional: moves a stat a stage),
+##        and optional jobs: first (acts before speed is looked at), recoil (share of the damage the user
+##        takes), sip (share of the damage the user heals), breath [per rank] (aliento back to the user),
+##        drain [per rank] (aliento the target loses), pounce (times the damage on a target with a
+##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
 const FAMILIES := {
 	"embestida": {"es": "Embestida", "en": "Charge", "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
 	"picotazo": {"es": "Picotazo", "en": "Peck", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
@@ -42,7 +46,7 @@ const FAMILIES := {
 	"amago": {"es": "Amago", "en": "Feint", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "attack", "by": -2, "on": "foe", "chance": [100, 100, 100]},
 	"zancadilla": {"es": "Zancadilla", "en": "Trip", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
-		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100], "drain": [3, 3, 3]},
 	"ascua": {"es": "Ascua", "en": "Ember", "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "quemado", "chance": [10, 25, 40]},
 	"chorro": {"es": "Chorro", "en": "Spout", "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
@@ -60,6 +64,19 @@ const FAMILIES := {
 	"destello": {"es": "Destello", "en": "Glint", "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [20, 30, 45]},
 	"susto": {"es": "Susto", "en": "Fright", "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
+	"fogonazo": {"es": "Fogonazo", "en": "Flare-up", "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
+	"buche": {"es": "Buche", "en": "Mouthful", "element": "agua", "power": [40, 60, 85], "cost": [2, 4, 7], "breath": [2, 3, 4]},
+	"savia": {"es": "Savia", "en": "Sap", "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
+	"soplido": {"es": "Soplido", "en": "Puff", "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
+	"parapeto": {"es": "Parapeto", "en": "Bulwark", "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
+		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"descarga": {"es": "Descarga", "en": "Discharge", "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
+	"limadura": {"es": "Limadura", "en": "Filing", "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
+		"stat": "defence", "by": -1, "on": "foe", "chance": [50, 70, 90]},
+	"polvareda": {"es": "Polvareda", "en": "Dust Cloud", "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},
+	"clarear": {"es": "Clarear", "en": "Daybreak", "element": "luz", "power": [0, 0, 0], "cost": [3, 3, 3], "cleanse": true,
+		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"acecho": {"es": "Acecho", "en": "Lurk", "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
 }
 
 
@@ -87,6 +104,17 @@ static func cost(id: String, at_rank: int) -> int:
 
 static func element(id: String) -> String:
 	return FAMILIES[id].element
+
+
+## True for a technique that acts before speed is looked at.
+static func first(id: String) -> bool:
+	return id != REST and FAMILIES[id].get("first", false)
+
+
+## What a job that grows by rank (`breath`, `drain`) gives at `at_rank`; 0 without it.
+static func by_rank(id: String, job: String, at_rank: int) -> int:
+	var values: Array = FAMILIES[id].get(job, [])
+	return values[at_rank] if not values.is_empty() else 0
 
 
 static func accuracy(id: String) -> int:

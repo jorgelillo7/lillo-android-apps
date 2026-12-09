@@ -1,16 +1,41 @@
 ## A fight in turns between the player's party and one or more foes, one creature a side at a
-## time. Each turn the player uses a technique, rests, changes creature, uses an item or throws
-## a basket; the foe uses a technique or rests. A change or an item goes before anything; a
-## creature that rests goes next and takes less from that turn's hits; then the faster one.
+## time. Each turn the player uses a technique, rests, changes creature or uses an item; the foe
+## uses a technique or rests, and a leader may change creature or use an item. A change or an item
+## goes before anything; a creature that rests goes next and takes less from that turn's hits; then
+## a technique that goes first; then the faster one. A beaten wild creature waits for a treat.
 class_name LillomonBattle
 extends RefCounted
 
-## The share of turns the foe plays its hardest-hitting technique.
-const FOE_BEST_SHARE := 0.75
+## What each difficulty sets: `foe_best` the share of turns the foe plays its hardest-hitting
+## technique, `bench` the share of the reward for the creatures that stayed behind, `split` whether
+## they divide it among them, `leader` the levels added to a leader's team, `bocatas` how many a
+## leader carries.
+const DIFFICULTY := {
+	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0},
+	"normal": {"foe_best": 0.75, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1},
+	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 1, "bocatas": 1},
+}
+const NORMAL := "normal"
+## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
+## The most one creature that did not fight earns, as a share of the reward.
+const BENCH_MOST := 0.5
+const GAP := 0.08
+const GAP_LEAST := 0.6
+const GAP_MOST := 1.4
+## What the faster creature adds to its chance of a critical hit, per whole of its speed over the
+## target's, and the most it adds.
+const CRIT_BY_SPEED := 0.25
+const CRIT_MOST := 0.25
+## The health share under which a leader feeds its strongest creature.
+const FOE_HUNGRY := 0.35
+const FOE_SWITCH := "foe_switch"
+const FOE_ITEM := "foe_item"
 ## Levels the rival's first creature stands below the player's.
 const RIVAL_HANDICAP := 2
 const CRIT_ONE_IN := 12
 const CRIT := 1.5
+## The share of a hit a resting creature takes with the don for it.
+const CAPARAZON_COVER := 0.5
 ## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
 const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
@@ -44,8 +69,12 @@ var yielded: LillomonMonster
 var clean := true
 ## The party's creatures that have been out in this fight: they earn the whole reward.
 var fought: Array = []
-## The share of the reward for a creature that stayed behind.
-const BENCH_SHARE := 0.5
+## The fight's difficulty: one of DIFFICULTY's.
+var rules: Dictionary = DIFFICULTY[NORMAL]
+## A leader plays with its head: it changes creature once when badly matched and carries bocatas.
+var smart := false
+var foe_bocatas := 0
+var _foe_switched := false
 var _resting := {"mine": false, "foe": false}
 
 
@@ -62,6 +91,14 @@ func _init(player: Variant, enemy: Variant, is_wild := false, seed_value := 0, i
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+
+
+## Sets the fight's difficulty, and makes the foe a leader when `leader`. The first leader a
+## player meets, with no `stamps` held yet, carries no bocata.
+func set_up(difficulty: String, leader := false, stamps := 1) -> void:
+	rules = DIFFICULTY.get(difficulty, DIFFICULTY[NORMAL])
+	smart = leader
+	foe_bocatas = int(rules.bocatas) if leader and stamps > 0 else 0
 
 
 static func _first_up(side: Array) -> LillomonMonster:
@@ -97,9 +134,16 @@ func finish() -> void:
 static func best_rank(who: LillomonMonster, technique: String, cap := 2) -> int:
 	var top := mini(cap, who.rank()) if LillomonTechniques.hits(technique) else 0
 	for r in range(top, -1, -1):
-		if who.aliento >= LillomonTechniques.cost(technique, r):
+		if who.aliento >= cost(who, technique, r):
 			return r
 	return -1
+
+
+## What `technique` at `at_rank` costs `who` now: nothing for the first of a fight with the don for it.
+static func cost(who: LillomonMonster, technique: String, at_rank: int) -> int:
+	if who.don() == "arranque" and not who.opened:
+		return 0
+	return LillomonTechniques.cost(technique, at_rank)
 
 
 static func can_use(who: LillomonMonster, technique: String) -> bool:
@@ -117,13 +161,33 @@ static func damage(attacker: LillomonMonster, target: LillomonMonster, technique
 	var power := LillomonTechniques.power(technique, at_rank if at_rank >= 0 else attacker.rank())
 	if power == 0:
 		return 0
+	var family: Dictionary = LillomonTechniques.FAMILIES[technique]
 	var kind := LillomonTechniques.element(technique)
-	var raw := power * attacker.fighting("attack") / target.fighting("defence") * (DAMAGE_BASE + attacker.level * DAMAGE_PER_LEVEL)
-	if kind == attacker.element():
-		raw *= 1.2
-	raw *= LillomonElements.multiplier(kind, target.element())
-	raw *= LillomonElements.temper(attacker.temperament, target.temperament)
+	var defence := target.fighting("defence")
+	if family.get("pierce", false):
+		defence = minf(defence, float(target.stat("defence")))
+	var raw := power * attacker.fighting("attack") / defence * (DAMAGE_BASE + attacker.level * DAMAGE_PER_LEVEL)
+	if attacker.elements().has(kind):
+		raw *= LillomonElements.SAME
+	raw *= LillomonElements.against(kind, target.elements())
+	raw *= temper(attacker, target)
+	if target.state != "":
+		raw *= family.get("pounce", 1.0)
 	return maxi(1, int(raw * roll))
+
+
+## What the attacker's temperament does against the target's; the edge counts double with the don for it.
+static func temper(attacker: LillomonMonster, target: LillomonMonster) -> float:
+	var edge := LillomonElements.temper(attacker.temperament, target.temperament)
+	if edge > 1.0 and attacker.don() == "caracter":
+		return 1.0 + (edge - 1.0) * 2.0
+	return edge
+
+
+## The chance (0 to 1) that a hit from `attacker` on `target` is critical: more the faster it is.
+static func crit_chance(attacker: LillomonMonster, target: LillomonMonster) -> float:
+	var faster := attacker.fighting("speed") / maxf(1.0, target.fighting("speed")) - 1.0
+	return 1.0 / CRIT_ONE_IN + clampf(faster * CRIT_BY_SPEED, 0.0, CRIT_MOST)
 
 
 ## The technique `who` can pay for that hurts `target` most; a rest when it can pay for none.
@@ -145,7 +209,7 @@ static func best_choice(who: LillomonMonster, target: LillomonMonster) -> String
 func foe_choice() -> String:
 	var best := best_choice(foe, mine)
 	var can: Array = foe.techniques().filter(func(t: String) -> bool: return can_use(foe, t))
-	if can.is_empty() or rng.randf() < FOE_BEST_SHARE:
+	if can.is_empty() or rng.randf() < float(rules.foe_best):
 		return best
 	return can[rng.randi() % can.size()]
 
@@ -173,10 +237,11 @@ func treats() -> Array:
 
 ## Plays one turn. `choice` is a technique (its highest rank that can be paid for, or one from
 ## `at`), LillomonTechniques.REST, SWITCH + a party index, or ITEM + an item's id. Returns what happened, in order: dictionaries with a `type` of
-## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted}, "rest" {who},
+## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted, and user_left +
+## user_fainted when the user's own health moved}, "rest" {who},
 ## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
-## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to}, "item" {item}, "capture"
+## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount} (aliento lost), "capture"
 ## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
 ## "left" {}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
@@ -195,18 +260,25 @@ func turn(choice: String) -> Array:
 		if choice.begins_with(SWITCH):
 			_switch(int(choice.trim_prefix(SWITCH)), events)
 		return events
-	var other := foe_choice()
+	var other := _foe_plan()
+	var foe_busy := other == FOE_SWITCH or other == FOE_ITEM
 	_resting = {"mine": choice == LillomonTechniques.REST, "foe": other == LillomonTechniques.REST}
 	if choice.begins_with(SWITCH):
 		if _switch(int(choice.trim_prefix(SWITCH)), events):
-			_act("foe", foe, mine, other, events)
+			_foe_acts(other, events)
 	elif choice.begins_with(ITEM):
 		if _use(choice.trim_prefix(ITEM), events) and not over():
-			_act("foe", foe, mine, other, events)
+			_foe_acts(other, events)
+	elif foe_busy:
+		_foe_acts(other, events)
+		_act("mine", mine, foe, choice, events)
 	else:
 		var order := [["mine", choice], ["foe", other]]
 		var mine_first := mine.fighting("speed") > foe.fighting("speed") \
 			or (mine.fighting("speed") == foe.fighting("speed") and rng.randf() < 0.5)
+		var hurry := {"mine": LillomonTechniques.first(choice.get_slice(":", 0)), "foe": LillomonTechniques.first(other)}
+		if hurry.mine != hurry.foe:
+			mine_first = hurry.mine
 		if _resting.mine != _resting.foe:
 			mine_first = _resting.mine
 		if not mine_first:
@@ -219,6 +291,42 @@ func turn(choice: String) -> Array:
 		return events
 	_end_of_turn(events)
 	return events
+
+
+## What the foe does this turn: a leader may change creature or feed its strongest instead of a technique.
+func _foe_plan() -> String:
+	if smart:
+		if not _foe_switched and _foe_answer() != null:
+			return FOE_SWITCH
+		if foe_bocatas > 0 and foe.hp <= foe.max_hp() * FOE_HUNGRY \
+				and foes.all(func(m: LillomonMonster) -> bool: return m.level <= foe.level):
+			return FOE_ITEM
+	return foe_choice()
+
+
+## The creature a leader would send out instead: only when the one that is out is weak to the
+## player's element and another standing is not.
+func _foe_answer() -> LillomonMonster:
+	if LillomonElements.reads(LillomonElements.against(mine.element(), foe.elements())) <= 0:
+		return null
+	for m: LillomonMonster in foes:
+		if m != foe and not m.fainted() and LillomonElements.reads(LillomonElements.against(mine.element(), m.elements())) <= 0:
+			return m
+	return null
+
+
+func _foe_acts(plan: String, events: Array) -> void:
+	if plan == FOE_SWITCH:
+		foe.stages.clear()
+		foe = _foe_answer()
+		_foe_switched = true
+		events.append({"type": "switch", "who": "foe"})
+	elif plan == FOE_ITEM:
+		foe_bocatas -= 1
+		LillomonItems.use(LillomonItems.BOCATA, foe)
+		events.append({"type": "item", "who": "foe", "item": LillomonItems.BOCATA})
+	else:
+		_act("foe", foe, mine, plan, events)
 
 
 func _switch(index: int, events: Array) -> bool:
@@ -239,7 +347,7 @@ func _use(item: String, events: Array) -> bool:
 	if LillomonItems.is_treat(item) or not LillomonItems.use(item, mine):
 		return false
 	bag[item] -= 1
-	events.append({"type": "item", "item": item})
+	events.append({"type": "item", "who": "mine", "item": item})
 	return true
 
 
@@ -257,10 +365,13 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		technique = technique.get_slice(":", 0)
 	var r := -1 if technique == LillomonTechniques.REST or not actor.techniques().has(technique) else best_rank(actor, technique, cap)
 	if r < 0:
-		actor.aliento = mini(actor.max_aliento(), actor.aliento + int(ceil(actor.max_aliento() * LillomonTechniques.REST_SHARE)))
+		var share := 1.0 if actor.don() == "siesta" and not actor.rested else LillomonTechniques.REST_SHARE
+		actor.rested = true
+		actor.aliento = mini(actor.max_aliento(), actor.aliento + int(ceil(actor.max_aliento() * share)))
 		events.append({"type": "rest", "who": who})
 		return
-	actor.aliento -= LillomonTechniques.cost(technique, r)
+	actor.aliento -= cost(actor, technique, r)
+	actor.opened = true
 	var family: Dictionary = LillomonTechniques.FAMILIES[technique]
 	var hits: bool = LillomonTechniques.hits(technique)
 	var event := {"type": "technique", "who": who, "technique": technique, "rank": r, "damage": 0, "effect": 1.0,
@@ -271,23 +382,44 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.missed = true
 			return
 		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
-		if _resting[other]:
-			dealt = maxi(1, int(dealt * LillomonTechniques.REST_COVER))
-		if rng.randi() % CRIT_ONE_IN == 0:
+		if _resting[other] and not family.get("pierce", false):
+			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
+		if rng.randf() < crit_chance(actor, target):
 			dealt = int(dealt * CRIT)
 			event.crit = true
-		target.hp = maxi(0, target.hp - dealt)
+		dealt = mini(dealt, target.hp)
+		target.hp -= dealt
 		event.damage = dealt
-		event.effect = LillomonElements.multiplier(LillomonTechniques.element(technique), target.element())
+		event.effect = LillomonElements.against(LillomonTechniques.element(technique), target.elements())
 		event.left = target.hp
 		event.fainted = target.fainted()
-		if target.fainted():
+		var before := actor.hp
+		if family.has("recoil"):
+			actor.hp = maxi(0, actor.hp - maxi(1, int(dealt * float(family.recoil))))
+		if family.has("sip"):
+			actor.hp = mini(actor.max_hp(), actor.hp + maxi(1, int(dealt * float(family.sip))))
+		if actor.hp != before:
+			event.user_left = actor.hp
+			event.user_fainted = actor.fainted()
+		var back := LillomonTechniques.by_rank(technique, "breath", r)
+		if back > 0:
+			actor.aliento = mini(actor.max_aliento(), actor.aliento + back)
+		if target.fainted() or actor.fainted():
 			return
+	var drained := mini(target.aliento, LillomonTechniques.by_rank(technique, "drain", r))
+	if drained > 0:
+		target.aliento -= drained
+		events.append({"type": "drain", "who": other, "amount": drained})
+	if family.get("cleanse", false) and actor.state != "":
+		events.append({"type": "recovered", "who": who, "state": actor.state})
+		actor.state = ""
+		actor.state_turns = 0
 	if rng.randi() % 100 >= LillomonTechniques.chance(technique, r):
 		return
-	if family.has("state") and target.state == "" and not (family.state == "aturdido" and target.stun_rest > 0):
+	if family.has("state") and target.state == "" \
+			and not (family.state == "aturdido" and (target.stun_rest > 0 or target.don() == "tenaz")):
 		target.state = family.state
-		target.state_turns = LillomonTechniques.STATES[family.state].turns
+		target.state_turns = maxi(1, LillomonTechniques.STATES[family.state].turns - (1 if target.don() == "sacudida" else 0))
 		events.append({"type": "state", "who": other, "state": family.state})
 	elif family.has("stat"):
 		var on_self: bool = family.on == "self"
@@ -312,7 +444,7 @@ func _end_of_turn(events: Array) -> void:
 	for side in [["mine", mine], ["foe", foe]]:
 		var m: LillomonMonster = side[1]
 		if not m.fainted():
-			m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH)
+			m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH + (1 if m.don() == "fuelle" else 0))
 			m.stun_rest = maxi(0, m.stun_rest - 1)
 		if m.fainted() or m.state == "" or caught != null:
 			continue
@@ -340,19 +472,33 @@ func _end_of_turn(events: Array) -> void:
 
 
 ## What each creature of the party earns for the win: [[creature, experience]]. Those that
-## fought get the whole of it, those that stayed behind and are still standing a share. A capture
-## gives a share of a win's.
+## fought get the whole of it; those that stayed behind and are still standing get a share, divided
+## among them when the difficulty says so. A capture gives a share of a win's, and each creature
+## earns more from a foe above its level and less from one below.
 func rewards() -> Array:
-	var amount := 0
-	for beaten in foes:
+	var amount := 0.0
+	var top := 0
+	for beaten: LillomonMonster in foes:
 		amount += reward(beaten)
+		top = maxi(top, beaten.level)
 	if caught != null:
-		amount = int(amount * CAUGHT_SHARE)
+		amount *= CAUGHT_SHARE
+	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
+	var bench: int = standing.filter(func(m: LillomonMonster) -> bool: return not fought.has(m)).size()
+	var behind := minf(BENCH_MOST, float(rules.bench) / (maxi(1, bench) if rules.split else 1))
 	var out := []
-	for m in party:
-		if not m.fainted():
-			out.append([m, amount if fought.has(m) else int(amount * BENCH_SHARE)])
+	for m: LillomonMonster in standing:
+		out.append([m, int(amount * (1.0 if fought.has(m) else behind) * gap(top, m.level))])
 	return out
+
+
+## What a creature of `level` earns for a foe of `foe_level`, as a share of the plain reward:
+## more for a foe above it, less for one two or more levels below.
+static func gap(foe_level: int, level: int) -> float:
+	var levels := foe_level - level
+	if levels < 0:
+		levels = mini(0, levels + 1)
+	return clampf(1.0 + GAP * levels, GAP_LEAST, GAP_MOST)
 
 
 ## Experience for beating `beaten`.
