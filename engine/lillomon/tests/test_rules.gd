@@ -1120,3 +1120,21 @@ func test_every_element_has_its_attack_its_colours_and_two_sounds() -> void:
 			assert_true(LillomonSound.EFFECTS.has(sound), sound)
 			assert_true(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), sound)
 	assert_lt(LillomonEffects.FLIGHT + LillomonEffects.MARK, 1.0, "an attack never holds the fight up for long")
+
+
+func test_each_foe_pays_as_it_falls_and_never_twice() -> void:
+	var mine := LillomonMonster.new("latacol", 19)
+	var first := LillomonMonster.new("cardillo", 12)
+	var second := LillomonMonster.new("ciguin", 16)
+	var battle := _fight(mine, [first, second], false, 4)
+	var whole: int = battle.rewards()[0][1]
+	var now: int = battle.rewards(first)[0][1]
+	battle.paid.append(first)
+	var later: int = battle.rewards()[0][1]
+	assert_gt(now, 0)
+	assert_almost_eq(now + later, whole, 1, "what is paid as a foe falls is not paid again at the end")
+	first.hp = 1
+	var events := battle.turn("chatarrazo")
+	var nexts: Array = events.filter(func(e: Dictionary) -> bool: return e.type == "next")
+	if not nexts.is_empty():
+		assert_eq(nexts[0].fallen, first, "the event names the foe that fell")

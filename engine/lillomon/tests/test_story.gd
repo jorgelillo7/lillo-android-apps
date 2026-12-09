@@ -424,3 +424,30 @@ func test_the_phone_s_back_button_closes_the_team_screen() -> void:
 	game.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
 	assert_true(game.in_world, "and the game stays in the world")
+
+
+func test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight() -> void:
+	var mine := LillomonMonster.new("chispin", 14)
+	mine.xp = mine.xp_to_next() - 1
+	game.save.party = [mine]
+	game.save.flags["rival"] = true
+	game._enter_world()
+	var foes := [LillomonMonster.new("cardillo", 5), LillomonMonster.new("ciguin", 5)]
+	foes[0].hp = 1
+	game._fight(foes, false, "")
+	await get_tree().process_frame
+	var battle: LillomonBattle = game.battle_view.battle
+	var grown_mid_fight := false
+	for i in 3000:
+		if not game.battle_view.visible or battle.over():
+			break
+		if not game.battle_view._busy and not battle.must_switch:
+			for e in battle.turn("picotazo"):
+				await game.battle_view.call("_on_" + e.type, e)
+			if not battle.over() and foes[0].fainted():
+				grown_mid_fight = mine.species == "chisparron" and mine.level == 15
+				break
+		await get_tree().process_frame
+	assert_true(grown_mid_fight, "level 15 and the new form with the second foe still standing")
+	assert_eq(battle.paid, [foes[0]])
+	assert_eq(game.battle_view._sides["mine"].name.text, mine.name(), "and the fight box says so")

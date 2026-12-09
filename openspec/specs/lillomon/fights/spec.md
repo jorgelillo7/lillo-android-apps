@@ -88,12 +88,18 @@ an attack never holds the fight for a second.
 - **WHEN** any technique family is looked up **THEN** its element has colours and both sounds
 - *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
 
+Each foe SHALL pay as it falls, once, so a creature can level up and evolve in the middle of a
+fight and go on in its new form.
+
 #### Scenario: who earns what
+- **WHEN** the first of two foes falls **THEN** its reward is given then, the creature that is out can evolve before the second comes, and the end of the fight pays only the rest
 - **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
 - **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
 - **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
 - *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
-  `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`
+  `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`,
+  `test_each_foe_pays_as_it_falls_and_never_twice`,
+  `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`
 
 ### Requirement: Leaders
 

@@ -200,6 +200,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
 				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
 			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
+			if LilloArgs.has("--nearly", args):
+				save.party[0].xp = save.party[0].xp_to_next() - 1
 			_fight(team, false, "", true)
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))

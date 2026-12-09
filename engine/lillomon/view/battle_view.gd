@@ -569,7 +569,12 @@ func _on_switch(e: Dictionary) -> void:
 	await _say(texts.t("switch_in") % battle.mine.name())
 
 
-func _on_next(_e: Dictionary) -> void:
+func _on_next(e: Dictionary) -> void:
+	if e.has("fallen"):
+		var shares := battle.rewards(e.fallen)
+		battle.paid.append(e.fallen)
+		await _pay(shares, "gains")
+		_refresh("mine")
 	_refresh("foe")
 	_slide_in("foe")
 	await _say(texts.t("foe_next") % battle.foe.name())
@@ -697,12 +702,17 @@ func _fall(who: String) -> void:
 	await _say(texts.t("fainted") % _sides[who].name.text)
 
 
-## Experience for a win: the creature that is out fills its bar and may grow or evolve on
-## screen; the rest of the party is told in a line each.
+## Experience for a win, for the foes not paid as they fell.
 func _reward() -> void:
 	if battle.caught == null:
 		LillomonSound.play("victory")
-	for share in battle.rewards():
+	await _pay(battle.rewards(), "caught_gains" if battle.caught != null else "won")
+
+
+## Gives out `shares` ([[creature, experience]]) at once: the creature that is out fills its bar
+## and may grow or evolve on screen, saying `line`; the rest of the party is told in a line each.
+func _pay(shares: Array, line_key: String) -> void:
+	for share in shares:
 		var m: LillomonMonster = share[0]
 		var was := m.name()
 		var grown := m.gain(share[1])
@@ -715,7 +725,7 @@ func _reward() -> void:
 				await _say(texts.t("evolved") % m.name())
 			continue
 		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
-		await _say(texts.t("caught_gains" if battle.caught != null else "won") % [was, share[1]])
+		await _say(texts.t(line_key) % [was, share[1]])
 		if grown.levels > 0:
 			LillomonSound.play("levelup")
 			LillomonEffects.burst(self, "neutral", _centre("mine"), 30)

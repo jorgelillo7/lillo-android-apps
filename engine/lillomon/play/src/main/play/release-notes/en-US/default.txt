@@ -1,4 +1,4 @@
-Beta 0.9.2
-- Pick normal or tough when you start: on tough, rivals send out what beats you, switch, eat and lower your figures
+Beta 0.9.3
+- A lillomon levels up and evolves as each rival falls, not after the fight
+- Pick normal or tough when you start; tough rivals play with their head
 - Every element has its own attack on screen, with its own sound
-- Raised and lowered figures show in the fight

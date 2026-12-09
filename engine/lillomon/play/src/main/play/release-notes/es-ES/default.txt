@@ -1,4 +1,4 @@
-Beta 0.9.2
-- Elige normal o difícil al empezar: en difícil los rivales sacan el que te gana, cambian, comen y te bajan las estadísticas
+Beta 0.9.3
+- Un lillomon sube de nivel y evoluciona al caer cada rival, sin esperar al final
+- Elige normal o difícil al empezar; en difícil los rivales juegan con cabeza
 - Cada elemento tiene su ataque en pantalla, con su sonido
-- Las subidas y bajadas de estadísticas se ven en el combate

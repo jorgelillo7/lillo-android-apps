@@ -85,6 +85,8 @@ var rules: Dictionary = DIFFICULTY[NORMAL]
 var smart := false
 var foe_bocatas := 0
 var _foe_switches := 0
+## Foes whose reward has been given already, as each fell.
+var paid: Array = []
 var _resting := {"mine": false, "foe": false}
 
 
@@ -524,8 +526,9 @@ func _end_of_turn(events: Array) -> void:
 	if mine.fainted():
 		clean = false
 	if foe.fainted() and not _all_down(foes):
-		foe = _first_up(foes)
-		events.append({"type": "next", "who": "foe"})
+		var fallen := foe
+		foe = _best_against(mine, null) if smart and bool(rules.counter) and not mine.fainted() else _first_up(foes)
+		events.append({"type": "next", "who": "foe", "fallen": fallen})
 	if wild and _all_down(foes) and not _all_down(party) and not treats().is_empty():
 		yielded = foe
 		events.append({"type": "yielded"})
@@ -533,24 +536,24 @@ func _end_of_turn(events: Array) -> void:
 		must_switch = true
 
 
-## What each creature of the party earns for the win: [[creature, experience]]. Those that
-## fought get the whole of it; those that stayed behind and are still standing get a share, divided
-## among them when the difficulty says so. A capture gives a share of a win's, and each creature
-## earns more from a foe above its level and less from one below.
-func rewards() -> Array:
-	var amount := 0.0
-	var top := 0
-	for beaten: LillomonMonster in foes:
-		amount += reward(beaten)
-		top = maxi(top, beaten.level)
-	if caught != null:
-		amount *= CAUGHT_SHARE
+## What each creature of the party earns: [[creature, experience]], for `only` (a foe that has
+## just fallen) or for every beaten foe not paid yet. Those that fought get the whole of it; those
+## that stayed behind and are still standing get a share, divided among them when the difficulty
+## says so. A capture gives a share of a win's, and each creature earns more from a foe above its
+## level and less from one below.
+func rewards(only: LillomonMonster = null) -> Array:
+	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
 	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
 	var bench: int = standing.filter(func(m: LillomonMonster) -> bool: return not fought.has(m)).size()
 	var behind := minf(BENCH_MOST, float(rules.bench) / (maxi(1, bench) if rules.split else 1))
 	var out := []
 	for m: LillomonMonster in standing:
-		out.append([m, int(amount * (1.0 if fought.has(m) else behind) * gap(top, m.level))])
+		var amount := 0.0
+		for f: LillomonMonster in beaten:
+			amount += reward(f) * gap(f.level, m.level)
+		if caught != null:
+			amount *= CAUGHT_SHARE
+		out.append([m, int(amount * (1.0 if fought.has(m) else behind))])
 	return out
 
 
