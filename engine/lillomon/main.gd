@@ -5,6 +5,8 @@ extends Node2D
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
+## A beaten wild creature leaves a basket behind one time in this many.
+const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "valleaguado": "barrio", "estacion": "barrio"}
 ## map -> the picture behind its fights.
@@ -85,7 +87,7 @@ func _ready() -> void:
 	if LilloArgs.has("--party", args):
 		save.party.clear()
 		for id in LilloArgs.value("--party", "", args).split(","):
-			save.keep(_wild(id, 6))
+			save.keep(_wild(id, int(LilloArgs.value("--level", "6", args))))
 		save.give(LillomonItems.FIRST_BAG)
 	if not _debug_start(args):
 		_show_title()
@@ -93,7 +95,7 @@ func _ready() -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "box", "bag", "bestiary", "entry"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "ciguin", args), 5)]
 			save.give(LillomonItems.FIRST_BAG)
@@ -107,12 +109,31 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()])
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
+			if LilloArgs.has("--known", args):
+				save.meet(met.species)
 			_fight(met, true, texts.t("wild") % met.name())
 			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
 			_open_team()
+		elif screen == "bestiary" or screen == "entry":
+			save.note_owned()
+			for id in ["nocturcio", "ciguin", "cangrillo"]:
+				save.meet(id)
+			_open_team()
+			if screen == "entry":
+				screens.show_entry(save, LilloArgs.value("--entry", "chivasco", args), 7)
+			else:
+				screens.show_bestiary(save)
+		elif screen == "bag":
+			_open_team()
+			screens.show_bag(save)
+		elif screen == "box":
+			for id in LilloArgs.value("--box", "lucerna,nocturcio,chispin,liebarro,latacol,chispin,lagarroca", args).split(","):
+				save.box.append(_wild(id, 4))
+			_open_team()
+			screens.show_box(save, 0, ["box", 1] if LilloArgs.has("--pick", args) else [])
 		return true
 	if screen == "heroes":
 		screens.show_heroes()
@@ -220,6 +241,7 @@ func _first_lillomon() -> void:
 	screens.close()
 	save.party = [_wild(chosen, 5)]
 	team_button.visible = true
+	save.note_owned()
 	_keep()
 	await _say("charo", "charo", "charo_after_pick")
 	world.locked = true
@@ -259,6 +281,8 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 	pad.visible = false
 	battle_view.scene = SCENES.get(world.map, "campo")
 	team_button.visible = false
+	battle_view.known = save.seen.duplicate()
+	save.meet(foe.species)
 	var battle := LillomonBattle.new(save.party, foe, wild, 0, save.bag)
 	battle_view.start(battle, opening)
 	if not hurried:
@@ -268,6 +292,7 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 	team_button.visible = true
 	world.locked = false
 	var joined := battle.caught != null and save.keep(battle.caught)
+	save.note_owned()
 	_keep()
 	if not hurried:
 		transition.fade = 1.0
@@ -275,6 +300,10 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 		transition.lighten()
 	if battle.caught != null:
 		await _tell(texts.t("joined" if joined else "boxed") % battle.caught.name())
+	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
+		save.give({LillomonItems.CESTA: 1})
+		_keep()
+		await _tell(texts.t("found_basket") % foe.name())
 	return result[0]
 
 

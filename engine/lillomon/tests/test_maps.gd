@@ -70,6 +70,7 @@ func test_a_game_is_saved_and_read_back() -> void:
 	save.map = "humedal"
 	save.at = Vector2i(12, 9)
 	save.flags = {"rival": true}
+	save.note_owned()
 	save.store(path)
 	var back := LillomonSave.load_from(path)
 	assert_eq(back.to_dict(), save.to_dict())

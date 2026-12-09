@@ -300,13 +300,62 @@ def basket():
     return outlined(im, WOOD_INK)
 
 
+def sandwich():
+    """The bocata: a bread roll with its filling showing."""
+    im = Image.new("RGBA", (16, 14), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 3, 14, 11), 3, fill=(222, 170, 96, 255))
+    d.rectangle((2, 4, 13, 5), fill=(240, 204, 140, 255))
+    d.rectangle((1, 7, 14, 8), fill=(196, 72, 60, 255))
+    d.rectangle((1, 8, 14, 8), fill=(110, 170, 80, 255))
+    for x in (4, 8, 11):
+        d.point((x, 4), fill=(190, 136, 70, 255))
+    return outlined(im, WOOD_INK)
+
+
+def canteen():
+    """The cantimplora: a round flask with a cap and a strap."""
+    im = Image.new("RGBA", (14, 16), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((5, 1, 8, 3), fill=(90, 96, 110, 255))
+    d.ellipse((1, 3, 12, 14), fill=(86, 150, 196, 255))
+    d.ellipse((3, 5, 7, 9), fill=(150, 200, 232, 255))
+    d.line((2, 9, 11, 9), fill=(120, 84, 56, 255))
+    return outlined(im, WOOD_INK)
+
+
+def temper_icons():
+    """The three temperaments: a sun, a parasol and a moon."""
+    out = {}
+    sun = Image.new("RGBA", (14, 14), CLEAR)
+    d = ImageDraw.Draw(sun)
+    for a, b in (((6, 0), (7, 13)), ((0, 6), (13, 7)), ((2, 2), (11, 11)), ((2, 11), (11, 2))):
+        d.line((a, b), fill=(244, 176, 40, 255))
+    d.ellipse((3, 3, 10, 10), fill=(252, 214, 72, 255))
+    out["madrugador"] = sun
+    parasol = Image.new("RGBA", (14, 14), CLEAR)
+    d = ImageDraw.Draw(parasol)
+    d.pieslice((0, 1, 13, 14), 180, 360, fill=(226, 85, 58, 255))
+    d.pieslice((4, 1, 9, 14), 180, 360, fill=(250, 244, 230, 255))
+    d.line((6, 7, 6, 13), fill=(120, 84, 56, 255))
+    d.line((7, 7, 7, 13), fill=(120, 84, 56, 255))
+    out["siestero"] = parasol
+    moon = Image.new("RGBA", (14, 14), CLEAR)
+    d = ImageDraw.Draw(moon)
+    d.ellipse((1, 1, 12, 12), fill=(196, 204, 240, 255))
+    d.ellipse((5, 0, 14, 9), fill=CLEAR)
+    out["trasnochador"] = moon
+    return out
+
+
 def main():
     out = ROOT / "assets"
     ground().save(out / "tiles" / "ground.png")
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
-        "alert": alert(), "cesta": basket(),
+        "alert": alert(), "cesta": basket(), "bocata": sandwich(), "cantimplora": canteen(),
+        **temper_icons(),
     }
     for name, im in objects.items():
         im.save(out / "objects" / f"{name}.png")

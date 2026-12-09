@@ -5,19 +5,21 @@ extends RefCounted
 const MAX_LEVEL := 50
 const STAGES := 2
 ## What a stage adds to a stat, or takes from it.
-const STAGE := 0.25
+const STAGE := 0.4
 
 var species := ""
 var level := 1
 var hp := 0
 var aliento := 0
 var xp := 0
-var temperament := "noble"
+var temperament := "madrugador"
 ## What ails it ("" for nothing) and for how many more turns.
 var state := ""
 var state_turns := 0
 ## stat -> stages up or down, from -STAGES to STAGES; they last one fight.
 var stages := {}
+## Turns left in which it cannot be stunned.
+var stun_rest := 0
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
@@ -36,6 +38,11 @@ func name() -> String:
 
 func element() -> String:
 	return data().element
+
+
+## The highest technique rank it has unlocked.
+func rank() -> int:
+	return LillomonTechniques.rank(level)
 
 
 ## The techniques it uses: the last LillomonTechniques.KNOWN it learnt.
@@ -82,6 +89,7 @@ func settle() -> void:
 	stages.clear()
 	state = ""
 	state_turns = 0
+	stun_rest = 0
 
 
 func fainted() -> bool:
@@ -127,6 +135,7 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	m.hp = clampi(int(d.get("hp", m.max_hp())), 0, m.max_hp())
 	m.aliento = clampi(int(d.get("aliento", m.max_aliento())), 0, m.max_aliento())
 	m.xp = int(d.get("xp", 0))
-	var temper := str(d.get("temperament", "noble"))
-	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "noble"
+	var temper := str(d.get("temperament", ""))
+	temper = LillomonElements.OLD_TEMPERAMENTS.get(temper, temper)
+	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "madrugador"
 	return m

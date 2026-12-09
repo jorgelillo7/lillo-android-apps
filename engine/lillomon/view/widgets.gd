@@ -76,6 +76,112 @@ static func chip(words: String, colour: Color) -> Label:
 	return label
 
 
+## One square of the box or the party: the creature in it with its level, or an empty hollow.
+## `picked` marks the one the player is holding.
+static func slot(m: LillomonMonster, side: float, picked: bool, texts: LillomonTexts) -> Button:
+	var cell := Button.new()
+	cell.custom_minimum_size = Vector2(side, side)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := paper(2, 10)
+		style.border_width_bottom = style.border_width_top
+		if m == null:
+			style.bg_color = Color(LillomonPalette.INK, 0.06)
+			style.border_color = Color(LillomonPalette.INK, 0.2)
+		elif picked:
+			style.border_color = LillomonPalette.ACCENT
+			style.bg_color = Color.WHITE
+		else:
+			style.border_color = LillomonPalette.ELEMENT[m.element()]
+		cell.add_theme_stylebox_override(state, style)
+	if m == null:
+		return cell
+	var picture := creature(m.species, side - 18.0)
+	picture.position = Vector2(9, 2)
+	picture.modulate.a = 0.4 if m.fainted() else 1.0
+	cell.add_child(picture)
+	var level := text(texts.t("level") % m.level, 16, LillomonPalette.INK, true)
+	level.position = Vector2(6, side - 24.0)
+	level.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(level)
+	return cell
+
+
+## A small triangle, pointing up or down, in `colour`: an edge or a handicap at a glance.
+static func arrow(up: bool, colour: Color, side := 18.0) -> Control:
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(side, side)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for layer in [[LillomonPalette.INK, 0.0], [colour, 3.0]]:
+		var shape := Polygon2D.new()
+		var inset: float = layer[1]
+		var tip := inset * 1.6 if up else side - inset * 1.6
+		var base := side - inset if up else inset
+		shape.polygon = PackedVector2Array([Vector2(side / 2.0, tip), Vector2(side - inset, base), Vector2(inset, base)])
+		shape.color = layer[0]
+		box.add_child(shape)
+	return box
+
+
+## A temperament as its picture and name on a rounded label.
+static func temper_chip(temperament: String, texts: LillomonTexts) -> Control:
+	var back := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = LillomonPalette.MUTED
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 6
+	style.content_margin_right = 9
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	back.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	back.add_child(row)
+	row.add_child(object(temperament, 20))
+	row.add_child(text(texts.t("temper_" + temperament), 20, Color.WHITE))
+	return back
+
+
+## A picture from assets/objects at `side` pixels.
+static func object(name: String, side: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = load("res://assets/objects/%s.png" % name)
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## An item of the bag as a row to tap: its picture, name, how many and what it does.
+static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
+	var row := Button.new()
+	row.custom_minimum_size = Vector2(0, 96)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		row.add_theme_stylebox_override(state, paper(8, 12))
+	var inside := HBoxContainer.new()
+	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inside.offset_left = 12
+	inside.offset_right = -14
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.add_theme_constant_override("separation", 12)
+	row.add_child(inside)
+	inside.add_child(object(item, 64))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_theme_constant_override("separation", 0)
+	inside.add_child(words)
+	words.add_child(text(texts.t("item_" + item), 26, LillomonPalette.INK, true))
+	var about := text(texts.t("item_about_" + item), 18, LillomonPalette.MUTED)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(about)
+	inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
+	return row
+
+
 ## A creature of the party as a row to tap: picture, name, level, element and health. `first`
 ## marks the one that is out or leads.
 static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> Button:

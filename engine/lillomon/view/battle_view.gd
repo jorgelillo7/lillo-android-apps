@@ -21,6 +21,10 @@ var _message: Label
 var _menu: VBoxContainer
 var _overlay: Control
 var _busy := false
+## The highest rank the player wants to use this turn.
+var _rank_cap := 2
+## Species the player had met before this fight: their element is told on the buttons.
+var known := {}
 
 
 func _ready() -> void:
@@ -32,6 +36,7 @@ func _ready() -> void:
 func start(fight: LillomonBattle, opening: String) -> void:
 	battle = fight
 	_busy = false
+	_rank_cap = 2
 	for child in get_children():
 		child.queue_free()
 	visible = true
@@ -146,7 +151,10 @@ func _show_chips(who: String) -> void:
 	for child in chips.get_children():
 		child.queue_free()
 	chips.add_child(LillomonWidgets.element_chip(m.element(), texts))
-	chips.add_child(LillomonWidgets.chip(texts.t("temper_" + m.temperament), LillomonPalette.MUTED))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts))
+	var edge := LillomonElements.temper(m.temperament, _monster("foe" if who == "mine" else "mine").temperament)
+	if edge != 1.0:
+		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
 	if m.state != "":
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state), LillomonPalette.STATE[m.state]))
 
@@ -196,14 +204,42 @@ func _fill_menu() -> void:
 	for child in _menu.get_children():
 		child.queue_free()
 	var mine := battle.mine
+	var ranks := HBoxContainer.new()
+	ranks.alignment = BoxContainer.ALIGNMENT_CENTER
+	ranks.add_theme_constant_override("separation", 8)
+	if mine.rank() > 0:
+		if not _wide():
+			_menu.add_child(ranks)
+		ranks.add_child(LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true))
+		for r in mine.rank() + 1:
+			var pick := LilloTheme.button("+".repeat(r) if r > 0 else "·", func() -> void:
+				_rank_cap = r
+				_fill_menu(), 30, 48)
+			pick.custom_minimum_size.x = 84
+			pick.modulate.a = 1.0 if r == mini(_rank_cap, mine.rank()) else 0.55
+			ranks.add_child(pick)
 	var grid := GridContainer.new()
 	grid.columns = 4 if _wide() else 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	_menu.add_child(grid)
 	for t in mine.techniques():
-		var label := "%s · %d" % [LillomonTechniques.label(t, mine.level, texts.language), LillomonTechniques.cost(t, mine.level)]
-		var b := LilloTheme.button(label, func() -> void: _choose(t), 28, 56 if _wide() else 76)
+		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
+		var shown := r if r >= 0 else 0
+		var label := "%s · %d" % [LillomonTechniques.label(t, shown, texts.language), LillomonTechniques.cost(t, shown)]
+		var b := LilloTheme.button(label, func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 56 if _wide() else 76)
+		if LillomonTechniques.hits(t):
+			var hint: Control
+			var effect := LillomonElements.multiplier(LillomonTechniques.element(t), battle.foe.element())
+			if not known.has(battle.foe.species):
+				hint = LillomonWidgets.text("?", 22, Color.WHITE, true)
+			elif effect != 1.0:
+				hint = LillomonWidgets.arrow(effect > 1.0, LillomonPalette.HP if effect > 1.0 else LillomonPalette.HP_LOW, 24)
+			if hint != null:
+				hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+				hint.position.x -= 34
+				hint.position.y -= 14
+				b.add_child(hint)
 		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
 		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
 		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
@@ -214,6 +250,8 @@ func _fill_menu() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
+	if ranks.get_child_count() > 0 and _wide():
+		row.add_child(ranks)
 	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
 		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],
 		[texts.t("bag"), _open_bag, not _carried().is_empty()],
@@ -299,11 +337,12 @@ func _open_bag() -> void:
 		return
 	var rows := _open_list(texts.t("bag"), false)
 	for item in _carried():
-		var usable: bool = battle.wild if item == LillomonItems.CESTA else true
-		var b := LilloTheme.button("%s  ×%d" % [texts.t("item_" + item), battle.bag[item]], func() -> void:
+		var b := LillomonWidgets.item_row(item, battle.bag[item], texts)
+		b.pressed.connect(func() -> void:
 			_close_overlay()
-			_choose(LillomonBattle.ITEM + item), 28, 70)
-		b.disabled = not usable
+			_choose(LillomonBattle.ITEM + item))
+		b.disabled = item == LillomonItems.CESTA and not battle.wild
+		b.modulate.a = 0.5 if b.disabled else 1.0
 		rows.add_child(b)
 
 
@@ -473,11 +512,11 @@ func _on_technique(e: Dictionary) -> void:
 	var other := "foe" if e.who == "mine" else "mine"
 	var family: Dictionary = LillomonTechniques.FAMILIES[e.technique]
 	var element := LillomonTechniques.element(e.technique)
-	_message.text = texts.t("used") % [actor.name(), LillomonTechniques.label(e.technique, actor.level, texts.language)]
+	_message.text = texts.t("used") % [actor.name(), LillomonTechniques.label(e.technique, e.rank, texts.language)]
 	if e.who == "mine":
 		_show_aliento()
 	LillomonSound.play(element)
-	if LillomonTechniques.power(e.technique, actor.level) == 0:
+	if not LillomonTechniques.hits(e.technique):
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
 		await get_tree().create_timer(pause).timeout
 		return
@@ -495,7 +534,7 @@ func _on_technique(e: Dictionary) -> void:
 	if e.effect > 1.0 or e.crit:
 		LillomonEffects.shake(self)
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
-		LillomonPalette.ACCENT if e.effect > 1.0 or e.crit else Color.WHITE)
+		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if e.effect > 1.0 else Color.WHITE))
 	_drain(other, e.left)
 	await get_tree().create_timer(pause).timeout
 	if e.crit:
@@ -526,29 +565,36 @@ func _fall(who: String) -> void:
 	await _say(texts.t("fainted") % _sides[who].name.text)
 
 
-## Experience for a win, shown filling its bar, with any level gained and any evolution.
+## Experience for a win: the creature that is out fills its bar and may grow or evolve on
+## screen; the rest of the party is told in a line each.
 func _reward() -> void:
-	var mine := battle.mine
-	var amount := 0
-	for beaten in battle.foes:
-		amount += LillomonBattle.reward(beaten)
-	var was := mine.name()
-	var grown := mine.gain(amount)
 	LillomonSound.play("victory")
-	create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else mine.xp, 0.45)
-	await _say(texts.t("won") % [was, amount])
-	if grown.levels > 0:
-		LillomonSound.play("levelup")
-		LillomonEffects.burst(self, "neutral", _centre("mine"), 30)
-		_sides["mine"].level.text = texts.t("level") % mine.level
-		_xp.max_value = mine.xp_to_next()
-		_xp.value = 0
-		create_tween().tween_property(_xp, "value", mine.xp, 0.4)
-		_sides["mine"].bar.max_value = mine.max_hp()
-		_sides["mine"].bar.value = mine.hp
-		await _say(texts.t("level_up") % [was, mine.level])
-	if grown.evolved_to != "":
-		await _evolve()
+	for share in battle.rewards():
+		var m: LillomonMonster = share[0]
+		var was := m.name()
+		var grown := m.gain(share[1])
+		if m != battle.mine:
+			var line: String = texts.t("gains") % [was, share[1]]
+			if grown.levels > 0:
+				line += " " + texts.t("level_up") % [was, m.level]
+			await _say(line)
+			if grown.evolved_to != "":
+				await _say(texts.t("evolved") % m.name())
+			continue
+		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
+		await _say(texts.t("won") % [was, share[1]])
+		if grown.levels > 0:
+			LillomonSound.play("levelup")
+			LillomonEffects.burst(self, "neutral", _centre("mine"), 30)
+			_sides["mine"].level.text = texts.t("level") % m.level
+			_xp.max_value = m.xp_to_next()
+			_xp.value = 0
+			create_tween().tween_property(_xp, "value", m.xp, 0.4)
+			_sides["mine"].bar.max_value = m.max_hp()
+			_sides["mine"].bar.value = m.hp
+			await _say(texts.t("level_up") % [was, m.level])
+		if grown.evolved_to != "":
+			await _evolve()
 
 
 ## The creature flickers into what it becomes.
