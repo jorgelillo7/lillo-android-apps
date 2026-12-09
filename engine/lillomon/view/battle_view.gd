@@ -38,6 +38,9 @@ var _tapped := false
 ## The mark that says a tap sends the line on.
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
+var _built_wide := false
+## The phone was turned in the middle of a turn: lay out again when it ends.
+var _stale := false
 var known := {}
 ## The saved game's flags: the tips already given are marked here.
 var told := {}
@@ -46,12 +49,40 @@ var told := {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
+	get_viewport().size_changed.connect(_turned)
+
+
+## A turned phone: the fight is laid out again for the new shape, once the turn in play is over.
+func _turned() -> void:
+	if not visible or battle == null or _wide() == _built_wide:
+		return
+	if _busy or battle.over():
+		_stale = true
+		return
+	_stale = false
+	var words := _message.text if is_instance_valid(_message) else ""
+	_build(words)
+	_ground()
+	if battle.yielded != null:
+		_message.text = texts.t("offer_ask")
+	elif battle.must_switch:
+		_open_team(true)
 
 
 ## Starts `fight`; `opening` is said first. Await `finished`.
 func start(fight: LillomonBattle, opening: String) -> void:
 	battle = fight
 	_busy = false
+	_stale = false
+	_build(opening)
+	_enter()
+	_tip_after(opening)
+
+
+## Lays the fight out for the screen as it is now, with `words` in its box.
+func _build(words: String) -> void:
+	_built_wide = _wide()
+	_overlay = null
 	for child in get_children():
 		child.queue_free()
 	visible = true
@@ -77,7 +108,7 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	column.add_child(panel)
 	var line := HBoxContainer.new()
 	panel.add_child(line)
-	_message = LillomonWidgets.text(opening, 30)
+	_message = LillomonWidgets.text(words, 30)
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
@@ -91,8 +122,6 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	_refresh("mine")
 	_refresh("foe")
 	_fill_menu()
-	_enter()
-	_tip_after(opening)
 
 
 ## Follows a fight's opening line with the tip its first turn calls for, unless the player has moved on.
@@ -240,10 +269,15 @@ func _colour_bar(bar: ProgressBar) -> void:
 
 
 ## The two creatures come in from the sides.
-func _enter() -> void:
+## Puts the backdrop's ground under the creatures' feet, once they are laid out.
+func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+
+
+func _enter() -> void:
+	await _ground()
 	for who in _sides:
 		_slide_in(who)
 
@@ -518,6 +552,9 @@ func _choose(choice: String, forced := false) -> void:
 		await _say(texts.t("no_use"))
 	for e in events:
 		await call("_on_" + e.type, e)
+	if _stale and not battle.over():
+		_busy = false
+		_turned()
 	if battle.over():
 		await _finish()
 	elif battle.yielded != null:

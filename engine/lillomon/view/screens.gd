@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 var _sheet: Control
+## Where the phone's back button goes from a screen opened inside another; none closes them all.
+var _up := Callable()
 
 
 func _open(colour: Color) -> VBoxContainer:
@@ -103,6 +105,11 @@ func _reach(node: Control, so_far: Rect2) -> Rect2:
 
 ## The phone's back button on a screen opened from the world: whichever it is, it closes.
 func back() -> void:
+	if _up.is_valid():
+		var up := _up
+		_up = Callable()
+		up.call()
+		return
 	team_closed.emit()
 	shop_closed.emit()
 	demo_closed.emit()
@@ -127,7 +134,8 @@ func show_title() -> void:
 	art.focus = COVER_FOCUS
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(art)
-	move_child(art, 1)
+	# Under the holder; a screen being closed may still hold the first places this frame.
+	move_child(art, _holder.get_index())
 	var centre: CenterContainer = column.get_parent()
 	centre.remove_child(column)
 	centre.queue_free()
@@ -220,7 +228,7 @@ func show_slots(games: Array) -> void:
 ## Asks before the game in `slot` is thrown away.
 func _confirm_erase(slot: int) -> void:
 	var column := _open(LillomonPalette.PAPER)
-	var ask := LillomonWidgets.text(texts.t("erase_sure"), 34, LillomonPalette.INK, true)
+	var ask := LillomonWidgets.text(texts.t("erase_sure") % (slot + 1), 34, LillomonPalette.INK, true)
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(ask)
@@ -334,6 +342,7 @@ func show_starters() -> void:
 
 ## The party, to choose who goes first, and what is in the bag.
 func show_team(save: LillomonSave) -> void:
+	_up = Callable()
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("team"), 46, LillomonPalette.ACCENT, true)
@@ -378,6 +387,7 @@ func show_team(save: LillomonSave) -> void:
 
 ## The pass with a place for each stamp, the ones won pressed on it.
 func show_pass(save: LillomonSave, places := 9) -> void:
+	_up = func() -> void: show_team(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("pass_title"), 40, LillomonPalette.ACCENT, true)
@@ -425,6 +435,7 @@ func goal_line(save: LillomonSave) -> String:
 ## One creature of the party in full: its figures, temperament, techniques and how far its
 ## next level is.
 func show_summary(save: LillomonSave, index: int) -> void:
+	_up = func() -> void: show_team(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
@@ -516,6 +527,7 @@ func show_summary(save: LillomonSave, index: int) -> void:
 
 ## Every technique the creature has learnt, to tick the ones it uses: up to LillomonTechniques.KNOWN.
 func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void:
+	_up = func() -> void: show_summary(save, index)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
@@ -639,6 +651,7 @@ func show_demo_end(save: LillomonSave, version: String) -> void:
 ## The bag: every item carried, with what it does. A tap on one that helps a creature asks
 ## which. `note` is said under the title.
 func show_bag(save: LillomonSave, note := "") -> void:
+	_up = func() -> void: show_team(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("bag"), 44, LillomonPalette.ACCENT, true)
@@ -665,6 +678,7 @@ func show_bag(save: LillomonSave, note := "") -> void:
 
 ## A shop's counter: what it sells, each at its price, and the coins left.
 func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
+	_up = Callable()
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("shop_title"), 44, LillomonPalette.ACCENT, true)
@@ -693,6 +707,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 			else:
 				show_shop(save, stock, texts.t("too_dear")))
 		row.custom_minimum_size.x = 500
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		shelf.add_child(row)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
 
@@ -722,6 +737,7 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 ## creature up, and a second tap puts it in that slot or swaps it with whoever is there.
 ## `picked` is [] or ["team"/"box", index]; `note` is said in place of the hint.
 func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> void:
+	_up = func() -> void: show_team(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
@@ -840,6 +856,7 @@ func _move(save: LillomonSave, from: Array, to: Array) -> String:
 
 ## The bestiary: every species in order, a shape for those only met, a blank for the rest.
 func show_bestiary(save: LillomonSave) -> void:
+	_up = func() -> void: show_team(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
@@ -904,6 +921,7 @@ func show_bestiary(save: LillomonSave) -> void:
 ## One page of the bestiary: the whole of it for a species the player has had, its shape and
 ## element for one only met.
 func show_entry(save: LillomonSave, id: String, number: int) -> void:
+	_up = func() -> void: show_bestiary(save)
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var view := get_viewport().get_visible_rect().size

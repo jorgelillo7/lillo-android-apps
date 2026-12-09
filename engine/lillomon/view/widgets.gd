@@ -281,7 +281,11 @@ static func item_row(item: String, count: int, texts: LillomonTexts, tail := "")
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(about, 400.0)
 	words.add_child(about)
-	inside.add_child(text(tail if tail != "" else "×%d" % count, 30 if tail == "" else 24, LillomonPalette.ACCENT, true))
+	if tail == "":
+		inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
+	else:
+		words.add_child(text(tail, 22, LillomonPalette.ACCENT, true))
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 84.0 + about.custom_minimum_size.y)
 	return row
 
 

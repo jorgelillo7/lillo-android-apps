@@ -42,6 +42,10 @@ const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vecto
 var _spoken := {}
 var texts := LillomonTexts.for_language(OS.get_locale_language())
 var save := LillomonSave.new()
+## The title is what is on screen: back leaves the game only from there.
+var at_title := false
+## Counts the games begun and the returns to the title, so a start left half-way does not go on.
+var _starting := 0
 var world := LillomonWorld.new()
 var layer := CanvasLayer.new()
 var ui := Control.new()
@@ -86,7 +90,7 @@ func _ready() -> void:
 	place = LillomonWidgets.text("", 30, Color.WHITE, true)
 	place.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	place.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	place.position.y = 70
+	place.position.y = 128
 	place.add_theme_constant_override("outline_size", 10)
 	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	place.modulate.a = 0.0
@@ -289,6 +293,8 @@ func _set_speed() -> void:
 
 func _show_title() -> void:
 	in_world = false
+	at_title = true
+	_starting += 1
 	pad.visible = false
 	team_button.visible = false
 	goal.visible = false
@@ -297,6 +303,7 @@ func _show_title() -> void:
 
 
 func _show_slots() -> void:
+	at_title = false
 	var games := []
 	for slot in LillomonSave.SLOTS:
 		games.append(LillomonSave.load_from(LilloSettings.PATH, slot))
@@ -315,13 +322,22 @@ func _open_slot(slot: int) -> void:
 
 
 func _new_game(slot := 0) -> void:
+	at_title = false
+	_starting += 1
+	var mine := _starting
 	save = LillomonSave.new()
 	save.slot = slot
 	_set_speed()
 	screens.show_heroes()
-	save.hero = await screens.hero_chosen
+	var hero: String = await screens.hero_chosen
+	if mine != _starting:
+		return
+	save.hero = hero
 	screens.show_difficulty()
-	save.difficulty = await screens.difficulty_chosen
+	var difficulty: String = await screens.difficulty_chosen
+	if mine != _starting:
+		return
+	save.difficulty = difficulty
 	screens.close()
 	_enter_world()
 	await _say("carta", "", "intro")
@@ -829,5 +845,7 @@ func _notification(what: int) -> void:
 			_show_title()
 		elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
 			screens.back()
-		elif not in_world:
+		elif not in_world and at_title:
 			get_tree().quit()
+		elif not in_world:
+			_show_title()

@@ -1,6 +1,7 @@
-Beta 0.9.8
+Beta 0.9.9
 - Tres partidas guardadas, cada una con su dificultad, que se elige al empezar
 - Logo nuevo
 - Una sola letra de píxel en todo el juego, y botones y marcos cuadrados
 - El combate explica el aliento, el descanso y las flechas la primera vez que salen
 - Una descarga más ligera
+- La música suena entera, y girar el móvil en un combate ya no esconde los botones

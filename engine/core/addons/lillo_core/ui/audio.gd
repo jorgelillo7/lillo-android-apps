@@ -119,6 +119,6 @@ static func looping(stream: AudioStreamWAV) -> AudioStreamWAV:
 	var copy: AudioStreamWAV = stream.duplicate()
 	copy.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	copy.loop_begin = 0
-	var bytes_per_frame := (2 if copy.format == AudioStreamWAV.FORMAT_16_BITS else 1) * (2 if copy.stereo else 1)
-	copy.loop_end = copy.data.size() / bytes_per_frame if copy.format != AudioStreamWAV.FORMAT_QOA else copy.data.size()
+	# Counted in samples: a compressed stream's bytes say nothing about its length.
+	copy.loop_end = roundi(copy.get_length() * copy.mix_rate)
 	return copy

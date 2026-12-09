@@ -422,6 +422,8 @@ func test_the_phone_s_back_button_closes_the_team_screen() -> void:
 	assert_true(game.screens.visible)
 	game.screens.show_summary(game.save, 0)
 	game.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(game.screens.visible, "back from a creature's page is the team")
+	game.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
 	assert_true(game.in_world, "and the game stays in the world")
 
@@ -451,3 +453,53 @@ func test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight() -> v
 	assert_true(grown_mid_fight, "level 15 and the new form with the second foe still standing")
 	assert_eq(battle.paid, [foes[0]])
 	assert_eq(game.battle_view._sides["mine"].name.text, mine.name(), "and the fight box says so")
+
+
+func test_a_tune_loops_at_its_end_and_not_before() -> void:
+	var tune: AudioStreamWAV = load("res://assets/sounds/music_campo.wav")
+	var looped := LilloAudio.looping(tune)
+	assert_eq(looped.loop_mode, AudioStreamWAV.LOOP_FORWARD)
+	assert_almost_eq(float(looped.loop_end) / tune.mix_rate, tune.get_length(), 0.01, "the loop is the whole tune")
+	assert_gt(tune.get_length(), 60.0, "and a tune lasts over a minute")
+
+
+func test_a_fight_is_laid_out_again_when_the_phone_turns() -> void:
+	game.save.keep(LillomonMonster.new("cangrillo", 12))
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var was: bool = game.battle_view._built_wide
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(size.y, size.x) if size.x != size.y else Vector2i(size.x * 2, size.y)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_ne(game.battle_view._built_wide, was, "the fight is built for the new shape")
+	assert_eq(game.battle_view._menu.get_child_count() > 0, true, "with its buttons")
+	window.size = size
+	await get_tree().process_frame
+	game.battle_view.visible = false
+
+
+func test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started() -> void:
+	game._new_game(1)
+	await get_tree().process_frame
+	assert_false(game.at_title)
+	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(game.at_title, "back from the hero choice is the title, not the way out")
+	var cover: Control
+	for child in game.screens.get_children():
+		if child is LillomonCover and not child.is_queued_for_deletion():
+			cover = child
+	assert_eq(cover.get_index(), game.screens._holder.get_index() - 1, "with its picture over the backdrop")
+	game.screens.hero_chosen.emit("chico")
+	await get_tree().process_frame
+	assert_true(game.at_title, "and the start that was left does not go on")
+
+
+func test_a_creature_that_joins_has_half_its_health_at_least() -> void:
+	var caught := LillomonMonster.new("ciguin", 6)
+	caught.hp = 0
+	game.save.keep(caught)
+	assert_eq(caught.hp, caught.max_hp() / 2)

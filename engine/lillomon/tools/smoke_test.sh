@@ -22,6 +22,11 @@ at 0.50 0.933         # Play
 shot games
 at 0.40 0.437 2       # the first game, empty
 shot hero
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # back from a new game is the title, not the way out
+engine_game_on_top "back from the hero choice"
+shot title_after_back
+at 0.50 0.933         # Play
+at 0.40 0.437 2       # the first game, still empty
 at 0.31 0.622 2       # Girl
 shot difficulty
 at 0.50 0.478 5       # Normal
@@ -40,6 +45,10 @@ at 0.236 0.485 2      # the first lillomon
 at 0.50 0.645 3       # "You are coming with me!"
 for _ in 1 2 3 4 5; do a_button; done
 shot fight
+"$ADB" shell settings put system user_rotation 1; sleep 3
+shot fight_sideways
+"$ADB" shell settings put system user_rotation 0; sleep 3
+shot fight_upright_again
 # The first technique, then whatever the fight or the people say next, until it is over.
 for _ in $(seq 1 22); do at 0.256 0.860 1.2; a_button 1.2; done
 shot after_fight
