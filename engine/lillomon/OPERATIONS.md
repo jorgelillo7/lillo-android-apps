@@ -58,3 +58,11 @@ about twenty-five wild fights. Run it after changing a team, a reward or a price
 `game/save.gd` writes version 5. Older saves load: a missing difficulty is normal, an item's
 former name is mapped (`LillomonItems.FORMER`), and a creature with no chosen techniques uses its
 usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
+
+## Slim engine
+
+`engine-profile.py` leaves out of Godot what the game does not use (Summandos' set): the arm64
+APK is 21 MB instead of 30. `scripts/engine-template.sh engine/lillomon` builds the template
+(`export/template-release.apk`, git-ignored) when the profile or Godot's version changes, and
+`scripts/engine-export.sh` uses it by itself. Run the smoke test after any rebuild: what the
+profile removes only fails on the phone.

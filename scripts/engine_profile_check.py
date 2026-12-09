@@ -33,6 +33,8 @@ REMOVES = {
     "module_camera_enabled": r"\bCameraFeed\b|CameraServer",
     "module_lightmapper_rd_enabled": r"\bLightmapGI\b",
     "module_raycast_enabled": r"OccluderInstance3D",
+    # Calls Godot keeps only for old projects; add each one that a slim build is found to lack.
+    "deprecated": r"\bImage\.create\(",
 }
 OFF = {"yes": True, "no": False}
 
@@ -45,7 +47,8 @@ def removed(profile: Path) -> list:
         if not m or m.group(1) not in REMOVES:
             continue
         name, value = m.groups()
-        if name.startswith("disable_") and value == "yes" or name.startswith("module_") and value == "no":
+        if name.startswith("disable_") and value == "yes" or name.startswith("module_") and value == "no" \
+                or name == "deprecated" and value == "no":
             out.append(name)
     return out
 

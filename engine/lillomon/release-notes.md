@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 17 | 0.9.8 | 2026-12-09 | A slim engine (`engine-profile.py`, Summandos' set): the arm64 APK goes from 30.3 MB to 21 MB. Nothing changes in the game. |
 | 16 | 0.9.7 | 2026-12-09 | Three games side by side: the title opens a list of them, each with its lead creature, stamps and difficulty, and one is erased from its own row. The difficulty is chosen when a game starts and no longer changes. The game's name is redrawn as block capitals on a slab. |
 | 15 | 0.9.6 | 2026-12-09 | One pixel typeface for every word (Jersey 15) in place of the two rounded ones, and square buttons and panels to match the menu sheet. The sideways fight is fitted to it. |
 | 14 | 0.9.5 | 2026-12-09 | Menus are a paper sheet with an ink edge on a pixel cloth, with no cut lines and fitted to a sideways screen. A fight explains breath, resting, the arrow and strengths in one line the first time each shows; a technique's cost carries the mark of breath. The five tunes last 63 to 87 s instead of 12 to 22 s. The title picture is packed smaller. |

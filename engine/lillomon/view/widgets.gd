@@ -180,7 +180,7 @@ const BREATH := [
 
 ## The mark of breath, a gust in pixels, each `pixel` wide: beside the breath bar and on every cost.
 static func breath_mark(colour: Color, pixel: int) -> TextureRect:
-	var image := Image.create(BREATH[0].length(), BREATH.size(), false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(BREATH[0].length(), BREATH.size(), false, Image.FORMAT_RGBA8)
 	for y in BREATH.size():
 		for x in BREATH[y].length():
 			if BREATH[y][x] == "#":
