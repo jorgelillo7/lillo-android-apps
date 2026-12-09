@@ -521,3 +521,29 @@ func _assert_buttons_fit(when: String) -> void:
 			assert_false(rect.grow(-1.0).intersects(other), "%s: %s lies on another button" % [when, button.text])
 		seen.append(rect)
 	assert_gt(seen.size(), 3, "%s: the fight has its buttons" % when)
+
+
+func test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_many() -> void:
+	var mine := LillomonMonster.new("cangrillo", 6)
+	mine.xp = mine.xp_to_next() - 1
+	game.save.party = [mine]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], false, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var said: Array[String] = []
+	var listen := func() -> void:
+		while mine.level < 7 or game.battle_view._busy:
+			var words: String = game.battle_view._message.text
+			if said.is_empty() or said[-1] != words:
+				said.append(words)
+			await get_tree().process_frame
+	game.battle_view._busy = true
+	listen.call()
+	await game.battle_view._pay([[mine, 5]], "gains")
+	game.battle_view._busy = false
+	await get_tree().process_frame
+	assert_eq(mine.level, 7)
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns") % ["Cangrillo", "Chatarrazo"]), "the new technique is named: %s" % [said])
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_more") % ["Cangrillo", 3]), "and where to choose")
+	game.battle_view.visible = false

@@ -1,4 +1,4 @@
-Beta 0.9.11
+Beta 0.9.12
 - Three saved games, each with its own difficulty, chosen at the start
 - A new logo
 - One pixel typeface for the whole game, and square buttons and panels

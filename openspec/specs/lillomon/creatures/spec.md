@@ -25,12 +25,15 @@ Every element SHALL have two technique families with different jobs. A creature 
 techniques than the three it uses; its trainer picks them from its page at any time (one to three it has learnt, one of them a
 hit), the choice is saved and survives growing. Untouched, it uses its newest hit of its own
 element, its newest other hit and the newest of the rest. Every technique explains itself in both
-languages.
+languages. A technique learnt in a fight is announced, and once the creature knows more than it
+uses the game says where to choose.
 
 #### Scenario: picking three
 - **WHEN** four techniques are picked, or none that hits, or one not learnt **THEN** the choice is refused and nothing changes
 - **WHEN** nothing was picked **THEN** the creature uses three, two of them hits, one of its own element when it has learnt one
+- **WHEN** a creature learns its fourth technique in a fight **THEN** the technique is named and its page is pointed to
 - *Verifies:* `test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three`,
+  `test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_many`,
   `test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages`,
   `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`
 

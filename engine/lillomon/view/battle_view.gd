@@ -826,6 +826,7 @@ func _pay(shares: Array, line_key: String) -> void:
 	for share in shares:
 		var m: LillomonMonster = share[0]
 		var was := m.name()
+		var knew := m.learnt()
 		var grown := m.gain(share[1])
 		if m != battle.mine:
 			if line_key == "gains" and grown.levels == 0:
@@ -836,6 +837,7 @@ func _pay(shares: Array, line_key: String) -> void:
 			await _say(line)
 			if grown.evolved_to != "":
 				await _say(texts.t("evolved") % m.name())
+			await _tell_learnt(m, knew)
 			continue
 		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
 		await _say(texts.t(line_key) % [was, share[1]])
@@ -851,6 +853,18 @@ func _pay(shares: Array, line_key: String) -> void:
 			await _say(texts.t("level_up") % [was, m.level])
 		if grown.evolved_to != "":
 			await _evolve()
+		await _tell_learnt(m, knew)
+
+
+## Says each technique `m` has learnt since it knew `knew`, and where to choose once it knows too many.
+func _tell_learnt(m: LillomonMonster, knew: Array) -> void:
+	var told := false
+	for t: String in m.learnt():
+		if not knew.has(t):
+			await _say(texts.t("learns") % [m.name(), LillomonTechniques.FAMILIES[t][texts.language]])
+			told = true
+	if told and m.learnt().size() > LillomonTechniques.KNOWN:
+		await _say(texts.t("learns_more") % [m.name(), LillomonTechniques.KNOWN])
 
 
 ## The creature flickers into what it becomes.
