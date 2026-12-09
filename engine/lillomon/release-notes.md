@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 19 | 0.9.10 | 2026-12-09 | A tile-red logo in place of the yellow one. Plainer words for each difficulty and for the shepherd, a hint on the technique picker, a line after erasing a game, readable disabled buttons, an outlined "Strength" label, and every tune at the same loudness. |
 | 18 | 0.9.9 | 2026-12-09 | Fixes from a test pass: tunes loop at their end (they restarted at 40%), a fight is laid out again when the phone turns, back goes one screen up and leaves the game only from the title, the title keeps its picture after coming back, shop rows hold their price line, a creature that joins has half its health, the erase question names the game. |
 | 17 | 0.9.8 | 2026-12-09 | A slim engine (`engine-profile.py`, Summandos' set): the arm64 APK goes from 30.3 MB to 21 MB. Nothing changes in the game. |
 | 16 | 0.9.7 | 2026-12-09 | Three games side by side: the title opens a list of them, each with its lead creature, stamps and difficulty, and one is erased from its own row. The difficulty is chosen when a game starts and no longer changes. The game's name is redrawn as block capitals on a slab. |

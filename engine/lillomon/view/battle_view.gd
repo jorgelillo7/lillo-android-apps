@@ -56,7 +56,9 @@ func _ready() -> void:
 func _turned() -> void:
 	if not visible or battle == null or _wide() == _built_wide:
 		return
-	if _busy or battle.over():
+	if battle.over():
+		return
+	if _busy:
 		_stale = true
 		return
 	_stale = false
@@ -325,7 +327,10 @@ func _fill_menu() -> void:
 	if mine.rank() > 0:
 		if not _wide():
 			_menu.add_child(ranks)
-		ranks.add_child(LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true))
+		var rank_name := LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true)
+		rank_name.add_theme_constant_override("outline_size", 8)
+		rank_name.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+		ranks.add_child(rank_name)
 		for r in mine.rank() + 1:
 			var pick := LillomonWidgets.button("+".repeat(r) if r > 0 else "·", func() -> void:
 				_rank_cap = r

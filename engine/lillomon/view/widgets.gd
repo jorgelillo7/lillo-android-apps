@@ -29,6 +29,10 @@ static func square_buttons(theme: Theme) -> void:
 		var style := theme.get_stylebox(state, "Button") as StyleBoxFlat
 		style.set_corner_radius_all(CORNER)
 		style.shadow_size = 0
+	var off := theme.get_stylebox("disabled", "Button") as StyleBoxFlat
+	off.bg_color = LillomonPalette.MUTED
+	off.border_color = LillomonPalette.MUTED.darkened(0.3)
+	theme.set_color("font_disabled_color", "Button", LillomonPalette.PAPER)
 	theme.set_constant("outline_size", "Button", 8)
 
 

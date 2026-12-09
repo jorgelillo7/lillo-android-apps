@@ -117,7 +117,7 @@ def tune(form: list, bpm: int, bars: int, chords: list, melody: list, beat: list
 TUNE_RATE = 16000
 
 
-def write_tune(path, samples: list, peak=0.85) -> None:
+def write_tune(path, samples: list, peak=0.85, loudness=0.09) -> None:
     """Writes a tune at TUNE_RATE, each sample the mean of those it replaces: a minute of music
     stays small, and these square and triangle voices lose little a phone's speaker would play."""
     step = RATE / TUNE_RATE
@@ -125,7 +125,9 @@ def write_tune(path, samples: list, peak=0.85) -> None:
     for i in range(int(len(samples) / step)):
         chunk = samples[int(i * step):max(int(i * step) + 1, int((i + 1) * step))]
         slow.append(sum(chunk) / len(chunk))
-    scale = peak / max(1e-9, max(abs(v) for v in slow))
+    # Every tune at the same loudness, so one does not jump out after another.
+    rms = (sum(v * v for v in slow) / len(slow)) ** 0.5
+    scale = min(peak / max(1e-9, max(abs(v) for v in slow)), loudness / max(1e-9, rms))
     with wave.open(str(path), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)

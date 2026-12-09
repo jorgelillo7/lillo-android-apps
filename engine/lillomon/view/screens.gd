@@ -178,11 +178,15 @@ func show_title() -> void:
 
 ## The games kept, one row each: a tap goes on with one or starts one in an empty place. A game
 ## that exists can be erased from its row, after asking.
-func show_slots(games: Array) -> void:
+func show_slots(games: Array, note := "") -> void:
 	var column := _open(LillomonPalette.PAPER)
 	var title := LillomonWidgets.text(texts.t("slots_title"), 44, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	if note != "":
+		var said := LillomonWidgets.text(note, 22, LillomonPalette.ACCENT)
+		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(said)
 	for slot in games.size():
 		var game: LillomonSave = games[slot]
 		var row := HBoxContainer.new()
@@ -538,6 +542,9 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 	var title := LillomonWidgets.text(texts.t("pick_title") % [m.name(), now.size(), LillomonTechniques.KNOWN], 30, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	var hint := LillomonWidgets.text(texts.t("pick_hint") % LillomonTechniques.KNOWN, 20, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
 	var grid := GridContainer.new()
 	grid.columns = 2 if wide else 1
 	grid.add_theme_constant_override("h_separation", 8)

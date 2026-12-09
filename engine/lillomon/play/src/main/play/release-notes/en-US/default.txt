@@ -1,7 +1,8 @@
-Beta 0.9.9
+Beta 0.9.10
 - Three saved games, each with its own difficulty, chosen at the start
 - A new logo
 - One pixel typeface for the whole game, and square buttons and panels
 - A fight explains breath, resting and the arrows the first time they show
 - A lighter download
 - Music plays whole, and turning the phone in a fight no longer hides the buttons
+- A new logo colour and clearer words here and there

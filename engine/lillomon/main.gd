@@ -130,7 +130,7 @@ func _ready() -> void:
 	screens.slot_chosen.connect(_open_slot)
 	screens.slot_erased.connect(func(slot: int) -> void:
 		LillomonSave.erase(LilloSettings.PATH, slot)
-		_show_slots())
+		_show_slots(texts.t("slot_gone") % (slot + 1)))
 	screens.slots_closed.connect(_show_title)
 	screens.speed_changed.connect(_set_speed)
 	if not (LilloArgs.has("--fresh", args) or "--fresh" in args):
@@ -302,12 +302,12 @@ func _show_title() -> void:
 	screens.show_title()
 
 
-func _show_slots() -> void:
+func _show_slots(note := "") -> void:
 	at_title = false
 	var games := []
 	for slot in LillomonSave.SLOTS:
 		games.append(LillomonSave.load_from(LilloSettings.PATH, slot))
-	screens.show_slots(games)
+	screens.show_slots(games, note)
 
 
 ## Goes on with the game kept in `slot`, or starts one there.
