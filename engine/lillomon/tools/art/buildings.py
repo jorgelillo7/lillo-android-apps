@@ -42,7 +42,6 @@ THING = ("Pixel art sprite of a single object for the overworld map of a 16-bit 
   "logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
 THINGS = {
   "mujer": ("A monumental public sculpture in dark grey bronze: the head, neck, shoulders and upper chest of a woman rising straight out of the ground as if the rest were buried, arms going down into the ground at her sides, her face lifted to the sky, hair gathered at the nape, smooth simplified forms like a modern statue, plain and dignified, with no detail on the chest.", 36),
-  "noria": ("A small fairground big wheel drawn very simply and boldly: a thick red round rim, six thick white spokes from a yellow hub, six chunky cabins hanging from the rim in yellow, teal and blue, on a thick grey A-shaped stand, with a little red-and-white striped ticket booth at its foot. Few big shapes, nothing thin. Daytime, bright colours; the magenta shows between the spokes.", 56),
 }
 
 
@@ -88,7 +87,7 @@ def main(names):
         subprocess.run(cmd, check=True)
         im = key(raw)
         if thing:
-            # A thing may be open inside, as a wheel between its spokes: magenta goes wherever it is.
+            # A thing may be open inside: magenta goes wherever it is.
             px = im.load()
             for y in range(im.height):
                 for x in range(im.width):

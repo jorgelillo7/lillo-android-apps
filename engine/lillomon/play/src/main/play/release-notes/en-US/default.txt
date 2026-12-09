@@ -4,5 +4,5 @@ Beta 0.9.16
 - A lillomon that comes in takes cover
 - The whole game plays with a controller
 - The Real Sitio square, with its statue, cedars and olive trees
-- More of Coslada: the round town hall, the library on La Rambla, the Woman on her roundabout and the fairground big wheel
+- More of Coslada: the round town hall, the library on La Rambla and the Woman on her roundabout
 - A new cover and portraits in pixel art

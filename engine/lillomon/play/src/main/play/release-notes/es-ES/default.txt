@@ -4,5 +4,5 @@ Beta 0.9.16
 - Quien entra de relevo se cubre
 - Se juega entero con mando
 - La plaza del Real Sitio, con su estatua, sus cedros y sus olivos
-- Coslada, más Coslada: el ayuntamiento redondo, la biblioteca de la Rambla, la Mujer en su rotonda y la noria del recinto ferial
+- Coslada, más Coslada: el ayuntamiento redondo, la biblioteca de la Rambla y la Mujer en su rotonda
 - Portada y retratos nuevos en píxel

@@ -2,7 +2,7 @@
 ##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
-##   S statue   C cedar   v olive tree   M sculpture   N big wheel
+##   S statue   C cedar   v olive tree   M sculpture
 class_name LillomonMaps
 extends RefCounted
 
@@ -65,7 +65,7 @@ const MAPS := {
 			"T..rwwwwwwwr~~~~~~~~~~",
 			"T..rwwwwwwwr~~~~~~~~~~",
 			"T..rwwwwwwr.~........T",
-			"T...rrrrrr..~..o.oN..T",
+			"T...rrrrrr..~..o.o...T",
 			"T...........~......s.T",
 			"T.,,,,......~...s....T",
 			"T.,,,,,.....~..,,,,..T",

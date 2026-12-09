@@ -27,7 +27,6 @@ func test_a_lamp_stands_on_the_ground_beside_it() -> void:
 	assert_eq(LillomonMaps.tile("valleaguado", Vector2i(9, 12)), "M")
 	assert_eq(LillomonTiles.ground("valleaguado", Vector2i(9, 12)), "plaza")
 	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(9, 12)), "the sculpture is in the way")
-	assert_false(LillomonMaps.walkable("humedal", Vector2i(18, 10)), "and so is the big wheel")
 
 
 func test_a_fence_joins_the_fences_next_to_it() -> void:
