@@ -3,7 +3,7 @@
 class_name LillomonTechniques
 extends RefCounted
 
-const RANK_LEVELS := [1, 12, 26]
+const RANK_LEVELS := [1, 8, 26]
 const REST := "rest"
 ## What a turn of rest gives back, as a share of the full aliento.
 const REST_SHARE := 0.5

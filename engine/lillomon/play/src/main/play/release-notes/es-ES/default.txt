@@ -1,4 +1,4 @@
-Beta 0.9.13
+Beta 0.9.14
 - Tres partidas guardadas, cada una con su dificultad, que se elige al empezar
 - Logo nuevo
 - Una sola letra de píxel en todo el juego, y botones y marcos cuadrados
@@ -7,3 +7,4 @@ Beta 0.9.13
 - La música suena entera, y girar el móvil en un combate ya no esconde los botones
 - Nuevo color del logo y textos más claros
 - Tres técnicas por lillomon, que eliges en su ficha cuando quieras
+- Elige la fuerza del golpe desde el nivel 8 y ve el aliento del rival

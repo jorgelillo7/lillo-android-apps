@@ -38,6 +38,7 @@ var _tapped := false
 ## The mark that says a tap sends the line on.
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
+var _foe_aliento: ProgressBar
 var _built_wide := false
 ## The phone was turned in the middle of a turn: lay out again when it ends.
 var _stale := false
@@ -163,6 +164,9 @@ func _side(who: String) -> Control:
 	inside.add_child(stages)
 	var bar := LillomonWidgets.bar(LillomonPalette.HP)
 	inside.add_child(bar)
+	if who == "foe":
+		_foe_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 6)
+		inside.add_child(_foe_aliento)
 	if who == "mine":
 		_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 10)
 		inside.add_child(_aliento)
@@ -219,8 +223,9 @@ func _refresh(who: String) -> void:
 	_colour_bar(side.bar)
 	_breathe(who)
 	_show_chips(who)
-	if who == "mine":
+	if _sides.has("mine") and _sides.has("foe"):
 		_show_aliento()
+	if who == "mine":
 		_xp.max_value = m.xp_to_next()
 		_xp.value = m.xp
 
@@ -310,6 +315,8 @@ func _show_aliento() -> void:
 	_aliento.max_value = battle.mine.max_aliento()
 	_aliento.value = battle.mine.aliento
 	_aliento_text.text = "%s %d/%d" % [texts.t("aliento"), battle.mine.aliento, battle.mine.max_aliento()]
+	_foe_aliento.max_value = battle.foe.max_aliento()
+	_foe_aliento.value = battle.foe.aliento
 
 
 func _fill_menu() -> void:
@@ -599,8 +606,7 @@ func _finish() -> void:
 func _on_rest(e: Dictionary) -> void:
 	LillomonSound.play("rest")
 	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
-	if e.who == "mine":
-		_show_aliento()
+	_show_aliento()
 	await _say(texts.t("rests") % _monster(e.who).name())
 
 
@@ -655,8 +661,7 @@ func _on_item(e: Dictionary) -> void:
 
 
 func _on_drain(e: Dictionary) -> void:
-	if e.who == "mine":
-		_show_aliento()
+	_show_aliento()
 	LillomonSound.play("down")
 	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)
 	await _say(texts.t("drained") % _monster(e.who).name())
@@ -747,8 +752,7 @@ func _on_technique(e: Dictionary) -> void:
 	var family: Dictionary = LillomonTechniques.FAMILIES[e.technique]
 	var element := LillomonTechniques.element(e.technique)
 	_message.text = texts.t("used") % [actor.name(), LillomonTechniques.label(e.technique, e.rank, texts.language)]
-	if e.who == "mine":
-		_show_aliento()
+	_show_aliento()
 	LillomonSound.play(element)
 	if not LillomonTechniques.hits(e.technique):
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
@@ -774,8 +778,7 @@ func _on_technique(e: Dictionary) -> void:
 	_drain(other, e.left)
 	if e.has("user_left"):
 		_drain(e.who, e.user_left)
-	if e.who == "mine":
-		_show_aliento()
+	_show_aliento()
 	if e.crit:
 		_message.text += " " + texts.t("crit")
 	if reads != 0:

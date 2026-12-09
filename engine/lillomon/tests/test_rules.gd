@@ -67,8 +67,8 @@ func test_a_technique_gains_a_rank_with_level() -> void:
 	assert_eq(LillomonTechniques.label("guardia", 2, "es"), "Guardia", "a technique that does no damage has no ranks")
 	assert_gt(LillomonTechniques.power("ascua", 1), LillomonTechniques.power("ascua", 0))
 	assert_gt(LillomonTechniques.cost("ascua", 1), LillomonTechniques.cost("ascua", 0))
-	assert_eq(LillomonTechniques.rank(11), 0)
-	assert_eq(LillomonTechniques.rank(12), 1)
+	assert_eq(LillomonTechniques.rank(7), 0)
+	assert_eq(LillomonTechniques.rank(8), 1)
 	assert_eq(LillomonTechniques.rank(26), 2)
 
 
@@ -517,7 +517,7 @@ func test_the_player_chooses_the_rank_and_never_pays_more_than_they_have() -> vo
 	mine.aliento = 0
 	assert_eq(LillomonBattle.best_rank(mine, "ascua"), -1)
 	assert_gt(LillomonBattle.damage(mine, foe, "ascua", 1.0, 2), LillomonBattle.damage(mine, foe, "ascua", 1.0, 0))
-	assert_eq(LillomonBattle.best_rank(LillomonMonster.new("chivasco", 11), "ascua"), 0, "a rank opens with the level")
+	assert_eq(LillomonBattle.best_rank(LillomonMonster.new("chivasco", 7), "ascua"), 0, "a rank opens with the level")
 
 
 func test_a_rest_goes_first_softens_the_hit_and_breath_comes_back() -> void:
