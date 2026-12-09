@@ -9,6 +9,12 @@ const COLOURS := {
 	"monte": [Color("d8f08a"), Color("7ed05a"), Color("3f8f4a"), Color(0.2, 0.4, 0.2, 0.0)],
 	"cierzo": [Color("ffffff"), Color("d8f0f8"), Color("9fd0e0"), Color(0.8, 0.9, 1.0, 0.0)],
 	"neutral": [Color("ffffff"), Color("ffe9b0"), Color("d8a060"), Color(0.8, 0.6, 0.3, 0.0)],
+	"piedra": [Color("e8e0d0"), Color("b8a890"), Color("807058"), Color(0.4, 0.35, 0.3, 0.0)],
+	"chispa": [Color("ffffff"), Color("fff080"), Color("f0b020"), Color(1.0, 0.8, 0.2, 0.0)],
+	"hierro": [Color("ffffff"), Color("c8d0e0"), Color("7f8ca3"), Color(0.4, 0.45, 0.55, 0.0)],
+	"barro": [Color("c8a070"), Color("8f6a48"), Color("5f4530"), Color(0.3, 0.2, 0.1, 0.0)],
+	"luz": [Color("ffffff"), Color("fff8c0"), Color("f0d060"), Color(1.0, 0.9, 0.5, 0.0)],
+	"sombra": [Color("c0a8f0"), Color("7a60b8"), Color("3a2a60"), Color(0.2, 0.1, 0.3, 0.0)],
 }
 
 

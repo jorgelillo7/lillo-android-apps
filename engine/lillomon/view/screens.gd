@@ -6,6 +6,7 @@ signal new_game
 signal continued
 signal hero_chosen(hero: String)
 signal starter_chosen(species: String)
+signal team_closed
 
 var texts: LillomonTexts
 var _holder: MarginContainer
@@ -161,3 +162,38 @@ func show_starters() -> void:
 		grid.add_child(card)
 	column.add_child(about)
 	column.add_child(pick)
+
+
+## The party, to choose who goes first, and what is in the bag.
+func show_team(save: LillomonSave) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("team"), 46, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var view := get_viewport().get_visible_rect().size
+	var grid := GridContainer.new()
+	grid.columns = 2 if view.x > view.y else 1
+	column.custom_minimum_size.x = 560.0 * grid.columns
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for i in save.party.size():
+		var row := LillomonWidgets.member(save.party[i], texts, i == 0)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.pressed.connect(func() -> void:
+			save.lead_with(i)
+			show_team(save))
+		grid.add_child(row)
+	var hint := LillomonWidgets.text(texts.t("team_hint"), 22, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+	var carried: Array = []
+	for item in LillomonItems.ORDER:
+		if int(save.bag.get(item, 0)) > 0:
+			carried.append("%s ×%d" % [texts.t("item_" + item), save.bag[item]])
+	var bag := LillomonWidgets.text("%s: %s" % [texts.t("bag"), ", ".join(carried) if not carried.is_empty() else texts.t("empty_bag")], 24)
+	bag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(bag)
+	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: team_closed.emit(), 30, 72))

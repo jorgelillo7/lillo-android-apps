@@ -62,7 +62,8 @@ func test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens() 
 	game.world.interact()
 	await _play(func() -> bool: return game.battle_view.visible)
 	assert_eq(game.save.lead().species, "cardillo")
-	assert_eq(game.battle_view.battle.foe.species, "chivasco", "the rival takes what beats yours")
+	assert_eq(LillomonElements.multiplier(game.battle_view.battle.foe.element(), "monte"), LillomonElements.STRONG,
+		"the rival takes what beats yours")
 	assert_true(game.world.people.has("rival"))
 	await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)
 	assert_false(game.world.people.has("rival"), "the rival leaves")
@@ -96,3 +97,34 @@ func test_mum_heals() -> void:
 	game.world.interact()
 	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 	assert_eq(game.save.lead().hp, game.save.lead().max_hp())
+
+
+func test_a_basket_adds_a_wild_creature_to_the_team() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 9)]
+	game.save.bag = {"cesta": 40}
+	game.save.flags["rival"] = true
+	game._enter_world()
+	var wild := LillomonMonster.new("liebarro", 2)
+	wild.hp = 1
+	game._fight(wild, true, "")
+	await get_tree().process_frame
+	for i in 3000:
+		if not game.battle_view.visible:
+			break
+		if not game.battle_view._busy:
+			game.battle_view._choose(LillomonBattle.ITEM + "cesta")
+		await get_tree().process_frame
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.party.size(), 2)
+	assert_eq(game.save.party[1].species, "liebarro")
+	assert_lt(game.save.bag.cesta, 40)
+	assert_eq(LillomonSave.load_from().party.size(), 2, "and the game is saved with it")
+
+
+func test_the_first_bag_comes_after_the_first_fight() -> void:
+	game.save.hero = "chica"
+	game._enter_world()
+	game.world.show_map("granja", Vector2i(14, 5), "up")
+	game.world.interact()
+	await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.bag, LillomonItems.FIRST_BAG)

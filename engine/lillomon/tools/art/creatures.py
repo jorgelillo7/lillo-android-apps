@@ -19,16 +19,22 @@ STYLE = ("Pixel art sprite of an original creature for a 16-bit handheld monster
 CREATURES = {
   "ciguin":   ("A baby white stork chick, round and fluffy, oversized orange-red beak and long thin red legs it has not grown into, a tuft of down on its head, tiny black-tipped wings held out for balance, curious look. Wind element.", "green"),
   "cigona":   ("A young white stork standing on one leg, long red beak, black flight feathers, a scarf of wind-blown twigs round its neck from nest building, proud look. Wind element. Middle stage of the same family as the reference chick.", "green"),
-  "campanaria": ("A large majestic white stork with broad black-edged wings half open, carrying a small bronze church bell on its back like a saddle with a nest of twigs round it, long red beak clacking, calm powerful look. Wind element. Final stage of the same family.", "green"),
+  "campanaria": ("A large majestic white stork with broad black-edged wings half open, a small bronze church bell hanging from its neck on a rope, clearly a bell with a clapper, a nest of twigs on its back, long red beak clacking, calm powerful look. Wind element. Final stage of the same family.", "green"),
   "cangrillo": ("A small river crayfish, olive-brown shell with a pale blue belly, two stubby pincers raised, long whiskers, round friendly eyes on short stalks, a droplet of water on its head. River element.", "green"),
   "pinzarro": ("A sturdy river crayfish standing upright on its tail, olive-brown and river-blue armour plates, one pincer much bigger than the other like a boxing glove, reeds stuck in its shell, cocky look. River element.", "green"),
-  "acequion": ("A big armoured crayfish built like an old stone watermill: shell of mossy river stones, a small wooden waterwheel turning on its back with water pouring from it, two heavy pincers, steady look. River element.", "green"),
-  "chivasco": ("A baby goat kid, warm tan and grey coat with a dark navy outline all round, two tiny horn buds glowing like orange embers, a wisp of smoke from them, stubby tail lit like a match head, playful jumping pose. Fire element.", "blue"),
+  "acequion": ("A big armoured crayfish built like an old stone watermill, a dark navy outline all round it: shell of mossy river stones, a small wooden waterwheel turning on its back with water pouring from it, two heavy pincers, steady look. River element.", "green"),
+  "chivasco": ("A baby goat kid, warm tan and grey coat with a dark navy outline all round, two tiny horn buds that are bright glowing orange embers with a yellow core, clearly on fire, a wisp of smoke from them, stubby tail lit like a match head, playful jumping pose. Fire element.", "blue"),
   "cabrasa":  ("A young mountain goat, charcoal-grey coat with cream legs, curved horns glowing orange like hot coals at the tips, a short beard of flame, hooves leaving sparks, bold look. Fire element.", "blue"),
-  "hornazo":  ("A powerful billy goat built like a brick kiln: body of warm red brick and soot, great spiralling horns white-hot at the tips, a fire glowing inside its chest through a small arched kiln door, smoke from its back. Fire element.", "green"),
+  "hornazo":  ("A powerful billy goat built like a brick kiln, a dark navy outline all round it: body of warm red brick and soot, great spiralling horns white-hot at the tips, a fire glowing inside its chest through a small arched kiln door, smoke from its back. Fire element.", "blue"),
   "cardillo": ("A baby hedgehog whose spines are soft green thistle leaves, a single purple thistle flower bud on top of its head, pink nose, tiny feet, shy smile. Plant element.", "blue"),
   "erizal":   ("A hedgehog rolled half open, its back a dense crown of green thistle spines with three purple thistle flowers in bloom, cream belly, cheeky look. Plant element.", "blue"),
   "cardonal": ("A big hedgehog standing on its hind legs, its back a tall thicket of silver-green thistles and dry golden esparto grass, large purple thistle blooms like a mane, strong forearms, a small bee circling it. Plant element.", "blue"),
+  "liebarro": ("A young hare made of wet brown river mud with a dark navy outline all round it, long ears that droop and drip like mud, a pale clay belly, big back feet caked in dried cracked earth, a twig stuck behind one ear, alert twitchy look. Mud element.", "green"),
+  "chispin":  ("A plump little house sparrow, brown and cream feathers puffed up by static, its tail feathers and crest ending in small bright yellow sparks, tiny lightning-shaped markings on its cheeks, perched pose, cheeky look. Electric element.", "green"),
+  "lagarroca": ("A small wall lizard whose back is a row of flat grey river stones like roof slates, sandy belly, long curled tail ending in a round pebble, splayed toes, sunbathing lazy look. Stone element.", "green"),
+  "lucerna":  ("A chubby firefly beetle with a dark navy outline all round it, dark teal shell, a round belly that is a warm glowing yellow lantern, two short feelers ending in small lights, tiny clear wings, gentle sleepy look. Light element.", "blue"),
+  "nocturcio": ("A small bat hanging the right way up with wings folded like a dark violet cape, large pointed ears, big round amber eyes, one tiny fang, a wisp of grey mist round its feet, shy mischievous look. Shadow element.", "green"),
+  "latacol":  ("A snail whose shell is a dented old tin can lying on its side, silver-grey metal with a strip of red paint and a ring pull, soft pale grey body, two eye stalks, slow stubborn look. Metal element.", "green"),
 }
 
 def snap(src: Path, dst: Path, grid=64, colours=16, scale=6):
@@ -70,6 +76,12 @@ def key_blue(path: Path):
 def main(names):
     RAW.mkdir(exist_ok=True)
     ref = RAW / "raw_ciguin.png"
+    if not ref.exists() and (OUT / "ciguin.png").exists():
+        # The finished chick, enlarged on white, stands in for its lost raw picture.
+        chick = Image.open(OUT / "ciguin.png").convert("RGBA").resize((768, 768), Image.NEAREST)
+        sheet = Image.new("RGB", chick.size, "white")
+        sheet.paste(chick, (0, 0), chick)
+        sheet.save(ref)
     for name in names or CREATURES:
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"

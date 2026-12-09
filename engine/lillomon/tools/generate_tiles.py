@@ -287,13 +287,26 @@ def alert():
     return outlined(im)
 
 
+def basket():
+    """The cesta thrown at a wild creature."""
+    im = Image.new("RGBA", (16, 14), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1, 5, 14, 12), 2, fill=(206, 160, 90, 255))
+    d.rectangle((1, 5, 14, 6), fill=(232, 196, 120, 255))
+    for x in range(3, 14, 3):
+        d.line((x, 7, x, 12), fill=(160, 116, 64, 255))
+    d.line((2, 9, 13, 9), fill=(160, 116, 64, 255))
+    d.arc((3, 0, 12, 9), 180, 360, fill=(176, 132, 72, 255))
+    return outlined(im, WOOD_INK)
+
+
 def main():
     out = ROOT / "assets"
     ground().save(out / "tiles" / "ground.png")
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
-        "alert": alert(),
+        "alert": alert(), "cesta": basket(),
     }
     for name, im in objects.items():
         im.save(out / "objects" / f"{name}.png")

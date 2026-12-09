@@ -24,6 +24,7 @@ var screens := LillomonScreens.new()
 var battle_view := LillomonBattleView.new()
 var transition := LillomonTransition.new()
 var place: Label
+var team_button: Button
 var rng := RandomNumberGenerator.new()
 var in_world := false
 
@@ -57,6 +58,14 @@ func _ready() -> void:
 	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	place.modulate.a = 0.0
 	ui.add_child(place)
+	team_button = LilloTheme.button(texts.t("team"), _open_team, 24, 60)
+	team_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	team_button.offset_left = -176
+	team_button.offset_right = -20
+	team_button.offset_top = 96
+	team_button.offset_bottom = 156
+	team_button.visible = false
+	ui.add_child(team_button)
 	screens.texts = texts
 	battle_view.texts = texts
 	ui.add_child(battle_view)
@@ -73,15 +82,21 @@ func _ready() -> void:
 		save = LillomonSave.load_from()
 	if LilloArgs.has("--hero", args):
 		save.hero = LilloArgs.value("--hero", "chica", args)
+	if LilloArgs.has("--party", args):
+		save.party.clear()
+		for id in LilloArgs.value("--party", "", args).split(","):
+			save.keep(_wild(id, 6))
+		save.give(LillomonItems.FIRST_BAG)
 	if not _debug_start(args):
 		_show_title()
 
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "ciguin", args), 5)]
+			save.give(LillomonItems.FIRST_BAG)
 		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
 		save.map = parts[0]
 		save.at = Vector2i(int(parts[1]), int(parts[2]))
@@ -91,9 +106,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			var rival := LillomonMonster.new(LillomonDex.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()])
 		elif screen == "wild":
-			_fight(LillomonMonster.new("cangrillo", 4), true, texts.t("wild") % "Cangrillo")
+			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
+			_fight(met, true, texts.t("wild") % met.name())
+			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
+		elif screen == "team":
+			_open_team()
 		return true
 	if screen == "heroes":
 		screens.show_heroes()
@@ -107,6 +126,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 func _show_title() -> void:
 	in_world = false
 	pad.visible = false
+	team_button.visible = false
 	LillomonSound.music("title")
 	screens.show_title(save.started())
 
@@ -128,6 +148,7 @@ func _continue() -> void:
 func _enter_world() -> void:
 	in_world = true
 	pad.visible = true
+	team_button.visible = save.started()
 	world.hero = save.hero
 	world.show_map(save.map, save.at)
 	_announce()
@@ -197,7 +218,8 @@ func _first_lillomon() -> void:
 	screens.show_starters()
 	var chosen: String = await screens.starter_chosen
 	screens.close()
-	save.party = [LillomonMonster.new(chosen, 5)]
+	save.party = [_wild(chosen, 5)]
+	team_button.visible = true
 	_keep()
 	await _say("charo", "charo", "charo_after_pick")
 	world.locked = true
@@ -205,7 +227,7 @@ func _first_lillomon() -> void:
 	await world.walk_person("rival", RIVAL_PATH.slice(1))
 	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
 	await _say("rival", "rival", "rival_arrives")
-	var foe := LillomonMonster.new(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
+	var foe := _wild(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
 	var won: bool = await _fight(foe, false, "%s: %s" % [texts.t("name_rival"), foe.name()])
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
 	world.locked = true
@@ -215,7 +237,11 @@ func _first_lillomon() -> void:
 	world.remove_person("rival")
 	save.heal()
 	save.flags["rival"] = true
+	save.give(LillomonItems.FIRST_BAG)
 	_keep()
+	await _say("charo", "charo", "charo_gift")
+	LillomonSound.play("heal")
+	await _tell(texts.t("got_items"))
 	await _say("charo", "charo", "charo_go")
 
 
@@ -232,18 +258,68 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 		await transition.into_fight()
 	pad.visible = false
 	battle_view.scene = SCENES.get(world.map, "campo")
-	battle_view.start(LillomonBattle.new(save.lead(), foe, wild), opening)
+	team_button.visible = false
+	var battle := LillomonBattle.new(save.party, foe, wild, 0, save.bag)
+	battle_view.start(battle, opening)
 	if not hurried:
 		transition.open()
 	var result: Array = await battle_view.finished
 	pad.visible = true
+	team_button.visible = true
 	world.locked = false
+	var joined := battle.caught != null and save.keep(battle.caught)
 	_keep()
 	if not hurried:
 		transition.fade = 1.0
 		LillomonSound.music(TUNES.get(world.map, "campo"))
 		transition.lighten()
+	if battle.caught != null:
+		await _tell(texts.t("joined" if joined else "boxed") % battle.caught.name())
 	return result[0]
+
+
+## Opens the fight's "bag" or "team" list once the fight is on screen, for screenshots.
+func _debug_open(list: String) -> void:
+	if list == "":
+		return
+	while not battle_view.visible:
+		await get_tree().process_frame
+	if list == "bag":
+		battle_view._open_bag()
+	elif list == "turn":
+		battle_view.battle.foe.state = "enredado"
+		battle_view.battle.foe.state_turns = 3
+		battle_view._refresh("foe")
+		battle_view._choose("amago")
+	elif list == "forced":
+		battle_view.battle.must_switch = true
+		battle_view._open_team(true)
+	else:
+		battle_view._open_team(false)
+
+
+## A creature of `species` at `level` with a temperament of its own.
+func _wild(species: String, level: int) -> LillomonMonster:
+	var m := LillomonMonster.new(species, level)
+	m.temperament = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % 3]
+	return m
+
+
+## The team screen, from the world: who goes first, and the bag.
+func _open_team() -> void:
+	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
+		return
+	world.locked = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	screens.show_team(save)
+	await screens.team_closed
+	screens.close()
+	pad.visible = true
+	team_button.visible = true
+	world.locked = false
+	_keep()
 
 
 ## Moves to another map through a short fade.
@@ -280,12 +356,12 @@ func _stepped(at: Vector2i) -> void:
 	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf())
 	if met.is_empty():
 		return
-	if save.lead().fainted():
+	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
-	var foe := LillomonMonster.new(met.species, met.level)
+	var foe := _wild(met.species, met.level)
 	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name())
-	if not won and save.lead().fainted():
+	if not won and save.worn_out():
 		save.heal()
 		await _travel(HOME[0], HOME[1], "up")
 		await _say("madre", "", "madre")

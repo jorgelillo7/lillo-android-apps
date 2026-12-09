@@ -34,7 +34,7 @@ const MAPS := {
 		"exits": [{"at": [10, 13], "to": "humedal", "land": [10, 1]}, {"at": [11, 13], "to": "humedal", "land": [11, 1]}],
 		"npcs": [{"id": "charo", "at": [14, 4], "actor": "charo", "facing": "down"}],
 		"signs": [],
-		"wild": ["cardillo", "chivasco"], "levels": [2, 3],
+		"wild": ["liebarro", "chispin", "lagarroca"], "levels": [2, 3],
 	},
 	"humedal": {
 		"rows": [
@@ -63,7 +63,7 @@ const MAPS := {
 		],
 		"npcs": [{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"}],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}],
-		"wild": ["ciguin", "cangrillo", "cardillo"], "levels": [3, 5],
+		"wild": ["lucerna", "nocturcio", "latacol", "liebarro"], "levels": [3, 5],
 	},
 	"valleaguado": {
 		"rows": [
