@@ -23,3 +23,6 @@ const ELEMENT := {
 const STATE := {
 	"quemado": Color("e2553a"), "empapado": Color("3f8fd8"), "enredado": Color("4fa35a"), "aturdido": Color("e0b020"),
 }
+## The two tones of the cloth under a menu's sheet.
+const CLOTH := Color("2f8f84")
+const CLOTH_LIGHT := Color("38998d")

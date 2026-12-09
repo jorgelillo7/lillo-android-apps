@@ -40,3 +40,10 @@ Everything behind the fight's boxes is drawn in pixels four screen measures wide
 creatures' feet, and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
 new picture for a fight is made for this grain; nothing there is drawn at the screen's own
 resolution. Creatures breathe, wash white when hit and the foe stands a little further back.
+
+## Menus on a sheet
+
+Every menu opened from the world (team, page, techniques, bag, box, bestiary, pass, shop, the
+demo's end) is a paper sheet with a 4 px ink edge, square corners and a hard shadow, laid on a
+cloth of 24 px squares in two teal tones (`CLOTH`, `CLOTH_LIGHT`). A sheet whose contents
+outgrow the screen is shrunk until all of it shows; no line of text is cut with an ellipsis.

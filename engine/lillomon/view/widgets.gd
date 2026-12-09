@@ -30,6 +30,40 @@ static func panel(margin := 16) -> PanelContainer:
 	return p
 
 
+## The sheet a menu is written on: paper with a thick dark edge, square corners and a hard shadow.
+static func page(margin: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = LillomonPalette.PAPER
+	style.border_color = LillomonPalette.INK
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(0)
+	style.shadow_color = Color(LillomonPalette.INK, 0.55)
+	style.shadow_size = 1
+	style.shadow_offset = Vector2(8, 8)
+	style.set_content_margin_all(margin)
+	return style
+
+
+## What lies under a menu's sheet: a cloth of big square pixels in two near tones.
+class Cloth extends Control:
+	const SQUARE := 24.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), LillomonPalette.CLOTH)
+		for row in ceili(size.y / SQUARE):
+			for col in ceili(size.x / SQUARE):
+				if (row + col) % 2 == 0:
+					draw_rect(Rect2(col * SQUARE, row * SQUARE, SQUARE, SQUARE), LillomonPalette.CLOTH_LIGHT)
+
+
+static func cloth() -> Control:
+	return Cloth.new()
+
+
 static func bar(colour: Color, height := 14.0) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.show_percentage = false
@@ -51,7 +85,7 @@ static func fit(label: Label, width: float) -> void:
 	var rows := 0
 	for line in label.text.split("\n"):
 		rows += maxi(1, ceili(line.length() * 11.0 / width))
-	label.custom_minimum_size.y = rows * 28.0
+	label.custom_minimum_size.y = rows * 30.0 + 4.0
 
 
 ## A creature's sprite, pixels kept square.

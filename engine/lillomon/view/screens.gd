@@ -25,8 +25,11 @@ func _open(colour: Color) -> VBoxContainer:
 	for child in get_children():
 		child.queue_free()
 	visible = true
-	var back := ColorRect.new()
-	back.color = colour
+	var view := get_viewport().get_visible_rect().size
+	var sheet := colour == LillomonPalette.PAPER
+	var back: Control = LillomonWidgets.cloth() if sheet else ColorRect.new()
+	if not sheet:
+		back.color = colour
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 	_holder = MarginContainer.new()
@@ -38,8 +41,45 @@ func _open(colour: Color) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 18)
 	column.custom_minimum_size = Vector2(560, 0)
-	centre.add_child(column)
+	if sheet:
+		var page := PanelContainer.new()
+		page.add_theme_stylebox_override("panel", LillomonWidgets.page(4 if view.x > view.y else 20))
+		if view.x > view.y:
+			column.add_theme_constant_override("separation", 8)
+		centre.add_child(page)
+		page.add_child(column)
+		_shrink_to_fit(page)
+	else:
+		centre.add_child(column)
 	return column
+
+
+## Shrinks a sheet whose contents have come out taller or wider than the screen until all of it
+## shows, and centres it.
+func _shrink_to_fit(page: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(page):
+		return
+	var reach := _reach(page, Rect2(page.global_position, page.size))
+	var screen := Rect2(global_position, size).grow(-12.0)
+	if screen.encloses(reach):
+		return
+	var by := minf(1.0, minf(screen.size.x / reach.size.x, screen.size.y / reach.size.y))
+	page.pivot_offset = Vector2.ZERO
+	page.scale = Vector2(by, by)
+	page.global_position = screen.position + (screen.size - reach.size * by) / 2.0 - (reach.position - page.global_position) * by
+
+
+## The rectangle `node` and everything shown inside it reach, starting from `so_far`. What a
+## scrolling list holds is not counted: it is cut to the list.
+func _reach(node: Control, so_far: Rect2) -> Rect2:
+	for child in node.get_children():
+		if child is Control and child.visible:
+			so_far = so_far.merge(Rect2(child.global_position, child.size))
+			if not child is ScrollContainer:
+				so_far = _reach(child, so_far)
+	return so_far
 
 
 ## The phone's back button on a screen opened from the world: whichever it is, it closes.
@@ -310,8 +350,8 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		grid.add_child(cell)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.custom_minimum_size = Vector2(0, 44)
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(hint, 540.0)
 	column.add_child(hint)
 	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
@@ -462,9 +502,10 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		words.add_child(LillomonWidgets.text(str(LillomonTechniques.FAMILIES[t][texts.language]), 24, LillomonPalette.INK, true))
 		var lines: PackedStringArray = LillomonWidgets.technique_about(t, m, texts).split("\n")
 		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], 18, LillomonPalette.MUTED)
-		about.clip_text = true
-		about.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		about.custom_minimum_size = Vector2(360, 24)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var rows := maxi(1, ceili(about.text.length() * 9.5 / 360.0))
+		about.custom_minimum_size = Vector2(360, 25.0 * rows + 4.0)
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 46.0 + 25.0 * rows)
 		words.add_child(about)
 		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
