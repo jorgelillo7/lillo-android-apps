@@ -155,13 +155,10 @@ func _evolve_for_the_picture() -> void:
 ## Freezes an attack over the fight: `at` is element, flight (0 to 1), mark (0 to 1) and who throws it.
 func _strike_for_the_picture(at: PackedStringArray) -> void:
 	await get_tree().create_timer(1.2).timeout
-	var strike := LillomonEffects.Strike.new()
 	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
-	strike.element = at[0]
-	strike.aim(battle_view._centre(thrower), battle_view._centre("mine" if thrower == "foe" else "foe"))
-	strike.feet = battle_view._sides.mine.sprite.size.y * 0.42 / LillomonEffects.SIZE
-	strike.z_index = 5
-	battle_view.add_child(strike)
+	var target := "mine" if thrower == "foe" else "foe"
+	var strike := LillomonEffects.strike(battle_view, at[0], battle_view._centre(thrower), battle_view._centre(target),
+		battle_view._sides[target].sprite.size.y * 0.42)
 	strike.t = float(at[1])
 	strike.hit = float(at[2])
 

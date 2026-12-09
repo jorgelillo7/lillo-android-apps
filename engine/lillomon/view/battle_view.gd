@@ -8,12 +8,19 @@ signal finished(won: bool, ran: bool)
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
 const NORMAL_PAUSE := 1.1
+## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
+## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
+const PIXEL := 4
+const SPRITE := 64
+## How far back, up the screen, the foe stands on an upright screen.
+const FOE_BACK := 96.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
 
 var texts: LillomonTexts
 var battle: LillomonBattle
+var _backdrop: LillomonBackdrop
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
 ## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
@@ -46,7 +53,9 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	for child in get_children():
 		child.queue_free()
 	visible = true
-	add_child(LillomonBackdrop.new(scene))
+	_backdrop = LillomonBackdrop.new(scene, PIXEL)
+	add_child(_backdrop)
+	LillomonEffects.canvas(self, PIXEL)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
@@ -122,8 +131,10 @@ func _side(who: String) -> Control:
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(gap)
-	var room := get_viewport().get_visible_rect().size.y - (470.0 if _wide() else 700.0)
-	var sprite := LillomonWidgets.creature(_monster(who).species, clampf(room, 130.0, 300.0), who == "mine")
+	var tall := float(SPRITE * PIXEL)
+	var sprite := LillomonWidgets.creature(_monster(who).species, tall, who == "mine")
+	sprite.pivot_offset = Vector2(tall / 2.0, tall)
+	LillomonEffects.flashing(sprite)
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sprite.z_index = 1
 	side.add_child(sprite)
@@ -131,7 +142,7 @@ func _side(who: String) -> Control:
 	shadow.texture = preload("res://assets/battle/stand.png")
 	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	shadow.stretch_mode = TextureRect.STRETCH_SCALE
-	shadow.size = Vector2(room, room * 0.3).clamp(Vector2(130, 40), Vector2(300, 90))
+	shadow.size = Vector2(tall, 20.0 * PIXEL)
 	shadow.show_behind_parent = true
 	var spot := Control.new()
 	spot.custom_minimum_size = Vector2(shadow.size.x, shadow.size.y * 0.45)
@@ -139,6 +150,10 @@ func _side(who: String) -> Control:
 	shadow.position.y = -shadow.size.y * 0.55
 	spot.add_child(shadow)
 	side.add_child(spot)
+	if who == "foe" and not _wide():
+		var back := Control.new()
+		back.custom_minimum_size.y = FOE_BACK
+		side.add_child(back)
 	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite}
 	return side
 
@@ -155,6 +170,7 @@ func _refresh(who: String) -> void:
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
 	_colour_bar(side.bar)
+	_breathe(who)
 	_show_chips(who)
 	if who == "mine":
 		_show_aliento()
@@ -186,6 +202,21 @@ func _show_chips(who: String) -> void:
 	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
 
 
+## Keeps `who`'s creature gently swelling and settling on its feet, the two out of step.
+func _breathe(who: String) -> void:
+	var side: Dictionary = _sides[who]
+	if side.get("breath") != null:
+		side.breath.kill()
+	if _hurried():
+		return
+	var sprite: Control = side.sprite
+	var breath := sprite.create_tween().set_loops()
+	breath.tween_interval(0.0 if who == "mine" else 0.4)
+	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97), 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+	side.breath = breath
+
+
 func _colour_bar(bar: ProgressBar) -> void:
 	bar.get_theme_stylebox("fill").bg_color = LillomonPalette.HP if bar.value > bar.max_value * 0.3 else LillomonPalette.HP_LOW
 
@@ -193,6 +224,8 @@ func _colour_bar(bar: ProgressBar) -> void:
 ## The two creatures come in from the sides.
 func _enter() -> void:
 	await get_tree().process_frame
+	var mine: Control = _sides["mine"].sprite
+	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
 	for who in _sides:
 		_slide_in(who)
 
@@ -654,6 +687,7 @@ func _on_technique(e: Dictionary) -> void:
 		return
 	var reads := LillomonElements.reads(e.effect)
 	LillomonSound.play("strong" if reads > 0 or e.crit else ("weak" if reads < 0 else "hit"))
+	LillomonEffects.hit_flash(_sides[other].sprite)
 	LillomonEffects.blink(_sides[other].sprite)
 	_shake(_sides[other].sprite)
 	if reads > 0 or e.crit:
@@ -680,7 +714,9 @@ func _on_technique(e: Dictionary) -> void:
 func _drain(who: String, left: float) -> void:
 	var bar: ProgressBar = _sides[who].bar
 	bar.get_theme_stylebox("fill").bg_color = LillomonPalette.HP if left > bar.max_value * 0.3 else LillomonPalette.HP_LOW
-	create_tween().tween_property(bar, "value", left, 0.3)
+	var tween := create_tween()
+	tween.tween_interval(0.12)
+	tween.tween_property(bar, "value", left, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _fall(who: String) -> void:

@@ -57,9 +57,10 @@ class Strike extends Node2D:
 	var feet := 86.0
 	var _seed := 0
 
-	## Sets where it flies from and to, in its parent's own measures.
-	func aim(start: Vector2, end: Vector2) -> void:
-		scale = Vector2.ONE * LillomonEffects.SIZE
+	## Sets where it flies from and to, in the screen's measures; `pixel` is how many of them one
+	## pixel of the canvas it is drawn on covers.
+	func aim(start: Vector2, end: Vector2, pixel := 1.0) -> void:
+		scale = Vector2.ONE * LillomonEffects.SIZE / pixel
 		from = start / LillomonEffects.SIZE
 		to = end / LillomonEffects.SIZE
 
@@ -250,29 +251,62 @@ static func flash(parent: Control, colour: Color, strength := 0.55) -> void:
 	tween.tween_callback(wash.queue_free)
 
 
+## Lays a canvas of big square pixels over `parent`, `pixel` of the screen's measures each, for
+## attacks and bursts to be drawn on: they come out in the creatures' own grain.
+static func canvas(parent: Control, pixel: int) -> void:
+	var holder := SubViewportContainer.new()
+	holder.stretch = true
+	holder.stretch_shrink = pixel
+	holder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.z_index = 5
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var view := SubViewport.new()
+	view.transparent_bg = true
+	view.disable_3d = true
+	holder.add_child(view)
+	parent.add_child(holder)
+	parent.set_meta("canvas", view)
+	parent.set_meta("pixel", float(pixel))
+
+
+## Where effects over `parent` are drawn and how large its pixels are: [node, pixel].
+static func _onto(parent: Control) -> Array:
+	if parent.has_meta("canvas") and is_instance_valid(parent.get_meta("canvas")):
+		return [parent.get_meta("canvas"), float(parent.get_meta("pixel"))]
+	return [parent, 1.0]
+
+
+## The attack of `element` set between `from` and `to` (positions inside `parent`), not yet moving.
+## `feet` is how far under the target's middle its feet stand.
+static func strike(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0) -> Strike:
+	var onto := _onto(parent)
+	var made := Strike.new()
+	made.element = element if COLOURS.has(element) else "neutral"
+	made.aim(from, to, onto[1])
+	made.feet = feet / SIZE
+	made.z_index = 5
+	made._seed = randi()
+	onto[0].add_child(made)
+	return made
+
+
 ## The attack of `element` flying from `from` to `to` (positions inside `parent`) in its own shape,
 ## then landing there with its sound and a burst. Returns once it lands.
-## `feet` is how far under the target's middle its feet stand.
 static func attack(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0) -> void:
-	var strike := Strike.new()
-	strike.element = element if COLOURS.has(element) else "neutral"
-	strike.aim(from, to)
-	strike.feet = feet / SIZE
-	strike.z_index = 5
-	strike._seed = randi()
-	parent.add_child(strike)
-	var flight := strike.create_tween()
-	flight.tween_property(strike, "t", 1.0, FLIGHT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	var flying := strike(parent, element, from, to, feet)
+	var flight := flying.create_tween()
+	flight.tween_property(flying, "t", 1.0, FLIGHT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await flight.finished
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		return
-	LillomonSound.play("impact_" + strike.element)
-	if strike.element in ["rayo", "luz"]:
-		flash(parent, COLOURS[strike.element][0])
-	var mark := strike.create_tween()
-	mark.tween_property(strike, "hit", 1.0, MARK)
-	mark.tween_callback(strike.queue_free)
-	burst(parent, strike.element, to, 30)
+	LillomonSound.play("impact_" + flying.element)
+	if flying.element in ["rayo", "luz"]:
+		flash(parent, COLOURS[flying.element][0])
+	var mark := flying.create_tween()
+	mark.tween_property(flying, "hit", 1.0, MARK)
+	mark.tween_callback(flying.queue_free)
+	burst(parent, flying.element, to, 30)
 
 
 ## Small arrows that rise from `at` (a figure raised, health or breath back) or sink (lowered,
@@ -294,8 +328,11 @@ static func arrows(parent: Control, at: Vector2, up: bool, colour: Color) -> voi
 
 ## A burst of `element` at `at`.
 static func burst(parent: Control, element: String, at: Vector2, amount := 46) -> void:
+	var onto := _onto(parent)
+	var pixel: float = onto[1]
 	var p := _particles(element, amount, 0.6)
-	p.position = at
+	p.position = at / pixel
+	p.scale = Vector2.ONE / pixel
 	p.one_shot = true
 	p.explosiveness = 0.9
 	p.spread = 180.0
@@ -319,7 +356,8 @@ static func burst(parent: Control, element: String, at: Vector2, amount := 46) -
 		"viento":
 			p.gravity = Vector2.ZERO
 			p.initial_velocity_max = 600.0
-	parent.add_child(p)
+	p.local_coords = true
+	onto[0].add_child(p)
 	p.emitting = true
 	parent.get_tree().create_timer(1.2).timeout.connect(p.queue_free)
 
@@ -353,3 +391,28 @@ static func shake(node: Control, strength := 14.0) -> void:
 	for i in 6:
 		tween.tween_property(node, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.035)
 	tween.tween_property(node, "position", home, 0.035)
+
+
+## A shader that washes a sprite white by `flash` (0 to 1): a creature that has just been hit.
+const FLASH := "shader_type canvas_item;\nuniform float flash = 0.0;\nvoid fragment() {\n\tCOLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);\n}\n"
+static var _flash_shader: Shader
+
+
+## Gives `sprite` the white wash, off until `hit_flash` plays it.
+static func flashing(sprite: CanvasItem) -> void:
+	if _flash_shader == null:
+		_flash_shader = Shader.new()
+		_flash_shader.code = FLASH
+	var material := ShaderMaterial.new()
+	material.shader = _flash_shader
+	sprite.material = material
+
+
+## Washes `sprite` white and lets it fade back.
+static func hit_flash(sprite: CanvasItem) -> void:
+	if not sprite.material is ShaderMaterial:
+		return
+	sprite.material.set_shader_parameter("flash", 1.0)
+	var tween := sprite.create_tween()
+	tween.tween_interval(0.06)
+	tween.tween_method(func(by: float) -> void: sprite.material.set_shader_parameter("flash", by), 1.0, 0.0, 0.18)

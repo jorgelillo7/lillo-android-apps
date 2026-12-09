@@ -31,3 +31,12 @@ button, its chip and a creature's chips all wear it.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
   reference of the rest (`tools/art/creatures.py`).
 - **Screens** are built for both ways round: one column upright, two side by side when wide.
+
+## One grain in a fight
+
+Everything behind the fight's boxes is drawn in pixels four screen measures wide
+(`LillomonBattleView.PIXEL`): a creature's 64-pixel picture at four times its size, the backdrop
+(420 x 420, cut by `tools/art/scenes.py`) at the same four with its ground brought under the
+creatures' feet, and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
+new picture for a fight is made for this grain; nothing there is drawn at the screen's own
+resolution. Creatures breathe, wash white when hit and the foe stands a little further back.

@@ -1,7 +1,9 @@
 """Battle backdrops and the title picture drawn by Gemini, into assets/battle/ and assets/title/.
 
   .venv/bin/python engine/lillomon/tools/art/scenes.py [name...]   (no names: all; from the repo root)
-Billed per image. Backdrops are cut to a 240x240 pixel grid and 32 colours; the title keeps its
+Billed per image; `--recut` cuts the backdrops again from the pictures kept in the temp folder,
+with no new image. Backdrops are cut to a GRID x GRID pixel grid and 48 colours: at four screen
+measures a pixel, the creatures' own grain, that fills a phone held either way. The title keeps its
 size. Nothing in them is drawn from a real brand, sign or person.
 """
 import subprocess, sys, tempfile
@@ -10,6 +12,7 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+GRID = 420
 BACKDROP = ("Pixel art background for a turn-based creature battle in a 16-bit handheld role-playing game. Seen from "
   "eye level, bright daylight, cheerful saturated colours, crisp square pixels, no anti-aliasing, dark navy "
   "outlines, two or three shading steps per colour. The lower half of the picture is open, flat, empty ground "
@@ -42,6 +45,10 @@ COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
 
 def main(names):
+    recut = "--recut" in names
+    names = [n for n in names if n != "--recut"]
+    if recut:
+        names = names or list(SCENES)
     RAW.mkdir(exist_ok=True)
     for name in names or [*SCENES, "title"]:
         raw = RAW / f"scene_{name}.png"
@@ -60,9 +67,10 @@ def main(names):
             im = Image.open(raw).convert("RGB")
             im.resize((768, round(768 * im.height / im.width)), Image.LANCZOS).save(ASSETS / "title" / "title.png")
         else:
-            subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "1:1"], check=True)
-            im = Image.open(raw).convert("RGB").resize((240, 240), Image.LANCZOS)
-            im.quantize(32, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
+            if not (recut and raw.exists()):
+                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "1:1"], check=True)
+            im = Image.open(raw).convert("RGB").resize((GRID, GRID), Image.LANCZOS)
+            im.quantize(48, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
 
