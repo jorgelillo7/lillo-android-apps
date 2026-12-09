@@ -61,7 +61,7 @@ capture teaches half of what a win does.
 Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
 Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
 The difficulty (gentle, normal, tough) is saved, can change at any time and moves that share and
-how often a foe picks its best technique. A new game asks for normal or tough before it starts.
+how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
 
 ### Requirement: Foes that play with their head
 
@@ -99,8 +99,8 @@ an attack never holds the fight for a second.
 
 A leader's strongest creature SHALL stand at level 11 plus 4 for each stamp the player holds, the
 rest of its team keeping their steps and grown into their later forms. A leader changes creature
-once when badly matched and feeds its strongest one bocata when nearly down, except the first
-leader a player meets and on gentle. Each of these plays on screen.
+once when badly matched (twice on tough) and feeds its strongest a bocata when nearly down (two
+on tough), except on gentle and, on normal, the first leader a player meets. Each of these plays on screen.
 
 #### Scenario: a leader with its head
 - **WHEN** the player holds three stamps **THEN** the leader's ace is at level 23

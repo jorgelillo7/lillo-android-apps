@@ -643,7 +643,7 @@ func _on_technique(e: Dictionary) -> void:
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
 	else:
-		await LillomonEffects.attack(self, element, _centre(e.who), _centre(other))
+		await LillomonEffects.attack(self, element, _centre(e.who), _centre(other), _sides[other].sprite.size.y * 0.42)
 	if e.missed:
 		await _say(texts.t("missed"))
 		return

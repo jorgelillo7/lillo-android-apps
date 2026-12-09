@@ -159,6 +159,7 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
 	strike.element = at[0]
 	strike.aim(battle_view._centre(thrower), battle_view._centre("mine" if thrower == "foe" else "foe"))
+	strike.feet = battle_view._sides.mine.sprite.size.y * 0.42 / LillomonEffects.SIZE
 	strike.z_index = 5
 	battle_view.add_child(strike)
 	strike.t = float(at[1])
@@ -194,6 +195,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "leader":
 			save.stamps = ["pano"]
+			save.difficulty = LilloArgs.value("--difficulty", save.difficulty, args)
 			var team: Array = []
 			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
 				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
@@ -480,7 +482,7 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member in team:
 		foes.append(_wild(member[0], member[1]))
-	var won: bool = await _fight(foes, false, "%s: %s" % [texts.t("name_" + speaker), foes[0].name()], leader)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader)
 	if not won:
 		await _wake()
 		return
@@ -552,7 +554,7 @@ func _first_lillomon() -> void:
 	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
 	await _say("rival", "rival", "rival_arrives")
 	var foe := _wild(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
-	var won: bool = await _fight(foe, false, "%s: %s" % [texts.t("name_rival"), foe.name()])
+	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s")
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
 	world.locked = true
 	var back: Array = RIVAL_PATH.duplicate()
@@ -575,7 +577,7 @@ func _first_lillomon() -> void:
 func _rematch() -> void:
 	await _say("rival", "rival", "rival_again")
 	var won: bool = await _fight(_rival_team(), false,
-		"%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name])
+		texts.t("name_rival") + ": %s")
 	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
 	if won:
 		save.flags["rematch"] = true
@@ -625,7 +627,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false) -> b
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
 	battle.set_up(save.difficulty, leader, save.stamps.size())
-	battle_view.start(battle, opening)
+	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening)
 	if not hurried:
 		transition.open()
 	var result: Array = await battle_view.finished

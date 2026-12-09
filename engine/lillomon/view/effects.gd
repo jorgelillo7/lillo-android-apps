@@ -53,6 +53,8 @@ class Strike extends Node2D:
 	var to := Vector2.ZERO
 	var t := 0.0: set = _set_t
 	var hit := 0.0: set = _set_hit
+	## How far under its target's middle the ground lies, in its own measures.
+	var feet := 86.0
 	var _seed := 0
 
 	## Sets where it flies from and to, in its parent's own measures.
@@ -172,7 +174,7 @@ class Strike extends Node2D:
 				if flying:
 					for i in 3:
 						var at := clampf(t * 1.15 - i * 0.07, 0.0, 1.0)
-						_shard(_along(at, 190.0 + i * 30.0) + Vector2((i - 1) * 30.0, 0), 28.0 - i * 4.0, t * 7.0 + i * 2.0, _shade(1 if i != 1 else 2), 3, 0.78)
+						_shard(_along(at, minf(190.0 + i * 30.0, minf(from.y, to.y) - 40.0)) + Vector2((i - 1) * 30.0, 0), 28.0 - i * 4.0, t * 7.0 + i * 2.0, _shade(1 if i != 1 else 2), 3, 0.78)
 				else:
 					for i in 6:
 						var out := Vector2((i - 2.5) * 34.0 * (0.4 + hit), 50.0 - 70.0 * sin(hit * PI))
@@ -187,7 +189,7 @@ class Strike extends Node2D:
 						draw_line(to - slash, to + slash, Color(LillomonPalette.INK, fade), 20.0)
 						draw_line(to - slash, to + slash, Color(_shade(0), fade), 10.0)
 			"tierra":
-				var ground := 86.0
+				var ground := feet
 				if flying:
 					for i in 7:
 						var at := float(i) / 6.0
@@ -250,10 +252,12 @@ static func flash(parent: Control, colour: Color, strength := 0.55) -> void:
 
 ## The attack of `element` flying from `from` to `to` (positions inside `parent`) in its own shape,
 ## then landing there with its sound and a burst. Returns once it lands.
-static func attack(parent: Control, element: String, from: Vector2, to: Vector2) -> void:
+## `feet` is how far under the target's middle its feet stand.
+static func attack(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0) -> void:
 	var strike := Strike.new()
 	strike.element = element if COLOURS.has(element) else "neutral"
 	strike.aim(from, to)
+	strike.feet = feet / SIZE
 	strike.z_index = 5
 	strike._seed = randi()
 	parent.add_child(strike)
