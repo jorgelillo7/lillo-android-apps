@@ -554,6 +554,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		var row := Button.new()
 		row.toggle_mode = false
 		row.custom_minimum_size = Vector2(540, 74 if wide else 84)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var box := LillomonWidgets.paper(8)
 			box.border_color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)] if on else LillomonPalette.MUTED

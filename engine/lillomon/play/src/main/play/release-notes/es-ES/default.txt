@@ -1,4 +1,4 @@
-Beta 0.9.12
+Beta 0.9.13
 - Tres partidas guardadas, cada una con su dificultad, que se elige al empezar
 - Logo nuevo
 - Una sola letra de píxel en todo el juego, y botones y marcos cuadrados

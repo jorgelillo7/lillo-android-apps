@@ -545,5 +545,5 @@ func test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_m
 	await get_tree().process_frame
 	assert_eq(mine.level, 7)
 	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns") % ["Cangrillo", "Chatarrazo"]), "the new technique is named: %s" % [said])
-	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_more") % ["Cangrillo", 3]), "and where to choose")
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_leaves") % ["Cangrillo", 3, "Pinza"]), "what it leaves and where to choose: %s" % [said])
 	game.battle_view.visible = false

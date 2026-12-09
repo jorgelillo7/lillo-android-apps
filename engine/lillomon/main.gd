@@ -233,7 +233,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_open_team()
 			screens.show_pass(save)
 		elif screen == "techniques":
-			save.party = [LillomonMonster.new("chisparron", 26)]
+			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
 			screens.show_techniques(save, 0)
 		elif screen == "shop":
 			save.money = 60

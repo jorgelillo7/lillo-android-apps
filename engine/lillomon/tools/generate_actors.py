@@ -24,15 +24,11 @@ def ramp(colour, n):
     return [tuple(int(c * (0.55 + 0.45 * i / max(1, n - 1))) for c in colour) for i in range(n)]
 
 
-HALO = (255, 246, 214, 255)
 
-## id -> hair, top, legs colours, the extras drawn on the figure and, for the two heroes, a pale
-## rim (`halo`) that lifts them off the ground and the crowd.
+## id -> hair, top, legs colours and the extras drawn on the figure.
 ACTORS = {
-    "chico": {"hair": (122, 78, 52), "top": (30, 176, 164), "legs": (60, 84, 160), "extras": ["pack"], "pack": (214, 64, 58),
-              "halo": True},
-    "chica": {"hair": (84, 52, 40), "top": (255, 206, 40), "legs": (60, 110, 196), "extras": ["long", "pack"], "pack": (36, 150, 150),
-              "halo": True},
+    "chico": {"hair": (122, 78, 52), "top": (30, 176, 164), "legs": (60, 84, 160), "extras": ["pack"], "pack": (214, 64, 58)},
+    "chica": {"hair": (84, 52, 40), "top": (255, 206, 40), "legs": (60, 110, 196), "extras": ["long", "pack"], "pack": (36, 150, 150)},
     "rival": {"hair": (58, 44, 40), "top": (104, 62, 160), "legs": (40, 40, 54), "extras": []},
     "charo": {"hair": (176, 176, 184), "top": (204, 70, 70), "legs": (80, 130, 90), "extras": ["hat"]},
     "madre": {"hair": (150, 84, 50), "top": (232, 130, 150), "legs": (110, 90, 150), "extras": ["long"]},
@@ -80,16 +76,6 @@ def outline(frame, before):
                         todo.append((nx, ny))
     for at in todo:
         frame.putpixel(at, INK)
-
-
-def halo(frame):
-    """A pale rim round the figure, on the empty pixels that touch it."""
-    px = frame.load()
-    rim = [(x, y) for y in range(32) for x in range(16) if px[x, y][3] == 0 and any(
-        0 <= x + dx < 16 and 0 <= y + dy < 32 and px[x + dx, y + dy][3] == 255 and px[x + dx, y + dy] != HALO
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-    for at in rim:
-        frame.putpixel(at, HALO)
 
 
 def dress(frame, facing, spec):
@@ -162,8 +148,6 @@ def dress(frame, facing, spec):
                     if frame.getpixel((x, y))[3] == 255:
                         frame.putpixel((x, y), shade if y == top + 4 else cap)
     outline(frame, before)
-    if spec.get("halo"):
-        halo(frame)
     return frame
 
 
