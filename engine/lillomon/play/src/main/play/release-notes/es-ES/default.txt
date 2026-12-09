@@ -4,4 +4,4 @@ Beta 0.9.15
 - Quien entra de relevo se cubre
 - Se juega entero con mando
 - La plaza del Real Sitio, con su estatua, sus cedros y sus olivos
-- Portada y retratos en píxel, como el resto del juego
+- Retratos en píxel, como el resto del juego

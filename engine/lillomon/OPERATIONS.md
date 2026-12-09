@@ -64,8 +64,8 @@ Run both after changing a team, a reward, a price or a rule of the fight.
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
-  the game) and cut to the game's pixel grain: `scenes.py --recut title`, `portraits.py --recut`
-  cut them again with no new image. A prompt never names an existing character; every new creature is checked by
+  the game); the portraits are cut from there to the game's pixel grain, and `portraits.py --recut`
+  cuts them again with no new image. A prompt never names an existing character; every new creature is checked by
   eye against the known ones of the genre before it is kept.
 
 ## Controller

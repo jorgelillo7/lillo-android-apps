@@ -4,4 +4,4 @@ Beta 0.9.15
 - A lillomon that comes in takes cover
 - The whole game plays with a controller
 - The Real Sitio square, with its statue, cedars and olive trees
-- Cover and portraits in pixels, like the rest of the game
+- Portraits in pixels, like the rest of the game
