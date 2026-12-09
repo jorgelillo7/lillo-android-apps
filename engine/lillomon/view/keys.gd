@@ -3,6 +3,9 @@
 class_name LillomonKeys
 extends Control
 
+## The mark of a button that takes the focus before the ones drawn ahead of it.
+const LEAD := "lead"
+
 ## The screens that take the focus, the one on top first.
 var roots: Array = []
 ## A screen that, while it shows no button of its own, keeps the focus off the ones under it.
@@ -52,7 +55,8 @@ func _process(_delta: float) -> void:
 		if held != null:
 			held.release_focus()
 	elif held == null or not can.has(held):
-		can[0].grab_focus()
+		var leads := can.filter(func(b: BaseButton) -> bool: return b.has_meta(LEAD))
+		(leads[0] if not leads.is_empty() else can[0]).grab_focus()
 	queue_redraw()
 
 

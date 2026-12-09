@@ -375,6 +375,7 @@ func _fill_menu() -> void:
 		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
 		b.disabled = not LillomonBattle.can_use(mine, t)
+		b.set_meta(LillomonKeys.LEAD, true)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
 	var row := HBoxContainer.new()
