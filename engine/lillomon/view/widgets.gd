@@ -7,11 +7,29 @@ extends RefCounted
 static func text(words: String, size: int, colour := LillomonPalette.INK, title := false) -> Label:
 	var label := Label.new()
 	label.text = words
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", roundi(size * LillomonFonts.SCALE))
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_constant_override("outline_size", 0)
-	label.add_theme_font_override("font", LilloTheme.TITLE_FONT if title else LilloTheme.BODY_FONT)
+	label.add_theme_font_override("font", LillomonFonts.title() if title else LillomonFonts.body())
 	return label
+
+
+## The corner every box and button in the game takes.
+const CORNER := 4
+
+
+## The core's button with its words at the size the narrow face needs.
+static func button(words: String, action: Callable, font_size := 30, height := 72.0) -> Button:
+	return LilloTheme.button(words, action, roundi(font_size * LillomonFonts.BUTTON_SCALE), height)
+
+
+## Takes the roundness and the soft shadow off a theme's buttons, so they sit with the pixel frames.
+static func square_buttons(theme: Theme) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var style := theme.get_stylebox(state, "Button") as StyleBoxFlat
+		style.set_corner_radius_all(CORNER)
+		style.shadow_size = 0
+	theme.set_constant("outline_size", "Button", 8)
 
 
 static func paper(margin := 16, radius := 2) -> StyleBoxFlat:

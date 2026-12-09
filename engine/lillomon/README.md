@@ -24,6 +24,9 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
 
 ## Art
 
+- Every word on screen is set in Jersey 15 by The Soft Type Project Authors (SIL Open Font
+  License 1.1, `assets/fonts/OFL.txt`, from the Google Fonts repository); the demo's closing
+  screen credits it and the licence ships in the package.
 - The meadow, woods, water and the walking figure are cut from "Zelda-like tilesets and sprites" by
   ArMM1998 (CC0; source and checksum in `tools/art/pack/README.md`). `tools/generate_tiles.py`
   adds the town's ground, fences and street furniture in the same palette, and

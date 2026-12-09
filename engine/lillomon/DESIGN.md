@@ -27,7 +27,10 @@ button, its chip and a creature's chips all wear it.
 - **Chips**: element (one or two), temperament (picture and name; the picture alone in a fight
   when the creature has two elements) and state.
 - **Cards**: paper with an ink border; a technique card explains itself in full.
-- **Buttons**: `LilloTheme.button`, teal with a darker lip; a technique's button is its element's colour.
+- **Type**: one face, Jersey 15 (`LillomonFonts`), a pixel face like everything else on screen;
+  titles differ by size and colour. It is narrow, so text is drawn 1.15 times the size written.
+- **Buttons**: `LilloTheme.button`, teal with a darker lip and the 4 px corner of every box
+  (`LillomonWidgets.CORNER`); a technique's button is its element's colour.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
   reference of the rest (`tools/art/creatures.py`).
 - **Screens** are built for both ways round: one column upright, two side by side when wide.

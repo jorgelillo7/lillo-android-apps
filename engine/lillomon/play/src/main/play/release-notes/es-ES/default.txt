@@ -1,4 +1,5 @@
-Beta 0.9.5
+Beta 0.9.6
+- Una sola letra de píxel en todo el juego, y botones y marcos cuadrados
 - Menús redibujados como una hoja de papel, sin textos cortados
 - El combate explica el aliento, el descanso y las flechas la primera vez que salen
 - Música más larga: cada tema dura más de un minuto

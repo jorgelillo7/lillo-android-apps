@@ -80,5 +80,5 @@ func _draw() -> void:
 	var a := action_centre()
 	draw_circle(a, ACTION_RADIUS, Color(LillomonPalette.ACCENT, 0.8))
 	draw_arc(a, ACTION_RADIUS, 0, TAU, 40, Color(1, 1, 1, 0.8), 4.0)
-	var font := LilloTheme.TITLE_FONT
+	var font := LillomonFonts.title()
 	draw_string(font, a + Vector2(-13, 15), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color.WHITE)

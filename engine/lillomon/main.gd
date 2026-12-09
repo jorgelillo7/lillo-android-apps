@@ -78,7 +78,8 @@ func _ready() -> void:
 	add_child(world)
 	add_child(layer)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ui.theme = LilloTheme.build(LilloTheme.TITLE_FONT, LillomonPalette.BUTTON, LillomonPalette.INK)
+	ui.theme = LilloTheme.build(LillomonFonts.title(), LillomonPalette.BUTTON, LillomonPalette.INK)
+	LillomonWidgets.square_buttons(ui.theme)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(ui)
 	ui.add_child(pad)
@@ -103,7 +104,7 @@ func _ready() -> void:
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.visible = false
 	top.add_child(goal)
-	team_button = LilloTheme.button(texts.t("team"), _open_team, 24, 60)
+	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 24, 60)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	team_button.offset_left = -178
 	team_button.offset_right = -22

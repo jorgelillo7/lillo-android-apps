@@ -72,8 +72,8 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	column.add_child(arena)
 	arena.add_child(_side("mine"))
 	arena.add_child(_side("foe"))
-	var panel := LillomonWidgets.panel(10 if _wide() else 18)
-	panel.custom_minimum_size = Vector2(0, 64 if _wide() else 100)
+	var panel := LillomonWidgets.panel(8 if _wide() else 18)
+	panel.custom_minimum_size = Vector2(0, 56 if _wide() else 100)
 	column.add_child(panel)
 	var line := HBoxContainer.new()
 	panel.add_child(line)
@@ -112,8 +112,9 @@ func _monster(who: String) -> LillomonMonster:
 func _side(who: String) -> Control:
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_theme_constant_override("separation", 0)
-	var box := LillomonWidgets.panel(12)
+	# A sideways screen is short: the creature's empty top rows may sit under its box.
+	side.add_theme_constant_override("separation", -20 if _wide() else 0)
+	var box := LillomonWidgets.panel(8 if _wide() else 12)
 	var inside := VBoxContainer.new()
 	box.add_child(inside)
 	var top := HBoxContainer.new()
@@ -292,7 +293,7 @@ func _fill_menu() -> void:
 			_menu.add_child(ranks)
 		ranks.add_child(LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true))
 		for r in mine.rank() + 1:
-			var pick := LilloTheme.button("+".repeat(r) if r > 0 else "·", func() -> void:
+			var pick := LillomonWidgets.button("+".repeat(r) if r > 0 else "·", func() -> void:
 				_rank_cap = r
 				_fill_menu(), 30, 48)
 			pick.custom_minimum_size.x = 84
@@ -306,7 +307,7 @@ func _fill_menu() -> void:
 	for t in mine.techniques():
 		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
 		var shown := r if r >= 0 else 0
-		var b := LilloTheme.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 56 if _wide() else 76)
+		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 48 if _wide() else 76)
 		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 		cost.position = Vector2(14, -18)
@@ -324,9 +325,9 @@ func _fill_menu() -> void:
 				hint.position.y -= 14
 				b.add_child(hint)
 		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
-		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
-		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
-		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true))
+		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
 		b.disabled = not LillomonBattle.can_use(mine, t)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(b)
@@ -341,7 +342,7 @@ func _fill_menu() -> void:
 		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
 		if a[2]:
-			var b := LilloTheme.button(a[0], a[1], 24, 48 if _wide() else 64)
+			var b := LillomonWidgets.button(a[0], a[1], 24, 42 if _wide() else 64)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
 			row.add_child(b)
@@ -355,15 +356,15 @@ func _fill_offer() -> void:
 	for treat: String in battle.treats():
 		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
 		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
-		var offer := LilloTheme.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, 48 if _wide() else 64)
+		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, 42 if _wide() else 64)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
-		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
-		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
-		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true))
+		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(offer)
-	var leave := LilloTheme.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, 48 if _wide() else 64)
+	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, 42 if _wide() else 64)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(leave)
 
@@ -450,7 +451,7 @@ func _open_list(title: String, forced: bool) -> VBoxContainer:
 	rows.add_theme_constant_override("separation", 8)
 	list.add_child(rows)
 	if not forced:
-		list.add_child(LilloTheme.button(texts.t("back"), _close_overlay, 24, 60))
+		list.add_child(LillomonWidgets.button(texts.t("back"), _close_overlay, 24, 60))
 	return rows
 
 

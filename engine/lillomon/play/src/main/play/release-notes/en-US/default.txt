@@ -1,4 +1,5 @@
-Beta 0.9.5
+Beta 0.9.6
+- One pixel typeface for the whole game, and square buttons and panels
 - Menus redrawn as a paper sheet, with no cut texts
 - A fight explains breath, resting and the arrows the first time they show
 - Longer music: each tune lasts over a minute

@@ -14,14 +14,14 @@ var letter_size := 110
 func _init(text: String, font_size: int) -> void:
 	words = text
 	letter_size = font_size
-	var font: Font = LilloTheme.TITLE_FONT
+	var font: Font = LillomonFonts.title()
 	custom_minimum_size = Vector2(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, letter_size).x,
 		letter_size * (1.2 + BOUNCE * 2.0))
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _draw() -> void:
-	var font: Font = LilloTheme.TITLE_FONT
+	var font: Font = LillomonFonts.title()
 	var edge := int(letter_size * EDGE)
 	var x := (size.x - custom_minimum_size.x) / 2.0
 	var base := letter_size * (0.95 + BOUNCE)

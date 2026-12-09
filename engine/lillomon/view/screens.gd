@@ -158,10 +158,10 @@ func show_title(can_continue: bool) -> void:
 	page.add_child(column)
 	LilloFx.pop_in(title)
 	if can_continue:
-		column.add_child(LilloTheme.button(texts.t("continue"), func() -> void: continued.emit(), 36, 84))
-		column.add_child(LilloTheme.button(texts.t("erase"), _confirm_erase, 28, 64))
+		column.add_child(LillomonWidgets.button(texts.t("continue"), func() -> void: continued.emit(), 36, 84))
+		column.add_child(LillomonWidgets.button(texts.t("erase"), _confirm_erase, 28, 64))
 	else:
-		column.add_child(LilloTheme.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
+		column.add_child(LillomonWidgets.button(texts.t("new_game"), func() -> void: new_game.emit(), 36, 84))
 	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
 	beta.add_theme_constant_override("outline_size", 8)
 	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)
@@ -176,8 +176,8 @@ func _confirm_erase() -> void:
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(ask)
-	column.add_child(LilloTheme.button(texts.t("no"), func() -> void: show_title(true), 36, 84))
-	column.add_child(LilloTheme.button(texts.t("yes_erase"), func() -> void: new_game.emit(), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("no"), func() -> void: show_title(true), 36, 84))
+	column.add_child(LillomonWidgets.button(texts.t("yes_erase"), func() -> void: new_game.emit(), 28, 64))
 
 
 func show_heroes() -> void:
@@ -197,7 +197,7 @@ func show_heroes() -> void:
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(250, 250)
 		card.add_child(face)
-		card.add_child(LilloTheme.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 34, 80))
+		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 34, 80))
 		row.add_child(card)
 
 
@@ -221,7 +221,7 @@ func show_difficulty() -> void:
 		card.add_child(inside)
 		for line: String in texts.lines("about_" + difficulty):
 			inside.add_child(LillomonWidgets.text("· " + line, 26 if wide else 30, LillomonPalette.INK))
-		inside.add_child(LilloTheme.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 76))
+		inside.add_child(LillomonWidgets.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 76))
 		row.add_child(card)
 	var note := LillomonWidgets.text(texts.t("how_hard_note"), 26, LillomonPalette.MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -243,7 +243,7 @@ func show_starters() -> void:
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	about.custom_minimum_size = Vector2(0, 76)
-	var pick := LilloTheme.button(texts.t("pick"), func() -> void: pass, 36, 84)
+	var pick := LillomonWidgets.button(texts.t("pick"), func() -> void: pass, 36, 84)
 	pick.disabled = true
 	var chosen := {"id": ""}
 	pick.pressed.connect(func() -> void:
@@ -315,20 +315,20 @@ func show_team(save: LillomonSave) -> void:
 	buttons.add_theme_constant_override("h_separation", 10)
 	buttons.add_theme_constant_override("v_separation", 10)
 	column.add_child(buttons)
-	for b in [LilloTheme.button(texts.t("bag"), func() -> void: show_bag(save), 26, 68),
-			LilloTheme.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
-			LilloTheme.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
-			LilloTheme.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
-			LilloTheme.button(texts.t("difficulty_" + save.difficulty), func() -> void:
+	for b in [LillomonWidgets.button(texts.t("bag"), func() -> void: show_bag(save), 26, 68),
+			LillomonWidgets.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
+			LillomonWidgets.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
+			LillomonWidgets.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
+			LillomonWidgets.button(texts.t("difficulty_" + save.difficulty), func() -> void:
 				var order: Array = LillomonBattle.DIFFICULTY.keys()
 				save.difficulty = order[(order.find(save.difficulty) + 1) % order.size()]
 				speed_changed.emit()
 				show_team(save), 26, 68),
-			LilloTheme.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
+			LillomonWidgets.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
 				save.fast = not save.fast
 				speed_changed.emit()
 				show_team(save), 26, 68),
-			LilloTheme.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68)]:
+			LillomonWidgets.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
 
@@ -370,7 +370,7 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(hint, 540.0)
 	column.add_child(hint)
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
 ## What the player is after now, in words.
@@ -460,13 +460,13 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
-	var first := LilloTheme.button(texts.t("leads") if index == 0 else texts.t("make_lead"), func() -> void:
+	var first := LillomonWidgets.button(texts.t("leads") if index == 0 else texts.t("make_lead"), func() -> void:
 		save.lead_with(index)
 		show_team(save), 26, 64)
 	first.disabled = index == 0
-	var pick := LilloTheme.button(texts.t("pick_techniques"), func() -> void: show_techniques(save, index), 26, 64)
+	var pick := LillomonWidgets.button(texts.t("pick_techniques"), func() -> void: show_techniques(save, index), 26, 64)
 	pick.visible = m.learnt().size() > LillomonTechniques.KNOWN
-	for b in [first, pick, LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 26, 64)]:
+	for b in [first, pick, LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 26, 64)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
 
@@ -520,7 +520,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		about.custom_minimum_size.x = 360
 		LillomonWidgets.fit(about, 360.0)
-		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 44.0 + about.custom_minimum_size.y)
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
 		words.add_child(about)
 		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -534,7 +534,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 			if not next.is_empty():
 				show_techniques(save, index, next))
 		grid.add_child(row)
-	var done := LilloTheme.button(texts.t("pick_done"), func() -> void:
+	var done := LillomonWidgets.button(texts.t("pick_done"), func() -> void:
 		if m.choose(now):
 			show_summary(save, index)
 		else:
@@ -578,14 +578,19 @@ func show_demo_end(save: LillomonSave, version: String) -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
 	var made: Array[Button] = []
-	made.append(LilloTheme.button(texts.t("demo_send"), func() -> void:
+	made.append(LillomonWidgets.button(texts.t("demo_send"), func() -> void:
 		var message := LillomonFeedback.message(save, texts, version)
 		if not LilloAndroid.share_text(message, texts.t("feedback_title")):
 			DisplayServer.clipboard_set(message)
 			made[0].text = texts.t("demo_copied"), 28, 68))
-	for b in [made[0], LilloTheme.button(texts.t("demo_go_on"), func() -> void: demo_closed.emit(), 28, 68)]:
+	for b in [made[0], LillomonWidgets.button(texts.t("demo_go_on"), func() -> void: demo_closed.emit(), 28, 68)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
+	var credits := LillomonWidgets.text(texts.t("demo_credits"), 16, LillomonPalette.MUTED)
+	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(credits, column.custom_minimum_size.x)
+	column.add_child(credits)
 
 
 ## The bag: every item carried, with what it does. A tap on one that helps a creature asks
@@ -612,7 +617,7 @@ func show_bag(save: LillomonSave, note := "") -> void:
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
 ## A shop's counter: what it sells, each at its price, and the coins left.
@@ -646,7 +651,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 				show_shop(save, stock, texts.t("too_dear")))
 		row.custom_minimum_size.x = 500
 		shelf.add_child(row)
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
 
 
 ## Asks which creature of the party gets `item`, and gives it.
@@ -667,7 +672,7 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 			else:
 				show_bag(save, texts.t("no_use")))
 		column.add_child(row)
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_bag(save), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bag(save), 28, 64))
 
 
 ## The box: pages of slots with the creatures kept, and the party beside them. A tap picks a
@@ -695,9 +700,9 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> 
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_theme_constant_override("separation", 14)
 	column.add_child(top)
-	var before := LilloTheme.button("<", func() -> void: again.call(page - 1, picked, ""), 28, 56)
+	var before := LillomonWidgets.button("<", func() -> void: again.call(page - 1, picked, ""), 28, 56)
 	before.disabled = page == 0
-	var after := LilloTheme.button(">", func() -> void: again.call(page + 1, picked, ""), 28, 56)
+	var after := LillomonWidgets.button(">", func() -> void: again.call(page + 1, picked, ""), 28, 56)
 	after.disabled = page >= save.box_pages() - 1
 	var title := LillomonWidgets.text(texts.t("box_page") % (page + 1), 36, LillomonPalette.ACCENT, true)
 	title.custom_minimum_size.x = 220
@@ -764,7 +769,7 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> 
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(hint)
-	side.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 60))
+	side.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 60))
 
 
 ## Moves the creature at `from` to `to` (each ["team"/"box", index]), swapping when `to` is
@@ -850,7 +855,7 @@ func show_bestiary(save: LillomonSave) -> void:
 		inside.add_child(name)
 		card.pressed.connect(func() -> void: show_entry(save, id, number))
 		grid.add_child(card)
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
 ## One page of the bestiary: the whole of it for a species the player has had, its shape and
@@ -900,4 +905,4 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 		elif d.evolves != "":
 			var next: String = LillomonDex.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
 			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))
-	column.add_child(LilloTheme.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))
