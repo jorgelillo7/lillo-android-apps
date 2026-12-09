@@ -507,6 +507,7 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if wide:
 		var scroll := ScrollContainer.new()
+		scroll.follow_focus = true
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.custom_minimum_size.y = view.y - 150.0
@@ -885,6 +886,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
 	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(0, view.y - (300.0 if wide else 380.0))
 	column.add_child(scroll)

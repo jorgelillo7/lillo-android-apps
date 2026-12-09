@@ -28,15 +28,20 @@ temperament adds a little against the one it beats.
 ### Requirement: Breath, rest and order
 
 A technique SHALL cost breath by its rank and never be used without enough; resting goes first,
-softens the hit taken and gives half the bar back. Then a technique that always goes first acts,
+lets half the hit taken through, gives half the bar back and makes the creature's next hit land
+half as hard again. A creature that comes in for another SHALL take that turn's hit as one resting does. Then a technique that always goes first acts,
 then the faster creature. The faster creature SHALL land critical hits more often, within a cap.
 
 #### Scenario: paying, resting and going first
 - **WHEN** a creature rests with no breath **THEN** it gets half its bar back and takes a softer hit
+- **WHEN** a creature hits after resting **THEN** that hit, and only that one, lands half as hard again
+- **WHEN** the player changes creature **THEN** the one coming in takes about half of the foe's hit
 - **WHEN** a slowed creature uses a technique that goes first **THEN** it acts before a faster foe
 - **WHEN** a faster creature attacks **THEN** its critical chance is above the plain one and under the cap
 - *Verifies:* `test_a_technique_spends_aliento_and_rest_gives_it_back`,
   `test_a_rest_goes_first_softens_the_hit_and_breath_comes_back`,
+  `test_the_hit_after_a_rest_lands_half_as_hard_again_and_only_that_one`,
+  `test_a_creature_that_comes_in_takes_the_hit_as_one_resting`,
   `test_the_player_chooses_the_rank_and_never_pays_more_than_they_have`,
   `test_the_new_jobs_do_what_they_say`, `test_the_faster_creature_lands_more_critical_hits`
 

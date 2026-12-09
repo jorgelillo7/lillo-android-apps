@@ -22,9 +22,11 @@ var stages := {}
 var stun_rest := 0
 ## The techniques its trainer picked, at most LillomonTechniques.KNOWN; empty for the last it learnt.
 var chosen: Array = []
-## In this fight: whether it has rested, and whether it has used a technique.
+## In this fight: whether it has rested, whether it has used a technique, and whether its last
+## turn was a rest, which its next hit pays back.
 var rested := false
 var opened := false
+var primed := false
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
@@ -149,6 +151,7 @@ func settle() -> void:
 	stun_rest = 0
 	rested = false
 	opened = false
+	primed = false
 
 
 func fainted() -> bool:

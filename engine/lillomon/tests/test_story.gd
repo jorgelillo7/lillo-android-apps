@@ -326,7 +326,7 @@ func test_a_trainer_fights_once_and_gives_something() -> void:
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_true(game.save.flags.get("beat_entrenador_1", false))
 	assert_eq(game.save.bag.get("bocata", 0), 1)
-	assert_eq(game.save.money, game.PRIZE_PER_LEVEL * 7, "and pays for losing")
+	assert_eq(game.save.money, game.PRIZE_PER_LEVEL * 8, "and pays for losing")
 	_talk_to("canada", "entrenador_1")
 	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 	assert_false(game.battle_view.visible, "no second fight")
@@ -547,3 +547,45 @@ func test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_m
 	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns") % ["Cangrillo", "Chatarrazo"]), "the new technique is named: %s" % [said])
 	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_leaves") % ["Cangrillo", 3, "Pinza"]), "what it leaves and where to choose: %s" % [said])
 	game.battle_view.visible = false
+
+
+func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away() -> void:
+	await wait_process_frames(2)
+	var press := InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_DPAD_DOWN
+	press.pressed = true
+	game._input(press)
+	assert_true(game.keys.active, "a controller wakes the focus")
+	await wait_process_frames(2)
+	var held := game.get_viewport().gui_get_focus_owner()
+	assert_true(held is BaseButton and game.screens.is_ancestor_of(held), "on a button of the title")
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	await wait_process_frames(2)
+	assert_null(game.get_viewport().gui_get_focus_owner(), "on the map nothing holds it: A talks, it does not open the team")
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	game._input(start)
+	await wait_process_frames(2)
+	assert_true(game.screens.visible, "Start opens the team")
+	assert_true(game.screens.is_ancestor_of(game.get_viewport().gui_get_focus_owner()))
+	var b := InputEventAction.new()
+	b.action = "ui_cancel"
+	b.pressed = true
+	game._input(b)
+	assert_true(game.keys.active)
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	game._input(key)
+	await wait_process_frames(2)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	game._input(touch)
+	assert_false(game.keys.active, "a touch puts it away")
+	await wait_process_frames(1)
+	assert_null(game.get_viewport().gui_get_focus_owner())

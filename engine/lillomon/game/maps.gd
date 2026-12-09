@@ -78,6 +78,7 @@ const MAPS := {
 			{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"},
 			{"id": "pajarera", "at": [13, 4], "actor": "nina", "facing": "down"},
 			{"id": "corredor", "at": [8, 13], "actor": "vecino", "facing": "up"},
+			{"id": "pescador", "at": [14, 9], "actor": "abuelo", "facing": "down", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
@@ -151,6 +152,7 @@ const MAPS := {
 			{"id": "jubilado", "at": [3, 11], "actor": "abuelo", "facing": "right"},
 			{"id": "vecina", "at": [20, 10], "actor": "madre", "facing": "left"},
 			{"id": "guardia_cerro", "at": [14, 15], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
+			{"id": "patinadora", "at": [9, 15], "actor": "nina", "facing": "up", "team": [["nocturcio", 6], ["liebarro", 7]], "gives": "cantimplora"},
 		],
 		"signs": [], "pictures": {},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
@@ -175,6 +177,7 @@ const MAPS := {
 		"exits": [{"at": [10, 13], "to": "valleaguado", "land": [20, 1]}, {"at": [11, 13], "to": "valleaguado", "land": [21, 1]}, {"at": [21, 10], "to": "canada", "land": [1, 6]}, {"at": [21, 11], "to": "canada", "land": [1, 7]}],
 		"npcs": [
 			{"id": "vecina_estacion", "at": [5, 9], "actor": "madre", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
+			{"id": "viajero", "at": [14, 9], "actor": "vecino", "facing": "down", "team": [["lucerna", 7], ["chivasco", 7]], "gives": "bocata"},
 			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
 		],
 		"signs": [{"at": [15, 7], "text": "sign_estacion"}], "pictures": {},
@@ -199,8 +202,8 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 6], "to": "estacion", "land": [20, 10]}, {"at": [0, 7], "to": "estacion", "land": [20, 11]}, {"at": [29, 6], "to": "realsitio", "land": [1, 10]}, {"at": [29, 7], "to": "realsitio", "land": [1, 11]}],
 		"npcs": [
-			{"id": "entrenador_1", "at": [10, 5], "actor": "vecino", "facing": "down", "team": [["liebarro", 7], ["ciguin", 7]], "gives": "bocata"},
-			{"id": "entrenadora_2", "at": [20, 8], "actor": "nina", "facing": "up", "team": [["latacol", 8], ["cardillo", 8]], "gives": "pipas"},
+			{"id": "entrenador_1", "at": [10, 5], "actor": "vecino", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
+			{"id": "entrenadora_2", "at": [20, 8], "actor": "nina", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
 		"signs": [{"at": [8, 8], "text": "sign_canada"}], "pictures": {},
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
@@ -229,9 +232,9 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}],
 		"npcs": [
-			{"id": "hilaria", "at": [13, 4], "actor": "lider", "facing": "down", "team": [["cardillo", 9], ["madejo", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
-			{"id": "aprendiz_1", "at": [10, 7], "actor": "vecino", "facing": "down", "team": [["ciguin", 9]]},
-			{"id": "aprendiza_2", "at": [15, 7], "actor": "nina", "facing": "down", "team": [["liebarro", 9], ["cardillo", 9]]},
+			{"id": "hilaria", "at": [13, 4], "actor": "lider", "facing": "down", "team": [["cardillo", 10], ["latacol", 10], ["madejo", 12]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
+			{"id": "aprendiz_1", "at": [10, 7], "actor": "vecino", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
+			{"id": "aprendiza_2", "at": [15, 7], "actor": "nina", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
 			{"id": "vet_realsitio", "at": [20, 15], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [4, 7], "actor": "madre", "facing": "down"},
@@ -276,7 +279,7 @@ static func npc_at(map: String, at: Vector2i) -> Dictionary:
 
 ## The person `id` of `map`, {} for nobody.
 ## A leader's strongest creature stands at LEADER_BASE with no stamps held and LEADER_STEP higher for each.
-const LEADER_BASE := 11
+const LEADER_BASE := 12
 const LEADER_STEP := 4
 
 

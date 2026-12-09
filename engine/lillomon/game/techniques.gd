@@ -25,7 +25,9 @@ const STUN_REST := 2
 ## Aliento every creature gets back at the end of a turn.
 const BREATH := 2
 ## The share of a hit a resting creature takes.
-const REST_COVER := 0.7
+const REST_COVER := 0.5
+## What the hit after a rest adds.
+const REST_BOOST := 1.5
 
 ## id -> {es, en, element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
 ##        state + chance [per rank] (optional: leaves the target in that state),

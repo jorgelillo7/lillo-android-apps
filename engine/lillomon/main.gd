@@ -56,6 +56,9 @@ var battle_view := LillomonBattleView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
+var keys := LillomonKeys.new()
+var _backed_at := 0
+var _backed_by := ""
 var goal: Label
 ## Steps left on which the tall grass stays quiet.
 var _calm := 0
@@ -121,6 +124,9 @@ func _ready() -> void:
 	ui.add_child(battle_view)
 	ui.add_child(screens)
 	ui.add_child(dialog)
+	keys.roots = [dialog, battle_view, screens]
+	keys.talk = dialog
+	ui.add_child(keys)
 	ui.add_child(transition)
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
@@ -835,23 +841,54 @@ func _process(_delta: float) -> void:
 		world.held = d
 
 
+## A controller's or a keyboard's buttons: they wake the focus, B or Escape goes back, and Start, X
+## or Y opens the team from the map. A touch puts the focus away.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		keys.active = false
+		return
+	if not (event is InputEventJoypadButton or event is InputEventKey \
+			or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)):
+		return
+	keys.active = true
+	if event.is_action_pressed("ui_cancel"):
+		_back("button")
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_X, JOY_BUTTON_Y] \
+			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
+		_open_team()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_action()
+
+
+## One step back: from a screen to the one before it, from the map (saving) to the title, from
+## the title out of the game. A phone may send its own request after a controller's button `by`
+## which this one came: the two count as one.
+func _back(by := "system") -> void:
+	var now := Time.get_ticks_msec()
+	if by != _backed_by and now - _backed_at < 250:
+		return
+	_backed_at = now
+	_backed_by = by
+	if in_world and not dialog.visible and not battle_view.visible and not screens.visible:
+		if save.started():
+			_keep()
+		world.locked = false
+		_show_title()
+	elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
+		screens.back()
+	elif not in_world and at_title:
+		get_tree().quit()
+	elif not in_world:
+		_show_title()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and in_world and save.started():
 		_keep()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if in_world and not dialog.visible and not battle_view.visible and not screens.visible:
-			if save.started():
-				_keep()
-			world.locked = false
-			_show_title()
-		elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
-			screens.back()
-		elif not in_world and at_title:
-			get_tree().quit()
-		elif not in_world:
-			_show_title()
+		_back()

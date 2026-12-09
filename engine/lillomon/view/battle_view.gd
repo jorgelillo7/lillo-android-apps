@@ -243,6 +243,8 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
 	if m.state != "":
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
+	if m.primed:
+		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
 	var stages: HBoxContainer = _sides[who].stages
 	for child in stages.get_children():
 		child.queue_free()
@@ -468,7 +470,8 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and _busy and _overlay == null and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+	if visible and _busy and _overlay == null and (((event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed) \
+			or event.is_action_pressed("ui_accept")):
 		_tapped = true
 
 
@@ -607,6 +610,7 @@ func _on_rest(e: Dictionary) -> void:
 	LillomonSound.play("rest")
 	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
 	_show_aliento()
+	_show_chips(e.who)
 	await _say(texts.t("rests") % _monster(e.who).name())
 
 
@@ -753,6 +757,7 @@ func _on_technique(e: Dictionary) -> void:
 	var element := LillomonTechniques.element(e.technique)
 	_message.text = texts.t("used") % [actor.name(), LillomonTechniques.label(e.technique, e.rank, texts.language)]
 	_show_aliento()
+	_show_chips(e.who)
 	LillomonSound.play(element)
 	if not LillomonTechniques.hits(e.technique):
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)

@@ -17,7 +17,7 @@ const DONS := {
 	"sacudida": "a state lasts one turn less on it",
 	"caracter": "its temperament counts double when it has the edge",
 	"arranque": "its first technique of a fight costs nothing",
-	"caparazon": "resting, it takes half a hit instead of most of it",
+	"caparazon": "resting, it takes a third of a hit instead of half",
 	"tenaz": "it cannot be stunned",
 }
 

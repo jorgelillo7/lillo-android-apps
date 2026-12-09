@@ -940,12 +940,12 @@ func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
 
 
 func test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head() -> void:
-	var team := [["cardillo", 9], ["madejo", 11]]
-	assert_eq(LillomonMaps.leader_team(team, 0), [["cardillo", 9], ["madejo", 11]], "with no stamps, as written")
+	var team := [["cardillo", 10], ["madejo", 12]]
+	assert_eq(LillomonMaps.leader_team(team, 0), [["cardillo", 10], ["madejo", 12]], "with no stamps, as written")
 	var later := LillomonMaps.leader_team(team, 3)
 	assert_eq(later[1][1], LillomonMaps.LEADER_BASE + 3 * LillomonMaps.LEADER_STEP)
 	assert_eq(later[0], ["erizal", later[1][1] - 2], "the team keeps its steps and grows into its later forms")
-	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 12, "an offset moves the whole team")
+	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 13, "an offset moves the whole team")
 	assert_eq(LillomonBattle.DIFFICULTY.hard.leader, 0, "tough is brains, not levels")
 	assert_eq(LillomonBattle.DIFFICULTY.easy.leader, -1)
 	assert_eq(LillomonMaps.leader_team(team, 20)[1][1], LillomonMonster.MAX_LEVEL)
@@ -1187,3 +1187,48 @@ func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
 	LillomonSave.remember_slot(2, path)
 	assert_eq(LillomonSave.last_slot(path), 2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_the_hit_after_a_rest_lands_half_as_hard_again_and_only_that_one() -> void:
+	var rested := 0
+	var plain := 0
+	for s in range(1, 80):
+		var a := _fight(LillomonMonster.new("liebarro", 10), LillomonMonster.new("latacol", 10), false, s)
+		a.turn(LillomonTechniques.REST)
+		assert_true(a.mine.primed, "a rest winds the next hit up")
+		for e: Dictionary in a.turn("embestida:0"):
+			if e.type == "technique" and e.who == "mine" and not e.crit:
+				assert_true(e.get("primed", false))
+				rested += e.damage
+		assert_false(a.mine.primed, "and it is spent on that hit")
+		var b := _fight(LillomonMonster.new("liebarro", 10), LillomonMonster.new("latacol", 10), false, s)
+		for e: Dictionary in b.turn("embestida:0"):
+			if e.type == "technique" and e.who == "mine" and not e.crit:
+				plain += e.damage
+	assert_almost_eq(float(rested) / plain, LillomonTechniques.REST_BOOST, 0.2)
+
+
+func test_a_creature_that_comes_in_takes_the_hit_as_one_resting() -> void:
+	var covered := 0
+	var bare := 0
+	for s in range(1, 80):
+		var a := _fight([LillomonMonster.new("latacol", 20), LillomonMonster.new("liebarro", 20)], LillomonMonster.new("liebarro", 20), false, s)
+		for e: Dictionary in a.turn(LillomonBattle.SWITCH + "1"):
+			if e.type == "technique" and e.who == "foe" and not e.crit:
+				covered += e.damage
+		var b := _fight(LillomonMonster.new("liebarro", 20), LillomonMonster.new("liebarro", 20), false, s)
+		for e: Dictionary in b.turn(LillomonBattle.at("zancadilla", 0)):
+			if e.type == "technique" and e.who == "foe" and LillomonTechniques.hits(e.technique) and not e.crit:
+				bare += e.damage
+	assert_gt(covered, 0)
+	assert_lt(float(covered) / bare, 0.75, "about the share a rest lets through")
+
+
+func test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight() -> void:
+	for map: String in ["humedal", "valleaguado", "estacion", "canada", "realsitio"]:
+		var trainers: Array = LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.has("team"))
+		assert_gt(trainers.size(), 0, map)
+		for n: Dictionary in trainers:
+			assert_gt(n.team.size(), 1, "%s brings more than one" % n.id)
+	var hilaria: Dictionary = LillomonMaps.npc("realsitio", "hilaria")
+	assert_eq(hilaria.team.size(), 3, "the leader brings three")

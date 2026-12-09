@@ -2,7 +2,8 @@
 ## time. Each turn the player uses a technique, rests, changes creature or uses an item; the foe
 ## uses a technique or rests, and a leader may change creature or use an item. A change or an item
 ## goes before anything; a creature that rests goes next and takes less from that turn's hits; then
-## a technique that goes first; then the faster one. A beaten wild creature waits for a treat.
+## a technique that goes first; then the faster one. A creature that comes in takes that turn's hit
+## as one resting does, and the hit after a rest lands harder. A beaten wild creature waits for a treat.
 class_name LillomonBattle
 extends RefCounted
 
@@ -44,7 +45,7 @@ const RIVAL_HANDICAP := 2
 const CRIT_ONE_IN := 12
 const CRIT := 1.5
 ## The share of a hit a resting creature takes with the don for it.
-const CAPARAZON_COVER := 0.5
+const CAPARAZON_COVER := 0.3
 ## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
 const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
@@ -328,7 +329,9 @@ func turn(choice: String) -> Array:
 		return events
 	var other := _foe_plan()
 	var foe_busy := other == FOE_SWITCH or other == FOE_ITEM
-	_resting = {"mine": choice == LillomonTechniques.REST, "foe": other == LillomonTechniques.REST}
+	_resting = {"mine": choice == LillomonTechniques.REST or choice.begins_with(SWITCH),
+		"foe": other == LillomonTechniques.REST or other == FOE_SWITCH}
+	var rests := {"mine": choice == LillomonTechniques.REST, "foe": other == LillomonTechniques.REST}
 	if choice.begins_with(SWITCH):
 		if _switch(int(choice.trim_prefix(SWITCH)), events):
 			_foe_acts(other, events)
@@ -345,8 +348,8 @@ func turn(choice: String) -> Array:
 		var hurry := {"mine": LillomonTechniques.first(choice.get_slice(":", 0)), "foe": LillomonTechniques.first(other)}
 		if hurry.mine != hurry.foe:
 			mine_first = hurry.mine
-		if _resting.mine != _resting.foe:
-			mine_first = _resting.mine
+		if rests.mine != rests.foe:
+			mine_first = rests.mine
 		if not mine_first:
 			order.reverse()
 		for step in order:
@@ -431,11 +434,14 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	if r < 0:
 		var share := 1.0 if actor.don() == "siesta" and not actor.rested else LillomonTechniques.REST_SHARE
 		actor.rested = true
+		actor.primed = true
 		actor.aliento = mini(actor.max_aliento(), actor.aliento + int(ceil(actor.max_aliento() * share)))
 		events.append({"type": "rest", "who": who})
 		return
 	actor.aliento -= cost(actor, technique, r)
 	actor.opened = true
+	var was_primed := actor.primed
+	actor.primed = false
 	var family: Dictionary = LillomonTechniques.FAMILIES[technique]
 	var hits: bool = LillomonTechniques.hits(technique)
 	var event := {"type": "technique", "who": who, "technique": technique, "rank": r, "damage": 0, "effect": 1.0,
@@ -446,6 +452,9 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.missed = true
 			return
 		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
+		if was_primed:
+			dealt = int(dealt * LillomonTechniques.REST_BOOST)
+			event.primed = true
 		if _resting[other] and not family.get("pierce", false):
 			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
 		if rng.randf() < crit_chance(actor, target):

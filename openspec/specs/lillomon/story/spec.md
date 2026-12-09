@@ -79,3 +79,26 @@ title, and only from the title out of the game. A tune loops at its end.
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
   `test_a_tune_loops_at_its_end_and_not_before`
+
+### Requirement: Somebody to fight on the way
+
+Every map between the first town and the first stamp SHALL have a trainer who fights when spoken
+to, with more than one creature, and the leader SHALL bring three.
+
+#### Scenario: trainers before the leader
+- **WHEN** the player walks from the wetland to the Real Sitio **THEN** each map on the way has a trainer with two creatures or more
+- **WHEN** the player meets the first leader **THEN** she has three creatures
+- *Verifies:* `test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight`
+
+### Requirement: Played with a controller or a keyboard
+
+The game SHALL be playable without touching the screen: the directions walk and move between
+buttons, A talks and presses the button in focus, B goes one step back and Start, X or Y opens the
+team from the map. While such a device is in use one button of the screen on top SHALL hold the
+focus, ringed; on the map none does. A touch puts the focus away.
+
+#### Scenario: a controller in the menus and on the map
+- **WHEN** a controller button is pressed on the title **THEN** a button of the title holds the focus
+- **WHEN** the player is on the map **THEN** no button holds the focus and Start opens the team
+- **WHEN** the screen is touched **THEN** the focus goes away
+- *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`
