@@ -82,10 +82,9 @@ static func bar(colour: Color, height := 14.0) -> ProgressBar:
 ## Gives a wrapping `label` of 22-pixel text the height its words need at `width` pixels, which a
 ## label inside nested boxes does not always work out for itself.
 static func fit(label: Label, width: float) -> void:
-	var rows := 0
-	for line in label.text.split("\n"):
-		rows += maxi(1, ceili(line.length() * 11.0 / width))
-	label.custom_minimum_size.y = rows * 30.0 + 4.0
+	var font := label.get_theme_font("font")
+	var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, label.get_theme_font_size("font_size"))
+	label.custom_minimum_size.y = ceilf(measured.y) + 4.0
 
 
 ## A creature's sprite, pixels kept square.

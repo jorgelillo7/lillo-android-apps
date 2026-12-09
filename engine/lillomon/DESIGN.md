@@ -2,7 +2,7 @@
 
 A 2D top-down world in 16-bit pixel art, set in the Corredor del Henares, and fights seen from the
 side with the two creatures on a painted street. Everything is our own: places, creatures, names,
-mechanics and words (plan: [docs/plans/monster-rpg.md](../../docs/plans/monster-rpg.md)).
+mechanics and words (scope: this game's README).
 
 ## Palette
 

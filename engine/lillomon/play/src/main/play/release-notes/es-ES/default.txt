@@ -1,4 +1,4 @@
-Beta 0.9.4
-- Combates redibujados en un solo estilo de píxel: fondos, ataques y criaturas que respiran
-- Un modo normal más ágil y frases de combate más cortas
-- Un lillomon sube de nivel y evoluciona al caer cada rival
+Beta 0.9.5
+- Menús redibujados como una hoja de papel, sin textos cortados
+- El combate explica el aliento, el descanso y las flechas la primera vez que salen
+- Música más larga: cada tema dura más de un minuto

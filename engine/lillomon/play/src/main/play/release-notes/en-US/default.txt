@@ -1,4 +1,4 @@
-Beta 0.9.4
-- Fights redrawn in one pixel style: backdrops, attacks and creatures that breathe
-- A quicker normal game and shorter fight lines
-- A lillomon levels up and evolves as each rival falls
+Beta 0.9.5
+- Menus redrawn as a paper sheet, with no cut texts
+- A fight explains breath, resting and the arrows the first time they show
+- Longer music: each tune lasts over a minute

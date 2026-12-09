@@ -114,16 +114,23 @@ def tune(form: list, bpm: int, bars: int, chords: list, melody: list, beat: list
     return out
 
 
+TUNE_RATE = 16000
+
+
 def write_tune(path, samples: list, peak=0.85) -> None:
-    """Writes a tune at half the synthesiser's rate: a minute of music stays small, and these
-    square and triangle voices lose nothing a phone's speaker would play."""
-    halved = [(samples[i] + samples[i + 1]) / 2 for i in range(0, len(samples) - 1, 2)]
-    scale = peak / max(1e-9, max(abs(v) for v in halved))
+    """Writes a tune at TUNE_RATE, each sample the mean of those it replaces: a minute of music
+    stays small, and these square and triangle voices lose little a phone's speaker would play."""
+    step = RATE / TUNE_RATE
+    slow = []
+    for i in range(int(len(samples) / step)):
+        chunk = samples[int(i * step):max(int(i * step) + 1, int((i + 1) * step))]
+        slow.append(sum(chunk) / len(chunk))
+    scale = peak / max(1e-9, max(abs(v) for v in slow))
     with wave.open(str(path), "wb") as out:
         out.setnchannels(1)
         out.setsampwidth(2)
-        out.setframerate(RATE // 2)
-        out.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, v * scale)) * 32767)) for v in halved))
+        out.setframerate(TUNE_RATE)
+        out.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, v * scale)) * 32767)) for v in slow))
 
 
 MUSIC = {

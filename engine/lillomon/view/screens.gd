@@ -21,6 +21,9 @@ func _ready() -> void:
 	visible = false
 
 
+var _sheet: Control
+
+
 func _open(colour: Color) -> VBoxContainer:
 	for child in get_children():
 		child.queue_free()
@@ -43,15 +46,28 @@ func _open(colour: Color) -> VBoxContainer:
 	column.custom_minimum_size = Vector2(560, 0)
 	if sheet:
 		var page := PanelContainer.new()
-		page.add_theme_stylebox_override("panel", LillomonWidgets.page(4 if view.x > view.y else 20))
+		page.add_theme_stylebox_override("panel", LillomonWidgets.page(12 if view.x > view.y else 20))
+		page.modulate.a = 0.0
 		if view.x > view.y:
 			column.add_theme_constant_override("separation", 8)
 		centre.add_child(page)
 		page.add_child(column)
+		if not resized.is_connected(_refit):
+			resized.connect(_refit)
+		_sheet = page
 		_shrink_to_fit(page)
 	else:
 		centre.add_child(column)
 	return column
+
+
+## A turned phone: the sheet that is open goes back to its own size and is fitted again.
+func _refit() -> void:
+	if is_instance_valid(_sheet) and visible:
+		_sheet.scale = Vector2.ONE
+		_sheet.modulate.a = 0.0
+		(_sheet.get_parent() as Container).queue_sort()
+		_shrink_to_fit(_sheet)
 
 
 ## Shrinks a sheet whose contents have come out taller or wider than the screen until all of it
@@ -61,6 +77,7 @@ func _shrink_to_fit(page: Control) -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(page):
 		return
+	page.modulate.a = 1.0
 	var reach := _reach(page, Rect2(page.global_position, page.size))
 	var screen := Rect2(global_position, size).grow(-12.0)
 	if screen.encloses(reach):
@@ -397,12 +414,10 @@ func show_summary(save: LillomonSave, index: int) -> void:
 		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don())], 22, LillomonPalette.INK)
 		don.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		LillomonWidgets.fit(don, 330.0)
-		don.custom_minimum_size.y *= 1.1
 		who.add_child(don)
 	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament), 22, LillomonPalette.MUTED)
 	temper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(temper, 330.0)
-	temper.custom_minimum_size.y *= 1.1
 	who.add_child(temper)
 	var figures := GridContainer.new()
 	figures.columns = 4
@@ -503,9 +518,9 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		var lines: PackedStringArray = LillomonWidgets.technique_about(t, m, texts).split("\n")
 		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], 18, LillomonPalette.MUTED)
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var rows := maxi(1, ceili(about.text.length() * 9.5 / 360.0))
-		about.custom_minimum_size = Vector2(360, 25.0 * rows + 4.0)
-		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 46.0 + 25.0 * rows)
+		about.custom_minimum_size.x = 360
+		LillomonWidgets.fit(about, 360.0)
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 44.0 + about.custom_minimum_size.y)
 		words.add_child(about)
 		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER

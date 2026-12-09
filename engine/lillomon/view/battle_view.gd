@@ -92,6 +92,17 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	_refresh("foe")
 	_fill_menu()
 	_enter()
+	_tip_after(opening)
+
+
+## Follows a fight's opening line with the tip its first turn calls for, unless the player has moved on.
+func _tip_after(opening: String) -> void:
+	var fight := battle
+	await get_tree().create_timer(maxf(pause, 1.2) + 1.0).timeout
+	if battle == fight and not _busy and _message.text == opening and not battle.over():
+		var tip := _tip()
+		if tip != "":
+			_message.text = tip
 
 
 func _monster(who: String) -> LillomonMonster:
