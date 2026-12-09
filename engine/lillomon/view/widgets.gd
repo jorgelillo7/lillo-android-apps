@@ -14,7 +14,7 @@ static func text(words: String, size: int, colour := LillomonPalette.INK, title 
 	return label
 
 
-static func paper(margin := 16, radius := 14) -> StyleBoxFlat:
+static func paper(margin := 16, radius := 2) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = LillomonPalette.PAPER
 	style.border_color = LillomonPalette.INK
@@ -243,7 +243,7 @@ static func item_row(item: String, count: int, texts: LillomonTexts, tail := "")
 	var row := Button.new()
 	row.custom_minimum_size = Vector2(0, 116)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		row.add_theme_stylebox_override(state, paper(8, 12))
+		row.add_theme_stylebox_override(state, paper(8))
 	var inside := HBoxContainer.new()
 	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inside.offset_left = 12
@@ -329,7 +329,7 @@ static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> But
 	var row := Button.new()
 	row.custom_minimum_size = Vector2(0, 92)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var style := paper(8, 12)
+		var style := paper(8)
 		if first:
 			style.border_color = LillomonPalette.ACCENT
 		row.add_theme_stylebox_override(state, style)

@@ -47,7 +47,7 @@ func _open(colour: Color) -> VBoxContainer:
 	if sheet:
 		var page := PanelContainer.new()
 		page.add_theme_stylebox_override("panel", LillomonWidgets.page(12 if view.x > view.y else 20))
-		page.modulate.a = 0.0
+		page.modulate.a = 0.0 if view.x > view.y else 1.0
 		if view.x > view.y:
 			column.add_theme_constant_override("separation", 8)
 		centre.add_child(page)
@@ -493,7 +493,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		row.toggle_mode = false
 		row.custom_minimum_size = Vector2(540, 74 if wide else 84)
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var box := LillomonWidgets.paper(8, 12)
+			var box := LillomonWidgets.paper(8)
 			box.border_color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)] if on else LillomonPalette.MUTED
 			box.bg_color = LillomonPalette.PAPER if on else LillomonPalette.PAPER.darkened(0.08)
 			row.add_theme_stylebox_override(state, box)
@@ -822,7 +822,7 @@ func show_bestiary(save: LillomonSave) -> void:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.disabled = not known
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var style := LillomonWidgets.paper(8, 12)
+			var style := LillomonWidgets.paper(8)
 			if save.caught.has(id):
 				style.border_color = LillomonPalette.ELEMENT[LillomonDex.SPECIES[id].element]
 			card.add_theme_stylebox_override(state, style)
