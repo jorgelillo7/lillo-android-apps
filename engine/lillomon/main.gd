@@ -622,6 +622,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false) -> b
 	battle_view.scene = SCENES.get(world.map, "campo")
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
+	battle_view.told = save.flags
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)

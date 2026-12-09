@@ -39,6 +39,8 @@ var _tapped := false
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
 var known := {}
+## The saved game's flags: the tips already given are marked here.
+var told := {}
 
 
 func _ready() -> void:
@@ -123,8 +125,12 @@ func _side(who: String) -> Control:
 	if who == "mine":
 		_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 10)
 		inside.add_child(_aliento)
+		var breath := HBoxContainer.new()
+		breath.add_theme_constant_override("separation", 6)
+		inside.add_child(breath)
+		breath.add_child(LillomonWidgets.breath_mark(LillomonPalette.MUTED, 2))
 		_aliento_text = LillomonWidgets.text("", 20, LillomonPalette.MUTED)
-		inside.add_child(_aliento_text)
+		breath.add_child(_aliento_text)
 		_xp = LillomonWidgets.bar(LillomonPalette.XP, 6)
 		inside.add_child(_xp)
 	side.add_child(box)
@@ -289,8 +295,11 @@ func _fill_menu() -> void:
 	for t in mine.techniques():
 		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
 		var shown := r if r >= 0 else 0
-		var label := "%s · %d" % [LillomonTechniques.label(t, shown, texts.language), LillomonBattle.cost(mine, t, shown)]
-		var b := LilloTheme.button(label, func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 56 if _wide() else 76)
+		var b := LilloTheme.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 56 if _wide() else 76)
+		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
+		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		cost.position = Vector2(14, -18)
+		b.add_child(cost)
 		if LillomonTechniques.hits(t):
 			var hint: Control
 			var effect := float(LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))) + 1.0
@@ -505,8 +514,17 @@ func _choose(choice: String, forced := false) -> void:
 	elif battle.must_switch:
 		_open_team(true)
 	else:
-		_message.text = ""
+		_message.text = _tip()
 		_set_enabled(true)
+
+
+## The line that explains what this turn shows for the first time, marked as given; "" when none.
+func _tip() -> String:
+	var tip := LillomonTips.next(battle, known, told)
+	if tip == "":
+		return ""
+	told[tip] = true
+	return texts.t(tip)
 
 
 func _finish() -> void:

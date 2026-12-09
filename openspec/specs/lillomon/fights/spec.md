@@ -79,6 +79,15 @@ A wild creature never plays so. Raised and lowered figures show in the fight box
 - *Verifies:* `test_on_tough_every_trainer_plays_with_their_head_and_leads_with_a_counter`,
   `test_a_foe_with_its_head_works_on_the_figures_when_it_pays`
 
+### Requirement: Things explained when they first show
+
+A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the
+first time each shows, in one line, and never again in the same saved game.
+
+#### Scenario: once each, in the turn that shows it
+- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
+- *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
+
 ### Requirement: Attacks on screen
 
 Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and

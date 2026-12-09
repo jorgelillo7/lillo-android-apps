@@ -2,14 +2,17 @@
 
 Every sound is synthesised with engine/core/tools/lillo_sfx.py and every tune is our own: nothing
 is sampled or transcribed from anywhere.
-Usage (repo root): .venv/bin/python engine/lillomon/tools/generate_sounds.py
+Usage (repo root): .venv/bin/python engine/lillomon/tools/generate_sounds.py [name ...]
 """
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "core" / "tools"))
-from lillo_sfx import chord, mix, note, noise, sequence, silence, song, tone, write  # noqa: E402
+import struct  # noqa: E402
+import wave  # noqa: E402
+
+from lillo_sfx import RATE, chord, mix, note, noise, sequence, silence, song, tone, write  # noqa: E402
 
 OUT = ROOT / "assets" / "sounds"
 
@@ -79,9 +82,54 @@ SOUNDS = {
 }
 
 
+def shifted(name: str, octaves: int) -> str:
+    """The note `name` moved by whole octaves; a rest stays a rest."""
+    return name if name == "-" else "%s%d" % (name[:-1], int(name[-1]) + octaves)
+
+
+def arpeggio(chords: list, bars: int, falling: bool) -> list:
+    """A melody made of each bar's chord, a note per beat, so a section can rest from the tune."""
+    out = []
+    for b in range(bars):
+        names = [n[:-1] for n in chords[b % len(chords)]]
+        steps = [names[2] + "5", names[1] + "5", names[0] + "5", names[1] + "5"] if falling \
+            else [names[0] + "5", names[1] + "5", names[2] + "5", names[1] + "5"]
+        out += [(step, 2) for step in steps]
+    return out
+
+
+def tune(form: list, bpm: int, bars: int, chords: list, melody: list, beat: list, lead="square") -> list:
+    """A long loop out of one tune: `form` lists its sections. "A" is the tune as written, "low" the
+    tune an octave down on a soft lead over a bare beat, "arp" and "fall" the chords alone, rising
+    or falling. Every section is `bars` long, so the joins fall on a bar line."""
+    bare = ["k" if hit == "k" else "h" if hit == "s" else "." for hit in beat]
+    out = []
+    for section in form:
+        if section == "A":
+            out += song(bpm, bars, chords, melody, beat, lead=lead)
+        elif section == "low":
+            out += song(bpm, bars, chords, [(shifted(n, -1), length) for n, length in melody], bare, lead="triangle")
+        else:
+            out += song(bpm, bars, chords, arpeggio(chords, bars, section == "fall"), bare, lead="sine")
+    return out
+
+
+def write_tune(path, samples: list, peak=0.85) -> None:
+    """Writes a tune at half the synthesiser's rate: a minute of music stays small, and these
+    square and triangle voices lose nothing a phone's speaker would play."""
+    halved = [(samples[i] + samples[i + 1]) / 2 for i in range(0, len(samples) - 1, 2)]
+    scale = peak / max(1e-9, max(abs(v) for v in halved))
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(RATE // 2)
+        out.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, v * scale)) * 32767)) for v in halved))
+
+
 MUSIC = {
     # The title: warm and unhurried, in F.
-    "music_title": lambda: song(
+    "music_title": lambda: tune(
+        ["A", "arp", "low", "A"],
         88, 8, [("F2", "A3", "C4"), ("C3", "E3", "G3"), ("D2", "F3", "A3"), ("A#2", "D3", "F3")],
         [("C5", 2), ("F5", 2), ("A5", 4), ("G5", 2), ("E5", 2), ("C5", 4),
          ("D5", 2), ("F5", 2), ("A5", 2), ("D6", 2), ("C6", 4), ("A#5", 2), ("A5", 2),
@@ -89,7 +137,8 @@ MUSIC = {
          ("F5", 2), ("A5", 2), ("D6", 2), ("C6", 2), ("A#5", 2), ("A5", 2), ("F5", 4)],
         list("k.......h...h..."), lead="triangle"),
     # The farm and the park: a walk in the country, in G.
-    "music_campo": lambda: song(
+    "music_campo": lambda: tune(
+        ["A", "arp", "low", "A"],
         96, 8, [("G2", "B3", "D4"), ("E2", "G3", "B3"), ("C3", "E3", "G3"), ("D3", "F#3", "A3")],
         [("D5", 2), ("G5", 2), ("B5", 2), ("A5", 2), ("G5", 2), ("E5", 2), ("G5", 4),
          ("E5", 2), ("G5", 2), ("C6", 2), ("B5", 2), ("A5", 4), ("D5", 2), ("F#5", 2),
@@ -97,7 +146,8 @@ MUSIC = {
          ("C6", 2), ("B5", 2), ("A5", 2), ("G5", 2), ("A5", 2), ("F#5", 2), ("G5", 4)],
         list("k...h...s...h.h."), lead="triangle"),
     # The town: busier, in C.
-    "music_barrio": lambda: song(
+    "music_barrio": lambda: tune(
+        ["A", "arp", "low", "A"],
         112, 8, [("C3", "E3", "G3"), ("A2", "C4", "E4"), ("F2", "A3", "C4"), ("G2", "B3", "D4")],
         [("E5", 1), ("G5", 1), ("C6", 2), ("G5", 2), ("E5", 2), ("A5", 2), ("C6", 2), ("E5", 2), ("A5", 2),
          ("F5", 1), ("A5", 1), ("C6", 2), ("A5", 2), ("F5", 2), ("G5", 2), ("B5", 2), ("D6", 4),
@@ -105,7 +155,8 @@ MUSIC = {
          ("F5", 2), ("A5", 2), ("G5", 2), ("F5", 2), ("E5", 2), ("D5", 2), ("C5", 4)],
         list("k.h.s.h.k.h.s.hh"), lead="square"),
     # A wild fight: quick, in A minor.
-    "music_combate": lambda: song(
+    "music_combate": lambda: tune(
+        ["A", "arp", "low", "fall", "A"],
         152, 8, [("A2", "C4", "E4"), ("F2", "A3", "C4"), ("G2", "B3", "D4"), ("E2", "G#3", "B3")],
         [("A5", 1), ("A5", 1), ("E5", 1), ("A5", 1), ("C6", 2), ("B5", 1), ("A5", 1),
          ("F5", 1), ("A5", 1), ("C6", 2), ("A5", 1), ("F5", 1), ("A5", 2),
@@ -117,7 +168,8 @@ MUSIC = {
          ("E6", 2), ("D6", 1), ("C6", 1), ("B5", 2), ("G#5", 2)],
         list("k.h.s.hhk.k.s.h."), lead="square"),
     # The rival: faster and darker, in D minor.
-    "music_rival": lambda: song(
+    "music_rival": lambda: tune(
+        ["A", "arp", "low", "fall", "A", "A"],
         164, 8, [("D2", "F3", "A3"), ("A#2", "D3", "F3"), ("C3", "E3", "G3"), ("A2", "C#4", "E4")],
         [("D5", 1), ("D5", 1), ("A5", 1), ("D5", 1), ("F5", 1), ("E5", 1), ("D5", 2),
          ("A#4", 1), ("D5", 1), ("F5", 1), ("A#5", 1), ("A5", 2), ("F5", 2),
@@ -133,8 +185,13 @@ MUSIC = {
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in {**SOUNDS, **MUSIC}.items():
-        write(OUT / f"{name}.wav", make())
+    only = sys.argv[1:]
+    for name, make in SOUNDS.items():
+        if not only or name in only:
+            write(OUT / f"{name}.wav", make())
+    for name, make in MUSIC.items():
+        if not only or name in only:
+            write_tune(OUT / f"{name}.wav", make())
     print(OUT, len(SOUNDS), "effects,", len(MUSIC), "tunes")
 
 

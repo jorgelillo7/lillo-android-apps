@@ -1143,3 +1143,21 @@ func test_each_foe_pays_as_it_falls_and_never_twice() -> void:
 func test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed() -> void:
 	assert_true(LillomonSave.new().fast)
 	assert_false(LillomonSave.from_dict({"version": 4, "party": [{"species": "cardillo", "level": 5}]}).fast)
+
+
+
+func test_a_fight_explains_each_thing_once_when_it_first_shows() -> void:
+	var mine := LillomonMonster.new("cangrillo", 5)
+	var battle := _fight([mine], [LillomonMonster.new("chivasco", 5)])
+	var told := {}
+	assert_eq(LillomonTips.next(battle, {}, told), "tip_breath", "breath is the first thing a fight shows")
+	told["tip_breath"] = true
+	assert_eq(LillomonTips.next(battle, {}, told), "", "an unknown foe shows no arrow and nothing else is new")
+	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "tip_arrow", "water reads strong against a known fire foe")
+	told["tip_arrow"] = true
+	mine.aliento = 0
+	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "tip_rest", "out of breath, the tip is to rest")
+	told["tip_rest"] = true
+	assert_eq(LillomonTips.next(battle, {"chivasco": true}, told), "", "nothing is said twice")
+	var grown := _fight([LillomonMonster.new("cangrillo", 12)], [LillomonMonster.new("ciguin", 5)])
+	assert_eq(LillomonTips.next(grown, {}, told), "tip_rank", "from the level that opens strengths, they are explained")

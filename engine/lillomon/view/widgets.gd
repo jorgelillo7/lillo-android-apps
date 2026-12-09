@@ -149,6 +149,45 @@ static func slot(m: LillomonMonster, side: float, picked: bool, texts: LillomonT
 	return cell
 
 
+const BREATH := [
+	"..####...",
+	".#....#..",
+	"......#..",
+	"######...",
+	".........",
+	"########.",
+	".......#.",
+	".....##..",
+]
+
+
+## The mark of breath, a gust in pixels, each `pixel` wide: beside the breath bar and on every cost.
+static func breath_mark(colour: Color, pixel: int) -> TextureRect:
+	var image := Image.create(BREATH[0].length(), BREATH.size(), false, Image.FORMAT_RGBA8)
+	for y in BREATH.size():
+		for x in BREATH[y].length():
+			if BREATH[y][x] == "#":
+				image.set_pixel(x, y, colour)
+	var rect := TextureRect.new()
+	rect.texture = ImageTexture.create_from_image(image)
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.custom_minimum_size = Vector2(image.get_width(), image.get_height()) * pixel
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## What a technique costs, on its button: the mark of breath and the number.
+static func breath_cost(cost: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 4)
+	row.add_child(breath_mark(Color.WHITE, 3))
+	row.add_child(text(str(cost), 26, Color.WHITE, true))
+	return row
+
+
 ## A small triangle, pointing up or down, in `colour`: an edge or a handicap at a glance.
 static func arrow(up: bool, colour: Color, side := 18.0) -> Control:
 	var box := Control.new()
