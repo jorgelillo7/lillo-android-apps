@@ -1,6 +1,6 @@
 # Monster-taming RPG ("Lillomon", working title): study and proposal
 
-Status: **a playable beta of Coslada on the branch `feat/lillomon-beta`** (22 creatures, fights,
+Status: **a playable beta of Coslada on the branch `feat/lillomon-beta`** (26 creatures, fights,
 capture, a box, a bestiary, a rival); not registered as an app yet. The owner's brief: a creature-collecting RPG for Android in the
 classic handheld mould (about 150 creatures, nine badges, run, bike, fish, cross water), modernised,
 with a top-down 2D look like an RPG Maker game, set in the Corredor del Henares, mixing ideas from
@@ -159,10 +159,18 @@ a lantern for caves, shears for brambles. Each opens routes back in earlier town
 
 Two axes, so a creature is read in two ways and the chart is not any existing one.
 
-- **Element** (one, sometimes two), ten in all, named after the land: **Brasa** (fire), **Río**
-  (water), **Monte** (plants), **Cierzo** (wind), **Piedra** (rock), **Chispa** (electric),
-  **Hierro** (metal), **Barro** (earth and poison), **Luz**, **Sombra**. Each beats two or three
-  and loses to two or three; the table is designed for balance and written from nothing.
+- **Element** (one, sometimes two), ten in all, with plain names a player already knows:
+  **Fuego**, **Agua**, **Planta**, **Viento**, **Roca**, **Rayo**, **Metal**, **Tierra**, **Luz**,
+  **Oscuridad**. Eight form a wheel where each beats two and loses to two, every link one a
+  player can guess (water puts out fire and wears down rock; rock stops wind and does not carry
+  lightning; lightning runs through water and metal; earth grounds lightning and smothers fire;
+  fire burns plants and melts metal; plants drink water and break earth; metal cuts rock and
+  plants; wind lifts earth). **Luz and Oscuridad** beat each other, are neutral to the rest and
+  are rare. No immunities.
+- **Three starters that are not fire, plant and water**: **Cangrillo** (Agua, a river crayfish),
+  **Lagarroca** (Roca, a lizard with a back of slates) and **Chispín** (Rayo, a sparrow charged by
+  the cables): water beats rock, rock beats lightning, lightning beats water. The rival takes the
+  one that beats the player's.
 - **Temperament**, a triangle on top, from the partner-monster tradition: **Madrugador** (early
   bird) beats **Siestero** (napper), Siestero beats **Trasnochador** (night owl), Trasnochador
   beats Madrugador. It adds a tenth to damage, so it tips a close fight and never decides one
