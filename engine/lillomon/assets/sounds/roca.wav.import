@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cump1ioip5p55"
-path="res://.godot/imported/brasa.wav-b4afc2044a3db904bec08fffebd51d83.sample"
+uid="uid://w1bbv8vol5sy"
+path="res://.godot/imported/roca.wav-6ab2093bc284f348d4df4b2970926e10.sample"
 
 [deps]
 
-source_file="res://assets/sounds/brasa.wav"
-dest_files=["res://.godot/imported/brasa.wav-b4afc2044a3db904bec08fffebd51d83.sample"]
+source_file="res://assets/sounds/roca.wav"
+dest_files=["res://.godot/imported/roca.wav-6ab2093bc284f348d4df4b2970926e10.sample"]
 
 [params]
 

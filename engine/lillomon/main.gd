@@ -128,7 +128,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
 	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry"]:
 		if not save.started():
-			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "ciguin", args), 5)]
+			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), 5)]
 			save.give(LillomonItems.FIRST_BAG)
 		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
 		save.map = parts[0]
@@ -321,7 +321,7 @@ func _interacted(kind: String, id: String) -> void:
 			await _say(id, "", id)
 
 
-## Aunt Charo's four lillomon, the choice, the rival and the first fight.
+## Aunt Charo's three lillomon, the choice, the rival and the first fight.
 func _first_lillomon() -> void:
 	await _say("charo", "charo", "charo_hello")
 	world.locked = true
@@ -386,9 +386,10 @@ func _rival_team() -> Array:
 func _starter() -> String:
 	if save.flags.has("starter") and LillomonDex.SPECIES.has(str(save.flags["starter"])):
 		return str(save.flags["starter"])
-	for m in save.party + save.box:
-		if LillomonDex.STARTERS.has(LillomonDex.base_of(m.species)):
-			return LillomonDex.base_of(m.species)
+	for firsts: Array in [LillomonDex.FORMER_STARTERS, LillomonDex.STARTERS]:
+		for m in save.party + save.box:
+			if firsts.has(LillomonDex.base_of(m.species)):
+				return LillomonDex.base_of(m.species)
 	return LillomonDex.STARTERS[0]
 
 

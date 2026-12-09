@@ -463,7 +463,7 @@ func _finish() -> void:
 
 func _on_rest(e: Dictionary) -> void:
 	LillomonSound.play("rest")
-	LillomonEffects.burst(self, "cierzo", _centre(e.who), 14)
+	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
 	if e.who == "mine":
 		_show_aliento()
 	await _say(texts.t("rests") % _monster(e.who).name())
@@ -687,7 +687,7 @@ func _evolve() -> void:
 			wait *= 0.8
 	sprite.texture = new
 	sprite.modulate = Color.WHITE
-	LillomonEffects.burst(self, "cierzo", _centre("mine"), 60)
+	LillomonEffects.burst(self, "viento", _centre("mine"), 60)
 	LillomonEffects.burst(self, "neutral", _centre("mine"), 40)
 	_sides["mine"].name.text = battle.mine.name()
 	await _say(texts.t("evolved") % battle.mine.name())

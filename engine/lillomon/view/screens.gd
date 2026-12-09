@@ -126,8 +126,8 @@ func show_starters() -> void:
 	var title := LillomonWidgets.text(texts.t("choose"), 46, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var grid := GridContainer.new()
-	grid.columns = 2
+	var grid := HFlowContainer.new()
+	grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	column.add_child(grid)
@@ -145,7 +145,7 @@ func show_starters() -> void:
 	for id in LillomonDex.STARTERS:
 		var d := LillomonDex.species(id)
 		var card := Button.new()
-		card.custom_minimum_size = Vector2(270, 250)
+		card.custom_minimum_size = Vector2(178, 240)
 		card.add_theme_stylebox_override("normal", LillomonWidgets.paper(8))
 		card.add_theme_stylebox_override("hover", LillomonWidgets.paper(8))
 		card.add_theme_stylebox_override("pressed", LillomonWidgets.paper(8))
@@ -154,10 +154,10 @@ func show_starters() -> void:
 		inside.alignment = BoxContainer.ALIGNMENT_CENTER
 		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(inside)
-		var sprite := LillomonWidgets.creature(id, 150)
+		var sprite := LillomonWidgets.creature(id, 132)
 		sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inside.add_child(sprite)
-		var name := LillomonWidgets.text(d.name, 30, LillomonPalette.INK, true)
+		var name := LillomonWidgets.text(d.name, 26, LillomonPalette.INK, true)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		inside.add_child(name)
 		var chip := LillomonWidgets.element_chip(d.element, texts)

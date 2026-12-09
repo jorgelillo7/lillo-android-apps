@@ -109,4 +109,6 @@ func test_a_rare_creature_comes_out_now_and_then() -> void:
 	var grass := Vector2i(15, 9)
 	assert_eq(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.01).species, "chivasco")
 	assert_ne(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.5).species, "chivasco")
-	assert_true(LillomonMaps.locals().has("cangrillo"))
+	assert_true(LillomonMaps.locals().has("lucerna"))
+	for starter in LillomonDex.STARTERS:
+		assert_false(LillomonMaps.locals().has(starter), "%s is only given" % starter)

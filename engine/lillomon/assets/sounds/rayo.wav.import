@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b21tdm5jjjh2q"
-path="res://.godot/imported/monte.wav-e974f730363e6426699185e750b9ade0.sample"
+uid="uid://b6je3atctumo"
+path="res://.godot/imported/rayo.wav-299351137c1a4a390bfc5a90e64d948f.sample"
 
 [deps]
 
-source_file="res://assets/sounds/monte.wav"
-dest_files=["res://.godot/imported/monte.wav-e974f730363e6426699185e750b9ade0.sample"]
+source_file="res://assets/sounds/rayo.wav"
+dest_files=["res://.godot/imported/rayo.wav-299351137c1a4a390bfc5a90e64d948f.sample"]
 
 [params]
 

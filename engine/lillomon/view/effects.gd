@@ -4,17 +4,17 @@ extends RefCounted
 
 ## element -> the colours its particles go through.
 const COLOURS := {
-	"brasa": [Color("fff2a0"), Color("ffb030"), Color("e2553a"), Color(0.6, 0.1, 0.1, 0.0)],
-	"rio": [Color("ffffff"), Color("9fd8ff"), Color("3f8fd8"), Color(0.2, 0.4, 0.8, 0.0)],
-	"monte": [Color("d8f08a"), Color("7ed05a"), Color("3f8f4a"), Color(0.2, 0.4, 0.2, 0.0)],
-	"cierzo": [Color("ffffff"), Color("d8f0f8"), Color("9fd0e0"), Color(0.8, 0.9, 1.0, 0.0)],
+	"fuego": [Color("fff2a0"), Color("ffb030"), Color("e2553a"), Color(0.6, 0.1, 0.1, 0.0)],
+	"agua": [Color("ffffff"), Color("9fd8ff"), Color("3f8fd8"), Color(0.2, 0.4, 0.8, 0.0)],
+	"planta": [Color("d8f08a"), Color("7ed05a"), Color("3f8f4a"), Color(0.2, 0.4, 0.2, 0.0)],
+	"viento": [Color("ffffff"), Color("d8f0f8"), Color("9fd0e0"), Color(0.8, 0.9, 1.0, 0.0)],
 	"neutral": [Color("ffffff"), Color("ffe9b0"), Color("d8a060"), Color(0.8, 0.6, 0.3, 0.0)],
-	"piedra": [Color("e8e0d0"), Color("b8a890"), Color("807058"), Color(0.4, 0.35, 0.3, 0.0)],
-	"chispa": [Color("ffffff"), Color("fff080"), Color("f0b020"), Color(1.0, 0.8, 0.2, 0.0)],
-	"hierro": [Color("ffffff"), Color("c8d0e0"), Color("7f8ca3"), Color(0.4, 0.45, 0.55, 0.0)],
-	"barro": [Color("c8a070"), Color("8f6a48"), Color("5f4530"), Color(0.3, 0.2, 0.1, 0.0)],
+	"roca": [Color("e8e0d0"), Color("b8a890"), Color("807058"), Color(0.4, 0.35, 0.3, 0.0)],
+	"rayo": [Color("ffffff"), Color("fff080"), Color("f0b020"), Color(1.0, 0.8, 0.2, 0.0)],
+	"metal": [Color("ffffff"), Color("c8d0e0"), Color("7f8ca3"), Color(0.4, 0.45, 0.55, 0.0)],
+	"tierra": [Color("c8a070"), Color("8f6a48"), Color("5f4530"), Color(0.3, 0.2, 0.1, 0.0)],
 	"luz": [Color("ffffff"), Color("fff8c0"), Color("f0d060"), Color(1.0, 0.9, 0.5, 0.0)],
-	"sombra": [Color("c0a8f0"), Color("7a60b8"), Color("3a2a60"), Color(0.2, 0.1, 0.3, 0.0)],
+	"oscuridad": [Color("c0a8f0"), Color("7a60b8"), Color("3a2a60"), Color(0.2, 0.1, 0.3, 0.0)],
 }
 
 
@@ -47,7 +47,7 @@ static func attack(parent: Control, element: String, from: Vector2, to: Vector2)
 	trail.gravity = Vector2.ZERO
 	trail.initial_velocity_min = 20.0
 	trail.initial_velocity_max = 90.0
-	if element == "cierzo":
+	if element == "viento":
 		trail.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 		trail.emission_rect_extents = Vector2(10, 90)
 	parent.add_child(trail)
@@ -72,18 +72,18 @@ static func burst(parent: Control, element: String, at: Vector2, amount := 46) -
 	p.damping_min = 100.0
 	p.damping_max = 300.0
 	match element:
-		"brasa":
+		"fuego":
 			p.direction = Vector2.UP
 			p.spread = 50.0
 			p.gravity = Vector2(0, -500)
-		"rio":
+		"agua":
 			p.direction = Vector2.UP
 			p.spread = 70.0
 			p.gravity = Vector2(0, 1300)
-		"monte":
+		"planta":
 			p.angular_velocity_min = -400.0
 			p.angular_velocity_max = 400.0
-		"cierzo":
+		"viento":
 			p.gravity = Vector2.ZERO
 			p.initial_velocity_max = 600.0
 	parent.add_child(p)

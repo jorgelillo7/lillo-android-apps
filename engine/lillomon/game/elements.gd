@@ -1,5 +1,6 @@
-## The ten elements and which beats which, and the three temperaments: our own chart, named
-## after the land. Every element beats three and loses to three.
+## The ten elements and which beats which, and the three temperaments. Eight elements form a
+## wheel where each beats two and loses to two (Viento: one and one); Luz and Oscuridad only
+## answer to each other.
 class_name LillomonElements
 extends RefCounted
 
@@ -12,16 +13,16 @@ const TEMPER_WEAK := 0.92
 
 ## attacker -> the elements it beats. An element is weak against whatever beats it.
 const BEATS := {
-	"brasa": ["monte", "hierro", "cierzo"],
-	"rio": ["brasa", "piedra", "barro"],
-	"monte": ["rio", "piedra", "chispa"],
-	"cierzo": ["monte", "barro", "sombra"],
-	"piedra": ["brasa", "cierzo", "luz"],
-	"chispa": ["rio", "cierzo", "hierro"],
-	"hierro": ["piedra", "sombra", "luz"],
-	"barro": ["chispa", "hierro", "brasa"],
-	"luz": ["sombra", "rio", "barro"],
-	"sombra": ["luz", "monte", "chispa"],
+	"fuego": ["planta", "metal"],
+	"agua": ["fuego", "roca"],
+	"planta": ["agua", "tierra"],
+	"rayo": ["agua", "metal"],
+	"tierra": ["rayo", "fuego"],
+	"roca": ["viento", "rayo"],
+	"metal": ["roca", "planta"],
+	"viento": ["tierra"],
+	"luz": ["oscuridad"],
+	"oscuridad": ["luz"],
 }
 ## temperament -> the one it beats.
 const TEMPERAMENTS := {"madrugador": "siestero", "siestero": "trasnochador", "trasnochador": "madrugador"}
@@ -29,8 +30,8 @@ const TEMPERAMENTS := {"madrugador": "siestero", "siestero": "trasnochador", "tr
 const OLD_TEMPERAMENTS := {"noble": "madrugador", "pillo": "siestero", "sabio": "trasnochador"}
 
 
-## What an `attack` element does to a `defender` element: STRONG, WEAK or 1. Luz and Sombra are
-## strong against each other.
+## What an `attack` element does to a `defender` element: STRONG, WEAK or 1. Luz and Oscuridad
+## are strong against each other.
 static func multiplier(attack: String, defender: String) -> float:
 	if BEATS.get(attack, []).has(defender):
 		return STRONG

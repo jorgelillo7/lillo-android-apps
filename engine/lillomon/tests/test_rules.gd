@@ -3,24 +3,47 @@ extends GutTest
 
 
 func test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way() -> void:
-	assert_eq(LillomonElements.multiplier("rio", "brasa"), LillomonElements.STRONG)
-	assert_eq(LillomonElements.multiplier("brasa", "rio"), LillomonElements.WEAK)
-	assert_eq(LillomonElements.multiplier("brasa", "brasa"), LillomonElements.WEAK, "its own element resists")
-	assert_eq(LillomonElements.multiplier("neutral", "rio"), 1.0)
-	assert_eq(LillomonElements.multiplier("luz", "sombra"), LillomonElements.STRONG)
-	assert_eq(LillomonElements.multiplier("sombra", "luz"), LillomonElements.STRONG, "light and shadow hurt each other")
+	assert_eq(LillomonElements.multiplier("agua", "fuego"), LillomonElements.STRONG)
+	assert_eq(LillomonElements.multiplier("fuego", "agua"), LillomonElements.WEAK)
+	assert_eq(LillomonElements.multiplier("fuego", "fuego"), LillomonElements.WEAK, "its own element resists")
+	assert_eq(LillomonElements.multiplier("neutral", "agua"), 1.0)
+	assert_eq(LillomonElements.multiplier("luz", "oscuridad"), LillomonElements.STRONG)
+	assert_eq(LillomonElements.multiplier("oscuridad", "luz"), LillomonElements.STRONG, "light and shadow hurt each other")
 
 
-func test_every_element_beats_three_and_loses_to_three() -> void:
+func test_the_wheel_beats_two_and_loses_to_two_and_light_and_darkness_stand_apart() -> void:
 	assert_eq(LillomonElements.BEATS.size(), 10)
 	for e in LillomonElements.BEATS:
-		assert_eq(LillomonElements.BEATS[e].size(), 3, e)
 		var losses := 0
 		for other in LillomonElements.BEATS:
-			assert_true(LillomonElements.BEATS.has(other))
 			losses += 1 if LillomonElements.BEATS[other].has(e) else 0
-		assert_eq(losses, 3, "%s loses to three" % e)
+		for beaten in LillomonElements.BEATS[e]:
+			assert_true(LillomonElements.BEATS.has(beaten), beaten)
+		var links := 2
+		if ["viento", "luz", "oscuridad"].has(e):
+			links = 1
+		assert_eq(LillomonElements.BEATS[e].size(), links, e)
+		assert_eq(losses, links, "%s loses to as many as it beats" % e)
 		assert_false(LillomonElements.BEATS[e].has(e))
+	for e in ["luz", "oscuridad"]:
+		for other in LillomonElements.BEATS:
+			if not ["luz", "oscuridad"].has(other):
+				assert_eq(LillomonElements.multiplier(e, other), 1.0, "%s on %s" % [e, other])
+				assert_eq(LillomonElements.multiplier(other, e), 1.0, "%s on %s" % [other, e])
+
+
+func test_the_three_starters_beat_each_other_in_a_ring() -> void:
+	assert_eq(LillomonDex.STARTERS, ["cangrillo", "lagarroca", "chispin"])
+	assert_eq(LillomonDex.rival_of("cangrillo"), "chispin")
+	assert_eq(LillomonDex.rival_of("lagarroca"), "cangrillo")
+	assert_eq(LillomonDex.rival_of("chispin"), "lagarroca")
+	for id in LillomonDex.STARTERS:
+		assert_eq(LillomonDex.grown(id, 40), LillomonDex.grown(LillomonDex.grown(id, 20), 40), id)
+		assert_ne(LillomonDex.grown(id, 40), LillomonDex.grown(id, 20), "%s has three forms" % id)
+	for former in LillomonDex.FORMER_STARTERS:
+		var rival := LillomonDex.rival_of(former)
+		assert_ne(LillomonElements.multiplier(LillomonDex.species(former).element, LillomonDex.species(rival).element),
+			LillomonElements.STRONG, "an older save's rival is not one its starter beats")
 
 
 func test_a_temperament_adds_a_little_against_the_one_it_beats() -> void:
@@ -64,7 +87,7 @@ func test_every_creature_is_whole() -> void:
 		if d.evolves != "":
 			assert_true(LillomonDex.SPECIES.has(d.evolves), id)
 			assert_gt(d.at, 1)
-	assert_eq(LillomonDex.STARTERS.size(), 4)
+	assert_eq(LillomonDex.STARTERS.size(), 3)
 
 
 func test_the_rival_takes_the_starter_that_beats_yours() -> void:

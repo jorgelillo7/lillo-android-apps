@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dhmbimq67g4cn"
-path="res://.godot/imported/sombra.wav-3895e4f70829e4ca6571d6238fd974dd.sample"
+uid="uid://cump1ioip5p55"
+path="res://.godot/imported/fuego.wav-8bdac38a9e5d888709b3a6ea7ff18ffb.sample"
 
 [deps]
 
-source_file="res://assets/sounds/sombra.wav"
-dest_files=["res://.godot/imported/sombra.wav-3895e4f70829e4ca6571d6238fd974dd.sample"]
+source_file="res://assets/sounds/fuego.wav"
+dest_files=["res://.godot/imported/fuego.wav-8bdac38a9e5d888709b3a6ea7ff18ffb.sample"]
 
 [params]
 

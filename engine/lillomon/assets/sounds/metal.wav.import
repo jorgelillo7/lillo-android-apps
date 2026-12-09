@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dc8hhwg7omd6n"
-path="res://.godot/imported/barro.wav-23f2430adcf0ada1b59b068b3d55ea4d.sample"
+uid="uid://d2f0qedbo5sbc"
+path="res://.godot/imported/metal.wav-164c13e8bb6415f8fae1d1e996dcafc4.sample"
 
 [deps]
 
-source_file="res://assets/sounds/barro.wav"
-dest_files=["res://.godot/imported/barro.wav-23f2430adcf0ada1b59b068b3d55ea4d.sample"]
+source_file="res://assets/sounds/metal.wav"
+dest_files=["res://.godot/imported/metal.wav-164c13e8bb6415f8fae1d1e996dcafc4.sample"]
 
 [params]
 

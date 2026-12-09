@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dhk1oplvw4whv"
-path="res://.godot/imported/cierzo.wav-cfbfd3ca329a4f69bf86771ad1cc9c11.sample"
+uid="uid://dhmbimq67g4cn"
+path="res://.godot/imported/oscuridad.wav-b75519d47c0728a46c8bc3b711cb726d.sample"
 
 [deps]
 
-source_file="res://assets/sounds/cierzo.wav"
-dest_files=["res://.godot/imported/cierzo.wav-cfbfd3ca329a4f69bf86771ad1cc9c11.sample"]
+source_file="res://assets/sounds/oscuridad.wav"
+dest_files=["res://.godot/imported/oscuridad.wav-b75519d47c0728a46c8bc3b711cb726d.sample"]
 
 [params]
 

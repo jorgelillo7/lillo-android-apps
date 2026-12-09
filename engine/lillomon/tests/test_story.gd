@@ -19,7 +19,7 @@ func after_each() -> void:
 
 
 ## Taps through whatever is on screen until `until` says stop.
-func _play(until: Callable, starter := "cardillo", frames := 3000) -> void:
+func _play(until: Callable, starter := "lagarroca", frames := 3000) -> void:
 	for i in frames:
 		if until.call():
 			return
@@ -65,8 +65,8 @@ func test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens() 
 	game.world.show_map("granja", Vector2i(14, 5), "up")
 	game.world.interact()
 	await _play(func() -> bool: return game.battle_view.visible)
-	assert_eq(game.save.lead().species, "cardillo")
-	assert_eq(LillomonElements.multiplier(game.battle_view.battle.foe.element(), "monte"), LillomonElements.STRONG,
+	assert_eq(game.save.lead().species, "lagarroca")
+	assert_eq(LillomonElements.multiplier(game.battle_view.battle.foe.element(), "roca"), LillomonElements.STRONG,
 		"the rival takes what beats yours")
 	assert_true(game.world.people.has("rival"))
 	await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)

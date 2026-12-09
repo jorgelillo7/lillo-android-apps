@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://d2f0qedbo5sbc"
-path="res://.godot/imported/hierro.wav-4b62fa14842dc004e4267b087b4a6bc7.sample"
+uid="uid://dc8hhwg7omd6n"
+path="res://.godot/imported/tierra.wav-86ff729daff41b57a909c1a8a205a692.sample"
 
 [deps]
 
-source_file="res://assets/sounds/hierro.wav"
-dest_files=["res://.godot/imported/hierro.wav-4b62fa14842dc004e4267b087b4a6bc7.sample"]
+source_file="res://assets/sounds/tierra.wav"
+dest_files=["res://.godot/imported/tierra.wav-86ff729daff41b57a909c1a8a205a692.sample"]
 
 [params]
 

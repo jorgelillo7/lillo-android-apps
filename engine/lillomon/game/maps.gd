@@ -45,7 +45,7 @@ const MAPS := {
 			{"id": "pastor", "at": [5, 10], "actor": "vecino", "facing": "right"},
 		],
 		"signs": [],
-		"wild": ["liebarro", "chispin", "lagarroca"], "night": [], "rare": "chivasco", "levels": [3, 5],
+		"wild": ["liebarro", "cardillo", "latacol"], "night": [], "rare": "chivasco", "levels": [3, 5],
 	},
 	"humedal": {
 		"rows": [
@@ -78,7 +78,7 @@ const MAPS := {
 			{"id": "corredor", "at": [8, 16], "actor": "vecino", "facing": "up"},
 		],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}],
-		"wild": ["lucerna", "latacol", "liebarro"], "night": ["nocturcio"], "rare": "cangrillo", "levels": [5, 7],
+		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
 	},
 	"valleaguado": {
 		"rows": [

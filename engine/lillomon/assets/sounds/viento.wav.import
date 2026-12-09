@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://w1bbv8vol5sy"
-path="res://.godot/imported/piedra.wav-9239094040cf873707b993d6ded5cf87.sample"
+uid="uid://dhk1oplvw4whv"
+path="res://.godot/imported/viento.wav-c90d55c617aec173318076f3a3a6f8ec.sample"
 
 [deps]
 
-source_file="res://assets/sounds/piedra.wav"
-dest_files=["res://.godot/imported/piedra.wav-9239094040cf873707b993d6ded5cf87.sample"]
+source_file="res://assets/sounds/viento.wav"
+dest_files=["res://.godot/imported/viento.wav-c90d55c617aec173318076f3a3a6f8ec.sample"]
 
 [params]
 

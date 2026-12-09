@@ -3,7 +3,7 @@ class_name LillomonSound
 extends RefCounted
 
 const EFFECTS := ["click", "blip", "bump", "rustle", "door", "encounter", "hit", "strong", "weak", "faint",
-	"neutral", "brasa", "rio", "monte", "cierzo", "piedra", "chispa", "hierro", "barro", "luz", "sombra",
+	"neutral", "fuego", "agua", "planta", "viento", "roca", "rayo", "metal", "tierra", "luz", "oscuridad",
 	"throw", "wobble", "caught", "up", "down", "rest", "run", "heal", "levelup", "evolve", "victory", "defeat"]
 
 static var audio: LilloAudio
