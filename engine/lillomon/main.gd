@@ -15,6 +15,8 @@ const HOME := ["valleaguado", Vector2i(3, 5)]
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]
 
+## key of a saying -> how many times it has been said, so people do not repeat themselves.
+var _spoken := {}
 var texts := LillomonTexts.for_language(OS.get_locale_language())
 var save := LillomonSave.new()
 var world := LillomonWorld.new()
@@ -188,7 +190,8 @@ func _announce() -> void:
 func _say(who: String, portrait: String, key: String) -> void:
 	world.locked = true
 	pad.release()
-	dialog.say(texts.t("name_" + who) if who != "" else "", portrait, texts.lines(key))
+	dialog.say(texts.t("name_" + who) if who != "" else "", portrait, texts.saying(key, _spoken.get(key, 0)))
+	_spoken[key] = int(_spoken.get(key, 0)) + 1
 	await dialog.done
 	world.locked = false
 
@@ -315,6 +318,8 @@ func _debug_open(list: String) -> void:
 		await get_tree().process_frame
 	if list == "bag":
 		battle_view._open_bag()
+	elif list == "help":
+		battle_view._open_help()
 	elif list == "turn":
 		battle_view.battle.foe.state = "enredado"
 		battle_view.battle.foe.state_turns = 3

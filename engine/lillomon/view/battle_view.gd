@@ -255,11 +255,12 @@ func _fill_menu() -> void:
 	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
 		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],
 		[texts.t("bag"), _open_bag, not _carried().is_empty()],
-		[texts.t("run"), _run, battle.wild]]
+		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
 		if a[2]:
 			var b := LilloTheme.button(a[0], a[1], 24, 48 if _wide() else 64)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
 			row.add_child(b)
 
 
@@ -330,6 +331,15 @@ func _open_team(forced: bool) -> void:
 			_close_overlay()
 			_choose(LillomonBattle.SWITCH + str(i), forced))
 		rows.add_child(row)
+
+
+## What each technique of the creature that is out does.
+func _open_help() -> void:
+	if _busy:
+		return
+	var rows := _open_list(texts.t("help"), false)
+	for t in battle.mine.techniques():
+		rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
 
 
 func _open_bag() -> void:

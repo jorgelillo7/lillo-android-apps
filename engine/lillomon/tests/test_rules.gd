@@ -452,3 +452,27 @@ func test_a_creature_cannot_be_stunned_twice_in_a_row() -> void:
 		assert_gt(foe.stun_rest, 0)
 		battle.turn(LillomonTechniques.REST)
 	assert_eq(foe.stun_rest, 0, "then it can be again")
+
+
+func test_people_say_something_new_each_time_and_come_round_again() -> void:
+	var texts := LillomonTexts.new()
+	assert_eq(texts.saying("pastor", 0), texts.lines("pastor"))
+	assert_eq(texts.saying("pastor", 1), texts.lines("pastor_2"))
+	assert_eq(texts.saying("pastor", 3), texts.lines("pastor"))
+	assert_eq(texts.saying("madre", 5), texts.lines("madre"), "someone with one saying repeats it")
+	for language in ["es", "en"]:
+		texts.language = language
+		for map in LillomonMaps.MAPS:
+			for npc in LillomonMaps.MAPS[map].npcs:
+				assert_true(texts.t("name_" + npc.id) != "name_" + npc.id, "%s has a name" % npc.id)
+				assert_true(npc.id == "charo" or not texts.lines(npc.id).is_empty(), "%s has something to say" % npc.id)
+
+
+func test_every_technique_explains_itself() -> void:
+	var texts := LillomonTexts.new()
+	var who := LillomonMonster.new("hornazo", 30)
+	for id in LillomonTechniques.FAMILIES:
+		var about := LillomonWidgets.technique_about(id, who, texts)
+		assert_false(about.contains("tech_") or about.contains("state_") or about.contains("stat_"), "%s: %s" % [id, about])
+	assert_true(LillomonWidgets.technique_about("ascua", who, texts).contains("50 / 75 / 105"))
+	assert_true(LillomonWidgets.technique_about("ascua", LillomonMonster.new("chivasco", 5), texts).contains("Potencia 50 ·"))

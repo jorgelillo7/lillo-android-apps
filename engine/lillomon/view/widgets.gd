@@ -182,6 +182,53 @@ static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
 	return row
 
 
+## What a technique does, in words, for `who`: its ranks unlocked, cost, accuracy and effect.
+static func technique_about(id: String, who: LillomonMonster, texts: LillomonTexts) -> String:
+	var family: Dictionary = LillomonTechniques.FAMILIES[id]
+	var top := who.rank() if LillomonTechniques.hits(id) else 0
+	var ranks := range(top + 1)
+	var lines: Array = []
+	var costs := " / ".join(ranks.map(func(r: int) -> String: return str(LillomonTechniques.cost(id, r))))
+	if LillomonTechniques.hits(id):
+		var powers := " / ".join(ranks.map(func(r: int) -> String: return str(LillomonTechniques.power(id, r))))
+		lines.append("%s · %s" % [texts.t("tech_power") % powers, texts.t("tech_cost") % costs])
+		if LillomonTechniques.accuracy(id) < 100:
+			lines.append(texts.t("tech_accuracy") % LillomonTechniques.accuracy(id))
+		if family.element == who.element():
+			lines.append(texts.t("same_element") % who.name())
+	else:
+		lines.append("%s %s" % [texts.t("tech_none"), texts.t("tech_cost") % costs])
+	var chances := " / ".join(ranks.map(func(r: int) -> String: return "%d %%" % LillomonTechniques.chance(id, r)))
+	if family.has("state"):
+		lines.append(texts.t("tech_state") % [texts.t("state_" + family.state), chances, texts.t("state_does_" + family.state)])
+	elif family.has("stat"):
+		var stat := texts.t("stat_low_" + family.stat)
+		if family.on == "self":
+			lines.append(texts.t("tech_up_self") % stat)
+		elif LillomonTechniques.hits(id):
+			lines.append(texts.t("tech_may_down_foe") % [stat, chances])
+		else:
+			lines.append(texts.t("tech_down_foe") % stat)
+	return "\n".join(lines)
+
+
+## A technique on a card: its name, element and what it does.
+static func technique_card(id: String, who: LillomonMonster, texts: LillomonTexts) -> PanelContainer:
+	var card := panel(10)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 2)
+	card.add_child(inside)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	inside.add_child(top)
+	top.add_child(text(str(LillomonTechniques.FAMILIES[id][texts.language]), 24, LillomonPalette.INK, true))
+	top.add_child(element_chip(LillomonTechniques.element(id), texts))
+	var about := text(technique_about(id, who, texts), 18, LillomonPalette.MUTED)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inside.add_child(about)
+	return card
+
+
 ## A creature of the party as a row to tap: picture, name, level, element and health. `first`
 ## marks the one that is out or leads.
 static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> Button:
