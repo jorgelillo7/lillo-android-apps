@@ -45,6 +45,15 @@ static func bar(colour: Color, height := 14.0) -> ProgressBar:
 	return b
 
 
+## Gives a wrapping `label` of 22-pixel text the height its words need at `width` pixels, which a
+## label inside nested boxes does not always work out for itself.
+static func fit(label: Label, width: float) -> void:
+	var rows := 0
+	for line in label.text.split("\n"):
+		rows += maxi(1, ceili(line.length() * 11.0 / width))
+	label.custom_minimum_size.y = rows * 28.0
+
+
 ## A creature's sprite, pixels kept square.
 static func creature(species: String, side: float, flipped := false) -> TextureRect:
 	var rect := TextureRect.new()
@@ -157,7 +166,7 @@ static func object(name: String, side: float) -> TextureRect:
 ## An item of the bag as a row to tap: its picture, name, how many and what it does.
 static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
 	var row := Button.new()
-	row.custom_minimum_size = Vector2(0, 96)
+	row.custom_minimum_size = Vector2(0, 116)
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 		row.add_theme_stylebox_override(state, paper(8, 12))
 	var inside := HBoxContainer.new()
@@ -175,8 +184,9 @@ static func item_row(item: String, count: int, texts: LillomonTexts) -> Button:
 	words.add_theme_constant_override("separation", 0)
 	inside.add_child(words)
 	words.add_child(text(texts.t("item_" + item), 26, LillomonPalette.INK, true))
-	var about := text(texts.t("item_about_" + item), 18, LillomonPalette.MUTED)
+	var about := text(texts.t("item_about_" + item), 22, LillomonPalette.MUTED)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fit(about, 400.0)
 	words.add_child(about)
 	inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
 	return row
@@ -203,17 +213,18 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		lines.append(texts.t("tech_state") % [texts.t("state_" + family.state), chances, texts.t("state_does_" + family.state)])
 	elif family.has("stat"):
 		var stat := texts.t("stat_low_" + family.stat)
+		var much := "_2" if absi(family.by) > 1 else ""
 		if family.on == "self":
-			lines.append(texts.t("tech_up_self") % stat)
+			lines.append(texts.t("tech_up_self" + much) % stat)
 		elif LillomonTechniques.hits(id):
 			lines.append(texts.t("tech_may_down_foe") % [stat, chances])
 		else:
-			lines.append(texts.t("tech_down_foe") % stat)
+			lines.append(texts.t("tech_down_foe" + much) % stat)
 	return "\n".join(lines)
 
 
-## A technique on a card: its name, element and what it does.
-static func technique_card(id: String, who: LillomonMonster, texts: LillomonTexts) -> PanelContainer:
+## A technique on a card `width` pixels wide: its name, element and what it does.
+static func technique_card(id: String, who: LillomonMonster, texts: LillomonTexts, width := 520.0) -> PanelContainer:
 	var card := panel(10)
 	var inside := VBoxContainer.new()
 	inside.add_theme_constant_override("separation", 2)
@@ -223,8 +234,9 @@ static func technique_card(id: String, who: LillomonMonster, texts: LillomonText
 	inside.add_child(top)
 	top.add_child(text(str(LillomonTechniques.FAMILIES[id][texts.language]), 24, LillomonPalette.INK, true))
 	top.add_child(element_chip(LillomonTechniques.element(id), texts))
-	var about := text(technique_about(id, who, texts), 18, LillomonPalette.MUTED)
+	var about := text(technique_about(id, who, texts), 22, LillomonPalette.MUTED)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fit(about, width - 28.0)
 	inside.add_child(about)
 	return card
 
@@ -268,5 +280,5 @@ static func member(m: LillomonMonster, texts: LillomonTexts, first: bool) -> But
 	health.value = m.hp
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.add_child(health)
-	words.add_child(text("%d/%d · %s" % [m.hp, m.max_hp(), texts.t("temper_" + m.temperament)], 18, LillomonPalette.MUTED))
+	words.add_child(text("%d/%d · %s" % [m.hp, m.max_hp(), texts.t("temper_" + m.temperament)], 22, LillomonPalette.MUTED))
 	return row

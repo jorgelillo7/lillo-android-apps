@@ -20,6 +20,13 @@ var caught := {}
 var map := LillomonMaps.START_MAP
 var at := LillomonMaps.START
 var flags := {}
+## How many wild creatures the player has caught.
+var captures := 0
+## True when the lines of a fight go by quickly.
+var fast := false
+
+## Wild creatures to catch before the rival comes back.
+const CAPTURES_FOR_RIVAL := 3
 
 
 func started() -> bool:
@@ -109,6 +116,38 @@ func note_owned() -> void:
 		caught[m.species] = true
 
 
+## The strongest creature's level among the party, 1 with nobody.
+func best_level() -> int:
+	var best := 1
+	for m in party:
+		best = maxi(best, m.level)
+	return best
+
+
+## What the player is after now: [key of its line, how far along, out of how many].
+func goal() -> Array:
+	if not flags.get("rival", false):
+		return ["goal_charo", 0, 0]
+	if flags.get("rematch", false):
+		return ["goal_done", 0, 0]
+	if captures < CAPTURES_FOR_RIVAL:
+		return ["goal_catch", captures, CAPTURES_FOR_RIVAL]
+	return ["goal_rival", 0, 0]
+
+
+## True once the rival waits at the station for another fight.
+func rival_waits() -> bool:
+	return goal()[0] == "goal_rival"
+
+
+## Fills `item` up to `most`. Returns how many were added.
+func top_up(item: String, most: int) -> int:
+	var added := maxi(0, most - int(bag.get(item, 0)))
+	if added > 0:
+		give({item: added})
+	return added
+
+
 func give(items: Dictionary) -> void:
 	for item in items:
 		bag[item] = int(bag.get(item, 0)) + int(items[item])
@@ -121,7 +160,7 @@ func heal() -> void:
 
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
-	return {"version": 2, "hero": hero, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+	return {"version": 3, "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
 		"map": map, "x": at.x, "y": at.y, "flags": flags}
 
@@ -155,7 +194,9 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	if LillomonMaps.MAPS.has(where) and LillomonMaps.walkable(where, spot):
 		s.map = where
 		s.at = spot
-	s.flags = d.get("flags", {})
+	s.flags = old_flags if old_flags is Dictionary else {}
+	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
+	s.fast = bool(d.get("fast", false))
 	return s
 
 

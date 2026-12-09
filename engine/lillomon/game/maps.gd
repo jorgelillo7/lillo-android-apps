@@ -11,8 +11,16 @@ const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.
 const ENCOUNTER_ONE_IN := 7
 
+## One meeting in this many is with the map's rare creature.
+const RARE_ONE_IN := 20
+## Steps in tall grass after a fight on which nothing comes out.
+const CALM_STEPS := 3
+## The hours, from the first to before the second, when creatures of the night come out.
+const NIGHT := [20, 6]
+
 ## id -> {rows, exits [{at, to, land}], npcs [{id, at, actor, facing}], signs [{at, text}],
-##        wild [species], levels [min, max]}
+##        wild [species], night [species that only come out at night], rare (species, "" for none),
+##        levels [min, max]}
 const MAPS := {
 	"granja": {
 		"rows": [
@@ -37,7 +45,7 @@ const MAPS := {
 			{"id": "pastor", "at": [5, 10], "actor": "vecino", "facing": "right"},
 		],
 		"signs": [],
-		"wild": ["liebarro", "chispin", "lagarroca"], "levels": [2, 3],
+		"wild": ["liebarro", "chispin", "lagarroca"], "night": [], "rare": "chivasco", "levels": [3, 5],
 	},
 	"humedal": {
 		"rows": [
@@ -70,7 +78,7 @@ const MAPS := {
 			{"id": "corredor", "at": [8, 16], "actor": "vecino", "facing": "up"},
 		],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}],
-		"wild": ["lucerna", "nocturcio", "latacol", "liebarro"], "levels": [3, 5],
+		"wild": ["lucerna", "latacol", "liebarro"], "night": ["nocturcio"], "rare": "cangrillo", "levels": [5, 7],
 	},
 	"valleaguado": {
 		"rows": [
@@ -105,7 +113,7 @@ const MAPS := {
 			{"id": "vecina", "at": [22, 12], "actor": "madre", "facing": "left"},
 		],
 		"signs": [],
-		"wild": [], "levels": [0, 0],
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"estacion": {
 		"rows": [
@@ -128,9 +136,10 @@ const MAPS := {
 		"npcs": [
 			{"id": "revisor", "at": [5, 8], "actor": "revisor", "facing": "down"},
 			{"id": "viajera", "at": [15, 2], "actor": "nina", "facing": "down"},
+				{"id": "peregrino", "at": [4, 2], "actor": "abuelo", "facing": "right"},
 		],
 		"signs": [{"at": [15, 6], "text": "sign_estacion"}],
-		"wild": [], "levels": [0, 0],
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 }
 
@@ -180,11 +189,36 @@ static func exit_at(map: String, at: Vector2i) -> Dictionary:
 	return {}
 
 
-## A wild creature for a step on tall grass at `roll` and `pick` (each 0 to 1): {} for none.
-static func encounter(map: String, at: Vector2i, roll: float, pick: float) -> Dictionary:
+static func is_night(hour: int) -> bool:
+	return hour >= NIGHT[0] or hour < NIGHT[1]
+
+
+## The species that come out of `map`'s tall grass at `hour`, the rare one aside.
+static func pool(map: String, hour: int) -> Array:
 	var m: Dictionary = MAPS[map]
-	if tile(map, at) != "," or m.wild.is_empty() or roll >= 1.0 / ENCOUNTER_ONE_IN:
+	return m.wild + (m.night if is_night(hour) else [])
+
+
+## Every species that lives wild in some map.
+static func locals() -> Array:
+	var out: Array = []
+	for id in MAPS:
+		for species in MAPS[id].wild + MAPS[id].night + ([MAPS[id].rare] if MAPS[id].rare != "" else []):
+			if not out.has(species):
+				out.append(species)
+	return out
+
+
+## A wild creature for a step on tall grass at `roll`, `pick` and `luck` (each 0 to 1): {} for
+## none. It never stands above `best` - 1, the level under the player's strongest creature.
+static func encounter(map: String, at: Vector2i, roll: float, pick: float, hour := 12, best := 99, luck := 1.0) -> Dictionary:
+	var m: Dictionary = MAPS[map]
+	var around := pool(map, hour)
+	if tile(map, at) != "," or around.is_empty() or roll >= 1.0 / ENCOUNTER_ONE_IN:
 		return {}
-	var which: String = m.wild[mini(int(pick * m.wild.size()), m.wild.size() - 1)]
+	var which: String = around[mini(int(pick * around.size()), around.size() - 1)]
+	if m.rare != "" and luck < 1.0 / RARE_ONE_IN:
+		which = m.rare
 	var span: int = m.levels[1] - m.levels[0] + 1
-	return {"species": which, "level": m.levels[0] + int(pick * 97.0) % span}
+	var level: int = m.levels[0] + int(pick * 97.0) % span
+	return {"species": which, "level": clampi(level, 2, maxi(2, best - 1))}

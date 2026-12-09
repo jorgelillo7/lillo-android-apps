@@ -7,8 +7,8 @@ const NEUTRAL := "neutral"
 const STRONG := 1.5
 const WEAK := 0.67
 ## What a temperament adds against the one it beats, and loses against the one that beats it.
-const TEMPER := 1.25
-const TEMPER_WEAK := 0.8
+const TEMPER := 1.1
+const TEMPER_WEAK := 0.92
 
 ## attacker -> the elements it beats. An element is weak against whatever beats it.
 const BEATS := {

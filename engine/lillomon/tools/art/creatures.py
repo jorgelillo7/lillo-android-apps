@@ -1,7 +1,7 @@
 """Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, into assets/creatures/.
 
   .venv/bin/python engine/lillomon/tools/art/creatures.py [name...]   (no names: all; from the repo root)
-Billed per image. The first creature (ciguin) is the style reference of the others.
+Billed per image. The mascot (REFERENCE) is the style reference of the others.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -16,28 +16,40 @@ STYLE = ("Pixel art sprite of an original creature for a 16-bit handheld monster
   "palette of about 12 colours, crisp square pixels on a 64 by 64 grid, no anti-aliasing, no gradients, no "
   "text, no ground shadow, no background scenery, a single creature. An original design: it must not resemble "
   "any character from an existing game, film or series. ")
+CUTE = ("A simplified cartoon mascot creature, not a realistic animal: a few big simple rounded shapes, head and "
+  "body soft and round, short stubby limbs, large glossy eyes set wide apart, no drawn fur or feather detail, "
+  "smooth flat areas of colour. Friendly and charming with a hint of mischief, a toy you would want to hold. ")
+BABY = "First stage: tiny, round and clumsy. "
+MIDDLE = "Middle stage of the same family: bigger and cockier than a baby, still a rounded simple cartoon. "
+FINAL = "Final stage of the same family: big and impressive, broad and strong, still a simplified rounded cartoon with a friendly face. "
+## The mascot is the style reference of the others.
+REFERENCE = "parlotin"
 CREATURES = {
-  "ciguin":   ("A baby white stork chick, round and fluffy, oversized orange-red beak and long thin red legs it has not grown into, a tuft of down on its head, tiny black-tipped wings held out for balance, curious look. Wind element.", "green"),
-  "cigona":   ("A young white stork standing on one leg, long red beak, black flight feathers, a scarf of wind-blown twigs round its neck from nest building, proud look. Wind element. Middle stage of the same family as the reference chick.", "green"),
-  "campanaria": ("A large majestic white stork with broad black-edged wings half open, a small bronze church bell hanging from its neck on a rope, clearly a bell with a clapper, a nest of twigs on its back, long red beak clacking, calm powerful look. Wind element. Final stage of the same family.", "green"),
-  "cangrillo": ("A small river crayfish, olive-brown shell with a pale blue belly, two stubby pincers raised, long whiskers, round friendly eyes on short stalks, a droplet of water on its head. River element.", "green"),
-  "pinzarro": ("A sturdy river crayfish standing upright on its tail, olive-brown and river-blue armour plates, one pincer much bigger than the other like a boxing glove, reeds stuck in its shell, cocky look. River element.", "green"),
-  "acequion": ("A big armoured crayfish built like an old stone watermill, a dark navy outline all round it: shell of mossy river stones, a small wooden waterwheel turning on its back with water pouring from it, two heavy pincers, steady look. River element.", "green"),
-  "chivasco": ("A baby goat kid, warm tan and grey coat with a dark navy outline all round, two tiny horn buds that are bright glowing orange embers with a yellow core, clearly on fire, a wisp of smoke from them, stubby tail lit like a match head, playful jumping pose. Fire element.", "blue"),
-  "cabrasa":  ("A young mountain goat, charcoal-grey coat with cream legs, curved horns glowing orange like hot coals at the tips, a short beard of flame, hooves leaving sparks, bold look. Fire element.", "blue"),
-  "hornazo":  ("A powerful billy goat built like a brick kiln, a dark navy outline all round it: body of warm red brick and soot, great spiralling horns white-hot at the tips, a fire glowing inside its chest through a small arched kiln door, smoke from its back. Fire element.", "blue"),
-  "cardillo": ("A baby hedgehog whose spines are soft green thistle leaves, a single purple thistle flower bud on top of its head, pink nose, tiny feet, shy smile. Plant element.", "blue"),
-  "erizal":   ("A hedgehog rolled half open, its back a dense crown of green thistle spines with three purple thistle flowers in bloom, cream belly, cheeky look. Plant element.", "blue"),
-  "cardonal": ("A big hedgehog standing on its hind legs, its back a tall thicket of silver-green thistles and dry golden esparto grass, large purple thistle blooms like a mane, strong forearms, a small bee circling it. Plant element.", "blue"),
-  "liebarro": ("A young hare made of wet brown river mud with a dark navy outline all round it, long ears that droop and drip like mud, a pale clay belly, big back feet caked in dried cracked earth, a twig stuck behind one ear, alert twitchy look. Mud element.", "green"),
-  "chispin":  ("A plump little house sparrow, brown and cream feathers puffed up by static, its tail feathers and crest ending in small bright yellow sparks, tiny lightning-shaped markings on its cheeks, perched pose, cheeky look. Electric element.", "green"),
-  "lagarroca": ("A small wall lizard whose back is a row of flat grey river stones like roof slates, sandy belly, long curled tail ending in a round pebble, splayed toes, sunbathing lazy look. Stone element.", "green"),
-  "lucerna":  ("A chubby firefly beetle with a dark navy outline all round it, dark teal shell, a round belly that is a warm glowing yellow lantern, two short feelers ending in small lights, tiny clear wings, gentle sleepy look. Light element.", "blue"),
-  "nocturcio": ("A small bat hanging the right way up with wings folded like a dark violet cape, large pointed ears, big round amber eyes, one tiny fang, a wisp of grey mist round its feet, shy mischievous look. Shadow element.", "green"),
-  "latacol":  ("A snail whose shell is a dented old tin can lying on its side, silver-grey metal with a strip of red paint and a ring pull, soft pale grey body, two eye stalks, slow stubborn look. Metal element.", "green"),
+  "parlotin": ("A little parakeet creature shaped like a round green pear with a big head, bright leaf-green with a pale grey face mask and belly, two large round dark eyes with a big white highlight, a tiny bright saturated orange beak open in a cheerful chatter, one single long curled feather on top of its head like a question mark, tiny stubby wings, two small orange feet, and a long tail that ends in a leaf shape and curls upward behind it. It tilts its head as if listening to gossip. No blue anywhere on the creature. Plant element.", "blue"),
+  "ciguin":   (BABY + "A baby stork chick that is a round white ball of fluff, an oversized bright orange-red beak, two long thin red legs it has not grown into, a tuft of three feathers on its head, tiny black-tipped wings held out for balance, curious look. Wind element.", "green"),
+  "cigona":   (MIDDLE + "A plump young white stork balancing on one leg, long bright red beak, black wing tips, a scarf of twigs round its neck blowing in the wind, proud chest puffed out. Wind element.", "green"),
+  "campanaria": (FINAL + "A large round-bodied white stork with broad black-edged wings half open, a bronze church bell hanging from its neck on a rope, clearly a bell with a clapper, a small nest of twigs on its back, long red beak, calm kind look. Wind element.", "green"),
+  "cangrillo": (BABY + "A baby crayfish, clearly a little lobster-like shellfish and not a frog or a crab: a round orange-red head and body, a short segmented tail curled under it ending in a small fan, two chubby pincers raised like mittens, two round eyes on short stalks, two long thin whiskers, a pale cream belly, a single white-and-pale-green droplet of water balanced on its head. No blue anywhere on the creature. River element.", "blue"),
+  "pinzarro": (MIDDLE + "A sturdy crayfish standing upright on its segmented fan tail, clearly a lobster-like shellfish and not a turtle: orange-red rounded armour with a cream belly, long whiskers, eyes on short stalks, one pincer much bigger than the other like a boxing glove, a green reed stuck behind its head like a feather in a cap, cocky grin. No blue anywhere on the creature. River element.", "blue"),
+  "acequion": (FINAL + "A big, wide, imposing crayfish that fills the frame, clearly a lobster-like shellfish with a segmented fan tail, long whiskers and eyes on stalks: bright orange-red rounded armour with a cream belly, shoulders covered in smooth green mossy river stones, a clear wooden waterwheel on its back with a stream of pale water pouring from it, two huge rounded pincers held up proudly, steady kind look. Bright saturated colours. River element.", "green"),
+  "chivasco": (BABY + "A baby goat kid with a big round head, warm tan coat and cream muzzle, a dark navy outline all round, two tiny horn buds that are bright glowing orange embers with a yellow core, a stubby tail lit like a match head, playful hopping pose. Fire element.", "blue"),
+  "cabrasa":  (MIDDLE + "A young goat with a charcoal-grey coat and cream legs, short curved horns glowing orange like hot coals at the tips, a small beard that is a flame, hooves leaving two sparks, bold grin. Fire element.", "blue"),
+  "hornazo":  (FINAL + "A broad round billy goat built like a brick kiln, a dark navy outline all round it: body of warm red brick, big spiralling horns white-hot at the tips, a fire glowing inside its chest through a small arched kiln door, a puff of smoke from its back. Fire element.", "blue"),
+  "cardillo": (BABY + "A baby hedgehog that is a round ball, its spines soft green thistle leaves, one purple thistle flower bud on top of its head, cream face, pink nose, tiny feet, shy smile. Plant element.", "blue"),
+  "erizal":   (MIDDLE + "A round hedgehog with a back of green thistle spines and three purple thistle flowers in bloom, cream belly, small paws on its hips, cheeky look. Plant element.", "blue"),
+  "cardonal": (FINAL + "A big round hedgehog standing on its hind legs with a cream face and belly, its back one simple rounded mound of green thistle leaves drawn as a few big leaf shapes, three large purple thistle flowers on top like a crown, strong rounded forearms, one small bee beside it, proud friendly smile. Few big shapes, no fine detail. Plant element.", "blue"),
+  "pregonal": ("The grown form of the reference parakeet for an early riser, same family and same pear shape but bigger and prouder: bright leaf-green body with a pale grey face mask and belly, a tall crest of feathers fanned out like the rays of a rising sun in warm yellow and orange, chest puffed out and beak wide open as if calling out the morning news, small wings spread, a long tail ending in a golden leaf, bright orange beak and feet. No blue anywhere on the creature. Light element.", "blue"),
+  "siestal":  ("The grown form of the reference parakeet for one that loves naps, same family but big, round and heavy like a cushion: bright leaf-green body with a pale grey face mask and belly, eyes half closed in a contented doze, a broad leaf held over its head like a sunshade, a curled head feather drooping, stubby wings folded on its belly, a thick leafy tail wrapped round itself like a blanket, bright orange beak and feet. No blue anywhere on the creature. Plant element.", "blue"),
+  "verbenal": ("The grown form of the reference parakeet for a night owl, same family and same pear shape but taller and livelier: bright leaf-green body with a pale grey face mask and belly, wide awake sparkling eyes, a head feather that zigzags like a little lightning bolt, a long tail carrying a string of four glowing round party bulbs in yellow, red and orange, one wing raised as if dancing, bright orange beak and feet. No blue anywhere on the creature. Electric element.", "blue"),
+  "liebarro": ("A round little hare made of smooth wet brown mud with a dark navy outline all round it, two long floppy ears that droop and end in a drip, a pale clay belly, big round back feet, a small twig stuck behind one ear like a pencil, bright curious eyes. Mud element.", "green"),
+  "chispin":  ("A sparrow creature that is a round fluffy ball, warm brown cap and cream belly, feathers puffed up by static, a crest of three short feathers and a short fan tail each tipped with a bright yellow spark, a tiny yellow lightning-bolt mark on its chest, cheeky grin. Electric element.", "green"),
+  "lagarroca": ("A chubby little lizard with a big round head, warm sandy yellow-tan skin and a cream belly, its back clearly covered by four flat overlapping dark grey slate tiles like a little roof, a curled tail ending in a round grey pebble, stubby splayed toes, half-closed happy eyes as if sunbathing. The sandy body and the grey slates are two clearly different colours. Stone element.", "green"),
+  "lucerna":  ("A round firefly beetle with a dark navy outline all round it, dark teal shell, a big round belly that is a warm glowing yellow lantern, two short feelers ending in small lights, two tiny clear wings, gentle sleepy smile. Light element.", "blue"),
+  "nocturcio": ("A round little bat standing upright with its wings wrapped round it like a dark violet cape with a collar, two large pointed ears, big round amber eyes, one tiny fang showing in a shy smile, a wisp of grey mist round its feet. Shadow element.", "green"),
+  "latacol":  ("A round snail whose shell is a dented old tin can lying on its side, silver-grey metal with a strip of red paint and a ring pull on top, soft pale grey body with a wide smile, two eye stalks with big round eyes, slow stubborn look. Plain can, no text, no logo. Metal element.", "green"),
 }
 
-def snap(src: Path, dst: Path, grid=64, colours=16, scale=6):
+def snap(src: Path, dst: Path, grid=64, colours=24, scale=6):
     """Crop to the subject, fit it on a grid x grid canvas, cut the palette, save 1x and a big preview."""
     im = Image.open(src).convert("RGBA")
     box = im.getbbox() or (0, 0, *im.size)
@@ -75,23 +87,23 @@ def key_blue(path: Path):
 
 def main(names):
     RAW.mkdir(exist_ok=True)
-    ref = RAW / "raw_ciguin.png"
-    if not ref.exists() and (OUT / "ciguin.png").exists():
-        # The finished chick, enlarged on white, stands in for its lost raw picture.
-        chick = Image.open(OUT / "ciguin.png").convert("RGBA").resize((768, 768), Image.NEAREST)
-        sheet = Image.new("RGB", chick.size, "white")
-        sheet.paste(chick, (0, 0), chick)
+    ref = RAW / f"raw_{REFERENCE}.png"
+    if not ref.exists() and (OUT / f"{REFERENCE}.png").exists():
+        # The finished mascot, enlarged on white, stands in for its lost raw picture.
+        done = Image.open(OUT / f"{REFERENCE}.png").convert("RGBA").resize((768, 768), Image.NEAREST)
+        sheet = Image.new("RGB", done.size, "white")
+        sheet.paste(done, (0, 0), done)
         sheet.save(ref)
     for name in names or CREATURES:
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
         if key == "blue":
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
+            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + text, "--transparent", "--key", key, "--aspect", "1:1"]
-        if name != "ciguin" and ref.exists():
+            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text, "--transparent", "--key", key, "--aspect", "1:1"]
+        if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
-            cmd[3] += " Match the reference image's pixel size, outline colour, shading and palette handling exactly; the reference shows the style only, draw the creature described."
+            cmd[3] += " Match the reference image's pixel size, outline colour, shading, roundness and palette handling exactly; the reference shows the style only, draw the creature described."
         subprocess.run(cmd, check=True)
         if key == "blue":
             key_blue(raw)

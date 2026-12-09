@@ -11,6 +11,9 @@ const FOE_BEST_SHARE := 0.75
 const RIVAL_HANDICAP := 2
 const CRIT_ONE_IN := 12
 const CRIT := 1.5
+## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
+const DAMAGE_BASE := 0.12
+const DAMAGE_PER_LEVEL := 0.008
 const SWITCH := "switch:"
 const ITEM := "item:"
 
@@ -103,7 +106,7 @@ static func damage(attacker: LillomonMonster, target: LillomonMonster, technique
 	if power == 0:
 		return 0
 	var kind := LillomonTechniques.element(technique)
-	var raw := power * attacker.fighting("attack") / target.fighting("defence") * (0.09 + attacker.level * 0.018)
+	var raw := power * attacker.fighting("attack") / target.fighting("defence") * (DAMAGE_BASE + attacker.level * DAMAGE_PER_LEVEL)
 	if kind == attacker.element():
 		raw *= 1.2
 	raw *= LillomonElements.multiplier(kind, target.element())
@@ -143,10 +146,17 @@ static func catch_chance(target: LillomonMonster) -> float:
 	return clampf(odds, 0.05, 0.95)
 
 
+## How a basket would fare now, for the player: "hard", "fair" or "easy".
+static func catch_ease(target: LillomonMonster) -> String:
+	var odds := catch_chance(target)
+	return "hard" if odds < 0.25 else ("fair" if odds < 0.6 else "easy")
+
+
 ## Plays one turn. `choice` is a technique (its highest rank that can be paid for, or one from
 ## `at`), LillomonTechniques.REST, SWITCH + a party index, or ITEM + an item's id. Returns what happened, in order: dictionaries with a `type` of
 ## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted}, "rest" {who},
-## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by}, "tick" {who, state,
+## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by}, "maxed" {who, stat, by} (a stat
+## that could go no further), "tick" {who, state,
 ## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to}, "item" {item}, "capture"
 ## {caught}, "next" {who: "foe"}. `who` is "mine" or "foe": for a state, a stage or a tick, the
 ## side it happens to.
@@ -263,8 +273,9 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		events.append({"type": "state", "who": other, "state": family.state})
 	elif family.has("stat"):
 		var on_self: bool = family.on == "self"
-		if (actor if on_self else target).shift(family.stat, family.by):
-			events.append({"type": "stage", "who": who if on_self else other, "stat": family.stat, "by": family.by})
+		var moved := (actor if on_self else target).shift(family.stat, family.by)
+		if moved or not hits:
+			events.append({"type": "stage" if moved else "maxed", "who": who if on_self else other, "stat": family.stat, "by": family.by})
 
 
 func _end_of_turn(events: Array) -> void:

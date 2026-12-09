@@ -57,7 +57,7 @@ func test_tall_grass_meets_wild_creatures_and_nothing_else_does() -> void:
 	assert_eq(LillomonMaps.tile("granja", grass), ",")
 	var met := LillomonMaps.encounter("granja", grass, 0.0, 0.6)
 	assert_true(LillomonDex.SPECIES.has(met.species))
-	assert_between(met.level, 2, 3)
+	assert_between(met.level, 3, 5)
 	assert_true(LillomonMaps.encounter("granja", grass, 0.9, 0.6).is_empty(), "most steps meet nothing")
 	assert_true(LillomonMaps.encounter("granja", Vector2i(11, 11), 0.0, 0.6).is_empty(), "a path is safe")
 
@@ -86,3 +86,27 @@ func test_both_languages_have_the_same_words() -> void:
 		assert_true(LillomonTexts.WORDS.es.has("map_" + id))
 		for n in LillomonMaps.MAPS[id].npcs:
 			assert_true(LillomonTexts.WORDS.es.has("name_" + n.id), n.id)
+
+
+func test_wild_creatures_stay_under_the_players_best() -> void:
+	var grass := Vector2i(15, 9)
+	for pick in [0.0, 0.3, 0.6, 0.99]:
+		assert_lt(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 5).level, 5)
+		assert_eq(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 2).level, 2, "never under level 2")
+		assert_between(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 30).level, 3, 5)
+
+
+func test_some_creatures_only_come_out_at_night() -> void:
+	assert_false(LillomonMaps.pool("humedal", 12).has("nocturcio"))
+	assert_true(LillomonMaps.pool("humedal", 22).has("nocturcio"))
+	assert_true(LillomonMaps.pool("humedal", 3).has("nocturcio"))
+	for id in LillomonMaps.MAPS:
+		for species in LillomonMaps.locals():
+			assert_true(LillomonDex.SPECIES.has(species))
+
+
+func test_a_rare_creature_comes_out_now_and_then() -> void:
+	var grass := Vector2i(15, 9)
+	assert_eq(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.01).species, "chivasco")
+	assert_ne(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.5).species, "chivasco")
+	assert_true(LillomonMaps.locals().has("cangrillo"))

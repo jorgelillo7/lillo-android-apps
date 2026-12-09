@@ -12,6 +12,17 @@ const TUNES := {"granja": "campo", "humedal": "campo", "valleaguado": "barrio", 
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "valleaguado": "barrio", "estacion": "estacion"}
 const HOME := ["valleaguado", Vector2i(3, 5)]
+## Where the rival waits at the station for another fight.
+const RIVAL_WAITS_AT := Vector2i(10, 7)
+## How many of each the people of Coslada keep the player stocked with.
+const MUM_BOCATAS := 3
+const CHARO_BASKETS := 5
+## The creature the rival has caught by the second fight.
+const RIVAL_SECOND := "nocturcio"
+## Where the mascot waits in Valleaguado until it joins the player, and the level it joins at.
+const MASCOT := "parlotin"
+const MASCOT_AT := Vector2i(12, 11)
+const MASCOT_LEVEL := 5
 const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
 	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]
 
@@ -29,6 +40,9 @@ var battle_view := LillomonBattleView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
+var goal: Label
+## Steps left on which the tall grass stays quiet.
+var _calm := 0
 var rng := RandomNumberGenerator.new()
 var in_world := false
 
@@ -62,12 +76,25 @@ func _ready() -> void:
 	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	place.modulate.a = 0.0
 	ui.add_child(place)
+	var top := MarginContainer.new()
+	top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(top)
+	LilloSafeArea.attach(top)
+	goal = LillomonWidgets.text("", 24, Color.WHITE, true)
+	goal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal.add_theme_constant_override("outline_size", 8)
+	goal.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goal.visible = false
+	top.add_child(goal)
 	team_button = LilloTheme.button(texts.t("team"), _open_team, 24, 60)
-	team_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	team_button.offset_left = -176
-	team_button.offset_right = -20
-	team_button.offset_top = 96
-	team_button.offset_bottom = 156
+	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	team_button.offset_left = -178
+	team_button.offset_right = -22
+	team_button.offset_top = -296
+	team_button.offset_bottom = -232
 	team_button.visible = false
 	ui.add_child(team_button)
 	screens.texts = texts
@@ -82,6 +109,7 @@ func _ready() -> void:
 	world.interacted.connect(_interacted)
 	screens.new_game.connect(_new_game)
 	screens.continued.connect(_continue)
+	screens.speed_changed.connect(_set_speed)
 	if not LilloArgs.has("--fresh", args):
 		save = LillomonSave.load_from()
 	if LilloArgs.has("--hero", args):
@@ -91,13 +119,14 @@ func _ready() -> void:
 		for id in LilloArgs.value("--party", "", args).split(","):
 			save.keep(_wild(id, int(LilloArgs.value("--level", "6", args))))
 		save.give(LillomonItems.FIRST_BAG)
+	_set_speed()
 	if not _debug_start(args):
 		_show_title()
 
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "box", "bag", "bestiary", "entry"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "ciguin", args), 5)]
 			save.give(LillomonItems.FIRST_BAG)
@@ -119,6 +148,11 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
 			_open_team()
+		elif screen == "summary":
+			_open_team()
+			screens.show_summary(save, 0)
+		elif screen == "rematch":
+			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name])
 		elif screen == "bestiary" or screen == "entry":
 			save.note_owned()
 			for id in ["nocturcio", "ciguin", "cangrillo"]:
@@ -146,21 +180,29 @@ func _debug_start(args: PackedStringArray) -> bool:
 	return false
 
 
+func _set_speed() -> void:
+	if not battle_view._hurried():
+		battle_view.pause = LillomonBattleView.FAST_PAUSE if save.fast else LillomonBattleView.NORMAL_PAUSE
+
+
 func _show_title() -> void:
 	in_world = false
 	pad.visible = false
 	team_button.visible = false
+	goal.visible = false
 	LillomonSound.music("title")
 	screens.show_title(save.started())
 
 
 func _new_game() -> void:
 	save = LillomonSave.new()
+	_set_speed()
 	screens.show_heroes()
 	save.hero = await screens.hero_chosen
 	screens.close()
 	_enter_world()
 	await _say("carta", "", "intro")
+	await _tell(texts.t("controls"))
 
 
 func _continue() -> void:
@@ -177,7 +219,38 @@ func _enter_world() -> void:
 	_announce()
 
 
+## Puts in the map the people who are only there for a while.
+func _people() -> void:
+	if world.map == "estacion" and save.rival_waits() and not world.people.has("rival"):
+		world.add_person("rival", "rival", RIVAL_WAITS_AT + (Vector2i.LEFT if world.player_at == RIVAL_WAITS_AT else Vector2i.ZERO), "up")
+
+
+	if world.map == "valleaguado" and save.flags.get("rival", false) and not save.flags.get(MASCOT, false) and not world.people.has(MASCOT):
+		world.add_person(MASCOT, MASCOT, MASCOT_AT + (Vector2i.RIGHT if world.player_at == MASCOT_AT else Vector2i.ZERO), "down")
+
+
+## The mascot follows the player home from the square.
+func _meet_mascot() -> void:
+	await _say("", "", "mascot_meets")
+	var friend := _wild(MASCOT, MASCOT_LEVEL)
+	var joined := save.keep(friend)
+	save.flags[MASCOT] = true
+	save.note_owned()
+	world.remove_person(MASCOT)
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
+	await _tell(texts.t("mascot_temper") % [friend.name(), texts.t("temper_" + friend.temperament).to_lower()])
+
+
+func _show_goal() -> void:
+	goal.text = "▸ " + screens.goal_line(save)
+	goal.visible = in_world and not battle_view.visible and not screens.visible
+
+
 func _announce() -> void:
+	_people()
+	_show_goal()
 	LillomonSound.music(TUNES.get(world.map, "campo"))
 	place.text = texts.t("map_" + world.map)
 	place.modulate.a = 1.0
@@ -223,6 +296,11 @@ func _interacted(kind: String, id: String) -> void:
 		"charo":
 			if save.started():
 				await _say("charo", "charo", "charo_again")
+				var baskets := save.top_up(LillomonItems.CESTA, CHARO_BASKETS)
+				if baskets > 0:
+					_keep()
+					LillomonSound.play("heal")
+					await _tell(texts.t("charo_baskets") % baskets)
 			else:
 				await _first_lillomon()
 		"madre":
@@ -231,6 +309,14 @@ func _interacted(kind: String, id: String) -> void:
 			_keep()
 			LillomonSound.play("heal")
 			await _tell(texts.t("healed"))
+			var bocatas := save.top_up(LillomonItems.BOCATA, MUM_BOCATAS) if save.flags.get("rival", false) else 0
+			if bocatas > 0:
+				_keep()
+				await _tell(texts.t("mum_bocatas") % bocatas)
+		"rival":
+			await _rematch()
+		MASCOT:
+			await _meet_mascot()
 		_:
 			await _say(id, "", id)
 
@@ -243,6 +329,7 @@ func _first_lillomon() -> void:
 	var chosen: String = await screens.starter_chosen
 	screens.close()
 	save.party = [_wild(chosen, 5)]
+	save.flags["starter"] = chosen
 	team_button.visible = true
 	save.note_owned()
 	_keep()
@@ -268,10 +355,48 @@ func _first_lillomon() -> void:
 	LillomonSound.play("heal")
 	await _tell(texts.t("got_items"))
 	await _say("charo", "charo", "charo_go")
+	_show_goal()
+
+
+## The rival's second fight, at the station: two creatures a level under the player's best.
+func _rematch() -> void:
+	await _say("rival", "rival", "rival_again")
+	var won: bool = await _fight(_rival_team(), false,
+		"%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name])
+	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
+	if won:
+		save.flags["rematch"] = true
+		world.remove_person("rival")
+		_keep()
+		_show_goal()
+		await _tell(texts.t("beta_end"))
+	elif save.worn_out():
+		save.heal()
+		await _travel(HOME[0], HOME[1], "up")
+		await _say("madre", "", "madre")
+
+
+func _rival_team() -> Array:
+	var level := maxi(3, save.best_level() - 1)
+	var theirs := LillomonDex.grown(LillomonDex.rival_of(_starter()), level)
+	return [_wild(RIVAL_SECOND, maxi(2, level - 1)), _wild(theirs, level)]
+
+
+## The first form of the lillomon the player chose at the farm.
+func _starter() -> String:
+	if save.flags.has("starter") and LillomonDex.SPECIES.has(str(save.flags["starter"])):
+		return str(save.flags["starter"])
+	for m in save.party + save.box:
+		if LillomonDex.STARTERS.has(LillomonDex.base_of(m.species)):
+			return LillomonDex.base_of(m.species)
+	return LillomonDex.STARTERS[0]
 
 
 ## Plays a fight against `foe`. Returns true when won; a lost wild fight sends the player home.
-func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
+func _fight(against: Variant, wild: bool, opening: String) -> bool:
+	var foes: Array = against if against is Array else [against]
+	var foe: LillomonMonster = foes[0]
+	goal.visible = false
 	world.locked = true
 	pad.release()
 	var hurried := battle_view._hurried()
@@ -285,8 +410,9 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 	battle_view.scene = SCENES.get(world.map, "campo")
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
-	save.meet(foe.species)
-	var battle := LillomonBattle.new(save.party, foe, wild, 0, save.bag)
+	for met in foes:
+		save.meet(met.species)
+	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
 	battle_view.start(battle, opening)
 	if not hurried:
 		transition.open()
@@ -294,15 +420,27 @@ func _fight(foe: LillomonMonster, wild: bool, opening: String) -> bool:
 	pad.visible = true
 	team_button.visible = true
 	world.locked = false
+	var is_new := battle.caught != null and not save.caught.has(battle.caught.species)
 	var joined := battle.caught != null and save.keep(battle.caught)
+	if battle.caught != null:
+		save.captures += 1
+	if is_new:
+		save.give({LillomonItems.BOCATA: 1})
+	if wild:
+		_calm = LillomonMaps.CALM_STEPS
 	save.note_owned()
 	_keep()
+	_show_goal()
 	if not hurried:
 		transition.fade = 1.0
 		LillomonSound.music(TUNES.get(world.map, "campo"))
 		transition.lighten()
 	if battle.caught != null:
 		await _tell(texts.t("joined" if joined else "boxed") % battle.caught.name())
+		if is_new:
+			await _tell(texts.t("new_species") % battle.caught.name())
+		if save.rival_waits() and save.captures == LillomonSave.CAPTURES_FOR_RIVAL:
+			await _tell(texts.t("goal_rival") + ".")
 	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
 		save.give({LillomonItems.CESTA: 1})
 		_keep()
@@ -347,9 +485,11 @@ func _open_team() -> void:
 	pad.release()
 	pad.visible = false
 	team_button.visible = false
+	goal.visible = false
 	screens.show_team(save)
 	await screens.team_closed
 	screens.close()
+	_show_goal()
 	pad.visible = true
 	team_button.visible = true
 	world.locked = false
@@ -387,7 +527,10 @@ func _stepped(at: Vector2i) -> void:
 		return
 	if not save.started():
 		return
-	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf())
+	if _calm > 0 and LillomonMaps.tile(world.map, at) == ",":
+		_calm -= 1
+		return
+	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf(), world.hour, save.best_level(), rng.randf())
 	if met.is_empty():
 		return
 	if save.worn_out():

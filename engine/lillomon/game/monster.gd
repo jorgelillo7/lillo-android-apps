@@ -118,9 +118,10 @@ func gain(amount: int) -> Dictionary:
 		hp += max_hp() - before
 		out.levels += 1
 		var d := data()
-		if d.evolves != "" and level >= d.at:
+		var next := LillomonDex.next_of(species, temperament)
+		if next != "" and level >= d.at:
 			var share := float(hp) / max_hp()
-			species = d.evolves
+			species = next
 			hp = maxi(1, int(round(max_hp() * share)))
 			out.evolved_to = species
 	return out

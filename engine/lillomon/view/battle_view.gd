@@ -5,8 +5,12 @@ extends Control
 
 signal finished(won: bool, ran: bool)
 
-## Seconds each line of a fight stays up.
-var pause := 0.75
+## Seconds each line of a fight stays up when the player does not tap it away.
+var pause := NORMAL_PAUSE
+const NORMAL_PAUSE := 1.1
+const FAST_PAUSE := 0.45
+## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
+const TAP_AFTER := 0.18
 
 var texts: LillomonTexts
 var battle: LillomonBattle
@@ -23,6 +27,9 @@ var _overlay: Control
 var _busy := false
 ## The highest rank the player wants to use this turn.
 var _rank_cap := 2
+var _tapped := false
+## The mark that says a tap sends the line on.
+var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
 var known := {}
 
@@ -36,7 +43,6 @@ func _ready() -> void:
 func start(fight: LillomonBattle, opening: String) -> void:
 	battle = fight
 	_busy = false
-	_rank_cap = 2
 	for child in get_children():
 		child.queue_free()
 	visible = true
@@ -58,9 +64,16 @@ func start(fight: LillomonBattle, opening: String) -> void:
 	var panel := LillomonWidgets.panel(10 if _wide() else 18)
 	panel.custom_minimum_size = Vector2(0, 64 if _wide() else 100)
 	column.add_child(panel)
+	var line := HBoxContainer.new()
+	panel.add_child(line)
 	_message = LillomonWidgets.text(opening, 30)
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	panel.add_child(_message)
+	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_message)
+	_more = LillomonWidgets.text("▼", 24, LillomonPalette.MUTED)
+	_more.size_flags_vertical = Control.SIZE_SHRINK_END
+	_more.modulate.a = 0.0
+	line.add_child(_more)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 6 if _wide() else 10)
 	column.add_child(_menu)
@@ -249,6 +262,22 @@ func _fill_menu() -> void:
 		grid.add_child(b)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
+	var baskets := int(battle.bag.get(LillomonItems.CESTA, 0))
+	if battle.wild and baskets > 0:
+		var ease := LillomonBattle.catch_ease(battle.foe)
+		var words: String = texts.t("basket_n") % baskets + " · " + texts.t("ease_" + ease)
+		var throw := LilloTheme.button(words, func() -> void: _choose(LillomonBattle.ITEM + LillomonItems.CESTA), 26, 48 if _wide() else 64)
+		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
+		throw.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35)))
+		throw.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35)))
+		throw.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true))
+		throw.add_child(_basket_icon())
+		throw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if _wide():
+			throw.size_flags_stretch_ratio = 2.2
+			row.add_child(throw)
+		else:
+			_menu.add_child(throw)
 	_menu.add_child(row)
 	if ranks.get_child_count() > 0 and _wide():
 		row.add_child(ranks)
@@ -262,6 +291,14 @@ func _fill_menu() -> void:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
 			row.add_child(b)
+
+
+func _basket_icon() -> Control:
+	var icon := LillomonWidgets.object(LillomonItems.CESTA, 40)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	icon.position.x += 14
+	icon.position.y -= 20
+	return icon
 
 
 ## The items the player has at least one of, in the bag's order.
@@ -281,7 +318,31 @@ func _set_enabled(on: bool) -> void:
 
 func _say(words: String) -> void:
 	_message.text = words
-	await get_tree().create_timer(pause).timeout
+	await _wait()
+
+
+## Waits for the line on screen to be read: `pause` seconds, or less with a tap.
+func _wait() -> void:
+	if _hurried():
+		await get_tree().create_timer(pause).timeout
+		return
+	var waited := 0.0
+	_tapped = false
+	while waited < pause and not (_tapped and waited >= TAP_AFTER):
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited < TAP_AFTER:
+			_tapped = false
+
+
+func _process(_delta: float) -> void:
+	if visible and is_instance_valid(_more):
+		_more.modulate.a = (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _busy and _overlay == null else 0.0
+
+
+func _input(event: InputEvent) -> void:
+	if visible and _busy and _overlay == null and (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+		_tapped = true
 
 
 func _close_overlay() -> void:
@@ -391,9 +452,7 @@ func _choose(choice: String, forced := false) -> void:
 
 
 func _finish() -> void:
-	if battle.caught != null:
-		_end(true, false)
-	elif battle.won():
+	if battle.won():
 		await _reward()
 		_end(true, false)
 	else:
@@ -431,7 +490,12 @@ func _on_stage(e: Dictionary) -> void:
 	LillomonSound.play("up" if e.by > 0 else "down")
 	LillomonEffects.number(self, _centre(e.who) + Vector2(-20, -120), "+" if e.by > 0 else "−",
 		LillomonPalette.HP if e.by > 0 else LillomonPalette.ACCENT)
-	await _say(texts.t("stage_up" if e.by > 0 else "stage_down") % [texts.t("stat_" + e.stat), _monster(e.who).name()])
+	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_2" if absi(e.by) > 1 else "")
+	await _say(texts.t(key) % [texts.t("stat_" + e.stat), _monster(e.who).name()])
+
+
+func _on_maxed(e: Dictionary) -> void:
+	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down") % [texts.t("stat_" + e.stat), _monster(e.who).name()])
 
 
 func _on_tick(e: Dictionary) -> void:
@@ -506,7 +570,7 @@ func _on_capture(e: Dictionary) -> void:
 		LillomonSound.play("caught")
 		LillomonEffects.burst(self, "luz", _centre("foe"), 40)
 		await _say(texts.t("caught") % battle.foe.name())
-		await get_tree().create_timer(pause).timeout
+		await _wait()
 	else:
 		basket.queue_free()
 		LillomonEffects.burst(self, "neutral", _centre("foe"), 20)
@@ -528,7 +592,7 @@ func _on_technique(e: Dictionary) -> void:
 	LillomonSound.play(element)
 	if not LillomonTechniques.hits(e.technique):
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
-		await get_tree().create_timer(pause).timeout
+		await _wait()
 		return
 	_lunge(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0)
 	if _hurried():
@@ -546,7 +610,7 @@ func _on_technique(e: Dictionary) -> void:
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
 		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if e.effect > 1.0 else Color.WHITE))
 	_drain(other, e.left)
-	await get_tree().create_timer(pause).timeout
+	await _wait()
 	if e.crit:
 		await _say(texts.t("crit"))
 	if e.effect > 1.0:
@@ -578,7 +642,8 @@ func _fall(who: String) -> void:
 ## Experience for a win: the creature that is out fills its bar and may grow or evolve on
 ## screen; the rest of the party is told in a line each.
 func _reward() -> void:
-	LillomonSound.play("victory")
+	if battle.caught == null:
+		LillomonSound.play("victory")
 	for share in battle.rewards():
 		var m: LillomonMonster = share[0]
 		var was := m.name()
@@ -592,7 +657,7 @@ func _reward() -> void:
 				await _say(texts.t("evolved") % m.name())
 			continue
 		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
-		await _say(texts.t("won") % [was, share[1]])
+		await _say(texts.t("caught_gains" if battle.caught != null else "won") % [was, share[1]])
 		if grown.levels > 0:
 			LillomonSound.play("levelup")
 			LillomonEffects.burst(self, "neutral", _centre("mine"), 30)
@@ -626,7 +691,7 @@ func _evolve() -> void:
 	LillomonEffects.burst(self, "neutral", _centre("mine"), 40)
 	_sides["mine"].name.text = battle.mine.name()
 	await _say(texts.t("evolved") % battle.mine.name())
-	await get_tree().create_timer(pause).timeout
+	await _wait()
 
 
 func _lunge(sprite: Control, direction: float) -> void:
