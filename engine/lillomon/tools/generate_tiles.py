@@ -346,6 +346,49 @@ def olive():
     return im
 
 
+def court():
+    """A fenced sports court seen from above, six tiles by three."""
+    w, h = 6 * S, 3 * S
+    im = Image.new("RGBA", (w, h), (176, 84, 70, 255))
+    px = im.load()
+    green, line, rail, post = (64, 142, 104, 255), (240, 236, 224, 255), (150, 158, 170, 255), (92, 98, 112, 255)
+    for y in range(8, h - 8):
+        for x in range(10, w - 10):
+            px[x, y] = green
+    def box(x0, y0, x1, y1):
+        for x in range(x0, x1 + 1):
+            px[x, y0] = px[x, y1] = line
+        for y in range(y0, y1 + 1):
+            px[x0, y] = px[x1, y] = line
+    box(10, 8, w - 11, h - 9)
+    for y in range(8, h - 8):
+        px[w // 2, y] = line
+    cy = h // 2
+    for x in range(w):
+        for y in range(h):
+            d = ((x - w // 2) ** 2 + (y - cy) ** 2) ** 0.5
+            if 5.5 <= d < 6.5:
+                px[x, y] = line
+    for x0, x1 in ((10, 24), (w - 25, w - 11)):
+        box(x0, cy - 7, x1, cy + 7)
+    for gx in (5, w - 8):
+        for y in range(cy - 4, cy + 5):
+            px[gx, y] = px[gx + 2, y] = line
+        for x in range(gx, gx + 3):
+            px[x, cy - 4] = px[x, cy + 4] = line
+    for x in range(w):
+        for y in (1, h - 2):
+            px[x, y] = post if x % 8 == 0 else rail
+    for y in range(h):
+        for x in (1, w - 2):
+            px[x, y] = post if y % 8 == 0 else rail
+    for x in range(w):
+        px[x, 0] = px[x, h - 1] = INK
+    for y in range(h):
+        px[0, y] = px[w - 1, y] = INK
+    return im
+
+
 def stand():
     """The shadow under a creature in a fight."""
     im = Image.new("RGBA", (64, 20), CLEAR)
@@ -450,6 +493,7 @@ def main():
     }
     for name, im in objects.items():
         im.save(out / "objects" / f"{name}.png")
+    court().save(out / "buildings" / "court_6.png")
     stand().save(out / "battle" / "stand.png")
     print(out)
 

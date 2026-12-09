@@ -10,11 +10,11 @@ const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road",
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track"}
 ## Things that stand on whatever ground is to their left.
-const ON_NEIGHBOUR := "lbsFSCvM"
+const ON_NEIGHBOUR := "lbsFSCvMP"
 ## Small things drawn flat on the ground.
 const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush"}
 ## Tall things the player can walk behind: name and size in pixels.
-const TALL := {"T": "tree", "l": "lamp", "F": "fountain", "S": "statue", "C": "cedar", "v": "olive", "M": "mujer"}
+const TALL := {"T": "tree", "l": "lamp", "F": "fountain", "S": "statue", "C": "cedar", "v": "olive", "M": "mujer", "P": "playground"}
 const BUILDING := "RBWD"
 ## map -> the look of its buildings, for those the map gives no picture of their own.
 const STYLES := {"granja": "farm", "valleaguado": "block", "estacion": "station"}
