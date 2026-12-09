@@ -431,6 +431,7 @@ func test_the_phone_s_back_button_closes_the_team_screen() -> void:
 func test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight() -> void:
 	var mine := LillomonMonster.new("chispin", 14)
 	mine.xp = mine.xp_to_next() - 1
+	mine.choose(["picotazo", "calambre"])
 	game.save.party = [mine]
 	game.save.flags["rival"] = true
 	game._enter_world()
@@ -504,13 +505,6 @@ func test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_star
 	game.screens.hero_chosen.emit("chico")
 	await get_tree().process_frame
 	assert_true(game.at_title, "and the start that was left does not go on")
-
-
-func test_a_creature_that_joins_has_half_its_health_at_least() -> void:
-	var caught := LillomonMonster.new("ciguin", 6)
-	caught.hp = 0
-	game.save.keep(caught)
-	assert_eq(caught.hp, caught.max_hp() / 2)
 
 
 ## Every button of the fight is whole on screen and none lies on another.

@@ -22,15 +22,15 @@ level; lines do not all grow at the same levels. The mascot grows into the form 
 ### Requirement: Techniques learnt and used
 
 Every element SHALL have two technique families with different jobs. A creature learns more
-techniques than the four it uses; its trainer picks them (one to four it has learnt, one of them a
+techniques than the three it uses; its trainer picks them from its page at any time (one to three it has learnt, one of them a
 hit), the choice is saved and survives growing. Untouched, it uses its newest hit of its own
 element, its newest other hit and the newest of the rest. Every technique explains itself in both
 languages.
 
-#### Scenario: picking four
-- **WHEN** five techniques are picked, or none that hits, or one not learnt **THEN** the choice is refused and nothing changes
-- **WHEN** nothing was picked **THEN** the creature uses four, two of them hits, one of its own element when it has learnt one
-- *Verifies:* `test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_four`,
+#### Scenario: picking three
+- **WHEN** four techniques are picked, or none that hits, or one not learnt **THEN** the choice is refused and nothing changes
+- **WHEN** nothing was picked **THEN** the creature uses three, two of them hits, one of its own element when it has learnt one
+- *Verifies:* `test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three`,
   `test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages`,
   `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`
 

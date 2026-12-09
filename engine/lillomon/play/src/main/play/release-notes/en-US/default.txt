@@ -1,4 +1,4 @@
-Beta 0.9.10
+Beta 0.9.11
 - Three saved games, each with its own difficulty, chosen at the start
 - A new logo
 - One pixel typeface for the whole game, and square buttons and panels
@@ -6,3 +6,4 @@ Beta 0.9.10
 - A lighter download
 - Music plays whole, and turning the phone in a fight no longer hides the buttons
 - A new logo colour and clearer words here and there
+- Three techniques per lillomon, chosen from its page at any time

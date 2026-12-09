@@ -56,9 +56,7 @@ func _ready() -> void:
 func _turned() -> void:
 	if not visible or battle == null or _wide() == _built_wide:
 		return
-	if battle.over():
-		return
-	if _busy:
+	if _busy or battle.over():
 		_stale = true
 		return
 	_stale = false
@@ -239,7 +237,7 @@ func _show_chips(who: String) -> void:
 	if edge != 1.0:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
 	if m.state != "":
-		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state), LillomonPalette.STATE[m.state]))
+		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	var stages: HBoxContainer = _sides[who].stages
 	for child in stages.get_children():
 		child.queue_free()
@@ -339,7 +337,7 @@ func _fill_menu() -> void:
 			pick.modulate.a = 1.0 if r == mini(_rank_cap, mine.rank()) else 0.55
 			ranks.add_child(pick)
 	var grid := GridContainer.new()
-	grid.columns = 4 if _wide() else 2
+	grid.columns = LillomonTechniques.KNOWN if _wide() else 1
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	_menu.add_child(grid)
@@ -432,6 +430,13 @@ func _set_enabled(on: bool) -> void:
 
 
 func _say(words: String) -> void:
+	if _stale:
+		_stale = false
+		_build(words)
+		_ground()
+		for who: String in ["mine", "foe"]:
+			if (battle.mine if who == "mine" else battle.foe).fainted():
+				_sides[who].sprite.modulate.a = 0.0
 	_message.text = words
 	await _wait()
 

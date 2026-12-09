@@ -11,7 +11,7 @@ scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk   # signed wi
 ```
 
 Screens also include `difficulty`; on `--screen=leader`, `--strike=<element>,<flight>,<mark>[,foe]`
-freezes an attack (both 0 to 1) `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. A switch with no
+freezes an attack (both 0 to 1) `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, and `--team=a,b,c` on the team screen fills the party. A switch with no
 value other than `--fresh` is written `--name=1`.
 
 Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,

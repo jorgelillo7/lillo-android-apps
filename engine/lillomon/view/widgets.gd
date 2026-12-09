@@ -163,10 +163,18 @@ static func slot(m: LillomonMonster, side: float, picked: bool, texts: LillomonT
 	picture.position = Vector2(9, 2)
 	picture.modulate.a = 0.4 if m.fainted() else 1.0
 	cell.add_child(picture)
-	var level := text(texts.t("level") % m.level, 16, LillomonPalette.INK, true)
-	level.position = Vector2(6, side - 24.0)
-	level.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.add_child(level)
+	var level := text(texts.t("level") % m.level, 16, LillomonPalette.PAPER, true)
+	var tag := PanelContainer.new()
+	var tag_box := StyleBoxFlat.new()
+	tag_box.bg_color = LillomonPalette.INK
+	tag_box.set_corner_radius_all(2)
+	tag_box.content_margin_left = 5
+	tag_box.content_margin_right = 5
+	tag.add_theme_stylebox_override("panel", tag_box)
+	tag.position = Vector2(4, side - 26.0)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(level)
+	cell.add_child(tag)
 	return cell
 
 

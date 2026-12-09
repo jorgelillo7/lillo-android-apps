@@ -59,7 +59,6 @@ func worn_out() -> bool:
 
 ## Takes in a caught creature. Returns true when it joined the party, false when it went to the box.
 func keep(caught: LillomonMonster) -> bool:
-	caught.hp = maxi(caught.hp, caught.max_hp() / 2)
 	if party.size() < PARTY_MAX:
 		party.append(caught)
 		return true

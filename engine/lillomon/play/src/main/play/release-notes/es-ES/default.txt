@@ -1,4 +1,4 @@
-Beta 0.9.10
+Beta 0.9.11
 - Tres partidas guardadas, cada una con su dificultad, que se elige al empezar
 - Logo nuevo
 - Una sola letra de píxel en todo el juego, y botones y marcos cuadrados
@@ -6,3 +6,4 @@ Beta 0.9.10
 - Una descarga más ligera
 - La música suena entera, y girar el móvil en un combate ya no esconde los botones
 - Nuevo color del logo y textos más claros
+- Tres técnicas por lillomon, que eliges en su ficha cuando quieras

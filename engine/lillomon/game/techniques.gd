@@ -9,7 +9,7 @@ const REST := "rest"
 const REST_SHARE := 0.5
 const ACCURACY := 100
 ## The most techniques a creature uses: the last ones it learnt.
-const KNOWN := 4
+const KNOWN := 3
 
 ## What a state does: `turns` it lasts, `tick` the share of full health lost at the end of each
 ## turn, `slow` the share of speed kept, `skip` the chance in 100 of losing the turn. A state

@@ -373,7 +373,7 @@ func show_team(save: LillomonSave) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	var buttons := GridContainer.new()
-	buttons.columns = 4 if view.x > view.y else 2
+	buttons.columns = 3 if view.x > view.y else 2
 	buttons.add_theme_constant_override("h_separation", 10)
 	buttons.add_theme_constant_override("v_separation", 10)
 	column.add_child(buttons)
@@ -524,7 +524,6 @@ func show_summary(save: LillomonSave, index: int) -> void:
 		show_team(save), 26, 64)
 	first.disabled = index == 0
 	var pick := LillomonWidgets.button(texts.t("pick_techniques"), func() -> void: show_techniques(save, index), 26, 64)
-	pick.visible = m.learnt().size() > LillomonTechniques.KNOWN
 	for b in [first, pick, LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 26, 64)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
@@ -567,9 +566,17 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		inside.add_theme_constant_override("separation", 10)
 		row.add_child(inside)
-		var tick := LillomonWidgets.text("✓" if on else "·", 30, LillomonPalette.BUTTON if on else LillomonPalette.MUTED)
-		tick.custom_minimum_size.x = 26
+		var tick := PanelContainer.new()
+		var tick_box := LillomonWidgets.paper(0)
+		tick_box.bg_color = LillomonPalette.BUTTON if on else LillomonPalette.PAPER
+		tick_box.border_color = LillomonPalette.BUTTON_LIP if on else LillomonPalette.MUTED
+		tick.add_theme_stylebox_override("panel", tick_box)
+		tick.custom_minimum_size = Vector2(34, 34)
 		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mark := LillomonWidgets.text("✓" if on else "", 24, LillomonPalette.PAPER)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tick.add_child(mark)
 		inside.add_child(tick)
 		var words := VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL

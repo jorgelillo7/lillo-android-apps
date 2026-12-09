@@ -208,6 +208,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
 			if LilloArgs.has("--nearly", args):
 				save.party[0].xp = save.party[0].xp_to_next() - 1
+			if LilloArgs.has("--state", args):
+				for m: LillomonMonster in [save.party[0], team[0]]:
+					m.state = LilloArgs.value("--state", "quemado", args)
+					m.state_turns = 3
 			_fight(team, false, "", true)
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))
@@ -218,6 +222,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
+			for id in LilloArgs.value("--team", "", args).split(",", false):
+				save.party.append(LillomonMonster.new(id, 8))
 			_open_team()
 		elif screen == "summary":
 			_open_team()

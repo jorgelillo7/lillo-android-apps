@@ -114,7 +114,7 @@ func test_a_creature_grows_and_evolves() -> void:
 func test_a_creature_learns_techniques_as_it_grows() -> void:
 	assert_eq(LillomonMonster.new("chivasco", 1).techniques(), ["embestida", "ascua"])
 	assert_eq(LillomonMonster.new("chivasco", 5).techniques(), ["embestida", "ascua", "amago"])
-	assert_eq(LillomonMonster.new("chivasco", 10).techniques().size(), 4)
+	assert_eq(LillomonMonster.new("chivasco", 10).techniques().size(), LillomonTechniques.KNOWN)
 
 
 func test_a_technique_spends_aliento_and_rest_gives_it_back() -> void:
@@ -190,7 +190,7 @@ func test_a_technique_can_miss_and_can_land_a_critical_hit() -> void:
 func test_a_technique_can_leave_a_state_that_wears_off() -> void:
 	for s in range(1, 200):
 		var mine := LillomonMonster.new("hornazo", 30)
-		mine.choose(["embestida", "ascua", "amago", "pedrada"])
+		mine.choose(["embestida", "ascua", "amago"])
 		var foe := LillomonMonster.new("acequion", 40)
 		var battle := _fight(mine, foe, false, s)
 		var events := battle.turn("ascua")
@@ -232,7 +232,9 @@ func test_guard_raises_defence_for_the_fight_only() -> void:
 
 func test_a_stun_from_the_slower_side_takes_the_next_turn() -> void:
 	for s in range(1, 300):
-		var battle := _fight(LillomonMonster.new("campanaria", 40), LillomonMonster.new("hornazo", 40), false, s)
+		var stunner := LillomonMonster.new("campanaria", 40)
+		assert_true(stunner.choose(["calambre", stunner.learnt()[0]] if stunner.learnt()[0] != "calambre" else ["calambre"]))
+		var battle := _fight(stunner, LillomonMonster.new("hornazo", 40), false, s)
 		battle.mine.shift("speed", -2)
 		battle.mine.state = "empapado"
 		battle.mine.state_turns = 9
@@ -501,7 +503,7 @@ func test_the_box_swaps_with_the_team_and_keeps_a_fighter_in_it() -> void:
 
 func test_the_player_chooses_the_rank_and_never_pays_more_than_they_have() -> void:
 	var mine := LillomonMonster.new("hornazo", 30)
-	mine.choose(["embestida", "ascua", "amago", "pedrada"])
+	mine.choose(["embestida", "ascua", "amago"])
 	mine.opened = true
 	var foe := LillomonMonster.new("latacol", 30)
 	assert_eq(LillomonBattle.best_rank(mine, "ascua"), 2)
@@ -733,7 +735,7 @@ func test_the_cover_keeps_its_characters_in_view_on_a_wide_screen() -> void:
 	assert_true(LillomonCover.region(picture, Vector2(1170, 540), Vector2(0.5, 1.0)).end.y <= 1600.0, "never past the picture")
 
 
-func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_four() -> void:
+func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three() -> void:
 	var m := LillomonMonster.new("chisparron", 26)
 	assert_gt(m.learnt().size(), LillomonTechniques.KNOWN)
 	for id in LillomonDex.SPECIES:
@@ -748,7 +750,7 @@ func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_four() -> vo
 	assert_true(m.techniques().has(m.learnt()[m.learnt().size() - 1]), "and its newest technique")
 	assert_true(m.choose(["picotazo", "calambre", "descarga"]))
 	assert_eq(m.techniques(), ["picotazo", "calambre", "descarga"])
-	assert_false(m.choose(["picotazo", "calambre", "descarga", "soplido", "brio"]), "never more than four")
+	assert_false(m.choose(["picotazo", "calambre", "descarga", "soplido", "brio"]), "never more than three")
 	assert_false(m.choose(["brio"]), "one of them must hit")
 	assert_false(m.choose(["ascua"]), "only what it has learnt")
 	assert_false(m.choose([]))
