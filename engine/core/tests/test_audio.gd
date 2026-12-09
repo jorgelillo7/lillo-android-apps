@@ -53,3 +53,15 @@ func test_effects_load_by_name_from_a_folder() -> void:
 	var audio := LilloAudio.new(effects)
 	add_child_autofree(audio)
 	assert_true(audio._players.has("ping"), "the loaded effects are what the audio plays by name")
+
+
+func test_a_looped_tune_ends_its_loop_at_its_last_sample_whatever_its_compression() -> void:
+	var plain := AudioStreamWAV.new()
+	plain.format = AudioStreamWAV.FORMAT_16_BITS
+	plain.mix_rate = 8000
+	var data := PackedByteArray()
+	data.resize(8000 * 2)
+	plain.data = data
+	assert_eq(LilloAudio.looping(plain).loop_end, 8000, "one second of 16-bit mono is 8000 samples")
+	plain.stereo = true
+	assert_eq(LilloAudio.looping(plain).loop_end, 4000, "and half of it in stereo")

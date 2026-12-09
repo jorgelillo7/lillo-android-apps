@@ -117,6 +117,7 @@ func back() -> void:
 
 func close() -> void:
 	visible = false
+	_up = Callable()
 	for child in get_children():
 		child.queue_free()
 

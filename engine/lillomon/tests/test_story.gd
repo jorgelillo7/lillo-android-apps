@@ -464,19 +464,27 @@ func test_a_tune_loops_at_its_end_and_not_before() -> void:
 
 
 func test_a_fight_is_laid_out_again_when_the_phone_turns() -> void:
-	game.save.keep(LillomonMonster.new("cangrillo", 12))
+	var window := get_tree().root
+	var size := window.size
+	window.size = Vector2i(720, 1440)
+	await get_tree().process_frame
+	game.save.keep(LillomonMonster.new("cangrillo", 14))
 	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
 	game.battle_view.texts = game.texts
 	game.battle_view.start(battle, "")
 	await get_tree().process_frame
-	var was: bool = game.battle_view._built_wide
-	var window := get_tree().root
-	var size := window.size
-	window.size = Vector2i(size.y, size.x) if size.x != size.y else Vector2i(size.x * 2, size.y)
+	assert_false(game.battle_view._built_wide)
+	await _assert_buttons_fit("upright")
+	window.size = Vector2i(1440, 720)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_ne(game.battle_view._built_wide, was, "the fight is built for the new shape")
-	assert_eq(game.battle_view._menu.get_child_count() > 0, true, "with its buttons")
+	assert_true(game.battle_view._built_wide, "the fight is built for the new shape")
+	await _assert_buttons_fit("turned")
+	window.size = Vector2i(720, 1440)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(game.battle_view._built_wide, "and again when it turns back")
+	await _assert_buttons_fit("turned back")
 	window.size = size
 	await get_tree().process_frame
 	game.battle_view.visible = false
@@ -503,3 +511,19 @@ func test_a_creature_that_joins_has_half_its_health_at_least() -> void:
 	caught.hp = 0
 	game.save.keep(caught)
 	assert_eq(caught.hp, caught.max_hp() / 2)
+
+
+## Every button of the fight is whole on screen and none lies on another.
+func _assert_buttons_fit(when: String) -> void:
+	await get_tree().process_frame
+	var view := Rect2(Vector2.ZERO, game.battle_view.get_viewport_rect().size).grow(1.0)
+	var seen: Array[Rect2] = []
+	for button: Button in game.battle_view._menu.find_children("*", "Button", true, false):
+		if button.is_queued_for_deletion() or not button.is_visible_in_tree():
+			continue
+		var rect := button.get_global_rect()
+		assert_true(view.encloses(rect), "%s: %s is on screen (%s in %s)" % [when, button.text, rect, view])
+		for other in seen:
+			assert_false(rect.grow(-1.0).intersects(other), "%s: %s lies on another button" % [when, button.text])
+		seen.append(rect)
+	assert_gt(seen.size(), 3, "%s: the fight has its buttons" % when)
