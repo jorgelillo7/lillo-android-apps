@@ -1,5 +1,5 @@
-Beta 0.9.19
-- San Fernando: Plaza de España with its steps and Plaza de Fernando VI, the Hospital del Henares and the Paseo de los Chopos
+Beta 0.9.20
+- San Fernando: Plaza de España (brick town hall, steps) and Plaza de Fernando VI, the Hospital and the Paseo de los Chopos
 - Coslada as on the map: a new quarter, Barrio del Puerto, between the Humedal and the old town
 - Valleaguado in order: the Woman on her roundabout, the library, La Rambla with its square of colours and the sports centre
 - Coslada Central and a boardwalk in the Humedal

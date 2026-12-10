@@ -1,8 +1,8 @@
 """The map's buildings drawn by Gemini and cut to the tile grid, into assets/buildings/, and the
 few standing things too rich to draw by code (THINGS), into assets/objects/.
 
-  .venv/bin/python engine/lillomon/tools/art/buildings.py [name...]   (no names: all; from the repo root)
-Billed per image. The small block of flats (block_4) is the view and style reference of the wide
+  .venv/bin/python engine/lillomon/tools/art/buildings.py [--cut] [name...]   (no names: all; from the repo root)
+Billed per image; --cut draws nothing and cuts again the pictures already in the temp folder. The small block of flats (block_4) is the view and style reference of the wide
 block and the station. Each is as wide as its footprint on the map (16 pixels a tile) and 24 colours.
 Nothing in them is drawn from a real brand or sign.
 """
@@ -19,6 +19,9 @@ STYLE = ("Pixel art sprite of a single building for the overworld map of a 16-bi
   "crisp square pixels, no anti-aliasing, dark navy one-pixel outlines, two or three shading steps per colour. "
   "Only the building, centred, filling most of the picture: no ground, no shadow on the ground, no people, no "
   "trees, no text, no letters, no logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
+# Drawn by the model that returns its own alpha channel: nothing to key out.
+NATIVE = {"factory_8"}
+NATIVE_STYLE = STYLE.replace(" The background is one flat solid pure magenta (#FF00FF), edge to edge.", " Zero glow, zero drop shadow.")
 ## name -> (description, width in tiles)
 BUILDINGS = {
   "farm_5": ("A Spanish country farmhouse: whitewashed walls, a terracotta tiled roof seen from above, a green wooden door in the middle, two small windows with wooden shutters, a chimney, a stork's nest of twigs on the roof. One storey, wider than tall.", 5),
@@ -26,7 +29,7 @@ BUILDINGS = {
   "block_6": ("A three-storey block of flats of a Spanish working-class neighbourhood: red-brick front, a flat grey roof seen from above with two aerials, four columns of windows with green striped awnings and small balconies, a glass front door at street level. Wider than tall.", 6),
   "vet_4": ("A small neighbourhood veterinary clinic: white tiled front with a mint-green band, a big shop window showing a pet bed, a glass door in the middle, a plain green cross sign above the door with a paw print, a flat roof seen from above. One storey, about as wide as tall.", 4),
   "brick_4": ("An eighteenth-century Spanish town house: front of red brick with small pale flint stones set in rows, a wooden door in the middle, two windows with iron balconies above, a long terracotta tiled roof seen from above. Two storeys, about as wide as tall.", 4),
-  "factory_8": ("The front of an eighteenth-century royal cloth factory in Spain: pale grey stone, five tall bays with large windows, the middle bay standing forward with a big arched wooden door and a carved stone shield with no figure on it above, a long slate roof seen from above with two small dormers. Two storeys, much wider than tall, grand and symmetrical.", 8),
+  "factory_8": ("The long front of an eighteenth-century Spanish royal factory that is now a town hall, like four of the reference houses joined in one: red brick with rows of pale flint stones, five large windows with iron balconies on the upper floor, a big arched wooden door in the middle with a plain stone frame and two windows at each side of it, a long terracotta tiled roof seen from above with three small dormer windows. Two storeys, twice as wide as tall, symmetrical.", 8),
   "shop_4": ("A small Spanish neighbourhood corner shop that sells everything: plain plaster front, a wide shop window crammed with goods, crates of fruit and stacked bottles on the pavement by the open door, a striped orange and white awning, a blank signboard above with no letters, a flat roof seen from above. One storey, about as wide as tall.", 4),
   "rambla_7": ("The flat front wall of a modern neighbourhood shopping centre, seen exactly straight on like a drawing of a facade: a wide rectangle of dark charcoal panels above a low base of grey stone, a tall glass entrance in the middle under a flat dark canopy, a row of wide shop windows at street level on both sides of the entrance, a wide blank dark band along the top with no letters, two white cafe parasols with small tables in front of the windows, and above the wall a thin strip of flat grey roof seen from above. No side wall, no corner, no perspective. Two storeys, much wider than tall.", 7),
   "poli_7": ("A municipal sports hall: a long hall with a gently curved roof of pale blue metal sheets seen from above, walls of cream blocks with a band of high windows, wide double doors in the middle in bright blue with a small flat canopy, a blue stripe along the base. One tall storey, much wider than tall.", 7),
@@ -71,11 +74,16 @@ def key(path: Path):
 
 def main(names):
     RAW.mkdir(exist_ok=True)
+    cut_only = "--cut" in names
+    names = [n for n in names if n != "--cut"]
     for name in names or [*BUILDINGS, *THINGS]:
         thing = name in THINGS
         text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
-        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else STYLE) + text, "--aspect", "1:1"]
+        native = name in NATIVE
+        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else NATIVE_STYLE if native else STYLE) + text, "--aspect", "1:1"]
+        if native:
+            cmd[-1:] = ["16:9", "--model", "gemini-nano-banana-3", "--transparent"]
         ref = RAW / "building_block_4.png"
         if not ref.exists() and (OUT / "block_4.png").exists():
             # The finished block, enlarged on magenta, stands in for its lost raw picture.
@@ -89,8 +97,9 @@ def main(names):
             cmd[3] += (" Use exactly the same straight-on front view, pixel size, outline and shading as the reference "
                 "image: the front wall is a flat rectangle facing the viewer, with no side wall visible and no "
                 "diagonal lines; it is not isometric. The reference shows the style and the view only.")
-        subprocess.run(cmd, check=True)
-        im = key(raw)
+        if not cut_only:
+            subprocess.run(cmd, check=True)
+        im = Image.open(raw).convert("RGBA") if native else key(raw)
         if thing:
             # A thing may be open inside: magenta goes wherever it is.
             px = im.load()

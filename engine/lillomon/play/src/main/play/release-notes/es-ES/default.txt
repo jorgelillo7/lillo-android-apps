@@ -1,5 +1,5 @@
-Beta 0.9.19
-- San Fernando: la plaza de España con sus gradas y la de Fernando VI, el Hospital del Henares y el Paseo de los Chopos
+Beta 0.9.20
+- San Fernando: las plazas de España (Ayuntamiento de ladrillo, gradas) y Fernando VI, el Hospital y el Paseo de los Chopos
 - Coslada, como en el mapa: barrio del Puerto nuevo entre el Humedal y el Casco
 - Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, la Rambla con su plaza de colores y el polideportivo
 - Coslada Central y una pasarela en el Humedal
