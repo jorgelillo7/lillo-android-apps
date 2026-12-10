@@ -1,8 +1,7 @@
-Beta 0.9.20
-- San Fernando: las plazas de España (Ayuntamiento de ladrillo, gradas) y Fernando VI, el Hospital y el Paseo de los Chopos
+Beta 0.10.0
+- Las criaturas se mueven en combate: cada una se prepara, ataca y se encoge
+- San Fernando: las plazas de España (Ayuntamiento de ladrillo, gradas) y Fernando VI
 - Coslada, como en el mapa: barrio del Puerto nuevo entre el Humedal y el Casco
 - Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, la Rambla con su plaza de colores y el polideportivo
-- Coslada Central y una pasarela en el Humedal
 - Tres entrenadores más y una líder con tres lillomon
-- Descansar compensa
 - Todo el juego se maneja con mando

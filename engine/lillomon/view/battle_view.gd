@@ -12,6 +12,8 @@ const NORMAL_PAUSE := 1.1
 ## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
 const PIXEL := 4
 const SPRITE := 64
+## A creature's fighting poses, in the order of its strip in assets/creatures/poses/.
+enum {REST = -1, WINDUP, STRIKE, HURT}
 ## How far back, up the screen, the foe stands on an upright screen.
 const FOE_BACK := 96.0
 const FAST_PAUSE := 0.6
@@ -189,6 +191,15 @@ func _side(who: String) -> Control:
 	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sprite.z_index = 1
 	side.add_child(sprite)
+	var pose := TextureRect.new()
+	pose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pose.stretch_mode = TextureRect.STRETCH_SCALE
+	pose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pose.flip_h = who == "mine"
+	pose.use_parent_material = true
+	pose.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pose.visible = false
+	sprite.add_child(pose)
 	var shadow := TextureRect.new()
 	shadow.texture = preload("res://assets/battle/stand.png")
 	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -205,7 +216,7 @@ func _side(who: String) -> Control:
 		var back := Control.new()
 		back.custom_minimum_size.y = FOE_BACK
 		side.add_child(back)
-	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite}
+	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose}
 	return side
 
 
@@ -218,6 +229,7 @@ func _refresh(who: String) -> void:
 	side.sprite.texture = load("res://assets/creatures/%s.png" % m.species)
 	side.sprite.modulate = Color.WHITE
 	side.sprite.scale = Vector2.ONE
+	pose(who, REST)
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
 	_colour_bar(side.bar)
@@ -269,6 +281,54 @@ func _breathe(who: String) -> void:
 	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97), 0.9).set_trans(Tween.TRANS_SINE)
 	breath.tween_property(sprite, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
 	side.breath = breath
+
+
+## Shows `who`'s creature in one of its fighting poses, or back at REST. A creature with no
+## poses drawn keeps its picture.
+func pose(who: String, frame: int) -> void:
+	var side: Dictionary = _sides[who]
+	if side.has("acting") and side.acting.is_valid():
+		side.acting.kill()
+	var path := "res://assets/creatures/poses/%s.png" % _monster(who).species
+	if frame == REST or not ResourceLoader.exists(path):
+		side.pose.visible = false
+		side.sprite.self_modulate.a = 1.0
+		return
+	var strip: Texture2D = load(path)
+	var cell := Vector2(strip.get_width() / 3.0, strip.get_height())
+	var cut := AtlasTexture.new()
+	cut.atlas = strip
+	cut.region = Rect2(cell.x * frame, 0, cell.x, cell.y)
+	side.pose.texture = cut
+	side.pose.size = cell * PIXEL
+	var tall := float(SPRITE * PIXEL)
+	side.pose.position = Vector2((tall - side.pose.size.x) / 2.0, tall - side.pose.size.y)
+	side.pose.visible = true
+	side.sprite.self_modulate.a = 0.0
+
+
+## Plays `who`'s poses one after another: `steps` are [pose, seconds] pairs, then it rests. A
+## Callable in place of a pose is called at that point.
+func _act(who: String, steps: Array, rests := true) -> void:
+	pose(who, REST)
+	var acting := create_tween()
+	_sides[who].acting = acting
+	for step in steps:
+		if step[0] is Callable:
+			acting.tween_callback(step[0])
+		else:
+			acting.tween_callback(_show_pose.bind(who, step[0]))
+		acting.tween_interval(step[1] * (0.5 if _hurried() else 1.0))
+	if rests:
+		acting.tween_callback(_show_pose.bind(who, REST))
+
+
+func _show_pose(who: String, frame: int) -> void:
+	var acting: Tween = _sides[who].get("acting")
+	_sides[who].erase("acting")
+	pose(who, frame)
+	if acting != null:
+		_sides[who].acting = acting
 
 
 func _colour_bar(bar: ProgressBar) -> void:
@@ -761,10 +821,11 @@ func _on_technique(e: Dictionary) -> void:
 	_show_chips(e.who)
 	LillomonSound.play(element)
 	if not LillomonTechniques.hits(e.technique):
+		_act(e.who, [[WINDUP, 0.5]])
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
 		await _wait()
 		return
-	_lunge(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0)
+	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
 	else:
@@ -777,6 +838,7 @@ func _on_technique(e: Dictionary) -> void:
 	LillomonEffects.hit_flash(_sides[other].sprite)
 	LillomonEffects.blink(_sides[other].sprite)
 	_shake(_sides[other].sprite)
+	_act(other, [[HURT, 0.6]], not e.fainted)
 	if reads > 0 or e.crit:
 		LillomonEffects.shake(self)
 	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
@@ -886,6 +948,7 @@ func _tell_learnt(m: LillomonMonster, knew: Array, used: Array) -> void:
 ## The creature flickers into what it becomes.
 func _evolve() -> void:
 	var sprite: TextureRect = _sides["mine"].sprite
+	pose("mine", REST)
 	var old := sprite.texture
 	var new: Texture2D = load("res://assets/creatures/%s.png" % battle.mine.species)
 	LillomonSound.play("evolve")

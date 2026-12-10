@@ -102,6 +102,13 @@ an attack never holds the fight for a second.
 - **WHEN** any technique family is looked up **THEN** its element has colours and both sounds
 - *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
 
+Every creature SHALL have fighting poses of its own, shown in place of its picture as it winds
+up, strikes and is hit; it is back at rest before the next choice.
+
+#### Scenario: poses for all
+- **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture
+- *Verifies:* `test_every_creature_has_its_fighting_poses`
+
 Each foe SHALL pay as it falls, once, so a creature can level up and evolve in the middle of a
 fight and go on in its new form.
 

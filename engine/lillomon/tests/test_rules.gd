@@ -72,6 +72,15 @@ func test_a_technique_gains_a_rank_with_level() -> void:
 	assert_eq(LillomonTechniques.rank(26), 2)
 
 
+func test_every_creature_has_its_fighting_poses() -> void:
+	for id in LillomonDex.SPECIES:
+		var path := "res://assets/creatures/poses/%s.png" % id
+		assert_true(ResourceLoader.exists(path), "%s has its poses" % id)
+		var strip: Texture2D = load(path)
+		assert_eq(strip.get_width() % 3, 0, "%s: three cells in a row" % id)
+		assert_between(strip.get_height(), 40, 72, "%s: as tall as its picture, about" % id)
+
+
 func test_every_creature_is_whole() -> void:
 	for id in LillomonDex.SPECIES:
 		var d: Dictionary = LillomonDex.SPECIES[id]

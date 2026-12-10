@@ -176,6 +176,9 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 		battle_view._sides[target].sprite.size.y * 0.42)
 	strike.t = float(at[1])
 	strike.hit = float(at[2])
+	battle_view.pose(thrower, battle_view.STRIKE)
+	if strike.hit > 0.0:
+		battle_view.pose(target, battle_view.HURT)
 
 
 func _play_for_the_picture(choice: String) -> void:

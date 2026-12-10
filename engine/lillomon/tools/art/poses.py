@@ -1,0 +1,156 @@
+"""Each creature's fighting poses (winding up, striking, hit), drawn by Gemini from its own picture
+and cut into assets/creatures/poses/<name>.png: three cells in a row, feet centred on the bottom edge.
+
+  .venv/bin/python engine/lillomon/tools/art/poses.py [--cut] [name...]   (no names: all; from the repo root)
+One billed image per creature: a sheet of four frames, kept as drawn in tools/art/source/sheets/.
+A creature whose sheet is already there is not drawn again; --cut draws nothing. The first frame of
+a sheet is the creature at rest: it sets the scale, so a pose is as big as the picture it replaces.
+Figures that touch are cut apart where least of them crosses.
+"""
+import subprocess, sys
+from pathlib import Path
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+from creatures import CREATURES
+
+ROOT = Path(__file__).resolve().parents[2]
+PICTURES = ROOT / "assets" / "creatures"
+OUT = PICTURES / "poses"
+SHEETS = Path(__file__).parent / "source" / "sheets"
+PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every "
+  "frame: same colours, proportions, markings, pixel size and dark navy one-pixel outline, flat colours with two "
+  "shading steps, crisp square pixels, no anti-aliasing, zero glow, zero drop shadow, no ground, no text, no frame "
+  "borders. Only the creature: no sparks, no stars, no motion lines, no dust, no sweat drops, no effect marks of "
+  "any kind. Four frames in one row, evenly spaced with a wide empty gap between them, each the same size, left to "
+  "right: standing at rest exactly as in the reference; winding up to attack, leaning back; attacking, lunging "
+  "forward to the left with its mouth open; recoiling after being hit, flinching back to the right with its eyes "
+  "squeezed shut.")
+
+
+def figures(sheet):
+    """The four figures of a sheet, left to right, each cropped to itself; ValueError when it holds another number."""
+    solid = sheet.getchannel("A").point(lambda a: 255 if a > 120 else 0)
+    columns = solid.resize((sheet.width, 1), Image.BOX).load()
+    runs, start = [], None
+    for x in range(sheet.width + 1):
+        on = x < sheet.width and columns[x, 0] > 0
+        if on and start is None:
+            start = x
+        elif not on and start is not None:
+            runs.append([start, x])
+            start = None
+    # A drop or a feeler may float a little way from its body: narrow gaps join.
+    joined = []
+    for run in runs:
+        if joined and run[0] - joined[-1][1] < sheet.width // 60:
+            joined[-1][1] = run[1]
+        else:
+            joined.append(run)
+    joined = [r for r in joined if r[1] - r[0] > sheet.width // 40]
+    if len(joined) != 4:
+        # Big creatures touch: cut where the least of them crosses, near each quarter.
+        count = solid.resize((sheet.width, 1), Image.BOX).load()
+        edges = [joined[0][0]]
+        for quarter in (1, 2, 3):
+            middle, reach = sheet.width * quarter // 4, sheet.width // 14
+            edges.append(min(range(middle - reach, middle + reach), key=lambda x: (count[x, 0], abs(x - middle))))
+        edges.append(joined[-1][1])
+        joined = [[edges[i], edges[i + 1]] for i in range(4)]
+    cut = []
+    for left, right in joined:
+        piece = sheet.crop((left, 0, right, sheet.height))
+        mask = solid.crop((left, 0, right, sheet.height))
+        _drop_strays(piece, mask)
+        cut.append(piece.crop(mask.getbbox()))
+    return cut
+
+
+def _drop_strays(piece, mask):
+    """Clears what a neighbour left at the sides of `piece`: small bits touching its left or right edge."""
+    from PIL import ImageDraw
+    work = mask.copy()
+    px = work.load()
+    for x in (0, piece.width - 1):
+        for y in range(piece.height):
+            if px[x, y] == 255:
+                ImageDraw.floodfill(work, (x, y), 128)
+                bit = work.point(lambda v: 255 if v == 128 else 0)
+                if bit.histogram()[255] < mask.histogram()[255] * 0.06:
+                    piece.paste((0, 0, 0, 0), mask=bit)
+                    mask.paste(0, mask=bit)
+                work = work.point(lambda v: 0 if v == 128 else v)
+                px = work.load()
+
+
+def feet(figure):
+    """Where the figure stands, as an x in it: the middle of its lowest tenth."""
+    low = figure.getchannel("A").crop((0, int(figure.height * 0.9), figure.width, figure.height)).point(lambda a: 255 if a > 120 else 0)
+    box = low.getbbox() or (0, 0, figure.width, 1)
+    return (box[0] + box[2]) / 2
+
+
+def cut(name):
+    """Writes the creature's poses from its sheet; returns (cell width, cell height)."""
+    rest, *poses = figures(Image.open(SHEETS / f"{name}.png").convert("RGBA"))
+    picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
+    box = picture.getbbox()
+    scale = (box[3] - box[1]) / rest.height
+    # The picture is centred on its width, not on its feet: a pose leans as far as it does.
+    lean = feet(rest) - rest.width / 2
+    small = []
+    for pose in poses:
+        size = (max(1, round(pose.width * scale)), max(1, round(pose.height * scale)))
+        shrunk = pose.resize(size, Image.LANCZOS)
+        shrunk.putalpha(shrunk.getchannel("A").point(lambda a: 255 if a > 110 else 0))
+        small.append((shrunk, round((feet(pose) - lean) * scale)))
+    half = max(max(stand, image.width - stand) for image, stand in small) + 1
+    wide, tall = half * 2, max(image.height for image, _ in small) + 1
+    strip = Image.new("RGBA", (wide * 3, tall), (0, 0, 0, 0))
+    for index, (image, stand) in enumerate(small):
+        strip.alpha_composite(image, (index * wide + half - stand, tall - image.height))
+    # The picture's own colours come first, so a pose does not change shade when it replaces it.
+    own = [c for _, c in picture.convert("RGB").getcolors(4096) or []][:40]
+    extra = strip.convert("RGB").quantize(16, method=Image.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:48]
+    colours = own + [tuple(extra[i:i + 3]) for i in range(0, 48, 3)]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([v for c in colours for v in c] + [0] * (768 - 3 * len(colours)))
+    flat = strip.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+    OUT.mkdir(exist_ok=True)
+    Image.merge("RGBA", (*flat.split(), strip.getchannel("A"))).save(OUT / f"{name}.png")
+    return wide, tall
+
+
+def main(names):
+    cut_only = "--cut" in names
+    names = [n for n in names if n != "--cut"] or list(CREATURES)
+    SHEETS.mkdir(parents=True, exist_ok=True)
+    failed = []
+    for name in names:
+        sheet = SHEETS / f"{name}.png"
+        if not sheet.exists() and not cut_only:
+            picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
+            big = SHEETS / f"_{name}_reference.png"
+            picture.resize((picture.width * 8, picture.height * 8), Image.NEAREST).save(big)
+            drawn = subprocess.run([sys.executable, "scripts/gemini_image.py", str(sheet), PROMPT, "--model", "gemini-nano-banana-3",
+                "--transparent", "--aspect", "4:1", "--ref", str(big)])
+            big.unlink()
+            sheet.with_suffix(".prompt.txt").unlink(missing_ok=True)
+            if drawn.returncode:
+                failed.append(f"{name}: not drawn")
+                continue
+            # Kept as drawn but light: a sheet has few colours.
+            Image.open(sheet).convert("RGBA").quantize(255, method=Image.Quantize.FASTOCTREE).save(sheet, optimize=True)
+        if not sheet.exists():
+            failed.append(f"{name}: no sheet")
+            continue
+        try:
+            print("made", name, cut(name))
+        except ValueError as problem:
+            failed.append(f"{name}: {problem}")
+    if failed:
+        print("left out:\n  " + "\n  ".join(failed))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
