@@ -102,3 +102,12 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** the player is on the map **THEN** no button holds the focus and Start opens the team
 - **WHEN** the screen is touched **THEN** the focus goes away
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`
+
+### Requirement: The maps follow the town
+
+The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
+the old town; the Humedal SHALL NOT open on the old town.
+
+#### Scenario: from the wetland to the old town
+- **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
+- *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
