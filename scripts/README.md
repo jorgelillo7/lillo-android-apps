@@ -51,6 +51,9 @@ the script.
 | `engine-shot.sh` | A screenshot of a game drawn by the real renderer on the Mac | hand |
 | `engine_capture_lib.sh` | The loop of a game's store-screenshot capture: every device and locale, its raw folder made | library |
 | `engine-assets.sh` | Fetches a game's third-party models, each pinned by checksum | hand |
+| `engine_board.py` | Several screenshots of an engine game on one board, upright, sideways or both | hand |
+| `place_map.py` | A street map with named places marked, to lay a game's maps out as the real town is | hand |
+| `commons_refs.py` | Photos of a real place from Wikimedia Commons on one board, to draw a building from | hand |
 | `engine_icon_preview.py` | One image to judge a game's launcher icon before a release | hand |
 | `engine_profile_check.py` | A game's code uses nothing its engine profile leaves out | hand |
 | `glb_add_animations.py` | Copies named animations from rig `.glb` files into a character that ships without them | hand |

@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 28 | 0.9.19 | 2026-12-10 | San Fernando's two squares as they are: Plaza de España to the west, in granite, with the town hall where the Royal Cloth Factory stood, olive trees and the round steps, where the leader waits; Plaza de Fernando VI to the east with the statue among cedars; a pedestrian street between them. |
 | 27 | 0.9.18 | 2026-12-10 | San Fernando's side: the Hospital del Henares on the Cañada and the Paseo de los Chopos, with its poplars and the Jarama, east of the Real Sitio's square; the square's sign says the Royal Factory is now the town hall. |
 | 26 | 0.9.17 | 2026-12-10 | Coslada laid out as on the real map: a new quarter, Barrio del Puerto, between the Humedal and the old town; Valleaguado in order from west to east, with the Woman on her roundabout, the library, La Rambla's pond, its playground on a floor of colours and the shopping centre, and the sports centre to the north; Coslada Central drawn from the station; a boardwalk over the Humedal's lagoon. |
 | 25 | 0.9.16 | 2026-12-09 | Coslada drawn from the place: the round brick town hall, the Woman of Coslada on her roundabout, and a wider Valleaguado with the library, La Rambla's shopping centre and playground, and the sports centre with its court; each with its sign. A new cover in pixel art. |

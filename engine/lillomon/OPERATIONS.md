@@ -31,6 +31,15 @@ plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag
    `project.godot` (the closing screen and the feedback message show it), and add a row to
    `release-notes.md`.
 
+To try a late point of the demo on the emulator without playing up to it, write a save and put it
+there, then play from the terminal:
+
+```bash
+python3 engine/lillomon/tools/stage_save.py /tmp/s.cfg realsitio 7 9 10 aprendiz_1 aprendiza_2
+engine/lillomon/tools/stage_save.sh /tmp/s.cfg
+engine/lillomon/tools/drive.sh up up a wait 2 key DPAD_DOWN key ENTER shot /tmp/now.png
+```
+
 Right after the emulator boots another app can take the screen from a game started by hand; the
 smoke test checks the game is in front.
 
@@ -71,7 +80,8 @@ Run both after changing a team, a reward, a price or a rule of the fight.
 
 ## The real places
 
-The maps follow Coslada's street map (OpenStreetMap), west to east; keep the order when a map changes.
+The maps follow Coslada's street map (OpenStreetMap), west to east; keep the order when a map changes
+(`scripts/place_map.py` draws the real places on the map, `scripts/commons_refs.py` fetches photos of one).
 
 | Map | Real place | Where it really is | Leads to |
 |---|---|---|---|
@@ -82,7 +92,7 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, La Rambla's pond and shopping centre; north of it the sports centre | the centre and north-east | `estacion` (north) |
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
 | `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
-| `realsitio` | Plaza de Fernando VI and the town hall in the Royal Factory; the Paseo de los Chopos and the Jarama to its east | the east | |
+| `realsitio` | Plaza de España (the town hall where the Royal Cloth Factory stood, olive trees, the round steps) to the west; Plaza de Fernando VI with the statue among cedars to the east, a pedestrian street between them; then the Paseo de los Chopos and the Jarama | the east | |
 
 ## Controller
 

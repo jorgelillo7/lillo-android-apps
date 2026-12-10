@@ -33,7 +33,7 @@ scripts/engine-shot.sh --landscape engine/<game> /tmp/b.png 2 # sideways
 ```
 
 - **Look at every screen you touched, both ways round**, before saying it works: Read the PNGs.
-  Put several on one board with Pillow when comparing.
+  Put several on one board with `scripts/engine_board.py` when comparing.
 - Screens that need progress (stars, unlocked levels): `--progress
   engine/<game>/tools/samples/<file>.cfg`. The script restores the player's own settings after.
 - A run at a given moment: `-- --mode=play --autosteer` and pick the seconds; options per game in
@@ -45,6 +45,26 @@ scripts/engine-shot.sh --landscape engine/<game> /tmp/b.png 2 # sideways
   (`scripts/emulator.sh start --headless`, install the APK, `adb exec-out screencap`).
 - Difficulty: `scripts/godot.sh --headless --path engine/<game> --script tools/balance.gd` where
   the game has one; early levels should be won by random choices about half the time or more.
+
+## A game set in a real place
+
+When the maps stand for real streets (Lillomon: Coslada and San Fernando), place them from the
+street map and draw them from photos, never from memory:
+
+```bash
+.venv/bin/python scripts/place_map.py /tmp/town.png "Humedal=Parque del Humedal, Coslada" "Town hall=Ayuntamiento de Coslada"
+.venv/bin/python scripts/commons_refs.py /tmp/refs.png "Biblioteca Coslada" "Estación de Coslada Central"
+.venv/bin/python scripts/engine_board.py engine/<game> /tmp/board.png --both --common="--lang=es --fresh=1" --shot="--at=casco,9,17"
+```
+
+- Read the map first: which place is west or north of which, and what sits between two of them.
+  The game's maps join in that order; a place the game invents is named as such.
+- Send the marked map to the owner before building: they know the town and correct it.
+- A building is drawn from its photos (shape, material, colour), with no logos or letters; the
+  photos are a reference and never enter the repo.
+- Keep a table of each map against its real place in the game's `OPERATIONS.md`.
+- A new map on the route must not let the player skip a trainer or a zone: walk the route in
+  shots, not only its exits, and run the game's balance bots again.
 
 ## Third-party models
 

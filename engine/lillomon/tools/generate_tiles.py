@@ -437,6 +437,23 @@ def court():
     return im
 
 
+def steps():
+    """A round stepped seat in granite seen from above, three tiles across."""
+    w = 3 * S
+    im = Image.new("RGBA", (w, w), CLEAR)
+    for i in range(9):
+        im.paste(fills("pavement")[i % 4], (i % 3 * S, i // 3 * S))
+    px = im.load()
+    tones = [(150, 152, 170, 255), (226, 226, 232, 255), (198, 200, 210, 255), (232, 232, 238, 255), (204, 206, 216, 255), (238, 238, 242, 255)]
+    for y in range(w):
+        for x in range(w):
+            d = math.hypot(x - w / 2 + 0.5, (y - w / 2 + 0.5) * 1.15)
+            if d < 23:
+                ring = min(5, int((23 - d) / 4))
+                px[x, y] = tones[ring] if (23 - d) % 4 >= 1 or ring == 0 else (160, 162, 178, 255)
+    return im
+
+
 def stand():
     """The shadow under a creature in a fight."""
     im = Image.new("RGBA", (64, 20), CLEAR)
@@ -542,6 +559,7 @@ def main():
     for name, im in objects.items():
         im.save(out / "objects" / f"{name}.png")
     court().save(out / "buildings" / "court_6.png")
+    steps().save(out / "buildings" / "gradas_3.png")
     stand().save(out / "battle" / "stand.png")
     print(out)
 
