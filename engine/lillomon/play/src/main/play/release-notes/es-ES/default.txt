@@ -1,8 +1,8 @@
-Beta 0.9.17
+Beta 0.9.18
+- San Fernando: el Hospital del Henares y el Paseo de los Chopos junto al Jarama
 - Coslada, como en el mapa: barrio del Puerto nuevo entre el Humedal y el Casco
 - Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, la Rambla con su plaza de colores y el polideportivo
-- Coslada Central, el ayuntamiento redondo y una pasarela en el Humedal
+- Coslada Central y una pasarela en el Humedal
 - Tres entrenadores más y una líder con tres lillomon
-- Descansar compensa y quien entra de relevo se cubre
+- Descansar compensa
 - Todo el juego se maneja con mando
-- Portada nueva en píxel

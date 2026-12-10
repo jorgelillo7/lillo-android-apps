@@ -2,7 +2,7 @@
 ##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
-##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk
+##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk   A poplar
 class_name LillomonMaps
 extends RefCounted
 
@@ -217,10 +217,10 @@ const MAPS := {
 	"canada": {
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T....,,,,,....TT.....,,,,,...T",
-			"T...,,,,,,,...TT....,,,,,,,..T",
-			"T....,,,,,..........,,,,,,...T",
-			"T.......................,,...T",
+			"T....,,,,,.RRRRRRR...,,,,,...T",
+			"T...,,,,,,,RRRRRRR..,,,,,,,..T",
+			"T....,,,,,.BWWDWWB..,,,,,,...T",
+			"T.................s.....,,...T",
 			"T..o.........b...............T",
 			"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 			"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -234,32 +234,33 @@ const MAPS := {
 		"exits": [{"at": [0, 6], "to": "estacion", "land": [20, 10]}, {"at": [0, 7], "to": "estacion", "land": [20, 11]}, {"at": [29, 6], "to": "realsitio", "land": [1, 10]}, {"at": [29, 7], "to": "realsitio", "land": [1, 11]}],
 		"npcs": [
 			{"id": "entrenador_1", "at": [10, 5], "actor": "vecino", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
+			{"id": "celadora", "at": [15, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "celadora"},
 			{"id": "entrenadora_2", "at": [20, 8], "actor": "nina", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
-		"signs": [{"at": [8, 8], "text": "sign_canada"}], "pictures": {},
+		"signs": [{"at": [8, 8], "text": "sign_canada"}, {"at": [18, 4], "text": "sign_hospital"}], "pictures": {"11,1": "hospital_7"},
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
 	},
 	"realsitio": {
 		"rows": [
-			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T........RRRRRRRR........T",
-			"T........RRRRRRRR........T",
-			"T........BWWWDWWB........T",
-			"T..RRRR.xvxxxxxxvx.RRRR..T",
-			"T..RRRR.xxxxxxxxxx.RRRR..T",
-			"T..BDWB.xxxxxxxxxx.BWDB..T",
-			"T......Cxxxoooxxxx.C.....T",
-			"T..l....xbxoSoxxbx....l..T",
-			"T......Cxxxoooxsxx.C.....T",
-			"=========================T",
-			"=========================T",
-			"T..RRRR....~.......RRRR..T",
-			"T..RRRR....~.......RRRR..T",
-			"T..BWDB....~..b....BDWB..T",
-			"T..........~.............T",
-			"T.,,,......~.......o.o...T",
-			"T.,,,,.....f.............T",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"T........RRRRRRRR..............wwT",
+			"T........RRRRRRRR..............wwT",
+			"T........BWWWDWWB..............wwT",
+			"T..RRRR.xvxxxxxxvx.RRRR........wwT",
+			"T..RRRR.xxxxxxxxxx.RRRR........wwT",
+			"T..BDWB.xxxxxxxxxx.BWDB........wwT",
+			"T......Cxxxoooxxxx.C...........wwT",
+			"T..l....xbxoSoxxbx....l......b.wwT",
+			"T......Cxxxoooxsxx.C.....A.A.AswwT",
+			"=========================~~~~~~wwT",
+			"=========================~~~~~~wwT",
+			"T..RRRR....~.......RRRR........wwT",
+			"T..RRRR....~.......RRRR..A.A.A.wwT",
+			"T..BWDB....~..b....BDWB........wwT",
+			"T..........~...................wwT",
+			"T.,,,......~.......o.o.........wwT",
+			"T.,,,,.....f...................wwT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}],
 		"npcs": [
@@ -270,9 +271,9 @@ const MAPS := {
 			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [4, 7], "actor": "madre", "facing": "down"},
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
-			{"id": "guardia_huerta", "at": [24, 10], "actor": "guardia", "facing": "left", "name": "guardia", "says": "guardia_huerta"},
+			{"id": "corredor_chopos", "at": [28, 9], "actor": "vecino", "facing": "down", "name": "corredor", "says": "corredor_chopos"},
 		],
-		"signs": [{"at": [15, 9], "text": "sign_fernando"}], "pictures": {"9,1": "factory_8", "3,4": "brick_4", "19,4": "brick_4", "3,12": "shop_4", "19,12": "vet_4"},
+		"signs": [{"at": [15, 9], "text": "sign_fernando"}, {"at": [30, 9], "text": "sign_chopos"}], "pictures": {"9,1": "factory_8", "3,4": "brick_4", "19,4": "brick_4", "3,12": "shop_4", "19,12": "vet_4"},
 		"wild": ["cardillo", "liebarro"], "night": [], "rare": "", "levels": [7, 9],
 	},
 }

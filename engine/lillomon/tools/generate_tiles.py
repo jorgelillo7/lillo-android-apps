@@ -359,6 +359,22 @@ def cedar():
     return im
 
 
+def poplar():
+    """A slim tall poplar, the kind that lines a riverside walk."""
+    im = Image.new("RGBA", (16, 46), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((7, 36, 8, 44), fill=WOOD[2])
+    deep, mid, lit = (40, 122, 60, 255), (74, 162, 76, 255), (132, 204, 96, 255)
+    d.ellipse((3, 1, 12, 38), fill=mid)
+    d.ellipse((4, 2, 8, 30), fill=lit)
+    for y in range(8, 36, 6):
+        d.line((9, y, 11, y + 2), fill=deep)
+        d.point((5, y + 3), fill=mid)
+    im = outlined(im)
+    ImageDraw.Draw(im).line((4, 45, 11, 45), fill=SHADOW)
+    return im
+
+
 def olive():
     """A small olive tree: a twisted trunk under a round grey-green crown."""
     im = Image.new("RGBA", (22, 28), CLEAR)
@@ -519,7 +535,7 @@ def main():
     objects = {
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
-        "statue": statue(), "cedar": cedar(), "olive": olive(),
+        "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "cantimplora": canteen(),
         **temper_icons(),
     }

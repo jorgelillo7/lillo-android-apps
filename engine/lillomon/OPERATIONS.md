@@ -81,8 +81,8 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
 | `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, La Rambla's pond and shopping centre; north of it the sports centre | the centre and north-east | `estacion` (north) |
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
-| `canada` | Cañada Real | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
-| `realsitio` | Plaza de Fernando VI, San Fernando de Henares | the east | |
+| `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
+| `realsitio` | Plaza de Fernando VI and the town hall in the Royal Factory; the Paseo de los Chopos and the Jarama to its east | the east | |
 
 ## Controller
 

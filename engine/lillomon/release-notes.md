@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 27 | 0.9.18 | 2026-12-10 | San Fernando's side: the Hospital del Henares on the Cañada and the Paseo de los Chopos, with its poplars and the Jarama, east of the Real Sitio's square; the square's sign says the Royal Factory is now the town hall. |
 | 26 | 0.9.17 | 2026-12-10 | Coslada laid out as on the real map: a new quarter, Barrio del Puerto, between the Humedal and the old town; Valleaguado in order from west to east, with the Woman on her roundabout, the library, La Rambla's pond, its playground on a floor of colours and the shopping centre, and the sports centre to the north; Coslada Central drawn from the station; a boardwalk over the Humedal's lagoon. |
 | 25 | 0.9.16 | 2026-12-09 | Coslada drawn from the place: the round brick town hall, the Woman of Coslada on her roundabout, and a wider Valleaguado with the library, La Rambla's shopping centre and playground, and the sports centre with its court; each with its sign. A new cover in pixel art. |
 | 24 | 0.9.15 | 2026-12-09 | Fights ask for more thought: a rest lets half the hit through and the next hit lands half as hard again, and a creature that comes in takes cover; three more trainers on the way (the wetland, Valleaguado, the station), the leader with three creatures. A controller or a keyboard plays the whole game. The Real Sitio's square has its statue, cedars and olive trees; the portraits share the game's pixel grain. |
