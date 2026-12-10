@@ -871,6 +871,7 @@ func _fall(who: String) -> void:
 	var sprite: Control = _sides[who].sprite
 	var home := sprite.position.y
 	if who == "foe" and battle.yielded != null:
+		pose(who, REST)
 		LillomonSound.play("faint")
 		sprite.pivot_offset = Vector2(sprite.size.x / 2.0, sprite.size.y)
 		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82), 0.25)

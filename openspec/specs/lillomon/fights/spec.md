@@ -103,7 +103,7 @@ an attack never holds the fight for a second.
 - *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
 
 Every creature SHALL have fighting poses of its own, shown in place of its picture as it winds
-up, strikes and is hit; it is back at rest before the next choice.
+up, strikes and is hit.
 
 #### Scenario: poses for all
 - **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture

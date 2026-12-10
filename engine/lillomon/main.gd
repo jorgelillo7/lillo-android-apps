@@ -207,6 +207,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			if LilloArgs.has("--known", args):
 				save.meet(met.species)
 			_fight(met, true, texts.t("wild") % met.name())
+			if LilloArgs.has("--play", args):
+				_play_for_the_picture(LilloArgs.value("--play", "", args))
 			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "leader":
 			save.stamps = ["pano"]

@@ -29,7 +29,7 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 
 
 def figures(sheet):
-    """The four figures of a sheet, left to right, each cropped to itself; ValueError when it holds another number."""
+    """The four figures of a sheet, left to right, each cropped to itself; ValueError when one comes out empty."""
     solid = sheet.getchannel("A").point(lambda a: 255 if a > 120 else 0)
     columns = solid.resize((sheet.width, 1), Image.BOX).load()
     runs, start = [], None
@@ -62,6 +62,8 @@ def figures(sheet):
         piece = sheet.crop((left, 0, right, sheet.height))
         mask = solid.crop((left, 0, right, sheet.height))
         _drop_strays(piece, mask)
+        if mask.getbbox() is None or mask.histogram()[255] < sheet.height * sheet.height // 40:
+            raise ValueError("a frame of the sheet is empty")
         cut.append(piece.crop(mask.getbbox()))
     return cut
 
