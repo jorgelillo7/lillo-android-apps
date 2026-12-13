@@ -33,10 +33,15 @@ button, its chip and a creature's chips all wear it.
   (`LillomonWidgets.CORNER`); a technique's button is its element's colour.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
   reference of the rest (`tools/art/creatures.py`). In a fight the player's own is seen from behind
-  when its back is drawn (`tools/art/backs.py`).
+  (`tools/art/backs.py`; every creature has its back).
 - **People**: 16x32 walking figures drawn in code, six builds from child to elder; who speaks often
   or fights has a portrait in the anime line of the heroes', and who fights a whole figure in
-  pixels behind their creature.
+  pixels behind their creature. A portrait is 55 pixels a side, shown at four or six of the screen's
+  each: a box that shows one is a multiple of 55 wide.
+- **Places under a roof**: a floor and a wall are two terrains; the wall is dark from above and
+  shows a face eight pixels tall wherever the tile below it is not wall (`walled` in
+  `tools/generate_tiles.py`), and the floor is shaded under it. The cathedral of scrap and a
+  room at home are built from the same two pieces in other colours.
 - **Screens** are built for both ways round: one column upright, two side by side when wide.
 
 ## One grain in a fight
@@ -44,7 +49,8 @@ button, its chip and a creature's chips all wear it.
 Everything behind the fight's boxes is drawn in pixels four screen measures wide
 (`LillomonBattleView.PIXEL`): a creature's 64-pixel picture at four times its size, the backdrop
 (420 x 560, cut by `tools/art/scenes.py`: two fifths of open ground, the scenery, two fifths of
-clouded sky) at the same four with its ground brought under the creatures' feet, a trainer's
+clouded sky, its white tinted toward the horizon so no blank band crosses an upright screen; a place
+under a roof has scenery to the top instead) at the same four with its ground brought under the creatures' feet, a trainer's
 figure (`tools/art/trainers.py`, 80 pixels tall), and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
 new picture for a fight is made for this grain; nothing there is drawn at the screen's own
 resolution. Creatures breathe, wash white when hit and the foe stands a little further back. The
