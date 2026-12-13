@@ -16,6 +16,8 @@ const SPRITE := 64
 enum {REST = -1, WINDUP, STRIKE, HURT}
 ## How far back, up the screen, the foe stands on an upright screen.
 const FOE_BACK := 96.0
+## How wide a creature's box is on a sideways screen.
+const WIDE_BOX := 470.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
@@ -164,7 +166,18 @@ func _side(who: String) -> Control:
 	top.add_child(level)
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 6)
-	inside.add_child(chips)
+	# Sideways the box is one line and the bars, and no wider than it needs: it stays above the heads.
+	if _wide():
+		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		box.custom_minimum_size.x = WIDE_BOX
+		top.add_child(chips)
+		top.move_child(chips, 1)
+		top.add_theme_constant_override("separation", 8)
+		name.size_flags_horizontal = Control.SIZE_FILL
+		name.clip_text = false
+		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		inside.add_child(chips)
 	var stages := HBoxContainer.new()
 	stages.add_theme_constant_override("separation", 6)
 	stages.visible = false
@@ -183,7 +196,11 @@ func _side(who: String) -> Control:
 		inside.add_child(_aliento)
 		var breath := HBoxContainer.new()
 		breath.add_theme_constant_override("separation", 6)
-		inside.add_child(breath)
+		if _wide():
+			top.add_child(breath)
+			top.move_child(breath, 2)
+		else:
+			inside.add_child(breath)
 		breath.add_child(LillomonWidgets.breath_mark(LillomonPalette.MUTED, 2))
 		_aliento_text = LillomonWidgets.text("", 20, LillomonPalette.MUTED)
 		breath.add_child(_aliento_text)
@@ -247,7 +264,8 @@ func _trainer_figure(tall: float) -> TextureRect:
 		figure.size = LillomonWorld.FRAME * TRAINER_PIXEL
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
-	figure.position = Vector2(tall - figure.size.x * 0.72, -tall * 0.4 - figure.size.y)
+	# Sideways the foe's box is close above: the trainer stands clear of it, to its right.
+	figure.position = Vector2(tall - figure.size.x * (0.4 if _wide() else 0.72), -tall * 0.4 - figure.size.y)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
 
@@ -386,6 +404,7 @@ func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+	_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
 
 
 func _enter() -> void:

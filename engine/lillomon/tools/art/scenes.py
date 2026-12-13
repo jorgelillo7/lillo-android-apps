@@ -1,10 +1,11 @@
 """Battle backdrops and the title picture drawn by Gemini, into assets/battle/ and assets/title/.
 
   .venv/bin/python engine/lillomon/tools/art/scenes.py [name...]   (no names: all; from the repo root)
-Billed per image; `--recut` cuts the backdrops again from the pictures kept in the temp folder,
-and the title from tools/art/source/title.png, with no new image. Backdrops are cut to a GRID x GRID
-pixel grid and 48 colours: at four screen measures a pixel, the creatures' own grain, that fills a
-phone held either way. The title keeps its size. Nothing in them is drawn from a real brand, sign or person.
+Billed per image; `--recut` cuts the backdrops again from tools/art/source/scenes/, and the title
+from tools/art/source/title.png, with no new image. Backdrops are cut to a GRID pixel grid (wide,
+tall) and 56 colours: at four screen measures a pixel, the creatures' own grain, that fills a phone
+held either way, with a sky of clouds behind the boxes of an upright one. HORIZON in
+view/backdrop.gd is where their open ground begins. The title keeps its size. Nothing in them is drawn from a real brand, sign or person.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -12,14 +13,18 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
-GRID = 420
+GRID = (420, 560)
+## The backdrops as drawn, kept out of the game.
+SCENES_SOURCE = Path(__file__).resolve().parent / "source" / "scenes"
 ## The title picture as drawn, kept out of the game.
 SOURCE = Path(__file__).resolve().parent / "source" / "title.png"
 BACKDROP = ("Pixel art background for a turn-based creature battle in a 16-bit handheld role-playing game. Seen from "
   "eye level, bright daylight, cheerful saturated colours, crisp square pixels, no anti-aliasing, dark navy "
-  "outlines, two or three shading steps per colour. The lower half of the picture is open, flat, empty ground "
-  "where two creatures will stand, with nothing on it. The upper half is the scenery and a clear blue sky with a "
-  "few pixel clouds. No characters, no creatures, no animals, no text, no letters, no logos, no interface, no "
+  "outlines, two or three shading steps per colour. A tall upright picture in three bands. The bottom two fifths "
+  "are open, flat, empty ground where two creatures will stand: plain, evenly coloured, with no tufts, stones, "
+  "flowers, puddles or objects on it. The middle fifth is the scenery, standing on a level horizon. The top two "
+  "fifths are sky only, and never flat: big layered cumulus clouds in three tones piled above the horizon, smaller "
+  "ones higher up, the blue deepening toward the top. No characters, no creatures, no animals, no text, no letters, no logos, no interface, no "
   "frame. ")
 SCENES = {
   "campo": "The ground is short meadow grass. Scenery: golden cereal fields of central Spain, a row of tall poplars, a small whitewashed farmhouse with a terracotta roof far away, low hills on the horizon.",
@@ -71,10 +76,13 @@ def main(names):
             (ASSETS / "title").mkdir(exist_ok=True)
             Image.open(SOURCE).convert("RGB").save(ASSETS / "title" / "title.png")
         else:
-            if not (recut and raw.exists()):
-                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "1:1"], check=True)
-            im = Image.open(raw).convert("RGB").resize((GRID, GRID), Image.LANCZOS)
-            im.quantize(48, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
+            source = SCENES_SOURCE / f"{name}.png"
+            if not (recut and source.exists()):
+                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "3:4"], check=True)
+                SCENES_SOURCE.mkdir(parents=True, exist_ok=True)
+                Image.open(raw).convert("RGB").resize((GRID[0] * 2, GRID[1] * 2), Image.LANCZOS).save(source, optimize=True)
+            im = Image.open(source).convert("RGB").resize(GRID, Image.BOX)
+            im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
 

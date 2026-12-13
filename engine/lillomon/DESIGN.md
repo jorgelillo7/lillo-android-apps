@@ -39,10 +39,14 @@ button, its chip and a creature's chips all wear it.
 
 Everything behind the fight's boxes is drawn in pixels four screen measures wide
 (`LillomonBattleView.PIXEL`): a creature's 64-pixel picture at four times its size, the backdrop
-(420 x 420, cut by `tools/art/scenes.py`) at the same four with its ground brought under the
-creatures' feet, and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
+(420 x 560, cut by `tools/art/scenes.py`: two fifths of open ground, the scenery, two fifths of
+clouded sky) at the same four with its ground brought under the creatures' feet, a trainer's
+figure (`tools/art/trainers.py`, 80 pixels tall), and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
 new picture for a fight is made for this grain; nothing there is drawn at the screen's own
-resolution. Creatures breathe, wash white when hit and the foe stands a little further back.
+resolution. Creatures breathe, wash white when hit and the foe stands a little further back. The
+message box and the buttons sit on a plain ink base (`LillomonBackdrop.base`), so the scene never
+shows between them; on a sideways screen each creature's box is one line and its bars, clear of
+the heads.
 
 ## Menus on a sheet
 
