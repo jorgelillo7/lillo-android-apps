@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the launcher icon into assets/icons/: the stork chick on a sky disc.
+"""Draws the launcher icon into assets/icons/, the stork chick on a sky disc, and the Play Store
+icon into store/play-icon-512.png.
 
   .venv/bin/python engine/lillomon/tools/generate_icon.py
 """
@@ -43,6 +44,13 @@ def main():
     round_icon = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
     round_icon.paste(whole, (0, 0), mask)
     round_icon.crop((36, 36, 396, 396)).resize((192, 192), Image.LANCZOS).save(OUT / "main_192.png")
+    store = ROOT / "store"
+    store.mkdir(exist_ok=True)
+    # Play rounds the corners itself, and cuts no circle: the square whole, the creature larger.
+    play = background(512)
+    c = creature(330)
+    play.paste(c, ((512 - c.width) // 2, int(512 * 0.66) + 36 - c.height), c)
+    play.convert("RGB").save(store / "play-icon-512.png")
     print(OUT)
 
 

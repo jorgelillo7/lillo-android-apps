@@ -1,7 +1,8 @@
-Beta 0.10.0
-- Creatures move in a fight: each one winds up, strikes and flinches
-- San Fernando: Plaza de España (brick town hall, steps) and Plaza de Fernando VI
-- Coslada as on the map: a new quarter, Barrio del Puerto, between the Humedal and the old town
-- Valleaguado in order: the Woman on her roundabout, the library, the shopping centre with its square of colours and the sports centre
-- Three more rivals
-- The whole game plays with a controller
+Beta 0.14
+- The whole world redrawn: terrain, buildings and neighbours, with sharp pixels on any screen
+- Cangrillo, Cardillo, Lagarroca and Chispín, and their lines, have new pictures
+- Trainers ask "Fight?" and can be turned down
+- The road to Mejorada along the Vega del Jarama
+- Luisín, the champion, at home in the old town: tips, and a level-60 fight if you insist
+- Running is on from the start
+- No creature rises more than three levels in one fight

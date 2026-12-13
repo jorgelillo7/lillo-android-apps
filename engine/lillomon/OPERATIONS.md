@@ -1,6 +1,6 @@
 # Lillomon: operations
 
-A beta sent as an APK, not on Google Play. Commands run from the repo root.
+A beta sent as an APK, not on Google Play; its listing is drawn and waits for the owner (see "Play listing"). Commands run from the repo root.
 
 ## Test, look, build
 
@@ -51,6 +51,37 @@ smoke test checks the game is in front.
 and battle line, in Spanish and in English, is checked against the big creature franchises'
 lists; a match or a near-match is renamed or redrawn. Technique ids in `game/techniques.gd` are
 internal and stay when a name changes, so saved games keep working.
+
+## Play listing
+
+Not on Play yet; the listing is ready in `play/src/main/play/`: texts, icon, feature graphic, 6
+phone and 6 tablet screenshots in Spanish and English, and the release notes. To redraw the graphics:
+
+```bash
+.venv/bin/python engine/lillomon/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
+engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game
+.venv/bin/python engine/lillomon/tools/generate_store_assets.py    # play/src/main/play/listings/
+```
+
+What Play Console asks for the first time, all by hand (the API cannot create an app):
+
+| Form | Answer |
+|---|---|
+| Package name | `com.jorgelillo.lillomon` |
+| App or game | Game · category **Role Playing** · Free · default language Spanish (Spain) |
+| Privacy policy | `https://jorgelillo7.github.io/privacy/lillomon/` |
+| App access | All functionality is available without special access |
+| Ads | No |
+| Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol, tobacco or gambling; no purchases; users can't interact, chat or exchange content in the game; no location shared. Expected: PEGI 3 or 7 / ESRB Everyone |
+| Target audience | 13+ (13–15, 16–17, 18+), as the other games: under-13s bring in the Families policy |
+| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
+| Advertising ID | No |
+| Government, financial, health, news | No / no financial features / no health features / not a news app |
+| Store listing | `play/src/main/play/listings/<locale>/` |
+| Release notes | `play/src/main/play/release-notes/<locale>/default.txt` |
+
+The saved games are in the device's backup (`user_data_backup/allow=true`), which the privacy page
+says; a change to that setting changes the page too.
 
 ## Balance
 

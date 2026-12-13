@@ -1,0 +1,33 @@
+A creature-collecting role-playing game set in the Corredor del Henares, east of Madrid. You leave home in Coslada with one lillomon and an errand from Aunt Charo: reach San Fernando de Henares and earn your first stamp.
+
+THIS IS A BETA
+The demo runs to the first stamp, with the road along the Vega del Jarama open after it. More towns, more stamps and the league are still to come. Your game is saved on the phone.
+
+🐣 36 LOCAL LILLOMON
+• Three to start with: Cangrillo (water), Lagarroca (rock) and Chispín (lightning).
+• Storks, river crayfish, hedgehogs, sparrows, goat kids… drawn in pixel art, each with its own fighting poses.
+• They grow and change form as they level up.
+• A bestiary that fills in with the ones you see and the ones you catch.
+
+⚔️ TURN-BASED FIGHTS
+• 11 elements: each beats some and loses to others.
+• Breath: every technique spends it, and resting a turn brings it back. Hit hard or hold back, your call.
+• Each lillomon uses three techniques at a time; you choose which.
+• Early birds, nappers and night owls: temperament counts too, and each gets the better of another.
+• Trainers along the way, a rival who comes back and a leader with her stamp.
+• Three difficulties, chosen when a game starts.
+
+🗺️ A MAP THAT EXISTS
+• Coslada: Valleaguado, the old town, the wetland, Barrio del Puerto and the station.
+• San Fernando de Henares: its two squares, the Cañada and the Paseo de los Chopos.
+• The Vega del Jarama, on the way to Mejorada.
+• Neighbours with something to say, shops, a vet and signs to read.
+
+🎮 EASY TO PLAY
+• Upright or sideways, on a phone or a tablet.
+• With on-screen buttons, a controller or a keyboard.
+• Three saved games side by side.
+• In Spanish and English.
+
+✅ FAIR
+No ads. No purchases. No account and no connection: nothing leaves your phone unless you send it.
