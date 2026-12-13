@@ -3,12 +3,16 @@
 
   .venv/bin/python engine/lillomon/tools/generate_tiles.py
 
-tiles/ground.png: one row of 16x16 tiles per terrain, in view/tiles.gd's TERRAINS order. Columns
-0-3 are whole tiles (variants); 4 has its four corners rounded off, 5 its top and bottom edges,
-6 its left and right edges, 7 its four inside corners. The view picks each 8x8 quarter of a tile
-from the column its neighbours call for.
-objects/*.png: things standing on the ground. (Buildings come from tools/generate_buildings.py,
-and are drawn the same way.)
+tiles/ground.png: one row of SIZE x SIZE tiles per terrain, in view/tiles.gd's TERRAINS order.
+Columns 0-3 are whole tiles (variants); 4 has its four corners rounded off, 5 its top and bottom
+edges, 6 its left and right edges, 7 its four inside corners. The view picks each quarter of a
+tile from the column its neighbours call for.
+objects/*.png: things standing on the ground, SIZE pixels a tile.
+
+SIZE is the tile's side in pixels, a whole multiple of the 16-pixel unit the first drawings were
+made on. The ground the player sees most and the things on every screen are drawn at SIZE itself
+(the `fine_` functions); what is left is the unit drawing grown to SIZE (`grown`), its outline
+kept one pixel wide. Pictures the menus show (food, temper icons, the fight's stand) keep the unit.
 """
 import math
 import random
@@ -16,7 +20,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
+## The unit the first drawings were made on, and the size the world is drawn at.
 S = 16
+SIZE = 32
+K = SIZE // S
 TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
 
 INK = (44, 40, 62, 255)
@@ -565,21 +572,476 @@ def depth(kind, x, y, inset, radius):
     return x + y - inset
 
 
+LEAF5 = [(84, 176, 112, 255), (146, 218, 140, 255), (54, 136, 100, 255), (36, 84, 84, 255), (112, 198, 124, 255)]
+TRUNK3 = [(150, 104, 78, 255), (110, 74, 62, 255), (186, 138, 100, 255)]
+SAND = [(238, 218, 168, 255), (248, 234, 194, 255), (222, 198, 146, 255), (196, 164, 112, 255)]
+BRICK = [(228, 184, 146, 255), (240, 204, 168, 255), (212, 164, 128, 255), (188, 138, 106, 255), (160, 112, 90, 255)]
+STONE = [(214, 212, 222, 255), (244, 244, 250, 255), (150, 152, 178, 255), (110, 112, 142, 255)]
+BENCH_WOOD = [(176, 128, 92, 255), (208, 162, 118, 255), (132, 92, 70, 255), (96, 66, 56, 255)]
+
+
+def scale2x(im):
+    """`im` twice the size by the Scale2x rule: edges stay hard and diagonals lose their steps."""
+    w, h = im.size
+    src = im.load()
+    out = Image.new("RGBA", (w * 2, h * 2))
+    dst = out.load()
+
+    def at(x, y):
+        return src[min(max(x, 0), w - 1), min(max(y, 0), h - 1)]
+    for y in range(h):
+        for x in range(w):
+            p, a, b, c, d = src[x, y], at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            dst[2 * x, 2 * y] = a if c == a and c != d and a != b else p
+            dst[2 * x + 1, 2 * y] = b if a == b and a != c and b != d else p
+            dst[2 * x, 2 * y + 1] = c if d == c and d != b and c != a else p
+            dst[2 * x + 1, 2 * y + 1] = d if b == d and b != a and d != c else p
+    return out
+
+
+OUTLINES = (INK[:3], WOOD_INK[:3], (36, 84, 84), (23, 23, 23))
+
+
+def thinned(im):
+    """`im` with its outline back to one pixel where growing made it two: the outer one goes."""
+    src = im.load()
+    out = im.copy()
+    dst = out.load()
+    w, h = im.size
+
+    def solid_at(x, y):
+        return 0 <= x < w and 0 <= y < h and src[x, y][3] == 255
+    for y in range(h):
+        for x in range(w):
+            if src[x, y][3] != 255 or src[x, y][:3] not in OUTLINES:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if not solid_at(x + dx, y + dy) and solid_at(x - dx, y - dy) and solid_at(x - 2 * dx, y - 2 * dy) \
+                        and src[x - dx, y - dy][:3] in OUTLINES:
+                    dst[x, y] = src[x + dx, y + dy] if 0 <= x + dx < w and 0 <= y + dy < h else CLEAR
+                    break
+    return out
+
+
+def grown(im, smooth=True):
+    """A unit drawing at the world's size: a thing is smoothed and its outline thinned, a tile is only enlarged."""
+    size = S
+    while size < SIZE:
+        im = scale2x(im) if smooth else im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+        if smooth:
+            im = thinned(im)
+        size *= 2
+    return im
+
+
+def speckled(colour, tones, seed, share):
+    """A SIZE tile of `colour` with single pixels of `tones`, `share` of them a 16-pixel square."""
+    im = Image.new("RGBA", (SIZE, SIZE), colour)
+    r = random.Random(seed)
+    for i in range(round(share * K * K)):
+        im.putpixel((r.randrange(SIZE), r.randrange(SIZE)), tones[i % len(tones)])
+    return im
+
+
+def fine_grass(seed):
+    im = speckled(GRASS[0], [GRASS[1], GRASS[1], GRASS[2]], 700 + seed, 5)
+    r = random.Random(710 + seed)
+    for _ in range(K + seed % 2):
+        x, y = r.randrange(2, SIZE - 6), r.randrange(4, SIZE - 5)
+        for dx, dy, c in ((0, 2, 2), (0, 1, 2), (1, 0, 2), (2, 3, 2), (3, 2, 2), (4, 1, 2), (1, 1, 1), (3, 1, 1)):
+            im.putpixel((x + dx, y + dy), GRASS[c])
+    if seed == 3:
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (2, 1), (1, 2)):
+            im.putpixel((SIZE * 5 // 8 + dx, SIZE // 4 + dy), GRASS[1])
+    return im
+
+
+def fine_tall(seed):
+    """Tall grass: tufts of three blades in staggered rows, dark at the root and pale at the tip."""
+    im = Image.new("RGBA", (SIZE, SIZE), TALL_GRASS[0])
+    d = ImageDraw.Draw(im)
+    for row, y in enumerate(range(1, SIZE, 8)):
+        for x in range((row % 2) * 5 + (seed % 2) * 2, SIZE - 6, 10):
+            d.line((x, y + 5, x + 6, y + 5), fill=TALL_GRASS[2])
+            d.line((x + 1, y + 2, x + 1, y + 4), fill=TALL_GRASS[2])
+            d.line((x + 3, y, x + 3, y + 4), fill=TALL_GRASS[2])
+            d.line((x + 5, y + 2, x + 5, y + 4), fill=TALL_GRASS[2])
+            d.line((x + 2, y + 2, x + 2, y + 4), fill=TALL_GRASS[1])
+            d.line((x + 4, y + 1, x + 4, y + 4), fill=TALL_GRASS[1])
+            d.point((x + 3, y), fill=TALL_GRASS[1])
+            d.point((x, y + 3), fill=TALL_GRASS[1])
+    return im
+
+
+def fine_sand(seed, tones=None):
+    """Sand with a grain: scattered grains, soft ripples the wind left, a damp patch, a pebble or a shell."""
+    base, lit, dark, deep = tones or SAND
+    im = speckled(base, [dark, lit, dark, lit, dark], 40 + seed, 7)
+    d = ImageDraw.Draw(im)
+    r = random.Random(90 + seed)
+    for _ in range(K + 1):
+        x, y = r.randrange(2, SIZE - 12), r.randrange(3, SIZE - 4)
+        d.line((x, y, x + 3, y), fill=lit)
+        d.line((x + 4, y - 1, x + 7, y - 1), fill=lit)
+        d.line((x + 1, y + 1, x + 4, y + 1), fill=dark)
+        d.line((x + 5, y, x + 8, y), fill=dark)
+    if seed in (1, 3):
+        x, y = r.randrange(4, SIZE - 10), r.randrange(4, SIZE - 8)
+        d.ellipse((x, y, x + 6, y + 3), fill=tuple(round((a + b) / 2) for a, b in zip(base[:3], dark[:3])) + (255,))
+    if seed == 2:
+        x, y = r.randrange(4, SIZE - 8), r.randrange(4, SIZE - 8)
+        d.rectangle((x, y, x + 2, y + 1), fill=lit)
+        d.point((x, y), fill=(255, 250, 236, 255))
+        d.line((x, y + 2, x + 3, y + 2), fill=deep)
+    return im
+
+
+DIRT = [(226, 192, 142, 255), (238, 210, 164, 255), (208, 172, 122, 255), (176, 138, 96, 255)]
+
+
+def fine_soil(seed):
+    """Tilled soil: ridges lit on their near side, dark furrows between, clods here and there."""
+    im = Image.new("RGBA", (SIZE, SIZE), EARTH[0])
+    d = ImageDraw.Draw(im)
+    r = random.Random(60 + seed)
+    for y in range(0, SIZE, 8):
+        d.line((0, y, SIZE, y), fill=EARTH[1])
+        d.line((0, y + 1, SIZE, y + 1), fill=tuple(round((a + b) / 2) for a, b in zip(EARTH[0][:3], EARTH[1][:3])) + (255,))
+        d.rectangle((0, y + 5, SIZE, y + 6), fill=EARTH[2])
+        d.line((0, y + 7, SIZE, y + 7), fill=EARTH[3])
+        for _ in range(K):
+            x = r.randrange(SIZE - 2)
+            d.line((x, y + 3, x + 1, y + 3), fill=EARTH[2])
+            d.point((x, y + 2), fill=EARTH[1])
+    return im
+
+
+def fine_water(seed):
+    """Water: small waves in staggered rows, each a pale crest over a darker trough."""
+    im = Image.new("RGBA", (SIZE, SIZE), WATER[0])
+    for i, y in enumerate(range(3, SIZE, 7)):
+        for x0 in range((i % 2) * 9 + seed * 5, SIZE + 16, 18):
+            for k, dy in enumerate((0, -1, -1, -1, 0, 1, 1, 0)):
+                im.putpixel(((x0 + k) % SIZE, (y + dy) % SIZE), WATER[1])
+            if (i + seed) % 2:
+                for k in range(5):
+                    im.putpixel(((x0 + 2 + k) % SIZE, (y + 2) % SIZE), WATER[2])
+    return im
+
+
+def fine_paving(seed):
+    """Town pavement: pale slabs laid in courses, each lit on its top and left, one cracked now and then."""
+    joint, lit = (208, 194, 172, 255), (246, 240, 226, 255)
+    im = Image.new("RGBA", (SIZE, SIZE), PAVING[0])
+    d = ImageDraw.Draw(im)
+    r = random.Random(seed * 7 + 3)
+    for row, y in enumerate(range(0, SIZE, 16)):
+        for x in range(-16 if row % 2 else 0, SIZE, 32 if SIZE >= 32 else 16):
+            for half in (0, 16):
+                x0 = x + half
+                tone = PAVING[r.choice((0, 0, 1, 2))]
+                d.rectangle((x0, y, x0 + 15, y + 15), fill=tone)
+                d.line((x0, y, x0 + 15, y), fill=lit)
+                d.line((x0, y, x0, y + 15), fill=lit)
+                d.line((x0 + 15, y, x0 + 15, y + 15), fill=joint)
+                d.line((x0, y + 15, x0 + 15, y + 15), fill=joint)
+                if r.random() < 0.3:
+                    d.point((x0 + r.randrange(3, 12), y + r.randrange(3, 12)), fill=joint)
+    if seed == 2:
+        x, y = 6, 3
+        for _ in range(8):
+            im.putpixel((x, y), joint)
+            x, y = x + r.choice((0, 1)), y + 1
+    return im
+
+
+def fine_road(seed):
+    return speckled((122, 128, 152, 255), [(112, 118, 142, 255), (134, 140, 162, 255), (112, 118, 142, 255), (104, 110, 136, 255)], seed, 7)
+
+
+def fine_plaza(seed):
+    S = 32
+    im = Image.new("RGBA", (S, S), BRICK[3])
+    d = ImageDraw.Draw(im)
+    r = random.Random(seed * 13 + 5)
+    for row, y in enumerate(range(0, S, 8)):
+        for x in range((row % 2) * 8 - 16, S, 16):
+            tone = BRICK[r.choice((0, 0, 0, 1, 2))]
+            d.rectangle((x, y, x + 14, y + 6), fill=tone)
+            d.line((x, y, x + 14, y), fill=BRICK[1])
+            d.line((x, y, x, y + 6), fill=BRICK[1])
+            d.line((x + 14, y + 1, x + 14, y + 6), fill=BRICK[2])
+            d.line((x + 1, y + 6, x + 14, y + 6), fill=BRICK[2])
+            if r.random() < 0.25:
+                d.point((x + r.randrange(3, 12), y + r.randrange(2, 5)), fill=BRICK[2])
+    return im
+
+
+def fine_seto(seed):
+    S = 32
+    im = Image.new("RGBA", (S, S), LEAF5[0])
+    d = ImageDraw.Draw(im)
+    r = random.Random(300 + seed)
+    for _ in range(9):
+        x, y = r.randrange(1, 28), r.randrange(1, 28)
+        d.arc((x, y, x + 5, y + 5), 180, 300, fill=LEAF5[1])
+        d.arc((x, y, x + 5, y + 5), 0, 120, fill=LEAF5[2])
+    return im
+
+
+def fine_blob(im, cx, cy, r, tones=None):
+    """A ball of leaves: lit at the top left, shaded at the bottom right."""
+    tones = tones or LEAF5
+    px = im.load()
+    for y in range(int(cy - r), int(cy + r) + 1):
+        for x in range(int(cx - r), int(cx + r) + 1):
+            if not (0 <= x < im.width and 0 <= y < im.height):
+                continue
+            d = math.hypot(x - cx, y - cy)
+            if d > r:
+                continue
+            u, v = (x - cx) / r, (y - cy) / r
+            if math.hypot(u + 0.35, v + 0.4) < 0.45:
+                c = tones[1]
+            elif math.hypot(u + 0.25, v + 0.3) < 0.75:
+                c = tones[4]
+            elif u + v > 0.75 or d > r - 1.2 and u + v > 0:
+                c = tones[2]
+            else:
+                c = tones[0]
+            px[x, y] = c
+
+
+def fine_tree():
+    im = Image.new("RGBA", (64, 64), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((27, 40, 37, 59), fill=TRUNK3[0])
+    d.rectangle((27, 40, 29, 59), fill=TRUNK3[2])
+    d.rectangle((34, 40, 37, 59), fill=TRUNK3[1])
+    d.polygon([(23, 60), (27, 54), (37, 54), (41, 60)], fill=TRUNK3[1])
+    for y in (44, 49, 53):
+        d.line((30, y, 32, y + 2), fill=TRUNK3[1])
+    for cx, cy, r in ((44, 34, 13), (20, 35, 13), (32, 38, 12), (48, 22, 12), (16, 22, 12), (32, 14, 13), (24, 26, 13), (40, 26, 13), (32, 24, 12)):
+        fine_blob(im, cx, cy, r)
+    im = outlined(im, LEAF5[3])
+    under = Image.new("RGBA", (64, 64), CLEAR)
+    ImageDraw.Draw(under).ellipse((12, 53, 52, 63), fill=SHADOW)
+    under.alpha_composite(im)
+    return under
+
+
+def fine_bush():
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    for cx, cy, r in ((10, 19, 8), (22, 19, 8), (16, 13, 9)):
+        fine_blob(im, cx, cy, r)
+    im = outlined(im, LEAF5[3])
+    ImageDraw.Draw(im).line((6, 29, 26, 29), fill=SHADOW)
+    return im
+
+
+def fine_flower_patch(seed):
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    pairs = (((236, 88, 84, 255), (252, 250, 244, 255)), ((250, 206, 76, 255), (244, 150, 190, 255)))[seed % 2]
+    for k, (x, y) in enumerate(((3, 3), (17, 2), (10, 12), (24, 13), (2, 21), (15, 23))):
+        petal = pairs[k % 2]
+        dark = tuple(round(v * 0.78) for v in petal[:3]) + (255,)
+        d.line((x + 2, y + 5, x + 2, y + 8), fill=LEAF5[2])
+        d.line((x + 3, y + 7, x + 5, y + 6), fill=LEAF5[0])
+        d.line((x, y + 7, x + 1, y + 6), fill=LEAF5[0])
+        d.rectangle((x, y + 1, x + 4, y + 3), fill=petal)
+        d.rectangle((x + 1, y, x + 3, y + 4), fill=petal)
+        d.line((x + 3, y + 4, x + 4, y + 3), fill=dark)
+        d.rectangle((x + 2, y + 2, x + 2, y + 2), fill=(250, 226, 120, 255) if petal[1] != 206 else (236, 124, 60, 255))
+    return im
+
+
+def fine_lamp():
+    im = Image.new("RGBA", (20, 62), CLEAR)
+    d = ImageDraw.Draw(im)
+    iron = [(84, 88, 108, 255), (128, 132, 152, 255), (52, 54, 74, 255)]
+    d.rectangle((8, 18, 11, 56), fill=iron[0])
+    d.line((8, 18, 8, 56), fill=iron[1])
+    d.line((11, 18, 11, 56), fill=iron[2])
+    d.rectangle((5, 54, 14, 58), fill=iron[0])
+    d.line((5, 54, 14, 54), fill=iron[1])
+    d.rectangle((6, 28, 13, 29), fill=iron[2])
+    d.polygon([(3, 5), (16, 5), (14, 17), (5, 17)], fill=(255, 236, 150, 255))
+    d.polygon([(5, 7), (9, 7), (8, 15), (6, 15)], fill=(255, 250, 214, 255))
+    d.line((14, 7, 13, 16), fill=(236, 196, 96, 255))
+    d.polygon([(2, 5), (17, 5), (13, 1), (6, 1)], fill=iron[0])
+    d.line((6, 1, 13, 1), fill=iron[1])
+    d.rectangle((9, 0, 10, 0), fill=iron[1])
+    d.rectangle((4, 17, 15, 18), fill=iron[2])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((4, 60, 15, 60), fill=SHADOW)
+    return im
+
+
+def fine_bench():
+    im = Image.new("RGBA", (32, 28), CLEAR)
+    d = ImageDraw.Draw(im)
+    for y in (3, 8):
+        d.rectangle((2, y, 29, y + 3), fill=BENCH_WOOD[0])
+        d.line((2, y, 29, y), fill=BENCH_WOOD[1])
+        d.line((2, y + 3, 29, y + 3), fill=BENCH_WOOD[2])
+    d.rectangle((1, 14, 30, 18), fill=BENCH_WOOD[1])
+    d.line((1, 18, 30, 18), fill=BENCH_WOOD[0])
+    d.rectangle((1, 19, 30, 20), fill=BENCH_WOOD[2])
+    for x in (4, 25):
+        d.rectangle((x, 2, x + 2, 24), fill=(84, 88, 108, 255))
+        d.line((x, 2, x, 24), fill=(128, 132, 152, 255))
+    im = outlined(im)
+    ImageDraw.Draw(im).line((3, 26, 28, 26), fill=SHADOW)
+    return im
+
+
+def fine_mailbox():
+    im = Image.new("RGBA", (20, 30), CLEAR)
+    d = ImageDraw.Draw(im)
+    red = [(232, 96, 84, 255), (248, 150, 130, 255), (176, 62, 66, 255)]
+    d.rectangle((8, 14, 11, 26), fill=TRUNK3[0])
+    d.line((8, 14, 8, 26), fill=TRUNK3[2])
+    d.rounded_rectangle((2, 3, 17, 14), 3, fill=red[0])
+    d.line((4, 3, 15, 3), fill=red[1])
+    d.line((3, 5, 3, 11), fill=red[1])
+    d.rectangle((14, 5, 17, 14), fill=red[2])
+    d.rectangle((5, 8, 12, 9), fill=INK)
+    d.rectangle((17, 2, 18, 8), fill=(250, 220, 110, 255))
+    im = outlined(im)
+    ImageDraw.Draw(im).line((5, 28, 14, 28), fill=SHADOW)
+    return im
+
+
+def fine_fountain():
+    im = Image.new("RGBA", (46, 56), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.ellipse((1, 27, 44, 53), fill=STONE[0])
+    d.chord((1, 27, 44, 53), 15, 165, fill=STONE[2])
+    d.ellipse((1, 25, 44, 46), fill=STONE[1])
+    d.arc((1, 25, 44, 46), 0, 100, fill=STONE[0], width=2)
+    d.ellipse((5, 27, 40, 43), fill=WATER[0])
+    d.arc((5, 27, 40, 43), 180, 310, fill=WATER[2], width=2)
+    for x, y in ((11, 35), (27, 38), (18, 40), (31, 31), (9, 31)):
+        d.line((x, y, x + 4, y), fill=WATER[1])
+        d.point((x + 5, y + 1), fill=WATER[1])
+    d.rectangle((20, 14, 25, 36), fill=STONE[0])
+    d.rectangle((20, 14, 21, 36), fill=STONE[1])
+    d.rectangle((24, 14, 25, 36), fill=STONE[2])
+    d.ellipse((12, 9, 33, 19), fill=STONE[0])
+    d.chord((12, 9, 33, 19), 15, 165, fill=STONE[2])
+    d.ellipse((13, 8, 32, 15), fill=STONE[1])
+    d.ellipse((15, 9, 30, 14), fill=WATER[0])
+    d.rectangle((21, 3, 24, 10), fill=STONE[1])
+    d.line((24, 3, 24, 10), fill=STONE[2])
+    for x, y in ((22, 0), (23, 1), (19, 3), (26, 3), (17, 5), (28, 5), (11, 17), (11, 20), (10, 23), (34, 17), (34, 20), (35, 23), (15, 20), (30, 21)):
+        d.rectangle((x, y, x, y + 1), fill=WATER[1])
+    return outlined(im)
+
+
+FINE = {"grass": fine_grass, "risco": fine_grass, "tall": fine_tall, "sand": fine_sand, "dirt": lambda seed: fine_sand(seed + 4, DIRT),
+    "soil": fine_soil, "water": fine_water, "pavement": fine_paving, "road": fine_road, "plaza": fine_plaza, "seto": fine_seto}
+
+
+def tiles(name):
+    """The four whole-tile variants of a terrain at the world's size."""
+    if K > 1 and name in FINE:
+        return [FINE[name](seed).resize((SIZE, SIZE), Image.NEAREST) for seed in range(4)]
+    return [grown(im, smooth=False) for im in fills(name)]
+
+
+def rims(name):
+    """A terrain's rim colours at the world's size, from the outside in."""
+    rim = EDGES[name][2]
+    if len(rim) < 2:
+        return rim
+    if name in ("sand", "dirt", "pavement"):
+        return rim[:1] + [c for c in rim[1:] for _ in range(K)]
+    return [c for c in rim for _ in range(K)]
+
+
+def fine_seto_edge(kind):
+    """A hedge's edge pieces: lit along its top, a darker face along its foot, an outline all round."""
+    im = tiles("seto")[0]
+    px = im.load()
+    last = SIZE - 1
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if kind in ("rows", "outer"):
+                if y in (0, last):
+                    px[x, y] = LEAF5[3]
+                elif y <= 3 * K - 2:
+                    px[x, y] = LEAF5[1]
+                elif y >= last - 5 * K + 1:
+                    px[x, y] = LEAF5[2]
+            if kind in ("columns", "outer") and x in (0, last):
+                px[x, y] = LEAF5[3]
+    if kind == "outer":
+        r = 2 * K
+        for y in range(r):
+            for x in range(r):
+                far = math.hypot(r - x - 0.5, r - y - 0.5)
+                if far > r - 1:
+                    for at in ((x, y), (last - x, y), (x, last - y), (last - x, last - y)):
+                        px[at] = CLEAR if far > r else LEAF5[3]
+    return im
+
+
+def fine_risco_edge(kind):
+    """A raised bank's edge pieces: grass on top with a darker lip, the earth face only downwards."""
+    im = tiles("grass")[0]
+    px = im.load()
+    half, last = SIZE // 2, SIZE - 1
+    r = random.Random(9)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            bottom = y >= half
+            if kind in ("rows", "outer") and bottom:
+                px[x, y] = risco_face(x // K, half // K + (y - half) // K)
+                if y == half:
+                    px[x, y] = EARTH[1]
+                elif y == half + 1 and r.random() < 0.5:
+                    px[x, y] = EARTH[1]
+                elif y == last:
+                    px[x, y] = EARTH[3]
+            elif kind in ("rows", "outer") and y == 0:
+                px[x, y] = GRASS_RIM
+            if kind in ("columns", "outer") and x in (0, last):
+                px[x, y] = EARTH[3] if (bottom and kind == "outer") else EARTH[2]
+            elif kind in ("columns", "outer") and x in (1, last - 1) and not (bottom and kind == "outer"):
+                px[x, y] = GRASS_RIM
+    return im
+
+
+def shore(at):
+    """How far a shore steps in at pixel `at` along it: a slow wave that closes on itself at the tile's end."""
+    turn = 2 * math.pi * at / SIZE
+    return round((K - 0.5) * (0.5 + 0.3 * math.sin(2 * turn) + 0.2 * math.sin(3 * turn + 1)))
+
+
+FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge}
+
+
 def edged(name, kind):
+    """One edge piece of a terrain at the world's size."""
+    if K > 1 and name in FINE_EDGES:
+        return FINE_EDGES[name](kind)
     if name in OWN_EDGES:
-        return OWN_EDGES[name](kind)
-    inset, radius, rim = EDGES[name]
-    fill = fills(name)[0]
-    out = Image.new("RGBA", (S, S), CLEAR)
-    for y in range(S):
-        for x in range(S):
-            qx, qy = (x if x < 8 else 15 - x), (y if y < 8 else 15 - y)
-            d = math.floor(depth(kind, qx, qy, inset, radius))
+        return grown(OWN_EDGES[name](kind), smooth=False)
+    inset, radius, _ = EDGES[name]
+    rim = rims(name)
+    fill = tiles(name)[0]
+    out = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+    half, last = SIZE // 2, SIZE - 1
+    for y in range(SIZE):
+        for x in range(SIZE):
+            qx, qy = (x if x < half else last - x), (y if y < half else last - y)
+            d = math.floor(depth(kind, qx, qy, inset * K, radius * K))
             if name == "water":
                 if kind == "rows":
-                    d -= WOBBLE[x]
+                    d -= shore(x)
                 elif kind == "columns":
-                    d -= WOBBLE[y]
+                    d -= shore(y)
             if d < 0:
                 continue
             out.putpixel((x, y), rim[d] if d < len(rim) else fill.getpixel((x, y)))
@@ -587,13 +1049,13 @@ def edged(name, kind):
 
 
 def ground():
-    sheet = Image.new("RGBA", (8 * S, len(TERRAINS) * S), CLEAR)
+    sheet = Image.new("RGBA", (8 * SIZE, len(TERRAINS) * SIZE), CLEAR)
     for row, name in enumerate(TERRAINS):
-        for i, im in enumerate(fills(name)):
-            sheet.paste(im, (i * S, row * S))
+        for i, im in enumerate(tiles(name)):
+            sheet.paste(im, (i * SIZE, row * SIZE))
         if name != "grass":
             for i, kind in enumerate(["outer", "rows", "columns", "inner"]):
-                sheet.paste(edged(name, kind), ((4 + i) * S, row * S))
+                sheet.paste(edged(name, kind), ((4 + i) * SIZE, row * SIZE))
     return sheet
 
 
@@ -1567,9 +2029,25 @@ def temper_icons():
     return out
 
 
+def fine_flowers():
+    """Two patches of flowers, side by side."""
+    im = Image.new("RGBA", (2 * 32, 32), CLEAR)
+    for i in range(2):
+        im.alpha_composite(fine_flower_patch(i), (i * 32, 0))
+    return im
+
+
+## Things drawn at 32 pixels a tile themselves; the rest are grown from their unit drawing.
+FINE_THINGS = {"tree": fine_tree, "bush": fine_bush, "flowers": fine_flowers, "lamp": fine_lamp, "bench": fine_bench,
+    "mailbox": fine_mailbox, "fountain": fine_fountain}
+## Pictures the menus and the fight show at their own scale: they keep the unit.
+UNIT_THINGS = ("pipas", "palomitas", "bocata", "tortilla", "cantimplora")
+
+
 def main():
     out = ROOT / "assets"
     ground().save(out / "tiles" / "ground.png")
+    icons = temper_icons()
     objects = {
         "tree": tree(), "bush": bush(), "flowers": flowers(), "rock": rock(), "mailbox": mailbox(),
         "stairs": stairs(), "playground": playground(), "fence": fence(),
@@ -1578,14 +2056,18 @@ def main():
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
         "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(),
         **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
-        **temper_icons(),
+        **icons,
     }
     for name, im in objects.items():
+        if name in FINE_THINGS and SIZE == 32:
+            im = FINE_THINGS[name]()
+        elif name not in UNIT_THINGS and name not in icons:
+            im = grown(im)
         im.save(out / "objects" / f"{name}.png")
-    court().save(out / "buildings" / "court_6.png")
-    steps().save(out / "buildings" / "gradas_3.png")
+    grown(court()).save(out / "buildings" / "court_6.png")
+    grown(steps()).save(out / "buildings" / "gradas_3.png")
     stand().save(out / "battle" / "stand.png")
-    print(out)
+    print(out, SIZE)
 
 
 if __name__ == "__main__":

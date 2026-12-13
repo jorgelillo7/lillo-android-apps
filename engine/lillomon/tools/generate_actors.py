@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from PIL import Image
 
+from generate_tiles import grown
+
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 16, 32
 FEET = 24
@@ -665,7 +667,7 @@ def main(args):
     out = ROOT / "assets" / "actors"
     sheets = {name: sheet_of(spec) for name, spec in CAST.items()}
     for name, sheet in sheets.items():
-        sheet.save(out / f"{name}.png")
+        grown(sheet).save(out / f"{name}.png")
     if "--sheet" in args:
         # Everyone facing the four ways, standing and in a step, on grass green, four times the size.
         names = list(sheets)
