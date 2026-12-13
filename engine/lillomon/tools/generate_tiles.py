@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente"]
 
 INK = (44, 40, 62, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -374,6 +374,20 @@ def pared_face(x, y):
     return (226, 214, 188, 255) if (x * 5 + y * 3) % 23 == 0 else (238, 228, 204, 255)
 
 
+def frente(seed):
+    """A room's back wall, face on: pale plaster, a rail along its top and a skirting board at its foot."""
+    im = Image.new("RGBA", (S, S), (240, 230, 206, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 15, 1), fill=(206, 190, 160, 255))
+    d.line((0, 2, 15, 2), fill=(250, 244, 226, 255))
+    d.rectangle((0, 12, 15, 14), fill=(176, 130, 92, 255))
+    d.line((0, 12, 15, 12), fill=(206, 160, 116, 255))
+    d.line((0, 15, 15, 15), fill=WOOD_INK)
+    if seed % 2:
+        d.line((5 + seed, 6, 6 + seed, 6), fill=(226, 214, 188, 255))
+    return im
+
+
 def walled(top, face):
     """Edge pieces for a wall that shows its face only downwards: `top` draws a tile of its top, `face` colours its front."""
     def edge(kind):
@@ -411,6 +425,8 @@ def shaded(fill):
 
 def fills(name):
     """The four whole-tile variants of a terrain."""
+    if name == "frente":
+        return [frente(s) for s in range(4)]
     if name == "tarima":
         return [tarima(s) for s in range(4)]
     if name == "pared":
@@ -462,7 +478,7 @@ EDGES = {
     "sand": (0, 5, [(196, 164, 112, 255), (248, 234, 194, 255)]),
 }
 ## Terrains whose edge pieces are drawn whole, by their own function.
-OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face), "risco": risco_edge}
+OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face), "risco": risco_edge, "frente": lambda kind: frente(0)}
 
 
 ## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
@@ -1163,6 +1179,191 @@ def loom():
     return im
 
 
+def block(d, box, colour, top=0):
+    """A box front in three tones of `colour`; `top` rows of it are its lit upper face."""
+    x0, y0, x1, y1 = box
+    mid = tuple(colour[:3]) + (255,)
+    lit = tuple(min(255, v + 34) for v in colour[:3]) + (255,)
+    dark = tuple(round(v * 0.76) for v in colour[:3]) + (255,)
+    d.rectangle(box, fill=mid)
+    if top:
+        d.rectangle((x0, y0, x1, y0 + top - 1), fill=lit)
+        d.line((x0, y0 + top, x1, y0 + top), fill=dark)
+    else:
+        d.line((x0, y0, x1, y0), fill=lit)
+    d.line((x1, y0 + 1, x1, y1), fill=dark)
+    d.line((x0, y1, x1, y1), fill=dark)
+
+
+GOODS = [(236, 96, 84, 255), (250, 206, 76, 255), (104, 180, 110, 255), (96, 160, 226, 255), (244, 240, 230, 255), (232, 140, 60, 255)]
+PALE_WOOD, DARK_WOOD = (214, 172, 122), (150, 104, 74)
+
+
+def shelves(wide, tall, wood, rows, seed, kind="goods"):
+    """A unit of shelves seen from the front, full of goods, books or spools."""
+    im = Image.new("RGBA", (wide, tall), CLEAR)
+    d = ImageDraw.Draw(im)
+    block(d, (1, 1, wide - 2, tall - 3), wood, 2)
+    r = random.Random(seed)
+    step = (tall - 7) // rows
+    for row in range(rows):
+        y0 = 4 + row * step
+        d.rectangle((3, y0, wide - 4, y0 + step - 2), fill=tuple(round(v * 0.5) for v in wood) + (255,))
+        x = 3
+        while x < wide - 5:
+            w = 1 if kind == "books" else 2
+            h = r.randrange(step - 4, step - 1) if kind != "spools" else step - 3
+            colour = GOODS[r.randrange(len(GOODS))] if kind != "spools" else [(120, 72, 170, 255), (236, 196, 80, 255), (206, 70, 84, 255), (60, 150, 150, 255), (244, 236, 214, 255)][r.randrange(5)]
+            d.rectangle((x, y0 + step - 2 - h, x + w, y0 + step - 2), fill=colour)
+            if kind != "books":
+                d.point((x, y0 + step - 2 - h), fill=(255, 255, 255, 255))
+            x += w + (1 if kind == "books" and r.random() < 0.8 else 2) + (0 if kind == "books" else 0)
+    im = outlined(im, WOOD_INK)
+    ImageDraw.Draw(im).line((2, tall - 1, wide - 3, tall - 1), fill=SHADOW)
+    return im
+
+
+def furniture():
+    """The rooms' furniture, each seen from the front like the counter and the loom."""
+    made = {"estante": shelves(32, 34, PALE_WOOD, 3, 1), "libreria": shelves(28, 36, DARK_WOOD, 4, 2, "books"),
+        "bobinas": shelves(30, 30, DARK_WOOD, 2, 3, "spools")}
+
+    def canvas(w, h):
+        im = Image.new("RGBA", (w, h), CLEAR)
+        return im, ImageDraw.Draw(im)
+
+    def done(im, ink=WOOD_INK):
+        im = outlined(im, ink)
+        ImageDraw.Draw(im).line((2, im.height - 1, im.width - 3, im.height - 1), fill=SHADOW)
+        return im
+
+    im, d = canvas(30, 22)
+    teal = (72, 160, 160)
+    block(d, (1, 2, 28, 12), teal, 2)
+    block(d, (3, 11, 26, 17), (96, 184, 180), 2)
+    d.line((14, 11, 14, 17), fill=(52, 120, 126, 255))
+    block(d, (1, 8, 4, 18), teal, 2)
+    block(d, (25, 8, 28, 18), teal, 2)
+    for x in (6, 19):
+        d.rectangle((x, 7, x + 4, 11), fill=(236, 196, 80, 255))
+        d.line((x, 11, x + 4, 11), fill=(190, 146, 52, 255))
+    d.rectangle((3, 19, 4, 20), fill=WOOD[2])
+    d.rectangle((25, 19, 26, 20), fill=WOOD[2])
+    made["sofa"] = done(im, INK)
+
+    im, d = canvas(30, 24)
+    block(d, (1, 5, 6, 16), DARK_WOOD, 2)
+    block(d, (23, 5, 28, 16), DARK_WOOD, 2)
+    d.rectangle((7, 14, 8, 21), fill=WOOD[2])
+    d.rectangle((21, 14, 22, 21), fill=WOOD[2])
+    d.rectangle((5, 6, 24, 13), fill=(250, 248, 240, 255))
+    for y in range(6, 14, 2):
+        for x in range(5 + (y % 4), 25, 4):
+            d.rectangle((x, y, min(x + 1, 24), y + 1), fill=(232, 96, 84, 255))
+    d.line((5, 14, 24, 14), fill=(196, 190, 180, 255))
+    d.rectangle((12, 4, 17, 7), fill=(150, 104, 74, 255))
+    for x, colour in ((12, GOODS[0]), (14, GOODS[1]), (16, GOODS[5])):
+        d.rectangle((x, 2, x + 1, 4), fill=colour)
+    made["mesa"] = done(im)
+
+    im, d = canvas(32, 24)
+    block(d, (1, 1, 30, 7), (244, 244, 248))
+    for x in range(1, 30, 5):
+        d.line((x, 1, x, 7), fill=(206, 210, 224, 255))
+    d.line((1, 4, 30, 4), fill=(206, 210, 224, 255))
+    block(d, (1, 8, 30, 21), (240, 228, 200), 3)
+    for x in (2, 12, 22):
+        d.rectangle((x, 13, x + 7, 20), outline=(196, 176, 140, 255))
+        d.point((x + 6, 16), fill=WOOD[2])
+    d.rectangle((3, 8, 10, 10), fill=(170, 176, 194, 255))
+    d.line((6, 6, 6, 8), fill=(120, 126, 146, 255))
+    d.rectangle((19, 8, 28, 10), fill=(60, 60, 78, 255))
+    d.rectangle((22, 5, 26, 8), fill=(214, 70, 70, 255))
+    d.line((21, 5, 27, 5), fill=(150, 44, 54, 255))
+    made["cocina"] = done(im, INK)
+
+    im, d = canvas(26, 28)
+    block(d, (1, 14, 24, 25), DARK_WOOD, 2)
+    d.line((12, 17, 12, 25), fill=WOOD[2])
+    d.point((10, 20), fill=(250, 220, 110, 255))
+    d.point((14, 20), fill=(250, 220, 110, 255))
+    block(d, (4, 1, 19, 13), (92, 96, 116), 0)
+    d.rectangle((6, 3, 15, 11), fill=(96, 160, 226, 255))
+    d.line((7, 6, 9, 4), fill=(190, 226, 250, 255))
+    d.rectangle((17, 4, 17, 5), fill=(236, 96, 84, 255))
+    d.rectangle((20, 11, 23, 13), fill=(60, 60, 78, 255))
+    made["tele"] = done(im, INK)
+
+    im, d = canvas(14, 18)
+    block(d, (4, 11, 9, 16), (206, 120, 84), 2)
+    crown(im, (0, 0, 13, 12), bumps=False)
+    made["planta"] = done(im, LEAF[3])
+
+    im, d = canvas(16, 28)
+    block(d, (1, 1, 14, 25), (236, 238, 244), 3)
+    d.rectangle((3, 5, 12, 23), fill=(150, 210, 240, 255))
+    for i, y in enumerate((10, 16, 22)):
+        d.line((3, y, 12, y), fill=(196, 200, 214, 255))
+        for k, x in enumerate(range(4, 12, 3)):
+            d.rectangle((x, y - 4, x + 1, y - 1), fill=GOODS[(i * 3 + k) % len(GOODS)])
+    d.line((4, 8, 6, 6), fill=(230, 246, 252, 255))
+    d.line((13, 12, 13, 16), fill=(150, 154, 170, 255))
+    made["nevera"] = done(im, INK)
+
+    im, d = canvas(20, 20)
+    for x, y, fruit in ((1, 9, GOODS[5]), (10, 9, GOODS[0]), (5, 1, GOODS[2])):
+        block(d, (x, y + 2, x + 8, y + 8), PALE_WOOD)
+        d.line((x, y + 5, x + 8, y + 5), fill=WOOD[2])
+        for k in range(3):
+            d.rectangle((x + 1 + k * 3, y, x + 2 + k * 3, y + 1), fill=fruit)
+    made["cajas"] = done(im)
+
+    im, d = canvas(30, 22)
+    d.rectangle((3, 8, 4, 19), fill=(196, 200, 214, 255))
+    d.rectangle((25, 8, 26, 19), fill=(196, 200, 214, 255))
+    d.line((4, 15, 25, 15), fill=(150, 154, 170, 255))
+    block(d, (1, 3, 28, 9), (214, 218, 230), 2)
+    block(d, (4, 2, 25, 6), (140, 214, 186), 2)
+    d.rectangle((19, 1, 22, 2), fill=(244, 244, 248, 255))
+    made["camilla"] = done(im, INK)
+
+    im, d = canvas(16, 26)
+    block(d, (1, 5, 14, 23), (240, 242, 246), 2)
+    d.rectangle((3, 9, 7, 21), fill=(170, 220, 240, 255))
+    d.rectangle((9, 9, 12, 21), fill=(170, 220, 240, 255))
+    for y in (13, 18):
+        d.line((3, y, 12, y), fill=(206, 210, 224, 255))
+        for k, x in enumerate((3, 6, 9, 11)):
+            d.rectangle((x, y - 3, x + 1, y - 1), fill=GOODS[(k + y) % len(GOODS)])
+    d.rectangle((6, 1, 9, 4), fill=(244, 250, 246, 255))
+    d.rectangle((7, 1, 8, 4), fill=(60, 180, 140, 255))
+    d.rectangle((6, 2, 9, 3), fill=(60, 180, 140, 255))
+    made["botiquin"] = done(im, INK)
+
+    im, d = canvas(32, 30)
+    purple, gold = (104, 62, 160), (236, 196, 80, 255)
+    d.rectangle((0, 1, 31, 2), fill=WOOD[1])
+    block(d, (3, 3, 28, 25), purple)
+    d.rectangle((4, 4, 27, 24), outline=gold)
+    for cx, cy in ((10, 10), (21, 10), (10, 19), (21, 19)):
+        d.polygon([(cx, cy - 3), (cx + 3, cy), (cx, cy + 3), (cx - 3, cy)], outline=gold)
+    d.polygon([(15, 11), (19, 14), (15, 18), (12, 14)], fill=gold)
+    d.point((15, 14), fill=tuple(purple) + (255,))
+    for x in range(4, 28, 3):
+        d.line((x, 26, x, 28), fill=gold)
+    made["tapiz"] = done(im, INK)
+
+    im, d = canvas(20, 18)
+    for k, x in enumerate(range(3, 17, 3)):
+        colour = [(120, 72, 170), (236, 196, 80), (206, 70, 84), (60, 150, 150), (244, 236, 214)][k % 5]
+        block(d, (x, 1 + k % 2, x + 2, 9), colour)
+    block(d, (1, 8, 18, 15), (206, 164, 110), 2)
+    for x in range(3, 18, 3):
+        d.line((x, 11, x, 14), fill=(160, 120, 80, 255))
+    made["rollos"] = done(im)
+    return made
+
+
 def rug():
     """A woven rug, a tile of it: tiles side by side make a bigger one."""
     im = Image.new("RGBA", (S, S), (176, 70, 70, 255))
@@ -1303,7 +1504,7 @@ def main():
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
         "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(),
-        "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():

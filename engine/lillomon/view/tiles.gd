@@ -6,10 +6,10 @@ extends RefCounted
 
 const SIZE := 16
 const HALF := 8
-const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco"]
+const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
-	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco"}
+	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", "Y": "frente"}
 ## Things that stand on whatever ground is to their left.
 const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOUX"
 ## Terrains that wall a place in: past the map's corner they carry on, where another place has grass.
