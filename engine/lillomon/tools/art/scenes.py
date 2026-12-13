@@ -76,7 +76,9 @@ def main(names):
                 subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), TITLE_WIDE, "--aspect", "21:9", "--ref", str(SOURCE)], check=True)
                 im = Image.open(raw).convert("RGB")
                 im.resize((1280, round(1280 * im.height / im.width)), Image.LANCZOS).save(SOURCE_WIDE)
-            Image.open(SOURCE_WIDE).convert("RGB").save(ASSETS / "title" / "title_wide.png")
+            # 256 colours: a third of the weight, and pixel art has no more to lose.
+            wide = Image.open(SOURCE_WIDE).convert("RGB").quantize(256, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=1)
+            wide.save(ASSETS / "title" / "title_wide.png", optimize=True)
         elif name == "title":
             cmd = [sys.executable, "scripts/gemini_image.py", str(raw), TITLE, "--aspect", "9:16"]
             for ref in ("chica", "chico"):
