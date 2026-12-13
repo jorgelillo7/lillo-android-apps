@@ -1128,6 +1128,21 @@ func test_the_feedback_message_says_how_the_game_went_and_asks_three_questions()
 		assert_false(message.contains("demo_") or message.contains("feedback_"), "every text exists in " + language)
 
 
+func test_a_game_saved_before_the_time_played_was_kept_loads_with_none_and_no_record() -> void:
+	var old := {"version": 5, "difficulty": "hard", "money": 42, "stamps": ["pano"], "hero": "chico", "fast": true,
+		"flags": {"rival": true, LillomonSave.CHAMPION_BEATEN: true},
+		"party": [{"species": "cangrillo", "level": 11, "hp": 20, "aliento": 9, "xp": 5, "temperament": "madrugador"}]}
+	var save := LillomonSave.from_dict(old)
+	assert_eq(save.played, 0.0)
+	assert_eq(save.champion_record, {})
+	assert_true(save.beat_champion(), "what it did keep is still there")
+	assert_eq([save.difficulty, save.money, save.party[0].level], ["hard", 42, 11])
+	var written := save.to_dict()
+	assert_eq(written.version, LillomonSave.VERSION)
+	assert_eq(LillomonSave.VERSION, 6, "a change to what is written takes a new number and a test like this one")
+	assert_eq([written.played, written.champion_record], [0, {}])
+
+
 func test_a_saved_game_of_the_last_beta_still_loads() -> void:
 	var old := {"version": 4, "money": 42, "stamps": ["pano"], "rest": ["realsitio", 5, 14], "hero": "chica", "captures": 3,
 		"fast": true, "bag": {"cesta": 2, "bocata": 1}, "seen": ["cangrillo", "madejo", "ciguin"], "caught": ["cangrillo", "madejo"],

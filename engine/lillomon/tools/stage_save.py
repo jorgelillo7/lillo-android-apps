@@ -28,7 +28,7 @@ def main():
         "bag": {"bocata": 3, "cantimplora": 2, "pipas": 5}, "box": [], "captures": 3,
         "caught": ["cangrillo", "parlotin", "liebarro", "chispin"], "difficulty": "normal", "fast": True, "flags": flags,
         "hero": "chica", "map": place, "money": money, "party": party, "rest": ["realsitio", 20, 16],
-        "seen": ["cangrillo", "parlotin", "liebarro", "chispin", "ciguin", "cardillo"], "stamps": [], "version": 5, "x": x, "y": y,
+        "seen": ["cangrillo", "parlotin", "liebarro", "chispin", "ciguin", "cardillo"], "stamps": [], "version": 6, "x": x, "y": y,
     }
     with open(out, "w") as file:
         file.write("[player]\n\ngame_slot=0\ngame=" + json.dumps(game, indent=0) + "\n")

@@ -3,6 +3,9 @@
 class_name LillomonSave
 extends RefCounted
 
+## The format a game is written in. 6 added the time played and the champion's record; an older
+## game is read with what it lacks at its defaults.
+const VERSION := 6
 const KEY := "game"
 const LAST := "game_slot"
 ## How many games are kept side by side.
@@ -234,7 +237,7 @@ func rest(map_id: String, spot: Vector2i) -> void:
 
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
-	return {"version": 5, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+	return {"version": VERSION, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
 		"map": map, "x": at.x, "y": at.y, "flags": flags, "played": int(played), "champion_record": champion_record}
 

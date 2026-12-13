@@ -305,10 +305,12 @@ title, and only from the title out of the game. A tune loops at its end.
 
 #### Scenario: keeping a game
 - **WHEN** a save of the last beta is loaded **THEN** its party, stamps and coins are there and the difficulty is normal
+- **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
 - *Verifies:* `test_the_save_keeps_the_party_the_box_and_the_bag`, `test_a_saved_game_of_the_last_beta_still_loads`,
+  `test_a_game_saved_before_the_time_played_was_kept_loads_with_none_and_no_record`,
   `test_an_older_save_counts_its_captures_and_keeps_its_story`,
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
