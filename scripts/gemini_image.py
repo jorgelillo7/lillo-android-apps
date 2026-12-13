@@ -146,6 +146,16 @@ def key_out(path: Path, key: str) -> None:
     image.save(path)
 
 
+def recorded(ref: Path) -> str:
+    """A reference as the prompt file names it: its path inside the repository it is in (a
+    worktree counts), or its file name alone when it is outside one. Never a path of this machine."""
+    whole = ref.resolve()
+    for folder in whole.parents:
+        if (folder / ".git").exists():
+            return whole.relative_to(folder).as_posix()
+    return whole.name
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out", type=Path)
@@ -179,7 +189,7 @@ def main() -> int:
         tokens = f"tokens: {usage.get('total_output_tokens', '?')} image, {usage.get('total_thought_tokens', '?')} thought, {usage.get('total_input_tokens', '?')} input"
         record.append(tokens)
         print(tokens)
-    record += [f"ref: {ref}" for ref in args.ref]
+    record += [f"ref: {recorded(ref)}" for ref in args.ref]
     record += ["", args.prompt]
     args.out.with_suffix(".prompt.txt").write_text("\n".join(record) + "\n")
     print(args.out)
