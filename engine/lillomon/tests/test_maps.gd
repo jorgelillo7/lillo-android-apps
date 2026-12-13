@@ -424,6 +424,20 @@ func test_the_pass_and_the_resting_place_are_saved() -> void:
 	assert_eq(back.rest_map, "casco")
 	assert_eq(back.rest_at, Vector2i(22, 5))
 	assert_eq(back.goal()[0], "goal_done")
+	assert_eq(back.played, 0.0, "a new game has not been played")
+	assert_true(back.champion_record.is_empty())
+	save.played = 11530.7
+	assert_true(save.note_champion_win(save.lineup()), "the first win over the champion is kept")
+	save.played = 20000.0
+	save.party = [LillomonMonster.new("ciguin", 30)]
+	assert_false(save.note_champion_win(save.lineup()), "and no later one is written over it")
+	back = LillomonSave.from_dict(save.to_dict())
+	assert_eq(int(back.played), 20000, "the time played is saved with the game")
+	assert_eq(back.champion_record, {"seconds": 11530, "team": [["cangrillo", 9]]}, "the record with it: when, and with whom")
+	assert_eq(LillomonTexts.for_language("es").played(11530), "3 h 12 min")
+	assert_eq(LillomonTexts.for_language("en").played(59), "0 min")
+	assert_eq(LillomonTexts.for_language("es").played(725), "12 min")
+	assert_true(LillomonSave.from_dict({"champion_record": {"seconds": 5, "team": [["nobody", 3], "x"]}}).champion_record.is_empty(), "a record of nobody is no record")
 	var old := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "valleaguado", "x": 21, "y": 16,
 		"flags": {"rival": true, "rematch": true}})
 	assert_eq(old.stamps, [])

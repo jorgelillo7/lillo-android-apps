@@ -118,7 +118,9 @@ champion, SHALL give the next of his tips each time he is spoken to, in both lan
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
 level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
-Beating him SHALL dress the hero on the map in a champion's scarf from then on. The Champion's
+Beating him SHALL dress the hero on the map in a champion's scarf from then on. The first win
+SHALL be kept on record with the game, the team used and the time played by then, never written
+over, and told on the pass. The Champion's
 Stamp is not his to give at home: the pass SHALL show it, apart from the leaders' stamps and never
 counted with them, once the league is won, which nothing in the demo does.
 
@@ -151,6 +153,15 @@ counted with them, once the league is won, which nothing in the demo does.
 - **WHEN** the game is opened again or the map changes **THEN** the hero, girl or boy, still walks in it
 - **WHEN** a hero's sheet with the scarf is not drawn **THEN** the plain sheet is used
 - *Verifies:* `test_the_hero_wears_the_champion_s_scarf_once_luisin_is_beaten`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: the record of the first win
+- **WHEN** the player beats him at home for the first time **THEN** the game keeps the team that went into the fight, species and level in order, and the time played by then
+- **WHEN** the player beats him again **THEN** the record is not written over
+- **WHEN** he has been beaten **THEN** the pass tells the record in a line, and he quotes the time when he is asked for another fight
+- **WHEN** the game is on the map, in a fight or on a screen of the world **THEN** its time played adds up, and is saved with it; the title does not count
+- *Verifies:* `test_the_pass_and_the_resting_place_are_saved`,
+  `test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_the_pass`,
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 #### Scenario: the Champion's Stamp

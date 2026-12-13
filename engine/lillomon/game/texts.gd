@@ -189,7 +189,7 @@ const WORDS := {
 			"goal_stamp": "Gana el Sello del Paño en la Real Fábrica",
 			"won_item": "Te da: %s.",
 			"got_stamp": "¡Has ganado el %s! Sellos en la credencial: %d de %d.",
-			"stamp_pano": "Sello del Paño", "stamp_campeon": "Sello del Campeón", "got_scarf": "Te pones la bufanda de campeón.",
+			"stamp_pano": "Sello del Paño", "stamp_campeon": "Sello del Campeón", "time_hours": "%d h %d min", "time_minutes": "%d min", "champion_record": "Le ganaste a Luisín a las %s de juego, con %s.", "luisin_record": "Me ganaste a las %s de juego. Lo tengo apuntado. En la nevera.", "got_scarf": "Te pones la bufanda de campeón.",
 			"woke_at_vet": "Te despiertas en la veterinaria. Tus lillomon están como nuevos.",
 			"road_closed_rival": "Te vibra el móvil. Izan: «Ni se te ocurra irte a San Fernando sin darme la revancha.»",
 			"pass": "Credencial",
@@ -622,7 +622,7 @@ const WORDS := {
 			"goal_stamp": "Win the Cloth Stamp at the Royal Factory",
 			"won_item": "You get: %s.",
 			"got_stamp": "You have won the %s! Stamps on the pass: %d of %d.",
-			"stamp_pano": "Cloth Stamp", "stamp_campeon": "Champion's Stamp", "got_scarf": "You put on the champion's scarf.",
+			"stamp_pano": "Cloth Stamp", "stamp_campeon": "Champion's Stamp", "time_hours": "%d h %d min", "time_minutes": "%d min", "champion_record": "You beat Luisín %s into the game, with %s.", "luisin_record": "You beat me %s into the game. I wrote it down. On the fridge.", "got_scarf": "You put on the champion's scarf.",
 			"woke_at_vet": "You wake up at the vet's. Your lillomon are as good as new.",
 			"road_closed_rival": "Your phone buzzes. Izan: “Don't even think of leaving for San Fernando without my rematch.”",
 			"pass": "Pass",
@@ -876,6 +876,19 @@ static func for_language(code: String) -> LillomonTexts:
 
 func t(key: String) -> String:
 	return str(WORDS[language].get(key, key))
+
+
+## A stretch of play in words: "3 h 12 min", or "12 min" under the hour.
+func played(seconds: int) -> String:
+	var minutes := seconds / 60
+	return t("time_hours") % [minutes / 60, minutes % 60] if minutes >= 60 else t("time_minutes") % minutes
+
+
+## The first win over the champion in a line: how long the game had been played and with whom.
+func champion_record(record: Dictionary) -> String:
+	var team: Array = record.team.map(func(member: Array) -> String:
+		return "%s %s" % [LillomonBestiary.species(member[0]).name, t("level") % int(member[1])])
+	return t("champion_record") % [played(int(record.seconds)), ", ".join(team)]
 
 
 func lines(key: String) -> Array:

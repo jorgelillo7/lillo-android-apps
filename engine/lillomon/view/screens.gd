@@ -448,6 +448,13 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		apart.add_child(named)
 		column.add_child(apart)
+	if not save.champion_record.is_empty():
+		var record := LillomonWidgets.text(texts.champion_record(save.champion_record), 20, LillomonPalette.GOLD)
+		record.name = "ChampionRecord"
+		record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		LillomonWidgets.fit(record, 540.0)
+		column.add_child(record)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

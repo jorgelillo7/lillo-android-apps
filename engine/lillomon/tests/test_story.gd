@@ -875,8 +875,12 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 	game.save.flags["rival"] = true
 	game._enter_world()
 	var levels := [0, 0]
+	game.save.played = 4000.0
 	for round in 2:
 		game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50)]
+		if round == 1:
+			game.save.party.reverse()
+			assert_string_contains(str(game.texts.t("luisin_record")), "%s")
 		game._insisted = game.CHAMPION_INSISTS
 		_talk_to("luisin", "luisin")
 		var fought := [false]
@@ -894,6 +898,8 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chica_bufanda.png")
 		assert_eq(levels[round], LillomonMaps.CHAMPION_LEVEL, "he is as strong the second time as the first")
 		assert_true(game.save.stamps.is_empty(), "no stamp comes of it")
+		assert_eq(game.save.champion_record.team, [["acequion", 50], ["murallon", 50], ["cardonal", 50]], "the team of the first win is on record, in its order")
+		assert_between(int(game.save.champion_record.seconds), 4000, 4100, "with the time played by then")
 		assert_false(game.save.won_league(), "and the league is not won at his house")
 	assert_eq(_asked, 2, "he was fought twice")
 
@@ -919,6 +925,33 @@ func test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_lead
 	for language in ["es", "en"]:
 		for line: String in LillomonTexts.for_language(language).saying("luisin_lost", 0):
 			assert_false(line.to_lower().contains("credencial") or line.to_lower().contains("pass") or line.to_lower().contains("sello") or line.to_lower().contains("stamp"), "at home he gives no stamp (%s)" % language)
+	game.screens.close()
+
+
+func test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_the_pass() -> void:
+	game.save.party = _strong()
+	game._process(5.0)
+	assert_eq(game.save.played, 0.0, "the title does not count")
+	game.screens.close()
+	game._enter_world()
+	var before: float = game.save.played
+	game._process(2.5)
+	game._process(2.5)
+	assert_almost_eq(game.save.played - before, 5.0, 0.001, "the seconds in the world add up")
+	game._keep()
+	assert_almost_eq(LillomonSave.load_from().played, floorf(game.save.played), 1.0, "and are saved with the game")
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	assert_null(game.screens.find_child("ChampionRecord", true, false), "no record before beating him")
+	game.save.champion_record = {"seconds": 11530, "team": [["cangrillo", 50], ["acequion", 48]]}
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	var record: Label = game.screens.find_child("ChampionRecord", true, false)
+	assert_not_null(record, "once he is beaten the pass tells it")
+	assert_string_contains(record.text, "3 h 12 min")
+	assert_string_contains(record.text, "Cangrillo %s" % (game.texts.t("level") % 50))
+	assert_string_contains(record.text, "Acequión")
+	assert_null(game.screens.find_child("ChampionStamp", true, false), "without the stamp, which is the league's")
 	game.screens.close()
 
 

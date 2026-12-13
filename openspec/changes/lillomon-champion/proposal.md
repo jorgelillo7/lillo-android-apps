@@ -33,6 +33,9 @@ above the demo's levels, with nothing to lose by trying.
 
 - **What beating him gives.** His champion's scarf, which the hero wears on the map from then on,
   whenever in the game it happens.
+- **A record of the first win.** The game counts the time it has been played and, the first time
+  he is beaten at home, keeps that time and the team that went into the fight. The pass tells it
+  in a line and he quotes the time on a rematch; later wins do not change it.
 - **The Champion's Stamp waits for the league.** The gold stamp and its place on the pass (apart
   from the leaders' boxes, not counted with their stamps, opening no road) are in the game, shown
   by the flag `league_champion`. The league does not exist yet and nothing sets the flag; beating

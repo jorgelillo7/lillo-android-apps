@@ -1,7 +1,7 @@
 extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
@@ -241,6 +241,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 		save.map = parts[0]
 		save.at = Vector2i(int(parts[1]), int(parts[2]))
 		save.flags["rival"] = true
+		if LilloArgs.has("--record", args):
+			save.played = float(LilloArgs.value("--record", "0", args))
+			save.flags[LillomonSave.CHAMPION_BEATEN] = true
+			save.note_champion_win(save.lineup())
 		_enter_world()
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
@@ -763,7 +767,10 @@ func _champion(who: Dictionary) -> void:
 	if save.worn_out():
 		save.heal()
 	var offer := "luisin_again" if save.beat_champion() else "luisin_offer"
-	if not await _ask_to_fight(CHAMPION, face, offer):
+	var quoted: Array = [] if save.champion_record.is_empty() or not save.beat_champion() \
+		else [texts.t("luisin_record") % texts.played(int(save.champion_record.seconds))]
+	var lineup := save.lineup()
+	if not await _ask_to_fight(CHAMPION, face, offer, quoted):
 		await _say(CHAMPION, face, "luisin_no")
 		return
 	var foes := LillomonMaps.champion_team(who)
@@ -777,6 +784,8 @@ func _champion(who: Dictionary) -> void:
 		return
 	var first: bool = not save.beat_champion()
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	if first:
+		save.note_champion_win(lineup)
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
@@ -1089,7 +1098,9 @@ func _keep() -> void:
 	save.store()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if in_world:
+		save.played += delta
 	if pad.direction == Vector2i.ZERO:
 		var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var d := Vector2i.ZERO

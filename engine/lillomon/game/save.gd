@@ -34,6 +34,11 @@ var difficulty := LillomonBattle.NORMAL
 
 ## Coins: won from trainers, spent at the vet's.
 var money := 0
+## Seconds this game has been played.
+var played := 0.0
+## The first win over the champion at his house: {seconds (played by then), team [[species, level]]};
+## empty until then, and never written again.
+var champion_record := {}
 ## The stamps on the pass, in the order won.
 var stamps: Array = []
 ## Where the player wakes after a lost fight: the last place somebody healed the team.
@@ -52,6 +57,20 @@ const CAPTURES_FOR_RIVAL := 3
 
 func beat_champion() -> bool:
 	return bool(flags.get(CHAMPION_BEATEN, false))
+
+
+## Keeps the record of the first win over the champion, with `team` ([[species, level]]) as it
+## went into the fight. Returns false, and keeps nothing, when there is one already.
+func note_champion_win(team: Array) -> bool:
+	if not champion_record.is_empty():
+		return false
+	champion_record = {"seconds": int(played), "team": team.duplicate(true)}
+	return true
+
+
+## The party as a record keeps it: [[species, level]], in order.
+func lineup() -> Array:
+	return party.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
 
 
 func won_league() -> bool:
@@ -217,7 +236,7 @@ func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
 	return {"version": 5, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
 		"seen": seen.keys(), "caught": caught.keys(),
-		"map": map, "x": at.x, "y": at.y, "flags": flags}
+		"map": map, "x": at.x, "y": at.y, "flags": flags, "played": int(played), "champion_record": champion_record}
 
 
 static func from_dict(d: Dictionary) -> LillomonSave:
@@ -256,6 +275,15 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	var asked := str(d.get("difficulty", LillomonBattle.NORMAL))
 	s.difficulty = asked if LillomonBattle.DIFFICULTY.has(asked) else LillomonBattle.NORMAL
 	s.money = maxi(0, int(d.get("money", 0)))
+	s.played = maxf(0.0, float(d.get("played", 0)))
+	var record: Variant = d.get("champion_record", {})
+	if record is Dictionary and record.get("team") is Array:
+		var team: Array = []
+		for member: Variant in record.team:
+			if member is Array and member.size() == 2 and LillomonBestiary.SPECIES.has(str(member[0])):
+				team.append([str(member[0]), int(member[1])])
+		if not team.is_empty():
+			s.champion_record = {"seconds": maxi(0, int(record.get("seconds", 0))), "team": team}
 	var won: Variant = d.get("stamps", [])
 	if won is Array:
 		for stamp in won:
