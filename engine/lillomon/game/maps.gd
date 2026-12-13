@@ -108,6 +108,8 @@ const MAPS := {
 		"npcs": [
 			{"id": "vecina_puerto", "at": [8, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [3, 12], "actor": "abuelo", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
+			{"id": "repartidor", "at": [16, 4], "actor": "vecino", "facing": "up"},
+			{"id": "nina_fuente", "at": [8, 11], "actor": "nina", "facing": "left", "name": "nina"},
 			{"id": "corredor_puerto", "at": [17, 10], "actor": "vecino", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
 		],
 		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"14,11": "court_6"},
@@ -208,6 +210,9 @@ const MAPS := {
 		"exits": [{"at": [10, 13], "to": "valleaguado", "land": [20, 1]}, {"at": [11, 13], "to": "valleaguado", "land": [21, 1]}, {"at": [21, 10], "to": "canada", "land": [1, 6]}, {"at": [21, 11], "to": "canada", "land": [1, 7]}],
 		"npcs": [
 			{"id": "vecina_estacion", "at": [5, 9], "actor": "madre", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
+			{"id": "taquillera", "at": [8, 8], "actor": "madre", "facing": "down"},
+			{"id": "mochilero", "at": [17, 9], "actor": "vecino", "facing": "down"},
+			{"id": "jubilado_estacion", "at": [3, 11], "actor": "abuelo", "facing": "right", "name": "jubilado"},
 			{"id": "viajero", "at": [14, 9], "actor": "vecino", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
 		],
@@ -272,6 +277,9 @@ const MAPS := {
 			{"id": "abuela_tortilla", "at": [15, 5], "actor": "madre", "facing": "down"},
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 			{"id": "corredor_chopos", "at": [28, 9], "actor": "vecino", "facing": "down", "name": "corredor", "says": "corredor_chopos"},
+			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
+			{"id": "pescadora", "at": [30, 13], "actor": "madre", "facing": "right"},
+			{"id": "nina_rio", "at": [30, 16], "actor": "nina", "facing": "right", "name": "nina"},
 		],
 		"signs": [{"at": [20, 8], "text": "sign_fernando"}, {"at": [13, 9], "text": "sign_espana"}, {"at": [30, 9], "text": "sign_chopos"}], "pictures": {"3,1": "factory_8", "12,1": "brick_4", "18,1": "brick_4", "6,5": "gradas_3", "3,12": "shop_4", "19,12": "vet_4"},
 		"wild": ["cardillo", "liebarro"], "night": [], "rare": "", "levels": [7, 9],

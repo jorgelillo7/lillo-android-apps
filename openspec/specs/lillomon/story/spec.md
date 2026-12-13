@@ -69,6 +69,19 @@ mark for each creature they bring; nobody stands behind a wild one.
 - *Verifies:* `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
   `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
 
+### Requirement: People to talk to
+
+Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) SHALL have at least
+four people who only talk, and whoever only talks SHALL say something else when spoken to again,
+coming round to the first after the last. A beaten trainer SHALL have more than one thing to say
+too. Every line is written in Spanish and in English.
+
+#### Scenario: talking twice
+- **WHEN** somebody who only talks is spoken to a second time **THEN** they say something else
+- **WHEN** a beaten trainer is spoken to a second time **THEN** they say something else
+- *Verifies:* `test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_to_say`,
+  `test_people_say_something_new_each_time_and_come_round_again`
+
 ### Requirement: The demo's end
 
 Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the

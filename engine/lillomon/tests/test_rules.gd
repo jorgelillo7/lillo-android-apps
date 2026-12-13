@@ -659,6 +659,29 @@ func test_a_capture_teaches_half_of_what_a_win_does() -> void:
 		assert_eq(battle.rewards(), [[mine, int(whole * (LillomonBattle.CAUGHT_SHARE if battle.caught != null else 1.0))]])
 
 
+func test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_to_say() -> void:
+	var texts := LillomonTexts.new()
+	for map: String in ["puerto", "casco", "valleaguado", "estacion", "realsitio"]:
+		var talkers := 0
+		for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not (npc.has("team") or npc.has("shop") or npc.get("vet", false)):
+				talkers += 1
+		assert_gte(talkers, 4, "%s has people to talk to" % map)
+	for language: String in ["es", "en"]:
+		texts.language = language
+		for map: String in LillomonMaps.MAPS:
+			for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+				# Charo speaks by the story's stage, and the bridge's guard jokes that two lines are all he has.
+				if npc.has("team") or npc.has("shop") or npc.get("vet", false) or ["charo", "guardia_puente"].has(npc.id):
+					continue
+				var says: String = npc.get("says", npc.id)
+				assert_ne(texts.saying(says, 1), texts.saying(says, 0), "%s says something else the second time" % npc.id)
+		for map: String in LillomonMaps.MAPS:
+			for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
+				if npc.has("team") and npc.id != "hilaria":
+					assert_ne(texts.saying(npc.id + "_after", 1), texts.saying(npc.id + "_after", 0), "%s, beaten, has more than one thing to say" % npc.id)
+
+
 func test_a_stat_that_can_go_no_further_says_so() -> void:
 	var mine := LillomonMonster.new("ciguin", 6)
 	var foe := LillomonMonster.new("lagarroca", 6)
