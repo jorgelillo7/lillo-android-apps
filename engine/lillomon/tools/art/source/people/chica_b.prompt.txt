@@ -2,7 +2,7 @@ model: gemini-nano-banana-3
 aspect: 1:1
 transparent: False (native alpha)
 tokens: 1120 image, 743 thought, 2604 input
-ref: ../bake/raw/walk_b_template.png
-ref: ../art3/drafts/chica.png
+ref: chica_b.template.png
+ref: chica.draft.png
 
 Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game. The first reference image is the exact layout to keep: a magenta background with a grid of square cells and six white boxes, three across and two down, each 32 cells wide and 48 cells tall. The first box of each row already shows the character standing. Redraw that standing figure cleanly in the first box, and in the second and third boxes of the same row draw the SAME character, same view, same size, same colours, walking: in the second box the left leg steps forward and the arms swing; in the third box the right leg steps forward and the arms swing the other way. The head, hair, clothes and backpack must be identical in all three boxes of a row; only the legs and arms move, and the body bobs down by one cell in the walking boxes. Feet on the bottom line of each box. Draw with exactly one flat colour per grid cell: big hard square pixels aligned to the grid, no anti-aliasing, no gradients. A limited palette of about 20 colours. The outline is one cell wide in a dark shade of the colour it borders, never pure black. Flat pure magenta (#FF00FF) everywhere outside the figures; do not draw the grid lines or the white boxes. The second reference image shows the character's design: a girl of about twelve with dark brown hair in a high ponytail, a bright yellow jacket open over a white t-shirt, blue jeans, red trainers, a small teal backpack. An original character, not from any existing game.  Top row: seen from the back. Bottom row: seen from the side, facing left.

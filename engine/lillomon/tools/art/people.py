@@ -206,16 +206,27 @@ def template(name):
     return half.resize((half.width * CELL, half.height * CELL), Image.NEAREST)
 
 
-def settled(frame, feet):
-    """A cut frame with its largest shape only, no magenta rim, and its feet on the row `feet`."""
-    frame = body(unfringed(unfringed(frame)))
-    found = frame.getbbox()
-    out = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+SPILL = 12
+
+
+def settled(picture, at, size, feet):
+    """The frame whose box starts at `at` in the cut picture: the figure whole even where it leans out of
+    its box, without its magenta rim, moved inside the frame, its feet on the row `feet`, over a shadow."""
+    wide, tall = size
+    around = picture.crop((at[0] - SPILL, at[1], at[0] + wide + SPILL, at[1] + tall))
+    around = body(unfringed(unfringed(around)))
+    found = around.getbbox()
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
     if found:
-        figure = frame.crop(found)
-        middle = frame.width // 2
-        ImageDraw.Draw(out).ellipse((middle - 10, feet - 3, middle + 9, feet + 1), fill=SHADOW)
-        out.alpha_composite(figure, (found[0], max(feet + 1 - figure.height, 0)))
+        figure = around.crop(found)
+        if figure.width > wide:
+            left = (figure.width - wide) // 2
+            figure = figure.crop((left, 0, left + wide, figure.height))
+            x = 0
+        else:
+            x = min(max(found[0] - SPILL, 0), wide - figure.width)
+        ImageDraw.Draw(out).ellipse((wide // 2 - 10, feet - 3, wide // 2 + 9, feet + 1), fill=SHADOW)
+        out.alpha_composite(figure, (x, max(feet + 1 - figure.height, 0)))
     return out
 
 
@@ -238,7 +249,7 @@ def cut(name):
             purities.append(p)
             wide, tall = HERO_FRAME
             for row, view in enumerate(views):
-                frames[view] = [settled(picture.crop((f * wide, row * tall, (f + 1) * wide, (row + 1) * tall)), HERO_FEET) for f in range(3)]
+                frames[view] = [settled(picture, (f * wide, row * tall), HERO_FRAME, HERO_FEET) for f in range(3)]
     else:
         picture, p = read(Image.open(SOURCE / f"{name}.png").convert("RGB"), ACROSS * FRAME[0], colours=40)
         purities.append(p)
@@ -246,8 +257,7 @@ def cut(name):
             for group in range(2):
                 frames[VIEWS[row][group]] = []
                 for f in range(3):
-                    x, y = box(row, group, f)
-                    frames[VIEWS[row][group]].append(settled(picture.crop((x, y, x + FRAME[0], y + FRAME[1])), FEET))
+                    frames[VIEWS[row][group]].append(settled(picture, box(row, group, f), FRAME, FEET))
     sheet_of(frames).save(OUT / f"{name}.png")
     stand = frames["down"][0]
     tall = stand.getbbox()[3] - stand.getbbox()[1]
@@ -258,6 +268,8 @@ def hero_reference():
     """The approved hero's twelve frames on magenta, enlarged, in the template's layout."""
     path = SOURCE / "hero.reference.png"
     sheet = Image.open(OUT / f"{HERO}.png").convert("RGBA")
+    # The shadow under her feet is the only thing in the sheet that is not solid: it stays out.
+    sheet.putalpha(sheet.getchannel("A").point(lambda a: 255 if a == 255 else 0))
     art = Image.new("RGBA", (ACROSS * FRAME[0], DOWN * FRAME[1] + 2 * MARGIN * FINER), MAGENTA + (255,))
     rows = {"down": 0, "right": 1, "up": 2, "left": 3}
     for row in range(DOWN):
