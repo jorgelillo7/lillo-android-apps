@@ -53,6 +53,18 @@ are won. A mark hangs over whoever would fight if asked now, and goes once they 
 - **WHEN** a trainer is beaten **THEN** their mark goes
 - *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`
 
+### Requirement: Faces and figures
+
+Somebody of a map SHALL speak with a face when one is drawn for them, for their trade or for their
+figure, and with none otherwise. In a fight a trainer SHALL stand behind their creature, with one
+mark for each creature they bring; nobody stands behind a wild one.
+
+#### Scenario: who is speaking and who is fighting
+- **WHEN** a person with no picture speaks **THEN** the box shows their name and no face
+- **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
+- *Verifies:* `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
+  `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
+
 ### Requirement: The demo's end
 
 Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the

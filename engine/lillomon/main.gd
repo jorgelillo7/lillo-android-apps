@@ -230,7 +230,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 				for m: LillomonMonster in [save.party[0], team[0]]:
 					m.state = LilloArgs.value("--state", "quemado", args)
 					m.state_turns = 3
-			_fight(team, false, "", true)
+			_fight(team, false, "", true, "lider")
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))
 			if LilloArgs.has("--evolve", args):
@@ -275,7 +275,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "board":
 			_interacted("sign", "sign_incidents")
 		elif screen == "rematch":
-			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name])
+			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name], false, "rival")
 		elif screen == "bestiary" or screen == "entry":
 			save.note_owned()
 			for id in ["nocturcio", "ciguin", "cangrillo"]:
@@ -464,6 +464,15 @@ func _mark_fights() -> void:
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
+## The picture of person `who` of a map for the dialogue: their own, their trade's (the name they
+## speak under) or their figure's, whichever is drawn; "" for none.
+func _face(who: Dictionary) -> String:
+	for key: String in [who.get("id", ""), who.get("name", ""), who.get("actor", "")]:
+		if key != "" and ResourceLoader.exists("res://assets/portraits/%s.png" % key):
+			return key
+	return ""
+
+
 func _talk(who: String, portrait: String, key: String) -> void:
 	await _say(who, portrait, key)
 
@@ -503,7 +512,7 @@ func _interacted(kind: String, id: String) -> void:
 			else:
 				await _first_lillomon()
 		"madre":
-			await _say("madre", "", "madre")
+			await _say("madre", _face(who), "madre")
 			save.rest(HOME[0], HOME[1])
 			_keep()
 			LillomonSound.play("heal")
@@ -518,7 +527,7 @@ func _interacted(kind: String, id: String) -> void:
 			await _meet_mascot()
 		_:
 			if who.has("shop"):
-				await _say(who.get("name", id), "", "shop")
+				await _say(who.get("name", id), _face(who), "shop")
 				pad.release()
 				pad.visible = false
 				team_button.visible = false
@@ -540,11 +549,15 @@ func _interacted(kind: String, id: String) -> void:
 				LillomonSound.play("heal")
 				var words: String = texts.saying("vet_broke" if short else "vet", _spoken.get("vet", 0))[0]
 				_spoken["vet"] = int(_spoken.get("vet", 0)) + 1
-				await _tell(words % VET_FEE if not short else words)
+				world.locked = true
+				pad.release()
+				dialog.say(texts.t("name_" + who.get("name", id)), _face(who), [words % VET_FEE if not short else words])
+				await dialog.done
+				world.locked = false
 			elif who.has("team") and save.started():
 				await _challenge(who)
 			else:
-				await _say(who.get("name", id), "", who.get("says", id))
+				await _say(who.get("name", id), _face(who), who.get("says", id))
 
 
 ## The station's board counts the days since its last incident; reading it brings one.
@@ -565,20 +578,21 @@ func _incidents() -> void:
 func _challenge(who: Dictionary) -> void:
 	var id: String = who.id
 	var speaker: String = who.get("name", id)
+	var face := _face(who)
 	if save.flags.get("beat_" + id, false):
-		await _say(speaker, "", id + "_after")
+		await _say(speaker, face, id + "_after")
 		if who.has("stamp"):
 			await _demo_end()
 		return
 	for other in who.get("needs", []):
 		if not save.flags.get("beat_" + other, false):
-			await _say(speaker, "", id + "_wait")
+			await _say(speaker, face, id + "_wait")
 			return
 	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
-	if not await _ask_to_fight(speaker, "", id):
-		await _say(speaker, "", id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
+	if not await _ask_to_fight(speaker, face, id):
+		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
 	var team: Array = who.team
@@ -587,13 +601,13 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member in team:
 		foes.append(_wild(member[0], member[1]))
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor)
 	if not won:
 		await _wake()
 		return
 	save.flags["beat_" + id] = true
 	_mark_fights()
-	await _say(speaker, "", id + "_lost")
+	await _say(speaker, face, id + "_lost")
 	var prize := 0
 	for foe: LillomonMonster in foes:
 		prize = maxi(prize, PRIZE_PER_LEVEL * foe.level)
@@ -635,7 +649,7 @@ func _wake() -> void:
 	save.heal()
 	if at_home:
 		await _travel(HOME[0], HOME[1], "up")
-		await _say("madre", "", "madre")
+		await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "madre")
 	else:
 		await _travel(save.rest_map, save.rest_at, "up")
 		await _tell(texts.t("woke_at_vet"))
@@ -660,7 +674,7 @@ func _first_lillomon() -> void:
 	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
 	await _say("rival", "rival", "rival_arrives")
 	var foe := _wild(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
-	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s")
+	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival")
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
 	world.locked = true
 	var back: Array = RIVAL_PATH.duplicate()
@@ -686,7 +700,7 @@ func _rematch() -> void:
 		await _say("rival", "rival", "rival_again_no")
 		return
 	var won: bool = await _fight(_rival_team(), false,
-		texts.t("name_rival") + ": %s")
+		texts.t("name_rival") + ": %s", false, "rival")
 	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
 	if won:
 		save.flags["rematch"] = true
@@ -714,8 +728,9 @@ func _starter() -> String:
 	return LillomonDex.STARTERS[0]
 
 
-## Plays a fight against `foe`. Returns true when won; a lost wild fight sends the player home.
-func _fight(against: Variant, wild: bool, opening: String, leader := false) -> bool:
+## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
+## `trainer` ("" for a wild one). Returns true when won.
+func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "") -> bool:
 	var foes: Array = against if against is Array else [against]
 	var foe: LillomonMonster = foes[0]
 	goal.visible = false
@@ -733,6 +748,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false) -> b
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags
+	battle_view.trainer = trainer
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)

@@ -710,3 +710,33 @@ func test_a_mark_hangs_over_whoever_would_fight_if_asked() -> void:
 	game.save.flags.erase("rematch")
 	_at_the_station(_strong())
 	assert_true(game.world.marked("rival"))
+
+
+func test_a_trainer_stands_behind_their_creature_with_their_team_counted() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	_talk_to("canada", "entrenador_1")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.trainer, "vecino", "the figure they walk the map with")
+	await get_tree().process_frame
+	var squares: Array = game.battle_view._team_count.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
+	assert_true(game.battle_view._team_count.visible)
+	assert_eq(squares.size(), 2, "one square for each creature they bring")
+	await _play(_free)
+	game._fight(LillomonMonster.new("liebarro", 3), true, "")
+	await get_tree().process_frame
+	assert_eq(game.battle_view.trainer, "", "nobody stands behind a wild creature")
+	assert_false(game.battle_view._team_count.visible)
+	game.battle_view._run()
+	await _play(_free)
+
+
+func test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not() -> void:
+	assert_eq(game._face({"id": "charo", "actor": "charo"}), "charo")
+	assert_eq(game._face({"id": "nobody_1", "name": "rival", "actor": "vecino"}), "rival", "a face may be shared by a trade")
+	assert_eq(game._face({"id": "nobody_1", "name": "nobody", "actor": "no_figure"}), "", "no picture, no face")
+	game.dialog.say("X", "no_such_face", ["…"])
+	assert_false(game.dialog._portrait.visible)
+	game.dialog.advance()
+	game.dialog.advance()

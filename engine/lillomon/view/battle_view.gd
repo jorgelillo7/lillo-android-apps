@@ -25,6 +25,10 @@ var battle: LillomonBattle
 var _backdrop: LillomonBackdrop
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
+## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
+var trainer := ""
+## Pixels of the screen for each of the trainer's.
+const TRAINER_PIXEL := 6
 ## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
 var _sides := {}
 var _aliento: ProgressBar
@@ -41,6 +45,7 @@ var _tapped := false
 var _more: Label
 ## Species the player had met before this fight: their element is told on the buttons.
 var _foe_aliento: ProgressBar
+var _team_count: HBoxContainer
 var _built_wide := false
 ## The phone was turned in the middle of a turn: lay out again when it ends.
 var _stale := false
@@ -169,6 +174,10 @@ func _side(who: String) -> Control:
 	if who == "foe":
 		_foe_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 6)
 		inside.add_child(_foe_aliento)
+		_team_count = HBoxContainer.new()
+		_team_count.add_theme_constant_override("separation", 5)
+		_team_count.visible = trainer != ""
+		inside.add_child(_team_count)
 	if who == "mine":
 		_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 10)
 		inside.add_child(_aliento)
@@ -212,6 +221,8 @@ func _side(who: String) -> Control:
 	shadow.position.y = -shadow.size.y * 0.55
 	spot.add_child(shadow)
 	side.add_child(spot)
+	if who == "foe" and trainer != "":
+		spot.add_child(_trainer_figure(tall))
 	if who == "foe" and not _wide():
 		var back := Control.new()
 		back.custom_minimum_size.y = FOE_BACK
@@ -220,10 +231,44 @@ func _side(who: String) -> Control:
 	return side
 
 
+## The trainer, standing behind their creature: their picture for fights (assets/trainers) when
+## one is drawn, else the front frame of their walking sheet.
+func _trainer_figure(tall: float) -> TextureRect:
+	var figure := TextureRect.new()
+	var drawn := "res://assets/trainers/%s.png" % trainer
+	if ResourceLoader.exists(drawn):
+		figure.texture = load(drawn)
+		figure.size = figure.texture.get_size() * PIXEL
+	else:
+		var frame := AtlasTexture.new()
+		frame.atlas = load("res://assets/actors/%s.png" % trainer)
+		frame.region = Rect2(Vector2.ZERO, LillomonWorld.FRAME)
+		figure.texture = frame
+		figure.size = LillomonWorld.FRAME * TRAINER_PIXEL
+	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	figure.stretch_mode = TextureRect.STRETCH_SCALE
+	figure.position = Vector2(tall - figure.size.x * 0.72, -tall * 0.4 - figure.size.y)
+	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return figure
+
+
+## One square for each of the trainer's creatures, dark while it stands.
+func _count_team() -> void:
+	for old in _team_count.get_children():
+		old.queue_free()
+	for m: LillomonMonster in battle.foes:
+		var square := ColorRect.new()
+		square.custom_minimum_size = Vector2(14, 14)
+		square.color = Color(LillomonPalette.MUTED, 0.35) if m.fainted() else LillomonPalette.ACCENT
+		_team_count.add_child(square)
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	var m := _monster(who)
 	var side: Dictionary = _sides[who]
+	if who == "foe" and trainer != "":
+		_count_team()
 	side.name.text = m.name()
 	side.level.text = texts.t("level") % m.level
 	side.sprite.texture = load("res://assets/creatures/%s.png" % m.species)
