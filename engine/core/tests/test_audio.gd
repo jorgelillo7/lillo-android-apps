@@ -65,3 +65,27 @@ func test_a_looped_tune_ends_its_loop_at_its_last_sample_whatever_its_compressio
 	assert_eq(LilloAudio.looping(plain).loop_end, 8000, "one second of 16-bit mono is 8000 samples")
 	plain.stereo = true
 	assert_eq(LilloAudio.looping(plain).loop_end, 4000, "and half of it in stereo")
+	var packed := AudioStreamWAV.load_from_buffer(_wav_file(8000, 8000), {"compress/mode": 2})
+	assert_eq(packed.format, AudioStreamWAV.FORMAT_QOA, "a tune imported compressed, as the games ship theirs")
+	assert_lt(packed.data.size(), 8000 * 2, "whose bytes no longer count its samples")
+	assert_eq(LilloAudio.looping(packed).loop_end, 8000, "still loops at its last sample")
+
+
+## The bytes of a 16-bit mono WAV file of `samples` samples of a ramp at `rate`.
+func _wav_file(samples: int, rate: int) -> PackedByteArray:
+	var file := StreamPeerBuffer.new()
+	file.put_data("RIFF".to_ascii_buffer())
+	file.put_u32(36 + samples * 2)
+	file.put_data("WAVEfmt ".to_ascii_buffer())
+	file.put_u32(16)
+	file.put_u16(1)
+	file.put_u16(1)
+	file.put_u32(rate)
+	file.put_u32(rate * 2)
+	file.put_u16(2)
+	file.put_u16(16)
+	file.put_data("data".to_ascii_buffer())
+	file.put_u32(samples * 2)
+	for i in samples:
+		file.put_16((i % 200) * 100 - 10000)
+	return file.data_array
