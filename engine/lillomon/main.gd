@@ -9,10 +9,10 @@ extends Node2D
 const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio"}
+	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio"}
+	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 const HOME := ["valleaguado", Vector2i(3, 5)]
@@ -39,6 +39,11 @@ const RIVAL_SECOND := "nocturcio"
 ## The highest his strongest stands in that fight: two under the first leader's.
 const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
 ## Where the mascot waits in Valleaguado until it joins the player, and the level it joins at.
+## The league's champion, at home in the Casco: tips first, and a fight for whoever insists.
+const CHAMPION := "luisin"
+## How many times in a row he must be spoken to before he offers a fight; one fewer once his
+## tips have all been heard.
+const CHAMPION_INSISTS := 3
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
 const MASCOT_LEVEL := 5
@@ -47,6 +52,8 @@ const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vecto
 
 ## key of a saying -> how many times it has been said, so people do not repeat themselves.
 var _spoken := {}
+## Times the champion has been spoken to since the player came in or last had his offer.
+var _insisted := 0
 var texts := LillomonTexts.for_language(OS.get_locale_language())
 var save := LillomonSave.new()
 ## The title is what is on screen: back leaves the game only from there.
@@ -564,6 +571,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _rematch()
 		MASCOT:
 			await _meet_mascot()
+		CHAMPION:
+			await _champion(who)
 		_:
 			if who.has("shop"):
 				await _say(who.get("name", id), _face(who), "shop")
@@ -660,6 +669,45 @@ func _challenge(who: Dictionary) -> void:
 		await _demo_end()
 	_keep()
 	_show_goal()
+
+
+## The champion gives a tip each time he is spoken to; whoever insists is offered a fight against
+## his team. Losing costs nothing: he heals the team where it stands. He can always be fought again.
+func _champion(who: Dictionary) -> void:
+	var face := _face(who)
+	var tips := texts.count(CHAMPION)
+	var heard := int(save.flags.get("champion_tips", 0))
+	_insisted += 1
+	if _insisted < CHAMPION_INSISTS - (1 if heard >= tips else 0):
+		_spoken[CHAMPION] = heard
+		await _say(CHAMPION, face, CHAMPION)
+		save.flags["champion_tips"] = heard + 1
+		_keep()
+		return
+	_insisted = 0
+	if save.worn_out():
+		save.heal()
+	var offer := "luisin_again" if save.flags.get("beat_" + CHAMPION, false) else "luisin_offer"
+	if not await _ask_to_fight(CHAMPION, face, offer):
+		await _say(CHAMPION, face, "luisin_no")
+		return
+	var foes := LillomonMaps.champion_team(who)
+	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true)
+	if not won:
+		await _say(CHAMPION, face, "luisin_won")
+		save.heal()
+		_keep()
+		LillomonSound.play("heal")
+		await _tell(texts.t("healed"))
+		return
+	var first: bool = not save.flags.get("beat_" + CHAMPION, false)
+	save.flags["beat_" + CHAMPION] = true
+	await _say(CHAMPION, face, "luisin_lost")
+	if first:
+		var prize := prize_of(foes)
+		save.money += prize
+		await _tell(texts.t("won_money") % prize)
+	_keep()
 
 
 ## The end of the demo, until the player goes on.
@@ -787,7 +835,7 @@ func _starter() -> String:
 
 ## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
 ## `trainer` ("" for a wild one). Returns true when won.
-func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "") -> bool:
+func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false) -> bool:
 	var foes: Array = against if against is Array else [against]
 	var foe: LillomonMonster = foes[0]
 	goal.visible = false
@@ -796,7 +844,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	var hurried := battle_view._hurried()
 	if not hurried:
 		LillomonSound.play("encounter")
-		LillomonSound.music(fight_tune(wild, leader))
+		LillomonSound.music(fight_tune(wild, leader or champion))
 		if wild:
 			await world.surprise()
 		await transition.into_fight()
@@ -809,7 +857,10 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
-	battle.set_up(save.difficulty, leader, save.stamps.size())
+	if champion:
+		battle.set_up("hard", true)
+	else:
+		battle.set_up(save.difficulty, leader, save.stamps.size())
 	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening)
 	if not hurried:
 		transition.open()
@@ -896,6 +947,7 @@ func _open_team() -> void:
 
 ## Moves to another map through a short fade.
 func _travel(map: String, at: Vector2i, look: String) -> void:
+	_insisted = 0
 	save.map = map
 	save.at = at
 	if battle_view._hurried():

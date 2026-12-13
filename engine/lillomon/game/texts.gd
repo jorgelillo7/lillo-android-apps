@@ -28,6 +28,24 @@ const WORDS := {
 			"name_mochilero": "Mochilero",
 			"name_pintor": "Pintor",
 			"name_pescadora": "Pescadora",
+			"name_luisin": "Luisín", "map_luisin": "Casa de Luisín",
+			"luisin": ["¡Hombre, visita! Soy Luisín, campeón de la liga Lillomon. Sí, ese Luisín.", "Consejo de campeón, gratis: mira el elemento antes de pegar. El agua apaga el fuego y el fuego se come la planta. Y el temperamento cuenta: el madrugador gana al siestero, el siestero al trasnochador y el trasnochador al madrugador."],
+			"luisin_2": ["Los golpes gordos cuestan aliento. Si vas justo, pulsa Descansar justo antes: te llevas medio golpe y el siguiente tuyo pega la mitad más. Yo lo hago con los ojos cerrados. Bueno, con uno."],
+			"luisin_3": ["Cambiar de lillomon no es de cobardes, es de campeones. Si el rival te tiene tomada la medida, saca a otro que aguante su elemento. Pierdes un turno y ganas el combate."],
+			"luisin_4": ["¿Vas a por la maestra Hilaria? En la hierba de La Cañada hay Chivascos: su fuego se come el hilo y ablanda la lata. Cuando ganes, di que te lo dijo Luisín."],
+			"luisin_offer": ["Qué insistencia. Me gusta. ¿Quieres ver cómo juega un campeón? Te aviso: los míos están al nivel 50 y no saben perder."],
+			"luisin_offer_2": ["¿Otra vez? A ti lo que te pasa es que quieres pelea. Conmigo. Qué valor."],
+			"luisin_again": ["Mira quién vuelve: la única persona que me ha ganado. Eso hay que arreglarlo."],
+			"luisin_no": ["Sabia decisión. Vuelve cuando quieras un consejo. O cuando quieras cobrar."],
+			"luisin_won": ["¡Eh, tranquilidad! Ha estado bien. Para ser tú.", "Ven, que te los dejo como nuevos: de mi casa nadie se va cojeando."],
+			"luisin_lost": ["...", "Vale. Esto ha pasado. Y lo voy a contar yo: «me ganó alguien a quien di mis propios consejos». Enhorabuena, de campeón a campeón.", "La revancha, cuando quieras."],
+			"sign_vitrina": "La copa de la liga Lillomon. En la placa: «Luisín, campeón». Debajo, más pequeño: «otra vez».",
+			"sign_figuras": "Figuras de lillomon, ordenadas por elemento. Ni una mota de polvo.",
+			"sign_pc": "Dos pantallas: en una, las estadísticas de la liga; en la otra, un vídeo de sus propios combates.",
+			"sign_comics": "Pilas de tebeos. El de arriba: «El Cangrillo Enmascarado», número 1.",
+			"sign_consola": "Una consola en pausa. En la tele, un juego de coleccionar criaturas. Qué cosas.",
+			"sign_peluche": "Un Parlotín de peluche sobre la cama. Tiene nombre, pero no te lo va a decir.",
+			"sign_luisin": "Buzón de Luisín, campeón de la liga Lillomon. No se firman autógrafos antes de las once.",
 			"map_casa": "Casa",
 			"sign_tele": "En la tele, el parte: «Avistados lillomon en la hierba alta de toda la comarca.» Luego, el tiempo.",
 			"sign_libros": "Novelas de mamá, tus libros del cole y una guía de aves del Jarama con las esquinas dobladas.",
@@ -443,6 +461,24 @@ const WORDS := {
 			"name_mochilero": "Backpacker",
 			"name_pintor": "Painter",
 			"name_pescadora": "Angler",
+			"name_luisin": "Luisín", "map_luisin": "Luisín's house",
+			"luisin": ["Well, a visitor! I am Luisín, champion of the Lillomon league. Yes, that Luisín.", "A champion's tip, free of charge: look at the element before you hit. Water puts out fire and fire eats plant. Temperament counts too: the early bird beats the napper, the napper the night owl and the night owl the early bird."],
+			"luisin_2": ["Big hits cost breath. If you are running low, press Rest just before: you take half a hit and your next one lands half as hard again. I do it with my eyes shut. Well, one of them."],
+			"luisin_3": ["Switching lillomon is not for cowards, it is for champions. If your rival has your measure, bring out one that stands up to their element. You lose a turn and win the fight."],
+			"luisin_4": ["Going after Master Hilaria? There are Chivascos in the grass of La Cañada: their fire eats thread and softens tin. When you win, say Luisín told you."],
+			"luisin_offer": ["You do insist. I like that. Want to see how a champion plays? Fair warning: mine are at level 50 and do not know how to lose."],
+			"luisin_offer_2": ["Again? I know what you want: a fight. With me. Brave."],
+			"luisin_again": ["Look who is back: the only person who ever beat me. That needs fixing."],
+			"luisin_no": ["Wise choice. Come back when you want a tip. Or a beating."],
+			"luisin_won": ["Hey, easy now! That was good. For you.", "Come here, I will have them as good as new: nobody limps out of my house."],
+			"luisin_lost": ["...", "Fine. That happened. And I will be the one to tell it: “I lost to somebody I gave my own tips to.” Congratulations, champion to champion.", "A rematch, whenever you like."],
+			"sign_vitrina": "The Lillomon league cup. The plate reads: “Luisín, champion”. Below, smaller: “again”.",
+			"sign_figuras": "Lillomon figures, sorted by element. Not a speck of dust.",
+			"sign_pc": "Two screens: league statistics on one, a video of his own fights on the other.",
+			"sign_comics": "Stacks of comics. The top one: “The Masked Cangrillo”, issue 1.",
+			"sign_consola": "A console on pause. On the telly, a game about collecting creatures. Imagine that.",
+			"sign_peluche": "A plush Parlotín on the bed. It has a name, but it is not telling you.",
+			"sign_luisin": "Letterbox of Luisín, champion of the Lillomon league. No autographs before eleven.",
 			"map_casa": "Home",
 			"sign_tele": "On the telly, the news: “Lillomon sighted in tall grass all over the district.” Then the weather.",
 			"sign_libros": "Mum's novels, your school books and a dog-eared guide to the birds of the Jarama.",
@@ -844,6 +880,14 @@ func t(key: String) -> String:
 
 func lines(key: String) -> Array:
 	return WORDS[language].get(key, [])
+
+
+## How many different things someone says under `key`: `key`, `key_2`, `key_3`…
+func count(key: String) -> int:
+	var n := 1
+	while WORDS[language].has("%s_%d" % [key, n + 1]):
+		n += 1
+	return n
 
 
 ## The lines someone says the `nth` time they are spoken to (0 the first): `key`, then

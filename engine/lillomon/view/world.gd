@@ -233,7 +233,7 @@ func _stand_things() -> void:
 		for x in size.x:
 			var tile := LillomonMaps.tile(map, Vector2i(x, y))
 			if LillomonTiles.TALL.has(tile):
-				_stand(_picture("res://assets/objects/%s.png" % LillomonTiles.TALL[tile]), Vector2(x + 0.5, y + 1) * TILE, true)
+				_stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
 	for b in LillomonTiles.buildings(map):
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 

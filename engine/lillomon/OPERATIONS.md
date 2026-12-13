@@ -88,6 +88,10 @@ map goes into the tool's `TRAINERS`, in the order the map gives them.
 
 Run both after changing a team, a reward, a price or a rule of the fight.
 
+The champion (Luisín, map `luisin`, npc field `champion`) is outside all of this: six final forms
+at level 50 played as on hard, a side visit nobody has to win. He has no `team`, so the audit, the
+duels and the trainer tests leave him alone; losing to him heals the team in his room.
+
 ## Maps and art
 
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a

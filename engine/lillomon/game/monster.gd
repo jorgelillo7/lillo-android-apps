@@ -101,6 +101,30 @@ func usual() -> Array:
 	return known.filter(func(t: String) -> bool: return kept.has(t))
 
 
+## Picks its strongest techniques: the hardest hit of each of its elements, a second hit when it
+## has one element, and the newest it knows that is not a hit.
+func train() -> void:
+	var known := learnt()
+	var hits: Array = known.filter(func(t: String) -> bool: return LillomonTechniques.hits(t))
+	hits.reverse()
+	hits.sort_custom(func(a: String, b: String) -> bool: return LillomonTechniques.power(a, rank()) > LillomonTechniques.power(b, rank()))
+	var picked: Array = []
+	for own: String in elements():
+		for t: String in hits:
+			if LillomonTechniques.element(t) == own and not picked.has(t):
+				picked.append(t)
+				break
+	for t: String in hits:
+		if picked.size() < 2 and not picked.has(t):
+			picked.append(t)
+	var rest: Array = known.filter(func(t: String) -> bool: return not hits.has(t))
+	rest.reverse()
+	for t: String in rest + hits:
+		if picked.size() < LillomonTechniques.KNOWN and not picked.has(t):
+			picked.append(t)
+	choose(known.filter(func(t: String) -> bool: return picked.has(t)))
+
+
 ## Picks the techniques it uses. Returns false, and changes nothing, unless `picked` is one to
 ## LillomonTechniques.KNOWN techniques it has learnt, one of them a hit.
 func choose(picked: Array) -> bool:

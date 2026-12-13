@@ -8,7 +8,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -243,6 +243,60 @@ func test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_t
 		var mark: Sprite2D = world.people[id].mark
 		var under := mark.position.y + mark.texture.get_height() / 2.0
 		assert_eq(under - (sprite.offset.y + figure.position.y), float(LillomonWorld.MARK_OVER_HEAD * LillomonTiles.GRAIN), "%s: the mark rests on the head" % id)
+
+
+func test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back() -> void:
+	var door := Vector2i(11, 3)
+	assert_eq(LillomonMaps.tile("casco", door), "D")
+	var into := LillomonMaps.exit_at("casco", door)
+	assert_eq(into.to, "luisin")
+	assert_true(LillomonMaps.walkable("casco", door), "the door can be walked into")
+	var mat := Vector2i(into.land[0], into.land[1])
+	assert_eq(LillomonMaps.tile("luisin", mat), "g", "a mat inside the door")
+	var size := LillomonMaps.size("luisin")
+	for y in size.y:
+		for x: int in [0, size.x - 1]:
+			assert_eq(LillomonMaps.tile("luisin", Vector2i(x, y)), "N", "a wall on each side")
+	for x in range(1, size.x - 1):
+		assert_false(LillomonMaps.walkable("luisin", Vector2i(x, 1)), "the back wall and what stands on it are solid")
+	var out := LillomonMaps.exit_at("luisin", mat + Vector2i.DOWN)
+	assert_eq(out.to, "casco")
+	assert_eq(Vector2i(out.land[0], out.land[1]), door + Vector2i.DOWN, "back on the doorstep")
+	assert_true(LillomonMaps.walkable("casco", door + Vector2i.DOWN))
+	var him := LillomonMaps.npc("luisin", "luisin")
+	assert_true(LillomonMaps.walkable("luisin", Vector2i(him.at[0], him.at[1]) + Vector2i.DOWN), "he can be walked up to")
+	for sign: Dictionary in LillomonMaps.MAPS.luisin.signs:
+		assert_true(LillomonTexts.WORDS.es.has(sign.text) and LillomonTexts.WORDS.en.has(sign.text), sign.text)
+	for letter: String in LillomonMaps.MAPS.luisin.looks:
+		assert_true(LillomonTiles.TALL.has(letter), "%s is furniture the room re-dresses" % letter)
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.look("luisin", letter, LillomonTiles.TALL[letter])))
+	assert_eq(LillomonMaps.look("casa", "d", "bed"), "bed", "other rooms keep the usual furniture")
+
+
+func test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itself() -> void:
+	var team := LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))
+	assert_eq(team.size(), 6)
+	var elements := {}
+	for m: LillomonMonster in team:
+		assert_eq(m.level, LillomonMonster.MAX_LEVEL, m.species)
+		assert_eq(str(m.data().get("evolves", "")), "", "%s is a final form" % m.species)
+		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN, m.species)
+		var hardest := 0
+		for t: String in m.learnt():
+			if LillomonTechniques.hits(t) and m.elements().has(LillomonTechniques.element(t)):
+				hardest = maxi(hardest, LillomonTechniques.power(t, m.rank()))
+		assert_true(m.techniques().any(func(t: String) -> bool:
+			return m.elements().has(LillomonTechniques.element(t)) and LillomonTechniques.power(t, m.rank()) == hardest), "%s uses its hardest own hit" % m.species)
+		for element: String in m.elements():
+			elements[element] = true
+	assert_gte(elements.size(), 8, "a varied team")
+	for attacker: String in LillomonElements.BEATS:
+		var answers := team.filter(func(m: LillomonMonster) -> bool:
+			return LillomonElements.against(attacker, m.elements()) < 1.0)
+		assert_false(answers.is_empty(), "somebody stands up to %s" % attacker)
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			assert_false(n.has("champion") and n.has("team"), "the champion is nobody's route trainer")
 
 
 func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:

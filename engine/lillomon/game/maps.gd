@@ -163,7 +163,7 @@ const MAPS := {
 			"TffffffffffffffffffffffffT",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}],
+		"exits": [{"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [4, 6]}],
 		"npcs": [
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
@@ -174,7 +174,7 @@ const MAPS := {
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
 		"finds": [{"id": "find_casco", "at": [22, 17], "item": "palomitas"}],
-		"signs": [{"at": [17, 14], "text": "sign_incidents"}, {"at": [12, 17], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "9,1": "casa_5", "15,1": "shop_4", "20,1": "vet_4", "9,14": "central_7"},
+		"signs": [{"at": [17, 14], "text": "sign_incidents"}, {"at": [12, 17], "text": "sign_central"}, {"at": [10, 4], "text": "sign_luisin"}], "pictures": {"2,1": "ayuntamiento_6", "9,1": "casa_5", "15,1": "shop_4", "20,1": "vet_4", "9,14": "central_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"valleaguado": {
@@ -366,6 +366,29 @@ const MAPS := {
 		"signs": [{"at": [4, 1], "text": "sign_tele"}, {"at": [2, 1], "text": "sign_libros"}, {"at": [8, 3], "text": "sign_cama"}], "pictures": {},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
+	"luisin": {
+		"rows": [
+			"NNNNNNNNNN",
+			"NG4Y5YY7GN",
+			"NnnnnnnnnN",
+			"N2nnnnnndN",
+			"NnnnnnnnnN",
+			"N9nnnnnn6N",
+			"NnnngnnnnN",
+			"NNNNnNNNNN",
+		],
+		"exits": [{"at": [4, 7], "to": "casco", "land": [11, 4]}],
+		"npcs": [
+			{"id": "luisin", "at": [5, 3], "actor": "viajero", "facing": "down",
+				"champion": ["campanaria", "acequion", "hornazo", "cardonal", "relampardal", "trasnochon"]},
+		],
+		"finds": [],
+		"signs": [{"at": [7, 1], "text": "sign_vitrina"}, {"at": [2, 1], "text": "sign_figuras"}, {"at": [4, 1], "text": "sign_consola"},
+			{"at": [1, 3], "text": "sign_pc"}, {"at": [1, 5], "text": "sign_comics"}, {"at": [8, 3], "text": "sign_peluche"}],
+		"pictures": {},
+		"looks": {"G": "poster", "4": "figuras", "5": "consola", "7": "vitrina", "2": "pc", "9": "comics", "d": "cama_peluche"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
 	"catedral": {
 		"rows": [
 			"ZZZZZZZZZZZZ",
@@ -386,6 +409,23 @@ const MAPS := {
 		"wild": ["chatarraca", "latacol", "muellin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [11, 13], "lair": "z", "one_in": 12,
 	},
 }
+
+
+## The picture of a thing of `map` that the tiles call `usual`: the map's own for that letter when
+## it is drawn, else the usual one.
+static func look(map: String, letter: String, usual: String) -> String:
+	var own: String = MAPS[map].get("looks", {}).get(letter, "")
+	return own if own != "" and ResourceLoader.exists("res://assets/objects/%s.png" % own) else usual
+
+
+## The champion's team: every creature at the top level, with its strongest techniques picked.
+static func champion_team(npc: Dictionary) -> Array:
+	var team: Array = []
+	for species: String in npc.get("champion", []):
+		var m := LillomonMonster.new(species, LillomonMonster.MAX_LEVEL)
+		m.train()
+		team.append(m)
+	return team
 
 
 static func rows(map: String) -> Array:

@@ -110,6 +110,39 @@ bookcase and the television SHALL each have something to say.
 - **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
 - *Verifies:* `test_the_door_of_home_leads_into_a_room_with_walls_and_back_out`
 
+### Requirement: The champion's house
+
+The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
+a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the league's
+champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
+fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
+the top level with their hardest techniques picked, played as on hard whatever the difficulty.
+Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
+
+#### Scenario: the house and its room
+- **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
+- **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
+- **WHEN** the room names a picture of its own for a piece of furniture **THEN** that picture is used once it is drawn, and the usual one until then
+- *Verifies:* `test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back`
+
+#### Scenario: tips, then a fight for whoever insists
+- **WHEN** he is spoken to **THEN** he gives a tip, and a different one the next time
+- **WHEN** he is spoken to for the third time in a row **THEN** he asks "¿Combate?", and a no costs nothing
+- **WHEN** every tip has been heard **THEN** the tips come round again, and the second time in a row is enough for the offer
+- *Verifies:* `test_the_champion_gives_a_different_tip_each_time_and_offers_a_fight_to_whoever_insists`
+
+#### Scenario: his team
+- **WHEN** his team is made **THEN** it is six final forms at the top level, each using its hardest hit of its own elements, and somebody in it stands up to every element
+- *Verifies:* `test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itself`
+
+#### Scenario: losing to him
+- **WHEN** the player loses on easy **THEN** he has played as on hard, the team is healed in his room, no coin is lost, the last place rested is unchanged, the player can walk away and he can be asked again
+- *Verifies:* `test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_feet_in_his_room`
+
+#### Scenario: beating him
+- **WHEN** the player beats him **THEN** the flag of it is kept, the prize is paid that first time only, and he offers a fight again
+- *Verifies:* `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
 ### Requirement: An answer to the first leader
 
 The grass of La Cañada, on the way to the Real Sitio, SHALL hold as one of its common creatures one

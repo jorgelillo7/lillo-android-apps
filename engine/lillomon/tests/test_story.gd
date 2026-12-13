@@ -726,6 +726,103 @@ func test_a_trainer_asks_first_and_a_no_leaves_them_to_be_asked_again() -> void:
 	assert_eq(_asked, 1, "asked again, and a yes is the fight")
 
 
+func test_the_champion_gives_a_different_tip_each_time_and_offers_a_fight_to_whoever_insists() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	var tips: int = game.texts.count("luisin")
+	assert_gte(tips, 3)
+	var said: Array = []
+	for i in 2:
+		_talk_to("luisin", "luisin")
+		await get_tree().process_frame
+		assert_true(game.dialog.visible)
+		said.append(game.dialog._lines)
+		await _play(_free)
+	assert_ne(said[0], said[1], "a different tip the second time")
+	assert_eq(said[0], game.texts.lines("luisin"))
+	assert_eq(_asked, 0, "no fight is asked for yet")
+	_talk_to("luisin", "luisin")
+	await _until_asked()
+	assert_eq(game.dialog._text.text, game.texts.t("ask_fight"), "the third time in a row he offers one")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	assert_eq(game.save.money, 0, "a no costs nothing")
+	assert_eq(int(game.save.flags.champion_tips), 2)
+	for i in tips - 2:
+		_talk_to("luisin", "luisin")
+		await _play(_free)
+		game._insisted = 0
+	assert_eq(int(game.save.flags.champion_tips), tips, "every tip heard")
+	_talk_to("luisin", "luisin")
+	await get_tree().process_frame
+	assert_eq(game.dialog._lines, game.texts.lines("luisin"), "the tips come round again")
+	await _play(_free)
+	_talk_to("luisin", "luisin")
+	await _until_asked()
+	assert_true(game.dialog.asking, "with every tip heard, the second time in a row is enough")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	for lang: String in ["es", "en"]:
+		for key: String in ["luisin", "luisin_2", "luisin_3", "luisin_4", "luisin_offer", "luisin_again", "luisin_no", "luisin_won", "luisin_lost"]:
+			assert_true(LillomonTexts.WORDS[lang].has(key), "%s in %s" % [key, lang])
+
+
+func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_feet_in_his_room() -> void:
+	game.save.party = [LillomonMonster.new("cangrillo", 8), LillomonMonster.new("liebarro", 7)]
+	game.save.flags["rival"] = true
+	game.save.money = 120
+	game.save.difficulty = "easy"
+	game.save.rest("casco", Vector2i(22, 5))
+	game._enter_world()
+	game._insisted = game.CHAMPION_INSISTS
+	_talk_to("luisin", "luisin")
+	var seen := {"smart": false, "levels": []}
+	await _play(func() -> bool:
+		if game.battle_view.visible and game.battle_view.battle != null:
+			seen.smart = game.battle_view.battle.smart and bool(game.battle_view.battle.rules.counter)
+			seen.levels = game.battle_view.battle.foes.map(func(m: LillomonMonster) -> int: return m.level)
+		return seen.levels.size() > 0 and _free(), "lagarroca", 20000)
+	assert_eq(_asked, 1)
+	assert_eq(seen.levels, [50, 50, 50, 50, 50, 50], "his six at the top level")
+	assert_true(seen.smart, "he plays as on hard whatever the difficulty")
+	assert_false(game.save.flags.get("beat_luisin", false))
+	assert_eq(game.world.map, "luisin", "the player wakes nowhere else")
+	assert_false(game.save.worn_out(), "healed by him")
+	for m: LillomonMonster in game.save.party:
+		assert_eq(m.hp, m.max_hp(), m.species)
+	assert_eq(game.save.money, 120, "not a coin lost")
+	assert_eq(game.save.rest_map, "casco", "and the last rest is where it was")
+	assert_true(_free())
+	assert_true(LillomonMaps.can_step("luisin", game.world.player_at, game.world.player_at + Vector2i.DOWN), "free to walk away")
+	game._insisted = game.CHAMPION_INSISTS
+	_talk_to("luisin", "luisin")
+	await _until_asked()
+	assert_true(game.dialog.asking, "and he can be asked again")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+
+
+func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> void:
+	game.save.flags["rival"] = true
+	game._enter_world()
+	for round in 2:
+		game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50)]
+		game._insisted = game.CHAMPION_INSISTS
+		_talk_to("luisin", "luisin")
+		var fought := [false]
+		await _play(func() -> bool:
+			if game.battle_view.visible and game.battle_view.battle != null:
+				fought[0] = true
+				for foe: LillomonMonster in game.battle_view.battle.foes:
+					foe.hp = mini(foe.hp, 1)
+			return fought[0] and _free(), "lagarroca", 20000)
+		assert_true(game.save.flags.get("beat_luisin", false), "the flag of having beaten him")
+		assert_eq(game.save.money, game.prize_of(LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))), "the prize is paid the first time only")
+		assert_eq(game.world.map, "luisin")
+	assert_eq(_asked, 2, "he was fought twice")
+
+
 func test_the_question_waits_on_no_and_going_back_means_no() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true
