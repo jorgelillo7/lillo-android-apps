@@ -588,7 +588,7 @@ func _close_overlay() -> void:
 
 
 ## A list over the fight, with `title` and a way back unless `forced`.
-func _open_list(title: String, forced: bool) -> VBoxContainer:
+func _open_list(title: String, forced: bool) -> GridContainer:
 	_close_overlay()
 	_overlay = ColorRect.new()
 	_overlay.color = Color(LillomonPalette.INK, 0.6)
@@ -599,7 +599,9 @@ func _open_list(title: String, forced: bool) -> VBoxContainer:
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(centre)
 	var panel := LillomonWidgets.panel(18)
-	panel.custom_minimum_size = Vector2(minf(560.0, size.x - 40.0), 0)
+	# Sideways there is no height for a long list: its rows go two abreast.
+	var sideways := size.x > size.y
+	panel.custom_minimum_size = Vector2(minf(1040.0 if sideways else 560.0, size.x - 40.0), 0)
 	centre.add_child(panel)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
@@ -607,8 +609,13 @@ func _open_list(title: String, forced: bool) -> VBoxContainer:
 	var heading := LillomonWidgets.text(title, 32, LillomonPalette.ACCENT, true)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	list.add_child(heading)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 8)
+	var rows := GridContainer.new()
+	rows.columns = 2 if sideways else 1
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 8)
+	rows.child_entered_tree.connect(func(row: Node) -> void:
+		if row is Control:
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL)
 	list.add_child(rows)
 	if not forced:
 		list.add_child(LillomonWidgets.button(texts.t("back"), _close_overlay, 24, 60))

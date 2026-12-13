@@ -818,7 +818,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 func _debug_open(list: String) -> void:
 	if list == "":
 		return
-	while not battle_view.visible:
+	while not battle_view.visible or battle_view._busy:
 		await get_tree().process_frame
 	if list == "bag":
 		battle_view._open_bag()
