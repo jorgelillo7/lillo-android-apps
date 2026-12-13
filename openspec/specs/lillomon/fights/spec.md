@@ -117,6 +117,10 @@ up, strikes and is hit.
 - **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture
 - *Verifies:* `test_every_creature_has_its_fighting_poses`
 
+#### Scenario: feet on the ground
+- **WHEN** a creature whose picture is drawn above the foot of its frame is shown in a fight, from the front or from behind **THEN** it is moved down by the clear rows under its feet, so it stands on its shadow like its poses do
+- *Verifies:* `test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight`
+
 Each foe SHALL pay as it falls, once, so a creature can level up and evolve in the middle of a
 fight and go on in its new form.
 

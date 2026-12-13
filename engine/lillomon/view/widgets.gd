@@ -117,6 +117,9 @@ static func fit(label: Label, width: float) -> void:
 			label.custom_minimum_size.y = needed)
 
 
+static var _grounded := {}
+
+
 ## A creature's sprite, pixels kept square.
 static func creature(species: String, side: float, flipped := false) -> TextureRect:
 	var rect := TextureRect.new()
@@ -128,6 +131,23 @@ static func creature(species: String, side: float, flipped := false) -> TextureR
 	rect.flip_h = flipped
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
+
+
+## The picture at `path` standing on the foot of its frame: one drawn with clear rows under its
+## feet is moved down by them, so every creature of a fight stands on its shadow.
+static func grounded(path: String) -> Texture2D:
+	if not _grounded.has(path):
+		var picture: Texture2D = load(path)
+		var under := picture.get_height() - picture.get_image().get_used_rect().end.y
+		if under <= 0:
+			_grounded[path] = picture
+		else:
+			var moved := AtlasTexture.new()
+			moved.atlas = picture
+			moved.region = Rect2(0, 0, picture.get_width(), picture.get_height() - under)
+			moved.margin = Rect2(0, under, 0, under)
+			_grounded[path] = moved
+	return _grounded[path]
 
 
 static func element_chip(element: String, texts: LillomonTexts) -> Label:

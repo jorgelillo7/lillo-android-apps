@@ -302,7 +302,7 @@ func _refresh(who: String) -> void:
 		_count_team()
 	side.name.text = m.name()
 	side.level.text = texts.t("level") % m.level
-	side.sprite.texture = load(_art(who, m.species, ""))
+	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
 	side.sprite.scale = Vector2.ONE
 	pose(who, REST)
@@ -1047,7 +1047,7 @@ func _evolve() -> void:
 	var sprite: TextureRect = _sides["mine"].sprite
 	pose("mine", REST)
 	var old := sprite.texture
-	var new: Texture2D = load(_art("mine", battle.mine.species, ""))
+	var new: Texture2D = LillomonWidgets.grounded(_art("mine", battle.mine.species, ""))
 	LillomonSound.play("evolve")
 	if not _hurried():
 		var wait := 0.22

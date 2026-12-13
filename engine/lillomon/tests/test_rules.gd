@@ -81,6 +81,25 @@ func test_every_creature_has_its_fighting_poses() -> void:
 		assert_between(strip.get_height(), 40, 72, "%s: as tall as its picture, about" % id)
 
 
+func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight() -> void:
+	for id in LillomonBestiary.SPECIES:
+		for folder in ["", "back/"]:
+			var path := "res://assets/creatures/%s%s.png" % [folder, id]
+			if not ResourceLoader.exists(path):
+				continue
+			var picture: Texture2D = load(path)
+			var feet: int = picture.get_image().get_used_rect().end.y
+			var stood := LillomonWidgets.grounded(path)
+			assert_eq(stood.get_size(), picture.get_size(), "%s keeps its size" % path)
+			if feet == picture.get_height():
+				assert_same(stood, picture, "%s already stands on the foot of its frame" % path)
+			else:
+				assert_eq((stood as AtlasTexture).region.end.y, float(feet), "%s is cut at its feet" % path)
+				assert_eq((stood as AtlasTexture).margin.position.y, float(picture.get_height() - feet), "%s is moved down to the foot" % path)
+	var raised: Texture2D = load("res://assets/creatures/back/cangrillo.png")
+	assert_lt(raised.get_image().get_used_rect().end.y, raised.get_height(), "the case this guards is still drawn")
+
+
 func test_every_creature_is_whole() -> void:
 	for id in LillomonBestiary.SPECIES:
 		var d: Dictionary = LillomonBestiary.SPECIES[id]
