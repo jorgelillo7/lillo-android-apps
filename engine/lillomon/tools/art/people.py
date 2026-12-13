@@ -83,6 +83,37 @@ STYLE = (
     "way her face is drawn, but not her looks or her proportions. "
 )
 
+## The town's mascot walks the map too: a creature, drawn from its fight picture.
+MASCOT = "parlotin"
+MASCOT_STYLE = (
+    "Pixel art walk-cycle sprite sheet of one small creature for the overworld map of a 16-bit handheld role-playing "
+    "game, drawn at a low resolution of exactly 192 pixels across shown enlarged: every pixel is a hard square of one "
+    "flat colour, no anti-aliasing, no blur, no gradients. A limited palette of about 16 colours, three tones a surface, "
+    "lit from the top left. The outline is one pixel wide in a dark shade of the colour it borders, never pure black. "
+    "Flat pure magenta (#FF00FF) everywhere outside the figures: no ground, no shadow, no text, no frames. An original "
+    "creature, not from any existing game. "
+    "The first reference image is the exact layout: twelve boxes, six across and two down, with a green blob in each. "
+    "Draw the SAME creature twelve times, one in each box, exactly where its blob sits and the same size as the blob, "
+    "feet on the same line. Top row: the first three boxes show it from the front, the next three facing right. Bottom "
+    "row: the first three from the back, the next three facing left. In each group of three: standing still, then a "
+    "small hop with one foot forward, then a small hop with the other foot forward and the wings a little open. "
+    "The second reference image is the creature itself, as it looks in a fight: a little round pear-shaped parakeet, "
+    "leaf green with a pale grey face and belly, big round dark eyes, a small orange beak and feet, a leaf-like crest. "
+    "Keep its colours and its face; it is small, less than half as tall as a person."
+)
+
+
+def blob(step):
+    """The mascot's box of the template: a round body on two feet."""
+    im = Image.new("RGBA", FRAME, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    lift = 2 if step else 0
+    d.ellipse((6, FEET - 24 - lift, 25, FEET - 3 - lift), fill=(110, 190, 90))
+    d.rectangle((11, FEET - 3 - lift, 13, FEET - 1 - (lift if step == 1 else 0)), fill=(236, 150, 60))
+    d.rectangle((18, FEET - 3 - lift, 20, FEET - 1 - (lift if step == 2 else 0)), fill=(236, 150, 60))
+    return im
+
+
 COLOURS = {
     "white": (244, 244, 240), "cream": (236, 226, 196), "pale grey": (200, 200, 208), "grey": (130, 130, 140), "charcoal": (52, 52, 64),
     "black": (30, 30, 36), "red": (214, 64, 58), "brick red": (170, 80, 70), "orange": (240, 130, 40), "amber yellow": (250, 206, 60),
@@ -201,7 +232,7 @@ def template(name):
     for row in range(DOWN):
         for group in range(2):
             for frame in range(3):
-                art.alpha_composite(mannequin(name, VIEWS[row][group], frame), box(row, group, frame))
+                art.alpha_composite(blob(frame) if name == MASCOT else mannequin(name, VIEWS[row][group], frame), box(row, group, frame))
     half = art.convert("RGB").resize((wide // FINER, tall // FINER), Image.NEAREST)
     return half.resize((half.width * CELL, half.height * CELL), Image.NEAREST)
 
@@ -261,7 +292,7 @@ def cut(name):
     sheet_of(frames).save(OUT / f"{name}.png")
     stand = frames["down"][0]
     tall = stand.getbbox()[3] - stand.getbbox()[1]
-    return f"{name}: {build_of(name)}, {tall} px tall, purity {min(purities):.2f}"
+    return f"{name}: {'mascot' if name == MASCOT else build_of(name)}, {tall} px tall, purity {min(purities):.2f}"
 
 
 def hero_reference():
@@ -285,15 +316,19 @@ def hero_reference():
 def ask(name):
     layout = SOURCE / f"{name}.template.png"
     template(name).save(layout)
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "gemini_image.py"), str(SOURCE / f"{name}.png"), STYLE + described(name),
-                           "--ref", str(layout), "--ref", str(SOURCE / "hero.reference.png"), "--model", MODEL, "--aspect", "4:3"], capture_output=True, text=True)
+    if name == MASCOT:
+        prompt, second = MASCOT_STYLE, ROOT / "assets" / "creatures" / f"{MASCOT}.png"
+    else:
+        prompt, second = STYLE + described(name), SOURCE / "hero.reference.png"
+    done = subprocess.run([sys.executable, str(REPO / "scripts" / "gemini_image.py"), str(SOURCE / f"{name}.png"), prompt,
+                           "--ref", str(layout), "--ref", str(second), "--model", MODEL, "--aspect", "4:3"], capture_output=True, text=True)
     if done.returncode == 0:
         slim(SOURCE / f"{name}.png")
     return name, done.returncode, (done.stdout + done.stderr).strip().splitlines()[-2:]
 
 
 def main(args):
-    names = [a for a in args if not a.startswith("--") and not a.endswith(".png")] or list(cast.CAST)
+    names = [a for a in args if not a.startswith("--") and not a.endswith(".png")] or [*cast.CAST, MASCOT]
     if "--cut" not in args:
         hero_reference()
         with ThreadPoolExecutor(4) as pool:
