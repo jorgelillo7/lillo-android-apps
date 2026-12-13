@@ -11,6 +11,8 @@ do with a team that has just grown.
 - **A route south-east of the Real Sitio**, the Vega del Jarama: the path the guard shut now leads
   out of town along the river. Tall grass with creatures at levels 9 to 12, sand and reeds by the
   water, ledges that can be jumped down and not climbed, a thing to find.
+- **Four creatures of its own**: Barbillo (water), which grows into Barbazo (water and metal) at
+  level 13, Chatarraca (metal and wind) and Muellín (earth and metal).
 - **Three trainers on it**, at levels 10 to 14, each with a first name. They ask "¿Combate?" like
   everybody else and none of them shuts the way.
 - **A cathedral of scrap at its end**: one room, walked into from the route. It is an invented
@@ -24,8 +26,7 @@ do with a team that has just grown.
 
 - Mejorada itself, its leader and its stamp.
 - The route in the balance simulation: it lies after the leader, where the simulated game stops.
-- Art beyond the tiles already drawn: the route's own creatures and its trainers' figures arrive
-  with the art branch and replace the stand-ins by id.
+- A grown form for Chatarraca and Muellín.
 
 ## Spec
 

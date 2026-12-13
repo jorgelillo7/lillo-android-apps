@@ -69,7 +69,9 @@ gives way to the trainer's, or to none, without an error.
 - **WHEN** a person with no picture speaks **THEN** the box shows their name and no face
 - **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
 - **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
+- **WHEN** anybody who fights is met **THEN** they go by a first name and have a walking figure, a figure for the fight and a face
 - *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
+  `test_every_trainer_has_a_first_name_a_figure_and_a_portrait`,
   `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
   `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
 

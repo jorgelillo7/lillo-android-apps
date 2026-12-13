@@ -121,7 +121,7 @@ const MAPS := {
 			{"id": "jubilado_puerto", "at": [3, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
 			{"id": "repartidor", "at": [13, 4], "actor": "obrero", "facing": "up", "walks": [20, 4]},
 			{"id": "nina_fuente", "at": [8, 11], "actor": "chavala", "facing": "left", "name": "nina"},
-			{"id": "corredor_puerto", "at": [17, 10], "actor": "corredor", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
+			{"id": "corredor_puerto", "at": [17, 10], "actor": "corredor", "facing": "down", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
 		],
 		"finds": [{"id": "find_puerto", "at": [21, 1], "item": "bocata"}],
 		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"14,11": "court_6"},
@@ -309,16 +309,16 @@ const MAPS := {
 			"T..o................~...aaawwwwT",
 			"Teeeeeeeeeeee.......~...ajwwwwwT",
 			"T......,,,,,........~....aawwwwT",
-			"T.....,,,,,,,..~~~~~~....aawwwwT",
-			"T......,,,,,...~.........ajjwwwT",
-			"T..............~..,,,,...aawwwwT",
-			"T.H............~.,,,,,,..aawwwwT",
-			"T......eeeeeee.~..,,,,...aaawwwT",
-			"T..............~..........aawwwT",
-			"T...~~~~~~~~~~~~........m.aawwwT",
-			"T...~....................u.ajwwT",
-			"T...~..,,,,....ZZZZZZZ.....aawwT",
-			"T...~.,,,,,,...ZZZzZZZ..H..aawwT",
+			"T.....,,,,,,,~~~~~~~~....aawwwwT",
+			"T......,,,,,.~...........ajjwwwT",
+			"T............~...........aawwwwT",
+			"T.H..........~.RRRRRRR.,,aawwwwT",
+			"T.....eeeeee.~.RRRRRRR,,,aaawwwT",
+			"T............~.RRRRRRR,,,.aawwwT",
+			"T...~~~~~~~~~~.RRRRRRR.,m.aawwwT",
+			"T...~..........RRRRRRR...u.ajwwT",
+			"T...~..,,,,....RRRRRRR.....aawwT",
+			"T...~.,,,,,,...BBBDBBB..H..aawwT",
 			"T...~..,,,,.......~........aawwT",
 			"T...~~~~~~~~~~~~~~~~~~~....ajwwT",
 			"T.....................~..m.aawwT",
@@ -328,14 +328,14 @@ const MAPS := {
 		],
 		"exits": [{"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [18, 17], "to": "catedral", "land": [5, 8]}],
 		"npcs": [
-			{"id": "remero", "at": [24, 5], "actor": "pescador", "facing": "left", "team": [["cangrillo", 10], ["cigona", 11]], "gives": "cantimplora"},
-			{"id": "hortelana", "at": [14, 10], "actor": "senora", "facing": "right", "team": [["cardillo", 11], ["madejo", 12], ["liebarro", 12]], "gives": "bocata"},
-			{"id": "chatarrero", "at": [20, 18], "actor": "obrero", "facing": "left", "team": [["latacol", 13], ["chivasco", 13], ["lucerna", 14]], "gives": "tortilla"},
+			{"id": "remero", "at": [24, 5], "actor": "remero", "facing": "left", "team": [["barbillo", 10], ["cigona", 11]], "gives": "cantimplora"},
+			{"id": "hortelana", "at": [12, 10], "actor": "hortelana", "facing": "right", "team": [["cardillo", 11], ["muellin", 12], ["liebarro", 12]], "gives": "bocata"},
+			{"id": "chatarrero", "at": [20, 18], "actor": "chatarrero", "facing": "left", "team": [["latacol", 13], ["chatarraca", 13], ["barbazo", 14]], "gives": "tortilla"},
 			{"id": "guardia_mejorada", "at": [22, 21], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 		],
 		"finds": [{"id": "find_vega", "at": [2, 13], "item": "palomitas"}],
-		"signs": [{"at": [16, 2], "text": "sign_vega"}], "pictures": {},
-		"wild": ["liebarro", "ciguin", "chivasco", "cardillo"], "night": ["nocturcio"], "rare": "lucerna", "levels": [9, 12],
+		"signs": [{"at": [16, 2], "text": "sign_vega"}], "pictures": {"15,11": "catedral_7"},
+		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
 	},
 	"catedral": {
 		"rows": [
@@ -354,7 +354,7 @@ const MAPS := {
 		"npcs": [],
 		"finds": [{"id": "find_catedral", "at": [10, 2], "item": "tortilla"}],
 		"signs": [{"at": [2, 3], "text": "sign_catedral"}], "pictures": {},
-		"wild": ["latacol", "nocturcio"], "night": [], "rare": "lucerna", "levels": [11, 13], "lair": "z", "one_in": 12,
+		"wild": ["chatarraca", "latacol", "muellin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [11, 13], "lair": "z", "one_in": 12,
 	},
 }
 
@@ -378,6 +378,8 @@ static func tile(map: String, at: Vector2i) -> String:
 ## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the
 ## end of a street that leaves the map without a way out.
 static func walkable(map: String, at: Vector2i) -> bool:
+	if tile(map, at) == "D" and not exit_at(map, at).is_empty():
+		return true
 	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
 		return false
 	# A building's picture rises over the row behind its roof, and the tops of the woods along the

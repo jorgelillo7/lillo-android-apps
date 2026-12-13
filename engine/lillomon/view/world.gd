@@ -21,22 +21,6 @@ const ZOOM := 4.0
 const BEAT_PACE := 2.0
 const BEAT_REST := 1.4
 const BEAT_BLOCKED := 0.5
-## The mark over somebody who would fight if asked: two crossed blades on a speech bubble.
-const FIGHT_MARK := [
-	".#########.",
-	"#ooooooooo#",
-	"#oXoooooXo#",
-	"#ooXoooXoo#",
-	"#oooXoXooo#",
-	"#ooooXoooo#",
-	"#oooXoXooo#",
-	"#ooXoooXoo#",
-	"#oXoooooXo#",
-	"#ooooooooo#",
-	".####o####.",
-	"....#o#....",
-	".....#.....",
-]
 ## Something lying on the ground to be picked up: a tied sack.
 const FIND := [
 	"....##....",
@@ -51,7 +35,6 @@ const FIND := [
 	".########.",
 ]
 const FIND_INKS := {"#": Color("2b2340"), "s": Color("d9a05b"), "S": Color("b97a3c"), "r": Color("d9482b")}
-const FIGHT_MARK_INKS := {"#": Color("2b2340"), "o": Color("fff6e0"), "X": Color("d9482b")}
 ## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
 ## One plain grass tile in this many has wild flowers.
@@ -321,14 +304,7 @@ func marked(id: String) -> bool:
 
 
 func _fight_mark() -> Texture2D:
-	if not pictures.has("fight_mark"):
-		var image := Image.create_empty(str(FIGHT_MARK[0]).length(), FIGHT_MARK.size(), false, Image.FORMAT_RGBA8)
-		for y in FIGHT_MARK.size():
-			for x in str(FIGHT_MARK[y]).length():
-				if FIGHT_MARK_INKS.has(FIGHT_MARK[y][x]):
-					image.set_pixel(x, y, FIGHT_MARK_INKS[FIGHT_MARK[y][x]])
-		pictures["fight_mark"] = ImageTexture.create_from_image(image)
-	return pictures["fight_mark"]
+	return _picture("res://assets/objects/fight.png")
 
 
 ## Who stands on `at`, or is stepping off it.

@@ -55,6 +55,10 @@ const SPECIES := {
 	"trasnochon": {"name": "Trasnochón", "element": "oscuridad", "don": "siesta", "second": "viento", "hp": 62, "attack": 80, "defence": 58, "speed": 90, "techniques": [["mordisco", 1], ["susto", 1], ["zancadilla", 6], ["acecho", 12], ["amago", 18], ["soplido", 26]], "catch": 0.4, "evolves": "", "at": 0},
 	"latacol": {"name": "Latacol", "element": "metal", "don": "caparazon", "hp": 46, "attack": 44, "defence": 54, "speed": 28, "techniques": [["embestida", 1], ["chatarrazo", 1], ["guardia", 4], ["limadura", 12], ["parapeto", 18], ["zancadilla", 26]], "catch": 0.45, "evolves": "bidoncol", "at": 20},
 	"bidoncol": {"name": "Bidoncol", "element": "metal", "don": "caparazon", "second": "roca", "hp": 76, "attack": 70, "defence": 96, "speed": 46, "techniques": [["embestida", 1], ["chatarrazo", 1], ["guardia", 4], ["limadura", 12], ["parapeto", 18], ["zancadilla", 26]], "catch": 0.45, "evolves": "", "at": 0},
+	"barbillo": {"name": "Barbillo", "element": "agua", "don": "siesta", "hp": 46, "attack": 44, "defence": 48, "speed": 44, "techniques": [["embestida", 1], ["chorro", 1], ["guardia", 5], ["chatarrazo", 11], ["buche", 18], ["brio", 26]], "catch": 0.5, "evolves": "barbazo", "at": 13},
+	"barbazo": {"name": "Barbazo", "element": "agua", "don": "siesta", "second": "metal", "hp": 68, "attack": 64, "defence": 72, "speed": 50, "techniques": [["embestida", 1], ["chorro", 1], ["guardia", 5], ["chatarrazo", 11], ["buche", 18], ["brio", 26]], "catch": 0.3, "evolves": "", "at": 0},
+	"chatarraca": {"name": "Chatarraca", "element": "metal", "don": "arranque", "second": "viento", "hp": 44, "attack": 58, "defence": 40, "speed": 70, "techniques": [["picotazo", 1], ["chatarrazo", 1], ["zancadilla", 6], ["rafaga", 10], ["limadura", 16], ["soplido", 24]], "catch": 0.35, "evolves": "", "at": 0},
+	"muellin": {"name": "Muellín", "element": "tierra", "don": "sacudida", "second": "metal", "hp": 50, "attack": 52, "defence": 50, "speed": 56, "techniques": [["embestida", 1], ["lodazo", 1], ["zancadilla", 5], ["chatarrazo", 10], ["brio", 16], ["polvareda", 24]], "catch": 0.45, "evolves": "", "at": 0},
 }
 
 

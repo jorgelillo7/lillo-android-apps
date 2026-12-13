@@ -132,6 +132,9 @@ func test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor() -> vo
 	for e: Dictionary in LillomonMaps.MAPS.catedral.exits:
 		assert_eq(e.to, "vega", "its only way out is the way in")
 	assert_true(LillomonMaps.MAPS.catedral.npcs.is_empty(), "nobody stands in it")
+	assert_eq(LillomonMaps.tile("vega", Vector2i(18, 17)), "D", "its door is in its front")
+	assert_true(LillomonMaps.walkable("vega", Vector2i(18, 17)), "and a door that leads somewhere is walked into")
+	assert_false(LillomonMaps.walkable("vega", Vector2i(17, 17)), "its wall is not")
 	var floor := Vector2i(5, 5)
 	assert_eq(LillomonMaps.tile("catedral", floor), "z")
 	assert_false(LillomonMaps.encounter("catedral", floor, 0.0, 0.3).is_empty(), "creatures come out on its floor")
@@ -160,6 +163,20 @@ func test_a_ledge_is_jumped_down_and_never_climbed() -> void:
 	world.show_map("vega", ledge + Vector2i.DOWN)
 	world._try_step(Vector2i.UP)
 	assert_false(world.moving, "and no way back up")
+
+
+func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not n.has("team"):
+				continue
+			var key: String = "name_" + n.get("name", n.id)
+			assert_eq(LillomonTexts.WORDS.es[key], LillomonTexts.WORDS.en[key], "%s goes by a name, not by a trade" % n.id)
+			assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % n.actor), "%s walks" % n.id)
+			assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % n.actor), "%s stands behind their creature" % n.id)
+			var faces := [n.id, n.get("name", ""), n.actor].filter(func(face: String) -> bool:
+				return ResourceLoader.exists("res://assets/portraits/%s.png" % face))
+			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
 
 
 func test_both_languages_have_the_same_words() -> void:
