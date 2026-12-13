@@ -24,9 +24,9 @@ const DIFFICULTY := {
 		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }
 const NORMAL := "normal"
-## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
 ## The most one creature that did not fight earns, as a share of the reward.
 const BENCH_MOST := 0.5
+## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
 const GAP := 0.08
 const GAP_LEAST := 0.6
 const GAP_MOST := 1.4
@@ -573,10 +573,12 @@ func rewards(only: LillomonMonster = null) -> Array:
 
 
 ## The experience `m` can still take in this fight: what it lacks to stand LEVELS_A_FIGHT levels
-## over the one it came with.
+## over the one it came with, or at the highest level there is, where it takes none.
 func room_to_grow(m: LillomonMonster) -> int:
+	if m.level >= LillomonMonster.MAX_LEVEL:
+		return 0
 	var lacks := -m.xp
-	for level in range(m.level, int(_came_at.get(m, m.level)) + LEVELS_A_FIGHT):
+	for level in range(m.level, mini(LillomonMonster.MAX_LEVEL, int(_came_at.get(m, m.level)) + LEVELS_A_FIGHT)):
 		lacks += LillomonMonster.xp_to_leave(level)
 	return maxi(0, lacks)
 

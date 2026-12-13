@@ -198,7 +198,8 @@ static func xp_to_leave(at: int) -> int:
 	return 10 + at * at * 2
 
 
-## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level.
+## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level. At
+## MAX_LEVEL none is kept.
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
 	xp += amount
@@ -215,6 +216,8 @@ func gain(amount: int) -> Dictionary:
 			species = next
 			hp = maxi(1, int(round(max_hp() * share)))
 			out.evolved_to = species
+	if level >= MAX_LEVEL:
+		xp = 0
 	return out
 
 
@@ -227,7 +230,7 @@ static func from_dict(d: Dictionary) -> LillomonMonster:
 	var m := LillomonMonster.new(str(d.get("species", "ciguin")), int(d.get("level", 1)))
 	m.hp = clampi(int(d.get("hp", m.max_hp())), 0, m.max_hp())
 	m.aliento = clampi(int(d.get("aliento", m.max_aliento())), 0, m.max_aliento())
-	m.xp = int(d.get("xp", 0))
+	m.xp = 0 if m.level >= MAX_LEVEL else int(d.get("xp", 0))
 	var temper := str(d.get("temperament", ""))
 	temper = LillomonElements.OLD_TEMPERAMENTS.get(temper, temper)
 	m.temperament = temper if LillomonElements.TEMPERAMENTS.has(temper) else "madrugador"

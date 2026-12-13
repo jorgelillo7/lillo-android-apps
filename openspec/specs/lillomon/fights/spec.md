@@ -76,6 +76,11 @@ No creature SHALL rise more than three levels in one fight, whatever its foes we
 - *Verifies:* `test_a_fight_never_lifts_a_creature_more_than_three_levels`,
   `test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing`
 
+#### Scenario: the highest level
+- **WHEN** a creature at the highest level wins **THEN** it is given no experience and keeps none, and the win says it is already at the highest level
+- **WHEN** a creature reaches the highest level in a fight **THEN** it is given only what it lacked to get there
+- *Verifies:* `test_a_creature_at_the_highest_level_takes_no_experience_and_keeps_none`
+
 ### Requirement: Foes that play with their head
 
 A leader on any difficulty, and every trainer on tough, SHALL change creature when the one out is

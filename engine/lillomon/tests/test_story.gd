@@ -559,6 +559,32 @@ func test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing() -> vo
 	game.battle_view.visible = false
 
 
+func test_a_creature_at_the_highest_level_takes_no_experience_and_keeps_none() -> void:
+	var top := LillomonMonster.new("acequion", LillomonMonster.MAX_LEVEL)
+	var nearly := LillomonMonster.new("ciguin", LillomonMonster.MAX_LEVEL - 1)
+	var foes := LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))
+	game.save.party = [top, nearly]
+	var battle := LillomonBattle.new(game.save.party, foes, false, 0, game.save.bag)
+	nearly.xp = nearly.xp_to_next() - 100
+	assert_eq(battle.room_to_grow(top), 0)
+	assert_eq(battle.room_to_grow(nearly), 100, "the rest of its last level is all that is left to it")
+	for share: Array in battle.rewards():
+		share[0].gain(share[1])
+	assert_eq([top.level, top.xp], [LillomonMonster.MAX_LEVEL, 0])
+	assert_eq([nearly.level, nearly.xp], [LillomonMonster.MAX_LEVEL, 0], "it gets there with nothing left over")
+	top.gain(5000)
+	assert_eq(top.xp, 0, "experience given past the top is not kept for a higher one")
+	var stored := top.to_dict()
+	stored["xp"] = 3091
+	assert_eq(LillomonMonster.from_dict(stored).xp, 0, "nor is what an older game kept")
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	await game.battle_view._pay([[top, 0]], "won")
+	assert_eq(game.battle_view._message.text, game.texts.t("won_top") % top.name())
+	game.battle_view.visible = false
+
+
 func test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_many() -> void:
 	var mine := LillomonMonster.new("cangrillo", 6)
 	mine.xp = mine.xp_to_next() - 1
