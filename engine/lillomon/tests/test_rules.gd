@@ -699,6 +699,21 @@ func test_one_line_caught_early_grows_before_the_first_stamp() -> void:
 		assert_ne(LillomonDex.base_of(member[0]), "ciguin", "her team is not made stronger by it")
 
 
+func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed() -> void:
+	const Game := preload("res://main.gd")
+	assert_eq(Game.fight_tune(true, false), "combate")
+	assert_eq(Game.fight_tune(false, false), "rival")
+	var hers: String = Game.fight_tune(false, true)
+	assert_true(LillomonSound.has_tune(hers), "the leader's fight always has a tune")
+	assert_eq(hers, "lider" if LillomonSound.has_tune("lider") else "rival")
+	assert_eq(LillomonSound.first_tune(["not_composed", "campo"]), "campo")
+	assert_eq(LillomonSound.first_tune(["not_composed"]), "", "and none at all is silence, not an error")
+	for name: String in Game.TUNES.values():
+		assert_true(LillomonSound.has_tune(name), "the map tune %s exists" % name)
+	for map: String in LillomonMaps.MAPS:
+		assert_true(Game.TUNES.has(map) and Game.SCENES.has(map), "%s has its tune and the picture behind its fights" % map)
+
+
 func test_a_stat_that_can_go_no_further_says_so() -> void:
 	var mine := LillomonMonster.new("ciguin", 6)
 	var foe := LillomonMonster.new("lagarroca", 6)

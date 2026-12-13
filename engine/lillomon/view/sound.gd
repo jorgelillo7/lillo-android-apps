@@ -17,7 +17,21 @@ static func play(name: String, pitch := 1.0) -> void:
 		audio.play(name, pitch)
 
 
-## Loops the tune `name` ("title", "campo", "barrio", "combate", "rival").
+## True when the tune `name` has its file in assets/sounds.
+static func has_tune(name: String) -> bool:
+	return ResourceLoader.exists("res://assets/sounds/music_%s.wav" % name)
+
+
+## The first of `names` that has its file: a tune not composed yet gives way to the next.
+static func first_tune(names: Array) -> String:
+	for name: String in names:
+		if has_tune(name):
+			return name
+	return ""
+
+
+## Loops the tune `name` ("title", "campo", "barrio", "combate", "rival", and "lider" and
+## "victoria" where they exist).
 static func music(name: String) -> void:
 	if audio == null:
 		return

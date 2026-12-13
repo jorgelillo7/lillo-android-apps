@@ -61,12 +61,16 @@ are won. A mark hangs over whoever would fight if asked now, and goes once they 
 
 Somebody of a map SHALL speak with a face when one is drawn for them, for their trade or for their
 figure, and with none otherwise. In a fight a trainer SHALL stand behind their creature, with one
-mark for each creature they bring; nobody stands behind a wild one.
+mark for each creature they bring; nobody stands behind a wild one. A wild fight, a trainer's and
+the leader's SHALL each play their own tune and a won fight the win tune; a tune not composed yet
+gives way to the trainer's, or to none, without an error.
 
 #### Scenario: who is speaking and who is fighting
 - **WHEN** a person with no picture speaks **THEN** the box shows their name and no face
 - **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
-- *Verifies:* `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
+- **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
+- *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
+  `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
   `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
 
 ### Requirement: People to talk to

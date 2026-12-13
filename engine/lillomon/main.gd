@@ -18,6 +18,9 @@ const HOME := ["valleaguado", Vector2i(3, 5)]
 const RIVAL_WAITS_AT := Vector2i(13, 9)
 ## The road the rival will not let the player take before their second fight.
 const RIVAL_GUARDS := "canada"
+## The tunes of a fight, each list from the one wanted to the one that always exists.
+const LEADER_TUNES := ["lider", "rival"]
+const WIN_TUNES := ["victoria"]
 ## The most the station's board has ever counted, and the days it shows after a quiet spell.
 const QUIET_DAYS := 2
 ## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Charo's
@@ -791,7 +794,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	var hurried := battle_view._hurried()
 	if not hurried:
 		LillomonSound.play("encounter")
-		LillomonSound.music("combate" if wild else "rival")
+		LillomonSound.music(fight_tune(wild, leader))
 		if wild:
 			await world.surprise()
 		await transition.into_fight()
@@ -808,6 +811,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening)
 	if not hurried:
 		transition.open()
+		_play_the_win(battle)
 	var result: Array = await battle_view.finished
 	pad.visible = true
 	team_button.visible = true
@@ -981,6 +985,24 @@ func _input(event: InputEvent) -> void:
 			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
 		_open_team()
 		get_viewport().set_input_as_handled()
+
+
+## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.
+static func fight_tune(wild: bool, leader: bool) -> String:
+	if wild:
+		return "combate"
+	return LillomonSound.first_tune(LEADER_TUNES) if leader else "rival"
+
+
+## Waits for `battle` to be won and plays the win tune, when there is one, until the map's returns.
+func _play_the_win(battle: LillomonBattle) -> void:
+	var tune := LillomonSound.first_tune(WIN_TUNES)
+	if tune == "":
+		return
+	while battle_view.visible and not battle.over():
+		await get_tree().process_frame
+	if battle_view.visible and battle.won() and battle.caught == null:
+		LillomonSound.music(tune)
 
 
 static func _is_run(event: InputEvent) -> bool:
