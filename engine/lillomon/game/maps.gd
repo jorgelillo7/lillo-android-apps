@@ -198,7 +198,7 @@ const MAPS := {
 			{"id": "vecina", "at": [20, 11], "actor": "senora", "facing": "left"},
 			{"id": "suplente", "at": [14, 4], "actor": "suplente", "facing": "up"},
 			{"id": "guardia_cerro", "at": [14, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
-			{"id": "patinadora", "at": [9, 16], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
+			{"id": "patinadora", "at": [9, 15], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
 		],
 		"finds": [{"id": "find_valleaguado", "at": [29, 16], "item": "pipas"}],
 		"signs": [{"at": [17, 15], "text": "sign_rambla"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
@@ -276,8 +276,8 @@ const MAPS := {
 			"=========================~~~~~~wwT",
 			"=========================~~~~~~wwT",
 			"T..RRRR....~.......RRRR........wwT",
-			"T..RRRR....~.......RRRR..A.A.A.wwT",
-			"T..BWDB....~..b....BDWB........wwT",
+			"T..RRRR....~.......RRRR........wwT",
+			"T..BWDB....~..b....BDWB..A.A.A.wwT",
 			"T..........~...................wwT",
 			"T.,,,......~.......o.o.........wwT",
 			"T.,,,,.....~...................wwT",
@@ -323,7 +323,7 @@ const MAPS := {
 			"T...~~~~~~~~~~~~~~~~~~~....ajwwT",
 			"T.....................~..m.aawwT",
 			"T..o..........u.......~....aawwT",
-			"T.....................~....aawwT",
+			"T.....................f....aawwT",
 			"TTTTTTTTTTTTTTTTTTTTTT~TTTTTTTTT",
 		],
 		"exits": [{"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [18, 17], "to": "catedral", "land": [5, 8]}],
@@ -380,8 +380,10 @@ static func tile(map: String, at: Vector2i) -> String:
 static func walkable(map: String, at: Vector2i) -> bool:
 	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
 		return false
-	# A building's picture rises over the row behind its roof: whoever stood there would not be seen.
-	if tile(map, at + Vector2i.DOWN) == "R":
+	# A building's picture rises over the row behind its roof, and the tops of the woods along the
+	# bottom of a map over the row behind them: whoever stood there would not be seen.
+	var under := tile(map, at + Vector2i.DOWN)
+	if under == "R" or (under == "T" and at.y + 2 == size(map).y):
 		return false
 	return npc_at(map, at).is_empty()
 
