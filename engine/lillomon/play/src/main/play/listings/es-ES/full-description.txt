@@ -1,16 +1,16 @@
-Un juego de rol de criaturas que pasa en el Corredor del Henares. Sales de casa en Coslada con un lillomon y un encargo de la tía Charo: llegar a San Fernando de Henares y ganarte el primer sello.
+Un juego de rol de criaturas que pasa en el Corredor del Henares. Eliges un lillomon en la granja de la tía Charo, en Coslada, y sales a por tu primer sello: el de la líder de San Fernando de Henares.
 
 ESTO ES UNA BETA
 La demo llega hasta el primer sello, con el camino de la Vega del Jarama abierto después. Faltan ciudades, sellos y la liga: irán llegando. Tu partida se guarda en el móvil.
 
-🐣 36 LILLOMON DE AQUÍ
+🐣 LILLOMON DE AQUÍ
 • Tres para empezar: Cangrillo (agua), Lagarroca (roca) y Chispín (rayo).
-• Cigüeñas, cangrejos de río, erizos, gorriones, chivos… dibujados en pixel art, cada uno con sus poses de combate.
+• 36 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos… En esta beta salen las primeras.
 • Crecen y cambian de forma al subir de nivel.
 • Un bestiario que se va llenando con los que ves y los que atrapas.
 
 ⚔️ COMBATES POR TURNOS
-• 11 elementos: cada uno gana a unos y pierde con otros.
+• 10 elementos: cada uno gana a unos y pierde con otros.
 • El aliento: cada técnica gasta aliento, y descansar un turno lo devuelve. Pegar fuerte o guardar, tú decides.
 • Cada lillomon usa tres técnicas a la vez; eliges cuáles.
 • Madrugadores, siesteros y trasnochadores: el temperamento también cuenta, y cada uno puede con otro.
