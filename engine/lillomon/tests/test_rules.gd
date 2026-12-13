@@ -436,7 +436,7 @@ func test_a_wedge_of_tortilla_heals_whole_clears_what_ails_and_is_sold_in_san_fe
 	save.give({LillomonItems.TORTILLA: 2})
 	assert_eq(LillomonSave.from_dict(save.to_dict()).bag.get("tortilla", 0), 2, "and a saved game keeps it")
 	for item: String in LillomonItems.ORDER:
-		assert_not_null(LillomonWidgets.object(item, 32.0).texture, "%s has a picture, its own or a borrowed one" % item)
+		assert_not_null(LillomonWidgets.object(item, 32.0).texture, "%s has a picture" % item)
 
 
 func test_food_and_water_restore_and_cost_the_turn() -> void:

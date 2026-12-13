@@ -107,8 +107,11 @@ static func fit(label: Label, width: float) -> void:
 	var font := label.get_theme_font("font")
 	var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, label.get_theme_font_size("font_size"))
 	label.custom_minimum_size.y = ceilf(measured.y) + 4.0
-	# The measure can come out a line short of what the label then wraps to: it grows to its real lines.
+	# The measure can come out a line short of what the label then wraps to: it grows to its real
+	# lines, but not while it is still being laid out and is a sliver that wraps at every letter.
 	label.resized.connect(func() -> void:
+		if label.size.x < width * 0.5:
+			return
 		var needed := label.get_line_count() * label.get_line_height() + 4.0
 		if needed > label.custom_minimum_size.y + 1.0:
 			label.custom_minimum_size.y = needed)
@@ -263,8 +266,6 @@ static func temper_chip(temperament: String, texts: LillomonTexts, short := fals
 ## A picture from assets/objects at `side` pixels.
 static func object(name: String, side: float) -> TextureRect:
 	var rect := TextureRect.new()
-	if not ResourceLoader.exists("res://assets/objects/%s.png" % name):
-		name = LillomonItems.STAND_INS.get(name, name)
 	rect.texture = load("res://assets/objects/%s.png" % name)
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

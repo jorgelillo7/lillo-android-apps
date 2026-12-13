@@ -13,8 +13,6 @@ const ORDER := [PIPAS, PALOMITAS, BOCATA, TORTILLA, CANTIMPLORA]
 const TREATS := {PIPAS: 1.0, PALOMITAS: 1.35}
 ## What a shop asks for each, in coins.
 const PRICES := {PIPAS: 12, PALOMITAS: 30, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
-## item -> the item whose picture it borrows while it has none of its own in assets/objects.
-const STAND_INS := {TORTILLA: BOCATA}
 ## The share of full health a bocata gives back.
 const BOCATA_SHARE := 0.5
 ## What Aunt Charo hands over after the first fight.
