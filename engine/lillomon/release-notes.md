@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 35 | 0.13.2 | 2026-12-13 | Running is on from the start; tall grass lifts its blades over the tile behind it; the guards at the Humedal and the station stand clear of the trees; sideways, a room's name and the goal are written beside the room; no creature rises more than three levels in one fight; Luisín's scarf wraps round his neck. |
 | 34 | 0.13.1 | 2026-12-13 | Chispín, Chisparrón and Relampardal redrawn as dark grey sparrows with a bright red bib and yellow lightning tips, so the three starters are green, sand and red; the title pictures and the champion's room show them. |
 | 33 | 0.13.0 | 2026-12-13 | Cangrillo, Cardillo and Lagarroca and their lines redrawn as an olive crayfish, a brown hedgehog with a real thistle and a long slate lizard, with a new title screen; techniques and battle lines in the game's own words; the Neutral element; a made-up shopping centre; Luisín in a white shirt and the champion's gold scarf. |
 | 32 | 0.12.0 | 2026-12-13 | The whole world redrawn at 32 pixels a tile: every terrain, building, person and thing, with taller adults and pixels kept sharp on any screen; lush tall grass, leafy bushes and hedges; a path along the bank in the Vega; Luisín, the league champion, at home in the Casco with his nerd room, tips, and a level-50 fight if you insist. |
