@@ -29,7 +29,7 @@ STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting 
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
-  "luisin": ("luisin", "A big broad-shouldered stocky adult man, clearly grown up, short dark hair with a receding hairline and a full thick dark beard. A crisp white button-up shirt with an open collar and a small gold pin, no other logos, a gold champion's scarf flowing over one shoulder, dark jeans and smart dark shoes, a black watch strap on one wrist. Standing tall, arms crossed, a warm confident smile.", "green"),
+  "luisin": ("luisin", "A big broad-shouldered stocky adult man, clearly grown up, short dark hair with a receding hairline and a full thick dark beard. A crisp white button-up shirt with an open collar and a small gold pin, no other logos, a knitted deep crimson red champion's scarf with bright gold stripes flowing over one shoulder, dark jeans and smart dark shoes, a black watch strap on one wrist. Standing tall, arms crossed, a warm confident smile.", "green"),
   "rival": ("rival", "Arms crossed, tracksuit trousers and white trainers, chin up.", "green"),
   "pescador": ("pescador", "A fishing rod held upright in one hand, wading boots.", "magenta"),
   "patinadora": ("patinadora", "A skateboard under one arm, knee pads, dark shorts and red trainers.", "green"),
