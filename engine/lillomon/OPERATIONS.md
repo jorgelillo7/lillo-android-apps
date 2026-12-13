@@ -68,7 +68,12 @@ map goes into the tool's `TRAINERS`, in the order the map gives them.
   nine and about half: the aim normal had while she stood at level 12, where a player who only
   pressed the hardest hit met a wall at the first stamp. `audit` gives the same by starter; the
   three stay within twenty points of each other on normal. A third bot, `rester`, rests before
-  every hit: it must stay under the thinker, or resting has become the whole answer.
+  every hit: it must stay under the thinker, or resting has become the whole answer. The route
+  played by the tool ends at the first stamp; the trainers past it (`BEYOND`, the Vega del Jarama)
+  are met only in `duel`, where on normal every bot wins at least eight in ten.
+- A technique's second strength opens at level 8 and its third at 26
+  (`LillomonTechniques.RANK_LEVELS`): the second is in hand before the first leader, whose team
+  stands at 11.
 
 Run both after changing a team, a reward, a price or a rule of the fight.
 
@@ -78,8 +83,10 @@ Run both after changing a team, a reward, a price or a rule of the fight.
   letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code.
-- People: a map's `actor` names a walking sheet many share; `view/cast.gd` gives an npc a sheet of
-  its own (`OWN`), and its portrait and its figure in a fight are looked up under that name.
+- People: a map's `actor` names a walking sheet in `assets/actors/`; whoever fights also has a
+  figure for the fight under the same name in `assets/trainers/`, and a portrait in
+  `assets/portraits/` under their id, their `name` or their actor (a test holds every trainer to
+  the three).
   `generate_actors.py --sheet out.png` shows the whole cast side by side.
 - Town maps (`LillomonTown.MAPS`) end in a ring road and blocks of flats past their edge, and their
   roads get lines and crossings by themselves; a country map ends in woods.

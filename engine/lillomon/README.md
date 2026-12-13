@@ -31,8 +31,8 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
   ArMM1998 (CC0; source and checksum in `tools/art/pack/README.md`). `tools/generate_tiles.py`
   adds the town's ground, fences and street furniture in the same palette.
 - The people are our own, drawn pixel by pixel by `tools/generate_actors.py`: a build (child, teen,
-  adult, tall, heavy, elder), a hairstyle, an outfit and what they carry. A map's `actor` names a
-  sheet many share; `view/cast.gd` gives an npc a sheet of its own.
+  adult, tall, heavy, elder), a hairstyle, an outfit and what they carry. A map's `actor` names the
+  sheet of whoever stands there (`assets/actors/`).
 - Creatures, portraits, buildings, battle backdrops and the title picture are drawn by Gemini with
   the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
 - Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.

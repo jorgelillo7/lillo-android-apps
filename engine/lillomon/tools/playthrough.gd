@@ -27,7 +27,9 @@ const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
 const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [8, WITH_THREE],
 	"entrenador_1": [8, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
-	"hilaria": [10, WITH_THREE]}
+	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
+## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
+const BEYOND := ["remero", "hortelana", "chatarrero"]
 
 var rng := RandomNumberGenerator.new()
 var policy := "naive"
@@ -97,7 +99,7 @@ func _init() -> void:
 func _duels() -> void:
 	for difficulty: String in ["normal", "hard"]:
 		print("== duels, %s: fights won of 100, by bot" % difficulty)
-		for id: String in TRAINERS + ["hilaria"]:
+		for id: String in TRAINERS + ["hilaria"] + BEYOND:
 			var line := "   %-14s" % id
 			for bot: String in POLICIES:
 				policy = bot
@@ -119,7 +121,7 @@ func _duels() -> void:
 func _meets(starter: String, id: String) -> Array:
 	var team: Array = [LillomonMonster.new(starter, MEETS[id][0])]
 	for other: String in MEETS[id][1]:
-		team.append(LillomonMonster.new(other, int(MEETS[id][0]) - 1))
+		team.append(LillomonMonster.new(LillomonDex.grown(other, int(MEETS[id][0]) - 1), int(MEETS[id][0]) - 1))
 	return team
 
 
