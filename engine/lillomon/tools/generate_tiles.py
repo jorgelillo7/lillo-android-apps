@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 PACK = Image.open(ROOT / "tools" / "art" / "pack" / "Overworld.png").convert("RGBA")
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared"]
 
 INK = (23, 23, 23, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -229,8 +229,85 @@ def chapa_edge(kind):
     return im
 
 
+def tarima(seed):
+    """The floor of a room: polished boards along the tile, warmer and tidier than a walkway's."""
+    im = Image.new("RGBA", (S, S), (196, 146, 96, 255))
+    d = ImageDraw.Draw(im)
+    for row, y in enumerate((0, 4, 8, 12)):
+        d.line((0, y, 15, y), fill=(214, 168, 116, 255))
+        d.line((0, y + 3, 15, y + 3), fill=(150, 104, 70, 255))
+        x = (3 + 7 * row + 5 * seed) % 16
+        d.line((x, y, x, y + 3), fill=(150, 104, 70, 255))
+        if (row + seed) % 3 == 0:
+            im.putpixel(((x + 6) % 16, y + 1), (170, 122, 82, 255))
+    return im
+
+
+PARED_TOP = [(74, 60, 62, 255), (96, 80, 80, 255), (56, 44, 48, 255)]
+
+
+def pared(seed):
+    """The top of a room's wall, seen from above."""
+    im = Image.new("RGBA", (S, S), PARED_TOP[0])
+    if seed % 2:
+        im.putpixel((4 + seed * 3, 6 + seed), PARED_TOP[1])
+    return im
+
+
+def pared_face(x, y):
+    """The colour of a room's wall at (x, y) of a tile, y from 8 to 15: plaster over a wooden skirting."""
+    if y == 8:
+        return PARED_TOP[1]
+    if y == 15:
+        return INK
+    if y >= 13:
+        return (150, 104, 70, 255) if y == 13 else (124, 84, 58, 255)
+    if y == 9:
+        return (250, 244, 226, 255)
+    return (226, 214, 188, 255) if (x * 5 + y * 3) % 23 == 0 else (238, 228, 204, 255)
+
+
+def walled(top, face):
+    """Edge pieces for a wall that shows its face only downwards: `top` draws a tile of its top, `face` colours its front."""
+    def edge(kind):
+        im = top(0)
+        px = im.load()
+        lit, dark = tuple(min(255, v + 22) for v in px[0, 0][:3]) + (255,), tuple(round(v * 0.75) for v in px[0, 0][:3]) + (255,)
+        for y in range(S):
+            for x in range(S):
+                bottom = y >= 8
+                if kind in ("rows", "outer") and bottom:
+                    px[x, y] = face(x, y)
+                elif kind in ("rows", "outer") and y < 2:
+                    px[x, y] = lit if y == 0 else dark
+                if kind in ("columns", "outer") and (x < 2 or x > 13):
+                    rim = x == 0 or x == 15
+                    if not (kind == "outer" and bottom and not rim):
+                        px[x, y] = INK if (rim and bottom and kind == "outer") else (lit if rim else dark)
+        return im
+    return edge
+
+
+def shaded(fill):
+    """Edge pieces for a floor: whole tiles, darker under the wall above them."""
+    def edge(kind):
+        im = fill(0)
+        if kind in ("rows", "outer"):
+            shade = Image.new("RGBA", (S, S), CLEAR)
+            d = ImageDraw.Draw(shade)
+            d.rectangle((0, 0, 15, 1), fill=(20, 22, 40, 120))
+            d.line((0, 2, 15, 2), fill=(20, 22, 40, 60))
+            im.alpha_composite(shade)
+        return im
+    return edge
+
+
 def fills(name):
     """The four whole-tile variants of a terrain."""
+    if name == "tarima":
+        return [tarima(s) for s in range(4)]
+    if name == "pared":
+        return [pared(s) for s in range(4)]
     if name == "sand":
         return [sand(s) for s in range(4)]
     if name == "chapa":
@@ -278,7 +355,7 @@ EDGES = {
     "sand": (0, 4, [(176, 150, 104, 255), (236, 218, 170, 255)]),
 }
 ## Terrains whose edge pieces are drawn whole, by their own function.
-OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge}
+OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face)}
 
 
 ## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
@@ -792,6 +869,80 @@ def window():
     return outlined(im, STEEL[1])
 
 
+def counter():
+    """A length of shop counter: a pale top and a panelled front. Tiles side by side make one long counter."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 2, 15, 7), fill=(226, 196, 150, 255))
+    d.line((0, 2, 15, 2), fill=(244, 222, 180, 255))
+    d.line((0, 7, 15, 7), fill=(176, 136, 96, 255))
+    d.rectangle((0, 8, 15, 13), fill=(150, 104, 70, 255))
+    d.rectangle((2, 9, 13, 12), fill=(170, 122, 82, 255))
+    d.line((0, 14, 15, 14), fill=WOOD_INK)
+    d.line((0, 1, 15, 1), fill=WOOD_INK)
+    d.line((0, 15, 15, 15), fill=SHADOW)
+    return im
+
+
+def bed():
+    """A single bed seen from its foot: a wooden headboard, a pillow and a quilt."""
+    im = Image.new("RGBA", (S, 30), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((1, 1, 14, 7), fill=WOOD[1])
+    d.line((1, 1, 14, 1), fill=WOOD[0])
+    d.rectangle((1, 8, 14, 27), fill=(240, 240, 244, 255))
+    d.rounded_rectangle((3, 8, 12, 12), 1, fill=(255, 255, 255, 255))
+    d.line((3, 12, 12, 12), fill=(204, 208, 222, 255))
+    d.rectangle((1, 14, 14, 26), fill=(60, 150, 150, 255))
+    d.line((1, 14, 14, 14), fill=(120, 200, 196, 255))
+    for y in (18, 22):
+        d.line((1, y, 14, y), fill=(44, 118, 124, 255))
+    for x in (5, 10):
+        d.line((x, 15, x, 26), fill=(44, 118, 124, 255))
+    d.rectangle((1, 27, 14, 28), fill=WOOD[2])
+    im = outlined(im, WOOD_INK)
+    ImageDraw.Draw(im).line((2, 29, 13, 29), fill=SHADOW)
+    return im
+
+
+def loom():
+    """An upright loom: a wooden frame, the warp's threads, and the cloth woven so far wound at its foot."""
+    im = Image.new("RGBA", (30, 34), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((2, 2, 4, 31), fill=WOOD[1])
+    d.rectangle((25, 2, 27, 31), fill=WOOD[1])
+    d.line((2, 2, 2, 31), fill=WOOD[0])
+    d.line((25, 2, 25, 31), fill=WOOD[0])
+    d.rectangle((1, 2, 28, 4), fill=WOOD[0])
+    d.line((1, 4, 28, 4), fill=WOOD[2])
+    for x in range(6, 24, 2):
+        d.line((x, 5, x, 21), fill=(244, 236, 214, 255))
+        d.line((x + 1, 5, x + 1, 21), fill=(206, 196, 170, 255))
+    d.rectangle((5, 12, 24, 13), fill=WOOD[2])
+    for y, tone in ((18, (236, 196, 80, 255)), (19, (150, 96, 170, 255)), (20, (236, 196, 80, 255)), (21, (104, 62, 160, 255)),
+            (22, (236, 196, 80, 255)), (23, (150, 96, 170, 255))):
+        d.line((5, y, 24, y), fill=tone)
+    d.rectangle((1, 24, 28, 27), fill=WOOD[0])
+    d.line((1, 27, 28, 27), fill=WOOD[2])
+    d.rectangle((6, 25, 23, 26), fill=(214, 172, 70, 255))
+    d.rectangle((1, 30, 6, 32), fill=WOOD[2])
+    d.rectangle((23, 30, 28, 32), fill=WOOD[2])
+    im = outlined(im, WOOD_INK)
+    ImageDraw.Draw(im).line((2, 33, 27, 33), fill=SHADOW)
+    return im
+
+
+def rug():
+    """A woven rug, a tile of it: tiles side by side make a bigger one."""
+    im = Image.new("RGBA", (S, S), (176, 70, 70, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 15, 15), outline=(214, 172, 70, 255))
+    d.rectangle((2, 2, 13, 13), outline=(120, 44, 56, 255))
+    d.polygon([(7, 4), (11, 7), (8, 11), (4, 8)], fill=(214, 172, 70, 255))
+    d.rectangle((7, 7, 8, 8), fill=(120, 44, 56, 255))
+    return im
+
+
 def swords():
     """The mark over somebody who would fight if asked: two crossed swords, points up, in the game's orange."""
     im = Image.new("RGBA", (17, 19), CLEAR)
@@ -919,7 +1070,8 @@ def main():
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
-        "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(),
+        "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():
