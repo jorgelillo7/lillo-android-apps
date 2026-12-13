@@ -2,6 +2,6 @@ Beta 0.10.0
 - Las criaturas se mueven en combate: cada una se prepara, ataca y se encoge
 - San Fernando: las plazas de España (Ayuntamiento de ladrillo, gradas) y Fernando VI
 - Coslada, como en el mapa: barrio del Puerto nuevo entre el Humedal y el Casco
-- Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, la Rambla con su plaza de colores y el polideportivo
-- Tres entrenadores más y una líder con tres lillomon
+- Valleaguado en su orden: la Mujer en su rotonda, la biblioteca, el centro comercial con su plaza de colores y el polideportivo
+- Tres rivales más y una líder con tres lillomon
 - Todo el juego se maneja con mando

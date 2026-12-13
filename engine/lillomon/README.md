@@ -27,12 +27,13 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
 - Every word on screen is set in Jersey 15 by The Soft Type Project Authors (SIL Open Font
   License 1.1, `assets/fonts/OFL.txt`, from the Google Fonts repository); the demo's closing
   screen credits it and the licence ships in the package.
-- The ground, the woods, the water and everything standing on a map are our own, drawn by code on
-  one 16-pixel grain: `tools/generate_tiles.py` the tiles and the things, and
-  `tools/generate_buildings.py` every building. No bought or downloaded tile pack is used.
-- The people are our own, drawn pixel by pixel by `tools/generate_actors.py`: a build (child, teen,
-  adult, tall, heavy, elder), a hairstyle, an outfit and what they carry. A map's `actor` names the
-  sheet of whoever stands there (`assets/actors/`).
+- The ground, the woods, the water and everything standing on a map are our own, on one grain of
+  32 pixels a tile: `tools/generate_tiles.py` draws the ground and the small things by code, and
+  `tools/art/buildings.py` the buildings and furniture with Gemini. No bought or downloaded tile
+  pack is used.
+- The people are our own: `tools/art/people.py` draws each walking sheet with Gemini from the
+  person's entry in `tools/generate_actors.py` (build, skin, hair, clothes). A map's `actor` names
+  the sheet of whoever stands there (`assets/actors/`).
 - Creatures, portraits, trainers' figures, battle backdrops and the title picture are drawn by Gemini with
   the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
 - Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.

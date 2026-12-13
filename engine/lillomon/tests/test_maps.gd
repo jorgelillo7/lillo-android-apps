@@ -56,7 +56,7 @@ func test_tall_grass_meets_wild_creatures_and_nothing_else_does() -> void:
 	var grass := Vector2i(15, 9)
 	assert_eq(LillomonMaps.tile("granja", grass), ",")
 	var met := LillomonMaps.encounter("granja", grass, 0.0, 0.6)
-	assert_true(LillomonDex.SPECIES.has(met.species))
+	assert_true(LillomonBestiary.SPECIES.has(met.species))
 	assert_between(met.level, 3, 5)
 	assert_true(LillomonMaps.encounter("granja", grass, 0.9, 0.6).is_empty(), "most steps meet nothing")
 	assert_true(LillomonMaps.encounter("granja", Vector2i(11, 11), 0.0, 0.6).is_empty(), "a path is safe")
@@ -171,12 +171,12 @@ func test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_si
 	for species: String in LillomonMaps.MAPS.canada.wild:
 		var beaten := 0
 		for member: Array in hers:
-			if LillomonElements.against(LillomonDex.SPECIES[species].element, LillomonDex.elements(member[0])) > 1.0:
+			if LillomonElements.against(LillomonBestiary.SPECIES[species].element, LillomonBestiary.elements(member[0])) > 1.0:
 				beaten += 1
 		if beaten >= 2:
 			answer = species
 	assert_ne(answer, "", "one of La Cañada's common creatures beats two of her three")
-	assert_gte(LillomonDex.SPECIES[answer].catch, 0.4, "and joins without a long fight")
+	assert_gte(LillomonBestiary.SPECIES[answer].catch, 0.4, "and joins without a long fight")
 	assert_gte(LillomonMaps.MAPS.canada.levels[1], LillomonMaps.LEADER_BASE - 2, "at a level near hers")
 	var seen := 0
 	for pick in 100:
@@ -184,7 +184,7 @@ func test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_si
 		seen += 1 if met.get("species", "") == answer else 0
 	assert_gte(seen, 30, "about one wild creature in three there is it")
 	for language: String in ["es", "en"]:
-		assert_true(str(LillomonTexts.WORDS[language].sign_canada).contains(LillomonDex.SPECIES[answer].name), "the sign names it")
+		assert_true(str(LillomonTexts.WORDS[language].sign_canada).contains(LillomonBestiary.SPECIES[answer].name), "the sign names it")
 
 
 func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
@@ -354,7 +354,7 @@ func test_both_languages_have_the_same_words() -> void:
 				for key in [n.id, n.id + "_lost", n.id + "_after"]:
 					assert_true(LillomonTexts.WORDS.es.has(key), key)
 				for member in n.team:
-					assert_true(LillomonDex.SPECIES.has(member[0]), n.id)
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), n.id)
 			elif not n.get("vet", false) and not n.has("shop") and not ["charo", "madre"].has(n.id):
 				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
 
@@ -373,7 +373,7 @@ func test_some_creatures_only_come_out_at_night() -> void:
 	assert_true(LillomonMaps.pool("humedal", 3).has("nocturcio"))
 	for id in LillomonMaps.MAPS:
 		for species in LillomonMaps.locals():
-			assert_true(LillomonDex.SPECIES.has(species))
+			assert_true(LillomonBestiary.SPECIES.has(species))
 
 
 func test_a_rare_creature_comes_out_now_and_then() -> void:
@@ -381,7 +381,7 @@ func test_a_rare_creature_comes_out_now_and_then() -> void:
 	assert_eq(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.01).species, "chivasco")
 	assert_ne(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.5).species, "chivasco")
 	assert_true(LillomonMaps.locals().has("lucerna"))
-	for starter in LillomonDex.STARTERS:
+	for starter in LillomonBestiary.STARTERS:
 		assert_false(LillomonMaps.locals().has(starter), "%s is only given" % starter)
 
 

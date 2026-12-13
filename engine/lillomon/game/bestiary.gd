@@ -1,5 +1,5 @@
 ## Every creature: its element, base figures, techniques and what it grows into.
-class_name LillomonDex
+class_name LillomonBestiary
 extends RefCounted
 
 const STARTERS := ["cangrillo", "lagarroca", "chispin"]

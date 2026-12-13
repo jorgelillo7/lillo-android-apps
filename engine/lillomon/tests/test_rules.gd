@@ -33,16 +33,16 @@ func test_the_wheel_beats_two_and_loses_to_two_and_light_and_darkness_stand_apar
 
 
 func test_the_three_starters_beat_each_other_in_a_ring() -> void:
-	assert_eq(LillomonDex.STARTERS, ["cangrillo", "lagarroca", "chispin"])
-	assert_eq(LillomonDex.rival_of("cangrillo"), "chispin")
-	assert_eq(LillomonDex.rival_of("lagarroca"), "cangrillo")
-	assert_eq(LillomonDex.rival_of("chispin"), "lagarroca")
-	for id in LillomonDex.STARTERS:
-		assert_eq(LillomonDex.grown(id, 40), LillomonDex.grown(LillomonDex.grown(id, 20), 40), id)
-		assert_ne(LillomonDex.grown(id, 40), LillomonDex.grown(id, 20), "%s has three forms" % id)
-	for former in LillomonDex.FORMER_STARTERS:
-		var rival := LillomonDex.rival_of(former)
-		assert_ne(LillomonElements.multiplier(LillomonDex.species(former).element, LillomonDex.species(rival).element),
+	assert_eq(LillomonBestiary.STARTERS, ["cangrillo", "lagarroca", "chispin"])
+	assert_eq(LillomonBestiary.rival_of("cangrillo"), "chispin")
+	assert_eq(LillomonBestiary.rival_of("lagarroca"), "cangrillo")
+	assert_eq(LillomonBestiary.rival_of("chispin"), "lagarroca")
+	for id in LillomonBestiary.STARTERS:
+		assert_eq(LillomonBestiary.grown(id, 40), LillomonBestiary.grown(LillomonBestiary.grown(id, 20), 40), id)
+		assert_ne(LillomonBestiary.grown(id, 40), LillomonBestiary.grown(id, 20), "%s has three forms" % id)
+	for former in LillomonBestiary.FORMER_STARTERS:
+		var rival := LillomonBestiary.rival_of(former)
+		assert_ne(LillomonElements.multiplier(LillomonBestiary.species(former).element, LillomonBestiary.species(rival).element),
 			LillomonElements.STRONG, "an older save's rival is not one its starter beats")
 
 
@@ -61,9 +61,9 @@ func test_a_temperament_adds_a_little_against_the_one_it_beats() -> void:
 
 
 func test_a_technique_gains_a_rank_with_level() -> void:
-	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Ascua")
-	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Ascua+")
-	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Ascua++")
+	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Brasa")
+	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Brasa+")
+	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Brasa++")
 	assert_eq(LillomonTechniques.label("guardia", 2, "es"), "Guardia", "a technique that does no damage has no ranks")
 	assert_gt(LillomonTechniques.power("ascua", 1), LillomonTechniques.power("ascua", 0))
 	assert_gt(LillomonTechniques.cost("ascua", 1), LillomonTechniques.cost("ascua", 0))
@@ -73,7 +73,7 @@ func test_a_technique_gains_a_rank_with_level() -> void:
 
 
 func test_every_creature_has_its_fighting_poses() -> void:
-	for id in LillomonDex.SPECIES:
+	for id in LillomonBestiary.SPECIES:
 		var path := "res://assets/creatures/poses/%s.png" % id
 		assert_true(ResourceLoader.exists(path), "%s has its poses" % id)
 		var strip: Texture2D = load(path)
@@ -82,8 +82,8 @@ func test_every_creature_has_its_fighting_poses() -> void:
 
 
 func test_every_creature_is_whole() -> void:
-	for id in LillomonDex.SPECIES:
-		var d: Dictionary = LillomonDex.SPECIES[id]
+	for id in LillomonBestiary.SPECIES:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
 		assert_true(LillomonElements.BEATS.has(d.element), id)
 		assert_between(d.catch, 0.05, 1.0, id)
 		assert_true(ResourceLoader.exists("res://assets/creatures/%s.png" % id), "%s has a picture" % id)
@@ -91,19 +91,19 @@ func test_every_creature_is_whole() -> void:
 			assert_true(LillomonTechniques.FAMILIES.has(t[0]), "%s knows %s" % [id, t[0]])
 		assert_gt(LillomonMonster.new(id, 1).techniques().size(), 0, "%s can fight at level 1" % id)
 		assert_lte(LillomonMonster.new(id, 50).techniques().size(), LillomonTechniques.KNOWN)
-		for next in LillomonDex.nexts(id):
-			assert_true(LillomonDex.SPECIES.has(next), id)
+		for next in LillomonBestiary.nexts(id):
+			assert_true(LillomonBestiary.SPECIES.has(next), id)
 		if d.evolves != "":
-			assert_true(LillomonDex.SPECIES.has(d.evolves), id)
+			assert_true(LillomonBestiary.SPECIES.has(d.evolves), id)
 			assert_gt(d.at, 1)
-	assert_eq(LillomonDex.STARTERS.size(), 3)
+	assert_eq(LillomonBestiary.STARTERS.size(), 3)
 
 
 func test_the_rival_takes_the_starter_that_beats_yours() -> void:
-	for id in LillomonDex.STARTERS:
-		var rival := LillomonDex.rival_of(id)
+	for id in LillomonBestiary.STARTERS:
+		var rival := LillomonBestiary.rival_of(id)
 		assert_ne(rival, id)
-		assert_eq(LillomonElements.multiplier(LillomonDex.species(rival).element, LillomonDex.species(id).element),
+		assert_eq(LillomonElements.multiplier(LillomonBestiary.species(rival).element, LillomonBestiary.species(id).element),
 			LillomonElements.STRONG, "%s against %s" % [rival, id])
 
 
@@ -149,11 +149,11 @@ func test_the_first_fight_can_be_won_and_lasts_a_few_turns() -> void:
 	var wins := 0
 	var turns := 0
 	var fights := 0
-	for starter in LillomonDex.STARTERS:
+	for starter in LillomonBestiary.STARTERS:
 		for s in range(1, 41):
 			var tempers := LillomonElements.TEMPERAMENTS.keys()
 			var mine := LillomonMonster.new(starter, 5)
-			var rival := LillomonMonster.new(LillomonDex.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)
+			var rival := LillomonMonster.new(LillomonBestiary.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)
 			mine.temperament = tempers[s % 3]
 			rival.temperament = tempers[(s / 3) % 3]
 			var battle := LillomonBattle.new(mine, rival, false, s)
@@ -192,7 +192,7 @@ func test_a_technique_can_miss_and_can_land_a_critical_hit() -> void:
 				missed += 1 if e.missed else 0
 				crits += 1 if e.crit else 0
 				assert_true(e.damage > 0 or e.missed)
-	assert_between(float(missed) / hits, 0.08, 0.25, "Pedrada lands 85 times in 100")
+	assert_between(float(missed) / hits, 0.08, 0.25, "Cantazo lands 85 times in 100")
 	assert_between(float(crits) / hits, 0.03, 0.15)
 
 
@@ -213,7 +213,7 @@ func test_a_technique_can_leave_a_state_that_wears_off() -> void:
 			turns += 1
 		assert_true(foe.state == "" or battle.over(), "the burn wears off")
 		return
-	fail_test("Ascua++ never burnt in 200 fights")
+	fail_test("Brasa++ never burnt in 200 fights")
 
 
 func test_a_stunned_creature_loses_its_turn() -> void:
@@ -314,7 +314,7 @@ func test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join() -> v
 	assert_eq(LillomonBattle.catch_chance(wild), plain, "its health no longer counts: it has been beaten")
 	assert_lte(LillomonBattle.catch_chance(LillomonMonster.new("liebarro", 3), LillomonItems.PALOMITAS, true), 0.95)
 	var words := {}
-	for id in LillomonDex.SPECIES:
+	for id in LillomonBestiary.SPECIES:
 		for treat in LillomonItems.TREATS:
 			words[LillomonBattle.catch_ease(LillomonMonster.new(id, 5), treat, false)] = true
 	assert_gt(words.size(), 1, "the word the player reads is not the same for every creature")
@@ -509,7 +509,7 @@ func test_every_species_has_a_bestiary_page_in_both_languages() -> void:
 	for language in ["es", "en"]:
 		var texts := LillomonTexts.new()
 		texts.language = language
-		for id in LillomonDex.SPECIES:
+		for id in LillomonBestiary.SPECIES:
 			assert_ne(texts.t("page_" + id), "page_" + id, "%s in %s" % [id, language])
 
 
@@ -684,19 +684,19 @@ func test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_t
 
 func test_one_line_caught_early_grows_before_the_first_stamp() -> void:
 	assert_true(LillomonMaps.MAPS.humedal.wild.has("ciguin"), "it is caught on the first route")
-	assert_eq(LillomonDex.grown("ciguin", 9), "ciguin")
-	assert_eq(LillomonDex.grown("ciguin", 10), "cigona")
+	assert_eq(LillomonBestiary.grown("ciguin", 9), "ciguin")
+	assert_eq(LillomonBestiary.grown("ciguin", 10), "cigona")
 	var mine := LillomonMonster.new("ciguin", 9)
 	mine.gain(mine.xp_to_next())
 	assert_eq(mine.species, "cigona", "one level on, it has grown")
 	var early := 0
-	for id: String in LillomonDex.SPECIES:
-		if LillomonDex.SPECIES[id].evolves != "" and LillomonDex.SPECIES[id].at <= LillomonMaps.LEADER_BASE:
+	for id: String in LillomonBestiary.SPECIES:
+		if LillomonBestiary.SPECIES[id].evolves != "" and LillomonBestiary.SPECIES[id].at <= LillomonMaps.LEADER_BASE:
 			early += 1
 	assert_eq(early, 1, "the rest grow after the first stamp")
 	var hilaria: Dictionary = LillomonMaps.npc("realsitio", "hilaria")
 	for member: Array in LillomonMaps.leader_team(hilaria.team, 0, LillomonBattle.DIFFICULTY.hard.get("leader", 0)):
-		assert_ne(LillomonDex.base_of(member[0]), "ciguin", "her team is not made stronger by it")
+		assert_ne(LillomonBestiary.base_of(member[0]), "ciguin", "her team is not made stronger by it")
 
 
 func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed() -> void:
@@ -733,8 +733,8 @@ func test_fights_last_about_four_turns_at_every_level() -> void:
 		var turns := 0
 		var fights := 0
 		for s in range(1, 41):
-			var a := LillomonMonster.new(LillomonDex.grown("ciguin", level), level)
-			var b := LillomonMonster.new(LillomonDex.grown("cangrillo", level), level)
+			var a := LillomonMonster.new(LillomonBestiary.grown("ciguin", level), level)
+			var b := LillomonMonster.new(LillomonBestiary.grown("cangrillo", level), level)
 			var battle := LillomonBattle.new(a, b, false, s)
 			while not battle.over() and turns < 4000:
 				battle.turn(LillomonBattle.best_choice(a, b))
@@ -744,17 +744,17 @@ func test_fights_last_about_four_turns_at_every_level() -> void:
 
 
 func test_a_line_is_known_by_its_first_form_and_grows_with_level() -> void:
-	assert_eq(LillomonDex.base_of("campanaria"), "ciguin")
-	assert_eq(LillomonDex.base_of("liebarro"), "liebarro")
-	var first: int = LillomonDex.species("chivasco").at
-	assert_eq(LillomonDex.grown("chivasco", first - 1), "chivasco")
-	assert_eq(LillomonDex.grown("chivasco", first), "cabrasa")
+	assert_eq(LillomonBestiary.base_of("campanaria"), "ciguin")
+	assert_eq(LillomonBestiary.base_of("liebarro"), "liebarro")
+	var first: int = LillomonBestiary.species("chivasco").at
+	assert_eq(LillomonBestiary.grown("chivasco", first - 1), "chivasco")
+	assert_eq(LillomonBestiary.grown("chivasco", first), "cabrasa")
 	var levels := {}
-	for id in LillomonDex.SPECIES:
-		if LillomonDex.SPECIES[id].at > 0:
-			levels[LillomonDex.SPECIES[id].at] = true
+	for id in LillomonBestiary.SPECIES:
+		if LillomonBestiary.SPECIES[id].at > 0:
+			levels[LillomonBestiary.SPECIES[id].at] = true
 	assert_gt(levels.size(), 4, "lines do not all grow at the same levels")
-	assert_eq(LillomonDex.grown("chivasco", 40), "hornazo")
+	assert_eq(LillomonBestiary.grown("chivasco", 40), "hornazo")
 
 
 func test_the_goal_follows_the_story() -> void:
@@ -807,10 +807,10 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 		m.temperament = temper
 		var grown := m.gain(m.xp_to_next())
 		assert_eq(grown.evolved_to, forms[temper], temper)
-		assert_eq(LillomonDex.base_of(forms[temper]), "parlotin")
+		assert_eq(LillomonBestiary.base_of(forms[temper]), "parlotin")
 		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN)
-	assert_eq(LillomonDex.nexts("parlotin").size(), 3)
-	assert_eq(LillomonDex.nexts("ciguin"), ["cigona"])
+	assert_eq(LillomonBestiary.nexts("parlotin").size(), 3)
+	assert_eq(LillomonBestiary.nexts("ciguin"), ["cigona"])
 
 
 func test_the_cover_keeps_its_characters_in_view_on_a_wide_screen() -> void:
@@ -826,7 +826,7 @@ func test_the_cover_keeps_its_characters_in_view_on_a_wide_screen() -> void:
 func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three() -> void:
 	var m := LillomonMonster.new("chisparron", 26)
 	assert_gt(m.learnt().size(), LillomonTechniques.KNOWN)
-	for id in LillomonDex.SPECIES:
+	for id in LillomonBestiary.SPECIES:
 		for level in [12, 20, 30, 40]:
 			var usual := LillomonMonster.new(id, level).techniques()
 			var who := LillomonMonster.new(id, level)
@@ -848,9 +848,9 @@ func test_a_creature_learns_more_than_it_uses_and_its_trainer_picks_three() -> v
 	m.gain(100000)
 	assert_eq(m.species, "relampardal")
 	assert_eq(m.techniques(), ["picotazo", "calambre", "descarga"], "and it survives growing")
-	for id in LillomonDex.SPECIES:
+	for id in LillomonBestiary.SPECIES:
 		assert_gt(LillomonMonster.new(id, 40).learnt().size(), LillomonTechniques.KNOWN, id)
-		for t in LillomonDex.SPECIES[id].techniques:
+		for t in LillomonBestiary.SPECIES[id].techniques:
 			assert_true(LillomonTechniques.FAMILIES.has(t[0]), "%s: %s" % [id, t[0]])
 
 
@@ -951,20 +951,20 @@ func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own()
 	var neutral := LillomonMonster.new("liebarro", 30)
 	assert_gt(float(LillomonBattle.damage(two, target, "pedrada")) / LillomonTechniques.power("pedrada", 2),
 		float(LillomonBattle.damage(two, neutral, "embestida")) / LillomonTechniques.power("embestida", 2), "its second element is its own too")
-	for id in LillomonDex.STARTERS:
-		assert_eq(LillomonDex.elements(id).size(), 1, "the three first ones keep one element: the ring holds")
+	for id in LillomonBestiary.STARTERS:
+		assert_eq(LillomonBestiary.elements(id).size(), 1, "the three first ones keep one element: the ring holds")
 	var twice := 0
-	for id in LillomonDex.SPECIES:
-		twice += 1 if LillomonDex.elements(id).size() == 2 else 0
-		for element in LillomonDex.elements(id):
+	for id in LillomonBestiary.SPECIES:
+		twice += 1 if LillomonBestiary.elements(id).size() == 2 else 0
+		for element in LillomonBestiary.elements(id):
 			assert_true(LillomonElements.BEATS.has(element), id)
-	assert_between(twice, 6, LillomonDex.SPECIES.size() / 2)
+	assert_between(twice, 6, LillomonBestiary.SPECIES.size() / 2)
 
 
 func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
-	for id in LillomonDex.SPECIES:
-		assert_true(LillomonDex.DONS.has(LillomonDex.SPECIES[id].get("don", "")), id)
-		assert_eq(LillomonDex.SPECIES[LillomonDex.base_of(id)].don, LillomonDex.SPECIES[id].don, "a line keeps its don")
+	for id in LillomonBestiary.SPECIES:
+		assert_true(LillomonBestiary.DONS.has(LillomonBestiary.SPECIES[id].get("don", "")), id)
+		assert_eq(LillomonBestiary.SPECIES[LillomonBestiary.base_of(id)].don, LillomonBestiary.SPECIES[id].don, "a line keeps its don")
 	var bellows := LillomonMonster.new("ciguin", 9)
 	bellows.aliento = 0
 	var plain := LillomonMonster.new("cardillo", 9)
@@ -1088,9 +1088,9 @@ func test_both_languages_have_the_same_texts() -> void:
 	for key in ["tech_first", "tech_recoil", "tech_sip", "tech_pounce", "tech_pierce", "tech_cleanse", "tech_breath", "tech_drain",
 			"drained", "foe_switch", "foe_item", "don_line", "pick_techniques", "pick_title", "pick_done",
 			"difficulty_easy", "difficulty_normal", "difficulty_hard"] \
-			+ LillomonDex.DONS.keys().map(func(d: String) -> String: return "don_" + d) \
-			+ LillomonDex.DONS.keys().map(func(d: String) -> String: return "don_about_" + d) \
-			+ LillomonDex.SPECIES.keys().map(func(id: String) -> String: return "page_" + id):
+			+ LillomonBestiary.DONS.keys().map(func(d: String) -> String: return "don_" + d) \
+			+ LillomonBestiary.DONS.keys().map(func(d: String) -> String: return "don_about_" + d) \
+			+ LillomonBestiary.SPECIES.keys().map(func(id: String) -> String: return "page_" + id):
 		assert_ne(es.t(key), key, "es: " + key)
 		assert_ne(en.t(key), key, "en: " + key)
 

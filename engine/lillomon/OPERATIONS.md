@@ -47,6 +47,11 @@ engine/lillomon/tools/drive.sh up up a wait 2 key DPAD_DOWN key ENTER shot /tmp/
 Right after the emulator boots another app can take the screen from a game started by hand; the
 smoke test checks the game is in front.
 
+**Nothing borrowed.** Before it ships, every new creature (name, look and idea), technique name
+and battle line, in Spanish and in English, is checked against the big creature franchises'
+lists; a match or a near-match is renamed or redrawn. Technique ids in `game/techniques.gd` are
+internal and stay when a name changes, so saved games keep working.
+
 ## Balance
 
 ```bash
@@ -130,7 +135,7 @@ The maps follow Coslada's street map (OpenStreetMap), west to east; keep the ord
 | `humedal` | Parque del Humedal | the south-west | `puerto` (north-west) |
 | `puerto` | Barrio del Puerto | north-west of the Humedal, west of the station | `casco` (east) |
 | `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
-| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, La Rambla's pond and shopping centre; north of it the sports centre | the centre and north-east | `estacion` (north) |
+| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the pond and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
 | `estacion` | Barrio de la Estación | the far north-east | `canada` |
 | `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
 | `realsitio` | Plaza de España (the town hall where the Royal Cloth Factory stood, olive trees, the round steps) to the west; Plaza de Fernando VI with the statue among cedars to the east, a pedestrian street between them; then the Paseo de los Chopos and the Jarama | the east | |

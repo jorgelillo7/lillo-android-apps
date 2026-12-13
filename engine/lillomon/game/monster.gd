@@ -36,7 +36,7 @@ func _init(of_species := "ciguin", at_level := 1) -> void:
 
 
 func data() -> Dictionary:
-	return LillomonDex.species(species)
+	return LillomonBestiary.species(species)
 
 
 func name() -> String:
@@ -204,7 +204,7 @@ func gain(amount: int) -> Dictionary:
 		hp += max_hp() - before
 		out.levels += 1
 		var d := data()
-		var next := LillomonDex.next_of(species, temperament)
+		var next := LillomonBestiary.next_of(species, temperament)
 		if next != "" and level >= d.at:
 			var share := float(hp) / max_hp()
 			species = next

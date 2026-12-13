@@ -56,7 +56,7 @@ func _init() -> void:
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
 	var difficulties: Array = args.filter(func(a: String) -> bool: return not POLICIES.has(a))
 	for difficulty: String in (difficulties if not difficulties.is_empty() else ["easy", "normal", "hard"]):
-		for starter: String in LillomonDex.STARTERS:
+		for starter: String in LillomonBestiary.STARTERS:
 			for bot: String in (policies if not policies.is_empty() else POLICIES):
 				policy = bot
 				turns = 0
@@ -111,7 +111,7 @@ func _duels() -> void:
 					rng.seed = hash([id, run])
 					var save := LillomonSave.new()
 					save.difficulty = difficulty
-					var starter: String = LillomonDex.STARTERS[run % LillomonDex.STARTERS.size()]
+					var starter: String = LillomonBestiary.STARTERS[run % LillomonBestiary.STARTERS.size()]
 					save.party = _meets(starter, met)
 					save.give({LillomonItems.BOCATA: 1})
 					if _fight(save, _team(id, save, id == "hilaria"), false, id == "hilaria"):
@@ -126,7 +126,7 @@ func _meets(starter: String, id: String) -> Array:
 	var team: Array = [LillomonMonster.new(starter, with[0])]
 	var behind: int = int(with[0]) - (int(with[2]) if with.size() > 2 else 1)
 	for other: String in with[1]:
-		team.append(LillomonMonster.new(LillomonDex.grown(other, behind), behind))
+		team.append(LillomonMonster.new(LillomonBestiary.grown(other, behind), behind))
 	return team
 
 
@@ -136,7 +136,7 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	save.party = [LillomonMonster.new(starter, 5)]
 	var state := {"wild": 0, "lost": 0, "to": {}, "met": {}, "earned": Game.POCKET_MONEY, "vet": 0, "shop": 0}
 	var gates := {}
-	var first := [_foe(LillomonDex.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)]
+	var first := [_foe(LillomonBestiary.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)]
 	if _fight(save, first, false, false):
 		save.money += Game.prize_of(first)
 		state.earned += Game.prize_of(first)
@@ -351,7 +351,7 @@ func _audit(only: Array) -> void:
 		print("== audit duels, %s: by starter, naive then thinker: fights won of 100 (mean turns)" % difficulty)
 		for id: String in order.filter(func(i: String) -> bool: return not only.any(func(a: String) -> bool: return order.has(a)) or only.has(i)):
 			var line := "   %-16s" % id
-			for starter: String in LillomonDex.STARTERS:
+			for starter: String in LillomonBestiary.STARTERS:
 				line += "  %s" % starter
 				for bot: String in ["naive", "thinker"]:
 					policy = bot
@@ -392,7 +392,7 @@ func _audit(only: Array) -> void:
 	print("== gross coins a game can earn")
 	var total: int = Game.POCKET_MONEY
 	print("   pocket money %d" % Game.POCKET_MONEY)
-	for fight: Array in [["the rival, first", [[LillomonDex.STARTERS[0], 5 - LillomonBattle.RIVAL_HANDICAP]]], ["the rival, second (at most)", Game.rival_second(LillomonDex.STARTERS[0], 99)]]:
+	for fight: Array in [["the rival, first", [[LillomonBestiary.STARTERS[0], 5 - LillomonBattle.RIVAL_HANDICAP]]], ["the rival, second (at most)", Game.rival_second(LillomonBestiary.STARTERS[0], 99)]]:
 		var pays: int = Game.PRIZE_PER_LEVEL * int(fight[1][-1][1])
 		total += pays
 		print("   %-27s pays %3d  running %3d" % [fight[0], pays, total])

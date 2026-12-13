@@ -37,33 +37,33 @@ const REST_BOOST := 1.5
 ##        drain [per rank] (aliento the target loses), pounce (times the damage on a target with a
 ##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
 const FAMILIES := {
-	"embestida": {"es": "Embestida", "en": "Charge", "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
-	"picotazo": {"es": "Picotazo", "en": "Peck", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"embestida": {"es": "Arreón", "en": "Barge", "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
+	"picotazo": {"es": "Picotón", "en": "Beak Rap", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
 	"pinza": {"es": "Pinza", "en": "Pinch", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
-	"mordisco": {"es": "Mordisco", "en": "Bite", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"mordisco": {"es": "Dentellada", "en": "Chomp", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
 	"guardia": {"es": "Guardia", "en": "Guard", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
 	"brio": {"es": "Brío", "en": "Vim", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "attack", "by": 2, "on": "self", "chance": [100, 100, 100]},
-	"amago": {"es": "Amago", "en": "Feint", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+	"amago": {"es": "Farol", "en": "Bluff", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "attack", "by": -2, "on": "foe", "chance": [100, 100, 100]},
 	"zancadilla": {"es": "Zancadilla", "en": "Trip", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100], "drain": [3, 3, 3]},
-	"ascua": {"es": "Ascua", "en": "Ember", "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"ascua": {"es": "Brasa", "en": "Cinder", "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "quemado", "chance": [10, 25, 40]},
-	"chorro": {"es": "Chorro", "en": "Spout", "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"chorro": {"es": "Manguerazo", "en": "Hosing", "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "empapado", "chance": [10, 25, 40]},
 	"pincho": {"es": "Pincho", "en": "Prickle", "element": "planta", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "enredado", "chance": [10, 25, 40]},
-	"rafaga": {"es": "Ráfaga", "en": "Gust", "element": "viento", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"rafaga": {"es": "Ventolera", "en": "Squall", "element": "viento", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"stat": "defence", "by": -1, "on": "foe", "chance": [15, 30, 50]},
-	"pedrada": {"es": "Pedrada", "en": "Rock Throw", "element": "roca", "power": [60, 90, 125], "cost": [4, 7, 11], "accuracy": 85},
+	"pedrada": {"es": "Cantazo", "en": "Cobble Toss", "element": "roca", "power": [60, 90, 125], "cost": [4, 7, 11], "accuracy": 85},
 	"calambre": {"es": "Calambre", "en": "Jolt", "element": "rayo", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"state": "aturdido", "chance": [15, 25, 40]},
 	"chatarrazo": {"es": "Chatarrazo", "en": "Scrap Bash", "element": "metal", "power": [55, 85, 120], "cost": [4, 7, 11], "accuracy": 90},
-	"lodazo": {"es": "Lodazo", "en": "Mud Slap", "element": "tierra", "power": [45, 70, 95], "cost": [3, 6, 10],
+	"lodazo": {"es": "Lodazo", "en": "Bog Splat", "element": "tierra", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"stat": "speed", "by": -1, "on": "foe", "chance": [30, 45, 60]},
-	"destello": {"es": "Destello", "en": "Glint", "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
+	"destello": {"es": "Relumbrón", "en": "Glint", "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [20, 30, 45]},
 	"susto": {"es": "Susto", "en": "Fright", "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
 	"fogonazo": {"es": "Fogonazo", "en": "Flare-up", "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
@@ -72,7 +72,7 @@ const FAMILIES := {
 	"soplido": {"es": "Soplido", "en": "Puff", "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
 	"parapeto": {"es": "Parapeto", "en": "Bulwark", "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
-	"descarga": {"es": "Descarga", "en": "Discharge", "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
+	"descarga": {"es": "Calambrazo", "en": "Livewire", "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
 	"limadura": {"es": "Limadura", "en": "Filing", "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": -1, "on": "foe", "chance": [50, 70, 90]},
 	"polvareda": {"es": "Polvareda", "en": "Dust Cloud", "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},
@@ -129,6 +129,6 @@ static func chance(id: String, at_rank: int) -> int:
 	return c[at_rank] if not c.is_empty() else 0
 
 
-## "Ascua", "Ascua+" or "Ascua++".
+## "Brasa", "Brasa+" or "Brasa++".
 static func label(id: String, at_rank: int, language: String) -> String:
 	return str(FAMILIES[id][language]) + "+".repeat(at_rank if hits(id) else 0)

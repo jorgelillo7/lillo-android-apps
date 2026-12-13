@@ -211,7 +211,7 @@ const MAPS := {
 			{"id": "patinadora", "at": [9, 15], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
 		],
 		"finds": [{"id": "find_valleaguado", "at": [29, 16], "item": "pipas"}],
-		"signs": [{"at": [17, 15], "text": "sign_rambla"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"2,1": "casa_4", "12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
+		"signs": [{"at": [17, 15], "text": "sign_centro"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"2,1": "casa_4", "12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"estacion": {
@@ -496,7 +496,7 @@ static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	var out := []
 	for member in team:
 		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
-		out.append([LillomonDex.grown(LillomonDex.base_of(member[0]), level), level])
+		out.append([LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level), level])
 	return out
 
 

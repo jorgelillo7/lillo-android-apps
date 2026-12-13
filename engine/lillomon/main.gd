@@ -186,7 +186,7 @@ func _beat_for_the_picture(beaten: LillomonMonster) -> void:
 func _evolve_for_the_picture() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var mine: LillomonMonster = battle_view.battle.mine
-	mine.species = LillomonDex.SPECIES[mine.species].evolves
+	mine.species = LillomonBestiary.SPECIES[mine.species].evolves
 	battle_view._evolve()
 
 
@@ -230,7 +230,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 		save.flags["rival"] = true
 		_enter_world()
 		if screen == "battle":
-			var rival := LillomonMonster.new(LillomonDex.rival_of(save.lead().species), 4)
+			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()])
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
@@ -308,7 +308,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "board":
 			_interacted("sign", "sign_incidents")
 		elif screen == "rematch":
-			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonDex.SPECIES[RIVAL_SECOND].name], false, "rival")
+			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonBestiary.SPECIES[RIVAL_SECOND].name], false, "rival")
 		elif screen == "bestiary" or screen == "entry":
 			save.note_owned()
 			for id in ["nocturcio", "ciguin", "cangrillo"]:
@@ -770,7 +770,7 @@ func _first_lillomon() -> void:
 	await world.walk_person("rival", RIVAL_PATH.slice(1))
 	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
 	await _say("rival", "rival", "rival_arrives")
-	var foe := _wild(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
+	var foe := _wild(LillomonBestiary.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
 	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival")
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
 	if won:
@@ -823,18 +823,18 @@ func _rival_team() -> Array:
 ## RIVAL_SECOND_MOST, so a player who has trained one creature far ahead can still pass him.
 static func rival_second(starter: String, best: int) -> Array:
 	var level := clampi(best - 1, 3, RIVAL_SECOND_MOST)
-	return [[RIVAL_SECOND, maxi(2, level - 1)], [LillomonDex.grown(LillomonDex.rival_of(starter), level), level]]
+	return [[RIVAL_SECOND, maxi(2, level - 1)], [LillomonBestiary.grown(LillomonBestiary.rival_of(starter), level), level]]
 
 
 ## The first form of the lillomon the player chose at the farm.
 func _starter() -> String:
-	if save.flags.has("starter") and LillomonDex.SPECIES.has(str(save.flags["starter"])):
+	if save.flags.has("starter") and LillomonBestiary.SPECIES.has(str(save.flags["starter"])):
 		return str(save.flags["starter"])
-	for firsts: Array in [LillomonDex.FORMER_STARTERS, LillomonDex.STARTERS]:
+	for firsts: Array in [LillomonBestiary.FORMER_STARTERS, LillomonBestiary.STARTERS]:
 		for m in save.party + save.box:
-			if firsts.has(LillomonDex.base_of(m.species)):
-				return LillomonDex.base_of(m.species)
-	return LillomonDex.STARTERS[0]
+			if firsts.has(LillomonBestiary.base_of(m.species)):
+				return LillomonBestiary.base_of(m.species)
+	return LillomonBestiary.STARTERS[0]
 
 
 ## Plays a fight against `against`, one creature or a team, brought by the person whose figure is

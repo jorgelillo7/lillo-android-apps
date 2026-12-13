@@ -3,7 +3,7 @@
 The lillomon: their figures, growth, the techniques they learn and use, their dons, and the
 bestiary and box that keep them.
 
-- **Source:** `engine/lillomon/game/dex.gd`, `engine/lillomon/game/monster.gd`,
+- **Source:** `engine/lillomon/game/bestiary.gd`, `engine/lillomon/game/monster.gd`,
   `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/save.gd`, `engine/lillomon/game/texts.gd`
 - **Verified by:** `engine/lillomon/tests/test_rules.gd`
 

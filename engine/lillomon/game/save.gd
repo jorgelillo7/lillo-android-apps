@@ -211,13 +211,13 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 	s.hero = str(d.get("hero", "chica"))
 	for list in ["party", "box"]:
 		for m in d.get(list, []):
-			if m is Dictionary and LillomonDex.SPECIES.has(str(m.get("species", ""))):
+			if m is Dictionary and LillomonBestiary.SPECIES.has(str(m.get("species", ""))):
 				(s.party if list == "party" and s.party.size() < PARTY_MAX else s.box).append(LillomonMonster.from_dict(m))
 	for list in ["seen", "caught"]:
 		var known: Variant = d.get(list, [])
 		if known is Array:
 			for id in known:
-				if LillomonDex.SPECIES.has(str(id)):
+				if LillomonBestiary.SPECIES.has(str(id)):
 					s.get(list)[str(id)] = true
 	for id in s.caught:
 		s.seen[id] = true

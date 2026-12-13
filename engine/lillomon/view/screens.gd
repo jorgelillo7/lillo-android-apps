@@ -321,8 +321,8 @@ func show_starters() -> void:
 	var upright := view.y > view.x
 	if upright:
 		column.custom_minimum_size.x = 652
-	for id in LillomonDex.STARTERS:
-		var d := LillomonDex.species(id)
+	for id in LillomonBestiary.STARTERS:
+		var d := LillomonBestiary.species(id)
 		var card := Button.new()
 		card.custom_minimum_size = Vector2(208, 300) if upright else Vector2(178, 240)
 		card.add_theme_stylebox_override("normal", LillomonWidgets.paper(8))
@@ -910,7 +910,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(grid)
 	var number := 0
-	for id in LillomonDex.SPECIES:
+	for id in LillomonBestiary.SPECIES:
 		number += 1
 		var known: bool = save.seen.has(id)
 		var card := Button.new()
@@ -920,7 +920,7 @@ func show_bestiary(save: LillomonSave) -> void:
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var style := LillomonWidgets.paper(8)
 			if save.caught.has(id):
-				style.border_color = LillomonPalette.ELEMENT[LillomonDex.SPECIES[id].element]
+				style.border_color = LillomonPalette.ELEMENT[LillomonBestiary.SPECIES[id].element]
 			card.add_theme_stylebox_override(state, style)
 		var inside := VBoxContainer.new()
 		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -941,7 +941,7 @@ func show_bestiary(save: LillomonSave) -> void:
 			blank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			blank.custom_minimum_size = Vector2(0, 88)
 			inside.add_child(blank)
-		var name := LillomonWidgets.text(LillomonDex.SPECIES[id].name if known else texts.t("unknown"), 20, LillomonPalette.INK, true)
+		var name := LillomonWidgets.text(LillomonBestiary.SPECIES[id].name if known else texts.t("unknown"), 20, LillomonPalette.INK, true)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		inside.add_child(name)
 		card.pressed.connect(func() -> void: show_entry(save, id, number))
@@ -958,7 +958,7 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var wide := view.x > view.y
 	column.custom_minimum_size.x = 900.0 if wide else 560.0
-	var d: Dictionary = LillomonDex.SPECIES[id]
+	var d: Dictionary = LillomonBestiary.SPECIES[id]
 	var owned: bool = save.caught.has(id)
 	var page: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
 	page.add_theme_constant_override("separation", 14)
@@ -978,7 +978,7 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	var name := LillomonWidgets.text("%03d  %s" % [number, d.name], 34, LillomonPalette.INK, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name)
-	for element: String in LillomonDex.elements(id):
+	for element: String in LillomonBestiary.elements(id):
 		top.add_child(LillomonWidgets.element_chip(element, texts))
 	var about := LillomonWidgets.text(texts.t("page_" + id) if owned else texts.t("only_seen"), 24)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -995,6 +995,6 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 		if d.has("branches"):
 			words.add_child(LillomonWidgets.text(texts.t("becomes_by") % d.at, 22, LillomonPalette.MUTED))
 		elif d.evolves != "":
-			var next: String = LillomonDex.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
+			var next: String = LillomonBestiary.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
 			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))
