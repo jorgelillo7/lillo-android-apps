@@ -90,6 +90,7 @@ func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
 			assert_true(LillomonItems.ORDER.has(find.item), "%s holds something the bag knows" % find.id)
 			assert_true(LillomonMaps.walkable(map, at), "%s lies on open ground" % find.id)
 			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s is not under a tree's top" % find.id)
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.RIGHT), "T", "%s is not under the lean of the trees to its right" % find.id)
 			assert_true(LillomonMaps.exit_at(map, at).is_empty() and LillomonMaps.sign_at(map, at) == "")
 			var beside := 0
 			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
