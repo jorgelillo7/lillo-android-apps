@@ -34,21 +34,27 @@ button, its chip and a creature's chips all wear it.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
   reference of the rest (`tools/art/creatures.py`). In a fight the player's own is seen from behind
   (`tools/art/backs.py`; every creature has its back).
-- **People**: 16x32 walking figures drawn in code, six builds from child to elder; who speaks often
-  or fights has a portrait in the anime line of the heroes', and who fights a whole figure in
-  pixels behind their creature. A portrait is 55 pixels a side, shown at four or six of the screen's
-  each: a box that shows one is a multiple of 55 wide.
+- **People**: walking figures a tile wide, drawn at the world's grain by `tools/art/people.py` from
+  the cast in `tools/generate_actors.py`. Bodies are what tell people apart, so the build sets the
+  proportions and nobody is a doll with a huge head: a child is about two heads tall (the hero is
+  a child, 46 pixels), an adult two and a half to three (52 to 60 pixels), an elder as tall as a
+  teenager and stooped. Each sheet is a stand and two steps for each way faced, with a soft
+  shadow under the feet; the hero is the style reference of the rest. Who speaks often or fights
+  has a portrait in the anime line of the heroes', and who fights a whole figure in pixels behind
+  their creature. A portrait is 55 pixels a side, shown at four or six of the screen's each: a box
+  that shows one is a multiple of 55 wide.
 - **Places under a roof**: a floor and a wall are two terrains; the wall is dark from above and
   shows a face eight pixels tall wherever the tile below it is not wall (`walled` in
   `tools/generate_tiles.py`), and the floor is shaded under it. The cathedral of scrap and a
   room at home are built from the same two pieces in other colours.
-- **The world in one grain**: the ground, the trees, the furniture (`tools/generate_tiles.py`) and
-  the buildings (`tools/generate_buildings.py`) are all drawn by code on the 16-pixel grid: shapes
-  of two pixels and up, three tones a material, light from the top left, a dark navy outline and
-  never black. The grass is pale with a sparse dither; tall grass is darker and tufted; paths are
-  warm sand with round edges; water has a dark shoreline. A house is four to six tiles wide and
-  half roof; no building is taller than five tiles. A picture drawn finer than the tiles does not
-  go on the map.
+- **The world in one grain**: a tile is 32 pixels. The ground, the trees and the furniture come
+  from `tools/generate_tiles.py`, which takes the tile's size as a parameter: three tones a
+  material, light from the top left, a dark navy outline one pixel wide and never black. The
+  grass is pale with a sparse dither; tall grass is darker and tufted; paths are warm sand with
+  round edges and wind ripples; water has a dark shoreline. The buildings are drawn by
+  `tools/art/buildings.py` over a block-in that fixes their tiles and doors, and read back one
+  colour a pixel. A house is four to six tiles wide and half roof. A picture drawn finer or
+  coarser than the tiles does not go on the map.
 - **A room** is a floor (`tarima`), a wall seen from above round it (`pared`) and a back wall face
   on (`frente`), with the furniture standing against it.
 - **Screens** are built for both ways round: one column upright, two side by side when wide.

@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-"""Draws the people of the world into assets/actors/<id>.png, pixel by pixel, in code.
+"""The cast of the world: who each person is, and a first drawing of each, pixel by pixel, in code.
 
-  .venv/bin/python engine/lillomon/tools/generate_actors.py [--sheet out.png]
+  .venv/bin/python engine/lillomon/tools/generate_actors.py --sheet out.png
 
-Each sheet is four 16x32 frames across and four rows down: facing down, right, up, left; the feet
-stand on row 24 and the shadow lies under them, as in the CC0 pack's figure the tiles come with.
 A person is a build (child, teen, adult, tall, heavy, elder), a hairstyle, an outfit and extras;
-CAST lists them all. `--sheet` also writes every person side by side, to look at them together.
+CAST lists them all. tools/art/people.py draws the walking sheets the game loads from these
+entries. `--sheet` writes the code drawings side by side: four 16x32 frames across and four rows
+down, facing down, right, up, left.
 """
 import sys
 from pathlib import Path
 from PIL import Image
-
-from generate_tiles import grown
 
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 16, 32
@@ -666,8 +664,6 @@ CAST = {
 def main(args):
     out = ROOT / "assets" / "actors"
     sheets = {name: sheet_of(spec) for name, spec in CAST.items()}
-    for name, sheet in sheets.items():
-        grown(sheet).save(out / f"{name}.png")
     if "--sheet" in args:
         # Everyone facing the four ways, standing and in a step, on grass green, four times the size.
         names = list(sheets)
