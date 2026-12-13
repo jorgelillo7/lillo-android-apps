@@ -988,6 +988,23 @@ func test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_th
 	game.screens.close()
 
 
+func test_a_game_that_beat_the_champion_before_records_were_kept_gets_one_from_its_next_win() -> void:
+	game.save.party = _strong()
+	game.save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	game.save.played = 7200.0
+	var team: Array = game.save.lineup()
+	assert_false(game._note_champion_beaten(team), "not his first defeat")
+	assert_eq(game.save.champion_record, {"seconds": 7200, "team": team}, "but the first one with a record")
+	game.save.played = 9000.0
+	game._note_champion_beaten([["ciguin", 50]])
+	assert_eq(game.save.champion_record, {"seconds": 7200, "team": team}, "which no later win replaces")
+	var fresh := LillomonSave.new()
+	game.save = fresh
+	fresh.party = _strong()
+	assert_true(game._note_champion_beaten(fresh.lineup()), "a first win says so")
+	assert_false(fresh.champion_record.is_empty())
+
+
 func test_the_hero_wears_the_champion_s_scarf_once_luisin_is_beaten() -> void:
 	for who: String in ["chica", "chico"]:
 		assert_eq(LillomonWorld.hero_sheet(who, false), who)

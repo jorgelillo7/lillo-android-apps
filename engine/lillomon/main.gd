@@ -782,10 +782,7 @@ func _champion(who: Dictionary) -> void:
 		LillomonSound.play("heal")
 		await _tell(texts.t("healed"))
 		return
-	var first: bool = not save.beat_champion()
-	save.flags[LillomonSave.CHAMPION_BEATEN] = true
-	if first:
-		save.note_champion_win(lineup)
+	var first := _note_champion_beaten(lineup)
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
@@ -1096,6 +1093,16 @@ func _stepped(at: Vector2i) -> void:
 func _keep() -> void:
 	save.at = world.player_at if in_world and save.map == world.map else save.at
 	save.store()
+
+
+## Notes a win over the champion by the team `lineup`. True the first time he is beaten. The record
+## of the team and the time played is written by the first win that finds none, so a game that beat
+## him before records were kept gets one from its next win.
+func _note_champion_beaten(lineup: Array) -> bool:
+	var first := not save.beat_champion()
+	save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	save.note_champion_win(lineup)
+	return first
 
 
 func _process(delta: float) -> void:
