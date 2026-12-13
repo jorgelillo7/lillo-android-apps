@@ -185,6 +185,23 @@ def unfringed(frame):
     return frame
 
 
+def softened(im):
+    """`im` with its loudest oranges and reds brought toward the terracotta of the world's soft palette."""
+    import colorsys
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if (h < 0.09 or h > 0.97) and sat > 0.55:
+                sat = 0.55 + (sat - 0.55) * 0.35
+                v = min(1.0, v * 1.04)
+                px[x, y] = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(h, sat, v)) + (a,)
+    return im
+
+
 def cut(name):
     """Reads source/buildings/<name>.png into assets/buildings/<name>.png; returns what to report."""
     raw = Image.open(SOURCE / f"{name}.png").convert("RGB")
@@ -195,7 +212,7 @@ def cut(name):
     want = wide * FINER
     # The building is as wide as its tiles: a little too wide loses the same from both sides.
     left = box[0] + (box[2] - box[0] - want) // 2
-    picture = picture.crop((left, box[1], left + want, box[3]))
+    picture = softened(picture.crop((left, box[1], left + want, box[3])))
     picture.save(OUT / f"{name}.png")
     return f"{name}: {picture.size}, drawn {box[2] - box[0]} wide for {want}, block-in {tall * FINER} tall, purity {p:.2f}"
 
