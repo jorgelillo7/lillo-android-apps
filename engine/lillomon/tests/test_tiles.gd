@@ -136,3 +136,11 @@ func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 				var rises: int = load(b.picture).get_height() - b.size.y * LillomonTiles.SIZE
 				var hidden := Rect2i(b.at.x, b.at.y - ceili(float(rises - LillomonTiles.HALF) / LillomonTiles.SIZE), b.size.x, b.size.y)
 				assert_false(at.y < b.at.y and hidden.has_point(at), "%s: %s is behind %s" % [map, n.id, b.picture])
+
+
+func test_past_a_town_s_edge_come_a_street_and_blocks_and_past_the_country_s_the_woods() -> void:
+	var size := LillomonMaps.size("casco")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-LillomonTown.RING[0], -3)), "road", "the ring road")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(size.x + LillomonTown.BLOCKS_FROM, size.y + 9)), "pavement", "the blocks stand on pavement")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 6)), "road", "the street to the Puerto carries on through them")
+	assert_eq(LillomonTiles.ground("granja", Vector2i(-5, -5)), "grass")

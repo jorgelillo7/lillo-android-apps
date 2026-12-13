@@ -31,7 +31,10 @@ static func ground(map: String, at: Vector2i) -> String:
 	var size := LillomonMaps.size(map)
 	var inside := at.clamp(Vector2i.ZERO, size - Vector2i.ONE)
 	if inside != at:
-		if inside.x != at.x and inside.y != at.y:
+		var corner := inside.x != at.x and inside.y != at.y
+		if LillomonTown.is_town(map):
+			return LillomonTown.ground(map, at, "" if corner else ground(map, inside))
+		if corner:
 			return "grass"
 		return GROUND.get(LillomonMaps.tile(map, inside), "grass")
 	var tile := LillomonMaps.tile(map, at)

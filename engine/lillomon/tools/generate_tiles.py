@@ -55,7 +55,33 @@ def slabs(light, mid, dark, seed):
 
 
 def asphalt(seed):
-    return solid((84, 88, 108, 255), [(70, 74, 94, 255), (100, 104, 124, 255), (70, 74, 94, 255)], seed, 9)
+    return solid((84, 88, 108, 255), [(76, 80, 100, 255), (94, 98, 118, 255), (76, 80, 100, 255)], seed, 7)
+
+
+PAVING = [(206, 204, 200, 255), (196, 194, 192, 255), (214, 212, 206, 255)]
+
+
+def paving(seed):
+    """Town pavement: big pale slabs laid in courses, their joints fine and their tones a little apart."""
+    im = Image.new("RGBA", (S, S), PAVING[0])
+    d = ImageDraw.Draw(im)
+    joint, lit = (166, 164, 168, 255), (226, 224, 218, 255)
+    for row, y in enumerate((0, 8)):
+        shift = 0 if row == 0 else 8
+        for x in (shift - 16, shift, shift + 16):
+            tone = PAVING[(seed + row + (x // 8)) % 3] if (seed + row) % 2 else PAVING[0]
+            d.rectangle((x, y, x + 15, y + 7), fill=tone)
+            d.line((x, y, x, y + 7), fill=joint)
+            d.line((x + 1, y, x + 15, y), fill=lit)
+        d.line((0, y + 7, 15, y + 7), fill=joint)
+    r = random.Random(seed)
+    if seed == 2:
+        # A crack across one slab.
+        x, y = 4, 1
+        for step in range(5):
+            im.putpixel((x, y), joint)
+            x, y = x + r.choice((0, 1)), y + 1
+    return im
 
 
 def platform(seed):
@@ -119,7 +145,7 @@ def fills(name):
     if name == "water":
         return [pack(3, 3), pack(4, 3), pack(5, 4), pack(4, 4)]
     if name == "pavement":
-        return [slabs((214, 214, 222, 255), (192, 194, 204, 255), (150, 152, 170, 255), s) for s in range(4)]
+        return [paving(s) for s in range(4)]
     if name == "road":
         return [asphalt(s) for s in range(4)]
     if name == "plaza":
@@ -138,15 +164,19 @@ EDGES = {
     "tall": (0, 3, [(30, 120, 48, 255)]),
     "soil": (1, 2, [GRASS_RIM, (92, 66, 50, 255)]),
     "dirt": (1, 3, [GRASS_RIM, (110, 80, 60, 255)]),
-    "water": (1, 4, [(248, 248, 248, 255), (120, 190, 232, 255)]),
-    "pavement": (0, 0, [(120, 122, 142, 255)]),
-    "road": (0, 0, [(58, 60, 78, 255)]),
+    "water": (0, 5, [(168, 140, 92, 255), (214, 190, 132, 255), (232, 244, 250, 255), (120, 190, 232, 255)]),
+    "pavement": (0, 0, [(132, 132, 148, 255), (236, 234, 228, 255)]),
+    "road": (0, 0, [(62, 64, 82, 255), (72, 76, 96, 255)]),
     "plaza": (0, 0, [(120, 74, 44, 255)]),
     "platform": (0, 0, []),
     "track": (0, 0, []),
     "colour": (0, 0, []),
     "boards": (0, 0, [(67, 46, 39, 255)]),
 }
+
+
+## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
+WOBBLE = [0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0]
 
 
 def depth(kind, x, y, inset, radius):
@@ -171,6 +201,11 @@ def edged(name, kind):
         for x in range(S):
             qx, qy = (x if x < 8 else 15 - x), (y if y < 8 else 15 - y)
             d = math.floor(depth(kind, qx, qy, inset, radius))
+            if name == "water":
+                if kind == "rows":
+                    d -= WOBBLE[x]
+                elif kind == "columns":
+                    d -= WOBBLE[y]
             if d < 0:
                 continue
             out.putpixel((x, y), rim[d] if d < len(rim) else fill.getpixel((x, y)))
