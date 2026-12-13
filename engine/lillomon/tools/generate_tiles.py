@@ -2100,6 +2100,9 @@ def fine_flowers():
 ## Things drawn at 32 pixels a tile themselves; the rest are grown from their unit drawing.
 FINE_THINGS = {"tree": fine_tree, "bush": fine_bush, "flowers": fine_flowers, "lamp": fine_lamp, "bench": fine_bench,
     "mailbox": fine_mailbox, "fountain": fine_fountain}
+## Things tools/art/buildings.py draws over the unit drawing: this script leaves their pictures alone.
+DRAWN_OVER = ("statue", "mujer", "playground", "cedar", "olive", "poplar", "hay", "sign", "rock", "reeds", "estante", "libreria", "sofa", "mesa",
+    "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar")
 ## Pictures the menus and the fight show at their own scale: they keep the unit.
 UNIT_THINGS = ("pipas", "palomitas", "bocata", "tortilla", "cantimplora")
 
@@ -2119,6 +2122,8 @@ def main():
         **icons,
     }
     for name, im in objects.items():
+        if name in DRAWN_OVER:
+            continue
         if name in FINE_THINGS and SIZE == 32:
             im = FINE_THINGS[name]()
         elif name not in UNIT_THINGS and name not in icons:
