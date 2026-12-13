@@ -126,6 +126,38 @@ both languages.
   `test_a_dazzled_creature_hits_plain_and_never_critical`,
   `test_a_marked_creature_takes_one_critical_hit`, `test_every_state_has_its_words_and_its_chip`
 
+### Requirement: Support techniques that leave a sure mark
+
+Seven techniques SHALL be support ones: a soft hit that always leaves its state on a creature
+that has none. Six go by rank (power 25, 35 and 50, breath 2, 3 and 5): Rociada / Soaking (water,
+soaked), Chamusquina / Singe (fire, burnt), Enredo / Tangle (plant, tangled), Secarral / Dry
+Waste (earth, winded), Contraluz / Backlight (light, dazzled) and El Coco / Bogeyman (darkness,
+spooked). Fichar / Single Out (no element, power 20, breath 3) goes first and leaves its target
+marked. A support technique is never one of a creature's two main hits, neither left to itself
+nor trained, and never counts as its hardest hit; a creature that knows three others uses it
+only when the player picks it on its page, so no foe carries one unless its team says so. Each
+starter's line learns one at level 6 (Cangrillo's Rociada, Chispín's and Lagarroca's Fichar) and
+the other lines of those elements theirs at 14.
+
+#### Scenario: a mark that never fails
+- **WHEN** any support technique hits a creature with no state, at any strength **THEN** the creature has that state
+- **WHEN** the four new states are looked for **THEN** a technique gives each
+- **WHEN** a slower creature uses Fichar **THEN** it acts first and the foe is marked
+- *Verifies:* `test_a_sure_mark_always_leaves_its_state`,
+  `test_single_out_goes_first_and_spends_its_mark_on_the_next_hit`
+
+#### Scenario: it is a choice
+- **WHEN** any creature at any level is left to itself or trained **THEN** it keeps two main hits when it knows two, and no support technique while it knows three others
+- **WHEN** a starter reaches level 6 **THEN** it learns one support technique, keeps the three it used, and can be given the new one
+- *Verifies:* `test_a_support_technique_never_takes_a_main_hit_s_place`,
+  `test_each_starter_learns_a_support_technique_at_level_six`
+
+#### Scenario: a foe marks once
+- **WHEN** a foe that plays with its head faces a creature with no state that it cannot finish **THEN** it may open with its support technique
+- **WHEN** that creature has a state, or has been marked already in this fight **THEN** the foe does not use it
+- **WHEN** a mark would spook a creature of one strength **THEN** it is not worth using
+- *Verifies:* `test_a_foe_with_its_head_opens_with_a_mark_when_it_pays`
+
 ### Requirement: Attacks on screen
 
 Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and

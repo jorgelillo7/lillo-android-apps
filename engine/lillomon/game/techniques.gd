@@ -39,7 +39,8 @@ const REST_COVER := 0.5
 ## What the hit after a rest adds.
 const REST_BOOST := 1.5
 
-## id -> {es, en (one name, or one per rank for a family that hits), of (optional: the one species
+## id -> {es, en (one name, or one per rank for a family that hits), support (optional: a soft hit
+##        that always leaves its state, see is_support), of (optional: the one species
 ##        that knows it, its last form's signature, learnt on growing into it), element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
 ##        state + chance [per rank] (optional: leaves the target in that state),
 ##        stat + by + on ("self"/"foe") + chance [per rank] (optional: moves a stat a stage),
@@ -90,6 +91,13 @@ const FAMILIES := {
 	"clarear": {"es": "Amanecer", "en": "Daybreak", "element": "luz", "power": [0, 0, 0], "cost": [3, 3, 3], "cleanse": true,
 		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
 	"acecho": {"es": ["Acecho", "Emboscada", "Encerrona"], "en": ["Lurk", "Ambush", "Dead End"], "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
+	"rociada": {"es": "Rociada", "en": "Soaking", "support": true, "element": "agua", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "empapado", "chance": [100, 100, 100]},
+	"chamusquina": {"es": "Chamusquina", "en": "Singe", "support": true, "element": "fuego", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "quemado", "chance": [100, 100, 100]},
+	"enredo": {"es": "Enredo", "en": "Tangle", "support": true, "element": "planta", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "enredado", "chance": [100, 100, 100]},
+	"secarral": {"es": "Secarral", "en": "Dry Waste", "support": true, "element": "tierra", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "sofocado", "chance": [100, 100, 100]},
+	"contraluz": {"es": "Contraluz", "en": "Backlight", "support": true, "element": "luz", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "deslumbrado", "chance": [100, 100, 100]},
+	"coco": {"es": "El Coco", "en": "Bogeyman", "support": true, "element": "oscuridad", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "asustado", "chance": [100, 100, 100]},
+	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [3, 3, 3], "state": "fichado", "chance": [100, 100, 100], "first": true},
 	"riada": {"es": "Crecida", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "empapado", "chance": [30, 40, 50]},
 	"derrumbe": {"es": "Derrumbe", "en": "Cave-in", "of": "murallon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],

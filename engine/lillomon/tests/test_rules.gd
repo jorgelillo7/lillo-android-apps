@@ -948,7 +948,7 @@ func test_every_element_has_two_families_with_different_jobs_and_names_in_both_l
 	var by_element := {}
 	for id in LillomonTechniques.FAMILIES:
 		var family: Dictionary = LillomonTechniques.FAMILIES[id]
-		if not LillomonTechniques.is_signature(id):
+		if not LillomonTechniques.is_signature(id) and not LillomonTechniques.is_support(id):
 			by_element[family.element] = by_element.get(family.element, []) + [id]
 		assert_true(str(family.es) != "" and str(family.en) != "", id)
 		for r in 3:
@@ -971,7 +971,7 @@ func test_a_family_that_hits_has_a_name_for_each_rank_and_no_name_is_said_twice(
 			var names := {}
 			for r in LillomonTechniques.RANK_LEVELS.size():
 				names[LillomonTechniques.label(id, r, language)] = true
-			var ranked: bool = LillomonTechniques.hits(id) and not LillomonTechniques.is_signature(id)
+			var ranked: bool = LillomonTechniques.hits(id) and not LillomonTechniques.is_signature(id) and not LillomonTechniques.is_support(id)
 			assert_eq(names.size(), LillomonTechniques.RANK_LEVELS.size() if ranked else 1, "%s in %s" % [id, language])
 			for called: String in names:
 				assert_false(called.contains("+"), called)
@@ -1149,6 +1149,94 @@ func test_a_marked_creature_takes_one_critical_hit() -> void:
 	for i in 3:
 		quiet.turn(LillomonTechniques.REST)
 	assert_eq(waiting.state, "", "unhit, it goes after three turns")
+
+
+func test_a_sure_mark_always_leaves_its_state() -> void:
+	var marks: Array = LillomonTechniques.FAMILIES.keys().filter(LillomonTechniques.is_support)
+	assert_eq(marks.size(), 7)
+	var given := {}
+	for id: String in marks:
+		var family: Dictionary = LillomonTechniques.FAMILIES[id]
+		given[family.state] = true
+		for r in LillomonTechniques.RANK_LEVELS.size():
+			assert_eq(LillomonTechniques.chance(id, r), 100, id)
+			assert_lt(LillomonTechniques.power(id, r), LillomonTechniques.power("embestida", r), "%s is a soft hit" % id)
+		for s in 10:
+			var knows: Array = LillomonBestiary.SPECIES.keys().filter(func(species: String) -> bool:
+				return LillomonBestiary.SPECIES[species].techniques.any(func(t: Array) -> bool: return t[0] == id))
+			var mine := LillomonMonster.new(knows[0], 40)
+			assert_true(mine.choose([id]), id)
+			var battle := _plain(mine, LillomonMonster.new("murallon", 20), s)
+			battle.turn(id)
+			assert_eq(battle.foe.state, family.state, "%s, seed %d" % [id, s])
+	for state: String in ["sofocado", "asustado", "deslumbrado", "fichado"]:
+		assert_true(given.has(state), "something gives %s" % state)
+
+
+func test_a_support_technique_never_takes_a_main_hit_s_place() -> void:
+	for id: String in LillomonBestiary.SPECIES:
+		for level: int in [6, 9, 14, 20, 30, 40, 60]:
+			var who := LillomonMonster.new(id, level)
+			var main: Array = who.learnt().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and not LillomonTechniques.is_support(t))
+			var used: Array = who.techniques()
+			if who.learnt().filter(func(t: String) -> bool: return not LillomonTechniques.is_support(t)).size() >= LillomonTechniques.KNOWN:
+				assert_eq(used.filter(LillomonTechniques.is_support).size(), 0, "%s at %d picks it only when told" % [id, level])
+			assert_gte(used.filter(func(t: String) -> bool: return main.has(t)).size(), mini(2, main.size()), "%s at %d keeps two main hits" % [id, level])
+			var others: int = who.learnt().filter(func(t: String) -> bool: return not LillomonTechniques.is_support(t)).size()
+			who.train()
+			if others >= LillomonTechniques.KNOWN:
+				assert_eq(who.techniques().filter(LillomonTechniques.is_support).size(), 0, "%s at %d, trained" % [id, level])
+			assert_gte(who.techniques().filter(func(t: String) -> bool: return main.has(t)).size(), mini(2, main.size()), "%s at %d, trained" % [id, level])
+
+
+func test_each_starter_learns_a_support_technique_at_level_six() -> void:
+	for starter: String in LillomonBestiary.STARTERS:
+		var before: Array = LillomonMonster.new(starter, 5).learnt()
+		var learnt: Array = LillomonMonster.new(starter, 6).learnt().filter(func(t: String) -> bool: return not before.has(t))
+		assert_eq(learnt.size(), 1, starter)
+		assert_true(LillomonTechniques.is_support(learnt[0]), starter)
+		var who := LillomonMonster.new(starter, 6)
+		assert_eq(who.techniques(), LillomonMonster.new(starter, 5).techniques(), "%s keeps its three until told" % starter)
+		var kit: Array = who.techniques().filter(LillomonMonster._main_hit) + [learnt[0]]
+		assert_true(who.choose(kit), "%s can be given it" % starter)
+		assert_true(who.techniques().has(learnt[0]))
+
+
+func test_a_foe_with_its_head_opens_with_a_mark_when_it_pays() -> void:
+	var opened := 0
+	for s in 40:
+		var foe := LillomonMonster.new("cangrillo", 12)
+		assert_true(foe.choose(["chorro", "rociada"]))
+		var battle := _fight(LillomonMonster.new("murallon", 20), foe, false, s)
+		battle.set_up("hard", true)
+		if battle.foe_choice() == "rociada":
+			opened += 1
+		battle.mine.state = "quemado"
+		assert_ne(battle.foe_choice(), "rociada", "never on a creature that has a state already")
+	assert_gt(opened, 10, "it opens with the mark often")
+	var again := _fight(LillomonMonster.new("murallon", 20), LillomonMonster.new("cangrillo", 12), false, 3)
+	again.set_up("hard", true)
+	assert_true(again.foe.choose(["rociada"]))
+	again.turn("guardia")
+	assert_eq(again.mine.state, "empapado")
+	again.mine.state = ""
+	assert_true(again.foe.choose(["chorro", "rociada"]))
+	for n in 40:
+		assert_ne(again.foe_choice(), "rociada", "nor twice on the same creature")
+
+
+func test_single_out_goes_first_and_spends_its_mark_on_the_next_hit() -> void:
+	var slow := LillomonMonster.new("lagarroca", 10)
+	var fast := LillomonMonster.new("chispin", 10)
+	assert_lt(slow.fighting("speed"), fast.fighting("speed"))
+	var battle := _plain(slow, fast, 2)
+	assert_true(slow.choose(["pedrada", "fichar"]))
+	var events := battle.turn("fichar")
+	var order: Array = events.filter(func(e: Dictionary) -> bool: return e.type == "technique").map(func(e: Dictionary) -> String: return e.who)
+	assert_eq(order, ["mine", "foe"])
+	assert_eq(fast.state, "fichado")
+	assert_true(LillomonBattle.marks(LillomonMonster.new("nocturcio", 20), "coco", LillomonMonster.new("murallon", 20)))
+	assert_false(LillomonBattle.marks(LillomonMonster.new("nocturcio", 20), "coco", LillomonMonster.new("ciguin", 5)), "nothing to scare out of one strength")
 
 
 func test_every_state_has_its_words_and_its_chip() -> void:

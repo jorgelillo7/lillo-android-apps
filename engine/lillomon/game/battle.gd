@@ -88,6 +88,8 @@ var rules: Dictionary = DIFFICULTY[NORMAL]
 var smart := false
 var foe_bocatas := 0
 var _foe_switches := 0
+## The creatures a support technique has been used on in this fight: nobody marks one twice.
+var marked: Array = []
 ## Foes whose reward has been given already, as each fell.
 var paid: Array = []
 ## creature of the party -> the level it came to the fight with.
@@ -245,13 +247,13 @@ static func crit_chance(attacker: LillomonMonster, target: LillomonMonster) -> f
 	return 1.0 / CRIT_ONE_IN + clampf(faster * CRIT_BY_SPEED, 0.0, CRIT_MOST)
 
 
-## The technique `who` can pay for that hurts `target` most; a rest when it can pay for none.
+## The main hit `who` can pay for that hurts `target` most; a rest when it can pay for none.
 static func best_choice(who: LillomonMonster, target: LillomonMonster) -> String:
 	var best := LillomonTechniques.REST
 	var most := 0
 	for t in who.techniques():
 		var r := best_rank(who, t)
-		if r >= 0:
+		if r >= 0 and not LillomonTechniques.is_support(t):
 			var d := damage(who, target, t, 1.0, r) * LillomonTechniques.accuracy(t)
 			if d > most:
 				most = d
@@ -268,7 +270,8 @@ func foe_choice() -> String:
 			return move
 	var best := best_choice(foe, mine)
 	var can: Array = foe.techniques().filter(func(t: String) -> bool:
-		return can_use(foe, t) and (not smart or LillomonTechniques.hits(t)))
+		return can_use(foe, t) and (not smart or LillomonTechniques.hits(t)) \
+			and (not LillomonTechniques.is_support(t) or (marks(foe, t, mine) and not marked.has(mine))))
 	if can.is_empty() or rng.randf() < float(rules.foe_best):
 		return best
 	return can[rng.randi() % can.size()]
@@ -295,7 +298,7 @@ func _foe_tactic() -> String:
 	var worth: Array = []
 	for t: String in foe.techniques():
 		var family: Dictionary = LillomonTechniques.FAMILIES[t]
-		if marks(foe, t, mine):
+		if marks(foe, t, mine) and not marked.has(mine):
 			worth.append(t)
 		if LillomonTechniques.hits(t) or not family.has("stat") or not can_use(foe, t):
 			continue
@@ -468,6 +471,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		return
 	actor.aliento -= cost(actor, technique, r)
 	actor.opened = true
+	if LillomonTechniques.is_support(technique):
+		marked.append(target)
 	var was_primed := actor.primed
 	actor.primed = false
 	var family: Dictionary = LillomonTechniques.FAMILIES[technique]

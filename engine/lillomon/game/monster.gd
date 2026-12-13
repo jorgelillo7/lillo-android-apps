@@ -99,9 +99,10 @@ func usual() -> Array:
 	for t: String in newest:
 		if kept.size() < 2 and _main_hit(t) and not kept.has(t):
 			kept.append(t)
-	for t: String in newest:
-		if kept.size() < LillomonTechniques.KNOWN and not kept.has(t):
-			kept.append(t)
+	for support: bool in [false, true]:
+		for t: String in newest:
+			if kept.size() < LillomonTechniques.KNOWN and not kept.has(t) and LillomonTechniques.is_support(t) == support:
+				kept.append(t)
 	return known.filter(func(t: String) -> bool: return kept.has(t))
 
 
@@ -125,9 +126,9 @@ func train() -> void:
 	for t: String in hits:
 		if picked.size() < 2 and not picked.has(t):
 			picked.append(t)
-	var rest: Array = known.filter(func(t: String) -> bool: return not hits.has(t))
+	var rest: Array = known.filter(func(t: String) -> bool: return not LillomonTechniques.hits(t))
 	rest.reverse()
-	for t: String in rest + hits:
+	for t: String in rest + hits + known.filter(LillomonTechniques.is_support):
 		if picked.size() < LillomonTechniques.KNOWN and not picked.has(t):
 			picked.append(t)
 	choose(known.filter(func(t: String) -> bool: return picked.has(t)))
