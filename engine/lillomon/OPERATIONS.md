@@ -186,7 +186,7 @@ usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
 ## Slim engine
 
 `engine-profile.py` leaves out of Godot what the game does not use (Summandos' set): the arm64
-APK is 21 MB instead of 30. `scripts/engine-template.sh engine/lillomon` builds the template
+APK is 22 MB (beta 0.14.2) where the full engine gave 30 at beta 0.9.7. `scripts/engine-template.sh engine/lillomon` builds the template
 (`export/template-release.apk`, git-ignored) when the profile or Godot's version changes, and
 `scripts/engine-export.sh` uses it by itself. Run the smoke test after any rebuild: what the
 profile removes only fails on the phone.
