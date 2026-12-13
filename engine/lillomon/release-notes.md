@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 33 | 0.13.0 | 2026-12-13 | Cangrillo, Cardillo and Lagarroca and their lines redrawn as an olive crayfish, a brown hedgehog with a real thistle and a long slate lizard, with a new title screen; techniques and battle lines in the game's own words; the Neutral element; a made-up shopping centre; Luisín in his red hoodie and champion's scarf. |
 | 32 | 0.12.0 | 2026-12-13 | The whole world redrawn at 32 pixels a tile: every terrain, building, person and thing, with taller adults and pixels kept sharp on any screen; lush tall grass, leafy bushes and hedges; a path along the bank in the Vega; Luisín, the league champion, at home in the Casco with his nerd room, tips, and a level-50 fight if you insist. |
 | 31 | 0.11.0 | 2026-12-13 | Trainers ask "¿Combate?" and can be turned down; a new look for every map (soft palette, sand paths, small houses with gardens), 41 people with bodies of their own, portraits and trainers in fights, every creature seen from behind; the road to Mejorada along the Vega del Jarama with the scrap cathedral; Cigüín grows at 10, running, found items, a tortilla to buy, a home to walk into, Hilaria's and the victory tunes. |
 | 30 | 0.10.0 | 2026-12-10 | The creatures move in a fight: each of the 32 winds up, strikes and flinches in poses of its own. |
