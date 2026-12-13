@@ -208,7 +208,7 @@ func test_an_art_pixel_is_a_whole_number_of_screen_pixels_on_every_screen() -> v
 		[Vector2(720, 1600), 32, 2], [Vector2(1080, 2400), 32, 3], [Vector2(2400, 1080), 32, 3],
 		[Vector2(1220, 2712), 32, 3], [Vector2(1260, 2800), 32, 4], [Vector2(1440, 3200), 32, 4],
 		[Vector2(1600, 2560), 32, 4], [Vector2(2560, 1600), 32, 4], [Vector2(1920, 1080), 32, 3],
-		[Vector2(540, 1200), 32, 2], [Vector2(240, 320), 32, 1],
+		[Vector2(1240, 1080), 32, 3], [Vector2(540, 1200), 32, 2], [Vector2(240, 320), 32, 1],
 	]
 	for screen: Array in screens:
 		var stretch: float = minf(screen[0].x, screen[0].y) / 720.0
