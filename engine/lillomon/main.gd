@@ -1,7 +1,7 @@
 extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--at=<map>,<x>,<y>` (start in the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten), `--at=<map>,<x>,<y>` (start in the
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
@@ -175,6 +175,8 @@ func _ready() -> void:
 		save = LillomonSave.load_from(LilloSettings.PATH, LillomonSave.last_slot())
 	if LilloArgs.has("--hero", args):
 		save.hero = LilloArgs.value("--hero", "chica", args)
+	if LilloArgs.has("--champion", args):
+		save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	if LilloArgs.has("--party", args):
 		save.party.clear()
 		for id in LilloArgs.value("--party", "", args).split(","):
@@ -293,8 +295,6 @@ func _debug_start(args: PackedStringArray) -> bool:
 			screens.show_summary(save, 0)
 		elif screen == "pass":
 			save.stamps = ["pano"]
-			if LilloArgs.has("--champion", args):
-				save.flags[LillomonSave.CHAMPION_BEATEN] = true
 			_open_team()
 			screens.show_pass(save)
 		elif screen == "techniques":
@@ -425,6 +425,7 @@ func _enter_world() -> void:
 	pad.visible = true
 	team_button.visible = save.started()
 	world.hero = save.hero
+	world.scarf = save.beat_champion()
 	world.show_map(save.map, save.at)
 	_announce()
 
@@ -781,6 +782,8 @@ func _champion(who: Dictionary) -> void:
 	if first:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_champion_stamp"))
+		world.wear_scarf()
+		await _tell(texts.t("got_scarf"))
 		var prize := prize_of(foes)
 		save.money += prize
 		await _tell(texts.t("won_money") % prize)

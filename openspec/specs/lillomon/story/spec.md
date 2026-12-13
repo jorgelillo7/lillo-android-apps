@@ -119,7 +119,7 @@ fight through the question trainers ask to whoever insists. His team SHALL be si
 the top level with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
 Each win over him SHALL be counted and lift his team three levels for the next fight, up to 65.
-Beating him SHALL put the Champion's Stamp on the pass, apart from the leaders' stamps and never
+Beating him SHALL dress the hero on the map in a champion's scarf from then on, and put the Champion's Stamp on the pass, apart from the leaders' stamps and never
 counted with them.
 
 #### Scenario: the house and its room
@@ -153,6 +153,13 @@ counted with them.
 - *Verifies:* `test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itself`,
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`,
   `test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_feet_in_his_room`
+
+#### Scenario: the champion's scarf
+- **WHEN** the player beats him for the first time **THEN** he gives a champion's scarf and the hero wears it at once
+- **WHEN** the game is opened again or the map changes **THEN** the hero, girl or boy, still walks in it
+- **WHEN** a hero's sheet with the scarf is not drawn **THEN** the plain sheet is used
+- *Verifies:* `test_the_hero_wears_the_champion_s_scarf_once_luisin_is_beaten`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 #### Scenario: the Champion's Stamp
 - **WHEN** the player has beaten him **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes, and he says he gives it

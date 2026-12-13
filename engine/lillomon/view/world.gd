@@ -10,6 +10,8 @@ signal bumped(at: Vector2i)
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
+## What a hero's walking sheet with the champion's scarf adds to their name.
+const SCARF := "_bufanda"
 const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
@@ -62,6 +64,8 @@ var _blades: Sprite2D
 var _bumped := Vector2i(-99, -99)
 var map := ""
 var hero := "chica"
+## True once the hero wears the champion's scarf.
+var scarf := false
 var player: Sprite2D
 var player_at := Vector2i.ZERO
 var facing := "down"
@@ -128,7 +132,7 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 		var far := Vector2i(n.walks[0], n.walks[1])
 		add_person(n.id, n.actor, far if stands == at else stands, n.facing)
 		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
-	player = _sprite(hero)
+	player = _sprite(hero_sheet(hero, scarf))
 	standing.add_child(player)
 	player_at = at
 	facing = look
@@ -256,6 +260,24 @@ func _picture(path: String) -> Texture2D:
 	if not pictures.has(path):
 		pictures[path] = load(path)
 	return pictures[path]
+
+
+## The walking sheet of `who`: the one with the champion's scarf once it is worn and drawn.
+static func hero_sheet(who: String, with_scarf: bool) -> String:
+	var worn := who + SCARF
+	return worn if with_scarf and ResourceLoader.exists("res://assets/actors/%s.png" % worn) else who
+
+
+## Puts the champion's scarf on the hero where they stand.
+func wear_scarf() -> void:
+	scarf = true
+	if player == null:
+		return
+	var dressed := _sprite(hero_sheet(hero, scarf))
+	player.texture = dressed.texture
+	player.offset = dressed.offset
+	dressed.free()
+	_place(player, player_at, facing, 0)
 
 
 func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:

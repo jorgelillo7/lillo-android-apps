@@ -904,6 +904,8 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		assert_eq(game.save.money, game.prize_of(LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))), "the prize is paid the first time only")
 		assert_eq(game.world.map, "luisin")
 		assert_eq(game.save.champion_wins(), round + 1, "each win over him is counted")
+		assert_true(game.world.scarf, "and the hero walks out in the champion's scarf")
+		assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chica_bufanda.png")
 		assert_eq(levels[round], LillomonMaps.champion_level(round), "and his team had risen for the fight")
 		assert_true(game.save.stamps.is_empty(), "his stamp is not one of the leaders'")
 	assert_eq(_asked, 2, "he was fought twice")
@@ -930,6 +932,31 @@ func test_the_champion_s_stamp_is_on_the_pass_apart_from_the_leaders() -> void:
 		var lost: Array = LillomonTexts.for_language(language).saying("luisin_lost", 0)
 		assert_true(lost.any(func(line: String) -> bool: return line.to_lower().contains("credencial") or line.to_lower().contains("pass")), "he says he gives it (%s)" % language)
 	game.screens.close()
+
+
+func test_the_hero_wears_the_champion_s_scarf_once_luisin_is_beaten() -> void:
+	for who: String in ["chica", "chico"]:
+		assert_eq(LillomonWorld.hero_sheet(who, false), who)
+		var worn := LillomonWorld.hero_sheet(who, true)
+		assert_eq(worn, who + LillomonWorld.SCARF, "%s has a sheet with the scarf" % who)
+		var plain: Texture2D = load("res://assets/actors/%s.png" % who)
+		var dressed: Texture2D = load("res://assets/actors/%s.png" % worn)
+		assert_eq(dressed.get_size(), plain.get_size(), "laid out as the plain one")
+	assert_eq(LillomonWorld.hero_sheet("nobody", true), "nobody", "a sheet not drawn yet falls back to the plain one")
+	game.save.party = _strong()
+	game.save.hero = "chico"
+	game.screens.close()
+	game._enter_world()
+	assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chico.png", "not before beating him")
+	game.world.wear_scarf()
+	assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chico_bufanda.png", "put on where they stand")
+	game.save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	game._enter_world()
+	game.world.show_map("casco", Vector2i(11, 5))
+	assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chico_bufanda.png", "and kept from map to map and from one day to the next")
+	for language in ["es", "en"]:
+		var lost: Array = LillomonTexts.for_language(language).saying("luisin_lost", 0)
+		assert_true(lost.any(func(line: String) -> bool: return line.contains("bufanda") or line.contains("scarf")), "he says he gives it (%s)" % language)
 
 
 func test_the_question_waits_on_no_and_going_back_means_no() -> void:
