@@ -122,6 +122,7 @@ func _build(words: String) -> void:
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
+	panel.item_rect_changed.connect(_base)
 	_more = LillomonWidgets.text("▼", 24, LillomonPalette.MUTED)
 	_more.size_flags_vertical = Control.SIZE_SHRINK_END
 	_more.modulate.a = 0.0
@@ -169,6 +170,7 @@ func _side(who: String) -> Control:
 	# Sideways the box is one line and the bars, and no wider than it needs: it stays above the heads.
 	if _wide():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		box.z_index = 2
 		box.custom_minimum_size.x = WIDE_BOX
 		top.add_child(chips)
 		top.move_child(chips, 1)
@@ -413,7 +415,13 @@ func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
-	_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
+	_base()
+
+
+## Keeps the backdrop's base under the message box, whose height changes with its words.
+func _base() -> void:
+	if is_instance_valid(_message) and is_instance_valid(_backdrop):
+		_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
 
 
 func _enter() -> void:
@@ -1025,7 +1033,7 @@ func _evolve() -> void:
 	var sprite: TextureRect = _sides["mine"].sprite
 	pose("mine", REST)
 	var old := sprite.texture
-	var new: Texture2D = load("res://assets/creatures/%s.png" % battle.mine.species)
+	var new: Texture2D = load(_art("mine", battle.mine.species, ""))
 	LillomonSound.play("evolve")
 	if not _hurried():
 		var wait := 0.22

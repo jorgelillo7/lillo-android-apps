@@ -12,6 +12,8 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "buildings"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+## A thing's picture as drawn, kept out of the game: --cut reads it from here when it is there.
+KEPT = Path(__file__).resolve().parent / "source" / "things"
 STYLE = ("Pixel art sprite of a single building for the overworld map of a 16-bit handheld role-playing game. "
   "Top-down three-quarter view as in classic 2D RPG maps: the camera looks down from the front, so the front "
   "wall faces the viewer squarely and the roof is seen from above behind it; no perspective to the sides, "
@@ -84,6 +86,8 @@ def main(names):
         thing = name in THINGS
         text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
+        if thing and (KEPT / f"{name}.png").exists():
+            raw = KEPT / f"{name}.png"
         native = name in NATIVE
         cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else NATIVE_STYLE if native else STYLE) + text, "--aspect", "1:1"]
         if native:

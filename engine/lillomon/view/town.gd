@@ -6,6 +6,8 @@ extends RefCounted
 const MAPS := ["puerto", "casco", "valleaguado", "estacion", "realsitio"]
 ## Ground that carries on past the edge to the horizon: a street, a river, the railway.
 const CARRIES := ["road", "water", "track", "platform", "dirt", "boards"]
+## Towns whose east side is open country: past the Jarama there are no streets.
+const OPEN_EAST := ["realsitio"]
 ## Past the edge: this many tiles of the map's own ground, a pavement, the ring road, a pavement, blocks.
 const VERGE := 1
 const RING := [4, 5]
@@ -35,6 +37,8 @@ static func out(map: String, at: Vector2i) -> Vector2i:
 static func ground(map: String, at: Vector2i, edge: String) -> String:
 	if edge in CARRIES:
 		return edge
+	if at.x >= LillomonMaps.size(map).x and map in OPEN_EAST:
+		return "grass"
 	var far := out(map, at)
 	var d := maxi(far.x, far.y)
 	if d <= VERGE:
