@@ -281,7 +281,7 @@ def tailed(frame, sway):
         return frame
     top = min(y for _, y in hair)
     middle = (min(x for x, _ in hair) + max(x for x, _ in hair) + 1) // 2
-    ink, base, light, tie = (47, 19, 19, 255), (89, 42, 47, 255), (134, 83, 67, 255), (214, 60, 70, 255)
+    ink, base, light, tie = (47, 19, 19, 255), (89, 42, 47, 255), (134, 83, 67, 255), (134, 83, 67, 255)
     for step in range(19):
         y = top + 4 + step
         lean = round(sway * step / 9)
@@ -293,7 +293,7 @@ def tailed(frame, sway):
     for x in range(middle - 2, middle + 2):
         px[x, top + 23] = ink
         px[x, top + 4] = tie
-        px[x, top + 5] = (150, 44, 54, 255) if x == middle + 1 else tie
+        px[x, top + 5] = ink
     return frame
 
 

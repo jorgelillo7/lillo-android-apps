@@ -675,53 +675,71 @@ def fine_grass(seed):
 BLADES = [(52, 128, 96, 255), (72, 156, 108, 255), (100, 186, 122, 255), (140, 214, 140, 255), (190, 238, 164, 255)]
 
 
-def blade(px, x, y, tall, lean):
-    """One blade rooted at (x, y): three pixels wide at the root, one at the tip, lit on its left, curving as it rises."""
+BED = (76, 162, 110, 255)
+
+
+def blade(px, x, y, tall, lean, wide, wrap):
+    """One blade as a filled wedge rooted at (x, y): `wide` at the root, a point at the tip, lit on its left, pale at the tip."""
     for step in range(tall):
         part = step / tall
-        wide = 3 if part < 0.35 else 2 if part < 0.75 else 1
-        at = x + round(lean * part * part * tall)
-        row = (y - step) % SIZE
-        for k in range(wide):
-            if part < 0.15:
-                tone = 0
-            elif k == 0:
-                tone = 4 if part > 0.8 else 3
-            elif k == wide - 1:
-                tone = 1
-            else:
-                tone = 2
-            px[(at + k) % SIZE, row] = BLADES[tone]
-        if wide > 1:
-            px[(at + wide) % SIZE, row] = BLADES[0]
+        across = max(1, round(wide * (1 - part)))
+        left = round(x + lean * step - across / 2)
+        row = y - step
+        for k in range(across):
+            tone = 4 if step >= tall - 2 else 3 if k == 0 else 1 if k == across - 1 and across > 2 else 2
+            at = (left + k, row)
+            if wrap[0]:
+                at = (at[0] % SIZE, at[1])
+            if wrap[1]:
+                at = (at[0], at[1] % SIZE)
+            if 0 <= at[0] < SIZE and 0 <= at[1] < SIZE:
+                px[at] = BLADES[tone]
 
 
-def tuft(px, x, y, r):
-    """A fan of blades rooted at (x, y): the outer ones lean away and are shorter, the middle one stands. It wraps round the tile."""
-    tall = r.randrange(9, 13)
-    fan = [(-4, tall - 4, -0.45), (4, tall - 3, 0.45), (-2, tall - 1, -0.22), (2, tall - 2, 0.25), (0, tall, r.choice((-0.08, 0.0, 0.1)))]
-    if r.random() < 0.4:
-        fan.pop(r.randrange(2))
-    for dx, height, lean in fan:
-        blade(px, x + dx, y, height + r.randrange(-1, 2), lean)
+def clump(px, x, y, r, wrap=(True, True)):
+    """A clump of grass rooted at (x, y): a dark root, two or three blades leaning out and one standing over them."""
+    tall = r.randrange(9, 14)
+    for dx in range(-4, 5):
+        for dy in (0, 1):
+            if abs(dx) + dy * 2 < 5:
+                at = ((x + dx) % SIZE if wrap[0] else x + dx, (y + dy) % SIZE if wrap[1] else y + dy)
+                if 0 <= at[0] < SIZE and 0 <= at[1] < SIZE and px[at][3]:
+                    px[at] = BLADES[0] if dy == 0 else BLADES[1]
+    sides = [(-3, tall - r.randrange(3, 6), -0.4, 4), (3, tall - r.randrange(3, 6), 0.4, 4)]
+    if r.random() < 0.5:
+        sides.append((r.choice((-5, 5)), tall - 7, r.choice((-0.7, 0.7)), 3))
+    r.shuffle(sides)
+    for dx, height, lean, wide in sides:
+        blade(px, x + dx, y, height, lean if dx < 0 else abs(lean), wide, wrap)
+    blade(px, x, y, tall, r.choice((-0.12, 0.0, 0.12)), 5, wrap)
+
+
+def roots(r, wrap=(True, True)):
+    """Where a tile's clumps stand: one to a cell of a loose grid, each well off its cell's centre, the far ones first."""
+    cell = SIZE / 3
+    spots = []
+    for row in range(3):
+        for column in range(3):
+            x = round(column * cell + cell / 2 + (row % 2) * cell / 2 + r.randrange(-4, 5))
+            y = round(row * cell + cell - 1 + r.randrange(-4, 5))
+            spots.append((x % SIZE if wrap[0] else min(max(x, 5), SIZE - 6), y % SIZE if wrap[1] else min(max(y, 12), SIZE - 3)))
+    return sorted(spots, key=lambda at: at[1])
 
 
 def fine_tall(seed):
-    """Tall grass: three rows of fanned tufts on a dark bed, the near rows over the far ones, no two tiles alike."""
-    im = Image.new("RGBA", (SIZE, SIZE), BLADES[1])
+    """Tall grass: clumps of wedge blades scattered on a bed close to their own green, no two tiles alike."""
+    im = Image.new("RGBA", (SIZE, SIZE), BED)
     px = im.load()
     r = random.Random(730 + seed)
-    for _ in range(50):
-        px[r.randrange(SIZE), r.randrange(SIZE)] = BLADES[0]
-    for row, y in enumerate((9, 20, 31)):
-        shift = (0, 5, 2)[row] + seed * 3
-        for i in range(3):
-            tuft(px, (shift + i * 11 + r.randrange(-1, 2)) % SIZE, y + r.randrange(-1, 2), r)
+    for _ in range(36):
+        px[r.randrange(SIZE), r.randrange(SIZE)] = BLADES[r.choice((1, 2, 2))]
+    for x, y in roots(r):
+        clump(px, x, y, r)
     return im
 
 
 def teeth(widths, peaks, slope):
-    """A saw of blade tips across a tile: how far in the edge sits at each pixel."""
+    """A saw across a tile: how far in the edge sits at each pixel."""
     profile = []
     for wide, peak in zip(widths, peaks):
         profile += [peak + round(abs(i - (wide - 1) / 2) * slope) for i in range(wide)]
@@ -729,33 +747,36 @@ def teeth(widths, peaks, slope):
 
 
 def fine_tall_edge(kind):
-    """Tall grass where it ends: blade tips against the lawn above it, leaning blades at its sides, a dark foot along its near side."""
-    im = fine_tall(0)
+    """Tall grass where it ends: the bed stops in a ragged line the lawn shows through, and clumps stand over it."""
+    if kind == "inner":
+        return fine_tall(1)
+    rows, columns = kind in ("rows", "outer"), kind in ("columns", "outer")
+    wrap = (not columns, not rows)
+    im = Image.new("RGBA", (SIZE, SIZE), CLEAR)
     px = im.load()
+    r = random.Random(760 + ("rows", "columns", "outer").index(kind))
     last = SIZE - 1
-    tips = teeth((4, 3, 5, 4, 3, 5, 4, 4), (2, 4, 0, 3, 5, 1, 4, 2), 1.6)
-    sides = teeth((6, 5, 6, 4, 6, 5), (0, 1, 0, 2, 0, 1), 0.7)
+    top = teeth((5, 6, 5, 6, 5, 5), (7, 9, 6, 8, 7, 9), 1.0)
+    foot = teeth((8, 8, 8, 8), (0, 0, 0, 0), 0.6)
+    side = teeth((7, 6, 7, 6, 6), (1, 3, 0, 2, 1), 1.0)
     for y in range(SIZE):
         for x in range(SIZE):
-            if kind in ("rows", "outer"):
-                if y < tips[x]:
-                    px[x, y] = CLEAR
-                    continue
-                if y == tips[x]:
-                    px[x, y] = BLADES[4]
-                elif y == tips[x] + 1:
-                    px[x, y] = BLADES[3]
-                if y >= last - 1:
-                    px[x, y] = BLADES[0]
-            if kind in ("columns", "outer"):
-                side = min(x, last - x)
-                if side < sides[y]:
-                    px[x, y] = CLEAR
-                elif side == sides[y] and px[x, y][3]:
-                    px[x, y] = BLADES[0] if x > SIZE // 2 else BLADES[3]
-    if kind == "outer":
-        for x, y in ((0, 6), (1, 6), (0, 7), (last, 6), (last - 1, 6), (last, 7), (0, last), (last, last)):
-            px[x, y] = CLEAR
+            inside = True
+            if rows and (y < top[x] or last - y < foot[x]):
+                inside = False
+            if columns and min(x, last - x) < side[y]:
+                inside = False
+            if inside:
+                px[x, y] = BED if r.random() > 0.05 else BLADES[2]
+    spots = roots(r, wrap)
+    if rows:
+        spots = [(x, y) for x, y in spots if 14 <= y <= last - 6] + [(4 + i * 8 + r.randrange(-1, 2), last - 2 - r.randrange(0, 2)) for i in range(4)]
+        spots += [(2 + i * 8 + r.randrange(-1, 2), 13 + r.randrange(0, 3)) for i in range(4)]
+    if columns:
+        spots = [(x, y) for x, y in spots if 6 <= x <= last - 6] + [(c, 6 + i * 9 + r.randrange(-2, 3)) for i in range(3) for c in (6, last - 6)]
+        spots = [(x, y) for x, y in spots if not rows or 13 <= y <= last - 2]
+    for x, y in sorted(spots, key=lambda at: at[1]):
+        clump(px, x, y, r, wrap)
     return im
 
 
