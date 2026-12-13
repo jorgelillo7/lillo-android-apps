@@ -74,7 +74,7 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | Ads | No |
 | Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol, tobacco or gambling; no purchases; users can't interact, chat or exchange content in the game; no location shared. Expected: PEGI 3 or 7 / ESRB Everyone |
 | Target audience | 13+ (13–15, 16–17, 18+), as the other games: under-13s bring in the Families policy |
-| Data safety | **No data collected, no data shared.** No internet permission; the only permission is vibration. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
+| Data safety | **No data collected, no data shared.** No internet permission and no other permission. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
 | Advertising ID | No |
 | Government, financial, health, news | No / no financial features / no health features / not a news app |
 | Store listing | `play/src/main/play/listings/<locale>/` |
