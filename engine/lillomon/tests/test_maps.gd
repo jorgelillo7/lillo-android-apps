@@ -202,7 +202,7 @@ func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 
 
 func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:
-	var door := Vector2i(3, 3)
+	var door := Vector2i(4, 3)
 	assert_eq(LillomonMaps.tile("valleaguado", door), "D")
 	var into := LillomonMaps.exit_at("valleaguado", door)
 	assert_eq(into.get("to", ""), "casa")

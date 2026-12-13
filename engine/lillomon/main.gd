@@ -15,7 +15,7 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
-const HOME := ["valleaguado", Vector2i(2, 5)]
+const HOME := ["valleaguado", Vector2i(3, 5)]
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
 ## The road the rival will not let the player take before their second fight.
