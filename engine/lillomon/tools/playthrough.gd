@@ -9,6 +9,7 @@ extends SceneTree
 ##
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
 ##   … -- duel                       each bot against each trainer with the same team
+##   … -- champion                   each bot with trained teams of six against the champion
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
 const RUNS := 40
@@ -33,6 +34,15 @@ const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
 const BEYOND := ["remero", "hortelana", "chatarrero"]
 
+## For `champion`: the teams of six that challenge him, each creature with its strongest techniques.
+const CHALLENGERS := {
+	"water": ["acequion", "murallon", "relampardal", "pregonal", "barrizal", "farolera"],
+	"rock": ["murallon", "cardonal", "campanaria", "siestal", "bidoncol", "barbazo"],
+	"lightning": ["relampardal", "hornazo", "acequion", "verbenal", "sedalia", "trasnochon"],
+}
+## The levels those teams come at: the one the champion is meant to crush, and his own.
+const CHALLENGER_LEVELS := [50, 60]
+
 var rng := RandomNumberGenerator.new()
 var policy := "naive"
 var turns := 0
@@ -51,6 +61,10 @@ func _init() -> void:
 		return
 	if args.has("duel"):
 		_duels()
+		quit()
+		return
+	if args.has("champion"):
+		_champion()
 		quit()
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
@@ -118,6 +132,39 @@ func _duels() -> void:
 						won += 1
 				line += "  %s %3d" % [bot, roundi(won / 3.0)]
 			print(line)
+
+
+## Each bot with each of CHALLENGERS against the champion's team, which is built as the game builds it.
+func _champion() -> void:
+	var champion: Dictionary = {}
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
+			if person.has("champion"):
+				champion = person
+	for difficulty: String in ["normal", "hard"]:
+		print("== champion, %s: fights won of 100 and how many of his six fall, by bot" % difficulty)
+		for level: int in CHALLENGER_LEVELS:
+			for team: String in CHALLENGERS:
+				var line := "   level %d %-10s" % [level, team]
+				for bot: String in POLICIES:
+					policy = bot
+					var won := 0
+					var fallen := 0
+					for run in 200:
+						rng.seed = hash([team, level, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						for species: String in CHALLENGERS[team]:
+							var m := LillomonMonster.new(species, level)
+							m.train()
+							save.party.append(m)
+						save.give({LillomonItems.BOCATA: 2, LillomonItems.TORTILLA: 2})
+						var foes := LillomonMaps.champion_team(champion)
+						if _fight(save, foes, false, false):
+							won += 1
+						fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
+					line += "  %s %3d (%.1f)" % [bot, roundi(won / 2.0), fallen / 200.0]
+				print(line)
 
 
 ## The team that meets trainer `id` in a game begun with `starter`.
