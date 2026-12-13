@@ -136,13 +136,15 @@ OUTFITS = {"hoodie": "a {top} hoodie and {legs} trousers", "jacket": "a {top} ja
            "apron_dress": "a {top} dress under a {detail} apron", None: "a {top} top and {legs} trousers"}
 EXTRAS = {"pack": "a {} backpack", "cane": "a walking cane", "moustache": "a moustache", "badge": "a small badge on the chest", "glasses": "glasses",
           "scarf": "a {} scarf", "bag": "a {} handbag", "beard": "a beard", "staff": "a wooden staff", "crook": "a shepherd's crook",
-          "binoculars": "binoculars round the neck"}
+          "binoculars": "binoculars round the neck", "backwards": "the cap worn backwards, a tuft of fringe showing under its strap",
+          "headphones": "big white over-ear headphones resting round his neck", "patch": "gold cuffs and a round gold patch on the chest"}
 SKIN_WORDS = {"fair": "fair skin", "tan": "tanned skin", "brown": "brown skin", "pale": "pale skin"}
 ## What the spec cannot say: who each of the story's people is.
 WHO = {
     "chico": "the game's hero as a boy of about twelve, bright and eager",
     "rival": "the hero's rival, a cocky child of about twelve",
     "madre": "the hero's mother, warm, in her forties",
+    "luisin": "Luisín, the champion of the local league, a confident and friendly young man of about twenty-two, lanky, in an oversized bomber jacket",
     "charo": "Aunt Charo, a cheerful farmer in her sixties",
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",

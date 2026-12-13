@@ -25,6 +25,7 @@ PEOPLE = {
   "chica": "A cheerful 12-year-old girl from a Spanish town, long dark brown hair in a loose ponytail with a fringe, brown eyes, a yellow zip jacket over a white t-shirt, a small teal backpack strap, determined bright smile.",
   "chico": "A cheerful 12-year-old boy from a Spanish town, messy short brown hair, brown eyes, a teal hoodie with white drawstrings, a small red backpack strap, eager confident grin.",
   "rival": "A 13-year-old boy from a Spanish commuter town, the neighbourhood show-off: short dark curly hair shaved short at the sides, thick eyebrows, warm brown eyes, light brown skin, a zipped-up sports tracksuit jacket in deep purple with black sleeves and a plain white stripe on the shoulder, white earbuds hanging round his neck, chin up, arms crossed, cocky lopsided grin, competitive but likeable.",
+  "luisin": "A lanky young man of about twenty-two, the friendly champion of a small-town creature league: a crimson baseball cap worn backwards with a tuft of chestnut fringe poking out under its strap, big white over-ear headphones resting round his neck, fair skin with freckles, bright hazel eyes, an oversized navy bomber jacket with gold cuffs and collar, a round embroidered gold patch on the chest showing a tiny round brown sparrow chick, a plain white t-shirt underneath, an easy confident wide grin, relaxed and welcoming.",
   "charo": "A warm sturdy woman farmer in her sixties, grey hair in a short braid under a straw hat, sun-tanned face with laugh lines, green work overalls over a checked shirt, kind amused smile.",
   "hilaria": "A tall dignified woman in her fifties, master weaver and leader of a town's cloth guild: magenta-plum hair gathered in a high bun held by a wooden weaving shuttle, sharp calm eyes, a long deep purple robe with a golden sash and a golden silk scarf round her neck, a faint proud smile, the look of someone who has never lost a stitch.",
   "madre": "A kind woman of forty from a Spanish town, long chestnut hair worn loose over her shoulders, warm brown eyes, a soft pink cardigan over a white top, gentle reassuring smile, a mother seeing her child off.",
@@ -71,7 +72,7 @@ def main(names):
         cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name in MAGENTA else "green", "--aspect", "1:1"]
         if name != "chica" and ref.exists():
             cmd += ["--ref", str(ref)]
-            cmd[3] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."
+            cmd[5] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."
         source = SOURCE / f"{name}.png"
         if not (recut and source.exists()):
             subprocess.run(cmd, check=True)
