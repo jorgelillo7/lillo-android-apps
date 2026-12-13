@@ -712,6 +712,9 @@ func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_no
 		assert_true(LillomonSound.has_tune(name), "the map tune %s exists" % name)
 	for map: String in LillomonMaps.MAPS:
 		assert_true(Game.TUNES.has(map) and Game.SCENES.has(map), "%s has its tune and the picture behind its fights" % map)
+		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % Game.fight_scene(map, false)), map)
+	assert_eq(Game.fight_scene("realsitio", true), "telar", "the leader is fought in her hall")
+	assert_true(ResourceLoader.exists("res://assets/battle/telar.png"))
 
 
 func test_a_stat_that_can_go_no_further_says_so() -> void:

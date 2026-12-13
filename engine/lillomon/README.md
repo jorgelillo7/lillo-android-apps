@@ -27,12 +27,12 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
 - Every word on screen is set in Jersey 15 by The Soft Type Project Authors (SIL Open Font
   License 1.1, `assets/fonts/OFL.txt`, from the Google Fonts repository); the demo's closing
   screen credits it and the licence ships in the package.
-- The meadow, woods and water are cut from "Zelda-like tilesets and sprites" by
-  ArMM1998 (CC0; source and checksum in `tools/art/pack/README.md`). `tools/generate_tiles.py`
-  adds the town's ground, fences and street furniture in the same palette.
+- The ground, the woods, the water and everything standing on a map are our own, drawn by code on
+  one 16-pixel grain: `tools/generate_tiles.py` the tiles and the things, and
+  `tools/generate_buildings.py` every building. No bought or downloaded tile pack is used.
 - The people are our own, drawn pixel by pixel by `tools/generate_actors.py`: a build (child, teen,
   adult, tall, heavy, elder), a hairstyle, an outfit and what they carry. A map's `actor` names the
   sheet of whoever stands there (`assets/actors/`).
-- Creatures, portraits, buildings, battle backdrops and the title picture are drawn by Gemini with
+- Creatures, portraits, trainers' figures, battle backdrops and the title picture are drawn by Gemini with
   the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
 - Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.

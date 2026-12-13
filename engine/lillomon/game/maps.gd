@@ -218,7 +218,7 @@ const MAPS := {
 			"TppppppppppppppppppppT",
 			"T.xRRRRRRRxxRRRRRRRx.T",
 			"T.xRRRRRRRxxRRRRRRRx.T",
-			"T.xBWWDWWBxxBWWsWWBx.T",
+			"T.xBWWDWWBxxBWWDWWBx.T",
 			"T.xxxxxxxxxxxxxxxxxx.T",
 			"T.l.......==.......l.T",
 			"T.........============",

@@ -13,6 +13,8 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral"}
+## The picture behind a leader's fight, whatever the map: her own hall.
+const LEADER_SCENE := "telar"
 const HOME := ["valleaguado", Vector2i(3, 5)]
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
@@ -799,7 +801,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 			await world.surprise()
 		await transition.into_fight()
 	pad.visible = false
-	battle_view.scene = SCENES.get(world.map, "campo")
+	battle_view.scene = fight_scene(world.map, leader)
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags
@@ -992,6 +994,11 @@ func _input(event: InputEvent) -> void:
 			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
 		_open_team()
 		get_viewport().set_input_as_handled()
+
+
+## The picture behind a fight on `map`.
+static func fight_scene(map: String, leader: bool) -> String:
+	return LEADER_SCENE if leader else SCENES.get(map, "campo")
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.
