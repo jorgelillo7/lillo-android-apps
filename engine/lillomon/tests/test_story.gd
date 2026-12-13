@@ -893,21 +893,23 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		assert_true(game.world.scarf, "and the hero walks out in the champion's scarf")
 		assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chica_bufanda.png")
 		assert_eq(levels[round], LillomonMaps.CHAMPION_LEVEL, "he is as strong the second time as the first")
-		assert_true(game.save.stamps.is_empty(), "his stamp is not one of the leaders'")
+		assert_true(game.save.stamps.is_empty(), "no stamp comes of it")
+		assert_false(game.save.won_league(), "and the league is not won at his house")
 	assert_eq(_asked, 2, "he was fought twice")
 
 
-func test_the_champion_s_stamp_is_on_the_pass_apart_from_the_leaders() -> void:
+func test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_leaders() -> void:
 	game.save.party = _strong()
 	game.save.stamps = ["pano"]
-	game.screens.show_pass(game.save)
-	await get_tree().process_frame
-	assert_null(game.screens.find_child("ChampionStamp", true, false), "nobody has it before beating him")
 	game.save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	game.screens.show_pass(game.save)
 	await get_tree().process_frame
+	assert_null(game.screens.find_child("ChampionStamp", true, false), "beating him at home does not give it")
+	game.save.flags[LillomonSave.LEAGUE_WON] = true
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
 	var apart: Node = game.screens.find_child("ChampionStamp", true, false)
-	assert_not_null(apart, "once he is beaten it is on the pass")
+	assert_not_null(apart, "winning the league puts it on the pass")
 	var words: Array = game.screens.find_children("", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_has(words, game.texts.t("stamp_campeon"))
 	assert_has(words, game.texts.t("pass_count") % [1, 9], "and the leaders' stamps are counted without it")
@@ -915,8 +917,8 @@ func test_the_champion_s_stamp_is_on_the_pass_apart_from_the_leaders() -> void:
 	assert_true(ResourceLoader.exists("res://assets/stamps/%s.png" % LillomonSave.CHAMPION_STAMP))
 	assert_eq(game.save.stamps, ["pano"])
 	for language in ["es", "en"]:
-		var lost: Array = LillomonTexts.for_language(language).saying("luisin_lost", 0)
-		assert_true(lost.any(func(line: String) -> bool: return line.to_lower().contains("credencial") or line.to_lower().contains("pass")), "he says he gives it (%s)" % language)
+		for line: String in LillomonTexts.for_language(language).saying("luisin_lost", 0):
+			assert_false(line.to_lower().contains("credencial") or line.to_lower().contains("pass") or line.to_lower().contains("sello") or line.to_lower().contains("stamp"), "at home he gives no stamp (%s)" % language)
 	game.screens.close()
 
 

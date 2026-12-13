@@ -1,7 +1,7 @@
 extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten), `--at=<map>,<x>,<y>` (start in the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
@@ -177,6 +177,8 @@ func _ready() -> void:
 		save.hero = LilloArgs.value("--hero", "chica", args)
 	if LilloArgs.has("--champion", args):
 		save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	if LilloArgs.has("--league", args):
+		save.flags[LillomonSave.LEAGUE_WON] = true
 	if LilloArgs.has("--party", args):
 		save.party.clear()
 		for id in LilloArgs.value("--party", "", args).split(","):
@@ -778,7 +780,6 @@ func _champion(who: Dictionary) -> void:
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
-		await _tell(texts.t("got_champion_stamp"))
 		world.wear_scarf()
 		await _tell(texts.t("got_scarf"))
 		var prize := prize_of(foes)

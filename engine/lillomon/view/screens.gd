@@ -433,7 +433,7 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.add_child(name)
 		grid.add_child(cell)
-	if save.beat_champion():
+	if save.won_league():
 		var apart := HBoxContainer.new()
 		apart.name = "ChampionStamp"
 		apart.alignment = BoxContainer.ALIGNMENT_CENTER

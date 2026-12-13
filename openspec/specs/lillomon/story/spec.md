@@ -118,8 +118,9 @@ champion, SHALL give the next of his tips each time he is spoken to, in both lan
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
 level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
-Beating him SHALL dress the hero on the map in a champion's scarf from then on, and put the Champion's Stamp on the pass, apart from the leaders' stamps and never
-counted with them.
+Beating him SHALL dress the hero on the map in a champion's scarf from then on. The Champion's
+Stamp is not his to give at home: the pass SHALL show it, apart from the leaders' stamps and never
+counted with them, once the league is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
 - **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
@@ -153,10 +154,10 @@ counted with them.
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 #### Scenario: the Champion's Stamp
-- **WHEN** the player has beaten him **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes, and he says he gives it
+- **WHEN** the league has been won **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes
 - **WHEN** the pass counts its stamps or a road asks for one **THEN** the Champion's Stamp is not among them
-- **WHEN** he has not been beaten **THEN** the pass does not show it
-- *Verifies:* `test_the_champion_s_stamp_is_on_the_pass_apart_from_the_leaders`,
+- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the league is not won
+- *Verifies:* `test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_leaders`,
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 ### Requirement: An answer to the first leader

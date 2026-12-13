@@ -31,9 +31,12 @@ above the demo's levels, with nothing to lose by trying.
 - **Winning.** A proud line, the flag `beat_luisin`, a prize the first time, and he can be fought
   again; he greets whoever beat him differently.
 
-- **What beating him gives.** The Champion's Stamp on the pass: gold, apart from the leaders'
-  boxes, not counted with their stamps and opening no road. A champion's scarf, which the hero
-  wears on the map from then on.
+- **What beating him gives.** His champion's scarf, which the hero wears on the map from then on,
+  whenever in the game it happens.
+- **The Champion's Stamp waits for the league.** The gold stamp and its place on the pass (apart
+  from the leaders' boxes, not counted with their stamps, opening no road) are in the game, shown
+  by the flag `league_champion`. The league does not exist yet and nothing sets the flag; beating
+  him at home does not.
 
 ## Out of scope
 
