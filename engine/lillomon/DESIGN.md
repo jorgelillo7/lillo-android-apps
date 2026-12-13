@@ -50,7 +50,8 @@ button, its chip and a creature's chips all wear it.
 - **The world in one grain**: a tile is 32 pixels. The ground, the trees and the furniture come
   from `tools/generate_tiles.py`, which takes the tile's size as a parameter: three tones a
   material, light from the top left, a dark navy outline one pixel wide and never black. The
-  grass is pale with a sparse dither; tall grass is darker and tufted; paths are warm sand with
+  grass is pale with a sparse dither; tall grass is darker and tufted, and the top row of a patch lifts its blades over the
+  tile behind it; paths are warm sand with
   round edges and wind ripples; water has a dark shoreline. The buildings are drawn by
   `tools/art/buildings.py` over a block-in that fixes their tiles and doors, and read back one
   colour a pixel. A house is four to six tiles wide and half roof. A picture drawn finer or

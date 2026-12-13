@@ -780,6 +780,27 @@ def fine_tall_edge(kind):
     return im
 
 
+## How far tall grass rises over the tile behind it, and how far into its own tile those blades are rooted.
+TIPS = 12
+TIPS_ROOTED = 10
+
+
+def fine_tall_tips():
+    """The blades of tall grass that rise over the tile behind it: four strips, each joining itself across.
+    The last TIPS_ROOTED rows lie on the grass's own tile, over the ragged line its bed ends in."""
+    strip = Image.new("RGBA", (4 * SIZE, TIPS + TIPS_ROOTED), CLEAR)
+    top = SIZE - TIPS_ROOTED
+    for seed in range(4):
+        im = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+        r = random.Random(790 + seed)
+        spots = [(3 + i * 8 + r.randrange(-1, 2), top + 2 + r.randrange(0, 3)) for i in range(4)]
+        spots += [(7 + i * 8 + r.randrange(-1, 2), top + 7 + r.randrange(0, 3)) for i in range(4)]
+        for x, y in sorted(spots, key=lambda at: at[1]):
+            clump(im.load(), x, y, r, (True, False))
+        strip.alpha_composite(im.crop((0, top - TIPS, SIZE, SIZE)), (seed * SIZE, 0))
+    return strip
+
+
 def fine_sand(seed, tones=None):
     """Sand with a grain: scattered grains, soft ripples the wind left, a damp patch, a pebble or a shell."""
     base, lit, dark, deep = tones or SAND
@@ -2593,6 +2614,7 @@ def main():
         **icons,
     }
     fine_bushes().save(out / "objects" / "bushes.png")
+    fine_tall_tips().save(out / "objects" / "tall_tips.png")
     for name, im in objects.items():
         if name in DRAWN_OVER:
             continue

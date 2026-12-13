@@ -190,6 +190,22 @@ func test_every_backdrop_fills_an_upright_screen_with_no_blank_band_of_cloud() -
 		assert_lt(longest, 12, "%s has no band of plain white across the screen (%d rows)" % [file, longest])
 
 
+func test_tall_grass_has_blades_that_rise_over_the_tile_behind_it() -> void:
+	var tips: Texture2D = load("res://assets/objects/tall_tips.png")
+	assert_eq(tips.get_width() % LillomonTiles.SIZE, 0, "whole tiles across, one for each look")
+	assert_gt(tips.get_height(), LillomonWorld.TIPS_ROOTED, "they come out over the tile behind")
+	assert_lt(tips.get_height() - LillomonWorld.TIPS_ROOTED, LillomonTiles.HALF, "and leave most of it in sight")
+	var top := tips.get_image().get_region(Rect2i(0, 0, tips.get_width(), tips.get_height() - LillomonWorld.TIPS_ROOTED))
+	var drawn := 0
+	for y in top.get_height():
+		for x in top.get_width():
+			drawn += 1 if top.get_pixel(x, y).a > 0.0 else 0
+	assert_lt(drawn, top.get_width() * top.get_height() / 2, "as blades with the ground between them, not a band")
+	assert_has(LillomonWorld.TIPS_OVER, "grass")
+	assert_does_not_have(LillomonWorld.TIPS_OVER, "tall", "only the top row of a patch has them")
+	assert_does_not_have(LillomonWorld.TIPS_OVER, "water")
+
+
 func test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture() -> void:
 	var sheet: Image = load("res://assets/tiles/ground.png").get_image()
 	assert_eq(sheet.get_height(), LillomonTiles.TERRAINS.size() * LillomonTiles.SIZE, "a row of ground.png for each terrain")
