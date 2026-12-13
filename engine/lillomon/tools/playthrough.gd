@@ -25,8 +25,8 @@ const POLICIES := ["naive", "thinker", "rester"]
 ## Valleaguado on).
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
-const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [8, WITH_THREE],
-	"entrenador_1": [8, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
+const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE],
+	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
 ## The leader met by a player who caught the fire creature of La Cañada on the way: `duel` adds it.
 const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]}
@@ -345,11 +345,11 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 
 ## Audit: each starter against each trainer, the rematch and the leader at the team a player has there, on every difficulty.
 func _audit(only: Array) -> void:
-	var order: Array = TRAINERS.slice(0, REMATCH_AFTER) + ["rematch"] + TRAINERS.slice(REMATCH_AFTER) + ["hilaria"]
+	var order: Array = TRAINERS.slice(0, REMATCH_AFTER) + ["rematch"] + TRAINERS.slice(REMATCH_AFTER) + ["hilaria"] + WITH_FIRE.keys()
 	for difficulty: String in ["easy", "normal", "hard"].filter(func(d: String) -> bool: return only.is_empty() or only.has(d) or not only.any(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))):
 		print("== audit duels, %s: by starter, naive then thinker: fights won of 100 (mean turns)" % difficulty)
 		for id: String in order.filter(func(i: String) -> bool: return not only.any(func(a: String) -> bool: return order.has(a)) or only.has(i)):
-			var line := "   %-14s" % id
+			var line := "   %-16s" % id
 			for starter: String in LillomonDex.STARTERS:
 				line += "  %s" % starter
 				for bot: String in ["naive", "thinker"]:
@@ -367,8 +367,8 @@ func _audit(only: Array) -> void:
 						if id == "rematch":
 							team = _rival(starter, save)
 						else:
-							team = _team(id, save, id == "hilaria")
-						if _fight(save, team, false, id == "hilaria"):
+							team = _team(id.get_slice("+", 0), save, id.begins_with("hilaria"))
+						if _fight(save, team, false, id.begins_with("hilaria")):
 							won += 1
 					line += " %3d (%.1ft)" % [roundi(won / 2.0), float(turns) / fights]
 					if only.has("turns"):

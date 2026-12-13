@@ -89,7 +89,7 @@ const MAPS := {
 			{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"},
 			{"id": "pajarera", "at": [8, 7], "actor": "pajarera", "facing": "left"},
 			{"id": "corredor", "at": [8, 13], "actor": "corredor", "facing": "up"},
-			{"id": "pescador", "at": [13, 10], "actor": "pescador", "facing": "left", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
+			{"id": "pescador", "at": [13, 10], "actor": "pescador", "facing": "left", "team": [["ciguin", 4], ["latacol", 3]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
 		"finds": [{"id": "find_humedal", "at": [5, 11], "item": "cantimplora"}],
