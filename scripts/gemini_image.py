@@ -10,15 +10,18 @@ made again or varied). Reference images steer the style and the characters: pass
 image to keep a set consistent. --transparent asks for a flat chroma background and keys it out to
 alpha: green by default, magenta (--key magenta) for subjects that are green themselves.
 
---model gemini-nano-banana-3 goes through the Interactions API: with --transparent it returns a
-real alpha channel (nothing is keyed out), and its token use, which is what it is billed by, is
-printed and written to OUT.prompt.txt. The default stays gemini-3-pro-image.
+The default model, gemini-nano-banana-3, goes through the Interactions API: with --transparent it
+returns a real alpha channel (nothing is keyed out, so --key is ignored), and its token use, which
+is what it is billed by, is printed and written to OUT.prompt.txt. --model gemini-3-pro-image
+uses the older generateContent model, which keys a chroma background out instead. Wrappers do not
+forward --model: set LILLO_GEMINI_IMAGE_MODEL=gemini-3-pro-image to run any of them on the older
+model, e.g. to redraw one piece of a set first drawn with it.
 
 The API key never touches a file: it comes from GEMINI_API_KEY when set, else from this Mac's
 Keychain (service LILLO_GEMINI_KEYCHAIN, default "lillo-gemini-android"). That key belongs to the
 Android project (lilloapps-play-publishing), with a daily cap per image model, so Android's
-Gemini spend is billed and metered apart from the other repos. Image generation is billed per
-image.
+Gemini spend is billed and metered apart from the other repos. gemini-3-pro-image is billed per
+image; gemini-nano-banana-3 by tokens.
 """
 
 from __future__ import annotations
@@ -36,7 +39,7 @@ from pathlib import Path
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interactions"
 INTERACTIONS_REVISION = "2026-05-20"
-DEFAULT_MODEL = "gemini-3-pro-image"
+DEFAULT_MODEL = os.environ.get("LILLO_GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
 # Models served by the Interactions API, with native transparent output.
 NATIVE_ALPHA = ("gemini-nano-banana-3",)
 
