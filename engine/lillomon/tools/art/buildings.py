@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the town's buildings with Gemini at the world's grain and cuts them to their tiles.
+"""Draws the town's buildings, and the things that stand on the map, with Gemini at the world's grain.
 
-  .venv/bin/python engine/lillomon/tools/art/buildings.py [--cut] [name ...]
+  .venv/bin/python engine/lillomon/tools/art/buildings.py [--cut] [building or sheet of things ...]
 
 Each building starts from its block-in, the code drawing of tools/generate_buildings.py: that
 fixes its width in tiles, its height and where its doors are. The block-in is laid on a magenta
@@ -11,6 +11,8 @@ cell by cell on that finer grid, one palette colour a cell, and trimmed to the b
 
 source/buildings/<name>.png is the model's answer, with its prompt beside it; `--cut` reads the
 answers again without asking for new ones. assets/buildings/<name>.png is what the game loads.
+The things of THINGS are drawn the same way, several to a sheet (source/things/<sheet>.png), each
+over its code drawing from tools/generate_tiles.py and cut to that drawing's box in assets/objects.
 Billed by tokens: every call is a new image.
 """
 import subprocess
@@ -176,7 +178,7 @@ def unfringed(frame):
     px = frame.load()
     wide, tall = frame.size
     rim = [(x, y) for y in range(tall) for x in range(wide)
-           if px[x, y][3] and px[x, y][0] - px[x, y][1] > 70 and px[x, y][2] - px[x, y][1] > 70
+           if px[x, y][3] and px[x, y][0] - px[x, y][1] > 60 and px[x, y][2] - px[x, y][1] > 60
            and any(not (0 <= x + dx < wide and 0 <= y + dy < tall) or px[x + dx, y + dy][3] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
     for at in rim:
         px[at] = (0, 0, 0, 0)
@@ -203,6 +205,105 @@ def slim(path):
     Image.open(path).convert("RGB").quantize(256, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).save(path, optimize=True)
 
 
+## sheet -> the things on it, each with what the model is told it is. A thing's block-in is its code
+## drawing in tools/generate_tiles.py, and its picture keeps that drawing's box: twice its size.
+THINGS = {
+    "campo": {
+        "statue": "a white stone statue of a king on a tall plinth", "mujer": "a bronze bust of a woman, green with age, on a pale stone plinth",
+        "playground": "a children's playground tower with a red roof, a blue ladder and a yellow slide on pastel rubber flooring",
+        "cedar": "a tall dark green conifer tree", "olive": "an olive tree with a round grey-green crown and a twisted trunk",
+        "poplar": "a tall narrow poplar tree", "hay": "a round bale of straw", "sign": "a wooden signpost with a blank board",
+        "rock": "a grey boulder", "reeds": "a clump of green reeds with brown cattails",
+    },
+    "casa": {
+        "estante": "a wooden shop shelf full of goods", "libreria": "a wooden bookcase full of colourful books", "sofa": "a teal sofa with two yellow cushions",
+        "mesa": "a wooden table with a red and white checked cloth and a bowl of fruit", "cocina": "a white kitchen counter with a sink, a hob and a red pot",
+        "tele": "an old television set on a wooden cabinet", "planta": "a leafy houseplant in a terracotta pot", "nevera": "a white fridge with magnets",
+        "cajas": "a stack of wooden crates", "camilla": "a clinic examination table with a mint sheet", "botiquin": "a white medicine cabinet with jars",
+        "bed": "a single bed seen from above, with a white pillow and a teal quilt",
+    },
+    "taller": {
+        "loom": "a wooden hand loom with cream warp threads and a purple and yellow cloth", "bobinas": "a wooden rack of coloured spools of thread",
+        "rollos": "a basket of rolls of coloured cloth", "tapiz": "a purple wall tapestry with yellow diamonds, hanging from a wooden rod",
+        "scrap": "a heap of scrap metal: a rusty car door, a washing machine, tyres and pipes", "junk": "a small pile of scrap: a rusty box and a tyre",
+        "drum": "a teal oil drum with a rust band", "pillar": "a pillar welded from scrap: bands of teal, rust and grey steel",
+    },
+}
+THING_STYLE = (
+    "Pixel art props for the overworld map of a 16-bit handheld role-playing game, drawn at a low resolution of exactly "
+    "256 pixels across shown enlarged: every pixel is a hard square of one flat colour, no anti-aliasing, no blur, no "
+    "gradients, no dithering noise. A soft light palette lit from the top left; each surface has three tones (light, "
+    "base, shade). Outlines are one pixel wide in a dark shade of the colour they border, never pure black. Each prop "
+    "is seen from the front and slightly from above. Flat pure magenta (#FF00FF) everywhere outside the props: no "
+    "ground, no cast shadow, no text, no letters, no frames. Original designs, not from any existing game. "
+    "The first reference image is the exact layout: a sheet of separate rough block-ins on magenta. Redraw every one as "
+    "a finished prop with much richer detail, exactly where its block-in is and exactly its width and height, never "
+    "larger, with clear magenta between neighbours. "
+    "The second reference image is a finished building of the same game: match its pixel size, palette and outline. "
+    "The props, row by row from the top, left to right: "
+)
+GAP = 4
+
+
+def thing_sheet(sheet):
+    """The block-ins of a sheet's things on the magenta grid, and each thing's box in cells."""
+    import generate_tiles as unit
+    drawn = {**unit.furniture(), "statue": unit.statue(), "mujer": unit.bust(), "playground": unit.playground(), "cedar": unit.cedar(),
+             "olive": unit.olive(), "poplar": unit.poplar(), "hay": unit.hay(), "sign": unit.sign(), "rock": unit.rock(), "reeds": unit.reeds(),
+             "bed": unit.bed(), "loom": unit.loom(), "scrap": unit.scrap(), "junk": unit.junk(), "drum": unit.drum(), "pillar": unit.pillar()}
+    im = Image.new("RGB", (CELLS * CELL, CELLS * CELL), MAGENTA)
+    boxes, x, y, tall = {}, GAP, GAP, 0
+    for name in THINGS[sheet]:
+        b = drawn[name].convert("RGBA")
+        if x + b.width + GAP > CELLS:
+            x, y, tall = GAP, y + tall + GAP, 0
+        big = b.resize((b.width * CELL, b.height * CELL), Image.NEAREST)
+        im.paste(big, (x * CELL, y * CELL), big)
+        boxes[name] = (x, y, b.width, b.height)
+        x, tall = x + b.width + GAP, max(tall, b.height)
+    return im, boxes
+
+
+def cut_things(sheet):
+    """Reads a sheet's answer into assets/objects/<name>.png, each thing in its block-in's box."""
+    raw = Image.open(SOURCE.parent / "things" / f"{sheet}.png").convert("RGB")
+    picture, p = read(raw)
+    _, boxes = thing_sheet(sheet)
+    for name, (x, y, wide, tall) in boxes.items():
+        # A thing may lean a pixel or two out of its box: it is read with a margin and brought back in.
+        m = GAP
+        around = body(unfringed(unfringed(unfringed(picture.crop((x * FINER - m, y * FINER - m, (x + wide) * FINER + m, (y + tall) * FINER + m))))))
+        found = around.getbbox()
+        out = Image.new("RGBA", (wide * FINER, tall * FINER), (0, 0, 0, 0))
+        figure = around.crop(found)
+        if figure.width > out.width or figure.height > out.height:
+            left, top = max(figure.width - out.width, 0) // 2, max(figure.height - out.height, 0)
+            figure = figure.crop((left, top, left + min(figure.width, out.width), figure.height))
+        out.alpha_composite(figure, ((out.width - figure.width) // 2, out.height - figure.height))
+        out.save(ROOT / "assets" / "objects" / f"{name}.png")
+    return f"{sheet}: {len(boxes)} things, purity {p:.2f}"
+
+
+def ask_things(sheet):
+    folder = SOURCE.parent / "things"
+    folder.mkdir(parents=True, exist_ok=True)
+    layout = folder / f"{sheet}.template.png"
+    im, boxes = thing_sheet(sheet)
+    im.save(layout)
+    rows, last = [], None
+    for name, (x, y, _, _) in boxes.items():
+        if y != last:
+            rows.append([])
+            last = y
+        rows[-1].append(THINGS[sheet][name])
+    prompt = THING_STYLE + " Next row: ".join("; ".join(row) for row in rows) + "."
+    done = subprocess.run([sys.executable, str(REPO / "scripts" / "gemini_image.py"), str(folder / f"{sheet}.png"), prompt, "--ref", str(layout),
+                           "--ref", str(SOURCE / f"{ANCHOR}.png"), "--model", MODEL, "--aspect", "1:1"], capture_output=True, text=True)
+    if done.returncode == 0:
+        slim(folder / f"{sheet}.png")
+    return sheet, done.returncode, (done.stdout + done.stderr).strip().splitlines()[-2:]
+
+
 def ask(name):
     SOURCE.mkdir(parents=True, exist_ok=True)
     layout = SOURCE / f"{name}.template.png"
@@ -221,14 +322,19 @@ def ask(name):
 
 
 def main(args):
-    names = [a for a in args if not a.startswith("--")] or list(BUILDINGS)
+    names = [a for a in args if not a.startswith("--")] or [*BUILDINGS, *THINGS]
+    sheets = [name for name in names if name in THINGS]
+    names = [name for name in names if name in BUILDINGS]
     if "--cut" not in args:
         with ThreadPoolExecutor(4) as pool:
-            for name, code, tail in pool.map(ask, names):
+            for name, code, tail in [*pool.map(ask, names), *pool.map(ask_things, sheets)]:
                 print(name, "asked", code, *tail)
     for name in names:
         if (SOURCE / f"{name}.png").exists():
             print(cut(name))
+    for sheet in sheets:
+        if (SOURCE.parent / "things" / f"{sheet}.png").exists():
+            print(cut_things(sheet))
 
 
 if __name__ == "__main__":
