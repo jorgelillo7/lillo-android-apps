@@ -29,7 +29,7 @@ func test_the_tests_keep_their_games_away_from_the_player_s() -> void:
 	game._keep()
 	assert_true(FileAccess.file_exists(SAVE), "the game is kept in the tests' own file")
 	assert_true(LillomonSave.load_from().started())
-	assert_eq(LilloSettings._target(LilloSettings.PATH), SAVE)
+	assert_eq(LilloSettings.target(), SAVE)
 
 
 ## Taps through whatever is on screen until `until` says stop.

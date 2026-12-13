@@ -18,16 +18,19 @@ overwritten (when it cannot be set aside, the write SHALL leave it as it is); a 
 contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
-its sounds folder in one call.
+its sounds folder in one call. A debug run SHALL use the settings file named on its command line
+in place of the player's own, which it never opens; a released build SHALL ignore that option.
 
 #### Scenario: settings and audio
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
 - **WHEN** the settings file cannot be parsed and a key is written **THEN** the broken file is kept whole as `.unreadable.1` (a second one as `.unreadable.2`) and the key reads back
 - **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
+- **WHEN** a debug run names its own settings file **THEN** reads and writes go to it and the player's file keeps its bytes; a released build ignores the name
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
 - **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
 - *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
+  `test_a_debug_run_may_name_its_own_settings_file_and_a_released_one_may_not`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
   `test_a_failed_save_never_touches_the_saved_file`,

@@ -35,7 +35,7 @@ scripts/engine-shot.sh --landscape engine/<game> /tmp/b.png 2 # sideways
 - **Look at every screen you touched, both ways round**, before saying it works: Read the PNGs.
   Put several on one board with `scripts/engine_board.py` when comparing.
 - Screens that need progress (stars, unlocked levels): `--progress
-  engine/<game>/tools/samples/<file>.cfg`. The script restores the player's own settings after.
+  engine/<game>/tools/samples/<file>.cfg`. The game runs on a copy of it, so the player's own settings are never opened.
 - A run at a given moment: `-- --mode=play --autosteer` and pick the seconds; options per game in
   its `OPERATIONS.md`.
 - **No picture?** `engine-shot.sh` fails and prints Godot's errors: almost always a script that
