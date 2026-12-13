@@ -260,6 +260,8 @@ THINGS = {
         "silla": "a gaming chair seen from the front: a tall black bucket seat with red side stripes and a headrest, on a five-wheeled base",
     },
 }
+## Things with no pink of their own: a speck of the key colour left inside them takes its darkest neighbour.
+KEY_FREE = ("silla", "comics")
 ## Things whose picture is not among the objects.
 ELSEWHERE = {"court_6": "buildings", "gradas_3": "buildings"}
 THING_STYLE = (
@@ -316,6 +318,15 @@ def cut_things(sheet):
             left, top = max(figure.width - out.width, 0) // 2, max(figure.height - out.height, 0)
             figure = figure.crop((left, top, left + min(figure.width, out.width), figure.height))
         out.alpha_composite(figure, ((out.width - figure.width) // 2, out.height - figure.height))
+        if name in KEY_FREE:
+            px = out.load()
+            for py in range(out.height):
+                for qx in range(out.width):
+                    r, g, bl, alpha = px[qx, py]
+                    if alpha and r - g > 60 and bl - g > 60:
+                        near = [px[i, j] for i, j in ((qx - 1, py), (qx + 1, py), (qx, py - 1), (qx, py + 1))
+                                if 0 <= i < out.width and 0 <= j < out.height and px[i, j][3] and not (px[i, j][0] - px[i, j][1] > 60 and px[i, j][2] - px[i, j][1] > 60)]
+                        px[qx, py] = min(near, key=sum) if near else (0, 0, 0, 0)
         out.save(ROOT / "assets" / ELSEWHERE.get(name, "objects") / f"{name}.png")
     return f"{sheet}: {len(boxes)} things, purity {p:.2f}"
 
