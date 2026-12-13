@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Draws the people who walk the map with Gemini at the world's grain and cuts their walking sheets.
+
+  .venv/bin/python engine/lillomon/tools/art/people.py [--cut] [--sheet out.png] [name ...]
+
+A person is one image: twelve boxes, six across and two down, each a frame of 32 x 64 art pixels.
+The top row is the person seen from the front and then facing right, the bottom row from the back
+and then facing left; each view is standing, one step, the other step. The template lays a
+mannequin in every box, built from the person's entry in tools/generate_actors.py (build, skin,
+hair and clothes): a head box and a body box in the proportions of the build, which is what tells
+a child from an adult from an elder. The approved hero goes with every request as the second
+reference, so the whole cast shares her pixel size, outline and shading.
+
+The hero herself (chica) was drawn first, in two sheets of two views and frames of 32 x 48;
+`--cut chica` reads them.
+source/people/<name>.png is the model's answer with its prompt beside it; assets/actors/<name>.png
+is the walking sheet the game loads: 4 frames (stand, step, stand, other step) by 4 rows (down,
+right, up, left). Billed by tokens: every call is a new image.
+"""
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+REPO = ROOT.parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(HERE))
+import generate_actors as cast  # noqa: E402
+from buildings import MAGENTA, MODEL, body, read, slim, unfringed  # noqa: E402
+
+SOURCE = HERE / "source" / "people"
+OUT = ROOT / "assets" / "actors"
+## A frame in art pixels, and the row its feet stand on; the hero's own frame is shorter.
+FRAME = (32, 64)
+FEET = 62
+HERO_FRAME = (32, 48)
+HERO_FEET = 46
+## The template: a cell is two art pixels; the model draws at twice the grid.
+CELL, FINER = 16, 2
+ACROSS, DOWN, MARGIN = 6, 2, 4
+HERO = "chica"
+SHADOW = (42, 43, 53, 102)
+
+## build -> (height, head height, head width, body width) in art pixels, hair included in the head.
+BUILDS = {
+    "child": (44, 22, 20, 16),
+    "teen": (48, 20, 20, 16),
+    "adult": (52, 19, 18, 18),
+    "tall": (56, 19, 18, 18),
+    "heavy": (52, 19, 20, 24),
+    "elder": (48, 18, 18, 18),
+}
+PROPORTIONS = {
+    "child": "a child, about two heads tall: a big round head on a small body",
+    "teen": "a teenager, a little over two heads tall",
+    "adult": "an adult, about two and three quarter heads tall: clearly taller than a child, with a smaller head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "elder": "an elderly person, shorter than the other adults, the back a little stooped and the head carried forward",
+}
+## The people whose build the game's story fixes, whatever the code drawing used.
+BUILD_OF = {"chica": "child", "chico": "child", "rival": "child"}
+
+STYLE = (
+    "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
+    "drawn at a low resolution of exactly 192 pixels across shown enlarged: every pixel is a hard square of one flat "
+    "colour, no anti-aliasing, no blur, no gradients. A limited palette of about 20 colours, three tones a surface, lit "
+    "from the top left. The outline is one pixel wide in a dark shade of the colour it borders, never pure black. Flat "
+    "pure magenta (#FF00FF) everywhere outside the figures: no ground, no shadow, no text, no frames. An original "
+    "character, not from any existing game and not a real person. "
+    "The first reference image is the exact layout: twelve boxes, six across and two down, with a rough mannequin in "
+    "each. Draw the SAME character twelve times, one in each box, exactly where its mannequin stands, the same height "
+    "as the mannequin, feet on the same line, never touching the edge of its box. Top row: the first three boxes show "
+    "the character from the front, the next three facing right. Bottom row: the first three from the back, the next "
+    "three facing left. In each group of three: standing still, then walking with one leg forward and the arms "
+    "swinging, then walking with the other leg forward and the arms swinging the other way. The head, hair, clothes "
+    "and anything carried are identical in all twelve; only the legs and arms move. "
+    "The second reference image is the game's hero, already finished: match her pixel size, outline, shading and the "
+    "way her face is drawn, but not her looks or her proportions. "
+)
+
+COLOURS = {
+    "white": (244, 244, 240), "cream": (236, 226, 196), "pale grey": (200, 200, 208), "grey": (130, 130, 140), "charcoal": (52, 52, 64),
+    "black": (30, 30, 36), "red": (214, 64, 58), "brick red": (170, 80, 70), "orange": (240, 130, 40), "amber yellow": (250, 206, 60),
+    "straw yellow": (240, 206, 110), "olive green": (110, 130, 84), "green": (80, 170, 110), "dark green": (60, 100, 66),
+    "teal": (36, 150, 150), "sky blue": (100, 175, 225), "blue": (60, 110, 190), "navy blue": (40, 52, 100), "denim blue": (80, 110, 170),
+    "purple": (120, 70, 150), "lilac": (150, 110, 190), "pink": (236, 125, 160), "plum": (150, 60, 110), "khaki": (176, 160, 116),
+    "brown": (110, 84, 62), "chestnut brown": (140, 80, 50), "blonde": (236, 200, 110), "ginger red": (200, 90, 50), "silver white": (230, 230, 236),
+}
+HAIR = {"spiky": "short spiky hair", "ponytail": "hair in a high ponytail", "curly": "curly hair", "bun": "hair up in a bun",
+        "long": "long loose hair", "short": "short hair", "bald": "a bald head", "pigtails": "two pigtails", "bob": "a bob haircut"}
+HATS = {"straw": "a {} straw hat", "boina": "a {} beret", "cap": "a {} peaked cap", "bucket": "a {} bucket hat", "helmet": "a {} helmet",
+        "headband": "a {} headband", "kerchief": "a {} kerchief over the hair"}
+OUTFITS = {"hoodie": "a {top} hoodie and {legs} trousers", "jacket": "a {top} jacket and {legs} trousers",
+           "tracksuit": "a {top} tracksuit top and {legs} tracksuit bottoms", "overalls": "{legs} dungarees over a {top} shirt",
+           "cardigan": "a {top} cardigan and a {legs} skirt", "vest": "a {top} waistcoat over a {detail} shirt and {legs} trousers",
+           "dress": "a {top} dress", "uniform": "a {top} uniform with {legs} trousers", "coat": "a {top} clinic coat over {legs} scrubs",
+           "robe": "a long {top} robe with {detail} trim", "apron": "a {detail} apron over a {top} shirt and {legs} trousers",
+           "shorts": "a {top} t-shirt and {legs} shorts", "shawl": "a {top} shawl over a {legs} skirt", "skirt": "a {top} top and a {legs} skirt",
+           "suit": "a {top} suit with a {detail} tie", "kit": "a {top} sports kit with {legs} shorts",
+           "apron_dress": "a {top} dress under a {detail} apron", None: "a {top} top and {legs} trousers"}
+EXTRAS = {"pack": "a {} backpack", "cane": "a walking cane", "moustache": "a moustache", "badge": "a small badge on the chest", "glasses": "glasses",
+          "scarf": "a {} scarf", "bag": "a {} handbag", "beard": "a beard", "staff": "a wooden staff", "crook": "a shepherd's crook",
+          "binoculars": "binoculars round the neck"}
+SKIN_WORDS = {"fair": "fair skin", "tan": "tanned skin", "brown": "brown skin", "pale": "pale skin"}
+## What the spec cannot say: who each of the story's people is.
+WHO = {
+    "chico": "the game's hero as a boy of about twelve, bright and eager",
+    "rival": "the hero's rival, a cocky child of about twelve",
+    "madre": "the hero's mother, warm, in her forties",
+    "charo": "Aunt Charo, a cheerful farmer in her sixties",
+    "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
+    "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
+    "abuelo": "a village grandfather", "abuela": "a village grandmother",
+}
+
+
+def named(colour):
+    """The plain name of the colour nearest to `colour`."""
+    return min(COLOURS, key=lambda name: sum((a - b) ** 2 for a, b in zip(COLOURS[name], colour[:3])))
+
+
+def build_of(name):
+    return BUILD_OF.get(name, cast.CAST[name]["build"])
+
+
+def described(name):
+    """A sentence for the model from the person's entry in the cast."""
+    spec = cast.CAST[name]
+    words = {key: named(spec[key]) for key in ("top", "legs", "detail") if key in spec}
+    words.setdefault("detail", "cream")
+    parts = [SKIN_WORDS[spec.get("skin", "fair")]]
+    hair = HAIR[spec["style"]]
+    parts.append(hair if spec["style"] == "bald" else f"{named(spec['hair'])} {hair}")
+    if "hat" in spec:
+        parts.append(HATS[spec["hat"][0]].format(named(spec["hat"][1])))
+    parts.append(OUTFITS[spec.get("outfit")].format(**words))
+    if "shoes" in spec:
+        parts.append(f"{named(spec['shoes'])} shoes")
+    for extra in spec.get("extras", []):
+        parts.append(EXTRAS[extra].format(named(spec.get(extra, (110, 84, 62)))))
+    who = WHO.get(name, "a townsperson")
+    return f"The character: {who}; {PROPORTIONS[build_of(name)]}. " + ", ".join(parts) + "."
+
+
+def mannequin(name, facing, step):
+    """One box of the template in art pixels: a head box and a body box in the build's proportions."""
+    spec = cast.CAST[name]
+    tall, head, head_wide, body_wide = BUILDS[build_of(name)]
+    skin = cast.SKINS[spec.get("skin", "fair")][0]
+    hair, top, legs = spec["hair"][:3], spec["top"][:3], spec["legs"][:3]
+    shoes = spec.get("shoes", (70, 60, 60))[:3]
+    im = Image.new("RGBA", FRAME, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    middle, y0 = FRAME[0] // 2, FEET - tall
+    lean = {"right": 2, "left": -2}.get(facing, 0) if build_of(name) == "elder" else 0
+    body_top, hip = y0 + head - 2, FEET - (tall - head) * 2 // 5
+    # legs: a step lifts one of them, or parts them when seen from the side
+    for side, x in ((-1, middle - 5), (1, middle + 1)):
+        lift = 4 if step and (side == 1) == (step == 1) else 0
+        spread = side * 3 * (1 if step == 1 else -1) if step and facing in ("left", "right") else 0
+        d.rectangle((x + spread, hip, x + spread + 3, FEET - 2 - (lift if facing in ("down", "up") else 0)), fill=legs)
+        d.rectangle((x + spread, FEET - 3 - (lift if facing in ("down", "up") else 0), x + spread + 3, FEET - 1 - (lift if facing in ("down", "up") else 0)), fill=shoes)
+    d.rectangle((middle - body_wide // 2, body_top, middle + body_wide // 2 - 1, hip), fill=top)
+    hx0, hx1 = middle - head_wide // 2 + lean, middle + head_wide // 2 - 1 + lean
+    d.rounded_rectangle((hx0, y0, hx1, y0 + head - 1), radius=6, fill=skin)
+    if spec["style"] != "bald":
+        if facing == "up":
+            d.rounded_rectangle((hx0, y0, hx1, y0 + head - 3), radius=6, fill=hair)
+        elif facing == "down":
+            d.rounded_rectangle((hx0, y0, hx1, y0 + head // 2 - 1), radius=5, fill=hair)
+        else:
+            back = hx0 if facing == "right" else hx0 + head_wide // 2
+            d.rounded_rectangle((hx0, y0, hx1, y0 + head // 2 - 1), radius=5, fill=hair)
+            d.rectangle((back, y0 + 4, back + head_wide // 2 - 1, y0 + head - 4), fill=hair)
+    eye = y0 + head * 5 // 8
+    if facing == "down":
+        d.rectangle((middle - 5, eye, middle - 4, eye + 2), fill=(40, 34, 40))
+        d.rectangle((middle + 3, eye, middle + 4, eye + 2), fill=(40, 34, 40))
+    elif facing in ("left", "right"):
+        x = hx1 - 4 if facing == "right" else hx0 + 3
+        d.rectangle((x, eye, x + 1, eye + 2), fill=(40, 34, 40))
+    return im
+
+
+VIEWS = [["down", "right"], ["up", "left"]]
+
+
+def box(row, group, frame):
+    """The top-left corner of a frame's box, in art pixels of the template."""
+    return (group * 3 + frame) * FRAME[0], MARGIN * FINER + row * FRAME[1]
+
+
+def template(name):
+    wide, tall = ACROSS * FRAME[0], DOWN * FRAME[1] + 2 * MARGIN * FINER
+    art = Image.new("RGBA", (wide, tall), MAGENTA + (255,))
+    for row in range(DOWN):
+        for group in range(2):
+            for frame in range(3):
+                art.alpha_composite(mannequin(name, VIEWS[row][group], frame), box(row, group, frame))
+    half = art.convert("RGB").resize((wide // FINER, tall // FINER), Image.NEAREST)
+    return half.resize((half.width * CELL, half.height * CELL), Image.NEAREST)
+
+
+def settled(frame, feet):
+    """A cut frame with its largest shape only, no magenta rim, and its feet on the row `feet`."""
+    frame = body(unfringed(unfringed(frame)))
+    found = frame.getbbox()
+    out = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+    if found:
+        figure = frame.crop(found)
+        middle = frame.width // 2
+        ImageDraw.Draw(out).ellipse((middle - 10, feet - 3, middle + 9, feet + 1), fill=SHADOW)
+        out.alpha_composite(figure, (found[0], max(feet + 1 - figure.height, 0)))
+    return out
+
+
+def sheet_of(frames):
+    """The game's walking sheet from frames[view][0..2]: stand, step, stand, other step, a row a view."""
+    wide, tall = frames["down"][0].size
+    sheet = Image.new("RGBA", (4 * wide, 4 * tall), (0, 0, 0, 0))
+    for row, view in enumerate(("down", "right", "up", "left")):
+        for at, frame in enumerate((0, 1, 0, 2)):
+            sheet.alpha_composite(frames[view][frame], (at * wide, row * tall))
+    return sheet
+
+
+def cut(name):
+    """Reads the person's answer into assets/actors/<name>.png; returns what to report."""
+    frames, purities = {}, []
+    if name == HERO:
+        for part, views in (("a", ("down", "right")), ("b", ("up", "left"))):
+            picture, p = read(Image.open(SOURCE / f"{name}_{part}.png").convert("RGB"), 3 * HERO_FRAME[0], colours=48)
+            purities.append(p)
+            wide, tall = HERO_FRAME
+            for row, view in enumerate(views):
+                frames[view] = [settled(picture.crop((f * wide, row * tall, (f + 1) * wide, (row + 1) * tall)), HERO_FEET) for f in range(3)]
+    else:
+        picture, p = read(Image.open(SOURCE / f"{name}.png").convert("RGB"), ACROSS * FRAME[0], colours=40)
+        purities.append(p)
+        for row in range(DOWN):
+            for group in range(2):
+                frames[VIEWS[row][group]] = []
+                for f in range(3):
+                    x, y = box(row, group, f)
+                    frames[VIEWS[row][group]].append(settled(picture.crop((x, y, x + FRAME[0], y + FRAME[1])), FEET))
+    sheet_of(frames).save(OUT / f"{name}.png")
+    stand = frames["down"][0]
+    tall = stand.getbbox()[3] - stand.getbbox()[1]
+    return f"{name}: {build_of(name)}, {tall} px tall, purity {min(purities):.2f}"
+
+
+def hero_reference():
+    """The approved hero's twelve frames on magenta, enlarged, in the template's layout."""
+    path = SOURCE / "hero.reference.png"
+    sheet = Image.open(OUT / f"{HERO}.png").convert("RGBA")
+    art = Image.new("RGBA", (ACROSS * FRAME[0], DOWN * FRAME[1] + 2 * MARGIN * FINER), MAGENTA + (255,))
+    rows = {"down": 0, "right": 1, "up": 2, "left": 3}
+    for row in range(DOWN):
+        for group in range(2):
+            for f in range(3):
+                x, y = (0, 1, 3)[f] * HERO_FRAME[0], rows[VIEWS[row][group]] * HERO_FRAME[1]
+                at = box(row, group, f)
+                art.alpha_composite(sheet.crop((x, y, x + HERO_FRAME[0], y + HERO_FRAME[1])), (at[0], at[1] + FEET - HERO_FEET))
+    art.convert("RGB").resize((art.width * 8, art.height * 8), Image.NEAREST).save(path)
+    return path
+
+
+def ask(name):
+    layout = SOURCE / f"{name}.template.png"
+    template(name).save(layout)
+    done = subprocess.run([sys.executable, str(REPO / "scripts" / "gemini_image.py"), str(SOURCE / f"{name}.png"), STYLE + described(name),
+                           "--ref", str(layout), "--ref", str(SOURCE / "hero.reference.png"), "--model", MODEL, "--aspect", "4:3"], capture_output=True, text=True)
+    if done.returncode == 0:
+        slim(SOURCE / f"{name}.png")
+    return name, done.returncode, (done.stdout + done.stderr).strip().splitlines()[-2:]
+
+
+def main(args):
+    names = [a for a in args if not a.startswith("--") and not a.endswith(".png")] or list(cast.CAST)
+    if "--cut" not in args:
+        hero_reference()
+        with ThreadPoolExecutor(4) as pool:
+            for name, code, tail in pool.map(ask, [n for n in names if n != HERO]):
+                print(name, "asked", code, *tail)
+    made = []
+    for name in names:
+        if (SOURCE / f"{name}.png").exists() or name == HERO:
+            print(cut(name))
+            made.append(name)
+    if "--sheet" in args:
+        board = Image.new("RGBA", (len(made) * 4 * FRAME[0], 4 * FRAME[1]), (144, 210, 150, 255))
+        for i, name in enumerate(made):
+            sheet = Image.open(OUT / f"{name}.png").convert("RGBA")
+            for row in range(4):
+                strip = sheet.crop((0, row * sheet.height // 4, sheet.width, (row + 1) * sheet.height // 4))
+                board.alpha_composite(strip, (i * 4 * FRAME[0], (row + 1) * FRAME[1] - strip.height))
+        board.resize((board.width * 4, board.height * 4), Image.NEAREST).convert("RGB").save(args[args.index("--sheet") + 1])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

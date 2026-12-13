@@ -76,7 +76,7 @@ SQUARE = ("catedral_7",)
 
 
 def is_key(c):
-    return c[0] > 150 and c[2] > 150 and c[1] < 110 and abs(c[0] - c[2]) < 90
+    return c[0] > 180 and c[2] > 180 and c[1] < 100
 
 
 def template(name):
@@ -104,10 +104,10 @@ def purity(px, size, ox, oy, pitch, nx, ny, step=4):
     return total / max(cells, 1)
 
 
-def fit(raw):
-    """(pitch, x offset, y offset, purity) of the grid the model drew on, searched near the template's."""
+def fit(raw, across):
+    """(pitch, x offset, y offset, purity) of the grid of `across` pixels the model drew on, searched near the template's."""
     px = raw.load()
-    expected = raw.width / (CELLS * FINER)
+    expected = raw.width / across
     best = (expected, 0.0, 0.0, 0.0)
     for scale in (1.0, 0.99, 1.01):
         pitch = expected * scale
@@ -121,9 +121,9 @@ def fit(raw):
     return best
 
 
-def read(raw, colours=56):
-    """The model's picture cell by cell: one palette colour a cell, magenta gone. Also the grid's purity."""
-    pitch, ox, oy, p = fit(raw)
+def read(raw, across=CELLS * FINER, colours=56):
+    """The model's picture as `across` pixels a row: one palette colour a cell, magenta gone. Also the grid's purity."""
+    pitch, ox, oy, p = fit(raw, across)
     nx, ny = int((raw.width - ox) / pitch), int((raw.height - oy) / pitch)
     indexed = raw.quantize(colours, method=Image.Quantize.MAXCOVERAGE, kmeans=2, dither=Image.Dither.NONE)
     pal, ip = indexed.getpalette(), indexed.load()
@@ -171,12 +171,24 @@ def body(im):
     return out
 
 
+def unfringed(frame):
+    """`frame` without the pink rim the magenta leaves on a shape's edge."""
+    px = frame.load()
+    wide, tall = frame.size
+    rim = [(x, y) for y in range(tall) for x in range(wide)
+           if px[x, y][3] and px[x, y][0] - px[x, y][1] > 70 and px[x, y][2] - px[x, y][1] > 70
+           and any(not (0 <= x + dx < wide and 0 <= y + dy < tall) or px[x + dx, y + dy][3] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for at in rim:
+        px[at] = (0, 0, 0, 0)
+    return frame
+
+
 def cut(name):
     """Reads source/buildings/<name>.png into assets/buildings/<name>.png; returns what to report."""
     raw = Image.open(SOURCE / f"{name}.png").convert("RGB")
     _, (_, _, wide, tall) = template(name)
     picture, p = read(raw)
-    picture = body(picture)
+    picture = body(unfringed(unfringed(picture)))
     box = picture.getbbox()
     want = wide * FINER
     # The building is as wide as its tiles: a little too wide loses the same from both sides.

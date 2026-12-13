@@ -1,11 +1,10 @@
-"""The map's buildings, drawn by code into assets/buildings/<name>_<tiles wide>.png.
+"""The block-ins of the map's buildings, drawn by code: tools/art/buildings.py draws the pictures over them.
 
-  .venv/bin/python engine/lillomon/tools/generate_buildings.py [--sheet out.png]
+  .venv/bin/python engine/lillomon/tools/generate_buildings.py --sheet out.png
 
-Every building is drawn straight on in the grain of the ground tiles: shapes two pixels and
-up, three tones a material, light from the upper left, one dark outline. A building is its
-footprint wide (16 pixels a tile) and two to five tiles tall; BUILDINGS lists them all.
-`--sheet` also writes them side by side, to look at them together.
+A block-in fixes what the map needs of a building: its footprint in tiles (16 pixels a tile
+here, half the world's grain), its least height and where its doors are. BUILDINGS lists them
+all. `--sheet` writes them side by side.
 """
 import random
 import sys
