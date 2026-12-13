@@ -6,10 +6,6 @@ const STARTERS := ["cangrillo", "lagarroca", "chispin"]
 ## Starters of earlier versions, which an older save may still hold as its first.
 const FORMER_STARTERS := ["ciguin", "chivasco", "cardillo"]
 
-## id -> {name, element, second (optional: its other element), don (what its line does differently, see
-## DONS), hp, attack, defence, speed, techniques [[id, level learnt]], catch (how readily it takes a
-## treat once beaten, 0 to 1), evolves ("" at the end), at (level),
-##        branches (optional: temperament -> what it grows into at `at`, in place of evolves)}
 ## What each don does, in the battle's own terms.
 const DONS := {
 	"fuelle": "one more aliento at the end of every turn",
@@ -21,6 +17,10 @@ const DONS := {
 	"tenaz": "it cannot be stunned",
 }
 
+## id -> {name, element, second (optional: its other element), don (what its line does differently, see
+## DONS), hp, attack, defence, speed, techniques [[id, level learnt]], catch (how readily it takes a
+## treat once beaten, 0 to 1), evolves ("" at the end), at (level),
+##        branches (optional: temperament -> what it grows into at `at`, in place of evolves)}
 const SPECIES := {
 	"ciguin": {"name": "Cigüín", "element": "viento", "don": "fuelle", "hp": 40, "attack": 48, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "cigona", "at": 10},
 	"cigona": {"name": "Cigoña", "element": "viento", "don": "fuelle", "hp": 58, "attack": 66, "defence": 52, "speed": 80, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "campanaria", "at": 31},
