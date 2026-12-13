@@ -50,11 +50,11 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 func test_every_person_has_a_walking_sheet() -> void:
 	for id in ["chica", "chico", "rival", "charo", "madre", "abuelo", "nina", "vecino", "revisor"]:
 		var sheet: Texture2D = load("res://assets/actors/%s.png" % id)
-		assert_eq(sheet.get_size(), Vector2(64, 128), id)
+		_whole_sheet(sheet, id)
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			var sheet: Texture2D = load("res://assets/actors/%s.png" % n.actor)
-			assert_eq(sheet.get_size(), Vector2(64, 128), n.id)
+			_whole_sheet(sheet, n.id)
 
 
 func test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round() -> void:
@@ -208,3 +208,10 @@ func test_every_building_covers_the_tiles_it_stands_on() -> void:
 				continue
 			assert_eq(picture.get_width(), b.size.x * LillomonTiles.SIZE, "%s is as wide as its tiles in %s" % [b.picture, map])
 			assert_gte(picture.get_height(), b.size.y * LillomonTiles.SIZE, "%s is as tall as its tiles in %s" % [b.picture, map])
+
+
+## A walking sheet: four frames a tile wide across, and four rows at least a tile tall.
+func _whole_sheet(sheet: Texture2D, who: String) -> void:
+	assert_eq(sheet.get_width(), LillomonWorld.FRAMES * LillomonTiles.SIZE, "%s: four frames a tile wide" % who)
+	assert_eq(sheet.get_height() % LillomonWorld.ROWS.size(), 0, "%s: four whole rows" % who)
+	assert_gte(LillomonWorld.frame_of(sheet).y, float(LillomonTiles.SIZE), "%s is at least a tile tall" % who)
