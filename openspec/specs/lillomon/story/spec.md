@@ -93,6 +93,24 @@ the player SHALL not step onto theirs, and they SHALL stand still while anybody 
 - *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
   `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
 
+### Requirement: The road toward Mejorada
+
+The path south of the Real Sitio SHALL lead to the Vega del Jarama, a route with tall grass, three
+trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
+a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. At its end a
+cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
+less often than in grass, a plaque and a thing to find; nobody stands in it. The guard SHALL stand
+at the route's far end, where the road leaves the demo.
+
+#### Scenario: past the first stamp
+- **WHEN** the player takes the path south out of the Real Sitio **THEN** they are on the Vega del Jarama
+- **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
+- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
+- **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
+- *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
+  `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
+  `test_a_ledge_is_jumped_down_and_never_climbed`
+
 ### Requirement: Things to find
 
 Maps SHALL hold things lying on open ground, in sight and off the ways in and out. The action

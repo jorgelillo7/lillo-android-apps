@@ -3,10 +3,14 @@
 ##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
 ##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
 ##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk   A poplar
+##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
+##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 class_name LillomonMaps
 extends RefCounted
 
-const WALKABLE := ".,=-~xpoqk"
+const WALKABLE := ".,=-~xpoqkaz"
+## A ledge: stepped onto only from above, and jumped down in the same stride.
+const LEDGE := "e"
 const START_MAP := "granja"
 const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.
@@ -27,7 +31,9 @@ const NIGHT := [20, 6]
 ##        finds (optional) [{id, at, item}]: a thing lying on the ground, taken once (FOUND + id),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
-##        levels [min, max]}
+##        levels [min, max],
+##        lair (optional: the ground creatures come out of, tall grass when absent),
+##        one_in (optional: one step in this many on that ground meets one, ENCOUNTER_ONE_IN when absent)}
 ## A road that is not open yet has no exit: a guard stands at its end.
 ## The start of the flag a save keeps for each thing found.
 const FOUND := "found_"
@@ -274,10 +280,10 @@ const MAPS := {
 			"T..BWDB....~..b....BDWB........wwT",
 			"T..........~...................wwT",
 			"T.,,,......~.......o.o.........wwT",
-			"T.,,,,.....f...................wwT",
-			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"T.,,,,.....~...................wwT",
+			"TTTTTTTTTTT~TTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}],
+		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1]}],
 		"npcs": [
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
@@ -285,7 +291,6 @@ const MAPS := {
 			{"id": "vet_realsitio", "at": [20, 15], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [15, 5], "actor": "abuela", "facing": "down"},
-			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 			{"id": "corredor_chopos", "at": [25, 10], "actor": "corredor", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
 			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
 			{"id": "pescadora", "at": [30, 13], "actor": "jubilada", "facing": "right"},
@@ -293,6 +298,63 @@ const MAPS := {
 		],
 		"signs": [{"at": [20, 8], "text": "sign_fernando"}, {"at": [13, 9], "text": "sign_espana"}, {"at": [30, 9], "text": "sign_chopos"}], "pictures": {"3,1": "factory_8", "12,1": "brick_4", "18,1": "brick_4", "6,5": "gradas_3", "3,12": "shop_4", "19,12": "vet_4"},
 		"wild": ["cardillo", "liebarro"], "night": [], "rare": "", "levels": [7, 9],
+	},
+	"vega": {
+		"rows": [
+			"TTTTTTTTTTTTTTT~TTTTTTTTTTTTTTTT",
+			"T....,,,,......~.........aawwwwT",
+			"T...,,,,,,.....~s...b....aawwwwT",
+			"T....,,,,......~.........ajwwwwT",
+			"T..............~~~~~~....aawwwwT",
+			"T..o................~...aaawwwwT",
+			"Teeeeeeeeeeee.......~...ajwwwwwT",
+			"T......,,,,,........~....aawwwwT",
+			"T.....,,,,,,,..~~~~~~....aawwwwT",
+			"T......,,,,,...~.........ajjwwwT",
+			"T..............~..,,,,...aawwwwT",
+			"T.H............~.,,,,,,..aawwwwT",
+			"T......eeeeeee.~..,,,,...aaawwwT",
+			"T..............~..........aawwwT",
+			"T...~~~~~~~~~~~~........m.aawwwT",
+			"T...~....................u.ajwwT",
+			"T...~..,,,,....ZZZZZZZ.....aawwT",
+			"T...~.,,,,,,...ZZZzZZZ..H..aawwT",
+			"T...~..,,,,.......~........aawwT",
+			"T...~~~~~~~~~~~~~~~~~~~....ajwwT",
+			"T.....................~..m.aawwT",
+			"T..o..........u.......~....aawwT",
+			"T.....................~....aawwT",
+			"TTTTTTTTTTTTTTTTTTTTTT~TTTTTTTTT",
+		],
+		"exits": [{"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [18, 17], "to": "catedral", "land": [5, 8]}],
+		"npcs": [
+			{"id": "remero", "at": [24, 5], "actor": "pescador", "facing": "left", "team": [["cangrillo", 10], ["cigona", 11]], "gives": "cantimplora"},
+			{"id": "hortelana", "at": [14, 10], "actor": "senora", "facing": "right", "team": [["cardillo", 11], ["madejo", 12], ["liebarro", 12]], "gives": "bocata"},
+			{"id": "chatarrero", "at": [20, 18], "actor": "obrero", "facing": "left", "team": [["latacol", 13], ["chivasco", 13], ["lucerna", 14]], "gives": "tortilla"},
+			{"id": "guardia_mejorada", "at": [22, 21], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
+		],
+		"finds": [{"id": "find_vega", "at": [2, 13], "item": "palomitas"}],
+		"signs": [{"at": [16, 2], "text": "sign_vega"}], "pictures": {},
+		"wild": ["liebarro", "ciguin", "chivasco", "cardillo"], "night": ["nocturcio"], "rare": "lucerna", "levels": [9, 12],
+	},
+	"catedral": {
+		"rows": [
+			"ZZZZZZZZZZZZ",
+			"ZZZVZZZZVZZZ",
+			"ZzzzzzzzzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzHzzzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzzmuzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzzzzzzzZ",
+			"ZZZZZzzZZZZZ",
+		],
+		"exits": [{"at": [5, 9], "to": "vega", "land": [18, 18]}, {"at": [6, 9], "to": "vega", "land": [18, 18]}],
+		"npcs": [],
+		"finds": [{"id": "find_catedral", "at": [10, 2], "item": "tortilla"}],
+		"signs": [{"at": [2, 3], "text": "sign_catedral"}], "pictures": {},
+		"wild": ["latacol", "nocturcio"], "night": [], "rare": "lucerna", "levels": [11, 13], "lair": "z", "one_in": 12,
 	},
 }
 
@@ -380,6 +442,24 @@ static func sign_at(map: String, at: Vector2i) -> String:
 	return ""
 
 
+## The ground of `map` that creatures come out of.
+static func lair(map: String) -> String:
+	return MAPS[map].get("lair", ",")
+
+
+## True when a walker on `from` may step toward `to`, the next tile: onto open ground, or down a
+## ledge when the ground under it is open (the stride then ends there, see landing).
+static func can_step(map: String, from: Vector2i, to: Vector2i) -> bool:
+	if tile(map, to) == LEDGE:
+		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN)
+	return walkable(map, to)
+
+
+## Where a stride from `from` toward `to` ends: `to`, or the tile under a ledge.
+static func landing(map: String, to: Vector2i) -> Vector2i:
+	return to + Vector2i.DOWN if tile(map, to) == LEDGE else to
+
+
 ## The things lying on the ground of `map`.
 static func finds(map: String) -> Array:
 	return MAPS[map].get("finds", [])
@@ -418,7 +498,7 @@ static func locals() -> Array:
 static func encounter(map: String, at: Vector2i, roll: float, pick: float, hour := 12, best := 99, luck := 1.0) -> Dictionary:
 	var m: Dictionary = MAPS[map]
 	var around := pool(map, hour)
-	if tile(map, at) != "," or around.is_empty() or roll >= 1.0 / ENCOUNTER_ONE_IN:
+	if not lair(map).contains(tile(map, at)) or around.is_empty() or roll >= 1.0 / int(m.get("one_in", ENCOUNTER_ONE_IN)):
 		return {}
 	var which: String = around[mini(int(pick * around.size()), around.size() - 1)]
 	if m.rare != "" and luck < 1.0 / RARE_ONE_IN:

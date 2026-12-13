@@ -9,10 +9,10 @@ extends Node2D
 const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio"}
+	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio"}
+	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "humedal", "catedral": "barrio"}
 const HOME := ["valleaguado", Vector2i(3, 5)]
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
@@ -926,7 +926,7 @@ func _stepped(at: Vector2i) -> void:
 		return
 	if not save.started():
 		return
-	if _calm > 0 and LillomonMaps.tile(world.map, at) == ",":
+	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
 		_calm -= 1
 		return
 	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf(), world.hour, save.best_level(), rng.randf())

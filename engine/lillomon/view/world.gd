@@ -525,7 +525,14 @@ func _try_step(direction: Vector2i) -> void:
 			facing = name
 	var target := player_at + direction
 	_place(player, player_at, facing, 0)
-	if not LillomonMaps.walkable(map, target) or person_at(target) != "":
+	var strides := 1.0
+	var blocked := not LillomonMaps.can_step(map, player_at, target) or person_at(target) != ""
+	if not blocked and LillomonMaps.landing(map, target) != target:
+		# Down a ledge: one longer stride to the ground under it.
+		target = LillomonMaps.landing(map, target)
+		strides = 1.6
+		blocked = person_at(target) != ""
+	if blocked:
 		if _bumped != target:
 			_bumped = target
 			LillomonSound.play("bump")
@@ -536,7 +543,7 @@ func _try_step(direction: Vector2i) -> void:
 	_stepping_to = target
 	_blades.visible = false
 	var tween := create_tween()
-	tween.tween_property(player, "position", _spot(target), step_seconds())
+	tween.tween_property(player, "position", _spot(target), step_seconds() * strides)
 	tween.finished.connect(func() -> void:
 		moving = false
 		player_at = target
