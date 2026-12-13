@@ -240,8 +240,14 @@ func _debug_start(args: PackedStringArray) -> bool:
 			if LilloArgs.has("--strike", args):
 				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
 		elif screen == "ask":
-			_challenge(LillomonMaps.npc(world.map, LilloArgs.value("--who", "entrenador_1", args)))
-			_ask_for_the_picture()
+			var asked := LilloArgs.value("--who", "entrenador_1", args)
+			for map: String in LillomonMaps.MAPS:
+				var who := LillomonMaps.npc(map, asked)
+				if who.has("team"):
+					if map != world.map:
+						world.show_map(map, Vector2i(who.at[0], who.at[1]) + Vector2i.DOWN, "up")
+					_challenge(who)
+					_ask_for_the_picture()
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":

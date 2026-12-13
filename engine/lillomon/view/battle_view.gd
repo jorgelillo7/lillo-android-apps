@@ -241,7 +241,7 @@ func _trainer_figure(tall: float) -> TextureRect:
 		figure.size = figure.texture.get_size() * PIXEL
 	else:
 		var frame := AtlasTexture.new()
-		frame.atlas = load("res://assets/actors/%s.png" % trainer)
+		frame.atlas = load(LillomonMaps.sheet(trainer))
 		frame.region = Rect2(Vector2.ZERO, LillomonWorld.FRAME)
 		figure.texture = frame
 		figure.size = LillomonWorld.FRAME * TRAINER_PIXEL

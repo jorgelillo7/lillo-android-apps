@@ -32,7 +32,8 @@ a bet has stakes in this game, and what it does to the rating on Google Play.
 Coins a game can earn without bets: **570** (pocket money 30, the rival 18 + up to 54, nine
 trainers 402, the leader 66). Spent in a simulated game: the vet 105 to 155; the shop 5 to 9 for a
 bot that buys only treats, 200 to 270 for one that also buys tortilla wedges. Held at the stamp:
-about 425 (buys treats only) or 160 to 255 (buys tortilla).
+about 425 (buys treats only) or 155 to 255 (buys tortilla). The bot starts buying wedges two
+trainers before it reaches the shop that sells them, so its shop spend is a little generous.
 
 Prizes that could be staked: 522 in all (rival 54, trainers 24, 30, 36, 48, 48, 48, 54, 54, 60,
 leader 66). Fights won of 100 with the team the route brings:
@@ -41,7 +42,7 @@ leader 66). Fights won of 100 with the team the route brings:
 |---|---|---|---|---|
 | route trainers and apprentices | 81 to 100 | 95 to 100 | 1 to 100 (most 45 to 95) | 43 to 100 (most 70 to 100) |
 | the rival's second fight | 100 | 100 | 100 | 100 |
-| the leader | 41 to 76 | 77 to 89 | 0 to 38 | 55 to 91 |
+| the leader | 26 to 44 | 65 to 75 | 0 to 25 | 35 to 72 |
 
 So on normal a bet on a route trainer is nearly free money: staking everything adds about
 +400 coins to a 570-coin game, and only the leader is a real wager. On tough the stakes are real
@@ -63,7 +64,8 @@ about 1,000 coins has nothing to spend it on. Before a bet ships, at least two o
 
 ## Google Play's content rating
 
-What Google and the rating bodies publish (read 13 Dec 2026):
+What Google and the rating bodies publish (read 13 Dec 2026; the quotations are excerpts, with
+`[...]` where words are left out):
 
 - Google Play's gambling policy is about real money. It bars "content or services that enable or
   facilitate users' ability to wager, stake, or participate [...] (including in-app items purchased
@@ -84,8 +86,9 @@ What Google and the rating bodies publish (read 13 Dec 2026):
   gambling, it gets a PEGI 12", and "Simulation of gambling, like games of chance that are normally
   carried out in casinos or gambling halls, [...] will be classified with a PEGI 18"
   ([PEGI: what do the labels mean](https://pegi.info/what-do-the-labels-mean)).
-- Google's Families policy does not allow real or simulated gambling in apps directed at children
-  (same ratings page, policy overlay). The other games of this account are rated for everyone.
+- Not checked at its source: a search summary said Google's Families policy bars real or simulated
+  gambling in apps directed at children. Read that policy before any build with a bet, and compare
+  with the rating the account's other games hold.
 
 Not found: the wording of the questionnaire's own gambling question in Play Console. It has to be
 read when the rating is filled in, and answered as it is asked: "misrepresentation of your app's

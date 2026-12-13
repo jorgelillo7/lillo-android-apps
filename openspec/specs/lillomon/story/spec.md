@@ -73,8 +73,9 @@ mark for each creature they bring; nobody stands behind a wild one.
 
 Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) SHALL have at least
 four people who only talk, and whoever only talks SHALL say something else when spoken to again,
-coming round to the first after the last. A beaten trainer SHALL have more than one thing to say
-too. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
+coming round to the first after the last; Aunt Charo speaks by the stage of the story, and the
+guard at the bridge has his two lines and says so. A beaten trainer SHALL have more than one thing
+to say too, but the leader, who shows the closing screen again. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
 a straight line between two tiles and back, in plain sight, off the ways in and out, standing a
 while at each end. They SHALL not step onto the player or onto a tile the player is stepping to,
 the player SHALL not step onto theirs, and they SHALL stand still while anybody is speaking.

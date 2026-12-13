@@ -370,7 +370,7 @@ func face(look: String) -> void:
 
 func _sprite(actor: String) -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = load("res://assets/actors/%s.png" % actor)
+	sprite.texture = load(LillomonMaps.sheet(actor))
 	sprite.centered = false
 	sprite.offset = Vector2(0, -FRAME.y + 2)
 	sprite.region_enabled = true
