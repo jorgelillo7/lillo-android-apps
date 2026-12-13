@@ -263,15 +263,17 @@ def platform(seed):
 
 
 def track(seed):
-    im = solid((128, 112, 100, 255), [(104, 90, 82, 255), (150, 134, 120, 255), (104, 90, 82, 255)], seed, 26)
+    """A railway line across the tile: pale ballast, wooden sleepers and two rails lit from above."""
+    im = solid((204, 192, 178, 255), [(182, 168, 156, 255), (224, 214, 200, 255), (182, 168, 156, 255)], seed, 18)
     d = ImageDraw.Draw(im)
     for x in (2, 10):
-        d.rectangle((x, 1, x + 3, 14), fill=(92, 64, 48, 255))
-        d.line((x, 1, x, 14), fill=(120, 86, 62, 255))
+        d.rectangle((x, 1, x + 3, 14), fill=(150, 108, 80, 255))
+        d.line((x, 1, x, 14), fill=(186, 140, 104, 255))
+        d.line((x + 3, 1, x + 3, 14), fill=(112, 78, 62, 255))
     for y in (3, 11):
-        d.line((0, y, 15, y), fill=(206, 210, 222, 255))
-        d.line((0, y + 1, 15, y + 1), fill=(120, 124, 144, 255))
-        d.line((0, y + 2, 15, y + 2), fill=(52, 44, 44, 255))
+        d.line((0, y, 15, y), fill=(232, 236, 244, 255))
+        d.line((0, y + 1, 15, y + 1), fill=(150, 156, 178, 255))
+        d.line((0, y + 2, 15, y + 2), fill=(96, 92, 110, 255))
     return im
 
 
@@ -690,16 +692,26 @@ def lamp():
 
 
 def fountain():
-    im = Image.new("RGBA", (S, 24), CLEAR)
+    """A round stone fountain: a basin of water, a column with a bowl, and the water falling from it."""
+    im = Image.new("RGBA", (30, 30), CLEAR)
     d = ImageDraw.Draw(im)
-    d.ellipse((0, 10, 15, 22), fill=(200, 202, 212, 255))
-    d.ellipse((2, 11, 13, 19), fill=(60, 140, 208, 255))
-    d.arc((2, 11, 13, 19), 200, 340, fill=(120, 190, 232, 255))
-    d.rectangle((7, 5, 8, 15), fill=(170, 172, 188, 255))
-    d.ellipse((5, 3, 10, 7), fill=(220, 222, 232, 255))
-    for x, y in ((4, 2), (11, 2), (3, 6), (12, 6), (7, 0), (8, 1)):
-        im.putpixel((x, y), (200, 232, 250, 255))
-    d.arc((0, 10, 15, 22), 20, 160, fill=(140, 142, 162, 255))
+    stone, lit, dark = (214, 212, 222, 255), (244, 244, 250, 255), (150, 152, 178, 255)
+    d.ellipse((1, 13, 28, 27), fill=stone)
+    d.chord((1, 13, 28, 27), 20, 160, fill=dark)
+    d.ellipse((1, 12, 28, 23), fill=lit)
+    d.ellipse((3, 13, 26, 22), fill=WATER[0])
+    d.arc((3, 13, 26, 22), 180, 300, fill=WATER[2])
+    for x, y in ((7, 17), (19, 19), (12, 20), (21, 15)):
+        d.line((x, y, x + 2, y), fill=WATER[1])
+    d.rectangle((13, 8, 16, 18), fill=stone)
+    d.line((13, 8, 13, 18), fill=lit)
+    d.line((16, 8, 16, 18), fill=dark)
+    d.ellipse((9, 5, 20, 10), fill=stone)
+    d.ellipse((10, 5, 19, 8), fill=WATER[0])
+    d.arc((9, 5, 20, 10), 20, 160, fill=dark)
+    d.rectangle((14, 2, 15, 5), fill=lit)
+    for x, y in ((14, 0), (15, 1), (11, 2), (18, 2), (8, 9), (8, 11), (21, 9), (21, 11), (7, 13), (22, 13)):
+        im.putpixel((x, y), WATER[1])
     return outlined(im)
 
 
