@@ -31,8 +31,14 @@ GROWN = ("A simplified cartoon creature, not a realistic animal: a few big simpl
 KIN = ("The grown form of the reference parakeet, clearly the same family: bright leaf-green body, a pale grey face "
   "mask and pale grey belly, a bright saturated orange beak and orange feet, never brown, and a tail ending in a "
   "leaf. It has outgrown the reference's round baby shape: do not copy its proportions, its big head or its pose. ")
+TEEN = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
+  "no drawn feather detail. A teenager, halfway between a round baby and a grown-up: taller than it is wide, a head "
+  "about two fifths of its height, round eyes a little smaller than a baby's with a raised brow, a body that has "
+  "stretched and slimmed, legs a little too long for it. Cheeky and sure of itself, still friendly. ")
 ## Drawn with GROWN in place of CUTE.
 COOL = {"pregonal", "siestal", "verbenal"}
+## The mascot's line past the mascot: each has its style paragraph and is cut in the mascot's colours.
+LINE = {"parlanchon": TEEN} | {name: GROWN for name in COOL}
 ## The mascot is the style reference of the others.
 REFERENCE = "parlotin"
 CREATURES = {
@@ -49,8 +55,9 @@ CREATURES = {
   "cardillo": (BABY + "A baby common hedgehog curled into a round ball on four tiny feet: warm chestnut-brown fur on its face, ears and paws with a lighter tan muzzle and a black button nose, its whole back a cap of short stiff grey-blue spines with silvery tips, like the prickles of a thistle, pointing up and back. Nothing grows on its head or back: no flower, no bud, no leaves, no grass. Shy smile. The face is brown, never cream or white, and the back is grey-blue, never green. Plant element.", "green"),
   "erizal": (MIDDLE + "A round common hedgehog walking on four short legs: warm chestnut-brown fur on its face, ears, belly and paws with a lighter tan muzzle and a black nose, its back a thick coat of long stiff grey-blue spines with silvery tips, and from the middle of its back one big thistle head on a short thorny stalk: a globe of thin spiky bright purple bristles above a spiny grey-green cup. Cheeky look. The face is brown, never cream or white, and the back is grey-blue and spiny, never a green lawn. Plant element.", "green"),
   "cardonal": (FINAL + "A big broad common hedgehog standing firmly on four sturdy legs, never upright: warm chestnut-brown fur on its face, ears, chest and legs with a tan muzzle and a black nose, a great mane of long stiff grey-blue spines with silvery tips swept back over its whole back, and three large thistle heads rising from it on thorny stalks, each a globe of thin spiky bright purple bristles above a spiny grey-green cup, one small bee beside them. Proud friendly smile. Few big shapes. The face is brown, never cream or white, and the back is grey-blue and spiny, never green. Plant element.", "green"),
+  "parlanchon": ("The middle stage of the reference parakeet, clearly the same creature a little older: bright leaf-green body, a pale grey face mask and pale grey belly, a bright saturated orange beak and orange feet, never brown. A lanky teenage parakeet standing upright with its chest out and one foot forward. The single feather on its head has straightened: it stands straight up, thick and green, with one small round green dot of feather floating just above its tip, so that together they look like an exclamation mark. Its first real wings: each ends in three short finger feathers, one wing on its hip. It looks at the viewer sideways out of the corner of its eye with one brow raised and a cocky half smile, beak closed. A long tail that ends in a leaf and curls upward behind it. Nothing else on its head: no crest, no quiff, no mohawk, no tuft. No music notes, no hat, no objects. No blue anywhere on the creature. Plant element.", "magenta"),
   "pregonal": (KIN + "The early riser, a town crier at dawn: tall and upright with a long neck and its chest out, slim and fast, head held high. Its head feathers are five long golden-yellow plumes combed straight back like the rays of a rising sun, streaming behind its head, not a fan and not a tuft. Long pointed wings, one folded at its side like a short cape and one raised, each ending in three golden-yellow finger feathers. A small shiny brass crier's horn hangs on a red cord against its pale chest. Beak open in a proud call, one eye fixed on the viewer. A long tail ending in two narrow green leaf streamers, no flame shape. No blue anywhere on the creature. Light and wind elements.", "magenta"),
-  "siestal":  (KIN + "The napper, the heavy one of an August siesta: very big, broad and heavy, wider than it is tall, sitting planted on the ground like a doorman who will not move, thick strong wings crossed over its pale belly. One eye shut, the other half open and fixed on the viewer under a heavy brow, an unbothered half smile, one golden wheat straw held in the corner of its bright orange beak. A closed parasol made of one big rolled green leaf on a brown stick rests on its shoulder like a club. The feathers of its back and shoulders lie in broad horizontal rows like the slats of a green wooden roll-up blind, seen as three or four dark bands at the edge of its back. A short curled feather droops over its forehead. A thick tail ending in a broad leaf lies curled on the ground beside it. Nothing on or above its head: no hat, no leaf roof. No blue anywhere on the creature. Plant element.", "magenta"),
+  "siestal":  (KIN + "The napper, the heavy one of an August siesta: very big, broad and heavy, wider than it is tall, sitting planted on the ground like a doorman who will not move, one thick strong wing folded across its pale belly. One eye shut, the other half open and fixed on the viewer under a heavy brow, an unbothered half smile, one golden wheat straw held in the corner of its bright orange beak. Its other wing holds a half-open beach parasol on a short brown pole, leaning on its shoulder and tilted behind its head like a round sunshade: a wide shallow dome in two alternating greens with five clear ribs and a scalloped edge, plainly an umbrella, never a closed stick, a spear, a leek or a stalk. Its back, shoulders and sides are smooth plain green feathers. One short feather droops forward over its forehead in a soft open curl like a comma: not a ring, not a loop. A thick tail ending in a broad leaf lies curled on the ground beside it. A bird: no shell, no plates, no scales, no segments, nothing like a turtle. No blue anywhere on the creature. Plant element.", "magenta"),
   "verbenal": (KIN + "The night owl, the sharpest dancer of a village fiesta at night: lean and quick, standing with one foot forward and its shoulders back. Its head feathers are deep night violet and shaped like a flat cap pulled down at a tilt over one eye, with a short peak. The tips of its long pointed wings and the last third of its tail shade to the same deep night violet. Narrow glowing amber-yellow eyes and a sly sideways grin. A string of six big round glowing fairground bulbs in yellow, red and orange on a dark cord is wound round its long tail and slung over one shoulder across its chest like a sash, each bulb a clear round ball with a white highlight. One wing on its hip. No lightning-bolt shape and no zigzag anywhere. No blue anywhere on the creature. Electric and shadow elements.", "magenta"),
   "madejo": ("A chubby round silkworm caterpillar sitting inside a ball of pale golden thread like a nest, leaf-green segmented body with a cream belly, a big round head with two tiny feelers, one loose thread held in its mouth like a lasso, a small green mulberry leaf stuck on top of the ball, pleased cheeky look. Plant element.", "blue"),
   "sedalia": (FINAL + "The grown form of a silkworm: a plump round silk moth with a fluffy cream body, a small leaf-green face with two big feathery feelers, four broad rounded wings of pale gold silk with one green leaf-shaped mark on each, a loose thread trailing from its feet like a ribbon, calm proud look. Plant and wind elements.", "blue"),
@@ -232,19 +239,19 @@ def main(names):
     for name in names or CREATURES:
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
-        text = STYLE + (GROWN if name in COOL else CUTE) + text
+        text = STYLE + LINE.get(name, CUTE) + text
         if key == "blue":
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text, "--transparent", "--key", key, "--aspect", "1:1"]
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
-            round_too = "" if name in COOL else ", roundness"
+            round_too = "" if name in LINE else ", roundness"
             cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
         subprocess.run(cmd, check=True)
         if key == "blue":
             key_blue(raw)
-        if name in COOL:
+        if name in LINE:
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:
             snap(raw, OUT / f"{name}.png")
