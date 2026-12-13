@@ -13,6 +13,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from generate_tiles import grown
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "buildings"
 S = 16
@@ -397,7 +399,7 @@ def main(args):
     OUT.mkdir(parents=True, exist_ok=True)
     made = {name: build(name, spec) for name, spec in BUILDINGS.items()}
     for name, im in made.items():
-        im.save(OUT / f"{name}.png")
+        grown(im).save(OUT / f"{name}.png")
     if "--sheet" in args:
         across = sum(im.width + 8 for im in made.values())
         sheet = Image.new("RGBA", (across, max(im.height for im in made.values()) + 8), (112, 188, 108, 255))

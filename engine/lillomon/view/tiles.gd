@@ -4,7 +4,7 @@
 class_name LillomonTiles
 extends RefCounted
 
-const SIZE := 16
+const SIZE := 32
 const HALF := SIZE / 2
 ## Art pixels to one pixel of the 16-pixel grain: a distance written for that grain is multiplied by it.
 const GRAIN := SIZE / 16
