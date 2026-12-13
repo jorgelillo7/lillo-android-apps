@@ -63,12 +63,16 @@ func rank() -> int:
 	return LillomonTechniques.rank(level)
 
 
-## Every technique it has learnt by its level, in the order learnt.
+## Every technique it has learnt by its level, in the order learnt; its form's signature, which
+## it has for being that form whatever its level, comes last.
 func learnt() -> Array:
 	var known: Array = []
 	for t in data().techniques:
 		if level >= t[1] and not known.has(t[0]):
 			known.append(t[0])
+	var own := LillomonTechniques.signature(species)
+	if own != "":
+		known.append(own)
 	return known
 
 

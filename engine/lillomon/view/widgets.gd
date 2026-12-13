@@ -364,6 +364,10 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		if family.has(job):
 			lines.append(texts.t("tech_" + job) % " / ".join(ranks.map(func(r: int) -> String:
 				return str(LillomonTechniques.by_rank(id, job, r)))))
+	if LillomonTechniques.is_signature(id):
+		lines.insert(1, texts.t("tech_signature") % LillomonBestiary.SPECIES[family.of].name)
+	elif top > 0:
+		lines.insert(1, texts.t("tech_ranks") % " · ".join(ranks.map(func(r: int) -> String: return LillomonTechniques.label(id, r, texts.language))))
 	return "\n".join(lines)
 
 
@@ -376,7 +380,7 @@ static func technique_card(id: String, who: LillomonMonster, texts: LillomonText
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	inside.add_child(top)
-	top.add_child(text(str(LillomonTechniques.FAMILIES[id][texts.language]), 24, LillomonPalette.INK, true))
+	top.add_child(text(LillomonTechniques.label(id, who.rank(), texts.language), 24, LillomonPalette.INK, true))
 	top.add_child(element_chip(LillomonTechniques.element(id), texts))
 	var about := text(technique_about(id, who, texts), 22, LillomonPalette.MUTED)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

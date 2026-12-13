@@ -51,6 +51,46 @@ uses the game says where to choose.
   `test_every_element_has_two_families_with_different_jobs_and_names_in_both_languages`,
   `test_every_technique_explains_itself`, `test_a_technique_gains_a_rank_with_level`
 
+### Requirement: A name for each rank
+
+A technique family that hits SHALL have a name of its own for each of its three ranks, rising in
+tone, in both languages; a family that does no damage keeps one. The rank's name is what is
+shown wherever the technique is named: the fight's buttons, its lines, the creature's page, the
+picker and the help. No name is shared by two techniques or by a technique and a creature, and
+every name fits a fight button at its narrowest. A creature whose level opens a new rank in a
+fight is told what its hits are called now. Ids do not change with the names, so a saved choice
+of techniques still loads.
+
+#### Scenario: the names
+- **WHEN** a family that hits is named at ranks 0, 1 and 2 **THEN** it has three different names, none with a "+"
+- **WHEN** a family that does no damage, or a signature, is named at any rank **THEN** the name is the same
+- **WHEN** every name in a language is listed with the creatures' **THEN** none appears twice
+- **WHEN** any name is written at the fight button's size **THEN** it fits between the breath it costs and the mark at the other end, three buttons side by side
+- **WHEN** a creature reaches level 8 in a fight **THEN** a line names its hits at their new rank
+- *Verifies:* `test_a_technique_gains_a_rank_with_level`,
+  `test_a_family_that_hits_has_a_name_for_each_rank_and_no_name_is_said_twice`,
+  `test_every_technique_name_fits_its_fight_button`,
+  `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
+
+### Requirement: Signature techniques
+
+Every last form of a line SHALL know one technique no other species learns: a hit of one of its
+elements that costs more breath than any family at every rank, hits harder than its other hits
+of that element (one with recoil aside) and does something of its own. The creature has it for
+being that form, whatever its level: it is announced in the fight where it grows into the form,
+and a creature saved in that form before the technique existed has it to choose, what was chosen
+for it left as it was. A creature that grows into nothing and from nothing has none.
+
+#### Scenario: the last form's own
+- **WHEN** the species are listed **THEN** exactly those something grows into and that grow no further have a signature, each a different one, none in any species' list
+- **WHEN** a creature grows into its last form in a fight **THEN** "has learnt its own technique" names it
+- **WHEN** a saved last form with three techniques chosen is loaded **THEN** it uses those three and may choose its signature
+- **WHEN** Derrumbe, Trasnochada, Siestón or Pregón is used **THEN** its user's defence rises, it goes first, its user heals, the foe's attack falls
+- *Verifies:* `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`,
+  `test_a_creature_gets_its_signature_on_growing_into_its_last_form_and_an_old_one_has_it_to_choose`,
+  `test_each_signature_does_what_its_card_says`,
+  `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
+
 ### Requirement: Dons
 
 Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or

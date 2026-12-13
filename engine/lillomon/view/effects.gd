@@ -238,6 +238,76 @@ class Strike extends Node2D:
 					_shard(to, 20.0 + 18.0 * hit, 0.3, Color(_shade(1), fade), 6, 0.45)
 
 
+## How long a signature's wave takes to cross the fight.
+const SWEEP := 0.7
+
+
+## A signature technique's wave: the fight goes dark and three bands of the element's colours
+## cross the whole of it, with streaks ahead of them. `t` runs 0 to 1 over the crossing.
+class Sweep extends Node2D:
+	var element := "neutral"
+	var area := Vector2.ZERO
+	var rightward := true
+	var t := 0.0: set = _set_t
+	var _seed := 0
+
+	func _set_t(value: float) -> void:
+		t = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var shades: Array = LillomonEffects.COLOURS[element]
+		var swell := sin(PI * t)
+		draw_rect(Rect2(Vector2.ZERO, area), Color((shades[2] as Color).darkened(0.7), 0.6 * swell))
+		var lean := area.y * 0.45
+		var reach := area.x + lean
+		var bands := [[0.0, 0.46, shades[2]], [0.1, 0.26, shades[1]], [0.17, 0.1, shades[0]]]
+		for band: Array in bands:
+			var front := -lean + (reach + area.x * 0.6) * t - area.x * float(band[0])
+			var back := front - area.x * float(band[1])
+			var corners := PackedVector2Array([Vector2(back + lean, 0), Vector2(front + lean, 0), Vector2(front, area.y), Vector2(back, area.y)])
+			if not rightward:
+				for i in corners.size():
+					corners[i].x = area.x - corners[i].x
+			draw_colored_polygon(corners, Color(band[2] as Color, 0.85 * minf(1.0, swell * 1.6)))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = _seed
+		for i in 18:
+			var y := rng.randf() * area.y
+			var long := area.x * rng.randf_range(0.08, 0.22)
+			var head := -long + (area.x + long * 2.0) * fposmod(t * rng.randf_range(1.3, 2.2) + rng.randf(), 1.0)
+			if not rightward:
+				head = area.x - head - long
+			draw_rect(Rect2(head, y, long, maxf(1.0, area.y * 0.008)), Color(shades[0] as Color, 0.9 * swell))
+		if t > 0.8:
+			draw_rect(Rect2(Vector2.ZERO, area), Color(1, 1, 1, (t - 0.8) * 3.0))
+
+
+## A signature's wave of `element` over the whole of `parent`, set at its start and not yet
+## moving; it crosses from the left when `rightward`.
+static func sweeping(parent: Control, element: String, rightward: bool) -> Sweep:
+	var onto := _onto(parent)
+	var wave := Sweep.new()
+	wave.name = "Sweep"
+	wave.element = element if COLOURS.has(element) else "neutral"
+	wave.area = parent.size / float(onto[1])
+	wave.rightward = rightward
+	wave.z_index = 4
+	wave._seed = randi()
+	onto[0].add_child(wave)
+	return wave
+
+
+## Plays a signature's wave across `parent` and returns once it has crossed.
+static func sweep(parent: Control, element: String, rightward: bool) -> void:
+	var wave := sweeping(parent, element, rightward)
+	var crossing := wave.create_tween()
+	crossing.tween_property(wave, "t", 1.0, SWEEP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await crossing.finished
+	wave.queue_free()
+	flash(parent, COLOURS[wave.element][0], 0.5)
+
+
 ## A white wash over `parent` that fades: lightning and light.
 static func flash(parent: Control, colour: Color, strength := 0.55) -> void:
 	var wash := ColorRect.new()

@@ -1,5 +1,6 @@
-## Technique families. Each has three ranks (plain, +, ++) unlocked by level; a rank costs more
-## aliento, hits harder and is likelier to leave its mark, and the player chooses which to use.
+## Technique families. Each has three ranks unlocked by level; a rank costs more aliento, hits
+## harder, is likelier to leave its mark and has a name of its own, and the player chooses which to
+## use. A line's last form also has a signature: one technique no other species learns.
 class_name LillomonTechniques
 extends RefCounted
 
@@ -29,7 +30,8 @@ const REST_COVER := 0.5
 ## What the hit after a rest adds.
 const REST_BOOST := 1.5
 
-## id -> {es, en, element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
+## id -> {es, en (one name, or one per rank for a family that hits), of (optional: the one species
+##        that knows it, its last form's signature, learnt on growing into it), element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
 ##        state + chance [per rank] (optional: leaves the target in that state),
 ##        stat + by + on ("self"/"foe") + chance [per rank] (optional: moves a stat a stage),
 ##        and optional jobs: first (acts before speed is looked at), recoil (share of the damage the user
@@ -37,11 +39,11 @@ const REST_BOOST := 1.5
 ##        drain [per rank] (aliento the target loses), pounce (times the damage on a target with a
 ##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
 const FAMILIES := {
-	"embestida": {"es": "Arreón", "en": "Barge", "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
-	"picotazo": {"es": "Capón", "en": "Beak Rap", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
-	"pinza": {"es": "Pinza", "en": "Pinch", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
-	"mordisco": {"es": "Dentellada", "en": "Chomp", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
-	"guardia": {"es": "Guardia", "en": "Guard", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+	"embestida": {"es": ["Arreón", "Empellón", "Atropello"], "en": ["Barge", "Shove", "Trample"], "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
+	"picotazo": {"es": ["Capón", "Colleja", "Estacazo"], "en": ["Beak Rap", "Beak Clout", "Hammer Beak"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"pinza": {"es": ["Pinza", "Alicate", "Mordaza"], "en": ["Pinch", "Clasp", "Iron Vice"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"mordisco": {"es": ["Dentellada", "Bocado", "Tarascada"], "en": ["Chomp", "Gnash", "Maul"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"guardia": {"es": "Guardia", "en": "Brace", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
 	"brio": {"es": "Brío", "en": "Vim", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "attack", "by": 2, "on": "self", "chance": [100, 100, 100]},
@@ -49,36 +51,60 @@ const FAMILIES := {
 		"stat": "attack", "by": -2, "on": "foe", "chance": [100, 100, 100]},
 	"zancadilla": {"es": "Zancadilla", "en": "Trip", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
 		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100], "drain": [3, 3, 3]},
-	"ascua": {"es": "Brasa", "en": "Cinder", "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"ascua": {"es": ["Rescoldo", "Brasero", "Hoguera"], "en": ["Hot Coal", "Brazier", "Bonfire"], "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "quemado", "chance": [10, 25, 40]},
-	"chorro": {"es": "Manguerazo", "en": "Hosing", "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"chorro": {"es": ["Manguerazo", "Tromba", "Gota fría"], "en": ["Hosing", "Downpour", "Cloudburst"], "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "empapado", "chance": [10, 25, 40]},
-	"pincho": {"es": "Pincho", "en": "Prickle", "element": "planta", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"pincho": {"es": ["Pincho", "Abrojo", "Zarzal"], "en": ["Prickle", "Burr", "Bramble"], "element": "planta", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"state": "enredado", "chance": [10, 25, 40]},
-	"rafaga": {"es": "Ventolera", "en": "Squall", "element": "viento", "power": [50, 75, 105], "cost": [3, 6, 10],
+	"rafaga": {"es": ["Ventolera", "Ventarrón", "Solano"], "en": ["Draught", "Bluster", "Windstorm"], "element": "viento", "power": [50, 75, 105], "cost": [3, 6, 10],
 		"stat": "defence", "by": -1, "on": "foe", "chance": [15, 30, 50]},
-	"pedrada": {"es": "Cantazo", "en": "Cobble Toss", "element": "roca", "power": [60, 90, 125], "cost": [4, 7, 11], "accuracy": 85},
-	"calambre": {"es": "Calambre", "en": "Jolt", "element": "rayo", "power": [45, 70, 95], "cost": [3, 6, 10],
+	"pedrada": {"es": ["Cantazo", "Adoquinazo", "Pedrea"], "en": ["Cobble Toss", "Stone Volley", "Rubble Rain"], "element": "roca", "power": [60, 90, 125], "cost": [4, 7, 11], "accuracy": 85},
+	"calambre": {"es": ["Calambre", "Chisporroteo", "Tronada"], "en": ["Tingle", "Crackle", "Dry Thunder"], "element": "rayo", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"state": "aturdido", "chance": [15, 25, 40]},
-	"chatarrazo": {"es": "Chatarrazo", "en": "Scrap Bash", "element": "metal", "power": [55, 85, 120], "cost": [4, 7, 11], "accuracy": 90},
-	"lodazo": {"es": "Lodazo", "en": "Bog Splat", "element": "tierra", "power": [45, 70, 95], "cost": [3, 6, 10],
+	"chatarrazo": {"es": ["Chatarrazo", "Hierrazo", "Desguace"], "en": ["Scrap Bash", "Iron Clout", "Scrap Crush"], "element": "metal", "power": [55, 85, 120], "cost": [4, 7, 11], "accuracy": 90},
+	"lodazo": {"es": ["Lodazo", "Fangal", "Cenagal"], "en": ["Bog Splat", "Mire", "Quagmire"], "element": "tierra", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"stat": "speed", "by": -1, "on": "foe", "chance": [30, 45, 60]},
-	"destello": {"es": "Relumbrón", "en": "Glint", "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
+	"destello": {"es": ["Relumbrón", "Deslumbre", "Solazo"], "en": ["Glint", "Dazzle", "Sunblaze"], "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [20, 30, 45]},
-	"susto": {"es": "Susto", "en": "Fright", "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
-	"fogonazo": {"es": "Fogonazo", "en": "Flare-up", "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
-	"buche": {"es": "Buche", "en": "Mouthful", "element": "agua", "power": [40, 60, 85], "cost": [2, 4, 7], "breath": [2, 3, 4]},
-	"savia": {"es": "Savia", "en": "Sip", "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
-	"soplido": {"es": "Soplido", "en": "Puff", "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
-	"parapeto": {"es": "Parapeto", "en": "Rampart", "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
+	"susto": {"es": ["Susto", "Sobresalto", "Pavor"], "en": ["Fright", "Dread", "Terror"], "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
+	"fogonazo": {"es": ["Fogonazo", "Petardazo", "Traca"], "en": ["Flare-up", "Backblast", "Powder Keg"], "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
+	"buche": {"es": ["Buche", "Trago", "Caudal"], "en": ["Mouthful", "Swig", "Guzzle"], "element": "agua", "power": [40, 60, 85], "cost": [2, 4, 7], "breath": [2, 3, 4]},
+	"savia": {"es": ["Jugo", "Néctar", "Cosecha"], "en": ["Sip", "Nectar", "Harvest"], "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
+	"soplido": {"es": ["Soplido", "Resoplido", "Bufido"], "en": ["Whiff", "Huff", "Snort"], "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
+	"parapeto": {"es": ["Parapeto", "Tapia", "Muralla"], "en": ["Rampart", "Bulwark", "Bastion"], "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
-	"descarga": {"es": "Calambrazo", "en": "Livewire", "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
-	"limadura": {"es": "Limadura", "en": "Filing", "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
+	"descarga": {"es": ["Calambrazo", "Cortocircuito", "Apagón"], "en": ["Livewire", "Short Circuit", "Blackout"], "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
+	"limadura": {"es": ["Limadura", "Escofina", "Esmeril"], "en": ["Filing", "Rasp", "Grinder"], "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": -1, "on": "foe", "chance": [50, 70, 90]},
-	"polvareda": {"es": "Polvareda", "en": "Dust Cloud", "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},
+	"polvareda": {"es": ["Polvareda", "Tolvanera", "Terral"], "en": ["Dust Cloud", "Dust Devil", "Dust Storm"], "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},
 	"clarear": {"es": "Clarear", "en": "Daybreak", "element": "luz", "power": [0, 0, 0], "cost": [3, 3, 3], "cleanse": true,
 		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
-	"acecho": {"es": "Acecho", "en": "Lurk", "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
+	"acecho": {"es": ["Acecho", "Emboscada", "Encerrona"], "en": ["Lurk", "Ambush", "Cornered"], "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
+	"riada": {"es": "Riada", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "empapado", "chance": [30, 40, 50]},
+	"derrumbe": {"es": "Derrumbe", "en": "Cave-in", "of": "murallon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],
+		"stat": "defence", "by": 1, "on": "self", "chance": [40, 50, 60]},
+	"tormenton": {"es": "Tormentón", "en": "Storm Front", "of": "relampardal", "element": "rayo", "power": [50, 75, 130], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [20, 30, 40], "pounce": 1.5},
+	"hornada": {"es": "Hornada", "en": "Kiln Blast", "of": "hornazo", "element": "fuego", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "quemado", "chance": [60, 70, 80]},
+	"cardazo": {"es": "Cardazo", "en": "Thistle Lash", "of": "cardonal", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16], "pierce": true},
+	"campanada": {"es": "Campanada", "en": "Bell Toll", "of": "campanaria", "element": "viento", "power": [55, 80, 130], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [30, 40, 50]},
+	"pregon": {"es": "Pregón", "en": "Clarion", "of": "pregonal", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"sieston": {"es": "Siestón", "en": "Deep Slumber", "of": "siestal", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16], "sip": 0.5},
+	"verbenazo": {"es": "Verbenazo", "en": "Revelry", "of": "verbenal", "element": "rayo", "power": [55, 80, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
+	"atolladero": {"es": "Atolladero", "en": "Bog Down", "of": "barrizal", "element": "tierra", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"farolazo": {"es": "Farolazo", "en": "Lamp Blaze", "of": "farolera", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "quemado", "chance": [40, 50, 60]},
+	"trasnochada": {"es": "Trasnochada", "en": "Dead of Night", "of": "trasnochon", "element": "oscuridad", "power": [55, 80, 120], "cost": [6, 10, 16], "first": true},
+	"bidonazo": {"es": "Bidonazo", "en": "Barrel Slam", "of": "bidoncol", "element": "metal", "power": [60, 90, 150], "cost": [6, 10, 16], "recoil": 0.25},
+	"urdimbre": {"es": "Urdimbre", "en": "Silk Snare", "of": "sedalia", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "enredado", "chance": [50, 60, 70]},
+	"bigotazo": {"es": "Bigotazo", "en": "Barbel Lash", "of": "barbazo", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16], "breath": [4, 5, 6]},
 }
 
 
@@ -129,6 +155,21 @@ static func chance(id: String, at_rank: int) -> int:
 	return c[at_rank] if not c.is_empty() else 0
 
 
-## "Brasa", "Brasa+" or "Brasa++".
+## What `id` is called at `at_rank`: a family that hits has a name for each rank, rising with it;
+## the others, and a signature, have one.
 static func label(id: String, at_rank: int, language: String) -> String:
-	return str(FAMILIES[id][language]) + "+".repeat(at_rank if hits(id) else 0)
+	var called: Variant = FAMILIES[id][language]
+	return str(called[clampi(at_rank, 0, called.size() - 1)]) if called is Array else str(called)
+
+
+## True for a technique only one species knows: its last form's own.
+static func is_signature(id: String) -> bool:
+	return id != REST and FAMILIES[id].has("of")
+
+
+## The technique only `species` knows, "" when it has none.
+static func signature(species: String) -> String:
+	for id: String in FAMILIES:
+		if FAMILIES[id].get("of", "") == species:
+			return id
+	return ""

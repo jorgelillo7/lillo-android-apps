@@ -15,7 +15,7 @@ pixel on whole screen pixels: 2 at 540 and 720, 3 at 1080, 4 at 1440). To judge 
 with `--store` (1080 x 2424).
 
 Screens also include `difficulty`; on `--screen=leader`, `--strike=<element>,<flight>,<mark>[,foe]`
-freezes an attack (both 0 to 1) `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
+freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead creature's signature, `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
 value other than `--fresh` is written `--name=1`.
 
 Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,
@@ -88,6 +88,7 @@ says; a change to that setting changes the page too.
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit normal turns hilaria   # what one fight's turns are made of
 ```

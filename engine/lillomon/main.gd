@@ -220,6 +220,14 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 		battle_view.pose(target, battle_view.HURT)
 
 
+## Freezes the wave of the lead creature's signature `at` (0 to 1) of its crossing.
+func _sweep_for_the_picture(at: float) -> void:
+	await get_tree().create_timer(1.2).timeout
+	var own := LillomonTechniques.signature(save.lead().species)
+	LillomonEffects.sweeping(battle_view, LillomonTechniques.element(own) if own != "" else "neutral", true).t = at
+	battle_view.pose("mine", battle_view.WINDUP)
+
+
 ## Taps through somebody's lines so a screenshot shows their question.
 func _ask_for_the_picture() -> void:
 	while not dialog._answers.visible:
@@ -280,6 +288,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 				_evolve_for_the_picture()
 			if LilloArgs.has("--strike", args):
 				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
+			if LilloArgs.has("--sweep", args):
+				_sweep_for_the_picture(float(LilloArgs.value("--sweep", "0.5", args)))
 		elif screen == "ask":
 			var asked := LilloArgs.value("--who", "entrenador_1", args)
 			for map: String in LillomonMaps.MAPS:

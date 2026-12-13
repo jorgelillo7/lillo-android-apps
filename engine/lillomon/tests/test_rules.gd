@@ -61,10 +61,12 @@ func test_a_temperament_adds_a_little_against_the_one_it_beats() -> void:
 
 
 func test_a_technique_gains_a_rank_with_level() -> void:
-	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Brasa")
-	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Brasa+")
-	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Brasa++")
+	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Rescoldo")
+	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Brasero")
+	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Hoguera")
+	assert_eq(LillomonTechniques.label("ascua", 2, "en"), "Bonfire")
 	assert_eq(LillomonTechniques.label("guardia", 2, "es"), "Guardia", "a technique that does no damage has no ranks")
+	assert_eq(LillomonTechniques.label("riada", 0, "es"), LillomonTechniques.label("riada", 2, "es"), "a signature keeps its name")
 	assert_gt(LillomonTechniques.power("ascua", 1), LillomonTechniques.power("ascua", 0))
 	assert_gt(LillomonTechniques.cost("ascua", 1), LillomonTechniques.cost("ascua", 0))
 	assert_eq(LillomonTechniques.rank(7), 0)
@@ -914,7 +916,8 @@ func test_every_element_has_two_families_with_different_jobs_and_names_in_both_l
 	var by_element := {}
 	for id in LillomonTechniques.FAMILIES:
 		var family: Dictionary = LillomonTechniques.FAMILIES[id]
-		by_element[family.element] = by_element.get(family.element, []) + [id]
+		if not LillomonTechniques.is_signature(id):
+			by_element[family.element] = by_element.get(family.element, []) + [id]
 		assert_true(str(family.es) != "" and str(family.en) != "", id)
 		for r in 3:
 			assert_gt(LillomonTechniques.cost(id, r), 0, id)
@@ -925,6 +928,116 @@ func test_every_element_has_two_families_with_different_jobs_and_names_in_both_l
 		texts.language = language
 		for id in LillomonTechniques.FAMILIES:
 			assert_false(LillomonWidgets.technique_about(id, LillomonMonster.new("ciguin", 30), texts).contains("tech_"), id)
+
+
+func test_a_family_that_hits_has_a_name_for_each_rank_and_no_name_is_said_twice() -> void:
+	for language in ["es", "en"]:
+		var seen := {}
+		for id: String in LillomonBestiary.SPECIES:
+			seen[str(LillomonBestiary.SPECIES[id].name).to_lower()] = id
+		for id: String in LillomonTechniques.FAMILIES:
+			var names := {}
+			for r in LillomonTechniques.RANK_LEVELS.size():
+				names[LillomonTechniques.label(id, r, language)] = true
+			var ranked: bool = LillomonTechniques.hits(id) and not LillomonTechniques.is_signature(id)
+			assert_eq(names.size(), LillomonTechniques.RANK_LEVELS.size() if ranked else 1, "%s in %s" % [id, language])
+			for called: String in names:
+				assert_false(called.contains("+"), called)
+				assert_false(seen.has(called.to_lower()), "%s is %s and %s in %s" % [called, id, seen.get(called.to_lower(), ""), language])
+				seen[called.to_lower()] = id
+
+
+func test_every_technique_name_fits_its_fight_button() -> void:
+	var size := roundi(LillomonBattleView.TECHNIQUE_FONT * LillomonFonts.BUTTON_SCALE)
+	for language in ["es", "en"]:
+		for id: String in LillomonTechniques.FAMILIES:
+			for r in LillomonTechniques.RANK_LEVELS.size():
+				var called := LillomonTechniques.label(id, r, language)
+				assert_lte(LillomonFonts.body().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, LillomonBattleView.TECHNIQUE_ROOM, called)
+
+
+## Every species something grows into and that grows into nothing.
+func _last_forms() -> Array:
+	var grown := {}
+	for id: String in LillomonBestiary.SPECIES:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		for next: String in (d.branches.values() if d.has("branches") else [d.evolves]):
+			if next != "":
+				grown[next] = true
+	return grown.keys().filter(func(id: String) -> bool:
+		return LillomonBestiary.SPECIES[id].evolves == "" and not LillomonBestiary.SPECIES[id].has("branches"))
+
+
+func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
+	var finals := _last_forms()
+	assert_eq(finals.size(), 15)
+	var owners := {}
+	for id: String in LillomonBestiary.SPECIES:
+		var own := LillomonTechniques.signature(id)
+		assert_eq(own != "", finals.has(id), id)
+		for t: Array in LillomonBestiary.SPECIES[id].techniques:
+			assert_false(LillomonTechniques.is_signature(t[0]), "%s is not in %s's list: only its form gives it" % [t[0], id])
+		if own == "":
+			continue
+		assert_false(owners.has(own), own)
+		owners[own] = id
+		var who := LillomonMonster.new(id, 60)
+		assert_true(who.elements().has(LillomonTechniques.element(own)), "%s is of %s's element" % [own, id])
+		assert_true(LillomonTechniques.hits(own), own)
+		assert_eq(who.learnt()[-1], own, "%s knows it, last" % id)
+		assert_true(LillomonMonster.new(id, 1).learnt().has(own), "whatever its level")
+		var family: Dictionary = LillomonTechniques.FAMILIES[own]
+		assert_true(family.has("state") or family.has("stat") or ["first", "recoil", "sip", "breath", "drain", "pounce", "pierce"].any(func(job: String) -> bool: return family.has(job)), "%s does something of its own" % own)
+		for r in LillomonTechniques.RANK_LEVELS.size():
+			for other: String in LillomonTechniques.FAMILIES:
+				if not LillomonTechniques.is_signature(other):
+					assert_gt(LillomonTechniques.cost(own, r), LillomonTechniques.cost(other, r), "%s costs more than %s" % [own, other])
+			for t: Array in LillomonBestiary.SPECIES[id].techniques:
+				if LillomonTechniques.element(t[0]) == LillomonTechniques.element(own) and not LillomonTechniques.FAMILIES[t[0]].has("recoil"):
+					assert_gt(LillomonTechniques.power(own, r), LillomonTechniques.power(t[0], r), "%s hits harder than %s" % [own, t[0]])
+	assert_eq(owners.size(), LillomonTechniques.FAMILIES.keys().filter(LillomonTechniques.is_signature).size())
+
+
+func test_a_creature_gets_its_signature_on_growing_into_its_last_form_and_an_old_one_has_it_to_choose() -> void:
+	var grows := LillomonMonster.new("pinzarro", 33)
+	assert_false(grows.learnt().has("riada"))
+	grows.xp = grows.xp_to_next() - 1
+	grows.gain(5)
+	assert_eq(grows.species, "acequion")
+	assert_true(grows.learnt().has("riada"))
+	assert_true(grows.techniques().has("riada"), "untouched, it uses it")
+	var old := LillomonMonster.from_dict({"species": "acequion", "level": 40, "chosen": ["pinza", "chorro", "guardia"]})
+	assert_eq(old.techniques(), ["pinza", "chorro", "guardia"], "what was chosen for it stays")
+	assert_true(old.choose(["pinza", "riada", "guardia"]), "and its signature is there to choose")
+	assert_eq(old.techniques(), ["pinza", "riada", "guardia"])
+	assert_true(LillomonMonster.from_dict(old.to_dict()).techniques().has("riada"), "and is kept")
+
+
+func test_each_signature_does_what_its_card_says() -> void:
+	var foe := LillomonMonster.new("murallon", 40)
+	var wall := LillomonMonster.new("murallon", 40)
+	wall.choose(["derrumbe"])
+	var battle := _fight(wall, foe)
+	battle.turn(LillomonBattle.at("derrumbe", 2))
+	assert_eq(int(wall.stages.get("defence", 0)), 1, "Derrumbe raises its own defence")
+	var owl := LillomonMonster.new("trasnochon", 40)
+	owl.choose(["trasnochada"])
+	owl.stages["speed"] = -2
+	var first := _fight(owl, LillomonMonster.new("campanaria", 40))
+	var events: Array = first.turn(LillomonBattle.at("trasnochada", 2))
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "technique")[0].who, "mine", "Trasnochada goes first")
+	var sleepy := LillomonMonster.new("siestal", 40)
+	sleepy.choose(["sieston"])
+	sleepy.hp = sleepy.max_hp() / 2
+	_fight(sleepy, LillomonMonster.new("murallon", 20)).turn(LillomonBattle.at("sieston", 2))
+	assert_gt(sleepy.hp, sleepy.max_hp() / 2 + 10, "Siestón heals more than a weak foe takes")
+	var crier := LillomonMonster.new("pregonal", 40)
+	crier.choose(["pregon"])
+	var loud := _fight(crier, foe)
+	loud.turn(LillomonBattle.at("pregon", 2))
+	assert_lt(int(loud.foe.stages.get("attack", 0)), 0, "Pregón lowers the foe's attack")
+	assert_ne(LillomonTechniques.FAMILIES.tormenton.get("pounce", 0.0), LillomonTechniques.FAMILIES.campanada.get("pounce", 0.0), "the two that stun are not the same")
+	assert_gt(LillomonTechniques.chance("campanada", 2), LillomonTechniques.chance("tormenton", 2))
 
 
 func test_the_new_jobs_do_what_they_say() -> void:
@@ -1284,6 +1397,7 @@ func test_every_element_has_its_attack_its_colours_and_two_sounds() -> void:
 			assert_true(LillomonSound.EFFECTS.has(sound), sound)
 			assert_true(ResourceLoader.exists("res://assets/sounds/%s.wav" % sound), sound)
 	assert_lt(LillomonEffects.FLIGHT + LillomonEffects.MARK, 1.0, "an attack never holds the fight up for long")
+	assert_lt(LillomonEffects.SWEEP, 1.0, "nor does a signature's wave")
 
 
 func test_a_fight_never_lifts_a_creature_more_than_three_levels() -> void:

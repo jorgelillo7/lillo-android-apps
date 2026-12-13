@@ -793,6 +793,66 @@ func _until_asked() -> void:
 	fail_test("nobody asked")
 
 
+## True while a signature's wave is over the fight.
+func _sweeping() -> bool:
+	return LillomonEffects._onto(game.battle_view)[0].get_children().any(func(c: Node) -> bool:
+		return c is LillomonEffects.Sweep and not c.is_queued_for_deletion())
+
+
+func test_only_a_signature_sends_its_wave_across_the_fight_and_a_hurried_one_only_flashes() -> void:
+	for case: Array in [["hornada", 0.06, true], ["ascua", 0.06, false], ["hornada", 0.01, false]]:
+		var mine := LillomonMonster.new("hornazo", 40)
+		mine.choose([case[0]])
+		game.save.party = [mine]
+		var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("lagarrisco", 60)], false, 0, game.save.bag)
+		game.battle_view.texts = game.texts
+		game.battle_view.pause = case[1]
+		game.battle_view.start(battle, "")
+		await get_tree().process_frame
+		var seen := false
+		game.battle_view._choose(LillomonBattle.at(case[0], 2))
+		for i in 600:
+			seen = seen or _sweeping()
+			if not game.battle_view._busy:
+				break
+			await get_tree().process_frame
+		assert_eq(seen, case[2], "%s at pause %s" % [case[0], case[1]])
+		assert_false(_sweeping(), "and it is gone once the turn is over")
+		game.battle_view.visible = false
+	game.battle_view.pause = 0.01
+
+
+func test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names() -> void:
+	var mine := LillomonMonster.new("pinzarro", 33)
+	mine.choose(["pinza", "chorro", "guardia"])
+	mine.xp = mine.xp_to_next() - 1
+	var young := LillomonMonster.new("liebarro", 7)
+	young.xp = young.xp_to_next() - 1
+	game.save.party = [mine, young]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], false, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var said: Array[String] = []
+	var listen := func() -> void:
+		while young.level < 8 or game.battle_view._busy:
+			var words: String = game.battle_view._message.text
+			if said.is_empty() or said[-1] != words:
+				said.append(words)
+			await get_tree().process_frame
+	game.battle_view._busy = true
+	listen.call()
+	await game.battle_view._pay([[mine, 5], [young, 5]], "gains")
+	game.battle_view._busy = false
+	await get_tree().process_frame
+	assert_eq(mine.species, "acequion")
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_signature") % ["Acequión", "Riada"]), "its own technique is named: %s" % [said])
+	assert_eq(mine.techniques(), ["pinza", "chorro", "guardia"], "and what was chosen for it stays")
+	var names := ", ".join(young.techniques().filter(LillomonTechniques.hits).map(func(t: String) -> String: return LillomonTechniques.label(t, 1, "es")))
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_rank") % [young.name(), names]), "the new rank's names: %s" % [said])
+	game.battle_view.visible = false
+
+
 func _free() -> bool:
 	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
 

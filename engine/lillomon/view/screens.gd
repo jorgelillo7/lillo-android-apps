@@ -638,7 +638,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		words.add_theme_constant_override("separation", 0)
 		inside.add_child(words)
-		words.add_child(LillomonWidgets.text(str(LillomonTechniques.FAMILIES[t][texts.language]), 24 if wide else 28, LillomonPalette.INK, true))
+		words.add_child(LillomonWidgets.text(LillomonTechniques.label(t, m.rank(), texts.language), 24 if wide else 28, LillomonPalette.INK, true))
 		var lines: PackedStringArray = LillomonWidgets.technique_about(t, m, texts).split("\n")
 		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], 18 if wide else 22, LillomonPalette.MUTED)
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -7,6 +7,10 @@ signal finished(won: bool, ran: bool)
 
 ## Seconds each line of a fight stays up when the player does not tap it away.
 var pause := NORMAL_PAUSE
+## The size a technique's name is written at on its button, and the width it has there at its
+## narrowest: three buttons side by side, between the breath it costs and the mark at the other end.
+const TECHNIQUE_FONT := 28
+const TECHNIQUE_ROOM := 230.0
 const NORMAL_PAUSE := 1.1
 ## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
 ## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
@@ -496,7 +500,7 @@ func _fill_menu() -> void:
 	for t in mine.techniques():
 		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
 		var shown := r if r >= 0 else 0
-		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), 28, 48 if _wide() else 76)
+		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT, 48 if _wide() else 76)
 		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 		cost.position = Vector2(14, -18)
@@ -916,6 +920,12 @@ func _on_technique(e: Dictionary) -> void:
 		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
 		await _wait()
 		return
+	if LillomonTechniques.is_signature(e.technique):
+		_act(e.who, [[WINDUP, 0.5]])
+		if _hurried():
+			LillomonEffects.flash(self, LillomonEffects.COLOURS[element][0])
+		else:
+			await LillomonEffects.sweep(self, element, e.who == "mine")
 	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
@@ -1006,6 +1016,7 @@ func _pay(shares: Array, line_key: String) -> void:
 			await _say(line)
 			if grown.evolved_to != "":
 				await _say(texts.t("evolved") % m.name())
+			await _tell_rank(m, grown.levels)
 			await _tell_learnt(m, knew, used)
 			continue
 		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
@@ -1022,7 +1033,17 @@ func _pay(shares: Array, line_key: String) -> void:
 			await _say(texts.t("level_up") % [was, m.level])
 		if grown.evolved_to != "":
 			await _evolve()
+		await _tell_rank(m, grown.levels)
 		await _tell_learnt(m, knew, used)
+
+
+## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank.
+func _tell_rank(m: LillomonMonster, levels: int) -> void:
+	if levels <= 0 or LillomonTechniques.rank(m.level - levels) == m.rank():
+		return
+	var hits: Array = m.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and not LillomonTechniques.is_signature(t))
+	if not hits.is_empty():
+		await _say(texts.t("learns_rank") % [m.name(), ", ".join(hits.map(func(t: String) -> String: return LillomonTechniques.label(t, m.rank(), texts.language)))])
 
 
 ## Says each technique `m` has learnt since it knew `knew`, which of those it `used` it has left for
@@ -1031,7 +1052,7 @@ func _tell_learnt(m: LillomonMonster, knew: Array, used: Array) -> void:
 	var told := false
 	for t: String in m.learnt():
 		if not knew.has(t):
-			await _say(texts.t("learns") % [m.name(), LillomonTechniques.FAMILIES[t][texts.language]])
+			await _say(texts.t("learns_signature" if LillomonTechniques.is_signature(t) else "learns") % [m.name(), LillomonTechniques.label(t, m.rank(), texts.language)])
 			told = true
 	if not told or m.learnt().size() <= LillomonTechniques.KNOWN:
 		return
@@ -1039,7 +1060,7 @@ func _tell_learnt(m: LillomonMonster, knew: Array, used: Array) -> void:
 	if left.is_empty():
 		await _say(texts.t("learns_more") % [m.name(), LillomonTechniques.KNOWN])
 	else:
-		await _say(texts.t("learns_leaves") % [m.name(), LillomonTechniques.KNOWN, LillomonTechniques.FAMILIES[left[0]][texts.language]])
+		await _say(texts.t("learns_leaves") % [m.name(), LillomonTechniques.KNOWN, LillomonTechniques.label(left[0], m.rank(), texts.language)])
 
 
 ## The creature flickers into what it becomes.
