@@ -38,7 +38,7 @@ const REST_BOOST := 1.5
 ##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
 const FAMILIES := {
 	"embestida": {"es": "Arreón", "en": "Barge", "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
-	"picotazo": {"es": "Picotón", "en": "Beak Rap", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"picotazo": {"es": "Capón", "en": "Beak Rap", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
 	"pinza": {"es": "Pinza", "en": "Pinch", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
 	"mordisco": {"es": "Dentellada", "en": "Chomp", "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
 	"guardia": {"es": "Guardia", "en": "Guard", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
@@ -68,9 +68,9 @@ const FAMILIES := {
 	"susto": {"es": "Susto", "en": "Fright", "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
 	"fogonazo": {"es": "Fogonazo", "en": "Flare-up", "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
 	"buche": {"es": "Buche", "en": "Mouthful", "element": "agua", "power": [40, 60, 85], "cost": [2, 4, 7], "breath": [2, 3, 4]},
-	"savia": {"es": "Savia", "en": "Sap", "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
+	"savia": {"es": "Savia", "en": "Sip", "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
 	"soplido": {"es": "Soplido", "en": "Puff", "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
-	"parapeto": {"es": "Parapeto", "en": "Bulwark", "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
+	"parapeto": {"es": "Parapeto", "en": "Rampart", "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
 	"descarga": {"es": "Calambrazo", "en": "Livewire", "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
 	"limadura": {"es": "Limadura", "en": "Filing", "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],

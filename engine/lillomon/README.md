@@ -29,7 +29,8 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
   screen credits it and the licence ships in the package.
 - The ground, the woods, the water and everything standing on a map are our own, on one grain of
   32 pixels a tile: `tools/generate_tiles.py` draws the ground and the small things by code, and
-  `tools/art/buildings.py` the buildings and furniture with Gemini. No bought or downloaded tile
+  `tools/art/buildings.py` the buildings and furniture with Gemini, each from its block-in in
+  `tools/generate_buildings.py`. No bought or downloaded tile
   pack is used.
 - The people are our own: `tools/art/people.py` draws each walking sheet with Gemini from the
   person's entry in `tools/generate_actors.py` (build, skin, hair, clothes). A map's `actor` names
