@@ -9,39 +9,9 @@ from pathlib import Path
 from PIL import Image
 
 CREATURES = Path(__file__).resolve().parent.parent.parent / "assets" / "creatures"
-BAND = (214, 172, 130, 255)
 TAN = (220, 160, 91, 255)
 INK = (0, 0, 88, 255)
 CLEAR = (0, 0, 0, 0)
-
-
-def cream(pixel) -> bool:
-    r, g, b, a = pixel
-    return a == 255 and r > 215 and g > 200 and b > 150
-
-
-def band(px, rows, columns) -> None:
-    """Crosses a cream belly with tan lines, as a shellfish's segments."""
-    for y in rows:
-        for x in columns:
-            if cream(px[x, y]):
-                px[x, y] = BAND
-
-
-def cangrillo(px) -> None:
-    """The pale drop on its head becomes water blue; the belly is banded."""
-    if any(px[x, y] == (120, 190, 245, 255) for y in range(13) for x in range(64)):
-        return
-    drop = {(x, y) for y in range(13) for x in range(64) if cream(px[x, y])}
-    for x, y in drop:
-        edge = (x + 1, y) not in drop or (x, y + 1) not in drop
-        lit = y <= 7 and x <= min(a for a, b in drop if b == y) + 1
-        px[x, y] = (60, 120, 210, 255) if edge else (235, 248, 255, 255) if lit else (120, 190, 245, 255)
-    band(px, (45, 49, 53, 57), range(64))
-
-
-def pinzarro(px) -> None:
-    band(px, (34, 39, 44, 49, 54), range(24, 42))
 
 
 def chivasco(px) -> None:
@@ -67,7 +37,7 @@ def chivasco(px) -> None:
 
 
 def main() -> None:
-    for name, retouch in (("cangrillo", cangrillo), ("pinzarro", pinzarro), ("chivasco", chivasco)):
+    for name, retouch in (("chivasco", chivasco),):
         image = Image.open(CREATURES / f"{name}.png").convert("RGBA")
         retouch(image.load())
         image.save(CREATURES / f"{name}.png")
