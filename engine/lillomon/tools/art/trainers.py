@@ -87,7 +87,7 @@ def main(names):
         face, more, key = TRAINERS[name]
         source = SOURCE / f"{name}.png"
         if not (recut and source.exists()):
-            subprocess.run([sys.executable, "scripts/gemini_image.py", str(source), STYLE + PEOPLE[face] + " " + more,
+            subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(source), STYLE + PEOPLE[face] + " " + more,
                 "--transparent", "--key", key, "--aspect", "3:4", "--ref", str(FACES / f"{face}.png"), "--ref", str(style)], check=True)
             source.with_suffix(".prompt.txt").unlink(missing_ok=True)
             drawn = Image.open(source).convert("RGBA")

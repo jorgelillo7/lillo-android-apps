@@ -61,6 +61,7 @@ CREATURES = {
   "barbazo":  (FINAL + "The grown form of a little round river fish, drawn as a toy: a big, short and squat barrel-shaped fish, almost as wide as it is tall, standing upright on a fan-shaped tail fin that is fully visible at the bottom with empty margin under it, nothing cut off by the frame, bright olive-gold back and a clean pale yellow belly, smooth flat colour with no scale texture at all, two large glossy round dark eyes with a big white highlight, a wide friendly confident smile, two long neat whiskers curling down at each side like a grand moustache, two strong rounded front fins on its hips, a plain black rubber ring worn round its middle like a swimming float, a shiny silver saucepan worn upside down on its head as a helmet with its handle pointing back. Few big simple shapes, clean outlines, nothing murky. Plain objects, no text, no logo. River water and metal elements.", "magenta"),
   "chatarraca": ("A round plump magpie that hoards scrap: glossy black head, back and long straight tail with a teal-blue sheen on the wings, clean white belly and shoulder patches, a short black beak holding one bent silver spoon, a necklace of three rusty nuts on a wire round its neck, a small steel cog stuck in its head feathers like a comb, bright greedy sparkling eyes. Metal and wind elements.", "magenta"),
   "muellin":  ("A small round marsh frog that lives in a rusty coiled bed spring and bounces on it: mud-brown back with an orange-ochre belly, wide mouth in a silly grin, big round eyes on top of its head, short front legs gripping the top ring of the spring, its body sitting in the spring so that three orange-rust coils show below it like a skirt and no hind legs show, one green duckweed leaf stuck on its head. Mud and metal elements.", "magenta"),
+  "castasca": ("A roasted chestnut creature drawn as a toy: a smooth round glossy chestnut-brown body with a pale tan cap on top like a little beret, one long split down its front glowing bright orange and yellow like an ember inside, two very large glossy round dark eyes with a big white highlight set wide apart above a tiny happy smile, rosy warm cheeks, two tiny stubby feet, two tiny arms, sitting in the lower half of an open green spiky chestnut husk like a nest, one small wisp of pale steam rising from its cap. No flame on any tail, no tail at all. Fire element.", "magenta"),
 }
 
 def snap(src: Path, dst: Path, grid=64, colours=24, scale=6):
@@ -112,9 +113,9 @@ def main(names):
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
         if key == "blue":
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + CUTE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text, "--transparent", "--key", key, "--aspect", "1:1"]
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + CUTE + text, "--transparent", "--key", key, "--aspect", "1:1"]
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += " Match the reference image's pixel size, outline colour, shading, roundness and palette handling exactly; the reference shows the style only, draw the creature described."

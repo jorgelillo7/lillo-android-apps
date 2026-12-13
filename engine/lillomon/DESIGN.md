@@ -42,6 +42,15 @@ button, its chip and a creature's chips all wear it.
   shows a face eight pixels tall wherever the tile below it is not wall (`walled` in
   `tools/generate_tiles.py`), and the floor is shaded under it. The cathedral of scrap and a
   room at home are built from the same two pieces in other colours.
+- **The world in one grain**: the ground, the trees, the furniture (`tools/generate_tiles.py`) and
+  the buildings (`tools/generate_buildings.py`) are all drawn by code on the 16-pixel grid: shapes
+  of two pixels and up, three tones a material, light from the top left, a dark navy outline and
+  never black. The grass is pale with a sparse dither; tall grass is darker and tufted; paths are
+  warm sand with round edges; water has a dark shoreline. A house is four to six tiles wide and
+  half roof; no building is taller than five tiles. A picture drawn finer than the tiles does not
+  go on the map.
+- **A room** is a floor (`tarima`), a wall seen from above round it (`pared`) and a back wall face
+  on (`frente`), with the furniture standing against it.
 - **Screens** are built for both ways round: one column upright, two side by side when wide.
 
 ## One grain in a fight

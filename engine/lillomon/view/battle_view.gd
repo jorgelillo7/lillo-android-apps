@@ -267,7 +267,9 @@ func _trainer_figure(tall: float) -> TextureRect:
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Sideways the foe's box is close above: the trainer stands clear of it, to its right.
-	figure.position = Vector2(tall - figure.size.x * (0.05 if _wide() else 0.72), -tall * (0.28 if _wide() else 0.4) - figure.size.y)
+	# Centred on one spot, so a wide figure's head is as clear of the box as a narrow one's and it stays on the screen.
+	var left := tall + (60.0 if _wide() else -26.0) - figure.size.x / 2.0
+	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
 

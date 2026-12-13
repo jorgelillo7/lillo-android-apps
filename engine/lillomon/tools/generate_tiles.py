@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the world's art in assets/ from the CC0 pack in tools/art/pack and our own town pieces.
+"""Draws the world's ground and the things on it into assets/, all by code in one palette and one grain.
 
   .venv/bin/python engine/lillomon/tools/generate_tiles.py
 
@@ -7,7 +7,8 @@ tiles/ground.png: one row of 16x16 tiles per terrain, in view/tiles.gd's TERRAIN
 0-3 are whole tiles (variants); 4 has its four corners rounded off, 5 its top and bottom edges,
 6 its left and right edges, 7 its four inside corners. The view picks each 8x8 quarter of a tile
 from the column its neighbours call for.
-objects/*.png: things standing on the ground. (Buildings come from tools/art/buildings.py.)
+objects/*.png: things standing on the ground. (Buildings come from tools/generate_buildings.py,
+and are drawn the same way.)
 """
 import math
 import random
@@ -15,19 +16,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = Image.open(ROOT / "tools" / "art" / "pack" / "Overworld.png").convert("RGBA")
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
 
-INK = (23, 23, 23, 255)
+INK = (44, 40, 62, 255)
 WOOD_INK = (67, 46, 39, 255)
 SHADOW = (42, 43, 53, 102)
-GRASS_RIM = (36, 140, 52, 255)
+GRASS_RIM = (104, 178, 122, 255)
 CLEAR = (0, 0, 0, 0)
-
-
-def pack(c, r, w=1, h=1):
-    return PACK.crop((c * S, r * S, (c + w) * S, (r + h) * S))
 
 
 def solid(colour, specks=(), seed=0, n=10):
@@ -54,18 +50,191 @@ def slabs(light, mid, dark, seed):
     return im
 
 
+LEAF = [(84, 176, 112, 255), (146, 218, 140, 255), (54, 136, 100, 255), (36, 84, 84, 255)]
+TRUNK = [(150, 104, 78, 255), (110, 74, 62, 255)]
+GRASS = [(144, 210, 150, 255), (178, 230, 172, 255), (118, 192, 134, 255)]
+TALL_GRASS = [(92, 174, 118, 255), (150, 216, 150, 255), (58, 134, 98, 255)]
+WATER = [(112, 182, 236, 255), (176, 222, 248, 255), (84, 150, 216, 255)]
+EARTH = [(180, 134, 100, 255), (222, 182, 134, 255), (140, 100, 78, 255), (98, 68, 62, 255)]
+
+
+def grass(seed):
+    """Short grass: one pale green with a sparse dither of lighter dots and a blade or two."""
+    im = Image.new("RGBA", (S, S), GRASS[0])
+    r = random.Random(700 + seed)
+    for _ in range(5):
+        im.putpixel((r.randrange(S), r.randrange(S)), GRASS[1])
+    for _ in range(2):
+        im.putpixel((r.randrange(S), r.randrange(S)), GRASS[2])
+    if seed % 2:
+        x, y = r.randrange(2, 12), r.randrange(3, 12)
+        for dx, dy in ((0, 1), (1, 0), (2, 1)):
+            im.putpixel((x + dx, y + dy), GRASS[2])
+    return im
+
+
+def tall(seed):
+    """Tall grass: a darker green in tufts, each a pair of blades with pale tips."""
+    im = Image.new("RGBA", (S, S), TALL_GRASS[0])
+    d = ImageDraw.Draw(im)
+    for x, y in ((1, 1), (9, 0), (5, 5), (13, 6), (1, 10), (9, 11)):
+        x = (x + 3 * (seed % 2)) % 14
+        d.line((x, y + 1, x, y + 3), fill=TALL_GRASS[2])
+        d.line((x + 2, y + 1, x + 2, y + 3), fill=TALL_GRASS[2])
+        d.point((x + 1, y + 3), fill=TALL_GRASS[2])
+        d.point((x, y), fill=TALL_GRASS[1])
+        d.point((x + 2, y), fill=TALL_GRASS[1])
+        d.point((x + 1, y + 2), fill=TALL_GRASS[1])
+    return im
+
+
+def water(seed):
+    """Water: short pale waves in staggered rows, a darker one under some."""
+    im = Image.new("RGBA", (S, S), WATER[0])
+    d = ImageDraw.Draw(im)
+    for i, (x, y) in enumerate(((1, 2), (9, 5), (3, 9), (11, 13))):
+        x = (x + 4 * seed) % 16
+        for k in range(4):
+            im.putpixel(((x + k) % 16, y - (1 if k in (1, 2) else 0)), WATER[1])
+        if (i + seed) % 2:
+            for k in range(3):
+                im.putpixel(((x + 6 + k) % 16, (y + 2) % 16), WATER[2])
+    return im
+
+
+def cobbles(seed):
+    """A square's paving: warm bricks laid in courses."""
+    mid, lit, joint = (228, 184, 146, 255), (240, 204, 168, 255), (198, 150, 116, 255)
+    im = Image.new("RGBA", (S, S), mid)
+    d = ImageDraw.Draw(im)
+    for row, y in enumerate((0, 4, 8, 12)):
+        d.line((0, y + 3, 15, y + 3), fill=joint)
+        for x in range((row % 2) * 4 - 8, 16, 8):
+            d.line((x + 7, y, x + 7, y + 2), fill=joint)
+            if (x // 8 + row + seed) % 3 == 0:
+                d.line((x, y, x + 6, y), fill=lit)
+    return im
+
+
+def furrows(seed):
+    """Tilled soil: furrows across, lit on their near side."""
+    im = Image.new("RGBA", (S, S), EARTH[0])
+    d = ImageDraw.Draw(im)
+    for y in (0, 4, 8, 12):
+        d.line((0, y, 15, y), fill=EARTH[1])
+        d.line((0, y + 3, 15, y + 3), fill=EARTH[2])
+    r = random.Random(60 + seed)
+    for _ in range(3):
+        im.putpixel((r.randrange(S), 1 + 4 * r.randrange(4)), EARTH[2])
+    return im
+
+
+def earth(seed):
+    """A trodden earth path, warmer and darker than the sand."""
+    return solid((226, 192, 142, 255), [(208, 172, 122, 255), (238, 210, 164, 255), (208, 172, 122, 255)], 20 + seed, 8)
+
+
+def risco_face(x, y):
+    """The colour of a bank's face at (x, y) of a tile, y from 8 to 15: earth in strata, cracked, lit along its top."""
+    if y == 8:
+        return EARTH[1]
+    if y == 15:
+        return EARTH[2]
+    if (x % 5 == 2 and y in (10, 11, 12)) or (x % 7 == 5 and y in (12, 13)):
+        return EARTH[2]
+    return EARTH[2] if y == 14 else EARTH[0]
+
+
+def talud(seed):
+    """A bank's face a whole tile tall, to lay under a `risco` for a higher cliff."""
+    im = Image.new("RGBA", (S, S), EARTH[0])
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            if ((x + 3 * seed) % 5 == 2 and y % 8 in (2, 3, 4)) or ((x + seed) % 7 == 5 and y % 8 in (5, 6)):
+                px[x, y] = EARTH[2]
+            elif y % 8 == 7:
+                px[x, y] = EARTH[2]
+            elif y % 8 == 0 and (x + seed) % 3:
+                px[x, y] = EARTH[1]
+    return im
+
+
+def talud_edge(kind):
+    im = talud(0)
+    d = ImageDraw.Draw(im)
+    if kind in ("rows", "outer"):
+        d.line((0, 15, 15, 15), fill=EARTH[3])
+    if kind in ("columns", "outer"):
+        d.line((0, 0, 0, 15), fill=EARTH[3])
+        d.line((15, 0, 15, 15), fill=EARTH[3])
+    return im
+
+
+def seto(seed):
+    """The top of a clipped hedge, seen from above."""
+    im = Image.new("RGBA", (S, S), LEAF[0])
+    r = random.Random(300 + seed)
+    for _ in range(5):
+        x, y = r.randrange(1, 15), r.randrange(1, 15)
+        im.putpixel((x, y), LEAF[2])
+        im.putpixel((x - 1, y - 1), LEAF[1])
+    return im
+
+
+def seto_edge(kind):
+    """A hedge's edge pieces: lit along its top, a darker face along its foot, an outline all round."""
+    im = seto(0)
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            if kind in ("rows", "outer"):
+                if y == 0 or y == 15:
+                    px[x, y] = LEAF[3]
+                elif y in (1, 2):
+                    px[x, y] = LEAF[1]
+                elif y >= 11:
+                    px[x, y] = LEAF[2]
+            if kind in ("columns", "outer") and x in (0, 15):
+                px[x, y] = LEAF[3]
+    if kind == "outer":
+        for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+            px[x, y] = CLEAR
+        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            px[x, y] = LEAF[3]
+    return im
+
+
+def risco_edge(kind):
+    """A raised bank's edge pieces: grass on top with a darker lip, the earth face only downwards."""
+    im = grass(0)
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            bottom = y >= 8
+            if kind in ("rows", "outer") and bottom:
+                px[x, y] = risco_face(x, y)
+            elif kind in ("rows", "outer") and y == 0:
+                px[x, y] = GRASS_RIM
+            if kind in ("columns", "outer") and x in (0, 15):
+                px[x, y] = EARTH[3] if (bottom and kind == "outer") else EARTH[2]
+            elif kind in ("columns", "outer") and x in (1, 14) and not (bottom and kind == "outer"):
+                px[x, y] = GRASS_RIM
+    return im
+
+
 def asphalt(seed):
-    return solid((84, 88, 108, 255), [(76, 80, 100, 255), (94, 98, 118, 255), (76, 80, 100, 255)], seed, 7)
+    return solid((122, 128, 152, 255), [(112, 118, 142, 255), (134, 140, 162, 255), (112, 118, 142, 255)], seed, 6)
 
 
-PAVING = [(206, 204, 200, 255), (196, 194, 192, 255), (214, 212, 206, 255)]
+PAVING = [(234, 224, 204, 255), (226, 214, 192, 255), (240, 232, 214, 255)]
 
 
 def paving(seed):
     """Town pavement: big pale slabs laid in courses, their joints fine and their tones a little apart."""
     im = Image.new("RGBA", (S, S), PAVING[0])
     d = ImageDraw.Draw(im)
-    joint, lit = (166, 164, 168, 255), (226, 224, 218, 255)
+    joint, lit = (208, 194, 172, 255), (246, 240, 226, 255)
     for row, y in enumerate((0, 8)):
         shift = 0 if row == 0 else 8
         for x in (shift - 16, shift, shift + 16):
@@ -134,7 +303,7 @@ def boards(seed):
 
 def sand(seed):
     """A river beach: pale sand with a few pebbles and darker damp grains."""
-    im = solid((222, 200, 150, 255), [(206, 182, 132, 255), (234, 216, 172, 255), (206, 182, 132, 255)], 40 + seed, 9)
+    im = solid((238, 218, 168, 255), [(222, 198, 146, 255), (248, 234, 194, 255), (222, 198, 146, 255)], 40 + seed, 9)
     r = random.Random(90 + seed)
     for _ in range(seed % 3):
         x, y = r.randrange(1, 13), r.randrange(1, 13)
@@ -267,6 +436,20 @@ def pared_face(x, y):
     return (226, 214, 188, 255) if (x * 5 + y * 3) % 23 == 0 else (238, 228, 204, 255)
 
 
+def frente(seed):
+    """A room's back wall, face on: pale plaster, a rail along its top and a skirting board at its foot."""
+    im = Image.new("RGBA", (S, S), (240, 230, 206, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 15, 1), fill=(206, 190, 160, 255))
+    d.line((0, 2, 15, 2), fill=(250, 244, 226, 255))
+    d.rectangle((0, 12, 15, 14), fill=(176, 130, 92, 255))
+    d.line((0, 12, 15, 12), fill=(206, 160, 116, 255))
+    d.line((0, 15, 15, 15), fill=WOOD_INK)
+    if seed % 2:
+        d.line((5 + seed, 6, 6 + seed, 6), fill=(226, 214, 188, 255))
+    return im
+
+
 def walled(top, face):
     """Edge pieces for a wall that shows its face only downwards: `top` draws a tile of its top, `face` colours its front."""
     def edge(kind):
@@ -304,6 +487,12 @@ def shaded(fill):
 
 def fills(name):
     """The four whole-tile variants of a terrain."""
+    if name == "talud":
+        return [talud(s) for s in range(4)]
+    if name == "seto":
+        return [seto(s) for s in range(4)]
+    if name == "frente":
+        return [frente(s) for s in range(4)]
     if name == "tarima":
         return [tarima(s) for s in range(4)]
     if name == "pared":
@@ -314,22 +503,22 @@ def fills(name):
         return [chapa(s) for s in range(4)]
     if name == "muro":
         return [muro(s) for s in range(4)]
-    if name == "grass":
-        return [pack(1, 10), pack(8, 10), pack(0, 10), pack(0, 0)]
+    if name in ("grass", "risco"):
+        return [grass(s) for s in range(4)]
     if name == "tall":
-        return [pack(12, 5), pack(12, 6), pack(12, 5), pack(12, 6)]
+        return [tall(s) for s in range(4)]
     if name == "soil":
-        return [pack(0, 34), pack(1, 34), pack(0, 35), pack(1, 35)]
+        return [furrows(s) for s in range(4)]
     if name == "dirt":
-        return [pack(2, 32), pack(1, 30), pack(2, 32), pack(1, 35)]
+        return [earth(s) for s in range(4)]
     if name == "water":
-        return [pack(3, 3), pack(4, 3), pack(5, 4), pack(4, 4)]
+        return [water(s) for s in range(4)]
     if name == "pavement":
         return [paving(s) for s in range(4)]
     if name == "road":
         return [asphalt(s) for s in range(4)]
     if name == "plaza":
-        return [pack(13, 15), pack(14, 15), pack(13, 16), pack(14, 16)]
+        return [cobbles(s) for s in range(4)]
     if name == "platform":
         return [platform(s) for s in range(4)]
     if name == "colour":
@@ -341,21 +530,21 @@ def fills(name):
 
 ## name -> (inset, corner radius, rim colours from the outside in)
 EDGES = {
-    "tall": (0, 3, [(30, 120, 48, 255)]),
-    "soil": (1, 2, [GRASS_RIM, (92, 66, 50, 255)]),
-    "dirt": (1, 3, [GRASS_RIM, (110, 80, 60, 255)]),
-    "water": (0, 5, [(168, 140, 92, 255), (214, 190, 132, 255), (232, 244, 250, 255), (120, 190, 232, 255)]),
-    "pavement": (0, 0, [(132, 132, 148, 255), (236, 234, 228, 255)]),
-    "road": (0, 0, [(62, 64, 82, 255), (72, 76, 96, 255)]),
-    "plaza": (0, 0, [(120, 74, 44, 255)]),
+    "tall": (0, 4, [TALL_GRASS[2]]),
+    "soil": (1, 2, [GRASS_RIM, EARTH[2]]),
+    "dirt": (0, 5, [(188, 150, 104, 255), (240, 214, 170, 255)]),
+    "water": (0, 5, [(196, 164, 112, 255), (58, 112, 184, 255), (84, 150, 216, 255), (176, 222, 248, 255)]),
+    "pavement": (0, 2, [(188, 172, 150, 255), (246, 240, 226, 255)]),
+    "road": (0, 0, [(92, 96, 122, 255), (112, 118, 142, 255)]),
+    "plaza": (0, 2, [(176, 126, 98, 255)]),
     "platform": (0, 0, []),
     "track": (0, 0, []),
     "colour": (0, 0, []),
     "boards": (0, 0, [(67, 46, 39, 255)]),
-    "sand": (0, 4, [(176, 150, 104, 255), (236, 218, 170, 255)]),
+    "sand": (0, 5, [(196, 164, 112, 255), (248, 234, 194, 255)]),
 }
 ## Terrains whose edge pieces are drawn whole, by their own function.
-OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face)}
+OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face), "risco": risco_edge, "frente": lambda kind: frente(0), "talud": talud_edge, "seto": seto_edge}
 
 
 ## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
@@ -616,7 +805,7 @@ def cedar():
     d = ImageDraw.Draw(im)
     d.rectangle((12, 36, 15, 44), fill=WOOD[2])
     d.line((12, 36, 12, 44), fill=WOOD[1])
-    deep, mid, lit = (22, 82, 70, 255), (34, 112, 88, 255), (62, 148, 108, 255)
+    deep, mid, lit = (30, 98, 88, 255), (48, 136, 106, 255), (96, 180, 130, 255)
     for top, half in ((2, 5), (10, 8), (19, 11), (28, 13)):
         d.polygon(((14 - half, top + 11), (13, top), (14, top), (13 + half, top + 11)), fill=mid)
         d.polygon(((14 - half, top + 11), (13, top), (13, top + 11)), fill=lit)
@@ -632,7 +821,7 @@ def poplar():
     im = Image.new("RGBA", (16, 46), CLEAR)
     d = ImageDraw.Draw(im)
     d.rectangle((7, 36, 8, 44), fill=WOOD[2])
-    deep, mid, lit = (40, 122, 60, 255), (74, 162, 76, 255), (132, 204, 96, 255)
+    deep, mid, lit = LEAF[2], LEAF[0], LEAF[1]
     d.ellipse((3, 1, 12, 38), fill=mid)
     d.ellipse((4, 2, 8, 30), fill=lit)
     for y in range(8, 36, 6):
@@ -665,9 +854,9 @@ def olive():
 def court():
     """A fenced sports court seen from above, six tiles by three."""
     w, h = 6 * S, 3 * S
-    im = Image.new("RGBA", (w, h), (176, 84, 70, 255))
+    im = Image.new("RGBA", (w, h), (216, 124, 100, 255))
     px = im.load()
-    green, line, rail, post = (64, 142, 104, 255), (240, 236, 224, 255), (150, 158, 170, 255), (92, 98, 112, 255)
+    green, line, rail, post = (104, 186, 136, 255), (240, 236, 224, 255), (150, 158, 170, 255), (92, 98, 112, 255)
     for y in range(8, h - 8):
         for x in range(10, w - 10):
             px[x, y] = green
@@ -729,11 +918,142 @@ def stand():
     return im
 
 
+
+
+def crown(im, box, bumps=True):
+    """A round crown of leaves in `box`: lit at the top left, shaded at the bottom right, its rim scalloped."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    mask = Image.new("L", im.size, 0)
+    m = ImageDraw.Draw(mask)
+    m.ellipse((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=255)
+    if bumps:
+        n = max(6, (w + h) // 5)
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            cx, cy = x0 + w / 2 + math.cos(a) * (w / 2 - 3), y0 + h / 2 + math.sin(a) * (h / 2 - 3)
+            m.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=255)
+    px, mp = im.load(), mask.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if not mp[x, y]:
+                continue
+            u, v = (x - x0) / max(1, w), (y - y0) / max(1, h)
+            lit = math.hypot(u - 0.34, v - 0.3) < 0.2
+            dark = u + v > 1.22 or math.hypot(u - 0.5, v - 0.5) > 0.47 and u + v > 0.9
+            px[x, y] = LEAF[1] if lit else LEAF[2] if dark else LEAF[0]
+    r = random.Random(w * 31 + h)
+    for _ in range(w * h // 40):
+        x, y = r.randrange(x0 + 3, x1 - 3), r.randrange(y0 + 3, y1 - 3)
+        if mp[x, y] and mp[x + 1, y + 1] and px[x, y] == LEAF[0]:
+            px[x, y] = LEAF[2]
+            px[x + 1, y + 1 if r.random() < 0.5 else y] = LEAF[2]
+
+
+def tree():
+    """A tree with one round crown, two tiles square, its foot at the bottom."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((13, 20, 18, 29), fill=TRUNK[0])
+    d.rectangle((16, 20, 18, 29), fill=TRUNK[1])
+    d.line((11, 29, 20, 29), fill=TRUNK[1])
+    crown(im, (2, 1, 29, 25))
+    im = outlined(im, LEAF[3])
+    under = Image.new("RGBA", (32, 32), CLEAR)
+    ImageDraw.Draw(under).ellipse((6, 26, 25, 31), fill=SHADOW)
+    under.alpha_composite(im)
+    return under
+
+
+def bush():
+    im = Image.new("RGBA", (S, S), CLEAR)
+    crown(im, (1, 2, 14, 14), bumps=False)
+    return outlined(im, LEAF[3])
+
+
+def flowers():
+    """Two patches of flowers, side by side: red and white, yellow and pink."""
+    im = Image.new("RGBA", (2 * S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    for i, (a, b) in enumerate((((236, 88, 84, 255), (252, 250, 244, 255)), ((250, 206, 76, 255), (244, 150, 190, 255)))):
+        for k, (x, y) in enumerate(((2, 2), (9, 1), (5, 7), (12, 8), (1, 11), (8, 12))):
+            x += i * S
+            petal = a if k % 2 == 0 else b
+            d.line((x + 1, y + 3, x + 1, y + 4), fill=LEAF[2])
+            d.rectangle((x, y + 1, x + 2, y + 1), fill=petal)
+            d.rectangle((x + 1, y, x + 1, y + 2), fill=petal)
+            d.point((x + 1, y + 1), fill=(250, 226, 120, 255) if petal != (250, 206, 76, 255) else (236, 124, 60, 255))
+    return im
+
+
+def rock():
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(2, 13), (1, 9), (4, 4), (9, 3), (13, 6), (14, 13)], fill=(170, 166, 178, 255))
+    d.polygon([(4, 5), (9, 4), (8, 8), (3, 9)], fill=(212, 210, 220, 255))
+    d.polygon([(10, 8), (13, 7), (14, 13), (9, 13)], fill=(128, 124, 144, 255))
+    im = outlined(im)
+    ImageDraw.Draw(im).line((2, 15, 14, 15), fill=SHADOW)
+    return im
+
+
+def mailbox():
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((7, 9, 8, 14), fill=TRUNK[0])
+    d.rectangle((4, 3, 11, 8), fill=(232, 96, 84, 255))
+    d.line((4, 3, 11, 3), fill=(248, 150, 130, 255))
+    d.line((11, 4, 11, 8), fill=(176, 62, 66, 255))
+    d.line((6, 6, 9, 6), fill=INK)
+    d.rectangle((12, 2, 12, 5), fill=(250, 220, 110, 255))
+    im = outlined(im)
+    ImageDraw.Draw(im).line((5, 15, 11, 15), fill=SHADOW)
+    return im
+
+
+def stairs():
+    """Steps cut into a bank, a whole tile of them: on a `risco` or on the `talud` under it."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    stone = [(214, 208, 198, 255), (240, 236, 226, 255), (166, 158, 156, 255)]
+    for y in (0, 4, 8, 12):
+        d.rectangle((2, y, 13, y + 3), fill=stone[0])
+        d.line((2, y, 13, y), fill=stone[1])
+        d.line((2, y + 3, 13, y + 3), fill=stone[2])
+    d.line((1, 0, 1, 15), fill=EARTH[3])
+    d.line((14, 0, 14, 15), fill=EARTH[3])
+    return im
+
+
+def playground():
+    """A play tower with a slide and a ladder on a pad of soft flooring."""
+    im = Image.new("RGBA", (44, 42), CLEAR)
+    d = ImageDraw.Draw(im)
+    for i, x in enumerate(range(2, 42, 8)):
+        for k, y in enumerate((30, 35)):
+            d.rectangle((x, y, x + 7, y + 4), fill=RUBBER[(i + k) % 4])
+    block(d, (14, 14, 27, 33), (214, 172, 122))
+    d.rectangle((16, 22, 25, 33), fill=(120, 84, 62, 255))
+    block(d, (14, 14, 27, 20), (96, 180, 130))
+    d.polygon([(11, 14), (20, 3), (21, 3), (30, 14)], fill=(232, 96, 84, 255))
+    d.line((11, 14, 20, 3), fill=(248, 150, 130, 255))
+    d.line((12, 14, 29, 14), fill=(176, 62, 66, 255))
+    d.polygon([(28, 20), (31, 20), (41, 34), (36, 34)], fill=(250, 206, 76, 255))
+    d.line((31, 20, 41, 34), fill=(206, 150, 50, 255))
+    d.line((28, 20, 36, 34), fill=(255, 236, 150, 255))
+    for x in (6, 12):
+        d.line((x, 20, x, 34), fill=(96, 160, 226, 255))
+    for y in range(22, 34, 3):
+        d.line((6, y, 12, y), fill=(96, 160, 226, 255))
+    d.line((6, 20, 14, 20), fill=(96, 160, 226, 255))
+    return outlined(im)
+
+
 def reeds():
     """A clump of reeds and bulrushes, to stand in the water or on its bank."""
     im = Image.new("RGBA", (S, S), CLEAR)
     d = ImageDraw.Draw(im)
-    green, light, dark, head = (86, 164, 78, 255), (150, 210, 104, 255), (44, 108, 62, 255), (134, 88, 54, 255)
+    green, light, dark, head = LEAF[0], LEAF[1], LEAF[2], (134, 88, 54, 255)
     for x, top, lean, tone in ((1, 7, 0, dark), (2, 5, 1, green), (4, 2, 0, light), (5, 6, -1, dark), (6, 4, 0, green), (8, 1, 0, light),
             (9, 5, 1, dark), (10, 3, 0, green), (12, 2, 0, light), (13, 6, 1, green), (14, 8, 0, dark)):
         d.line((x, 14, x + lean, top), fill=tone)
@@ -748,17 +1068,17 @@ def ledge():
     """A low bank across a tile: the ground above ends in a grass lip and drops an earth face to the south."""
     im = Image.new("RGBA", (S, S), CLEAR)
     d = ImageDraw.Draw(im)
-    d.line((0, 5, 15, 5), fill=(126, 204, 96, 255))
-    d.line((0, 6, 15, 6), fill=(60, 160, 70, 255))
-    d.line((0, 7, 15, 7), fill=(30, 120, 48, 255))
-    d.rectangle((0, 8, 15, 12), fill=(150, 110, 72, 255))
-    d.line((0, 8, 15, 8), fill=(172, 132, 90, 255))
+    d.line((0, 5, 15, 5), fill=GRASS[1])
+    d.line((0, 6, 15, 6), fill=GRASS[2])
+    d.line((0, 7, 15, 7), fill=GRASS_RIM)
+    d.rectangle((0, 8, 15, 12), fill=EARTH[0])
+    d.line((0, 8, 15, 8), fill=EARTH[1])
     for x in (2, 7, 11, 14):
-        d.line((x, 9, x, 11 + x % 2), fill=(124, 88, 60, 255))
+        d.line((x, 9, x, 11 + x % 2), fill=EARTH[2])
     for x in (1, 5, 9, 13):
-        im.putpixel((x, 7), (60, 160, 70, 255))
-        im.putpixel((x, 8), (30, 120, 48, 255))
-    d.line((0, 13, 15, 13), fill=(84, 60, 46, 255))
+        im.putpixel((x, 7), GRASS[2])
+        im.putpixel((x, 8), GRASS_RIM)
+    d.line((0, 13, 15, 13), fill=EARTH[3])
     d.line((0, 14, 15, 14), fill=SHADOW)
     return im
 
@@ -932,6 +1252,191 @@ def loom():
     return im
 
 
+def block(d, box, colour, top=0):
+    """A box front in three tones of `colour`; `top` rows of it are its lit upper face."""
+    x0, y0, x1, y1 = box
+    mid = tuple(colour[:3]) + (255,)
+    lit = tuple(min(255, v + 34) for v in colour[:3]) + (255,)
+    dark = tuple(round(v * 0.76) for v in colour[:3]) + (255,)
+    d.rectangle(box, fill=mid)
+    if top:
+        d.rectangle((x0, y0, x1, y0 + top - 1), fill=lit)
+        d.line((x0, y0 + top, x1, y0 + top), fill=dark)
+    else:
+        d.line((x0, y0, x1, y0), fill=lit)
+    d.line((x1, y0 + 1, x1, y1), fill=dark)
+    d.line((x0, y1, x1, y1), fill=dark)
+
+
+GOODS = [(236, 96, 84, 255), (250, 206, 76, 255), (104, 180, 110, 255), (96, 160, 226, 255), (244, 240, 230, 255), (232, 140, 60, 255)]
+PALE_WOOD, DARK_WOOD = (214, 172, 122), (150, 104, 74)
+
+
+def shelves(wide, tall, wood, rows, seed, kind="goods"):
+    """A unit of shelves seen from the front, full of goods, books or spools."""
+    im = Image.new("RGBA", (wide, tall), CLEAR)
+    d = ImageDraw.Draw(im)
+    block(d, (1, 1, wide - 2, tall - 3), wood, 2)
+    r = random.Random(seed)
+    step = (tall - 7) // rows
+    for row in range(rows):
+        y0 = 4 + row * step
+        d.rectangle((3, y0, wide - 4, y0 + step - 2), fill=tuple(round(v * 0.5) for v in wood) + (255,))
+        x = 3
+        while x < wide - 5:
+            w = 1 if kind == "books" else 2
+            h = r.randrange(step - 4, step - 1) if kind != "spools" else step - 3
+            colour = GOODS[r.randrange(len(GOODS))] if kind != "spools" else [(120, 72, 170, 255), (236, 196, 80, 255), (206, 70, 84, 255), (60, 150, 150, 255), (244, 236, 214, 255)][r.randrange(5)]
+            d.rectangle((x, y0 + step - 2 - h, x + w, y0 + step - 2), fill=colour)
+            if kind != "books":
+                d.point((x, y0 + step - 2 - h), fill=(255, 255, 255, 255))
+            x += w + (1 if kind == "books" and r.random() < 0.8 else 2) + (0 if kind == "books" else 0)
+    im = outlined(im, WOOD_INK)
+    ImageDraw.Draw(im).line((2, tall - 1, wide - 3, tall - 1), fill=SHADOW)
+    return im
+
+
+def furniture():
+    """The rooms' furniture, each seen from the front like the counter and the loom."""
+    made = {"estante": shelves(32, 34, PALE_WOOD, 3, 1), "libreria": shelves(28, 36, DARK_WOOD, 4, 2, "books"),
+        "bobinas": shelves(30, 30, DARK_WOOD, 2, 3, "spools")}
+
+    def canvas(w, h):
+        im = Image.new("RGBA", (w, h), CLEAR)
+        return im, ImageDraw.Draw(im)
+
+    def done(im, ink=WOOD_INK):
+        im = outlined(im, ink)
+        ImageDraw.Draw(im).line((2, im.height - 1, im.width - 3, im.height - 1), fill=SHADOW)
+        return im
+
+    im, d = canvas(30, 22)
+    teal = (72, 160, 160)
+    block(d, (1, 2, 28, 12), teal, 2)
+    block(d, (3, 11, 26, 17), (96, 184, 180), 2)
+    d.line((14, 11, 14, 17), fill=(52, 120, 126, 255))
+    block(d, (1, 8, 4, 18), teal, 2)
+    block(d, (25, 8, 28, 18), teal, 2)
+    for x in (6, 19):
+        d.rectangle((x, 7, x + 4, 11), fill=(236, 196, 80, 255))
+        d.line((x, 11, x + 4, 11), fill=(190, 146, 52, 255))
+    d.rectangle((3, 19, 4, 20), fill=WOOD[2])
+    d.rectangle((25, 19, 26, 20), fill=WOOD[2])
+    made["sofa"] = done(im, INK)
+
+    im, d = canvas(30, 24)
+    block(d, (1, 5, 6, 16), DARK_WOOD, 2)
+    block(d, (23, 5, 28, 16), DARK_WOOD, 2)
+    d.rectangle((7, 14, 8, 21), fill=WOOD[2])
+    d.rectangle((21, 14, 22, 21), fill=WOOD[2])
+    d.rectangle((5, 6, 24, 13), fill=(250, 248, 240, 255))
+    for y in range(6, 14, 2):
+        for x in range(5 + (y % 4), 25, 4):
+            d.rectangle((x, y, min(x + 1, 24), y + 1), fill=(232, 96, 84, 255))
+    d.line((5, 14, 24, 14), fill=(196, 190, 180, 255))
+    d.rectangle((12, 4, 17, 7), fill=(150, 104, 74, 255))
+    for x, colour in ((12, GOODS[0]), (14, GOODS[1]), (16, GOODS[5])):
+        d.rectangle((x, 2, x + 1, 4), fill=colour)
+    made["mesa"] = done(im)
+
+    im, d = canvas(32, 24)
+    block(d, (1, 1, 30, 7), (244, 244, 248))
+    for x in range(1, 30, 5):
+        d.line((x, 1, x, 7), fill=(206, 210, 224, 255))
+    d.line((1, 4, 30, 4), fill=(206, 210, 224, 255))
+    block(d, (1, 8, 30, 21), (240, 228, 200), 3)
+    for x in (2, 12, 22):
+        d.rectangle((x, 13, x + 7, 20), outline=(196, 176, 140, 255))
+        d.point((x + 6, 16), fill=WOOD[2])
+    d.rectangle((3, 8, 10, 10), fill=(170, 176, 194, 255))
+    d.line((6, 6, 6, 8), fill=(120, 126, 146, 255))
+    d.rectangle((19, 8, 28, 10), fill=(60, 60, 78, 255))
+    d.rectangle((22, 5, 26, 8), fill=(214, 70, 70, 255))
+    d.line((21, 5, 27, 5), fill=(150, 44, 54, 255))
+    made["cocina"] = done(im, INK)
+
+    im, d = canvas(26, 28)
+    block(d, (1, 14, 24, 25), DARK_WOOD, 2)
+    d.line((12, 17, 12, 25), fill=WOOD[2])
+    d.point((10, 20), fill=(250, 220, 110, 255))
+    d.point((14, 20), fill=(250, 220, 110, 255))
+    block(d, (4, 1, 19, 13), (92, 96, 116), 0)
+    d.rectangle((6, 3, 15, 11), fill=(96, 160, 226, 255))
+    d.line((7, 6, 9, 4), fill=(190, 226, 250, 255))
+    d.rectangle((17, 4, 17, 5), fill=(236, 96, 84, 255))
+    d.rectangle((20, 11, 23, 13), fill=(60, 60, 78, 255))
+    made["tele"] = done(im, INK)
+
+    im, d = canvas(14, 18)
+    block(d, (4, 11, 9, 16), (206, 120, 84), 2)
+    crown(im, (0, 0, 13, 12), bumps=False)
+    made["planta"] = done(im, LEAF[3])
+
+    im, d = canvas(16, 28)
+    block(d, (1, 1, 14, 25), (236, 238, 244), 3)
+    d.rectangle((3, 5, 12, 23), fill=(150, 210, 240, 255))
+    for i, y in enumerate((10, 16, 22)):
+        d.line((3, y, 12, y), fill=(196, 200, 214, 255))
+        for k, x in enumerate(range(4, 12, 3)):
+            d.rectangle((x, y - 4, x + 1, y - 1), fill=GOODS[(i * 3 + k) % len(GOODS)])
+    d.line((4, 8, 6, 6), fill=(230, 246, 252, 255))
+    d.line((13, 12, 13, 16), fill=(150, 154, 170, 255))
+    made["nevera"] = done(im, INK)
+
+    im, d = canvas(20, 20)
+    for x, y, fruit in ((1, 9, GOODS[5]), (10, 9, GOODS[0]), (5, 1, GOODS[2])):
+        block(d, (x, y + 2, x + 8, y + 8), PALE_WOOD)
+        d.line((x, y + 5, x + 8, y + 5), fill=WOOD[2])
+        for k in range(3):
+            d.rectangle((x + 1 + k * 3, y, x + 2 + k * 3, y + 1), fill=fruit)
+    made["cajas"] = done(im)
+
+    im, d = canvas(30, 22)
+    d.rectangle((3, 8, 4, 19), fill=(196, 200, 214, 255))
+    d.rectangle((25, 8, 26, 19), fill=(196, 200, 214, 255))
+    d.line((4, 15, 25, 15), fill=(150, 154, 170, 255))
+    block(d, (1, 3, 28, 9), (214, 218, 230), 2)
+    block(d, (4, 2, 25, 6), (140, 214, 186), 2)
+    d.rectangle((19, 1, 22, 2), fill=(244, 244, 248, 255))
+    made["camilla"] = done(im, INK)
+
+    im, d = canvas(16, 26)
+    block(d, (1, 5, 14, 23), (240, 242, 246), 2)
+    d.rectangle((3, 9, 7, 21), fill=(170, 220, 240, 255))
+    d.rectangle((9, 9, 12, 21), fill=(170, 220, 240, 255))
+    for y in (13, 18):
+        d.line((3, y, 12, y), fill=(206, 210, 224, 255))
+        for k, x in enumerate((3, 6, 9, 11)):
+            d.rectangle((x, y - 3, x + 1, y - 1), fill=GOODS[(k + y) % len(GOODS)])
+    d.rectangle((6, 1, 9, 4), fill=(244, 250, 246, 255))
+    d.rectangle((7, 1, 8, 4), fill=(60, 180, 140, 255))
+    d.rectangle((6, 2, 9, 3), fill=(60, 180, 140, 255))
+    made["botiquin"] = done(im, INK)
+
+    im, d = canvas(32, 30)
+    purple, gold = (104, 62, 160), (236, 196, 80, 255)
+    d.rectangle((0, 1, 31, 2), fill=WOOD[1])
+    block(d, (3, 3, 28, 25), purple)
+    d.rectangle((4, 4, 27, 24), outline=gold)
+    for cx, cy in ((10, 10), (21, 10), (10, 19), (21, 19)):
+        d.polygon([(cx, cy - 3), (cx + 3, cy), (cx, cy + 3), (cx - 3, cy)], outline=gold)
+    d.polygon([(15, 11), (19, 14), (15, 18), (12, 14)], fill=gold)
+    d.point((15, 14), fill=tuple(purple) + (255,))
+    for x in range(4, 28, 3):
+        d.line((x, 26, x, 28), fill=gold)
+    made["tapiz"] = done(im, INK)
+
+    im, d = canvas(20, 18)
+    for k, x in enumerate(range(3, 17, 3)):
+        colour = [(120, 72, 170), (236, 196, 80), (206, 70, 84), (60, 150, 150), (244, 236, 214)][k % 5]
+        block(d, (x, 1 + k % 2, x + 2, 9), colour)
+    block(d, (1, 8, 18, 15), (206, 164, 110), 2)
+    for x in range(3, 18, 3):
+        d.line((x, 11, x, 14), fill=(160, 120, 80, 255))
+    made["rollos"] = done(im)
+    return made
+
+
 def rug():
     """A woven rug, a tile of it: tiles side by side make a bigger one."""
     im = Image.new("RGBA", (S, S), (176, 70, 70, 255))
@@ -1066,12 +1571,13 @@ def main():
     out = ROOT / "assets"
     ground().save(out / "tiles" / "ground.png")
     objects = {
-        "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
+        "tree": tree(), "bush": bush(), "flowers": flowers(), "rock": rock(), "mailbox": mailbox(),
+        "stairs": stairs(), "playground": playground(), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
         "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(),
-        "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():
