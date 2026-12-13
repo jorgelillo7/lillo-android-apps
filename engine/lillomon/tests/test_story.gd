@@ -659,6 +659,30 @@ func test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good() -> void:
 	assert_eq(game.world.person_at(at), "", "coming back, it is not there again")
 
 
+func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen() -> void:
+	var name := Vector2(200, 40)
+	var upright: Rect2 = game.place_seat(Vector2(720, 1560), Rect2(-24, 524, 768, 512), name)
+	assert_eq(upright.get_center().x, 360.0, "upright the room starts under the name, which stays in the middle")
+	var sideways: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(396, 104, 768, 512), name)
+	assert_lte(sideways.end.x, 396.0, "sideways the room reaches the top, and the name is beside it")
+	assert_gte(sideways.position.x, 0.0)
+	assert_gte(sideways.size.x, name.x, "with room for it")
+	assert_eq(sideways.position.y, upright.position.y, "as far down the screen as anywhere")
+	var squeezed: Rect2 = game.place_seat(Vector2(960, 720), Rect2(96, 104, 768, 512), name)
+	assert_eq(squeezed.get_center().x, 480.0, "a band too thin for it leaves it in the middle")
+	var outdoors: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(), name)
+	assert_eq(outdoors.get_center().x, 780.0, "and so it stays over a map that is not a room")
+	game.save.party = _strong()
+	game.save.map = "luisin"
+	game.save.at = Vector2i(5, 5)
+	game.screens.close()
+	game._enter_world()
+	assert_eq(game.place.text, game.texts.t("map_luisin"))
+	var room := Rect2(game.world.position, Vector2(LillomonMaps.size("luisin")) * LillomonWorld.TILE * game.world.zoom)
+	assert_false(room.intersects(Rect2(game.place.position, game.place.size)) and room.position.x >= game.PLACE_BAND + game.PLACE_MARGIN * 2.0,
+		"on the tests' own screen too")
+
+
 func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true

@@ -179,6 +179,17 @@ at the route's far end, where the road leaves the demo.
   `test_a_ledge_is_jumped_down_and_never_climbed`,
   `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
 
+### Requirement: A place says its name
+On entering a place its name SHALL be written for a moment across the top of the screen, in the
+middle. A room does not fill a screen on its side: where the room reaches up under the name, the
+name SHALL be written in the band beside the room, not over its furniture.
+
+#### Scenario: the name of a room with the phone on its side
+- **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
+- **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
+- **WHEN** the place is not a room, or the band is too thin **THEN** the name stays in the middle
+- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+
 ### Requirement: The world is drawn on whole pixels
 The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
 pixel of the art is a whole number of screen pixels, upright and sideways, and the map is laid on

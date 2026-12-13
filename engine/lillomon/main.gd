@@ -44,6 +44,11 @@ const CHAMPION := "luisin"
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
 const CHAMPION_INSISTS := 3
+## The place's name: how far down the screen it is written, the least room a band beside a room
+## must give it, and the gap kept to that band's sides.
+const PLACE_TOP := 128.0
+const PLACE_BAND := 180.0
+const PLACE_MARGIN := 24.0
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
 const MASCOT_LEVEL := 5
@@ -106,9 +111,9 @@ func _ready() -> void:
 	layer.add_child(ui)
 	ui.add_child(pad)
 	place = LillomonWidgets.text("", 30, Color.WHITE, true)
-	place.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	place.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	place.position.y = 128
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Deferred: the world has to lay the map on the new screen first.
+	get_viewport().size_changed.connect(_seat_place, CONNECT_DEFERRED)
 	place.add_theme_constant_override("outline_size", 10)
 	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	place.modulate.a = 0.0
@@ -458,10 +463,37 @@ func _announce() -> void:
 	_show_goal()
 	LillomonSound.music(TUNES.get(world.map, "campo"))
 	place.text = texts.t("map_" + world.map)
+	_seat_place()
 	place.modulate.a = 1.0
 	var tween := create_tween()
 	tween.tween_interval(1.6)
 	tween.tween_property(place, "modulate:a", 0.0, 0.6)
+
+
+func _seat_place() -> void:
+	if world.map == "":
+		return
+	place.autowrap_mode = TextServer.AUTOWRAP_OFF
+	place.reset_size()
+	var room := Rect2()
+	if LillomonTiles.ground(world.map, -Vector2i.ONE) in LillomonTiles.WALLS:
+		room = Rect2(world.position, Vector2(LillomonMaps.size(world.map)) * LillomonWorld.TILE * world.zoom)
+	var seat := place_seat(get_viewport().get_visible_rect().size, room, place.size)
+	if seat.size.x < place.size.x:
+		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	place.position = seat.position
+	place.size = Vector2(seat.size.x, 0)
+
+
+## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
+## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
+## the name goes in the band beside the room, which is as wide as what comes back.
+static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
+	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
+	var band := room.position.x - PLACE_MARGIN * 2.0
+	if not room.has_area() or not room.intersects(top) or band < PLACE_BAND:
+		return top
+	return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
 
 
 ## A person speaks `key`'s lines; the player cannot move until they end.
