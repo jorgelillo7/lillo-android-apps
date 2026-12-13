@@ -136,14 +136,16 @@ OUTFITS = {"hoodie": "a {top} hoodie and {legs} trousers", "jacket": "a {top} ja
            "apron_dress": "a {top} dress under a {detail} apron", None: "a {top} top and {legs} trousers"}
 EXTRAS = {"pack": "a {} backpack", "cane": "a walking cane", "moustache": "a moustache", "badge": "a small badge on the chest", "glasses": "glasses",
           "scarf": "a {} scarf", "bag": "a {} handbag", "beard": "a beard", "staff": "a wooden staff", "crook": "a shepherd's crook",
-          "binoculars": "binoculars round the neck"}
+          "binoculars": "binoculars round the neck", "backwards": "the cap worn backwards, a tuft of fringe showing under its strap",
+          "headphones": "big white over-ear headphones resting round his neck", "patch": "gold cuffs and a round gold patch on the chest"}
 SKIN_WORDS = {"fair": "fair skin", "tan": "tanned skin", "brown": "brown skin", "pale": "pale skin"}
 ## What the spec cannot say: who each of the story's people is.
 WHO = {
     "chico": "the game's hero as a boy of about twelve, bright and eager",
     "rival": "the hero's rival, a cocky child of about twelve",
     "madre": "the hero's mother, warm, in her forties",
-    "charo": "Aunt Charo, a cheerful farmer in her sixties",
+    "luisin": "Luisín, the champion of the local league, a confident and friendly young man of about twenty-two, lanky, in an oversized bomber jacket",
+    "charo": "Aunt Charo, a cheerful stout woman farmer in her sixties: clearly a woman, with a round rosy face, a grey braid over one shoulder, a full bust and wide hips, as broad as the mannequin",
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
@@ -271,6 +273,30 @@ def sheet_of(frames):
     return sheet
 
 
+def tailed(frame, sway):
+    """The hero seen from behind, her ponytail drawn over the hair: a tie at the crown and the tail hanging down the middle."""
+    px = frame.load()
+    hair = [(x, y) for y in range(frame.height // 2) for x in range(frame.width) if px[x, y][3] and px[x, y][0] < 130 and px[x, y][1] < 90]
+    if not hair:
+        return frame
+    top = min(y for _, y in hair)
+    middle = (min(x for x, _ in hair) + max(x for x, _ in hair) + 1) // 2
+    ink, base, light, tie = (47, 19, 19, 255), (89, 42, 47, 255), (134, 83, 67, 255), (214, 60, 70, 255)
+    for step in range(19):
+        y = top + 4 + step
+        lean = round(sway * step / 9)
+        half = 2 if step < 2 else 4 if step < 13 else 3 if step < 16 else 2 if step < 18 else 1
+        for x in range(middle - half + lean, middle + half + lean):
+            px[x, y] = light if x == middle - half + lean + 1 and 3 < step < 14 else base
+        px[middle - half + lean - 1, y] = ink
+        px[middle + half + lean, y] = ink
+    for x in range(middle - 2, middle + 2):
+        px[x, top + 23] = ink
+        px[x, top + 4] = tie
+        px[x, top + 5] = (150, 44, 54, 255) if x == middle + 1 else tie
+    return frame
+
+
 def cut(name):
     """Reads the person's answer into assets/actors/<name>.png; returns what to report."""
     frames, purities = {}, []
@@ -281,6 +307,7 @@ def cut(name):
             wide, tall = HERO_FRAME
             for row, view in enumerate(views):
                 frames[view] = [settled(picture, (f * wide, row * tall), HERO_FRAME, HERO_FEET) for f in range(3)]
+        frames["up"] = [tailed(frame, sway) for frame, sway in zip(frames["up"], (0, -1, 1))]
     else:
         picture, p = read(Image.open(SOURCE / f"{name}.png").convert("RGB"), ACROSS * FRAME[0], colours=40)
         purities.append(p)
