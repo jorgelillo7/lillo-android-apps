@@ -4,7 +4,9 @@
   .venv/bin/python engine/lillomon/tools/generate_actors.py [--sheet out.png]
 
 Each sheet is four 16x32 frames across and four rows down: facing down, right, up, left; the feet
-stand on row 24 and the shadow lies under them, as in the CC0 pack's figure the tiles come with.
+stand on row 24 and the shadow lies under them. A grown figure is about 22 pixels tall, its rounded
+head two fifths of that; every part has three tones lit from the top left, and the outline is a dark
+hue of the part it borders.
 A person is a build (child, teen, adult, tall, heavy, elder), a hairstyle, an outfit and extras;
 CAST lists them all. `--sheet` also writes every person side by side, to look at them together.
 """
@@ -15,7 +17,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 16, 32
 FEET = 24
-INK = (23, 23, 23, 255)
+## An eye: a dark pupil over a warm iris.
+EYE = ((44, 38, 66), (104, 70, 74))
 SHADOW = (42, 43, 53, 102)
 DOWN, RIGHT, UP, LEFT = range(4)
 SKINS = {"fair": ((232, 212, 178), (191, 167, 135)), "tan": ((222, 180, 136), (176, 132, 98)),
@@ -24,12 +27,12 @@ WHITE = (244, 244, 240)
 
 ## build -> head (width, height), torso half-width, arm width, torso rows, trouser rows, leg width
 BUILDS = {
-    "child": {"head": (10, 9), "half": 3, "arm": 1, "torso": 4, "leg": 1, "legw": 2},
-    "teen": {"head": (12, 10), "half": 3, "arm": 2, "torso": 5, "leg": 2, "legw": 2},
-    "adult": {"head": (12, 10), "half": 3, "arm": 2, "torso": 6, "leg": 3, "legw": 2},
-    "tall": {"head": (12, 10), "half": 3, "arm": 2, "torso": 6, "leg": 4, "legw": 2},
-    "heavy": {"head": (12, 10), "half": 4, "arm": 2, "torso": 6, "leg": 3, "legw": 3},
-    "elder": {"head": (12, 10), "half": 3, "arm": 2, "torso": 6, "leg": 2, "legw": 2},
+    "child": {"head": (10, 8), "half": 3, "arm": 1, "torso": 5, "leg": 2, "legw": 2},
+    "teen": {"head": (10, 9), "half": 3, "arm": 2, "torso": 6, "leg": 3, "legw": 2},
+    "adult": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 5, "legw": 2},
+    "tall": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 6, "legw": 2},
+    "heavy": {"head": (10, 9), "half": 4, "arm": 2, "torso": 7, "leg": 4, "legw": 3},
+    "elder": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 4, "legw": 2},
 }
 
 
@@ -66,18 +69,29 @@ class Figure:
             for x in range(8 - half, 8 + half):
                 im.putpixel((x, y), SHADOW)
         for (x, y), c in self.px.items():
+            # Light from the top left: the rim that faces it is a tone lighter, the far rim a tone darker.
+            if sum(c) > 150:
+                if (x + 1, y) not in self.px or (x, y + 1) not in self.px and (x + 1, y + 1) not in self.px:
+                    c = shade(c, 0.82)
+                elif (x - 1, y) not in self.px and (x, y - 1) not in self.px:
+                    c = shade(c, 1.14)
             im.putpixel((x, y), c + (255,))
-        for (x, y) in list(self.px):
+        rim = {}
+        for (x, y), c in self.px.items():
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 at = (x + dx, y + dy)
                 if 0 <= at[0] < W and 0 <= at[1] < H and at not in self.px:
-                    im.putpixel(at, INK)
+                    rim.setdefault(at, []).append(c)
+        for at, colours in rim.items():
+            # The outline is a dark hue of what it borders, never black.
+            c = min(colours, key=sum)
+            im.putpixel(at, (int(c[0] * 0.4 + 8), int(c[1] * 0.36 + 6), int(c[2] * 0.42 + 22), 255))
         return im
 
 
 def head_rows(width, height):
     """The head's rows, top first: how many pixels each is cut at both ends."""
-    cuts = [2, 1] + [0] * (height - 4) + [1, 2]
+    cuts = [3, 1] + [0] * (height - 5) + [1, 2, 3]
     return cuts
 
 
@@ -122,13 +136,14 @@ def draw_head(f, spec, facing, top, lean):
                 if back < reach and row < height - 1:
                     f.put(x, y, hair_dark if row == 0 or back == 0 else hair)
     if not bald and "hat" not in spec:
-        for x in range(x0 + 3, x0 + 6):
-            f.put(x, top + 1, shade(hair, 1.22))
+        for x, y in ((x0 + 2, top + 1), (x0 + 3, top + 1), (x0 + 4, top + 1), (x0 + 1, top + 2), (x0 + 2, top + 2)):
+            if facing != RIGHT or x < x0 + 4:
+                f.put(x, y, shade(hair, 1.3))
     eye_row = top + height - 4
     if facing == DOWN:
         for x in (x0 + 3, x1 - 3):
-            f.put(x, eye_row, INK)
-            f.put(x, eye_row + 1, INK)
+            f.put(x, eye_row, EYE[0])
+            f.put(x, eye_row + 1, EYE[1])
         if "glasses" in spec.get("extras", ()):
             for x in (x0 + 2, x0 + 4, x1 - 4, x1 - 2):
                 f.put(x, eye_row, (206, 226, 244))
@@ -141,8 +156,8 @@ def draw_head(f, spec, facing, top, lean):
             f.box(x0 + 3, eye_row + 3, x1 - 3, eye_row + 3, hair_dark)
             f.box(x0 + 5, eye_row + 2, x1 - 5, eye_row + 2, skin)
     elif facing == RIGHT:
-        f.put(x1 - 2, eye_row, INK)
-        f.put(x1 - 2, eye_row + 1, INK)
+        f.put(x1 - 2, eye_row, EYE[0])
+        f.put(x1 - 2, eye_row + 1, EYE[1])
         f.put(x0 + width - 7, eye_row, skin_dark)
         if "glasses" in spec.get("extras", ()):
             f.put(x1 - 1, eye_row, (206, 226, 244))
@@ -317,7 +332,7 @@ def draw_body(f, spec, facing, frame, top, bob):
                 x0, x1 = (4, 6) if side == 0 else (9, 11)
             forward = step and (side == 0) == lead
             lifted = step and not forward
-            bottom = FEET + (1 if forward else 0) - (1 if lifted else 0)
+            bottom = FEET + (1 if forward else 0) - (2 if lifted and leg >= 3 else 1 if lifted else 0)
             for y in range(hem + 1 + bob, bottom):
                 bare = skirt or outfit == "shorts"
                 f.box(x0, y, x1, y, skin if bare and y > hem + 1 + bob else legs)
@@ -335,7 +350,7 @@ def draw_body(f, spec, facing, frame, top, bob):
             if row == rows - 1:
                 f.box(left, y, right, y, dark)
         if skirt:
-            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit in ("coat", "robe") and leg >= 3 else 0)
+            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit == "coat" and leg >= 3 else 0) + (leg - 2 if outfit == "robe" else 0)
             for y in range(top + rows + bob, low + 1):
                 f.box(left - 1, y, right + 1, y, colour if outfit != "skirt" else legs)
                 f.put(left - 1, y, dark if outfit != "skirt" else legs_dark)
@@ -391,7 +406,7 @@ def draw_body(f, spec, facing, frame, top, bob):
             if row == rows - 1:
                 f.box(left, y, right + belly, y, dark)
         if skirt:
-            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit in ("coat", "robe") and leg >= 3 else 0)
+            low = hem + 1 + bob + (1 if leg >= 2 else 0) + (1 if outfit == "coat" and leg >= 3 else 0) + (leg - 2 if outfit == "robe" else 0)
             for y in range(top + rows + bob, low + 1):
                 f.box(left, y, right + 1, y, colour if outfit != "skirt" else legs)
                 f.put(left, y, dark if outfit != "skirt" else legs_dark)

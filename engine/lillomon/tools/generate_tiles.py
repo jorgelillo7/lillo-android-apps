@@ -302,15 +302,8 @@ def boards(seed):
 
 
 def sand(seed):
-    """A river beach: pale sand with a few pebbles and darker damp grains."""
-    im = solid((238, 218, 168, 255), [(222, 198, 146, 255), (248, 234, 194, 255), (222, 198, 146, 255)], 40 + seed, 9)
-    r = random.Random(90 + seed)
-    for _ in range(seed % 3):
-        x, y = r.randrange(1, 13), r.randrange(1, 13)
-        ImageDraw.Draw(im).rectangle((x, y, x + 1, y + 1), fill=(168, 164, 160, 255))
-        im.putpixel((x, y), (204, 202, 198, 255))
-        im.putpixel((x + 1, y + 2), (176, 150, 104, 255))
-    return im
+    """A path or a river beach: pale warm sand with darker and lighter grains."""
+    return solid((238, 218, 168, 255), [(222, 198, 146, 255), (248, 234, 194, 255), (222, 198, 146, 255)], 40 + seed, 9)
 
 
 CHAPA = [(142, 134, 128, 255), (156, 148, 140, 255), (118, 110, 108, 255)]
