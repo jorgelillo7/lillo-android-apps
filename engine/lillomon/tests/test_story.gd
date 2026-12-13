@@ -1318,7 +1318,19 @@ func test_breath_spent_on_the_map_comes_back_walking_and_on_a_bench() -> void:
 	assert_eq(one.aliento, one.max_aliento(), "a bench fills it")
 	assert_false(LillomonField.sat(game.save), "and has nothing to give a rested team")
 	one.aliento = 0
-	game._interacted("bench", "")
+	var sat := false
+	for map: String in LillomonMaps.MAPS:
+		var size := LillomonMaps.size(map)
+		for y in size.y:
+			for x in size.x:
+				var bench := Vector2i(x, y)
+				if not sat and LillomonMaps.tile(map, bench) == "b" and LillomonMaps.walkable(map, bench + Vector2i.DOWN):
+					sat = true
+					game.world.show_map(map, bench + Vector2i.DOWN, "up")
+					game.save.map = map
+					game.world.interact()
+	assert_true(sat, "a bench can be faced somewhere")
+	assert_eq(game.dialog._text.text, game.texts.t("bench"), "the action button facing a bench sits on it")
 	await _play(_free)
 	assert_eq(one.aliento, one.max_aliento())
 	one.aliento = 0

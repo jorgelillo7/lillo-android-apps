@@ -10,6 +10,8 @@ signal answered(index: int)
 const LETTERS_PER_SECOND := 45.0
 ## Seconds the answers wait before they take a press, so a tap meant for the text chooses nothing.
 const ANSWER_AFTER := 0.3
+## The share of the screen's height a list of answers may take before it scrolls.
+const ANSWERS_ROOM := 0.5
 
 var _lines: Array = []
 var _index := 0
@@ -18,6 +20,8 @@ var _text: Label
 var _portrait: TextureRect
 var _more: Label
 var _answers: BoxContainer
+## Holds the answers: a list longer than the room over the text scrolls in it.
+var _scroll: ScrollContainer
 var _refusal := -1
 var _greyed: Array = []
 var _answers_for := 0.0
@@ -52,7 +56,14 @@ func _ready() -> void:
 	_answers.add_theme_constant_override("separation", 14)
 	_answers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_answers.visible = false
-	column.add_child(_answers)
+	_answers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll.visible = false
+	_scroll.add_child(_answers)
+	column.add_child(_scroll)
 	var panel := LillomonWidgets.panel(20)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.custom_minimum_size = Vector2(0, 190)
@@ -76,6 +87,7 @@ func _ready() -> void:
 func say(speaker: String, portrait: String, lines: Array) -> void:
 	asking = false
 	_answers.visible = false
+	_scroll.visible = false
 	_lines = lines
 	_index = 0
 	_name.text = speaker
@@ -109,6 +121,9 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 		if i == refusal:
 			button.set_meta(LillomonKeys.LEAD, true)
 		_answers.add_child(button)
+	var rows := answers.size() if stacked else 1
+	var tall: float = _answers.get_child(0).get_combined_minimum_size().y if not answers.is_empty() else 0.0
+	_scroll.custom_minimum_size.y = minf(rows * tall + (rows - 1) * 14.0, get_viewport_rect().size.y * ANSWERS_ROOM)
 
 
 ## Chooses the answer at `index`.
@@ -117,6 +132,7 @@ func answer(index: int) -> void:
 		return
 	asking = false
 	_answers.visible = false
+	_scroll.visible = false
 	visible = false
 	answered.emit(index)
 
@@ -140,6 +156,7 @@ func _process(delta: float) -> void:
 	var waits := asking and _index == _lines.size() - 1 and _text.visible_ratio >= 1.0
 	_answers_for = _answers_for + delta if waits and _answers.visible else 0.0
 	_answers.visible = visible and waits
+	_scroll.visible = _answers.visible
 	_more.modulate.a = 0.0 if waits else (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _text.visible_ratio >= 1.0 else 0.0
 
 
