@@ -16,10 +16,11 @@ SOURCE = Path(__file__).parent / "source" / "people"
 SCALE = 8
 PROMPT = ("Edit this pixel art character sprite sheet on a flat magenta background. Keep every frame exactly as it is, "
   "same pixels, same positions, same size, same poses, same colours, same magenta background, nothing moved. Add one "
-  "thing to the character in every frame: a thick knitted champion's scarf wrapped round the neck like a collar, deep "
-  "crimson red with bright gold stripes, so it stands out clearly against the jacket, with its two short ends hanging "
-  "over the chest in the front views and one end hanging behind in the side views, seen from behind in the back views "
-  "as a red and gold band round the neck. Same chunky pixel size and dark outline as the sprite. No text, no other changes.")
+  "thing to the character in every frame: a thick knitted champion's scarf wrapped round the neck like a collar, one plain "
+  "solid cobalt blue with no stripes and no pattern, with a short gold fringe at the tip of each end and no other gold, "
+  "its two short ends hanging over the chest in the front views and one end hanging behind in the side views, seen from "
+  "behind in the back views as a plain blue band round the neck. Same chunky pixel size and dark outline as the sprite. "
+  "No text, no other changes.")
 
 
 def padded(plain: Image.Image) -> Image.Image:
@@ -45,8 +46,8 @@ def merge(plain: Image.Image, answer: Image.Image, size: tuple[int, int]) -> Ima
             if n[0] > 200 and n[2] > 200 and n[1] < 90:
                 continue
             diff = sum(abs(a - b) for a, b in zip(n, o[:3])) if o[3] > 200 else 999
-            reddish = n[0] > 140 and n[1] < 90 and n[2] < 90
-            if diff > 120 and (reddish or o[3] > 200):
+            bluish = n[2] > 140 and n[2] > n[0] + 50 and n[2] > n[1] + 30
+            if diff > 120 and (bluish or o[3] > 200):
                 px[x, y] = (*n, 255)
     return out
 
