@@ -2273,12 +2273,111 @@ def fine_flowers():
     return im
 
 
+def fine_fence():
+    """Sixteen fence tiles: bit 1 joins left, 2 right, 4 up, 8 down. A round post with a cap and two rails."""
+    sheet = Image.new("RGBA", (16 * 32, 32), CLEAR)
+    lit, base, dark = BENCH_WOOD[1], BENCH_WOOD[0], BENCH_WOOD[2]
+    for mask in range(16):
+        im = Image.new("RGBA", (32, 32), CLEAR)
+        d = ImageDraw.Draw(im)
+        for bit, (x0, x1) in ((1, (0, 15)), (2, (16, 31))):
+            if mask & bit:
+                for y in (9, 19):
+                    d.rectangle((x0, y, x1, y + 3), fill=base)
+                    d.line((x0, y, x1, y), fill=lit)
+                    d.line((x0, y + 3, x1, y + 3), fill=dark)
+                    d.point((x0 + 5 if bit == 1 else x1 - 5, y + 1), fill=dark)
+        if mask & 4:
+            d.rectangle((14, 0, 17, 12), fill=dark)
+            d.line((14, 0, 14, 12), fill=base)
+        if mask & 8:
+            d.rectangle((14, 18, 17, 31), fill=dark)
+            d.line((14, 18, 14, 31), fill=base)
+        d.rounded_rectangle((12, 4, 19, 28), radius=2, fill=base)
+        d.line((13, 6, 13, 27), fill=lit)
+        d.line((18, 6, 18, 27), fill=dark)
+        d.rectangle((12, 4, 19, 5), fill=lit)
+        d.line((13, 6, 18, 6), fill=dark)
+        d.line((15, 12, 15, 16), fill=dark)
+        im = outlined(im, WOOD_INK)
+        ImageDraw.Draw(im).ellipse((10, 28, 23, 31), fill=SHADOW)
+        post = im.crop((11, 3, 21, 30))
+        im.alpha_composite(post, (11, 3))
+        sheet.paste(im, (mask * 32, 0))
+    return sheet
+
+
+def fine_stairs():
+    """Steps cut into a bank, a whole tile of them: four stone treads, each lit on its edge, worn in the middle."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    stone = [(214, 208, 198, 255), (240, 236, 226, 255), (166, 158, 156, 255), (190, 184, 176, 255)]
+    for y in range(0, 32, 8):
+        d.rectangle((4, y, 27, y + 7), fill=stone[0])
+        d.line((4, y, 27, y), fill=stone[1])
+        d.line((4, y + 1, 27, y + 1), fill=stone[1])
+        d.rectangle((4, y + 5, 27, y + 6), fill=stone[3])
+        d.line((4, y + 7, 27, y + 7), fill=stone[2])
+        d.line((10 + y % 5, y + 3, 14 + y % 5, y + 3), fill=stone[3])
+        d.point((22 - y % 7, y + 2), fill=stone[2])
+    for x in (2, 3):
+        d.line((x, 0, x, 31), fill=EARTH[3] if x == 2 else EARTH[2])
+        d.line((31 - x, 0, 31 - x, 31), fill=EARTH[3] if x == 2 else EARTH[2])
+    return im
+
+
+def fine_ledge():
+    """A low bank across a tile: the ground above ends in a grass lip and drops an earth face to the south."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    px = im.load()
+    r = random.Random(5)
+    for x in range(32):
+        lip = 11 + (0, 0, 1, 1, 0, 0, 0, 1)[x % 8]
+        px[x, lip - 1] = GRASS[1]
+        px[x, lip] = GRASS[2]
+        px[x, lip + 1] = GRASS_RIM
+        if r.random() < 0.3:
+            px[x, lip + 2] = GRASS_RIM
+        for y in range(lip + 2, 27):
+            if px[x, y][3] == 0:
+                px[x, y] = EARTH[1] if y == lip + 2 else earth_face(x, y - lip)
+        px[x, 27] = EARTH[3]
+        px[x, 28] = SHADOW
+        px[x, 29] = (SHADOW[0], SHADOW[1], SHADOW[2], 50)
+    return im
+
+
+def fine_counter():
+    """A length of shop counter: a pale top and a panelled front. Tiles side by side make one long counter."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 3, 31, 14), fill=(226, 196, 150, 255))
+    d.rectangle((0, 3, 31, 4), fill=(246, 226, 186, 255))
+    d.line((0, 13, 31, 13), fill=(200, 164, 120, 255))
+    d.line((0, 14, 31, 14), fill=(176, 136, 96, 255))
+    d.line((6, 8, 12, 8), fill=(238, 212, 168, 255))
+    d.line((20, 10, 27, 10), fill=(212, 180, 136, 255))
+    d.rectangle((0, 15, 31, 28), fill=(150, 104, 70, 255))
+    d.line((0, 15, 31, 15), fill=(124, 84, 58, 255))
+    for x in (2, 18):
+        d.rectangle((x, 18, x + 11, 26), fill=(170, 122, 82, 255))
+        d.line((x, 18, x + 11, 18), fill=(190, 144, 100, 255))
+        d.line((x, 18, x, 26), fill=(190, 144, 100, 255))
+        d.line((x + 11, 18, x + 11, 26), fill=(132, 90, 62, 255))
+        d.line((x, 26, x + 11, 26), fill=(132, 90, 62, 255))
+    d.line((0, 2, 31, 2), fill=WOOD_INK)
+    d.line((0, 29, 31, 29), fill=WOOD_INK)
+    d.line((0, 30, 31, 30), fill=SHADOW)
+    return im
+
+
 ## Things drawn at 32 pixels a tile themselves; the rest are grown from their unit drawing.
 FINE_THINGS = {"tree": fine_tree, "bush": fine_bush, "flowers": fine_flowers, "lamp": fine_lamp, "bench": fine_bench,
-    "mailbox": fine_mailbox, "fountain": fine_fountain}
+    "mailbox": fine_mailbox, "fountain": fine_fountain, "fence": fine_fence, "stairs": fine_stairs, "ledge": fine_ledge, "counter": fine_counter}
 ## Things tools/art/buildings.py draws over the unit drawing: this script leaves their pictures alone.
 DRAWN_OVER = ("statue", "mujer", "playground", "cedar", "olive", "poplar", "hay", "sign", "rock", "reeds", "estante", "libreria", "sofa", "mesa",
-    "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar")
+    "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar",
+    "window", "rug", "alert", "fight")
 ## Pictures the menus and the fight show at their own scale: they keep the unit.
 UNIT_THINGS = ("pipas", "palomitas", "bocata", "tortilla", "cantimplora")
 
@@ -2305,8 +2404,6 @@ def main():
         elif name not in UNIT_THINGS and name not in icons:
             im = grown(im)
         im.save(out / "objects" / f"{name}.png")
-    grown(court()).save(out / "buildings" / "court_6.png")
-    grown(steps()).save(out / "buildings" / "gradas_3.png")
     stand().save(out / "battle" / "stand.png")
     print(out, SIZE)
 

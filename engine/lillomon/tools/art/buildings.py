@@ -228,7 +228,16 @@ THINGS = {
         "scrap": "a heap of scrap metal: a rusty car door, a washing machine, tyres and pipes", "junk": "a small pile of scrap: a rusty box and a tyre",
         "drum": "a teal oil drum with a rust band", "pillar": "a pillar welded from scrap: bands of teal, rust and grey steel",
     },
+    "plaza": {
+        "court_6": "a five-a-side football pitch seen straight from above: a green surface with crisp white lines, a centre circle, two small white goals, and a terracotta-red surround",
+        "gradas_3": "a round stone bandstand floor seen straight from above: three low concentric steps of pale warm stone with a paved rosette in the middle",
+        "window": "a pointed window made of coloured bottle ends set in a dark steel frame",
+        "rug": "a square red rug with a gold diamond pattern and a fringe", "alert": "a white speech bubble with a red exclamation mark",
+        "fight": "a white speech bubble with two crossed orange swords",
+    },
 }
+## Things whose picture is not among the objects.
+ELSEWHERE = {"court_6": "buildings", "gradas_3": "buildings"}
 THING_STYLE = (
     "Pixel art props for the overworld map of a 16-bit handheld role-playing game, drawn at a low resolution of exactly "
     "256 pixels across shown enlarged: every pixel is a hard square of one flat colour, no anti-aliasing, no blur, no "
@@ -250,7 +259,8 @@ def thing_sheet(sheet):
     import generate_tiles as unit
     drawn = {**unit.furniture(), "statue": unit.statue(), "mujer": unit.bust(), "playground": unit.playground(), "cedar": unit.cedar(),
              "olive": unit.olive(), "poplar": unit.poplar(), "hay": unit.hay(), "sign": unit.sign(), "rock": unit.rock(), "reeds": unit.reeds(),
-             "bed": unit.bed(), "loom": unit.loom(), "scrap": unit.scrap(), "junk": unit.junk(), "drum": unit.drum(), "pillar": unit.pillar()}
+             "bed": unit.bed(), "loom": unit.loom(), "scrap": unit.scrap(), "junk": unit.junk(), "drum": unit.drum(), "pillar": unit.pillar(),
+             "court_6": unit.court(), "gradas_3": unit.steps(), "window": unit.window(), "rug": unit.rug(), "alert": unit.alert(), "fight": unit.swords()}
     im = Image.new("RGB", (CELLS * CELL, CELLS * CELL), MAGENTA)
     boxes, x, y, tall = {}, GAP, GAP, 0
     for name in THINGS[sheet]:
@@ -280,7 +290,7 @@ def cut_things(sheet):
             left, top = max(figure.width - out.width, 0) // 2, max(figure.height - out.height, 0)
             figure = figure.crop((left, top, left + min(figure.width, out.width), figure.height))
         out.alpha_composite(figure, ((out.width - figure.width) // 2, out.height - figure.height))
-        out.save(ROOT / "assets" / "objects" / f"{name}.png")
+        out.save(ROOT / "assets" / ELSEWHERE.get(name, "objects") / f"{name}.png")
     return f"{sheet}: {len(boxes)} things, purity {p:.2f}"
 
 
