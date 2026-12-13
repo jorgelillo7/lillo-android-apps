@@ -1,10 +1,15 @@
-## The dialogue box: a speaker's name and portrait, text that types itself out, a tap for more.
+## The dialogue box: a speaker's name and portrait, text that types itself out, a tap for more,
+## and a question whose answers are buttons.
 class_name LillomonDialog
 extends Control
 
 signal done
+## The answer chosen to a question, as its place among the answers.
+signal answered(index: int)
 
 const LETTERS_PER_SECOND := 45.0
+## Seconds the answers wait before they take a press, so a tap meant for the text chooses nothing.
+const ANSWER_AFTER := 0.3
 
 var _lines: Array = []
 var _index := 0
@@ -12,6 +17,11 @@ var _name: Label
 var _text: Label
 var _portrait: TextureRect
 var _more: Label
+var _answers: HBoxContainer
+var _refusal := -1
+var _answers_for := 0.0
+## True while the last line is a question that waits for one of its answers.
+var asking := false
 
 
 func _ready() -> void:
@@ -34,6 +44,12 @@ func _ready() -> void:
 	_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_portrait)
+	_answers = HBoxContainer.new()
+	_answers.alignment = BoxContainer.ALIGNMENT_END
+	_answers.add_theme_constant_override("separation", 14)
+	_answers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_answers.visible = false
+	column.add_child(_answers)
 	var panel := LillomonWidgets.panel(20)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.custom_minimum_size = Vector2(0, 190)
@@ -55,6 +71,8 @@ func _ready() -> void:
 ## Shows `lines` one at a time, spoken by `speaker` (with a portrait when `portrait` names one).
 ## Await `done`.
 func say(speaker: String, portrait: String, lines: Array) -> void:
+	asking = false
+	_answers.visible = false
 	_lines = lines
 	_index = 0
 	_name.text = speaker
@@ -64,6 +82,38 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 	_portrait.visible = _portrait.texture != null
 	visible = true
 	_show_line()
+
+
+## Shows `lines` as `say` does, and under the last one a button for each of `answers`: the one at
+## `refusal` holds the focus and is what going back chooses. Await `answered`.
+func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int) -> void:
+	say(speaker, portrait, lines)
+	asking = true
+	_refusal = refusal
+	for old in _answers.get_children():
+		_answers.remove_child(old)
+		old.queue_free()
+	for i in answers.size():
+		var button := LillomonWidgets.button(str(answers[i]), answer.bind(i), 28, 72)
+		button.custom_minimum_size.x = 170
+		if i == refusal:
+			button.set_meta(LillomonKeys.LEAD, true)
+		_answers.add_child(button)
+
+
+## Chooses the answer at `index`.
+func answer(index: int) -> void:
+	if not asking or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
+		return
+	asking = false
+	_answers.visible = false
+	visible = false
+	answered.emit(index)
+
+
+## Going back from a question is its refusal.
+func refuse() -> void:
+	answer(_refusal)
 
 
 func _show_line() -> void:
@@ -77,7 +127,10 @@ func _process(delta: float) -> void:
 		_text.visible_ratio = minf(1.0, _text.visible_ratio + delta * LETTERS_PER_SECOND / maxf(1.0, _text.text.length()))
 		if int(_text.visible_ratio * _text.text.length()) / 3 != before:
 			LillomonSound.play("blip")
-	_more.modulate.a = (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _text.visible_ratio >= 1.0 else 0.0
+	var waits := asking and _index == _lines.size() - 1 and _text.visible_ratio >= 1.0
+	_answers_for = _answers_for + delta if waits and _answers.visible else 0.0
+	_answers.visible = visible and waits
+	_more.modulate.a = 0.0 if waits else (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _text.visible_ratio >= 1.0 else 0.0
 
 
 ## A tap or the action button: finishes the line being typed, then moves on.
@@ -86,6 +139,8 @@ func advance() -> void:
 		return
 	if _text.visible_ratio < 1.0:
 		_text.visible_ratio = 1.0
+		return
+	if asking and _index == _lines.size() - 1:
 		return
 	_index += 1
 	if _index >= _lines.size():

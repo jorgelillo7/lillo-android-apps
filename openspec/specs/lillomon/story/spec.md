@@ -26,6 +26,33 @@ then gives the stamp. Losing a fight wakes the player, healed, where the team la
   `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
   `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`
 
+### Requirement: Trainers ask first
+
+Somebody who waits for a fight SHALL ask for it and take no for an answer: after their own lines
+comes "¿Combate?" with "Sí" and "Ahora no". The focus waits on "Ahora no", and going back means no.
+A no sets nothing and they ask again the next time. The rival's first fight, at the farm, is not
+asked; his second and the leader's may be declined, and the road they guard stays shut until they
+are won. A mark hangs over whoever would fight if asked now, and goes once they are beaten.
+
+#### Scenario: a question before a fight
+- **WHEN** a trainer is spoken to **THEN** they ask, and "Ahora no" leaves no fight, no flag and no coins
+- **WHEN** they are spoken to again **THEN** they ask again, and "Sí" starts the fight
+- **WHEN** a controller is in use **THEN** the focus is on "Ahora no", and B answers no without leaving the map
+- **WHEN** the player takes their first lillomon **THEN** the rival's fight starts unasked
+- *Verifies:* `test_a_trainer_asks_first_and_a_no_leaves_them_to_be_asked_again`,
+  `test_the_question_waits_on_no_and_going_back_means_no`,
+  `test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens`
+
+#### Scenario: declining the fights that open the way
+- **WHEN** the rival's second fight is declined **THEN** he waits at the station and the road to San Fernando stays shut
+- **WHEN** the leader is declined **THEN** no stamp is given and she asks again
+- *Verifies:* `test_the_rematch_and_the_leader_may_be_declined_and_the_road_stays_shut`
+
+#### Scenario: the mark of a fight on offer
+- **WHEN** a map is entered **THEN** each unbeaten trainer carries the mark, the leader only once her apprentices are beaten
+- **WHEN** a trainer is beaten **THEN** their mark goes
+- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`
+
 ### Requirement: The demo's end
 
 Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
@@ -82,8 +109,8 @@ title, and only from the title out of the game. A tune loops at its end.
 
 ### Requirement: Somebody to fight on the way
 
-Every map between the first town and the first stamp SHALL have a trainer who fights when spoken
-to, with more than one creature, and the leader SHALL bring three.
+Every map between the first town and the first stamp SHALL have a trainer who asks for a fight
+when spoken to, with more than one creature, and the leader SHALL bring three.
 
 #### Scenario: trainers before the leader
 - **WHEN** the player walks from the wetland to the Real Sitio **THEN** each map on the way has a trainer with two creatures or more

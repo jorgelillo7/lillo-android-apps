@@ -5,10 +5,13 @@ extends GutTest
 const SAVE := "user://test-story-settings.cfg"
 
 var game: Node
+## Questions the helper has said yes to.
+var _asked := 0
 
 
 func before_each() -> void:
 	LilloSettings.redirect = SAVE
+	_asked = 0
 	DirAccess.remove_absolute(SAVE)
 	game = load("res://main.tscn").instantiate()
 	add_child_autofree(game)
@@ -34,7 +37,10 @@ func _play(until: Callable, starter := "lagarroca", frames := 3000) -> void:
 	for i in frames:
 		if until.call():
 			return
-		if game.dialog.visible:
+		if game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1:
+			_asked += 1
+			game.dialog.answer(0)
+		elif game.dialog.visible:
 			game.dialog.advance()
 		elif game.screens.visible and game.screens.get_child_count() > 0 and not game.save.started():
 			game.screens.starter_chosen.emit(starter)
@@ -84,6 +90,7 @@ func test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens() 
 	assert_eq(LillomonElements.multiplier(game.battle_view.battle.foe.element(), "roca"), LillomonElements.STRONG,
 		"the rival takes what beats yours")
 	assert_true(game.world.people.has("rival"))
+	assert_eq(_asked, 0, "the first fight is not asked for")
 	await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)
 	assert_false(game.world.people.has("rival"), "the rival leaves")
 	assert_eq(game.save.lead().hp, game.save.lead().max_hp(), "healed after the first fight, won or lost")
@@ -600,3 +607,106 @@ func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_awa
 	assert_false(game.keys.active, "a touch puts it away")
 	await wait_process_frames(1)
 	assert_null(game.get_viewport().gui_get_focus_owner())
+
+
+## Taps through somebody's lines until their question waits for its answer.
+func _until_asked() -> void:
+	for i in 3000:
+		if game.dialog._answers.visible:
+			return
+		game.dialog.advance()
+		await get_tree().process_frame
+	fail_test("nobody asked")
+
+
+func _free() -> bool:
+	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
+
+
+func test_a_trainer_asks_first_and_a_no_leaves_them_to_be_asked_again() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	_talk_to("canada", "entrenador_1")
+	await _until_asked()
+	assert_true(game.dialog.asking)
+	assert_eq(game.dialog._text.text, game.texts.t("ask_fight"))
+	var answers: Array = game.dialog._answers.get_children().map(func(b: Button) -> String: return b.text)
+	assert_eq(answers, [game.texts.t("yes"), game.texts.t("not_now")])
+	game.dialog.advance()
+	assert_true(game.dialog.asking, "a tap on the text answers nothing")
+	game.dialog._answers.get_child(1).pressed.emit()
+	assert_true(game.dialog.visible, "the trainer says a line about it")
+	await _play(_free)
+	assert_eq(_asked, 0)
+	assert_false(game.save.flags.has("beat_entrenador_1"), "a no sets nothing")
+	assert_eq(game.save.money, 0)
+	_talk_to("canada", "entrenador_1")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(_asked, 1, "asked again, and a yes is the fight")
+
+
+func test_the_question_waits_on_no_and_going_back_means_no() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	_talk_to("canada", "entrenadora_2")
+	await _until_asked()
+	game.keys.active = true
+	await wait_process_frames(2)
+	var held := game.get_viewport().gui_get_focus_owner()
+	assert_eq(held, game.dialog._answers.get_child(1), "the focus waits on no")
+	var titles: int = game._starting
+	game._back("button")
+	assert_false(game.dialog.asking)
+	await _play(_free)
+	assert_true(game.in_world, "back answers the question and goes no further")
+	assert_eq(game._starting, titles, "not to the title")
+	assert_false(game.save.flags.has("beat_entrenadora_2"))
+	game.keys.active = false
+
+
+func test_the_rematch_and_the_leader_may_be_declined_and_the_road_stays_shut() -> void:
+	_at_the_station(_strong())
+	game._interacted("person", "rival")
+	await _until_asked()
+	game.dialog.refuse()
+	await _play(_free)
+	assert_false(game.save.flags.get("rematch", false))
+	assert_true(game.world.people.has("rival"), "he waits")
+	game._stepped(Vector2i(21, 10))
+	await _play(_free)
+	assert_eq(game.world.map, "estacion", "and the road is shut until he is beaten")
+	game.save.flags["rematch"] = true
+	game.save.flags["beat_aprendiz_1"] = true
+	game.save.flags["beat_aprendiza_2"] = true
+	_talk_to("realsitio", "hilaria")
+	await _until_asked()
+	game.dialog.refuse()
+	await _play(_free)
+	assert_eq(game.save.stamps, [], "the leader takes a no")
+	assert_false(game.save.flags.has("beat_hilaria"))
+	_talk_to("realsitio", "hilaria")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.battle.foes.size(), 3, "and fights when asked again")
+
+
+func test_a_mark_hangs_over_whoever_would_fight_if_asked() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.flags["rematch"] = true
+	game.save.map = "realsitio"
+	game.save.at = Vector2i(4, 8)
+	game._enter_world()
+	assert_true(game.world.marked("aprendiz_1"))
+	assert_false(game.world.marked("hilaria"), "the leader does not fight before her apprentices")
+	assert_false(game.world.marked("abuela_tortilla"))
+	for id in ["aprendiz_1", "aprendiza_2"]:
+		_talk_to("realsitio", id)
+		await _play(func() -> bool: return game.battle_view.visible)
+		await _play(_free)
+		assert_false(game.world.marked(id), "beaten, the mark goes")
+	assert_true(game.world.marked("hilaria"))
+	game.save.flags.erase("rematch")
+	_at_the_station(_strong())
+	assert_true(game.world.marked("rival"))

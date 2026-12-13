@@ -181,6 +181,13 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 		battle_view.pose(target, battle_view.HURT)
 
 
+## Taps through somebody's lines so a screenshot shows their question.
+func _ask_for_the_picture() -> void:
+	while not dialog._answers.visible:
+		dialog.advance()
+		await get_tree().create_timer(0.3).timeout
+
+
 func _play_for_the_picture(choice: String) -> void:
 	await get_tree().create_timer(1.5).timeout
 	if LilloArgs.has("--foe-hp", OS.get_cmdline_user_args()):
@@ -190,7 +197,7 @@ func _play_for_the_picture(choice: String) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -230,6 +237,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 				_evolve_for_the_picture()
 			if LilloArgs.has("--strike", args):
 				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
+		elif screen == "ask":
+			_challenge(LillomonMaps.npc(world.map, LilloArgs.value("--who", "entrenador_1", args)))
+			_ask_for_the_picture()
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
 		elif screen == "team":
@@ -383,6 +393,7 @@ func _people() -> void:
 
 	if world.map == "valleaguado" and save.flags.get("rival", false) and not save.flags.get(MASCOT, false) and not world.people.has(MASCOT):
 		world.add_person(MASCOT, MASCOT, MASCOT_AT + (Vector2i.RIGHT if world.player_at == MASCOT_AT else Vector2i.ZERO), "down")
+	_mark_fights()
 
 
 ## The mascot follows the player home from the square.
@@ -425,6 +436,32 @@ func _say(who: String, portrait: String, key: String) -> void:
 	_spoken[key] = int(_spoken.get(key, 0)) + 1
 	await dialog.done
 	world.locked = false
+
+
+## A person speaks `key`'s lines and ends by asking for a fight. Returns true for yes; going back
+## is a no.
+func _ask_to_fight(who: String, portrait: String, key: String) -> bool:
+	world.locked = true
+	pad.release()
+	var lines: Array = texts.saying(key, _spoken.get(key, 0)).duplicate()
+	_spoken[key] = int(_spoken.get(key, 0)) + 1
+	lines.append(texts.t("ask_fight"))
+	team_button.visible = false
+	dialog.ask(texts.t("name_" + who), portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	return picked == 0
+
+
+## Hangs the mark of a fight on offer over everybody of the map who would fight if asked.
+func _mark_fights() -> void:
+	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
+		var waits: bool = n.has("team") and save.started() and not save.flags.get("beat_" + n.id, false)
+		for other in n.get("needs", []):
+			waits = waits and save.flags.get("beat_" + other, false)
+		world.mark(n.id, waits)
+	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
 func _talk(who: String, portrait: String, key: String) -> void:
@@ -540,7 +577,9 @@ func _challenge(who: Dictionary) -> void:
 	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
-	await _say(speaker, "", id)
+	if not await _ask_to_fight(speaker, "", id):
+		await _say(speaker, "", id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
+		return
 	var leader: bool = who.has("stamp")
 	var team: Array = who.team
 	if leader:
@@ -553,6 +592,7 @@ func _challenge(who: Dictionary) -> void:
 		await _wake()
 		return
 	save.flags["beat_" + id] = true
+	_mark_fights()
 	await _say(speaker, "", id + "_lost")
 	var prize := 0
 	for foe: LillomonMonster in foes:
@@ -639,9 +679,12 @@ func _first_lillomon() -> void:
 	_show_goal()
 
 
-## The rival's second fight, at the station: two creatures a level under the player's best.
+## The rival's second fight, at the station: two creatures a level under the player's best. He
+## asks first, and waits there until he is beaten.
 func _rematch() -> void:
-	await _say("rival", "rival", "rival_again")
+	if not await _ask_to_fight("rival", "rival", "rival_again"):
+		await _say("rival", "rival", "rival_again_no")
+		return
 	var won: bool = await _fight(_rival_team(), false,
 		texts.t("name_rival") + ": %s")
 	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
@@ -879,7 +922,9 @@ func _back(by := "system") -> void:
 		return
 	_backed_at = now
 	_backed_by = by
-	if in_world and not dialog.visible and not battle_view.visible and not screens.visible:
+	if dialog.asking:
+		dialog.refuse()
+	elif in_world and not dialog.visible and not battle_view.visible and not screens.visible:
 		if save.started():
 			_keep()
 		world.locked = false

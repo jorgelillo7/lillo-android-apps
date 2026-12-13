@@ -12,6 +12,23 @@ const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
 const ZOOM := 4.0
+## The mark over somebody who would fight if asked: two crossed blades on a speech bubble.
+const FIGHT_MARK := [
+	".#########.",
+	"#ooooooooo#",
+	"#oXoooooXo#",
+	"#ooXoooXoo#",
+	"#oooXoXooo#",
+	"#ooooXoooo#",
+	"#oooXoXooo#",
+	"#ooXoooXoo#",
+	"#oXoooooXo#",
+	"#ooooooooo#",
+	".####o####.",
+	"....#o#....",
+	".....#.....",
+]
+const FIGHT_MARK_INKS := {"#": Color("2b2340"), "o": Color("fff6e0"), "X": Color("d9482b")}
 ## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
 ## One plain grass tile in this many has wild flowers.
@@ -218,6 +235,39 @@ func remove_person(id: String) -> void:
 	if people.has(id):
 		people[id].sprite.queue_free()
 		people.erase(id)
+
+
+## Hangs over person `id` the mark of a fight on offer, or takes it away.
+func mark(id: String, on: bool) -> void:
+	if not people.has(id) or marked(id) == on:
+		return
+	if not on:
+		people[id].mark.queue_free()
+		people[id].erase("mark")
+		return
+	var bubble := Sprite2D.new()
+	bubble.texture = _fight_mark()
+	bubble.position = Vector2(FRAME.x / 2.0, -FRAME.y + 1.0)
+	people[id].sprite.add_child(bubble)
+	people[id]["mark"] = bubble
+	var bob := bubble.create_tween().set_loops()
+	bob.tween_property(bubble, "position:y", bubble.position.y - 2.0, 0.5).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(bubble, "position:y", bubble.position.y, 0.5).set_trans(Tween.TRANS_SINE)
+
+
+func marked(id: String) -> bool:
+	return people.has(id) and people[id].has("mark")
+
+
+func _fight_mark() -> Texture2D:
+	if not pictures.has("fight_mark"):
+		var image := Image.create_empty(str(FIGHT_MARK[0]).length(), FIGHT_MARK.size(), false, Image.FORMAT_RGBA8)
+		for y in FIGHT_MARK.size():
+			for x in str(FIGHT_MARK[y]).length():
+				if FIGHT_MARK_INKS.has(FIGHT_MARK[y][x]):
+					image.set_pixel(x, y, FIGHT_MARK_INKS[FIGHT_MARK[y][x]])
+		pictures["fight_mark"] = ImageTexture.create_from_image(image)
+	return pictures["fight_mark"]
 
 
 func person_at(at: Vector2i) -> String:
