@@ -611,6 +611,36 @@ func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_awa
 	assert_null(game.get_viewport().gui_get_focus_owner())
 
 
+func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	var walking: float = game.world.step_seconds()
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_B
+	b.pressed = true
+	game._input(b)
+	assert_true(game.world.running)
+	assert_lt(game.world.step_seconds(), walking * 0.7, "a running step is well under a walking one")
+	assert_true(game.in_world and not game.screens.visible, "and B on the map no longer leaves it")
+	b.pressed = false
+	game._input(b)
+	assert_false(game.world.running, "let go, the player walks")
+	game.pad.run = true
+	game.pad.run_switched.emit(true)
+	assert_true(game.world.running, "the switch on the screen needs no holding")
+	assert_true(LilloSettings.read("run", false), "and is kept")
+	game._open_team()
+	b.pressed = true
+	game._input(b)
+	assert_false(game._run_held, "with a screen open B is still the way back")
+	game.pad.run = false
+	game.pad.run_switched.emit(false)
+	assert_false(game.world.running)
+
+
 ## Taps through somebody's lines until their question waits for its answer.
 func _until_asked() -> void:
 	for i in 3000:

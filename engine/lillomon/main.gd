@@ -60,6 +60,7 @@ var place: Label
 var team_button: Button
 var keys := LillomonKeys.new()
 var _backed_at := 0
+var _run_held := false
 var _backed_by := ""
 var goal: Label
 ## Steps left on which the tall grass stays quiet.
@@ -132,6 +133,11 @@ func _ready() -> void:
 	ui.add_child(transition)
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
+	pad.run = LilloSettings.read("run", false)
+	world.running = pad.run
+	pad.run_switched.connect(func(on: bool) -> void:
+		LilloSettings.write("run", on)
+		world.running = on or _run_held)
 	world.stepped.connect(_stepped)
 	world.interacted.connect(_interacted)
 	world.bumped.connect(func(at: Vector2i) -> void:
@@ -944,6 +950,13 @@ func _input(event: InputEvent) -> void:
 			or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5)):
 		return
 	keys.active = true
+	if _is_run(event):
+		# On the map B is for running, held; the way back to the title is Escape or the phone's own.
+		if not event.pressed or _on_free_map():
+			_run_held = event.pressed
+			world.running = _run_held or pad.run
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("ui_cancel"):
 		_back("button")
 		get_viewport().set_input_as_handled()
@@ -951,6 +964,15 @@ func _input(event: InputEvent) -> void:
 			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
 		_open_team()
 		get_viewport().set_input_as_handled()
+
+
+static func _is_run(event: InputEvent) -> bool:
+	return (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B) \
+			or (event is InputEventKey and event.keycode == KEY_SHIFT)
+
+
+func _on_free_map() -> bool:
+	return in_world and not dialog.visible and not battle_view.visible and not screens.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:

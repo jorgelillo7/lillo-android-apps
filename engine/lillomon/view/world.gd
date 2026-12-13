@@ -13,6 +13,8 @@ const FRAMES := 4
 const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
+## A running step takes this share of a walking one.
+const RUN_PACE := 0.55
 const ZOOM := 4.0
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
@@ -62,6 +64,8 @@ var held := Vector2i.ZERO
 ## True while a dialogue or a screen has the game: the player does not move.
 var locked := false
 var moving := false
+## True while the player runs: the run button held, or the touch switch on.
+var running := false
 ## id -> {sprite, at}: the map's people and any added by the story.
 var people := {}
 ## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
@@ -463,13 +467,18 @@ func _process(delta: float) -> void:
 		return
 	if moving:
 		_walk += delta
-		var frame := int(_walk / (STEP_SECONDS / 2.0)) % FRAMES
+		var frame := int(_walk / (step_seconds() / 2.0)) % FRAMES
 		player.region_rect = Rect2(frame * FRAME.x, ROWS[facing] * FRAME.y, FRAME.x, FRAME.y)
 	elif not locked and held != Vector2i.ZERO:
 		_try_step(held)
 	if not locked and is_visible_in_tree():
 		_walk_beats(delta)
 	_follow()
+
+
+## How long the player's next step takes.
+func step_seconds() -> float:
+	return STEP_SECONDS * (RUN_PACE if running else 1.0)
 
 
 func _try_step(direction: Vector2i) -> void:
@@ -489,7 +498,7 @@ func _try_step(direction: Vector2i) -> void:
 	_stepping_to = target
 	_blades.visible = false
 	var tween := create_tween()
-	tween.tween_property(player, "position", _spot(target), STEP_SECONDS)
+	tween.tween_property(player, "position", _spot(target), step_seconds())
 	tween.finished.connect(func() -> void:
 		moving = false
 		player_at = target

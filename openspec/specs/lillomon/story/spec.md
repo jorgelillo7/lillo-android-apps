@@ -167,14 +167,19 @@ when spoken to, with more than one creature, and the leader SHALL bring three.
 
 The game SHALL be playable without touching the screen: the directions walk and move between
 buttons, A talks and presses the button in focus, B goes one step back and Start, X or Y opens the
-team from the map. While such a device is in use one button of the screen on top SHALL hold the
+team from the map. On the map B (or Shift) held SHALL make the player run, a step in about half
+the time, and does not leave the map; on a touch screen a switch beside the action button SHALL do
+the same without holding, and be kept between sessions. While such a device is in use one button of the screen on top SHALL hold the
 focus, ringed; on the map none does. A touch puts the focus away.
 
 #### Scenario: a controller in the menus and on the map
 - **WHEN** a controller button is pressed on the title **THEN** a button of the title holds the focus
 - **WHEN** the player is on the map **THEN** no button holds the focus and Start opens the team
 - **WHEN** the screen is touched **THEN** the focus goes away
-- *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`
+- **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
+- **WHEN** the run switch is touched **THEN** the player runs until it is touched again
+- *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
+  `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`
 
 ### Requirement: The maps follow the town
 
