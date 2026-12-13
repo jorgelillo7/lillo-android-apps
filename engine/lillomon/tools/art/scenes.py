@@ -34,7 +34,7 @@ INDOORS = BACKDROP.split("The middle fifth")[0] + ("The upper three fifths are t
 INSIDE = {"catedral", "telar"}
 ## Where a picture's ground begins, as a share of its height, when the model put it higher than the
 ## fight wants it (LINE): the picture is cut to bring it there.
-GROUND_AT = {"catedral": 0.55, "vega": 0.62}
+GROUND_AT = {"catedral": 0.55, "vega": 0.62, "telar": 0.57}
 LINE = 0.7
 SCENES = {
   "campo": "The ground is short meadow grass. Scenery: golden cereal fields of central Spain, a row of tall poplars, a small whitewashed farmhouse with a terracotta roof far away, low hills on the horizon.",

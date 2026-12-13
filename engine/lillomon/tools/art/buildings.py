@@ -2,7 +2,7 @@
 few standing things too rich to draw by code (THINGS), into assets/objects/.
 
   .venv/bin/python engine/lillomon/tools/art/buildings.py [--cut] [name...]   (no names: all; from the repo root)
-Billed per image; --cut draws nothing and cuts again the pictures already in the temp folder. The small block of flats (block_4) is the view and style reference of the wide
+Billed per image; --cut draws nothing and cuts again the pictures already in the temp folder. A thing's picture is kept in tools/art/source/things/ and is not drawn again while it is there. The small block of flats (block_4) is the view and style reference of the wide
 block and the station. Each is as wide as its footprint on the map (16 pixels a tile) and 24 colours.
 Nothing in them is drawn from a real brand or sign.
 """
@@ -52,6 +52,20 @@ THING = ("Pixel art sprite of a single object for the overworld map of a 16-bit 
   "logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
 THINGS = {
   "playground": ("A children's playground set: a small wooden play tower with a little pitched wooden roof, green and red side panels, a red slide coming down to one side and a short ladder on the other, standing on a low pad of soft rubber flooring in patches of pastel yellow, pink and blue.", 44),
+  "sofa": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A plump two-seater sofa in warm teal fabric with two mustard cushions and short wooden legs.", 30),
+  "mesa": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A small round wooden dining table with a red-and-white checked tablecloth, a fruit bowl on it, and two wooden chairs tucked in at its sides.", 30),
+  "cocina": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A length of kitchen units: cream cupboard doors under a pale worktop with a steel sink on the left and a four-ring hob with a red pot on the right, a row of white wall tiles behind.", 32),
+  "libreria": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A tall wooden bookcase with four shelves full of books with coloured spines, a small plant pot and a framed photo with no face on one shelf.", 28),
+  "tele": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. An old boxy television showing a plain blue screen, standing on a low wooden cabinet with two doors, a games console with one controller on top of the cabinet.", 26),
+  "planta": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A leafy green house plant with big rounded leaves in a terracotta pot.", 14),
+  "estante": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A shop shelving unit of pale wood, three shelves crammed with tins, jars, bottles and boxes in bright colours with blank labels, a string of garlic hanging at one side.", 32),
+  "nevera": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A tall shop drinks fridge with a glass door, white frame, three shelves of bottles and cans in bright colours with blank labels, a pale blue light inside.", 16),
+  "cajas": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. Three wooden fruit crates stacked a little crooked, full of oranges, red apples and green peppers.", 20),
+  "camilla": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A veterinary examination table: a steel top on white legs with a mint-green pad, a small round pet bed with a paw-print cushion on the floor beside it, a stethoscope lying on the table.", 30),
+  "botiquin": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A white medicine cabinet with glass doors standing on the floor, shelves of small bottles and boxes inside, a plain mint-green cross on top.", 16),
+  "tapiz": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A large woven tapestry hanging from a wooden rod: deep purple cloth with a golden border and a bold geometric pattern of golden diamonds and a stylised weaving shuttle in the middle, golden tassels along the bottom edge. No letters, no animals, no faces.", 32),
+  "bobinas": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A wooden rack holding two rows of big spools of thread in purple, gold, crimson, teal and cream, a pair of scissors hanging at one side.", 30),
+  "rollos": ("A piece of furniture for the inside of a room, seen like the other map objects from the front and a little from above. A wide wicker basket standing on the floor, full of upright rolls of cloth in purple, gold, crimson and teal.", 20),
 }
 
 
@@ -86,8 +100,9 @@ def main(names):
         thing = name in THINGS
         text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
-        if thing and (KEPT / f"{name}.png").exists():
+        if thing:
             raw = KEPT / f"{name}.png"
+            KEPT.mkdir(parents=True, exist_ok=True)
         native = name in NATIVE
         cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else NATIVE_STYLE if native else STYLE) + text, "--aspect", "1:1"]
         if native:
@@ -105,8 +120,14 @@ def main(names):
             cmd[3] += (" Use exactly the same straight-on front view, pixel size, outline and shading as the reference "
                 "image: the front wall is a flat rectangle facing the viewer, with no side wall visible and no "
                 "diagonal lines; it is not isometric. The reference shows the style and the view only.")
-        if not cut_only:
+        if not cut_only and not (thing and raw.exists()):
             subprocess.run(cmd, check=True)
+            if thing:
+                # Kept small: the thing is cut far smaller still.
+                drawn = Image.open(raw).convert("RGB")
+                drawn.thumbnail((384, 384), Image.NEAREST)
+                drawn.save(raw, optimize=True)
+                raw.with_suffix(".prompt.txt").unlink(missing_ok=True)
         im = Image.open(raw).convert("RGBA") if native else key(raw)
         if thing:
             # A thing may be open inside: magenta goes wherever it is.

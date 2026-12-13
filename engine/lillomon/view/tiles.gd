@@ -11,7 +11,7 @@ const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "wate
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
 	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared"}
 ## Things that stand on whatever ground is to their left.
-const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg"
+const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJ"
 ## Terrains that wall a place in: past the map's corner they carry on, where another place has grass.
 const WALLS := ["muro", "pared"]
 ## Small things drawn flat on the ground.
@@ -19,7 +19,9 @@ const FLAT := {"o": "flowers", "h": "hay", "s": "sign", "b": "bench", "r": "bush
 	"j": "reeds", "e": "ledge", "m": "junk", "u": "drum", "V": "window", "K": "counter", "g": "rug"}
 ## Tall things the player can walk behind: name and size in pixels.
 const TALL := {"T": "tree", "l": "lamp", "F": "fountain", "S": "statue", "C": "cedar", "v": "olive", "M": "mujer", "P": "playground", "A": "poplar",
-	"H": "scrap", "y": "pillar", "d": "bed", "L": "loom"}
+	"H": "scrap", "y": "pillar", "d": "bed", "L": "loom",
+	"1": "sofa", "2": "mesa", "3": "cocina", "4": "libreria", "5": "tele", "6": "planta", "7": "estante", "8": "nevera",
+	"9": "cajas", "0": "camilla", "E": "botiquin", "G": "tapiz", "I": "bobinas", "J": "rollos"}
 const BUILDING := "RBWD"
 ## map -> the look of its buildings, for those the map gives no picture of their own.
 const STYLES := {"granja": "farm", "valleaguado": "block", "estacion": "station"}
