@@ -281,6 +281,15 @@ func _count_team() -> void:
 		_team_count.add_child(square)
 
 
+## The picture of `species` on `who`'s side, or its strip of poses (`folder` "poses/"): the
+## player's creature is seen from behind when its back is drawn (tools/art/backs.py).
+func _art(who: String, species: String, folder: String) -> String:
+	var back := "res://assets/creatures/back/%s%s.png" % [folder, species]
+	if who == "mine" and ResourceLoader.exists("res://assets/creatures/back/%s.png" % species) and ResourceLoader.exists(back):
+		return back
+	return "res://assets/creatures/%s%s.png" % [folder, species]
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	var m := _monster(who)
@@ -289,7 +298,7 @@ func _refresh(who: String) -> void:
 		_count_team()
 	side.name.text = m.name()
 	side.level.text = texts.t("level") % m.level
-	side.sprite.texture = load("res://assets/creatures/%s.png" % m.species)
+	side.sprite.texture = load(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
 	side.sprite.scale = Vector2.ONE
 	pose(who, REST)
@@ -352,7 +361,7 @@ func pose(who: String, frame: int) -> void:
 	var side: Dictionary = _sides[who]
 	if side.has("acting") and side.acting.is_valid():
 		side.acting.kill()
-	var path := "res://assets/creatures/poses/%s.png" % _monster(who).species
+	var path := _art(who, _monster(who).species, "poses/")
 	if frame == REST or not ResourceLoader.exists(path):
 		side.pose.visible = false
 		side.sprite.self_modulate.a = 1.0

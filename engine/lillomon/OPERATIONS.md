@@ -78,13 +78,23 @@ Run both after changing a team, a reward, a price or a rule of the fight.
   letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
   `tools/generate_*.py` (`.venv/bin/python`), drawn by code.
+- People: a map's `actor` names a walking sheet many share; `view/cast.gd` gives an npc a sheet of
+  its own (`OWN`), and its portrait and its figure in a fight are looked up under that name.
+  `generate_actors.py --sheet out.png` shows the whole cast side by side.
+- Town maps (`LillomonTown.MAPS`) end in a ring road and blocks of flats past their edge, and their
+  roads get lines and crossings by themselves; a country map ends in woods.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
   the game); the portraits are cut from there to the game's pixel grain, and `portraits.py --recut`
   cuts them again with no new image. `buildings.py` also draws the few standing things too rich
   for code (the sculpture, the playground), into `assets/objects/`. `poses.py` draws each creature's
   fighting poses from its own picture, one sheet of four frames a creature, kept in
-  `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. A prompt never names an existing character; every new creature is checked by
+  `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
+  same from behind, for the player's side of a fight (`assets/creatures/back/`): the creatures a
+  player can have before the first stamp have one, and any other shows its front there.
+  `trainers.py` draws the people who fight whole, from their portraits, into `assets/trainers/`
+  under the name of their walking sheet. `scenes.py` keeps the backdrops and both covers as drawn
+  in `tools/art/source/`. A prompt never names an existing character; every new creature is checked by
   eye against the known ones of the genre before it is kept.
 
 ## The real places

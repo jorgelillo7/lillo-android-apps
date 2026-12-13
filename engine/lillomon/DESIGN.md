@@ -32,7 +32,11 @@ button, its chip and a creature's chips all wear it.
 - **Buttons**: `LilloTheme.button`, teal with a darker lip and the 4 px corner of every box
   (`LillomonWidgets.CORNER`); a technique's button is its element's colour.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
-  reference of the rest (`tools/art/creatures.py`).
+  reference of the rest (`tools/art/creatures.py`). In a fight the player's own is seen from behind
+  when its back is drawn (`tools/art/backs.py`).
+- **People**: 16x32 walking figures drawn in code, six builds from child to elder; who speaks often
+  or fights has a portrait in the anime line of the heroes', and who fights a whole figure in
+  pixels behind their creature.
 - **Screens** are built for both ways round: one column upright, two side by side when wide.
 
 ## One grain in a fight
