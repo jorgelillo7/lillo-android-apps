@@ -230,6 +230,21 @@ func test_a_walking_sheet_gives_its_own_frame_size() -> void:
 		assert_eq(LillomonWorld.frame_of(load("res://assets/actors/%s.png" % actor)).x, float(LillomonTiles.SIZE), "%s is a tile wide" % actor)
 
 
+func test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("casco", Vector2i(12, 18))
+	for id: String in ["revisor", "joven"]:
+		world.add_person(id, id, Vector2i(9, 19) if id == "revisor" else Vector2i(14, 18), "down")
+		var sprite: Sprite2D = world.people[id].sprite
+		var figure := LillomonWorld.figure_of(sprite.texture)
+		assert_eq(sprite.offset.y + figure.end.y, float(-LillomonWorld.FEET_UP * LillomonTiles.GRAIN), "%s: feet just above the foot of the tile" % id)
+		world.mark(id, true)
+		var mark: Sprite2D = world.people[id].mark
+		var under := mark.position.y + mark.texture.get_height() / 2.0
+		assert_eq(under - (sprite.offset.y + figure.position.y), float(LillomonWorld.MARK_OVER_HEAD * LillomonTiles.GRAIN), "%s: the mark rests on the head" % id)
+
+
 func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:
 	var door := Vector2i(4, 3)
 	assert_eq(LillomonMaps.tile("valleaguado", door), "D")
