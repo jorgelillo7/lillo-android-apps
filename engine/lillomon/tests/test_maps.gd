@@ -395,6 +395,9 @@ func test_a_closed_road_has_a_guard_and_no_exit() -> void:
 			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				assert_true(LillomonMaps.exit_at(id, Vector2i(n.at[0], n.at[1]) + d).is_empty(), "%s guards no way out" % n.id)
 	assert_gt(guards, 3)
+	for at: Array in [["humedal", "guardia_vicalvaro"], ["estacion", "guardia_puente"]]:
+		var guard := LillomonMaps.npc(at[0], at[1])
+		assert_true(LillomonMaps.closed_way(at[0], Vector2i(guard.at[0] - 1, guard.at[1])), "%s has his road behind him, not a tree over him" % at[1])
 
 
 func test_every_named_building_has_its_picture() -> void:
