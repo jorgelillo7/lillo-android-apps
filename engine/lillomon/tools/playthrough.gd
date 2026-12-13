@@ -9,7 +9,8 @@ extends SceneTree
 ##
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
 ##   … -- duel                       each bot against each trainer with the same team
-##   … -- champion                   each bot with trained teams of six against the champion
+##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
+##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
 const RUNS := 40
@@ -34,14 +35,23 @@ const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
 const BEYOND := ["remero", "hortelana", "chatarrero"]
 
-## For `champion`: the teams of six that challenge him, each creature with its strongest techniques.
+## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
+## chosen for it (none: its strongest, as LillomonMonster.train picks them), temperament (optional)].
+## "cheese" is the best `search` has found for the cheese bot against his present team.
 const CHALLENGERS := {
-	"water": ["acequion", "murallon", "relampardal", "pregonal", "barrizal", "farolera"],
-	"rock": ["murallon", "cardonal", "campanaria", "siestal", "bidoncol", "barbazo"],
-	"lightning": ["relampardal", "hornazo", "acequion", "verbenal", "sedalia", "trasnochon"],
+	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["barrizal"]],
+	"rock": [["murallon"], ["cardonal"], ["campanaria"], ["siestal"], ["bidoncol"]],
+	"lightning": [["relampardal"], ["hornazo"], ["acequion"], ["verbenal"], ["sedalia"]],
+	"cheese": [["acequion", ["riada", "chorro", "guardia"], "trasnochador"], ["cardonal", ["cardazo", "embestida", "zancadilla"], "madrugador"],
+		["relampardal", ["tormenton", "rafaga", "brio"], "trasnochador"], ["sedalia", [], "madrugador"], ["barrizal", [], "trasnochador"]],
 }
-## The levels those teams come at: the one the champion is meant to crush, and his own.
+## The levels those teams come at: the highest a player's creature reaches, and his own.
 const CHALLENGER_LEVELS := [50, 60]
+## What a challenger carries, and what the cheese bot is also tried with.
+const CHALLENGER_BAG := {LillomonItems.TORTILLA: 5, LillomonItems.BOCATA: 5}
+const CHEESE_BAG := {LillomonItems.TORTILLA: 20, LillomonItems.BOCATA: 5}
+## The temperament a form of the mascot always has.
+const BORN := {"pregonal": "madrugador", "siestal": "siestero", "verbenal": "trasnochador"}
 
 var rng := RandomNumberGenerator.new()
 var policy := "naive"
@@ -63,8 +73,12 @@ func _init() -> void:
 		_duels()
 		quit()
 		return
-	if args.has("champion"):
-		_champion()
+	if args.has("champion") or args.has("search"):
+		var count: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		if args.has("search"):
+			_search(int(count[0]) if not count.is_empty() else 150)
+		else:
+			_champion(int(count[0]) if not count.is_empty() else 1000)
 		quit()
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
@@ -134,37 +148,118 @@ func _duels() -> void:
 			print(line)
 
 
-## Each bot with each of CHALLENGERS against the champion's team, which is built as the game builds it.
-func _champion() -> void:
-	var champion: Dictionary = {}
+func _champion_npc() -> Dictionary:
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.has("champion"):
-				champion = person
-	for difficulty: String in ["normal", "hard"]:
-		print("== champion, %s: fights won of 100 and how many of his six fall, by bot" % difficulty)
-		for level: int in CHALLENGER_LEVELS:
-			for team: String in CHALLENGERS:
-				var line := "   level %d %-10s" % [level, team]
-				for bot: String in POLICIES:
-					policy = bot
-					var won := 0
-					var fallen := 0
-					for run in 200:
-						rng.seed = hash([team, level, run])
-						var save := LillomonSave.new()
-						save.difficulty = difficulty
-						for species: String in CHALLENGERS[team]:
-							var m := LillomonMonster.new(species, level)
-							m.train()
-							save.party.append(m)
-						save.give({LillomonItems.BOCATA: 2, LillomonItems.TORTILLA: 2})
-						var foes := LillomonMaps.champion_team(champion)
-						if _fight(save, foes, false, false):
-							won += 1
-						fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
-					line += "  %s %3d (%.1f)" % [bot, roundi(won / 2.0), fallen / 200.0]
-				print(line)
+				return person
+	return {}
+
+
+## The creatures of `team` (as CHALLENGERS lists them) at `level`.
+func _challengers(team: Array, level: int) -> Array:
+	var party: Array = []
+	for member: Array in team:
+		var m := LillomonMonster.new(member[0], level)
+		m.temperament = BORN.get(member[0], member[2] if member.size() > 2 else m.temperament)
+		if member.size() > 1 and not member[1].is_empty():
+			m.choose(member[1])
+		else:
+			m.train()
+		party.append(m)
+	return party
+
+
+## How many of `runs` fights `bot` wins against the champion with `team` at `level` and `bag`,
+## and how many of his creatures fall in all.
+func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String) -> Array:
+	var champion := _champion_npc()
+	policy = bot
+	var won := 0
+	var fallen := 0
+	for run in runs:
+		rng.seed = hash([key, level, run])
+		var save := LillomonSave.new()
+		save.party = _challengers(team, level)
+		save.give(bag)
+		var foes := LillomonMaps.champion_team(champion)
+		if _fight(save, foes, false, false, false, true):
+			won += 1
+		fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
+	return [won, fallen]
+
+
+## Each bot with each of CHALLENGERS against the champion's team, which is built and set up as
+## the game does it: he has one way of fighting, whatever the difficulty of the game.
+func _champion(runs: int) -> void:
+	print("== champion: fights won of 100 and how many of his six fall, by bot (%d fights each)" % runs)
+	for level: int in CHALLENGER_LEVELS:
+		for team: String in CHALLENGERS:
+			var line := "   level %d %-10s" % [level, team]
+			for bot: String in POLICIES + ["cheese"]:
+				var result := _challenge(bot, CHALLENGERS[team], level, CHALLENGER_BAG, runs, team)
+				line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+			print(line)
+		for bag: Array in [["an empty bag", {}], ["20 tortillas", CHEESE_BAG]]:
+			var other := _challenge("cheese", CHALLENGERS.cheese, level, bag[1], runs, "cheese")
+			print("   level %d cheese with %s  cheese %5.1f (%.1f)" % [level, bag[0], other[0] * 100.0 / runs, float(other[1]) / runs])
+
+
+## The technique choices worth trying for `species` at `level`: its strongest, its usual, and its
+## signature with each other hit and each technique that does no damage.
+func _builds(species: String, level: int) -> Array:
+	var m := LillomonMonster.new(species, level)
+	var builds: Array = [[]]
+	var own := LillomonTechniques.signature(species)
+	var hits: Array = m.learnt().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and t != own)
+	var others: Array = m.learnt().filter(func(t: String) -> bool: return not LillomonTechniques.hits(t))
+	for a: String in hits:
+		for b: String in others + hits:
+			if a != b and own != "":
+				builds.append([own, a, b])
+			elif a < b:
+				for c: String in others:
+					builds.append([a, b, c])
+	return builds
+
+
+## Looks for the cheese bot's best team of five at the highest level, changing one creature or one
+## choice of techniques at a time while that wins more, and prints it as CHALLENGERS writes it.
+func _search(runs: int) -> void:
+	var level: int = CHALLENGER_LEVELS[0]
+	var team: Array = CHALLENGERS.cheese.duplicate(true)
+	var best: int = _challenge("cheese", team, level, CHALLENGER_BAG, runs, "search")[0]
+	var species: Array = LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonTechniques.signature(id) != "")
+	var temperaments: Array = LillomonElements.TEMPERAMENTS.keys()
+	for turn in 4:
+		var better := false
+		for slot in team.size():
+			var tries: Array = []
+			for id: String in species:
+				if not team.any(func(member: Array) -> bool: return member[0] == id):
+					tries.append([id, [], team[slot][2] if team[slot].size() > 2 else temperaments[0]])
+			for build: Array in _builds(team[slot][0], level):
+				tries.append([team[slot][0], build, team[slot][2] if team[slot].size() > 2 else temperaments[0]])
+			for temper: String in temperaments:
+				tries.append([team[slot][0], team[slot][1] if team[slot].size() > 1 else [], temper])
+			for other in slot:
+				tries.append(other)
+			for tried: Variant in tries:
+				var next := team.duplicate(true)
+				if tried is int:
+					next[slot] = team[tried]
+					next[tried] = team[slot]
+				else:
+					next[slot] = tried
+				var won: int = _challenge("cheese", next, level, CHALLENGER_BAG, runs, "search")[0]
+				if won > best:
+					best = won
+					team = next
+					better = true
+					print("   %d of %d: %s" % [best, runs, team])
+		if not better:
+			break
+	print("== best found, %d of %d: %s" % [best, runs, team])
 
 
 ## The team that meets trainer `id` in a game begun with `starter`.
@@ -283,9 +378,12 @@ func _foe(species: String, level: int) -> LillomonMonster:
 	return m
 
 
-func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching := false) -> bool:
+func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching := false, champion := false) -> bool:
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
-	battle.set_up(save.difficulty, leader, save.stamps.size())
+	if champion:
+		battle.set_up("hard", true)
+	else:
+		battle.set_up(save.difficulty, leader, save.stamps.size())
 	fights += 1
 	for turn in 400:
 		if battle.over():
@@ -350,6 +448,8 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	var foe := battle.foe
 	if policy == "naive":
 		return LillomonBattle.best_choice(mine, foe)
+	if policy == "cheese":
+		return _cheese(battle, save)
 	var theirs := LillomonBattle.best_choice(foe, mine)
 	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
 	# The cheapest strength that finishes the foe, when one does.
@@ -389,6 +489,47 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		if ceili(float(foe.hp) / maxi(1, LillomonBattle.damage(mine, foe, hit, 0.9, r))) <= needed:
 			pick = r
 	return LillomonBattle.at(hit, pick)
+
+
+## The strongest play the rules allow, for the champion: the creature that answers his, whatever
+## it costs to bring it out; food before a hit that would fell it; his figures lowered and its own
+## raised while it is safe; a rest for the boost when his hit is light or its breath is short; and
+## then its hardest hit.
+func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
+	var mine := battle.mine
+	var foe := battle.foe
+	var theirs := LillomonBattle.best_choice(foe, mine)
+	var coming := 0 if theirs == LillomonTechniques.REST else LillomonBattle.damage(foe, mine, theirs, 1.0, LillomonBattle.best_rank(foe, theirs))
+	var boost := LillomonTechniques.REST_BOOST if mine.primed else 1.0
+	for t: String in mine.techniques():
+		if not LillomonTechniques.hits(t) or LillomonTechniques.accuracy(t) < 100:
+			continue
+		for r in LillomonBattle.best_rank(mine, t) + 1:
+			if LillomonBattle.damage(mine, foe, t, 0.85, r) * boost >= foe.hp:
+				return LillomonBattle.at(t, r)
+	var other := _answer(battle, save, mine)
+	if other != null and not mine.primed and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
+		return LillomonBattle.SWITCH + str(save.party.find(other))
+	if coming >= mine.hp and coming < mine.max_hp():
+		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:
+			if int(save.bag.get(item, 0)) > 0 and (item == LillomonItems.TORTILLA or coming < mine.hp + mine.max_hp() / 2):
+				return LillomonBattle.ITEM + item
+	if coming * 3 < mine.hp:
+		for t: String in mine.techniques():
+			var family: Dictionary = LillomonTechniques.FAMILIES[t]
+			if LillomonTechniques.hits(t) or not family.has("stat") or not LillomonBattle.can_use(mine, t):
+				continue
+			var on_self: bool = family.get("on", "foe") == "self"
+			var now := int((mine if on_self else foe).stages.get(family.stat, 0))
+			if (on_self and now < 2) or (not on_self and now > -2):
+				return t
+	var hit := LillomonBattle.best_choice(mine, foe)
+	if hit == LillomonTechniques.REST:
+		return hit
+	if not mine.primed and coming * LillomonTechniques.REST_COVER * 4 < mine.hp \
+			and LillomonBattle.best_rank(mine, hit) < mine.rank():
+		return LillomonTechniques.REST
+	return hit
 
 
 ## Audit: each starter against each trainer, the rematch and the leader at the team a player has there, on every difficulty.
