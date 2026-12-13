@@ -68,7 +68,7 @@ def main(names):
     ref = SOURCE / "chica.png"
     for name in names or PEOPLE:
         raw = RAW / f"portrait_{name}.png"
-        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name in MAGENTA else "green", "--aspect", "1:1"]
+        cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name in MAGENTA else "green", "--aspect", "1:1"]
         if name != "chica" and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."

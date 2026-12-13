@@ -105,14 +105,14 @@ def main(names):
         raw = RAW / f"scene_{name}.png"
         if name == "title_wide":
             if not (recut and SOURCE_WIDE.exists()):
-                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), TITLE_WIDE, "--aspect", "21:9", "--ref", str(SOURCE)], check=True)
+                subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), TITLE_WIDE, "--aspect", "21:9", "--ref", str(SOURCE)], check=True)
                 im = Image.open(raw).convert("RGB")
                 im.resize((1280, round(1280 * im.height / im.width)), Image.LANCZOS).save(SOURCE_WIDE)
             # 256 colours: a third of the weight, and pixel art has no more to lose.
             wide = Image.open(SOURCE_WIDE).convert("RGB").quantize(256, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=1)
             wide.save(ASSETS / "title" / "title_wide.png", optimize=True)
         elif name == "title":
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), TITLE, "--aspect", "9:16"]
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), TITLE, "--aspect", "9:16"]
             for ref in ("chica", "chico"):
                 cmd += ["--ref", str(SOURCE.parent / "portraits" / f"{ref}.png")]
             sheet = Image.new("RGB", (256 * len(COVER), 256), "white")
@@ -130,7 +130,7 @@ def main(names):
         else:
             source = SCENES_SOURCE / f"{name}.png"
             if not (recut and source.exists()):
-                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), (INDOORS if name in INSIDE else BACKDROP) + SCENES[name], "--aspect", "3:4"], check=True)
+                subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), (INDOORS if name in INSIDE else BACKDROP) + SCENES[name], "--aspect", "3:4"], check=True)
                 SCENES_SOURCE.mkdir(parents=True, exist_ok=True)
                 Image.open(raw).convert("RGB").resize((GRID[0] * 2, GRID[1] * 2), Image.LANCZOS).save(source, optimize=True)
             im = Image.open(source).convert("RGB")

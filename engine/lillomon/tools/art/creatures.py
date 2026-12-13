@@ -113,9 +113,9 @@ def main(names):
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
         if key == "blue":
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + CUTE + text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
-            cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + CUTE + text, "--transparent", "--key", key, "--aspect", "1:1"]
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + CUTE + text, "--transparent", "--key", key, "--aspect", "1:1"]
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += " Match the reference image's pixel size, outline colour, shading, roundness and palette handling exactly; the reference shows the style only, draw the creature described."
