@@ -34,7 +34,9 @@ button, its chip and a creature's chips all wear it.
 - **Creatures**: 64x64 sprites shown with square pixels, facing left-front; the mascot is the style
   reference of the rest (`tools/art/creatures.py`). In a fight the player's own is seen from behind
   (`tools/art/backs.py`; every creature has its back).
-- **People**: 16x32 walking figures drawn in code, six builds from child to elder; who speaks often
+- **People**: walking figures drawn in code in 16x32 frames, six builds from child to elder: a grown
+  one is about 22 pixels tall, its rounded head two fifths of that, with three tones a part lit from
+  the top left, arms set apart from the body and an outline in a dark hue of what it borders; who speaks often
   or fights has a portrait in the anime line of the heroes', and who fights a whole figure in
   pixels behind their creature. A portrait is 55 pixels a side, shown at four or six of the screen's
   each: a box that shows one is a multiple of 55 wide.

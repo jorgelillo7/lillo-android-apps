@@ -693,24 +693,23 @@ def lamp():
 
 def fountain():
     """A round stone fountain: a basin of water, a column with a bowl, and the water falling from it."""
-    im = Image.new("RGBA", (30, 30), CLEAR)
+    im = Image.new("RGBA", (22, 28), CLEAR)
     d = ImageDraw.Draw(im)
     stone, lit, dark = (214, 212, 222, 255), (244, 244, 250, 255), (150, 152, 178, 255)
-    d.ellipse((1, 13, 28, 27), fill=stone)
-    d.chord((1, 13, 28, 27), 20, 160, fill=dark)
-    d.ellipse((1, 12, 28, 23), fill=lit)
-    d.ellipse((3, 13, 26, 22), fill=WATER[0])
-    d.arc((3, 13, 26, 22), 180, 300, fill=WATER[2])
-    for x, y in ((7, 17), (19, 19), (12, 20), (21, 15)):
+    d.ellipse((1, 13, 20, 25), fill=stone)
+    d.chord((1, 13, 20, 25), 20, 160, fill=dark)
+    d.ellipse((1, 12, 20, 21), fill=lit)
+    d.ellipse((3, 13, 18, 20), fill=WATER[0])
+    d.arc((3, 13, 18, 20), 180, 300, fill=WATER[2])
+    for x, y in ((5, 16), (13, 17), (8, 18)):
         d.line((x, y, x + 2, y), fill=WATER[1])
-    d.rectangle((13, 8, 16, 18), fill=stone)
-    d.line((13, 8, 13, 18), fill=lit)
-    d.line((16, 8, 16, 18), fill=dark)
-    d.ellipse((9, 5, 20, 10), fill=stone)
-    d.ellipse((10, 5, 19, 8), fill=WATER[0])
-    d.arc((9, 5, 20, 10), 20, 160, fill=dark)
-    d.rectangle((14, 2, 15, 5), fill=lit)
-    for x, y in ((14, 0), (15, 1), (11, 2), (18, 2), (8, 9), (8, 11), (21, 9), (21, 11), (7, 13), (22, 13)):
+    d.rectangle((10, 8, 11, 17), fill=stone)
+    d.line((10, 8, 10, 17), fill=lit)
+    d.ellipse((6, 5, 15, 9), fill=stone)
+    d.ellipse((7, 5, 14, 7), fill=WATER[0])
+    d.arc((6, 5, 15, 9), 20, 160, fill=dark)
+    d.rectangle((10, 2, 11, 5), fill=lit)
+    for x, y in ((10, 0), (11, 1), (8, 2), (13, 2), (5, 9), (5, 11), (16, 9), (16, 11)):
         im.putpixel((x, y), WATER[1])
     return outlined(im)
 
@@ -764,7 +763,7 @@ BUST = (
     "....DMLLLLMMMMMMD.....",
     "...DMMLLSSSSMMMMD.....",
     "...DMMLSSSSSSMMDD.....",
-    "...DMMSSDSSDSSMD......",
+    "...DMMSDDSSDDSMD......",
     "...DMMSSSSSSSSMD......",
     "....DMSSSSMSSSD.......",
     "....DMMSSSSSSMD.......",

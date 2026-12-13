@@ -25,10 +25,11 @@ SKINS = {"fair": ((232, 212, 178), (191, 167, 135)), "tan": ((222, 180, 136), (1
     "brown": ((176, 124, 88), (134, 90, 64)), "pale": ((244, 226, 204), (208, 180, 158))}
 WHITE = (244, 244, 240)
 
+## A bun adds two rows over the head: who wears one is "adult" at most, or it leaves the frame.
 ## build -> head (width, height), torso half-width, arm width, torso rows, trouser rows, leg width
 BUILDS = {
-    "child": {"head": (10, 8), "half": 3, "arm": 1, "torso": 5, "leg": 2, "legw": 2},
-    "teen": {"head": (10, 9), "half": 3, "arm": 2, "torso": 6, "leg": 3, "legw": 2},
+    "child": {"head": (10, 8), "half": 3, "arm": 1, "torso": 5, "leg": 3, "legw": 2},
+    "teen": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 4, "legw": 2},
     "adult": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 5, "legw": 2},
     "tall": {"head": (10, 9), "half": 3, "arm": 2, "torso": 7, "leg": 6, "legw": 2},
     "heavy": {"head": (10, 9), "half": 4, "arm": 2, "torso": 7, "leg": 4, "legw": 3},
@@ -364,7 +365,7 @@ def draw_body(f, spec, facing, frame, top, bob):
             if arm == 1:
                 xs = [left - 1] if side == 0 else [right + 1]
             swing = (1 if (side == 0) != lead else -1) if step else 0
-            hand = top + bob + min(rows - 2, 3) + swing
+            hand = top + bob + min(rows - 2, 5) + swing
             for y in range(top + bob, hand + 1):
                 sleeve = long_sleeves or y <= top + bob + 1
                 for x in xs:
@@ -376,6 +377,11 @@ def draw_body(f, spec, facing, frame, top, bob):
                 gap = left - 1 if side == 0 else right + 1
                 f.put(gap, top + bob, colour)
                 f.put(gap, top + bob + 1, dark)
+            else:
+                # No room for a gap: a seam down the body's edge sets the arm apart.
+                seam = left if side == 0 else right
+                for y in range(top + bob + 2, hand + 1):
+                    f.put(seam, y, shade(colour, 0.58))
         if facing == DOWN:
             f.box(6, top + bob, 9, top + bob, skin_dark)
             f.box(7, top + bob, 8, top + bob, skin)
@@ -414,7 +420,7 @@ def draw_body(f, spec, facing, frame, top, bob):
         f.box(7, top + bob, 9, top + bob, skin_dark) if False else None
         # The near arm swings forward and back.
         swing = (2 if lead else -2) if step else 0
-        hand = top + bob + min(rows - 2, 3)
+        hand = top + bob + min(rows - 2, 5)
         swing //= 2
         for i, y in enumerate(range(top + bob + 1, hand + 1)):
             x = 7 + (swing if y >= hand - 1 else 0)
@@ -636,7 +642,7 @@ CAST = {
     "vecino": {"build": "adult", "hair": BLACK, "style": "short", "top": (240, 150, 60), "legs": (70, 80, 110)},
     "guardia": {"build": "tall", "hair": DARK, "style": "short", "hat": ("cap", (40, 70, 52)), "top": (74, 110, 70), "outfit": "uniform", "legs": (58, 84, 56), "shoes": (36, 36, 44), "extras": ["badge"]},
     "vet": {"build": "adult", "hair": RED, "style": "ponytail", "top": WHITE, "outfit": "coat", "detail": (70, 170, 160), "legs": (70, 150, 150), "shoes": WHITE, "extras": ["glasses"]},
-    "lider": {"build": "tall", "hair": (150, 60, 110), "style": "bun", "top": (120, 70, 150), "outfit": "robe", "detail": (240, 196, 80), "legs": (60, 50, 90), "extras": ["scarf"], "scarf": (240, 196, 80), "shoes": (60, 50, 90)},
+    "lider": {"build": "adult", "hair": (150, 60, 110), "style": "bun", "top": (120, 70, 150), "outfit": "robe", "detail": (240, 196, 80), "legs": (60, 50, 90), "extras": ["scarf"], "scarf": (240, 196, 80), "shoes": (60, 50, 90)},
     "tendero": {"build": "heavy", "hair": DARK, "style": "bald", "top": (90, 150, 200), "outfit": "apron", "detail": (240, 236, 220), "legs": (90, 84, 78), "extras": ["moustache"]},
     "revisor": {"build": "adult", "hair": BROWN, "style": "short", "hat": ("cap", (40, 58, 116)), "top": (48, 70, 130), "outfit": "uniform", "detail": (226, 85, 58), "legs": (40, 52, 96), "shoes": (36, 36, 44), "extras": ["badge"]},
 
@@ -663,7 +669,7 @@ CAST = {
     "aprendiza": {"build": "teen", "skin": "brown", "hair": BLACK, "style": "curly", "top": (150, 110, 180), "outfit": "apron_dress", "detail": (240, 216, 150), "legs": (150, 110, 180), "extras": ["scarf"], "scarf": (240, 196, 80)},
     "tendera": {"build": "adult", "hair": RED, "style": "bob", "hat": ("kerchief", (240, 236, 220)), "top": (70, 150, 130), "outfit": "apron_dress", "detail": (240, 236, 220), "legs": (70, 150, 130)},
     "tendero2": {"build": "tall", "skin": "tan", "hair": BLACK, "style": "short", "top": (110, 170, 90), "outfit": "apron", "detail": (240, 236, 220), "legs": (84, 80, 96), "extras": ["glasses"]},
-    "veterinaria": {"build": "tall", "skin": "brown", "hair": BLACK, "style": "bun", "top": WHITE, "outfit": "coat", "detail": (70, 170, 160), "legs": (70, 150, 150), "shoes": WHITE},
+    "veterinaria": {"build": "adult", "skin": "brown", "hair": BLACK, "style": "bun", "top": WHITE, "outfit": "coat", "detail": (70, 170, 160), "legs": (70, 150, 150), "shoes": WHITE},
     "obrero": {"build": "heavy", "skin": "tan", "hair": DARK, "style": "short", "hat": ("helmet", (250, 210, 60)), "top": (240, 130, 40), "outfit": "vest", "detail": (250, 240, 120), "legs": (70, 80, 110), "extras": ["beard"]},
     "senora": {"build": "heavy", "skin": "pale", "hair": (140, 70, 60), "style": "curly", "top": (160, 90, 150), "outfit": "dress", "legs": (160, 90, 150), "extras": ["bag"], "bag": (60, 60, 76)},
     "piraguista": {"build": "teen", "skin": "tan", "hair": BLONDE, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (240, 130, 40), "outfit": "vest", "detail": (48, 60, 110), "legs": NAVY, "shoes": (90, 100, 120)},
