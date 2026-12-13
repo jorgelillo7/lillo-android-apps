@@ -41,8 +41,8 @@ hold 0.259 0.906 300  # facing her
 shot charo
 for _ in 1 2 3 4 5 6 7; do a_button; done
 shot choose
-at 0.236 0.485 2      # the first lillomon
-at 0.50 0.645 3       # "You are coming with me!"
+at 0.200 0.470 2      # the first lillomon
+at 0.50 0.671 3       # "You are coming with me!"
 for _ in 1 2 3 4 5; do a_button; done
 shot fight
 "$ADB" shell settings put system user_rotation 1; sleep 3

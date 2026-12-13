@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 31 | 0.11.0 | 2026-12-13 | Trainers ask "¿Combate?" and can be turned down; a new look for every map (soft palette, sand paths, small houses with gardens), 41 people with bodies of their own, portraits and trainers in fights, every creature seen from behind; the road to Mejorada along the Vega del Jarama with the scrap cathedral; Cigüín grows at 10, running, found items, a tortilla to buy, a home to walk into, Hilaria's and the victory tunes. |
 | 30 | 0.10.0 | 2026-12-10 | The creatures move in a fight: each of the 32 winds up, strikes and flinches in poses of its own. |
 | 29 | 0.9.20 | 2026-12-10 | San Fernando's town hall on Plaza de España has its real front: red brick and flint, balconies, dormers in a tiled roof. |
 | 28 | 0.9.19 | 2026-12-10 | San Fernando's two squares as they are: Plaza de España to the west, in granite, with the town hall where the Royal Cloth Factory stood, olive trees and the round steps, where the leader waits; Plaza de Fernando VI to the east with the statue among cedars; a pedestrian street between them. |
