@@ -41,6 +41,25 @@ const FIND := [
 	"#sSssssSS#",
 	".########.",
 ]
+## A dry bramble across a way: thorny canes, the colour of straw.
+const BRAMBLE := [
+	"................",
+	"...#....#.....#.",
+	"..#s#..#s#...#s#",
+	"...#s##sSs#.#s#.",
+	".##.#sSsssS#sS#.",
+	"#ss##sssSssSss#.",
+	".#sSsSs#sssSsSs#",
+	"#sSssSsssSs#sss#",
+	"#ssS#ssSsssSsSs#",
+	"#SsssSs#sSsssSs#",
+	"#sSsSsssSss#sss#",
+	"#sssS#sSssSsSsS#",
+	"#SsSssSssSsssSs#",
+	"#sSsSsSsSsSsSsS#",
+	".##############.",
+]
+const BRAMBLE_INKS := {"#": Color("2b2340"), "s": Color("c9a45c"), "S": Color("8f6a36")}
 const FIND_INKS := {"#": Color("2b2340"), "s": Color("d9a05b"), "S": Color("b97a3c"), "r": Color("d9482b")}
 ## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
@@ -284,6 +303,18 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 	var sprite := _sprite(actor)
 	standing.add_child(sprite)
 	_place(sprite, at, look, 0)
+	people[id] = {"sprite": sprite, "at": at}
+
+
+## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
+func add_obstacle(id: String, at: Vector2i, _kind: String) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+	sprite.centered = false
+	sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
+	sprite.offset = Vector2(0, -sprite.texture.get_height())
+	standing.add_child(sprite)
+	sprite.position = _spot(at)
 	people[id] = {"sprite": sprite, "at": at}
 
 
@@ -642,6 +673,8 @@ func interact() -> void:
 		interacted.emit("person", who)
 	elif LillomonMaps.sign_at(map, front) != "":
 		interacted.emit("sign", LillomonMaps.sign_at(map, front))
+	elif LillomonMaps.tile(map, front) == "b":
+		interacted.emit("bench", "")
 
 
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map

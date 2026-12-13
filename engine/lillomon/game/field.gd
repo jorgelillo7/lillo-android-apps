@@ -1,0 +1,66 @@
+class_name LillomonField
+extends RefCounted
+## What the party's techniques do on the map: opening an obstacle with a technique of the element
+## it yields to, for the breath that technique costs, and getting that breath back on the way.
+
+## Steps that give each creature one of breath back.
+const STEPS_A_BREATH := 4
+## The flag that counts steps towards the next breath.
+const STEPS := "steps"
+
+
+## What can open `obstacle` (as LillomonMaps lists it): one {who, technique, rank, cost, able} for
+## each technique of one of its elements that a creature of `party` still standing has learnt,
+## chosen for fights or not, once the creature has the strength the obstacle asks. `able` is false
+## when it is short of the breath.
+static func openers(party: Array, obstacle: Dictionary) -> Array:
+	var found: Array = []
+	var needed := int(obstacle.get("rank", 0))
+	for who: LillomonMonster in party:
+		if who.fainted() or who.rank() < needed:
+			continue
+		for t: String in who.learnt():
+			if obstacle.elements.has(LillomonTechniques.element(t)):
+				var cost := LillomonTechniques.cost(t, needed)
+				found.append({"who": who, "technique": t, "rank": needed, "cost": cost, "able": who.aliento >= cost})
+	return found
+
+
+## True when a creature of `party` has a technique of the obstacle's elements but not yet the
+## strength it asks.
+static func lacks_strength(party: Array, obstacle: Dictionary) -> bool:
+	return party.any(func(who: LillomonMonster) -> bool:
+		return not who.fainted() and who.rank() < int(obstacle.get("rank", 0)) \
+			and who.learnt().any(func(t: String) -> bool: return obstacle.elements.has(LillomonTechniques.element(t))))
+
+
+## The creature of `option` (one of `openers`) pays its breath and `obstacle` is open for good in
+## `save`. False, and nothing changes, when it cannot pay.
+static func open(save: LillomonSave, obstacle: Dictionary, option: Dictionary) -> bool:
+	var who: LillomonMonster = option.who
+	if who.fainted() or who.aliento < int(option.cost):
+		return false
+	who.aliento -= int(option.cost)
+	save.flags[LillomonMaps.OPENED + str(obstacle.id)] = true
+	return true
+
+
+## One step on the map: every STEPS_A_BREATH of them each creature standing gets one of breath back.
+static func walked(save: LillomonSave) -> void:
+	var steps := int(save.flags.get(STEPS, 0)) + 1
+	if steps >= STEPS_A_BREATH:
+		steps = 0
+		for who: LillomonMonster in save.party:
+			if not who.fainted():
+				who.aliento = mini(who.max_aliento(), who.aliento + 1)
+	save.flags[STEPS] = steps
+
+
+## A while on a bench: every creature standing has its breath back. False when none needed it.
+static func sat(save: LillomonSave) -> bool:
+	var rested := false
+	for who: LillomonMonster in save.party:
+		if not who.fainted() and who.aliento < who.max_aliento():
+			who.aliento = who.max_aliento()
+			rested = true
+	return rested

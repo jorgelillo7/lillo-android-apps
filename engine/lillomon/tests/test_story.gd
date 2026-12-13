@@ -1194,3 +1194,157 @@ func test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_
 	assert_eq(most[1][1], LillomonMaps.LEADER_BASE - 2, "however far one creature has been trained")
 	assert_eq(game.rival_second("cangrillo", 12), most)
 	assert_eq(game.rival_second("lagarroca", 2)[1][1], 3, "and never under level 3")
+
+
+## Stands the player under the bramble of La Cañada, looking at it, and presses the action.
+func _face_the_bramble(party: Array) -> Dictionary:
+	var bramble: Dictionary = LillomonMaps.obstacles("canada")[0]
+	game.save.party = party
+	game.save.flags["rival"] = true
+	game.save.map = "canada"
+	game.save.at = Vector2i(bramble.at[0], bramble.at[1]) + Vector2i.DOWN
+	game._enter_world()
+	game.world.show_map("canada", game.save.at, "up")
+	game._people()
+	assert_true(game.world.people.has(bramble.id), "the bramble stands in the way")
+	game.world.interact()
+	return bramble
+
+
+func test_the_bramble_lists_only_what_can_open_it() -> void:
+	var tired := LillomonMonster.new("chivasco", 6)
+	tired.aliento = 0
+	var out := LillomonMonster.new("latacol", 9)
+	out.hp = 0
+	var cutter := LillomonMonster.new("cangrillo", 7)
+	await _face_the_bramble([cutter, LillomonMonster.new("chispin", 7), tired, out])
+	await _until_asked()
+	assert_eq(game.dialog._text.text, game.texts.t("zarza_face"))
+	var rows: Array = game.dialog._answers.get_children()
+	var cost := LillomonTechniques.cost("chatarrazo", 0)
+	assert_eq(rows.map(func(b: Button) -> String: return b.text), [
+		game.texts.t("field_row") % ["Cangrillo", LillomonTechniques.label("chatarrazo", 0, "es"), cost, cutter.aliento],
+		game.texts.t("field_row_short") % ["Chivasco", LillomonTechniques.label("ascua", 0, "es"), LillomonTechniques.cost("ascua", 0), 0],
+		game.texts.t("field_leave")], "fire and metal only, one row a technique, nothing from the one that is down")
+	assert_false(rows[0].disabled)
+	assert_true(rows[1].disabled, "short of breath: shown, greyed")
+	assert_true(game.dialog._answers.vertical)
+	rows[2].pressed.emit()
+	await _play(_free)
+	assert_false(game.save.flags.get(LillomonMaps.OPENED + "zarza_canada", false), "leaving it changes nothing")
+	assert_eq(cutter.aliento, cutter.max_aliento())
+
+
+func test_nobody_able_gets_a_hint_and_the_bramble_stays() -> void:
+	var bramble := await _face_the_bramble([LillomonMonster.new("chispin", 7), LillomonMonster.new("ciguin", 6)])
+	await get_tree().process_frame
+	assert_true(game.dialog.visible)
+	assert_false(game.dialog.asking, "a line, no menu")
+	assert_eq(game.dialog._text.text, game.texts.t("zarza_hint"))
+	await _play(_free)
+	assert_true(game.world.people.has(bramble.id))
+	assert_false(game.save.flags.get(LillomonMaps.OPENED + bramble.id, false))
+	assert_true(LillomonField.openers([LillomonMonster.new("chispin", 7)], bramble).is_empty())
+	var strong: Dictionary = bramble.duplicate()
+	strong.rank = 1
+	assert_true(LillomonField.openers([LillomonMonster.new("chivasco", 6)], strong).is_empty(), "not before the strength it asks")
+	assert_true(LillomonField.lacks_strength([LillomonMonster.new("chivasco", 6)], strong))
+	assert_eq(LillomonField.openers([LillomonMonster.new("chivasco", 9)], strong)[0].cost, LillomonTechniques.cost("ascua", 1))
+	for language: String in ["es", "en"]:
+		game.texts.language = language
+		for key: String in ["zarza_face", "zarza_hint", "zarza_strength", "zarza_opened", "found_zarza", "field_row", "field_row_short", "field_leave", "bench"]:
+			assert_ne(game.texts.t(key), key, "%s in %s" % [key, language])
+	game.texts.language = "es"
+
+
+func test_opening_the_bramble_costs_breath_and_is_kept() -> void:
+	var tired := LillomonMonster.new("chivasco", 6)
+	tired.aliento = 0
+	var cutter := LillomonMonster.new("cangrillo", 7)
+	var bramble := await _face_the_bramble([cutter, tired])
+	await _until_asked()
+	game.dialog._answers_for = 1.0
+	game.dialog._answers.get_child(1).pressed.emit()
+	assert_true(game.dialog.asking, "a greyed row does nothing")
+	game.dialog._answers.get_child(0).pressed.emit()
+	await get_tree().process_frame
+	assert_eq(cutter.aliento, cutter.max_aliento() - LillomonTechniques.cost("chatarrazo", 0))
+	assert_true(game.save.flags.get(LillomonMaps.OPENED + bramble.id, false))
+	assert_false(game.world.people.has(bramble.id), "the way is open")
+	assert_eq(game.dialog._text.text, game.texts.t("zarza_opened") % ["Cangrillo", LillomonTechniques.label("chatarrazo", 0, "es")])
+	await _play(_free)
+	var kept := LillomonSave.load_from()
+	assert_true(kept.flags.get(LillomonMaps.OPENED + bramble.id, false), "kept in the saved game")
+	assert_eq(kept.party[0].aliento, cutter.aliento, "and so is the breath it cost")
+	game._enter_world()
+	game._people()
+	assert_false(game.world.people.has(bramble.id), "it stays gone")
+	assert_true(game.world.people.has("find_zarza"))
+	var popcorn := int(game.save.bag.get(LillomonItems.PALOMITAS, 0))
+	var canteens := int(game.save.bag.get(LillomonItems.CANTIMPLORA, 0))
+	game._interacted("person", "find_zarza")
+	await _play(_free)
+	assert_eq(int(game.save.bag.get(LillomonItems.PALOMITAS, 0)), popcorn + 2)
+	assert_eq(int(game.save.bag.get(LillomonItems.CANTIMPLORA, 0)), canteens + 1)
+	assert_true(game.save.flags.get(LillomonMaps.FOUND + "find_zarza", false))
+
+
+func test_breath_spent_on_the_map_comes_back_walking_and_on_a_bench() -> void:
+	var one := LillomonMonster.new("cangrillo", 7)
+	var down := LillomonMonster.new("chivasco", 6)
+	one.aliento = one.max_aliento() - 2
+	down.hp = 0
+	down.aliento = 0
+	game.save.party = [one, down]
+	for step in LillomonField.STEPS_A_BREATH - 1:
+		LillomonField.walked(game.save)
+	assert_eq(one.aliento, one.max_aliento() - 2, "not before four steps")
+	LillomonField.walked(game.save)
+	assert_eq(one.aliento, one.max_aliento() - 1)
+	assert_eq(down.aliento, 0, "nothing for one that is down")
+	for step in LillomonField.STEPS_A_BREATH * 5:
+		LillomonField.walked(game.save)
+	assert_eq(one.aliento, one.max_aliento(), "never over its top")
+	one.aliento = 0
+	game.save.map = "granja"
+	game.save.at = Vector2i(11, 9)
+	game._enter_world()
+	game._stepped(game.save.at)
+	game._stepped(game.save.at)
+	game._stepped(game.save.at)
+	game._stepped(game.save.at)
+	assert_eq(one.aliento, 1, "the game counts the steps")
+	assert_true(LillomonField.sat(game.save))
+	assert_eq(one.aliento, one.max_aliento(), "a bench fills it")
+	assert_false(LillomonField.sat(game.save), "and has nothing to give a rested team")
+	one.aliento = 0
+	game._interacted("bench", "")
+	await _play(_free)
+	assert_eq(one.aliento, one.max_aliento())
+	one.aliento = 0
+	assert_true(LillomonItems.use(LillomonItems.CANTIMPLORA, one))
+	assert_eq(one.aliento, one.max_aliento(), "a canteen fills it")
+	one.aliento = 0
+	game.save.heal()
+	assert_eq(one.aliento, one.max_aliento(), "the vet fills it")
+	one.aliento = 0
+	var battle := LillomonBattle.new([one], [LillomonMonster.new("ciguin", 2)], true, 1)
+	battle.finish()
+	assert_eq(one.aliento, one.max_aliento(), "and the end of a fight, as ever")
+
+
+func test_every_starter_can_open_the_bramble_with_what_the_road_gives() -> void:
+	var bramble: Dictionary = LillomonMaps.obstacles("canada")[0]
+	var at := Vector2i(bramble.at[0], bramble.at[1])
+	assert_true(LillomonMaps.walkable("canada", at))
+	var prize: Dictionary = LillomonMaps.finds("canada").filter(func(f: Dictionary) -> bool: return f.id == "find_zarza")[0]
+	var ways: Array = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].map(func(d: Vector2i) -> Vector2i: return Vector2i(prize.at[0], prize.at[1]) + d).filter(func(to: Vector2i) -> bool: return LillomonMaps.walkable("canada", to))
+	assert_eq(ways, [at], "the bramble is the only way to what lies behind it")
+	assert_true(LillomonMaps.MAPS.canada.wild.has("chivasco"), "fire lives in the grass beside it")
+	assert_lte(int(LillomonMaps.MAPS.canada.levels[0]), 7)
+	for starter: String in LillomonBestiary.STARTERS:
+		var with_fire: Array = LillomonField.openers([LillomonMonster.new(starter, 7), LillomonMonster.new("chivasco", int(LillomonMaps.MAPS.canada.levels[0]))], bramble)
+		assert_false(with_fire.is_empty(), starter)
+		assert_true(with_fire.all(func(o: Dictionary) -> bool: return o.able), "%s: a rested team can pay" % starter)
+	assert_false(LillomonField.openers([LillomonMonster.new("cangrillo", 7)], bramble).is_empty(), "Cangrillo cuts it by itself")
+	assert_false(LillomonField.openers([LillomonMonster.new("lagarroca", 7)], bramble).is_empty(), "Lagarroca burns it by itself")

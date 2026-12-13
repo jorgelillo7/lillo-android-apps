@@ -2,7 +2,7 @@ extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 ## A beaten wild creature leaves a basket behind one time in this many.
@@ -257,6 +257,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			save.flags[LillomonSave.CHAMPION_BEATEN] = true
 			save.note_champion_win(save.lineup())
 		_enter_world()
+		if LilloArgs.has("--breath", args):
+			for m: LillomonMonster in save.party:
+				m.aliento = int(LilloArgs.value("--breath", "0", args))
+		if LilloArgs.has("--face", args):
+			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
+			_people()
+			world.interact.call_deferred()
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()])
@@ -460,6 +467,9 @@ func _people() -> void:
 	for find: Dictionary in LillomonMaps.finds(world.map):
 		if not save.flags.get(LillomonMaps.FOUND + find.id, false) and not world.people.has(find.id):
 			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
+	for obstacle: Dictionary in LillomonMaps.obstacles(world.map):
+		if not save.flags.get(LillomonMaps.OPENED + obstacle.id, false) and not world.people.has(obstacle.id):
+			world.add_obstacle(obstacle.id, Vector2i(obstacle.at[0], obstacle.at[1]), obstacle.kind)
 	_mark_fights()
 
 
@@ -619,14 +629,54 @@ func _action() -> void:
 ## The player takes a thing found on the ground: it goes in the bag, once.
 func _pick_up(find: Dictionary) -> void:
 	save.flags[LillomonMaps.FOUND + find.id] = true
-	save.give({find.item: 1})
+	save.give(find.get("gives", {find.item: 1}))
 	world.remove_person(find.id)
 	_keep()
 	LillomonSound.play("heal")
-	await _tell(texts.t("found") % texts.t("item_" + find.item))
+	await _tell(texts.t(find.text) if find.has("text") else texts.t("found") % texts.t("item_" + find.item))
+
+
+## The player faces `obstacle`: the techniques that can open it and nothing else, each with its
+## creature and what it costs, greyed when the creature is short of breath; a hint when none can.
+func _face_obstacle(obstacle: Dictionary) -> void:
+	var options := LillomonField.openers(save.party, obstacle)
+	if options.is_empty():
+		await _tell(texts.t(obstacle.kind + ("_strength" if LillomonField.lacks_strength(save.party, obstacle) else "_hint")))
+		return
+	var rows: Array = []
+	var greyed: Array = []
+	for i in options.size():
+		var option: Dictionary = options[i]
+		var who: LillomonMonster = option.who
+		rows.append(texts.t("field_row" if option.able else "field_row_short") % [who.name(), LillomonTechniques.label(option.technique, option.rank, texts.language), option.cost, who.aliento])
+		if not option.able:
+			greyed.append(i)
+	rows.append(texts.t("field_leave"))
+	world.locked = true
+	pad.release()
+	dialog.ask("", "", [texts.t(obstacle.kind + "_face")], rows, rows.size() - 1, true, greyed)
+	var picked: int = await dialog.answered
+	world.locked = false
+	if picked >= options.size() or not LillomonField.open(save, obstacle, options[picked]):
+		return
+	world.remove_person(obstacle.id)
+	_keep()
+	LillomonSound.play("heal")
+	var by: Dictionary = options[picked]
+	await _tell(texts.t(obstacle.kind + "_opened") % [by.who.name(), LillomonTechniques.label(by.technique, by.rank, texts.language)])
 
 
 func _interacted(kind: String, id: String) -> void:
+	if kind == "bench":
+		if LillomonField.sat(save):
+			_keep()
+			LillomonSound.play("heal")
+		await _tell(texts.t("bench"))
+		return
+	for obstacle: Dictionary in LillomonMaps.obstacles(world.map):
+		if obstacle.id == id:
+			await _face_obstacle(obstacle)
+			return
 	if kind == "sign":
 		if id == "sign_incidents":
 			await _incidents()
@@ -1062,6 +1112,7 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 
 func _stepped(at: Vector2i) -> void:
 	save.at = at
+	LillomonField.walked(save)
 	var exit := LillomonMaps.exit_at(world.map, at)
 	if not exit.is_empty():
 		if not save.started():

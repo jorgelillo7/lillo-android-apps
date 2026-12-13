@@ -17,8 +17,9 @@ var _name: Label
 var _text: Label
 var _portrait: TextureRect
 var _more: Label
-var _answers: HBoxContainer
+var _answers: BoxContainer
 var _refusal := -1
+var _greyed: Array = []
 var _answers_for := 0.0
 ## True while the last line is a question that waits for one of its answers.
 var asking := false
@@ -44,7 +45,7 @@ func _ready() -> void:
 	_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_portrait)
-	_answers = HBoxContainer.new()
+	_answers = BoxContainer.new()
 	# In the middle, clear of the thumbs: the pad's side and the action button's side are where a
 	# player hurrying the lines along is already pressing.
 	_answers.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -87,17 +88,24 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 
 
 ## Shows `lines` as `say` does, and under the last one a button for each of `answers`: the one at
-## `refusal` holds the focus and is what going back chooses. Await `answered`.
-func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int) -> void:
+## `refusal` holds the focus and is what going back chooses. `stacked` lays them one under another,
+## for answers a line long; those at `greyed` show and cannot be chosen. Await `answered`.
+func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int, stacked := false, greyed: Array = []) -> void:
 	say(speaker, portrait, lines)
 	asking = true
 	_refusal = refusal
+	_greyed = greyed
+	_answers.vertical = stacked
 	for old in _answers.get_children():
 		_answers.remove_child(old)
 		old.queue_free()
 	for i in answers.size():
 		var button := LillomonWidgets.button(str(answers[i]), answer.bind(i), 28, 72)
 		button.custom_minimum_size.x = 170
+		if stacked:
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.disabled = greyed.has(i)
+		button.modulate.a = 0.5 if button.disabled else 1.0
 		if i == refusal:
 			button.set_meta(LillomonKeys.LEAD, true)
 		_answers.add_child(button)
@@ -105,7 +113,7 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 
 ## Chooses the answer at `index`.
 func answer(index: int) -> void:
-	if not asking or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
+	if not asking or _greyed.has(index) or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
 		return
 	asking = false
 	_answers.visible = false

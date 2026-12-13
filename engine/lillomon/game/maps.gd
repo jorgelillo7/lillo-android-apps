@@ -39,7 +39,12 @@ const NIGHT := [20, 6]
 ##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
 ##               stamp (the stamp won from them), needs [ids to beat first],
 ##               walks (the far end of a straight beat they walk from `at` and back)}],
-##        finds (optional) [{id, at, item}]: a thing lying on the ground, taken once (FOUND + id),
+##        finds (optional) [{id, at, item; optional: gives {item: how many} when it is more than
+##               one of `item`, text (what is said on taking it)}]: a thing lying on the ground,
+##               taken once (FOUND + id),
+##        obstacles (optional) [{id, at, kind, elements, rank}]: something in the way that a learnt
+##               technique of one of `elements` opens for good (OPENED + id), from a creature that
+##               has reached the strength `rank` (0 the first),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max],
@@ -48,6 +53,8 @@ const NIGHT := [20, 6]
 ## A road that is not open yet has no exit: a guard stands at its end.
 ## The start of the flag a save keeps for each thing found.
 const FOUND := "found_"
+## The start of the flag a save keeps for each obstacle opened.
+const OPENED := "opened_"
 const MAPS := {
 	"granja": {
 		"rows": [
@@ -249,8 +256,8 @@ const MAPS := {
 	"canada": {
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"TT...,,,,,.RRRRRRR...,,,,,...T",
-			"T.o.,,,,,,,RRRRRRR.O,,,,,,,o.T",
+			"TT...,,,,,.RRRRRRR...,,,,,..UT",
+			"T.o.,,,,,,,RRRRRRR.O,,,,,,,UTT",
 			"TT...,,,,,.BWWDWWBU..,,,,,..TT",
 			"T..U.........Xa...s.....,,...T",
 			"T.o...aaaa...aaaa....aaa..o..T",
@@ -269,7 +276,9 @@ const MAPS := {
 			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "vecina", "says": "celadora"},
 			{"id": "entrenadora_2", "at": [20, 8], "actor": "exploradora", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
-		"finds": [{"id": "find_canada", "at": [27, 1], "item": "tortilla"}],
+		"finds": [{"id": "find_canada", "at": [25, 1], "item": "tortilla"},
+			{"id": "find_zarza", "at": [27, 1], "item": "palomitas", "gives": {"palomitas": 2, "cantimplora": 1}, "text": "found_zarza"}],
+		"obstacles": [{"id": "zarza_canada", "at": [26, 1], "kind": "zarza", "elements": ["fuego", "metal"], "rank": 0}],
 		"signs": [{"at": [8, 8], "text": "sign_canada"}, {"at": [18, 4], "text": "sign_hospital"}], "pictures": {"11,1": "hospital_7"},
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
 	},
@@ -546,6 +555,10 @@ static func landing(map: String, to: Vector2i) -> Vector2i:
 
 
 ## The things lying on the ground of `map`.
+static func obstacles(map: String) -> Array:
+	return MAPS[map].get("obstacles", [])
+
+
 static func finds(map: String) -> Array:
 	return MAPS[map].get("finds", [])
 

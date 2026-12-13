@@ -15,7 +15,7 @@ pixel on whole screen pixels: 2 at 540 and 720, 3 at 1080, 4 at 1440). To judge 
 with `--store` (1080 x 2424).
 
 Screens also include `difficulty`; on `--screen=leader`, `--strike=<element>,<flight>,<mark>[,foe]`
-freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead creature's signature, `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
+freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead creature's signature, `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, `--face=up|down|left|right` with `--at` turns the player and presses the action (`--at=canada,26,2 --face=up` is the bramble's menu; `--breath=<n>` leaves the party that much breath), and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
 value other than `--fresh` is written `--name=1`.
 
 Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,

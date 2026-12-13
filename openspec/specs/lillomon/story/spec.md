@@ -254,6 +254,49 @@ save keeps that.
 - *Verifies:* `test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good`,
   `test_things_to_find_lie_in_sight_on_open_ground_one_flag_each`
 
+### Requirement: A technique opens the way
+
+A map MAY hold an obstacle that a technique opens. In La Cañada a dry bramble shuts the corner
+in the north-east, with two bags of popcorn and a canteen behind it. The action button facing
+an obstacle SHALL list only what can open it: one row for each technique of fire or metal that a
+creature of the party still standing has learnt, chosen for its fights or not, with the creature,
+the technique's name at the strength the obstacle asks, what it costs and the breath the creature
+has; never the whole list of techniques. A row whose creature is short of that breath SHALL show
+greyed and do nothing. Choosing a row SHALL take that breath from the creature and open the
+obstacle for good, kept in the saved game. With no such technique in the party the button SHALL
+say one line naming the elements that would do, or that the party lacks the strength, and open
+nothing.
+
+Breath spent on the map stays spent. Each creature standing SHALL get one of breath back every
+four steps, never over its top, and all of it on a bench, at the vet's, from a canteen and at the
+end of a fight, as before.
+
+#### Scenario: only what can open it
+- **WHEN** the player faces the bramble with a Cangrillo that knows a metal hit, a Chispín, a Chivasco out of breath and a creature that is down **THEN** the menu has Cangrillo's row, Chivasco's greyed, and the way out, one under another
+- **WHEN** the way out is chosen **THEN** nothing is spent and the bramble stays
+- *Verifies:* `test_the_bramble_lists_only_what_can_open_it`
+
+#### Scenario: nobody can
+- **WHEN** nobody in the party has learnt a technique of fire or metal **THEN** one line says what would burn or cut it, no menu opens and the bramble stays
+- **WHEN** an obstacle asks a strength the party's fire creature has not reached **THEN** it is not listed
+- *Verifies:* `test_nobody_able_gets_a_hint_and_the_bramble_stays`
+
+#### Scenario: opened for good
+- **WHEN** a greyed row is pressed **THEN** nothing happens
+- **WHEN** Cangrillo's row is chosen **THEN** it pays the breath, the bramble is gone and both are in the saved game
+- **WHEN** the map is entered again **THEN** the bramble is not there, and what lay behind it can be taken: two bags of popcorn and a canteen
+- *Verifies:* `test_opening_the_bramble_costs_breath_and_is_kept`
+
+#### Scenario: breath comes back
+- **WHEN** the player walks four steps **THEN** each creature standing has one more of breath, never over its top, and one that is down has none
+- **WHEN** the party sits on a bench, is healed, drinks from a canteen or ends a fight **THEN** its breath is full
+- *Verifies:* `test_breath_spent_on_the_map_comes_back_walking_and_on_a_bench`
+
+#### Scenario: no starter is left out
+- **WHEN** a game is played with any starter **THEN** by La Cañada its party can open the bramble: Cangrillo and Lagarroca with a technique of their own from level 7, Chispín with the Chivasco that lives in that grass
+- **WHEN** the map is looked at **THEN** the bramble is the only way to what lies behind it
+- *Verifies:* `test_every_starter_can_open_the_bramble_with_what_the_road_gives`
+
 ### Requirement: The demo's end
 
 Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
