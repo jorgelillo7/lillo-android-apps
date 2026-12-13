@@ -16,7 +16,7 @@ const TREATS := {PIPAS: 1.0, PALOMITAS: 1.35}
 ## What a shop asks for each, in coins.
 const PRICES := {PIPAS: 12, PALOMITAS: 30, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
 ## The most health each food gives back.
-const HEALS := {BOCATA: 30, TORTILLA: 100}
+const HEALS := {BOCATA: 30, TORTILLA: 75}
 ## The share of full health a bocata gives a creature too small for all of HEALS.
 const BOCATA_SHARE := 0.5
 

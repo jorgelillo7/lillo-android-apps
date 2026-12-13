@@ -42,8 +42,8 @@ const CHALLENGERS := {
 	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["barrizal"]],
 	"rock": [["murallon"], ["cardonal"], ["campanaria"], ["siestal"], ["bidoncol"]],
 	"lightning": [["relampardal"], ["hornazo"], ["acequion"], ["verbenal"], ["sedalia"]],
-	"cheese": [["acequion", ["riada", "chorro", "guardia"], "trasnochador"], ["cardonal", ["cardazo", "embestida", "zancadilla"], "madrugador"],
-		["relampardal", ["tormenton", "rafaga", "brio"], "trasnochador"], ["sedalia", [], "madrugador"], ["barrizal", [], "trasnochador"]],
+	"cheese": [["murallon", [], "trasnochador"], ["acequion", [], "trasnochador"], ["relampardal", ["tormenton", "picotazo", "soplido"], "trasnochador"],
+		["hornazo", ["hornada", "parapeto", "amago"], "trasnochador"], ["barrizal", ["atolladero", "soplido", "brio"], "trasnochador"]],
 }
 ## The levels those teams come at: the highest a player's creature reaches, and his own.
 const CHALLENGER_LEVELS := [50, 60]
@@ -228,7 +228,7 @@ func _builds(species: String, level: int) -> Array:
 func _search(runs: int) -> void:
 	var level: int = CHALLENGER_LEVELS[0]
 	var team: Array = CHALLENGERS.cheese.duplicate(true)
-	var best: int = _challenge("cheese", team, level, CHALLENGER_BAG, runs, "search")[0]
+	var best := _worth(_challenge("cheese", team, level, CHALLENGER_BAG, runs, "search"))
 	var species: Array = LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonTechniques.signature(id) != "")
 	var temperaments: Array = LillomonElements.TEMPERAMENTS.keys()
 	for turn in 4:
@@ -251,15 +251,20 @@ func _search(runs: int) -> void:
 					next[tried] = team[slot]
 				else:
 					next[slot] = tried
-				var won: int = _challenge("cheese", next, level, CHALLENGER_BAG, runs, "search")[0]
-				if won > best:
-					best = won
+				var result := _challenge("cheese", next, level, CHALLENGER_BAG, runs, "search")
+				if _worth(result) > best:
+					best = _worth(result)
 					team = next
 					better = true
-					print("   %d of %d: %s" % [best, runs, team])
+					print("   %d of %d, %d of his fallen: %s" % [result[0], runs, result[1], team])
 		if not better:
 			break
-	print("== best found, %d of %d: %s" % [best, runs, team])
+	print("== best found: %s" % [team])
+
+
+## What a `_challenge` is worth to `_search`: fights won, then how many of his creatures fell.
+func _worth(result: Array) -> int:
+	return int(result[0]) * 10000 + int(result[1])
 
 
 ## The team that meets trainer `id` in a game begun with `starter`.

@@ -273,7 +273,7 @@ leader shows it again whenever she is spoken to. The message carries nothing abo
 A beaten trainer SHALL pay by the level of their strongest creature, and so does the rival each
 time he is beaten. Food gives back health up to a fixed amount, the same for a leader's creature
 as for the player's, and its card says how much: a bocata half the creature's health and never
-over 30, a wedge of tortilla up to 100. San Fernando's shop sells the wedge, which also
+over 30, a wedge of tortilla up to 75. San Fernando's shop sells the wedge, which also
 clears what ails a creature, for more than two bocatas. A shop sells at its price and
 refuses without enough coins. The vet heals at once for a fee, takes what the player has when it is
 less, and is where the player wakes after a lost fight.
