@@ -12,6 +12,7 @@ extends SceneTree
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
+##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
@@ -77,6 +78,11 @@ func _init() -> void:
 		return
 	if args.has("duel"):
 		_duels(args.filter(func(a: String) -> bool: return (POLICIES + ["builder"]).has(a)))
+		quit()
+		return
+	if args.has("marks"):
+		var fights: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_champion_marks(int(fights[0]) if not fights.is_empty() else 1000)
 		quit()
 		return
 	if args.has("champion") or args.has("search"):
@@ -178,7 +184,7 @@ func _challengers(team: Array, level: int) -> Array:
 
 ## How many of `runs` fights `bot` wins against the champion with `team` at `level` and `bag`,
 ## and how many of his creatures fall in all.
-func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String) -> Array:
+func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String, marks := "") -> Array:
 	var champion := _champion_npc()
 	policy = bot
 	var won := 0
@@ -187,12 +193,43 @@ func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int
 		rng.seed = hash([key, level, run])
 		var save := LillomonSave.new()
 		save.party = _challengers(team, level)
+		if marks != "":
+			for m: LillomonMonster in save.party:
+				_carry_mark(m, marks == "figures")
 		save.give(bag)
 		var foes := LillomonMaps.champion_team(champion)
 		if _fight(save, foes, false, false, false, true):
 			won += 1
 		fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
 	return [won, fallen]
+
+
+## Gives `m` the newest support technique it has learnt, when it has one: in the place of the
+## technique it uses on the figures, or of its weakest hit that is not its own.
+func _carry_mark(m: LillomonMonster, for_figures: bool) -> void:
+	var marks: Array = m.learnt().filter(LillomonTechniques.is_support)
+	if marks.is_empty():
+		return
+	var kit: Array = m.techniques()
+	var out: Array = kit.filter(func(t: String) -> bool: return LillomonTechniques.hits(t) != for_figures and not LillomonTechniques.is_signature(t))
+	if out.is_empty():
+		return
+	out.sort_custom(func(a: String, b: String) -> bool: return LillomonTechniques.power(a, m.rank()) < LillomonTechniques.power(b, m.rank()))
+	kit[kit.find(out[0])] = marks[-1]
+	m.choose(m.learnt().filter(func(t: String) -> bool: return kit.has(t)))
+
+
+## The cheese team with its support techniques against the champion: what the marks add to the
+## strongest play there is.
+func _champion_marks(runs: int) -> void:
+	print("== champion, the cheese team carrying its marks: fights won of 100 and how many of his six fall (%d fights each)" % runs)
+	for level: int in CHALLENGER_LEVELS:
+		for marks: String in ["figures", "hit"]:
+			var line := "   level %d mark for a %-8s" % [level, marks]
+			for bot: String in ["builder", "cheese"]:
+				var result := _challenge(bot, CHALLENGERS.cheese, level, CHALLENGER_BAG, runs, "cheese", marks)
+				line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+			print(line)
 
 
 ## Each bot with each of CHALLENGERS against the champion's team, which is built and set up as
