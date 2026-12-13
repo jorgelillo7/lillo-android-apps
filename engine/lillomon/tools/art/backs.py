@@ -35,6 +35,12 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "behind, left to right: standing at rest; winding up to attack, crouching back toward the viewer; attacking, "
   "lunging away toward the upper left; recoiling after being hit, flinching back toward the viewer.")
 
+## What the model gets wrong about one creature's back, said to it.
+NOTES = {
+  "siestal": (" Its back is smooth plain leaf-green feathers crossed by four straight horizontal darker green bands from "
+    "side to side, like the slats of a roll-up window blind. It is a bird: no shell, no plates, no hexagons, no "
+    "scales, nothing like a turtle or a tortoise."),
+}
 
 def cut(name):
     """Writes the creature's back picture and its strip of poses from its sheet."""
@@ -87,7 +93,7 @@ def main(names):
             picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
             big = SHEETS / f"_{name}_reference.png"
             picture.resize((picture.width * 8, picture.height * 8), Image.NEAREST).save(big)
-            drawn = subprocess.run([sys.executable, "scripts/gemini_image.py", str(sheet), PROMPT, "--model", "gemini-nano-banana-3",
+            drawn = subprocess.run([sys.executable, "scripts/gemini_image.py", str(sheet), PROMPT + NOTES.get(name, ""), "--model", "gemini-nano-banana-3",
                 "--transparent", "--aspect", "4:1", "--ref", str(big)])
             big.unlink()
             sheet.with_suffix(".prompt.txt").unlink(missing_ok=True)
