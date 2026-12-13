@@ -1,13 +1,15 @@
 extends GutTest
 ## The beta's story played through the real main scene.
 
-const SAVE := "user://settings.cfg"
+## Where the story's games are kept while the tests run, so the player's own are left alone.
+const SAVE := "user://test-story-settings.cfg"
 
 var game: Node
 
 
 func before_each() -> void:
-	LillomonSave.erase()
+	LilloSettings.redirect = SAVE
+	DirAccess.remove_absolute(SAVE)
 	game = load("res://main.tscn").instantiate()
 	add_child_autofree(game)
 	game.battle_view.pause = 0.01
@@ -15,7 +17,16 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	LillomonSave.erase()
+	DirAccess.remove_absolute(SAVE)
+	LilloSettings.redirect = ""
+
+
+func test_the_tests_keep_their_games_away_from_the_player_s() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game._keep()
+	assert_true(FileAccess.file_exists(SAVE), "the game is kept in the tests' own file")
+	assert_true(LillomonSave.load_from().started())
+	assert_eq(LilloSettings._target(LilloSettings.PATH), SAVE)
 
 
 ## Taps through whatever is on screen until `until` says stop.
