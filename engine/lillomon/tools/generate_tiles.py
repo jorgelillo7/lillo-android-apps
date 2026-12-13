@@ -643,33 +643,119 @@ def speckled(colour, tones, seed, share):
     return im
 
 
+FLOWERS = [(250, 250, 244, 255), (250, 214, 90, 255), (240, 150, 176, 255)]
+
+
 def fine_grass(seed):
+    """Short grass: a pale lawn with a sparse dither, darker tufts of three blades, and in one tile of eight tiny flowers."""
     im = speckled(GRASS[0], [GRASS[1], GRASS[1], GRASS[2]], 700 + seed, 5)
     r = random.Random(710 + seed)
-    for _ in range(K + seed % 2):
-        x, y = r.randrange(2, SIZE - 6), r.randrange(4, SIZE - 5)
-        for dx, dy, c in ((0, 2, 2), (0, 1, 2), (1, 0, 2), (2, 3, 2), (3, 2, 2), (4, 1, 2), (1, 1, 1), (3, 1, 1)):
-            im.putpixel((x + dx, y + dy), GRASS[c])
+    px = im.load()
+    for _ in range((1, 2, 3, 1)[seed]):
+        x, y = r.randrange(3, SIZE - 6), r.randrange(6, SIZE - 3)
+        for blade in range(r.randrange(2, 4)):
+            bx, lean, tall = x + blade * 2 + r.randrange(0, 2), r.choice((-1, 0, 0, 1)), r.randrange(2, 5)
+            for step in range(tall):
+                px[bx + (lean if step >= 2 else 0), y - step] = (112, 186, 128, 255) if step < tall - 1 else GRASS[1]
     if seed == 3:
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (2, 1), (1, 2)):
-            im.putpixel((SIZE * 5 // 8 + dx, SIZE // 4 + dy), GRASS[1])
+        for _ in range(3):
+            x, y = r.randrange(3, SIZE - 4), r.randrange(3, SIZE - 4)
+            petal = FLOWERS[r.randrange(3)]
+            for dx, dy in ((1, 0), (0, 1), (2, 1), (1, 2)):
+                px[x + dx, y + dy] = petal
+            px[x + 1, y + 1] = (240, 190, 70, 255)
+            px[x + 1, y + 3] = (104, 180, 124, 255)
+    if seed == 2:
+        x, y = r.randrange(4, SIZE - 8), r.randrange(4, SIZE - 8)
+        for dx, dy in ((0, 0), (1, 0), (2, 1), (0, 1), (3, 0), (1, 2)):
+            px[x + dx, y + dy] = GRASS[1]
     return im
 
 
+BLADES = [(52, 128, 96, 255), (72, 156, 108, 255), (100, 186, 122, 255), (140, 214, 140, 255), (190, 238, 164, 255)]
+
+
+def blade(px, x, y, tall, lean):
+    """One blade rooted at (x, y): three pixels wide at the root, one at the tip, lit on its left, curving as it rises."""
+    for step in range(tall):
+        part = step / tall
+        wide = 3 if part < 0.35 else 2 if part < 0.75 else 1
+        at = x + round(lean * part * part * tall)
+        row = (y - step) % SIZE
+        for k in range(wide):
+            if part < 0.15:
+                tone = 0
+            elif k == 0:
+                tone = 4 if part > 0.8 else 3
+            elif k == wide - 1:
+                tone = 1
+            else:
+                tone = 2
+            px[(at + k) % SIZE, row] = BLADES[tone]
+        if wide > 1:
+            px[(at + wide) % SIZE, row] = BLADES[0]
+
+
+def tuft(px, x, y, r):
+    """A fan of blades rooted at (x, y): the outer ones lean away and are shorter, the middle one stands. It wraps round the tile."""
+    tall = r.randrange(9, 13)
+    fan = [(-4, tall - 4, -0.45), (4, tall - 3, 0.45), (-2, tall - 1, -0.22), (2, tall - 2, 0.25), (0, tall, r.choice((-0.08, 0.0, 0.1)))]
+    if r.random() < 0.4:
+        fan.pop(r.randrange(2))
+    for dx, height, lean in fan:
+        blade(px, x + dx, y, height + r.randrange(-1, 2), lean)
+
+
 def fine_tall(seed):
-    """Tall grass: tufts of three blades in staggered rows, dark at the root and pale at the tip."""
-    im = Image.new("RGBA", (SIZE, SIZE), TALL_GRASS[0])
-    d = ImageDraw.Draw(im)
-    for row, y in enumerate(range(1, SIZE, 8)):
-        for x in range((row % 2) * 5 + (seed % 2) * 2, SIZE - 6, 10):
-            d.line((x, y + 5, x + 6, y + 5), fill=TALL_GRASS[2])
-            d.line((x + 1, y + 2, x + 1, y + 4), fill=TALL_GRASS[2])
-            d.line((x + 3, y, x + 3, y + 4), fill=TALL_GRASS[2])
-            d.line((x + 5, y + 2, x + 5, y + 4), fill=TALL_GRASS[2])
-            d.line((x + 2, y + 2, x + 2, y + 4), fill=TALL_GRASS[1])
-            d.line((x + 4, y + 1, x + 4, y + 4), fill=TALL_GRASS[1])
-            d.point((x + 3, y), fill=TALL_GRASS[1])
-            d.point((x, y + 3), fill=TALL_GRASS[1])
+    """Tall grass: three rows of fanned tufts on a dark bed, the near rows over the far ones, no two tiles alike."""
+    im = Image.new("RGBA", (SIZE, SIZE), BLADES[1])
+    px = im.load()
+    r = random.Random(730 + seed)
+    for _ in range(50):
+        px[r.randrange(SIZE), r.randrange(SIZE)] = BLADES[0]
+    for row, y in enumerate((9, 20, 31)):
+        shift = (0, 5, 2)[row] + seed * 3
+        for i in range(3):
+            tuft(px, (shift + i * 11 + r.randrange(-1, 2)) % SIZE, y + r.randrange(-1, 2), r)
+    return im
+
+
+def teeth(widths, peaks, slope):
+    """A saw of blade tips across a tile: how far in the edge sits at each pixel."""
+    profile = []
+    for wide, peak in zip(widths, peaks):
+        profile += [peak + round(abs(i - (wide - 1) / 2) * slope) for i in range(wide)]
+    return profile
+
+
+def fine_tall_edge(kind):
+    """Tall grass where it ends: blade tips against the lawn above it, leaning blades at its sides, a dark foot along its near side."""
+    im = fine_tall(0)
+    px = im.load()
+    last = SIZE - 1
+    tips = teeth((4, 3, 5, 4, 3, 5, 4, 4), (2, 4, 0, 3, 5, 1, 4, 2), 1.6)
+    sides = teeth((6, 5, 6, 4, 6, 5), (0, 1, 0, 2, 0, 1), 0.7)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if kind in ("rows", "outer"):
+                if y < tips[x]:
+                    px[x, y] = CLEAR
+                    continue
+                if y == tips[x]:
+                    px[x, y] = BLADES[4]
+                elif y == tips[x] + 1:
+                    px[x, y] = BLADES[3]
+                if y >= last - 1:
+                    px[x, y] = BLADES[0]
+            if kind in ("columns", "outer"):
+                side = min(x, last - x)
+                if side < sides[y]:
+                    px[x, y] = CLEAR
+                elif side == sides[y] and px[x, y][3]:
+                    px[x, y] = BLADES[0] if x > SIZE // 2 else BLADES[3]
+    if kind == "outer":
+        for x, y in ((0, 6), (1, 6), (0, 7), (last, 6), (last - 1, 6), (last, 7), (0, last), (last, last)):
+            px[x, y] = CLEAR
     return im
 
 
@@ -777,15 +863,43 @@ def fine_plaza(seed):
     return im
 
 
+def leaves(im, mask, r, count):
+    """Leaf clumps over the shape `mask` allows: each a small round of leaves, lit at its top left, shaded under it,
+    paler toward the top left of the whole shape and darker toward its bottom right."""
+    px = im.load()
+    spots = [(x, y) for y in range(im.height) for x in range(im.width) if mask(x, y)]
+    if not spots:
+        return
+    x0, y0 = min(x for x, _ in spots), min(y for _, y in spots)
+    wide, tall = max(x for x, _ in spots) - x0 + 1, max(y for _, y in spots) - y0 + 1
+    for _ in range(count):
+        cx, cy = r.choice(spots)
+        depth = ((cx - x0) / wide + (cy - y0) / tall) / 2
+        base = 4 if depth < 0.3 else 0 if depth < 0.62 else 2
+        size = r.choice((2, 3, 3))
+        for dy in range(-size, size + 1):
+            for dx in range(-size, size + 1):
+                x, y = cx + dx, cy + dy
+                if dx * dx + dy * dy > size * size + 1 or not (0 <= x < im.width and 0 <= y < im.height) or not mask(x, y):
+                    continue
+                if dx + dy <= -size:
+                    px[x, y] = LEAF5[1] if base != 2 else LEAF5[4]
+                elif dx + dy >= size:
+                    px[x, y] = LEAF5[2] if base != 2 else LEAF5[3]
+                else:
+                    px[x, y] = LEAF5[base]
+
+
 def fine_seto(seed):
-    S = 32
-    im = Image.new("RGBA", (S, S), LEAF5[0])
-    d = ImageDraw.Draw(im)
+    """The top of a clipped hedge, seen from above: leaf clumps, no two tiles alike."""
+    im = Image.new("RGBA", (SIZE, SIZE), LEAF5[0])
     r = random.Random(300 + seed)
-    for _ in range(9):
-        x, y = r.randrange(1, 28), r.randrange(1, 28)
-        d.arc((x, y, x + 5, y + 5), 180, 300, fill=LEAF5[1])
-        d.arc((x, y, x + 5, y + 5), 0, 120, fill=LEAF5[2])
+    px = im.load()
+    for _ in range(26):
+        cx, cy = r.randrange(SIZE), r.randrange(SIZE)
+        tone = r.choice((4, 4, 1))
+        for dx, dy, c in ((0, 0, tone), (1, 0, tone), (0, 1, tone), (1, 1, tone), (2, 1, tone), (1, 2, tone), (0, -1, 1), (-1, 0, 1), (2, 2, 2), (3, 1, 2), (1, 3, 2)):
+            px[(cx + dx) % SIZE, (cy + dy) % SIZE] = LEAF5[c]
     return im
 
 
@@ -830,13 +944,50 @@ def fine_tree():
     return under
 
 
-def fine_bush():
+def fine_bush(seed=0):
+    """A bush: a dark mass under many small rounds of leaves, each lit at its top left, on a soft shadow."""
+    r = random.Random(40 + seed)
     im = Image.new("RGBA", (32, 32), CLEAR)
-    for cx, cy, r in ((10, 19, 8), (22, 19, 8), (16, 13, 9)):
-        fine_blob(im, cx, cy, r)
+    d = ImageDraw.Draw(im)
+    masses = [((9, 20, 7), (22, 20, 7), (16, 14, 8)), ((11, 21, 8), (22, 18, 8), (15, 13, 6)), ((8, 20, 6), (17, 19, 9), (25, 17, 5))][seed % 3]
+    for cx, cy, size in masses:
+        d.ellipse((cx - size, cy - size, cx + size, cy + size), fill=LEAF5[2])
+    inside = im.copy().load()
+    clumps = []
+    for cx, cy, size in masses:
+        for _ in range(5):
+            x, y = cx + r.randrange(-size + 3, size - 2), cy + r.randrange(-size + 3, size - 3)
+            if inside[x, y][3]:
+                clumps.append((y, x, r.choice((3, 4, 4))))
+    for y, x, size in sorted(clumps):
+        d.ellipse((x - size, y - size + 1, x + size, y + size + 1), fill=LEAF5[3])
+        fine_blob(im, x, y, size)
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            if px[x, y][3] and not inside[x, y][3]:
+                px[x, y] = CLEAR
+    if seed % 3 == 1:
+        for _ in range(4):
+            x, y = r.randrange(8, 24), r.randrange(10, 22)
+            if inside[x, y][3]:
+                px[x, y] = (240, 120, 130, 255)
+                px[x, y - 1] = (250, 190, 190, 255)
     im = outlined(im, LEAF5[3])
-    ImageDraw.Draw(im).line((6, 29, 26, 29), fill=SHADOW)
-    return im
+    under = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(under)
+    d.ellipse((4, 24, 28, 31), fill=(SHADOW[0], SHADOW[1], SHADOW[2], 60))
+    d.ellipse((7, 25, 25, 30), fill=SHADOW)
+    under.alpha_composite(im)
+    return under
+
+
+def fine_bushes():
+    """Three bushes side by side, for a row of them not to look stamped."""
+    strip = Image.new("RGBA", (3 * 32, 32), CLEAR)
+    for seed in range(3):
+        strip.alpha_composite(fine_bush(seed), (seed * 32, 0))
+    return strip
 
 
 def fine_flower_patch(seed):
@@ -961,29 +1112,40 @@ def rims(name):
 
 
 def fine_seto_edge(kind):
-    """A hedge's edge pieces: lit along its top, a darker face along its foot, an outline all round."""
+    """A hedge's edge pieces: a leafy, scalloped top lit from above, a darker face along its foot, an outline all round."""
     im = tiles("seto")[0]
     px = im.load()
     last = SIZE - 1
+    scallop = [2, 1, 0, 0, 0, 1, 2, 3][::-1] + [3, 2, 1, 0, 0, 1, 2, 3]
+    side = [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1]
     for y in range(SIZE):
         for x in range(SIZE):
             if kind in ("rows", "outer"):
-                if y in (0, last):
+                top = scallop[x % 16]
+                if y < top:
+                    px[x, y] = CLEAR
+                    continue
+                if y == top:
                     px[x, y] = LEAF5[3]
-                elif y <= 3 * K - 2:
-                    px[x, y] = LEAF5[1]
-                elif y >= last - 5 * K + 1:
-                    px[x, y] = LEAF5[2]
-            if kind in ("columns", "outer") and x in (0, last):
-                px[x, y] = LEAF5[3]
+                elif y <= top + 3:
+                    px[x, y] = LEAF5[1] if y < top + 3 or x % 3 else LEAF5[4]
+                elif y == last:
+                    px[x, y] = LEAF5[3]
+                elif y >= last - 9:
+                    px[x, y] = LEAF5[2] if (x + y) % 7 else LEAF5[3]
+                    if y == last - 9 and x % 4 == 1:
+                        px[x, y] = LEAF5[0]
+            if kind in ("columns", "outer"):
+                edge = min(x, last - x)
+                if edge < side[y % 16]:
+                    px[x, y] = CLEAR
+                elif edge == side[y % 16] and px[x, y][3]:
+                    px[x, y] = LEAF5[3]
     if kind == "outer":
-        r = 2 * K
-        for y in range(r):
-            for x in range(r):
-                far = math.hypot(r - x - 0.5, r - y - 0.5)
-                if far > r - 1:
-                    for at in ((x, y), (last - x, y), (x, last - y), (last - x, last - y)):
-                        px[at] = CLEAR if far > r else LEAF5[3]
+        for x, y in ((0, 3), (1, 3), (0, 4), (last, 3), (last - 1, 3), (last, 4), (0, last), (last, last)):
+            px[x, y] = CLEAR
+        for x, y in ((1, 4), (last - 1, 4), (1, last - 1), (last - 1, last - 1)):
+            px[x, y] = LEAF5[3]
     return im
 
 
@@ -1254,7 +1416,7 @@ def fine_wall_edge(name, face):
     return edge
 
 
-FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face),
+FINE_EDGES = {"tall": fine_tall_edge, "seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face),
     "talud": fine_talud_edge, "tarima": fine_shaded("tarima"), "chapa": fine_shaded("chapa"), "frente": lambda kind: fine_frente(0)}
 
 
@@ -2396,6 +2558,7 @@ def main():
         **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **icons,
     }
+    fine_bushes().save(out / "objects" / "bushes.png")
     for name, im in objects.items():
         if name in DRAWN_OVER:
             continue
