@@ -665,6 +665,9 @@ func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	game.screens.close()
 	game._enter_world()
 	await _play(func() -> bool: return not game.screens.visible)
+	assert_true(game.pad.run and game.world.running, "a game nobody has set runs")
+	game.pad.run = false
+	game.pad.run_switched.emit(false)
 	var walking: float = game.world.step_seconds()
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_B
@@ -676,6 +679,7 @@ func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	b.pressed = false
 	game._input(b)
 	assert_false(game.world.running, "let go, the player walks")
+	assert_false(LilloSettings.read("run", true), "the switch turned off is kept")
 	game.pad.run = true
 	game.pad.run_switched.emit(true)
 	assert_true(game.world.running, "the switch on the screen needs no holding")

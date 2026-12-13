@@ -145,7 +145,7 @@ func _ready() -> void:
 	ui.add_child(transition)
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
-	pad.run = LilloSettings.read("run", false)
+	pad.run = LilloSettings.read("run", true)
 	world.running = pad.run
 	pad.run_switched.connect(func(on: bool) -> void:
 		LilloSettings.write("run", on)
