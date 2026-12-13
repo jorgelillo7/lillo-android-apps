@@ -264,10 +264,14 @@ func _debug_start(args: PackedStringArray) -> bool:
 			var asked := LilloArgs.value("--who", "entrenador_1", args)
 			for map: String in LillomonMaps.MAPS:
 				var who := LillomonMaps.npc(map, asked)
-				if who.has("team"):
+				if who.has("team") or who.has("champion"):
 					if map != world.map:
 						world.show_map(map, Vector2i(who.at[0], who.at[1]) + Vector2i.DOWN, "up")
-					_challenge(who)
+					if who.has("champion"):
+						_insisted = CHAMPION_INSISTS
+						_champion(who)
+					else:
+						_challenge(who)
 					_ask_for_the_picture()
 		elif screen == "dialog":
 			_talk("rival", "rival", "rival_arrives")
