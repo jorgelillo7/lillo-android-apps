@@ -144,7 +144,7 @@ WHO = {
     "chico": "the game's hero as a boy of about twelve, bright and eager",
     "rival": "the hero's rival, a cocky child of about twelve",
     "madre": "the hero's mother, warm, in her forties",
-    "luisin": "Luisín, the champion of the local league, a big broad-shouldered stocky young man of about thirty, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a red hoodie with a small gold league emblem on the chest and a gold champion's scarf",
+    "luisin": "Luisín, the champion of the local league, a big broad-shouldered stocky man of about thirty, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a crisp white button-up shirt with an open collar, a small gold league pin on the chest and a gold champion's scarf",
     "charo": "Aunt Charo, a cheerful stout woman farmer in her sixties: clearly a woman, with a round rosy face, a grey braid over one shoulder, a full bust and wide hips, as broad as the mannequin",
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
