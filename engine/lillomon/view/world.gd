@@ -12,6 +12,11 @@ const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
 const ZOOM := 4.0
+## Somebody walking a beat takes this many times the player's step, stands this long at each end
+## of it, and waits this long when the way is taken.
+const BEAT_PACE := 2.0
+const BEAT_REST := 1.4
+const BEAT_BLOCKED := 0.5
 ## The mark over somebody who would fight if asked: two crossed blades on a speech bubble.
 const FIGHT_MARK := [
 	".#########.",
@@ -57,7 +62,10 @@ var locked := false
 var moving := false
 ## id -> {sprite, at}: the map's people and any added by the story.
 var people := {}
+## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
+var beats := {}
 var _walk := 0.0
+var _stepping_to := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -71,6 +79,7 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	for child in get_children():
 		child.queue_free()
 	people.clear()
+	beats.clear()
 	var water := LillomonWater.new()
 	water.ground = ground
 	water.quarters = _open_water()
@@ -93,7 +102,14 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	add_child(clouds)
 	_light()
 	for n in LillomonMaps.MAPS[map].npcs:
-		add_person(n.id, n.actor, Vector2i(n.at[0], n.at[1]), n.facing)
+		var stands := Vector2i(n.at[0], n.at[1])
+		if not n.has("walks"):
+			add_person(n.id, n.actor, stands, n.facing)
+			continue
+		# A game saved on the first tile of a beat finds its walker at the other end.
+		var far := Vector2i(n.walks[0], n.walks[1])
+		add_person(n.id, n.actor, far if stands == at else stands, n.facing)
+		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
 	player = _sprite(hero)
 	standing.add_child(player)
 	player_at = at
@@ -235,6 +251,7 @@ func remove_person(id: String) -> void:
 	if people.has(id):
 		people[id].sprite.queue_free()
 		people.erase(id)
+		beats.erase(id)
 
 
 ## Hangs over person `id` the mark of a fight on offer, or takes it away.
@@ -270,11 +287,63 @@ func _fight_mark() -> Texture2D:
 	return pictures["fight_mark"]
 
 
+## Who stands on `at`, or is stepping off it.
 func person_at(at: Vector2i) -> String:
 	for id in people:
-		if people[id].at == at:
+		if people[id].at == at or people[id].get("leaving", at + Vector2i.ONE) == at:
 			return id
 	return ""
+
+
+## The tile somebody on a beat would step to now, toward the end they are heading for; their own
+## when they are there, or when the player or anybody else has the way.
+func beat_step(id: String) -> Vector2i:
+	var from: Vector2i = people[id].at
+	var goal: Vector2i = beats[id].ends[beats[id].goal]
+	var to := from + (goal - from).sign()
+	if to == from or not LillomonMaps.walkable(map, to) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
+		return from
+	return to
+
+
+func _walk_beats(delta: float) -> void:
+	for id: String in beats:
+		var beat: Dictionary = beats[id]
+		if beat.stepping:
+			continue
+		beat.wait -= delta
+		if beat.wait > 0.0:
+			continue
+		if people[id].at == beat.ends[beat.goal]:
+			beat.goal = 1 - beat.goal
+			beat.wait = BEAT_REST
+			continue
+		var to := beat_step(id)
+		if to == people[id].at:
+			beat.wait = BEAT_BLOCKED
+		else:
+			_step_on_beat(id, to)
+
+
+## Takes `to` at once, so nobody else steps onto it, and slides the person there.
+func _step_on_beat(id: String, to: Vector2i) -> void:
+	var p: Dictionary = people[id]
+	var beat: Dictionary = beats[id]
+	var look := "down"
+	for name in DIRECTIONS:
+		if DIRECTIONS[name] == to - p.at:
+			look = name
+	beat.stepping = true
+	p.leaving = p.at
+	p.at = to
+	_place(p.sprite, p.leaving, look, 1)
+	# The sprite's own tween: it dies with the sprite when the map changes mid-step.
+	var tween: Tween = p.sprite.create_tween()
+	tween.tween_property(p.sprite, "position", _spot(to), STEP_SECONDS * BEAT_PACE)
+	tween.finished.connect(func() -> void:
+		beat.stepping = false
+		p.erase("leaving")
+		_place(p.sprite, to, look, 0))
 
 
 ## Walks person `id` along `path` (tiles), one after another; await it.
@@ -383,6 +452,8 @@ func _process(delta: float) -> void:
 		player.region_rect = Rect2(frame * FRAME.x, ROWS[facing] * FRAME.y, FRAME.x, FRAME.y)
 	elif not locked and held != Vector2i.ZERO:
 		_try_step(held)
+	if not locked and is_visible_in_tree():
+		_walk_beats(delta)
 	_follow()
 
 
@@ -399,6 +470,7 @@ func _try_step(direction: Vector2i) -> void:
 		return
 	_bumped = Vector2i(-99, -99)
 	moving = true
+	_stepping_to = target
 	_blades.visible = false
 	var tween := create_tween()
 	tween.tween_property(player, "position", _spot(target), STEP_SECONDS)

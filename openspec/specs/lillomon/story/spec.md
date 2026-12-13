@@ -74,13 +74,23 @@ mark for each creature they bring; nobody stands behind a wild one.
 Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) SHALL have at least
 four people who only talk, and whoever only talks SHALL say something else when spoken to again,
 coming round to the first after the last. A beaten trainer SHALL have more than one thing to say
-too. Every line is written in Spanish and in English.
+too. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
+a straight line between two tiles and back, in plain sight, off the ways in and out, standing a
+while at each end. They SHALL not step onto the player or onto a tile the player is stepping to,
+the player SHALL not step onto theirs, and they SHALL stand still while anybody is speaking.
 
 #### Scenario: talking twice
 - **WHEN** somebody who only talks is spoken to a second time **THEN** they say something else
 - **WHEN** a beaten trainer is spoken to a second time **THEN** they say something else
 - *Verifies:* `test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_to_say`,
   `test_people_say_something_new_each_time_and_come_round_again`
+
+#### Scenario: somebody walking
+- **WHEN** the player stands on the next tile of a walker's beat **THEN** the walker waits
+- **WHEN** a walker sets off **THEN** the tile ahead and the one they leave are both taken until they arrive
+- **WHEN** a game saved on the first tile of a beat is opened **THEN** the walker is at the other end
+- *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
+  `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
 
 ### Requirement: The demo's end
 

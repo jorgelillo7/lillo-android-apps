@@ -53,6 +53,71 @@ func test_every_person_has_a_walking_sheet() -> void:
 		assert_eq(sheet.get_size(), Vector2(64, 128), id)
 
 
+func test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round() -> void:
+	var walkers := 0
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not n.has("walks"):
+				continue
+			walkers += 1
+			assert_false(n.has("team") or n.has("shop") or n.get("vet", false), "%s only talks" % n.id)
+			var from := Vector2i(n.at[0], n.at[1])
+			var to := Vector2i(n.walks[0], n.walks[1])
+			assert_true(from != to and (from.x == to.x or from.y == to.y), "%s walks a straight line" % n.id)
+			var along := (to - from).sign()
+			var across := Vector2i(along.y, along.x)
+			var at := from
+			while at != to + along:
+				assert_true(LillomonMaps.walkable(map, at), "%s: %s can walk %s" % [map, n.id, at])
+				assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s: %s walks under a tree's top" % [map, n.id])
+				assert_true(LillomonMaps.walkable(map, at + across) or LillomonMaps.walkable(map, at - across), "%s: there is a way round %s at %s" % [map, n.id, at])
+				for e: Dictionary in LillomonMaps.MAPS[map].exits:
+					assert_ne(Vector2i(e.at[0], e.at[1]), at, "%s: %s does not walk a way out" % [map, n.id])
+				for other: String in LillomonMaps.MAPS:
+					for e: Dictionary in LillomonMaps.MAPS[other].exits:
+						assert_false(e.to == map and Vector2i(e.land[0], e.land[1]) == at, "%s: nobody arrives onto %s" % [map, n.id])
+				at += along
+	assert_gt(walkers, 0, "somebody walks")
+
+
+func test_somebody_on_a_beat_walks_it_gives_way_and_turns_round() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("puerto", Vector2i(2, 8))
+	world.set_process(false)
+	var beat: Dictionary = world.beats.repartidor
+	var start: Vector2i = beat.ends[0]
+	var far: Vector2i = beat.ends[1]
+	var next: Vector2i = start + (far - start).sign()
+	assert_eq(world.people.repartidor.at, start)
+	assert_eq(world.beat_step("repartidor"), next, "toward the far end")
+	world.player_at = next
+	assert_eq(world.beat_step("repartidor"), start, "not onto the player")
+	world.player_at = Vector2i(2, 8)
+	world.moving = true
+	world._stepping_to = next
+	assert_eq(world.beat_step("repartidor"), start, "nor onto the tile the player is stepping to")
+	world.moving = false
+	world.locked = true
+	world._process(LillomonWorld.BEAT_REST + 0.1)
+	assert_eq(world.people.repartidor.at, start, "nobody walks while somebody is speaking")
+	world.locked = false
+	world._walk_beats(LillomonWorld.BEAT_REST + 0.1)
+	assert_eq(world.people.repartidor.at, next, "the tile ahead is theirs as they set off")
+	assert_eq(world.person_at(next), "repartidor")
+	assert_eq(world.person_at(start), "repartidor", "and the one they leave is still taken")
+	await wait_seconds(LillomonWorld.STEP_SECONDS * LillomonWorld.BEAT_PACE + 0.2)
+	assert_eq(world.person_at(start), "", "until they are off it")
+	world.people.repartidor.at = far
+	world._walk_beats(LillomonWorld.BEAT_REST + 0.1)
+	assert_eq(world.people.repartidor.at, far, "they stand a while at the end")
+	assert_eq(world.beat_step("repartidor"), far - (far - start).sign(), "and come back")
+	assert_true(LillomonMaps.walkable("puerto", start), "the first tile of a beat is nobody's for good")
+	world.show_map("puerto", start)
+	assert_eq(world.people.repartidor.at, far, "a game saved on it finds them at the other end")
+	assert_eq(world.person_at(start), "")
+
+
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:

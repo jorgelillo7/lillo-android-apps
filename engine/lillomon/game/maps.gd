@@ -22,7 +22,8 @@ const NIGHT := [20, 6]
 ## id -> {rows, exits [{at, to, land}], signs [{at, text}],
 ##        npcs [{id, at, actor, facing; optional: name and says (text keys, the id when absent),
 ##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
-##               stamp (the stamp won from them), needs [ids to beat first]}],
+##               stamp (the stamp won from them), needs [ids to beat first],
+##               walks (the far end of a straight beat they walk from `at` and back)}],
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max]}
@@ -108,7 +109,7 @@ const MAPS := {
 		"npcs": [
 			{"id": "vecina_puerto", "at": [8, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [3, 12], "actor": "abuelo", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
-			{"id": "repartidor", "at": [16, 4], "actor": "vecino", "facing": "up"},
+			{"id": "repartidor", "at": [13, 4], "actor": "vecino", "facing": "up", "walks": [20, 4]},
 			{"id": "nina_fuente", "at": [8, 11], "actor": "nina", "facing": "left", "name": "nina"},
 			{"id": "corredor_puerto", "at": [17, 10], "actor": "vecino", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
 		],
@@ -211,7 +212,7 @@ const MAPS := {
 		"npcs": [
 			{"id": "vecina_estacion", "at": [5, 9], "actor": "madre", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
 			{"id": "taquillera", "at": [8, 8], "actor": "madre", "facing": "down"},
-			{"id": "mochilero", "at": [17, 9], "actor": "vecino", "facing": "down"},
+			{"id": "mochilero", "at": [16, 9], "actor": "vecino", "facing": "down", "walks": [18, 9]},
 			{"id": "jubilado_estacion", "at": [3, 11], "actor": "abuelo", "facing": "right", "name": "jubilado"},
 			{"id": "viajero", "at": [14, 9], "actor": "vecino", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
@@ -276,7 +277,7 @@ const MAPS := {
 			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [15, 5], "actor": "madre", "facing": "down"},
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
-			{"id": "corredor_chopos", "at": [28, 9], "actor": "vecino", "facing": "down", "name": "corredor", "says": "corredor_chopos"},
+			{"id": "corredor_chopos", "at": [25, 10], "actor": "vecino", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
 			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
 			{"id": "pescadora", "at": [30, 13], "actor": "madre", "facing": "right"},
 			{"id": "nina_rio", "at": [30, 16], "actor": "nina", "facing": "right", "name": "nina"},
@@ -310,9 +311,10 @@ static func walkable(map: String, at: Vector2i) -> bool:
 	return npc_at(map, at).is_empty()
 
 
+## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile.
 static func npc_at(map: String, at: Vector2i) -> Dictionary:
 	for n in MAPS[map].npcs:
-		if Vector2i(n.at[0], n.at[1]) == at:
+		if not n.has("walks") and Vector2i(n.at[0], n.at[1]) == at:
 			return n
 	return {}
 
