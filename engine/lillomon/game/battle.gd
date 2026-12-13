@@ -179,6 +179,8 @@ func finish() -> void:
 ## `cap`; -1 when it can pay for none.
 static func best_rank(who: LillomonMonster, technique: String, cap := 2) -> int:
 	var top := mini(cap, who.rank()) if LillomonTechniques.hits(technique) else 0
+	if who.state == "asustado" and who.rank() > 0:
+		top = mini(top, who.rank() - 1)
 	for r in range(top, -1, -1):
 		if who.aliento >= cost(who, technique, r):
 			return r
@@ -215,11 +217,18 @@ static func damage(attacker: LillomonMonster, target: LillomonMonster, technique
 	var raw := power * attacker.fighting("attack") / defence * (DAMAGE_BASE + attacker.level * DAMAGE_PER_LEVEL)
 	if attacker.elements().has(kind):
 		raw *= LillomonElements.SAME
-	raw *= LillomonElements.against(kind, target.elements())
+	raw *= felt(attacker, kind, target)
 	raw *= temper(attacker, target)
 	if target.state != "":
 		raw *= family.get("pounce", 1.0)
 	return maxi(1, int(raw * roll))
+
+
+## What an attack of `kind` from `attacker` does to `target` by element: a dazzled attacker's is
+## never strong.
+static func felt(attacker: LillomonMonster, kind: String, target: LillomonMonster) -> float:
+	var effect := LillomonElements.against(kind, target.elements())
+	return minf(effect, 1.0) if attacker.state == "deslumbrado" else effect
 
 
 ## What the attacker's temperament does against the target's; the edge counts double with the don for it.
@@ -265,6 +274,15 @@ func foe_choice() -> String:
 	return can[rng.randi() % can.size()]
 
 
+## True when `technique` is a support technique `who` can pay for that would leave `target`,
+## which has no state, in one.
+static func marks(who: LillomonMonster, technique: String, target: LillomonMonster) -> bool:
+	if not LillomonTechniques.is_support(technique) or not LillomonTechniques.FAMILIES[technique].has("state"):
+		return false
+	var state: String = LillomonTechniques.FAMILIES[technique].state
+	return target.state == "" and can_use(who, technique) and not (state == "asustado" and target.rank() == 0)
+
+
 ## A technique that works on the figures and pays now: raising one of the foe's own that is not
 ## raised yet, or lowering one of the player's that is not lowered yet. None ("") when the foe can
 ## finish the player's creature this turn, or is too hurt to spend the turn.
@@ -277,6 +295,8 @@ func _foe_tactic() -> String:
 	var worth: Array = []
 	for t: String in foe.techniques():
 		var family: Dictionary = LillomonTechniques.FAMILIES[t]
+		if marks(foe, t, mine):
+			worth.append(t)
 		if LillomonTechniques.hits(t) or not family.has("stat") or not can_use(foe, t):
 			continue
 		var on_self: bool = family.get("on", "foe") == "self"
@@ -441,6 +461,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		var share := 1.0 if actor.don() == "siesta" and not actor.rested else LillomonTechniques.REST_SHARE
 		actor.rested = true
 		actor.primed = true
+		if actor.state == "sofocado":
+			share *= LillomonTechniques.WINDED_REST
 		actor.aliento = mini(actor.max_aliento(), actor.aliento + int(ceil(actor.max_aliento() * share)))
 		events.append({"type": "rest", "who": who})
 		return
@@ -463,13 +485,18 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.primed = true
 		if _resting[other] and not family.get("pierce", false):
 			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
-		if rng.randf() < crit_chance(actor, target):
+		var marked := target.state == "fichado"
+		if marked or (actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target)):
 			dealt = int(dealt * CRIT)
 			event.crit = true
+		if marked:
+			target.state = ""
+			target.state_turns = 0
+			events.append({"type": "recovered", "who": other, "state": "fichado"})
 		dealt = mini(dealt, target.hp)
 		target.hp -= dealt
 		event.damage = dealt
-		event.effect = LillomonElements.against(LillomonTechniques.element(technique), target.elements())
+		event.effect = felt(actor, LillomonTechniques.element(technique), target)
 		event.left = target.hp
 		event.fainted = target.fainted()
 		var before := actor.hp
@@ -523,7 +550,8 @@ func _end_of_turn(events: Array) -> void:
 	for side in [["mine", mine], ["foe", foe]]:
 		var m: LillomonMonster = side[1]
 		if not m.fainted():
-			m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH + (1 if m.don() == "fuelle" else 0))
+			if m.state != "sofocado":
+				m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH + (1 if m.don() == "fuelle" else 0))
 			m.stun_rest = maxi(0, m.stun_rest - 1)
 		if m.fainted() or m.state == "" or caught != null:
 			continue

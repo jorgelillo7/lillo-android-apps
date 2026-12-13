@@ -466,6 +466,9 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 				return LillomonBattle.at(t, r)
 	if policy == "rester" and not mine.primed:
 		return LillomonTechniques.REST
+	var mark := _sure_mark(mine, foe, coming)
+	if mark != "":
+		return mark
 	if LillomonBattle._danger(foe, mine) > 0 and mine.stages.is_empty():
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
@@ -496,6 +499,17 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 	return LillomonBattle.at(hit, pick)
 
 
+## The support technique that would leave the foe in a state now, when its hit would not fell
+## `mine` first: "" for none.
+func _sure_mark(mine: LillomonMonster, foe: LillomonMonster, coming: int) -> String:
+	if coming >= mine.hp:
+		return ""
+	for t: String in mine.techniques():
+		if LillomonBattle.marks(mine, t, foe):
+			return t
+	return ""
+
+
 ## The strongest play the rules allow, for the champion: the creature that answers his, whatever
 ## it costs to bring it out; food before a hit that would fell it; his figures lowered and its own
 ## raised while it is safe; a rest for the boost when his hit is light or its breath is short; and
@@ -519,6 +533,9 @@ func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:
 			if int(save.bag.get(item, 0)) > 0 and coming < mine.hp + LillomonItems.heals(item, mine):
 				return LillomonBattle.ITEM + item
+	var mark := _sure_mark(mine, foe, coming)
+	if mark != "":
+		return mark
 	if coming * 3 < mine.hp:
 		for t: String in mine.techniques():
 			var family: Dictionary = LillomonTechniques.FAMILIES[t]

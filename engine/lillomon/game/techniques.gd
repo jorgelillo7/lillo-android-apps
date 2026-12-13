@@ -14,13 +14,22 @@ const KNOWN := 3
 
 ## What a state does: `turns` it lasts, `tick` the share of full health lost at the end of each
 ## turn, `slow` the share of speed kept, `skip` the chance in 100 of losing the turn. A state
-## that always takes the turn ends when it has taken one.
+## that always takes the turn ends when it has taken one. Four work on what a fight is made of:
+## sofocado gets no breath back at the end of a turn and half of a rest's; asustado cannot reach
+## its highest rank; deslumbrado's hits are never strong by element nor critical; fichado takes
+## its next hit as a critical one, which spends the state.
 const STATES := {
 	"quemado": {"turns": 3, "tick": 0.1, "slow": 1.0, "skip": 0},
 	"empapado": {"turns": 3, "tick": 0.0, "slow": 0.5, "skip": 0},
 	"enredado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 30},
 	"aturdido": {"turns": 1, "tick": 0.0, "slow": 1.0, "skip": 100},
+	"sofocado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"asustado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"deslumbrado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"fichado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
 }
+## The share of a rest's breath a winded creature gets.
+const WINDED_REST := 0.5
 ## Turns a creature cannot be stunned again after a stun has taken its turn.
 const STUN_REST := 2
 ## Aliento every creature gets back at the end of a turn.
@@ -160,6 +169,12 @@ static func chance(id: String, at_rank: int) -> int:
 static func label(id: String, at_rank: int, language: String) -> String:
 	var called: Variant = FAMILIES[id][language]
 	return str(called[clampi(at_rank, 0, called.size() - 1)]) if called is Array else str(called)
+
+
+## True for a technique that sets the fight up more than it hurts: a creature left to itself
+## keeps its main hits and uses one of these only in its third place.
+static func is_support(id: String) -> bool:
+	return id != REST and bool(FAMILIES[id].get("support", false))
 
 
 ## True for a technique only one species knows: its last form's own.

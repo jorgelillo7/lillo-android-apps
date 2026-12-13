@@ -1072,6 +1072,102 @@ func test_each_signature_does_what_its_card_says() -> void:
 	assert_gt(LillomonTechniques.chance("campanada", 2), LillomonTechniques.chance("tormenton", 2))
 
 
+## A fight where neither side's choice is left to chance: the foe always uses its hardest hit.
+func _plain(mine: LillomonMonster, foe: LillomonMonster, seed := 3) -> LillomonBattle:
+	var battle := _fight(mine, foe, false, seed)
+	battle.rules = {"foe_best": 1.0, "bench": 0.5, "split": true, "leader": 0, "bocatas": 0}
+	return battle
+
+
+func test_a_winded_creature_gets_no_breath_back_and_half_a_rest() -> void:
+	var mine := LillomonMonster.new("murallon", 40)
+	var battle := _plain(mine, LillomonMonster.new("ciguin", 3))
+	mine.aliento = 0
+	mine.state = "sofocado"
+	mine.state_turns = 3
+	battle.turn(LillomonTechniques.REST)
+	assert_eq(mine.aliento, ceili(mine.max_aliento() * LillomonTechniques.REST_SHARE * LillomonTechniques.WINDED_REST), "half a rest, and nothing at the end of the turn")
+	var well := LillomonMonster.new("murallon", 40)
+	well.aliento = 0
+	_plain(well, LillomonMonster.new("ciguin", 3)).turn(LillomonTechniques.REST)
+	assert_eq(well.aliento, ceili(well.max_aliento() * LillomonTechniques.REST_SHARE) + LillomonTechniques.BREATH)
+	battle.turn(LillomonTechniques.REST)
+	battle.turn(LillomonTechniques.REST)
+	assert_eq(mine.state, "", "it lasts three turns")
+
+
+func test_a_spooked_creature_cannot_reach_its_highest_rank() -> void:
+	var mine := LillomonMonster.new("hornazo", 40)
+	mine.choose(["ascua"])
+	mine.opened = true
+	assert_eq(LillomonBattle.best_rank(mine, "ascua"), 2)
+	mine.state = "asustado"
+	assert_eq(LillomonBattle.best_rank(mine, "ascua"), 1)
+	assert_eq(LillomonBattle.best_rank(mine, "ascua", 0), 0, "a lower strength asked for is still given")
+	var events: Array = _plain(mine, LillomonMonster.new("murallon", 40)).turn(LillomonBattle.at("ascua", 2))
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0].rank, 1)
+	var small := LillomonMonster.new("chivasco", 5)
+	small.state = "asustado"
+	assert_eq(LillomonBattle.best_rank(small, "ascua"), 0, "with one strength there is nothing to lose")
+
+
+func test_a_dazzled_creature_hits_plain_and_never_critical() -> void:
+	var mine := LillomonMonster.new("acequion", 40)
+	var foe := LillomonMonster.new("hornazo", 40)
+	var strong := LillomonBattle.damage(mine, foe, "chorro")
+	mine.state = "deslumbrado"
+	assert_lt(LillomonBattle.damage(mine, foe, "chorro"), strong)
+	assert_eq(LillomonBattle.felt(mine, "agua", foe), 1.0)
+	assert_lt(LillomonBattle.felt(mine, "agua", LillomonMonster.new("cardonal", 40)), 1.0, "a weak hit stays weak")
+	for s in 60:
+		var dazzled := LillomonMonster.new("campanaria", 40)
+		dazzled.choose(["picotazo"])
+		dazzled.state = "deslumbrado"
+		dazzled.state_turns = 9
+		for e: Dictionary in _plain(dazzled, LillomonMonster.new("murallon", 40), s).turn("picotazo"):
+			if e.type == "technique" and e.who == "mine":
+				assert_false(e.crit, "seed %d" % s)
+
+
+func test_a_marked_creature_takes_one_critical_hit() -> void:
+	var mine := LillomonMonster.new("murallon", 40)
+	mine.choose(["embestida"])
+	var foe := LillomonMonster.new("acequion", 40)
+	foe.state = "fichado"
+	foe.state_turns = 3
+	var battle := _plain(mine, foe)
+	var events: Array = battle.turn("embestida")
+	var hit: Dictionary = events.filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+	assert_true(hit.crit)
+	assert_eq(foe.state, "", "and the mark is spent")
+	assert_true(events.any(func(e: Dictionary) -> bool: return e.type == "recovered" and e.state == "fichado"))
+	var waiting := LillomonMonster.new("acequion", 40)
+	waiting.state = "fichado"
+	waiting.state_turns = 3
+	var quiet := _plain(waiting, LillomonMonster.new("ciguin", 3))
+	quiet.foe.choose(["brio"])
+	for i in 3:
+		quiet.turn(LillomonTechniques.REST)
+	assert_eq(waiting.state, "", "unhit, it goes after three turns")
+
+
+func test_every_state_has_its_words_and_its_chip() -> void:
+	for state: String in LillomonTechniques.STATES:
+		assert_true(LillomonPalette.STATE.has(state), state)
+		for language in ["es", "en"]:
+			var texts := LillomonTexts.new()
+			texts.language = language
+			for key: String in ["state_" + state, "state_does_" + state]:
+				assert_ne(texts.t(key), key, "%s in %s" % [key, language])
+	var ailing := LillomonMonster.new("murallon", 40)
+	for state: String in ["sofocado", "asustado", "deslumbrado", "fichado"]:
+		ailing.hp = 1
+		ailing.state = state
+		ailing.state_turns = 2
+		assert_true(LillomonItems.use(LillomonItems.TORTILLA, ailing))
+		assert_eq(ailing.state, "", "a wedge clears %s" % state)
+
+
 func test_the_new_jobs_do_what_they_say() -> void:
 	var slow := LillomonMonster.new("murallon", 40)
 	slow.species = "liebarro"

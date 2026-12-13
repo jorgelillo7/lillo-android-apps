@@ -106,6 +106,26 @@ first time each shows, in one line, and never again in the same saved game.
 - **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
 - *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
 
+### Requirement: States that work on the fight
+
+Besides burnt, soaked, tangled and stunned, a creature SHALL be able to be winded (three turns:
+no breath back at the end of the turn, and half of a rest's), spooked (two turns: its highest
+unlocked strength is out of reach, which is nothing to a creature with one), dazzled (two
+turns: its hits are never strong by element and never critical) or marked (three turns: the next
+hit it takes is critical, and that spends the mark). A creature holds one state at a time, a
+wedge of tortilla clears any of them, and each has its name, what it does and its colour in
+both languages.
+
+#### Scenario: the four
+- **WHEN** a winded creature rests **THEN** it gets half of a rest's breath and none at the end of the turn
+- **WHEN** a spooked creature of three strengths is told to use the third **THEN** it uses the second
+- **WHEN** a dazzled creature hits a foe weak to its element **THEN** the hit counts as plain, and is never critical
+- **WHEN** a marked creature is hit **THEN** the hit is critical and the mark is gone; unhit, it goes in three turns
+- *Verifies:* `test_a_winded_creature_gets_no_breath_back_and_half_a_rest`,
+  `test_a_spooked_creature_cannot_reach_its_highest_rank`,
+  `test_a_dazzled_creature_hits_plain_and_never_critical`,
+  `test_a_marked_creature_takes_one_critical_hit`, `test_every_state_has_its_words_and_its_chip`
+
 ### Requirement: Attacks on screen
 
 Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and

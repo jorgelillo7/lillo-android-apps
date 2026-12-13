@@ -86,7 +86,7 @@ func techniques() -> Array:
 
 
 ## What it uses when nobody has picked: its newest hit of its own element, its newest other hit,
-## then the newest of the rest, in the order learnt.
+## then the newest of the rest, in the order learnt. A support technique is never one of the two hits.
 func usual() -> Array:
 	var known := learnt()
 	if known.size() <= LillomonTechniques.KNOWN:
@@ -94,10 +94,10 @@ func usual() -> Array:
 	var newest := known.duplicate()
 	newest.reverse()
 	var own: Array = newest.filter(func(t: String) -> bool:
-		return LillomonTechniques.hits(t) and elements().has(LillomonTechniques.element(t)))
+		return _main_hit(t) and elements().has(LillomonTechniques.element(t)))
 	var kept: Array = own.slice(0, 1)
 	for t: String in newest:
-		if kept.size() < 2 and LillomonTechniques.hits(t) and not kept.has(t):
+		if kept.size() < 2 and _main_hit(t) and not kept.has(t):
 			kept.append(t)
 	for t: String in newest:
 		if kept.size() < LillomonTechniques.KNOWN and not kept.has(t):
@@ -105,11 +105,15 @@ func usual() -> Array:
 	return known.filter(func(t: String) -> bool: return kept.has(t))
 
 
+static func _main_hit(t: String) -> bool:
+	return LillomonTechniques.hits(t) and not LillomonTechniques.is_support(t)
+
+
 ## Picks its strongest techniques: the hardest hit of each of its elements, a second hit when it
 ## has one element, and the newest it knows that is not a hit.
 func train() -> void:
 	var known := learnt()
-	var hits: Array = known.filter(func(t: String) -> bool: return LillomonTechniques.hits(t))
+	var hits: Array = known.filter(_main_hit)
 	hits.reverse()
 	hits.sort_custom(func(a: String, b: String) -> bool: return LillomonTechniques.power(a, rank()) > LillomonTechniques.power(b, rank()))
 	var picked: Array = []
