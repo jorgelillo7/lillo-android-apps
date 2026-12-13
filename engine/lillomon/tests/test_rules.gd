@@ -439,19 +439,20 @@ func test_a_shop_sells_at_its_price_and_refuses_without_enough_coins() -> void:
 				assert_true(LillomonItems.PRICES.has(item), item)
 
 
-func test_a_wedge_of_tortilla_heals_whole_clears_what_ails_and_is_sold_in_san_fernando() -> void:
+func test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando() -> void:
 	var mine := LillomonMonster.new("cardillo", 9)
 	assert_false(LillomonItems.use(LillomonItems.TORTILLA, mine), "nothing to mend, nothing spent")
 	mine.hp = 1
 	mine.state = "quemado"
 	mine.state_turns = 3
 	assert_true(LillomonItems.use(LillomonItems.TORTILLA, mine))
-	assert_eq(mine.hp, mine.max_hp())
+	assert_eq(mine.hp, mine.max_hp(), "a small creature is whole again")
 	assert_eq(mine.state, "")
+	assert_gt(int(LillomonItems.HEALS.tortilla), 2 * int(LillomonItems.HEALS.bocata))
 	mine.hp = 0
 	assert_false(LillomonItems.use(LillomonItems.TORTILLA, mine), "it does not raise the fallen")
 	assert_true(LillomonMaps.npc("realsitio", "tendero_realsitio").shop.has(LillomonItems.TORTILLA))
-	assert_gt(LillomonItems.PRICES.tortilla, 2 * LillomonItems.PRICES.bocata, "dearer than the two bocatas it is worth")
+	assert_gt(LillomonItems.PRICES.tortilla, 2 * LillomonItems.PRICES.bocata, "dearer than two bocatas")
 	var save := LillomonSave.new()
 	save.keep(mine)
 	save.give({LillomonItems.TORTILLA: 2})
@@ -475,6 +476,37 @@ func test_food_and_water_restore_and_cost_the_turn() -> void:
 	assert_gt(mine.aliento, 0)
 	mine.hp = mine.max_hp()
 	assert_false(LillomonItems.use("bocata", mine), "nothing to heal")
+
+
+func test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature() -> void:
+	for item: String in [LillomonItems.BOCATA, LillomonItems.TORTILLA]:
+		var heals := int(LillomonItems.HEALS[item])
+		for level: int in [12, 50]:
+			var big := LillomonMonster.new("murallon", level)
+			assert_gt(big.max_hp(), heals + 1)
+			big.hp = 1
+			assert_true(LillomonItems.use(item, big))
+			assert_eq(big.hp, 1 + heals, "%s at level %d" % [item, level])
+		var small := LillomonMonster.new("ciguin", 3)
+		small.hp = small.max_hp() - 1
+		assert_true(LillomonItems.use(item, small))
+		assert_eq(small.hp, small.max_hp(), "never over the top")
+	var little := LillomonMonster.new("ciguin", 3)
+	assert_lt(little.max_hp(), int(LillomonItems.HEALS.bocata))
+	little.hp = 1
+	LillomonItems.use(LillomonItems.BOCATA, little)
+	assert_eq(little.hp, 1 + ceili(little.max_hp() / 2.0), "a bocata gives a small creature half its health, as it always did")
+	for item: String in [LillomonItems.BOCATA, LillomonItems.TORTILLA]:
+		for language in ["es", "en"]:
+			var texts := LillomonTexts.new()
+			texts.language = language
+			assert_string_contains(texts.t("item_about_" + item), "%d", "its card says how much")
+	var fed := LillomonMonster.new("murallon", 50)
+	fed.hp = 1
+	var battle := _fight(LillomonMonster.new("ciguin", 5), fed)
+	battle.set_up("hard", true)
+	battle._foe_acts(LillomonBattle.FOE_ITEM, [])
+	assert_eq(fed.hp, 1 + int(LillomonItems.HEALS.bocata), "a leader's bocata is the same bocata")
 
 
 func test_the_save_keeps_the_party_the_box_and_the_bag() -> void:

@@ -1,5 +1,7 @@
 ## What the player carries: treats that win over a beaten wild creature, food and water for their
-## own. A bocata gives half the health back; a wedge of tortilla all of it, and clears what ails.
+## own. Food gives back health up to a fixed amount, a wedge of tortilla more than a bocata, and
+## the wedge clears what ails: in a long fight between strong creatures the bag helps and does not
+## decide. A bocata never gives a small creature more than half its health.
 class_name LillomonItems
 extends RefCounted
 
@@ -13,8 +15,18 @@ const ORDER := [PIPAS, PALOMITAS, BOCATA, TORTILLA, CANTIMPLORA]
 const TREATS := {PIPAS: 1.0, PALOMITAS: 1.35}
 ## What a shop asks for each, in coins.
 const PRICES := {PIPAS: 12, PALOMITAS: 30, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
-## The share of full health a bocata gives back.
+## The most health each food gives back.
+const HEALS := {BOCATA: 30, TORTILLA: 100}
+## The share of full health a bocata gives a creature too small for all of HEALS.
 const BOCATA_SHARE := 0.5
+
+
+## The health `item` would give `who` now: 0 for anything that is not food.
+static func heals(item: String, who: LillomonMonster) -> int:
+	var most := int(HEALS.get(item, 0))
+	if item == BOCATA:
+		most = mini(most, int(ceil(who.max_hp() * BOCATA_SHARE)))
+	return mini(most, who.max_hp() - who.hp)
 ## What Aunt Charo hands over after the first fight.
 const FIRST_BAG := {PIPAS: 5, BOCATA: 3, CANTIMPLORA: 2}
 ## Names an item had in older saved games.
@@ -28,10 +40,10 @@ static func is_treat(item: String) -> bool:
 ## Uses `item` on `who`. Returns false, and uses nothing, when it would do nothing.
 static func use(item: String, who: LillomonMonster) -> bool:
 	if item == BOCATA and not who.fainted() and who.hp < who.max_hp():
-		who.hp = mini(who.max_hp(), who.hp + int(ceil(who.max_hp() * BOCATA_SHARE)))
+		who.hp += heals(BOCATA, who)
 		return true
 	if item == TORTILLA and not who.fainted() and (who.hp < who.max_hp() or who.state != ""):
-		who.hp = who.max_hp()
+		who.hp += heals(TORTILLA, who)
 		who.state = ""
 		who.state_turns = 0
 		return true

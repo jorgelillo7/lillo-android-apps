@@ -465,10 +465,10 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
 			return LillomonBattle.SWITCH + str(save.party.find(other))
-	if mine.hp <= mine.max_hp() * 0.35 and coming < mine.max_hp() and int(save.bag.get(LillomonItems.TORTILLA, 0)) > 0:
-		return LillomonBattle.ITEM + LillomonItems.TORTILLA
-	if mine.hp <= mine.max_hp() * 0.35 and coming < mine.hp + mine.max_hp() / 2 and int(save.bag.get(LillomonItems.BOCATA, 0)) > 0:
-		return LillomonBattle.ITEM + LillomonItems.BOCATA
+	if mine.hp <= mine.max_hp() * 0.35:
+		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:
+			if coming < mine.hp + LillomonItems.heals(item, mine) and int(save.bag.get(item, 0)) > 0:
+				return LillomonBattle.ITEM + item
 	if mine.hp > mine.max_hp() * 0.6 and coming * 3 < mine.hp:
 		for t: String in mine.techniques():
 			var family: Dictionary = LillomonTechniques.FAMILIES[t]
@@ -510,9 +510,9 @@ func _cheese(battle: LillomonBattle, save: LillomonSave) -> String:
 	var other := _answer(battle, save, mine)
 	if other != null and not mine.primed and LillomonBattle._danger(foe, mine) > LillomonBattle._danger(foe, other) and other.hp > other.max_hp() / 2:
 		return LillomonBattle.SWITCH + str(save.party.find(other))
-	if coming >= mine.hp and coming < mine.max_hp():
+	if coming >= mine.hp:
 		for item: String in [LillomonItems.TORTILLA, LillomonItems.BOCATA]:
-			if int(save.bag.get(item, 0)) > 0 and (item == LillomonItems.TORTILLA or coming < mine.hp + mine.max_hp() / 2):
+			if int(save.bag.get(item, 0)) > 0 and coming < mine.hp + LillomonItems.heals(item, mine):
 				return LillomonBattle.ITEM + item
 	if coming * 3 < mine.hp:
 		for t: String in mine.techniques():
