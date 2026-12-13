@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 36 | 0.14.0 | 2026-12-13 | Beating Luisín gives the gold Champion's Stamp on the pass, apart from the leaders' nine, and a red and gold champion's scarf the hero wears on the map from then on; each win brings him back three levels stronger, up to 65. |
 | 35 | 0.13.2 | 2026-12-13 | Running is on from the start; tall grass lifts its blades over the tile behind it; the guards at the Humedal and the station stand clear of the trees; sideways, a room's name and the goal are written beside the room; no creature rises more than three levels in one fight; Luisín's scarf wraps round his neck. |
 | 34 | 0.13.1 | 2026-12-13 | Chispín, Chisparrón and Relampardal redrawn as dark grey sparrows with a bright red bib and yellow lightning tips, so the three starters are green, sand and red; the title pictures and the champion's room show them. |
 | 33 | 0.13.0 | 2026-12-13 | Cangrillo, Cardillo and Lagarroca and their lines redrawn as an olive crayfish, a brown hedgehog with a real thistle and a long slate lizard, with a new title screen; techniques and battle lines in the game's own words; the Neutral element; a made-up shopping centre; Luisín in a white shirt and the champion's gold scarf. |
