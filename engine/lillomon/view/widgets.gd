@@ -258,6 +258,8 @@ static func temper_chip(temperament: String, texts: LillomonTexts, short := fals
 ## A picture from assets/objects at `side` pixels.
 static func object(name: String, side: float) -> TextureRect:
 	var rect := TextureRect.new()
+	if not ResourceLoader.exists("res://assets/objects/%s.png" % name):
+		name = LillomonItems.STAND_INS.get(name, name)
 	rect.texture = load("res://assets/objects/%s.png" % name)
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

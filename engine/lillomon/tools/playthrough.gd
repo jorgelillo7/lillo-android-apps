@@ -147,6 +147,7 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["captures"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _rival(starter, save), false, "rematch")
 	gates["rematch"] = _mark(save, state)
+	save.flags["sanfer"] = true
 	for id: String in TRAINERS.slice(REMATCH_AFTER):
 		_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 	gates["apprentices"] = _mark(save, state)
@@ -217,6 +218,9 @@ func _rest(save: LillomonSave) -> void:
 	if save.money >= 60 and int(save.bag.get(LillomonItems.PIPAS, 0)) < 2:
 		if save.buy(LillomonItems.PIPAS):
 			spent_shop += LillomonItems.PRICES[LillomonItems.PIPAS]
+	if policy != "naive" and save.flags.get("sanfer", false) and int(save.bag.get(LillomonItems.TORTILLA, 0)) < 2:
+		if save.buy(LillomonItems.TORTILLA):
+			spent_shop += LillomonItems.PRICES[LillomonItems.TORTILLA]
 
 
 func _foe(species: String, level: int) -> LillomonMonster:
@@ -307,6 +311,8 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		var other := _answer(battle, save, mine)
 		if other != null and LillomonBattle._danger(foe, other) <= 0 and other.hp > other.max_hp() / 2:
 			return LillomonBattle.SWITCH + str(save.party.find(other))
+	if mine.hp <= mine.max_hp() * 0.35 and coming < mine.max_hp() and int(save.bag.get(LillomonItems.TORTILLA, 0)) > 0:
+		return LillomonBattle.ITEM + LillomonItems.TORTILLA
 	if mine.hp <= mine.max_hp() * 0.35 and coming < mine.hp + mine.max_hp() / 2 and int(save.bag.get(LillomonItems.BOCATA, 0)) > 0:
 		return LillomonBattle.ITEM + LillomonItems.BOCATA
 	if mine.hp > mine.max_hp() * 0.6 and coming * 3 < mine.hp:

@@ -418,6 +418,27 @@ func test_a_shop_sells_at_its_price_and_refuses_without_enough_coins() -> void:
 				assert_true(LillomonItems.PRICES.has(item), item)
 
 
+func test_a_wedge_of_tortilla_heals_whole_clears_what_ails_and_is_sold_in_san_fernando() -> void:
+	var mine := LillomonMonster.new("cardillo", 9)
+	assert_false(LillomonItems.use(LillomonItems.TORTILLA, mine), "nothing to mend, nothing spent")
+	mine.hp = 1
+	mine.state = "quemado"
+	mine.state_turns = 3
+	assert_true(LillomonItems.use(LillomonItems.TORTILLA, mine))
+	assert_eq(mine.hp, mine.max_hp())
+	assert_eq(mine.state, "")
+	mine.hp = 0
+	assert_false(LillomonItems.use(LillomonItems.TORTILLA, mine), "it does not raise the fallen")
+	assert_true(LillomonMaps.npc("realsitio", "tendero_realsitio").shop.has(LillomonItems.TORTILLA))
+	assert_gt(LillomonItems.PRICES.tortilla, 2 * LillomonItems.PRICES.bocata, "dearer than the two bocatas it is worth")
+	var save := LillomonSave.new()
+	save.keep(mine)
+	save.give({LillomonItems.TORTILLA: 2})
+	assert_eq(LillomonSave.from_dict(save.to_dict()).bag.get("tortilla", 0), 2, "and a saved game keeps it")
+	for item: String in LillomonItems.ORDER:
+		assert_not_null(LillomonWidgets.object(item, 32.0).texture, "%s has a picture, its own or a borrowed one" % item)
+
+
 func test_food_and_water_restore_and_cost_the_turn() -> void:
 	var mine := LillomonMonster.new("cardillo", 9)
 	mine.hp = 3

@@ -268,7 +268,7 @@ const MAPS := {
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "vecino", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
 			{"id": "aprendiza_2", "at": [10, 6], "actor": "nina", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
 			{"id": "vet_realsitio", "at": [20, 15], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
-			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "cantimplora"]},
+			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [15, 5], "actor": "madre", "facing": "down"},
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 			{"id": "corredor_chopos", "at": [28, 9], "actor": "vecino", "facing": "down", "name": "corredor", "says": "corredor_chopos"},

@@ -86,7 +86,8 @@ leader shows it again whenever she is spoken to. The message carries nothing abo
 ### Requirement: Money, shops and the vet
 
 A beaten trainer SHALL pay by the level of their strongest creature, and so does the rival each
-time he is beaten. A shop sells at its price and
+time he is beaten. San Fernando's shop sells a wedge of tortilla, which gives all the health back and
+clears what ails a creature, for more than the two bocatas it is worth. A shop sells at its price and
 refuses without enough coins. The vet heals at once for a fee, takes what the player has when it is
 less, and is where the player wakes after a lost fight.
 
@@ -94,10 +95,12 @@ less, and is where the player wakes after a lost fight.
 - **WHEN** the player buys with too few coins **THEN** nothing is sold
 - **WHEN** the vet heals **THEN** the team is whole and the fee is paid
 - **WHEN** the rival is beaten at the station **THEN** he pays by the level of his strongest
+- **WHEN** a wedge of tortilla is given to a hurt, ailing creature **THEN** it is whole and well, and a fallen one is not raised
 - *Verifies:* `test_a_shop_sells_at_its_price_and_refuses_without_enough_coins`,
   `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
   `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`,
-  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`
+  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
+  `test_a_wedge_of_tortilla_heals_whole_clears_what_ails_and_is_sold_in_san_fernando`
 
 ### Requirement: Three games side by side
 

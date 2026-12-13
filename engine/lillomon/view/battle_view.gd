@@ -765,6 +765,7 @@ func _on_item(e: Dictionary) -> void:
 	LillomonSound.play("heal")
 	LillomonEffects.burst(self, "luz", _centre(who), 24)
 	_show_aliento()
+	_show_chips(who)
 	create_tween().tween_property(_sides[who].bar, "value", _monster(who).hp, 0.3)
 	_colour_bar(_sides[who].bar)
 	await _say(texts.t("used_item" if who == "mine" else "foe_item") % [texts.t("item_" + e.item).to_lower(), _monster(who).name()])
