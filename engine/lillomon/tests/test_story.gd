@@ -2,7 +2,8 @@ extends GutTest
 ## The beta's story played through the real main scene.
 
 ## Where the story's games are kept while the tests run, so the player's own are left alone.
-const SAVE := "user://test-story-settings.cfg"
+## One file per run: two checkouts testing at once share the user folder.
+var SAVE := "user://test-story-settings-%d.cfg" % OS.get_process_id()
 
 var game: Node
 ## Questions the helper has said yes to.
