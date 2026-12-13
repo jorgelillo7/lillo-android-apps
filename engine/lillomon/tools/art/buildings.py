@@ -51,12 +51,11 @@ THING = ("Pixel art sprite of a single object for the overworld map of a 16-bit 
   "logos. The background is one flat solid pure magenta (#FF00FF), edge to edge. ")
 THINGS = {
   "playground": ("A children's playground set: a small wooden play tower with a little pitched wooden roof, green and red side panels, a red slide coming down to one side and a short ladder on the other, standing on a low pad of soft rubber flooring in patches of pastel yellow, pink and blue.", 44),
-  "mujer": ("A monumental public sculpture in dark grey bronze: the head, neck, shoulders and upper chest of a woman rising straight out of the ground as if the rest were buried, arms going down into the ground at her sides, her face lifted to the sky, hair gathered at the nape, smooth simplified forms like a modern statue, plain and dignified, with no detail on the chest.", 36),
 }
 
 
 ## Things cut to a handful of flat tones and outlined, so a smooth statue reads as pixels like the tiles.
-FLAT = {"mujer": 5}
+FLAT = {}
 
 
 def key(path: Path):
