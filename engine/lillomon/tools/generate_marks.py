@@ -54,6 +54,33 @@ def spool(d, colour):
     d.line((20, 13, 23, 17), fill=colour)
 
 
+GOLD = (206, 150, 36, 255)
+
+
+def cup(d, colour):
+    """A cup with two handles on its foot, for the champion's stamp."""
+    d.rectangle((11, 9, 20, 10), fill=colour)
+    d.rectangle((12, 11, 19, 15), fill=colour)
+    d.rectangle((13, 16, 18, 17), fill=colour)
+    d.rectangle((15, 18, 16, 20), fill=colour)
+    d.rectangle((12, 21, 19, 22), fill=colour)
+    d.line((9, 10, 9, 13), fill=colour)
+    d.line((10, 14, 11, 14), fill=colour)
+    d.line((22, 10, 22, 13), fill=colour)
+    d.line((20, 14, 21, 14), fill=colour)
+    d.point([(10, 10), (21, 10)], fill=colour)
+
+
+def champion():
+    """The champion's stamp: a leader's stamp in gold, a cup in its middle and a ring of points round it."""
+    def inside(d, colour):
+        cup(d, colour)
+        for i in range(0, 360, 30):
+            a = math.radians(i + 15)
+            d.point((round(15.5 + 11.5 * math.cos(a)), round(15.5 + 11.5 * math.sin(a))), fill=colour)
+    return stamp(GOLD, inside)
+
+
 def empty():
     im = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -68,6 +95,7 @@ def main():
     (ROOT / "assets" / "stamps").mkdir(exist_ok=True)
     lejanias().save(ROOT / "assets" / "portraits" / "lejanias.png")
     stamp((196, 60, 60, 255), spool).save(ROOT / "assets" / "stamps" / "pano.png")
+    champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 
 

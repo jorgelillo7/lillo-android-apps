@@ -118,6 +118,8 @@ champion, SHALL give the next of his tips each time he is spoken to, in both lan
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
 the top level with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
+Beating him SHALL put the Champion's Stamp on the pass, apart from the leaders' stamps and never
+counted with them.
 
 #### Scenario: the house and its room
 - **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
@@ -142,6 +144,13 @@ Losing to him SHALL cost nothing: he heals the team where it stands, and he can 
 #### Scenario: beating him
 - **WHEN** the player beats him **THEN** the flag of it is kept, the prize is paid that first time only, and he offers a fight again
 - *Verifies:* `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: the Champion's Stamp
+- **WHEN** the player has beaten him **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes, and he says he gives it
+- **WHEN** the pass counts its stamps or a road asks for one **THEN** the Champion's Stamp is not among them
+- **WHEN** he has not been beaten **THEN** the pass does not show it
+- *Verifies:* `test_the_champion_s_stamp_is_on_the_pass_apart_from_the_leaders`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 ### Requirement: An answer to the first leader
 

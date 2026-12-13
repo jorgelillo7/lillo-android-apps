@@ -31,9 +31,14 @@ above the demo's levels, with nothing to lose by trying.
 - **Winning.** A proud line, the flag `beat_luisin`, a prize the first time, and he can be fought
   again; he greets whoever beat him differently.
 
+- **What beating him gives.** The Champion's Stamp on the pass: gold, apart from the leaders'
+  boxes, not counted with their stamps and opening no road. A champion's scarf, which the hero
+  wears on the map from then on. And a harder rematch each time: his team rises three levels with every
+  win over him, up to level 65.
+
 ## Out of scope
 
-- Any tie to the stamps or the story's gates: the house is a side visit, open from the first time
+- Any tie to the leaders' stamps or the story's gates: the house is a side visit, open from the first time
   the player reaches the Casco.
 - A mark over his head: he does not look like a route trainer.
 - The balance simulation: he is not on the route and no bot fights him.

@@ -40,8 +40,16 @@ var stamps: Array = []
 var rest_map := ""
 var rest_at := Vector2i.ZERO
 
+## The flag of having beaten the league's champion, and the stamp he gives for it: on the pass,
+## apart from the leaders' stamps, which it is never counted with.
+const CHAMPION_BEATEN := "beat_luisin"
+const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
+
+
+func beat_champion() -> bool:
+	return bool(flags.get(CHAMPION_BEATEN, false))
 
 
 func started() -> bool:

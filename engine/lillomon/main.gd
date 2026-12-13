@@ -293,6 +293,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			screens.show_summary(save, 0)
 		elif screen == "pass":
 			save.stamps = ["pano"]
+			if LilloArgs.has("--champion", args):
+				save.flags[LillomonSave.CHAMPION_BEATEN] = true
 			_open_team()
 			screens.show_pass(save)
 		elif screen == "techniques":
@@ -769,10 +771,12 @@ func _champion(who: Dictionary) -> void:
 		LillomonSound.play("heal")
 		await _tell(texts.t("healed"))
 		return
-	var first: bool = not save.flags.get("beat_" + CHAMPION, false)
-	save.flags["beat_" + CHAMPION] = true
+	var first: bool = not save.beat_champion()
+	save.flags[LillomonSave.CHAMPION_BEATEN] = true
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
+		LillomonSound.play("levelup")
+		await _tell(texts.t("got_champion_stamp"))
 		var prize := prize_of(foes)
 		save.money += prize
 		await _tell(texts.t("won_money") % prize)

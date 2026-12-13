@@ -433,6 +433,21 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.add_child(name)
 		grid.add_child(cell)
+	if save.beat_champion():
+		var apart := HBoxContainer.new()
+		apart.name = "ChampionStamp"
+		apart.alignment = BoxContainer.ALIGNMENT_CENTER
+		apart.add_theme_constant_override("separation", 12)
+		var gold := TextureRect.new()
+		gold.texture = load("res://assets/stamps/%s.png" % LillomonSave.CHAMPION_STAMP)
+		gold.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		gold.custom_minimum_size = Vector2(96, 96)
+		gold.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		apart.add_child(gold)
+		var named := LillomonWidgets.text(texts.t("stamp_" + LillomonSave.CHAMPION_STAMP), 26, LillomonPalette.GOLD, true)
+		named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		apart.add_child(named)
+		column.add_child(apart)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

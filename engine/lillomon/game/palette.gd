@@ -13,6 +13,8 @@ const HP := Color("58c870")
 const HP_LOW := Color("e8b030")
 const ALIENTO := Color("4f9be0")
 const XP := Color("f0c040")
+## The champion's stamp and its name on the pass's paper.
+const GOLD := Color("a8780f")
 ## The letters of the game's name, in turn.
 const LOGO_FACE := Color("e2553a")
 const LOGO_SHINE := Color("ffb59a")
