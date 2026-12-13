@@ -997,7 +997,7 @@ def fine_risco_edge(kind):
         for x in range(SIZE):
             bottom = y >= half
             if kind in ("rows", "outer") and bottom:
-                px[x, y] = risco_face(x // K, half // K + (y - half) // K)
+                px[x, y] = earth_face(x, y - half)
                 if y == half:
                     px[x, y] = EARTH[1]
                 elif y == half + 1 and r.random() < 0.5:
@@ -1037,6 +1037,181 @@ def fine_track(seed):
 
 
 FINE["track"] = fine_track
+
+
+def tint(colour, by):
+    return tuple(max(0, min(255, round(v * by))) for v in colour[:3]) + (255,)
+
+
+def fine_platform(seed):
+    """A station platform: grey slabs, and along the side of the track a band of studs, a yellow line and the kerb."""
+    im = Image.new("RGBA", (SIZE, SIZE), (226, 226, 230, 255))
+    d = ImageDraw.Draw(im)
+    r = random.Random(40 + seed)
+    for y in (0, 11):
+        for x in range(0, SIZE, 16):
+            tone = r.choice(((226, 226, 230, 255), (226, 226, 230, 255), (216, 217, 224, 255), (234, 234, 238, 255)))
+            d.rectangle((x, y, x + 15, y + 10), fill=tone)
+            d.line((x, y, x + 15, y), fill=(244, 244, 248, 255))
+            d.line((x + 15, y, x + 15, y + 10), fill=(186, 188, 200, 255))
+            d.line((x, y + 10, x + 15, y + 10), fill=(186, 188, 200, 255))
+            if r.random() < 0.3:
+                d.point((x + r.randrange(3, 12), y + r.randrange(3, 8)), fill=(186, 188, 200, 255))
+    d.rectangle((0, 20, SIZE, 23), fill=(206, 208, 216, 255))
+    for x in range(1, SIZE, 4):
+        d.rectangle((x, 21, x + 1, 22), fill=(168, 170, 186, 255))
+        d.point((x, 21), fill=(240, 240, 246, 255))
+    d.rectangle((0, 24, SIZE, 28), fill=(240, 200, 66, 255))
+    d.line((0, 24, SIZE, 24), fill=(250, 224, 120, 255))
+    d.line((0, 28, SIZE, 28), fill=(190, 148, 44, 255))
+    d.rectangle((0, 29, SIZE, 30), fill=(150, 152, 170, 255))
+    d.line((0, 31, SIZE, 31), fill=(90, 92, 114, 255))
+    return im
+
+
+def fine_colour(seed):
+    """Soft playground flooring: four pastel squares a tile, each a rubber mat with a lit edge and a grain."""
+    im = Image.new("RGBA", (SIZE, SIZE))
+    d = ImageDraw.Draw(im)
+    r = random.Random(70 + seed)
+    for i, (x, y) in enumerate(((0, 0), (16, 0), (16, 16), (0, 16))):
+        colour = RUBBER[(i + seed) % 4]
+        d.rectangle((x, y, x + 15, y + 15), fill=colour)
+        d.line((x, y, x + 15, y), fill=tint(colour, 1.08))
+        d.line((x, y, x, y + 15), fill=tint(colour, 1.08))
+        d.line((x + 15, y, x + 15, y + 15), fill=tint(colour, 0.88))
+        d.line((x, y + 15, x + 15, y + 15), fill=tint(colour, 0.88))
+        for _ in range(5):
+            d.point((x + r.randrange(2, 14), y + r.randrange(2, 14)), fill=tint(colour, r.choice((0.92, 1.06))))
+    return im
+
+
+def planks(seed, base, lit, dark, grain, offset):
+    """Boards laid along the tile, four a tile: each lit on top, dark below, its ends staggered, a grain and a knot."""
+    im = Image.new("RGBA", (SIZE, SIZE), base)
+    d = ImageDraw.Draw(im)
+    r = random.Random(offset + seed)
+    for row, y in enumerate(range(0, SIZE, 8)):
+        d.line((0, y, SIZE, y), fill=lit)
+        d.line((0, y + 7, SIZE, y + 7), fill=dark)
+        for _ in range(2):
+            x = r.randrange(SIZE - 8)
+            d.line((x, y + r.choice((2, 3, 5)), x + r.randrange(4, 8), y + r.choice((2, 3, 5))), fill=grain)
+        x = (6 + 13 * row + 10 * seed) % SIZE
+        d.line((x, y, x, y + 7), fill=dark)
+        d.point(((x + 2) % SIZE, y + 2), fill=dark)
+        d.point(((x - 2) % SIZE, y + 5), fill=dark)
+        if (row + seed) % 3 == 0:
+            kx = (x + 14) % (SIZE - 3)
+            d.rectangle((kx, y + 3, kx + 1, y + 4), fill=grain)
+            d.point((kx, y + 3), fill=dark)
+    return im
+
+
+def fine_boards(seed):
+    return planks(seed, (168, 128, 92, 255), (190, 150, 110, 255), (112, 80, 60, 255), (150, 112, 80, 255), 800)
+
+
+def fine_tarima(seed):
+    return planks(seed, (196, 146, 96, 255), (216, 170, 118, 255), (150, 104, 70, 255), (180, 132, 88, 255), 820)
+
+
+def fine_chapa(seed):
+    """The floor of the scrap cathedral: salvaged tiles with a bevel, scratched, one of an odd colour here and there."""
+    im = Image.new("RGBA", (SIZE, SIZE), CHAPA[0])
+    d = ImageDraw.Draw(im)
+    r = random.Random(300 + seed)
+    for ty in (0, 16):
+        for tx in (0, 16):
+            tone = CHAPA[0] if r.random() < 0.7 else CHAPA[1]
+            if seed == 3 and (tx, ty) == (16, 0):
+                tone = CHAPA_ODD[0]
+            d.rectangle((tx, ty, tx + 15, ty + 15), fill=tone)
+            d.line((tx, ty, tx + 14, ty), fill=tint(tone, 1.12))
+            d.line((tx, ty, tx, ty + 14), fill=tint(tone, 1.06))
+            d.line((tx + 15, ty, tx + 15, ty + 15), fill=CHAPA[2])
+            d.line((tx, ty + 15, tx + 15, ty + 15), fill=CHAPA[2])
+            for _ in range(3):
+                d.point((tx + r.randrange(2, 14), ty + r.randrange(2, 14)), fill=tint(tone, r.choice((0.9, 1.08))))
+            if r.random() < 0.12:
+                x, y = tx + r.randrange(3, 9), ty + r.randrange(3, 9)
+                d.line((x, y, x + 3, y + 3), fill=tint(tone, 0.84))
+    return im
+
+
+def fine_frente(seed):
+    """A room's back wall, face on: pale plaster, a rail along its top and a skirting board at its foot."""
+    im = speckled((240, 230, 206, 255), [(232, 220, 194, 255), (246, 238, 218, 255)], 900 + seed, 3)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, SIZE, 2), fill=(206, 190, 160, 255))
+    d.line((0, 3, SIZE, 3), fill=(180, 160, 132, 255))
+    d.line((0, 4, SIZE, 4), fill=(250, 244, 226, 255))
+    d.rectangle((0, 24, SIZE, 30), fill=(176, 130, 92, 255))
+    d.line((0, 24, SIZE, 24), fill=(210, 166, 122, 255))
+    d.line((0, 25, SIZE, 25), fill=(192, 146, 104, 255))
+    d.line((0, 30, SIZE, 30), fill=(140, 98, 70, 255))
+    d.line((0, 31, SIZE, 31), fill=WOOD_INK)
+    d.line((0, 23, SIZE, 23), fill=(216, 204, 178, 255))
+    return im
+
+
+def earth_face(x, y, seed=0):
+    """The colour of a bank's earth at (x, y): uneven strata, a broken dark seam under each, a few stones."""
+    wave = (0, 0, 1, 1, 1, 0, 0, -1, -1, 0, 0, 1, 0, 0, -1, 0)[(x // 2 + seed * 5) % 16]
+    band, row = (y + wave) % 11, (y + wave) // 11
+    shift = x + row * 7 + seed * 3
+    if band == 10:
+        return EARTH[2] if shift % 9 > 1 else EARTH[0]
+    if band == 0:
+        return EARTH[1] if shift % 7 > 2 else EARTH[0]
+    stone = (shift % 19, band)
+    if stone in ((4, 4), (5, 4), (4, 5), (5, 5), (12, 7), (13, 7)):
+        return EARTH[2]
+    if stone in ((4, 3), (5, 3), (12, 6), (13, 6)):
+        return EARTH[1]
+    return EARTH[0]
+
+
+def fine_talud(seed):
+    im = Image.new("RGBA", (SIZE, SIZE))
+    px = im.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            px[x, y] = earth_face(x, y, seed)
+    return im
+
+
+def fine_talud_edge(kind):
+    im = fine_talud(0)
+    d = ImageDraw.Draw(im)
+    last = SIZE - 1
+    if kind in ("rows", "outer"):
+        d.line((0, last, last, last), fill=EARTH[3])
+    if kind in ("columns", "outer"):
+        d.line((0, 0, 0, last), fill=EARTH[3])
+        d.line((last, 0, last, last), fill=EARTH[3])
+    return im
+
+
+def fine_shaded(name):
+    """Edge pieces for a floor: whole tiles, darker under the wall above them."""
+    def edge(kind):
+        im = tiles(name)[0]
+        if kind in ("rows", "outer"):
+            shade = Image.new("RGBA", (SIZE, SIZE), CLEAR)
+            d = ImageDraw.Draw(shade)
+            d.rectangle((0, 0, SIZE, 2), fill=(20, 22, 40, 120))
+            d.rectangle((0, 3, SIZE, 4), fill=(20, 22, 40, 70))
+            d.line((0, 5, SIZE, 5), fill=(20, 22, 40, 30))
+            im.alpha_composite(shade)
+        return im
+    return edge
+
+
+FINE.update({"platform": fine_platform, "colour": fine_colour, "boards": fine_boards, "tarima": fine_tarima, "chapa": fine_chapa,
+    "frente": fine_frente, "talud": fine_talud,
+    "pared": lambda seed: speckled(PARED_TOP[0], [PARED_TOP[1], PARED_TOP[2]], 950 + seed, 2),
+    "muro": lambda seed: speckled(MURO_TOP[0], [MURO_TOP[1], MURO_TOP[2], MURO_TOP[1]], 960 + seed, 3)})
 ## A wall's top face where it meets the floor: lit line, cap, shade, from the floor inwards.
 CAPS = {"pared": [(250, 244, 226, 255), (236, 224, 198, 255), (206, 190, 160, 255)],
     "muro": [(150, 156, 184, 255), (112, 116, 146, 255), (74, 76, 104, 255)]}
@@ -1079,7 +1254,8 @@ def fine_wall_edge(name, face):
     return edge
 
 
-FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face)}
+FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face),
+    "talud": fine_talud_edge, "tarima": fine_shaded("tarima"), "chapa": fine_shaded("chapa"), "frente": lambda kind: fine_frente(0)}
 
 
 def edged(name, kind):
@@ -2097,12 +2273,111 @@ def fine_flowers():
     return im
 
 
+def fine_fence():
+    """Sixteen fence tiles: bit 1 joins left, 2 right, 4 up, 8 down. A round post with a cap and two rails."""
+    sheet = Image.new("RGBA", (16 * 32, 32), CLEAR)
+    lit, base, dark = BENCH_WOOD[1], BENCH_WOOD[0], BENCH_WOOD[2]
+    for mask in range(16):
+        im = Image.new("RGBA", (32, 32), CLEAR)
+        d = ImageDraw.Draw(im)
+        for bit, (x0, x1) in ((1, (0, 15)), (2, (16, 31))):
+            if mask & bit:
+                for y in (9, 19):
+                    d.rectangle((x0, y, x1, y + 3), fill=base)
+                    d.line((x0, y, x1, y), fill=lit)
+                    d.line((x0, y + 3, x1, y + 3), fill=dark)
+                    d.point((x0 + 5 if bit == 1 else x1 - 5, y + 1), fill=dark)
+        if mask & 4:
+            d.rectangle((14, 0, 17, 12), fill=dark)
+            d.line((14, 0, 14, 12), fill=base)
+        if mask & 8:
+            d.rectangle((14, 18, 17, 31), fill=dark)
+            d.line((14, 18, 14, 31), fill=base)
+        d.rounded_rectangle((12, 4, 19, 28), radius=2, fill=base)
+        d.line((13, 6, 13, 27), fill=lit)
+        d.line((18, 6, 18, 27), fill=dark)
+        d.rectangle((12, 4, 19, 5), fill=lit)
+        d.line((13, 6, 18, 6), fill=dark)
+        d.line((15, 12, 15, 16), fill=dark)
+        im = outlined(im, WOOD_INK)
+        ImageDraw.Draw(im).ellipse((10, 28, 23, 31), fill=SHADOW)
+        post = im.crop((11, 3, 21, 30))
+        im.alpha_composite(post, (11, 3))
+        sheet.paste(im, (mask * 32, 0))
+    return sheet
+
+
+def fine_stairs():
+    """Steps cut into a bank, a whole tile of them: four stone treads, each lit on its edge, worn in the middle."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    stone = [(214, 208, 198, 255), (240, 236, 226, 255), (166, 158, 156, 255), (190, 184, 176, 255)]
+    for y in range(0, 32, 8):
+        d.rectangle((4, y, 27, y + 7), fill=stone[0])
+        d.line((4, y, 27, y), fill=stone[1])
+        d.line((4, y + 1, 27, y + 1), fill=stone[1])
+        d.rectangle((4, y + 5, 27, y + 6), fill=stone[3])
+        d.line((4, y + 7, 27, y + 7), fill=stone[2])
+        d.line((10 + y % 5, y + 3, 14 + y % 5, y + 3), fill=stone[3])
+        d.point((22 - y % 7, y + 2), fill=stone[2])
+    for x in (2, 3):
+        d.line((x, 0, x, 31), fill=EARTH[3] if x == 2 else EARTH[2])
+        d.line((31 - x, 0, 31 - x, 31), fill=EARTH[3] if x == 2 else EARTH[2])
+    return im
+
+
+def fine_ledge():
+    """A low bank across a tile: the ground above ends in a grass lip and drops an earth face to the south."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    px = im.load()
+    r = random.Random(5)
+    for x in range(32):
+        lip = 11 + (0, 0, 1, 1, 0, 0, 0, 1)[x % 8]
+        px[x, lip - 1] = GRASS[1]
+        px[x, lip] = GRASS[2]
+        px[x, lip + 1] = GRASS_RIM
+        if r.random() < 0.3:
+            px[x, lip + 2] = GRASS_RIM
+        for y in range(lip + 2, 27):
+            if px[x, y][3] == 0:
+                px[x, y] = EARTH[1] if y == lip + 2 else earth_face(x, y - lip)
+        px[x, 27] = EARTH[3]
+        px[x, 28] = SHADOW
+        px[x, 29] = (SHADOW[0], SHADOW[1], SHADOW[2], 50)
+    return im
+
+
+def fine_counter():
+    """A length of shop counter: a pale top and a panelled front. Tiles side by side make one long counter."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 3, 31, 14), fill=(226, 196, 150, 255))
+    d.rectangle((0, 3, 31, 4), fill=(246, 226, 186, 255))
+    d.line((0, 13, 31, 13), fill=(200, 164, 120, 255))
+    d.line((0, 14, 31, 14), fill=(176, 136, 96, 255))
+    d.line((6, 8, 12, 8), fill=(238, 212, 168, 255))
+    d.line((20, 10, 27, 10), fill=(212, 180, 136, 255))
+    d.rectangle((0, 15, 31, 28), fill=(150, 104, 70, 255))
+    d.line((0, 15, 31, 15), fill=(124, 84, 58, 255))
+    for x in (2, 18):
+        d.rectangle((x, 18, x + 11, 26), fill=(170, 122, 82, 255))
+        d.line((x, 18, x + 11, 18), fill=(190, 144, 100, 255))
+        d.line((x, 18, x, 26), fill=(190, 144, 100, 255))
+        d.line((x + 11, 18, x + 11, 26), fill=(132, 90, 62, 255))
+        d.line((x, 26, x + 11, 26), fill=(132, 90, 62, 255))
+    d.line((0, 2, 31, 2), fill=WOOD_INK)
+    d.line((0, 29, 31, 29), fill=WOOD_INK)
+    d.line((0, 30, 31, 30), fill=SHADOW)
+    return im
+
+
 ## Things drawn at 32 pixels a tile themselves; the rest are grown from their unit drawing.
 FINE_THINGS = {"tree": fine_tree, "bush": fine_bush, "flowers": fine_flowers, "lamp": fine_lamp, "bench": fine_bench,
-    "mailbox": fine_mailbox, "fountain": fine_fountain}
+    "mailbox": fine_mailbox, "fountain": fine_fountain, "fence": fine_fence, "stairs": fine_stairs, "ledge": fine_ledge, "counter": fine_counter}
 ## Things tools/art/buildings.py draws over the unit drawing: this script leaves their pictures alone.
 DRAWN_OVER = ("statue", "mujer", "playground", "cedar", "olive", "poplar", "hay", "sign", "rock", "reeds", "estante", "libreria", "sofa", "mesa",
-    "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar")
+    "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar",
+    "window", "rug", "alert", "fight")
 ## Pictures the menus and the fight show at their own scale: they keep the unit.
 UNIT_THINGS = ("pipas", "palomitas", "bocata", "tortilla", "cantimplora")
 
@@ -2129,8 +2404,6 @@ def main():
         elif name not in UNIT_THINGS and name not in icons:
             im = grown(im)
         im.save(out / "objects" / f"{name}.png")
-    grown(court()).save(out / "buildings" / "court_6.png")
-    grown(steps()).save(out / "buildings" / "gradas_3.png")
     stand().save(out / "battle" / "stand.png")
     print(out, SIZE)
 
