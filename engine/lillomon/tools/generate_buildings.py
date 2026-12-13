@@ -196,7 +196,7 @@ def build(name, spec):
     if roof_kind in PITCHED:
         deep = max(deep, LEAST - 2 - walls)
     # A low building with a flat roof gets a taller front instead: a fascia over its windows.
-    walls = max(walls, LEAST - 2 - deep)
+    walls = max(walls, spec.get("least", LEAST) - 2 - deep)
     tall = 1 + deep + walls + 1
     extra_top = spec.get("top", 0)
     im = Image.new("RGBA", (wide, tall + extra_top), CLEAR)
@@ -344,14 +344,18 @@ def wheel(d, wide, top, wall_top, bottom):
     for i, (x, y) in enumerate(((-3, -2), (2, -2), (-4, 2), (3, 2), (-1, 5), (-1, 1))):
         d.rectangle((cx + x, wall_top + y, cx + x + 1, wall_top + y + 1), fill=glass[i % 4])
     for x in (3, wide - 15):
-        for i, colour in enumerate(((88, 148, 150), (176, 104, 62), (150, 154, 168), (232, 176, 72), (176, 104, 62), (88, 148, 150))):
+        drums = ((88, 148, 150), (176, 104, 62), (150, 154, 168), (232, 176, 72), (176, 104, 62))
+        count = (bottom - wall_top) // 10 + 1
+        for i in range(count):
+            colour = drums[i % len(drums)]
             y = bottom - 9 - i * 10
             d.rectangle((x, y, x + 11, y + 9), fill=colour + (255,))
             d.rectangle((x, y, x + 2, y + 9), fill=tone(colour, 0.25))
             d.rectangle((x + 9, y, x + 11, y + 9), fill=tone(colour, -0.25))
             d.line((x, y + 9, x + 11, y + 9), fill=tone(colour, -0.4))
-        d.polygon([(x - 1, bottom - 60), (x + 5, bottom - 72), (x + 6, bottom - 72), (x + 12, bottom - 60)], fill=(150, 154, 168, 255))
-        d.line((x - 1, bottom - 60, x + 5, bottom - 72), fill=(206, 210, 220, 255))
+        foot = bottom - count * 10
+        d.polygon([(x - 1, foot), (x + 5, foot - 12), (x + 6, foot - 12), (x + 12, foot)], fill=(150, 154, 168, 255))
+        d.line((x - 1, foot, x + 5, foot - 12), fill=(206, 210, 220, 255))
     patches = [(88, 148, 150), (176, 104, 62), (132, 134, 146), (206, 140, 84)]
     r = random.Random(7)
     for y in range(wall_top + 12, bottom - 4, 9):
@@ -368,24 +372,24 @@ def wheel(d, wide, top, wall_top, bottom):
 ## name -> what build() reads: floors, roof (tiles, flat, metal, zinc, dark), wall, columns of
 ## windows, windows (awning, shutters, balcony), ground (windows, shop, glass, high), door and more.
 BUILDINGS = {
-    "casa_4": {"roof": "slate", "wall": "plaster", "columns": 2, "door": "wood", "more": [chimney, mailbox]},
+    "casa_4": {"roof": "slate", "wall": "plaster", "columns": 2, "door": "wood", "door_at": 40, "more": [chimney, mailbox]},
     "casa_5": {"roof": "moss", "wall": "cream", "columns": 3, "windows": "shutters", "door": "blue", "more": [chimney, mailbox]},
-    "casa_6": {"floors": 2, "roof": "plum", "wall": "plaster", "columns": 3, "windows": "shutters", "door": "wood", "more": [mailbox]},
+    "casa_6": {"floors": 2, "roof": "plum", "wall": "plaster", "columns": 3, "windows": "shutters", "door": "wood", "door_at": 40, "more": [mailbox]},
     "farm_5": {"roof": "tiles", "wall": "plaster", "columns": 3, "windows": "shutters", "door": "green", "more": [chimney, nest]},
-    "block_4": {"floors": 3, "wall": "brick", "columns": 2, "windows": "awning", "door": "glass", "more": [aerial]},
-    "block_6": {"floors": 3, "wall": "brick", "columns": 4, "windows": "awning", "door": "glass", "more": [aerial]},
-    "brick_4": {"floors": 2, "roof": "tiles", "wall": "flint", "columns": 2, "windows": "balcony", "door": "wood"},
-    "factory_8": {"floors": 2, "roof": "tiles", "wall": "flint", "columns": 5, "windows": "balcony", "door": "arch", "door_wide": 16, "door_tall": 18},
-    "shop_4": {"wall": "cream", "ground": "shop", "door": "glass", "door_at": 46, "awning": (232, 124, 44), "sign": 30, "more": [crates]},
-    "vet_4": {"wall": "white", "ground": "shop", "door": "glass", "door_at": 44, "band": (110, 206, 170), "more": [cross]},
+    "block_4": {"floors": 3, "wall": "brick", "columns": 2, "windows": "awning", "door": "glass", "door_wide": 16, "more": [aerial]},
+    "block_6": {"floors": 3, "wall": "brick", "columns": 4, "windows": "awning", "door": "glass", "door_at": 40, "more": [aerial]},
+    "brick_4": {"floors": 2, "roof": "tiles", "wall": "flint", "columns": 2, "windows": "balcony", "door": "wood", "door_wide": 16},
+    "factory_8": {"floors": 2, "roof": "tiles", "wall": "flint", "columns": 5, "windows": "balcony", "door": "arch", "door_wide": 16, "door_tall": 18, "door_at": 72},
+    "shop_4": {"wall": "cream", "ground": "shop", "door": "glass", "door_at": 40, "awning": (232, 124, 44), "sign": 30, "more": [crates]},
+    "vet_4": {"wall": "white", "ground": "shop", "door": "glass", "door_at": 32, "door_wide": 16, "band": (110, 206, 170), "more": [cross]},
     "rambla_7": {"floors": 2, "roof": "dark", "wall": "panels", "base": "stone", "ground": "shop", "ribbon": "glass", "door": "glass", "doors": 2, "canopy": 18},
     "poli_7": {"floors": 2, "roof": "metal", "deep": 16, "wall": "cream", "ground": "high", "ribbon": "glass", "door": "blue", "doors": 2, "band": (60, 120, 200)},
-    "central_7": {"roof": "dark", "deep": 8, "wall": "white", "ground": "glass", "door": "glass", "doors": 4, "door_wide": 10, "band": (48, 60, 110)},
+    "central_7": {"floors": 2, "ribbon": "glass", "roof": "dark", "deep": 8, "wall": "white", "ground": "glass", "door": "glass", "doors": 4, "door_wide": 10, "band": (48, 60, 110), "least": 66},
     "hospital_7": {"floors": 3, "wall": "white", "ribbon": "glass", "ground": "glass", "door": "glass", "doors": 2, "canopy": 20, "more": [cross]},
-    "ayuntamiento_6": {"floors": 3, "wall": "brick", "columns": 5, "window": (8, 8), "door": "glass", "doors": 2, "more": [flags]},
-    "library_6": {"floors": 3, "roof": "zinc", "wall": "concrete", "ribbon": (232, 150, 70), "ground": "glass", "door": "glass", "doors": 2},
+    "ayuntamiento_6": {"floors": 3, "wall": "brick", "columns": 5, "window": (8, 8), "door": "glass", "door_wide": 14, "door_at": 56, "more": [flags]},
+    "library_6": {"floors": 3, "roof": "zinc", "wall": "concrete", "ribbon": (232, 150, 70), "ground": "glass", "door": "glass", "door_wide": 14, "door_at": 40},
     "station_7": {"roof": "flat", "wall": "concrete", "ground": "glass", "door": "glass", "doors": 2, "band": (36, 150, 150), "deep": 14, "more": [clock]},
-    "catedral_7": {"floors": 3, "roof": "flat", "deep": 4, "wall": "scrap", "columns": 1, "window": (0, 0), "door": "steel", "door_wide": 16, "door_tall": 20, "top": 18, "more": [wheel]},
+    "catedral_7": {"floors": 3, "roof": "flat", "deep": 4, "wall": "scrap", "columns": 1, "window": (0, 0), "door": "steel", "door_wide": 16, "door_tall": 20, "top": 18, "least": 96, "more": [wheel]},
 }
 
 

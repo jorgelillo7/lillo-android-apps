@@ -8,7 +8,7 @@ tiles/ground.png: one row of 16x16 tiles per terrain, in view/tiles.gd's TERRAIN
 6 its left and right edges, 7 its four inside corners. The view picks each 8x8 quarter of a tile
 from the column its neighbours call for.
 objects/*.png: things standing on the ground. (Buildings come from tools/generate_buildings.py,
-furniture and the playground from tools/art/buildings.py.)
+and are drawn the same way.)
 """
 import math
 import random
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
 
 INK = (44, 40, 62, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -50,6 +50,8 @@ def slabs(light, mid, dark, seed):
     return im
 
 
+LEAF = [(84, 176, 112, 255), (146, 218, 140, 255), (54, 136, 100, 255), (36, 84, 84, 255)]
+TRUNK = [(150, 104, 78, 255), (110, 74, 62, 255)]
 GRASS = [(144, 210, 150, 255), (178, 230, 172, 255), (118, 192, 134, 255)]
 TALL_GRASS = [(92, 174, 118, 255), (150, 216, 150, 255), (58, 134, 98, 255)]
 WATER = [(112, 182, 236, 255), (176, 222, 248, 255), (84, 150, 216, 255)]
@@ -137,10 +139,70 @@ def risco_face(x, y):
     if y == 8:
         return EARTH[1]
     if y == 15:
-        return EARTH[3]
+        return EARTH[2]
     if (x % 5 == 2 and y in (10, 11, 12)) or (x % 7 == 5 and y in (12, 13)):
         return EARTH[2]
     return EARTH[2] if y == 14 else EARTH[0]
+
+
+def talud(seed):
+    """A bank's face a whole tile tall, to lay under a `risco` for a higher cliff."""
+    im = Image.new("RGBA", (S, S), EARTH[0])
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            if ((x + 3 * seed) % 5 == 2 and y % 8 in (2, 3, 4)) or ((x + seed) % 7 == 5 and y % 8 in (5, 6)):
+                px[x, y] = EARTH[2]
+            elif y % 8 == 7:
+                px[x, y] = EARTH[2]
+            elif y % 8 == 0 and (x + seed) % 3:
+                px[x, y] = EARTH[1]
+    return im
+
+
+def talud_edge(kind):
+    im = talud(0)
+    d = ImageDraw.Draw(im)
+    if kind in ("rows", "outer"):
+        d.line((0, 15, 15, 15), fill=EARTH[3])
+    if kind in ("columns", "outer"):
+        d.line((0, 0, 0, 15), fill=EARTH[3])
+        d.line((15, 0, 15, 15), fill=EARTH[3])
+    return im
+
+
+def seto(seed):
+    """The top of a clipped hedge, seen from above."""
+    im = Image.new("RGBA", (S, S), LEAF[0])
+    r = random.Random(300 + seed)
+    for _ in range(5):
+        x, y = r.randrange(1, 15), r.randrange(1, 15)
+        im.putpixel((x, y), LEAF[2])
+        im.putpixel((x - 1, y - 1), LEAF[1])
+    return im
+
+
+def seto_edge(kind):
+    """A hedge's edge pieces: lit along its top, a darker face along its foot, an outline all round."""
+    im = seto(0)
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            if kind in ("rows", "outer"):
+                if y == 0 or y == 15:
+                    px[x, y] = LEAF[3]
+                elif y in (1, 2):
+                    px[x, y] = LEAF[1]
+                elif y >= 11:
+                    px[x, y] = LEAF[2]
+            if kind in ("columns", "outer") and x in (0, 15):
+                px[x, y] = LEAF[3]
+    if kind == "outer":
+        for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+            px[x, y] = CLEAR
+        for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+            px[x, y] = LEAF[3]
+    return im
 
 
 def risco_edge(kind):
@@ -425,6 +487,10 @@ def shaded(fill):
 
 def fills(name):
     """The four whole-tile variants of a terrain."""
+    if name == "talud":
+        return [talud(s) for s in range(4)]
+    if name == "seto":
+        return [seto(s) for s in range(4)]
     if name == "frente":
         return [frente(s) for s in range(4)]
     if name == "tarima":
@@ -478,7 +544,7 @@ EDGES = {
     "sand": (0, 5, [(196, 164, 112, 255), (248, 234, 194, 255)]),
 }
 ## Terrains whose edge pieces are drawn whole, by their own function.
-OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face), "risco": risco_edge, "frente": lambda kind: frente(0)}
+OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge, "tarima": shaded(tarima), "pared": walled(pared, pared_face), "risco": risco_edge, "frente": lambda kind: frente(0), "talud": talud_edge, "seto": seto_edge}
 
 
 ## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
@@ -739,7 +805,7 @@ def cedar():
     d = ImageDraw.Draw(im)
     d.rectangle((12, 36, 15, 44), fill=WOOD[2])
     d.line((12, 36, 12, 44), fill=WOOD[1])
-    deep, mid, lit = (22, 82, 70, 255), (34, 112, 88, 255), (62, 148, 108, 255)
+    deep, mid, lit = (30, 98, 88, 255), (48, 136, 106, 255), (96, 180, 130, 255)
     for top, half in ((2, 5), (10, 8), (19, 11), (28, 13)):
         d.polygon(((14 - half, top + 11), (13, top), (14, top), (13 + half, top + 11)), fill=mid)
         d.polygon(((14 - half, top + 11), (13, top), (13, top + 11)), fill=lit)
@@ -755,7 +821,7 @@ def poplar():
     im = Image.new("RGBA", (16, 46), CLEAR)
     d = ImageDraw.Draw(im)
     d.rectangle((7, 36, 8, 44), fill=WOOD[2])
-    deep, mid, lit = (40, 122, 60, 255), (74, 162, 76, 255), (132, 204, 96, 255)
+    deep, mid, lit = LEAF[2], LEAF[0], LEAF[1]
     d.ellipse((3, 1, 12, 38), fill=mid)
     d.ellipse((4, 2, 8, 30), fill=lit)
     for y in range(8, 36, 6):
@@ -788,9 +854,9 @@ def olive():
 def court():
     """A fenced sports court seen from above, six tiles by three."""
     w, h = 6 * S, 3 * S
-    im = Image.new("RGBA", (w, h), (176, 84, 70, 255))
+    im = Image.new("RGBA", (w, h), (216, 124, 100, 255))
     px = im.load()
-    green, line, rail, post = (64, 142, 104, 255), (240, 236, 224, 255), (150, 158, 170, 255), (92, 98, 112, 255)
+    green, line, rail, post = (104, 186, 136, 255), (240, 236, 224, 255), (150, 158, 170, 255), (92, 98, 112, 255)
     for y in range(8, h - 8):
         for x in range(10, w - 10):
             px[x, y] = green
@@ -852,8 +918,6 @@ def stand():
     return im
 
 
-LEAF = [(84, 176, 112, 255), (146, 218, 140, 255), (54, 136, 100, 255), (36, 84, 84, 255)]
-TRUNK = [(150, 104, 78, 255), (110, 74, 62, 255)]
 
 
 def crown(im, box, bumps=True):
@@ -907,20 +971,6 @@ def bush():
     return outlined(im, LEAF[3])
 
 
-def hedge():
-    """A clipped hedge that fills its tile, so a row of them joins into one."""
-    im = Image.new("RGBA", (S, S), LEAF[0])
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 1, 15, 3), fill=LEAF[1])
-    d.rectangle((0, 11, 15, 14), fill=LEAF[2])
-    d.line((0, 0, 15, 0), fill=LEAF[3])
-    d.line((0, 15, 15, 15), fill=LEAF[3])
-    for x, y in ((2, 6), (7, 8), (12, 5), (5, 9), (10, 7), (14, 9)):
-        d.point((x, y), fill=LEAF[2])
-        d.point((x + 1, y - 1), fill=LEAF[1])
-    return im
-
-
 def flowers():
     """Two patches of flowers, side by side: red and white, yellow and pink."""
     im = Image.new("RGBA", (2 * S, S), CLEAR)
@@ -962,25 +1012,48 @@ def mailbox():
 
 
 def stairs():
-    """Steps cut into a bank: they cover the earth face of the tile they stand on."""
+    """Steps cut into a bank, a whole tile of them: on a `risco` or on the `talud` under it."""
     im = Image.new("RGBA", (S, S), CLEAR)
     d = ImageDraw.Draw(im)
     stone = [(214, 208, 198, 255), (240, 236, 226, 255), (166, 158, 156, 255)]
-    for i, y in enumerate((6, 9, 12)):
-        d.rectangle((2, y, 13, y + 2), fill=stone[0])
+    for y in (0, 4, 8, 12):
+        d.rectangle((2, y, 13, y + 3), fill=stone[0])
         d.line((2, y, 13, y), fill=stone[1])
-        d.line((2, y + 2, 13, y + 2), fill=stone[2])
-    d.rectangle((2, 15, 13, 15), fill=stone[2])
-    d.line((1, 5, 1, 15), fill=EARTH[3])
-    d.line((14, 5, 14, 15), fill=EARTH[3])
+        d.line((2, y + 3, 13, y + 3), fill=stone[2])
+    d.line((1, 0, 1, 15), fill=EARTH[3])
+    d.line((14, 0, 14, 15), fill=EARTH[3])
     return im
+
+
+def playground():
+    """A play tower with a slide and a ladder on a pad of soft flooring."""
+    im = Image.new("RGBA", (44, 42), CLEAR)
+    d = ImageDraw.Draw(im)
+    for i, x in enumerate(range(2, 42, 8)):
+        for k, y in enumerate((30, 35)):
+            d.rectangle((x, y, x + 7, y + 4), fill=RUBBER[(i + k) % 4])
+    block(d, (14, 14, 27, 33), (214, 172, 122))
+    d.rectangle((16, 22, 25, 33), fill=(120, 84, 62, 255))
+    block(d, (14, 14, 27, 20), (96, 180, 130))
+    d.polygon([(11, 14), (20, 3), (21, 3), (30, 14)], fill=(232, 96, 84, 255))
+    d.line((11, 14, 20, 3), fill=(248, 150, 130, 255))
+    d.line((12, 14, 29, 14), fill=(176, 62, 66, 255))
+    d.polygon([(28, 20), (31, 20), (41, 34), (36, 34)], fill=(250, 206, 76, 255))
+    d.line((31, 20, 41, 34), fill=(206, 150, 50, 255))
+    d.line((28, 20, 36, 34), fill=(255, 236, 150, 255))
+    for x in (6, 12):
+        d.line((x, 20, x, 34), fill=(96, 160, 226, 255))
+    for y in range(22, 34, 3):
+        d.line((6, y, 12, y), fill=(96, 160, 226, 255))
+    d.line((6, 20, 14, 20), fill=(96, 160, 226, 255))
+    return outlined(im)
 
 
 def reeds():
     """A clump of reeds and bulrushes, to stand in the water or on its bank."""
     im = Image.new("RGBA", (S, S), CLEAR)
     d = ImageDraw.Draw(im)
-    green, light, dark, head = (86, 164, 78, 255), (150, 210, 104, 255), (44, 108, 62, 255), (134, 88, 54, 255)
+    green, light, dark, head = LEAF[0], LEAF[1], LEAF[2], (134, 88, 54, 255)
     for x, top, lean, tone in ((1, 7, 0, dark), (2, 5, 1, green), (4, 2, 0, light), (5, 6, -1, dark), (6, 4, 0, green), (8, 1, 0, light),
             (9, 5, 1, dark), (10, 3, 0, green), (12, 2, 0, light), (13, 6, 1, green), (14, 8, 0, dark)):
         d.line((x, 14, x + lean, top), fill=tone)
@@ -1498,8 +1571,8 @@ def main():
     out = ROOT / "assets"
     ground().save(out / "tiles" / "ground.png")
     objects = {
-        "tree": tree(), "bush": bush(), "flowers": flowers(), "hedge": hedge(), "rock": rock(), "mailbox": mailbox(),
-        "stairs": stairs(), "fence": fence(),
+        "tree": tree(), "bush": bush(), "flowers": flowers(), "rock": rock(), "mailbox": mailbox(),
+        "stairs": stairs(), "playground": playground(), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),

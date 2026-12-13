@@ -197,3 +197,14 @@ func test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture() -> vo
 		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % name), "a picture for %s" % name)
 	for letter in LillomonTiles.ON_NEIGHBOUR:
 		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter), "'%s' is a thing" % letter)
+
+
+func test_every_building_covers_the_tiles_it_stands_on() -> void:
+	for map in LillomonMaps.MAPS:
+		for b in LillomonTiles.buildings(map):
+			var picture: Texture2D = load(b.picture)
+			assert_not_null(picture, "%s has no picture %s" % [map, b.picture])
+			if picture == null:
+				continue
+			assert_eq(picture.get_width(), b.size.x * LillomonTiles.SIZE, "%s is as wide as its tiles in %s" % [b.picture, map])
+			assert_gte(picture.get_height(), b.size.y * LillomonTiles.SIZE, "%s is as tall as its tiles in %s" % [b.picture, map])
