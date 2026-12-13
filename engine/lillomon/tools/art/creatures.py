@@ -95,6 +95,7 @@ def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None):
     cells = _cells(im) if kin else None
     if cells and max(cells.size) <= grid:
         cut = _in_family(cells, cells.getchannel("A"), kin, colours * 2 // 3)
+        _ink_rim(cut)
         out.paste(cut, ((grid - cut.width) // 2, grid - cut.height))
         out.save(dst)
         return
@@ -170,6 +171,16 @@ def _drop_specks(im, least=12):
         if len(group) < least:
             for at in group:
                 px[at] = (0, 0, 0, 0)
+
+def _ink_rim(im, dark=105):
+    """Turns the dark pixels on the rim of `im` to INK: an outline the model drew in a dark colour of its own."""
+    px = im.load()
+    def clear(x, y): return not (0 <= x < im.width and 0 <= y < im.height) or not px[x, y][3]
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and 0.3 * r + 0.59 * g + 0.11 * b < dark and any(clear(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = (*INK, 255)
 
 def _in_family(small, alpha, kin, colours):
     """`small` in the colours of `kin` plus `colours` more, cut from the pixels no colour of `kin` is near."""

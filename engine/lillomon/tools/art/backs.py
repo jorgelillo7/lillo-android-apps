@@ -22,7 +22,7 @@ OUT = PICTURES / "back"
 SHEETS = Path(__file__).parent / "source" / "backs"
 EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chisparron", "liebarro", "cardillo", "latacol",
     "ciguin", "chivasco", "lucerna", "nocturcio", "parlotin",
-    "cigona", "cabrasa", "erizal", "barrizal", "pregonal", "siestal", "verbenal",
+    "cigona", "cabrasa", "erizal", "barrizal", "pregonal", "siestal", "verbenal", "parlanchon",
     "acequion", "murallon", "relampardal", "campanaria", "hornazo", "cardonal", "sedalia", "farolera", "trasnochon",
     "bidoncol", "madejo", "barbillo", "barbazo", "chatarraca", "muellin", "castasca"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
@@ -37,9 +37,9 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 
 ## What the model gets wrong about one creature's back, said to it.
 NOTES = {
-  "siestal": (" Its back is smooth plain leaf-green feathers crossed by four straight horizontal darker green bands from "
-    "side to side, like the slats of a roll-up window blind. It is a bird: no shell, no plates, no hexagons, no "
-    "scales, nothing like a turtle or a tortoise."),
+  "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
+    "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
+    "nothing like a turtle or a tortoise."),
 }
 
 def cut(name):
