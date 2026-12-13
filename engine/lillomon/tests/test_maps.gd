@@ -80,6 +80,26 @@ func test_a_game_is_saved_and_read_back() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
+func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
+	var ids := {}
+	for map: String in LillomonMaps.MAPS:
+		for find: Dictionary in LillomonMaps.finds(map):
+			var at := Vector2i(find.at[0], find.at[1])
+			assert_false(ids.has(find.id), "%s is one thing" % find.id)
+			ids[find.id] = true
+			assert_true(LillomonItems.ORDER.has(find.item), "%s holds something the bag knows" % find.id)
+			assert_true(LillomonMaps.walkable(map, at), "%s lies on open ground" % find.id)
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s is not under a tree's top" % find.id)
+			assert_true(LillomonMaps.exit_at(map, at).is_empty() and LillomonMaps.sign_at(map, at) == "")
+			var beside := 0
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				beside += 1 if LillomonMaps.walkable(map, at + d) else 0
+			assert_gt(beside, 0, "%s can be stood beside" % find.id)
+			for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+				assert_ne(Vector2i(n.at[0], n.at[1]), at, find.id)
+	assert_gte(ids.size(), 6, "there are things to find on the way")
+
+
 func test_both_languages_have_the_same_words() -> void:
 	assert_eq(LillomonTexts.WORDS.es.keys(), LillomonTexts.WORDS.en.keys())
 	for id in LillomonMaps.MAPS:

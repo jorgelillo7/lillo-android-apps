@@ -410,6 +410,9 @@ func _people() -> void:
 
 	if world.map == "valleaguado" and save.flags.get("rival", false) and not save.flags.get(MASCOT, false) and not world.people.has(MASCOT):
 		world.add_person(MASCOT, MASCOT, MASCOT_AT + (Vector2i.RIGHT if world.player_at == MASCOT_AT else Vector2i.ZERO), "down")
+	for find: Dictionary in LillomonMaps.finds(world.map):
+		if not save.flags.get(LillomonMaps.FOUND + find.id, false) and not world.people.has(find.id):
+			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
 	_mark_fights()
 
 
@@ -509,6 +512,16 @@ func _action() -> void:
 		world.interact()
 
 
+## The player takes a thing found on the ground: it goes in the bag, once.
+func _pick_up(find: Dictionary) -> void:
+	save.flags[LillomonMaps.FOUND + find.id] = true
+	save.give({find.item: 1})
+	world.remove_person(find.id)
+	_keep()
+	LillomonSound.play("heal")
+	await _tell(texts.t("found") % texts.t("item_" + find.item))
+
+
 func _interacted(kind: String, id: String) -> void:
 	if kind == "sign":
 		if id == "sign_incidents":
@@ -516,6 +529,10 @@ func _interacted(kind: String, id: String) -> void:
 		else:
 			await _tell(texts.t(id))
 		return
+	for find: Dictionary in LillomonMaps.finds(world.map):
+		if find.id == id:
+			await _pick_up(find)
+			return
 	var who := LillomonMaps.npc(world.map, id)
 	match id:
 		"charo":

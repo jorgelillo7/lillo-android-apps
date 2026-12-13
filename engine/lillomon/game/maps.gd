@@ -24,10 +24,13 @@ const NIGHT := [20, 6]
 ##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
 ##               stamp (the stamp won from them), needs [ids to beat first],
 ##               walks (the far end of a straight beat they walk from `at` and back)}],
+##        finds (optional) [{id, at, item}]: a thing lying on the ground, taken once (FOUND + id),
 ##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
 ##        wild [species], night [species that only come out at night], rare (species, "" for none),
 ##        levels [min, max]}
 ## A road that is not open yet has no exit: a guard stands at its end.
+## The start of the flag a save keeps for each thing found.
+const FOUND := "found_"
 const MAPS := {
 	"granja": {
 		"rows": [
@@ -83,6 +86,7 @@ const MAPS := {
 			{"id": "pescador", "at": [13, 10], "actor": "pescador", "facing": "left", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
+		"finds": [{"id": "find_humedal", "at": [5, 11], "item": "cantimplora"}],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
 		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
 	},
@@ -113,6 +117,7 @@ const MAPS := {
 			{"id": "nina_fuente", "at": [8, 11], "actor": "chavala", "facing": "left", "name": "nina"},
 			{"id": "corredor_puerto", "at": [17, 10], "actor": "corredor", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
 		],
+		"finds": [{"id": "find_puerto", "at": [22, 1], "item": "bocata"}],
 		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"14,11": "court_6"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -152,6 +157,7 @@ const MAPS := {
 			{"id": "peregrino", "at": [6, 12], "actor": "peregrino", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
+		"finds": [{"id": "find_casco", "at": [24, 16], "item": "palomitas"}],
 		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,13": "central_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -188,6 +194,7 @@ const MAPS := {
 			{"id": "guardia_cerro", "at": [14, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
 			{"id": "patinadora", "at": [9, 16], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
 		],
+		"finds": [{"id": "find_valleaguado", "at": [30, 16], "item": "pipas"}],
 		"signs": [{"at": [17, 15], "text": "sign_rambla"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -217,6 +224,7 @@ const MAPS := {
 			{"id": "viajero", "at": [14, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
 		],
+		"finds": [{"id": "find_estacion", "at": [1, 8], "item": "bocata"}],
 		"signs": [{"at": [15, 7], "text": "sign_estacion"}], "pictures": {},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
@@ -243,6 +251,7 @@ const MAPS := {
 			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "vecina", "says": "celadora"},
 			{"id": "entrenadora_2", "at": [20, 8], "actor": "exploradora", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
+		"finds": [{"id": "find_canada", "at": [27, 1], "item": "tortilla"}],
 		"signs": [{"at": [8, 8], "text": "sign_canada"}, {"at": [18, 4], "text": "sign_hospital"}], "pictures": {"11,1": "hospital_7"},
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
 	},
@@ -369,6 +378,11 @@ static func sign_at(map: String, at: Vector2i) -> String:
 		if Vector2i(s.at[0], s.at[1]) == at:
 			return s.text
 	return ""
+
+
+## The things lying on the ground of `map`.
+static func finds(map: String) -> Array:
+	return MAPS[map].get("finds", [])
 
 
 ## The exit under `at`: {to, land} or {}.

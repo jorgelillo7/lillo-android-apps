@@ -611,6 +611,32 @@ func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_awa
 	assert_null(game.get_viewport().gui_get_focus_owner())
 
 
+func test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	var find: Dictionary = LillomonMaps.finds("puerto")[0]
+	var at := Vector2i(find.at[0], find.at[1])
+	var beside := at + Vector2i.LEFT
+	game.save.map = "puerto"
+	game.save.at = beside
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game.world.show_map("puerto", beside, "right")
+	game._announce()
+	assert_eq(game.world.person_at(at), find.id, "it lies there, in the way")
+	var had := int(game.save.bag.get(find.item, 0))
+	game.world.interact()
+	await _play(_free)
+	assert_eq(int(game.save.bag.get(find.item, 0)), had + 1)
+	assert_true(game.save.flags.get(LillomonMaps.FOUND + find.id, false))
+	assert_eq(game.world.person_at(at), "", "taken, the ground is clear")
+	assert_true(LillomonSave.load_from().flags.get(LillomonMaps.FOUND + find.id, false), "and the save knows")
+	game.world.show_map("puerto", beside, "right")
+	game._announce()
+	assert_eq(game.world.person_at(at), "", "coming back, it is not there again")
+
+
 func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true

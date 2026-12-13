@@ -37,6 +37,20 @@ const FIGHT_MARK := [
 	"....#o#....",
 	".....#.....",
 ]
+## Something lying on the ground to be picked up: a tied sack.
+const FIND := [
+	"....##....",
+	"...#ss#...",
+	"..#sSSs#..",
+	"...#rr#...",
+	"..#ssss#..",
+	".#sSsssS#.",
+	"#sSssssss#",
+	"#sssssssS#",
+	"#sSssssSS#",
+	".########.",
+]
+const FIND_INKS := {"#": Color("2b2340"), "s": Color("d9a05b"), "S": Color("b97a3c"), "r": Color("d9482b")}
 const FIGHT_MARK_INKS := {"#": Color("2b2340"), "o": Color("fff6e0"), "X": Color("d9482b")}
 ## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
@@ -251,6 +265,30 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 	standing.add_child(sprite)
 	_place(sprite, at, look, 0)
 	people[id] = {"sprite": sprite, "at": at}
+
+
+## Lays a thing to be found on `at`: it is in the way, and the action button facing it takes it.
+func add_find(id: String, at: Vector2i) -> void:
+	var sprite := Sprite2D.new()
+	var drawn := "res://assets/objects/find.png"
+	sprite.texture = load(drawn) if ResourceLoader.exists(drawn) else _inked("find", FIND, FIND_INKS)
+	sprite.centered = false
+	sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height() - 2.0)
+	standing.add_child(sprite)
+	sprite.position = _spot(at)
+	people[id] = {"sprite": sprite, "at": at}
+
+
+## A small picture written as rows of letters, each letter an ink; "." is clear.
+func _inked(key: String, rows: Array, inks: Dictionary) -> Texture2D:
+	if not pictures.has(key):
+		var image := Image.create(str(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
+		for y in rows.size():
+			for x in str(rows[y]).length():
+				if inks.has(rows[y][x]):
+					image.set_pixel(x, y, inks[rows[y][x]])
+		pictures[key] = ImageTexture.create_from_image(image)
+	return pictures[key]
 
 
 func remove_person(id: String) -> void:

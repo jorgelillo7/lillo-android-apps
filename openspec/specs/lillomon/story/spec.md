@@ -93,6 +93,18 @@ the player SHALL not step onto theirs, and they SHALL stand still while anybody 
 - *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
   `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
 
+### Requirement: Things to find
+
+Maps SHALL hold things lying on open ground, in sight and off the ways in and out. The action
+button facing one SHALL put it in the bag and say what it is; each is found once in a game and the
+save keeps that.
+
+#### Scenario: picking something up
+- **WHEN** the player takes a thing found on the ground **THEN** the bag holds one more of it and the ground is clear
+- **WHEN** the map is entered again, or the game opened again **THEN** it is not there
+- *Verifies:* `test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good`,
+  `test_things_to_find_lie_in_sight_on_open_ground_one_flag_each`
+
 ### Requirement: The demo's end
 
 Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
