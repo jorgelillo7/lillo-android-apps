@@ -1019,7 +1019,67 @@ def shore(at):
     return round((K - 0.5) * (0.5 + 0.3 * math.sin(2 * turn) + 0.2 * math.sin(3 * turn + 1)))
 
 
-FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge}
+def fine_track(seed):
+    """Railway track: ballast, wooden sleepers across and two steel rails lit along their top."""
+    im = speckled((128, 112, 100, 255), [(104, 90, 82, 255), (150, 134, 120, 255), (104, 90, 82, 255), (166, 150, 134, 255)], 500 + seed, 16)
+    d = ImageDraw.Draw(im)
+    for x in range(3, SIZE, 8):
+        d.rectangle((x, 2, x + 4, SIZE - 3), fill=(110, 78, 58, 255))
+        d.line((x, 2, x, SIZE - 3), fill=(140, 102, 74, 255))
+        d.line((x + 4, 2, x + 4, SIZE - 3), fill=(84, 58, 46, 255))
+        d.point((x + 2, 4 + (x + seed * 3) % 5), fill=(84, 58, 46, 255))
+    for y in (SIZE // 4 - 2, SIZE * 3 // 4 - 2):
+        d.line((0, y, SIZE, y), fill=(232, 236, 244, 255))
+        d.line((0, y + 1, SIZE, y + 1), fill=(170, 176, 196, 255))
+        d.line((0, y + 2, SIZE, y + 2), fill=(112, 116, 140, 255))
+        d.line((0, y + 3, SIZE, y + 3), fill=(52, 44, 48, 255))
+    return im
+
+
+FINE["track"] = fine_track
+## A wall's top face where it meets the floor: lit line, cap, shade, from the floor inwards.
+CAPS = {"pared": [(250, 244, 226, 255), (236, 224, 198, 255), (206, 190, 160, 255)],
+    "muro": [(150, 156, 184, 255), (112, 116, 146, 255), (74, 76, 104, 255)]}
+CAP_WIDE = 6
+
+
+def fine_wall_edge(name, face):
+    """Edge pieces for a wall seen from above: where floor lies beside or above it, a pale cap along that side, so
+    a room reads as a box; where floor lies below it, the wall's own face."""
+    lit, cap, shade = CAPS[name]
+
+    def tone(depth):
+        return INK if depth == 0 else lit if depth == 1 else shade if depth == CAP_WIDE - 1 else cap
+
+    def edge(kind):
+        im = tiles(name)[0]
+        px = im.load()
+        half, last = SIZE // 2, SIZE - 1
+        for y in range(SIZE):
+            for x in range(SIZE):
+                side = min(x, last - x)
+                if kind == "inner":
+                    far = max(side, min(y, last - y))
+                    if far < CAP_WIDE:
+                        px[x, y] = tone(far)
+                    continue
+                if kind in ("rows", "outer") and y >= half:
+                    px[x, y] = face(x // K, S // 2 + (y - half) // K)
+                    if kind == "outer" and side == 0:
+                        px[x, y] = INK
+                    continue
+                depths = []
+                if kind in ("rows", "outer") and y < CAP_WIDE:
+                    depths.append(y)
+                if kind in ("columns", "outer") and side < CAP_WIDE:
+                    depths.append(side)
+                if depths:
+                    px[x, y] = tone(min(depths))
+        return im
+    return edge
+
+
+FINE_EDGES = {"seto": fine_seto_edge, "risco": fine_risco_edge, "pared": fine_wall_edge("pared", pared_face), "muro": fine_wall_edge("muro", muro_face)}
 
 
 def edged(name, kind):
