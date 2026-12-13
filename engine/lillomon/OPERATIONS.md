@@ -60,11 +60,14 @@ at; `MEETS` in the tool, the teams `duel` and `audit` use, is kept near those. A
 map goes into the tool's `TRAINERS`, in the order the map gives them.
 
 - **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
-  fights, coins and levels at each gate. On normal the naive bot reaches the stamp after seven to
-  ten wild fights and one or two lost fights, most of them to the leader.
+  fights, coins and levels at each gate. On normal the naive bot reaches the stamp after about
+  seven wild fights and one lost fight, most often to the leader; on tough after three to five lost.
 - **`duel`**: the share of fights each bot wins against each trainer with the team a player has
   there (`MEETS`). On normal the naive bot wins nine in ten against the first trainers and about
-  one in seven against the leader; the thinker about half. A third bot, `rester`, rests before
+  four in ten against the leader; the thinker about seven in ten. On tough the leader is one in
+  nine and about half: the aim normal had while she stood at level 12, where a player who only
+  pressed the hardest hit met a wall at the first stamp. `audit` gives the same by starter; the
+  three stay within twenty points of each other on normal. A third bot, `rester`, rests before
   every hit: it must stay under the thinker, or resting has become the whole answer.
 
 Run both after changing a team, a reward, a price or a rule of the fight.

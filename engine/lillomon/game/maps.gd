@@ -264,7 +264,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}],
 		"npcs": [
-			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["liebarro", 10], ["latacol", 10], ["madejo", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
+			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "vecino", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
 			{"id": "aprendiza_2", "at": [10, 6], "actor": "nina", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
 			{"id": "vet_realsitio", "at": [20, 15], "actor": "vet", "facing": "down", "name": "vet", "vet": true},

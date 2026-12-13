@@ -66,8 +66,8 @@ about 1,000 coins has nothing to spend it on. Before a bet ships, at least two o
 What Google and the rating bodies publish (read 13 Dec 2026):
 
 - Google Play's gambling policy is about real money. It bars "content or services that enable or
-  facilitate users' ability to wager, stake, or participate using real money (including in-app
-  items purchased with money) to obtain a prize of real world monetary value", and lists as a
+  facilitate users' ability to wager, stake, or participate [...] (including in-app items purchased
+  with money) [...] to obtain a prize of real world monetary value", and lists as a
   violation "Apps that accept or manage wagers, in-app currencies, winnings, or deposits in order
   to gamble for, or obtain a physical or monetary prize."
   ([Real-Money Gambling, Games, and Contests](https://support.google.com/googleplay/android-developer/answer/9877032?hl=en)).
