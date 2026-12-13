@@ -27,7 +27,7 @@ static func heals(item: String, who: LillomonMonster) -> int:
 	if item == BOCATA:
 		most = mini(most, int(ceil(who.max_hp() * BOCATA_SHARE)))
 	return mini(most, who.max_hp() - who.hp)
-## What Aunt Charo hands over after the first fight.
+## What Aunt Tere hands over after the first fight.
 const FIRST_BAG := {PIPAS: 5, BOCATA: 3, CANTIMPLORA: 2}
 ## Names an item had in older saved games.
 const FORMER := {"cesta": PIPAS}

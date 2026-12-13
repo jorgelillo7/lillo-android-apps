@@ -48,7 +48,7 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 
 
 func test_every_person_has_a_walking_sheet() -> void:
-	var ids := ["chica", "chico", "rival", "charo", "madre", "abuelo", "nina", "vecino", "revisor"]
+	var ids := ["chica", "chico", "rival", "tere", "madre", "abuelo", "nina", "vecino", "revisor"]
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			if not n.actor in ids:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exports the APK (arm64), installs it clean on the running emulator and plays the opening on the
-# real screens: the title, a new game, the hero, the letter, the walk to Aunt Charo, the choice of
+# real screens: the title, a new game, the hero, the letter, the walk to Aunt Tere, the choice of
 # a lillomon, the fight with the rival and the team screen; then the game is killed and started
 # again, and "Continue" must bring the farm back, upright and sideways.
 # Fails on a crash, the process gone, the game not in front, or any error Godot logs (a script
@@ -36,9 +36,9 @@ hold() { "$ADB" shell input swipe "$(px "$1")" "$(py "$2")" "$(px "$1")" "$(py "
 a_button() { at 0.857 0.908 "${1:-1.5}"; }
 a_button 2            # the letter closes
 hold 0.176 0.868 4000 # up the path to the house
-hold 0.259 0.906 2500 # right, to Aunt Charo's side
+hold 0.259 0.906 2500 # right, to Aunt Tere's side
 hold 0.259 0.906 300  # facing her
-shot charo
+shot tere
 for _ in 1 2 3 4 5 6 7; do a_button; done
 shot choose
 at 0.200 0.470 2      # the first lillomon

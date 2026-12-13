@@ -356,7 +356,7 @@ func test_both_languages_have_the_same_words() -> void:
 					assert_true(LillomonTexts.WORDS.es.has(key), key)
 				for member in n.team:
 					assert_true(LillomonBestiary.SPECIES.has(member[0]), n.id)
-			elif not n.get("vet", false) and not n.has("shop") and not ["charo", "madre"].has(n.id):
+			elif not n.get("vet", false) and not n.has("shop") and not ["tere", "madre"].has(n.id):
 				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
 
 

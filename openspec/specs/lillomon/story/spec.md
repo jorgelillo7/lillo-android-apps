@@ -79,7 +79,7 @@ gives way to the trainer's, or to none, without an error.
 
 Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) SHALL have at least
 four people who only talk, and whoever only talks SHALL say something else when spoken to again,
-coming round to the first after the last; Aunt Charo speaks by the stage of the story, and the
+coming round to the first after the last; Aunt Tere speaks by the stage of the story, and the
 guard at the bridge has his two lines and says so. A beaten trainer SHALL have more than one thing
 to say too, but the leader, who shows the closing screen again. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
 a straight line between two tiles and back, in plain sight, off the ways in and out, standing a

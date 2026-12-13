@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ng7y15dfgx41"
-path="res://.godot/imported/charo.png-e8deeba80c3993c673084af1b3395c12.ctex"
+path="res://.godot/imported/tere.png-1f4837b224cb7d3cf0efe02ff8bd8bad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/charo.png"
-dest_files=["res://.godot/imported/charo.png-e8deeba80c3993c673084af1b3395c12.ctex"]
+source_file="res://assets/portraits/tere.png"
+dest_files=["res://.godot/imported/tere.png-1f4837b224cb7d3cf0efe02ff8bd8bad.ctex"]
 
 [params]
 

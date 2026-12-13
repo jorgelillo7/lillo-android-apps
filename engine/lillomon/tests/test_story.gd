@@ -1179,7 +1179,7 @@ func test_a_trainer_stands_behind_their_creature_with_their_team_counted() -> vo
 
 
 func test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not() -> void:
-	assert_eq(game._face({"id": "charo", "actor": "charo"}), "charo")
+	assert_eq(game._face({"id": "tere", "actor": "tere"}), "tere")
 	assert_eq(game._face({"id": "nobody_1", "name": "rival", "actor": "vecino"}), "rival", "a face may be shared by a trade")
 	assert_eq(game._face({"id": "nobody_1", "name": "nobody", "actor": "no_figure"}), "", "no picture, no face")
 	game.dialog.say("X", "no_such_face", ["…"])

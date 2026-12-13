@@ -614,7 +614,7 @@ CAST = {
     "chico": {"build": "teen", "hair": BROWN, "style": "spiky", "top": (30, 176, 164), "outfit": "hoodie", "legs": JEANS, "extras": ["pack"], "pack": (214, 64, 58), "shoes": (236, 236, 240)},
     "chica": {"build": "teen", "hair": DARK, "style": "ponytail", "top": (255, 206, 40), "outfit": "jacket", "legs": JEANS, "extras": ["pack"], "pack": (36, 150, 150), "shoes": (226, 85, 58)},
     "rival": {"build": "teen", "skin": "tan", "hair": BLACK, "style": "curly", "top": (104, 62, 160), "outfit": "tracksuit", "legs": (40, 40, 54), "shoes": WHITE},
-    "charo": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "bun", "hat": ("straw", (240, 206, 110)), "top": (204, 90, 80), "outfit": "overalls", "legs": (80, 130, 90), "shoes": (96, 68, 54)},
+    "tere": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "bun", "hat": ("straw", (240, 206, 110)), "top": (204, 90, 80), "outfit": "overalls", "legs": (80, 130, 90), "shoes": (96, 68, 54)},
     "madre": {"build": "adult", "hair": CHESTNUT, "style": "long", "top": (232, 130, 150), "outfit": "cardigan", "legs": (110, 90, 150)},
     "abuelo": {"build": "elder", "hair": WHITE_HAIR, "style": "bald", "hat": ("boina", (70, 62, 66)), "top": (130, 150, 110), "outfit": "vest", "detail": (232, 228, 214), "legs": (110, 96, 80), "extras": ["cane", "moustache"]},
     "nina": {"build": "child", "hair": BLONDE, "style": "pigtails", "top": (240, 120, 170), "outfit": "dress", "legs": (150, 110, 200), "shoes": (226, 85, 58)},

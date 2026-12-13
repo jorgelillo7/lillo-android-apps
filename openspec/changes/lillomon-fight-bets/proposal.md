@@ -52,7 +52,7 @@ the way.
 ## The coin sinks it needs first
 
 Today the only things worth saving for are the tortilla wedge (45), palomitas (30) and the canteen
-(25); mum and Aunt Charo refill bocatas and pipas for nothing. A bet that can double income to
+(25); mum and Aunt Tere refill bocatas and pipas for nothing. A bet that can double income to
 about 1,000 coins has nothing to spend it on. Before a bet ships, at least two of:
 
 1. **A paid return fight**: a beaten trainer fights again for a fee, for experience and no prize.

@@ -178,7 +178,7 @@ func best_level() -> int:
 ## What the player is after now: [key of its line, how far along, out of how many].
 func goal() -> Array:
 	if not flags.get("rival", false):
-		return ["goal_charo", 0, 0]
+		return ["goal_tere", 0, 0]
 	if not stamps.is_empty():
 		return ["goal_done", 0, 0]
 	if flags.get("rematch", false):

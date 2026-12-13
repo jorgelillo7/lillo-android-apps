@@ -680,7 +680,7 @@ func test_people_say_something_new_each_time_and_come_round_again() -> void:
 	assert_eq(texts.saying("pastor", 0), texts.lines("pastor"))
 	assert_eq(texts.saying("pastor", 1), texts.lines("pastor_2"))
 	assert_eq(texts.saying("pastor", 3), texts.lines("pastor"))
-	assert_eq(texts.saying("charo_go", 5), texts.lines("charo_go"), "someone with one saying repeats it")
+	assert_eq(texts.saying("tere_go", 5), texts.lines("tere_go"), "someone with one saying repeats it")
 	for language in ["es", "en"]:
 		texts.language = language
 		for map in LillomonMaps.MAPS:
@@ -688,7 +688,7 @@ func test_people_say_something_new_each_time_and_come_round_again() -> void:
 				var name: String = npc.get("name", npc.id)
 				var says: String = "vet" if npc.get("vet", false) else ("shop" if npc.has("shop") else npc.get("says", npc.id))
 				assert_true(texts.t("name_" + name) != "name_" + name, "%s has a name" % npc.id)
-				assert_true(npc.id == "charo" or not texts.lines(says).is_empty(), "%s has something to say" % npc.id)
+				assert_true(npc.id == "tere" or not texts.lines(says).is_empty(), "%s has something to say" % npc.id)
 
 
 func test_every_technique_explains_itself() -> void:
@@ -724,8 +724,8 @@ func test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_t
 		texts.language = language
 		for map: String in LillomonMaps.MAPS:
 			for npc: Dictionary in LillomonMaps.MAPS[map].npcs:
-				# Charo speaks by the story's stage, and the bridge's guard jokes that two lines are all he has.
-				if npc.has("team") or npc.has("shop") or npc.get("vet", false) or ["charo", "guardia_puente"].has(npc.id):
+				# Tere speaks by the story's stage, and the bridge's guard jokes that two lines are all he has.
+				if npc.has("team") or npc.has("shop") or npc.get("vet", false) or ["tere", "guardia_puente"].has(npc.id):
 					continue
 				var says: String = npc.get("says", npc.id)
 				assert_ne(texts.saying(says, 1), texts.saying(says, 0), "%s says something else the second time" % npc.id)
@@ -812,7 +812,7 @@ func test_a_line_is_known_by_its_first_form_and_grows_with_level() -> void:
 
 func test_the_goal_follows_the_story() -> void:
 	var save := LillomonSave.new()
-	assert_eq(save.goal()[0], "goal_charo")
+	assert_eq(save.goal()[0], "goal_tere")
 	save.party = [LillomonMonster.new("ciguin", 5)]
 	save.flags["rival"] = true
 	assert_eq(save.goal(), ["goal_catch", 0, LillomonSave.CAPTURES_FOR_RIVAL])

@@ -68,7 +68,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [10, 13], "to": "humedal", "land": [10, 1]}, {"at": [11, 13], "to": "humedal", "land": [11, 1]}],
 		"npcs": [
-			{"id": "charo", "at": [14, 4], "actor": "charo", "facing": "down"},
+			{"id": "tere", "at": [14, 4], "actor": "tere", "facing": "down"},
 			{"id": "pastor", "at": [5, 10], "actor": "pastor", "facing": "right"},
 		],
 		"signs": [], "pictures": {},

@@ -28,7 +28,7 @@ const QUIET_DAYS := 2
 ## The most one frame adds to the time played, in seconds: the long frame that follows a pause or
 ## the app coming back from the background is not time played.
 const PLAYED_FRAME_MOST := 1.0
-## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Charo's
+## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Tere's
 ## pocket money with the first bag.
 const VET_FEE := 10
 const PRIZE_PER_LEVEL := 6
@@ -36,7 +36,7 @@ const POCKET_MONEY := 30
 const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
-const CHARO_BASKETS := 5
+const TERE_BASKETS := 5
 ## The creature the rival has caught by the second fight.
 const RIVAL_SECOND := "nocturcio"
 ## The highest his strongest stands in that fight: two under the first leader's.
@@ -639,14 +639,14 @@ func _interacted(kind: String, id: String) -> void:
 			return
 	var who := LillomonMaps.npc(world.map, id)
 	match id:
-		"charo":
+		"tere":
 			if save.started():
-				await _say("charo", "charo", "charo_again")
-				var baskets := save.top_up(LillomonItems.PIPAS, CHARO_BASKETS)
+				await _say("tere", "tere", "tere_again")
+				var baskets := save.top_up(LillomonItems.PIPAS, TERE_BASKETS)
 				if baskets > 0:
 					_keep()
 					LillomonSound.play("heal")
-					await _tell(texts.t("charo_baskets") % baskets)
+					await _tell(texts.t("tere_baskets") % baskets)
 			else:
 				await _first_lillomon()
 		"madre":
@@ -845,9 +845,9 @@ static func prize_of(foes: Array) -> int:
 	return PRIZE_PER_LEVEL * top
 
 
-## Aunt Charo's three lillomon, the choice, the rival and the first fight.
+## Aunt Tere's three lillomon, the choice, the rival and the first fight.
 func _first_lillomon() -> void:
-	await _say("charo", "charo", "charo_hello")
+	await _say("tere", "tere", "tere_hello")
 	world.locked = true
 	screens.show_starters()
 	var chosen: String = await screens.starter_chosen
@@ -857,7 +857,7 @@ func _first_lillomon() -> void:
 	team_button.visible = true
 	save.note_owned()
 	_keep()
-	await _say("charo", "charo", "charo_after_pick")
+	await _say("tere", "tere", "tere_after_pick")
 	world.locked = true
 	world.add_person("rival", "rival", RIVAL_PATH[0], "up")
 	await world.walk_person("rival", RIVAL_PATH.slice(1))
@@ -879,10 +879,10 @@ func _first_lillomon() -> void:
 	save.give(LillomonItems.FIRST_BAG)
 	save.money += POCKET_MONEY
 	_keep()
-	await _say("charo", "charo", "charo_gift")
+	await _say("tere", "tere", "tere_gift")
 	LillomonSound.play("heal")
 	await _tell(texts.t("got_items"))
-	await _say("charo", "charo", "charo_go")
+	await _say("tere", "tere", "tere_go")
 	_show_goal()
 
 
@@ -1066,7 +1066,7 @@ func _stepped(at: Vector2i) -> void:
 	if not exit.is_empty():
 		if not save.started():
 			world.locked = true
-			await _tell(texts.t("wait_charo"))
+			await _tell(texts.t("wait_tere"))
 			world.show_map(world.map, at + Vector2i.UP, "up")
 			save.at = world.player_at
 			return
