@@ -845,6 +845,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 		assert_lt(sum.call(middle), sum.call(LillomonBestiary.SPECIES[form]), "and weaker than %s" % form)
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
+	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
 	assert_eq(LillomonBestiary.SPECIES.size(), 37)
 
 

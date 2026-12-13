@@ -14,7 +14,7 @@ bestiary and box that keep them.
 A creature SHALL gain levels with experience and grow into its line's next form at that line's own
 level; lines do not all grow at the same levels. The mascot (Parlotín) SHALL grow into
 a middle form (Parlanchón) at level 16 whatever its temperament, and that one into the form of its
-temperament at level 32: Pregonal for an early bird, Siestal for a napper, Verbenal for a night owl.
+temperament at level 32: Pregonal for an early bird, Siestal for a napper, Chulapal for a night owl (its id stays `verbenal`, so saved games and its pictures are untouched).
 A game saved before the middle form existed SHALL load as it was: a Parlotín already past 16 grows
 at its next level, and a form that grew at 16 stays grown.
 One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
