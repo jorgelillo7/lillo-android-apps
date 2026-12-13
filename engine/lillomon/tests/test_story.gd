@@ -719,7 +719,7 @@ func test_a_trainer_stands_behind_their_creature_with_their_team_counted() -> vo
 	game._enter_world()
 	_talk_to("canada", "entrenador_1")
 	await _play(func() -> bool: return game.battle_view.visible)
-	assert_eq(game.battle_view.trainer, "vecino", "the figure they walk the map with")
+	assert_eq(game.battle_view.trainer, "ciclista", "the figure they walk the map with")
 	await get_tree().process_frame
 	var squares: Array = game.battle_view._team_count.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
 	assert_true(game.battle_view._team_count.visible)

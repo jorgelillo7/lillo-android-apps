@@ -469,7 +469,7 @@ func _mark_fights() -> void:
 ## The picture of person `who` of a map for the dialogue: their own, their trade's (the name they
 ## speak under) or their figure's, whichever is drawn; "" for none.
 func _face(who: Dictionary) -> String:
-	for key: String in [who.get("id", ""), who.get("name", ""), who.get("actor", "")]:
+	for key: String in [who.get("id", ""), who.get("name", ""), LillomonCast.sheet(who.get("id", ""), who.get("actor", ""))]:
 		if key != "" and ResourceLoader.exists("res://assets/portraits/%s.png" % key):
 			return key
 	return ""
@@ -603,7 +603,7 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member in team:
 		foes.append(_wild(member[0], member[1]))
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, LillomonCast.sheet(who.id, who.actor))
 	if not won:
 		await _wake()
 		return
