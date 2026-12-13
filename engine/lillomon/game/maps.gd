@@ -5,14 +5,18 @@
 ##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk   A poplar
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
-##   i raised bank   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
 ##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
 
-const WALKABLE := ".,=-~xpoqkaziQng"
+const WALKABLE := ".,=-~xpoqkaziQng:"
 ## A raised bank: left only southwards, by dropping off its face, or by its stairs.
 const BANK := "i"
+## A path along the top of a bank.
+const BANK_PATH := ":"
+## Everything that is the top of a bank.
+const RAISED := "i:"
 const STAIRS := "Q"
 ## A ledge: stepped onto only from above, and jumped down in the same stride.
 const LEDGE := "e"
@@ -314,8 +318,8 @@ const MAPS := {
 			"T.......o...aaaa...UU...aaawwwwT",
 			"TT.o......aaaaa....b....aawwwwwT",
 			"Tiiiiiiiii.aaa..,,,,...aaajwwwwT",
-			"Tiiriiiiii.aaa.,,,,,,...aaawwwwT",
-			"TiiiiiOiii.aaa..,,,,.....aajwwwT",
+			"Tiiiiiiiii.aaa.,,,,,,...aaawwwwT",
+			"Tii:::Oiii.aaa..,,,,.....aajwwwT",
 			"TiiiiQiiii.aaaa.........aawwwwwT",
 			"T^^^^Q^....aaaaaaaaaaaaaaawwwwwT",
 			"T.o..a...aaaa....o..U...aaawwwwT",
@@ -488,8 +492,8 @@ static func can_step(map: String, from: Vector2i, to: Vector2i) -> bool:
 		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN)
 	var here := tile(map, from)
 	var there := tile(map, to)
-	if (here == BANK) != (there == BANK) and here != STAIRS and there != STAIRS \
-			and not (here == BANK and to - from == Vector2i.DOWN):
+	if RAISED.contains(here) != RAISED.contains(there) and here != STAIRS and there != STAIRS \
+			and not (RAISED.contains(here) and to - from == Vector2i.DOWN):
 		return false
 	return walkable(map, to)
 

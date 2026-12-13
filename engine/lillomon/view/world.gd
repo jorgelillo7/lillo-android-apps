@@ -499,16 +499,24 @@ func _draw_ground(at: Vector2i) -> void:
 	draw_texture_rect_region(ground, Rect2(spot, Vector2(TILE, TILE)),
 		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE))
 	var terrain := LillomonTiles.ground(map, at)
-	if terrain == "grass":
-		return
+	var under := LillomonTiles.under(map, at)
+	if under != "" and under != terrain:
+		_draw_terrain(at, under)
+	if terrain != "grass":
+		_draw_terrain(at, terrain)
+
+
+## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
+## under others (a bank under its path) carries on beneath them.
+func _draw_terrain(at: Vector2i, terrain: String) -> void:
+	var spot := Vector2(at * TILE)
+	var same := func(to: Vector2i) -> bool:
+		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
 	for q in 4:
 		var corner := Vector2i(q % 2, q / 2)
 		var side := corner * 2 - Vector2i.ONE
-		var column := LillomonTiles.piece(
-			LillomonTiles.ground(map, at + Vector2i(0, side.y)) == terrain,
-			LillomonTiles.ground(map, at + Vector2i(side.x, 0)) == terrain,
-			LillomonTiles.ground(map, at + side) == terrain)
+		var column := LillomonTiles.piece(same.call(at + Vector2i(0, side.y)), same.call(at + Vector2i(side.x, 0)), same.call(at + side))
 		if column < 0:
 			column = LillomonTiles.variant(at, 4)
 		var half := Vector2(corner * LillomonTiles.HALF)

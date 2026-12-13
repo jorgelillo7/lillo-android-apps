@@ -139,6 +139,7 @@ at the route's far end, where the road leaves the demo.
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
 - **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
 - **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
+- **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
   `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,

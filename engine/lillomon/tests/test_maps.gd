@@ -8,7 +8,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -279,6 +279,15 @@ func test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_sou
 	assert_false(LillomonMaps.can_step("vega", Vector2i(8, 10), Vector2i(8, 9)), "and not back up")
 	var find: Dictionary = LillomonMaps.finds("vega")[0]
 	assert_eq(LillomonMaps.tile("vega", Vector2i(find.at[0], find.at[1])), LillomonMaps.BANK, "what lies on it is worth the climb")
+	var path := Vector2i(5, 8)
+	assert_eq(LillomonMaps.tile("vega", path), LillomonMaps.BANK_PATH, "a path runs along its top")
+	assert_true(LillomonMaps.can_step("vega", top, path), "from the stairs")
+	assert_true(LillomonMaps.can_step("vega", path, path + Vector2i.UP), "onto the lawn of the bank")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(5, 5), Vector2i(5, 6)), "and the path is as high as the bank")
+	assert_eq(LillomonTiles.ground("vega", path), "sand")
+	assert_eq(LillomonTiles.under("vega", path), "risco", "the bank is drawn under its path")
+	assert_eq(LillomonTiles.under("vega", Vector2i(6, 8)), "risco", "and under what stands on it")
+	assert_eq(LillomonTiles.under("vega", Vector2i(11, 8)), "", "low ground has nothing under it")
 
 
 func test_both_languages_have_the_same_words() -> void:

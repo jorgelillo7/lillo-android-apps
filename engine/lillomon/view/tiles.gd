@@ -11,7 +11,7 @@ const GRAIN := SIZE / 16
 const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",
-	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", "Y": "frente", "^": "talud", "U": "seto"}
+	"a": "sand", "z": "chapa", "Z": "muro", "n": "tarima", "N": "pared", "i": "risco", ":": "sand", "Y": "frente", "^": "talud", "U": "seto"}
 ## Things that stand on whatever ground is to their left.
 const ON_NEIGHBOUR := "lbsFSCvMPAjHmuyVKdLg1234567890EGIJQOX"
 ## Terrains that wall a place in: past the map's corner they carry on, where another place has grass.
@@ -58,6 +58,17 @@ static func ground(map: String, at: Vector2i) -> String:
 	if tile in ON_NEIGHBOUR:
 		return ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
 	return "grass"
+
+
+## The terrain under the one at `at`: a bank, where a path or a thing lies on top of one; else "".
+static func under(map: String, at: Vector2i) -> String:
+	var size := LillomonMaps.size(map)
+	if at.x < 0 or at.y < 0 or at.x >= size.x or at.y >= size.y:
+		return ""
+	var tile := LillomonMaps.tile(map, at)
+	if LillomonMaps.RAISED.contains(tile):
+		return "risco"
+	return under(map, at + Vector2i.LEFT) if tile in ON_NEIGHBOUR else ""
 
 
 ## The column of ground.png for one quarter of a tile, given whether the tiles beside it
