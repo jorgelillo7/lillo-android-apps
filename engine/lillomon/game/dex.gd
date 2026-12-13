@@ -22,7 +22,7 @@ const DONS := {
 }
 
 const SPECIES := {
-	"ciguin": {"name": "Cigüín", "element": "viento", "don": "fuelle", "hp": 40, "attack": 48, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "cigona", "at": 15},
+	"ciguin": {"name": "Cigüín", "element": "viento", "don": "fuelle", "hp": 40, "attack": 48, "defence": 38, "speed": 60, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "cigona", "at": 10},
 	"cigona": {"name": "Cigoña", "element": "viento", "don": "fuelle", "hp": 58, "attack": 66, "defence": 52, "speed": 80, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "campanaria", "at": 31},
 	"campanaria": {"name": "Campanaria", "element": "viento", "don": "fuelle", "second": "luz", "hp": 78, "attack": 88, "defence": 72, "speed": 98, "techniques": [["picotazo", 1], ["rafaga", 1], ["brio", 4], ["calambre", 10], ["soplido", 18], ["zancadilla", 24], ["destello", 30]], "catch": 0.4, "evolves": "", "at": 0},
 	"cangrillo": {"name": "Cangrillo", "element": "agua", "don": "caparazon", "hp": 44, "attack": 46, "defence": 56, "speed": 40, "techniques": [["pinza", 1], ["chorro", 1], ["guardia", 4], ["chatarrazo", 7], ["buche", 18], ["limadura", 24], ["brio", 30]], "catch": 0.25, "evolves": "pinzarro", "at": 16},

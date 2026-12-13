@@ -682,6 +682,23 @@ func test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_t
 					assert_ne(texts.saying(npc.id + "_after", 1), texts.saying(npc.id + "_after", 0), "%s, beaten, has more than one thing to say" % npc.id)
 
 
+func test_one_line_caught_early_grows_before_the_first_stamp() -> void:
+	assert_true(LillomonMaps.MAPS.humedal.wild.has("ciguin"), "it is caught on the first route")
+	assert_eq(LillomonDex.grown("ciguin", 9), "ciguin")
+	assert_eq(LillomonDex.grown("ciguin", 10), "cigona")
+	var mine := LillomonMonster.new("ciguin", 9)
+	mine.gain(mine.xp_to_next())
+	assert_eq(mine.species, "cigona", "one level on, it has grown")
+	var early := 0
+	for id: String in LillomonDex.SPECIES:
+		if LillomonDex.SPECIES[id].evolves != "" and LillomonDex.SPECIES[id].at <= LillomonMaps.LEADER_BASE:
+			early += 1
+	assert_eq(early, 1, "the rest grow after the first stamp")
+	var hilaria: Dictionary = LillomonMaps.npc("realsitio", "hilaria")
+	for member: Array in LillomonMaps.leader_team(hilaria.team, 0, LillomonBattle.DIFFICULTY.hard.get("leader", 0)):
+		assert_ne(LillomonDex.base_of(member[0]), "ciguin", "her team is not made stronger by it")
+
+
 func test_a_stat_that_can_go_no_further_says_so() -> void:
 	var mine := LillomonMonster.new("ciguin", 6)
 	var foe := LillomonMonster.new("lagarroca", 6)

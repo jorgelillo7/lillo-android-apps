@@ -13,10 +13,13 @@ bestiary and box that keep them.
 
 A creature SHALL gain levels with experience and grow into its line's next form at that line's own
 level; lines do not all grow at the same levels. The mascot grows into the form of its temperament.
+One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
+first leader's team SHALL hold none of that line's grown forms.
 
 #### Scenario: growing
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
-- *Verifies:* `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`,
+- **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
+- *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`,
   `test_the_mascot_grows_into_a_form_of_its_temperament`
 
 ### Requirement: Techniques learnt and used
