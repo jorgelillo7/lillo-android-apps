@@ -186,3 +186,14 @@ func test_every_backdrop_fills_an_upright_screen_with_no_blank_band_of_cloud() -
 			blank = blank + 1 if white > seen.size.x * 0.85 else 0
 			longest = maxi(longest, blank)
 		assert_lt(longest, 12, "%s has no band of plain white across the screen (%d rows)" % [file, longest])
+
+
+func test_every_terrain_has_its_row_of_tiles_and_every_thing_its_picture() -> void:
+	var sheet: Image = load("res://assets/tiles/ground.png").get_image()
+	assert_eq(sheet.get_height(), LillomonTiles.TERRAINS.size() * LillomonTiles.SIZE, "a row of ground.png for each terrain")
+	for letter in LillomonTiles.GROUND:
+		assert_has(LillomonTiles.TERRAINS, LillomonTiles.GROUND[letter], "the terrain of '%s'" % letter)
+	for name in LillomonTiles.FLAT.values() + LillomonTiles.TALL.values():
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % name), "a picture for %s" % name)
+	for letter in LillomonTiles.ON_NEIGHBOUR:
+		assert_true(LillomonTiles.FLAT.has(letter) or LillomonTiles.TALL.has(letter), "'%s' is a thing" % letter)
