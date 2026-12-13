@@ -541,13 +541,14 @@ func _say(who: String, portrait: String, key: String) -> void:
 	world.locked = false
 
 
-## A person speaks `key`'s lines and ends by asking for a fight. Returns true for yes; going back
-## is a no.
-func _ask_to_fight(who: String, portrait: String, key: String) -> bool:
+## A person speaks `key`'s lines, then `more`, and ends by asking for a fight. Returns true for
+## yes; going back is a no.
+func _ask_to_fight(who: String, portrait: String, key: String, more: Array = []) -> bool:
 	world.locked = true
 	pad.release()
 	var lines: Array = texts.saying(key, _spoken.get(key, 0)).duplicate()
 	_spoken[key] = int(_spoken.get(key, 0)) + 1
+	lines.append_array(more)
 	lines.append(texts.t("ask_fight"))
 	team_button.visible = false
 	dialog.ask(texts.t("name_" + who), portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
@@ -758,11 +759,13 @@ func _champion(who: Dictionary) -> void:
 	_insisted = 0
 	if save.worn_out():
 		save.heal()
-	var offer := "luisin_again" if save.flags.get("beat_" + CHAMPION, false) else "luisin_offer"
-	if not await _ask_to_fight(CHAMPION, face, offer):
+	var wins := save.champion_wins()
+	var offer := "luisin_again" if wins > 0 else "luisin_offer"
+	var tally: Array = [texts.t("luisin_tally") % [wins, LillomonMaps.champion_level(wins)]] if wins > 0 else []
+	if not await _ask_to_fight(CHAMPION, face, offer, tally):
 		await _say(CHAMPION, face, "luisin_no")
 		return
-	var foes := LillomonMaps.champion_team(who)
+	var foes := LillomonMaps.champion_team(who, wins)
 	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true)
 	if not won:
 		await _say(CHAMPION, face, "luisin_won")
@@ -773,6 +776,7 @@ func _champion(who: Dictionary) -> void:
 		return
 	var first: bool = not save.beat_champion()
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	save.flags[LillomonSave.CHAMPION_WINS] = wins + 1
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")

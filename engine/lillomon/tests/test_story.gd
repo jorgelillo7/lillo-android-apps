@@ -852,6 +852,8 @@ func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_fe
 	game.save.flags["rival"] = true
 	game.save.money = 120
 	game.save.difficulty = "easy"
+	game.save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	game.save.flags[LillomonSave.CHAMPION_WINS] = 2
 	game.save.rest("casco", Vector2i(22, 5))
 	game._enter_world()
 	game._insisted = game.CHAMPION_INSISTS
@@ -863,9 +865,9 @@ func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_fe
 			seen.levels = game.battle_view.battle.foes.map(func(m: LillomonMonster) -> int: return m.level)
 		return seen.levels.size() > 0 and _free(), "lagarroca", 20000)
 	assert_eq(_asked, 1)
-	assert_eq(seen.levels, [50, 50, 50, 50, 50, 50], "his six at the top level")
+	assert_eq(seen.levels, [56, 56, 56, 56, 56, 56], "his six, risen for the two wins over him")
 	assert_true(seen.smart, "he plays as on hard whatever the difficulty")
-	assert_false(game.save.flags.get("beat_luisin", false))
+	assert_eq(game.save.champion_wins(), 2, "a loss leaves the count where it was")
 	assert_eq(game.world.map, "luisin", "the player wakes nowhere else")
 	assert_false(game.save.worn_out(), "healed by him")
 	for m: LillomonMonster in game.save.party:
@@ -885,6 +887,7 @@ func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_fe
 func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> void:
 	game.save.flags["rival"] = true
 	game._enter_world()
+	var levels := [0, 0]
 	for round in 2:
 		game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("murallon", 50), LillomonMonster.new("cardonal", 50)]
 		game._insisted = game.CHAMPION_INSISTS
@@ -893,12 +896,15 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		await _play(func() -> bool:
 			if game.battle_view.visible and game.battle_view.battle != null:
 				fought[0] = true
+				levels[round] = game.battle_view.battle.foes[0].level
 				for foe: LillomonMonster in game.battle_view.battle.foes:
 					foe.hp = mini(foe.hp, 1)
 			return fought[0] and _free(), "lagarroca", 20000)
 		assert_true(game.save.flags.get("beat_luisin", false), "the flag of having beaten him")
 		assert_eq(game.save.money, game.prize_of(LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))), "the prize is paid the first time only")
 		assert_eq(game.world.map, "luisin")
+		assert_eq(game.save.champion_wins(), round + 1, "each win over him is counted")
+		assert_eq(levels[round], LillomonMaps.champion_level(round), "and his team had risen for the fight")
 		assert_true(game.save.stamps.is_empty(), "his stamp is not one of the leaders'")
 	assert_eq(_asked, 2, "he was fought twice")
 

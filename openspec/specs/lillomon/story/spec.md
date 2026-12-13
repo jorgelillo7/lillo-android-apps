@@ -118,6 +118,7 @@ champion, SHALL give the next of his tips each time he is spoken to, in both lan
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
 the top level with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
+Each win over him SHALL be counted and lift his team three levels for the next fight, up to 65.
 Beating him SHALL put the Champion's Stamp on the pass, apart from the leaders' stamps and never
 counted with them.
 
@@ -144,6 +145,14 @@ counted with them.
 #### Scenario: beating him
 - **WHEN** the player beats him **THEN** the flag of it is kept, the prize is paid that first time only, and he offers a fight again
 - *Verifies:* `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: a harder rematch each time
+- **WHEN** the player has beaten him some times **THEN** his team is three levels higher for each, up to level 65, and he says the count and the level before asking
+- **WHEN** a game beat him before wins were counted **THEN** it has one win
+- **WHEN** the player loses a rematch **THEN** the team is healed in his room as ever and the count stays
+- *Verifies:* `test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itself`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`,
+  `test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_feet_in_his_room`
 
 #### Scenario: the Champion's Stamp
 - **WHEN** the player has beaten him **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes, and he says he gives it
