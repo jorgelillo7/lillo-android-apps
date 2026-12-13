@@ -210,3 +210,15 @@ func test_every_building_covers_the_tiles_it_stands_on() -> void:
 				continue
 			assert_eq(picture.get_width(), b.size.x * LillomonTiles.SIZE, "%s is as wide as its tiles in %s" % [b.picture, map])
 			assert_gte(picture.get_height(), b.size.y * LillomonTiles.SIZE, "%s is as tall as its tiles in %s" % [b.picture, map])
+
+
+func test_past_the_edge_of_a_room_there_is_only_its_wall() -> void:
+	for map: String in ["casa", "catedral"]:
+		var size := LillomonMaps.size(map)
+		var wall := LillomonTiles.ground(map, Vector2i.ZERO)
+		assert_true(wall in LillomonTiles.WALLS, "%s is walled in" % map)
+		for x in size.x:
+			assert_eq(LillomonTiles.ground(map, Vector2i(x, size.y)), wall, "%s: no floor runs on below column %d" % [map, x])
+			assert_eq(LillomonTiles.ground(map, Vector2i(x, -1)), wall, "%s: no floor runs on above column %d" % [map, x])
+	assert_eq(LillomonTiles.ground("vega", Vector2i(-1, 0)), LillomonTiles.ground("vega", Vector2i.ZERO), "outdoors the edge tile carries on")
+

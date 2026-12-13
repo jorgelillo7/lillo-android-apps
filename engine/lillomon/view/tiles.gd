@@ -36,11 +36,15 @@ const INNER := 7
 
 
 ## The terrain at `at`. Past the map's edge the edge tile carries on straight out, so a path that
-## leaves the map does not stop at a wall of trees.
+## leaves the map does not stop at a wall of trees; past the edge of a room there is only its wall,
+## so its doorway is one tile deep.
 static func ground(map: String, at: Vector2i) -> String:
 	var size := LillomonMaps.size(map)
 	var inside := at.clamp(Vector2i.ZERO, size - Vector2i.ONE)
 	if inside != at:
+		var rim: String = GROUND.get(LillomonMaps.tile(map, Vector2i.ZERO), "")
+		if rim in WALLS:
+			return rim
 		var corner := inside.x != at.x and inside.y != at.y
 		if LillomonTown.is_town(map):
 			return LillomonTown.ground(map, at, "" if corner else ground(map, inside))
