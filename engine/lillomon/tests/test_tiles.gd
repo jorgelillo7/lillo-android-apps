@@ -144,6 +144,8 @@ func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says
 
 
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
+	assert_false(LillomonMaps.walkable("estacion", Vector2i(5, 4)), "the platform behind the station's roof is out of sight, and out of reach")
+	assert_true(LillomonMaps.walkable("estacion", Vector2i(10, 4)), "between the two halls it is in sight")
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			var at := Vector2i(n.at[0], n.at[1])

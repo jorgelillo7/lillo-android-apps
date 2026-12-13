@@ -40,10 +40,10 @@ const MAPS := {
 			"T.fh...f...~..oo...T",
 			"T.f....f~~~~..oo.b.T",
 			"T.ffff.f...~.......T",
-			"T..........~...,,,.T",
-			"T.h.h..wwr.~..,,,,.T",
-			"T....rwwww.~...,,,.T",
-			"T..o.rwwwr.~.o.....T",
+			"T......wwr.~...,,,.T",
+			"T.h.h.wwww.~..,,,,.T",
+			"T.....rwwr.~...,,,.T",
+			"T..o.......~.o.....T",
 			"TTTTTTTTTT~~TTTTTTTT",
 		],
 		"exits": [{"at": [10, 13], "to": "humedal", "land": [10, 1]}, {"at": [11, 13], "to": "humedal", "land": [11, 1]}],
@@ -304,10 +304,13 @@ static func tile(map: String, at: Vector2i) -> String:
 	return str(MAPS[map].rows[at.y])[at.x]
 
 
-## True when a walker can stand on `at`: walkable ground with nobody on it, and not the end of a
-## street that leaves the map without a way out.
+## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the
+## end of a street that leaves the map without a way out.
 static func walkable(map: String, at: Vector2i) -> bool:
 	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
+		return false
+	# A building's picture rises over the row behind its roof: whoever stood there would not be seen.
+	if tile(map, at + Vector2i.DOWN) == "R":
 		return false
 	return npc_at(map, at).is_empty()
 

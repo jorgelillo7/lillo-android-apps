@@ -45,7 +45,9 @@ func _ready() -> void:
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_portrait)
 	_answers = HBoxContainer.new()
-	_answers.alignment = BoxContainer.ALIGNMENT_END
+	# In the middle, clear of the thumbs: the pad's side and the action button's side are where a
+	# player hurrying the lines along is already pressing.
+	_answers.alignment = BoxContainer.ALIGNMENT_CENTER
 	_answers.add_theme_constant_override("separation", 14)
 	_answers.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_answers.visible = false
