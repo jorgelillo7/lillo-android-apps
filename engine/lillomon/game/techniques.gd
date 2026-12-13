@@ -17,7 +17,7 @@ const KNOWN := 3
 ## that always takes the turn ends when it has taken one. Four work on what a fight is made of:
 ## sofocado gets no breath back at the end of a turn and half of a rest's; asustado cannot reach
 ## its highest rank; deslumbrado's hits are never strong by element nor critical; fichado takes
-## its next hit as a critical one, which spends the state.
+## its next hit double, which spends the state.
 const STATES := {
 	"quemado": {"turns": 3, "tick": 0.1, "slow": 1.0, "skip": 0},
 	"empapado": {"turns": 3, "tick": 0.0, "slow": 0.5, "skip": 0},
@@ -28,6 +28,8 @@ const STATES := {
 	"deslumbrado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
 	"fichado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
 }
+## What the hit that spends a mark is multiplied by.
+const MARKED := 2.0
 ## The share of a rest's breath a winded creature gets.
 const WINDED_REST := 0.5
 ## Turns a creature cannot be stunned again after a stun has taken its turn.
@@ -91,13 +93,13 @@ const FAMILIES := {
 	"clarear": {"es": "Amanecer", "en": "Daybreak", "element": "luz", "power": [0, 0, 0], "cost": [3, 3, 3], "cleanse": true,
 		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
 	"acecho": {"es": ["Acecho", "Emboscada", "Encerrona"], "en": ["Lurk", "Ambush", "Dead End"], "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
-	"rociada": {"es": "Rociada", "en": "Soaking", "support": true, "element": "agua", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "empapado", "chance": [100, 100, 100]},
-	"chamusquina": {"es": "Chamusquina", "en": "Singe", "support": true, "element": "fuego", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "quemado", "chance": [100, 100, 100]},
-	"enredo": {"es": "Enredo", "en": "Tangle", "support": true, "element": "planta", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "enredado", "chance": [100, 100, 100]},
-	"secarral": {"es": "Secarral", "en": "Dry Waste", "support": true, "element": "tierra", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "sofocado", "chance": [100, 100, 100]},
-	"contraluz": {"es": "Contraluz", "en": "Backlight", "support": true, "element": "luz", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "deslumbrado", "chance": [100, 100, 100]},
-	"coco": {"es": "El Coco", "en": "Bogeyman", "support": true, "element": "oscuridad", "power": [25, 35, 50], "cost": [2, 3, 5], "state": "asustado", "chance": [100, 100, 100]},
-	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [3, 3, 3], "state": "fichado", "chance": [100, 100, 100], "first": true},
+	"rociada": {"es": "Rociada", "en": "Soaking", "support": true, "element": "agua", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "empapado", "chance": [100, 100, 100]},
+	"chamusquina": {"es": "Chamusquina", "en": "Singe", "support": true, "element": "fuego", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "quemado", "chance": [100, 100, 100]},
+	"enredo": {"es": "Enredo", "en": "Tangle", "support": true, "element": "planta", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "enredado", "chance": [100, 100, 100]},
+	"secarral": {"es": "Secarral", "en": "Dry Waste", "support": true, "element": "tierra", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "sofocado", "chance": [100, 100, 100]},
+	"contraluz": {"es": "Contraluz", "en": "Backlight", "support": true, "element": "luz", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "deslumbrado", "chance": [100, 100, 100]},
+	"coco": {"es": "El Coco", "en": "Bogeyman", "support": true, "element": "oscuridad", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "asustado", "chance": [100, 100, 100]},
+	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [2, 2, 2], "state": "fichado", "chance": [100, 100, 100], "first": true},
 	"riada": {"es": "Crecida", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "empapado", "chance": [30, 40, 50]},
 	"derrumbe": {"es": "Derrumbe", "en": "Cave-in", "of": "murallon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],

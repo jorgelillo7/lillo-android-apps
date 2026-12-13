@@ -4,8 +4,8 @@ extends SceneTree
 ## "naive" always uses its hardest hit; "thinker" changes creature on a bad matchup, spends only the
 ## strength a knock-out needs, works on the figures while fresh and eats when hurt; "rester" is a
 ## thinker that rests before every hit, to check that resting is never the whole answer. "builder", in
-## the duels, is a thinker that gives its creature's third place to the support technique it has
-## learnt and uses it when its state pays for the turn. Each heals
+## the duels, is a thinker that picks the support technique its creature has learnt and uses it
+## when its state pays for the turn. Each heals
 ## at the vet when anybody is down and trains three more wild fights each time it loses. Prints
 ## fights, coins and levels at each gate: the gap between the bots is what thinking is worth.
 ##
@@ -76,7 +76,7 @@ func _init() -> void:
 		quit()
 		return
 	if args.has("duel"):
-		_duels()
+		_duels(args.filter(func(a: String) -> bool: return (POLICIES + ["builder"]).has(a)))
 		quit()
 		return
 	if args.has("champion") or args.has("search"):
@@ -132,13 +132,13 @@ func _init() -> void:
 
 ## The share of fights each bot wins against each trainer with the same team at the same levels,
 ## whole and fed before each: what the choices in a fight are worth, apart from training.
-func _duels() -> void:
+func _duels(only: Array = []) -> void:
 	for difficulty: String in ["normal", "hard"]:
 		print("== duels, %s: fights won of 100, by bot" % difficulty)
 		for met: String in TRAINERS + ["hilaria"] + WITH_FIRE.keys() + BEYOND:
 			var id: String = met.get_slice("+", 0)
 			var line := "   %-16s" % met
-			for bot: String in POLICIES + ["builder"]:
+			for bot: String in (only if not only.is_empty() else POLICIES + ["builder"]):
 				policy = bot
 				var won := 0
 				for run in 300:
@@ -389,8 +389,9 @@ func _foe(species: String, level: int) -> LillomonMonster:
 	return m
 
 
-## Puts the newest support technique `m` has learnt in its third place, and keeps doing so as it
-## grows; one whose techniques were chosen for it is left alone.
+## Gives `m` the newest support technique it has learnt, and keeps doing so as it grows: a mark for
+## a double hit beside its two main hits, any other in the place of its second hit, beside the
+## technique it uses on the figures; one whose techniques were chosen for it is left alone.
 func _with_support(m: LillomonMonster) -> void:
 	if _built.has(m.get_instance_id()):
 		m.chosen = []
@@ -398,11 +399,16 @@ func _with_support(m: LillomonMonster) -> void:
 	var marks: Array = known.filter(LillomonTechniques.is_support)
 	if not m.chosen.is_empty() or marks.is_empty() or m.techniques().any(LillomonTechniques.is_support):
 		return
-	var kit: Array = []
-	for t: String in m.techniques():
-		if LillomonMonster._main_hit(t) and kit.size() < LillomonTechniques.KNOWN - 1:
-			kit.append(t)
-	kit.append(marks[-1])
+	var mains: Array = m.techniques().filter(LillomonMonster._main_hit)
+	var kit: Array = [marks[-1]]
+	if LillomonTechniques.FAMILIES[marks[-1]].state == "fichado":
+		kit += mains.slice(0, LillomonTechniques.KNOWN - 1)
+	else:
+		var own: Array = mains.filter(func(t: String) -> bool: return m.elements().has(LillomonTechniques.element(t)))
+		kit.append(own[-1] if not own.is_empty() else mains[-1])
+		for t: String in m.techniques().filter(func(t: String) -> bool: return not LillomonTechniques.hits(t)) + mains:
+			if kit.size() < LillomonTechniques.KNOWN and not kit.has(t):
+				kit.append(t)
 	m.choose(known.filter(func(t: String) -> bool: return kit.has(t)))
 	_built[m.get_instance_id()] = true
 
@@ -528,14 +534,15 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 
 ## The support technique worth a turn now, "" for none: the foe has not been marked in this
 ## fight, its hit would not fell `mine`, no rest's boost would go on a soft hit, and the state
-## pays for the turn it costs. A mark for a critical hit never does for one creature on its own.
+## pays for the turn it costs: a mark for a double hit, whenever one hit would not fell the foe and there is breath for both.
 func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 	var mine := battle.mine
 	var foe := battle.foe
-	if not MARKERS.has(policy) or mine.primed or coming >= mine.hp or battle.marked.has(foe):
+	if not MARKERS.has(policy) or mine.primed or coming >= mine.hp:
 		return ""
 	var hit := LillomonBattle.best_choice(mine, foe)
-	var turns := 9 if hit == LillomonTechniques.REST else ceili(float(foe.hp) / maxi(1, LillomonBattle.damage(mine, foe, hit, 0.9, LillomonBattle.best_rank(mine, hit))))
+	var blow := 0 if hit == LillomonTechniques.REST else LillomonBattle.damage(mine, foe, hit, 0.9, LillomonBattle.best_rank(mine, hit))
+	var turns := 9 if blow <= 0 else ceili(float(foe.hp) / blow)
 	var theirs := LillomonBattle.best_choice(foe, mine)
 	for t: String in mine.techniques():
 		if not LillomonBattle.marks(mine, t, foe):
@@ -545,13 +552,15 @@ func _sure_mark(battle: LillomonBattle, coming: int) -> String:
 			"quemado", "enredado":
 				pays = turns >= 3
 			"empapado":
-				pays = turns >= 3 and foe.fighting("speed") > mine.fighting("speed")
+				pays = turns >= 2 and foe.fighting("speed") > mine.fighting("speed")
 			"sofocado":
 				pays = turns >= 3 and theirs != LillomonTechniques.REST and foe.aliento < 2 * LillomonBattle.cost(foe, theirs, LillomonBattle.best_rank(foe, theirs))
 			"asustado":
 				pays = turns >= 2 and theirs != LillomonTechniques.REST and LillomonBattle.best_rank(foe, theirs) == foe.rank()
 			"deslumbrado":
 				pays = turns >= 2 and LillomonBattle._danger(foe, mine) > 0
+			"fichado":
+				pays = blow > 0 and turns >= 2 and mine.aliento >= LillomonBattle.cost(mine, t, 0) + LillomonBattle.cost(mine, hit, 0)
 		if pays:
 			return t
 	return ""

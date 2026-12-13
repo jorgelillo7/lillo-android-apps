@@ -491,7 +491,10 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if _resting[other] and not family.get("pierce", false):
 			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
 		var marked := target.state == "fichado"
-		if marked or (actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target)):
+		if marked:
+			dealt = int(dealt * LillomonTechniques.MARKED)
+			event.crit = true
+		elif actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target):
 			dealt = int(dealt * CRIT)
 			event.crit = true
 		if marked:

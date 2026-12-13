@@ -1139,6 +1139,11 @@ func test_a_marked_creature_takes_one_critical_hit() -> void:
 	var events: Array = battle.turn("embestida")
 	var hit: Dictionary = events.filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
 	assert_true(hit.crit)
+	var plain := _plain(LillomonMonster.new("murallon", 40), LillomonMonster.new("acequion", 40))
+	plain.mine.choose(["embestida"])
+	var bare: Dictionary = plain.turn("embestida").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+	if not bare.crit:
+		assert_gt(float(hit.damage), bare.damage * 1.65, "double, give or take the roll")
 	assert_eq(foe.state, "", "and the mark is spent")
 	assert_true(events.any(func(e: Dictionary) -> bool: return e.type == "recovered" and e.state == "fichado"))
 	var waiting := LillomonMonster.new("acequion", 40)

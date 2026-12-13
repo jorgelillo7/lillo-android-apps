@@ -112,7 +112,7 @@ Besides burnt, soaked, tangled and stunned, a creature SHALL be able to be winde
 no breath back at the end of the turn, and half of a rest's), spooked (two turns: its highest
 unlocked strength is out of reach, which is nothing to a creature with one), dazzled (two
 turns: its hits are never strong by element and never critical) or marked (three turns: the next
-hit it takes is critical, and that spends the mark). A creature holds one state at a time, a
+hit it takes counts double, and that spends the mark). A creature holds one state at a time, a
 wedge of tortilla clears any of them, and each has its name, what it does and its colour in
 both languages.
 
@@ -120,7 +120,7 @@ both languages.
 - **WHEN** a winded creature rests **THEN** it gets half of a rest's breath and none at the end of the turn
 - **WHEN** a spooked creature of three strengths is told to use the third **THEN** it uses the second
 - **WHEN** a dazzled creature hits a foe weak to its element **THEN** the hit counts as plain, and is never critical
-- **WHEN** a marked creature is hit **THEN** the hit is critical and the mark is gone; unhit, it goes in three turns
+- **WHEN** a marked creature is hit **THEN** the hit counts double and the mark is gone; unhit, it goes in three turns
 - *Verifies:* `test_a_winded_creature_gets_no_breath_back_and_half_a_rest`,
   `test_a_spooked_creature_cannot_reach_its_highest_rank`,
   `test_a_dazzled_creature_hits_plain_and_never_critical`,
@@ -129,10 +129,10 @@ both languages.
 ### Requirement: Support techniques that leave a sure mark
 
 Seven techniques SHALL be support ones: a soft hit that always leaves its state on a creature
-that has none. Six go by rank (power 25, 35 and 50, breath 2, 3 and 5): Rociada / Soaking (water,
+that has none. Six go by rank (power 35, 50 and 70, breath 2, 3 and 5): Rociada / Soaking (water,
 soaked), Chamusquina / Singe (fire, burnt), Enredo / Tangle (plant, tangled), Secarral / Dry
 Waste (earth, winded), Contraluz / Backlight (light, dazzled) and El Coco / Bogeyman (darkness,
-spooked). Fichar / Single Out (no element, power 20, breath 3) goes first and leaves its target
+spooked). Fichar / Single Out (no element, power 20, breath 2) goes first and leaves its target
 marked. A support technique is never one of a creature's two main hits, neither left to itself
 nor trained, and never counts as its hardest hit; a creature that knows three others uses it
 only when the player picks it on its page, so no foe carries one unless its team says so. Each
