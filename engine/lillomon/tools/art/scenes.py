@@ -31,13 +31,18 @@ INDOORS = BACKDROP.split("The middle fifth")[0] + ("The upper three fifths are t
   "straight on, standing on a level line where the floor meets the back wall, and filling the picture to its top "
   "edge with detail in several tones: no empty or plain area anywhere above the floor. No characters, no creatures, "
   "no animals, no text, no letters, no logos, no interface, no frame. ")
-INSIDE = {"catedral"}
+INSIDE = {"catedral", "telar"}
+## Where a picture's ground begins, as a share of its height, when the model put it higher than the
+## fight wants it (LINE): the picture is cut to bring it there.
+GROUND_AT = {"catedral": 0.55, "vega": 0.62}
+LINE = 0.7
 SCENES = {
   "campo": "The ground is short meadow grass. Scenery: golden cereal fields of central Spain, a row of tall poplars, a small whitewashed farmhouse with a terracotta roof far away, low hills on the horizon.",
   "humedal": "The ground is damp grass at the edge of a lagoon. Scenery: a calm blue wetland lagoon with reed beds and bulrushes, a wooden birdwatching hide, willows, low hills far away.",
   "barrio": "The ground is a paved town square of warm stone slabs. Scenery: a row of five-storey red-brick blocks of flats with green striped awnings on the windows, plane trees, a street lamp, a bench.",
   "vega": "The ground is pale river sand and fine gravel, a beach on a river bank. Scenery: two calm rivers of central Spain joining into one wide blue-green river, the far bank lined with tall poplars and tamarisk bushes, reed beds at the water's edge, a small moored rowing boat, an old stone weir far away, low ochre hills on the horizon.",
   "catedral": "The ground is a floor of salvaged ceramic tiles in warm greys with a few odd coloured ones. Scenery: the nave of an invented cathedral hand-built from scrap metal, seen from inside: two rows of pillars made of stacked oil drums in teal and rust, walls of mismatched corrugated sheets and old car doors welded together, three tall pointed windows glazed with the round ends of green, amber and blue bottles letting in coloured light, a big round window made from a bicycle wheel, chains and a lamp made of tin cans hanging from the roof beams. No crosses, no religious symbols, no statues, no people.",
+  "telar": "The ground is a floor of polished honey-coloured wooden boards. Scenery: the great hall of a town's cloth guild, seen from inside: a back wall of cream plaster with dark wooden beams, three tall arched windows with small panes letting in warm light, long hangings of deep purple cloth with golden borders and geometric golden diamonds between the windows, two big upright wooden looms with half-woven golden cloth standing against the wall, racks of thread spools in purple, gold, crimson and teal, baskets of cloth rolls. No people, no letters, no symbols of any real institution.",
   "estacion": "The ground is a grey paved railway platform with a yellow safety line. Scenery: railway tracks with overhead wires, a small modern commuter station building with a clock, a platform canopy, brick flats far away.",
 }
 TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-collecting role-playing game, tall vertical poster, in the "
@@ -71,8 +76,9 @@ SOURCE_WIDE = SOURCE.parent / "title_wide.png"
 COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
 
-## Rows of the grid between which the clouds take the sky's haze, and its colour at the horizon.
-HAZE_ROWS = (150, 290)
+## Rows of the grid between which white takes the sky's haze, from nothing at the first to its full
+## share 140 rows down, and the haze's colour.
+HAZE_ROWS = (110, 335)
 HAZE = (170, 204, 232)
 
 
@@ -82,7 +88,7 @@ def haze(im):
     px = im.load()
     top, bottom = HAZE_ROWS
     for y in range(top, bottom):
-        share = 0.25 + 0.5 * (y - top) / (bottom - top)
+        share = 0.75 * min(1.0, (y - top) / 140)
         for x in range(im.width):
             c = px[x, y]
             if min(c) > 205:
@@ -127,7 +133,12 @@ def main(names):
                 subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), (INDOORS if name in INSIDE else BACKDROP) + SCENES[name], "--aspect", "3:4"], check=True)
                 SCENES_SOURCE.mkdir(parents=True, exist_ok=True)
                 Image.open(raw).convert("RGB").resize((GRID[0] * 2, GRID[1] * 2), Image.LANCZOS).save(source, optimize=True)
-            im = Image.open(source).convert("RGB").resize(GRID, Image.BOX)
+            im = Image.open(source).convert("RGB")
+            if name in GROUND_AT:
+                tall = round(im.height * GROUND_AT[name] / LINE)
+                wide = round(tall * GRID[0] / GRID[1])
+                im = im.crop(((im.width - wide) // 2, 0, (im.width + wide) // 2, tall))
+            im = im.resize(GRID, Image.BOX)
             if name not in INSIDE:
                 haze(im)
             im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
