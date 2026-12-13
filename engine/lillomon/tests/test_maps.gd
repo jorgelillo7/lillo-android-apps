@@ -8,7 +8,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOX".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -199,6 +199,26 @@ func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 			var faces := [n.id, n.get("name", ""), n.actor].filter(func(face: String) -> bool:
 				return ResourceLoader.exists("res://assets/portraits/%s.png" % face))
 			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
+
+
+func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:
+	var door := Vector2i(3, 3)
+	assert_eq(LillomonMaps.tile("valleaguado", door), "D")
+	var into := LillomonMaps.exit_at("valleaguado", door)
+	assert_eq(into.get("to", ""), "casa")
+	assert_true(LillomonMaps.walkable("valleaguado", door), "nobody stands in the doorway")
+	assert_true(LillomonMaps.walkable("valleaguado", door + Vector2i.DOWN))
+	var rows := LillomonMaps.rows("casa")
+	assert_eq(str(rows[1]).replace("Y", "").length() < str(rows[1]).length(), true, "its back wall is seen face on")
+	for y in rows.size():
+		assert_eq(str(rows[y])[0], "N", "a wall on its left")
+		assert_eq(str(rows[y])[-1], "N", "and on its right")
+	var mat := Vector2i(into.land[0], into.land[1])
+	assert_eq(LillomonMaps.tile("casa", mat), "g", "the player comes in onto the mat")
+	var out := LillomonMaps.exit_at("casa", mat + Vector2i.DOWN)
+	assert_eq(out.get("to", ""), "valleaguado")
+	assert_eq(Vector2i(out.land[0], out.land[1]), door + Vector2i.DOWN, "and goes out to the doorstep")
+	assert_ne(LillomonMaps.sign_at("casa", Vector2i(8, 3)), "", "the bed has something to say")
 
 
 func test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face() -> void:

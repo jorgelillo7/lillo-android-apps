@@ -6,10 +6,11 @@
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
 ##   i raised bank   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
 class_name LillomonMaps
 extends RefCounted
 
-const WALKABLE := ".,=-~xpoqkaziQ"
+const WALKABLE := ".,=-~xpoqkaziQng"
 ## A raised bank: left only southwards, by dropping off its face, or by its stairs.
 const BANK := "i"
 const STAIRS := "Q"
@@ -194,9 +195,9 @@ const MAPS := {
 			"T.TT..TT..TT..f..TT..TT..TT....T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}],
+		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [3, 3], "to": "casa", "land": [4, 6]}],
 		"npcs": [
-			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
+			{"id": "madre", "at": [2, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 11], "actor": "vecino", "facing": "down"},
 			{"id": "jubilado", "at": [6, 9], "actor": "jubilado", "facing": "right"},
@@ -343,6 +344,23 @@ const MAPS := {
 		"finds": [{"id": "find_vega", "at": [2, 8], "item": "palomitas"}],
 		"signs": [{"at": [17, 1], "text": "sign_vega"}], "pictures": {"14,14": "catedral_7"},
 		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
+	},
+	"casa": {
+		"rows": [
+			"NNNNNNNNNN",
+			"NY4Y5YY3YN",
+			"NnnnnnnnnN",
+			"N6nn2nnndN",
+			"NnnnnnnnnN",
+			"Nn1nnnnn6N",
+			"NnnngnnnnN",
+			"NNNNnNNNNN",
+		],
+		"exits": [{"at": [4, 7], "to": "valleaguado", "land": [3, 4]}],
+		"npcs": [],
+		"finds": [],
+		"signs": [{"at": [4, 1], "text": "sign_tele"}, {"at": [2, 1], "text": "sign_libros"}, {"at": [8, 3], "text": "sign_cama"}], "pictures": {},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"catedral": {
 		"rows": [

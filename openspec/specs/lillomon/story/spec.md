@@ -99,6 +99,17 @@ the player SHALL not step onto theirs, and they SHALL stand still while anybody 
 - *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
   `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
 
+### Requirement: Home has an inside
+
+The door of the player's house in Valleaguado SHALL lead into a room with walls on its sides and a
+back wall seen face on, and the room's way out SHALL lead back to the doorstep. The bed, the
+bookcase and the television SHALL each have something to say.
+
+#### Scenario: going home
+- **WHEN** the player walks into the door of home **THEN** they stand on the mat inside
+- **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
+- *Verifies:* `test_the_door_of_home_leads_into_a_room_with_walls_and_back_out`
+
 ### Requirement: An answer to the first leader
 
 The grass of La Cañada, on the way to the Real Sitio, SHALL hold as one of its common creatures one

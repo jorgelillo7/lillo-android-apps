@@ -118,7 +118,7 @@ func test_mum_heals() -> void:
 	game.save.party = [LillomonMonster.new("ciguin", 5)]
 	game.save.party[0].hp = 1
 	game.save.map = "valleaguado"
-	game.save.at = Vector2i(3, 5)
+	game.save.at = game.HOME[1]
 	game._enter_world()
 	game.world.face("up")
 	game.world.interact()
@@ -233,7 +233,7 @@ func test_mum_packs_sandwiches_once_the_bag_is_given() -> void:
 	game.save.flags["rival"] = true
 	game.save.bag = {"bocata": 1}
 	game.save.map = "valleaguado"
-	game.save.at = Vector2i(3, 5)
+	game.save.at = game.HOME[1]
 	game._enter_world()
 	game.world.face("up")
 	game.world.interact()
