@@ -242,7 +242,7 @@ func _confirm_erase(slot: int) -> void:
 
 
 func show_heroes() -> void:
-	var column := _open(LillomonPalette.SKY)
+	var column := _open(LillomonPalette.PAPER)
 	var title := LillomonWidgets.text(texts.t("who"), 56, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
@@ -264,7 +264,7 @@ func show_heroes() -> void:
 
 ## Normal or tough, each with what it means, before the game starts.
 func show_difficulty() -> void:
-	var column := _open(LillomonPalette.SKY)
+	var column := _open(LillomonPalette.PAPER)
 	var view := get_viewport().get_visible_rect().size
 	var wide := view.x > view.y
 	column.custom_minimum_size.x = 1040.0 if wide else 620.0
@@ -593,6 +593,8 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		about.custom_minimum_size.x = 360
 		LillomonWidgets.fit(about, 360.0)
 		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
+		about.minimum_size_changed.connect(func() -> void:
+			row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y))
 		words.add_child(about)
 		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER

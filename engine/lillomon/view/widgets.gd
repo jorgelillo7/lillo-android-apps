@@ -107,6 +107,11 @@ static func fit(label: Label, width: float) -> void:
 	var font := label.get_theme_font("font")
 	var measured := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, label.get_theme_font_size("font_size"))
 	label.custom_minimum_size.y = ceilf(measured.y) + 4.0
+	# The measure can come out a line short of what the label then wraps to: it grows to its real lines.
+	label.resized.connect(func() -> void:
+		var needed := label.get_line_count() * label.get_line_height() + 4.0
+		if needed > label.custom_minimum_size.y + 1.0:
+			label.custom_minimum_size.y = needed)
 
 
 ## A creature's sprite, pixels kept square.

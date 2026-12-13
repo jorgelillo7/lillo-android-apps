@@ -35,6 +35,8 @@ TRAINERS = {
   "viajero": ("viajero", "One hand on his backpack strap, khaki trousers.", "green"),
   "ciclista": ("ciclista", "Black cycling shorts, white trainers, one fist raised, eager.", "green"),
   "exploradora": ("exploradora", "Khaki trousers and boots, binoculars in one hand.", "magenta"),
+  "corredor": ("corredor", "Black running shorts, lime green running shoes, jogging on the spot.", "magenta"),
+  "revisor": ("revisor", "Navy uniform trousers, black shoes, a ticket punch in one hand.", "green"),
   "aprendiz": ("aprendiz", "A roll of cloth under one arm, dark trousers.", "green"),
   "aprendiza": ("aprendiza", "A big wooden spool of golden thread in her hands, confident stance.", "green"),
 }
