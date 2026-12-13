@@ -96,7 +96,8 @@ def main(names):
     RAW.mkdir(exist_ok=True)
     cut_only = "--cut" in names
     names = [n for n in names if n != "--cut"]
-    for name in names or [*BUILDINGS, *THINGS]:
+    # The map's buildings are drawn by tools/generate_buildings.py; one is drawn here only when named.
+    for name in names or [*THINGS]:
         thing = name in THINGS
         text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
