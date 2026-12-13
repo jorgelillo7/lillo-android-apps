@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 40 | 0.14.4 | 2026-12-13 | Parlotín's line redrawn from cute to cool: a new middle form, Parlanchón, at 16, and at 32 by temperament Pregonal the town crier, Siestal under its parasol and Chulapal (was Verbenal) the fiesta reveller; creatures have a growth spurt instead of evolving; no permissions at all. |
 | 39 | 0.14.3 | 2026-12-13 | Parlotín, the mascot, is the icon; the champion's scarf is plain cobalt blue with a gold fringe; Murallón is a sprawling wall lizard; creatures stand on their shadows in a fight; a creature at the top level takes no more experience; the time played ignores time spent away. |
 | 38 | 0.14.2 | 2026-12-13 | The record of the first win over Luisín is its own section on the pass: the time played and the team as small pictures, each with its level. |
 | 37 | 0.14.1 | 2026-12-13 | Luisín at home is level 60 every time, above the player's 50: a challenge, not a step of the story. Beating him gives his red and gold scarf, which he now wears too, and the pass keeps the first win's time played and team; the Champion's Stamp waits for the league. The game counts time played. |
