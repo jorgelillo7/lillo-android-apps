@@ -158,7 +158,7 @@ counted with them, once the league is won, which nothing in the demo does.
 #### Scenario: the record of the first win
 - **WHEN** the player beats him at home for the first time **THEN** the game keeps the team that went into the fight, species and level in order, and the time played by then
 - **WHEN** the player beats him again **THEN** the record is not written over
-- **WHEN** he has been beaten **THEN** the pass tells the record in a line, and he quotes the time when he is asked for another fight
+- **WHEN** he has been beaten **THEN** the pass has a section for the record, headed by the time played, with the team's creatures small in a row and each one's level under it, and he quotes the time when he is asked for another fight
 - **WHEN** the game is on the map, in a fight or on a screen of the world **THEN** its time played adds up, and is saved with it; the title does not count
 - *Verifies:* `test_the_pass_and_the_resting_place_are_saved`,
   `test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_the_pass`,

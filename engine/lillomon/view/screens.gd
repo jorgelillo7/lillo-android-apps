@@ -14,6 +14,8 @@ signal shop_closed
 signal demo_closed
 signal speed_changed
 
+## The side of a creature in the record of the first win over the champion: its picture, one to one.
+const RECORD_CREATURE := 64.0
 var texts: LillomonTexts
 var _holder: MarginContainer
 
@@ -449,18 +451,36 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		apart.add_child(named)
 		column.add_child(apart)
 	if not save.champion_record.is_empty():
-		var record := LillomonWidgets.text(texts.champion_record(save.champion_record), 20, LillomonPalette.GOLD)
-		record.name = "ChampionRecord"
-		record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		LillomonWidgets.fit(record, 540.0)
-		column.add_child(record)
+		column.add_child(_champion_record(save.champion_record))
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(hint, 540.0)
 	column.add_child(hint)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+
+
+## The first win over the champion: when, and the team that did it, each creature small over its level.
+func _champion_record(record: Dictionary) -> Control:
+	var section := VBoxContainer.new()
+	section.name = "ChampionRecord"
+	section.add_theme_constant_override("separation", 2)
+	var heading := LillomonWidgets.text(texts.champion_record(record), 22, LillomonPalette.GOLD, true)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	section.add_child(heading)
+	var team := HBoxContainer.new()
+	team.alignment = BoxContainer.ALIGNMENT_CENTER
+	team.add_theme_constant_override("separation", 10)
+	section.add_child(team)
+	for member: Array in record.team:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.add_child(LillomonWidgets.creature(member[0], RECORD_CREATURE))
+		var level := LillomonWidgets.text(texts.t("level") % int(member[1]), 18, LillomonPalette.INK)
+		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(level)
+		team.add_child(cell)
+	return section
 
 
 ## What the player is after now, in words.

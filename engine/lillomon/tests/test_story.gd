@@ -943,14 +943,21 @@ func test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_th
 	game.screens.show_pass(game.save)
 	await get_tree().process_frame
 	assert_null(game.screens.find_child("ChampionRecord", true, false), "no record before beating him")
-	game.save.champion_record = {"seconds": 11530, "team": [["cangrillo", 50], ["acequion", 48]]}
+	var six := [["cangrillo", 50], ["acequion", 48], ["relampardal", 50], ["cardonal", 47], ["hornazo", 50], ["trasnochon", 49]]
+	game.save.champion_record = {"seconds": 11530, "team": six}
 	game.screens.show_pass(game.save)
-	await get_tree().process_frame
-	var record: Label = game.screens.find_child("ChampionRecord", true, false)
-	assert_not_null(record, "once he is beaten the pass tells it")
-	assert_string_contains(record.text, "3 h 12 min")
-	assert_string_contains(record.text, "Cangrillo %s" % (game.texts.t("level") % 50))
-	assert_string_contains(record.text, "Acequión")
+	await wait_process_frames(3)
+	var record: Control = game.screens.find_child("ChampionRecord", true, false)
+	assert_not_null(record, "once he is beaten the pass has a section for it")
+	var words: Array = record.find_children("", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_eq(words[0], game.texts.t("champion_record") % "3 h 12 min", "headed by the time played")
+	assert_eq(words.slice(1), six.map(func(m: Array) -> String: return game.texts.t("level") % m[1]), "a level under each creature, in the team's order")
+	var pictures: Array = record.find_children("", "TextureRect", true, false)
+	assert_eq(pictures.map(func(p: TextureRect) -> String: return p.texture.resource_path),
+		six.map(func(m: Array) -> String: return "res://assets/creatures/%s.png" % m[0]), "each as its own picture")
+	for picture: TextureRect in pictures:
+		assert_eq(picture.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "pixels kept sharp")
+	assert_lte(record.get_combined_minimum_size().x, 560.0, "six fit across the pass")
 	assert_null(game.screens.find_child("ChampionStamp", true, false), "without the stamp, which is the league's")
 	game.screens.close()
 
