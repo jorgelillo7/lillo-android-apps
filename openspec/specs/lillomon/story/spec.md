@@ -179,8 +179,13 @@ focus, ringed; on the map none does. A touch puts the focus away.
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
-the old town; the Humedal SHALL NOT open on the old town.
+the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
+with no way out there SHALL stop the player at the rim and say that it leaves the demo.
 
 #### Scenario: from the wetland to the old town
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
 - *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
+
+#### Scenario: a street that leaves the demo
+- **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
+- *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`

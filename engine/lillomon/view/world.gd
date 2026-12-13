@@ -4,6 +4,8 @@ extends Node2D
 
 signal stepped(at: Vector2i)
 signal interacted(kind: String, id: String)
+## The player walked into `at` and could not go on.
+signal bumped(at: Vector2i)
 
 const TILE := LillomonTiles.SIZE
 const FRAME := Vector2(16, 32)
@@ -480,6 +482,7 @@ func _try_step(direction: Vector2i) -> void:
 		if _bumped != target:
 			_bumped = target
 			LillomonSound.play("bump")
+			bumped.emit(target)
 		return
 	_bumped = Vector2i(-99, -99)
 	moving = true

@@ -304,11 +304,26 @@ static func tile(map: String, at: Vector2i) -> String:
 	return str(MAPS[map].rows[at.y])[at.x]
 
 
-## True when a walker can stand on `at`: walkable ground with nobody on it.
+## True when a walker can stand on `at`: walkable ground with nobody on it, and not the end of a
+## street that leaves the map without a way out.
 static func walkable(map: String, at: Vector2i) -> bool:
-	if not WALKABLE.contains(tile(map, at)):
+	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
 		return false
 	return npc_at(map, at).is_empty()
+
+
+## True for ground on the rim of `map` that no exit takes anywhere: a street drawn on past the
+## map, for towns the demo does not hold.
+static func closed_way(map: String, at: Vector2i) -> bool:
+	var s := size(map)
+	if at.x != 0 and at.y != 0 and at.x != s.x - 1 and at.y != s.y - 1:
+		return false
+	if not WALKABLE.contains(tile(map, at)):
+		return false
+	for e in MAPS[map].exits:
+		if Vector2i(e.at[0], e.at[1]) == at:
+			return false
+	return true
 
 
 ## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile.

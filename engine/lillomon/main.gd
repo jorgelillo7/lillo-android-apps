@@ -134,6 +134,9 @@ func _ready() -> void:
 	pad.action.connect(_action)
 	world.stepped.connect(_stepped)
 	world.interacted.connect(_interacted)
+	world.bumped.connect(func(at: Vector2i) -> void:
+		if LillomonMaps.closed_way(world.map, at) and not world.locked:
+			_tell(texts.t("way_closed")))
 	screens.play_pressed.connect(_show_slots)
 	screens.slot_chosen.connect(_open_slot)
 	screens.slot_erased.connect(func(slot: int) -> void:

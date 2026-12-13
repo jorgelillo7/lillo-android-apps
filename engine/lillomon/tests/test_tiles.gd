@@ -122,6 +122,27 @@ func test_somebody_on_a_beat_walks_it_gives_way_and_turns_round() -> void:
 	assert_eq(world.person_at(start), "")
 
 
+func test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so() -> void:
+	assert_true(LillomonMaps.closed_way("valleaguado", Vector2i(31, 6)), "the road east of Valleaguado goes nowhere yet")
+	assert_false(LillomonMaps.walkable("valleaguado", Vector2i(31, 6)))
+	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 8)), "a way out is open")
+	assert_true(LillomonMaps.walkable("casco", Vector2i(0, 8)))
+	assert_false(LillomonMaps.closed_way("casco", Vector2i(0, 0)), "woods are not a street")
+	var texts := LillomonTexts.new()
+	for language: String in ["es", "en"]:
+		texts.language = language
+		assert_ne(texts.t("way_closed"), "way_closed")
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("valleaguado", Vector2i(30, 6))
+	world.set_process(false)
+	watch_signals(world)
+	world._try_step(Vector2i.RIGHT)
+	assert_eq(world.player_at, Vector2i(30, 6))
+	assert_false(world.moving)
+	assert_signal_emitted_with_parameters(world, "bumped", [Vector2i(31, 6)])
+
+
 func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
