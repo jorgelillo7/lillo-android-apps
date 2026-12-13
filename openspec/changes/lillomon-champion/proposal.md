@@ -23,7 +23,7 @@ above the demo's levels, with nothing to lose by trying.
 - **A fight for whoever insists.** The third time in a row he is spoken to (the second, once every
   tip has been heard) he offers a fight through the "¿Combate?" question. A no costs nothing.
   Leaving the room starts the count again.
-- **His team.** Six final forms at level 50, each with its hardest hit of its own elements picked,
+- **His team.** Six final forms at level 60 (a player's creatures stop at 50), the same every time, each with its hardest hit of its own elements picked,
   covering every element between them. He plays as trainers do on hard (he reads the match-up,
   switches, leads with the best answer, carries two bocatas) whatever the game's difficulty.
 - **Losing costs nothing.** He heals the player's team where it stands: no walk to the vet, no
@@ -33,8 +33,7 @@ above the demo's levels, with nothing to lose by trying.
 
 - **What beating him gives.** The Champion's Stamp on the pass: gold, apart from the leaders'
   boxes, not counted with their stamps and opening no road. A champion's scarf, which the hero
-  wears on the map from then on. And a harder rematch each time: his team rises three levels with every
-  win over him, up to level 65.
+  wears on the map from then on.
 
 ## Out of scope
 

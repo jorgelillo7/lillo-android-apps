@@ -551,22 +551,11 @@ func test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing() -> vo
 	game.battle_view.texts = game.texts
 	game.battle_view.start(battle, "")
 	await get_tree().process_frame
-	var said: Array[String] = []
-	var done := [false]
-	var listen := func() -> void:
-		while not done[0]:
-			var words: String = game.battle_view._message.text
-			if said.is_empty() or said[-1] != words:
-				said.append(words)
-			await get_tree().process_frame
-	listen.call()
+	var before: String = game.battle_view._message.text
 	await game.battle_view._pay([[mine, 0], [behind, 0]], "gains")
+	assert_eq(game.battle_view._message.text, before, "nobody is told they gain nothing as a foe falls")
 	await game.battle_view._pay([[mine, 0], [behind, 0]], "won")
-	done[0] = true
-	await get_tree().process_frame
-	assert_has(said, game.texts.t("won_full") % mine.name(), "the win is told: %s" % [said])
-	for words in said:
-		assert_false(words.contains(" 0 "), "nobody is told they gain nothing: %s" % words)
+	assert_eq(game.battle_view._message.text, game.texts.t("won_full") % mine.name(), "the win is told, and nothing after it")
 	game.battle_view.visible = false
 
 
@@ -852,8 +841,6 @@ func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_fe
 	game.save.flags["rival"] = true
 	game.save.money = 120
 	game.save.difficulty = "easy"
-	game.save.flags[LillomonSave.CHAMPION_BEATEN] = true
-	game.save.flags[LillomonSave.CHAMPION_WINS] = 2
 	game.save.rest("casco", Vector2i(22, 5))
 	game._enter_world()
 	game._insisted = game.CHAMPION_INSISTS
@@ -865,9 +852,9 @@ func test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_fe
 			seen.levels = game.battle_view.battle.foes.map(func(m: LillomonMonster) -> int: return m.level)
 		return seen.levels.size() > 0 and _free(), "lagarroca", 20000)
 	assert_eq(_asked, 1)
-	assert_eq(seen.levels, [56, 56, 56, 56, 56, 56], "his six, risen for the two wins over him")
+	assert_eq(seen.levels, [60, 60, 60, 60, 60, 60], "his six at level 60")
 	assert_true(seen.smart, "he plays as on hard whatever the difficulty")
-	assert_eq(game.save.champion_wins(), 2, "a loss leaves the count where it was")
+	assert_false(game.save.beat_champion())
 	assert_eq(game.world.map, "luisin", "the player wakes nowhere else")
 	assert_false(game.save.worn_out(), "healed by him")
 	for m: LillomonMonster in game.save.party:
@@ -903,10 +890,9 @@ func test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again() -> vo
 		assert_true(game.save.flags.get("beat_luisin", false), "the flag of having beaten him")
 		assert_eq(game.save.money, game.prize_of(LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))), "the prize is paid the first time only")
 		assert_eq(game.world.map, "luisin")
-		assert_eq(game.save.champion_wins(), round + 1, "each win over him is counted")
 		assert_true(game.world.scarf, "and the hero walks out in the champion's scarf")
 		assert_eq(game.world.player.texture.resource_path, "res://assets/actors/chica_bufanda.png")
-		assert_eq(levels[round], LillomonMaps.champion_level(round), "and his team had risen for the fight")
+		assert_eq(levels[round], LillomonMaps.CHAMPION_LEVEL, "he is as strong the second time as the first")
 		assert_true(game.save.stamps.is_empty(), "his stamp is not one of the leaders'")
 	assert_eq(_asked, 2, "he was fought twice")
 

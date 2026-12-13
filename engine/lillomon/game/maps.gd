@@ -20,8 +20,8 @@ const RAISED := "i:"
 const STAIRS := "Q"
 ## A ledge: stepped onto only from above, and jumped down in the same stride.
 const LEDGE := "e"
-const CHAMPION_STEP := 3
-const CHAMPION_MOST := 65
+## The level of the champion's team at home: over the highest a player's creature reaches.
+const CHAMPION_LEVEL := 60
 const START_MAP := "granja"
 const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.
@@ -420,21 +420,14 @@ static func look(map: String, letter: String, usual: String) -> String:
 	return own if own != "" and ResourceLoader.exists("res://assets/objects/%s.png" % own) else usual
 
 
-## The champion's team for whoever has beaten him `wins` times: every creature at
-## champion_level, with its strongest techniques picked.
-static func champion_team(npc: Dictionary, wins := 0) -> Array:
+## The champion's team: every creature at CHAMPION_LEVEL, with its strongest techniques picked.
+static func champion_team(npc: Dictionary) -> Array:
 	var team: Array = []
 	for species: String in npc.get("champion", []):
-		var m := LillomonMonster.new(species, champion_level(wins))
+		var m := LillomonMonster.new(species, CHAMPION_LEVEL)
 		m.train()
 		team.append(m)
 	return team
-
-
-## The level of the champion's team: the top one, and CHAMPION_STEP more for each time he has
-## been beaten, up to CHAMPION_MOST. Past the top level only his creatures go.
-static func champion_level(wins: int) -> int:
-	return mini(LillomonMonster.MAX_LEVEL + maxi(0, wins) * CHAMPION_STEP, CHAMPION_MOST)
 
 
 static func rows(map: String) -> Array:

@@ -44,18 +44,12 @@ var rest_at := Vector2i.ZERO
 ## apart from the leaders' stamps, which it is never counted with.
 const CHAMPION_BEATEN := "beat_luisin"
 const CHAMPION_STAMP := "campeon"
-const CHAMPION_WINS := "luisin_wins"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
 
 
 func beat_champion() -> bool:
 	return bool(flags.get(CHAMPION_BEATEN, false))
-
-
-## Times the champion has been beaten; a game that beat him before they were counted has one.
-func champion_wins() -> int:
-	return maxi(int(flags.get(CHAMPION_WINS, 0)), 1 if beat_champion() else 0)
 
 
 func started() -> bool:

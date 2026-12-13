@@ -273,12 +273,12 @@ func test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back() -
 	assert_eq(LillomonMaps.look("casa", "d", "bed"), "bed", "other rooms keep the usual furniture")
 
 
-func test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itself() -> void:
+func test_the_champion_s_team_is_at_level_60_in_final_forms_and_covers_itself() -> void:
 	var team := LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))
 	assert_eq(team.size(), 6)
 	var elements := {}
 	for m: LillomonMonster in team:
-		assert_eq(m.level, LillomonMonster.MAX_LEVEL, m.species)
+		assert_eq(m.level, 60, m.species)
 		assert_eq(str(m.data().get("evolves", "")), "", "%s is a final form" % m.species)
 		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN, m.species)
 		var hardest := 0
@@ -290,22 +290,7 @@ func test_the_champion_s_team_is_at_the_top_level_in_final_forms_and_covers_itse
 		for element: String in m.elements():
 			elements[element] = true
 	assert_gte(elements.size(), 8, "a varied team")
-	var npc := LillomonMaps.npc("luisin", "luisin")
-	assert_eq(LillomonMaps.champion_level(0), LillomonMonster.MAX_LEVEL)
-	assert_eq(LillomonMaps.champion_level(1), LillomonMonster.MAX_LEVEL + LillomonMaps.CHAMPION_STEP, "each win over him lifts his team")
-	assert_eq(LillomonMaps.champion_level(99), LillomonMaps.CHAMPION_MOST, "up to a ceiling")
-	var risen: Array = LillomonMaps.champion_team(npc, 2)
-	for i in team.size():
-		assert_eq(risen[i].species, team[i].species, "the same six")
-		assert_eq(risen[i].level, LillomonMaps.champion_level(2))
-		assert_gt(risen[i].max_hp(), team[i].max_hp(), "%s is stronger for it" % risen[i].species)
-		assert_eq(risen[i].techniques().size(), LillomonTechniques.KNOWN)
-	var old := LillomonSave.new()
-	assert_eq(old.champion_wins(), 0)
-	old.flags[LillomonSave.CHAMPION_BEATEN] = true
-	assert_eq(old.champion_wins(), 1, "a game that beat him before wins were counted has one")
-	old.flags[LillomonSave.CHAMPION_WINS] = 4
-	assert_eq(LillomonSave.from_dict(old.to_dict()).champion_wins(), 4, "the count is kept with the game")
+	assert_gt(LillomonMaps.CHAMPION_LEVEL, LillomonMonster.MAX_LEVEL, "over anything the player can raise")
 	for attacker: String in LillomonElements.BEATS:
 		var answers := team.filter(func(m: LillomonMonster) -> bool:
 			return LillomonElements.against(attacker, m.elements()) < 1.0)

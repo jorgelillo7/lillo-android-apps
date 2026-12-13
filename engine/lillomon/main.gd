@@ -760,13 +760,11 @@ func _champion(who: Dictionary) -> void:
 	_insisted = 0
 	if save.worn_out():
 		save.heal()
-	var wins := save.champion_wins()
-	var offer := "luisin_again" if wins > 0 else "luisin_offer"
-	var tally: Array = [texts.t("luisin_tally") % [wins, LillomonMaps.champion_level(wins)]] if wins > 0 else []
-	if not await _ask_to_fight(CHAMPION, face, offer, tally):
+	var offer := "luisin_again" if save.beat_champion() else "luisin_offer"
+	if not await _ask_to_fight(CHAMPION, face, offer):
 		await _say(CHAMPION, face, "luisin_no")
 		return
-	var foes := LillomonMaps.champion_team(who, wins)
+	var foes := LillomonMaps.champion_team(who)
 	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true)
 	if not won:
 		await _say(CHAMPION, face, "luisin_won")
@@ -777,7 +775,6 @@ func _champion(who: Dictionary) -> void:
 		return
 	var first: bool = not save.beat_champion()
 	save.flags[LillomonSave.CHAMPION_BEATEN] = true
-	save.flags[LillomonSave.CHAMPION_WINS] = wins + 1
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
