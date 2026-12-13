@@ -8,14 +8,15 @@ signal interacted(kind: String, id: String)
 signal bumped(at: Vector2i)
 
 const TILE := LillomonTiles.SIZE
-const FRAME := Vector2(16, 32)
+const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
 const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
 ## A running step takes this share of a walking one.
 const RUN_PACE := 0.55
-const ZOOM := 4.0
+## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
+const TILE_ON_SCREEN := 64.0
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
 const BEAT_PACE := 2.0
@@ -69,11 +70,14 @@ var people := {}
 var beats := {}
 var _walk := 0.0
 var _stepping_to := Vector2i.ZERO
+## Screen units of the 720 base to one art pixel; see zoom_for.
+var zoom := TILE_ON_SCREEN / TILE
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	scale = Vector2(ZOOM, ZOOM)
+	_fit_zoom()
+	get_window().size_changed.connect(_fit_zoom)
 
 
 ## Shows `map_id` with the player standing on `at`.
@@ -95,8 +99,8 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	_blades.texture = ground
 	_blades.centered = false
 	_blades.region_enabled = true
-	_blades.region_rect = Rect2(0, LillomonTiles.TERRAINS.find("tall") * TILE + 9, TILE, 7)
-	_blades.offset = Vector2(0, -7)
+	_blades.region_rect = Rect2(0, LillomonTiles.TERRAINS.find("tall") * TILE + 9 * GRAIN, TILE, 7 * GRAIN)
+	_blades.offset = Vector2(0, -7 * GRAIN)
 	_blades.visible = false
 	standing.add_child(_blades)
 	var clouds := LillomonClouds.new()
@@ -170,7 +174,7 @@ func _light() -> void:
 				light.material = add
 				light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 				light.position = Vector2(x + 0.5, y - 0.6) * TILE
-				light.scale = Vector2(1.1, 1.1)
+				light.scale = Vector2(1.1, 1.1) * GRAIN
 				add_child(light)
 
 
@@ -178,7 +182,7 @@ func _light() -> void:
 func _in_grass(stir: bool) -> void:
 	var deep := LillomonTiles.ground(map, player_at) == "tall"
 	_blades.visible = deep
-	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5)
+	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5 * GRAIN)
 	if not (deep and stir):
 		return
 	LillomonSound.play("rustle")
@@ -189,11 +193,11 @@ func _in_grass(stir: bool) -> void:
 	blades.lifetime = 0.4
 	blades.direction = Vector2.UP
 	blades.spread = 60.0
-	blades.initial_velocity_min = 25.0
-	blades.initial_velocity_max = 55.0
-	blades.gravity = Vector2(0, 160)
-	blades.scale_amount_min = 1.0
-	blades.scale_amount_max = 2.0
+	blades.initial_velocity_min = 25.0 * GRAIN
+	blades.initial_velocity_max = 55.0 * GRAIN
+	blades.gravity = Vector2(0, 160) * GRAIN
+	blades.scale_amount_min = 1.0 * GRAIN
+	blades.scale_amount_max = 2.0 * GRAIN
 	blades.color = Color("7ed05a")
 	blades.position = Vector2(player_at.x + 0.5, player_at.y + 0.8) * TILE
 	add_child(blades)
@@ -256,7 +260,7 @@ func add_find(id: String, at: Vector2i) -> void:
 	var drawn := "res://assets/objects/find.png"
 	sprite.texture = load(drawn) if ResourceLoader.exists(drawn) else _inked("find", FIND, FIND_INKS)
 	sprite.centered = false
-	sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height() - 2.0)
+	sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height() - 2.0 * GRAIN)
 	standing.add_child(sprite)
 	sprite.position = _spot(at)
 	people[id] = {"sprite": sprite, "at": at}
@@ -291,11 +295,12 @@ func mark(id: String, on: bool) -> void:
 		return
 	var bubble := Sprite2D.new()
 	bubble.texture = _fight_mark()
-	bubble.position = Vector2(FRAME.x / 2.0, -FRAME.y + 1.0)
+	var frame := frame_of(people[id].sprite.texture)
+	bubble.position = Vector2(TILE / 2.0, -frame.y + 1.0 * GRAIN)
 	people[id].sprite.add_child(bubble)
 	people[id]["mark"] = bubble
 	var bob := bubble.create_tween().set_loops()
-	bob.tween_property(bubble, "position:y", bubble.position.y - 2.0, 0.5).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(bubble, "position:y", bubble.position.y - 2.0 * GRAIN, 0.5).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(bubble, "position:y", bubble.position.y, 0.5).set_trans(Tween.TRANS_SINE)
 
 
@@ -392,9 +397,32 @@ func _sprite(actor: String) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/actors/%s.png" % actor)
 	sprite.centered = false
-	sprite.offset = Vector2(0, -FRAME.y + 2)
+	var frame := frame_of(sprite.texture)
+	sprite.offset = Vector2((TILE - frame.x) / 2.0, -frame.y + 2 * GRAIN)
 	sprite.region_enabled = true
 	return sprite
+
+
+## The size of one frame of a walking sheet: FRAMES across, a row for each way faced.
+static func frame_of(sheet: Texture2D) -> Vector2:
+	return Vector2(sheet.get_width() / FRAMES, sheet.get_height() / ROWS.size())
+
+
+## The world's zoom on a window of `window` pixels, for tiles `tile` art pixels a side: the one
+## nearest TILE_ON_SCREEN at which an art pixel is a whole number of screen pixels. `base` is the
+## side of the square the project's stretch fits in the window.
+static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
+	var stretch := minf(window.x, window.y) / base
+	if stretch <= 0.0:
+		return TILE_ON_SCREEN / tile
+	return maxi(1, roundi(TILE_ON_SCREEN / tile * stretch)) / stretch
+
+
+func _fit_zoom() -> void:
+	zoom = zoom_for(Vector2(get_window().size))
+	scale = Vector2(zoom, zoom)
+	if player != null and map != "":
+		_follow()
 
 
 func _spot(at: Vector2i) -> Vector2:
@@ -403,7 +431,8 @@ func _spot(at: Vector2i) -> Vector2:
 
 func _place(sprite: Sprite2D, at: Vector2i, look: String, frame: int) -> void:
 	sprite.position = _spot(at)
-	sprite.region_rect = Rect2(frame * FRAME.x, ROWS[look] * FRAME.y, FRAME.x, FRAME.y)
+	var size := frame_of(sprite.texture)
+	sprite.region_rect = Rect2(frame * size.x, ROWS[look] * size.y, size.x, size.y)
 
 
 func _draw() -> void:
@@ -432,8 +461,9 @@ func _draw() -> void:
 
 ## One tree of the woods past the edge, on tile `at`: each leans a little and takes a shade.
 func draw_wood(at: Vector2i) -> void:
-	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2)
-	draw_texture(_picture("res://assets/objects/tree.png"), Vector2(at.x * TILE - 8 + (at.y % 2) * 6 - 3, at.y * TILE - 16) + nudge,
+	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2 + (at.y % 2) * 6 - 3, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2) * GRAIN
+	var tree := _picture("res://assets/objects/tree.png")
+	draw_texture(tree, Vector2(at.x * TILE + (TILE - tree.get_width()) / 2.0, (at.y + 1) * TILE - tree.get_height()) + nudge,
 		WOOD_SHADES[LillomonTiles.variant(at + Vector2i(1, 2), WOOD_SHADES.size())])
 
 
@@ -482,7 +512,8 @@ func _process(delta: float) -> void:
 	if moving:
 		_walk += delta
 		var frame := int(_walk / (step_seconds() / 2.0)) % FRAMES
-		player.region_rect = Rect2(frame * FRAME.x, ROWS[facing] * FRAME.y, FRAME.x, FRAME.y)
+		var size := frame_of(player.texture)
+		player.region_rect = Rect2(frame * size.x, ROWS[facing] * size.y, size.x, size.y)
 	elif not locked and held != Vector2i.ZERO:
 		_try_step(held)
 	if not locked and is_visible_in_tree():
@@ -543,10 +574,10 @@ func interact() -> void:
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's.
 func _follow() -> void:
 	var view := get_viewport().get_visible_rect().size
-	var size := Vector2(LillomonMaps.size(map)) * TILE * ZOOM
-	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * ZOOM
+	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
+	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
-	var edge := BORDER * TILE * ZOOM
+	var edge := BORDER * TILE * zoom
 	for axis in 2:
 		if size[axis] + edge * 2.0 > view[axis]:
 			want[axis] = clampf(want[axis], view[axis] - size[axis] - edge, edge)

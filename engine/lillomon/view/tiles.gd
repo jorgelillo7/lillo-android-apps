@@ -5,7 +5,9 @@ class_name LillomonTiles
 extends RefCounted
 
 const SIZE := 16
-const HALF := 8
+const HALF := SIZE / 2
+## Art pixels to one pixel of the 16-pixel grain: a distance written for that grain is multiplied by it.
+const GRAIN := SIZE / 16
 const TERRAINS := ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro", "tarima", "pared", "risco", "frente", "talud", "seto"]
 const GROUND := {".": "grass", ",": "tall", "c": "soil", "~": "dirt", "w": "water", "=": "pavement",
 	"-": "road", "x": "plaza", "p": "platform", "t": "track", "q": "colour", "k": "boards",

@@ -59,7 +59,7 @@ static func stand(canvas: LillomonWorld, map: String, at: Vector2i) -> void:
 		return
 	if d == BLOCKS_FROM - 1 and LillomonTiles.variant(at, 4) == 0:
 		var tree: Texture2D = canvas.picture("res://assets/objects/poplar.png" if LillomonTiles.variant(at + Vector2i.ONE, 3) else "res://assets/objects/olive.png")
-		canvas.draw_texture(tree, Vector2(at.x * LillomonTiles.SIZE + 8 - tree.get_width() / 2.0, (at.y + 1) * LillomonTiles.SIZE - tree.get_height()))
+		canvas.draw_texture(tree, Vector2(at.x * LillomonTiles.SIZE + LillomonTiles.HALF - tree.get_width() / 2.0, (at.y + 1) * LillomonTiles.SIZE - tree.get_height()))
 		return
 	var flat: Array = FLATS[LillomonTiles.variant(at, FLATS.size())]
 	if not _lot(map, at, flat[1]):
@@ -103,9 +103,10 @@ static func _lot(map: String, at: Vector2i, wide: int) -> bool:
 
 ## The soft shade along the foot of a building: `foot` is its bottom edge, in pixels.
 static func shade(canvas: CanvasItem, foot: Rect2) -> void:
-	canvas.draw_rect(Rect2(foot.position.x + 1, foot.position.y - 1, foot.size.x + 3, 5), SHADE)
-	canvas.draw_rect(Rect2(foot.position.x + 2, foot.position.y - 1, foot.size.x, 3), SHADE)
-	canvas.draw_rect(Rect2(foot.end.x, foot.position.y - 12, 3, 12), SHADE)
+	var g := LillomonTiles.GRAIN
+	canvas.draw_rect(Rect2(foot.position.x + g, foot.position.y - g, foot.size.x + 3 * g, 5 * g), SHADE)
+	canvas.draw_rect(Rect2(foot.position.x + 2 * g, foot.position.y - g, foot.size.x, 3 * g), SHADE)
+	canvas.draw_rect(Rect2(foot.end.x, foot.position.y - 12 * g, 3 * g, 12 * g), SHADE)
 
 
 ## Draws the paint on the road tile `at`: the broken line down the middle of a street, or a crossing.
@@ -126,18 +127,19 @@ static func paint(canvas: CanvasItem, map: String, at: Vector2i) -> void:
 		var place: int = at.x if axis == 0 else at.y
 		if lanes <= 3 and posmod(place, CROSSING_EVERY) == 4 and _kerb(map, at - across * (before + 1)) and _kerb(map, at + across * (after + 1)) \
 				and _road(map, at - along * 2) and _road(map, at + along * 2):
-			for bar in range(1 if before == 0 else 0, LillomonTiles.SIZE - (1 if after == 0 else 0), 4):
-				var bar_at := Vector2(2, bar) if axis == 0 else Vector2(bar, 2)
-				canvas.draw_rect(Rect2(spot + bar_at, Vector2(12, 2) if axis == 0 else Vector2(2, 12)), PAINT)
+			var g := LillomonTiles.GRAIN
+			for bar in range((1 if before == 0 else 0) * g, LillomonTiles.SIZE - (1 if after == 0 else 0) * g, 4 * g):
+				var bar_at := Vector2(2 * g, bar) if axis == 0 else Vector2(bar, 2 * g)
+				canvas.draw_rect(Rect2(spot + bar_at, Vector2(12, 2) * g if axis == 0 else Vector2(2, 12) * g), PAINT)
 			continue
 		if posmod(place, CROSSING_EVERY) == 4 and lanes <= 3:
 			continue
-		var dash := Vector2(8, 2) if axis == 0 else Vector2(2, 8)
-		var inset := Vector2(4, 0) if axis == 0 else Vector2(0, 4)
+		var dash := (Vector2(8, 2) if axis == 0 else Vector2(2, 8)) * LillomonTiles.GRAIN
+		var inset := (Vector2(4, 0) if axis == 0 else Vector2(0, 4)) * LillomonTiles.GRAIN
 		if lanes % 2 == 0 and before == lanes / 2:
-			canvas.draw_rect(Rect2(spot + inset - Vector2(across), dash), PAINT)
+			canvas.draw_rect(Rect2(spot + inset - Vector2(across) * LillomonTiles.GRAIN, dash), PAINT)
 		elif lanes % 2 == 1 and before == after and lanes > 1:
-			canvas.draw_rect(Rect2(spot + inset + Vector2(across) * 7, dash), PAINT)
+			canvas.draw_rect(Rect2(spot + inset + Vector2(across) * 7 * LillomonTiles.GRAIN, dash), PAINT)
 
 
 static func _road(map: String, at: Vector2i) -> bool:

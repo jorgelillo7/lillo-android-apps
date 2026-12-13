@@ -261,9 +261,9 @@ func _trainer_figure(tall: float) -> TextureRect:
 	else:
 		var frame := AtlasTexture.new()
 		frame.atlas = load("res://assets/actors/%s.png" % trainer)
-		frame.region = Rect2(Vector2.ZERO, LillomonWorld.FRAME)
+		frame.region = Rect2(Vector2.ZERO, LillomonWorld.frame_of(frame.atlas))
 		figure.texture = frame
-		figure.size = LillomonWorld.FRAME * TRAINER_PIXEL
+		figure.size = frame.region.size * TRAINER_PIXEL / LillomonTiles.GRAIN
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Sideways the foe's box is close above: the trainer stands clear of it, to its right.

@@ -201,6 +201,35 @@ func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
 
 
+func test_an_art_pixel_is_a_whole_number_of_screen_pixels_on_every_screen() -> void:
+	# [window, tile, screen pixels to one art pixel]
+	var screens := [
+		[Vector2(720, 1600), 16, 4], [Vector2(1080, 2400), 16, 6], [Vector2(540, 1200), 16, 3],
+		[Vector2(720, 1600), 32, 2], [Vector2(1080, 2400), 32, 3], [Vector2(2400, 1080), 32, 3],
+		[Vector2(1220, 2712), 32, 3], [Vector2(1260, 2800), 32, 4], [Vector2(1440, 3200), 32, 4],
+		[Vector2(1600, 2560), 32, 4], [Vector2(2560, 1600), 32, 4], [Vector2(1920, 1080), 32, 3],
+		[Vector2(540, 1200), 32, 2], [Vector2(240, 320), 32, 1],
+	]
+	for screen: Array in screens:
+		var stretch: float = minf(screen[0].x, screen[0].y) / 720.0
+		var zoom := LillomonWorld.zoom_for(screen[0], screen[1])
+		assert_almost_eq(zoom * stretch, float(screen[2]), 0.0001, "%s at %d px a tile" % [screen[0], screen[1]])
+		var tile_across: float = zoom * screen[1]
+		assert_between(tile_across, 48.0, 96.0, "a tile stays near its size on %s" % screen[0])
+	assert_eq(LillomonWorld.zoom_for(Vector2(1080, 2400), 16), 4.0, "the 16-pixel world keeps the zoom it had")
+	assert_eq(LillomonWorld.zoom_for(Vector2(720, 720), 16), 4.0)
+	assert_eq(LillomonWorld.zoom_for(Vector2.ZERO, 16), 4.0, "no window yet, no division by zero")
+
+
+func test_a_walking_sheet_gives_its_own_frame_size() -> void:
+	var small := ImageTexture.create_from_image(Image.create_empty(64, 128, false, Image.FORMAT_RGBA8))
+	var big := ImageTexture.create_from_image(Image.create_empty(128, 192, false, Image.FORMAT_RGBA8))
+	assert_eq(LillomonWorld.frame_of(small), Vector2(16, 32))
+	assert_eq(LillomonWorld.frame_of(big), Vector2(32, 48))
+	for actor: String in ["chico", "chica", "rival", "madre"]:
+		assert_eq(LillomonWorld.frame_of(load("res://assets/actors/%s.png" % actor)).x, float(LillomonTiles.SIZE), "%s is a tile wide" % actor)
+
+
 func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:
 	var door := Vector2i(4, 3)
 	assert_eq(LillomonMaps.tile("valleaguado", door), "D")
