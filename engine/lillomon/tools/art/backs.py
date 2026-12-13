@@ -5,7 +5,7 @@ assets/creatures/back/poses/<name>.png (the strip poses.py cuts for the front).
   .venv/bin/python engine/lillomon/tools/art/backs.py [--cut] [name...]   (from the repo root)
 One billed image per creature: a sheet of four frames, kept as drawn in tools/art/source/backs/;
 a creature whose sheet is there is not drawn again, and --cut draws nothing. With no names it does
-the creatures a player can have before the first stamp and what they grow into by level 19 (EARLY). They are drawn turned away to the
+every creature that has a back (EARLY, in the order they were drawn). They are drawn turned away to the
 left, like the front pictures face left: the fight mirrors the player's side. A creature with no
 back keeps its front picture there.
 """
@@ -22,7 +22,9 @@ OUT = PICTURES / "back"
 SHEETS = Path(__file__).parent / "source" / "backs"
 EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chisparron", "liebarro", "cardillo", "latacol",
     "ciguin", "chivasco", "lucerna", "nocturcio", "parlotin",
-    "cigona", "cabrasa", "erizal", "barrizal", "pregonal", "siestal", "verbenal"]
+    "cigona", "cabrasa", "erizal", "barrizal", "pregonal", "siestal", "verbenal",
+    "acequion", "murallon", "relampardal", "campanaria", "hornazo", "cardonal", "sedalia", "farolera", "trasnochon",
+    "bidoncol", "madejo", "barbillo", "barbazo", "chatarraca", "muellin"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "

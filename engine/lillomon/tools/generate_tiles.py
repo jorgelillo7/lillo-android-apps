@@ -485,6 +485,54 @@ def statue():
     return im
 
 
+BUST = (
+    "........DDDDD.........",
+    "......DDMMMMMDD.......",
+    ".....DMMLLLMMMMD......",
+    "....DMMLLLLMMMMMD.....",
+    "....DMLLLLMMMMMMD.....",
+    "...DMMLLSSSSMMMMD.....",
+    "...DMMLSSSSSSMMDD.....",
+    "...DMMSSDSSDSSMD......",
+    "...DMMSSSSSSSSMD......",
+    "....DMSSSSMSSSD.......",
+    "....DMMSSSSSSMD.......",
+    ".....DMMSMMSMD........",
+    "......DMSSSSD.........",
+    "......DMSSSMD.........",
+    ".....DDMSSSMDD........",
+    "...DDMMMSSSMMMDD......",
+    "..DMMLLMMSSMMMMMD.....",
+    ".DMLLLLMMMMMMMMMMD....",
+    ".DMLLLMMMMMMMMMMDD....",
+    "DMMLLMMMMMMMMMMMMDD...",
+    "DMMLMMMMMMMMMMMMMDD...",
+    "DMMMMMMMMMMMMMMMDDD...",
+)
+
+
+def bust():
+    """The roundabout's sculpture: a woman's head and shoulders in green bronze on a low block of stone."""
+    im = Image.new("RGBA", (30, 40), CLEAR)
+    d = ImageDraw.Draw(im)
+    stone, lit, dark = (206, 208, 220, 255), (240, 240, 246, 255), (146, 150, 176, 255)
+    d.rectangle((3, 26, 26, 36), fill=stone)
+    d.rectangle((3, 26, 26, 27), fill=lit)
+    d.rectangle((3, 28, 5, 36), fill=lit)
+    d.rectangle((23, 28, 26, 36), fill=dark)
+    d.rectangle((10, 30, 19, 32), fill=dark)
+    d.rectangle((1, 36, 28, 38), fill=dark)
+    d.line((1, 36, 28, 36), fill=stone)
+    tones = {"L": (150, 214, 180, 255), "M": (84, 156, 136, 255), "S": (116, 186, 158, 255), "D": (44, 96, 96, 255)}
+    for y, row in enumerate(BUST):
+        for x, c in enumerate(row):
+            if c in tones:
+                im.putpixel((x + 5, y + 4), tones[c])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((2, 39, 27, 39), fill=SHADOW)
+    return im
+
+
 def cedar():
     """A tall dark conifer in tiers, the kind that shades a Castilian square."""
     im = Image.new("RGBA", (28, 46), CLEAR)
@@ -871,7 +919,7 @@ def main():
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
-        "pillar": pillar(), "window": window(), "fight": swords(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():

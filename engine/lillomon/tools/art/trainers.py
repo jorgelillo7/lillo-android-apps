@@ -2,7 +2,7 @@
 
   .venv/bin/python engine/lillomon/tools/art/trainers.py [--recut] [name...]   (no names: all; from the repo root)
 Billed per image; `--recut` cuts them again from tools/art/source/trainers/, with no new image.
-A name is the person's walking sheet (view/cast.gd), which the fight looks its figure up by. Each is
+A name is the person's walking sheet (a map's `actor`), which the fight looks its figure up by. Each is
 drawn from the person's own portrait and a creature's picture, which shows the pixel style, then
 trimmed and cut to TALL pixels and COLOURS colours with a hard edge.
 """
@@ -39,11 +39,31 @@ TRAINERS = {
   "revisor": ("revisor", "Navy uniform trousers, black shoes, a ticket punch in one hand.", "green"),
   "aprendiz": ("aprendiz", "A roll of cloth under one arm, dark trousers.", "green"),
   "aprendiza": ("aprendiza", "A big wooden spool of golden thread in her hands, confident stance.", "green"),
+  "piraguista": ("piraguista", "A kayak paddle held upright in one hand, navy shorts and water sandals.", "green"),
+  "chatarrero": ("chatarrero", "The olive boiler suit down to brown work boots, a dented car door carried under one arm.", "magenta"),
+  "remero": ("remero", "Navy rowing shorts and white trainers, one long wooden oar held upright in one hand.", "green"),
+  "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
+  "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
 }
 
 
+def unpaper(im):
+    """Clears a sheet of white the model left behind the figure: whatever near-white reaches the picture's edge."""
+    from PIL import ImageDraw
+    px = im.load()
+    for x in range(im.width):
+        for y in (0, im.height - 1):
+            if px[x, y][3] > 127 and min(px[x, y][:3]) > 235:
+                ImageDraw.floodfill(im, (x, y), (0, 0, 0, 0), thresh=40)
+    for y in range(im.height):
+        for x in (0, im.width - 1):
+            if px[x, y][3] > 127 and min(px[x, y][:3]) > 235:
+                ImageDraw.floodfill(im, (x, y), (0, 0, 0, 0), thresh=40)
+    return im
+
+
 def cut(name):
-    im = Image.open(SOURCE / f"{name}.png").convert("RGBA")
+    im = unpaper(Image.open(SOURCE / f"{name}.png").convert("RGBA"))
     im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
     small = im.resize((max(1, round(im.width * TALL / im.height)), TALL), Image.BOX)
     alpha = small.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
