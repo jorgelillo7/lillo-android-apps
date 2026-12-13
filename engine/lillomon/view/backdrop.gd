@@ -41,14 +41,25 @@ func _set_base(value: float) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	var from := picture.get_size()
-	var scale := maxf(pixel, maxf(size.x / from.x, size.y / from.y))
+## Where a picture of `from` pixels is drawn on a screen of `screen`, its ground brought to `feet`.
+static func placed(from: Vector2, screen: Vector2, feet: float, pixel: float) -> Rect2:
+	var scale := maxf(pixel, maxf(screen.x / from.x, screen.y / from.y))
 	var shown := from * scale
-	var at := (size - shown) / 2.0
+	var at := (screen - shown) / 2.0
 	if feet >= 0.0:
-		at.y = snappedf(clampf(feet - shown.y * (STAND_WIDE if size.x > size.y else STAND), size.y - shown.y, 0.0), scale)
-	draw_texture_rect(picture, Rect2(at, shown), false)
+		at.y = snappedf(clampf(feet - shown.y * (STAND_WIDE if screen.x > screen.y else STAND), screen.y - shown.y, 0.0), scale)
+	return Rect2(at, shown)
+
+
+## The part of a picture of `from` pixels that such a screen shows, in the picture's own pixels.
+static func seen(from: Vector2, screen: Vector2, feet: float, pixel: float) -> Rect2:
+	var where := placed(from, screen, feet, pixel)
+	var scale := where.size.x / from.x
+	return Rect2(-where.position / scale, screen / scale).intersection(Rect2(Vector2.ZERO, from))
+
+
+func _draw() -> void:
+	draw_texture_rect(picture, placed(picture.get_size(), size, feet, pixel), false)
 	if base >= 0.0:
 		draw_rect(Rect2(0, base, size.x, size.y - base), LillomonPalette.INK)
 		draw_rect(Rect2(0, base, size.x, BASE_EDGE), LillomonPalette.CLOTH)
