@@ -1215,6 +1215,29 @@ func test_every_element_has_its_attack_its_colours_and_two_sounds() -> void:
 	assert_lt(LillomonEffects.FLIGHT + LillomonEffects.MARK, 1.0, "an attack never holds the fight up for long")
 
 
+func test_a_fight_never_lifts_a_creature_more_than_three_levels() -> void:
+	var lead := LillomonMonster.new("ciguin", 10)
+	var behind := LillomonMonster.new("liebarro", 5)
+	var foes := LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))
+	var battle := _fight([lead, behind], foes)
+	assert_gt(LillomonBattle.reward(foes[0]) * LillomonBattle.GAP_MOST * foes.size(), battle.room_to_grow(lead) * 2.0, "his team is worth far more than that")
+	assert_eq(battle.rewards()[0][1], battle.room_to_grow(lead))
+	for f: LillomonMonster in foes:
+		for share: Array in battle.rewards(f):
+			share[0].gain(share[1])
+		battle.paid.append(f)
+	assert_eq(lead.level, 10 + LillomonBattle.LEVELS_A_FIGHT, "paid foe by foe as they fall, the one that fought stops there")
+	assert_eq(behind.level, 5 + LillomonBattle.LEVELS_A_FIGHT, "and so does the one behind")
+	assert_eq(LillomonBattle.LEVELS_A_FIGHT, 3)
+	assert_eq(battle.room_to_grow(lead), 0)
+	var mine := LillomonMonster.new("ciguin", 9)
+	var above := LillomonMonster.new("lagarroca", 12)
+	var route := _fight(mine, [above, LillomonMonster.new("cardillo", 12)])
+	var whole := int(2 * LillomonBattle.reward(above) * LillomonBattle.gap(12, 9))
+	assert_eq(route.rewards()[0][1], whole, "a fight of the route, even one above the team, pays all it did")
+	assert_lt(whole, route.room_to_grow(mine))
+
+
 func test_each_foe_pays_as_it_falls_and_never_twice() -> void:
 	var mine := LillomonMonster.new("latacol", 19)
 	var first := LillomonMonster.new("cardillo", 12)

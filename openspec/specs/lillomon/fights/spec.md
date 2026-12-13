@@ -67,6 +67,14 @@ Experience SHALL grow with a foe above the creature's level and shrink with one 
 Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
 The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves that share and
 how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
+No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
+
+#### Scenario: foes far above the team
+- **WHEN** a team beats foes far above it, as the champion's are **THEN** each creature stops three levels over the one it came with, whether it fought or stayed behind
+- **WHEN** the foes are those of the route **THEN** the reward is all of what the level gap gives
+- **WHEN** a creature that has risen that far wins **THEN** the win is told with a line of its own, and nobody is told they gain nothing
+- *Verifies:* `test_a_fight_never_lifts_a_creature_more_than_three_levels`,
+  `test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing`
 
 ### Requirement: Foes that play with their head
 

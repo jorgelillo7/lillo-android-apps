@@ -992,6 +992,11 @@ func _pay(shares: Array, line_key: String) -> void:
 		var knew := m.learnt()
 		var used := m.techniques()
 		var grown := m.gain(share[1])
+		if share[1] == 0:
+			# The fight has taught it all it may (LillomonBattle.LEVELS_A_FIGHT): only the win is told.
+			if m == battle.mine and line_key == "won":
+				await _say(texts.t("won_full") % was)
+			continue
 		if m != battle.mine:
 			if line_key == "gains" and grown.levels == 0:
 				continue

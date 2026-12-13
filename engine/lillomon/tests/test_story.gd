@@ -543,6 +543,33 @@ func _assert_buttons_fit(when: String) -> void:
 	assert_gt(seen.size(), 3, "%s: the fight has its buttons" % when)
 
 
+func test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing() -> void:
+	var mine := LillomonMonster.new("cangrillo", 6)
+	var behind := LillomonMonster.new("ciguin", 6)
+	game.save.party = [mine, behind]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], false, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var said: Array[String] = []
+	var done := [false]
+	var listen := func() -> void:
+		while not done[0]:
+			var words: String = game.battle_view._message.text
+			if said.is_empty() or said[-1] != words:
+				said.append(words)
+			await get_tree().process_frame
+	listen.call()
+	await game.battle_view._pay([[mine, 0], [behind, 0]], "gains")
+	await game.battle_view._pay([[mine, 0], [behind, 0]], "won")
+	done[0] = true
+	await get_tree().process_frame
+	assert_has(said, game.texts.t("won_full") % mine.name(), "the win is told: %s" % [said])
+	for words in said:
+		assert_false(words.contains(" 0 "), "nobody is told they gain nothing: %s" % words)
+	game.battle_view.visible = false
+
+
 func test_a_new_technique_is_announced_and_the_page_is_named_once_it_knows_too_many() -> void:
 	var mine := LillomonMonster.new("cangrillo", 6)
 	mine.xp = mine.xp_to_next() - 1

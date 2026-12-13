@@ -190,7 +190,12 @@ func restore() -> void:
 
 ## Experience needed to leave the current level.
 func xp_to_next() -> int:
-	return 10 + level * level * 2
+	return xp_to_leave(level)
+
+
+## Experience needed to leave level `at`.
+static func xp_to_leave(at: int) -> int:
+	return 10 + at * at * 2
 
 
 ## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level.

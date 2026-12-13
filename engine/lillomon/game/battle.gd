@@ -59,6 +59,8 @@ const BEATEN_PULL := 1.4
 const CLEAN_WIN := 1.25
 ## The share of a win's experience that a capture gives.
 const CAUGHT_SHARE := 0.5
+## The most levels a creature rises in one fight, whatever the foes were worth.
+const LEVELS_A_FIGHT := 3
 
 var party: Array = []
 var foes: Array = []
@@ -88,6 +90,8 @@ var foe_bocatas := 0
 var _foe_switches := 0
 ## Foes whose reward has been given already, as each fell.
 var paid: Array = []
+## creature of the party -> the level it came to the fight with.
+var _came_at := {}
 var _resting := {"mine": false, "foe": false}
 
 
@@ -96,6 +100,8 @@ func _init(player: Variant, enemy: Variant, is_wild := false, seed_value := 0, i
 	party = player if player is Array else [player]
 	foes = enemy if enemy is Array else [enemy]
 	mine = _first_up(party)
+	for m: LillomonMonster in party:
+		_came_at[m] = m.level
 	fought = [mine]
 	foe = _first_up(foes)
 	wild = is_wild
@@ -549,7 +555,7 @@ func _end_of_turn(events: Array) -> void:
 ## just fallen) or for every beaten foe not paid yet. Those that fought get the whole of it; those
 ## that stayed behind and are still standing get a share, divided among them when the difficulty
 ## says so. A capture gives a share of a win's, and each creature earns more from a foe above its
-## level and less from one below.
+## level and less from one below, and never more than room_to_grow leaves it.
 func rewards(only: LillomonMonster = null) -> Array:
 	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
 	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
@@ -562,8 +568,17 @@ func rewards(only: LillomonMonster = null) -> Array:
 			amount += reward(f) * gap(f.level, m.level)
 		if caught != null:
 			amount *= CAUGHT_SHARE
-		out.append([m, int(amount * (1.0 if fought.has(m) else behind))])
+		out.append([m, mini(int(amount * (1.0 if fought.has(m) else behind)), room_to_grow(m))])
 	return out
+
+
+## The experience `m` can still take in this fight: what it lacks to stand LEVELS_A_FIGHT levels
+## over the one it came with.
+func room_to_grow(m: LillomonMonster) -> int:
+	var lacks := -m.xp
+	for level in range(m.level, int(_came_at.get(m, m.level)) + LEVELS_A_FIGHT):
+		lacks += LillomonMonster.xp_to_leave(level)
+	return maxi(0, lacks)
 
 
 ## What a creature of `level` earns for a foe of `foe_level`, as a share of the plain reward:
