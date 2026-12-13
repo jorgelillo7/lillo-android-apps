@@ -546,6 +546,22 @@ def sandwich():
     return outlined(im, WOOD_INK)
 
 
+def tortilla():
+    """A wedge of potato omelette: golden on top, its cut side showing the layers of potato."""
+    im = Image.new("RGBA", (16, 14), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(1, 6), (9, 2), (14, 5), (14, 10), (6, 12), (1, 9)], fill=(240, 200, 96, 255))
+    d.polygon([(1, 6), (9, 2), (14, 5), (6, 8)], fill=(214, 150, 60, 255))
+    d.line((3, 6, 9, 3), fill=(236, 178, 84, 255))
+    d.line((1, 6, 6, 8), fill=(170, 108, 44, 255))
+    d.line((6, 8, 14, 5), fill=(170, 108, 44, 255))
+    for x, y in ((8, 9), (11, 8), (4, 9), (9, 11), (12, 10)):
+        d.point((x, y), fill=(252, 232, 160, 255))
+    for x, y in ((6, 10), (10, 9), (3, 8)):
+        d.point((x, y), fill=(222, 170, 70, 255))
+    return outlined(im, WOOD_INK)
+
+
 def canteen():
     """The cantimplora: a round flask with a cap and a strap."""
     im = Image.new("RGBA", (14, 16), CLEAR)
@@ -588,7 +604,7 @@ def main():
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
-        "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "cantimplora": canteen(),
+        "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():

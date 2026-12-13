@@ -53,6 +53,10 @@ THINGS = {
 }
 
 
+## Things cut to a handful of flat tones and outlined, so a smooth statue reads as pixels like the tiles.
+FLAT = {"mujer": 5}
+
+
 def key(path: Path):
     """Turns the flat magenta round the building into alpha, flood-filled from the corners."""
     im = Image.open(path).convert("RGBA")
@@ -112,9 +116,16 @@ def main(names):
         wide = tiles if thing else tiles * 16
         small = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
         alpha = small.getchannel("A").point(lambda a: 255 if a > 120 else 0)
-        rgb = small.convert("RGB").quantize(24, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        rgb = small.convert("RGB").quantize(FLAT.get(name, 24), method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB")
         out = Image.merge("RGBA", (*rgb.split(), alpha))
         px = out.load()
+        if name in FLAT:
+            # Its edge pixels become the outline every other thing on the map has.
+            edge = [(x, y) for y in range(out.height) for x in range(out.width) if px[x, y][3] and any(
+                not (0 <= x + dx < out.width and 0 <= y + dy < out.height) or not px[x + dx, y + dy][3]
+                for dx, dy in ((1, 0), (-1, 0), (0, -1)))]
+            for at in edge:
+                px[at] = (23, 23, 23, 255)
         for y in range(out.height):
             for x in range(out.width):
                 r, g, b, a = px[x, y]

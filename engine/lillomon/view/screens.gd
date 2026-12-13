@@ -143,7 +143,9 @@ func show_title() -> void:
 	var page := VBoxContainer.new()
 	var view := get_viewport_rect().size
 	if view.x > view.y:
-		art.poster_share = COVER_POSTER_SHARE
+		# Sideways the cover is its own wide picture: the heroes on the left, the sky open for the name.
+		art.texture = load("res://assets/title/title_wide.png")
+		art.focus = Vector2(0.3, 0.5)
 		var row := HBoxContainer.new()
 		var poster := Control.new()
 		poster.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -47,6 +47,18 @@ TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-co
   "right quarters hold only grass, flowers and scenery. The upper third is open sky with clouds and nothing else, left empty for a logo; "
   "the bottom sixth is plain grass. No text, no letters, no logos, no frame, no interface. Original characters: they must not resemble any "
   "character from an existing game, film or series.")
+## The cover for a phone held sideways: the upright one's own scene, redrawn wide with room for the name.
+TITLE_WIDE = ("Redraw the reference image, a pixel art title picture for a 16-bit monster-collecting role-playing game, as a wide "
+  "panoramic picture, keeping exactly its characters, creatures, style, pixel size, outlines and palette: true pixel art with crisp "
+  "square pixels, no anti-aliasing, no blur, dark navy outlines, flat shading steps. The same girl with the long dark ponytail and "
+  "yellow zip jacket and the same boy with messy brown hair and teal hoodie sit side by side on the grassy hill with the same four "
+  "small creatures (the green parakeet on her head, the orange-red crayfish on her lap, the sand-coloured lizard with slates on its "
+  "back across his knees, the brown sparrow with a lightning-bolt tail on his shoulder), all whole and clearly visible, in the left "
+  "third of the picture, large. The right two thirds open onto the wide river valley at golden hour: the Spanish town of red-brick "
+  "flats and a church tower small and low in the distance, poplars along the river, and above it a big calm pink and orange sky "
+  "with soft pixel clouds, left empty for a logo. No other characters or creatures. No text, no letters, no logos, no frame, no "
+  "interface. Original characters: they must not resemble any character from an existing game, film or series.")
+SOURCE_WIDE = SOURCE.parent / "title_wide.png"
 ## The creatures on the cover, shown to the model on one sheet.
 COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
@@ -55,11 +67,17 @@ def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
     if recut:
-        names = names or [*SCENES, "title"]
+        names = names or [*SCENES, "title", "title_wide"]
     RAW.mkdir(exist_ok=True)
-    for name in names or [*SCENES, "title"]:
+    for name in names or [*SCENES, "title", "title_wide"]:
         raw = RAW / f"scene_{name}.png"
-        if name == "title":
+        if name == "title_wide":
+            if not (recut and SOURCE_WIDE.exists()):
+                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), TITLE_WIDE, "--aspect", "21:9", "--ref", str(SOURCE)], check=True)
+                im = Image.open(raw).convert("RGB")
+                im.resize((1280, round(1280 * im.height / im.width)), Image.LANCZOS).save(SOURCE_WIDE)
+            Image.open(SOURCE_WIDE).convert("RGB").save(ASSETS / "title" / "title_wide.png")
+        elif name == "title":
             cmd = [sys.executable, "scripts/gemini_image.py", str(raw), TITLE, "--aspect", "9:16"]
             for ref in ("chica", "chico"):
                 cmd += ["--ref", str(SOURCE.parent / "portraits" / f"{ref}.png")]
