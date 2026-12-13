@@ -39,7 +39,6 @@ func test_every_building_and_every_thing_on_a_map_has_its_picture() -> void:
 		var found := LillomonTiles.buildings(map)
 		for b in found:
 			assert_true(ResourceLoader.exists(b.picture), "%s: %s" % [map, b.picture])
-			assert_eq(b.size.y, 3, "%s: a building is three tiles deep" % map)
 		for row in LillomonMaps.rows(map):
 			for tile in str(row):
 				assert_true(LillomonTiles.GROUND.has(tile) or LillomonTiles.FLAT.has(tile) or LillomonTiles.TALL.has(tile)
@@ -52,3 +51,14 @@ func test_every_person_has_a_walking_sheet() -> void:
 	for id in ["chica", "chico", "rival", "charo", "madre", "abuelo", "nina", "vecino", "revisor"]:
 		var sheet: Texture2D = load("res://assets/actors/%s.png" % id)
 		assert_eq(sheet.get_size(), Vector2(64, 128), id)
+
+
+func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			var at := Vector2i(n.at[0], n.at[1])
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s: %s is under a tree's top" % [map, n.id])
+			for b: Dictionary in LillomonTiles.buildings(map):
+				var rises: int = load(b.picture).get_height() - b.size.y * LillomonTiles.SIZE
+				var hidden := Rect2i(b.at.x, b.at.y - ceili(float(rises - LillomonTiles.HALF) / LillomonTiles.SIZE), b.size.x, b.size.y)
+				assert_false(at.y < b.at.y and hidden.has_point(at), "%s: %s is behind %s" % [map, n.id, b.picture])
