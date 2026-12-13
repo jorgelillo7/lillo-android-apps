@@ -241,7 +241,7 @@ func _picture(path: String) -> Texture2D:
 
 
 func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
-	var sprite := _sprite(actor)
+	var sprite := _sprite(LillomonCast.sheet(id, actor))
 	standing.add_child(sprite)
 	_place(sprite, at, look, 0)
 	people[id] = {"sprite": sprite, "at": at}

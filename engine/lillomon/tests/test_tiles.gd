@@ -51,6 +51,15 @@ func test_every_person_has_a_walking_sheet() -> void:
 	for id in ["chica", "chico", "rival", "charo", "madre", "abuelo", "nina", "vecino", "revisor"]:
 		var sheet: Texture2D = load("res://assets/actors/%s.png" % id)
 		assert_eq(sheet.get_size(), Vector2(64, 128), id)
+	for map in LillomonMaps.MAPS:
+		for n in LillomonMaps.MAPS[map].npcs:
+			var sheet: Texture2D = load("res://assets/actors/%s.png" % LillomonCast.sheet(n.id, n.actor))
+			assert_eq(sheet.get_size(), Vector2(64, 128), n.id)
+
+
+func test_a_person_with_no_sheet_of_their_own_wears_the_map_s() -> void:
+	assert_eq(LillomonCast.sheet("pescador", "abuelo"), "pescador")
+	assert_eq(LillomonCast.sheet("someone_new", "vecino"), "vecino")
 
 
 func test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round() -> void:
