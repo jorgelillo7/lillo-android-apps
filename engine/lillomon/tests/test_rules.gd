@@ -61,10 +61,10 @@ func test_a_temperament_adds_a_little_against_the_one_it_beats() -> void:
 
 
 func test_a_technique_gains_a_rank_with_level() -> void:
-	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Rescoldo")
-	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Brasero")
-	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Hoguera")
-	assert_eq(LillomonTechniques.label("ascua", 2, "en"), "Bonfire")
+	assert_eq(LillomonTechniques.label("ascua", 0, "es"), "Fogata")
+	assert_eq(LillomonTechniques.label("ascua", 1, "es"), "Hoguera")
+	assert_eq(LillomonTechniques.label("ascua", 2, "es"), "Incendio")
+	assert_eq(LillomonTechniques.label("ascua", 2, "en"), "Wildfire")
 	assert_eq(LillomonTechniques.label("guardia", 2, "es"), "Guardia", "a technique that does no damage has no ranks")
 	assert_eq(LillomonTechniques.label("riada", 0, "es"), LillomonTechniques.label("riada", 2, "es"), "a signature keeps its name")
 	assert_gt(LillomonTechniques.power("ascua", 1), LillomonTechniques.power("ascua", 0))
@@ -234,7 +234,7 @@ func test_a_technique_can_leave_a_state_that_wears_off() -> void:
 			turns += 1
 		assert_true(foe.state == "" or battle.over(), "the burn wears off")
 		return
-	fail_test("Brasa++ never burnt in 200 fights")
+	fail_test("the top fire hit never burnt in 200 fights")
 
 
 func test_a_stunned_creature_loses_its_turn() -> void:
@@ -776,7 +776,7 @@ func test_a_stat_that_can_go_no_further_says_so() -> void:
 	var battle := LillomonBattle.new(mine, foe, false, 5)
 	var first := battle.turn("brio")
 	assert_true(first.any(func(e: Dictionary) -> bool: return e.type == "stage" and e.who == "mine" and e.by == 2))
-	assert_eq(mine.stages.attack, LillomonMonster.STAGES, "one Vim takes the attack as far as it goes")
+	assert_eq(mine.stages.attack, LillomonMonster.STAGES, "one Rally takes the attack as far as it goes")
 	var second := battle.turn("brio")
 	assert_true(second.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.who == "mine"))
 

@@ -846,7 +846,7 @@ func test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank
 	game.battle_view._busy = false
 	await get_tree().process_frame
 	assert_eq(mine.species, "acequion")
-	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_signature") % ["Acequión", "Riada"]), "its own technique is named: %s" % [said])
+	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_signature") % ["Acequión", "Crecida"]), "its own technique is named: %s" % [said])
 	assert_eq(mine.techniques(), ["pinza", "chorro", "guardia"], "and what was chosen for it stays")
 	var names := ", ".join(young.techniques().filter(LillomonTechniques.hits).map(func(t: String) -> String: return LillomonTechniques.label(t, 1, "es")))
 	assert_true(said.any(func(w: String) -> bool: return w == game.texts.t("learns_rank") % [young.name(), names]), "the new rank's names: %s" % [said])
