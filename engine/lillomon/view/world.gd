@@ -77,7 +77,7 @@ var zoom := TILE_ON_SCREEN / TILE
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fit_zoom()
-	get_window().size_changed.connect(_fit_zoom)
+	get_viewport().size_changed.connect(_fit_zoom)
 
 
 ## Shows `map_id` with the player standing on `at`.
@@ -408,18 +408,24 @@ static func frame_of(sheet: Texture2D) -> Vector2:
 	return Vector2(sheet.get_width() / FRAMES, sheet.get_height() / ROWS.size())
 
 
-## The world's zoom on a window of `window` pixels, for tiles `tile` art pixels a side: the one
-## nearest TILE_ON_SCREEN at which an art pixel is a whole number of screen pixels. `base` is the
-## side of the square the project's stretch fits in the window.
-static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
-	var stretch := minf(window.x, window.y) / base
+## The world's zoom where `stretch` screen pixels show one unit of the 720 base, for tiles `tile`
+## art pixels a side: the one nearest TILE_ON_SCREEN at which an art pixel is a whole number of
+## screen pixels.
+static func zoom_at(stretch: float, tile := TILE) -> float:
 	if stretch <= 0.0:
 		return TILE_ON_SCREEN / tile
 	return maxi(1, roundi(TILE_ON_SCREEN / tile * stretch)) / stretch
 
 
+## zoom_at for a window of `window` pixels, which the project's stretch fits a square `base` a side in.
+static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
+	return zoom_at(minf(window.x, window.y) / base, tile)
+
+
 func _fit_zoom() -> void:
-	zoom = zoom_for(Vector2(get_window().size))
+	var view := get_viewport()
+	var shown := view.get_visible_rect().size
+	zoom = zoom_at(float(view.get("size").x) / shown.x if shown.x > 0.0 else 0.0)
 	scale = Vector2(zoom, zoom)
 	if player != null and map != "":
 		_follow()
