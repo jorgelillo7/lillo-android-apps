@@ -6,7 +6,7 @@ content rating before any code.
 ## Why
 
 The owner asked whether a trainer's "¿Combate?" could take a bet. Trainers now ask before they
-fight (`../lillomon-trainers-ask/`), so a third answer has a place to live. The question is whether
+fight ("Trainers ask first" in `openspec/specs/lillomon/story/spec.md`), so a third answer has a place to live. The question is whether
 a bet has stakes in this game, and what it does to the rating on Google Play.
 
 ## The design that fits
