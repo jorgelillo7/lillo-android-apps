@@ -73,7 +73,9 @@ map goes into the tool's `TRAINERS`, in the order the map gives them.
   nothing to the naive bot, which never brings it out, and lifts the thinker to about nine in ten
   on normal. On tough it is the way through for whoever began with Chispín, whose lightning the
   leader's earth stops: `audit hard` gives that starter none in a hundred and a third without it,
-  and about four in ten and six in ten with it. The route
+  and about four in ten and six in ten with it. The rival's second fight is met with the others
+  three levels under the starter, as the route has them by then: he rises with the best creature,
+  so on tough it is the fight the thinker loses most (one to two losses a game). The route
   played by the tool ends at the first stamp; the trainers past it (`BEYOND`, the Vega del Jarama)
   are met only in `duel`, where on normal every bot wins at least eight in ten.
 - A technique's second strength opens at level 8 and its third at 26

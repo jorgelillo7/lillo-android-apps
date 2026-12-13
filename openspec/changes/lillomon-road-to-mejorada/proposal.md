@@ -9,7 +9,8 @@ do with a team that has just grown.
 ## What changes
 
 - **A route south-east of the Real Sitio**, the Vega del Jarama: the path the guard shut now leads
-  out of town along the river. Tall grass with creatures at levels 9 to 12, sand and reeds by the
+  out of town along the river, for whoever holds the first stamp; a notice turns back whoever
+  does not. Tall grass with creatures at levels 9 to 12, sand and reeds by the
   water, ledges that can be jumped down and not climbed, a thing to find.
 - **Four creatures of its own**: Barbillo (water), which grows into Barbazo (water and metal) at
   level 13, Chatarraca (metal and wind) and Muellín (earth and metal).

@@ -283,7 +283,7 @@ const MAPS := {
 			"T.,,,,.....~...................wwT",
 			"TTTTTTTTTTT~TTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1]}],
+		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}],
 		"npcs": [
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
@@ -444,6 +444,11 @@ static func sign_at(map: String, at: Vector2i) -> String:
 		if Vector2i(s.at[0], s.at[1]) == at:
 			return s.text
 	return ""
+
+
+## True when the way out `exit` is open to whoever holds `stamps`: some ask for one (its `stamp`).
+static func exit_open(exit: Dictionary, stamps: Array) -> bool:
+	return not exit.has("stamp") or stamps.has(exit.stamp)
 
 
 ## The ground of `map` that creatures come out of.

@@ -926,6 +926,13 @@ func _stepped(at: Vector2i) -> void:
 			save.at = world.player_at
 			_people()
 			return
+		if not LillomonMaps.exit_open(exit, save.stamps):
+			world.locked = true
+			await _tell(texts.t("road_needs_stamp"))
+			world.show_map(world.map, at - LillomonWorld.DIRECTIONS[world.facing], world.facing)
+			save.at = world.player_at
+			_people()
+			return
 		await _travel(exit.to, Vector2i(exit.land[0], exit.land[1]), world.facing)
 		return
 	if not save.started():
@@ -1001,7 +1008,7 @@ func _play_the_win(battle: LillomonBattle) -> void:
 		return
 	while battle_view.visible and not battle.over():
 		await get_tree().process_frame
-	if battle_view.visible and battle.won() and battle.caught == null:
+	if battle_view.visible and battle.won() and not battle.wild:
 		LillomonSound.music(tune)
 
 

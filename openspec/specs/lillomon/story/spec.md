@@ -112,7 +112,8 @@ other common ones; the sign at La Cañada SHALL name it and what its element bea
 
 ### Requirement: The road toward Mejorada
 
-The path south of the Real Sitio SHALL lead to the Vega del Jarama, a route with tall grass, three
+The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
+whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, three
 trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
 a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. At its end a
 cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
@@ -120,11 +121,13 @@ less often than in grass, a plaque and a thing to find; nobody stands in it. The
 at the route's far end, where the road leaves the demo.
 
 #### Scenario: past the first stamp
-- **WHEN** the player takes the path south out of the Real Sitio **THEN** they are on the Vega del Jarama
+- **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
+- **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
 - **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
 - **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
-- *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
+- *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
+  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
   `test_a_ledge_is_jumped_down_and_never_climbed`
 

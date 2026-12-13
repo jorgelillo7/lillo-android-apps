@@ -611,6 +611,28 @@ func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_awa
 	assert_null(game.get_viewport().gui_get_focus_owner())
 
 
+func test_the_road_toward_mejorada_opens_with_the_first_stamp() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	var way := Vector2i(11, 18)
+	game.save.map = "realsitio"
+	game.save.at = way + Vector2i.UP
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game.world.show_map("realsitio", way + Vector2i.UP, "down")
+	assert_false(LillomonMaps.exit_open(LillomonMaps.exit_at("realsitio", way), game.save.stamps))
+	game._stepped(way)
+	await _play(_free)
+	assert_eq(game.world.map, "realsitio", "without the stamp the road sends the player back")
+	assert_eq(game.world.player_at, way + Vector2i.UP)
+	game.save.stamps.append("pano")
+	game.world.show_map("realsitio", way + Vector2i.UP, "down")
+	game._stepped(way)
+	await _play(func() -> bool: return game.world.map == "vega" and _free())
+	assert_eq(game.world.map, "vega", "and with it the road goes on")
+
+
 func test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true

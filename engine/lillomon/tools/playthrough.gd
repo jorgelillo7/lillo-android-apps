@@ -21,11 +21,11 @@ const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viaj
 const REMATCH_AFTER := 5
 const POLICIES := ["naive", "thinker", "rester"]
 ## For `duel` and `audit`: the team that meets each trainer, as the map gives it by then: the
-## level of the starter, and who walks with it a level under (wild captures first, the mascot from
-## Valleaguado on).
+## level of the starter, who walks with it (wild captures first, the mascot from Valleaguado on)
+## and, optionally, how many levels under the starter they are (one when absent).
 const WITH_TWO := ["liebarro", "ciguin"]
 const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
-const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE],
+const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [9, WITH_THREE, 3],
 	"entrenador_1": [9, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
 ## The leader met by a player who caught the fire creature of La Cañada on the way: `duel` adds it.
@@ -124,8 +124,9 @@ func _duels() -> void:
 func _meets(starter: String, id: String) -> Array:
 	var with: Array = WITH_FIRE.get(id, MEETS.get(id, []))
 	var team: Array = [LillomonMonster.new(starter, with[0])]
+	var behind: int = int(with[0]) - (int(with[2]) if with.size() > 2 else 1)
 	for other: String in with[1]:
-		team.append(LillomonMonster.new(LillomonDex.grown(other, int(with[0]) - 1), int(with[0]) - 1))
+		team.append(LillomonMonster.new(LillomonDex.grown(other, behind), behind))
 	return team
 
 
