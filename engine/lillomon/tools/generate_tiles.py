@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 PACK = Image.open(ROOT / "tools" / "art" / "pack" / "Overworld.png").convert("RGBA")
 S = 16
-TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards"]
+TERRAINS = ["grass", "tall", "soil", "dirt", "water", "pavement", "road", "plaza", "platform", "track", "colour", "boards", "sand", "chapa", "muro"]
 
 INK = (23, 23, 23, 255)
 WOOD_INK = (67, 46, 39, 255)
@@ -132,8 +132,111 @@ def boards(seed):
     return im
 
 
+def sand(seed):
+    """A river beach: pale sand with a few pebbles and darker damp grains."""
+    im = solid((222, 200, 150, 255), [(206, 182, 132, 255), (234, 216, 172, 255), (206, 182, 132, 255)], 40 + seed, 9)
+    r = random.Random(90 + seed)
+    for _ in range(seed % 3):
+        x, y = r.randrange(1, 13), r.randrange(1, 13)
+        ImageDraw.Draw(im).rectangle((x, y, x + 1, y + 1), fill=(168, 164, 160, 255))
+        im.putpixel((x, y), (204, 202, 198, 255))
+        im.putpixel((x + 1, y + 2), (176, 150, 104, 255))
+    return im
+
+
+CHAPA = [(142, 134, 128, 255), (156, 148, 140, 255), (118, 110, 108, 255)]
+CHAPA_ODD = [(92, 148, 150, 255), (196, 150, 74, 255), (158, 84, 62, 255)]
+
+
+def chapa(seed):
+    """The floor of the scrap cathedral: salvaged floor tiles, no two batches alike, one odd colour here and there."""
+    im = Image.new("RGBA", (S, S), CHAPA[0])
+    d = ImageDraw.Draw(im)
+    r = random.Random(300 + seed)
+    for ty in (0, 8):
+        for tx in (0, 8):
+            tone = CHAPA[0] if r.random() < 0.7 else CHAPA[1]
+            if seed == 3 and (tx, ty) == (8, 0):
+                tone = CHAPA_ODD[0]
+            d.rectangle((tx, ty, tx + 7, ty + 7), fill=tone)
+            d.line((tx, ty, tx + 6, ty), fill=tuple(min(255, v + 14) for v in tone[:3]) + (255,))
+            d.line((tx + 7, ty, tx + 7, ty + 7), fill=CHAPA[2])
+            d.line((tx, ty + 7, tx + 7, ty + 7), fill=CHAPA[2])
+    if seed == 2:
+        d.line((3, 2, 5, 4), fill=CHAPA[2])
+        d.line((5, 4, 5, 6), fill=CHAPA[2])
+    return im
+
+
+MURO_TOP = [(34, 36, 54, 255), (46, 48, 70, 255), (26, 27, 42, 255)]
+MURO_SHEETS = [(150, 92, 60, 255), (96, 140, 142, 255), (132, 134, 146, 255), (176, 128, 70, 255)]
+
+
+def muro(seed):
+    """The top of the cathedral's wall, seen from above: dark, with a seam or a rivet now and then."""
+    im = Image.new("RGBA", (S, S), MURO_TOP[0])
+    r = random.Random(500 + seed)
+    for _ in range(3):
+        im.putpixel((r.randrange(S), r.randrange(S)), MURO_TOP[1])
+    if seed % 2:
+        ImageDraw.Draw(im).line((r.randrange(3, 12), 0, r.randrange(3, 12), 15), fill=MURO_TOP[2])
+    return im
+
+
+def muro_face(x, y):
+    """The colour of the wall's face at (x, y) of a tile, y from 8 to 15: sheets of scrap metal side by side."""
+    sheet = MURO_SHEETS[(x // 4 + (x // 8)) % len(MURO_SHEETS)]
+    if y == 8:
+        return MURO_TOP[1]
+    if y == 15:
+        return INK
+    if x % 4 == 3:
+        return tuple(round(v * 0.72) for v in sheet[:3]) + (255,)
+    if y == 9:
+        return tuple(min(255, v + 26) for v in sheet[:3]) + (255,)
+    if (x % 4, y) in ((1, 11), (1, 13)):
+        return tuple(round(v * 0.8) for v in sheet[:3]) + (255,)
+    return sheet
+
+
+def muro_edge(kind):
+    """The wall's edge pieces. They are not mirrored like a shore's: the wall shows its face only downwards."""
+    im = muro(0)
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            top, left, right, bottom = y < 2, x < 2, x > 13, y >= 8
+            if kind in ("rows", "outer") and bottom:
+                px[x, y] = muro_face(x, y)
+            elif kind in ("rows", "outer") and top:
+                px[x, y] = MURO_TOP[1] if y == 0 else MURO_TOP[2]
+            if kind in ("columns", "outer") and (left or right):
+                edge = x == 0 or x == 15
+                if not (kind == "outer" and bottom and not edge):
+                    px[x, y] = INK if (edge and bottom and kind == "outer") else (MURO_TOP[1] if edge else MURO_TOP[2])
+    return im
+
+
+def chapa_edge(kind):
+    """The floor's edge pieces: whole tiles, darker under the wall above them."""
+    im = chapa(0)
+    if kind in ("rows", "outer"):
+        shade = Image.new("RGBA", (S, S), CLEAR)
+        d = ImageDraw.Draw(shade)
+        d.rectangle((0, 0, 15, 1), fill=(20, 22, 40, 120))
+        d.line((0, 2, 15, 2), fill=(20, 22, 40, 60))
+        im.alpha_composite(shade)
+    return im
+
+
 def fills(name):
     """The four whole-tile variants of a terrain."""
+    if name == "sand":
+        return [sand(s) for s in range(4)]
+    if name == "chapa":
+        return [chapa(s) for s in range(4)]
+    if name == "muro":
+        return [muro(s) for s in range(4)]
     if name == "grass":
         return [pack(1, 10), pack(8, 10), pack(0, 10), pack(0, 0)]
     if name == "tall":
@@ -172,7 +275,10 @@ EDGES = {
     "track": (0, 0, []),
     "colour": (0, 0, []),
     "boards": (0, 0, [(67, 46, 39, 255)]),
+    "sand": (0, 4, [(176, 150, 104, 255), (236, 218, 170, 255)]),
 }
+## Terrains whose edge pieces are drawn whole, by their own function.
+OWN_EDGES = {"chapa": chapa_edge, "muro": muro_edge}
 
 
 ## How far a shore steps in at each pixel along it: the same on every tile, so the pieces meet.
@@ -194,6 +300,8 @@ def depth(kind, x, y, inset, radius):
 
 
 def edged(name, kind):
+    if name in OWN_EDGES:
+        return OWN_EDGES[name](kind)
     inset, radius, rim = EDGES[name]
     fill = fills(name)[0]
     out = Image.new("RGBA", (S, S), CLEAR)
@@ -496,6 +604,164 @@ def stand():
     return im
 
 
+def reeds():
+    """A clump of reeds and bulrushes, to stand in the water or on its bank."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    green, light, dark, head = (86, 164, 78, 255), (150, 210, 104, 255), (44, 108, 62, 255), (134, 88, 54, 255)
+    for x, top, lean, tone in ((1, 7, 0, dark), (2, 5, 1, green), (4, 2, 0, light), (5, 6, -1, dark), (6, 4, 0, green), (8, 1, 0, light),
+            (9, 5, 1, dark), (10, 3, 0, green), (12, 2, 0, light), (13, 6, 1, green), (14, 8, 0, dark)):
+        d.line((x, 14, x + lean, top), fill=tone)
+    for x, y in ((4, 1), (8, 0), (12, 1)):
+        d.rectangle((x, y, x + 1, y + 3), fill=head)
+        im.putpixel((x, y), (176, 128, 84, 255))
+    d.line((0, 15, 15, 15), fill=(232, 244, 250, 150))
+    return im
+
+
+def ledge():
+    """A low bank across a tile: the ground above ends in a grass lip and drops an earth face to the south."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.line((0, 5, 15, 5), fill=(126, 204, 96, 255))
+    d.line((0, 6, 15, 6), fill=(60, 160, 70, 255))
+    d.line((0, 7, 15, 7), fill=(30, 120, 48, 255))
+    d.rectangle((0, 8, 15, 12), fill=(150, 110, 72, 255))
+    d.line((0, 8, 15, 8), fill=(172, 132, 90, 255))
+    for x in (2, 7, 11, 14):
+        d.line((x, 9, x, 11 + x % 2), fill=(124, 88, 60, 255))
+    for x in (1, 5, 9, 13):
+        im.putpixel((x, 7), (60, 160, 70, 255))
+        im.putpixel((x, 8), (30, 120, 48, 255))
+    d.line((0, 13, 15, 13), fill=(84, 60, 46, 255))
+    d.line((0, 14, 15, 14), fill=SHADOW)
+    return im
+
+
+RUST = [(176, 104, 62, 255), (140, 76, 50, 255), (206, 140, 84, 255)]
+STEEL = [(150, 154, 168, 255), (112, 116, 134, 255), (196, 200, 210, 255)]
+TEAL = [(88, 148, 150, 255), (60, 110, 118, 255), (132, 188, 184, 255)]
+RUBBER_BLACK = [(52, 52, 66, 255), (34, 34, 46, 255), (84, 84, 100, 255)]
+
+
+def tyre(d, x, y, w=9, h=6):
+    d.ellipse((x, y, x + w, y + h), fill=RUBBER_BLACK[0])
+    d.arc((x, y, x + w, y + h), 180, 320, fill=RUBBER_BLACK[2])
+    d.ellipse((x + 3, y + 2, x + w - 3, y + h - 2), fill=RUBBER_BLACK[1])
+
+
+def scrap():
+    """A heap of scrap taller than a person: a washing machine, a door, sheets, pipes and tyres."""
+    im = Image.new("RGBA", (30, 28), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(2, 25), (6, 14), (12, 7), (19, 5), (24, 12), (28, 25)], fill=RUST[1])
+    d.polygon([(4, 24), (9, 12), (15, 10), (13, 24)], fill=RUST[0])
+    d.line((9, 12, 15, 10), fill=RUST[2])
+    for x in (7, 9, 11):
+        d.line((x, 15, x - 1, 23), fill=RUST[1])
+    d.polygon([(15, 3), (22, 5), (20, 14), (13, 12)], fill=TEAL[0])
+    d.line((15, 3, 22, 5), fill=TEAL[2])
+    d.rectangle((16, 7, 18, 10), fill=TEAL[1])
+    d.rectangle((16, 13, 25, 22), fill=STEEL[2])
+    d.line((16, 13, 25, 13), fill=(236, 238, 244, 255))
+    d.line((25, 14, 25, 22), fill=STEEL[0])
+    d.ellipse((18, 15, 23, 20), fill=STEEL[1])
+    d.ellipse((19, 16, 22, 19), fill=(70, 110, 150, 255))
+    d.line((5, 9, 13, 17), fill=STEEL[0], width=2)
+    d.line((5, 8, 12, 15), fill=STEEL[2])
+    tyre(d, 2, 19)
+    tyre(d, 20, 20, 8, 5)
+    d.rectangle((12, 22, 17, 25), fill=RUST[2])
+    d.line((12, 25, 17, 25), fill=RUST[1])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((3, 27, 27, 27), fill=SHADOW)
+    return im
+
+
+def junk():
+    """A small pile: a tyre against a dented box and a bent pipe."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(6, 4), (13, 5), (13, 13), (5, 13)], fill=RUST[0])
+    d.line((6, 4, 13, 5), fill=RUST[2])
+    d.line((9, 6, 9, 12), fill=RUST[1])
+    d.line((3, 5, 7, 9), fill=STEEL[0])
+    d.line((3, 4, 4, 5), fill=STEEL[2])
+    tyre(d, 1, 8, 8, 5)
+    im = outlined(im)
+    ImageDraw.Draw(im).line((2, 15, 13, 15), fill=SHADOW)
+    return im
+
+
+def drum():
+    """An oil drum on end, its paint going to rust."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((3, 4, 12, 13), fill=TEAL[0])
+    d.rectangle((3, 4, 4, 13), fill=TEAL[2])
+    d.rectangle((11, 4, 12, 13), fill=TEAL[1])
+    d.ellipse((3, 2, 12, 6), fill=TEAL[2])
+    d.ellipse((5, 3, 10, 5), fill=TEAL[1])
+    for y in (8, 11):
+        d.line((3, y, 12, y), fill=TEAL[1])
+    d.rectangle((6, 9, 8, 10), fill=RUST[0])
+    d.point((9, 12), fill=RUST[1])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((3, 15, 12, 15), fill=SHADOW)
+    return im
+
+
+def pillar():
+    """A pillar of the scrap cathedral: drums and tins stacked and welded, wider at the foot and the head."""
+    im = Image.new("RGBA", (S, 36), CLEAR)
+    d = ImageDraw.Draw(im)
+    tones = [TEAL, RUST, STEEL, RUST, TEAL]
+    d.rectangle((2, 1, 13, 4), fill=STEEL[0])
+    d.line((2, 1, 13, 1), fill=STEEL[2])
+    for i, tone in enumerate(tones):
+        y = 5 + i * 5
+        d.rectangle((4, y, 11, y + 4), fill=tone[0])
+        d.rectangle((4, y, 5, y + 4), fill=tone[2])
+        d.rectangle((10, y, 11, y + 4), fill=tone[1])
+        d.line((4, y + 4, 11, y + 4), fill=tone[1])
+    d.rectangle((2, 30, 13, 33), fill=STEEL[0])
+    d.line((2, 30, 13, 30), fill=STEEL[2])
+    d.line((2, 33, 13, 33), fill=STEEL[1])
+    im = outlined(im)
+    ImageDraw.Draw(im).line((2, 35, 13, 35), fill=SHADOW)
+    return im
+
+
+def window():
+    """A window of the scrap cathedral, to hang on its wall: bottle ends set in a pointed frame."""
+    im = Image.new("RGBA", (S, S), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.polygon([(4, 14), (4, 6), (7, 2), (8, 2), (11, 6), (11, 14)], fill=(30, 32, 50, 255))
+    glass = [(110, 196, 120, 255), (232, 176, 72, 255), (96, 168, 226, 255), (214, 96, 80, 255)]
+    for i, (x, y) in enumerate(((7, 4), (5, 7), (8, 7), (5, 10), (8, 10), (7, 13))):
+        d.rectangle((x, y, x + 1, y + 1), fill=glass[i % 4])
+        im.putpixel((x, y), tuple(min(255, v + 50) for v in glass[i % 4][:3]) + (255,))
+    return outlined(im, STEEL[1])
+
+
+def swords():
+    """The mark over somebody who would fight if asked: two crossed swords, points up, in the game's orange."""
+    im = Image.new("RGBA", (17, 19), CLEAR)
+    d = ImageDraw.Draw(im)
+    paper = (248, 246, 234, 255)
+    d.rounded_rectangle((1, 1, 15, 14), 2, fill=paper)
+    d.polygon([(6, 14), (10, 14), (8, 17)], fill=paper)
+    orange, light, deep = (236, 128, 40, 255), (250, 176, 84, 255), (120, 54, 30, 255)
+    for flip in (False, True):
+        def at(x, y):
+            return (16 - x if flip else x, y)
+        d.line((at(6, 10), at(13, 3)), fill=orange)
+        d.line((at(6, 9), at(12, 3)), fill=light if not flip else orange)
+        d.line((at(4, 8), at(7, 11)), fill=deep)
+        d.line((at(3, 12), at(5, 10)), fill=deep)
+    return outlined(im)
+
+
 def alert():
     """The "!" over someone's head."""
     im = Image.new("RGBA", (12, 15), CLEAR)
@@ -604,7 +870,8 @@ def main():
         "tree": pack(5, 16, 2, 2), "bush": pack(2, 14), "flowers": pack(0, 8, 2, 1), "fence": fence(),
         "hay": hay(), "sign": sign(), "bench": bench(), "lamp": lamp(), "fountain": fountain(),
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
-        "alert": alert(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
+        "pillar": pillar(), "window": window(), "fight": swords(), "pipas": seeds(), "palomitas": popcorn(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **temper_icons(),
     }
     for name, im in objects.items():

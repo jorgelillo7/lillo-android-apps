@@ -63,6 +63,24 @@ SOURCE_WIDE = SOURCE.parent / "title_wide.png"
 COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
 
+## Rows of the grid between which the clouds take the sky's haze, and its colour at the horizon.
+HAZE_ROWS = (150, 290)
+HAZE = (170, 204, 232)
+
+
+def haze(im):
+    """Tints the white of the clouds toward the horizon, in place: an upright fight shows only the
+    middle of the picture, where a bank of plain white reads as a blank band."""
+    px = im.load()
+    top, bottom = HAZE_ROWS
+    for y in range(top, bottom):
+        share = 0.25 + 0.5 * (y - top) / (bottom - top)
+        for x in range(im.width):
+            c = px[x, y]
+            if min(c) > 205:
+                px[x, y] = tuple(round(v + (h - v) * share) for v, h in zip(c, HAZE))
+
+
 def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
@@ -102,6 +120,7 @@ def main(names):
                 SCENES_SOURCE.mkdir(parents=True, exist_ok=True)
                 Image.open(raw).convert("RGB").resize((GRID[0] * 2, GRID[1] * 2), Image.LANCZOS).save(source, optimize=True)
             im = Image.open(source).convert("RGB").resize(GRID, Image.BOX)
+            haze(im)
             im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
