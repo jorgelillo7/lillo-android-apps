@@ -41,6 +41,8 @@ TRAINERS = {
   "aprendiza": ("aprendiza", "A big wooden spool of golden thread in her hands, confident stance.", "green"),
   "piraguista": ("piraguista", "A kayak paddle held upright in one hand, navy shorts and water sandals.", "green"),
   "chatarrero": ("chatarrero", "The olive boiler suit down to brown work boots, a dented car door carried under one arm.", "magenta"),
+  "remero": ("remero", "Navy rowing shorts and white trainers, one long wooden oar held upright in one hand.", "green"),
+  "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
   "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
 }
 

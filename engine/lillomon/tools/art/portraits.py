@@ -45,10 +45,12 @@ PEOPLE = {
   "aprendiza": "A 16-year-old apprentice girl of a cloth guild, dark brown skin, a big round cloud of black curly hair, a lilac dress under a pale yellow weaver's apron, a golden scarf round her neck, confident playful smirk.",
   "piraguista": "A sporty 16-year-old girl kayaker, sun-tanned, short wet sandy-blonde hair pushed back under a white sun visor, a bright orange life vest over a navy long-sleeved swim top, a small whistle on a cord, zinc sun cream across her nose, bold challenging grin.",
   "chatarrero": "A big friendly scrap dealer of sixty, broad shoulders, tanned, a shaved bald head, a full short grey beard, bushy grey eyebrows, an olive-green boiler suit zipped to the chest with a bright orange high-visibility waistcoat over it, safety goggles pushed up on his forehead, thick tan leather gloves tucked in a chest pocket, a sly bargaining smile. No cap, no hat, no overalls with braces, no moustache on its own.",
+  "remero": "A strong cheerful rower of twenty-two, sun-tanned, short dark brown hair wet and swept back, a white sweatband on his forehead, a sleeveless sky-blue rowing vest with one white band across the chest, a towel round his neck, broad shoulders, easy confident grin.",
+  "hortelana": "A lively market gardener woman of sixty, sun-tanned with rosy cheeks, grey hair in a bun under a wide straw hat with a red ribbon, a flowered blue blouse under a dark green gardening apron, a bunch of leeks and carrots held against her shoulder, shrewd warm smile.",
   "soldadora": "A wiry woman welder of thirty, brown skin, dark hair in a short braid, a dark grey welding mask pushed up on top of her head, a soot smudge on one cheek, a brown leather apron over a mustard yellow work shirt with rolled sleeves, sharp focused eyes and a small confident smile.",
 }
 ## People in green or teal, whose picture a green screen would eat.
-MAGENTA = {"charo", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero"}
+MAGENTA = {"charo", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana"}
 
 def pixels(im):
     """`im` cut to GRID pixels a side and COLOURS colours, with a hard edge: the creatures' grain."""

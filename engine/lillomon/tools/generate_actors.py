@@ -653,6 +653,8 @@ CAST = {
     "senora": {"build": "heavy", "skin": "pale", "hair": (140, 70, 60), "style": "curly", "top": (160, 90, 150), "outfit": "dress", "legs": (160, 90, 150), "extras": ["bag"], "bag": (60, 60, 76)},
     "piraguista": {"build": "teen", "skin": "tan", "hair": BLONDE, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (240, 130, 40), "outfit": "vest", "detail": (48, 60, 110), "legs": NAVY, "shoes": (90, 100, 120)},
     "chatarrero": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "bald", "top": (240, 130, 40), "outfit": "vest", "detail": (250, 240, 120), "legs": (96, 120, 84), "extras": ["beard"], "shoes": (84, 60, 46)},
+    "remero": {"build": "tall", "skin": "tan", "hair": DARK, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (110, 180, 230), "outfit": "kit", "detail": (240, 240, 244), "legs": NAVY, "shoes": WHITE},
+    "hortelana": {"build": "elder", "skin": "tan", "hair": GREY, "style": "bun", "hat": ("straw", (240, 206, 110)), "top": (90, 130, 200), "outfit": "apron_dress", "detail": (60, 120, 80), "legs": (70, 80, 110), "shoes": (60, 120, 80)},
     "soldadora": {"build": "adult", "skin": "brown", "hair": DARK, "style": "bun", "hat": ("headband", (70, 72, 86)), "top": (222, 176, 60), "outfit": "apron", "detail": (132, 86, 56), "legs": CHARCOAL, "shoes": (60, 50, 46)},
     "chaval": {"build": "child", "skin": "brown", "hair": BLACK, "style": "curly", "top": (90, 190, 120), "legs": JEANS, "extras": ["pack"], "pack": (240, 196, 80)},
     "chavala": {"build": "child", "skin": "tan", "hair": DARK, "style": "bob", "top": (250, 160, 60), "outfit": "skirt", "legs": (90, 110, 190)},
