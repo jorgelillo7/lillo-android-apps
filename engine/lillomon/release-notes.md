@@ -6,6 +6,7 @@ Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (O
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
+| 38 | 0.14.2 | 2026-12-13 | The record of the first win over Luisín is its own section on the pass: the time played and the team as small pictures, each with its level. |
 | 37 | 0.14.1 | 2026-12-13 | Luisín at home is level 60 every time, above the player's 50: a challenge, not a step of the story. Beating him gives his red and gold scarf, which he now wears too, and the pass keeps the first win's time played and team; the Champion's Stamp waits for the league. The game counts time played. |
 | 36 | 0.14.0 | 2026-12-13 | Beating Luisín gives the gold Champion's Stamp on the pass, apart from the leaders' nine, and a red and gold champion's scarf the hero wears on the map from then on; each win brings him back three levels stronger, up to 65. |
 | 35 | 0.13.2 | 2026-12-13 | Running is on from the start; tall grass lifts its blades over the tile behind it; the guards at the Humedal and the station stand clear of the trees; sideways, a room's name and the goal are written beside the room; no creature rises more than three levels in one fight; Luisín's scarf wraps round his neck. |
