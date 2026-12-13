@@ -710,8 +710,28 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	game._enter_world()
 	assert_eq(game.place.text, game.texts.t("map_luisin"))
 	var room := Rect2(game.world.position, Vector2(LillomonMaps.size("luisin")) * LillomonWorld.TILE * game.world.zoom)
-	var seat: Rect2 = game.place_seat(get_viewport().get_visible_rect().size, room, game.place.get_minimum_size())
+	var seat: Rect2 = game.place_seat(get_viewport().get_visible_rect().size, room, game._written(game.place, -1.0))
 	assert_eq(game.place.position, seat.position, "and it is written where that says")
+
+
+func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
+	var name := Vector2(200, 40)
+	var sideways := Vector2(1560, 720)
+	var room := Rect2(396, 104, 768, 512)
+	var beside: Rect2 = game.goal_seat(sideways, game.place_seat(sideways, room, name), name.y)
+	assert_gte(beside.position.y, game.PLACE_TOP + name.y, "sideways it is under the name")
+	assert_lte(beside.position.x + beside.size.x, room.position.x, "in the same band, off the room")
+	var thin := Vector2(960, 720)
+	var squeezed: Rect2 = game.goal_seat(thin, game.place_seat(thin, Rect2(96, 104, 768, 512), name), name.y)
+	assert_gte(squeezed.position.y, 616.0 + name.y, "under the room with the name when the band is too thin")
+	assert_eq(squeezed.size.x, thin.x)
+	var upright := Vector2(720, 1560)
+	assert_false(game.goal_seat(upright, game.place_seat(upright, Rect2(-24, 524, 768, 512), name), name.y).has_area(), "upright it keeps its place")
+	assert_false(game.goal_seat(sideways, game.place_seat(sideways, Rect2(), name), name.y).has_area(), "and so it does outdoors")
+	game.save.party = _strong()
+	game.screens.close()
+	game._enter_world()
+	assert_false(game.goal.top_level, "on the map it is laid out with the top of the screen")
 
 
 func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:

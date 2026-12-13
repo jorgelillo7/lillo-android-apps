@@ -49,6 +49,8 @@ const CHAMPION_INSISTS := 3
 const PLACE_TOP := 128.0
 const PLACE_BAND := 180.0
 const PLACE_MARGIN := 24.0
+## Between the name and the goal's line when both are seated beside a room.
+const PLACE_GAP := 12.0
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
 const MASCOT_LEVEL := 5
@@ -112,6 +114,7 @@ func _ready() -> void:
 	ui.add_child(pad)
 	place = LillomonWidgets.text("", 30, Color.WHITE, true)
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Deferred: the world has to lay the map on the new screen first.
 	get_viewport().size_changed.connect(_seat_place, CONNECT_DEFERRED)
 	place.add_theme_constant_override("outline_size", 10)
@@ -126,6 +129,7 @@ func _ready() -> void:
 	goal = LillomonWidgets.text("", 24, Color.WHITE, true)
 	goal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	goal.add_theme_constant_override("outline_size", 8)
 	goal.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -473,16 +477,29 @@ func _announce() -> void:
 func _seat_place() -> void:
 	if world.map == "":
 		return
-	place.autowrap_mode = TextServer.AUTOWRAP_OFF
-	place.reset_size()
 	var room := Rect2()
 	if LillomonTiles.ground(world.map, -Vector2i.ONE) in LillomonTiles.WALLS:
 		room = Rect2(world.position, Vector2(LillomonMaps.size(world.map)) * LillomonWorld.TILE * world.zoom)
-	var seat := place_seat(get_viewport().get_visible_rect().size, room, place.size)
-	if seat.size.x < place.size.x:
-		place.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var view := get_viewport().get_visible_rect().size
+	var seat := place_seat(view, room, _written(place, -1.0))
 	place.position = seat.position
 	place.size = Vector2(seat.size.x, 0)
+	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
+	# Out of its container's hands while it is seated with the name.
+	goal.top_level = under.has_area()
+	if goal.top_level:
+		goal.position = under.position
+		goal.size = Vector2(under.size.x, 0)
+	else:
+		goal.get_parent().queue_sort()
+
+
+## The size of a label's words in its face, on one line or wrapped to `wide`.
+func _written(label: Label, wide: float) -> Vector2:
+	var face := label.get_theme_font("font")
+	var outline := label.get_theme_constant("outline_size")
+	return face.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, wide, label.get_theme_font_size("font_size")) \
+		+ Vector2(outline, 0)
 
 
 ## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
@@ -499,6 +516,17 @@ static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
 	if room.end.y + name.y <= view.y:
 		return Rect2(top.position.x, room.end.y, name.x, name.y)
 	return top
+
+
+## Where the goal's line is written once the place's name, `high` tall, has been seated at `seat`
+## off a room: under the name, as wide as its band, or right across the screen when the name is
+## under the room. No area when the name is at the top in the middle: the goal keeps its own place.
+static func goal_seat(view: Vector2, seat: Rect2, high: float) -> Rect2:
+	if seat.position.y != PLACE_TOP:
+		return Rect2(0, seat.position.y + high, view.x, view.y - seat.position.y - high)
+	if seat.position.x == PLACE_MARGIN and seat.get_center().x < view.x / 2.0 - 1.0:
+		return Rect2(seat.position.x, PLACE_TOP + high + PLACE_GAP, seat.size.x, view.y)
+	return Rect2()
 
 
 ## A person speaks `key`'s lines; the player cannot move until they end.

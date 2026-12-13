@@ -183,14 +183,17 @@ at the route's far end, where the road leaves the demo.
 On entering a place its name SHALL be written for a moment across the top of the screen, in the
 middle. A room does not fill a screen on its side: where the room reaches up under the name, the
 name SHALL be written in the band beside the room, or under the room when that band is too thin,
-not over its furniture.
+not over its furniture. The line that tells the goal SHALL be written under the name whenever the
+name is off a room, and keep its place at the top otherwise.
 
 #### Scenario: the name of a room with the phone on its side
 - **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
 - **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
 - **WHEN** the band is too thin for it **THEN** its name is under the room
 - **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
-- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
+- **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
+- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
+  `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
 
 ### Requirement: The world is drawn on whole pixels
 The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
