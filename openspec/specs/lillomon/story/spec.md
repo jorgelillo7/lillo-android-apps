@@ -160,7 +160,7 @@ counted with them, once the league is won, which nothing in the demo does.
 - **WHEN** the player beats him again **THEN** the record is not written over
 - **WHEN** a game that beat him before records were kept beats him again **THEN** that win is the one recorded
 - **WHEN** he has been beaten **THEN** the pass has a section for the record, headed by the time played, with the team's creatures small in a row and each one's level under it, and he quotes the time when he is asked for another fight
-- **WHEN** the game is on the map, in a fight or on a screen of the world **THEN** its time played adds up, and is saved with it; the title does not count
+- **WHEN** the game is on the map, in a fight or on a screen of the world **THEN** its time played adds up, and is saved with it; the title does not count, and neither does the time the game spent paused or in the background
 - *Verifies:* `test_the_pass_and_the_resting_place_are_saved`,
   `test_a_game_that_beat_the_champion_before_records_were_kept_gets_one_from_its_next_win`,
   `test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_the_pass`,

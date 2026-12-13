@@ -961,9 +961,11 @@ func test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_th
 	game.screens.close()
 	game._enter_world()
 	var before: float = game.save.played
-	game._process(2.5)
-	game._process(2.5)
+	for frame in 10:
+		game._process(0.5)
 	assert_almost_eq(game.save.played - before, 5.0, 0.001, "the seconds in the world add up")
+	game._process(3600.0)
+	assert_almost_eq(game.save.played - before, 5.0 + game.PLAYED_FRAME_MOST, 0.001, "a frame as long as a pause in the background counts as one second at most")
 	game._keep()
 	assert_almost_eq(LillomonSave.load_from().played, floorf(game.save.played), 1.0, "and are saved with the game")
 	game.screens.show_pass(game.save)

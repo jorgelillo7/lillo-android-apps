@@ -23,8 +23,11 @@ const RIVAL_GUARDS := "canada"
 ## The tunes of a fight, each list from the one wanted to the one that always exists.
 const LEADER_TUNES := ["lider", "rival"]
 const WIN_TUNES := ["victoria"]
-## The most the station's board has ever counted, and the days it shows after a quiet spell.
+## The days the station's board shows after a quiet spell.
 const QUIET_DAYS := 2
+## The most one frame adds to the time played, in seconds: the long frame that follows a pause or
+## the app coming back from the background is not time played.
+const PLAYED_FRAME_MOST := 1.0
 ## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Charo's
 ## pocket money with the first bag.
 const VET_FEE := 10
@@ -38,7 +41,6 @@ const CHARO_BASKETS := 5
 const RIVAL_SECOND := "nocturcio"
 ## The highest his strongest stands in that fight: two under the first leader's.
 const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
-## Where the mascot waits in Valleaguado until it joins the player, and the level it joins at.
 ## The league's champion, at home in the Casco: tips first, and a fight for whoever insists.
 const CHAMPION := "luisin"
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
@@ -51,6 +53,7 @@ const PLACE_BAND := 180.0
 const PLACE_MARGIN := 24.0
 ## Between the name and the goal's line when both are seated beside a room.
 const PLACE_GAP := 12.0
+## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
 const MASCOT_LEVEL := 5
@@ -1107,7 +1110,7 @@ func _note_champion_beaten(lineup: Array) -> bool:
 
 func _process(delta: float) -> void:
 	if in_world:
-		save.played += delta
+		save.played += minf(delta, PLAYED_FRAME_MOST)
 	if pad.direction == Vector2i.ZERO:
 		var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var d := Vector2i.ZERO
