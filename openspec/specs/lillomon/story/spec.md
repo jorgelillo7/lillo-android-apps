@@ -115,7 +115,9 @@ other common ones; the sign at La Cañada SHALL name it and what its element bea
 The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
 whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, three
 trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
-a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. At its end a
+a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. A raised bank
+SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
+earth wall stands under it. At its end a
 cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
 less often than in grass, a plaque and a thing to find; nobody stands in it. The guard SHALL stand
 at the route's far end, where the road leaves the demo.
@@ -129,7 +131,8 @@ at the route's far end, where the road leaves the demo.
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
   `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
-  `test_a_ledge_is_jumped_down_and_never_climbed`
+  `test_a_ledge_is_jumped_down_and_never_climbed`,
+  `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
 
 ### Requirement: Things to find
 

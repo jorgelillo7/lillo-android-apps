@@ -8,7 +8,7 @@ func test_every_map_is_a_rectangle_of_known_tiles() -> void:
 		for row in LillomonMaps.rows(id):
 			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
 			for c in str(row):
-				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVy".contains(c), "%s has an unknown tile %s" % [id, c])
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOX".contains(c), "%s has an unknown tile %s" % [id, c])
 
 
 func test_every_exit_leads_to_ground_and_back() -> void:
@@ -108,7 +108,7 @@ func test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard() -
 	assert_true(LillomonMaps.npc("realsitio", "guardia_mejorada").is_empty(), "he is no longer in town")
 	var guard := LillomonMaps.npc("vega", "guardia_mejorada")
 	var stands := Vector2i(guard.at[0], guard.at[1])
-	assert_eq(LillomonMaps.tile("vega", stands), "~", "he stands on the road")
+	assert_eq(LillomonMaps.tile("vega", stands), "a", "he stands on the road")
 	assert_true(LillomonMaps.closed_way("vega", Vector2i(stands.x, LillomonMaps.size("vega").y - 1)), "which behind him leaves the demo")
 	var trainers := 0
 	for n: Dictionary in LillomonMaps.MAPS.vega.npcs:
@@ -127,32 +127,32 @@ func test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard() -
 
 
 func test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor() -> void:
-	var door := LillomonMaps.exit_at("vega", Vector2i(18, 17))
+	var door := LillomonMaps.exit_at("vega", Vector2i(17, 20))
 	assert_eq(door.get("to", ""), "catedral")
 	for e: Dictionary in LillomonMaps.MAPS.catedral.exits:
 		assert_eq(e.to, "vega", "its only way out is the way in")
 	assert_true(LillomonMaps.MAPS.catedral.npcs.is_empty(), "nobody stands in it")
-	assert_eq(LillomonMaps.tile("vega", Vector2i(18, 17)), "D", "its door is in its front")
-	assert_true(LillomonMaps.walkable("vega", Vector2i(18, 17)), "and a door that leads somewhere is walked into")
-	assert_false(LillomonMaps.walkable("vega", Vector2i(17, 17)), "its wall is not")
+	assert_eq(LillomonMaps.tile("vega", Vector2i(17, 20)), "D", "its door is in its front")
+	assert_true(LillomonMaps.walkable("vega", Vector2i(17, 20)), "and a door that leads somewhere is walked into")
+	assert_false(LillomonMaps.walkable("vega", Vector2i(16, 20)), "its wall is not")
 	var floor := Vector2i(5, 5)
 	assert_eq(LillomonMaps.tile("catedral", floor), "z")
 	assert_false(LillomonMaps.encounter("catedral", floor, 0.0, 0.3).is_empty(), "creatures come out on its floor")
 	assert_true(LillomonMaps.encounter("catedral", floor, 1.0 / 12.0, 0.3).is_empty(), "less often than in grass")
-	assert_false(LillomonMaps.encounter("vega", Vector2i(5, 1), 0.0, 0.3).is_empty(), "and in the route's tall grass")
-	assert_true(LillomonMaps.encounter("vega", Vector2i(1, 1), 0.0, 0.3).is_empty(), "not on its plain grass")
+	assert_false(LillomonMaps.encounter("vega", Vector2i(6, 1), 0.0, 0.3).is_empty(), "and in the route's tall grass")
+	assert_true(LillomonMaps.encounter("vega", Vector2i(2, 1), 0.0, 0.3).is_empty(), "not on its plain grass")
 	assert_eq(LillomonMaps.finds("catedral").size(), 1, "something worth the walk lies in it")
 	assert_ne(LillomonMaps.sign_at("catedral", Vector2i(2, 3)), "", "and a plaque tells what it is")
 
 
 func test_a_ledge_is_jumped_down_and_never_climbed() -> void:
-	var ledge := Vector2i(3, 6)
+	var ledge := Vector2i(3, 18)
 	assert_eq(LillomonMaps.tile("vega", ledge), LillomonMaps.LEDGE)
 	assert_false(LillomonMaps.walkable("vega", ledge), "nobody stands on it")
 	assert_true(LillomonMaps.can_step("vega", ledge + Vector2i.UP, ledge), "from above, down it goes")
 	assert_eq(LillomonMaps.landing("vega", ledge), ledge + Vector2i.DOWN)
 	assert_false(LillomonMaps.can_step("vega", ledge + Vector2i.DOWN, ledge), "from below it is a wall")
-	assert_false(LillomonMaps.can_step("vega", Vector2i(13, 6), Vector2i(12, 6)), "and from its end too")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(7, 18), Vector2i(6, 18)), "and from its end too")
 	var world := LillomonWorld.new()
 	add_child_autofree(world)
 	world.show_map("vega", ledge + Vector2i.UP)
@@ -199,6 +199,22 @@ func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 			var faces := [n.id, n.get("name", ""), n.actor].filter(func(face: String) -> bool:
 				return ResourceLoader.exists("res://assets/portraits/%s.png" % face))
 			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
+
+
+func test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face() -> void:
+	var top := Vector2i(5, 9)
+	assert_eq(LillomonMaps.tile("vega", top), LillomonMaps.STAIRS)
+	assert_eq(LillomonMaps.tile("vega", top + Vector2i.DOWN), LillomonMaps.STAIRS, "the stairs run down its face")
+	assert_true(LillomonMaps.can_step("vega", top + Vector2i(0, 2), top + Vector2i.DOWN), "up the stairs")
+	assert_true(LillomonMaps.can_step("vega", top, top + Vector2i.LEFT), "and onto the bank")
+	assert_false(LillomonMaps.walkable("vega", Vector2i(3, 10)), "its earth face is a wall")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(10, 8), Vector2i(9, 8)), "nobody climbs its side")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(9, 8), Vector2i(10, 8)), "or steps off it")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(4, 5), Vector2i(4, 6)), "or walks onto it from behind")
+	assert_true(LillomonMaps.can_step("vega", Vector2i(8, 9), Vector2i(8, 10)), "where the face is low, down it goes")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(8, 10), Vector2i(8, 9)), "and not back up")
+	var find: Dictionary = LillomonMaps.finds("vega")[0]
+	assert_eq(LillomonMaps.tile("vega", Vector2i(find.at[0], find.at[1])), LillomonMaps.BANK, "what lies on it is worth the climb")
 
 
 func test_both_languages_have_the_same_words() -> void:

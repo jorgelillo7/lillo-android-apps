@@ -5,10 +5,14 @@
 ##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk   A poplar
 ##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
 ##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
+##   i raised bank   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
 class_name LillomonMaps
 extends RefCounted
 
-const WALKABLE := ".,=-~xpoqkaz"
+const WALKABLE := ".,=-~xpoqkaziQ"
+## A raised bank: left only southwards, by dropping off its face, or by its stairs.
+const BANK := "i"
+const STAIRS := "Q"
 ## A ledge: stepped onto only from above, and jumped down in the same stride.
 const LEDGE := "e"
 const START_MAP := "granja"
@@ -130,23 +134,24 @@ const MAPS := {
 	"casco": {
 		"rows": [
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
-			"T.RRRRRR..RRRR.RRRR.RRRR.T",
-			"T.RRRRRR..RRRR.RRRR.RRRR.T",
-			"T.BWWDWB..BDWB.BWDB.BWDB.T",
-			"==========================",
+			"T.RRRRRR.RRRRR.RRRR.RRRR.T",
+			"T.RRRRRR.RRRRR.RRRR.RRRR.T",
+			"T.BWWDWB.BWDWB.BWDB.BWDB.T",
+			"ToUU.a.Uo.Xa.l...ao.U.aXoT",
 			"==========================",
 			"--------------------------",
 			"--------------------------",
 			"==========================",
-			"==========================",
-			"T.l.xxxxxxxxxxxxxxxx.l...T",
-			"T...xxxxxxxFxxxxxxxx...o.T",
-			"T.b.xxxxxxxxxxxxxxxx.b.o.T",
-			"T...xxRRRRRRRxxxxxxx.....T",
-			"T...xxRRRRRRRxxxxxsx.....T",
-			"T...xxRRRRRRRxxxxxxx.....T",
-			"T...xxBWWDWWBxxxxxxx.....T",
-			"T...xxxxxxxxxxxxxxxx.....T",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T.o.UaaaU.xxxxxxx.Uaaa.o.T",
+			"TT.b.aaa..xxxFxxx..aaab.TT",
+			"T.o..aaaaaxxxxxxxaaaaa.o.T",
+			"TT.l.aaa.o.......o.aaa.lTT",
+			"T.o..aaa.RRRRRRR.s.aaa.o.T",
+			"TT...aaa.RRRRRRR...aaa.U.T",
+			"TTUU.aaa.RRRRRRR...aaa.U.T",
+			"TT.o.aaa.BWWDWWB.o.aaa...T",
+			"T....aaaaaaaaaaaaaaaaa.b.T",
 			"TppppppppppppppppppppppppT",
 			"tttttttttttttttttttttttttt",
 			"tttttttttttttttttttttttttt",
@@ -158,13 +163,13 @@ const MAPS := {
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
 			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
-			{"id": "revisor", "at": [9, 18], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
-			{"id": "viajera", "at": [15, 17], "actor": "joven", "facing": "down"},
-			{"id": "peregrino", "at": [6, 12], "actor": "peregrino", "facing": "right"},
+			{"id": "revisor", "at": [9, 19], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
+			{"id": "viajera", "at": [14, 18], "actor": "joven", "facing": "down"},
+			{"id": "peregrino", "at": [9, 12], "actor": "peregrino", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
-		"finds": [{"id": "find_casco", "at": [23, 16], "item": "palomitas"}],
-		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,13": "central_7"},
+		"finds": [{"id": "find_casco", "at": [22, 17], "item": "palomitas"}],
+		"signs": [{"at": [17, 14], "text": "sign_incidents"}, {"at": [12, 17], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "9,1": "casa_5", "15,1": "shop_4", "20,1": "vet_4", "9,14": "central_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"valleaguado": {
@@ -301,40 +306,42 @@ const MAPS := {
 	},
 	"vega": {
 		"rows": [
-			"TTTTTTTTTTTTTTT~TTTTTTTTTTTTTTTT",
-			"T....,,,,......~.........aawwwwT",
-			"T...,,,,,,.....~s...b....aawwwwT",
-			"T....,,,,......~.........ajwwwwT",
-			"T..............~~~~~~....aawwwwT",
-			"T..o................~...aaawwwwT",
-			"Teeeeeeeeeeee.......~...ajwwwwwT",
-			"T......,,,,,........~....aawwwwT",
-			"T.....,,,,,,,~~~~~~~~....aawwwwT",
-			"T......,,,,,.~...........ajjwwwT",
-			"T............~...........aawwwwT",
-			"T.H..........~.RRRRRRR.,,aawwwwT",
-			"T.....eeeeee.~.RRRRRRR,,,aaawwwT",
-			"T............~.RRRRRRR,,,.aawwwT",
-			"T...~~~~~~~~~~.RRRRRRR.,m.aawwwT",
-			"T...~..........RRRRRRR...u.ajwwT",
-			"T...~..,,,,....RRRRRRR.....aawwT",
-			"T...~.,,,,,,...BBBDBBB..H..aawwT",
-			"T...~..,,,,.......~........aawwT",
-			"T...~~~~~~~~~~~~~~~~~~~....ajwwT",
-			"T.....................~..m.aawwT",
-			"T..o..........u.......~....aawwT",
-			"T.....................f....aawwT",
-			"TTTTTTTTTTTTTTTTTTTTTT~TTTTTTTTT",
+			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTTTT",
+			"TT.o..,,,,,...aa.s..o...aawwwwwT",
+			"T....,,,,,,,..aaa...U...aaawwwwT",
+			"TT.O..,,,,,..aaaa..oU..aaajwwwwT",
+			"T.......o...aaaa...UU...aaawwwwT",
+			"TT.o......aaaaa....b....aawwwwwT",
+			"Tiiiiiiiii.aaa..,,,,...aaajwwwwT",
+			"Tiiriiiiii.aaa.,,,,,,...aaawwwwT",
+			"TiiiiiOiii.aaa..,,,,.....aajwwwT",
+			"TiiiiQiiii.aaaa.........aawwwwwT",
+			"T^^^^Q^....aaaaaaaaaaaaaaawwwwwT",
+			"T.o..a...aaaa....o..U...aaawwwwT",
+			"TT...a...aaa..o.....U.OaaajwwwwT",
+			"T..U.aaaaaaa.............aajwwwT",
+			"TT.,,,,..aaa..RRRRRRR...aaawwwwT",
+			"T.,,,,,,.aaa..RRRRRRR.H.aawwwwwT",
+			"TT,,,,,,.aaa..RRRRRRR..aaajwwwwT",
+			"T.,,,,,..aaa.oRRRRRRRm..aaawwwwT",
+			"Teeeeee..aaa..RRRRRRR.u..aajwwwT",
+			"T.o......aaa..RRRRRRR...aawwwwwT",
+			"TT..H....aaa..BBBDBBBo..aaawwwwT",
+			"T..O.....aaaaaaaaaaa...aaajwwwwT",
+			"TT.o.b...aaaa..o....m....aajwwwT",
+			"T.....U..oaa.U.....O....aawwwwwT",
+			"TT....UUUUffUU..........aaawwwwT",
+			"TTTTTTTTTTaaTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [18, 17], "to": "catedral", "land": [5, 8]}],
+		"exits": [{"at": [14, 0], "to": "realsitio", "land": [11, 17]}, {"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [17, 20], "to": "catedral", "land": [5, 8]}],
 		"npcs": [
-			{"id": "remero", "at": [24, 5], "actor": "remero", "facing": "left", "team": [["barbillo", 10], ["cigona", 11]], "gives": "cantimplora"},
-			{"id": "hortelana", "at": [12, 10], "actor": "hortelana", "facing": "right", "team": [["cardillo", 11], ["muellin", 12], ["liebarro", 12]], "gives": "bocata"},
-			{"id": "chatarrero", "at": [20, 18], "actor": "chatarrero", "facing": "left", "team": [["latacol", 13], ["chatarraca", 13], ["barbazo", 14]], "gives": "tortilla"},
-			{"id": "guardia_mejorada", "at": [22, 21], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
+			{"id": "remero", "at": [24, 4], "actor": "remero", "facing": "left", "team": [["barbillo", 10], ["cigona", 11]], "gives": "cantimplora"},
+			{"id": "hortelana", "at": [14, 7], "actor": "hortelana", "facing": "left", "team": [["cardillo", 11], ["muellin", 12], ["liebarro", 12]], "gives": "bocata"},
+			{"id": "chatarrero", "at": [19, 21], "actor": "chatarrero", "facing": "left", "team": [["latacol", 13], ["chatarraca", 13], ["barbazo", 14]], "gives": "tortilla"},
+			{"id": "guardia_mejorada", "at": [10, 23], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 		],
-		"finds": [{"id": "find_vega", "at": [2, 13], "item": "palomitas"}],
-		"signs": [{"at": [16, 2], "text": "sign_vega"}], "pictures": {"15,11": "catedral_7"},
+		"finds": [{"id": "find_vega", "at": [2, 8], "item": "palomitas"}],
+		"signs": [{"at": [17, 1], "text": "sign_vega"}], "pictures": {"14,14": "catedral_7"},
 		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
 	},
 	"catedral": {
@@ -350,7 +357,7 @@ const MAPS := {
 			"ZzzzzzzzzzzZ",
 			"ZZZZZzzZZZZZ",
 		],
-		"exits": [{"at": [5, 9], "to": "vega", "land": [18, 18]}, {"at": [6, 9], "to": "vega", "land": [18, 18]}],
+		"exits": [{"at": [5, 9], "to": "vega", "land": [17, 21]}, {"at": [6, 9], "to": "vega", "land": [17, 21]}],
 		"npcs": [],
 		"finds": [{"id": "find_catedral", "at": [10, 2], "item": "tortilla"}],
 		"signs": [{"at": [2, 3], "text": "sign_catedral"}], "pictures": {},
@@ -461,6 +468,11 @@ static func lair(map: String) -> String:
 static func can_step(map: String, from: Vector2i, to: Vector2i) -> bool:
 	if tile(map, to) == LEDGE:
 		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN)
+	var here := tile(map, from)
+	var there := tile(map, to)
+	if (here == BANK) != (there == BANK) and here != STAIRS and there != STAIRS \
+			and not (here == BANK and to - from == Vector2i.DOWN):
+		return false
 	return walkable(map, to)
 
 
