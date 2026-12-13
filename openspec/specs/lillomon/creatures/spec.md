@@ -12,15 +12,26 @@ bestiary and box that keep them.
 ### Requirement: Growth
 
 A creature SHALL gain levels with experience and grow into its line's next form at that line's own
-level; lines do not all grow at the same levels. The mascot grows into the form of its temperament.
+level; lines do not all grow at the same levels. The mascot (Parlotín) SHALL grow into
+a middle form (Parlanchón) at level 16 whatever its temperament, and that one into the form of its
+temperament at level 32: Pregonal for an early bird, Siestal for a napper, Verbenal for a night owl.
+A game saved before the middle form existed SHALL load as it was: a Parlotín already past 16 grows
+at its next level, and a form that grew at 16 stays grown.
 One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
 first leader's team SHALL hold none of that line's grown forms.
 
 #### Scenario: growing
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
-- *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`,
-  `test_the_mascot_grows_into_a_form_of_its_temperament`
+- *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: the mascot's three steps
+- **WHEN** a Parlotín reaches level 16 **THEN** it is a Parlanchón, of plant, with the family's don, stronger than a Parlotín and weaker than any last form, and it is listed right after Parlotín
+- **WHEN** a Parlanchón reaches level 32 **THEN** it becomes the form of its temperament
+- **WHEN** an older game holds a Parlotín past level 16 **THEN** it loads as a Parlotín and becomes a Parlanchón at its next level
+- **WHEN** an older game holds a last form under level 32 **THEN** it stays that form
+- *Verifies:* `test_the_mascot_grows_into_a_form_of_its_temperament`,
+  `test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows`
 
 ### Requirement: Techniques learnt and used
 

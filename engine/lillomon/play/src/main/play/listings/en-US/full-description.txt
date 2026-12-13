@@ -5,7 +5,7 @@ The demo runs to the first stamp, with the road along the Vega del Jarama open a
 
 🐣 LOCAL LILLOMON
 • Three to start with: Cangrillo (water), Lagarroca (rock) and Chispín (lightning).
-• 36 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids… This beta has the first of them.
+• 37 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids… This beta has the first of them.
 • They grow and change form as they level up.
 • A bestiary that fills in with the ones you see and the ones you catch.
 

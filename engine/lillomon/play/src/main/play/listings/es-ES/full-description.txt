@@ -5,7 +5,7 @@ La demo llega hasta el primer sello, con el camino de la Vega del Jarama abierto
 
 🐣 LILLOMON DE AQUÍ
 • Tres para empezar: Cangrillo (agua), Lagarroca (roca) y Chispín (rayo).
-• 36 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos… En esta beta salen las primeras.
+• 37 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos… En esta beta salen las primeras.
 • Crecen y cambian de forma al subir de nivel.
 • Un bestiario que se va llenando con los que ves y los que atrapas.
 

@@ -824,11 +824,47 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	for temper in forms:
 		var m := LillomonMonster.new("parlotin", 15)
 		m.temperament = temper
+		assert_eq(m.gain(m.xp_to_next()).evolved_to, "parlanchon", "whatever its temperament, the middle form comes first")
+		assert_eq(m.level, 16)
+		while m.level < 31:
+			assert_eq(m.gain(m.xp_to_next()).evolved_to, "", "and stays until level 32")
 		var grown := m.gain(m.xp_to_next())
 		assert_eq(grown.evolved_to, forms[temper], temper)
 		assert_eq(LillomonBestiary.base_of(forms[temper]), "parlotin")
 		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN)
-	assert_eq(LillomonBestiary.nexts("parlotin").size(), 3)
+	assert_eq(LillomonBestiary.nexts("parlotin"), ["parlanchon"])
+	assert_eq(LillomonBestiary.nexts("parlanchon").size(), 3)
+	var order: Array = LillomonBestiary.SPECIES.keys()
+	assert_eq(order.find("parlanchon"), order.find("parlotin") + 1, "listed right after the mascot")
+	var small: Dictionary = LillomonBestiary.SPECIES.parlotin
+	var middle: Dictionary = LillomonBestiary.SPECIES.parlanchon
+	assert_eq([middle.element, middle.don, middle.catch, middle.name], ["planta", "caracter", small.catch, "Parlanchón"])
+	for form: String in forms.values():
+		var sum := func(d: Dictionary) -> int: return d.hp + d.attack + d.defence + d.speed
+		assert_gt(sum.call(middle), sum.call(small), "stronger than the mascot")
+		assert_lt(sum.call(middle), sum.call(LillomonBestiary.SPECIES[form]), "and weaker than %s" % form)
+	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
+	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
+	assert_eq(LillomonBestiary.SPECIES.size(), 37)
+
+
+func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
+	var late := LillomonMonster.from_dict({"species": "parlotin", "level": 15, "xp": 0, "temperament": "siestero"})
+	late.level = 20
+	var stored := late.to_dict()
+	var loaded := LillomonMonster.from_dict(stored)
+	assert_eq([loaded.species, loaded.level], ["parlotin", 20], "a Parlotín past 16 loads as it was")
+	assert_eq(loaded.gain(loaded.xp_to_next()).evolved_to, "parlanchon", "and grows at its next level")
+	assert_eq(loaded.level, 21)
+	var grown := LillomonMonster.from_dict({"species": "pregonal", "level": 18, "xp": 0, "temperament": "madrugador"})
+	assert_eq([grown.species, grown.level], ["pregonal", 18], "a form grown at 16 under the old rule stays grown")
+	assert_eq(grown.gain(grown.xp_to_next()).evolved_to, "")
+	assert_eq(grown.species, "pregonal")
+	var save := LillomonSave.from_dict({"version": 5, "party": [stored, grown.to_dict()], "caught": ["parlotin", "pregonal"]})
+	assert_eq(save.party.map(func(m: LillomonMonster) -> String: return m.species), ["parlotin", "pregonal"])
+	var top := LillomonMonster.from_dict({"species": "parlotin", "level": 35, "xp": 0, "temperament": "trasnochador"})
+	assert_eq(top.gain(top.xp_to_next()).evolved_to, "parlanchon")
+	assert_eq(top.gain(top.xp_to_next()).evolved_to, "verbenal", "one past 32 takes a level for each step")
 	assert_eq(LillomonBestiary.nexts("ciguin"), ["cigona"])
 
 
