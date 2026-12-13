@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the launcher icon into assets/icons/, the stork chick on a sky disc, and the Play Store
+"""Draws the launcher icon into assets/icons/, Parlotín, the mascot, on a sunset disc, and the Play Store
 icon into store/play-icon-512.png.
 
   .venv/bin/python engine/lillomon/tools/generate_icon.py
@@ -9,11 +9,11 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "icons"
-SKY, GRASS = (191, 227, 245, 255), (124, 195, 107, 255)
+SKY, GRASS = (246, 178, 152, 255), (240, 206, 122, 255)
 
 
 def creature(side):
-    im = Image.open(ROOT / "assets" / "creatures" / "ciguin.png").convert("RGBA")
+    im = Image.open(ROOT / "assets" / "creatures" / "parlotin.png").convert("RGBA")
     im = im.crop(im.getbbox())
     scale = side // max(im.size)
     return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
@@ -31,7 +31,7 @@ def main():
     back.save(OUT / "adaptive_background_432.png")
     # The adaptive safe zone is the middle 66%: the creature stays inside it.
     front = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-    c = creature(230)
+    c = creature(262)
     front.paste(c, ((432 - c.width) // 2, (432 - c.height) // 2 + 6), c)
     front.save(OUT / "adaptive_foreground_432.png")
     mono = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
