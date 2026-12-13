@@ -1,33 +1,50 @@
 extends SceneTree
 ## Plays the demo's route under the real rules, without the map: the first fight, wild fights and
-## captures, the rival's rematch, the trainers, the apprentices and the leader. Two bots play it:
+## captures, the rival's rematch, the trainers, the apprentices and the leader. Three bots play it:
 ## "naive" always uses its hardest hit; "thinker" changes creature on a bad matchup, spends only the
 ## strength a knock-out needs, works on the figures while fresh and eats when hurt; "rester" is a
-## thinker that rests before every hit, to check that resting is never the whole answer. Both heal at the vet when anybody is down and train three more wild fights
-## each time they lose. Prints fights, money and levels at each gate: the gap between the two bots
-## is what thinking is worth.
+## thinker that rests before every hit, to check that resting is never the whole answer. Each heals
+## at the vet when anybody is down and trains three more wild fights each time it loses. Prints
+## fights, coins and levels at each gate: the gap between the bots is what thinking is worth.
 ##
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
+##   … -- duel                       each bot against each trainer with the same team
+##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
 const RUNS := 40
 const Game := preload("res://main.gd")
 const GRASS := ["humedal", "canada"]
-const TRAINERS := ["pescador", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "aprendiz_1", "aprendiza_2"]
+## Everybody who fights before the leader, in the order the map gives them.
+const TRAINERS := ["pescador", "corredor_puerto", "revisor", "patinadora", "viajero", "entrenador_1", "entrenadora_2", "aprendiz_1", "aprendiza_2"]
 
+## How many of TRAINERS are met before the rival's second fight.
+const REMATCH_AFTER := 5
 const POLICIES := ["naive", "thinker", "rester"]
-## For `duel`: who joins the starter, and the level and size of the team that meets each trainer.
-const SAMPLE := ["parlotin", "liebarro", "ciguin"]
-const MEETS := {"pescador": [5, 2], "patinadora": [6, 3], "viajero": [7, 3], "entrenador_1": [8, 4], "entrenadora_2": [9, 4],
-	"aprendiz_1": [9, 4], "aprendiza_2": [10, 4], "hilaria": [10, 4]}
+## For `duel` and `audit`: the team that meets each trainer, as the map gives it by then: the
+## level of the starter, and who walks with it a level under (wild captures first, the mascot from
+## Valleaguado on).
+const WITH_TWO := ["liebarro", "ciguin"]
+const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
+const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [8, WITH_THREE],
+	"entrenador_1": [8, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
+	"hilaria": [10, WITH_THREE]}
 
 var rng := RandomNumberGenerator.new()
 var policy := "naive"
 var turns := 0
 var fights := 0
+var spent_vet := 0
+var spent_shop := 0
+## What the turns of the fights played were made of: "who event" -> how many.
+var made_of := {}
 
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
+	if args.has("audit"):
+		_audit(args.filter(func(a: String) -> bool: return a != "audit"))
+		quit()
+		return
 	if args.has("duel"):
 		_duels()
 		quit()
@@ -42,26 +59,36 @@ func _init() -> void:
 				fights = 0
 				var totals := {}
 				var lost_to := {}
+				var met := {}
 				for run in RUNS:
 					rng.seed = hash([difficulty, starter, run])
+					spent_vet = 0
+					spent_shop = 0
 					var gates := _play(starter, difficulty)
 					for who: String in gates.leader.to:
 						lost_to[who] = int(lost_to.get(who, 0)) + int(gates.leader.to[who])
+					for who: String in gates.leader.met:
+						var so_far: Array = met.get(who, [0, 0])
+						met[who] = [so_far[0] + gates.leader.met[who][0], so_far[1] + gates.leader.met[who][1]]
 					for gate: String in gates:
-						var sum: Dictionary = totals.get(gate, {"wild": 0, "lost": 0, "money": 0, "lead": 0, "rest": 0.0, "team": 0})
+						var sum: Dictionary = totals.get(gate, {"wild": 0, "lost": 0, "money": 0, "earned": 0, "vet": 0, "shop": 0, "lead": 0, "rest": 0.0, "team": 0})
 						for key: String in sum:
 							sum[key] += gates[gate][key]
 						totals[gate] = sum
 				print("== %s, %s, %s (mean of %d games, %.1f turns a fight)" % [starter, difficulty, bot, RUNS, float(turns) / maxi(1, fights)])
 				for gate: String in totals:
 					var sum: Dictionary = totals[gate]
-					print("   %-12s wild fights %5.1f  lost %4.1f  coins %5.1f  team of %.1f  lead lv %4.1f  others lv %4.1f" % [gate,
-						float(sum.wild) / RUNS, float(sum.lost) / RUNS, float(sum.money) / RUNS, float(sum.team) / RUNS,
+					print("   %-12s wild %5.1f  lost %4.1f  coins held %5.1f  earned %5.1f  vet %5.1f  shop %5.1f  team %.1f  lead lv %4.1f  others lv %4.1f" % [gate,
+						float(sum.wild) / RUNS, float(sum.lost) / RUNS, float(sum.money) / RUNS, float(sum.earned) / RUNS, float(sum.vet) / RUNS, float(sum.shop) / RUNS, float(sum.team) / RUNS,
 						float(sum.lead) / RUNS, sum.rest / RUNS])
 				var where := ""
 				for who: String in lost_to:
 					where += "  %s %.1f" % [who, float(lost_to[who]) / RUNS]
 				print("   lost to:" + where)
+				var at := ""
+				for who: String in met:
+					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / RUNS, float(met[who][1]) / RUNS]
+				print("   met with a lead at:" + at)
 	quit()
 
 
@@ -80,9 +107,7 @@ func _duels() -> void:
 					var save := LillomonSave.new()
 					save.difficulty = difficulty
 					var starter: String = LillomonDex.STARTERS[run % LillomonDex.STARTERS.size()]
-					save.party = [LillomonMonster.new(starter, MEETS[id][0])]
-					for i in int(MEETS[id][1]) - 1:
-						save.party.append(LillomonMonster.new(SAMPLE[i], int(MEETS[id][0]) - 1))
+					save.party = _meets(starter, id)
 					save.give({LillomonItems.BOCATA: 1})
 					if _fight(save, _team(id, save, id == "hilaria"), false, id == "hilaria"):
 						won += 1
@@ -90,41 +115,59 @@ func _duels() -> void:
 			print(line)
 
 
+## The team that meets trainer `id` in a game begun with `starter`.
+func _meets(starter: String, id: String) -> Array:
+	var team: Array = [LillomonMonster.new(starter, MEETS[id][0])]
+	for other: String in MEETS[id][1]:
+		team.append(LillomonMonster.new(other, int(MEETS[id][0]) - 1))
+	return team
+
+
 func _play(starter: String, difficulty: String) -> Dictionary:
 	var save := LillomonSave.new()
 	save.difficulty = difficulty
 	save.party = [LillomonMonster.new(starter, 5)]
-	var state := {"wild": 0, "lost": 0, "to": {}}
+	var state := {"wild": 0, "lost": 0, "to": {}, "met": {}, "earned": Game.POCKET_MONEY, "vet": 0, "shop": 0}
 	var gates := {}
-	_fight(save, [_foe(LillomonDex.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)], false, false)
+	var first := [_foe(LillomonDex.rival_of(starter), 5 - LillomonBattle.RIVAL_HANDICAP)]
+	if _fight(save, first, false, false):
+		save.money += Game.prize_of(first)
+		state.earned += Game.prize_of(first)
 	save.heal()
 	save.give(LillomonItems.FIRST_BAG)
 	save.money += Game.POCKET_MONEY
-	save.party.append(LillomonMonster.new("parlotin", Game.MASCOT_LEVEL))
 	while save.captures < 1 and state.wild < 400:
 		_wild(save, state, true)
 	_gate(save, state, func() -> Array: return _team(TRAINERS[0], save, false), false, TRAINERS[0])
 	while save.captures < LillomonSave.CAPTURES_FOR_RIVAL and state.wild < 400:
 		_wild(save, state, true)
+	save.keep(LillomonMonster.new(Game.MASCOT, Game.MASCOT_LEVEL))
+	for id: String in TRAINERS.slice(1, REMATCH_AFTER):
+		_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 	gates["captures"] = _mark(save, state)
-	_gate(save, state, func() -> Array:
-		var now := maxi(3, save.best_level() - 1)
-		return [_foe(Game.RIVAL_SECOND, maxi(2, now - 1)), _foe(LillomonDex.grown(LillomonDex.rival_of(starter), now), now)], false, "rematch")
+	_gate(save, state, func() -> Array: return _rival(starter, save), false, "rematch")
 	gates["rematch"] = _mark(save, state)
-	for id: String in TRAINERS.slice(1):
+	for id: String in TRAINERS.slice(REMATCH_AFTER):
 		_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 	gates["apprentices"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
+	gates["leader"]["met"] = state.met
 	return gates
 
 
+func _rival(starter: String, save: LillomonSave) -> Array:
+	return Game.rival_second(starter, save.best_level()).map(func(member: Array) -> LillomonMonster: return _foe(member[0], member[1]))
+
+
 func _mark(save: LillomonSave, state: Dictionary) -> Dictionary:
+	state.vet = spent_vet
+	state.shop = spent_shop
 	var rest := 0.0
 	for i in range(1, save.party.size()):
 		rest += save.party[i].level
-	return {"wild": state.wild, "lost": state.lost, "money": save.money, "lead": save.party[0].level,
+	return {"wild": state.wild, "lost": state.lost, "money": save.money, "earned": state.earned, "vet": spent_vet, "shop": spent_shop, "lead": save.party[0].level,
 		"rest": rest / maxf(1.0, save.party.size() - 1.0), "team": save.party.size()}
 
 
@@ -141,14 +184,14 @@ func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.
 func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool, who: String) -> void:
+	state.met[who] = [save.party[0].level, save.party.size()]
 	for attempt in 60:
 		_rest(save)
 		var team: Array = foes.call()
 		if _fight(save, team, false, leader):
-			var prize := 0
-			for foe: LillomonMonster in team:
-				prize = maxi(prize, Game.PRIZE_PER_LEVEL * foe.level)
+			var prize: int = Game.prize_of(team)
 			save.money += prize
+			state.earned += prize
 			return
 		state.lost += 1
 		state.to[who] = int(state.to.get(who, 0)) + 1
@@ -169,10 +212,11 @@ func _wild(save: LillomonSave, state: Dictionary, catching: bool) -> void:
 
 func _rest(save: LillomonSave) -> void:
 	if save.party.any(func(m: LillomonMonster) -> bool: return m.hp < m.max_hp() / 2):
-		save.pay(Game.VET_FEE)
+		spent_vet += save.pay(Game.VET_FEE)
 		save.heal()
 	if save.money >= 60 and int(save.bag.get(LillomonItems.PIPAS, 0)) < 2:
-		save.buy(LillomonItems.PIPAS)
+		if save.buy(LillomonItems.PIPAS):
+			spent_shop += LillomonItems.PRICES[LillomonItems.PIPAS]
 
 
 func _foe(species: String, level: int) -> LillomonMonster:
@@ -196,6 +240,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 			battle.turn(LillomonBattle.SWITCH + str(save.party.find(_next_up(battle, save))))
 		else:
 			for e: Dictionary in battle.turn(_choice(battle, save)):
+				var what := "%s %s" % [e.get("who", ""), e.type if e.type != "technique" else ("hit" if LillomonTechniques.hits(e.technique) else "figures")]
+				made_of[what] = int(made_of.get(what, 0)) + 1
 				if e.type == "next" and e.has("fallen"):
 					for share: Array in battle.rewards(e.fallen):
 						share[0].gain(share[1])
@@ -206,7 +252,10 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 			share[0].gain(share[1])
 	if battle.caught != null:
 		save.captures += 1
+		if not save.caught.has(battle.caught.species):
+			save.give({LillomonItems.BOCATA: 1})
 		save.keep(battle.caught)
+		save.note_owned()
 	elif wild and won and rng.randi() % Game.BASKET_ONE_IN == 0:
 		save.give({LillomonItems.PIPAS: 1})
 	battle.finish()
@@ -280,3 +329,84 @@ func _choice(battle: LillomonBattle, save: LillomonSave) -> String:
 		if ceili(float(foe.hp) / maxi(1, LillomonBattle.damage(mine, foe, hit, 0.9, r))) <= needed:
 			pick = r
 	return LillomonBattle.at(hit, pick)
+
+
+## Audit: each starter against each trainer, the rematch and the leader at the team a player has there, on every difficulty.
+func _audit(only: Array) -> void:
+	var order: Array = TRAINERS.slice(0, REMATCH_AFTER) + ["rematch"] + TRAINERS.slice(REMATCH_AFTER) + ["hilaria"]
+	for difficulty: String in ["easy", "normal", "hard"].filter(func(d: String) -> bool: return only.is_empty() or only.has(d) or not only.any(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))):
+		print("== audit duels, %s: by starter, naive then thinker: fights won of 100 (mean turns)" % difficulty)
+		for id: String in order.filter(func(i: String) -> bool: return not only.any(func(a: String) -> bool: return order.has(a)) or only.has(i)):
+			var line := "   %-14s" % id
+			for starter: String in LillomonDex.STARTERS:
+				line += "  %s" % starter
+				for bot: String in ["naive", "thinker"]:
+					policy = bot
+					var won := 0
+					turns = 0
+					fights = 0
+					for run in 200:
+						rng.seed = hash([id, run, difficulty])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						save.party = _meets(starter, id)
+						save.give({LillomonItems.BOCATA: 1})
+						var team: Array
+						if id == "rematch":
+							team = _rival(starter, save)
+						else:
+							team = _team(id, save, id == "hilaria")
+						if _fight(save, team, false, id == "hilaria"):
+							won += 1
+					line += " %3d (%.1ft)" % [roundi(won / 2.0), float(turns) / fights]
+					if only.has("turns"):
+						var parts := ""
+						for what: String in made_of:
+							parts += "  %s %.1f" % [what, float(made_of[what]) / fights]
+						print("      %s %s %s, a fight:%s" % [id, starter, bot, parts])
+						made_of.clear()
+			print(line)
+	print("== leader team by difficulty")
+	for difficulty: String in ["easy", "normal", "hard"]:
+		print("   %s %s" % [difficulty, str(LillomonMaps.leader_team(LillomonMaps.npc("realsitio", "hilaria").team, 0, LillomonBattle.DIFFICULTY[difficulty].leader))])
+	print("== level curve: xp to leave each level, and wild fights of the same level that takes (fought alone)")
+	var line := "  "
+	for level in range(3, 21):
+		var m := LillomonMonster.new("cangrillo", level)
+		var need := m.xp_to_next()
+		line += " L%d:%d(%.1f)" % [level, need, float(need) / LillomonBattle.reward(m)]
+	print(line)
+	print("== gross coins a game can earn")
+	var total: int = Game.POCKET_MONEY
+	print("   pocket money %d" % Game.POCKET_MONEY)
+	for fight: Array in [["the rival, first", [[LillomonDex.STARTERS[0], 5 - LillomonBattle.RIVAL_HANDICAP]]], ["the rival, second (at most)", Game.rival_second(LillomonDex.STARTERS[0], 99)]]:
+		var pays: int = Game.PRIZE_PER_LEVEL * int(fight[1][-1][1])
+		total += pays
+		print("   %-27s pays %3d  running %3d" % [fight[0], pays, total])
+	for id: String in TRAINERS + ["hilaria"]:
+		var top := 0
+		for map: String in LillomonMaps.MAPS:
+			for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+				if person.id == id:
+					var team: Array = person.team if id != "hilaria" else LillomonMaps.leader_team(person.team, 0, 0)
+					for member: Array in team:
+						top = maxi(top, int(member[1]))
+		total += Game.PRIZE_PER_LEVEL * top
+		print("   %-14s top lv %2d  pays %3d  running %3d" % [id, top, Game.PRIZE_PER_LEVEL * top, total])
+	print("   prices %s  vet %d" % [str(LillomonItems.PRICES), Game.VET_FEE])
+	print("== people: who has something to say (sayings x lines, es)")
+	var texts := LillomonTexts.for_language("es")
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			var key: String = person.get("says", person.id)
+			var count := 0
+			var all := 0
+			if not texts.lines(key).is_empty():
+				count = 1
+				all = texts.lines(key).size()
+				while not texts.lines("%s_%d" % [key, count + 1]).is_empty():
+					count += 1
+					all += texts.lines("%s_%d" % [key, count]).size()
+			var role := "trainer" if person.has("team") else ("vet" if person.get("vet", false) else ("shop" if person.has("shop") else "talk"))
+			print("   %-11s %-18s actor %-8s %-7s sayings %d lines %d  after:%d lost:%d" % [map, person.id, person.actor, role, count, all,
+				texts.lines(person.id + "_after").size(), texts.lines(person.id + "_lost").size()])

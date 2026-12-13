@@ -48,12 +48,16 @@ smoke test checks the game is in front.
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit normal turns hilaria   # what one fight's turns are made of
 ```
 
 Two bots play under the real rules (wild levels, treats, the vet's fee, prizes): `naive` always
 uses its hardest hit; `thinker` changes creature on a bad matchup, spends only the strength a
 knock-out needs, works on the figures and eats when hurt. The gap between them is what thinking is
-worth, and a change to a fight rule is judged by it.
+worth, and a change to a fight rule is judged by it. The route prints the level each trainer is met
+at; `MEETS` in the tool, the teams `duel` and `audit` use, is kept near those. A trainer added to a
+map goes into the tool's `TRAINERS`, in the order the map gives them.
 
 - **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
   fights, coins and levels at each gate. On normal the naive bot reaches the stamp after seven to

@@ -13,18 +13,22 @@ The demo's route from the farm to the first stamp, the people on it, money, and 
 A new game SHALL start at the farm, which cannot be left without a lillomon. Choosing one brings
 the rival and a fight, then Coslada opens. After three captures the rival waits at the station;
 beating him opens the road to San Fernando. The leader wants her two apprentices beaten first and
-then gives the stamp. Losing a fight wakes the player, healed, where the team last rested.
+then gives the stamp. Losing a fight wakes the player, healed, where the team last rested. The
+rival's second team stands a level under the player's strongest and never past two under the first
+leader's, so training one creature far ahead does not raise him out of reach.
 
 #### Scenario: gates
 - **WHEN** the player tries the road to San Fernando before the rematch **THEN** the rival stops them
 - **WHEN** the leader is spoken to before her apprentices are beaten **THEN** she does not fight
 - **WHEN** the leader is beaten **THEN** the stamp is on the pass and saved
+- **WHEN** the player's strongest stands far above the first leader's **THEN** the rival's second team stays two under hers
 - *Verifies:* `test_the_farm_cannot_be_left_without_a_lillomon`,
   `test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens`,
   `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
   `test_the_road_to_san_fernando_waits_for_the_rematch`,
   `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
-  `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`
+  `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`,
+  `test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_first_leader`
 
 ### Requirement: Trainers ask first
 
@@ -81,16 +85,19 @@ leader shows it again whenever she is spoken to. The message carries nothing abo
 
 ### Requirement: Money, shops and the vet
 
-A beaten trainer SHALL pay by the level of their strongest creature. A shop sells at its price and
+A beaten trainer SHALL pay by the level of their strongest creature, and so does the rival each
+time he is beaten. A shop sells at its price and
 refuses without enough coins. The vet heals at once for a fee, takes what the player has when it is
 less, and is where the player wakes after a lost fight.
 
 #### Scenario: coins
 - **WHEN** the player buys with too few coins **THEN** nothing is sold
 - **WHEN** the vet heals **THEN** the team is whole and the fee is paid
+- **WHEN** the rival is beaten at the station **THEN** he pays by the level of his strongest
 - *Verifies:* `test_a_shop_sells_at_its_price_and_refuses_without_enough_coins`,
   `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
-  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`
+  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`,
+  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`
 
 ### Requirement: Three games side by side
 
@@ -125,7 +132,7 @@ Every map between the first town and the first stamp SHALL have a trainer who as
 when spoken to, with more than one creature, and the leader SHALL bring three.
 
 #### Scenario: trainers before the leader
-- **WHEN** the player walks from the wetland to the Real Sitio **THEN** each map on the way has a trainer with two creatures or more
+- **WHEN** the player walks from the wetland to the Real Sitio **THEN** each map on the way, the Puerto and the Casco among them, has a trainer with two creatures or more
 - **WHEN** the player meets the first leader **THEN** she has three creatures
 - *Verifies:* `test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight`
 

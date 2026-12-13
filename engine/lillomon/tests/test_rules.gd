@@ -949,12 +949,15 @@ func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
 
 
 func test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head() -> void:
-	var team := [["cardillo", 10], ["madejo", 12]]
-	assert_eq(LillomonMaps.leader_team(team, 0), [["cardillo", 10], ["madejo", 12]], "with no stamps, as written")
+	var team := [["cardillo", 9], ["madejo", 11]]
+	assert_eq(LillomonMaps.leader_team(team, 0), [["cardillo", 9], ["madejo", 11]], "with no stamps, as written")
+	assert_eq(LillomonMaps.LEADER_BASE, 11, "under the level where technique ranks open")
+	var hilaria: Array = LillomonMaps.npc("realsitio", "hilaria").team
+	assert_eq(LillomonMaps.leader_team(hilaria, 0), hilaria, "and the first leader is written at her levels")
 	var later := LillomonMaps.leader_team(team, 3)
 	assert_eq(later[1][1], LillomonMaps.LEADER_BASE + 3 * LillomonMaps.LEADER_STEP)
 	assert_eq(later[0], ["erizal", later[1][1] - 2], "the team keeps its steps and grows into its later forms")
-	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 13, "an offset moves the whole team")
+	assert_eq(LillomonMaps.leader_team(team, 0, 1)[1][1], 12, "an offset moves the whole team")
 	assert_eq(LillomonBattle.DIFFICULTY.hard.leader, 0, "tough is brains, not levels")
 	assert_eq(LillomonBattle.DIFFICULTY.easy.leader, -1)
 	assert_eq(LillomonMaps.leader_team(team, 20)[1][1], LillomonMonster.MAX_LEVEL)
@@ -1234,7 +1237,7 @@ func test_a_creature_that_comes_in_takes_the_hit_as_one_resting() -> void:
 
 
 func test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight() -> void:
-	for map: String in ["humedal", "valleaguado", "estacion", "canada", "realsitio"]:
+	for map: String in ["humedal", "puerto", "casco", "valleaguado", "estacion", "canada", "realsitio"]:
 		var trainers: Array = LillomonMaps.MAPS[map].npcs.filter(func(n: Dictionary) -> bool: return n.has("team"))
 		assert_gt(trainers.size(), 0, map)
 		for n: Dictionary in trainers:

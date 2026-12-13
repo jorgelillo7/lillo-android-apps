@@ -31,6 +31,8 @@ const MUM_BOCATAS := 3
 const CHARO_BASKETS := 5
 ## The creature the rival has caught by the second fight.
 const RIVAL_SECOND := "nocturcio"
+## The highest his strongest stands in that fight: two under the first leader's.
+const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
 ## Where the mascot waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
@@ -608,9 +610,7 @@ func _challenge(who: Dictionary) -> void:
 	save.flags["beat_" + id] = true
 	_mark_fights()
 	await _say(speaker, face, id + "_lost")
-	var prize := 0
-	for foe: LillomonMonster in foes:
-		prize = maxi(prize, PRIZE_PER_LEVEL * foe.level)
+	var prize := prize_of(foes)
 	save.money += prize
 	await _tell(texts.t("won_money") % prize)
 	if who.has("gives"):
@@ -655,6 +655,14 @@ func _wake() -> void:
 		await _tell(texts.t("woke_at_vet"))
 
 
+## What the team `foes` pays when beaten: by the level of its strongest.
+static func prize_of(foes: Array) -> int:
+	var top := 0
+	for foe: LillomonMonster in foes:
+		top = maxi(top, foe.level)
+	return PRIZE_PER_LEVEL * top
+
+
 ## Aunt Charo's three lillomon, the choice, the rival and the first fight.
 func _first_lillomon() -> void:
 	await _say("charo", "charo", "charo_hello")
@@ -676,6 +684,9 @@ func _first_lillomon() -> void:
 	var foe := _wild(LillomonDex.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
 	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival")
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
+	if won:
+		save.money += prize_of([foe])
+		await _tell(texts.t("won_money") % prize_of([foe]))
 	world.locked = true
 	var back: Array = RIVAL_PATH.duplicate()
 	back.reverse()
@@ -699,11 +710,14 @@ func _rematch() -> void:
 	if not await _ask_to_fight("rival", "rival", "rival_again"):
 		await _say("rival", "rival", "rival_again_no")
 		return
-	var won: bool = await _fight(_rival_team(), false,
+	var team := _rival_team()
+	var won: bool = await _fight(team, false,
 		texts.t("name_rival") + ": %s", false, "rival")
 	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
 	if won:
 		save.flags["rematch"] = true
+		save.money += prize_of(team)
+		await _tell(texts.t("won_money") % prize_of(team))
 		world.remove_person("rival")
 		_keep()
 		_show_goal()
@@ -712,9 +726,15 @@ func _rematch() -> void:
 
 
 func _rival_team() -> Array:
-	var level := maxi(3, save.best_level() - 1)
-	var theirs := LillomonDex.grown(LillomonDex.rival_of(_starter()), level)
-	return [_wild(RIVAL_SECOND, maxi(2, level - 1)), _wild(theirs, level)]
+	return rival_second(_starter(), save.best_level()).map(func(member: Array) -> LillomonMonster: return _wild(member[0], member[1]))
+
+
+## The rival's team [[species, level]] for his second fight, against a player who began with
+## `starter` and whose strongest stands at `best`: a level under it, and never past
+## RIVAL_SECOND_MOST, so a player who has trained one creature far ahead can still pass him.
+static func rival_second(starter: String, best: int) -> Array:
+	var level := clampi(best - 1, 3, RIVAL_SECOND_MOST)
+	return [[RIVAL_SECOND, maxi(2, level - 1)], [LillomonDex.grown(LillomonDex.rival_of(starter), level), level]]
 
 
 ## The first form of the lillomon the player chose at the farm.

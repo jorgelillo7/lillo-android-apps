@@ -199,6 +199,7 @@ func test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_op
 		assert_lt(foe.level, 40, "under the player's best")
 	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_true(game.save.flags.get("rematch", false))
+	assert_eq(game.save.money, game.PRIZE_PER_LEVEL * game.RIVAL_SECOND_MOST, "he pays as any trainer does")
 	assert_false(game.world.people.has("rival"), "he leaves")
 	assert_string_contains(game.goal.text, game.texts.t("goal_sanfer"))
 	assert_true(LillomonSave.load_from().flags.get("rematch", false), "and it is saved")
@@ -740,3 +741,11 @@ func test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_
 	assert_false(game.dialog._portrait.visible)
 	game.dialog.advance()
 	game.dialog.advance()
+
+
+func test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_first_leader() -> void:
+	assert_eq(game.rival_second("cangrillo", 7), [["nocturcio", 5], ["chispin", 6]], "a level under the player's best")
+	var most: Array = game.rival_second("cangrillo", 30)
+	assert_eq(most[1][1], LillomonMaps.LEADER_BASE - 2, "however far one creature has been trained")
+	assert_eq(game.rival_second("cangrillo", 12), most)
+	assert_eq(game.rival_second("lagarroca", 2)[1][1], 3, "and never under level 3")
