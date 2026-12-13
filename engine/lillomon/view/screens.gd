@@ -252,15 +252,19 @@ func show_heroes() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 24)
 	column.add_child(row)
+	var view := get_viewport().get_visible_rect().size
+	# 55 pixels a face: five or six of the screen's each.
+	var side := 275.0 if view.x > view.y else 330.0
 	for hero in ["chica", "chico"]:
 		var card := VBoxContainer.new()
 		var face := TextureRect.new()
 		face.texture = load("res://assets/portraits/%s.png" % hero)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		face.custom_minimum_size = Vector2(250, 250)
+		face.custom_minimum_size = Vector2(side, side)
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		card.add_child(face)
-		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 34, 80))
+		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 36, 88))
 		row.add_child(card)
 
 
@@ -313,10 +317,14 @@ func show_starters() -> void:
 		if chosen.id != "":
 			starter_chosen.emit(chosen.id))
 	var cards := {}
+	var view := get_viewport().get_visible_rect().size
+	var upright := view.y > view.x
+	if upright:
+		column.custom_minimum_size.x = 652
 	for id in LillomonDex.STARTERS:
 		var d := LillomonDex.species(id)
 		var card := Button.new()
-		card.custom_minimum_size = Vector2(178, 240)
+		card.custom_minimum_size = Vector2(208, 300) if upright else Vector2(178, 240)
 		card.add_theme_stylebox_override("normal", LillomonWidgets.paper(8))
 		card.add_theme_stylebox_override("hover", LillomonWidgets.paper(8))
 		card.add_theme_stylebox_override("pressed", LillomonWidgets.paper(8))
@@ -325,10 +333,10 @@ func show_starters() -> void:
 		inside.alignment = BoxContainer.ALIGNMENT_CENTER
 		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(inside)
-		var sprite := LillomonWidgets.creature(id, 132)
+		var sprite := LillomonWidgets.creature(id, 192 if upright else 128)
 		sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		inside.add_child(sprite)
-		var name := LillomonWidgets.text(d.name, 26, LillomonPalette.INK, true)
+		var name := LillomonWidgets.text(d.name, 30 if upright else 26, LillomonPalette.INK, true)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		inside.add_child(name)
 		var chip := LillomonWidgets.element_chip(d.element, texts)
@@ -556,7 +564,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		var on := now.has(t)
 		var row := Button.new()
 		row.toggle_mode = false
-		row.custom_minimum_size = Vector2(540, 74 if wide else 84)
+		row.custom_minimum_size = Vector2(540 if wide else 620, 74 if wide else 92)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var box := LillomonWidgets.paper(8)
@@ -588,12 +596,12 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		words.add_theme_constant_override("separation", 0)
 		inside.add_child(words)
-		words.add_child(LillomonWidgets.text(str(LillomonTechniques.FAMILIES[t][texts.language]), 24, LillomonPalette.INK, true))
+		words.add_child(LillomonWidgets.text(str(LillomonTechniques.FAMILIES[t][texts.language]), 24 if wide else 28, LillomonPalette.INK, true))
 		var lines: PackedStringArray = LillomonWidgets.technique_about(t, m, texts).split("\n")
-		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], 18, LillomonPalette.MUTED)
+		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], 18 if wide else 22, LillomonPalette.MUTED)
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		about.custom_minimum_size.x = 360
-		LillomonWidgets.fit(about, 360.0)
+		about.custom_minimum_size.x = 360 if wide else 430
+		LillomonWidgets.fit(about, 360.0 if wide else 430.0)
 		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
 		about.minimum_size_changed.connect(func() -> void:
 			row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y))
@@ -710,6 +718,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 	column.add_child(purse)
 	var said := LillomonWidgets.text(note, 22, LillomonPalette.ACCENT)
 	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	said.visible = note != ""
 	column.add_child(said)
 	var view := get_viewport_rect().size
 	var shelf := GridContainer.new()
