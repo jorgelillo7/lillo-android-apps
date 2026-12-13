@@ -99,6 +99,17 @@ the player SHALL not step onto theirs, and they SHALL stand still while anybody 
 - *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
   `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
 
+### Requirement: An answer to the first leader
+
+The grass of La Cañada, on the way to the Real Sitio, SHALL hold as one of its common creatures one
+whose element beats two of the leader's three, at a level near hers and no harder to catch than the
+other common ones; the sign at La Cañada SHALL name it and what its element beats.
+
+#### Scenario: a starter that struggles
+- **WHEN** the player walks the grass of La Cañada **THEN** about one creature in three is a Chivasco, of fire, which beats her plant and her metal
+- **WHEN** the player reads the sign of La Cañada **THEN** it names the Chivasco and what fire beats
+- *Verifies:* `test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so`
+
 ### Requirement: The road toward Mejorada
 
 The path south of the Real Sitio SHALL lead to the Vega del Jarama, a route with tall grass, three

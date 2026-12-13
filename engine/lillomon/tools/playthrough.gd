@@ -28,6 +28,8 @@ const WITH_THREE := ["liebarro", "ciguin", "parlotin"]
 const MEETS := {"pescador": [5, ["liebarro"]], "corredor_puerto": [6, WITH_TWO], "revisor": [6, WITH_TWO], "patinadora": [7, WITH_THREE], "viajero": [8, WITH_THREE], "rematch": [8, WITH_THREE],
 	"entrenador_1": [8, WITH_THREE], "entrenadora_2": [9, WITH_THREE], "aprendiz_1": [9, WITH_THREE], "aprendiza_2": [10, WITH_THREE],
 	"hilaria": [10, WITH_THREE], "remero": [12, WITH_THREE], "hortelana": [13, WITH_THREE], "chatarrero": [14, WITH_THREE]}
+## The leader met by a player who caught the fire creature of La Cañada on the way: `duel` adds it.
+const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]}
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
 const BEYOND := ["remero", "hortelana", "chatarrero"]
 
@@ -99,8 +101,9 @@ func _init() -> void:
 func _duels() -> void:
 	for difficulty: String in ["normal", "hard"]:
 		print("== duels, %s: fights won of 100, by bot" % difficulty)
-		for id: String in TRAINERS + ["hilaria"] + BEYOND:
-			var line := "   %-14s" % id
+		for met: String in TRAINERS + ["hilaria"] + WITH_FIRE.keys() + BEYOND:
+			var id: String = met.get_slice("+", 0)
+			var line := "   %-16s" % met
 			for bot: String in POLICIES:
 				policy = bot
 				var won := 0
@@ -109,7 +112,7 @@ func _duels() -> void:
 					var save := LillomonSave.new()
 					save.difficulty = difficulty
 					var starter: String = LillomonDex.STARTERS[run % LillomonDex.STARTERS.size()]
-					save.party = _meets(starter, id)
+					save.party = _meets(starter, met)
 					save.give({LillomonItems.BOCATA: 1})
 					if _fight(save, _team(id, save, id == "hilaria"), false, id == "hilaria"):
 						won += 1
@@ -119,9 +122,10 @@ func _duels() -> void:
 
 ## The team that meets trainer `id` in a game begun with `starter`.
 func _meets(starter: String, id: String) -> Array:
-	var team: Array = [LillomonMonster.new(starter, MEETS[id][0])]
-	for other: String in MEETS[id][1]:
-		team.append(LillomonMonster.new(LillomonDex.grown(other, int(MEETS[id][0]) - 1), int(MEETS[id][0]) - 1))
+	var with: Array = WITH_FIRE.get(id, MEETS.get(id, []))
+	var team: Array = [LillomonMonster.new(starter, with[0])]
+	for other: String in with[1]:
+		team.append(LillomonMonster.new(LillomonDex.grown(other, int(with[0]) - 1), int(with[0]) - 1))
 	return team
 
 

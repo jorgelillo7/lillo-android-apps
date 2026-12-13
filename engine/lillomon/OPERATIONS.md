@@ -68,7 +68,10 @@ map goes into the tool's `TRAINERS`, in the order the map gives them.
   nine and about half: the aim normal had while she stood at level 12, where a player who only
   pressed the hardest hit met a wall at the first stamp. `audit` gives the same by starter; the
   three stay within twenty points of each other on normal. A third bot, `rester`, rests before
-  every hit: it must stay under the thinker, or resting has become the whole answer. The route
+  every hit: it must stay under the thinker, or resting has become the whole answer.
+  `hilaria+chivasco` is the leader met with La Cañada's fire creature in the team: it is worth
+  nothing to the naive bot, which never brings it out, and lifts the thinker to about nine in ten
+  on normal; on tough it changes little. The route
   played by the tool ends at the first stamp; the trainers past it (`BEYOND`, the Vega del Jarama)
   are met only in `duel`, where on normal every bot wins at least eight in ten.
 - A technique's second strength opens at level 8 and its third at 26

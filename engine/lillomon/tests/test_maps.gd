@@ -165,6 +165,28 @@ func test_a_ledge_is_jumped_down_and_never_climbed() -> void:
 	assert_false(world.moving, "and no way back up")
 
 
+func test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so() -> void:
+	var hers: Array = LillomonMaps.npc("realsitio", "hilaria").team
+	var answer := ""
+	for species: String in LillomonMaps.MAPS.canada.wild:
+		var beaten := 0
+		for member: Array in hers:
+			if LillomonElements.against(LillomonDex.SPECIES[species].element, LillomonDex.elements(member[0])) > 1.0:
+				beaten += 1
+		if beaten >= 2:
+			answer = species
+	assert_ne(answer, "", "one of La Cañada's common creatures beats two of her three")
+	assert_gte(LillomonDex.SPECIES[answer].catch, 0.4, "and joins without a long fight")
+	assert_gte(LillomonMaps.MAPS.canada.levels[1], LillomonMaps.LEADER_BASE - 2, "at a level near hers")
+	var seen := 0
+	for pick in 100:
+		var met := LillomonMaps.encounter("canada", Vector2i(3, 9), 0.0, pick / 100.0)
+		seen += 1 if met.get("species", "") == answer else 0
+	assert_gte(seen, 30, "about one wild creature in three there is it")
+	for language: String in ["es", "en"]:
+		assert_true(str(LillomonTexts.WORDS[language].sign_canada).contains(LillomonDex.SPECIES[answer].name), "the sign names it")
+
+
 func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
