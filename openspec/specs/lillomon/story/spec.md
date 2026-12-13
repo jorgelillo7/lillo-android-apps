@@ -182,12 +182,14 @@ at the route's far end, where the road leaves the demo.
 ### Requirement: A place says its name
 On entering a place its name SHALL be written for a moment across the top of the screen, in the
 middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, not over its furniture.
+name SHALL be written in the band beside the room, or under the room when that band is too thin,
+not over its furniture.
 
 #### Scenario: the name of a room with the phone on its side
 - **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
 - **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
-- **WHEN** the place is not a room, or the band is too thin **THEN** the name stays in the middle
+- **WHEN** the band is too thin for it **THEN** its name is under the room
+- **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
 - *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`
 
 ### Requirement: The world is drawn on whole pixels

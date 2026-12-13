@@ -487,13 +487,18 @@ func _seat_place() -> void:
 
 ## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
 ## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
-## the name goes in the band beside the room, which is as wide as what comes back.
+## the name goes in the band beside the room, which is as wide as what comes back; under the room
+## when that band is too thin.
 static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
 	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
-	var band := room.position.x - PLACE_MARGIN * 2.0
-	if not room.has_area() or not room.intersects(top) or band < PLACE_BAND:
+	if not room.has_area() or not room.intersects(top):
 		return top
-	return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
+	var band := room.position.x - PLACE_MARGIN * 2.0
+	if band >= PLACE_BAND:
+		return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
+	if room.end.y + name.y <= view.y:
+		return Rect2(top.position.x, room.end.y, name.x, name.y)
+	return top
 
 
 ## A person speaks `key`'s lines; the player cannot move until they end.

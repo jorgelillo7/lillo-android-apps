@@ -670,6 +670,10 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	assert_eq(sideways.position.y, upright.position.y, "as far down the screen as anywhere")
 	var squeezed: Rect2 = game.place_seat(Vector2(960, 720), Rect2(96, 104, 768, 512), name)
 	assert_eq(squeezed.get_center().x, 480.0, "a band too thin for it leaves it in the middle")
+	assert_gte(squeezed.position.y, 616.0, "under the room")
+	assert_lte(squeezed.end.y, 720.0)
+	var filled: Rect2 = game.place_seat(Vector2(960, 540), Rect2(96, 14, 768, 512), name)
+	assert_eq(filled.position.y, upright.position.y, "and a room that leaves no room anywhere has it at the top")
 	var outdoors: Rect2 = game.place_seat(Vector2(1560, 720), Rect2(), name)
 	assert_eq(outdoors.get_center().x, 780.0, "and so it stays over a map that is not a room")
 	game.save.party = _strong()
@@ -679,8 +683,8 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	game._enter_world()
 	assert_eq(game.place.text, game.texts.t("map_luisin"))
 	var room := Rect2(game.world.position, Vector2(LillomonMaps.size("luisin")) * LillomonWorld.TILE * game.world.zoom)
-	assert_false(room.intersects(Rect2(game.place.position, game.place.size)) and room.position.x >= game.PLACE_BAND + game.PLACE_MARGIN * 2.0,
-		"on the tests' own screen too")
+	var seat: Rect2 = game.place_seat(get_viewport().get_visible_rect().size, room, game.place.get_minimum_size())
+	assert_eq(game.place.position, seat.position, "and it is written where that says")
 
 
 func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
