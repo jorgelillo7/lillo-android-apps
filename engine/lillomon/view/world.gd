@@ -17,6 +17,10 @@ const STEP_SECONDS := 0.16
 const RUN_PACE := 0.55
 ## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
 const TILE_ON_SCREEN := 64.0
+## How far above the foot of their tile somebody's feet are, and how far a mark over a head comes
+## down onto it, in pixels of the 16-pixel grain.
+const FEET_UP := 2
+const MARK_OVER_HEAD := 2
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
 const BEAT_PACE := 2.0
@@ -70,6 +74,9 @@ var people := {}
 var beats := {}
 var _walk := 0.0
 var _stepping_to := Vector2i.ZERO
+static var _figures := {}
+## Screen pixels to one unit of the 720 base: the map is laid on whole screen pixels.
+var _stretch := 1.0
 ## Screen units of the 720 base to one art pixel; see zoom_for.
 var zoom := TILE_ON_SCREEN / TILE
 
@@ -77,7 +84,7 @@ var zoom := TILE_ON_SCREEN / TILE
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fit_zoom()
-	get_window().size_changed.connect(_fit_zoom)
+	get_viewport().size_changed.connect(_fit_zoom)
 
 
 ## Shows `map_id` with the player standing on `at`.
@@ -295,8 +302,9 @@ func mark(id: String, on: bool) -> void:
 		return
 	var bubble := Sprite2D.new()
 	bubble.texture = _fight_mark()
-	var frame := frame_of(people[id].sprite.texture)
-	bubble.position = Vector2(TILE / 2.0, -frame.y + 1.0 * GRAIN)
+	var whom: Sprite2D = people[id].sprite
+	var head := whom.offset.y + figure_of(whom.texture).position.y
+	bubble.position = Vector2(TILE / 2.0, head + MARK_OVER_HEAD * GRAIN - bubble.texture.get_height() / 2.0)
 	people[id].sprite.add_child(bubble)
 	people[id]["mark"] = bubble
 	var bob := bubble.create_tween().set_loops()
@@ -398,9 +406,17 @@ func _sprite(actor: String) -> Sprite2D:
 	sprite.texture = load("res://assets/actors/%s.png" % actor)
 	sprite.centered = false
 	var frame := frame_of(sprite.texture)
-	sprite.offset = Vector2((TILE - frame.x) / 2.0, -frame.y + 2 * GRAIN)
+	sprite.offset = Vector2((TILE - frame.x) / 2.0, -figure_of(sprite.texture).end.y - FEET_UP * GRAIN)
 	sprite.region_enabled = true
 	return sprite
+
+
+## The pixels of a walking sheet's first frame that are drawn: where the head starts and the feet end.
+static func figure_of(sheet: Texture2D) -> Rect2i:
+	if not _figures.has(sheet):
+		var frame := Vector2i(frame_of(sheet))
+		_figures[sheet] = sheet.get_image().get_region(Rect2i(Vector2i.ZERO, frame)).get_used_rect()
+	return _figures[sheet]
 
 
 ## The size of one frame of a walking sheet: FRAMES across, a row for each way faced.
@@ -408,18 +424,25 @@ static func frame_of(sheet: Texture2D) -> Vector2:
 	return Vector2(sheet.get_width() / FRAMES, sheet.get_height() / ROWS.size())
 
 
-## The world's zoom on a window of `window` pixels, for tiles `tile` art pixels a side: the one
-## nearest TILE_ON_SCREEN at which an art pixel is a whole number of screen pixels. `base` is the
-## side of the square the project's stretch fits in the window.
-static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
-	var stretch := minf(window.x, window.y) / base
+## The world's zoom where `stretch` screen pixels show one unit of the 720 base, for tiles `tile`
+## art pixels a side: the one nearest TILE_ON_SCREEN at which an art pixel is a whole number of
+## screen pixels.
+static func zoom_at(stretch: float, tile := TILE) -> float:
 	if stretch <= 0.0:
 		return TILE_ON_SCREEN / tile
 	return maxi(1, roundi(TILE_ON_SCREEN / tile * stretch)) / stretch
 
 
+## zoom_at for a window of `window` pixels, which the project's stretch fits a square `base` a side in.
+static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
+	return zoom_at(minf(window.x, window.y) / base, tile)
+
+
 func _fit_zoom() -> void:
-	zoom = zoom_for(Vector2(get_window().size))
+	var view := get_viewport()
+	var shown := view.get_visible_rect().size
+	_stretch = float(view.get("size").x) / shown.x if shown.x > 0.0 else 1.0
+	zoom = zoom_at(_stretch)
 	scale = Vector2(zoom, zoom)
 	if player != null and map != "":
 		_follow()
@@ -581,4 +604,4 @@ func _follow() -> void:
 	for axis in 2:
 		if size[axis] + edge * 2.0 > view[axis]:
 			want[axis] = clampf(want[axis], view[axis] - size[axis] - edge, edge)
-	position = want.round()
+	position = (want * _stretch).round() / _stretch

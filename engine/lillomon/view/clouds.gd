@@ -2,8 +2,8 @@
 class_name LillomonClouds
 extends Node2D
 
-const SPEED := 5.0
-const SIZE := Vector2(190, 110)
+const SPEED := 5.0 * LillomonTiles.GRAIN
+const SIZE := Vector2(190, 110) * LillomonTiles.GRAIN
 
 ## The area the shadows cross, in the map's pixels.
 var area := Rect2()

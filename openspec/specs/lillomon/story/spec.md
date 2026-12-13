@@ -145,6 +145,23 @@ at the route's far end, where the road leaves the demo.
   `test_a_ledge_is_jumped_down_and_never_climbed`,
   `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
 
+### Requirement: The world is drawn on whole pixels
+The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
+pixel of the art is a whole number of screen pixels, upright and sideways, and the map is laid on
+whole screen pixels. A walking sheet gives its own frame size: four frames across and a row for
+each way faced, so people of any height stand by their drawn feet and a mark rests on their head.
+
+#### Scenario: a whole number of screen pixels to an art pixel
+- **WHEN** the game is shown on a phone 720, 1080, 1220, 1260 or 1440 across, a tablet or a handheld sideways **THEN** an art pixel covers a whole number of screen pixels and a tile stays near its size
+- **WHEN** there is no window yet **THEN** the zoom is the one of the 720 base
+- *Verifies:* `test_an_art_pixel_is_a_whole_number_of_screen_pixels_on_every_screen`
+
+#### Scenario: people of any frame size
+- **WHEN** a walking sheet is 64x128 or 128x192 **THEN** its frame is a quarter of each side
+- **WHEN** somebody is put on the map **THEN** their drawn feet are just above the foot of their tile, and a mark over them rests on their drawn head
+- *Verifies:* `test_a_walking_sheet_gives_its_own_frame_size`,
+  `test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame`
+
 ### Requirement: Things to find
 
 Maps SHALL hold things lying on open ground, in sight and off the ways in and out. The action

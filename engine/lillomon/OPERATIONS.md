@@ -10,6 +10,10 @@ scripts/engine-shot.sh [--landscape] engine/lillomon /tmp/a.png 3 -- --lang=es -
 scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk   # signed with Godot's debug key
 ```
 
+A shot 540 across shows the world's tiles a third larger than a phone does (the zoom keeps an art
+pixel on whole screen pixels: 2 at 540 and 720, 3 at 1080, 4 at 1440). To judge the world, shoot it
+with `--store` (1080 x 2424).
+
 Screens also include `difficulty`; on `--screen=leader`, `--strike=<element>,<flight>,<mark>[,foe]`
 freezes an attack (both 0 to 1) `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
 value other than `--fresh` is written `--name=1`.
