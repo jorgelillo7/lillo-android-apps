@@ -370,7 +370,7 @@ func face(look: String) -> void:
 
 func _sprite(actor: String) -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = load(LillomonMaps.sheet(actor))
+	sprite.texture = load("res://assets/actors/%s.png" % actor)
 	sprite.centered = false
 	sprite.offset = Vector2(0, -FRAME.y + 2)
 	sprite.region_enabled = true
@@ -390,22 +390,35 @@ func _draw() -> void:
 	if map == "":
 		return
 	var size := LillomonMaps.size(map)
-	var tree := _picture("res://assets/objects/tree.png")
 	for y in range(-BORDER, size.y + BORDER):
 		for x in range(-BORDER, size.x + BORDER):
 			_draw_ground(Vector2i(x, y))
 		for x in range(-BORDER, size.x + BORDER):
 			var at := Vector2i(x, y)
 			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
+			LillomonTown.paint(self, map, at)
 			if inside:
 				_draw_flat(at)
 				if LillomonMaps.tile(map, at) == "." and LillomonTiles.variant(at, WILD_FLOWER_ONE_IN) == 0:
 					draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(Vector2(at * TILE), Vector2(TILE, TILE)),
 						Rect2(LillomonTiles.variant(at + Vector2i.ONE, 2) * TILE, 0, TILE, TILE))
+			elif LillomonTown.is_town(map):
+				LillomonTown.stand(self, map, at)
 			elif LillomonTiles.ground(map, at) == "grass":
-				var nudge := Vector2(LillomonTiles.variant(at, 5) - 2, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2)
-				draw_texture(tree, Vector2(x * TILE - 8 + (y % 2) * 6 - 3, y * TILE - 16) + nudge,
-					WOOD_SHADES[LillomonTiles.variant(at + Vector2i(1, 2), WOOD_SHADES.size())])
+				draw_wood(at)
+	for b in LillomonTiles.buildings(map):
+		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
+
+
+## One tree of the woods past the edge, on tile `at`: each leans a little and takes a shade.
+func draw_wood(at: Vector2i) -> void:
+	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2)
+	draw_texture(_picture("res://assets/objects/tree.png"), Vector2(at.x * TILE - 8 + (at.y % 2) * 6 - 3, at.y * TILE - 16) + nudge,
+		WOOD_SHADES[LillomonTiles.variant(at + Vector2i(1, 2), WOOD_SHADES.size())])
+
+
+func picture(path: String) -> Texture2D:
+	return _picture(path)
 
 
 func _draw_ground(at: Vector2i) -> void:

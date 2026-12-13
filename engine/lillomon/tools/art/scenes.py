@@ -1,10 +1,11 @@
 """Battle backdrops and the title picture drawn by Gemini, into assets/battle/ and assets/title/.
 
   .venv/bin/python engine/lillomon/tools/art/scenes.py [name...]   (no names: all; from the repo root)
-Billed per image; `--recut` cuts the backdrops again from the pictures kept in the temp folder,
-and the title from tools/art/source/title.png, with no new image. Backdrops are cut to a GRID x GRID
-pixel grid and 48 colours: at four screen measures a pixel, the creatures' own grain, that fills a
-phone held either way. The title keeps its size. Nothing in them is drawn from a real brand, sign or person.
+Billed per image; `--recut` cuts the backdrops again from tools/art/source/scenes/, and the title
+from tools/art/source/title.png, with no new image. Backdrops are cut to a GRID pixel grid (wide,
+tall) and 56 colours: at four screen measures a pixel, the creatures' own grain, that fills a phone
+held either way, with a sky of clouds behind the boxes of an upright one. HORIZON in
+view/backdrop.gd is where their open ground begins. The title keeps its size. Nothing in them is drawn from a real brand, sign or person.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -12,14 +13,18 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
-GRID = 420
+GRID = (420, 560)
+## The backdrops as drawn, kept out of the game.
+SCENES_SOURCE = Path(__file__).resolve().parent / "source" / "scenes"
 ## The title picture as drawn, kept out of the game.
 SOURCE = Path(__file__).resolve().parent / "source" / "title.png"
 BACKDROP = ("Pixel art background for a turn-based creature battle in a 16-bit handheld role-playing game. Seen from "
   "eye level, bright daylight, cheerful saturated colours, crisp square pixels, no anti-aliasing, dark navy "
-  "outlines, two or three shading steps per colour. The lower half of the picture is open, flat, empty ground "
-  "where two creatures will stand, with nothing on it. The upper half is the scenery and a clear blue sky with a "
-  "few pixel clouds. No characters, no creatures, no animals, no text, no letters, no logos, no interface, no "
+  "outlines, two or three shading steps per colour. A tall upright picture in three bands. The bottom two fifths "
+  "are open, flat, empty ground where two creatures will stand: plain, evenly coloured, with no tufts, stones, "
+  "flowers, puddles or objects on it. The middle fifth is the scenery, standing on a level horizon. The top two "
+  "fifths are sky only, and never flat: big layered cumulus clouds in three tones piled above the horizon, smaller "
+  "ones higher up, the blue deepening toward the top. No characters, no creatures, no animals, no text, no letters, no logos, no interface, no "
   "frame. ")
 SCENES = {
   "campo": "The ground is short meadow grass. Scenery: golden cereal fields of central Spain, a row of tall poplars, a small whitewashed farmhouse with a terracotta roof far away, low hills on the horizon.",
@@ -42,6 +47,18 @@ TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-co
   "right quarters hold only grass, flowers and scenery. The upper third is open sky with clouds and nothing else, left empty for a logo; "
   "the bottom sixth is plain grass. No text, no letters, no logos, no frame, no interface. Original characters: they must not resemble any "
   "character from an existing game, film or series.")
+## The cover for a phone held sideways: the upright one's own scene, redrawn wide with room for the name.
+TITLE_WIDE = ("Redraw the reference image, a pixel art title picture for a 16-bit monster-collecting role-playing game, as a wide "
+  "panoramic picture, keeping exactly its characters, creatures, style, pixel size, outlines and palette: true pixel art with crisp "
+  "square pixels, no anti-aliasing, no blur, dark navy outlines, flat shading steps. The same girl with the long dark ponytail and "
+  "yellow zip jacket and the same boy with messy brown hair and teal hoodie sit side by side on the grassy hill with the same four "
+  "small creatures (the green parakeet on her head, the orange-red crayfish on her lap, the sand-coloured lizard with slates on its "
+  "back across his knees, the brown sparrow with a lightning-bolt tail on his shoulder), all whole and clearly visible, in the left "
+  "third of the picture, large. The right two thirds open onto the wide river valley at golden hour: the Spanish town of red-brick "
+  "flats and a church tower small and low in the distance, poplars along the river, and above it a big calm pink and orange sky "
+  "with soft pixel clouds, left empty for a logo. No other characters or creatures. No text, no letters, no logos, no frame, no "
+  "interface. Original characters: they must not resemble any character from an existing game, film or series.")
+SOURCE_WIDE = SOURCE.parent / "title_wide.png"
 ## The creatures on the cover, shown to the model on one sheet.
 COVER = ["parlotin", "cangrillo", "lagarroca", "chispin"]
 
@@ -50,11 +67,19 @@ def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
     if recut:
-        names = names or [*SCENES, "title"]
+        names = names or [*SCENES, "title", "title_wide"]
     RAW.mkdir(exist_ok=True)
-    for name in names or [*SCENES, "title"]:
+    for name in names or [*SCENES, "title", "title_wide"]:
         raw = RAW / f"scene_{name}.png"
-        if name == "title":
+        if name == "title_wide":
+            if not (recut and SOURCE_WIDE.exists()):
+                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), TITLE_WIDE, "--aspect", "21:9", "--ref", str(SOURCE)], check=True)
+                im = Image.open(raw).convert("RGB")
+                im.resize((1280, round(1280 * im.height / im.width)), Image.LANCZOS).save(SOURCE_WIDE)
+            # 256 colours: a third of the weight, and pixel art has no more to lose.
+            wide = Image.open(SOURCE_WIDE).convert("RGB").quantize(256, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=1)
+            wide.save(ASSETS / "title" / "title_wide.png", optimize=True)
+        elif name == "title":
             cmd = [sys.executable, "scripts/gemini_image.py", str(raw), TITLE, "--aspect", "9:16"]
             for ref in ("chica", "chico"):
                 cmd += ["--ref", str(SOURCE.parent / "portraits" / f"{ref}.png")]
@@ -71,10 +96,13 @@ def main(names):
             (ASSETS / "title").mkdir(exist_ok=True)
             Image.open(SOURCE).convert("RGB").save(ASSETS / "title" / "title.png")
         else:
-            if not (recut and raw.exists()):
-                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "1:1"], check=True)
-            im = Image.open(raw).convert("RGB").resize((GRID, GRID), Image.LANCZOS)
-            im.quantize(48, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
+            source = SCENES_SOURCE / f"{name}.png"
+            if not (recut and source.exists()):
+                subprocess.run([sys.executable, "scripts/gemini_image.py", str(raw), BACKDROP + SCENES[name], "--aspect", "3:4"], check=True)
+                SCENES_SOURCE.mkdir(parents=True, exist_ok=True)
+                Image.open(raw).convert("RGB").resize((GRID[0] * 2, GRID[1] * 2), Image.LANCZOS).save(source, optimize=True)
+            im = Image.open(source).convert("RGB").resize(GRID, Image.BOX)
+            im.quantize(56, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB").save(ASSETS / "battle" / f"{name}.png")
         print("made", name)
 
 

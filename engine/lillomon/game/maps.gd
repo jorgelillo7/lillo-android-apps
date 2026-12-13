@@ -19,10 +19,6 @@ const CALM_STEPS := 3
 ## The hours, from the first to before the second, when creatures of the night come out.
 const NIGHT := [20, 6]
 
-## A walking sheet -> the one that stands in for it where it is not drawn yet.
-const ACTOR_STAND_INS := {"joven": "vecino", "chaval": "vecino", "obrero": "vecino", "nino": "nina", "chavala": "nina",
-	"corredora": "nina", "senora": "madre", "jubilada": "madre", "tendera": "madre"}
-
 ## id -> {rows, exits [{at, to, land}], signs [{at, text}],
 ##        npcs [{id, at, actor, facing; optional: name and says (text keys, the id when absent),
 ##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
@@ -53,7 +49,7 @@ const MAPS := {
 		"exits": [{"at": [10, 13], "to": "humedal", "land": [10, 1]}, {"at": [11, 13], "to": "humedal", "land": [11, 1]}],
 		"npcs": [
 			{"id": "charo", "at": [14, 4], "actor": "charo", "facing": "down"},
-			{"id": "pastor", "at": [5, 10], "actor": "vecino", "facing": "right"},
+			{"id": "pastor", "at": [5, 10], "actor": "pastor", "facing": "right"},
 		],
 		"signs": [], "pictures": {},
 		"wild": ["liebarro", "cardillo", "latacol"], "night": [], "rare": "chivasco", "levels": [3, 5],
@@ -82,9 +78,9 @@ const MAPS := {
 		"exits": [{"at": [10, 0], "to": "granja", "land": [10, 12]}, {"at": [11, 0], "to": "granja", "land": [11, 12]}, {"at": [1, 0], "to": "puerto", "land": [11, 14]}, {"at": [2, 0], "to": "puerto", "land": [12, 14]}],
 		"npcs": [
 			{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"},
-			{"id": "pajarera", "at": [8, 7], "actor": "nina", "facing": "left"},
-			{"id": "corredor", "at": [8, 13], "actor": "vecino", "facing": "up"},
-			{"id": "pescador", "at": [13, 10], "actor": "abuelo", "facing": "left", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
+			{"id": "pajarera", "at": [8, 7], "actor": "pajarera", "facing": "left"},
+			{"id": "corredor", "at": [8, 13], "actor": "corredor", "facing": "up"},
+			{"id": "pescador", "at": [13, 10], "actor": "pescador", "facing": "left", "team": [["ciguin", 4], ["latacol", 4]], "gives": "pipas"},
 			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
 		],
 		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
@@ -111,11 +107,11 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
 		"npcs": [
-			{"id": "vecina_puerto", "at": [8, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
-			{"id": "jubilado_puerto", "at": [3, 12], "actor": "abuelo", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
-			{"id": "repartidor", "at": [13, 4], "actor": "joven", "facing": "up", "walks": [20, 4]},
+			{"id": "vecina_puerto", "at": [8, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
+			{"id": "jubilado_puerto", "at": [3, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
+			{"id": "repartidor", "at": [13, 4], "actor": "obrero", "facing": "up", "walks": [20, 4]},
 			{"id": "nina_fuente", "at": [8, 11], "actor": "chavala", "facing": "left", "name": "nina"},
-			{"id": "corredor_puerto", "at": [17, 10], "actor": "vecino", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
+			{"id": "corredor_puerto", "at": [17, 10], "actor": "corredor", "facing": "down", "name": "corredor", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
 		],
 		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"14,11": "court_6"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
@@ -150,10 +146,10 @@ const MAPS := {
 		"npcs": [
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
-			{"id": "funcionario", "at": [5, 4], "actor": "vecino", "facing": "down"},
+			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
 			{"id": "revisor", "at": [9, 18], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
-			{"id": "viajera", "at": [15, 17], "actor": "nina", "facing": "down"},
-			{"id": "peregrino", "at": [6, 12], "actor": "abuelo", "facing": "right"},
+			{"id": "viajera", "at": [15, 17], "actor": "joven", "facing": "down"},
+			{"id": "peregrino", "at": [6, 12], "actor": "peregrino", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
 		],
 		"signs": [{"at": [18, 14], "text": "sign_incidents"}, {"at": [9, 16], "text": "sign_central"}], "pictures": {"2,1": "ayuntamiento_6", "10,1": "block_4", "15,1": "shop_4", "20,1": "vet_4", "6,13": "central_7"},
@@ -186,11 +182,11 @@ const MAPS := {
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 11], "actor": "vecino", "facing": "down"},
-			{"id": "jubilado", "at": [6, 9], "actor": "abuelo", "facing": "right"},
-			{"id": "vecina", "at": [20, 11], "actor": "madre", "facing": "left"},
-			{"id": "suplente", "at": [14, 4], "actor": "vecino", "facing": "up"},
+			{"id": "jubilado", "at": [6, 9], "actor": "jubilado", "facing": "right"},
+			{"id": "vecina", "at": [20, 11], "actor": "senora", "facing": "left"},
+			{"id": "suplente", "at": [14, 4], "actor": "suplente", "facing": "up"},
 			{"id": "guardia_cerro", "at": [14, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
-			{"id": "patinadora", "at": [9, 16], "actor": "nina", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
+			{"id": "patinadora", "at": [9, 16], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
 		],
 		"signs": [{"at": [17, 15], "text": "sign_rambla"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
@@ -214,11 +210,11 @@ const MAPS := {
 		],
 		"exits": [{"at": [10, 13], "to": "valleaguado", "land": [20, 1]}, {"at": [11, 13], "to": "valleaguado", "land": [21, 1]}, {"at": [21, 10], "to": "canada", "land": [1, 6]}, {"at": [21, 11], "to": "canada", "land": [1, 7]}],
 		"npcs": [
-			{"id": "vecina_estacion", "at": [5, 9], "actor": "madre", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
-			{"id": "taquillera", "at": [8, 8], "actor": "senora", "facing": "down"},
+			{"id": "vecina_estacion", "at": [5, 9], "actor": "vecina", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
+			{"id": "taquillera", "at": [8, 8], "actor": "tendera", "facing": "down"},
 			{"id": "mochilero", "at": [16, 9], "actor": "chaval", "facing": "down", "walks": [18, 9]},
 			{"id": "jubilado_estacion", "at": [3, 11], "actor": "abuelo", "facing": "right", "name": "jubilado"},
-			{"id": "viajero", "at": [14, 9], "actor": "vecino", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
+			{"id": "viajero", "at": [14, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
 			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
 		],
 		"signs": [{"at": [15, 7], "text": "sign_estacion"}], "pictures": {},
@@ -243,9 +239,9 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 6], "to": "estacion", "land": [20, 10]}, {"at": [0, 7], "to": "estacion", "land": [20, 11]}, {"at": [29, 6], "to": "realsitio", "land": [1, 10]}, {"at": [29, 7], "to": "realsitio", "land": [1, 11]}],
 		"npcs": [
-			{"id": "entrenador_1", "at": [10, 5], "actor": "vecino", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
-			{"id": "celadora", "at": [15, 4], "actor": "madre", "facing": "down", "name": "vecina", "says": "celadora"},
-			{"id": "entrenadora_2", "at": [20, 8], "actor": "nina", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
+			{"id": "entrenador_1", "at": [10, 5], "actor": "ciclista", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
+			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "vecina", "says": "celadora"},
+			{"id": "entrenadora_2", "at": [20, 8], "actor": "exploradora", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
 		"signs": [{"at": [8, 8], "text": "sign_canada"}, {"at": [18, 4], "text": "sign_hospital"}], "pictures": {"11,1": "hospital_7"},
 		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
@@ -275,13 +271,13 @@ const MAPS := {
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}],
 		"npcs": [
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
-			{"id": "aprendiz_1", "at": [4, 6], "actor": "vecino", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
-			{"id": "aprendiza_2", "at": [10, 6], "actor": "nina", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
-			{"id": "vet_realsitio", "at": [20, 15], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
-			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
-			{"id": "abuela_tortilla", "at": [15, 5], "actor": "madre", "facing": "down"},
+			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
+			{"id": "aprendiza_2", "at": [10, 6], "actor": "aprendiza", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
+			{"id": "vet_realsitio", "at": [20, 15], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
+			{"id": "abuela_tortilla", "at": [15, 5], "actor": "abuela", "facing": "down"},
 			{"id": "guardia_mejorada", "at": [11, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
-			{"id": "corredor_chopos", "at": [25, 10], "actor": "vecino", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
+			{"id": "corredor_chopos", "at": [25, 10], "actor": "corredor", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
 			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
 			{"id": "pescadora", "at": [30, 13], "actor": "jubilada", "facing": "right"},
 			{"id": "nino_rio", "at": [30, 16], "actor": "nino", "facing": "right", "name": "nino"},
@@ -316,12 +312,6 @@ static func walkable(map: String, at: Vector2i) -> bool:
 
 
 ## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile.
-## The walking sheet of `actor`: its own, or its stand-in's.
-static func sheet(actor: String) -> String:
-	var own := "res://assets/actors/%s.png" % actor
-	return own if ResourceLoader.exists(own) else "res://assets/actors/%s.png" % ACTOR_STAND_INS.get(actor, actor)
-
-
 static func npc_at(map: String, at: Vector2i) -> Dictionary:
 	for n in MAPS[map].npcs:
 		if not n.has("walks") and Vector2i(n.at[0], n.at[1]) == at:
@@ -329,7 +319,6 @@ static func npc_at(map: String, at: Vector2i) -> Dictionary:
 	return {}
 
 
-## The person `id` of `map`, {} for nobody.
 ## A leader's strongest creature stands at LEADER_BASE with no stamps held and LEADER_STEP higher for each.
 const LEADER_BASE := 11
 const LEADER_STEP := 4
@@ -349,6 +338,7 @@ static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	return out
 
 
+## The person `id` of `map`, {} for nobody.
 static func npc(map: String, id: String) -> Dictionary:
 	for n in MAPS[map].npcs:
 		if n.id == id:

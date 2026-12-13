@@ -53,9 +53,8 @@ func test_every_person_has_a_walking_sheet() -> void:
 		assert_eq(sheet.get_size(), Vector2(64, 128), id)
 	for map: String in LillomonMaps.MAPS:
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
-			assert_true(ResourceLoader.exists(LillomonMaps.sheet(n.actor)), "%s walks as %s or as its stand-in" % [n.id, n.actor])
-	for actor: String in LillomonMaps.ACTOR_STAND_INS:
-		assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % LillomonMaps.ACTOR_STAND_INS[actor]), actor)
+			var sheet: Texture2D = load("res://assets/actors/%s.png" % n.actor)
+			assert_eq(sheet.get_size(), Vector2(64, 128), n.id)
 
 
 func test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round() -> void:
@@ -132,3 +131,11 @@ func test_nobody_stands_hidden_behind_a_building_or_under_the_trees() -> void:
 				var rises: int = load(b.picture).get_height() - b.size.y * LillomonTiles.SIZE
 				var hidden := Rect2i(b.at.x, b.at.y - ceili(float(rises - LillomonTiles.HALF) / LillomonTiles.SIZE), b.size.x, b.size.y)
 				assert_false(at.y < b.at.y and hidden.has_point(at), "%s: %s is behind %s" % [map, n.id, b.picture])
+
+
+func test_past_a_town_s_edge_come_a_street_and_blocks_and_past_the_country_s_the_woods() -> void:
+	var size := LillomonMaps.size("casco")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-LillomonTown.RING[0], -3)), "road", "the ring road")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(size.x + LillomonTown.BLOCKS_FROM, size.y + 9)), "pavement", "the blocks stand on pavement")
+	assert_eq(LillomonTiles.ground("casco", Vector2i(-12, 6)), "road", "the street to the Puerto carries on through them")
+	assert_eq(LillomonTiles.ground("granja", Vector2i(-5, -5)), "grass")

@@ -26,7 +26,26 @@ PEOPLE = {
   "chico": "A cheerful 12-year-old boy from a Spanish town, messy short brown hair, brown eyes, a teal hoodie with white drawstrings, a small red backpack strap, eager confident grin.",
   "rival": "A 13-year-old boy from a Spanish commuter town, the neighbourhood show-off: short dark curly hair shaved short at the sides, thick eyebrows, warm brown eyes, light brown skin, a zipped-up sports tracksuit jacket in deep purple with black sleeves and a plain white stripe on the shoulder, white earbuds hanging round his neck, chin up, arms crossed, cocky lopsided grin, competitive but likeable.",
   "charo": "A warm sturdy woman farmer in her sixties, grey hair in a short braid under a straw hat, sun-tanned face with laugh lines, green work overalls over a checked shirt, kind amused smile.",
+  "hilaria": "A tall dignified woman in her fifties, master weaver and leader of a town's cloth guild: magenta-plum hair gathered in a high bun held by a wooden weaving shuttle, sharp calm eyes, a long deep purple robe with a golden sash and a golden silk scarf round her neck, a faint proud smile, the look of someone who has never lost a stitch.",
+  "madre": "A kind woman of forty from a Spanish town, long chestnut hair worn loose over her shoulders, warm brown eyes, a soft pink cardigan over a white top, gentle reassuring smile, a mother seeing her child off.",
+  "vet": "A friendly woman veterinarian of thirty, copper-red hair in a ponytail, round glasses, a white lab coat over a turquoise top, a small turquoise paw-print pin on the lapel, bright caring smile.",
+  "vet_realsitio": "A calm tall woman veterinarian of thirty-five, dark brown skin, black hair in a neat high bun, a white lab coat over a turquoise top, a small turquoise paw-print pin on the lapel, serene confident smile.",
+  "tendero": "A stout cheerful shopkeeper of fifty-five from a Spanish corner shop, bald on top with dark hair at the sides, a thick dark moustache, rosy cheeks, a light blue shirt under a cream apron, a pencil behind his ear, big welcoming grin.",
+  "tendero_realsitio": "A tall thin shopkeeper of thirty from a Spanish greengrocer's, light brown skin, short black hair, rectangular glasses, a leaf-green shirt under a cream apron, polite attentive half smile.",
+  "abuelo": "A slight grandfather of seventy-five from a Castilian town, bald under a dark flat beret, white hair at the temples, a bushy white moustache, deep laugh lines, an olive knitted waistcoat over a cream shirt, twinkling knowing eyes.",
+  "guardia": "A tall municipal guard of forty, short dark brown hair under a dark green peaked cap with a small white badge, a moss-green uniform shirt with a yellow badge on the chest, firm but good-natured expression, one eyebrow slightly raised, the bust cut straight across at the chest like the reference, not in a rounded shape.",
+  "pescador": "A big weathered angler of sixty-five, sun-tanned, grey stubble beard, a khaki bucket hat with a fishing fly hooked in it, an olive fishing waistcoat with pockets over a sand shirt, squinting contented smile.",
+  "patinadora": "A lively 14-year-old skater girl, copper-red hair in a ponytail sticking out from under a sky-blue skate helmet, freckles, a bright yellow t-shirt, a sticking plaster on her cheek, fearless wide grin.",
+  "viajero": "A tall commuter of thirty-five, dark brown skin, short black hair, a short trimmed beard, a brick-red jacket over a cream shirt, the strap of a dark green backpack on one shoulder, tired but friendly smile.",
+  "ciclista": "A sporty 15-year-old boy cyclist, short brown hair under a red cycling helmet, a royal blue cycling jersey with one yellow band across the chest, flushed cheeks, competitive eager grin.",
+  "exploradora": "A curious 15-year-old girl explorer, tanned skin, long straight black hair under a sand-coloured bucket hat, a light green field waistcoat over a cream t-shirt, the strap of a leather backpack, bright inquisitive eyes and a small smile.",
+  "corredor": "A tall lean runner of twenty-five, short blond hair under a red sweatband, a white running vest, flushed cheeks, breathing hard with an open friendly grin.",
+  "revisor": "A railway ticket inspector of forty-five, short brown hair under a navy peaked cap with a small white badge, a navy uniform jacket with a red tie and a brass badge, a neat moustache, a stern look with a hint of a smile.",
+  "aprendiz": "A 16-year-old apprentice boy of a cloth guild, short blond hair, a lilac shirt under a pale yellow weaver's apron, a golden scarf round his neck, earnest nervous smile.",
+  "aprendiza": "A 16-year-old apprentice girl of a cloth guild, dark brown skin, a big round cloud of black curly hair, a lilac dress under a pale yellow weaver's apron, a golden scarf round her neck, confident playful smirk.",
 }
+## People in green or teal, whose picture a green screen would eat.
+MAGENTA = {"charo", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo"}
 
 def pixels(im):
     """`im` cut to GRID pixels a side and COLOURS colours, with a hard edge: the creatures' grain."""
@@ -41,10 +60,10 @@ def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
     RAW.mkdir(exist_ok=True)
-    ref = RAW / "portrait_chica.png"
+    ref = SOURCE / "chica.png"
     for name in names or PEOPLE:
         raw = RAW / f"portrait_{name}.png"
-        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name == "charo" else "green", "--aspect", "1:1"]
+        cmd = [sys.executable, "scripts/gemini_image.py", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name in MAGENTA else "green", "--aspect", "1:1"]
         if name != "chica" and ref.exists():
             cmd += ["--ref", str(ref)]
             cmd[3] += " Match the reference image's drawing style, line weight and shading exactly; the reference shows the style only, draw the character described."

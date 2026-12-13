@@ -12,6 +12,8 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "buildings"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+## A thing's picture as drawn, kept out of the game: --cut reads it from here when it is there.
+KEPT = Path(__file__).resolve().parent / "source" / "things"
 STYLE = ("Pixel art sprite of a single building for the overworld map of a 16-bit handheld role-playing game. "
   "Top-down three-quarter view as in classic 2D RPG maps: the camera looks down from the front, so the front "
   "wall faces the viewer squarely and the roof is seen from above behind it; no perspective to the sides, "
@@ -53,6 +55,10 @@ THINGS = {
 }
 
 
+## Things cut to a handful of flat tones and outlined, so a smooth statue reads as pixels like the tiles.
+FLAT = {"mujer": 5}
+
+
 def key(path: Path):
     """Turns the flat magenta round the building into alpha, flood-filled from the corners."""
     im = Image.open(path).convert("RGBA")
@@ -80,6 +86,8 @@ def main(names):
         thing = name in THINGS
         text, tiles = THINGS[name] if thing else BUILDINGS[name]
         raw = RAW / f"building_{name}.png"
+        if thing and (KEPT / f"{name}.png").exists():
+            raw = KEPT / f"{name}.png"
         native = name in NATIVE
         cmd = [sys.executable, "scripts/gemini_image.py", str(raw), (THING if thing else NATIVE_STYLE if native else STYLE) + text, "--aspect", "1:1"]
         if native:
@@ -112,9 +120,16 @@ def main(names):
         wide = tiles if thing else tiles * 16
         small = im.resize((wide, round(wide * im.height / im.width)), Image.LANCZOS)
         alpha = small.getchannel("A").point(lambda a: 255 if a > 120 else 0)
-        rgb = small.convert("RGB").quantize(24, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        rgb = small.convert("RGB").quantize(FLAT.get(name, 24), method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB")
         out = Image.merge("RGBA", (*rgb.split(), alpha))
         px = out.load()
+        if name in FLAT:
+            # Its edge pixels become the outline every other thing on the map has.
+            edge = [(x, y) for y in range(out.height) for x in range(out.width) if px[x, y][3] and any(
+                not (0 <= x + dx < out.width and 0 <= y + dy < out.height) or not px[x + dx, y + dy][3]
+                for dx, dy in ((1, 0), (-1, 0), (0, -1)))]
+            for at in edge:
+                px[at] = (23, 23, 23, 255)
         for y in range(out.height):
             for x in range(out.width):
                 r, g, b, a = px[x, y]
