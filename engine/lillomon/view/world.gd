@@ -265,7 +265,7 @@ func add_find(id: String, at: Vector2i) -> void:
 ## A small picture written as rows of letters, each letter an ink; "." is clear.
 func _inked(key: String, rows: Array, inks: Dictionary) -> Texture2D:
 	if not pictures.has(key):
-		var image := Image.create(str(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
+		var image := Image.create_empty(str(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
 		for y in rows.size():
 			for x in str(rows[y]).length():
 				if inks.has(rows[y][x]):
