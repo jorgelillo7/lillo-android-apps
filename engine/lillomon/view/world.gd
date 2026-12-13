@@ -594,7 +594,8 @@ func interact() -> void:
 		interacted.emit("sign", LillomonMaps.sign_at(map, front))
 
 
-## Keeps the player in the middle of the screen, the map's edge never past the screen's.
+## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
+## that fits across or down the screen stays in its middle that way.
 func _follow() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
@@ -602,6 +603,8 @@ func _follow() -> void:
 	var want := view / 2.0 - centre
 	var edge := BORDER * TILE * zoom
 	for axis in 2:
-		if size[axis] + edge * 2.0 > view[axis]:
+		if size[axis] <= view[axis]:
+			want[axis] = (view[axis] - size[axis]) / 2.0
+		elif size[axis] + edge * 2.0 > view[axis]:
 			want[axis] = clampf(want[axis], view[axis] - size[axis] - edge, edge)
 	position = (want * _stretch).round() / _stretch
