@@ -21,7 +21,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -252,6 +252,13 @@ THINGS = {
         "rug": "a square red rug with a gold diamond pattern and a fringe", "alert": "a white speech bubble with a red exclamation mark",
         "fight": "a white speech bubble with two crossed orange swords",
     },
+    "friki": {
+        "consola": "a flat-screen television on a low dark cabinet, a small white games console and two controllers on the cabinet, the screen glowing blue with a pixel landscape",
+        "vitrina": "a glass trophy cabinet of pale wood: one big gold cup with two handles in the middle of the top shelf, small silver cups and medals on ribbons beside and below it",
+        "pc": "a wooden desk seen from the front with two computer monitors side by side glowing teal, a keyboard, a mouse and a dark computer tower with a purple light",
+        "comics": "two uneven stacks of thin colourful comic books lying on the floor, one stack taller, their covers plain blocks of colour",
+        "silla": "a gaming chair seen from the front: a tall black bucket seat with red side stripes and a headrest, on a five-wheeled base",
+    },
 }
 ## Things whose picture is not among the objects.
 ELSEWHERE = {"court_6": "buildings", "gradas_3": "buildings"}
@@ -278,6 +285,8 @@ def thing_sheet(sheet):
              "olive": unit.olive(), "poplar": unit.poplar(), "hay": unit.hay(), "sign": unit.sign(), "rock": unit.rock(), "reeds": unit.reeds(),
              "bed": unit.bed(), "loom": unit.loom(), "scrap": unit.scrap(), "junk": unit.junk(), "drum": unit.drum(), "pillar": unit.pillar(),
              "court_6": unit.court(), "gradas_3": unit.steps(), "window": unit.window(), "rug": unit.rug(), "alert": unit.alert(), "fight": unit.swords()}
+    room = unit.furniture()
+    drawn.update({"consola": room["tele"], "vitrina": room["estante"], "pc": room["mesa"], "comics": room["cajas"], "silla": unit.chair()})
     im = Image.new("RGB", (CELLS * CELL, CELLS * CELL), MAGENTA)
     boxes, x, y, tall = {}, GAP, GAP, 0
     for name in THINGS[sheet]:
@@ -309,6 +318,78 @@ def cut_things(sheet):
         out.alpha_composite(figure, ((out.width - figure.width) // 2, out.height - figure.height))
         out.save(ROOT / "assets" / ELSEWHERE.get(name, "objects") / f"{name}.png")
     return f"{sheet}: {len(boxes)} things, purity {p:.2f}"
+
+
+def small(creature, tall, wide=None):
+    """One of the game's own creatures at `tall` pixels, and no wider than `wide`: a figure, a plush or a poster's picture."""
+    im = Image.open(ROOT / "assets" / "creatures" / f"{creature}.png").convert("RGBA")
+    im = im.crop(im.getbbox())
+    if wide:
+        tall = min(tall, wide * im.height // im.width)
+    size = (max(1, round(im.width * tall / im.height)), tall)
+    alpha = im.getchannel("A").resize(size, Image.BOX).point(lambda a: 255 if a >= 110 else 0)
+    flat = im.convert("RGB").resize(size, Image.BOX).quantize(12, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGBA")
+    flat.putalpha(alpha)
+    return flat
+
+
+INK = (52, 44, 66, 255)
+FAN_POSTERS = (("chisparron", (250, 214, 110), (226, 120, 70), 30, 46, 0), ("trasnochon", (150, 200, 230), (70, 96, 170), 28, 40, 8))
+FAN_FIGURES = (("chispin", "cangrillo", "lagarroca"), ("parlotin", "ciguin", "cardillo"), ("nocturcio", "lucerna", "barbillo"))
+
+
+def fan_room():
+    """What a collector's room shows of the game's own creatures: posters, a shelf of figures and a plush on the bed."""
+    objects = ROOT / "assets" / "objects"
+    poster = Image.new("RGBA", (64, 60), (0, 0, 0, 0))
+    d = ImageDraw.Draw(poster)
+    x = 2
+    for creature, paper, band, wide, tall, top in FAN_POSTERS:
+        d.rectangle((x, top, x + wide - 1, top + tall - 1), fill=(250, 248, 240, 255), outline=INK)
+        d.rectangle((x + 2, top + 2, x + wide - 3, top + tall - 3), fill=paper)
+        rays = Image.new("RGBA", (wide - 4, tall - 4), paper)
+        for ray in range(0, wide + tall, 6):
+            ImageDraw.Draw(rays).line((ray, 0, 0, ray), fill=tuple(min(c + 22, 255) for c in paper))
+        poster.paste(rays, (x + 2, top + 2))
+        d.rectangle((x + wide - 2, top + 1, x + wide - 2, top + tall - 2), fill=(250, 248, 240, 255))
+        d.rectangle((x + 1, top + tall - 2, x + wide - 2, top + tall - 2), fill=(250, 248, 240, 255))
+        d.rectangle((x + 2, top + tall - 9, x + wide - 3, top + tall - 3), fill=band)
+        for star in range(3):
+            d.rectangle((x + 6 + star * 6, top + tall - 7, x + 8 + star * 6, top + tall - 5), fill=(250, 236, 150, 255))
+        picture = small(creature, tall - 16, wide - 6)
+        poster.alpha_composite(picture, (x + (wide - picture.width) // 2, top + tall - 10 - picture.height))
+        d.point((x + wide // 2, top + 1), fill=(214, 60, 70, 255))
+        x += wide + 2
+    poster.save(objects / "poster.png")
+
+    wood, light, dark = (150, 104, 74, 255), (186, 138, 98, 255), (104, 70, 56, 255)
+    shelf = Image.new("RGBA", (56, 72), (0, 0, 0, 0))
+    d = ImageDraw.Draw(shelf)
+    d.rectangle((0, 0, 55, 69), fill=wood, outline=INK)
+    d.line((1, 1, 54, 1), fill=light)
+    d.line((3, 70, 52, 70), fill=(0, 0, 0, 60))
+    for row, names in enumerate(FAN_FIGURES):
+        top = 4 + row * 22
+        d.rectangle((3, top, 52, top + 18), fill=(84, 60, 62, 255))
+        d.rectangle((3, top, 52, top + 2), fill=(62, 46, 54, 255))
+        d.rectangle((2, top + 19, 53, top + 20), fill=light)
+        d.line((2, top + 21, 53, top + 21), fill=dark)
+        for i, creature in enumerate(names):
+            figure = small(creature, 13 if (row + i) % 2 else 14, 15)
+            cx = 11 + i * 17
+            d.rectangle((cx - 5, top + 17, cx + 5, top + 18), fill=(60, 60, 78, 255))
+            d.line((cx - 5, top + 17, cx + 5, top + 17), fill=(120, 126, 146, 255))
+            shelf.alpha_composite(figure, (cx - figure.width // 2, top + 17 - figure.height))
+    shelf.save(objects / "figuras.png")
+
+    bed = Image.open(objects / "bed.png").convert("RGBA")
+    plush = small("parlotin", 20)
+    under = Image.new("RGBA", bed.size, (0, 0, 0, 0))
+    ImageDraw.Draw(under).ellipse((bed.width // 2 - 8, 40, bed.width // 2 + 8, 45), fill=(0, 0, 0, 50))
+    bed.alpha_composite(under)
+    bed.alpha_composite(plush, ((bed.width - plush.width) // 2, 43 - plush.height))
+    bed.save(objects / "cama_peluche.png")
+    return "fan room: poster, figuras, cama_peluche"
 
 
 def ask_things(sheet):
@@ -362,6 +443,8 @@ def main(args):
     for sheet in sheets:
         if (SOURCE.parent / "things" / f"{sheet}.png").exists():
             print(cut_things(sheet))
+            if sheet == "friki":
+                print(fan_room())
 
 
 if __name__ == "__main__":

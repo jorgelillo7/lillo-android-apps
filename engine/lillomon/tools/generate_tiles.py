@@ -2064,6 +2064,19 @@ def counter():
     return im
 
 
+def chair():
+    """A block-in of a tall swivel chair, for tools/art/buildings.py to draw over."""
+    im = Image.new("RGBA", (16, 26), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((3, 1, 12, 15), fill=(52, 52, 66, 255))
+    d.rectangle((3, 1, 4, 15), fill=(214, 60, 70, 255))
+    d.rectangle((11, 1, 12, 15), fill=(214, 60, 70, 255))
+    d.rectangle((2, 15, 13, 19), fill=(70, 70, 88, 255))
+    d.rectangle((7, 20, 8, 22), fill=(120, 126, 146, 255))
+    d.rectangle((3, 23, 12, 24), fill=(60, 60, 78, 255))
+    return im
+
+
 def bed():
     """A single bed seen from its foot: a wooden headboard, a pillow and a quilt."""
     im = Image.new("RGBA", (S, 30), CLEAR)
