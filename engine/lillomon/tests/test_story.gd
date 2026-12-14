@@ -543,6 +543,28 @@ func _assert_buttons_fit(when: String) -> void:
 	assert_gt(seen.size(), 3, "%s: the fight has its buttons" % when)
 
 
+func test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean() -> void:
+	game.save.party = [LillomonMonster.new("cangrillo", 6)]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	game.battle_view._open_help()
+	var key: Control = game.battle_view._overlay.find_child("TemperKey", true, false)
+	assert_not_null(key, "under the techniques")
+	var said: Array = key.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_eq(said, [game.texts.t("help_temper"), game.texts.t("help_temper_up"), game.texts.t("help_temper_down")])
+	assert_eq(key.find_children("*", "Polygon2D", true, false).size(), 4, "with the two marks drawn as the chips draw them")
+	for language: String in ["es", "en"]:
+		game.texts.language = language
+		for tip: String in ["tip_breath", "tip_rest", "tip_arrow", "tip_rank"]:
+			assert_true(game.texts.t(tip).begins_with(game.texts.t("name_tere") + (" siempre dice: " if language == "es" else " always says: ")), tip + " in " + language)
+		assert_false(game.texts.t("same_element").begins_with("It is"), "help lines with no dangling 'it'")
+	game.texts.language = "es"
+	game.battle_view._close_overlay()
+	game.battle_view.visible = false
+
+
 func test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing() -> void:
 	var mine := LillomonMonster.new("cangrillo", 6)
 	var behind := LillomonMonster.new("ciguin", 6)

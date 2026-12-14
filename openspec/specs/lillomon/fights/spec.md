@@ -100,11 +100,18 @@ A wild creature never plays so. Raised and lowered figures show in the fight box
 ### Requirement: Things explained when they first show
 
 A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the
-first time each shows, in one line, and never again in the same saved game.
+first time each shows, in one line, and never again in the same saved game. Each such line is
+something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
+beside a temperament means: up, it hits this foe a little harder; down, a little softer.
 
 #### Scenario: once each, in the turn that shows it
 - **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
 - *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
+
+#### Scenario: the marks beside the temperament
+- **WHEN** the fight's help is opened **THEN** a line under the techniques shows both marks and what each means
+- **WHEN** any tip is read, in either language **THEN** it opens with Aunt Tere always saying it
+- *Verifies:* `test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean`
 
 ### Requirement: States that work on the fight
 

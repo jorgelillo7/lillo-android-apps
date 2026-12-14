@@ -686,6 +686,18 @@ func _open_help() -> void:
 	var rows := _open_list(texts.t("help"), false)
 	for t in battle.mine.techniques():
 		rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
+	var key := HFlowContainer.new()
+	key.name = "TemperKey"
+	key.alignment = FlowContainer.ALIGNMENT_CENTER
+	key.add_theme_constant_override("h_separation", 8)
+	key.add_child(LillomonWidgets.text(texts.t("help_temper"), 22, LillomonPalette.MUTED))
+	for up: bool in [true, false]:
+		var meaning := HBoxContainer.new()
+		meaning.add_theme_constant_override("separation", 6)
+		meaning.add_child(LillomonWidgets.arrow(up, LillomonPalette.HP if up else LillomonPalette.HP_LOW, 22))
+		meaning.add_child(LillomonWidgets.text(texts.t("help_temper_up" if up else "help_temper_down"), 22, LillomonPalette.MUTED))
+		key.add_child(meaning)
+	rows.add_sibling(key)
 
 
 func _open_bag() -> void:
