@@ -15,6 +15,8 @@ func before_each() -> void:
 	_asked = 0
 	DirAccess.remove_absolute(SAVE)
 	game = load("res://main.tscn").instantiate()
+	# The game follows the system's language; these tests read Spanish wherever they run.
+	game.texts = LillomonTexts.for_language("es")
 	add_child_autofree(game)
 	game.battle_view.pause = 0.01
 	await get_tree().process_frame
