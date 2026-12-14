@@ -1,0 +1,699 @@
+## The map on screen: its tiles, the people on it and the player walking a tile at a time.
+class_name LillomonWorld
+extends Node2D
+
+signal stepped(at: Vector2i)
+signal interacted(kind: String, id: String)
+## The player walked into `at` and could not go on.
+signal bumped(at: Vector2i)
+
+const TILE := LillomonTiles.SIZE
+const GRAIN := LillomonTiles.GRAIN
+const FRAMES := 4
+## What a hero's walking sheet with the champion's scarf adds to their name.
+const SCARF := "_bufanda"
+const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
+const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
+const STEP_SECONDS := 0.16
+## A running step takes this share of a walking one.
+const RUN_PACE := 0.55
+## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
+const TILE_ON_SCREEN := 64.0
+## How far above the foot of their tile somebody's feet are, and how far a mark over a head comes
+## down onto it, in pixels of the 16-pixel grain.
+const FEET_UP := 2
+const MARK_OVER_HEAD := 2
+## Somebody walking a beat takes this many times the player's step, stands this long at each end
+## of it, and waits this long when the way is taken.
+const BEAT_PACE := 2.0
+const BEAT_REST := 1.4
+const BEAT_BLOCKED := 0.5
+## A dry bramble across a way: thorny canes, the colour of straw.
+const BRAMBLE := [
+	"................",
+	"...#....#.....#.",
+	"..#s#..#s#...#s#",
+	"...#s##sSs#.#s#.",
+	".##.#sSsssS#sS#.",
+	"#ss##sssSssSss#.",
+	".#sSsSs#sssSsSs#",
+	"#sSssSsssSs#sss#",
+	"#ssS#ssSsssSsSs#",
+	"#SsssSs#sSsssSs#",
+	"#sSsSsssSss#sss#",
+	"#sssS#sSssSsSsS#",
+	"#SsSssSssSsssSs#",
+	"#sSsSsSsSsSsSsS#",
+	".##############.",
+]
+const BRAMBLE_INKS := {"#": Color("2b2340"), "s": Color("c9a45c"), "S": Color("8f6a36")}
+## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
+const FIND := [
+	"..........w.",
+	".........www",
+	"..#######.w.",
+	".#ppppppp#..",
+	"#pPprrpPpp#.",
+	"#rrrrrrrrr#.",
+	"#pPprrpppP#.",
+	"#pppprrppp#.",
+	"#pPpprrpPp#.",
+	"#ppPprrppp#.",
+	".#########..",
+]
+const FIND_INKS := {"#": Color("2b2340"), "p": Color("f0dcae"), "P": Color("d9bd84"), "r": Color("d9482b"), "w": Color("fff6c8")}
+## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
+const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
+## One plain grass tile in this many has wild flowers.
+const WILD_FLOWER_ONE_IN := 17
+## The ground tall grass lifts its blades over, on the tile behind it.
+const TIPS_OVER := ["grass", "sand", "dirt", "soil"]
+## The rows at the foot of tall_tips.png that lie on the grass's own tile.
+const TIPS_ROOTED := 10
+## Tiles of woods drawn round every map.
+const BORDER := 14
+
+var ground: Texture2D = preload("res://assets/tiles/ground.png")
+var pictures := {}
+## Everything standing on the map, drawn from the back of the map to the front.
+var standing: Node2D
+## The hour of the day the map is lit for, 0 to 23.
+var hour := 12
+var _tint: CanvasModulate
+var _blades: Sprite2D
+var _bumped := Vector2i(-99, -99)
+var map := ""
+var hero := "chica"
+## True once the hero wears the champion's scarf.
+var scarf := false
+var player: Sprite2D
+var player_at := Vector2i.ZERO
+var facing := "down"
+## The direction asked for by the pad or the keys; ZERO stands still.
+var held := Vector2i.ZERO
+## True while a dialogue or a screen has the game: the player does not move.
+var locked := false
+var moving := false
+## True while the player runs: the run button held, or the touch switch on.
+var running := false
+## id -> {sprite, at}: the map's people and any added by the story.
+var people := {}
+## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
+var beats := {}
+var _walk := 0.0
+var _stepping_to := Vector2i.ZERO
+static var _figures := {}
+## Screen pixels to one unit of the 720 base: the map is laid on whole screen pixels.
+var _stretch := 1.0
+## Screen units of the 720 base to one art pixel; see zoom_for.
+var zoom := TILE_ON_SCREEN / TILE
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fit_zoom()
+	get_viewport().size_changed.connect(_fit_zoom)
+
+
+## Shows `map_id` with the player standing on `at`.
+func show_map(map_id: String, at: Vector2i, look := "down") -> void:
+	map = map_id
+	for child in get_children():
+		child.queue_free()
+	people.clear()
+	beats.clear()
+	var water := LillomonWater.new()
+	water.ground = ground
+	water.quarters = _open_water()
+	add_child(water)
+	standing = Node2D.new()
+	standing.y_sort_enabled = true
+	add_child(standing)
+	_stand_things()
+	_blades = Sprite2D.new()
+	_blades.texture = ground
+	_blades.centered = false
+	_blades.region_enabled = true
+	_blades.region_rect = Rect2(0, LillomonTiles.TERRAINS.find("tall") * TILE + 9 * GRAIN, TILE, 7 * GRAIN)
+	_blades.offset = Vector2(0, -7 * GRAIN)
+	_blades.visible = false
+	standing.add_child(_blades)
+	var clouds := LillomonClouds.new()
+	var size := Vector2(LillomonMaps.size(map) * TILE)
+	clouds.area = Rect2(-size * 0.3, size * 1.6)
+	add_child(clouds)
+	_light()
+	for n in LillomonMaps.MAPS[map].npcs:
+		var stands := Vector2i(n.at[0], n.at[1])
+		if not n.has("walks"):
+			add_person(n.id, n.actor, stands, n.facing)
+			continue
+		# A game saved on the first tile of a beat finds its walker at the other end.
+		var far := Vector2i(n.walks[0], n.walks[1])
+		add_person(n.id, n.actor, far if stands == at else stands, n.facing)
+		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
+	player = _sprite(hero_sheet(hero, scarf))
+	standing.add_child(player)
+	player_at = at
+	facing = look
+	moving = false
+	_place(player, at, facing, 0)
+	_in_grass(false)
+	queue_redraw()
+	_follow()
+
+
+## The quarters of water tiles that are open water, which LillomonWater keeps moving.
+func _open_water() -> Array:
+	var found: Array = []
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			var at := Vector2i(x, y)
+			if LillomonTiles.ground(map, at) != "water":
+				continue
+			for q in 4:
+				var corner := Vector2i(q % 2, q / 2)
+				var side := corner * 2 - Vector2i.ONE
+				if LillomonTiles.ground(map, at + Vector2i(0, side.y)) == "water" \
+						and LillomonTiles.ground(map, at + Vector2i(side.x, 0)) == "water" \
+						and LillomonTiles.ground(map, at + side) == "water":
+					found.append({"at": at, "corner": corner})
+	return found
+
+
+## Tints the map for the hour and lights the lamps after dark.
+func _light() -> void:
+	_tint = CanvasModulate.new()
+	var dark := hour >= 21 or hour < 6
+	var low := hour in [6, 7, 19, 20]
+	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
+	add_child(_tint)
+	if not (dark or low):
+		return
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(1.0, 0.9, 0.5, 0.75), Color(1.0, 0.8, 0.3, 0.0)])
+	var glow := GradientTexture2D.new()
+	glow.gradient = gradient
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			if LillomonMaps.tile(map, Vector2i(x, y)) == "l":
+				var light := Sprite2D.new()
+				light.texture = glow
+				light.material = add
+				light.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+				light.position = Vector2(x + 0.5, y - 0.6) * TILE
+				light.scale = Vector2(1.1, 1.1) * GRAIN
+				add_child(light)
+
+
+## The grass covers the player's feet while they stand in it; `stir` throws a few blades up.
+func _in_grass(stir: bool) -> void:
+	var deep := LillomonTiles.ground(map, player_at) == "tall"
+	_blades.visible = deep
+	_blades.position = Vector2(player_at.x * TILE, (player_at.y + 1) * TILE + 0.5 * GRAIN)
+	if not (deep and stir):
+		return
+	LillomonSound.play("rustle")
+	var blades := CPUParticles2D.new()
+	blades.amount = 8
+	blades.one_shot = true
+	blades.explosiveness = 1.0
+	blades.lifetime = 0.4
+	blades.direction = Vector2.UP
+	blades.spread = 60.0
+	blades.initial_velocity_min = 25.0 * GRAIN
+	blades.initial_velocity_max = 55.0 * GRAIN
+	blades.gravity = Vector2(0, 160) * GRAIN
+	blades.scale_amount_min = 1.0 * GRAIN
+	blades.scale_amount_max = 2.0 * GRAIN
+	blades.color = Color("7ed05a")
+	blades.position = Vector2(player_at.x + 0.5, player_at.y + 0.8) * TILE
+	add_child(blades)
+	blades.emitting = true
+	get_tree().create_timer(0.8).timeout.connect(blades.queue_free)
+
+
+## A "!" pops over the player's head. Await it.
+func surprise() -> void:
+	var mark := Sprite2D.new()
+	mark.texture = _picture("res://assets/objects/alert.png")
+	mark.position = Vector2(player_at.x + 0.5, player_at.y - 1.2) * TILE
+	mark.scale = Vector2.ZERO
+	mark.z_index = 10
+	add_child(mark)
+	var tween := create_tween()
+	tween.tween_property(mark, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.45)
+	await tween.finished
+	mark.queue_free()
+
+
+func _stand_things() -> void:
+	var size := LillomonMaps.size(map)
+	for y in size.y:
+		for x in size.x:
+			var tile := LillomonMaps.tile(map, Vector2i(x, y))
+			if LillomonTiles.TALL.has(tile):
+				_stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
+	for b in LillomonTiles.buildings(map):
+		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
+
+
+## Puts a picture on the map with its foot at `foot` (pixels), centred on it or starting at it.
+func _stand(picture: Texture2D, foot: Vector2, centred: bool) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = picture
+	sprite.centered = false
+	sprite.position = foot
+	sprite.offset = Vector2(-picture.get_width() / 2.0 if centred else 0.0, -picture.get_height())
+	standing.add_child(sprite)
+
+
+func _picture(path: String) -> Texture2D:
+	if not pictures.has(path):
+		pictures[path] = load(path)
+	return pictures[path]
+
+
+## The walking sheet of `who`: the one with the champion's scarf once it is worn and drawn.
+static func hero_sheet(who: String, with_scarf: bool) -> String:
+	var worn := who + SCARF
+	return worn if with_scarf and ResourceLoader.exists("res://assets/actors/%s.png" % worn) else who
+
+
+## Puts the champion's scarf on the hero where they stand.
+func wear_scarf() -> void:
+	scarf = true
+	if player == null:
+		return
+	var dressed := _sprite(hero_sheet(hero, scarf))
+	player.texture = dressed.texture
+	player.offset = dressed.offset
+	dressed.free()
+	_place(player, player_at, facing, 0)
+
+
+func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
+	var sprite := _sprite(actor)
+	standing.add_child(sprite)
+	_place(sprite, at, look, 0)
+	people[id] = {"sprite": sprite, "at": at}
+
+
+## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
+func add_obstacle(id: String, at: Vector2i, _kind: String) -> void:
+	var sprite := Sprite2D.new()
+	var drawn := "res://assets/objects/bramble.png"
+	sprite.centered = false
+	if ResourceLoader.exists(drawn):
+		sprite.texture = load(drawn)
+		sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height())
+	else:
+		sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+		sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
+		sprite.offset = Vector2(0, -sprite.texture.get_height())
+	standing.add_child(sprite)
+	sprite.position = _spot(at)
+	people[id] = {"sprite": sprite, "at": at}
+
+
+## Lays a thing to be found on `at`: it is in the way, and the action button facing it takes it.
+func add_find(id: String, at: Vector2i) -> void:
+	var sprite := Sprite2D.new()
+	var drawn := "res://assets/objects/find.png"
+	sprite.texture = load(drawn) if ResourceLoader.exists(drawn) else _inked("find", FIND, FIND_INKS)
+	sprite.centered = false
+	sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height() - 2.0 * GRAIN)
+	standing.add_child(sprite)
+	sprite.position = _spot(at)
+	people[id] = {"sprite": sprite, "at": at}
+
+
+## A small picture written as rows of letters, each letter an ink; "." is clear.
+func _inked(key: String, rows: Array, inks: Dictionary) -> Texture2D:
+	if not pictures.has(key):
+		var image := Image.create_empty(str(rows[0]).length(), rows.size(), false, Image.FORMAT_RGBA8)
+		for y in rows.size():
+			for x in str(rows[y]).length():
+				if inks.has(rows[y][x]):
+					image.set_pixel(x, y, inks[rows[y][x]])
+		pictures[key] = ImageTexture.create_from_image(image)
+	return pictures[key]
+
+
+func remove_person(id: String) -> void:
+	if people.has(id):
+		people[id].sprite.queue_free()
+		people.erase(id)
+		beats.erase(id)
+
+
+## Hangs over person `id` the mark of a fight on offer, or takes it away.
+func mark(id: String, on: bool) -> void:
+	if not people.has(id) or marked(id) == on:
+		return
+	if not on:
+		people[id].mark.queue_free()
+		people[id].erase("mark")
+		return
+	var bubble := Sprite2D.new()
+	bubble.texture = _fight_mark()
+	var whom: Sprite2D = people[id].sprite
+	var head := whom.offset.y + figure_of(whom.texture).position.y
+	bubble.position = Vector2(TILE / 2.0, head + MARK_OVER_HEAD * GRAIN - bubble.texture.get_height() / 2.0)
+	people[id].sprite.add_child(bubble)
+	people[id]["mark"] = bubble
+	var bob := bubble.create_tween().set_loops()
+	bob.tween_property(bubble, "position:y", bubble.position.y - 2.0 * GRAIN, 0.5).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(bubble, "position:y", bubble.position.y, 0.5).set_trans(Tween.TRANS_SINE)
+
+
+func marked(id: String) -> bool:
+	return people.has(id) and people[id].has("mark")
+
+
+func _fight_mark() -> Texture2D:
+	return _picture("res://assets/objects/fight.png")
+
+
+## Who stands on `at`, or is stepping off it.
+func person_at(at: Vector2i) -> String:
+	for id in people:
+		if people[id].at == at or people[id].get("leaving", at + Vector2i.ONE) == at:
+			return id
+	return ""
+
+
+## The tile somebody on a beat would step to now, toward the end they are heading for; their own
+## when they are there, or when the player or anybody else has the way.
+func beat_step(id: String) -> Vector2i:
+	var from: Vector2i = people[id].at
+	var goal: Vector2i = beats[id].ends[beats[id].goal]
+	var to := from + (goal - from).sign()
+	if to == from or not LillomonMaps.walkable(map, to) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
+		return from
+	return to
+
+
+func _walk_beats(delta: float) -> void:
+	for id: String in beats:
+		var beat: Dictionary = beats[id]
+		if beat.stepping:
+			continue
+		beat.wait -= delta
+		if beat.wait > 0.0:
+			continue
+		if people[id].at == beat.ends[beat.goal]:
+			beat.goal = 1 - beat.goal
+			beat.wait = BEAT_REST
+			continue
+		var to := beat_step(id)
+		if to == people[id].at:
+			beat.wait = BEAT_BLOCKED
+		else:
+			_step_on_beat(id, to)
+
+
+## Takes `to` at once, so nobody else steps onto it, and slides the person there.
+func _step_on_beat(id: String, to: Vector2i) -> void:
+	var p: Dictionary = people[id]
+	var beat: Dictionary = beats[id]
+	var look := "down"
+	for name in DIRECTIONS:
+		if DIRECTIONS[name] == to - p.at:
+			look = name
+	beat.stepping = true
+	p.leaving = p.at
+	p.at = to
+	_place(p.sprite, p.leaving, look, 1)
+	# The sprite's own tween: it dies with the sprite when the map changes mid-step.
+	var tween: Tween = p.sprite.create_tween()
+	tween.tween_property(p.sprite, "position", _spot(to), STEP_SECONDS * BEAT_PACE)
+	tween.finished.connect(func() -> void:
+		beat.stepping = false
+		p.erase("leaving")
+		_place(p.sprite, to, look, 0))
+
+
+## Walks person `id` along `path` (tiles), one after another; await it.
+func walk_person(id: String, path: Array) -> void:
+	for at in path:
+		var p: Dictionary = people[id]
+		var d: Vector2i = at - p.at
+		var look := "down"
+		for name in DIRECTIONS:
+			if DIRECTIONS[name] == d:
+				look = name
+		_place(p.sprite, p.at, look, 1)
+		var tween := create_tween()
+		tween.tween_property(p.sprite, "position", _spot(at), STEP_SECONDS)
+		await tween.finished
+		p.at = at
+		_place(p.sprite, at, look, 0)
+
+
+func face(look: String) -> void:
+	facing = look
+	_place(player, player_at, facing, 0)
+
+
+func _sprite(actor: String) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = load("res://assets/actors/%s.png" % actor)
+	sprite.centered = false
+	var frame := frame_of(sprite.texture)
+	sprite.offset = Vector2((TILE - frame.x) / 2.0, -figure_of(sprite.texture).end.y - FEET_UP * GRAIN)
+	sprite.region_enabled = true
+	return sprite
+
+
+## The pixels of a walking sheet's first frame that are drawn: where the head starts and the feet end.
+static func figure_of(sheet: Texture2D) -> Rect2i:
+	if not _figures.has(sheet):
+		var frame := Vector2i(frame_of(sheet))
+		_figures[sheet] = sheet.get_image().get_region(Rect2i(Vector2i.ZERO, frame)).get_used_rect()
+	return _figures[sheet]
+
+
+## The size of one frame of a walking sheet: FRAMES across, a row for each way faced.
+static func frame_of(sheet: Texture2D) -> Vector2:
+	return Vector2(sheet.get_width() / FRAMES, sheet.get_height() / ROWS.size())
+
+
+## The world's zoom where `stretch` screen pixels show one unit of the 720 base, for tiles `tile`
+## art pixels a side: the one nearest TILE_ON_SCREEN at which an art pixel is a whole number of
+## screen pixels.
+static func zoom_at(stretch: float, tile := TILE) -> float:
+	if stretch <= 0.0:
+		return TILE_ON_SCREEN / tile
+	return maxi(1, roundi(TILE_ON_SCREEN / tile * stretch)) / stretch
+
+
+## zoom_at for a window of `window` pixels, which the project's stretch fits a square `base` a side in.
+static func zoom_for(window: Vector2, tile := TILE, base := 720.0) -> float:
+	return zoom_at(minf(window.x, window.y) / base, tile)
+
+
+func _fit_zoom() -> void:
+	var view := get_viewport()
+	var shown := view.get_visible_rect().size
+	_stretch = float(view.get("size").x) / shown.x if shown.x > 0.0 else 1.0
+	zoom = zoom_at(_stretch)
+	scale = Vector2(zoom, zoom)
+	if player != null and map != "":
+		_follow()
+
+
+func _spot(at: Vector2i) -> Vector2:
+	return Vector2(at.x * TILE, (at.y + 1) * TILE)
+
+
+func _place(sprite: Sprite2D, at: Vector2i, look: String, frame: int) -> void:
+	sprite.position = _spot(at)
+	var size := frame_of(sprite.texture)
+	sprite.region_rect = Rect2(frame * size.x, ROWS[look] * size.y, size.x, size.y)
+
+
+func _draw() -> void:
+	if map == "":
+		return
+	var size := LillomonMaps.size(map)
+	for y in range(-BORDER, size.y + BORDER):
+		for x in range(-BORDER, size.x + BORDER):
+			_draw_ground(Vector2i(x, y))
+		for x in range(-BORDER, size.x + BORDER):
+			var at := Vector2i(x, y)
+			var inside := x >= 0 and y >= 0 and x < size.x and y < size.y
+			_draw_tips(at)
+			LillomonTown.paint(self, map, at)
+			if inside:
+				_draw_flat(at)
+				if LillomonMaps.tile(map, at) == "." and LillomonTiles.variant(at, WILD_FLOWER_ONE_IN) == 0:
+					draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(Vector2(at * TILE), Vector2(TILE, TILE)),
+						Rect2(LillomonTiles.variant(at + Vector2i.ONE, 2) * TILE, 0, TILE, TILE))
+			elif LillomonTown.is_town(map):
+				LillomonTown.stand(self, map, at)
+			elif LillomonTiles.ground(map, at) == "grass":
+				draw_wood(at)
+	for b in LillomonTiles.buildings(map):
+		LillomonTown.shade(self, Rect2(Vector2(b.at.x, b.at.y + b.size.y) * TILE, Vector2(b.size.x * TILE, 0)))
+
+
+## One tree of the woods past the edge, on tile `at`: each leans a little and takes a shade.
+func draw_wood(at: Vector2i) -> void:
+	var nudge := Vector2(LillomonTiles.variant(at, 5) - 2 + (at.y % 2) * 6 - 3, LillomonTiles.variant(at + Vector2i(3, 1), 5) - 2) * GRAIN
+	var tree := _picture("res://assets/objects/tree.png")
+	draw_texture(tree, Vector2(at.x * TILE + (TILE - tree.get_width()) / 2.0, (at.y + 1) * TILE - tree.get_height()) + nudge,
+		WOOD_SHADES[LillomonTiles.variant(at + Vector2i(1, 2), WOOD_SHADES.size())])
+
+
+func picture(path: String) -> Texture2D:
+	return _picture(path)
+
+
+func _draw_ground(at: Vector2i) -> void:
+	var spot := Vector2(at * TILE)
+	draw_texture_rect_region(ground, Rect2(spot, Vector2(TILE, TILE)),
+		Rect2([0, 0, 0, 1, 1, 2, 2, 3][LillomonTiles.variant(at, 8)] * TILE, 0, TILE, TILE))
+	var terrain := LillomonTiles.ground(map, at)
+	var under := LillomonTiles.under(map, at)
+	if under != "" and under != terrain:
+		_draw_terrain(at, under)
+	if terrain != "grass":
+		_draw_terrain(at, terrain)
+
+
+## The top row of a patch of tall grass lifts its blades over the foot of the tile behind it. They
+## are ground: whoever stands on that tile is drawn over them.
+func _draw_tips(at: Vector2i) -> void:
+	if LillomonTiles.ground(map, at) != "tall" or not TIPS_OVER.has(LillomonTiles.ground(map, at + Vector2i.UP)):
+		return
+	var tips := _picture("res://assets/objects/tall_tips.png")
+	var high := tips.get_height()
+	draw_texture_rect_region(tips, Rect2(at.x * TILE, at.y * TILE + TIPS_ROOTED - high, TILE, high),
+		Rect2(LillomonTiles.variant(at, tips.get_width() / TILE) * TILE, 0, TILE, high))
+
+
+## Lays `terrain` on tile `at`, each quarter cut to meet the tiles beside it. A terrain that lies
+## under others (a bank under its path) carries on beneath them.
+func _draw_terrain(at: Vector2i, terrain: String) -> void:
+	var spot := Vector2(at * TILE)
+	var same := func(to: Vector2i) -> bool:
+		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
+	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
+	for q in 4:
+		var corner := Vector2i(q % 2, q / 2)
+		var side := corner * 2 - Vector2i.ONE
+		var column := LillomonTiles.piece(same.call(at + Vector2i(0, side.y)), same.call(at + Vector2i(side.x, 0)), same.call(at + side))
+		if column < 0:
+			column = LillomonTiles.variant(at, 4)
+		var half := Vector2(corner * LillomonTiles.HALF)
+		draw_texture_rect_region(ground, Rect2(spot + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)),
+			Rect2(Vector2(column * TILE, row) + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)))
+
+
+func _draw_flat(at: Vector2i) -> void:
+	var tile := LillomonMaps.tile(map, at)
+	var spot := Vector2(at * TILE)
+	if tile == "f":
+		draw_texture_rect_region(_picture("res://assets/objects/fence.png"), Rect2(spot, Vector2(TILE, TILE)),
+			Rect2(LillomonTiles.fence(map, at) * TILE, 0, TILE, TILE))
+	elif tile == "o":
+		draw_texture_rect_region(_picture("res://assets/objects/flowers.png"), Rect2(spot, Vector2(TILE, TILE)),
+			Rect2(LillomonTiles.variant(at, 2) * TILE, 0, TILE, TILE))
+	elif tile == "r":
+		var bushes := _picture("res://assets/objects/bushes.png")
+		draw_texture_rect_region(bushes, Rect2(spot, Vector2(TILE, TILE)),
+			Rect2(LillomonTiles.variant(at, bushes.get_width() / TILE) * TILE, 0, TILE, TILE))
+	elif LillomonTiles.FLAT.has(tile) and not LillomonTiles.on_wall(map, at):
+		draw_texture(_picture("res://assets/objects/%s.png" % LillomonTiles.FLAT[tile]), spot)
+
+
+func _process(delta: float) -> void:
+	if map == "" or player == null:
+		return
+	if moving:
+		_walk += delta
+		var frame := int(_walk / (step_seconds() / 2.0)) % FRAMES
+		var size := frame_of(player.texture)
+		player.region_rect = Rect2(frame * size.x, ROWS[facing] * size.y, size.x, size.y)
+	elif not locked and held != Vector2i.ZERO:
+		_try_step(held)
+	if not locked and is_visible_in_tree():
+		_walk_beats(delta)
+	_follow()
+
+
+## How long the player's next step takes.
+func step_seconds() -> float:
+	return STEP_SECONDS * (RUN_PACE if running else 1.0)
+
+
+func _try_step(direction: Vector2i) -> void:
+	for name in DIRECTIONS:
+		if DIRECTIONS[name] == direction:
+			facing = name
+	var target := player_at + direction
+	_place(player, player_at, facing, 0)
+	var strides := 1.0
+	var blocked := not LillomonMaps.can_step(map, player_at, target) or person_at(target) != ""
+	if not blocked and LillomonMaps.landing(map, target) != target:
+		# Down a ledge: one longer stride to the ground under it.
+		target = LillomonMaps.landing(map, target)
+		strides = 1.6
+		blocked = person_at(target) != ""
+	if blocked:
+		if _bumped != target:
+			_bumped = target
+			LillomonSound.play("bump")
+			bumped.emit(target)
+		return
+	_bumped = Vector2i(-99, -99)
+	moving = true
+	_stepping_to = target
+	_blades.visible = false
+	var tween := create_tween()
+	tween.tween_property(player, "position", _spot(target), step_seconds() * strides)
+	tween.finished.connect(func() -> void:
+		moving = false
+		player_at = target
+		_place(player, player_at, facing, 0)
+		_in_grass(true)
+		stepped.emit(player_at))
+
+
+## The player presses the action button: talks to whoever, or reads whatever, is in front.
+func interact() -> void:
+	if locked or moving or map == "":
+		return
+	var front: Vector2i = player_at + DIRECTIONS[facing]
+	var who := person_at(front)
+	if who != "":
+		interacted.emit("person", who)
+	elif LillomonMaps.sign_at(map, front) != "":
+		interacted.emit("sign", LillomonMaps.sign_at(map, front))
+	elif LillomonMaps.tile(map, front) == "b":
+		interacted.emit("bench", "")
+
+
+## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
+## that fits across or down the screen stays in its middle that way.
+func _follow() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
+	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
+	var want := view / 2.0 - centre
+	var edge := BORDER * TILE * zoom
+	for axis in 2:
+		if size[axis] <= view[axis]:
+			want[axis] = (view[axis] - size[axis]) / 2.0
+		elif size[axis] + edge * 2.0 > view[axis]:
+			want[axis] = clampf(want[axis], view[axis] - size[axis] - edge, edge)
+	position = (want * _stretch).round() / _stretch

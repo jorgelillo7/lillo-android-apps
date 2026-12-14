@@ -1,0 +1,198 @@
+## The dialogue box: a speaker's name and portrait, text that types itself out, a tap for more,
+## and a question whose answers are buttons.
+class_name LillomonDialog
+extends Control
+
+signal done
+## The answer chosen to a question, as its place among the answers.
+signal answered(index: int)
+
+const LETTERS_PER_SECOND := 45.0
+## Seconds the answers wait before they take a press, so a tap meant for the text chooses nothing.
+const ANSWER_AFTER := 0.3
+## The share of the screen's height a list of answers may take before it scrolls.
+const ANSWERS_ROOM := 0.5
+## The answers a sideways screen shows one under another before it pairs them.
+const SIDEWAYS_ROWS := 4
+const ANSWER_SPRITE := 60.0
+
+var _lines: Array = []
+var _index := 0
+var _name: Label
+var _text: Label
+var _portrait: TextureRect
+var _more: Label
+var _answers: BoxContainer
+## Holds the answers: a list longer than the room over the text scrolls in it.
+var _scroll: ScrollContainer
+var _refusal := -1
+var _answers_for := 0.0
+## True while the last line is a question that waits for one of its answers.
+var asking := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	visible = false
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(margin)
+	LilloSafeArea.attach(margin)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_END
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(column)
+	_portrait = TextureRect.new()
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.custom_minimum_size = Vector2(220, 220)
+	_portrait.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_portrait)
+	_answers = BoxContainer.new()
+	# In the middle, clear of the thumbs: the pad's side and the action button's side are where a
+	# player hurrying the lines along is already pressing.
+	_answers.alignment = BoxContainer.ALIGNMENT_CENTER
+	_answers.add_theme_constant_override("separation", 14)
+	_answers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_answers.visible = false
+	_answers.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll.visible = false
+	_scroll.add_child(_answers)
+	column.add_child(_scroll)
+	var panel := LillomonWidgets.panel(20)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.custom_minimum_size = Vector2(0, 190)
+	column.add_child(panel)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 6)
+	panel.add_child(inside)
+	_name = LillomonWidgets.text("", 28, LillomonPalette.ACCENT, true)
+	inside.add_child(_name)
+	_text = LillomonWidgets.text("", 30)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inside.add_child(_text)
+	_more = LillomonWidgets.text("▼", 22, LillomonPalette.MUTED)
+	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	inside.add_child(_more)
+
+
+## Shows `lines` one at a time, spoken by `speaker` (with a portrait when `portrait` names one).
+## Await `done`.
+func say(speaker: String, portrait: String, lines: Array) -> void:
+	asking = false
+	_answers.visible = false
+	_scroll.visible = false
+	_lines = lines
+	_index = 0
+	_name.text = speaker
+	_name.visible = speaker != ""
+	var path := "res://assets/portraits/%s.png" % portrait
+	_portrait.texture = load(path) if portrait != "" and ResourceLoader.exists(path) else null
+	_portrait.visible = _portrait.texture != null
+	visible = true
+	_show_line()
+
+
+## Shows `lines` as `say` does, and under the last one a button for each of `answers`: the one at
+## `refusal` holds the focus and is what going back chooses. `stacked` lays them one under another,
+## for answers a line long; `species` puts a creature's sprite at the left of the answer in its place
+## ("" for none). Await `answered`.
+func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int, stacked := false, species: Array = []) -> void:
+	say(speaker, portrait, lines)
+	asking = true
+	_refusal = refusal
+	_answers.vertical = stacked
+	for old in _answers.get_children():
+		_answers.remove_child(old)
+		old.queue_free()
+	var area := get_viewport_rect().size
+	# Sideways there is little height: a long list goes two to a line, so the way out stays in sight.
+	var across := 2 if stacked and area.x > area.y and answers.size() > SIDEWAYS_ROWS else 1
+	var line: Container = _answers
+	for i in answers.size():
+		var button := LillomonWidgets.button(str(answers[i]), answer.bind(i), 28, 72)
+		button.custom_minimum_size.x = 170
+		if stacked:
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if i < species.size() and species[i] != "":
+			var sprite := LillomonWidgets.creature(species[i], ANSWER_SPRITE)
+			sprite.name = "Sprite"
+			sprite.position = Vector2(14, (72 - ANSWER_SPRITE) / 2.0)
+			sprite.size = Vector2(ANSWER_SPRITE, ANSWER_SPRITE)
+			button.add_child(sprite)
+		if i == refusal:
+			button.set_meta(LillomonKeys.LEAD, true)
+		if across > 1 and i % across == 0:
+			line = HBoxContainer.new()
+			line.add_theme_constant_override("separation", 14)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_answers.add_child(line)
+		line.add_child(button)
+	var rows := ceili(answers.size() / float(across)) if stacked else 1
+	var tall: float = _answers.get_child(0).get_combined_minimum_size().y if not answers.is_empty() else 0.0
+	_scroll.custom_minimum_size.y = minf(rows * tall + (rows - 1) * 14.0, area.y * ANSWERS_ROOM)
+
+
+## Chooses the answer at `index`.
+func answer(index: int) -> void:
+	if not asking or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
+		return
+	asking = false
+	_answers.visible = false
+	_scroll.visible = false
+	visible = false
+	answered.emit(index)
+
+
+## Going back from a question is its refusal.
+func refuse() -> void:
+	answer(_refusal)
+
+
+func _show_line() -> void:
+	_text.text = str(_lines[_index])
+	_text.visible_ratio = 0.0
+
+
+func _process(delta: float) -> void:
+	if visible and _text.visible_ratio < 1.0:
+		var before := int(_text.visible_ratio * _text.text.length()) / 3
+		_text.visible_ratio = minf(1.0, _text.visible_ratio + delta * LETTERS_PER_SECOND / maxf(1.0, _text.text.length()))
+		if int(_text.visible_ratio * _text.text.length()) / 3 != before:
+			LillomonSound.play("blip")
+	var waits := asking and _index == _lines.size() - 1 and _text.visible_ratio >= 1.0
+	_answers_for = _answers_for + delta if waits and _answers.visible else 0.0
+	_answers.visible = visible and waits
+	_scroll.visible = _answers.visible
+	_more.modulate.a = 0.0 if waits else (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _text.visible_ratio >= 1.0 else 0.0
+
+
+## A tap or the action button: finishes the line being typed, then moves on.
+func advance() -> void:
+	if not visible:
+		return
+	if _text.visible_ratio < 1.0:
+		_text.visible_ratio = 1.0
+		return
+	if asking and _index == _lines.size() - 1:
+		return
+	_index += 1
+	if _index >= _lines.size():
+		visible = false
+		done.emit()
+	else:
+		_show_line()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		advance()
+		accept_event()

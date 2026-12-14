@@ -1,0 +1,7 @@
+Beta 0.15
+- Every technique has three names by strength, and every last form its own technique
+- Four new states and support techniques to build your strategy
+- Use techniques on the map: a bramble in La Cañada hides something
+- Parlotín grows into Parlanchón, then into Pregonal, Siestal or Chulapal
+- Food heals up to a cap: the bag helps but never decides
+- Bigger buttons, a sound switch and plenty of polish

@@ -1,0 +1,606 @@
+## The places of Coslada and San Fernando, as rows of tiles. One character is one tile:
+##   . grass   , tall grass (wild creatures)   T tree   = pavement   - road   ~ dirt path
+##   x plaza   w water   r reeds   f fence   R roof   B wall   W window   D door   h hay
+##   c crops   s sign   b bench   l lamp   t track   p platform   o flowers   F fountain
+##   S statue   C cedar   v olive tree   M sculpture   P playground   q coloured floor   k boardwalk   A poplar
+##   a sand   j reeds   e ledge (jumped down only)   H scrap heap   m junk   u drum
+##   z the cathedral's floor   Z its wall   V a window in it   y a pillar
+##   i raised bank   : a path along it   ^ its earth face   Q stairs   U hedge   O rock   X mailbox
+##   n a room's floor   N its wall   Y its back wall, face on   g rug   d bed   1-6 furniture
+class_name LillomonMaps
+extends RefCounted
+
+const WALKABLE := ".,=-~xpoqkaziQng:"
+## A raised bank: left only southwards, by dropping off its face, or by its stairs.
+const BANK := "i"
+## A path along the top of a bank.
+const BANK_PATH := ":"
+## Everything that is the top of a bank.
+const RAISED := "i:"
+const STAIRS := "Q"
+## A ledge: stepped onto only from above, and jumped down in the same stride.
+const LEDGE := "e"
+## The level of the champion's team at home: over the highest a player's creature reaches.
+const CHAMPION_LEVEL := 60
+const START_MAP := "granja"
+const START := Vector2i(11, 12)
+## One step in tall grass in this many meets a wild creature.
+const ENCOUNTER_ONE_IN := 7
+
+## One meeting in this many is with the map's rare creature.
+const RARE_ONE_IN := 20
+## Steps in tall grass after a fight on which nothing comes out.
+const CALM_STEPS := 3
+## The hours, from the first to before the second, when creatures of the night come out.
+const NIGHT := [20, 6]
+
+## id -> {rows, exits [{at, to, land}], signs [{at, text}],
+##        npcs [{id, at, actor, facing; optional: name and says (text keys, the id when absent),
+##               vet (heals), shop [items sold], team [[species, level]] (fights once), gives (item won from them),
+##               stamp (the stamp won from them), needs [ids to beat first],
+##               walks (the far end of a straight beat they walk from `at` and back)}],
+##        finds (optional) [{id, at, item; optional: gives {item: how many} when it is more than
+##               one of `item`, text (what is said on taking it)}]: a thing lying on the ground,
+##               taken once (FOUND + id),
+##        obstacles (optional) [{id, at, kind, elements, rank}]: something in the way that a learnt
+##               technique of one of `elements` opens for good (OPENED + id), from a creature that
+##               has reached the strength `rank` (0 the first),
+##        pictures {"x,y" of a building's top left tile -> its picture, when not the map's usual},
+##        wild [species], night [species that only come out at night], rare (species, "" for none),
+##        levels [min, max],
+##        lair (optional: the ground creatures come out of, tall grass when absent),
+##        one_in (optional: one step in this many on that ground meets one, ENCOUNTER_ONE_IN when absent)}
+## A road that is not open yet has no exit: a guard stands at its end.
+## The start of the flag a save keeps for each thing found.
+const FOUND := "found_"
+## The start of the flag a save keeps for each obstacle opened.
+const OPENED := "opened_"
+const MAPS := {
+	"granja": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTT",
+			"T.occcccc..RRRRR.hhT",
+			"TT.cccccc..RRRRR.h.T",
+			"T..cccccc.XBWDWB.hoT",
+			"T.o.....~~~~~~.o...T",
+			"T.ffffff.o~~.U.o.o.T",
+			"T.fh..hf..~~.UoOo..T",
+			"T.f....f~~~~..oo.b.T",
+			"T.ffff.f..~~.....,.T",
+			"T......wwr~~..,,,,.T",
+			"T.h.h.wwww~~.,,,,,TT",
+			"T..o..rwwr~~..,,,,.T",
+			"TT.o.O...~~~~.o.,..T",
+			"TTTTTTTTTT~~TTTTTTTT",
+		],
+		"exits": [{"at": [10, 13], "to": "humedal", "land": [10, 1]}, {"at": [11, 13], "to": "humedal", "land": [11, 1]}],
+		"npcs": [
+			{"id": "tere", "at": [14, 4], "actor": "tere", "facing": "down"},
+			{"id": "pastor", "at": [5, 10], "actor": "pastor", "facing": "right"},
+		],
+		"signs": [], "pictures": {},
+		"wild": ["liebarro", "cardillo", "latacol"], "night": [], "rare": "chivasco", "levels": [3, 5],
+	},
+	"humedal": {
+		"rows": [
+			"TaaTTTTTTTaaTTTTTTTTTT",
+			"TaaT.o....aa..O.,,,,,T",
+			"TaaT,,,...aa....,,,,,T",
+			"TaaT,,,..aaa.o...,,,.T",
+			"TaaT.....aaa.........T",
+			"TaaTrrrrrraa..b.U.o..T",
+			"TaaTwwwwwwjaa...U....T",
+			"TaaTwwwwkkkkaaaaaab..T",
+			"TaaTwwwwwwwjaa.......T",
+			"TaaTwwwwwwj.aa..O....T",
+			"TaaTrrrrrr..aa.o.o...T",
+			"TaaT..o.....aa.......T",
+			"TaaT,,,.....aa..s..U.T",
+			"TaaT,,,,....aa.,,,,U.T",
+			"TaaT,,,,.b..aa.,,,,..T",
+			"aaaaaaaaaaaaaa.,,,...T",
+			"T.o..O...o......r..o.T",
+			"TTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [10, 0], "to": "granja", "land": [10, 12]}, {"at": [11, 0], "to": "granja", "land": [11, 12]}, {"at": [1, 0], "to": "puerto", "land": [11, 14]}, {"at": [2, 0], "to": "puerto", "land": [12, 14]}],
+		"npcs": [
+			{"id": "abuelo", "at": [15, 5], "actor": "abuelo", "facing": "left"},
+			{"id": "pajarera", "at": [8, 7], "actor": "pajarera", "facing": "left"},
+			{"id": "corredor", "at": [8, 13], "actor": "corredor", "facing": "up"},
+			{"id": "pescador", "at": [14, 10], "actor": "pescador", "facing": "left", "team": [["ciguin", 4], ["latacol", 3]], "gives": "pipas"},
+			{"id": "guardia_vicalvaro", "at": [1, 15], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_vicalvaro"},
+		],
+		"finds": [{"id": "find_humedal", "at": [5, 11], "item": "cantimplora"}],
+		"signs": [{"at": [16, 12], "text": "sign_humedal"}], "pictures": {},
+		"wild": ["ciguin", "liebarro", "latacol"], "night": ["nocturcio"], "rare": "lucerna", "levels": [5, 7],
+	},
+	"puerto": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTT",
+			"T.RRRR.RRRRR.RRRRRR....T",
+			"T.RRRR.RRRRR.RRRRRR..o.T",
+			"T.BWDB.BWDWB.BWDWWB.s..T",
+			"To.Xa.o.Xa.o.aaaaaaaao.T",
+			"T======================T",
+			"T-----------------------",
+			"T-----------------------",
+			"T=======================",
+			"Taaaaaaaaaaaaaaaaaaaaaaa",
+			"TT.l.xxxxxaaaU......o..T",
+			"T.o..xxFxxaaa.RRRRRR.o.T",
+			"TT.b.xxxxxaaa.RRRRRR...T",
+			"T.o.U..o..aaaUBBBBBB.b.T",
+			"TT...O...aaaaa.o.....oTT",
+			"TTTTTTTTTTTaaTTTTTTTTTTT",
+		],
+		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
+		"npcs": [
+			{"id": "vecina_puerto", "at": [9, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
+			{"id": "jubilado_puerto", "at": [4, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
+			{"id": "repartidor", "at": [13, 4], "actor": "obrero", "facing": "up", "walks": [20, 4]},
+			{"id": "nina_fuente", "at": [8, 11], "actor": "chavala", "facing": "left", "name": "nina"},
+			{"id": "corredor_puerto", "at": [21, 12], "actor": "corredor", "facing": "left", "team": [["ciguin", 5], ["liebarro", 5]], "gives": "pipas"},
+		],
+		"finds": [{"id": "find_puerto", "at": [21, 1], "item": "bocata"}],
+		"signs": [{"at": [20, 3], "text": "sign_puerto"}], "pictures": {"2,1": "casa_4", "7,1": "casa_5", "14,11": "court_6"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"casco": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"T.RRRRRR.RRRRR.RRRR.RRRR.T",
+			"T.RRRRRR.RRRRR.RRRR.RRRR.T",
+			"T.BWWDWB.BWDWB.BWDB.BWDB.T",
+			"ToUU.a.Uo.Xa.l...ao.U.aXoT",
+			"==========================",
+			"--------------------------",
+			"--------------------------",
+			"==========================",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T.o.UaaaU.xxxxxxx.Uaaa.o.T",
+			"TT.b.aaa..xxxFxxx..aaab.TT",
+			"T.o..aaaaaxxxxxxxaaaaa.o.T",
+			"TT.l.aaa.o.......o.aaa.lTT",
+			"T.o..aaa.RRRRRRR.s.aaa.o.T",
+			"TT...aaa.RRRRRRR...aaa.U.T",
+			"TTUU.aaa.RRRRRRR...aaa.U.T",
+			"TT.o.aaa.BWWDWWB.o.aaa...T",
+			"T....aaaaaaaaaaaaaaaaa.b.T",
+			"TppppppppppppppppppppppppT",
+			"tttttttttttttttttttttttttt",
+			"tttttttttttttttttttttttttt",
+			"TffffffffffffffffffffffffT",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [5, 6]}],
+		"npcs": [
+			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
+			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
+			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
+			{"id": "revisor", "at": [9, 19], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
+			{"id": "viajera", "at": [14, 18], "actor": "joven", "facing": "down"},
+			{"id": "peregrino", "at": [9, 12], "actor": "peregrino", "facing": "right"},
+			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
+		],
+		"finds": [{"id": "find_casco", "at": [22, 17], "item": "palomitas"}],
+		"signs": [{"at": [17, 14], "text": "sign_incidents"}, {"at": [12, 17], "text": "sign_central"}, {"at": [10, 4], "text": "sign_luisin"}], "pictures": {"2,1": "ayuntamiento_6", "9,1": "casa_5", "15,1": "shop_4", "20,1": "vet_4", "9,14": "central_7"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"valleaguado": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTaaTTTTTTTTTT",
+			"T.RRRR.RRRR.RRRRRR..aa.RRRRRRR.T",
+			"T.RRRR.RRRR.RRRRRR..aa.RRRRRRR.T",
+			"T.BWDB.BWDB.BBBBBB..aasBWWDWWB.T",
+			"T.oaaX.o.aX.U.a.o.U.aa.oU.a.Uo.T",
+			"================================",
+			"--------xxxx--------------------",
+			"--------xMxx--------------------",
+			"============s===================",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T.UUUUUU.l.o.aaa.o...l.UUUUUUU.T",
+			"T........o.rrrrr.......o.......T",
+			"T.RRRRRR..jwwwwwj.qqqq.RRRRRRR.T",
+			"T.RRRRRR.Orwwwwwr.qqPq.RRRRRRR.T",
+			"T.BWDWWB.sjwwwwwj.qqqq.BWWDWWB.T",
+			"T.oaaa.....rrrrr.sqqqq.o.aaa.o.T",
+			"T..aaaaaaaaaaaaaaaaaaaaaaaaa...T",
+			"T.UU.oUU..UU..f..UU.oUU..UU....T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],
+		"npcs": [
+			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
+			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},
+			{"id": "vecino", "at": [18, 11], "actor": "vecino", "facing": "down"},
+			{"id": "jubilado", "at": [6, 9], "actor": "jubilado", "facing": "right"},
+			{"id": "vecina", "at": [20, 11], "actor": "senora", "facing": "left"},
+			{"id": "suplente", "at": [14, 4], "actor": "suplente", "facing": "up"},
+			{"id": "guardia_cerro", "at": [14, 16], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_cerro"},
+			{"id": "patinadora", "at": [9, 15], "actor": "patinadora", "facing": "up", "team": [["nocturcio", 7], ["liebarro", 8]], "gives": "cantimplora"},
+		],
+		"finds": [{"id": "find_valleaguado", "at": [29, 16], "item": "pipas"}],
+		"signs": [{"at": [17, 15], "text": "sign_centro"}, {"at": [9, 14], "text": "sign_biblioteca"}, {"at": [22, 3], "text": "sign_poli"}, {"at": [12, 8], "text": "sign_mujer"}], "pictures": {"2,1": "casa_4", "12,1": "court_6", "23,1": "poli_7", "2,12": "library_6", "23,12": "rambla_7"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"estacion": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTT",
+			"TffffffffffffffffffffT",
+			"tttttttttttttttttttttt",
+			"tttttttttttttttttttttt",
+			"pppppppppppppppppppppT",
+			"T.xRRRRRRRxxRRRRRRRx.T",
+			"T.xRRRRRRRxxRRRRRRRx.T",
+			"T.xBWWDWWBxxBWWDWWBx.T",
+			"T.xxxxxxxxxxxxxxxxxx.T",
+			"T.l.U..o.aaaa......l.T",
+			"T.o......aaaaaaaaaaaaa",
+			"TT...b...aaaaaaaaaaaaa",
+			"T.O.o....aaa..U.o.O..T",
+			"TTTTTTTTTTaaTTTTTTTTTT",
+		],
+		"exits": [{"at": [10, 13], "to": "valleaguado", "land": [20, 1]}, {"at": [11, 13], "to": "valleaguado", "land": [21, 1]}, {"at": [21, 10], "to": "canada", "land": [1, 6]}, {"at": [21, 11], "to": "canada", "land": [1, 7]}],
+		"npcs": [
+			{"id": "vecina_estacion", "at": [5, 9], "actor": "vecina", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
+			{"id": "taquillera", "at": [8, 8], "actor": "tendera", "facing": "down"},
+			{"id": "mochilero", "at": [16, 9], "actor": "chaval", "facing": "down", "walks": [18, 9]},
+			{"id": "jubilado_estacion", "at": [3, 11], "actor": "abuelo", "facing": "right", "name": "jubilado"},
+			{"id": "viajero", "at": [14, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
+			{"id": "guardia_puente", "at": [1, 4], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_puente"},
+		],
+		"finds": [{"id": "find_estacion", "at": [1, 8], "item": "bocata"}],
+		"signs": [{"at": [15, 7], "text": "sign_estacion"}], "pictures": {},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"canada": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TT...,,,,,.RRRRRRR...,,,,,..UT",
+			"T.o.,,,,,,,RRRRRRR.O,,,,,,,UTT",
+			"TT...,,,,,.BWWDWWBU..,,,,,..TT",
+			"T..U.........Xa...s.b...,,...T",
+			"T.o...aaaa...aaaa....aaa..o..T",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T..aaa..s.o....aaa..........TT",
+			"TT.,,,,..U..jwwwwj.O..,,,,...T",
+			"T.,,,,,,.U..wwwwwwj..,,,,,,.oT",
+			"TT.,,,,,..o.jwwwwj....,,,,,..T",
+			"T.o..O.........o.......r..o..T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 6], "to": "estacion", "land": [20, 10]}, {"at": [0, 7], "to": "estacion", "land": [20, 11]}, {"at": [29, 6], "to": "realsitio", "land": [1, 10]}, {"at": [29, 7], "to": "realsitio", "land": [1, 11]}],
+		"npcs": [
+			{"id": "entrenador_1", "at": [10, 5], "actor": "ciclista", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
+			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "celadora", "says": "celadora"},
+			{"id": "entrenadora_2", "at": [20, 8], "actor": "exploradora", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
+		],
+		"finds": [{"id": "find_canada", "at": [3, 1], "item": "tortilla"},
+			{"id": "find_zarza", "at": [27, 1], "item": "palomitas", "gives": {"palomitas": 2, "cantimplora": 1}, "text": "found_zarza"}],
+		"obstacles": [{"id": "zarza_canada", "at": [26, 1], "kind": "zarza", "elements": ["fuego", "metal"], "rank": 0}],
+		"signs": [{"at": [8, 8], "text": "sign_canada"}, {"at": [18, 4], "text": "sign_hospital"}], "pictures": {"11,1": "hospital_7"},
+		"wild": ["chivasco", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [6, 9],
+	},
+	"realsitio": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"T..RRRRRRRRrRRRR..RRRR.o...T.ajwwT",
+			"T..RRRRRRRRrRRRR..RRRR....O..aawwT",
+			"T.XBWWWDWWBrBWDB.XBWDB.o.....ajwwT",
+			"T.=v=======v=.a..CxxxxxC.o...aawwT",
+			"T.====BBB====.aa.xxoooxx..U..ajwwT",
+			"T.====BBB====aaaxxxoSoxx.....aawwT",
+			"T.====BBB====.aa.xxoooxx.o.U.aawwT",
+			"T.=v=======v=.aa.CxxsxxC....b..wwT",
+			"T.===========slaaxxxxxxx.A.A.AswwT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwT",
+			"T.oRRRR.U.aa.o.U...RRRR..o.....wwT",
+			"T..RRRR.U.aa...U...RRRR.....OaawwT",
+			"T.XBWDB...aa..b...XBDWB..A.A.A.wwT",
+			"T..aaaaaaaaaaaaaaaaaaa.........wwT",
+			"T.,,,..o..aa..U..o.o....O....jawwT",
+			"T.,,,,....aa..o.....r.....o....wwT",
+			"TTTTTTTTTTTaTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}],
+		"npcs": [
+			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
+			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
+			{"id": "aprendiza_2", "at": [10, 6], "actor": "aprendiza", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
+			{"id": "vet_realsitio", "at": [20, 15], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
+			{"id": "abuela_tortilla", "at": [15, 5], "actor": "abuela", "facing": "down"},
+			{"id": "corredor_chopos", "at": [25, 10], "actor": "corredor", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
+			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
+			{"id": "pescadora", "at": [30, 13], "actor": "jubilada", "facing": "right"},
+			{"id": "nino_rio", "at": [30, 16], "actor": "nino", "facing": "right", "name": "nino"},
+		],
+		"signs": [{"at": [20, 8], "text": "sign_fernando"}, {"at": [13, 9], "text": "sign_espana"}, {"at": [30, 9], "text": "sign_chopos"}], "pictures": {"3,1": "factory_8", "12,1": "casa_4", "18,1": "casa_4", "6,5": "gradas_3", "3,12": "shop_4", "19,12": "vet_4"},
+		"wild": ["cardillo", "liebarro"], "night": [], "rare": "", "levels": [7, 9],
+	},
+	"vega": {
+		"rows": [
+			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTTTT",
+			"TT.o..,,,,,...aa.s..o...aawwwwwT",
+			"T....,,,,,,,..aaa...U...aaawwwwT",
+			"TT.O..,,,,,..aaaa..oU..aaajwwwwT",
+			"T.......o...aaaa...UU...aaawwwwT",
+			"TT.o......aaaaa....b....aawwwwwT",
+			"Tiiiiiiiii.aaa..,,,,...aaajwwwwT",
+			"Tiiiiiiiii.aaa.,,,,,,...aaawwwwT",
+			"Tii:::Oiii.aaa..,,,,.....aajwwwT",
+			"TiiiiQiiii.aaaa.........aawwwwwT",
+			"T^^^^Q^....aaaaaaaaaaaaaaawwwwwT",
+			"T.o..a...aaaa....o..U...aaawwwwT",
+			"TT...a...aaa..o.....U.OaaajwwwwT",
+			"T..U.aaaaaaa.............aajwwwT",
+			"TT.,,,,..aaa..RRRRRRR...aaawwwwT",
+			"T.,,,,,,.aaa..RRRRRRR.H.aawwwwwT",
+			"TT,,,,,,.aaa..RRRRRRR..aaajwwwwT",
+			"T.,,,,,..aaa.oRRRRRRRm..aaawwwwT",
+			"Teeeeee..aaa..RRRRRRR.u..aajwwwT",
+			"T.o......aaa..RRRRRRR...aawwwwwT",
+			"TT..H....aaa..BBBDBBBo..aaawwwwT",
+			"T..O.....aaaaaaaaaaa...aaajwwwwT",
+			"TT.o.b...aaaa..o....m....aajwwwT",
+			"T.....U..oaa.U.....O....aawwwwwT",
+			"TT....UUUUffUU..........aaawwwwT",
+			"TTTTTTTTTTaaTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [14, 0], "to": "realsitio", "land": [11, 17]}, {"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [17, 20], "to": "catedral", "land": [5, 8]}],
+		"npcs": [
+			{"id": "remero", "at": [24, 4], "actor": "remero", "facing": "left", "team": [["barbillo", 10], ["cigona", 11]], "gives": "cantimplora"},
+			{"id": "hortelana", "at": [14, 7], "actor": "hortelana", "facing": "left", "team": [["cardillo", 11], ["muellin", 12], ["liebarro", 12]], "gives": "bocata"},
+			{"id": "chatarrero", "at": [19, 21], "actor": "chatarrero", "facing": "left", "team": [["latacol", 13], ["chatarraca", 13], ["barbazo", 14]], "gives": "tortilla"},
+			{"id": "guardia_mejorada", "at": [10, 23], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
+		],
+		"finds": [{"id": "find_vega", "at": [2, 8], "item": "palomitas"}],
+		"signs": [{"at": [17, 1], "text": "sign_vega"}], "pictures": {"14,14": "catedral_7"},
+		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
+	},
+	"casa": {
+		"rows": [
+			"NNNNNNNNNN",
+			"NY4Y5YY3YN",
+			"NnnnnnnnnN",
+			"N6nn2nnndN",
+			"NnnnnnnnnN",
+			"Nn1nnnnn6N",
+			"NnnngnnnnN",
+			"NNNNnNNNNN",
+		],
+		"exits": [{"at": [4, 7], "to": "valleaguado", "land": [4, 4]}],
+		"npcs": [],
+		"finds": [],
+		"signs": [{"at": [4, 1], "text": "sign_tele"}, {"at": [2, 1], "text": "sign_libros"}, {"at": [8, 3], "text": "sign_cama"}], "pictures": {},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"luisin": {
+		"rows": [
+			"NNNNNNNNNNNN",
+			"NYGY4Y5Y7YYN",
+			"NnnnnnnnnnnN",
+			"Nn21nnnnnndN",
+			"NnnnnnnnnnnN",
+			"Nn9nnnnnnn6N",
+			"NnnnngnnnnnN",
+			"NNNNNnNNNNNN",
+		],
+		"exits": [{"at": [5, 7], "to": "casco", "land": [11, 4]}],
+		"npcs": [
+			{"id": "luisin", "at": [6, 3], "actor": "luisin", "facing": "down",
+				"champion": ["campanaria", "acequion", "hornazo", "cardonal", "relampardal", "trasnochon"]},
+		],
+		"finds": [],
+		"signs": [{"at": [8, 1], "text": "sign_vitrina"}, {"at": [4, 1], "text": "sign_figuras"}, {"at": [6, 1], "text": "sign_consola"},
+			{"at": [2, 3], "text": "sign_pc"}, {"at": [2, 5], "text": "sign_comics"}, {"at": [10, 3], "text": "sign_peluche"}],
+		"pictures": {},
+		"looks": {"G": "poster", "4": "figuras", "5": "consola", "7": "vitrina", "2": "pc", "1": "silla", "9": "comics", "d": "cama_peluche"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"catedral": {
+		"rows": [
+			"ZZZZZZZZZZZZ",
+			"ZZZVZZZZVZZZ",
+			"ZzzzzzzzzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzHzzzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzzmuzzzZ",
+			"ZzyzzzzzzyzZ",
+			"ZzzzzzzzzzzZ",
+			"ZZZZZzzZZZZZ",
+		],
+		"exits": [{"at": [5, 9], "to": "vega", "land": [17, 21]}, {"at": [6, 9], "to": "vega", "land": [17, 21]}],
+		"npcs": [],
+		"finds": [{"id": "find_catedral", "at": [10, 2], "item": "tortilla"}],
+		"signs": [{"at": [2, 3], "text": "sign_catedral"}], "pictures": {},
+		"wild": ["chatarraca", "latacol", "muellin"], "night": ["nocturcio"], "rare": "lucerna", "levels": [11, 13], "lair": "z", "one_in": 12,
+	},
+}
+
+
+## The picture of a thing of `map` that the tiles call `usual`: the map's own for that letter when
+## it is drawn, else the usual one.
+static func look(map: String, letter: String, usual: String) -> String:
+	var own: String = MAPS[map].get("looks", {}).get(letter, "")
+	return own if own != "" and ResourceLoader.exists("res://assets/objects/%s.png" % own) else usual
+
+
+## The champion's team: every creature at CHAMPION_LEVEL, with its strongest techniques picked.
+static func champion_team(npc: Dictionary) -> Array:
+	var team: Array = []
+	for species: String in npc.get("champion", []):
+		var m := LillomonMonster.new(species, CHAMPION_LEVEL)
+		m.train()
+		team.append(m)
+	return team
+
+
+static func rows(map: String) -> Array:
+	return MAPS[map].rows
+
+
+static func size(map: String) -> Vector2i:
+	return Vector2i(str(MAPS[map].rows[0]).length(), MAPS[map].rows.size())
+
+
+## The tile at `at`, "T" outside the map.
+static func tile(map: String, at: Vector2i) -> String:
+	var s := size(map)
+	if at.x < 0 or at.y < 0 or at.x >= s.x or at.y >= s.y:
+		return "T"
+	return str(MAPS[map].rows[at.y])[at.x]
+
+
+## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the
+## end of a street that leaves the map without a way out.
+static func walkable(map: String, at: Vector2i) -> bool:
+	if tile(map, at) == "D" and not exit_at(map, at).is_empty():
+		return true
+	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
+		return false
+	# A building's picture rises over the row behind its roof, and the tops of the woods along the
+	# bottom of a map over the row behind them: whoever stood there would not be seen.
+	var under := tile(map, at + Vector2i.DOWN)
+	if under == "R" or (under == "T" and at.y + 2 == size(map).y):
+		return false
+	return npc_at(map, at).is_empty()
+
+
+## True for ground on the rim of `map` that no exit takes anywhere: a street drawn on past the
+## map, for towns the demo does not hold.
+static func closed_way(map: String, at: Vector2i) -> bool:
+	var s := size(map)
+	if at.x != 0 and at.y != 0 and at.x != s.x - 1 and at.y != s.y - 1:
+		return false
+	if not WALKABLE.contains(tile(map, at)):
+		return false
+	for e in MAPS[map].exits:
+		if Vector2i(e.at[0], e.at[1]) == at:
+			return false
+	return true
+
+
+## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile.
+static func npc_at(map: String, at: Vector2i) -> Dictionary:
+	for n in MAPS[map].npcs:
+		if not n.has("walks") and Vector2i(n.at[0], n.at[1]) == at:
+			return n
+	return {}
+
+
+## A leader's strongest creature stands at LEADER_BASE with no stamps held and LEADER_STEP higher for each.
+const LEADER_BASE := 11
+const LEADER_STEP := 4
+
+
+## A leader's `team` [[species, level]] for a player with `stamps` stamps, `offset` levels by the
+## difficulty: every creature moved by the same levels, and grown into what it would be by then.
+static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
+	var top := 0
+	for member in team:
+		top = maxi(top, int(member[1]))
+	var shift := LEADER_BASE + LEADER_STEP * stamps + offset - top
+	var out := []
+	for member in team:
+		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
+		out.append([LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level), level])
+	return out
+
+
+## The person `id` of `map`, {} for nobody.
+static func npc(map: String, id: String) -> Dictionary:
+	for n in MAPS[map].npcs:
+		if n.id == id:
+			return n
+	return {}
+
+
+static func sign_at(map: String, at: Vector2i) -> String:
+	for s in MAPS[map].signs:
+		if Vector2i(s.at[0], s.at[1]) == at:
+			return s.text
+	return ""
+
+
+## True when the way out `exit` is open to whoever holds `stamps`: some ask for one (its `stamp`).
+static func exit_open(exit: Dictionary, stamps: Array) -> bool:
+	return not exit.has("stamp") or stamps.has(exit.stamp)
+
+
+## The ground of `map` that creatures come out of.
+static func lair(map: String) -> String:
+	return MAPS[map].get("lair", ",")
+
+
+## True when a walker on `from` may step toward `to`, the next tile: onto open ground, or down a
+## ledge when the ground under it is open (the stride then ends there, see landing).
+static func can_step(map: String, from: Vector2i, to: Vector2i) -> bool:
+	if tile(map, to) == LEDGE:
+		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN)
+	var here := tile(map, from)
+	var there := tile(map, to)
+	if RAISED.contains(here) != RAISED.contains(there) and here != STAIRS and there != STAIRS \
+			and not (RAISED.contains(here) and to - from == Vector2i.DOWN):
+		return false
+	return walkable(map, to)
+
+
+## Where a stride from `from` toward `to` ends: `to`, or the tile under a ledge.
+static func landing(map: String, to: Vector2i) -> Vector2i:
+	return to + Vector2i.DOWN if tile(map, to) == LEDGE else to
+
+
+## The things lying on the ground of `map`.
+static func obstacles(map: String) -> Array:
+	return MAPS[map].get("obstacles", [])
+
+
+static func finds(map: String) -> Array:
+	return MAPS[map].get("finds", [])
+
+
+## The exit under `at`: {to, land} or {}.
+static func exit_at(map: String, at: Vector2i) -> Dictionary:
+	for e in MAPS[map].exits:
+		if Vector2i(e.at[0], e.at[1]) == at:
+			return e
+	return {}
+
+
+static func is_night(hour: int) -> bool:
+	return hour >= NIGHT[0] or hour < NIGHT[1]
+
+
+## The species that come out of `map`'s tall grass at `hour`, the rare one aside.
+static func pool(map: String, hour: int) -> Array:
+	var m: Dictionary = MAPS[map]
+	return m.wild + (m.night if is_night(hour) else [])
+
+
+## Every species that lives wild in some map.
+static func locals() -> Array:
+	var out: Array = []
+	for id in MAPS:
+		for species in MAPS[id].wild + MAPS[id].night + ([MAPS[id].rare] if MAPS[id].rare != "" else []):
+			if not out.has(species):
+				out.append(species)
+	return out
+
+
+## A wild creature for a step on tall grass at `roll`, `pick` and `luck` (each 0 to 1): {} for
+## none. It never stands above `best` - 1, the level under the player's strongest creature.
+static func encounter(map: String, at: Vector2i, roll: float, pick: float, hour := 12, best := 99, luck := 1.0) -> Dictionary:
+	var m: Dictionary = MAPS[map]
+	var around := pool(map, hour)
+	if not lair(map).contains(tile(map, at)) or around.is_empty() or roll >= 1.0 / int(m.get("one_in", ENCOUNTER_ONE_IN)):
+		return {}
+	var which: String = around[mini(int(pick * around.size()), around.size() - 1)]
+	if m.rare != "" and luck < 1.0 / RARE_ONE_IN:
+		which = m.rare
+	var span: int = m.levels[1] - m.levels[0] + 1
+	var level: int = m.levels[0] + int(pick * 97.0) % span
+	return {"species": which, "level": clampi(level, 2, maxi(2, best - 1))}

@@ -1,0 +1,7 @@
+Beta 0.15
+- Cada técnica tiene tres nombres según su fuerza, y cada forma final su técnica propia
+- Cuatro estados nuevos y técnicas de apoyo para montar tu estrategia
+- Usa técnicas en el mapa: una zarza en La Cañada esconde algo
+- Parlotín pega el estirón a Parlanchón, y luego a Pregonal, Siestal o Chulapal
+- La comida cura hasta un tope: la mochila ayuda pero no decide
+- Botones más grandes, sonido sí/no y muchos retoques

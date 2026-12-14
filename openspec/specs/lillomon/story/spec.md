@@ -1,0 +1,458 @@
+# Capability: story
+
+The demo's route from the farm to the first stamp, the people on it, money, and the saved game.
+
+- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
+  `engine/lillomon/game/feedback.gd`, `engine/lillomon/view/screens.gd`
+- **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)
+
+---
+
+### Requirement: The route to the stamp
+
+A new game SHALL start at the farm, which cannot be left without a lillomon. Choosing one brings
+the rival and a fight, then Coslada opens. After three captures the rival waits at the station;
+beating him opens the road to San Fernando. The leader wants her two apprentices beaten first and
+then gives the stamp. Losing a fight wakes the player, healed, where the team last rested. The
+rival's second team stands a level under the player's strongest and never past two under the first
+leader's, so training one creature far ahead does not raise him out of reach.
+
+#### Scenario: gates
+- **WHEN** the player tries the road to San Fernando before the rematch **THEN** the rival stops them
+- **WHEN** the leader is spoken to before her apprentices are beaten **THEN** she does not fight
+- **WHEN** the leader is beaten **THEN** the stamp is on the pass and saved
+- **WHEN** the player's strongest stands far above the first leader's **THEN** the rival's second team stays two under hers
+- *Verifies:* `test_the_farm_cannot_be_left_without_a_lillomon`,
+  `test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens`,
+  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
+  `test_the_road_to_san_fernando_waits_for_the_rematch`,
+  `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`,
+  `test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_first_leader`
+
+### Requirement: Trainers ask first
+
+Somebody who waits for a fight SHALL ask for it and take no for an answer: after their own lines
+comes "¿Combate?" with "Sí" and "Ahora no". The focus waits on "Ahora no", and going back means no.
+A no sets nothing and they ask again the next time. The rival's first fight, at the farm, is not
+asked; his second and the leader's may be declined, and the road they guard stays shut until they
+are won. A mark hangs over whoever would fight if asked now, and goes once they are beaten.
+
+#### Scenario: a question before a fight
+- **WHEN** a trainer is spoken to **THEN** they ask, and "Ahora no" leaves no fight, no flag and no coins
+- **WHEN** they are spoken to again **THEN** they ask again, and "Sí" starts the fight
+- **WHEN** a controller is in use **THEN** the focus is on "Ahora no", and B answers no without leaving the map
+- **WHEN** the player takes their first lillomon **THEN** the rival's fight starts unasked
+- *Verifies:* `test_a_trainer_asks_first_and_a_no_leaves_them_to_be_asked_again`,
+  `test_the_question_waits_on_no_and_going_back_means_no`,
+  `test_choosing_a_lillomon_brings_the_rival_and_a_fight_then_coslada_opens`
+
+#### Scenario: declining the fights that open the way
+- **WHEN** the rival's second fight is declined **THEN** he waits at the station and the road to San Fernando stays shut
+- **WHEN** the leader is declined **THEN** no stamp is given and she asks again
+- *Verifies:* `test_the_rematch_and_the_leader_may_be_declined_and_the_road_stays_shut`
+
+#### Scenario: the mark of a fight on offer
+- **WHEN** a map is entered **THEN** each unbeaten trainer carries the mark, the leader only once her apprentices are beaten
+- **WHEN** a trainer is beaten **THEN** their mark goes
+- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`
+
+### Requirement: Faces and figures
+
+Somebody of a map SHALL speak with a face when one is drawn for them, for their trade or for their
+figure, and with none otherwise. In a fight a trainer SHALL stand behind their creature, with one
+mark for each creature they bring; nobody stands behind a wild one. A wild fight, a trainer's and
+the leader's SHALL each play their own tune and a won fight the win tune; a tune not composed yet
+gives way to the trainer's, or to none, without an error.
+
+#### Scenario: who is speaking and who is fighting
+- **WHEN** a person with no picture speaks **THEN** the box shows their name and no face
+- **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
+- **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
+- **WHEN** anybody who fights is met **THEN** they go by a first name and have a walking figure, a figure for the fight and a face
+- *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
+  `test_every_trainer_has_a_first_name_a_figure_and_a_portrait`,
+  `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
+  `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
+
+### Requirement: People to talk to
+
+Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) SHALL have at least
+four people who only talk, and whoever only talks SHALL say something else when spoken to again,
+coming round to the first after the last; Aunt Tere speaks by the stage of the story, and the
+guard at the bridge has his two lines and says so. A beaten trainer SHALL have more than one thing
+to say too, but the leader, who shows the closing screen again. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
+a straight line between two tiles and back, in plain sight, off the ways in and out, standing a
+while at each end. They SHALL not step onto the player or onto a tile the player is stepping to,
+the player SHALL not step onto theirs, and they SHALL stand still while anybody is speaking.
+
+#### Scenario: talking twice
+- **WHEN** somebody who only talks is spoken to a second time **THEN** they say something else
+- **WHEN** a beaten trainer is spoken to a second time **THEN** they say something else
+- *Verifies:* `test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_to_say`,
+  `test_people_say_something_new_each_time_and_come_round_again`
+
+#### Scenario: somebody walking
+- **WHEN** the player stands on the next tile of a walker's beat **THEN** the walker waits
+- **WHEN** a walker sets off **THEN** the tile ahead and the one they leave are both taken until they arrive
+- **WHEN** a game saved on the first tile of a beat is opened **THEN** the walker is at the other end
+- *Verifies:* `test_somebody_on_a_beat_walks_it_gives_way_and_turns_round`,
+  `test_a_beat_is_a_straight_open_line_in_plain_sight_with_a_way_round`
+
+### Requirement: Home has an inside
+
+The door of the player's house in Valleaguado SHALL lead into a room with walls on its sides and a
+back wall seen face on, and the room's way out SHALL lead back to the doorstep. The bed, the
+bookcase and the television SHALL each have something to say.
+
+#### Scenario: going home
+- **WHEN** the player walks into the door of home **THEN** they stand on the mat inside
+- **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
+- *Verifies:* `test_the_door_of_home_leads_into_a_room_with_walls_and_back_out`
+
+### Requirement: The champion's house
+
+The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
+a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the league's
+champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
+fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
+level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
+Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
+Beating him SHALL dress the hero on the map in a champion's scarf from then on. The first win
+SHALL be kept on record with the game, the team used and the time played by then, never written
+over, and told on the pass; a game with a win but no record takes it from its next win. The Champion's
+Stamp is not his to give at home: the pass SHALL show it, apart from the leaders' stamps and never
+counted with them, once the league is won, which nothing in the demo does.
+
+#### Scenario: the house and its room
+- **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
+- **WHEN** the player walks out past the mat **THEN** they stand on the doorstep
+- **WHEN** the room names a picture of its own for a piece of furniture **THEN** that picture is used once it is drawn, and the usual one until then
+- *Verifies:* `test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back`
+
+#### Scenario: tips, then a fight for whoever insists
+- **WHEN** he is spoken to **THEN** he gives a tip, and a different one the next time
+- **WHEN** he is spoken to for the third time in a row **THEN** he asks "¿Combate?", and a no costs nothing
+- **WHEN** every tip has been heard **THEN** the tips come round again, and the second time in a row is enough for the offer
+- *Verifies:* `test_the_champion_gives_a_different_tip_each_time_and_offers_a_fight_to_whoever_insists`
+
+#### Scenario: his team
+- **WHEN** his team is made **THEN** it is six final forms at level 60, each using its hardest hit of its own elements, and somebody in it stands up to every element
+- *Verifies:* `test_the_champion_s_team_is_at_level_60_in_final_forms_and_covers_itself`
+
+#### Scenario: losing to him
+- **WHEN** the player loses on easy **THEN** he has played as on hard, the team is healed in his room, no coin is lost, the last place rested is unchanged, the player can walk away and he can be asked again
+- *Verifies:* `test_losing_to_the_champion_costs_nothing_and_leaves_the_player_on_their_feet_in_his_room`
+
+#### Scenario: beating him
+- **WHEN** the player beats him **THEN** the flag of it is kept, the prize is paid that first time only, and he offers a fight again with the same team
+- *Verifies:* `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: the champion's scarf
+- **WHEN** the player beats him for the first time **THEN** he gives a champion's scarf and the hero wears it at once
+- **WHEN** the game is opened again or the map changes **THEN** the hero, girl or boy, still walks in it
+- **WHEN** a hero's sheet with the scarf is not drawn **THEN** the plain sheet is used
+- *Verifies:* `test_the_hero_wears_the_champion_s_scarf_once_luisin_is_beaten`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: the record of the first win
+- **WHEN** the player beats him at home for the first time **THEN** the game keeps the team that went into the fight, species and level in order, and the time played by then
+- **WHEN** the player beats him again **THEN** the record is not written over
+- **WHEN** a game that beat him before records were kept beats him again **THEN** that win is the one recorded
+- **WHEN** he has been beaten **THEN** the pass has a section for the record, headed by the time played, with the team's creatures small in a row and each one's level under it, and he quotes the time when he is asked for another fight
+- **WHEN** the game is on the map, in a fight or on a screen of the world **THEN** its time played adds up, and is saved with it; the title does not count, and neither does the time the game spent paused or in the background
+- *Verifies:* `test_the_pass_and_the_resting_place_are_saved`,
+  `test_a_game_that_beat_the_champion_before_records_were_kept_gets_one_from_its_next_win`,
+  `test_the_time_played_is_counted_on_the_map_and_the_first_win_is_shown_on_the_pass`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+#### Scenario: the Champion's Stamp
+- **WHEN** the league has been won **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes
+- **WHEN** the pass counts its stamps or a road asks for one **THEN** the Champion's Stamp is not among them
+- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the league is not won
+- *Verifies:* `test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_leaders`,
+  `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
+
+### Requirement: An answer to the first leader
+
+The grass of La Cañada, on the way to the Real Sitio, SHALL hold as one of its common creatures one
+whose element beats two of the leader's three, at a level near hers and no harder to catch than the
+other common ones; the sign at La Cañada SHALL name it and what its element beats.
+
+#### Scenario: a starter that struggles
+- **WHEN** the player walks the grass of La Cañada **THEN** about one creature in three is a Chivasco, of fire, which beats her plant and her metal
+- **WHEN** the player reads the sign of La Cañada **THEN** it names the Chivasco and what fire beats
+- *Verifies:* `test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so`
+
+### Requirement: The road toward Mejorada
+
+The path south of the Real Sitio SHALL open to whoever holds the first stamp and turn back
+whoever does not, and SHALL lead to the Vega del Jarama, a route with tall grass, three
+trainers whose strongest stand at levels 10 to 14 and who ask before they fight and shut no way, and
+a thing to find. A ledge on it SHALL be jumped down in one stride and never climbed. A raised bank
+SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
+earth wall stands under it. At its end a
+cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
+less often than in grass, a plaque and a thing to find; nobody stands in it. The guard SHALL stand
+at the route's far end, where the road leaves the demo.
+
+#### Scenario: past the first stamp
+- **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
+- **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
+- **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
+- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
+- **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
+- **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
+- *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
+  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
+  `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
+  `test_a_ledge_is_jumped_down_and_never_climbed`,
+  `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
+
+### Requirement: A place says its name
+On entering a place its name SHALL be written for a moment across the top of the screen, in the
+middle. A room does not fill a screen on its side: where the room reaches up under the name, the
+name SHALL be written in the band beside the room, or under the room when that band is too thin,
+not over its furniture. The line that tells the goal SHALL be written under the name whenever the
+name is off a room, and keep its place at the top otherwise.
+
+#### Scenario: the name of a room with the phone on its side
+- **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
+- **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
+- **WHEN** the band is too thin for it **THEN** its name is under the room
+- **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
+- **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
+- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
+  `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
+
+### Requirement: The world is drawn on whole pixels
+The world has one tile size, which every view reads. Its zoom is chosen for the screen so that one
+pixel of the art is a whole number of screen pixels, upright and sideways, and the map is laid on
+whole screen pixels. A walking sheet gives its own frame size: four frames across and a row for
+each way faced, so people of any height stand by their drawn feet and a mark rests on their head.
+
+#### Scenario: a whole number of screen pixels to an art pixel
+- **WHEN** the game is shown on a phone 720, 1080, 1220, 1260 or 1440 across, a tablet or a handheld sideways **THEN** an art pixel covers a whole number of screen pixels and a tile stays near its size
+- **WHEN** there is no window yet **THEN** the zoom is the one of the 720 base
+- *Verifies:* `test_an_art_pixel_is_a_whole_number_of_screen_pixels_on_every_screen`
+
+#### Scenario: people of any frame size
+- **WHEN** a walking sheet is 64x128 or 128x192 **THEN** its frame is a quarter of each side
+- **WHEN** somebody is put on the map **THEN** their drawn feet are just above the foot of their tile, and a mark over them rests on their drawn head
+- *Verifies:* `test_a_walking_sheet_gives_its_own_frame_size`,
+  `test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame`
+
+### Requirement: Panels that read at their own size
+
+A panel whose contents are taller than the screen SHALL scroll, with its last row kept under the
+list, and never be made smaller to fit its height. The team screen SHALL say the game saves
+itself and have its way back across the whole width. A creature's page SHALL show its breath as
+it stands out of its top, and mark the one that goes first without a button that does nothing.
+The goal line and a place's name SHALL stand on a dark backing of their own.
+
+#### Scenario: nine techniques
+- **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen
+- *Verifies:* `test_a_panel_too_tall_for_the_screen_scrolls_at_its_own_size`
+
+#### Scenario: what a new player looks for
+- **WHEN** the team screen is open **THEN** it says the game saves itself and the way back runs its whole width
+- **WHEN** a creature's page is open **THEN** its breath is among its figures and no button is dead
+- **WHEN** the box is open **THEN** its page arrows are a whole finger across
+- *Verifies:* `test_the_team_and_creature_pages_say_what_a_new_player_looks_for`
+
+### Requirement: Nobody walks out of sight
+
+A tree's crown is drawn over the tile above it. Inside a map, no tile that can be walked SHALL
+lie right above a tree; along the wood that rims a map a walker may pass half behind it.
+
+#### Scenario: no path under a crown
+- **WHEN** any map is read **THEN** no walkable tile lies above a tree that is not in the two outer columns
+- **WHEN** the south path of Valleaguado is walked **THEN** every tile of it is in full view, with hedges under it
+- *Verifies:* `test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map`
+
+### Requirement: Things to find
+
+Maps SHALL hold things lying on open ground, in sight and off the ways in and out. The action
+button facing one SHALL put it in the bag and say what it is; each is found once in a game and the
+save keeps that.
+
+#### Scenario: picking something up
+- **WHEN** the player takes a thing found on the ground **THEN** the bag holds one more of it and the ground is clear
+- **WHEN** the map is entered again, or the game opened again **THEN** it is not there
+- *Verifies:* `test_a_thing_found_goes_in_the_bag_once_and_is_gone_for_good`,
+  `test_things_to_find_lie_in_sight_on_open_ground_one_flag_each`
+
+### Requirement: A technique opens the way
+
+A map MAY hold an obstacle that a technique opens. In La Cañada a dry bramble shuts the corner
+in the north-east, with two bags of popcorn and a canteen behind it. The action button facing
+an obstacle SHALL list only who can open it: one row for each creature of the party still
+standing that has learnt a technique of fire or metal, chosen for its fights or not, with the
+creature's small sprite and the cheapest such technique it knows under its name at the creature's
+own strength, and nothing else: no cost and no breath; never the whole list of techniques. Every
+row can be pressed. Choosing a row whose creature is short of the breath the technique costs at
+the strength the obstacle asks SHALL say in one line that it is out of breath and how breath comes
+back (walking, a bench, a canteen), and the obstacle stays. Any other row SHALL take that breath
+from the creature and open the
+obstacle for good, kept in the saved game. With no such technique in the party the button SHALL
+say one line naming the elements that would do, or that the party lacks the strength, and open
+nothing.
+
+The warden of La Cañada, named as such, SHALL point at the bramble and say what clears it, and La Cañada has a
+bench.
+
+Breath spent on the map stays spent. Each creature standing SHALL get one of breath back every
+four steps, never over its top, and all of it on a bench, at the vet's, from a canteen and at the
+end of a fight, as before.
+
+#### Scenario: only what can open it
+- **WHEN** the player faces the bramble with a Cangrillo that knows a metal hit, a Chispín, a Chivasco out of breath and a creature that is down **THEN** the menu has Cangrillo's row and Chivasco's, each its sprite and its technique and no more, and the way out, one under another
+- **WHEN** a Hornazo that knows several fire techniques is in the party **THEN** it has one row, with the cheapest, and choosing it costs that technique's breath
+- **WHEN** the way out is chosen **THEN** nothing is spent and the bramble stays
+- *Verifies:* `test_the_bramble_lists_only_what_can_open_it`
+
+#### Scenario: nobody can
+- **WHEN** nobody in the party has learnt a technique of fire or metal **THEN** one line says what would burn or cut it, no menu opens and the bramble stays
+- **WHEN** an obstacle asks a strength the party's fire creature has not reached **THEN** it is not listed
+- *Verifies:* `test_nobody_able_gets_a_hint_and_the_bramble_stays`
+
+#### Scenario: opened for good
+- **WHEN** the row of a Chivasco out of breath is chosen **THEN** one line says it is out of breath and how breath comes back, nothing is spent and the bramble stays
+- **WHEN** Cangrillo's row is chosen **THEN** it pays the breath, the bramble is gone and both are in the saved game
+- **WHEN** the map is entered again **THEN** the bramble is not there, and what lay behind it can be taken: two bags of popcorn and a canteen
+- *Verifies:* `test_opening_the_bramble_costs_breath_and_is_kept`
+
+#### Scenario: breath comes back
+- **WHEN** the player walks four steps **THEN** each creature standing has one more of breath, never over its top, and one that is down has none
+- **WHEN** the party sits on a bench, is healed, drinks from a canteen or ends a fight **THEN** its breath is full
+- *Verifies:* `test_breath_spent_on_the_map_comes_back_walking_and_on_a_bench`
+
+#### Scenario: no starter is left out
+- **WHEN** a game is played with any starter **THEN** by La Cañada its party can open the bramble: Cangrillo and Lagarroca with a technique of their own from level 7, Chispín with the Chivasco that lives in that grass
+- **WHEN** the map is looked at **THEN** the bramble is the only way to what lies behind it, nothing else to find lies beside it, the map has a bench and the warden's lines name the bramble and fire
+- *Verifies:* `test_every_starter_can_open_the_bramble_with_what_the_road_gives`
+
+### Requirement: Out of the way, and quiet when asked
+
+The pad and the Team button SHALL not be drawn while a line of dialogue or a question is on
+screen, and come back with the world; the Team button is a full finger tall. The team screen
+SHALL have a sound switch beside the text speed: off, no effect or music is heard, and the
+choice is kept for the next time the game is opened.
+
+#### Scenario: nothing over the words
+- **WHEN** a line is said or a trainer asks **THEN** the pad is hidden, and it is back when the words go
+- *Verifies:* `test_the_pad_gives_way_to_a_line_and_comes_back`
+
+#### Scenario: sound off
+- **WHEN** the sound button of the team screen is pressed **THEN** effects and music are off, the button says so and the setting is stored; pressed again, they are back
+- *Verifies:* `test_sound_is_switched_off_and_on_from_the_team_screen_and_kept`
+
+### Requirement: The demo's end
+
+Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
+game went (build, difficulty, team, seen, owned and caught) and a button that shares that with
+three questions to answer, through the share sheet, or the clipboard where there is none. The
+leader shows it again whenever she is spoken to. The message carries nothing about the person.
+
+#### Scenario: the closing screen
+- **WHEN** the leader is beaten **THEN** the closing screen is up and the world waits until "Keep playing"
+- **WHEN** she is spoken to again **THEN** she does not fight and the screen opens again
+- **WHEN** the message is built **THEN** it has the build, the difficulty, the team and the three questions, in the game's language
+- *Verifies:* `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_the_feedback_message_says_how_the_game_went_and_asks_three_questions`
+
+### Requirement: Money, shops and the vet
+
+A beaten trainer SHALL pay by the level of their strongest creature, and so does the rival each
+time he is beaten. Food gives back health up to a fixed amount, the same for a leader's creature
+as for the player's, and its card says how much: a bocata half the creature's health and never
+over 30, a wedge of tortilla up to 75. San Fernando's shop sells the wedge, which also
+clears what ails a creature, for more than two bocatas. A shop sells at its price and
+refuses without enough coins. The vet heals at once for a fee, takes what the player has when it is
+less, and is where the player wakes after a lost fight.
+
+#### Scenario: coins
+- **WHEN** the player buys with too few coins **THEN** nothing is sold
+- **WHEN** the vet heals **THEN** the team is whole and the fee is paid
+- **WHEN** the rival is beaten at the station **THEN** he pays by the level of his strongest
+- **WHEN** a wedge of tortilla is given to a hurt, ailing creature **THEN** it is healed and well, and a fallen one is not raised
+- **WHEN** a bocata or a wedge is given to a creature at level 12 or at level 50 **THEN** it gets the same health back, never over its top
+- **WHEN** a bocata is given to a creature with less than 60 health in all **THEN** it gets half its health back
+- *Verifies:* `test_a_shop_sells_at_its_price_and_refuses_without_enough_coins`,
+  `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
+  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`,
+  `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
+  `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
+  `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
+
+### Requirement: Three games side by side
+
+The game SHALL keep three games apart, each with the difficulty it was started on; the first is
+where the only game of an earlier beta is found. A game is erased from its own row, after asking.
+
+#### Scenario: one game does not touch another
+- **WHEN** a game is saved or erased **THEN** the other two are as they were, and an earlier beta's game opens as the first
+- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`
+
+### Requirement: Saved games and the back button
+
+The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
+earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
+the team, from the team to the world, from the world (saving) or a half-chosen new game to the
+title, and only from the title out of the game. A tune loops at its end.
+
+#### Scenario: keeping a game
+- **WHEN** a save of the last beta is loaded **THEN** its party, stamps and coins are there and the difficulty is normal
+- **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
+- **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
+- **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
+- *Verifies:* `test_the_save_keeps_the_party_the_box_and_the_bag`, `test_a_saved_game_of_the_last_beta_still_loads`,
+  `test_a_game_saved_before_the_time_played_was_kept_loads_with_none_and_no_record`,
+  `test_an_older_save_counts_its_captures_and_keeps_its_story`,
+  `test_the_phone_s_back_button_closes_the_team_screen`,
+  `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
+  `test_a_tune_loops_at_its_end_and_not_before`
+
+### Requirement: Somebody to fight on the way
+
+Every map between the first town and the first stamp SHALL have a trainer who asks for a fight
+when spoken to, with more than one creature, and the leader SHALL bring three.
+
+#### Scenario: trainers before the leader
+- **WHEN** the player walks from the wetland to the Real Sitio **THEN** each map on the way, the Puerto and the Casco among them, has a trainer with two creatures or more
+- **WHEN** the player meets the first leader **THEN** she has three creatures
+- *Verifies:* `test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight`
+
+### Requirement: Played with a controller or a keyboard
+
+The game SHALL be playable without touching the screen: the directions walk and move between
+buttons, A talks and presses the button in focus, B goes one step back and Start, X or Y opens the
+team from the map. On the map B (or Shift) held SHALL make the player run, a step in about half
+the time, and does not leave the map; on a touch screen a switch beside the action button SHALL do
+the same without holding, start switched on and be kept between sessions. While such a device is in use one button of the screen on top SHALL hold the
+focus, ringed; on the map none does. A touch puts the focus away.
+
+#### Scenario: a controller in the menus and on the map
+- **WHEN** a controller button is pressed on the title **THEN** a button of the title holds the focus
+- **WHEN** the player is on the map **THEN** no button holds the focus and Start opens the team
+- **WHEN** the screen is touched **THEN** the focus goes away
+- **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
+- **WHEN** a game is opened for the first time **THEN** the run switch is on
+- **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
+- *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
+  `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`
+
+### Requirement: The maps follow the town
+
+The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
+the old town; the Humedal SHALL NOT open on the old town. A street drawn on past the rim of a map
+with no way out there SHALL stop the player at the rim and say that it leaves the demo.
+
+#### Scenario: from the wetland to the old town
+- **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
+- *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
+
+#### Scenario: a street that leaves the demo
+- **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why
+- *Verifies:* `test_a_street_that_leaves_the_map_with_no_way_out_stops_the_player_and_says_so`

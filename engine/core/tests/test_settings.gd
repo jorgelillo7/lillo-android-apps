@@ -72,6 +72,19 @@ func test_a_failed_save_never_touches_the_saved_file() -> void:
 	assert_eq(FileAccess.get_file_as_string(PATH), before)
 
 
+func test_a_debug_run_may_name_its_own_settings_file_and_a_released_one_may_not() -> void:
+	assert_false(LilloSettings.take_option(["--lang=es"], true), "no option, no redirect")
+	assert_false(LilloSettings.take_option(["--settings=" + PATH], false), "a released build ignores it")
+	assert_eq(LilloSettings.redirect, "")
+	assert_true(LilloSettings.take_option(["--settings=" + PATH], true))
+	assert_eq(LilloSettings.target(), PATH)
+	var real := FileAccess.get_file_as_string(LilloSettings.PATH)
+	LilloSettings.write("sound", false)
+	assert_false(LilloSettings.read("sound", true), "the named file is the one read and written")
+	LilloSettings.redirect = ""
+	assert_eq(FileAccess.get_file_as_string(LilloSettings.PATH), real, "and the player's own is as it was")
+
+
 func test_a_redirect_keeps_the_real_settings_untouched() -> void:
 	var real := FileAccess.get_file_as_string(LilloSettings.PATH)
 	LilloSettings.redirect = PATH

@@ -10,11 +10,18 @@ made again or varied). Reference images steer the style and the characters: pass
 image to keep a set consistent. --transparent asks for a flat chroma background and keys it out to
 alpha: green by default, magenta (--key magenta) for subjects that are green themselves.
 
+The default model, gemini-nano-banana-3, goes through the Interactions API: with --transparent it
+returns a real alpha channel (nothing is keyed out, so --key is ignored), and its token use, which
+is what it is billed by, is printed and written to OUT.prompt.txt. --model gemini-3-pro-image
+uses the older generateContent model, which keys a chroma background out instead. Wrappers do not
+forward --model: set LILLO_GEMINI_IMAGE_MODEL=gemini-3-pro-image to run any of them on the older
+model, e.g. to redraw one piece of a set first drawn with it.
+
 The API key never touches a file: it comes from GEMINI_API_KEY when set, else from this Mac's
 Keychain (service LILLO_GEMINI_KEYCHAIN, default "lillo-gemini-android"). That key belongs to the
 Android project (lilloapps-play-publishing), with a daily cap per image model, so Android's
-Gemini spend is billed and metered apart from the other repos. Image generation is billed per
-image.
+Gemini spend is billed and metered apart from the other repos. gemini-3-pro-image is billed per
+image; gemini-nano-banana-3 by tokens.
 """
 
 from __future__ import annotations
@@ -25,11 +32,16 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-DEFAULT_MODEL = "gemini-3-pro-image"
+INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interactions"
+INTERACTIONS_REVISION = "2026-05-20"
+DEFAULT_MODEL = os.environ.get("LILLO_GEMINI_IMAGE_MODEL", "gemini-nano-banana-3")
+# Models served by the Interactions API, with native transparent output.
+NATIVE_ALPHA = ("gemini-nano-banana-3",)
 
 
 def api_key() -> str:
@@ -70,6 +82,47 @@ def generate(prompt: str, refs: list[Path], model: str, aspect: str | None) -> b
     raise SystemExit(f"No image in the answer: {json.dumps(answer)[:500]}")
 
 
+def _image_in(node) -> str | None:
+    """The first base64 image found anywhere in an Interactions answer."""
+    if isinstance(node, dict):
+        if node.get("type") == "image" and isinstance(node.get("data"), str):
+            return node["data"]
+        node = list(node.values())
+    if isinstance(node, list):
+        for child in node:
+            found = _image_in(child)
+            if found:
+                return found
+    return None
+
+
+def generate_native(prompt: str, refs: list[Path], model: str, aspect: str | None, transparent: bool) -> tuple[bytes, dict]:
+    """The image a NATIVE_ALPHA model returns, with alpha when `transparent`, and the answer's token usage."""
+    parts: list[dict] = [{"type": "text", "text": prompt}]
+    for ref in refs:
+        mime = "image/png" if ref.suffix.lower() == ".png" else "image/jpeg"
+        parts.append({"type": "image", "mime_type": mime, "data": base64.b64encode(ref.read_bytes()).decode()})
+    form: dict = {"type": "image", "mime_type": "image/png"}
+    if transparent:
+        form["background"] = "transparent"
+    if aspect:
+        form["aspect_ratio"] = aspect
+    request = urllib.request.Request(
+        INTERACTIONS,
+        data=json.dumps({"model": model, "input": parts, "response_format": form}).encode(),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key(), "Api-Revision": INTERACTIONS_REVISION},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            answer = json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"HTTP {error.code}: {error.read().decode()[:500]}")
+    data = _image_in(answer)
+    if not data:
+        raise SystemExit(f"No image in the answer: {json.dumps(answer)[:500]}")
+    return base64.b64decode(data), answer.get("usage", {})
+
+
 KEYS = {"green": "pure chroma green (#00FF00)", "magenta": "pure magenta (#FF00FF)"}
 
 
@@ -93,6 +146,16 @@ def key_out(path: Path, key: str) -> None:
     image.save(path)
 
 
+def recorded(ref: Path) -> str:
+    """A reference as the prompt file names it: its path inside the repository it is in (a
+    worktree counts), or its file name alone when it is outside one. Never a path of this machine."""
+    whole = ref.resolve()
+    for folder in whole.parents:
+        if (folder / ".git").exists():
+            return whole.relative_to(folder).as_posix()
+    return whole.name
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out", type=Path)
@@ -104,19 +167,29 @@ def main() -> int:
     parser.add_argument("--key", choices=sorted(KEYS), default="green")
     args = parser.parse_args()
     prompt = args.prompt
-    if args.transparent:
+    native = args.model in NATIVE_ALPHA
+    usage: dict = {}
+    if native:
+        data, usage = generate_native(prompt, args.ref, args.model, args.aspect, args.transparent)
+    elif args.transparent:
         prompt += f" Isolated on a perfectly flat, uniform {KEYS[args.key]} background, no shadow on the background, no other {args.key} anywhere."
-    data = generate(prompt, args.ref, args.model, args.aspect)
+    if not native:
+        data = generate(prompt, args.ref, args.model, args.aspect)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     from io import BytesIO
 
     from PIL import Image
 
     Image.open(BytesIO(data)).save(args.out)
-    if args.transparent:
+    if args.transparent and not native:
         key_out(args.out, args.key)
-    record = [f"model: {args.model}", f"aspect: {args.aspect or 'default'}", f"transparent: {args.transparent} ({args.key})"]
-    record += [f"ref: {ref}" for ref in args.ref]
+    how = "native alpha" if native else args.key
+    record = [f"model: {args.model}", f"aspect: {args.aspect or 'default'}", f"transparent: {args.transparent} ({how})"]
+    if usage:
+        tokens = f"tokens: {usage.get('total_output_tokens', '?')} image, {usage.get('total_thought_tokens', '?')} thought, {usage.get('total_input_tokens', '?')} input"
+        record.append(tokens)
+        print(tokens)
+    record += [f"ref: {recorded(ref)}" for ref in args.ref]
     record += ["", args.prompt]
     args.out.with_suffix(".prompt.txt").write_text("\n".join(record) + "\n")
     print(args.out)

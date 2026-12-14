@@ -1,0 +1,259 @@
+# Capability: fights
+
+Turn-based fights between the player's team and a wild creature or a trainer's team: ten elements,
+breath spent by techniques, states, treats that make a beaten wild creature join, and what a win
+teaches.
+
+- **Source:** `engine/lillomon/game/battle.gd`, `engine/lillomon/game/elements.gd`,
+  `engine/lillomon/game/techniques.gd`, `engine/lillomon/game/items.gd`, `engine/lillomon/view/battle_view.gd`
+- **Verified by:** `engine/lillomon/tests/` (`test_rules`, `test_story`)
+
+---
+
+### Requirement: Elements and temperaments
+
+A technique SHALL hit a creature of an element it beats harder and one it is weak to softer. Against
+a creature of two elements the two effects multiply, never beyond half or double, and one strong
+with one weak SHALL read as neither. A technique of any of its user's own elements hits harder. A
+temperament adds a little against the one it beats.
+
+#### Scenario: the chart, two elements and temperaments
+- **WHEN** water hits fire and rock **THEN** the hit is doubled, and no more
+- **WHEN** fire hits plant and water **THEN** it reads as neither strong nor weak
+- **WHEN** the three starters meet at the same level **THEN** each beats one and loses to another
+- *Verifies:* `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
+  `test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own`,
+  `test_the_three_starters_beat_each_other_in_a_ring`, `test_a_temperament_adds_a_little_against_the_one_it_beats`
+
+### Requirement: Breath, rest and order
+
+A technique SHALL cost breath by its rank and never be used without enough; resting goes first,
+lets half the hit taken through, gives half the bar back and makes the creature's next hit land
+half as hard again. A creature that comes in for another SHALL take that turn's hit as one resting does. Then a technique that always goes first acts,
+then the faster creature. The faster creature SHALL land critical hits more often, within a cap.
+
+#### Scenario: paying, resting and going first
+- **WHEN** a creature rests with no breath **THEN** it gets half its bar back and takes a softer hit
+- **WHEN** a creature hits after resting **THEN** that hit, and only that one, lands half as hard again
+- **WHEN** the player changes creature **THEN** the one coming in takes about half of the foe's hit
+- **WHEN** a slowed creature uses a technique that goes first **THEN** it acts before a faster foe
+- **WHEN** a faster creature attacks **THEN** its critical chance is above the plain one and under the cap
+- *Verifies:* `test_a_technique_spends_aliento_and_rest_gives_it_back`,
+  `test_a_rest_goes_first_softens_the_hit_and_breath_comes_back`,
+  `test_the_hit_after_a_rest_lands_half_as_hard_again_and_only_that_one`,
+  `test_a_creature_that_comes_in_takes_the_hit_as_one_resting`,
+  `test_the_player_chooses_the_rank_and_never_pays_more_than_they_have`,
+  `test_the_new_jobs_do_what_they_say`, `test_the_faster_creature_lands_more_critical_hits`
+
+### Requirement: A beaten wild creature can join
+
+A wild creature beaten SHALL wait for a treat or to be let go, once; a better treat and a win with
+nobody fallen make it likelier to join. Without treats, or against a trainer, it just falls. A
+capture teaches half of what a win does.
+
+#### Scenario: the offer
+- **WHEN** a wild creature reaches no health and the player holds a treat **THEN** the fight waits for the treat or for letting it go
+- **WHEN** the player lets it go **THEN** the fight is won and no treat is spent
+- **WHEN** the creature joins **THEN** the team earns half the experience
+- *Verifies:* `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
+  `test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats`,
+  `test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join`,
+  `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,
+  `test_a_capture_teaches_half_of_what_a_win_does`
+
+### Requirement: Rewards and difficulty
+
+Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
+Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
+The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves that share and
+how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
+No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
+
+#### Scenario: foes far above the team
+- **WHEN** a team beats foes far above it, as the champion's are **THEN** each creature stops three levels over the one it came with, whether it fought or stayed behind
+- **WHEN** the foes are those of the route **THEN** the reward is all of what the level gap gives
+- **WHEN** a creature that has risen that far wins **THEN** the win is told with a line of its own, and nobody is told they gain nothing
+- *Verifies:* `test_a_fight_never_lifts_a_creature_more_than_three_levels`,
+  `test_a_win_that_can_teach_no_more_says_so_instead_of_giving_nothing`
+
+#### Scenario: the highest level
+- **WHEN** a creature at the highest level wins **THEN** it is given no experience and keeps none, and the win says it is already at the highest level
+- **WHEN** a creature reaches the highest level in a fight **THEN** it is given only what it lacked to get there
+- *Verifies:* `test_a_creature_at_the_highest_level_takes_no_experience_and_keeps_none`
+
+### Requirement: Foes that play with their head
+
+A leader on any difficulty, and every trainer on tough, SHALL change creature when the one out is
+weak to either of the player's elements and another is not (once; twice on tough), eat a bocata
+when low, and on normal and tough spend a turn raising a figure of its own or lowering one of the
+player's when that figure is not moved yet, it is over half its health and it cannot finish the
+player's creature. On tough a trainer leads with the creature best matched against the player's.
+A wild creature never plays so. Raised and lowered figures show in the fight box.
+
+#### Scenario: brains, not levels
+- **WHEN** a trainer who is no leader fights on normal **THEN** it leads with its first creature
+- **WHEN** the same trainer fights on tough **THEN** the creature that beats the player's leads
+- **WHEN** a foe with its head holds a technique that raises a figure not yet raised **THEN** it uses it most turns, never twice over, and never when it can finish the player's creature
+- *Verifies:* `test_on_tough_every_trainer_plays_with_their_head_and_leads_with_a_counter`,
+  `test_a_foe_with_its_head_works_on_the_figures_when_it_pays`
+
+### Requirement: Things explained when they first show
+
+A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the
+first time each shows, in one line, and never again in the same saved game. Each such line is
+something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
+beside a temperament means: up, it hits this foe a little harder; down, a little softer.
+A technique's button SHALL attack wherever it is tapped; held down, it SHALL open that
+technique's card instead.
+
+#### Scenario: once each, in the turn that shows it
+- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
+- *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
+
+#### Scenario: a technique's own card
+- **WHEN** a technique's button is tapped, anywhere on it **THEN** it attacks
+- **WHEN** it is held down **THEN** that technique's card opens alone, and letting go attacks nothing; the fight's help says so
+- **WHEN** a creature can choose its strength **THEN** the strengths are numbered 1, 2, 3 and the one chosen is marked; every other button of the fight is a whole finger tall
+- *Verifies:* `test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks`
+
+#### Scenario: lines as somebody would say them
+- **WHEN** a figure rises or falls **THEN** English says "Cangrillo's attack rises!" and Spanish "¡El ataque de Cangrillo sube!"
+- **WHEN** an item is given, chosen for somebody or held out **THEN** it has its article in both languages: "Le das un bocata a Cangrillo."
+- *Verifies:* `test_fight_lines_read_as_somebody_would_say_them_in_both_languages`
+
+#### Scenario: the marks beside the temperament
+- **WHEN** the fight's help is opened **THEN** a line under the techniques shows both marks and what each means
+- **WHEN** any tip is read, in either language **THEN** it opens with Aunt Tere always saying it
+- *Verifies:* `test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean`
+
+### Requirement: States that work on the fight
+
+Besides burnt, soaked, tangled and stunned, a creature SHALL be able to be winded (three turns:
+no breath back at the end of the turn, and half of a rest's), spooked (two turns: its highest
+unlocked strength is out of reach, which is nothing to a creature with one), dazzled (two
+turns: its hits are never strong by element and never critical) or marked (three turns: the next
+hit it takes counts double, and that spends the mark). A creature holds one state at a time, a
+wedge of tortilla clears any of them, and each has its name, what it does and its colour in
+both languages.
+
+#### Scenario: the four
+- **WHEN** a winded creature rests **THEN** it gets half of a rest's breath and none at the end of the turn
+- **WHEN** a spooked creature of three strengths is told to use the third **THEN** it uses the second
+- **WHEN** a dazzled creature hits a foe weak to its element **THEN** the hit counts as plain, and is never critical
+- **WHEN** a marked creature is hit **THEN** the hit counts double, the fight says it was marked and not that the hit was critical, and the mark is gone; unhit, it goes in three turns
+- *Verifies:* `test_a_winded_creature_gets_no_breath_back_and_half_a_rest`,
+  `test_a_spooked_creature_cannot_reach_its_highest_rank`,
+  `test_a_dazzled_creature_hits_plain_and_never_critical`,
+  `test_a_marked_creature_takes_one_critical_hit`, `test_every_state_has_its_words_and_its_chip`
+
+### Requirement: Support techniques that leave a sure mark
+
+Seven techniques SHALL be support ones: a soft hit that always leaves its state on a creature
+that has none. Six go by rank (power 35, 50 and 70, breath 2, 3 and 5): Rociada / Soaking (water,
+soaked), Chamusquina / Singe (fire, burnt), Enredo / Tangle (plant, tangled), Secarral / Dry
+Waste (earth, winded), Contraluz / Backlight (light, dazzled) and El Coco / Bogeyman (darkness,
+spooked). Fichar / Single Out (no element, power 20, breath 2) goes first and leaves its target
+marked. A support technique is never one of a creature's two main hits, neither left to itself
+nor trained, and never counts as its hardest hit; a creature that knows three others uses it
+only when the player picks it on its page, so no foe carries one unless its team says so. Each
+starter's line learns one at level 6 (Cangrillo's Rociada, Chispín's and Lagarroca's Fichar) and
+the other lines of those elements theirs at 14.
+
+#### Scenario: a mark that never fails
+- **WHEN** any support technique hits a creature with no state, at any strength **THEN** the creature has that state
+- **WHEN** the four new states are looked for **THEN** a technique gives each
+- **WHEN** a slower creature uses Fichar **THEN** it acts first and the foe is marked
+- *Verifies:* `test_a_sure_mark_always_leaves_its_state`,
+  `test_single_out_goes_first_and_spends_its_mark_on_the_next_hit`
+
+#### Scenario: said in whole phrases
+- **WHEN** a technique that always leaves its state is read on a creature's page **THEN** it says it always leaves it, with no odds, in both languages
+- **WHEN** what a state does is read in English **THEN** each phrase has its own subject, and the mascot's temperament reads "is an early bird"
+- **WHEN** the names of techniques and dons are compared **THEN** none is shared
+- *Verifies:* `test_a_technique_s_page_says_what_its_state_does_in_a_whole_phrase`
+
+#### Scenario: it is a choice
+- **WHEN** any creature at any level is left to itself or trained **THEN** it keeps two main hits when it knows two, and no support technique while it knows three others
+- **WHEN** a starter reaches level 6 **THEN** it learns one support technique, keeps the three it used, and can be given the new one
+- *Verifies:* `test_a_support_technique_never_takes_a_main_hit_s_place`,
+  `test_each_starter_learns_a_support_technique_at_level_six`
+
+#### Scenario: a foe marks once
+- **WHEN** a foe that plays with its head faces a creature with no state that it cannot finish **THEN** it may open with its support technique
+- **WHEN** that creature has a state, or has been marked already in this fight **THEN** the foe does not use it
+- **WHEN** a mark would spook a creature of one strength **THEN** it is not worth using
+- *Verifies:* `test_a_foe_with_its_head_opens_with_a_mark_when_it_pays`
+
+### Requirement: A turn is told as it happened
+
+The fight SHALL tell a turn with the creatures that were out when each thing happened. A foe that
+acts and falls in the same turn is named itself in its own line, and the next creature's name,
+chips and bars SHALL wait until it comes out.
+
+#### Scenario: acts, then falls
+- **WHEN** a trainer's first creature acts and is knocked out in the same turn **THEN** its line names it, nothing names the second creature before "comes out", and the card stays the first one's until then
+- *Verifies:* `test_a_foe_that_acts_and_falls_in_the_same_turn_is_named_itself_not_the_next_one`
+
+### Requirement: Attacks on screen
+
+Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and
+an attack never holds the fight for a second. A signature technique SHALL first send a wave in
+its element's colours across the whole fight, itself under a second, which no other technique
+does; with the fast text it is a flash and takes no time. The wave SHALL carry the front picture
+of the creature whose signature it is. Sideways, where the status boxes sit close over the
+creatures, an attack's arc SHALL stay under them.
+
+#### Scenario: nothing missing
+- **WHEN** any technique family is looked up **THEN** its element has colours and both sounds
+- *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
+
+#### Scenario: a signature's wave
+- **WHEN** a signature is used **THEN** its wave crosses the fight before the attack flies, with its creature's picture in it, and is gone once the turn is over
+- **WHEN** any other technique is used, or a signature with the fast text **THEN** no wave is drawn
+- *Verifies:* `test_only_a_signature_sends_its_wave_across_the_fight_and_a_hurried_one_only_flashes`
+
+#### Scenario: an arc under the boxes
+- **WHEN** an attack is given a ceiling **THEN** the top of its arc is lowered to it and nothing of its path rises over it
+- **WHEN** the fight is upright **THEN** there is no ceiling
+- *Verifies:* `test_an_attack_s_arc_stays_under_the_status_boxes_when_told_a_ceiling`
+
+Every creature SHALL have fighting poses of its own, shown in place of its picture as it winds
+up, strikes and is hit.
+
+#### Scenario: poses for all
+- **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture
+- *Verifies:* `test_every_creature_has_its_fighting_poses`
+
+#### Scenario: feet on the ground
+- **WHEN** a creature whose picture is drawn above the foot of its frame is shown in a fight, from the front or from behind **THEN** it is moved down by the clear rows under its feet, so it stands on its shadow like its poses do
+- *Verifies:* `test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight`
+
+Each foe SHALL pay as it falls, once, so a creature can level up and evolve in the middle of a
+fight and go on in its new form.
+
+A new game reads its fight lines fast; a saved game keeps the speed it had.
+
+#### Scenario: who earns what
+- **WHEN** the first of two foes falls **THEN** its reward is given then, the creature that is out can evolve before the second comes, and the end of the fight pays only the rest
+- **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
+- **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
+- **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
+- *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
+  `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`,
+  `test_each_foe_pays_as_it_falls_and_never_twice`,
+  `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`,
+  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`
+
+### Requirement: Leaders
+
+A leader's strongest creature SHALL stand at level 11 plus 4 for each stamp the player holds, the
+rest of its team keeping their steps and grown into their later forms. A leader changes creature
+once when badly matched (twice on tough) and feeds its strongest a bocata when nearly down (two
+on tough), except on gentle and, on normal, the first leader a player meets. Each of these plays on screen.
+
+#### Scenario: a leader with its head
+- **WHEN** the player holds three stamps **THEN** the leader's ace is at level 23
+- **WHEN** the leader's creature is weak to the player's **THEN** it changes creature first, once
+- **WHEN** its ace is nearly down and the player holds a stamp **THEN** it eats a bocata, once
+- *Verifies:* `test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head`,
+  `test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen`

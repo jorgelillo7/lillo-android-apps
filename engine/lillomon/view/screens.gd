@@ -1,0 +1,1131 @@
+## The screens before the world: the title, who you are, and the choice of a first lillomon.
+class_name LillomonScreens
+extends Control
+
+signal play_pressed
+signal slot_chosen(slot: int)
+signal slot_erased(slot: int)
+signal slots_closed
+signal hero_chosen(hero: String)
+signal difficulty_chosen(difficulty: String)
+signal starter_chosen(species: String)
+signal team_closed
+signal shop_closed
+signal demo_closed
+signal speed_changed
+
+## The side of a creature in the record of the first win over the champion: its picture, one to one.
+const RECORD_CREATURE := 64.0
+var texts: LillomonTexts
+var _holder: MarginContainer
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+
+
+var _sheet: Control
+## Where the phone's back button goes from a screen opened inside another; none closes them all.
+var _up := Callable()
+
+
+func _open(colour: Color) -> VBoxContainer:
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	var view := get_viewport().get_visible_rect().size
+	var sheet := colour == LillomonPalette.PAPER
+	var back: Control = LillomonWidgets.cloth() if sheet else ColorRect.new()
+	if not sheet:
+		back.color = colour
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	_holder = MarginContainer.new()
+	_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_holder)
+	LilloSafeArea.attach(_holder)
+	var centre := CenterContainer.new()
+	_holder.add_child(centre)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	column.custom_minimum_size = Vector2(560, 0)
+	if sheet:
+		var page := PanelContainer.new()
+		page.add_theme_stylebox_override("panel", LillomonWidgets.page(12 if view.x > view.y else 20))
+		page.modulate.a = 0.0 if view.x > view.y else 1.0
+		if view.x > view.y:
+			column.add_theme_constant_override("separation", 8)
+		centre.add_child(page)
+		page.add_child(column)
+		if not resized.is_connected(_refit):
+			resized.connect(_refit)
+		_sheet = page
+		_shrink_to_fit(page)
+	else:
+		centre.add_child(column)
+	return column
+
+
+## A turned phone: the sheet that is open goes back to its own size and is fitted again.
+func _refit() -> void:
+	if is_instance_valid(_sheet) and visible:
+		_sheet.scale = Vector2.ONE
+		_sheet.modulate.a = 0.0
+		if _sheet.has_meta(SCROLLED):
+			var scroll: ScrollContainer = _sheet.get_meta(SCROLLED)
+			scroll.custom_minimum_size.y = scroll.get_child(0).get_combined_minimum_size().y
+		(_sheet.get_parent() as Container).queue_sort()
+		_shrink_to_fit(_sheet)
+
+
+## Fits a sheet whose contents have come out bigger than the screen: one that is too tall scrolls,
+## all but its last row, which stays in reach under the list; only one too wide is made smaller.
+func _shrink_to_fit(page: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(page):
+		return
+	page.modulate.a = 1.0
+	var screen := Rect2(global_position, size).grow(-12.0)
+	var reach := _reach(page, Rect2(page.global_position, page.size))
+	if screen.encloses(reach):
+		return
+	if reach.size.y > screen.size.y:
+		var scroll := _scrolled(page)
+		scroll.custom_minimum_size.y = maxf(SCROLL_LEAST, scroll.size.y - (reach.size.y - screen.size.y))
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if not is_instance_valid(page):
+			return
+		reach = _reach(page, Rect2(page.global_position, page.size))
+		if screen.encloses(reach):
+			return
+	var by := minf(1.0, minf(screen.size.x / reach.size.x, screen.size.y / reach.size.y))
+	page.pivot_offset = Vector2.ZERO
+	page.scale = Vector2(by, by)
+	page.global_position = screen.position + (screen.size - reach.size * by) / 2.0 - (reach.position - page.global_position) * by
+
+
+## The list of `page` that scrolls: its column, all but the last row, moved into one the first
+## time it is asked for.
+func _scrolled(page: Control) -> ScrollContainer:
+	if page.has_meta(SCROLLED):
+		return page.get_meta(SCROLLED)
+	var column: VBoxContainer = page.get_child(0)
+	var foot: Control = column.get_child(column.get_child_count() - 1)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", column.get_theme_constant("separation"))
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for child in column.get_children():
+		if child != foot:
+			column.remove_child(child)
+			list.add_child(child)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size.y = list.get_combined_minimum_size().y
+	scroll.add_child(list)
+	column.add_child(scroll)
+	column.move_child(scroll, 0)
+	page.set_meta(SCROLLED, scroll)
+	return scroll
+
+
+## The rectangle `node` and everything shown inside it reach, starting from `so_far`. What a
+## scrolling list holds is not counted: it is cut to the list.
+func _reach(node: Control, so_far: Rect2) -> Rect2:
+	for child in node.get_children():
+		if child is Control and child.visible:
+			so_far = so_far.merge(Rect2(child.global_position, child.size))
+			if not child is ScrollContainer:
+				so_far = _reach(child, so_far)
+	return so_far
+
+
+## The phone's back button on a screen opened from the world: whichever it is, it closes.
+func back() -> void:
+	if _up.is_valid():
+		var up := _up
+		_up = Callable()
+		up.call()
+		return
+	team_closed.emit()
+	shop_closed.emit()
+	demo_closed.emit()
+
+
+func close() -> void:
+	visible = false
+	_up = Callable()
+	for child in get_children():
+		child.queue_free()
+
+
+## Where the children and their lillomon stand on the cover.
+const COVER_FOCUS := Vector2(0.5, 0.66)
+## On a wide screen the cover stands whole in this share of the width and the title takes the rest.
+const COVER_POSTER_SHARE := 0.4
+## How dark the cover goes behind the screens that open a game.
+const COVER_DIM := 0.6
+## The grey sentence under a technique's name on the page that picks them: 12 dp, no smaller.
+const ABOUT_FONT := 24
+## A whole finger across, for the arrows that turn the box's pages.
+const PAGE_ARROW := 96.0
+const SCROLLED := &"scrolled"
+## The least height a list that scrolls keeps.
+const SCROLL_LEAST := 160.0
+
+
+func show_title() -> void:
+	var column := _open(LillomonPalette.INK)
+	var art := LillomonCover.new()
+	art.texture = load("res://assets/title/title.png")
+	art.focus = COVER_FOCUS
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(art)
+	# Under the holder; a screen being closed may still hold the first places this frame.
+	move_child(art, _holder.get_index())
+	var centre: CenterContainer = column.get_parent()
+	centre.remove_child(column)
+	centre.queue_free()
+	var page := VBoxContainer.new()
+	var view := get_viewport_rect().size
+	if view.x > view.y:
+		# Sideways the cover is its own wide picture: the heroes on the left, the sky open for the name.
+		art.texture = load("res://assets/title/title_wide.png")
+		art.focus = Vector2(0.3, 0.5)
+		var row := HBoxContainer.new()
+		var poster := Control.new()
+		poster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		poster.size_flags_stretch_ratio = COVER_POSTER_SHARE
+		row.add_child(poster)
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.size_flags_stretch_ratio = 1.0 - COVER_POSTER_SHARE
+		row.add_child(page)
+		_holder.add_child(row)
+	else:
+		_holder.add_child(page)
+	var title := LillomonLogo.new(texts.t("title"), 140)
+	page.add_child(title)
+	var sub := LillomonWidgets.text(texts.t("subtitle"), 34, LillomonPalette.PAPER, true)
+	sub.add_theme_constant_override("outline_size", 10)
+	sub.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.add_child(sub)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(gap)
+	column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	page.add_child(column)
+	LilloFx.pop_in(title)
+	column.add_child(LillomonWidgets.button(texts.t("play"), func() -> void: play_pressed.emit(), 36, 84))
+	var beta := LillomonWidgets.text(texts.t("beta") % str(ProjectSettings.get_setting("application/config/version")), 22, LillomonPalette.PAPER)
+	beta.add_theme_constant_override("outline_size", 8)
+	beta.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+	beta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(beta)
+
+
+## The games kept, one row each: a tap goes on with one or starts one in an empty place. A game
+## that exists can be erased from its row, after asking.
+## The cover, dimmed, behind a screen that comes before the game has a world to show.
+func _cover_behind() -> void:
+	var art := LillomonCover.new()
+	art.texture = load("res://assets/title/title.png")
+	art.focus = COVER_FOCUS
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(art)
+	var dim := ColorRect.new()
+	dim.color = Color(LillomonPalette.INK, COVER_DIM)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	move_child(art, _holder.get_index())
+	move_child(dim, _holder.get_index())
+
+
+func show_slots(games: Array, note := "") -> void:
+	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
+	var title := LillomonWidgets.text(texts.t("slots_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	if note != "":
+		var said := LillomonWidgets.text(note, 22, LillomonPalette.ACCENT)
+		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(said)
+	for slot in games.size():
+		var game: LillomonSave = games[slot]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		column.add_child(row)
+		var open := Button.new()
+		open.custom_minimum_size = Vector2(0, 116)
+		open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "focus"]:
+			open.add_theme_stylebox_override(state, LillomonWidgets.paper(8))
+		open.pressed.connect(func() -> void: slot_chosen.emit(slot))
+		row.add_child(open)
+		var inside := HBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.offset_left = 12
+		inside.offset_right = -12
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 12)
+		open.add_child(inside)
+		var face: Control = LillomonWidgets.creature(game.lead().species, 84) if game.started() else Control.new()
+		face.custom_minimum_size = Vector2(84, 84)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_child(face)
+		var words := VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_theme_constant_override("separation", 0)
+		inside.add_child(words)
+		words.add_child(LillomonWidgets.text(texts.t("slot_name") % (slot + 1), 28, LillomonPalette.INK, true))
+		if game.started():
+			words.add_child(LillomonWidgets.text(texts.t("slot_line") % [game.lead().name(), game.lead().level, game.stamps.size()], 22, LillomonPalette.INK))
+			words.add_child(LillomonWidgets.text(texts.t("difficulty_" + game.difficulty), 20, LillomonPalette.MUTED))
+			var erase := LillomonWidgets.button("×", func() -> void: _confirm_erase(slot), 30, 116)
+			erase.custom_minimum_size.x = 72
+			erase.add_theme_stylebox_override("normal", LilloTheme.box(LillomonPalette.MUTED, LillomonPalette.MUTED.darkened(0.3), false, LillomonWidgets.CORNER))
+			row.add_child(erase)
+		else:
+			words.add_child(LillomonWidgets.text(texts.t("slot_empty"), 22, LillomonPalette.MUTED))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: slots_closed.emit(), 28, 64))
+
+
+## Asks before the game in `slot` is thrown away.
+func _confirm_erase(slot: int) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	var ask := LillomonWidgets.text(texts.t("erase_sure") % (slot + 1), 34, LillomonPalette.INK, true)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(ask)
+	column.add_child(LillomonWidgets.button(texts.t("no"), func() -> void: play_pressed.emit(), 36, 84))
+	column.add_child(LillomonWidgets.button(texts.t("yes_erase"), func() -> void: slot_erased.emit(slot), 28, 64))
+
+
+func show_heroes() -> void:
+	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
+	var title := LillomonWidgets.text(texts.t("who"), 56, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	column.add_child(row)
+	var view := get_viewport().get_visible_rect().size
+	# 55 pixels a face: five or six of the screen's each.
+	var side := 275.0 if view.x > view.y else 330.0
+	for hero in ["chica", "chico"]:
+		var card := VBoxContainer.new()
+		var face := TextureRect.new()
+		face.texture = load("res://assets/portraits/%s.png" % hero)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.custom_minimum_size = Vector2(side, side)
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		card.add_child(face)
+		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 36, 88))
+		row.add_child(card)
+
+
+## Normal or tough, each with what it means, before the game starts.
+func show_difficulty() -> void:
+	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 1040.0 if wide else 620.0
+	var title := LillomonWidgets.text(texts.t("how_hard"), 54, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var row: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	column.add_child(row)
+	for difficulty in [LillomonBattle.NORMAL, "hard"]:
+		var card := LillomonWidgets.panel(14)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var inside := VBoxContainer.new()
+		inside.add_theme_constant_override("separation", 8)
+		card.add_child(inside)
+		for line: String in texts.lines("about_" + difficulty):
+			inside.add_child(LillomonWidgets.text("· " + line, 26 if wide else 30, LillomonPalette.INK))
+		inside.add_child(LillomonWidgets.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 76))
+		row.add_child(card)
+	var note := LillomonWidgets.text(texts.t("how_hard_note"), 26, LillomonPalette.MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(note)
+
+
+func show_starters() -> void:
+	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
+	column.add_theme_constant_override("separation", 12)
+	var title := LillomonWidgets.text(texts.t("choose"), 46, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var grid := HFlowContainer.new()
+	grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	column.add_child(grid)
+	var about := LillomonWidgets.text(texts.t("choose_hint"), 26, LillomonPalette.MUTED)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	about.custom_minimum_size = Vector2(0, 76)
+	var pick := LillomonWidgets.button(texts.t("pick"), func() -> void: pass, 36, 84)
+	pick.disabled = true
+	var chosen := {"id": ""}
+	pick.pressed.connect(func() -> void:
+		if chosen.id != "":
+			starter_chosen.emit(chosen.id))
+	var cards := {}
+	var view := get_viewport().get_visible_rect().size
+	var upright := view.y > view.x
+	if upright:
+		column.custom_minimum_size.x = 652
+	for id in LillomonBestiary.STARTERS:
+		var d := LillomonBestiary.species(id)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(208, 300) if upright else Vector2(178, 240)
+		card.add_theme_stylebox_override("normal", LillomonWidgets.paper(8))
+		card.add_theme_stylebox_override("hover", LillomonWidgets.paper(8))
+		card.add_theme_stylebox_override("pressed", LillomonWidgets.paper(8))
+		var inside := VBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.alignment = BoxContainer.ALIGNMENT_CENTER
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(inside)
+		var sprite := LillomonWidgets.creature(id, 192 if upright else 128)
+		sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		inside.add_child(sprite)
+		var name := LillomonWidgets.text(d.name, 30 if upright else 26, LillomonPalette.INK, true)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(name)
+		var chip := LillomonWidgets.element_chip(d.element, texts)
+		chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		inside.add_child(chip)
+		cards[id] = card
+		card.pressed.connect(func() -> void:
+			chosen.id = id
+			about.text = texts.t("about_" + id)
+			about.add_theme_color_override("font_color", LillomonPalette.INK)
+			pick.disabled = false
+			for other in cards:
+				cards[other].modulate = Color.WHITE if other == id else Color(1, 1, 1, 0.55))
+		grid.add_child(card)
+	column.add_child(about)
+	column.add_child(pick)
+
+
+## The party, to choose who goes first, and what is in the bag.
+func show_team(save: LillomonSave) -> void:
+	_up = Callable()
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("team"), 46, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var aim := LillomonWidgets.text("▸ " + goal_line(save), 24, LillomonPalette.INK, true)
+	aim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(aim)
+	var view := get_viewport().get_visible_rect().size
+	var grid := GridContainer.new()
+	grid.columns = 2 if view.x > view.y else 1
+	column.custom_minimum_size.x = 560.0 * grid.columns
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for i in save.party.size():
+		var row := LillomonWidgets.member(save.party[i], texts, i == 0)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.pressed.connect(func() -> void: show_summary(save, i))
+		grid.add_child(row)
+	var hint := LillomonWidgets.text(texts.t("summary_hint"), 24, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+	var buttons := GridContainer.new()
+	buttons.columns = 3 if view.x > view.y else 2
+	buttons.add_theme_constant_override("h_separation", 10)
+	buttons.add_theme_constant_override("v_separation", 10)
+	column.add_child(buttons)
+	for b in [LillomonWidgets.button(texts.t("bag"), func() -> void: show_bag(save), 26, 68),
+			LillomonWidgets.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
+			LillomonWidgets.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
+			LillomonWidgets.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
+			LillomonWidgets.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
+				save.fast = not save.fast
+				speed_changed.emit()
+				show_team(save), 26, 68),
+			LillomonWidgets.button(texts.t("sound_on" if LillomonSound.on() else "sound_off"), func() -> void:
+				LillomonSound.switch(not LillomonSound.on())
+				show_team(save), 26, 68)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
+	var kept := LillomonWidgets.text(texts.t("saves_itself"), 22, LillomonPalette.MUTED)
+	kept.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(kept)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68))
+
+
+## The pass with a place for each stamp, the ones won pressed on it.
+func show_pass(save: LillomonSave, places := 9) -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("pass_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var count := LillomonWidgets.text(texts.t("pass_count") % [save.stamps.size(), places], 26, LillomonPalette.INK)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(count)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(grid)
+	for i in places:
+		var won: String = save.stamps[i] if i < save.stamps.size() else ""
+		var cell := VBoxContainer.new()
+		cell.custom_minimum_size = Vector2(168, 0)
+		var mark := TextureRect.new()
+		mark.texture = load("res://assets/stamps/%s.png" % (won if won != "" else "empty"))
+		mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		mark.custom_minimum_size = Vector2(96, 96)
+		mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		mark.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cell.add_child(mark)
+		var name := LillomonWidgets.text(texts.t("stamp_" + won) if won != "" else texts.t("pass_empty"), 20,
+			LillomonPalette.INK if won != "" else LillomonPalette.MUTED)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(name)
+		grid.add_child(cell)
+	if save.won_league():
+		var apart := HBoxContainer.new()
+		apart.name = "ChampionStamp"
+		apart.alignment = BoxContainer.ALIGNMENT_CENTER
+		apart.add_theme_constant_override("separation", 12)
+		var gold := TextureRect.new()
+		gold.texture = load("res://assets/stamps/%s.png" % LillomonSave.CHAMPION_STAMP)
+		gold.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		gold.custom_minimum_size = Vector2(96, 96)
+		gold.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		apart.add_child(gold)
+		var named := LillomonWidgets.text(texts.t("stamp_" + LillomonSave.CHAMPION_STAMP), 26, LillomonPalette.GOLD_INK, true)
+		named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		apart.add_child(named)
+		column.add_child(apart)
+	if not save.champion_record.is_empty():
+		column.add_child(_champion_record(save.champion_record))
+	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(hint, 540.0)
+	column.add_child(hint)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+
+
+## The first win over the champion: when, and the team that did it, each creature small over its level.
+func _champion_record(record: Dictionary) -> Control:
+	var section := VBoxContainer.new()
+	section.name = "ChampionRecord"
+	section.add_theme_constant_override("separation", 2)
+	var heading := LillomonWidgets.text(texts.champion_record(record), 24, LillomonPalette.GOLD_INK, true)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	section.add_child(heading)
+	var team := HBoxContainer.new()
+	team.alignment = BoxContainer.ALIGNMENT_CENTER
+	team.add_theme_constant_override("separation", 10)
+	section.add_child(team)
+	for member: Array in record.team:
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 0)
+		cell.add_child(LillomonWidgets.creature(member[0], RECORD_CREATURE))
+		var level := LillomonWidgets.text(texts.t("level") % int(member[1]), 18, LillomonPalette.INK)
+		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(level)
+		team.add_child(cell)
+	return section
+
+
+## What the player is after now, in words.
+func goal_line(save: LillomonSave) -> String:
+	var goal := save.goal()
+	return texts.t(goal[0]) % [goal[1], goal[2]] if goal[2] > 0 else texts.t(goal[0])
+
+
+## One creature of the party in full: its figures, temperament, techniques and how far its
+## next level is.
+func show_summary(save: LillomonSave, index: int) -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var m: LillomonMonster = save.party[index]
+	var page: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
+	column.add_child(page)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 6)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_child(left)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	left.add_child(head)
+	head.add_child(LillomonWidgets.creature(m.species, 150.0 if wide else 170.0))
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(who)
+	who.add_child(LillomonWidgets.text("%s  %s" % [m.name(), texts.t("level") % m.level], 34, LillomonPalette.INK, true))
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 6)
+	for element: String in m.elements():
+		chips.add_child(LillomonWidgets.element_chip(element, texts))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts))
+	who.add_child(chips)
+	if m.don() != "":
+		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don())], 22, LillomonPalette.INK)
+		don.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		LillomonWidgets.fit(don, 330.0)
+		who.add_child(don)
+	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament), 22, LillomonPalette.MUTED)
+	temper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(temper, 330.0)
+	who.add_child(temper)
+	var figures := GridContainer.new()
+	figures.columns = 5
+	figures.add_theme_constant_override("h_separation", 6)
+	left.add_child(figures)
+	for figure in [["hp", "%d/%d" % [m.hp, m.max_hp()]], ["breath", "%d/%d" % [m.aliento, m.max_aliento()]],
+			["attack", str(m.stat("attack"))], ["defence", str(m.stat("defence"))], ["speed", str(m.stat("speed"))]]:
+		var cell := LillomonWidgets.panel(8)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var inside := VBoxContainer.new()
+		inside.add_theme_constant_override("separation", 0)
+		cell.add_child(inside)
+		for piece in [LillomonWidgets.text(texts.t("stat_name_" + figure[0]), 20, LillomonPalette.MUTED),
+				LillomonWidgets.text(figure[1], 26, LillomonPalette.INK, true)]:
+			piece.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			inside.add_child(piece)
+		figures.add_child(cell)
+	var xp := LillomonWidgets.bar(LillomonPalette.XP, 10)
+	xp.max_value = m.xp_to_next()
+	xp.value = m.xp
+	left.add_child(xp)
+	var left_to_go := LillomonWidgets.text(texts.t("max_level") if m.level >= LillomonMonster.MAX_LEVEL
+		else texts.t("xp_left") % [m.xp_to_next() - m.xp, m.level + 1], 22, LillomonPalette.MUTED)
+	left_to_go.custom_minimum_size.y = 30
+	left.add_child(left_to_go)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 6)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if wide:
+		var scroll := ScrollContainer.new()
+		scroll.follow_focus = true
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.custom_minimum_size.y = view.y - 150.0
+		scroll.add_child(right)
+		page.add_child(scroll)
+	else:
+		page.add_child(right)
+	for t in m.techniques():
+		right.add_child(LillomonWidgets.technique_card(t, m, texts, 540.0))
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+	var first: Control = LillomonWidgets.button(texts.t("make_lead"), func() -> void:
+		save.lead_with(index)
+		show_team(save), 26, 64)
+	if index == 0:
+		# Nothing to press: a mark that says so, not a button that looks broken.
+		first = CenterContainer.new()
+		first.add_child(LillomonWidgets.chip(texts.t("leads"), LillomonPalette.BUTTON_LIP))
+	var pick := LillomonWidgets.button(texts.t("pick_techniques"), func() -> void: show_techniques(save, index), 26, 64)
+	for b in [first, pick, LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 26, 64)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
+
+
+## Every technique the creature has learnt, to tick the ones it uses: up to LillomonTechniques.KNOWN.
+func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void:
+	_up = func() -> void: show_summary(save, index)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	var m: LillomonMonster = save.party[index]
+	var now: Array = picked if not picked.is_empty() else m.techniques()
+	var title := LillomonWidgets.text(texts.t("pick_title") % [m.name(), now.size(), LillomonTechniques.KNOWN], 30, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var hint := LillomonWidgets.text(texts.t("pick_hint") % LillomonTechniques.KNOWN, 20, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+	var grid := GridContainer.new()
+	grid.columns = 2 if wide else 1
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	column.add_child(grid)
+	var rows: Array[Button] = []
+	# Every row as tall as the tallest, so the list reads as a table.
+	var even := func() -> void:
+		var tall := 0.0
+		for row: Button in rows:
+			tall = maxf(tall, row.custom_minimum_size.y)
+		for row: Button in rows:
+			row.custom_minimum_size.y = tall
+	for t: String in m.learnt():
+		var on := now.has(t)
+		var row := Button.new()
+		row.toggle_mode = false
+		row.custom_minimum_size = Vector2(540 if wide else 620, 74 if wide else 92)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var box := LillomonWidgets.paper(8)
+			box.border_color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)] if on else LillomonPalette.INK
+			box.set_border_width_all(4 if on else 2)
+			row.add_theme_stylebox_override(state, box)
+		var inside := HBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.offset_left = 14
+		inside.offset_right = -14
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inside.add_theme_constant_override("separation", 10)
+		row.add_child(inside)
+		var tick := PanelContainer.new()
+		var tick_box := LillomonWidgets.paper(0)
+		tick_box.bg_color = LillomonPalette.BUTTON if on else LillomonPalette.PAPER
+		tick_box.border_color = LillomonPalette.BUTTON_LIP if on else LillomonPalette.MUTED
+		tick.add_theme_stylebox_override("panel", tick_box)
+		tick.custom_minimum_size = Vector2(34, 34)
+		tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mark := LillomonWidgets.text("✓" if on else "", 24, LillomonPalette.PAPER)
+		mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tick.add_child(mark)
+		inside.add_child(tick)
+		var words := VBoxContainer.new()
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_theme_constant_override("separation", 0)
+		inside.add_child(words)
+		words.add_child(LillomonWidgets.text(LillomonTechniques.label(t, m.rank(), texts.language), 24 if wide else 28, LillomonPalette.INK, true))
+		var lines: PackedStringArray = LillomonWidgets.technique_about(t, m, texts).split("\n")
+		var about := LillomonWidgets.text(lines[0] if lines.size() == 1 else "%s · %s" % [lines[0], lines[lines.size() - 1]], ABOUT_FONT, LillomonPalette.MUTED)
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		about.custom_minimum_size.x = 360 if wide else 430
+		LillomonWidgets.fit(about, 360.0 if wide else 430.0)
+		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
+		rows.append(row)
+		about.minimum_size_changed.connect(func() -> void:
+			row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
+			even.call())
+		words.add_child(about)
+		var chip := LillomonWidgets.element_chip(LillomonTechniques.element(t), texts)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		inside.add_child(chip)
+		row.pressed.connect(func() -> void:
+			var next: Array = now.duplicate()
+			if on:
+				next.erase(t)
+			elif next.size() < LillomonTechniques.KNOWN:
+				next.append(t)
+			if not next.is_empty():
+				show_techniques(save, index, next))
+		grid.add_child(row)
+	even.call()
+	var done := LillomonWidgets.button(texts.t("pick_done"), func() -> void:
+		if m.choose(now):
+			show_summary(save, index)
+		else:
+			show_techniques(save, index, now), 26, 64)
+	done.disabled = not now.any(func(t: String) -> bool: return LillomonTechniques.hits(t))
+	column.add_child(done)
+
+
+## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
+func show_demo_end(save: LillomonSave, version: String) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 12)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 900.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("demo_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var team := HBoxContainer.new()
+	team.alignment = BoxContainer.ALIGNMENT_CENTER
+	team.add_theme_constant_override("separation", 4)
+	for m: LillomonMonster in save.party:
+		team.add_child(LillomonWidgets.creature(m.species, 84.0 if wide or save.party.size() > 4 else 104.0))
+	column.add_child(team)
+	for words in [[texts.t("demo_thanks"), LillomonPalette.INK], [texts.t("demo_ask"), LillomonPalette.INK]]:
+		var label := LillomonWidgets.text(words[0], 24, words[1])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		LillomonWidgets.fit(label, column.custom_minimum_size.x * 0.82)
+		column.add_child(label)
+	var card := LillomonWidgets.panel(12)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 5)
+	card.add_child(inside)
+	for line: String in LillomonFeedback.summary(save, texts, version):
+		var label := LillomonWidgets.text(line, 22, LillomonPalette.MUTED)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(label)
+	column.add_child(card)
+	var buttons: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+	var made: Array[Button] = []
+	made.append(LillomonWidgets.button(texts.t("demo_send"), func() -> void:
+		var message := LillomonFeedback.message(save, texts, version)
+		if not LilloAndroid.share_text(message, texts.t("feedback_title")):
+			DisplayServer.clipboard_set(message)
+			made[0].text = texts.t("demo_copied"), 28, 68))
+	for b in [made[0], LillomonWidgets.button(texts.t("demo_go_on"), func() -> void: demo_closed.emit(), 28, 68)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
+	var credits := LillomonWidgets.text(texts.t("demo_credits"), 16, LillomonPalette.MUTED)
+	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(credits, column.custom_minimum_size.x)
+	column.add_child(credits)
+
+
+## The bag: every item carried, with what it does. A tap on one that helps a creature asks
+## which. `note` is said under the title.
+func show_bag(save: LillomonSave, note := "") -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("bag"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var purse := LillomonWidgets.text(texts.t("money") % save.money, 26, LillomonPalette.INK)
+	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(purse)
+	var carried: Array = LillomonItems.ORDER.filter(func(item: String) -> bool: return int(save.bag.get(item, 0)) > 0)
+	var said := LillomonWidgets.text(note if note != "" else (texts.t("empty_bag") if carried.is_empty() else ""), 22,
+		LillomonPalette.ACCENT if note != "" else LillomonPalette.MUTED)
+	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(said)
+	for item in carried:
+		var row := LillomonWidgets.item_row(item, save.bag[item], texts)
+		if LillomonItems.is_treat(item):
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild")))
+		else:
+			row.pressed.connect(func() -> void: _choose_for(save, item))
+		column.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+
+
+## A shop's counter: what it sells, each at its price, and the coins left.
+func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
+	_up = Callable()
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("shop_title"), 44, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var purse := LillomonWidgets.text(texts.t("money") % save.money, 26, LillomonPalette.INK)
+	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(purse)
+	var said := LillomonWidgets.text(note, 22, LillomonPalette.ACCENT)
+	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	said.visible = note != ""
+	column.add_child(said)
+	var view := get_viewport_rect().size
+	var shelf := GridContainer.new()
+	shelf.columns = 2 if view.x > view.y else 1
+	shelf.add_theme_constant_override("h_separation", 10)
+	shelf.add_theme_constant_override("v_separation", 10)
+	column.add_child(shelf)
+	for item: String in stock:
+		var price: int = LillomonItems.PRICES[item]
+		var row := LillomonWidgets.item_row(item, 0, texts, texts.t("price") % [price, int(save.bag.get(item, 0))])
+		row.modulate.a = 1.0 if save.money >= price else 0.55
+		row.pressed.connect(func() -> void:
+			if save.buy(item):
+				LillomonSound.play("heal")
+				show_shop(save, stock, texts.t("bought") % texts.t("item_" + item).to_lower())
+			else:
+				show_shop(save, stock, texts.t("too_dear")))
+		row.custom_minimum_size.x = 500
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		shelf.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: shop_closed.emit(), 28, 64))
+
+
+## Asks which creature of the party gets `item`, and gives it.
+func _choose_for(save: LillomonSave, item: String) -> void:
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("use_on") % texts.t("item_a_" + item), 30, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(title)
+	for m in save.party:
+		var row := LillomonWidgets.member(m, texts, false)
+		row.pressed.connect(func() -> void:
+			if LillomonItems.use(item, m):
+				save.bag[item] -= 1
+				LillomonSound.play("heal")
+				show_bag(save, texts.t("used_out") % m.name())
+			else:
+				show_bag(save, texts.t("no_use")))
+		column.add_child(row)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bag(save), 28, 64))
+
+
+## The box: pages of slots with the creatures kept, and the party beside them. A tap picks a
+## creature up, and a second tap puts it in that slot or swaps it with whoever is there.
+## `picked` is [] or ["team"/"box", index]; `note` is said in place of the hint.
+func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	var slot := 84.0 if wide else 100.0
+	column.custom_minimum_size.x = 0.0
+	page = clampi(page, 0, save.box_pages() - 1)
+	var again := func(to_page: int, to_picked: Array, to_note: String) -> void: show_box(save, to_page, to_picked, to_note)
+	var tap := func(place: String, index: int) -> void:
+		if picked.is_empty():
+			var there: bool = index < (save.party.size() if place == "team" else save.box.size())
+			again.call(page, [place, index] if there else [], "")
+		elif picked == [place, index]:
+			again.call(page, [], "")
+		else:
+			again.call(page, [], _move(save, picked, [place, index]))
+
+	var top := HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.add_theme_constant_override("separation", 14)
+	column.add_child(top)
+	var before := LillomonWidgets.button("<", func() -> void: again.call(page - 1, picked, ""), 32, 84)
+	before.disabled = page == 0
+	var after := LillomonWidgets.button(">", func() -> void: again.call(page + 1, picked, ""), 32, 84)
+	after.disabled = page >= save.box_pages() - 1
+	var title := LillomonWidgets.text(texts.t("box_page") % (page + 1), 36, LillomonPalette.ACCENT, true)
+	title.custom_minimum_size.x = 220
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for arrow: Button in [before, after]:
+		arrow.custom_minimum_size.x = PAGE_ARROW
+	for piece in [before, title, after]:
+		top.add_child(piece)
+
+	var halves: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	halves.add_theme_constant_override("separation", 14)
+	column.add_child(halves)
+	var crate := LillomonWidgets.panel(10)
+	crate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	halves.add_child(crate)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	crate.add_child(grid)
+	for i in LillomonSave.BOX_PAGE:
+		var index := page * LillomonSave.BOX_PAGE + i
+		var kept: LillomonMonster = save.box[index] if index < save.box.size() else null
+		var cell := LillomonWidgets.slot(kept, slot, picked == ["box", index], texts)
+		cell.pressed.connect(func() -> void: tap.call("box", index))
+		grid.add_child(cell)
+
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 6)
+	side.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	halves.add_child(side)
+	side.add_child(LillomonWidgets.text(texts.t("team"), 24, LillomonPalette.INK, true))
+	var team: BoxContainer = HBoxContainer.new()
+	team.add_theme_constant_override("separation", 6)
+	side.add_child(team)
+	for i in LillomonSave.PARTY_MAX:
+		var with: LillomonMonster = save.party[i] if i < save.party.size() else null
+		var cell := LillomonWidgets.slot(with, slot, picked == ["team", i], texts)
+		cell.pressed.connect(func() -> void: tap.call("team", i))
+		team.add_child(cell)
+	var chosen: LillomonMonster = null
+	if not picked.is_empty():
+		chosen = (save.party if picked[0] == "team" else save.box)[picked[1]]
+	var card := LillomonWidgets.panel(10)
+	card.custom_minimum_size = Vector2(slot * 5 + 24, 96)
+	side.add_child(card)
+	if chosen != null:
+		var about := HBoxContainer.new()
+		about.add_theme_constant_override("separation", 10)
+		card.add_child(about)
+		var words := VBoxContainer.new()
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		about.add_child(words)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		words.add_child(line)
+		line.add_child(LillomonWidgets.text(chosen.name(), 26, LillomonPalette.INK, true))
+		line.add_child(LillomonWidgets.text(texts.t("level") % chosen.level, 22, LillomonPalette.MUTED))
+		line.add_child(LillomonWidgets.element_chip(chosen.element(), texts))
+		words.add_child(LillomonWidgets.text("%d/%d · %s · %s" % [chosen.hp, chosen.max_hp(), texts.t("temper_" + chosen.temperament),
+			", ".join(chosen.techniques().map(func(t: String) -> String: return LillomonTechniques.label(t, chosen.rank(), texts.language)))],
+			20, LillomonPalette.MUTED))
+	else:
+		var hint := LillomonWidgets.text(note if note != "" else texts.t("box_hint"), 22,
+			LillomonPalette.ACCENT if note != "" else LillomonPalette.MUTED)
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		card.add_child(hint)
+	side.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 60))
+
+
+## Moves the creature at `from` to `to` (each ["team"/"box", index]), swapping when `to` is
+## taken. Returns what to tell the player when it cannot be done, "" when it was.
+func _move(save: LillomonSave, from: Array, to: Array) -> String:
+	var to_taken: bool = to[1] < (save.party.size() if to[0] == "team" else save.box.size())
+	if from[0] == "team" and to[0] == "team":
+		if to_taken:
+			save.reorder(from[1], to[1])
+		return ""
+	if from[0] == "box" and to[0] == "box":
+		if to_taken:
+			var held: LillomonMonster = save.box[from[1]]
+			save.box[from[1]] = save.box[to[1]]
+			save.box[to[1]] = held
+		return ""
+	var mine: int = from[1] if from[0] == "team" else to[1]
+	var boxed: int = from[1] if from[0] == "box" else to[1]
+	if to_taken:
+		return "" if save.exchange(mine, boxed) else texts.t("box_last")
+	if from[0] == "team":
+		return "" if save.store_away(mine) else texts.t("box_last")
+	return "" if save.take_out(boxed) else texts.t("box_full")
+
+
+## The bestiary: every species in order, a shape for those only met, a blank for the rest.
+func show_bestiary(save: LillomonSave) -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 8)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 1120.0 if wide else 560.0
+	var title := LillomonWidgets.text(texts.t("bestiary"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.size(), save.caught.size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(count)
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, view.y - (300.0 if wide else 380.0))
+	column.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 6 if wide else 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+	var number := 0
+	for id in LillomonBestiary.SPECIES:
+		number += 1
+		var known: bool = save.seen.has(id)
+		var card := Button.new()
+		card.custom_minimum_size = Vector2(0, 168)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.disabled = not known
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var style := LillomonWidgets.paper(8)
+			if save.caught.has(id):
+				style.border_color = LillomonPalette.ELEMENT[LillomonBestiary.SPECIES[id].element]
+			card.add_theme_stylebox_override(state, style)
+		var inside := VBoxContainer.new()
+		inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		inside.alignment = BoxContainer.ALIGNMENT_CENTER
+		inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(inside)
+		var label := LillomonWidgets.text("%03d" % number, 18, LillomonPalette.MUTED)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(label)
+		if known:
+			var picture := LillomonWidgets.creature(id, 88)
+			picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			if not save.caught.has(id):
+				picture.modulate = Color(0.16, 0.18, 0.3)
+			inside.add_child(picture)
+		else:
+			var blank := LillomonWidgets.text("?", 60, Color(LillomonPalette.MUTED, 0.5), true)
+			blank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			blank.custom_minimum_size = Vector2(0, 88)
+			inside.add_child(blank)
+		var name := LillomonWidgets.text(LillomonBestiary.SPECIES[id].name if known else texts.t("unknown"), 20, LillomonPalette.INK, true)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inside.add_child(name)
+		card.pressed.connect(func() -> void: show_entry(save, id, number))
+		grid.add_child(card)
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+
+
+## One page of the bestiary: the whole of it for a species the player has had, its shape and
+## element for one only met.
+func show_entry(save: LillomonSave, id: String, number: int) -> void:
+	_up = func() -> void: show_bestiary(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var view := get_viewport().get_visible_rect().size
+	var wide := view.x > view.y
+	column.custom_minimum_size.x = 900.0 if wide else 560.0
+	var d: Dictionary = LillomonBestiary.SPECIES[id]
+	var owned: bool = save.caught.has(id)
+	var page: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+	page.add_theme_constant_override("separation", 14)
+	column.add_child(page)
+	var picture := LillomonWidgets.creature(id, 220.0 if wide else 280.0)
+	picture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if not owned:
+		picture.modulate = Color(0.16, 0.18, 0.3)
+	page.add_child(picture)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 8)
+	page.add_child(words)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	words.add_child(top)
+	var name := LillomonWidgets.text("%03d  %s" % [number, d.name], 34, LillomonPalette.INK, true)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(name)
+	for element: String in LillomonBestiary.elements(id):
+		top.add_child(LillomonWidgets.element_chip(element, texts))
+	var about := LillomonWidgets.text(texts.t("page_" + id) if owned else texts.t("only_seen"), 24)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(about)
+	if owned:
+		for line in [["beats", LillomonElements.BEATS[d.element]], ["loses_to", LillomonElements.BEATS.keys().filter(
+				func(e: String) -> bool: return LillomonElements.BEATS[e].has(d.element))]]:
+			var row := HFlowContainer.new()
+			row.add_theme_constant_override("h_separation", 6)
+			row.add_child(LillomonWidgets.text(texts.t(line[0]), 22, LillomonPalette.MUTED))
+			for e in line[1]:
+				row.add_child(LillomonWidgets.element_chip(e, texts))
+			words.add_child(row)
+		if d.has("branches"):
+			words.add_child(LillomonWidgets.text(texts.t("becomes_by") % d.at, 22, LillomonPalette.MUTED))
+		elif d.evolves != "":
+			var next: String = LillomonBestiary.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
+			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_bestiary(save), 28, 64))

@@ -64,7 +64,8 @@ func music(track: AudioStream) -> void:
 ## Plays effect `name` whenever any button in the scene tree is pressed, now or later.
 func click_on_buttons(name: String) -> void:
 	var hook := func(node: Node) -> void:
-		if node is BaseButton:
+		# A button moved to another parent enters the tree again: it clicks once all the same.
+		if node is BaseButton and not (node as BaseButton).pressed.is_connected(play.bind(name)):
 			(node as BaseButton).pressed.connect(play.bind(name))
 	get_tree().node_added.connect(hook)
 	for node in get_tree().root.find_children("*", "BaseButton", true, false):
@@ -119,6 +120,6 @@ static func looping(stream: AudioStreamWAV) -> AudioStreamWAV:
 	var copy: AudioStreamWAV = stream.duplicate()
 	copy.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	copy.loop_begin = 0
-	var bytes_per_frame := (2 if copy.format == AudioStreamWAV.FORMAT_16_BITS else 1) * (2 if copy.stereo else 1)
-	copy.loop_end = copy.data.size() / bytes_per_frame if copy.format != AudioStreamWAV.FORMAT_QOA else copy.data.size()
+	# Counted in samples: a compressed stream's bytes say nothing about its length.
+	copy.loop_end = roundi(copy.get_length() * copy.mix_rate)
 	return copy
