@@ -653,8 +653,8 @@ func _pick_up(find: Dictionary) -> void:
 	await _tell(texts.t(find.text) if find.has("text") else texts.t("found") % texts.t("item_" + find.item))
 
 
-## The player faces `obstacle`: the techniques that can open it and nothing else, each with its
-## creature and what it costs, greyed when the creature is short of breath; a hint when none can.
+## The player faces `obstacle`: one row for each creature that can open it, with its cheapest
+## technique and what it costs, or how much breath it is short of; a hint when none can.
 func _face_obstacle(obstacle: Dictionary) -> void:
 	var options := LillomonField.openers(save.party, obstacle)
 	if options.is_empty():
@@ -665,13 +665,19 @@ func _face_obstacle(obstacle: Dictionary) -> void:
 	for i in options.size():
 		var option: Dictionary = options[i]
 		var who: LillomonMonster = option.who
-		rows.append(texts.t("field_row" if option.able else "field_row_short") % [who.name(), LillomonTechniques.label(option.technique, who.rank(), texts.language), option.cost, who.aliento])
-		if not option.able:
+		var technique := LillomonTechniques.label(option.technique, who.rank(), texts.language)
+		if option.able:
+			rows.append(texts.t("field_row") % [who.name(), technique, option.cost, who.aliento])
+		else:
+			rows.append(texts.t("field_row_short") % [who.name(), technique, int(option.cost) - who.aliento])
 			greyed.append(i)
 	rows.append(texts.t("field_leave"))
 	world.locked = true
 	pad.release()
-	dialog.ask("", "", [texts.t(obstacle.kind + "_face")], rows, rows.size() - 1, true, greyed)
+	var words := texts.t(obstacle.kind + "_face")
+	if not greyed.is_empty():
+		words += " " + texts.t("field_breath")
+	dialog.ask("", "", [words], rows, rows.size() - 1, true, greyed)
 	var picked: int = await dialog.answered
 	world.locked = false
 	if picked >= options.size() or not LillomonField.open(save, obstacle, options[picked]):

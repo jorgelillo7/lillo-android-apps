@@ -273,7 +273,7 @@ const MAPS := {
 		"exits": [{"at": [0, 6], "to": "estacion", "land": [20, 10]}, {"at": [0, 7], "to": "estacion", "land": [20, 11]}, {"at": [29, 6], "to": "realsitio", "land": [1, 10]}, {"at": [29, 7], "to": "realsitio", "land": [1, 11]}],
 		"npcs": [
 			{"id": "entrenador_1", "at": [10, 5], "actor": "ciclista", "facing": "down", "team": [["liebarro", 7], ["ciguin", 8]], "gives": "bocata"},
-			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "vecina", "says": "celadora"},
+			{"id": "celadora", "at": [15, 4], "actor": "celadora", "facing": "down", "name": "celadora", "says": "celadora"},
 			{"id": "entrenadora_2", "at": [20, 8], "actor": "exploradora", "facing": "up", "team": [["latacol", 9], ["cardillo", 9]], "gives": "pipas"},
 		],
 		"finds": [{"id": "find_canada", "at": [3, 1], "item": "tortilla"},

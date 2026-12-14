@@ -258,16 +258,18 @@ save keeps that.
 
 A map MAY hold an obstacle that a technique opens. In La Cañada a dry bramble shuts the corner
 in the north-east, with two bags of popcorn and a canteen behind it. The action button facing
-an obstacle SHALL list only what can open it: one row for each technique of fire or metal that a
-creature of the party still standing has learnt, chosen for its fights or not, with the creature,
-the technique's name at the creature's own strength, what it costs at the strength the obstacle asks and the breath the creature
-has; never the whole list of techniques. A row whose creature is short of that breath SHALL show
-greyed and do nothing. Choosing a row SHALL take that breath from the creature and open the
+an obstacle SHALL list only who can open it: one row for each creature of the party still
+standing that has learnt a technique of fire or metal, chosen for its fights or not, with the
+creature, the cheapest such technique it knows under its name at the creature's own strength,
+what it costs at the strength the obstacle asks and the breath the creature has; never the whole
+list of techniques. A row whose creature is short of that breath SHALL say how much it lacks, in
+a colour of its own that reads, and do nothing; the question then SHALL add how breath comes back
+(walking, a bench, a canteen). Choosing a row SHALL take that breath from the creature and open the
 obstacle for good, kept in the saved game. With no such technique in the party the button SHALL
 say one line naming the elements that would do, or that the party lacks the strength, and open
 nothing.
 
-The warden of La Cañada SHALL point at the bramble and say what clears it, and La Cañada has a
+The warden of La Cañada, named as such, SHALL point at the bramble and say what clears it, and La Cañada has a
 bench.
 
 Breath spent on the map stays spent. Each creature standing SHALL get one of breath back every
@@ -275,7 +277,8 @@ four steps, never over its top, and all of it on a bench, at the vet's, from a c
 end of a fight, as before.
 
 #### Scenario: only what can open it
-- **WHEN** the player faces the bramble with a Cangrillo that knows a metal hit, a Chispín, a Chivasco out of breath and a creature that is down **THEN** the menu has Cangrillo's row, Chivasco's greyed, and the way out, one under another
+- **WHEN** the player faces the bramble with a Cangrillo that knows a metal hit, a Chispín, a Chivasco out of breath and a creature that is down **THEN** the menu has Cangrillo's row, Chivasco's saying the breath it lacks, and the way out, one under another, and the question says how breath comes back
+- **WHEN** a Hornazo that knows several fire techniques is in the party **THEN** it has one row, with the cheapest, and choosing it costs what the row said
 - **WHEN** the way out is chosen **THEN** nothing is spent and the bramble stays
 - *Verifies:* `test_the_bramble_lists_only_what_can_open_it`
 

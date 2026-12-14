@@ -1213,26 +1213,44 @@ func _face_the_bramble(party: Array) -> Dictionary:
 
 func test_the_bramble_lists_only_what_can_open_it() -> void:
 	var tired := LillomonMonster.new("chivasco", 6)
-	tired.aliento = 0
+	tired.aliento = 1
 	var out := LillomonMonster.new("latacol", 9)
 	out.hp = 0
 	var cutter := LillomonMonster.new("cangrillo", 7)
-	await _face_the_bramble([cutter, LillomonMonster.new("chispin", 7), tired, out])
+	var grown := LillomonMonster.new("hornazo", 30)
+	var fires: Array = grown.learnt().filter(func(t: String) -> bool: return LillomonTechniques.element(t) == "fuego")
+	assert_gt(fires.size(), 1, "it knows more than one way")
+	var cheapest: String = fires[0]
+	for t: String in fires:
+		if LillomonTechniques.cost(t, 0) < LillomonTechniques.cost(cheapest, 0):
+			cheapest = t
+	await _face_the_bramble([cutter, LillomonMonster.new("chispin", 7), tired, out, grown])
 	await _until_asked()
-	assert_eq(game.dialog._text.text, game.texts.t("zarza_face"))
+	assert_eq(game.dialog._text.text, game.texts.t("zarza_face") + " " + game.texts.t("field_breath"), "one is short: how breath comes back")
 	var rows: Array = game.dialog._answers.get_children()
 	var cost := LillomonTechniques.cost("chatarrazo", 0)
+	var spent := LillomonTechniques.cost(cheapest, 0)
 	assert_eq(rows.map(func(b: Button) -> String: return b.text), [
 		game.texts.t("field_row") % ["Cangrillo", LillomonTechniques.label("chatarrazo", 0, "es"), cost, cutter.aliento],
-		game.texts.t("field_row_short") % ["Chivasco", LillomonTechniques.label("ascua", 0, "es"), LillomonTechniques.cost("ascua", 0), 0],
-		game.texts.t("field_leave")], "fire and metal only, one row a technique, nothing from the one that is down")
+		game.texts.t("field_row_short") % ["Chivasco", LillomonTechniques.label("ascua", 0, "es"), LillomonTechniques.cost("ascua", 0) - 1],
+		game.texts.t("field_row") % ["Hornazo", LillomonTechniques.label(cheapest, grown.rank(), "es"), spent, grown.aliento],
+		game.texts.t("field_leave")], "fire and metal only, one row a creature with its cheapest, nothing from the one that is down")
 	assert_false(rows[0].disabled)
-	assert_true(rows[1].disabled, "short of breath: shown, greyed")
+	assert_true(rows[1].disabled, "short of breath: shown, not to be pressed")
+	assert_eq(rows[1].modulate.a, 1.0, "and still read")
 	assert_true(game.dialog._answers.vertical)
-	rows[2].pressed.emit()
+	rows[3].pressed.emit()
 	await _play(_free)
 	assert_false(game.save.flags.get(LillomonMaps.OPENED + "zarza_canada", false), "leaving it changes nothing")
 	assert_eq(cutter.aliento, cutter.max_aliento())
+	game.world.interact()
+	await _until_asked()
+	game.dialog._answers_for = 1.0
+	game.dialog._answers.get_child(2).pressed.emit()
+	await _play(_free)
+	assert_true(game.save.flags.get(LillomonMaps.OPENED + "zarza_canada", false))
+	assert_eq(cutter.aliento, cutter.max_aliento())
+	assert_eq(grown.aliento, grown.max_aliento() - spent, "what the row said is what it costs")
 
 
 func test_nobody_able_gets_a_hint_and_the_bramble_stays() -> void:
@@ -1252,7 +1270,7 @@ func test_nobody_able_gets_a_hint_and_the_bramble_stays() -> void:
 	assert_eq(LillomonField.openers([LillomonMonster.new("chivasco", 9)], strong)[0].cost, LillomonTechniques.cost("ascua", 1))
 	for language: String in ["es", "en"]:
 		game.texts.language = language
-		for key: String in ["zarza_face", "zarza_hint", "zarza_strength", "zarza_opened", "found_zarza", "field_row", "field_row_short", "field_leave", "bench"]:
+		for key: String in ["zarza_face", "zarza_hint", "zarza_strength", "zarza_opened", "found_zarza", "field_row", "field_row_short", "field_breath", "field_leave", "bench", "name_celadora"]:
 			assert_ne(game.texts.t(key), key, "%s in %s" % [key, language])
 	game.texts.language = "es"
 
@@ -1381,6 +1399,7 @@ func test_the_pad_gives_way_to_a_line_and_comes_back() -> void:
 	await get_tree().process_frame
 	assert_true(game.dialog.visible)
 	assert_false(game.pad.visible, "no pad over a line")
+	assert_false(game.team_button.visible, "nor the Team button")
 	await _play(_free)
 	assert_true(game.pad.visible, "and back with the world")
 	_talk_to("canada", "entrenador_1")
@@ -1389,7 +1408,26 @@ func test_the_pad_gives_way_to_a_line_and_comes_back() -> void:
 	game.dialog._answers.get_child(1).pressed.emit()
 	await _play(_free)
 	assert_true(game.pad.visible)
+	assert_true(game.team_button.visible, "the Team button comes back with it")
 	assert_gte(game.team_button.size.y, 72.0, "the Team button is a full finger tall")
+	_talk_to("casco", "tendero_casco")
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	await get_tree().process_frame
+	assert_true(game.world.locked, "the counter is open")
+	assert_false(game.pad.visible, "a line that ends in the shop leaves the pad away")
+	assert_false(game.team_button.visible)
+	game.screens.shop_closed.emit()
+	await _play(_free)
+	assert_true(game.pad.visible)
+	_talk_to("canada", "entrenador_1")
+	await _until_asked()
+	assert_false(game.team_button.visible, "nor the Team button over a question")
+	game.dialog._answers.get_child(0).pressed.emit()
+	await _play(func() -> bool: return game.battle_view.visible and not game.dialog.visible)
+	await get_tree().process_frame
+	assert_false(game.pad.visible, "a line that ends in a fight leaves the pad away")
+	assert_false(game.team_button.visible)
 
 
 func test_sound_is_switched_off_and_on_from_the_team_screen_and_kept() -> void:

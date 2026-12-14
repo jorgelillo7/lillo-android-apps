@@ -9,20 +9,24 @@ const STEPS_A_BREATH := 4
 const STEPS := "steps"
 
 
-## What can open `obstacle` (as LillomonMaps lists it): one {who, technique, rank, cost, able} for
-## each technique of one of its elements that a creature of `party` still standing has learnt,
-## chosen for fights or not, once the creature has the strength the obstacle asks. `able` is false
-## when it is short of the breath.
+## Who can open `obstacle` (as LillomonMaps lists it): one {who, technique, rank, cost, able} for
+## each creature of `party` still standing that has learnt a technique of one of its elements,
+## chosen for fights or not, and has the strength the obstacle asks: the cheapest such technique,
+## the first learnt among equals. `able` is false when it is short of the breath.
 static func openers(party: Array, obstacle: Dictionary) -> Array:
 	var found: Array = []
 	var needed := int(obstacle.get("rank", 0))
 	for who: LillomonMonster in party:
 		if who.fainted() or who.rank() < needed:
 			continue
+		var cheapest := {}
 		for t: String in who.learnt():
 			if obstacle.elements.has(LillomonTechniques.element(t)):
 				var cost := LillomonTechniques.cost(t, needed)
-				found.append({"who": who, "technique": t, "rank": needed, "cost": cost, "able": who.aliento >= cost})
+				if cheapest.is_empty() or cost < int(cheapest.cost):
+					cheapest = {"who": who, "technique": t, "rank": needed, "cost": cost, "able": who.aliento >= cost}
+		if not cheapest.is_empty():
+			found.append(cheapest)
 	return found
 
 

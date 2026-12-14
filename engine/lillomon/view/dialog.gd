@@ -12,6 +12,8 @@ const LETTERS_PER_SECOND := 45.0
 const ANSWER_AFTER := 0.3
 ## The share of the screen's height a list of answers may take before it scrolls.
 const ANSWERS_ROOM := 0.5
+## The answers a sideways screen shows one under another before it pairs them.
+const SIDEWAYS_ROWS := 4
 
 var _lines: Array = []
 var _index := 0
@@ -111,19 +113,31 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 	for old in _answers.get_children():
 		_answers.remove_child(old)
 		old.queue_free()
+	var area := get_viewport_rect().size
+	# Sideways there is little height: a long list goes two to a line, so the way out stays in sight.
+	var across := 2 if stacked and area.x > area.y and answers.size() > SIDEWAYS_ROWS else 1
+	var line: Container = _answers
 	for i in answers.size():
 		var button := LillomonWidgets.button(str(answers[i]), answer.bind(i), 28, 72)
 		button.custom_minimum_size.x = 170
 		if stacked:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.disabled = greyed.has(i)
-		button.modulate.a = 0.5 if button.disabled else 1.0
+		if greyed.has(i):
+			button.disabled = true
+			button.add_theme_stylebox_override("disabled", LillomonWidgets.paper(8))
+			button.add_theme_color_override("font_disabled_color", LillomonPalette.LOGO_SLAB)
+			button.add_theme_constant_override("outline_size", 0)
 		if i == refusal:
 			button.set_meta(LillomonKeys.LEAD, true)
-		_answers.add_child(button)
-	var rows := answers.size() if stacked else 1
+		if across > 1 and i % across == 0:
+			line = HBoxContainer.new()
+			line.add_theme_constant_override("separation", 14)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_answers.add_child(line)
+		line.add_child(button)
+	var rows := ceili(answers.size() / float(across)) if stacked else 1
 	var tall: float = _answers.get_child(0).get_combined_minimum_size().y if not answers.is_empty() else 0.0
-	_scroll.custom_minimum_size.y = minf(rows * tall + (rows - 1) * 14.0, get_viewport_rect().size.y * ANSWERS_ROOM)
+	_scroll.custom_minimum_size.y = minf(rows * tall + (rows - 1) * 14.0, area.y * ANSWERS_ROOM)
 
 
 ## Chooses the answer at `index`.
