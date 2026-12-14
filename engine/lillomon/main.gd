@@ -80,6 +80,8 @@ var battle_view := LillomonBattleView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
+var _pad_gave_way := false
+var _team_gave_way := false
 var keys := LillomonKeys.new()
 var _backed_at := 0
 var _run_held := false
@@ -138,12 +140,12 @@ func _ready() -> void:
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.visible = false
 	top.add_child(goal)
-	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 24, 60)
+	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 26, 84)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	team_button.offset_left = -178
 	team_button.offset_right = -22
-	team_button.offset_top = -296
-	team_button.offset_bottom = -232
+	team_button.offset_top = -320
+	team_button.offset_bottom = -236
 	team_button.visible = false
 	ui.add_child(team_button)
 	screens.texts = texts
@@ -164,6 +166,7 @@ func _ready() -> void:
 		world.running = on or _run_held)
 	world.stepped.connect(_stepped)
 	world.interacted.connect(_interacted)
+	dialog.visibility_changed.connect(_pad_gives_way)
 	world.bumped.connect(func(at: Vector2i) -> void:
 		if LillomonMaps.closed_way(world.map, at) and not world.locked:
 			_tell(texts.t("way_closed")))
@@ -484,7 +487,7 @@ func _meet_mascot() -> void:
 	_keep()
 	LillomonSound.play("caught")
 	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
-	await _tell(texts.t("mascot_temper") % [friend.name(), texts.t("temper_" + friend.temperament).to_lower()])
+	await _tell(texts.t("mascot_temper") % [friend.name(), texts.t("temper_is_" + friend.temperament)])
 
 
 func _show_goal() -> void:
@@ -619,6 +622,20 @@ func _tell(words: String) -> void:
 	world.locked = false
 
 
+## The pad and the Team button are not drawn over a line of dialogue or a question, and come back
+## with the world.
+func _pad_gives_way() -> void:
+	if dialog.visible and pad.visible:
+		_pad_gave_way = true
+		_team_gave_way = team_button.visible
+		pad.visible = false
+		team_button.visible = false
+	elif not dialog.visible and _pad_gave_way:
+		_pad_gave_way = false
+		pad.visible = not battle_view.visible
+		team_button.visible = _team_gave_way and pad.visible
+
+
 func _action() -> void:
 	if dialog.visible:
 		dialog.advance()
@@ -648,7 +665,7 @@ func _face_obstacle(obstacle: Dictionary) -> void:
 	for i in options.size():
 		var option: Dictionary = options[i]
 		var who: LillomonMonster = option.who
-		rows.append(texts.t("field_row" if option.able else "field_row_short") % [who.name(), LillomonTechniques.label(option.technique, option.rank, texts.language), option.cost, who.aliento])
+		rows.append(texts.t("field_row" if option.able else "field_row_short") % [who.name(), LillomonTechniques.label(option.technique, who.rank(), texts.language), option.cost, who.aliento])
 		if not option.able:
 			greyed.append(i)
 	rows.append(texts.t("field_leave"))
@@ -663,7 +680,7 @@ func _face_obstacle(obstacle: Dictionary) -> void:
 	_keep()
 	LillomonSound.play("heal")
 	var by: Dictionary = options[picked]
-	await _tell(texts.t(obstacle.kind + "_opened") % [by.who.name(), LillomonTechniques.label(by.technique, by.rank, texts.language)])
+	await _tell(texts.t(obstacle.kind + "_opened") % [by.who.name(), LillomonTechniques.label(by.technique, by.who.rank(), texts.language)])
 
 
 func _interacted(kind: String, id: String) -> void:

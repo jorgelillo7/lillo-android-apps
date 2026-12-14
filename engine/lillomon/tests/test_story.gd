@@ -1353,6 +1353,16 @@ func test_every_starter_can_open_the_bramble_with_what_the_road_gives() -> void:
 	var ways: Array = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].map(func(d: Vector2i) -> Vector2i: return Vector2i(prize.at[0], prize.at[1]) + d).filter(func(to: Vector2i) -> bool: return LillomonMaps.walkable("canada", to))
 	assert_eq(ways, [at], "the bramble is the only way to what lies behind it")
 	assert_true(LillomonMaps.MAPS.canada.wild.has("chivasco"), "fire lives in the grass beside it")
+	assert_true(LillomonMaps.MAPS.canada.rows.any(func(row: String) -> bool: return row.contains("b")), "a bench to get the breath back")
+	for language: String in ["es", "en"]:
+		game.texts.language = language
+		var said: String = " ".join(game.texts.lines("celadora"))
+		assert_true(said.contains("zarza") or said.contains("bramble"), "the warden points at it")
+		assert_true(said.contains("fuego") or said.contains("Fire"), "and says what clears it")
+	game.texts.language = "es"
+	for find: Dictionary in LillomonMaps.finds("canada"):
+		if find.id != prize.id:
+			assert_gt(absi(int(find.at[0]) - at.x), 3, "nothing else to find stands beside the bramble")
 	assert_lte(int(LillomonMaps.MAPS.canada.levels[0]), 7)
 	for starter: String in LillomonBestiary.STARTERS:
 		var with_fire: Array = LillomonField.openers([LillomonMonster.new(starter, 7), LillomonMonster.new("chivasco", int(LillomonMaps.MAPS.canada.levels[0]))], bramble)
@@ -1360,3 +1370,44 @@ func test_every_starter_can_open_the_bramble_with_what_the_road_gives() -> void:
 		assert_true(with_fire.all(func(o: Dictionary) -> bool: return o.able), "%s: a rested team can pay" % starter)
 	assert_false(LillomonField.openers([LillomonMonster.new("cangrillo", 7)], bramble).is_empty(), "Cangrillo cuts it by itself")
 	assert_false(LillomonField.openers([LillomonMonster.new("lagarroca", 7)], bramble).is_empty(), "Lagarroca burns it by itself")
+
+
+func test_the_pad_gives_way_to_a_line_and_comes_back() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game._enter_world()
+	assert_true(game.pad.visible)
+	game._tell("…")
+	await get_tree().process_frame
+	assert_true(game.dialog.visible)
+	assert_false(game.pad.visible, "no pad over a line")
+	await _play(_free)
+	assert_true(game.pad.visible, "and back with the world")
+	_talk_to("canada", "entrenador_1")
+	await _until_asked()
+	assert_false(game.pad.visible, "nor over a question")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	assert_true(game.pad.visible)
+	assert_gte(game.team_button.size.y, 72.0, "the Team button is a full finger tall")
+
+
+func test_sound_is_switched_off_and_on_from_the_team_screen_and_kept() -> void:
+	game.save.party = _strong()
+	assert_true(LillomonSound.on())
+	game.screens.show_team(game.save)
+	var buttons: Array = game.screens.find_children("*", "Button", true, false)
+	var sound: Array = buttons.filter(func(b: Button) -> bool: return b.text == game.texts.t("sound_on"))
+	assert_eq(sound.size(), 1, "beside the text speed")
+	sound[0].pressed.emit()
+	assert_false(LillomonSound.on())
+	assert_false(LillomonSound.audio.sound_on)
+	assert_false(LillomonSound.audio.music_on)
+	assert_false(LilloSettings.read("sound", true), "kept")
+	assert_false(LilloSettings.read("music", true))
+	await get_tree().process_frame
+	var again: Array = game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == game.texts.t("sound_off"))
+	assert_eq(again.size(), 1, "the button says it is off")
+	again[0].pressed.emit()
+	assert_true(LillomonSound.on())
+	assert_true(LilloSettings.read("sound", false))

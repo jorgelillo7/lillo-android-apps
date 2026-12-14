@@ -28,19 +28,6 @@ const MARK_OVER_HEAD := 2
 const BEAT_PACE := 2.0
 const BEAT_REST := 1.4
 const BEAT_BLOCKED := 0.5
-## Something lying on the ground to be picked up: a tied sack.
-const FIND := [
-	"....##....",
-	"...#ss#...",
-	"..#sSSs#..",
-	"...#rr#...",
-	"..#ssss#..",
-	".#sSsssS#.",
-	"#sSssssss#",
-	"#sssssssS#",
-	"#sSssssSS#",
-	".########.",
-]
 ## A dry bramble across a way: thorny canes, the colour of straw.
 const BRAMBLE := [
 	"................",
@@ -60,7 +47,21 @@ const BRAMBLE := [
 	".##############.",
 ]
 const BRAMBLE_INKS := {"#": Color("2b2340"), "s": Color("c9a45c"), "S": Color("8f6a36")}
-const FIND_INKS := {"#": Color("2b2340"), "s": Color("d9a05b"), "S": Color("b97a3c"), "r": Color("d9482b")}
+## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
+const FIND := [
+	"..........w.",
+	".........www",
+	"..#######.w.",
+	".#ppppppp#..",
+	"#pPprrpPpp#.",
+	"#rrrrrrrrr#.",
+	"#pPprrpppP#.",
+	"#pppprrppp#.",
+	"#pPpprrpPp#.",
+	"#ppPprrppp#.",
+	".#########..",
+]
+const FIND_INKS := {"#": Color("2b2340"), "p": Color("f0dcae"), "P": Color("d9bd84"), "r": Color("d9482b"), "w": Color("fff6c8")}
 ## The woods round a map are not one tree stamped in rows: each leans a little and takes a shade.
 const WOOD_SHADES := [Color.WHITE, Color.WHITE, Color(0.86, 0.94, 0.86), Color(0.94, 1.0, 0.8), Color(0.78, 0.9, 0.84)]
 ## One plain grass tile in this many has wild flowers.
@@ -309,10 +310,15 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 ## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
 func add_obstacle(id: String, at: Vector2i, _kind: String) -> void:
 	var sprite := Sprite2D.new()
-	sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+	var drawn := "res://assets/objects/bramble.png"
 	sprite.centered = false
-	sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
-	sprite.offset = Vector2(0, -sprite.texture.get_height())
+	if ResourceLoader.exists(drawn):
+		sprite.texture = load(drawn)
+		sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height())
+	else:
+		sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+		sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
+		sprite.offset = Vector2(0, -sprite.texture.get_height())
 	standing.add_child(sprite)
 	sprite.position = _spot(at)
 	people[id] = {"sprite": sprite, "at": at}

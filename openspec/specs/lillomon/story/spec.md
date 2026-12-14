@@ -260,12 +260,15 @@ A map MAY hold an obstacle that a technique opens. In La Cañada a dry bramble s
 in the north-east, with two bags of popcorn and a canteen behind it. The action button facing
 an obstacle SHALL list only what can open it: one row for each technique of fire or metal that a
 creature of the party still standing has learnt, chosen for its fights or not, with the creature,
-the technique's name at the strength the obstacle asks, what it costs and the breath the creature
+the technique's name at the creature's own strength, what it costs at the strength the obstacle asks and the breath the creature
 has; never the whole list of techniques. A row whose creature is short of that breath SHALL show
 greyed and do nothing. Choosing a row SHALL take that breath from the creature and open the
 obstacle for good, kept in the saved game. With no such technique in the party the button SHALL
 say one line naming the elements that would do, or that the party lacks the strength, and open
 nothing.
+
+The warden of La Cañada SHALL point at the bramble and say what clears it, and La Cañada has a
+bench.
 
 Breath spent on the map stays spent. Each creature standing SHALL get one of breath back every
 four steps, never over its top, and all of it on a bench, at the vet's, from a canteen and at the
@@ -294,8 +297,23 @@ end of a fight, as before.
 
 #### Scenario: no starter is left out
 - **WHEN** a game is played with any starter **THEN** by La Cañada its party can open the bramble: Cangrillo and Lagarroca with a technique of their own from level 7, Chispín with the Chivasco that lives in that grass
-- **WHEN** the map is looked at **THEN** the bramble is the only way to what lies behind it
+- **WHEN** the map is looked at **THEN** the bramble is the only way to what lies behind it, nothing else to find lies beside it, the map has a bench and the warden's lines name the bramble and fire
 - *Verifies:* `test_every_starter_can_open_the_bramble_with_what_the_road_gives`
+
+### Requirement: Out of the way, and quiet when asked
+
+The pad and the Team button SHALL not be drawn while a line of dialogue or a question is on
+screen, and come back with the world; the Team button is a full finger tall. The team screen
+SHALL have a sound switch beside the text speed: off, no effect or music is heard, and the
+choice is kept for the next time the game is opened.
+
+#### Scenario: nothing over the words
+- **WHEN** a line is said or a trainer asks **THEN** the pad is hidden, and it is back when the words go
+- *Verifies:* `test_the_pad_gives_way_to_a_line_and_comes_back`
+
+#### Scenario: sound off
+- **WHEN** the sound button of the team screen is pressed **THEN** effects and music are off, the button says so and the setting is stored; pressed again, they are back
+- *Verifies:* `test_sound_is_switched_off_and_on_from_the_team_screen_and_kept`
 
 ### Requirement: The demo's end
 

@@ -949,7 +949,7 @@ func _on_technique(e: Dictionary) -> void:
 		_drain(e.who, e.user_left)
 	_show_aliento()
 	if e.crit:
-		_message.text += " " + texts.t("crit")
+		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
 	if reads != 0:
 		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
 	await _wait()

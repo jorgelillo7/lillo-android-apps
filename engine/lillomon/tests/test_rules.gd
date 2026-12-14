@@ -1129,6 +1129,13 @@ func test_a_dazzled_creature_hits_plain_and_never_critical() -> void:
 				assert_false(e.crit, "seed %d" % s)
 
 
+## The first hit of a murallón like `mine` on a creature that is not marked.
+func bare_of(mine: LillomonMonster) -> Dictionary:
+	var battle := _plain(LillomonMonster.new(mine.species, mine.level), LillomonMonster.new("acequion", 40))
+	battle.mine.choose(["embestida"])
+	return battle.turn("embestida").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
+
+
 func test_a_marked_creature_takes_one_critical_hit() -> void:
 	var mine := LillomonMonster.new("murallon", 40)
 	mine.choose(["embestida"])
@@ -1139,6 +1146,8 @@ func test_a_marked_creature_takes_one_critical_hit() -> void:
 	var events: Array = battle.turn("embestida")
 	var hit: Dictionary = events.filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
 	assert_true(hit.crit)
+	assert_true(hit.get("marked", false), "the fight says the mark paid, not a critical hit")
+	assert_false(bare_of(mine).get("marked", false))
 	var plain := _plain(LillomonMonster.new("murallon", 40), LillomonMonster.new("acequion", 40))
 	plain.mine.choose(["embestida"])
 	var bare: Dictionary = plain.turn("embestida").filter(func(e: Dictionary) -> bool: return e.type == "technique" and e.who == "mine")[0]
@@ -1752,3 +1761,31 @@ func test_every_map_on_the_way_to_the_first_stamp_has_somebody_to_fight() -> voi
 			assert_gt(n.team.size(), 1, "%s brings more than one" % n.id)
 	var hilaria: Dictionary = LillomonMaps.npc("realsitio", "hilaria")
 	assert_eq(hilaria.team.size(), 3, "the leader brings three")
+
+
+func test_a_technique_s_page_says_what_its_state_does_in_a_whole_phrase() -> void:
+	var texts := LillomonTexts.new()
+	var who := LillomonMonster.new("acequion", 40)
+	for language: String in ["es", "en"]:
+		texts.language = language
+		var sure: String = LillomonWidgets.technique_about("rociada", who, texts)
+		assert_string_contains(sure, texts.t("tech_state_sure") % [texts.t("state_empapado"), texts.t("state_does_empapado")])
+		assert_false(sure.contains("100 %"), "a sure state gives no odds: %s" % sure)
+		var maybe: String = LillomonWidgets.technique_about("chorro", who, texts)
+		assert_true(maybe.contains("%"), "a chance is still given as one: %s" % maybe)
+		for state: String in LillomonTechniques.STATES:
+			assert_false((texts.t("tech_state") % ["x", "y", texts.t("state_does_" + state)]).contains(": it it "), state)
+	texts.language = "en"
+	for state: String in LillomonTechniques.STATES:
+		var does: String = texts.t("state_does_" + state)
+		assert_true(does.begins_with("it ") or does.begins_with("its ") or does.begins_with("the "), "%s has its own subject: %s" % [state, does])
+	for temper: String in LillomonElements.TEMPERAMENTS:
+		assert_ne(texts.t("temper_is_" + temper), "temper_is_" + temper)
+	assert_string_contains(texts.t("mascot_temper") % ["Parlotín", texts.t("temper_is_madrugador")], "is an early bird")
+	var names := {}
+	for don: String in ["sacudida"]:
+		names[texts.t("don_" + don)] = true
+	texts.language = "es"
+	for id: String in LillomonTechniques.FAMILIES:
+		for r in LillomonTechniques.RANK_LEVELS.size():
+			assert_ne(LillomonTechniques.label(id, r, "es"), texts.t("don_sacudida"), "a technique and a don do not share a name")

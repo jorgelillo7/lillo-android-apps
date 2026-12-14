@@ -120,7 +120,7 @@ both languages.
 - **WHEN** a winded creature rests **THEN** it gets half of a rest's breath and none at the end of the turn
 - **WHEN** a spooked creature of three strengths is told to use the third **THEN** it uses the second
 - **WHEN** a dazzled creature hits a foe weak to its element **THEN** the hit counts as plain, and is never critical
-- **WHEN** a marked creature is hit **THEN** the hit counts double and the mark is gone; unhit, it goes in three turns
+- **WHEN** a marked creature is hit **THEN** the hit counts double, the fight says it was marked and not that the hit was critical, and the mark is gone; unhit, it goes in three turns
 - *Verifies:* `test_a_winded_creature_gets_no_breath_back_and_half_a_rest`,
   `test_a_spooked_creature_cannot_reach_its_highest_rank`,
   `test_a_dazzled_creature_hits_plain_and_never_critical`,
@@ -145,6 +145,12 @@ the other lines of those elements theirs at 14.
 - **WHEN** a slower creature uses Fichar **THEN** it acts first and the foe is marked
 - *Verifies:* `test_a_sure_mark_always_leaves_its_state`,
   `test_single_out_goes_first_and_spends_its_mark_on_the_next_hit`
+
+#### Scenario: said in whole phrases
+- **WHEN** a technique that always leaves its state is read on a creature's page **THEN** it says it always leaves it, with no odds, in both languages
+- **WHEN** what a state does is read in English **THEN** each phrase has its own subject, and the mascot's temperament reads "is an early bird"
+- **WHEN** the names of techniques and dons are compared **THEN** none is shared
+- *Verifies:* `test_a_technique_s_page_says_what_its_state_does_in_a_whole_phrase`
 
 #### Scenario: it is a choice
 - **WHEN** any creature at any level is left to itself or trained **THEN** it keeps two main hits when it knows two, and no support technique while it knows three others

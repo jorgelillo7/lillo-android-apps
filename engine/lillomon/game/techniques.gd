@@ -86,7 +86,7 @@ const FAMILIES := {
 	"soplido": {"es": ["Soplido", "Resoplido", "Huracanazo"], "en": ["Huff", "Whoosh", "Air Punch"], "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
 	"parapeto": {"es": ["Valla", "Tapia", "Muralla"], "en": ["Barricade", "Stone Wall", "Fortress"], "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
-	"descarga": {"es": ["Sacudida", "Cortocircuito", "Apagón"], "en": ["Live Wire", "Short Circuit", "Blackout"], "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
+	"descarga": {"es": ["Corrientazo", "Cortocircuito", "Apagón"], "en": ["Live Wire", "Short Circuit", "Blackout"], "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
 	"limadura": {"es": ["Lija", "Sierra", "Taladro"], "en": ["Sandpaper", "Hacksaw", "Power Drill"], "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
 		"stat": "defence", "by": -1, "on": "foe", "chance": [50, 70, 90]},
 	"polvareda": {"es": ["Terrón", "Nube de polvo", "Polvareda"], "en": ["Dust Cloud", "Dust Devil", "Dust Storm"], "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},

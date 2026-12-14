@@ -494,6 +494,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		if marked:
 			dealt = int(dealt * LillomonTechniques.MARKED)
 			event.crit = true
+			event.marked = true
 		elif actor.state != "deslumbrado" and rng.randf() < crit_chance(actor, target):
 			dealt = int(dealt * CRIT)
 			event.crit = true

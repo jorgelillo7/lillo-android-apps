@@ -12,6 +12,18 @@ static var audio: LilloAudio
 static var _tunes := {}
 
 
+## True while the game's effects and music are heard.
+static func on() -> bool:
+	return audio == null or audio.sound_on or audio.music_on
+
+
+## Turns every effect and the music on or off, and keeps the choice.
+static func switch(heard: bool) -> void:
+	if audio != null:
+		audio.set_sound(heard)
+		audio.set_music(heard)
+
+
 static func play(name: String, pitch := 1.0) -> void:
 	if audio != null:
 		audio.play(name, pitch)

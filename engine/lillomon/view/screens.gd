@@ -128,6 +128,8 @@ func close() -> void:
 const COVER_FOCUS := Vector2(0.5, 0.66)
 ## On a wide screen the cover stands whole in this share of the width and the title takes the rest.
 const COVER_POSTER_SHARE := 0.4
+## How dark the cover goes behind the screens that open a game.
+const COVER_DIM := 0.6
 
 
 func show_title() -> void:
@@ -182,8 +184,25 @@ func show_title() -> void:
 
 ## The games kept, one row each: a tap goes on with one or starts one in an empty place. A game
 ## that exists can be erased from its row, after asking.
+## The cover, dimmed, behind a screen that comes before the game has a world to show.
+func _cover_behind() -> void:
+	var art := LillomonCover.new()
+	art.texture = load("res://assets/title/title.png")
+	art.focus = COVER_FOCUS
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(art)
+	var dim := ColorRect.new()
+	dim.color = Color(LillomonPalette.INK, COVER_DIM)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	move_child(art, _holder.get_index())
+	move_child(dim, _holder.get_index())
+
+
 func show_slots(games: Array, note := "") -> void:
 	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
 	var title := LillomonWidgets.text(texts.t("slots_title"), 44, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
@@ -247,6 +266,7 @@ func _confirm_erase(slot: int) -> void:
 
 func show_heroes() -> void:
 	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
 	var title := LillomonWidgets.text(texts.t("who"), 56, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
@@ -273,6 +293,7 @@ func show_heroes() -> void:
 ## Normal or tough, each with what it means, before the game starts.
 func show_difficulty() -> void:
 	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
 	var view := get_viewport().get_visible_rect().size
 	var wide := view.x > view.y
 	column.custom_minimum_size.x = 1040.0 if wide else 620.0
@@ -299,6 +320,7 @@ func show_difficulty() -> void:
 
 func show_starters() -> void:
 	var column := _open(LillomonPalette.PAPER)
+	_cover_behind()
 	column.add_theme_constant_override("separation", 12)
 	var title := LillomonWidgets.text(texts.t("choose"), 46, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -396,6 +418,9 @@ func show_team(save: LillomonSave) -> void:
 			LillomonWidgets.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
 				save.fast = not save.fast
 				speed_changed.emit()
+				show_team(save), 26, 68),
+			LillomonWidgets.button(texts.t("sound_on" if LillomonSound.on() else "sound_off"), func() -> void:
+				LillomonSound.switch(not LillomonSound.on())
 				show_team(save), 26, 68),
 			LillomonWidgets.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -348,7 +348,10 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 		lines.append("%s %s" % [texts.t("tech_none"), texts.t("tech_cost") % costs])
 	var chances := " / ".join(ranks.map(func(r: int) -> String: return "%d %%" % LillomonTechniques.chance(id, r)))
 	if family.has("state"):
-		lines.append(texts.t("tech_state") % [texts.t("state_" + family.state), chances, texts.t("state_does_" + family.state)])
+		if ranks.all(func(r: int) -> bool: return LillomonTechniques.chance(id, r) >= 100):
+			lines.append(texts.t("tech_state_sure") % [texts.t("state_" + family.state), texts.t("state_does_" + family.state)])
+		else:
+			lines.append(texts.t("tech_state") % [texts.t("state_" + family.state), chances, texts.t("state_does_" + family.state)])
 	elif family.has("stat"):
 		var stat := texts.t("stat_low_" + family.stat)
 		var much := "_2" if absi(family.by) > 1 else ""
