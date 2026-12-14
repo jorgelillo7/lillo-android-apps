@@ -103,10 +103,18 @@ A fight SHALL explain breath, resting, the arrow on a technique and the choice o
 first time each shows, in one line, and never again in the same saved game. Each such line is
 something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
 beside a temperament means: up, it hits this foe a little harder; down, a little softer.
+A technique's button SHALL attack wherever it is tapped; held down, it SHALL open that
+technique's card instead.
 
 #### Scenario: once each, in the turn that shows it
 - **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
 - *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
+
+#### Scenario: a technique's own card
+- **WHEN** a technique's button is tapped, anywhere on it **THEN** it attacks
+- **WHEN** it is held down **THEN** that technique's card opens alone, and letting go attacks nothing; the fight's help says so
+- **WHEN** a creature can choose its strength **THEN** the strengths are numbered 1, 2, 3 and the one chosen is marked; every other button of the fight is a whole finger tall
+- *Verifies:* `test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks`
 
 #### Scenario: the marks beside the temperament
 - **WHEN** the fight's help is opened **THEN** a line under the techniques shows both marks and what each means

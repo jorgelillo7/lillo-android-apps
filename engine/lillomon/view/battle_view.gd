@@ -11,6 +11,13 @@ var pause := NORMAL_PAUSE
 ## narrowest: three buttons side by side, between the breath it costs and the mark at the other end.
 const TECHNIQUE_FONT := 28
 const TECHNIQUE_ROOM := 230.0
+## How tall a button of the fight is, upright and sideways: a whole finger.
+const ROW := 84
+const ROW_WIDE := 72
+## Seconds a press is kept on a technique before its card opens.
+const HOLD := 0.45
+const HELD := &"held"
+const PICKED := &"picked"
 const NORMAL_PAUSE := 1.1
 ## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
 ## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
@@ -46,6 +53,8 @@ var _message: Label
 var _menu: VBoxContainer
 var _overlay: Control
 var _busy := false
+## True once a long press has opened a card: the release that follows chooses nothing.
+var _held := false
 ## The highest rank the player wants to use this turn.
 var _rank_cap := 2
 var _tapped := false
@@ -520,11 +529,17 @@ func _fill_menu() -> void:
 		rank_name.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 		ranks.add_child(rank_name)
 		for r in mine.rank() + 1:
-			var pick := LillomonWidgets.button("+".repeat(r) if r > 0 else "·", func() -> void:
+			var pick := LillomonWidgets.button(str(r + 1), func() -> void:
 				_rank_cap = r
-				_fill_menu(), 30, 48)
+				_fill_menu(), 30, ROW_WIDE if _wide() else 64)
 			pick.custom_minimum_size.x = 84
-			pick.modulate.a = 1.0 if r == mini(_rank_cap, mine.rank()) else 0.55
+			if r == mini(_rank_cap, mine.rank()):
+				pick.set_meta(PICKED, true)
+				for state in ["normal", "hover", "pressed"]:
+					pick.add_theme_stylebox_override(state, LillomonWidgets.paper(4))
+				for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+					pick.add_theme_color_override(state, LillomonPalette.INK)
+				pick.add_theme_constant_override("outline_size", 0)
 			ranks.add_child(pick)
 	var grid := GridContainer.new()
 	grid.columns = LillomonTechniques.KNOWN if _wide() else 1
@@ -534,7 +549,12 @@ func _fill_menu() -> void:
 	for t in mine.techniques():
 		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
 		var shown := r if r >= 0 else 0
-		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void: _choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT, 48 if _wide() else 76)
+		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void:
+			if _held:
+				_held = false
+				return
+			_choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT, ROW_WIDE if _wide() else ROW)
+		_opens_its_card_when_held(b, t)
 		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 		cost.position = Vector2(14, -18)
@@ -570,10 +590,27 @@ func _fill_menu() -> void:
 		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
 		if a[2]:
-			var b := LillomonWidgets.button(a[0], a[1], 24, 42 if _wide() else 64)
+			var b := LillomonWidgets.button(a[0], a[1], 24, ROW_WIDE if _wide() else ROW)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
 			row.add_child(b)
+
+
+## A press kept on technique `t`'s button for HOLD opens its card, and its release chooses nothing.
+func _opens_its_card_when_held(button: Button, t: String) -> void:
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if not ((event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT) or event is InputEventScreenTouch):
+			return
+		if not event.pressed:
+			button.remove_meta(HELD)
+			return
+		_held = false
+		var watch := get_tree().create_timer(HOLD)
+		button.set_meta(HELD, watch)
+		watch.timeout.connect(func() -> void:
+			if is_instance_valid(button) and button.has_meta(HELD) and button.get_meta(HELD) == watch and not _busy and _overlay == null:
+				_held = true
+				_open_help(t)))
 
 
 ## The choices before a beaten wild creature: each treat carried, with how it would fare, or let it go.
@@ -584,7 +621,7 @@ func _fill_offer() -> void:
 	for treat: String in battle.treats():
 		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
 		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
-		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, 42 if _wide() else 64)
+		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
 		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
@@ -592,7 +629,7 @@ func _fill_offer() -> void:
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(offer)
-	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, 42 if _wide() else 64)
+	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _wide() else ROW)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(leave)
 
@@ -714,12 +751,15 @@ func _open_team(forced: bool) -> void:
 
 
 ## What each technique of the creature that is out does.
-func _open_help() -> void:
+func _open_help(only := "") -> void:
 	if _busy:
 		return
 	var rows := _open_list(texts.t("help"), false)
 	for t in battle.mine.techniques():
-		rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
+		if only == "" or t == only:
+			rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
+	if only != "":
+		return
 	var key := HFlowContainer.new()
 	key.name = "TemperKey"
 	key.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -732,6 +772,11 @@ func _open_help() -> void:
 		meaning.add_child(LillomonWidgets.text(texts.t("help_temper_up" if up else "help_temper_down"), 22, LillomonPalette.MUTED))
 		key.add_child(meaning)
 	rows.add_sibling(key)
+	var hold := LillomonWidgets.text(texts.t("help_hold"), 22, LillomonPalette.MUTED)
+	hold.name = "HoldKey"
+	hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_sibling(hold)
 
 
 func _open_bag() -> void:

@@ -584,6 +584,52 @@ func test_a_status_card_full_of_chips_wraps_and_stays_in_its_half() -> void:
 	game.battle_view.visible = false
 
 
+func test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks() -> void:
+	var mine := LillomonMonster.new("hornazo", 30)
+	game.save.party = [mine]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 30)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	var buttons: Array = view._menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.is_queued_for_deletion())
+	var picks: Array = buttons.filter(func(b: Button) -> bool: return b.text in ["1", "2", "3"])
+	assert_eq(picks.map(func(b: Button) -> String: return b.text), ["1", "2", "3"], "strengths are numbered")
+	assert_eq(picks.filter(func(b: Button) -> bool: return b.has_meta(view.PICKED)).map(func(b: Button) -> String: return b.text), ["3"], "and the one chosen is marked")
+	for b: Button in buttons:
+		if not b in picks:
+			assert_gte(b.custom_minimum_size.y, float(view.ROW), b.text + " is a whole finger tall")
+	var technique: String = mine.techniques()[0]
+	var button: Button = buttons.filter(func(b: Button) -> bool: return b.text == LillomonTechniques.label(technique, LillomonBattle.best_rank(mine, technique, 2), "es"))[0]
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	var release := press.duplicate()
+	release.pressed = false
+	button.gui_input.emit(press)
+	button.gui_input.emit(release)
+	await get_tree().create_timer(view.HOLD + 0.1).timeout
+	assert_null(view._overlay, "a tap opens nothing")
+	button.gui_input.emit(press)
+	await get_tree().create_timer(view.HOLD + 0.1).timeout
+	assert_not_null(view._overlay, "held, it opens its card")
+	assert_null(view._overlay.find_child("TemperKey", true, false), "the card alone")
+	assert_eq(view._overlay.find_children("*", "PanelContainer", true, false).size(), 2, "the list and one card")
+	button.gui_input.emit(release)
+	button.pressed.emit()
+	assert_false(view._busy, "letting go after a hold attacks nothing")
+	view._close_overlay()
+	view._open_help()
+	assert_eq((view._overlay.find_child("HoldKey", true, false) as Label).text, game.texts.t("help_hold"), "the help says so")
+	view._close_overlay()
+	button.gui_input.emit(press)
+	button.gui_input.emit(release)
+	button.pressed.emit()
+	assert_true(view._busy, "a tap attacks")
+	await _play(func() -> bool: return not view._busy or battle.over())
+	game.battle_view.visible = false
+
+
 func test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean() -> void:
 	game.save.party = [LillomonMonster.new("cangrillo", 6)]
 	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
