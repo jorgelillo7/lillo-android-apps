@@ -35,6 +35,6 @@ Options after `--` are listed at the top of `main.gd`. Tiles, actors and the ico
 - The people are our own: `tools/art/people.py` draws each walking sheet with Gemini from the
   person's entry in `tools/generate_actors.py` (build, skin, hair, clothes). A map's `actor` names
   the sheet of whoever stands there (`assets/actors/`).
-- Creatures, portraits, trainers' figures, battle backdrops and the title picture are drawn by Gemini with
+- Creatures, portraits, trainers' figures, battle backdrops, the title picture and the mascot's close-up on the icon are drawn by Gemini with
   the scripts in `tools/art/` (billed per image) and cut to the pixel grid.
 - Sounds and music are synthesised by `tools/generate_sounds.py`; the tunes are our own.

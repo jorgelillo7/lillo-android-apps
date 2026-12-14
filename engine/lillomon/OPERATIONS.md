@@ -58,6 +58,7 @@ Not on Play yet; the listing is ready in `play/src/main/play/`: texts, icon, fea
 phone and 6 tablet screenshots in Spanish and English, and the release notes. To redraw the graphics:
 
 ```bash
+.venv/bin/python engine/lillomon/tools/art/icon.py --cut           # the mascot's close-up, cut again from tools/art/source/icon/ (without --cut: a new billed drawing)
 .venv/bin/python engine/lillomon/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
 engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game
 .venv/bin/python engine/lillomon/tools/generate_store_assets.py    # play/src/main/play/listings/
@@ -144,7 +145,9 @@ Sun ability name, and names must also read clearly to any player.
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
   letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
 - Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
-  `tools/generate_*.py` (`.venv/bin/python`), drawn by code.
+  `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
+  close-up, `assets/icons/source/parlotin_bust.png` (`tools/art/icon.py`, Gemini; the folder has a `.gdignore`, so it
+  is not imported or shipped).
 - People: a map's `actor` names a walking sheet in `assets/actors/`; whoever fights also has a
   figure for the fight under the same name in `assets/trainers/`, and a portrait in
   `assets/portraits/` under their id, their `name` or their actor (a test holds every trainer to
