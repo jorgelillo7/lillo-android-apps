@@ -34,6 +34,7 @@ shot letter
 # Holds a point of the pad, given as fractions of the upright screen, for $3 milliseconds.
 hold() { "$ADB" shell input swipe "$(px "$1")" "$(py "$2")" "$(px "$1")" "$(py "$2")" "$3"; sleep 1; }
 a_button() { at 0.857 0.908 "${1:-1.5}"; }
+a_button 2            # the letter's second page
 a_button 2            # the letter closes
 hold 0.176 0.868 4000 # up the path to the house
 hold 0.259 0.906 2500 # right, to Aunt Tere's side

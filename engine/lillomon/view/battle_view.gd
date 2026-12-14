@@ -631,8 +631,11 @@ func _opens_its_card_when_held(button: Button, t: String) -> void:
 		_held = false
 		var watch := get_tree().create_timer(HOLD)
 		button.set_meta(HELD, watch)
+		# A tap frees the button before the timer ends: a captured freed node logs an error.
+		var still: WeakRef = weakref(button)
 		watch.timeout.connect(func() -> void:
-			if is_instance_valid(button) and button.has_meta(HELD) and button.get_meta(HELD) == watch and not _busy and _overlay == null:
+			var held := still.get_ref() as Button
+			if held != null and held.has_meta(HELD) and held.get_meta(HELD) == watch and not _busy and _overlay == null:
 				_held = true
 				_open_help(t)))
 
