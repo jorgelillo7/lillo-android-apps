@@ -22,6 +22,8 @@ enum {REST = -1, WINDUP, STRIKE, HURT}
 const FOE_BACK := 96.0
 ## How wide a creature's box is on a sideways screen.
 const WIDE_BOX := 470.0
+## What half a sideways screen keeps free around a status box.
+const CARD_MARGIN := 60.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
@@ -159,6 +161,7 @@ func _side(who: String) -> Control:
 	# A sideways screen is short: the creature's empty top rows may sit under its box.
 	side.add_theme_constant_override("separation", -20 if _wide() else 0)
 	var box := LillomonWidgets.panel(8 if _wide() else 12)
+	box.clip_contents = true
 	var inside := VBoxContainer.new()
 	box.add_child(inside)
 	var top := HBoxContainer.new()
@@ -169,8 +172,9 @@ func _side(who: String) -> Control:
 	top.add_child(name)
 	var level := LillomonWidgets.text("", 24, LillomonPalette.MUTED)
 	top.add_child(level)
-	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 6)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 4)
 	# Sideways the box is one line and the bars, and no wider than it needs: it stays above the heads.
 	if _wide():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -181,11 +185,11 @@ func _side(who: String) -> Control:
 		top.add_theme_constant_override("separation", 8)
 		name.size_flags_horizontal = Control.SIZE_FILL
 		name.clip_text = false
-		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	else:
 		inside.add_child(chips)
-	var stages := HBoxContainer.new()
-	stages.add_theme_constant_override("separation", 6)
+	var stages := HFlowContainer.new()
+	stages.add_theme_constant_override("h_separation", 6)
+	stages.add_theme_constant_override("v_separation", 4)
 	stages.visible = false
 	inside.add_child(stages)
 	var bar := LillomonWidgets.bar(LillomonPalette.HP)
@@ -250,7 +254,8 @@ func _side(who: String) -> Control:
 		var back := Control.new()
 		back.custom_minimum_size.y = FOE_BACK
 		side.add_child(back)
-	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose}
+	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
+		"top": top, "inside": inside}
 	return side
 
 
@@ -324,8 +329,9 @@ func _refresh(who: String) -> void:
 
 func _show_chips(who: String) -> void:
 	var m := _monster(who)
-	var chips: HBoxContainer = _sides[who].chips
+	var chips: HFlowContainer = _sides[who].chips
 	for child in chips.get_children():
+		chips.remove_child(child)
 		child.queue_free()
 	for element: String in m.elements():
 		chips.add_child(LillomonWidgets.element_chip(element, texts))
@@ -337,8 +343,10 @@ func _show_chips(who: String) -> void:
 		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
 	if m.primed:
 		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
-	var stages: HBoxContainer = _sides[who].stages
+	_place_chips(who)
+	var stages: HFlowContainer = _sides[who].stages
 	for child in stages.get_children():
+		stages.remove_child(child)
 		child.queue_free()
 	for stat: String in m.stages:
 		var by := int(m.stages[stat])
@@ -346,6 +354,32 @@ func _show_chips(who: String) -> void:
 			stages.add_child(LillomonWidgets.chip("%s %s%d" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(by)],
 				LillomonPalette.BUTTON if by > 0 else LillomonPalette.ACCENT))
 	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
+
+
+## Sideways the chips share the box's first line while they fit in half the screen beside the
+## name; past that they take a line of their own and wrap there. Upright they always wrap.
+func _place_chips(who: String) -> void:
+	if not _built_wide:
+		return
+	var chips: HFlowContainer = _sides[who].chips
+	var top: HBoxContainer = _sides[who].top
+	var inside: VBoxContainer = _sides[who].inside
+	var across := 0.0
+	for chip: Control in chips.get_children():
+		across += chip.get_combined_minimum_size().x + 6.0
+	chips.custom_minimum_size.x = 0.0
+	if chips.get_parent() != null:
+		chips.get_parent().remove_child(chips)
+	var others := top.get_combined_minimum_size().x + 8.0
+	if others + across <= size.x / 2.0 - CARD_MARGIN:
+		chips.custom_minimum_size.x = across
+		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(chips)
+		top.move_child(chips, 1)
+	else:
+		chips.size_flags_horizontal = Control.SIZE_FILL
+		inside.add_child(chips)
+		inside.move_child(chips, 1)
 
 
 ## Keeps `who`'s creature gently swelling and settling on its feet, the two out of step.

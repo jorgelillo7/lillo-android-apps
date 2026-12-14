@@ -543,6 +543,47 @@ func _assert_buttons_fit(when: String) -> void:
 	assert_gt(seen.size(), 3, "%s: the fight has its buttons" % when)
 
 
+func test_a_status_card_full_of_chips_wraps_and_stays_in_its_half() -> void:
+	var mine := LillomonMonster.new("cangrillo", 10)
+	var foe := LillomonMonster.new("nocturcio", 11)
+	for m: LillomonMonster in [mine, foe]:
+		m.temperament = "trasnochador" if m == foe else "madrugador"
+		m.state = "deslumbrado"
+		m.state_turns = 3
+		m.primed = true
+		m.stages = {"attack": 2, "defence": -1, "speed": 1}
+	game.save.party = [mine]
+	var battle := LillomonBattle.new(game.save.party, [foe], false, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var screen: Vector2 = game.battle_view.get_viewport_rect().size
+	var root: MarginContainer
+	for child in game.battle_view.get_children():
+		if child is MarginContainer and not child.is_queued_for_deletion():
+			root = child
+	assert_lte(root.get_combined_minimum_size().x, 720.0, "the fight asks for no more width than the screen has")
+	assert_lte(root.size.x, screen.x + 1.0)
+	for who: String in ["mine", "foe"]:
+		var chips: Control = game.battle_view._sides[who].chips
+		assert_true(chips is HFlowContainer, "the chips wrap")
+		var said: Array = chips.get_children().filter(func(c: Node) -> bool: return c is Label).map(func(l: Label) -> String: return l.text)
+		assert_has(said, game.texts.t("state_deslumbrado").capitalize())
+		assert_has(said, game.texts.t("primed"))
+		var card: Control = chips
+		while not card is PanelContainer:
+			card = card.get_parent()
+		assert_lte(card.size.x, screen.x / 2.0, who + ": the card keeps to its half")
+		assert_true(card.clip_contents)
+		assert_true(Rect2(Vector2.ZERO, screen).grow(1.0).encloses(card.get_global_rect()), who + ": and is whole on screen")
+		for chip: Control in chips.get_children():
+			assert_true(card.get_global_rect().grow(1.0).encloses(chip.get_global_rect()), who + ": every chip inside its card")
+	for button: Button in game.battle_view._menu.find_children("*", "Button", true, false):
+		assert_lte(button.get_global_rect().end.x, screen.x + 1.0, button.text + " is not pushed off the side")
+	game.battle_view.visible = false
+
+
 func test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean() -> void:
 	game.save.party = [LillomonMonster.new("cangrillo", 6)]
 	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
