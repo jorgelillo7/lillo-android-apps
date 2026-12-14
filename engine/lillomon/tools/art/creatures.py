@@ -115,11 +115,11 @@ def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None):
     out.paste(cut, (2, 4))
     out.save(dst)
 
-def _pitch(profile):
+def _pitch(profile, least=7.0, most=26.0):
     """(how sharply, cell size, offset) the peaks of `profile` repeat: the grid a picture's edges sit on."""
     mean = sum(profile) / len(profile) + 1e-9
     best = (0.0, 0.0, 0.0)
-    for step in range(140, 521):
+    for step in range(round(least * 20), round(most * 20) + 1):
         size = step / 20
         for half in range(int(size * 2)):
             at, hits = half / 2, []
@@ -129,14 +129,14 @@ def _pitch(profile):
             best = max(best, (sum(hits) / len(hits) / mean, size, half / 2))
     return best
 
-def _cells(im):
+def _cells(im, least=7.0, most=26.0):
     """The picture read one pixel a cell of the grid it was drawn on, cropped; None when it shows no clear grid."""
     from PIL import ImageChops
     flat = Image.new("RGB", im.size, (0, 0, 0))
     flat.paste(im, mask=im.getchannel("A"))
     across = ImageChops.difference(flat, ImageChops.offset(flat, 1, 0)).convert("L").resize((im.width, 1), Image.BOX)
     down = ImageChops.difference(flat, ImageChops.offset(flat, 0, 1)).convert("L").resize((1, im.height), Image.BOX)
-    (sharp_x, wide, left), (sharp_y, tall, top) = _pitch(list(across.get_flattened_data())), _pitch(list(down.get_flattened_data()))
+    (sharp_x, wide, left), (sharp_y, tall, top) = _pitch(list(across.get_flattened_data()), least, most), _pitch(list(down.get_flattened_data()), least, most)
     if min(sharp_x, sharp_y) < 4 or abs(wide - tall) > 0.5:
         return None
     columns, rows = int((im.width - left) / wide) + 2, int((im.height - top) / tall) + 2
