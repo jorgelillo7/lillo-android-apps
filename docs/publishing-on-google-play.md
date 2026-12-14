@@ -102,7 +102,7 @@ One Google Cloud service account publishes every app of the developer account:
    store presence*) → invite. It can take a few minutes to work.
 5. A brand-new app is created in Play Console by hand (the API can't), and so are the App content
    forms (§4); its first bundle then goes through the Release workflow like every later one (the first
-   production release with `-f draft=true`).
+   open testing or production release with `-f draft=true`).
 
 ### From CI: the Release workflow (once: secrets)
 
@@ -114,10 +114,11 @@ Publisher and tags the commit `<app>/v<versionCode>`.
 | Choose | What happens |
 |---|---|
 | `upload` + `internal` | the usual first step: install it from the opt-in link and try it |
+| `promote` + `beta` | open testing: moves that same bundle to the public test, which anyone joins from the store or the opt-in link once Google has reviewed it. No approval in GitHub. The first time, pick the countries in Play Console (*Testing → Open testing*) |
 | `promote` + `production` | moves that same bundle on (no new build) |
 | `upload` + `production` | straight to production, when no testing round is needed |
 | `listing` | also publishes the store texts and graphics, with the release that needs them. The workflow publishes the texts first and then everything: Google rejects a language's graphics until its listing exists (a new app's second language). From the terminal, do the same by hand: `publishListing` with the `graphics/` folders set aside, then again with them |
-| `draft` | the release is created as a draft: needed for an app's **first** production release (Google answers "Only releases with status draft may be created on draft app" until the app has been published once; internal testing doesn't count). Then Play Console → *Publishing overview* → *Send changes for review* |
+| `draft` | the release is created as a draft: needed for an app's **first** release on a public track, open testing or production (Google answers "Only releases with status draft may be created on draft app" until the app has been published once; internal testing doesn't count). Then Play Console → *Publishing overview* → *Send changes for review* |
 | `dry_run` | builds and checks everything, publishes nothing |
 
 Production waits for your approval in GitHub (*Review deployments* on the run).

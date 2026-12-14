@@ -89,6 +89,9 @@ gh workflow run release.yml -f app=<app> -f action=promote -f track=production  
 ```
 
 - Straight to production (no testing round): `-f action=upload -f track=production`.
+- Open testing (anyone with the link, after Google's review; no approval in GitHub):
+  `-f action=promote -f track=beta`, or `-f action=upload -f track=beta` for a Kotlin app. An engine
+  game can also upload there directly: `scripts/engine-release.sh engine/<game> --track beta`.
 - With the store listing (texts, graphics): add `-f listing=true` to the run that ships the change.
   The workflow publishes the texts first and then the graphics: Google rejects a language's graphics
   until its listing exists. From the terminal, do the same in two `publishListing` runs, the first one
@@ -97,7 +100,7 @@ gh workflow run release.yml -f app=<app> -f action=promote -f track=production  
   then): the versionCode is already taken, so rerunning the upload fails. Run only the listing with
   `-f action=listing -f track=production`, and push the `<app>/v<versionCode>` tag by hand on the
   published commit, because the failed run skipped it.
-- An app's **first** production release: add `-f draft=true` (Google only takes a draft until the app
+- An app's **first** open testing or production release: add `-f draft=true` (Google only takes a draft until the app
   has been published once), then the user sends it for review in Play Console (*Publishing overview*).
 - `-f dry_run=true` builds and checks everything and publishes nothing.
 - Production runs wait in GitHub (Actions → the run → *Review deployments*) until the user approves.
