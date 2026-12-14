@@ -456,3 +456,18 @@ func test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter
 	assert_true(leads.call("casco").has("puerto"))
 	for e: Dictionary in LillomonMaps.MAPS.puerto.exits + LillomonMaps.MAPS.humedal.exits + LillomonMaps.MAPS.casco.exits:
 		assert_true(LillomonMaps.walkable(e.to, Vector2i(e.land[0], e.land[1])), "%s lands on ground" % e.to)
+
+
+func test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var size := LillomonMaps.size(map)
+		for y in size.y - 1:
+			# The two outer columns are the wood round the map: half hidden there reads as "behind it".
+			for x in range(2, size.x - 2):
+				var at := Vector2i(x, y)
+				if LillomonMaps.tile(map, at + Vector2i.DOWN) == "T":
+					assert_false(LillomonMaps.walkable(map, at), "%s %s: a tree's crown would cover whoever stood there" % [map, at])
+	for x in [2, 3, 6, 7, 10, 11, 17, 18, 21, 22, 25, 26]:
+		assert_true(LillomonMaps.walkable("valleaguado", Vector2i(x, 16)), "the south path of Valleaguado is walked in full view")
+		assert_false(LillomonMaps.walkable("valleaguado", Vector2i(x, 17)), "with a hedge under it, not a tree")
+

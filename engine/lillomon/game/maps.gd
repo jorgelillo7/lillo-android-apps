@@ -205,7 +205,7 @@ const MAPS := {
 			"T.BWDWWB.sjwwwwwj.qqqq.BWWDWWB.T",
 			"T.oaaa.....rrrrr.sqqqq.o.aaa.o.T",
 			"T..aaaaaaaaaaaaaaaaaaaaaaaaa...T",
-			"T.TT.oTT..TT..f..TT.oTT..TT....T",
+			"T.UU.oUU..UU..f..UU.oUU..UU....T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
 		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],

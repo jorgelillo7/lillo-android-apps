@@ -242,6 +242,16 @@ each way faced, so people of any height stand by their drawn feet and a mark res
 - *Verifies:* `test_a_walking_sheet_gives_its_own_frame_size`,
   `test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame`
 
+### Requirement: Nobody walks out of sight
+
+A tree's crown is drawn over the tile above it. Inside a map, no tile that can be walked SHALL
+lie right above a tree; along the wood that rims a map a walker may pass half behind it.
+
+#### Scenario: no path under a crown
+- **WHEN** any map is read **THEN** no walkable tile lies above a tree that is not in the two outer columns
+- **WHEN** the south path of Valleaguado is walked **THEN** every tile of it is in full view, with hedges under it
+- *Verifies:* `test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map`
+
 ### Requirement: Things to find
 
 Maps SHALL hold things lying on open ground, in sight and off the ways in and out. The action
