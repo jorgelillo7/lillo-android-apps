@@ -55,6 +55,8 @@ var _message: Label
 var _menu: VBoxContainer
 var _overlay: Control
 var _busy := false
+## The creature drawn on each side.
+var _shown := {}
 ## True once a long press has opened a card: the release that follows chooses nothing.
 var _held := false
 ## The highest rank the player wants to use this turn.
@@ -99,6 +101,7 @@ func _turned() -> void:
 ## Starts `fight`; `opening` is said first. Await `finished`.
 func start(fight: LillomonBattle, opening: String) -> void:
 	battle = fight
+	_shown = {}
 	_busy = false
 	_stale = false
 	_build(opening)
@@ -162,8 +165,10 @@ func _tip_after(opening: String) -> void:
 			_message.text = tip
 
 
+## The creature on screen on `who`'s side. The fight works a whole turn out before it is told, so
+## while a turn is being told this may no longer be the one the fight has there.
 func _monster(who: String) -> LillomonMonster:
-	return battle.mine if who == "mine" else battle.foe
+	return _shown.get(who, battle.mine if who == "mine" else battle.foe)
 
 
 func _side(who: String) -> Control:
@@ -316,6 +321,7 @@ func _art(who: String, species: String, folder: String) -> String:
 
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
+	_shown[who] = battle.mine if who == "mine" else battle.foe
 	var m := _monster(who)
 	var side: Dictionary = _sides[who]
 	if who == "foe" and trainer != "":
@@ -521,11 +527,12 @@ func _wide() -> bool:
 
 
 func _show_aliento() -> void:
-	_aliento.max_value = battle.mine.max_aliento()
-	_aliento.value = battle.mine.aliento
-	_aliento_text.text = "%s %d/%d" % [texts.t("aliento"), battle.mine.aliento, battle.mine.max_aliento()]
-	_foe_aliento.max_value = battle.foe.max_aliento()
-	_foe_aliento.value = battle.foe.aliento
+	var mine := _monster("mine")
+	_aliento.max_value = mine.max_aliento()
+	_aliento.value = mine.aliento
+	_aliento_text.text = "%s %d/%d" % [texts.t("aliento"), mine.aliento, mine.max_aliento()]
+	_foe_aliento.max_value = _monster("foe").max_aliento()
+	_foe_aliento.value = _monster("foe").aliento
 
 
 func _fill_menu() -> void:
@@ -680,7 +687,7 @@ func _say(words: String) -> void:
 		_build(words)
 		_ground()
 		for who: String in ["mine", "foe"]:
-			if (battle.mine if who == "mine" else battle.foe).fainted():
+			if _monster(who).fainted():
 				_sides[who].sprite.modulate.a = 0.0
 	_message.text = words
 	await _wait()

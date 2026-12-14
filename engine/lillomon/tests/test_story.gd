@@ -908,6 +908,42 @@ func _sweeping() -> bool:
 		return c is LillomonEffects.Sweep and not c.is_queued_for_deletion())
 
 
+func test_a_foe_that_acts_and_falls_in_the_same_turn_is_named_itself_not_the_next_one() -> void:
+	var mine := LillomonMonster.new("cangrillo", 6)
+	var first := LillomonMonster.new("liebarro", 8)
+	first.hp = 1
+	game.save.party = [mine]
+	var battle := LillomonBattle.new(game.save.party, [first, LillomonMonster.new("madejo", 8)], false, 0, game.save.bag)
+	battle.foe_bocatas = 0
+	var view: LillomonBattleView = game.battle_view
+	view.texts = game.texts
+	view.start(battle, "")
+	await get_tree().process_frame
+	var told: Array = []
+	var chips_early := false
+	view._choose("pinza")
+	var next_line: String = game.texts.t("foe_next") % "Madejo"
+	for i in 3000:
+		if told.is_empty() or told[-1] != view._message.text:
+			told.append(view._message.text)
+		if not told.has(next_line) and view._sides.foe.name.text != "Liebarro":
+			chips_early = true
+		if not told.has(next_line) and view._monster("foe") != first:
+			chips_early = true
+		if not view._busy:
+			break
+		await get_tree().process_frame
+	assert_eq(battle.foe.species, "madejo", "the first fell and the second is in")
+	var went: String = game.texts.t("used").split("%s")[1]
+	var acted: Array = told.filter(func(line: String) -> bool: return line.contains("Liebarro" + went))
+	assert_eq(acted.size(), 1, "Liebarro acted before it fell, under its own name: %s" % [told])
+	assert_true(told.has(next_line), "then Madejo comes out")
+	for line: String in told.slice(0, told.find(next_line)):
+		assert_false(line.contains("Madejo"), "nothing names Madejo before it is out: " + line)
+	assert_false(chips_early, "and its card waits for it")
+	view.visible = false
+
+
 func test_an_attack_s_arc_stays_under_the_status_boxes_when_told_a_ceiling() -> void:
 	var free := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380))
 	var kept := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380), 160.0, 340.0)

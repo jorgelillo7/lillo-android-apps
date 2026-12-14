@@ -179,6 +179,16 @@ the other lines of those elements theirs at 14.
 - **WHEN** a mark would spook a creature of one strength **THEN** it is not worth using
 - *Verifies:* `test_a_foe_with_its_head_opens_with_a_mark_when_it_pays`
 
+### Requirement: A turn is told as it happened
+
+The fight SHALL tell a turn with the creatures that were out when each thing happened. A foe that
+acts and falls in the same turn is named itself in its own line, and the next creature's name,
+chips and bars SHALL wait until it comes out.
+
+#### Scenario: acts, then falls
+- **WHEN** a trainer's first creature acts and is knocked out in the same turn **THEN** its line names it, nothing names the second creature before "comes out", and the card stays the first one's until then
+- *Verifies:* `test_a_foe_that_acts_and_falls_in_the_same_turn_is_named_itself_not_the_next_one`
+
 ### Requirement: Attacks on screen
 
 Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and
