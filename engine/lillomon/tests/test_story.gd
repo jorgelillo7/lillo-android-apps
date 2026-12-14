@@ -908,6 +908,18 @@ func _sweeping() -> bool:
 		return c is LillomonEffects.Sweep and not c.is_queued_for_deletion())
 
 
+func test_an_attack_s_arc_stays_under_the_status_boxes_when_told_a_ceiling() -> void:
+	var free := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380))
+	var kept := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380), 160.0, 340.0)
+	assert_lt(free._along(0.5, 110.0).y, kept._along(0.5, 110.0).y, "a ceiling lowers the top of the arc")
+	for at: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
+		assert_gte(kept._along(at, 110.0).y * LillomonEffects.SIZE, 340.0 - 0.01, "and nothing rises over it")
+	assert_eq(kept._along(0.0, 110.0), kept.from, "from the same start")
+	assert_eq(game.battle_view.arc_ceiling(), -INF, "upright there is room: no ceiling")
+	free.free()
+	kept.free()
+
+
 func test_only_a_signature_sends_its_wave_across_the_fight_and_a_hurried_one_only_flashes() -> void:
 	for case: Array in [["hornada", 0.06, true], ["ascua", 0.06, false], ["hornada", 0.01, false]]:
 		var mine := LillomonMonster.new("hornazo", 40)
@@ -919,13 +931,19 @@ func test_only_a_signature_sends_its_wave_across_the_fight_and_a_hurried_one_onl
 		game.battle_view.start(battle, "")
 		await get_tree().process_frame
 		var seen := false
+		var carried: Texture2D
 		game.battle_view._choose(LillomonBattle.at(case[0], 2))
 		for i in 600:
 			seen = seen or _sweeping()
+			for wave in LillomonEffects._onto(game.battle_view)[0].get_children():
+				if wave is LillomonEffects.Sweep:
+					carried = wave.portrait
 			if not game.battle_view._busy:
 				break
 			await get_tree().process_frame
 		assert_eq(seen, case[2], "%s at pause %s" % [case[0], case[1]])
+		if case[2]:
+			assert_eq(carried, LillomonBattleView.face("hornazo"), "with the creature's front picture in it")
 		assert_false(_sweeping(), "and it is gone once the turn is over")
 		game.battle_view.visible = false
 	game.battle_view.pause = 0.01

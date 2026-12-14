@@ -184,16 +184,23 @@ the other lines of those elements theirs at 14.
 Every element SHALL have its own attack drawn on screen, a launch sound and an impact sound, and
 an attack never holds the fight for a second. A signature technique SHALL first send a wave in
 its element's colours across the whole fight, itself under a second, which no other technique
-does; with the fast text it is a flash and takes no time.
+does; with the fast text it is a flash and takes no time. The wave SHALL carry the front picture
+of the creature whose signature it is. Sideways, where the status boxes sit close over the
+creatures, an attack's arc SHALL stay under them.
 
 #### Scenario: nothing missing
 - **WHEN** any technique family is looked up **THEN** its element has colours and both sounds
 - *Verifies:* `test_every_element_has_its_attack_its_colours_and_two_sounds`
 
 #### Scenario: a signature's wave
-- **WHEN** a signature is used **THEN** its wave crosses the fight before the attack flies, and is gone once the turn is over
+- **WHEN** a signature is used **THEN** its wave crosses the fight before the attack flies, with its creature's picture in it, and is gone once the turn is over
 - **WHEN** any other technique is used, or a signature with the fast text **THEN** no wave is drawn
 - *Verifies:* `test_only_a_signature_sends_its_wave_across_the_fight_and_a_hurried_one_only_flashes`
+
+#### Scenario: an arc under the boxes
+- **WHEN** an attack is given a ceiling **THEN** the top of its arc is lowered to it and nothing of its path rises over it
+- **WHEN** the fight is upright **THEN** there is no ceiling
+- *Verifies:* `test_an_attack_s_arc_stays_under_the_status_boxes_when_told_a_ceiling`
 
 Every creature SHALL have fighting poses of its own, shown in place of its picture as it winds
 up, strikes and is hit.

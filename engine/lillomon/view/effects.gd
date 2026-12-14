@@ -55,6 +55,8 @@ class Strike extends Node2D:
 	var hit := 0.0: set = _set_hit
 	## How far under its target's middle the ground lies, in its own measures.
 	var feet := 86.0
+	## The height no arc rises above, in the canvas's measures; none by default.
+	var ceiling := -INF
 	var _seed := 0
 
 	## Sets where it flies from and to, in the screen's measures; `pixel` is how many of them one
@@ -75,9 +77,11 @@ class Strike extends Node2D:
 	func _shade(i: int) -> Color:
 		return LillomonEffects.COLOURS[element][i]
 
-	## A point `at` (0 to 1) of the way, lifted `arc` pixels at the middle.
+	## A point `at` (0 to 1) of the way, lifted `arc` pixels at the middle, or as many as the
+	## ceiling leaves.
 	func _along(at: float, arc := 0.0) -> Vector2:
-		return from.lerp(to, at) + Vector2(0, -arc * sin(at * PI))
+		var lift := clampf((from.y + to.y) / 2.0 - ceiling, 0.0, arc)
+		return from.lerp(to, at) + Vector2(0, -lift * sin(at * PI))
 
 	func _blob(at: Vector2, radius: float, outer: Color, inner: Color) -> void:
 		draw_circle(at, radius + 4.0, LillomonPalette.INK)
@@ -248,6 +252,8 @@ class Sweep extends Node2D:
 	var element := "neutral"
 	var area := Vector2.ZERO
 	var rightward := true
+	## The front picture of the creature whose signature it is, shown inside the wave as it passes.
+	var portrait: Texture2D
 	var t := 0.0: set = _set_t
 	var _seed := 0
 
@@ -270,6 +276,20 @@ class Sweep extends Node2D:
 				for i in corners.size():
 					corners[i].x = area.x - corners[i].x
 			draw_colored_polygon(corners, Color(band[2] as Color, 0.85 * minf(1.0, swell * 1.6)))
+		if portrait != null:
+			var tall := portrait.get_height() * maxf(1.0, floorf(minf(area.y, area.x) * 0.8 / portrait.get_height()))
+			var wide := tall * portrait.get_width() / portrait.get_height()
+			# It rides the middle of the widest band, where that band crosses half the height.
+			var middle := -lean / 2.0 + (reach + area.x * 0.6) * t - area.x * 0.23
+			if not rightward:
+				middle = area.x - middle
+			# Front pictures look left: the player's own is turned to look where its wave goes.
+			var across := -wide if rightward else wide
+			var shown := Color(1, 1, 1, minf(1.0, swell * 2.0))
+			# A negative width turns the picture where it stands: the corner is the left one either way.
+			var corner := Vector2(middle - wide / 2.0, (area.y - tall) / 2.0)
+			draw_texture_rect(portrait, Rect2(corner + Vector2(3, 3), Vector2(across, tall)), false, Color(LillomonPalette.INK, 0.5 * shown.a))
+			draw_texture_rect(portrait, Rect2(corner, Vector2(across, tall)), false, shown)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = _seed
 		for i in 18:
@@ -284,14 +304,16 @@ class Sweep extends Node2D:
 
 
 ## A signature's wave of `element` over the whole of `parent`, set at its start and not yet
-## moving; it crosses from the left when `rightward`.
-static func sweeping(parent: Control, element: String, rightward: bool) -> Sweep:
+## moving; it crosses from the left when `rightward`, carrying `portrait` when one is given.
+static func sweeping(parent: Control, element: String, rightward: bool, portrait: Texture2D = null) -> Sweep:
 	var onto := _onto(parent)
 	var wave := Sweep.new()
 	wave.name = "Sweep"
 	wave.element = element if COLOURS.has(element) else "neutral"
 	wave.area = parent.size / float(onto[1])
 	wave.rightward = rightward
+	wave.portrait = portrait
+	wave.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	wave.z_index = 4
 	wave._seed = randi()
 	onto[0].add_child(wave)
@@ -299,8 +321,8 @@ static func sweeping(parent: Control, element: String, rightward: bool) -> Sweep
 
 
 ## Plays a signature's wave across `parent` and returns once it has crossed.
-static func sweep(parent: Control, element: String, rightward: bool) -> void:
-	var wave := sweeping(parent, element, rightward)
+static func sweep(parent: Control, element: String, rightward: bool, portrait: Texture2D = null) -> void:
+	var wave := sweeping(parent, element, rightward, portrait)
 	var crossing := wave.create_tween()
 	crossing.tween_property(wave, "t", 1.0, SWEEP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await crossing.finished
@@ -348,13 +370,15 @@ static func _onto(parent: Control) -> Array:
 
 
 ## The attack of `element` set between `from` and `to` (positions inside `parent`), not yet moving.
-## `feet` is how far under the target's middle its feet stand.
-static func strike(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0) -> Strike:
+## `feet` is how far under the target's middle its feet stand; `ceiling` the height in `parent` its
+## arc stays under.
+static func strike(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0, ceiling := -INF) -> Strike:
 	var onto := _onto(parent)
 	var made := Strike.new()
 	made.element = element if COLOURS.has(element) else "neutral"
 	made.aim(from, to, onto[1])
 	made.feet = feet / SIZE
+	made.ceiling = ceiling / SIZE
 	made.z_index = 5
 	made._seed = randi()
 	onto[0].add_child(made)
@@ -363,8 +387,8 @@ static func strike(parent: Control, element: String, from: Vector2, to: Vector2,
 
 ## The attack of `element` flying from `from` to `to` (positions inside `parent`) in its own shape,
 ## then landing there with its sound and a burst. Returns once it lands.
-static func attack(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0) -> void:
-	var flying := strike(parent, element, from, to, feet)
+static func attack(parent: Control, element: String, from: Vector2, to: Vector2, feet := 160.0, ceiling := -INF) -> void:
+	var flying := strike(parent, element, from, to, feet, ceiling)
 	var flight := flying.create_tween()
 	flight.tween_property(flying, "t", 1.0, FLIGHT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await flight.finished

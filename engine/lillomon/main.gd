@@ -215,7 +215,7 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
 	var target := "mine" if thrower == "foe" else "foe"
 	var strike := LillomonEffects.strike(battle_view, at[0], battle_view._centre(thrower), battle_view._centre(target),
-		battle_view._sides[target].sprite.size.y * 0.42)
+		battle_view._sides[target].sprite.size.y * 0.42, battle_view.arc_ceiling())
 	strike.t = float(at[1])
 	strike.hit = float(at[2])
 	battle_view.pose(thrower, battle_view.STRIKE)
@@ -227,7 +227,8 @@ func _strike_for_the_picture(at: PackedStringArray) -> void:
 func _sweep_for_the_picture(at: float) -> void:
 	await get_tree().create_timer(1.2).timeout
 	var own := LillomonTechniques.signature(save.lead().species)
-	LillomonEffects.sweeping(battle_view, LillomonTechniques.element(own) if own != "" else "neutral", true).t = at
+	LillomonEffects.sweeping(battle_view, LillomonTechniques.element(own) if own != "" else "neutral", true,
+		LillomonBattleView.face(save.lead().species)).t = at
 	battle_view.pose("mine", battle_view.WINDUP)
 
 

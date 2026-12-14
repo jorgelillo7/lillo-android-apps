@@ -31,6 +31,8 @@ const FOE_BACK := 96.0
 const WIDE_BOX := 470.0
 ## What half a sideways screen keeps free around a status box.
 const CARD_MARGIN := 60.0
+## How far under the status boxes the middle of a flying attack stays, sideways.
+const ARC_CLEAR := 70.0
 const FAST_PAUSE := 0.6
 ## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
 const TAP_AFTER := 0.18
@@ -264,7 +266,7 @@ func _side(who: String) -> Control:
 		back.custom_minimum_size.y = FOE_BACK
 		side.add_child(back)
 	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
-		"top": top, "inside": inside}
+		"top": top, "inside": inside, "box": box}
 	return side
 
 
@@ -493,6 +495,21 @@ func _centre(who: String) -> Vector2:
 
 
 ## True when the fight is being played at test speed: effects are not waited for.
+## The front picture of `species`, for the wave of its signature.
+static func face(species: String) -> Texture2D:
+	return load("res://assets/creatures/%s.png" % species)
+
+
+## The height an attack's arc stays under: sideways, clear of both status boxes; upright, none.
+func arc_ceiling() -> float:
+	if not _built_wide:
+		return -INF
+	var under := 0.0
+	for who: String in _sides:
+		under = maxf(under, (_sides[who].box as Control).get_global_rect().end.y - global_position.y)
+	return under + ARC_CLEAR
+
+
 func _hurried() -> bool:
 	return pause < 0.05
 
@@ -1016,12 +1033,12 @@ func _on_technique(e: Dictionary) -> void:
 		if _hurried():
 			LillomonEffects.flash(self, LillomonEffects.COLOURS[element][0])
 		else:
-			await LillomonEffects.sweep(self, element, e.who == "mine")
+			await LillomonEffects.sweep(self, element, e.who == "mine", face(_monster(e.who).species))
 	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
 	else:
-		await LillomonEffects.attack(self, element, _centre(e.who), _centre(other), _sides[other].sprite.size.y * 0.42)
+		await LillomonEffects.attack(self, element, _centre(e.who), _centre(other), _sides[other].sprite.size.y * 0.42, arc_ceiling())
 	if e.missed:
 		await _say(texts.t("missed"))
 		return
