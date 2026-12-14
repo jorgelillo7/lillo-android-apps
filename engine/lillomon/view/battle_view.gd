@@ -908,11 +908,11 @@ func _on_stage(e: Dictionary) -> void:
 	LillomonEffects.number(self, _centre(e.who) + Vector2(-20, -120), "+" if e.by > 0 else "−",
 		LillomonPalette.HP if e.by > 0 else LillomonPalette.ACCENT)
 	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_2" if absi(e.by) > 1 else "")
-	await _say(texts.t(key) % [texts.t("stat_" + e.stat), _monster(e.who).name()])
+	await _say(texts.t(key).format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
 
 
 func _on_maxed(e: Dictionary) -> void:
-	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down") % [texts.t("stat_" + e.stat), _monster(e.who).name()])
+	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down").format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
 
 
 func _on_tick(e: Dictionary) -> void:
@@ -932,7 +932,7 @@ func _on_item(e: Dictionary) -> void:
 	_show_chips(who)
 	create_tween().tween_property(_sides[who].bar, "value", _monster(who).hp, 0.3)
 	_colour_bar(_sides[who].bar)
-	await _say(texts.t("used_item" if who == "mine" else "foe_item") % [texts.t("item_" + e.item).to_lower(), _monster(who).name()])
+	await _say(texts.t("used_item" if who == "mine" else "foe_item") % [texts.t("item_a_" + e.item), _monster(who).name()])
 
 
 func _on_drain(e: Dictionary) -> void:
@@ -972,7 +972,7 @@ func _on_next(e: Dictionary) -> void:
 
 ## The treat is held out: the creature hops up and joins, or eats it and goes.
 func _on_capture(e: Dictionary) -> void:
-	_message.text = texts.t("throw") % texts.t("item_" + e.item).to_lower()
+	_message.text = texts.t("throw") % texts.t("item_a_" + e.item)
 	LillomonSound.play("throw")
 	var sprite: Control = _sides["foe"].sprite
 	var treat := LillomonWidgets.object(e.item, 72)

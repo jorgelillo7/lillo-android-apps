@@ -944,6 +944,29 @@ func test_a_foe_that_acts_and_falls_in_the_same_turn_is_named_itself_not_the_nex
 	view.visible = false
 
 
+func test_fight_lines_read_as_somebody_would_say_them_in_both_languages() -> void:
+	var raised := {"stat": "", "who": "Cangrillo"}
+	game.texts.language = "en"
+	raised.stat = game.texts.t("stat_attack")
+	assert_eq(game.texts.t("stage_up").format(raised), "Cangrillo's attack rises!")
+	assert_eq(game.texts.t("maxed_down").format(raised), "Cangrillo's attack cannot fall any further.")
+	assert_eq(game.texts.t("used") % ["Cangrillo", "Pinch"], "Cangrillo uses Pinch!")
+	assert_eq(game.texts.t("used_item") % [game.texts.t("item_a_bocata"), "Cangrillo"], "You give the sandwich to Cangrillo.")
+	game.texts.language = "es"
+	raised.stat = game.texts.t("stat_attack")
+	assert_eq(game.texts.t("stage_up").format(raised), "¡El ataque de Cangrillo sube!")
+	assert_eq(game.texts.t("used_item") % [game.texts.t("item_a_bocata"), "Cangrillo"], "Le das un bocata a Cangrillo.")
+	assert_eq(game.texts.t("use_on") % game.texts.t("item_a_tortilla"), "¿A quién le das un pincho de tortilla?")
+	assert_eq(game.texts.t("throw") % game.texts.t("item_a_pipas"), "Le ofreces unas pipas…")
+	for language: String in ["es", "en"]:
+		game.texts.language = language
+		for item: String in LillomonItems.ORDER:
+			assert_ne(game.texts.t("item_a_" + item), "item_a_" + item, item + " has its article in " + language)
+		for line: String in game.texts.lines("luisin"):
+			assert_lt(line.length(), 190, "none of Luisín's first lines fills the box")
+	game.texts.language = "es"
+
+
 func test_an_attack_s_arc_stays_under_the_status_boxes_when_told_a_ceiling() -> void:
 	var free := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380))
 	var kept := LillomonEffects.strike(game.battle_view, "agua", Vector2(100, 400), Vector2(600, 380), 160.0, 340.0)

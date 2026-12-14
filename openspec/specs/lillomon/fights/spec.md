@@ -116,6 +116,11 @@ technique's card instead.
 - **WHEN** a creature can choose its strength **THEN** the strengths are numbered 1, 2, 3 and the one chosen is marked; every other button of the fight is a whole finger tall
 - *Verifies:* `test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks`
 
+#### Scenario: lines as somebody would say them
+- **WHEN** a figure rises or falls **THEN** English says "Cangrillo's attack rises!" and Spanish "¡El ataque de Cangrillo sube!"
+- **WHEN** an item is given, chosen for somebody or held out **THEN** it has its article in both languages: "Le das un bocata a Cangrillo."
+- *Verifies:* `test_fight_lines_read_as_somebody_would_say_them_in_both_languages`
+
 #### Scenario: the marks beside the temperament
 - **WHEN** the fight's help is opened **THEN** a line under the techniques shows both marks and what each means
 - **WHEN** any tip is read, in either language **THEN** it opens with Aunt Tere always saying it

@@ -813,7 +813,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 func _choose_for(save: LillomonSave, item: String) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
-	var title := LillomonWidgets.text(texts.t("use_on") % texts.t("item_" + item).to_lower(), 30, LillomonPalette.ACCENT, true)
+	var title := LillomonWidgets.text(texts.t("use_on") % texts.t("item_a_" + item), 30, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
