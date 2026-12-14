@@ -132,6 +132,13 @@ The champion (Luisín, map `luisin`, npc field `champion`) is outside all of thi
 at level 60 played as on hard, a side visit nobody has to win. He has no `team`, so the audit, the
 duels and the trainer tests leave him alone; losing to him heals the team in his room.
 
+## Names
+
+Every new technique name, in both languages, is checked before it ships:
+`python3 scripts/check_names.py --from-gd engine/lillomon/game/techniques.gd` (or the names as
+arguments). It fails on any Pokémon move name (Spanish, Latin American Spanish, English) or Golden
+Sun ability name, and names must also read clearly to any player.
+
 ## Maps and art
 
 - Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
