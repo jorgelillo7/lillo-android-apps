@@ -656,39 +656,33 @@ func _pick_up(find: Dictionary) -> void:
 	await _tell(texts.t(find.text) if find.has("text") else texts.t("found") % texts.t("item_" + find.item))
 
 
-## The player faces `obstacle`: one row for each creature that can open it, with its cheapest
-## technique and what it costs, or how much breath it is short of; a hint when none can.
+## The player faces `obstacle`: one row for each creature that can open it, its sprite and its
+## cheapest technique; a hint when none can. One short of the breath says so and opens nothing.
 func _face_obstacle(obstacle: Dictionary) -> void:
 	var options := LillomonField.openers(save.party, obstacle)
 	if options.is_empty():
 		await _tell(texts.t(obstacle.kind + ("_strength" if LillomonField.lacks_strength(save.party, obstacle) else "_hint")))
 		return
 	var rows: Array = []
-	var greyed: Array = []
-	for i in options.size():
-		var option: Dictionary = options[i]
-		var who: LillomonMonster = option.who
-		var technique := LillomonTechniques.label(option.technique, who.rank(), texts.language)
-		if option.able:
-			rows.append(texts.t("field_row") % [who.name(), technique, option.cost, who.aliento])
-		else:
-			rows.append(texts.t("field_row_short") % [who.name(), technique, int(option.cost) - who.aliento])
-			greyed.append(i)
+	var species: Array = []
+	for option: Dictionary in options:
+		rows.append(LillomonTechniques.label(option.technique, option.who.rank(), texts.language))
+		species.append(option.who.species)
 	rows.append(texts.t("field_leave"))
 	world.locked = true
 	pad.release()
-	var words := texts.t(obstacle.kind + "_face")
-	if not greyed.is_empty():
-		words += " " + texts.t("field_breath")
-	dialog.ask("", "", [words], rows, rows.size() - 1, true, greyed)
+	dialog.ask("", "", [texts.t(obstacle.kind + "_face")], rows, rows.size() - 1, true, species)
 	var picked: int = await dialog.answered
 	world.locked = false
-	if picked >= options.size() or not LillomonField.open(save, obstacle, options[picked]):
+	if picked >= options.size():
+		return
+	var by: Dictionary = options[picked]
+	if not LillomonField.open(save, obstacle, by):
+		await _tell(texts.t("field_winded") % by.who.name() + " " + texts.t("field_breath"))
 		return
 	world.remove_person(obstacle.id)
 	_keep()
 	LillomonSound.play("heal")
-	var by: Dictionary = options[picked]
 	await _tell(texts.t(obstacle.kind + "_opened") % [by.who.name(), LillomonTechniques.label(by.technique, by.who.rank(), texts.language)])
 
 

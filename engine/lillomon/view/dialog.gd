@@ -14,6 +14,7 @@ const ANSWER_AFTER := 0.3
 const ANSWERS_ROOM := 0.5
 ## The answers a sideways screen shows one under another before it pairs them.
 const SIDEWAYS_ROWS := 4
+const ANSWER_SPRITE := 60.0
 
 var _lines: Array = []
 var _index := 0
@@ -25,7 +26,6 @@ var _answers: BoxContainer
 ## Holds the answers: a list longer than the room over the text scrolls in it.
 var _scroll: ScrollContainer
 var _refusal := -1
-var _greyed: Array = []
 var _answers_for := 0.0
 ## True while the last line is a question that waits for one of its answers.
 var asking := false
@@ -103,12 +103,12 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 
 ## Shows `lines` as `say` does, and under the last one a button for each of `answers`: the one at
 ## `refusal` holds the focus and is what going back chooses. `stacked` lays them one under another,
-## for answers a line long; those at `greyed` show and cannot be chosen. Await `answered`.
-func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int, stacked := false, greyed: Array = []) -> void:
+## for answers a line long; `species` puts a creature's sprite at the left of the answer in its place
+## ("" for none). Await `answered`.
+func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusal: int, stacked := false, species: Array = []) -> void:
 	say(speaker, portrait, lines)
 	asking = true
 	_refusal = refusal
-	_greyed = greyed
 	_answers.vertical = stacked
 	for old in _answers.get_children():
 		_answers.remove_child(old)
@@ -122,11 +122,12 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 		button.custom_minimum_size.x = 170
 		if stacked:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if greyed.has(i):
-			button.disabled = true
-			button.add_theme_stylebox_override("disabled", LillomonWidgets.paper(8))
-			button.add_theme_color_override("font_disabled_color", LillomonPalette.LOGO_SLAB)
-			button.add_theme_constant_override("outline_size", 0)
+		if i < species.size() and species[i] != "":
+			var sprite := LillomonWidgets.creature(species[i], ANSWER_SPRITE)
+			sprite.name = "Sprite"
+			sprite.position = Vector2(14, (72 - ANSWER_SPRITE) / 2.0)
+			sprite.size = Vector2(ANSWER_SPRITE, ANSWER_SPRITE)
+			button.add_child(sprite)
 		if i == refusal:
 			button.set_meta(LillomonKeys.LEAD, true)
 		if across > 1 and i % across == 0:
@@ -142,7 +143,7 @@ func ask(speaker: String, portrait: String, lines: Array, answers: Array, refusa
 
 ## Chooses the answer at `index`.
 func answer(index: int) -> void:
-	if not asking or _greyed.has(index) or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
+	if not asking or (_answers.visible and _answers_for < ANSWER_AFTER and index != _refusal):
 		return
 	asking = false
 	_answers.visible = false

@@ -1461,18 +1461,20 @@ func test_the_bramble_lists_only_what_can_open_it() -> void:
 			cheapest = t
 	await _face_the_bramble([cutter, LillomonMonster.new("chispin", 7), tired, out, grown])
 	await _until_asked()
-	assert_eq(game.dialog._text.text, game.texts.t("zarza_face") + " " + game.texts.t("field_breath"), "one is short: how breath comes back")
+	assert_eq(game.dialog._text.text, game.texts.t("zarza_face"))
 	var rows: Array = game.dialog._answers.get_children()
-	var cost := LillomonTechniques.cost("chatarrazo", 0)
 	var spent := LillomonTechniques.cost(cheapest, 0)
 	assert_eq(rows.map(func(b: Button) -> String: return b.text), [
-		game.texts.t("field_row") % ["Cangrillo", LillomonTechniques.label("chatarrazo", 0, "es"), cost, cutter.aliento],
-		game.texts.t("field_row_short") % ["Chivasco", LillomonTechniques.label("ascua", 0, "es"), LillomonTechniques.cost("ascua", 0) - 1],
-		game.texts.t("field_row") % ["Hornazo", LillomonTechniques.label(cheapest, grown.rank(), "es"), spent, grown.aliento],
-		game.texts.t("field_leave")], "fire and metal only, one row a creature with its cheapest, nothing from the one that is down")
-	assert_false(rows[0].disabled)
-	assert_true(rows[1].disabled, "short of breath: shown, not to be pressed")
-	assert_eq(rows[1].modulate.a, 1.0, "and still read")
+		LillomonTechniques.label("chatarrazo", 0, "es"), LillomonTechniques.label("ascua", 0, "es"),
+		LillomonTechniques.label(cheapest, grown.rank(), "es"), game.texts.t("field_leave")],
+		"fire and metal only, one row a creature with its cheapest and nothing else, none from the one that is down")
+	var faces: Array = ["cangrillo", "chivasco", "hornazo"]
+	for i in faces.size():
+		var sprite: TextureRect = rows[i].get_node("Sprite")
+		assert_eq(sprite.texture.resource_path, "res://assets/creatures/%s.png" % faces[i], "%s is on its row" % faces[i])
+		assert_false(rows[i].disabled, "short of breath or not, the row is pressed")
+		assert_lte(sprite.position.x + sprite.size.x, rows[i].size.x / 2.0 - rows[i].get_theme_font("font").get_string_size(rows[i].text, HORIZONTAL_ALIGNMENT_LEFT, -1, rows[i].get_theme_font_size("font_size")).x / 2.0, "the sprite stands clear of the words")
+	assert_false(rows[3].has_node("Sprite"))
 	assert_true(game.dialog._answers.vertical)
 	rows[3].pressed.emit()
 	await _play(_free)
@@ -1505,7 +1507,7 @@ func test_nobody_able_gets_a_hint_and_the_bramble_stays() -> void:
 	assert_eq(LillomonField.openers([LillomonMonster.new("chivasco", 9)], strong)[0].cost, LillomonTechniques.cost("ascua", 1))
 	for language: String in ["es", "en"]:
 		game.texts.language = language
-		for key: String in ["zarza_face", "zarza_hint", "zarza_strength", "zarza_opened", "found_zarza", "field_row", "field_row_short", "field_breath", "field_leave", "bench", "name_celadora"]:
+		for key: String in ["zarza_face", "zarza_hint", "zarza_strength", "zarza_opened", "found_zarza", "field_winded", "field_breath", "field_leave", "bench", "name_celadora"]:
 			assert_ne(game.texts.t(key), key, "%s in %s" % [key, language])
 	game.texts.language = "es"
 
@@ -1518,7 +1520,16 @@ func test_opening_the_bramble_costs_breath_and_is_kept() -> void:
 	await _until_asked()
 	game.dialog._answers_for = 1.0
 	game.dialog._answers.get_child(1).pressed.emit()
-	assert_true(game.dialog.asking, "a greyed row does nothing")
+	await get_tree().process_frame
+	assert_false(game.dialog.asking)
+	assert_eq(game.dialog._text.text, "¡Chivasco está sin aliento! " + game.texts.t("field_breath"), "out of breath: one line and how it comes back")
+	await _play(_free)
+	assert_true(game.world.people.has(bramble.id), "and the bramble stays")
+	assert_false(game.save.flags.get(LillomonMaps.OPENED + bramble.id, false))
+	assert_eq(tired.aliento, 0)
+	game.world.interact()
+	await _until_asked()
+	game.dialog._answers_for = 1.0
 	game.dialog._answers.get_child(0).pressed.emit()
 	await get_tree().process_frame
 	assert_eq(cutter.aliento, cutter.max_aliento() - LillomonTechniques.cost("chatarrazo", 0))
