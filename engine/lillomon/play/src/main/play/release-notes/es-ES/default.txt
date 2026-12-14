@@ -1,8 +1,7 @@
-Beta 0.14
-- El mundo entero redibujado: terrenos, edificios y vecinos, con pixeles nítidos en cualquier pantalla
-- Cangrillo, Cardillo, Lagarroca y Chispín, con sus familias, tienen dibujo nuevo
-- Los entrenadores preguntan «¿Combate?» y se les puede decir que no
-- El camino a Mejorada por la Vega del Jarama
-- Luisín, el campeón, en su casa del Casco: consejos y un combate de nivel 60 si insistes
-- Correr viene activado
-- Ninguna criatura sube más de tres niveles en un combate
+Beta 0.15
+- Cada técnica tiene tres nombres según su fuerza, y cada forma final su técnica propia
+- Cuatro estados nuevos y técnicas de apoyo para montar tu estrategia
+- Usa técnicas en el mapa: una zarza en La Cañada esconde algo
+- Parlotín pega el estirón a Parlanchón, y luego a Pregonal, Siestal o Chulapal
+- La comida cura hasta un tope: la mochila ayuda pero no decide
+- Botones más grandes, sonido sí/no y muchos retoques

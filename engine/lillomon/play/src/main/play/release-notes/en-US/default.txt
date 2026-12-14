@@ -1,8 +1,7 @@
-Beta 0.14
-- The whole world redrawn: terrain, buildings and neighbours, with sharp pixels on any screen
-- Cangrillo, Cardillo, Lagarroca and Chispín, and their lines, have new pictures
-- Trainers ask "Fight?" and can be turned down
-- The road to Mejorada along the Vega del Jarama
-- Luisín, the champion, at home in the old town: tips, and a level-60 fight if you insist
-- Running is on from the start
-- No creature rises more than three levels in one fight
+Beta 0.15
+- Every technique has three names by strength, and every last form its own technique
+- Four new states and support techniques to build your strategy
+- Use techniques on the map: a bramble in La Cañada hides something
+- Parlotín grows into Parlanchón, then into Pregonal, Siestal or Chulapal
+- Food heals up to a cap: the bag helps but never decides
+- Bigger buttons, a sound switch and plenty of polish
