@@ -125,6 +125,7 @@ func _ready() -> void:
 	place.add_theme_constant_override("outline_size", 10)
 	place.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	place.modulate.a = 0.0
+	LillomonWidgets.backed(place)
 	ui.add_child(place)
 	var top := MarginContainer.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -139,6 +140,7 @@ func _ready() -> void:
 	goal.add_theme_color_override("font_outline_color", LillomonPalette.INK)
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.visible = false
+	LillomonWidgets.backed(goal)
 	top.add_child(goal)
 	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 26, 84)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

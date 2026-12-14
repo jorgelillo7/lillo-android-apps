@@ -242,6 +242,24 @@ each way faced, so people of any height stand by their drawn feet and a mark res
 - *Verifies:* `test_a_walking_sheet_gives_its_own_frame_size`,
   `test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame`
 
+### Requirement: Panels that read at their own size
+
+A panel whose contents are taller than the screen SHALL scroll, with its last row kept under the
+list, and never be made smaller to fit its height. The team screen SHALL say the game saves
+itself and have its way back across the whole width. A creature's page SHALL show its breath as
+it stands out of its top, and mark the one that goes first without a button that does nothing.
+The goal line and a place's name SHALL stand on a dark backing of their own.
+
+#### Scenario: nine techniques
+- **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen
+- *Verifies:* `test_a_panel_too_tall_for_the_screen_scrolls_at_its_own_size`
+
+#### Scenario: what a new player looks for
+- **WHEN** the team screen is open **THEN** it says the game saves itself and the way back runs its whole width
+- **WHEN** a creature's page is open **THEN** its breath is among its figures and no button is dead
+- **WHEN** the box is open **THEN** its page arrows are a whole finger across
+- *Verifies:* `test_the_team_and_creature_pages_say_what_a_new_player_looks_for`
+
 ### Requirement: Nobody walks out of sight
 
 A tree's crown is drawn over the tile above it. Inside a map, no tile that can be walked SHALL

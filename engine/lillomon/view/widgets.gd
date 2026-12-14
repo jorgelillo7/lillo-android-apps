@@ -117,6 +117,28 @@ static func fit(label: Label, width: float) -> void:
 			label.custom_minimum_size.y = needed)
 
 
+## Puts a translucent dark pill behind what `label` says, so it reads over whatever is under it;
+## the pill follows the words of a label centred across and written from its top.
+static func backed(label: Label) -> void:
+	var pill := Panel.new()
+	pill.name = "Pill"
+	pill.show_behind_parent = true
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(LillomonPalette.INK, 0.6)
+	style.set_corner_radius_all(18)
+	pill.add_theme_stylebox_override("panel", style)
+	label.add_child(pill)
+	var seat := func() -> void:
+		var said := label.get_theme_font("font").get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
+			label.size.x if label.size.x > 0.0 else -1.0, label.get_theme_font_size("font_size"))
+		pill.visible = label.text != ""
+		pill.size = said + Vector2(40, 10)
+		pill.position = Vector2((label.size.x - said.x) / 2.0 - 20.0, -5.0)
+	label.resized.connect(seat)
+	label.draw.connect(seat)
+
+
 static var _grounded := {}
 
 

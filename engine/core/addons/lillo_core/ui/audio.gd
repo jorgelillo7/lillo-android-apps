@@ -64,7 +64,8 @@ func music(track: AudioStream) -> void:
 ## Plays effect `name` whenever any button in the scene tree is pressed, now or later.
 func click_on_buttons(name: String) -> void:
 	var hook := func(node: Node) -> void:
-		if node is BaseButton:
+		# A button moved to another parent enters the tree again: it clicks once all the same.
+		if node is BaseButton and not (node as BaseButton).pressed.is_connected(play.bind(name)):
 			(node as BaseButton).pressed.connect(play.bind(name))
 	get_tree().node_added.connect(hook)
 	for node in get_tree().root.find_children("*", "BaseButton", true, false):

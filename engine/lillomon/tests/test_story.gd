@@ -944,6 +944,55 @@ func test_a_foe_that_acts_and_falls_in_the_same_turn_is_named_itself_not_the_nex
 	view.visible = false
 
 
+func test_a_panel_too_tall_for_the_screen_scrolls_at_its_own_size() -> void:
+	game.save.party = [LillomonMonster.new("hornazo", 40)]
+	game.screens.show_techniques(game.save, 0)
+	for i in 8:
+		await get_tree().process_frame
+	var sheet: Control = game.screens._sheet
+	assert_eq(sheet.scale, Vector2.ONE, "nine techniques are not made smaller")
+	assert_true(sheet.has_meta(game.screens.SCROLLED), "they scroll")
+	var screen := Rect2(Vector2.ZERO, game.screens.get_viewport_rect().size).grow(1.0)
+	var done: Array = sheet.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == game.texts.t("pick_done"))
+	assert_eq(done.size(), 1)
+	assert_true(screen.encloses(done[0].get_global_rect()), "with the way out under the list, on screen")
+	var scroll: ScrollContainer = sheet.get_meta(game.screens.SCROLLED)
+	var rows: Array = scroll.find_children("*", "Button", true, false)
+	assert_eq(rows.size(), game.save.party[0].learnt().size())
+	var tall: float = rows[0].custom_minimum_size.y
+	for row: Button in rows:
+		assert_eq(row.custom_minimum_size.y, tall, "every row as tall as the next")
+	game.screens.close()
+
+
+func test_the_team_and_creature_pages_say_what_a_new_player_looks_for() -> void:
+	var mine := LillomonMonster.new("cangrillo", 9)
+	mine.aliento = 7
+	game.save.party = [mine, LillomonMonster.new("chispin", 5)]
+	game.screens.show_team(game.save)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var labels: Array = game.screens.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_has(labels, game.texts.t("saves_itself"))
+	var back: Array = game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == game.texts.t("back"))
+	var bag: Array = game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == game.texts.t("bag"))
+	assert_gt(back[0].size.x, bag[0].size.x * 1.8, "the way back runs the whole width")
+	game.screens.show_summary(game.save, 0)
+	await get_tree().process_frame
+	labels = game.screens.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_has(labels, game.texts.t("stat_name_breath"))
+	assert_has(labels, "7/%d" % mine.max_aliento(), "breath as it stands, out of its top")
+	assert_has(labels, game.texts.t("leads"), "the one in front says so")
+	assert_false(game.screens.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.disabled), "with no dead button")
+	game.screens.show_box(game.save)
+	await get_tree().process_frame
+	for arrow: Button in game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text in ["<", ">"]):
+		assert_gte(arrow.custom_minimum_size.x, 96.0, "a whole finger across")
+	game.screens.close()
+	assert_not_null(game.goal.get_node_or_null("Pill"), "the goal line has its backing")
+	assert_not_null(game.place.get_node_or_null("Pill"), "and the place's name")
+
+
 func test_fight_lines_read_as_somebody_would_say_them_in_both_languages() -> void:
 	var raised := {"stat": "", "who": "Cangrillo"}
 	game.texts.language = "en"
