@@ -110,9 +110,12 @@ map goes into the tool's `TRAINERS`, in the order the map gives them.
   pressed the hardest hit met a wall at the first stamp. `audit` gives the same by starter; the
   three stay within twenty points of each other on normal. A third bot, `rester`, rests before
   every hit: it must stay under the thinker, or resting has become the whole answer.
-  `hilaria+chivasco` is the leader met with La Cañada's fire creature in the team: it is worth
-  nothing to the naive bot, which never brings it out, and lifts the thinker to about nine in ten
-  on normal. On tough it is the way through for whoever began with Chispín, whose lightning the
+  `hilaria+chivasco` is the leader met with La Cañada's fire creature in the team, in the place
+  of Parlotín. It lifts the thinker to about nine in ten on normal. It does not help the naive
+  bot, which never brings a creature out by choice and has lost a sturdier third one: in `duel`
+  it wins about three in ten where it won four, and `audit` gives Cangrillo 2 in a hundred
+  against 36 and Lagarroca 7 against 44; only Chispín, with no other answer to her team, rises
+  (26 to 72). A Chivasco is a tool for whoever switches, not a free gain. On tough it is the way through for whoever began with Chispín, whose lightning the
   leader's earth stops: `audit hard` gives that starter none in a hundred and a third without it,
   and about four in ten and six in ten with it. The rival's second fight is met with the others
   three levels under the starter, as the route has them by then: he rises with the best creature,
