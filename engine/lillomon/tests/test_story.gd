@@ -586,6 +586,23 @@ func test_a_status_card_full_of_chips_wraps_and_stays_in_its_half() -> void:
 	game.battle_view.visible = false
 
 
+func test_a_technique_button_gone_before_its_hold_ends_logs_no_error() -> void:
+	game.save.party = [LillomonMonster.new("hornazo", 30)]
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 30)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	var button: Button = view._menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.has_meta(view.HELD) or b.gui_input.get_connections().size() > 0)[0]
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	button.gui_input.emit(press)
+	button.free()
+	await get_tree().create_timer(view.HOLD + 0.1).timeout
+	assert_null(view._overlay, "a button freed by the tap it got opens nothing later")
+
+
 func test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks() -> void:
 	var mine := LillomonMonster.new("hornazo", 30)
 	game.save.party = [mine]
