@@ -1,6 +1,6 @@
 # Lillomon: release notes
 
-Newest first. A beta sent as an APK; not on Google Play. Betas before 0.8 are in the git history.
+Newest first. In open testing on Google Play from 0.15.0; earlier betas were sent as an APK. Betas before 0.8 are in the git history.
 
 Before sending a build: `engine/lillomon/tools/smoke_test.sh` on the emulator (OPERATIONS.md).
 

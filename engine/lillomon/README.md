@@ -10,8 +10,8 @@ feedback, and both towns stay open.
 
 Commands and the demo's checks are in [OPERATIONS.md](OPERATIONS.md), the look in
 [DESIGN.md](DESIGN.md), the versions in [release-notes.md](release-notes.md) and the behaviour in
-`openspec/specs/lillomon/`. Not on Google Play: it has its `play/` module (the whole listing: texts, graphics and release notes) and a place in the
-Release workflow, but no upload key yet.
+`openspec/specs/lillomon/`. On Google Play in open testing (anyone with the link): its `play/` module holds the whole listing (texts, graphics and
+release notes), and `scripts/engine-release.sh engine/lillomon --track beta` uploads a version from the Mac.
 
 ```bash
 scripts/engine-test.sh engine/lillomon
