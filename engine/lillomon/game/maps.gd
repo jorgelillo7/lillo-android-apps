@@ -22,6 +22,12 @@ const STAIRS := "Q"
 const LEDGE := "e"
 ## The level of the champion's team at home: over the highest a player's creature reaches.
 const CHAMPION_LEVEL := 60
+## Where a new game begins, by the bed at home, with the player's mother next to it until there is a
+## first lillomon; and where the player arrives at the farm from there, at Aunt Tere's feet.
+const OPENING_MAP := "casa"
+const OPENING := Vector2i(7, 3)
+const MOTHER_AT := Vector2i(6, 3)
+const FARM_ARRIVAL := Vector2i(14, 5)
 const START_MAP := "granja"
 const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.

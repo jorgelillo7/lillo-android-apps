@@ -28,6 +28,7 @@ var _scroll: ScrollContainer
 var _refusal := -1
 var _answers_for := 0.0
 var _box: MarginContainer
+var _panel: Control
 ## Seconds the box takes to rise into place when it opens.
 const OPEN_SECONDS := 0.18
 ## How far below its place it starts.
@@ -76,6 +77,7 @@ func _ready() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.custom_minimum_size = Vector2(0, 190)
 	column.add_child(panel)
+	_panel = panel
 	var inside := VBoxContainer.new()
 	inside.add_theme_constant_override("separation", 6)
 	panel.add_child(inside)
@@ -107,6 +109,11 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 		_rise()
 	visible = true
 	_show_line()
+
+
+## How far down the screen the box starts, at rest.
+func box_top() -> float:
+	return _panel.global_position.y - _box.position.y
 
 
 ## The box comes up from below and out of the clear, rather than appearing at once.
@@ -210,6 +217,10 @@ func advance() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# A finger also arrives as an emulated mouse, first: taken too, it would close the box in time
+	# for the touch itself to land on the pad underneath.
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
 		advance()
 		accept_event()

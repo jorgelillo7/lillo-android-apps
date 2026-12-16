@@ -383,6 +383,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 	if screen == "heroes":
 		screens.show_heroes()
 		return true
+	if screen == "welcome":
+		_enter_world()
+		_introduce()
+		return true
 	if screen == "starters":
 		screens.show_starters()
 		return true
@@ -442,7 +446,11 @@ func _new_game(slot := 0) -> void:
 		return
 	save.difficulty = difficulty
 	screens.close()
+	save.map = LillomonMaps.OPENING_MAP
+	save.at = LillomonMaps.OPENING
 	_enter_world()
+	world.face("left")
+	await _say("madre", "madre", "mum_letter")
 	await _say("carta", "", "intro")
 	await _tell(texts.t("controls"))
 
@@ -464,6 +472,8 @@ func _enter_world() -> void:
 
 ## Puts in the map the people who are only there for a while.
 func _people() -> void:
+	if world.map == LillomonMaps.OPENING_MAP and not save.started() and not world.people.has("madre"):
+		world.add_person("madre", "madre", LillomonMaps.MOTHER_AT, "right")
 	if world.map == "estacion" and save.rival_waits() and not world.people.has("rival"):
 		world.add_person("rival", "rival", RIVAL_WAITS_AT + (Vector2i.LEFT if world.player_at == RIVAL_WAITS_AT else Vector2i.ZERO), "up")
 
@@ -719,6 +729,8 @@ func _interacted(kind: String, id: String) -> void:
 					await _tell(texts.t("tere_baskets") % baskets)
 			else:
 				await _first_lillomon()
+		"madre" when not save.started():
+			await _say("madre", "madre", "mum_go")
 		"madre":
 			await _say("madre", _face(who), "madre")
 			save.rest(HOME[0], HOME[1])
@@ -915,8 +927,44 @@ static func prize_of(foes: Array) -> int:
 	return PRIZE_PER_LEVEL * top
 
 
+## Aunt Tere tells what a lillomon is, over the whole screen.
+func _introduce() -> void:
+	var hurried := battle_view._hurried()
+	world.locked = true
+	pad.release()
+	if not hurried:
+		await transition.darken()
+	goal.visible = false
+	var scene := LillomonWelcome.new()
+	ui.add_child(scene)
+	ui.move_child(scene, dialog.get_index())
+	var words: Array = texts.lines("tere_world").duplicate()
+	words[0] = words[0] % texts.t("welcome_" + save.hero)
+	dialog.say(texts.t("name_tere"), "", words)
+	_seat_scene(scene)
+	if not hurried:
+		transition.lighten()
+	await dialog.done
+	if not hurried:
+		await transition.darken()
+	scene.queue_free()
+	if not hurried:
+		transition.lighten()
+	_show_goal()
+
+
+## Stands `scene` on the dialogue box, once the box has been laid out and whenever the screen turns.
+func _seat_scene(scene: LillomonWelcome) -> void:
+	while is_instance_valid(scene) and not scene.is_queued_for_deletion():
+		await get_tree().process_frame
+		if is_instance_valid(scene) and dialog.visible and scene.box_top != dialog.box_top():
+			scene.box_top = dialog.box_top()
+
+
 ## Aunt Tere's three lillomon, the choice, the rival and the first fight.
 func _first_lillomon() -> void:
+	await _say("tere", "tere", "tere_at_last")
+	await _introduce()
 	await _say("tere", "tere", "tere_hello")
 	world.locked = true
 	screens.show_starters()
@@ -1135,6 +1183,11 @@ func _stepped(at: Vector2i) -> void:
 	LillomonField.walked(save)
 	var exit := LillomonMaps.exit_at(world.map, at)
 	if not exit.is_empty():
+		if not save.started() and world.map == LillomonMaps.OPENING_MAP:
+			# The streets between are no place without a lillomon: straight to the farm.
+			await _travel(LillomonMaps.START_MAP, LillomonMaps.FARM_ARRIVAL, "up")
+			await _first_lillomon()
+			return
 		if not save.started():
 			world.locked = true
 			await _tell(texts.t("wait_tere"))
@@ -1277,9 +1330,11 @@ func _back(by := "system") -> void:
 	if dialog.asking:
 		dialog.refuse()
 	elif in_world and not dialog.visible and not battle_view.visible and not screens.visible:
+		# A fade or somebody walking in: the story would go on over the title.
+		if world.locked:
+			return
 		if save.started():
 			_keep()
-		world.locked = false
 		_show_title()
 	elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
 		screens.back()

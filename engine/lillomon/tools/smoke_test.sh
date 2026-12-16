@@ -34,17 +34,32 @@ shot letter
 # Holds a point of the pad, given as fractions of the upright screen, for $3 milliseconds.
 hold() { "$ADB" shell input swipe "$(px "$1")" "$(py "$2")" "$(px "$1")" "$(py "$2")" "$3"; sleep 1; }
 a_button() { at 0.857 0.908 "${1:-1.5}"; }
-a_button 2            # the letter's second page
-a_button 2            # the letter closes
-hold 0.176 0.868 4000 # up the path to the house
-hold 0.259 0.906 2500 # right, to Aunt Tere's side
-hold 0.259 0.906 300  # facing her
+# $1 lines of a talk: each is left to write itself out, since a tap before that only finishes it.
+talk() { local i; for i in $(seq 1 "$1"); do sleep "${2:-4}"; a_button 0.5; done; }
+talk 4                # their mother, and the letter's two pages
+talk 1 8              # the controls
+shot home
+hold 0.176 0.944 2000 # down to the wall, three tiles right of the door
+for _ in 1 2 3; do hold 0.093 0.906 60; done
+shot door
+hold 0.176 0.944 600  # out of the door: the farm
+sleep 3
 shot tere
-for _ in 1 2 3 4 5 6 7; do a_button; done
+talk 1                # into her introduction
+sleep 3
+shot welcome
+talk 6
+sleep 3
+shot tere_again
+talk 3
+sleep 1
 shot choose
 at 0.200 0.470 2      # the first lillomon
 at 0.50 0.671 3       # "You are coming with me!"
-for _ in 1 2 3 4 5; do a_button; done
+talk 1                # Aunt Tere, and then the rival walks in
+sleep 4
+talk 4
+sleep 6
 shot fight
 "$ADB" shell settings put system user_rotation 1; sleep 3
 shot fight_sideways

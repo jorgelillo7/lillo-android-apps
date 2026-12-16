@@ -57,7 +57,7 @@ func _play(until: Callable, starter := "lagarroca", frames := 3000) -> void:
 	fail_test("the story did not get there")
 
 
-func test_a_new_game_starts_at_the_farm_with_the_letter() -> void:
+func test_a_new_game_starts_at_home_with_the_letter() -> void:
 	game._new_game()
 	await get_tree().process_frame
 	assert_true(game.screens.visible, "who are you?")
@@ -67,10 +67,72 @@ func test_a_new_game_starts_at_the_farm_with_the_letter() -> void:
 	game.screens.difficulty_chosen.emit("hard")
 	await get_tree().process_frame
 	assert_eq(game.save.difficulty, "hard")
-	assert_eq(game.world.map, "granja")
+	assert_eq(game.world.map, "casa")
 	assert_eq(game.world.hero, "chico")
-	assert_true(game.dialog.visible, "the letter")
+	assert_true(game.world.people.has("madre"), "their mother is in the room")
+	assert_eq(game.dialog._lines, game.texts.lines("mum_letter"), "she brings the letter")
 	assert_false(game.save.started())
+	await _play(func() -> bool: return game.dialog.visible and game.dialog._lines == game.texts.lines("intro"))
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_eq(game.screens.goal_line(game.save), game.texts.t("goal_tere"), "and the farm is the goal")
+	game._interacted("person", "madre")
+	assert_eq(game.dialog._lines, game.texts.lines("mum_go"), "she sends them off to the farm")
+
+
+## At home with no lillomon, on the way out of the door.
+func _leave_home(hero: String) -> void:
+	game.save.hero = hero
+	game.save.map = LillomonMaps.OPENING_MAP
+	game.save.at = LillomonMaps.OPENING
+	game._enter_world()
+	game._stepped(Vector2i(4, 7))
+
+
+func test_leaving_home_the_first_time_goes_to_the_farm() -> void:
+	_leave_home("chica")
+	await get_tree().process_frame
+	assert_eq(game.world.map, "granja")
+	assert_eq(game.world.player_at, LillomonMaps.FARM_ARRIVAL)
+	assert_true(game.dialog.visible, "Aunt Tere speaks first")
+	await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)
+	game.world.show_map("casa", Vector2i(4, 6))
+	game._people()
+	assert_false(game.world.people.has("madre"), "with a lillomon, she is out in the street again")
+	game._stepped(Vector2i(4, 7))
+	await get_tree().process_frame
+	assert_eq(game.world.map, "valleaguado", "and the door opens on the street")
+
+
+func test_aunt_tere_introduces_the_lillomon_once() -> void:
+	for hero: String in ["chico", "chica"]:
+		game.save = LillomonSave.new()
+		_leave_home(hero)
+		var scenes := func() -> Array: return game.ui.get_children().filter(func(c: Node) -> bool:
+			return c is LillomonWelcome and not c.is_queued_for_deletion())
+		await _play(func() -> bool: return not scenes.call().is_empty())
+		assert_string_contains(game.dialog._lines[0], game.texts.t("welcome_" + hero))
+		for i in 3:
+			await get_tree().process_frame
+		assert_almost_eq(scenes.call()[0].box_top, game.dialog.box_top(), 1.0, "she stands on the box")
+		await _play(func() -> bool: return scenes.call().is_empty())
+		await _play(func() -> bool: return game.save.flags.get("rival", false) and not game.dialog.visible and not game.world.locked)
+	game._interacted("person", "tere")
+	await get_tree().process_frame
+	assert_eq(game.ui.get_children().filter(func(c: Node) -> bool: return c is LillomonWelcome).size(), 0, "she does not tell it twice")
+
+
+func test_a_saved_game_skips_the_opening() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game.save.flags["rival"] = true
+	game.save.map = "humedal"
+	game.save.at = Vector2i(10, 2)
+	game._keep()
+	game.save = LillomonSave.load_from()
+	game._continue()
+	await get_tree().process_frame
+	assert_eq(game.world.map, "humedal")
+	assert_eq(game.world.player_at, Vector2i(10, 2))
+	assert_false(game.dialog.visible, "no letter, no introduction")
 
 
 func test_the_farm_cannot_be_left_without_a_lillomon() -> void:
@@ -1714,3 +1776,49 @@ func test_sound_is_switched_off_and_on_from_the_team_screen_and_kept() -> void:
 	again[0].pressed.emit()
 	assert_true(LillomonSound.on())
 	assert_true(LilloSettings.read("sound", false))
+
+
+func test_a_tap_that_closes_the_talk_does_not_start_it_again() -> void:
+	# On a screen of its own: the test runner's window lies over the game and takes the taps.
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1440)
+	add_child_autofree(screen)
+	game.reparent(screen)
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game.save.hero = "chica"
+	game._enter_world()
+	game.world.show_map("granja", Vector2i(14, 5), "up")
+	game._tell("Uno")
+	await get_tree().process_frame
+	game.dialog._text.visible_ratio = 1.0
+	var at: Vector2 = game.pad.get_global_transform() * game.pad.action_centre()
+	var mouse := InputEventMouseButton.new()
+	mouse.button_index = MOUSE_BUTTON_LEFT
+	mouse.pressed = true
+	mouse.position = at
+	mouse.device = InputEvent.DEVICE_ID_EMULATION
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = at
+	for event: InputEvent in [mouse, touch]:
+		game.get_viewport().push_input(event, true)
+	await get_tree().process_frame
+	assert_false(game.dialog.visible, "the talk is over, and the A button under the finger was not pressed")
+
+
+func test_back_waits_for_a_fade_to_end() -> void:
+	game.battle_view.pause = 0.1
+	game.save.hero = "chica"
+	game._enter_world()
+	game.screens.close()
+	game.at_title = false
+	game._introduce()
+	assert_false(game.dialog.visible, "the screen is going dark")
+	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(game.at_title, "back does not leave in the middle of it")
+	for i in 600:
+		if game.dialog.visible:
+			break
+		await get_tree().process_frame
+	assert_true(game.dialog.visible, "and Aunt Tere goes on")

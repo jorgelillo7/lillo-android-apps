@@ -1,6 +1,6 @@
 # Lillomon: operations
 
-A beta sent as an APK, not on Google Play; its listing is drawn and waits for the owner (see "Play listing"). Commands run from the repo root.
+In open testing on Google Play (see "Play listing"). Commands run from the repo root.
 
 ## Test, look, build
 
@@ -22,7 +22,7 @@ Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<ma
 `--starter=<species>`, `--level=<n>` and `--screen=<name>`. Screens: `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
-`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`.
+`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
 
 ## Before sending a build
 
@@ -56,7 +56,8 @@ internal and stay when a name changes, so saved games keep working.
 
 In open testing on Google Play (anyone with the link:
 `https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
-with `scripts/engine-release.sh engine/lillomon --track beta --listing`. The listing is in
+with `scripts/engine-release.sh engine/lillomon --track beta`, plus
+`--listing` when its texts or images changed. The listing is in
 `play/src/main/play/`: texts, icon, feature graphic, 6 phone and 6 tablet screenshots in Spanish and
 English, and the release notes. To redraw the graphics:
 

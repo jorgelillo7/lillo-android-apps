@@ -42,7 +42,9 @@ button, its chip and a creature's chips all wear it.
   shadow under the feet; the hero is the style reference of the rest. Who speaks often or fights
   has a portrait in the anime line of the heroes', and who fights a whole figure in pixels behind
   their creature. A portrait is 55 pixels a side, shown at four or six of the screen's each: a box
-  that shows one is a multiple of 55 wide.
+  that shows one is a multiple of 55 wide. The exception is a portrait shown big, the heroes' where
+  the player picks one and Aunt Tere's in her introduction: drawn smooth at 640 pixels
+  (`assets/portraits/fine/`, `BIG` in `tools/art/portraits.py`), since 55 look coarse there.
 - **Places under a roof**: a floor and a wall are two terrains; the wall is dark from above and
   shows a face eight pixels tall wherever the tile below it is not wall (`walled` in
   `tools/generate_tiles.py`), and the floor is shaded under it. The cathedral of scrap and a
