@@ -258,6 +258,10 @@ The goal line and a place's name SHALL stand on a dark backing of their own.
 - **WHEN** a creature with nine techniques opens the page that picks them on a screen too short for them **THEN** the list scrolls at its own size, every row as tall as the next, and "Done" stays on screen
 - *Verifies:* `test_a_panel_too_tall_for_the_screen_scrolls_at_its_own_size`
 
+#### Scenario: a near-square screen
+- **WHEN** the hero, difficulty, team or box screen opens on a handheld's near-square screen, 827 by 720 **THEN** it is whole, at its own size, with nothing to scroll
+- *Verifies:* `test_a_sheet_keeps_its_full_size_on_a_near_square_screen`
+
 #### Scenario: what a new player looks for
 - **WHEN** the team screen is open **THEN** it says the game saves itself and the way back runs its whole width
 - **WHEN** a creature's page is open **THEN** its breath is among its figures and no button is dead

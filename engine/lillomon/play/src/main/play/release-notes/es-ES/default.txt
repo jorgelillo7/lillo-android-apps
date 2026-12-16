@@ -1,5 +1,5 @@
 Beta 0.15.1
 - Andar más fluido: sin parones entre casilla y casilla
-- El combate cabe entero en pantallas casi cuadradas, como la segunda pantalla de una consola Android
+- El combate cabe entero y los menús se leen grandes en pantallas casi cuadradas, como la segunda pantalla de una consola Android
 - Entrada al combate más vistosa y el cuadro de diálogo aparece con animación
 - Retratos más finos al elegir personaje

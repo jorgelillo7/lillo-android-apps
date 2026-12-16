@@ -1,5 +1,5 @@
 Beta 0.15.1
 - Smoother walking: no stop between one tile and the next
-- The fight fits whole on near-square screens, such as an Android handheld's second screen
+- The fight fits whole and the menus read large on near-square screens, such as an Android handheld's second screen
 - A livelier way into a fight, and the dialogue box rises into place
 - Finer portraits when you pick your hero

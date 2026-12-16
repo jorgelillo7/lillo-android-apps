@@ -266,3 +266,24 @@ func test_a_held_direction_walks_on_at_one_pace_with_no_stop_between_tiles() -> 
 	assert_eq(world.player_at, start + Vector2i(2, 0), "two whole steps and a little more")
 	for i in range(1, xs.size()):
 		assert_almost_eq(xs[i] - xs[i - 1], float(LillomonWorld.TILE) / 5.0, 0.01, "frame %d moves as far as the others" % i)
+
+
+func test_a_sheet_keeps_its_full_size_on_a_near_square_screen() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(827, 720)
+	add_child_autofree(screen)
+	var screens := LillomonScreens.new()
+	screens.texts = LillomonTexts.for_language("es")
+	screen.add_child(screens)
+	screens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 5)]
+	var sheets := {"heroes": screens.show_heroes, "difficulty": screens.show_difficulty, "team": screens.show_team.bind(save),
+		"box": screens.show_box.bind(save)}
+	for sheet: String in sheets:
+		sheets[sheet].call()
+		for i in 6:
+			await get_tree().process_frame
+		assert_eq(screens._sheet.scale, Vector2.ONE, "%s is not made smaller" % sheet)
+		assert_false(screens._sheet.has_meta(screens.SCROLLED), "%s is whole, with nothing to scroll" % sheet)
+		assert_true(Rect2(Vector2.ZERO, Vector2(screen.size)).encloses(screens._sheet.get_global_rect()), "%s is on the screen" % sheet)
