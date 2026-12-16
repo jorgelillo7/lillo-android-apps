@@ -1028,7 +1028,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		battle.set_up("hard", true)
 	else:
 		battle.set_up(save.difficulty, leader, save.stamps.size())
-	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening)
+	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening, 0.0 if hurried else LillomonTransition.OPEN_SECONDS * 0.5)
 	if not hurried:
 		transition.open()
 		_play_the_win(battle)

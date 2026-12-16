@@ -4,6 +4,8 @@ class_name LillomonTransition
 extends Control
 
 const BARS := 10
+## Seconds the bars take to open off a fight: the creatures come in once they are in sight.
+const OPEN_SECONDS := 0.4
 
 ## 0 open, 1 closed.
 var closed := 0.0:
@@ -39,19 +41,20 @@ func _draw() -> void:
 			draw_rect(Rect2(x, i * tall, wide, tall + 1.0), LillomonPalette.INK)
 
 
-## Two flashes, then the bars close. Await it, change the screen, then call `open`.
+## Three flashes, then the bars close and hold a moment. Await it, change the screen, then call `open`.
 func into_fight() -> void:
 	var tween := create_tween()
-	for i in 2:
-		tween.tween_property(self, "flash", 0.85, 0.07)
-		tween.tween_property(self, "flash", 0.0, 0.09)
-	tween.tween_property(self, "closed", 1.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for i in 3:
+		tween.tween_property(self, "flash", 0.9, 0.06)
+		tween.tween_property(self, "flash", 0.0, 0.1)
+	tween.tween_property(self, "closed", 1.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_interval(0.15)
 	await tween.finished
 
 
 func open() -> void:
 	var tween := create_tween()
-	tween.tween_property(self, "closed", 0.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "closed", 0.0, OPEN_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await tween.finished
 
 

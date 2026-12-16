@@ -8,13 +8,18 @@ character is invented: none is drawn from a real person or an existing character
 """
 import subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "portraits"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
 ## The portraits as drawn, kept out of the game, and the grid and colours they are cut to.
 SOURCE = Path(__file__).resolve().parent / "source" / "portraits"
 GRID = 55
+## The heroes' portraits as drawn, for the screen where the player picks one: big there, where a
+## 55-pixel face blown up looks coarse.
+FINE = OUT / "fine"
+HEROES = {"chica", "chico"}
+FINE_SIDE = 640
 COLOURS = 32
 STYLE = ("Anime style character portrait for a dialogue box in a 2D role-playing game: head and shoulders bust, "
   "facing the viewer slightly turned, clean confident line art, cel shading with two tones, bright saturated "
@@ -62,6 +67,18 @@ def pixels(im):
     return flat
 
 
+def enlarged(im, side=FINE_SIDE, grain=4):
+    """`im` drawn at `side` pixels with its lines kept sharp: enlarged, sharpened hard, and held
+    between the darkest and lightest colour around each pixel so no pale halo is left."""
+    size = (im.width * grain, im.height * grain)
+    big = im.convert("RGBa").resize(size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(grain * 0.4))
+    reach = grain * 2 + 1
+    sharp = big.filter(ImageFilter.UnsharpMask(radius=grain * 1.5, percent=300, threshold=0))
+    sharp = ImageChops.lighter(sharp, big.filter(ImageFilter.MinFilter(reach)))
+    sharp = ImageChops.darker(sharp, big.filter(ImageFilter.MaxFilter(reach)))
+    return sharp.convert("RGBA").resize((side, side), Image.LANCZOS)
+
+
 def main(names):
     recut = "--recut" in names
     names = [n for n in names if n != "--recut"]
@@ -85,6 +102,9 @@ def main(names):
             sq.resize((256, 256), Image.LANCZOS).save(source)
         OUT.mkdir(parents=True, exist_ok=True)
         pixels(Image.open(source).convert("RGBA")).save(OUT / f"{name}.png")
+        if name in HEROES:
+            FINE.mkdir(parents=True, exist_ok=True)
+            enlarged(Image.open(source).convert("RGBA")).save(FINE / f"{name}.png")
         print("made", name)
 
 if __name__ == "__main__":

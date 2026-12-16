@@ -27,6 +27,11 @@ var _answers: BoxContainer
 var _scroll: ScrollContainer
 var _refusal := -1
 var _answers_for := 0.0
+var _box: MarginContainer
+## Seconds the box takes to rise into place when it opens.
+const OPEN_SECONDS := 0.18
+## How far below its place it starts.
+const OPEN_FROM := 48.0
 ## True while the last line is a question that waits for one of its answers.
 var asking := false
 
@@ -40,6 +45,7 @@ func _ready() -> void:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 	LilloSafeArea.attach(margin)
+	_box = margin
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_END
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -97,8 +103,19 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 	var path := "res://assets/portraits/%s.png" % portrait
 	_portrait.texture = load(path) if portrait != "" and ResourceLoader.exists(path) else null
 	_portrait.visible = _portrait.texture != null
+	if not visible:
+		_rise()
 	visible = true
 	_show_line()
+
+
+## The box comes up from below and out of the clear, rather than appearing at once.
+func _rise() -> void:
+	_box.position.y = OPEN_FROM
+	_box.modulate.a = 0.0
+	var tween := _box.create_tween().set_parallel()
+	tween.tween_property(_box, "position:y", 0.0, OPEN_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_box, "modulate:a", 1.0, OPEN_SECONDS * 0.7)
 
 
 ## Shows `lines` as `say` does, and under the last one a button for each of `answers`: the one at

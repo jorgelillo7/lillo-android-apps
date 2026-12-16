@@ -66,6 +66,7 @@ of techniques still loads.
 - **WHEN** a family that does no damage, or a signature, is named at any rank **THEN** the name is the same
 - **WHEN** every name in a language is listed with the creatures' **THEN** none appears twice
 - **WHEN** any name is written at the fight button's size **THEN** it fits between the breath it costs and the mark at the other end, three buttons side by side
+- **WHEN** the screen is sideways but near square, a handheld's second screen 800 across **THEN** the buttons are written smaller and every name still fits
 - **WHEN** a creature reaches level 8 in a fight **THEN** a line names its hits at their new rank
 - *Verifies:* `test_a_technique_gains_a_rank_with_level`,
   `test_a_family_that_hits_has_a_name_for_each_rank_and_no_name_is_said_twice`,

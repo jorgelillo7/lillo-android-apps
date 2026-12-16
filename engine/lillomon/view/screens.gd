@@ -30,6 +30,14 @@ var _sheet: Control
 var _up := Callable()
 
 
+## True when a sheet is laid out sideways. A screen wider than tall but narrower than the fight's
+## WIDE_ROOM, a handheld's near-square one, takes the upright sheet at its full size: the sideways
+## one would be made smaller to fit, and hard to read.
+func _wide() -> bool:
+	var view := get_viewport().get_visible_rect().size
+	return view.x > view.y and view.x >= LillomonBattleView.WIDE_ROOM
+
+
 func _open(colour: Color) -> VBoxContainer:
 	for child in get_children():
 		child.queue_free()
@@ -52,9 +60,9 @@ func _open(colour: Color) -> VBoxContainer:
 	column.custom_minimum_size = Vector2(560, 0)
 	if sheet:
 		var page := PanelContainer.new()
-		page.add_theme_stylebox_override("panel", LillomonWidgets.page(12 if view.x > view.y else 20))
-		page.modulate.a = 0.0 if view.x > view.y else 1.0
-		if view.x > view.y:
+		page.add_theme_stylebox_override("panel", LillomonWidgets.page(12 if _wide() else 20))
+		page.modulate.a = 0.0 if _wide() else 1.0
+		if _wide():
 			column.add_theme_constant_override("separation", 8)
 		centre.add_child(page)
 		page.add_child(column)
@@ -320,16 +328,16 @@ func show_heroes() -> void:
 	row.add_theme_constant_override("separation", 24)
 	column.add_child(row)
 	var view := get_viewport().get_visible_rect().size
-	# 55 pixels a face: five or six of the screen's each.
 	var side := 275.0 if view.x > view.y else 330.0
 	for hero in ["chica", "chico"]:
 		var card := VBoxContainer.new()
 		var face := TextureRect.new()
-		face.texture = load("res://assets/portraits/%s.png" % hero)
+		# The portrait as drawn: this big, the dialogue box's 55-pixel face looks coarse.
+		face.texture = load("res://assets/portraits/fine/%s.png" % hero)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(side, side)
-		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		card.add_child(face)
 		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 36, 88))
 		row.add_child(card)
@@ -340,9 +348,13 @@ func show_difficulty() -> void:
 	var column := _open(LillomonPalette.PAPER)
 	_cover_behind()
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	column.custom_minimum_size.x = 1040.0 if wide else 620.0
-	var title := LillomonWidgets.text(texts.t("how_hard"), 54, LillomonPalette.ACCENT, true)
+	# A near-square screen is short for the upright sheet: both answers stay in sight.
+	var short := not wide and view.x > view.y
+	if short:
+		column.add_theme_constant_override("separation", 8)
+	var title := LillomonWidgets.text(texts.t("how_hard"), 44 if short else 54, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var row: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
@@ -355,8 +367,8 @@ func show_difficulty() -> void:
 		inside.add_theme_constant_override("separation", 8)
 		card.add_child(inside)
 		for line: String in texts.lines("about_" + difficulty):
-			inside.add_child(LillomonWidgets.text("· " + line, 26 if wide else 30, LillomonPalette.INK))
-		inside.add_child(LillomonWidgets.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 76))
+			inside.add_child(LillomonWidgets.text("· " + line, 26 if wide or short else 30, LillomonPalette.INK))
+		inside.add_child(LillomonWidgets.button(texts.t("play_" + difficulty), func() -> void: difficulty_chosen.emit(difficulty), 32, 64 if short else 76))
 		row.add_child(card)
 	var note := LillomonWidgets.text(texts.t("how_hard_note"), 26, LillomonPalette.MUTED)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -438,7 +450,7 @@ func show_team(save: LillomonSave) -> void:
 	column.add_child(aim)
 	var view := get_viewport().get_visible_rect().size
 	var grid := GridContainer.new()
-	grid.columns = 2 if view.x > view.y else 1
+	grid.columns = 2 if _wide() else 1
 	column.custom_minimum_size.x = 560.0 * grid.columns
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 8)
@@ -452,7 +464,7 @@ func show_team(save: LillomonSave) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	var buttons := GridContainer.new()
-	buttons.columns = 3 if view.x > view.y else 2
+	buttons.columns = 3 if _wide() else 2
 	buttons.add_theme_constant_override("h_separation", 10)
 	buttons.add_theme_constant_override("v_separation", 10)
 	column.add_child(buttons)
@@ -569,7 +581,7 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	column.custom_minimum_size.x = 1120.0 if wide else 560.0
 	var m: LillomonMonster = save.party[index]
 	var page: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
@@ -664,7 +676,7 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	var m: LillomonMonster = save.party[index]
 	var now: Array = picked if not picked.is_empty() else m.techniques()
 	var title := LillomonWidgets.text(texts.t("pick_title") % [m.name(), now.size(), LillomonTechniques.KNOWN], 30, LillomonPalette.ACCENT, true)
@@ -761,7 +773,7 @@ func show_demo_end(save: LillomonSave, version: String) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 12)
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	column.custom_minimum_size.x = 900.0 if wide else 560.0
 	var title := LillomonWidgets.text(texts.t("demo_title"), 44, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -851,7 +863,7 @@ func show_shop(save: LillomonSave, stock: Array, note := "") -> void:
 	column.add_child(said)
 	var view := get_viewport_rect().size
 	var shelf := GridContainer.new()
-	shelf.columns = 2 if view.x > view.y else 1
+	shelf.columns = 2 if _wide() else 1
 	shelf.add_theme_constant_override("h_separation", 10)
 	shelf.add_theme_constant_override("v_separation", 10)
 	column.add_child(shelf)
@@ -900,8 +912,11 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> 
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
+	# Box and team side by side fit a near-square screen too, in smaller slots.
 	var wide := view.x > view.y
-	var slot := 84.0 if wide else 100.0
+	var slot := 100.0
+	if wide:
+		slot = 84.0 if _wide() else 66.0
 	column.custom_minimum_size.x = 0.0
 	page = clampi(page, 0, save.box_pages() - 1)
 	var again := func(to_page: int, to_picked: Array, to_note: String) -> void: show_box(save, to_page, to_picked, to_note)
@@ -1021,7 +1036,7 @@ func show_bestiary(save: LillomonSave) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	column.custom_minimum_size.x = 1120.0 if wide else 560.0
 	var title := LillomonWidgets.text(texts.t("bestiary"), 40, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1087,7 +1102,7 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var view := get_viewport().get_visible_rect().size
-	var wide := view.x > view.y
+	var wide := _wide()
 	column.custom_minimum_size.x = 900.0 if wide else 560.0
 	var d: Dictionary = LillomonBestiary.SPECIES[id]
 	var owned: bool = save.caught.has(id)

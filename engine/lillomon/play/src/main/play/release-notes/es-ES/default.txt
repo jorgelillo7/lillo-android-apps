@@ -1,7 +1,5 @@
-Beta 0.15
-- Cada técnica tiene tres nombres según su fuerza, y cada forma final su técnica propia
-- Cuatro estados nuevos y técnicas de apoyo para montar tu estrategia
-- Usa técnicas en el mapa: una zarza en La Cañada esconde algo
-- Parlotín pega el estirón a Parlanchón, y luego a Pregonal, Siestal o Chulapal
-- La comida cura hasta un tope: la mochila ayuda pero no decide
-- Botones más grandes, sonido sí/no y muchos retoques
+Beta 0.15.1
+- Andar más fluido: sin parones entre casilla y casilla
+- El combate cabe entero y los menús se leen grandes en pantallas casi cuadradas, como la segunda pantalla de una consola Android
+- Entrada al combate más vistosa y el cuadro de diálogo aparece con animación
+- Retratos más finos al elegir personaje
