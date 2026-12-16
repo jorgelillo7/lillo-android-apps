@@ -1,5 +1,5 @@
-Beta 0.15.1
-- Andar más fluido: sin parones entre casilla y casilla
-- El combate cabe entero y los menús se leen grandes en pantallas casi cuadradas, como la segunda pantalla de una consola Android
-- Entrada al combate más vistosa y el cuadro de diálogo aparece con animación
-- Retratos más finos al elegir personaje
+Beta 0.16.0
+- Nuevo comienzo: empiezas en casa, en Coslada, y tu madre te da la carta
+- Tía Tere te presenta el mundo de los lillomon antes de elegir el primero
+- Al cerrar una conversación con el dedo, ya no vuelve a empezar sola
+- Tus partidas guardadas siguen donde estaban

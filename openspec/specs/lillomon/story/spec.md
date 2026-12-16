@@ -1,6 +1,6 @@
 # Capability: story
 
-The demo's route from the farm to the first stamp, the people on it, money, and the saved game.
+The demo's route from home to the first stamp, the people on it, money, and the saved game.
 
 - **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
   `engine/lillomon/game/feedback.gd`, `engine/lillomon/view/screens.gd`
@@ -8,9 +8,34 @@ The demo's route from the farm to the first stamp, the people on it, money, and 
 
 ---
 
+### Requirement: The opening at home
+
+A new game SHALL start in the player's room in Coslada: their mother is there and gives them the
+letter, and the goal is the farm. Leaving home before the first lillomon SHALL go straight to the
+farm, since the streets between are no place without one. There Aunt Tere SHALL introduce the
+lillomon in a full-screen scene before she shows her three. A game already saved with a lillomon
+SHALL continue where it was, without the opening.
+
+#### Scenario: at home
+- **WHEN** a new game begins **THEN** the player stands in their room with their mother, who gives the letter, and the goal names the farm
+- *Verifies:* `test_a_new_game_starts_at_home_with_the_letter`
+
+#### Scenario: out to the farm
+- **WHEN** the player leaves home with no lillomon **THEN** they arrive at the farm, not in Valleaguado
+- **WHEN** the player leaves home with one **THEN** they are on their doorstep
+- *Verifies:* `test_leaving_home_the_first_time_goes_to_the_farm`
+
+#### Scenario: the introduction
+- **WHEN** the player first arrives at the farm **THEN** Aunt Tere introduces the lillomon once, in the words for a girl or a boy
+- *Verifies:* `test_aunt_tere_introduces_the_lillomon_once`
+
+#### Scenario: a game from before
+- **WHEN** a saved game with a lillomon is continued **THEN** it goes on from its place, with no opening
+- *Verifies:* `test_a_saved_game_skips_the_opening`
+
 ### Requirement: The route to the stamp
 
-A new game SHALL start at the farm, which cannot be left without a lillomon. Choosing one brings
+The farm cannot be left without a lillomon. Choosing one brings
 the rival and a fight, then Coslada opens. After three captures the rival waits at the station;
 beating him opens the road to San Fernando. The leader wants her two apprentices beaten first and
 then gives the stamp. Losing a fight wakes the player, healed, where the team last rested. The
@@ -74,6 +99,15 @@ gives way to the trainer's, or to none, without an error.
   `test_every_trainer_has_a_first_name_a_figure_and_a_portrait`,
   `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
   `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
+
+### Requirement: One tap, one step of a talk
+
+A tap on the dialogue SHALL count once: it completes the line being written or goes to the next,
+and the one that closes the box SHALL NOT press what the box was covering.
+
+#### Scenario: the last line
+- **WHEN** the last line is closed with a tap where the A button is **THEN** the talk ends and does not start again
+- *Verifies:* `test_a_tap_that_closes_the_talk_does_not_start_it_again`
 
 ### Requirement: People to talk to
 
@@ -259,7 +293,7 @@ The goal line and a place's name SHALL stand on a dark backing of their own.
 - *Verifies:* `test_a_panel_too_tall_for_the_screen_scrolls_at_its_own_size`
 
 #### Scenario: a near-square screen
-- **WHEN** the hero, difficulty, team or box screen opens on a handheld's near-square screen, 827 by 720 **THEN** it is whole, at its own size, with nothing to scroll
+- **WHEN** the hero, difficulty, first lillomon, team or box screen opens on a handheld's near-square screen, 827 by 720 **THEN** it is whole, at its own size, with nothing to scroll
 - *Verifies:* `test_a_sheet_keeps_its_full_size_on_a_near_square_screen`
 
 #### Scenario: what a new player looks for

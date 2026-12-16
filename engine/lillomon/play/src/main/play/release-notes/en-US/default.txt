@@ -1,5 +1,5 @@
-Beta 0.15.1
-- Smoother walking: no stop between one tile and the next
-- The fight fits whole and the menus read large on near-square screens, such as an Android handheld's second screen
-- A livelier way into a fight, and the dialogue box rises into place
-- Finer portraits when you pick your hero
+Beta 0.16.0
+- A new beginning: you start at home in Coslada, and your mum gives you the letter
+- Aunt Tere introduces the world of lillomon before you choose your first
+- Closing a conversation with a tap no longer starts it again
+- Your saved games go on where they were

@@ -278,7 +278,7 @@ func test_a_sheet_keeps_its_full_size_on_a_near_square_screen() -> void:
 	screens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var save := LillomonSave.new()
 	save.party = [LillomonMonster.new("cangrillo", 5)]
-	var sheets := {"heroes": screens.show_heroes, "difficulty": screens.show_difficulty, "team": screens.show_team.bind(save),
+	var sheets := {"heroes": screens.show_heroes, "difficulty": screens.show_difficulty, "starters": screens.show_starters, "team": screens.show_team.bind(save),
 		"box": screens.show_box.bind(save)}
 	for sheet: String in sheets:
 		sheets[sheet].call()
