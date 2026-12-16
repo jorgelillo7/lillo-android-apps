@@ -980,12 +980,14 @@ func test_a_family_that_hits_has_a_name_for_each_rank_and_no_name_is_said_twice(
 
 
 func test_every_technique_name_fits_its_fight_button() -> void:
-	var size := roundi(LillomonBattleView.TECHNIQUE_FONT * LillomonFonts.BUTTON_SCALE)
-	for language in ["es", "en"]:
-		for id: String in LillomonTechniques.FAMILIES:
-			for r in LillomonTechniques.RANK_LEVELS.size():
-				var called := LillomonTechniques.label(id, r, language)
-				assert_lte(LillomonFonts.body().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, LillomonBattleView.TECHNIQUE_ROOM, called)
+	for fit in [[LillomonBattleView.TECHNIQUE_FONT, LillomonBattleView.TECHNIQUE_ROOM],
+			[LillomonBattleView.TECHNIQUE_FONT_CRAMPED, LillomonBattleView.TECHNIQUE_ROOM_CRAMPED]]:
+		var size := roundi(fit[0] * LillomonFonts.BUTTON_SCALE)
+		for language in ["es", "en"]:
+			for id: String in LillomonTechniques.FAMILIES:
+				for r in LillomonTechniques.RANK_LEVELS.size():
+					var called := LillomonTechniques.label(id, r, language)
+					assert_lte(LillomonFonts.body().get_string_size(called, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, fit[1], "%s at %d" % [called, fit[0]])
 
 
 ## Every species something grows into and that grows into nothing.

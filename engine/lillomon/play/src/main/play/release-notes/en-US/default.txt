@@ -1,7 +1,5 @@
-Beta 0.15
-- Every technique has three names by strength, and every last form its own technique
-- Four new states and support techniques to build your strategy
-- Use techniques on the map: a bramble in La Cañada hides something
-- Parlotín grows into Parlanchón, then into Pregonal, Siestal or Chulapal
-- Food heals up to a cap: the bag helps but never decides
-- Bigger buttons, a sound switch and plenty of polish
+Beta 0.15.1
+- Smoother walking: no stop between one tile and the next
+- The fight fits whole on near-square screens, such as an Android handheld's second screen
+- A livelier way into a fight, and the dialogue box rises into place
+- Finer portraits when you pick your hero

@@ -238,3 +238,31 @@ func test_past_the_edge_of_a_room_there_is_only_its_wall() -> void:
 			assert_eq(LillomonTiles.ground(map, Vector2i(x, -1)), wall, "%s: no floor runs on above column %d" % [map, x])
 	assert_eq(LillomonTiles.ground("vega", Vector2i(-1, 0)), LillomonTiles.ground("vega", Vector2i.ZERO), "outdoors the edge tile carries on")
 
+
+
+func test_a_held_direction_walks_on_at_one_pace_with_no_stop_between_tiles() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	var start := Vector2i(-1, -1)
+	for y in LillomonMaps.size("granja").y:
+		for x in LillomonMaps.size("granja").x - 3:
+			var at := Vector2i(x, y)
+			if start.x < 0 and LillomonMaps.walkable("granja", at) and LillomonMaps.can_step("granja", at, at + Vector2i.RIGHT) \
+					and LillomonMaps.can_step("granja", at + Vector2i.RIGHT, at + Vector2i(2, 0)) \
+					and LillomonMaps.can_step("granja", at + Vector2i(2, 0), at + Vector2i(3, 0)):
+				start = at
+	assert_true(start.x >= 0, "the farm has three open tiles in a row")
+	world.show_map("granja", start)
+	for id: String in world.people.keys():
+		world.people[id].sprite.queue_free()
+	world.people.clear()
+	world.set_process(false)
+	world.held = Vector2i.RIGHT
+	var frame := world.step_seconds() / 5.0
+	var xs: Array[float] = []
+	for i in 14:
+		world._process(frame)
+		xs.append(world.player.position.x)
+	assert_eq(world.player_at, start + Vector2i(2, 0), "two whole steps and a little more")
+	for i in range(1, xs.size()):
+		assert_almost_eq(xs[i] - xs[i - 1], float(LillomonWorld.TILE) / 5.0, 0.01, "frame %d moves as far as the others" % i)

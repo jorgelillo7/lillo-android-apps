@@ -118,7 +118,7 @@ Publisher and tags the commit `<app>/v<versionCode>`.
 | `promote` + `production` | moves that same bundle on (no new build) |
 | `upload` + `production` | straight to production, when no testing round is needed |
 | `listing` | also publishes the store texts and graphics, with the release that needs them. The workflow publishes the texts first and then everything: Google rejects a language's graphics until its listing exists (a new app's second language). From the terminal, do the same by hand: `publishListing` with the `graphics/` folders set aside, then again with them |
-| `draft` | the release is created as a draft: needed for an app's **first** release on a public track, open testing or production (Google answers "Only releases with status draft may be created on draft app" until the app has been published once; internal testing doesn't count). Then Play Console → *Publishing overview* → *Send changes for review* |
+| `draft` | the release is created as a draft: needed for an app's **first** release on a public track, open testing or production (Google answers "Only releases with status draft may be created on draft app" until the app has been published once; internal testing doesn't count). Then Play Console → *Publishing overview* → *Send changes for review*. Once approved, check the track's device segment: on the first open test it showed paused, and the testing link answered "App not available" until *Resume segment* was sent for review too |
 | `dry_run` | builds and checks everything, publishes nothing |
 
 Production waits for your approval in GitHub (*Review deployments* on the run).

@@ -320,16 +320,16 @@ func show_heroes() -> void:
 	row.add_theme_constant_override("separation", 24)
 	column.add_child(row)
 	var view := get_viewport().get_visible_rect().size
-	# 55 pixels a face: five or six of the screen's each.
 	var side := 275.0 if view.x > view.y else 330.0
 	for hero in ["chica", "chico"]:
 		var card := VBoxContainer.new()
 		var face := TextureRect.new()
-		face.texture = load("res://assets/portraits/%s.png" % hero)
+		# The portrait as drawn: this big, the dialogue box's 55-pixel face looks coarse.
+		face.texture = load("res://assets/portraits/fine/%s.png" % hero)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(side, side)
-		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		card.add_child(face)
 		card.add_child(LillomonWidgets.button(texts.t(hero), func() -> void: hero_chosen.emit(hero), 36, 88))
 		row.add_child(card)

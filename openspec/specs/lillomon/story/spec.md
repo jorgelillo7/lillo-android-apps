@@ -242,6 +242,10 @@ each way faced, so people of any height stand by their drawn feet and a mark res
 - *Verifies:* `test_a_walking_sheet_gives_its_own_frame_size`,
   `test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame`
 
+#### Scenario: walking on
+- **WHEN** a direction is held across several tiles **THEN** the player moves the same distance every frame, with no stop on the tiles between
+- *Verifies:* `test_a_held_direction_walks_on_at_one_pace_with_no_stop_between_tiles`
+
 ### Requirement: Panels that read at their own size
 
 A panel whose contents are taller than the screen SHALL scroll, with its last row kept under the

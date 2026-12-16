@@ -54,8 +54,11 @@ internal and stay when a name changes, so saved games keep working.
 
 ## Play listing
 
-Not on Play yet; the listing is ready in `play/src/main/play/`: texts, icon, feature graphic, 6
-phone and 6 tablet screenshots in Spanish and English, and the release notes. To redraw the graphics:
+In open testing on Google Play (anyone with the link:
+`https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
+with `scripts/engine-release.sh engine/lillomon --track beta --listing`. The listing is in
+`play/src/main/play/`: texts, icon, feature graphic, 6 phone and 6 tablet screenshots in Spanish and
+English, and the release notes. To redraw the graphics:
 
 ```bash
 .venv/bin/python engine/lillomon/tools/art/icon.py --cut           # the mascot's close-up, cut again from tools/art/source/icon/ (without --cut: a new billed drawing)
@@ -80,6 +83,13 @@ What Play Console asks for the first time, all by hand (the API cannot create an
 | Government, financial, health, news | No / no financial features / no health features / not a news app |
 | Store listing | `play/src/main/play/listings/<locale>/` |
 | Release notes | `play/src/main/play/release-notes/<locale>/default.txt` |
+| Category and tags | Role Playing; tags Adventure, Casual, Turn-based role-playing |
+
+The first open test needed three things by hand after the upload: the API only creates a draft on an
+app never published ("Only releases with status draft may be created on draft app"), so the draft was
+sent for review from Publishing overview; once approved, the track's device segment showed paused
+("Este segmento está en pausa"), and resuming it is a change of its own that goes for review too.
+Until it is resumed and approved, the testing link answers "App not available".
 
 The saved games are in the device's backup (`user_data_backup/allow=true`), which the privacy page
 says; a change to that setting changes the page too.

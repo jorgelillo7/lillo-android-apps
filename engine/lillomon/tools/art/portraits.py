@@ -15,6 +15,10 @@ RAW = Path(tempfile.gettempdir()) / "lillomon-art"
 ## The portraits as drawn, kept out of the game, and the grid and colours they are cut to.
 SOURCE = Path(__file__).resolve().parent / "source" / "portraits"
 GRID = 55
+## The heroes' portraits as drawn, for the screen where the player picks one: big there, where a
+## 55-pixel face blown up looks coarse.
+FINE = OUT / "fine"
+HEROES = {"chica", "chico"}
 COLOURS = 32
 STYLE = ("Anime style character portrait for a dialogue box in a 2D role-playing game: head and shoulders bust, "
   "facing the viewer slightly turned, clean confident line art, cel shading with two tones, bright saturated "
@@ -85,6 +89,9 @@ def main(names):
             sq.resize((256, 256), Image.LANCZOS).save(source)
         OUT.mkdir(parents=True, exist_ok=True)
         pixels(Image.open(source).convert("RGBA")).save(OUT / f"{name}.png")
+        if name in HEROES:
+            FINE.mkdir(parents=True, exist_ok=True)
+            Image.open(source).convert("RGBA").save(FINE / f"{name}.png")
         print("made", name)
 
 if __name__ == "__main__":

@@ -18,6 +18,11 @@ const ROW_WIDE := 72
 const HOLD := 0.45
 const HELD := &"held"
 const PICKED := &"picked"
+## Below this width a sideways screen is cramped, such as a handheld's near-square second screen
+## (800 across): the boxes share it and a technique's name is written smaller, in less room.
+const WIDE_ROOM := 1000.0
+const TECHNIQUE_FONT_CRAMPED := 21
+const TECHNIQUE_ROOM_CRAMPED := 140.0
 const NORMAL_PAUSE := 1.1
 ## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
 ## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
@@ -31,6 +36,8 @@ const FOE_BACK := 96.0
 const WIDE_BOX := 470.0
 ## What half a sideways screen keeps free around a status box.
 const CARD_MARGIN := 60.0
+## What half a cramped sideways screen keeps free beside a status box.
+const CARD_GAP := 24.0
 ## How far under the status boxes the middle of a flying attack stays, sideways.
 const ARC_CLEAR := 70.0
 const FAST_PAUSE := 0.6
@@ -98,14 +105,15 @@ func _turned() -> void:
 		_open_team(true)
 
 
-## Starts `fight`; `opening` is said first. Await `finished`.
-func start(fight: LillomonBattle, opening: String) -> void:
+## Starts `fight`; `opening` is said first. The creatures come in after `entering` seconds, the
+## time a transition takes to uncover the screen. Await `finished`.
+func start(fight: LillomonBattle, opening: String, entering := 0.0) -> void:
 	battle = fight
 	_shown = {}
 	_busy = false
 	_stale = false
 	_build(opening)
-	_enter()
+	_enter(entering)
 	_tip_after(opening)
 
 
@@ -195,7 +203,7 @@ func _side(who: String) -> Control:
 	if _wide():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		box.z_index = 2
-		box.custom_minimum_size.x = WIDE_BOX
+		box.custom_minimum_size.x = minf(WIDE_BOX, get_viewport().get_visible_rect().size.x / 2.0 - CARD_GAP)
 		top.add_child(chips)
 		top.move_child(chips, 1)
 		top.add_theme_constant_override("separation", 8)
@@ -481,8 +489,20 @@ func _base() -> void:
 		_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
 
 
-func _enter() -> void:
+func _enter(after := 0.0) -> void:
+	var fight := battle
+	var sprites: Array[Control] = []
+	for who in _sides:
+		sprites.append(_sides[who].sprite)
+		if after > 0.0:
+			_sides[who].sprite.modulate.a = 0.0
 	await _ground()
+	if after > 0.0:
+		await get_tree().create_timer(after).timeout
+	for sprite in sprites:
+		if not is_instance_valid(sprite) or battle != fight:
+			return
+		sprite.modulate.a = 1.0
 	for who in _sides:
 		_slide_in(who)
 
@@ -524,6 +544,11 @@ func _hurried() -> bool:
 func _wide() -> bool:
 	var view := get_viewport().get_visible_rect().size
 	return view.x > view.y
+
+
+## True when the screen is sideways but narrower than WIDE_ROOM.
+func _cramped() -> bool:
+	return _wide() and get_viewport().get_visible_rect().size.x < WIDE_ROOM
 
 
 func _show_aliento() -> void:
@@ -577,7 +602,7 @@ func _fill_menu() -> void:
 			if _held:
 				_held = false
 				return
-			_choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT, ROW_WIDE if _wide() else ROW)
+			_choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT_CRAMPED if _cramped() else TECHNIQUE_FONT, ROW_WIDE if _wide() else ROW)
 		_opens_its_card_when_held(b, t)
 		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
 		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
@@ -614,7 +639,7 @@ func _fill_menu() -> void:
 		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
 	for a in actions:
 		if a[2]:
-			var b := LillomonWidgets.button(a[0], a[1], 24, ROW_WIDE if _wide() else ROW)
+			var b := LillomonWidgets.button(a[0], a[1], 20 if _cramped() else 24, ROW_WIDE if _wide() else ROW)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
 			row.add_child(b)

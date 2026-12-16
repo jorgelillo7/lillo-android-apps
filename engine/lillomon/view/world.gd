@@ -102,6 +102,10 @@ var people := {}
 var beats := {}
 var _walk := 0.0
 var _stepping_to := Vector2i.ZERO
+## The step under way: where it set out from, how long it takes and how long it has gone.
+var _step_from := Vector2.ZERO
+var _step_seconds := 0.0
+var _step_done := 0.0
 static var _figures := {}
 ## Screen pixels to one unit of the 720 base: the map is laid on whole screen pixels.
 var _stretch := 1.0
@@ -620,10 +624,7 @@ func _process(delta: float) -> void:
 	if map == "" or player == null:
 		return
 	if moving:
-		_walk += delta
-		var frame := int(_walk / (step_seconds() / 2.0)) % FRAMES
-		var size := frame_of(player.texture)
-		player.region_rect = Rect2(frame * size.x, ROWS[facing] * size.y, size.x, size.y)
+		_advance(delta)
 	elif not locked and held != Vector2i.ZERO:
 		_try_step(held)
 	if not locked and is_visible_in_tree():
@@ -636,12 +637,15 @@ func step_seconds() -> float:
 	return STEP_SECONDS * (RUN_PACE if running else 1.0)
 
 
-func _try_step(direction: Vector2i) -> void:
+## `going`: the step follows one just finished with the direction still held, so the walk goes on
+## in stride instead of standing still on the tile between them.
+func _try_step(direction: Vector2i, going := false) -> void:
 	for name in DIRECTIONS:
 		if DIRECTIONS[name] == direction:
 			facing = name
 	var target := player_at + direction
-	_place(player, player_at, facing, 0)
+	if not going:
+		_place(player, player_at, facing, 0)
 	var strides := 1.0
 	var blocked := not LillomonMaps.can_step(map, player_at, target) or person_at(target) != ""
 	if not blocked and LillomonMaps.landing(map, target) != target:
@@ -650,6 +654,8 @@ func _try_step(direction: Vector2i) -> void:
 		strides = 1.6
 		blocked = person_at(target) != ""
 	if blocked:
+		if going:
+			_place(player, player_at, facing, 0)
 		if _bumped != target:
 			_bumped = target
 			LillomonSound.play("bump")
@@ -659,14 +665,39 @@ func _try_step(direction: Vector2i) -> void:
 	moving = true
 	_stepping_to = target
 	_blades.visible = false
-	var tween := create_tween()
-	tween.tween_property(player, "position", _spot(target), step_seconds() * strides)
-	tween.finished.connect(func() -> void:
-		moving = false
-		player_at = target
+	_step_from = player.position
+	_step_seconds = step_seconds() * strides
+	_step_done = 0.0
+
+
+## Moves the step under way on by `delta` seconds. A step that ends mid-frame hands what is left of
+## the frame to the next one, so a held direction moves at one even pace across the tiles.
+func _advance(delta: float) -> void:
+	_walk += delta
+	var frame := int(_walk / (step_seconds() / 2.0)) % FRAMES
+	var size := frame_of(player.texture)
+	player.region_rect = Rect2(frame * size.x, ROWS[facing] * size.y, size.x, size.y)
+	_step_done += delta
+	if _step_done < _step_seconds:
+		player.position = _step_from.lerp(_spot(_stepping_to), _step_done / _step_seconds)
+		return
+	var left := _step_done - _step_seconds
+	var target := _stepping_to
+	var walker := player
+	moving = false
+	player_at = target
+	player.position = _spot(target)
+	_in_grass(true)
+	stepped.emit(player_at)
+	if moving or player != walker or player_at != target:
+		return
+	if not locked and held != Vector2i.ZERO:
+		_try_step(held, true)
+	if moving:
+		_step_done = minf(left, _step_seconds)
+		player.position = _step_from.lerp(_spot(_stepping_to), _step_done / _step_seconds)
+	else:
 		_place(player, player_at, facing, 0)
-		_in_grass(true)
-		stepped.emit(player_at))
 
 
 ## The player presses the action button: talks to whoever, or reads whatever, is in front.
