@@ -429,7 +429,7 @@ const WORDS := {
 		"tere_at_last": ["¡Por fin! Pensaba que te habías perdido por el Humedal."],
 		"tere_world": [
 			"¡Hola, cielo! %s al Corredor del Henares.",
-			"Soy Tere. Llevo toda la vida en esta granja, rodeada de bichos con mucho genio.",
+			"Ya sabes que llevo toda la vida en esta granja, rodeada de bichos con mucho genio.",
 			"Los llamamos lillomon. Viven en las riberas, en los tejados, en las canteras…",
 			"Unos se hacen amigos tuyos y se pelean con otros por ti. Nunca a lo bruto: gana el más listo.",
 			"En cada pueblo del Corredor hay quien los entrena. Y dan sellos a quien les gana.",
@@ -888,7 +888,7 @@ const WORDS := {
 		"tere_at_last": ["At last! I thought you had got lost in the Humedal."],
 		"tere_world": [
 			"Hello, love! %s to the Corredor del Henares.",
-			"I'm Tere. I've spent my whole life on this farm, surrounded by critters with a temper.",
+			"You know I've spent my whole life on this farm, surrounded by critters with a temper.",
 			"We call them lillomon. They live on the riverbanks, on the rooftops, in the quarries…",
 			"Some become your friends and take on others for you. Never by brute force: the cleverest wins.",
 			"Every town in the Corredor has somebody who trains them. Beat them and they give you a stamp.",

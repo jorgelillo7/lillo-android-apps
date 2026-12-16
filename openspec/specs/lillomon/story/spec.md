@@ -441,19 +441,21 @@ where the only game of an earlier beta is found. A game is erased from its own r
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
 earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
 the team, from the team to the world, from the world (saving) or a half-chosen new game to the
-title, and only from the title out of the game. A tune loops at its end.
+title, and only from the title out of the game. While the screen fades or somebody walks in, it waits. A tune loops at its end.
 
 #### Scenario: keeping a game
 - **WHEN** a save of the last beta is loaded **THEN** its party, stamps and coins are there and the difficulty is normal
 - **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** back is pressed while the screen fades into another place or scene **THEN** the game stays in the world and the scene goes on
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
 - *Verifies:* `test_the_save_keeps_the_party_the_box_and_the_bag`, `test_a_saved_game_of_the_last_beta_still_loads`,
   `test_a_game_saved_before_the_time_played_was_kept_loads_with_none_and_no_record`,
   `test_an_older_save_counts_its_captures_and_keeps_its_story`,
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
+  `test_back_waits_for_a_fade_to_end`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
 ### Requirement: Somebody to fight on the way

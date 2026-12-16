@@ -1330,9 +1330,11 @@ func _back(by := "system") -> void:
 	if dialog.asking:
 		dialog.refuse()
 	elif in_world and not dialog.visible and not battle_view.visible and not screens.visible:
+		# A fade or somebody walking in: the story would go on over the title.
+		if world.locked:
+			return
 		if save.started():
 			_keep()
-		world.locked = false
 		_show_title()
 	elif in_world and screens.visible and not dialog.visible and not battle_view.visible:
 		screens.back()

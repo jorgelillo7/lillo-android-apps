@@ -22,7 +22,7 @@ Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<ma
 `--starter=<species>`, `--level=<n>` and `--screen=<name>`. Screens: `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
-`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`.
+`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
 
 ## Before sending a build
 

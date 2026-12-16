@@ -1805,3 +1805,20 @@ func test_a_tap_that_closes_the_talk_does_not_start_it_again() -> void:
 		game.get_viewport().push_input(event, true)
 	await get_tree().process_frame
 	assert_false(game.dialog.visible, "the talk is over, and the A button under the finger was not pressed")
+
+
+func test_back_waits_for_a_fade_to_end() -> void:
+	game.battle_view.pause = 0.1
+	game.save.hero = "chica"
+	game._enter_world()
+	game.screens.close()
+	game.at_title = false
+	game._introduce()
+	assert_false(game.dialog.visible, "the screen is going dark")
+	game._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(game.at_title, "back does not leave in the middle of it")
+	for i in 600:
+		if game.dialog.visible:
+			break
+		await get_tree().process_frame
+	assert_true(game.dialog.visible, "and Aunt Tere goes on")
