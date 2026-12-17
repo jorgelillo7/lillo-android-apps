@@ -139,7 +139,7 @@ const MAPS := {
 			"TT...O...aaaaa.o.....oTT",
 			"TTTTTTTTTTTaaTTTTTTTTTTT",
 		],
-		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
+		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 6], "to": "casco", "land": [1, 6]}, {"at": [23, 7], "to": "casco", "land": [1, 7]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
 		"npcs": [
 			{"id": "vecina_puerto", "at": [9, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [4, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
@@ -178,7 +178,7 @@ const MAPS := {
 			"TffffffffffffffffffffffffT",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [5, 6]}],
+		"exits": [{"at": [0, 5], "to": "puerto", "land": [22, 5]}, {"at": [0, 6], "to": "puerto", "land": [22, 6]}, {"at": [0, 7], "to": "puerto", "land": [22, 7]}, {"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 5], "to": "valleaguado", "land": [1, 5]}, {"at": [25, 6], "to": "valleaguado", "land": [1, 6]}, {"at": [25, 7], "to": "valleaguado", "land": [1, 7]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [5, 6]}],
 		"npcs": [
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
@@ -214,7 +214,7 @@ const MAPS := {
 			"T.UU.oUU..UU..f..UU.oUU..UU....T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],
+		"exits": [{"at": [0, 5], "to": "casco", "land": [24, 5]}, {"at": [0, 6], "to": "casco", "land": [24, 6]}, {"at": [0, 7], "to": "casco", "land": [24, 7]}, {"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],
 		"npcs": [
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},

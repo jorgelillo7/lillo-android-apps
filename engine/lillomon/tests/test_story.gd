@@ -843,6 +843,77 @@ func test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_awa
 	assert_null(game.get_viewport().gui_get_focus_owner())
 
 
+func test_a_controller_s_a_talks_and_presses_and_its_b_goes_back() -> void:
+	for device in [0, 1, 3]:
+		for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+			var press := InputEventJoypadButton.new()
+			press.button_index = pair[1]
+			press.pressed = true
+			press.device = device
+			assert_true(press.is_action_pressed(pair[0]), "%s from controller %d" % [pair[0], device])
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game._open_team()
+	assert_true(game.screens.visible)
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_B
+	b.pressed = true
+	game._input(b)
+	await wait_process_frames(2)
+	assert_false(game.screens.visible, "B closes the team")
+	game.dialog.say("", "", ["…"])
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.pressed = true
+	game._unhandled_input(a)
+	game._unhandled_input(a)
+	assert_false(game.dialog.visible, "A finishes the line and closes it")
+
+
+func test_the_sound_switch_takes_no_press_meant_for_the_team_button() -> void:
+	game.save.party = _strong()
+	game.screens.close()
+	LillomonSound.switch(true)
+	game.screens.show_team(game.save)
+	var button := func() -> BaseButton:
+		for b: Node in game.screens.find_children("*", "BaseButton", true, false):
+			if not b.is_queued_for_deletion() and b is Button and (b as Button).text == game.texts.t("sound_on"):
+				return b
+		return null
+	button.call().pressed.emit()
+	assert_true(LillomonSound.on(), "the second tap on Team leaves the sound on")
+	await wait_seconds(0.5)
+	button.call().pressed.emit()
+	assert_false(LillomonSound.on(), "and a press of its own turns it off")
+	LillomonSound.switch(true)
+	game.screens.close()
+
+
+func test_waking_at_home_the_first_time_the_mother_tells_the_way_back() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	game.save.map = "humedal"
+	game.save.at = Vector2i(10, 3)
+	game._enter_world()
+	for time in 2:
+		for m in game.save.party:
+			m.hp = 0
+		var said := []
+		game._wake()
+		for i in 2000:
+			if game.dialog.visible and not said.has(game.dialog._text.text):
+				said.append(game.dialog._text.text)
+			game.dialog.advance()
+			await get_tree().process_frame
+			if game.world.map == "valleaguado" and _free.call() and not said.is_empty():
+				break
+		assert_eq(said.has(game.texts.lines("mum_way")[0]), time == 0, "told once")
+
+
 func test_the_road_toward_mejorada_opens_with_the_first_stamp() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true
@@ -1500,6 +1571,21 @@ func test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_
 	assert_eq(game._face({"id": "nobody_1", "name": "nobody", "actor": "no_figure"}), "", "no picture, no face")
 	game.dialog.say("X", "no_such_face", ["…"])
 	assert_false(game.dialog._portrait.visible)
+	game.dialog.advance()
+	game.dialog.advance()
+
+
+func test_every_face_in_a_talk_is_drawn_sharp() -> void:
+	var faces := Array(ResourceLoader.list_directory("res://assets/portraits")).filter(func(f: String) -> bool:
+		return f.ends_with(".png") and f != "lejanias.png")
+	assert_gt(faces.size(), 20)
+	for file: String in faces:
+		game.dialog.say("X", file.get_basename(), ["…"])
+		var face: TextureRect = game.dialog._portrait
+		assert_gte(face.texture.get_width(), int(face.custom_minimum_size.x * 2), "%s has two pixels a unit" % file)
+		assert_eq(face.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR, "%s is smooth" % file)
+	game.dialog.say("X", "lejanias", ["…"])
+	assert_eq(game.dialog._portrait.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "a mark in pixels keeps its edges")
 	game.dialog.advance()
 	game.dialog.advance()
 

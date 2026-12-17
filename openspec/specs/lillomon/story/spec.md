@@ -92,13 +92,17 @@ gives way to the trainer's, or to none, without an error.
 
 #### Scenario: who is speaking and who is fighting
 - **WHEN** a person with no picture speaks **THEN** the box shows their name and no face
+- **WHEN** a person with a picture speaks **THEN** their face is sharp: at least two pixels for each unit of the box, drawn smooth
 - **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
+- **WHEN** the screen is on its side, near-square ones included **THEN** the trainer is whole on it and no status box covers their face
 - **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
 - **WHEN** anybody who fights is met **THEN** they go by a first name and have a walking figure, a figure for the fight and a face
 - *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
   `test_every_trainer_has_a_first_name_a_figure_and_a_portrait`,
   `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
-  `test_a_trainer_stands_behind_their_creature_with_their_team_counted`
+  `test_every_face_in_a_talk_is_drawn_sharp`,
+  `test_a_trainer_stands_behind_their_creature_with_their_team_counted`,
+  `test_a_trainer_stands_in_sight_beside_the_status_boxes_on_every_sideways_screen`
 
 ### Requirement: One tap, one step of a talk
 
@@ -387,7 +391,9 @@ choice is kept for the next time the game is opened.
 
 #### Scenario: sound off
 - **WHEN** the sound button of the team screen is pressed **THEN** effects and music are off, the button says so and the setting is stored; pressed again, they are back
-- *Verifies:* `test_sound_is_switched_off_and_on_from_the_team_screen_and_kept`
+- **WHEN** the Team button is tapped twice **THEN** the second tap does not reach the sound switch that opens under it
+- *Verifies:* `test_sound_is_switched_off_and_on_from_the_team_screen_and_kept`,
+  `test_the_sound_switch_takes_no_press_meant_for_the_team_button`
 
 ### Requirement: The demo's end
 
@@ -422,7 +428,8 @@ less, and is where the player wakes after a lost fight.
 - **WHEN** a bocata is given to a creature with less than 60 health in all **THEN** it gets half its health back
 - *Verifies:* `test_a_shop_sells_at_its_price_and_refuses_without_enough_coins`,
   `test_a_shopkeeper_opens_the_counter_and_buying_is_saved`,
-  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`, `test_a_trainer_fights_once_and_gives_something`,
+  `test_the_vet_heals_at_once_and_is_where_the_player_wakes`,
+  `test_waking_at_home_the_first_time_the_mother_tells_the_way_back`, `test_a_trainer_fights_once_and_gives_something`,
   `test_after_three_captures_the_rival_waits_at_the_station_and_beating_him_opens_the_road`,
   `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
   `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
@@ -481,10 +488,12 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** a controller button is pressed on the title **THEN** a button of the title holds the focus
 - **WHEN** the player is on the map **THEN** no button holds the focus and Start opens the team
 - **WHEN** the screen is touched **THEN** the focus goes away
+- **WHEN** A is pressed on any controller **THEN** it talks, moves a line on or presses the button in focus, and B leaves an open screen
 - **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
 - **WHEN** a game is opened for the first time **THEN** the run switch is on
 - **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
+  `test_a_controller_s_a_talks_and_presses_and_its_b_goes_back`,
   `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`
 
 ### Requirement: The maps follow the town
@@ -496,6 +505,10 @@ with no way out there SHALL stop the player at the rim and say that it leaves th
 #### Scenario: from the wetland to the old town
 - **WHEN** the player leaves the Humedal for the town **THEN** the next map is Barrio del Puerto, and the old town comes after it
 - *Verifies:* `test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter`
+
+#### Scenario: a street that joins two maps
+- **WHEN** the player walks out by any lane or pavement of a street that has a way out **THEN** they reach the next map on the same line
+- *Verifies:* `test_a_street_with_a_way_out_lets_the_player_out_by_its_whole_width`
 
 #### Scenario: a street that leaves the demo
 - **WHEN** the player walks east along Valleaguado's road to the rim **THEN** they stop one tile short and are told why

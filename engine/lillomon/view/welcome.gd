@@ -32,7 +32,7 @@ func _ready() -> void:
 	add_child(_shadow)
 	_friend = LillomonWidgets.creature(MASCOT, 0.0)
 	add_child(_friend)
-	_tere.texture = load("res://assets/portraits/fine/tere.png")
+	_tere.texture = load("res://assets/portraits/tere.png")
 	_tere.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_tere.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_tere.mouse_filter = Control.MOUSE_FILTER_IGNORE

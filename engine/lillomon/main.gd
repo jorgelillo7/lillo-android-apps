@@ -20,6 +20,8 @@ const HOME := ["valleaguado", Vector2i(3, 5)]
 const RIVAL_WAITS_AT := Vector2i(13, 9)
 ## The road the rival will not let the player take before their second fight.
 const RIVAL_GUARDS := "canada"
+## The flag of a player whose mother has told them the way from home back to the farm.
+const WAY_TOLD := "way_told"
 ## The tunes of a fight, each list from the one wanted to the one that always exists.
 const LEADER_TUNES := ["lider", "rival"]
 const WIN_TUNES := ["victoria"]
@@ -102,6 +104,7 @@ func _ready() -> void:
 	if LilloArgs.has("--lang", args):
 		texts = LillomonTexts.for_language(LilloArgs.value("--lang", "es", args))
 	RenderingServer.set_default_clear_color(LillomonPalette.INK)
+	_controller_buttons()
 	add_child(LilloCapture.new())
 	rng.randomize()
 	var audio := LilloAudio.new(LilloAudio.load_effects(LillomonSound.EFFECTS))
@@ -272,7 +275,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			world.interact.call_deferred()
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
-			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()])
+			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
 			if LilloArgs.has("--known", args):
@@ -914,6 +917,10 @@ func _wake() -> void:
 	if at_home:
 		await _travel(HOME[0], HOME[1], "up")
 		await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "madre")
+		if not save.flags.get(WAY_TOLD, false):
+			save.flags[WAY_TOLD] = true
+			await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "mum_way")
+			_keep()
 	else:
 		await _travel(save.rest_map, save.rest_at, "up")
 		await _tell(texts.t("woke_at_vet"))
@@ -1253,6 +1260,16 @@ func _process(delta: float) -> void:
 		elif absf(v.y) > 0.4:
 			d = Vector2i.DOWN if v.y > 0 else Vector2i.UP
 		world.held = d
+
+
+## Puts a controller's A and B on "accept" and "cancel": the engine ties only keys to them.
+static func _controller_buttons() -> void:
+	for pair: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var press := InputEventJoypadButton.new()
+		press.button_index = pair[1]
+		press.device = -1
+		if not InputMap.action_has_event(pair[0], press):
+			InputMap.action_add_event(pair[0], press)
 
 
 ## A controller's or a keyboard's buttons: they wake the focus, B or Escape goes back, and Start, X

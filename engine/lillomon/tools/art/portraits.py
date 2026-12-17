@@ -1,10 +1,10 @@
-"""Dialogue portraits drawn by Gemini, into assets/portraits/<id>.png (GRID x GRID, transparent).
+"""Dialogue portraits drawn by Gemini, into assets/portraits/<id>.png (square, transparent).
 
   .venv/bin/python engine/lillomon/tools/art/portraits.py [id...]   (no ids: all; from the repo root)
-Billed per image; `--recut` cuts them again from tools/art/source/portraits/, with no new image:
-each is cut to a GRID pixel grid and COLOURS colours. The first portrait (chica) is the style
-reference of the others. Every
-character is invented: none is drawn from a real person or an existing character.
+Billed per image; `--recut` makes them again from tools/art/source/portraits/, with no new
+image: each is drawn smooth at SIDE pixels, or BIG_SIDE for those shown big. The first portrait
+(chica) is the style reference of the others. Every character is invented: none is drawn from a
+real person or an existing character.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -12,15 +12,14 @@ from PIL import Image, ImageChops, ImageFilter
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "portraits"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
-## The portraits as drawn, kept out of the game, and the grid and colours they are cut to.
+## The portraits as drawn, kept out of the game.
 SOURCE = Path(__file__).resolve().parent / "source" / "portraits"
-GRID = 55
+## The dialogue box shows a face 220 units wide: this is two pixels a unit, a 1440-pixel phone's.
+SIDE = 440
 ## The portraits shown big, as drawn: the heroes' where the player picks one, Aunt Tere's in her
-## introduction. A 55-pixel face blown up looks coarse there.
-FINE = OUT / "fine"
+## introduction.
 BIG = {"chica", "chico", "tere"}
-FINE_SIDE = 640
-COLOURS = 32
+BIG_SIDE = 640
 STYLE = ("Anime style character portrait for a dialogue box in a 2D role-playing game: head and shoulders bust, "
   "facing the viewer slightly turned, clean confident line art, cel shading with two tones, bright saturated "
   "colours, large expressive anime eyes, simple readable shapes. A single character, centred, nothing else in "
@@ -58,16 +57,7 @@ PEOPLE = {
 ## People in green or teal, whose picture a green screen would eat.
 MAGENTA = {"tere", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana"}
 
-def pixels(im):
-    """`im` cut to GRID pixels a side and COLOURS colours, with a hard edge: the creatures' grain."""
-    small = im.resize((GRID, GRID), Image.BOX)
-    alpha = small.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
-    flat = small.convert("RGB").quantize(COLOURS, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB")
-    flat.putalpha(alpha)
-    return flat
-
-
-def enlarged(im, side=FINE_SIDE, grain=4):
+def enlarged(im, side, grain=4):
     """`im` drawn at `side` pixels with its lines kept sharp: enlarged, sharpened hard, and held
     between the darkest and lightest colour around each pixel so no pale halo is left."""
     size = (im.width * grain, im.height * grain)
@@ -101,10 +91,7 @@ def main(names):
             SOURCE.mkdir(parents=True, exist_ok=True)
             sq.resize((256, 256), Image.LANCZOS).save(source)
         OUT.mkdir(parents=True, exist_ok=True)
-        pixels(Image.open(source).convert("RGBA")).save(OUT / f"{name}.png")
-        if name in BIG:
-            FINE.mkdir(parents=True, exist_ok=True)
-            enlarged(Image.open(source).convert("RGBA")).save(FINE / f"{name}.png")
+        enlarged(Image.open(source).convert("RGBA"), BIG_SIDE if name in BIG else SIDE).save(OUT / f"{name}.png", optimize=True)
         print("made", name)
 
 if __name__ == "__main__":

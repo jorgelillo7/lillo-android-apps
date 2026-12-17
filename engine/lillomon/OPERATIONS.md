@@ -168,8 +168,8 @@ Sun ability name, and names must also read clearly to any player.
   roads get lines and crossings by themselves; a country map ends in woods.
 - Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
   billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
-  the game); the portraits are cut from there to the game's pixel grain, and `portraits.py --recut`
-  cuts them again with no new image. `buildings.py` also draws the few standing things too rich
+  the game); the portraits are enlarged from there with their lines kept sharp, and `portraits.py --recut`
+  makes them again with no new image (a new one's `.import` takes `compress/mode=1` at 0.9). `buildings.py` also draws the few standing things too rich
   for code (the sculpture, the playground), into `assets/objects/`. `poses.py` draws each creature's
   fighting poses from its own picture, one sheet of four frames a creature, kept in
   `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
