@@ -41,10 +41,10 @@ button, its chip and a creature's chips all wear it.
   teenager and stooped. Each sheet is a stand and two steps for each way faced, with a soft
   shadow under the feet; the hero is the style reference of the rest. Who speaks often or fights
   has a portrait in the anime line of the heroes', and who fights a whole figure in pixels behind
-  their creature. A portrait is 55 pixels a side, shown at four or six of the screen's each: a box
-  that shows one is a multiple of 55 wide. The exception is a portrait shown big, the heroes' where
-  the player picks one and Aunt Tere's in her introduction: drawn smooth at 640 pixels
-  (`assets/portraits/fine/`, `BIG` in `tools/art/portraits.py`), since 55 look coarse there.
+  their creature. Portraits are drawn smooth, not in the world's grain: 440 pixels a side for the
+  dialogue box, 640 for those shown big (the heroes' where the player picks one, Aunt Tere's in her
+  introduction; `SIDE` and `BIG` in `tools/art/portraits.py`). They import as lossy WebP, to
+  keep the download small.
 - **Places under a roof**: a floor and a wall are two terrains; the wall is dark from above and
   shows a face eight pixels tall wherever the tile below it is not wall (`walled` in
   `tools/generate_tiles.py`), and the floor is shaded under it. The cathedral of scrap and a
@@ -69,7 +69,7 @@ Everything behind the fight's boxes is drawn in pixels four screen measures wide
 (420 x 560, cut by `tools/art/scenes.py`: two fifths of open ground, the scenery, two fifths of
 clouded sky, its white tinted toward the horizon so no blank band crosses an upright screen; a place
 under a roof has scenery to the top instead) at the same four with its ground brought under the creatures' feet, a trainer's
-figure (`tools/art/trainers.py`, 80 pixels tall), and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
+figure (`tools/art/trainers.py`, 160 pixels tall at half that grain, so a face reads), and attacks and bursts on a canvas of that grain (`LillomonEffects.canvas`). A
 new picture for a fight is made for this grain; nothing there is drawn at the screen's own
 resolution. Creatures breathe, wash white when hit and the foe stands a little further back. The
 message box and the buttons sit on a plain ink base (`LillomonBackdrop.base`), so the scene never

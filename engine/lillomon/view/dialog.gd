@@ -15,6 +15,8 @@ const ANSWERS_ROOM := 0.5
 ## The answers a sideways screen shows one under another before it pairs them.
 const SIDEWAYS_ROWS := 4
 const ANSWER_SPRITE := 60.0
+## A picture narrower than this is a drawing in pixels, kept hard-edged; a face is drawn smooth.
+const SMOOTH_FROM := 256
 
 var _lines: Array = []
 var _index := 0
@@ -105,6 +107,9 @@ func say(speaker: String, portrait: String, lines: Array) -> void:
 	var path := "res://assets/portraits/%s.png" % portrait
 	_portrait.texture = load(path) if portrait != "" and ResourceLoader.exists(path) else null
 	_portrait.visible = _portrait.texture != null
+	if _portrait.visible:
+		var smooth := _portrait.texture.get_width() >= SMOOTH_FROM
+		_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
 	if not visible:
 		_rise()
 	visible = true

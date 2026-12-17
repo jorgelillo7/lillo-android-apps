@@ -38,6 +38,7 @@ const WIDE_BOX := 470.0
 const CARD_MARGIN := 60.0
 ## What half a cramped sideways screen keeps free beside a status box.
 const CARD_GAP := 24.0
+const CARD_PAD := 8
 ## How far under the status boxes the middle of a flying attack stays, sideways.
 const ARC_CLEAR := 70.0
 const FAST_PAUSE := 0.6
@@ -51,8 +52,15 @@ var _backdrop: LillomonBackdrop
 var scene := "campo"
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
-## Pixels of the screen for each of the trainer's.
+## Pixels of the screen for each of the walking sheet's, when that stands in for the trainer's figure.
 const TRAINER_PIXEL := 6
+## How tall a trainer's figure stands.
+const TRAINER_TALL := 320.0
+## The width round the middle of a trainer, head and chest, that a status box never covers.
+const TRAINER_CLEAR := 150.0
+## The space between two things that must not touch, sideways.
+const APART := 8.0
+const ARENA_GAP := 16
 ## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
 var _sides := {}
 var _aliento: ProgressBar
@@ -75,6 +83,8 @@ var _more: Label
 var _foe_aliento: ProgressBar
 var _team_count: HBoxContainer
 var _built_wide := false
+## Where things go across a sideways screen (see wide_seats).
+var _seats := {}
 ## The phone was turned in the middle of a turn: lay out again when it ends.
 var _stale := false
 var known := {}
@@ -131,13 +141,15 @@ func _build(words: String) -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
 	LilloSafeArea.attach(margin)
+	_seats = wide_seats(get_viewport().get_visible_rect().size.x, margin.get_theme_constant("margin_left"),
+		margin.get_theme_constant("margin_right"), _trainer_size().x) if _wide() else {}
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6 if _wide() else 10)
 	margin.add_child(column)
 	var arena := HBoxContainer.new()
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	arena.alignment = BoxContainer.ALIGNMENT_CENTER
-	arena.add_theme_constant_override("separation", 16)
+	arena.add_theme_constant_override("separation", ARENA_GAP)
 	column.add_child(arena)
 	arena.add_child(_side("mine"))
 	arena.add_child(_side("foe"))
@@ -184,7 +196,7 @@ func _side(who: String) -> Control:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# A sideways screen is short: the creature's empty top rows may sit under its box.
 	side.add_theme_constant_override("separation", -20 if _wide() else 0)
-	var box := LillomonWidgets.panel(8 if _wide() else 12)
+	var box := LillomonWidgets.panel(CARD_PAD if _wide() else 12)
 	box.clip_contents = true
 	var inside := VBoxContainer.new()
 	box.add_child(inside)
@@ -203,7 +215,7 @@ func _side(who: String) -> Control:
 	if _wide():
 		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		box.z_index = 2
-		box.custom_minimum_size.x = minf(WIDE_BOX, get_viewport().get_visible_rect().size.x / 2.0 - CARD_GAP)
+		box.custom_minimum_size.x = _seats[who]
 		top.add_child(chips)
 		top.move_child(chips, 1)
 		top.add_theme_constant_override("separation", 8)
@@ -240,7 +252,16 @@ func _side(who: String) -> Control:
 		breath.add_child(_aliento_text)
 		_xp = LillomonWidgets.bar(LillomonPalette.XP, 6)
 		inside.add_child(_xp)
-	side.add_child(box)
+	if _wide() and who == "foe":
+		# A box further left than its half of the screen, to leave the trainer in sight.
+		var holder := MarginContainer.new()
+		holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_theme_constant_override("margin_left", -int(_seats.pull))
+		holder.add_child(box)
+		side.add_child(holder)
+	else:
+		side.add_child(box)
 	var gap := Control.new()
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(gap)
@@ -290,21 +311,55 @@ func _trainer_figure(tall: float) -> TextureRect:
 	var drawn := "res://assets/trainers/%s.png" % trainer
 	if ResourceLoader.exists(drawn):
 		figure.texture = load(drawn)
-		figure.size = figure.texture.get_size() * PIXEL
 	else:
 		var frame := AtlasTexture.new()
 		frame.atlas = load("res://assets/actors/%s.png" % trainer)
 		frame.region = Rect2(Vector2.ZERO, LillomonWorld.frame_of(frame.atlas))
 		figure.texture = frame
-		figure.size = frame.region.size * TRAINER_PIXEL / LillomonTiles.GRAIN
+	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	figure.size = _trainer_size()
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
-	# Sideways the foe's box is close above: the trainer stands clear of it, to its right.
-	# Centred on one spot, so a wide figure's head is as clear of the box as a narrow one's and it stays on the screen.
-	var left := tall + (60.0 if _wide() else -26.0) - figure.size.x / 2.0
+	# Centred on one spot, so a wide figure's head is as clear of the creature as a narrow one's.
+	var left: float = (_seats.trainer if _wide() else tall - 26.0) - figure.size.x / 2.0
 	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
+
+
+## The size the trainer's figure is drawn at, nothing for a wild fight.
+func _trainer_size() -> Vector2:
+	if trainer == "":
+		return Vector2.ZERO
+	var drawn := "res://assets/trainers/%s.png" % trainer
+	if ResourceLoader.exists(drawn):
+		var art: Vector2 = load(drawn).get_size()
+		return art * TRAINER_TALL / art.y
+	return Vector2(LillomonWorld.frame_of(load("res://assets/actors/%s.png" % trainer))) * TRAINER_PIXEL / LillomonTiles.GRAIN
+
+
+## Where things go across a screen `wide` on its side, with `left` and `right` kept clear at its
+## ends: the width of each status box ("mine", "foe"), how far left of its half the foe's starts
+## ("pull") and the middle of a trainer `figure` wide, from the left of their creature ("trainer").
+## The trainer stands whole on the screen, and the foe's box ends before their head and chest.
+static func wide_seats(wide: float, left: float, right: float, figure: float) -> Dictionary:
+	var half := wide / 2.0 - CARD_GAP
+	var seats := {"mine": minf(WIDE_BOX, half), "foe": minf(WIDE_BOX, half), "pull": 0.0, "trainer": 0.0, "mine_most": wide / 2.0 - CARD_MARGIN, "foe_most": wide / 2.0 - CARD_MARGIN}
+	if figure == 0.0:
+		return seats
+	var side := (wide - left - right - ARENA_GAP) / 2.0
+	var foe_side := left + side + ARENA_GAP
+	var creature := foe_side + (side - SPRITE * PIXEL) / 2.0
+	var middle := minf(creature + SPRITE * PIXEL + 60.0, wide - APART - figure / 2.0)
+	seats.trainer = middle - creature
+	var end := middle - minf(figure, TRAINER_CLEAR) / 2.0 - APART
+	# Both boxes share what is left of the trainer; the player's has more to tell.
+	seats.foe = minf(WIDE_BOX, (end - left - APART) * 0.46)
+	seats.pull = foe_side - (end - seats.foe)
+	seats.mine_most = end - seats.foe - APART - left
+	seats.mine = minf(seats.mine, seats.mine_most)
+	seats.foe_most = seats.foe
+	return seats
 
 
 ## One square for each of the trainer's creatures, dark while it stands.
@@ -396,7 +451,7 @@ func _place_chips(who: String) -> void:
 	if chips.get_parent() != null:
 		chips.get_parent().remove_child(chips)
 	var others := top.get_combined_minimum_size().x + 8.0
-	if others + across <= size.x / 2.0 - CARD_MARGIN:
+	if others + across + 2.0 * CARD_PAD <= _seats[who + "_most"]:
 		chips.custom_minimum_size.x = across
 		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(chips)

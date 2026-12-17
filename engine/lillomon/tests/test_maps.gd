@@ -458,6 +458,18 @@ func test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter
 		assert_true(LillomonMaps.walkable(e.to, Vector2i(e.land[0], e.land[1])), "%s lands on ground" % e.to)
 
 
+func test_a_street_with_a_way_out_lets_the_player_out_by_its_whole_width() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for e: Dictionary in LillomonMaps.MAPS[map].exits:
+			var at := Vector2i(e.at[0], e.at[1])
+			var size := LillomonMaps.size(map)
+			if at.x != 0 and at.x != size.x - 1 and at.y != 0 and at.y != size.y - 1:
+				continue
+			var along := Vector2i.DOWN if at.x == 0 or at.x == size.x - 1 else Vector2i.RIGHT
+			for beside in [at + along, at - along]:
+				assert_false(LillomonMaps.closed_way(map, beside), "%s %s is shut beside a way out" % [map, beside])
+
+
 func test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map() -> void:
 	for map: String in LillomonMaps.MAPS:
 		var size := LillomonMaps.size(map)

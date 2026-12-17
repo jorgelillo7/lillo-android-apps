@@ -1,5 +1,5 @@
-Beta 0.16.0
-- A new beginning: you start at home in Coslada, and your mum gives you the letter
-- Aunt Tere introduces the world of lillomon before you choose your first
-- Closing a conversation with a tap no longer starts it again
-- Your saved games go on where they were
+Beta 0.16.1
+- Controller: A now talks and chooses, and B goes back in the menus
+- The road between the Puerto, the Casco and Valleaguado can be walked too
+- If you lose and wake up at home, Mum tells you the way back to the farm
+- Sharp faces in conversations and more detailed trainers, no longer hidden by the health box

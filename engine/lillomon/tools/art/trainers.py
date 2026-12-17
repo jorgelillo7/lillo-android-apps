@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "trainers"
 SOURCE = Path(__file__).resolve().parent / "source" / "trainers"
 FACES = Path(__file__).resolve().parent / "source" / "portraits"
-TALL = 80
-COLOURS = 28
+TALL = 160
+COLOURS = 48
 STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
   "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
   "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "

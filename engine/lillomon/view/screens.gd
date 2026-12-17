@@ -332,8 +332,7 @@ func show_heroes() -> void:
 	for hero in ["chica", "chico"]:
 		var card := VBoxContainer.new()
 		var face := TextureRect.new()
-		# The portrait as drawn: this big, the dialogue box's 55-pixel face looks coarse.
-		face.texture = load("res://assets/portraits/fine/%s.png" % hero)
+		face.texture = load("res://assets/portraits/%s.png" % hero)
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(side, side)
@@ -436,9 +435,17 @@ func show_starters() -> void:
 	column.add_child(pick)
 
 
+## Milliseconds the team screen is open before its sound switch takes a press: the map's Team button
+## lies over it sideways, and its second tap would silence the game.
+const TAP_AFTER := 400
+var _opened_at := 0
+
+
 ## The party, to choose who goes first, and what is in the bag.
 func show_team(save: LillomonSave) -> void:
 	_up = Callable()
+	if not visible:
+		_opened_at = Time.get_ticks_msec()
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 10)
 	var title := LillomonWidgets.text(texts.t("team"), 46, LillomonPalette.ACCENT, true)
@@ -477,6 +484,8 @@ func show_team(save: LillomonSave) -> void:
 				speed_changed.emit()
 				show_team(save), 26, 68),
 			LillomonWidgets.button(texts.t("sound_on" if LillomonSound.on() else "sound_off"), func() -> void:
+				if Time.get_ticks_msec() - _opened_at < TAP_AFTER:
+					return
 				LillomonSound.switch(not LillomonSound.on())
 				show_team(save), 26, 68)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

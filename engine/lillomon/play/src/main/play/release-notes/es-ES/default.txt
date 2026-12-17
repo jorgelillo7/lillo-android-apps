@@ -1,5 +1,5 @@
-Beta 0.16.0
-- Nuevo comienzo: empiezas en casa, en Coslada, y tu madre te da la carta
-- Tía Tere te presenta el mundo de los lillomon antes de elegir el primero
-- Al cerrar una conversación con el dedo, ya no vuelve a empezar sola
-- Tus partidas guardadas siguen donde estaban
+Beta 0.16.1
+- Mando: A ya habla y elige, y B vuelve atrás en los menús
+- Se pasa también por la carretera entre el Puerto, el Casco y Valleaguado
+- Si pierdes y despiertas en casa, mamá te dice cómo volver a la granja
+- Caras nítidas en las conversaciones y entrenadores más detallados, sin que los tape la caja de vida
