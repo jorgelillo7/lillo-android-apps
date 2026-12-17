@@ -1,7 +1,7 @@
 # Lillomon (prototype)
 
-A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`
-(on the `docs/lillomon-plan-route` branch until its PR is merged). Scope: the demo closes at the
+A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
+Scope: the demo closes at the
 first stamp; the first full release is three stamps and 50 to 60 creatures, finished well, before
 anything larger. The demo: choose a hero, pick one of three lillomon at Aunt Tere's
 farm, fight the rival, catch three wild ones in Coslada, win the rematch at the station, cross to
