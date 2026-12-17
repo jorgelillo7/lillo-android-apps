@@ -1,0 +1,272 @@
+"""Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, into assets/creatures/.
+
+  .venv/bin/python engine/lillomon/tools/art/creatures.py [name...]   (no names: all; from the repo root)
+Billed per image. The mascot (REFERENCE) is the style reference of the others.
+"""
+import subprocess, sys, tempfile
+from pathlib import Path
+from PIL import Image
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "creatures"
+RAW = Path(tempfile.gettempdir()) / "lillomon-art"
+STYLE = ("Pixel art sprite of an original creature for a 16-bit handheld monster-collecting RPG, battle front "
+  "view, three-quarter pose facing left-front, whole body in frame and centred with empty margin around it. "
+  "Chunky readable silhouette, large head, big expressive eyes with one white highlight, dark one-pixel outline "
+  "in a deep navy (not black), flat colours with two shading steps, light from the upper left, a limited "
+  "palette of about 12 colours, crisp square pixels on a 64 by 64 grid, no anti-aliasing, no gradients, no "
+  "text, no ground shadow, no background scenery, a single creature. An original design: it must not resemble "
+  "any character from an existing game, film or series. ")
+CUTE = ("A simplified cartoon mascot creature, not a realistic animal: a few big simple rounded shapes, head and "
+  "body soft and round, short stubby limbs, large glossy eyes set wide apart, no drawn fur or feather detail, "
+  "smooth flat areas of colour. Friendly and charming with a hint of mischief, a toy you would want to hold. ")
+BABY = "First stage: tiny, round and clumsy. "
+MIDDLE = "Middle stage of the same family: bigger and cockier than a baby, still a rounded simple cartoon. "
+FINAL = "Final stage of the same family: big and impressive, broad and strong, still a simplified rounded cartoon with a friendly face. "
+LOW = "Unlike the round creatures, this family is long and low to the ground and walks on four legs: it never stands upright. "
+GROWN = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
+  "no drawn feather detail. A grown-up, not a baby: its head is clearly smaller than its body, about a third of its "
+  "height, its eyes are smaller than a baby's and half lidded under a straight confident brow, it has real wings "
+  "with long finger feathers, a broad chest and strong legs. It has attitude: cool, self-assured and a little "
+  "cocky, the one the small creatures look up to, never angry, never scary. ")
+KIN = ("The grown form of the reference parakeet, clearly the same family: bright leaf-green body, a pale grey face "
+  "mask and pale grey belly, a bright saturated orange beak and orange feet, never brown, and a tail ending in a "
+  "leaf. It has outgrown the reference's round baby shape: do not copy its proportions, its big head or its pose. ")
+TEEN = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
+  "no drawn feather detail. A teenager, halfway between a round baby and a grown-up: taller than it is wide, a head "
+  "about two fifths of its height, round eyes a little smaller than a baby's with a raised brow, a body that has "
+  "stretched and slimmed, legs a little too long for it. Cheeky and sure of itself, still friendly. ")
+## Drawn with GROWN in place of CUTE.
+COOL = {"pregonal", "siestal", "verbenal"}
+## The mascot's line past the mascot: each has its style paragraph and is cut in the mascot's colours.
+LINE = {"parlanchon": TEEN} | {name: GROWN for name in COOL}
+## The mascot is the style reference of the others.
+REFERENCE = "parlotin"
+CREATURES = {
+  "parlotin": ("A little parakeet creature shaped like a round green pear with a big head, bright leaf-green with a pale grey face mask and belly, two large round dark eyes with a big white highlight, a tiny bright saturated orange beak open in a cheerful chatter, one single long curled feather on top of its head like a question mark, tiny stubby wings, two small orange feet, and a long tail that ends in a leaf shape and curls upward behind it. It tilts its head as if listening to gossip. No blue anywhere on the creature. Plant element.", "blue"),
+  "ciguin":   (BABY + "A baby stork chick that is a round white ball of fluff, an oversized bright orange-red beak, two long thin red legs it has not grown into, a tuft of three feathers on its head, tiny black-tipped wings held out for balance, curious look. Wind element.", "green"),
+  "cigona":   (MIDDLE + "A plump young white stork balancing on one leg, long bright red beak, black wing tips, a scarf of twigs round its neck blowing in the wind, proud chest puffed out. Wind element.", "green"),
+  "campanaria": (FINAL + "A large round-bodied white stork with broad black-edged wings half open, a bronze church bell hanging from its neck on a rope, clearly a bell with a clapper, a small nest of twigs on its back, long red beak, calm kind look. Wind element.", "green"),
+  "cangrillo": (BABY + LOW + "A baby river crayfish crouched on the ground on four short walking legs, its body horizontal, big in the frame: a big round head with two very large glossy round dark eyes on short stalks and a wide happy open smile, a smooth bright olive-green shell with lime highlights, two chubby mitten pincers stretched forward with bright amber-orange tips, a short segmented tail held up behind it ending in a small fan edged in amber-orange, two long thin whiskers swept back, a single big bright sky-blue droplet of water balanced on its head. Cheerful and bright, not drab or grumpy. The shell is olive-green: no red, no orange body, no cream belly, no belly bands. River element.", "magenta"),
+  "pinzarro": (MIDDLE + LOW + "A sturdy river crayfish crouched low on four short walking legs, seen from the side and a little from the front, with one clear simple silhouette: a long horizontal bright olive-green armoured body in three big smooth segments, a broad segmented fan tail raised behind it like a flag, one pincer much bigger than the other held forward on the ground like a shield, both pincers tipped in bright amber-orange, the small pincer tucked beside it, eyes on short stalks, two long whiskers swept back, a green reed stuck behind its head like a feather in a cap, a big round head with two very large glossy round dark eyes and a cocky grin, lime highlights on the shell. Bright and cheerful like the baby of its family, not drab. The shell is olive-green: no red, no orange body, no cream belly, no belly bands. River element.", "magenta"),
+  "acequion": (FINAL + LOW + "A big, wide, imposing river crayfish that fills the frame, crouched low on four thick walking legs, with one clear simple silhouette: a long heavy bright olive-green armoured body in big smooth segments with lime highlights, two huge rounded pincers planted forward on the ground with bright amber-orange tips, a broad segmented fan tail raised behind it edged in amber-orange, a clear wooden waterwheel standing upright on the middle of its back with a stream of bright sky-blue water pouring from it, long whiskers, two large glossy eyes on stalks and a steady kind smile. Drawn with a few big flat shapes like the baby of its family: large flat areas of one colour, two shading steps, no speckles, no dithering, no texture, no moss. Bright clean colours, not muddy. The shell is olive-green: no red, no orange body, no cream belly, no belly bands. River element.", "magenta"),
+  "chivasco": (BABY + "A baby goat kid with a big round head, warm tan coat and cream muzzle, a dark navy outline all round, two tiny horn buds that are bright glowing orange embers with a yellow core, a short stubby goat tail held up, with no fire on it, playful hopping pose. The only fire is in the horn buds. Fire element.", "blue"),
+  "cabrasa":  (MIDDLE + "A young goat with a charcoal-grey coat and cream legs, short curved horns glowing orange like hot coals at the tips, a small beard that is a flame, hooves leaving two sparks, bold grin. Fire element.", "blue"),
+  "hornazo":  (FINAL + "A broad round billy goat built like a brick kiln, a dark navy outline all round it: body of warm red brick, big spiralling horns white-hot at the tips, a fire glowing inside its chest through a small arched kiln door, a puff of smoke from its back. Fire element.", "blue"),
+  "cardillo": (BABY + "A baby common hedgehog curled into a round ball on four tiny feet: warm chestnut-brown fur on its face, ears and paws with a lighter tan muzzle and a black button nose, its whole back a cap of short stiff grey-blue spines with silvery tips, like the prickles of a thistle, pointing up and back. Nothing grows on its head or back: no flower, no bud, no leaves, no grass. Shy smile. The face is brown, never cream or white, and the back is grey-blue, never green. Plant element.", "green"),
+  "erizal": (MIDDLE + "A round common hedgehog walking on four short legs: warm chestnut-brown fur on its face, ears, belly and paws with a lighter tan muzzle and a black nose, its back a thick coat of long stiff grey-blue spines with silvery tips, and from the middle of its back one big thistle head on a short thorny stalk: a globe of thin spiky bright purple bristles above a spiny grey-green cup. Cheeky look. The face is brown, never cream or white, and the back is grey-blue and spiny, never a green lawn. Plant element.", "green"),
+  "cardonal": (FINAL + "A big broad common hedgehog standing firmly on four sturdy legs, never upright: warm chestnut-brown fur on its face, ears, chest and legs with a tan muzzle and a black nose, a great mane of long stiff grey-blue spines with silvery tips swept back over its whole back, and three large thistle heads rising from it on thorny stalks, each a globe of thin spiky bright purple bristles above a spiny grey-green cup, one small bee beside them. Proud friendly smile. Few big shapes. The face is brown, never cream or white, and the back is grey-blue and spiny, never green. Plant element.", "green"),
+  "parlanchon": ("The middle stage of the reference parakeet, clearly the same creature a little older: bright leaf-green body, a pale grey face mask and pale grey belly, a bright saturated orange beak and orange feet, never brown. A lanky teenage parakeet standing upright with its chest out and one foot forward. The single feather on its head has straightened: it stands straight up, thick and green, with one small round green dot of feather floating just above its tip, so that together they look like an exclamation mark. Its first real wings: each ends in three short finger feathers, one wing on its hip. It looks at the viewer sideways out of the corner of its eye with one brow raised and a cocky half smile, beak closed. A long tail that ends in a leaf and curls upward behind it. Nothing else on its head: no crest, no quiff, no mohawk, no tuft. No music notes, no hat, no objects. No blue anywhere on the creature. Plant element.", "magenta"),
+  "pregonal": (KIN + "The early riser, a town crier at dawn: tall and upright with a long neck and its chest out, slim and fast, head held high. Its head feathers are five long golden-yellow plumes combed straight back like the rays of a rising sun, streaming behind its head, not a fan and not a tuft. Long pointed wings, one folded at its side like a short cape and one raised, each ending in three golden-yellow finger feathers. A small shiny brass crier's horn hangs on a red cord against its pale chest. Beak open in a proud call, one eye fixed on the viewer. A long tail ending in two narrow green leaf streamers, no flame shape. No blue anywhere on the creature. Light and wind elements.", "magenta"),
+  "siestal":  (KIN + "The napper, the heavy one of an August siesta: very big, broad and heavy, wider than it is tall, sitting planted on the ground like a doorman who will not move, one thick strong wing folded across its pale belly. One eye shut, the other half open and fixed on the viewer under a heavy brow, an unbothered half smile, one golden wheat straw held in the corner of its bright orange beak. Its other wing holds a half-open beach parasol on a short brown pole, leaning on its shoulder and tilted behind its head like a round sunshade: a wide shallow dome in two alternating greens with five clear ribs and a scalloped edge, plainly an umbrella, never a closed stick, a spear, a leek or a stalk. Its back, shoulders and sides are smooth plain green feathers. One short feather droops forward over its forehead in a soft open curl like a comma: not a ring, not a loop. A thick tail ending in a broad leaf lies curled on the ground beside it. A bird: no shell, no plates, no scales, no segments, nothing like a turtle. No blue anywhere on the creature. Plant element.", "magenta"),
+  "verbenal": (KIN + "The night owl, the sharpest dancer of a village fiesta at night: lean and quick, standing with one foot forward and its shoulders back. Its head feathers are deep night violet and shaped like a flat cap pulled down at a tilt over one eye, with a short peak. The tips of its long pointed wings and the last third of its tail shade to the same deep night violet. Narrow glowing amber-yellow eyes and a sly sideways grin. A string of six big round glowing fairground bulbs in yellow, red and orange on a dark cord is wound round its long tail and slung over one shoulder across its chest like a sash, each bulb a clear round ball with a white highlight. One wing on its hip. No lightning-bolt shape and no zigzag anywhere. No blue anywhere on the creature. Electric and shadow elements.", "magenta"),
+  "madejo": ("A chubby round silkworm caterpillar sitting inside a ball of pale golden thread like a nest, leaf-green segmented body with a cream belly, a big round head with two tiny feelers, one loose thread held in its mouth like a lasso, a small green mulberry leaf stuck on top of the ball, pleased cheeky look. Plant element.", "blue"),
+  "sedalia": (FINAL + "The grown form of a silkworm: a plump round silk moth with a fluffy cream body, a small leaf-green face with two big feathery feelers, four broad rounded wings of pale gold silk with one green leaf-shaped mark on each, a loose thread trailing from its feet like a ribbon, calm proud look. Plant and wind elements.", "blue"),
+  "liebarro": ("A round little hare made of smooth wet brown mud with a dark navy outline all round it, two long floppy ears that droop and end in a drip, a pale clay belly, big round back feet, a small twig stuck behind one ear like a pencil, bright curious eyes. Mud element.", "green"),
+  "barrizal": (FINAL + "The grown form of a mud hare: a big sturdy hare made of smooth brown mud with a dark navy outline all round it, very long ears swept back that end in drips, a pale clay belly and chest, huge strong back feet caked in dry cracked earth, a tuft of green reeds growing on its back, a twig behind one ear, confident grin. Mud element.", "green"),
+  "chispin": ("A sparrow creature that is a round fluffy ball, a dark charcoal-grey head, back and wings, a bright crimson-red bib on its chest and throat only, a cream lower belly, feathers puffed up by static, a crest of three short feathers and a short fan tail each tipped with a big bright lemon-yellow zigzag spark, a bold yellow lightning-bolt mark across the red bib, two large glossy round dark eyes with a big white highlight, a short black beak, cheeky grin. The head is dark grey, never red or orange; the red is only the bib. The yellow bolts are pure lemon yellow zigzags: no orange, no flames, no fire shapes anywhere. Electric element.", "green"),
+  "lagarroca": (BABY + LOW + "A baby wall lizard lying flat on its belly to sunbathe: a long slim body close to the ground, four short legs splayed out to the sides with stubby toes, a long tapering tail as long as its body curving round to one side, a big round head with half-closed happy eyes, warm sandy tan skin with a line of darker brown speckles down each flank. Along its spine lies one single row of four small flat dark grey slate tiles, loose and slightly askew like roof tiles about to slide, each one separate with sandy skin showing between and all round them. A lizard, not a tortoise: no dome, no shell, bare skin on its sides and legs. Stone element.", "green"),
+  "lagarrisco": (MIDDLE + LOW + "A sturdy wall lizard on all four legs doing a push-up, chest lifted and head raised with a cheeky grin: a long body, warm sandy tan skin with darker brown speckles down each flank, a long tapering tail held out behind it as long as its body. Along its spine from neck to tail runs one single row of six flat dark grey slate tiles overlapping like roof tiles, each separate, and three small slates stand upright along its head like a crest. Sandy skin shows on its sides, legs and tail. A lizard, not a tortoise: no dome, no shell, and it never stands on its hind legs. Stone element.", "green"),
+  "murallon": (FINAL + LOW + "A big, heavy wall lizard that fills the frame, sprawled low on four short thick legs splayed out to the sides with its belly almost on the ground, a wide flat head held low with a strong jaw and a calm kind smile, warm sandy tan skin with darker brown speckles down its flanks, a very long thick tapering tail curving round on the ground behind it, ringed with three bands of flat grey stones. Its back is covered by flat dark grey slate tiles lying down and overlapping like the tiles of a roof, all lying flat on the back, none standing up: no plates, no spikes, no crest. One tiny black swift bird perched on its head. Much bigger and heavier than a small lizard, but clearly a lizard: low and long, not tall. A lizard, not a tortoise, not a dinosaur and not a stegosaurus: no dome, no shell, no upright plates, and it never stands on its hind legs. Stone element.", "green"),
+  "chisparron": (MIDDLE + "A plump sparrow perched with its chest out, a dark charcoal-grey head, back and wings, a big bright crimson-red bib on its chest and throat, a cream lower belly, feathers puffed by static, a crest of feathers shaped like a small jagged crown tipped in bright lemon yellow, a bold yellow lightning-bolt mark across the red bib, a forked tail with lemon-yellow zigzag sparks at both tips, two large glossy round dark eyes with a big white highlight, cocky look. The head is dark grey, never red or orange; the red is only the bib. The yellow bolts are pure lemon yellow zigzags: no orange, no flames, no fire shapes anywhere. Electric element.", "green"),
+  "relampardal": (FINAL + "A big, very round and heavy sparrow sitting upright with its wings folded, not flying and with no wings spread: a dark charcoal-grey head, back and wings, a broad bright crimson-red bib across its chest and throat, a cream lower belly, its neck and shoulders wrapped in a thick pale grey storm cloud like a fluffy scarf. Three large bright lemon-yellow lightning bolts hang down from the cloud across its red bib and cream belly, clearly visible. A short tail shaped like one bright yellow zigzag lightning bolt. No crest on its head. Two large round wide-open eyes with bright yellow irises and a white highlight, a confident friendly grin, stubby dark feet. The yellow is vivid and stands out against the grey cloud. The head is dark grey, never red or orange; the red is only the bib. The yellow bolts are pure lemon yellow zigzags: no orange, no flames, no fire shapes anywhere. Electric element.", "green"),
+  "lucerna":  ("A round firefly beetle with a dark navy outline all round it, dark teal shell, a big round belly that is a warm glowing yellow lantern, two short feelers ending in small lights, two tiny clear wings, gentle sleepy smile. Light element.", "blue"),
+  "farolera": (FINAL + "The grown form of a firefly beetle: a tall round beetle with a dark navy outline all round it, a dark teal shell shaped like an old street lamp with a little pointed cap on top, a big belly that is a glowing warm orange-yellow lantern with a small flame shape inside, two long feelers ending in bright lights, four clear wings, kind watchful smile. Light and fire elements.", "blue"),
+  "nocturcio": ("A round little bat standing upright with its wings wrapped round it like a dark violet cape with a collar, two large pointed ears, big round amber eyes, one tiny fang showing in a shy smile, a wisp of grey mist round its feet. Shadow element.", "green"),
+  "trasnochon": (FINAL + "The grown form of a small bat: a large bat standing upright with broad dark violet wings held open like a long cape with a high collar, big pointed ears with pale tufts, large round amber eyes with heavy sleepy lids, two small fangs in a lazy grin, a swirl of grey night mist and three tiny stars round its feet. Shadow and wind elements.", "green"),
+  "latacol":  ("A round snail whose shell is a dented old tin can lying on its side, silver-grey metal with a strip of red paint and a ring pull on top, soft pale grey body with a wide smile, two eye stalks with big round eyes, slow stubborn look. Plain can, no text, no logo. Metal element.", "green"),
+  "bidoncol": (FINAL + "The grown form of a tin-can snail: a big heavy snail whose shell is a dented steel oil drum standing upright, grey metal with two ridges, a band of red paint and patches of orange rust, a round lid on top with a small chimney pipe, a broad pale grey body with a wide stubborn smile, two thick eye stalks with big round eyes, three small stones stuck to its side. Plain drum, no text, no logo. Metal and rock elements.", "green"),
+  "barbillo": (BABY + "A baby river fish drawn as a toy: a smooth round ball of a body in bright olive-gold with a clean pale yellow belly, smooth flat colour with no scale texture at all, two very large glossy round dark eyes with a big white highlight set wide apart, a small happy open smile, two short soft whiskers at each corner of the mouth like a tiny moustache, two stubby front fins it stands on like little feet, a small rounded tail fin held up, one bright red bottle cap worn on its head like a beret. Plain cap, no text, no logo. Cheerful, not grumpy. River water element.", "magenta"),
+  "barbazo":  (FINAL + "The grown form of a little round river fish, drawn as a toy: a big, short and squat barrel-shaped fish, almost as wide as it is tall, standing upright on a fan-shaped tail fin that is fully visible at the bottom with empty margin under it, nothing cut off by the frame, bright olive-gold back and a clean pale yellow belly, smooth flat colour with no scale texture at all, two large glossy round dark eyes with a big white highlight, a wide friendly confident smile, two long neat whiskers curling down at each side like a grand moustache, two strong rounded front fins on its hips, a plain black rubber ring worn round its middle like a swimming float, a shiny silver saucepan worn upside down on its head as a helmet with its handle pointing back. Few big simple shapes, clean outlines, nothing murky. Plain objects, no text, no logo. River water and metal elements.", "magenta"),
+  "chatarraca": ("A round plump magpie that hoards scrap: glossy black head, back and long straight tail with a teal-blue sheen on the wings, clean white belly and shoulder patches, a short black beak holding one bent silver spoon, a necklace of three rusty nuts on a wire round its neck, a small steel cog stuck in its head feathers like a comb, bright greedy sparkling eyes. Metal and wind elements.", "magenta"),
+  "muellin":  ("A small round marsh frog that lives in a rusty coiled bed spring and bounces on it: mud-brown back with an orange-ochre belly, wide mouth in a silly grin, big round eyes on top of its head, short front legs gripping the top ring of the spring, its body sitting in the spring so that three orange-rust coils show below it like a skirt and no hind legs show, one green duckweed leaf stuck on its head. Mud and metal elements.", "magenta"),
+  "castasca": ("A roasted chestnut creature drawn as a toy: a smooth round glossy chestnut-brown body with a pale tan cap on top like a little beret, one long split down its front glowing bright orange and yellow like an ember inside, two very large glossy round dark eyes with a big white highlight set wide apart above a tiny happy smile, rosy warm cheeks, two tiny stubby feet, two tiny arms, sitting in the lower half of an open green spiky chestnut husk like a nest, one small wisp of pale steam rising from its cap. No flame on any tail, no tail at all. Fire element.", "magenta"),
+}
+
+INK = (0, 0, 66)
+
+def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None):
+    """Crop to the subject, fit it on a grid x grid canvas and cut the palette. With `kin`, a finished
+    sprite of the same family, its colours lead the palette; a picture drawn on a pixel grid that fits
+    the canvas is read one pixel a cell, and any other is shrunk and its outline drawn again in INK."""
+    im = Image.open(src).convert("RGBA")
+    # A faint haze the model leaves on a transparent background is not part of the subject.
+    im.putalpha(im.getchannel("A").point(lambda a: a if a > 128 else 0))
+    out = Image.new("RGBA", (grid, grid), (0, 0, 0, 0))
+    cells = _cells(im) if kin else None
+    if cells and max(cells.size) <= grid:
+        cut = _in_family(cells, cells.getchannel("A"), kin, colours * 2 // 3)
+        _ink_rim(cut)
+        out.paste(cut, ((grid - cut.width) // 2, grid - cut.height))
+        out.save(dst)
+        return
+    box = im.getbbox() or (0, 0, *im.size)
+    im = im.crop(box)
+    side = max(im.size)
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    sq.paste(im, ((side - im.width) // 2, side - im.height))
+    small = sq.resize((grid - 4, grid - 4), Image.LANCZOS)
+    alpha = small.getchannel("A").point(lambda a: 255 if a > 110 else 0)
+    if kin is None:
+        rgb = small.convert("RGB").quantize(colours, method=Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        cut = Image.merge("RGBA", (*rgb.split(), alpha))
+    else:
+        cut = _in_family(small, alpha, kin, colours * 2 // 3)
+        cut = Image.merge("RGBA", (*_inked(cut.convert("RGB"), alpha, sq).split(), alpha))
+    out.paste(cut, (2, 4))
+    out.save(dst)
+
+def _pitch(profile, least=7.0, most=26.0):
+    """(how sharply, cell size, offset) the peaks of `profile` repeat: the grid a picture's edges sit on."""
+    mean = sum(profile) / len(profile) + 1e-9
+    best = (0.0, 0.0, 0.0)
+    for step in range(round(least * 20), round(most * 20) + 1):
+        size = step / 20
+        for half in range(int(size * 2)):
+            at, hits = half / 2, []
+            while at < len(profile) - 1:
+                hits.append(profile[round(at)])
+                at += size
+            best = max(best, (sum(hits) / len(hits) / mean, size, half / 2))
+    return best
+
+def _cells(im, least=7.0, most=26.0):
+    """The picture read one pixel a cell of the grid it was drawn on, cropped; None when it shows no clear grid."""
+    from PIL import ImageChops
+    flat = Image.new("RGB", im.size, (0, 0, 0))
+    flat.paste(im, mask=im.getchannel("A"))
+    across = ImageChops.difference(flat, ImageChops.offset(flat, 1, 0)).convert("L").resize((im.width, 1), Image.BOX)
+    down = ImageChops.difference(flat, ImageChops.offset(flat, 0, 1)).convert("L").resize((1, im.height), Image.BOX)
+    (sharp_x, wide, left), (sharp_y, tall, top) = _pitch(list(across.get_flattened_data()), least, most), _pitch(list(down.get_flattened_data()), least, most)
+    if min(sharp_x, sharp_y) < 4 or abs(wide - tall) > 0.5:
+        return None
+    columns, rows = int((im.width - left) / wide) + 2, int((im.height - top) / tall) + 2
+    out = Image.new("RGBA", (columns, rows), (0, 0, 0, 0))
+    for row in range(rows):
+        for column in range(columns):
+            x, y = left + 1 + (column - 1) * wide, top + 1 + (row - 1) * tall
+            core = (round(x + wide * 0.3), round(y + tall * 0.3), round(x + wide * 0.7), round(y + tall * 0.7))
+            if core[0] < 0 or core[1] < 0 or core[2] > im.width or core[3] > im.height:
+                continue
+            r, g, b, a = im.crop(core).resize((1, 1), Image.BOX).getpixel((0, 0))
+            if a > 200:
+                out.putpixel((column, row), (r, g, b, 255))
+    _drop_specks(out)
+    return out.crop(out.getbbox()) if out.getbbox() else None
+
+def _drop_specks(im, least=12):
+    """Clears the loose bits of `im`: groups of fewer than `least` touching pixels."""
+    px, seen = im.load(), set()
+    for start in [(x, y) for y in range(im.height) for x in range(im.width)]:
+        if start in seen or not px[start][3]:
+            continue
+        group, stack = [], [start]
+        seen.add(start)
+        while stack:
+            x, y = stack.pop()
+            group.append((x, y))
+            for near in [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]:
+                if 0 <= near[0] < im.width and 0 <= near[1] < im.height and near not in seen and px[near][3]:
+                    seen.add(near)
+                    stack.append(near)
+        if len(group) < least:
+            for at in group:
+                px[at] = (0, 0, 0, 0)
+
+def _ink_rim(im, dark=105):
+    """Turns the dark pixels on the rim of `im` to INK: an outline the model drew in a dark colour of its own."""
+    px = im.load()
+    def clear(x, y): return not (0 <= x < im.width and 0 <= y < im.height) or not px[x, y][3]
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and 0.3 * r + 0.59 * g + 0.11 * b < dark and any(clear(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                px[x, y] = (*INK, 255)
+
+def _in_family(small, alpha, kin, colours):
+    """`small` in the colours of `kin` plus `colours` more, cut from the pixels no colour of `kin` is near."""
+    own = [c for _, c in sorted(Image.open(kin).convert("RGB").getcolors(4096), reverse=True) if c != (0, 0, 0)][:24]
+    solid = [p[:3] for p, a in zip(small.get_flattened_data(), alpha.get_flattened_data()) if a]
+    far = [p for p in solid if min(sum((p[i] - c[i]) ** 2 for i in range(3)) for c in own) > 36 ** 2] or solid
+    strip = Image.new("RGB", (len(far), 1))
+    strip.putdata(far)
+    extra = strip.quantize(colours, method=Image.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:colours * 3]
+    both = own + [tuple(extra[i:i + 3]) for i in range(0, len(extra), 3)]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([v for c in both for v in c] + [0] * (768 - 3 * len(both)))
+    rgb = small.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+    clean = Image.new("RGBA", small.size, (0, 0, 0, 0))
+    clean.paste(rgb, mask=alpha)
+    return clean
+
+def _inked(rgb, alpha, big):
+    """`rgb` with its outline in INK: the rim of every thick shape, and each pixel whose share of the big
+    picture is a third dark line or more. A line thinner than a pixel is otherwise blurred away."""
+    from PIL import ImageChops
+    px, solid = rgb.load(), alpha.load()
+    w, h = rgb.size
+    def clear(x, y): return not (0 <= x < w and 0 <= y < h) or not solid[x, y]
+    rim = {(x, y) for y in range(h) for x in range(w)
+        if solid[x, y] and any(clear(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    for x, y in rim:
+        if any(not clear(x + dx, y + dy) and (x + dx, y + dy) not in rim for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+            px[x, y] = INK
+    dark = ImageChops.multiply(big.convert("L").point(lambda v: 255 if v < 70 else 0), big.getchannel("A").point(lambda a: 255 if a > 128 else 0))
+    lines = dark.resize(rgb.size, Image.BOX).load()
+    for y in range(h):
+        for x in range(w):
+            if solid[x, y] and lines[x, y] > 76:
+                px[x, y] = INK
+    return rgb
+
+def key_blue(path: Path):
+    """Turns a flat pure-blue background into alpha, flood-filled from the corners so blue inside the subject stays."""
+    from PIL import ImageDraw
+    im = Image.open(path).convert("RGBA")
+    px = im.load()
+    def is_bg(p): return p[2] > 150 and p[0] < 110 and p[1] < 130
+    mask = Image.new("L", im.size, 0)
+    mp = mask.load()
+    stack = [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)]
+    while stack:
+        x, y = stack.pop()
+        if 0 <= x < im.width and 0 <= y < im.height and not mp[x, y] and is_bg(px[x, y]):
+            mp[x, y] = 255
+            stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    for y in range(im.height):
+        for x in range(im.width):
+            if mp[x, y]:
+                px[x, y] = (0, 0, 0, 0)
+    im.save(path)
+
+def main(names):
+    RAW.mkdir(exist_ok=True)
+    ref = RAW / f"raw_{REFERENCE}.png"
+    if not ref.exists() and (OUT / f"{REFERENCE}.png").exists():
+        # The finished mascot, enlarged on white, stands in for its lost raw picture.
+        done = Image.open(OUT / f"{REFERENCE}.png").convert("RGBA").resize((768, 768), Image.NEAREST)
+        sheet = Image.new("RGB", done.size, "white")
+        sheet.paste(done, (0, 0), done)
+        sheet.save(ref)
+    for name in names or CREATURES:
+        text, key = CREATURES[name]
+        raw = RAW / f"raw_{name}.png"
+        text = STYLE + LINE.get(name, CUTE) + text
+        if key == "blue":
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
+        else:
+            cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text, "--transparent", "--key", key, "--aspect", "1:1"]
+        if name != REFERENCE and ref.exists():
+            cmd += ["--ref", str(ref)]
+            round_too = "" if name in LINE else ", roundness"
+            cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
+        subprocess.run(cmd, check=True)
+        if key == "blue":
+            key_blue(raw)
+        if name in LINE:
+            snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
+        else:
+            snap(raw, OUT / f"{name}.png")
+        print("made", name)
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

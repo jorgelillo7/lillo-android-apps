@@ -1,0 +1,5 @@
+Beta 0.16.0
+- Nuevo comienzo: empiezas en casa, en Coslada, y tu madre te da la carta
+- Tía Tere te presenta el mundo de los lillomon antes de elegir el primero
+- Al cerrar una conversación con el dedo, ya no vuelve a empezar sola
+- Tus partidas guardadas siguen donde estaban

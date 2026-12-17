@@ -1,0 +1,1244 @@
+## A fight on screen: the two creatures side by side, their bars, what happens in words, and the
+## player's choices: a technique, a rest, another creature, the bag or running.
+class_name LillomonBattleView
+extends Control
+
+signal finished(won: bool, ran: bool)
+
+## Seconds each line of a fight stays up when the player does not tap it away.
+var pause := NORMAL_PAUSE
+## The size a technique's name is written at on its button, and the width it has there at its
+## narrowest: three buttons side by side, between the breath it costs and the mark at the other end.
+const TECHNIQUE_FONT := 28
+const TECHNIQUE_ROOM := 230.0
+## How tall a button of the fight is, upright and sideways: a whole finger.
+const ROW := 84
+const ROW_WIDE := 72
+## Seconds a press is kept on a technique before its card opens.
+const HOLD := 0.45
+const HELD := &"held"
+const PICKED := &"picked"
+## Below this width a sideways screen is cramped, such as a handheld's near-square second screen
+## (800 across): the boxes share it and a technique's name is written smaller, in less room.
+const WIDE_ROOM := 1000.0
+const TECHNIQUE_FONT_CRAMPED := 21
+const TECHNIQUE_ROOM_CRAMPED := 140.0
+const NORMAL_PAUSE := 1.1
+## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
+## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
+const PIXEL := 4
+const SPRITE := 64
+## A creature's fighting poses, in the order of its strip in assets/creatures/poses/.
+enum {REST = -1, WINDUP, STRIKE, HURT}
+## How far back, up the screen, the foe stands on an upright screen.
+const FOE_BACK := 96.0
+## How wide a creature's box is on a sideways screen.
+const WIDE_BOX := 470.0
+## What half a sideways screen keeps free around a status box.
+const CARD_MARGIN := 60.0
+## What half a cramped sideways screen keeps free beside a status box.
+const CARD_GAP := 24.0
+## How far under the status boxes the middle of a flying attack stays, sideways.
+const ARC_CLEAR := 70.0
+const FAST_PAUSE := 0.6
+## Seconds a line is up before a tap may send it on, so one tap does not eat two lines.
+const TAP_AFTER := 0.18
+
+var texts: LillomonTexts
+var battle: LillomonBattle
+var _backdrop: LillomonBackdrop
+## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
+var scene := "campo"
+## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
+var trainer := ""
+## Pixels of the screen for each of the trainer's.
+const TRAINER_PIXEL := 6
+## who ("mine"/"foe") -> {name, level, chips, stages, bar, sprite}
+var _sides := {}
+var _aliento: ProgressBar
+var _aliento_text: Label
+var _xp: ProgressBar
+var _message: Label
+var _menu: VBoxContainer
+var _overlay: Control
+var _busy := false
+## The creature drawn on each side.
+var _shown := {}
+## True once a long press has opened a card: the release that follows chooses nothing.
+var _held := false
+## The highest rank the player wants to use this turn.
+var _rank_cap := 2
+var _tapped := false
+## The mark that says a tap sends the line on.
+var _more: Label
+## Species the player had met before this fight: their element is told on the buttons.
+var _foe_aliento: ProgressBar
+var _team_count: HBoxContainer
+var _built_wide := false
+## The phone was turned in the middle of a turn: lay out again when it ends.
+var _stale := false
+var known := {}
+## The saved game's flags: the tips already given are marked here.
+var told := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	get_viewport().size_changed.connect(_turned)
+
+
+## A turned phone: the fight is laid out again for the new shape, once the turn in play is over.
+func _turned() -> void:
+	if not visible or battle == null or _wide() == _built_wide:
+		return
+	if _busy or battle.over():
+		_stale = true
+		return
+	_stale = false
+	var words := _message.text if is_instance_valid(_message) else ""
+	_build(words)
+	_ground()
+	if battle.yielded != null:
+		_message.text = texts.t("offer_ask")
+	elif battle.must_switch:
+		_open_team(true)
+
+
+## Starts `fight`; `opening` is said first. The creatures come in after `entering` seconds, the
+## time a transition takes to uncover the screen. Await `finished`.
+func start(fight: LillomonBattle, opening: String, entering := 0.0) -> void:
+	battle = fight
+	_shown = {}
+	_busy = false
+	_stale = false
+	_build(opening)
+	_enter(entering)
+	_tip_after(opening)
+
+
+## Lays the fight out for the screen as it is now, with `words` in its box.
+func _build(words: String) -> void:
+	_built_wide = _wide()
+	_overlay = null
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	_backdrop = LillomonBackdrop.new(scene, PIXEL)
+	add_child(_backdrop)
+	LillomonEffects.canvas(self, PIXEL)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(margin)
+	LilloSafeArea.attach(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6 if _wide() else 10)
+	margin.add_child(column)
+	var arena := HBoxContainer.new()
+	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	arena.alignment = BoxContainer.ALIGNMENT_CENTER
+	arena.add_theme_constant_override("separation", 16)
+	column.add_child(arena)
+	arena.add_child(_side("mine"))
+	arena.add_child(_side("foe"))
+	var panel := LillomonWidgets.panel(8 if _wide() else 18)
+	panel.custom_minimum_size = Vector2(0, 56 if _wide() else 100)
+	column.add_child(panel)
+	var line := HBoxContainer.new()
+	panel.add_child(line)
+	_message = LillomonWidgets.text(words, 30)
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_message)
+	panel.item_rect_changed.connect(_base)
+	_more = LillomonWidgets.text("▼", 24, LillomonPalette.MUTED)
+	_more.size_flags_vertical = Control.SIZE_SHRINK_END
+	_more.modulate.a = 0.0
+	line.add_child(_more)
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 6 if _wide() else 10)
+	column.add_child(_menu)
+	_refresh("mine")
+	_refresh("foe")
+	_fill_menu()
+
+
+## Follows a fight's opening line with the tip its first turn calls for, unless the player has moved on.
+func _tip_after(opening: String) -> void:
+	var fight := battle
+	await get_tree().create_timer(maxf(pause, 1.2) + 1.0).timeout
+	if battle == fight and not _busy and _message.text == opening and not battle.over():
+		var tip := _tip()
+		if tip != "":
+			_message.text = tip
+
+
+## The creature on screen on `who`'s side. The fight works a whole turn out before it is told, so
+## while a turn is being told this may no longer be the one the fight has there.
+func _monster(who: String) -> LillomonMonster:
+	return _shown.get(who, battle.mine if who == "mine" else battle.foe)
+
+
+func _side(who: String) -> Control:
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A sideways screen is short: the creature's empty top rows may sit under its box.
+	side.add_theme_constant_override("separation", -20 if _wide() else 0)
+	var box := LillomonWidgets.panel(8 if _wide() else 12)
+	box.clip_contents = true
+	var inside := VBoxContainer.new()
+	box.add_child(inside)
+	var top := HBoxContainer.new()
+	inside.add_child(top)
+	var name := LillomonWidgets.text("", 28, LillomonPalette.INK, true)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.clip_text = true
+	top.add_child(name)
+	var level := LillomonWidgets.text("", 24, LillomonPalette.MUTED)
+	top.add_child(level)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 4)
+	# Sideways the box is one line and the bars, and no wider than it needs: it stays above the heads.
+	if _wide():
+		box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		box.z_index = 2
+		box.custom_minimum_size.x = minf(WIDE_BOX, get_viewport().get_visible_rect().size.x / 2.0 - CARD_GAP)
+		top.add_child(chips)
+		top.move_child(chips, 1)
+		top.add_theme_constant_override("separation", 8)
+		name.size_flags_horizontal = Control.SIZE_FILL
+		name.clip_text = false
+	else:
+		inside.add_child(chips)
+	var stages := HFlowContainer.new()
+	stages.add_theme_constant_override("h_separation", 6)
+	stages.add_theme_constant_override("v_separation", 4)
+	stages.visible = false
+	inside.add_child(stages)
+	var bar := LillomonWidgets.bar(LillomonPalette.HP)
+	inside.add_child(bar)
+	if who == "foe":
+		_foe_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 6)
+		inside.add_child(_foe_aliento)
+		_team_count = HBoxContainer.new()
+		_team_count.add_theme_constant_override("separation", 5)
+		_team_count.visible = trainer != ""
+		inside.add_child(_team_count)
+	if who == "mine":
+		_aliento = LillomonWidgets.bar(LillomonPalette.ALIENTO, 10)
+		inside.add_child(_aliento)
+		var breath := HBoxContainer.new()
+		breath.add_theme_constant_override("separation", 6)
+		if _wide():
+			top.add_child(breath)
+			top.move_child(breath, 2)
+		else:
+			inside.add_child(breath)
+		breath.add_child(LillomonWidgets.breath_mark(LillomonPalette.MUTED, 2))
+		_aliento_text = LillomonWidgets.text("", 20, LillomonPalette.MUTED)
+		breath.add_child(_aliento_text)
+		_xp = LillomonWidgets.bar(LillomonPalette.XP, 6)
+		inside.add_child(_xp)
+	side.add_child(box)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(gap)
+	var tall := float(SPRITE * PIXEL)
+	var sprite := LillomonWidgets.creature(_monster(who).species, tall, who == "mine")
+	sprite.pivot_offset = Vector2(tall / 2.0, tall)
+	LillomonEffects.flashing(sprite)
+	sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sprite.z_index = 1
+	side.add_child(sprite)
+	var pose := TextureRect.new()
+	pose.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pose.stretch_mode = TextureRect.STRETCH_SCALE
+	pose.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pose.flip_h = who == "mine"
+	pose.use_parent_material = true
+	pose.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pose.visible = false
+	sprite.add_child(pose)
+	var shadow := TextureRect.new()
+	shadow.texture = preload("res://assets/battle/stand.png")
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shadow.stretch_mode = TextureRect.STRETCH_SCALE
+	shadow.size = Vector2(tall, 20.0 * PIXEL)
+	shadow.show_behind_parent = true
+	var spot := Control.new()
+	spot.custom_minimum_size = Vector2(shadow.size.x, shadow.size.y * 0.45)
+	spot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	shadow.position.y = -shadow.size.y * 0.55
+	spot.add_child(shadow)
+	side.add_child(spot)
+	if who == "foe" and trainer != "":
+		spot.add_child(_trainer_figure(tall))
+	if who == "foe" and not _wide():
+		var back := Control.new()
+		back.custom_minimum_size.y = FOE_BACK
+		side.add_child(back)
+	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
+		"top": top, "inside": inside, "box": box}
+	return side
+
+
+## The trainer, standing behind their creature: their picture for fights (assets/trainers) when
+## one is drawn, else the front frame of their walking sheet.
+func _trainer_figure(tall: float) -> TextureRect:
+	var figure := TextureRect.new()
+	var drawn := "res://assets/trainers/%s.png" % trainer
+	if ResourceLoader.exists(drawn):
+		figure.texture = load(drawn)
+		figure.size = figure.texture.get_size() * PIXEL
+	else:
+		var frame := AtlasTexture.new()
+		frame.atlas = load("res://assets/actors/%s.png" % trainer)
+		frame.region = Rect2(Vector2.ZERO, LillomonWorld.frame_of(frame.atlas))
+		figure.texture = frame
+		figure.size = frame.region.size * TRAINER_PIXEL / LillomonTiles.GRAIN
+	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	figure.stretch_mode = TextureRect.STRETCH_SCALE
+	# Sideways the foe's box is close above: the trainer stands clear of it, to its right.
+	# Centred on one spot, so a wide figure's head is as clear of the box as a narrow one's and it stays on the screen.
+	var left := tall + (60.0 if _wide() else -26.0) - figure.size.x / 2.0
+	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
+	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return figure
+
+
+## One square for each of the trainer's creatures, dark while it stands.
+func _count_team() -> void:
+	for old in _team_count.get_children():
+		old.queue_free()
+	for m: LillomonMonster in battle.foes:
+		var square := ColorRect.new()
+		square.custom_minimum_size = Vector2(14, 14)
+		square.color = Color(LillomonPalette.MUTED, 0.35) if m.fainted() else LillomonPalette.ACCENT
+		_team_count.add_child(square)
+
+
+## The picture of `species` on `who`'s side, or its strip of poses (`folder` "poses/"): the
+## player's creature is seen from behind when its back is drawn (tools/art/backs.py).
+func _art(who: String, species: String, folder: String) -> String:
+	var back := "res://assets/creatures/back/%s%s.png" % [folder, species]
+	if who == "mine" and ResourceLoader.exists("res://assets/creatures/back/%s.png" % species) and ResourceLoader.exists(back):
+		return back
+	return "res://assets/creatures/%s%s.png" % [folder, species]
+
+
+## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
+func _refresh(who: String) -> void:
+	_shown[who] = battle.mine if who == "mine" else battle.foe
+	var m := _monster(who)
+	var side: Dictionary = _sides[who]
+	if who == "foe" and trainer != "":
+		_count_team()
+	side.name.text = m.name()
+	side.level.text = texts.t("level") % m.level
+	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
+	side.sprite.modulate = Color.WHITE
+	side.sprite.scale = Vector2.ONE
+	pose(who, REST)
+	side.bar.max_value = m.max_hp()
+	side.bar.value = m.hp
+	_colour_bar(side.bar)
+	_breathe(who)
+	_show_chips(who)
+	if _sides.has("mine") and _sides.has("foe"):
+		_show_aliento()
+	if who == "mine":
+		_xp.max_value = m.xp_to_next()
+		_xp.value = m.xp
+
+
+func _show_chips(who: String) -> void:
+	var m := _monster(who)
+	var chips: HFlowContainer = _sides[who].chips
+	for child in chips.get_children():
+		chips.remove_child(child)
+		child.queue_free()
+	for element: String in m.elements():
+		chips.add_child(LillomonWidgets.element_chip(element, texts))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1))
+	var edge := LillomonElements.temper(m.temperament, _monster("foe" if who == "mine" else "mine").temperament)
+	if edge != 1.0:
+		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
+	if m.state != "":
+		chips.add_child(LillomonWidgets.chip(texts.t("state_" + m.state).capitalize(), LillomonPalette.STATE[m.state]))
+	if m.primed:
+		chips.add_child(LillomonWidgets.chip(texts.t("primed"), LillomonPalette.BUTTON))
+	_place_chips(who)
+	var stages: HFlowContainer = _sides[who].stages
+	for child in stages.get_children():
+		stages.remove_child(child)
+		child.queue_free()
+	for stat: String in m.stages:
+		var by := int(m.stages[stat])
+		if by != 0:
+			stages.add_child(LillomonWidgets.chip("%s %s%d" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(by)],
+				LillomonPalette.BUTTON if by > 0 else LillomonPalette.ACCENT))
+	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
+
+
+## Sideways the chips share the box's first line while they fit in half the screen beside the
+## name; past that they take a line of their own and wrap there. Upright they always wrap.
+func _place_chips(who: String) -> void:
+	if not _built_wide:
+		return
+	var chips: HFlowContainer = _sides[who].chips
+	var top: HBoxContainer = _sides[who].top
+	var inside: VBoxContainer = _sides[who].inside
+	var across := 0.0
+	for chip: Control in chips.get_children():
+		across += chip.get_combined_minimum_size().x + 6.0
+	chips.custom_minimum_size.x = 0.0
+	if chips.get_parent() != null:
+		chips.get_parent().remove_child(chips)
+	var others := top.get_combined_minimum_size().x + 8.0
+	if others + across <= size.x / 2.0 - CARD_MARGIN:
+		chips.custom_minimum_size.x = across
+		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(chips)
+		top.move_child(chips, 1)
+	else:
+		chips.size_flags_horizontal = Control.SIZE_FILL
+		inside.add_child(chips)
+		inside.move_child(chips, 1)
+
+
+## Keeps `who`'s creature gently swelling and settling on its feet, the two out of step.
+func _breathe(who: String) -> void:
+	var side: Dictionary = _sides[who]
+	if side.get("breath") != null:
+		side.breath.kill()
+	if _hurried():
+		return
+	var sprite: Control = side.sprite
+	var breath := sprite.create_tween().set_loops()
+	breath.tween_interval(0.0 if who == "mine" else 0.4)
+	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97), 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+	side.breath = breath
+
+
+## Shows `who`'s creature in one of its fighting poses, or back at REST. A creature with no
+## poses drawn keeps its picture.
+func pose(who: String, frame: int) -> void:
+	var side: Dictionary = _sides[who]
+	if side.has("acting") and side.acting.is_valid():
+		side.acting.kill()
+	var path := _art(who, _monster(who).species, "poses/")
+	if frame == REST or not ResourceLoader.exists(path):
+		side.pose.visible = false
+		side.sprite.self_modulate.a = 1.0
+		return
+	var strip: Texture2D = load(path)
+	var cell := Vector2(strip.get_width() / 3.0, strip.get_height())
+	var cut := AtlasTexture.new()
+	cut.atlas = strip
+	cut.region = Rect2(cell.x * frame, 0, cell.x, cell.y)
+	side.pose.texture = cut
+	side.pose.size = cell * PIXEL
+	var tall := float(SPRITE * PIXEL)
+	side.pose.position = Vector2((tall - side.pose.size.x) / 2.0, tall - side.pose.size.y)
+	side.pose.visible = true
+	side.sprite.self_modulate.a = 0.0
+
+
+## Plays `who`'s poses one after another: `steps` are [pose, seconds] pairs, then it rests. A
+## Callable in place of a pose is called at that point.
+func _act(who: String, steps: Array, rests := true) -> void:
+	pose(who, REST)
+	var acting := create_tween()
+	_sides[who].acting = acting
+	for step in steps:
+		if step[0] is Callable:
+			acting.tween_callback(step[0])
+		else:
+			acting.tween_callback(_show_pose.bind(who, step[0]))
+		acting.tween_interval(step[1] * (0.5 if _hurried() else 1.0))
+	if rests:
+		acting.tween_callback(_show_pose.bind(who, REST))
+
+
+func _show_pose(who: String, frame: int) -> void:
+	var acting: Tween = _sides[who].get("acting")
+	_sides[who].erase("acting")
+	pose(who, frame)
+	if acting != null:
+		_sides[who].acting = acting
+
+
+func _colour_bar(bar: ProgressBar) -> void:
+	bar.get_theme_stylebox("fill").bg_color = LillomonPalette.HP if bar.value > bar.max_value * 0.3 else LillomonPalette.HP_LOW
+
+
+## The two creatures come in from the sides.
+## Puts the backdrop's ground under the creatures' feet, once they are laid out.
+func _ground() -> void:
+	await get_tree().process_frame
+	var mine: Control = _sides["mine"].sprite
+	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+	_base()
+
+
+## Keeps the backdrop's base under the message box, whose height changes with its words.
+func _base() -> void:
+	if is_instance_valid(_message) and is_instance_valid(_backdrop):
+		_backdrop.base = _message.global_position.y - global_position.y - (14.0 if _wide() else 26.0)
+
+
+func _enter(after := 0.0) -> void:
+	var fight := battle
+	var sprites: Array[Control] = []
+	for who in _sides:
+		sprites.append(_sides[who].sprite)
+		if after > 0.0:
+			_sides[who].sprite.modulate.a = 0.0
+	await _ground()
+	if after > 0.0:
+		await get_tree().create_timer(after).timeout
+	for sprite in sprites:
+		if not is_instance_valid(sprite) or battle != fight:
+			return
+		sprite.modulate.a = 1.0
+	for who in _sides:
+		_slide_in(who)
+
+
+func _slide_in(who: String) -> void:
+	var sprite: Control = _sides[who].sprite
+	var home := sprite.position
+	sprite.position.x += -500.0 if who == "mine" else 500.0
+	create_tween().tween_property(sprite, "position", home, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The middle of `who`'s creature, in this screen's coordinates.
+func _centre(who: String) -> Vector2:
+	var sprite: Control = _sides[who].sprite
+	return sprite.global_position - global_position + sprite.size / 2.0
+
+
+## True when the fight is being played at test speed: effects are not waited for.
+## The front picture of `species`, for the wave of its signature.
+static func face(species: String) -> Texture2D:
+	return load("res://assets/creatures/%s.png" % species)
+
+
+## The height an attack's arc stays under: sideways, clear of both status boxes; upright, none.
+func arc_ceiling() -> float:
+	if not _built_wide:
+		return -INF
+	var under := 0.0
+	for who: String in _sides:
+		under = maxf(under, (_sides[who].box as Control).get_global_rect().end.y - global_position.y)
+	return under + ARC_CLEAR
+
+
+func _hurried() -> bool:
+	return pause < 0.05
+
+
+## True when the screen is wider than tall: the choices go in one row.
+func _wide() -> bool:
+	var view := get_viewport().get_visible_rect().size
+	return view.x > view.y
+
+
+## True when the screen is sideways but narrower than WIDE_ROOM.
+func _cramped() -> bool:
+	return _wide() and get_viewport().get_visible_rect().size.x < WIDE_ROOM
+
+
+func _show_aliento() -> void:
+	var mine := _monster("mine")
+	_aliento.max_value = mine.max_aliento()
+	_aliento.value = mine.aliento
+	_aliento_text.text = "%s %d/%d" % [texts.t("aliento"), mine.aliento, mine.max_aliento()]
+	_foe_aliento.max_value = _monster("foe").max_aliento()
+	_foe_aliento.value = _monster("foe").aliento
+
+
+func _fill_menu() -> void:
+	for child in _menu.get_children():
+		child.queue_free()
+	if battle.yielded != null:
+		_fill_offer()
+		return
+	var mine := battle.mine
+	var ranks := HBoxContainer.new()
+	ranks.alignment = BoxContainer.ALIGNMENT_CENTER
+	ranks.add_theme_constant_override("separation", 8)
+	if mine.rank() > 0:
+		if not _wide():
+			_menu.add_child(ranks)
+		var rank_name := LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true)
+		rank_name.add_theme_constant_override("outline_size", 8)
+		rank_name.add_theme_color_override("font_outline_color", LillomonPalette.INK)
+		ranks.add_child(rank_name)
+		for r in mine.rank() + 1:
+			var pick := LillomonWidgets.button(str(r + 1), func() -> void:
+				_rank_cap = r
+				_fill_menu(), 30, ROW_WIDE if _wide() else 64)
+			pick.custom_minimum_size.x = 84
+			if r == mini(_rank_cap, mine.rank()):
+				pick.set_meta(PICKED, true)
+				for state in ["normal", "hover", "pressed"]:
+					pick.add_theme_stylebox_override(state, LillomonWidgets.paper(4))
+				for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+					pick.add_theme_color_override(state, LillomonPalette.INK)
+				pick.add_theme_constant_override("outline_size", 0)
+			ranks.add_child(pick)
+	var grid := GridContainer.new()
+	grid.columns = LillomonTechniques.KNOWN if _wide() else 1
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	_menu.add_child(grid)
+	for t in mine.techniques():
+		var r := LillomonBattle.best_rank(mine, t, _rank_cap)
+		var shown := r if r >= 0 else 0
+		var b := LillomonWidgets.button(LillomonTechniques.label(t, shown, texts.language), func() -> void:
+			if _held:
+				_held = false
+				return
+			_choose(LillomonBattle.at(t, _rank_cap)), TECHNIQUE_FONT_CRAMPED if _cramped() else TECHNIQUE_FONT, ROW_WIDE if _wide() else ROW)
+		_opens_its_card_when_held(b, t)
+		var cost := LillomonWidgets.breath_cost(LillomonBattle.cost(mine, t, shown))
+		cost.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		cost.position = Vector2(14, -18)
+		b.add_child(cost)
+		if LillomonTechniques.hits(t):
+			var hint: Control
+			var effect := float(LillomonElements.reads(LillomonElements.against(LillomonTechniques.element(t), battle.foe.elements()))) + 1.0
+			if not known.has(battle.foe.species):
+				hint = LillomonWidgets.text("?", 22, Color.WHITE, true)
+			elif effect != 1.0:
+				hint = LillomonWidgets.arrow(effect > 1.0, LillomonPalette.HP if effect > 1.0 else LillomonPalette.HP_LOW, 24)
+			if hint != null:
+				hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+				hint.position.x -= 34
+				hint.position.y -= 14
+				b.add_child(hint)
+		var colour: Color = LillomonPalette.ELEMENT[LillomonTechniques.element(t)]
+		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
+		b.disabled = not LillomonBattle.can_use(mine, t)
+		b.set_meta(LillomonKeys.LEAD, true)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_menu.add_child(row)
+	if ranks.get_child_count() > 0 and _wide():
+		row.add_child(ranks)
+	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
+		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],
+		[texts.t("bag"), _open_bag, not _carried().is_empty()],
+		[texts.t("run"), _run, battle.wild], ["?", _open_help, true]]
+	for a in actions:
+		if a[2]:
+			var b := LillomonWidgets.button(a[0], a[1], 20 if _cramped() else 24, ROW_WIDE if _wide() else ROW)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.size_flags_stretch_ratio = 0.4 if a[0] == "?" else 1.0
+			row.add_child(b)
+
+
+## A press kept on technique `t`'s button for HOLD opens its card, and its release chooses nothing.
+func _opens_its_card_when_held(button: Button, t: String) -> void:
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if not ((event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT) or event is InputEventScreenTouch):
+			return
+		if not event.pressed:
+			button.remove_meta(HELD)
+			return
+		_held = false
+		var watch := get_tree().create_timer(HOLD)
+		button.set_meta(HELD, watch)
+		# A tap frees the button before the timer ends: a captured freed node logs an error.
+		var still: WeakRef = weakref(button)
+		watch.timeout.connect(func() -> void:
+			var held := still.get_ref() as Button
+			if held != null and held.has_meta(HELD) and held.get_meta(HELD) == watch and not _busy and _overlay == null:
+				_held = true
+				_open_help(t)))
+
+
+## The choices before a beaten wild creature: each treat carried, with how it would fare, or let it go.
+func _fill_offer() -> void:
+	var row: BoxContainer = HBoxContainer.new() if _wide() else VBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_menu.add_child(row)
+	for treat: String in battle.treats():
+		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
+		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
+		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
+		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
+		offer.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		offer.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
+		offer.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
+		offer.add_child(_treat_icon(treat))
+		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(offer)
+	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _wide() else ROW)
+	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(leave)
+
+
+func _treat_icon(treat: String) -> Control:
+	var icon := LillomonWidgets.object(treat, 40)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	icon.position.x += 14
+	icon.position.y -= 20
+	return icon
+
+
+## The items the player has at least one of, in the bag's order.
+func _carried() -> Array:
+	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0)
+
+
+func _set_enabled(on: bool) -> void:
+	_busy = not on
+	_menu.modulate.a = 1.0 if on else 0.45
+	if on:
+		_fill_menu()
+	else:
+		for b in _menu.find_children("*", "BaseButton", true, false):
+			b.disabled = true
+
+
+func _say(words: String) -> void:
+	if _stale:
+		_stale = false
+		_build(words)
+		_ground()
+		for who: String in ["mine", "foe"]:
+			if _monster(who).fainted():
+				_sides[who].sprite.modulate.a = 0.0
+	_message.text = words
+	await _wait()
+
+
+## Waits for the line on screen to be read: `pause` seconds, or less with a tap.
+func _wait() -> void:
+	if _hurried():
+		await get_tree().create_timer(pause).timeout
+		return
+	var waited := 0.0
+	_tapped = false
+	while waited < pause and not (_tapped and waited >= TAP_AFTER):
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if waited < TAP_AFTER:
+			_tapped = false
+
+
+func _process(_delta: float) -> void:
+	if visible and is_instance_valid(_more):
+		_more.modulate.a = (0.4 + 0.6 * absf(sin(Time.get_ticks_msec() / 220.0))) if _busy and _overlay == null else 0.0
+
+
+func _input(event: InputEvent) -> void:
+	if visible and _busy and _overlay == null and (((event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed) \
+			or event.is_action_pressed("ui_accept")):
+		_tapped = true
+
+
+func _close_overlay() -> void:
+	if _overlay != null:
+		_overlay.queue_free()
+		_overlay = null
+
+
+## A list over the fight, with `title` and a way back unless `forced`.
+func _open_list(title: String, forced: bool) -> GridContainer:
+	_close_overlay()
+	_overlay = ColorRect.new()
+	_overlay.color = Color(LillomonPalette.INK, 0.6)
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.z_index = 8
+	add_child(_overlay)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.add_child(centre)
+	var panel := LillomonWidgets.panel(18)
+	# Sideways there is no height for a long list: its rows go two abreast.
+	var sideways := size.x > size.y
+	panel.custom_minimum_size = Vector2(minf(1040.0 if sideways else 560.0, size.x - 40.0), 0)
+	centre.add_child(panel)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 10)
+	panel.add_child(list)
+	var heading := LillomonWidgets.text(title, 32, LillomonPalette.ACCENT, true)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	list.add_child(heading)
+	var rows := GridContainer.new()
+	rows.columns = 2 if sideways else 1
+	rows.add_theme_constant_override("h_separation", 8)
+	rows.add_theme_constant_override("v_separation", 8)
+	rows.child_entered_tree.connect(func(row: Node) -> void:
+		if row is Control:
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL)
+	list.add_child(rows)
+	if not forced:
+		list.add_child(LillomonWidgets.button(texts.t("back"), _close_overlay, 24, 60))
+	return rows
+
+
+## The party, to send another creature in. `forced` after one has fallen: there is no way back.
+func _open_team(forced: bool) -> void:
+	if _busy and not forced:
+		return
+	var rows := _open_list(texts.t("choose_next") if forced else texts.t("team"), forced)
+	for i in battle.party.size():
+		var m: LillomonMonster = battle.party[i]
+		var row := LillomonWidgets.member(m, texts, m == battle.mine)
+		row.disabled = m.fainted() or m == battle.mine
+		row.pressed.connect(func() -> void:
+			_close_overlay()
+			_choose(LillomonBattle.SWITCH + str(i), forced))
+		rows.add_child(row)
+
+
+## What each technique of the creature that is out does.
+func _open_help(only := "") -> void:
+	if _busy:
+		return
+	var rows := _open_list(texts.t("help"), false)
+	for t in battle.mine.techniques():
+		if only == "" or t == only:
+			rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
+	if only != "":
+		return
+	var key := HFlowContainer.new()
+	key.name = "TemperKey"
+	key.alignment = FlowContainer.ALIGNMENT_CENTER
+	key.add_theme_constant_override("h_separation", 8)
+	key.add_child(LillomonWidgets.text(texts.t("help_temper"), 22, LillomonPalette.MUTED))
+	for up: bool in [true, false]:
+		var meaning := HBoxContainer.new()
+		meaning.add_theme_constant_override("separation", 6)
+		meaning.add_child(LillomonWidgets.arrow(up, LillomonPalette.HP if up else LillomonPalette.HP_LOW, 22))
+		meaning.add_child(LillomonWidgets.text(texts.t("help_temper_up" if up else "help_temper_down"), 22, LillomonPalette.MUTED))
+		key.add_child(meaning)
+	rows.add_sibling(key)
+	var hold := LillomonWidgets.text(texts.t("help_hold"), 22, LillomonPalette.MUTED)
+	hold.name = "HoldKey"
+	hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_sibling(hold)
+
+
+func _open_bag() -> void:
+	if _busy:
+		return
+	var rows := _open_list(texts.t("bag"), false)
+	for item in _carried():
+		var b := LillomonWidgets.item_row(item, battle.bag[item], texts)
+		b.pressed.connect(func() -> void:
+			_close_overlay()
+			_choose(LillomonBattle.ITEM + item))
+		b.disabled = LillomonItems.is_treat(item)
+		b.modulate.a = 0.5 if b.disabled else 1.0
+		rows.add_child(b)
+
+
+func _run() -> void:
+	if _busy:
+		return
+	_set_enabled(false)
+	LillomonSound.play("run")
+	await _say(texts.t("ran"))
+	_end(false, true)
+
+
+func _end(won: bool, ran: bool) -> void:
+	battle.finish()
+	visible = false
+	finished.emit(won, ran)
+
+
+## Plays the turn the player chose; `forced` is the free change after a creature has fallen.
+func _choose(choice: String, forced := false) -> void:
+	if _busy and not forced:
+		return
+	_set_enabled(false)
+	var events := battle.turn(choice)
+	if events.is_empty():
+		await _say(texts.t("no_use"))
+	for e in events:
+		await call("_on_" + e.type, e)
+	if _stale and not battle.over():
+		_busy = false
+		_turned()
+	if battle.over():
+		await _finish()
+	elif battle.yielded != null:
+		_message.text = texts.t("offer_ask")
+		_set_enabled(true)
+	elif battle.must_switch:
+		_open_team(true)
+	else:
+		_message.text = _tip()
+		_set_enabled(true)
+
+
+## The line that explains what this turn shows for the first time, marked as given; "" when none.
+func _tip() -> String:
+	var tip := LillomonTips.next(battle, known, told)
+	if tip == "":
+		return ""
+	told[tip] = true
+	return texts.t(tip)
+
+
+func _finish() -> void:
+	if battle.won():
+		await _reward()
+		_end(true, false)
+	else:
+		LillomonSound.play("defeat")
+		await _say(texts.t("lost") % battle.mine.name())
+		_end(false, false)
+
+
+func _on_rest(e: Dictionary) -> void:
+	LillomonSound.play("rest")
+	LillomonEffects.burst(self, "viento", _centre(e.who), 14)
+	_show_aliento()
+	_show_chips(e.who)
+	await _say(texts.t("rests") % _monster(e.who).name())
+
+
+func _on_blocked(e: Dictionary) -> void:
+	LillomonEffects.blink(_sides[e.who].sprite, 2)
+	await _say(texts.t("blocked") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+	_show_chips(e.who)
+
+
+func _on_state(e: Dictionary) -> void:
+	LillomonSound.play("down")
+	_show_chips(e.who)
+	await _say(texts.t("got_state") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+
+
+func _on_recovered(e: Dictionary) -> void:
+	_show_chips(e.who)
+	await _say(texts.t("recovered") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+
+
+func _on_stage(e: Dictionary) -> void:
+	_show_chips(e.who)
+	LillomonSound.play("up" if e.by > 0 else "down")
+	LillomonEffects.arrows(self, _centre(e.who), e.by > 0, LillomonPalette.BUTTON if e.by > 0 else LillomonPalette.ACCENT)
+	LillomonEffects.number(self, _centre(e.who) + Vector2(-20, -120), "+" if e.by > 0 else "−",
+		LillomonPalette.HP if e.by > 0 else LillomonPalette.ACCENT)
+	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_2" if absi(e.by) > 1 else "")
+	await _say(texts.t(key).format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
+
+
+func _on_maxed(e: Dictionary) -> void:
+	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down").format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
+
+
+func _on_tick(e: Dictionary) -> void:
+	LillomonSound.play("weak")
+	LillomonEffects.blink(_sides[e.who].sprite, 2)
+	_drain(e.who, e.left)
+	await _say(texts.t("tick") % [_monster(e.who).name(), texts.t("state_" + e.state)])
+	if e.fainted:
+		await _fall(e.who)
+
+
+func _on_item(e: Dictionary) -> void:
+	var who: String = e.get("who", "mine")
+	LillomonSound.play("heal")
+	LillomonEffects.burst(self, "luz", _centre(who), 24)
+	_show_aliento()
+	_show_chips(who)
+	create_tween().tween_property(_sides[who].bar, "value", _monster(who).hp, 0.3)
+	_colour_bar(_sides[who].bar)
+	await _say(texts.t("used_item" if who == "mine" else "foe_item") % [texts.t("item_a_" + e.item), _monster(who).name()])
+
+
+func _on_drain(e: Dictionary) -> void:
+	_show_aliento()
+	LillomonSound.play("down")
+	LillomonEffects.arrows(self, _centre(e.who), false, LillomonPalette.ALIENTO)
+	await _say(texts.t("drained") % _monster(e.who).name())
+
+
+func _on_switch(e: Dictionary) -> void:
+	if e.who == "foe":
+		await _say(texts.t("foe_switch"))
+		await _on_next(e)
+		return
+	var sprite: Control = _sides["mine"].sprite
+	if sprite.modulate.a > 0.0 and not _hurried():
+		_message.text = texts.t("switch_out") % _sides["mine"].name.text
+		var out := create_tween()
+		out.tween_property(sprite, "modulate:a", 0.0, 0.2)
+		await out.finished
+	_refresh("mine")
+	_slide_in("mine")
+	LillomonSound.play("up")
+	await _say(texts.t("switch_in") % battle.mine.name())
+
+
+func _on_next(e: Dictionary) -> void:
+	if e.has("fallen"):
+		var shares := battle.rewards(e.fallen)
+		battle.paid.append(e.fallen)
+		await _pay(shares, "gains")
+		_refresh("mine")
+	_refresh("foe")
+	_slide_in("foe")
+	await _say(texts.t("foe_next") % battle.foe.name())
+
+
+## The treat is held out: the creature hops up and joins, or eats it and goes.
+func _on_capture(e: Dictionary) -> void:
+	_message.text = texts.t("throw") % texts.t("item_a_" + e.item)
+	LillomonSound.play("throw")
+	var sprite: Control = _sides["foe"].sprite
+	var treat := LillomonWidgets.object(e.item, 72)
+	treat.size = Vector2(72, 72)
+	treat.z_index = 6
+	add_child(treat)
+	var from := _centre("mine") - treat.size / 2.0
+	var to := _centre("foe") - treat.size / 2.0 + Vector2(0, sprite.size.y * 0.3)
+	treat.position = from
+	if not _hurried():
+		var flight := create_tween()
+		flight.tween_property(treat, "position:x", to.x, 0.4)
+		flight.parallel().tween_property(treat, "position:y", minf(from.y, to.y) - 160.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		flight.tween_property(treat, "position:y", to.y, 0.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		await flight.finished
+		LillomonSound.play("wobble")
+		var sniff := create_tween()
+		sniff.tween_property(sprite, "scale", Vector2.ONE, 0.2)
+		sniff.tween_interval(0.5)
+		await sniff.finished
+	treat.queue_free()
+	if e.caught:
+		LillomonSound.play("caught")
+		LillomonEffects.burst(self, "luz", _centre("foe"), 40)
+		if not _hurried():
+			var home := sprite.position.y
+			var hop := create_tween()
+			for i in 2:
+				hop.tween_property(sprite, "position:y", home - 36.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+				hop.tween_property(sprite, "position:y", home, 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			await hop.finished
+		await _say(texts.t("caught") % battle.foe.name())
+		await _wait()
+	else:
+		LillomonEffects.burst(self, "neutral", _centre("foe"), 20)
+		create_tween().tween_property(sprite, "modulate:a", 0.0, 0.35)
+		await _say(texts.t("escaped") % battle.foe.name())
+
+
+func _on_yielded(_e: Dictionary) -> void:
+	pass
+
+
+func _on_left(_e: Dictionary) -> void:
+	create_tween().tween_property(_sides["foe"].sprite, "modulate:a", 0.0, 0.35)
+	await _say(texts.t("left") % battle.foe.name())
+
+
+func _on_technique(e: Dictionary) -> void:
+	var actor := _monster(e.who)
+	var other := "foe" if e.who == "mine" else "mine"
+	var family: Dictionary = LillomonTechniques.FAMILIES[e.technique]
+	var element := LillomonTechniques.element(e.technique)
+	_message.text = texts.t("used") % [actor.name(), LillomonTechniques.label(e.technique, e.rank, texts.language)]
+	_show_aliento()
+	_show_chips(e.who)
+	LillomonSound.play(element)
+	if not LillomonTechniques.hits(e.technique):
+		_act(e.who, [[WINDUP, 0.5]])
+		LillomonEffects.burst(self, element, _centre(e.who if family.get("on", "foe") == "self" else other), 24)
+		await _wait()
+		return
+	if LillomonTechniques.is_signature(e.technique):
+		_act(e.who, [[WINDUP, 0.5]])
+		if _hurried():
+			LillomonEffects.flash(self, LillomonEffects.COLOURS[element][0])
+		else:
+			await LillomonEffects.sweep(self, element, e.who == "mine", face(_monster(e.who).species))
+	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
+	if _hurried():
+		LillomonEffects.burst(self, element, _centre(other))
+	else:
+		await LillomonEffects.attack(self, element, _centre(e.who), _centre(other), _sides[other].sprite.size.y * 0.42, arc_ceiling())
+	if e.missed:
+		await _say(texts.t("missed"))
+		return
+	var reads := LillomonElements.reads(e.effect)
+	LillomonSound.play("strong" if reads > 0 or e.crit else ("weak" if reads < 0 else "hit"))
+	LillomonEffects.hit_flash(_sides[other].sprite)
+	LillomonEffects.blink(_sides[other].sprite)
+	_shake(_sides[other].sprite)
+	_act(other, [[HURT, 0.6]], not e.fainted)
+	if reads > 0 or e.crit:
+		LillomonEffects.shake(self)
+	LillomonEffects.number(self, _centre(other) + Vector2(-30, -120), "-%d" % e.damage,
+		LillomonPalette.XP if e.crit else (LillomonPalette.ACCENT if reads > 0 else Color.WHITE))
+	_drain(other, e.left)
+	if e.has("user_left"):
+		_drain(e.who, e.user_left)
+	_show_aliento()
+	if e.crit:
+		_message.text += " " + texts.t("marked_hit" if e.get("marked", false) else "crit")
+	if reads != 0:
+		_message.text += " " + texts.t("strong" if reads > 0 else "weak")
+	await _wait()
+	if e.fainted:
+		await _fall(other)
+	if e.get("user_fainted", false):
+		await _fall(e.who)
+
+
+## Brings `who`'s health bar down to `left`.
+func _drain(who: String, left: float) -> void:
+	var bar: ProgressBar = _sides[who].bar
+	bar.get_theme_stylebox("fill").bg_color = LillomonPalette.HP if left > bar.max_value * 0.3 else LillomonPalette.HP_LOW
+	var tween := create_tween()
+	tween.tween_interval(0.12)
+	tween.tween_property(bar, "value", left, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _fall(who: String) -> void:
+	var sprite: Control = _sides[who].sprite
+	var home := sprite.position.y
+	if who == "foe" and battle.yielded != null:
+		pose(who, REST)
+		LillomonSound.play("faint")
+		sprite.pivot_offset = Vector2(sprite.size.x / 2.0, sprite.size.y)
+		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82), 0.25)
+		await _say(texts.t("yielded") % _sides[who].name.text)
+		return
+	LillomonSound.play("faint")
+	var fall := create_tween()
+	fall.tween_property(sprite, "position:y", home + 90.0, 0.4)
+	fall.parallel().tween_property(sprite, "modulate:a", 0.0, 0.4)
+	fall.tween_property(sprite, "position:y", home, 0.0)
+	await _say(texts.t("fainted") % _sides[who].name.text)
+
+
+## Experience for a win, for the foes not paid as they fell.
+func _reward() -> void:
+	if battle.caught == null:
+		LillomonSound.play("victory")
+	await _pay(battle.rewards(), "caught_gains" if battle.caught != null else "won")
+
+
+## Gives out `shares` ([[creature, experience]]) at once: the creature that is out fills its bar
+## and may grow or evolve on screen, saying `line`; the rest of the party is told in a line each.
+func _pay(shares: Array, line_key: String) -> void:
+	for share in shares:
+		var m: LillomonMonster = share[0]
+		var was := m.name()
+		var knew := m.learnt()
+		var used := m.techniques()
+		var grown := m.gain(share[1])
+		if share[1] == 0:
+			# It can take no more, from this fight (LillomonBattle.LEVELS_A_FIGHT) or at all: only the win is told.
+			if m == battle.mine and line_key == "won":
+				await _say(texts.t("won_top" if m.level >= LillomonMonster.MAX_LEVEL else "won_full") % was)
+			continue
+		if m != battle.mine:
+			if line_key == "gains" and grown.levels == 0:
+				continue
+			var line: String = texts.t("gains") % [was, share[1]]
+			if grown.levels > 0:
+				line += " " + texts.t("level_up") % [was, m.level]
+			await _say(line)
+			if grown.evolved_to != "":
+				await _say(texts.t("evolved") % m.name())
+			await _tell_rank(m, grown.levels)
+			await _tell_learnt(m, knew, used)
+			continue
+		create_tween().tween_property(_xp, "value", _xp.max_value if grown.levels > 0 else m.xp, 0.45)
+		await _say(texts.t(line_key) % [was, share[1]])
+		if grown.levels > 0:
+			LillomonSound.play("levelup")
+			LillomonEffects.burst(self, "neutral", _centre("mine"), 30)
+			_sides["mine"].level.text = texts.t("level") % m.level
+			_xp.max_value = m.xp_to_next()
+			_xp.value = 0
+			create_tween().tween_property(_xp, "value", m.xp, 0.4)
+			_sides["mine"].bar.max_value = m.max_hp()
+			_sides["mine"].bar.value = m.hp
+			await _say(texts.t("level_up") % [was, m.level])
+		if grown.evolved_to != "":
+			await _evolve()
+		await _tell_rank(m, grown.levels)
+		await _tell_learnt(m, knew, used)
+
+
+## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank.
+func _tell_rank(m: LillomonMonster, levels: int) -> void:
+	if levels <= 0 or LillomonTechniques.rank(m.level - levels) == m.rank():
+		return
+	var hits: Array = m.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and not LillomonTechniques.is_signature(t))
+	if not hits.is_empty():
+		await _say(texts.t("learns_rank") % [m.name(), ", ".join(hits.map(func(t: String) -> String: return LillomonTechniques.label(t, m.rank(), texts.language)))])
+
+
+## Says each technique `m` has learnt since it knew `knew`, which of those it `used` it has left for
+## it, and where to choose once it knows too many.
+func _tell_learnt(m: LillomonMonster, knew: Array, used: Array) -> void:
+	var told := false
+	for t: String in m.learnt():
+		if not knew.has(t):
+			await _say(texts.t("learns_signature" if LillomonTechniques.is_signature(t) else "learns") % [m.name(), LillomonTechniques.label(t, m.rank(), texts.language)])
+			told = true
+	if not told or m.learnt().size() <= LillomonTechniques.KNOWN:
+		return
+	var left: Array = used.filter(func(t: String) -> bool: return not m.techniques().has(t))
+	if left.is_empty():
+		await _say(texts.t("learns_more") % [m.name(), LillomonTechniques.KNOWN])
+	else:
+		await _say(texts.t("learns_leaves") % [m.name(), LillomonTechniques.KNOWN, LillomonTechniques.label(left[0], m.rank(), texts.language)])
+
+
+## The creature flickers into what it becomes.
+func _evolve() -> void:
+	var sprite: TextureRect = _sides["mine"].sprite
+	pose("mine", REST)
+	var old := sprite.texture
+	var new: Texture2D = LillomonWidgets.grounded(_art("mine", battle.mine.species, ""))
+	LillomonSound.play("evolve")
+	if not _hurried():
+		var wait := 0.22
+		for i in 9:
+			sprite.texture = new if i % 2 == 0 else old
+			sprite.modulate = Color(3, 3, 3) if i % 2 == 0 else Color.WHITE
+			await get_tree().create_timer(wait).timeout
+			wait *= 0.8
+	sprite.texture = new
+	sprite.modulate = Color.WHITE
+	LillomonEffects.burst(self, "viento", _centre("mine"), 60)
+	LillomonEffects.burst(self, "neutral", _centre("mine"), 40)
+	_sides["mine"].name.text = battle.mine.name()
+	await _say(texts.t("evolved") % battle.mine.name())
+	await _wait()
+
+
+func _lunge(sprite: Control, direction: float) -> void:
+	var home := sprite.position
+	var tween := create_tween()
+	tween.tween_property(sprite, "position", home + Vector2(36 * direction, 0), 0.1)
+	tween.tween_property(sprite, "position", home, 0.12)
+
+
+func _shake(sprite: Control) -> void:
+	var home := sprite.position
+	var tween := create_tween()
+	tween.tween_interval(0.25)
+	for x in [10, -10, 6, -6, 0]:
+		tween.tween_property(sprite, "position", home + Vector2(x, 0), 0.04)

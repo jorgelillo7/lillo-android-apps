@@ -3,8 +3,10 @@
 #   scripts/engine-shot.sh [--landscape|--store|--tablet|--tablet-portrait] [--progress <file.cfg>] engine/<game> <out.png> <seconds> [-- game options]
 # Upright 540x1170 unless --landscape (1170x540) or --store (1080x2424, drawn off-screen at
 # Play's phone size; the game's main scene must call LilloCapture.rehost) or --tablet (2560x1600,
-# a 10" tablet sideways, the same way) or --tablet-portrait (1600x2560, the tablet upright). --progress puts a settings.cfg in the game's
-# user folder for the shot (e.g. stars for a level map) and restores the player's own afterwards.
+# a 10" tablet sideways, the same way) or --tablet-portrait (1600x2560, the tablet upright). --progress shows the game with that
+# settings.cfg (e.g. stars for a level map); without it, with the player's own. Either way the game
+# runs on a copy, passed as --settings (LilloSettings.OPTION): a shot never writes the player's
+# file, and shots may run side by side.
 # Needs the screen unlocked: with it locked Godot draws nothing (use the emulator instead). With no
 # picture it fails and prints Godot's errors, which are usually the reason (a script that does not
 # compile), before blaming the screen.
@@ -35,12 +37,14 @@ case "$(uname -s)" in
   Darwin) data="$HOME/Library/Application Support/Godot/app_userdata/$name" ;;
   *) data="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/$name" ;;
 esac
+sample="$(mktemp -d)"
+trap 'rm -rf "$sample"' EXIT
 if [ -n "$progress" ]; then
-  mkdir -p "$data"
-  [ -f "$data/settings.cfg" ] && mv "$data/settings.cfg" "$data/settings.cfg.player"
-  cp "$progress" "$data/settings.cfg"
-  trap 'rm -f "$data/settings.cfg"; [ -f "$data/settings.cfg.player" ] && mv "$data/settings.cfg.player" "$data/settings.cfg"' EXIT
+  cp "$progress" "$sample/settings.cfg"
+elif [ -f "$data/settings.cfg" ]; then
+  cp "$data/settings.cfg" "$sample/settings.cfg"
 fi
+set -- "$@" --settings="$sample/settings.cfg"
 extra=()
 [ -n "$shot_size" ] && extra=(--shot-size="$shot_size")
 # A stale picture from an earlier run must not pass for this one, and Godot's own errors are what

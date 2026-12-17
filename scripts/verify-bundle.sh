@@ -25,7 +25,8 @@ echo "== Version"
 echo "$manifest" | grep -oE '(versionCode|versionName)\([^)]*\)=[^ ]+' | sed -E 's/\([^)]*\)//'
 
 echo "== Permissions"
-echo "$manifest" | grep -A1 'E: uses-permission' | grep -oE '"[^"]+"' | tr -d '"' | sort -u
+permissions="$(echo "$manifest" | grep -A1 'E: uses-permission' | grep -oE '"[^"]+"' | tr -d '"' | sort -u || true)"
+echo "${permissions:-none}"
 
 echo "== Native libraries (Play warns about missing debug symbols if any)"
 unzip -l "$aab" | awk '/\.so$/ {print $4}' | sed 's#.*/##' | sort -u

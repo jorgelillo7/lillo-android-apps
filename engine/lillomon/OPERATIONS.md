@@ -1,0 +1,217 @@
+# Lillomon: operations
+
+In open testing on Google Play (see "Play listing"). Commands run from the repo root.
+
+## Test, look, build
+
+```bash
+scripts/engine-test.sh engine/lillomon                       # GUT: rules, maps, tiles and the story through main.gd
+scripts/engine-shot.sh [--landscape] engine/lillomon /tmp/a.png 3 -- --lang=es --fresh --at=casco,12,9 --screen=team
+scripts/engine-export.sh --arm64 engine/lillomon /tmp/lillomon.apk   # signed with Godot's debug key
+```
+
+A shot 540 across shows the world's tiles a third larger than a phone does (the zoom keeps an art
+pixel on whole screen pixels: 2 at 540 and 720, 3 at 1080, 4 at 1440). To judge the world, shoot it
+with `--store` (1080 x 2424).
+
+Screens also include `difficulty`; on `--screen=leader`, `--strike=<element>,<flight>,<mark>[,foe]`
+freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead creature's signature, `--evolve=1` grows the creature that is out and `--nearly=1` leaves it one point from its next level. `--state=<state>` starts the fight with both creatures in that state, `--face=up|down|left|right` with `--at` turns the player and presses the action (`--at=canada,26,2 --face=up` is the bramble's menu; `--breath=<n>` leaves the party that much breath), and `--team=a,b,c` on the team screen fills the party. `--screen=techniques --of=<species> --level=N` opens the picker of any creature. A switch with no
+value other than `--fresh` is written `--name=1`.
+
+Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,
+`--starter=<species>`, `--level=<n>` and `--screen=<name>`. Screens: `battle`, `wild` (`--foe=`,
+`--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
+plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
+`entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).
+
+## Before sending a build
+
+1. `scripts/engine-test.sh engine/lillomon`.
+2. `scripts/emulator.sh start --headless`, then `engine/lillomon/tools/smoke_test.sh`: the exported
+   APK installed clean, the opening played to the first fight, the team screen closed with back,
+   the game killed and continued, then turned sideways. Read its screenshots in
+   `build/smoke-test/lillomon/`: a tap that misses still passes. `scripts/emulator.sh stop` after.
+3. Bump `version/code` and `version/name` in `export_presets.cfg` and `config/version` in
+   `project.godot` (the closing screen and the feedback message show it), and add a row to
+   `release-notes.md`.
+
+To try a late point of the demo on the emulator without playing up to it, write a save and put it
+there, then play from the terminal:
+
+```bash
+python3 engine/lillomon/tools/stage_save.py /tmp/s.cfg realsitio 7 9 10 aprendiz_1 aprendiza_2
+engine/lillomon/tools/stage_save.sh /tmp/s.cfg
+engine/lillomon/tools/drive.sh up up a wait 2 key DPAD_DOWN key ENTER shot /tmp/now.png
+```
+
+Right after the emulator boots another app can take the screen from a game started by hand; the
+smoke test checks the game is in front.
+
+**Nothing borrowed.** Before it ships, every new creature (name, look and idea), technique name
+and battle line, in Spanish and in English, is checked against the big creature franchises'
+lists; a match or a near-match is renamed or redrawn. Technique ids in `game/techniques.gd` are
+internal and stay when a name changes, so saved games keep working.
+
+## Play listing
+
+In open testing on Google Play (anyone with the link:
+`https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
+with `scripts/engine-release.sh engine/lillomon --track beta`, plus
+`--listing` when its texts or images changed. The listing is in
+`play/src/main/play/`: texts, icon, feature graphic, 6 phone and 6 tablet screenshots in Spanish and
+English, and the release notes. To redraw the graphics:
+
+```bash
+.venv/bin/python engine/lillomon/tools/art/icon.py --cut           # the mascot's close-up, cut again from tools/art/source/icon/ (without --cut: a new billed drawing)
+.venv/bin/python engine/lillomon/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
+engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game
+.venv/bin/python engine/lillomon/tools/generate_store_assets.py    # play/src/main/play/listings/
+```
+
+What Play Console asks for the first time, all by hand (the API cannot create an app):
+
+| Form | Answer |
+|---|---|
+| Package name | `com.jorgelillo.lillomon` |
+| App or game | Game · category **Role Playing** · Free · default language Spanish (Spain) |
+| Privacy policy | `https://jorgelillo7.github.io/privacy/lillomon/` |
+| App access | All functionality is available without special access |
+| Ads | No |
+| Content rating | IARC questionnaire, category **Game**. Violence: **yes**, between fantasy creatures only, never against people: cartoon pixel art, turn-based, no blood or wounds, a beaten creature faints and is healed; no fear content, sex, nudity, crude language, drugs, alcohol, tobacco or gambling; no purchases; users can't interact, chat or exchange content in the game; no location shared. Expected: PEGI 3 or 7 / ESRB Everyone |
+| Target audience | 13+ (13–15, 16–17, 18+), as the other games: under-13s bring in the Families policy |
+| Data safety | **No data collected, no data shared.** No internet permission and no other permission. "Send feedback" hands a text to the phone's share menu for the player to send themselves: nothing goes to the developer from the game. Data encrypted in transit: not applicable. Deletion request: not applicable (nothing leaves the phone) |
+| Advertising ID | No |
+| Government, financial, health, news | No / no financial features / no health features / not a news app |
+| Store listing | `play/src/main/play/listings/<locale>/` |
+| Release notes | `play/src/main/play/release-notes/<locale>/default.txt` |
+| Category and tags | Role Playing; tags Adventure, Casual, Turn-based role-playing |
+
+The first open test needed three things by hand after the upload: the API only creates a draft on an
+app never published ("Only releases with status draft may be created on draft app"), so the draft was
+sent for review from Publishing overview; once approved, the track's device segment showed paused
+("Este segmento está en pausa"), and resuming it is a change of its own that goes for review too.
+Until it is resumed and approved, the testing link answers "App not available".
+
+The saved games are in the device's backup (`user_data_backup/allow=true`), which the privacy page
+says; a change to that setting changes the page too.
+
+## Balance
+
+```bash
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit         # each starter against each trainer, coins, who speaks
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- audit normal turns hilaria   # what one fight's turns are made of
+```
+
+Two bots play under the real rules (wild levels, treats, the vet's fee, prizes): `naive` always
+uses its hardest hit; `thinker` changes creature on a bad matchup, spends only the strength a
+knock-out needs, works on the figures and eats when hurt. The gap between them is what thinking is
+worth, and a change to a fight rule is judged by it. The route prints the level each trainer is met
+at; `MEETS` in the tool, the teams `duel` and `audit` use, is kept near those. A trainer added to a
+map goes into the tool's `TRAINERS`, in the order the map gives them.
+
+- **The route** (`easy|normal|hard`, optionally `naive|thinker`): for each starter, wild fights, lost
+  fights, coins and levels at each gate. On normal the naive bot reaches the stamp after about
+  seven wild fights and one lost fight, most often to the leader; on tough after three to five lost.
+- **`duel`**: the share of fights each bot wins against each trainer with the team a player has
+  there (`MEETS`). On normal the naive bot wins nine in ten against the first trainers and about
+  four in ten against the leader; the thinker about seven in ten. On tough the leader is one in
+  nine and about half: the aim normal had while she stood at level 12, where a player who only
+  pressed the hardest hit met a wall at the first stamp. `audit` gives the same by starter; the
+  three stay within twenty points of each other on normal. A third bot, `rester`, rests before
+  every hit: it must stay under the thinker, or resting has become the whole answer.
+  `hilaria+chivasco` is the leader met with La Cañada's fire creature in the team, in the place
+  of Parlotín. It lifts the thinker to about nine in ten on normal. It does not help the naive
+  bot, which never brings a creature out by choice and has lost a sturdier third one: in `duel`
+  it wins about three in ten where it won four, and `audit` gives Cangrillo 2 in a hundred
+  against 36 and Lagarroca 7 against 44; only Chispín, with no other answer to her team, rises
+  (26 to 72). A Chivasco is a tool for whoever switches, not a free gain. On tough it is the way through for whoever began with Chispín, whose lightning the
+  leader's earth stops: `audit hard` gives that starter none in a hundred and a third without it,
+  and about four in ten and six in ten with it. The rival's second fight is met with the others
+  three levels under the starter, as the route has them by then: he rises with the best creature,
+  so on tough it is the fight the thinker loses most (one to two losses a game). The route
+  played by the tool ends at the first stamp; the trainers past it (`BEYOND`, the Vega del Jarama)
+  are met only in `duel`, where on normal every bot wins at least eight in ten.
+- A technique's second strength opens at level 8 and its third at 26
+  (`LillomonTechniques.RANK_LEVELS`): the second is in hand before the first leader, whose team
+  stands at 11.
+
+Run both after changing a team, a reward, a price or a rule of the fight.
+
+The champion (Luisín, map `luisin`, npc field `champion`) is outside all of this: six final forms
+at level 60 played as on hard, a side visit nobody has to win. He has no `team`, so the audit, the
+duels and the trainer tests leave him alone; losing to him heals the team in his room.
+
+## Names
+
+Every new technique name, in both languages, is checked before it ships:
+`python3 scripts/check_names.py --from-gd engine/lillomon/game/techniques.gd` (or the names as
+arguments). It fails on any Pokémon move name (Spanish, Latin American Spanish, English) or Golden
+Sun ability name, and names must also read clearly to any player.
+
+## Maps and art
+
+- Maps are the rows of characters in `game/maps.gd` (legend at its top); a new standing thing is a
+  letter in `view/tiles.gd` and a drawing in `tools/generate_tiles.py`.
+- Tiles, the things on the ground (lamp, statue, cedar…), people, marks, the icon and sounds:
+  `tools/generate_*.py` (`.venv/bin/python`), drawn by code. The icon's scene is drawn by code round the mascot's
+  close-up, `assets/icons/source/parlotin_bust.png` (`tools/art/icon.py`, Gemini; the folder has a `.gdignore`, so it
+  is not imported or shipped).
+- People: a map's `actor` names a walking sheet in `assets/actors/`; whoever fights also has a
+  figure for the fight under the same name in `assets/trainers/`, and a portrait in
+  `assets/portraits/` under their id, their `name` or their actor (a test holds every trainer to
+  the three).
+  `generate_actors.py --sheet out.png` shows the whole cast side by side.
+- Town maps (`LillomonTown.MAPS`) end in a ring road and blocks of flats past their edge, and their
+  roads get lines and crossings by themselves; a country map ends in woods.
+- Creatures, portraits, buildings, backdrops and the cover: `tools/art/*.py`, drawn by Gemini and
+  billed per image. The cover and the portraits are kept as drawn in `tools/art/source/` (outside
+  the game); the portraits are cut from there to the game's pixel grain, and `portraits.py --recut`
+  cuts them again with no new image. `buildings.py` also draws the few standing things too rich
+  for code (the sculpture, the playground), into `assets/objects/`. `poses.py` draws each creature's
+  fighting poses from its own picture, one sheet of four frames a creature, kept in
+  `tools/art/source/sheets/`; `poses.py --cut` cuts them again with no new image. `backs.py` does the
+  same from behind, for the player's side of a fight (`assets/creatures/back/`): the creatures a
+  player can have before the first stamp have one, and any other shows its front there.
+  `trainers.py` draws the people who fight whole, from their portraits, into `assets/trainers/`
+  under the name of their walking sheet. `scenes.py` keeps the backdrops and both covers as drawn
+  in `tools/art/source/`. A prompt never names an existing character; every new creature is checked by
+  eye against the known ones of the genre before it is kept.
+
+## The real places
+
+The maps follow Coslada's street map (OpenStreetMap), west to east; keep the order when a map changes
+(`scripts/place_map.py` draws the real places on the map, `scripts/commons_refs.py` fetches photos of one).
+
+| Map | Real place | Where it really is | Leads to |
+|---|---|---|---|
+| `granja` | invented farm | north of the Humedal in the game only | `humedal` |
+| `humedal` | Parque del Humedal | the south-west | `puerto` (north-west) |
+| `puerto` | Barrio del Puerto | north-west of the Humedal, west of the station | `casco` (east) |
+| `casco` | Plaza Mayor and the town hall; Coslada Central south-east of it | the centre-west | `valleaguado` (east) |
+| `valleaguado` | Avenida de José Gárate with the Woman's roundabout; south of it the library, the pond and its shopping centre (El Estanque, a made-up name); north of it the sports centre | the centre and north-east | `estacion` (north) |
+| `estacion` | Barrio de la Estación | the far north-east | `canada` |
+| `canada` | Cañada Real, with the Hospital del Henares beside it | runs north to south between Coslada and San Fernando; the game crosses it going east | `realsitio` |
+| `realsitio` | Plaza de España (the town hall where the Royal Cloth Factory stood, olive trees, the round steps) to the west; Plaza de Fernando VI with the statue among cedars to the east, a pedestrian street between them; then the Paseo de los Chopos and the Jarama | the east | |
+
+## Controller
+
+A controller or a keyboard plays the whole game (`view/keys.gd`, wired in `main.gd`): directions
+walk and move the focus, A talks and presses, B goes back, Start, X or Y opens the team. On the
+emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_START`.
+
+## Saved games
+
+`game/save.gd` writes version 5. Older saves load: a missing difficulty is normal, an item's
+former name is mapped (`LillomonItems.FORMER`), and a creature with no chosen techniques uses its
+usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
+
+## Slim engine
+
+`engine-profile.py` leaves out of Godot what the game does not use (Summandos' set): the arm64
+APK is 22 MB (beta 0.14.2) where the full engine gave 30 at beta 0.9.7. `scripts/engine-template.sh engine/lillomon` builds the template
+(`export/template-release.apk`, git-ignored) when the profile or Godot's version changes, and
+`scripts/engine-export.sh` uses it by itself. Run the smoke test after any rebuild: what the
+profile removes only fails on the phone.

@@ -4,14 +4,16 @@
 # app/src/main/play/release-notes/<locale>/default.txt; this workflow only ships it.
 #
 #   upload  + internal     the usual first step: test it from the opt-in link
+#   promote + beta         open testing: anyone with the link joins, after Google's review
 #   promote + production   then move that same bundle on, without building again
 #   upload  + production   straight to production, when no testing round is needed
 #   listing                only the store texts and graphics, for a listing that failed after its
 #                          bundle went through (the versionCode cannot be uploaded twice)
-#   + draft                the app's first production release: Google only accepts a draft on an
-#                          app never published; send it for review in Play Console (Publishing overview)
+#   + draft                the app's first release on a public track (open testing or production):
+#                          Google only accepts a draft on an app never published; send it for review
+#                          in Play Console (Publishing overview)
 #
-# Production waits for an approval (the "production" environment). Each app's upload key lives in
+# Production waits for an approval (the "production" environment); open testing does not. Each app's upload key lives in
 # its own environment (named like the app folder); scripts/set-release-secrets.sh puts it there.
 # The Play service account needs no stored key: GitHub's OIDC token is exchanged for it through
 # Workload Identity Federation (Google Cloud project lilloapps-play-publishing, pool "github"),
@@ -30,23 +32,23 @@ on:
       app:
         description: App
         type: choice
-        options: [christmas-countdown, decision-wheel, whos-lying, tournaments, league-cards, slipper, stadium-events, summandos, minigolf]
+        options: [christmas-countdown, decision-wheel, whos-lying, tournaments, league-cards, slipper, stadium-events, summandos, minigolf, lillomon]
       action:
         description: "upload: build and upload this version · promote: move the internal release on · listing: only the store listing (texts and graphics)"
         type: choice
         options: [upload, promote, listing]
         default: upload
       track:
-        description: Track
+        description: "Track (beta: open testing)"
         type: choice
-        options: [internal, production]
+        options: [internal, beta, production]
         default: internal
       listing:
         description: Also publish the store listing (texts and graphics)
         type: boolean
         default: false
       draft:
-        description: "Draft release (an app's first production release): send it for review in Play Console"
+        description: "Draft release (an app's first open testing or production release): send it for review in Play Console"
         type: boolean
         default: false
       dry_run:

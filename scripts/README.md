@@ -21,6 +21,7 @@ the script.
 | `check_link_targets.py` | Each link a built APK or bundle answers has one component, so Android shows no chooser | `engine-export.sh` |
 | `check_registrations.py` | Every app folder is registered where the repo lists apps (Gradle, Release choices, docs, specs) | CI |
 | `new_app.py` | Generates a new Compose app from `templates/compose-app/` (module files, tests, listing, docs, spec, Gradle include, Release choice) that builds and passes its tests; CI's New app workflow generates and builds one | hand, CI |
+| `check_names.py` | Checks game names (or every technique in a `.gd` file with `--from-gd`) against Pokémon move names and Golden Sun ability names, so a game never reuses one | hand |
 | `check_scripts_index.py` | Every `scripts/` folder has a README naming each of its scripts | CI |
 | `check_android_env.py` | The local Android setup's health against what the repo says about it, as one table | hand |
 | `play_status.py` | Every app's version here next to what each Google Play track holds | CI |
@@ -51,6 +52,9 @@ the script.
 | `engine-shot.sh` | A screenshot of a game drawn by the real renderer on the Mac | hand |
 | `engine_capture_lib.sh` | The loop of a game's store-screenshot capture: every device and locale, its raw folder made | library |
 | `engine-assets.sh` | Fetches a game's third-party models, each pinned by checksum | hand |
+| `engine_board.py` | Several screenshots of an engine game on one board, upright, sideways or both | hand |
+| `place_map.py` | A street map with named places marked, to lay a game's maps out as the real town is | hand |
+| `commons_refs.py` | Photos of a real place from Wikimedia Commons on one board, to draw a building from | hand |
 | `engine_icon_preview.py` | One image to judge a game's launcher icon before a release | hand |
 | `engine_profile_check.py` | A game's code uses nothing its engine profile leaves out | hand |
 | `glb_add_animations.py` | Copies named animations from rig `.glb` files into a character that ships without them | hand |

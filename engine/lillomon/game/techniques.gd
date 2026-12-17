@@ -1,0 +1,200 @@
+## Technique families. Each has three ranks unlocked by level; a rank costs more aliento, hits
+## harder, is likelier to leave its mark and has a name of its own, and the player chooses which to
+## use. A line's last form also has a signature: one technique no other species learns.
+class_name LillomonTechniques
+extends RefCounted
+
+const RANK_LEVELS := [1, 8, 26]
+const REST := "rest"
+## What a turn of rest gives back, as a share of the full aliento.
+const REST_SHARE := 0.5
+const ACCURACY := 100
+## The most techniques a creature uses: the last ones it learnt.
+const KNOWN := 3
+
+## What a state does: `turns` it lasts, `tick` the share of full health lost at the end of each
+## turn, `slow` the share of speed kept, `skip` the chance in 100 of losing the turn. A state
+## that always takes the turn ends when it has taken one. Four work on what a fight is made of:
+## sofocado gets no breath back at the end of a turn and half of a rest's; asustado cannot reach
+## its highest rank; deslumbrado's hits are never strong by element nor critical; fichado takes
+## its next hit double, which spends the state.
+const STATES := {
+	"quemado": {"turns": 3, "tick": 0.1, "slow": 1.0, "skip": 0},
+	"empapado": {"turns": 3, "tick": 0.0, "slow": 0.5, "skip": 0},
+	"enredado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 30},
+	"aturdido": {"turns": 1, "tick": 0.0, "slow": 1.0, "skip": 100},
+	"sofocado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"asustado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"deslumbrado": {"turns": 2, "tick": 0.0, "slow": 1.0, "skip": 0},
+	"fichado": {"turns": 3, "tick": 0.0, "slow": 1.0, "skip": 0},
+}
+## What the hit that spends a mark is multiplied by.
+const MARKED := 2.0
+## The share of a rest's breath a winded creature gets.
+const WINDED_REST := 0.5
+## Turns a creature cannot be stunned again after a stun has taken its turn.
+const STUN_REST := 2
+## Aliento every creature gets back at the end of a turn.
+const BREATH := 2
+## The share of a hit a resting creature takes.
+const REST_COVER := 0.5
+## What the hit after a rest adds.
+const REST_BOOST := 1.5
+
+## id -> {es, en (one name, or one per rank for a family that hits), support (optional: a soft hit
+##        that always leaves its state, see is_support), of (optional: the one species
+##        that knows it, its last form's signature, learnt on growing into it), element, power [per rank; 0 does no damage], cost [per rank], accuracy (optional),
+##        state + chance [per rank] (optional: leaves the target in that state),
+##        stat + by + on ("self"/"foe") + chance [per rank] (optional: moves a stat a stage),
+##        and optional jobs: first (acts before speed is looked at), recoil (share of the damage the user
+##        takes), sip (share of the damage the user heals), breath [per rank] (aliento back to the user),
+##        drain [per rank] (aliento the target loses), pounce (times the damage on a target with a
+##        state), pierce (ignores the target's raised defence and its rest), cleanse (ends the user's state)}
+const FAMILIES := {
+	"embestida": {"es": ["Trompazo", "Embestida", "Atropello"], "en": ["Shove", "Barge", "Trample"], "element": "neutral", "power": [40, 60, 85], "cost": [2, 4, 7]},
+	"picotazo": {"es": ["Picotada", "Pico certero", "Pico martillo"], "en": ["Beak Jab", "Beak Strike", "Hammer Beak"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"pinza": {"es": ["Pinza", "Alicate", "Cascanueces"], "en": ["Pinch", "Squeeze", "Iron Vice"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"mordisco": {"es": ["Bocado", "Dentellada", "Colmillazo"], "en": ["Snap", "Chomp", "Savage Bite"], "element": "neutral", "power": [45, 65, 90], "cost": [2, 4, 7]},
+	"guardia": {"es": "Guardia", "en": "Brace", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"brio": {"es": "Coraje", "en": "Rally", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+		"stat": "attack", "by": 2, "on": "self", "chance": [100, 100, 100]},
+	"amago": {"es": "Farol", "en": "Bluff", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+		"stat": "attack", "by": -2, "on": "foe", "chance": [100, 100, 100]},
+	"zancadilla": {"es": "Zancadilla", "en": "Trip", "element": "neutral", "power": [0, 0, 0], "cost": [2, 2, 2],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100], "drain": [3, 3, 3]},
+	"ascua": {"es": ["Fogata", "Hoguera", "Incendio"], "en": ["Campfire", "Bonfire", "Wildfire"], "element": "fuego", "power": [50, 75, 105], "cost": [3, 6, 10],
+		"state": "quemado", "chance": [10, 25, 40]},
+	"chorro": {"es": ["Manguerazo", "Chaparrón", "Tromba"], "en": ["Hose Blast", "Downpour", "Cloudburst"], "element": "agua", "power": [50, 75, 105], "cost": [3, 6, 10],
+		"state": "empapado", "chance": [10, 25, 40]},
+	"pincho": {"es": ["Pincho", "Zarza", "Zarzal"], "en": ["Prickle", "Bramble", "Thicket"], "element": "planta", "power": [50, 75, 105], "cost": [3, 6, 10],
+		"state": "enredado", "chance": [10, 25, 40]},
+	"rafaga": {"es": ["Ventolera", "Ventarrón", "Temporal"], "en": ["Stiff Breeze", "High Wind", "Windstorm"], "element": "viento", "power": [50, 75, 105], "cost": [3, 6, 10],
+		"stat": "defence", "by": -1, "on": "foe", "chance": [15, 30, 50]},
+	"pedrada": {"es": ["Pedrusco", "Adoquinazo", "Rocazo"], "en": ["Pebble Toss", "Rock Hurl", "Boulder Crash"], "element": "roca", "power": [60, 90, 125], "cost": [4, 7, 11], "accuracy": 85},
+	"calambre": {"es": ["Calambre", "Chisporroteo", "Truenazo"], "en": ["Zap", "Crackle", "Thundercrack"], "element": "rayo", "power": [45, 70, 95], "cost": [3, 6, 10],
+		"state": "aturdido", "chance": [15, 25, 40]},
+	"chatarrazo": {"es": ["Chatarrazo", "Hierrazo", "Desguace"], "en": ["Scrap Bash", "Iron Smash", "Car Crusher"], "element": "metal", "power": [55, 85, 120], "cost": [4, 7, 11], "accuracy": 90},
+	"lodazo": {"es": ["Lodazo", "Fangazo", "Pantano"], "en": ["Mud Splat", "Mud Pit", "Quicksand"], "element": "tierra", "power": [45, 70, 95], "cost": [3, 6, 10],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [30, 45, 60]},
+	"destello": {"es": ["Flashazo", "Deslumbrón", "Solazo"], "en": ["Glint", "Dazzle", "Sunblaze"], "element": "luz", "power": [45, 70, 95], "cost": [3, 6, 10],
+		"stat": "attack", "by": -1, "on": "foe", "chance": [20, 30, 45]},
+	"susto": {"es": ["Susto", "Espanto", "Pánico"], "en": ["Fright", "Dread", "Terror"], "element": "oscuridad", "power": [50, 75, 105], "cost": [3, 6, 10]},
+	"fogonazo": {"es": ["Cohete", "Petardazo", "Traca"], "en": ["Sparkler", "Bottle Rocket", "Powder Keg"], "element": "fuego", "power": [65, 95, 130], "cost": [3, 6, 10], "recoil": 0.25},
+	"buche": {"es": ["Remojón", "Chapuzón", "Zambullida"], "en": ["Dip", "Plunge", "Splashdown"], "element": "agua", "power": [40, 60, 85], "cost": [2, 4, 7], "breath": [2, 3, 4]},
+	"savia": {"es": ["Raíces", "Hiedra", "Carnívora"], "en": ["Root Grab", "Strangle Vine", "Flytrap"], "element": "planta", "power": [40, 60, 85], "cost": [3, 6, 10], "sip": 0.4},
+	"soplido": {"es": ["Soplido", "Resoplido", "Huracanazo"], "en": ["Huff", "Whoosh", "Air Punch"], "element": "viento", "power": [35, 50, 70], "cost": [3, 5, 8], "first": true},
+	"parapeto": {"es": ["Valla", "Tapia", "Muralla"], "en": ["Barricade", "Stone Wall", "Fortress"], "element": "roca", "power": [40, 60, 85], "cost": [3, 6, 10],
+		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"descarga": {"es": ["Corrientazo", "Cortocircuito", "Apagón"], "en": ["Live Wire", "Short Circuit", "Blackout"], "element": "rayo", "power": [40, 60, 85], "cost": [3, 6, 10], "pounce": 1.5},
+	"limadura": {"es": ["Lija", "Sierra", "Taladro"], "en": ["Sandpaper", "Hacksaw", "Power Drill"], "element": "metal", "power": [40, 60, 85], "cost": [3, 6, 10],
+		"stat": "defence", "by": -1, "on": "foe", "chance": [50, 70, 90]},
+	"polvareda": {"es": ["Terrón", "Nube de polvo", "Polvareda"], "en": ["Dust Cloud", "Dust Devil", "Dust Storm"], "element": "tierra", "power": [40, 60, 85], "cost": [3, 6, 10], "drain": [2, 3, 4]},
+	"clarear": {"es": "Amanecer", "en": "Daybreak", "element": "luz", "power": [0, 0, 0], "cost": [3, 3, 3], "cleanse": true,
+		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"acecho": {"es": ["Acecho", "Emboscada", "Encerrona"], "en": ["Lurk", "Ambush", "Dead End"], "element": "oscuridad", "power": [45, 70, 95], "cost": [3, 6, 10], "pierce": true},
+	"rociada": {"es": "Rociada", "en": "Soaking", "support": true, "element": "agua", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "empapado", "chance": [100, 100, 100]},
+	"chamusquina": {"es": "Chamusquina", "en": "Singe", "support": true, "element": "fuego", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "quemado", "chance": [100, 100, 100]},
+	"enredo": {"es": "Enredo", "en": "Tangle", "support": true, "element": "planta", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "enredado", "chance": [100, 100, 100]},
+	"secarral": {"es": "Secarral", "en": "Dry Waste", "support": true, "element": "tierra", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "sofocado", "chance": [100, 100, 100]},
+	"contraluz": {"es": "Contraluz", "en": "Backlight", "support": true, "element": "luz", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "deslumbrado", "chance": [100, 100, 100]},
+	"coco": {"es": "El Coco", "en": "Bogeyman", "support": true, "element": "oscuridad", "power": [35, 50, 70], "cost": [2, 3, 5], "state": "asustado", "chance": [100, 100, 100]},
+	"fichar": {"es": "Fichar", "en": "Single Out", "support": true, "element": "neutral", "power": [20, 20, 20], "cost": [2, 2, 2], "state": "fichado", "chance": [100, 100, 100], "first": true},
+	"riada": {"es": "Crecida", "en": "Flash Flood", "of": "acequion", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "empapado", "chance": [30, 40, 50]},
+	"derrumbe": {"es": "Derrumbe", "en": "Cave-in", "of": "murallon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],
+		"stat": "defence", "by": 1, "on": "self", "chance": [40, 50, 60]},
+	"tormenton": {"es": "Tormentón", "en": "Storm Front", "of": "relampardal", "element": "rayo", "power": [50, 75, 130], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [20, 30, 40], "pounce": 1.5},
+	"hornada": {"es": "Hornada", "en": "Furnace Blast", "of": "hornazo", "element": "fuego", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "quemado", "chance": [60, 70, 80]},
+	"cardazo": {"es": "Cardazo", "en": "Thistle Lash", "of": "cardonal", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16], "pierce": true},
+	"campanada": {"es": "Campanada", "en": "Bell Toll", "of": "campanaria", "element": "viento", "power": [55, 80, 130], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [30, 40, 50]},
+	"pregon": {"es": "Pregón", "en": "Fanfare", "of": "pregonal", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"sieston": {"es": "Siestón", "en": "Deep Slumber", "of": "siestal", "element": "planta", "power": [55, 80, 125], "cost": [6, 10, 16], "sip": 0.5},
+	"verbenazo": {"es": "Verbenazo", "en": "Street Party", "of": "verbenal", "element": "rayo", "power": [55, 80, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
+	"atolladero": {"es": "Atasco", "en": "Bog Down", "of": "barrizal", "element": "tierra", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"farolazo": {"es": "Farolazo", "en": "Lamp Blaze", "of": "farolera", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "quemado", "chance": [40, 50, 60]},
+	"trasnochada": {"es": "Trasnochada", "en": "Dead of Night", "of": "trasnochon", "element": "oscuridad", "power": [55, 80, 120], "cost": [6, 10, 16], "first": true},
+	"bidonazo": {"es": "Bidonazo", "en": "Barrel Slam", "of": "bidoncol", "element": "metal", "power": [60, 90, 150], "cost": [6, 10, 16], "recoil": 0.25},
+	"urdimbre": {"es": "Maraña", "en": "Silk Snare", "of": "sedalia", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "enredado", "chance": [50, 60, 70]},
+	"bigotazo": {"es": "Bigotazo", "en": "Whisker Lash", "of": "barbazo", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16], "breath": [4, 5, 6]},
+}
+
+
+## The highest rank (0 to 2) a creature of `level` has unlocked.
+static func rank(level: int) -> int:
+	var r := 0
+	for i in RANK_LEVELS.size():
+		if level >= RANK_LEVELS[i]:
+			r = i
+	return r
+
+
+## True for a technique that does damage: only those have ranks worth choosing.
+static func hits(id: String) -> bool:
+	return FAMILIES[id].power[0] > 0
+
+
+static func power(id: String, at_rank: int) -> int:
+	return FAMILIES[id].power[at_rank]
+
+
+static func cost(id: String, at_rank: int) -> int:
+	return FAMILIES[id].cost[at_rank]
+
+
+static func element(id: String) -> String:
+	return FAMILIES[id].element
+
+
+## True for a technique that acts before speed is looked at.
+static func first(id: String) -> bool:
+	return id != REST and FAMILIES[id].get("first", false)
+
+
+## What a job that grows by rank (`breath`, `drain`) gives at `at_rank`; 0 without it.
+static func by_rank(id: String, job: String, at_rank: int) -> int:
+	var values: Array = FAMILIES[id].get(job, [])
+	return values[at_rank] if not values.is_empty() else 0
+
+
+static func accuracy(id: String) -> int:
+	return FAMILIES[id].get("accuracy", ACCURACY)
+
+
+## The chance in 100 that `id` leaves its state or moves its stat at `at_rank`; 0 when it does neither.
+static func chance(id: String, at_rank: int) -> int:
+	var c: Array = FAMILIES[id].get("chance", [])
+	return c[at_rank] if not c.is_empty() else 0
+
+
+## What `id` is called at `at_rank`: a family that hits has a name for each rank, rising with it;
+## the others, and a signature, have one.
+static func label(id: String, at_rank: int, language: String) -> String:
+	var called: Variant = FAMILIES[id][language]
+	return str(called[clampi(at_rank, 0, called.size() - 1)]) if called is Array else str(called)
+
+
+## True for a technique that sets the fight up more than it hurts: a creature left to itself
+## keeps its main hits and uses one of these only in its third place.
+static func is_support(id: String) -> bool:
+	return id != REST and bool(FAMILIES[id].get("support", false))
+
+
+## True for a technique only one species knows: its last form's own.
+static func is_signature(id: String) -> bool:
+	return id != REST and FAMILIES[id].has("of")
+
+
+## The technique only `species` knows, "" when it has none.
+static func signature(species: String) -> String:
+	for id: String in FAMILIES:
+		if FAMILIES[id].get("of", "") == species:
+			return id
+	return ""

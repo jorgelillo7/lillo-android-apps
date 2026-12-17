@@ -1,0 +1,102 @@
+"""The people who fight, drawn whole by Gemini for the fight's grain, into assets/trainers/<sheet>.png.
+
+  .venv/bin/python engine/lillomon/tools/art/trainers.py [--recut] [name...]   (no names: all; from the repo root)
+Billed per image; `--recut` cuts them again from tools/art/source/trainers/, with no new image.
+A name is the person's walking sheet (a map's `actor`), which the fight looks its figure up by. Each is
+drawn from the person's own portrait and a creature's picture, which shows the pixel style, then
+trimmed and cut to TALL pixels and COLOURS colours with a hard edge.
+"""
+import subprocess, sys
+from pathlib import Path
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+from portraits import PEOPLE
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "assets" / "trainers"
+SOURCE = Path(__file__).resolve().parent / "source" / "trainers"
+FACES = Path(__file__).resolve().parent / "source" / "portraits"
+TALL = 80
+COLOURS = 28
+STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
+  "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
+  "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "
+  "square pixels as if drawn on a 48 by 64 grid, no anti-aliasing, no gradients, no text, no ground, no shadow, no "
+  "background scenery, a single figure and nothing else. The figure is small in the picture, with empty margin above the head and below the shoes: legs, feet and shoes must all be visible, never cropped at the waist or knees. The person is the one in the first reference image (same "
+  "face, hair and clothes); the second reference image shows only the pixel style, outline and shading to match. An "
+  "original character: it must not resemble any character from an existing game, film or series. ")
+## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
+TRAINERS = {
+  "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
+  "luisin": ("luisin", "A big broad-shouldered stocky adult man, clearly grown up, short dark hair with a receding hairline and a full thick dark beard. A crisp white button-up shirt with an open collar and a small gold pin, no other logos, a thick knitted plain solid cobalt blue champion's scarf with no stripes and no pattern, a short gold fringe at the tip of each end wrapped round his neck like a collar, its two ends hanging down in front over the white shirt, clearly visible, dark jeans and smart dark shoes, a black watch strap on one wrist. Standing tall, arms crossed, a warm confident smile.", "green"),
+  "rival": ("rival", "Arms crossed, tracksuit trousers and white trainers, chin up.", "green"),
+  "pescador": ("pescador", "A fishing rod held upright in one hand, wading boots.", "magenta"),
+  "patinadora": ("patinadora", "A skateboard under one arm, knee pads, dark shorts and red trainers.", "green"),
+  "viajero": ("viajero", "One hand on his backpack strap, khaki trousers.", "green"),
+  "ciclista": ("ciclista", "Black cycling shorts, white trainers, one fist raised, eager.", "green"),
+  "exploradora": ("exploradora", "Khaki trousers and boots, binoculars in one hand.", "magenta"),
+  "corredor": ("corredor", "Black running shorts, lime green running shoes, jogging on the spot.", "magenta"),
+  "revisor": ("revisor", "Navy uniform trousers, black shoes, a ticket punch in one hand.", "green"),
+  "aprendiz": ("aprendiz", "A roll of cloth under one arm, dark trousers.", "green"),
+  "aprendiza": ("aprendiza", "A big wooden spool of golden thread in her hands, confident stance.", "green"),
+  "piraguista": ("piraguista", "A kayak paddle held upright in one hand, navy shorts and water sandals.", "green"),
+  "chatarrero": ("chatarrero", "The olive boiler suit down to brown work boots, a dented car door carried under one arm.", "magenta"),
+  "remero": ("remero", "Navy rowing shorts and white trainers, one long wooden oar held upright in one hand.", "green"),
+  "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
+  "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
+}
+
+
+def unpaper(im):
+    """Clears a sheet of white the model left behind the figure: whatever near-white reaches the picture's edge."""
+    from PIL import ImageDraw
+    px = im.load()
+    for x in range(im.width):
+        for y in (0, im.height - 1):
+            if px[x, y][3] > 127 and min(px[x, y][:3]) > 235:
+                ImageDraw.floodfill(im, (x, y), (0, 0, 0, 0), thresh=40)
+    for y in range(im.height):
+        for x in (0, im.width - 1):
+            if px[x, y][3] > 127 and min(px[x, y][:3]) > 235:
+                ImageDraw.floodfill(im, (x, y), (0, 0, 0, 0), thresh=40)
+    return im
+
+
+def cut(name):
+    im = unpaper(Image.open(SOURCE / f"{name}.png").convert("RGBA"))
+    im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
+    small = im.resize((max(1, round(im.width * TALL / im.height)), TALL), Image.BOX)
+    alpha = small.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    flat = small.convert("RGB").quantize(COLOURS, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB")
+    flat.putalpha(alpha)
+    OUT.mkdir(parents=True, exist_ok=True)
+    flat.save(OUT / f"{name}.png")
+    return flat.size
+
+
+def main(names):
+    recut = "--recut" in names
+    names = [n for n in names if n != "--recut"] or list(TRAINERS)
+    SOURCE.mkdir(parents=True, exist_ok=True)
+    style = SOURCE / "_style.png"
+    creature = Image.open(ROOT / "assets" / "creatures" / "pinzarro.png").convert("RGBA").resize((512, 512), Image.NEAREST)
+    sheet = Image.new("RGB", creature.size, "white")
+    sheet.paste(creature, (0, 0), creature)
+    sheet.save(style)
+    for name in names:
+        face, more, key = TRAINERS[name]
+        source = SOURCE / f"{name}.png"
+        if not (recut and source.exists()):
+            subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(source), STYLE + PEOPLE[face] + " " + more,
+                "--transparent", "--key", key, "--aspect", "3:4", "--ref", str(FACES / f"{face}.png"), "--ref", str(style)], check=True)
+            source.with_suffix(".prompt.txt").unlink(missing_ok=True)
+            drawn = Image.open(source).convert("RGBA")
+            drawn.thumbnail((512, 512), Image.LANCZOS)
+            drawn.save(source, optimize=True)
+        print("made", name, cut(name))
+    style.unlink()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,0 +1,7 @@
+model: gemini-nano-banana-3
+aspect: 9:16
+transparent: False (native alpha)
+tokens: 1120 image, 1835 thought, 1273 input
+ref: chica_scarf_ref.png
+
+Edit this pixel art character sprite sheet on a flat magenta background. Keep every frame exactly as it is, same pixels, same positions, same size, same poses, same colours, same magenta background, nothing moved. Add one thing to the character in every frame: a thick knitted champion's scarf wrapped round the neck like a collar, one plain solid cobalt blue with no stripes and no pattern, with a short gold fringe at the tip of each end and no other gold, its two short ends hanging over the chest in the front views and one end hanging behind in the side views, seen from behind in the back views as a plain blue band round the neck. Same chunky pixel size and dark outline as the sprite. No text, no other changes.

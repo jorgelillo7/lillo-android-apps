@@ -61,6 +61,12 @@ export templates; rebuild every game's template and check each on the emulator.
 
 ## Pitfalls already met
 
+- `deprecated = "no"` takes away calls Godot keeps for old projects (`Image.create`, replaced by
+  `Image.create_empty`): the script fails to compile on the phone and the game closes at start
+  with a null pointer in `VkThread`, while the editor and the tests run it fine. Read
+  `adb logcat | grep " godot "` for the parse error and add the call to `REMOVES["deprecated"]`
+  in `scripts/engine_profile_check.py`.
+
 - `sdkmanager` is deprecated and `yes | sdkmanager …` exits 141 (SIGPIPE) under `pipefail`:
   install with `$ANDROID_HOME/cmdline-tools/latest/bin/android sdk install ndk/<version>`.
 - rtk's `ls` hides output: a folder can look empty when it is not; use `rtk proxy ls`.

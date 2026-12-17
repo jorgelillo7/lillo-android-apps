@@ -1,0 +1,473 @@
+extends GutTest
+## The maps hold together.
+
+
+func test_every_map_is_a_rectangle_of_known_tiles() -> void:
+	for id in LillomonMaps.MAPS:
+		var width := LillomonMaps.size(id).x
+		for row in LillomonMaps.rows(id):
+			assert_eq(str(row).length(), width, "%s: %s" % [id, row])
+			for c in str(row):
+				assert_true(".,T=-~xwrfRBWDhcsbltpoFSCvMPqkAajeHmuzZVyi^QUOXnNYgd123456:G79".contains(c), "%s has an unknown tile %s" % [id, c])
+
+
+func test_every_exit_leads_to_ground_and_back() -> void:
+	for id in LillomonMaps.MAPS:
+		for e in LillomonMaps.MAPS[id].exits:
+			var at := Vector2i(e.at[0], e.at[1])
+			var land := Vector2i(e.land[0], e.land[1])
+			assert_true(LillomonMaps.walkable(id, at), "%s exit %s" % [id, at])
+			assert_true(LillomonMaps.walkable(e.to, land), "%s lands on %s %s" % [id, e.to, land])
+			assert_true(LillomonMaps.exit_at(e.to, land).is_empty(), "no landing on another exit")
+
+
+func test_everything_can_be_walked_to_from_the_start() -> void:
+	var seen := {}
+	var queue := [[LillomonMaps.START_MAP, LillomonMaps.START]]
+	seen[queue[0]] = true
+	while not queue.is_empty():
+		var here: Array = queue.pop_back()
+		var exit := LillomonMaps.exit_at(here[0], here[1])
+		var nexts := []
+		if not exit.is_empty():
+			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if LillomonMaps.walkable(here[0], here[1] + d):
+				nexts.append([here[0], here[1] + d])
+		for n in nexts:
+			if not seen.has(n):
+				seen[n] = true
+				queue.append(n)
+	for id in LillomonMaps.MAPS:
+		var s := LillomonMaps.size(id)
+		for y in s.y:
+			for x in s.x:
+				var at := Vector2i(x, y)
+				if LillomonMaps.walkable(id, at):
+					assert_true(seen.has([id, at]), "%s %s cannot be reached" % [id, at])
+		for n in LillomonMaps.MAPS[id].npcs:
+			var by := false
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				by = by or seen.has([id, Vector2i(n.at[0], n.at[1]) + d])
+			assert_true(by, "%s can be talked to" % n.id)
+
+
+func test_tall_grass_meets_wild_creatures_and_nothing_else_does() -> void:
+	var grass := Vector2i(15, 9)
+	assert_eq(LillomonMaps.tile("granja", grass), ",")
+	var met := LillomonMaps.encounter("granja", grass, 0.0, 0.6)
+	assert_true(LillomonBestiary.SPECIES.has(met.species))
+	assert_between(met.level, 3, 5)
+	assert_true(LillomonMaps.encounter("granja", grass, 0.9, 0.6).is_empty(), "most steps meet nothing")
+	assert_true(LillomonMaps.encounter("granja", Vector2i(11, 11), 0.0, 0.6).is_empty(), "a path is safe")
+
+
+func test_a_game_is_saved_and_read_back() -> void:
+	var path := "user://test_lillomon_save.cfg"
+	var save := LillomonSave.new()
+	save.hero = "chico"
+	save.party = [LillomonMonster.new("cardillo", 6)]
+	save.map = "humedal"
+	save.at = Vector2i(12, 9)
+	save.flags = {"rival": true}
+	save.note_owned()
+	save.store(path)
+	var back := LillomonSave.load_from(path)
+	assert_eq(back.to_dict(), save.to_dict())
+	assert_true(back.started())
+	LillomonSave.erase(path)
+	assert_false(LillomonSave.load_from(path).started())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
+	var ids := {}
+	for map: String in LillomonMaps.MAPS:
+		for find: Dictionary in LillomonMaps.finds(map):
+			var at := Vector2i(find.at[0], find.at[1])
+			assert_false(ids.has(find.id), "%s is one thing" % find.id)
+			ids[find.id] = true
+			assert_true(LillomonItems.ORDER.has(find.item), "%s holds something the bag knows" % find.id)
+			assert_true(LillomonMaps.walkable(map, at), "%s lies on open ground" % find.id)
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.DOWN), "T", "%s is not under a tree's top" % find.id)
+			assert_ne(LillomonMaps.tile(map, at + Vector2i.RIGHT), "T", "%s is not under the lean of the trees to its right" % find.id)
+			assert_false("yH".contains(LillomonMaps.tile(map, at + Vector2i.DOWN)), "%s is not behind something tall" % find.id)
+			assert_true(LillomonMaps.exit_at(map, at).is_empty() and LillomonMaps.sign_at(map, at) == "")
+			var beside := 0
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				beside += 1 if LillomonMaps.walkable(map, at + d) else 0
+			assert_gt(beside, 0, "%s can be stood beside" % find.id)
+			for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+				assert_ne(Vector2i(n.at[0], n.at[1]), at, find.id)
+	assert_gte(ids.size(), 6, "there are things to find on the way")
+
+
+func test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard() -> void:
+	var out := LillomonMaps.exit_at("realsitio", Vector2i(11, 18))
+	assert_eq(out.get("to", ""), "vega", "the path the guard shut now leads on")
+	assert_true(LillomonMaps.npc("realsitio", "guardia_mejorada").is_empty(), "he is no longer in town")
+	var guard := LillomonMaps.npc("vega", "guardia_mejorada")
+	var stands := Vector2i(guard.at[0], guard.at[1])
+	assert_eq(LillomonMaps.tile("vega", stands), "a", "he stands on the road")
+	assert_true(LillomonMaps.closed_way("vega", Vector2i(stands.x, LillomonMaps.size("vega").y - 1)), "which behind him leaves the demo")
+	var trainers := 0
+	for n: Dictionary in LillomonMaps.MAPS.vega.npcs:
+		if not n.has("team"):
+			continue
+		trainers += 1
+		var top := 0
+		for member: Array in n.team:
+			top = maxi(top, int(member[1]))
+		assert_between(top, 10, 14, "%s is a step past the first leader" % n.id)
+		assert_gte(n.team.size(), 2, n.id)
+		assert_false(n.has("needs") or n.has("stamp"), "%s shuts no way" % n.id)
+	assert_eq(trainers, 3)
+	assert_eq(LillomonMaps.finds("vega").size(), 1)
+	assert_true(LillomonMaps.MAPS.vega.wild.size() >= 3 and LillomonMaps.MAPS.vega.levels[0] >= 9)
+
+
+func test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor() -> void:
+	var door := LillomonMaps.exit_at("vega", Vector2i(17, 20))
+	assert_eq(door.get("to", ""), "catedral")
+	for e: Dictionary in LillomonMaps.MAPS.catedral.exits:
+		assert_eq(e.to, "vega", "its only way out is the way in")
+	assert_true(LillomonMaps.MAPS.catedral.npcs.is_empty(), "nobody stands in it")
+	assert_eq(LillomonMaps.tile("vega", Vector2i(17, 20)), "D", "its door is in its front")
+	assert_true(LillomonMaps.walkable("vega", Vector2i(17, 20)), "and a door that leads somewhere is walked into")
+	assert_false(LillomonMaps.walkable("vega", Vector2i(16, 20)), "its wall is not")
+	var floor := Vector2i(5, 5)
+	assert_eq(LillomonMaps.tile("catedral", floor), "z")
+	assert_false(LillomonMaps.encounter("catedral", floor, 0.0, 0.3).is_empty(), "creatures come out on its floor")
+	assert_true(LillomonMaps.encounter("catedral", floor, 1.0 / 12.0, 0.3).is_empty(), "less often than in grass")
+	assert_false(LillomonMaps.encounter("vega", Vector2i(6, 1), 0.0, 0.3).is_empty(), "and in the route's tall grass")
+	assert_true(LillomonMaps.encounter("vega", Vector2i(2, 1), 0.0, 0.3).is_empty(), "not on its plain grass")
+	assert_eq(LillomonMaps.finds("catedral").size(), 1, "something worth the walk lies in it")
+	assert_ne(LillomonMaps.sign_at("catedral", Vector2i(2, 3)), "", "and a plaque tells what it is")
+
+
+func test_a_ledge_is_jumped_down_and_never_climbed() -> void:
+	var ledge := Vector2i(3, 18)
+	assert_eq(LillomonMaps.tile("vega", ledge), LillomonMaps.LEDGE)
+	assert_false(LillomonMaps.walkable("vega", ledge), "nobody stands on it")
+	assert_true(LillomonMaps.can_step("vega", ledge + Vector2i.UP, ledge), "from above, down it goes")
+	assert_eq(LillomonMaps.landing("vega", ledge), ledge + Vector2i.DOWN)
+	assert_false(LillomonMaps.can_step("vega", ledge + Vector2i.DOWN, ledge), "from below it is a wall")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(7, 18), Vector2i(6, 18)), "and from its end too")
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("vega", ledge + Vector2i.UP)
+	world.set_process(false)
+	world._try_step(Vector2i.DOWN)
+	assert_true(world.moving)
+	assert_eq(world._stepping_to, ledge + Vector2i.DOWN, "one stride to the ground under it")
+	world.show_map("vega", ledge + Vector2i.DOWN)
+	world._try_step(Vector2i.UP)
+	assert_false(world.moving, "and no way back up")
+
+
+func test_the_grass_before_the_first_leader_holds_an_answer_to_her_team_and_a_sign_says_so() -> void:
+	var hers: Array = LillomonMaps.npc("realsitio", "hilaria").team
+	var answer := ""
+	for species: String in LillomonMaps.MAPS.canada.wild:
+		var beaten := 0
+		for member: Array in hers:
+			if LillomonElements.against(LillomonBestiary.SPECIES[species].element, LillomonBestiary.elements(member[0])) > 1.0:
+				beaten += 1
+		if beaten >= 2:
+			answer = species
+	assert_ne(answer, "", "one of La Cañada's common creatures beats two of her three")
+	assert_gte(LillomonBestiary.SPECIES[answer].catch, 0.4, "and joins without a long fight")
+	assert_gte(LillomonMaps.MAPS.canada.levels[1], LillomonMaps.LEADER_BASE - 2, "at a level near hers")
+	var seen := 0
+	for pick in 100:
+		var met := LillomonMaps.encounter("canada", Vector2i(3, 9), 0.0, pick / 100.0)
+		seen += 1 if met.get("species", "") == answer else 0
+	assert_gte(seen, 30, "about one wild creature in three there is it")
+	for language: String in ["es", "en"]:
+		assert_true(str(LillomonTexts.WORDS[language].sign_canada).contains(LillomonBestiary.SPECIES[answer].name), "the sign names it")
+
+
+func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not n.has("team"):
+				continue
+			var key: String = "name_" + n.get("name", n.id)
+			assert_eq(LillomonTexts.WORDS.es[key], LillomonTexts.WORDS.en[key], "%s goes by a name, not by a trade" % n.id)
+			assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % n.actor), "%s walks" % n.id)
+			assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % n.actor), "%s stands behind their creature" % n.id)
+			var faces := [n.id, n.get("name", ""), n.actor].filter(func(face: String) -> bool:
+				return ResourceLoader.exists("res://assets/portraits/%s.png" % face))
+			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
+
+
+func test_an_art_pixel_is_a_whole_number_of_screen_pixels_on_every_screen() -> void:
+	# [window, tile, screen pixels to one art pixel]
+	var screens := [
+		[Vector2(720, 1600), 16, 4], [Vector2(1080, 2400), 16, 6], [Vector2(540, 1200), 16, 3],
+		[Vector2(720, 1600), 32, 2], [Vector2(1080, 2400), 32, 3], [Vector2(2400, 1080), 32, 3],
+		[Vector2(1220, 2712), 32, 3], [Vector2(1260, 2800), 32, 4], [Vector2(1440, 3200), 32, 4],
+		[Vector2(1600, 2560), 32, 4], [Vector2(2560, 1600), 32, 4], [Vector2(1920, 1080), 32, 3],
+		[Vector2(1240, 1080), 32, 3], [Vector2(540, 1200), 32, 2], [Vector2(240, 320), 32, 1],
+	]
+	for screen: Array in screens:
+		var stretch: float = minf(screen[0].x, screen[0].y) / 720.0
+		var zoom := LillomonWorld.zoom_for(screen[0], screen[1])
+		assert_almost_eq(zoom * stretch, float(screen[2]), 0.0001, "%s at %d px a tile" % [screen[0], screen[1]])
+		var tile_across: float = zoom * screen[1]
+		assert_between(tile_across, 48.0, 96.0, "a tile stays near its size on %s" % screen[0])
+	assert_eq(LillomonWorld.zoom_for(Vector2(1080, 2400), 16), 4.0, "the 16-pixel world keeps the zoom it had")
+	assert_eq(LillomonWorld.zoom_for(Vector2(720, 720), 16), 4.0)
+	assert_eq(LillomonWorld.zoom_for(Vector2.ZERO, 16), 4.0, "no window yet, no division by zero")
+
+
+func test_a_walking_sheet_gives_its_own_frame_size() -> void:
+	var small := ImageTexture.create_from_image(Image.create_empty(64, 128, false, Image.FORMAT_RGBA8))
+	var big := ImageTexture.create_from_image(Image.create_empty(128, 192, false, Image.FORMAT_RGBA8))
+	assert_eq(LillomonWorld.frame_of(small), Vector2(16, 32))
+	assert_eq(LillomonWorld.frame_of(big), Vector2(32, 48))
+	for actor: String in ["chico", "chica", "rival", "madre"]:
+		assert_eq(LillomonWorld.frame_of(load("res://assets/actors/%s.png" % actor)).x, float(LillomonTiles.SIZE), "%s is a tile wide" % actor)
+
+
+func test_somebody_stands_by_their_feet_and_a_mark_sits_on_their_head_whatever_the_frame() -> void:
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("casco", Vector2i(12, 18))
+	for id: String in ["revisor", "joven"]:
+		world.add_person(id, id, Vector2i(9, 19) if id == "revisor" else Vector2i(14, 18), "down")
+		var sprite: Sprite2D = world.people[id].sprite
+		var figure := LillomonWorld.figure_of(sprite.texture)
+		assert_eq(sprite.offset.y + figure.end.y, float(-LillomonWorld.FEET_UP * LillomonTiles.GRAIN), "%s: feet just above the foot of the tile" % id)
+		world.mark(id, true)
+		var mark: Sprite2D = world.people[id].mark
+		var under := mark.position.y + mark.texture.get_height() / 2.0
+		assert_eq(under - (sprite.offset.y + figure.position.y), float(LillomonWorld.MARK_OVER_HEAD * LillomonTiles.GRAIN), "%s: the mark rests on the head" % id)
+
+
+func test_the_champion_s_house_in_the_casco_has_a_door_a_room_and_a_way_back() -> void:
+	var door := Vector2i(11, 3)
+	assert_eq(LillomonMaps.tile("casco", door), "D")
+	var into := LillomonMaps.exit_at("casco", door)
+	assert_eq(into.to, "luisin")
+	assert_true(LillomonMaps.walkable("casco", door), "the door can be walked into")
+	var mat := Vector2i(into.land[0], into.land[1])
+	assert_eq(LillomonMaps.tile("luisin", mat), "g", "a mat inside the door")
+	var size := LillomonMaps.size("luisin")
+	for y in size.y:
+		for x: int in [0, size.x - 1]:
+			assert_eq(LillomonMaps.tile("luisin", Vector2i(x, y)), "N", "a wall on each side")
+	for x in range(1, size.x - 1):
+		assert_false(LillomonMaps.walkable("luisin", Vector2i(x, 1)), "the back wall and what stands on it are solid")
+	var out := LillomonMaps.exit_at("luisin", mat + Vector2i.DOWN)
+	assert_eq(out.to, "casco")
+	assert_eq(Vector2i(out.land[0], out.land[1]), door + Vector2i.DOWN, "back on the doorstep")
+	assert_true(LillomonMaps.walkable("casco", door + Vector2i.DOWN))
+	var him := LillomonMaps.npc("luisin", "luisin")
+	assert_true(LillomonMaps.walkable("luisin", Vector2i(him.at[0], him.at[1]) + Vector2i.DOWN), "he can be walked up to")
+	for sign: Dictionary in LillomonMaps.MAPS.luisin.signs:
+		assert_true(LillomonTexts.WORDS.es.has(sign.text) and LillomonTexts.WORDS.en.has(sign.text), sign.text)
+	for letter: String in LillomonMaps.MAPS.luisin.looks:
+		assert_true(LillomonTiles.TALL.has(letter), "%s is furniture the room re-dresses" % letter)
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.look("luisin", letter, LillomonTiles.TALL[letter])))
+	assert_eq(LillomonMaps.look("casa", "d", "bed"), "bed", "other rooms keep the usual furniture")
+
+
+func test_the_champion_s_team_is_at_level_60_in_final_forms_and_covers_itself() -> void:
+	var team := LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"))
+	assert_eq(team.size(), 6)
+	var elements := {}
+	for m: LillomonMonster in team:
+		assert_eq(m.level, 60, m.species)
+		assert_eq(str(m.data().get("evolves", "")), "", "%s is a final form" % m.species)
+		assert_eq(m.techniques().size(), LillomonTechniques.KNOWN, m.species)
+		var hardest := 0
+		for t: String in m.learnt():
+			if LillomonTechniques.hits(t) and m.elements().has(LillomonTechniques.element(t)):
+				hardest = maxi(hardest, LillomonTechniques.power(t, m.rank()))
+		assert_true(m.techniques().any(func(t: String) -> bool:
+			return m.elements().has(LillomonTechniques.element(t)) and LillomonTechniques.power(t, m.rank()) == hardest), "%s uses its hardest own hit" % m.species)
+		for element: String in m.elements():
+			elements[element] = true
+	assert_gte(elements.size(), 8, "a varied team")
+	assert_gt(LillomonMaps.CHAMPION_LEVEL, LillomonMonster.MAX_LEVEL, "over anything the player can raise")
+	for attacker: String in LillomonElements.BEATS:
+		var answers := team.filter(func(m: LillomonMonster) -> bool:
+			return LillomonElements.against(attacker, m.elements()) < 1.0)
+		assert_false(answers.is_empty(), "somebody stands up to %s" % attacker)
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			assert_false(n.has("champion") and n.has("team"), "the champion is nobody's route trainer")
+
+
+func test_the_door_of_home_leads_into_a_room_with_walls_and_back_out() -> void:
+	var door := Vector2i(4, 3)
+	assert_eq(LillomonMaps.tile("valleaguado", door), "D")
+	var into := LillomonMaps.exit_at("valleaguado", door)
+	assert_eq(into.get("to", ""), "casa")
+	assert_true(LillomonMaps.walkable("valleaguado", door), "nobody stands in the doorway")
+	assert_true(LillomonMaps.walkable("valleaguado", door + Vector2i.DOWN))
+	var rows := LillomonMaps.rows("casa")
+	assert_eq(str(rows[1]).replace("Y", "").length() < str(rows[1]).length(), true, "its back wall is seen face on")
+	for y in rows.size():
+		assert_eq(str(rows[y])[0], "N", "a wall on its left")
+		assert_eq(str(rows[y])[-1], "N", "and on its right")
+	var mat := Vector2i(into.land[0], into.land[1])
+	assert_eq(LillomonMaps.tile("casa", mat), "g", "the player comes in onto the mat")
+	var out := LillomonMaps.exit_at("casa", mat + Vector2i.DOWN)
+	assert_eq(out.get("to", ""), "valleaguado")
+	assert_eq(Vector2i(out.land[0], out.land[1]), door + Vector2i.DOWN, "and goes out to the doorstep")
+	assert_ne(LillomonMaps.sign_at("casa", Vector2i(8, 3)), "", "the bed has something to say")
+
+
+func test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face() -> void:
+	var top := Vector2i(5, 9)
+	assert_eq(LillomonMaps.tile("vega", top), LillomonMaps.STAIRS)
+	assert_eq(LillomonMaps.tile("vega", top + Vector2i.DOWN), LillomonMaps.STAIRS, "the stairs run down its face")
+	assert_true(LillomonMaps.can_step("vega", top + Vector2i(0, 2), top + Vector2i.DOWN), "up the stairs")
+	assert_true(LillomonMaps.can_step("vega", top, top + Vector2i.LEFT), "and onto the bank")
+	assert_false(LillomonMaps.walkable("vega", Vector2i(3, 10)), "its earth face is a wall")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(10, 8), Vector2i(9, 8)), "nobody climbs its side")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(9, 8), Vector2i(10, 8)), "or steps off it")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(4, 5), Vector2i(4, 6)), "or walks onto it from behind")
+	assert_true(LillomonMaps.can_step("vega", Vector2i(8, 9), Vector2i(8, 10)), "where the face is low, down it goes")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(8, 10), Vector2i(8, 9)), "and not back up")
+	var find: Dictionary = LillomonMaps.finds("vega")[0]
+	assert_eq(LillomonMaps.tile("vega", Vector2i(find.at[0], find.at[1])), LillomonMaps.BANK, "what lies on it is worth the climb")
+	var path := Vector2i(5, 8)
+	assert_eq(LillomonMaps.tile("vega", path), LillomonMaps.BANK_PATH, "a path runs along its top")
+	assert_true(LillomonMaps.can_step("vega", top, path), "from the stairs")
+	assert_true(LillomonMaps.can_step("vega", path, path + Vector2i.UP), "onto the lawn of the bank")
+	assert_false(LillomonMaps.can_step("vega", Vector2i(5, 5), Vector2i(5, 6)), "and the path is as high as the bank")
+	assert_eq(LillomonTiles.ground("vega", path), "sand")
+	assert_eq(LillomonTiles.under("vega", path), "risco", "the bank is drawn under its path")
+	assert_eq(LillomonTiles.under("vega", Vector2i(6, 8)), "risco", "and under what stands on it")
+	assert_eq(LillomonTiles.under("vega", Vector2i(11, 8)), "", "low ground has nothing under it")
+
+
+func test_both_languages_have_the_same_words() -> void:
+	assert_eq(LillomonTexts.WORDS.es.keys(), LillomonTexts.WORDS.en.keys())
+	for id in LillomonMaps.MAPS:
+		assert_true(LillomonTexts.WORDS.es.has("map_" + id))
+		for n in LillomonMaps.MAPS[id].npcs:
+			assert_true(LillomonTexts.WORDS.es.has("name_" + n.get("name", n.id)), n.id)
+			if n.has("team"):
+				for key in [n.id, n.id + "_lost", n.id + "_after"]:
+					assert_true(LillomonTexts.WORDS.es.has(key), key)
+				for member in n.team:
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), n.id)
+			elif not n.get("vet", false) and not n.has("shop") and not ["tere", "madre"].has(n.id):
+				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
+
+
+func test_wild_creatures_stay_under_the_players_best() -> void:
+	var grass := Vector2i(15, 9)
+	for pick in [0.0, 0.3, 0.6, 0.99]:
+		assert_lt(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 5).level, 5)
+		assert_eq(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 2).level, 2, "never under level 2")
+		assert_between(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 30).level, 3, 5)
+
+
+func test_some_creatures_only_come_out_at_night() -> void:
+	assert_false(LillomonMaps.pool("humedal", 12).has("nocturcio"))
+	assert_true(LillomonMaps.pool("humedal", 22).has("nocturcio"))
+	assert_true(LillomonMaps.pool("humedal", 3).has("nocturcio"))
+	for id in LillomonMaps.MAPS:
+		for species in LillomonMaps.locals():
+			assert_true(LillomonBestiary.SPECIES.has(species))
+
+
+func test_a_rare_creature_comes_out_now_and_then() -> void:
+	var grass := Vector2i(15, 9)
+	assert_eq(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.01).species, "chivasco")
+	assert_ne(LillomonMaps.encounter("granja", grass, 0.0, 0.5, 12, 99, 0.5).species, "chivasco")
+	assert_true(LillomonMaps.locals().has("lucerna"))
+	for starter in LillomonBestiary.STARTERS:
+		assert_false(LillomonMaps.locals().has(starter), "%s is only given" % starter)
+
+
+func test_a_closed_road_has_a_guard_and_no_exit() -> void:
+	var guards := 0
+	for id in LillomonMaps.MAPS:
+		for n in LillomonMaps.MAPS[id].npcs:
+			if n.actor != "guardia":
+				continue
+			guards += 1
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				assert_true(LillomonMaps.exit_at(id, Vector2i(n.at[0], n.at[1]) + d).is_empty(), "%s guards no way out" % n.id)
+	assert_gt(guards, 3)
+	for at: Array in [["humedal", "guardia_vicalvaro"], ["estacion", "guardia_puente"]]:
+		var guard := LillomonMaps.npc(at[0], at[1])
+		assert_true(LillomonMaps.closed_way(at[0], Vector2i(guard.at[0] - 1, guard.at[1])), "%s has his road behind him, not a tree over him" % at[1])
+
+
+func test_every_named_building_has_its_picture() -> void:
+	for id in LillomonMaps.MAPS:
+		var found := LillomonTiles.buildings(id)
+		for b in found:
+			assert_true(ResourceLoader.exists(b.picture), "%s %s" % [id, b.picture])
+		for spot in LillomonMaps.MAPS[id].pictures:
+			var top_left := false
+			for b in found:
+				top_left = top_left or "%d,%d" % [b.at.x, b.at.y] == spot
+			assert_true(top_left, "%s has no building at %s" % [id, spot])
+
+
+func test_the_pass_and_the_resting_place_are_saved() -> void:
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 9)]
+	save.flags = {"rival": true, "rematch": true}
+	save.stamps = ["pano"]
+	save.rest("casco", Vector2i(22, 5))
+	var back := LillomonSave.from_dict(save.to_dict())
+	assert_eq(back.stamps, ["pano"])
+	assert_eq(back.rest_map, "casco")
+	assert_eq(back.rest_at, Vector2i(22, 5))
+	assert_eq(back.goal()[0], "goal_done")
+	assert_eq(back.played, 0.0, "a new game has not been played")
+	assert_true(back.champion_record.is_empty())
+	save.played = 11530.7
+	assert_true(save.note_champion_win(save.lineup()), "the first win over the champion is kept")
+	save.played = 20000.0
+	save.party = [LillomonMonster.new("ciguin", 30)]
+	assert_false(save.note_champion_win(save.lineup()), "and no later one is written over it")
+	back = LillomonSave.from_dict(save.to_dict())
+	assert_eq(int(back.played), 20000, "the time played is saved with the game")
+	assert_eq(back.champion_record, {"seconds": 11530, "team": [["cangrillo", 9]]}, "the record with it: when, and with whom")
+	assert_eq(LillomonTexts.for_language("es").played(11530), "3 h 12 min")
+	assert_eq(LillomonTexts.for_language("en").played(59), "0 min")
+	assert_eq(LillomonTexts.for_language("es").played(725), "12 min")
+	assert_true(LillomonSave.from_dict({"champion_record": {"seconds": 5, "team": [["nobody", 3], "x"]}}).champion_record.is_empty(), "a record of nobody is no record")
+	var old := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "valleaguado", "x": 21, "y": 16,
+		"flags": {"rival": true, "rematch": true}})
+	assert_eq(old.stamps, [])
+	assert_eq(old.rest_map, "")
+	assert_eq(old.goal()[0], "goal_sanfer", "a save that ended the old beta is sent on")
+	var lost := LillomonSave.from_dict({"version": 3, "party": [{"species": "cangrillo", "level": 6}], "map": "estacion", "x": 5, "y": 8})
+	assert_true(LillomonMaps.walkable(lost.map, lost.at), "a place that is no longer ground is not kept")
+
+
+func test_the_way_from_the_wetland_to_the_old_town_goes_through_the_port_quarter() -> void:
+	var leads := func(from: String) -> Array:
+		return LillomonMaps.MAPS[from].exits.map(func(e: Dictionary) -> String: return e.to)
+	assert_true(leads.call("humedal").has("puerto"))
+	assert_false(leads.call("humedal").has("casco"), "the old town is not next to the wetland")
+	assert_true(leads.call("puerto").has("casco"))
+	assert_true(leads.call("casco").has("puerto"))
+	for e: Dictionary in LillomonMaps.MAPS.puerto.exits + LillomonMaps.MAPS.humedal.exits + LillomonMaps.MAPS.casco.exits:
+		assert_true(LillomonMaps.walkable(e.to, Vector2i(e.land[0], e.land[1])), "%s lands on ground" % e.to)
+
+
+func test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map() -> void:
+	for map: String in LillomonMaps.MAPS:
+		var size := LillomonMaps.size(map)
+		for y in size.y - 1:
+			# The two outer columns are the wood round the map: half hidden there reads as "behind it".
+			for x in range(2, size.x - 2):
+				var at := Vector2i(x, y)
+				if LillomonMaps.tile(map, at + Vector2i.DOWN) == "T":
+					assert_false(LillomonMaps.walkable(map, at), "%s %s: a tree's crown would cover whoever stood there" % [map, at])
+	for x in [2, 3, 6, 7, 10, 11, 17, 18, 21, 22, 25, 26]:
+		assert_true(LillomonMaps.walkable("valleaguado", Vector2i(x, 16)), "the south path of Valleaguado is walked in full view")
+		assert_false(LillomonMaps.walkable("valleaguado", Vector2i(x, 17)), "with a hedge under it, not a tree")
+

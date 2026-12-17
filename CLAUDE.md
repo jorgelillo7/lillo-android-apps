@@ -26,7 +26,9 @@ Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed fr
 `engine/league-cards`: a penalty shootout with cards, a tournament and two players on one phone;
 it replaced the 2.x auto-battler, which had replaced the Compose card game) and `minigolf` ("¿Hoyo en
 uno?", "Putt Dash", `com.jorgelillo.minigolf`, under `engine/minigolf`: a minigolf race for a group
-by link, its ball our own simulation; design in `docs/plans/minigolf.md`). Write code,
+by link, its ball our own simulation; design in `docs/plans/minigolf.md`). In open testing on Play:
+`lillomon` ("Lillomon", `com.jorgelillo.lillomon`, under `engine/lillomon`: a monster-taming RPG in
+the Corredor del Henares; uploaded from the Mac like the other engine games). Write code,
 docs and scripts so they work for any app.
 
 ### Two kinds of app

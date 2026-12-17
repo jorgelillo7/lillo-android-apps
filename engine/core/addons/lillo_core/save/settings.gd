@@ -4,13 +4,17 @@ extends RefCounted
 
 const PATH := "user://settings.cfg"
 const SECTION := "player"
+## The command-line option of a debug build that names the file to use in place of PATH: a
+## screenshot shows a sample game with it and the player's own settings are never opened.
+const OPTION := "--settings"
 ## When set, reads and writes meant for PATH go to this file instead: tests use it to stay off the
 ## real settings.
 static var redirect := ""
+static var _asked := false
 
 
 static func read(key: String, fallback: Variant, path := PATH) -> Variant:
-	path = _target(path)
+	path = target(path)
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return fallback
@@ -22,7 +26,7 @@ static func read(key: String, fallback: Variant, path := PATH) -> Variant:
 ## parsed is renamed to `<path>.unreadable.<n>` first, and left alone (the key unsaved) when that
 ## rename fails: it holds every game's progress.
 static func write(key: String, value: Variant, path := PATH) -> void:
-	path = _target(path)
+	path = target(path)
 	var file := ConfigFile.new()
 	var loaded := file.load(path)
 	if loaded != OK and loaded != ERR_FILE_NOT_FOUND:
@@ -57,5 +61,18 @@ static func set_aside(path: String) -> Error:
 	return DirAccess.rename_absolute(path, "%s.unreadable.%d" % [path, n])
 
 
-static func _target(path: String) -> String:
+## Sets the redirect from OPTION in `args`, in a debug build only; true when it did.
+static func take_option(args := OS.get_cmdline_user_args(), debug := OS.is_debug_build()) -> bool:
+	if not debug or not LilloArgs.has(OPTION, args):
+		return false
+	redirect = LilloArgs.value(OPTION, "", args)
+	return true
+
+
+## The file a read or write of `path` goes to: the redirect for PATH when there is one.
+static func target(path := PATH) -> String:
+	if not _asked:
+		_asked = true
+		if redirect == "":
+			take_option()
 	return redirect if path == PATH and redirect != "" else path

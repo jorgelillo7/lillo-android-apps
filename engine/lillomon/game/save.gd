@@ -1,0 +1,328 @@
+## The player's game, kept on the phone: who they are, their creatures, where they stand and
+## what has happened.
+class_name LillomonSave
+extends RefCounted
+
+## The format a game is written in. 6 added the time played and the champion's record; an older
+## game is read with what it lacks at its defaults.
+const VERSION := 6
+const KEY := "game"
+const LAST := "game_slot"
+## How many games are kept side by side.
+const SLOTS := 3
+const PARTY_MAX := 5
+## Slots on one page of the box.
+const BOX_PAGE := 20
+
+## Which of the SLOTS this game is kept in; not part of what is saved.
+var slot := 0
+var hero := "chica"
+## The creatures that travel with the player, PARTY_MAX at most; the rest wait in the box.
+var party: Array = []
+var box: Array = []
+## item -> how many.
+var bag := {}
+## The bestiary: species -> true, for those met in a fight and those the player has had.
+var seen := {}
+var caught := {}
+var map := LillomonMaps.START_MAP
+var at := LillomonMaps.START
+var flags := {}
+## How many wild creatures the player has caught.
+var captures := 0
+## True when the lines of a fight go by quickly.
+var fast := true
+## One of LillomonBattle.DIFFICULTY's; it can be changed at any time.
+var difficulty := LillomonBattle.NORMAL
+
+## Coins: won from trainers, spent at the vet's.
+var money := 0
+## Seconds this game has been played.
+var played := 0.0
+## The first win over the champion at his house: {seconds (played by then), team [[species, level]]};
+## empty until then, and never written again.
+var champion_record := {}
+## The stamps on the pass, in the order won.
+var stamps: Array = []
+## Where the player wakes after a lost fight: the last place somebody healed the team.
+var rest_map := ""
+var rest_at := Vector2i.ZERO
+
+## The flag of having beaten the league's champion at his house.
+const CHAMPION_BEATEN := "beat_luisin"
+## The flag of having won the league, and the stamp given for it: on the pass, apart from the
+## leaders' stamps, which it is never counted with.
+const LEAGUE_WON := "league_champion"
+const CHAMPION_STAMP := "campeon"
+## Wild creatures to catch before the rival comes back.
+const CAPTURES_FOR_RIVAL := 3
+
+
+func beat_champion() -> bool:
+	return bool(flags.get(CHAMPION_BEATEN, false))
+
+
+## Keeps the record of the first win over the champion, with `team` ([[species, level]]) as it
+## went into the fight. Returns false, and keeps nothing, when there is one already.
+func note_champion_win(team: Array) -> bool:
+	if not champion_record.is_empty():
+		return false
+	champion_record = {"seconds": int(played), "team": team.duplicate(true)}
+	return true
+
+
+## The party as a record keeps it: [[species, level]], in order.
+func lineup() -> Array:
+	return party.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
+
+
+func won_league() -> bool:
+	return bool(flags.get(LEAGUE_WON, false))
+
+
+func started() -> bool:
+	return not party.is_empty()
+
+
+func lead() -> LillomonMonster:
+	return party[0] if not party.is_empty() else null
+
+
+## True when no creature of the party can fight.
+func worn_out() -> bool:
+	return party.all(func(m: LillomonMonster) -> bool: return m.fainted())
+
+
+## Takes in a caught creature. Returns true when it joined the party, false when it went to the box.
+func keep(caught: LillomonMonster) -> bool:
+	if party.size() < PARTY_MAX:
+		party.append(caught)
+		return true
+	box.append(caught)
+	return false
+
+
+## Puts the creature at `index` at the head of the party.
+func lead_with(index: int) -> void:
+	if index > 0 and index < party.size():
+		party.push_front(party.pop_at(index))
+
+
+## Sends the party's creature at `index` to the box. Returns false when it is the only one
+## left that can fight.
+func store_away(index: int) -> bool:
+	if index < 0 or index >= party.size():
+		return false
+	var able := party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
+	if party.size() < 2 or (able.size() < 2 and not party[index].fainted()):
+		return false
+	box.append(party.pop_at(index))
+	return true
+
+
+## Swaps the party's creature at `mine` with the box's at `boxed`. Returns false when the
+## party would be left with nobody able to fight.
+func exchange(mine: int, boxed: int) -> bool:
+	if mine < 0 or mine >= party.size() or boxed < 0 or boxed >= box.size():
+		return false
+	var others := party.filter(func(m: LillomonMonster) -> bool: return m != party[mine] and not m.fainted())
+	if others.is_empty() and box[boxed].fainted():
+		return false
+	var out: LillomonMonster = party[mine]
+	party[mine] = box[boxed]
+	box[boxed] = out
+	return true
+
+
+## Swaps two places in the party.
+func reorder(a: int, b: int) -> void:
+	if a >= 0 and b >= 0 and a < party.size() and b < party.size():
+		var held: LillomonMonster = party[a]
+		party[a] = party[b]
+		party[b] = held
+
+
+## How many pages the box shows: always one with room to spare.
+func box_pages() -> int:
+	return box.size() / BOX_PAGE + 1
+
+
+## Brings the box's creature at `index` into the party. Returns false when the party is full.
+func take_out(index: int) -> bool:
+	if index < 0 or index >= box.size() or party.size() >= PARTY_MAX:
+		return false
+	party.append(box.pop_at(index))
+	return true
+
+
+## Writes `species` in the bestiary as met.
+func meet(species: String) -> void:
+	seen[species] = true
+
+
+## Writes every creature the player has in the bestiary as theirs.
+func note_owned() -> void:
+	for m in party + box:
+		seen[m.species] = true
+		caught[m.species] = true
+
+
+## The strongest creature's level among the party, 1 with nobody.
+func best_level() -> int:
+	var best := 1
+	for m in party:
+		best = maxi(best, m.level)
+	return best
+
+
+## What the player is after now: [key of its line, how far along, out of how many].
+func goal() -> Array:
+	if not flags.get("rival", false):
+		return ["goal_tere", 0, 0]
+	if not stamps.is_empty():
+		return ["goal_done", 0, 0]
+	if flags.get("rematch", false):
+		return ["goal_stamp" if flags.get("sanfer", false) else "goal_sanfer", 0, 0]
+	if captures < CAPTURES_FOR_RIVAL:
+		return ["goal_catch", captures, CAPTURES_FOR_RIVAL]
+	return ["goal_rival", 0, 0]
+
+
+## True once the rival waits at the station for another fight.
+func rival_waits() -> bool:
+	return goal()[0] == "goal_rival"
+
+
+## Fills `item` up to `most`. Returns how many were added.
+func top_up(item: String, most: int) -> int:
+	var added := maxi(0, most - int(bag.get(item, 0)))
+	if added > 0:
+		give({item: added})
+	return added
+
+
+func give(items: Dictionary) -> void:
+	for item in items:
+		bag[item] = int(bag.get(item, 0)) + int(items[item])
+
+
+func heal() -> void:
+	for m in party:
+		m.restore()
+
+
+## Pays up to `price` and returns what was paid: somebody without enough pays what they have.
+func pay(price: int) -> int:
+	var paid := mini(price, money)
+	money -= paid
+	return paid
+
+
+## Buys one `item` at its shop price. Returns false, and takes nothing, without enough coins.
+func buy(item: String) -> bool:
+	var price: int = LillomonItems.PRICES[item]
+	if money < price:
+		return false
+	money -= price
+	give({item: 1})
+	return true
+
+
+## Heals the team and makes `map`, `at` the place to wake after a lost fight.
+func rest(map_id: String, spot: Vector2i) -> void:
+	heal()
+	rest_map = map_id
+	rest_at = spot
+
+
+func to_dict() -> Dictionary:
+	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
+	return {"version": VERSION, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
+		"seen": seen.keys(), "caught": caught.keys(),
+		"map": map, "x": at.x, "y": at.y, "flags": flags, "played": int(played), "champion_record": champion_record}
+
+
+static func from_dict(d: Dictionary) -> LillomonSave:
+	var s := LillomonSave.new()
+	s.hero = str(d.get("hero", "chica"))
+	for list in ["party", "box"]:
+		for m in d.get(list, []):
+			if m is Dictionary and LillomonBestiary.SPECIES.has(str(m.get("species", ""))):
+				(s.party if list == "party" and s.party.size() < PARTY_MAX else s.box).append(LillomonMonster.from_dict(m))
+	for list in ["seen", "caught"]:
+		var known: Variant = d.get(list, [])
+		if known is Array:
+			for id in known:
+				if LillomonBestiary.SPECIES.has(str(id)):
+					s.get(list)[str(id)] = true
+	for id in s.caught:
+		s.seen[id] = true
+	s.note_owned()
+	var old_flags: Variant = d.get("flags", {})
+	if int(d.get("version", 1)) < 2 and old_flags is Dictionary and old_flags.get("rival", false):
+		s.give(LillomonItems.FIRST_BAG)
+	var carried: Variant = d.get("bag", {})
+	if carried is Dictionary:
+		for item in carried:
+			var now: String = LillomonItems.FORMER.get(str(item), str(item))
+			if LillomonItems.ORDER.has(now) and int(carried[item]) > 0:
+				s.bag[now] = int(s.bag.get(now, 0)) + int(carried[item])
+	var where := str(d.get("map", LillomonMaps.START_MAP))
+	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	if LillomonMaps.MAPS.has(where) and LillomonMaps.walkable(where, spot):
+		s.map = where
+		s.at = spot
+	s.flags = old_flags if old_flags is Dictionary else {}
+	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
+	s.fast = bool(d.get("fast", false))
+	var asked := str(d.get("difficulty", LillomonBattle.NORMAL))
+	s.difficulty = asked if LillomonBattle.DIFFICULTY.has(asked) else LillomonBattle.NORMAL
+	s.money = maxi(0, int(d.get("money", 0)))
+	s.played = maxf(0.0, float(d.get("played", 0)))
+	var record: Variant = d.get("champion_record", {})
+	if record is Dictionary and record.get("team") is Array:
+		var team: Array = []
+		for member: Variant in record.team:
+			if member is Array and member.size() == 2 and LillomonBestiary.SPECIES.has(str(member[0])):
+				team.append([str(member[0]), int(member[1])])
+		if not team.is_empty():
+			s.champion_record = {"seconds": maxi(0, int(record.get("seconds", 0))), "team": team}
+	var won: Variant = d.get("stamps", [])
+	if won is Array:
+		for stamp in won:
+			s.stamps.append(str(stamp))
+	var rest: Variant = d.get("rest", [])
+	if rest is Array and rest.size() == 3 and LillomonMaps.MAPS.has(str(rest[0])) \
+			and LillomonMaps.walkable(str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))):
+		s.rest_map = str(rest[0])
+		s.rest_at = Vector2i(int(rest[1]), int(rest[2]))
+	return s
+
+
+## Where the game in `slot` is kept: the first slot is where the only game used to be.
+static func key(slot: int) -> String:
+	return KEY if slot == 0 else "%s_%d" % [KEY, slot + 1]
+
+
+func store(path := LilloSettings.PATH) -> void:
+	LilloSettings.write(key(slot), to_dict(), path)
+
+
+static func load_from(path := LilloSettings.PATH, from_slot := 0) -> LillomonSave:
+	var d: Variant = LilloSettings.read(key(from_slot), {}, path)
+	var s := from_dict(d if d is Dictionary else {})
+	s.slot = from_slot
+	return s
+
+
+static func erase(path := LilloSettings.PATH, from_slot := 0) -> void:
+	LilloSettings.write(key(from_slot), {}, path)
+
+
+## The slot played last, so the game opens on it.
+static func last_slot(path := LilloSettings.PATH) -> int:
+	return clampi(int(LilloSettings.read(LAST, 0, path)), 0, SLOTS - 1)
+
+
+static func remember_slot(played: int, path := LilloSettings.PATH) -> void:
+	LilloSettings.write(LAST, played, path)

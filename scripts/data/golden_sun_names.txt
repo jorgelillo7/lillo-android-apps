@@ -1,0 +1,1438 @@
+# Golden Sun Psynergy, Djinn, summon and ability names, English and Spanish,
+# from the Golden Sun Universe wiki (goldensun.fandom.com). One per line.
+?
+A??
+Abismo
+Abismo calor
+Abrazo letal{{tt|*|dos Yoyas in GS1}}
+Aceleración
+Acero
+Acezo
+Acheron's Grief
+Acid Bath
+Acid Bite
+Acre
+Adept Ring
+Aging Gas
+Agotar
+Agua bendita
+Agua vital
+Agua18
+Agua19
+Ahogamiento
+Aire Lunar
+Ajamiento
+Aleteo
+Aliento
+Aliento agua
+Aliento arena
+Aliento biruji
+Aliento fuego
+Aliento llama
+Aliento árido
+Alisio
+Ally Serch
+Alma oscura
+Almenara
+Alto voltaje
+Aluvión
+Amazonas
+Amenazar
+Anatema ácido
+Angel Spear
+Angelic Ankh
+Angle Spike
+Angry Mine
+Anillo Adepto
+Aniquilación
+Annihilation
+Anpsi Knuckles
+Anteplegaria
+Antidote
+Antimiolema
+Antídoto
+Anzuelo
+Aparición
+Apartarse
+Aplastar
+Apocalipsis
+Apocalypse
+Apollo's Axe
+Apple
+Aqua Breath
+Aqua Sock
+Aquilón
+Arctic Blade
+Arena
+Arid Heat
+Armaduviva
+Armor Crush
+Aroma
+Arpía
+Arremetida
+Arrow Shower
+Asalto púas
+Ascua
+Assassin Blade
+Astral
+Astral Blast
+Astro Sonne
+Asura
+Atacar
+Atalanta
+Ataque alado
+Ataque arrás
+Ataque grava
+Ataque Punji
+Ataque Terra
+Ataque veloz
+Ataque volador
+Atlanta
+Atmósferas
+Atropos' Rod
+Attack
+Aura
+Aura de cura
+Aura fresca
+Aurora
+Aurora Field
+Avalancha
+Avalanche
+Avellana
+Avoid
+Azul
+Backstab
+Bacteria
+Bacteria Rush
+Bad Omen
+Baffle Card
+Baguio
+Baile rítmico
+Bajo cero
+Balm
+Bandit's Sword
+Bane
+Banshee Howl
+Bark
+Barrage
+Barrera
+Barro
+Battle Cry
+Baño de lava
+Baño ácido
+Beam
+Bear Claw
+Beast Needle
+Beastform
+Beat Dance
+Bengala
+Berserk
+Berserk Rush
+Beso calor
+Bifurcador
+Bind
+Black Ice
+Blast
+Blast Breath
+Blaze
+Blaze Rush
+Blessed Ankh
+Blinding Smog
+Blitz
+Blizzard
+Bloody Claw
+Blow Mace
+Blue Bolt
+Blue Dragon
+Blue Dragon (Psynergy)
+Blunt
+Bocado ácido
+Bola fuego
+Bola mina
+Bolt
+Bolt (Djinn)
+Bomba
+Bomba fuego
+Bomba humo
+Bombardeo
+Bone Charge
+Bone Chiller
+Boon
+Boost Hack
+Boreal
+Boreas
+Borrasca
+Bosca Hit
+Bramble Card
+Bramble Seed
+Brand
+Brasa
+Brass Knuckles
+Break
+Breath
+Breathe
+Breeze
+Briar
+Brick
+Brillo
+Brillo Fogoso
+Brisa
+Broad Sword
+Broil
+Bruma
+Brute Force
+Buckle
+Burbuja
+Burning Axe
+Burning Sword
+Burst
+Buscar aliado
+Buscar ayuda
+Bálsamo
+Cabezazo
+Cadena
+Cage
+Calcinación
+Calima
+Call
+Call Demon
+Call Dullahan
+Call Zombie
+Calma
+Cambio elem.
+Can't Use
+Cannibal Fang
+Cannon
+Cannon (Djinni)
+Carama
+Carbón
+Card
+Carga demente
+Caronte
+Carpet Bomb
+Carry
+Carta Espada
+Carta Frío
+Carta Ilusión
+Carta Llama
+Carta Mora
+Carta Muerte
+Carta Sueño
+Carta Trueno
+Catastrophe
+Catch
+Catástrofe
+Cavar
+Cazahumanos
+Cañón
+Cellisca divina
+Cenizas
+Centella
+Centurion
+Cepo Arterial
+Cerbero
+Cerberus
+Chain
+Char
+Charm
+Charon
+Chasm
+Chili
+Chill
+Chill Breath
+Chimera
+Chispa
+Chorrodragón
+Chupasangre
+Chupavida
+Cibeles
+Ciclón
+Cicuta
+Cinder
+Clama Diablo
+Clama Zombi
+Clarion Cry
+Claw
+Claw Attack
+Claw Slash
+Clay Spire
+Cloak
+Clotho's Distaff
+Cloud Brand
+Cloud Wand
+Clover
+Cluster Bomb
+Coal
+Coatlicue
+Coger
+Cola venenosa
+Colamaza
+Colisión
+Colmillo letal
+Colmillofatal
+Combustión
+Comehombres
+Comet Mace
+Cometa
+Composite Bow
+Compresión
+Condemn
+Condenar
+Condensación
+Confundir
+Confuse
+Congelación
+Contain
+Contaminar
+Contener
+Contra-Djinn
+Contraataque
+Contracarga
+Cookie
+Cool
+Cool Aura
+Coral
+Core
+Corn
+Corona
+Corrimiento
+Corrosión
+Corsair's Edge
+Corte
+Corte de eco
+Corte masivo
+Cortina
+Cosmos
+Counter
+Counter-rush
+Counterstrike
+Coágulo
+Crazy Voice
+Cresta
+Crisol
+Cristal
+Critical Move
+Critical Strike
+Crucible
+Crucible Fire
+Cruel Ruin
+Cruje-huesos
+Crush
+Crush Tusk
+Crusher Grip
+Crystal
+Crystal Powder
+Crystal Rod
+Crystallux
+Crépito
+Crústula
+Cuarzo
+Cuchillada
+Cuerno hielo
+Cura
+Cura veneno
+Cure
+Cure Poison
+Cure Well
+Curse
+Curse (Psynergy)
+Cutting Edge
+Cybele
+Cycle Beam
+Cyclone
+Cyclone Slash
+Céfiro
+Céfiro Impío
+Célerus
+Córtex
+Daedalus
+Danza Fuego
+Danza Lluvia
+Danza sables
+Darksol Gasp
+Darksword
+Deadly Gas
+Death Card
+Death Leap
+Death Plunge
+Death Scythe
+Debilitar
+Debilitate
+Decompose
+Defend
+Defender
+Defensa total
+Deflagración
+Delude
+Deluge
+Demon Axe
+Demon Eye
+Demon Mace
+Demon Night
+Demon Spear
+Demonfire{{tt|*|Demon Fire in GS1}}
+Demonic Staff
+Derretir
+Deseo
+Desert Gasp
+Deslumbre
+Desplazar
+Desproteger
+Destruct Ray
+Devastación
+Dew
+Dewdrop
+Diamanpolvo
+Diamante
+Diamond Berg
+Diamond Dust
+Diente rábico
+Diente vampiro
+Diluvio
+Dinamita
+Dinox
+Dinox (Psynergy)
+Dire Inferno
+Disk Axe
+División
+Djinn
+Djinn Blast
+Djinn Counter
+Djinn Storm
+Djinn Stun
+Djinnfest
+Doble colmillo
+Doble patada
+Doble picotazo
+Doble tijera
+Doldrum
+Dolor glacial
+Dormir
+Double Attack
+Double Fang
+Double Shot
+Doublestep
+Douse
+Dracomace
+Dragon Axe
+Dragon Bow
+Dragon Cloud
+Dragon Diver
+Dragon Fume
+Dragón azul
+Dragón fuego
+Dragón humo
+Drain
+Drain Fang
+Dreamtide
+Drenaje vital
+Drenar
+Drench
+Drown
+Dulahan
+Dull
+Dynamite
+Dédalo
+Earnest Ply
+Earth Force
+Earth18
+Earth19
+Earthquake
+Echo
+Echo Cut
+Ecipse
+Eclipse
+Eco
+Eddy
+El Megiddo
+Elder Wood
+Electric Bite
+Electrobocado
+Electrocutar
+Element Swap
+Elevar
+Elixir
+Elven Rapier
+Ember
+Emu
+Emu (Psynergy)
+Encantar
+Enfeeble
+Engañar
+Enlazar
+Envenenar
+Epicenter
+Epicentro
+Erupción
+Eruption
+Escalofrío
+Escapar
+Escudo
+Esencia
+Espada Zombi
+Espasmo
+Espejismo
+Espinas
+Espinos
+Espiral
+Espuma
+Esquirlas
+Esquivar
+Estaca Punji
+Estallar
+Estallido
+Estigma
+Estrago
+Estre Wood
+Ether
+Evil Blessing
+Evil Eye
+Excalibur
+Explosión
+Faery
+Fatal Fang
+Fear Puppet
+Fearless Attack
+Fever
+Fiebre
+Fiery Abyss
+Fiery Blast
+Fiery Juggle
+Fiesta Djinn
+Filo de pluma
+Fire
+Fire Bomb
+Fire Brand
+Fire Breath
+Fire Dance
+Fire Dragon
+Fire Dragon (Psynergy)
+Fire Puppet
+Fire18
+Fire19
+Fireball
+Fizz
+Flame Breath
+Flame Card
+Flare
+Flare Burst
+Flare Storm
+Flare Wall
+Flash
+Flash Bolt
+Flash Edge
+Flash Force
+Flash Punch
+Flash Ur
+Flauros
+Flee
+Fleet
+Flint
+Flor
+Flora
+Flower
+Flujo veneno
+Flying Attack
+Foam
+Fog
+Fogonazo
+Force
+Forcible Arm
+Forge
+Formic Acid
+Formina Sage
+Fortificar
+Fortify
+Fosco sacro
+Fractura
+Fragua
+Frasco
+Freebite Rush
+Freeze Prism
+Fresco
+Fresh Breeze
+Frost
+Frost Bite
+Frost Card
+Frost Wand
+Froth
+Froth Sphere
+Froth Spiral
+Frío
+Fuego
+Fuego Crisol
+Fuego sagrado
+Fuego Satán
+Fuego18
+Fuego19
+Fuente
+Fuerza
+Fuerza bruta
+Fuerza Flash
+Fuga
+Fugue
+Fulgor
+Fume
+Furia
+Furia Dragón
+Furia fogosa
+Furrow
+Fury
+Fénix
+Gaia
+Gaia Blade
+Gaia's Axe
+Gale
+Gale (Djinni)
+Gale Force
+Galleta
+Garfo
+Garland
+Garra de oso
+Garra rápida
+Gas tóxico
+Gasp
+Gear
+Gears
+Gel
+Geo
+Geode
+Geyser
+Ghost Soldier
+Ghost Soldier (Psynergy)
+Giant Axe
+Gigarrayo
+Giro fatal
+Glaciar
+Glacier
+Glare
+Glow
+Glower Staff
+Goblin's Rod
+Golpe
+Golpe Bosca
+Golpe Calor
+Golpe crítico
+Golpe de ala
+Golpe Estelar
+Golpe final
+Golpe fuerte
+Golpe Lunar
+Golpe mortal
+Golpe rápido
+Golpe sónico
+Golpe Vorpal
+Gota
+Gran Gaia
+Gran Gólem
+Gran Impacto
+Gran Seísmo
+Grand Gaia
+Grand Golem
+Grand Golem (Psynergy)
+Granite
+Granito
+Granizo
+Gravel Blow
+Great Axe
+Great Sword
+Grievous Mace
+Grifo
+Grind
+Grip
+Grito
+Grito Banshee
+Grito bélico
+Grito de dolor
+Grito demente
+Grito infernal
+Ground
+Growth
+Gryphon
+Guard
+Guard Aura
+Guardar
+Guardian
+Guardián
+Guirnalda
+Gunpowder Bomb
+Gusanos
+Gust
+Géiser
+Hada
+Hagbone Mace
+Hail
+Hail Prism
+Halt
+Hammersphere
+Hard Nut
+Harpy
+Harpy (Psynergy)
+Haunt
+Haunt (Psynergy)
+Haunting
+Haures
+Haze
+Headbutt
+Healing Aura
+Heartbreak
+Heartrender
+Heat Flash
+Heat Juggle
+Heat Kiss
+Heat Mirage
+Heat Smash
+Heat Stun
+Heat Wave
+Heavy Divide
+Hechizar
+Hedor mortal
+Helio
+Helm Splitter
+Hemlock
+Herb
+Herculean Axe
+Hestia Blade
+Hidrogarra
+Hielo
+Hielo negro
+Hierba
+Hierro
+High Impact
+High Vitals
+Hipercura
+Hiperdeseo
+Hoja afilada
+Hoja Titán
+Hover
+Huge Sword
+Huir
+Hulla
+Human Hunt
+Humo
+Humus
+Huracán
+Hurricane
+Hydro Slash
+Hypnos' Sword
+Hálito
+Hélice
+Ice
+Ice Breath{{tt|*|Ice Blessing in GS1}}
+Ice Crush
+Ice Horn
+Ice Missile
+Iceburg Outpost
+Impact
+Impacto
+Impacto tifón
+Impair
+Impedir
+Imán
+Incapacitar
+Infección
+Inferno
+Inferno Djinn
+Inmersión
+Insight
+Inundación
+Inverestrella
+Ira
+Iris
+Iron
+Ivy
+Jaula
+Jip
+Jolt
+Judgment
+Juggle
+Juicio Final
+Jupiter
+Jupiter (summon)
+Júpiter
+Kararakt
+Keelhaul Psynergy Series
+Kikuichimonji
+Kill Sting
+Kindle
+Kirin
+Kite
+Lachesis' Rule
+Lacre
+Laguna
+Lanza divina
+Lanza Satán
+Lapo venenoso
+Lash
+Latigazo
+Lava
+Lava Shower
+Leer mente
+Legend
+Lethe Albion
+Levatine
+Levitar
+Leyenda
+Lich
+Life Leech
+Life Nourish
+Life Shear
+Lift
+Light Psynergy
+Light Surge
+Lightning Sword
+Liquifier
+Living Armor
+Living Armor (Psynergy)
+Llama mística
+Llama rotora
+Llamarada
+Llamas
+Lluvia
+Lobo salvaje
+Longbow
+Lucid Prophecy
+Lucky Pepper
+Luff
+Lull
+Lumbre
+Luna vital
+Lunar Slash
+Luz
+Luz calorífica
+Lágrima
+Ma????
+Macetail
+Mad Blast
+Mad Dash
+Mad Growth
+Mad Spatter
+Mad Zephyr
+Madre Gaia
+Madre Tierra
+Magic Rod
+Magic Shell
+Magic Shield
+Magma
+Magma Storm
+Magnet
+Mal augurio
+Malabares
+Malaboom
+Malacorteza
+Malacrack
+Maldecir
+Maneater
+Manticore
+Manticore (Psynergy)
+Manzana
+Marea Final
+Marejada
+Mars
+Mars (summon)
+Marte
+Masa pegajosa
+Masacrar
+Masamune
+Master List of Djinn
+Master Rapier
+Maíz
+Meditation Rod
+Medusa
+Mega Slash
+Megacool
+Megaera
+Megafresco
+Megapatada
+Megaplegaria
+Megara
+Megarrayo
+Megiddo
+Mekan
+Meld
+Mellow
+Meltdown
+Menta
+Mercurio
+Mercury
+Mercury (summon)
+Mermar
+Meteor
+Meteor Blow
+Meteorito
+Meteoro
+Metralla
+Mezcla
+Mighty Axe
+Mighty Press
+Mina estelar
+Mina rabios
+Mina Trueno
+Mind read
+Mind Read
+Mine Ball
+Minotaur
+Minotaur (Psynergy)
+Minotauro
+Minotaurus (Psynergy)
+Mint
+Misil helado
+Mist
+Mist (Djinni)
+Mist (Psynergy)
+Mist Potion
+Mist Sabre
+Moho
+Mold
+Moloch
+Molten Bath
+Monzón
+Moon Air
+Mordida
+Mordisco
+Mortal Blow
+Mortal Danger
+Mother Earth
+Mother Gaia
+Move
+Mover
+Mucosidad
+Mucous Gel
+Mud
+Muerte súbita
+Muramasa
+Murk
+Muro
+Muro fuego
+Mutilador
+Mystery Blade
+Mystic Call
+Mystic Flame
+Mythril Blade
+Nada
+Neblina
+Nebula Wand
+Neptune
+Neptuno
+Nereid
+Nereida
+Nettle
+Niebla
+Niebla Ardor
+Nieve
+Nieve eterna
+Ninfa
+Ninfa rara
+Ninja Blade
+Nirvana
+Nothing
+Nova
+Nube
+Nube Dragón
+Nube Espanto
+Nube veneno
+Nublar
+Nuez
+Numbing Sting
+Nut
+Núcleo
+Ocean Fist
+Ocultar
+Odisea
+Odyssey
+Oil Drop
+Ojo del Mal
+Ojo demonio
+Ola de calor
+Olvido Albión
+Onda sonora
+Onslaught
+Orc
+Orco
+Ortiga
+Orza
+Outer Space
+Pan
+Paralicalor
+ParaliDjinn
+Paralipúa
+Paralizacola
+Paralizar
+Paralytail
+Paralyze
+Parch
+Parra
+Pebre
+Peltre
+Pena Acheron
+Penumbra
+Pepper
+Perlesía
+Peste Wyrd
+Petra
+Pewter
+Pez Escorpio
+Peñascos
+Phaeton's Blade
+Phoenix
+Picadura
+Picadura fatal
+Picadura letal
+Pike Assault
+Pimienta
+Pincer
+Pirate's Sabre
+Pirate's Sword
+Piroclasm
+Piroclasto
+Pixie
+Planet Diver
+Planetario
+Planetary
+Planta
+Plasma
+Plasma Luz
+Plegaria
+Plume Edge
+Ply
+Ply Well
+Poción
+Poción lluvia
+Poison
+Poison Beat
+Poison Cloud
+Poison Fang
+Poison Flow
+Poison Gel
+Poison Ink
+Poison Sting
+Poison Tail
+Poisonous Bite
+Pompas
+Potens
+Potent Cure
+Potion
+Pound
+Power Bite
+Power Bread
+Power Charge
+Power Crush
+Power Drive
+Prender
+Prensadora
+Preparación
+Presa
+Presa Caníbal
+Presa veneno
+Presión
+Pressure
+Presto
+Prism
+Prisma
+Procne
+Profecía
+Protección
+Protect
+Protector
+Proteger
+Psiboom
+Psicodrenar
+Psicristal
+Psidrenaje
+Psy Boost
+Psy Crystal
+Psy Drain
+Psy Leech
+Psyphon Seal
+Puff
+Pulverizar
+Punji
+Punji Strike
+Punji Trap
+Pure Ply
+Pure Wish
+Purgatorio
+Purgatory
+Putrefacción
+Puñalada
+Puño del mar
+Puño directo
+Puño fatal
+Púa bestial
+Púa venenosa
+Quake
+Quake Sphere
+Quartz
+Quebrayelmos
+Quick Slash
+Quick Strike
+Quiebrahuesos
+Quimera
+Rabia Raiden
+Rabid Fang
+Radiant Fire
+Raging Flood
+Raging Heat
+Ragnarok
+Raiden's Wrath
+Ramses
+Ramsés
+Ransack
+Rapid Smash
+Ray
+Rayo
+Rayo agudo
+Rayo cíclico
+Rayo intenso
+Rayo Psifón
+Rayo Vacío
+Recovery
+Recuperación
+Reflect
+Reflejar
+Reflujo
+Reflux
+Regen Dance
+Regenerar
+Regenerate
+Relente
+Relámpago
+Resist
+Resistir
+Resplandor
+Respuesta
+Restablecer
+Restore
+Resucitar
+Retreat
+Retroplasma
+Reveal
+Revelar
+Reventón
+Reverse Star
+Revientalmas
+Revive
+Rezo sincero
+Righteous Mace
+Rime
+Rising Dragon
+Rising Mace
+Rising Venom
+Rizo
+Rizo-espuma
+Roaring Dragon
+Roaring Dragon psynergy
+Robber's Blade
+Roc
+Roca Justicia
+Rockfall
+Rockslide
+Rocío
+Rolling Attack
+Rolling Flame
+Rompehuesos
+Romper
+Rotomartilla
+Rotten Blood
+Ruina cruel
+Rumble
+Rune Blade
+Ráfaga
+Ráfaga Djinn
+Ráfaga Fuego
+Sabia Formina
+Sabre Dance
+Sack
+Saco
+Sagittarius Bow
+Sal
+Salamander
+Salamander Rod
+Salamandra
+Saliva
+Salpicadura
+Salt
+Salto mortal
+Sand
+Sand Breath
+Sap
+Saqueo
+Sarcophagus
+Sarcófago
+Sargasso
+Savia
+Scoop
+Scorch
+Scorpionfish
+Search
+Searing Beam
+Searing Fog
+Secar
+Segadora
+Selacio
+Serac
+Serpent Fume
+Severe Blow
+Shade
+Shamshir
+Shell
+Shine
+Shine Plasma
+Shining Star
+Short Bow
+Shred
+Shriek
+Shuriken
+Sidestep
+Silver Blade
+Silver Longbow
+Simoom
+Simún
+Sirocco
+Siroco
+Sismo
+Sizzle
+Skull Splitter
+Slap
+Slash
+Slaver
+Sleep
+Sleep (Psynergy)
+Sleep Bomb
+Sleep Card
+Sleep Star
+Sleet
+Slice
+Smog
+Smoke Bomb
+Snipe Shot
+Sol Blade
+Soldadotasma
+Somnífero
+Sonic Slash
+Sonic Smash
+Sonic Wave
+Soothing Star
+Soothing Water
+Soplo
+Sorbo
+Soul Brand
+Soul Shatter
+Sour
+Spark
+Spark Plasma
+Spasm
+Speed Punch
+Speed Surge
+Spider Web
+Spin Strike
+Spinning Beat
+Spire
+Spirit Sense
+Spout
+Spring
+Spritz
+Squall
+Staff of Anubis
+Stand Ready
+Star Mine
+Starburst
+Steam
+Steel
+Stellar Axe
+Sticky Goo
+Sticky Poison
+Stoke
+Stone Justice
+Stone Spire
+Storm Brand
+Storm Ray
+Strong Hit
+Stun Bolt
+Stun Cloud
+Stun Jip
+Stun Muscle
+Stun Sting
+Stun Voltage
+Succubus
+Succubus (Psynergy)
+Sueño
+Sufrimiento
+Sulfuro
+Summon
+Sumoinfierno
+Supercool
+Supercura
+Superdeseo
+Superfresco
+Supernova
+Surge
+Swift
+Swift Strike
+Swift Sword
+Sword Card
+Sword of Dusk
+Sylph Rapier
+Sílex
+Súcubo
+Tablet
+Taint
+Tartarus Axe
+Teardrop
+Telaraña
+Teleport
+Teletransp.
+Temblar
+Temblor
+Tempest
+Tempestad
+Tenaza
+Terra Strike
+Terremoto
+Terrible Bite
+Thanatos Mace
+Themis' Axe
+Thermal
+Thor
+Thorn
+Thorny Grave
+Thrash
+Threaten
+Thunder Card
+Thunder Mine
+Thunderbolt
+Thunderclap
+Thunderhead{{tt|*|Thunderstorm in GS1}}
+Tiamat
+Tierra18
+Tierra19
+Tifón
+Tijera Mortal
+Tinder
+Tinta venenosa
+Tisiphone Edge
+Titan Blade
+Titánium
+Tizón
+Tonepresión
+Tonic
+Toque Clarín
+Torbellino
+Torch
+Tormenta
+Tornado
+Torrent
+Torrente
+Total Defense
+Toxic Breath
+Track
+Tremble
+Tremor
+Trepadora
+Trident
+Trident of Ankohl
+Tridente
+Trifol
+Trimordisco
+Triple Chomp
+Troll
+Troll (Psynergy)
+True Collide
+Trueno
+Truncheon Fist
+Tumba agua
+Tumba púas
+Tundra
+Tungsten Mace
+Turbonada
+Twin Beaks
+Twin Shear
+Typhoon
+Typhoon Blow
+Títere fuego
+Tónico
+Ulises
+Ulysses
+Undead Sword
+Ur Flash
+Vajra Mace
+Vampiric Fang
+Vanish Claw
+Vapor
+Vein Tap
+Veneno
+Veneno fatal
+Veneno letal
+Venganza
+Vengeance
+Ventisca
+Venus
+Venus (summon)
+Verdant Sword
+Vetado
+Vial
+Viento18
+Viento19
+Viking Axe
+Vine
+Viscus
+Vital Moon
+Vitalidad
+Void Beam
+Volcano
+Volcán
+Voltio
+Vorpal Slash
+Vortex
+Voz mística
+Vulcan Axe
+Víbora humo
+Vórtex
+Waft
+Walpurgis
+War Cry
+War Mace
+Ward
+Water of Life
+Water18
+Water19
+Watery Grave
+Weaken
+Weapon Grace
+Weasel's Claw
+Weird Nymph
+Wheeze
+Whiplash
+Whirlwind
+Whorl
+Wicked Howl
+Wicked Mace
+Wild Growth
+Wild Wolf
+Wind Slash
+Wind18
+Wind19
+Wing Beat
+Wing Flutter
+Wing Stroke
+Wish
+Wish Well
+Wisp
+Witch's Wand
+Worms
+Wrath
+Wyrd Curse
+Wyvern
+Wyvern (Psynergy)
+Yesca
+Yew Bow
+Zagan
+Zarpada
+Zarpazo
+Zenith Strike
+Zephyr
+Zephyr's Bow
+Zodiac Wand
+Ácido fórmico
+Éter
+Maul

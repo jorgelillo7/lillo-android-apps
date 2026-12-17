@@ -350,6 +350,7 @@ static func ghosts(day: int, hole_id: String, path := LilloSettings.PATH) -> Arr
 
 ## Drops tables and official runs older than KEEP_DAYS.
 static func tidy(today: int, path := LilloSettings.PATH) -> void:
+	path = LilloSettings.target(path)
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return
