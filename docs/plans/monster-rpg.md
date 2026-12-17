@@ -1,7 +1,9 @@
 # Monster-taming RPG ("Lillomon", working title): study and proposal
 
-Status: **a playable beta of Coslada on the branch `feat/lillomon-beta`** (26 creatures, fights,
-capture, a box, a bestiary, a rival); not registered as an app yet. The owner's brief: a creature-collecting RPG for Android in the
+Status: **in open testing on Google Play** (`engine/lillomon`): Coslada and San Fernando up to the
+first stamp, 37 creatures. The first full release is three stamps and 50 to 60 creatures, finished
+well; the rest of this plan comes after it. What the game does today is in
+`openspec/specs/lillomon/`. The owner's brief: a creature-collecting RPG for Android in the
 classic handheld mould (about 150 creatures, nine badges, run, bike, fish, cross water), modernised,
 with a top-down 2D look like an RPG Maker game, set in the Corredor del Henares, mixing ideas from
 the monster-taming genre, from partner-monster games with branching evolutions, and from the old
@@ -103,7 +105,7 @@ Henares (the river, the Roman city under Alcalá), and the player finds out why.
 | 9 | **Vallecas** | Into the city: the last leader on the seven hills of the Cerro del Tío Pío, the hardest streets |
 | before the league | **The fairground** | An invented amusement park in the Casa de Campo, closed for the night: the last dungeon, its rides as the way through |
 | league | **Madrid, Puerta del Sol** | The Liga and the President, in the building with the clock |
-| after the ending | **Guadalajara province** | Over the regional border once the Liga is won, each town with a stamp of its own: **Villanueva de la Torre** (the first town across), **Alovera** ("Madrid's beach", an artificial lagoon with sand: the joke is that Madrid's beach is in Guadalajara), **Azuqueca de Henares** (warehouses, glass and lagoons, the best fishing), **Guadalajara** (the palace town at the end of the line) and **Hita**, a walled hill village with cellars dug into the hill as caves, whose summer medieval fair is the last challenge: a **tournament in the lists**, fight after fight with no rest between, against knights and masked botargas |
+| after the ending | **Guadalajara province** | Over the regional border once the Liga is won, each town with a stamp of its own: **Villanueva de la Torre** (the first town across), **Alovera** ("Madrid's beach", an artificial lagoon with sand: the joke is that Madrid's beach is in Guadalajara; the real one is a project expected to open in summer 2028, so the game's has a name of its own and its state is checked when the town is built), **Azuqueca de Henares** (warehouses, glass and lagoons, the best fishing), **Guadalajara** (the palace town at the end of the line) and **Hita**, a walled hill village with cellars dug into the hill as caves, whose summer medieval fair is the last challenge: a **tournament in the lists**, fight after fight with no rest between, against knights and masked botargas |
 
 - **Nine badges, and the game says so**: people remark that everywhere else there are always
   eight (no other game is named). After the first, the Madrid badges can be won in any order; the
@@ -143,7 +145,8 @@ checked again when its town is built.
 - **Local colour worth keeping**: the tortilla day of February in three towns; storks on every
   tower of Alcalá; a real piece of a famous wall in Torrejón's park; Vallecas' water fight of
   July, a "seaport" with no sea; a road really called "of the potato" and a winged victory on a
-  roundabout in Villanueva; a church moved stone by stone in Azuqueca.
+  roundabout in Villanueva, whose roads no guard closes ("there used to be one policeman, but he
+  retired and we have none"); a church moved stone by stone in Azuqueca.
 - **Left out**: Paracuellos' cemetery, Meco's prison, any football club, band, living artist's
   work or real person, any brand (the lagoon's promoter, factories, bakeries, the neon sign in the
   Puerta del Sol), the real amusement park and zoo, coats of arms, and the Hita festival's name.
@@ -162,8 +165,8 @@ Two axes, so a creature is read in two ways and the chart is not any existing on
 
 - **Element** (one, sometimes two), ten in all, with plain names a player already knows:
   **Fuego**, **Agua**, **Planta**, **Viento**, **Roca**, **Rayo**, **Metal**, **Tierra**, **Luz**,
-  **Oscuridad**. Eight form a wheel where each beats two and loses to two, every link one a
-  player can guess (water puts out fire and wears down rock; rock stops wind and does not carry
+  **Oscuridad**. Eight form a wheel where each beats two, except wind, which beats only earth; every
+  link is one a player can guess (water puts out fire and wears down rock; rock stops wind and does not carry
   lightning; lightning runs through water and metal; earth grounds lightning and smothers fire;
   fire burns plants and melts metal; plants drink water and break earth; metal cuts rock and
   plants; wind lifts earth). **Luz and Oscuridad** beat each other, are neutral to the rest and
@@ -197,9 +200,9 @@ A validator played some 100,000 fights with the real rules in December 2026. Kep
 - **Fights of about four turns at every level.** Shorter, and only the match-up of elements
   matters: breath, rest, states and support techniques never come into play.
 - **Four figures are enough** (health, attack, defence, speed); no hidden values per creature.
-  Three simple additions are agreed for later: a favourite figure each creature is born with
-  (+10 %, shown on its page), a figure the player raises at levels 10, 20, 30 and 40, and speed
-  that adds to the chance of a critical hit.
+  Speed adds to the chance of a critical hit. Two simple additions are agreed for later: a
+  favourite figure each creature is born with (+10 %, shown on its page) and a figure the player
+  raises at levels 10, 20, 30 and 40.
 - **Level 50 is the top.** Reaching the mid-forties by the last badge takes about 340 beaten
   creatures, which the trainers and the tall grass of nine towns give.
 
@@ -208,7 +211,11 @@ A validator played some 100,000 fights with the real rules in December 2026. Kep
 The player goes where they like, so nobody's level is fixed.
 
 - **Leaders** by badges held: their strongest stands at 11 + 4 × badges (11 for the first, 43
-  for the ninth; technique ranks open at 12, so the first leader has none the player lacks), with teams of two growing to five. The Liga stands near 48.
+  for the ninth; technique ranks open at 12, so the first leader has none the player lacks), with teams of two growing to five. The Liga stands near 48. The one
+  past the top level is the champion, **Luisín**, at home after the Liga: level 60, the challenge
+  once the game is won.
+  Simulated with the first leader's team grown, the later ones come out uneven (the sixth the
+  hardest), so each is tuned when its team is written.
 - **Route trainers** three to five levels under the next leader.
 - **Wild creatures** have a floor that rises with badges and never stand above the player's
   strongest less one.
@@ -222,8 +229,9 @@ time of day, the place). A web where anything becomes anything is not wanted: it
 a guide. One or two lines may end in the same last form, as a surprise.
 
 **The mascot is the first to fork.** **Parlotín**, a monk parakeet of the parks that repeats
-whatever it hears, joins every player in Valleaguado and grows by its temperament into
-**Pregonal** (Luz), **Siestal** (Monte) or **Verbenal** (Chispa).
+whatever it hears, joins every player in Valleaguado, grows into **Parlanchón** at 16 and, at 32,
+by its temperament, into **Pregonal** (Luz and Viento), **Siestal** (Planta) or **Chulapal** (Rayo
+and Oscuridad).
 
 Two players with the same first creature can end with different ones. No trading is needed to
 complete anything; a link (as in the other games here, data in the link, no server) can pass a
@@ -273,9 +281,10 @@ opened anywhere. Saved on the phone; three save slots.
 | 1 | **Art test**: 12 creatures (4 lines), one tile set, the player and two people. The owner says yes or no to the look | 2 sessions |
 | 2 | **A playable slice**: Coslada, two routes, San Fernando and its leader; 15 creatures, 12 technique families, capture, the box, saving, running and the rod | 6 to 8 sessions |
 | 3 | The owner plays it on the phone and decides: go on, change or stop | — |
-| 4 | **Chapters**, each a release: badges 2 to 4 (about 50 creatures), 5 to 8 (about 110), the fairground, the Liga and the ending (150); the Guadalajara towns after it, with rarer creatures | 8 to 12 sessions each |
+| 4 | **Chapters**, each a release: badges 2 and 3 (50 to 60 creatures: the first full release), 4 to 9 (about 110), the fairground, the Liga and the ending (150); the Guadalajara towns after it, with rarer creatures | 8 to 12 sessions each |
 
-Milestones 0 to 2 answer whether the game is worth its size. Nothing after 3 is promised before it.
+Milestones 0 to 2 are done and the game goes on in open testing. Nothing after the first full release
+is promised before it.
 
 ## Risks
 
