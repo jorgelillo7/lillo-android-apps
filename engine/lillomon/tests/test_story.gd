@@ -219,6 +219,48 @@ func test_a_beaten_wild_creature_takes_a_treat_and_joins_the_team() -> void:
 	assert_eq(LillomonSave.load_from().party.size(), 2, "and the game is saved with it")
 
 
+func _bag_row(item: String) -> Button:
+	for b: Node in game.battle_view.find_children("*", "Button", true, false):
+		if b is Button and b.is_visible_in_tree() and b.find_children("*", "Label", true, false).any(
+				func(l: Label) -> bool: return l.text == game.texts.t("item_" + item)):
+			return b
+	return null
+
+
+func test_a_dummy_from_the_bag_brings_a_wild_creature_home_at_level_1() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 12)]
+	game.save.flags["rival"] = true
+	game.save.bag = {LillomonItems.CHUPETE: 1, LillomonItems.PIPAS: 1}
+	game._enter_world()
+	game._fight(LillomonMonster.new("barbillo", 9), true, "")
+	await _play(func() -> bool: return game.battle_view.visible and not game.battle_view._busy)
+	game.battle_view._open_bag()
+	var dummy := _bag_row(LillomonItems.CHUPETE)
+	assert_not_null(dummy, "the dummy is in the fight's bag")
+	assert_false(dummy.disabled, "and can be given as the fight begins")
+	assert_true(_bag_row(LillomonItems.PIPAS).disabled, "the seeds wait for a beaten creature")
+	dummy.pressed.emit()
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
+	assert_eq(game.save.party.size(), 2)
+	assert_eq(game.save.party[1].species, "barbillo")
+	assert_eq(game.save.party[1].level, 1, "it comes at level 1")
+	assert_eq(game.save.party[0].level, 12, "and the team learnt nothing")
+	assert_false(game.save.bag.has(LillomonItems.CHUPETE) and game.save.bag[LillomonItems.CHUPETE] > 0, "the dummy is spent")
+	assert_true(game.save.caught.has("barbillo"), "it counts in the bestiary")
+	assert_eq(LillomonSave.load_from().party[1].level, 1, "and the game is saved with it")
+
+
+func test_the_rare_one_does_not_take_a_dummy() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 12)]
+	game.save.flags["rival"] = true
+	game.save.bag = {LillomonItems.CHUPETE: 1}
+	game._enter_world()
+	game._fight(LillomonMonster.new("chivasco", 4), true, "", false, "", false, true)
+	await _play(func() -> bool: return game.battle_view.visible and not game.battle_view._busy)
+	game.battle_view._open_bag()
+	assert_true(_bag_row(LillomonItems.CHUPETE).disabled, "the map's rare creature is won over the usual way")
+
+
 func test_a_shopkeeper_opens_the_counter_and_buying_is_saved() -> void:
 	game.save.party = [LillomonMonster.new("ciguin", 9)]
 	game.save.flags["rival"] = true
@@ -615,7 +657,7 @@ func test_a_status_card_full_of_chips_wraps_and_stays_in_its_half() -> void:
 		m.state = "deslumbrado"
 		m.state_turns = 3
 		m.primed = true
-		m.stages = {"attack": 2, "defence": -1, "speed": 1}
+		m.stages = {"attack": 6, "defence": -6, "speed": 6}
 	game.save.party = [mine]
 	var battle := LillomonBattle.new(game.save.party, [foe], false, 0, game.save.bag)
 	game.battle_view.texts = game.texts
@@ -1043,6 +1085,27 @@ func test_b_held_on_the_map_runs_and_the_touch_switch_stays_on() -> void:
 	game.pad.run_switched.emit(false)
 	assert_false(game.world.running)
 
+
+
+func test_inside_a_building_the_player_walks_even_with_the_run_switch_on() -> void:
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.screens.close()
+	game._enter_world()
+	await _play(func() -> bool: return not game.screens.visible)
+	game.pad.run = true
+	game.pad.run_switched.emit(true)
+	var outside: float = game.world.step_seconds()
+	for map in ["casa", "luisin", "catedral"]:
+		assert_true(LillomonMaps.indoors(map), "%s is inside a building" % map)
+		game.world.show_map(map, Vector2i(4, 4))
+		assert_true(game.world.running, "the switch stays on")
+		assert_almost_eq(game.world.step_seconds(), LillomonWorld.STEP_SECONDS, 0.0001, "in %s a step is a walking one" % map)
+		assert_gt(game.world.step_seconds(), outside * 1.5, "well over a running one")
+	for map in ["granja", "casco", "vega"]:
+		assert_false(LillomonMaps.indoors(map), "%s is out in the open" % map)
+	game.world.show_map("casco", Vector2i(4, 4))
+	assert_almost_eq(game.world.step_seconds(), outside, 0.0001, "out in the open the player runs again")
 
 ## Taps through somebody's lines until their question waits for its answer.
 func _until_asked() -> void:
@@ -1803,6 +1866,48 @@ func test_every_starter_can_open_the_bramble_with_what_the_road_gives() -> void:
 	assert_false(LillomonField.openers([LillomonMonster.new("lagarroca", 7)], bramble).is_empty(), "Lagarroca burns it by itself")
 
 
+func test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_up() -> void:
+	game.save.party = [LillomonMonster.new("chispin", 15)]
+	var foe := LillomonMonster.new("sedalia", 23)
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	game.reparent(screen)
+	for shape: Vector2i in [Vector2i(827, 720), Vector2i(1280, 720), Vector2i(1560, 720)]:
+		screen.size = shape
+		for m: LillomonMonster in [game.save.party[0], foe]:
+			m.state = "deslumbrado"
+			m.state_turns = 3
+			m.stages = {"attack": 6, "defence": -6, "speed": 6}
+		var view: LillomonBattleView = game.battle_view
+		view.texts = game.texts
+		view.trainer = "lider"
+		view.start(LillomonBattle.new(game.save.party, [foe], false, 0, game.save.bag), "")
+		view._message.text = game.texts.t("tip_breath") + " " + game.texts.t("tip_breath")
+		for frame in 4:
+			await get_tree().process_frame
+		assert_lte(view._menu.get_global_rect().end.y, float(shape.y), "the buttons are whole on %s" % shape)
+		var boxes: Array = ["mine", "foe"].map(func(who: String) -> Rect2: return view._sides[who].box.get_global_rect())
+		assert_lte(boxes[0].end.x, boxes[1].position.x, "the status boxes do not cover each other on %s" % shape)
+
+
+func test_the_pad_is_big_and_clear_of_the_hero_and_the_buttons() -> void:
+	for shape: Vector2i in [Vector2i(720, 1616), Vector2i(1616, 720), Vector2i(826, 720)]:
+		var screen := SubViewport.new()
+		screen.size = shape
+		add_child_autofree(screen)
+		var pad := LillomonPad.new()
+		screen.add_child(pad)
+		await get_tree().process_frame
+		var centre := pad.pad_centre()
+		var reach := LillomonPad.RADIUS
+		assert_gte(reach * 2.0, 720.0 * 0.4, "two fifths of the short side")
+		assert_true(Rect2(Vector2.ZERO, shape).encloses(Rect2(centre - Vector2.ONE * reach, Vector2.ONE * reach * 2.0)),
+			"whole on a %s screen" % shape)
+		assert_gt(centre.distance_to(Vector2(shape) / 2.0), reach + 48.0, "clear of the hero on %s" % shape)
+		assert_gt(centre.distance_to(pad.run_centre()), reach * 1.5 + LillomonPad.RUN_RADIUS * 1.3,
+			"no touch is both the pad's and the run switch's on %s" % shape)
+
+
 func test_the_pad_gives_way_to_a_line_and_comes_back() -> void:
 	game.save.party = _strong()
 	game.save.flags["rival"] = true
@@ -1891,6 +1996,52 @@ func test_a_tap_that_closes_the_talk_does_not_start_it_again() -> void:
 		game.get_viewport().push_input(event, true)
 	await get_tree().process_frame
 	assert_false(game.dialog.visible, "the talk is over, and the A button under the finger was not pressed")
+
+
+func _touch(at: Vector2, pressed: bool, finger := 0) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = finger
+	touch.pressed = pressed
+	touch.position = at
+	game.pad._input(touch)
+
+
+func test_a_touch_anywhere_on_the_map_steers_towards_its_side_of_the_player() -> void:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(720, 1440)
+	add_child_autofree(screen)
+	game.reparent(screen)
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game.save.hero = "chica"
+	game._enter_world()
+	game.world.show_map("casco", Vector2i(12, 10), "down")
+	await get_tree().process_frame
+	var me: Vector2 = game.world.player_on_screen()
+	for case: Array in [[Vector2(220, 30), Vector2i.RIGHT], [Vector2(-220, -30), Vector2i.LEFT],
+			[Vector2(20, -300), Vector2i.UP], [Vector2(-30, 260), Vector2i.DOWN]]:
+		_touch(me + case[0], true)
+		assert_eq(game.pad.direction, case[1], "a touch at %s of the player" % case[0])
+		assert_eq(game.world.held, case[1], "and the player goes that way")
+		_touch(me + case[0], false)
+		assert_eq(game.pad.direction, Vector2i.ZERO, "let go, the player stops")
+	_touch(me + Vector2(5, 5), true)
+	assert_eq(game.pad.direction, Vector2i.ZERO, "a touch on the player does not steer")
+	_touch(me + Vector2(5, 5), false)
+	var drag := InputEventScreenDrag.new()
+	_touch(me + Vector2(200, 0), true)
+	drag.position = me + Vector2(0, -200)
+	game.pad._input(drag)
+	assert_eq(game.pad.direction, Vector2i.UP, "the finger dragged round turns the player")
+	_touch(drag.position, false)
+	game.team_button.visible = true
+	_touch(game.team_button.get_global_rect().get_center(), true)
+	assert_eq(game.pad.direction, Vector2i.ZERO, "a touch on the team button is the button's")
+	_touch(game.team_button.get_global_rect().get_center(), false)
+	var pad_at: Vector2 = game.pad.get_global_transform() * (game.pad.pad_centre() + Vector2(60, 0))
+	_touch(pad_at, true)
+	assert_eq(game.pad.direction, Vector2i.RIGHT, "the pad still steers from its own centre")
+	_touch(pad_at, false)
 
 
 func test_back_waits_for_a_fade_to_end() -> void:

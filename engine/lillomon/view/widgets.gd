@@ -383,6 +383,8 @@ static func technique_about(id: String, who: LillomonMonster, texts: LillomonTex
 			lines.append(texts.t("tech_may_down_foe") % [stat, chances])
 		else:
 			lines.append(texts.t("tech_down_foe" + much) % stat)
+		if not LillomonTechniques.hits(id):
+			lines[-1] += " " + texts.t("tech_repeat") % ceili(float(LillomonMonster.STAGES) / absi(family.by))
 	for job in ["first", "recoil", "sip", "pounce", "pierce", "cleanse"]:
 		if family.has(job):
 			lines.append(texts.t("tech_" + job))

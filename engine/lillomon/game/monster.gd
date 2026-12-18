@@ -3,9 +3,11 @@ class_name LillomonMonster
 extends RefCounted
 
 const MAX_LEVEL := 50
-const STAGES := 2
-## What a stage adds to a stat, or takes from it.
-const STAGE := 0.4
+## What each stage adds to a stat, the first the most: a raise that is worth its turn, and repeats
+## that still do something without one creature sweeping a whole team. Lowering divides by the same.
+const STAGE_STEPS := [0.4, 0.4, 0.3, 0.3, 0.2, 0.2]
+## The furthest a stat goes, up or down.
+const STAGES := 6
 
 var species := ""
 var level := 1
@@ -160,20 +162,26 @@ func stat(which: String) -> int:
 
 ## `which` stat as it stands in a fight: its stages, and its state for speed.
 func fighting(which: String) -> float:
-	var value := float(stat(which))
-	var stage: int = stages.get(which, 0)
-	value *= 1.0 + STAGE * stage if stage >= 0 else 1.0 / (1.0 + STAGE * -stage)
+	var value := float(stat(which)) * stage_factor(stages.get(which, 0))
 	if which == "speed" and state != "":
 		value *= LillomonTechniques.STATES[state].slow
 	return value
 
 
-## Moves `which` stat `by` stages. Returns false when it was already as far as it goes.
-func shift(which: String, by: int) -> bool:
+## What a stat `stage` stages up (or down, below 0) is multiplied by.
+static func stage_factor(stage: int) -> float:
+	var factor := 1.0
+	for i in mini(absi(stage), STAGES):
+		factor += STAGE_STEPS[i]
+	return factor if stage >= 0 else 1.0 / factor
+
+
+## Moves `which` stat `by` stages. Returns the stages it moved: 0 when it was already as far as it goes.
+func shift(which: String, by: int) -> int:
 	var now: int = stages.get(which, 0)
 	var next := clampi(now + by, -STAGES, STAGES)
 	stages[which] = next
-	return next != now
+	return next - now
 
 
 ## Ends what only lasts a fight.

@@ -61,6 +61,21 @@ capture teaches half of what a win does.
   `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,
   `test_a_capture_teaches_half_of_what_a_win_does`
 
+### Requirement: A dummy brings a wild creature for the collection
+
+A dummy (chupete), given to a wild creature before it is beaten, SHALL win it over at once, without
+a fight and without the creature acting: it comes at level 1 with its own temperament, the fight is
+won and it teaches nothing. The map's rare creature, a trainer's creature and a beaten creature do
+not take it. Shops sell it dear, at 150 coins, in Coslada and San Fernando.
+
+#### Scenario: a creature for the collection
+- **WHEN** the player gives a dummy as a wild fight begins **THEN** the creature joins at level 1 and the team earns nothing
+- **WHEN** the wild creature is the map's rare one, a trainer's, or already beaten **THEN** the dummy cannot be given and none is spent
+- *Verifies:* `test_a_dummy_wins_a_wild_creature_over_at_once_at_level_1_and_teaches_nothing`,
+  `test_a_dummy_is_not_for_the_rare_one_a_trainer_s_or_a_beaten_one`,
+  `test_a_dummy_from_the_bag_brings_a_wild_creature_home_at_level_1`,
+  `test_the_rare_one_does_not_take_a_dummy`
+
 ### Requirement: Rewards and difficulty
 
 Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
@@ -96,6 +111,22 @@ A wild creature never plays so. Raised and lowered figures show in the fight box
 - **WHEN** a foe with its head holds a technique that raises a figure not yet raised **THEN** it uses it most turns, never twice over, and never when it can finish the player's creature
 - *Verifies:* `test_on_tough_every_trainer_plays_with_their_head_and_leads_with_a_counter`,
   `test_a_foe_with_its_head_works_on_the_figures_when_it_pays`
+
+### Requirement: Figures that rise and fall by steps
+
+Attack, defence and speed SHALL move up to six stages each way in a fight, each stage less than the
+one before: up to 1.4, 1.8, 2.1, 2.4, 2.6 and 2.8 times the figure, and lowered by the same
+division. An ordinary technique moves one stage and a big one (Rally, Bluff) two, so every use does
+something until the sixth or the third. The box shows the change as a percentage, and the technique's card says how many times it can be used.
+
+#### Scenario: repeated raises
+- **WHEN** Rally is used three times **THEN** the attack rises each time, and the third line says it is as far as it goes
+- **WHEN** it is used a fourth time **THEN** the line says it cannot rise any further
+- **WHEN** a big raise is used one stage short of the limit **THEN** it moves that one stage
+- **WHEN** both creatures show a state and three moved figures on a sideways or near-square screen **THEN** every button of the fight is whole on the screen and neither status box covers the other
+- *Verifies:* `test_a_stat_that_can_go_no_further_says_so`,
+  `test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_up`,
+  `test_each_stage_moves_a_stat_less_than_the_one_before`
 
 ### Requirement: Things explained when they first show
 

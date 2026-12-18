@@ -39,10 +39,10 @@ talk() { local i; for i in $(seq 1 "$1"); do sleep "${2:-4}"; a_button 0.5; done
 talk 4                # their mother, and the letter's two pages
 talk 1 8              # the controls
 shot home
-hold 0.176 0.944 2000 # down to the wall, three tiles right of the door
-for _ in 1 2 3; do hold 0.093 0.906 60; done
+hold 0.242 0.938 2000 # down to the wall, three tiles right of the door
+for _ in 1 2 3; do hold 0.112 0.880 60; done
 shot door
-hold 0.176 0.944 600  # out of the door: the farm
+hold 0.242 0.938 600  # out of the door: the farm
 sleep 3
 shot tere
 talk 1                # into her introduction

@@ -1,5 +1,6 @@
 ## The touch controls: a direction pad that follows the thumb, an action button, and a switch
-## that stays on to run.
+## that stays on to run. A touch anywhere else on the screen steers too, towards its side of the
+## player: on the right of them the player walks right, above them up.
 class_name LillomonPad
 extends Control
 
@@ -7,8 +8,10 @@ signal direction_changed(direction: Vector2i)
 signal action
 signal run_switched(on: bool)
 
-const RADIUS := 92.0
-const DEAD := 18.0
+const RADIUS := 150.0
+const DEAD := 26.0
+## A touch this near the player, measured from them, does not steer.
+const PLAYER_DEAD := 36.0
 const ACTION_RADIUS := 56.0
 const RUN_RADIUS := 34.0
 
@@ -19,6 +22,12 @@ var run := false:
 		run = on
 		queue_redraw()
 var _finger := -1
+## Where the finger on the screen is measured from: the pad's centre, or the player.
+var _from_player := false
+## Gives the player's place on the screen, in the viewport's pixels; unset, only the pad steers.
+var player_at: Callable
+## Buttons over the map that a touch must reach: a touch on one of them does not steer.
+var keep_clear: Array[Control] = []
 
 
 func _ready() -> void:
@@ -28,7 +37,7 @@ func _ready() -> void:
 
 
 func pad_centre() -> Vector2:
-	return Vector2(RADIUS + 36.0, size.y - RADIUS - 56.0)
+	return Vector2(RADIUS + 24.0, size.y - RADIUS - 44.0)
 
 
 func action_centre() -> Vector2:
@@ -50,8 +59,15 @@ func _input(event: InputEvent) -> void:
 			elif at.distance_to(run_centre()) <= RUN_RADIUS * 1.3:
 				run = not run
 				run_switched.emit(run)
-			elif at.distance_to(pad_centre()) <= RADIUS * 1.5 and _finger == -1:
+			elif _finger != -1:
+				pass
+			elif at.distance_to(pad_centre()) <= RADIUS * 1.5:
 				_finger = event.index
+				_from_player = false
+				_aim(at)
+			elif player_at.is_valid() and not _on_a_button(event.position):
+				_finger = event.index
+				_from_player = true
 				_aim(at)
 		elif event.index == _finger:
 			_finger = -1
@@ -60,9 +76,22 @@ func _input(event: InputEvent) -> void:
 		_aim(get_global_transform().affine_inverse() * event.position)
 
 
+## True when the screen point `at` (viewport pixels) is on a button that keeps its touch.
+func _on_a_button(at: Vector2) -> bool:
+	for button in keep_clear:
+		if is_instance_valid(button) and button.is_visible_in_tree() and button.get_global_rect().has_point(at):
+			return true
+	return false
+
+
+## The player's place on the screen, in this control's own coordinates.
+func player_centre() -> Vector2:
+	return get_global_transform().affine_inverse() * (player_at.call() as Vector2)
+
+
 func _aim(at: Vector2) -> void:
-	var off := at - pad_centre()
-	if off.length() < DEAD:
+	var off := at - (player_centre() if _from_player else pad_centre())
+	if off.length() < (PLAYER_DEAD if _from_player else DEAD):
 		_point(Vector2i.ZERO)
 	elif absf(off.x) > absf(off.y):
 		_point(Vector2i.RIGHT if off.x > 0 else Vector2i.LEFT)
@@ -88,7 +117,7 @@ func _draw() -> void:
 	for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var v := Vector2(d)
 		var tip := c + v * RADIUS * 0.78
-		var side := Vector2(-v.y, v.x) * 18.0
+		var side := Vector2(-v.y, v.x) * RADIUS * 0.22
 		var back := c + v * RADIUS * 0.46
 		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]),
 			Color(1, 1, 1, 0.95 if d == direction else 0.55))

@@ -8,10 +8,10 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/env.sh" >/dev/null 2>&1
 while [ $# -gt 0 ]; do
   case $1 in
-    up) "$ADB" shell input swipe 190 2104 190 2104 120 ;;
-    down) "$ADB" shell input swipe 190 2290 190 2290 120 ;;
-    left) "$ADB" shell input swipe 100 2196 100 2196 120 ;;
-    right) "$ADB" shell input swipe 280 2196 280 2196 120 ;;
+    up) "$ADB" shell input swipe 261 1993 261 1993 120 ;;
+    down) "$ADB" shell input swipe 261 2273 261 2273 120 ;;
+    left) "$ADB" shell input swipe 121 2133 121 2133 120 ;;
+    right) "$ADB" shell input swipe 401 2133 401 2133 120 ;;
     a) "$ADB" shell input tap 925 2201 ;;
     back) "$ADB" shell input keyevent KEYCODE_BACK ;;
     key) "$ADB" shell input keyevent "$2"; shift ;;

@@ -164,6 +164,8 @@ func _ready() -> void:
 	ui.add_child(transition)
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
+	pad.player_at = world.player_on_screen
+	pad.keep_clear = [team_button]
 	pad.run = LilloSettings.read("run", true)
 	world.running = pad.run
 	pad.run_switched.connect(func(on: bool) -> void:
@@ -297,6 +299,11 @@ func _debug_start(args: PackedStringArray) -> bool:
 				for m: LillomonMonster in [save.party[0], team[0]]:
 					m.state = LilloArgs.value("--state", "quemado", args)
 					m.state_turns = 3
+			var stage := int(LilloArgs.value("--stage", "0", args))
+			if stage != 0:
+				for stat in ["attack", "defence", "speed"]:
+					save.party[0].stages[stat] = stage
+					team[0].stages[stat] = -stage
 			_fight(team, false, "", true, "lider")
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))
@@ -1057,7 +1064,8 @@ func _starter() -> String:
 
 ## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
 ## `trainer` ("" for a wild one). Returns true when won.
-func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false) -> bool:
+## `rare`: the wild creature is the map's rare one, which a dummy does not win over.
+func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false, rare := false) -> bool:
 	var foes: Array = against if against is Array else [against]
 	var foe: LillomonMonster = foes[0]
 	goal.visible = false
@@ -1079,6 +1087,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
+	battle.rare = rare
 	if champion:
 		battle.set_up("hard", true)
 	else:
@@ -1229,7 +1238,7 @@ func _stepped(at: Vector2i) -> void:
 		await _tell(texts.t("tired"))
 		return
 	var foe := _wild(met.species, met.level)
-	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name())
+	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name(), false, "", false, met.rare)
 	if not won:
 		await _wake()
 

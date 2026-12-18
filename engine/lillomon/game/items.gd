@@ -1,7 +1,9 @@
 ## What the player carries: treats that win over a beaten wild creature, food and water for their
 ## own. Food gives back health up to a fixed amount, a wedge of tortilla more than a bocata, and
 ## the wedge clears what ails: in a long fight between strong creatures the bag helps and does not
-## decide. A bocata never gives a small creature more than half its health.
+## decide. A bocata never gives a small creature more than half its health. A dummy (chupete) wins
+## a wild creature over at once, without a fight, but it comes along at level 1, drooling: one for
+## the collection, not for the team.
 class_name LillomonItems
 extends RefCounted
 
@@ -10,11 +12,14 @@ const PALOMITAS := "palomitas"
 const BOCATA := "bocata"
 const CANTIMPLORA := "cantimplora"
 const TORTILLA := "tortilla"
-const ORDER := [PIPAS, PALOMITAS, BOCATA, TORTILLA, CANTIMPLORA]
+const CHUPETE := "chupete"
+const ORDER := [PIPAS, PALOMITAS, CHUPETE, BOCATA, TORTILLA, CANTIMPLORA]
 ## treat -> how much better than plain odds it wins a creature over.
 const TREATS := {PIPAS: 1.0, PALOMITAS: 1.35}
 ## What a shop asks for each, in coins.
-const PRICES := {PIPAS: 12, PALOMITAS: 30, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
+const PRICES := {PIPAS: 12, PALOMITAS: 30, CHUPETE: 150, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
+## The level a creature won over with a dummy comes at.
+const CHUPETE_LEVEL := 1
 ## The most health each food gives back.
 const HEALS := {BOCATA: 30, TORTILLA: 75}
 ## The share of full health a bocata gives a creature too small for all of HEALS.
@@ -35,6 +40,11 @@ const FORMER := {"cesta": PIPAS}
 
 static func is_treat(item: String) -> bool:
 	return TREATS.has(item)
+
+
+## True for what is only given to a wild creature in a fight: the treats and the dummy.
+static func for_wild(item: String) -> bool:
+	return is_treat(item) or item == CHUPETE
 
 
 ## Uses `item` on `who`. Returns false, and uses nothing, when it would do nothing.
