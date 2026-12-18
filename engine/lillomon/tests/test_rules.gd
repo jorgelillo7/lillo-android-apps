@@ -712,6 +712,52 @@ func test_a_capture_teaches_half_of_what_a_win_does() -> void:
 		assert_eq(battle.rewards(), [[mine, int(whole * (LillomonBattle.CAUGHT_SHARE if battle.caught != null else 1.0))]])
 
 
+func test_a_dummy_wins_a_wild_creature_over_at_once_at_level_1_and_teaches_nothing() -> void:
+	for s in range(1, 20):
+		var mine := LillomonMonster.new("ciguin", 12)
+		var wild := LillomonMonster.new("liebarro", 9)
+		wild.temperament = "trasnochador"
+		var battle := LillomonBattle.new(mine, wild, true, s, {LillomonItems.CHUPETE: 2})
+		assert_true(battle.can_collect(), "a dummy can be given as the fight begins")
+		var events := battle.turn(LillomonBattle.ITEM + LillomonItems.CHUPETE)
+		assert_eq(events, [{"type": "capture", "caught": true, "item": LillomonItems.CHUPETE}], "it takes it at once, and nobody else acts")
+		assert_true(battle.over() and battle.won(), "the fight is won")
+		assert_eq(battle.caught.species, "liebarro")
+		assert_eq(battle.caught.level, 1, "it comes at level 1")
+		assert_eq(battle.caught.temperament, "trasnochador", "with its own temperament")
+		assert_eq(battle.caught.hp, battle.caught.max_hp(), "and whole")
+		assert_eq(battle.bag[LillomonItems.CHUPETE], 1, "one dummy is spent")
+		assert_eq(battle.rewards(), [], "a capture without a fight teaches nothing")
+		assert_eq(mine.hp, mine.max_hp(), "the wild creature did not strike")
+
+
+func test_a_dummy_is_not_for_the_rare_one_a_trainer_s_or_a_beaten_one() -> void:
+	var rare := LillomonBattle.new(LillomonMonster.new("ciguin", 12), LillomonMonster.new("chivasco", 4), true, 1, {LillomonItems.CHUPETE: 1})
+	rare.rare = true
+	assert_false(rare.can_collect(), "the map's rare creature does not take it")
+	assert_eq(rare.turn(LillomonBattle.ITEM + LillomonItems.CHUPETE), [])
+	assert_eq(rare.bag[LillomonItems.CHUPETE], 1, "and nothing is spent")
+	var duel := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("chivasco", 3), false, 5, {LillomonItems.CHUPETE: 1})
+	assert_false(duel.can_collect(), "a trainer's creature does not take it")
+	assert_eq(duel.turn(LillomonBattle.ITEM + LillomonItems.CHUPETE), [])
+	var beaten := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5,
+		{LillomonItems.CHUPETE: 1, LillomonItems.PIPAS: 1})
+	_beat(beaten)
+	assert_not_null(beaten.yielded)
+	assert_false(beaten.can_collect(), "a beaten one waits for a treat, not a dummy")
+	var none := LillomonBattle.new(LillomonMonster.new("ciguin", 12), LillomonMonster.new("liebarro", 4), true, 1, {})
+	assert_false(none.can_collect(), "without a dummy there is nothing to give")
+	assert_false(LillomonItems.is_treat(LillomonItems.CHUPETE), "it is no treat")
+	assert_true(LillomonItems.for_wild(LillomonItems.CHUPETE), "but only for a wild creature")
+	assert_gt(LillomonItems.PRICES[LillomonItems.CHUPETE], 4 * LillomonItems.PRICES[LillomonItems.PALOMITAS], "and dear")
+	for shop: Array in [["casco", "tendero_casco"], ["realsitio", "tendero_realsitio"]]:
+		assert_true(LillomonMaps.npc(shop[0], shop[1]).shop.has(LillomonItems.CHUPETE), "%s sells it" % shop[1])
+	var grass := Vector2i(15, 9)
+	for pick in [0.1, 0.5, 0.9]:
+		assert_true(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 99, 0.01).rare, "the map's rare one is told as rare")
+		assert_false(LillomonMaps.encounter("granja", grass, 0.0, pick, 12, 99, 0.5).rare, "the others are not")
+
+
 func test_the_towns_have_people_and_whoever_only_talks_has_more_than_one_thing_to_say() -> void:
 	var texts := LillomonTexts.new()
 	for map: String in ["puerto", "casco", "valleaguado", "estacion", "realsitio"]:
@@ -774,11 +820,35 @@ func test_a_stat_that_can_go_no_further_says_so() -> void:
 	var mine := LillomonMonster.new("ciguin", 6)
 	var foe := LillomonMonster.new("lagarroca", 6)
 	var battle := LillomonBattle.new(mine, foe, false, 5)
-	var first := battle.turn("brio")
-	assert_true(first.any(func(e: Dictionary) -> bool: return e.type == "stage" and e.who == "mine" and e.by == 2))
-	assert_eq(mine.stages.attack, LillomonMonster.STAGES, "one Rally takes the attack as far as it goes")
-	var second := battle.turn("brio")
-	assert_true(second.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.who == "mine"))
+	var mine_moved := func(events: Array, type: String) -> Array:
+		return events.filter(func(e: Dictionary) -> bool: return e.type == type and e.who == "mine" and e.stat == "attack")
+	for use in 3:
+		mine.hp = mine.max_hp()
+		mine.aliento = mine.max_aliento()
+		var before := mine.fighting("attack")
+		var raised: Array = mine_moved.call(battle.turn("brio"), "stage")
+		assert_eq(raised.size(), 1, "Rally number %d still raises the attack" % (use + 1))
+		assert_eq(raised[0].by, 2)
+		assert_eq(raised[0].limit, use == 2, "only the third takes it as far as it goes")
+		assert_gt(mine.fighting("attack"), before)
+	mine.hp = mine.max_hp()
+	mine.aliento = mine.max_aliento()
+	assert_eq(mine_moved.call(battle.turn("brio"), "maxed").size(), 1, "a fourth says it can rise no further")
+
+
+func test_each_stage_moves_a_stat_less_than_the_one_before() -> void:
+	assert_eq(LillomonMonster.STAGE_STEPS.size(), LillomonMonster.STAGES)
+	var up := [1.0, 1.4, 1.8, 2.1, 2.4, 2.6, 2.8]
+	for n in up.size():
+		assert_almost_eq(LillomonMonster.stage_factor(n), up[n], 0.001)
+	for n in range(1, 7):
+		assert_almost_eq(LillomonMonster.stage_factor(-n) * LillomonMonster.stage_factor(n), 1.0, 0.001, "lowering mirrors raising")
+	var m := LillomonMonster.new("cangrillo", 5)
+	for use in LillomonMonster.STAGES:
+		assert_eq(m.shift("defence", 1), 1, "an ordinary raise works six times")
+	assert_eq(m.shift("defence", 1), 0)
+	m.stages["attack"] = 5
+	assert_eq(m.shift("attack", 2), 1, "a big raise one short of the top moves what is left")
 
 
 func test_fights_last_about_four_turns_at_every_level() -> void:

@@ -847,8 +847,8 @@ func show_bag(save: LillomonSave, note := "") -> void:
 	column.add_child(said)
 	for item in carried:
 		var row := LillomonWidgets.item_row(item, save.bag[item], texts)
-		if LillomonItems.is_treat(item):
-			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild")))
+		if LillomonItems.for_wild(item):
+			row.pressed.connect(func() -> void: show_bag(save, texts.t("only_wild" if LillomonItems.is_treat(item) else "only_wild_chupete")))
 		else:
 			row.pressed.connect(func() -> void: _choose_for(save, item))
 		column.add_child(row)

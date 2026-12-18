@@ -15,7 +15,7 @@ const SCARF := "_bufanda"
 const ROWS := {"down": 0, "right": 1, "up": 2, "left": 3}
 const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT, "up": Vector2i.UP}
 const STEP_SECONDS := 0.16
-## A running step takes this share of a walking one.
+## A running step takes this share of a walking one; inside a building the player always walks.
 const RUN_PACE := 0.55
 ## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
 const TILE_ON_SCREEN := 64.0
@@ -632,9 +632,17 @@ func _process(delta: float) -> void:
 	_follow()
 
 
-## How long the player's next step takes.
+## The middle of the player's figure on the screen, in the viewport's pixels.
+func player_on_screen() -> Vector2:
+	if player == null:
+		return get_viewport().get_visible_rect().size / 2.0
+	return get_global_transform_with_canvas() * (player.position + Vector2(TILE / 2.0, -TILE / 2.0))
+
+
+## How long the player's next step takes: inside a building a walking one, whatever the run switch
+## says, so a doorway in a small room is easy to hit.
 func step_seconds() -> float:
-	return STEP_SECONDS * (RUN_PACE if running else 1.0)
+	return STEP_SECONDS * (RUN_PACE if running and not LillomonMaps.indoors(map) else 1.0)
 
 
 ## `going`: the step follows one just finished with the direction still held, so the walk goes on

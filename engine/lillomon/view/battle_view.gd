@@ -48,6 +48,8 @@ const TAP_AFTER := 0.18
 var texts: LillomonTexts
 var battle: LillomonBattle
 var _backdrop: LillomonBackdrop
+## The fight from top to bottom: the creatures, the words and the buttons.
+var _column: VBoxContainer
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
@@ -146,6 +148,8 @@ func _build(words: String) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6 if _wide() else 10)
 	margin.add_child(column)
+	_column = column
+	_sides = {}
 	var arena := HBoxContainer.new()
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	arena.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -163,12 +167,14 @@ func _build(words: String) -> void:
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
 	panel.item_rect_changed.connect(_base)
+	panel.minimum_size_changed.connect(_fit_boxes)
 	_more = LillomonWidgets.text("▼", 24, LillomonPalette.MUTED)
 	_more.size_flags_vertical = Control.SIZE_SHRINK_END
 	_more.modulate.a = 0.0
 	line.add_child(_more)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override("separation", 6 if _wide() else 10)
+	_menu.minimum_size_changed.connect(_fit_boxes)
 	column.add_child(_menu)
 	_refresh("mine")
 	_refresh("foe")
@@ -252,14 +258,16 @@ func _side(who: String) -> Control:
 		breath.add_child(_aliento_text)
 		_xp = LillomonWidgets.bar(LillomonPalette.XP, 6)
 		inside.add_child(_xp)
-	if _wide() and who == "foe":
-		# A box further left than its half of the screen, to leave the trainer in sight.
-		var holder := MarginContainer.new()
-		holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_theme_constant_override("margin_left", -int(_seats.pull))
-		holder.add_child(box)
-		side.add_child(holder)
+	var seat := Control.new()
+	if _wide():
+		# The box hangs from its seat, whose height is what the screen can spare (_fit_boxes). The
+		# foe's hangs further left than its half of the screen, to leave the trainer in sight.
+		seat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		seat.z_index = 2
+		seat.add_child(box)
+		box.position.x = -_seats.pull if who == "foe" else 0.0
+		box.minimum_size_changed.connect(_fit_boxes)
+		side.add_child(seat)
 	else:
 		side.add_child(box)
 	var gap := Control.new()
@@ -300,8 +308,27 @@ func _side(who: String) -> Control:
 		back.custom_minimum_size.y = FOE_BACK
 		side.add_child(back)
 	_sides[who] = {"name": name, "level": level, "chips": chips, "stages": stages, "bar": bar, "sprite": sprite, "pose": pose,
-		"top": top, "inside": inside, "box": box}
+		"top": top, "inside": inside, "box": box, "seat": seat, "spot": spot}
 	return side
+
+
+## Sideways, gives each status box the height the words and the buttons leave free above the
+## creatures. A box with more chips than that hangs over its creature's head, and the buttons stay
+## whole on the screen.
+func _fit_boxes() -> void:
+	if not _built_wide or _sides.size() < 2 or not is_instance_valid(_column):
+		return
+	var margin: MarginContainer = _column.get_parent()
+	var free := get_viewport().get_visible_rect().size.y - margin.get_theme_constant("margin_top") - margin.get_theme_constant("margin_bottom")
+	for i in range(1, _column.get_child_count()):
+		free -= (_column.get_child(i) as Control).get_combined_minimum_size().y + _column.get_theme_constant("separation")
+	for who: String in _sides:
+		var side: Dictionary = _sides[who]
+		var box: PanelContainer = side.box
+		box.size = box.get_combined_minimum_size()
+		var apart: int = (side.seat.get_parent() as VBoxContainer).get_theme_constant("separation")
+		var below: float = side.sprite.get_combined_minimum_size().y + side.spot.get_combined_minimum_size().y + 3.0 * apart
+		side.seat.custom_minimum_size = Vector2(box.size.x + box.position.x, clampf(free - below, 0.0, box.size.y))
 
 
 ## The trainer, standing behind their creature: their picture for fights (assets/trainers) when
@@ -399,9 +426,9 @@ func _refresh(who: String) -> void:
 	side.bar.value = m.hp
 	_colour_bar(side.bar)
 	_breathe(who)
-	_show_chips(who)
 	if _sides.has("mine") and _sides.has("foe"):
 		_show_aliento()
+	_show_chips(who)
 	if who == "mine":
 		_xp.max_value = m.xp_to_next()
 		_xp.value = m.xp
@@ -431,7 +458,8 @@ func _show_chips(who: String) -> void:
 	for stat: String in m.stages:
 		var by := int(m.stages[stat])
 		if by != 0:
-			stages.add_child(LillomonWidgets.chip("%s %s%d" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(by)],
+			var moved := roundi((LillomonMonster.stage_factor(by) - 1.0) * 100.0)
+			stages.add_child(LillomonWidgets.chip("%s %s%d%%" % [texts.t("stat_short_" + stat), "+" if by > 0 else "−", absi(moved)],
 				LillomonPalette.BUTTON if by > 0 else LillomonPalette.ACCENT))
 	stages.visible = stages.get_child_count() > 0 and m.stages.values().any(func(by: int) -> bool: return by != 0)
 
@@ -895,7 +923,7 @@ func _open_bag() -> void:
 		b.pressed.connect(func() -> void:
 			_close_overlay()
 			_choose(LillomonBattle.ITEM + item))
-		b.disabled = LillomonItems.is_treat(item)
+		b.disabled = LillomonItems.is_treat(item) or (item == LillomonItems.CHUPETE and not battle.can_collect())
 		b.modulate.a = 0.5 if b.disabled else 1.0
 		rows.add_child(b)
 
@@ -990,7 +1018,7 @@ func _on_stage(e: Dictionary) -> void:
 	LillomonEffects.arrows(self, _centre(e.who), e.by > 0, LillomonPalette.BUTTON if e.by > 0 else LillomonPalette.ACCENT)
 	LillomonEffects.number(self, _centre(e.who) + Vector2(-20, -120), "+" if e.by > 0 else "−",
 		LillomonPalette.HP if e.by > 0 else LillomonPalette.ACCENT)
-	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_2" if absi(e.by) > 1 else "")
+	var key := ("stage_up" if e.by > 0 else "stage_down") + ("_limit" if e.limit else ("_2" if absi(e.by) > 1 else ""))
 	await _say(texts.t(key).format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
 
 
@@ -1087,7 +1115,7 @@ func _on_capture(e: Dictionary) -> void:
 				hop.tween_property(sprite, "position:y", home - 36.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 				hop.tween_property(sprite, "position:y", home, 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			await hop.finished
-		await _say(texts.t("caught") % battle.foe.name())
+		await _say(texts.t("collected" if battle.collected else "caught") % battle.foe.name())
 		await _wait()
 	else:
 		LillomonEffects.burst(self, "neutral", _centre("foe"), 20)

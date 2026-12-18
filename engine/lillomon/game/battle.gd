@@ -73,6 +73,10 @@ var rng := RandomNumberGenerator.new()
 var wild := false
 ## The wild creature, once a basket holds it.
 var caught: LillomonMonster
+## True for the map's rare creature, which a dummy does not win over.
+var rare := false
+## True once a dummy has won the wild creature over: it comes at level 1 and the fight teaches nothing.
+var collected := false
 ## True when the player's creature is down and another must be sent in before the next turn.
 var must_switch := false
 ## The wild creature that has been beaten and waits for a treat or to be let go.
@@ -335,7 +339,7 @@ func treats() -> Array:
 ## `at`), LillomonTechniques.REST, SWITCH + a party index, or ITEM + an item's id. Returns what happened, in order: dictionaries with a `type` of
 ## "technique" {who, technique, rank, damage, left, effect, crit, missed, fainted, and user_left +
 ## user_fainted when the user's own health moved}, "rest" {who},
-## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by}, "maxed" {who, stat, by} (a stat
+## "blocked" {who, state}, "state" {who, state}, "stage" {who, stat, by (what it moved), limit (it can go no further now)}, "maxed" {who, stat, by} (a stat
 ## that could go no further), "tick" {who, state,
 ## damage, left, fainted}, "recovered" {who, state}, "switch" {who, to (the player's)}, "item" {who, item}, "drain" {who, amount} (aliento lost), "capture"
 ## {caught, item}, "yielded" {} (a beaten wild creature waits: the next choice is ITEM + a treat or LEAVE),
@@ -364,6 +368,9 @@ func turn(choice: String) -> Array:
 	if choice.begins_with(SWITCH):
 		if _switch(int(choice.trim_prefix(SWITCH)), events):
 			_foe_acts(other, events)
+	elif choice == ITEM + LillomonItems.CHUPETE:
+		_collect(events)
+		return events
 	elif choice.begins_with(ITEM):
 		if _use(choice.trim_prefix(ITEM), events) and not over():
 			_foe_acts(other, events)
@@ -538,9 +545,31 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		events.append({"type": "state", "who": other, "state": family.state})
 	elif family.has("stat"):
 		var on_self: bool = family.on == "self"
-		var moved := (actor if on_self else target).shift(family.stat, family.by)
-		if moved or not hits:
-			events.append({"type": "stage" if moved else "maxed", "who": who if on_self else other, "stat": family.stat, "by": family.by})
+		var whose := actor if on_self else target
+		var moved := whose.shift(family.stat, family.by)
+		if moved != 0 or not hits:
+			events.append({"type": "stage" if moved != 0 else "maxed", "who": who if on_self else other, "stat": family.stat,
+				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages[family.stat])) == LillomonMonster.STAGES})
+
+
+## True while a dummy can be given: a wild fight not yet decided, against a creature that is not
+## the map's rare one and is still standing, with a dummy in the bag.
+func can_collect() -> bool:
+	return wild and not rare and not over() and yielded == null and not must_switch and not foe.fainted() \
+		and int(bag.get(LillomonItems.CHUPETE, 0)) > 0
+
+
+## Gives the wild creature a dummy: it takes it at once and comes along at level 1, with its
+## temperament, and the fight ends there.
+func _collect(events: Array) -> void:
+	if not can_collect():
+		return
+	bag[LillomonItems.CHUPETE] -= 1
+	var kid := LillomonMonster.new(foe.species, LillomonItems.CHUPETE_LEVEL)
+	kid.temperament = foe.temperament
+	caught = kid
+	collected = true
+	events.append({"type": "capture", "caught": true, "item": LillomonItems.CHUPETE})
 
 
 ## Offers `item` to the creature that has yielded: it joins, or eats it and goes.
@@ -592,8 +621,11 @@ func _end_of_turn(events: Array) -> void:
 ## just fallen) or for every beaten foe not paid yet. Those that fought get the whole of it; those
 ## that stayed behind and are still standing get a share, divided among them when the difficulty
 ## says so. A capture gives a share of a win's, and each creature earns more from a foe above its
-## level and less from one below, and never more than room_to_grow leaves it.
+## level and less from one below, and never more than room_to_grow leaves it. A creature won over
+## with a dummy, without a fight, teaches nothing.
 func rewards(only: LillomonMonster = null) -> Array:
+	if collected:
+		return []
 	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
 	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
 	var bench: int = standing.filter(func(m: LillomonMonster) -> bool: return not fought.has(m)).size()

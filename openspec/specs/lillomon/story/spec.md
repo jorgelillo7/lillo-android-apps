@@ -381,13 +381,18 @@ end of a fight, as before.
 ### Requirement: Out of the way, and quiet when asked
 
 The pad and the Team button SHALL not be drawn while a line of dialogue or a question is on
-screen, and come back with the world; the Team button is a full finger tall. The team screen
+screen, and come back with the world; the Team button is a full finger tall. The pad SHALL be
+big enough to steer without looking at it. The team screen
 SHALL have a sound switch beside the text speed: off, no effect or music is heard, and the
 choice is kept for the next time the game is opened.
 
 #### Scenario: nothing over the words
 - **WHEN** a line is said or a trainer asks **THEN** the pad is hidden, and it is back when the words go
 - *Verifies:* `test_the_pad_gives_way_to_a_line_and_comes_back`
+
+#### Scenario: a big pad
+- **WHEN** the world is shown upright, sideways or on a near-square screen **THEN** the pad takes at least two fifths of the short side, whole on screen, clear of the hero in the middle and of the run switch
+- *Verifies:* `test_the_pad_is_big_and_clear_of_the_hero_and_the_buttons`
 
 #### Scenario: sound off
 - **WHEN** the sound button of the team screen is pressed **THEN** effects and music are off, the button says so and the setting is stored; pressed again, they are back
@@ -481,7 +486,8 @@ The game SHALL be playable without touching the screen: the directions walk and 
 buttons, A talks and presses the button in focus, B goes one step back and Start, X or Y opens the
 team from the map. On the map B (or Shift) held SHALL make the player run, a step in about half
 the time, and does not leave the map; on a touch screen a switch beside the action button SHALL do
-the same without holding, start switched on and be kept between sessions. While such a device is in use one button of the screen on top SHALL hold the
+the same without holding, start switched on and be kept between sessions. Inside a building the
+player SHALL walk, whatever the switch says, so a door in a small room is easy to hit. While such a device is in use one button of the screen on top SHALL hold the
 focus, ringed; on the map none does. A touch puts the focus away.
 
 #### Scenario: a controller in the menus and on the map
@@ -492,9 +498,24 @@ focus, ringed; on the map none does. A touch puts the focus away.
 - **WHEN** B is held on the map **THEN** the player runs, and walks again when it is let go
 - **WHEN** a game is opened for the first time **THEN** the run switch is on
 - **WHEN** the run switch is touched **THEN** it turns, and the player runs while it is on
+- **WHEN** the player is inside a building with the run switch on **THEN** they walk, and run again outside
 - *Verifies:* `test_a_controller_keeps_a_button_in_focus_goes_back_and_a_touch_puts_it_away`,
   `test_a_controller_s_a_talks_and_presses_and_its_b_goes_back`,
-  `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`
+  `test_b_held_on_the_map_runs_and_the_touch_switch_stays_on`,
+  `test_inside_a_building_the_player_walks_even_with_the_run_switch_on`
+
+### Requirement: The whole screen steers
+
+On the map a touch anywhere that is not on a button SHALL steer the player towards its side of
+them: right of the player walks right, above walks up, the furthest way winning. A touch on the
+player does not steer, dragging the finger round turns them, and letting go stops them. The pad
+still steers from its own centre, and the A button, the run switch and the Team button keep their
+touches.
+
+#### Scenario: touching the map
+- **WHEN** the player touches the screen to the right of the figure **THEN** it walks right until the finger is lifted
+- **WHEN** the touch is on the Team button or on the pad **THEN** the button takes it, or the pad steers as before
+- *Verifies:* `test_a_touch_anywhere_on_the_map_steers_towards_its_side_of_the_player`
 
 ### Requirement: The maps follow the town
 

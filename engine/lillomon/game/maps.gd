@@ -39,6 +39,8 @@ const RARE_ONE_IN := 20
 const CALM_STEPS := 3
 ## The hours, from the first to before the second, when creatures of the night come out.
 const NIGHT := [20, 6]
+## The walls of a room and of the cathedral: a map closed by them is the inside of a building.
+const INSIDE_WALLS := "NZ"
 
 ## id -> {rows, exits [{at, to, land}], signs [{at, text}],
 ##        npcs [{id, at, actor, facing; optional: name and says (text keys, the id when absent),
@@ -181,7 +183,7 @@ const MAPS := {
 		"exits": [{"at": [0, 5], "to": "puerto", "land": [22, 5]}, {"at": [0, 6], "to": "puerto", "land": [22, 6]}, {"at": [0, 7], "to": "puerto", "land": [22, 7]}, {"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 5], "to": "valleaguado", "land": [1, 5]}, {"at": [25, 6], "to": "valleaguado", "land": [1, 6]}, {"at": [25, 7], "to": "valleaguado", "land": [1, 7]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [5, 6]}],
 		"npcs": [
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
-			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "bocata", "cantimplora"]},
+			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "chupete", "bocata", "cantimplora"]},
 			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
 			{"id": "revisor", "at": [9, 19], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
 			{"id": "viajera", "at": [14, 18], "actor": "joven", "facing": "down"},
@@ -316,7 +318,7 @@ const MAPS := {
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
 			{"id": "aprendiza_2", "at": [10, 6], "actor": "aprendiza", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
 			{"id": "vet_realsitio", "at": [20, 15], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
-			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "bocata", "tortilla", "cantimplora"]},
+			{"id": "tendero_realsitio", "at": [5, 15], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "abuela_tortilla", "at": [15, 5], "actor": "abuela", "facing": "down"},
 			{"id": "corredor_chopos", "at": [25, 10], "actor": "corredor", "facing": "right", "name": "corredor", "says": "corredor_chopos", "walks": [30, 10]},
 			{"id": "pintor", "at": [26, 6], "actor": "abuelo", "facing": "right"},
@@ -447,6 +449,14 @@ static func champion_team(npc: Dictionary) -> Array:
 
 static func rows(map: String) -> Array:
 	return MAPS[map].rows
+
+
+## True for the inside of a building: a map whose top row is a wall of a room.
+static func indoors(map: String) -> bool:
+	if not MAPS.has(map):
+		return false
+	var top: String = rows(map)[0]
+	return top != "" and Array(top.split("")).all(func(c: String) -> bool: return c in INSIDE_WALLS)
 
 
 static func size(map: String) -> Vector2i:
@@ -598,15 +608,16 @@ static func locals() -> Array:
 
 
 ## A wild creature for a step on tall grass at `roll`, `pick` and `luck` (each 0 to 1): {} for
-## none. It never stands above `best` - 1, the level under the player's strongest creature.
+## none, else {species, level, rare (true for the map's rare one)}. It never stands above `best` - 1, the level under the player's strongest creature.
 static func encounter(map: String, at: Vector2i, roll: float, pick: float, hour := 12, best := 99, luck := 1.0) -> Dictionary:
 	var m: Dictionary = MAPS[map]
 	var around := pool(map, hour)
 	if not lair(map).contains(tile(map, at)) or around.is_empty() or roll >= 1.0 / int(m.get("one_in", ENCOUNTER_ONE_IN)):
 		return {}
 	var which: String = around[mini(int(pick * around.size()), around.size() - 1)]
-	if m.rare != "" and luck < 1.0 / RARE_ONE_IN:
+	var rare: bool = m.rare != "" and luck < 1.0 / RARE_ONE_IN
+	if rare:
 		which = m.rare
 	var span: int = m.levels[1] - m.levels[0] + 1
 	var level: int = m.levels[0] + int(pick * 97.0) % span
-	return {"species": which, "level": clampi(level, 2, maxi(2, best - 1))}
+	return {"species": which, "level": clampi(level, 2, maxi(2, best - 1)), "rare": rare}
