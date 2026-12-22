@@ -227,6 +227,9 @@ static func _frame_style() -> StyleBoxTexture:
 	style.texture = art("frame")
 	style.set_texture_margin_all(64)
 	style.set_content_margin_all(40)
+	# The wood is wider than the plain card's edge: text stays off it.
+	style.content_margin_left = 58
+	style.content_margin_right = 58
 	return style
 
 
@@ -464,6 +467,7 @@ func _column(parent: Control, card := false) -> VBoxContainer:
 	if card:
 		holder = LilloTheme.card(palette.outline)
 		centre.add_child(holder)
+		LilloFit.centre(centre, holder)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size = Vector2(minf(420.0, get_viewport().get_visible_rect().size.x - 104.0), 0)
 	box.add_theme_constant_override("separation", 18)

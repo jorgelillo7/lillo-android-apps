@@ -86,6 +86,26 @@ func test_days_in_a_row_count_and_a_released_save_starts_with_one() -> void:
 	assert_eq(SummandosProgress.daily_streak(103, SAVE), 1, "starts again")
 
 
+func test_a_clock_that_goes_back_changes_no_streak_and_counts_no_win_twice() -> void:
+	for released in [false, true]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+		if released:
+			LilloSettings.write("daily_day", 100, SAVE)
+			LilloSettings.write("daily_stars", 2, SAVE)
+			LilloSettings.write("daily_wins", 1, SAVE)
+		else:
+			for day in [98, 99, 100]:
+				SummandosProgress.record_daily(day, 2, SAVE)
+		var streak := 1 if released else 3
+		var wins := SummandosProgress.daily_wins(SAVE)
+		for day in [99, 98, 100]:
+			SummandosProgress.record_daily(day, 1, SAVE)
+			assert_eq(SummandosProgress.daily_streak(100, SAVE), streak, "day %d again" % day)
+			assert_eq(SummandosProgress.daily_wins(SAVE), wins)
+		SummandosProgress.record_daily(101, 1, SAVE)
+		assert_eq(SummandosProgress.daily_streak(101, SAVE), streak + 1, "and the next day goes on")
+
+
 func test_the_daily_is_shared_as_text_and_its_line_tells_the_streak() -> void:
 	var texts := SummandosTexts.for_language("en")
 	var day := LilloDaily.day_of("2026-12-22")
@@ -238,7 +258,7 @@ func test_a_card_follows_a_turn_of_the_phone() -> void:
 
 
 func test_every_new_card_fits_both_ways_round() -> void:
-	for size in [Vector2i(720, 1280), Vector2i(1280, 720), Vector2i(800, 720)]:
+	for size in [Vector2i(720, 1280), Vector2i(720, 864), Vector2i(720, 800), Vector2i(1280, 720), Vector2i(800, 720)]:
 		var port := SubViewport.new()
 		port.size = size
 		add_child_autofree(port)
@@ -250,7 +270,7 @@ func test_every_new_card_fits_both_ways_round() -> void:
 		worst.other.shown = "x"
 		worst.other.note = "3x+5=41"
 		var shows := {
-			"leaders": ui.show_leaders, "bosses": ui.show_bosses, "practice": ui.show_practice,
+			"settings": ui.show_screen.bind("settings"), "leaders": ui.show_leaders, "bosses": ui.show_bosses, "practice": ui.show_practice,
 			"result": func() -> void:
 				ui.show_result("Daily level", true, 12345, 678, 3, false, {}, true, worst)
 				ui.result_detail.text += "\n" + ui.texts.daily_record % 120 + "\n" + ui.texts.streak % 12
@@ -260,6 +280,5 @@ func test_every_new_card_fits_both_ways_round() -> void:
 			shows[name].call()
 			await wait_process_frames(3)
 			var card: Control = (ui.get(name) as Control).find_children("*", "PanelContainer", true, false)[0]
-			var need := card.get_combined_minimum_size()
-			assert_lte(need.y, size.y - 32.0, "%s at %s: %d tall" % [name, size, need.y])
-			assert_lte(need.x, size.x - 32.0, "%s at %s: %d wide" % [name, size, need.x])
+			assert_true(Rect2(Vector2.ZERO, size).encloses(card.get_global_rect()), "%s at %s: %s" % [name, size, card.get_global_rect()])
+			assert_gt(card.get_global_transform().get_scale().y, 0.75, "%s at %s stays readable" % [name, size])

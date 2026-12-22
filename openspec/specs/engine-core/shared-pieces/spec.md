@@ -261,5 +261,6 @@ SHALL follow a turn of the phone.
 #### Scenario: fitting
 - **WHEN** a card has room, is a little too tall, or is taller than the screen **THEN** it stays, moves up at its own size, or shrinks between both margins
 - **WHEN** the screen grows again **THEN** the card is back at its size and place
-- *Verifies:* `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
+- **WHEN** a card centred on the screen (`LilloFit.centre`) is too tall or too wide **THEN** it shrinks about the middle; with room it keeps its size
+- *Verifies:* `test_a_centred_card_shrinks_about_the_middle_only_when_it_must`, `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
   `test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn`, `test_a_card_freed_before_its_fit_leaves_no_error`

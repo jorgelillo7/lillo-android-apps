@@ -187,14 +187,16 @@ After the 100 levels and Endless there was nothing to come back for each day.
 
 Winning the daily level on days in a row SHALL count a streak, shown from two days on, under the
 menu's button and on the result; it stands until a day ends without a win. A save from before the
-streak SHALL start with one day when it won the last one it played. A won daily level's card SHALL
+streak SHALL start with one day when it won the last one it played. A win on a day no later than the
+last one won (the phone's clock went back) SHALL change neither the streak nor the days won. A won daily level's card SHALL
 send the result as text: the day, the stars, the soldiers, the streak and the game's page on Play.
 
 #### Scenario: days in a row
 - **WHEN** a released save that won day 100 loses and then wins day 101 **THEN** the streak goes 1, 1, 2, and a replay adds nothing
 - **WHEN** day 102 goes by without a win **THEN** the streak is over, and the next win starts at one
 - **WHEN** a daily level is won **THEN** it can be sent; a lost one, or a rank's level, cannot
-- *Verifies:* `test_days_in_a_row_count_and_a_released_save_starts_with_one`,
+- **WHEN** the clock goes back and days already behind are won again **THEN** the streak and the days won stay, and the next new day goes on
+- *Verifies:* `test_a_clock_that_goes_back_changes_no_streak_and_counts_no_win_twice`, `test_days_in_a_row_count_and_a_released_save_starts_with_one`,
   `test_the_daily_is_shared_as_text_and_its_line_tells_the_streak`, `test_only_a_won_daily_can_be_sent`
 
 ### Requirement: Practice draws the operations the player picks

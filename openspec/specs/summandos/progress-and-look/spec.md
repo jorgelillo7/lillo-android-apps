@@ -97,5 +97,5 @@ first waits. It SHALL be worked out from the stars.
 
 #### Scenario: the page
 - **WHEN** only Soldier level 5 is won **THEN** the minion is beaten there, the rogue waits at Recruit level 10 and the dragon at Captain level 30
-- **WHEN** the leaders, the bosses, practice and the fullest result card are shown upright and sideways **THEN** each fits the screen, and the cards follow a turn of the phone
+- **WHEN** the leaders, the bosses, practice and the fullest result card are shown upright, sideways and on short upright screens (720x864, 720x800) **THEN** each fits the screen, shrunk by a quarter at most, and the cards follow a turn of the phone
 - *Verifies:* `test_a_card_follows_a_turn_of_the_phone`, `test_the_boss_page_tells_where_each_fell_or_waits`, `test_every_new_card_fits_both_ways_round`

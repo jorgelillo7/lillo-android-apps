@@ -92,10 +92,10 @@ const FULL_RIG_FROM := 60
 const CAMERA_GLIDE := 2.5
 ## How far ahead of the squad a boss stops to fight it (SummandosRun blocks the squad 1 m short).
 const BOSS_STOP := 1.0
-## Where the squad's count floats over the leader, and where it moves while a boss is on the squad,
-## out of the boss's way: upright lower and nearer the camera, over the crowd; sideways, where the
+## Where the squad's count floats, between the leader's head and the number on the gate he is about to
+## take, and where it moves while a boss is on the squad, out of the boss's way: upright lower and nearer the camera, over the crowd; sideways, where the
 ## squad is near the bottom of the screen, beside the boss (x is away from the deck's middle).
-const COUNT_ABOVE := Vector3(0, 1.9, 0)
+const COUNT_ABOVE := Vector3(0, 2.25, 0)
 const COUNT_IN_FIGHT_UPRIGHT := Vector3(0, 1.0, -2.4)
 const COUNT_IN_FIGHT_SIDEWAYS := Vector3(4.3, 1.9, 0)
 ## The boss's distance (m) at which the count starts moving, and where it has moved all the way.
