@@ -4,17 +4,23 @@ import android.app.Application
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -94,6 +100,17 @@ class EditScreenTest {
         compose.onNodeWithTag("option_text").performTextReplacement("Pasta")
         compose.onNodeWithTag("save").performClick()
         assertEquals(Wheel("w", "Lunch", listOf("Pasta", "Ramen")), saved)
+    }
+
+    /** Sideways, with a keyboard's height taken away: the last option is still seen while it is changed. */
+    @Test
+    @Config(qualifiers = "w891dp-h200dp-land")
+    fun theOptionBeingChangedIsSeenInLittleRoom() {
+        show(Wheel("w", "Lunch", ('A'..'H').map { "Option $it" }), isNew = false)
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("option_7"))
+        compose.onNodeWithTag("option_7").performClick()
+        compose.onNodeWithTag("option_text").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithTag("name").assertDoesNotExist()
     }
 
     @Test

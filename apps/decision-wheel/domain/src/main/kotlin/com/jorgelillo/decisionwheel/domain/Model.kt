@@ -34,7 +34,12 @@ data class AppState(
         it.wheelId == wheelId
     }.sortedByDescending { it.atEpochMillis }
 
-    fun withDecision(decision: Decision): AppState = copy(history = (listOf(decision) + history).take(MAX_HISTORY))
+    /** A decision with no option (a tap on a card already fading) is none. */
+    fun withDecision(decision: Decision): AppState =
+        copy(history = (listOf(decision) + history).take(MAX_HISTORY)).withoutBlankDecisions()
+
+    fun withoutBlankDecisions(): AppState =
+        if (history.none { it.option.isBlank() }) this else copy(history = history.filter { it.option.isNotBlank() })
 
     /** The latest decision whose wheel is still here, with that wheel; null when there is none. */
     val lastResult: Pair<Decision, Wheel>?

@@ -211,7 +211,8 @@ When the wheel stops its result SHALL be announced. Each option SHALL read as a 
 The result card SHALL offer to take the winner out and spin again: it is vetoed and the wheel spins among
 the rest. When one option is left it SHALL be shown as the result with no more spins to offer. Once a
 result is accepted, the message that it was saved SHALL offer to share it as text, with the wheel's name
-and the store link.
+and the store link; the message SHALL go when another spin starts, so Share never sends an earlier
+result. A second tap on a card already leaving SHALL do nothing.
 
 That is how a group uses a wheel for turns and raffles; and it decides for people who are in a chat.
 
@@ -221,7 +222,11 @@ That is how a group uses a wheel for turns and raffles; and it decides for peopl
 
 #### Scenario: sharing
 - **WHEN** a result is accepted and "Share" tapped **THEN** that option is shared
-- *Verifies:* `anAcceptedResultCanBeShared`
+- **WHEN** a result is accepted, another spin accepted at once and "Share" tapped **THEN** the second is shared, alone
+- **WHEN** "Let's go!" or "Take it out" is tapped twice **THEN** one decision is recorded, or one option taken out
+- **WHEN** a decision with no option is accepted or found on disk **THEN** it is not stored nor shown
+- *Verifies:* `shareSendsTheLastResultAccepted`, `aDoubleTapOnTheCardCountsOnce`, `aBlankDecisionIsIgnored`,
+  `anAcceptedResultCanBeShared`
 
 ### Requirement: Editing a wheel
 
@@ -238,10 +243,11 @@ text be changed in its place, keeping its chances; a blank or repeated text chan
 - **WHEN** Delete is tapped and the dialog cancelled **THEN** nothing is deleted; confirmed **THEN** the wheel is deleted
 - **WHEN** three lines are pasted, and "Eva, Hugo" typed and saved **THEN** the wheel has the five
 - **WHEN** an option with three chances is changed in its row, by Done or straight to Save **THEN** the new text is in its place with its chances; a fourth tap on them comes back to one
+- **WHEN** the last of eight options is changed with 200 dp of height, a phone sideways with its keyboard up **THEN** its field is on screen, the ones above scrolled away
 - **WHEN** only the chances changed and back is pressed **THEN** the editor asks
 - *Verifies:* `aPastedListGoesStraightIn`, `aPastedListBecomesItsOptions`,
   `anOptionIsChangedInItsPlaceAndKeepsItsChances`, `anOptionIsChangedInItsPlaceUnlessTheNewTextIsBlankOrTaken`,
-  `changingOnlyTheChancesAsksBeforeLeaving`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
+  `changingOnlyTheChancesAsksBeforeLeaving`, `theOptionBeingChangedIsSeenInLittleRoom`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
   `deletingAsksFirst`, `backWithSomethingTypedAsksBeforeDroppingIt`, `backWithNothingTypedLeavesAtOnce`
 
 ### Requirement: Spinning, accepting and creating works end to end

@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -58,6 +60,7 @@ class WheelResultTest {
     private var onWheel by mutableStateOf(true)
     private var ticks = 0
     private val shared = mutableListOf<String>()
+    private val accepted = mutableListOf<String>()
 
     /** The wheel screen; leaving it keeps its saved state, as navigation does on the way to Edit. */
     private fun show() = compose.setContent {
@@ -70,7 +73,7 @@ class WheelResultTest {
                         state = state,
                         onBack = {},
                         onEdit = {},
-                        onAccept = {},
+                        onAccept = { accepted += it },
                         onShare = { shared += it },
                         onClearHistory = { state = state.copy(history = emptyList()) },
                         onTick = { ticks++ },
@@ -270,6 +273,49 @@ class WheelResultTest {
         compose.onNodeWithText("Share").performClick()
         compose.waitForIdle()
         assertEquals(listOf(winner), shared)
+    }
+
+    private fun tapTwice(tag: String) {
+        compose.mainClock.autoAdvance = false
+        // The second tap lands on the card while it fades.
+        repeat(2) {
+            compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+            compose.mainClock.advanceTimeByFrame()
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aDoubleTapOnTheCardCountsOnce() {
+        show()
+        val first = spinToAResult()
+        tapTwice("accept")
+        assertEquals(listOf(first), accepted)
+
+        val second = spinToAResult()
+        tapTwice("remove_again")
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") }
+        compose.onNodeWithText(second).assertIsOff()
+        assertPointerOn(result(), setOf(second))
+    }
+
+    /** Its message goes with a result: Share never sends the one before. */
+    @Test
+    fun shareSendsTheLastResultAccepted() {
+        show()
+        spinToAResult()
+        compose.onNodeWithTag("accept").performClick()
+        compose.waitUntilExactlyOneExists(hasText("Share"), TIMEOUT)
+        compose.onNodeWithTag("spin").performClick()
+        compose.waitUntilDoesNotExist(hasText("Share"), TIMEOUT)
+        compose.waitUntilExactlyOneExists(hasTestTag("accept"), TIMEOUT)
+        val second = result()
+        compose.onNodeWithTag("accept").performClick()
+        compose.waitUntilExactlyOneExists(hasText("Share"), TIMEOUT)
+        compose.onNodeWithText("Share").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(second), shared)
     }
 
     /** More chances are not a penalty, and a recent result among them still is. */

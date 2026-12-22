@@ -133,112 +133,120 @@ internal fun EditScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 20.dp)) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.edit_name)) },
-                singleLine = true,
-                isError = name.isBlank(),
-                supportingText = { if (name.isBlank()) Text(stringResource(R.string.edit_need_name)) },
-                modifier = Modifier.fillMaxWidth().testTag("name")
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        val colors = segmentColors(options.size)
+        // All of it scrolls, the fields above too: on a phone sideways the keyboard leaves room for little
+        // more than the option being changed.
+        LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 20.dp)) {
+            item(key = "name") {
                 OutlinedTextField(
-                    value = draft,
-                    // A pasted list has line breaks no key can type here: its options go straight in.
-                    onValueChange = { if ('\n' in it) addOptions(it) else draft = it },
-                    label = { Text(stringResource(R.string.edit_add_option)) },
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.edit_name)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { addOptions(draft) }),
-                    modifier = Modifier.weight(1f).testTag("new_option")
+                    isError = name.isBlank(),
+                    supportingText = { if (name.isBlank()) Text(stringResource(R.string.edit_need_name)) },
+                    modifier = Modifier.fillMaxWidth().testTag("name")
                 )
-                Spacer(Modifier.padding(4.dp))
-                Button(
-                    onClick = { addOptions(draft) },
-                    enabled = draft.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
+            }
+            item(key = "add") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = draft,
+                        // A pasted list has line breaks no key can type here: its options go straight in.
+                        onValueChange = { if ('\n' in it) addOptions(it) else draft = it },
+                        label = { Text(stringResource(R.string.edit_add_option)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { addOptions(draft) }),
+                        modifier = Modifier.weight(1f).testTag("new_option")
                     )
-                ) { Text(stringResource(R.string.edit_add)) }
+                    Spacer(Modifier.padding(4.dp))
+                    Button(
+                        onClick = { addOptions(draft) },
+                        enabled = draft.isNotBlank(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
+                        )
+                    ) { Text(stringResource(R.string.edit_add)) }
+                }
             }
-            if (cleanOptions.size < 2) {
-                Text(
-                    stringResource(R.string.edit_need_two),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
+            item(key = "notes") {
+                Column {
+                    if (cleanOptions.size < 2) {
+                        Text(
+                            stringResource(R.string.edit_need_two),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    if (options.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.edit_chances_hint),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
             }
-            if (options.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.edit_chances_hint),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            val colors = segmentColors(options.size)
-            LazyColumn(Modifier.weight(1f)) {
-                itemsIndexed(options, key = { _, option -> option }) { i, option ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            itemsIndexed(options, key = { _, option -> "option:$option" }) { i, option ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.foundation.Canvas(Modifier.padding(end = 12.dp).height(12.dp).padding(0.dp)) {
+                        drawCircle(colors[i], radius = 6.dp.toPx())
+                    }
+                    if (option == editing) {
+                        OptionField(edited, { edited = it }, onDone = ::finishEditing, Modifier.weight(1f))
+                    } else {
+                        Text(
+                            option,
+                            Modifier
+                                .weight(1f)
+                                .clickable {
+                                    finishEditing()
+                                    editing = option
+                                    edited = option
+                                }
+                                .heightIn(min = 48.dp)
+                                .wrapContentHeight()
+                                .padding(start = 12.dp)
+                                .testTag("option_$i")
+                        )
+                    }
+                    val times = chances[option] ?: 1
+                    val spoken = stringResource(R.string.edit_chances_spoken, option, times)
+                    TextButton(
+                        onClick = {
+                            val next = times % Wheel.MAX_CHANCES + 1
+                            chances = if (next == 1) chances - option else chances + (option to next)
+                        },
+                        modifier = Modifier.testTag("chances_$i").semantics { contentDescription = spoken }
                     ) {
-                        androidx.compose.foundation.Canvas(Modifier.padding(end = 12.dp).height(12.dp).padding(0.dp)) {
-                            drawCircle(colors[i], radius = 6.dp.toPx())
-                        }
-                        if (option == editing) {
-                            OptionField(edited, { edited = it }, onDone = ::finishEditing, Modifier.weight(1f))
-                        } else {
-                            Text(
-                                option,
-                                Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        finishEditing()
-                                        editing = option
-                                        edited = option
-                                    }
-                                    .heightIn(min = 48.dp)
-                                    .wrapContentHeight()
-                                    .padding(start = 12.dp)
-                                    .testTag("option_$i")
-                            )
-                        }
-                        val times = chances[option] ?: 1
-                        val spoken = stringResource(R.string.edit_chances_spoken, option, times)
-                        TextButton(
-                            onClick = {
-                                val next = times % Wheel.MAX_CHANCES + 1
-                                chances = if (next == 1) chances - option else chances + (option to next)
-                            },
-                            modifier = Modifier.testTag("chances_$i").semantics { contentDescription = spoken }
-                        ) {
-                            Text(
-                                stringResource(R.string.edit_chances, times),
-                                fontWeight = if (times > 1) FontWeight.Black else FontWeight.Normal
-                            )
-                        }
-                        IconButton(onClick = {
-                            if (editing == option) editing = null
-                            options = options - option
-                            chances = chances - option
-                        }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.edit_remove, option))
-                        }
+                        Text(
+                            stringResource(R.string.edit_chances, times),
+                            fontWeight = if (times > 1) FontWeight.Black else FontWeight.Normal
+                        )
+                    }
+                    IconButton(onClick = {
+                        if (editing == option) editing = null
+                        options = options - option
+                        chances = chances - option
+                    }) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.edit_remove, option))
                     }
                 }
-                if (!isNew) {
-                    item {
-                        TextButton(
-                            onClick = { confirmDelete = true },
-                            modifier = Modifier.padding(top = 16.dp).testTag("delete")
-                        ) {
-                            Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
-                        }
+            }
+            if (!isNew) {
+                item {
+                    TextButton(
+                        onClick = { confirmDelete = true },
+                        modifier = Modifier.padding(top = 16.dp).testTag("delete")
+                    ) {
+                        Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }

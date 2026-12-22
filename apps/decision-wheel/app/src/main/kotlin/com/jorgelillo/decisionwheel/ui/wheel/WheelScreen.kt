@@ -103,6 +103,7 @@ import com.jorgelillo.decisionwheel.ui.theme.WheelColors
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.random.Random
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private val FrictionEasing = Easing { Spin.easeOut(it) }
@@ -186,8 +187,12 @@ internal fun WheelScreen(
         vetoed = vetoed.filter { it in wheel.options }
     }
 
+    // The "saved" message, whose Share sends the result it was shown for: it goes with that result.
+    var message by remember { mutableStateOf<Job?>(null) }
+
     fun spin(fling: Float? = null) {
         if (!canSpin) return
+        message?.cancel()
         val plan = Spin.plan(rotation.value.toDouble(), Random.Default, fling)
         winner = null
         spinning = true
@@ -213,6 +218,14 @@ internal fun WheelScreen(
             celebration = (celebration ?: 0) + 1
             spinning = false
         }
+    }
+
+    fun takeWinnerOut() {
+        val decided = winner ?: return
+        message?.cancel()
+        winner = null
+        vetoed = vetoed + decided
+        spinWithout = decided
     }
 
     LaunchedEffect(slices, spinWithout) {
@@ -338,22 +351,19 @@ internal fun WheelScreen(
             ) {
                 ResultCard(
                     winner = winner.orEmpty(),
-                    onAccept = {
-                        val decided = winner.orEmpty()
+                    // The card can still be tapped while it fades: with no winner there is nothing to do.
+                    onAccept = accept@{
+                        val decided = winner ?: return@accept
                         onAccept(decided)
                         winner = null
-                        scope.launch {
+                        message?.cancel()
+                        message = scope.launch {
                             val answer = snackbar.showSnackbar(savedText, shareLabel, duration = SnackbarDuration.Long)
                             if (answer == SnackbarResult.ActionPerformed) onShare(decided)
                         }
                     },
                     onAgain = { spin() }.takeIf { canSpin },
-                    onRemove = {
-                        val decided = winner.orEmpty()
-                        winner = null
-                        vetoed = vetoed + decided
-                        spinWithout = decided
-                    }.takeIf { canSpin }
+                    onRemove = ::takeWinnerOut.takeIf { canSpin }
                 )
             }
 
