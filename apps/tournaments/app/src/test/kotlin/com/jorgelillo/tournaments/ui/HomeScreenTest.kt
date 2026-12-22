@@ -1,6 +1,7 @@
 package com.jorgelillo.tournaments.ui
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -84,6 +85,16 @@ class HomeScreenTest {
         val champion = finished.player(finished.champion)!!.name
         compose.onNodeWithTag("hero_champion").assertTextContains(champion, substring = true)
         assertTrue(shown("tournament_r") && shown("tournament_f"), "both are listed")
+    }
+
+    @Test
+    fun aSharedTitleIsCountedOnTheSummaryAndNamedOnTheCard() {
+        val league = Tournaments.create("s", "League", 19_000, listOf("Gus", "Hal"), Format.SWISS, random = Random(1))
+        show(Library(listOf(Tournaments.record(league, Tournaments.pending(league).first(), 1, 1, draw = true))))
+        compose.onNodeWithTag("hero_champion").assertTextContains("Last title, shared by 2", substring = true)
+        val card = compose.onNodeWithTag("tournament_s").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].joinToString()
+        assertTrue("Shared title: " in card && "Gus" in card && "Hal" in card, card)
     }
 
     @Test

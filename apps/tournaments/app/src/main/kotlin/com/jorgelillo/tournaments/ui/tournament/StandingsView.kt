@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.ui.tournament
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,13 +15,16 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.tournaments.R
@@ -29,10 +33,18 @@ import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.math.roundToInt
 
-/** Swiss table: points, W-D-L and the first two tie-breakers; a gold line marks the top cut. */
+/** From this font scale on, the table keeps the points beside the name and puts the rest under it. */
+private const val LARGE_FONT = 1.5f
+
+/**
+ * Swiss table: points, W-D-L and the first two tie-breakers; a gold line marks the top cut. The
+ * columns grow with the phone's font size.
+ */
 @Composable
 internal fun StandingsView(t: Tournament) {
-    val rows = Standings.of(t)
+    val rows = remember(t) { Standings.of(t) }
+    val places = remember(t) { Standings.places(t, rows) }
+    val large = LocalDensity.current.fontScale >= LARGE_FONT
     LazyColumn(Modifier.testTag("standings"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)) {
@@ -44,9 +56,11 @@ internal fun StandingsView(t: Tournament) {
                     modifier = Modifier.weight(1f)
                 )
                 Header(stringResource(R.string.standings_points), 40)
-                Header(stringResource(R.string.standings_record), 64)
-                Header("OMW", 44)
-                Header("GW", 44)
+                if (!large) {
+                    Header(stringResource(R.string.standings_record), 64)
+                    Header("OMW", 44)
+                    Header("GW", 44)
+                }
             }
         }
         itemsIndexed(rows, key = { _, s -> s.player }) { i, s ->
@@ -62,7 +76,7 @@ internal fun StandingsView(t: Tournament) {
                     Box(Modifier.weight(1f).height(2.dp).background(Arena.Gold))
                 }
             }
-            val leader = i == 0 && s.points > 0
+            val leader = places[i] == 1 && s.points > 0
             Row(
                 Modifier.fillMaxWidth().background(
                     Arena.Raised,
@@ -71,23 +85,39 @@ internal fun StandingsView(t: Tournament) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${i + 1}",
+                    "${places[i]}",
                     color = if (leader) Arena.GoldText else Arena.Muted,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.width(28.dp)
+                    modifier = Modifier.width(columnWidth(28))
                 )
-                Text(
-                    t.player(s.player)?.name.orEmpty(),
-                    fontWeight = FontWeight.Bold,
-                    color = if (leader) Arena.GoldText else Arena.Cream,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                val record = "${s.wins}-${s.draws}-${s.losses}"
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        t.player(s.player)?.name.orEmpty(),
+                        fontWeight = FontWeight.Bold,
+                        color = if (leader) Arena.GoldText else Arena.Cream,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (large) {
+                        Text(
+                            stringResource(
+                                R.string.standings_details,
+                                record,
+                                percent(s.opponentsWinRate),
+                                percent(s.gameWinRate)
+                            ),
+                            color = Arena.Muted,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
                 Cell("${s.points}", 40, bold = true)
-                Cell("${s.wins}-${s.draws}-${s.losses}", 64)
-                Cell(percent(s.opponentsWinRate), 44)
-                Cell(percent(s.gameWinRate), 44)
+                if (!large) {
+                    Cell(record, 64)
+                    Cell(percent(s.opponentsWinRate), 44)
+                    Cell(percent(s.gameWinRate), 44)
+                }
             }
         }
         item { Spacer(Modifier.height(8.dp)) }
@@ -96,9 +126,18 @@ internal fun StandingsView(t: Tournament) {
 
 private fun percent(v: Double) = "${(v * 100).roundToInt()}%"
 
+/** [width] dp at the default font size, wider as the text grows. */
 @Composable
-private fun Header(text: String, width: Int) =
-    Text(text, color = Arena.Muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.width(width.dp))
+private fun columnWidth(width: Int): Dp = with(LocalDensity.current) { width.sp.toDp() }
+
+@Composable
+private fun Header(text: String, width: Int) = Text(
+    text,
+    color = Arena.Muted,
+    fontSize = 12.sp,
+    textAlign = TextAlign.Center,
+    modifier = Modifier.width(columnWidth(width))
+)
 
 @Composable
 private fun Cell(text: String, width: Int, bold: Boolean = false) = Text(
@@ -106,5 +145,5 @@ private fun Cell(text: String, width: Int, bold: Boolean = false) = Text(
     fontSize = 13.sp,
     fontWeight = if (bold) FontWeight.Black else FontWeight.Normal,
     textAlign = TextAlign.Center,
-    modifier = Modifier.width(width.dp)
+    modifier = Modifier.width(columnWidth(width))
 )

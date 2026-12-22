@@ -159,4 +159,34 @@ class JaleoScreenshotTest {
     @Test
     @Config(qualifiers = "+es-land")
     fun busyTomorrowInSpanishLandscape() = shot("busy_es_landscape", state())
+
+    // The largest font size Android offers: many of the neighbours use it.
+    @Test
+    @Config(fontScale = 2f)
+    fun busyLargeFont() = shot("busy_font", state())
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun busyLargeFontLandscape() = shot("busy_font_landscape", state())
+
+    @Test
+    @Config(fontScale = 2f)
+    fun todayLargeFont() = shot("today_font", state(day = today.plusDays(1)))
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun todayLargeFontLandscape() = shot("today_font_landscape", state(day = today.plusDays(1)))
+
+    @Test
+    @Config(fontScale = 2f)
+    fun remindersOffLargeFont() = shot("reminders_off_font", state(day = today.plusDays(3)), remindersOff = true)
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun remindersOffLargeFontLandscape() = shot(
+        "reminders_off_font_landscape",
+        state(day = today.plusDays(3)),
+        remindersOff = true,
+        scrollTo = "reminders_on"
+    )
 }

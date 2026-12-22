@@ -47,11 +47,13 @@ data class Library(@SerialName("tournaments") val tournaments: List<Tournament> 
 
     /** In progress first, then the most recent. */
     val sorted: List<Tournament>
-        get() = tournaments.sortedWith(
-            compareBy<Tournament> {
-                it.isOver
-            }.thenByDescending { it.epochDay }.thenByDescending { it.revision }
-        )
+        get() = tournaments.map { it to it.isOver } // once each: a Swiss champion is a whole table
+            .sortedWith(
+                compareBy<Pair<Tournament, Boolean>> { (_, over) -> over }
+                    .thenByDescending { (t, _) -> t.epochDay }
+                    .thenByDescending { (t, _) -> t.revision }
+            )
+            .map { (t, _) -> t }
 
     /** Names used before, most frequent first: offered as chips when creating a tournament. */
     val knownNames: List<String>

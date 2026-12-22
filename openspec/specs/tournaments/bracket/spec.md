@@ -103,6 +103,10 @@ keep the whole two-sided bracket, fitted, with zoom.
   `aPhoneUprightOpensTheBracketOnTheNextRoundOnceOneIsComplete`,
   `landscapeShowsTheWholeBracketFitted`
 
+#### Scenario: the bracket with large fonts
+- **WHEN** the phone's font is at 200 % **THEN** the cards grow with it and both names read whole in height, round by round and in the fitted bracket
+- *Verifies:* `bracketLargeFont`, `bracketLargeFontLandscape`
+
 ### Requirement: Tablets in landscape show the matches beside the bracket
 
 A wide window (a tablet in landscape) SHALL show the match list in a pane of its own with the

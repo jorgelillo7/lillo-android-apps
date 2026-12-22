@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,15 +44,19 @@ import kotlin.math.roundToInt
 @Composable
 internal fun StatsScreen(library: Library, onBack: () -> Unit) {
     var game by rememberSaveable { mutableStateOf<String?>(null) }
-    val rows = Stats.of(library.tournaments, game)
-    val played = library.tournaments.count { game == null || it.game.equals(game, ignoreCase = true) }
+    val rows = remember(library, game) { Stats.of(library.tournaments, game) }
+    val places = remember(rows) { Stats.places(rows) }
+    val played = remember(library, game) {
+        library.tournaments.count { game == null || it.game.equals(game, ignoreCase = true) }
+    }
+    val knownGames = remember(library) { library.knownGames }
     LilloPage(title = stringResource(R.string.stats_title), onBack = onBack, readable = true) {
-        if (library.knownGames.isNotEmpty()) {
+        if (knownGames.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = game == null, onClick = {
                     game = null
                 }, label = { Text(stringResource(R.string.stats_all_games)) })
-                library.knownGames.forEach { g ->
+                knownGames.forEach { g ->
                     FilterChip(selected = game == g, onClick = { game = g }, label = { Text(g) })
                 }
             }
@@ -63,11 +68,11 @@ internal fun StatsScreen(library: Library, onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth().background(Arena.Raised, RoundedCornerShape(14.dp)).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            when (i) {
-                                0 -> "🥇"
-                                1 -> "🥈"
-                                2 -> "🥉"
-                                else -> "${i + 1}"
+                            when (places[i]) {
+                                1 -> "🥇"
+                                2 -> "🥈"
+                                3 -> "🥉"
+                                else -> "${places[i]}"
                             },
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,

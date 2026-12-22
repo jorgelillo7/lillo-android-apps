@@ -3,13 +3,16 @@ package com.jorgelillo.stadiumevents.widget
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
+import android.util.TypedValue
 import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -73,11 +76,7 @@ internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): 
 
         answer is Day.Busy -> WidgetText(
             label,
-            if (answer.maybe) {
-                context.getString(R.string.widget_maybe, texts.kind(answer.event).lowercase())
-            } else {
-                texts.what(answer.event)
-            },
+            if (answer.maybe) texts.maybe(answer.event) else texts.what(answer.event),
             texts.title(answer.event),
             background(if (answer.event.level == Level.MAX) WidgetAnswer.MAX else WidgetAnswer.BUSY)
         )
@@ -109,8 +108,27 @@ internal fun widgetBackground(context: Context, answer: WidgetAnswer): Int {
     return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && night) answer.dark else answer.light
 }
 
+/**
+ * How far the phone's font size enlarges the widget's text: its height is fixed, and past this a
+ * two-word answer wraps and its second line, or the event's name, falls outside.
+ */
+private const val MAX_TEXT_SCALE = 1.2f
+
+/** [size] sp, or less where the phone's font size would draw it over [MAX_TEXT_SCALE] times larger. */
+private fun Context.widgetSp(size: Float): TextUnit {
+    val metrics = resources.displayMetrics
+    var sp = size
+    // Android 14 enlarges small text more than large text, so one division is not exact: a few settle it.
+    repeat(5) {
+        val drawn = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics) / metrics.density
+        sp *= minOf(1f, size * MAX_TEXT_SCALE / drawn)
+    }
+    return sp.sp
+}
+
 @Composable
 internal fun WidgetContent(text: WidgetText) {
+    val context = LocalContext.current
     // Ink on the answer colours; the dark look's text on the night backgrounds (widgetBackground).
     val ink = ColorProvider(day = Ink, night = DarkPalette.text)
     Column(
@@ -121,14 +139,19 @@ internal fun WidgetContent(text: WidgetText) {
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text.label, style = TextStyle(color = ink, fontSize = 16.sp, fontWeight = FontWeight.Bold))
+        Text(text.label, style = TextStyle(color = ink, fontSize = context.widgetSp(16f), fontWeight = FontWeight.Bold))
         Text(
             text.headline,
-            style = TextStyle(color = ink, fontSize = 24.sp, fontWeight = FontWeight.Bold),
+            style = TextStyle(color = ink, fontSize = context.widgetSp(24f), fontWeight = FontWeight.Bold),
             maxLines = 2
         )
         if (text.line.isNotEmpty()) {
-            Text(text.line, style = TextStyle(color = ink, fontSize = 15.sp), maxLines = 2)
+            Text(
+                text.line,
+                style = TextStyle(color = ink, fontSize = context.widgetSp(15f)),
+                // Enlarged, a long title's second line would show cut in half.
+                maxLines = if (context.resources.configuration.fontScale > 1f) 1 else 2
+            )
         }
     }
 }
