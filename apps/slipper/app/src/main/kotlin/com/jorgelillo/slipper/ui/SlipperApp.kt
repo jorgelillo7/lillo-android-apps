@@ -142,7 +142,11 @@ internal fun SlipperApp(
                 lesson = run.lesson,
                 tips = if (demo) emptySet() else PowerKind.entries.toSet() - state.powersSeen,
                 onExplainPower = vm::markPowerSeen,
-                pilot = demo
+                pilot = demo,
+                onLeave = { world ->
+                    vm.leave(world.eaten, world.golden)
+                    nav.popBackStack<Home>(inclusive = false)
+                }
             ) { world ->
                 val day = run.day ?: vm.today()
                 val previousBest = if (run.daily) state.dailyBest(day) else state.best

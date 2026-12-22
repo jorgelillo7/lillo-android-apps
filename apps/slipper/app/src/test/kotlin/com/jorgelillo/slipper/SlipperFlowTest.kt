@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -74,6 +75,30 @@ class SlipperFlowTest {
             saved().runs == 3
         }
         assertTrue(saved().dailyBest(TestSlipperApplication.START_DAY) > 0)
+    }
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+    }
+
+    @Test
+    fun backPausesARunAndASecondOneGoesHomeCountingIt() {
+        compose.mainClock.autoAdvance = false
+        tap("play")
+        advanceUntilShown("score")
+        compose.mainClock.advanceTimeBy(1_000)
+        back()
+        assertTrue(compose.shown("paused"))
+        assertEquals(0, saved().runs, "still going")
+
+        back()
+        advanceUntilShown("play")
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+            saved().runs == 1
+        }
+        assertEquals(0, saved().best, "a run left halfway sets no best")
     }
 
     private companion object {

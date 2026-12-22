@@ -1,5 +1,6 @@
 package com.jorgelillo.slipper.ui.game
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,10 +23,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -61,6 +64,7 @@ import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.domain.World
 import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.theme.Kitchen
+import kotlin.math.ceil
 import kotlin.math.min
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -80,6 +84,9 @@ private class Finger {
 internal class RunState : ViewModel() {
     var world: World? = null
     var paused = false
+
+    /** Back was pressed on the paused run and it was banked: once, however many times back is pressed. */
+    var left = false
 
     /** Demo: the next of [Demo.STOPS] to stand still at, and whether it is standing still now. */
     var stop = 0
@@ -119,7 +126,8 @@ internal fun sceneLabels() = SceneLabels(
 /**
  * A run: the engine stepped at its fixed rate on every frame (catching up after slow frames, up to
  * a limit), drawn by [GameScene]. Anywhere on the screen is the jump button. New events play their
- * sound, vibrate on hits and freeze the action for a moment.
+ * sound, vibrate on hits and freeze the action for a moment. Back pauses the run, and a second one
+ * leaves it ([onLeave]).
  */
 @Composable
 internal fun GameScreen(
@@ -138,6 +146,8 @@ internal fun GameScreen(
     onExplainPower: (PowerKind) -> Unit = {},
     /** The store screenshots' demo: [Demo.input] plays, standing still at each of [Demo.STOPS] until a tap. */
     pilot: Boolean = false,
+    /** The player left the run, paused, at this moment of it. */
+    onLeave: (World) -> Unit = {},
     onCatch: (World) -> Unit
 ) {
     val sprites = rememberGameSprites()
@@ -149,9 +159,30 @@ internal fun GameScreen(
     var held by remember(seed) { mutableStateOf(run.held) }
     val unexplained by rememberUpdatedState(tips)
     val seen by rememberUpdatedState(onExplainPower)
-    var paused by remember(seed) { mutableStateOf(run.paused) }
+    // The run lives in memory only: when the system closed the app meanwhile, the same seed waits at its
+    // start instead of running off unseen.
+    var started by rememberSaveable(seed) { mutableStateOf(false) }
+    var paused by remember(seed) { mutableStateOf(run.paused || (started && run.world == null)) }
+    LaunchedEffect(seed) { started = true }
     val caught by rememberUpdatedState(onCatch)
     val quiet by rememberUpdatedState(muted)
+
+    // An edge swipe in a one-thumb game is easily an accident: back never throws a run away unasked.
+    BackHandler {
+        when {
+            world.over || run.left -> Unit
+
+            !paused -> {
+                paused = true
+                run.paused = true
+            }
+
+            else -> {
+                run.left = true
+                onLeave(world)
+            }
+        }
+    }
 
     // Leaving the app, a call, the notification shade: the run waits for a tap instead of going on unseen.
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
@@ -250,19 +281,28 @@ internal fun GameScreen(
                 }
             }
     ) {
-        GameScene(world, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
+        // Read by the drawing and by the HUD's own pieces, not here: this screen would recompose every frame.
+        val current = remember(seed) { { world } }
+        GameScene(current, sprites, Modifier.fillMaxSize(), skin = skin, labels = sceneLabels(), kidSkin = kidSkin)
         Hud(
-            world,
+            current,
             target,
             daily,
             sprites,
             paused,
             kidSkin,
-            tip = tip?.takeIf { world.time - it.second < TIP_SECONDS }?.first
+            tip = current.watch(tip) { w -> tip?.takeIf { w.time - it.second < TIP_SECONDS }?.first }
         )
         // For the capture script: the demo stands still at its n-th stop, ready for a screenshot.
         if (held) Box(Modifier.size(1.dp).testTag("demo_hold_${run.stop}"))
     }
+}
+
+/** One value of the run, for a composable that must recompose when that value changes, not on every frame. */
+@Composable
+private fun <T> (() -> World).watch(key: Any? = null, read: (World) -> T): T {
+    val value by remember(this, key) { derivedStateOf { read(this()) } }
+    return value
 }
 
 /**
@@ -271,7 +311,7 @@ internal fun GameScreen(
  */
 @Composable
 internal fun Hud(
-    world: World,
+    world: () -> World,
     target: Int?,
     daily: Boolean,
     sprites: GameSprites,
@@ -286,16 +326,19 @@ internal fun Hud(
         else -> null
     }
     val short = isShortScreen()
+    val opening = world.watch { it.time < HINT_SECONDS }
+    val over = world.watch { it.over }
+    val watching = world.watch { it.remote > 0 }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(if (short) 12.dp else 20.dp)) {
         if (short) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Score(world, Modifier.panel())
                 ChaseMeter(
-                    world.gap,
+                    { world().gap },
                     sprites,
                     stringResource(R.string.chase_description),
                     Modifier.weight(1f).padding(horizontal = 8.dp).panel(),
-                    watching = world.remote > 0,
+                    watching = watching,
                     kidSkin = kidSkin
                 )
                 Counts(world, sprites, Modifier.panel())
@@ -307,15 +350,15 @@ internal fun Hud(
                 Counts(world, sprites)
             }
             ChaseMeter(
-                world.gap,
+                { world().gap },
                 sprites,
                 stringResource(R.string.chase_description),
                 Modifier.padding(top = 8.dp).panel(),
-                watching = world.remote > 0,
+                watching = watching,
                 kidSkin = kidSkin
             )
         }
-        if (banner != null && world.time < HINT_SECONDS) {
+        if (banner != null && opening) {
             Text(
                 banner,
                 color = Kitchen.Shout,
@@ -324,7 +367,7 @@ internal fun Hud(
                 modifier = Modifier.padding(top = 8.dp).panel().testTag("banner")
             )
         }
-        if (tip != null && !world.over) {
+        if (tip != null && !over) {
             Row(
                 Modifier.padding(top = 8.dp).fillMaxWidth().panel().testTag("power_tip"),
                 verticalAlignment = Alignment.CenterVertically
@@ -338,7 +381,7 @@ internal fun Hud(
                 )
             }
         }
-        if (world.over) {
+        if (over) {
             Text(
                 stringResource(R.string.caught),
                 style = MaterialTheme.typography.displayMedium,
@@ -356,7 +399,7 @@ internal fun Hud(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 32.dp).fillMaxWidth().panel().testTag("paused")
             )
-        } else if (world.time < HINT_SECONDS) {
+        } else if (opening) {
             Text(
                 stringResource(R.string.tap_to_jump),
                 color = Kitchen.Muted,
@@ -368,19 +411,21 @@ internal fun Hud(
 }
 
 @Composable
-private fun Score(world: World, modifier: Modifier = Modifier) {
+private fun Score(world: () -> World, modifier: Modifier = Modifier) {
+    val score = world.watch { it.score }
+    val combo = world.watch { if (it.comboLive) minOf(it.combo, GameConfig.MAX_COMBO) else 0 }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
-            formatScore(world.score),
+            formatScore(score),
             style = MaterialTheme.typography.displaySmall,
             fontWeight = FontWeight.Black,
             color = Kitchen.Ink,
             modifier = Modifier.testTag("score")
         )
-        if (world.comboLive) {
+        if (combo > 0) {
             Spacer(Modifier.width(10.dp))
             Text(
-                "×${minOf(world.combo, GameConfig.MAX_COMBO)}",
+                "×$combo",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Black,
                 color = Kitchen.Raised,
@@ -394,15 +439,19 @@ private fun Score(world: World, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Counts(world: World, sprites: GameSprites, modifier: Modifier = Modifier) {
+private fun Counts(world: () -> World, sprites: GameSprites, modifier: Modifier = Modifier) {
+    val eaten = world.watch { it.eaten }
+    val shield = world.watch { it.shield }
+    val skates = world.watch { barLeft(it.skates, GameConfig.SKATES_TIME) }
+    val tupper = world.watch { barLeft(it.tupper, GameConfig.TUPPER_TIME) }
     Column(modifier, horizontalAlignment = Alignment.End) {
         Text(
-            pluralStringResource(R.plurals.croquetas_count, world.eaten, world.eaten),
+            pluralStringResource(R.plurals.croquetas_count, eaten, eaten),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = Kitchen.Muted
         )
-        if (world.shield) {
+        if (shield) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PowerIcon(sprites["sandwich"])
                 Text(
@@ -413,24 +462,29 @@ private fun Counts(world: World, sprites: GameSprites, modifier: Modifier = Modi
                 )
             }
         }
-        if (world.skates > 0) {
+        if (skates > 0) {
             PowerTimer(
                 stringResource(R.string.pop_skates),
-                world.skates / GameConfig.SKATES_TIME,
+                skates,
                 "skates",
                 sprites["skates"]
             )
         }
-        if (world.tupper > 0) {
+        if (tupper > 0) {
             PowerTimer(
                 stringResource(R.string.pop_tupper),
-                world.tupper / GameConfig.TUPPER_TIME,
+                tupper,
                 "tupper",
                 sprites["tupper"]
             )
         }
     }
 }
+
+/** What is left of a power-up's bar, in as many steps as its width can show. */
+private fun barLeft(seconds: Double, whole: Double): Float = ceil(seconds / whole * BAR_STEPS).toFloat() / BAR_STEPS
+
+private const val BAR_STEPS = 72
 
 /** What a power-up does, said the first time it is picked up. */
 private val PowerKind.explanation: Int get() = when (this) {
@@ -452,7 +506,7 @@ private fun PowerIcon(sprite: PixelSprite) = Canvas(Modifier.padding(end = 6.dp)
  * track is outlined, so how much is left reads by length, not only by the fill's colour.
  */
 @Composable
-private fun PowerTimer(name: String, left: Double, tag: String, sprite: PixelSprite) =
+private fun PowerTimer(name: String, left: Float, tag: String, sprite: PixelSprite) =
     Row(verticalAlignment = Alignment.CenterVertically) {
         PowerIcon(sprite)
         Column(horizontalAlignment = Alignment.End) {
@@ -462,7 +516,7 @@ private fun PowerTimer(name: String, left: Double, tag: String, sprite: PixelSpr
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.testTag("power_$tag")
             )
-            val fraction = left.toFloat().coerceIn(0f, 1f)
+            val fraction = left.coerceIn(0f, 1f)
             Box(
                 Modifier
                     .width(72.dp)

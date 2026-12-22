@@ -142,7 +142,7 @@ class SlipperScreensScreenshotTest {
         val sprites = rememberGameSprites()
         Box(Modifier.fillMaxSize()) {
             GameScene(action, sprites, Modifier.fillMaxSize(), skin = SlipperSkin.CLASSIC, labels = sceneLabels())
-            Hud(action, target = null, daily = true, sprites = sprites)
+            Hud({ action }, target = null, daily = true, sprites = sprites)
         }
     }
 
@@ -152,7 +152,7 @@ class SlipperScreensScreenshotTest {
         val w = action.copy(gap = 26.0, events = emptyList(), slippers = emptyList(), combo = 0)
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
-            Hud(w, target = 1500, daily = false, sprites = sprites)
+            Hud({ w }, target = 1500, daily = false, sprites = sprites)
         }
     }
 
@@ -283,7 +283,7 @@ class SlipperScreensScreenshotTest {
         )
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels(), kidSkin = KidSkin.CARNIVAL)
-            Hud(w, target = null, daily = false, sprites = sprites, kidSkin = KidSkin.CARNIVAL)
+            Hud({ w }, target = null, daily = false, sprites = sprites, kidSkin = KidSkin.CARNIVAL)
         }
     }
 
@@ -360,7 +360,7 @@ class SlipperScreensScreenshotTest {
         )
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
-            Hud(w, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
+            Hud({ w }, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
         }
     }
 
@@ -423,4 +423,45 @@ class SlipperScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun challengeTiedLandscapeLight() = tie("result_challenge_tie_land", dark = false)
+
+    // The largest font size Android offers: nothing may be cut off or cover the action.
+    @Test
+    @Config(fontScale = 2f)
+    fun homeLargeFont() = home("home_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun homeLargeFontLandscape() = home("home_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun actionLargeFont() = action("action_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun actionLargeFontLandscape() = action("action_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun powersLargeFont() = powers("powers_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun powersLargeFontLandscape() = powers("powers_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun resultLargeFont() = recipe("result_recipe_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun resultLargeFontLandscape() = recipe("result_recipe_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun recetarioLargeFont() = recetario("recetario_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun recetarioLargeFontLandscape() = recetario("recetario_font_land")
 }

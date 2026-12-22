@@ -54,6 +54,20 @@ class SlipperViewModelTest {
     }
 
     @Test
+    fun aRunLeftHalfwayKeepsWhatWasEatenAndSetsNoBest() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.finish(score = 500, croquetas = 3, daily = false, day = day, golden = 2)
+            awaitMatching { it.runs == 1 }
+            vm.leave(croquetas = 7, golden = 1)
+            assertEquals(
+                Saved(best = 500, runs = 2, croquetas = 10, golden = 3, recipes = 1),
+                awaitMatching { it.runs == 2 }
+            )
+        }
+    }
+
+    @Test
     fun theRunOfTheDayIsTheSameAllDayAndKeepsTodaysBest() = runTest {
         val vm = viewModel()
         assertEquals(Daily.seed(vm.today()), Daily.seed(vm.today()))

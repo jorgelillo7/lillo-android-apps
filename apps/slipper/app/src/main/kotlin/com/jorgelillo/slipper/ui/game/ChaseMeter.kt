@@ -22,11 +22,12 @@ private const val DANGER_GAP = 10.0
 
 /**
  * How close the grandma is, like Temple Run's chaser: the kid on the right, the grandma sliding in
- * from the left as the gap closes. [description] is what a screen reader says.
+ * from the left as the gap closes. [gap] is read while drawing, so a new one every frame redraws the
+ * meter and nothing else. [description] is what a screen reader says.
  */
 @Composable
 internal fun ChaseMeter(
-    gap: Double,
+    gap: () -> Double,
     sprites: GameSprites,
     description: String,
     modifier: Modifier = Modifier,
@@ -38,7 +39,8 @@ internal fun ChaseMeter(
     Canvas(modifier.fillMaxWidth().height(34.dp).testTag("chase").semantics { contentDescription = description }) {
         val track = size.height * 0.35f
         val top = (size.height - track) / 2
-        val close = gap < DANGER_GAP
+        val behind = gap()
+        val close = behind < DANGER_GAP
         drawRoundRect(
             if (close) k.shout.copy(alpha = 0.35f) else k.grout,
             Offset(0f, top),
@@ -50,7 +52,7 @@ internal fun ChaseMeter(
         kid.draw(this, size.width - kid.width * kPixel, size.height, kPixel)
         val grandma = sprites["grandma_run_1"]
         val gPixel = size.height / grandma.height
-        val share = (1 - (gap - GameConfig.CATCH_GAP) / (GameConfig.MAX_GAP - GameConfig.CATCH_GAP)).coerceIn(
+        val share = (1 - (behind - GameConfig.CATCH_GAP) / (GameConfig.MAX_GAP - GameConfig.CATCH_GAP)).coerceIn(
             0.0,
             1.0
         ).toFloat()

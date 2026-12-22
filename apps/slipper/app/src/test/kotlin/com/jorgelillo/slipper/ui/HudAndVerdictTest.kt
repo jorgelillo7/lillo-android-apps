@@ -46,7 +46,7 @@ class HudAndVerdictTest {
     private fun banner(time: Double): Boolean {
         compose.setContent {
             LilloTheme(KitchenLight) {
-                Hud(World(seed = 1, time = time), target = 900, daily = false, sprites = rememberGameSprites())
+                Hud({ World(seed = 1, time = time) }, target = 900, daily = false, sprites = rememberGameSprites())
             }
         }
         return compose.onAllNodes(hasTestTag("banner")).fetchSemanticsNodes().isNotEmpty()
@@ -72,7 +72,7 @@ class HudAndVerdictTest {
         val quarter = World(seed = 1, tupper = GameConfig.TUPPER_TIME / 4)
         compose.setContent {
             LilloTheme(KitchenLight) {
-                Hud(quarter, target = null, daily = false, sprites = rememberGameSprites())
+                Hud({ quarter }, target = null, daily = false, sprites = rememberGameSprites())
             }
         }
         val name = ApplicationProvider.getApplicationContext<Application>().getString(R.string.pop_tupper)
@@ -181,7 +181,7 @@ class HudAndVerdictTest {
     private fun tipShown(tip: PowerKind?, world: World = World(seed = 1)): Boolean {
         compose.setContent {
             LilloTheme(KitchenLight) {
-                Hud(world, target = null, daily = false, sprites = rememberGameSprites(), tip = tip)
+                Hud({ world }, target = null, daily = false, sprites = rememberGameSprites(), tip = tip)
             }
         }
         return compose.onAllNodes(hasTestTag("power_tip")).fetchSemanticsNodes().isNotEmpty()
@@ -345,10 +345,19 @@ class HudAndVerdictTest {
         compose.onNodeWithTag("share_daily").performClick()
 
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val chooser = Shadows.shadowOf(app).nextStartedActivity
-        val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
+        // The picture is painted off the main thread; the share sheet opens once it is written.
+        var chooser: Intent? = null
+        compose.waitUntil(PICTURE_TIMEOUT) {
+            chooser = chooser ?: Shadows.shadowOf(app).nextStartedActivity
+            chooser != null
+        }
+        val send = IntentCompat.getParcelableExtra(chooser!!, Intent.EXTRA_INTENT, Intent::class.java)!!
         assertEquals("image/png", send.type)
         assertEquals("beat me https://example.test", send.getStringExtra(Intent.EXTRA_TEXT))
         assertTrue(app.cacheDir.resolve("shared/run-of-the-day.png").length() > 0, "the picture is written")
+    }
+
+    private companion object {
+        const val PICTURE_TIMEOUT = 10_000L
     }
 }

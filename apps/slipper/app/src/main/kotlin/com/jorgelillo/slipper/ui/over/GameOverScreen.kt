@@ -12,7 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +47,7 @@ import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
 import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.theme.Kitchen
+import kotlinx.coroutines.launch
 
 /** The end of every run: she has caught him, slipper tucked under her arm. */
 private val CaughtWorld = World(
@@ -100,6 +105,8 @@ internal fun GameOverScreen(
     val context = LocalContext.current
     val look = Kitchen.look
     val measurer = rememberTextMeasurer()
+    val scope = rememberCoroutineScope()
+    var sharing by remember { mutableStateOf(false) }
     val cardTexts = result.day?.takeIf { result.daily }?.let { dailyCardTexts(result, it) }
     LilloPage(
         title = null,
@@ -113,7 +120,26 @@ internal fun GameOverScreen(
                 LilloSecondaryButton(
                     stringResource(R.string.share_picture),
                     {
-                        shareDailyCard(context, cardTexts, look, sprites, measurer, skin, kidSkin, dailyMessage())
+                        // One picture at a time: a second tap while it is painted opens no second share sheet.
+                        if (!sharing) {
+                            sharing = true
+                            scope.launch {
+                                try {
+                                    shareDailyCard(
+                                        context,
+                                        cardTexts,
+                                        look,
+                                        sprites,
+                                        measurer,
+                                        skin,
+                                        kidSkin,
+                                        dailyMessage()
+                                    )
+                                } finally {
+                                    sharing = false
+                                }
+                            }
+                        }
                     },
                     Modifier.padding(top = 8.dp).testTag("share_daily"),
                     contentColor = Kitchen.Ink
