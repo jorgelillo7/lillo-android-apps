@@ -185,11 +185,13 @@ colour and a flag's band from its cloth.
 
 No text on the game's own cards (menu, courses, results, Normal's hole card and scorecard, Hole in
 one's card, challenges, the round's card, the table, profile, locker, unlock card, local play,
-Settings) SHALL be smaller than 24 px.
+Settings) SHALL be smaller than 24 px as drawn on a phone held upright; the name card keeps that
+sideways too.
 
 #### Scenario: the smallest text
-- **WHEN** every card of the game is built **THEN** no label or button on it is under 24 px
-- *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`
+- **WHEN** every card of the game is built **THEN** no label or button on it is drawn under 24 px
+- **WHEN** the name card is shown upright and sideways **THEN** all of it shows and its text is drawn at 24 px or more
+- *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`, `test_the_name_card_is_readable_and_whole_both_ways_round`
 
 ### Requirement: Back steps back one screen, then leaves
 

@@ -965,9 +965,22 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	save.add_theme_stylebox_override("disabled", LilloTheme.box(dim, dim.darkened(0.3)))
 	save.disabled = name.strip_edges() == ""
 	field.text_changed.connect(func(t: String) -> void: save.disabled = t.strip_edges() == "")
-	column.add_child(_centre_row(save))
-	column.add_child(_centre_row(_button(texts.back, func() -> void: profile_closed.emit(), colours.ink.lightened(0.25))))
-	_set_screen("profile", _centre(panel))
+	var back := _button(texts.back, func() -> void: profile_closed.emit(), colours.ink.lightened(0.25))
+	# Sideways the two buttons share a row: one under the other they would shrink the whole card.
+	var buttons := BoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	buttons.add_child(save)
+	buttons.add_child(back)
+	column.add_child(_centre_row(buttons))
+	var holder := _centre(panel)
+	var lay_out := func() -> void:
+		var area := get_viewport().get_visible_rect().size
+		buttons.vertical = area.y >= area.x
+		for b: Button in [save, back]:
+			b.custom_minimum_size.x = 420.0 if buttons.vertical else 260.0
+	holder.resized.connect(lay_out)
+	lay_out.call()
+	_set_screen("profile", holder)
 	show_screen("profile")
 
 

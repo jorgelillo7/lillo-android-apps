@@ -294,8 +294,8 @@ static func table(day: int, path := LilloSettings.PATH) -> Dictionary:
 
 ## Adds a friend's run (decoded) to its day's table. Refused, with the reason, when it is the
 ## player's own, from another day than today or yesterday, not for that day's round, or played
-## on another twist than that day's (a game from before twists plays every day plain), or slower
-## than everyone on a full table.
+## on another twist than that day's (a game from before twists plays every day plain), or no
+## faster than anyone on a full table.
 static func receive(run: Dictionary, code: String, today: int, path := LilloSettings.PATH) -> String:
 	if run.is_empty():
 		return "invalid"

@@ -95,6 +95,8 @@ func test_a_full_table_keeps_the_fastest_and_races_a_few_ghosts() -> void:
 		assert_eq(MinigolfProgress.receive(run[0], run[1], DAY, PATH), "ok")
 	var slow := _quick(own + 100, 3000)
 	assert_eq(MinigolfProgress.receive(slow[0], slow[1], DAY, PATH), "full", "slower than everyone on a full table")
+	var tied := _quick(own + 102, 1000 + MinigolfProgress.MAX_ROWS - 1)
+	assert_eq(MinigolfProgress.receive(tied[0], tied[1], DAY, PATH), "full", "a tie with the slowest takes no place")
 	var fast := _quick(own + 101, 500)
 	assert_eq(MinigolfProgress.receive(fast[0], fast[1], DAY, PATH), "ok")
 	var day_table := MinigolfProgress.table(DAY, PATH)
