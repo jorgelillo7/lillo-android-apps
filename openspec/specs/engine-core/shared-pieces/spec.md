@@ -15,7 +15,11 @@ formations and the About card.
 A setting SHALL read back what was written and its fallback when never written. A settings file
 that cannot be read SHALL be set aside under a numbered name before the next write, never
 overwritten (when it cannot be set aside, the write SHALL leave it as it is); a write whose new
-contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
+contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. Several keys
+SHALL be saved in one go, all of them or none, and keys SHALL be erased by the same safe way. The file
+SHALL be parsed once and again only when it changed on disk, and what is read SHALL be the caller's own
+to change. A copy some minutes older SHALL be kept in `.bak`: a file found empty or cut short is set
+aside at once and read from it. The files of released games SHALL load unchanged. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
 its sounds folder in one call. A debug run SHALL use the settings file named on its command line
@@ -25,6 +29,10 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
 - **WHEN** the settings file cannot be parsed and a key is written **THEN** the broken file is kept whole as `.unreadable.1` (a second one as `.unreadable.2`) and the key reads back
 - **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
+- **WHEN** a file is empty or cut short and there is a backup **THEN** the broken file is set aside whole, the backup's values are read and the file is good again
+- **WHEN** there is no backup **THEN** its keys read their fallbacks and the file stays until the first write
+- **WHEN** a file of a released game is read, and then another key written **THEN** every value is there and the rest of the file keeps its bytes
+- **WHEN** the file is read many times **THEN** it is parsed once; changed or deleted on disk, it is read again
 - **WHEN** a debug run names its own settings file **THEN** reads and writes go to it and the player's file keeps its bytes; a released build ignores the name
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
@@ -34,6 +42,12 @@ in place of the player's own, which it never opens; a released build SHALL ignor
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
   `test_a_failed_save_never_touches_the_saved_file`,
+  `test_a_file_cut_short_is_set_aside_and_read_from_its_backup`, `test_the_backup_is_a_while_older_than_the_file`,
+  `test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_write`,
+  `test_a_released_file_loads_unchanged_and_keeps_every_key_when_another_is_written`,
+  `test_a_file_is_parsed_once_however_many_reads`, `test_a_file_changed_or_deleted_by_somebody_else_is_read_again`,
+  `test_what_is_read_or_written_is_the_caller_s_own`, `test_several_keys_are_saved_in_one_go`,
+  `test_erased_keys_are_gone_and_the_rest_stays`, `test_erasing_from_an_unreadable_file_leaves_it_whole`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`,
   `test_effects_load_by_name_from_a_folder`
 

@@ -350,18 +350,12 @@ static func ghosts(day: int, hole_id: String, path := LilloSettings.PATH) -> Arr
 
 ## Drops tables and official runs older than KEEP_DAYS.
 static func tidy(today: int, path := LilloSettings.PATH) -> void:
-	path = LilloSettings.target(path)
-	var file := ConfigFile.new()
-	if file.load(path) != OK:
-		return
-	var changed := false
-	for key in file.get_section_keys(LilloSettings.SECTION):
+	var old := []
+	for key in LilloSettings.keys(path):
 		for prefix in ["table_", "daily_"]:
 			if key.begins_with(prefix) and int(key.trim_prefix(prefix)) <= today - KEEP_DAYS:
-				file.erase_section_key(LilloSettings.SECTION, key)
-				changed = true
-	if changed:
-		file.save(path)
+				old.append(key)
+	LilloSettings.erase(old, path)
 
 
 static func setting(key: String, fallback: Variant, path := LilloSettings.PATH) -> Variant:
