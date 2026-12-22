@@ -39,25 +39,42 @@ data class Saved(
     fun dailyBest(today: Long): Int = if (dailyDay == today) dailyBest else 0
 
     /** Days in a row with the run of the day played: still alive the day after the last one, before playing. */
-    fun streak(today: Long): Int = if (dailyDay == today || dailyDay == today - 1) maxOf(1, dailyStreak) else 0
+    fun streak(today: Long): Int =
+        if (setBack(today, dailyDay) || today - dailyDay in 0..1) maxOf(1, dailyStreak) else 0
 
     /** The streak once the run of the day is played on [day]. */
-    fun streakPlaying(day: Long): Int = when (dailyDay) {
-        day -> maxOf(1, dailyStreak)
-        day - 1 -> maxOf(1, dailyStreak) + 1
+    fun streakPlaying(day: Long): Int = when {
+        setBack(day, dailyDay) || day == dailyDay -> maxOf(1, dailyStreak)
+        day == dailyDay + 1 -> maxOf(1, dailyStreak) + 1
         else -> 1
     }
 
-    /** Which of [day]'s errands are done. */
-    fun errandsDone(day: Long): Set<Int> = if (errandsDay == day) errandsDone else emptySet()
+    /** After a run of [day]'s house with [score]: its best and the streak. A day [setBack] changes nothing. */
+    fun withDaily(day: Long, score: Int): Saved = if (setBack(day, dailyDay)) {
+        this
+    } else {
+        copy(dailyDay = day, dailyBest = maxOf(dailyBest(day), score), dailyStreak = streakPlaying(day))
+    }
+
+    /** The day whose errands count on [today]: the last one's still, when the date was [setBack]. */
+    fun errandsFor(today: Long): Long = if (setBack(today, errandsDay)) errandsDay else today
+
+    /** Which of the errands of [today] ([errandsFor]) are done. */
+    fun errandsDone(today: Long): Set<Int> = if (errandsDay == errandsFor(today)) errandsDone else emptySet()
 
     /** Which of [day]'s errands [run] does for the first time. None in the first run, which only teaches. */
     fun errandsDoneBy(run: RunFacts, day: Long): Set<Int> =
-        if (runs == 0) emptySet() else Errands.newlyDone(day, run, errandsDone(day))
+        if (runs == 0) emptySet() else Errands.newlyDone(errandsFor(day), run, errandsDone(day))
 
     /** The recipes in the book, in the order they were unlocked. */
     val book: List<Recipe> get() = Recipe.entries.take(recipes)
 }
+
+/**
+ * [day] is a day or two before [last], the last one played: the traveller flew west or the clock was
+ * corrected, so it is not a new day. Further back, the clock had been ahead: it counts as any day.
+ */
+private fun setBack(day: Long, last: Long): Boolean = last - day in 1..2
 
 typealias SavedStore = JsonStore<Saved>
 

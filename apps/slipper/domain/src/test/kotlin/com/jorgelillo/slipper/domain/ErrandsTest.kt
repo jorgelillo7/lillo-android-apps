@@ -12,17 +12,6 @@ class ErrandsTest {
         val week = (20_800L..20_806L).map { day ->
             Errands.of(day).joinToString { "${it.kind} ${it.amount}" }
         }
-        println(
-            "NOEAT " +
-                (20_000L..20_020L).filter { d ->
-                    listOf(d, d + 1).all { e ->
-                        Errands.of(e).none {
-                            it.kind ==
-                                ErrandKind.EAT
-                        }
-                    }
-                }
-        )
         assertEquals(
             listOf(
                 "LAST 20, CLOSE_ONES 2, SCORE 1000",

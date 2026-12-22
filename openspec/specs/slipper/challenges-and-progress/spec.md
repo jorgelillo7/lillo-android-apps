@@ -100,7 +100,10 @@ it was started on, even when she catches the kid after midnight.
 The days in a row on which the run of the day was played SHALL be counted. From the second one the
 home's button, the result and its picture SHALL say so ("🔥 4 days"). It SHALL stay on the home the
 day after the last one, until that day passes without playing; then the next run of the day starts
-at one. A save from before streaks counts its last day played.
+at one. A save from before streaks counts its last day played. A date one or two days before the last one
+played (a flight west, a corrected clock) SHALL change neither the streak nor the day it was last played,
+and the home SHALL keep showing it; further back than that the clock had been ahead, and it starts again
+from that day. The home SHALL move to the new day when the app comes back and at midnight.
 
 #### Scenario: a streak
 - **WHEN** the run of the day is played twice on one day, once on the next and again three days later **THEN** the streak is 1, 2 and 1; it still reads 2 the day after the second and 0 the day after that; an ordinary run does not count
@@ -108,12 +111,23 @@ at one. A save from before streaks counts its last day played.
 - *Verifies:* `daysInARowMakeAStreakAndAMissedDayStartsAgain`, `aSaveFromBeforeStreaksStartsFromItsLastDay`,
   `theStreakAndTheErrandsReadBackToo`
 
+#### Scenario: the date goes back
+- **WHEN** a streak of 2 meets a date one or two days before its last day **THEN** the home still shows 2, runs of the day leave it as it is, and the day after the last one makes it 3; three days before, it starts at 1
+- **WHEN** the errands of a day are done and the date goes back one or two days **THEN** the same errands show, done, and pay nothing more; three days before, that day's are new
+- *Verifies:* `aDateSetBackADayOrTwoKeepsTheStreakAndPaysNoErrandTwice`
+
+#### Scenario: a new day with the app open
+- **WHEN** the app comes back on another day **THEN** the home shows the new day's run and errands
+- **WHEN** a run begun before midnight ends after it **THEN** it does the errands of the day it was begun on
+- *Verifies:* `theHomeMovesOnToTheNewDayWhenTheAppComesBack`, `aRunBegunBeforeMidnightIsJudgedByThatDaysErrands`
+
 ### Requirement: Grandma has three errands a day
 
 Each day SHALL have three errands of different kinds, the same for everyone, from the day alone:
 eat croquetas, close ones, score, seconds, or how far through the house, each in a single run. The
 first run that does one SHALL earn a golden croqueta for it, once a day; any run counts, also one
-left from the pause, but not the first run ever. The home SHALL list them with a tick on those done
+left from the pause, but not the first run ever; it is judged by the errands of the day it was begun on.
+A date set back a day or two SHALL keep the last day's errands. The home SHALL list them with a tick on those done
 once a run has been played, and the result SHALL name those the run did. They SHALL read what the
 run already counts: the simulation and the challenge links stay the same.
 

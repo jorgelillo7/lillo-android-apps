@@ -5,9 +5,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.advanceUntilShown
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -55,6 +57,38 @@ class DailyAtMidnightFlowTest {
         assertEquals(started, saved().dailyDay)
         assertTrue(saved().dailyBest(started) > 0)
         assertEquals(0, saved().dailyBest(started + 1))
+    }
+
+    /** The home left open past midnight, or found again the next day, is the new day's. */
+    @Test
+    fun theHomeMovesOnToTheNewDayWhenTheAppComesBack() {
+        val started = TestSlipperApplication.START_DAY
+        runBlocking { app.store.update { it.copy(runs = 1, dailyDay = started, dailyBest = 500) } }
+        compose.waitUntil(TIMEOUT) { compose.shown("errands") && !compose.shown("daily_not_played") }
+
+        app.day = started + 1
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntil(TIMEOUT) { compose.shown("daily_not_played") }
+    }
+
+    /** An ordinary run begun just before midnight does the errands of the day it was begun on. */
+    @Test
+    fun aRunBegunBeforeMidnightIsJudgedByThatDaysErrands() {
+        val started = TestSlipperApplication.START_DAY
+        compose.mainClock.autoAdvance = false
+        compose.advanceUntilShown("play", TIMEOUT, FRAME_STEP_MILLIS)
+        runBlocking { app.store.update { it.copy(runs = 1) } }
+        compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+        compose.onNodeWithTag("play").performClick()
+        compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+        app.day = started + 1
+        compose.advanceUntilShown("final_score", TIMEOUT, FRAME_STEP_MILLIS)
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+            saved().runs == 2
+        }
+        assertEquals(started, saved().errandsDay)
     }
 
     private companion object {

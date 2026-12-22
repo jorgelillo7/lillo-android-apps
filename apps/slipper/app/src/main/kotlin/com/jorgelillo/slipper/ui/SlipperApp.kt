@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -35,6 +36,9 @@ import com.jorgelillo.slipper.ui.home.errandText
 import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
+import java.time.Duration
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 // Destinations, as type-safe routes (Navigation Compose + kotlinx.serialization). Internal, not
@@ -77,15 +81,22 @@ internal data class Result(
     val outfit: String? = null,
     /** The first run's lesson: its slippers differ from the seed's, so it can't be a challenge. */
     val lesson: Boolean = false,
-    /** The day's errands this run did, by position. */
+    /** Which of [errandsDay]'s errands this run did, by position. */
     val errands: List<Int> = emptyList(),
+    val errandsDay: Long = -1,
     /** Days in a row with the run of the day played, this one included. */
     val streak: Int = 0
 )
 
+/** Until just past the next midnight, in milliseconds. */
+private fun untilMidnight(now: LocalDateTime = LocalDateTime.now()): Long =
+    Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay()).toMillis() + MIDNIGHT_MARGIN_MILLIS
+
+private const val MIDNIGHT_MARGIN_MILLIS = 1_000L
+
 /** What a run left from the pause unlocked, a line each: it has no result screen to say so. */
-private fun RunUnlocks.messages(resources: Resources, day: Long): List<String> = buildList {
-    errands.forEach { add(resources.getString(R.string.errand_done, resources.errandText(Errands.of(day)[it]))) }
+private fun RunUnlocks.messages(resources: Resources): List<String> = buildList {
+    errands.forEach { add(resources.getString(R.string.errand_done, resources.errandText(Errands.of(errandsDay)[it]))) }
     Recipe.entries.subList(recipesBefore, recipesAfter).forEach {
         add(resources.getString(R.string.recipe_unlocked, resources.getString(it.recipeLabel)))
     }
@@ -104,11 +115,24 @@ internal fun SlipperApp(
     val invalidLink by vm.invalidLink.collectAsStateWithLifecycle()
     val challengeArrived by vm.challengeArrived.collectAsStateWithLifecycle()
     val state = saved ?: return // first disk read in progress (a few ms)
+    val today by vm.shownDay.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val sounds = rememberSounds()
     var showAbout by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val resources = LocalResources.current
+
+    // The home shows the day's run, streak and errands: a new day arrives on return or at midnight.
+    LifecycleResumeEffect(Unit) {
+        vm.checkToday()
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(untilMidnight())
+            vm.checkToday()
+        }
+    }
 
     LaunchedEffect(invalidLink) {
         if (invalidLink) {
@@ -128,11 +152,13 @@ internal fun SlipperApp(
         composable<Home> {
             HomeScreen(
                 saved = state,
-                today = vm.today(),
+                today = today.toEpochDay(),
                 challenge = challenge?.score,
                 challengeSameRun = challenge?.sameRun ?: true,
                 onPlay = {
-                    nav.navigate(if (demo) Run(Demo.SEED) else Run(vm.nextSeed(), lesson = vm.lessonNext()))
+                    nav.navigate(
+                        if (demo) Run(Demo.SEED) else Run(vm.nextSeed(), lesson = vm.lessonNext(), day = vm.today())
+                    )
                 },
                 onDaily = {
                     val day = vm.today()
@@ -165,7 +191,7 @@ internal fun SlipperApp(
                 pilot = demo,
                 onLeave = { world ->
                     val day = run.day ?: vm.today()
-                    vm.leave(world, run.daily, day, run.lesson)?.messages(resources, day)?.forEach {
+                    vm.leave(world, run.daily, day, run.lesson)?.messages(resources)?.forEach {
                         Toast.makeText(context, it, Toast.LENGTH_LONG).show()
                     }
                     nav.popBackStack<Home>(inclusive = false)
@@ -190,6 +216,7 @@ internal fun SlipperApp(
                         unlocks.outfit?.name,
                         run.lesson,
                         unlocks.errands.sorted(),
+                        unlocks.errandsDay,
                         if (run.daily) state.streakPlaying(day) else 0
                     )
                 ) { popUpTo<Home>() }
@@ -210,7 +237,7 @@ internal fun SlipperApp(
                     newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
                     outfit = result.outfit?.let(KidSkin::valueOf),
                     day = result.day,
-                    errands = result.day?.let { day -> result.errands.map { Errands.of(day)[it] } }.orEmpty(),
+                    errands = result.errands.map { Errands.of(result.errandsDay)[it] },
                     streak = result.streak
                 ),
                 skin = state.skin,

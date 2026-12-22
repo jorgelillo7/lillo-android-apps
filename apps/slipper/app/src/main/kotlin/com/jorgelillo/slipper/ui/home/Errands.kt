@@ -43,9 +43,9 @@ internal fun Resources.errandText(errand: Errand): String = when (errand.kind) {
 internal fun streakLabel(days: Int): String =
     if (days < 2) "" else " · 🔥 " + pluralStringResource(R.plurals.streak, days, days)
 
-/** Today's three errands, a tick on those [done], and what each one is worth. */
+/** [day]'s three errands, a tick on those [done], and what each one is worth. */
 @Composable
-internal fun ErrandsCard(today: Long, done: Set<Int>, modifier: Modifier = Modifier) = Column(
+internal fun ErrandsCard(day: Long, done: Set<Int>, modifier: Modifier = Modifier) = Column(
     modifier
         .fillMaxWidth()
         .padding(top = 12.dp)
@@ -61,7 +61,7 @@ internal fun ErrandsCard(today: Long, done: Set<Int>, modifier: Modifier = Modif
         fontWeight = FontWeight.Bold,
         color = Kitchen.Ink
     )
-    Errands.of(today).forEachIndexed { i, errand ->
+    Errands.of(day).forEachIndexed { i, errand ->
         val ticked = i in done
         val text = resources.errandText(errand)
         val spoken = if (ticked) stringResource(R.string.errand_done, text) else text

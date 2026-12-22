@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.jorgelillo.core.platform.LilloToday
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.data.SavedStore
 import com.jorgelillo.slipper.domain.Challenge
@@ -26,14 +27,15 @@ import kotlinx.coroutines.launch
 
 /**
  * What one run unlocked: a [skin] (slipper), the recipes between [recipesBefore] and [recipesAfter],
- * a kid [outfit], and the [errands] of the day it did (by position).
+ * a kid [outfit], and which of [errandsDay]'s [errands] it did (by position).
  */
 data class RunUnlocks(
     val skin: SlipperSkin?,
     val recipesBefore: Int,
     val recipesAfter: Int,
     val outfit: KidSkin?,
-    val errands: Set<Int> = emptySet()
+    val errands: Set<Int> = emptySet(),
+    val errandsDay: Long = -1
 )
 
 /** The best score on disk, the challenge being played, and what a finished run changes. */
@@ -89,6 +91,14 @@ class SlipperViewModel(
     /** Today, as epoch day. */
     fun today(): Long = clock()
 
+    private val day = LilloToday { LocalDate.ofEpochDay(clock()) }
+
+    /** Today for the home on screen: it moves on when [checkToday] finds another day. */
+    val shownDay: StateFlow<LocalDate> = day.date
+
+    /** Back in the app, or midnight with it open. */
+    fun checkToday() = day.check()
+
     /**
      * Records a run left from the pause at [world], as if it had ended there; returns what it unlocked.
      * A run that never moved (opened again after the system closed the app) leaves no trace: null. A
@@ -112,21 +122,18 @@ class SlipperViewModel(
             store.update {
                 val done = it.errandsDoneBy(run, day)
                 val golden = it.golden + run.golden + done.size
-                it.copy(
+                (if (daily) it.withDaily(day, run.score) else it).copy(
                     best = maxOf(it.best, run.score),
                     runs = it.runs + runs,
                     croquetas = it.croquetas + run.eaten,
                     golden = golden,
                     recipes = Recipe.unlockedBy(golden),
-                    dailyDay = if (daily) day else it.dailyDay,
-                    dailyBest = if (daily) maxOf(it.dailyBest(day), run.score) else it.dailyBest,
-                    dailyStreak = if (daily) it.streakPlaying(day) else it.dailyStreak,
-                    errandsDay = day,
+                    errandsDay = it.errandsFor(day),
                     errandsDone = it.errandsDone(day) + done
                 )
             }
         }
-        return RunUnlocks(skin, before.recipes, recipesNow, outfit, errands)
+        return RunUnlocks(skin, before.recipes, recipesNow, outfit, errands, before.errandsFor(day))
     }
 
     fun chooseKidSkin(skin: KidSkin) {

@@ -117,6 +117,44 @@ class SlipperViewModelTest {
         }
     }
 
+    /** Flying west or a corrected clock is not a new day; a clock that had been far ahead is. */
+    @Test
+    fun aDateSetBackADayOrTwoKeepsTheStreakAndPaysNoErrandTwice() = runTest {
+        val vm = viewModel()
+        val everything = RunFacts(score = 9_999, eaten = 99, nearMisses = 99, seconds = 99.0, rooms = 9)
+        vm.saved.filterNotNull().test {
+            vm.finish(everything, daily = true, day)
+            vm.finish(everything, daily = true, day + 1)
+            val ahead = awaitMatching { it.runs == 2 }
+            assertEquals(2, ahead.dailyStreak)
+            assertEquals(Errands.A_DAY, ahead.golden)
+
+            for (back in listOf(day, day - 1)) {
+                assertEquals(2, ahead.streak(back), "the home keeps showing it")
+                assertEquals(day + 1, ahead.errandsFor(back), "still the same errands")
+                assertEquals(setOf(0, 1, 2), ahead.errandsDone(back))
+                assertEquals(emptySet(), vm.finish(everything, daily = true, back).errands)
+            }
+            val after = awaitMatching { it.runs == 4 }
+            assertEquals(
+                listOf(2L, day + 1, day + 1),
+                listOf(after.dailyStreak.toLong(), after.dailyDay, after.errandsDay)
+            )
+            assertEquals(Errands.A_DAY, after.golden)
+            assertEquals(3, after.streakPlaying(day + 2), "and it goes on from there")
+
+            assertEquals(0, after.streak(day - 2))
+            assertEquals(3, vm.finish(everything, daily = true, day - 2).errands.size)
+            val restarted = awaitMatching { it.runs == 5 }
+            assertEquals(
+                listOf(1L, day - 2, day - 2),
+                restarted.run {
+                    listOf(dailyStreak.toLong(), dailyDay, errandsDay)
+                }
+            )
+        }
+    }
+
     /** A save from before streaks, with yesterday's run of the day played: that day counts. */
     @Test
     fun aSaveFromBeforeStreaksStartsFromItsLastDay() {

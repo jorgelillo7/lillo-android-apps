@@ -151,7 +151,7 @@ internal fun HomeScreen(
         }
         val choices: @Composable ColumnScope.() -> Unit = {
             // Not before the first run: its lesson is enough to take in.
-            if (saved.runs > 0) ErrandsCard(today, saved.errandsDone(today))
+            if (saved.runs > 0) ErrandsCard(saved.errandsFor(today), saved.errandsDone(today))
             SkinPicker(saved, sprites, onSkin)
             OutfitPicker(saved, sprites, onKidSkin)
             TextButton(
