@@ -371,11 +371,19 @@ func _slide(finger: int, at: Vector2) -> void:
 	game._handle(event)
 
 
+## A finger down on the goal's `from`, dragged to `to` and lifted there.
+func _drag(from: Vector2, to: Vector2) -> void:
+	_touch(0, true, game.view.goal_to_screen(from))
+	_slide(0, game.view.goal_to_screen(to))
+	_touch(0, false, game.view.goal_to_screen(to))
+
+
 func test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not() -> void:
 	game.demo = false
 	game._cup_begin()
 	game._cup_match()
 	game._choose(game.s.available(0)[0])
+	game._calm_until = 0
 	var left: Vector2 = game.view.goal_to_screen(Vector2(-0.6, 0.4))
 	var right: Vector2 = game.view.goal_to_screen(Vector2(0.6, 0.4))
 	_touch(0, true, left)
@@ -390,7 +398,8 @@ func test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not() -> v
 	assert_false(game.view.marker.visible)
 	_touch(0, false, left)
 	assert_false(game.busy, "nor is its late lift")
-	_touch(1, true, right)
+	_touch(1, true, left)
+	_slide(1, right)
 	_touch(1, false, right)
 	assert_true(game.busy, "the next drag shoots, whichever finger")
 	assert_gt((game._aim as Vector2).x, 0.0)
@@ -610,6 +619,7 @@ func test_the_strongest_shooter_is_chosen_already_and_another_tap_changes_it() -
 
 func test_the_circle_is_as_wide_as_the_chosen_shooter_s_shots_spread_and_the_ball_leaves_its_mark() -> void:
 	_shootout()
+	game._calm_until = 0
 	var at: Vector2 = game.view.goal_to_screen(Vector2(0.5, 0.5))
 	for i in game.s.lineups[0].size():
 		game._choose(i)
@@ -619,8 +629,7 @@ func test_the_circle_is_as_wide_as_the_chosen_shooter_s_shots_spread_and_the_bal
 		assert_almost_eq(game.view.aim_radius, 2.0 * Shootout.scatter(game.s.lineups[0][i]), 0.0001)
 		_touch(0, false, at, true)
 	game._choose(1)
-	_touch(0, true, at)
-	_touch(0, false, at)
+	_drag(Vector2.ZERO, Vector2(0.5, 0.5))
 	assert_true(game.view.marker.visible, "it stays on during the kick")
 	assert_null(game.view.landed_at)
 	await wait_seconds(2.2)
@@ -716,9 +725,143 @@ func test_a_trick_is_said_from_the_second_kick_on_or_once_tapped() -> void:
 func test_a_goal_a_save_and_a_miss_sound_different() -> void:
 	var heard := []
 	game.view.sound.connect(func(name: String, pitch: float) -> void: heard.append([name, pitch]))
-	for result in ["goal", "save", "miss", "post"]:
-		game.view._after(result, Vector3.ZERO)
+	for ended in ["goal", "save", "miss", "post"]:
+		game.view._after({"result": ended, "ended": ended}, Vector3.ZERO, Vector3.ONE)
 	assert_eq(heard.size(), 4)
 	for i in 4:
 		assert_eq(heard.count(heard[i]), 1)
 	game.view.stop_kick()
+
+
+func test_the_band_behind_the_scoreboard_is_there_in_every_shootout() -> void:
+	_shootout()
+	for retry in 2:
+		game._cup_match()
+		assert_false(game._band.is_queued_for_deletion())
+		assert_eq(game._band.offset_bottom, 236.0, "retry %d" % retry)
+		await wait_process_frames(2)
+		assert_gt(game._band.size.y, 200.0)
+	game._duo_begin("manu", "fabio")
+	game._duo_match()
+	assert_eq(game._band.offset_bottom, 236.0, "and in a rematch")
+	game.demo = true
+
+
+func test_a_stray_tap_takes_no_shot() -> void:
+	_shootout()
+	var on_goal: Vector2 = game.view.goal_to_screen(Vector2(0.4, 0.4))
+	_drag(Vector2.ZERO, Vector2(0.4, 0.4))
+	assert_false(game.busy, "the second tap of a double one, as the turn starts")
+	game._calm_until = 0
+	_touch(0, true, on_goal)
+	_touch(0, false, on_goal)
+	assert_false(game.busy, "a tap on the goal")
+	assert_string_contains(game._help.text, game.T.SHOOT_HELP, "and it says what to do")
+	_drag(Vector2(0, -0.6), Vector2(0.2, -0.5))
+	assert_false(game.busy, "a drag that never reached the goal")
+	_touch(0, true, on_goal)
+	await wait_seconds(0.35)
+	_touch(0, false, on_goal)
+	assert_true(game.busy, "a finger held on the goal and lifted shoots")
+	game.demo = true
+
+
+func test_a_touch_taken_away_picks_no_dive() -> void:
+	_shootout()
+	game._shooter = 1
+	game._keep()
+	await wait_seconds(0.3)
+	var dive := func(pressed: bool, canceled := false) -> void:
+		var event := InputEventScreenTouch.new()
+		event.pressed = pressed
+		event.canceled = canceled
+		event.position = Vector2(10, 300)
+		game._input(event)
+	dive.call(false)
+	assert_true(game._keeping, "a lift of a touch that began before")
+	dive.call(true)
+	assert_true(game._keeping, "nothing is picked until the lift")
+	dive.call(false, true)
+	assert_true(game._keeping, "taken away")
+	dive.call(true)
+	dive.call(false)
+	assert_false(game._keeping, "lifted")
+	game.demo = true
+
+
+## The ball's places over a kick that ends as asked.
+func _flight(ended: String, at: Vector2) -> Array:
+	var path := []
+	game.view.reset_ball()
+	game.view.play_kick(Vector2(0.5, 0.5), Shootout.LEFT, func(_dive: int) -> Dictionary:
+		return {"result": "retake", "ended": ended, "at": at})
+	var over := [false]
+	game.view.landed.connect(func(_result: String) -> void: over[0] = true, CONNECT_ONE_SHOT)
+	while not over[0]:
+		path.append(game.view.ball.position)
+		await get_tree().process_frame
+	return path
+
+
+func test_the_ball_crosses_the_goal_s_face_where_the_kick_went_and_a_wide_one_stays_out() -> void:
+	game.s = null
+	for wide in [Vector2(1.2, 0.5), Vector2(-1.15, 0.2), Vector2(0.2, 1.35)]:
+		var out: Vector3 = game.view.goal_point(wide)
+		var beyond := 0
+		for at: Vector3 in await _flight("miss", wide):
+			if at.z < game.view.GOAL_Z:
+				continue
+			beyond += 1
+			if absf(wide.x) > 1.0:
+				assert_gt(absf(at.x), game.view.GOAL_HALF, "outside the post all the way")
+			elif at.z < game.view.GOAL_Z + 1.5:
+				assert_gt(at.y, game.view.GOAL_TOP, "over the bar")
+		assert_gt(beyond, 3, "it goes on past the goal")
+	for at: Vector3 in await _flight("save", Vector2(-0.6, 0.3)):
+		assert_lte(at.z, game.view.GOAL_Z + 0.01, "a save repeated by the rules never goes through the keeper")
+
+
+func test_a_repeated_kick_remembers_how_the_ball_ended() -> void:
+	var s := Shootout.new([{"id": "lucen", "level": 1}], {"id": "candado", "level": 1}, [{"id": "ariete", "level": 1}], {"id": "pulpo", "level": 1}, "manu", 3)
+	var k := s.kick(0, 0, Vector2(0.6, 0.15), Shootout.RIGHT)
+	assert_eq([k.result, k.ended], ["retake", "save"])
+
+
+func test_with_a_finger_under_the_goal_line_the_circle_stays_a_circle_on_the_ground() -> void:
+	_shootout()
+	game.view.show_aim(Vector2(0, -0.8), 0.185)
+	var box: AABB = game.view.marker.mesh.get_aabb()
+	assert_almost_eq(box.get_center().y, 0.0, 0.01)
+	assert_gt(box.size.y, 2.0 * 0.37 * game.view.GOAL_TOP)
+	game.demo = true
+
+
+func test_the_lines_over_the_shootout_fit_the_band_whoever_plays() -> void:
+	_shootout()
+	for way in [UPRIGHT, SIDEWAYS]:
+		_turn(way)
+		await wait_process_frames(2)
+		for rival in Shootout.HABITS:
+			game.s.rival = rival
+			for trick in Cards.TRICKS:
+				for tapped in [true, false]:
+					game._say(game._shot_help({"trick": trick}, "", tapped))
+					await wait_process_frames(1)
+					assert_lte(game._help.offset_top + game._help.get_minimum_size().y, game._band.offset_bottom + 1.0, "%s with %s" % [rival, trick])
+					assert_string_contains(game._help.text, Cards.TRICKS[trick] if tapped else game.T.SHOOT_HELP)
+	_turn(UPRIGHT)
+	game._duo_begin("manu", "fabio")
+	assert_string_contains(game._help.text, "solo funciona contra la máquina")
+	assert_string_contains(game._help.text, game.T.SHOOT_HELP, "two players are told both on the first kick")
+	game.demo = true
+
+
+func test_a_card_that_can_be_chosen_never_looks_like_a_spent_one() -> void:
+	_shootout()
+	game.s.used[0] = [4]
+	game._show_hand()
+	for i in 5:
+		var card: Button = game._hand.get_child(i)
+		assert_eq(card.disabled, i == 4)
+		assert_eq(card.modulate.a < 0.5, i == 4, "only the spent one is faded")
+	game.demo = true

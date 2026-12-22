@@ -28,7 +28,8 @@ scripts/engine-shot.sh --landscape engine/league-cards /tmp/pick.png 3 -- --me=r
 - `--screen=`: `who` (pick a manager), `bracket`, `pack`, `pick` (a card marked, the chart's
   preview), `shoot` (the first kick; `--card=bisonte`
   puts that shooter in the team and chooses it, `--aim=0.6,0.5` shows the circle with a
-  finger there), `keep` (the rival's first kick, waiting), `leave` (the question back asks during a shootout), `end` (a
+  finger there), `keep` (the rival's first kick, waiting), `wide` (a shot going past the
+  post; try 1.6 to 1.9 seconds), `leave` (the question back asks during a shootout), `end` (a
   lost match), `sudden` (a long sudden death), `duo` and `curtain` (2 players), `about`.
 
 ## Icon and Play listing

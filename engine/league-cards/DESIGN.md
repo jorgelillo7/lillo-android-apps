@@ -24,7 +24,9 @@ Simple, fun and professional, at the level of mobile game ads:
   scale, and the gain of a marked card in green `5fd86b`, written "now → then".
 - **The aim:** a thin gold circle as wide as the shot's spread, with four ticks that show past the
   finger; red where it leaves the goal, dimmed after the strike, and a white dot where the ball
-  crossed. It is drawn over the keeper and the net.
+  crossed. It is drawn over the keeper and the net, and dim where a lift would not shoot.
+- **The hand:** the chosen shooter raised and bright, the others a shade darker, and only those already
+  used faded.
 - **Manager picker:** face, name in white and the trick under it in gold.
 - **Cards:** the drawn character, the rarity on the edge (cantera grey, plata silver, oro gold,
   leyenda lilac) and its numbers.

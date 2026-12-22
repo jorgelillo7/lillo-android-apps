@@ -23,8 +23,7 @@ const AIM_LINE := 0.035
 const AIM_TICK := 0.34
 const AIM_STEPS := 72
 ## result -> the sound of the ball getting there, and its pitch.
-const LANDS := {"goal": ["fusion", 1.0], "save": ["kick", 0.6], "post": ["clausulazo", 1.4], "miss": ["clausulazo", 0.8],
-	"retake": ["clausulazo", 0.8]}
+const LANDS := {"goal": ["fusion", 1.0], "save": ["kick", 0.6], "post": ["clausulazo", 1.4], "miss": ["clausulazo", 0.8]}
 ## The shooter waits to the left of the ball, as the camera sees it, out of the goal's way.
 const SHOOTER_AT := Vector3(0.7, 0, SPOT_Z - 1.0)
 
@@ -166,13 +165,12 @@ func _draw_aim(at: Vector2, strength: float) -> void:
 	var mesh: ImmediateMesh = marker.mesh
 	mesh.clear_surfaces()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var centre := goal_point(at, -0.05)
+	# A finger under the goal line, where a drag starts on the ball, aims along the ground.
+	var centre := goal_point(Vector2(at.x, maxf(at.y, 0.0)), -0.05)
 	var reach := Vector2(maxf(aim_radius * GOAL_HALF, AIM_LEAST), maxf(aim_radius * GOAL_TOP, AIM_LEAST))
 	var on_ring := func(turn: float, out: float) -> Vector3:
 		var way := Vector2.from_angle(turn)
-		var p := centre + Vector3(way.x * (reach.x + out), way.y * (reach.y + out), 0)
-		p.y = maxf(p.y, 0.02)
-		return p
+		return centre + Vector3(way.x * (reach.x + out), way.y * (reach.y + out), 0)
 	for i in AIM_STEPS:
 		var from := TAU * i / AIM_STEPS
 		var to := TAU * (i + 1) / AIM_STEPS
@@ -233,23 +231,16 @@ func play_kick(aim: Vector2, dive: int, kick_of: Callable, scatter := -1.0) -> v
 func _strike(aim: Vector2, dive: int, kick_of: Callable, scatter: float) -> void:
 	sound.emit("kick", 1.0)
 	var kick: Dictionary = kick_of.call(dive)
-	var result: String = kick.result
+	var ended: String = kick.ended
 	var at: Vector2 = kick.at
 	if scatter >= 0.0:
 		show_aim(aim, scatter, true)
 	_dive(dive, at)
 	var start := ball.position
-	var target := goal_point(at)
-	var end := target
-	match result:
-		"goal":
-			end = goal_point(Vector2(at.x * 0.9, minf(at.y, 0.9)), 0.45)
-		"save":
-			end = goal_point(at, -0.05)
-		"post":
-			end = goal_point(Vector2(clampf(at.x, -1.0, 1.0), clampf(at.y, 0.0, 1.0)), 0.0)
-		_:
-			end = goal_point(at, 2.5)
+	# To the goal's face, where every kick is decided; what comes after is _after's.
+	var end := goal_point(at)
+	if ended == "post":
+		end = goal_point(Vector2(clampf(at.x, -1.0, 1.0), clampf(at.y, 0.0, 1.0)))
 	var tw := _kick_tween()
 	var lift := 0.25 + at.y * 0.2
 	tw.tween_method(func(t: float) -> void:
@@ -259,15 +250,18 @@ func _strike(aim: Vector2, dive: int, kick_of: Callable, scatter: float) -> void
 		if scatter >= 0.0:
 			landed_at = at
 			_draw_aim(aim, 0.45)
-		_after(result, end))
+		_after(kick, start, end))
 
 
-func _after(result: String, end: Vector3) -> void:
-	sound.emit(LANDS[result][0], LANDS[result][1])
+## What the ball does once at the goal's face, at `end`, having come from `start`: into the net, off
+## the keeper or the post, or on past the goal, on the side it went out by.
+func _after(kick: Dictionary, start: Vector3, end: Vector3) -> void:
+	sound.emit(LANDS[kick.ended][0], LANDS[kick.ended][1])
 	var tw := _kick_tween()
-	match result:
+	match kick.ended:
 		"goal":
-			tw.tween_property(ball, "position", Vector3(end.x * 0.95, 0.11, end.z + 0.1), 0.35) \
+			tw.tween_property(ball, "position", Vector3(end.x * 0.95, minf(end.y, GOAL_TOP * 0.9), end.z + 0.45), 0.08)
+			tw.tween_property(ball, "position", Vector3(end.x * 0.95, 0.11, end.z + 0.5), 0.35) \
 				.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		"save":
 			tw.tween_property(ball, "position", end + Vector3(end.x * 0.4 + 0.6, -end.y + 0.11, -2.2), 0.55) \
@@ -276,8 +270,10 @@ func _after(result: String, end: Vector3) -> void:
 			tw.tween_property(ball, "position", end + Vector3(-end.x * 0.3, -end.y + 0.11, -2.6), 0.6) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_:
-			tw.tween_property(ball, "position", end + Vector3(0, -end.y + 0.11, 1.5), 0.3)
-	tw.tween_callback(func() -> void: landed.emit(result))
+			var on := end + (end - start) * 0.9
+			tw.tween_property(ball, "position", on, FLIGHT * 0.9)
+			tw.tween_property(ball, "position", Vector3(on.x, 0.11, on.z + 0.5), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: landed.emit(kick.result))
 
 
 func _kick_tween() -> Tween:

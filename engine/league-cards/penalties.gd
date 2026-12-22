@@ -3,7 +3,7 @@ extends Control
 ## knockout, a pack before each match to keep one card, retry a lost match with the same team) and
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
-## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|keep|leave|end|sudden|duo|curtain|about, --seed=N,
+## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|keep|wide|leave|end|sudden|duo|curtain|about, --seed=N,
 ## --card=<id> (with shoot: in the team and chosen), --aim=<x>,<y> (with shoot: a finger on the goal there),
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
@@ -24,6 +24,13 @@ const CUP := "cup"
 ## The stats the chart compares: key, name, icon in assets/ui/stat-<icon>.png.
 const STATS := [["pot", "POTENCIA", "potencia"], ["pun", "PUNTERÍA", "punteria"], ["alc", "ALCANCE", "alcance"], ["ref", "REFLEJOS", "reflejos"]]
 const DUO := "duo"
+## What makes a lift a shot, the aim being on the goal or close to it (GOAL_AREA on its face): a finger
+## that moved this far, in units of the 720 base, or stayed this long, in milliseconds. A tap is neither.
+const DRAG_LEAST := 24.0
+const HOLD_LEAST := 250
+const GOAL_AREA := Rect2(-1.5, -0.2, 3.0, 1.8)
+## Milliseconds of a turn in which no touch starts anything: a second tap on what led to it.
+const TURN_CALM := 300
 ## The most kicks a side's row of dots shows.
 const DOTS := 8
 const PRIVACY_POLICY := "jorgelillo7.github.io/privacy/league-cards/"
@@ -54,10 +61,20 @@ var _dragging := false
 ## The touch that is aiming; any other is ignored until it lifts.
 var _finger := 0
 var _aim: Variant = null
+## Where and when (Time.get_ticks_msec) the aiming finger came down, and whether it has moved enough.
+var _pressed_at := Vector2.ZERO
+var _pressed_since := 0
+var _dragged := false
+## The touch about to pick where to dive, -1 for none, and the moment touches start to count.
+var _diving := -1
+var _calm_until := 0
 var _pending_aim := Vector2.ZERO
 var _top: Control
 var _hand: HBoxContainer
 var _help: Label
+var _band: ColorRect
+## The lines over the shootout, to be fitted again when the phone turns.
+var _help_lines: Array = []
 var _last_kick := {}
 var _pack_buttons: Array = []
 ## The Android back gesture: closes the question on show, asks whether to leave during a shootout,
@@ -122,13 +139,13 @@ func _ready() -> void:
 	match start:
 		"who":
 			_pick_seat("¿QUIÉN ERES?", "", func(seat: String) -> void: _home())
-		"bracket", "pack", "pick", "shoot", "keep", "leave", "end", "sudden":
+		"bracket", "pack", "pick", "shoot", "keep", "wide", "leave", "end", "sudden":
 			_new_cup()
 			if start == "pack" or start == "pick":
 				_pack()
 				if start == "pick":
 					get_tree().create_timer(1.4).timeout.connect(func() -> void: _pack_buttons[0].pressed.emit())
-			elif start in ["shoot", "keep", "leave"]:
+			elif start in ["shoot", "keep", "wide", "leave"]:
 				Cup.take(p.run, Cup.offer(p.run)[0])
 				var card := LilloArgs.value("--card", "", args)
 				if card != "":
@@ -139,6 +156,9 @@ func _ready() -> void:
 				var finger := LilloArgs.value("--aim", "", args).split_floats(",")
 				if finger.size() == 2:
 					view.show_aim(Vector2(finger[0], finger[1]), _scatter(chosen))
+				if start == "wide":
+					view.play_kick(Vector2(0.8, 0.5), Shootout.LEFT, func(_dive: int) -> Dictionary:
+						return {"result": "miss", "ended": "miss", "at": Vector2(1.2, 0.55)}, _scatter(chosen))
 				if start == "keep":
 					s.kicks.append({"side": 0, "result": "goal"})
 					s.goals = [1, 0]
@@ -211,6 +231,7 @@ func _clear() -> void:
 	_top = null
 	_hand = null
 	_help = null
+	_band = null
 
 
 func _kit(seat: String) -> Color:
@@ -492,6 +513,7 @@ func _bracket() -> void:
 
 func _match_row(a: String, b: String, mine: bool) -> Control:
 	var row := PanelContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_stylebox_override("panel", LilloSkin.box("button", Palette.GOLD.darkened(0.1) if mine else UI.PANEL.lightened(0.18)))
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -774,13 +796,12 @@ func _start(shootout: Shootout) -> void:
 
 func _build_hud() -> void:
 	# A dark band behind the scoreboard and Lloriquín's line, so they read over the crowd.
-	var band := ColorRect.new()
-	band.name = "Band"
-	band.color = Color(Palette.INK, 0.82)
-	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	band.offset_top = -200
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(band)
+	_band = ColorRect.new()
+	_band.color = Color(Palette.INK, 0.82)
+	_band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_band.offset_top = -200
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_band)
 	_top = VBoxContainer.new()
 	_top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_top.offset_top = 16
@@ -807,9 +828,8 @@ func _layout_hand() -> void:
 	if _hand == null:
 		return
 	# Upright a long tip takes a third line; sideways the goal starts right under two.
-	var band := hud.get_node_or_null("Band") as Control
-	if band:
-		band.offset_bottom = 205 if size.x > size.y else 236
+	_band.offset_bottom = 205 if _wide() else 236
+	_fit_help()
 	if size.x > size.y:
 		_hand.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_hand.scale = Vector2.ONE * 0.6
@@ -857,8 +877,37 @@ func _say(text: String, colour := Color.WHITE) -> void:
 	if _help == null:
 		LilloFx.toast(hud, text, colour, Palette.INK, 2.2)
 		return
-	_help.text = text
+	_help_lines = Array(text.split("\n"))
 	_help.add_theme_color_override("font_color", colour)
+	_fit_help()
+
+
+## Sets the lines over the shootout in the band's room, three lines upright and two sideways: smaller
+## when they need more, down to the floor of reading text, and then without the first, the tip.
+func _fit_help() -> void:
+	var lines := _help_lines.duplicate()
+	if _wide() and lines.size() > 2:
+		lines = [" · ".join(lines.slice(0, -1)), lines[-1]]
+	var fits := false
+	while not fits:
+		for font_size in [UI.TEXT, UI.TEXT_S]:
+			_help.add_theme_font_size_override("font_size", font_size)
+			fits = _help_rows(lines, font_size) <= (2 if _wide() else 3)
+			if fits:
+				break
+		if not fits and lines.size() == 1:
+			break
+		if not fits:
+			lines.pop_front()
+	_help.text = "\n".join(lines)
+
+
+func _help_rows(lines: Array, font_size: int) -> int:
+	var rows := 0
+	for line: String in lines:
+		var high := UI.BODY_BOLD.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_CENTER, hud.size.x - 40.0, font_size).y
+		rows += roundi(high / UI.BODY_BOLD.get_height(font_size))
+	return rows
 
 
 ## The kick's result, big in the middle of the screen for a moment.
@@ -893,6 +942,7 @@ func _next() -> void:
 	view.set_players(_kit(_seat_of(_shooter)), _kit(_seat_of(1 - _shooter)))
 	if mode == DUO or _shooter == 0:
 		_show_hand()
+		_calm_until = Time.get_ticks_msec() + TURN_CALM
 		if demo and mode == CUP:
 			var game := s
 			get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
@@ -943,7 +993,7 @@ func _choose(i: int, tapped := true) -> void:
 	for k in _hand.get_child_count():
 		var b := _hand.get_child(k) as Button
 		if not b.disabled:
-			b.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.55)
+			b.modulate = Color.WHITE if k == i else Color(0.8, 0.8, 0.86)
 			# Tweened, so the lift outlasts the row laying its cards out.
 			b.create_tween().tween_property(b, "position:y", -18.0 if k == i else 0.0, 0.08)
 	var card := s.card(s.lineups[_shooter][i])
@@ -965,7 +1015,7 @@ func _shot_help(card: Dictionary, tell: String, tapped: bool) -> String:
 	var under: String = tell if tell != "" else Cards.TRICKS.get(trick, "")
 	var useless := mode == DUO and T.AGAINST_THE_AI.has(trick)
 	if useless:
-		under = T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]
+		under = T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick] + ("\n" + T.SHOOT_HELP if first else "")
 	elif first and (under == "" or not tapped):
 		under = T.SHOOT_HELP
 	var over: String = T.SHOOTS % P.manager_name(_seat_of(_shooter)) if mode == DUO else T.DIVES_TIP.get(s.rival, T.HABIT_TIP[s.rival])
@@ -975,12 +1025,25 @@ func _shot_help(card: Dictionary, tell: String, tapped: bool) -> String:
 func _input(event: InputEvent) -> void:
 	if s == null or busy:
 		return
-	if _keeping and event is InputEventScreenTouch and event.pressed:
-		_pick_dive(event.position)
-	elif _keeping and event is InputEventMouseButton and event.pressed:
-		_pick_dive(event.position)
-	elif not _keeping and chosen >= 0:
+	if _keeping:
+		_handle_dive(event)
+	elif chosen >= 0:
 		_handle(event)
+
+
+## Where to dive is picked as the finger lifts, by the touch that came down for it: one Android takes
+## away picks nothing.
+func _handle_dive(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION or not (event is InputEventScreenTouch or event is InputEventMouseButton):
+		return
+	var finger: int = event.index if event is InputEventScreenTouch else 0
+	if event.pressed:
+		if _diving < 0:
+			_diving = finger
+	elif finger == _diving:
+		_diving = -1
+		if not event.canceled:
+			_pick_dive(event.position)
 
 
 func _handle(event: InputEvent) -> void:
@@ -1007,28 +1070,41 @@ func _handle(event: InputEvent) -> void:
 			return
 	else:
 		return
-	if down and _hand.get_global_rect().grow(10).has_point(pos):
+	if down and (Time.get_ticks_msec() < _calm_until or _hand.get_global_rect().grow(10).has_point(pos)):
 		return
 	if down:
 		_dragging = true
 		_finger = finger
+		_pressed_at = pos
+		_pressed_since = Time.get_ticks_msec()
+		_dragged = false
 	if (down or moved) and _dragging:
+		_dragged = _dragged or pos.distance_to(_pressed_at) >= DRAG_LEAST
 		_aim = view.screen_to_goal(pos)
-		view.show_aim(_aim, _scatter(chosen))
+		# Dim where a lift would not shoot.
+		view.show_aim(_aim, _scatter(chosen), not _on_goal())
 	if up and _dragging:
 		_dragging = false
 		if event.canceled:
 			# Android took the touch away (a back swipe, the notification shade): no shot.
 			view.show_aim(null)
-		elif _aim != null:
+		elif not _on_goal() or not (_dragged or Time.get_ticks_msec() - _pressed_since >= HOLD_LEAST):
+			view.show_aim(null)
+			_say(T.SHOOT_HELP, Palette.GOLD)
+		else:
+			var aim := Vector2(_aim.x, maxf(_aim.y, 0.0))
 			if mode == DUO:
-				_curtain(_aim)
+				_curtain(aim)
 			else:
-				_shoot(_aim)
+				_shoot(aim)
+
+
+func _on_goal() -> bool:
+	return _aim != null and GOAL_AREA.has_point(_aim)
 
 
 func _shoot(aim: Vector2) -> void:
-	_help.text = ""
+	_say("")
 	_play_kick(chosen, aim, s.ai_dive(chosen))
 
 
@@ -1055,6 +1131,7 @@ func _scatter(index: int) -> float:
 ## The kick waits for whoever keeps to pick where to dive, with no clock, and plays at once.
 func _keep() -> void:
 	busy = true
+	_diving = -1
 	_clear_hand()
 	var keeping := 1 - _shooter
 	var who := P.manager_name(_seat_of(keeping))
@@ -1195,7 +1272,7 @@ func _result(end: Dictionary) -> void:
 		old.queue_free()
 	var wide := _wide()
 	# Sideways the card covers the scoreboard's place and carries the score itself.
-	for top in [_top, hud.get_node_or_null("Band")]:
+	for top in [_top, _band]:
 		if top:
 			top.visible = not wide
 	var column := UI.card(hud, 60 if wide else 220)

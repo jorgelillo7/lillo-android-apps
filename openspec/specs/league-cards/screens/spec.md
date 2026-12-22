@@ -66,7 +66,9 @@ the home, SHALL move up and then shrink (core `LilloFit`) until all of it shows,
 
 While the player drags, a circle on the goal SHALL show where the shot can fall: twice the spread of
 the shooter chosen, the one the rules use, gold on the goal and red outside it, with four ticks round
-it that show past the finger. Once the ball is on its way the circle SHALL stay, dimmed, and a mark
+it that show past the finger; under the goal line it stays whole on the ground, and it is dim wherever
+lifting the finger would not shoot. The ball SHALL cross the goal's face where the kick went: into the net only on a
+goal, and past the outside of the post or over the bar on a wide one. Once the ball is on its way the circle SHALL stay, dimmed, and a mark
 SHALL show where the ball crossed, which may not be where it was aimed, until the ball is back on the
 spot. The rival's aim SHALL not be shown, nor a second player's before the ball is struck. A goal, a save, the post
 and a shot off target SHALL sound different.
@@ -74,22 +76,31 @@ and a shot off target SHALL sound different.
 #### Scenario: the circle and the mark
 - **WHEN** another shooter is chosen **THEN** the circle takes that shooter's spread
 - **WHEN** the ball has crossed the goal's face **THEN** the mark is where it went and the circle is still there; both go with the next kick
+- **WHEN** the finger is under the goal line **THEN** the circle is whole, on the ground
+- **WHEN** a shot goes wide **THEN** the ball is outside the post, or over the bar, all the way past the goal
+- **WHEN** a saved kick is repeated by the reglamento **THEN** the ball is seen saved
 - **WHEN** a kick ends in a goal, a save, off the post or wide **THEN** each has its own sound
 - *Verifies:* `test_the_circle_is_as_wide_as_the_chosen_shooter_s_shots_spread_and_the_ball_leaves_its_mark`,
+  `test_with_a_finger_under_the_goal_line_the_circle_stays_a_circle_on_the_ground`,
+  `test_the_ball_crosses_the_goal_s_face_where_the_kick_went_and_a_wide_one_stays_out`,
+  `test_a_repeated_kick_remembers_how_the_ball_ended`,
   `test_a_goal_a_save_and_a_miss_sound_different`
 
 ### Requirement: Straight to the kick, with no clock
 
 The strongest shooter left SHALL be chosen when the player's turn comes, and a tap on another card
-changes it. Keeping a card of the tournament's pack SHALL lead to the shootout. The chart SHALL be on
+changes it; only a shooter already used in the round SHALL look spent. Keeping a card of the tournament's pack SHALL lead to the shootout. The chart SHALL be on
 the pack, where there is something to choose, and not on the bracket. The rival SHALL shoot only once
-the player has picked where to dive, as with two players.
+the player has picked where to dive, as with two players; the pick is made as the finger lifts, and a
+touch Android takes away picks nothing.
 
 #### Scenario: fewer steps
 - **WHEN** the player's turn comes **THEN** the strongest shooter left is chosen and the line says to drag
 - **WHEN** a card of the tournament's pack is kept **THEN** the shootout starts
 - **WHEN** it is the rival's kick **THEN** nothing happens until a side is picked, and then the kick plays once
 - *Verifies:* `test_the_strongest_shooter_is_chosen_already_and_another_tap_changes_it`,
+  `test_a_card_that_can_be_chosen_never_looks_like_a_spent_one`,
+  `test_a_touch_taken_away_picks_no_dive`,
   `test_the_pack_leads_straight_to_the_shootout`, `test_the_rival_waits_until_the_player_picks_a_side`
 
 ### Requirement: A card says what it does
@@ -98,33 +109,45 @@ The marked card of a pack SHALL say its trick in a sentence, and so SHALL the ch
 shootout, once tapped and from a side's second kick on; the first asks for the drag. The manager
 picker SHALL show each manager's trick under the name. Lloriquín's tip SHALL be whole on the bracket
 and in halves in the shootout: how the rival's keeper dives while the player shoots, and where the
-rival shoots, for those with a favourite side, while the player keeps.
+rival shoots, for those with a favourite side, while the player keeps. The lines SHALL fit the dark band
+behind them, which every shootout has, the retry of a lost one included: smaller, and then without the tip,
+when they need more room.
 
 #### Scenario: words where they serve
 - **WHEN** a card is marked in the pack **THEN** its trick is on screen, and nothing for a card with none
 - **WHEN** the manager picker opens **THEN** each button has the manager's name and trick
 - **WHEN** a card is tapped, or its side has kicked before **THEN** its trick takes the place of how to shoot
+- **WHEN** any rival's tip meets any trick, upright or sideways **THEN** the lines fit the band
+- **WHEN** a shootout is retried or a rematch starts **THEN** the band is behind its scoreboard
 - **WHEN** the player keeps against PabloChanchus **THEN** the line says he nearly always shoots to the right
 - *Verifies:* `test_the_marked_card_says_its_trick_and_every_manager_shows_theirs`,
   `test_a_trick_is_said_from_the_second_kick_on_or_once_tapped`,
-  `test_the_shot_and_the_save_each_have_their_half_of_the_tip`
+  `test_the_shot_and_the_save_each_have_their_half_of_the_tip`,
+  `test_the_lines_over_the_shootout_fit_the_band_whoever_plays`,
+  `test_the_band_behind_the_scoreboard_is_there_in_every_shootout`
 
 ### Requirement: One finger takes the shot
 
 A shot SHALL be aimed and taken by the finger that started the drag: another touch SHALL neither move
-the aim nor shoot, and a touch Android takes away SHALL take no shot.
+the aim nor shoot, and a touch Android takes away SHALL take no shot. Lifting the finger SHALL shoot
+when the aim is on the goal, or close to it, and the finger was dragged or held there for a quarter of a
+second: a tap shoots nothing and the line says to drag. A touch in the first moments of a turn, such as
+the second tap of a double one, SHALL start nothing.
 
 #### Scenario: touches
 - **WHEN** a second finger touches, moves and lifts during a drag **THEN** the aim stays and nothing is shot
 - **WHEN** Android cancels the drag **THEN** nothing is shot and the aim goes; the next drag shoots, whichever finger
-- *Verifies:* `test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not`
+- **WHEN** the goal is tapped, or a drag ends away from it, or a touch comes as the turn starts **THEN** nothing is shot
+- **WHEN** a finger is held on the goal and lifted **THEN** it shoots
+- *Verifies:* `test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not`,
+  `test_a_stray_tap_takes_no_shot`
 
 ### Requirement: The home and the shootout say what will happen
 
 The home SHALL name the manager the player is playing with: during a tournament, the one it
 started with, and a manager changed since SHALL be named as the one for the next tournament. With
 two players, a shooter who picks a card whose trick reads the AI keeper (the pillo, the audio)
-SHALL be told it only works against the machine. "Nuevo torneo" SHALL ask before it drops a
+SHALL be told it only works against the machine, and on their first kick how to shoot as well. "Nuevo torneo" SHALL ask before it drops a
 tournament under way.
 
 #### Scenario: honest lines
