@@ -5,7 +5,7 @@ Reads the Play Developer Reporting API with the same service account as play_sta
 user-perceived crash, ANR, low-memory-kill, slow-start and slow-frame rates over the last 28 days,
 next to Google's bad-behaviour thresholds. Apps with too few users get no data from Google ("—").
 A second table has the two memory metrics Play acts on from 15 February 2027 (anonymous RSS + swap,
-and bitmaps: the 90th percentile by the app's state and the phone's RAM). `--devices` also lists, per app, the phone models with the most slow frames: where a "it lags on
+and bitmaps: the 90th percentile by the app's state and the phone's RAM, the highest day of the last 7). `--devices` also lists, per app, the phone models with the most slow frames: where a "it lags on
 my phone" report can be checked.
 
   .venv/bin/python scripts/play_vitals.py [--devices]
@@ -31,13 +31,14 @@ METRICS = [
 ]
 SLOW_FRAMES = METRICS[-1]
 
-# (column, metric set, metric). Play judges the 90th percentile per app state and, for RSS + swap, per
-# RAM tier: https://support.google.com/googleplay/android-developer/answer/18852573
+# (column, metric set, metric). Play judges the daily 90th percentile over a rolling 7 days, per app state
+# and, for RSS + swap, per RAM tier: https://support.google.com/googleplay/android-developer/answer/18852573
 MEMORY = [
     ("RSS + swap, P90", "anonRssAndSwapMemoryUsageMetricSet", "anonRssAndSwapMemoryUsageP90"),
     ("Bitmaps, P90", "bitmapMemoryUsageMetricSet", "bitmapMemoryUsageP90"),
 ]
 MEMORY_DIMENSIONS = ["appState", "deviceRamBucket"]
+MEMORY_DAYS = 7
 WORST_DEVICES = 8
 
 
@@ -51,12 +52,16 @@ def latest_day(session, package, metric_set):
     return None
 
 
-def query(session, package, metric_set, metric, dimensions):
-    """{dimension values or "": value} of [metric] for the last day of data (a 28-day metric's own window)."""
-    day = latest_day(session, package, metric_set)
-    if day is None:
+def query(session, package, metric_set, metric, dimensions, days=1):
+    """{dimension values or "": value} of [metric]: the highest daily one of the last [days] days of data.
+
+    One day is enough for a 28-day metric, which carries its own window.
+    """
+    last = latest_day(session, package, metric_set)
+    if last is None:
         return {}
-    end = day + timedelta(days=1)
+    day = last - timedelta(days=days - 1)
+    end = last + timedelta(days=1)
     tz = {"id": "America/Los_Angeles"}
     body = {
         "timelineSpec": {
@@ -74,7 +79,8 @@ def query(session, package, metric_set, metric, dimensions):
         key = "/".join(d.get("stringValue") or d.get("int64Value", "") for d in row.get("dimensions", []))
         for value in row.get("metrics", []):
             if "decimalValue" in value:
-                rates[key] = float(value["decimalValue"]["value"])
+                rate = float(value["decimalValue"]["value"])
+                rates[key] = max(rate, rates.get(key, rate))
     return rates
 
 
@@ -102,12 +108,13 @@ def print_memory(session):
         cells = []
         for _, metric_set, metric in MEMORY:
             try:
-                cells.append(memory_cell(query(session, package, metric_set, metric, MEMORY_DIMENSIONS)))
+                cells.append(memory_cell(query(session, package, metric_set, metric, MEMORY_DIMENSIONS, MEMORY_DAYS)))
             except requests.HTTPError as error:
                 cells.append(f"error {error.response.status_code}")
         print(f"| {folder} | " + " | ".join(cells) + " |")
     print()
-    print("Memory by app state / phone RAM (MB). From 15 Feb 2027 Play limits RSS + swap on a 4 GB phone to 2 GB "
+    print(f"Memory by app state / phone RAM (MB), the highest day of the last {MEMORY_DAYS} with data at Google; "
+          "— = no figures on any of them. From 15 Feb 2027 Play limits RSS + swap on a 4 GB phone to 2 GB "
           "(games 2.25 GB) in the foreground and 1 GB (games 2 GB) in the background, with more on bigger phones, "
           "and bitmaps to 200 MB in the background and 400 MB cached.")
 
