@@ -138,7 +138,8 @@ one more takes the slowest one's place, or is refused when it beats none of them
 among day results SHALL add every result before the challenge starts. A code carrying the player's own id SHALL be refused
 and SHALL never change the player's own results; codes of other days or rounds are refused.
 Tables older than yesterday are tidied away. A player who has friends on today's table but has not played yet SHALL be
-offered today's round there first.
+offered today's round there first. The menu SHALL show the days in a row today's round has been
+finished, from two on, and before today's is played ask to keep them.
 
 #### Scenario: receiving codes
 - **WHEN** two rounds are kept on the same day **THEN** the first stays official
@@ -154,8 +155,9 @@ offered today's round there first.
   `test_old_tables_are_tidied_away`
 
 #### Scenario: friends on the table before the player has played
+- **WHEN** the menu is shown with three days in a row, today's round played or not **THEN** it says so, or asks to play to keep them; with one it says nothing
 - **WHEN** the table has a friend and the player has not played today **THEN** it names the friend to beat and offers today's round; **WHEN** the player has played **THEN** it does not
-- *Verifies:* `test_the_table_offers_todays_round_to_a_player_who_has_not_played`
+- *Verifies:* `test_the_menu_shows_the_days_in_a_row`, `test_the_table_offers_todays_round_to_a_player_who_has_not_played`
 
 ### Requirement: The race clock
 

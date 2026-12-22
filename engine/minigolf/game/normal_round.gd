@@ -65,6 +65,19 @@ func to_par() -> int:
 	return total() - par_so_far()
 
 
+## The holes played as marks for a shared message, a line per course of six: under par, par, over par
+## and picked up.
+func marks() -> String:
+	var lines := PackedStringArray()
+	for i in scores.size():
+		if i % 6 == 0:
+			lines.append("")
+		var over := int(scores[i]) - MinigolfCourses.by_id(hole_ids()[i]).par
+		var mark := "❌" if scores[i] > MinigolfCourses.MAX_STROKES else ("🟢" if over < 0 else ("⚪" if over == 0 else "🟠"))
+		lines[lines.size() - 1] += mark
+	return "\n".join(lines)
+
+
 ## "+3", "-2", or "E" (even) in English and "Par" in Spanish.
 static func to_par_text(over: int, language: String) -> String:
 	if over == 0:

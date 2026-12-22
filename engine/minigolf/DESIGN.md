@@ -110,7 +110,7 @@ boxes keep their edges:
   spreads as it flies, a pulsing ring when it is ready to shoot, a ribbon trail that grows with
   speed, a puff of dust where it is struck, a squash and a puff on landings and rail hits; the flag rattles on a lip-out and
   hops and spins when the ball drops, with a burst of stars, and a medal throws confetti in its
-  colour from the cup. Friends' ghosts are glassy balls of their colour (`view/ghost.gdshader`: see-through in the middle, a bright rim), a little bigger than the ball, with a short ribbon of their colour while they roll and their name above them in the same colour, running inwards by a screen edge and hidden under the HUD.
+  colour from the cup. Friends' ghosts are glassy balls of their colour (`view/ghost.gdshader`: see-through in the middle, a bright rim), a little bigger than the ball (against the clock, the player's own best run in their own colour, "Your best"), with a short ribbon of their colour while they roll and their name above them in the same colour, running inwards by a screen edge and hidden under the HUD.
 
 ## Screens
 

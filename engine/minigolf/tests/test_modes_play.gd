@@ -180,6 +180,18 @@ func test_a_course_hole_left_before_its_card_keeps_its_time_and_its_news() -> vo
 	assert_true(game._round_stats.is_empty(), "told on the menu")
 
 
+func test_against_the_clock_the_best_run_races_along() -> void:
+	game.mode = "course"
+	game._play(MinigolfCourses.hole(0, 1))
+	assert_eq(game.ball_view._ghosts.size(), 0, "no run yet")
+	_hole_it()
+	game._play(MinigolfCourses.hole(0, 1))
+	assert_eq(game.ball_view._ghosts.size(), 1)
+	assert_eq(game.ball_view._ghosts[0].label.text, game.texts.best_ghost)
+	game._start_normal()
+	assert_eq(game.ball_view._ghosts.size(), 0, "only against the clock")
+
+
 func test_a_course_hole_shows_its_card_with_the_new_best() -> void:
 	game.mode = "course"
 	game._play(MinigolfCourses.hole(0, 1))

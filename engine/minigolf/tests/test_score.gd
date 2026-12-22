@@ -19,6 +19,14 @@ func test_a_time_earns_the_best_medal_it_beats() -> void:
 	assert_eq(MinigolfScore.seconds(743), "12.4")
 
 
+func test_a_run_says_how_far_the_next_medal_was() -> void:
+	var medals := [300, 450, 660]
+	assert_eq(MinigolfScore.to_next_medal(300, medals), {}, "gold is the last")
+	assert_eq(MinigolfScore.to_next_medal(301, medals), {"medal": 3, "ticks": 6}, "never 0.0 s away")
+	assert_eq(MinigolfScore.to_next_medal(480, medals), {"medal": 2, "ticks": 30})
+	assert_eq(MinigolfScore.to_next_medal(700, medals), {"medal": 1, "ticks": 42})
+
+
 func test_times_read_with_a_comma_in_spanish_and_a_point_in_english() -> void:
 	assert_eq(MinigolfScore.time(108, "es"), "1,8 s")
 	assert_eq(MinigolfScore.time(108, "en"), "1.8 s")

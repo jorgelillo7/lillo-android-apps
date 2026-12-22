@@ -31,6 +31,23 @@ func test_a_slower_round_never_takes_a_best_time_away() -> void:
 	assert_eq(MinigolfProgress.best("meadow-1", PATH), 250)
 
 
+func test_the_best_run_keeps_its_path_to_race_against() -> void:
+	MinigolfProgress.record("meadow-1", 400, PATH)
+	assert_null(MinigolfProgress.best_ghost("meadow-1", PATH), "a best from before paths were kept")
+	var ghost := MinigolfGhost.new()
+	for i in 4:
+		ghost.record(Vector3(1.0 + i, 0.15, 2.0))
+	assert_true(MinigolfProgress.record_hole("course", "meadow-1", 300, MinigolfTwist.NONE, PATH, ghost))
+	assert_eq(MinigolfProgress.best_ghost("meadow-1", PATH).points.size(), 4)
+	assert_false(MinigolfProgress.record_hole("course", "meadow-1", 350, MinigolfTwist.NONE, PATH, MinigolfGhost.new()))
+	assert_eq(MinigolfProgress.best_ghost("meadow-1", PATH).points.size(), 4, "a slower run leaves it")
+	MinigolfProgress.record("meadow-1", 200, PATH)
+	assert_null(MinigolfProgress.best_ghost("meadow-1", PATH), "never the path of another time")
+	for broken in [7, [200], [200, "x"], [200, PackedByteArray([9])]]:
+		LilloSettings.write("ghost_meadow-1", broken, PATH)
+		assert_null(MinigolfProgress.best_ghost("meadow-1", PATH))
+
+
 func test_holes_and_courses_open_in_order() -> void:
 	assert_true(MinigolfProgress.hole_open(0, 1, PATH))
 	assert_false(MinigolfProgress.hole_open(0, 2, PATH))

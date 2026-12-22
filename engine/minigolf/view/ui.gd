@@ -25,6 +25,9 @@ signal map_picked
 signal menu_picked
 signal profile_saved(name: String, avatar: int, ball: int)
 signal profile_closed
+signal normal_shared
+signal stayed
+signal left
 signal locker_saved(pattern: int, trail: int, flag: int)
 signal unlock_worn(kind: String, index: int)
 signal round_started
@@ -211,8 +214,8 @@ func _panel(outline := true) -> PanelContainer:
 
 ## The menu: title, today's round (with today's time once played), the three modes (Normal with
 ## the hole it is on, Hole in one with its best run), local play, the day's table; settings,
-## How to play and sound in the corner.
-func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0, ace_best := 0) -> void:
+## How to play and sound in the corner. `streak` days in a row of today's round show from two on.
+func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0, ace_best := 0, streak := 0) -> void:
 	var screen := Control.new()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -237,11 +240,14 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0
 	today.custom_minimum_size.y = 96
 	column.add_child(_centre_row(today))
 	if today_ticks > 0:
-		column.add_child(_chip(texts.today_done % MinigolfScore.time(today_ticks, texts.language)))
+		var done: String = texts.today_done % MinigolfScore.time(today_ticks, texts.language)
+		column.add_child(_chip(done + ("  ·  " + texts.streak % streak if streak > 1 else "")))
 	elif today_twist != MinigolfTwist.NONE:
 		column.add_child(_twist_tag(today_twist, 28, texts.today_twist % twist_name(today_twist)))
+		if streak > 1:
+			column.add_child(_chip(texts.streak_keep % streak))
 	else:
-		column.add_child(_chip(texts.today_hint))
+		column.add_child(_chip(texts.streak_keep % streak if streak > 1 else texts.today_hint))
 	var normal_text: String = texts.normal_on % normal_on if normal_on > 0 else texts.normal
 	column.add_child(_centre_row(_button(normal_text, func() -> void: normal_picked.emit())))
 	column.add_child(_centre_row(_button(texts.courses, func() -> void: courses_picked.emit())))
@@ -505,8 +511,10 @@ func set_hint(text: String) -> void:
 
 # --- Results --------------------------------------------------------------------------------
 
-## A finished hole: time, strokes, medal and the medal times; buttons to go on.
-func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, has_next: bool, can_challenge := false) -> void:
+## A finished hole: time, strokes, medal and the medal times, how far the next medal up was, and by how
+## much it beat `before` (the best time until now, 0 when none); buttons to go on, Again first when the
+## medal was under a second away.
+func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, has_next: bool, can_challenge := false, before := 0) -> void:
 	var panel := _panel()
 	var column := _column(10)
 	panel.add_child(column)
@@ -517,13 +525,23 @@ func show_hole_result(ticks: int, strokes: int, medals: Array, best: bool, has_n
 	column.add_child(_medal_row(medal))
 	column.add_child(_label(texts.medal_times % [MinigolfScore.time(medals[0], texts.language), MinigolfScore.time(medals[1], texts.language),
 		MinigolfScore.time(medals[2], texts.language)], CARD_SMALLEST, colours.ink, true))
+	var gap := MinigolfScore.to_next_medal(ticks, medals)
+	if not gap.is_empty():
+		column.add_child(_label(texts.medal_gaps[gap.medal] % MinigolfScore.time(gap.ticks, texts.language), 30, colours.accent))
 	if best:
 		column.add_child(_label(texts.new_best, 30, colours.button))
+		if before > ticks:
+			column.add_child(_label(texts.faster % MinigolfScore.time(ceili((before - ticks) / 6.0) * 6, texts.language), 26, colours.ink, true))
+	var close: bool = not gap.is_empty() and gap.ticks < MinigolfSim.TICKS
+	var again := _centre_row(_button(texts.again, func() -> void: again_picked.emit(), colours.accent if close else Color(0, 0, 0, 0)))
+	if close:
+		column.add_child(again)
 	if has_next:
-		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), colours.accent)))
+		column.add_child(_centre_row(_button(texts.next, func() -> void: next_picked.emit(), Color(0, 0, 0, 0) if close else colours.accent)))
 	if can_challenge:
 		column.add_child(_centre_row(_button(texts.challenge, func() -> void: challenge_picked.emit(), colours.button)))
-	column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit())))
+	if not close:
+		column.add_child(again)
 	column.add_child(_centre_row(_button(texts.map, func() -> void: map_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("hole_result", _centre(panel))
 	show_screen("hole_result")
@@ -563,7 +581,7 @@ func show_normal_start(on_hole: int) -> void:
 
 
 ## Normal's scorecard: each hole's par and strokes in two halves of nine, the total against par and
-## the best round.
+## the best round; it can be sent to the group.
 func show_normal_card(played: MinigolfNormalRound, best: int, new_best: bool) -> void:
 	var panel := _panel()
 	var column := _column(8)
@@ -596,8 +614,15 @@ func show_normal_card(played: MinigolfNormalRound, best: int, new_best: bool) ->
 		column.add_child(_label(texts.new_best, 30, colours.button))
 	elif best > 0:
 		column.add_child(_label(texts.best_round % best, CARD_SMALLEST, colours.ink, true))
-	column.add_child(_centre_row(_button(texts.again, func() -> void: again_picked.emit(), colours.accent)))
-	column.add_child(_centre_row(_button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
+	column.add_child(_centre_row(_button(texts.share, func() -> void: normal_shared.emit(), colours.accent)))
+	var again := _button(texts.again, func() -> void: again_picked.emit())
+	var menu := _button(texts.menu, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))
+	var row := _centre_row(again)
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(menu)
+	for b: Button in [again, menu]:
+		b.custom_minimum_size.x = 205
+	column.add_child(row)
 	_set_screen("normal_card", _centre(panel))
 	show_screen("normal_card")
 
@@ -1212,6 +1237,22 @@ func show_party_setup(names: Array, counting_strokes := false) -> void:
 	column.add_child(_centre_row(_button(texts.back, func() -> void: menu_picked.emit(), colours.ink.lightened(0.25))))
 	_set_screen("party", _centre(panel))
 	show_screen("party")
+
+
+## Asks before a game that is not kept is thrown away: local play's scorecard (`party`) or today's
+## round. It answers with the scene tree paused.
+func show_leave(party: bool) -> void:
+	var panel := _panel()
+	var column := _column(14)
+	panel.add_child(column)
+	column.add_child(_label(texts.leave_party if party else texts.leave_round, 46, colours.accent))
+	column.add_child(_label(texts.leave_party_note if party else texts.leave_round_note, 26, colours.ink, true))
+	column.add_child(_centre_row(_button(texts.keep_playing, func() -> void: stayed.emit(), colours.accent, 32)))
+	column.add_child(_centre_row(_button(texts.leave, func() -> void: left.emit(), colours.ink.lightened(0.25))))
+	var screen := _centre(panel)
+	screen.process_mode = Node.PROCESS_MODE_ALWAYS
+	_set_screen("leave", screen)
+	show_screen("leave")
 
 
 ## Between turns: the scorecard so far and whose turn it is.

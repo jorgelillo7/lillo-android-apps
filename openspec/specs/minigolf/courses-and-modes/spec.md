@@ -17,7 +17,10 @@ round the holes in turn on one phone, with the clock or counting strokes.
 A hole's medal times SHALL be its reference run plus 1.5 s of aiming per shot, rounded up to half
 seconds (gold), then ×1.5 (silver) and ×2.2 (bronze). A finished hole earns at least one star; a
 slower round SHALL never take a best time away. The time SHALL be kept as the ball drops, so leaving
-before its card loses nothing, and what it unlocked is told on the menu. Holes SHALL open in order inside a course, and a
+before its card loses nothing, and what it unlocked is told on the menu. The path of the best run SHALL
+be kept with its time and race along as a ghost, "Your best", when the hole is played against the
+clock again. The hole's card SHALL say how far the next medal up was and by how much a new best beat
+the old one, and offer "Again" first when that medal was under a second away. Holes SHALL open in order inside a course, and a
 course SHALL open once every hole of the one before has been finished: gold is never needed.
 
 #### Scenario: medals, stars and unlocking
@@ -26,7 +29,11 @@ course SHALL open once every hole of the one before has been finished: gold is n
 - **WHEN** a hole is played in 300, 400 and 250 ticks **THEN** its best is 250
 - **WHEN** every hole of Meadow is finished slowly **THEN** Coast opens and Sierra stays shut
 - **WHEN** a course's hole is holed and left before its card **THEN** its time is kept, the next hole is open and the menu tells what it unlocked
-- *Verifies:* `test_a_course_hole_left_before_its_card_keeps_its_time_and_its_news`,
+- **WHEN** a hole with a best run is played against the clock **THEN** its ghost races along; a best set before paths were kept, or a broken one, has none; no other mode shows it
+- **WHEN** gold is missed by half a second **THEN** the card says so and Again leads; at 1.7 s Next leads; with gold it says nothing
+- *Verifies:* `test_the_best_run_keeps_its_path_to_race_against`, `test_against_the_clock_the_best_run_races_along`,
+  `test_a_run_says_how_far_the_next_medal_was`, `test_a_medal_just_missed_puts_again_first`,
+  `test_a_course_hole_left_before_its_card_keeps_its_time_and_its_news`,
   `test_a_course_hole_shows_its_card_with_the_new_best`, `test_medals_add_aiming_time_and_rise`, `test_a_time_earns_the_best_medal_it_beats`,
   `test_a_slower_round_never_takes_a_best_time_away`, `test_holes_and_courses_open_in_order`
 
@@ -37,7 +44,7 @@ the courses' progress, with no clock. A hole SHALL end when the ball drops, or w
 stroke comes to rest (or falls off) outside the cup, which scores 7; no seventh stroke can be
 played. Each hole's card SHALL show its strokes against its par and the round's total against par
 so far; the 18th leads to the scorecard (both nines, par and strokes, the total against par and the
-best round). The round SHALL be kept stroke by stroke: a hole's score is kept as soon as it is
+best round), which can be sent to the group as a text with the total and a mark per hole. The round SHALL be kept stroke by stroke: a hole's score is kept as soon as it is
 decided, and strokes already played on a hole still count when the player leaves and comes back (the ball
 where it stopped, or where it was putted from if it was still rolling; a hole left after its sixth
 stroke ends at 7 on return).
@@ -53,7 +60,8 @@ the best, a worse one never taking it away.
 - **WHEN** a stroke is played, the player leaves and picks Normal again **THEN** a card offers to carry on or start a new round, and carrying on keeps the stroke; a hole holed and left before its card is kept
 - **WHEN** a hole is left after its sixth stroke, before the ball rests, and Normal carries on **THEN** the hole ends at 7 at once
 - **WHEN** six strokes on a hole come to rest in the game **THEN** no seventh can be played, the hole's card shows, 7 is kept and Normal starts again on the next hole
-- *Verifies:* `test_normal_plays_the_eighteen_holes_in_order`, `test_after_six_strokes_a_hole_scores_seven`,
+- **WHEN** the scorecard is sent **THEN** the text has a line per course with a mark for each hole under par, on par, over par or picked up
+- *Verifies:* `test_a_round_is_sent_as_a_mark_per_hole`, `test_normal_plays_the_eighteen_holes_in_order`, `test_after_six_strokes_a_hole_scores_seven`,
   `test_a_normal_round_left_halfway_carries_on`, `test_a_finished_normal_round_keeps_the_best_total`,
   `test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on`, `test_leaving_a_normal_hole_keeps_its_strokes_its_ball_and_its_score`,
   `test_a_normal_hole_left_while_the_ball_rolls_comes_back_where_it_was_putted`,
@@ -196,7 +204,9 @@ sideways too.
 ### Requirement: Back steps back one screen, then leaves
 
 On a hole of a course the Android back button SHALL show that course's map, on a map the courses,
-on any other screen the menu, and on the menu it SHALL leave the game. The name card's own Back SHALL
+on any other screen the menu, and on the menu it SHALL leave the game. Once something has been played
+in local play or in today's round, which are not kept half-way, back and the arrow on the hole SHALL
+ask first, the game paused; back again carries on. The name card's own Back SHALL
 return to the screen that asked for the name and send nothing, then or later.
 
 #### Scenario: back ladder
@@ -204,6 +214,9 @@ return to the screen that asked for the name and send nothing, then or later.
 - **WHEN** back is pressed on the courses, on a hole outside a course (today's round, Normal, Hole in one), or on Settings **THEN** the menu shows
 - **WHEN** back is pressed on the menu **THEN** the game leaves
 - **WHEN** the name asked for by a challenge is not given **THEN** Back shows the result again, and a name saved later from Settings sends nothing
-- *Verifies:* `test_the_name_card_goes_back_where_it_was_asked_and_forgets_what_it_was_for`,
+- **WHEN** back or the arrow is pressed with a local game or today's round begun **THEN** a card asks, the game stands still and a link still waits; "Keep playing" or back carries on, "Leave" shows the menu
+- **WHEN** nothing has been played yet, or the local game is over **THEN** the menu shows at once
+- *Verifies:* `test_leaving_local_play_or_todays_round_asks_once_something_is_played`,
+  `test_a_finished_local_game_is_left_at_once`, `test_the_name_card_goes_back_where_it_was_asked_and_forgets_what_it_was_for`,
   `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
   `test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu`, `test_back_on_the_menu_leaves_the_game`
