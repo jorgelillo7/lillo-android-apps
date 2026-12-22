@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -160,6 +162,24 @@ class JsonStoreTest {
         store.update { it.copy(items = it.items + "eggs") }
         assertEquals(listOf("milk", "eggs"), store.state.first().items)
         assertTrue(store.unreadable.first().isEmpty())
+    }
+
+    /** The file itself is damaged (a cut-off write, zeros after a power loss), not the JSON inside it. */
+    @Test
+    fun aDamagedFileIsSetAsideWholeAndTheStoreStartsAgain() = runTest {
+        val file = context.preferencesDataStoreFile("damaged")
+        file.parentFile!!.mkdirs()
+        val earlier = File(file.parentFile, "${file.name}.unreadable.1").apply { writeText("an earlier one") }
+        val damaged = ByteArray(64)
+        file.writeBytes(damaged)
+
+        val store = store("damaged")
+        assertEquals(Notes(), store.state.first())
+        store.update { it.copy(items = listOf("bread")) }
+
+        assertEquals(listOf("bread"), store.state.first().items)
+        assertContentEquals(damaged, File(file.parentFile, "${file.name}.unreadable.2").readBytes())
+        assertEquals("an earlier one", earlier.readText())
     }
 
     @Test

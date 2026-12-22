@@ -128,6 +128,12 @@ var _look := 3.0
 var _fit := Vector3.ZERO
 var _fitted_at := Vector4.INF
 var _overview_pitch := OVERVIEW_PITCH
+## The resting ball the chase last turned for, and the overview's distance as last fitted for a
+## pull-out with the yaw it was for: searches whose answer holds until the ball, the hole or the
+## screen changes.
+var _turned_for := Vector3.INF
+var _pulled_yaw := INF
+var _pulled_distance := 0.0
 ## [Vector2 centre, radius, height] of what could stand between the camera and the ball.
 var _columns: Array = []
 
@@ -269,6 +275,8 @@ static func sideways_turn(on_hole: MinigolfHole) -> float:
 func _refit() -> void:
 	var size := get_viewport().get_visible_rect().size
 	_fitted_for = size
+	_turned_for = Vector3.INF
+	_pulled_yaw = INF
 	_lens(size)
 	var yaw := _overview_yaw + _sideways_turn()
 	# Tilt up past anything tall standing between the overview and the track.
@@ -882,7 +890,10 @@ func _pose() -> Transform3D:
 	if _pull <= 0.001:
 		fov = _chase_fov
 		return chase_pose
-	var out := _overview_pose(_yaw, _fit_overview(_yaw))
+	if _yaw != _pulled_yaw:
+		_pulled_yaw = _yaw
+		_pulled_distance = _fit_overview(_yaw)
+	var out := _overview_pose(_yaw, _pulled_distance)
 	var t := _pull * _pull * (3.0 - 2.0 * _pull)
 	fov = lerpf(_chase_fov, _wide_fov, t)
 	return Transform3D(chase_pose.basis.slerp(out.basis, t), chase_pose.origin.lerp(out.origin, t))
@@ -909,7 +920,8 @@ func follow(ball: Vector3, delta: float, aiming := false, resting := false, look
 	_pull = move_toward(_pull, _pull_goal, delta * PULL_RATE)
 	var goal := _ground_focus(ball, _focus)
 	_focus = _focus.lerp(goal, clampf(delta * FOLLOW_RATE, 0.0, 1.0))
-	if resting and not aiming and not looking:
+	if resting and not aiming and not looking and ball != _turned_for:
+		_turned_for = ball
 		_goal_yaw = _unblocked_yaw(goal, yaw_towards_track(hole, ball, _goal_yaw))
 	if not aiming and not looking:
 		_yaw = lerp_angle(_yaw, _goal_yaw, clampf(delta * TURN_RATE, 0.0, 1.0))

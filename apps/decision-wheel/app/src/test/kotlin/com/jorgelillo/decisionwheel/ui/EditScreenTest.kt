@@ -1,6 +1,8 @@
 package com.jorgelillo.decisionwheel.ui
 
 import android.app.Application
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -37,10 +39,13 @@ class EditScreenTest {
 
     private var saved: Wheel? = null
     private var deleted = false
+    private var left = false
+    private lateinit var back: OnBackPressedDispatcher
 
     private fun show(initial: Wheel = Wheel("w", "", emptyList()), isNew: Boolean = true) = compose.setContent {
+        back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
         LilloTheme(WheelLight) {
-            EditScreen(initial, isNew, onSave = { saved = it }, onDelete = { deleted = true }, onBack = {})
+            EditScreen(initial, isNew, onSave = { saved = it }, onDelete = { deleted = true }, onBack = { left = true })
         }
     }
 
@@ -75,6 +80,25 @@ class EditScreenTest {
 
         compose.onNodeWithTag("name").performTextClearance()
         compose.onNodeWithTag("save").assertIsNotEnabled()
+    }
+
+    @Test
+    fun backWithSomethingTypedAsksBeforeDroppingIt() {
+        show()
+        compose.onNodeWithTag("new_option").performTextInput("Pizza")
+        compose.runOnIdle { back.onBackPressed() }
+        compose.onNodeWithTag("discard_cancel").performClick()
+        assertFalse(left)
+        compose.onNodeWithTag("back").performClick()
+        compose.onNodeWithTag("discard").performClick()
+        assertTrue(left)
+    }
+
+    @Test
+    fun backWithNothingTypedLeavesAtOnce() {
+        show(Wheel("w", "Lunch", listOf("Pizza", "Sushi")), isNew = false)
+        compose.onNodeWithTag("back").performClick()
+        assertTrue(left)
     }
 
     @Test

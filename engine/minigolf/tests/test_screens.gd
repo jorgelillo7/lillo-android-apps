@@ -5,11 +5,11 @@ extends GutTest
 var _texts := MinigolfTexts.for_language("en")
 
 
-func _ui() -> MinigolfUi:
+func _ui(size := Vector2i(720, 1560)) -> MinigolfUi:
 	var audio := LilloAudio.new({})
 	autofree(audio)
 	var port := SubViewport.new()
-	port.size = Vector2i(720, 1560)
+	port.size = size
 	add_child_autofree(port)
 	var ui := MinigolfUi.new(MinigolfPalette.named("day"), _texts, audio)
 	port.add_child(ui)
@@ -94,14 +94,21 @@ func test_a_round_on_a_day_that_earns_no_medals_says_so() -> void:
 			assert_has(words, _texts.twist_best, MinigolfTwist.NAMES[twist])
 
 
-## Every visible label's and button's font size on screen `name`, with its text: [[size, text]].
+## Every visible label's and button's font size as drawn on screen `name` (its card may be shrunk to
+## fit), with its text: [[size, text]].
 func _sizes(ui: MinigolfUi, name: String) -> Array:
 	var out := []
 	var stack: Array = [ui.screens[name]]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
 		if (node is Label or node is Button) and node.is_visible_in_tree() and node.text != "":
-			out.append([node.get_theme_font_size("font_size"), node.text])
+			var drawn: float = node.get_theme_font_size("font_size")
+			var above: Node = node
+			# The screen itself is left out: it is still popping in.
+			while above != ui.screens[name]:
+				drawn *= above.scale.y if above is Control else 1.0
+				above = above.get_parent()
+			out.append([drawn, node.text])
 		stack.append_array(node.get_children())
 	return out
 
@@ -145,9 +152,21 @@ func test_no_card_of_the_game_has_text_under_24_px() -> void:
 	}
 	for name in builds:
 		builds[name].call()
-		await wait_process_frames(1)
+		await wait_process_frames(3)
 		for size_text in _sizes(ui, name):
 			assert_gte(size_text[0], MinigolfUi.CARD_SMALLEST, "%s: \"%s\"" % [name, size_text[1]])
+
+
+func test_the_name_card_is_readable_and_whole_both_ways_round() -> void:
+	for size in [Vector2i(720, 1560), Vector2i(1560, 720), Vector2i(1280, 720)]:
+		var ui := _ui(size)
+		ui.show_profile("Lola", 1, 2)
+		await wait_process_frames(4)
+		for size_text in _sizes(ui, "profile"):
+			assert_gte(size_text[0], float(MinigolfUi.CARD_SMALLEST), "%s: \"%s\"" % [size, size_text[1]])
+		var card: Control = ui.screens["profile"].get_child(0)
+		assert_lte(card.size.y * card.scale.y, float(size.y), "%s" % size)
+		assert_lte(card.size.x * card.scale.x, float(size.x), "%s" % size)
 
 
 func test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day() -> void:

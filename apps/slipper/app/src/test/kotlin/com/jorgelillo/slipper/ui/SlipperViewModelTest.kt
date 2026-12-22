@@ -11,6 +11,7 @@ import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
 import com.jorgelillo.slipper.domain.Daily
+import com.jorgelillo.slipper.domain.Engine
 import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.SlipperSkin
@@ -50,6 +51,25 @@ class SlipperViewModelTest {
             awaitMatching { it.runs == 1 }
             vm.finish(score = 200, croquetas = 2, daily = false, day = day)
             assertEquals(Saved(best = 500, runs = 2, croquetas = 5), awaitMatching { it.runs == 2 })
+        }
+    }
+
+    /** Left from the pause: as if it had ended, but a lesson is no run yet and an unmoved run is nothing. */
+    @Test
+    fun aLeftLessonIsNoRunYetAndAnUnmovedRunLeavesNoTrace() = runTest {
+        val vm = viewModel()
+        val left = Engine.start(1).copy(time = 9.0, distance = 90.0, eaten = 7, golden = 3)
+        vm.saved.filterNotNull().test {
+            assertNull(vm.leave(Engine.start(1), daily = false, day, lesson = false))
+            assertEquals(1, vm.leave(left, daily = false, day, lesson = true)?.recipesAfter)
+            val afterLesson = awaitMatching { it.croquetas > 0 }
+            assertEquals(Saved(best = left.score, runs = 0, croquetas = 7, golden = 3, recipes = 1), afterLesson)
+            assertTrue(vm.lessonNext(), "taught again")
+
+            vm.leave(left, daily = true, day, lesson = false)
+            val afterDaily = awaitMatching { it.runs == 1 }
+            assertEquals(left.score, afterDaily.dailyBest(day))
+            assertFalse(vm.lessonNext())
         }
     }
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -124,7 +125,7 @@ private fun TimeContent(timeLeft: TimeLeft, art: Boolean) {
         SectionLabel(stringResource(R.string.countdown_title))
         HeroNumber(timeLeft.days.toString())
         Text(
-            text = stringResource(R.string.unit_days),
+            text = pluralStringResource(R.plurals.unit_days, timeLeft.days.toInt()),
             style = MaterialTheme.typography.titleLarge,
             color = LilloColors.current.accentText
         )
@@ -151,13 +152,18 @@ private fun SleepsContent(sleeps: Long, art: Boolean) {
             style = MaterialTheme.typography.titleLarge,
             color = LilloColors.current.accentText
         )
-        // A row of moons, one per night, for the last two weeks.
+        // A row of moons, one per night, for the last two weeks. Silent: the number already says it.
         if (sleeps in 1..14) {
             Spacer(Modifier.height(24.dp))
-            Text(text = "🌙".repeat(sleeps.toInt()), fontSize = 22.sp, textAlign = TextAlign.Center)
+            Text(
+                text = "🌙".repeat(sleeps.toInt()),
+                fontSize = 22.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clearAndSetSemantics { }
+            )
         } else if (!art) {
             Spacer(Modifier.height(24.dp))
-            Text(text = "🌙 🎄 🎁", fontSize = 28.sp)
+            Text(text = "🌙 🎄 🎁", fontSize = 28.sp, modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }

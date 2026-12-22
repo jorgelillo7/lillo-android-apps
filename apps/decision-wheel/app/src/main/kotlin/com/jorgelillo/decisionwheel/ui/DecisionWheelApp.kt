@@ -71,7 +71,11 @@ internal fun DecisionWheelApp(app: DecisionWheelApplication, openWheelId: String
                 onSound = viewModel::setSound,
                 onAbout = { showAbout = true },
                 onToggleFavorite = { viewModel.toggleFavorite(it.id) },
-                onRestorePresets = { viewModel.restorePresets(Presets.seed(context)) }
+                onRestorePresets = {
+                    val presets = Presets.seed(context)
+                    viewModel.restorePresets(presets)
+                    Shortcuts.enable(context, presets)
+                }
             )
         }
         composable<WheelRoute> { entry ->
@@ -128,6 +132,7 @@ internal fun DecisionWheelApp(app: DecisionWheelApplication, openWheelId: String
                 },
                 onDelete = {
                     viewModel.delete(initial.id)
+                    Shortcuts.disable(context, initial.id)
                     nav.popBackStack<Home>(inclusive = false)
                 },
                 onBack = { nav.popBackStack() }

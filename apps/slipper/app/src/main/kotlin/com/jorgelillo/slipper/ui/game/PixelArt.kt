@@ -157,8 +157,14 @@ private val OutfitColors: Map<KidSkin, Map<Int, Int>> = mapOf(
     KidSkin.CARNIVAL to outfit(0xFFE5465A, 0xFFB02E44, 0xFFF7BE3C, 0xFFC99A2E, 0xFF8F6E1A)
 )
 
+/** Parsed once per process: every screen draws from the same sprites, and a run's first frame does not wait for them. */
+private var loaded: GameSprites? = null
+
 @Composable
 internal fun rememberGameSprites(): GameSprites {
     val assets = LocalContext.current.assets
-    return remember { GameSprites(Sprites.parse(assets.open("sprites.txt").bufferedReader().use { it.readText() })) }
+    return remember {
+        loaded ?: GameSprites(Sprites.parse(assets.open("sprites.txt").bufferedReader().use { it.readText() }))
+            .also { loaded = it }
+    }
 }

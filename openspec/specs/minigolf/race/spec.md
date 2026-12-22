@@ -133,7 +133,9 @@ the game straight away and never Android's "Open with" chooser.
 
 The first finished round of a day SHALL be kept as the official one; later rounds are practice.
 A friend's code of today or yesterday's round SHALL join that day's table under the friend's id,
-and its ghosts SHALL race on those holes. A code carrying the player's own id SHALL be refused
+and its ghosts SHALL race on those holes, the eight fastest on each. A table SHALL hold 24 friends:
+one more takes the slowest one's place, or is refused when it beats none of them. A text with a challenge
+among day results SHALL add every result before the challenge starts. A code carrying the player's own id SHALL be refused
 and SHALL never change the player's own results; codes of other days or rounds are refused.
 Tables older than yesterday are tidied away. A player who has friends on today's table but has not played yet SHALL be
 offered today's round there first.
@@ -143,8 +145,11 @@ offered today's round there first.
 - **WHEN** two friends' codes are pasted **THEN** both are in the standings, fastest first, and both ghosts are on each hole
 - **WHEN** the player's own code comes back **THEN** it is refused and the official run and table are untouched
 - **WHEN** a code is three days old, of another round or empty **THEN** it is refused; yesterday's is kept
+- **WHEN** a full table gets a run no faster than its slowest, a faster one and a friend already on it **THEN** the first is refused, the second replaces the slowest and the third changes that friend's row
+- **WHEN** a message holds a result, a challenge and another result **THEN** both results are on the table and the challenge's card shows
 - **WHEN** a day passes **THEN** the table from two days back is gone
-- *Verifies:* `test_the_first_round_of_the_day_is_the_official_one`, `test_a_friends_code_joins_the_table_and_the_standings`,
+- *Verifies:* `test_a_full_table_keeps_the_fastest_and_races_a_few_ghosts`,
+  `test_a_message_with_a_challenge_still_adds_the_day_results_in_it`, `test_the_first_round_of_the_day_is_the_official_one`, `test_a_friends_code_joins_the_table_and_the_standings`,
   `test_a_received_code_never_replaces_the_players_own_results`, `test_codes_from_another_day_or_round_are_refused`,
   `test_old_tables_are_tidied_away`
 

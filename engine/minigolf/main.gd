@@ -71,15 +71,18 @@ var hint_left := ""
 var _prev_ball := Vector3.ZERO
 var _frames := 0
 var _frame_time := 0.0
+## What the name card was opened for: "share", "challenge", or "" from Settings.
 var _after_profile := ""
 var today := LilloDaily.today()
 ## Today's twist (MinigolfTwist), or the one `--twist=<name>` asks for.
 var twist := MinigolfTwist.of_day(LilloDaily.today())
 ## The twist the hole being played is on: today's in the round, none elsewhere.
 var playing_twist := MinigolfTwist.NONE
-## What unlocks stand on (MinigolfProgress.stats) before today's round, to tell what it opened:
-## at its end, or on the menu when it was left unfinished.
+## What unlocks stand on (MinigolfProgress.stats) before today's round or a course's hole, to tell
+## what it opened: on its card, or on the menu when it was left before that.
 var _round_stats := {}
+## The hole just holed set a new best time.
+var new_best := false
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
 ## Links opened while a hole was being played, acted on once the player leaves play.
@@ -328,6 +331,7 @@ func _connect_ui() -> void:
 	ui.map_picked.connect(func() -> void: _show_map(hole.course))
 	ui.menu_picked.connect(_show_menu)
 	ui.profile_saved.connect(_save_profile)
+	ui.profile_closed.connect(_leave_profile)
 	ui.locker_saved.connect(_save_locker)
 	ui.unlock_worn.connect(_wear_unlocked)
 	ui.round_started.connect(func() -> void: _begin_daily())
@@ -347,7 +351,7 @@ func _show_menu() -> void:
 	_music("menu")
 	_backdrop()
 	ui.today_twist = twist
-	# A round left unfinished: what it unlocked is news before the menu draws its gear's dot.
+	# A round or a hole left before its card: what it unlocked is news before the menu draws its gear's dot.
 	var found := MinigolfProgress.unlocks_since(_round_stats) if not _round_stats.is_empty() else []
 	_round_stats = {}
 	ui.locker_news = MinigolfProgress.locker_news()
@@ -400,6 +404,7 @@ func _stop() -> void:
 	playing = false
 	aiming = false
 	pressed = false
+	_after_profile = ""
 	ball_view.hide_aim()
 	if held_links.has_any():
 		_release_links.call_deferred()
@@ -622,6 +627,7 @@ func _physics_process(_delta: float) -> void:
 		playing = false
 		ui.still_clock()
 		ghost.record(sim.position)
+		_record_hole()
 		_keep_result(true)
 		var run := run_id
 		get_tree().create_timer(0.9).timeout.connect(func() -> void:
@@ -675,7 +681,7 @@ func _on_event(e: Dictionary) -> void:
 				_missed()
 			elif _clocked():
 				ui.toast(texts.penalty)
-		"rest":
+		"rest", "stalled":
 			if mode == "ace" and sim.strokes > 0:
 				_missed()
 			elif _counting_strokes() and MinigolfNormalRound.out_of_strokes(sim.strokes):
@@ -717,14 +723,12 @@ func _process(delta: float) -> void:
 func _hole_done() -> void:
 	var ticks := sim.clock()
 	last_run = {"hole": hole.id, "ticks": ticks, "strokes": sim.strokes, "ghost": ghost}
-	var before := MinigolfProgress.stats() if mode == "course" else {}
-	# The one place a finished hole is recorded: record_hole decides what each mode may change.
-	var best := MinigolfProgress.record_hole(mode, hole.id, ticks, playing_twist)
 	match mode:
 		"course":
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
-			ui.show_hole_result(ticks, sim.strokes, hole.medals, best, number < MinigolfCourses.hole_count(course), true)
-			_reveal_unlocks(before, "hole_result")
+			ui.show_hole_result(ticks, sim.strokes, hole.medals, new_best, number < MinigolfCourses.hole_count(course), true)
+			_reveal_unlocks(_round_stats, "hole_result")
+			_round_stats = {}
 		"challenge":
 			var theirs: int = challenge.holes[0].ticks
 			_medal_sound(MinigolfScore.Medal.GOLD if ticks < theirs else MinigolfScore.Medal.NONE)
@@ -765,6 +769,14 @@ func _missed() -> void:
 			ui.toast(texts.out_of_strokes)
 		else:
 			_ace_done())
+
+
+## The one place a finished hole is recorded, as the ball drops, so leaving during the beat before
+## its card keeps the time; record_hole decides what each mode may change.
+func _record_hole() -> void:
+	if mode == "course" and _round_stats.is_empty():
+		_round_stats = MinigolfProgress.stats()
+	new_best = MinigolfProgress.record_hole(mode, hole.id, sim.clock(), playing_twist)
 
 
 ## Keeps the hole's outcome in Normal and Hole in one the moment it is decided, so leaving during
@@ -939,8 +951,8 @@ func _paste() -> void:
 	_take_codes(DisplayServer.clipboard_get(), true)
 
 
-## Every code in `text`: a day's result joins the table, a challenge starts on its hole (the first
-## one). `pasted` says it came from the paste button, which tells when nothing was found.
+## Every code in `text`: each day's result joins the table, then the first challenge starts on its
+## hole. `pasted` says it came from the paste button, which tells when nothing was found.
 func _take_codes(text: String, pasted: bool) -> void:
 	_roll_day(_holding_day())
 	var codes := MinigolfShareCode.find_codes(text)
@@ -950,16 +962,20 @@ func _take_codes(text: String, pasted: bool) -> void:
 		return
 	var said := ""
 	var joined := false
+	var challenged := {}
 	for code in codes:
 		var run := MinigolfShareCode.read(code)
 		if int(run.get("kind", -1)) == MinigolfShareCode.KIND_CHALLENGE and run.id != MinigolfProgress.player_id():
-			_start_challenge(run)
-			return
+			challenged = run if challenged.is_empty() else challenged
+			continue
 		var reason := MinigolfProgress.receive(run, code, today)
 		joined = joined or reason == "ok"
 		said = texts.received % run.name if reason == "ok" else texts.refused[reason]
-	ui.toast(said)
-	if joined or pasted:
+	if said != "":
+		ui.toast(said)
+	if not challenged.is_empty():
+		_start_challenge(challenged)
+	elif joined or pasted:
 		_show_table()
 
 
@@ -979,14 +995,33 @@ func _save_profile(name: String, avatar: int, ball: int) -> void:
 	if _after_profile == "share":
 		_after_profile = ""
 		_share()
-		ui.show_screen("round_result") if ui.screens.has("round_result") else _show_menu()
+		_show_result("round_result")
 	elif _after_profile == "challenge":
 		_after_profile = ""
-		var back := "challenge_result" if mode == "challenge" else "hole_result"
 		_send_challenge()
-		ui.show_screen(back) if ui.screens.has(back) else _show_menu()
+		_show_result(_challenged_from())
 	else:
 		_show_menu()
+
+
+## The name card closed without saving: back to the screen it was opened from, nothing sent.
+func _leave_profile() -> void:
+	var asked_for := _after_profile
+	_after_profile = ""
+	match asked_for:
+		"share": _show_result("round_result")
+		"challenge": _show_result(_challenged_from())
+		_: ui.show_settings()
+
+
+## The card a challenge is sent from.
+func _challenged_from() -> String:
+	return "challenge_result" if mode == "challenge" else "hole_result"
+
+
+## The result card `name` again, the menu when it is gone.
+func _show_result(name: String) -> void:
+	ui.show_screen(name) if ui.screens.has(name) else _show_menu()
 
 
 func _toggle(key: String) -> void:
@@ -1089,7 +1124,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not event.pressed and aiming:
 			aiming = false
 			ball_view.hide_aim()
-			if not aim_shot.is_empty() and not aim_shot.cancelled and _can_shoot():
+			# A touch Android takes away (a back swipe, the notification shade) is no shot.
+			if not event.canceled and not aim_shot.is_empty() and not aim_shot.cancelled and _can_shoot():
 				var angle := camera.world_angle(aim_shot.direction, sim.position)
 				sim.shoot(angle, aim_shot.power)
 				_stroke_taken()

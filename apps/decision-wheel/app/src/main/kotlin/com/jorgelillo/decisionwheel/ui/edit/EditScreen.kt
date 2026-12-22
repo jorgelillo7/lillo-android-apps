@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,7 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.core.designsystem.R as CoreR
+import com.jorgelillo.core.designsystem.rememberLeaveGuard
 import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.wheel.segmentColors
@@ -63,6 +64,11 @@ internal fun EditScreen(
     val cleanOptions = (options + draft).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     val valid = name.isNotBlank() && cleanOptions.size >= 2
 
+    val guard = rememberLeaveGuard(
+        ask = name != initial.name || options != initial.options || draft.isNotBlank(),
+        onBack = onBack
+    )
+
     fun addDraft() {
         val text = draft.trim()
         if (text.isNotEmpty() && text !in options) options = options + text
@@ -75,7 +81,7 @@ internal fun EditScreen(
             TopAppBar(
                 title = { Text(stringResource(if (isNew) R.string.edit_title_new else R.string.edit_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
+                    IconButton(onClick = { guard(onBack) }, modifier = Modifier.testTag("back")) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(CoreR.string.lillo_back)
@@ -164,17 +170,12 @@ internal fun EditScreen(
     }
 
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            text = { Text(stringResource(R.string.edit_delete_confirm)) },
-            confirmButton = {
-                TextButton(onClick = onDelete, modifier = Modifier.testTag("delete_confirm")) {
-                    Text(stringResource(R.string.edit_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(CoreR.string.lillo_cancel)) }
-            }
+        LilloConfirmDialog(
+            text = stringResource(R.string.edit_delete_confirm),
+            confirmLabel = stringResource(R.string.edit_delete),
+            tag = "delete_confirm",
+            onConfirm = onDelete,
+            onDismiss = { confirmDelete = false }
         )
     }
 }

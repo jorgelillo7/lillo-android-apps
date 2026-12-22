@@ -3,6 +3,7 @@ package com.jorgelillo.christmascountdown.ui
 import android.Manifest
 import android.content.Context
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +65,7 @@ import com.jorgelillo.christmascountdown.ui.theme.ChristmasLook
 import com.jorgelillo.core.designsystem.LilloColors
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.core.reminders.LilloNotifications
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private enum class Tab(val label: Int, val tag: String) {
@@ -74,7 +77,7 @@ private enum class Tab(val label: Int, val tag: String) {
 @Composable
 internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolean = false) {
     val countdownViewModel: CountdownViewModel = viewModel(factory = CountdownViewModel.factory(app))
-    val adventViewModel: AdventViewModel = viewModel(factory = AdventViewModel.factory(app.settings))
+    val adventViewModel: AdventViewModel = viewModel(factory = AdventViewModel.factory(app))
     val countdown by countdownViewModel.uiState.collectAsStateWithLifecycle()
     val advent by adventViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,9 +88,11 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
     // Granted (or revoked) in system settings while away: check again on the way back.
     LifecycleResumeEffect(Unit) {
         canNotify = LilloNotifications.canNotify(context)
-        adventViewModel.onResume()
+        adventViewModel.checkToday()
         onPauseOrDispose { }
     }
+    // The nights left change at midnight: a new door opens with the app on screen too.
+    LaunchedEffect((countdown.countdown as? CountdownState.Counting)?.sleeps) { adventViewModel.checkToday() }
     val promptDismissed by app.settings.reminderPromptDismissed.collectAsStateWithLifecycle(initialValue = true)
     val scope = rememberCoroutineScope()
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -107,10 +112,21 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
     }
     var showAbout by rememberSaveable { mutableStateOf(false) }
 
-    // Carols only play while the app is visible.
-    LifecycleStartEffect(countdown.musicEnabled) {
-        if (countdown.musicEnabled) app.musicPlayer.play()
-        onStopOrDispose { app.musicPlayer.stop() }
+    // Carols only play while the app is visible; turning the phone is not leaving it.
+    val activity = LocalActivity.current
+    LifecycleStartEffect(Unit) {
+        val leftOn = scope.launch { if (app.settings.musicEnabled.first()) app.musicPlayer.playIfQuiet() }
+        onStopOrDispose {
+            leftOn.cancel()
+            if (activity?.isChangingConfigurations != true) app.musicPlayer.stop()
+        }
+    }
+    // What is heard, not what is stored: with the carols held back by other music, one tap starts them.
+    val carolsOn by app.musicPlayer.isOn.collectAsStateWithLifecycle()
+    val toggleCarols = {
+        val turnOn = !carolsOn
+        if (turnOn) app.musicPlayer.play() else app.musicPlayer.stop()
+        countdownViewModel.setMusicEnabled(turnOn)
     }
 
     val brand = LilloColors.current.brand
@@ -123,15 +139,15 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
                     title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge) },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
-                        IconButton(onClick = { countdownViewModel.setMusicEnabled(!countdown.musicEnabled) }) {
+                        IconButton(onClick = toggleCarols) {
                             Icon(
                                 painter = painterResource(
-                                    if (countdown.musicEnabled) R.drawable.ic_music_note else R.drawable.ic_music_off
+                                    if (carolsOn) R.drawable.ic_music_note else R.drawable.ic_music_off
                                 ),
                                 contentDescription = stringResource(
-                                    if (countdown.musicEnabled) R.string.action_music_off else R.string.action_music_on
+                                    if (carolsOn) R.string.action_music_off else R.string.action_music_on
                                 ),
-                                tint = if (countdown.musicEnabled) {
+                                tint = if (carolsOn) {
                                     brand
                                 } else {
                                     MaterialTheme.colorScheme.onSurface

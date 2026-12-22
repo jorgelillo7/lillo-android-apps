@@ -120,6 +120,9 @@ object Jaleo {
             .take(limit)
     }
 
+    /** The feed's [time] as it is, or null when it is no time of day ("por confirmar"). */
+    fun shownTime(time: String?): String? = time?.takeIf { startTime(it) != null }
+
     /** "19:00" for a 21:00 start: from when the area gets busy. Null without a start time. */
     fun busyFrom(time: String?): String? = startTime(time)?.minusHours(BUSY_HOURS_BEFORE)?.toString()
 

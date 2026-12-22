@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -104,7 +103,7 @@ fun LilloAboutSheet(
     /** Shown under the text: what only this app offers, such as [LilloWidgetCard]. */
     extra: (@Composable () -> Unit)? = null
 ) {
-    val uriHandler = LocalUriHandler.current
+    val openLink = rememberLinkOpener()
     var pickLanguage by rememberSaveable { mutableStateOf(false) }
     LilloSheet(
         onDismiss = onDismiss,
@@ -125,13 +124,13 @@ fun LilloAboutSheet(
         }
         if (playStoreUrl != null) {
             OutlinedButton(onClick = {
-                uriHandler.openUri(playStoreUrl)
+                openLink(playStoreUrl)
             }, modifier = Modifier.fillMaxWidth().testTag("rate")) {
                 Text(stringResource(R.string.lillo_about_rate))
             }
         }
         OutlinedButton(onClick = {
-            uriHandler.openUri(privacyUrl)
+            openLink(privacyUrl)
         }, modifier = Modifier.fillMaxWidth().testTag("privacy")) {
             Text(stringResource(R.string.lillo_about_privacy))
         }

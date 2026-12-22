@@ -835,6 +835,12 @@ func _close_overlay() -> void:
 		_overlay = null
 
 
+## One step back: closes the list open over the fight, unless a creature has to be sent in.
+func back() -> void:
+	if not battle.must_switch:
+		_close_overlay()
+
+
 ## A list over the fight, with `title` and a way back unless `forced`.
 func _open_list(title: String, forced: bool) -> GridContainer:
 	_close_overlay()

@@ -53,9 +53,19 @@ class JaleoTexts(private val resources: Resources) {
         }
     )
 
-    /** "Partido · 21:00", or just "Concierto" when there is no time. */
+    /** "Puede haber partido", for an event whose day is not fixed. */
+    fun maybe(event: StadiumEvent) = resources.getString(
+        when (event.kind) {
+            Kind.MATCH -> R.string.widget_maybe_match
+            Kind.FINAL -> R.string.widget_maybe_final
+            Kind.CONCERT -> R.string.widget_maybe_concert
+            Kind.OTHER -> R.string.widget_maybe_other
+        }
+    )
+
+    /** "Partido · 21:00", or just "Concierto" when there is no time that reads as one. */
     fun what(event: StadiumEvent) =
-        event.time?.let { resources.getString(R.string.what_at, kind(event), it) } ?: kind(event)
+        Jaleo.shownTime(event.time)?.let { resources.getString(R.string.what_at, kind(event), it) } ?: kind(event)
 
     /** "Atlético – Viking (Champions)". */
     fun title(event: StadiumEvent): String {

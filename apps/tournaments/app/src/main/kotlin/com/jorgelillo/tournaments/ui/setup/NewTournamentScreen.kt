@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -84,13 +86,14 @@ internal fun NewTournamentScreen(
     library: Library,
     newId: () -> String,
     onCreate: (Tournament) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    today: Long = today()
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     var name by rememberSaveable { mutableStateOf("") }
     var game by rememberSaveable { mutableStateOf("") }
-    var day by rememberSaveable { mutableLongStateOf(today()) }
+    var day by rememberSaveable { mutableLongStateOf(today) }
     var format by rememberSaveable { mutableStateOf(Format.ELIMINATION) }
     var bestOf by rememberSaveable { mutableIntStateOf(3) }
     var swissRounds by rememberSaveable { mutableIntStateOf(0) } // 0 = recommended for the field
@@ -203,9 +206,7 @@ internal fun NewTournamentScreen(
                     Text(stringResource(R.string.setup_date), color = Arena.Muted, modifier = Modifier.weight(1f))
                     OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.testTag("date")) {
                         Text(
-                            if (day ==
-                                today()
-                            ) {
+                            if (day == today) {
                                 stringResource(R.string.setup_today, formatDay(day))
                             } else {
                                 formatDay(day)
@@ -251,11 +252,14 @@ internal fun NewTournamentScreen(
             }
             if (format == Format.SWISS) {
                 item {
+                    val less = stringResource(R.string.setup_rounds_less)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.setup_swiss_rounds), modifier = Modifier.weight(1f))
                         IconButton(onClick = {
                             swissRounds = (rounds - 1).coerceAtLeast(1)
-                        }, modifier = Modifier.testTag("rounds_less")) { Text("−", fontSize = 22.sp) }
+                        }, modifier = Modifier.testTag("rounds_less").semantics { contentDescription = less }) {
+                            Text("−", fontSize = 22.sp)
+                        }
                         Text(
                             "$rounds",
                             fontWeight = FontWeight.Bold,
@@ -264,7 +268,9 @@ internal fun NewTournamentScreen(
                         )
                         IconButton(onClick = {
                             swissRounds = (rounds + 1).coerceAtMost(maxRounds)
-                        }, modifier = Modifier.testTag("rounds_more")) { Icon(Icons.Filled.Add, null) }
+                        }, modifier = Modifier.testTag("rounds_more")) {
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.setup_rounds_more))
+                        }
                     }
                     Label(stringResource(R.string.setup_top_cut))
                     Segmented(

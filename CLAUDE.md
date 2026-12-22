@@ -206,7 +206,8 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   `apps/<app>/release-notes.md` (the history).
 - Store listing texts/images live in `apps/<app>/app/src/main/play/listings/<locale>/` (Gradle Play
   Publisher, applied by the convention plugin). Publish with the **Release** workflow
-  (`gh workflow run release.yml -f app=<app> -f action=upload|promote|listing -f track=internal|production`,
+  (`gh workflow run release.yml -f app=<app> -f action=upload|promote|listing -f track=internal|beta|production`,
+  a promote takes `-f from=beta` for a build that went straight to open testing,
   optional `-f listing=true`, `-f draft=true` for an app's first production release, `-f dry_run=true`); production waits for the user's approval in GitHub.
   The same tasks run from the terminal (`publishBundle`, `promoteArtifact`, `publishListing`).
   Secrets (upload keys per app environment) go in with

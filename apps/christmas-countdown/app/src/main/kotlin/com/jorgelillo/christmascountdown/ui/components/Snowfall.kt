@@ -27,14 +27,16 @@ private class Flake(val x: Float, val y: Float, val radius: Float, val speed: Fl
 internal fun Snowfall(modifier: Modifier = Modifier, flakeCount: Int = 70) {
     val snow = ChristmasLook.current.snow
     val flakes = remember {
+        // Always the same snow, so a screenshot of a whole screen can be compared.
+        val random = Random(flakeCount)
         List(flakeCount) {
-            val depth = Random.nextFloat()
+            val depth = random.nextFloat()
             Flake(
-                x = Random.nextFloat(),
-                y = Random.nextFloat(),
+                x = random.nextFloat(),
+                y = random.nextFloat(),
                 radius = 1f + depth * 2.5f,
                 speed = 0.015f + depth * 0.04f,
-                phase = Random.nextFloat() * 2 * PI.toFloat()
+                phase = random.nextFloat() * 2 * PI.toFloat()
             )
         }
     }

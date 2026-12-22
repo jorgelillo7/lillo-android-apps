@@ -300,7 +300,7 @@ internal fun PlayersScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = draft,
-                        onValueChange = { draft = it },
+                        onValueChange = { draft = it.capped(Rules.MAX_NAME) },
                         placeholder = { Text(stringResource(R.string.players_add_hint)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(

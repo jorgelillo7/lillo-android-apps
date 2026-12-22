@@ -41,12 +41,12 @@ var world: Node3D
 ## The shirt colours of [the shooter's side, the keeper's], from penalties.gd's `_kit`.
 var kits := [Palette.KITS["guest"]["home"], Palette.KITS["guest"]["away"]]
 var kit_materials := {}
-var camera: Camera3D
-## The fans: one animated crowd per half of the ground, the player's half nearest the camera, in
-## its team's kit; their places and the turn that faces each one to the pitch.
-var fans: Array[LilloAnimatedCrowd] = []
-var fan_points := [PackedVector3Array(), PackedVector3Array()]
-var fan_yaws := [PackedFloat32Array(), PackedFloat32Array()]
+## The fans of the half with the penalty goal, the only one the camera sees: their places, the turn
+## that faces each one to the pitch and the step they were last placed for.
+var fans: LilloAnimatedCrowd
+var fan_points := PackedVector3Array()
+var fan_yaws := PackedFloat32Array()
+var _fan_step := -1
 var ball_material: StandardMaterial3D
 
 
@@ -76,28 +76,15 @@ func _ready() -> void:
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	sun.shadow_opacity = 0.55
-	sun.directional_shadow_max_distance = 60.0
+	# The penalty camera sees about twenty metres.
+	sun.directional_shadow_max_distance = 25.0
 	world.add_child(sun)
-	camera = Camera3D.new()
-	# Close in on the two squads, ad style: the units big, the stands framing them.
-	camera.position = Vector3(0, 19.5, 9.0)
-	world.add_child(camera)
-	camera.look_at(Vector3(0, 0, 0.6))
-	resized.connect(_frame)
-	_frame()
 	ball_material = _flat(Color.WHITE)
 	if ResourceLoader.exists("res://assets/players/ball.png"):
 		ball_material.albedo_texture = load("res://assets/players/ball.png")
 	_pitch()
 	_stands()
 	_royal_box()
-
-
-## Upright the pitch's width fills the screen; sideways its length does.
-func _frame() -> void:
-	var wide := size.x > size.y
-	camera.keep_aspect = Camera3D.KEEP_HEIGHT if wide else Camera3D.KEEP_WIDTH
-	camera.fov = 58.0 if wide else 42.0
 
 
 func _flat(colour: Color) -> StandardMaterial3D:
@@ -311,7 +298,7 @@ func _glow_named(node: Node3D, name: String, energy: float) -> void:
 
 ## The bowl from the stand props: a straight stand along each side, the ends split round the royal
 ## box, a curved corner between them, floodlights outside the corners, benches on one touchline,
-## and fans on every tread (the half nearer the camera in the player's kit).
+## and fans on every tread of the half with the penalty goal.
 func _bowl() -> void:
 	var points := {Color.WHITE: PackedVector3Array()}
 	var rng := RandomNumberGenerator.new()
@@ -379,36 +366,26 @@ static func _tread_top(k: int) -> float:
 	return FIRST_TREAD + k * STEP_RISE
 
 
-## Footballer fans on every stand place in `points` (colour -> places): the half nearer the camera
-## wears the player's kit, the other the rival's; each turns to face the centre spot and cheers.
+## Footballer fans on the stand places in `points` (colour -> places) of the half with the penalty
+## goal; each turns to face the centre spot and cheers.
 func _fill_with_fans(points: Dictionary) -> void:
 	for places: PackedVector3Array in points.values():
 		for at in places:
-			var half := 0 if at.z > 0.0 else 1
-			fan_points[half].append(at)
-			fan_yaws[half].append(atan2(at.x, at.z))
+			if at.z > 0.0:
+				fan_points.append(at)
+				fan_yaws.append(atan2(at.x, at.z))
 	var body := Models.footballer(1.0, null)
 	Models.add_long_hair(body)
 	var frames := LilloPoseBaker.bake_node(world, body, "cheer", 6, FAN_HEIGHT, PackedStringArray(), FAN_TRIANGLES)
-	for half in 2:
-		var crowd := LilloAnimatedCrowd.new(frames, fan_points[half].size(), 6.0, Models.crowd_kit(Color.WHITE, Color.WHITE, Color.WHITE))
-		world.add_child(crowd)
-		fans.append(crowd)
-	_dress_fans()
-
-
-func _dress_fans() -> void:
-	for half in fans.size():
-		var wear := _kit_colours(kits[half], false)
-		var material: ShaderMaterial = fans[half].clips["default"][0].material_override
-		material.set_shader_parameter("shirt", wear[0])
-		material.set_shader_parameter("shorts", wear[1])
-		material.set_shader_parameter("socks", wear[0])
+	var wear := _kit_colours(kits[0], false)
+	fans = LilloAnimatedCrowd.new(frames, fan_points.size(), 6.0, Models.crowd_kit(wear[0], wear[1], wear[0]))
+	world.add_child(fans)
 
 
 func _process(_delta: float) -> void:
-	for half in fans.size():
-		fans[half].show_points(fan_points[half], PackedFloat32Array(), fan_yaws[half])
+	if fans and fans.step() != _fan_step:
+		_fan_step = fans.step()
+		fans.show_points(fan_points, PackedFloat32Array(), fan_yaws)
 
 
 func _floodlight(at: Vector3) -> void:

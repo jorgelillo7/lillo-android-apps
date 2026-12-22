@@ -6,7 +6,7 @@ The run is a deterministic simulation stepped at a fixed rate.
 
 - **Source:** `apps/slipper/domain/` (`Engine`, `World`, `House`, `GameConfig`)
 - **Verified by:** `apps/slipper/domain/src/test/` (`EngineTest`, `FeaturesTest`, `GoldenTest`,
-  `LessonTest`, `DemoTest`, `BalanceTest`), `apps/slipper/app/src/test/` (`SlipperFlowTest`,
+  `LessonTest`, `DemoTest`, `RunReplayTest`, `BalanceTest`), `apps/slipper/app/src/test/` (`SlipperFlowTest`,
   `LessonFlowTest`, `RunInterruptionTest`, `RunPauseTest`, `DemoFlowTest`, `HudAndVerdictTest`,
   `SlipperViewModelTest`, `StoredStateTest`)
 
@@ -234,6 +234,7 @@ under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer 
 
 #### Scenario: determinism and difficulty
 - **WHEN** the same seed and a fixed tapping pattern play 20 s twice **THEN** the runs are equal, and seed 43 builds a different house from seed 42
+- **WHEN** a fixed bot plays seven seeds and the lesson **THEN** every step of each run is the released game's, so a friend's challenge replays alike
 - **WHEN** 20 s are played with jumps held **THEN** the last chunk ends past the distance plus `BUILD_AHEAD`, the first past the distance minus `KEEP_BEHIND`, and chunks are contiguous
 - **WHEN** a run starts **THEN** no furniture is before the end of the warm-up chunks and the first chunk starts before −20
 - **WHEN** chunk indexes 0, `CHUNKS_PER_ROOM`, 2× and 3× are asked **THEN** the rooms are kitchen, hall, living room, kitchen
@@ -241,7 +242,8 @@ under 20 s, almost every run ending, and skill SHALL matter (a 1.6 times longer 
 - **WHEN** 200 seeded runs are simulated by a decent and a careless bot **THEN** the medians, the end and the 1.6 ratio above hold
 - *Verifies:* `theSameSeedAndInputsGiveTheSameRun`, `theHouseIsBuiltAheadAndForgottenBehind`,
   `theFirstChunksAreBareFloor`, `theStartIsNeverEmpty`, `roomsFollowEachOther`,
-  `noHighSlippersInTheFirstSeconds`, `runsLastLongEnoughToBeFunAndAlwaysEnd`
+  `noHighSlippersInTheFirstSeconds`, `runsLastLongEnoughToBeFunAndAlwaysEnd`,
+  `aSeedAndTheSameTapsGiveTheSameRunAsTheReleasedGame`, `theLessonRunIsTheSameAsTheReleasedGames`
 
 ### Requirement: The store screenshots come from a fixed demo
 
@@ -274,7 +276,8 @@ run; Retry SHALL start the next run, and the run of the day SHALL keep today's b
 When the app is paused (a call, another app), a run in progress SHALL stop and show "Paused" until
 a tap, which goes on with the same run; the same when the window loses focus without the app
 pausing (the notification shade). The tap that resumes a run SHALL NOT also make the kid jump. Recreating the activity (turning the phone) SHALL bring
-back the same run, paused, not a new one from zero.
+back the same run, paused, not a new one from zero. A run lost because the
+system closed the app in the background SHALL wait at its start for a tap, not run off unseen.
 
 #### Scenario: interrupted
 - **WHEN** the app is paused and resumed mid-run **THEN** "Paused" shows and the score does not move for 2 s; a tap goes on with the same run
@@ -283,3 +286,30 @@ back the same run, paused, not a new one from zero.
 - **WHEN** a paused run is tapped **THEN** it goes on and the kid is still on the floor (`vy` 0)
 - *Verifies:* `aRunWaitsWhileTheAppIsAwayAndSurvivesARotation`, `aRunWaitsWhenTheWindowLosesFocus`,
   `theTapThatResumesARunDoesNotJump`
+
+#### Scenario: the system closed the app
+- **WHEN** the screen comes back with its saved state and no run in memory **THEN** "Paused" shows with a score of 0, and a tap starts the run
+- *Verifies:* `aRunLostWithTheProcessWaitsAtItsStart`
+
+### Requirement: Back pauses before it leaves
+
+Back during a run SHALL pause it, never end it; back on a paused run SHALL leave to the home. A
+run left like that SHALL be recorded once, exactly as if it had ended there (the run, its score for
+the best and, in the run of the day, the day's best, its croquetas and golden croquetas and what
+they unlock), with no result screen: what it unlocked SHALL be said in a short message instead. A
+run left before it moved SHALL leave no trace, and a lesson run left from the pause SHALL keep all of that
+but not count as a run, so the next one is the lesson again. A challenge run is no different, and its challenge SHALL stay
+on the home.
+
+#### Scenario: back during a run
+- **WHEN** back is pressed mid-run **THEN** "Paused" shows and nothing is stored; a tap goes on and the next back pauses again
+- **WHEN** back is pressed on the paused run **THEN** it is left once, as it stood, however many times back is pressed
+- **WHEN** a paused run is left **THEN** the home shows, with one more run and the score on screen as the best, and no result; the run of the day's score is also the day's best
+- **WHEN** the player taps after leaving **THEN** the run stays still
+- **WHEN** a run is left at time 0 **THEN** nothing is stored; **WHEN** the lesson is left **THEN** its score and croquetas are stored, no run is counted and the next run is the lesson
+- **WHEN** the run left completes the croquetas of a slipper **THEN** "New slipper unlocked" shows on the way home
+- **WHEN** a paused challenge run is left **THEN** the same is stored and the challenge is still on the home
+- *Verifies:* `backPausesTheRunAndASecondOneLeavesItOnce`, `aRunResumedAfterBackPausesAgainOnTheNextBack`,
+  `backPausesARunAndLeavingItCountsItsScoreOnce`, `aRunOfTheDayLeftFromThePauseCountsForTheDay`,
+  `aChallengeRunLeftFromThePauseCountsAndTheChallengeStays`,
+  `aLeftLessonIsNoRunYetAndAnUnmovedRunLeavesNoTrace`, `aLessonLeftFromThePauseIsOfferedAgain`, `whatALeftRunUnlocksIsAnnounced`

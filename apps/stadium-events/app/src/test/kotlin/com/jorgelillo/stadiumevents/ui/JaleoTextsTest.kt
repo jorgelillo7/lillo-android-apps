@@ -80,6 +80,23 @@ class JaleoTextsTest {
     }
 
     @Test
+    fun aTimeThatIsNoTimeOfDayIsNotShown() {
+        val match = StadiumEvent("m", "M", Kind.MATCH, days = listOf("2026-11-25"), time = "por c")
+        assertEquals("Partido", texts.what(match))
+        assertEquals("Partido · 21:00", texts.what(match.copy(time = "21:00")))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun aMaybeReadsRightForEveryKindOfEvent() {
+        fun maybe(kind: Kind) = texts.maybe(StadiumEvent("m", "M", kind, days = emptyList()))
+        assertEquals(
+            listOf("Maybe a match", "Maybe a final", "Maybe a concert", "Maybe an event"),
+            Kind.entries.map(::maybe)
+        )
+    }
+
+    @Test
     fun theEveningTitleNamesTheDayAndTheMorningOneSaysToday() {
         val spain = StadiumEvent(
             "espana-vs-inglaterra",

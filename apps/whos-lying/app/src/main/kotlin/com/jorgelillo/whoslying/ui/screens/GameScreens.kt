@@ -1,5 +1,6 @@
 package com.jorgelillo.whoslying.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -387,6 +388,8 @@ internal fun CountdownScreen(starter: String, onDone: () -> Unit) {
             }
             done()
         }
+        // Three seconds long: a back here would only throw the round away.
+        BackHandler {}
         LilloPage(title = null, onBack = null, background = Neon.RevealBackdrop, readable = true) {
             Spacer(Modifier.weight(1f))
             Text(

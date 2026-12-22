@@ -23,6 +23,16 @@ func test_members_spread_over_the_poses() -> void:
 	assert_eq(shown, 10, "every member drawn once")
 
 
+func test_the_step_changes_as_often_as_the_poses() -> void:
+	var crowd := _crowd(4)
+	crowd.set_process(false)
+	assert_eq(crowd.step(), 0)
+	crowd._process(0.1)
+	assert_eq(crowd.step(), 0, "the same pose, nothing to place again")
+	crowd._process(0.05)
+	assert_eq(crowd.step(), 1, "8 steps a second")
+
+
 func test_a_single_pose_behaves_like_a_still_crowd() -> void:
 	var crowd := _crowd(1)
 	crowd.show_points(PackedVector3Array([Vector3.ZERO, Vector3.ONE]))

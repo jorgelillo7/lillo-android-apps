@@ -1,9 +1,9 @@
 # engine/
 
 Games built on a game engine (Godot today) instead of Kotlin and Compose: Summandos,
-El Gran Llorón ("¿Quién llora esta jornada?", League Cards 3.0: penalties with cards) and
+El Gran Llorón ("¿Quién llora esta jornada?", League Cards 3.0: penalties with cards),
 Putt Dash ("¿Hoyo en uno?", a minigolf race; its ball is our own simulation, not the
-engine's physics).
+engine's physics) and Lillomon (a monster-taming RPG, in open testing).
 Games written in Compose, such as `whos-lying` or `slipper`, stay in `apps/`: this folder is
 about the tool, not the genre. Plans: [docs/plans/fake-ad-games.md](../docs/plans/fake-ad-games.md) and
 [the technology study](../docs/plans/fake-ad-games-tech.md). Working on a game: the
@@ -40,6 +40,7 @@ engine/
                               (pop-ins, squishy buttons, rising numbers, confetti), LilloSafeArea,
                               LilloAbout (name, version, credit blocks with links; shrinks to
                               fit), LilloInfoCard (titled sections, each with an optional icon, for How to play), LilloSwatchPicker,
+                              LilloFit (a card too tall for the screen moves up, then shrinks),
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),

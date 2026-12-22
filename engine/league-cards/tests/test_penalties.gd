@@ -262,6 +262,11 @@ func test_the_gafe_either_trips_the_keeper_or_slips() -> void:
 		seen[k.why] = true
 		assert_eq(k.result, "goal" if k.why == "gafe_bien" else "miss", k.why)
 	assert_eq(seen.keys().size(), 2, "both ways happen")
+	for n in 60:
+		var s := Shootout.new(_side("gafe"), {"id": "pulpo", "level": 1}, _side("ariete"), {"id": "candado", "level": 1}, "manu", n)
+		var k := s.kick(0, 0, Vector2(2.0, 0.3), Shootout.RIGHT)
+		assert_eq(k.result, "miss")
+		assert_ne(k.why, "gafe_bien", "no tale of a tripping keeper on a shot that missed by itself")
 
 
 func test_the_audio_keeps_the_rival_keeper_in_the_centre() -> void:

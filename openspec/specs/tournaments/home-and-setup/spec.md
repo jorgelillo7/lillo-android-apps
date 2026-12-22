@@ -4,7 +4,7 @@ The home that summarises the library, the setup screen that starts a tournament 
 
 - **Source:** `apps/tournaments/app/` (`ui/home/`, `ui/setup/`, `ui/stats/`)
 - **Verified by:** `apps/tournaments/app/src/test/` (`HomeScreenTest`, `NewTournamentScreenTest`,
-  `StatsScreenTest`, `TournamentScreensScreenshotTest`)
+  `StatsScreenTest`, `TournamentScreensScreenshotTest`, `SetupAndSwissScreenshotTest`)
 
 ---
 
@@ -44,6 +44,10 @@ changes it.
 - *Verifies:* `namesUsedBeforeAreOfferedAsChipsUntilTheyAreInTheList`,
   `gamesPlayedBeforeAreChipsThatFillTheGameAndTapAgainClearsIt`, `aKnockoutThatIsNotAPowerOfTwoSaysHowManyGetABye`,
   `theDatePickerKeepsTheDayWhenOkedUntouchedOrCancelled`
+
+#### Scenario: a screen reader changes the rounds
+- **WHEN** a Swiss of six is set up **THEN** the buttons beside the rounds read "One round more" and "One round less", and take 3 to 4 and back
+- *Verifies:* `theRoundsButtonsSayWhatTheyChange`
 
 ### Requirement: The hall of fame can be narrowed to one game
 

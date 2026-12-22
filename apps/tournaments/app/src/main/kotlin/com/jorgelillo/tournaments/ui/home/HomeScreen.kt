@@ -23,9 +23,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -52,6 +54,7 @@ import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
+import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.theme.Arena
 import com.jorgelillo.tournaments.ui.theme.ArenaNight
@@ -93,8 +96,10 @@ internal fun HomeScreen(
         },
         readable = true
     ) {
-        if (library.tournaments.isEmpty()) {
-            Summary(library)
+        // Sorting asks who won each tournament, which for a Swiss one is its whole table: once per library.
+        val sorted = remember(library) { library.sorted }
+        if (sorted.isEmpty()) {
+            Summary(sorted)
             if (short) {
                 Spacer(Modifier.weight(1f))
             } else {
@@ -113,25 +118,24 @@ internal fun HomeScreen(
             return@LilloPage
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Summary(library) }
+            item { Summary(sorted) }
             if (short) {
                 item {
                     LilloBigButton(stringResource(R.string.new_tournament), onNew, modifier = Modifier.testTag("new"))
                 }
             }
-            items(library.sorted, key = { it.id }) { TournamentCard(it, onClick = { onOpen(it) }) }
+            items(sorted, key = { it.id }) { TournamentCard(it, onClick = { onOpen(it) }) }
             item { Spacer(Modifier.height(4.dp)) }
         }
     }
 }
 
-/** The library at a glance: how many are running and finished, what to play next, the last champion. */
+/** The library, [sorted], at a glance: how many are running and finished, what to play next, the last champion. */
 @Composable
-private fun Summary(library: Library) {
-    val running = library.sorted.filter { it.champion == null }
-    val finished = library.sorted.filter { it.champion != null }
+private fun Summary(sorted: List<Tournament>) {
+    val (finished, running) = remember(sorted) { sorted.partition { it.isOver } }
     val chips = buildList {
-        if (library.tournaments.isEmpty()) add(HeroChip(stringResource(R.string.hero_first), "hero_first"))
+        if (sorted.isEmpty()) add(HeroChip(stringResource(R.string.hero_first), "hero_first"))
         running.firstOrNull()?.let { next ->
             val pending = Tournaments.pending(next).size
             val text = if (pending > 0) {
@@ -141,13 +145,19 @@ private fun Summary(library: Library) {
             }
             add(HeroChip(text, "hero_next"))
         }
-        finished.firstOrNull()?.let { it.player(it.champion) }?.let {
-            add(HeroChip(stringResource(R.string.hero_last_champion, it.name), "hero_champion"))
+        finished.firstOrNull()?.let { last ->
+            // One line: how many share a title fits in it, their names do not. The card has them.
+            val text = if (last.champions.size > 1) {
+                stringResource(R.string.hero_last_champions, last.champions.size)
+            } else {
+                stringResource(R.string.hero_last_champion, last.player(last.champion)?.name.orEmpty())
+            }
+            add(HeroChip(text, "hero_champion"))
         }
     }
     LilloSummaryHero(
         title = stringResource(R.string.hero_title),
-        subtitle = if (library.tournaments.isEmpty()) {
+        subtitle = if (sorted.isEmpty()) {
             stringResource(R.string.hero_none)
         } else {
             listOf(
@@ -167,7 +177,9 @@ private fun Summary(library: Library) {
 
 @Composable
 private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
-    val champion = t.player(t.champion)
+    val resources = LocalResources.current
+    val champion = remember(t, resources) { resources.championNames(t) }
+    val shared = remember(t) { t.champions.size > 1 }
     Row(
         Modifier
             .fillMaxWidth()
@@ -207,11 +219,16 @@ private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val pending = Tournaments.pending(t).size
+            val pending = remember(t) { Tournaments.pending(t).size }
             Text(
                 when {
-                    champion != null -> stringResource(R.string.status_champion, champion.name)
+                    champion != null -> stringResource(
+                        if (shared) R.string.status_champions else R.string.status_champion,
+                        champion
+                    )
+
                     pending > 0 -> pluralStringResource(R.plurals.status_pending, pending, pending)
+
                     else -> stringResource(R.string.status_next_round)
                 },
                 color = if (champion != null) Arena.GoldText else Arena.AccentText,

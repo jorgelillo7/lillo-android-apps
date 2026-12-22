@@ -8,7 +8,7 @@ win, and a match of several games crowns whoever scored most.
   `apps/whos-lying/app/` (`GameViewModel`, the home)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`,
   `ExhaustiveGameTest`, `GameSerializationTest`, `SampleRoundTest`), `apps/whos-lying/app/src/test/`
-  (`GameViewModelTest`, `GameFlowTest`, `WelcomeNoteFlowTest`, `RoundsDialogTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
+  (`GameViewModelTest`, `GameFlowTest`, `WelcomeNoteFlowTest`, `RoundsDialogTest`, `PackEditScreenTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
 
 ---
 
@@ -156,7 +156,7 @@ would let a match end without anyone having played it.
 
 ### Requirement: Setup keeps the players and limits valid
 
-Names SHALL be trimmed and blanks and case-insensitive duplicates skipped; a player SHALL be
+Names SHALL be trimmed, typed up to `Rules.MAX_NAME` = 20 characters (never cut through an emoji), and blanks and case-insensitive duplicates skipped; a player SHALL be
 renamed in place, keeping their points; every change to the group SHALL set rounds and
 discussion time to what suits its size (`Match.recommendedRounds`, a minute per player), except that a
 match in progress (`Match.inProgress`) keeps the length it has; no change to
@@ -182,7 +182,8 @@ word. A whole game SHALL be playable from the welcome screen to catching the imp
 - **WHEN** four players have played 3 rounds of 10 and nine more join (13 are recommended 3 rounds) **THEN** the match length stays 10 and the discussion time follows the group; picking 3 rounds in setup makes it 5, and the next start keeps the scores and the 3 rounds played
 - **WHEN** 7 of 10 rounds are played **THEN** a pick of 5 or 7 becomes 10 and past every option it becomes no limit; before a match, or once it is over, the length asked for stands
 - **WHEN** the match length dialog opens with 6 of 10 rounds played **THEN** 3 and 5 are unavailable and tapping one picks nothing, while 7, 10 and no limit can be picked; with no round played, or the match over, every length can be picked
-- *Verifies:* `renamingAPlayerKeepsTheirPlaceAndPoints`, `aRenamedPlayerKeepsTheirScore`,
+- **WHEN** a longer name is typed or pasted **THEN** it stops at the limit, dropping a whole emoji rather than half of one
+- *Verifies:* `aCutNameKeepsWholeEmoji`, `renamingAPlayerKeepsTheirPlaceAndPoints`, `aRenamedPlayerKeepsTheirScore`,
   `theGroupSizeSetsRoundsAndDiscussionTime`, `setupMysteriousAtTheCap`,
   `setupChaosHasNoImpostorCount`, `theGroupIsOneRowAwayFromSetup`,
   `theCapWarningAtThreePlayersIsSingular`, `theCapWarningAtTwentyFourPlayersAllowsTwelve`,
@@ -288,6 +289,25 @@ A timer the group can pause keeps a debate moving without cutting off a good arg
 #### Scenario: the clock runs out
 - **WHEN** three players reach the debate and the timer is tapped **THEN** it stands still well past the discussion time; tapped again, at zero "Time's up!" shows and the vote opens forced, with no way back to the debate, and back leaves the vote on screen
 - *Verifies:* `theDiscussionTimerPausesAndThenForcesTheVote`
+
+### Requirement: A round is never lost to a stray tap, nor to a sleeping phone
+
+Leaving the reveal or the debate (talking or drawing), by back or by the arrow, SHALL ask first;
+back then goes to setup and the arrow to the home. "End and reveal" SHALL ask before it shows
+everyone's role. Back SHALL do nothing during the three-second countdown. From the first card to who
+was voted out, the phone's screen SHALL stay on.
+
+The phone goes from hand to hand, and lies on the table for minutes while the group talks.
+
+#### Scenario: leaving and ending
+- **WHEN** back is pressed on the reveal or the debate and "Cancel" tapped **THEN** the round goes on; **WHEN** "Leave the round" is tapped, even as time runs out **THEN** setup shows
+- **WHEN** "End and reveal" is tapped and cancelled **THEN** the round goes on; confirmed **THEN** the result shows, ended early
+- *Verifies:* `leavingARoundOrEndingItAsksFirst`, `aRoundLeftOnPurposeGoesBackToSetup`,
+  `aRoundLeftAsTimeRunsOutGoesBackToSetup`
+
+#### Scenario: the screen stays on
+- **WHEN** the cards are revealed and the group debates **THEN** the screen is kept on; **WHEN** the result shows **THEN** it is not
+- *Verifies:* `theScreenStaysOnDuringARoundAndNotAfterIt`
 
 ### Requirement: In drawing mode the canvas lasts the game
 

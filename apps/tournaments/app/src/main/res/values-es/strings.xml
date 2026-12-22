@@ -9,6 +9,7 @@
         <item quantity="other">%d jugadores</item>
     </plurals>
     <string name="status_champion">🏆 %s</string>
+    <string name="status_champions">🏆 Título compartido: %s</string>
     <plurals name="status_pending">
         <item quantity="one">En juego · falta %d partida</item>
         <item quantity="many">En juego · faltan %d partidas</item>
@@ -51,6 +52,8 @@
     <string name="best_of_one">A una</string>
     <string name="best_of_n">Al mejor de %d</string>
     <string name="setup_swiss_rounds">Rondas</string>
+    <string name="setup_rounds_less">Una ronda menos</string>
+    <string name="setup_rounds_more">Una ronda más</string>
     <string name="setup_top_cut">Después, eliminatoria con</string>
     <string name="setup_top_cut_none">No</string>
     <string name="setup_top_cut_n">Top %d</string>
@@ -81,12 +84,20 @@
     <string name="round_of_16">Octavos</string>
     <string name="top_cut_prefix">Eliminatoria</string>
     <string name="champion_label">Campeón</string>
+    <string name="champions_label">Título compartido</string>
+    <plurals name="champions_more">
+        <item quantity="one">%1$s y %2$d más</item>
+        <item quantity="many">%1$s y %2$d más</item>
+        <item quantity="other">%1$s y %2$d más</item>
+    </plurals>
     <string name="match_bye">%s pasa directo</string>
     <string name="match_rematch">Revancha</string>
     <string name="match_draw">Empate</string>
     <string name="match_tbd">Por decidir</string>
     <string name="match_tap_to_score">Toca para apuntar el resultado</string>
     <string name="bracket_fit">Ajustar</string>
+    <string name="bracket_zoom_out">Alejar</string>
+    <string name="bracket_zoom_in">Acercar</string>
     <string name="bracket_bye">pase directo</string>
     <string name="action_redraw">Volver a sortear</string>
     <string name="action_unpair">Deshacer emparejamientos de la última ronda</string>
@@ -153,6 +164,7 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: toca la siguiente ronda</string>
     <string name="hero_last_champion">🏆 Último campeón: %s</string>
+    <string name="hero_last_champions">🏆 Último título, compartido entre %d</string>
     <string name="hero_first">👑 Crea el primero: eliminatoria o suizo</string>
     <string name="hero_none">Aún no hay ninguno</string>
 </resources>

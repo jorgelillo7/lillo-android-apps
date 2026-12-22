@@ -126,6 +126,10 @@ var menu_title: Label
 var corner_row: HBoxContainer
 ## (number) -> Dictionary: the boss look of a level of the mode on the map (SummandosLevel.boss_look).
 var boss_of: Callable
+## The level map's tiles on show, by level.
+var _tiles := {}
+## The tile show_waiting set beating, 0 when none.
+var _waiting := 0
 ## Where a won level's cheering crossbowman stands on the result card.
 var result_cheer: Control
 
@@ -589,6 +593,7 @@ func _gloss(button: Control, radius := 14) -> void:
 ## A level map tile's dressing: a gloss on every tile, the boss's portrait on a boss level, and the
 ## next level to play pulsing.
 func _dress_tile(number: int, button: Button, side: float) -> void:
+	_tiles[number] = button
 	_gloss(button)
 	if number % 5 == 0 and boss_of.is_valid():
 		var frame := PanelContainer.new()
@@ -607,9 +612,37 @@ func _dress_tile(number: int, button: Button, side: float) -> void:
 		button.add_child(frame)
 	if number == level_map.next_to_play() and not button.disabled:
 		button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
-		var beat := button.create_tween().set_loops()
-		beat.tween_property(button, "scale", Vector2.ONE * 1.08, 0.45).set_trans(Tween.TRANS_SINE)
-		beat.tween_property(button, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
+		_beat(button, 1.08, 0.45)
+
+
+## `button` beats between its size and `reach` times it, each way in `seconds`, in place of any beat it
+## had; a `reach` of 1 leaves it still.
+func _beat(button: Button, reach: float, seconds := 0.0) -> void:
+	if button.has_meta("beat"):
+		(button.get_meta("beat") as Tween).kill()
+		button.remove_meta("beat")
+		button.scale = Vector2.ONE
+	if reach == 1.0:
+		return
+	var beat := button.create_tween().set_loops()
+	beat.tween_property(button, "scale", Vector2.ONE * reach, seconds).set_trans(Tween.TRANS_SINE)
+	beat.tween_property(button, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_SINE)
+	button.set_meta("beat", beat)
+
+
+## Level `number`'s tile beats while the level is still being made, so the tap shows it was taken; the
+## one waited for before goes back to how it was.
+func show_waiting(number: int) -> void:
+	if is_instance_valid(_tiles.get(_waiting)):
+		var next := _waiting == level_map.next_to_play()
+		_beat(_tiles[_waiting], 1.08 if next else 1.0, 0.45)
+	_waiting = 0
+	if not is_instance_valid(_tiles.get(number)):
+		return
+	_waiting = number
+	var button: Button = _tiles[number]
+	button.pivot_offset = button.size * 0.5
+	_beat(button, 0.92, 0.2)
 
 
 ## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
@@ -728,21 +761,39 @@ func _clear_corner() -> void:
 		centre.offset_top = drop * 2.0
 
 
-## The settings card: sound, music and vibration switches, night mode, squad colour, About.
+## The settings card: sound, music and vibration switches, night mode, squad colour, About. Sideways
+## the switches stand beside the other buttons, since one column is as tall as the screen.
 func _build_settings() -> Control:
 	var screen := _screen()
 	var box := _column(screen, true)
 	box.add_child(LilloTheme.title(texts.settings, 48))
+	var sides := BoxContainer.new()
+	sides.add_theme_constant_override("separation", 18)
+	box.add_child(sides)
+	var columns: Array[VBoxContainer] = []
+	for i in 2:
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", 18)
+		sides.add_child(column)
+		columns.append(column)
+	var lay_out := func() -> void:
+		var area := get_viewport().get_visible_rect().size
+		sides.vertical = area.y > area.x
+		for column in columns:
+			column.custom_minimum_size.x = 0.0 if sides.vertical else 300.0
+	get_viewport().size_changed.connect(lay_out)
+	lay_out.call()
 	for entry in [["sound", audio.sound_on, audio.set_sound], ["music", audio.music_on, audio.set_music],
 			["vibration", audio.vibration_on, audio.set_vibration]]:
 		var button := _switch(entry[0], entry[1], entry[2])
 		button.name = entry[0]
-		box.add_child(button)
+		columns[0].add_child(button)
 	var night: bool = LilloSettings.read("night", false)
-	box.add_child(LilloTheme.button(texts.night_on if night else texts.night_off, func() -> void: night_toggled.emit(), 26, 64.0))
-	box.add_child(LilloTheme.button(texts.colour, show_screen.bind("colours"), 26, 64.0))
-	box.add_child(LilloTheme.button(texts.about, show_screen.bind("about"), 26, 64.0))
-	box.add_child(LilloTheme.button(texts.close, show_screen.bind("menu"), 26, 64.0))
+	columns[1].add_child(LilloTheme.button(texts.night_on if night else texts.night_off, func() -> void: night_toggled.emit(), 26, 64.0))
+	columns[1].add_child(LilloTheme.button(texts.colour, show_screen.bind("colours"), 26, 64.0))
+	columns[1].add_child(LilloTheme.button(texts.about, show_screen.bind("about"), 26, 64.0))
+	columns[1].add_child(LilloTheme.button(texts.close, show_screen.bind("menu"), 26, 64.0))
 	return screen
 
 

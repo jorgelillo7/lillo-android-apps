@@ -6,6 +6,10 @@ extends RefCounted
 
 ## Days a table is kept: today's and yesterday's.
 const KEEP_DAYS := 2
+## Friends a day's table holds: a run beyond them takes the slowest one's place.
+const MAX_ROWS := 24
+## Ghosts raced on a hole at once: the fastest on it.
+const MAX_GHOSTS := 8
 
 
 static func best(hole_id: String, path := LilloSettings.PATH) -> int:
@@ -290,7 +294,8 @@ static func table(day: int, path := LilloSettings.PATH) -> Dictionary:
 
 ## Adds a friend's run (decoded) to its day's table. Refused, with the reason, when it is the
 ## player's own, from another day than today or yesterday, not for that day's round, or played
-## on another twist than that day's (a game from before twists plays every day plain).
+## on another twist than that day's (a game from before twists plays every day plain), or no
+## faster than anyone on a full table.
 static func receive(run: Dictionary, code: String, today: int, path := LilloSettings.PATH) -> String:
 	if run.is_empty():
 		return "invalid"
@@ -307,6 +312,14 @@ static func receive(run: Dictionary, code: String, today: int, path := LilloSett
 	if int(run.get("twist", MinigolfTwist.NONE)) != MinigolfTwist.of_day(run.day):
 		return "twist"
 	var day_table := table(run.day, path)
+	if day_table.size() >= MAX_ROWS and not day_table.has(run.id):
+		var slowest: Variant = null
+		for id in day_table:
+			if slowest == null or day_table[id].total > day_table[slowest].total:
+				slowest = id
+		if day_table[slowest].total <= MinigolfShareCode.total(run):
+			return "full"
+		day_table.erase(slowest)
 	day_table[run.id] = {"name": run.name, "avatar": run.avatar, "ball": run.ball, "flag": run.get("flag", 0),
 		"total": MinigolfShareCode.total(run), "holes": run.holes.map(func(h: Dictionary) -> int: return h.ticks),
 		"code": code}
@@ -336,12 +349,16 @@ static func standings(day: int, path := LilloSettings.PATH) -> Array:
 	return rows
 
 
-## Today's ghosts for a hole from the table: [{name, avatar, ball, trail, ghost}].
+## The MAX_GHOSTS fastest ghosts on a hole from the day's table: [{name, avatar, ball, trail, ghost}].
 static func ghosts(day: int, hole_id: String, path := LilloSettings.PATH) -> Array:
 	var out := []
-	var day_table := table(day, path)
-	for id in day_table:
-		var run := MinigolfShareCode.read(day_table[id].code)
+	var place := MinigolfDaily.round_of(day).find(hole_id)
+	if place < 0:
+		return out
+	var rows: Array = table(day, path).values()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.holes[place] < b.holes[place])
+	for row in rows.slice(0, MAX_GHOSTS):
+		var run := MinigolfShareCode.read(row.code)
 		for h in run.get("holes", []):
 			if h.hole == hole_id:
 				out.append({"name": run.name, "avatar": run.avatar, "ball": run.ball, "trail": run.trail, "ghost": h.ghost})

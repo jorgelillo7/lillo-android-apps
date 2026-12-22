@@ -106,11 +106,15 @@ temperament and nothing else.
 
 Every species SHALL have a name, figures, a picture and a bestiary page in both languages. The
 bestiary keeps what was met and what was had; the box opens anywhere and never takes the last
-creature able to fight.
+creature able to fight. The page of a creature of two elements SHALL say what either of them beats,
+and what beats it with both taken together.
 
 #### Scenario: whole and kept
 - **WHEN** any species is read **THEN** it has every field, a page in Spanish and English and a don
+- **WHEN** the page of a creature of wind and light is open **THEN** it beats earth and darkness and loses to rock and darkness
 - **WHEN** the last standing creature is sent to the box **THEN** it stays in the team
 - *Verifies:* `test_every_creature_is_whole`, `test_every_species_has_a_bestiary_page_in_both_languages`,
   `test_both_languages_have_the_same_texts`, `test_the_bestiary_keeps_what_was_met_and_what_was_had`,
+  `test_a_page_reads_both_elements_of_a_creature_together`,
+  `test_a_bestiary_page_shows_what_both_elements_say`,
   `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`

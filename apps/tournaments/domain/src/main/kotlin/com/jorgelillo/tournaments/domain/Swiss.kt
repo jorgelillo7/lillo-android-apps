@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.domain
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
+import kotlin.math.round
 import kotlin.random.Random
 
 /**
@@ -21,15 +22,42 @@ data class Standing(
     val gameWinRate: Double,
     /** Opponents' game-win percentage, the third. */
     val opponentsGameWinRate: Double
-)
+) {
+    /** Nothing in the rules separates the two: same points and same tie-breakers. */
+    fun isLevelWith(other: Standing): Boolean = points == other.points &&
+        opponentsWinRate == other.opponentsWinRate &&
+        gameWinRate == other.gameWinRate &&
+        opponentsGameWinRate == other.opponentsGameWinRate
+}
 
 object Standings {
     const val WIN = 3
     const val DRAW = 1
     private const val FLOOR = 1.0 / 3
 
+    /** The table decides the title: every round of a Swiss without a cut is in. */
+    private fun decides(t: Tournament): Boolean = t.format == Format.SWISS && t.topCut == 0 && t.isSwissOver
+
+    /**
+     * The place of each row of [table] (`of(t)`): in a finished Swiss without a cut, players level on
+     * everything share theirs (1, 1, 3); before that, or with a cut to seed, one each, in table order.
+     */
+    fun places(t: Tournament, table: List<Standing>): List<Int> {
+        val decides = decides(t)
+        return table.mapIndexed { i, row -> if (decides) table.indexOfFirst(row::isLevelWith) + 1 else i + 1 }
+    }
+
     /** Ranking after the Swiss rounds played so far (or of all matches in an elimination). */
     fun of(t: Tournament): List<Standing> {
+        val decides = decides(t)
+
+        // An average's last digits depend on the order it is added up in: rounded, equal ones are equal.
+        // Only for the title: while rounds are still paired, the pairings stay the released ones.
+        fun mean(rates: List<Double>): Double = when {
+            rates.isEmpty() -> 0.0
+            decides -> round(rates.average() * 1e9) / 1e9
+            else -> rates.average()
+        }
         val stage = if (t.format == Format.SWISS) Stage.SWISS else Stage.ELIMINATION
         val played = t.matches.filter { it.stage == stage && it.isDone(t.bestOf) }
         fun record(p: Int): Triple<Int, Int, Int> {
@@ -66,9 +94,9 @@ object Standings {
                 wins = w,
                 draws = d,
                 losses = l,
-                opponentsWinRate = if (opponents.isEmpty()) 0.0 else opponents.map(::matchWinRate).average(),
+                opponentsWinRate = mean(opponents.map(::matchWinRate)),
                 gameWinRate = gameWinRate(p),
-                opponentsGameWinRate = if (opponents.isEmpty()) 0.0 else opponents.map(::gameWinRate).average()
+                opponentsGameWinRate = mean(opponents.map(::gameWinRate))
             )
         }.sortedWith(
             compareByDescending<Standing> { it.points }

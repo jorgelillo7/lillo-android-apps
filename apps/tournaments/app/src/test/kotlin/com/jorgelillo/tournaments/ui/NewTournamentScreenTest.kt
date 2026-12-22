@@ -60,6 +60,20 @@ class NewTournamentScreenTest {
         LilloTheme(ArenaDark) { NewTournamentScreen(Library(), newId = { "t1" }, onCreate = onCreate, onBack = {}) }
     }
 
+    /** What the − and + of the rounds do, said for a screen reader. */
+    @Test
+    fun theRoundsButtonsSayWhatTheyChange() {
+        setup {}
+        compose.onNodeWithTag("player").performTextInput("Ann, Bob, Cat, Dan, Eve, Fay")
+        compose.onNodeWithTag("player").performImeAction()
+        compose.onNodeWithTag("format_1").performClick()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("rounds_more"))
+        compose.onNodeWithContentDescription("One round more").performClick()
+        compose.onNodeWithTag("rounds").assertTextEquals("4")
+        compose.onNodeWithContentDescription("One round less").performClick()
+        compose.onNodeWithTag("rounds").assertTextEquals("3")
+    }
+
     /** A pasted list past the limit adds who fits and says how many were left out. */
     @Test
     fun aPastedListPastSixtyFourSaysHowManyWereLeftOut() {

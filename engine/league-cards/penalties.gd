@@ -37,6 +37,9 @@ var s: Shootout
 var mode := CUP
 ## Two players: their seats and their teams (Cup-shaped runs, for the pack and the cards).
 var duo: Array = []
+## The managers of the shootout on screen, by side. Kept until the next one: the tournament's run is
+## gone by the time its last scoreboard is drawn.
+var _seats := ["guest", "guest"]
 var view: PenaltyView
 var hud: Control
 var audio: LilloAudio
@@ -48,6 +51,8 @@ var _keeping := false
 var _shooter := 0
 var _dive := Shootout.CENTRE
 var _dragging := false
+## The touch that is aiming; any other is ignored until it lifts.
+var _finger := 0
 var _aim: Variant = null
 var _pending_aim := Vector2.ZERO
 var _top: Control
@@ -55,7 +60,7 @@ var _hand: HBoxContainer
 var _help: Label
 var _last_kick := {}
 var _pack_buttons: Array = []
-## The Android back gesture: closes the leave-the-shootout question, asks it during a shootout,
+## The Android back gesture: closes the question on show, asks whether to leave during a shootout,
 ## otherwise steps up from the screen on show; the home quits.
 var back := LilloBack.new()
 ## The screen on show, by name; `_redraw` builds it again when the phone turns, `_up` is where back
@@ -66,7 +71,7 @@ var _up := Callable()
 var _screen_id := 0
 var _redrawing := false
 var _was_wide := false
-## The "leave the shootout?" question while it is open; the game is paused under it.
+## The question on show (leave the shootout, drop the tournament); the game is paused under it.
 var _asking: Control
 ## The settled end of the tournament shootout just decided, until its end screen shows.
 var _settled := {}
@@ -222,12 +227,11 @@ func _home() -> void:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	page.offset_left = 30
 	page.offset_right = -30
-	page.offset_top = 10 if wide else 50
 	page.offset_bottom = -10 if wide else -30
 	page.add_theme_constant_override("separation", 30 if wide else 10)
 	page.alignment = BoxContainer.ALIGNMENT_CENTER
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(page)
+	LilloFit.hang(hud, page, 10.0 if wide else 50.0)
 	# Sideways the title and the buttons share the width, up to 560 each (a tablet is short of 1200).
 	var half := minf(560.0, (size.x - 90.0) / 2.0)
 	page.add_child(_title_block(half if wide else 640.0, 150.0 if wide else 230.0))
@@ -250,7 +254,7 @@ func _home() -> void:
 		LilloFx.squishy(b)
 	var change := ["Cambiar mánager", func() -> void: _pick_seat("¿QUIÉN ERES?", "", func(seat: String) -> void: _home())]
 	if p.run != null:
-		buttons.add_child(_pair(["Nuevo torneo", _cup_begin], change))
+		buttons.add_child(_pair(["Nuevo torneo", _ask_new_cup], change))
 	else:
 		buttons.add_child(_pair(change))
 	_notice_label(buttons)
@@ -414,6 +418,14 @@ func _cup_begin() -> void:
 		return
 	_new_cup()
 	_bracket()
+
+
+## A new tournament would drop the one under way, team and all: asked first.
+func _ask_new_cup() -> void:
+	_question("NewCup", "¿EMPIEZAS DE CERO?", "Pierdes el torneo que tienes a medias, con las cartas de tu equipo.",
+		"SEGUIR CON EL MÍO", "EMPEZAR OTRO", func() -> void:
+			_keep_playing()
+			_cup_begin())
 
 
 func _new_cup() -> void:
@@ -680,9 +692,7 @@ func _duo_match() -> void:
 
 
 func _seat_of(side: int) -> String:
-	if mode == DUO:
-		return duo[side].seat
-	return p.run.seat if side == 0 else s.rival
+	return _seats[side]
 
 
 ## Two players: the shot is chosen and hidden; the keeper takes the phone before seeing anything.
@@ -746,6 +756,7 @@ func _start(shootout: Shootout) -> void:
 	_screen("shootout", Callable(), Callable())
 	_notice = ""
 	s = shootout
+	_seats = [duo[0].seat, duo[1].seat] if mode == DUO else [p.run.seat, s.rival]
 	_build_hud()
 	audio.play("whistle")
 	_next()
@@ -946,6 +957,12 @@ func _input(event: InputEvent) -> void:
 func _handle(event: InputEvent) -> void:
 	if s == null or busy or _keeping or chosen < 0:
 		return
+	# Android's touches come twice, as themselves and as a mouse: the copy is left out.
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	var finger: int = event.index if event is InputEventScreenTouch or event is InputEventScreenDrag else 0
+	if _dragging and finger != _finger:
+		return
 	var pos := Vector2.ZERO
 	var down := false
 	var up := false
@@ -965,12 +982,16 @@ func _handle(event: InputEvent) -> void:
 		return
 	if down:
 		_dragging = true
+		_finger = finger
 	if (down or moved) and _dragging:
 		_aim = view.screen_to_goal(pos)
 		view.show_aim(_aim)
 	if up and _dragging:
 		_dragging = false
-		if _aim != null:
+		if event.canceled:
+			# Android took the touch away (a back swipe, the notification shade): no shot.
+			view.show_aim(null)
+		elif _aim != null:
 			if mode == DUO:
 				_curtain(_aim)
 			else:
@@ -1157,7 +1178,7 @@ func _result(end: Dictionary) -> void:
 		if top:
 			top.visible = not wide
 	var column := UI.card(hud, 60 if wide else 220)
-	column.get_parent().name = "Result"
+	column.get_parent().get_parent().name = "Result"
 	match end.kind:
 		"duo":
 			column.add_child(UI.label("¡GANA %s!" % P.manager_name(end.winner), true, UI.TITLE_L, Palette.GOLD))
@@ -1201,11 +1222,18 @@ func _give_up() -> void:
 
 ## Back during a shootout: the game pauses under a question, so a stray swipe never throws it away.
 func _ask_to_leave() -> void:
-	get_tree().paused = true
 	_dragging = false
 	view.show_aim(null)
+	var why := "Cuenta como derrota, pero sigues en el torneo: la repites con otra tanda." if mode == CUP else "Nadie gana esta tanda."
+	_question("Leave", "¿DEJAS LA TANDA?", why, "SEGUIR JUGANDO", "SALIR", _leave)
+
+
+## A question over the whole screen, the game paused under it: `stay` closes it, as back does; `go`
+## runs `then`.
+func _question(cover_name: String, heading: String, why: String, stay: String, go: String, then: Callable) -> void:
+	get_tree().paused = true
 	var cover := ColorRect.new()
-	cover.name = "Leave"
+	cover.name = cover_name
 	cover.process_mode = Node.PROCESS_MODE_ALWAYS
 	cover.color = Color(Palette.INK, 0.88)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1222,11 +1250,10 @@ func _ask_to_leave() -> void:
 	column.custom_minimum_size = Vector2(560, 0)
 	column.add_theme_constant_override("separation", 20)
 	cover.add_child(column)
-	column.add_child(UI.label("¿DEJAS LA TANDA?", true, UI.TITLE_L, Color.WHITE))
-	var why := "Cuenta como derrota, pero sigues en el torneo: la repites con otra tanda." if mode == CUP else "Nadie gana esta tanda."
+	column.add_child(UI.label(heading, true, UI.TITLE_L, Color.WHITE))
 	column.add_child(UI.label(why, false, UI.TEXT, Palette.MUTED))
-	column.add_child(UI.button("SEGUIR JUGANDO", Palette.BRAND, _keep_playing, UI.BUTTON_MAIN, 96))
-	column.add_child(UI.button("SALIR", Palette.SECONDARY, _leave, UI.BUTTON, 64))
+	column.add_child(UI.button(stay, Palette.BRAND, _keep_playing, UI.BUTTON_MAIN, 96))
+	column.add_child(UI.button(go, Palette.SECONDARY, then, UI.BUTTON, 64))
 
 
 func _keep_playing() -> void:

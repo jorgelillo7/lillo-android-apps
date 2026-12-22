@@ -106,7 +106,8 @@ exactly as it was and open it.
 
 Across tournaments a player SHALL be matched by name ignoring case and surrounding
 spaces (ids are per tournament), and stats SHALL be filterable by game, ignoring case. Players
-SHALL rank by titles, then finals played, then match win rate. The
+SHALL rank by titles, then finals played, then match win rate; those level on all of it and on matches
+played SHALL share their place and its medal. The
 CSV SHALL carry one row per match with a field holding a comma quoted and an inner quote
 doubled, and a text starting with `=`, `+`, `-`, `@`, a tab or a carriage return SHALL be written
 with a leading `'`: names come from links, and a spreadsheet would run them as formulas.

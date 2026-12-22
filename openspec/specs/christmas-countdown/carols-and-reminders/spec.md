@@ -9,7 +9,7 @@ that does not repeat back to back, and reminders at the moments that matter.
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`MelodyTest`,
   `ShuffledPlaylistTest`, `RemindersTest`), `apps/christmas-countdown/app/src/test/`
   (`MusicBoxPlayerTest`, `ReminderSchedulerTest`, `ReminderChainTest`, `ReminderWorkerTest`,
-  `AdventFromNotificationTest`, `CountdownFlowTest`)
+  `AdventFromNotificationTest`, `CountdownFlowTest`, `CarolsButtonTest`)
 
 ---
 
@@ -42,6 +42,30 @@ share between two threads.
 #### Scenario: stop and play while rendering
 - **WHEN** the player is stopped and started while the first carol renders **THEN** no second render starts until the first ends, and the next carol renders after it
 - *Verifies:* `aStoppedCarolStillRenderingNeverRunsAlongsideTheNextOne`
+
+### Requirement: The carols share the phone's speaker
+
+Left on, the carols SHALL start as the app opens only if nothing else is playing; asked for with the
+button, they SHALL stop other music. They SHALL play only while they hold the phone's audio focus: a
+call SHALL silence them until it ends, another player SHALL stop them, and they SHALL not start while
+the focus is refused. The button SHALL say whether they are on, so when they did not start or were
+stopped one tap is enough to hear them. Turning the phone SHALL not stop them; leaving the app SHALL.
+
+Opening a countdown must not cut off somebody's podcast.
+
+#### Scenario: a call and another player
+- **WHEN** the focus is lost for a moment and comes back **THEN** the carols stop and start again
+- **WHEN** another app takes the focus for good **THEN** they stop, give the focus up and do not start again on their own
+- **WHEN** the focus is refused **THEN** no carol starts; asked for again once it is free, they do
+- *Verifies:* `theCarolsFallSilentDuringACallComeBackAfterItAndStopForAnotherPlayer`,
+  `theCarolsDoNotStartWhileACallHoldsTheSpeaker`
+
+#### Scenario: the app opens with the carols left on
+- **WHEN** other music is playing **THEN** the carols do not start and the other music is not touched; one tap on the button starts them, turning the phone keeps them, and after another player stopped them one tap starts them again
+- **WHEN** nothing is playing **THEN** they start, and leaving the app stops them
+- *Verifies:* `theCarolsStartOnTheirOwnOnlyWhenNothingElsePlays`,
+  `openedOverOtherMusicOneTapStartsTheCarolsAndTurningThePhoneKeepsThem`,
+  `openedInSilenceTheCarolsStartAndLeavingTheAppStopsThem`
 
 ### Requirement: The playlist plays everything once a round and never repeats back to back
 

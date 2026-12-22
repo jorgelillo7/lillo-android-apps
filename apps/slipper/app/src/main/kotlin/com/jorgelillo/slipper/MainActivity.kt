@@ -39,8 +39,11 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_DEMO = "demo"
     }
 
-    /** A challenge link opened from the browser or a chat, or text shared to the app. */
+    /**
+     * A challenge link opened from the browser or a chat, or text shared to the app. A challenge is
+     * not stored, so the app reopened from Recents takes it from its link again.
+     */
     private fun handleLink(intent: Intent?) {
-        intent.sharedText()?.let(vm::importText)
+        intent.sharedText(againFromRecents = true)?.let(vm::importText)
     }
 }

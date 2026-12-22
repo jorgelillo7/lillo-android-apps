@@ -17,11 +17,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class CountdownUiState(
-    val countdown: CountdownState,
-    val sleepsMode: Boolean = false,
-    val musicEnabled: Boolean = false
-)
+data class CountdownUiState(val countdown: CountdownState, val sleepsMode: Boolean = false)
 
 class CountdownViewModel(private val app: ChristmasCountdownApplication) : ViewModel() {
 
@@ -35,8 +31,8 @@ class CountdownViewModel(private val app: ChristmasCountdownApplication) : ViewM
     }
 
     val uiState: StateFlow<CountdownUiState> =
-        combine(clock, app.settings.sleepsMode, app.settings.musicEnabled) { now, sleeps, music ->
-            CountdownUiState(ChristmasCountdown.stateAt(now), sleeps, music)
+        combine(clock, app.settings.sleepsMode) { now, sleeps ->
+            CountdownUiState(ChristmasCountdown.stateAt(now), sleeps)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

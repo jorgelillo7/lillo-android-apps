@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.jorgelillo.christmascountdown.ChristmasCountdownApplication
 import com.jorgelillo.christmascountdown.data.SettingsRepository
 import com.jorgelillo.christmascountdown.domain.AdventCalendar
 import com.jorgelillo.christmascountdown.domain.AdventDoor
@@ -38,7 +39,7 @@ data class AdventUiState(
     }
 }
 
-/** The advent calendar for today; [onResume] moves it on when the app comes back on a new day. */
+/** The advent calendar for today; [checkToday] moves it on when the day has changed. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AdventViewModel(private val settings: SettingsRepository, clock: () -> LocalDate = LocalDate::now) :
     ViewModel() {
@@ -57,12 +58,12 @@ class AdventViewModel(private val settings: SettingsRepository, clock: () -> Loc
         viewModelScope.launch { settings.markDoorOpened(year, door) }
     }
 
-    /** Back in the app: a new day may have opened another door. */
-    fun onResume() = today.check()
+    /** Back in the app, or midnight with it open: a new day may have opened another door. */
+    fun checkToday() = today.check()
 
     companion object {
-        fun factory(settings: SettingsRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { AdventViewModel(settings) }
+        fun factory(app: ChristmasCountdownApplication): ViewModelProvider.Factory = viewModelFactory {
+            initializer { AdventViewModel(app.settings) { app.now().toLocalDate() } }
         }
     }
 }

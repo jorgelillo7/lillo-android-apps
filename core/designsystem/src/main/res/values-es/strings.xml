@@ -14,6 +14,9 @@
     <string name="lillo_about_version">Versión %1$s</string>
     <string name="lillo_about_rate">Valorar en Google Play</string>
     <string name="lillo_about_privacy">Política de privacidad</string>
+    <string name="lillo_no_app_for_link">Este móvil no tiene ninguna app para abrir el enlace</string>
     <string name="lillo_import">Importar</string>
     <string name="lillo_import_body">Pega el enlace que te han mandado (o el mensaje entero). También puedes compartirlo directamente a esta app desde el chat.</string>
+    <string name="lillo_discard_text">¿Descartar los cambios?</string>
+    <string name="lillo_discard">Descartar</string>
 </resources>

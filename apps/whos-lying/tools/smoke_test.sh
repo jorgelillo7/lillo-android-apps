@@ -37,7 +37,8 @@ tap confirm_vote 1
 sleep 1; shot expose
 sleep 4
 tap keep_playing 2 2>/dev/null || true      # only shown when the game goes on
-tap reveal_all 3 2>/dev/null || true        # end it if it's still running
+# End it if it's still running; it asks first.
+if tap reveal_all 2 2>/dev/null; then tap reveal_all_confirm 3; fi
 sleep 1; shot result
 
 smoke_finish

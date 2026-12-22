@@ -42,6 +42,15 @@ differ.
 - **WHEN** the home shows a challenge from another version **THEN** the note is there; from this version it is not
 - *Verifies:* `aChallengeFromAnotherVersionIsNotedOnTheHome`, `aChallengeFromThisVersionHasNoNote`
 
+### Requirement: A challenge outlives closing the game while its link is in Recents
+
+A challenge SHALL not be stored; the game reopened from Recents with the link that brought it SHALL
+show it again.
+
+#### Scenario: reopened from Recents
+- **WHEN** Android reopens the game with a challenge link it had already delivered **THEN** the home shows the challenge
+- *Verifies:* `theChallengeIsStillThereWhenTheGameIsReopenedFromRecents`
+
 ### Requirement: A link opened during a run goes to the home once
 
 A challenge link opened while a run or its result is on screen SHALL go back to the home, where

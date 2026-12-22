@@ -33,6 +33,12 @@ var _speed := 0.0
 var _light: OmniLight3D
 var _ghost_trails: MeshInstance3D
 var _ghost_trail_mesh := ImmediateMesh.new()
+## The aim drawn now (show_aim's arguments); empty when none is.
+var _aim_shown := []
+## Dust emitters used in turn, enough for the puffs in the air at once.
+const PUFFS := 4
+var _puffs: Array[CPUParticles3D] = []
+var _next_puff := 0
 
 
 func _init(palette: Dictionary) -> void:
@@ -170,19 +176,31 @@ func _show_trail(at: Vector3) -> void:
 
 ## A puff of dust at `at` (a rail hit, a landing), `strength` 0 to 1.
 func puff(at: Vector3, colour: Color, strength: float) -> void:
+	if _puffs.size() < PUFFS:
+		_puffs.append(_dust())
+		add_child(_puffs.back())
+	var dust := _puffs[_next_puff]
+	_next_puff = (_next_puff + 1) % PUFFS
+	(dust.material_override as StandardMaterial3D).albedo_color = colour
+	dust.amount = 7 + int(strength * 7.0)
+	dust.initial_velocity_max = 1.2 + strength * 1.2
+	dust.position = at
+	dust.restart()
+
+
+func _dust() -> CPUParticles3D:
 	var dust := CPUParticles3D.new()
+	dust.emitting = false
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * 0.42
 	dust.mesh = quad
-	dust.material_override = _sprite(colour)
-	dust.amount = 7 + int(strength * 7.0)
+	dust.material_override = _sprite(Color.WHITE)
 	dust.one_shot = true
 	dust.explosiveness = 1.0
 	dust.lifetime = 0.7
 	dust.direction = Vector3.UP
 	dust.spread = 80.0
 	dust.initial_velocity_min = 0.6
-	dust.initial_velocity_max = 1.2 + strength * 1.2
 	dust.gravity = Vector3(0, -1.5, 0)
 	dust.damping_min = 2.0
 	dust.damping_max = 3.0
@@ -195,10 +213,7 @@ func puff(at: Vector3, colour: Color, strength: float) -> void:
 	fade.add_point(0.5, Color(1, 1, 1, 0.85))
 	fade.set_color(1, Color(1, 1, 1, 0.0))
 	dust.color_ramp = fade
-	dust.position = at
-	dust.emitting = true
-	add_child(dust)
-	get_tree().create_timer(0.6).timeout.connect(dust.queue_free)
+	return dust
 
 
 ## Confetti bursting up from `at` in `palette`'s colours.
@@ -268,6 +283,10 @@ func squash(amount := 1.0) -> void:
 
 ## Dots from the ball along `angle_deg` for `power`, bending at the first rail when `help`.
 func show_aim(hole: MinigolfHole, from: Vector3, angle_deg: float, power: float, help: bool) -> void:
+	var wanted := [hole, from, angle_deg, power, help]
+	if wanted == _aim_shown:
+		return
+	_aim_shown = wanted
 	var a := deg_to_rad(angle_deg)
 	var d := Vector2(cos(a), sin(a))
 	var length := AIM_LENGTH * (0.25 + power)
@@ -304,6 +323,7 @@ static func power_colour(palette: Dictionary, power: float) -> Color:
 
 
 func hide_aim() -> void:
+	_aim_shown = []
 	for dot in _dots:
 		dot.visible = false
 

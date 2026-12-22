@@ -92,6 +92,9 @@ gh workflow run release.yml -f app=<app> -f action=promote -f track=production  
 - Open testing (anyone with the link, after Google's review; no approval in GitHub):
   `-f action=promote -f track=beta`, or `-f action=upload -f track=beta` for a Kotlin app. An engine
   game can also upload there directly: `scripts/engine-release.sh engine/<game> --track beta`.
+- A build that went straight to open testing is promoted from there: add `-f from=beta`
+  (`-f action=promote -f from=beta -f track=production`). Without it, promote takes the newest release on
+  internal, which can be an older build.
 - With the store listing (texts, graphics): add `-f listing=true` to the run that ships the change.
   The workflow publishes the texts first and then the graphics: Google rejects a language's graphics
   until its listing exists. From the terminal, do the same in two `publishListing` runs, the first one

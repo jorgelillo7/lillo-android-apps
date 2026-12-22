@@ -26,6 +26,9 @@
     <string name="need_two">Keep at least two options to spin</string>
     <string name="recent_hint">⏱ Picked recently: smaller slice, less chance</string>
     <string name="result_title">It\'s decided!</string>
+    <string name="option_left_out">Left out</string>
+    <string name="option_recent">%1$s, picked recently</string>
+    <string name="shortcut_deleted">This wheel was deleted</string>
     <string name="result_accept">Let\'s go!</string>
     <string name="result_again">Spin again</string>
     <string name="saved_to_history">Saved to history</string>

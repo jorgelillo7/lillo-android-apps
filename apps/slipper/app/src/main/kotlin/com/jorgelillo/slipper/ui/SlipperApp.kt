@@ -1,5 +1,6 @@
 package com.jorgelillo.slipper.ui
 
+import android.content.res.Resources
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,10 +24,12 @@ import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.ui.book.RecetarioScreen
+import com.jorgelillo.slipper.ui.book.label as recipeLabel
 import com.jorgelillo.slipper.ui.game.GameScreen
 import com.jorgelillo.slipper.ui.game.rememberSounds
 import com.jorgelillo.slipper.ui.home.AboutSheet
 import com.jorgelillo.slipper.ui.home.HomeScreen
+import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
 import kotlinx.serialization.Serializable
@@ -72,6 +75,15 @@ internal data class Result(
     /** The first run's lesson: its slippers differ from the seed's, so it can't be a challenge. */
     val lesson: Boolean = false
 )
+
+/** What a run left from the pause unlocked, a line each: it has no result screen to say so. */
+private fun RunUnlocks.messages(resources: Resources): List<String> = buildList {
+    Recipe.entries.subList(recipesBefore, recipesAfter).forEach {
+        add(resources.getString(R.string.recipe_unlocked, resources.getString(it.recipeLabel)))
+    }
+    outfit?.let { add(resources.getString(R.string.outfit_unlocked, resources.getString(it.label))) }
+    skin?.let { add(resources.getString(R.string.skin_unlocked, resources.getString(it.label))) }
+}
 
 @Composable
 internal fun SlipperApp(
@@ -142,7 +154,13 @@ internal fun SlipperApp(
                 lesson = run.lesson,
                 tips = if (demo) emptySet() else PowerKind.entries.toSet() - state.powersSeen,
                 onExplainPower = vm::markPowerSeen,
-                pilot = demo
+                pilot = demo,
+                onLeave = { world ->
+                    vm.leave(world, run.daily, run.day ?: vm.today(), run.lesson)?.messages(resources)?.forEach {
+                        Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+                    }
+                    nav.popBackStack<Home>(inclusive = false)
+                }
             ) { world ->
                 val day = run.day ?: vm.today()
                 val previousBest = if (run.daily) state.dailyBest(day) else state.best
