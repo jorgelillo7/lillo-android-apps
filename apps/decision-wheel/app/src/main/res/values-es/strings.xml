@@ -30,6 +30,9 @@
     <string name="shortcut_deleted">Esta ruleta se borró</string>
     <string name="result_accept">¡Vamos!</string>
     <string name="result_again">Otra vez</string>
+    <string name="result_remove">Quitarla y girar otra vez</string>
+    <string name="result_share">Compartir</string>
+    <string name="decision_share">🎡 %1$s: %2$s\nLo ha decidido ¿Qué hacemos? %3$s</string>
     <string name="saved_to_history">Guardado en el historial</string>
 
     <string name="history_title">Historial</string>
@@ -42,7 +45,10 @@
     <string name="edit_name">Nombre</string>
     <string name="edit_add_option">Añade una opción</string>
     <string name="edit_add">Añadir</string>
-    <string name="edit_remove">Quitar</string>
+    <string name="edit_remove">Quitar %1$s</string>
+    <string name="edit_chances">×%1$d</string>
+    <string name="edit_chances_spoken">Papeletas de %1$s: %2$d</string>
+    <string name="edit_chances_hint">Puedes pegar una lista entera. Toca una opción para cambiarla, o ×1 para darle más papeletas.</string>
     <string name="edit_save">Guardar</string>
     <string name="edit_delete">Borrar ruleta</string>
     <string name="edit_delete_confirm">¿Borrar esta ruleta y su historial?</string>

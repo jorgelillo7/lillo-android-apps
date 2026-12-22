@@ -8,8 +8,14 @@ data class Wheel(
     val name: String,
     val options: List<String>,
     /** Starred: listed first and offered as a launcher shortcut. */
-    val favorite: Boolean = false
-)
+    val favorite: Boolean = false,
+    /** Options with more chances than one, as "×2" or "×3" in the editor; the rest have one. */
+    val chances: Map<String, Int> = emptyMap()
+) {
+    companion object {
+        const val MAX_CHANCES = 3
+    }
+}
 
 /** A result the user accepted ("Let's go!"). Only accepted results count as history. */
 @Serializable

@@ -27,8 +27,10 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
+import com.jorgelillo.decisionwheel.domain.DecisionEngine
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.theme.WheelLight
 import com.jorgelillo.decisionwheel.ui.wheel.WheelDegrees
@@ -55,6 +57,7 @@ class WheelResultTest {
     private var state by mutableStateOf(AppState(wheels = listOf(food)))
     private var onWheel by mutableStateOf(true)
     private var ticks = 0
+    private val shared = mutableListOf<String>()
 
     /** The wheel screen; leaving it keeps its saved state, as navigation does on the way to Edit. */
     private fun show() = compose.setContent {
@@ -68,6 +71,7 @@ class WheelResultTest {
                         onBack = {},
                         onEdit = {},
                         onAccept = {},
+                        onShare = { shared += it },
                         onClearHistory = { state = state.copy(history = emptyList()) },
                         onTick = { ticks++ },
                         onToggleFavorite = {}
@@ -226,6 +230,59 @@ class WheelResultTest {
         val winner = spinToAResult()
         compose.onNodeWithContentDescription("It's decided! $winner")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    /** Turn order: each winner is taken out and the wheel spins again, down to the last one. */
+    @Test
+    fun takingTheWinnerOutSpinsAmongTheRestUntilOneIsLeft() {
+        state = state.copy(wheels = listOf(food.copy(options = listOf("Pizza", "Sushi", "Tacos"))))
+        show()
+        val first = spinToAResult()
+        compose.onNodeWithTag("remove_again").performClick()
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") && result() != first }
+        val second = result()
+        compose.onNodeWithText(first).assertIsOff()
+        assertPointerOn(second, setOf(first))
+
+        compose.onNodeWithTag("remove_again").performClick()
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") && result() != second }
+        assertEquals(setOf("Pizza", "Sushi", "Tacos") - first - second, setOf(result()))
+        compose.onNodeWithTag("again").assertDoesNotExist()
+        compose.onNodeWithTag("remove_again").assertDoesNotExist()
+        compose.onNodeWithTag("accept").performClick()
+        noResult()
+    }
+
+    private fun result() =
+        compose.onNodeWithTag("result").fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+
+    private fun assertPointerOn(option: String, vetoed: Set<String>) {
+        val weights = DecisionEngine.weights(state.wheels.single().options, vetoed, emptyList(), 0L, true)
+        val segments = DecisionEngine.segments(weights)
+        assertEquals(option, DecisionEngine.segmentAtPointer(segments, wheelDegrees().toDouble())!!.option)
+    }
+
+    @Test
+    fun anAcceptedResultCanBeShared() {
+        show()
+        val winner = spinToAResult()
+        compose.onNodeWithTag("accept").performClick()
+        compose.onNodeWithText("Share").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(winner), shared)
+    }
+
+    /** More chances are not a penalty, and a recent result among them still is. */
+    @Test
+    fun onlyARecentResultIsMarkedWhateverItsChances() {
+        val now = System.currentTimeMillis()
+        state = state.copy(
+            wheels = listOf(food.copy(chances = mapOf("Pizza" to 3, "Sushi" to 2))),
+            history = listOf(Decision("food", "Pizza", now - 60_000))
+        )
+        show()
+        compose.onNodeWithContentDescription("Pizza, picked recently").assertExists()
+        compose.onNodeWithContentDescription("Sushi, picked recently").assertDoesNotExist()
     }
 
     @Test

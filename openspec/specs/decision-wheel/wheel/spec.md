@@ -32,6 +32,21 @@ some angles would make the picture lie.
   `uniformLandingMatchesTheWeights`,
   `spinsTurnSeveralTimesForwardAndLongerWhenFlungHarder`
 
+### Requirement: An option can have more chances
+
+In the editor each option SHALL have one, two or three chances (`Wheel.chances`, one when it says
+nothing), and its slice SHALL be that many times wider, on the wheel and on the home's small one, so it
+wins that much more often. A recent result's penalty SHALL apply on top, and more chances SHALL never
+be marked as "picked recently". A wheel saved before chances SHALL read with one each.
+
+#### Scenario: chances
+- **WHEN** b has three chances and a one **THEN** their slices sweep 0.75 and 0.25, and 20,000 spins give b between 73 % and 77 %; a stored figure over three counts as three
+- **WHEN** a has two chances and was just accepted **THEN** it weighs 0.5 against 1.0
+- **WHEN** a wheel holds chances, or none, on disk **THEN** they read back, or every option has one
+- *Verifies:* `anOptionWithMoreChancesGetsAWiderSliceAndWinsThatOften`,
+  `aRecentResultIsPenalisedOnTopOfItsChances`, `onlyARecentResultIsMarkedWhateverItsChances`,
+  `theChancesOfAnOptionStillRead`, `wheelWithChances`
+
 ### Requirement: Recently accepted results are less likely, for a while
 
 With "avoid repeats" on, the most recent distinct accepted results of the wheel (newest
@@ -191,18 +206,42 @@ When the wheel stops its result SHALL be announced. Each option SHALL read as a 
 - **WHEN** a spin ends **THEN** the wheel, a live region, says "It's decided!" and the winner
 - *Verifies:* `theResultAndTheChipsStatesAreSpoken`
 
+### Requirement: The winner can be taken out for another spin, and the decision sent
+
+The result card SHALL offer to take the winner out and spin again: it is vetoed and the wheel spins among
+the rest. When one option is left it SHALL be shown as the result with no more spins to offer. Once a
+result is accepted, the message that it was saved SHALL offer to share it as text, with the wheel's name
+and the store link.
+
+That is how a group uses a wheel for turns and raffles; and it decides for people who are in a chat.
+
+#### Scenario: down to the last one
+- **WHEN** the winner of three is taken out twice **THEN** each spin lands on one of those left, the pointer agrees, the one taken out reads as left out, and the last one shows with only "Let's go!"
+- *Verifies:* `takingTheWinnerOutSpinsAmongTheRestUntilOneIsLeft`
+
+#### Scenario: sharing
+- **WHEN** a result is accepted and "Share" tapped **THEN** that option is shared
+- *Verifies:* `anAcceptedResultCanBeShared`
+
 ### Requirement: Editing a wheel
 
 A wheel SHALL need a name and at least two distinct options, each trimmed. An option already in
 the list SHALL NOT be added again. An option typed but not added with Add or Done SHALL count, and
-Save SHALL keep it. Deleting a wheel, and leaving the editor with something typed or changed, SHALL ask first.
+Save SHALL keep it. A list pasted or typed into it, one option per line or between commas or
+semicolons, SHALL add them all (the comma of a number does not count). Tapping an option SHALL let its
+text be changed in its place, keeping its chances; a blank or repeated text changes nothing. Deleting a wheel, and leaving the editor with something typed or changed, SHALL ask first.
 
 #### Scenario: editing
 - **WHEN** one option is added and a second is left typed in the field **THEN** Save is enabled and saves both
 - **WHEN** "Pizza" is added twice, the second time with spaces around it **THEN** the list has one "Pizza"; Save waits for a name and a second option, and a cleared name disables it again
 - **WHEN** back is pressed with an option typed **THEN** the editor asks, and leaves only on "Discard"; with nothing changed it leaves at once
 - **WHEN** Delete is tapped and the dialog cancelled **THEN** nothing is deleted; confirmed **THEN** the wheel is deleted
-- *Verifies:* `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
+- **WHEN** three lines are pasted, and "Eva, Hugo" typed and saved **THEN** the wheel has the five
+- **WHEN** an option with three chances is changed in its row, by Done or straight to Save **THEN** the new text is in its place with its chances; a fourth tap on them comes back to one
+- **WHEN** only the chances changed and back is pressed **THEN** the editor asks
+- *Verifies:* `aPastedListGoesStraightIn`, `aPastedListBecomesItsOptions`,
+  `anOptionIsChangedInItsPlaceAndKeepsItsChances`, `anOptionIsChangedInItsPlaceUnlessTheNewTextIsBlankOrTaken`,
+  `changingOnlyTheChancesAsksBeforeLeaving`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
   `deletingAsksFirst`, `backWithSomethingTypedAsksBeforeDroppingIt`, `backWithNothingTypedLeavesAtOnce`
 
 ### Requirement: Spinning, accepting and creating works end to end

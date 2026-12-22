@@ -63,6 +63,7 @@ import com.jorgelillo.core.designsystem.entrance
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.domain.AppState
+import com.jorgelillo.decisionwheel.domain.DecisionEngine
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.wheel.segmentColors
 
@@ -241,6 +242,7 @@ private fun CheckItem(label: String, checked: Boolean, onClick: () -> Unit) {
 @Composable
 private fun WheelCard(wheel: Wheel, onClick: () -> Unit, onToggleFavorite: () -> Unit) {
     val colors = segmentColors(wheel.options.size)
+    val slices = remember(wheel) { DecisionEngine.segments(wheel) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -256,12 +258,11 @@ private fun WheelCard(wheel: Wheel, onClick: () -> Unit, onToggleFavorite: () ->
         // Mini wheel preview.
         val hole = MaterialTheme.colorScheme.surfaceContainer
         Canvas(Modifier.size(52.dp)) {
-            val sweep = 360f / wheel.options.size.coerceAtLeast(1)
-            colors.forEachIndexed { i, color ->
+            slices.forEachIndexed { i, slice ->
                 drawArc(
-                    color,
-                    -90f + i * sweep,
-                    sweep,
+                    colors[i],
+                    -90f + (slice.startFraction * 360).toFloat(),
+                    (slice.sweepFraction * 360).toFloat(),
                     useCenter = true,
                     topLeft = Offset.Zero,
                     size = Size(size.width, size.height)

@@ -1,13 +1,16 @@
 package com.jorgelillo.decisionwheel.ui.edit
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,15 +31,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -44,6 +53,7 @@ import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.rememberLeaveGuard
 import com.jorgelillo.decisionwheel.R
+import com.jorgelillo.decisionwheel.domain.OptionList
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.wheel.segmentColors
 
@@ -59,20 +69,34 @@ internal fun EditScreen(
     var name by rememberSaveable { mutableStateOf(initial.name) }
     var options by rememberSaveable { mutableStateOf(initial.options) }
     var draft by rememberSaveable { mutableStateOf("") }
+    var chances by rememberSaveable { mutableStateOf(initial.chances) }
+
+    // The option being changed in its row, and what it reads so far.
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var edited by rememberSaveable { mutableStateOf("") }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
-    // An option still in the field counts, so Save keeps it without a tap on Add.
-    val cleanOptions = (options + draft).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    // What is still in a field counts, so Save keeps it without a tap on Add or Done.
+    val current = editing?.let { OptionList.rename(options, it, edited) } ?: options
+    val cleanOptions = (current + OptionList.parse(draft)).map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    val cleanChances = editing?.let { moveChances(chances, it, edited, options) } ?: chances
     val valid = name.isNotBlank() && cleanOptions.size >= 2
 
     val guard = rememberLeaveGuard(
-        ask = name != initial.name || options != initial.options || draft.isNotBlank(),
+        ask = name != initial.name || current != initial.options || draft.isNotBlank() ||
+            cleanChances != initial.chances,
         onBack = onBack
     )
 
-    fun addDraft() {
-        val text = draft.trim()
-        if (text.isNotEmpty() && text !in options) options = options + text
+    fun addOptions(text: String) {
+        options = (options + OptionList.parse(text)).distinct()
         draft = ""
+    }
+
+    fun finishEditing() {
+        val old = editing ?: return
+        chances = moveChances(chances, old, edited, options)
+        options = OptionList.rename(options, old, edited)
+        editing = null
     }
 
     Scaffold(
@@ -90,7 +114,15 @@ internal fun EditScreen(
                 },
                 actions = {
                     TextButton(
-                        onClick = { onSave(initial.copy(name = name.trim(), options = cleanOptions)) },
+                        onClick = {
+                            onSave(
+                                initial.copy(
+                                    name = name.trim(),
+                                    options = cleanOptions,
+                                    chances = cleanChances.filterKeys { it in cleanOptions }
+                                )
+                            )
+                        },
                         enabled = valid,
                         modifier = Modifier.testTag("save")
                     ) {
@@ -114,16 +146,17 @@ internal fun EditScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = draft,
-                    onValueChange = { draft = it },
+                    // A pasted list has line breaks no key can type here: its options go straight in.
+                    onValueChange = { if ('\n' in it) addOptions(it) else draft = it },
                     label = { Text(stringResource(R.string.edit_add_option)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { addDraft() }),
+                    keyboardActions = KeyboardActions(onDone = { addOptions(draft) }),
                     modifier = Modifier.weight(1f).testTag("new_option")
                 )
                 Spacer(Modifier.padding(4.dp))
                 Button(
-                    onClick = { addDraft() },
+                    onClick = { addOptions(draft) },
                     enabled = draft.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondary,
@@ -138,6 +171,14 @@ internal fun EditScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+            if (options.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.edit_chances_hint),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
             Spacer(Modifier.height(8.dp))
             val colors = segmentColors(options.size)
             LazyColumn(Modifier.weight(1f)) {
@@ -149,9 +190,44 @@ internal fun EditScreen(
                         androidx.compose.foundation.Canvas(Modifier.padding(end = 12.dp).height(12.dp).padding(0.dp)) {
                             drawCircle(colors[i], radius = 6.dp.toPx())
                         }
-                        Text(option, Modifier.weight(1f).padding(start = 12.dp))
-                        IconButton(onClick = { options = options - option }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.edit_remove))
+                        if (option == editing) {
+                            OptionField(edited, { edited = it }, onDone = ::finishEditing, Modifier.weight(1f))
+                        } else {
+                            Text(
+                                option,
+                                Modifier
+                                    .weight(1f)
+                                    .clickable {
+                                        finishEditing()
+                                        editing = option
+                                        edited = option
+                                    }
+                                    .heightIn(min = 48.dp)
+                                    .wrapContentHeight()
+                                    .padding(start = 12.dp)
+                                    .testTag("option_$i")
+                            )
+                        }
+                        val times = chances[option] ?: 1
+                        val spoken = stringResource(R.string.edit_chances_spoken, option, times)
+                        TextButton(
+                            onClick = {
+                                val next = times % Wheel.MAX_CHANCES + 1
+                                chances = if (next == 1) chances - option else chances + (option to next)
+                            },
+                            modifier = Modifier.testTag("chances_$i").semantics { contentDescription = spoken }
+                        ) {
+                            Text(
+                                stringResource(R.string.edit_chances, times),
+                                fontWeight = if (times > 1) FontWeight.Black else FontWeight.Normal
+                            )
+                        }
+                        IconButton(onClick = {
+                            if (editing == option) editing = null
+                            options = options - option
+                            chances = chances - option
+                        }) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.edit_remove, option))
                         }
                     }
                 }
@@ -178,4 +254,26 @@ internal fun EditScreen(
             onDismiss = { confirmDelete = false }
         )
     }
+}
+
+/** [chances] with those of [old] under its new name, when [OptionList.rename] takes it. */
+private fun moveChances(chances: Map<String, Int>, old: String, new: String, options: List<String>): Map<String, Int> {
+    val times = chances[old] ?: return chances
+    val renamed = OptionList.rename(options, old, new)[options.indexOf(old)]
+    return chances - old + (renamed to times)
+}
+
+/** The option's row while its text is being changed: focused, with Done to keep it. */
+@Composable
+private fun OptionField(text: String, onText: (String) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    OutlinedTextField(
+        value = text,
+        onValueChange = onText,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = modifier.focusRequester(focus).testTag("option_text")
+    )
 }

@@ -43,8 +43,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -118,6 +120,7 @@ internal fun WheelScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onAccept: (String) -> Unit,
+    onShare: (String) -> Unit,
     onClearHistory: () -> Unit,
     onTick: () -> Unit,
     onToggleFavorite: () -> Unit
@@ -126,6 +129,7 @@ internal fun WheelScreen(
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val savedText = stringResource(R.string.saved_to_history)
+    val shareLabel = stringResource(R.string.result_share)
 
     var vetoed by rememberSaveable(wheel.id) { mutableStateOf(listOf<String>()) }
     var winner by rememberSaveable(wheel.id) { mutableStateOf<String?>(null) }
@@ -133,6 +137,9 @@ internal fun WheelScreen(
     // The slices the shown result was drawn from; saved so it outlives a trip to Edit or a rotation.
     var winnerSlices by rememberSaveable(wheel.id) { mutableStateOf<String?>(null) }
     var spinning by remember { mutableStateOf(false) }
+
+    // The winner was taken out: spin once the wheel has been drawn without it.
+    var spinWithout by remember { mutableStateOf<String?>(null) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var celebration by remember { mutableStateOf<Int?>(null) }
 
@@ -147,9 +154,11 @@ internal fun WheelScreen(
         vetoed = vetoed.toSet(),
         history = history,
         nowEpochMillis = System.currentTimeMillis(),
-        avoidRepeats = state.avoidRepeats
+        avoidRepeats = state.avoidRepeats,
+        chances = wheel.chances
     )
     val segments = DecisionEngine.segments(weights)
+    val recent = weights.filter { (option, weight) -> weight < (wheel.chances[option] ?: 1) }.keys
     val slices = segments.joinToString("\n") { "${it.option}\t${it.sweepFraction}" }
     val canSpin = segments.size >= 2 && !spinning
     val chipColors = segmentColors(wheel.options.size)
@@ -203,6 +212,20 @@ internal fun WheelScreen(
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
             celebration = (celebration ?: 0) + 1
             spinning = false
+        }
+    }
+
+    LaunchedEffect(slices, spinWithout) {
+        val removed = spinWithout ?: return@LaunchedEffect
+        if (segments.any { it.option == removed }) return@LaunchedEffect
+        spinWithout = null
+        val last = segments.singleOrNull()
+        if (last == null) {
+            spin()
+        } else {
+            // One left: nothing to spin for.
+            winnerSlices = slices
+            winner = last.option
         }
     }
 
@@ -316,11 +339,21 @@ internal fun WheelScreen(
                 ResultCard(
                     winner = winner.orEmpty(),
                     onAccept = {
-                        winner?.let(onAccept)
+                        val decided = winner.orEmpty()
+                        onAccept(decided)
                         winner = null
-                        scope.launch { snackbar.showSnackbar(savedText) }
+                        scope.launch {
+                            val answer = snackbar.showSnackbar(savedText, shareLabel, duration = SnackbarDuration.Long)
+                            if (answer == SnackbarResult.ActionPerformed) onShare(decided)
+                        }
                     },
-                    onAgain = { spin() }
+                    onAgain = { spin() }.takeIf { canSpin },
+                    onRemove = {
+                        val decided = winner.orEmpty()
+                        winner = null
+                        vetoed = vetoed + decided
+                        spinWithout = decided
+                    }.takeIf { canSpin }
                 )
             }
 
@@ -339,7 +372,7 @@ internal fun WheelScreen(
             ) {
                 wheel.options.forEachIndexed { i, option ->
                     val isVetoed = option in vetoed
-                    val isRecent = !isVetoed && (weights[option] ?: 1.0) < 1.0
+                    val isRecent = !isVetoed && option in recent
                     OptionChip(
                         label = option,
                         color = chipColors[i],
@@ -363,7 +396,7 @@ internal fun WheelScreen(
                     modifier = Modifier.testTag("veto_reset")
                 ) { Text(stringResource(R.string.veto_reset)) }
             }
-            if (weights.values.any { it < 1.0 }) {
+            if (recent.any { it in weights }) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.recent_hint),
@@ -426,7 +459,13 @@ private fun angleOf(point: Offset, cx: Float, cy: Float): Float = Math.toDegrees
 ).toFloat()
 
 @Composable
-internal fun ResultCard(winner: String, onAccept: () -> Unit, onAgain: () -> Unit) {
+internal fun ResultCard(
+    winner: String,
+    onAccept: () -> Unit,
+    /** Null when there is nothing left to spin for. */
+    onAgain: (() -> Unit)?,
+    onRemove: (() -> Unit)?
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -453,12 +492,19 @@ internal fun ResultCard(winner: String, onAccept: () -> Unit, onAgain: () -> Uni
             onClick = onAccept,
             modifier = Modifier.testTag("accept")
         )
-        Spacer(Modifier.height(8.dp))
-        LilloSecondaryButton(
-            stringResource(R.string.result_again),
-            onClick = onAgain,
-            modifier = Modifier.testTag("again")
-        )
+        if (onAgain != null) {
+            Spacer(Modifier.height(8.dp))
+            LilloSecondaryButton(
+                stringResource(R.string.result_again),
+                onClick = onAgain,
+                modifier = Modifier.testTag("again")
+            )
+        }
+        if (onRemove != null) {
+            TextButton(onClick = onRemove, modifier = Modifier.padding(top = 4.dp).testTag("remove_again")) {
+                Text(stringResource(R.string.result_remove), textAlign = TextAlign.Center)
+            }
+        }
     }
 }
 
