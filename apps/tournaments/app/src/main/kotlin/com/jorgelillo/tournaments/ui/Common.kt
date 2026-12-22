@@ -15,6 +15,10 @@ import java.time.format.FormatStyle
 fun formatDay(epochDay: Long): String =
     LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
+/** The champion's name, or the names of all who share the title; null until it is decided. */
+fun Tournament.championNames(): String? =
+    champions.takeIf { it.isNotEmpty() }?.joinToString(", ") { player(it)?.name.orEmpty() }
+
 fun today(): Long = LocalDate.now().toEpochDay()
 
 /** "Final", "Semifinals"… counted from the end; Swiss rounds and big early rounds are numbered. */

@@ -62,6 +62,7 @@ import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.bestOfLabel
+import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.random.Random
@@ -115,17 +116,18 @@ internal fun TournamentScreen(
 
     // Confetti only when the champion is decided while watching: not when the screen opens, and not
     // again when it is recreated (rotation), so the champion celebrated is saved.
-    var celebrated by rememberSaveable(t.id) { mutableIntStateOf(t.champion ?: NO_CHAMPION) }
+    val champions = remember(t) { t.champions }
+    val decided = if (champions.isEmpty()) NO_CHAMPION else champions.hashCode()
+    var celebrated by rememberSaveable(t.id) { mutableIntStateOf(decided) }
     var burst by remember { mutableStateOf<Int?>(null) }
     val haptics = LocalHapticFeedback.current
-    val champion = t.champion
-    LaunchedEffect(champion) {
-        if (champion == null) {
+    LaunchedEffect(decided) {
+        if (decided == NO_CHAMPION) {
             celebrated = NO_CHAMPION
             burst = null
-        } else if (champion != celebrated) {
-            celebrated = champion
-            burst = champion
+        } else if (decided != celebrated) {
+            celebrated = decided
+            burst = decided
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
@@ -196,12 +198,13 @@ internal fun TournamentScreen(
             },
             bottom = { if (!wide) NextStep(t, onChange) }
         ) {
-            val champion = t.player(t.champion)
+            val champion = t.championNames()
+            val title = stringResource(if (champions.size > 1) R.string.champions_label else R.string.champion_label)
             // Landscape / handhelds: no room for the banner, the champion goes in the summary line.
             val short = isShortScreen()
             Text(
                 listOfNotNull(
-                    champion?.takeIf { short }?.let { "🏆 ${it.name}" },
+                    champion?.takeIf { short }?.let { if (champions.size > 1) "🏆 $title: $it" else "🏆 $it" },
                     t.game,
                     formatDay(t.epochDay),
                     resources.bestOfLabel(t.bestOf),
@@ -212,7 +215,7 @@ internal fun TournamentScreen(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (champion != null && !short) ChampionBanner(champion.name)
+            if (champion != null && !short) ChampionBanner(title, champion)
             val onEdit = { m: Match -> editing = MatchKey.of(m) }
             if (wide) {
                 // Tablets in landscape: the matches on the left, the bracket or standings beside them.
@@ -340,7 +343,7 @@ private fun NextStep(t: Tournament, onChange: ((Tournament) -> Tournament) -> Un
 }
 
 @Composable
-private fun ChampionBanner(name: String) {
+private fun ChampionBanner(title: String, names: String) {
     Row(
         Modifier
             .padding(top = 10.dp)
@@ -354,17 +357,17 @@ private fun ChampionBanner(name: String) {
         Spacer(Modifier.width(12.dp))
         Column {
             Text(
-                stringResource(R.string.champion_label),
+                title,
                 color = Arena.OnGold,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                name,
+                names,
                 color = Arena.OnGold,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

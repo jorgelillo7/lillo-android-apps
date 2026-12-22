@@ -53,6 +53,7 @@ import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
+import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.theme.Arena
 import com.jorgelillo.tournaments.ui.theme.ArenaNight
@@ -143,8 +144,9 @@ private fun Summary(sorted: List<Tournament>) {
             }
             add(HeroChip(text, "hero_next"))
         }
-        finished.firstOrNull()?.let { it.player(it.champion) }?.let {
-            add(HeroChip(stringResource(R.string.hero_last_champion, it.name), "hero_champion"))
+        finished.firstOrNull()?.let { last ->
+            val label = if (last.champions.size > 1) R.string.hero_last_champions else R.string.hero_last_champion
+            add(HeroChip(stringResource(label, last.championNames().orEmpty()), "hero_champion"))
         }
     }
     LilloSummaryHero(
@@ -169,7 +171,8 @@ private fun Summary(sorted: List<Tournament>) {
 
 @Composable
 private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
-    val champion = remember(t) { t.player(t.champion) }
+    val champion = remember(t) { t.championNames() }
+    val shared = remember(t) { t.champions.size > 1 }
     Row(
         Modifier
             .fillMaxWidth()
@@ -212,8 +215,13 @@ private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
             val pending = remember(t) { Tournaments.pending(t).size }
             Text(
                 when {
-                    champion != null -> stringResource(R.string.status_champion, champion.name)
+                    champion != null -> stringResource(
+                        if (shared) R.string.status_champions else R.string.status_champion,
+                        champion
+                    )
+
                     pending > 0 -> pluralStringResource(R.plurals.status_pending, pending, pending)
+
                     else -> stringResource(R.string.status_next_round)
                 },
                 color = if (champion != null) Arena.GoldText else Arena.AccentText,

@@ -43,6 +43,7 @@ private const val LARGE_FONT = 1.5f
 @Composable
 internal fun StandingsView(t: Tournament) {
     val rows = remember(t) { Standings.of(t) }
+    val places = remember(t) { Standings.places(t, rows) }
     val large = LocalDensity.current.fontScale >= LARGE_FONT
     LazyColumn(Modifier.testTag("standings"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
@@ -75,7 +76,7 @@ internal fun StandingsView(t: Tournament) {
                     Box(Modifier.weight(1f).height(2.dp).background(Arena.Gold))
                 }
             }
-            val leader = i == 0 && s.points > 0
+            val leader = places[i] == 1 && s.points > 0
             Row(
                 Modifier.fillMaxWidth().background(
                     Arena.Raised,
@@ -84,7 +85,7 @@ internal fun StandingsView(t: Tournament) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "${i + 1}",
+                    "${places[i]}",
                     color = if (leader) Arena.GoldText else Arena.Muted,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.width(columnWidth(28))

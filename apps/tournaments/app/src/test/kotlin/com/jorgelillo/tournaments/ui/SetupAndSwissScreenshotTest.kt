@@ -1,6 +1,9 @@
 package com.jorgelillo.tournaments.ui
 
 import android.app.Application
+import android.content.ContextWrapper
+import android.content.Intent
+import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
@@ -11,9 +14,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.LilloRoborazziOptions
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.lookName
@@ -21,12 +27,15 @@ import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
+import com.jorgelillo.tournaments.ui.home.HomeScreen
 import com.jorgelillo.tournaments.ui.setup.NewTournamentScreen
 import com.jorgelillo.tournaments.ui.theme.ArenaDark
 import com.jorgelillo.tournaments.ui.theme.ArenaLight
 import com.jorgelillo.tournaments.ui.tournament.ResultSheet
 import com.jorgelillo.tournaments.ui.tournament.TournamentScreen
+import com.jorgelillo.tournaments.ui.tournament.shareImage
 import kotlin.random.Random
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -139,6 +148,54 @@ class SetupAndSwissScreenshotTest {
     @Test
     @Config(qualifiers = "+land", fontScale = 2f)
     fun bracketLargeFontLandscape() = shot("bracket_font_landscape") { TournamentScreen(cup, {}, {}, {}) }
+
+    /** Two level on everything at the end: both are champions, and so says the picture that is shared. */
+    private val shared: Tournament = run {
+        var t = Tournaments.create(
+            "shared",
+            "Chess night",
+            20_410,
+            listOf("Alexandra", "Sam", "Jordan", "Taylor"),
+            Format.SWISS,
+            random = Random(2)
+        )
+        Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 2, 0) }
+        t = Tournaments.pairNextRound(t, Random(3))
+        Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 1, 1, draw = true) }
+        t
+    }
+
+    private fun sharedTitle(name: String, dark: Boolean = true) =
+        shot(name, dark, steps = { onNodeWithTag("tab_standings").performClick() }) {
+            TournamentScreen(shared, {}, {}, {})
+        }
+
+    @Test fun sharedTitle() = sharedTitle("shared_title")
+
+    @Test fun sharedTitleLight() = sharedTitle("shared_title", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sharedTitleLandscape() = sharedTitle("shared_title_landscape")
+
+    @Test fun sharedTitleHome() = shot("shared_title_home") { HomeScreen(Library(listOf(shared)), {}, {}, {}, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun sharedTitleHomeLandscape() =
+        shot("shared_title_home_landscape") { HomeScreen(Library(listOf(shared)), {}, {}, {}, {}, {}) }
+
+    @Test
+    fun sharedTitleExportedImage() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        // The share sheet needs an Activity to open from: only the picture matters here.
+        val noShareSheet = object : ContextWrapper(app) {
+            override fun startActivity(intent: Intent?) = Unit
+        }
+        runBlocking { shareImage(noShareSheet, shared) }
+        BitmapFactory.decodeFile(app.cacheDir.resolve("shared/tournament.png").path)
+            .captureRoboImage("src/test/screenshots/shared_title_export.png", roborazziOptions = LilloRoborazziOptions)
+    }
 
     /** The sheet of a match that already has a result: its choice, its score and the way to clear it. */
     private fun result(name: String, t: Tournament, dark: Boolean = true) =

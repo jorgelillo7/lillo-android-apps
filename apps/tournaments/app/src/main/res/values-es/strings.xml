@@ -9,6 +9,7 @@
         <item quantity="other">%d jugadores</item>
     </plurals>
     <string name="status_champion">🏆 %s</string>
+    <string name="status_champions">🏆 Título compartido: %s</string>
     <plurals name="status_pending">
         <item quantity="one">En juego · falta %d partida</item>
         <item quantity="many">En juego · faltan %d partidas</item>
@@ -83,6 +84,7 @@
     <string name="round_of_16">Octavos</string>
     <string name="top_cut_prefix">Eliminatoria</string>
     <string name="champion_label">Campeón</string>
+    <string name="champions_label">Título compartido</string>
     <string name="match_bye">%s pasa directo</string>
     <string name="match_rematch">Revancha</string>
     <string name="match_draw">Empate</string>
@@ -157,6 +159,7 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: toca la siguiente ronda</string>
     <string name="hero_last_champion">🏆 Último campeón: %s</string>
+    <string name="hero_last_champions">🏆 Último título, compartido: %s</string>
     <string name="hero_first">👑 Crea el primero: eliminatoria o suizo</string>
     <string name="hero_none">Aún no hay ninguno</string>
 </resources>

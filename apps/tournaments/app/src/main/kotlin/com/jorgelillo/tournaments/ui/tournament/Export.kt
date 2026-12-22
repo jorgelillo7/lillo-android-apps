@@ -22,6 +22,7 @@ import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Stats
 import com.jorgelillo.tournaments.domain.Tournament
+import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.roundName
 import com.jorgelillo.tournaments.ui.theme.ArenaNight
@@ -79,7 +80,8 @@ private fun frame(context: Context, t: Tournament, width: Float, height: Float):
     )
     canvas.text(t.name, MARGIN, MARGIN + 52, paint(ArenaNight.Cream, 56f, bold = true), width - 2 * MARGIN)
     val subtitle = listOf(t.game, formatDay(t.epochDay)).filter { it.isNotBlank() }.joinToString(" · ")
-    val champion = t.player(t.champion)?.let { "🏆 " + context.getString(R.string.champion_label) + ": " + it.name }
+    val title = context.getString(if (t.champions.size > 1) R.string.champions_label else R.string.champion_label)
+    val champion = t.championNames()?.let { "🏆 $title: $it" }
     canvas.text(
         listOfNotNull(subtitle, champion).joinToString("   "),
         MARGIN,
@@ -211,6 +213,7 @@ private fun bracketBitmap(context: Context, t: Tournament): Bitmap {
 
 private fun standingsBitmap(context: Context, t: Tournament): Bitmap {
     val rows = Standings.of(t)
+    val places = Standings.places(t, rows)
     val rowH = 64f
     val width = 1080f
     val height = TITLE_H + 2 * MARGIN + 60 + rows.size * rowH + 30
@@ -222,9 +225,9 @@ private fun standingsBitmap(context: Context, t: Tournament): Bitmap {
     canvas.drawText(context.getString(R.string.standings_record), width - MARGIN - 160, y, head)
     rows.forEachIndexed { i, s ->
         y += rowH
-        val gold = i == 0 && s.points > 0
+        val gold = places[i] == 1 && s.points > 0
         val p = paint(if (gold) ArenaNight.Gold else ArenaNight.Cream, 32f, bold = gold)
-        canvas.drawText("${i + 1}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
+        canvas.drawText("${places[i]}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
         canvas.text(t.player(s.player)?.name.orEmpty(), MARGIN + 70, y, p, width - 2 * MARGIN - 400)
         canvas.drawText("${s.points}", width - MARGIN - 300, y, paint(ArenaNight.Cream, 32f, bold = true))
         canvas.drawText("${s.wins}-${s.draws}-${s.losses}", width - MARGIN - 160, y, paint(ArenaNight.Cream, 32f))

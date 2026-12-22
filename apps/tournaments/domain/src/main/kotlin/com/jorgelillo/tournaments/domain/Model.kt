@@ -101,23 +101,26 @@ data class Tournament(
 
     val eliminationRounds: Int get() = matches.filter { it.stage == Stage.ELIMINATION }.maxOfOrNull { it.round } ?: 0
 
-    /** The champion, once the final is decided. */
-    val champion: Int?
+    /**
+     * Who won: the final's winner or, in a Swiss without a cut, every player level at the top on
+     * points and all the tie-breakers. Empty until it is decided.
+     */
+    val champions: List<Int>
         get() {
             val last = eliminationRounds
-            if (last ==
-                0
-            ) {
-                return if (format == Format.SWISS && topCut == 0 &&
-                    isSwissOver
-                ) {
-                    Standings.of(this).firstOrNull()?.player
-                } else {
-                    null
+            return when {
+                last > 0 -> listOfNotNull(round(Stage.ELIMINATION, last).singleOrNull()?.winner(bestOf))
+
+                format == Format.SWISS && topCut == 0 && isSwissOver -> Standings.of(this).let { table ->
+                    table.takeWhile { it.isLevelWith(table.first()) }.map { it.player }
                 }
+
+                else -> emptyList()
             }
-            return round(Stage.ELIMINATION, last).singleOrNull()?.winner(bestOf)
         }
+
+    /** The one champion; null until it is decided, or when the title is shared ([champions]). */
+    val champion: Int? get() = champions.singleOrNull()
 
     val isSwissOver: Boolean
         get() = format == Format.SWISS &&
@@ -125,7 +128,7 @@ data class Tournament(
                 round(Stage.SWISS, r).let { it.isNotEmpty() && it.all { m -> m.isDone(bestOf) } }
             }
 
-    val isOver: Boolean get() = champion != null
+    val isOver: Boolean get() = champions.isNotEmpty()
 
     /** Matches with a result (byes don't count). */
     val playedMatches: Int get() = matches.count { !it.isBye && it.isDone(bestOf) }
