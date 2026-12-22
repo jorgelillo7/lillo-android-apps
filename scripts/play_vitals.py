@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Android vitals of every app on Google Play, as one Markdown table.
+"""Android vitals of every app on Google Play, as Markdown tables.
 
 Reads the Play Developer Reporting API with the same service account as play_status.py: the
 user-perceived crash, ANR, low-memory-kill, slow-start and slow-frame rates over the last 28 days,
 next to Google's bad-behaviour thresholds. Apps with too few users get no data from Google ("—").
-`--devices` also lists, per app, the phone models with the most slow frames: where a "it lags on
+A second table has the two memory metrics Play acts on from 15 February 2027 (anonymous RSS + swap,
+and bitmaps: the 90th percentile by the app's state and the phone's RAM). `--devices` also lists, per app, the phone models with the most slow frames: where a "it lags on
 my phone" report can be checked.
 
   .venv/bin/python scripts/play_vitals.py [--devices]
@@ -29,6 +30,14 @@ METRICS = [
     ("Slow frames (<30 fps)", "slowRenderingRateMetricSet", "slowRenderingRate30Fps28dUserWeighted", None, []),
 ]
 SLOW_FRAMES = METRICS[-1]
+
+# (column, metric set, metric). Play judges the 90th percentile per app state and, for RSS + swap, per
+# RAM tier: https://support.google.com/googleplay/android-developer/answer/18852573
+MEMORY = [
+    ("RSS + swap, P90", "anonRssAndSwapMemoryUsageMetricSet", "anonRssAndSwapMemoryUsageP90"),
+    ("Bitmaps, P90", "bitmapMemoryUsageMetricSet", "bitmapMemoryUsageP90"),
+]
+MEMORY_DIMENSIONS = ["appState", "deviceRamBucket"]
 WORST_DEVICES = 8
 
 
@@ -43,7 +52,7 @@ def latest_day(session, package, metric_set):
 
 
 def query(session, package, metric_set, metric, dimensions):
-    """{dimension value or "": rate} for the last day of data, holding the 28-day rate."""
+    """{dimension values or "": value} of [metric] for the last day of data (a 28-day metric's own window)."""
     day = latest_day(session, package, metric_set)
     if day is None:
         return {}
@@ -62,7 +71,7 @@ def query(session, package, metric_set, metric, dimensions):
     response.raise_for_status()
     rates = {}
     for row in response.json().get("rows", []):
-        key = "/".join(d.get("stringValue", "") for d in row.get("dimensions", []))
+        key = "/".join(d.get("stringValue") or d.get("int64Value", "") for d in row.get("dimensions", []))
         for value in row.get("metrics", []):
             if "decimalValue" in value:
                 rates[key] = float(value["decimalValue"]["value"])
@@ -79,6 +88,28 @@ def cell(rates, threshold):
             text += " ⚠️" if rate >= threshold else " ✅"
         parts.append(f"{key.lower()} {text}" if key else text)
     return ", ".join(parts)
+
+
+def memory_cell(values):
+    """The figures as Google gives them: the API's reference states no unit, so none is assumed here."""
+    return ", ".join(f"{key.lower()} {value:g}" for key, value in sorted(values.items())) or "—"
+
+
+def print_memory(session):
+    print("\n| App | " + " | ".join(column for column, *_ in MEMORY) + " |")
+    print("|---|" + "---|" * len(MEMORY))
+    for folder, package, _, _ in repo_apps():
+        cells = []
+        for _, metric_set, metric in MEMORY:
+            try:
+                cells.append(memory_cell(query(session, package, metric_set, metric, MEMORY_DIMENSIONS)))
+            except requests.HTTPError as error:
+                cells.append(f"error {error.response.status_code}")
+        print(f"| {folder} | " + " | ".join(cells) + " |")
+    print()
+    print("Memory by app state / phone RAM (MB). From 15 Feb 2027 Play limits RSS + swap on a 4 GB phone to 2 GB "
+          "(games 2.25 GB) in the foreground and 1 GB (games 2 GB) in the background, with more on bigger phones, "
+          "and bitmaps to 200 MB in the background and 400 MB cached.")
 
 
 def worst_devices(session, package):
@@ -105,6 +136,7 @@ def main():
     print()
     print("User-perceived rates over the last 28 days. Thresholds (overall): crashes 1.09 %, ANRs 0.47 %. "
           "— = not enough users for Google to report, or not on Play.")
+    print_memory(session)
     if not devices:
         return
     for folder, package, _, _ in repo_apps():
