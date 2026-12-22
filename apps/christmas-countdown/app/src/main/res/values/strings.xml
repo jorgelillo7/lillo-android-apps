@@ -8,7 +8,10 @@
     <!-- Countdown -->
     <string name="countdown_title">Time until Christmas</string>
     <string name="sleeps_title">Sleeps until Christmas</string>
-    <string name="unit_days">Days</string>
+    <plurals name="unit_days">
+        <item quantity="one">Day</item>
+        <item quantity="other">Days</item>
+    </plurals>
     <string name="unit_hours">Hours</string>
     <string name="unit_minutes">Min</string>
     <string name="unit_seconds">Sec</string>

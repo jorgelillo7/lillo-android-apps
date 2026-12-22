@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,19 @@ import org.robolectric.annotation.Config
 @Config(application = Application::class)
 class StoredStateTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
+
+    /** The app's own way in opens the same file, and a damaged one is kept beside it, not lost. */
+    @Test
+    fun aDamagedSettingsFileIsSetAsideAndTheAppStillStarts() = runBlocking {
+        val file = context.preferencesDataStoreFile("settings")
+        file.parentFile!!.mkdirs()
+        file.writeBytes(ByteArray(64))
+        val settings = SettingsRepository(context)
+        assertEquals(emptySet(), settings.openedDoors(2026).first())
+        settings.markDoorOpened(2026, 22)
+        assertEquals(setOf(22), settings.openedDoors(2026).first())
+        assertEquals(64, File(file.parentFile, "${file.name}.unreadable.1").length())
+    }
 
     @Test
     fun settingsAndOpenedDoorsWrittenByReleasedVersionsStillRead() = runBlocking {

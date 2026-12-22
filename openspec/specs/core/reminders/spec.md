@@ -48,6 +48,11 @@ started for, and reminders only fired if the app happened to be alive (seen on t
 - **WHEN** nothing is planned **THEN** `ensure` plans the wanted time; **WHEN** it runs again for the same time **THEN** the job is kept; **WHEN** the pending job is later than wanted or of another worker **THEN** it is replaced
 - *Verifies:* `LilloScheduleTest.startUpKeepsTheJobForTheSameTimeAndPlansAMissingOne`, `LilloScheduleTest.startUpReplacesAJobPlannedLaterThanTheWantedTime`, `LilloScheduleTest.startUpReplacesAJobOfAnotherWorker`
 
+#### Scenario: The clocks change on the way
+
+- **WHEN** a job is planned for the same hour of the next day and the clocks go back, or forward, in between **THEN** it waits 25 hours, or 23, so it runs at the hour it was planned for
+- *Verifies:* `LilloScheduleTest.aClockChangeOnTheWayIsPartOfTheWait`
+
 ### Requirement: Notifications follow the permission and their channel
 
 From Android 13 a notification SHALL need the permission; earlier versions allow it

@@ -3,9 +3,15 @@ package com.jorgelillo.christmascountdown.ui
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.christmascountdown.R
 import com.jorgelillo.christmascountdown.domain.AdventCalendar
+import com.jorgelillo.christmascountdown.domain.AdventDoor
 import com.jorgelillo.christmascountdown.domain.AdventPlan
 import com.jorgelillo.christmascountdown.domain.ChristmasCountdown
 import com.jorgelillo.christmascountdown.ui.advent.AdventScreen
@@ -16,6 +22,8 @@ import com.jorgelillo.christmascountdown.ui.theme.ChristmasDark
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLight
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureLightDark
+import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
+import com.jorgelillo.core.screenshottesting.lookName
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -55,15 +63,42 @@ class ChristmasScreensScreenshotTest {
         CountdownScreen(CountdownUiState(ChristmasCountdown.stateAt(christmasDay)), onSleepsModeChange = {})
     }
 
-    private fun advent(name: String, dark: Boolean = true) = shot(name, dark) {
+    @Composable
+    private fun Advent(today: LocalDate = december18, opened: Int = 14) {
         val state = AdventUiState(
-            unlockedDoors = AdventCalendar.unlockedDoors(december18),
+            unlockedDoors = AdventCalendar.unlockedDoors(today),
             doorOrder = AdventCalendar.doorOrder(2026),
             plan = AdventPlan.forYear(2026),
-            openedDoors = (1..14).toSet()
+            openedDoors = (1..opened).toSet()
         )
-        AdventScreen(state, canOpen = { it <= 18 }, onOpen = {})
+        AdventScreen(state, canOpen = { it <= today.dayOfMonth }, onOpen = {})
     }
+
+    private fun advent(name: String, dark: Boolean = true) = shot(name, dark) { Advent() }
+
+    /** The dialog of the last open door whose content is [behind], over the calendar. */
+    private fun door(name: String, dark: Boolean, behind: (AdventDoor) -> Boolean) {
+        val door = AdventPlan.forYear(2026).filter { (day, content) -> day <= 23 && behind(content) }.keys.max()
+        val label = ApplicationProvider.getApplicationContext<Application>()
+            .getString(R.string.advent_door_opened, door)
+        compose.captureScreenWithSheet(lookName(name, dark), {
+            onNodeWithContentDescription(label).performScrollTo().performClick()
+        }) {
+            LilloTheme(if (dark) ChristmasDark else ChristmasLight) {
+                GradientBackground { Advent(LocalDate.of(2026, 12, 23), opened = 23) }
+            }
+        }
+    }
+
+    @Test
+    fun activityDoorPortraitLight() = door("door_activity", dark = false) { it is AdventDoor.Activity }
+
+    @Test
+    fun songDoorPortrait() = door("door_song", dark = true) { it is AdventDoor.Song }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun songDoorLandscapeLight() = door("door_song_landscape", dark = false) { it is AdventDoor.Song }
 
     @Test
     fun countdownPortrait() = countdown("countdown")

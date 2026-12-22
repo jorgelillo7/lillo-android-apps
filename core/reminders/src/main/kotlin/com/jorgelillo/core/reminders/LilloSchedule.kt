@@ -9,6 +9,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import java.time.Duration
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
 /**
@@ -80,8 +81,11 @@ object LilloSchedule {
                 else -> false
             }
 
-    private fun delayMillis(now: LocalDateTime, at: LocalDateTime) =
-        Duration.between(now, at).toMillis().coerceAtLeast(0)
+    /** Real time between two wall-clock times: a daylight-saving change in between adds or takes its hour. */
+    private fun delayMillis(now: LocalDateTime, at: LocalDateTime): Long {
+        val zone = ZoneId.systemDefault()
+        return Duration.between(now.atZone(zone), at.atZone(zone)).toMillis().coerceAtLeast(0)
+    }
 
     // Millis, not Duration: the Duration overload needs API 26 and some apps support 24.
     private fun request(worker: Class<out ListenableWorker>, delayMillis: Long, input: Data) =

@@ -47,6 +47,18 @@ language, or clear it back to the phone's, and close. `LilloPasteLinkDialog` SHA
   `tapTagTapsATaggedNodeAndOtherwiseSaysWhatWasOnScreen`,
   `theLanguageDialogSetsTheAppsLanguageOrGoesBackToThePhones`
 
+### Requirement: A link no app can open says so
+
+A tap on a web link (`rememberLinkOpener`: About, the advent's songs, whos-lying's word report and
+rating) SHALL show "No app on this phone can open the link" when no app can take it, never crash:
+a child's restricted profile may have no browser.
+
+#### Scenario: no browser
+- **WHEN** "Privacy" is tapped and no app can open it **THEN** the message shows and the app goes on
+- **WHEN** Compose's own link handler is given a link no app can open **THEN** it throws, which is what is caught
+- *Verifies:* `aLinkNoAppCanOpenSaysSoInsteadOfCrashing`,
+  `composesLinkHandlerThrowsWhenNoAppCanOpenALink`
+
 ### Requirement: A short page keeps its header's actions
 
 On a short screen (landscape, handhelds), a `LilloPage` with `sideActionsWhenShort` and no

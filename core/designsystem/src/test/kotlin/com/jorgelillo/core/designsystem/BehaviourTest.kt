@@ -36,6 +36,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.jorgelillo.core.screenshottesting.tapTag
+import kotlin.test.assertFailsWith
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -43,7 +44,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /** Motion, confetti, the About sheet and the language dialog, beyond what the catalogue shows. */
 @RunWith(RobolectricTestRunner::class)
@@ -118,12 +121,14 @@ class BehaviourTest {
     }
 
     private val opened = mutableListOf<String>()
+    private var noAppForLinks = false
 
     private fun about(playStoreUrl: String?, extra: (@Composable () -> Unit)? = null) = compose.setContent {
         MaterialTheme(lightColorScheme()) {
             CompositionLocalProvider(
                 LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) {
+                        if (noAppForLinks) throw IllegalArgumentException("Can't open $uri.")
                         opened += uri
                     }
                 },
@@ -158,6 +163,25 @@ class BehaviourTest {
         compose.onNodeWithText("Version 1.2").assertExists()
         compose.onNodeWithTag("rate").assertTextEquals("Rate on Google Play")
         compose.onNodeWithTag("privacy").assertTextEquals("Privacy policy")
+    }
+
+    @Test
+    fun aLinkNoAppCanOpenSaysSoInsteadOfCrashing() {
+        noAppForLinks = true
+        about(playStoreUrl = null)
+        compose.onNodeWithTag("privacy").performClick()
+        assertEquals("No app on this phone can open the link", ShadowToast.getTextOfLatestToast())
+    }
+
+    /** What [aLinkNoAppCanOpenSaysSoInsteadOfCrashing] stands in for: Compose's own handler throws this. */
+    @Test
+    fun composesLinkHandlerThrowsWhenNoAppCanOpenALink() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>()).checkActivities(true)
+        lateinit var handler: UriHandler
+        compose.setContent { handler = LocalUriHandler.current }
+        compose.runOnIdle {
+            assertFailsWith<IllegalArgumentException> { handler.openUri("https://example.org/privacy") }
+        }
     }
 
     @Test

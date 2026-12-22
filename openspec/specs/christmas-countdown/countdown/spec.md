@@ -6,7 +6,7 @@ A live countdown to the next Christmas with real time left.
   `apps/christmas-countdown/app/` (modes, share text, widget, snow)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`ChristmasCountdownTest`),
   `apps/christmas-countdown/app/src/test/` (`CountdownFlowTest`, `ShareAndWidgetTextTest`,
-  `SnowfallTest`)
+  `SnowfallTest`, `CountdownTextsTest`, `ChristmasAppScreenshotTest`)
 
 ---
 
@@ -29,6 +29,16 @@ A countdown that ignored the clock change would be an hour off for the children 
   `christmasDayLastsAllDay`, `rollsOverToNextYearAfterChristmas`,
   `includesTheDaylightSavingHour`
 
+### Requirement: The last days read well, aloud too
+
+The word under the number SHALL be singular with one whole day left. The row of moons in sleeps
+mode SHALL be silent to a screen reader: the number already says how many.
+
+#### Scenario: the last days
+- **WHEN** it is 23 December at 10:00 in time mode **THEN** the screen says "Day" ("Día" in Spanish), not "Days"
+- **WHEN** 14 sleeps are left in sleeps mode **THEN** the number is read and no moon is
+- *Verifies:* `theLastWholeDayIsOneDay`, `theLastWholeDayIsOneDayInSpanish`, `theMoonsAreNotReadOneByOne`
+
 ### Requirement: The app offers its modes
 
 The user SHALL be able to switch between the sleeps mode and the time mode (stored),
@@ -48,7 +58,8 @@ days and 15 hours!"), the days or the hours alone when the other is zero, and "l
 hour" in the last hour; in sleeps mode the sleeps; on Christmas Day a greeting. The home-screen
 widget SHALL show the days left in time mode and the sleeps in sleeps mode; on Christmas Eve in
 time mode, when no whole day is left, it SHALL show the hours left rounded up, never 0 days;
-on Christmas Day a tree and a greeting.
+on Christmas Day a tree and a greeting. Switching the mode in the app SHALL reach the widget at
+once, also within the 45 seconds in which Glance keeps an earlier update's session open.
 
 Christmas Eve is the day the widget is looked at most; "0 days to go" all that day says nothing.
 
@@ -59,6 +70,9 @@ Christmas Eve is the day the widget is looked at most; "0 days to go" all that d
 - **WHEN** the widget is drawn on Christmas Eve at 10:30 and 23:30 in time mode **THEN** it shows 14 hours and 1 hour to go; in sleeps mode, 1 sleep left
 - **WHEN** the widget is drawn on Christmas Day **THEN** it shows the tree and Merry Christmas
 - *Verifies:* `theSharedMessageFollowsTheModeAndTheTimeLeft`, `theWidgetShowsDaysOrSleepsAndTheHoursOnChristmasEve`
+
+> **GAP — unverified.** That a mode switched within an open Glance session reaches the widget has no
+> test here: it needs a launcher with the widget placed.
 
 ### Requirement: The snow honours "Remove animations"
 
