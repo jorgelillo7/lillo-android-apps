@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -258,6 +260,24 @@ class BehaviourTest {
         compose.onNodeWithTag("close").performClick()
         compose.onNodeWithTag("discard").assertDoesNotExist()
         assertEquals(listOf("back", "close", "close"), left)
+    }
+
+    @Test
+    fun aDoubleTapOnDiscardLeavesOnce() {
+        var left = 0
+        compose.setContent {
+            MaterialTheme(lightColorScheme()) {
+                val guard = rememberLeaveGuard(ask = true, onBack = {})
+                Text("Close", Modifier.testTag("close").clickable { guard { left++ } })
+            }
+        }
+        compose.onNodeWithTag("close").performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        repeat(2) { compose.onNodeWithTag("discard").performSemanticsAction(SemanticsActions.OnClick) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(1, left)
     }
 
     @Test

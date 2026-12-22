@@ -3,11 +3,13 @@ package com.jorgelillo.whoslying.ui.screens
 import android.app.Application
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,7 +34,7 @@ class PackEditScreenTest {
     val compose = createComposeRule()
 
     private lateinit var back: OnBackPressedDispatcher
-    private var deleted = false
+    private var deletions = 0
     private var left = false
 
     private fun show() = compose.setContent {
@@ -42,7 +44,7 @@ class PackEditScreenTest {
                 WordPack("c", "Class 3B", "🏫", listOf(Entry("Desk"), Entry("Chalk"), Entry("Bell")), custom = true),
                 isNew = false,
                 onSave = {},
-                onDelete = { deleted = true },
+                onDelete = { deletions++ },
                 onBack = { left = true }
             )
         }
@@ -53,10 +55,23 @@ class PackEditScreenTest {
         show()
         compose.onNodeWithTag("delete_pack").performClick()
         compose.onNodeWithTag("delete_pack_confirm_cancel").performClick()
-        assertFalse(deleted)
+        assertEquals(0, deletions)
         compose.onNodeWithTag("delete_pack").performClick()
         compose.onNodeWithTag("delete_pack_confirm").performClick()
-        assertTrue(deleted)
+        assertEquals(1, deletions)
+    }
+
+    @Test
+    fun aDoubleTapOnDeleteDeletesOnce() {
+        show()
+        compose.onNodeWithTag("delete_pack").performClick()
+        compose.waitForIdle()
+        // Both taps land before the dialog has gone.
+        compose.mainClock.autoAdvance = false
+        repeat(2) { compose.onNodeWithTag("delete_pack_confirm").performSemanticsAction(SemanticsActions.OnClick) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(1, deletions)
     }
 
     @Test

@@ -2,12 +2,14 @@ package com.jorgelillo.whoslying
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -123,6 +125,23 @@ class GameFlowTest {
         pressBack()
         tap("leave_round")
         compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+    }
+
+    /** Time runs out with the question open: leaving still goes to setup, not back to the debate. */
+    @Test
+    fun aRoundLeftAsTimeRunsOutGoesBackToSetup() {
+        startAGameOfThree()
+        revealEveryCard()
+        compose.waitUntilExactlyOneExists(hasTestTag("timer"), TIMEOUT)
+        pressBack()
+        compose.waitUntilExactlyOneExists(hasTestTag("leave_round"), TIMEOUT)
+        compose.mainClock.autoAdvance = false
+        // "Time's up!" slides in over the debate, whose question is still there for a moment.
+        compose.advanceUntilShown("time_up", TIMEOUT * 10, 16)
+        compose.onNodeWithTag("leave_round").performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.autoAdvance = true
+        compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+        compose.onNodeWithTag("go_vote").assertDoesNotExist()
     }
 
     /** The phone lies on the table through the discussion: it must not lock before the vote. */

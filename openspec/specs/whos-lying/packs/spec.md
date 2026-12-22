@@ -126,6 +126,7 @@ A group's own words (the class, the office, the family) make the game theirs.
 - **WHEN** text without a pack is imported **THEN** it is refused as not a pack (`PackImport.NotAPack`), the other message
 - **WHEN** "Delete pack" is tapped, or back pressed with words typed, and the question cancelled **THEN** nothing is lost; confirmed **THEN** the pack is deleted, or the editor closes
 - **WHEN** a longer name and a word of 61 characters are typed **THEN** the name stops at the limit and the help line says that word keeps the pack from being shared
-- *Verifies:* `deletingAPackAsksFirst`, `backWithWordsTypedAsksBeforeDroppingThem`,
+- **WHEN** the confirm button is tapped twice **THEN** the pack is deleted once and one screen is left
+- *Verifies:* `deletingAPackAsksFirst`, `aDoubleTapOnDeleteDeletesOnce`, `backWithWordsTypedAsksBeforeDroppingThem`,
   `aNameStopsAtTheLongestALinkTakesAndALongWordIsPointedOut`, `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
   `importsSkipARepeatAndStopAtTheCap`, `importPackIgnoresTextWithoutAPack`

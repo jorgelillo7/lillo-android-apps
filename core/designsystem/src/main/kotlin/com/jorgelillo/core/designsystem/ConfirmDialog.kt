@@ -58,8 +58,11 @@ fun rememberLeaveGuard(
             confirmLabel = confirmLabel,
             tag = tag,
             onConfirm = {
-                leaving = null
-                leave()
+                // Once: a second tap before the dialog goes would leave two screens.
+                if (leaving != null) {
+                    leaving = null
+                    leave()
+                }
             },
             onDismiss = { leaving = null }
         )

@@ -300,9 +300,10 @@ was voted out, the phone's screen SHALL stay on.
 The phone goes from hand to hand, and lies on the table for minutes while the group talks.
 
 #### Scenario: leaving and ending
-- **WHEN** back is pressed on the reveal or the debate and "Cancel" tapped **THEN** the round goes on; **WHEN** "Leave the round" is tapped **THEN** setup shows
+- **WHEN** back is pressed on the reveal or the debate and "Cancel" tapped **THEN** the round goes on; **WHEN** "Leave the round" is tapped, even as time runs out **THEN** setup shows
 - **WHEN** "End and reveal" is tapped and cancelled **THEN** the round goes on; confirmed **THEN** the result shows, ended early
-- *Verifies:* `leavingARoundOrEndingItAsksFirst`, `aRoundLeftOnPurposeGoesBackToSetup`
+- *Verifies:* `leavingARoundOrEndingItAsksFirst`, `aRoundLeftOnPurposeGoesBackToSetup`,
+  `aRoundLeftAsTimeRunsOutGoesBackToSetup`
 
 #### Scenario: the screen stays on
 - **WHEN** the cards are revealed and the group debates **THEN** the screen is kept on; **WHEN** the result shows **THEN** it is not

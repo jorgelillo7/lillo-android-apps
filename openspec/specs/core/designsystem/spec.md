@@ -90,7 +90,8 @@ every app uses before something that cannot be undone.
 #### Scenario: leaving
 - **WHEN** back is pressed with changes made and "Cancel" tapped **THEN** the screen stays; **WHEN** "Discard" is tapped, after back or after the screen's own close **THEN** it leaves by that way
 - **WHEN** nothing was changed **THEN** it leaves at once
-- *Verifies:* `leavingWithSomethingToLoseAsksFirst`
+- **WHEN** the confirm button is tapped twice **THEN** it leaves once
+- *Verifies:* `leavingWithSomethingToLoseAsksFirst`, `aDoubleTapOnDiscardLeavesOnce`
 
 ### Requirement: A screen can keep the phone awake
 

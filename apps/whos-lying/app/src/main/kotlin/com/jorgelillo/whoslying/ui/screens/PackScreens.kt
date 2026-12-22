@@ -451,7 +451,13 @@ internal fun PackEditScreen(
             text = stringResource(R.string.pack_delete_text, initial.name),
             confirmLabel = stringResource(R.string.pack_delete),
             tag = "delete_pack_confirm",
-            onConfirm = onDelete,
+            onConfirm = {
+                // Once: a second tap before the dialog goes would leave two screens.
+                if (confirmDelete) {
+                    confirmDelete = false
+                    onDelete()
+                }
+            },
             onDismiss = { confirmDelete = false }
         )
     }

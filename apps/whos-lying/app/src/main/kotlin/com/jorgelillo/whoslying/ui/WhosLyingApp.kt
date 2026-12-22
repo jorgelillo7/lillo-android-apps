@@ -227,7 +227,7 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         }
         composable<Reveal> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
-            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack() })
+            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack<Setup>(inclusive = false) })
             RevealScreen(
                 game,
                 onDone = { nav.navigate(Countdown) { popUpTo<Setup>() } },
@@ -241,7 +241,7 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         composable<Debate> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
             LaunchedEffect(game.isOver) { if (game.isOver) nav.navigate(Result) { popUpTo<Setup>() } }
-            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack() })
+            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack<Setup>(inclusive = false) })
             // Not saveable: time can run out with the question open, and it must not be there after the vote.
             var askReveal by remember { mutableStateOf(false) }
             if (askReveal) {
@@ -460,7 +460,10 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
 private fun NavDestination.isRound() = hasRoute<Reveal>() || hasRoute<Countdown>() || hasRoute<Debate>() ||
     hasRoute<TimeUp>() || hasRoute<Vote>() || hasRoute<Expose>()
 
-/** Nothing leads back to a round once left, so its ways out ask first. */
+/**
+ * Nothing leads back to a round once left, so its ways out ask first. Name where [onBack] goes: time
+ * can run out with the question open, and then the top of the stack is no longer the round's screen.
+ */
 @Composable
 private fun rememberRoundGuard(onBack: () -> Unit) = rememberLeaveGuard(
     ask = true,
