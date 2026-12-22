@@ -80,9 +80,9 @@ the formats SHALL wrap instead of being cut.
 
 A tournament that is over SHALL offer another with the same players: setup opens with its players,
 game, format, best-of, rounds and cut filled in, to change or start as they are, and a name and day
-of its own. On short screens the offer is only in the menu, where the bracket needs the height.
+of its own. A name repeated in it, which only a crafted link can bring, SHALL be there once. On short screens the offer is only in the menu, where the bracket needs the height.
 
 #### Scenario: again
 - **WHEN** a Swiss of eight with a cut is played again **THEN** the new tournament has its players and settings, another id and another name
 - **WHEN** a finished knockout's button is tapped and Start pressed **THEN** a second tournament with the same names is stored and is not over
-- *Verifies:* `playingAgainStartsWithTheSamePeopleAndSettings`, `aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain`
+- *Verifies:* `playingAgainAfterALinkWithRepeatedNamesHasEachOnce`, `playingAgainStartsWithTheSamePeopleAndSettings`, `aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain`

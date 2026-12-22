@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Standings
+import com.jorgelillo.tournaments.domain.Swiss
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.theme.Arena
@@ -54,6 +55,7 @@ internal fun StandingsView(t: Tournament, onChange: ((Tournament) -> Tournament)
     var asking by rememberSaveable { mutableStateOf<Int?>(null) }
     val rows = remember(t) { Standings.of(t) }
     val places = remember(t) { Standings.places(t, rows) }
+    val cutRow = remember(t) { Swiss.cutRow(t, rows) }
     val large = LocalDensity.current.fontScale >= LARGE_FONT
     LazyColumn(Modifier.testTag("standings"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
@@ -74,7 +76,7 @@ internal fun StandingsView(t: Tournament, onChange: ((Tournament) -> Tournament)
             }
         }
         itemsIndexed(rows, key = { _, s -> s.player }) { i, s ->
-            if (t.topCut > 0 && i == t.topCut) {
+            if (cutRow >= 0 && i == cutRow + 1) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).height(2.dp).background(Arena.Gold))
                     Text(

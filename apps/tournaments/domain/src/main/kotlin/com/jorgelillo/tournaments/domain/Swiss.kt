@@ -154,7 +154,12 @@ object Swiss {
         val extraRound = round > recommendedRounds(t.players.size)
         val byeCandidates: List<Int?> = when {
             ranking.size % 2 == 0 -> listOf(null)
+
+            // With someone gone the usual bye can leave only rematches: every other one is tried, a second bye last.
+            t.dropped.isNotEmpty() -> ranking.reversed().sortedBy { it in hadBye }
+
             !extraRound -> listOf(ranking.lastOrNull { it !in hadBye } ?: ranking.last())
+
             else -> ranking.reversed().filter { it !in hadBye }.ifEmpty { listOf(ranking.last()) }
         }
         val budget = Budget(SEARCH_STEPS)
@@ -165,7 +170,13 @@ object Swiss {
         }
         val bye = byeCandidates.first()
         val pool = ranking.filter { it != bye }
-        val fallback = if (extraRound) fewestRematches(pool, played) else pool.chunked(2).map { it[0] to it[1] }
+        val fallback = if (extraRound ||
+            t.dropped.isNotEmpty()
+        ) {
+            fewestRematches(pool, played)
+        } else {
+            pool.chunked(2).map { it[0] to it[1] }
+        }
         return toMatches(round, fallback + (bye to null), ranking)
     }
 
@@ -284,6 +295,22 @@ object Swiss {
                 return RoundRobin(seats.toList(), used)
             }
         }
+    }
+
+    /** Who goes through the top cut: those in the bracket or, before it is drawn, who would be ([topCut]). */
+    fun throughCut(t: Tournament): Set<Int> = when {
+        t.topCut == 0 -> emptySet()
+        t.eliminationRounds == 0 -> topCut(t, t.topCut).toSet()
+        else -> t.round(Stage.ELIMINATION, 1).flatMap { listOfNotNull(it.a, it.b) }.toSet()
+    }
+
+    /**
+     * The row of [table] the cut's line goes under: the last player who goes through, further down
+     * when someone above has left. -1 when no line is due: no cut, or nobody is left out.
+     */
+    fun cutRow(t: Tournament, table: List<Standing>): Int {
+        val through = throughCut(t)
+        return table.indexOfLast { it.player in through }.takeIf { it < table.lastIndex } ?: -1
     }
 
     /** Top-cut seeds: the best [cut] players of the Swiss table, in order; those who left only if nobody else is. */

@@ -119,7 +119,7 @@ internal fun NewTournamentScreen(
     var swissRounds by rememberSaveable { mutableIntStateOf(from?.swissRounds ?: 0) } // 0 = recommended for the field
     var topCut by rememberSaveable { mutableIntStateOf(from?.topCut ?: 0) }
     val players = rememberSaveable(saver = listSaver()) {
-        mutableStateListOf<String>().apply { from?.players?.forEach { add(it.name) } }
+        mutableStateListOf<String>().apply { from?.players?.map { it.name }?.distinctBy(Stats::key)?.let(::addAll) }
     }
     var newPlayer by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }

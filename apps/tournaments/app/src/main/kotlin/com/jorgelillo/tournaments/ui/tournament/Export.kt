@@ -22,6 +22,7 @@ import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Stats
+import com.jorgelillo.tournaments.domain.Swiss
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.roundName
@@ -260,10 +261,11 @@ private const val TABLE_TITLE_H = 70f
 
 private fun tableHeight(t: Tournament) = 60 + t.players.size * ROW_H
 
-/** The Swiss table from [top] down: place, name, points and record; a gold line under the top cut. */
+/** The Swiss table from [top] down: place, name (who left, marked), points and record; a gold line under the cut. */
 private fun drawTable(context: Context, canvas: Canvas, t: Tournament, top: Float, width: Float) {
     val rows = Standings.of(t)
     val places = Standings.places(t, rows)
+    val cutRow = Swiss.cutRow(t, rows)
     var y = top + 40
     val head = paint(ArenaNight.Muted, 26f)
     canvas.drawText(context.getString(R.string.standings_player), MARGIN + 70, y, head)
@@ -273,12 +275,20 @@ private fun drawTable(context: Context, canvas: Canvas, t: Tournament, top: Floa
         y += ROW_H
         // With a cut the bracket says who won: the table's leader is only its first seed.
         val gold = places[i] == 1 && s.points > 0 && t.eliminationRounds == 0
-        val p = paint(if (gold) ArenaNight.Gold else ArenaNight.Cream, 32f, bold = gold)
+        val left = s.player in t.dropped
+        val colour = when {
+            gold -> ArenaNight.Gold
+            left -> ArenaNight.Muted
+            else -> ArenaNight.Cream
+        }
+        val p = paint(colour, 32f, bold = gold)
+        val name = t.player(s.player)?.name.orEmpty() +
+            if (left) " · " + context.getString(R.string.standings_left) else ""
         canvas.drawText("${places[i]}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
-        canvas.text(t.player(s.player)?.name.orEmpty(), MARGIN + 70, y, p, width - 2 * MARGIN - 400)
+        canvas.text(name, MARGIN + 70, y, p, width - 2 * MARGIN - 400)
         canvas.drawText("${s.points}", width - MARGIN - 300, y, paint(ArenaNight.Cream, 32f, bold = true))
         canvas.drawText("${s.wins}-${s.draws}-${s.losses}", width - MARGIN - 160, y, paint(ArenaNight.Cream, 32f))
-        if (t.topCut > 0 && i == t.topCut - 1) {
+        if (i == cutRow) {
             canvas.drawRect(MARGIN, y + 20, width - MARGIN, y + 23, Paint().apply { color = ArenaNight.Gold.toArgb() })
         }
     }

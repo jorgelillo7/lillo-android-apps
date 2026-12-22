@@ -62,13 +62,13 @@ per match with a player.
 
 "Edit names" SHALL change the tournament's name, its game and any player's name at any moment.
 Results, pairings and links go by player id, so nothing else SHALL move; the revision goes up, so
-a link carries the new names. A blank name SHALL keep the old one. Two players SHALL NOT end up
-with one name, as the hall of fame goes by it. Leaving with something changed SHALL ask first.
+a link carries the new names. A blank name SHALL keep the old one, which another player then can't take. Two
+players SHALL NOT end up with one name, as the hall of fame goes by it. Leaving with something changed SHALL ask first.
 
 #### Scenario: fixing a typo
 - **WHEN** a player, the tournament and the game are renamed **THEN** they read as typed, without spaces around, and the matches are the same
 - **WHEN** a name is left blank **THEN** the old one stays; **WHEN** nothing changed is saved **THEN** nothing changes
-- **WHEN** a name is made equal to another's, whatever its case **THEN** both fields say so and Save is off
+- **WHEN** a name is made equal to another's, whatever its case **THEN** both fields say so and Save is off, also when that other field was left blank
 - *Verifies:* `aTypoIsFixedAndNothingElseMoves`, `aBlankNameKeepsTheOldOneAndTheGameCanBeEmptied`,
   `savingTheSameNamesChangesNothing`, `twoPlayersCannotEndUpWithOneName`,
   `aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain`, `editNames`, `editNamesLight`, `editNamesLandscape`,

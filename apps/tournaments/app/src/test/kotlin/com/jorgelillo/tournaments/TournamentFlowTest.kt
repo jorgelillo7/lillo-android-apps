@@ -121,6 +121,10 @@ class TournamentFlowTest {
         tap("edit_names")
         compose.onNodeWithTag("edit_player_2").performTextReplacement("Cat")
         compose.onNodeWithTag("save_names").assertIsNotEnabled()
+        // Cat's own field left blank keeps "Cat", so it is still taken.
+        compose.onNodeWithTag("edit_player_3").performTextReplacement("")
+        compose.onNodeWithTag("save_names").assertIsNotEnabled()
+        compose.onNodeWithTag("edit_player_3").performTextReplacement("Cat")
         compose.onNodeWithTag("edit_player_2").performTextReplacement("Roberto")
         tap("save_names")
         compose.waitUntil(TIMEOUT) { saved().tournaments.single().players[1].name == "Roberto" }

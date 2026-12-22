@@ -138,21 +138,21 @@ object Tournaments {
         return t.copy(matches = t.matches + Bracket.build(Swiss.topCut(t, t.topCut)), revision = t.revision + 1)
     }
 
-    /** A round is still to be paired after some result: only then does leaving change anything. */
+    /** After some result, a round or the top cut is still to be drawn: only then does leaving change anything. */
     private fun canChangeWhoPlays(t: Tournament): Boolean = t.format == Format.SWISS && t.eliminationRounds == 0 &&
-        currentSwissRound(t) < t.swissRounds && !canRedraw(t)
+        (currentSwissRound(t) < t.swissRounds || t.topCut > 0) && !canRedraw(t)
 
     /** [player] can leave a Swiss while two others stay to be paired. */
     fun canDrop(t: Tournament, player: Int): Boolean = canChangeWhoPlays(t) && t.player(player) != null &&
         player !in t.dropped && t.players.size - t.dropped.size > MIN_PLAYERS
 
-    /** [player] leaves: not paired from the next round on. [t] as it is when they can't ([canDrop]). */
+    /** [player] leaves: not in the next round nor in the top cut. [t] as it is when they can't ([canDrop]). */
     fun drop(t: Tournament, player: Int): Tournament =
         if (canDrop(t, player)) t.copy(dropped = t.dropped + player, revision = t.revision + 1) else t
 
     fun canReturn(t: Tournament, player: Int): Boolean = canChangeWhoPlays(t) && player in t.dropped
 
-    /** [player] is back: paired again from the next round on. */
+    /** [player] is back: in the next round and, if their place earns it, in the top cut. */
     fun comeBack(t: Tournament, player: Int): Tournament =
         if (canReturn(t, player)) t.copy(dropped = t.dropped - player, revision = t.revision + 1) else t
 

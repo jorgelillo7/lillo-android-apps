@@ -256,6 +256,36 @@ class SetupAndSwissScreenshotTest {
         t
     }
 
+    /** The second of the table left before the cut: the fifth goes through, and the line goes under them. */
+    private val cutWithoutTheSecond: Tournament = run {
+        var t = Tournaments.create(
+            "cut",
+            "Liga de invierno",
+            20_410,
+            names,
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        while (!t.isSwissOver) {
+            Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 2, 1) }
+            t = Tournaments.pairNextRound(t, Random(3))
+        }
+        Tournaments.drop(t, Standings.of(t)[1].player)
+    }
+
+    @Test
+    fun aPlaceTakenInTheCut() = shot("cut_left", steps = { onNodeWithTag("tab_standings").performClick() }) {
+        TournamentScreen(cutWithoutTheSecond, {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun aPlaceTakenInTheCutLandscape() =
+        shot("cut_left_landscape", steps = { onNodeWithTag("tab_standings").performClick() }) {
+            TournamentScreen(cutWithoutTheSecond, {}, {}, {})
+        }
+
     /** All in one test: FileProvider keeps the first test's cache folder. */
     @Test
     @Config(qualifiers = "+es")
@@ -263,6 +293,7 @@ class SetupAndSwissScreenshotTest {
         exported("shared_title_export", shared)
         exported("shared_title_eight_export", eightShare)
         exported("top_cut_export", cutPlayed)
+        exported("top_cut_left_export", cutWithoutTheSecond)
     }
 
     private fun exported(name: String, t: Tournament) {

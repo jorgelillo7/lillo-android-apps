@@ -42,7 +42,9 @@ internal fun EditNamesScreen(t: Tournament, onSave: ((Tournament) -> Tournament)
     var game by rememberSaveable { mutableStateOf(t.game) }
     var players by rememberSaveable { mutableStateOf(t.players.map { it.name }) }
     val names = t.players.map { it.id }.zip(players).toMap()
-    val repeated = Tournaments.repeatedName(players)
+    // A field left blank keeps the old name, so that is the one another player can't take.
+    val kept = players.mapIndexed { i, new -> new.ifBlank { t.players[i].name } }
+    val repeated = Tournaments.repeatedName(kept)
     val edited = players != t.players.map { it.name }
     val changed = edited || name != t.name || game != t.game
     val guarded = rememberLeaveGuard(ask = changed, onBack = onBack)
@@ -70,13 +72,13 @@ internal fun EditNamesScreen(t: Tournament, onSave: ((Tournament) -> Tournament)
             }
             item { LilloSectionTitle(stringResource(R.string.edit_players)) }
             itemsIndexed(players, key = { i, _ -> t.players[i].id }) { i, player ->
-                val clash = edited && repeated != null && Stats.key(player) == Stats.key(repeated)
+                val clash = edited && repeated != null && Stats.key(kept[i]) == Stats.key(repeated)
                 NameField(
                     player,
                     { new -> players = players.toMutableList().also { it[i] = new.take(Share.MAX_PLAYER_NAME) } },
                     label = t.players[i].name,
                     tag = "edit_player_${t.players[i].id}",
-                    error = if (clash) stringResource(R.string.setup_duplicate, player.trim()) else null
+                    error = if (clash) stringResource(R.string.setup_duplicate, kept[i].trim()) else null
                 )
             }
             if (short) item { save() }

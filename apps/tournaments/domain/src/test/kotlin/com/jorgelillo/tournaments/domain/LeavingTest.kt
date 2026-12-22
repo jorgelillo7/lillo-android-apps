@@ -98,6 +98,95 @@ class LeavingTest {
         assertFalse(Tournaments.canDrop(playRound(cup), 1), "a knockout has no next round to skip")
     }
 
+    /** With a top cut to come, someone can still leave (or come back) until the bracket is drawn. */
+    @Test
+    fun betweenTheLastRoundAndTheCutTheNextOneTakesThePlace() {
+        val end = playOut(swiss(8, topCut = 4))
+        val table = Standings.of(end).map { it.player }
+        assertEquals(table.take(4), Swiss.topCut(end, 4))
+        assertEquals(3, Swiss.cutRow(end, Standings.of(end)))
+
+        val left = Tournaments.drop(end, table[1])
+        assertEquals(listOf(table[0], table[2], table[3], table[4]), Swiss.topCut(left, 4))
+        assertEquals(4, Swiss.cutRow(left, Standings.of(left)), "the line goes under the fifth")
+        assertEquals(table.take(4), Swiss.topCut(Tournaments.comeBack(left, table[1]), 4))
+
+        val cut = Tournaments.startTopCut(left)
+        assertEquals(Swiss.topCut(left, 4).toSet(), Swiss.throughCut(cut))
+        assertFalse(Tournaments.canDrop(cut, table[0]), "the bracket is drawn")
+        assertFalse(Tournaments.canReturn(cut, table[1]))
+    }
+
+    @Test
+    fun theCutsLineIsOnlyThereWhenSomeoneIsLeftOut() {
+        val noCut = playRound(swiss(6))
+        assertEquals(-1, Swiss.cutRow(noCut, Standings.of(noCut)))
+        val worst = playRound(swiss(5, topCut = 4)).let { t -> Tournaments.drop(t, Standings.of(t)[0].player) }
+        assertEquals(-1, Swiss.cutRow(worst, Standings.of(worst)), "the last one goes through too")
+    }
+
+    /**
+     * Pairing with someone gone repeats a match only when no pairing of those left avoids it,
+     * whoever has the bye.
+     */
+    @Test
+    fun withSomeoneGoneARematchIsTheLastResort() {
+        for (n in 4..8) {
+            for (gone in 1..n - 3) {
+                for (seed in 1..40) {
+                    val random = Random(seed * 100 + n * 10 + gone)
+                    var t = swiss(n, rounds = maxOf(2, Swiss.recommendedRounds(n)), seed = seed)
+                    t = Tournaments.pending(t).fold(t) { acc, m ->
+                        if (random.nextBoolean()) Tournaments.record(acc, m, 2, 0) else Tournaments.record(acc, m, 0, 2)
+                    }
+                    (1..n).shuffled(random).take(gone).forEach { t = Tournaments.drop(t, it) }
+                    while (Tournaments.canPairNextRound(t)) {
+                        val met = meetings(t).toSet()
+                        val here = t.players.map { it.id } - t.dropped.toSet()
+                        t = Tournaments.pairNextRound(t, random)
+                        val round = t.round(Stage.SWISS, Tournaments.currentSwissRound(t))
+                        val repeats = round.any { !it.isBye && setOf(it.a, it.b) in met }
+                        val case = "n=$n gone=$gone seed=$seed"
+                        assertEquals(here.toSet(), round.flatMap { listOfNotNull(it.a, it.b) }.toSet(), case)
+                        if (repeats) assertFalse(avoidable(here, met), "a rematch that could be avoided, $case")
+                        t = playRound(t)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Whether some pairing of [left], one of them with the bye when they are odd, repeats nothing in [met]. */
+    private fun avoidable(left: List<Int>, met: Set<Set<Int?>>): Boolean = when {
+        left.isEmpty() -> true
+
+        left.size % 2 == 1 -> left.any { avoidable(left - it, met) }
+
+        else -> left.drop(1).any { other ->
+            setOf<Int?>(left.first(), other) !in met && avoidable(left - left.first() - other, met)
+        }
+    }
+
+    @Test
+    fun whoLeavesALeagueInTheLeadCanStillWinIt() {
+        var t = swiss(4, rounds = Swiss.maxRounds(4))
+        // Player 1 wins two rounds and leaves; everything else is drawn.
+        repeat(2) { round ->
+            if (round > 0) t = Tournaments.pairNextRound(t, Random(1))
+            t = Tournaments.pending(t).fold(t) { acc, m ->
+                when (1) {
+                    m.a -> Tournaments.record(acc, m, 2, 0)
+                    m.b -> Tournaments.record(acc, m, 0, 2)
+                    else -> Tournaments.record(acc, m, 1, 1, draw = true)
+                }
+            }
+        }
+        t = Tournaments.pairNextRound(Tournaments.drop(t, 1), Random(1))
+        t = Tournaments.pending(t).fold(t) { acc, m -> Tournaments.record(acc, m, 1, 1, draw = true) }
+        assertTrue(t.isOver)
+        assertEquals(1, t.champion)
+    }
+
     @Test
     fun theTopCutTakesWhoeverIsStillThere() {
         val end = playOut(Tournaments.drop(playRound(swiss(8, topCut = 4)), 1))

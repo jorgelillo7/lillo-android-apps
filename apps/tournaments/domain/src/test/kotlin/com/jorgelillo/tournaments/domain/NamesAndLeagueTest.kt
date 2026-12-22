@@ -40,6 +40,7 @@ class NamesAndLeagueTest {
     @Test
     fun twoPlayersCannotEndUpWithOneName() {
         assertEquals(cup, Tournaments.rename(cup, cup.name, cup.game, mapOf(2 to " ana")))
+        assertEquals(cup, Tournaments.rename(cup, cup.name, cup.game, mapOf(1 to "Jsoe", 2 to "")), "Jsoe keeps it")
         assertEquals("ana", Tournaments.repeatedName(listOf("Ana", " ana", "Eva")))
         assertEquals(null, Tournaments.repeatedName(listOf("Ana", "", " ")))
     }

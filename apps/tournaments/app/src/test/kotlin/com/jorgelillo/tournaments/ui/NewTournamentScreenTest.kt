@@ -107,6 +107,27 @@ class NewTournamentScreenTest {
         assertTrue(again.name != before.name, "a tournament of its own")
     }
 
+    /** The app never makes two players with one name, but a crafted link can. */
+    @Test
+    fun playingAgainAfterALinkWithRepeatedNamesHasEachOnce() {
+        val odd = Tournaments.create("x", "Odd", 20_000, listOf("Ann", "Bob", "Cat"), Format.ELIMINATION)
+            .let { t -> t.copy(players = t.players.map { if (it.id == 2) it.copy(name = "Ann") else it }) }
+        var created: Tournament? = null
+        compose.setContent {
+            LilloTheme(ArenaDark) {
+                NewTournamentScreen(
+                    Library(listOf(odd)),
+                    newId = { "t1" },
+                    onCreate = { created = it },
+                    onBack = {},
+                    from = odd
+                )
+            }
+        }
+        compose.onNodeWithTag("start").performClick()
+        assertEquals(listOf("Ann", "Cat"), created?.players?.map { it.name })
+    }
+
     /** What the − and + of the rounds do, said for a screen reader. */
     @Test
     fun theRoundsButtonsSayWhatTheyChange() {
