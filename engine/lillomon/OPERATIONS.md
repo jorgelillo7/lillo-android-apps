@@ -57,7 +57,9 @@ internal and stay when a name changes, so saved games keep working.
 In open testing on Google Play (anyone with the link:
 `https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
 with `scripts/engine-release.sh engine/lillomon --track beta`, plus
-`--listing` when its texts or images changed. The listing is in
+`--listing` when its texts or images changed. Its builds skip internal testing, so the move to
+production takes them from open testing:
+`gh workflow run release.yml -f app=lillomon -f action=promote -f from=beta -f track=production`. The listing is in
 `play/src/main/play/`: texts, icon, feature graphic, 6 phone and 6 tablet screenshots in Spanish and
 English, and the release notes. To redraw the graphics:
 
@@ -204,7 +206,7 @@ emulator: `adb shell input keyevent DPAD_DOWN`, `BUTTON_A`, `BUTTON_B`, `BUTTON_
 
 ## Saved games
 
-`game/save.gd` writes version 5. Older saves load: a missing difficulty is normal, an item's
+`game/save.gd` writes version 6. Older saves load: a missing difficulty is normal, an item's
 former name is mapped (`LillomonItems.FORMER`), and a creature with no chosen techniques uses its
 usual ones. `test_a_saved_game_of_the_last_beta_still_loads` pins it.
 

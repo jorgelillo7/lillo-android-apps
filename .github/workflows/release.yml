@@ -5,7 +5,9 @@
 #
 #   upload  + internal     the usual first step: test it from the opt-in link
 #   promote + beta         open testing: anyone with the link joins, after Google's review
-#   promote + production   then move that same bundle on, without building again
+#   promote + production   then move that same bundle on, without building again. It takes the newest
+#                          release of the `from` track: internal, or beta for one that went straight
+#                          to open testing (an engine game uploaded with --track beta)
 #   upload  + production   straight to production, when no testing round is needed
 #   listing                only the store texts and graphics, for a listing that failed after its
 #                          bundle went through (the versionCode cannot be uploaded twice)
@@ -24,7 +26,7 @@
 # uploaded release and publishes the listing, through its play/ module.
 name: Release
 # What each run ships, in the list of runs and in the approval: "tournaments · upload → production (draft)".
-run-name: "${{ inputs.app }} · ${{ inputs.action }} → ${{ inputs.track }}${{ inputs.draft && ' (draft)' || '' }}${{ inputs.listing && ' + listing' || '' }}${{ inputs.dry_run && ' (dry run)' || '' }}"
+run-name: "${{ inputs.app }} · ${{ inputs.action }}${{ inputs.action == 'promote' && format(' {0}', inputs.from) || '' }} → ${{ inputs.track }}${{ inputs.draft && ' (draft)' || '' }}${{ inputs.listing && ' + listing' || '' }}${{ inputs.dry_run && ' (dry run)' || '' }}"
 
 on:
   workflow_dispatch:
@@ -34,7 +36,7 @@ on:
         type: choice
         options: [christmas-countdown, decision-wheel, whos-lying, tournaments, league-cards, slipper, stadium-events, summandos, minigolf, lillomon]
       action:
-        description: "upload: build and upload this version · promote: move the internal release on · listing: only the store listing (texts and graphics)"
+        description: "upload: build and upload this version · promote: move the newest release of the 'from' track on · listing: only the store listing (texts and graphics)"
         type: choice
         options: [upload, promote, listing]
         default: upload
@@ -42,6 +44,11 @@ on:
         description: "Track (beta: open testing)"
         type: choice
         options: [internal, beta, production]
+        default: internal
+      from:
+        description: "Promote only: the track the release is taken from (beta: what open testers have)"
+        type: choice
+        options: [internal, beta]
         default: internal
       listing:
         description: Also publish the store listing (texts and graphics)
@@ -70,10 +77,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - run: echo "Approved ${{ inputs.action }} of ${{ inputs.app }} to production"
+      - run: echo "Approved ${{ inputs.action }}${{ inputs.action == 'promote' && format(' from {0}', inputs.from) || '' }} of ${{ inputs.app }} to production"
 
   publish:
-    name: ${{ inputs.dry_run && 'Dry run' || 'Publish' }} ${{ inputs.app }} (${{ inputs.action }} → ${{ inputs.track }})
+    name: ${{ inputs.dry_run && 'Dry run' || 'Publish' }} ${{ inputs.app }} (${{ inputs.action }}${{ inputs.action == 'promote' && format(' {0}', inputs.from) || '' }} → ${{ inputs.track }})
     needs: approve
     # Runs after the approval, or straight away when none is needed (internal, dry run).
     if: always() && (needs.approve.result == 'success' || needs.approve.result == 'skipped')
@@ -87,7 +94,14 @@ jobs:
       APP: ${{ inputs.app }}
       ACTION: ${{ inputs.action }}
       TRACK: ${{ inputs.track }}
+      FROM: ${{ inputs.from }}
     steps:
+      - name: Promotion goes forward
+        if: inputs.action == 'promote'
+        run: |
+          if [ "$TRACK" = internal ] || [ "$TRACK" = "$FROM" ]; then
+            echo "::error::Nothing to promote from $FROM to $TRACK: pick a later track (internal → beta → production)"; exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -141,7 +155,14 @@ jobs:
             code=$(grep -oE 'versionCode = [0-9]+' "apps/$APP/app/build.gradle.kts" | grep -oE '[0-9]+')
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "## $APP versionCode $code ($ACTION → $TRACK)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTION" = promote ]; then
+            {
+              echo "## $APP: the newest release on $FROM → $TRACK"
+              echo "The versionCode promoted is the one Play holds on $FROM (the Play status workflow lists it). This repo is at $code, which may be another one."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## $APP versionCode $code ($ACTION → $TRACK)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Uploading builds the signed bundle; a dry run builds it and validates notes and listing.
       - name: Build and check
@@ -150,9 +171,13 @@ jobs:
 
       - name: Bundle check
         if: inputs.action == 'upload'
+        env:
+          # A dry run without the upload key builds with the debug one.
+          ALLOW_DEBUG: ${{ inputs.dry_run && '--allow-debug' || '' }}
         run: |
+          set -o pipefail # or tee hides a failed check
           aab="apps/$APP/app/build/outputs/bundle/release/app-release.aab"
-          scripts/verify-bundle.sh "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/verify-bundle.sh $ALLOW_DEBUG "$aab" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publish
         if: ${{ !inputs.dry_run }}
@@ -162,7 +187,7 @@ jobs:
             # Same inputs as the build above: Gradle reuses that bundle, it doesn't build another.
             tasks+=("$MODULE:publishBundle" --track "$TRACK")
           elif [ "$ACTION" = promote ]; then
-            tasks+=("$MODULE:promoteArtifact" --from-track internal --promote-track "$TRACK")
+            tasks+=("$MODULE:promoteArtifact" --from-track "$FROM" --promote-track "$TRACK")
           fi
           if [ "${#tasks[@]}" -gt 0 ]; then
             if [ "${{ inputs.draft }}" = true ]; then tasks+=(--release-status draft); fi

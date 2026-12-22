@@ -12,16 +12,19 @@ names its test in a `*Verifies:*` line, by the test's name:
 
 A name resolves against the test functions of the tracked `*Test.kt` files, in
 backticks or camelCase, and the `func test_*` of the tracked `engine/<project>/tests/test_*.gd`
-files (class: project and file, such as `summandos/test_run.test_a_small_squad_is_overrun`). `ClassName.name` pins the class (a JVM method name cannot
-contain a dot, so the first dot is always the separator); a bare `ClassName`
-means the whole class verifies the scenario.
+files (class: project and file, such as `summandos/test_run.test_a_small_squad_is_overrun`). A bare
+name is looked for in the spec's own app or game, then in the shared code (`core/`,
+`engine/core/`): a test of the same name in another app does not count. `ClassName.name` pins the
+class (a JVM method name cannot contain a dot, so the first dot is always the separator) and is the
+only way to cite another app's test; a class the spec's own app has is looked up there alone. A bare
+`ClassName` means the whole class verifies the scenario.
 
 Two checks with different severities:
 
 - A named test that does not exist fails: there is no judgement in it, and a spec
   claiming coverage that is not there is worse than no spec.
-- A scenario with no `*Verifies:*` warns, unless it carries a GAP: whether a given
-  scenario deserves a test is a judgement.
+- A scenario with no `*Verifies:*` warns, unless it carries a `**GAP` note: whether a
+  given scenario deserves a test is a judgement.
 """
 
 import re
@@ -37,6 +40,10 @@ SPECS = REPO_ROOT / "openspec" / "specs"
 _FUN = re.compile(r"^\s*(?:private\s+|internal\s+)?fun\s+(?:`([^`]+)`|([A-Za-z_]\w*))\s*\(")
 # A GUT test: a top-level `func test_*` in a `tests/test_*.gd` file.
 _GD_TEST = re.compile(r"^\s*func\s+(test_\w+)\s*\(")
+# The note that says why a scenario has no test: `> **GAP — unverified.** ...`.
+_GAP = re.compile(r"\*\*GAP\b")
+# Shared code, whose tests any app's spec may cite by their bare name.
+SHARED = ("core", "engine-core")
 # Leading annotations on the line, as in `@Test fun x()` or `@Test @Config(...) fun x()`.
 _ANNOTATION = re.compile(r"\s*@([\w.:]+)(?:\([^()]*\))?")
 
@@ -50,15 +57,23 @@ def split_annotations(line: str) -> tuple[list[str], str]:
     return names, line
 
 
-def known_tests() -> dict[str, set[str]]:
-    """Test function names per class, for every tracked `*Test.kt` and GUT test file."""
+def scope_of(path: str) -> str:
+    """The `openspec/specs/` folder of a test file: its app or game, `core` or `engine-core`."""
+    parts = Path(path).parts
+    if parts[0] in ("apps", "engine"):
+        return "engine-core" if parts[:2] == ("engine", "core") else parts[1]
+    return parts[0]
+
+
+def known_tests() -> dict[str, dict[str, set[str]]]:
+    """`{scope: {class: test names}}`, for every tracked `*Test.kt` and GUT test file."""
     files = subprocess.run(
         ["git", "ls-files", "*Test.kt"], cwd=REPO_ROOT, capture_output=True, text=True
     ).stdout.split()
-    classes: dict[str, set[str]] = {}
+    scopes: dict[str, dict[str, set[str]]] = {}
     for path in files:
         lines = (REPO_ROOT / path).read_text().splitlines()
-        names = classes.setdefault(Path(path).stem, set())
+        names = scopes.setdefault(scope_of(path), {}).setdefault(Path(path).stem, set())
         annotated = False
         for line in lines:
             annotations, rest = split_annotations(line)
@@ -78,11 +93,12 @@ def known_tests() -> dict[str, set[str]]:
     ).stdout.split()
     for path in gd_files:
         # Keyed by project and file (`summandos/test_run`), so two projects' test_x.gd never merge.
-        names = classes.setdefault(f"{Path(path).parts[1]}/{Path(path).stem}", set())
+        key = f"{Path(path).parts[1]}/{Path(path).stem}"
+        names = scopes.setdefault(scope_of(path), {}).setdefault(key, set())
         for line in (REPO_ROOT / path).read_text().splitlines():
             if match := _GD_TEST.match(line):
                 names.add(match.group(1))
-    return classes
+    return scopes
 
 
 def verifier_blocks(text: str) -> list[str]:
@@ -101,20 +117,23 @@ def verifier_blocks(text: str) -> list[str]:
     return blocks
 
 
-def resolves(reference: str, classes: dict[str, set[str]]) -> bool:
-    if reference in classes:
-        return True
+def resolves(reference: str, scope: str, scopes: dict[str, dict[str, set[str]]]) -> bool:
+    """Whether a spec of [scope] can cite [reference]: see the module's docstring."""
+    own = scopes.get(scope, {})
     head, dot, tail = reference.partition(".")
-    if dot and head in classes:
-        return tail in classes[head]
-    return any(reference in names for names in classes.values())
+    places = [own] if head in own else list(scopes.values())
+    pinned = [classes[head] for classes in places if head in classes]
+    if pinned:
+        return not dot or any(tail in names for names in pinned)
+    near = [own, *(scopes.get(name, {}) for name in SHARED)]
+    return any(reference in names for classes in near for names in classes.values())
 
 
 def scenarios(text: str) -> list[tuple[str, bool]]:
     """`[(title, accounted_for)]`: a scenario is accounted for by a verifier or a GAP."""
     blocks = re.split(r"^#+\s*Scenario:\s*", text, flags=re.M)[1:]
     return [
-        (b.splitlines()[0].strip(), "*Verifies:*" in b or "GAP" in b) for b in blocks
+        (b.splitlines()[0].strip(), "*Verifies:*" in b or _GAP.search(b) is not None) for b in blocks
     ]
 
 
@@ -123,7 +142,7 @@ def main() -> int:
         print(f"No specs directory at {SPECS}", file=sys.stderr)
         return 1
 
-    classes = known_tests()
+    scopes = known_tests()
     specs = sorted(SPECS.rglob("spec.md"))
     broken: list[str] = []
     unverified: list[str] = []
@@ -132,11 +151,12 @@ def main() -> int:
 
     for spec in specs:
         rel = spec.relative_to(SPECS).as_posix()
+        scope = rel.split("/")[0]
         text = spec.read_text()
         for block in verifier_blocks(text):
             for reference in re.findall(r"`([^`]+)`", block):
                 cited += 1
-                if not resolves(reference.strip(), classes):
+                if not resolves(reference.strip(), scope, scopes):
                     broken.append(f"{rel} → {reference}")
         for title, accounted in scenarios(text):
             total_scenarios += 1
@@ -164,12 +184,13 @@ def main() -> int:
             for line in broken:
                 print(f"  - {line}", file=sys.stderr)
             print(
-                "\nRename the reference, or point it at what replaced the test.",
+                "\nRename the reference, point it at what replaced the test, or cite another "
+                "app's test as `ClassName.name`.",
                 file=sys.stderr,
             )
         return 1
 
-    tests = sum(len(names) for names in classes.values())
+    tests = sum(len(names) for classes in scopes.values() for names in classes.values())
     print(
         f"==> specs OK ({len(specs)} specs, {total_scenarios} scenarios, {cited} test "
         f"references, every one resolves; {tests} tests in the repo)"
