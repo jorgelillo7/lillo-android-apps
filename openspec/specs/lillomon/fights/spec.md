@@ -281,10 +281,15 @@ A leader's strongest creature SHALL stand at level 11 plus 4 for each stamp the 
 rest of its team keeping their steps and grown into their later forms. A leader changes creature
 once when badly matched (twice on tough) and feeds its strongest a bocata when nearly down (two
 on tough), except on gentle and, on normal, the first leader a player meets. Each of these plays on screen.
+The player's change goes first: a foe that had planned its own on the same turn answers the creature
+that has come in or, with no better answer, sends the one it had planned.
 
 #### Scenario: a leader with its head
 - **WHEN** the player holds three stamps **THEN** the leader's ace is at level 23
 - **WHEN** the leader's creature is weak to the player's **THEN** it changes creature first, once
 - **WHEN** its ace is nearly down and the player holds a stamp **THEN** it eats a bocata, once
+- **WHEN** both sides change creature on the same turn **THEN** each has a creature out and the fight goes on
 - *Verifies:* `test_a_leader_grows_with_the_stamps_held_and_plays_with_its_head`,
+  `test_a_foe_and_the_player_may_change_creature_on_the_same_turn`,
+  `test_random_fights_never_break_the_rules`,
   `test_a_leader_s_change_bocata_and_a_drained_breath_play_on_screen`

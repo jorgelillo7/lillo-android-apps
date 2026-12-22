@@ -1139,9 +1139,12 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(about)
 	if owned:
-		for line in [["beats", LillomonElements.BEATS[d.element]], ["loses_to", LillomonElements.BEATS.keys().filter(
-				func(e: String) -> bool: return LillomonElements.BEATS[e].has(d.element))]]:
+		var elements := LillomonBestiary.elements(id)
+		for line in [["beats", LillomonElements.beats(elements)], ["loses_to", LillomonElements.loses_to(elements)]]:
+			if line[1].is_empty():
+				continue
 			var row := HFlowContainer.new()
+			row.name = line[0]
 			row.add_theme_constant_override("h_separation", 6)
 			row.add_child(LillomonWidgets.text(texts.t(line[0]), 22, LillomonPalette.MUTED))
 			for e in line[1]:

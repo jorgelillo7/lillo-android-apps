@@ -92,6 +92,8 @@ var rules: Dictionary = DIFFICULTY[NORMAL]
 var smart := false
 var foe_bocatas := 0
 var _foe_switches := 0
+## The creature the foe set out to send in when it planned this turn's change.
+var _foe_next: LillomonMonster
 ## The creatures a support technique has been used on in this fight: nobody marks one twice.
 var marked: Array = []
 ## Foes whose reward has been given already, as each fell.
@@ -401,7 +403,8 @@ func turn(choice: String) -> Array:
 ## What the foe does this turn: a leader may change creature or feed its strongest instead of a technique.
 func _foe_plan() -> String:
 	if smart:
-		if _foe_switches < int(rules.switches) and _foe_answer() != null:
+		_foe_next = _foe_answer() if _foe_switches < int(rules.switches) else null
+		if _foe_next != null:
 			return FOE_SWITCH
 		if foe_bocatas > 0 and foe.hp <= foe.max_hp() * FOE_HUNGRY \
 				and foes.all(func(m: LillomonMonster) -> bool: return m.level <= foe.level):
@@ -421,7 +424,9 @@ func _foe_answer() -> LillomonMonster:
 func _foe_acts(plan: String, events: Array) -> void:
 	if plan == FOE_SWITCH:
 		foe.stages.clear()
-		foe = _foe_answer()
+		# The player may have changed creature first: with no better answer to the new one, the plan stands.
+		var answer := _foe_answer()
+		foe = answer if answer != null else _foe_next
 		_foe_switches += 1
 		events.append({"type": "switch", "who": "foe"})
 	elif plan == FOE_ITEM:

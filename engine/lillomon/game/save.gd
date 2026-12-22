@@ -16,6 +16,9 @@ const BOX_PAGE := 20
 
 ## Which of the SLOTS this game is kept in; not part of what is saved.
 var slot := 0
+## What [method store] writes while a fight or a scene is under way, in place of the game as it
+## stands; empty when there is none.
+var held := {}
 var hero := "chica"
 ## The creatures that travel with the player, PARTY_MAX at most; the rest wait in the box.
 var party: Array = []
@@ -56,6 +59,8 @@ const LEAGUE_WON := "league_champion"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
+## Aunt Tere's pocket money with the first bag.
+const POCKET_MONEY := 30
 
 
 func beat_champion() -> bool:
@@ -235,6 +240,58 @@ func rest(map_id: String, spot: Vector2i) -> void:
 	rest_at = spot
 
 
+## Everybody down: the team is healed and the player stands where it last rested, or at home.
+func wake() -> void:
+	heal()
+	if rest_map == "" or rest_map == LillomonMaps.HOME[0]:
+		map = LillomonMaps.HOME[0]
+		at = LillomonMaps.HOME[1]
+	else:
+		map = rest_map
+		at = rest_at
+
+
+## What the rival's first fight leaves, won or lost: the team healed, the first bag, some pocket
+## money and the story under way.
+func first_gift() -> void:
+	heal()
+	flags["rival"] = true
+	give(LillomonItems.FIRST_BAG)
+	money += POCKET_MONEY
+
+
+## Puts right a game that was cut off half-way through a scene, which could go no further: a
+## lillomon chosen and no first gift, a leader beaten and no stamp, a team with nobody standing.
+## Returns false, and changes nothing, for any other game.
+func mend() -> bool:
+	var mended := false
+	if started() and not flags.get("rival", false):
+		first_gift()
+		mended = true
+	for place: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[place].npcs:
+			if n.has("stamp") and flags.get("beat_" + n.id, false) and not stamps.has(n.stamp):
+				stamps.append(n.stamp)
+				mended = true
+	if started() and worn_out():
+		wake()
+		mended = true
+	return mended
+
+
+## From now until [method release], what is stored is the game as it stands here, already mended:
+## one closed half-way through goes on from there. A hold inside another keeps the first.
+func hold() -> void:
+	if held.is_empty():
+		var here := from_dict(to_dict().duplicate(true))
+		here.mend()
+		held = here.to_dict()
+
+
+func release() -> void:
+	held = {}
+
+
 func to_dict() -> Dictionary:
 	var plain := func(m: LillomonMonster) -> Dictionary: return m.to_dict()
 	return {"version": VERSION, "difficulty": difficulty, "money": money, "stamps": stamps, "rest": [rest_map, rest_at.x, rest_at.y], "hero": hero, "captures": captures, "fast": fast, "party": party.map(plain), "box": box.map(plain), "bag": bag,
@@ -304,8 +361,11 @@ static func key(slot: int) -> String:
 	return KEY if slot == 0 else "%s_%d" % [KEY, slot + 1]
 
 
+## Writes the game, or the one on hold, whose time played goes on counting.
 func store(path := LilloSettings.PATH) -> void:
-	LilloSettings.write(key(slot), to_dict(), path)
+	if not held.is_empty():
+		held.played = int(played)
+	LilloSettings.write(key(slot), to_dict() if held.is_empty() else held, path)
 
 
 static func load_from(path := LilloSettings.PATH, from_slot := 0) -> LillomonSave:
