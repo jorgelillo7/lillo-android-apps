@@ -64,6 +64,8 @@ var _spin: Array = []
 var _content: Node3D
 var _movers: Array = []
 var _flag: Node3D
+var _flag_at := Vector3.ZERO
+var _flag_tweens: Array[Tween] = []
 var _clouds: Node3D
 var _balloon: Node3D
 var _time := 0.0
@@ -103,8 +105,13 @@ func set_palette(palette: Dictionary, rebuild := true) -> void:
 
 
 ## Draws `on_hole`, replacing whatever was there. `rules`: {cup_radius (the cup drawn to the
-## day's size), flag (MinigolfCosmetics.FLAGS)}.
+## day's size), flag (MinigolfCosmetics.FLAGS), icy}. What stands there already is only put back as
+## it began.
 func build(on_hole: MinigolfHole, rules := {}) -> void:
+	if _content and hole == on_hole and _rules == rules:
+		_still_flag()
+		show_tick(0)
+		return
 	hole = on_hole
 	_rules = rules
 	stripe = MinigolfPalette.stripe(hole.course)
@@ -747,7 +754,9 @@ func _cup(st: SurfaceTool) -> void:
 	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.008, 0)), 0.27 * k, 0.27 * k, 0.004, 20, colours.cup.lightened(0.18))
 	KIT.cylinder(st, Transform3D(Basis(), at + Vector3(0, 0.01, 0)), 0.2 * k, 0.2 * k, 0.004, 20, colours.cup)
 	_flag = Node3D.new()
-	_flag.position = at + Vector3(0.0, 0.0, 0.0)
+	_flag.position = at
+	_flag_at = at
+	_flag_tweens.clear()
 	_content.add_child(_flag)
 	var flag := KIT.begin()
 	var cloth: Array = MinigolfPalette.flag(int(_rules.get("flag", 0)))
@@ -834,22 +843,36 @@ func show_tick(tick: float) -> void:
 		node.rotation.y = -atan2(along.y, along.x) if m.kind == "windmill" else -atan2(along.y, along.x) + PI / 2.0
 
 
+func _flag_tween() -> Tween:
+	var tw := _flag.create_tween()
+	_flag_tweens.append(tw)
+	return tw
+
+
+## The flag back in its cup, whatever it was doing.
+func _still_flag() -> void:
+	for tw in _flag_tweens:
+		tw.kill()
+	_flag_tweens.clear()
+	_flag.position = _flag_at
+	_flag.rotation = Vector3.ZERO
+
+
 ## The flag hops and spins when the ball drops.
 func celebrate() -> void:
 	if _flag == null:
 		return
-	var base := _flag.position
-	var tw := _flag.create_tween()
-	tw.tween_property(_flag, "position", base + Vector3(0, 0.45, 0), 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	var tw := _flag_tween()
+	tw.tween_property(_flag, "position", _flag_at + Vector3(0, 0.45, 0), 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(_flag, "rotation:y", _flag.rotation.y + TAU, 0.5)
-	tw.tween_property(_flag, "position", base, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BOUNCE)
+	tw.tween_property(_flag, "position", _flag_at, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BOUNCE)
 
 
 ## The flag rattles in its cup when the ball lips out.
 func rattle() -> void:
 	if _flag == null:
 		return
-	var tw := _flag.create_tween()
+	var tw := _flag_tween()
 	for k in 4:
 		tw.tween_property(_flag, "rotation:z", 0.09 * (1.0 if k % 2 == 0 else -1.0) * (1.0 - k * 0.2), 0.05)
 	tw.tween_property(_flag, "rotation:z", 0.0, 0.05)

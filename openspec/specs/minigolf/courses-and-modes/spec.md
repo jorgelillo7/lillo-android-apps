@@ -16,7 +16,8 @@ round the holes in turn on one phone, with the clock or counting strokes.
 
 A hole's medal times SHALL be its reference run plus 1.5 s of aiming per shot, rounded up to half
 seconds (gold), then ×1.5 (silver) and ×2.2 (bronze). A finished hole earns at least one star; a
-slower round SHALL never take a best time away. Holes SHALL open in order inside a course, and a
+slower round SHALL never take a best time away. The time SHALL be kept as the ball drops, so leaving
+before its card loses nothing, and what it unlocked is told on the menu. Holes SHALL open in order inside a course, and a
 course SHALL open once every hole of the one before has been finished: gold is never needed.
 
 #### Scenario: medals, stars and unlocking
@@ -24,7 +25,9 @@ course SHALL open once every hole of the one before has been finished: gold is n
 - **WHEN** times are given against [300, 450, 660] **THEN** 300 is gold, 301 silver, 660 bronze and 661 no medal but one star
 - **WHEN** a hole is played in 300, 400 and 250 ticks **THEN** its best is 250
 - **WHEN** every hole of Meadow is finished slowly **THEN** Coast opens and Sierra stays shut
-- *Verifies:* `test_medals_add_aiming_time_and_rise`, `test_a_time_earns_the_best_medal_it_beats`,
+- **WHEN** a course's hole is holed and left before its card **THEN** its time is kept, the next hole is open and the menu tells what it unlocked
+- *Verifies:* `test_a_course_hole_left_before_its_card_keeps_its_time_and_its_news`,
+  `test_a_course_hole_shows_its_card_with_the_new_best`, `test_medals_add_aiming_time_and_rise`, `test_a_time_earns_the_best_medal_it_beats`,
   `test_a_slower_round_never_takes_a_best_time_away`, `test_holes_and_courses_open_in_order`
 
 ### Requirement: Normal is the 18 holes against par
@@ -63,7 +66,7 @@ movers stand when the player putts depends on the player) whose widest one-shot 
 sweeping every direction and power (`tools/ace_window.gd`), is at least about 2° and 0.1 of power or
 reaches full power. Each SHALL still drop in one when its `ace` shot, the middle of that window, is
 off by 1° or 0.02 of power, since a thumb is not a solver. One putt
-SHALL be played on each hole; a putt that comes to rest or falls off without dropping SHALL end
+SHALL be played on each hole; a putt that comes to rest, stalls or falls off without dropping SHALL end
 the run. The card SHALL show how many holes were made in a row and the best run; the best run
 SHALL be kept with every hole made, so leaving a run keeps it, and shown on the menu. A run of the
 whole ladder is perfect.
@@ -74,7 +77,9 @@ whole ladder is perfect.
 - **WHEN** runs of 3, 2, 3 and 5 end **THEN** the best is 3, then 5
 - **WHEN** a hole is made and the player leaves before its card **THEN** the best run is one
 - **WHEN** a putt stops short, or falls off the island, in the game **THEN** no second putt can be played and the run ends on its card
-- *Verifies:* `test_every_ladder_hole_holes_in_one_with_room_to_spare`, `test_a_miss_ends_the_hole_in_one_run`,
+- **WHEN** a putt, or the last stroke of a Normal hole, is held between Turbo's ramp and its boost strip **THEN** the run, or the hole, ends
+- *Verifies:* `test_a_hole_in_one_putt_held_between_a_ramp_and_a_boost_strip_ends_the_run`,
+  `test_a_last_stroke_held_between_a_ramp_and_a_boost_strip_ends_the_hole`, `test_every_ladder_hole_holes_in_one_with_room_to_spare`, `test_a_miss_ends_the_hole_in_one_run`,
   `test_the_best_hole_in_one_run_is_kept`, `test_a_hole_in_one_putt_that_stops_short_ends_the_run`,
   `test_a_hole_in_one_putt_off_the_island_ends_the_run`, `test_a_hole_made_in_one_is_kept_as_the_best_run_even_if_the_player_leaves`
 
@@ -189,11 +194,14 @@ Settings) SHALL be smaller than 24 px.
 ### Requirement: Back steps back one screen, then leaves
 
 On a hole of a course the Android back button SHALL show that course's map, on a map the courses,
-on any other screen the menu, and on the menu it SHALL leave the game.
+on any other screen the menu, and on the menu it SHALL leave the game. The name card's own Back SHALL
+return to the screen that asked for the name and send nothing, then or later.
 
 #### Scenario: back ladder
 - **WHEN** back is pressed on a hole of a course, and then on its map **THEN** the first shows the map, the second the courses
 - **WHEN** back is pressed on the courses, on a hole outside a course (today's round, Normal, Hole in one), or on Settings **THEN** the menu shows
 - **WHEN** back is pressed on the menu **THEN** the game leaves
-- *Verifies:* `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
+- **WHEN** the name asked for by a challenge is not given **THEN** Back shows the result again, and a name saved later from Settings sends nothing
+- *Verifies:* `test_the_name_card_goes_back_where_it_was_asked_and_forgets_what_it_was_for`,
+  `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
   `test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu`, `test_back_on_the_menu_leaves_the_game`

@@ -24,6 +24,7 @@ signal again_picked
 signal map_picked
 signal menu_picked
 signal profile_saved(name: String, avatar: int, ball: int)
+signal profile_closed
 signal locker_saved(pattern: int, trail: int, flag: int)
 signal unlock_worn(kind: String, index: int)
 signal round_started
@@ -901,7 +902,7 @@ func _table_row(place: int, row: Dictionary) -> Control:
 
 # --- Profile --------------------------------------------------------------------------------
 
-## Name, face and ball colour; asked the first time something is shared.
+## Name, face and ball colour; asked the first time something is shared. Back leaves without saving.
 func show_profile(name: String, avatar: int, ball: int) -> void:
 	var chosen := {"avatar": avatar, "ball": ball}
 	var panel := _panel()
@@ -965,6 +966,7 @@ func show_profile(name: String, avatar: int, ball: int) -> void:
 	save.disabled = name.strip_edges() == ""
 	field.text_changed.connect(func(t: String) -> void: save.disabled = t.strip_edges() == "")
 	column.add_child(_centre_row(save))
+	column.add_child(_centre_row(_button(texts.back, func() -> void: profile_closed.emit(), colours.ink.lightened(0.25))))
 	_set_screen("profile", _centre(panel))
 	show_screen("profile")
 

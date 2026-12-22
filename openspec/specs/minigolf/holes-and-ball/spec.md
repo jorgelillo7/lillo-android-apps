@@ -38,7 +38,10 @@ drop.
 The ball SHALL roll on the hole's height field with a steady resistance per surface, follow
 ramps without hopping at any join, roll back down a slope it cannot climb, never come to rest on
 a slope, stay put at rest on flat ground, and repeat a shot exactly on the same build. A shot
-SHALL be possible again as soon as the ball is slower than 0.3 m/s, before it fully stops.
+SHALL be possible again as soon as the ball is slower than 0.3 m/s, before it fully stops. Every shot
+SHALL end: a ball held in place without resting (a ramp and a boost strip pushing it from both
+sides) for a second is reported as stalled, which ends a last stroke as coming to rest does and
+changes nothing of how the ball rolls.
 
 #### Scenario: feel and repeatability
 - **WHEN** the same shots are played twice **THEN** the results are identical
@@ -46,7 +49,10 @@ SHALL be possible again as soon as the ball is slower than 0.3 m/s, before it fu
 - **WHEN** a slow ball climbs a ramp **THEN** it comes back down to the flat and rests there
 - **WHEN** a ball rests on flat ground for five seconds **THEN** it has not moved and is ready
 - **WHEN** a rolling ball slows below the ready speed **THEN** it can be shot again before it has stopped
+- **WHEN** a ball rolls back off Turbo's ramp onto the boost strip under it **THEN** it is reported as stalled once, and rolls exactly as it did
+- **WHEN** shots are fired at random on every hole, plain, icy and mirrored **THEN** each one rests, drops, falls off or stalls within 40 seconds
 - *Verifies:* `test_the_same_shot_gives_the_same_result_every_time`,
+  `test_a_ball_held_between_a_ramp_and_a_boost_strip_says_so_once_and_rolls_as_before`, `test_every_shot_ends`,
   `test_a_ball_rolled_across_every_kind_of_join_never_hops`,
   `test_a_slow_ball_rolls_back_down_a_slope_it_cannot_climb`, `test_a_ball_at_rest_on_flat_stays`,
   `test_the_ball_can_be_shot_again_once_it_is_slow`
@@ -87,7 +93,8 @@ against a last-bit difference between two CPUs; CI replays them on Linux x86 as 
 ### Requirement: The pull-back shot
 
 A drag from anywhere SHALL aim opposite to itself; its length SHALL set the power, the first half
-of the drag giving a third of it; a drag ending near its start SHALL cancel; the phone SHALL
+of the drag giving a third of it; a drag ending near its start SHALL cancel, and so SHALL one Android
+takes away (a back swipe, the notification shade); the phone SHALL
 tick at one third, two thirds and full. The aim dots SHALL show the power by colour too: the
 look's aim colour when soft, yellow at half, red at full.
 
@@ -97,7 +104,10 @@ look's aim colour when soft, yellow at half, red at full.
 - **WHEN** the finger comes back within the cancel zone **THEN** no shot is made
 - **WHEN** the drag grows **THEN** the steps reach 1, 2 and 3 at a third, two thirds and full
 - **WHEN** the power is none, half and full **THEN** the dots are the aim colour, yellow and red
-- *Verifies:* `test_the_shot_goes_opposite_to_the_drag`, `test_the_first_half_of_the_drag_gives_a_third_of_the_power`,
+- **WHEN** a drag is released **THEN** the ball is putted; **WHEN** Android cancels the touch, or the ball rolls again before the release **THEN** no stroke is played
+- *Verifies:* `test_a_pull_back_and_a_release_putt_the_ball`, `test_a_pull_back_brought_home_is_no_shot`,
+  `test_a_touch_android_takes_away_is_no_shot`, `test_a_release_once_the_ball_is_no_longer_ready_is_no_shot`,
+  `test_the_shot_goes_opposite_to_the_drag`, `test_the_first_half_of_the_drag_gives_a_third_of_the_power`,
   `test_dragging_back_to_the_start_cancels`, `test_the_phone_ticks_at_a_third_two_thirds_and_full`,
   `test_the_aim_dots_warm_from_white_to_yellow_to_red_with_power`
 

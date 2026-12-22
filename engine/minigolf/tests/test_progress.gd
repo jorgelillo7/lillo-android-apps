@@ -78,6 +78,35 @@ func test_codes_from_another_day_or_round_are_refused() -> void:
 	assert_eq(MinigolfProgress.receive({}, "x", DAY, PATH), "invalid")
 
 
+## A run on DAY's round with each hole in `ticks`, small enough to make dozens of.
+func _quick(id: int, ticks: int) -> Array:
+	var ghost := MinigolfGhost.new()
+	ghost.record(Vector3(1, 0.17, 1))
+	var holes := MinigolfDaily.round_of(DAY).map(func(hole_id: String) -> Dictionary:
+		return {"hole": hole_id, "ticks": ticks, "strokes": 1, "ghost": ghost})
+	var code := MinigolfShareCode.encode({"day": DAY, "id": id, "name": "F%d" % id, "avatar": 1, "ball": 1, "holes": holes})
+	return [MinigolfShareCode.read(code), code]
+
+
+func test_a_full_table_keeps_the_fastest_and_races_a_few_ghosts() -> void:
+	var own := MinigolfProgress.player_id(PATH)
+	for i in MinigolfProgress.MAX_ROWS:
+		var run := _quick(own + 1 + i, 1000 + i)
+		assert_eq(MinigolfProgress.receive(run[0], run[1], DAY, PATH), "ok")
+	var slow := _quick(own + 100, 3000)
+	assert_eq(MinigolfProgress.receive(slow[0], slow[1], DAY, PATH), "full", "slower than everyone on a full table")
+	var fast := _quick(own + 101, 500)
+	assert_eq(MinigolfProgress.receive(fast[0], fast[1], DAY, PATH), "ok")
+	var day_table := MinigolfProgress.table(DAY, PATH)
+	assert_eq(day_table.size(), MinigolfProgress.MAX_ROWS)
+	assert_false(day_table.has(own + MinigolfProgress.MAX_ROWS), "the slowest gives its place")
+	var again := _quick(own + 1, 2000)
+	assert_eq(MinigolfProgress.receive(again[0], again[1], DAY, PATH), "ok", "a friend already on it changes their run")
+	var ghosts := MinigolfProgress.ghosts(DAY, MinigolfDaily.round_of(DAY)[0], PATH)
+	assert_eq(ghosts.size(), MinigolfProgress.MAX_GHOSTS)
+	assert_eq(ghosts[0].name, "F%d" % (own + 101), "the fastest first")
+
+
 func test_old_tables_are_tidied_away() -> void:
 	var friend := _friend(7, DAY - 1)
 	MinigolfProgress.receive(friend[0], friend[1], DAY, PATH)
