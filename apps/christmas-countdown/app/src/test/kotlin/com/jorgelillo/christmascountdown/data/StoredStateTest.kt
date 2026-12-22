@@ -66,6 +66,10 @@ class StoredStateTest {
             assertEquals(setOf(1, 3, 5), settings.openedDoors(2026).first())
             assertEquals(setOf(24), settings.openedDoors(2025).first())
             assertEquals(emptySet(), settings.openedDoors(2027).first())
+            assertEquals(emptySet(), settings.donePlans(2026).first(), "no plan marked before the version that asks")
+            store.edit { it[stringSetPreferencesKey("advent_done_2026")] = setOf("3", "5") }
+            assertEquals(setOf(3, 5), settings.donePlans(2026).first())
+            assertEquals(setOf(1, 3, 5), settings.openedDoors(2026).first())
         } finally {
             scope.cancel()
         }

@@ -31,7 +31,7 @@ components:
   advent: "LilloScreenHeader (title in accentText, one line, the drawn gift box), then the doors: the grid says the state, so no card above it"
   art: "glossy cartoon pictures drawn with Gemini in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative, never over text; dropped on short screens"
   glass-card: "ChristmasLook.glass over the gradient, with a hairline border (white in dark, ink in light)"
-  advent-door: "locked: glass with a lock; openable: Berry gradient, gold edge; opened: Pine edge, number in deep pine (light) or mint (dark), 🎁 in the corner; every door keeps its number; 4/6/8 columns by width"
+  advent-door: "locked: glass with a lock; openable: Berry gradient, gold edge; opened: Pine edge, number in deep pine (light) or mint (dark), 🎁 in the corner; plan done: the same with a gold edge and ⭐; every door keeps its number; 4/6/8 columns by width"
 ---
 
 ## Overview

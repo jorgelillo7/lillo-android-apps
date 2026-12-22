@@ -1,11 +1,7 @@
 package com.jorgelillo.stadiumevents.ui
 
 import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,14 +43,14 @@ internal fun JaleoApp(app: StadiumEventsApplication) {
     var remindersOn by remember { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
         vm.onResume()
-        remindersOn = canRemind(context)
+        remindersOn = LilloNotifications.areOn(context)
         onPauseOrDispose { }
     }
     var about by rememberSaveable { mutableStateOf(false) }
 
     // Nothing to set up: the reminder is on from the start, so the permission is asked once, at once.
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        remindersOn = canRemind(context)
+        remindersOn = LilloNotifications.areOn(context)
         vm.notificationsAsked()
     }
     LaunchedEffect(state?.notificationsAsked) {
@@ -77,20 +72,9 @@ internal fun JaleoApp(app: StadiumEventsApplication) {
         onAddWidget = vm::addWidget,
         // Only once the question was answered: not behind the system dialog of the first open.
         remindersOff = state?.notificationsAsked == true && !remindersOn,
-        onTurnOnReminders = { context.startActivity(notificationSettings(context)) }
+        onTurnOnReminders = { context.startActivity(LilloNotifications.settings(context)) }
     )
     if (about) AboutSheet(onDismiss = { about = false })
-}
-
-/** Whether a reminder can be shown: the permission on Android 13+, and the app's notifications not blocked. */
-private fun canRemind(context: Context): Boolean =
-    LilloNotifications.canNotify(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()
-
-/** The app's notification settings; Android 7 has only the app's details page. */
-private fun notificationSettings(context: Context): Intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-} else {
-    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
 }
 
 @Composable

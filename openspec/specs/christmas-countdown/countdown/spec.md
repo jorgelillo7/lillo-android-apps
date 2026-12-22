@@ -39,6 +39,17 @@ mode SHALL be silent to a screen reader: the number already says how many.
 - **WHEN** 14 sleeps are left in sleeps mode **THEN** the number is read and no moon is
 - *Verifies:* `theLastWholeDayIsOneDay`, `theLastWholeDayIsOneDayInSpanish`, `theMoonsAreNotReadOneByOne`
 
+### Requirement: Sideways, the whole countdown is on screen
+
+On a short screen the tabs, the carols, sharing and About SHALL sit in a rail at the side, with no title
+bar nor bottom bar, so the number, the clock, the date and the mode fit without scrolling.
+
+The two bars took half of a phone's height, and the hours, minutes and seconds were cut off.
+
+#### Scenario: a landscape phone
+- **WHEN** the app is shown on a landscape phone, with the reminder card **THEN** the seconds and About are on screen
+- *Verifies:* `appLandscapeLight`, `appLandscape`, `appLandscapeLargestFont`
+
 ### Requirement: The app offers its modes
 
 The user SHALL be able to switch between the sleeps mode and the time mode (stored),
@@ -73,6 +84,32 @@ Christmas Eve is the day the widget is looked at most; "0 days to go" all that d
 
 > **GAP — unverified.** That a mode switched within an open Glance session reaches the widget has no
 > test here: it needs a launcher with the widget placed.
+
+### Requirement: The countdown is shared as a picture
+
+Share SHALL send a square picture with the tree, the number on screen (days or sleeps by the mode; the hours,
+rounded up, once no whole day is left) and the app's name, with the shared message as its text. On Christmas
+Day it SHALL say Merry Christmas instead of a number.
+
+Pictures are what people post in their chats and statuses.
+
+#### Scenario: the picture
+- **WHEN** Share is tapped on 1 December **THEN** a PNG of 1080 by 1080 goes out with "Christmas in 23 days and 14 hours! 🎄" and the store link
+- **WHEN** the picture is made on 6, 23, 24 (in both modes) and 25 December **THEN** it says 18 days, 1 day, 14 hours or 1 sleep, and Merry Christmas
+- *Verifies:* `shareSendsThePictureWithTheMessage`, `thePictureSaysTheNumberOnScreen`, `shareCard`,
+  `shareCardChristmasDay`, `shareCardSleepsInSpanish`
+
+### Requirement: The widget says today's door waits
+
+From 1 to 24 December, while today's door is closed, the widget SHALL say "🎁 Door N" over the count, and a
+tap SHALL open the advent tab. Once it is opened the widget SHALL go back to the tree and the countdown.
+
+#### Scenario: the door that waits
+- **WHEN** it is 22 December and doors 1 to 21 are opened **THEN** door 22 waits; opened, none does, nor on 30 November or 25 December
+- **WHEN** a door is opened in the app **THEN** the widget is updated
+- *Verifies:* `theWidgetSaysWhichDoorWaits`, `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`
+
+> **GAP — unverified.** How the widget looks and what its tap opens have no test here: they need a launcher.
 
 ### Requirement: The snow honours "Remove animations"
 

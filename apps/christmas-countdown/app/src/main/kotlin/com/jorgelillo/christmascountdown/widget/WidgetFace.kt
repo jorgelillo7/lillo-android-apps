@@ -2,7 +2,9 @@ package com.jorgelillo.christmascountdown.widget
 
 import android.content.res.Resources
 import com.jorgelillo.christmascountdown.R
+import com.jorgelillo.christmascountdown.domain.AdventCalendar
 import com.jorgelillo.christmascountdown.domain.CountdownState
+import java.time.LocalDate
 
 /** What the widget shows: a big value and the label under it. */
 internal data class WidgetFace(val value: String, val label: String)
@@ -31,3 +33,7 @@ internal fun widgetFace(resources: Resources, state: CountdownState, sleepsMode:
 
 private fun count(resources: Resources, plural: Int, count: Int) =
     WidgetFace(count.toString(), resources.getQuantityString(plural, count))
+
+/** Today's door while it waits to be opened (1 to 24 December); null once opened and out of the season. */
+internal fun waitingDoor(today: LocalDate, openedDoors: Set<Int>): Int? =
+    today.dayOfMonth.takeIf { AdventCalendar.canOpen(it, today) && it !in openedDoors }

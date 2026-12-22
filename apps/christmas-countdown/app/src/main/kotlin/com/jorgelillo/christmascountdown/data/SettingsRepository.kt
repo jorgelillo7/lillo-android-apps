@@ -25,6 +25,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     // Opened doors are stored per year so the calendar starts fresh every December.
     private fun openedDoorsKey(year: Int) = stringSetPreferencesKey("advent_opened_$year")
 
+    // The plans the family has done, per year like the doors.
+    private fun donePlansKey(year: Int) = stringSetPreferencesKey("advent_done_$year")
+
     val sleepsMode: Flow<Boolean> = store.data.map { it[sleepsModeKey] ?: false }
 
     val musicEnabled: Flow<Boolean> = store.data.map { it[musicEnabledKey] ?: false }
@@ -38,6 +41,18 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
 
     fun openedDoors(year: Int): Flow<Set<Int>> = store.data.map { prefs ->
         prefs[openedDoorsKey(year)].orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    /** The doors whose plan was marked as done. */
+    fun donePlans(year: Int): Flow<Set<Int>> = store.data.map { prefs ->
+        prefs[donePlansKey(year)].orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    suspend fun setPlanDone(year: Int, door: Int, done: Boolean) {
+        store.edit {
+            val before = it[donePlansKey(year)].orEmpty()
+            it[donePlansKey(year)] = if (done) before + door.toString() else before - door.toString()
+        }
     }
 
     suspend fun setSleepsMode(enabled: Boolean) {
