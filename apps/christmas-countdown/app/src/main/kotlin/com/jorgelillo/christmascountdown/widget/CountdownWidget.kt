@@ -2,6 +2,8 @@ package com.jorgelillo.christmascountdown.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,9 +37,14 @@ class CountdownWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as ChristmasCountdownApplication
-        val sleepsMode = app.settings.sleepsMode.first()
-        val face = widgetFace(context.resources, ChristmasCountdown.stateAt(app.now()), sleepsMode)
-        provideContent { WidgetContent(face.value, face.label) }
+        val state = ChristmasCountdown.stateAt(app.now())
+        val storedMode = app.settings.sleepsMode.first()
+        provideContent {
+            // Collected here: an update within Glance's session (some 45 s) only recomposes this block.
+            val sleepsMode by app.settings.sleepsMode.collectAsState(storedMode)
+            val face = widgetFace(context.resources, state, sleepsMode)
+            WidgetContent(face.value, face.label)
+        }
     }
 }
 

@@ -43,6 +43,19 @@ share between two threads.
 - **WHEN** the player is stopped and started while the first carol renders **THEN** no second render starts until the first ends, and the next carol renders after it
 - *Verifies:* `aStoppedCarolStillRenderingNeverRunsAlongsideTheNextOne`
 
+### Requirement: The carols share the phone's speaker
+
+The carols SHALL play only while they hold the phone's audio focus: starting them SHALL stop other
+music, a call SHALL silence them until it ends, another player SHALL stop them until the app is
+opened again, and they SHALL not start while the focus is refused.
+
+#### Scenario: a call and another player
+- **WHEN** the focus is lost for a moment and comes back **THEN** the carols stop and start again
+- **WHEN** another app takes the focus for good **THEN** they stop, give the focus up and do not start again on their own
+- **WHEN** the focus is refused **THEN** no carol starts
+- *Verifies:* `theCarolsFallSilentDuringACallComeBackAfterItAndStopForAnotherPlayer`,
+  `theCarolsDoNotStartWhileACallHoldsTheSpeaker`
+
 ### Requirement: The playlist plays everything once a round and never repeats back to back
 
 Every item SHALL play once per round, never the same item twice in a row (over 1,000

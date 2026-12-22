@@ -18,13 +18,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
+import com.jorgelillo.core.designsystem.rememberLinkOpener
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.ui.theme.Neon
 
@@ -35,7 +35,7 @@ import com.jorgelillo.whoslying.ui.theme.Neon
  */
 @Composable
 internal fun WelcomeDialog(showCheckbox: Boolean, onDismiss: (dontShowAgain: Boolean) -> Unit) {
-    val uriHandler = LocalUriHandler.current
+    val openLink = rememberLinkOpener()
     var dontShowAgain by rememberSaveable { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = { onDismiss(dontShowAgain) },
@@ -72,7 +72,7 @@ internal fun WelcomeDialog(showCheckbox: Boolean, onDismiss: (dontShowAgain: Boo
         },
         dismissButton = {
             TextButton(onClick = {
-                uriHandler.openUri(PLAY_STORE_URL)
+                openLink(PLAY_STORE_URL)
             }, modifier = Modifier.testTag("welcome_feedback")) {
                 Text(stringResource(R.string.welcome_feedback), color = Neon.Muted)
             }

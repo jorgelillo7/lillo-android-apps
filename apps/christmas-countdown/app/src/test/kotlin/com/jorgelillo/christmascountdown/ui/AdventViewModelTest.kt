@@ -47,14 +47,14 @@ class AdventViewModelTest {
 
             // Back in the app the next morning: one more door, the opened one still open.
             today = LocalDate.of(2026, 12, 6)
-            vm.onResume()
+            vm.checkToday()
             val nextDay = awaitMatching { it.unlockedDoors == 6 }
             assertTrue(vm.canOpen(6))
             assertEquals(setOf(5), nextDay.openedDoors)
 
             // A new year starts with every door closed.
             today = LocalDate.of(2027, 1, 2)
-            vm.onResume()
+            vm.checkToday()
             val newYear = awaitMatching { it.unlockedDoors == 0 }
             assertEquals(emptySet(), newYear.openedDoors)
             assertFalse(newYear.isSeason)

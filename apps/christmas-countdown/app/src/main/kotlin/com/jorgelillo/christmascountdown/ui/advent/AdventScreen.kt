@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,6 +58,7 @@ import com.jorgelillo.core.designsystem.LilloScreenHeader
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.core.designsystem.isWideScreen
+import com.jorgelillo.core.designsystem.rememberLinkOpener
 import com.jorgelillo.core.platform.shareText
 
 private enum class DoorState { Locked, Openable, Opened }
@@ -122,7 +122,7 @@ internal fun AdventScreen(
 
     shownDoor?.let { door ->
         val content = state.plan[door] ?: return@let
-        val uriHandler = LocalUriHandler.current
+        val openLink = rememberLinkOpener()
         AlertDialog(
             onDismissRequest = { shownDoor = null },
             modifier = TestTagsAsResourceIds,
@@ -167,7 +167,7 @@ internal fun AdventScreen(
                             modifier = Modifier.padding(top = 8.dp)
                         )
                         Button(
-                            onClick = { uriHandler.openUri(content.song.url) },
+                            onClick = { openLink(content.song.url) },
                             modifier = Modifier.padding(top = 12.dp).testTag("advent_play")
                         ) { Text("▶ " + stringResource(R.string.advent_song_play)) }
                     }

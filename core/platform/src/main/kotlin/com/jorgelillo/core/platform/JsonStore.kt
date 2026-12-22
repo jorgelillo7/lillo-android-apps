@@ -4,11 +4,9 @@ import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
@@ -19,10 +17,10 @@ import kotlinx.serialization.json.Json
  * the storage every app uses. Create one per file, as an app singleton.
  *
  * Unknown fields are ignored, so adding fields never breaks an update. A document this version
- * cannot read (a removed enum value, a changed type, a corrupt file) reads as [default], and the
+ * cannot read (a removed enum value, a changed type, broken JSON) reads as [default], and the
  * first write moves it, in the same atomic edit, to an `unreadable.N` key instead of overwriting
  * it: the user's data stays in the file (and in backups) for a later version to recover, and
- * [unreadable] reports it.
+ * [unreadable] reports it. A file that is damaged itself is set aside whole ([openPreferences]).
  */
 class JsonStore<T> internal constructor(
     private val dataStore: DataStore<Preferences>,
@@ -30,7 +28,7 @@ class JsonStore<T> internal constructor(
     private val default: () -> T
 ) {
     constructor(context: Context, name: String, serializer: KSerializer<T>, default: () -> T) : this(
-        PreferenceDataStoreFactory.create { context.applicationContext.preferencesDataStoreFile(name) },
+        context.openPreferences(name),
         serializer,
         default
     )

@@ -1,6 +1,7 @@
 package com.jorgelillo.christmascountdown
 
 import android.app.Application
+import android.media.AudioManager
 import com.jorgelillo.christmascountdown.data.SettingsRepository
 import com.jorgelillo.christmascountdown.music.MusicBoxPlayer
 import com.jorgelillo.christmascountdown.reminders.ReminderScheduler
@@ -16,7 +17,7 @@ import kotlinx.coroutines.SupervisorJob
 open class ChristmasCountdownApplication : Application() {
     val appScope = CoroutineScope(SupervisorJob())
     val settings by lazy { SettingsRepository(this) }
-    val musicPlayer by lazy { MusicBoxPlayer(appScope) }
+    val musicPlayer by lazy { MusicBoxPlayer(appScope, getSystemService(AudioManager::class.java)) }
 
     /** The time the countdown reads; the JVM tests' subclass pins it to a day with a countdown. */
     open fun now(): ZonedDateTime = ZonedDateTime.now()

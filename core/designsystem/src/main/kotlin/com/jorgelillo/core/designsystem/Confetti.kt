@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.sin
@@ -75,7 +76,7 @@ private class RainPiece(
     val drift: Float,
     val spin: Float,
     val color: Color,
-    val width: Float,
+    val width: Dp,
     val delay: Float
 )
 
@@ -95,7 +96,7 @@ fun ConfettiRain(colors: List<Color>, modifier: Modifier = Modifier) {
                 drift = (random.nextFloat() - 0.5f) * 0.15f,
                 spin = random.nextFloat() * 720f - 360f,
                 color = colors[random.nextInt(colors.size)],
-                width = 6f + random.nextFloat() * 8f,
+                width = (6f + random.nextFloat() * 8f).dp,
                 delay = random.nextFloat() * 1.2f
             )
         }
@@ -117,11 +118,12 @@ fun ConfettiRain(colors: List<Color>, modifier: Modifier = Modifier) {
             if (y > 1.05f || t == 0f) return@forEach
             val x = p.x + p.drift * t + 0.02f * sin(t * 3f + p.x * 10f)
             val center = Offset(x * size.width, y * size.height)
+            val width = p.width.toPx()
             rotate(p.spin * t, center) {
                 drawRect(
                     p.color.copy(alpha = fade.value),
-                    topLeft = center - Offset(p.width / 2, p.width / 4),
-                    size = Size(p.width, p.width / 2)
+                    topLeft = center - Offset(width / 2, width / 4),
+                    size = Size(width, width / 2)
                 )
             }
         }

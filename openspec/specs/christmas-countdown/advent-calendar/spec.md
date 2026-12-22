@@ -7,7 +7,7 @@ or song every year, in an order that is the same for everyone within a year.
   `apps/christmas-countdown/app/` (`AdventViewModel`, `AdventScreen`, `SettingsRepository`)
 - **Verified by:** `apps/christmas-countdown/domain/src/test/` (`AdventCalendarTest`,
   `AdventPlanTest`), `apps/christmas-countdown/app/src/test/` (`AdventDoorsTest`,
-  `AdventViewModelTest`, `StoredStateTest`, `ChristmasScreensScreenshotTest`)
+  `AdventViewModelTest`, `AdventAtMidnightTest`, `StoredStateTest`, `ChristmasScreensScreenshotTest`)
 
 ---
 
@@ -44,8 +44,8 @@ In a shuffled grid, a door without its number cannot be found again.
 
 Only a door that can be opened today SHALL be stored as opened. Opened doors SHALL be kept
 per year: they stay opened on the following days and a new year starts with every door
-closed. When the app comes back on a new day, the calendar SHALL move on to that day
-without a restart.
+closed. When the app comes back on a new day, or is on screen at midnight, the calendar SHALL
+move on to that day without a restart.
 
 A door a child opened yesterday must still show as opened this morning.
 
@@ -53,7 +53,9 @@ A door a child opened yesterday must still show as opened this morning.
 - **WHEN** it is 5 December and doors 6 and 5 are opened **THEN** only door 5 is stored as opened
 - **WHEN** the app comes back on 6 December **THEN** six doors are unlocked and door 5 is still opened
 - **WHEN** the app comes back on 2 January **THEN** no door is unlocked and none is opened
-- *Verifies:* `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`
+- **WHEN** midnight comes with the advent tab on screen **THEN** the new day's door can be opened
+- *Verifies:* `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`,
+  `AdventAtMidnightTest.theNewDoorOpensAtMidnightWithTheAppOnScreen`
 
 ### Requirement: An update keeps the settings and the opened doors
 
@@ -61,11 +63,14 @@ The settings SHALL stay in the DataStore file `settings`, under the keys release
 wrote: `sleeps_mode`, `music_enabled` and `reminder_prompt_dismissed` (booleans) and
 `advent_opened_<year>` (a set of door numbers as text).
 
-Renaming the file or a key in December would close every door a child had opened.
+Renaming the file or a key in December would close every door a child had opened. A damaged file
+SHALL be set aside whole beside it, and the app SHALL start with every door closed.
 
 #### Scenario: the released format
 - **WHEN** the raw keys of a released version are written to the `settings` file **THEN** the modes, the reminder answer and each year's opened doors read back, and a year with none reads empty
-- *Verifies:* `StoredStateTest.settingsAndOpenedDoorsWrittenByReleasedVersionsStillRead`
+- **WHEN** the `settings` file is damaged **THEN** no door is opened, a door opened next is stored, and the damaged file is kept as `.unreadable.1`
+- *Verifies:* `StoredStateTest.settingsAndOpenedDoorsWrittenByReleasedVersionsStillRead`,
+  `StoredStateTest.aDamagedSettingsFileIsSetAsideAndTheAppStillStarts`
 
 ### Requirement: The layout shuffles each year and a published year never changes
 

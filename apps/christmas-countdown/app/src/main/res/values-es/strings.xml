@@ -6,7 +6,11 @@
 
     <string name="countdown_title">Tiempo hasta Navidad</string>
     <string name="sleeps_title">Noches hasta Navidad</string>
-    <string name="unit_days">Días</string>
+    <plurals name="unit_days">
+        <item quantity="one">Día</item>
+        <item quantity="many">Días</item>
+        <item quantity="other">Días</item>
+    </plurals>
     <string name="unit_hours">Horas</string>
     <string name="unit_minutes">Min</string>
     <string name="unit_seconds">Seg</string>

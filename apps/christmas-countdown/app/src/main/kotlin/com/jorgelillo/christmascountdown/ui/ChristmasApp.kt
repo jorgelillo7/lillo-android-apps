@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +75,7 @@ private enum class Tab(val label: Int, val tag: String) {
 @Composable
 internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolean = false) {
     val countdownViewModel: CountdownViewModel = viewModel(factory = CountdownViewModel.factory(app))
-    val adventViewModel: AdventViewModel = viewModel(factory = AdventViewModel.factory(app.settings))
+    val adventViewModel: AdventViewModel = viewModel(factory = AdventViewModel.factory(app))
     val countdown by countdownViewModel.uiState.collectAsStateWithLifecycle()
     val advent by adventViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -85,9 +86,11 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
     // Granted (or revoked) in system settings while away: check again on the way back.
     LifecycleResumeEffect(Unit) {
         canNotify = LilloNotifications.canNotify(context)
-        adventViewModel.onResume()
+        adventViewModel.checkToday()
         onPauseOrDispose { }
     }
+    // The nights left change at midnight: a new door opens with the app on screen too.
+    LaunchedEffect((countdown.countdown as? CountdownState.Counting)?.sleeps) { adventViewModel.checkToday() }
     val promptDismissed by app.settings.reminderPromptDismissed.collectAsStateWithLifecycle(initialValue = true)
     val scope = rememberCoroutineScope()
     val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

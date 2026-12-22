@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +55,7 @@ import com.jorgelillo.core.designsystem.LilloThemeModeChoice
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.canPickAppLanguage
 import com.jorgelillo.core.designsystem.currentAppLanguageName
+import com.jorgelillo.core.designsystem.rememberLinkOpener
 import com.jorgelillo.core.platform.LilloLinks
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.whoslying.BuildConfig
@@ -181,7 +181,7 @@ private class ModeGuide(
 /** Lets the player say what's wrong with a word, then opens the prefilled report form. */
 @Composable
 internal fun ReportSheet(word: String, decoy: String?, pack: String, language: String, onDismiss: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+    val openLink = rememberLinkOpener()
     val reasons = listOf(
         R.string.report_offensive,
         R.string.report_typo,
@@ -238,7 +238,7 @@ internal fun ReportSheet(word: String, decoy: String?, pack: String, language: S
             style = MaterialTheme.typography.bodySmall
         )
         LilloBigButton(stringResource(R.string.report_send), {
-            uriHandler.openUri(WordReport.url(word, decoy, pack, language, chosen, comment).toString())
+            openLink(WordReport.url(word, decoy, pack, language, chosen, comment).toString())
             onDismiss()
         }, modifier = Modifier.testTag("report_send"), enabled = chosen.isNotEmpty() || comment.isNotBlank())
     }
@@ -249,7 +249,7 @@ internal fun ReportSheet(word: String, decoy: String?, pack: String, language: S
 @Composable
 internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
+    val openLink = rememberLinkOpener()
     var pickLanguage by rememberSaveable { mutableStateOf(false) }
     val shareText = stringResource(R.string.share_text, PLAY_STORE_URL)
     LilloSheet(
@@ -311,7 +311,7 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
             null,
             "rate"
         ) {
-            uriHandler.openUri(PLAY_STORE_URL)
+            openLink(PLAY_STORE_URL)
         }
         SettingsRow(
             RowIcon.Of(rememberVectorPainter(Icons.Filled.Lock)),
@@ -319,7 +319,7 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
             null,
             "privacy"
         ) {
-            uriHandler.openUri(PRIVACY_POLICY_URL)
+            openLink(PRIVACY_POLICY_URL)
         }
         Text(
             stringResource(R.string.about_body) + "\n" +

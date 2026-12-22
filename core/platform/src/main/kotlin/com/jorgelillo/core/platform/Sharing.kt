@@ -16,11 +16,13 @@ fun Context.shareText(text: String, chooserTitle: String? = null) {
 
 /**
  * What another app handed over: an opened link (ACTION_VIEW, e.g. a share link or App Link) or
- * text shared to this app (ACTION_SEND). Null for a plain launch.
+ * text shared to this app (ACTION_SEND). Null for a plain launch, and for an app reopened from
+ * Recents: Android hands it the task's first intent again, whose link was already taken.
  */
-fun Intent?.sharedText(): String? = when (this?.action) {
-    Intent.ACTION_VIEW -> dataString
-    Intent.ACTION_SEND -> getStringExtra(Intent.EXTRA_TEXT)
+fun Intent?.sharedText(): String? = when {
+    this == null || flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0 -> null
+    action == Intent.ACTION_VIEW -> dataString
+    action == Intent.ACTION_SEND -> getStringExtra(Intent.EXTRA_TEXT)
     else -> null
 }
 

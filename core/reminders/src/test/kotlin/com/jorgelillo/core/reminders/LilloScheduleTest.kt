@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.time.LocalDateTime
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -53,6 +54,23 @@ class LilloScheduleTest {
         schedule("chain", now.plusHours(9))
         val job = pending("chain").single()
         assertEquals(TimeUnit.HOURS.toMillis(9), job.initialDelayMillis)
+    }
+
+    @Test
+    fun aClockChangeOnTheWayIsPartOfTheWait() {
+        val phoneZone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Madrid"))
+        try {
+            // The clocks go back an hour on 25 October 2026 and forward on 28 March 2027.
+            val october = LocalDateTime.of(2026, 10, 24, 10, 0)
+            LilloSchedule.at(context, "autumn", NoopWorker::class.java, october.plusDays(1), now = october)
+            assertEquals(TimeUnit.HOURS.toMillis(25), pending("autumn").single().initialDelayMillis)
+            val march = LocalDateTime.of(2027, 3, 27, 10, 0)
+            LilloSchedule.at(context, "spring", NoopWorker::class.java, march.plusDays(1), now = march)
+            assertEquals(TimeUnit.HOURS.toMillis(23), pending("spring").single().initialDelayMillis)
+        } finally {
+            TimeZone.setDefault(phoneZone)
+        }
     }
 
     @Test

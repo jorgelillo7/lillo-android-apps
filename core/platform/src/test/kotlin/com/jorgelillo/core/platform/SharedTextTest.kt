@@ -23,6 +23,13 @@ class SharedTextTest {
     }
 
     @Test
+    fun aLinkIsNotTakenAgainWhenTheAppIsReopenedFromRecents() {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://jorgelillo7.github.io/t/#abc"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        assertNull(intent.sharedText())
+    }
+
+    @Test
     fun aPlainLaunchHasNothing() {
         assertNull(Intent(Intent.ACTION_MAIN).sharedText())
         assertNull((null as Intent?).sharedText())

@@ -2,7 +2,7 @@
 
 What every app shares to keep a small JSON document and to receive a shared link or text.
 
-- **Source:** `core/platform/` (`JsonStore`, `Sharing`, `LilloLinks`)
+- **Source:** `core/platform/` (`JsonStore`, `openPreferences`, `Sharing`, `LilloLinks`)
 - **Verified by:** `core/platform/src/test/` (`JsonStoreTest`, `SharedTextTest`)
 
 ---
@@ -21,13 +21,30 @@ return the value the edit computed alongside the new state.
 - *Verifies:* `startsFromTheDefault`, `anUpdateIsReadBack`,
   `updateAndGetReturnsWhatTheEditComputed`, `theStateSurvivesARestart`
 
+### Requirement: A damaged file is set aside, never deleted
+
+A DataStore file opened with `openPreferences` (every `JsonStore`) that cannot be parsed SHALL be
+renamed to `<file>.unreadable.N` beside it, without touching earlier ones, and the store SHALL
+start from its default and keep what is written next. If it cannot be renamed, reading SHALL fail
+rather than overwrite it.
+
+Without this the app would crash on every start until its data is cleared.
+
+#### Scenario: a file of zeros
+- **WHEN** a store opens over a file of 64 zero bytes, with an earlier `.unreadable.1` beside it **THEN** it reads as the default, an update is read back, and `.unreadable.2` holds the 64 bytes
+- *Verifies:* `aDamagedFileIsSetAsideWholeAndTheStoreStartsAgain`
+
 ### Requirement: Shared text and opened links are told apart
 
 `sharedText()` SHALL return the URL of a VIEW intent, the text of a plain-text SEND intent,
-and nothing for a MAIN intent or no intent.
+and nothing for a MAIN intent or no intent. It SHALL return nothing when the app is reopened from
+Recents, where Android delivers the task's first intent again: its link was already taken, and
+importing it twice would bring back something the user deleted since.
 
 #### Scenario: what launched the app
 - **WHEN** a VIEW intent for a t-page link arrives **THEN** the link is returned
 - **WHEN** a SEND intent of `text/plain` carries "a pack" **THEN** "a pack" is returned
 - **WHEN** the intent is MAIN or null **THEN** nothing is returned
-- *Verifies:* `anOpenedLink`, `textSharedToTheApp`, `aPlainLaunchHasNothing`
+- **WHEN** a VIEW intent arrives flagged as launched from Recents **THEN** nothing is returned
+- *Verifies:* `anOpenedLink`, `textSharedToTheApp`, `aPlainLaunchHasNothing`,
+  `aLinkIsNotTakenAgainWhenTheAppIsReopenedFromRecents`
