@@ -446,7 +446,9 @@ where the only game of an earlier beta is found. A game is erased from its own r
 
 #### Scenario: one game does not touch another
 - **WHEN** a game is saved or erased **THEN** the other two are as they were, and an earlier beta's game opens as the first
-- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`
+- **WHEN** a game is erased and the settings file is lost later **THEN** the erased game does not come back
+- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`,
+  `test_an_erased_game_does_not_come_back_from_the_backup`
 
 ### Requirement: Saved games and the back button
 

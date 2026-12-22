@@ -15,7 +15,7 @@ var quit := false
 
 func before_each() -> void:
 	LilloSettings.redirect = "user://test-screens-settings.cfg"
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	quit = false
 	game = Penalties.instantiate()
 	# demo: nothing is saved over the Mac's own game.
@@ -30,7 +30,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	get_tree().paused = false
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	LilloSettings.redirect = ""
 
 

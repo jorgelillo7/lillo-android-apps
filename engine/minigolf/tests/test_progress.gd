@@ -7,11 +7,11 @@ const DAY := 20789
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func _friend(id: int, day := DAY, pause := 30) -> Array:

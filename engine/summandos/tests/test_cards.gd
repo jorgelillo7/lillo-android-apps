@@ -5,7 +5,7 @@ const EN := "en"
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 ## The menu shows the boss of the next level to play in the saved rank, counted within that rank's
@@ -65,7 +65,7 @@ func test_the_daily_line_is_redone_when_the_day_changes() -> void:
 	assert_true(SummandosCards.daily_line_stale(100, 101), "after midnight the line is stale")
 	assert_eq(SummandosCards.daily_line(texts, SummandosProgress.daily_stars(101, save), 1), "new today!",
 		"and the redrawn line offers the new day's level")
-	DirAccess.remove_absolute(save)
+	LilloSettings.wipe(save)
 
 
 ## An endless run's pause card has no Again, and a won endless level's card neither; a lost one's

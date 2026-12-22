@@ -13,7 +13,7 @@ var _asked := 0
 func before_each() -> void:
 	LilloSettings.redirect = SAVE
 	_asked = 0
-	DirAccess.remove_absolute(SAVE)
+	LilloSettings.wipe(SAVE)
 	game = load("res://main.tscn").instantiate()
 	# The game follows the system's language; these tests read Spanish wherever they run.
 	game.texts = LillomonTexts.for_language("es")
@@ -23,7 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(SAVE)
+	LilloSettings.wipe(SAVE)
 	LilloSettings.redirect = ""
 
 
@@ -2081,7 +2081,7 @@ func _killed_and_continued() -> void:
 
 
 func _at_tere() -> void:
-	DirAccess.remove_absolute(SAVE)
+	LilloSettings.wipe(SAVE)
 	game.save = LillomonSave.new()
 	game.screens.close()
 	game.save.map = "granja"

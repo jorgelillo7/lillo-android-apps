@@ -8,11 +8,11 @@ const ROOM := [[1.0, 0.0], [-1.0, 0.0], [0.0, 0.02], [0.0, -0.02], [0.7, 0.015],
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func test_normal_plays_the_eighteen_holes_in_order() -> void:
