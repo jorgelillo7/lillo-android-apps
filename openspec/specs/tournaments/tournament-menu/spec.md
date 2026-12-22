@@ -39,8 +39,8 @@ once, and Cancel SHALL leave the tournament as it was.
 
 ### Requirement: The tournament exports as an image and as a CSV
 
-"Export image" SHALL share a PNG of the bracket, or of the standings table while a Swiss has no
-bracket, with the tournament's name as subject; the picture SHALL be drawn and encoded off the main
+"Export image" SHALL share a PNG of the bracket, of the standings table while a Swiss has no
+bracket, or of both once its top cut has started (the bracket over the table, a line under those who made the cut), with the tournament's name as subject; the picture SHALL be drawn and encoded off the main
 thread, since a big bracket is a multi-megapixel bitmap. While an export runs, the image entries SHALL be
 off and a second tap SHALL start nothing, since two exports would rewrite the one shared file while the first
 share sheet has it open. "Export CSV" SHALL share a header and one row
@@ -49,9 +49,27 @@ per match with a player.
 #### Scenario: exporting
 - **WHEN** a knockout's image is exported **THEN** the share sheet opens with an `image/png` named for the tournament and the file is written
 - **WHEN** a Swiss with no bracket is exported as an image **THEN** the share sheet opens with an `image/png`
+- **WHEN** a Swiss whose top four has played is exported **THEN** the picture has the bracket, the champion and the whole table
 - **WHEN** its CSV is exported **THEN** the share sheet opens with `text/csv` holding the header and a row per match drawn
 - **WHEN** a picture is shared through `shareImage` with a drawing lambda **THEN** the lambda runs off the calling thread, and the PNG is fully encoded while the calling thread is held
 - **WHEN** an image export is running and the entry is tapped again **THEN** the entry is disabled and nothing starts; **WHEN** it ends **THEN** the entry works again
 - *Verifies:* `exportingTheImageSharesAPngOfTheBracket`, `aSwissWithNoBracketYetExportsItsStandingsAsAPng`,
   `exportingTheCsvSharesOneRowPerMatchDrawn`, `aSlowPictureIsDrawnAndEncodedOffTheCallingThread`,
-  `theEncodingFinishesWhileTheCallingThreadIsHeld`, `aSecondTapWhileAnExportRunsDoesNothing`
+  `theEncodingFinishesWhileTheCallingThreadIsHeld`, `aSecondTapWhileAnExportRunsDoesNothing`,
+  `sharedTitleExportedImage`
+
+### Requirement: Names can be fixed after the draw
+
+"Edit names" SHALL change the tournament's name, its game and any player's name at any moment.
+Results, pairings and links go by player id, so nothing else SHALL move; the revision goes up, so
+a link carries the new names. A blank name SHALL keep the old one. Two players SHALL NOT end up
+with one name, as the hall of fame goes by it. Leaving with something changed SHALL ask first.
+
+#### Scenario: fixing a typo
+- **WHEN** a player, the tournament and the game are renamed **THEN** they read as typed, without spaces around, and the matches are the same
+- **WHEN** a name is left blank **THEN** the old one stays; **WHEN** nothing changed is saved **THEN** nothing changes
+- **WHEN** a name is made equal to another's, whatever its case **THEN** both fields say so and Save is off
+- *Verifies:* `aTypoIsFixedAndNothingElseMoves`, `aBlankNameKeepsTheOldOneAndTheGameCanBeEmptied`,
+  `savingTheSameNamesChangesNothing`, `twoPlayersCannotEndUpWithOneName`,
+  `aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain`, `editNames`, `editNamesLight`, `editNamesLandscape`,
+  `editNamesLargeFont`

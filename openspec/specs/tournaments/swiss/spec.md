@@ -5,7 +5,8 @@ rematches over the recommended rounds and the last two counts setup offers, one 
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
-- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`, `SharedTitleTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`,
+- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`, `SharedTitleTest`, `LeavingTest`,
+  `NamesAndLeagueTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`,
   `SetupAndSwissScreenshotTest`)
 
 ---
@@ -109,3 +110,30 @@ it is. The result sheet of a Swiss match SHALL say which of the two applies.
 - **WHEN** the result sheet opens on a Swiss match after the cut started **THEN** it says the cut is seeded again, or, once the cut has a result, that it stays
 - *Verifies:* `aSwissResultChangedAfterTheCutSeedsItAgain`, `aSwissResultAfterTheCutStartedSaysItSeedsTheCutAgain`,
   `aSwissResultAfterTheCutHasResultsSaysTheCutStays`
+
+### Requirement: A player can leave halfway
+
+While some result is in and a Swiss still has a round to pair, a tap on a player in the standings SHALL ask
+whether they leave. Whoever leaves SHALL keep their results and their place in the table, marked,
+and SHALL NOT be paired from the next round on; the same tap brings them back. At least two players
+SHALL stay. Fields that become odd have byes as usual; in a league (and any Swiss on the rotation)
+whoever was to meet the one who left SHALL have the bye, so nobody meets twice. The top cut SHALL
+take those still there, and those who left only if there are too few. A new draw has everyone.
+
+Who left is stored as an added field: older stored tournaments and links read as before, and an
+older app reads a newer link but pairs the player who left as if they were there.
+
+#### Scenario: leaving and coming back
+- **WHEN** the leader of eight leaves after round 1 **THEN** they are in no later round, keep their points and their row, each round has one bye and nobody has two
+- **WHEN** one of four to nine players leaves a league after any round **THEN** no pair meets twice and everyone still there has met everyone
+- **WHEN** a player who left comes back **THEN** the next round has them
+- **WHEN** no result is in, no round is left to pair, only two would stay or it is a knockout **THEN** leaving is not offered
+- **WHEN** the first of a Swiss with a top four has left **THEN** the cut is made of others; with too few left it is still whole
+- **WHEN** a tournament someone left is sent as a link **THEN** it reads back equal; a link naming a player who is not there, one twice, too many, or anyone in a knockout is refused
+- **WHEN** a name in the standings is tapped **THEN** a question comes first, and only its confirm button changes anything
+- *Verifies:* `whoLeavesIsNotPairedAgainAndKeepsWhatTheyDid`, `aLeagueGoesOnWithoutARematch`,
+  `whoComesBackIsPairedAgain`, `leavingIsOnlyOfferedWhileItChangesSomething`, `theTopCutTakesWhoeverIsStillThere`,
+  `aNewDrawBringsEveryoneBack`, `whoLeftTravelsInTheLinkAndCostsNothingOtherwise`,
+  `aLinkWithAMatchWhereNoTournamentHasOneIsRefused`, `linksTheReleasedAppMadeStillDecodeIdentically`,
+  `everyStepTheAppTakesStaysWellFormed`, `aPlayerLeavesFromTheStandingsAfterAQuestion`,
+  `someoneLeft`, `someoneLeftLight`, `someoneLeftLandscape`, `someoneLeftLargeFont`

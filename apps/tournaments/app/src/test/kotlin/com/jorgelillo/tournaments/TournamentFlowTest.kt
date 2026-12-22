@@ -3,11 +3,13 @@ package com.jorgelillo.tournaments
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.tapTag
@@ -110,6 +112,30 @@ class TournamentFlowTest {
         open(newer)
         tap("replace_confirm")
         compose.waitUntil(TIMEOUT) { saved().tournaments.single().name == "Final" }
+    }
+
+    @Test
+    fun aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain() {
+        newCup()
+        tap("menu")
+        tap("edit_names")
+        compose.onNodeWithTag("edit_player_2").performTextReplacement("Cat")
+        compose.onNodeWithTag("save_names").assertIsNotEnabled()
+        compose.onNodeWithTag("edit_player_2").performTextReplacement("Roberto")
+        tap("save_names")
+        compose.waitUntil(TIMEOUT) { saved().tournaments.single().players[1].name == "Roberto" }
+
+        tap("tab_matches")
+        result("match_elimination_1_0", "winner_a")
+        result("match_elimination_1_1", "winner_b")
+        result("match_elimination_2_0", "winner_a")
+        tap("again")
+        tap("start")
+        compose.waitUntil(TIMEOUT) { saved().tournaments.size == 2 }
+        val (first, second) = saved().tournaments
+        assertEquals(listOf("Ann", "Roberto", "Cat", "Dan"), second.players.map { it.name })
+        assertEquals(first.players.map { it.name }, second.players.map { it.name })
+        assertTrue(!second.isOver)
     }
 
     private companion object {

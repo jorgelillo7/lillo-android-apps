@@ -132,13 +132,18 @@ object Swiss {
      * avoids a rematch each player takes the nearest one not met, else the nearest. A Swiss set to
      * [usesRotation]'s counts follows a round-robin rotation seated from round 1 instead (no
      * rematch, one bye each), each round the unused one closest to the standings; one whose rounds
-     * don't follow it (paired by an earlier version) goes by points.
+     * don't follow it (paired by an earlier version) goes by points. Players who left
+     * ([Tournament.dropped]) are not paired: in the rotation, whoever was to meet one has the bye.
      */
     fun pairRound(t: Tournament, round: Int, random: Random): List<Match> {
         val previous = t.matches.filter { it.stage == Stage.SWISS && it.round < round }
-        val ranking = if (round == 1) t.players.map { it.id }.shuffled(random) else Standings.of(t).map { it.player }
+        val ranking = if (round == 1) {
+            t.players.map { it.id }.shuffled(random)
+        } else {
+            Standings.of(t).map { it.player }.filterNot { it in t.dropped }
+        }
         if (round > 1 && usesRotation(t.players.size, t.swissRounds)) {
-            RoundRobin.of(previous, t.players.size)?.next(previous, ranking)?.let {
+            RoundRobin.of(previous, t.players.size)?.next(ranking)?.let {
                 return toMatches(round, it, ranking)
             }
         }
@@ -216,9 +221,10 @@ object Swiss {
 
     /**
      * The circle method: seat 0 stays, the others turn one seat each round, seat i meets seat
-     * m - 1 - i. With an odd field seat 0 is empty: whoever faces it has the bye.
+     * m - 1 - i. With an odd field seat 0 is empty: whoever faces it has the bye. [used]: the rounds
+     * of the rotation already played.
      */
-    private class RoundRobin(private val seats: List<Int?>) {
+    private class RoundRobin(private val seats: List<Int?>, private val used: Set<Set<Set<Int?>>> = emptySet()) {
         private val size = seats.size
 
         fun round(k: Int): Set<Set<Int?>> {
@@ -227,8 +233,7 @@ object Swiss {
         }
 
         /** The unused rotation round whose pairs are closest in the standings, or null if none is left. */
-        fun next(previous: List<Match>, ranking: List<Int>): List<Pair<Int?, Int?>>? {
-            val used = previous.groupBy { it.round }.values.map { pairsOf(it) }.toSet()
+        fun next(ranking: List<Int>): List<Pair<Int?, Int?>>? {
             val rank = ranking.withIndex().associate { (i, p) -> p to i }
             fun distance(pair: Set<Int?>): Int {
                 val (x, y) = pair.toList().let { it[0] to it.getOrNull(1) }
@@ -239,16 +244,23 @@ object Swiss {
                 }
             }
             return (1 until size - 1).map(::round).filter { it !in used }
+                .map { it.seating(ranking.toSet()) }
                 .minByOrNull { r -> r.sumOf(::distance) }
                 ?.map { pair -> pair.toList().let { it[0] to it.getOrNull(1) } }
         }
 
         companion object {
+            /** This round with only [present] at the tables: whoever faces someone absent has the bye. */
+            private fun Set<Set<Int?>>.seating(present: Set<Int?>): Set<Set<Int?>> = mapNotNull { pair ->
+                val seated = pair.filter { it in present }
+                seated.takeIf { it.isNotEmpty() }?.let { if (it.size == 1) setOf(it.single(), null) else it.toSet() }
+            }.toSet()
+
             private fun pairsOf(round: List<Match>): Set<Set<Int?>> = round.map { setOf(it.a, it.b) }.toSet()
 
             /**
-             * The rotation seated from round 1, if every round so far is one of its rounds;
-             * null for a tournament paired otherwise.
+             * The rotation seated from round 1, if every round so far is one of its rounds (as those
+             * still there then played it); null for a tournament paired otherwise.
              */
             fun of(previous: List<Match>, players: Int): RoundRobin? {
                 val first = previous.filter { it.round == 1 }.sortedBy { it.slot }
@@ -264,14 +276,19 @@ object Swiss {
                 }
                 val robin = RoundRobin(seats.toList())
                 val rounds = (0 until size - 1).map(robin::round).toSet()
-                val played = previous.groupBy { it.round }.values.map(::pairsOf)
-                return robin.takeIf { played.all { it in rounds } && played.toSet().size == played.size }
+                val used = mutableSetOf<Set<Set<Int?>>>()
+                for (played in previous.groupBy { it.round }.values.map(::pairsOf)) {
+                    val present = played.flatten().filterNotNull().toSet()
+                    used += rounds.firstOrNull { it !in used && it.seating(present) == played } ?: return null
+                }
+                return RoundRobin(seats.toList(), used)
             }
         }
     }
 
-    /** Top-cut seeds: the best [cut] players of the Swiss table, in order. */
-    fun topCut(t: Tournament, cut: Int): List<Int> = Standings.of(t).take(cut).map { it.player }
+    /** Top-cut seeds: the best [cut] players of the Swiss table, in order; those who left only if nobody else is. */
+    fun topCut(t: Tournament, cut: Int): List<Int> =
+        Standings.of(t).map { it.player }.sortedBy { it in t.dropped }.take(cut)
 
     private const val SEARCH_STEPS = 50_000
 }

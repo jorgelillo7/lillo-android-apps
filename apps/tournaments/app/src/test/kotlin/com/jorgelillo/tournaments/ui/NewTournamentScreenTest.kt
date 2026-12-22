@@ -60,6 +60,53 @@ class NewTournamentScreenTest {
         LilloTheme(ArenaDark) { NewTournamentScreen(Library(), newId = { "t1" }, onCreate = onCreate, onBack = {}) }
     }
 
+    /** A league needs no settings of its own: every round it has, and no knockout. */
+    @Test
+    fun aLeagueIsCreatedWithAllItsRoundsAndNoCut() {
+        var created: Tournament? = null
+        setup { created = it }
+        compose.onNodeWithTag("player").performTextInput("Ann, Bob, Cat, Dan, Eve, Fay")
+        compose.onNodeWithTag("player").performImeAction()
+        compose.onNodeWithTag("format_2").performClick()
+        compose.onNodeWithTag("rounds").assertDoesNotExist()
+        compose.onNodeWithTag("start").performClick()
+        assertEquals(true, created?.isLeague)
+        assertEquals(5, created?.swissRounds)
+    }
+
+    @Test
+    fun playingAgainStartsWithTheSamePeopleAndSettings() {
+        val before = Tournaments.create(
+            "old",
+            "Old",
+            20_000,
+            (1..8).map { "P$it" },
+            Format.SWISS,
+            bestOf = 5,
+            game = "Chess",
+            swissRounds = 4,
+            topCut = 4
+        )
+        var created: Tournament? = null
+        compose.setContent {
+            LilloTheme(ArenaDark) {
+                NewTournamentScreen(
+                    Library(listOf(before)),
+                    newId = { "t1" },
+                    onCreate = { created = it },
+                    onBack = {},
+                    from = before
+                )
+            }
+        }
+        compose.onNodeWithTag("start").performClick()
+        val again = created!!
+        assertEquals(before.players.map { it.name }, again.players.map { it.name })
+        assertEquals(listOf("t1", "Chess"), listOf(again.id, again.game))
+        assertEquals(listOf(5, 4, 4), listOf(again.bestOf, again.swissRounds, again.topCut))
+        assertTrue(again.name != before.name, "a tournament of its own")
+    }
+
     /** What the − and + of the rounds do, said for a screen reader. */
     @Test
     fun theRoundsButtonsSayWhatTheyChange() {

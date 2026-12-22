@@ -18,6 +18,7 @@ import com.jorgelillo.core.platform.shareImage
 import com.jorgelillo.core.platform.sharedCacheFile
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.BracketLayout
+import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Stats
@@ -31,12 +32,15 @@ private const val TITLE_H = 150f
 private const val MAX_SIDE = 4096f
 
 /**
- * The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. A big
+ * The bracket, the Swiss table or, with a top cut, one over the other, as a PNG to the share sheet. A big
  * bracket is a multi-megapixel bitmap, so it is drawn and encoded off the main thread.
  */
 suspend fun shareImage(context: Context, t: Tournament) {
     context.shareImage("tournament.png", subject = t.name) {
-        if (t.eliminationRounds > 0) bracketBitmap(context, t) else standingsBitmap(context, t)
+        when {
+            t.eliminationRounds == 0 -> standingsBitmap(context, t)
+            else -> bracketBitmap(context, t)
+        }
     }
 }
 
@@ -130,10 +134,18 @@ private fun bracketBitmap(context: Context, t: Tournament): Bitmap {
     val scale = minOf(1f, MAX_SIDE / (g.width(grid) + 2 * MARGIN), MAX_SIDE / (g.height(grid) + TITLE_H + 2 * MARGIN))
     g = BracketGeometry(g.cardW * scale, g.cardH * scale, g.pitch * scale, g.gap * scale, g.header * scale)
     val width = maxOf(g.width(grid) + 2 * MARGIN, 1080f)
-    val height = g.height(grid) + TITLE_H + 2 * MARGIN + 30
+    // A top cut's picture keeps the Swiss table that led to it, under the bracket.
+    val table = if (t.format == Format.SWISS) TABLE_TITLE_H + tableHeight(t) + MARGIN else 0f
+    val bracketBottom = g.height(grid) + TITLE_H + 2 * MARGIN
+    val height = bracketBottom + table + 30
     val (bitmap, canvas) = frame(context, t, width, height)
     val left = (width - g.width(grid)) / 2
     val top = TITLE_H + MARGIN
+    if (table > 0f) {
+        val title = context.getString(R.string.tab_standings)
+        canvas.text(title, MARGIN, bracketBottom + 40, paint(ArenaNight.Gold, 40f, bold = true), width - 2 * MARGIN)
+        drawTable(context, canvas, t, bracketBottom + TABLE_TITLE_H, width)
+    }
     canvas.translate(left, top)
 
     val champion = t.champion
@@ -236,26 +248,38 @@ private fun bracketBitmap(context: Context, t: Tournament): Bitmap {
 }
 
 private fun standingsBitmap(context: Context, t: Tournament): Bitmap {
-    val rows = Standings.of(t)
-    val places = Standings.places(t, rows)
-    val rowH = 64f
     val width = 1080f
     val titleH = titleHeight(context, t, width)
-    val height = titleH + 2 * MARGIN + 60 + rows.size * rowH + 30
-    val (bitmap, canvas) = frame(context, t, width, height)
-    var y = titleH + MARGIN + 40
+    val (bitmap, canvas) = frame(context, t, width, titleH + 2 * MARGIN + tableHeight(t) + 30)
+    drawTable(context, canvas, t, titleH + MARGIN, width)
+    return bitmap
+}
+
+private const val ROW_H = 64f
+private const val TABLE_TITLE_H = 70f
+
+private fun tableHeight(t: Tournament) = 60 + t.players.size * ROW_H
+
+/** The Swiss table from [top] down: place, name, points and record; a gold line under the top cut. */
+private fun drawTable(context: Context, canvas: Canvas, t: Tournament, top: Float, width: Float) {
+    val rows = Standings.of(t)
+    val places = Standings.places(t, rows)
+    var y = top + 40
     val head = paint(ArenaNight.Muted, 26f)
     canvas.drawText(context.getString(R.string.standings_player), MARGIN + 70, y, head)
     canvas.drawText(context.getString(R.string.standings_points), width - MARGIN - 300, y, head)
     canvas.drawText(context.getString(R.string.standings_record), width - MARGIN - 160, y, head)
     rows.forEachIndexed { i, s ->
-        y += rowH
-        val gold = places[i] == 1 && s.points > 0
+        y += ROW_H
+        // With a cut the bracket says who won: the table's leader is only its first seed.
+        val gold = places[i] == 1 && s.points > 0 && t.eliminationRounds == 0
         val p = paint(if (gold) ArenaNight.Gold else ArenaNight.Cream, 32f, bold = gold)
         canvas.drawText("${places[i]}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
         canvas.text(t.player(s.player)?.name.orEmpty(), MARGIN + 70, y, p, width - 2 * MARGIN - 400)
         canvas.drawText("${s.points}", width - MARGIN - 300, y, paint(ArenaNight.Cream, 32f, bold = true))
         canvas.drawText("${s.wins}-${s.draws}-${s.losses}", width - MARGIN - 160, y, paint(ArenaNight.Cream, 32f))
+        if (t.topCut > 0 && i == t.topCut - 1) {
+            canvas.drawRect(MARGIN, y + 20, width - MARGIN, y + 23, Paint().apply { color = ArenaNight.Gold.toArgb() })
+        }
     }
-    return bitmap
 }

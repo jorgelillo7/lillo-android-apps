@@ -38,7 +38,7 @@ object Tournaments {
 
     /**
      * The random draw, again. Only before any result is in: otherwise [t] comes back as it is
-     * (a second tap after the first one's results landed).
+     * (a second tap after the first one's results landed). Everyone is in it, those who had left too.
      */
     fun draw(t: Tournament, random: Random): Tournament {
         if (!canRedraw(t)) return t
@@ -46,7 +46,7 @@ object Tournaments {
             Format.ELIMINATION -> Bracket.build(Bracket.draw(t.players, random))
             Format.SWISS -> Swiss.pairRound(t.copy(matches = emptyList()), 1, random)
         }
-        return t.copy(matches = matches, revision = t.revision + 1)
+        return t.copy(matches = matches, dropped = emptyList(), revision = t.revision + 1)
     }
 
     fun canRedraw(t: Tournament): Boolean = t.matches.none { it.winsA + it.winsB > 0 || it.draw }
@@ -136,6 +136,43 @@ object Tournaments {
     fun startTopCut(t: Tournament): Tournament {
         if (!canStartTopCut(t)) return t
         return t.copy(matches = t.matches + Bracket.build(Swiss.topCut(t, t.topCut)), revision = t.revision + 1)
+    }
+
+    /** A round is still to be paired after some result: only then does leaving change anything. */
+    private fun canChangeWhoPlays(t: Tournament): Boolean = t.format == Format.SWISS && t.eliminationRounds == 0 &&
+        currentSwissRound(t) < t.swissRounds && !canRedraw(t)
+
+    /** [player] can leave a Swiss while two others stay to be paired. */
+    fun canDrop(t: Tournament, player: Int): Boolean = canChangeWhoPlays(t) && t.player(player) != null &&
+        player !in t.dropped && t.players.size - t.dropped.size > MIN_PLAYERS
+
+    /** [player] leaves: not paired from the next round on. [t] as it is when they can't ([canDrop]). */
+    fun drop(t: Tournament, player: Int): Tournament =
+        if (canDrop(t, player)) t.copy(dropped = t.dropped + player, revision = t.revision + 1) else t
+
+    fun canReturn(t: Tournament, player: Int): Boolean = canChangeWhoPlays(t) && player in t.dropped
+
+    /** [player] is back: paired again from the next round on. */
+    fun comeBack(t: Tournament, player: Int): Tournament =
+        if (canReturn(t, player)) t.copy(dropped = t.dropped - player, revision = t.revision + 1) else t
+
+    /** A name that more than one of [names] is, or null. */
+    fun repeatedName(names: List<String>): String? =
+        names.filter { it.isNotBlank() }.groupBy(Stats::key).values.firstOrNull { it.size > 1 }?.last()?.trim()
+
+    /**
+     * New texts for a tournament under way: its name, its game and its players' [names] by id. A name
+     * that is blank or missing keeps the old one. Results, pairings and links go by player id, so nothing
+     * else moves. [t] as it is when nothing changes or two players would end up with one name.
+     */
+    fun rename(t: Tournament, name: String, game: String, names: Map<Int, String>): Tournament {
+        val renamed = t.copy(
+            name = name.trim().ifEmpty { t.name },
+            game = game.trim(),
+            players = t.players.map { p -> p.copy(name = names[p.id]?.trim().orEmpty().ifEmpty { p.name }) }
+        )
+        val clash = renamed.players != t.players && repeatedName(renamed.players.map { it.name }) != null
+        return if (clash || renamed == t) t else renamed.copy(revision = t.revision + 1)
     }
 
     /** Matches that still need a result, in playing order. */
