@@ -9,7 +9,8 @@ import kotlin.random.Random
  * The rules of a run. Pure and deterministic: the same seed and the same inputs, step by step, give
  * the same run, which is what a challenge link replays. The house comes from [House] (seed + chunk
  * index); each throw draws from its own random source (seed + index), so eating a croqueta never
- * shifts when the next slipper comes.
+ * shifts when the next slipper comes. It steps 120 times a second: a list nothing touched in a step
+ * goes on to the next world as it is, never copied.
  */
 object Engine {
     /** A new run; [lesson] for the first run ever, which opens with two slow teaching throws. */
@@ -18,9 +19,10 @@ object Engine {
     fun step(w: World, input: Input, dt: Double = C.STEP): World {
         if (w.over) return w
         val time = w.time + dt
-        val events = w.events.filter { it.at > time - C.EVENT_LIFE }.toMutableList()
-        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0, far: Boolean = false) =
-            events.add(GameEvent(time, kind, x, y, value, far))
+        var events = w.events.keep { it.at > time - C.EVENT_LIFE }
+        fun event(kind: EventKind, x: Double, y: Double, value: Int = 0, far: Boolean = false) {
+            events = events + GameEvent(time, kind, x, y, value, far)
+        }
 
         val onSkates = w.skates > 0
         val speed = runSpeed(time) * when {
@@ -53,7 +55,7 @@ object Engine {
         // Running into the side of a piece of furniture: a stumble (once per piece); on skates he
         // knocks it over instead.
         val body = Box(distance, kid.y, C.KID_W, C.KID_H).shrunk(C.FORGIVENESS)
-        val furniture = w.furniture.map { f ->
+        val furniture = w.furniture.change { f ->
             if (!f.bumped && body.overlaps(f.box) && kid.y < f.top - 1.0) {
                 if (onSkates) event(EventKind.CRASH, f.x, f.top) else trip(EventKind.STUMBLE, f.x, f.top)
                 f.copy(bumped = true)
@@ -63,7 +65,7 @@ object Engine {
         }
 
         // The cat walks towards him; running into it trips him and it runs away.
-        val cats = w.cats.map { c ->
+        val cats = w.cats.change { c ->
             val moved = c.copy(x = c.x + (if (c.fled) C.CAT_SPEED * 2 else -C.CAT_SPEED) * dt)
             if (!c.fled && body.overlaps(moved.box) && kid.y < C.CAT_H - 1.0) {
                 if (onSkates) event(EventKind.CRASH, moved.x, C.CAT_H) else trip(EventKind.STUMBLE, moved.x, C.CAT_H)
@@ -77,8 +79,11 @@ object Engine {
         var nextThrow = w.nextThrow
         var nextKind = w.nextKind
         var throws = w.throws
-        val slippers = w.slippers.map { it.copy(x = it.x + it.speed * dt, spin = it.spin + dt) }
-            .filter { it.x < distance + C.BUILD_AHEAD }.toMutableList()
+        val slippers = ArrayList<Slipper>(w.slippers.size + 1)
+        for (s in w.slippers) {
+            val moved = s.copy(x = s.x + s.speed * dt, spin = s.spin + dt)
+            if (moved.x < distance + C.BUILD_AHEAD) slippers += moved
+        }
         val watching = w.remote > 0
         if (time >= nextThrow) {
             // Watching her soap opera she throws nothing, but the schedule still advances: the run
@@ -207,8 +212,8 @@ object Engine {
                 gap = gap,
                 furniture = furniture,
                 cats = cats,
-                croquetas = w.croquetas - eaten.toSet(),
-                powerUps = w.powerUps - taken.toSet(),
+                croquetas = if (eaten.isEmpty()) w.croquetas else w.croquetas - eaten.toSet(),
+                powerUps = if (taken.isEmpty()) w.powerUps else w.powerUps - taken.toSet(),
                 slippers = slippers,
                 eaten = w.eaten + croquetasEaten,
                 golden = golden,
@@ -252,12 +257,26 @@ object Engine {
         }
         val behind = w.distance - C.KEEP_BEHIND
         return w.copy(
-            chunks = chunks.filter { it.end > behind },
-            furniture = furniture.filter { it.x + it.kind.w > behind },
-            croquetas = croquetas.filter { it.x + C.CROQUETA_W > behind },
-            cats = cats.filter { it.x + C.CAT_W > behind },
-            powerUps = powerUps.filter { it.x + C.POWER_W > behind }
+            chunks = chunks.keep { it.end > behind },
+            furniture = furniture.keep { it.x + it.kind.w > behind },
+            croquetas = croquetas.keep { it.x + C.CROQUETA_W > behind },
+            cats = cats.keep { it.x + C.CAT_W > behind },
+            powerUps = powerUps.keep { it.x + C.POWER_W > behind }
         )
+    }
+
+    /** `filter`, but this same list when every element stays. */
+    private inline fun <T> List<T>.keep(stays: (T) -> Boolean): List<T> = if (all(stays)) this else filter(stays)
+
+    /** `map` to the same type, but this same list when [next] gives every element back untouched. */
+    private inline fun <T> List<T>.change(next: (T) -> T): List<T> {
+        var changed: MutableList<T>? = null
+        for (i in indices) {
+            val old = this[i]
+            val new = next(old)
+            if (new !== old) (changed ?: toMutableList().also { changed = it })[i] = new
+        }
+        return changed ?: this
     }
 
     /** The highest furniture top under the kid's feet (or the floor), among tops he is above. */

@@ -150,8 +150,8 @@ internal fun DailyCard(
     }
 }
 
-/** Paints the picture into a PNG and opens the share sheet with it and [message]. */
-internal fun shareDailyCard(
+/** Paints the picture into a PNG, off the calling thread, then opens the share sheet with it and [message]. */
+internal suspend fun shareDailyCard(
     context: Context,
     texts: DailyCardTexts,
     k: KitchenLook,
@@ -160,10 +160,10 @@ internal fun shareDailyCard(
     skin: SlipperSkin,
     kidSkin: KidSkin,
     message: String
-) {
+) = context.shareImage("run-of-the-day.png", text = message) {
     val image = ImageBitmap(CARD.toInt(), CARD.toInt())
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(CARD, CARD)) {
         drawDailyCard(texts, k, sprites, text, skin, kidSkin)
     }
-    context.shareImage(image.asAndroidBitmap(), "run-of-the-day.png", text = message)
+    image.asAndroidBitmap()
 }
