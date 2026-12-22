@@ -71,6 +71,22 @@ func test_a_day_of_long_holes_still_fits_a_chat_link() -> void:
 	assert_lt(code.length(), 4000, "three 25-second holes in under 4,000 characters (%d)" % code.length())
 
 
+func test_the_longest_run_the_game_can_make_still_reads_back() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var holes := []
+	for id in MinigolfDaily.round_of(20810):
+		var ghost := MinigolfGhost.new()
+		var centre := MinigolfCourses.by_id(id).bounds().get_center()
+		for i in MinigolfGhost.MAX_SAMPLES:
+			ghost.record(Vector3(centre.x + random.randf_range(-1.5, 1.5), 0.17, centre.y + random.randf_range(-1.5, 1.5)))
+		holes.append({"hole": id, "ticks": MinigolfGhost.MAX_SAMPLES * MinigolfGhost.EVERY, "strokes": 40, "ghost": ghost})
+	var code := MinigolfShareCode.encode({"day": 20810, "id": 5, "name": "x", "avatar": 0, "ball": 0,
+		"twist": MinigolfTwist.of_day(20810), "holes": holes})
+	assert_lt(code.length(), MinigolfShareCode.MAX_CODE_CHARS)
+	assert_false(MinigolfShareCode.read(code).is_empty(), "three holes of two moving minutes each")
+
+
 func test_cut_short_or_tampered_codes_are_refused() -> void:
 	var code := MinigolfShareCode.encode(_run())
 	assert_eq(MinigolfShareCode.decode(code.substr(0, code.length() - 5), AVATARS, BALLS), {})

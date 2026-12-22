@@ -72,6 +72,35 @@ func test_a_hole_in_one_putt_off_the_island_ends_the_run() -> void:
 	assert_true(game.ace.over)
 
 
+## Putts coast-3 so the ball rolls back off the ramp and is held at the boost strip under it, and
+## plays on until the hole ends.
+func _putt_onto_the_seam() -> void:
+	game.sim.shoot(264.0, 0.55)
+	for i in 60 * 20:
+		if not game.playing:
+			return
+		game._physics_process(1.0 / 60.0)
+
+
+func test_a_hole_in_one_putt_held_between_a_ramp_and_a_boost_strip_ends_the_run() -> void:
+	game._start_ace()
+	game._play(MinigolfCourses.by_id("coast-3"))
+	_putt_onto_the_seam()
+	assert_false(game.playing, "the run does not wait for a rest that never comes")
+	await _beat()
+	assert_eq(game.ui.current, "ace_result")
+	assert_true(game.ace.over)
+
+
+func test_a_last_stroke_held_between_a_ramp_and_a_boost_strip_ends_the_hole() -> void:
+	game._start_normal()
+	game._play(MinigolfCourses.by_id("coast-3"))
+	game.sim.strokes = MinigolfCourses.MAX_STROKES - 1
+	_putt_onto_the_seam()
+	assert_false(game.playing)
+	assert_eq(game.normal.scores, [7])
+
+
 func test_normal_ends_a_hole_at_seven_after_six_strokes_and_carries_on() -> void:
 	game._start_normal()
 	assert_eq(game.hole.id, "meadow-1")
@@ -136,6 +165,29 @@ func test_leaving_a_normal_hole_keeps_its_strokes_its_ball_and_its_score() -> vo
 	game._new_normal()
 	assert_eq(game.hole.id, "meadow-1", "a new round starts on the first hole")
 	assert_eq(MinigolfProgress.normal_round().index(), 0)
+
+
+func test_a_course_hole_left_before_its_card_keeps_its_time_and_its_news() -> void:
+	game.mode = "course"
+	game._play(MinigolfCourses.hole(0, 1))
+	_hole_it()
+	var ticks: int = game.sim.clock()
+	game._show_map(0)
+	assert_eq(MinigolfProgress.best("meadow-1"), ticks, "kept as the ball drops")
+	assert_true(MinigolfProgress.hole_open(0, 2), "and the next hole is open")
+	assert_false(game._round_stats.is_empty(), "what it unlocked is still to be told")
+	game._show_menu()
+	assert_true(game._round_stats.is_empty(), "told on the menu")
+
+
+func test_a_course_hole_shows_its_card_with_the_new_best() -> void:
+	game.mode = "course"
+	game._play(MinigolfCourses.hole(0, 1))
+	_hole_it()
+	assert_true(game.new_best)
+	await _beat()
+	assert_eq(game.ui.current, "hole_result")
+	assert_true(game._round_stats.is_empty())
 
 
 func _button_named(root: Node, text: String) -> Button:

@@ -36,6 +36,27 @@ func _check_cable_cars(hole: MinigolfHole, mirrored: bool) -> void:
 			assert_true(inside == 0 or inside == outline.size(), "%s%s at %s" % [hole.id, " mirrored" if mirrored else "", size])
 
 
+func test_the_same_hole_again_is_put_back_and_not_built_again() -> void:
+	var world := MinigolfWorld.new(MinigolfPalette.named("day"))
+	add_child_autofree(world)
+	var hole := MinigolfCourses.hole(0, 1)
+	world.build(hole, {"flag": 0})
+	var built := world._content
+	world.celebrate()
+	world.rattle()
+	world._flag.position.y += 1.0
+	world.build(hole, {"flag": 0})
+	assert_same(world._content, built)
+	assert_eq(world._flag.position, hole.to_world(hole.cup), "the flag is back in its cup")
+	assert_true(world._flag_tweens.is_empty())
+	world.build(hole, {"flag": 1})
+	assert_not_same(world._content, built, "another flag is drawn")
+	built = world._content
+	world.set_palette(MinigolfPalette.night(), false)
+	world.build(hole, {"flag": 1})
+	assert_not_same(world._content, built, "and another palette")
+
+
 func test_a_windmill_draws_every_blade_the_ball_can_hit() -> void:
 	for course in MinigolfCourses.COURSES.size():
 		for n in MinigolfCourses.hole_count(course):

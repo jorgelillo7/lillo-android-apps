@@ -25,6 +25,10 @@ const BOOST_TOP := 9.5
 ## Shoot again as soon as the ball is this slow.
 const READY_SPEED := 0.3
 const REST_SPEED := 0.05
+## A ball that rolls less than this far (metres) in this many ticks is held where it is: no longer
+## moving, though not at rest, since a slope and a boost strip push it from both sides.
+const STALL_REACH := 0.01
+const STALL_TICKS := 60
 const CUP_RADIUS := 0.27
 const CAPTURE_SPEED := 2.6
 const LIP_TURN := 0.35
@@ -56,6 +60,8 @@ var resistance := 1.0
 var cup_radius := CUP_RADIUS
 var _lipped := false
 var _sub := 0
+var _held_at := Vector3.INF
+var _held_ticks := 0
 
 
 func _init(on_hole: MinigolfHole, rules := {}) -> void:
@@ -94,12 +100,13 @@ func shoot(angle_deg: float, power: float) -> bool:
 		start_tick = tick
 	strokes += 1
 	at_rest = false
+	_held_at = Vector3.INF
 	events.append({"type": "shot", "power": power})
 	return true
 
 
 ## One tick. Returns the events it raised ("rail", "bumper", "lip", "land", "holed", "off",
-## "ready", "rest").
+## "ready", "rest", "stalled").
 func step() -> Array:
 	events = [] if events.is_empty() or events[0].type != "shot" else [events[0]]
 	if holed:
@@ -117,6 +124,7 @@ func step() -> Array:
 	tick += 1
 	if not holed:
 		_settle()
+		_watch_stall()
 		if not was_ready and ready():
 			events.append({"type": "ready"})
 	return events
@@ -328,6 +336,18 @@ func _settle() -> void:
 		velocity = Vector3.ZERO
 		at_rest = true
 		events.append({"type": "rest"})
+
+
+## Raises "stalled" once when the ball is held in place without resting. It only watches: the ball
+## goes on exactly as before, so a shot lands where it does on every version of the game.
+func _watch_stall() -> void:
+	if at_rest or not grounded or position.distance_to(_held_at) > STALL_REACH:
+		_held_at = position
+		_held_ticks = 0
+		return
+	_held_ticks += 1
+	if _held_ticks == STALL_TICKS:
+		events.append({"type": "stalled"})
 
 
 ## Plays `shots` ([angle, power] or [angle, power, wait ticks]) each as soon as the ball is ready,

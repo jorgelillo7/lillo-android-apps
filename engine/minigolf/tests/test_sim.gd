@@ -85,6 +85,44 @@ func test_a_slow_ball_rolls_back_down_a_slope_it_cannot_climb() -> void:
 	assert_true(sim.at_rest)
 
 
+func test_a_ball_held_between_a_ramp_and_a_boost_strip_says_so_once_and_rolls_as_before() -> void:
+	var sim := MinigolfSim.new(MinigolfCourses.by_id("coast-3"))
+	sim.shoot(264.0, 0.55)
+	var stalls := _run(sim, 60 * 20).filter(func(e: Dictionary) -> bool: return e.type == "stalled")
+	assert_eq(stalls.size(), 1)
+	assert_false(sim.at_rest, "the ramp and the strip still push it")
+	assert_true(sim.ready(), "so it can be putted again")
+	assert_almost_eq(sim.position.z, 6.0, 0.01, "on the seam between them")
+
+
+func test_every_shot_ends() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 12345
+	for base in MinigolfCourses.all_holes():
+		for twist in [MinigolfTwist.NONE, MinigolfTwist.ICY, MinigolfTwist.MIRRORED]:
+			var hole := MinigolfTwist.hole(base.id, twist)
+			for trial in 8:
+				var sim := MinigolfSim.new(hole, MinigolfTwist.rules(twist))
+				for stroke in 3:
+					var shot := [random.randf() * 360.0, random.randf()]
+					sim.shoot(shot[0], shot[1])
+					if not _ends(sim, 60 * 40):
+						fail_test("%s on twist %d: %s never ends, ball at %s" % [hole.id, twist, shot, sim.position])
+						return
+					if sim.holed:
+						break
+	pass_test("every shot comes to rest, drops, falls off or is held in place")
+
+
+## Steps `sim` until its shot is over, for at most `limit` ticks.
+func _ends(sim: MinigolfSim, limit: int) -> bool:
+	for i in limit:
+		for e in sim.step():
+			if e.type in ["rest", "holed", "off", "stalled"]:
+				return true
+	return false
+
+
 func test_a_ball_at_rest_on_flat_stays() -> void:
 	var sim := MinigolfSim.new(_lane(["0g 0g"], {"cup": [1.5, 0.5]}))
 	var start := sim.position
