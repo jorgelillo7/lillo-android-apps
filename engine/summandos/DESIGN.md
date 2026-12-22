@@ -61,7 +61,11 @@ Godot's own font.
   the leader and the boss play the full animation. Without the models the game falls back to its
   own toon figures (`LilloFigure`) with a horned monster boss.
 - The menu's top-left corner holds the daily level's button, "new today!" under it until that day's
-  level is won, then the day's stars and the days won.
+  level is won, then the day's stars and the days won (or the days in a row), and the Practice button.
+  The skull in the other corner opens the bosses' page: portraits in gold-lettered rows, silhouettes for those to come.
+- The squad's leader can be the crossbowman or, earned with stars, the barbarian (30), the knight (90)
+  or the mage (180) from the same KayKit Adventurers pack, in the squad colour with the same head and
+  tones; the crowd stays crossbowmen. He strikes or casts while the squad shoots.
 - Credits for every third-party piece are on the About card (Settings → About).
 - In the menus and the level map: the crossbowman cheering bottom-left in the player's squad
   colour, and the next boss of the chosen mode bottom-right in its combat stance

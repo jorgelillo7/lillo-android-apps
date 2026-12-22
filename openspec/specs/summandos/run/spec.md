@@ -8,7 +8,7 @@ frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step rep
 - **Source:** `engine/summandos/game/run.gd` (`SummandosRun`), `engine/summandos/game/steer.gd` (`SummandosSteer`); pausing and the back button:
   `main.gd` (its `back`, core's `LilloBack`), `view/ui.gd`, `game/cards.gd` (`SummandosCards`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
-  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`, `test_steer`, `test_play`); pausing:
+  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`, `test_steer`, `test_play`, `test_extras`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -116,6 +116,20 @@ stars on the level SHALL see no hints.
 - *Verifies:* `test_the_first_gate_pair_is_obvious`, `test_level_one_teaches_steering_then_aiming`,
   `test_hints_show_only_on_the_first_play_of_recruit_level_one`
 
+### Requirement: The result says which gate cost most
+
+After any level with a wrong gate, won or lost, the result card SHALL name the one that cost the
+biggest share of the squad: both gates as they were written, an x with its equation, and what each
+left or would have left. A Legend level lost at a gate keeps its own words.
+
+The game is about the sum: a player who loses a star should learn on which one.
+
+#### Scenario: the costliest gate
+- **WHEN** 10 soldiers take +10 where ×4 was there, and later 20 take +100 where +150 was there **THEN** the first is named: 20 against 40
+- **WHEN** no wrong gate was taken **THEN** the card says nothing of it
+- **WHEN** the level is lost **THEN** the line takes the stars' empty place
+- *Verifies:* `test_the_gate_that_cost_the_biggest_share_is_kept`, `test_a_result_card_shows_the_gate_that_cost_most`
+
 ### Requirement: A run can be paused
 
 A run in progress SHALL stop where it stands, the squad, the waves, the boss and the thinking
@@ -149,8 +163,8 @@ menu after an endless or daily level, and say so ("Levels" or "Menu").
 
 Back SHALL pause a run in progress, carry on from the pause card, and leave a result card as its
 second button does: to the level map after a rank's level, to the menu after an endless or daily
-one. Away from a run, back on About or the squad colours SHALL go to Settings; on Settings, How to
-play or the level map, to the menu; on the menu it SHALL leave the game.
+one. Away from a run, back on About, the squad colours or the leaders SHALL go to Settings; on
+Settings, How to play, the bosses, practice or the level map, to the menu; on the menu it SHALL leave the game.
 
 #### Scenario: back from each screen
 - **WHEN** back is pressed during a run **THEN** the run pauses on its card; back again carries on
@@ -162,4 +176,4 @@ play or the level map, to the menu; on the menu it SHALL leave the game.
   `test_back_after_an_endless_or_daily_level_goes_to_the_menu`,
   `test_back_on_about_and_the_colours_goes_to_settings`,
   `test_back_on_settings_how_to_play_and_the_level_map_goes_to_the_menu`,
-  `test_back_on_the_menu_leaves_the_game`
+  `test_back_on_the_menu_leaves_the_game`, `test_back_leaves_the_new_cards`

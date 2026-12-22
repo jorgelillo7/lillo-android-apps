@@ -48,7 +48,7 @@ view/ring.gd         the countdown ring
 view/scenery.gd      the bridge, river, banks and hills around the track
 view/*.gdshader      fade (key art), sign (gate signs), water
 assets/icons/        launcher icons, written by tools/generate_icon.py
-assets/models/       KayKit crossbowmen and skeletons (CC0), listed in models.txt, fetched by
+assets/models/       KayKit adventurers and skeletons (CC0), listed in models.txt, fetched by
                      scripts/engine-assets.sh; without them the game draws its own figures. The
                      Golem and Necromancer bosses come from a bought pack copied in from this Mac
                      (OPERATIONS.md); without it a free skeleton stands in
