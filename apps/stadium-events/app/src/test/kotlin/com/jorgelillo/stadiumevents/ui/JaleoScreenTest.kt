@@ -1,8 +1,13 @@
 package com.jorgelillo.stadiumevents.ui
 
 import android.app.Application
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,6 +22,7 @@ import com.jorgelillo.stadiumevents.ui.theme.JaleoLight
 import com.jorgelillo.stadiumevents.ui.theme.LightPalette
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,19 +41,72 @@ class JaleoScreenTest {
     private fun state(day: LocalDate = today, fetched: Boolean = true) =
         JaleoUiState.from(AppState(SampleFeed.feed(today), fetchedAt = if (fetched) 1L else null), day)
 
+    private var retried = 0
+    private val shared = mutableListOf<String>()
+    private val opened = mutableListOf<String>()
+
     private fun show(state: JaleoUiState, remindersOff: Boolean = false, onTurnOn: () -> Unit = {}) =
         compose.setContent {
-            LilloTheme(JaleoLight, JaleoDark) {
-                JaleoScreen(
-                    state,
-                    LightPalette,
-                    onAbout = {},
-                    onRetry = {},
-                    remindersOff = remindersOff,
-                    onTurnOnReminders = onTurnOn
-                )
+            val browser = object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+            CompositionLocalProvider(LocalUriHandler provides browser) {
+                Screen(state, remindersOff, onTurnOn)
             }
         }
+
+    @Composable
+    private fun Screen(state: JaleoUiState, remindersOff: Boolean, onTurnOn: () -> Unit) =
+        LilloTheme(JaleoLight, JaleoDark) {
+            JaleoScreen(
+                state,
+                LightPalette,
+                onAbout = {},
+                onRetry = { retried++ },
+                onShare = { shared += it },
+                remindersOff = remindersOff,
+                onTurnOnReminders = onTurnOn
+            )
+        }
+
+    /** A quiet day from an old copy says when it was checked and checks again at a tap; a fresh one is flat. */
+    @Test
+    fun aQuietDayFromAnOldCopySaysWhenItWasChecked() {
+        show(state(calmDay).copy(stale = true))
+        compose.onNodeWithTag("stale").assertTextContains("Last checked on", substring = true)
+        compose.onNodeWithTag("check_again").performScrollTo().performClick()
+        assertEquals(1, retried)
+    }
+
+    @Test
+    fun aBusyDayFromAnOldCopyIsStillBusy() {
+        show(state().copy(stale = true))
+        compose.onNodeWithTag("stale").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTapOnAnUpcomingDayOffersToTellSomeone() {
+        show(state())
+        val day = state().upcoming.first()
+        compose.onNodeWithTag("upcoming_${day.event.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("official_page").assertDoesNotExist()
+        compose.onNodeWithTag("share_event").performClick()
+        assertTrue("Atlético – Betis" in shared.single(), shared.single())
+        compose.onNodeWithTag("share_event").assertDoesNotExist()
+    }
+
+    @Test
+    fun anUpcomingDayWithAnOfficialPageOpensIt() {
+        val page = "https://www.riyadhairmetropolitano.com/eventos/betis"
+        val state = state()
+        val first = state.upcoming.first()
+        show(state.copy(upcoming = listOf(first.copy(event = first.event.copy(url = page)))))
+        compose.onNodeWithTag("upcoming_${first.event.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("official_page").performClick()
+        assertEquals(listOf(page), opened)
+    }
 
     @Test
     fun withTheRemindersOffTheCalmDaySaysSoAndOpensTheSettings() {

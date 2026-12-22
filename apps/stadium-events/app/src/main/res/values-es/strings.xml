@@ -13,8 +13,12 @@
     <string name="calm_reminder">Te avisamos la víspera si lo hay</string>
     <string name="reminders_off">Los avisos están desactivados: no podemos avisarte la víspera</string>
     <string name="reminders_turn_on">Activar avisos</string>
+    <string name="calm_stale">Revisado por última vez el %1$s: puede haber algo nuevo desde entonces</string>
     <string name="upcoming_title">Próximos días con jaleo</string>
     <string name="upcoming_none">Aún no hay días con jaleo anunciados</string>
+    <string name="upcoming_open">Ver y compartir</string>
+    <string name="share_event">Avisar a alguien</string>
+    <string name="official_page">Página oficial</string>
 
     <string name="kind_match">Partido</string>
     <string name="kind_final">Final</string>
@@ -54,9 +58,11 @@
     <string name="widget_today">Hoy</string>
     <string name="widget_calm">Día tranquilo</string>
     <string name="widget_calm_line">Nada en el estadio</string>
+    <string name="widget_stale">Sin revisar desde el %1$s</string>
     <string name="widget_maybe_match">Puede haber partido</string>
     <string name="widget_maybe_final">Puede haber final</string>
     <string name="widget_maybe_concert">Puede haber concierto</string>
+    <string name="widget_maybe_short">¿%1$s?</string>
     <string name="widget_maybe_other">Puede haber evento</string>
     <string name="widget_empty">Abre la app</string>
 

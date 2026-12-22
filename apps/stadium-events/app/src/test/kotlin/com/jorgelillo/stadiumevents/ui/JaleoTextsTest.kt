@@ -47,6 +47,28 @@ class JaleoTextsTest {
     }
 
     @Test
+    fun theMessageToSendSaysTheDayAndTheRest() {
+        val row = Jaleo.upcoming(events, today).first()
+        assertEquals(
+            "Sáb 5 o dom 6 dic. Partido · Atlético – Betis (LaLiga) · día por confirmar",
+            texts.message(row)
+        )
+        val racing = StadiumEvent(
+            "r",
+            "Atlético de Madrid vs Racing",
+            Kind.MATCH,
+            days = listOf("2027-01-09"),
+            time = "14:00",
+            competition = "LaLiga"
+        )
+        assertEquals(
+            "Sábado 9 de enero. Partido · 14:00 · Atlético – Racing (LaLiga). Más gente y tráfico desde las 12:00 " +
+                "aprox. por Canillejas, Las Rosas, Coslada y la M-40.",
+            texts.message(Jaleo.upcoming(listOf(racing), today).single())
+        )
+    }
+
+    @Test
     fun aTourCountsItsNights() {
         val tour = Jaleo.upcoming(events, today, limit = 5).last()
         assertEquals("Concierto · Karol G · 4 días", texts.upcomingWhat(tour))

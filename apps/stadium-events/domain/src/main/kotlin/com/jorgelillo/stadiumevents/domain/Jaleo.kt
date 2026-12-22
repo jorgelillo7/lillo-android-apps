@@ -37,6 +37,12 @@ object Jaleo {
     /** "2027 UEFA Champions League Final": the year is noise next to a date. */
     private val LEADING_YEAR = Regex("^\\d{4}\\s+")
 
+    /** A copy older than this may lack what was announced since: a quiet day is no longer a promise. */
+    const val TRUSTED_MILLIS = 48 * 60 * 60 * 1000L
+
+    /** Whether the copy downloaded at [fetchedAt] is too old at [now] (epoch millis) to say "quiet" flatly. */
+    fun stale(fetchedAt: Long?, now: Long): Boolean = fetchedAt != null && now - fetchedAt > TRUSTED_MILLIS
+
     /** The answer for [date], the same rule for today and tomorrow. */
     fun on(events: List<StadiumEvent>, date: LocalDate): Day {
         val event = events

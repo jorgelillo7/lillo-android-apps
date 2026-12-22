@@ -2,4 +2,6 @@
 <resources>
     <color name="splash_background">#FFFBF7F1</color>
     <color name="notification_accent">#FFE0A12E</color>
+    <!-- The widget's text in the picker's preview; dark on the light answers, light on the night ones. -->
+    <color name="widget_text">#1E1B18</color>
 </resources>

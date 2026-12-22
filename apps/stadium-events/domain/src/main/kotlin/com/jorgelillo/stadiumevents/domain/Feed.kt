@@ -1,5 +1,6 @@
 package com.jorgelillo.stadiumevents.domain
 
+import java.net.URI
 import java.time.LocalDate
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
@@ -91,8 +92,20 @@ data class StadiumEvent(
     val competition: String? = null,
     val url: String? = null
 ) {
+    /**
+     * The event's page on the stadium's or the club's site, or null when [url] is anything else: it
+     * comes from a download, and a tap must open nothing but those two.
+     */
+    val officialPage: String?
+        get() = url?.takeIf { text ->
+            val uri = runCatching { URI(text) }.getOrNull()
+            uri?.scheme == "https" && uri.userInfo == null && uri.host?.removePrefix("www.") in OFFICIAL_SITES
+        }
+
     val dates: List<LocalDate> get() = days.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.sorted()
 }
+
+private val OFFICIAL_SITES = setOf("riyadhairmetropolitano.com", "atleticodemadrid.com")
 
 @Serializable
 enum class Kind {

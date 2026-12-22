@@ -63,6 +63,9 @@ class JaleoTexts(private val resources: Resources) {
         }
     )
 
+    /** "¿Partido?": [maybe] where there is room for a word. */
+    fun maybeShort(event: StadiumEvent) = resources.getString(R.string.widget_maybe_short, kind(event))
+
     /** "Partido · 21:00", or just "Concierto" when there is no time that reads as one. */
     fun what(event: StadiumEvent) =
         Jaleo.shownTime(event.time)?.let { resources.getString(R.string.what_at, kind(event), it) } ?: kind(event)
@@ -118,6 +121,17 @@ class JaleoTexts(private val resources: Resources) {
         }
         return parts.joinToString(" · ")
     }
+
+    /** "sáb 12": the day of the last check, short enough for the widget. */
+    fun checkedDay(millis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        format(Instant.ofEpochMilli(millis).atZone(zone).toLocalDate(), "EEE d")
+
+    /** "Partido · 14:00 · Atlético – Racing (LaLiga). Más gente…"; an unfixed one only says so. */
+    fun details(day: UpcomingDay): String =
+        if (day.maybe) upcomingWhat(day) else notification(Day.Busy(day.date, day.event, maybe = false))
+
+    /** "Sábado 9 de enero. " and the [details]: to send to someone. */
+    fun message(day: UpcomingDay): String = resources.getString(R.string.share_message, upcomingWhen(day), details(day))
 
     /** "Revisado hoy a las 8:05" / "Revisado el 10 nov a las 8:05". */
     fun checkedAt(millis: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {

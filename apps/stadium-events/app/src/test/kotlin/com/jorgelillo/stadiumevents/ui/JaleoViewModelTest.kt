@@ -15,6 +15,7 @@ import com.jorgelillo.stadiumevents.data.FeedFetcher
 import com.jorgelillo.stadiumevents.data.FeedRepository
 import com.jorgelillo.stadiumevents.domain.AppState
 import com.jorgelillo.stadiumevents.domain.Day
+import com.jorgelillo.stadiumevents.domain.Jaleo
 import java.io.IOException
 import java.time.LocalDate
 import java.util.UUID
@@ -129,6 +130,23 @@ class JaleoViewModelTest {
         val vm = viewModel(store(AppState(SampleFeed.feed(today), fetchedAt = now)))
         vm.state.filterNotNull().test(timeout = StoreTimeout) {
             assertIs<Day.Calm>(awaitMatching { it.fetchedAt != null }.todayAnswer)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun aCopyOverTwoDaysOldIsStaleUntilADownloadWorks() = runTest {
+        val old = now - Jaleo.TRUSTED_MILLIS - 1
+        var works = false
+        val vm = viewModel(
+            store(AppState(SampleFeed.feed(today), fetchedAt = old)),
+            FeedFetcher { if (works) SampleFeed.json(today) else throw IOException("no network") }
+        )
+        vm.state.filterNotNull().test(timeout = StoreTimeout) {
+            assertTrue(awaitMatching { it.offline }.stale)
+            works = true
+            vm.refresh()
+            assertFalse(awaitMatching { it.fetchedAt == now }.stale)
             cancelAndIgnoreRemainingEvents()
         }
     }

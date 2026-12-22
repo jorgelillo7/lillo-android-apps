@@ -36,11 +36,19 @@ data class JaleoUiState(
     val refreshing: Boolean = false,
     val offline: Boolean = false,
     val notificationsAsked: Boolean = true,
+    /** The copy is over two days old (Jaleo.stale): a quiet day says when it was checked, not a flat no. */
+    val stale: Boolean = false,
     /** For "checked at": the phone's, fixed in tests so screenshots don't depend on the machine. */
     val zone: ZoneId = ZoneId.systemDefault()
 ) {
     companion object {
-        fun from(app: AppState, today: LocalDate, refreshing: Boolean = false, offline: Boolean = false) = JaleoUiState(
+        fun from(
+            app: AppState,
+            today: LocalDate,
+            refreshing: Boolean = false,
+            offline: Boolean = false,
+            stale: Boolean = false
+        ) = JaleoUiState(
             today = today,
             todayAnswer = Jaleo.on(app.feed.events, today),
             tomorrow = Jaleo.tomorrow(app.feed.events, today),
@@ -48,7 +56,8 @@ data class JaleoUiState(
             fetchedAt = app.fetchedAt,
             refreshing = refreshing,
             offline = offline,
-            notificationsAsked = app.notificationsAsked
+            notificationsAsked = app.notificationsAsked,
+            stale = stale
         )
     }
 }
@@ -81,7 +90,13 @@ class JaleoViewModel(
             failure,
             date
         ->
-        JaleoUiState.from(app, date, busy, offline = failure != null && failure.fetchedAt == app.fetchedAt)
+        JaleoUiState.from(
+            app,
+            date,
+            busy,
+            offline = failure != null && failure.fetchedAt == app.fetchedAt,
+            stale = Jaleo.stale(app.fetchedAt, now())
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {

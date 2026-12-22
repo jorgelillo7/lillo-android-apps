@@ -170,3 +170,44 @@ background always match and the look follows the phone at the next update.
   `JaleoWidgetTest.busyLight`, `JaleoWidgetTest.busyDark`, `JaleoWidgetTest.biggestLight`, `JaleoWidgetTest.biggestDark`,
   `JaleoWidgetTest.calmLight`, `JaleoWidgetTest.calmDark`, `JaleoWidgetTest.anOldDarkPhoneGetsTheDarkBackgroundFixedWithTheText`,
   `JaleoWidgetTest.anOldLightPhoneGetsTheLightBackground`, `JaleoWidgetTest.aNewDarkPhoneLeavesTheBackgroundToTheLauncher`
+
+### Requirement: An old copy does not promise a quiet day
+
+A copy of the events over 48 hours old (`Jaleo.TRUSTED_MILLIS`) may lack what was announced since, and
+a wrong "no" is this app's worst answer. On a quiet day from such a copy the card SHALL say when it
+was last checked and that something may be new, with a button to try again, and the widget SHALL
+say since when it was not checked, both in place of "nothing at the stadium". A busy day SHALL
+read the same whatever the copy's age.
+
+#### Scenario: a stale copy
+- **WHEN** the copy is 48 hours old **THEN** a quiet day is flat; one hour later the widget says "Not checked since Tue 24" and the card "Last checked on Tue 24: something may have been announced since"
+- **WHEN** "Try again" on the card is tapped **THEN** a download starts, and once it works the day is flat again
+- **WHEN** the day is busy **THEN** neither the card nor the widget says anything of the copy's age
+- *Verifies:* `aCopyIsTrustedForTwoDays`, `anOldCopyDoesNotPromiseAQuietDay`, `aCopyOverTwoDaysOldIsStaleUntilADownloadWorks`,
+  `aQuietDayFromAnOldCopySaysWhenItWasChecked`, `aBusyDayFromAnOldCopyIsStillBusy`, `staleCopy`, `staleCopyDark`,
+  `staleCopyLandscape`, `staleCopyLargeFont`
+
+### Requirement: An upcoming day can be told to someone
+
+A tap on one of the next busy days SHALL open what is known of it, a button that sends it as a
+message, and, when the feed has one, a button to its page on the stadium's or the club's site. The
+address comes from a download: anything but https on those two sites SHALL offer no button.
+
+#### Scenario: telling someone
+- **WHEN** the Racing match is sent **THEN** the message reads "Sábado 9 de enero. Partido · 14:00 · Atlético – Racing (LaLiga). Más gente y tráfico desde las 12:00…"; an unfixed one reads "Sáb 5 o dom 6 dic. Partido · Atlético – Betis (LaLiga) · día por confirmar"
+- **WHEN** a day is tapped and then "Tell someone" **THEN** the sheet closes and the message goes to the share sheet
+- **WHEN** the event has an official page **THEN** its button opens it; **WHEN** the address is http, another site, a look-alike or missing **THEN** there is no button
+- *Verifies:* `theMessageToSendSaysTheDayAndTheRest`, `aTapOnAnUpcomingDayOffersToTellSomeone`,
+  `anUpcomingDayWithAnOfficialPageOpensIt`, `onlyTheTwoOfficialSitesAreOpened`, `eventSheet`, `eventSheetDark`,
+  `eventSheetLandscape`, `eventSheetLargeFont`
+
+### Requirement: The widget fits one row and shows itself in the picker
+
+One row high, the widget SHALL show the day and the answer, a line each and whole (the time beside the day, "Match?" for a
+maybe), at one size whatever the phone's font; from two rows up, the event too. The launcher's widget
+picker SHALL show the widget as it looks on a quiet day, in the phone's language, not the app's icon.
+
+#### Scenario: one row, and the picker
+- **WHEN** the widget is 60 dp high **THEN** it reads "Tomorrow" and "Match?", "Mañana" and "Día tranquilo", or "Mañana · 21:00" and "Partido" with the font at 200 %, with nothing cut
+- **WHEN** the picker draws the preview **THEN** it looks like the widget on a quiet day, by day and by night
+- *Verifies:* `oneRowHigh`, `oneRowHighLargeFont`, `oneRowHighCalm`, `preview`, `previewDark`, `calmSpanish`
