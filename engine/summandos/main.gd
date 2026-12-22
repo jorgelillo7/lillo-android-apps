@@ -36,10 +36,13 @@ var target_x := 0.0
 var dragging := false
 ## True when run to take a screenshot: the frame rate stays off the picture.
 var capturing := LilloArgs.has("--shot")
+var autosteer := OS.get_cmdline_user_args().has("--autosteer")
 var world: SummandosWorld
 var ui: SummandosUi
 var audio: LilloAudio
 var levels := SummandosLevelsAhead.new()
+## The level tapped on the map while it was still being made, 0 when none: it starts once it is there.
+var waiting_level := 0
 ## What the last frame saw, to sound what changed: rows taken, soldiers, kills, thinking seconds,
 ## whether the boss has shown up.
 var heard := {}
@@ -93,7 +96,7 @@ func _ready() -> void:
 	midnight_watch.timeout.connect(_refresh_daily)
 	add_child(midnight_watch)
 	ui.hero_tapped.connect(_tap_hero)
-	ui.level_picked.connect(func(number: int) -> void: _start("play", number))
+	ui.level_picked.connect(_pick_level)
 	ui.night_toggled.connect(_toggle_night)
 	ui.squad_picked.connect(_pick_squad)
 	ui.next_picked.connect(func() -> void: _start("play", level_number + 1))
@@ -241,8 +244,29 @@ func _open_levels(picked: int) -> void:
 	_music("menu")
 	world.draw_idle()
 	ui.show_boss(_next_boss())
+	waiting_level = 0
 	ui.show_levels(difficulty)
 	levels.prepare(difficulty, ui.level_map.next_to_play())
+
+
+## Starts level `number` from the map: at once when it is made, else as soon as the worker has it, its
+## tile beating meanwhile.
+func _pick_level(number: int) -> void:
+	waiting_level = number
+	levels.prepare(difficulty, number)
+	_start_waiting()
+	if waiting_level > 0:
+		ui.show_waiting(number)
+
+
+## Starts the level waited for once it is made; leaving the map drops it.
+func _start_waiting() -> void:
+	if not ui.level_map.visible:
+		waiting_level = 0
+	elif levels.ready(difficulty, waiting_level):
+		var number := waiting_level
+		waiting_level = 0
+		_start("play", number)
 
 
 func _pick_squad(name: String) -> void:
@@ -358,7 +382,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var width := get_viewport().get_visible_rect().size.x
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
 		dragging = event.pressed
-		if not event.pressed and run.thinking > 0.0:
+		# A touch Android takes away (a back swipe, the notification shade) is not a choice.
+		if not event.pressed and not event.canceled and run.thinking > 0.0:
 			run.done_thinking()
 	else:
 		target_x = _clamp_x(target_x + SummandosSteer.shift(event, dragging, width, SummandosWorld.TRACK_WIDTH))
@@ -391,12 +416,14 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if waiting_level > 0:
+		_start_waiting()
 	if run == null:
 		return
 	var keys := Input.get_axis("ui_left", "ui_right")
 	if keys != 0.0:
 		target_x = _clamp_x(target_x + keys * 8.0 * delta)
-	if mode == "stress" or OS.get_cmdline_user_args().has("--autosteer"):
+	if mode == "stress" or autosteer:
 		target_x = _autosteer()
 	run.steer(target_x)
 	run.step(delta)
@@ -429,7 +456,7 @@ func _sound_run() -> void:
 			audio.play("gate_down")
 		# LilloAudio skips the buzz with Vibration off.
 		audio.buzz(SummandosWorld.GAIN_BUZZ_MS if run.soldiers >= heard.soldiers else SummandosWorld.LOSS_BUZZ_MS)
-	if not run.target().is_empty() and run.soldiers > 0:
+	if run.shooting():
 		audio.play("shot", randf_range(0.9, 1.15), -16.0)
 	if run.kills > heard.kills:
 		audio.play("crunch", randf_range(0.85, 1.2), -8.0)

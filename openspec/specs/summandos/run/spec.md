@@ -8,7 +8,7 @@ frame's, the generator and the tests a fixed 1/30 or 1/60 s, so a fixed step rep
 - **Source:** `engine/summandos/game/run.gd` (`SummandosRun`), `engine/summandos/game/steer.gd` (`SummandosSteer`); pausing and the back button:
   `main.gd` (its `back`, core's `LilloBack`), `view/ui.gd`, `game/cards.gd` (`SummandosCards`)
 - **Verified by:** `engine/summandos/tests/` (`test_run`, `test_levels`, `test_boss_camera`,
-  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`, `test_steer`); pausing:
+  `test_gate_feel`, `test_tutorial`, `test_cards`, `test_back`, `test_steer`, `test_play`); pausing:
   `engine/summandos/tools/smoke_test.sh` on the emulator
 
 ---
@@ -28,14 +28,15 @@ it is steered.
 - *Verifies:* `test_the_side_the_squad_is_on_picks_the_gate`,
   `test_taking_a_weapon_skips_the_gate_next_to_it`, `test_the_squad_never_leaves_the_track`,
   `test_a_finger_steers_once_not_as_a_touch_and_again_as_its_emulated_mouse`, `test_a_mouse_steers_as_far_as_a_finger`,
-  `test_a_second_finger_steers_by_the_same_reach`
+  `test_a_second_finger_steers_by_the_same_reach`, `test_any_finger_steers_the_squad`
 
 ### Requirement: Waves are fought by aiming at their lane
 
 Shots SHALL hit a wave only while the squad stands in front of its lane. A wave in range
 SHALL wake and edge towards the squad. A big enough squad SHALL shoot a wave down before it
 arrives; a wave that reaches the squad SHALL trade soldiers for enemies and can overrun it.
-A stronger weapon SHALL kill sooner.
+A stronger weapon SHALL kill sooner. Once a run is over the squad SHALL fire no more, whatever is
+still in range.
 
 Steering has two jobs, gates and aim; that tension is the game.
 
@@ -44,10 +45,11 @@ Steering has two jobs, gates and aim; that tension is the game.
 - **WHEN** a wave at lane 3 is awake and the squad is at −3 **THEN** within a second the wave has moved towards it
 - **WHEN** 50 soldiers meet a wave of 20 single-hit enemies **THEN** the run is won with all 50 and 20 kills
 - **WHEN** 3 soldiers meet 200 tough enemies **THEN** the run is lost with none left
+- **WHEN** a Legend level is lost at a gate with a wave in range **THEN** no shot sounds or flies under its result card
 - **WHEN** a squad with damage 3 and one with damage 1 fire at the same tough target for 2 s **THEN** the armed one kills it first
 - *Verifies:* `test_shots_only_land_when_aimed_at_the_wave`,
   `test_an_awake_wave_edges_towards_the_squad`, `test_a_big_squad_shoots_a_wave_down_before_it_arrives`,
-  `test_a_small_squad_is_overrun`, `test_a_stronger_weapon_kills_faster`
+  `test_a_small_squad_is_overrun`, `test_a_stronger_weapon_kills_faster`, `test_a_run_that_is_over_fires_no_more`
 
 ### Requirement: A small squad is filmed close
 
@@ -61,6 +63,15 @@ The squad of the first levels read as a cluster of hoods with the bottom third o
 #### Scenario: close and pulling back
 - **WHEN** the camera rig is worked out for 5 soldiers and for 60 **THEN** for 5 it is lower and nearer and the leader stands at least 30 % taller on screen; for 60 it is the full rig; in between it only moves back
 - *Verifies:* `test_a_small_squad_is_filmed_closer`
+
+### Requirement: A squad of thousands costs no more than what is drawn
+
+The squad SHALL be drawn as at most 600 soldiers, and only those SHALL be worked out each frame; its
+count SHALL show the real number.
+
+#### Scenario: a huge squad
+- **WHEN** a squad of 56,560 is drawn **THEN** 600 soldiers are placed, in the same rows as before, and the count reads 56560
+- *Verifies:* `test_a_squad_of_thousands_places_only_the_soldiers_it_draws`
 
 ### Requirement: Taking a gate is felt
 
@@ -76,13 +87,16 @@ gain and a longer one for a loss, unless Vibration is off in the settings.
 ### Requirement: Thinking pauses stop the run until the player is ready
 
 A row marked to think SHALL stop the run before it for the level's think time (5 s), with
-nothing moving, and then go on by itself; the player SHALL be able to end the pause early.
+nothing moving, and then go on by itself; the player SHALL be able to end the pause early, and a
+touch Android takes away SHALL not end it.
 Either way the row is then taken as usual.
 
 #### Scenario: a think row
 - **WHEN** the squad reaches a think row **THEN** the run is thinking, its position does not change for 4.9 s, and by 5.2 s it moves again
 - **WHEN** the player is done thinking early **THEN** the run moves on and takes the row
-- *Verifies:* `test_a_think_row_stops_the_run_for_five_seconds`
+- **WHEN** a touch is cancelled during the pause **THEN** the pause goes on; a lift ends it
+- *Verifies:* `test_a_think_row_stops_the_run_for_five_seconds`,
+  `test_a_lift_ends_the_thinking_pause_and_a_cancelled_touch_does_not`
 
 ### Requirement: Recruit level 1 teaches the two verbs on its first play
 

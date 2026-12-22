@@ -7,7 +7,7 @@ by winning every mode's last level.
 
 - **Source:** `engine/summandos/game/level.gd` (`SummandosLevel`), gates and puzzles from
   `engine/core/addons/lillo_core/maths/`; the menu's and result card's lines: `engine/summandos/game/cards.gd`
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_gate_text`,
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_play`, `test_gate_text`,
   `test_gate_signs`, `test_endless`, `test_daily`, `test_cards`), `engine/core/tests/test_secret_taps.gd`
 
 ---
@@ -15,7 +15,9 @@ by winning every mode's last level.
 ### Requirement: A level is the same every time and grows with its number
 
 Generating the same mode and number SHALL give the same rows, labels, pauses and reference (the
-soldiers that best play keeps). A later level SHALL have more rows than an earlier one.
+soldiers that best play keeps). A later level SHALL have more rows than an earlier one. A level tapped
+on the map before it is made SHALL be made in the background, its tile beating, and start as soon as
+it is there.
 
 Players retry a level to beat their stars; a level that changed between tries would make
 the stars meaningless.
@@ -26,6 +28,11 @@ the stars meaningless.
 - **WHEN** a level is made ahead on a worker thread and then taken twice **THEN** it matches the generated one and the second take is the same level
 - *Verifies:* `test_a_level_is_the_same_every_time`, `test_later_levels_are_longer`,
   `test_a_level_made_ahead_is_the_generated_one_and_is_kept`
+
+#### Scenario: tapping a level not made yet
+- **WHEN** such a level is tapped **THEN** the tap returns at once and the run starts when the level is made; one made already starts at once
+- **WHEN** the player leaves the map meanwhile **THEN** no run starts
+- *Verifies:* `test_a_level_tapped_before_it_is_made_starts_once_it_is`, `test_leaving_the_map_drops_the_level_waited_for`
 
 ### Requirement: Each mode asks for its own maths
 

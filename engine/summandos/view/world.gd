@@ -359,7 +359,8 @@ func _leader_ring() -> MeshInstance3D:
 
 
 ## Puts this level's boss on the track: its skeleton model, colour and size (SummandosLevel.boss),
-## or the default look for a level that does not say. Without models boss_view draws the monster.
+## or the default look for a boss whose level does not say; no model on a level with no boss. Without
+## models boss_view draws the monster.
 func _dress_boss(level: SummandosLevel) -> void:
 	if boss_model:
 		boss_model.queue_free()
@@ -369,7 +370,8 @@ func _dress_boss(level: SummandosLevel) -> void:
 	boss_extent = SummandosModels.boss_extent(look.model)
 	boss_height = float(look.height)
 	boss_rig_key = ""
-	boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
+	if level.waves.any(func(wave: Dictionary) -> bool: return wave.get("boss", false)):
+		boss_model = SummandosModels.character(look.model, "Walking_B", look.height, colour, true, [], palette.outline)
 	boss_player = null
 	boss_title = SummandosModels.boss_name(look, texts)
 	if boss_model:
@@ -649,13 +651,15 @@ func draw_idle() -> void:
 func draw_run(run: SummandosRun, delta: float) -> void:
 	var x := world_x(run.x)
 	var squad := Vector3(x, 0.35, run.z)
-	var squad_offsets := _offsets(run.soldiers)
+	# Only the soldiers drawn are placed: a squad can count tens of thousands, and its number changes
+	# every frame of a fight.
+	var squad_offsets := _offsets(mini(run.soldiers, SOLDIER_CAPACITY))
 	var behind := PackedVector3Array()
 	behind.resize(squad_offsets.size())
 	for i in squad_offsets.size():
 		var o := squad_offsets[i]
 		behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
-	var shooting := not run.target().is_empty() and run.soldiers > 0
+	var shooting := run.shooting()
 	soldiers_view.play(SHOOT if shooting else "default")
 	if leader_player and leader_player.current_animation != (SHOOT if shooting else RUN):
 		leader_player.play(SHOOT if shooting else RUN, 0.2)
@@ -958,8 +962,8 @@ func _draw_fireballs(run: SummandosRun) -> void:
 
 
 func _draw_bullets(run: SummandosRun, delta: float) -> void:
-	var wave := run.target()
-	if not wave.is_empty() and run.soldiers > 0:
+	if run.shooting():
+		var wave := run.target()
 		var lane := world_x(wave.x) - world_x(run.x)
 		for i in mini(8, run.soldiers):
 			if bullets.size() >= BULLET_CAPACITY:

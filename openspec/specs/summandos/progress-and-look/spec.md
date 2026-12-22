@@ -5,7 +5,7 @@ everybody must be able to tell apart: their squad against the enemies, bosses an
 
 - **Source:** `engine/summandos/game/progress.gd` (`SummandosProgress`),
   `engine/summandos/game/run.gd` (`stars`), `engine/summandos/game/palette.gd` (`SummandosPalette`)
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`, `test_play`)
 
 ---
 
@@ -66,3 +66,12 @@ reads as missing its icon.
 #### Scenario: icons
 - **WHEN** the How to play sections and their icons are counted in both languages **THEN** there are as many icons as sections, and every icon's picture exists
 - *Verifies:* `test_every_how_to_play_section_has_an_icon`
+
+### Requirement: The settings card fits sideways
+
+Sideways the settings card SHALL set its switches beside its other buttons, so all of it shows with
+room to spare on a phone held sideways, whatever the cutouts; upright it is one column.
+
+#### Scenario: both ways round
+- **WHEN** the card is shown upright, sideways and on an almost square screen **THEN** at least 160 units of height are left free
+- *Verifies:* `test_the_settings_card_fits_with_room_both_ways_round`
