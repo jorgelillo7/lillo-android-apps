@@ -38,6 +38,7 @@ import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.game.GameSprites
 import com.jorgelillo.slipper.ui.game.drawScene
 import com.jorgelillo.slipper.ui.home.PosterWorld
+import com.jorgelillo.slipper.ui.home.streakLabel
 import com.jorgelillo.slipper.ui.theme.Kitchen
 import com.jorgelillo.slipper.ui.theme.KitchenLook
 import java.time.LocalDate
@@ -50,7 +51,8 @@ private const val CARD = 1080f
 /** Its texts, already in the phone's language. */
 internal class DailyCardTexts(
     val title: String,
-    val daily: String,
+    /** What the run was: the run of the day (and its streak) or a new record. */
+    val occasion: String,
     val date: String,
     val score: String,
     val croquetas: String,
@@ -60,7 +62,11 @@ internal class DailyCardTexts(
 @Composable
 internal fun dailyCardTexts(result: RunResult, day: Long) = DailyCardTexts(
     title = stringResource(R.string.app_name),
-    daily = stringResource(R.string.daily),
+    occasion = if (result.daily) {
+        stringResource(R.string.daily) + streakLabel(result.streak)
+    } else {
+        stringResource(R.string.new_record)
+    },
     date = LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)),
     score = stringResource(R.string.your_score, formatScore(result.score)),
     croquetas = pluralStringResource(R.plurals.croquetas_count, result.croquetas, result.croquetas),
@@ -72,7 +78,7 @@ internal fun dailyCardTexts(result: RunResult, day: Long) = DailyCardTexts(
 )
 
 /**
- * The run of the day's result as a picture for the group chat: the house with the kid mid-leap, the
+ * The run of the day's result, or a record, as a picture for the group chat: the house with the kid mid-leap, the
  * game's name, the day, the score and the croquetas. [DailyCard] shows it; [shareDailyCard] sends it.
  */
 private fun DrawScope.drawDailyCard(
@@ -103,7 +109,7 @@ private fun DrawScope.drawDailyCard(
         y += layout.size.height + gap
     }
     line(texts.title, 64, k.shout, FontWeight.Black, 8f)
-    line(texts.daily + " · " + texts.date, 36, k.muted, FontWeight.Bold, 28f)
+    line(texts.occasion + " · " + texts.date, 36, k.muted, FontWeight.Bold, 28f)
     // The score on a raised panel, the croquetas under it.
     val panelTop = y
     val panelH = CARD - margin - panelTop
@@ -144,7 +150,7 @@ internal fun DailyCard(
 ) {
     val text = rememberTextMeasurer()
     val k = Kitchen.look
-    val description = texts.daily + ", " + texts.date + ": " + texts.score + ", " + texts.croquetas
+    val description = texts.occasion + ", " + texts.date + ": " + texts.score + ", " + texts.croquetas
     Canvas(modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = description }) {
         scale(size.width / CARD, pivot = Offset.Zero) { drawDailyCard(texts, k, sprites, text, skin, kidSkin) }
     }
@@ -160,7 +166,7 @@ internal suspend fun shareDailyCard(
     skin: SlipperSkin,
     kidSkin: KidSkin,
     message: String
-) = context.shareImage("run-of-the-day.png", text = message) {
+) = context.shareImage("slipper-run.png", text = message) {
     val image = ImageBitmap(CARD.toInt(), CARD.toInt())
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(CARD, CARD)) {
         drawDailyCard(texts, k, sprites, text, skin, kidSkin)

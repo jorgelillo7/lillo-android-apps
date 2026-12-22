@@ -337,7 +337,7 @@ class HudAndVerdictTest {
                     {},
                     {},
                     {},
-                    dailyMessage = { "beat me https://example.test" }
+                    pictureMessage = { "beat me https://example.test" }
                 )
             }
         }
@@ -354,7 +354,46 @@ class HudAndVerdictTest {
         val send = IntentCompat.getParcelableExtra(chooser!!, Intent.EXTRA_INTENT, Intent::class.java)!!
         assertEquals("image/png", send.type)
         assertEquals("beat me https://example.test", send.getStringExtra(Intent.EXTRA_TEXT))
-        assertTrue(app.cacheDir.resolve("shared/run-of-the-day.png").length() > 0, "the picture is written")
+        assertTrue(app.cacheDir.resolve("shared/slipper-run.png").length() > 0, "the picture is written")
+    }
+
+    private fun offers(
+        result: RunResult,
+        challenge: Int? = null,
+        canChallenge: Boolean = true
+    ): Pair<Boolean, Boolean> {
+        compose.setContent {
+            LilloTheme(KitchenLight) {
+                GameOverScreen(result, SlipperSkin.CLASSIC, challenge, {}, {}, {}, canChallenge = canChallenge)
+            }
+        }
+        fun shown(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        return shown("share_daily") to shown("challenge_friend")
+    }
+
+    private val recordRun =
+        RunResult(1310, 100, 3, 1, daily = false, unlocked = null, croquetasToNext = null, day = 20_000)
+
+    @Test
+    fun aRecordIsSharedAsAPicture() = assertEquals(true to false, offers(recordRun))
+
+    @Test
+    fun aRunThatIsNoRecordIsSentAsAChallenge() =
+        assertEquals(false to true, offers(recordRun.copy(previousBest = 2_000)))
+
+    @Test
+    fun aRecordAgainstAFriendIsAnsweredWithTheChallenge() =
+        assertEquals(false to true, offers(recordRun, challenge = 900))
+
+    @Test
+    fun aLessonsRecordIsNotShared() = assertEquals(false to false, offers(recordRun, canChallenge = false))
+
+    @Test
+    fun theErrandsAreNotOnTheHomeBeforeTheFirstRun() {
+        compose.setContent {
+            LilloTheme(KitchenLight) { HomeScreen(Saved(), today = 20_000, challenge = null, {}, {}, {}, {}, {}, {}) }
+        }
+        assertTrue(compose.onAllNodes(hasTestTag("errands")).fetchSemanticsNodes().isEmpty())
     }
 
     private companion object {
