@@ -140,24 +140,28 @@ class SetupAndSwissScreenshotTest {
     @Config(qualifiers = "+land", fontScale = 2f)
     fun bracketLargeFontLandscape() = shot("bracket_font_landscape") { TournamentScreen(cup, {}, {}, {}) }
 
-    private fun result(name: String, t: Tournament, tap: String, dark: Boolean = true) =
-        compose.captureScreenWithSheet(lookName(name, dark), { onNodeWithTag(tap).performClick() }) {
+    /** The sheet of a match that already has a result: its choice, its score and the way to clear it. */
+    private fun result(name: String, t: Tournament, dark: Boolean = true) =
+        compose.captureScreenWithSheet(lookName(name, dark)) {
             LilloTheme(theme(dark)) {
-                ResultSheet(t, Tournaments.pending(t).first(), { _, _, _, _ -> }, onClear = {}, onDismiss = {})
+                val match = t.matches.first { !it.isBye && it.isDone(t.bestOf) }
+                ResultSheet(t, match, { _, _, _, _ -> }, onClear = {}, onDismiss = {})
             }
         }
 
-    @Test fun resultKnockout() = result("result_knockout", cup, "winner_a")
+    private val playedCup = Tournaments.record(cup, Tournaments.pending(cup).first(), 2, 1, "Close one")
 
-    @Test fun resultKnockoutLight() = result("result_knockout", cup, "winner_a", dark = false)
+    @Test fun resultKnockout() = result("result_knockout", playedCup)
 
-    @Test
-    @Config(qualifiers = "+land")
-    fun resultKnockoutLandscape() = result("result_knockout_landscape", cup, "winner_a")
-
-    @Test fun resultSwissDraw() = result("result_swiss_draw", swiss, "draw")
+    @Test fun resultKnockoutLight() = result("result_knockout", playedCup, dark = false)
 
     @Test
     @Config(qualifiers = "+land")
-    fun resultSwissDrawLandscape() = result("result_swiss_draw_landscape", swiss, "draw")
+    fun resultKnockoutLandscape() = result("result_knockout_landscape", playedCup)
+
+    @Test fun resultSwissDraw() = result("result_swiss_draw", swiss)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun resultSwissDrawLandscape() = result("result_swiss_draw_landscape", swiss)
 }

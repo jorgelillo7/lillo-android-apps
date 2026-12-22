@@ -78,8 +78,8 @@ partido" for an unfixed day, on the answer's colour (green, amber or coral).
   `JaleoTest.onlyATimeOfDayIsShownAsOne`
 
 #### Scenario: the largest font
-- **WHEN** the phone's font is at 200 % **THEN** the widget shows the day and the answer whole, and the screen's answer, today and reminders-off cards cut nothing off
-- *Verifies:* `JaleoWidgetTest.busyLargeFont`, `JaleoWidgetTest.calmLargeFont`, `JaleoScreenshotTest.busyLargeFont`,
+- **WHEN** the phone's font is at 200 % **THEN** the widget's text grows 1.2 times at most, so the day, the answer ("Maybe a match" too) and the event all fit, and the screen's answer, today and reminders-off cards cut nothing off
+- *Verifies:* `JaleoWidgetTest.busyLargeFont`, `JaleoWidgetTest.maybeLargeFont`, `JaleoWidgetTest.calmLargeFont`, `JaleoScreenshotTest.busyLargeFont`,
   `JaleoScreenshotTest.busyLargeFontLandscape`, `JaleoScreenshotTest.todayLargeFont`, `JaleoScreenshotTest.todayLargeFontLandscape`,
   `JaleoScreenshotTest.remindersOffLargeFont`, `JaleoScreenshotTest.remindersOffLargeFontLandscape`
 

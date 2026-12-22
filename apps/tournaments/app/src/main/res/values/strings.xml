@@ -102,7 +102,7 @@
     <string name="standings_points">Pts</string>
     <string name="standings_record">W-D-L</string>
     <!-- Large fonts: the columns that do not fit, under the name. "3-1-0 · OMW 58% · GW 70%" -->
-    <string name="standings_details" translatable="false">%1$s · OMW %2$s · GW %3$s</string>
+    <string name="standings_details" translatable="false">%1$s · OMW\u00A0%2$s · GW\u00A0%3$s</string>
 
     <!-- Result -->
     <string name="result_who_won">Who won?</string>
