@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -30,7 +31,7 @@ class ChristmasAppScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun app(name: String, dark: Boolean) = compose.captureLightDark(
+    private fun app(name: String, dark: Boolean, scrollTo: String? = null) = compose.captureLightDark(
         name,
         dark,
         { isDark, screen -> LilloTheme(if (isDark) ChristmasDark else ChristmasLight) { screen() } },
@@ -39,6 +40,12 @@ class ChristmasAppScreenshotTest {
             waitUntil(10_000) {
                 mainClock.advanceTimeByFrame()
                 onAllNodesWithTag("reminders_no").fetchSemanticsNodes().isNotEmpty()
+            }
+            // Down to the hours, minutes and seconds, which start below the fold.
+            if (scrollTo != null) {
+                mainClock.autoAdvance = true
+                onNodeWithText(scrollTo).performScrollTo()
+                mainClock.autoAdvance = false
             }
             mainClock.advanceTimeByFrame()
         }
@@ -66,6 +73,16 @@ class ChristmasAppScreenshotTest {
     @Test
     @Config(qualifiers = "+land", fontScale = 2f)
     fun appLandscapeLargestFont() = app("app_landscape_large_font", dark = true)
+
+    /** A small phone sideways with the largest text: the least room there is. */
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun appSmallLandscapeLargestFont() = app("app_small_landscape_large_font", dark = false, scrollTo = "HOURS")
+
+    @Test
+    @Config(qualifiers = "+es-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun appSmallLandscapeLargestFontSpanish() =
+        app("app_small_landscape_large_font_es", dark = true, scrollTo = "HORAS")
 
     @Test
     fun aboutWithReminders() = about("about", dark = false)

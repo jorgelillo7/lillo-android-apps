@@ -42,13 +42,17 @@ mode SHALL be silent to a screen reader: the number already says how many.
 ### Requirement: Sideways, the whole countdown is on screen
 
 On a short screen the tabs, the carols, sharing and About SHALL sit in a rail at the side, with no title
-bar nor bottom bar, so the number, the clock, the date and the mode fit without scrolling.
+bar nor bottom bar, so the number, the clock, the date and the mode fit without scrolling. Turning the phone SHALL
+keep the tab and an open door. With the largest text on a small phone the hours, minutes and seconds SHALL
+shrink rather than break their labels.
 
 The two bars took half of a phone's height, and the hours, minutes and seconds were cut off.
 
 #### Scenario: a landscape phone
 - **WHEN** the app is shown on a landscape phone, with the reminder card **THEN** the seconds and About are on screen
-- *Verifies:* `appLandscapeLight`, `appLandscape`, `appLandscapeLargestFont`
+- **WHEN** a door is open and the phone is turned sideways and back **THEN** it is still open
+- *Verifies:* `anOpenDoorIsStillOpenOnceThePhoneIsTurned`, `appLandscapeLight`, `appLandscape`, `appLandscapeLargestFont`, `appSmallLandscapeLargestFont`,
+  `appSmallLandscapeLargestFontSpanish`
 
 ### Requirement: The app offers its modes
 

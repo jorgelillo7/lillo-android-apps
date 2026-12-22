@@ -2,11 +2,13 @@ package com.jorgelillo.christmascountdown.ui
 
 import android.Manifest
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -15,8 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -37,6 +40,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -58,7 +62,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -67,6 +73,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jorgelillo.christmascountdown.ChristmasCountdownApplication
 import com.jorgelillo.christmascountdown.R
 import com.jorgelillo.christmascountdown.domain.CountdownState
+import com.jorgelillo.christmascountdown.reminders.PermissionQuestion
 import com.jorgelillo.christmascountdown.ui.about.AboutSheet
 import com.jorgelillo.christmascountdown.ui.about.PLAY_STORE_URL
 import com.jorgelillo.christmascountdown.ui.advent.AdventScreen
@@ -163,40 +170,19 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
         ShareButton(share)
         AboutButton { showAbout = true }
     }
-    val screen = @Composable { modifier: Modifier ->
-        when (Tab.entries[tab]) {
-            Tab.Countdown -> CountdownScreen(
-                state = countdown,
-                onSleepsModeChange = countdownViewModel::setSleepsMode,
-                reminderPrompt = reminderPrompt,
-                modifier = modifier
-            )
-
-            Tab.Advent -> AdventScreen(
-                state = advent,
-                canOpen = adventViewModel::canOpen,
-                onOpen = adventViewModel::open,
-                onDone = adventViewModel::setDone,
-                modifier = modifier
-            )
-        }
-    }
+    // A phone sideways: a rail at the side instead of two bars, which left half the height.
+    val short = isShortScreen()
     GradientBackground {
         Snowfall(Modifier.fillMaxSize())
-        if (isShortScreen()) {
-            // A phone sideways: a rail at the side instead of two bars, which left half the height.
-            Row(Modifier.fillMaxSize()) {
-                TabRail(selected = tab, onSelect = { tab = it }) {
-                    carols()
-                    shareAndAbout()
-                }
-                val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
-                screen(Modifier.weight(1f).windowInsetsPadding(insets))
-            }
-        } else {
-            Scaffold(
-                containerColor = Color.Transparent,
-                topBar = {
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentWindowInsets = if (short) {
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
+            topBar = {
+                if (!short) {
                     CenterAlignedTopAppBar(
                         title = {
                             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
@@ -205,9 +191,36 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
                         navigationIcon = { carols() },
                         actions = { shareAndAbout() }
                     )
-                },
-                bottomBar = { TabBar(selected = tab, onSelect = { tab = it }) }
-            ) { padding -> screen(Modifier.padding(padding)) }
+                }
+            },
+            bottomBar = { if (!short) TabBar(selected = tab, onSelect = { tab = it }) }
+        ) { padding ->
+            Row(Modifier.fillMaxSize()) {
+                if (short) {
+                    TabRail(selected = tab, onSelect = { tab = it }) {
+                        carols()
+                        shareAndAbout()
+                    }
+                }
+                // One place in the code for both layouts: a door left open is still open once the phone is turned.
+                val modifier = Modifier.weight(1f).padding(padding)
+                when (Tab.entries[tab]) {
+                    Tab.Countdown -> CountdownScreen(
+                        state = countdown,
+                        onSleepsModeChange = countdownViewModel::setSleepsMode,
+                        reminderPrompt = reminderPrompt,
+                        modifier = modifier
+                    )
+
+                    Tab.Advent -> AdventScreen(
+                        state = advent,
+                        canOpen = adventViewModel::canOpen,
+                        onOpen = adventViewModel::open,
+                        onDone = adventViewModel::setDone,
+                        modifier = modifier
+                    )
+                }
+            }
         }
     }
 
@@ -216,26 +229,27 @@ internal fun ChristmasApp(app: ChristmasCountdownApplication, openAdvent: Boolea
 
 /**
  * What a tap on About's reminders row does: asks for the permission when that is all that is missing,
- * and opens the system's settings otherwise, also when Android no longer shows its question. [onAnswer]
- * runs after the question.
+ * and opens the system's settings otherwise, also when Android no longer shows its question
+ * ([PermissionQuestion]). [onAnswer] runs after the question.
  */
 @Composable
 private fun rememberRemindersSwitch(on: Boolean, onAnswer: () -> Unit): () -> Unit {
     val context = LocalContext.current
     val activity = LocalActivity.current
-    var couldAskAgain by remember { mutableStateOf(false) }
+    val question = remember { PermissionQuestion() }
     fun canAskAgain() = activity != null &&
         ActivityCompat.shouldShowRequestPermissionRationale(activity, NOTIFICATIONS_PERMISSION)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // Refused twice, Android answers "no" by itself, with nothing on screen.
-        if (!granted && !couldAskAgain && !canAskAgain()) context.startActivity(LilloNotifications.settings(context))
+        if (question.wasNotShown(granted, canAskAgain(), SystemClock.elapsedRealtime())) {
+            context.startActivity(LilloNotifications.settings(context))
+        }
         onAnswer()
     }
     return {
         if (on || LilloNotifications.canNotify(context)) {
             context.startActivity(LilloNotifications.settings(context))
         } else {
-            couldAskAgain = canAskAgain()
+            question.asked(canAskAgain(), SystemClock.elapsedRealtime())
             ask.launch(NOTIFICATIONS_PERMISSION)
         }
     }
@@ -304,7 +318,22 @@ private fun TabRail(selected: Int, onSelect: (Int) -> Unit, actions: @Composable
                     onClick = { onSelect(item.ordinal) },
                     modifier = Modifier.testTag(item.tag),
                     icon = { TabIcon(item) },
-                    label = { Text(stringResource(item.label)) },
+                    label = {
+                        // The rail stays as narrow with the largest text: the countdown needs the width.
+                        Text(
+                            stringResource(item.label),
+                            Modifier.width(72.dp),
+                            textAlign = TextAlign.Center,
+                            letterSpacing = 0.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(
+                                minFontSize = 5.sp,
+                                maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                                stepSize = 0.5.sp
+                            )
+                        )
+                    },
                     colors = NavigationRailItemDefaults.colors(
                         selectedIconColor = LilloColors.current.onBrand,
                         selectedTextColor = LilloColors.current.accentText,
@@ -328,7 +357,8 @@ private fun ReminderPrompt(onYes: () -> Unit, onNo: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The second button goes under the first where both do not fit.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onYes,
                     colors = ButtonDefaults.buttonColors(
