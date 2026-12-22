@@ -7,8 +7,12 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.shown
+import com.jorgelillo.slipper.data.Saved
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +46,35 @@ class LessonFlowTest {
         advanceUntil { !compose.shown("final_score") }
         advanceUntil { compose.shown("final_score") }
         assertTrue(compose.shown("challenge_friend"), "an ordinary run can be sent to a friend")
+    }
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+    }
+
+    private fun saved(): Saved = runBlocking {
+        (compose.activity.application as SlipperApplication).store.state.first()
+    }
+
+    /** Leaving the first run too soon must not cost the player the only run that teaches. */
+    @Test
+    fun aLessonLeftFromThePauseIsOfferedAgain() {
+        compose.mainClock.autoAdvance = false
+        advanceUntil { compose.shown("play") }
+        compose.onNodeWithTag("play").performClick()
+        advanceUntil { compose.shown("score") }
+        compose.mainClock.advanceTimeBy(1_000)
+        back()
+        back()
+        advanceUntil { compose.shown("play") && !compose.shown("score") }
+        advanceUntil { saved().best > 0 }
+        assertEquals(0, saved().runs, "not a run yet")
+
+        compose.onNodeWithTag("play").performClick()
+        advanceUntil { compose.shown("final_score") }
+        assertFalse(compose.shown("challenge_friend"), "the lesson again")
+        advanceUntil { saved().runs == 1 }
     }
 
     private companion object {

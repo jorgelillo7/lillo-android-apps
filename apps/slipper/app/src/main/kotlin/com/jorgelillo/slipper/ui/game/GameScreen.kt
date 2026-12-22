@@ -264,6 +264,8 @@ internal fun GameScreen(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
+                    // Left and recorded: a tap while the screen fades out must not set it running again.
+                    if (run.left) return@awaitEachGesture
                     // The tap that resumes a paused (or held) run is not a jump.
                     if (paused || held) {
                         paused = false

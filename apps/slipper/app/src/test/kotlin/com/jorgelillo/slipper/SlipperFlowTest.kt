@@ -109,10 +109,16 @@ class SlipperFlowTest {
         return score
     }
 
+    /** The lesson has been played: the next run is an ordinary one. */
+    private fun afterTheLesson() = runBlocking {
+        (compose.activity.application as SlipperApplication).store.update { it.copy(runs = 1) }
+    }
+
     @Test
     fun backPausesARunAndLeavingItCountsItsScoreOnce() {
+        afterTheLesson()
         compose.mainClock.autoAdvance = false
-        val score = playAndLeave("play", runsBefore = 0)
+        val score = playAndLeave("play", runsBefore = 1)
         assertTrue(score > 0)
         assertEquals(score, saved().best)
         assertEquals(0, saved().dailyBest(TestSlipperApplication.START_DAY), "it was not the run of the day")

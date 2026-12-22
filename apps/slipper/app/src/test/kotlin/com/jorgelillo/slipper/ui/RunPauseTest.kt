@@ -129,6 +129,11 @@ class RunPauseTest {
         assertEquals(listOf(waiting), left.toList(), "the second one leaves the run as it stood")
         back()
         assertEquals(1, left.size, "a third one does not leave it again")
+
+        compose.onNodeWithTag("game").performClick()
+        advance(30)
+        assertTrue(paused(), "a tap while it fades out does not set it running")
+        assertEquals(waiting, run().world)
     }
 
     @Test

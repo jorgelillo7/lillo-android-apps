@@ -296,14 +296,20 @@ system closed the app in the background SHALL wait at its start for a tap, not r
 Back during a run SHALL pause it, never end it; back on a paused run SHALL leave to the home. A
 run left like that SHALL be recorded once, exactly as if it had ended there (the run, its score for
 the best and, in the run of the day, the day's best, its croquetas and golden croquetas and what
-they unlock), with no result screen. A challenge run is no different, and its challenge SHALL stay
+they unlock), with no result screen: what it unlocked SHALL be said in a short message instead. A
+run left before it moved SHALL leave no trace, and a lesson run left from the pause SHALL keep all of that
+but not count as a run, so the next one is the lesson again. A challenge run is no different, and its challenge SHALL stay
 on the home.
 
 #### Scenario: back during a run
 - **WHEN** back is pressed mid-run **THEN** "Paused" shows and nothing is stored; a tap goes on and the next back pauses again
 - **WHEN** back is pressed on the paused run **THEN** it is left once, as it stood, however many times back is pressed
 - **WHEN** a paused run is left **THEN** the home shows, with one more run and the score on screen as the best, and no result; the run of the day's score is also the day's best
+- **WHEN** the player taps after leaving **THEN** the run stays still
+- **WHEN** a run is left at time 0 **THEN** nothing is stored; **WHEN** the lesson is left **THEN** its score and croquetas are stored, no run is counted and the next run is the lesson
+- **WHEN** the run left completes the croquetas of a slipper **THEN** "New slipper unlocked" shows on the way home
 - **WHEN** a paused challenge run is left **THEN** the same is stored and the challenge is still on the home
 - *Verifies:* `backPausesTheRunAndASecondOneLeavesItOnce`, `aRunResumedAfterBackPausesAgainOnTheNextBack`,
   `backPausesARunAndLeavingItCountsItsScoreOnce`, `aRunOfTheDayLeftFromThePauseCountsForTheDay`,
-  `aChallengeRunLeftFromThePauseCountsAndTheChallengeStays`
+  `aChallengeRunLeftFromThePauseCountsAndTheChallengeStays`,
+  `aLeftLessonIsNoRunYetAndAnUnmovedRunLeavesNoTrace`, `aLessonLeftFromThePauseIsOfferedAgain`, `whatALeftRunUnlocksIsAnnounced`

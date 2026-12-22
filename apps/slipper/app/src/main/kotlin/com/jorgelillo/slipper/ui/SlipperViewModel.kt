@@ -13,6 +13,7 @@ import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
 import com.jorgelillo.slipper.domain.SlipperSkin
+import com.jorgelillo.slipper.domain.World
 import java.time.LocalDate
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,10 +83,21 @@ class SlipperViewModel(
     fun today(): Long = clock()
 
     /**
-     * Records a run that ended, caught or left from the pause, a run of the day under the [day] it was
-     * started on; returns what it unlocked.
+     * Records a run left from the pause at [world], as if it had ended there; returns what it unlocked.
+     * A run that never moved (opened again after the system closed the app) leaves no trace: null. A
+     * [lesson] left before its end keeps all but the count of runs, so the next one teaches again.
      */
-    fun finish(score: Int, croquetas: Int, daily: Boolean, day: Long, golden: Int = 0): RunUnlocks {
+    fun leave(world: World, daily: Boolean, day: Long, lesson: Boolean): RunUnlocks? = if (world.time <= 0) {
+        null
+    } else {
+        record(world.score, world.eaten, daily, day, world.golden, runs = if (lesson) 0 else 1)
+    }
+
+    /** Records a finished run, a run of the day under the [day] it was started on; returns what it unlocked. */
+    fun finish(score: Int, croquetas: Int, daily: Boolean, day: Long, golden: Int = 0): RunUnlocks =
+        record(score, croquetas, daily, day, golden, runs = 1)
+
+    private fun record(score: Int, croquetas: Int, daily: Boolean, day: Long, golden: Int, runs: Int): RunUnlocks {
         val before = saved.value ?: Saved()
         val skin = SlipperSkin.entries.firstOrNull {
             !it.unlocked(before.croquetas) &&
@@ -97,7 +109,7 @@ class SlipperViewModel(
             store.update {
                 it.copy(
                     best = maxOf(it.best, score),
-                    runs = it.runs + 1,
+                    runs = it.runs + runs,
                     croquetas = it.croquetas + croquetas,
                     golden = it.golden + golden,
                     recipes = Recipe.unlockedBy(it.golden + golden),
