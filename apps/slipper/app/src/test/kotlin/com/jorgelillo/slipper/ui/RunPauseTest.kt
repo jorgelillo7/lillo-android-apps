@@ -6,10 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -150,17 +150,24 @@ class RunPauseTest {
     @Test
     fun aRunLostWithTheProcessWaitsAtItsStart() {
         compose.mainClock.autoAdvance = false
-        val restoration = StateRestorationTester(compose)
-        var process by mutableStateOf(emptyProcess())
-        restoration.setContent {
-            CompositionLocalProvider(LocalViewModelStoreOwner provides process) { Screen() }
+        var process by mutableStateOf<ViewModelStoreOwner?>(emptyProcess())
+        compose.setContent {
+            // Keeps the screen's saved state while it is gone, as the system does; its ViewModels die with their owner.
+            val saved = rememberSaveableStateHolder()
+            process?.let { owner ->
+                CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                    saved.SaveableStateProvider("run") { Screen() }
+                }
+            }
         }
         advance(10)
         assertTrue(!paused(), "a new run starts moving")
 
-        compose.runOnUiThread { process = emptyProcess() }
-        restoration.emulateSavedInstanceStateRestore()
-        advance(30)
+        for (next in listOf(null, emptyProcess())) {
+            compose.runOnUiThread { process = next }
+            compose.waitForIdle() // the change reaches the composition; the clock then moves on
+            advance(30)
+        }
         assertTrue(paused(), "waiting for a tap")
         compose.onNodeWithTag("score").assertTextEquals("0")
         compose.onNodeWithTag("game").performClick()
