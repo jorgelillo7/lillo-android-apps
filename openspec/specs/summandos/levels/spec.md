@@ -7,7 +7,7 @@ by winning every mode's last level.
 
 - **Source:** `engine/summandos/game/level.gd` (`SummandosLevel`), gates and puzzles from
   `engine/core/addons/lillo_core/maths/`; the menu's and result card's lines: `engine/summandos/game/cards.gd`
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_play`, `test_gate_text`,
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_levels_ahead`, `test_play`, `test_extras`, `test_gate_text`,
   `test_gate_signs`, `test_endless`, `test_daily`, `test_cards`), `engine/core/tests/test_secret_taps.gd`
 
 ---
@@ -182,3 +182,35 @@ After the 100 levels and Endless there was nothing to come back for each day.
 - **WHEN** a daily line drawn for one day is checked on the next **THEN** it is stale, and the line redrawn for the new day offers its level (the menu's resume and 30 s check that call this are not covered by a test)
 - *Verifies:* `test_the_daily_level_is_the_same_all_day_and_winnable`, `test_the_daily_line_is_redone_when_the_day_changes`,
   `test_the_daily_level_keeps_its_stars_and_counts_days_won`, `test_the_menu_lines_say_how_to_open_endless_and_todays_daily`
+
+### Requirement: The daily level keeps a streak and can be sent
+
+Winning the daily level on days in a row SHALL count a streak, shown from two days on, under the
+menu's button and on the result; it stands until a day ends without a win. A save from before the
+streak SHALL start with one day when it won the last one it played. A won daily level's card SHALL
+send the result as text: the day, the stars, the soldiers, the streak and the game's page on Play.
+
+#### Scenario: days in a row
+- **WHEN** a released save that won day 100 loses and then wins day 101 **THEN** the streak goes 1, 1, 2, and a replay adds nothing
+- **WHEN** day 102 goes by without a win **THEN** the streak is over, and the next win starts at one
+- **WHEN** a daily level is won **THEN** it can be sent; a lost one, or a rank's level, cannot
+- *Verifies:* `test_days_in_a_row_count_and_a_released_save_starts_with_one`,
+  `test_the_daily_is_shared_as_text_and_its_line_tells_the_streak`, `test_only_a_won_daily_can_be_sent`
+
+### Requirement: Practice draws the operations the player picks
+
+The Practice card SHALL ask what to practise beside adding and taking away (×÷, percentages, or
+both) and how the numbers are written (plain, as small sums, or as powers, roots and equations), and
+remember it. Its levels SHALL follow one another as the endless run's do, hold only those operations,
+at least a third of the gates the ones asked for, and be winnable by the best choices. A lost level
+SHALL be tried again. Practice SHALL keep no stars and no record, each go SHALL draw its own levels, and
+no other mode's level SHALL change.
+
+Adding and taking away are always there: two gates that only multiply are compared at a glance, with
+no sum to do.
+
+#### Scenario: a go of practice
+- **WHEN** each of the nine choices is generated at levels 1, 5 and 24 **THEN** every gate is one of those operations, written as asked, and the best choices win
+- **WHEN** a level is won, and the next lost **THEN** Next leads on, Again tries the lost one, no star is kept, and the next go has other levels
+- *Verifies:* `test_practice_draws_only_what_is_asked_and_can_be_won`, `test_a_practice_go_is_its_own_and_keeps_no_stars`,
+  `test_the_practice_choice_is_remembered`

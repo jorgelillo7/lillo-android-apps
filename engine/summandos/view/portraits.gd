@@ -14,14 +14,15 @@ static var _done := {}
 static var _waiting := {}
 
 
-## A picture of `look`'s boss (SummandosLevel.boss_look), filled in once rendered; `host` must be in
+## A picture of `look`'s boss (SummandosLevel.boss_look), or of a leader when it has a `tint` (its
+## colour), a `clip` and `spares`, filled in once rendered; `host` must be in
 ## the scene tree, to render it.
 static func portrait(look: Dictionary, host: Node) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var key := "%s/%d" % [look.model, look.colour]
+	var key := "%s/%s" % [look.model, look.get("tint", look.get("colour"))]
 	if _done.has(key):
 		picture.texture = _done[key]
 	elif _waiting.has(key):
@@ -38,7 +39,8 @@ static func _render(look: Dictionary, key: String, host) -> void:
 		_waiting.erase(key)
 		return
 	var height := 2.0
-	var body := SummandosModels.character(look.model, "Idle_Combat", height, SummandosPalette.BOSS_COLOURS[look.colour])
+	var body := SummandosModels.character(look.model, look.get("clip", "Idle_Combat"), height,
+		look.tint if look.has("tint") else SummandosPalette.BOSS_COLOURS[look.colour], false, look.get("spares", []))
 	if body == null:
 		_waiting.erase(key)
 		return

@@ -112,6 +112,10 @@ var texts: Dictionary
 var camera: Camera3D
 var scenery: SummandosScenery
 var leader: Node3D
+## Who leads (SummandosLeaders); set before the world enters the tree.
+var leader_name := SummandosLeaders.FIRST
+## The leader's clip while the squad shoots.
+var leader_shoot := SHOOT
 ## The leader's AnimationPlayer when it is a model, to switch between running and shooting.
 var leader_player: AnimationPlayer
 var count_label: Label3D
@@ -262,8 +266,8 @@ func _build() -> void:
 		soldiers_view.add_clip(SHOOT, LilloPoseBaker.bake(self, archer, SHOOT, 4, FIGURE_HEIGHT, spares, SQUAD_TRIANGLES, SQUAD_GROW))
 		var walking := LilloPoseBaker.bake(self, minion, "Walking_A", 4, FIGURE_HEIGHT, PackedStringArray(), ENEMY_TRIANGLES)
 		enemies_view = LilloAnimatedCrowd.new(walking, ENEMY_CAPACITY, 6.0, SummandosModels.team(walking[0], palette.enemy, palette.outline, ENEMY_BRIGHTNESS, false))
-		leader = SummandosModels.character("Rogue_Hooded.glb", RUN, 1.2, palette.squad, false, spares, palette.outline,
-			palette.squad_glow)
+		leader = SummandosModels.leader(leader_name, RUN, 1.2, palette.squad, palette.outline, palette.squad_glow)
+		leader_shoot = SummandosModels.leader_look(leader_name).shoot
 		leader_player = leader.get_meta("player")
 		dress_like_the_crowd(leader)
 	else:
@@ -661,8 +665,8 @@ func draw_run(run: SummandosRun, delta: float) -> void:
 		behind[i] = Vector3(clampf(o.x * 0.9 + x, -TRACK_WIDTH * 0.5 + 0.3, TRACK_WIDTH * 0.5 - 0.3), 0.0, -o.z - 0.6)
 	var shooting := run.shooting()
 	soldiers_view.play(SHOOT if shooting else "default")
-	if leader_player and leader_player.current_animation != (SHOOT if shooting else RUN):
-		leader_player.play(SHOOT if shooting else RUN, 0.2)
+	if leader_player and leader_player.current_animation != (leader_shoot if shooting else RUN):
+		leader_player.play(leader_shoot if shooting else RUN, 0.2)
 	soldiers_view.show_at(Vector3(0, 0.0, run.z), behind, true)
 	leader.position = Vector3(x, 0.0, run.z + 0.2)
 	var running := run.state == SummandosRun.State.RUNNING
