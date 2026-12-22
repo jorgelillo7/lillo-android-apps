@@ -81,6 +81,11 @@
     <string name="top_cut_prefix">Top cut</string>
     <string name="champion_label">Champion</string>
     <string name="champions_label">Shared title</string>
+    <!-- "Ana, Luis and 6 more" -->
+    <plurals name="champions_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
     <string name="match_bye">%s goes straight through (bye)</string>
     <string name="match_rematch">Rematch</string>
     <string name="match_draw">Draw</string>
@@ -153,7 +158,7 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: next round</string>
     <string name="hero_last_champion">🏆 Last champion: %s</string>
-    <string name="hero_last_champions">🏆 Last title, shared: %s</string>
+    <string name="hero_last_champions">🏆 Last title, shared by %d</string>
     <string name="hero_first">👑 Make your first one: knockout or Swiss</string>
     <string name="hero_none">None yet</string>
 </resources>

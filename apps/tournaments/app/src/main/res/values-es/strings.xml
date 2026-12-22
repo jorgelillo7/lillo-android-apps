@@ -85,6 +85,11 @@
     <string name="top_cut_prefix">Eliminatoria</string>
     <string name="champion_label">Campeón</string>
     <string name="champions_label">Título compartido</string>
+    <plurals name="champions_more">
+        <item quantity="one">%1$s y %2$d más</item>
+        <item quantity="many">%1$s y %2$d más</item>
+        <item quantity="other">%1$s y %2$d más</item>
+    </plurals>
     <string name="match_bye">%s pasa directo</string>
     <string name="match_rematch">Revancha</string>
     <string name="match_draw">Empate</string>
@@ -159,7 +164,7 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: toca la siguiente ronda</string>
     <string name="hero_last_champion">🏆 Último campeón: %s</string>
-    <string name="hero_last_champions">🏆 Último título, compartido: %s</string>
+    <string name="hero_last_champions">🏆 Último título, compartido entre %d</string>
     <string name="hero_first">👑 Crea el primero: eliminatoria o suizo</string>
     <string name="hero_none">Aún no hay ninguno</string>
 </resources>

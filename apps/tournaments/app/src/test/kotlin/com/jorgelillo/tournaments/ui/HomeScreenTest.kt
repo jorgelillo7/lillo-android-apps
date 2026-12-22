@@ -88,13 +88,13 @@ class HomeScreenTest {
     }
 
     @Test
-    fun aSharedTitleNamesEveryoneWhoSharesItOnTheSummaryAndTheCard() {
+    fun aSharedTitleIsCountedOnTheSummaryAndNamedOnTheCard() {
         val league = Tournaments.create("s", "League", 19_000, listOf("Gus", "Hal"), Format.SWISS, random = Random(1))
         show(Library(listOf(Tournaments.record(league, Tournaments.pending(league).first(), 1, 1, draw = true))))
-        for (tag in listOf("hero_champion", "tournament_s")) {
-            val text = compose.onNodeWithTag(tag).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
-            assertTrue("shared" in text.lowercase() && "Gus" in text && "Hal" in text, "$tag: $text")
-        }
+        compose.onNodeWithTag("hero_champion").assertTextContains("Last title, shared by 2", substring = true)
+        val card = compose.onNodeWithTag("tournament_s").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].joinToString()
+        assertTrue("Shared title: " in card && "Gus" in card && "Hal" in card, card)
     }
 
     @Test

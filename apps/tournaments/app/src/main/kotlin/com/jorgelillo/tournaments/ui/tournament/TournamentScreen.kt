@@ -198,7 +198,7 @@ internal fun TournamentScreen(
             },
             bottom = { if (!wide) NextStep(t, onChange) }
         ) {
-            val champion = t.championNames()
+            val champion = resources.championNames(t)
             val title = stringResource(if (champions.size > 1) R.string.champions_label else R.string.champion_label)
             // Landscape / handhelds: no room for the banner, the champion goes in the summary line.
             val short = isShortScreen()
@@ -212,10 +212,11 @@ internal fun TournamentScreen(
                 ).filter { it.isNotBlank() }.joinToString(" · "),
                 color = Arena.Muted,
                 fontSize = 13.sp,
-                maxLines = 1,
+                // A shared title takes the lines its names need.
+                maxLines = if (champions.size > 1) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (champion != null && !short) ChampionBanner(title, champion)
+            if (champion != null && !short) ChampionBanner(title, champion, shared = champions.size > 1)
             val onEdit = { m: Match -> editing = MatchKey.of(m) }
             if (wide) {
                 // Tablets in landscape: the matches on the left, the bracket or standings beside them.
@@ -343,7 +344,7 @@ private fun NextStep(t: Tournament, onChange: ((Tournament) -> Tournament) -> Un
 }
 
 @Composable
-private fun ChampionBanner(title: String, names: String) {
+private fun ChampionBanner(title: String, names: String, shared: Boolean) {
     Row(
         Modifier
             .padding(top = 10.dp)
@@ -365,9 +366,9 @@ private fun ChampionBanner(title: String, names: String) {
             Text(
                 names,
                 color = Arena.OnGold,
-                fontSize = 20.sp,
+                fontSize = if (shared) 16.sp else 20.sp,
                 fontWeight = FontWeight.Black,
-                maxLines = 2,
+                maxLines = if (shared) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }

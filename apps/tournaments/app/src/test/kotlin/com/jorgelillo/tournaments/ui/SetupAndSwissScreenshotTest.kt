@@ -35,6 +35,7 @@ import com.jorgelillo.tournaments.ui.tournament.ResultSheet
 import com.jorgelillo.tournaments.ui.tournament.TournamentScreen
 import com.jorgelillo.tournaments.ui.tournament.shareImage
 import kotlin.random.Random
+import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -185,16 +186,72 @@ class SetupAndSwissScreenshotTest {
     fun sharedTitleHomeLandscape() =
         shot("shared_title_home_landscape") { HomeScreen(Library(listOf(shared)), {}, {}, {}, {}, {}) }
 
+    /** Eight with long names and the game set, all level: every name is still there. */
+    private val eightShare: Tournament = allDraw(EIGHT_NAMES)
+
+    private fun allDraw(names: List<String>): Tournament {
+        var t = Tournaments.create(
+            "eight",
+            "Torneo de los viernes",
+            20_410,
+            names,
+            Format.SWISS,
+            game = "Magic",
+            random = Random(2)
+        )
+        while (true) {
+            Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 1, 1, draw = true) }
+            if (!Tournaments.canPairNextRound(t)) return t
+            t = Tournaments.pairNextRound(t, Random(3))
+        }
+    }
+
+    private fun eight(name: String) = shot(name) { TournamentScreen(eightShare, {}, {}, {}) }
+
     @Test
+    @Config(qualifiers = "+es")
+    fun eightShareATitle() = eight("shared_title_eight")
+
+    @Test
+    @Config(qualifiers = "+es-land")
+    fun eightShareATitleLandscape() = eight("shared_title_eight_landscape")
+
+    @Test
+    @Config(qualifiers = "+es")
+    fun eightShareATitleHome() =
+        shot("shared_title_eight_home") { HomeScreen(Library(listOf(eightShare)), {}, {}, {}, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "+es-land")
+    fun eightShareATitleHomeLandscape() =
+        shot("shared_title_eight_home_landscape") { HomeScreen(Library(listOf(eightShare)), {}, {}, {}, {}, {}) }
+
+    /** Past eight the screens count the rest; the exported image and the CSV name everyone. */
+    @Test
+    fun aTitleSharedByMoreThanEightCountsTheRest() {
+        val ten = allDraw((1..10).map { "P$it" })
+        val resources = ApplicationProvider.getApplicationContext<Application>().resources
+        assertEquals("P1, P2, P3, P4, P5, P6, P7, P8 and 2 more", resources.championNames(ten))
+        assertEquals(EIGHT_NAMES.joinToString(), resources.championNames(eightShare))
+    }
+
+    /** Both in one test: FileProvider keeps the first test's cache folder. */
+    @Test
+    @Config(qualifiers = "+es")
     fun sharedTitleExportedImage() {
+        exported("shared_title_export", shared)
+        exported("shared_title_eight_export", eightShare)
+    }
+
+    private fun exported(name: String, t: Tournament) {
         val app = ApplicationProvider.getApplicationContext<Application>()
         // The share sheet needs an Activity to open from: only the picture matters here.
         val noShareSheet = object : ContextWrapper(app) {
             override fun startActivity(intent: Intent?) = Unit
         }
-        runBlocking { shareImage(noShareSheet, shared) }
+        runBlocking { shareImage(noShareSheet, t) }
         BitmapFactory.decodeFile(app.cacheDir.resolve("shared/tournament.png").path)
-            .captureRoboImage("src/test/screenshots/shared_title_export.png", roborazziOptions = LilloRoborazziOptions)
+            .captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = LilloRoborazziOptions)
     }
 
     /** The sheet of a match that already has a result: its choice, its score and the way to clear it. */
@@ -222,3 +279,14 @@ class SetupAndSwissScreenshotTest {
     @Config(qualifiers = "+land")
     fun resultSwissDrawLandscape() = result("result_swiss_draw_landscape", swiss)
 }
+
+private val EIGHT_NAMES = listOf(
+    "Alejandro García",
+    "Cristina",
+    "Fernando",
+    "María del Carmen",
+    "Francisco Javier",
+    "Inmaculada",
+    "Sebastián",
+    "Montserrat"
+)

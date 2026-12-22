@@ -81,13 +81,15 @@ semifinals of a top four, and the bracket's winner is champion.
 #### Scenario: a shared title
 - **WHEN** a Swiss without a cut ends with two, four, six or eight players level on points and every tie-breaker **THEN** all of them are champions and share place 1, whatever order their names were typed in, and those level below share their place too (1, 1, 3, 3)
 - **WHEN** a single tie-breaker separates them **THEN** there is one champion; **WHEN** there is a top cut **THEN** nobody is champion before the knockout and the places stay one each
-- **WHEN** the title is shared **THEN** the tournament's banner, the home's summary and card and the exported image say "Shared title" with every name, and each player has the title, and the same medal if level there too, in the hall of fame
+- **WHEN** the title is shared **THEN** the tournament's banner (its summary line in landscape), the home's card and the exported image say "Shared title" with every name: up to eight on the screens and then "and N more", all of them on their own lines in the image. The home's one-line summary says how many share it. Each player has the title, and the same medal if level there too, in the hall of fame
 - **WHEN** its CSV is exported **THEN** a last column `shared_title` names them; any other tournament's CSV has no such column
 - *Verifies:* `twoPlayersWhoDrawShareTheTitle`, `everyoneLevelSharesItHoweverMany`,
   `theOrderTheNamesWereTypedInDecidesNothing`, `oneTieBreakerIsEnoughForASingleChampion`, `aTopCutStillPlaysForTheTitle`,
   `eachOneWhoSharesATitleHasItInTheHallOfFame`, `theCsvNamesWhoSharesTheTitleAndIsAsBeforeOtherwise`,
-  `aSharedTitleNamesEveryoneWhoSharesItOnTheSummaryAndTheCard`, `sharedTitle`, `sharedTitleLight`,
-  `sharedTitleLandscape`, `sharedTitleHome`, `sharedTitleHomeLandscape`, `sharedTitleExportedImage`
+  `aSharedTitleIsCountedOnTheSummaryAndNamedOnTheCard`, `sharedTitle`, `sharedTitleLight`,
+  `sharedTitleLandscape`, `sharedTitleHome`, `sharedTitleHomeLandscape`, `sharedTitleExportedImage`,
+  `eightShareATitle`, `eightShareATitleLandscape`, `eightShareATitleHome`, `eightShareATitleHomeLandscape`,
+  `aTitleSharedByMoreThanEightCountsTheRest`
 
 #### Scenario: the table with large fonts
 - **WHEN** the phone's font is at 150 % or more **THEN** the table keeps position, name and points on one line and puts the record and the tie-breakers under the name, nothing cut off

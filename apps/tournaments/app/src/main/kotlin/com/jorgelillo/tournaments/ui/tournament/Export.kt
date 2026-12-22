@@ -22,7 +22,6 @@ import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Stats
 import com.jorgelillo.tournaments.domain.Tournament
-import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.roundName
 import com.jorgelillo.tournaments.ui.theme.ArenaNight
@@ -56,7 +55,29 @@ private fun paint(color: Color, size: Float, bold: Boolean = false) = TextPaint(
 private fun Canvas.text(s: String, x: Float, y: Float, p: TextPaint, maxWidth: Float) =
     drawText(TextUtils.ellipsize(s, p, maxWidth, TextUtils.TruncateAt.END).toString(), x, y, p)
 
-/** Background, title, subtitle and (when decided) the champion line; returns the canvas. */
+/** The header's gold lines, and the height each takes. */
+private const val GOLD_SIZE = 32f
+private const val GOLD_LINE = 42f
+
+/** Everyone who shares the title, in as many lines as [width] asks for; none when nobody shares one. */
+private fun sharedTitleLines(context: Context, t: Tournament, width: Float): List<String> {
+    if (t.champions.size < 2) return emptyList()
+    val names = t.champions.map { t.player(it)?.name.orEmpty() }
+    val paint = paint(ArenaNight.Gold, GOLD_SIZE, bold = true)
+    val lines = mutableListOf("🏆 " + context.getString(R.string.champions_label) + ":")
+    names.forEachIndexed { i, name ->
+        val piece = if (i < names.lastIndex) "$name," else name
+        val longer = lines.last() + " " + piece
+        if (paint.measureText(longer) <= width - 2 * MARGIN) lines[lines.lastIndex] = longer else lines += piece
+    }
+    return lines
+}
+
+/** The header's height: [TITLE_H], and more for a shared title ([sharedTitleLines]). */
+private fun titleHeight(context: Context, t: Tournament, width: Float) =
+    TITLE_H + sharedTitleLines(context, t, width).size * GOLD_LINE
+
+/** Background, title, subtitle and (when decided) the champion or champions; returns the canvas. */
 private fun frame(context: Context, t: Tournament, width: Float, height: Float): Pair<Bitmap, Canvas> {
     val bitmap = createBitmap(width.toInt(), height.toInt())
     val canvas = Canvas(bitmap)
@@ -80,15 +101,18 @@ private fun frame(context: Context, t: Tournament, width: Float, height: Float):
     )
     canvas.text(t.name, MARGIN, MARGIN + 52, paint(ArenaNight.Cream, 56f, bold = true), width - 2 * MARGIN)
     val subtitle = listOf(t.game, formatDay(t.epochDay)).filter { it.isNotBlank() }.joinToString(" · ")
-    val title = context.getString(if (t.champions.size > 1) R.string.champions_label else R.string.champion_label)
-    val champion = t.championNames()?.let { "🏆 $title: $it" }
+    val champion = t.player(t.champion)?.let { "🏆 " + context.getString(R.string.champion_label) + ": " + it.name }
+    val gold = paint(ArenaNight.Gold, GOLD_SIZE, bold = true)
     canvas.text(
         listOfNotNull(subtitle, champion).joinToString("   "),
         MARGIN,
         MARGIN + 100,
-        paint(ArenaNight.Gold, 32f, bold = true),
+        gold,
         width - 2 * MARGIN
     )
+    sharedTitleLines(context, t, width).forEachIndexed { i, line ->
+        canvas.text(line, MARGIN, MARGIN + 100 + (i + 1) * GOLD_LINE, gold, width - 2 * MARGIN)
+    }
     canvas.text(
         context.getString(R.string.app_name),
         MARGIN,
@@ -216,9 +240,10 @@ private fun standingsBitmap(context: Context, t: Tournament): Bitmap {
     val places = Standings.places(t, rows)
     val rowH = 64f
     val width = 1080f
-    val height = TITLE_H + 2 * MARGIN + 60 + rows.size * rowH + 30
+    val titleH = titleHeight(context, t, width)
+    val height = titleH + 2 * MARGIN + 60 + rows.size * rowH + 30
     val (bitmap, canvas) = frame(context, t, width, height)
-    var y = TITLE_H + MARGIN + 40
+    var y = titleH + MARGIN + 40
     val head = paint(ArenaNight.Muted, 26f)
     canvas.drawText(context.getString(R.string.standings_player), MARGIN + 70, y, head)
     canvas.drawText(context.getString(R.string.standings_points), width - MARGIN - 300, y, head)

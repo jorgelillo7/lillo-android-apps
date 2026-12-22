@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -145,8 +146,13 @@ private fun Summary(sorted: List<Tournament>) {
             add(HeroChip(text, "hero_next"))
         }
         finished.firstOrNull()?.let { last ->
-            val label = if (last.champions.size > 1) R.string.hero_last_champions else R.string.hero_last_champion
-            add(HeroChip(stringResource(label, last.championNames().orEmpty()), "hero_champion"))
+            // One line: how many share a title fits in it, their names do not. The card has them.
+            val text = if (last.champions.size > 1) {
+                stringResource(R.string.hero_last_champions, last.champions.size)
+            } else {
+                stringResource(R.string.hero_last_champion, last.player(last.champion)?.name.orEmpty())
+            }
+            add(HeroChip(text, "hero_champion"))
         }
     }
     LilloSummaryHero(
@@ -171,7 +177,8 @@ private fun Summary(sorted: List<Tournament>) {
 
 @Composable
 private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
-    val champion = remember(t) { t.championNames() }
+    val resources = LocalResources.current
+    val champion = remember(t, resources) { resources.championNames(t) }
     val shared = remember(t) { t.champions.size > 1 }
     Row(
         Modifier

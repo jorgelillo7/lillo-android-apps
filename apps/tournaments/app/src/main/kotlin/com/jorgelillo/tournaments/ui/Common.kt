@@ -15,9 +15,23 @@ import java.time.format.FormatStyle
 fun formatDay(epochDay: Long): String =
     LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
-/** The champion's name, or the names of all who share the title; null until it is decided. */
-fun Tournament.championNames(): String? =
-    champions.takeIf { it.isNotEmpty() }?.joinToString(", ") { player(it)?.name.orEmpty() }
+/** As many champions as a screen names before saying how many more there are. */
+const val NAMED_CHAMPIONS = 8
+
+/**
+ * The champion's name, or the names of all who share the title: the first [NAMED_CHAMPIONS] and
+ * how many more. Null until it is decided.
+ */
+fun Resources.championNames(t: Tournament): String? {
+    val names = t.champions.map { t.player(it)?.name.orEmpty() }
+    val shown = names.take(NAMED_CHAMPIONS).joinToString(", ")
+    val more = names.size - NAMED_CHAMPIONS
+    return when {
+        names.isEmpty() -> null
+        more > 0 -> getQuantityString(R.plurals.champions_more, more, shown, more)
+        else -> shown
+    }
+}
 
 fun today(): Long = LocalDate.now().toEpochDay()
 
