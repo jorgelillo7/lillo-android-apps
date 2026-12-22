@@ -31,8 +31,9 @@ the stars meaningless.
 
 #### Scenario: tapping a level not made yet
 - **WHEN** such a level is tapped **THEN** the tap returns at once and the run starts when the level is made; one made already starts at once
+- **WHEN** another level is tapped meanwhile **THEN** only its tile beats, and the one before goes back to how it was
 - **WHEN** the player leaves the map meanwhile **THEN** no run starts
-- *Verifies:* `test_a_level_tapped_before_it_is_made_starts_once_it_is`, `test_leaving_the_map_drops_the_level_waited_for`
+- *Verifies:* `test_a_level_tapped_before_it_is_made_starts_once_it_is`, `test_only_the_level_tapped_last_beats`, `test_leaving_the_map_drops_the_level_waited_for`
 
 ### Requirement: Each mode asks for its own maths
 

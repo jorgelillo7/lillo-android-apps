@@ -108,6 +108,28 @@ func test_a_level_tapped_before_it_is_made_starts_once_it_is() -> void:
 	assert_not_null(game.run, "one made already starts at once")
 
 
+func test_only_the_level_tapped_last_beats() -> void:
+	game._open_levels(SummandosLevel.Mode.NORMAL)
+	await wait_process_frames(2)
+	var tiles: Dictionary = game.ui._tiles
+	var pulse: Tween = tiles[1].get_meta("beat")
+	assert_true(pulse.is_valid(), "the next one to play pulses")
+	game.ui.show_waiting(9)
+	var first: Tween = tiles[9].get_meta("beat")
+	game.ui.show_waiting(9)
+	assert_false(first.is_valid(), "a second tap replaces the beat")
+	tiles[9].scale = Vector2.ONE * 0.95
+	game.ui.show_waiting(1)
+	assert_false(tiles[9].has_meta("beat"))
+	assert_eq(tiles[9].scale, Vector2.ONE, "the one before is still and at its size")
+	assert_false(pulse.is_valid(), "one beat on the next to play too")
+	var waiting: Tween = tiles[1].get_meta("beat")
+	game.ui.show_waiting(10)
+	assert_false(waiting.is_valid())
+	assert_true((tiles[1].get_meta("beat") as Tween).is_valid(), "and it pulses again afterwards")
+	assert_true(tiles[10].has_meta("beat"))
+
+
 func test_leaving_the_map_drops_the_level_waited_for() -> void:
 	game._open_levels(SummandosLevel.Mode.NORMAL)
 	game.ui.level_picked.emit(8)

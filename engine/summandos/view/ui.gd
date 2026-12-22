@@ -128,6 +128,8 @@ var corner_row: HBoxContainer
 var boss_of: Callable
 ## The level map's tiles on show, by level.
 var _tiles := {}
+## The tile show_waiting set beating, 0 when none.
+var _waiting := 0
 ## Where a won level's cheering crossbowman stands on the result card.
 var result_cheer: Control
 
@@ -610,20 +612,37 @@ func _dress_tile(number: int, button: Button, side: float) -> void:
 		button.add_child(frame)
 	if number == level_map.next_to_play() and not button.disabled:
 		button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
-		var beat := button.create_tween().set_loops()
-		beat.tween_property(button, "scale", Vector2.ONE * 1.08, 0.45).set_trans(Tween.TRANS_SINE)
-		beat.tween_property(button, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
+		_beat(button, 1.08, 0.45)
 
 
-## Level `number`'s tile beats while the level is still being made, so the tap shows it was taken.
-func show_waiting(number: int) -> void:
-	var button: Button = _tiles.get(number)
-	if not is_instance_valid(button):
+## `button` beats between its size and `reach` times it, each way in `seconds`, in place of any beat it
+## had; a `reach` of 1 leaves it still.
+func _beat(button: Button, reach: float, seconds := 0.0) -> void:
+	if button.has_meta("beat"):
+		(button.get_meta("beat") as Tween).kill()
+		button.remove_meta("beat")
+		button.scale = Vector2.ONE
+	if reach == 1.0:
 		return
-	button.pivot_offset = button.size * 0.5
 	var beat := button.create_tween().set_loops()
-	beat.tween_property(button, "scale", Vector2.ONE * 0.92, 0.2).set_trans(Tween.TRANS_SINE)
-	beat.tween_property(button, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_SINE)
+	beat.tween_property(button, "scale", Vector2.ONE * reach, seconds).set_trans(Tween.TRANS_SINE)
+	beat.tween_property(button, "scale", Vector2.ONE, seconds).set_trans(Tween.TRANS_SINE)
+	button.set_meta("beat", beat)
+
+
+## Level `number`'s tile beats while the level is still being made, so the tap shows it was taken; the
+## one waited for before goes back to how it was.
+func show_waiting(number: int) -> void:
+	if is_instance_valid(_tiles.get(_waiting)):
+		var next := _waiting == level_map.next_to_play()
+		_beat(_tiles[_waiting], 1.08 if next else 1.0, 0.45)
+	_waiting = 0
+	if not is_instance_valid(_tiles.get(number)):
+		return
+	_waiting = number
+	var button: Button = _tiles[number]
+	button.pivot_offset = button.size * 0.5
+	_beat(button, 0.92, 0.2)
 
 
 ## Keeps the tap area over the crossbowman, which the decor layer places in the corner.
