@@ -15,6 +15,8 @@
     <string name="drawing_ink">Color %1$d</string>
     <string name="drawing_pick_color">Elige un color</string>
     <string name="drawing_use_color">Usar</string>
+    <string name="drawing_undo">Deshacer el último trazo</string>
+    <string name="drawing_clear">Borrar el dibujo</string>
     <plurals name="players_full">
         <item quantity="one">Máximo %1$d jugador: quita a alguien para añadir otro</item>
         <item quantity="many">Máximo %1$d jugadores: quita a alguien para añadir otro</item>
@@ -58,6 +60,9 @@
     <string name="countdown_ready">¡Prepárate!</string>
 
     <string name="vote_reveal_all">Terminar y revelar</string>
+    <string name="reveal_all_text">¿Terminar ya la ronda y enseñar quién era cada uno?</string>
+    <string name="round_leave_text">¿Salir de esta ronda? Se pierden sus cartas y su palabra.</string>
+    <string name="round_leave">Salir de la ronda</string>
     <string name="out_was_civilian">%1$s era civil</string>
     <string name="out_was_impostor">¡%1$s era impostor!</string>
     <string name="out_was_journalist">¡%1$s era periodista!</string>
@@ -108,6 +113,12 @@
     <string name="pack_words_help">Las parecidas son opcionales y puedes poner varias (Playa / Piscina / Lago): el impostor recibe una al azar. Sin ellas, recibe otra palabra del paquete.</string>
     <string name="pack_save">Guardar</string>
     <string name="pack_delete">Borrar paquete</string>
+    <string name="pack_delete_text">¿Borrar «%1$s» y todas sus palabras?</string>
+    <plurals name="pack_long_words">
+        <item quantity="one">%1$d palabra o parecida pasa de %2$d caracteres: este paquete no se podrá compartir.</item>
+        <item quantity="many">%1$d palabras o parecidas pasan de %2$d caracteres: este paquete no se podrá compartir.</item>
+        <item quantity="other">%1$d palabras o parecidas pasan de %2$d caracteres: este paquete no se podrá compartir.</item>
+    </plurals>
     <plurals name="pack_need">
         <item quantity="one">Pon un nombre y al menos %1$d palabra</item>
         <item quantity="many">Pon un nombre y al menos %1$d palabras</item>

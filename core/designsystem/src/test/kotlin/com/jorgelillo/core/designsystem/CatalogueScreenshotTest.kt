@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import org.junit.Rule
 import org.junit.Test
@@ -65,7 +66,12 @@ class CatalogueScreenshotTest(
 
 private fun ComposeContentTestRule.captureIn(mode: LilloThemeMode, preview: ComposablePreview<AndroidPreviewInfo>) {
     val suffix = if (mode == LilloThemeMode.Light) "_light" else ""
-    captureScreenshot("catalogue_${preview.methodName}$suffix") { InLook(mode) { preview() } }
+    val name = "catalogue_${preview.methodName}$suffix"
+    if (preview.previewInfo.group == IN_A_WINDOW) {
+        captureScreenWithSheet(name) { InLook(mode) { preview() } }
+    } else {
+        captureScreenshot(name) { InLook(mode) { preview() } }
+    }
 }
 
 @Composable

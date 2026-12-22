@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.LilloBigButton
+import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
 import com.jorgelillo.core.designsystem.LilloPasteLinkDialog
@@ -66,6 +67,7 @@ import com.jorgelillo.core.designsystem.LilloSheet
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.accentEdge
+import com.jorgelillo.core.designsystem.rememberLeaveGuard
 import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.PackShare
@@ -441,17 +443,38 @@ internal fun PackEditScreen(
     }
     val entries = WordPacks.parseEntries(text)
     val valid = name.isNotBlank() && entries.size >= PackShare.MIN_WORDS
+    val longWords = entries.flatMap { it.decoys + it.word }.count { it.length > PackShare.MAX_WORD }
+    val guard = rememberLeaveGuard(ask = name != initial.name || entries != initial.entries, onBack = onBack)
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete) {
+        LilloConfirmDialog(
+            text = stringResource(R.string.pack_delete_text, initial.name),
+            confirmLabel = stringResource(R.string.pack_delete),
+            tag = "delete_pack_confirm",
+            onConfirm = {
+                // Once: a second tap before the dialog goes would leave two screens.
+                if (confirmDelete) {
+                    confirmDelete = false
+                    onDelete()
+                }
+            },
+            onDismiss = { confirmDelete = false }
+        )
+    }
 
     LilloPage(
         title = stringResource(if (isNew) R.string.packs_new else R.string.packs),
-        onBack = onBack,
+        onBack = { guard(onBack) },
         modifier = Modifier.imePadding(),
         bottom = {
             LilloBigButton(stringResource(R.string.pack_save), {
                 onSave(initial.copy(name = name.trim(), entries = entries))
             }, enabled = valid, modifier = Modifier.testTag("save_pack"))
             if (!isNew) {
-                TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("delete_pack")
+                ) {
                     Text(stringResource(R.string.pack_delete), color = Neon.PinkText)
                 }
             }
@@ -460,7 +483,7 @@ internal fun PackEditScreen(
     ) {
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = { name = it.capped(PackShare.MAX_NAME) },
             label = { Text(stringResource(R.string.pack_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("pack_name")
@@ -473,16 +496,21 @@ internal fun PackEditScreen(
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("pack_words")
         )
         Text(
-            if (valid) {
-                stringResource(
-                    R.string.pack_words_help
+            when {
+                !valid -> pluralStringResource(R.plurals.pack_need, PackShare.MIN_WORDS, PackShare.MIN_WORDS)
+
+                longWords > 0 -> pluralStringResource(
+                    R.plurals.pack_long_words,
+                    longWords,
+                    longWords,
+                    PackShare.MAX_WORD
                 )
-            } else {
-                pluralStringResource(R.plurals.pack_need, PackShare.MIN_WORDS, PackShare.MIN_WORDS)
+
+                else -> stringResource(R.string.pack_words_help)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = if (valid) Neon.Muted else Neon.PinkText,
-            modifier = Modifier.padding(top = 6.dp)
+            color = if (valid && longWords == 0) Neon.Muted else Neon.PinkText,
+            modifier = Modifier.padding(top = 6.dp).testTag("pack_help")
         )
     }
 }

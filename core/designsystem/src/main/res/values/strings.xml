@@ -17,4 +17,6 @@
     <string name="lillo_no_app_for_link">No app on this phone can open the link</string>
     <string name="lillo_import">Import</string>
     <string name="lillo_import_body">Paste the link someone sent you (or the whole message). You can also share it straight to this app from the chat.</string>
+    <string name="lillo_discard_text">Discard your changes?</string>
+    <string name="lillo_discard">Discard</string>
 </resources>

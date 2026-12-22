@@ -17,6 +17,8 @@
     <string name="drawing_ink">Colour %1$d</string>
     <string name="drawing_pick_color">Pick a colour</string>
     <string name="drawing_use_color">Use</string>
+    <string name="drawing_undo">Undo the last stroke</string>
+    <string name="drawing_clear">Clear the drawing</string>
     <plurals name="players_full">
         <item quantity="one">%1$d player at most: remove someone to add another</item>
         <item quantity="other">%1$d players at most: remove someone to add another</item>
@@ -62,6 +64,9 @@
 
     <!-- Vote -->
     <string name="vote_reveal_all">End and reveal</string>
+    <string name="reveal_all_text">End the round now and show who everyone was?</string>
+    <string name="round_leave_text">Leave this round? Its cards and word are lost.</string>
+    <string name="round_leave">Leave the round</string>
     <string name="out_was_civilian">%1$s was a civilian</string>
     <string name="out_was_impostor">%1$s was an impostor!</string>
     <string name="out_was_journalist">%1$s was a Journalist!</string>
@@ -114,6 +119,11 @@
     <string name="pack_words_help">Similar words are optional and you can add several (Beach / Pool / Lake): the impostor gets one at random. Without them, they get another word from the pack.</string>
     <string name="pack_save">Save</string>
     <string name="pack_delete">Delete pack</string>
+    <string name="pack_delete_text">Delete “%1$s” and all its words?</string>
+    <plurals name="pack_long_words">
+        <item quantity="one">%1$d word or similar word is over %2$d characters: this pack can\'t be shared.</item>
+        <item quantity="other">%1$d words or similar words are over %2$d characters: this pack can\'t be shared.</item>
+    </plurals>
     <plurals name="pack_need">
         <item quantity="one">Add a name and at least %1$d word</item>
         <item quantity="other">Add a name and at least %1$d words</item>

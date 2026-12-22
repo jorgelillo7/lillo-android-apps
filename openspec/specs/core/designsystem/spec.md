@@ -91,3 +91,24 @@ device transfer, and the older full backup.
 #### Scenario: backup rules
 - **WHEN** the backup rule files are read **THEN** each of cloud backup, device transfer and the older full backup includes `lillo_theme.xml` and `datastore/`
 - *Verifies:* `theLookChoiceIsInEveryBackup`
+
+### Requirement: Leaving something unsaved asks first
+
+`rememberLeaveGuard` SHALL ask before the system's back or a screen's own way out leaves a screen
+with something to lose, SHALL stay on "Cancel" and go where that way out goes on confirm, and SHALL
+not ask when there is nothing to lose. The question SHALL be a `LilloConfirmDialog`, the one dialog
+every app uses before something that cannot be undone.
+
+#### Scenario: leaving
+- **WHEN** back is pressed with changes made and "Cancel" tapped **THEN** the screen stays; **WHEN** "Discard" is tapped, after back or after the screen's own close **THEN** it leaves by that way
+- **WHEN** nothing was changed **THEN** it leaves at once
+- **WHEN** the confirm button is tapped twice **THEN** it leaves once
+- *Verifies:* `leavingWithSomethingToLoseAsksFirst`, `aDoubleTapOnDiscardLeavesOnce`
+
+### Requirement: A screen can keep the phone awake
+
+`KeepScreenOn` SHALL keep the phone from going to sleep while it is asked to, and no longer.
+
+#### Scenario: awake
+- **WHEN** it is on **THEN** the window keeps the screen on; **WHEN** it is turned off **THEN** the phone may sleep again
+- *Verifies:* `theScreenStaysOnOnlyWhileAsked`

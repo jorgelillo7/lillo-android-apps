@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -376,6 +377,14 @@ class RoundScreensScreenshotTest {
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
             ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
         }
+    }
+
+    // Typing with the largest text: the field and its button are still reached by scrolling.
+    @Test
+    @Config(fontScale = 2f)
+    fun lastChanceLargestFont() {
+        lastChance("last_chance_large_font")
+        compose.onNodeWithTag("guess").performScrollTo().assertIsDisplayed()
     }
 
     /** Original with the last guess on: the impostor voted out gets the same last chance as a journalist. */

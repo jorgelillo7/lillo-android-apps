@@ -11,7 +11,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -70,9 +70,14 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -242,8 +247,14 @@ internal fun WheelScreen(
     ) { padding ->
         val short = isShortScreen()
         val wheelBox = @Composable { sizing: Modifier ->
+            // The wheel says the result aloud: it is always there, so TalkBack hears the change.
+            val spoken = winner?.let { stringResource(R.string.result_title) + " " + it }
             Box(
                 modifier = sizing
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        if (spoken != null) contentDescription = spoken
+                    }
                     .pointerInput(segments, spinning) {
                         if (spinning) return@pointerInput
                         val tracker = VelocityTracker()
@@ -281,7 +292,7 @@ internal fun WheelScreen(
                 val unknown = MaterialTheme.colorScheme.onSurfaceVariant
                 WheelCanvas(segments, {
                     colorByOption[it] ?: unknown
-                }, rotation.value, winner, Modifier.fillMaxSize().semantics { wheelDegrees = rotation.value })
+                }, { rotation.value }, winner, Modifier.fillMaxSize().semantics { wheelDegrees = rotation.value })
                 ConfettiBurst(celebration, WheelColors.Segments, Modifier.fillMaxSize())
             }
         }
@@ -460,6 +471,8 @@ private fun OptionChip(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
+    val leftOut = stringResource(R.string.option_left_out)
+    val spoken = if (recent) stringResource(R.string.option_recent, label) else label
     Row(
         modifier = Modifier
             .minimumInteractiveComponentSize() // 48 dp to tap, whatever the chip's drawn height
@@ -470,7 +483,8 @@ private fun OptionChip(
                 if (vetoed) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f) else color.copy(alpha = 0.7f),
                 CircleShape
             )
-            .clickable(enabled = enabled, onClick = onClick)
+            .toggleable(value = !vetoed, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
+            .semantics { if (vetoed) stateDescription = leftOut }
             .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -486,7 +500,8 @@ private fun OptionChip(
             text = if (recent) "$label ⏱" else label,
             color = if (vetoed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             textDecoration = if (vetoed) TextDecoration.LineThrough else null,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
+            modifier = if (recent) Modifier.semantics { contentDescription = spoken } else Modifier
         )
     }
 }

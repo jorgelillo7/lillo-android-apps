@@ -15,3 +15,10 @@ internal fun Avatar(
     ring: Color? = null,
     champion: Boolean = false
 ) = InitialAvatar(player, players.indexOf(player), size, modifier, ring, champion)
+
+/** This text cut to [max] characters as it is typed or pasted, never through an emoji. */
+internal fun String.capped(max: Int): String = when {
+    length <= max -> this
+    this[max - 1].isHighSurrogate() -> take(max - 1)
+    else -> take(max)
+}

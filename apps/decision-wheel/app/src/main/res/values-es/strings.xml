@@ -25,6 +25,9 @@
     <string name="need_two">Deja al menos dos opciones para girar</string>
     <string name="recent_hint">⏱ Salió hace poco: sector más pequeño, menos probabilidad</string>
     <string name="result_title">¡Decidido!</string>
+    <string name="option_left_out">Fuera</string>
+    <string name="option_recent">%1$s, salió hace poco</string>
+    <string name="shortcut_deleted">Esta ruleta se borró</string>
     <string name="result_accept">¡Vamos!</string>
     <string name="result_again">Otra vez</string>
     <string name="saved_to_history">Guardado en el historial</string>

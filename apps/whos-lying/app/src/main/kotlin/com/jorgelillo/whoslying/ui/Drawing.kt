@@ -1,6 +1,7 @@
 package com.jorgelillo.whoslying.ui
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Paint
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -56,8 +57,14 @@ fun DrawScope.drawStrokes(strokes: List<DrawStroke>) {
 
 private fun Offset.scaled(width: Float, height: Float) = Offset(x * width, y * height)
 
-/** Renders the drawing to a PNG in the cache and opens the share sheet. */
-fun shareDrawing(context: Context, strokes: List<DrawStroke>, caption: String) {
+/** Renders the drawing to a PNG in the cache, off the calling thread, and opens the share sheet. */
+suspend fun shareDrawing(context: Context, strokes: List<DrawStroke>, caption: String) {
+    // The strokes are Compose state: copied here, so the other thread draws what was on screen.
+    val drawn = strokes.map { it.color to it.points.toList() }
+    context.shareImage("drawing.png", text = caption) { drawingBitmap(drawn) }
+}
+
+private fun drawingBitmap(strokes: List<Pair<Color, List<Offset>>>): Bitmap {
     val width = 1080
     val height = 1350
     val bitmap = createBitmap(width, height)
@@ -69,10 +76,9 @@ fun shareDrawing(context: Context, strokes: List<DrawStroke>, caption: String) {
         strokeJoin = Paint.Join.ROUND
         strokeWidth = width * STROKE_WIDTH
     }
-    strokes.forEach { stroke ->
-        val points = stroke.points.toList()
+    strokes.forEach { (color, points) ->
         if (points.isEmpty()) return@forEach
-        paint.color = stroke.color.toArgb()
+        paint.color = color.toArgb()
         if (points.size == 1) {
             canvas.drawPoint(points[0].x * width, points[0].y * height, paint)
         } else {
@@ -89,5 +95,5 @@ fun shareDrawing(context: Context, strokes: List<DrawStroke>, caption: String) {
             canvas.drawPath(path, paint)
         }
     }
-    context.shareImage(bitmap, "drawing.png", text = caption)
+    return bitmap
 }

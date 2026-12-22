@@ -3,6 +3,9 @@ package com.jorgelillo.core.designsystem
 import android.app.Application
 import android.app.LocaleManager
 import android.provider.Settings
+import android.view.View
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,8 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -32,12 +37,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.jorgelillo.core.screenshottesting.tapTag
 import kotlin.test.assertFailsWith
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -248,5 +255,65 @@ class BehaviourTest {
         open = true
         compose.onNodeWithTag("language_system").performClick()
         assertEquals("", locales.applicationLocales.toLanguageTags())
+    }
+
+    @Test
+    fun leavingWithSomethingToLoseAsksFirst() {
+        lateinit var back: OnBackPressedDispatcher
+        var dirty by mutableStateOf(true)
+        val left = mutableListOf<String>()
+        compose.setContent {
+            back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            MaterialTheme(lightColorScheme()) {
+                val guard = rememberLeaveGuard(ask = dirty, onBack = { left += "back" })
+                Text("Close", Modifier.testTag("close").clickable { guard { left += "close" } })
+            }
+        }
+        compose.runOnIdle { back.onBackPressed() }
+        compose.onNodeWithTag("discard_cancel").performClick()
+        compose.onNodeWithTag("discard").assertDoesNotExist()
+        assertEquals(emptyList<String>(), left)
+
+        compose.runOnIdle { back.onBackPressed() }
+        compose.onNodeWithTag("discard").performClick()
+        compose.onNodeWithTag("close").performClick()
+        compose.onNodeWithTag("discard").performClick()
+        assertEquals(listOf("back", "close"), left)
+
+        dirty = false
+        compose.onNodeWithTag("close").performClick()
+        compose.onNodeWithTag("discard").assertDoesNotExist()
+        assertEquals(listOf("back", "close", "close"), left)
+    }
+
+    @Test
+    fun aDoubleTapOnDiscardLeavesOnce() {
+        var left = 0
+        compose.setContent {
+            MaterialTheme(lightColorScheme()) {
+                val guard = rememberLeaveGuard(ask = true, onBack = {})
+                Text("Close", Modifier.testTag("close").clickable { guard { left++ } })
+            }
+        }
+        compose.onNodeWithTag("close").performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        repeat(2) { compose.onNodeWithTag("discard").performSemanticsAction(SemanticsActions.OnClick) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun theScreenStaysOnOnlyWhileAsked() {
+        lateinit var view: View
+        var playing by mutableStateOf(true)
+        compose.setContent {
+            view = LocalView.current
+            KeepScreenOn(playing)
+        }
+        compose.runOnIdle { assertTrue(view.keepScreenOn) }
+        playing = false
+        compose.runOnIdle { assertFalse(view.keepScreenOn) }
     }
 }

@@ -95,6 +95,9 @@ private fun CatalogueTheme(content: @Composable () -> Unit) = CatalogueLooks {
     }
 }
 
+/** The [Preview.group] of components that open a window of their own (dialogs). */
+internal const val IN_A_WINDOW = "window"
+
 @Preview(name = "Buttons")
 @Composable
 private fun ButtonsPreview() = CatalogueTheme {
@@ -144,6 +147,19 @@ private fun TypeScaleLargestFontPreview() = CatalogueTheme {
         Text("¿Quién llora esta jornada?", style = MaterialTheme.typography.headlineMedium)
         LilloScreenHeader("Tus ruedas", subtitle = "2 ruedas · 4 decisiones", emoji = "🎡")
     }
+}
+
+/** In a window of its own, so the catalogue's test captures the whole screen. */
+@Preview(name = "Confirm dialog", group = IN_A_WINDOW)
+@Composable
+private fun ConfirmDialogPreview() = CatalogueTheme {
+    LilloConfirmDialog(
+        text = "Delete “Class 3B” and its words?",
+        confirmLabel = "Delete pack",
+        tag = "delete",
+        onConfirm = {},
+        onDismiss = {}
+    )
 }
 
 @Preview(name = "Appearance choice")

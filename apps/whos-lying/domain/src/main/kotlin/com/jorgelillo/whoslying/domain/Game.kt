@@ -9,6 +9,9 @@ object Rules {
     const val MIN_PLAYERS = 3
     const val MAX_PLAYERS = 24
 
+    /** Longest player's name the app takes: it is shown big on the reveal curtain. */
+    const val MAX_NAME = 20
+
     /** Impostors and journalists together: at most half the group (3 → 1, 4 → 2, 24 → 12). */
     fun maxInfiltrators(players: Int): Int = players / 2
 
