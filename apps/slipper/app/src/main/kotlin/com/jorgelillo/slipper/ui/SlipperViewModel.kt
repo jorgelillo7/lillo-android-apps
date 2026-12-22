@@ -82,21 +82,9 @@ class SlipperViewModel(
     fun today(): Long = clock()
 
     /**
-     * A run left before being caught: it counts as a run and what was eaten is kept, but its score is
-     * no best (nor the day's), as the run did not end.
+     * Records a run that ended, caught or left from the pause, a run of the day under the [day] it was
+     * started on; returns what it unlocked.
      */
-    fun leave(croquetas: Int, golden: Int) {
-        viewModelScope.launch { store.update { it.plusRun(croquetas, golden) } }
-    }
-
-    private fun Saved.plusRun(croquetas: Int, golden: Int) = copy(
-        runs = runs + 1,
-        croquetas = this.croquetas + croquetas,
-        golden = this.golden + golden,
-        recipes = Recipe.unlockedBy(this.golden + golden)
-    )
-
-    /** Records a finished run, a run of the day under the [day] it was started on; returns what it unlocked. */
     fun finish(score: Int, croquetas: Int, daily: Boolean, day: Long, golden: Int = 0): RunUnlocks {
         val before = saved.value ?: Saved()
         val skin = SlipperSkin.entries.firstOrNull {
@@ -107,8 +95,12 @@ class SlipperViewModel(
         val outfit = KidSkin.entries.firstOrNull { !it.unlocked(before.recipes) && it.unlocked(recipesNow) }
         viewModelScope.launch {
             store.update {
-                it.plusRun(croquetas, golden).copy(
+                it.copy(
                     best = maxOf(it.best, score),
+                    runs = it.runs + 1,
+                    croquetas = it.croquetas + croquetas,
+                    golden = it.golden + golden,
+                    recipes = Recipe.unlockedBy(it.golden + golden),
                     dailyDay = if (daily) day else it.dailyDay,
                     dailyBest = if (daily) maxOf(it.dailyBest(day), score) else it.dailyBest
                 )

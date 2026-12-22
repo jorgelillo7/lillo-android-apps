@@ -294,12 +294,16 @@ system closed the app in the background SHALL wait at its start for a tap, not r
 ### Requirement: Back pauses before it leaves
 
 Back during a run SHALL pause it, never end it; back on a paused run SHALL leave to the home. A
-run left like that SHALL count as a run and keep its croquetas and golden croquetas (with what
-they unlock), and SHALL NOT set a best score, today's included.
+run left like that SHALL be recorded once, exactly as if it had ended there (the run, its score for
+the best and, in the run of the day, the day's best, its croquetas and golden croquetas and what
+they unlock), with no result screen. A challenge run is no different, and its challenge SHALL stay
+on the home.
 
 #### Scenario: back during a run
 - **WHEN** back is pressed mid-run **THEN** "Paused" shows and nothing is stored; a tap goes on and the next back pauses again
-- **WHEN** back is pressed on the paused run **THEN** it is left once, as it stood, however many times back is pressed, and the home shows with one more run and no best
-- **WHEN** a run is left with 7 croquetas and 1 golden one **THEN** they are added to the totals and the recipes they complete unlock, and the best stays
+- **WHEN** back is pressed on the paused run **THEN** it is left once, as it stood, however many times back is pressed
+- **WHEN** a paused run is left **THEN** the home shows, with one more run and the score on screen as the best, and no result; the run of the day's score is also the day's best
+- **WHEN** a paused challenge run is left **THEN** the same is stored and the challenge is still on the home
 - *Verifies:* `backPausesTheRunAndASecondOneLeavesItOnce`, `aRunResumedAfterBackPausesAgainOnTheNextBack`,
-  `backPausesARunAndASecondOneGoesHomeCountingIt`, `aRunLeftHalfwayKeepsWhatWasEatenAndSetsNoBest`
+  `backPausesARunAndLeavingItCountsItsScoreOnce`, `aRunOfTheDayLeftFromThePauseCountsForTheDay`,
+  `aChallengeRunLeftFromThePauseCountsAndTheChallengeStays`

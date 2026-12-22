@@ -144,7 +144,7 @@ internal fun SlipperApp(
                 onExplainPower = vm::markPowerSeen,
                 pilot = demo,
                 onLeave = { world ->
-                    vm.leave(world.eaten, world.golden)
+                    vm.finish(world.score, world.eaten, run.daily, run.day ?: vm.today(), world.golden)
                     nav.popBackStack<Home>(inclusive = false)
                 }
             ) { world ->

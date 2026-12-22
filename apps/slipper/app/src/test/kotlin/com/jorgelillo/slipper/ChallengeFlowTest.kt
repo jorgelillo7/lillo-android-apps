@@ -15,8 +15,11 @@ import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +77,37 @@ class ChallengeFlowTest {
             compose.mainClock.advanceTimeBy(1_000)
             assertTrue(compose.shown("challenge_banner"))
             assertFalse(compose.shown("score"))
+        }
+    }
+
+    /** Left from the pause, a challenge run is recorded like one that ended, and the challenge stays to try again. */
+    @Test
+    fun aChallengeRunLeftFromThePauseCountsAndTheChallengeStays() {
+        ActivityScenario.launch<MainActivity>(shared(Challenge(seed = 42, score = 900))).use { scenario ->
+            compose.mainClock.autoAdvance = false
+            advanceUntilShown("challenge_banner")
+            compose.onNodeWithTag("play").performClick()
+            advanceUntilShown("score")
+            repeat(10) { advance() }
+            fun back() {
+                scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                advance()
+            }
+            back()
+            assertTrue(compose.shown("paused"))
+            val left = score()
+            back()
+            advanceUntilShown("play")
+            val store = ApplicationProvider.getApplicationContext<SlipperApplication>().store
+            fun saved() = runBlocking { store.state.first() }
+            compose.waitUntil(TIMEOUT) {
+                advance()
+                saved().runs == 1
+            }
+            compose.mainClock.advanceTimeBy(1_000)
+            assertEquals(left, saved().best)
+            assertTrue(compose.shown("challenge_banner"), "still there to try again")
+            assertFalse(compose.shown("final_score"))
         }
     }
 

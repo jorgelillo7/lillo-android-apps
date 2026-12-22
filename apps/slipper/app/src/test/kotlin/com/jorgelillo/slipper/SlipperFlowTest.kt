@@ -1,5 +1,6 @@
 package com.jorgelillo.slipper
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -10,6 +11,7 @@ import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -82,23 +84,47 @@ class SlipperFlowTest {
         compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
     }
 
-    @Test
-    fun backPausesARunAndASecondOneGoesHomeCountingIt() {
-        compose.mainClock.autoAdvance = false
-        tap("play")
+    /** Starts a run with [start], pauses it with back and leaves it with two more; returns its score. */
+    private fun playAndLeave(start: String, runsBefore: Int): Int {
+        tap(start)
         advanceUntilShown("score")
         compose.mainClock.advanceTimeBy(1_000)
         back()
         assertTrue(compose.shown("paused"))
-        assertEquals(0, saved().runs, "still going")
+        assertEquals(runsBefore, saved().runs, "still going")
+        val score = compose.onNodeWithTag("score").fetchSemanticsNode()
+            .config[SemanticsProperties.Text].joinToString("").filter { it.isDigit() }.toInt()
 
+        back()
         back()
         advanceUntilShown("play")
         compose.waitUntil(TIMEOUT) {
             compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
-            saved().runs == 1
+            saved().runs > runsBefore
         }
-        assertEquals(0, saved().best, "a run left halfway sets no best")
+        // The run fades out: nothing else is recorded meanwhile, and no result shows.
+        compose.mainClock.advanceTimeBy(2_000)
+        assertEquals(runsBefore + 1, saved().runs, "counted once")
+        assertFalse(compose.shown("final_score"))
+        return score
+    }
+
+    @Test
+    fun backPausesARunAndLeavingItCountsItsScoreOnce() {
+        compose.mainClock.autoAdvance = false
+        val score = playAndLeave("play", runsBefore = 0)
+        assertTrue(score > 0)
+        assertEquals(score, saved().best)
+        assertEquals(0, saved().dailyBest(TestSlipperApplication.START_DAY), "it was not the run of the day")
+    }
+
+    @Test
+    fun aRunOfTheDayLeftFromThePauseCountsForTheDay() {
+        compose.mainClock.autoAdvance = false
+        val score = playAndLeave("daily", runsBefore = 0)
+        assertTrue(score > 0)
+        assertEquals(score, saved().dailyBest(TestSlipperApplication.START_DAY))
+        assertEquals(score, saved().best)
     }
 
     private companion object {
