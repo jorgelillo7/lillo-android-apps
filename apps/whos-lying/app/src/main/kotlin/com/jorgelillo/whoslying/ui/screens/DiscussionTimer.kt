@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -82,6 +83,15 @@ internal fun rememberDiscussionTimer(seconds: Int, onTimeUp: () -> Unit): Discus
     }
     return timer
 }
+
+/**
+ * The clock of one round of discussion, or null with no time set ([seconds] 0): a new one, full, for each
+ * number of players left. Call it above any choice of layout: saved state belongs to its place in the
+ * code, so a clock inside a branch for landscape starts again when the phone is turned.
+ */
+@Composable
+internal fun rememberRoundTimer(seconds: Int, playersLeft: Int, onTimeUp: () -> Unit): DiscussionTimer? =
+    if (seconds > 0) key(playersLeft) { rememberDiscussionTimer(seconds, onTimeUp) } else null
 
 internal fun beep(sound: Int = ToneGenerator.TONE_PROP_BEEP2, millis: Int = 600) {
     val tone = runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, ToneGenerator.MAX_VOLUME) }.getOrNull()

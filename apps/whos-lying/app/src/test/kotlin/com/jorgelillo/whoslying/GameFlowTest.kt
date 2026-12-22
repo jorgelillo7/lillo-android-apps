@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performImeAction
@@ -20,6 +21,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.core.screenshottesting.tapTag
+import com.jorgelillo.whoslying.domain.GameSettings
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.ui.GameViewModel
@@ -30,6 +32,7 @@ import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -286,13 +289,107 @@ class GameFlowTest {
         tap("vote_$impostor")
         tap("confirm_vote")
         compose.waitUntilExactlyOneExists(hasTestTag("guess_text"), TIMEOUT)
+        // Back leaves neither before the guess nor on the verdict: the game would go on waiting for it.
+        pressBack()
+        compose.waitForIdle()
         compose.onNodeWithTag("guess_text").performTextInput("that thing")
         tap("guess")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_was_right"), TIMEOUT)
+        pressBack()
+        compose.waitForIdle()
+        compose.onNodeWithTag("go_vote").assertDoesNotExist()
+        assertEquals(impostor, viewModel().game.value!!.pendingGuess)
         tap("guess_was_right")
         tap("guess_was_right_confirm")
         compose.waitUntilExactlyOneExists(hasTestTag("result_title"), TIMEOUT)
         assertEquals(Outcome.ImpostorGuessed, viewModel().game.value!!.outcome)
         compose.waitUntil(TIMEOUT) { viewModel().saved.value?.stats?.get(impostor)?.impostorWins == 1 }
+    }
+
+    /** Recreates the activity in the other layout, as turning the phone does. */
+    private fun turn(side: String) {
+        RuntimeEnvironment.setQualifiers(side)
+        compose.activityRule.scenario.recreate()
+    }
+
+    private fun changeSettings(change: (GameSettings) -> GameSettings) {
+        compose.runOnUiThread { viewModel().updateSettings(change) }
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.settings?.let { change(it) == it } == true }
+    }
+
+    /** Seconds in "m:ss", with or without the drawing bar's pause mark. */
+    private fun read(clock: String) = clock.substringBefore(' ').split(":").let { (m, s) -> m.toInt() * 60 + s.toInt() }
+
+    /**
+     * Time spent, a minute added and paused: turned sideways and back the clock reads the same, still
+     * paused, and then runs on from there.
+     */
+    private fun theClockSurvivesTurningThePhone() {
+        compose.waitUntilExactlyOneExists(hasTestTag("timer"), TIMEOUT)
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(20_000)
+        tap("timer_more")
+        tap("timer")
+        compose.mainClock.advanceTimeBy(1_000)
+        val paused = timerText()
+        assertTrue(read(paused) in 200..230, "three minutes, some spent, one more: $paused")
+        for (side in listOf("+land", "+port")) {
+            turn(side)
+            compose.advanceUntilShown("timer", TIMEOUT, 500)
+            compose.mainClock.advanceTimeBy(5_000)
+            assertEquals(paused, timerText(), side)
+        }
+        tap("timer")
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(500)
+            read(timerText()) < read(paused) - 2
+        }
+        val running = read(timerText())
+        turn("+land")
+        compose.advanceUntilShown("timer", TIMEOUT, 500)
+        assertTrue(read(timerText()) in running - 5..running, "running on, not full again")
+    }
+
+    @Test
+    fun theDebatesClockSurvivesTurningThePhone() {
+        startAGameOfThree()
+        revealEveryCard()
+        theClockSurvivesTurningThePhone()
+    }
+
+    @Test
+    fun theDrawingsClockAndColourWheelSurviveTurningThePhone() {
+        compose.waitUntilExactlyOneExists(hasTestTag("welcome_ok"), TIMEOUT)
+        changeSettings { it.copy(drawing = true) }
+        startAGameOfThree()
+        revealEveryCard()
+        theClockSurvivesTurningThePhone()
+        tap("ink_wheel")
+        compose.advanceUntilShown("color_wheel", TIMEOUT, 100)
+        turn("+port")
+        compose.advanceUntilShown("color_wheel", TIMEOUT, 100)
+    }
+
+    /** What the guesser typed, and then the question put to the group. */
+    @Test
+    fun aGuessSurvivesTurningThePhone() {
+        compose.waitUntilExactlyOneExists(hasTestTag("welcome_ok"), TIMEOUT)
+        changeSettings { it.copy(impostorLastGuess = true) }
+        startAGameOfThree()
+        revealEveryCard()
+        tap("go_vote")
+        val impostor = viewModel().game.value!!.cards.single { it.role == Role.IMPOSTOR }.player
+        tap("vote_$impostor")
+        tap("confirm_vote")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_text"), TIMEOUT)
+        compose.onNodeWithTag("guess_text").performTextInput("that thing")
+        turn("+land")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_text") and hasText("that thing"), TIMEOUT)
+        tap("guess")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_was_right"), TIMEOUT)
+        turn("+port")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_was_right"), TIMEOUT)
+        assertEquals(impostor, viewModel().game.value!!.pendingGuess)
     }
 
     /** The time left on the timer, "m:ss". */

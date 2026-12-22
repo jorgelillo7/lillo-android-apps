@@ -42,6 +42,14 @@ class PlayerStatsTest {
     }
 
     @Test
+    fun twoRecordsAddUp() {
+        assertEquals(
+            PlayerStats(8, 10, 12, 14, 16, 18, 20),
+            PlayerStats(1, 2, 3, 4, 5, 6, 7) + PlayerStats(7, 8, 9, 10, 11, 12, 13)
+        )
+    }
+
+    @Test
     fun theBestLiarsComeFirst() {
         val stats = mapOf(
             "eva" to PlayerStats(impostor = 2, impostorWins = 1, caught = 1),

@@ -14,6 +14,17 @@ data class PlayerStats(
     val journalist: Int = 0,
     val journalistWins: Int = 0
 ) {
+    /** Two records as one: a player who had two names. */
+    operator fun plus(other: PlayerStats) = PlayerStats(
+        impostor + other.impostor,
+        impostorWins + other.impostorWins,
+        caught + other.caught,
+        civilian + other.civilian,
+        civilianWins + other.civilianWins,
+        journalist + other.journalist,
+        journalistWins + other.journalistWins
+    )
+
     companion object {
         /** [stats] with a finished [game] added; the same for one that does not count (Chaos, ended early). */
         fun after(game: Game, stats: Map<String, PlayerStats>): Map<String, PlayerStats> {

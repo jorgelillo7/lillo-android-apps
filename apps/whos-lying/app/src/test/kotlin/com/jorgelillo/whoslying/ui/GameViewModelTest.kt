@@ -12,6 +12,7 @@ import com.jorgelillo.core.testing.awaitMatching
 import com.jorgelillo.whoslying.data.SavedState
 import com.jorgelillo.whoslying.data.StateRepository
 import com.jorgelillo.whoslying.domain.GameMode
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.PackShare
@@ -267,7 +268,7 @@ class GameViewModelTest {
             vm.eliminate(impostor)
             assertEquals(impostor, vm.game.value!!.pendingGuess)
             assertNull(vm.game.value!!.outcome)
-            assertTrue(vm.guess(game.civilianWord.lowercase()))
+            assertEquals(GuessMatch.RIGHT, vm.guess(game.civilianWord.lowercase()))
             assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
             val scored = awaitMatching { it.roundsPlayed == 1 }
             assertEquals(mapOf(impostor to Scoring.INFILTRATOR_WIN), scored.scores)
@@ -288,7 +289,7 @@ class GameViewModelTest {
             assertFalse(vm.settleGuess(right = true), "nobody is guessing yet")
 
             vm.eliminate(impostor)
-            assertFalse(vm.guess("something else"))
+            assertEquals(GuessMatch.WRONG, vm.guess("something else"))
             assertEquals(impostor, vm.game.value!!.pendingGuess, "waiting for the group")
             assertTrue(vm.settleGuess(right = true))
             assertFalse(vm.settleGuess(right = false), "a second tap")
@@ -304,6 +305,21 @@ class GameViewModelTest {
             val later = awaitMatching { it.roundsPlayed == 0 && "Zoe" in it.players }
             assertEquals(1, later.stats["Zoe"]?.impostorWins)
             assertNull(later.stats[impostor])
+
+            // Back under a name with a record of its own: both are one player's.
+            vm.startGame()
+            val again = vm.game.value!!.cards.first { it.role == Role.IMPOSTOR }.player
+            vm.eliminate(again)
+            vm.settleGuess(right = false)
+            awaitMatching { it.stats.values.sumOf { s -> s.impostor } == 2 }
+            val before = vm.saved.value!!.stats
+            val gone = vm.saved.value!!.players.first { it != "Zoe" }
+            vm.removePlayer("Zoe")
+            awaitMatching { "Zoe" !in it.players }
+            vm.renamePlayer(gone, "Zoe")
+            val merged = awaitMatching { "Zoe" in it.players }
+            assertEquals(before.getValue("Zoe") + before.getValue(gone), merged.stats["Zoe"])
+            assertNull(merged.stats[gone])
             vm.clearStats()
             awaitMatching { it.stats.isEmpty() }
         }
@@ -437,8 +453,8 @@ class GameViewModelTest {
         vm.eliminate(impostor) // the guess is pending: no vote
         vm.eliminate(civilian)
         assertEquals(impostor, vm.game.value!!.pendingGuess)
-        assertTrue(vm.guess(game.civilianWord))
-        assertTrue(vm.guess("wrong"), "the game already ended on the right guess")
+        assertEquals(GuessMatch.RIGHT, vm.guess(game.civilianWord))
+        assertEquals(GuessMatch.RIGHT, vm.guess("wrong"), "the game already ended on the right guess")
         vm.eliminate(civilian)
         assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
         assertEquals(3, vm.game.value!!.alive.size)

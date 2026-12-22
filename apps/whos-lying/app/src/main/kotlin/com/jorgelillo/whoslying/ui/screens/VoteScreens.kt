@@ -58,6 +58,7 @@ import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Card
 import com.jorgelillo.whoslying.domain.Elimination
 import com.jorgelillo.whoslying.domain.Game
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.ui.theme.Neon
 import com.jorgelillo.whoslying.ui.theme.NightStage
@@ -186,8 +187,8 @@ internal fun VotingScreen(
 internal fun ExposeScreen(
     game: Game,
     elimination: Elimination,
-    /** True when the app takes the text for the word; otherwise the group decides ([onSettleGuess]). */
-    onGuess: (String) -> Boolean,
+    /** Only the right word is settled by the app; on any other the group decides ([onSettleGuess]). */
+    onGuess: (String) -> GuessMatch,
     onSettleGuess: (right: Boolean) -> Unit,
     onContinue: () -> Unit,
     onGameOver: () -> Unit
@@ -195,7 +196,11 @@ internal fun ExposeScreen(
     NightStage {
         var count by rememberSaveable(elimination) { mutableIntStateOf(3) }
         var wrongGuess by rememberSaveable(elimination) { mutableStateOf<String?>(null) }
+        var nearly by rememberSaveable(elimination) { mutableStateOf(false) }
         var askRight by rememberSaveable(elimination) { mutableStateOf(false) }
+        // Leaving would keep the game waiting for the guess: the next vote would be ignored, and the
+        // guesser would get another go.
+        BackHandler(enabled = game.pendingGuess != null) {}
         // The effect outlives recompositions: read the newest game, not the one it started with.
         val latestGame by rememberUpdatedState(game)
         val gameOver by rememberUpdatedState(onGameOver)
@@ -221,7 +226,20 @@ internal fun ExposeScreen(
             background = background,
             bottom = {
                 val wrong = wrongGuess
-                if (count == 0 && wrong != null && game.pendingGuess != null) {
+                if (count == 0 && wrong != null && nearly && game.pendingGuess != null) {
+                    listOf(
+                        Triple(R.string.guess_nearly_yes, "guess_nearly_yes", true),
+                        Triple(R.string.guess_nearly_no, "guess_nearly_no", false)
+                    ).forEach { (label, tag, right) ->
+                        LilloBigButton(
+                            stringResource(label),
+                            { onSettleGuess(right) },
+                            modifier = Modifier.padding(top = 8.dp).testTag(tag),
+                            color = Color.White,
+                            contentColor = Neon.OnFill
+                        )
+                    }
+                } else if (count == 0 && wrong != null && game.pendingGuess != null) {
                     LilloBigButton(
                         stringResource(R.string.continue_),
                         { onSettleGuess(false) },
@@ -274,7 +292,22 @@ internal fun ExposeScreen(
                         modifier = Modifier.padding(top = 16.dp).testTag("exposing")
                     )
                 } else {
-                    EliminatedCard(card, guessing, wrongGuess, onGuess = { if (!onGuess(it)) wrongGuess = it.trim() })
+                    val verdict = wrongGuess?.let { typed ->
+                        when {
+                            !nearly -> stringResource(R.string.guess_wrong, typed)
+
+                            // The word is said only when the round ends either way: another impostor may be in.
+                            game.pendingGuess != null && !game.settleGuess(right = false).isOver ->
+                                stringResource(R.string.guess_nearly_hidden, typed)
+
+                            else -> stringResource(R.string.guess_nearly, typed, game.civilianWord)
+                        }
+                    }
+                    EliminatedCard(card, guessing, verdict, onGuess = {
+                        val match = onGuess(it)
+                        nearly = match == GuessMatch.NEARLY
+                        if (match != GuessMatch.RIGHT) wrongGuess = it.trim()
+                    })
                 }
             }
         }
@@ -282,7 +315,15 @@ internal fun ExposeScreen(
 }
 
 @Composable
-private fun ColumnScope.EliminatedCard(card: Card, guessing: Boolean, wrongGuess: String?, onGuess: (String) -> Unit) {
+private fun ColumnScope.EliminatedCard(
+    card: Card,
+    guessing: Boolean,
+    /** What came of the guess, while the group has not decided. */
+    verdict: String?,
+    onGuess: (String) -> Unit
+) {
+    // Above the two layouts, so what was typed survives turning the phone.
+    var typed by rememberSaveable { mutableStateOf("") }
     val (title, body) = when (card.role) {
         Role.CIVILIAN -> Pair(
             stringResource(R.string.out_was_civilian, card.player),
@@ -338,12 +379,12 @@ private fun ColumnScope.EliminatedCard(card: Card, guessing: Boolean, wrongGuess
                     header()
                     prompt()
                 }
-                Column(Modifier.weight(1f)) { GuessInput(onGuess) }
+                Column(Modifier.weight(1f)) { GuessInput(typed, { typed = it }, onGuess) }
             }
         } else {
             header()
             prompt()
-            GuessInput(onGuess)
+            GuessInput(typed, { typed = it }, onGuess)
         }
     } else {
         header()
@@ -357,8 +398,8 @@ private fun ColumnScope.EliminatedCard(card: Card, guessing: Boolean, wrongGuess
             )
         }
         Text(
-            if (wrongGuess != null) {
-                stringResource(R.string.guess_wrong, wrongGuess)
+            if (verdict != null) {
+                verdict
             } else if (card.role == Role.JOURNALIST) {
                 ""
             } else {
@@ -374,11 +415,10 @@ private fun ColumnScope.EliminatedCard(card: Card, guessing: Boolean, wrongGuess
 
 /** The eliminated player's one shot at the civilians' word (a journalist, or an impostor with the last guess on). */
 @Composable
-private fun ColumnScope.GuessInput(onGuess: (String) -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
+private fun ColumnScope.GuessInput(text: String, onText: (String) -> Unit, onGuess: (String) -> Unit) {
     OutlinedTextField(
         value = text,
-        onValueChange = { text = it },
+        onValueChange = onText,
         placeholder = { Text(stringResource(R.string.guess_hint), color = Color.White.copy(alpha = 0.9f)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

@@ -115,6 +115,11 @@ class PackEditScreenTest {
         assertEquals("🎉", newestCharacter("🎉🏫", before = "🏫"))
         assertEquals("A", newestCharacter("🏫abc", before = "🏫"))
         assertEquals("", newestCharacter("", before = "🏫"))
+        // Over the old one, or beside it, when one starts like the other.
+        assertEquals("👩🏽‍🏫", newestCharacter("👩🏽‍🏫", before = "👩"))
+        assertEquals("👩", newestCharacter("👩", before = "👩🏽‍🏫"))
+        assertEquals("👩🏽‍🏫", newestCharacter("👩👩🏽‍🏫", before = "👩"))
+        assertEquals("👩", newestCharacter("👩👩", before = "👩"))
         // Longer than a link carries: England's flag is 14 units, a run of combining marks is not an emoji.
         assertEquals("🏫", newestCharacter("🏫e" + "\u0301".repeat(20), before = "🏫"))
     }

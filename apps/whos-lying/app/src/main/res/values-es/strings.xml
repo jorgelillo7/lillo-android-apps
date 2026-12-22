@@ -76,6 +76,10 @@
     <string name="guess_wrong">«%1$s» no es la palabra.</string>
     <string name="guess_was_right">Sí que era</string>
     <string name="guess_was_right_text">¿El grupo da «%1$s» por buena? Gana %2$s y se acaba la ronda.</string>
+    <string name="guess_nearly">«%1$s»: ¿lo damos por «%2$s»?</string>
+    <string name="guess_nearly_hidden">«%1$s» está a una letra de la palabra. ¿La damos por buena?</string>
+    <string name="guess_nearly_yes">Sí, vale</string>
+    <string name="guess_nearly_no">No vale</string>
 
     <string name="result_impostors">¡Ganan los impostores!</string>
     <string name="result_impostors_journalists">¡Ganan impostores y periodistas!</string>

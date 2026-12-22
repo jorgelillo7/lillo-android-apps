@@ -44,6 +44,7 @@ import com.jorgelillo.whoslying.domain.Entry
 import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.GameSettings
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.SampleRound
 import com.jorgelillo.whoslying.domain.SeasonalPacks
@@ -378,7 +379,7 @@ class RoundScreensScreenshotTest {
         // Past the "exposed in 3, 2, 1…" countdown.
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
             ExposeScreen(game, game.lastElimination!!, onGuess = {
-                false
+                GuessMatch.WRONG
             }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
         }
     }
@@ -398,7 +399,7 @@ class RoundScreensScreenshotTest {
         }
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
             ExposeScreen(game, game.lastElimination!!, onGuess = {
-                false
+                GuessMatch.WRONG
             }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
         }
         compose.onNodeWithTag("guess_text").assertExists()
@@ -441,21 +442,57 @@ class RoundScreensScreenshotTest {
     @Config(fontScale = 2f)
     fun podiumLargestFont() = podium("podium_large_font")
 
-    /** A guess the app does not take: the group goes on or takes it. */
-    private fun wrongGuess(name: String) {
-        val game = deal(GameSettings(GameMode.MYSTERIOUS, journalists = 1)).let {
-            it.eliminate(it.cards.single { card -> card.role == Role.JOURNALIST }.player)
+    /** A guess that is not the word: the group goes on or takes it, or answers the question when it is close. */
+    private fun guessed(name: String, text: String, match: GuessMatch, settings: GameSettings, shown: String) {
+        val game = deal(settings).let {
+            it.eliminate(it.cards.first { card -> card.role != Role.CIVILIAN }.player)
         }
         shot(name, beforeCapture = {
             compose.mainClock.advanceTimeBy(3_000)
-            compose.onNodeWithTag("guess_text").performScrollTo().performTextInput("The seaside")
+            compose.onNodeWithTag("guess_text").performScrollTo().performTextInput(text)
             compose.mainClock.advanceTimeBy(200)
             compose.onNodeWithTag("guess").performScrollTo().performClick()
             compose.mainClock.advanceTimeBy(1_000)
         }) {
-            ExposeScreen(game, game.lastElimination!!, { false }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
+            ExposeScreen(game, game.lastElimination!!, { match }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
         }
-        compose.onNodeWithTag("guess_was_right").assertIsDisplayed()
+        compose.onNodeWithTag(shown).assertIsDisplayed()
+    }
+
+    private val lastGuess = GameSettings(GameMode.ORIGINAL, impostorLastGuess = true)
+
+    private fun wrongGuess(name: String) =
+        guessed(name, "The seaside", GuessMatch.WRONG, lastGuess, shown = "guess_was_right")
+
+    private fun nearlyRight(name: String) =
+        guessed(name, "Bench", GuessMatch.NEARLY, lastGuess, shown = "guess_nearly_no")
+
+    @Test
+    fun nearlyRightPortrait() {
+        nearlyRight("nearly_right")
+        compose.onNodeWithText("“Bench”: do we count it as “Beach”?").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun nearlyRightLandscape() = nearlyRight("nearly_right_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun nearlyRightLargestFont() = nearlyRight("nearly_right_large_font")
+
+    /** Another impostor still in, who may not know the word: the question does not say it. */
+    @Test
+    fun theQuestionHidesTheWordWhileTheRoundGoesOn() {
+        guessed(
+            "nearly_right_hidden",
+            "Bench",
+            GuessMatch.NEARLY,
+            lastGuess.copy(impostors = 2),
+            shown = "guess_nearly_yes"
+        )
+        compose.onNodeWithText("“Bench” is one letter away from the word. Do we count it?").assertExists()
+        compose.onNodeWithText("Beach", substring = true).assertDoesNotExist()
     }
 
     @Test

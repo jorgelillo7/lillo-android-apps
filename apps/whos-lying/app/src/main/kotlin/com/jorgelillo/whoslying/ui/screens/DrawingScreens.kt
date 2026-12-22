@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -83,6 +82,9 @@ internal fun DrawingScreen(
     // Saved as ARGB so a colour picked on the wheel survives rotation like a fixed one.
     var inkArgb by rememberSaveable { mutableIntStateOf(InkColors[0].toArgb()) }
     val ink = Color(inkArgb)
+    // Both above the two layouts, so turning the phone keeps the clock and the open colour wheel.
+    val timer = rememberRoundTimer(discussionSeconds, alive.size, onTimeUp)
+    var wheel by rememberSaveable { mutableStateOf(false) }
     val starter =
         game.starter.takeIf { it in alive }
             ?: game.cards.first { it.player in alive && it.role != Role.JOURNALIST }.player
@@ -111,6 +113,12 @@ internal fun DrawingScreen(
         )
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (wheel) {
+            ColorWheelDialog(ink, onPick = {
+                inkArgb = it.toArgb()
+                wheel = false
+            }, onDismiss = { wheel = false })
+        }
         if (maxWidth > maxHeight) {
             // Landscape (and wide handhelds): the canvas takes the full height, controls go to the side.
             LilloPage(title = null, onBack = onQuit, background = LilloColors.current.background, readable = false) {
@@ -130,8 +138,8 @@ internal fun DrawingScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         turns()
-                        if (discussionSeconds > 0) key(alive.size) { TimerBar(discussionSeconds, onTimeUp) }
-                        Tools(ink, strokes, columns = 5) { inkArgb = it.toArgb() }
+                        timer?.let { TimerBar(it) }
+                        Tools(ink, strokes, columns = 5, onWheel = { wheel = true }) { inkArgb = it.toArgb() }
                         Spacer(Modifier.height(4.dp))
                         voteButtons()
                     }
@@ -146,16 +154,16 @@ internal fun DrawingScreen(
                 readable = true
             ) {
                 turns()
-                if (discussionSeconds > 0) {
+                if (timer != null) {
                     Spacer(Modifier.height(8.dp))
-                    key(alive.size) { TimerBar(discussionSeconds, onTimeUp) }
+                    TimerBar(timer)
                 }
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     DrawingCanvas(strokes, ink, Modifier.aspectRatio(4f / 5f))
                 }
                 Spacer(Modifier.height(10.dp))
-                Tools(ink, strokes, columns = 5) { inkArgb = it.toArgb() }
+                Tools(ink, strokes, columns = 5, onWheel = { wheel = true }) { inkArgb = it.toArgb() }
             }
         }
     }
@@ -164,14 +172,13 @@ internal fun DrawingScreen(
 /** Inks, the colour wheel, undo and clear, in rows of [columns]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Tools(ink: Color, strokes: SnapshotStateList<DrawStroke>, columns: Int, onInk: (Color) -> Unit) {
-    var wheel by rememberSaveable { mutableStateOf(false) }
-    if (wheel) {
-        ColorWheelDialog(ink, onPick = {
-            onInk(it)
-            wheel = false
-        }, onDismiss = { wheel = false })
-    }
+private fun Tools(
+    ink: Color,
+    strokes: SnapshotStateList<DrawStroke>,
+    columns: Int,
+    onWheel: () -> Unit,
+    onInk: (Color) -> Unit
+) {
     val custom = ink !in InkColors
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -188,7 +195,7 @@ private fun Tools(ink: Color, strokes: SnapshotStateList<DrawStroke>, columns: I
         // Any other colour: the rainbow opens the colour wheel.
         val wheelLabel = stringResource(R.string.drawing_pick_color)
         Swatch(custom, RainbowBrush, {
-            wheel = true
+            onWheel()
         }, Modifier.semantics { contentDescription = wheelLabel }.testTag("ink_wheel"))
         ToolButton("↶", stringResource(R.string.drawing_undo), "undo", enabled = strokes.isNotEmpty()) {
             strokes.removeAt(strokes.lastIndex)
@@ -262,8 +269,7 @@ private fun DrawingCanvas(strokes: SnapshotStateList<DrawStroke>, ink: Color, mo
 
 /** Countdown as a shrinking bar. Tap to pause or resume, "+1 min" to extend it; at zero it beeps and the vote is forced. */
 @Composable
-private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
-    val timer = rememberDiscussionTimer(seconds, onTimeUp)
+private fun TimerBar(timer: DiscussionTimer) {
     val color = when {
         timer.isUp -> Neon.Pink
         timer.left <= 10 -> Neon.Amber

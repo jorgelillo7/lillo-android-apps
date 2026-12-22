@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.domain.Game
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.ui.theme.Neon
 import kotlinx.serialization.json.Json
 
@@ -63,7 +64,7 @@ internal fun SampleRoundScreen(dealt: Game, onDone: () -> Unit, start: SampleSte
                 ExposeScreen(
                     game = game,
                     elimination = out,
-                    onGuess = { false },
+                    onGuess = { GuessMatch.WRONG },
                     onSettleGuess = {},
                     onContinue = { step = SampleStep.RESULT },
                     onGameOver = { step = SampleStep.RESULT }

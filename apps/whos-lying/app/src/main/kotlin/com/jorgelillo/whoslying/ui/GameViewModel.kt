@@ -15,6 +15,7 @@ import com.jorgelillo.whoslying.data.StateRepository
 import com.jorgelillo.whoslying.domain.Elimination
 import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameSettings
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.PackShare
 import com.jorgelillo.whoslying.domain.PlayerStats
@@ -160,7 +161,11 @@ class GameViewModel(
             s.copy(
                 players = s.players.map { if (it == old) clean else it },
                 scores = if (points == null) s.scores else s.scores - old + (clean to points),
-                stats = s.stats[old]?.let { s.stats - old + (clean to it) } ?: s.stats
+                // The new name may have a record of its own, from another day: it is one player's now.
+                stats = s.stats[old]?.let { mine ->
+                    val rest = s.stats - old
+                    rest + (clean to (rest[clean]?.plus(mine) ?: mine))
+                } ?: s.stats
             )
         }
     }
@@ -279,20 +284,19 @@ class GameViewModel(
     }
 
     /**
-     * True if the guesser named the word, which ends the game. A guess the app does not recognise
-     * decides nothing: the group does, with [settleGuess]. One nobody is waiting for (a second tap)
-     * changes nothing.
+     * How close the guess is to the word: the right one ends the game. Any other decides nothing: the
+     * group does, with [settleGuess]. One nobody is waiting for (a second tap) changes nothing.
      */
-    fun guess(text: String): Boolean {
-        val game = _game.value ?: return false
-        if (game.pendingGuess == null) return game.wordGuessed
+    fun guess(text: String): GuessMatch {
+        val game = _game.value ?: return GuessMatch.WRONG
+        if (game.pendingGuess == null) return if (game.wordGuessed) GuessMatch.RIGHT else GuessMatch.WRONG
         val packWords = saved.value?.let(::allPacks).orEmpty().flatMap { pack ->
             pack.entries.flatMap { it.decoys + it.word }
         }.filter { it != game.civilianWord }
-        return game.isRight(text, packWords) && settleGuess(right = true)
+        return game.match(text, packWords).also { if (it == GuessMatch.RIGHT) settleGuess(right = true) }
     }
 
-    /** The group's verdict on a guess the app took for wrong; false when no guess is waiting for one. */
+    /** The group's verdict on a guess the app did not settle; false when no guess is waiting for one. */
     fun settleGuess(right: Boolean): Boolean {
         if (_game.value?.pendingGuess == null) return false
         move { it.settleGuess(right) }

@@ -27,7 +27,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +68,7 @@ internal fun DebateScreen(
     onQuit: () -> Unit
 ) {
     NightStage {
+        val timer = rememberRoundTimer(discussionSeconds, alive.size, onTimeUp)
         LilloPage(
             title = null,
             onBack = onQuit,
@@ -119,9 +119,8 @@ internal fun DebateScreen(
                 )
             }
             val clock = @Composable {
-                if (discussionSeconds > 0) {
-                    // Keyed by the players left, so every round of discussion gets the full time.
-                    key(alive.size) { CircularTimer(discussionSeconds, onTimeUp) }
+                if (timer != null) {
+                    CircularTimer(timer)
                 } else {
                     Avatar(starter, game.cards.map { it.player }, 120.dp, Modifier.entrance(150), ring = Neon.Amber)
                     Text(
@@ -186,8 +185,7 @@ internal fun DebateScreen(
 
 /** Big round countdown. Tap to pause or resume, "+1 min" to extend it; at zero it beeps and the vote is forced. */
 @Composable
-private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
-    val timer = rememberDiscussionTimer(seconds, onTimeUp)
+private fun CircularTimer(timer: DiscussionTimer) {
     val left = timer.left
     val color = when {
         timer.isUp -> Neon.Pink
