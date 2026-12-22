@@ -9,7 +9,9 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +71,34 @@ class MusicBoxPlayerTest {
         try {
             player.play()
             assertEquals(0, scope.coroutineContext.job.children.count { it.isActive })
+            assertFalse(player.isOn.value)
+
+            shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            player.play()
+            assertTrue(player.isOn.value, "asked for again after the call, they start")
+        } finally {
+            player.stop()
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun theCarolsStartOnTheirOwnOnlyWhenNothingElsePlays() {
+        val scope = CoroutineScope(SupervisorJob())
+        val player = quietPlayer(scope, Semaphore(0))
+        try {
+            shadowOf(audio).setIsMusicActive(true)
+            player.playIfQuiet()
+            assertFalse(player.isOn.value)
+            assertNull(shadowOf(audio).lastAudioFocusRequest, "the other music is not touched")
+
+            player.play()
+            assertTrue(player.isOn.value, "asked for, they take the speaker")
+            player.stop()
+
+            shadowOf(audio).setIsMusicActive(false)
+            player.playIfQuiet()
+            assertTrue(player.isOn.value)
         } finally {
             player.stop()
             scope.cancel()

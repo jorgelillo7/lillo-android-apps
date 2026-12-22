@@ -14,6 +14,9 @@ import com.jorgelillo.christmascountdown.domain.ShuffledPlaylist
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,7 @@ import kotlinx.coroutines.launch
  *
  * It plays only while it has the phone's audio focus: other music stops when the carols start, they
  * fall silent during a call and come back after it, and stop for good when another app plays.
+ * Call it from the main thread, where the focus changes arrive too.
  */
 class MusicBoxPlayer(
     private val scope: CoroutineScope,
@@ -48,10 +52,13 @@ class MusicBoxPlayer(
         .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
-    private var hasFocus = false
+    private val hasFocus = MutableStateFlow(false)
+
+    /** Whether the carols are on: playing, or silent for a call they will come back from. */
+    val isOn: StateFlow<Boolean> = hasFocus.asStateFlow()
     private val onFocusChange = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_GAIN -> if (hasFocus) start()
+            AudioManager.AUDIOFOCUS_GAIN -> if (hasFocus.value) start()
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> silence()
             AudioManager.AUDIOFOCUS_LOSS -> stop()
         }
@@ -66,16 +73,22 @@ class MusicBoxPlayer(
         .setOnAudioFocusChangeListener(onFocusChange)
         .build()
 
+    /** The user asked for the carols: whatever else is playing stops. */
     fun play() {
-        if (hasFocus) return
-        hasFocus = requestFocus()
-        if (hasFocus) start()
+        if (hasFocus.value) return
+        hasFocus.value = requestFocus()
+        if (hasFocus.value) start()
+    }
+
+    /** The carols start on their own, as the app opens: never over somebody else's music. */
+    fun playIfQuiet() {
+        if (!audioManager.isMusicActive) play()
     }
 
     fun stop() {
         silence()
-        if (hasFocus) abandonFocus()
-        hasFocus = false
+        if (hasFocus.value) abandonFocus()
+        hasFocus.value = false
     }
 
     private fun requestFocus(): Boolean {
