@@ -47,7 +47,9 @@ at 0.50 0.63 6        # Hole in one: the same first hole, one putt
 putt 0.213
 sleep 7
 shot ace_hole
-"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # Hole in one's card -> menu
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # a hole made -> asks before the run is lost
+shot leave_run
+at 0.50 0.59 3        # Leave -> menu
 at 0.50 0.685 3       # Local play: its card with the clock switch
 shot local_play
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # local play -> menu

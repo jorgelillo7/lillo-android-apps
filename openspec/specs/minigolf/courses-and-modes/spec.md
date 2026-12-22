@@ -205,8 +205,9 @@ sideways too.
 
 On a hole of a course the Android back button SHALL show that course's map, on a map the courses,
 on any other screen the menu, and on the menu it SHALL leave the game. Once something has been played
-in local play or in today's round, which are not kept half-way, back and the arrow on the hole SHALL
-ask first, the game paused; back again carries on. The name card's own Back SHALL
+in local play or in today's round, or a hole has been made in a run of Hole in one, back, the arrow on
+the hole and Hole in one's Menu SHALL ask first, the game paused, since none of them is kept half-way
+(Hole in one keeps only its best); back again carries on. The name card's own Back SHALL
 return to the screen that asked for the name and send nothing, then or later.
 
 #### Scenario: back ladder
@@ -214,9 +215,10 @@ return to the screen that asked for the name and send nothing, then or later.
 - **WHEN** back is pressed on the courses, on a hole outside a course (today's round, Normal, Hole in one), or on Settings **THEN** the menu shows
 - **WHEN** back is pressed on the menu **THEN** the game leaves
 - **WHEN** the name asked for by a challenge is not given **THEN** Back shows the result again, and a name saved later from Settings sends nothing
-- **WHEN** back or the arrow is pressed with a local game or today's round begun **THEN** a card asks, the game stands still and a link still waits; "Keep playing" or back carries on, "Leave" shows the menu
-- **WHEN** nothing has been played yet, or the local game is over **THEN** the menu shows at once
-- *Verifies:* `test_leaving_local_play_or_todays_round_asks_once_something_is_played`,
+- **WHEN** back or the arrow is pressed with a local game or today's round begun, or a run of Hole in one with a hole made, **THEN** a card asks, the game stands still and a link still waits; "Keep playing" or back carries on, "Leave" shows the menu
+- **WHEN** nothing has been played yet, or the local game or the run is over **THEN** the menu shows at once
+- *Verifies:* `test_leaving_hole_in_one_asks_once_a_hole_is_made`,
+  `test_leaving_local_play_or_todays_round_asks_once_something_is_played`,
   `test_a_finished_local_game_is_left_at_once`, `test_the_name_card_goes_back_where_it_was_asked_and_forgets_what_it_was_for`,
   `test_back_from_a_hole_of_a_course_goes_to_its_map_and_from_the_map_to_the_courses`,
   `test_back_from_the_courses_a_daily_hole_and_other_screens_goes_to_the_menu`, `test_back_on_the_menu_leaves_the_game`

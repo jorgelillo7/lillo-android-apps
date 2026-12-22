@@ -162,7 +162,7 @@ func test_no_card_of_the_game_has_text_under_24_px() -> void:
 		"menu": func() -> void: ui.show_menu(900, 2, true, 7, 4, 12),
 		"courses": func() -> void: ui.show_courses(),
 		"hole_result": func() -> void: ui.show_hole_result(hole.medals[0] + 20, 3, hole.medals, true, true, true, 9000),
-		"leave": func() -> void: ui.show_leave(true),
+		"leave": func() -> void: ui.show_leave("ace"),
 		"normal_hole": func() -> void: ui.show_normal_hole(hole, 6, false, normal),
 		"normal_card": func() -> void: ui.show_normal_card(MinigolfNormalRound.new([2, 3, 2, 2, 7, 3, 1, 2, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2]), 38, false),
 		"ace_result": func() -> void: ui.show_ace_result(ace, 6, false),

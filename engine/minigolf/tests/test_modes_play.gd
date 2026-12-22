@@ -192,6 +192,24 @@ func test_against_the_clock_the_best_run_races_along() -> void:
 	assert_eq(game.ball_view._ghosts.size(), 0, "only against the clock")
 
 
+func test_a_fall_puts_the_player_two_seconds_behind_the_best_run() -> void:
+	game.mode = "course"
+	game._play(MinigolfCourses.by_id("coast-2"))
+	var ghost := MinigolfGhost.new()
+	for i in 200:
+		ghost.record(Vector3(i * 0.1, 0.2, 1.0))
+	game.ball_view.set_ghosts([{"name": "x", "ball": 0, "ghost": ghost}], MinigolfUi.FONT)
+	game.sim.position = game.hole.to_world(Vector2(1.5, 2.5)) + Vector3(0, MinigolfSim.RADIUS, 0)
+	game.sim.last_rest = game.sim.position
+	game.sim.shoot(0.0, 0.6)
+	for i in 60 * 10:
+		game._physics_process(1.0 / 60.0)
+		if game.sim.falls > 0:
+			break
+	assert_eq(game.sim.clock(), game.sim.elapsed() + MinigolfSim.PENALTY_TICKS)
+	assert_almost_eq(game.ball_view._ghosts[0].node.position, ghost.at(game.sim.clock()), Vector3.ONE * 0.001)
+
+
 func test_a_course_hole_shows_its_card_with_the_new_best() -> void:
 	game.mode = "course"
 	game._play(MinigolfCourses.hole(0, 1))

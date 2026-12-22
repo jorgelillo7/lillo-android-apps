@@ -9,7 +9,7 @@
 ## (`--no-name` with no name yet), `--hole-result`, `--round-result`, `--round-intro` (today's round's card),
 ## `--twist=<name>` forces today's twist (with `--hole=`, that hole alone as today's round on it),
 ## `--locker`, `--unlocked` (a "New!" card over the menu), `--menu` (the menu even on a first launch),
-## `--leave` (the question before today's round is left), `--over-gold=<ticks>` (with `--hole-result`,
+## `--leave` (the question before today's round is left, or a Hole in one run with `--ace`), `--over-gold=<ticks>` (with `--hole-result`,
 ## how far from gold),
 ## `--challenge`, `--challenge-play` and `--challenge-result` (`--lost` for a lost one) with a demo
 ## friend's challenge,
@@ -240,8 +240,12 @@ func _start_from(args: PackedStringArray) -> void:
 	if args.has("--race-check") or args.has("--daily"):
 		_begin_daily(false)
 	elif args.has("--leave"):
-		_begin_daily(false)
-		sim.strokes = 1
+		if args.has("--ace"):
+			_start_ace()
+			ace.record(true)
+		else:
+			_begin_daily(false)
+			sim.strokes = 1
 		_ask_to_leave()
 	elif args.has("--round-intro"):
 		_start_daily()
@@ -419,12 +423,15 @@ func _show_table() -> void:
 		MinigolfProgress.official_code(today) != "")
 
 
-## True when leaving now throws away something played: local play's scorecard, or today's round, which
-## starts over. Every other mode keeps what it has.
+## True when leaving now throws away something played: local play's scorecard, today's round or a run
+## of Hole in one with a hole made, which start over. Normal keeps its round, and the other modes
+## play one hole at a time.
 func _would_lose_game() -> bool:
 	if mode == "party" and party != null and ui.current in ["hud", "party_turn"]:
 		var begun: bool = not party.results[0].is_empty() or (ui.current == "hud" and sim.strokes > 0)
 		return begun and not party.finished()
+	if mode == "ace" and ace != null and ui.current in ["hud", "ace_result"]:
+		return ace.holed > 0 and not ace.finished()
 	return mode == "daily" and ui.current == "hud" and (round_index > 0 or sim.strokes > 0)
 
 
@@ -435,7 +442,7 @@ func _ask_to_leave() -> void:
 	pressed = false
 	ball_view.hide_aim()
 	get_tree().paused = true
-	ui.show_leave(mode == "party")
+	ui.show_leave({"party": "party", "ace": "ace"}.get(mode, "round"))
 
 
 func _stay() -> void:
@@ -670,7 +677,8 @@ func _physics_process(_delta: float) -> void:
 		if not playing:
 			return
 	world.show_tick(sim.tick)
-	ball_view.show_ghosts(sim.elapsed())
+	# On the player's clock, their own penalties included: who is ahead on the hole is ahead on time.
+	ball_view.show_ghosts(sim.clock())
 	ui.set_clock(sim.clock(), sim.strokes, _clocked() and MinigolfScore.medal_slipping(sim.clock(), hole.medals))
 	if sim.holed:
 		playing = false

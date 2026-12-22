@@ -1239,14 +1239,14 @@ func show_party_setup(names: Array, counting_strokes := false) -> void:
 	show_screen("party")
 
 
-## Asks before a game that is not kept is thrown away: local play's scorecard (`party`) or today's
-## round. It answers with the scene tree paused.
-func show_leave(party: bool) -> void:
+## Asks before a game that is not kept is thrown away: `what` is "party" (local play's scorecard),
+## "round" (today's) or "ace" (Hole in one's run). It answers with the scene tree paused.
+func show_leave(what: String) -> void:
 	var panel := _panel()
 	var column := _column(14)
 	panel.add_child(column)
-	column.add_child(_label(texts.leave_party if party else texts.leave_round, 46, colours.accent))
-	column.add_child(_label(texts.leave_party_note if party else texts.leave_round_note, 26, colours.ink, true))
+	column.add_child(_label(texts["leave_" + what], 46, colours.accent))
+	column.add_child(_label(texts["leave_%s_note" % what], 26, colours.ink, true))
 	column.add_child(_centre_row(_button(texts.keep_playing, func() -> void: stayed.emit(), colours.accent, 32)))
 	column.add_child(_centre_row(_button(texts.leave, func() -> void: left.emit(), colours.ink.lightened(0.25))))
 	var screen := _centre(panel)

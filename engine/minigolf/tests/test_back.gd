@@ -72,6 +72,31 @@ func test_leaving_local_play_or_todays_round_asks_once_something_is_played() -> 
 	assert_eq(game.ui.current, "menu")
 
 
+func test_leaving_hole_in_one_asks_once_a_hole_is_made() -> void:
+	game._start_ace()
+	game.sim.shoot(90.0, 0.1)
+	_back()
+	assert_eq(game.ui.current, "menu", "no hole made yet, nothing to lose")
+	game._start_ace()
+	game.ace.record(true)
+	game.ui.show_ace_result(game.ace, 1, false)
+	game.ui.menu_picked.emit()
+	assert_eq(game.ui.current, "leave", "the card's Menu asks too")
+	_press(game.texts.keep_playing)
+	assert_eq(game.ui.current, "ace_result")
+	game._play(game.ace.current_hole())
+	_back()
+	assert_eq(game.ui.current, "leave")
+	_press(game.texts.leave)
+	assert_eq(game.ui.current, "menu")
+	game._start_ace()
+	game.ace.record(true)
+	game.ace.record(false)
+	game.ui.show_ace_result(game.ace, 1, false)
+	_back()
+	assert_eq(game.ui.current, "menu", "a run that is over is left at once")
+
+
 func test_a_finished_local_game_is_left_at_once() -> void:
 	game._start_party(["Lola", "Paco"], false)
 	while not game.party.finished():

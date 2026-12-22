@@ -52,6 +52,42 @@ func test_a_ghost_starts_with_the_first_shot() -> void:
 	assert_false(MinigolfShareCode.read(code).is_empty(), "five seconds lining up the putt still make a good code")
 
 
+## A putt off Coast 2's boardwalk, then the reference run: {sim, ghost}.
+func _run_with_a_fall() -> Dictionary:
+	var hole := MinigolfCourses.by_id("coast-2")
+	var sim := MinigolfSim.new(hole)
+	var ghost := MinigolfGhost.new()
+	sim.position = hole.to_world(Vector2(1.5, 2.5)) + Vector3(0, MinigolfSim.RADIUS, 0)
+	sim.shoot(0.0, 0.6)
+	for t in 60 * 20:
+		ghost.follow(sim)
+		sim.step()
+		if sim.falls > 0 and sim.elapsed() % 60 == 0:
+			break
+	for t in 60:
+		ghost.follow(sim)
+		sim.step()
+	return {"sim": sim, "ghost": ghost, "hole": hole}
+
+
+func test_a_ghost_waits_the_penalty_of_a_fall_and_released_games_still_read_it() -> void:
+	var run := _run_with_a_fall()
+	var sim: MinigolfSim = run.sim
+	var ghost: MinigolfGhost = run.ghost
+	assert_eq(sim.falls, 1)
+	assert_almost_eq(float(ghost.points.size() * MinigolfGhost.EVERY), float(sim.clock()), 6.0,
+		"as long as the clock, penalty included")
+	assert_eq(ghost.at(sim.clock() - 6.0), sim.position)
+	# The size a released game accepts: a sample per EVERY ticks of the time, and two more.
+	ghost.record(sim.position)
+	@warning_ignore("integer_division")
+	assert_lte(ghost.points.size(), sim.clock() / MinigolfGhost.EVERY + 2)
+	var code := MinigolfShareCode.encode({"day": 20789, "id": 1, "name": "A", "avatar": 0, "ball": 0,
+		"kind": MinigolfShareCode.KIND_CHALLENGE,
+		"holes": [{"hole": run.hole.id, "ticks": sim.clock(), "strokes": 2, "ghost": ghost}]})
+	assert_false(MinigolfShareCode.read(code).is_empty())
+
+
 func test_a_ghost_comes_back_within_five_centimetres() -> void:
 	var ghost: MinigolfGhost = MinigolfDemo.play(MinigolfCourses.by_id("sierra-5"), MinigolfCourses.by_id("sierra-5").solution).ghost
 	var back: MinigolfGhost = MinigolfGhost.decode(ghost.encode()).ghost
