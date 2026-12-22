@@ -342,6 +342,29 @@ class JaleoTest {
     }
 
     @Test
+    fun anEventThatDoesNotReadIsLeftOutAndTheRestStay() {
+        val feed = EventFeed.parse(
+            """{"events": [{"id": "a", "title": "A", "days": ["2026-11-25"]}, {"id": "b", "title": "B"}, "c",
+              {"id": "d", "title": "D", "days": ["2026-11-27"]}]}"""
+        )
+        assertEquals(listOf("a", "d"), feed.events.map { it.id })
+    }
+
+    /** An empty calendar would answer "quiet" every day: a file with nothing readable is refused instead. */
+    @Test
+    fun aFeedWithNoReadableEventIsRefused() {
+        assertFailsWith<IllegalArgumentException> { EventFeed.parse("""{"events": [{"id": "b", "title": "B"}]}""") }
+    }
+
+    @Test
+    fun onlyATimeOfDayIsShownAsOne() {
+        assertEquals("21:00", Jaleo.shownTime("21:00"))
+        assertEquals("9:30", Jaleo.shownTime("9:30"))
+        assertEquals(null, Jaleo.shownTime("por c"))
+        assertEquals(null, Jaleo.shownTime(null))
+    }
+
+    @Test
     fun aFeedLargerThanAnyRealOneIsRefused() {
         val huge = """{"events": [], "padding": "${"x".repeat(EventFeed.MAX_CHARS)}"}"""
         assertFailsWith<IllegalArgumentException> { EventFeed.parse(huge) }

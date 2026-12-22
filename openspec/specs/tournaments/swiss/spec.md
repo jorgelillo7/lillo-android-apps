@@ -5,7 +5,8 @@ rematches over the recommended rounds and the last two counts setup offers, one 
 knockout of the best.
 
 - **Source:** `apps/tournaments/domain/` (`Swiss`)
-- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`)
+- **Verified by:** `apps/tournaments/domain/src/test/` (`SwissTest`), `apps/tournaments/app/src/test/` (`ResultSheetTest`, `MatchListTest`,
+  `SetupAndSwissScreenshotTest`)
 
 ---
 
@@ -75,6 +76,10 @@ semifinals of a top four, and the bracket's winner is champion.
 - **WHEN** players are level on points **THEN** the opponents' match-win percentage decides before the game-win percentage, which decides before the opponents' game-win percentage, and a winless opponent counts as one third
 - *Verifies:* `drawsAndTieBreakers`, `swissWithoutCutEndsWithTheLeader`,
   `topCutSeedsTheBestIntoABracket`, `tieBreakersInOrderWithAOneThirdFloor`
+
+#### Scenario: the table with large fonts
+- **WHEN** the phone's font is at 150 % or more **THEN** the table keeps position, name and points on one line and puts the record and the tie-breakers under the name, nothing cut off
+- *Verifies:* `standingsLargeFont`, `standingsLargeFontLandscape`
 
 ### Requirement: A Swiss result changed after the cut started keeps the cut true
 

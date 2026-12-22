@@ -71,6 +71,18 @@ partido" for an unfixed day, on the answer's colour (green, amber or coral).
 - *Verifies:* `JaleoWidgetTest.beforeTheFirstDownloadItAsksToOpenTheApp`, `JaleoWidgetTest.aQuietTomorrowIsCalm`,
   `JaleoWidgetTest.aBusyTomorrowAndThenTodayUntilAboutThreeHoursAfterTheStart`, `JaleoWidgetTest.anUnfixedMatchIsAMaybe`
 
+#### Scenario: words for every event
+- **WHEN** an unfixed event is a match, a final, a concert or anything else **THEN** the widget says "Maybe a match", "a final", "a concert" or "an event"
+- **WHEN** the feed's time is no time of day ("por confirmar") **THEN** only the kind shows; "21:00" shows as it is
+- *Verifies:* `JaleoTextsTest.aMaybeReadsRightForEveryKindOfEvent`, `JaleoTextsTest.aTimeThatIsNoTimeOfDayIsNotShown`,
+  `JaleoTest.onlyATimeOfDayIsShownAsOne`
+
+#### Scenario: the largest font
+- **WHEN** the phone's font is at 200 % **THEN** the widget shows the day and the answer whole, and the screen's answer, today and reminders-off cards cut nothing off
+- *Verifies:* `JaleoWidgetTest.busyLargeFont`, `JaleoWidgetTest.calmLargeFont`, `JaleoScreenshotTest.busyLargeFont`,
+  `JaleoScreenshotTest.busyLargeFontLandscape`, `JaleoScreenshotTest.todayLargeFont`, `JaleoScreenshotTest.todayLargeFontLandscape`,
+  `JaleoScreenshotTest.remindersOffLargeFont`, `JaleoScreenshotTest.remindersOffLargeFontLandscape`
+
 ### Requirement: The next busy days are few and skip tomorrow and the past
 
 The list of upcoming days SHALL leave out tomorrow's date and past events, be ordered by

@@ -51,6 +51,8 @@
     <string name="best_of_one">A una</string>
     <string name="best_of_n">Al mejor de %d</string>
     <string name="setup_swiss_rounds">Rondas</string>
+    <string name="setup_rounds_less">Una ronda menos</string>
+    <string name="setup_rounds_more">Una ronda más</string>
     <string name="setup_top_cut">Después, eliminatoria con</string>
     <string name="setup_top_cut_none">No</string>
     <string name="setup_top_cut_n">Top %d</string>
@@ -87,6 +89,8 @@
     <string name="match_tbd">Por decidir</string>
     <string name="match_tap_to_score">Toca para apuntar el resultado</string>
     <string name="bracket_fit">Ajustar</string>
+    <string name="bracket_zoom_out">Alejar</string>
+    <string name="bracket_zoom_in">Acercar</string>
     <string name="bracket_bye">pase directo</string>
     <string name="action_redraw">Volver a sortear</string>
     <string name="action_unpair">Deshacer emparejamientos de la última ronda</string>

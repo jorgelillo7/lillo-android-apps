@@ -9,13 +9,14 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 
 /**
  * The events file published daily at [FEED_URL] (built from the stadium's agenda and Atlético de
  * Madrid's fixtures by jorgelillo7.github.io's scripts/stadium_events.py). Unknown fields are ignored
  * and unknown values fall back to the defaults, so the file can grow without breaking old apps.
  * The file is downloaded, so it is untrusted: [parse] refuses one over [MAX_CHARS] or with a
- * `version` past [SUPPORTED_VERSION], and cuts every list and text to a size the screen, the widget
+ * `version` past [SUPPORTED_VERSION], leaves out an event that does not read, and cuts every list and text to a size the screen, the widget
  * and the evening notification can show.
  */
 @Serializable
@@ -43,9 +44,18 @@ data class EventFeed(val version: Int = 1, val events: List<StadiumEvent> = empt
 
         fun parse(text: String): EventFeed {
             require(text.length <= MAX_CHARS) { "feed too large: ${text.length} chars" }
-            val feed = json.decodeFromString(serializer(), text)
-            require(feed.version <= SUPPORTED_VERSION) { "feed version ${feed.version} is newer than this app reads" }
-            return feed.bounded()
+            val file = json.decodeFromString(FeedFile.serializer(), text)
+            require(file.version <= SUPPORTED_VERSION) { "feed version ${file.version} is newer than this app reads" }
+            val events = file.events.mapNotNull { event ->
+                try {
+                    json.decodeFromJsonElement(StadiumEvent.serializer(), event)
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }
+            // Every one unreadable is a broken file, not an empty calendar: the last good copy stays.
+            require(events.isNotEmpty() || file.events.isEmpty()) { "no event in the feed reads" }
+            return EventFeed(file.version, events).bounded()
         }
 
         private fun EventFeed.bounded() = copy(
@@ -62,6 +72,10 @@ data class EventFeed(val version: Int = 1, val events: List<StadiumEvent> = empt
         )
     }
 }
+
+/** The downloaded file, each event still unread, so one bad row does not take the others with it. */
+@Serializable
+private data class FeedFile(val version: Int = 1, val events: List<JsonElement> = emptyList())
 
 @Serializable
 data class StadiumEvent(

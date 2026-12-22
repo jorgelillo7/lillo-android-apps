@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,6 +92,10 @@ private val PITCH = 76.dp
 private val GAP = 26.dp
 private val HEADER = 28.dp
 
+/** How much larger than default the phone's text is: the cards hold two lines of it and grow alike. */
+@Composable
+private fun textScale(): Float = with(LocalDensity.current) { 13.sp.toDp() / 13.dp }.coerceAtLeast(1f)
+
 /** Same geometry for the screen and the exported image (pixels there, dp here). */
 data class BracketGeometry(val cardW: Float, val cardH: Float, val pitch: Float, val gap: Float, val header: Float) {
     fun x(cell: BracketLayout.Cell) = cell.column * (cardW + gap)
@@ -119,7 +124,14 @@ data class BracketGeometry(val cardW: Float, val cardH: Float, val pitch: Float,
 internal fun BracketView(t: Tournament, onEdit: (Match) -> Unit) {
     val rounds = t.eliminationRounds
     val grid = remember(rounds) { BracketLayout.of(rounds) }
-    val geometry = BracketGeometry(CARD_W.value, CARD_H.value, PITCH.value, GAP.value, HEADER.value)
+    val scale = textScale()
+    val geometry = BracketGeometry(
+        CARD_W.value * scale,
+        CARD_H.value * scale,
+        PITCH.value * scale,
+        GAP.value,
+        HEADER.value * scale
+    )
     val champion = t.champion
     val championPath = champion?.let { BracketLayout.pathOf(t, it).map { m -> m.round to m.slot }.toSet() }.orEmpty()
     val contentWidth = geometry.width(grid)
@@ -175,7 +187,7 @@ internal fun BracketView(t: Tournament, onEdit: (Match) -> Unit) {
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            modifier = Modifier.offset(x = geometry.x(cell).dp).width(CARD_W)
+                            modifier = Modifier.offset(x = geometry.x(cell).dp).width(geometry.cardW.dp)
                         )
                     }
                     grid.cells.forEach { cell ->
@@ -269,14 +281,22 @@ private suspend fun PointerInputScope.detectPinch(onZoom: (Float) -> Unit) = awa
 
 @Composable
 private fun ZoomButtons(onOut: () -> Unit, onIn: () -> Unit, onFit: () -> Unit, modifier: Modifier = Modifier) {
+    val zoomOut = stringResource(R.string.bracket_zoom_out)
+    val zoomIn = stringResource(R.string.bracket_zoom_in)
     Row(modifier.background(Arena.High, RoundedCornerShape(20.dp)), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onOut, modifier = Modifier.testTag("zoom_out")) {
+        TextButton(
+            onClick = onOut,
+            modifier = Modifier.testTag("zoom_out").semantics { contentDescription = zoomOut }
+        ) {
             Text("−", fontSize = 20.sp, color = Arena.Cream)
         }
         TextButton(onClick = onFit, modifier = Modifier.testTag("zoom_fit")) {
             Text(stringResource(R.string.bracket_fit), color = Arena.Cream)
         }
-        TextButton(onClick = onIn, modifier = Modifier.testTag("zoom_in")) {
+        TextButton(
+            onClick = onIn,
+            modifier = Modifier.testTag("zoom_in").semantics { contentDescription = zoomIn }
+        ) {
             Text("+", fontSize = 20.sp, color = Arena.Cream)
         }
     }
@@ -345,11 +365,12 @@ private fun BracketCard(
     val winner = m.winner(t.bestOf)
     val done = winner != null && !m.isBye
     val playable = m.a != null && m.b != null
-    val height = if (large) LARGE_CARD_H else CARD_H
+    val scale = textScale()
+    val height = (if (large) LARGE_CARD_H else CARD_H) * scale
     val fontSize = if (large) 16.sp else 13.sp
     Column(
         modifier
-            .then(if (large) Modifier.fillMaxWidth().height(height) else Modifier.size(CARD_W, CARD_H))
+            .then(if (large) Modifier.fillMaxWidth().height(height) else Modifier.size(CARD_W * scale, height))
             .background(Arena.Raised, RoundedCornerShape(10.dp))
             .border(
                 BorderStroke(

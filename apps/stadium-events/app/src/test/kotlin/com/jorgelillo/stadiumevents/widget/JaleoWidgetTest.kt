@@ -122,6 +122,15 @@ class JaleoWidgetTest {
     @Config(qualifiers = "+night")
     fun calmDark() = shot("widget_calm", matchDay.plusDays(1))
 
+    /** The largest font: the day and the answer always whole, whatever else is left out. */
+    @Test
+    @Config(fontScale = 2f)
+    fun busyLargeFont() = shot("widget_max_font", feedDay)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun calmLargeFont() = shot("widget_calm_font", matchDay.plusDays(1))
+
     @OptIn(ExperimentalGlanceRemoteViewsApi::class)
     private fun shot(name: String, day: LocalDate) {
         val content = text(downloaded, day.atTime(12, 0))

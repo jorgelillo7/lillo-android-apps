@@ -54,7 +54,10 @@
     <string name="widget_today">Hoy</string>
     <string name="widget_calm">Día tranquilo</string>
     <string name="widget_calm_line">Nada en el estadio</string>
-    <string name="widget_maybe">Puede haber %1$s</string>
+    <string name="widget_maybe_match">Puede haber partido</string>
+    <string name="widget_maybe_final">Puede haber final</string>
+    <string name="widget_maybe_concert">Puede haber concierto</string>
+    <string name="widget_maybe_other">Puede haber evento</string>
     <string name="widget_empty">Abre la app</string>
 
     <string name="action_about">Acerca de</string>

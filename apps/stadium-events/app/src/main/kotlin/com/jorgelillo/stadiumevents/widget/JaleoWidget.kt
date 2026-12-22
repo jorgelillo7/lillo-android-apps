@@ -73,11 +73,7 @@ internal fun widgetText(context: Context, state: AppState, now: LocalDateTime): 
 
         answer is Day.Busy -> WidgetText(
             label,
-            if (answer.maybe) {
-                context.getString(R.string.widget_maybe, texts.kind(answer.event).lowercase())
-            } else {
-                texts.what(answer.event)
-            },
+            if (answer.maybe) texts.maybe(answer.event) else texts.what(answer.event),
             texts.title(answer.event),
             background(if (answer.event.level == Level.MAX) WidgetAnswer.MAX else WidgetAnswer.BUSY)
         )

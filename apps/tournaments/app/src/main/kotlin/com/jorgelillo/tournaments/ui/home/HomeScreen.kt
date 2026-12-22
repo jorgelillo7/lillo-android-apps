@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,8 +94,10 @@ internal fun HomeScreen(
         },
         readable = true
     ) {
-        if (library.tournaments.isEmpty()) {
-            Summary(library)
+        // Sorting asks who won each tournament, which for a Swiss one is its whole table: once per library.
+        val sorted = remember(library) { library.sorted }
+        if (sorted.isEmpty()) {
+            Summary(sorted)
             if (short) {
                 Spacer(Modifier.weight(1f))
             } else {
@@ -113,25 +116,24 @@ internal fun HomeScreen(
             return@LilloPage
         }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Summary(library) }
+            item { Summary(sorted) }
             if (short) {
                 item {
                     LilloBigButton(stringResource(R.string.new_tournament), onNew, modifier = Modifier.testTag("new"))
                 }
             }
-            items(library.sorted, key = { it.id }) { TournamentCard(it, onClick = { onOpen(it) }) }
+            items(sorted, key = { it.id }) { TournamentCard(it, onClick = { onOpen(it) }) }
             item { Spacer(Modifier.height(4.dp)) }
         }
     }
 }
 
-/** The library at a glance: how many are running and finished, what to play next, the last champion. */
+/** The library, [sorted], at a glance: how many are running and finished, what to play next, the last champion. */
 @Composable
-private fun Summary(library: Library) {
-    val running = library.sorted.filter { it.champion == null }
-    val finished = library.sorted.filter { it.champion != null }
+private fun Summary(sorted: List<Tournament>) {
+    val (finished, running) = remember(sorted) { sorted.partition { it.isOver } }
     val chips = buildList {
-        if (library.tournaments.isEmpty()) add(HeroChip(stringResource(R.string.hero_first), "hero_first"))
+        if (sorted.isEmpty()) add(HeroChip(stringResource(R.string.hero_first), "hero_first"))
         running.firstOrNull()?.let { next ->
             val pending = Tournaments.pending(next).size
             val text = if (pending > 0) {
@@ -147,7 +149,7 @@ private fun Summary(library: Library) {
     }
     LilloSummaryHero(
         title = stringResource(R.string.hero_title),
-        subtitle = if (library.tournaments.isEmpty()) {
+        subtitle = if (sorted.isEmpty()) {
             stringResource(R.string.hero_none)
         } else {
             listOf(
@@ -167,7 +169,7 @@ private fun Summary(library: Library) {
 
 @Composable
 private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
-    val champion = t.player(t.champion)
+    val champion = remember(t) { t.player(t.champion) }
     Row(
         Modifier
             .fillMaxWidth()
@@ -207,7 +209,7 @@ private fun TournamentCard(t: Tournament, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val pending = Tournaments.pending(t).size
+            val pending = remember(t) { Tournaments.pending(t).size }
             Text(
                 when {
                     champion != null -> stringResource(R.string.status_champion, champion.name)
