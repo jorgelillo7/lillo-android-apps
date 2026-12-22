@@ -10,7 +10,8 @@
 A shot aimed outside the goal SHALL miss. A keeper diving to the wrong side SHALL let any shot
 on target in; a keeper who stays SHALL save a shot down the middle; a low shot to the side the
 keeper dives SHALL be saved, while a top corner SHALL beat an ordinary keeper even when he
-guesses right. A shooter with better aim SHALL land nearer where the player aimed.
+guesses right. A shooter with better aim SHALL land nearer where the player aimed, at every point
+of aim from 1 to 6.
 
 The player must be able to read why a kick went in or not: where they aimed and where the
 keeper went decide it, and the cards only tip it.
@@ -21,13 +22,13 @@ keeper went decide it, and the cards only tip it.
 - **WHEN** the keeper stays **THEN** a shot down the middle is saved
 - **WHEN** a low shot goes to the side the keeper dives **THEN** it is saved
 - **WHEN** a top-corner shot meets an ordinary keeper who guessed right **THEN** it goes in
-- **WHEN** two shooters aim at the same spot **THEN** the one with better aim lands nearer
+- **WHEN** two shooters aim at the same spot **THEN** the one with better aim lands nearer, aim 6 nearer than aim 5
 - *Verifies:* `test_aiming_outside_the_goal_misses`,
   `test_a_dive_to_the_wrong_side_lets_any_shot_on_target_in`,
   `test_a_keeper_who_stays_saves_down_the_middle`,
   `test_a_low_shot_to_the_side_the_keeper_dives_is_saved`,
   `test_a_top_corner_beats_an_ordinary_keeper_who_guesses_right`,
-  `test_better_aim_lands_nearer_the_target`
+  `test_better_aim_lands_nearer_the_target`, `test_every_point_of_aim_lands_nearer_than_the_one_below`
 
 ### Requirement: Real shootout rules
 
@@ -51,11 +52,14 @@ shootout. A manager's trick SHALL repeat one missed kick per shootout.
 
 A keeper card's trick SHALL be able to tell the side of the rival's shot. The rival's keeper
 SHALL learn the player's favourite side over a shootout. The hint SHALL read the keeper of the
-side that is keeping, the AI or a second player.
+side that is keeping, the AI or a second player. Where the rival's keeper dives SHALL be drawn for
+the shooter who takes the kick, so what one shooter is told about it is worth nothing to another.
 
 #### Scenario: hints
 - **WHEN** the keeper has the trick that reads the shot **THEN** the hint names its side every time
 - **WHEN** the player shoots to the same side again and again **THEN** the rival keeper leans that way
+- **WHEN** one shooter is told the keeper's dive and another takes the kick **THEN** the dive agrees with what was told no more often than chance
 - **WHEN** the second side keeps **THEN** the hint reads that side's keeper
 - *Verifies:* `test_info_always_tells_the_side_of_the_rival_shot`,
+  `test_the_dive_belongs_to_the_shooter_who_takes_the_kick`,
   `test_a_keeper_learns_the_players_favourite_side`, `test_hint_reads_the_keeping_side`

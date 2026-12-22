@@ -4,6 +4,7 @@ extends Control
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
 ## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|sudden|duo|curtain|about, --seed=N,
+## --card=<id> (with shoot: in the team and chosen),
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
 const Shootout := preload("res://game/shootout.gd")
@@ -130,7 +131,12 @@ func _ready() -> void:
 					get_tree().create_timer(1.4).timeout.connect(func() -> void: _pack_buttons[0].pressed.emit())
 			elif start == "shoot" or start == "leave":
 				Cup.take(p.run, Cup.offer(p.run)[0])
+				var card := LilloArgs.value("--card", "", args)
+				if card != "":
+					p.run.cards[card] = 1
 				_cup_match()
+				if card != "":
+					_choose(s.lineups[0].map(func(e: Dictionary) -> String: return e.id).find(card))
 				if start == "leave":
 					get_tree().create_timer(0.3).timeout.connect(_ask_to_leave)
 			elif start == "end" or start == "sudden":
@@ -937,10 +943,14 @@ func _choose(i: int) -> void:
 	var trick: String = s.card(s.lineups[_shooter][i]).get("trick", "")
 	if mode == DUO and T.AGAINST_THE_AI.has(trick):
 		_say("%s\n%s" % [T.SHOOT_HELP, T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]], Palette.GOLD)
+	elif trick == "pillo":
+		var dive := s.ai_dive(i)
+		_say("%s\n%s" % [T.TELL[dive + 1] % s.card(s.lineups[_shooter][i]).name, T.SHOOT_HELP], Palette.GOLD)
+		view.lean(dive)
+		return
 	else:
 		_say(T.SHOOT_HELP)
-	if trick == "pillo" and mode == CUP:
-		view.lean(s.lean(s.ai_dive(i)))
+	view.lean(Shootout.CENTRE)
 
 
 func _input(event: InputEvent) -> void:
