@@ -91,6 +91,11 @@ func target() -> Dictionary:
 	return {}
 
 
+## Whether the squad is firing: a wave in range, soldiers left and the run still on.
+func shooting() -> bool:
+	return state == State.RUNNING and soldiers > 0 and not target().is_empty()
+
+
 ## The boss's health left, 0 to 1, once it is awake; -1 when no boss is near.
 func boss_health() -> float:
 	for wave in waves:

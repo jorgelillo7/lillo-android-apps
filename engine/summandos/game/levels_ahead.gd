@@ -32,6 +32,12 @@ func take(mode: int, number: int) -> SummandosLevel:
 	return _levels[key][0]
 
 
+## Whether take() would return level `number` of `mode` at once.
+func ready(mode: int, number: int) -> bool:
+	var key := _key(mode, number)
+	return _levels.has(key) and (not _tasks.has(key) or WorkerThreadPool.is_task_completed(_tasks[key]))
+
+
 ## Waits for every level still being generated.
 func finish() -> void:
 	for key in _tasks:
