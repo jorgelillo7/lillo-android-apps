@@ -56,6 +56,17 @@ static func against(attack: String, elements: Array) -> float:
 	return clampf(result, LEAST, MOST)
 
 
+## What a creature of `elements` hits hard with one of its own.
+static func beats(elements: Array) -> Array:
+	return BEATS.keys().filter(func(e: String) -> bool:
+		return elements.any(func(own: String) -> bool: return BEATS.get(own, []).has(e)))
+
+
+## The attacks that land hard on a creature of `elements`, all of them taken together.
+static func loses_to(elements: Array) -> Array:
+	return BEATS.keys().filter(func(e: String) -> bool: return reads(against(e, elements)) > 0)
+
+
 ## How a result reads: 1 for strong, -1 for weak, 0 for neither.
 static func reads(result: float) -> int:
 	return 0 if absf(result - 1.0) <= EVEN else (1 if result > 1.0 else -1)

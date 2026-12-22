@@ -80,6 +80,7 @@ var standing: Node2D
 ## The hour of the day the map is lit for, 0 to 23.
 var hour := 12
 var _tint: CanvasModulate
+var _lamps: Array[Sprite2D] = []
 var _blades: Sprite2D
 var _bumped := Vector2i(-99, -99)
 var map := ""
@@ -186,11 +187,26 @@ func _open_water() -> Array:
 	return found
 
 
-## Tints the map for the hour and lights the lamps after dark.
+## Sets the hour, and lights the map on show again when it is another one.
+func set_hour(now: int) -> void:
+	if now == hour:
+		return
+	hour = now
+	if map == "":
+		return
+	for old: Node in [_tint] + _lamps:
+		remove_child(old)
+		old.queue_free()
+	_light()
+
+
+## Tints the map for the hour and lights the lamps after dark: it is dark while the creatures of
+## the night are out, and low light for an hour before and two after.
 func _light() -> void:
 	_tint = CanvasModulate.new()
-	var dark := hour >= 21 or hour < 6
-	var low := hour in [6, 7, 19, 20]
+	_lamps.clear()
+	var dark := LillomonMaps.is_night(hour)
+	var low := hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
 	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
 	add_child(_tint)
 	if not (dark or low):
@@ -215,6 +231,7 @@ func _light() -> void:
 				light.position = Vector2(x + 0.5, y - 0.6) * TILE
 				light.scale = Vector2(1.1, 1.1) * GRAIN
 				add_child(light)
+				_lamps.append(light)
 
 
 ## The grass covers the player's feet while they stand in it; `stir` throws a few blades up.
