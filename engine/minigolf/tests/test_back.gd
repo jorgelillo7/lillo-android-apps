@@ -17,6 +17,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	get_tree().paused = false
 	for i in 2:
 		await get_tree().process_frame
 	LilloSettings.wipe(LilloSettings.redirect)
@@ -25,6 +26,84 @@ func after_each() -> void:
 
 func _back() -> void:
 	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func _press(text: String) -> void:
+	for b in game.ui.screens["leave"].find_children("*", "Button", true, false):
+		if b.text == text:
+			b.pressed.emit()
+			return
+	fail_test("no button " + text)
+
+
+## Nothing here waits a frame while the question is up: the paused tree would stop GUT with it.
+func test_leaving_local_play_or_todays_round_asks_once_something_is_played() -> void:
+	game._start_party(["Lola", "Paco"], false)
+	_back()
+	assert_eq(game.ui.current, "menu", "nothing played, nothing to lose")
+	game._start_party(["Lola", "Paco"], false)
+	game.party.record(300, 2)
+	game.ui.show_party_turn(game.party)
+	_back()
+	assert_eq(game.ui.current, "leave", "a scorecard would be lost")
+	assert_true(get_tree().paused)
+	_back()
+	assert_eq(game.ui.current, "party_turn", "back again carries on")
+	assert_false(get_tree().paused)
+	game._play(MinigolfCourses.by_id(game.party.current_hole()))
+	game.ui.hud_back.pressed.emit()
+	assert_eq(game.ui.current, "leave", "the arrow on the hole asks too")
+	_press(game.texts.keep_playing)
+	assert_eq(game.ui.current, "hud")
+	assert_true(game.playing, "the hole goes on where it was")
+	_back()
+	_press(game.texts.leave)
+	assert_eq(game.ui.current, "menu")
+	assert_false(get_tree().paused)
+	game._begin_daily(false)
+	_back()
+	assert_eq(game.ui.current, "menu", "today's round before its first putt")
+	game._begin_daily(false)
+	game.sim.shoot(90.0, 0.1)
+	_back()
+	assert_eq(game.ui.current, "leave", "today's round would start over")
+	assert_true(game._busy(), "a link still waits under the question")
+	_press(game.texts.leave)
+	assert_eq(game.ui.current, "menu")
+
+
+func test_leaving_hole_in_one_asks_once_a_hole_is_made() -> void:
+	game._start_ace()
+	game.sim.shoot(90.0, 0.1)
+	_back()
+	assert_eq(game.ui.current, "menu", "no hole made yet, nothing to lose")
+	game._start_ace()
+	game.ace.record(true)
+	game.ui.show_ace_result(game.ace, 1, false)
+	game.ui.menu_picked.emit()
+	assert_eq(game.ui.current, "leave", "the card's Menu asks too")
+	_press(game.texts.keep_playing)
+	assert_eq(game.ui.current, "ace_result")
+	game._play(game.ace.current_hole())
+	_back()
+	assert_eq(game.ui.current, "leave")
+	_press(game.texts.leave)
+	assert_eq(game.ui.current, "menu")
+	game._start_ace()
+	game.ace.record(true)
+	game.ace.record(false)
+	game.ui.show_ace_result(game.ace, 1, false)
+	_back()
+	assert_eq(game.ui.current, "menu", "a run that is over is left at once")
+
+
+func test_a_finished_local_game_is_left_at_once() -> void:
+	game._start_party(["Lola", "Paco"], false)
+	while not game.party.finished():
+		game.party.record(300, 2)
+	game.ui.show_party_turn(game.party)
+	_back()
+	assert_eq(game.ui.current, "menu")
 
 
 func test_back_on_the_menu_leaves_the_game() -> void:

@@ -2,6 +2,7 @@ package com.jorgelillo.slipper
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
+import kotlin.test.assertFalse
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -45,5 +47,14 @@ class RecetarioFlowTest {
 
         compose.onNodeWithTag("back").performClick()
         compose.waitUntil(5_000) { compose.shown("recetario") }
+
+        compose.onNodeWithTag("recetario").performClick()
+        compose.waitUntil(5_000) { compose.shown("recipe_5") }
+        // An earned recipe opens with grandma's words; one still to earn does nothing.
+        compose.onNodeWithTag("recipe_5").performClick()
+        assertFalse(compose.shown("recipe_words"))
+        compose.onNodeWithTag("recipe_1").performClick()
+        compose.waitUntil(5_000) { compose.shown("recipe_words") }
+        compose.onNodeWithTag("recipe_words").assertTextEquals(resources.getString(R.string.words_tortilla))
     }
 }

@@ -11,6 +11,7 @@ const ESCAPE := -128
 const MAX_SAMPLES := 1200
 
 var points: PackedVector3Array = PackedVector3Array()
+var _falls := 0
 
 
 func record(position: Vector3) -> void:
@@ -18,8 +19,14 @@ func record(position: Vector3) -> void:
 		points.append(position)
 
 
-## Records `sim`'s ball when a sample is due: from the first shot, on the clock's ticks.
+## Records `sim`'s ball when a sample is due: from the first shot, on the clock's ticks. After a fall
+## it waits the penalty where the ball came back, so the ghost arrives at the time its run is worth.
 func follow(sim: MinigolfSim) -> void:
+	while _falls < sim.falls:
+		_falls += 1
+		@warning_ignore("integer_division")
+		for i in MinigolfSim.PENALTY_TICKS / EVERY:
+			record(sim.position)
 	if sim.start_tick >= 0 and sim.elapsed() % EVERY == 0:
 		record(sim.position)
 

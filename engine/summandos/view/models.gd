@@ -28,10 +28,10 @@ const BOSS_EXTENTS := {
 	"Dragon.glb": Vector3(1.14, 0.49, 0.52),
 }
 ## Spare kit on the crossbowman model that the squad does not carry.
-const ARCHER_SPARES := ["Knife_Offhand", "1H_Crossbow", "Knife", "Throwable"]
+const ARCHER_SPARES: Array = SummandosLeaders.ALL.crossbow.spares
 ## Models whose warm tones stay as they are when repainted (the crossbowman's skin, the dragon's
 ## amber eyes); the skeletons' bones take the colour with the rest.
-const SKINNED := ["Rogue_Hooded.glb", "Dragon.glb"]
+const SKINNED := ["Rogue_Hooded.glb", "Barbarian.glb", "Knight.glb", "Mage.glb", "Dragon.glb"]
 
 
 ## Models built by our own scripts and committed (tools/blender/boss.py), so always there.
@@ -87,6 +87,19 @@ static func boss_name(look: Dictionary, texts: Dictionary) -> String:
 	var shown := available(model)
 	var name: String = texts.boss_names.get(shown, "")
 	return name if shown == model else texts.boss_again % name
+
+
+## The leader called `name` playing `animation`, painted like character(); the crossbowman when its
+## model is not there, null without models at all.
+static func leader(name: String, animation: String, height: float, colour: Color, outline: Color, glow := 0.0) -> Node3D:
+	var look := leader_look(name)
+	return character(look.model, animation, height, colour, false, look.spares, outline, glow)
+
+
+## SummandosLeaders.ALL's entry for `name`, or the crossbowman's when its model is not there.
+static func leader_look(name: String) -> Dictionary:
+	var look: Dictionary = SummandosLeaders.ALL.get(name, SummandosLeaders.ALL[SummandosLeaders.FIRST])
+	return look if _path(look.model) != "" else SummandosLeaders.ALL[SummandosLeaders.FIRST]
 
 
 ## The model's texture repainted in `colour` (LilloMaterials.team); `skin` keeps faces and hands in

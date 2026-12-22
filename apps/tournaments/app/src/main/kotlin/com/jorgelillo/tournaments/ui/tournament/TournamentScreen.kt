@@ -51,6 +51,7 @@ import com.jorgelillo.core.designsystem.ConfettiBurst
 import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.R as CoreR
 import com.jorgelillo.core.designsystem.TestTagsAsResourceIds
 import com.jorgelillo.core.designsystem.isShortScreen
@@ -64,6 +65,7 @@ import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.bestOfLabel
 import com.jorgelillo.tournaments.ui.championNames
 import com.jorgelillo.tournaments.ui.formatDay
+import com.jorgelillo.tournaments.ui.setup.Kind
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.random.Random
 import kotlinx.coroutines.launch
@@ -76,7 +78,10 @@ internal fun TournamentScreen(
     onChange: ((Tournament) -> Tournament) -> Unit,
     onDelete: () -> Unit,
     onBack: () -> Unit,
-    exportImage: suspend (Context, Tournament) -> Unit = { context, t -> shareImage(context, t) }
+    exportImage: suspend (Context, Tournament) -> Unit = { context, t -> shareImage(context, t) },
+    onEditNames: () -> Unit = {},
+    /** Another tournament with these players and settings. */
+    onAgain: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -148,6 +153,24 @@ internal fun TournamentScreen(
                     DropdownMenu(expanded = menu, onDismissRequest = {
                         menu = false
                     }, modifier = TestTagsAsResourceIds) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_edit_names)) },
+                            onClick = {
+                                menu = false
+                                onEditNames()
+                            },
+                            modifier = Modifier.testTag("edit_names")
+                        )
+                        if (champions.isNotEmpty()) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_again)) },
+                                onClick = {
+                                    menu = false
+                                    onAgain()
+                                },
+                                modifier = Modifier.testTag("again_menu")
+                            )
+                        }
                         if (Tournaments.canRedraw(t)) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.action_redraw)) },
@@ -196,7 +219,7 @@ internal fun TournamentScreen(
                     }
                 }
             },
-            bottom = { if (!wide) NextStep(t, onChange) }
+            bottom = { if (!wide) NextStep(t, onChange, onAgain) }
         ) {
             val champion = resources.championNames(t)
             val title = stringResource(if (champions.size > 1) R.string.champions_label else R.string.champion_label)
@@ -208,7 +231,7 @@ internal fun TournamentScreen(
                     t.game,
                     formatDay(t.epochDay),
                     resources.bestOfLabel(t.bestOf),
-                    stringResource(if (t.format == Format.SWISS) R.string.format_swiss else R.string.format_elimination)
+                    stringResource(Kind.of(t).label)
                 ).filter { it.isNotBlank() }.joinToString(" · "),
                 color = Arena.Muted,
                 fontSize = 13.sp,
@@ -225,18 +248,18 @@ internal fun TournamentScreen(
                         Tabs(listOf(Tab.MATCHES), Tab.MATCHES) {}
                         Spacer(Modifier.height(8.dp))
                         Box(Modifier.weight(1f).fillMaxWidth()) { MatchList(t, onEdit) }
-                        Column(Modifier.padding(top = 12.dp)) { NextStep(t, onChange) }
+                        Column(Modifier.padding(top = 12.dp)) { NextStep(t, onChange, onAgain) }
                     }
                     Column(Modifier.weight(1f).fillMaxHeight()) {
                         Tabs(sideTabs, sideTab) { tab = it }
                         Spacer(Modifier.height(8.dp))
-                        Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, sideTab, onEdit) }
+                        Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, sideTab, onEdit, onChange) }
                     }
                 }
             } else {
                 if (tabs.size > 1) Tabs(tabs, tab) { tab = it }
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, tab, onEdit) }
+                Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, tab, onEdit, onChange) }
             }
         }
         ConfettiBurst(burst, Arena.Confetti, Modifier.fillMaxSize())
@@ -316,15 +339,24 @@ private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
 }
 
 @Composable
-private fun TabContent(t: Tournament, tab: Tab, onEdit: (Match) -> Unit) = when (tab) {
+private fun TabContent(
+    t: Tournament,
+    tab: Tab,
+    onEdit: (Match) -> Unit,
+    onChange: ((Tournament) -> Tournament) -> Unit
+) = when (tab) {
     Tab.MATCHES -> MatchList(t, onEdit)
     Tab.BRACKET -> BracketView(t, onEdit)
-    Tab.STANDINGS -> StandingsView(t)
+    Tab.STANDINGS -> StandingsView(t, onChange)
 }
 
-/** The one thing to do next, as the big button: next Swiss round, top cut, or nothing. */
+/**
+ * The one thing to do next: the next Swiss round or the top cut as the big button; once it is over,
+ * another with the same people (in the menu only where the height is short).
+ */
 @Composable
-private fun NextStep(t: Tournament, onChange: ((Tournament) -> Tournament) -> Unit) {
+private fun NextStep(t: Tournament, onChange: ((Tournament) -> Tournament) -> Unit, onAgain: () -> Unit) {
+    val short = isShortScreen()
     when {
         Tournaments.canPairNextRound(t) -> LilloBigButton(
             stringResource(
@@ -340,6 +372,12 @@ private fun NextStep(t: Tournament, onChange: ((Tournament) -> Tournament) -> Un
         Tournaments.canStartTopCut(t) -> LilloBigButton(stringResource(R.string.action_start_top_cut, t.topCut), {
             onChange(Tournaments::startTopCut)
         }, modifier = Modifier.testTag("top_cut"))
+
+        t.isOver && !short -> LilloSecondaryButton(
+            stringResource(R.string.action_again),
+            onAgain,
+            Modifier.testTag("again")
+        )
     }
 }
 

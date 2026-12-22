@@ -166,6 +166,50 @@ func test_two_players_are_told_a_trick_only_works_against_the_ai() -> void:
 	assert_string_contains(game._help.text, "solo funciona contra la máquina")
 
 
+func test_the_pillo_is_told_where_the_keeper_goes_and_another_card_brings_him_back() -> void:
+	game.demo = false
+	game._cup_begin()
+	game.p.run.cards["bisonte"] = 1
+	for tries in 12:
+		game.p.run.tries = tries
+		game._cup_match()
+		var lineup: Array = game.s.lineups[0]
+		var bisonte := lineup.map(func(e: Dictionary) -> String: return e.id).find("bisonte")
+		var dive: int = game.s.ai_dive(bisonte)
+		game._choose(bisonte)
+		assert_string_contains(game._help.text, game.T.TELL[dive + 1] % "El Bisonte")
+		await wait_seconds(0.4)
+		assert_almost_eq(game.view.keeper.position.x, -dive * 0.22, 0.01, "and he steps that way")
+		game._choose(1 if bisonte == 0 else 0)
+		await wait_seconds(0.4)
+		assert_almost_eq(game.view.keeper.position.x, 0.0, 0.01, "no other shooter sees it")
+		assert_false(game._help.text.contains("pillado"))
+		if tries > 3 and dive != Shootout.CENTRE:
+			break
+	game.s = null
+	game.demo = true
+
+
+func test_the_last_card_left_says_its_own_line_though_nobody_tapped_it() -> void:
+	game.demo = false
+	game._cup_begin()
+	game.p.run.cards["bisonte"] = 1
+	game._cup_match()
+	var last := func(id: String) -> void:
+		var lineup: Array = game.s.lineups[game.s.turn()]
+		var at := lineup.map(func(e: Dictionary) -> String: return e.id).find(id)
+		game.s.used[game.s.turn()] = range(lineup.size()).filter(func(i: int) -> bool: return i != at)
+		game._next()
+		assert_eq(game.chosen, at)
+	last.call("bisonte")
+	assert_string_contains(game._help.text, "El Bisonte le ha pillado")
+	game._duo_begin("manu", "fabio")
+	last.call("manu")
+	assert_string_contains(game._help.text, "solo funciona contra la máquina")
+	game.s = null
+	game.demo = true
+
+
 func test_the_sound_switch_is_kept_between_launches() -> void:
 	game.demo = false
 	game._toggle_sound()

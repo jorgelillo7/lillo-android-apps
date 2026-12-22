@@ -13,10 +13,8 @@ const LEFT := -1
 const CENTRE := 0
 const RIGHT := 1
 
-## Spread of a shot round where it was aimed: from SPREAD_BEST at aim 5 to SPREAD_BEST + 4 *
-## SPREAD_STEP at aim 1.
-const SPREAD_BEST := 0.05
-const SPREAD_STEP := 0.045
+## Spread of a shot round where it was aimed, for aim 1 to 6: a standard deviation each way.
+const SCATTER := [0.23, 0.185, 0.14, 0.095, 0.05, 0.02]
 ## Height a diving keeper covers on his side: REACH_BASE + REACH_STEP per point of reach, less
 ## POWER_BEATS per point of the shooter's power.
 const REACH_BASE := 0.4
@@ -150,14 +148,15 @@ func ai_shooter() -> int:
 
 
 ## Where the rival keeper dives against the player's `shooter_index`: his habit, tilted towards the
-## side the player has shot to most, and kept in the centre more against the audio trick.
+## side the player has shot to most, and kept in the centre more against the audio trick. The draw
+## is the shooter's own: what the pillo is told says nothing of the dive another shooter would meet.
 func ai_dive(shooter_index: int) -> int:
 	var weights: Array = (HABITS[rival].dive as Array).duplicate()
 	weights[0] += _player_sides[0] * READS
 	weights[2] += _player_sides[2] * READS
 	if card(lineups[0][shooter_index]).get("trick", "") == "audio":
 		weights[1] += 70
-	return _pick(_rng(1), weights)
+	return _pick(_rng(1 + 16 * shooter_index), weights)
 
 
 ## Where the rival aims with `shooter_index`: his habit's side, a height from low to high, or a
@@ -171,13 +170,13 @@ func ai_aim(shooter_index: int) -> Vector2:
 	return Vector2(x, rng.randf_range(0.1, 0.8))
 
 
-## Which way the rival keeper leans before the player's kick, shown with the pillo trick: right
-## three times out of four.
-func lean(dive: int) -> int:
-	var rng := _rng(3)
-	if rng.randi_range(1, 4) == 1:
-		return [LEFT, CENTRE, RIGHT][rng.randi_range(0, 2)]
-	return dive
+## How far a shot by `entry` ({id, level}) may fall from where it is aimed: a standard deviation.
+static func scatter(entry: Dictionary) -> float:
+	var c := Cards.by_id(entry.id)
+	var trick: String = c.get("trick", "")
+	if trick == "todo_o_nada":
+		return 0.0
+	return SCATTER[Cards.stat(c, "pun", entry.level) - 1] * (0.5 if trick == "colocador" else 1.0)
 
 
 ## The side a shot is going to, as the keeper of `keeping_side` senses it: always with info, six
@@ -210,16 +209,12 @@ func kick(side: int, index: int, aim: Vector2, dive: int) -> Dictionary:
 	var k := card(k_entry)
 	var rng := _rng(5)
 	var pot := Cards.stat(s, "pot", entry.level)
-	var pun := Cards.stat(s, "pun", entry.level)
 	var trick: String = s.get("trick", "")
-	var spread := SPREAD_BEST + (5 - mini(pun, 5)) * SPREAD_STEP
-	if trick == "colocador":
-		spread *= 0.5
+	var spread := scatter(entry)
 	var at := aim + Vector2(rng.randfn(0.0, spread), rng.randfn(0.0, spread))
 	var why := ""
 	var keeper_falls := false
 	if trick == "todo_o_nada":
-		at = aim
 		if rng.randi_range(1, 100) <= 20:
 			at.y = 1.35
 			why = "todo_o_nada"

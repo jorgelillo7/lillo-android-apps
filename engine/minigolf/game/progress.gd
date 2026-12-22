@@ -29,11 +29,24 @@ static func record(hole_id: String, ticks: int, path := LilloSettings.PATH) -> b
 ## on `twist`: a course hole and a daily hole on a twist that counts for bests keep the better time;
 ## a twisted round, a challenge, Normal, Hole in one and local play never change the courses'
 ## progress.
-## True when it set a new best.
-static func record_hole(mode: String, hole_id: String, ticks: int, twist: int, path := LilloSettings.PATH) -> bool:
-	if mode == "course" or (mode == "daily" and MinigolfTwist.counts_for_bests(twist)):
-		return record(hole_id, ticks, path)
-	return false
+## True when it set a new best; `ghost`, the run's path, is then kept to race against.
+static func record_hole(mode: String, hole_id: String, ticks: int, twist: int, path := LilloSettings.PATH,
+		ghost: MinigolfGhost = null) -> bool:
+	if mode != "course" and not (mode == "daily" and MinigolfTwist.counts_for_bests(twist)):
+		return false
+	if not record(hole_id, ticks, path):
+		return false
+	if ghost:
+		LilloSettings.write("ghost_" + hole_id, [ticks, ghost.encode()], path)
+	return true
+
+
+## The path of the player's best run on a hole, null when it was set before paths were kept.
+static func best_ghost(hole_id: String, path := LilloSettings.PATH) -> MinigolfGhost:
+	var kept: Variant = LilloSettings.read("ghost_" + hole_id, [], path)
+	if not kept is Array or kept.size() != 2 or not kept[1] is PackedByteArray or kept[0] != best(hole_id, path):
+		return null
+	return MinigolfGhost.decode(kept[1]).get("ghost")
 
 
 ## Normal's round under way: the scores of the holes played so far; empty when none is.

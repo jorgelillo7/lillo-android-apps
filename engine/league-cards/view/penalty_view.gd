@@ -25,6 +25,7 @@ var marker: MeshInstance3D
 var _actors: Node3D
 ## The tweens of the kick in flight, so a shootout left half-way can stop it.
 var _kick_tweens: Array[Tween] = []
+var _lean: Tween
 
 
 func _ready() -> void:
@@ -120,6 +121,8 @@ func reset_ball() -> void:
 	ball.position = Vector3(0, 0.11, SPOT_Z)
 	ball.rotation = Vector3.ZERO
 	marker.visible = false
+	if _lean:
+		_lean.kill()
 	if keeper:
 		keeper.position = Vector3(0, 0, GOAL_Z - 0.25)
 		keeper.rotation = Vector3.ZERO
@@ -137,10 +140,12 @@ func show_aim(at: Variant) -> void:
 		marker.position = goal_point(at, -0.05)
 
 
-## The keeper leans a little towards `side` (the pillo trick's tell).
+## The keeper steps a little towards `side` (the pillo trick's tell), or back to the middle with 0.
 func lean(side: int) -> void:
-	if keeper:
-		create_tween().tween_property(keeper, "position:x", -side * 0.22, 0.35)
+	if _lean:
+		_lean.kill()
+	_lean = create_tween()
+	_lean.tween_property(keeper, "position:x", -side * 0.22, 0.35)
 
 
 ## Plays a kick: the run-up, the strike, the ball to `at` and the keeper's dive to `dive`;

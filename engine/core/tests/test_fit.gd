@@ -36,6 +36,25 @@ func test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn() -> void:
 	assert_eq(card.get_global_rect(), Rect2(0, 90, 720, 1000))
 
 
+func test_a_centred_card_shrinks_about_the_middle_only_when_it_must() -> void:
+	for need in [Vector2(500, 600), Vector2(500, 1000), Vector2(900, 600)]:
+		var screen := Control.new()
+		add_child_autofree(screen)
+		screen.size = Vector2(720, 800)
+		var centre := CenterContainer.new()
+		centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+		screen.add_child(centre)
+		var card := PanelContainer.new()
+		card.custom_minimum_size = need
+		centre.add_child(card)
+		LilloFit.centre(centre, card)
+		await wait_process_frames(3)
+		var shown := card.get_global_rect()
+		assert_true(Rect2(9, 9, 702, 782).encloses(shown), "%s shows at %s" % [need, shown])
+		assert_almost_eq(shown.get_center(), Vector2(360, 400), Vector2.ONE)
+		assert_eq(shown.size == need, need == Vector2(500, 600))
+
+
 func test_a_card_freed_before_its_fit_leaves_no_error() -> void:
 	var screen := Control.new()
 	add_child_autofree(screen)

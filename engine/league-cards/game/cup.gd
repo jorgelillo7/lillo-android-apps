@@ -103,8 +103,9 @@ static func rival(run: Dictionary) -> String:
 	return run.alive[at ^ 1]
 
 
-## This round's pack: three different options, each a card id or a boost, never a card the team
-## already has at Cards.MAX_LEVEL or above, the same however often it is asked for. Stored in the run once drawn.
+## This round's pack: three different options, each a card id or a boost, and none that would change
+## nothing: a card the team has at Cards.MAX_LEVEL or that does not grow, a training that raises
+## nobody. The same however often it is asked for; stored in the run once drawn.
 static func offer(run: Dictionary) -> Array:
 	if not run.offer.is_empty():
 		return run.offer
@@ -117,6 +118,8 @@ static func offer(run: Dictionary) -> Array:
 		var option := ""
 		if rng.randi_range(1, 100) <= BOOST_CHANCE:
 			option = BOOST_SHOOTERS if rng.randi_range(0, 2) > 0 else BOOST_KEEPER
+			if _trained(run, option).is_empty():
+				continue
 		else:
 			var odds: Dictionary = PACK_ODDS[mini(run.round, PACK_ODDS.size() - 1)]
 			var roll := rng.randi_range(1, 100)
@@ -126,10 +129,10 @@ static func offer(run: Dictionary) -> Array:
 				if roll <= 0:
 					rarity = r
 					break
-			# The youth cards every team starts with are never offered, nor a card the team already
-			# has at the top level: keeping it would do nothing.
+			# The youth cards every team starts with are never offered.
 			var pool := Cards.of_rarity(rarity).filter(func(card: Dictionary) -> bool:
-				return not Cards.STARTERS.has(card.id) and int(run.cards.get(card.id, 0)) < Cards.MAX_LEVEL)
+				var level := int(run.cards.get(card.id, 0))
+				return not Cards.STARTERS.has(card.id) and (level == 0 or (level < Cards.MAX_LEVEL and Cards.grows(card, level))))
 			if pool.is_empty():
 				continue
 			option = pool[rng.randi_range(0, pool.size() - 1)].id
@@ -143,17 +146,20 @@ static func is_boost(option: String) -> bool:
 	return option == BOOST_SHOOTERS or option == BOOST_KEEPER
 
 
+## The ids of the cards the training `option` would raise a level.
+static func _trained(run: Dictionary, option: String) -> Array:
+	var side: Array = [P.keeper(run)] if option == BOOST_KEEPER else P.lineup(run)
+	return side.filter(func(e: Dictionary) -> bool:
+		return e.level < BOOST_MAX_LEVEL and Cards.grows(Cards.by_id(e.id), e.level)).map(func(e: Dictionary) -> String: return e.id)
+
+
 ## Keeps one option of this round's pack. Returns what happened: "new", "up", "max" for a card,
 ## "boost" for training.
 static func take(run: Dictionary, option: String) -> String:
 	run.picked = true
-	if option == BOOST_KEEPER:
-		var k := P.keeper(run)
-		run.cards[k.id] = mini(int(run.cards[k.id]) + 1, BOOST_MAX_LEVEL)
-		return "boost"
-	if option == BOOST_SHOOTERS:
-		for e in P.lineup(run):
-			run.cards[e.id] = mini(int(run.cards[e.id]) + 1, BOOST_MAX_LEVEL)
+	if is_boost(option):
+		for id in _trained(run, option):
+			run.cards[id] = int(run.cards[id]) + 1
 		return "boost"
 	return P.add_card(run, option)
 
