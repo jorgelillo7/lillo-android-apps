@@ -583,3 +583,142 @@ func test_a_two_player_game_is_also_the_next_shootout_for_the_notice() -> void:
 	assert_eq(game._notice, "", "gone after any shootout")
 	for l in _shown().find_children("*", "Label", true, false):
 		assert_ne(l.text, game.T.LEFT_MIDWAY)
+
+
+func _words(root: Node, kind: String) -> Array:
+	return root.find_children("*", kind, true, false).filter(func(c: Node) -> bool: return not c.is_queued_for_deletion()) \
+		.map(func(c: Node) -> String: return c.text)
+
+
+## A tournament shootout with nothing playing by itself, the run saved in the test's own file.
+func _shootout() -> void:
+	game.demo = false
+	game._cup_begin()
+	game._cup_match()
+
+
+func test_the_strongest_shooter_is_chosen_already_and_another_tap_changes_it() -> void:
+	_shootout()
+	assert_eq(game.chosen, game.s.available(0)[0])
+	assert_string_contains(game._help.text, game.T.SHOOT_HELP, "the first thing asked is the drag")
+	game._choose(game.chosen)
+	assert_eq(game.chosen, game.s.available(0)[0], "a tap on the chosen one changes nothing")
+	game._choose(2)
+	assert_eq(game.chosen, 2)
+	game.demo = true
+
+
+func test_the_circle_is_as_wide_as_the_chosen_shooter_s_shots_spread_and_the_ball_leaves_its_mark() -> void:
+	_shootout()
+	var at: Vector2 = game.view.goal_to_screen(Vector2(0.5, 0.5))
+	for i in game.s.lineups[0].size():
+		game._choose(i)
+		_touch(0, true, at)
+		_slide(0, at)
+		assert_true(game.view.marker.visible)
+		assert_almost_eq(game.view.aim_radius, 2.0 * Shootout.scatter(game.s.lineups[0][i]), 0.0001)
+		_touch(0, false, at, true)
+	game._choose(1)
+	_touch(0, true, at)
+	_touch(0, false, at)
+	assert_true(game.view.marker.visible, "it stays on during the kick")
+	assert_null(game.view.landed_at)
+	await wait_seconds(2.2)
+	assert_eq(game.view.landed_at, game.s.kicks[0].at, "the mark is where the ball went, not where it was aimed")
+	await wait_seconds(1.8)
+	assert_false(game.view.marker.visible, "gone with the ball back on the spot")
+	game.demo = true
+
+
+func test_the_rival_waits_until_the_player_picks_a_side() -> void:
+	_shootout()
+	game._shoot(Vector2(0.5, 0.5))
+	await wait_seconds(4.2)
+	if game.s.kicks[0].result == "retake":
+		game._shoot(Vector2(0.5, 0.5))
+		await wait_seconds(4.2)
+	var taken: int = game.s.kicks.size()
+	assert_true(game._keeping)
+	await wait_seconds(4.0)
+	assert_eq(game.s.kicks.size(), taken, "no clock")
+	game._pick_dive(Vector2(10, 300))
+	assert_false(game._keeping, "picked once")
+	assert_true(game.busy)
+	await wait_seconds(2.0)
+	assert_eq(game.s.kicks.size(), taken + 1)
+	assert_eq(game.s.kicks[-1].dive, Shootout.LEFT)
+	assert_false(game.view.marker.visible, "the rival's aim is not shown")
+	game.demo = true
+
+
+func test_the_pack_leads_straight_to_the_shootout() -> void:
+	game._cup_begin()
+	assert_eq(_shown().find_children("*", "ProgressBar", true, false).size(), 0)
+	assert_false(_words(_shown(), "Label").has("POTENCIA"), "the bracket has no chart")
+	game._pack()
+	assert_true(_words(_shown(), "Label").has("POTENCIA"), "the pack does")
+	game._pack_buttons[0].pressed.emit()
+	for b in _shown().find_children("*", "Button", true, false):
+		if b.text == "ME QUEDO ESTA":
+			b.pressed.emit()
+	await wait_seconds(1.1)
+	assert_eq(game.screen, "shootout")
+	assert_true(game.p.run.playing)
+
+
+func test_the_marked_card_says_its_trick_and_every_manager_shows_theirs() -> void:
+	game._cup_begin()
+	game.p.run.offer = ["tanque", "ariete", Cup.BOOST_KEEPER]
+	game._pack()
+	var says: Label = _shown().find_child("Says", true, false)
+	assert_eq(says.text, "")
+	game._pack_buttons[0].pressed.emit()
+	assert_eq(says.text, Cards.TRICKS.canon)
+	game._pack_buttons[1].pressed.emit()
+	assert_eq(says.text, "", "a card with no trick says nothing")
+	game._pick_seat("¿QUIÉN ERES?", "", func(_seat: String) -> void: pass)
+	var words := _words(_shown(), "Label")
+	for seat in game.P.SEATS:
+		assert_has(words, game.P.manager_name(seat))
+		assert_has(words, game.T.TRICKS_SHORT[Cards.by_id(seat).trick], seat)
+	for b in _shown().find_children("*", "Button", true, false):
+		assert_eq(b.tooltip_text, "", "no phone shows a tooltip")
+
+
+func test_the_shot_and_the_save_each_have_their_half_of_the_tip() -> void:
+	for rival in Shootout.HABITS:
+		var aim: Array = Shootout.HABITS[rival].aim
+		var told: String = game.T.SHOTS_TIP.get(rival, "")
+		if aim[0] != aim[2]:
+			assert_string_contains(told, "izquierda" if aim[0] > aim[2] else "derecha", rival)
+		assert_true(game.T.HABIT_TIP.has(rival))
+		var dive: Array = Shootout.HABITS[rival].dive
+		if dive[0] != dive[2]:
+			assert_string_contains(game.T.DIVES_TIP.get(rival, game.T.HABIT_TIP[rival]), "izquierda" if dive[0] > dive[2] else "derecha", rival)
+	_shootout()
+	game.s.rival = "pablo"
+	game._shooter = 1
+	game._keep()
+	assert_string_contains(game._help.text, "chuta casi siempre a la derecha")
+	assert_string_contains(game._help.text, game.T.KEEP_HELP)
+	game.demo = true
+
+
+func test_a_trick_is_said_from_the_second_kick_on_or_once_tapped() -> void:
+	_shootout()
+	var ruben: int = game.s.lineups[0].map(func(e: Dictionary) -> String: return e.id).find("ruben")
+	game._choose(ruben)
+	assert_string_contains(game._help.text, Cards.TRICKS.todo_o_nada)
+	assert_false(game._help.text.contains(game.T.SHOOT_HELP))
+	game.demo = true
+
+
+func test_a_goal_a_save_and_a_miss_sound_different() -> void:
+	var heard := []
+	game.view.sound.connect(func(name: String, pitch: float) -> void: heard.append([name, pitch]))
+	for result in ["goal", "save", "miss", "post"]:
+		game.view._after(result, Vector3.ZERO)
+	assert_eq(heard.size(), 4)
+	for i in 4:
+		assert_eq(heard.count(heard[i]), 1)
+	game.view.stop_kick()

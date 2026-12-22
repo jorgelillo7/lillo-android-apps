@@ -40,11 +40,12 @@ const TELL := ["%s le ha pillado: se va a la izquierda", "%s le ha pillado: se q
 	"%s le ha pillado: se va a la derecha"]
 
 const SHOOT_HELP := "Arrastra el dedo a la portería y suelta para chutar"
+## With two players, over the shot.
+const SHOOTS := "Chuta %s"
 const KEEP_HELP := "Toca izquierda, centro o derecha para tirarte"
-const PICK_HELP := "Elige quién tira"
 
-## Lloriquín on each rival's habits: one true tip before the shootout. Sides as the screen shows
-## them (the camera is always behind the ball), matching shootout.gd HABITS.
+## Lloriquín on each rival's habits, whole on the bracket. Sides as the screen shows them (the camera
+## is always behind the ball), matching shootout.gd HABITS.
 const HABIT_TIP := {
 	"manu": "ManuPodcast se queda mucho en el centro: está escuchando un audio de 9:47",
 	"fabio": "LlorosFabio se tira casi siempre a la derecha, y chuta a la izquierda",
@@ -54,6 +55,18 @@ const HABIT_TIP := {
 	"javi": "NostraJavi lo ve clarísimo: se tira a la izquierda. Casi siempre",
 	"gafe": "LilloGafe: ni él sabe adónde va. Que no te mire",
 	"guest": "El Invitado va donde puede",
+}
+## The half of a tip about where they shoot, for whoever keeps, and what is left of it for whoever
+## shoots. A rival not here has no side of their own to shoot to, and their whole tip is about the dive.
+const SHOTS_TIP := {
+	"fabio": "LlorosFabio chuta casi siempre a la izquierda",
+	"pablo": "PabloChanchus chuta casi siempre a la derecha. Al límite de lo legal",
+	"ruben": "RubenTodoONada a veces la pica por el centro",
+}
+const DIVES_TIP := {
+	"fabio": "LlorosFabio se tira casi siempre a la derecha",
+	"pablo": "",
+	"ruben": "RubenTodoONada se tira siempre",
 }
 
 ## Lloriquín after a kick, by what happened and to whom.

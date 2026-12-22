@@ -62,6 +62,53 @@ the home, SHALL move up and then shrink (core `LilloFit`) until all of it shows,
 - **WHEN** the home, the manager picker, the bracket, the team, the pack and the end of a shootout are shown on 3:2, 4:3 and almost square upright screens, and sideways **THEN** each one ends inside the screen
 - *Verifies:* `test_every_screen_fits_a_short_upright_one`
 
+### Requirement: The aim shows what the card can do
+
+While the player drags, a circle on the goal SHALL show where the shot can fall: twice the spread of
+the shooter chosen, the one the rules use, gold on the goal and red outside it, with four ticks round
+it that show past the finger. Once the ball is on its way the circle SHALL stay, dimmed, and a mark
+SHALL show where the ball crossed, which may not be where it was aimed, until the ball is back on the
+spot. The rival's aim SHALL not be shown, nor a second player's before the ball is struck. A goal, a save, the post
+and a shot off target SHALL sound different.
+
+#### Scenario: the circle and the mark
+- **WHEN** another shooter is chosen **THEN** the circle takes that shooter's spread
+- **WHEN** the ball has crossed the goal's face **THEN** the mark is where it went and the circle is still there; both go with the next kick
+- **WHEN** a kick ends in a goal, a save, off the post or wide **THEN** each has its own sound
+- *Verifies:* `test_the_circle_is_as_wide_as_the_chosen_shooter_s_shots_spread_and_the_ball_leaves_its_mark`,
+  `test_a_goal_a_save_and_a_miss_sound_different`
+
+### Requirement: Straight to the kick, with no clock
+
+The strongest shooter left SHALL be chosen when the player's turn comes, and a tap on another card
+changes it. Keeping a card of the tournament's pack SHALL lead to the shootout. The chart SHALL be on
+the pack, where there is something to choose, and not on the bracket. The rival SHALL shoot only once
+the player has picked where to dive, as with two players.
+
+#### Scenario: fewer steps
+- **WHEN** the player's turn comes **THEN** the strongest shooter left is chosen and the line says to drag
+- **WHEN** a card of the tournament's pack is kept **THEN** the shootout starts
+- **WHEN** it is the rival's kick **THEN** nothing happens until a side is picked, and then the kick plays once
+- *Verifies:* `test_the_strongest_shooter_is_chosen_already_and_another_tap_changes_it`,
+  `test_the_pack_leads_straight_to_the_shootout`, `test_the_rival_waits_until_the_player_picks_a_side`
+
+### Requirement: A card says what it does
+
+The marked card of a pack SHALL say its trick in a sentence, and so SHALL the chosen shooter over the
+shootout, once tapped and from a side's second kick on; the first asks for the drag. The manager
+picker SHALL show each manager's trick under the name. Lloriquín's tip SHALL be whole on the bracket
+and in halves in the shootout: how the rival's keeper dives while the player shoots, and where the
+rival shoots, for those with a favourite side, while the player keeps.
+
+#### Scenario: words where they serve
+- **WHEN** a card is marked in the pack **THEN** its trick is on screen, and nothing for a card with none
+- **WHEN** the manager picker opens **THEN** each button has the manager's name and trick
+- **WHEN** a card is tapped, or its side has kicked before **THEN** its trick takes the place of how to shoot
+- **WHEN** the player keeps against PabloChanchus **THEN** the line says he nearly always shoots to the right
+- *Verifies:* `test_the_marked_card_says_its_trick_and_every_manager_shows_theirs`,
+  `test_a_trick_is_said_from_the_second_kick_on_or_once_tapped`,
+  `test_the_shot_and_the_save_each_have_their_half_of_the_tip`
+
 ### Requirement: One finger takes the shot
 
 A shot SHALL be aimed and taken by the finger that started the drag: another touch SHALL neither move

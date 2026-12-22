@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Exports the release APK (slim engine, arm64), installs it clean on the running emulator and plays
 # through a tournament: the home, TORNEO, "¿Quién eres?" (Rubén), the bracket, the pack (keep the
-# middle card and confirm), then the quarter-final: three kicks (a shooter picked from the hand, a drag to the
-# goal) and three saves (a tap on a side). Then two players: managers, packs, a shot behind the
+# middle card and confirm), which leads straight to the quarter-final: three kicks (a shooter picked from
+# the hand, a drag to the goal) and three saves (a tap on a side, which is what the rival waits for). Then two players: managers, packs, a shot behind the
 # curtain and the dive. Fails on a crash, the process gone, or any error Godot logs
 # (a script error, a missing resource the export left out). Run it before every Play upload: the
 # editor and the tests never run the exported build.
@@ -28,12 +28,10 @@ at 0.50 0.761 4       # TORNEO
 shot who
 at 0.30 0.350 4       # RubenTodoONada
 shot bracket
-at 0.50 0.606 5       # ABRIR EL SOBRE (Lloriquín's tip above may take one line or two)
+at 0.50 0.425 5       # ABRIR EL SOBRE (Lloriquín's tip above may take one line or two)
 shot pack
 at 0.50 0.272 2       # the middle card
-at 0.50 0.568 4       # ME QUEDO ESTA
-shot bracket_after_pack
-at 0.50 0.606 5       # ¡A LOS PENALTIS!
+at 0.50 0.607 6       # ME QUEDO ESTA, and to the shootout
 shot shootout
 for corner in "0.50 0.78 0.47" "0.18 0.24 0.50" "0.82 0.70 0.55"; do
   kick $corner          # the player shoots
@@ -51,9 +49,9 @@ at 0.50 0.739 3       # 2 JUGADORES (measured on the home with the notice, 1080x
 at 0.30 0.233 3       # player 1: ManuPodcast
 at 0.30 0.233 4       # player 2: the first left, LlorosFabio
 at 0.50 0.272 2       # player 1 marks the middle card
-at 0.50 0.568 4       # ME QUEDO ESTA
+at 0.50 0.607 4       # ME QUEDO ESTA
 at 0.50 0.272 2       # player 2 marks the middle card
-at 0.50 0.568 5       # ME QUEDO ESTA
+at 0.50 0.607 5       # ME QUEDO ESTA
 shot duo
 at 0.50 0.92 1
 "$ADB" shell input swipe "$(px 0.5)" "$(py 0.66)" "$(px 0.78)" "$(py 0.47)" 400

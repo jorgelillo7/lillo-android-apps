@@ -3,8 +3,8 @@ extends Control
 ## knockout, a pack before each match to keep one card, retry a lost match with the same team) and
 ## two players on one phone (each picks a manager and a card, then they take turns: the shooter
 ## drags to the goal, passes the phone, the keeper picks a side).
-## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|leave|end|sudden|duo|curtain|about, --seed=N,
-## --card=<id> (with shoot: in the team and chosen),
+## Options after `--`: --me=<seat>, --screen=home|who|bracket|pack|pick|shoot|keep|leave|end|sudden|duo|curtain|about, --seed=N,
+## --card=<id> (with shoot: in the team and chosen), --aim=<x>,<y> (with shoot: a finger on the goal there),
 ## --demo (the player's side kicks and dives by itself, for screenshots).
 
 const Shootout := preload("res://game/shootout.gd")
@@ -17,8 +17,6 @@ const PenaltyView := preload("res://view/penalty_view.gd")
 const UI := preload("res://view/ui.gd")
 
 const SAVE_KEY := "penaltis"
-## Seconds the player has to pick a side before the AI rival starts the run-up.
-const KEEP_WAIT := 1.3
 const RARITY_COLOUR := {"comun": Color("8d8aa3"), "plata": Color("c9d3dd"), "oro": Color("ffc83d"), "leyenda": Color("b46cff")}
 const BOOST_COLOUR := Color("5fd86b")
 const CONFETTI: Array[Color] = [Color("ffc83d"), Color("ff7a3d"), Color.WHITE]
@@ -50,7 +48,8 @@ var chosen := -1
 var busy := false
 var _keeping := false
 var _shooter := 0
-var _dive := Shootout.CENTRE
+## The kick to keep: who takes it, by lineup index.
+var _kicker := 0
 var _dragging := false
 ## The touch that is aiming; any other is ignored until it lifts.
 var _finger := 0
@@ -123,13 +122,13 @@ func _ready() -> void:
 	match start:
 		"who":
 			_pick_seat("¿QUIÉN ERES?", "", func(seat: String) -> void: _home())
-		"bracket", "pack", "pick", "shoot", "leave", "end", "sudden":
+		"bracket", "pack", "pick", "shoot", "keep", "leave", "end", "sudden":
 			_new_cup()
 			if start == "pack" or start == "pick":
 				_pack()
 				if start == "pick":
 					get_tree().create_timer(1.4).timeout.connect(func() -> void: _pack_buttons[0].pressed.emit())
-			elif start == "shoot" or start == "leave":
+			elif start in ["shoot", "keep", "leave"]:
 				Cup.take(p.run, Cup.offer(p.run)[0])
 				var card := LilloArgs.value("--card", "", args)
 				if card != "":
@@ -137,6 +136,13 @@ func _ready() -> void:
 				_cup_match()
 				if card != "":
 					_choose(s.lineups[0].map(func(e: Dictionary) -> String: return e.id).find(card))
+				var finger := LilloArgs.value("--aim", "", args).split_floats(",")
+				if finger.size() == 2:
+					view.show_aim(Vector2(finger[0], finger[1]), _scatter(chosen))
+				if start == "keep":
+					s.kicks.append({"side": 0, "result": "goal"})
+					s.goals = [1, 0]
+					_next()
 				if start == "leave":
 					get_tree().create_timer(0.3).timeout.connect(_ask_to_leave)
 			elif start == "end" or start == "sudden":
@@ -393,27 +399,39 @@ func _pick_seat(heading: String, exclude: String, then: Callable, remember := tr
 		if seat == exclude:
 			continue
 		var card := Cards.by_id(seat)
-		var b := UI.button(P.manager_name(seat), Palette.fill(seat), func() -> void:
+		var b := UI.button("", Palette.fill(seat), func() -> void:
 			if remember:
 				p.seat = seat
 				_save()
 			then.call(seat), UI.TEXT_S, 84)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = T.TRICKS_SHORT.get(card.get("trick", ""), "")
-		_face_on(b, seat)
+		_face_on(b, seat, T.TRICKS_SHORT.get(card.get("trick", ""), ""))
 		grid.add_child(b)
 	column.add_child(grid)
 	column.add_child(UI.label("Tu mánager juega en tu equipo, con su manía.", false, UI.TEXT_S, Palette.MUTED))
 	column.add_child(UI.button("VOLVER", Palette.SECONDARY, _home, UI.BUTTON, 60))
 
 
-func _face_on(b: Button, id: String) -> void:
-	var face := "res://assets/avatars/%s.png" % id
-	if ResourceLoader.exists(face):
-		b.icon = load(face)
-		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 60)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+## Lays a manager's face, name and `trick` on their button of the picker.
+func _face_on(b: Button, id: String, trick: String) -> void:
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	line.add_theme_constant_override("separation", 10)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(line)
+	var face := UI.avatar(id, 60)
+	if face:
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(face)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_theme_constant_override("separation", -2)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(words)
+	for text in [[P.manager_name(id), Color.WHITE], [trick, Palette.GOLD]]:
+		var label := UI.label(text[0], false, UI.TEXT_S, text[1], true, false)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		words.add_child(label)
 
 
 # --- Tournament -------------------------------------------------------------------------------
@@ -460,8 +478,6 @@ func _bracket() -> void:
 		grid.add_child(_match_row(a, b, mine))
 	column.add_child(grid)
 	column.add_child(UI.label(T.HABIT_TIP.get(rival, ""), false, UI.TEXT_S, Palette.REPORTER))
-	if not _wide():
-		_stat_chart(column, P.side_stats(run), Cup.rival_stats(run), run.seat, rival, {})
 	_notice_label(column)
 	if int(run.tries) > 0:
 		column.add_child(UI.label("Intento %d" % (int(run.tries) + 1), false, UI.TEXT_S, Palette.MUTED))
@@ -511,15 +527,15 @@ func _team() -> void:
 	column.add_child(UI.button("VOLVER", Palette.BRAND, _bracket, UI.BUTTON_MAIN, 72))
 
 
-## This round's pack: three options, keep one.
+## This round's pack: three options, keep one, and straight to the shootout.
 func _pack() -> void:
 	var run: Dictionary = p.run
 	_offer(run, "SOBRE: QUÉDATE UNA", Cup.rival_stats(run), Cup.rival(run),
-		func(_r: String) -> void: _bracket(), _bracket)
+		func(_r: String) -> void: _cup_match(), _bracket)
 
 
-## Shows `run`'s pack as three cards. Tapping one marks it and shows what it does to the team next
-## to the rival (`rival` stats of `rival_seat`); confirming keeps it and runs `then` with what
+## Shows `run`'s pack as three cards. Tapping one marks it, says its trick and shows what it does to
+## the team next to the rival (`rival` stats of `rival_seat`); confirming keeps it and runs `then` with what
 ## happened. Back goes to `up`; `marked` is the option marked before the phone turned.
 func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: String, then: Callable,
 		up: Callable, marked := "") -> void:
@@ -547,6 +563,12 @@ func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: Str
 	body.add_child(right)
 	var chart := VBoxContainer.new()
 	right.add_child(chart)
+	# Its two lines are kept from the start, so marking a card moves nothing.
+	var says := UI.label("", false, UI.TEXT_S, Palette.GOLD)
+	says.name = "Says"
+	says.custom_minimum_size = Vector2(0, 56)
+	says.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	right.add_child(says)
 	var keep := UI.button("Toca una carta", Palette.BRAND, func() -> void: pass, UI.BUTTON_MAIN, 72 if wide else 84, false)
 	right.add_child(keep)
 	var mine := P.side_stats(run)
@@ -566,6 +588,7 @@ func _offer(run: Dictionary, heading: String, rival: Dictionary, rival_seat: Str
 		for c in chart.get_children():
 			c.queue_free()
 		_stat_chart(chart, mine, rival, run.seat, rival_seat, Cup.stats_with(run, options[i]))
+		says.text = Cards.TRICKS.get(Cards.by_id(options[i]).get("trick", ""), "")
 		keep.disabled = false
 		keep.text = "ME QUEDO ESTA"
 	for i in options.size():
@@ -704,6 +727,7 @@ func _seat_of(side: int) -> String:
 ## Two players: the shot is chosen and hidden; the keeper takes the phone before seeing anything.
 func _curtain(aim: Vector2) -> void:
 	busy = true
+	_kicker = chosen
 	_pending_aim = aim
 	view.show_aim(null)
 	var keeper := P.manager_name(_seat_of(1 - _shooter))
@@ -732,27 +756,7 @@ func _curtain(aim: Vector2) -> void:
 	column.add_child(UI.label("%s ya ha apuntado. ¡Que no mire!" % P.manager_name(_seat_of(_shooter)), false, UI.TEXT, Palette.MUTED))
 	column.add_child(UI.button("SOY %s: A PARAR" % keeper, Palette.BRAND, func() -> void:
 		cover.queue_free()
-		_duo_keep(), UI.BUTTON_MAIN, 96))
-
-
-## Two players: the keeper picks a side; the kick plays at once.
-func _duo_keep() -> void:
-	var keeping := 1 - _shooter
-	for c in _hand.get_children():
-		c.queue_free()
-	view.set_players(_kit(_seat_of(_shooter)), _kit(_seat_of(keeping)))
-	_say("%s: toca izquierda, centro o derecha para tirarte" % P.manager_name(_seat_of(keeping)), Color.WHITE)
-	var hint := s.hint(_pending_aim, keeping)
-	if hint != Shootout.CENTRE:
-		_say("%s lo intuye: va a la %s" % [P.manager_name(_seat_of(keeping)), "izquierda" if hint < 0 else "derecha"], Palette.GOLD)
-	_dive_buttons(true)
-	# The tap that closed the curtain must not count as the dive.
-	var game := s
-	await get_tree().create_timer(0.2, false).timeout
-	if s != game:
-		return
-	busy = false
-	_keeping = true
+		_keep(), UI.BUTTON_MAIN, 96))
 
 
 # --- The shootout ----------------------------------------------------------------------------
@@ -775,7 +779,6 @@ func _build_hud() -> void:
 	band.color = Color(Palette.INK, 0.82)
 	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	band.offset_top = -200
-	band.offset_bottom = 205
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(band)
 	_top = VBoxContainer.new()
@@ -803,6 +806,10 @@ func _build_hud() -> void:
 func _layout_hand() -> void:
 	if _hand == null:
 		return
+	# Upright a long tip takes a third line; sideways the goal starts right under two.
+	var band := hud.get_node_or_null("Band") as Control
+	if band:
+		band.offset_bottom = 205 if size.x > size.y else 236
 	if size.x > size.y:
 		_hand.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_hand.scale = Vector2.ONE * 0.6
@@ -886,32 +893,21 @@ func _next() -> void:
 	view.set_players(_kit(_seat_of(_shooter)), _kit(_seat_of(1 - _shooter)))
 	if mode == DUO or _shooter == 0:
 		_show_hand()
-		var who := "%s: " % P.manager_name(_seat_of(_shooter)) if mode == DUO else ""
-		var help := who + T.PICK_HELP
-		var first := mode == CUP and s.kicks.is_empty()
-		# The last card left is chosen already, and has said what it had to.
-		if chosen < 0:
-			_say(T.HABIT_TIP[s.rival] + "\n" + help if first else help)
 		if demo and mode == CUP:
 			var game := s
 			get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
 				if s != game:
 					return
-				_choose(s.available(0)[0])
 				_shoot(Vector2(0.62, 0.35)))
 	else:
-		_keeping = true
-		_show_hand()
-		_say(T.KEEP_HELP)
-		_rival_kick()
+		_kicker = s.ai_shooter()
+		_pending_aim = s.ai_aim(_kicker)
+		_keep()
 
 
+## The shooters to choose from, the strongest one left already chosen.
 func _show_hand() -> void:
-	for c in _hand.get_children():
-		c.queue_free()
-	chosen = -1
-	if _keeping:
-		return
+	_clear_hand()
 	var avail := s.available(_shooter)
 	for i in s.lineups[_shooter].size():
 		var e: Dictionary = s.lineups[_shooter][i]
@@ -929,11 +925,18 @@ func _show_hand() -> void:
 			b.modulate = Color(1, 1, 1, 0.3)
 		b.pressed.connect(func() -> void: _choose(i))
 		_hand.add_child(b)
-	if avail.size() == 1:
-		_choose(avail[0])
+	_choose(avail[0], false)
 
 
-func _choose(i: int) -> void:
+func _clear_hand() -> void:
+	for c in _hand.get_children():
+		_hand.remove_child(c)
+		c.queue_free()
+	chosen = -1
+
+
+## Chooses who shoots, by lineup index; `tapped` when the player did.
+func _choose(i: int, tapped := true) -> void:
 	if busy or _keeping:
 		return
 	chosen = i
@@ -941,18 +944,32 @@ func _choose(i: int) -> void:
 		var b := _hand.get_child(k) as Button
 		if not b.disabled:
 			b.modulate = Color.WHITE if k == i else Color(1, 1, 1, 0.55)
-			b.position.y = -18 if k == i else 0
-	var trick: String = s.card(s.lineups[_shooter][i]).get("trick", "")
-	if mode == DUO and T.AGAINST_THE_AI.has(trick):
-		_say("%s\n%s" % [T.SHOOT_HELP, T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]], Palette.GOLD)
-	elif trick == "pillo":
-		var dive := s.ai_dive(i)
-		_say("%s\n%s" % [T.TELL[dive + 1] % s.card(s.lineups[_shooter][i]).name, T.SHOOT_HELP], Palette.GOLD)
-		view.lean(dive)
-		return
-	else:
-		_say(T.SHOOT_HELP)
-	view.lean(Shootout.CENTRE)
+			# Tweened, so the lift outlasts the row laying its cards out.
+			b.create_tween().tween_property(b, "position:y", -18.0 if k == i else 0.0, 0.08)
+	var card := s.card(s.lineups[_shooter][i])
+	var trick: String = card.get("trick", "")
+	var told := trick == "pillo" and mode == CUP
+	var dive := s.ai_dive(i) if told else Shootout.CENTRE
+	view.lean(dive)
+	_say(_shot_help(card, T.TELL[dive + 1] % card.name if told else "", tapped), Palette.GOLD if told else Color.WHITE)
+
+
+## The two lines over a shot by `card`: Lloriquín on the rival's keeper, or whose turn it is with two
+## players, and under it how to shoot, on a side's first kick, or what the card's trick does once the
+## card is `tapped` and from the second kick on. A `tell` always shows.
+func _shot_help(card: Dictionary, tell: String, tapped: bool) -> String:
+	var first := s.kicks_taken(_shooter) == 0
+	if tell != "" and first:
+		return tell + "\n" + T.SHOOT_HELP
+	var trick: String = card.get("trick", "")
+	var under: String = tell if tell != "" else Cards.TRICKS.get(trick, "")
+	var useless := mode == DUO and T.AGAINST_THE_AI.has(trick)
+	if useless:
+		under = T.AGAINST_THE_AI_NOTE % T.TRICKS_SHORT[trick]
+	elif first and (under == "" or not tapped):
+		under = T.SHOOT_HELP
+	var over: String = T.SHOOTS % P.manager_name(_seat_of(_shooter)) if mode == DUO else T.DIVES_TIP.get(s.rival, T.HABIT_TIP[s.rival])
+	return "\n".join([over, under].filter(func(line: String) -> bool: return line != ""))
 
 
 func _input(event: InputEvent) -> void:
@@ -997,7 +1014,7 @@ func _handle(event: InputEvent) -> void:
 		_finger = finger
 	if (down or moved) and _dragging:
 		_aim = view.screen_to_goal(pos)
-		view.show_aim(_aim)
+		view.show_aim(_aim, _scatter(chosen))
 	if up and _dragging:
 		_dragging = false
 		if event.canceled:
@@ -1011,39 +1028,19 @@ func _handle(event: InputEvent) -> void:
 
 
 func _shoot(aim: Vector2) -> void:
-	busy = true
-	view.show_aim(null)
 	_help.text = ""
-	var index := chosen
-	var game := s
-	var dive := game.ai_dive(index)
-	view.play_kick(aim, func() -> int: return dive, func(d: int) -> String:
-		_last_kick = game.kick(0, index, aim, d)
-		return _last_kick.result)
-	await view.landed
-	if s == game:
-		_after_kick(_last_kick)
+	_play_kick(chosen, aim, s.ai_dive(chosen))
 
 
-func _rival_kick() -> void:
-	busy = false
-	_dive = Shootout.CENTRE
-	var index := s.ai_shooter()
-	var aim := s.ai_aim(index)
-	var hint := s.hint(aim)
-	if hint != Shootout.CENTRE:
-		_say("Tu portero lo intuye: va a la %s" % ("izquierda" if hint < 0 else "derecha"), Palette.GOLD)
-	_dive_buttons(true)
-	if demo:
-		_dive = Shootout.RIGHT
+## Plays the kick of the side whose turn it is and what comes after it. The aim's circle shows with it
+## unless it is the rival's, whose aim is nobody's to see.
+func _play_kick(index: int, aim: Vector2, dive: int) -> void:
+	busy = true
+	var side := _shooter
 	var game := s
-	await get_tree().create_timer(KEEP_WAIT, false).timeout
-	if s != game:
-		return
-	view.play_kick(aim, func() -> int: return _dive, func(d: int) -> String:
-		busy = true
-		_last_kick = game.kick(1, index, aim, d)
-		return _last_kick.result)
+	view.play_kick(aim, dive, func(d: int) -> Dictionary:
+		_last_kick = game.kick(side, index, aim, d)
+		return _last_kick, _scatter(index) if side == 0 or mode == DUO else -1.0)
 	await view.landed
 	if s != game:
 		return
@@ -1051,7 +1048,38 @@ func _rival_kick() -> void:
 	_after_kick(_last_kick)
 
 
-## Three big arrows over the goal while keeping: where to dive. A tap anywhere in a third does too.
+func _scatter(index: int) -> float:
+	return Shootout.scatter(s.lineups[_shooter][index])
+
+
+## The kick waits for whoever keeps to pick where to dive, with no clock, and plays at once.
+func _keep() -> void:
+	busy = true
+	_clear_hand()
+	var keeping := 1 - _shooter
+	var who := P.manager_name(_seat_of(keeping))
+	var hint := s.hint(_pending_aim, keeping)
+	if hint != Shootout.CENTRE:
+		_say("%s lo intuye: va a la %s" % [who if mode == DUO else "Tu portero", "izquierda" if hint < 0 else "derecha"], Palette.GOLD)
+	elif mode == DUO:
+		_say("%s: %s" % [who, T.KEEP_HELP.to_lower()])
+	else:
+		_say("\n".join([T.SHOTS_TIP.get(s.rival, ""), T.KEEP_HELP].filter(func(line: String) -> bool: return line != "")))
+	_dive_buttons(true)
+	# The tap that closed the curtain, or one left over from the last kick, must not count as the dive.
+	var game := s
+	await get_tree().create_timer(0.2, false).timeout
+	if s != game:
+		return
+	busy = false
+	_keeping = true
+	if demo and mode == CUP:
+		await get_tree().create_timer(0.8, false).timeout
+		if s == game and _keeping:
+			_pick_dive(Vector2(size.x - 1.0, 0))
+
+
+## Three big arrows over the goal while keeping: where to dive. A tap anywhere in a third does it.
 func _dive_buttons(on: bool) -> void:
 	var old := hud.get_node_or_null("Dive")
 	if old:
@@ -1077,35 +1105,16 @@ func _dive_buttons(on: bool) -> void:
 
 
 func _pick_dive(pos: Vector2) -> void:
+	_keeping = false
 	var third := size.x / 3.0
-	_dive = Shootout.LEFT if pos.x < third else (Shootout.RIGHT if pos.x > 2 * third else Shootout.CENTRE)
-	_say(["← A la izquierda", "Me quedo en el centro", "A la derecha →"][_dive + 1], Palette.GOLD)
+	var dive := Shootout.LEFT if pos.x < third else (Shootout.RIGHT if pos.x > 2 * third else Shootout.CENTRE)
+	_say(["← A la izquierda", "Me quedo en el centro", "A la derecha →"][dive + 1], Palette.GOLD)
 	var row := hud.get_node_or_null("Dive")
 	if row:
 		for i in 3:
-			(row.get_child(i) as Label).add_theme_color_override("font_color", Palette.GOLD if i == _dive + 1 else Color(1, 1, 1, 0.3))
+			(row.get_child(i) as Label).add_theme_color_override("font_color", Palette.GOLD if i == dive + 1 else Color(1, 1, 1, 0.3))
 	Input.vibrate_handheld(30)
-	if mode == DUO:
-		_duo_kick()
-
-
-## Two players: the hidden shot against the side just picked.
-func _duo_kick() -> void:
-	busy = true
-	_keeping = false
-	var index := chosen
-	var side := _shooter
-	var aim := _pending_aim
-	var dive := _dive
-	var game := s
-	view.play_kick(aim, func() -> int: return dive, func(d: int) -> String:
-		_last_kick = game.kick(side, index, aim, d)
-		return _last_kick.result)
-	await view.landed
-	if s != game:
-		return
-	_dive_buttons(false)
-	_after_kick(_last_kick)
+	_play_kick(_kicker, _pending_aim, dive)
 
 
 func _after_kick(kick: Dictionary) -> void:
