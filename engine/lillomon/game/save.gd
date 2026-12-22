@@ -376,7 +376,7 @@ static func load_from(path := LilloSettings.PATH, from_slot := 0) -> LillomonSav
 
 
 static func erase(path := LilloSettings.PATH, from_slot := 0) -> void:
-	LilloSettings.write(key(from_slot), {}, path)
+	LilloSettings.erase([key(from_slot)], path)
 
 
 ## The slot played last, so the game opens on it.

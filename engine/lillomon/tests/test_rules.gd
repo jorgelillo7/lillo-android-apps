@@ -1768,7 +1768,7 @@ func test_a_fight_explains_each_thing_once_when_it_first_shows() -> void:
 
 func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
 	var path := "user://test_slots.cfg"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	LilloSettings.wipe(path)
 	var old := LillomonSave.new()
 	old.keep(LillomonMonster.new("cangrillo", 9))
 	LilloSettings.write(LillomonSave.KEY, old.to_dict(), path)
@@ -1787,7 +1787,7 @@ func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
 	assert_true(LillomonSave.load_from(path, 0).started(), "erasing one leaves the others alone")
 	LillomonSave.remember_slot(2, path)
 	assert_eq(LillomonSave.last_slot(path), 2)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	LilloSettings.wipe(path)
 
 
 func test_the_hit_after_a_rest_lands_half_as_hard_again_and_only_that_one() -> void:
@@ -1941,7 +1941,7 @@ func test_a_game_on_hold_is_stored_as_it_was_until_it_is_released() -> void:
 	save.release()
 	save.store(path)
 	assert_eq(LillomonSave.load_from(path).to_dict(), save.to_dict())
-	DirAccess.remove_absolute(path)
+	LilloSettings.wipe(path)
 
 
 func test_a_foe_and_the_player_may_change_creature_on_the_same_turn() -> void:
@@ -2038,3 +2038,17 @@ func test_a_page_reads_both_elements_of_a_creature_together() -> void:
 	assert_eq(LillomonElements.loses_to(["viento", "luz"]), ["roca", "oscuridad"])
 	assert_eq(LillomonElements.loses_to(["agua", "planta"]).has("rayo"), LillomonElements.against("rayo", ["agua", "planta"]) > 1.0 + LillomonElements.EVEN,
 		"one element may cover the other")
+
+
+func test_an_erased_game_does_not_come_back_from_the_backup() -> void:
+	var path := "user://test_lillomon_erased.cfg"
+	LilloSettings.wipe(path)
+	LilloSettings.settled = 0.0
+	var save := LillomonSave.from_dict(_kept_game())
+	save.store(path)
+	save.store(path)
+	LillomonSave.erase(path)
+	LilloSettings.settled = 30.0
+	DirAccess.remove_absolute(path)
+	assert_false(LillomonSave.load_from(path).started())
+	LilloSettings.wipe(path)

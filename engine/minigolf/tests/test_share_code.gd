@@ -276,7 +276,7 @@ func test_unknown_kinds_twists_and_cosmetics_are_refused() -> void:
 
 func test_a_challenge_carries_one_hole_and_never_joins_the_table() -> void:
 	var path := "user://test_challenge.cfg"
-	DirAccess.remove_absolute(path)
+	LilloSettings.wipe(path)
 	var hole := MinigolfCourses.hole(1, 4)
 	var played := MinigolfDemo.play(hole, hole.solution, 60)
 	var run := {"day": 20789, "id": 77, "name": "Paco", "avatar": 1, "ball": 0, "kind": MinigolfShareCode.KIND_CHALLENGE,
@@ -287,7 +287,7 @@ func test_a_challenge_carries_one_hole_and_never_joins_the_table() -> void:
 	assert_eq(back.holes[0].hole, hole.id)
 	assert_eq(MinigolfProgress.receive(back, code, 20789, path), "challenge")
 	assert_eq(MinigolfProgress.standings(20789, path).size(), 0)
-	DirAccess.remove_absolute(path)
+	LilloSettings.wipe(path)
 
 
 ## The inflated bytes of `code`.

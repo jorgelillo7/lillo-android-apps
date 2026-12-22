@@ -4,11 +4,11 @@ const SAVE := "user://test_daily.cfg"
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	LilloSettings.wipe(SAVE)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	LilloSettings.wipe(SAVE)
 
 
 ## The daily level is the same all day for everybody, another the next day, has a boss, is won by

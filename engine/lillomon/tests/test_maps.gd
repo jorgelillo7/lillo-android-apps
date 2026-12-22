@@ -77,7 +77,7 @@ func test_a_game_is_saved_and_read_back() -> void:
 	assert_true(back.started())
 	LillomonSave.erase(path)
 	assert_false(LillomonSave.load_from(path).started())
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	LilloSettings.wipe(path)
 
 
 func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:

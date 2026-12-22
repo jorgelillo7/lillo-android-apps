@@ -8,9 +8,10 @@ const SECTION := "player"
 ## The command-line option of a debug build that names the file to use in place of PATH: a
 ## screenshot shows a sample game with it and the player's own settings are never opened.
 const OPTION := "--settings"
-## How old, in seconds, the copy in `<path>.bak` gets before a write refreshes it. Not on every
-## write: a power cut can take the last few files written, and the copy must not be one of them.
-const BACKUP_AGE := 600
+## How long, in seconds, a file has to have stood untouched to become the backup, `<path>.bak`: the
+## next write moves it there instead of replacing it. By then it is on the disk for good, so a power
+## cut, which can take what was written last, never takes both. A test sets it to 0.
+static var settled := 30.0
 ## When set, reads and writes meant for PATH go to this file instead: tests use it to stay off the
 ## real settings.
 static var redirect := ""
@@ -44,15 +45,25 @@ static func write_all(values: Dictionary, path := PATH) -> void:
 	_save(path)
 
 
-## Forgets `gone`, a list of keys, in one save; nothing is written when none of them has a value.
+## Forgets `gone`, a list of keys, in one save, and in the backup too, so they never come back;
+## nothing is written when none of them has a value.
 static func erase(gone: Array, path := PATH) -> void:
 	path = target(path)
 	var file: ConfigFile = _open(path).file
 	var here := gone.filter(func(key: String) -> bool: return file.has_section_key(SECTION, key))
 	for key: String in here:
 		file.erase_section_key(SECTION, key)
-	if not here.is_empty():
-		_save(path)
+	if not here.is_empty() and _save(path):
+		_erase_from_backup(gone, path + ".bak")
+
+
+## Deletes the file, its backup and anything half-written: nothing was ever kept there. For tests.
+static func wipe(path := PATH) -> void:
+	path = target(path)
+	for left: String in [path, path + ".bak", path + ".tmp", path + ".bak.tmp"]:
+		if FileAccess.file_exists(left):
+			DirAccess.remove_absolute(left)
+	_kept.erase(path)
 
 
 ## Files set aside for being unreadable, oldest first.
@@ -63,12 +74,6 @@ static func unreadable(path := PATH) -> PackedStringArray:
 		found.append("%s.unreadable.%d" % [path, n])
 		n += 1
 	return found
-
-
-## Renames an unreadable file to the next free `<path>.unreadable.<n>`; anything but OK means it
-## is still at `path`.
-static func set_aside(path: String) -> Error:
-	return DirAccess.rename_absolute(path, _aside(path))
 
 
 ## Sets the redirect from OPTION in `args`, in a debug build only; true when it did.
@@ -88,6 +93,7 @@ static func target(path := PATH) -> String:
 	return redirect if path == PATH and redirect != "" else path
 
 
+## Where an unreadable file at `path` is set aside.
 static func _aside(path: String) -> String:
 	return "%s.unreadable.%d" % [path, unreadable(path).size() + 1]
 
@@ -106,67 +112,82 @@ static func _stamp(path: String) -> Array:
 
 
 ## The entry of `path`, parsed again only when the file on disk is not the one it came from. A
-## file that is empty or cannot be parsed gives way to its backup when that one can; with none it reads as
-## empty and stays where it is until the first write sets it aside.
+## file that is missing, empty or cannot be parsed gives way to its backup when that one can; with
+## none it reads as empty, and a broken one stays where it is until the first write sets it aside.
 static func _open(path: String) -> Dictionary:
 	var stamp := _stamp(path)
 	if _kept.has(path) and _kept[path].stamp == stamp:
 		return _kept[path]
-	var kept := {"file": ConfigFile.new(), "stamp": stamp, "broken": false}
+	var whole := _parse(path)
+	var kept := {"file": whole if whole else ConfigFile.new(), "stamp": stamp, "broken": whole == null and not stamp.is_empty()}
 	_kept[path] = kept
-	if stamp.is_empty() or (stamp[1] > 0 and kept.file.load(path) == OK):
+	if whole:
 		return kept
-	kept.file = ConfigFile.new()
-	kept.broken = true
-	var backup := ConfigFile.new()
-	if FileAccess.file_exists(path + ".bak") and backup.load(path + ".bak") == OK:
+	var backup := _parse(path + ".bak")
+	if backup:
 		kept.file = backup
-		# Copied, not renamed: a kill between two renames would leave no settings file at all.
-		if DirAccess.copy_absolute(path, _aside(path)) == OK and _replace(path, backup.encode_to_text()):
-			kept.broken = false
-			kept.stamp = _stamp(path)
+		_put(kept, path)
 	return kept
 
 
-## Puts the entry of `path` on disk, once a broken file there has been set aside. One that cannot be
-## saved is forgotten, so what is read stays what is on disk.
-static func _save(path: String) -> void:
+## The file at `path` parsed, or null when there is none, it is empty or it cannot be parsed. One cut
+## short exactly at the end of a value still can: it is taken for a whole one.
+static func _parse(path: String) -> ConfigFile:
+	var file := ConfigFile.new()
+	return file if FileAccess.file_exists(path) and FileAccess.get_size(path) > 0 and file.load(path) == OK else null
+
+
+## Saves the entry of `path`. One that cannot be saved is forgotten, so what is read stays what is on
+## disk. True when it was.
+static func _save(path: String) -> bool:
 	var kept: Dictionary = _kept[path]
-	if kept.broken and set_aside(path) != OK:
-		_kept.erase(path)
-		return
-	kept.broken = false
-	_back_up(path)
+	var age := Time.get_unix_time_from_system() - FileAccess.get_modified_time(path) if FileAccess.file_exists(path) else -1.0
+	var aside := path + ".bak" if age >= settled else ""
+	# A backup that cannot be made is no reason to lose the write.
+	if _put(kept, path, aside) or (aside != "" and _put(kept, path)):
+		return true
+	_kept.erase(path)
+	return false
+
+
+## Puts the entry on disk. The file it replaces moves to `aside`; a broken one, always out of the way
+## under its own name.
+static func _put(kept: Dictionary, path: String, aside := "") -> bool:
 	var text: String = kept.file.encode_to_text()
 	# Never an empty file: that is what a power cut leaves.
-	if _replace(path, text if text != "" else "[%s]\n" % SECTION):
-		kept.stamp = _stamp(path)
-	else:
-		_kept.erase(path)
-
-
-static func _back_up(path: String) -> void:
-	var backup := path + ".bak"
-	if not FileAccess.file_exists(path):
-		return
-	if FileAccess.file_exists(backup) and absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(backup)) < BACKUP_AGE:
-		return
-	_replace(backup, FileAccess.get_file_as_string(path))
-
-
-## Writes `text` to a temporary file renamed over `path`, so a kill or a full disk leaves the old
-## file whole. False when `path` does not hold the text.
-static func _replace(path: String, text: String) -> bool:
-	var temporary := path + ".tmp"
-	if not _store(temporary, text):
-		DirAccess.remove_absolute(temporary)
+	if not _replace(path, text if text != "" else "[%s]\n" % SECTION, _aside(path) if kept.broken else aside):
 		return false
-	if DirAccess.rename_absolute(temporary, path) == OK:
-		return true
-	# The new contents are whole in the temporary file; only then is an in-place save worth the risk.
-	var stored := _store(path, text)
+	kept.broken = false
+	kept.stamp = _stamp(path)
+	return true
+
+
+static func _erase_from_backup(gone: Array, backup: String) -> void:
+	var file := _parse(backup)
+	if file == null:
+		return
+	var here := gone.filter(func(key: String) -> bool: return file.has_section_key(SECTION, key))
+	for key: String in here:
+		file.erase_section_key(SECTION, key)
+	# A backup that cannot be told to forget is no longer wanted.
+	if not here.is_empty() and not _put({"file": file, "broken": false}, backup):
+		DirAccess.remove_absolute(backup)
+
+
+## Writes `text` to a temporary file and renames it over `path`, so a kill or a full disk leaves the
+## old file whole. With an `aside`, the old file moves there once the new one is whole on disk, and
+## back if it cannot take its place. False when `path` does not hold the text.
+static func _replace(path: String, text: String, aside := "") -> bool:
+	var temporary := path + ".tmp"
+	var moved := false
+	if _store(temporary, text):
+		moved = aside != "" and FileAccess.file_exists(path) and DirAccess.rename_absolute(path, aside) == OK
+		if (moved or aside == "" or not FileAccess.file_exists(path)) and DirAccess.rename_absolute(temporary, path) == OK:
+			return true
 	DirAccess.remove_absolute(temporary)
-	return stored
+	if moved:
+		DirAccess.rename_absolute(aside, path)
+	return false
 
 
 ## A full disk takes part of a file without an error: only the size on disk says it is whole.

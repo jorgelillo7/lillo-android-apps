@@ -4,10 +4,12 @@ const PATH := "user://test_settings.cfg"
 
 
 func after_each() -> void:
-	LilloSettings._kept.erase(PATH)
+	LilloSettings.settled = 30.0
+	LilloSettings.wipe(PATH)
 	for aside in LilloSettings.unreadable(PATH):
 		DirAccess.remove_absolute(aside)
-	for left in [PATH, PATH + ".tmp", PATH + ".unreadable.1", PATH + ".bak", PATH + ".bak.tmp"]:
+	# A test may have put a folder in the way of either.
+	for left in [PATH + ".tmp", PATH + ".unreadable.1"]:
 		DirAccess.remove_absolute(left)
 
 
@@ -139,7 +141,7 @@ func test_a_file_changed_or_deleted_by_somebody_else_is_read_again() -> void:
 	_store("[player]\n\nlevel=1234\n")
 	assert_eq(LilloSettings.read("level", 0, PATH), 1234)
 	DirAccess.remove_absolute(PATH)
-	assert_eq(LilloSettings.read("level", 0, PATH), 0, "a backup does not bring a deleted file back")
+	assert_eq(LilloSettings.read("level", 0, PATH), 0, "deleted, with no backup yet")
 
 
 func test_what_is_read_or_written_is_the_caller_s_own() -> void:
@@ -179,22 +181,101 @@ func test_erasing_from_an_unreadable_file_leaves_it_whole() -> void:
 	assert_engine_error_count(1)
 
 
-func test_a_file_cut_short_is_set_aside_and_read_from_its_backup() -> void:
-	for cut in ["", "[player]\n\nstars=[3, 2"]:
-		DirAccess.remove_absolute(PATH)
-		DirAccess.remove_absolute(PATH + ".bak")
-		LilloSettings.write("stars", [3, 2, 1], PATH)
-		LilloSettings.write("night", true, PATH)
+## A file with `stars` and `night`, and a backup of when it had only `stars`.
+func _with_a_backup() -> void:
+	LilloSettings.wipe(PATH)
+	LilloSettings.settled = 0.0
+	LilloSettings.write("stars", [3, 2, 1], PATH)
+	LilloSettings.write("night", true, PATH)
+	LilloSettings.settled = 30.0
+
+
+## The process closed and the game opened again.
+func _opened_again() -> void:
+	LilloSettings._kept.erase(PATH)
+
+
+func test_an_empty_or_unreadable_file_is_set_aside_and_read_from_its_backup() -> void:
+	for broken in ["", "[player]\n\nstars=[3, 2"]:
+		_with_a_backup()
 		var asides := LilloSettings.unreadable(PATH).size()
-		_store(cut)
+		_store(broken)
 		assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1], "from the backup")
 		var aside := LilloSettings.unreadable(PATH)
 		assert_eq(aside.size(), asides + 1)
-		assert_eq(FileAccess.get_file_as_string(aside[-1]), cut, "the broken one is kept whole")
+		assert_eq(FileAccess.get_file_as_string(aside[-1]), broken, "the broken one is kept whole")
 		assert_string_contains(FileAccess.get_file_as_string(PATH), "stars=[3, 2, 1]", "and the file is good again before any write")
+		_opened_again()
 		LilloSettings.write("volume", 3, PATH)
 		assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1])
+		assert_eq(LilloSettings.unreadable(PATH).size(), asides + 1, "set aside once")
 	assert_engine_error_count(1)
+
+
+func test_a_missing_file_is_read_from_its_backup() -> void:
+	_with_a_backup()
+	DirAccess.remove_absolute(PATH)
+	assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1])
+	LilloSettings.write("volume", 3, PATH)
+	_opened_again()
+	assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1], "and a write after it loses nothing")
+	LilloSettings.wipe(PATH)
+	assert_eq(LilloSettings.read("stars", [], PATH), [], "wiped, there is nothing to go back to")
+
+
+func test_with_no_room_to_save_a_broken_file_stays_and_the_backup_is_read() -> void:
+	_with_a_backup()
+	_store("[player]\nstars = {\n")
+	# Nothing can be written: the temporary file's place is taken by a folder that cannot be removed.
+	DirAccess.make_dir_recursive_absolute(PATH + ".tmp/full")
+	for start in 3:
+		_opened_again()
+		assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1])
+		LilloSettings.write("volume", 3, PATH)
+		assert_eq(LilloSettings.read("volume", 0, PATH), 0, "not saved, so not read")
+		assert_eq(FileAccess.get_file_as_string(PATH), "[player]\nstars = {\n", "never without a file")
+		assert_eq(LilloSettings.unreadable(PATH).size(), 0, "nor with a pile of copies")
+	DirAccess.remove_absolute(PATH + ".tmp/full")
+	DirAccess.remove_absolute(PATH + ".tmp")
+	_opened_again()
+	LilloSettings.write("volume", 3, PATH)
+	assert_eq(LilloSettings.read("stars", [], PATH), [3, 2, 1], "with room again everything is there")
+	assert_eq(LilloSettings.read("volume", 0, PATH), 3)
+	assert_eq(LilloSettings.unreadable(PATH).size(), 1)
+	assert_engine_error_count(7)
+
+
+func test_an_empty_or_broken_backup_is_no_backup() -> void:
+	for bad in ["", "[player]\nstars = {\n"]:
+		LilloSettings.wipe(PATH)
+		_store("[player\n")
+		var file := FileAccess.open(PATH + ".bak", FileAccess.WRITE)
+		file.store_string(bad)
+		file.close()
+		for start in 3:
+			_opened_again()
+			assert_eq(LilloSettings.read("stars", "none", PATH), "none")
+		assert_eq(LilloSettings.unreadable(PATH).size(), 0, "nothing piles up")
+		assert_eq(FileAccess.get_file_as_string(PATH), "[player\n")
+	assert_engine_error_count(9)
+
+
+func test_what_was_erased_does_not_come_back_from_the_backup() -> void:
+	_with_a_backup()
+	LilloSettings.erase(["stars"], PATH)
+	for broken in ["", "gone"]:
+		if broken == "gone":
+			DirAccess.remove_absolute(PATH)
+		else:
+			_store(broken)
+		_opened_again()
+		assert_eq(LilloSettings.read("stars", "none", PATH), "none")
+	_with_a_backup()
+	LilloSettings.settled = 0.0
+	LilloSettings.erase(["stars"], PATH)
+	DirAccess.remove_absolute(PATH)
+	assert_eq(LilloSettings.read("stars", "none", PATH), "none", "nor from the file the erase moved there")
+	assert_eq(LilloSettings.read("night", false, PATH), true, "and the rest is still backed up")
 
 
 func test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_write() -> void:
@@ -205,8 +286,13 @@ func test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_
 	assert_engine_error_count(1)
 
 
-func test_the_backup_is_a_while_older_than_the_file() -> void:
+func test_only_a_file_that_has_stood_a_while_becomes_the_backup() -> void:
 	LilloSettings.write("level", 1, PATH)
 	LilloSettings.write("level", 2, PATH)
+	assert_false(FileAccess.file_exists(PATH + ".bak"), "the last write may not be on the disk for good")
+	LilloSettings.settled = 0.0
 	LilloSettings.write("level", 3, PATH)
-	assert_string_contains(FileAccess.get_file_as_string(PATH + ".bak"), "level=1", "a fresh one is left alone")
+	LilloSettings.settled = 30.0
+	LilloSettings.write("level", 4, PATH)
+	assert_string_contains(FileAccess.get_file_as_string(PATH + ".bak"), "level=2")
+	assert_eq(LilloSettings.read("level", 0, PATH), 4)
