@@ -41,11 +41,13 @@ always true and said in words, and choosing another shooter brings the keeper ba
 - **WHEN** ManuPodcast shoots against the AI **THEN** the keeper stays in the centre far more often
 - **WHEN** NostraJavi keeps and his side is behind **THEN** he saves shots he would not save level
 - **WHEN** El Bisonte is chosen against the AI **THEN** the help line says where the keeper will go and he steps that way; with another card chosen he is back in the middle
+- **WHEN** the last card left, chosen by itself, is El Bisonte, or with two players one that only works against the machine **THEN** its line is on screen as if it had been tapped
 - **WHEN** El Gato keeps **THEN** the hint names the shot's side some of the time and never the other side
 - *Verifies:* `test_todo_o_nada_shoots_exactly_where_aimed_or_into_the_clouds`,
   `test_the_gafe_either_trips_the_keeper_or_slips`, `test_the_audio_keeps_the_rival_keeper_in_the_centre`,
   `test_lo_ve_clarisimo_reaches_higher_when_his_side_is_behind`,
   `test_the_pillo_is_told_where_the_keeper_goes_and_another_card_brings_him_back`,
+  `test_the_last_card_left_says_its_own_line_though_nobody_tapped_it`,
   `test_the_adivino_names_the_right_side_or_nothing`
 
 ### Requirement: Names follow one style

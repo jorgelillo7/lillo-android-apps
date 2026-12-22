@@ -887,9 +887,11 @@ func _next() -> void:
 	if mode == DUO or _shooter == 0:
 		_show_hand()
 		var who := "%s: " % P.manager_name(_seat_of(_shooter)) if mode == DUO else ""
-		var help := who + (T.PICK_HELP if chosen < 0 else T.SHOOT_HELP)
+		var help := who + T.PICK_HELP
 		var first := mode == CUP and s.kicks.is_empty()
-		_say(T.HABIT_TIP[s.rival] + "\n" + help if first else help)
+		# The last card left is chosen already, and has said what it had to.
+		if chosen < 0:
+			_say(T.HABIT_TIP[s.rival] + "\n" + help if first else help)
 		if demo and mode == CUP:
 			var game := s
 			get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
