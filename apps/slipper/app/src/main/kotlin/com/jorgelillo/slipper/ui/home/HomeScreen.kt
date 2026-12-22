@@ -304,7 +304,7 @@ private fun DailyButton(saved: Saved, today: Long, onDaily: () -> Unit) = Box(Mo
         Modifier.padding(top = 6.dp).testTag("daily"),
         contentColor = Kitchen.Ink
     )
-    if (saved.dailyDay != today) {
+    if (!saved.dailyPlayed(today)) {
         Text(
             stringResource(R.string.daily_not_played),
             style = MaterialTheme.typography.labelMedium,
