@@ -46,8 +46,10 @@
     <string name="setup_format">Formato</string>
     <string name="format_elimination">Eliminatoria</string>
     <string name="format_swiss">Suizo</string>
+    <string name="format_league">Liga</string>
     <string name="format_elimination_help">Quien pierde, fuera. El sorteo es al azar; si no cuadran los números, algunos pasan directos a la segunda ronda.</string>
     <string name="format_swiss_help">Todos juegan todas las rondas contra alguien con una puntuación parecida, y nadie queda eliminado. Si quieres, los mejores pasan a una eliminatoria.</string>
+    <string name="format_league_help">Todos contra todos, una vez, y la tabla decide.</string>
     <string name="setup_matches">Cada partida</string>
     <string name="best_of_one">A una</string>
     <string name="best_of_n">Al mejor de %d</string>
@@ -100,6 +102,10 @@
     <string name="bracket_zoom_in">Acercar</string>
     <string name="bracket_bye">pase directo</string>
     <string name="action_redraw">Volver a sortear</string>
+    <string name="action_edit_names">Editar nombres</string>
+    <string name="edit_players">Jugadores</string>
+    <string name="edit_save">Guardar</string>
+    <string name="action_again">Otro con los mismos jugadores</string>
     <string name="action_unpair">Deshacer emparejamientos de la última ronda</string>
     <string name="action_pair_round">Emparejar ronda %d</string>
     <string name="action_start_top_cut">Empezar la eliminatoria: top %d</string>
@@ -112,6 +118,12 @@
     <string name="standings_player">Jugador</string>
     <string name="standings_points">Pts</string>
     <string name="standings_record">G-E-P</string>
+    <string name="standings_left">ya no juega</string>
+    <string name="standings_leave_hint">¿Se va alguien? Toca su nombre: conserva sus puntos y no se le vuelve a emparejar.</string>
+    <string name="leave_question">¿Se va %s? Conserva sus resultados y no se le empareja desde la próxima ronda.</string>
+    <string name="leave_confirm">Se va</string>
+    <string name="return_question">¿Ha vuelto %s? Se le empareja de nuevo desde la próxima ronda.</string>
+    <string name="return_confirm">Ha vuelto</string>
 
     <!-- Result -->
     <string name="result_who_won">¿Quién ha ganado?</string>

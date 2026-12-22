@@ -1,6 +1,7 @@
 package com.jorgelillo.tournaments.ui.tournament
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +16,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -27,9 +33,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.Standings
+import com.jorgelillo.tournaments.domain.Swiss
 import com.jorgelillo.tournaments.domain.Tournament
+import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.theme.Arena
 import kotlin.math.roundToInt
 
@@ -38,12 +47,15 @@ private const val LARGE_FONT = 1.5f
 
 /**
  * Swiss table: points, W-D-L and the first two tie-breakers; a gold line marks the top cut. The
- * columns grow with the phone's font size.
+ * columns grow with the phone's font size. While a round is still to be paired, a tap on a player
+ * says they leave, or that they are back.
  */
 @Composable
-internal fun StandingsView(t: Tournament) {
+internal fun StandingsView(t: Tournament, onChange: ((Tournament) -> Tournament) -> Unit = {}) {
+    var asking by rememberSaveable { mutableStateOf<Int?>(null) }
     val rows = remember(t) { Standings.of(t) }
     val places = remember(t) { Standings.places(t, rows) }
+    val cutRow = remember(t) { Swiss.cutRow(t, rows) }
     val large = LocalDensity.current.fontScale >= LARGE_FONT
     LazyColumn(Modifier.testTag("standings"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
@@ -64,7 +76,7 @@ internal fun StandingsView(t: Tournament) {
             }
         }
         itemsIndexed(rows, key = { _, s -> s.player }) { i, s ->
-            if (t.topCut > 0 && i == t.topCut) {
+            if (cutRow >= 0 && i == cutRow + 1) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).height(2.dp).background(Arena.Gold))
                     Text(
@@ -77,11 +89,16 @@ internal fun StandingsView(t: Tournament) {
                 }
             }
             val leader = places[i] == 1 && s.points > 0
+            val left = s.player in t.dropped
+            val movable = Tournaments.canDrop(t, s.player) || Tournaments.canReturn(t, s.player)
             Row(
-                Modifier.fillMaxWidth().background(
-                    Arena.Raised,
-                    RoundedCornerShape(10.dp)
-                ).padding(horizontal = 10.dp, vertical = 10.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Arena.Raised)
+                    .then(if (movable) Modifier.clickable { asking = s.player } else Modifier)
+                    .padding(horizontal = 10.dp, vertical = 10.dp)
+                    .testTag("standing_${s.player}"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -95,10 +112,17 @@ internal fun StandingsView(t: Tournament) {
                     Text(
                         t.player(s.player)?.name.orEmpty(),
                         fontWeight = FontWeight.Bold,
-                        color = if (leader) Arena.GoldText else Arena.Cream,
+                        color = if (leader) {
+                            Arena.GoldText
+                        } else if (left) {
+                            Arena.Muted
+                        } else {
+                            Arena.Cream
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    if (left) Text(stringResource(R.string.standings_left), color = Arena.Muted, fontSize = 12.sp)
                     if (large) {
                         Text(
                             stringResource(
@@ -120,7 +144,33 @@ internal fun StandingsView(t: Tournament) {
                 }
             }
         }
+        if (t.players.any { Tournaments.canDrop(t, it.id) }) {
+            item {
+                Text(
+                    stringResource(R.string.standings_leave_hint),
+                    color = Arena.Muted,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                )
+            }
+        }
         item { Spacer(Modifier.height(8.dp)) }
+    }
+    asking?.let { player ->
+        val left = player in t.dropped
+        LilloConfirmDialog(
+            text = stringResource(
+                if (left) R.string.return_question else R.string.leave_question,
+                t.player(player)?.name.orEmpty()
+            ),
+            confirmLabel = stringResource(if (left) R.string.return_confirm else R.string.leave_confirm),
+            tag = "who_plays",
+            onConfirm = {
+                asking = null
+                onChange { if (left) Tournaments.comeBack(it, player) else Tournaments.drop(it, player) }
+            },
+            onDismiss = { asking = null }
+        )
     }
 }
 
