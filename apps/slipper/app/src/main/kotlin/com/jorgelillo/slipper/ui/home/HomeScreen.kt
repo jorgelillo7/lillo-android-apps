@@ -150,6 +150,8 @@ internal fun HomeScreen(
             Showcase(saved, sprites, challenge, challengeSameRun, onDismissChallenge, poster = !wide)
         }
         val choices: @Composable ColumnScope.() -> Unit = {
+            // Not before the first run: its lesson is enough to take in.
+            if (saved.runs > 0) ErrandsCard(today, saved.errandsDone(today))
             SkinPicker(saved, sprites, onSkin)
             OutfitPicker(saved, sprites, onKidSkin)
             TextButton(
@@ -296,7 +298,8 @@ private fun DailyButton(saved: Saved, today: Long, onDaily: () -> Unit) = Box(Mo
     val best = saved.dailyBest(today)
     LilloSecondaryButton(
         "📅 " + stringResource(R.string.daily) +
-            if (best > 0) " · " + stringResource(R.string.daily_best, formatScore(best)) else "",
+            (if (best > 0) " · " + stringResource(R.string.daily_best, formatScore(best)) else "") +
+            streakLabel(saved.streak(today)),
         onDaily,
         Modifier.padding(top = 6.dp).testTag("daily"),
         contentColor = Kitchen.Ink

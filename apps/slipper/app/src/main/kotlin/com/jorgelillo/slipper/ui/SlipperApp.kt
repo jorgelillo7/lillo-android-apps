@@ -19,9 +19,11 @@ import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.slipper.R
 import com.jorgelillo.slipper.domain.Daily
 import com.jorgelillo.slipper.domain.Demo
+import com.jorgelillo.slipper.domain.Errands
 import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
 import com.jorgelillo.slipper.domain.Recipe
+import com.jorgelillo.slipper.domain.RunFacts
 import com.jorgelillo.slipper.domain.SlipperSkin
 import com.jorgelillo.slipper.ui.book.RecetarioScreen
 import com.jorgelillo.slipper.ui.book.label as recipeLabel
@@ -29,6 +31,7 @@ import com.jorgelillo.slipper.ui.game.GameScreen
 import com.jorgelillo.slipper.ui.game.rememberSounds
 import com.jorgelillo.slipper.ui.home.AboutSheet
 import com.jorgelillo.slipper.ui.home.HomeScreen
+import com.jorgelillo.slipper.ui.home.errandText
 import com.jorgelillo.slipper.ui.home.label
 import com.jorgelillo.slipper.ui.over.GameOverScreen
 import com.jorgelillo.slipper.ui.over.RunResult
@@ -73,11 +76,16 @@ internal data class Result(
     /** The outfit this run unlocked, by name. */
     val outfit: String? = null,
     /** The first run's lesson: its slippers differ from the seed's, so it can't be a challenge. */
-    val lesson: Boolean = false
+    val lesson: Boolean = false,
+    /** The day's errands this run did, by position. */
+    val errands: List<Int> = emptyList(),
+    /** Days in a row with the run of the day played, this one included. */
+    val streak: Int = 0
 )
 
 /** What a run left from the pause unlocked, a line each: it has no result screen to say so. */
-private fun RunUnlocks.messages(resources: Resources): List<String> = buildList {
+private fun RunUnlocks.messages(resources: Resources, day: Long): List<String> = buildList {
+    errands.forEach { add(resources.getString(R.string.errand_done, resources.errandText(Errands.of(day)[it]))) }
     Recipe.entries.subList(recipesBefore, recipesAfter).forEach {
         add(resources.getString(R.string.recipe_unlocked, resources.getString(it.recipeLabel)))
     }
@@ -156,7 +164,8 @@ internal fun SlipperApp(
                 onExplainPower = vm::markPowerSeen,
                 pilot = demo,
                 onLeave = { world ->
-                    vm.leave(world, run.daily, run.day ?: vm.today(), run.lesson)?.messages(resources)?.forEach {
+                    val day = run.day ?: vm.today()
+                    vm.leave(world, run.daily, day, run.lesson)?.messages(resources, day)?.forEach {
                         Toast.makeText(context, it, Toast.LENGTH_LONG).show()
                     }
                     nav.popBackStack<Home>(inclusive = false)
@@ -164,7 +173,7 @@ internal fun SlipperApp(
             ) { world ->
                 val day = run.day ?: vm.today()
                 val previousBest = if (run.daily) state.dailyBest(day) else state.best
-                val unlocks = vm.finish(world.score, world.eaten, run.daily, day, world.golden)
+                val unlocks = vm.finish(RunFacts.of(world), run.daily, day)
                 nav.navigate(
                     Result(
                         run.seed,
@@ -179,7 +188,9 @@ internal fun SlipperApp(
                         unlocks.recipesBefore,
                         unlocks.recipesAfter,
                         unlocks.outfit?.name,
-                        run.lesson
+                        run.lesson,
+                        unlocks.errands.sorted(),
+                        if (run.daily) state.streakPlaying(day) else 0
                     )
                 ) { popUpTo<Home>() }
             }
@@ -198,7 +209,9 @@ internal fun SlipperApp(
                     golden = result.golden,
                     newRecipes = Recipe.entries.subList(result.recipesBefore, result.recipesAfter),
                     outfit = result.outfit?.let(KidSkin::valueOf),
-                    day = result.day
+                    day = result.day,
+                    errands = result.day?.let { day -> result.errands.map { Errands.of(day)[it] } }.orEmpty(),
+                    streak = result.streak
                 ),
                 skin = state.skin,
                 kidSkin = state.kidSkin,
@@ -213,9 +226,9 @@ internal fun SlipperApp(
                     val link = vm.challengeLink(result.seed, result.score)
                     context.shareText(resources.getString(R.string.share_challenge, formatScore(result.score), link))
                 },
-                dailyMessage = {
+                pictureMessage = {
                     resources.getString(
-                        R.string.share_daily,
+                        if (result.daily) R.string.share_daily else R.string.share_challenge,
                         formatScore(result.score),
                         vm.challengeLink(result.seed, result.score)
                     )

@@ -107,4 +107,42 @@
     <string name="tip_skates">Skates: faster for a while, crashing through furniture</string>
     <string name="tip_tupper">Tupper: grabs the croquetas around you, and grandma does not get angrier</string>
     <string name="tip_remote">TV remote: grandma watches her soap opera and throws nothing</string>
+
+    <!-- Grandma's words for each recipe -->
+    <string name="words_croquetas">You never leave the béchamel alone, not for one second. Half an hour of stirring, and whoever asks how long is left takes over the spoon. Into the fridge until tomorrow, then fry them a few at a time. The leftovers go… no, there have never been leftovers.</string>
+    <string name="words_tortilla">The potatoes cook slowly, covered in oil, and never go brown. Then ten minutes resting in the beaten egg, so they get to know each other. With onion. Anyone who wants it without can make it at their own house.</string>
+    <string name="words_cocido">Soak the chickpeas the night before and put them in when the water is already hot, or they take offence and stay hard. Three hours on a gentle heat. Soup first, and don\'t fill up on bread. I know you.</string>
+    <string name="words_torrijas">Yesterday\'s bread: today\'s falls apart. Soak it in milk with cinnamon and lemon peel, dip it in egg, and into the pan. They are for Easter, but ask me with that face and I\'ll make them in October.</string>
+    <string name="words_flan">Eggs, milk, sugar and patience. It sits in a water bath that must never boil, or it comes out full of holes like a cheese. Nobody touches the caramel with a finger. Your uncle did, and he still talks about it.</string>
+    <string name="words_lentejas">With chorizo, a bay leaf and a carrot that you will push aside and I will notice. The small brown ones need no soaking: three quarters of an hour and done. Eat them if you want to. And if you don\'t, eat them too.</string>
+    <string name="words_rosquillas">Flour: as much as the dough asks for. If you need a number, you are not ready. A splash of anise, grated lemon, and oil not too hot, so they cook inside. I count them before I put them away. I say it for a reason.</string>
+    <string name="words_arroz_con_leche">Round rice, whole milk and an hour of stirring on the lowest heat. The sugar goes in at the end: any earlier and the rice stays hard. Cinnamon on top. And the skin on the milk is mine.</string>
+    <string name="words_gazpacho">Properly ripe tomatoes, cucumber, green pepper, vinegar, good oil, and a garlic clove without its heart, so it doesn\'t come back to see you. All raw and very cold. It is not soup that went cold. Say that and there\'s no dessert.</string>
+    <string name="words_salmorejo">Tomato, bread, garlic and oil. Nothing else: this is not gazpacho. The oil goes in last, in a thin thread with the blender running, until a spoon stands up in it. Boiled egg and ham on top. I have counted the ham.</string>
+    <string name="words_paella">Once the rice is in and spread out, nobody touches it again. Not with a spoon, not with a look. Eighteen minutes, a rest under a cloth, and the crust at the bottom is fought over as a family. And chorizo, never. Never.</string>
+    <string name="words_migas">Stale bread, crumbled and dampened the night before with a little water and salt. Garlic, good oil and half an hour of turning it over without a break, until it falls loose. With grapes. It\'s a dish for wasting nothing, and look how good it is.</string>
+
+    <!-- The day's errands and the streak -->
+    <string name="errands_title">Grandma\'s errands today</string>
+    <string name="errands_reward">A golden croqueta for each, done in a single run</string>
+    <string name="errand_done">✓ Errand done: %1$s</string>
+    <string name="errand_score">Score %1$s points</string>
+    <string name="errand_living_room">Reach the living room</string>
+    <string name="errand_round">Go round the house and back to the kitchen</string>
+    <plurals name="errand_eat">
+        <item quantity="one">Eat %1$d croqueta</item>
+        <item quantity="other">Eat %1$d croquetas</item>
+    </plurals>
+    <plurals name="errand_close_ones">
+        <item quantity="one">Have %1$d close one</item>
+        <item quantity="other">Have %1$d close ones</item>
+    </plurals>
+    <plurals name="errand_last">
+        <item quantity="one">Keep running for %1$d second</item>
+        <item quantity="other">Keep running for %1$d seconds</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

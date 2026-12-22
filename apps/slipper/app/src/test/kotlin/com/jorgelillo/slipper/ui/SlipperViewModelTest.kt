@@ -12,8 +12,10 @@ import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
 import com.jorgelillo.slipper.domain.Daily
 import com.jorgelillo.slipper.domain.Engine
+import com.jorgelillo.slipper.domain.Errands
 import com.jorgelillo.slipper.domain.KidSkin
 import com.jorgelillo.slipper.domain.PowerKind
+import com.jorgelillo.slipper.domain.RunFacts
 import com.jorgelillo.slipper.domain.SlipperSkin
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -47,10 +49,10 @@ class SlipperViewModelTest {
     fun aRunKeepsTheBestScoreAndAddsUpTotals() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {
-            vm.finish(score = 500, croquetas = 3, daily = false, day = day)
+            vm.finish(RunFacts(score = 500, eaten = 3), daily = false, day)
             awaitMatching { it.runs == 1 }
-            vm.finish(score = 200, croquetas = 2, daily = false, day = day)
-            assertEquals(Saved(best = 500, runs = 2, croquetas = 5), awaitMatching { it.runs == 2 })
+            vm.finish(RunFacts(score = 200, eaten = 2), daily = false, day)
+            assertEquals(Saved(best = 500, runs = 2, croquetas = 5, errandsDay = day), awaitMatching { it.runs == 2 })
         }
     }
 
@@ -63,7 +65,10 @@ class SlipperViewModelTest {
             assertNull(vm.leave(Engine.start(1), daily = false, day, lesson = false))
             assertEquals(1, vm.leave(left, daily = false, day, lesson = true)?.recipesAfter)
             val afterLesson = awaitMatching { it.croquetas > 0 }
-            assertEquals(Saved(best = left.score, runs = 0, croquetas = 7, golden = 3, recipes = 1), afterLesson)
+            assertEquals(
+                Saved(best = left.score, runs = 0, croquetas = 7, golden = 3, recipes = 1, errandsDay = day),
+                afterLesson
+            )
             assertTrue(vm.lessonNext(), "taught again")
 
             vm.leave(left, daily = true, day, lesson = false)
@@ -78,8 +83,8 @@ class SlipperViewModelTest {
         val vm = viewModel()
         assertEquals(Daily.seed(vm.today()), Daily.seed(vm.today()))
         vm.saved.filterNotNull().test {
-            vm.finish(score = 300, croquetas = 1, daily = true, day = day)
-            vm.finish(score = 200, croquetas = 1, daily = true, day = day)
+            vm.finish(RunFacts(score = 300, eaten = 1), daily = true, day)
+            vm.finish(RunFacts(score = 200, eaten = 1), daily = true, day)
             val saved = awaitMatching { it.runs == 2 }
             assertEquals(300, saved.dailyBest(day))
             day++
@@ -91,13 +96,66 @@ class SlipperViewModelTest {
     }
 
     @Test
+    fun daysInARowMakeAStreakAndAMissedDayStartsAgain() = runTest {
+        val vm = viewModel()
+        val run = RunFacts(score = 100)
+        vm.saved.filterNotNull().test {
+            suspend fun play(times: Int = 1) = repeat(times) { vm.finish(run, daily = true, day) }
+            play(times = 2)
+            assertEquals(1, awaitMatching { it.runs == 2 }.streak(day), "twice the same day is one day")
+            day++
+            play()
+            val second = awaitMatching { it.runs == 3 }
+            assertEquals(2, second.streak(day))
+            assertEquals(2, second.streak(day + 1), "still alive before playing tomorrow's")
+            assertEquals(0, second.streak(day + 2), "gone once a day is missed")
+            vm.finish(run, daily = false, day + 1)
+            assertEquals(2, awaitMatching { it.runs == 4 }.dailyStreak, "only the run of the day counts")
+            day += 3
+            play()
+            assertEquals(1, awaitMatching { it.runs == 5 }.streak(day))
+        }
+    }
+
+    /** A save from before streaks, with yesterday's run of the day played: that day counts. */
+    @Test
+    fun aSaveFromBeforeStreaksStartsFromItsLastDay() {
+        val before = Saved(dailyDay = day, dailyBest = 500)
+        assertEquals(1, before.streak(day))
+        assertEquals(2, before.streakPlaying(day + 1))
+        assertEquals(1, before.streakPlaying(day + 2))
+    }
+
+    @Test
+    fun anErrandGivesAGoldenCroquetaOnceADay() = runTest {
+        val vm = viewModel()
+        val everything = RunFacts(score = 9_999, eaten = 99, nearMisses = 99, seconds = 99.0, rooms = 9)
+        vm.saved.filterNotNull().test {
+            assertEquals(emptySet(), vm.finish(everything, daily = false, day).errands, "the first run only teaches")
+            assertEquals(0, awaitMatching { it.runs == 1 }.golden)
+
+            val done = vm.finish(everything, daily = false, day)
+            assertEquals(setOf(0, 1, 2), done.errands)
+            assertEquals(0 to 1, done.recipesBefore to done.recipesAfter, "three golden croquetas are a recipe")
+            val saved = awaitMatching { it.runs == 2 }
+            assertEquals(Errands.A_DAY, saved.golden)
+            assertEquals(setOf(0, 1, 2), saved.errandsDone(day))
+
+            assertEquals(emptySet(), vm.finish(everything, daily = false, day).errands)
+            assertEquals(Errands.A_DAY, awaitMatching { it.runs == 3 }.golden)
+            assertEquals(3, vm.finish(everything, daily = false, day + 1).errands.size, "a new day, new errands")
+            assertEquals(2 * Errands.A_DAY, awaitMatching { it.runs == 4 }.golden)
+        }
+    }
+
+    @Test
     fun croquetasUnlockSkinsAndOnlyUnlockedOnesCanBeChosen() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {
             vm.chooseSkin(SlipperSkin.CHECKED) // locked: ignored
             assertEquals(
                 SlipperSkin.CHECKED,
-                vm.finish(score = 100, croquetas = SlipperSkin.CHECKED.unlockAt, daily = false, day = day).skin
+                vm.finish(RunFacts(score = 100, eaten = SlipperSkin.CHECKED.unlockAt), daily = false, day).skin
             )
             awaitMatching { it.croquetas == SlipperSkin.CHECKED.unlockAt }
             vm.chooseSkin(SlipperSkin.CHECKED)
@@ -109,21 +167,21 @@ class SlipperViewModelTest {
     fun goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit() = runTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {
-            val first = vm.finish(score = 100, croquetas = 5, daily = false, day = day, golden = 2)
+            val first = vm.finish(RunFacts(score = 100, eaten = 5, golden = 2), daily = false, day)
             assertEquals(0, first.recipesAfter, "two golden croquetas are not yet a recipe")
             awaitMatching { it.golden == 2 }
-            val second = vm.finish(score = 100, croquetas = 5, daily = false, day = day, golden = 1)
+            val second = vm.finish(RunFacts(score = 100, eaten = 5, golden = 1), daily = false, day)
             assertEquals(0 to 1, second.recipesBefore to second.recipesAfter)
             assertNull(second.outfit)
             assertEquals(
-                Saved(best = 100, runs = 2, croquetas = 10, golden = 3, recipes = 1),
+                Saved(best = 100, runs = 2, croquetas = 10, golden = 3, recipes = 1, errandsDay = day),
                 awaitMatching {
                     it.runs ==
                         2
                 }
             )
             // Nine more golden croquetas: three more recipes, the fourth of the book opens the first outfit.
-            val third = vm.finish(score = 100, croquetas = 45, daily = false, day = day, golden = 9)
+            val third = vm.finish(RunFacts(score = 100, eaten = 45, golden = 9), daily = false, day)
             assertEquals(1 to 4, third.recipesBefore to third.recipesAfter)
             assertEquals(KidSkin.PAJAMAS, third.outfit)
             assertEquals(4, awaitMatching { it.runs == 3 }.recipes)
@@ -135,7 +193,7 @@ class SlipperViewModelTest {
         val vm = viewModel()
         vm.saved.filterNotNull().test {
             vm.chooseKidSkin(KidSkin.PAJAMAS) // locked: ignored
-            vm.finish(score = 100, croquetas = 60, daily = false, day = day, golden = 12)
+            vm.finish(RunFacts(score = 100, eaten = 60, golden = 12), daily = false, day)
             awaitMatching { it.recipes == 4 }
             vm.chooseKidSkin(KidSkin.PAJAMAS)
             assertEquals(KidSkin.PAJAMAS, awaitMatching { it.kidSkin == KidSkin.PAJAMAS }.kidSkin)
@@ -217,7 +275,7 @@ class SlipperViewModelTest {
             vm.importText(Challenges.link(Challenge(5, 321)))
             assertFalse(vm.lessonNext(), "a friend's challenge replays its seed as it is")
             vm.dismissChallenge()
-            vm.finish(score = 100, croquetas = 0, daily = false, day = day)
+            vm.finish(RunFacts(score = 100, eaten = 0), daily = false, day)
             awaitMatching { it.runs == 1 }
             assertFalse(vm.lessonNext(), "only once")
         }
