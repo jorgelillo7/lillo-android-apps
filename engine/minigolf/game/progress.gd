@@ -58,17 +58,13 @@ static func normal_round(path := LilloSettings.PATH) -> MinigolfNormalRound:
 ## best. True when it set a new best.
 static func save_normal_round(played: MinigolfNormalRound, path := LilloSettings.PATH) -> bool:
 	# The hole just recorded starts the next one at no strokes.
-	LilloSettings.write("normal_strokes", 0, path)
-	LilloSettings.write("normal_ball", [], path)
-	if not played.finished():
-		LilloSettings.write("normal_round", played.scores, path)
-		return false
-	LilloSettings.write("normal_round", [], path)
+	var kept := {"normal_strokes": 0, "normal_ball": [], "normal_round": [] if played.finished() else played.scores}
 	var old := normal_best(path)
-	if old == 0 or played.total() < old:
-		LilloSettings.write("normal_best", played.total(), path)
-		return true
-	return false
+	var better := played.finished() and (old == 0 or played.total() < old)
+	if better:
+		kept.normal_best = played.total()
+	LilloSettings.write_all(kept, path)
+	return better
 
 
 ## Strokes already played on Normal's hole under way: leaving the hole keeps them.
@@ -76,8 +72,9 @@ static func normal_strokes(path := LilloSettings.PATH) -> int:
 	return LilloSettings.read("normal_strokes", 0, path)
 
 
-static func keep_normal_strokes(strokes: int, path := LilloSettings.PATH) -> void:
-	LilloSettings.write("normal_strokes", strokes, path)
+## Keeps a stroke of Normal's hole under way: how many there are now and where it was putted from.
+static func keep_normal_stroke(strokes: int, from: Vector3, path := LilloSettings.PATH) -> void:
+	LilloSettings.write_all({"normal_strokes": strokes, "normal_ball": [from.x, from.y, from.z]}, path)
 
 
 ## Where the ball of Normal's hole in progress lies (or was last putted from, if it was still
@@ -92,9 +89,7 @@ static func keep_normal_ball(at: Vector3, path := LilloSettings.PATH) -> void:
 
 ## Drops Normal's round under way, its best kept.
 static func drop_normal_round(path := LilloSettings.PATH) -> void:
-	LilloSettings.write("normal_round", [], path)
-	LilloSettings.write("normal_strokes", 0, path)
-	LilloSettings.write("normal_ball", [], path)
+	LilloSettings.write_all({"normal_round": [], "normal_strokes": 0, "normal_ball": []}, path)
 
 
 ## The fewest strokes over a whole Normal round, 0 before one is finished.

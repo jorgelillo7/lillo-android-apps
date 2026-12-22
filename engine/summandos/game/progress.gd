@@ -101,16 +101,16 @@ static func daily_stars(day: int, path := LilloSettings.PATH) -> int:
 static func record_daily(day: int, earned: int, path := LilloSettings.PATH) -> void:
 	var before := daily_stars(day, path)
 	var last := _last_day_won(path)
+	var kept := {"daily_day": day, "daily_stars": maxi(before, earned)}
 	if earned > 0 and before == 0 and day > last:
-		LilloSettings.write("daily_wins", daily_wins(path) + 1, path)
-		LilloSettings.write("daily_streak", int(LilloSettings.read("daily_streak", 1, path)) + 1 if last == day - 1 else 1, path)
-		LilloSettings.write("daily_won_day", day, path)
+		kept.daily_wins = daily_wins(path) + 1
+		kept.daily_streak = int(LilloSettings.read("daily_streak", 1, path)) + 1 if last == day - 1 else 1
+		kept.daily_won_day = day
 	elif last >= 0:
 		# A loss, or a day already behind the last one won (the phone's clock went back), counts nothing,
 		# and would write over daily_day and daily_stars, all an older save knows of that last day.
-		LilloSettings.write("daily_won_day", last, path)
-	LilloSettings.write("daily_day", day, path)
-	LilloSettings.write("daily_stars", maxi(before, earned), path)
+		kept.daily_won_day = last
+	LilloSettings.write_all(kept, path)
 
 
 ## The last day whose daily level was won, -1 for none.

@@ -851,9 +851,8 @@ func _keep_result(holed: bool) -> void:
 ## A stroke played in Normal is kept at once, so leaving a hole and coming back keeps its strokes.
 func _stroke_taken() -> void:
 	if mode == "normal":
-		MinigolfProgress.keep_normal_strokes(sim.strokes)
 		# Left while it rolls, the ball comes back to where it was putted from.
-		MinigolfProgress.keep_normal_ball(sim.last_rest)
+		MinigolfProgress.keep_normal_stroke(sim.strokes, sim.last_rest)
 
 
 ## Normal's hole card (the scorecard after the 18th).
