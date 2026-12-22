@@ -47,6 +47,15 @@ static func time(ticks: int, language: String) -> String:
 	return "%s s" % seconds(ticks, language)
 
 
+## What separates a run from the next medal up: {medal, ticks (rounded up to a tenth of a second)};
+## {} with gold.
+static func to_next_medal(ticks: int, medals: Array) -> Dictionary:
+	var next := int(medal(ticks, medals)) + 1
+	if next > Medal.GOLD:
+		return {}
+	return {"medal": next, "ticks": ceili((ticks - int(medals[Medal.GOLD - next])) / 6.0) * 6}
+
+
 ## True when the clock is within `margin` ticks of passing the best medal a run can still earn:
 ## the time to show it running out.
 static func medal_slipping(ticks: int, medals: Array, margin := 90) -> bool:

@@ -68,6 +68,15 @@ func test_a_finished_normal_round_keeps_the_best_total() -> void:
 	assert_eq(MinigolfProgress.normal_best(PATH), 54, "a worse round never takes the best away")
 
 
+func test_a_round_is_sent_as_a_mark_per_hole() -> void:
+	var pars := MinigolfCourses.all_holes().map(func(h: MinigolfHole) -> int: return h.par)
+	var played := MinigolfNormalRound.new([1, pars[1], pars[2] + 1, 7] + pars.slice(4))
+	var lines := played.marks().split("\n")
+	assert_eq(lines.size(), 3, "a line per course")
+	assert_eq(lines[0], ("🟢" if pars[0] > 1 else "⚪") + "⚪🟠❌⚪⚪")
+	assert_eq(lines[2], "⚪⚪⚪⚪⚪⚪")
+
+
 func test_every_ladder_hole_holes_in_one_with_room_to_spare() -> void:
 	var ids := {}
 	for id in MinigolfCourses.ACE_LADDER:
