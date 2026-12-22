@@ -92,6 +92,43 @@ class GameTest {
     }
 
     @Test
+    fun aGuessNearlyRightCountsUnlessItIsAnotherWord() {
+        fun right(guess: String, word: String, vararg others: String) = Rules.isRightGuess(guess, word, others.toList())
+        // Spaces, hyphens, accents, case and a leading article.
+        assertTrue(right("hot-chocolate", "Hot chocolate"))
+        assertTrue(right("el turron", "Turrón"))
+        assertTrue(right("Hotchocolate", "Hot chocolate"))
+        // One typo in a long word: missing, extra, changed or swapped letters.
+        listOf("chocolat", "chocolatee", "chocolote", "chcoolate").forEach { assertTrue(right(it, "Chocolate"), it) }
+        assertFalse(right("chocolt", "Chocolate"), "two typos")
+        // Short words are too close to each other.
+        assertFalse(right("Pato", "Gato"))
+        // A real word one letter away is another word.
+        assertTrue(right("Cebra", "Cabra"))
+        assertFalse(right("Cebra", "Cabra", "Cebra"))
+        assertFalse(right("la cebra", "Cabra", "Cebra"))
+        assertFalse(right("", "Cabra"))
+        assertFalse(right("-", "Cabra"))
+    }
+
+    @Test
+    fun theSimilarWordIsNeverANearlyRightGuess() {
+        val game = Game.deal(players, withJournalist, pack, Entry("Gorra", listOf("Gorro")), Random(3))
+        val out = game.eliminate(game.cards.single { it.role == Role.JOURNALIST }.player)
+        assertFalse(out.isRight("Gorro"))
+        assertTrue(out.isRight("Gora"))
+    }
+
+    @Test
+    fun theGroupCanTakeAGuessTheAppDidNot() {
+        val dealt = deal(lastGuess)
+        val impostor = dealt.cards.single { it.role == Role.IMPOSTOR }.player
+        val out = dealt.eliminate(impostor)
+        assertEquals(Outcome.ImpostorGuessed, out.settleGuess(right = true).outcome)
+        assertEquals(Outcome.CiviliansWin, out.settleGuess(right = false).outcome)
+    }
+
+    @Test
     fun wrongJournalistGuessKeepsTheGameGoing() {
         val dealt = deal(withJournalist)
         val game = dealt.eliminate(dealt.cards.single { it.role == Role.JOURNALIST }.player).guess("Montaña")

@@ -78,7 +78,9 @@
     <string name="guess_desc">Guess the civilians\' word to win the game.</string>
     <string name="guess_hint">The word</string>
     <string name="guess_go">Guess</string>
-    <string name="guess_wrong">Wrong! The game goes on.</string>
+    <string name="guess_wrong">“%1$s” is not the word.</string>
+    <string name="guess_was_right">It was right</string>
+    <string name="guess_was_right_text">Does the group take “%1$s” as the word? %2$s wins and the round ends.</string>
 
     <!-- Result -->
     <string name="result_impostors">The impostors win!</string>
@@ -115,6 +117,7 @@
     <string name="pack_copy_ok">Make a copy</string>
     <string name="pack_copy_name">%1$s (mine)</string>
     <string name="pack_name">Pack name</string>
+    <string name="pack_emoji">Emoji</string>
     <string name="pack_words_label">One per line: word / similar / similar…</string>
     <string name="pack_words_help">Similar words are optional and you can add several (Beach / Pool / Lake): the impostor gets one at random. Without them, they get another word from the pack.</string>
     <string name="pack_save">Save</string>
@@ -154,6 +157,7 @@
     <string name="timer_pause">Tap to pause</string>
     <string name="timer_paused">Paused · tap to resume</string>
     <string name="timer_up">Time\'s up! Vote</string>
+    <string name="timer_more">+1 min</string>
 
     <!-- Game modes guide -->
     <string name="modes_title">Game modes</string>
@@ -255,6 +259,16 @@
     <string name="podium_tie">It\'s a tie: %1$s!</string>
     <string name="podium_nobody">Nobody scored… rematch!</string>
     <string name="podium_new_match">New match</string>
+    <string name="podium_share">🏆 %1$s wins at Who\'s lying?</string>
+    <string name="podium_share_tie">🏆 It\'s a tie at Who\'s lying?: %1$s</string>
+    <string name="stats_title">Who lies best</string>
+    <string name="stats_open">Stats</string>
+    <string name="stats_empty">Nothing yet. Every scored game adds to it, match after match; Chaos does not.</string>
+    <string name="stats_impostor">Impostor: %1$d · won %2$d · caught %3$d</string>
+    <string name="stats_civilian">Civilian: %1$d · won %2$d</string>
+    <string name="stats_journalist">Journalist: %1$d · won %2$d</string>
+    <string name="stats_clear">Clear the stats</string>
+    <string name="stats_clear_text">Clear every player\'s stats? The match\'s scores stay.</string>
     <string name="time_up">Time\'s up!</string>
 
     <!-- Report a word -->

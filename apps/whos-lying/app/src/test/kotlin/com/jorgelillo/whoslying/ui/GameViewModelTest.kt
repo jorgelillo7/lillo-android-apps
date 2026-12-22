@@ -15,6 +15,7 @@ import com.jorgelillo.whoslying.domain.GameMode
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.Outcome
 import com.jorgelillo.whoslying.domain.PackShare
+import com.jorgelillo.whoslying.domain.PlayerStats
 import com.jorgelillo.whoslying.domain.Role
 import com.jorgelillo.whoslying.domain.Rules
 import com.jorgelillo.whoslying.domain.Scoring
@@ -270,6 +271,41 @@ class GameViewModelTest {
             assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
             val scored = awaitMatching { it.roundsPlayed == 1 }
             assertEquals(mapOf(impostor to Scoring.INFILTRATOR_WIN), scored.scores)
+        }
+    }
+
+    /** A guess the app does not take decides nothing until the group says so; then it scores and counts once. */
+    @Test
+    fun theGroupDecidesOnAGuessTheAppDidNotTake() = runTest {
+        val vm = viewModel()
+        vm.saved.filterNotNull().test {
+            vm.addPlayers("Ana", "Bea", "Carlos", "Dani")
+            awaitMatching { it.players.size == 4 }
+            vm.updateSettings { it.copy(impostorLastGuess = true) }
+            awaitMatching { it.settings.impostorLastGuess }
+            vm.startGame()
+            val impostor = vm.game.value!!.cards.first { it.role == Role.IMPOSTOR }.player
+            assertFalse(vm.settleGuess(right = true), "nobody is guessing yet")
+
+            vm.eliminate(impostor)
+            assertFalse(vm.guess("something else"))
+            assertEquals(impostor, vm.game.value!!.pendingGuess, "waiting for the group")
+            assertTrue(vm.settleGuess(right = true))
+            assertFalse(vm.settleGuess(right = false), "a second tap")
+            assertEquals(Outcome.ImpostorGuessed, vm.game.value!!.outcome)
+
+            val scored = awaitMatching { it.roundsPlayed == 1 }
+            assertEquals(mapOf(impostor to Scoring.INFILTRATOR_WIN), scored.scores)
+            assertEquals(PlayerStats(impostor = 1, impostorWins = 1, caught = 1), scored.stats[impostor])
+
+            // The stats follow a renamed player and outlive the match.
+            vm.renamePlayer(impostor, "Zoe")
+            vm.resetScores()
+            val later = awaitMatching { it.roundsPlayed == 0 && "Zoe" in it.players }
+            assertEquals(1, later.stats["Zoe"]?.impostorWins)
+            assertNull(later.stats[impostor])
+            vm.clearStats()
+            awaitMatching { it.stats.isEmpty() }
         }
     }
 

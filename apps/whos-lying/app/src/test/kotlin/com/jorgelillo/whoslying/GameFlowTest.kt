@@ -248,6 +248,53 @@ class GameFlowTest {
         compose.onNodeWithTag("go_vote").assertDoesNotExist()
     }
 
+    @Test
+    fun aMinuteMoreKeepsTheDiscussionGoing() {
+        startAGameOfThree()
+        revealEveryCard()
+        compose.waitUntilExactlyOneExists(hasTestTag("timer"), TIMEOUT)
+        compose.mainClock.autoAdvance = false
+        tap("timer") // paused, so the reading below stands still
+        compose.mainClock.advanceTimeBy(500)
+        val before = timerText()
+        tap("timer_more")
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(100)
+            timerText() != before
+        }
+        assertEquals(before.first().digitToInt() + 1, timerText().first().digitToInt())
+        assertEquals(before.drop(1), timerText().drop(1))
+    }
+
+    /** The impostor's last guess, wrong for the app and right for the group. */
+    @Test
+    fun theGroupOverrulesAWrongGuess() {
+        tap("welcome_ok")
+        compose.runOnUiThread { viewModel().updateSettings { it.copy(impostorLastGuess = true) } }
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.settings?.impostorLastGuess == true }
+        tap("play")
+        listOf("Ana", "Bea", "Carlos").forEach { name ->
+            compose.onNodeWithTag("player_name").performTextInput(name)
+            compose.onNodeWithTag("player_name").performImeAction()
+        }
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.players?.size == 3 }
+        tap("continue")
+        tap("start")
+        revealEveryCard()
+        tap("go_vote")
+        val impostor = viewModel().game.value!!.cards.single { it.role == Role.IMPOSTOR }.player
+        tap("vote_$impostor")
+        tap("confirm_vote")
+        compose.waitUntilExactlyOneExists(hasTestTag("guess_text"), TIMEOUT)
+        compose.onNodeWithTag("guess_text").performTextInput("that thing")
+        tap("guess")
+        tap("guess_was_right")
+        tap("guess_was_right_confirm")
+        compose.waitUntilExactlyOneExists(hasTestTag("result_title"), TIMEOUT)
+        assertEquals(Outcome.ImpostorGuessed, viewModel().game.value!!.outcome)
+        compose.waitUntil(TIMEOUT) { viewModel().saved.value?.stats?.get(impostor)?.impostorWins == 1 }
+    }
+
     /** The time left on the timer, "m:ss". */
     private fun timerText(): String =
         compose.onNodeWithTag("timer").fetchSemanticsNode().config[SemanticsProperties.Text].first().text

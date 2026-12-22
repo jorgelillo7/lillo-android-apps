@@ -30,7 +30,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
@@ -375,7 +377,9 @@ class RoundScreensScreenshotTest {
         }
         // Past the "exposed in 3, 2, 1…" countdown.
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
-            ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
+            ExposeScreen(game, game.lastElimination!!, onGuess = {
+                false
+            }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
         }
     }
 
@@ -393,7 +397,9 @@ class RoundScreensScreenshotTest {
             it.eliminate(it.cards.single { card -> card.role == Role.IMPOSTOR }.player)
         }
         shot(name, beforeCapture = { compose.mainClock.advanceTimeBy(3_000) }) {
-            ExposeScreen(game, game.lastElimination!!, onGuess = { false }, onContinue = {}, onGameOver = {})
+            ExposeScreen(game, game.lastElimination!!, onGuess = {
+                false
+            }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
         }
         compose.onNodeWithTag("guess_text").assertExists()
     }
@@ -428,7 +434,116 @@ class RoundScreensScreenshotTest {
     }
 
     private fun podium(name: String) = shot(name) {
-        PodiumScreen(players, mapOf("Ana" to 25, "Bea" to 15, "Carlos" to 10, "Dani" to 5), {}, {})
+        PodiumScreen(players, mapOf("Ana" to 25, "Bea" to 15, "Carlos" to 10, "Dani" to 5), {}, {}, {}, {})
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun podiumLargestFont() = podium("podium_large_font")
+
+    /** A guess the app does not take: the group goes on or takes it. */
+    private fun wrongGuess(name: String) {
+        val game = deal(GameSettings(GameMode.MYSTERIOUS, journalists = 1)).let {
+            it.eliminate(it.cards.single { card -> card.role == Role.JOURNALIST }.player)
+        }
+        shot(name, beforeCapture = {
+            compose.mainClock.advanceTimeBy(3_000)
+            compose.onNodeWithTag("guess_text").performScrollTo().performTextInput("The seaside")
+            compose.mainClock.advanceTimeBy(200)
+            compose.onNodeWithTag("guess").performScrollTo().performClick()
+            compose.mainClock.advanceTimeBy(1_000)
+        }) {
+            ExposeScreen(game, game.lastElimination!!, { false }, onSettleGuess = {}, onContinue = {}, onGameOver = {})
+        }
+        compose.onNodeWithTag("guess_was_right").assertIsDisplayed()
+    }
+
+    @Test
+    fun wrongGuessPortrait() = wrongGuess("wrong_guess")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun wrongGuessLandscape() = wrongGuess("wrong_guess_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun wrongGuessLargestFont() = wrongGuess("wrong_guess_large_font")
+
+    /** The debate with its timer and "+1 min". */
+    private fun debate(name: String) = shot(name) {
+        val game = deal(GameSettings())
+        DebateScreen(game, game.alive.map { it.player }.toSet(), 300, {}, {}, {}, {})
+    }
+
+    @Test
+    fun debatePortrait() = debate("debate")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun debateLandscape() {
+        debate("debate_landscape")
+        compose.onNodeWithTag("timer_more").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun debateLargestFont() = debate("debate_large_font")
+
+    private fun drawingTimed(name: String) = shot(name) {
+        val game = deal(GameSettings(drawing = true))
+        DrawingScreen(
+            game,
+            game.alive.map {
+                it.player
+            }.toSet(),
+            remember { mutableStateListOf() },
+            300,
+            {},
+            {},
+            {},
+            {}
+        )
+    }
+
+    @Test
+    fun drawingTimedPortrait() = drawingTimed("drawing_timer")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun drawingTimedLandscape() = drawingTimed("drawing_timer_landscape")
+
+    private fun packEditor(name: String, dark: Boolean = true) = shot(name, dark) {
+        PackEditScreen(
+            WordPack("c", "Class 3B", "🏫", listOf(Entry("Desk", listOf("Table")), Entry("Chalk"), Entry("Bell"))),
+            isNew = false,
+            onSave = {},
+            onDelete = {},
+            onBack = {}
+        )
+    }
+
+    @Test
+    fun packEditorPortraitLight() = packEditor("pack_editor", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun packEditorLandscape() = packEditor("pack_editor_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun packEditorLargestFont() = packEditor("pack_editor_large_font")
+
+    @Test
+    fun thePodiumMessageNamesTheWinnerAndEveryonesPoints() {
+        val resources = ApplicationProvider.getApplicationContext<Application>().resources
+        assertEquals(
+            "🏆 Ana wins at Who's lying?\nAna 25 · Bea 15 · Carlos 0\n$PLAY_STORE_URL",
+            podiumText(resources, listOf("Bea", "Ana", "Carlos"), mapOf("Ana" to 25, "Bea" to 15))
+        )
+        assertEquals(
+            "🏆 It's a tie at Who's lying?: Ana · Bea\nBea 5 · Ana 5\n$PLAY_STORE_URL",
+            podiumText(resources, listOf("Bea", "Ana"), mapOf("Ana" to 5, "Bea" to 5))
+        )
     }
 
     /** A full list: no name field, just the "remove someone" notice. */
@@ -595,7 +710,9 @@ class RoundScreensScreenshotTest {
         val mode = mutableStateOf(LilloThemeMode.System)
         compose.setContent {
             CompositionLocalProvider(LocalLilloThemeMode provides mode) {
-                LilloTheme(NeonLight) { SettingsSheet(onHowTo = {}, onModes = {}, onWelcome = {}, onDismiss = {}) }
+                LilloTheme(NeonLight) {
+                    SettingsSheet(onHowTo = {}, onModes = {}, onStats = {}, onWelcome = {}, onDismiss = {})
+                }
             }
         }
         compose.onNodeWithTag("theme_dark").performClick()

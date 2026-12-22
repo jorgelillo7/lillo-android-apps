@@ -18,7 +18,10 @@ import kotlinx.coroutines.delay
 
 /** The discussion countdown, whatever draws it: seconds left, paused or not. */
 @Stable
-internal class DiscussionTimer(val seconds: Int, left: Int = seconds, paused: Boolean = false) {
+internal class DiscussionTimer(seconds: Int, left: Int = seconds, paused: Boolean = false) {
+    /** The whole of it: what it started with, or more once extended past that. */
+    var seconds by mutableIntStateOf(seconds)
+        private set
     var left by mutableIntStateOf(left)
         internal set
     var paused by mutableStateOf(paused)
@@ -37,7 +40,19 @@ internal class DiscussionTimer(val seconds: Int, left: Int = seconds, paused: Bo
         if (!isUp) paused = !paused
     }
 
+    /** A minute more, while there is still time. */
+    fun extend() {
+        if (isUp) return
+        left += EXTRA_SECONDS
+        seconds = maxOf(seconds, left)
+    }
+
     companion object {
+        const val EXTRA_SECONDS = 60
+
+        /** With this many seconds left it ticks, so the last clues can hurry. */
+        const val WARNING_SECONDS = 10
+
         val Saver = listSaver<DiscussionTimer, Int>(
             save = { listOf(it.seconds, it.left, if (it.paused) 1 else 0) },
             restore = { DiscussionTimer(it[0], it[1], it[2] == 1) }
@@ -46,7 +61,8 @@ internal class DiscussionTimer(val seconds: Int, left: Int = seconds, paused: Bo
 }
 
 /**
- * A [DiscussionTimer] of [seconds] that ticks while it is shown and not paused; at zero it beeps and
+ * A [DiscussionTimer] of [seconds] that counts while it is shown and not paused: a short beep near the
+ * end ([DiscussionTimer.WARNING_SECONDS]) and at zero a long one, when it
  * calls [onTimeUp] once. Survives rotation.
  */
 @Composable
@@ -57,6 +73,7 @@ internal fun rememberDiscussionTimer(seconds: Int, onTimeUp: () -> Unit): Discus
         while (!timer.paused && timer.left > 0) {
             delay(1_000)
             timer.left--
+            if (timer.left == DiscussionTimer.WARNING_SECONDS) beep(ToneGenerator.TONE_PROP_BEEP, 200)
             if (timer.isUp) {
                 beep()
                 timeUp()
@@ -66,10 +83,10 @@ internal fun rememberDiscussionTimer(seconds: Int, onTimeUp: () -> Unit): Discus
     return timer
 }
 
-internal fun beep() {
+internal fun beep(sound: Int = ToneGenerator.TONE_PROP_BEEP2, millis: Int = 600) {
     val tone = runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, ToneGenerator.MAX_VOLUME) }.getOrNull()
         ?: return
-    if (runCatching { tone.startTone(ToneGenerator.TONE_PROP_BEEP2, 600) }.isFailure) {
+    if (runCatching { tone.startTone(sound, millis) }.isFailure) {
         tone.release()
         return
     }

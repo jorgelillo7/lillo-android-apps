@@ -7,7 +7,7 @@ win, and a match of several games crowns whoever scored most.
 - **Source:** `apps/whos-lying/domain/` (`Game`, `Settings`, the match scoring),
   `apps/whos-lying/app/` (`GameViewModel`, the home)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`,
-  `ExhaustiveGameTest`, `GameSerializationTest`, `SampleRoundTest`), `apps/whos-lying/app/src/test/`
+  `PlayerStatsTest`, `ExhaustiveGameTest`, `GameSerializationTest`, `SampleRoundTest`), `apps/whos-lying/app/src/test/`
   (`GameViewModelTest`, `GameFlowTest`, `WelcomeNoteFlowTest`, `RoundsDialogTest`, `PackEditScreenTest`, `StoredStateTest`, `RoundScreensScreenshotTest`, `WordReportTest`)
 
 ---
@@ -58,7 +58,7 @@ being decided before it is played.
 The civilians SHALL win when every infiltrator is out; the infiltrators SHALL win when at
 most one civilian is left, together if impostors and journalists both remain, the
 journalists alone if only they remain. An eliminated journalist SHALL get one guess at the
-word, ignoring case, accents and spaces: a right guess SHALL end the game as
+word (below, "A guess nearly right counts"): a right guess SHALL end the game as
 `JournalistGuessed`, a wrong one
 SHALL let the game go on, and a wrong guess by the last infiltrator SHALL give the
 civilians the win. In a chaos game where everyone is an impostor, the game SHALL end as
@@ -92,12 +92,36 @@ second tap on "Confirm vote" or "Guess" before the screen leaves) SHALL be ignor
 - *Verifies:* `anAllImpostorGameEndsWhenTheVotesLeaveOnePlayer`, `votingStopsAsSoonAsSomeoneWins`,
   `endingEarlyIsNotANoCiviliansGame`, `aSecondVoteOrGuessIsIgnored`
 
+### Requirement: A guess nearly right counts, and the group has the last word
+
+A guess SHALL be right whatever its case, accents, spaces, hyphens or leading article
+(`Rules.isRightGuess`). In a word of five letters or more one typo (a letter changed, missing or
+added, two swapped) SHALL not matter either, unless what was typed is another word of the packs or
+the similar word dealt: "Cebra" is not a misspelt "Cabra". A guess the app does not take SHALL decide
+nothing by itself: the screen SHALL show it, and the group SHALL go on, which counts it as wrong, or
+say it was right, asked once more, which ends the game as a right guess does.
+
+One typo on a party-night keyboard must not decide a game, and nobody argues with a phone.
+
+#### Scenario: nearly right
+- **WHEN** "hot-chocolate", "el turron" and "Hotchocolate" are guessed for "Hot chocolate", "Turrón" and "Hot chocolate" **THEN** they are right; so is "Chocolate" with one letter missing, added, changed or two swapped, and with two typos it is not
+- **WHEN** "Pato" is guessed for "Gato", or "Cebra" for "Cabra" with "Cebra" in the packs **THEN** it is wrong; so is the similar word dealt
+- *Verifies:* `aGuessNearlyRightCountsUnlessItIsAnotherWord`, `theSimilarWordIsNeverANearlyRightGuess`
+
+#### Scenario: the group's verdict
+- **WHEN** the only impostor's guess is taken by the group, or not **THEN** the game ends as `ImpostorGuessed`, or the civilians win
+- **WHEN** a guess the app does not take is made in the app **THEN** the game waits, scores nothing, and is settled once: a second tap changes nothing
+- **WHEN** "It was right" is tapped and confirmed **THEN** the result shows the guesser as the winner
+- **WHEN** the wrong guess is on screen, upright, on a landscape phone or with the largest text **THEN** "It was right" is reachable
+- *Verifies:* `theGroupCanTakeAGuessTheAppDidNot`, `theGroupDecidesOnAGuessTheAppDidNotTake`,
+  `theGroupOverrulesAWrongGuess`, `wrongGuessPortrait`, `wrongGuessLandscape`, `wrongGuessLargestFont`
+
 ### Requirement: In Original, a voted-out impostor can steal the win by naming the word
 
 With the setting "Impostor's last guess" on (`GameSettings.impostorLastGuess`, off by default and
 read as off from settings saved before it existed), an impostor voted out in **Original** SHALL get
 one guess at the civilians' word before anything else is decided, as a journalist does: a right
-guess, ignoring case, accents and spaces, SHALL end the game as `ImpostorGuessed`, scoring
+guess SHALL end the game as `ImpostorGuessed`, scoring
 `Scoring.INFILTRATOR_WIN` for the guesser alone; a wrong one SHALL leave them out and let the game
 go on, or give the civilians the win when they were the last impostor. No vote SHALL be taken while
 the guess is pending. Mysterious and Chaos SHALL ignore the setting. The rule SHALL survive the
@@ -153,6 +177,31 @@ would let a match end without anyone having played it.
 - **WHEN** a game is started with four players and revealed early **THEN** its outcome is `EndedEarly`, and after a later save no round is counted and no score exists
 - **WHEN** the impostor is eliminated in a four-player game **THEN** the civilians win, the round count becomes 1 and three players are scored, matching the points shown, and revealing and saving again leaves the round count at 1 and the scores unchanged
 - *Verifies:* `aGameEndedEarlyIsNotARound`, `catchingTheImpostorScoresTheGameOnce`
+
+### Requirement: The podium can be sent, and each player's record is kept
+
+The podium SHALL offer to share who won (or the tie), everyone's points and the store link as text,
+unless nobody scored. The app SHALL keep, per player and across matches, the games played on each
+side, those won, and the times caught as an impostor (`PlayerStats`), counting the games that score
+and count as a round and no others. They SHALL show from the podium and from Settings, the best
+liars first, SHALL follow a renamed player, and SHALL stay until the group clears them, which asks
+first. A state saved before them SHALL read with none.
+
+Friends who play every week get a running joke, and the group chat gets the result.
+
+#### Scenario: the message
+- **WHEN** Ana leads with 25, Bea has 15 and Carlos none **THEN** the text names Ana, lists the three with their points, best first, and ends with the store link; a tie names both leaders
+- *Verifies:* `thePodiumMessageNamesTheWinnerAndEveryonesPoints`
+
+#### Scenario: the record
+- **WHEN** the only impostor is caught **THEN** they have one game as an impostor, caught once, and every civilian one game won
+- **WHEN** a journalist wins two games by guessing **THEN** only they have wins; Chaos and a game ended early add nothing
+- **WHEN** players are ranked **THEN** the most games won as an impostor come first, then the fewest times caught, then the name
+- **WHEN** a scored game ends in the app, its impostor is renamed and the match reset **THEN** their record follows the new name; cleared, there is none
+- **WHEN** the stored stats of this version are read, or a state with none **THEN** every figure comes back, or none
+- *Verifies:* `aCaughtImpostorAndTheCiviliansWhoWonAreCounted`, `gamesAddUpAndAJournalistsGuessWinsAlone`,
+  `chaosAndGamesEndedEarlyDoNotCount`, `theBestLiarsComeFirst`, `theGroupDecidesOnAGuessTheAppDidNotTake`,
+  `thePlayersStatsStillRead`, `statsPortrait`, `statsLandscape`, `statsLargestFont`
 
 ### Requirement: Setup keeps the players and limits valid
 
@@ -282,13 +331,16 @@ A player reports a bad word in two taps, and the browser sends it: the app itsel
 With a discussion time set, the debate (a round countdown) and the drawing screen (a timer bar)
 SHALL count it down from the full time at every round of discussion, pause and resume on a tap, and at
 zero beep, show "Time's up!" and open the vote with no way back to the debate, by button or by back.
-Both screens SHALL share one countdown (`rememberDiscussionTimer`).
+Both screens SHALL share one countdown (`rememberDiscussionTimer`). With 10 seconds left it SHALL
+give a short beep, and "+1 min" SHALL add a minute as often as wanted until the time is up.
 
 A timer the group can pause keeps a debate moving without cutting off a good argument.
 
 #### Scenario: the clock runs out
 - **WHEN** three players reach the debate and the timer is tapped **THEN** it stands still well past the discussion time; tapped again, at zero "Time's up!" shows and the vote opens forced, with no way back to the debate, and back leaves the vote on screen
-- *Verifies:* `theDiscussionTimerPausesAndThenForcesTheVote`
+- **WHEN** "+1 min" is tapped **THEN** the clock reads a minute more
+- **WHEN** the debate is on a landscape phone **THEN** the clock and "+1 min" are on screen, beside the text
+- *Verifies:* `debateLandscape`, `theDiscussionTimerPausesAndThenForcesTheVote`, `aMinuteMoreKeepsTheDiscussionGoing`
 
 ### Requirement: A round is never lost to a stray tap, nor to a sleeping phone
 

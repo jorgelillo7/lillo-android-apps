@@ -260,7 +260,7 @@ private fun DrawingCanvas(strokes: SnapshotStateList<DrawStroke>, ink: Color, mo
     ) { drawStrokes(strokes) }
 }
 
-/** Countdown as a shrinking bar. Tap to pause or resume; at zero it beeps and the vote is forced. */
+/** Countdown as a shrinking bar. Tap to pause or resume, "+1 min" to extend it; at zero it beeps and the vote is forced. */
 @Composable
 private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
     val timer = rememberDiscussionTimer(seconds, onTimeUp)
@@ -269,30 +269,33 @@ private fun TimerBar(seconds: Int, onTimeUp: () -> Unit) {
         timer.left <= 10 -> Neon.Amber
         else -> Neon.Turquoise
     }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(CircleShape)
-            .background(Neon.Card)
-            .clickable(enabled = !timer.isUp) { timer.toggle() }
-            .testTag("timer"),
-        contentAlignment = Alignment.Center
-    ) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.align(
-                Alignment.CenterStart
-            ).fillMaxHeight().fillMaxWidth(timer.fraction).background(color.copy(alpha = 0.35f))
-        )
-        Text(
-            if (timer.isUp) {
-                stringResource(R.string.timer_up)
-            } else {
-                timer.clock + if (timer.paused) "  ⏸" else ""
-            },
-            color = if (timer.isUp) Neon.PinkText else Neon.Ink,
-            fontWeight = FontWeight.Black
-        )
+            Modifier
+                .weight(1f)
+                .height(40.dp)
+                .clip(CircleShape)
+                .background(Neon.Card)
+                .clickable(enabled = !timer.isUp) { timer.toggle() }
+                .testTag("timer"),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.align(
+                    Alignment.CenterStart
+                ).fillMaxHeight().fillMaxWidth(timer.fraction).background(color.copy(alpha = 0.35f))
+            )
+            Text(
+                if (timer.isUp) {
+                    stringResource(R.string.timer_up)
+                } else {
+                    timer.clock + if (timer.paused) "  ⏸" else ""
+                },
+                color = if (timer.isUp) Neon.PinkText else Neon.Ink,
+                fontWeight = FontWeight.Black
+            )
+        }
+        MoreTime(timer, Neon.Ink)
     }
 }
 

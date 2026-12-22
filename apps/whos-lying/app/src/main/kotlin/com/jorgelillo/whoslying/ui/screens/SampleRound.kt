@@ -64,6 +64,7 @@ internal fun SampleRoundScreen(dealt: Game, onDone: () -> Unit, start: SampleSte
                     game = game,
                     elimination = out,
                     onGuess = { false },
+                    onSettleGuess = {},
                     onContinue = { step = SampleStep.RESULT },
                     onGameOver = { step = SampleStep.RESULT }
                 )

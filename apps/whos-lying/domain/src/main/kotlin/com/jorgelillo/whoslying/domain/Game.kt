@@ -53,6 +53,35 @@ object Rules {
     /** Lower case, no accents, no surrounding spaces: "Café " matches "cafe". */
     fun normalize(text: String): String =
         Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+
+    /**
+     * Whether [guess] names [word]. Case, accents, spaces, hyphens and a leading article do not count,
+     * and in a word of [TYPO_MIN_LETTERS] letters or more neither does one typo, unless that spells one
+     * of [others], the words of the packs: "Cebra" is not a misspelt "Cabra".
+     */
+    fun isRightGuess(guess: String, word: String, others: Collection<String> = emptyList()): Boolean {
+        val typed = bare(guess)
+        val secret = bare(word)
+        if (typed == secret) return true
+        return secret.length >= TYPO_MIN_LETTERS && isOneTypoAway(typed, secret) && others.none { bare(it) == typed }
+    }
+
+    private const val TYPO_MIN_LETTERS = 5
+    private val ARTICLES = setOf("el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "the", "a", "an")
+
+    /** Only the letters and digits of [text], normalised and with no leading article. */
+    private fun bare(text: String): String {
+        val words = normalize(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        return (if (words.size > 1 && words.first() in ARTICLES) words.drop(1) else words).joinToString("")
+    }
+
+    /** One letter changed, missing or added, or two neighbours swapped. */
+    private fun isOneTypoAway(a: String, b: String): Boolean {
+        val same = a.commonPrefixWith(b).length
+        fun restMatches(fromA: Int, fromB: Int) = a.drop(same + fromA) == b.drop(same + fromB)
+        return restMatches(1, 1) || restMatches(1, 0) || restMatches(0, 1) ||
+            (restMatches(2, 2) && a.drop(same).take(2) == b.drop(same).take(2).reversed())
+    }
 }
 
 @Serializable
@@ -124,10 +153,16 @@ class Game private constructor(
         return if (mustGuess) next.copy(pendingGuess = player) else next.copy(outcome = next.evaluate())
     }
 
+    /** Whether [text] names the word ([Rules.isRightGuess]); [packWords] are the words it could be confused with. */
+    fun isRight(text: String, packWords: Collection<String> = emptyList()): Boolean =
+        Rules.isRightGuess(text, civilianWord, packWords + listOfNotNull(similarWord))
+
     /** The eliminated player's last chance at the word. */
-    fun guess(text: String): Game {
+    fun guess(text: String): Game = settleGuess(isRight(text))
+
+    /** The last chance decided: by the app when it recognises the word, by the group when it does not. */
+    fun settleGuess(right: Boolean): Game {
         val guesser = checkNotNull(pendingGuess) { "Nobody is guessing" }
-        val right = Rules.normalize(text) == Rules.normalize(civilianWord)
         val won = if (cardOf(guesser).role == Role.IMPOSTOR) Outcome.ImpostorGuessed else Outcome.JournalistGuessed
         return copy(pendingGuess = null, outcome = if (right) won else evaluate())
     }
