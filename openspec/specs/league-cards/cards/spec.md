@@ -27,13 +27,13 @@ chart compares with the rival's.
 
 These tricks SHALL tip the kick the way their line on the card says (`pen_cards.gd` TRICKS),
 read by `game/shootout.gd`: todo o nada aims perfectly but sometimes sends it over; the gafe
-either trips the keeper (a shot on target goes in) or slips; the 9:47 audio holds the AI keeper in the centre; lo ve
+either trips the keeper (a shot on target goes in, one off target is just a miss) or slips; the 9:47 audio holds the AI keeper in the centre; lo ve
 clarísimo reaches higher when the keeper's side is behind; the adivino senses the shot's side
 some of the time, never the wrong one.
 
 #### Scenario: tricks
 - **WHEN** RubenTodoONada shoots **THEN** the ball goes exactly where aimed, or about one time in five over the bar
-- **WHEN** LilloGafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over
+- **WHEN** LilloGafe shoots on target **THEN** either the keeper trips and it goes in, or he slips and it goes over; off target the line never tells of a tripping keeper
 - **WHEN** ManuPodcast shoots against the AI **THEN** the keeper stays in the centre far more often
 - **WHEN** NostraJavi keeps and his side is behind **THEN** he saves shots he would not save level
 - **WHEN** El Gato keeps **THEN** the hint names the shot's side some of the time and never the other side

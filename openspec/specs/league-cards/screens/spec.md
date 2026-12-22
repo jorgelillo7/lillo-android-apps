@@ -24,7 +24,9 @@ when the player leaves SHALL never land in the next shootout.
 - **WHEN** the player leaves during or just after a kick **THEN** the next shootout has only its own kicks
 - **WHEN** back is used after the deciding kick **THEN** nothing happens: the end screen follows
 - **WHEN** sudden death runs long **THEN** each side's row of kicks shows the last eight, so it stays on screen
-- *Verifies:* `test_back_on_the_home_leaves_the_game`, `test_back_steps_up_one_screen`,
+- **WHEN** the final is won with a kick **THEN** the scoreboard over the end screen still names both managers
+- *Verifies:* `test_winning_the_final_with_a_kick_keeps_both_managers_on_the_scoreboard`,
+  `test_back_on_the_home_leaves_the_game`, `test_back_steps_up_one_screen`,
   `test_back_in_a_shootout_asks_before_leaving_it`,
   `test_leaving_a_tournament_shootout_counts_as_a_lost_try`,
   `test_leaving_a_two_player_shootout_goes_home`, `test_leaving_mid_kick_leaves_nothing_behind`,
@@ -51,17 +53,39 @@ had marked on it.
   `test_a_name_shows_in_capitals_in_the_title_face_and_as_stored_in_sentences`,
   `test_the_scoreboard_shows_names_in_capitals`, `test_the_sound_switch_is_kept_between_launches`
 
+### Requirement: Every screen fits a short one
+
+On a screen too short for it (an upright tablet, an unfolded foldable, a phone sideways) a card, or
+the home, SHALL move up and then shrink (core `LilloFit`) until all of it shows, its buttons included.
+
+#### Scenario: short screens
+- **WHEN** the home, the manager picker, the bracket, the team, the pack and the end of a shootout are shown on 3:2, 4:3 and almost square upright screens, and sideways **THEN** each one ends inside the screen
+- *Verifies:* `test_every_screen_fits_a_short_upright_one`
+
+### Requirement: One finger takes the shot
+
+A shot SHALL be aimed and taken by the finger that started the drag: another touch SHALL neither move
+the aim nor shoot, and a touch Android takes away SHALL take no shot.
+
+#### Scenario: touches
+- **WHEN** a second finger touches, moves and lifts during a drag **THEN** the aim stays and nothing is shot
+- **WHEN** Android cancels the drag **THEN** nothing is shot and the aim goes; the next drag shoots, whichever finger
+- *Verifies:* `test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not`
+
 ### Requirement: The home and the shootout say what will happen
 
 The home SHALL name the manager the player is playing with: during a tournament, the one it
 started with, and a manager changed since SHALL be named as the one for the next tournament. With
 two players, a shooter who picks a card whose trick reads the AI keeper (the pillo, the audio)
-SHALL be told it only works against the machine.
+SHALL be told it only works against the machine. "Nuevo torneo" SHALL ask before it drops a
+tournament under way.
 
 #### Scenario: honest lines
 - **WHEN** the manager is changed during a tournament **THEN** the home says the tournament keeps its manager and the new one plays from the next
 - **WHEN** a second player is keeping and the shooter picks the pillo or the audio **THEN** the shooter is told it only works against the AI
-- *Verifies:* `test_a_manager_changed_during_a_tournament_plays_from_the_next_one`,
+- **WHEN** "Nuevo torneo" is pressed during a tournament **THEN** a question shows and the tournament is kept until "EMPEZAR OTRO"
+- *Verifies:* `test_a_new_tournament_asks_before_dropping_the_one_under_way`,
+  `test_a_manager_changed_during_a_tournament_plays_from_the_next_one`,
   `test_two_players_are_told_a_trick_only_works_against_the_ai`
 
 ### Requirement: Sound and About from the home

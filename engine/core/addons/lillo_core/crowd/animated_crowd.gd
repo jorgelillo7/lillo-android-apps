@@ -47,6 +47,12 @@ func _process(delta: float) -> void:
 	_time += delta
 
 
+## The pose step the crowd is on, `fps` a second: a crowd that stands still needs placing again only
+## when it changes.
+func step() -> int:
+	return int(_time * fps)
+
+
 func capacity() -> int:
 	return _capacity
 
@@ -55,7 +61,7 @@ func capacity() -> int:
 func show_at(origin: Vector3, offsets: PackedVector3Array, facing_back := false) -> void:
 	var views := poses()
 	var buckets := _buckets(views.size())
-	var tick := int(_time * fps)
+	var tick := step()
 	for i in mini(offsets.size(), _capacity):
 		buckets[(i + tick) % views.size()].append(origin + offsets[i])
 	for p in views.size():
@@ -63,7 +69,7 @@ func show_at(origin: Vector3, offsets: PackedVector3Array, facing_back := false)
 
 
 ## Members at absolute positions, each scaled by `scales[i]` and turned `yaws[i]` radians when given.
-## Call it every frame for the members to step through their poses.
+## Call it every frame, or on every new step(), for the members to step through their poses.
 func show_points(points: PackedVector3Array, scales := PackedFloat32Array(), yaws := PackedFloat32Array()) -> void:
 	var views := poses()
 	var buckets := _buckets(views.size())
@@ -72,7 +78,7 @@ func show_points(points: PackedVector3Array, scales := PackedFloat32Array(), yaw
 	for p in views.size():
 		bucket_scales.append(PackedFloat32Array())
 		bucket_yaws.append(PackedFloat32Array())
-	var tick := int(_time * fps)
+	var tick := step()
 	for i in mini(points.size(), _capacity):
 		var p := (i + tick) % views.size()
 		buckets[p].append(points[i])

@@ -3,6 +3,7 @@ extends GutTest
 
 const Penalties := preload("res://penalties.tscn")
 const Cup := preload("res://game/cup.gd")
+const Shootout := preload("res://game/shootout.gd")
 const UI := preload("res://view/ui.gd")
 const Cards := preload("res://game/pen_cards.gd")
 const UPRIGHT := Vector2(720, 1280)
@@ -131,10 +132,10 @@ func test_leaving_after_a_kick_drops_its_pending_turn() -> void:
 
 
 func test_a_turn_of_the_phone_lays_the_screen_out_again() -> void:
-	assert_true(_shown() is VBoxContainer, "upright the home is a column")
+	assert_true(_shown().get_child(0) is VBoxContainer, "upright the home is a column")
 	_turn(SIDEWAYS)
 	assert_eq(game.screen, "home")
-	assert_true(_shown() is HBoxContainer, "sideways it is title left, buttons right")
+	assert_true(_shown().get_child(0) is HBoxContainer, "sideways it is title left, buttons right")
 	game._cup_begin()
 	game._pack()
 	game._pack_buttons[1].pressed.emit()
@@ -215,6 +216,147 @@ func test_winning_the_final_adds_a_cup_and_the_next_tournament_starts_from_scrat
 	game._cup_begin()
 	assert_eq(game.p.run.cards, Cup.team("ruben"), "only the youth team and the legend")
 	assert_eq(int(game.p.run.round), 0)
+
+
+## The text of the scoreboard's rows on screen.
+func _board() -> String:
+	var words := []
+	for l in game._top.find_children("*", "Label", true, false):
+		if not l.is_queued_for_deletion() and not l.get_parent().is_queued_for_deletion():
+			words.append(l.text)
+	return " ".join(words)
+
+
+func test_winning_the_final_with_a_kick_keeps_both_managers_on_the_scoreboard() -> void:
+	# Out of demo, so nothing shoots by itself and the run is saved, in the test's own file.
+	game.demo = false
+	game._cup_begin()
+	Cup.take(game.p.run, Cup.BOOST_SHOOTERS)
+	Cup.win(game.p.run)
+	Cup.win(game.p.run)
+	game._cup_match()
+	var rival: String = game.P.manager_name(game.s.rival).to_upper()
+	for i in 3:
+		game.s.kicks.append({"side": 0, "result": "goal" if i < 2 else "miss"})
+		game.s.kicks.append({"side": 1, "result": "miss"})
+	game.s.goals = [2, 0]
+	# A shootout in which the kick aimed there goes in.
+	var shooter: int = game.s.available(0)[0]
+	var aim := Vector2(0.6, 0.4)
+	for n in 100:
+		game.s.seed_value = n
+		var probe := Shootout.new(game.s.lineups[0], game.s.keepers[0], game.s.lineups[1], game.s.keepers[1], game.s.rival, n)
+		probe.kicks = game.s.kicks.duplicate()
+		if probe.kick(0, shooter, aim, probe.ai_dive(shooter)).result == "goal":
+			break
+	game._choose(shooter)
+	game._shoot(aim)
+	await wait_seconds(4.5)
+	assert_eq(game.screen, "result")
+	assert_eq(game.p.cups, 1)
+	assert_null(game.p.run, "the tournament is over")
+	assert_string_contains(_board(), "RUBENTODOONADA  3", "the champion by name")
+	assert_string_contains(_board(), rival + "  0")
+	assert_eq(int(JSON.parse_string(LilloSettings.read(game.SAVE_KEY, "{}")).cups), 1, "and the cup is saved")
+	game.demo = true
+
+
+func test_every_screen_fits_a_short_upright_one() -> void:
+	game._cup_begin()
+	game.p.run.tries = 1
+	var screens := {
+		"home": game._home,
+		"managers": func() -> void: game._pick_seat("¿QUIÉN ERES?", "", func(_seat: String) -> void: pass),
+		"bracket": game._bracket,
+		"team": game._team,
+		"pack": func() -> void:
+			game._pack()
+			game._pack_buttons[0].pressed.emit(),
+		"result": func() -> void: game._result({"kind": "lost", "score": "RubenTodoONada 1 - 4 PabloChanchus",
+			"line": game.T.LOSE_LINES[0]}),
+	}
+	for size in [Vector2(720, 1080), Vector2(720, 900), Vector2(720, 760), Vector2(800, 720), SIDEWAYS]:
+		_turn(size)
+		for name in screens:
+			screens[name].call()
+			await wait_process_frames(4)
+			var content: Control = _shown().get_child(0)
+			# The card is still popping in: its place comes from the holder, which carries the fit.
+			var holder: Control = content.get_parent()
+			var bottom: float = (content.offset_top + content.get_combined_minimum_size().y) * holder.scale.y
+			assert_lte(bottom, game.hud.size.y, "%s at %s" % [name, size])
+			assert_gt(holder.scale.y, 0.6, "%s at %s stays readable" % [name, size])
+
+
+func test_a_new_tournament_asks_before_dropping_the_one_under_way() -> void:
+	game._cup_begin()
+	var run: Dictionary = game.p.run
+	game._home()
+	var press := func(root: Node, text: String) -> void:
+		for b in root.find_children("*", "Button", true, false):
+			if b.text == text:
+				b.pressed.emit()
+				return
+		fail_test("no button " + text)
+	press.call(_shown(), "Nuevo torneo")
+	assert_not_null(game._asking)
+	assert_same(game.p.run, run, "one press keeps it")
+	game.back.go_back()
+	assert_null(game._asking, "back keeps it too")
+	assert_eq(game.screen, "home")
+	press.call(_shown(), "Nuevo torneo")
+	press.call(game._asking, "EMPEZAR OTRO")
+	assert_not_same(game.p.run, run)
+	assert_eq(game.screen, "bracket")
+	assert_false(get_tree().paused)
+
+
+func _touch(finger: int, pressed: bool, at: Vector2, canceled := false) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.pressed = pressed
+	event.position = at
+	event.canceled = canceled
+	game._handle(event)
+
+
+func _slide(finger: int, at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = finger
+	event.position = at
+	game._handle(event)
+
+
+func test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not() -> void:
+	game.demo = false
+	game._cup_begin()
+	game._cup_match()
+	game._choose(game.s.available(0)[0])
+	var left: Vector2 = game.view.goal_to_screen(Vector2(-0.6, 0.4))
+	var right: Vector2 = game.view.goal_to_screen(Vector2(0.6, 0.4))
+	_touch(0, true, left)
+	var aim: Vector2 = game._aim
+	_touch(1, true, right)
+	_slide(1, right + Vector2(5, 0))
+	_touch(1, false, right)
+	assert_eq(game._aim, aim, "a second finger moves nothing")
+	assert_false(game.busy, "and its lift shoots nothing")
+	_touch(0, false, left, true)
+	assert_false(game.busy, "a touch Android takes away is no shot")
+	assert_false(game.view.marker.visible)
+	_touch(0, false, left)
+	assert_false(game.busy, "nor is its late lift")
+	_touch(1, true, right)
+	_touch(1, false, right)
+	assert_true(game.busy, "the next drag shoots, whichever finger")
+	assert_gt((game._aim as Vector2).x, 0.0)
+	game.demo = true
+
+
+func test_only_the_stands_the_camera_sees_are_filled() -> void:
+	assert_gt(game.view.fan_points.size(), 100)
+	for at in game.view.fan_points:
+		assert_gt(at.z, 0.0)
 
 
 func test_giving_up_ends_the_tournament() -> void:

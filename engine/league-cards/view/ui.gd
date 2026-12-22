@@ -125,18 +125,18 @@ static func button(text: String, fill: Color, action: Callable, size := BUTTON, 
 	return b
 
 
-## A dark glossy card centred near the top of `parent`, with a column to fill.
+## A dark glossy card hung `top` units down `parent`, with a column to fill; one too tall for the
+## screen moves up and shrinks (LilloFit).
 static func card(parent: Control, top := 300.0) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", LilloSkin.box("panel", PANEL))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	panel.offset_left = 30
 	panel.offset_right = -30
-	panel.offset_top = top
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)
-	parent.add_child(panel)
+	LilloFit.hang(parent, panel, top)
 	LilloFx.pop_in(panel)
 	return column
 
