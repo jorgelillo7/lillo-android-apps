@@ -269,7 +269,7 @@ func show_slots(games: Array, note := "") -> void:
 		row.add_theme_constant_override("separation", 8)
 		column.add_child(row)
 		var open := Button.new()
-		open.custom_minimum_size = Vector2(0, 116)
+		open.custom_minimum_size = Vector2(0, 148 if game.started() else 116)
 		open.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for state in ["normal", "hover", "pressed", "focus"]:
 			open.add_theme_stylebox_override(state, LillomonWidgets.paper(8))
@@ -296,8 +296,9 @@ func show_slots(games: Array, note := "") -> void:
 		words.add_child(LillomonWidgets.text(texts.t("slot_name") % (slot + 1), 28, LillomonPalette.INK, true))
 		if game.started():
 			words.add_child(LillomonWidgets.text(texts.t("slot_line") % [game.lead().name(), game.lead().level, game.stamps.size()], 22, LillomonPalette.INK))
-			words.add_child(LillomonWidgets.text(texts.t("difficulty_" + game.difficulty), 20, LillomonPalette.MUTED))
-			var erase := LillomonWidgets.button("×", func() -> void: _confirm_erase(slot), 30, 116)
+			words.add_child(LillomonWidgets.text(texts.t("map_" + game.map), 20, LillomonPalette.INK))
+			words.add_child(LillomonWidgets.text(texts.t("slot_time") % [texts.played(int(game.played)), texts.t("difficulty_" + game.difficulty)], 20, LillomonPalette.MUTED))
+			var erase := LillomonWidgets.button("×", func() -> void: _confirm_erase(slot), 30, 148)
 			erase.custom_minimum_size.x = 72
 			erase.add_theme_stylebox_override("normal", LilloTheme.box(LillomonPalette.MUTED, LillomonPalette.MUTED.darkened(0.3), false, LillomonWidgets.CORNER))
 			row.add_child(erase)
@@ -435,7 +436,7 @@ func show_starters() -> void:
 	column.add_child(pick)
 
 
-## Milliseconds the team screen is open before its sound switch takes a press: the map's Team button
+## Milliseconds the team screen is open before its two sound switches take a press: the map's Team button
 ## lies over it sideways, and its second tap would silence the game.
 const TAP_AFTER := 400
 var _opened_at := 0
@@ -456,9 +457,11 @@ func show_team(save: LillomonSave) -> void:
 	aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(aim)
 	var view := get_viewport().get_visible_rect().size
+	# A near-square screen is short: its buttons go three abreast, on a sheet a little wider.
+	var short := view.x > view.y and not _wide()
 	var grid := GridContainer.new()
 	grid.columns = 2 if _wide() else 1
-	column.custom_minimum_size.x = 560.0 * grid.columns
+	column.custom_minimum_size.x = 660.0 if short else 560.0 * grid.columns
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 8)
 	column.add_child(grid)
@@ -471,29 +474,47 @@ func show_team(save: LillomonSave) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
 	var buttons := GridContainer.new()
-	buttons.columns = 3 if _wide() else 2
+	buttons.columns = 4 if _wide() else (3 if short else 2)
 	buttons.add_theme_constant_override("h_separation", 10)
 	buttons.add_theme_constant_override("v_separation", 10)
 	column.add_child(buttons)
 	for b in [LillomonWidgets.button(texts.t("bag"), func() -> void: show_bag(save), 26, 68),
 			LillomonWidgets.button(texts.t("box_count") % save.box.size(), func() -> void: show_box(save), 26, 68),
 			LillomonWidgets.button(texts.t("bestiary"), func() -> void: show_bestiary(save), 26, 68),
+			LillomonWidgets.button(texts.t("elements"), func() -> void: show_elements(save), 26, 68),
 			LillomonWidgets.button(texts.t("pass"), func() -> void: show_pass(save), 26, 68),
 			LillomonWidgets.button(texts.t("speed_fast" if save.fast else "speed_normal"), func() -> void:
 				save.fast = not save.fast
 				speed_changed.emit()
 				show_team(save), 26, 68),
-			LillomonWidgets.button(texts.t("sound_on" if LillomonSound.on() else "sound_off"), func() -> void:
-				if Time.get_ticks_msec() - _opened_at < TAP_AFTER:
-					return
-				LillomonSound.switch(not LillomonSound.on())
-				show_team(save), 26, 68)]:
+			_sound_switch(save, "effects"), _sound_switch(save, "music")]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buttons.add_child(b)
 	var kept := LillomonWidgets.text(texts.t("saves_itself"), 22, LillomonPalette.MUTED)
 	kept.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(kept)
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: team_closed.emit(), 26, 68))
+
+
+## The button that turns `what` ("effects" or "music") on and off, and says which way it is.
+func _sound_switch(save: LillomonSave, what: String) -> Button:
+	return LillomonWidgets.button(texts.t(what + ("_on" if LillomonSound.on(what) else "_off")), func() -> void:
+		if Time.get_ticks_msec() - _opened_at < TAP_AFTER:
+			return
+		LillomonSound.switch(what, not LillomonSound.on(what))
+		show_team(save), 26, 68)
+
+
+## Every element with what it hits hard and what hits it hard, and the temperaments.
+func show_elements(save: LillomonSave) -> void:
+	_up = func() -> void: show_team(save)
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("elements"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	column.add_child(LillomonWidgets.element_chart(2 if _wide() else 1, texts))
+	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
 ## The pass with a place for each stamp, the ones won pressed on it.
@@ -916,8 +937,11 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 ## The box: pages of slots with the creatures kept, and the party beside them. A tap picks a
 ## creature up, and a second tap puts it in that slot or swaps it with whoever is there.
 ## `picked` is [] or ["team"/"box", index]; `note` is said in place of the hint.
-func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> void:
-	_up = func() -> void: show_team(save)
+## `leave` is where the way back goes, the team screen when it is not given.
+func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "", leave := Callable()) -> void:
+	if not leave.is_valid():
+		leave = func() -> void: show_team(save)
+	_up = leave
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 8)
 	var view := get_viewport().get_visible_rect().size
@@ -928,7 +952,7 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> 
 		slot = 84.0 if _wide() else 66.0
 	column.custom_minimum_size.x = 0.0
 	page = clampi(page, 0, save.box_pages() - 1)
-	var again := func(to_page: int, to_picked: Array, to_note: String) -> void: show_box(save, to_page, to_picked, to_note)
+	var again := func(to_page: int, to_picked: Array, to_note: String) -> void: show_box(save, to_page, to_picked, to_note, leave)
 	var tap := func(place: String, index: int) -> void:
 		if picked.is_empty():
 			var there: bool = index < (save.party.size() if place == "team" else save.box.size())
@@ -1013,7 +1037,13 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "") -> 
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(hint)
-	side.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 60))
+	side.add_child(LillomonWidgets.button(texts.t("back"), leave, 28, 60))
+
+
+## The box straight from the world with the creature at `index` picked up, for a tap to say who it
+## takes the place of. The way back closes it.
+func show_newcomer(save: LillomonSave, index: int) -> void:
+	show_box(save, index / LillomonSave.BOX_PAGE, ["box", index], "", func() -> void: team_closed.emit())
 
 
 ## Moves the creature at `from` to `to` (each ["team"/"box", index]), swapping when `to` is
@@ -1104,8 +1134,8 @@ func show_bestiary(save: LillomonSave) -> void:
 	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
 
 
-## One page of the bestiary: the whole of it for a species the player has had, its shape and
-## element for one only met.
+## One page of the bestiary: the whole of it for a species the player has had, its shape, its element
+## and where it lives for one only met.
 func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	_up = func() -> void: show_bestiary(save)
 	var column := _open(LillomonPalette.PAPER)
@@ -1138,6 +1168,11 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 	var about := LillomonWidgets.text(texts.t("page_" + id) if owned else texts.t("only_seen"), 24)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(about)
+	var home := LillomonWidgets.text(texts.home_line(id), 22, LillomonPalette.INK)
+	home.name = "Home"
+	home.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(home, 520.0)
+	words.add_child(home)
 	if owned:
 		var elements := LillomonBestiary.elements(id)
 		for line in [["beats", LillomonElements.beats(elements)], ["loses_to", LillomonElements.loses_to(elements)]]:

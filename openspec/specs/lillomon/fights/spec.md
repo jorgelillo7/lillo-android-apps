@@ -15,13 +15,17 @@ teaches.
 A technique SHALL hit a creature of an element it beats harder and one it is weak to softer. Against
 a creature of two elements the two effects multiply, never beyond half or double, and one strong
 with one weak SHALL read as neither. A technique of any of its user's own elements hits harder. A
-temperament adds a little against the one it beats.
+temperament adds a little against the one it beats. The whole chart, each element with the ones it
+hits hard and the ones that hit it hard, and the ring of temperaments, SHALL be on one page, opened
+from the team screen and from a fight's help.
 
 #### Scenario: the chart, two elements and temperaments
 - **WHEN** water hits fire and rock **THEN** the hit is doubled, and no more
 - **WHEN** fire hits plant and water **THEN** it reads as neither strong nor weak
 - **WHEN** the three starters meet at the same level **THEN** each beats one and loses to another
-- *Verifies:* `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
+- **WHEN** the chart is opened from the team or from a fight **THEN** every element shows what the rules say, and back closes it
+- **WHEN** the chart or the help is opened over a fight upright, sideways, near-square or on a short upright screen **THEN** all of it shows
+- *Verifies:* `test_the_chart_and_the_help_fit_every_screen_over_a_fight`, `test_the_chart_of_elements_opens_from_the_team_and_from_a_fight`, `test_each_element_beats_what_the_chart_says_and_is_weak_the_other_way`,
   `test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own`,
   `test_the_three_starters_beat_each_other_in_a_ring`, `test_a_temperament_adds_a_little_against_the_one_it_beats`
 
@@ -49,13 +53,17 @@ then the faster creature. The faster creature SHALL land critical hits more ofte
 
 A wild creature beaten SHALL wait for a treat or to be let go, once; a better treat and a win with
 nobody fallen make it likelier to join. Without treats, or against a trainer, it just falls. A
-capture teaches half of what a win does.
+capture teaches half of what a win does. When the team is full the creature goes to the box, and the
+game SHALL then ask whether to swap it in, opening the box with it picked up; one a dummy brought is
+not asked about.
 
 #### Scenario: the offer
 - **WHEN** a wild creature reaches no health and the player holds a treat **THEN** the fight waits for the treat or for letting it go
 - **WHEN** the player lets it go **THEN** the fight is won and no treat is spent
 - **WHEN** the creature joins **THEN** the team earns half the experience
-- *Verifies:* `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
+- **WHEN** it joins with the team full **THEN** the capture is saved, then the game asks: a yes opens the box, back returns to the world and the swap is saved; a no leaves it in the box
+- *Verifies:* `test_a_capture_with_the_team_full_may_be_swapped_in_at_once`, `test_a_no_leaves_the_capture_in_the_box`,
+  `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
   `test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats`,
   `test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join`,
   `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,

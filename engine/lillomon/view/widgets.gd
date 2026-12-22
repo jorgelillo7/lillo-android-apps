@@ -132,6 +132,7 @@ static func backed(label: Label) -> void:
 	var seat := func() -> void:
 		var said := label.get_theme_font("font").get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
 			label.size.x if label.size.x > 0.0 else -1.0, label.get_theme_font_size("font_size"))
+		said.y += (label.get_line_count() - 1) * label.get_theme_constant("line_spacing")
 		pill.visible = label.text != ""
 		pill.size = said + Vector2(40, 10)
 		pill.position = Vector2((label.size.x - said.x) / 2.0 - 20.0, -5.0)
@@ -174,6 +175,67 @@ static func grounded(path: String) -> Texture2D:
 
 static func element_chip(element: String, texts: LillomonTexts) -> Label:
 	return chip(texts.t("element_" + element), LillomonPalette.ELEMENT[element])
+
+
+## The whole chart: each element with the ones it hits hard and the ones that hit it hard, `columns`
+## abreast, then what each temperament does to the next.
+static func element_chart(columns: int, texts: LillomonTexts) -> VBoxContainer:
+	var chart := VBoxContainer.new()
+	chart.name = "ElementChart"
+	chart.add_theme_constant_override("separation", 10)
+	var key := HFlowContainer.new()
+	key.alignment = FlowContainer.ALIGNMENT_CENTER
+	key.add_theme_constant_override("h_separation", 22)
+	for up: bool in [true, false]:
+		var meaning := HBoxContainer.new()
+		meaning.add_theme_constant_override("separation", 6)
+		meaning.add_child(_chart_mark(up))
+		meaning.add_child(text(texts.t("beats" if up else "loses_to"), 22, LillomonPalette.MUTED))
+		key.add_child(meaning)
+	chart.add_child(key)
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 26)
+	grid.add_theme_constant_override("v_separation", 8)
+	chart.add_child(grid)
+	for element: String in LillomonElements.BEATS:
+		var row := HBoxContainer.new()
+		row.name = element
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 6)
+		grid.add_child(row)
+		var own := element_chip(element, texts)
+		own.custom_minimum_size.x = 118
+		own.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		row.add_child(own)
+		for side: Array in [[true, LillomonElements.beats([element])], [false, LillomonElements.loses_to([element])]]:
+			var half := HBoxContainer.new()
+			half.name = "Beats" if side[0] else "LosesTo"
+			half.custom_minimum_size.x = 196
+			half.add_theme_constant_override("separation", 5)
+			half.add_child(_chart_mark(side[0]))
+			for other: String in side[1]:
+				half.add_child(element_chip(other, texts))
+			row.add_child(half)
+	var tempers := HFlowContainer.new()
+	tempers.name = "Tempers"
+	tempers.alignment = FlowContainer.ALIGNMENT_CENTER
+	tempers.add_theme_constant_override("h_separation", 5)
+	var temperament := "madrugador"
+	for i in LillomonElements.TEMPERAMENTS.size() + 1:
+		if i > 0:
+			tempers.add_child(_chart_mark(true))
+		# The ring closes on the picture alone of the first, so it stays on one line upright.
+		tempers.add_child(temper_chip(temperament, texts, i == LillomonElements.TEMPERAMENTS.size()))
+		temperament = LillomonElements.TEMPERAMENTS[temperament]
+	chart.add_child(tempers)
+	return chart
+
+
+static func _chart_mark(up: bool) -> Control:
+	var mark := arrow(up, LillomonPalette.HP if up else LillomonPalette.HP_LOW, 20)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return mark
 
 
 ## A small rounded label in `colour`.
