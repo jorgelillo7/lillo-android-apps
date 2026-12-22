@@ -87,8 +87,9 @@ internal fun widgetText(
     val label = context.getString(
         if (answer.date == now.toLocalDate()) R.string.widget_today else R.string.widget_tomorrow
     )
+    val fetchedAt = state.fetchedAt
     return when {
-        state.fetchedAt == null -> WidgetText(
+        fetchedAt == null -> WidgetText(
             context.getString(R.string.widget_name),
             context.getString(R.string.widget_empty),
             "",
@@ -105,13 +106,19 @@ internal fun widgetText(
             short = if (answer.maybe) texts.maybeShort(answer.event) else texts.kind(answer.event)
         )
 
+        // An old copy may lack what was announced since: it doubts and says since when, at every size.
+        Jaleo.stale(fetchedAt, now.atZone(zone).toInstant().toEpochMilli()) -> WidgetText(
+            label,
+            context.getString(R.string.widget_calm_stale),
+            context.getString(R.string.widget_stale, texts.checkedDay(fetchedAt, now.toLocalDate(), zone)),
+            background(WidgetAnswer.CALM),
+            short = context.getString(R.string.widget_stale_short)
+        )
+
         else -> WidgetText(
             label,
             context.getString(R.string.widget_calm),
-            // An old copy may lack what was announced since: it says since when, not "nothing".
-            state.fetchedAt.takeIf { Jaleo.stale(it, now.atZone(zone).toInstant().toEpochMilli()) }
-                ?.let { context.getString(R.string.widget_stale, texts.checkedDay(it, zone)) }
-                ?: context.getString(R.string.widget_calm_line),
+            context.getString(R.string.widget_calm_line),
             background(WidgetAnswer.CALM)
         )
     }
@@ -184,7 +191,7 @@ internal fun WidgetContent(text: WidgetText) {
     }
 }
 
-/** One row high: the day over the answer, a line each, at one size whatever the phone's font. */
+/** One row high: the day over the answer, a line each, sized to fit whole in the narrowest widget ([COMPACT]). */
 @Composable
 private fun CompactContent(text: WidgetText) {
     val ink = ColorProvider(day = Ink, night = DarkPalette.text)
@@ -194,17 +201,17 @@ private fun CompactContent(text: WidgetText) {
             .fillMaxSize()
             .background(ImageProvider(text.background))
             .clickable(actionStartActivity<MainActivity>())
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text.shortLabel,
-            style = TextStyle(color = ink, fontSize = context.widgetSp(13f, scale = 1f)),
+            style = TextStyle(color = ink, fontSize = context.widgetSp(12f, scale = 1f)),
             maxLines = 1
         )
         Text(
             text.short,
-            style = TextStyle(color = ink, fontSize = context.widgetSp(16f, scale = 1f), fontWeight = FontWeight.Bold),
+            style = TextStyle(color = ink, fontSize = context.widgetSp(15f, scale = 1f), fontWeight = FontWeight.Bold),
             maxLines = 1
         )
     }

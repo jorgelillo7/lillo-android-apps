@@ -174,16 +174,21 @@ background always match and the look follows the phone at the next update.
 ### Requirement: An old copy does not promise a quiet day
 
 A copy of the events over 48 hours old (`Jaleo.TRUSTED_MILLIS`) may lack what was announced since, and
-a wrong "no" is this app's worst answer. On a quiet day from such a copy the card SHALL say when it
-was last checked and that something may be new, with a button to try again, and the widget SHALL
-say since when it was not checked, both in place of "nothing at the stadium". A busy day SHALL
+a wrong "no" is this app's worst answer. On a quiet day from such a copy the answer itself SHALL
+doubt ("Creemos que no", "Probably not"), and the card SHALL say when it was last checked and that
+something may be new, with a button to try again. The widget SHALL doubt too ("¿Día tranquilo?") and
+say since when it was not checked, and one row high it SHALL say "Sin revisar". The day of the check
+SHALL carry its month once a week has passed. A copy dated over a day ahead (the clock was wrong
+when it was downloaded) SHALL count as old, here and for downloading again. A busy day SHALL
 read the same whatever the copy's age.
 
 #### Scenario: a stale copy
-- **WHEN** the copy is 48 hours old **THEN** a quiet day is flat; one hour later the widget says "Not checked since Tue 24" and the card "Last checked on Tue 24: something may have been announced since"
+- **WHEN** the copy is 48 hours old **THEN** a quiet day is flat; one hour later the widget says "Quiet day?", "Not checked since Tue 24" (one row high, "Not checked") and the card "PROBABLY not", "Last checked on Tue 24: something may have been announced since"; two weeks later the widget says "since 12 Nov"
+- **WHEN** the copy is dated five days ahead **THEN** the app downloads again; up to a day ahead it is trusted
 - **WHEN** "Try again" on the card is tapped **THEN** a download starts, and once it works the day is flat again
 - **WHEN** the day is busy **THEN** neither the card nor the widget says anything of the copy's age
 - *Verifies:* `aCopyIsTrustedForTwoDays`, `anOldCopyDoesNotPromiseAQuietDay`, `aCopyOverTwoDaysOldIsStaleUntilADownloadWorks`,
+  `aCopyDatedDaysAheadIsDownloadedAgain`, `theLastCheckNamesItsMonthOnceAWeekHasPassed`, `staleSpanish`, `oneRowHighStale`,
   `aQuietDayFromAnOldCopySaysWhenItWasChecked`, `aBusyDayFromAnOldCopyIsStillBusy`, `staleCopy`, `staleCopyDark`,
   `staleCopyLandscape`, `staleCopyLargeFont`
 
@@ -194,10 +199,10 @@ message, and, when the feed has one, a button to its page on the stadium's or th
 address comes from a download: anything but https on those two sites SHALL offer no button.
 
 #### Scenario: telling someone
-- **WHEN** the Racing match is sent **THEN** the message reads "Sábado 9 de enero. Partido · 14:00 · Atlético – Racing (LaLiga). Más gente y tráfico desde las 12:00…"; an unfixed one reads "Sáb 5 o dom 6 dic. Partido · Atlético – Betis (LaLiga) · día por confirmar"
+- **WHEN** the Racing match is sent **THEN** the message reads "Sábado 9 de enero. Partido · 14:00 · Atlético – Racing (LaLiga). Más gente y tráfico desde las 12:00…"; an unfixed one reads "Sáb 5 o dom 6 dic. Partido · Atlético – Betis (LaLiga) · día por confirmar", and a tour "Jueves 24 de junio. Concierto · Karol G · 4 días. …"
 - **WHEN** a day is tapped and then "Tell someone" **THEN** the sheet closes and the message goes to the share sheet
 - **WHEN** the event has an official page **THEN** its button opens it; **WHEN** the address is http, another site, a look-alike or missing **THEN** there is no button
-- *Verifies:* `theMessageToSendSaysTheDayAndTheRest`, `aTapOnAnUpcomingDayOffersToTellSomeone`,
+- *Verifies:* `theMessageToSendSaysTheDayAndTheRest`, `aTourToldToSomeoneKeepsItsDays`, `aTapOnAnUpcomingDayOffersToTellSomeone`,
   `anUpcomingDayWithAnOfficialPageOpensIt`, `onlyTheTwoOfficialSitesAreOpened`, `eventSheet`, `eventSheetDark`,
   `eventSheetLandscape`, `eventSheetLargeFont`
 
@@ -208,6 +213,6 @@ maybe), at one size whatever the phone's font; from two rows up, the event too. 
 picker SHALL show the widget as it looks on a quiet day, in the phone's language, not the app's icon.
 
 #### Scenario: one row, and the picker
-- **WHEN** the widget is 60 dp high **THEN** it reads "Tomorrow" and "Match?", "Mañana" and "Día tranquilo", or "Mañana · 21:00" and "Partido" with the font at 200 %, with nothing cut
+- **WHEN** the widget is at its smallest, 110 × 60 dp **THEN** it reads "Tomorrow · 21:00" and "Match", "Mañana" and "¿Partido?", "Mañana" and "Día tranquilo", or "Mañana · 21:00" and "Partido" with the font at 200 %, with nothing cut
 - **WHEN** the picker draws the preview **THEN** it looks like the widget on a quiet day, by day and by night
-- *Verifies:* `oneRowHigh`, `oneRowHighLargeFont`, `oneRowHighCalm`, `preview`, `previewDark`, `calmSpanish`
+- *Verifies:* `oneRowHigh`, `oneRowHighLargeFont`, `oneRowHighCalm`, `oneRowHighMaybe`, `preview`, `previewDark`, `calmSpanish`

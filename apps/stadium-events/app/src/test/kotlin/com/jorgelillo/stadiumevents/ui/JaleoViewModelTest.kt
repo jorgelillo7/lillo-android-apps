@@ -134,6 +134,17 @@ class JaleoViewModelTest {
         }
     }
 
+    /** The clock was days ahead when it was downloaded: its date can't keep the app from looking again. */
+    @Test
+    fun aCopyDatedDaysAheadIsDownloadedAgain() = runTest {
+        val vm = viewModel(store(AppState(SampleFeed.feed(today), fetchedAt = now + 5 * 24 * 60 * 60 * 1000L)))
+        vm.state.filterNotNull().test(timeout = StoreTimeout) {
+            assertFalse(awaitMatching { it.fetchedAt == now }.stale)
+            assertEquals(1, downloads)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     @Test
     fun aCopyOverTwoDaysOldIsStaleUntilADownloadWorks() = runTest {
         val old = now - Jaleo.TRUSTED_MILLIS - 1

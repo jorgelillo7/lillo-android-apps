@@ -59,10 +59,14 @@ class JaleoWidgetTest {
     @Test
     fun anOldCopyDoesNotPromiseAQuietDay() {
         val now = matchDay.plusDays(1).atTime(12, 0)
-        fun line(checked: LocalDateTime) =
-            widgetText(context, downloaded.copy(fetchedAt = millis(checked)), now, madrid).line
-        assertEquals("Nothing at the stadium", line(now.minusHours(48)))
-        assertEquals("Not checked since Tue 24", line(now.minusHours(49)))
+        fun at(checked: LocalDateTime) = widgetText(context, downloaded.copy(fetchedAt = millis(checked)), now, madrid)
+        val fresh = at(now.minusHours(48))
+        assertEquals(listOf("Quiet day", "Nothing at the stadium"), listOf(fresh.headline, fresh.line))
+        assertEquals(listOf("Tomorrow", "Quiet day"), listOf(fresh.shortLabel, fresh.short))
+        val old = at(now.minusHours(49))
+        assertEquals(listOf("Quiet day?", "Not checked since Tue 24"), listOf(old.headline, old.line))
+        assertEquals(listOf("Tomorrow", "Not checked"), listOf(old.shortLabel, old.short), "one row high says it too")
+        assertEquals("Not checked since 12 Nov", at(now.minusDays(14)).line)
         val busy = widgetText(context, downloaded.copy(fetchedAt = 1L), feedDay.atTime(12, 0), madrid)
         assertEquals("Atlético – Viking FK (Champions)", busy.line, "a busy day is busy whatever the copy's age")
     }
@@ -173,15 +177,27 @@ class JaleoWidgetTest {
     fun calmLargeFont() = shot("widget_calm_font", matchDay.plusDays(1))
 
     /** One row of the launcher's grid: the day and the answer, whole, and nothing cut in half. */
-    @Test fun oneRowHigh() = shot("widget_compact", feedDay.plusDays(10), size = DpSize(130.dp, 60.dp))
-
-    @Test
-    @Config(qualifiers = "+es-night", fontScale = 2f)
-    fun oneRowHighLargeFont() = shot("widget_compact_font", feedDay, size = DpSize(130.dp, 60.dp))
+    @Test fun oneRowHigh() = shot("widget_compact", feedDay, size = COMPACT)
 
     @Test
     @Config(qualifiers = "+es")
-    fun oneRowHighCalm() = shot("widget_compact_calm", matchDay.plusDays(1), size = DpSize(120.dp, 60.dp))
+    fun oneRowHighMaybe() = shot("widget_compact_maybe", feedDay.plusDays(10), size = COMPACT)
+
+    @Test
+    @Config(qualifiers = "+es")
+    fun oneRowHighStale() = shot("widget_compact_stale", matchDay.plusDays(1), size = COMPACT, checkedDaysAgo = 3)
+
+    @Test
+    @Config(qualifiers = "+es")
+    fun staleSpanish() = shot("widget_stale", matchDay.plusDays(1), checkedDaysAgo = 3)
+
+    @Test
+    @Config(qualifiers = "+es-night", fontScale = 2f)
+    fun oneRowHighLargeFont() = shot("widget_compact_font", feedDay, size = COMPACT)
+
+    @Test
+    @Config(qualifiers = "+es")
+    fun oneRowHighCalm() = shot("widget_compact_calm", matchDay.plusDays(1), size = COMPACT)
 
     /** The pictures of res/drawable(-es)-nodpi/widget_preview.png, for the widget picker up to Android 11. */
     @Test
@@ -202,8 +218,10 @@ class JaleoWidgetTest {
     }
 
     @OptIn(ExperimentalGlanceRemoteViewsApi::class)
-    private fun shot(name: String, day: LocalDate, size: DpSize = DpSize(260.dp, 120.dp)) {
-        val content = text(downloaded, day.atTime(12, 0))
+    private fun shot(name: String, day: LocalDate, size: DpSize = DpSize(260.dp, 120.dp), checkedDaysAgo: Long = 0) {
+        val now = day.atTime(12, 0)
+        val copy = downloaded.copy(fetchedAt = millis(now.minusDays(checkedDaysAgo)))
+        val content = widgetText(context, copy, now, madrid)
         val remoteViews = runBlocking {
             GlanceRemoteViews().compose(context, size) { WidgetContent(content) }.remoteViews
         }

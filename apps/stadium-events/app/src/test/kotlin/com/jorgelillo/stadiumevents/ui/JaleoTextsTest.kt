@@ -69,6 +69,31 @@ class JaleoTextsTest {
     }
 
     @Test
+    fun aTourToldToSomeoneKeepsItsDays() {
+        val tour = StadiumEvent(
+            "karol-g",
+            "Karol G",
+            Kind.CONCERT,
+            Level.MAX,
+            listOf("2027-06-24", "2027-06-25", "2027-06-26", "2027-06-27")
+        )
+        assertEquals(
+            "Jueves 24 de junio. Concierto · Karol G · 4 días. " +
+                "Más gente y tráfico de lo normal por la zona del estadio.",
+            texts.message(Jaleo.upcoming(listOf(tour), today).single())
+        )
+    }
+
+    @Test
+    fun theLastCheckNamesItsMonthOnceAWeekHasPassed() {
+        val madrid = ZoneId.of("Europe/Madrid")
+        val at = ZonedDateTime.of(2026, 11, 24, 8, 5, 0, 0, madrid).toInstant().toEpochMilli()
+        assertEquals("mar 24", texts.checkedDay(at, today.plusDays(6), madrid))
+        assertEquals("24 nov", texts.checkedDay(at, today.plusDays(7), madrid))
+        assertEquals("24 nov", texts.checkedDay(at, today.minusDays(3), madrid), "dated ahead of today")
+    }
+
+    @Test
     fun aTourCountsItsNights() {
         val tour = Jaleo.upcoming(events, today, limit = 5).last()
         assertEquals("Concierto · Karol G · 4 días", texts.upcomingWhat(tour))

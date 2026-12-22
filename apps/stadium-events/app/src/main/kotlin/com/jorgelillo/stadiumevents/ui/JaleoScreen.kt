@@ -124,7 +124,9 @@ internal fun JaleoScreen(
                         tag = "answer",
                         remindersOff = remindersOff,
                         onTurnOnReminders = onTurnOnReminders,
-                        checked = state.fetchedAt.takeIf { state.stale }?.let { texts.checkedDay(it, state.zone) },
+                        checked = state.fetchedAt.takeIf {
+                            state.stale
+                        }?.let { texts.checkedDay(it, state.today, state.zone) },
                         refreshing = state.refreshing,
                         onRetry = onRetry
                     )
@@ -186,7 +188,7 @@ private fun AnswerCard(
                 LilloIllustration(art, 64.dp, Modifier.padding(start = 12.dp))
             }
             val answer = when (day) {
-                is Day.Calm -> R.string.answer_calm
+                is Day.Calm -> if (checked == null) R.string.answer_calm else R.string.answer_calm_stale
                 is Day.Busy -> if (day.maybe) R.string.answer_maybe else R.string.answer_busy
             }
             Text(

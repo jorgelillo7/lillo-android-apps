@@ -107,7 +107,7 @@ class JaleoViewModel(
     fun refreshIfStale() {
         viewModelScope.launch {
             val fetchedAt = repository.state.first().fetchedAt
-            if (fetchedAt == null || now() - fetchedAt > STALE_MILLIS) refresh()
+            if (fetchedAt == null || Jaleo.olderThan(STALE_MILLIS, fetchedAt, now())) refresh()
         }
     }
 

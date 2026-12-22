@@ -9,6 +9,7 @@
     <string name="answer_busy">YES, it\'ll be busy</string>
     <string name="answer_maybe">MAYBE busy</string>
     <string name="answer_calm">NO, a quiet day</string>
+    <string name="answer_calm_stale">PROBABLY not</string>
     <string name="calm_line">Nothing on at the stadium</string>
     <string name="calm_reminder">We\'ll let you know the evening before if there is</string>
     <string name="reminders_off">Reminders are off: we can\'t let you know the evening before</string>
@@ -57,8 +58,10 @@
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_today">Today</string>
     <string name="widget_calm">Quiet day</string>
+    <string name="widget_calm_stale">Quiet day?</string>
     <string name="widget_calm_line">Nothing at the stadium</string>
     <string name="widget_stale">Not checked since %1$s</string>
+    <string name="widget_stale_short">Not checked</string>
     <string name="widget_maybe_match">Maybe a match</string>
     <string name="widget_maybe_final">Maybe a final</string>
     <string name="widget_maybe_concert">Maybe a concert</string>

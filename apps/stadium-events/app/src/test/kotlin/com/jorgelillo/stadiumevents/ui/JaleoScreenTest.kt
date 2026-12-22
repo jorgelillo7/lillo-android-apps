@@ -76,6 +76,8 @@ class JaleoScreenTest {
     fun aQuietDayFromAnOldCopySaysWhenItWasChecked() {
         show(state(calmDay).copy(stale = true))
         compose.onNodeWithTag("stale").assertTextContains("Last checked on", substring = true)
+        compose.onNodeWithText("PROBABLY not").assertExists()
+        compose.onNodeWithText("NO, a quiet day").assertDoesNotExist()
         compose.onNodeWithTag("check_again").performScrollTo().performClick()
         assertEquals(1, retried)
     }

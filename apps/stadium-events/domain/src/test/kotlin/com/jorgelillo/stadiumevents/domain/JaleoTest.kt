@@ -361,7 +361,9 @@ class JaleoTest {
         val fetched = 1_800_000_000_000L
         assertEquals(false, Jaleo.stale(fetched, fetched + Jaleo.TRUSTED_MILLIS))
         assertEquals(true, Jaleo.stale(fetched, fetched + Jaleo.TRUSTED_MILLIS + 1))
-        assertEquals(false, Jaleo.stale(fetched, fetched - 1), "a clock set back is no old copy")
+        val day = 24 * 60 * 60 * 1000L
+        assertEquals(false, Jaleo.stale(fetched, fetched - day), "a clock set back a little is no old copy")
+        assertEquals(true, Jaleo.stale(fetched, fetched - day - 1), "a copy from days ahead says nothing of its age")
         assertEquals(false, Jaleo.stale(null, fetched), "nothing downloaded yet is another matter")
     }
 
