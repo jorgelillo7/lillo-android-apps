@@ -55,8 +55,8 @@ sprite. Record the change in `docs/decisions.md` when the pass starts.
 
 1. `scripts/gemini_image.py OUT.png "<style paragraph> + <piece>" --transparent --ref
    apps/slipper/tools/art/drafts/grandma.png` (the approved anchor; the default green key: magenta would
-   eat the purple dress and the pink skins). Prompts live in a committed script,
-   `apps/slipper/tools/art/sprites_prompts.py`, so a piece can be redrawn alike.
+   eat the purple dress and the pink skins). Each prompt is committed beside its draft
+   (`apps/slipper/tools/art/drafts/<piece>.prompt.txt`), so a piece can be redrawn alike.
 2. `apps/slipper/tools/art/snap_sprite.py IN.png NAME --height 44`: trims, downsamples with nearest
    on the detected pixel grid, quantizes to the `sprites.txt` palette (adding named entries for
    new tones), and writes the `sprite NAME … end` block. Anything recoloured at run time (the

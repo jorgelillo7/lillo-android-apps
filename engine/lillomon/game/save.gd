@@ -32,7 +32,7 @@ var flags := {}
 var captures := 0
 ## True when the lines of a fight go by quickly.
 var fast := true
-## One of LillomonBattle.DIFFICULTY's; it can be changed at any time.
+## One of LillomonBattle.DIFFICULTY's, chosen when a game starts and fixed from then on.
 var difficulty := LillomonBattle.NORMAL
 
 ## Coins: won from trainers, spent at the vet's.

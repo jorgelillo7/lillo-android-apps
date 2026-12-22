@@ -17,10 +17,11 @@ on:
   # Manual re-run without pushing an empty commit.
   workflow_dispatch:
 
-# A new push to the PR obsoletes the previous run — cancel it.
+# A new push to the PR obsoletes the previous run and cancels it. A run started on master finishes:
+# it is what checks the merged commit and saves the build cache.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -49,7 +50,7 @@ jobs:
       - run: python3 scripts/check_registrations.py
       # Formatting (Spotless + ktlint, rules in .editorconfig), then Android lint in every module
       # (all apps and core); any error fails the build. Fix formatting with ./gradlew spotlessApply.
-      - run: ./gradlew spotlessCheck lintDebug -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+      - run: ./gradlew spotlessCheck lintDebug --max-workers=4 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - name: Upload lint reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,7 +73,7 @@ jobs:
       # (src/test/screenshots; re-record with ./gradlew recordRoborazziDebug after a deliberate
       # change), plus a debug build of every app to catch compile errors. The runner has 16 GB; the
       # 2 GB of gradle.properties (sized for an 8 GB laptop) runs D8 out of heap merging the apps.
-      - run: ./gradlew test verifyRoborazziDebug assembleDebug -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+      - run: ./gradlew test verifyRoborazziDebug assembleDebug --max-workers=4 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - name: Upload screenshot diffs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -93,4 +94,4 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       # R8 (full mode) on every app: missing keep rules and shrinking errors show up here, not on
       # a tester's phone. generateReleasePlayResources validates each Play listing (layout, lengths).
-      - run: ./gradlew assembleRelease generateReleasePlayResources -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+      - run: ./gradlew assembleRelease generateReleasePlayResources --max-workers=4 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"

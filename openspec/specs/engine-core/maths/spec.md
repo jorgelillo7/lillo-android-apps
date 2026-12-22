@@ -25,7 +25,7 @@ has more than one term.
 - *Verifies:* `test_each_operation_changes_the_crowd`, `test_the_crowd_never_goes_below_zero`,
   `test_dividing_by_zero_leaves_the_crowd_as_it_was`, `test_the_better_gate_depends_on_the_crowd`,
   `test_labels_read_like_the_gates_on_screen`, `test_a_gate_shows_its_puzzle`,
-  `test_the_shared_gate_is_available`
+  `summandos/test_core_link.test_the_shared_gate_is_available`
 
 ### Requirement: Every puzzle equals its value
 

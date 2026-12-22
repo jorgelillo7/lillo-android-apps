@@ -1,9 +1,9 @@
 # engine/
 
 Games built on a game engine (Godot today) instead of Kotlin and Compose: Summandos,
-El Gran Llorón ("¿Quién llora esta jornada?", League Cards 3.0: penalties with cards) and
+El Gran Llorón ("¿Quién llora esta jornada?", League Cards 3.0: penalties with cards),
 Putt Dash ("¿Hoyo en uno?", a minigolf race; its ball is our own simulation, not the
-engine's physics).
+engine's physics) and Lillomon (a monster-taming RPG, in open testing).
 Games written in Compose, such as `whos-lying` or `slipper`, stay in `apps/`: this folder is
 about the tool, not the genre. Plans: [docs/plans/fake-ad-games.md](../docs/plans/fake-ad-games.md) and
 [the technology study](../docs/plans/fake-ad-games-tech.md). Working on a game: the

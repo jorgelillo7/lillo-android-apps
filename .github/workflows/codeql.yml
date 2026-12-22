@@ -3,7 +3,14 @@
 name: CodeQL
 
 on:
+  # Not a required check: a pull request with no Kotlin in it skips the uncached build. Master and the
+  # weekly run always analyse everything.
   pull_request:
+    paths-ignore:
+      - engine/**
+      - docs/**
+      - openspec/**
+      - "**/*.md"
   push:
     branches: [master]
   schedule:
@@ -12,7 +19,7 @@ on:
 
 concurrency:
   group: codeql-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -35,5 +42,5 @@ jobs:
           languages: java-kotlin
           build-mode: manual
       # A fresh, uncached build so CodeQL sees every Kotlin file compile.
-      - run: ./gradlew assembleDebug --no-build-cache --rerun-tasks -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+      - run: ./gradlew assembleDebug --no-build-cache --rerun-tasks --max-workers=4 -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
