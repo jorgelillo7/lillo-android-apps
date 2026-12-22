@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -189,8 +190,12 @@ private fun Tools(ink: Color, strokes: SnapshotStateList<DrawStroke>, columns: I
         Swatch(custom, RainbowBrush, {
             wheel = true
         }, Modifier.semantics { contentDescription = wheelLabel }.testTag("ink_wheel"))
-        ToolButton("↶", "undo", enabled = strokes.isNotEmpty()) { strokes.removeAt(strokes.lastIndex) }
-        ToolButton("🗑", "clear", enabled = strokes.isNotEmpty()) { strokes.clear() }
+        ToolButton("↶", stringResource(R.string.drawing_undo), "undo", enabled = strokes.isNotEmpty()) {
+            strokes.removeAt(strokes.lastIndex)
+        }
+        ToolButton("🗑", stringResource(R.string.drawing_clear), "clear", enabled = strokes.isNotEmpty()) {
+            strokes.clear()
+        }
     }
 }
 
@@ -212,13 +217,14 @@ private fun Swatch(selected: Boolean, fill: Brush, onClick: () -> Unit, modifier
 }
 
 @Composable
-private fun ToolButton(symbol: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+private fun ToolButton(symbol: String, label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(48.dp)
             .clip(CircleShape)
             .background(Neon.CardHigh)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = SemanticsRole.Button, onClick = onClick)
+            .semantics { contentDescription = label }
             .testTag(tag),
         contentAlignment = Alignment.Center
     ) { Text(symbol, fontSize = 20.sp, color = if (enabled) Neon.Ink else Neon.Muted) }

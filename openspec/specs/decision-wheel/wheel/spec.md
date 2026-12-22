@@ -9,7 +9,7 @@ and the user's wheels, history and settings persist.
 - **Verified by:** `apps/decision-wheel/domain/src/test/`,
   `apps/decision-wheel/app/src/test/` (the `WheelFlowTest` end-to-end flow, the
   `WheelRotationTest`, the `ShortcutFlowTest`, the `WheelResultTest`, `HomeMenuTest` and `EditScreenTest` screen
-  tests, the `WheelsViewModelTest`, the `StoredStateTest`, the `ShortcutsTest` and the screenshot tests)
+  tests, the `WheelsViewModelTest`, the `StoredStateTest`, the `ShortcutsTest`, the `DeletedWheelShortcutTest` and the screenshot tests)
 
 ---
 
@@ -84,7 +84,8 @@ loaded when a wheel opens, so the first spin's ticks are heard.
 Wheels SHALL list favourites first, each group in the user's order. Launcher shortcuts
 SHALL be the favourites then the most recently used wheels, up to `AppState.MAX_SHORTCUTS`
 = 3. A shortcut SHALL open its wheel ready to spin; one to a wheel deleted since SHALL leave the
-user on the home. Its short label SHALL be the name cut to 25 UTF-16 units, never through a
+user on the home. Deleting a wheel SHALL turn off a shortcut to it the user pinned, with a message saying
+the wheel was deleted, and restoring an example wheel SHALL turn its shortcut on again. Its short label SHALL be the name cut to 25 UTF-16 units, never through a
 surrogate pair, and through a character only when the first character alone is longer than the
 label; a name the launcher refuses SHALL leave that shortcut out. Restoring presets SHALL bring back only the example wheels that were deleted, never
 overwriting an edited one or the user's own.
@@ -95,12 +96,16 @@ overwriting an edited one or the user's own.
 - **WHEN** presets are restored after one was deleted and another edited **THEN** the deleted one returns after the user's wheels and the edited one, with its new name and star, is kept
 - **WHEN** two favourites and two other recently used wheels are candidates **THEN** only three shortcuts are offered, the favourites first
 - **WHEN** the app is opened from a shortcut **THEN** its wheel shows ready to spin; from a shortcut to a deleted wheel **THEN** the home shows
+- **WHEN** a wheel with a shortcut is deleted, and then comes back **THEN** its shortcut is turned off, and then on
 - **WHEN** a name longer than 25 units has an emoji across the cut **THEN** the short label stops before the emoji
 - **WHEN** the name's first character alone is longer than 25 units **THEN** the label is its first 25 units, or 24 when the 25th would split a surrogate pair, never empty
 - *Verifies:* `favouritesComeFirstKeepingTheUsersOrder`, `shortcutsAreFavouritesThenRecent`, `shortcutsStopAtThree`,
   `restoringBringsBackOnlyDeletedPresets`,
   `restoringPresetsBringsBackOnlyTheMissingOnes`,
-  `aShortcutOpensItsWheelAndOneToADeletedWheelStaysHome`, `aLongNameIsCutWithoutSplittingACharacter`
+  `aShortcutOpensItsWheelAndOneToADeletedWheelStaysHome`, `aLongNameIsCutWithoutSplittingACharacter`,
+  `aDeletedWheelsShortcutIsTurnedOffAndComesBackWithTheWheel`
+
+> **GAP — unverified.** How a launcher shows a pinned shortcut once turned off has no test here.
 
 ### Requirement: State persists, history is capped, an old save still loads
 
@@ -176,18 +181,29 @@ an option the wheel did not land on, or one it no longer has.
   `aResultSurvivesATripAwayUnlessTheOptionsChanged`, `clearingTheHistoryTakesTheResultAwayAndWaitsForTheSpin`,
   `aWheelWithOneOptionLeftCannotSpin`
 
+### Requirement: A screen reader hears the result and each option's state
+
+When the wheel stops its result SHALL be announced. Each option SHALL read as a checkbox: off and
+"Left out" when vetoed, and "picked recently" after its name when its slice is smaller for that.
+
+#### Scenario: what is spoken
+- **WHEN** Pizza was accepted a minute ago and Burger is vetoed **THEN** Pizza reads "Pizza, picked recently", on, and Burger reads off, "Left out"
+- **WHEN** a spin ends **THEN** the wheel, a live region, says "It's decided!" and the winner
+- *Verifies:* `theResultAndTheChipsStatesAreSpoken`
+
 ### Requirement: Editing a wheel
 
 A wheel SHALL need a name and at least two distinct options, each trimmed. An option already in
 the list SHALL NOT be added again. An option typed but not added with Add or Done SHALL count, and
-Save SHALL keep it. Deleting a wheel SHALL ask first.
+Save SHALL keep it. Deleting a wheel, and leaving the editor with something typed or changed, SHALL ask first.
 
 #### Scenario: editing
 - **WHEN** one option is added and a second is left typed in the field **THEN** Save is enabled and saves both
 - **WHEN** "Pizza" is added twice, the second time with spaces around it **THEN** the list has one "Pizza"; Save waits for a name and a second option, and a cleared name disables it again
+- **WHEN** back is pressed with an option typed **THEN** the editor asks, and leaves only on "Discard"; with nothing changed it leaves at once
 - **WHEN** Delete is tapped and the dialog cancelled **THEN** nothing is deleted; confirmed **THEN** the wheel is deleted
 - *Verifies:* `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
-  `deletingAsksFirst`
+  `deletingAsksFirst`, `backWithSomethingTypedAsksBeforeDroppingIt`, `backWithNothingTypedLeavesAtOnce`
 
 ### Requirement: Spinning, accepting and creating works end to end
 

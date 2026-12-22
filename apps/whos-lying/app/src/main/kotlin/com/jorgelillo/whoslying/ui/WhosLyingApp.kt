@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -15,12 +16,17 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.jorgelillo.core.designsystem.KeepScreenOn
+import com.jorgelillo.core.designsystem.LilloConfirmDialog
+import com.jorgelillo.core.designsystem.rememberLeaveGuard
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.WhosLyingApplication
 import com.jorgelillo.whoslying.domain.Match
@@ -51,6 +57,7 @@ import com.jorgelillo.whoslying.ui.screens.SetupScreen
 import com.jorgelillo.whoslying.ui.screens.TimeUpScreen
 import com.jorgelillo.whoslying.ui.screens.VotingScreen
 import com.jorgelillo.whoslying.ui.screens.WelcomeDialog
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 // Destinations, as type-safe routes (Navigation Compose + kotlinx.serialization). Internal, not
@@ -144,6 +151,10 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         }
     }
 
+    // From the first card to the last vote the phone goes round or lies on the table, untouched for minutes.
+    val destination = nav.currentBackStackEntryAsState().value?.destination
+    KeepScreenOn(destination?.isRound() == true)
+
     NavHost(nav, startDestination = Home) {
         composable<Home> {
             HomeScreen(
@@ -216,7 +227,12 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         }
         composable<Reveal> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
-            RevealScreen(game, onDone = { nav.navigate(Countdown) { popUpTo<Setup>() } }, onQuit = { nav.goHome() })
+            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack() })
+            RevealScreen(
+                game,
+                onDone = { nav.navigate(Countdown) { popUpTo<Setup>() } },
+                onQuit = { leaveRound { nav.goHome() } }
+            )
         }
         composable<Countdown> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
@@ -225,6 +241,21 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         composable<Debate> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
             LaunchedEffect(game.isOver) { if (game.isOver) nav.navigate(Result) { popUpTo<Setup>() } }
+            val leaveRound = rememberRoundGuard(onBack = { nav.popBackStack() })
+            // Not saveable: time can run out with the question open, and it must not be there after the vote.
+            var askReveal by remember { mutableStateOf(false) }
+            if (askReveal) {
+                LilloConfirmDialog(
+                    text = stringResource(R.string.reveal_all_text),
+                    confirmLabel = stringResource(R.string.vote_reveal_all),
+                    tag = "reveal_all_confirm",
+                    onConfirm = {
+                        askReveal = false
+                        vm.revealAll()
+                    },
+                    onDismiss = { askReveal = false }
+                )
+            }
             val alive = remember(game) { game.alive.map { it.player }.toSet() }
             if (state.settings.drawing) {
                 DrawingScreen(
@@ -237,8 +268,8 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                         vm.forceVote()
                         nav.navigate(TimeUp)
                     },
-                    onRevealAll = vm::revealAll,
-                    onQuit = { nav.goHome() }
+                    onRevealAll = { askReveal = true },
+                    onQuit = { leaveRound { nav.goHome() } }
                 )
             } else {
                 DebateScreen(
@@ -250,8 +281,8 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                         vm.forceVote()
                         nav.navigate(TimeUp)
                     },
-                    onRevealAll = vm::revealAll,
-                    onQuit = { nav.goHome() }
+                    onRevealAll = { askReveal = true },
+                    onQuit = { leaveRound { nav.goHome() } }
                 )
             }
         }
@@ -290,12 +321,13 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         composable<Result> {
             val game = currentGame ?: return@composable LaunchedEffect(Unit) { nav.goHome() }
             val context = LocalContext.current
+            val scope = rememberCoroutineScope()
             val caption = stringResource(R.string.drawing_share_caption, game.civilianWord, PLAY_STORE_URL)
             ResultScreen(
                 game = game,
                 lastElimination = lastElimination,
                 drawing = vm.strokes,
-                onShareDrawing = { shareDrawing(context, vm.strokes, caption) },
+                onShareDrawing = { scope.launch { shareDrawing(context, vm.strokes, caption) } },
                 roundsLeft = state.settings.rounds.takeIf { it > 0 && game.scored }
                     ?.let { Match.remaining(state.roundsPlayed, it) },
                 onSeeWinner = { nav.navigate(Podium) { popUpTo<Setup>() } },
@@ -423,6 +455,20 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         )
     }
 }
+
+/** The screens of a round being played, from the first card to who was voted out. */
+private fun NavDestination.isRound() = hasRoute<Reveal>() || hasRoute<Countdown>() || hasRoute<Debate>() ||
+    hasRoute<TimeUp>() || hasRoute<Vote>() || hasRoute<Expose>()
+
+/** Nothing leads back to a round once left, so its ways out ask first. */
+@Composable
+private fun rememberRoundGuard(onBack: () -> Unit) = rememberLeaveGuard(
+    ask = true,
+    onBack = onBack,
+    text = stringResource(R.string.round_leave_text),
+    confirmLabel = stringResource(R.string.round_leave),
+    tag = "leave_round"
+)
 
 private fun NavHostController.goHome() {
     popBackStack<Home>(inclusive = false)

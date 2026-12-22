@@ -1,5 +1,7 @@
 package com.jorgelillo.whoslying
 
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
@@ -22,6 +24,7 @@ import com.jorgelillo.whoslying.ui.GameViewModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,6 +91,59 @@ class GameFlowTest {
         revealEveryCard()
         voteOutTheImpostor()
         assertEquals(Outcome.CiviliansWin, viewModel().game.value!!.outcome)
+    }
+
+    /** Back (or the arrow) in a round asks; so does "End and reveal", next to the Vote button. */
+    @Test
+    fun leavingARoundOrEndingItAsksFirst() {
+        startAGameOfThree()
+        compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
+        pressBack()
+        tap("leave_round_cancel")
+        revealEveryCard()
+        compose.waitUntilExactlyOneExists(hasTestTag("go_vote"), TIMEOUT)
+
+        tap("reveal_all")
+        tap("reveal_all_confirm_cancel")
+        assertFalse(viewModel().game.value!!.isOver)
+        pressBack()
+        tap("leave_round_cancel")
+        compose.onNodeWithTag("go_vote").assertExists()
+
+        tap("reveal_all")
+        tap("reveal_all_confirm")
+        compose.waitUntilExactlyOneExists(hasTestTag("result_title"), TIMEOUT)
+        assertEquals(Outcome.EndedEarly, viewModel().game.value!!.outcome)
+    }
+
+    @Test
+    fun aRoundLeftOnPurposeGoesBackToSetup() {
+        startAGameOfThree()
+        compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
+        pressBack()
+        tap("leave_round")
+        compose.waitUntilExactlyOneExists(hasTestTag("start"), TIMEOUT)
+    }
+
+    /** The phone lies on the table through the discussion: it must not lock before the vote. */
+    @Test
+    fun theScreenStaysOnDuringARoundAndNotAfterIt() {
+        startAGameOfThree()
+        compose.waitUntilExactlyOneExists(hasTestTag("tap_to_reveal"), TIMEOUT)
+        assertTrue(staysOn())
+        revealEveryCard()
+        compose.waitUntilExactlyOneExists(hasTestTag("timer"), TIMEOUT)
+        compose.waitForIdle()
+        assertTrue(staysOn())
+        voteOutTheImpostor()
+        compose.waitForIdle()
+        assertFalse(staysOn())
+    }
+
+    private fun staysOn(): Boolean {
+        fun View.anyKeepsOn(): Boolean =
+            keepScreenOn || (this is ViewGroup && (0 until childCount).any { getChildAt(it).anyKeepsOn() })
+        return compose.runOnUiThread { compose.activity.window.decorView.anyKeepsOn() }
     }
 
     /** The store capture script relies on it: back from a result is setup, ready for the next game. */

@@ -293,7 +293,8 @@ def drawing_mode():
 
 def ended_early():
     new_game(THREE, mode="original")
-    tap("reveal_all", wait=3, timeout=20)   # on the debate screen, next to "Vote"
+    tap("reveal_all", wait=1, timeout=20)   # on the debate screen, next to "Vote"
+    tap("reveal_all_confirm", wait=3)
     expect(find(wait_for("result_title"), "result_title").text, "ended", "ended_early")
 
 

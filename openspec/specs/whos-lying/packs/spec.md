@@ -7,7 +7,8 @@ sharing a pack by link, with a picker that avoids repeating words.
   `apps/whos-lying/app/` (`GameViewModel` pack handling),
   `core/sharelink` (the link and QR limits)
 - **Verified by:** `apps/whos-lying/domain/src/test/` (`GameTest`, `PackShareTest`, `SeasonalPacksTest`),
-  `apps/whos-lying/app/src/test/` (`GameViewModelTest`, `RoundScreensScreenshotTest`, `PackLinkFlowTest`)
+  `apps/whos-lying/app/src/test/` (`GameViewModelTest`, `RoundScreensScreenshotTest`, `PackEditScreenTest`,
+  `PackLinkFlowTest`)
 
 ---
 
@@ -107,7 +108,9 @@ repeated word; the count of words is checked after that. Links already shared SH
 
 From Packs a group SHALL make a pack of its own, copy a built-in one to edit (the built-in one stays),
 edit and delete its own, and import one from a pasted link or code; the editor SHALL ask for a name
-and at least `PackShare.MIN_WORDS` words, the same minimum a link needs. Deleting a pack SHALL drop it
+and at least `PackShare.MIN_WORDS` words, the same minimum a link needs. The name SHALL
+stop at the 40 characters a link takes, and the editor SHALL say so when a word is too long to be shared (over 60).
+Deleting a pack, and leaving the editor with changes not saved, SHALL ask first. Deleting a pack SHALL drop it
 from the packs chosen for the next games. A pack link opened from a chat SHALL open the app, save the
 pack under an id of its own and show the packs. Since links arrive unasked, an import of a pack already
 saved with the same name and words SHALL save nothing new, and once the group keeps
@@ -121,5 +124,8 @@ A group's own words (the class, the office, the family) make the game theirs.
 - **WHEN** a pack link is opened from a chat **THEN** the app opens on the packs, which list it, and it is saved with its words as one of the group's own
 - **WHEN** one link is imported twice, and a new one when 100 packs are kept **THEN** one pack is saved and the second import returns it; the new one is refused as over the cap (`PackImport.Full`) and nothing is saved
 - **WHEN** text without a pack is imported **THEN** it is refused as not a pack (`PackImport.NotAPack`), the other message
-- *Verifies:* `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
+- **WHEN** "Delete pack" is tapped, or back pressed with words typed, and the question cancelled **THEN** nothing is lost; confirmed **THEN** the pack is deleted, or the editor closes
+- **WHEN** a longer name and a word of 61 characters are typed **THEN** the name stops at the limit and the help line says that word keeps the pack from being shared
+- *Verifies:* `deletingAPackAsksFirst`, `backWithWordsTypedAsksBeforeDroppingThem`,
+  `aNameStopsAtTheLongestALinkTakesAndALongWordIsPointedOut`, `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
   `importsSkipARepeatAndStopAtTheCap`, `importPackIgnoresTextWithoutAPack`

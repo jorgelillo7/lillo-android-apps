@@ -7,14 +7,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -205,6 +210,22 @@ class WheelResultTest {
     fun withAvoidRepeatsOffNothingIsMarkedRecent() {
         assertEquals(false, recentlyAcceptedChips(avoidRepeats = false))
         compose.onNodeWithText("\u23F1 Picked recently: smaller slice, less chance").assertDoesNotExist()
+    }
+
+    /** What a screen reader says: the result when the wheel stops, and what each chip's looks mean. */
+    @Test
+    fun theResultAndTheChipsStatesAreSpoken() {
+        val now = System.currentTimeMillis()
+        state = state.copy(history = listOf(Decision("food", "Pizza", now - 60_000)))
+        show()
+        compose.onNodeWithContentDescription("Pizza, picked recently").assertIsOn()
+        compose.onNodeWithText("Burger").performClick()
+        compose.onNodeWithText("Burger").assertIsOff()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Left out"))
+
+        val winner = spinToAResult()
+        compose.onNodeWithContentDescription("It's decided! $winner")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test
