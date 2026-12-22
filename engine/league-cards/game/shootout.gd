@@ -232,6 +232,9 @@ func kick(side: int, index: int, aim: Vector2, dive: int) -> Dictionary:
 			why = "gafe_mal"
 	at.y = maxf(at.y, 0.03)
 	var result := _result(at, dive, pot, trick, k, k_entry.level, side, keeper_falls)
+	# The keeper's trip only tells how a goal went in: a shot off target missed by itself.
+	if keeper_falls and result != "goal":
+		why = ""
 	if (result == "save" or result == "miss" or result == "post") and trick == "reglamento" \
 			and not retake_spent[side]:
 		retake_spent[side] = true

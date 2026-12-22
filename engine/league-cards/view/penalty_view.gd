@@ -53,19 +53,13 @@ func _ready() -> void:
 	marker.material_override = glow
 	marker.visible = false
 	world.add_child(marker)
+	resized.connect(_place_camera)
 	_place_camera()
 	reset_ball()
 
 
 ## Upright the goal fills the width; sideways the camera sits a little higher and wider.
-func _frame() -> void:
-	super()
-	_place_camera()
-
-
 func _place_camera() -> void:
-	if pen_camera == null:
-		return
 	var wide := size.x > size.y
 	pen_camera.keep_aspect = Camera3D.KEEP_HEIGHT if wide else Camera3D.KEEP_WIDTH
 	pen_camera.fov = 42.0 if wide else 40.0

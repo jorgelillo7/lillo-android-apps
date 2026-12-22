@@ -1,0 +1,45 @@
+extends GutTest
+## A card too tall for the screen moves up, then shrinks.
+
+
+func _hung(height: float, room: float, top := 90.0) -> Control:
+	var screen := Control.new()
+	add_child_autofree(screen)
+	screen.size = Vector2(720, room)
+	var card := PanelContainer.new()
+	card.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	card.custom_minimum_size.y = height
+	LilloFit.hang(screen, card, top)
+	await wait_process_frames(2)
+	return card
+
+
+func test_a_card_with_room_stays_where_it_was_put() -> void:
+	var card := await _hung(500, 1280)
+	assert_eq(card.get_global_rect(), Rect2(0, 90, 720, 500))
+
+
+func test_a_card_a_little_too_tall_moves_up_at_its_own_size() -> void:
+	var card := await _hung(800, 868)
+	assert_eq(card.get_global_transform().get_scale().x, 1.0)
+	assert_almost_eq(card.get_global_rect().end.y, 858.0, 0.5)
+
+
+func test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn() -> void:
+	var card := await _hung(1000, 728)
+	var shown := card.get_global_rect()
+	assert_almost_eq(shown.position.y, 10.0, 0.5)
+	assert_almost_eq(shown.end.y, 718.0, 0.5)
+	assert_almost_eq(shown.get_center().x, 360.0, 0.5, "round its middle")
+	(card.get_parent().get_parent() as Control).size.y = 1280
+	await wait_process_frames(2)
+	assert_eq(card.get_global_rect(), Rect2(0, 90, 720, 1000))
+
+
+func test_a_card_freed_before_its_fit_leaves_no_error() -> void:
+	var screen := Control.new()
+	add_child_autofree(screen)
+	var card := PanelContainer.new()
+	LilloFit.hang(screen, card, 0.0).free()
+	await wait_process_frames(2)
+	assert_eq(screen.get_child_count(), 0)

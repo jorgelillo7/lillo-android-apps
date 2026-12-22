@@ -1,7 +1,8 @@
 # Capability: look
 
 - **Source:** `engine/league-cards/game/palette.gd`, `engine/league-cards/view/models.gd`
-- **Verified by:** `engine/league-cards/tests/test_palette.gd`, `engine/league-cards/tests/test_footballer.gd`
+- **Verified by:** `engine/league-cards/tests/test_palette.gd`, `engine/league-cards/tests/test_footballer.gd`,
+  `engine/league-cards/tests/test_screens.gd`
 
 ---
 
@@ -31,3 +32,12 @@ kick SHALL send the right foot forward at contact and bring it home.
 - *Verifies:* `test_the_footballer_has_its_clips_and_the_right_ones_loop`,
   `test_a_footballer_stands_as_tall_as_asked`,
   `test_the_kick_sends_the_right_foot_forward_at_contact_and_brings_it_home`
+
+### Requirement: Fans stand only where the camera looks
+
+The stands SHALL be filled on the half with the penalty goal, the only one the camera sees, and the
+fans SHALL be placed again only when their pose changes.
+
+#### Scenario: fans
+- **WHEN** the stadium is built **THEN** every fan stands on the half with the penalty goal
+- *Verifies:* `test_only_the_stands_the_camera_sees_are_filled`, `test_the_step_changes_as_often_as_the_poses`

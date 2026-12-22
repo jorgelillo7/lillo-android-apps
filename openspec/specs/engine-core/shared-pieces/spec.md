@@ -251,3 +251,15 @@ built again never leaves a listener on a freed one.
 - **WHEN** a container is attached **THEN** it gets margins and listens to the window
 - **WHEN** attached containers are freed **THEN** no listener is left behind and a resize raises no error
 - *Verifies:* `test_an_attached_container_gets_margins_and_follows_resizes`, `test_a_freed_container_is_never_refitted`
+
+### Requirement: A card too tall for the screen moves up, then shrinks
+
+A card hung from the top of the screen (`LilloFit.hang`) SHALL stay where it was put when it fits,
+move up when that is enough, and else shrink about its middle until it ends inside the screen; it
+SHALL follow a turn of the phone.
+
+#### Scenario: fitting
+- **WHEN** a card has room, is a little too tall, or is taller than the screen **THEN** it stays, moves up at its own size, or shrinks between both margins
+- **WHEN** the screen grows again **THEN** the card is back at its size and place
+- *Verifies:* `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
+  `test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn`, `test_a_card_freed_before_its_fit_leaves_no_error`
