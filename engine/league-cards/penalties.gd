@@ -123,6 +123,8 @@ func _ready() -> void:
 	hud = Control.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	safe.add_child(hud)
+	# After a turn of the phone the HUD takes its new width later than this screen.
+	hud.resized.connect(_fit_help)
 	var capture := LilloCapture.new()
 	# Screenshots of the leave question, which pauses the game.
 	capture.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -193,6 +195,8 @@ func _sounds() -> Dictionary:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_let_go()
 	back.handle(what)
 
 
@@ -885,6 +889,8 @@ func _say(text: String, colour := Color.WHITE) -> void:
 ## Sets the lines over the shootout in the band's room, three lines upright and two sideways: smaller
 ## when they need more, down to the floor of reading text, and then without the first, the tip.
 func _fit_help() -> void:
+	if _help == null:
+		return
 	var lines := _help_lines.duplicate()
 	if _wide() and lines.size() > 2:
 		lines = [" · ".join(lines.slice(0, -1)), lines[-1]]
@@ -1031,6 +1037,15 @@ func _input(event: InputEvent) -> void:
 		_handle(event)
 
 
+## Forgets the finger on the screen, whose lift may never come: the app has lost the screen or a
+## question covers it.
+func _let_go() -> void:
+	if _dragging:
+		view.show_aim(null)
+	_dragging = false
+	_diving = -1
+
+
 ## Where to dive is picked as the finger lifts, by the touch that came down for it: one Android takes
 ## away picks nothing.
 func _handle_dive(event: InputEvent) -> void:
@@ -1070,33 +1085,48 @@ func _handle(event: InputEvent) -> void:
 			return
 	else:
 		return
-	if down and (Time.get_ticks_msec() < _calm_until or _hand.get_global_rect().grow(10).has_point(pos)):
+	if down and _hand.get_global_rect().grow(10).has_point(pos):
 		return
+	var calm := Time.get_ticks_msec() < _calm_until
 	if down:
 		_dragging = true
 		_finger = finger
 		_pressed_at = pos
-		_pressed_since = Time.get_ticks_msec()
+		_pressed_since = maxi(Time.get_ticks_msec(), _calm_until)
 		_dragged = false
 	if (down or moved) and _dragging:
 		_dragged = _dragged or pos.distance_to(_pressed_at) >= DRAG_LEAST
 		_aim = view.screen_to_goal(pos)
-		# Dim where a lift would not shoot.
-		view.show_aim(_aim, _scatter(chosen), not _on_goal())
+		if not calm:
+			_show_aim()
+		elif down:
+			# Down as the turn starts and still there once it is calm: it aims from then on.
+			get_tree().create_timer((_calm_until - Time.get_ticks_msec()) / 1000.0, false).timeout.connect(func() -> void:
+				if _dragging and not busy:
+					_show_aim())
 	if up and _dragging:
 		_dragging = false
 		if event.canceled:
 			# Android took the touch away (a back swipe, the notification shade): no shot.
 			view.show_aim(null)
+		elif calm:
+			pass
 		elif not _on_goal() or not (_dragged or Time.get_ticks_msec() - _pressed_since >= HOLD_LEAST):
 			view.show_aim(null)
-			_say(T.SHOOT_HELP, Palette.GOLD)
+			if not _help_lines.has(T.SHOOT_HELP):
+				_help_lines.append(T.SHOOT_HELP)
+				_fit_help()
 		else:
 			var aim := Vector2(_aim.x, maxf(_aim.y, 0.0))
 			if mode == DUO:
 				_curtain(aim)
 			else:
 				_shoot(aim)
+
+
+## The circle where the finger aims, dim where a lift would not shoot.
+func _show_aim() -> void:
+	view.show_aim(_aim, _scatter(chosen), not _on_goal())
 
 
 func _on_goal() -> bool:
@@ -1221,7 +1251,7 @@ func _finish() -> void:
 	audio.play("whistle_end")
 	for c in _hand.get_children():
 		c.queue_free()
-	_help.text = ""
+	_say("")
 	var end := _settle()
 	if mode == DUO:
 		end = {"score": _score_line(), "kind": "duo", "winner": _seat_of(0 if s.winner() == 0 else 1),
@@ -1320,8 +1350,7 @@ func _give_up() -> void:
 
 ## Back during a shootout: the game pauses under a question, so a stray swipe never throws it away.
 func _ask_to_leave() -> void:
-	_dragging = false
-	view.show_aim(null)
+	_let_go()
 	var why := "Cuenta como derrota, pero sigues en el torneo: la repites con otra tanda." if mode == CUP else "Nadie gana esta tanda."
 	_question("Leave", "¿DEJAS LA TANDA?", why, "SEGUIR JUGANDO", "SALIR", _leave)
 

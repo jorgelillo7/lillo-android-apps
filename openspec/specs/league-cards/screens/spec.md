@@ -117,13 +117,15 @@ when they need more room.
 - **WHEN** a card is marked in the pack **THEN** its trick is on screen, and nothing for a card with none
 - **WHEN** the manager picker opens **THEN** each button has the manager's name and trick
 - **WHEN** a card is tapped, or its side has kicked before **THEN** its trick takes the place of how to shoot
-- **WHEN** any rival's tip meets any trick, upright or sideways **THEN** the lines fit the band
+- **WHEN** any rival's tip meets any trick and the phone turns with them on **THEN** the lines fit the band, and sideways the tip is there
+- **WHEN** the phone turns on the result **THEN** no line of the shootout comes back
 - **WHEN** a shootout is retried or a rematch starts **THEN** the band is behind its scoreboard
 - **WHEN** the player keeps against PabloChanchus **THEN** the line says he nearly always shoots to the right
 - *Verifies:* `test_the_marked_card_says_its_trick_and_every_manager_shows_theirs`,
   `test_a_trick_is_said_from_the_second_kick_on_or_once_tapped`,
   `test_the_shot_and_the_save_each_have_their_half_of_the_tip`,
   `test_the_lines_over_the_shootout_fit_the_band_whoever_plays`,
+  `test_a_turn_on_the_result_brings_no_old_line_back`,
   `test_the_band_behind_the_scoreboard_is_there_in_every_shootout`
 
 ### Requirement: One finger takes the shot
@@ -131,16 +133,21 @@ when they need more room.
 A shot SHALL be aimed and taken by the finger that started the drag: another touch SHALL neither move
 the aim nor shoot, and a touch Android takes away SHALL take no shot. Lifting the finger SHALL shoot
 when the aim is on the goal, or close to it, and the finger was dragged or held there for a quarter of a
-second: a tap shoots nothing and the line says to drag. A touch in the first moments of a turn, such as
-the second tap of a double one, SHALL start nothing.
+second: a tap shoots nothing and a line saying to drag is added to those there. A touch lifted in the first
+moments of a turn, such as the second tap of a double one, SHALL do nothing; one still down after them
+aims from then on. A lift that never comes, under a question or with the app in the background, SHALL
+block no later touch.
 
 #### Scenario: touches
 - **WHEN** a second finger touches, moves and lifts during a drag **THEN** the aim stays and nothing is shot
 - **WHEN** Android cancels the drag **THEN** nothing is shot and the aim goes; the next drag shoots, whichever finger
 - **WHEN** the goal is tapped, or a drag ends away from it, or a touch comes as the turn starts **THEN** nothing is shot
 - **WHEN** a finger is held on the goal and lifted **THEN** it shoots
+- **WHEN** a finger comes down as the turn starts and stays **THEN** the circle shows once the turn is calm
+- **WHEN** a question or the background takes the screen from a finger **THEN** the next tap picks the dive
 - *Verifies:* `test_only_the_finger_that_aims_shoots_and_a_cancelled_touch_does_not`,
-  `test_a_stray_tap_takes_no_shot`
+  `test_a_stray_tap_takes_no_shot`, `test_a_finger_down_as_the_turn_starts_aims_once_it_is_calm`,
+  `test_a_lift_lost_under_a_question_or_in_the_background_blocks_nothing`
 
 ### Requirement: The home and the shootout say what will happen
 

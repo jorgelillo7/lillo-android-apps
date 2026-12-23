@@ -747,20 +747,32 @@ func test_the_band_behind_the_scoreboard_is_there_in_every_shootout() -> void:
 	game.demo = true
 
 
+## Waits by the clock on the wall, the one the touches are timed with: a long frame moves the scene's
+## own time ahead of it.
+func _by_the_clock(milliseconds: int) -> void:
+	var until := Time.get_ticks_msec() + milliseconds
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+
+
 func test_a_stray_tap_takes_no_shot() -> void:
 	_shootout()
 	var on_goal: Vector2 = game.view.goal_to_screen(Vector2(0.4, 0.4))
 	_drag(Vector2.ZERO, Vector2(0.4, 0.4))
 	assert_false(game.busy, "the second tap of a double one, as the turn starts")
+	assert_false(game.view.marker.visible)
 	game._calm_until = 0
-	_touch(0, true, on_goal)
-	_touch(0, false, on_goal)
-	assert_false(game.busy, "a tap on the goal")
-	assert_string_contains(game._help.text, game.T.SHOOT_HELP, "and it says what to do")
+	game._choose(0)
+	var said: String = game._help.text
+	for tap in 2:
+		_touch(0, true, on_goal)
+		_touch(0, false, on_goal)
+		assert_false(game.busy, "a tap on the goal")
+		assert_eq(game._help.text, said + "\n" + game.T.SHOOT_HELP, "it adds what to do, once, to what was there")
 	_drag(Vector2(0, -0.6), Vector2(0.2, -0.5))
 	assert_false(game.busy, "a drag that never reached the goal")
 	_touch(0, true, on_goal)
-	await wait_seconds(0.35)
+	await _by_the_clock(350)
 	_touch(0, false, on_goal)
 	assert_true(game.busy, "a finger held on the goal and lifted shoots")
 	game.demo = true
@@ -838,18 +850,20 @@ func test_with_a_finger_under_the_goal_line_the_circle_stays_a_circle_on_the_gro
 
 func test_the_lines_over_the_shootout_fit_the_band_whoever_plays() -> void:
 	_shootout()
-	for way in [UPRIGHT, SIDEWAYS]:
-		_turn(way)
-		await wait_process_frames(2)
-		for rival in Shootout.HABITS:
-			game.s.rival = rival
-			for trick in Cards.TRICKS:
-				for tapped in [true, false]:
-					game._say(game._shot_help({"trick": trick}, "", tapped))
-					await wait_process_frames(1)
-					assert_lte(game._help.offset_top + game._help.get_minimum_size().y, game._band.offset_bottom + 1.0, "%s with %s" % [rival, trick])
+	for rival in Shootout.HABITS:
+		game.s.rival = rival
+		for trick in Cards.TRICKS:
+			for tapped in [true, false]:
+				game._say(game._shot_help({"trick": trick}, "", tapped))
+				# Both ways round, and back: the phone turns with the lines on.
+				for way in [SIDEWAYS, UPRIGHT]:
+					_turn(way)
+					await wait_process_frames(2)
+					var about := "%s with %s at %s" % [rival, trick, way]
+					assert_lte(game._help.offset_top + game._help.get_minimum_size().y, game._band.offset_bottom + 1.0, about)
 					assert_string_contains(game._help.text, Cards.TRICKS[trick] if tapped else game.T.SHOOT_HELP)
-	_turn(UPRIGHT)
+					if way == SIDEWAYS:
+						assert_true(game._help.text.begins_with(str(game._help_lines[0])), "there is width for the tip: " + about)
 	game._duo_begin("manu", "fabio")
 	assert_string_contains(game._help.text, "solo funciona contra la máquina")
 	assert_string_contains(game._help.text, game.T.SHOOT_HELP, "two players are told both on the first kick")
@@ -864,4 +878,53 @@ func test_a_card_that_can_be_chosen_never_looks_like_a_spent_one() -> void:
 		var card: Button = game._hand.get_child(i)
 		assert_eq(card.disabled, i == 4)
 		assert_eq(card.modulate.a < 0.5, i == 4, "only the spent one is faded")
+	game.demo = true
+
+
+func test_a_finger_down_as_the_turn_starts_aims_once_it_is_calm() -> void:
+	_shootout()
+	_touch(0, true, game.view.goal_to_screen(Vector2(0.4, 0.4)))
+	assert_false(game.view.marker.visible)
+	await _by_the_clock(500)
+	assert_true(game.view.marker.visible, "it never lifted")
+	_slide(0, game.view.goal_to_screen(Vector2(0.7, 0.5)))
+	_touch(0, false, game.view.goal_to_screen(Vector2(0.7, 0.5)))
+	assert_true(game.busy, "and its drag shoots")
+	game.demo = true
+
+
+func test_a_lift_lost_under_a_question_or_in_the_background_blocks_nothing() -> void:
+	_shootout()
+	game._shooter = 1
+	game._keep()
+	await wait_seconds(0.3)
+	var touch := func(finger: int, pressed: bool) -> void:
+		var event := InputEventScreenTouch.new()
+		event.index = finger
+		event.pressed = pressed
+		event.position = Vector2(10, 300)
+		game._input(event)
+	touch.call(1, true)
+	game._ask_to_leave()
+	game._keep_playing()
+	assert_eq(game._diving, -1)
+	touch.call(1, true)
+	game._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	touch.call(1, true)
+	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	touch.call(0, true)
+	touch.call(0, false)
+	assert_false(game._keeping, "the next tap dives")
+	game.demo = true
+
+
+func test_a_turn_on_the_result_brings_no_old_line_back() -> void:
+	_shootout()
+	_win_now()
+	assert_eq(game.screen, "result")
+	_turn(SIDEWAYS)
+	await wait_process_frames(2)
+	_turn(UPRIGHT)
+	await wait_process_frames(2)
+	assert_eq(game._help.text, "")
 	game.demo = true
