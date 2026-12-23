@@ -266,7 +266,8 @@ def build(app_dir, style, locales, listings=None):
     """Writes the listing graphics of the app in app_dir (see the module docstring); `listings`
     overrides where the Gradle Play Publisher listings live (an engine game's play/ module).
     The tablet raws are dealt out, odd ones to 10" and even ones to 7": Play's web page shows both
-    sets in one carousel, so the same cards in both read as duplicates there."""
+    sets in one carousel, so the same cards in both read as duplicates there.
+    A locale with "raw" takes its screenshots from that locale's folders (an app in one language)."""
     store = Path(app_dir) / "store"
     listings = Path(listings) if listings else Path(app_dir) / "app" / "src" / "main" / "play" / "listings"
     for code, locale in locales.items():
@@ -276,12 +277,13 @@ def build(app_dir, style, locales, listings=None):
             (graphics / kind).mkdir(parents=True, exist_ok=True)
         for old in screenshots.glob("*.png"):   # a shorter set must not leave stale ones behind
             old.unlink()
-        raws = sorted((store / "raw" / code).glob("*.png"))
+        shots = locale.get("raw", code)
+        raws = sorted((store / "raw" / shots).glob("*.png"))
         for i, raw in enumerate(raws, start=1):
             headline = locale["headlines"][raw.stem]
             screenshot_card(style, raw, headline).save(screenshots / f"{i:02d}.png", optimize=True)
         # Tablets (Gradle Play Publisher: tablet-screenshots = 7", large-tablet-screenshots = 10").
-        tablet_raws = sorted((store / "raw-tablet" / code).glob("*.png"))
+        tablet_raws = sorted((store / "raw-tablet" / shots).glob("*.png"))
         for kind in ("tablet-screenshots", "large-tablet-screenshots"):
             (graphics / kind).mkdir(parents=True, exist_ok=True)
             for old in (graphics / kind).glob("*.png"):
@@ -293,7 +295,7 @@ def build(app_dir, style, locales, listings=None):
         foldables = store / "foldable" / code
         for old in foldables.glob("*.png"):
             old.unlink()
-        for i, raw in enumerate(sorted((store / "raw-foldable" / code).glob("*.png")), start=1):
+        for i, raw in enumerate(sorted((store / "raw-foldable" / shots).glob("*.png")), start=1):
             foldables.mkdir(parents=True, exist_ok=True)
             foldable_card(style, raw, locale["headlines"][raw.stem]).save(foldables / f"{i:02d}.png", optimize=True)
         feature_graphic(style, store, locale).save(graphics / "feature-graphic" / "feature-graphic.png", optimize=True)
