@@ -1,16 +1,16 @@
 # Toolchain
 
-## Versions (November 2026)
+## Versions (December 2026)
 
 | Tool | Version | Where it is set |
 |---|---|---|
 | Android Studio | 2026.2.2 "Rabbit" (bundled JBR = JDK 25) | installed app |
 | CI JDK | 25 | `java-version` in `.github/workflows/` |
-| Gradle | 9.9.3 | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | 9.9.4 | `gradle/wrapper/gradle-wrapper.properties` |
 | Android Gradle Plugin | 9.5.3 | `gradle/libs.versions.toml` |
 | Kotlin | 2.4.21 | `gradle/libs.versions.toml` |
 | compileSdk / targetSdk / minSdk | 37.2 / 37 / 24 | `gradle/libs.versions.toml` |
-| Compose BOM | 2026.11.01 | `gradle/libs.versions.toml` |
+| Compose BOM | 2026.12.00 | `gradle/libs.versions.toml` |
 | Baseline profile plugin / Macrobenchmark | 1.5.0 | `gradle/libs.versions.toml` |
 | Java bytecode target | 17 | `build-logic/.../KotlinAndroid.kt` |
 | Godot (engine games) | 4.7.2 | `scripts/godot.sh` |
@@ -68,4 +68,4 @@ The shell's default `java` (Homebrew) is newer than Gradle supports; always use 
   19.0 and older can't read an API level with a minor version, so `avdmanager` writes
   `target=android-0` and the emulator runs without the hypervisor. Fix the line in
   `~/.android/avd/<avd>.ini` (`target=android-37.0`) and keep the tools current:
-  `sdkmanager "cmdline-tools;latest"` (20.0 or newer).
+  `cmdline-tools/latest/bin/android sdk update` (20.0 or newer).

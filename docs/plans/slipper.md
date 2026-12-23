@@ -1,6 +1,7 @@
 # ¿Te pilla la chancla? (slipper runner)
 
-Status: **on Google Play** (1.3 brings the night look and the About sheet with language). Idea: [game-ideas.md](game-ideas.md) §1.
+Status: **on Google Play**. Kept for the reasoning; what the game does today is in
+`openspec/specs/slipper/` and [its README](../../apps/slipper/README.md). Idea: [game-ideas.md](game-ideas.md) §1.
 
 You run away from the grandma, who throws slippers at you. One finger: tap to jump (hold to jump
 higher). Collect croquetas on the way; the more you eat, the angrier she gets and the faster she
@@ -51,7 +52,7 @@ What we took, without ads or purchases:
 
 Balance (`BalanceTest`, 200 seeds): a decent bot lasts ~26 s (median), a random tapper ~13 s; every
 run ends. Tune by feel on a phone in `GameConfig`, then check the report still holds. Challenge links
-carry `GameConfig.VERSION` (2).
+carry `GameConfig.VERSION`.
 
 ## Design
 
@@ -64,7 +65,7 @@ carry `GameConfig.VERSION` (2).
   Eating croquetas makes the grandma angrier: her slippers fly faster, never at different times.
 - **Score**: distance (time survived) plus 10 per croqueta. Best score saved on the phone.
 - **Challenge link**: `jorgelillo7.github.io/c/#<code>` with `{seed, score}` (core `ShareLink`), like
-  `/t/` and `/p/`. The website page `/c/` (to do) shows "beat 1,240!" and the Play button.
+  `/t/` and `/p/`. The website page `/c/` shows "beat 1,240!" and the Play button.
 - **Feel** (the most important part, tune on a phone): jump buffering and coyote time, a 50 ms
   hit pause, screen shake, haptics, short sounds, gradual difficulty.
 
@@ -77,11 +78,6 @@ carry `GameConfig.VERSION` (2).
   `JsonStore`; ViewModel, flow and screenshot tests.
 - Listing texts, release notes, privacy policy draft (website repo, not published), docs.
 
-## To do
+## Ideas not built
 
-1. Play it on a phone and tune by feel (`GameConfig`): jump, speeds, how much a hit costs. Keep
-   `BalanceTest` passing; bump `GameConfig.VERSION` when runs change.
-2. First release: see `apps/slipper/OPERATIONS.md` → Release (upload key, Play app, website `/c/`
-   and privacy pages, first bundle by hand).
-3. Later: missions (three at a time, like Jetpack Joyride), shouts, bosses (the homing slipper,
-   "¡a comer!"), more rooms.
+Shouts, bosses (the homing slipper, "¡a comer!"), more rooms.

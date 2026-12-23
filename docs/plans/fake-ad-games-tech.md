@@ -1,6 +1,6 @@
 # Fake-ad games: technology study
 
-Status: **Godot decided** after S2; S3 and S4 pending. Product plan: [fake-ad-games.md](fake-ad-games.md).
+Status: **Godot decided** after S2, and Summandos built with it; kept for the measurements. Product plan: [fake-ad-games.md](fake-ad-games.md).
 
 The question: what to build the first two games with, and how they live in this repo next to the
 Compose apps, reusing what already works (Play publishing, signing, listings, privacy pages, CI).
