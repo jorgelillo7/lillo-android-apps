@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -74,12 +75,14 @@ class NoticeActivity : ComponentActivity() {
     }
 
     private fun waitForConnection() {
+        val anyInternet = NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
         val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) runOnUiThread(::open)
+            override fun onAvailable(network: Network) {
+                // Asked again as the launcher will ask: an answer that differs would bounce between the two.
+                runOnUiThread { if (isOnline()) open() }
             }
         }
-        getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(callback) ?: return
+        getSystemService(ConnectivityManager::class.java)?.registerNetworkCallback(anyInternet, callback) ?: return
         waiting = callback
     }
 

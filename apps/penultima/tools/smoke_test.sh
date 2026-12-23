@@ -17,12 +17,16 @@ NO_TABLE="https://penultima.jorgelillo.workers.dev/m/SmokeTestNoSuchTable00"
 airplane() { "$ADB" shell cmd connectivity airplane-mode "$1"; }
 trap 'airplane disable' EXIT
 
-# The step's verdict: the notice is up, or a browser has the page. Sets WHERE.
+# The step's verdict: the notice is up, or another app (a browser) has the page. Sets WHERE.
+HOME_APP="$("$ADB" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | cut -d/ -f1 | tr -d '\r')"
 where() {
   local top
   if on_screen notice_no_browser; then WHERE=notice; return; fi
-  top="$("$ADB" shell dumpsys activity activities | grep -m1 -E "topResumedActivity=|mResumedActivity:" || true)"
-  if [[ "$top" == *" $PKG/"* ]] || [[ "$top" != *"/"* ]]; then WHERE="nowhere ($top)"; else WHERE=browser; fi
+  top="$("$ADB" shell dumpsys activity activities | grep -m1 -E "topResumedActivity=|mResumedActivity:" | sed -E 's/.* ([^ ]+)\/[^ ]+ .*/\1/' || true)"
+  case "$top" in
+    "$PKG"|"$HOME_APP"|"") WHERE="nowhere (on top: ${top:-nothing})" ;;
+    *) WHERE=browser ;;
+  esac
 }
 
 airplane enable; sleep 3
