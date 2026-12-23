@@ -4,7 +4,7 @@ const PATH := "user://test_settings.cfg"
 
 
 func after_each() -> void:
-	LilloSettings.settled = 30.0
+	LilloSettings.settled = 60.0
 	LilloSettings.wipe(PATH)
 	for aside in LilloSettings.unreadable(PATH):
 		DirAccess.remove_absolute(aside)
@@ -187,7 +187,7 @@ func _with_a_backup() -> void:
 	LilloSettings.settled = 0.0
 	LilloSettings.write("stars", [3, 2, 1], PATH)
 	LilloSettings.write("night", true, PATH)
-	LilloSettings.settled = 30.0
+	LilloSettings.settled = 60.0
 
 
 ## The process closed and the game opened again.
@@ -286,13 +286,72 @@ func test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_
 	assert_engine_error_count(1)
 
 
-func test_only_a_file_that_has_stood_a_while_becomes_the_backup() -> void:
+func test_an_erase_cut_half_way_is_finished_by_asking_again() -> void:
+	_with_a_backup()
+	var before := FileAccess.get_file_as_string(PATH + ".bak")
+	LilloSettings.erase(["stars"], PATH)
+	# Killed after the file and before its backups.
+	for left in [".bak", LilloSettings.NEXT]:
+		var file := FileAccess.open(PATH + left, FileAccess.WRITE)
+		file.store_string(before)
+		file.close()
+	var main := FileAccess.get_file_as_string(PATH)
+	LilloSettings.erase(["stars"], PATH)
+	assert_eq(FileAccess.get_file_as_string(PATH), main, "the file had nothing left to forget")
+	for left in [".bak", LilloSettings.NEXT]:
+		assert_false(FileAccess.get_file_as_string(PATH + left).contains("stars"), left)
+
+
+func test_only_a_file_old_enough_becomes_the_backup_and_the_newer_one_is_the_last_resort() -> void:
 	LilloSettings.write("level", 1, PATH)
 	LilloSettings.write("level", 2, PATH)
-	assert_false(FileAccess.file_exists(PATH + ".bak"), "the last write may not be on the disk for good")
-	LilloSettings.settled = 0.0
 	LilloSettings.write("level", 3, PATH)
-	LilloSettings.settled = 30.0
+	assert_false(FileAccess.file_exists(PATH + ".bak"), "none is a minute old")
+	assert_string_contains(FileAccess.get_file_as_string(PATH + LilloSettings.NEXT), "level=1", "the first waits its turn")
+	DirAccess.remove_absolute(PATH)
+	assert_eq(LilloSettings.read("level", 0, PATH), 1, "with no backup, the one waiting is better than nothing")
+	LilloSettings.settled = 0.0
 	LilloSettings.write("level", 4, PATH)
-	assert_string_contains(FileAccess.get_file_as_string(PATH + ".bak"), "level=2")
-	assert_eq(LilloSettings.read("level", 0, PATH), 4)
+	assert_true(FileAccess.file_exists(PATH + ".bak"))
+	assert_false(FileAccess.file_exists(PATH + LilloSettings.NEXT))
+
+
+func test_a_write_cut_off_between_its_two_moves_goes_on_from_the_newest_file() -> void:
+	var level := func(left: String, value: int) -> void:
+		var file := FileAccess.open(PATH + left, FileAccess.WRITE)
+		file.store_string("[player]\n\nlevel=%d\n" % value)
+		file.close()
+	level.call(".bak", 10)
+	level.call(LilloSettings.NEXT, 50)
+	assert_eq(LilloSettings.read("level", 0, PATH), 50, "the file had been moved there, and nothing took its place")
+	assert_string_contains(FileAccess.get_file_as_string(PATH), "level=50", "it is the file again")
+	_opened_again()
+	level.call(".bak", 10)
+	level.call(LilloSettings.NEXT, 50)
+	_store("[player]\nlevel = {\n")
+	assert_eq(LilloSettings.read("level", 0, PATH), 10, "beside a broken file, the older one is the safe one")
+	assert_engine_error_count(1)
+
+
+func test_a_broken_file_waiting_never_takes_the_backup_s_place() -> void:
+	_with_a_backup()
+	var file := FileAccess.open(PATH + LilloSettings.NEXT, FileAccess.WRITE)
+	file.close()
+	LilloSettings.settled = 0.0
+	LilloSettings.write("volume", 3, PATH)
+	assert_string_contains(FileAccess.get_file_as_string(PATH + ".bak"), "stars=[3, 2, 1]")
+	assert_false(FileAccess.file_exists(PATH + LilloSettings.NEXT))
+
+
+func test_a_game_that_never_stops_saving_has_a_recent_backup() -> void:
+	LilloSettings.settled = 2.0
+	var writes := 0
+	var until := Time.get_ticks_msec() + 9000
+	while Time.get_ticks_msec() < until:
+		writes += 1
+		LilloSettings.write("level", writes, PATH)
+		await wait_seconds(0.2)
+	DirAccess.remove_absolute(PATH)
+	DirAccess.remove_absolute(PATH + LilloSettings.NEXT)
+	var kept: int = LilloSettings.read("level", 0, PATH)
+	assert_between(kept, writes / 4, writes - 1, "of %d writes, all less than two seconds apart" % writes)

@@ -5,12 +5,10 @@ import kotlin.random.Random
 /** Knock-out brackets: any number of players, byes where it doesn't fit a power of two. */
 object Bracket {
 
-    /** Bracket size: the smallest power of two that fits [players]. */
-    fun size(players: Int): Int {
-        var size = 1
-        while (size < players) size *= 2
-        return size.coerceAtLeast(2)
-    }
+    private const val MAX_SIZE = 1 shl 30
+
+    /** Bracket size: the smallest power of two that fits [players], from 2 to the largest an Int holds. */
+    fun size(players: Int): Int = (players.coerceIn(2, MAX_SIZE) - 1).takeHighestOneBit() shl 1
 
     fun rounds(players: Int): Int = Integer.numberOfTrailingZeros(size(players))
 

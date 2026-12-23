@@ -137,3 +137,18 @@ Asking in context, once, is what makes people say yes; asking again after a no i
 #### Scenario: the reminder card
 - **WHEN** the app starts with no permission and no answer **THEN** the card shows; after "No" the answer is stored and the card goes
 - *Verifies:* `modesAdventAboutAndCarols`
+
+### Requirement: Reminders can be turned on or tuned from About
+
+About SHALL say whether reminders are on. A tap SHALL ask for the permission when that is what is missing, and
+open the app's notification settings when they are on, when they are off in those settings, or when Android no
+longer shows its question. A question swiped away without an answer SHALL open nothing: it can be asked again.
+
+"No, thanks" on the card was final: nothing in the app led back.
+
+#### Scenario: the row
+- **WHEN** reminders are on and the row is tapped **THEN** the app's notification settings open; **WHEN** the permission is missing **THEN** Android asks for it
+- **WHEN** the question is swiped away, or answered **THEN** the settings do not open; **WHEN** the "no" comes with no question on screen (in under 0.4 s, or twice in a row) **THEN** they do
+- *Verifies:* `aQuestionSwipedAwayIsNotARefusal`, `aQuestionAndroidNoLongerShowsLeadsToTheSettings`,
+  `onASlowPhoneTheSecondSilenceLeadsToTheSettings`, `anAnswerIsNeverASilence`, `withRemindersOnTheRowOpensTheirSettings`, `withoutThePermissionTheRowAsksForIt`,
+  `aboutWithReminders`, `aboutWithRemindersLandscape`

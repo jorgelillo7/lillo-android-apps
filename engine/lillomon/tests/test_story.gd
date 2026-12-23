@@ -2297,6 +2297,10 @@ func test_a_lost_fight_is_never_saved_with_the_team_down() -> void:
 		else:
 			game._interacted("person", "rival")
 		await _play(func() -> bool: return game.battle_view.visible)
+		# Out of reach: the rival's own team loses to this one now and then.
+		for foe: LillomonMonster in game.battle_view.battle.foes:
+			foe.level = 40
+			foe.restore()
 		var wrong := []
 		var woke := [false]
 		await _play(func() -> bool:

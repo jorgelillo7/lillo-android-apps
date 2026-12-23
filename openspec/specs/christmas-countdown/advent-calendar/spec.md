@@ -28,13 +28,13 @@ Christmas Eve to the end of December.
 
 Each door in the grid SHALL show its day number whatever its state, and SHALL show its state
 apart from the number: a lock on a locked door, the berry colour on a door that can be opened
-now, a gift on a door already opened. Its spoken label SHALL name the day and the state.
+now, a gift on a door already opened, a star on one whose plan was done. Its spoken label SHALL name the day and the state.
 
 In a shuffled grid, a door without its number cannot be found again.
 
 #### Scenario: door states
-- **WHEN** door 1 is opened, doors 2 and 3 can be opened and door 4 is locked **THEN** each
-  door shows its number and is labelled opened, ready or locked with that number
+- **WHEN** door 1 is opened, door 2 opened and its plan done, door 3 can be opened and door 4 is locked **THEN** each
+  door shows its number and is labelled opened, done, ready or locked with that number
 - **WHEN** the grid of 18 December is drawn with doors 1 to 14 opened **THEN** the opened
   doors carry the gift, doors 15 to 18 the berry colour and the rest the lock, in both looks
 - *Verifies:* `everyDoorShowsItsDayNumberInEveryState`, `ChristmasScreensScreenshotTest.adventPortrait`,
@@ -57,11 +57,28 @@ A door a child opened yesterday must still show as opened this morning.
 - *Verifies:* `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`,
   `AdventAtMidnightTest.theNewDoorOpensAtMidnightWithTheAppOnScreen`
 
+### Requirement: A plan can be marked as done
+
+An opened door SHALL offer "We did it", which marks its plan as done for that year and can be undone. The
+grid SHALL show a star on it, and its header how many of the 24 are done once there is one. Marks SHALL be
+stored apart from the opened doors, under `advent_done_<year>`, and a locked door SHALL take none.
+
+A child opens every door; doing what it says is what the family remembers.
+
+#### Scenario: doing the plans
+- **WHEN** door 5's plan is marked, unmarked and marked again, and locked door 6's marked **THEN** only 5 is done; a new year starts with none
+- **WHEN** one plan is done **THEN** the header reads "1 of 24 plans done ⭐"
+- **WHEN** settings of a version without marks are read **THEN** none is done; the key of this version reads back and leaves the opened doors as they were
+- *Verifies:* `AdventViewModelTest.opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay`,
+  `everyDoorShowsItsDayNumberInEveryState`, `ChristmasScreensScreenshotTest.adventWithPlansDone`,
+  `ChristmasScreensScreenshotTest.doneDoorPortrait`,
+  `StoredStateTest.settingsAndOpenedDoorsWrittenByReleasedVersionsStillRead`
+
 ### Requirement: An update keeps the settings and the opened doors
 
 The settings SHALL stay in the DataStore file `settings`, under the keys released versions
 wrote: `sleeps_mode`, `music_enabled` and `reminder_prompt_dismissed` (booleans) and
-`advent_opened_<year>` (a set of door numbers as text).
+`advent_opened_<year>` and `advent_done_<year>` (sets of door numbers as text).
 
 Renaming the file or a key in December would close every door a child had opened. A damaged file
 SHALL be set aside whole beside it, and the app SHALL start with every door closed.
@@ -96,7 +113,9 @@ Door 24 SHALL always be the Christmas Eve activity. Each year SHALL have two or 
 all between the 8th and the 23rd, and each other activity SHALL sit in a day of its own
 block. The plan SHALL differ between years, every activity SHALL come out within the first
 three years, activities of one block SHALL be used within one of each other, and the plan for 2026 SHALL be exactly the published one. A year's plan
-SHALL be stable, and a year before the first one SHALL get the first year's plan.
+SHALL be stable, and a year before the first one SHALL get the first year's plan. Each activity and song
+SHALL have the first year it can come out in (`since`), and one that joins later SHALL leave every calendar
+before that year exactly as it was, then come out as often as the others.
 
 #### Scenario: the plan
 - **WHEN** each tested year's plan is built **THEN** it has doors 1 to 24, with no repeated content
@@ -104,9 +123,12 @@ SHALL be stable, and a year before the first one SHALL get the first year's plan
 - **WHEN** songs and activities are checked **THEN** each year has two or three songs, all on days 8 to 23, and every activity sits in its block's days
 - **WHEN** 2026 and 2027 are compared **THEN** the plans differ, across 2026 to 2028 every activity appears, and over thirteen years the uses of the activities within a block differ by at most one
 - **WHEN** 2026's plan is listed **THEN** it equals the published sequence
+- **WHEN** the calendars of 2026 to 2040 are built **THEN** they are the ones phones computed before entries had a first year
+- **WHEN** an activity and a song join in 2029 **THEN** 2026 to 2028 are the same as if they never did, and from 2029 the activity comes out as often as its block's others, give or take one
 - **WHEN** a plan is built twice, and for 2020 **THEN** it is equal, and 2020 gets 2026's
 - *Verifies:* `everyDoorHasSomethingAndNothingRepeatsInAYear`,
   `christmasEveIsAlwaysDoor24`,
   `activitiesStayInTheirBlockAndSongsBetweenThe8thAndThe23rd`,
   `theCalendarChangesEveryYearAndEverythingComesRound`, `the2026CalendarNeverChanges`,
+  `thePoolOfTodayGivesTheSameCalendarsAsEver`, `aLaterEntryLeavesTheYearsBeforeItAlone`,
   `aYearsPlanIsStable`

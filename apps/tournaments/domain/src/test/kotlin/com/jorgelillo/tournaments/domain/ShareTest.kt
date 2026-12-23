@@ -122,6 +122,45 @@ class ShareTest {
         }
     }
 
+    /** A crafted link can hold any number in any field: each is refused, and at once. */
+    @Test(timeout = 20_000)
+    fun aLinkWithAnAbsurdNumberIsRefusedAtOnce() {
+        val knockout = played()
+        val swiss = Tournaments.create(
+            "s1",
+            "Suizo",
+            20_000,
+            names.take(9),
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        val numbers = listOf(Int.MIN_VALUE, -(1 shl 30), -1, 1 shl 30, (1 shl 30) + 1, Int.MAX_VALUE - 1, Int.MAX_VALUE)
+        for (t in listOf(knockout, swiss)) {
+            fun first(change: Match.() -> Match) = t.copy(matches = t.matches.mapIndexed { i, m -> if (i == 0) m.change() else m })
+            for (n in numbers) {
+                mapOf(
+                    "topCut" to t.copy(topCut = n),
+                    "bestOf" to t.copy(bestOf = n),
+                    "swissRounds" to t.copy(swissRounds = n),
+                    "revision" to t.copy(revision = n),
+                    "epochDay" to t.copy(epochDay = n.toLong() shl 32),
+                    "player" to t.copy(players = t.players.mapIndexed { i, p -> if (i == 0) p.copy(id = n) else p }),
+                    "dropped" to t.copy(dropped = listOf(n)),
+                    "round" to first { copy(round = n) },
+                    "slot" to first { copy(slot = n) },
+                    "a" to first { copy(a = n) },
+                    "b" to first { copy(b = n) },
+                    "winsA" to first { copy(winsA = n) },
+                    "winsB" to first { copy(winsB = n) }
+                ).forEach { (field, crafted) ->
+                    assertNull(Share.fromText(Share.link(crafted)), "${t.format} $field = $n")
+                }
+            }
+            assertNull(Share.fromText(Share.link(t.copy(players = emptyList()))), "${t.format} without players")
+        }
+    }
+
     @Test
     fun everyTournamentTheAppMakesIsWellFormed() {
         assertTrue(Share.isWellFormed(played()))

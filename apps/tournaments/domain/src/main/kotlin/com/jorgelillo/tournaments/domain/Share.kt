@@ -45,6 +45,9 @@ object Share {
      */
     fun isWellFormed(t: Tournament): Boolean {
         val n = t.players.size
+        // Every size below is worked out from these: a link can hold any number, so they are checked first.
+        if (n !in Tournaments.MIN_PLAYERS..Tournaments.MAX_PLAYERS) return false
+        if (t.topCut !in Tournaments.TOP_CUTS || t.bestOf !in Tournaments.BEST_OF) return false
         val ids = t.players.map { it.id }.toSet()
         val swiss = t.format == Format.SWISS
         val knockoutSize = when {
@@ -64,15 +67,12 @@ object Share {
             t.name.length <= MAX_NAME &&
             t.game.length <= MAX_GAME &&
             t.epochDay in DAYS &&
-            n in Tournaments.MIN_PLAYERS..Tournaments.MAX_PLAYERS &&
             ids.size == n &&
             t.players.all {
                 it.id in 1..Tournaments.MAX_PLAYERS && it.name.isNotBlank() &&
                     it.name.length <= MAX_PLAYER_NAME
             } &&
-            t.bestOf in Tournaments.BEST_OF &&
             (if (swiss) t.swissRounds in 1..Swiss.maxRounds(n) else t.swissRounds == 0) &&
-            t.topCut in Tournaments.TOP_CUTS &&
             t.dropped.distinct().size == t.dropped.size &&
             t.dropped.all { it in ids } &&
             (if (swiss) t.dropped.size <= n - Tournaments.MIN_PLAYERS else t.dropped.isEmpty()) &&
