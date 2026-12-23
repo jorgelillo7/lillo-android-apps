@@ -66,8 +66,9 @@ loads a player with every course medalled and some cosmetics earned, for the loc
 ## Store listing
 
 ```bash
-engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]/<locale>/ (8 each)
-.venv/bin/python engine/minigolf/tools/generate_store_assets.py   # play/src/main/play/listings/
+engine/minigolf/tools/capture_store_screenshots.sh          # store/raw[-tablet]/<locale>/ (8 each) and the foldable set
+engine/minigolf/tools/capture_store_screenshots.sh --foldables   # only store/raw-foldable/<locale>/ (3)
+.venv/bin/python engine/minigolf/tools/generate_store_assets.py   # play/src/main/play/listings/, and store/foldable/<locale>/ to upload by hand
 .venv/bin/python engine/minigolf/tools/art/illustrations.py [icon-art|feature-art]   # Gemini, billed per image
 ```
 

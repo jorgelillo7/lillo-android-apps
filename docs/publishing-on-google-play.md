@@ -79,10 +79,25 @@ layout) and uploaded from the terminal with `publishListing` (§6):
 | Icon | `graphics/icon/icon.png` | 512×512 |
 | Feature graphic | `graphics/feature-graphic/feature-graphic.png` | 1024×500 |
 | Phone screenshots | `graphics/phone-screenshots/01..NN.png` | 2–8, ≥1080 px for promotion |
+| Foldable screenshots | `store/foldable/<locale>/01..NN.png` in the app's folder, not under `listings/`: uploaded by hand | 3–8, 960–3840 px a side, 8 MB each |
 | Release notes (this version) | `../../release-notes/<locale>/default.txt` | 500 |
 
 The graphics are generated (`tools/generate_store_assets.py`, §2 of the app's OPERATIONS.md); the
 history of past notes is `apps/<app>/release-notes.md` plus git.
+
+**Foldable screenshots** ([Play help](https://support.google.com/googleplay/android-developer/answer/9866151)):
+required from April 2027 to publish an app or change its listing. At least three, one per shape, no
+other ratio taken:
+
+| Shape | App | Game (upright or sideways, the way it is mainly played) | Size we draw |
+|---|---|---|---|
+| Square inner screen | 1:1 | 1:1 | 2106×2106 |
+| Wide inner screen, open | 4:3 | 3:4 or 4:3 | 2016×2688 |
+| Its outer screen, folded | 10:16 | 10:16 or 16:10 | 1260×2016 |
+
+An app also needs 2 phone screenshots, a game 1. Google's publishing API has no foldable images (nor
+has Gradle Play Publisher), so `publishListing` and the Release workflow leave them out: upload them
+in Play Console, Grow → Store presence → Store listings, Foldable, once per language.
 
 - [ ] **Don't publish a listing describing features the live version doesn't have** (misrepresentation).
       Ship the listing together with the release that adds them.

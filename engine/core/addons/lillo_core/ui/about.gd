@@ -64,9 +64,11 @@ func _init(title: String, version: String, credits: Array, note: String, close_t
 	box.add_child(LilloTheme.button(close_text, func() -> void: closed.emit()))
 	var lay_out := func() -> void:
 		var area := get_viewport_rect().size
+		# Three columns sideways, two on a foldable's or tablet's squarer screen, one on a phone.
 		var wide := area.x > area.y * 1.2
-		grid.columns = mini(3, credits.size()) if wide else 1
-		box.custom_minimum_size.x = minf(area.x - 80.0, 880.0) if wide else 460.0
+		var squarish := not wide and area.y < area.x * 1.4
+		grid.columns = mini(3 if wide else 2, credits.size()) if wide or squarish else 1
+		box.custom_minimum_size.x = minf(area.x - 80.0, 880.0) if wide or squarish else 460.0
 		_fit_next_frame.call_deferred(centre, card)
 	resized.connect(lay_out)
 

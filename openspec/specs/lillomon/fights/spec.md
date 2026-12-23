@@ -139,6 +139,16 @@ something until the sixth or the third. The box shows the change as a percentage
   `test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_up`,
   `test_each_stage_moves_a_stat_less_than_the_one_before`
 
+### Requirement: A fight fits every screen
+
+Every choice of a fight SHALL be whole on the screen and clear of the others, on a phone, a tablet and
+a foldable, both ways round. On a screen too short to stack them (an unfolded foldable upright), the
+techniques SHALL stand side by side as they do sideways.
+
+#### Scenario: a foldable's screens
+- **WHEN** a wild fight with every strength to choose from is shown on 1:1, 10:9, 4:3 and 16:10 screens, both ways round, in either language **THEN** every button is whole on the screen and none lies on another
+- *Verifies:* `test_every_choice_of_a_fight_is_on_a_foldable_s_screens`
+
 ### Requirement: Things explained when they first show
 
 A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the

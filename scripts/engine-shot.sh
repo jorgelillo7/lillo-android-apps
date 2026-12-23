@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 # Screenshot of a game-engine project on the Mac, drawn by the real renderer:
-#   scripts/engine-shot.sh [--landscape|--store|--tablet|--tablet-portrait] [--progress <file.cfg>] engine/<game> <out.png> <seconds> [-- game options]
+#   scripts/engine-shot.sh [--landscape|--store|--tablet|--tablet-portrait|--foldable|--foldable-tall|--foldable-cover|--size <W>x<H>] \
+#     [--progress <file.cfg>] engine/<game> <out.png> <seconds> [-- game options]
 # Upright 540x1170 unless --landscape (1170x540) or --store (1080x2424, drawn off-screen at
 # Play's phone size; the game's main scene must call LilloCapture.rehost) or --tablet (2560x1600,
-# a 10" tablet sideways, the same way) or --tablet-portrait (1600x2560, the tablet upright). --progress shows the game with that
-# settings.cfg (e.g. stars for a level map); without it, with the player's own. Either way the game
-# runs on a copy, passed as --settings (LilloSettings.OPTION): a shot never writes the player's
-# file, and shots may run side by side.
+# a 10" tablet sideways, the same way) or --tablet-portrait (1600x2560, the tablet upright), or a
+# foldable in the shapes Play asks for: --foldable (2106x2106, a square inner screen), --foldable-tall
+# (2016x2688, a 3:4 inner screen upright) and --foldable-cover (1260x2016, its 10:16 outer screen).
+# --size draws any other shape off-screen (half of a split screen, a 10:9 fold). These four leave the
+# room of a foldable's camera at the top.
+# --progress shows the game with that settings.cfg (e.g. stars for a level map); without it, with the
+# player's own. Either way the game runs on a copy, passed as --settings (LilloSettings.OPTION): a
+# shot never writes the player's file, and shots may run side by side.
 # Needs the screen unlocked: with it locked Godot draws nothing (use the emulator instead). With no
 # picture it fails and prints Godot's errors, which are usually the reason (a script that does not
 # compile), before blaming the screen.
@@ -16,12 +21,17 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 resolution="540x1170"
 progress=""
 shot_size=""
+cutout=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --landscape) resolution="1170x540"; shift ;;
     --store) shot_size=1080x2424; shift ;;
     --tablet) shot_size=2560x1600; resolution="1170x540"; shift ;;
     --tablet-portrait) shot_size=1600x2560; resolution="600x960"; shift ;;
+    --foldable) shot_size=2106x2106; resolution="600x600"; cutout=48; shift ;;
+    --foldable-tall) shot_size=2016x2688; resolution="600x800"; cutout=48; shift ;;
+    --foldable-cover) shot_size=1260x2016; resolution="600x960"; cutout=48; shift ;;
+    --size) shot_size="$2"; resolution="600x600"; cutout=48; shift 2 ;;
     --progress) progress="$2"; shift 2 ;;
     *) break ;;
   esac
@@ -47,6 +57,7 @@ fi
 set -- "$@" --settings="$sample/settings.cfg"
 extra=()
 [ -n "$shot_size" ] && extra=(--shot-size="$shot_size")
+[ -n "$cutout" ] && extra+=(--shot-cutout="$cutout")
 # A stale picture from an earlier run must not pass for this one, and Godot's own errors are what
 # explain a missing picture (a script that does not compile leaves the game blank, not the screen).
 rm -f "$out"

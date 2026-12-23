@@ -3,6 +3,9 @@ class_name LilloSafeArea
 extends RefCounted
 
 const MINIMUM := 16
+## `--shot-cutout=<units>`: the camera's room at the top of an off-screen shot, instead of what the
+## Mac's own menu bar takes, which would be scaled up to a foldable's size.
+const SHOT_CUTOUT := "--shot-cutout"
 
 
 ## Sets `root`'s margins now and whenever the window changes size or turns.
@@ -22,7 +25,9 @@ static func fit(root: MarginContainer) -> void:
 	var safe := DisplayServer.get_display_safe_area()
 	var scale := root.get_viewport().get_visible_rect().size.x / maxf(1.0, float(window.x))
 	var margins := {"margin_left": MINIMUM, "margin_top": MINIMUM, "margin_right": MINIMUM, "margin_bottom": MINIMUM}
-	if safe.size.x > 0:
+	if LilloArgs.has(SHOT_CUTOUT):
+		margins.margin_top = maxi(MINIMUM, int(LilloArgs.value(SHOT_CUTOUT)))
+	elif safe.size.x > 0:
 		margins = {
 			"margin_left": maxi(MINIMUM, int(safe.position.x * scale)),
 			"margin_top": maxi(MINIMUM, int(safe.position.y * scale)),
