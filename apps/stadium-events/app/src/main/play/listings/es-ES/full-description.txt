@@ -3,11 +3,12 @@
 UNA SOLA PREGUNTA: ¿MAÑANA HAY JALEO?
 • Abre la app y verás la respuesta en grande: «SÍ, hay jaleo» o «NO, día tranquilo».
 • Qué hay, a qué hora y desde cuándo habrá más movimiento (unas dos horas antes).
-• Debajo, los próximos días con jaleo: partidos, conciertos y finales.
+• Debajo, los próximos días con jaleo: partidos, conciertos y finales. Toca uno para avisar a alguien o abrir su página oficial.
+• Si la app lleva más de dos días sin poder revisar los eventos, no promete un día tranquilo: dice «CREEMOS que no» y desde cuándo.
 
 SIN CONFIGURAR NADA
 • Al instalarla ya está lista: la víspera de cada día con jaleo te llega un aviso por la tarde, y si no te llegó (móvil apagado), esa misma mañana.
-• Widget para la pantalla de inicio: «Mañana: partido 21:00» sin abrir nada; el mismo día, «Hoy».
+• Widget para la pantalla de inicio: «Mañana: partido 21:00» sin abrir nada; el mismo día, «Hoy». Cabe en una sola fila.
 • Letra grande y colores claros, pensada para que la use cualquiera. Modo oscuro si lo prefieres.
 
 ¿DE DÓNDE SALEN LOS DATOS?

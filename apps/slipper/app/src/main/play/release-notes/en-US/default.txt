@@ -1,2 +1,8 @@
-Fixes 🩴
-- A run of the day that ends after midnight counts for the day it started
+Grandma's errands 🩴
+- Three errands a day: a golden croqueta for each one you do
+- Run of the day: play it days in a row and keep your streak
+- Recipe book: tap a recipe and grandma tells it her way
+- A new record is shared as a picture
+- Back pauses a run instead of ending it; if you leave, what you had counts
+- Smoother runs
+- Better on foldables

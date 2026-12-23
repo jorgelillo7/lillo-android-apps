@@ -11,8 +11,8 @@ android {
     defaultConfig {
         // Permanent once uploaded to Play: confirm it before the first bundle (docs/plans/slipper.md).
         applicationId = "com.jorgelillo.slipper"
-        versionCode = 11
-        versionName = "1.7.3"
+        versionCode = 12
+        versionName = "1.8"
     }
 
     // Release signing and R8: the jorgelillo.android.application convention plugin.

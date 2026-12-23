@@ -1,2 +1,6 @@
-Arreglos 🏟️
-- Si la lista de eventos cambia de formato, la app conserva la última buena en vez de mostrar días erróneos
+Avisa a quien quieras 🏟️
+- Toca uno de los próximos días para avisar a alguien o abrir la página oficial del evento
+- Si la app lleva más de dos días sin poder revisar los eventos, no promete un día tranquilo: «Creemos que no», y te dice desde cuándo
+- El widget cabe en una sola fila y se ve tal cual al elegirlo
+- Con la letra muy grande ya no se corta nada
+- Un evento mal publicado ya no estropea la lista

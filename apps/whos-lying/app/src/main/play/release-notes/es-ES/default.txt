@@ -1,3 +1,9 @@
-Arreglos 🛠️
-- A media partida, la duración ya alcanzada aparece desactivada
-- Cambiar el grupo a media partida mantiene la duración elegida
+El grupo tiene la última palabra 🕵️
+- Una palabra casi acertada ya no la decide el móvil: el grupo dice si vale
+- Quién miente mejor: partidas, victorias y pilladas de cada uno, partida tras partida
+- Comparte el podio al acabar
+- Debate: pitido a los 10 segundos y botón +1 min
+- Ponle un emoji a tus paquetes
+- La pantalla no se apaga durante la ronda
+- Pregunta antes de salir de una ronda o borrar un paquete
+- Mejor en móviles plegables
