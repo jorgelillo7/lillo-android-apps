@@ -1,3 +1,9 @@
-Christmas Eve 🎄
-- On Christmas Eve the widget counts the hours left instead of "0 days"
-- With "Remove animations" on, the snow stays still
+Plans done ⭐
+- Advent calendar: mark each plan with "We did it" and earn a star on its door
+- The widget tells you when a door is waiting ("🎁 Door 12") and opens it with a tap
+- The countdown is shared as a picture
+- About shows whether reminders are on and takes you to them
+- Sideways, the whole countdown is in view
+- Carols no longer cut your music when you open the app
+- The widget switches between time and sleeps at once
+- Better on foldables

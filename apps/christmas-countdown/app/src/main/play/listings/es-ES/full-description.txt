@@ -7,10 +7,10 @@ Días, horas, minutos y segundos hasta el día de Navidad, siempre hacia la pró
 Cambia a "noches" y cuenta las noches que faltan, como hacen los peques. En las dos últimas semanas aparece una lunita por cada noche que queda.
 
 🎁 CALENDARIO DE ADVIENTO
-24 puertas para abrir, una cada día de diciembre hasta Nochebuena. Detrás de cada una hay un plan para hacer en familia (primero preparar la casa, luego hacer cosas juntos y al final reuniros) o un villancico para escuchar. Cambian cada año y puedes compartir con quien quieras lo que te ha tocado.
+24 puertas para abrir, una cada día de diciembre hasta Nochebuena. Detrás de cada una hay un plan para hacer en familia (primero preparar la casa, luego hacer cosas juntos y al final reuniros) o un villancico para escuchar. Marca los planes que vais haciendo y gana una estrella en cada puerta. Cambian cada año y puedes compartir con quien quieras lo que te ha tocado.
 
 🏠 WIDGET PARA LA PANTALLA DE INICIO
-Añade el widget y mira los días (o noches) que faltan sin abrir la app, y las horas en Nochebuena.
+Añade el widget y mira los días (o noches) que faltan sin abrir la app, y las horas en Nochebuena. En diciembre te avisa cuando hay una puerta por abrir, y la abre al tocarlo.
 
 🔔 RECORDATORIOS
 Un aviso cuando falta un mes, cuando se abre el calendario de adviento, una semana antes y el día de Navidad, y otro por la tarde si la puerta del día sigue cerrada. Solo si permites las notificaciones; los avisos de la cuenta atrás, del adviento y del día de Navidad se pueden desactivar por separado en los ajustes del móvil.
@@ -20,7 +20,7 @@ Toca la nota musical para escuchar cinco villancicos clásicos en orden aleatori
 
 ❄️ Y ADEMÁS
 • Nieve cayendo suavemente
-• Comparte la cuenta atrás con familia y amigos
+• Comparte la cuenta atrás como imagen con familia y amigos
 • En español e inglés
 
 🌗 DE DÍA O DE NOCHE
