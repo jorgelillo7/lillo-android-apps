@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,18 +62,13 @@ private fun roundsOf(t: Tournament) = t.matches.filter { it.a != null || it.b !=
     .groupBy { it.stage to it.round }
     .toSortedMap(compareBy({ it.first != Stage.SWISS }, { it.second }))
 
-/** [MatchList]'s scroll: it opens at the first round that still needs results. */
-@Composable
-internal fun rememberMatchListState(t: Tournament): LazyListState {
+/** Where [MatchList] opens: the heading of the first round that still needs results, else the top. */
+internal fun firstPendingItem(t: Tournament): Int {
     val rounds = roundsOf(t)
     val firstPending = rounds.keys.indexOfFirst { key ->
         rounds.getValue(key).any { it.a != null && it.b != null && !it.isDone(t.bestOf) }
     }
-    return rememberLazyListState(
-        initialFirstVisibleItemIndex = rounds.keys.take(firstPending.coerceAtLeast(0)).sumOf {
-            rounds.getValue(it).size + 1
-        }
-    )
+    return rounds.keys.take(firstPending.coerceAtLeast(0)).sumOf { rounds.getValue(it).size + 1 }
 }
 
 /** Every round with its matches. */

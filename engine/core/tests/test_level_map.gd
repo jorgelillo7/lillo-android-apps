@@ -35,6 +35,22 @@ func test_pages_stay_in_range() -> void:
 	assert_eq(map.page, map.pages() - 1)
 
 
+func test_the_whole_map_stays_on_every_screen() -> void:
+	# Phones both ways round and a foldable's screens, with the room a camera takes at the top.
+	for screen in [Vector2(720, 1560), Vector2(1560, 720), Vector2(720, 720), Vector2(800, 720), Vector2(960, 720),
+			Vector2(720, 960), Vector2(1152, 720), Vector2(720, 1152)]:
+		var room := Control.new()
+		add_child_autofree(room)
+		room.size = screen - Vector2(32, 64)
+		var map := LilloLevelMap.new(30, func(_n: int) -> int: return 3, func(_n: int) -> bool: return true, colours)
+		room.add_child(map)
+		map.open("Easy")
+		await wait_process_frames(3)
+		var column: Control = map.get_child(0)
+		assert_lte(column.size.y, room.size.y + 0.5, "%s: back and the dots under the levels" % screen)
+		assert_lte(column.size.x, room.size.x + 0.5, "%s: the arrows beside them" % screen)
+
+
 func test_a_tile_emits_its_number() -> void:
 	var map := _map()
 	watch_signals(map)

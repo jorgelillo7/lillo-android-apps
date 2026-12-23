@@ -101,7 +101,9 @@ The apps' pipeline, fed by the game: `tools/capture_store_screenshots.sh` takes 
 with `scripts/engine-shot.sh --store`, and 2560x1600 tablet raws with `--tablet` (drawn off-screen, so taller than the Mac's screen; the main
 scene calls `LilloCapture.rehost(self)` first), in every locale (`--lang=`), then
 `tools/generate_store_assets.py` frames them with headlines on `scripts/store_assets.py` into
-`play/src/main/play/listings/`. Pick moments by reading the level data (gate z, think rows):
+`play/src/main/play/listings/`. The foldable set (`capture_store_screenshots.sh --foldables`, one shot
+in each shape Play asks for) becomes `store/foldable/<locale>/`, uploaded by hand
+(`docs/publishing-on-google-play.md`, §5). Pick moments by reading the level data (gate z, think rows):
 the run moves 9 m/s. Keep the frame rate and test-only labels off the pictures.
 
 **Read every card at full size (1080x1920) before showing it.** The phone shrinks to about 60% in

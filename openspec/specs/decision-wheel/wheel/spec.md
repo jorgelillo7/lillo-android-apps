@@ -245,10 +245,11 @@ text be changed in its place, keeping its chances; a blank or repeated text chan
 - **WHEN** an option with three chances is changed in its row, by Done or straight to Save **THEN** the new text is in its place with its chances; a fourth tap on them comes back to one
 - **WHEN** the last of eight options is changed with 200 dp of height, a phone sideways with its keyboard up **THEN** its field is on screen, the ones above scrolled away
 - **WHEN** an option is tapped, scrolled out of the list and the new-option field tapped **THEN** scrolling the option back does not take the focus from it
+- **WHEN** the phone is folded or turned while an option is being typed **THEN** it still has the focus and its text; typing elsewhere by then, it does not take it
 - **WHEN** only the chances changed and back is pressed **THEN** the editor asks
 - *Verifies:* `aPastedListGoesStraightIn`, `aPastedListBecomesItsOptions`,
   `anOptionIsChangedInItsPlaceAndKeepsItsChances`, `anOptionIsChangedInItsPlaceUnlessTheNewTextIsBlankOrTaken`,
-  `changingOnlyTheChancesAsksBeforeLeaving`, `theOptionBeingChangedTakesTheFocusOnlyWhenTapped`, `theOptionBeingChangedIsSeenInLittleRoom`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
+  `changingOnlyTheChancesAsksBeforeLeaving`, `theOptionBeingChangedTakesTheFocusOnlyWhenTapped`, `theOptionBeingChangedKeepsTheFocusWhenThePhoneIsFolded`, `theOptionBeingChangedIsSeenInLittleRoom`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
   `deletingAsksFirst`, `backWithSomethingTypedAsksBeforeDroppingIt`, `backWithNothingTypedLeavesAtOnce`
 
 ### Requirement: Spinning, accepting and creating works end to end

@@ -57,7 +57,9 @@ home: each would also stay stored.
 - **WHEN** a link has a knockout round 25, a round or slot past its bracket, two matches in one place, a Swiss match in a knockout, a draw in a knockout, the largest day, the largest revision, Swiss rounds in a knockout or past the most, a Swiss round or slot past its own, a cut as big as the field, a knockout with a single match or one match missing, or a cut match in a Swiss whose cut is not whole **THEN** each decodes to nothing
 - **WHEN** 300 tournaments of any size and either format take 200 random steps each (results, draws, corrections, cleared results, pairings, undone pairings, redraws, cuts) **THEN** every step is well formed
 - **WHEN** codes made by the released app (knockouts of 3, 16 and 64, Swiss with a cut, an odd Swiss to its most rounds with draws, a Swiss edited after its cut) are decoded **THEN** each decodes to the same tournament, every field and default as the released app read it; the tournaments in the stored library a released version wrote are well formed too
-- *Verifies:* `aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
+- **WHEN** any number of a link (its cut, best of, rounds, revision, day, a player's id, a match's round, slot, players or wins) is negative or as large as an Int holds **THEN** it decodes to nothing at once, never in a loop that does not end
+- *Verifies:* `aLinkWithAnAbsurdNumberIsRefusedAtOnce`, `anyNumberHasABracketSize`,
+  `aLinkWhoseMatchNamesAMissingPlayerIsRefused`, `aLinkBeyondWhatTheAppCreatesIsRefused`,
   `everyTournamentTheAppMakesIsWellFormed`, `aLinkWithAMatchWhereNoTournamentHasOneIsRefused`,
   `everyStepTheAppTakesStaysWellFormed`, `linksTheReleasedAppMadeStillDecodeIdentically`,
   `theLibraryTheReleasedAppWritesStillReads`
@@ -75,10 +77,12 @@ to it, a change to a deleted one SHALL be ignored, and delete SHALL remove it.
 #### Scenario: importing
 - **WHEN** a message containing a link is imported, then the same link, then the same tournament with a higher revision **THEN** the results are ADDED, ALREADY_UP_TO_DATE and UPDATED, all for the same id
 - **WHEN** the link text is not a tournament **THEN** the event has no result and no id
+- **WHEN** a tournament that came from a link is deleted and the app is then recreated, or reopened from Recents with that link **THEN** it does not come back, and the next link is imported as ever
 - **WHEN** a tournament is added, updated, imported again older and imported again equal **THEN** the results are ADDED, UPDATED, NEWER_HERE and ALREADY_UP_TO_DATE
 - **WHEN** 50 ids are minted **THEN** all are 10 characters and distinct
 - **WHEN** a stored tournament is renamed and its game changed **THEN** both changes are stored; changing a missing one does nothing and deleting empties the library
-- *Verifies:* `aSharedLinkIsImportedOnceThenUpdated`, `aBrokenLinkSaysSo`,
+- *Verifies:* `aDeletedTournamentStaysDeletedWhenTheAppIsRecreated`,
+  `aLinkIsNotImportedAgainFromRecents`, `aSharedLinkIsImportedOnceThenUpdated`, `aBrokenLinkSaysSo`,
   `importKeepsTheNewestCopy`, `newIdsAreShortAndDistinct`, `aChangeAppliesToTheStoredCopy`
 
 ### Requirement: A newer copy replaces the one here only when the user says so

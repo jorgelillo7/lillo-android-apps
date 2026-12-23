@@ -7,6 +7,11 @@ extends Control
 signal picked(number: int)
 signal back_pressed
 
+const SEPARATION := 12
+const GAP := 14
+## A tile's height, the star tab included, by its width.
+const TILE_TALL := 1.3
+
 var count := 30
 var per_page := 15
 ## (number) -> int: stars earned on a level.
@@ -22,6 +27,7 @@ var page := 0
 var _grid: GridContainer
 var _title: Label
 var _dots: Label
+var _footer: Control
 var _swipe := 0.0
 
 
@@ -39,7 +45,7 @@ func _init(level_count: int, stars_of_level: Callable, open_of_level: Callable, 
 func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.add_theme_constant_override("separation", 12)
+	column.add_theme_constant_override("separation", SEPARATION)
 	column.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(column)
 	_title = LilloTheme.title("", 48)
@@ -54,12 +60,13 @@ func _ready() -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_PASS
 	middle.add_child(centre)
 	_grid = GridContainer.new()
-	_grid.add_theme_constant_override("h_separation", 14)
-	_grid.add_theme_constant_override("v_separation", 14)
+	_grid.add_theme_constant_override("h_separation", GAP)
+	_grid.add_theme_constant_override("v_separation", GAP)
 	centre.add_child(_grid)
 	middle.add_child(LilloTheme.round_button(">", turn.bind(1), colours.arrow, colours.arrow_lip))
 	var footer := HBoxContainer.new()
 	column.add_child(footer)
+	_footer = footer
 	var back := LilloTheme.button("<", func() -> void: back_pressed.emit(), 44, 84.0)
 	back.custom_minimum_size.x = 84
 	footer.add_child(back)
@@ -69,7 +76,7 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(84, 0)
 	footer.add_child(spacer)
-	get_viewport().size_changed.connect(func() -> void:
+	resized.connect(func() -> void:
 		if visible:
 			refresh())
 
@@ -101,10 +108,12 @@ func turn(step: int) -> void:
 func refresh() -> void:
 	if _grid == null:
 		return
-	var area := get_viewport().get_visible_rect().size
+	# Its own room, inside the cutouts; before the first layout, the screen's.
+	var area := size if size.y > 1.0 else get_viewport().get_visible_rect().size
 	_grid.columns = 3 if area.y > area.x else 5
 	var rows := ceili(per_page / float(_grid.columns))
-	var side := minf((area.x - 220.0) / _grid.columns, (area.y - 190.0) / rows / 1.3) - 14.0
+	var tall := area.y - _title.get_combined_minimum_size().y - _footer.get_combined_minimum_size().y - 2.0 * SEPARATION
+	var side := minf((area.x - 188.0) / _grid.columns - GAP, (tall - GAP * (rows - 1)) / rows / TILE_TALL)
 	side = clampf(side, 72.0, 170.0)
 	for child in _grid.get_children():
 		child.queue_free()

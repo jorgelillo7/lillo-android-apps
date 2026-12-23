@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -76,9 +77,12 @@ internal fun EditScreen(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var edited by rememberSaveable { mutableStateOf("") }
 
-    // Asked for once per tap: the row is drawn anew whenever it scrolls back into the list, and must not
-    // take the focus from the field being typed in by then.
-    var focusEdited by remember { mutableStateOf(false) }
+    // The focus is asked for once per tap, and once more if the screen is recreated (a fold, a turn) while it
+    // was there: the row is drawn anew whenever it scrolls back into the list, and must not take the focus
+    // from the field being typed in by then.
+    var editedHasFocus by rememberSaveable { mutableStateOf(false) }
+    var focusEdited by remember { mutableStateOf(editedHasFocus) }
+    val typingElsewhere = Modifier.onFocusChanged { if (it.isFocused) focusEdited = false }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     // What is still in a field counts, so Save keeps it without a tap on Add or Done.
     val current = editing?.let { OptionList.rename(options, it, edited) } ?: options
@@ -150,7 +154,7 @@ internal fun EditScreen(
                     singleLine = true,
                     isError = name.isBlank(),
                     supportingText = { if (name.isBlank()) Text(stringResource(R.string.edit_need_name)) },
-                    modifier = Modifier.fillMaxWidth().testTag("name")
+                    modifier = Modifier.fillMaxWidth().then(typingElsewhere).testTag("name")
                 )
             }
             item(key = "add") {
@@ -163,7 +167,7 @@ internal fun EditScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { addOptions(draft) }),
-                        modifier = Modifier.weight(1f).testTag("new_option")
+                        modifier = Modifier.weight(1f).then(typingElsewhere).testTag("new_option")
                     )
                     Spacer(Modifier.padding(4.dp))
                     Button(
@@ -211,7 +215,7 @@ internal fun EditScreen(
                             onDone = ::finishEditing,
                             takeFocus = focusEdited,
                             onTakeFocus = { focusEdited = false },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).onFocusChanged { editedHasFocus = it.isFocused }
                         )
                     } else {
                         Text(

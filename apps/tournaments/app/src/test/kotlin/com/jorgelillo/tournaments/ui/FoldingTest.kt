@@ -1,6 +1,10 @@
 package com.jorgelillo.tournaments.ui
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -66,5 +70,28 @@ class FoldingTest {
         compose.onNodeWithTag(last).assertExists()
         fold.to(FoldableSizes.Outer)
         compose.onNodeWithTag(last).assertExists()
+    }
+
+    /** The first round entered from the bracket: Matches opens at the second, not where it was. */
+    @Test
+    fun theMatchesOpenAtTheRoundNowPending() {
+        val cup = Tournaments.create(
+            "cup",
+            "Friday Magic",
+            20_410,
+            (1..16).map { "Player $it" },
+            Format.ELIMINATION,
+            random = Random(2)
+        )
+        var t by mutableStateOf(cup)
+        compose.setContent { LilloTheme(ArenaDark) { TournamentScreen(t, {}, {}, {}) } }
+        compose.onNodeWithTag("tab_matches").performClick()
+        compose.onNodeWithTag("match_elimination_1_0").assertIsDisplayed()
+
+        compose.onNodeWithTag("tab_bracket").performClick()
+        t = Tournaments.pending(cup).fold(cup) { played, m -> Tournaments.record(played, m, 2, 0) }
+        compose.onNodeWithTag("tab_matches").performClick()
+        compose.onNodeWithTag("match_elimination_2_0").assertIsDisplayed()
+        compose.onNodeWithTag("match_elimination_1_0").assertDoesNotExist()
     }
 }

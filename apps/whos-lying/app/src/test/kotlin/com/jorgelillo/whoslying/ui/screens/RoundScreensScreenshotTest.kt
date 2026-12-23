@@ -530,6 +530,29 @@ class RoundScreensScreenshotTest {
     @Config(fontScale = 2f)
     fun debateLargestFont() = debate("debate_large_font")
 
+    /** Paused, in Spanish: the longest hint the clock has, whole at 12 sp. */
+    private fun debatePaused(name: String) = shot(name, beforeCapture = {
+        compose.onNodeWithTag("timer").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithTag("timer_more").performScrollTo()
+        compose.mainClock.advanceTimeBy(500)
+    }) {
+        val game = deal(GameSettings())
+        DebateScreen(game, game.alive.map { it.player }.toSet(), 300, {}, {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "+es-land")
+    fun debatePausedLandscapeSpanish() = debatePaused("debate_paused_landscape_es")
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun debatePausedLargestFontSpanish() = debatePaused("debate_paused_large_font_es")
+
+    @Test
+    @Config(qualifiers = "es-" + FoldableQualifiers.OUTER_SIDEWAYS)
+    fun debatePausedOnAFoldsOuterScreenSpanish() = debatePaused("debate_paused_fold_outer_land_es")
+
     private fun drawingTimed(name: String) = shot(name) {
         val game = deal(GameSettings(drawing = true))
         DrawingScreen(

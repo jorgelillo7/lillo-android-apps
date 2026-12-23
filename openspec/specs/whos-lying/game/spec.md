@@ -351,9 +351,11 @@ A timer the group can pause keeps a debate moving without cutting off a good arg
 - **WHEN** three players reach the debate and the timer is tapped **THEN** it stands still well past the discussion time; tapped again, at zero "Time's up!" shows and the vote opens forced, with no way back to the debate, and back leaves the vote on screen
 - **WHEN** "+1 min" is tapped **THEN** the clock reads a minute more
 - **WHEN** the debate is on a landscape phone, or a foldable's outer screen sideways **THEN** the clock, whole on one line, and "+1 min" are on screen, beside the text
+- **WHEN** it is paused in Spanish on a landscape phone, with the largest text or on that outer screen **THEN** the hint reads whole at 12 sp, inside the ring where two lines fit and below it where they do not
 - **WHEN** the phone is turned with time spent, a minute added and the clock paused, and back **THEN** it reads the same and stays paused, then runs on from there; the drawing's open colour wheel and a half-typed guess are kept too
 - *Verifies:* `theDebatesClockSurvivesTurningThePhone`, `theDrawingsClockAndColourWheelSurviveTurningThePhone`,
-  `aGuessSurvivesTurningThePhone`, `debateLandscape`, `debateOnAFoldsOuterScreenSideways`, `theDiscussionTimerPausesAndThenForcesTheVote`, `aMinuteMoreKeepsTheDiscussionGoing`
+  `aGuessSurvivesTurningThePhone`, `debateLandscape`, `debateOnAFoldsOuterScreenSideways`, `debatePausedLandscapeSpanish`,
+  `debatePausedLargestFontSpanish`, `debatePausedOnAFoldsOuterScreenSpanish`, `theDiscussionTimerPausesAndThenForcesTheVote`, `aMinuteMoreKeepsTheDiscussionGoing`
 
 ### Requirement: A round is never lost to a stray tap, nor to a sleeping phone
 

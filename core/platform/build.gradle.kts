@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    api(libs.androidx.activity)
     api(libs.androidx.dataStore.preferences)
     api(libs.kotlinx.serialization.json)
     implementation(libs.androidx.core.ktx)

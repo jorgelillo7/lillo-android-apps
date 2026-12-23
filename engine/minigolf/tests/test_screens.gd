@@ -197,6 +197,21 @@ func test_the_name_card_is_readable_and_whole_both_ways_round() -> void:
 		assert_lte(card.size.x * card.scale.x, float(size.x), "%s" % size)
 
 
+func test_the_menu_is_whole_and_clear_of_its_corner_buttons_on_every_screen() -> void:
+	# A phone both ways, and the inner and outer screens of the square and the 4:3 foldables.
+	for size in [Vector2i(720, 1560), Vector2i(1560, 720), Vector2i(720, 720), Vector2i(800, 720), Vector2i(720, 800),
+			Vector2i(960, 720), Vector2i(720, 960), Vector2i(1152, 720), Vector2i(720, 1152)]:
+		var ui := _ui(size)
+		ui.show_menu(900, 2, true, 3, 5, 4)
+		await wait_process_frames(4)
+		var card: Control = ui.screens["menu"].get_child(0).get_child(0)
+		var drawn := Rect2(card.global_position, card.size * card.scale)
+		var corner: Control = ui.screens["menu"].get_node("Corner")
+		assert_false(drawn.intersects(corner.get_global_rect()), "%s: %s over %s" % [size, drawn, corner.get_global_rect()])
+		assert_true(Rect2(Vector2.ZERO, size).encloses(drawn), "%s: whole on screen, %s" % [size, drawn])
+		assert_gt(card.scale.x * 420.0, 200.0, "%s: buttons wide enough to press" % size)
+
+
 func test_pass_and_play_says_todays_holes_are_played_plain_on_a_twist_day() -> void:
 	var ui := _ui()
 	ui.show_party_setup([])

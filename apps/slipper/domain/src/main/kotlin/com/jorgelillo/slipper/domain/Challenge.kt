@@ -27,7 +27,9 @@ data class Challenge(
 object Challenges {
     const val PATH = "/c/"
 
-    private val links = ShareLink(Challenge.serializer(), PATH)
+    private val links = ShareLink(Challenge.serializer(), PATH) {
+        it.takeIf { c -> c.score in 0..MAX_SCORE && c.version in 1..MAX_VERSION }
+    }
 
     fun link(c: Challenge): String = links.link(c)
 
@@ -42,7 +44,5 @@ object Challenges {
      * its score or version is one no game could have produced. Any seed is a run. A challenge is
      * never stored: it lives in memory until dismissed.
      */
-    fun fromText(text: String): Challenge? = links.codeFromLink(text)?.let(links::decode)?.takeIf {
-        it.score in 0..MAX_SCORE && it.version in 1..MAX_VERSION
-    }
+    fun fromText(text: String): Challenge? = links.fromText(text)
 }

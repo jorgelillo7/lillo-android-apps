@@ -153,6 +153,7 @@ internal fun HomeScreen(
         }
     }, readable = true) {
         val summary = group?.takeIf { it.players.isNotEmpty() }
+        val scroll = rememberScrollState() // above the layouts, so folding and unfolding keeps it
         if (summary != null && isShortScreen()) {
             // Landscape and handhelds: the group's summary is worth more than the big detective.
             Spacer(Modifier.weight(1f))
@@ -161,7 +162,7 @@ internal fun HomeScreen(
             // A fold's outer screen, its 4:3 inner one sideways, half of a split screen: the group before
             // the detectives, and whatever does not fit scrolls.
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                 verticalArrangement = Arrangement.Center
             ) {
                 if (summary == null) {

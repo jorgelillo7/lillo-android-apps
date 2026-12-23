@@ -86,8 +86,10 @@ private val CARD_W = 140.dp
 private val CARD_H = 60.dp
 private val LARGE_CARD_H = 88.dp
 
-/** A window narrower than this and not short (a phone upright) shows one round at a time. */
+/** A bracket's pane narrower than this, beside the matches, shows one round at a time. */
 private val NARROW_PANE = 540.dp
+
+/** A window narrower than this and not short (a phone upright) shows one round at a time. */
 private val ROUND_BY_ROUND_BELOW = 600.dp
 private val PITCH = 76.dp
 private val GAP = 26.dp

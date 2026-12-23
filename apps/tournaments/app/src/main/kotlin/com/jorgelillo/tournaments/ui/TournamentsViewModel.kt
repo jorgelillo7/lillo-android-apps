@@ -63,7 +63,7 @@ class TournamentsViewModel(private val repository: LibraryRepository) : ViewMode
      * may have been entered only on this phone.
      */
     fun importText(text: String) {
-        val tournament = Share.codeFromLink(text)?.let(Share::decode)
+        val tournament = Share.fromText(text)
         viewModelScope.launch {
             if (tournament == null) {
                 importEvents.send(ImportEvent(null, null))

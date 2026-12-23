@@ -39,7 +39,7 @@ class ShareTest {
     @Test
     fun onlyATournamentTheOtherPhoneAcceptsCanBeSent() {
         val t = played()
-        assertEquals(t, Share.decode(Share.codeFromLink(Share.sendableLink(t)!!)!!))
+        assertEquals(t, Share.fromText(Share.sendableLink(t)!!))
         val tooLong = t.copy(matches = t.matches.map { it.copy(comment = "x".repeat(Share.MAX_COMMENT + 1)) })
         assertEquals(null, Share.sendableLink(tooLong))
     }
@@ -76,11 +76,11 @@ class ShareTest {
         val t = played()
         val link = Share.link(t)
         assertTrue(link.startsWith("https://jorgelillo7.github.io/t/#1"))
-        assertEquals(t, Share.decode(Share.codeFromLink(link)!!))
-        assertEquals(t, Share.decode(Share.codeFromLink(Share.encode(t))!!))
+        assertEquals(t, Share.fromText(link))
+        assertEquals(t, Share.fromText(Share.encode(t)))
         // The website's "open in the app" button passes it as ?d= (URL-encoded).
         val viaWebsite = "https://jorgelillo7.github.io/t/?d=" + java.net.URLEncoder.encode(Share.encode(t), "UTF-8")
-        assertEquals(t, Share.decode(Share.codeFromLink(viaWebsite)!!))
+        assertEquals(t, Share.fromText(viaWebsite))
     }
 
     @Test
@@ -88,7 +88,7 @@ class ShareTest {
         assertNull(Share.decode(""))
         assertNull(Share.decode("1notbase64!!"))
         assertNull(Share.decode(Share.encode(played()).dropLast(20)))
-        assertNull(Share.codeFromLink("https://example.com/"))
+        assertNull(Share.fromText("https://example.com/"))
     }
 
     @Test
@@ -119,6 +119,55 @@ class ShareTest {
         val impossibleScore = t.copy(matches = t.matches.mapIndexed { i, m -> if (i == 0) m.copy(winsA = 99) else m })
         listOf(tooMany, longName, longComment, oddBestOf, duplicateIds, impossibleScore).forEach {
             assertNull(Share.decode(Share.encode(it)))
+        }
+    }
+
+    /** A crafted link can hold any number in any field: each is refused, and at once. */
+    @Test(timeout = 20_000)
+    fun aLinkWithAnAbsurdNumberIsRefusedAtOnce() {
+        val knockout = played()
+        val swiss = Tournaments.create(
+            "s1",
+            "Suizo",
+            20_000,
+            names.take(9),
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        val numbers = listOf(Int.MIN_VALUE, -(1 shl 30), -1, 1 shl 30, (1 shl 30) + 1, Int.MAX_VALUE - 1, Int.MAX_VALUE)
+        for (t in listOf(knockout, swiss)) {
+            fun first(change: Match.() -> Match) = t.copy(
+                matches = t.matches.mapIndexed { i, m ->
+                    if (i ==
+                        0
+                    ) {
+                        m.change()
+                    } else {
+                        m
+                    }
+                }
+            )
+            for (n in numbers) {
+                mapOf(
+                    "topCut" to t.copy(topCut = n),
+                    "bestOf" to t.copy(bestOf = n),
+                    "swissRounds" to t.copy(swissRounds = n),
+                    "revision" to t.copy(revision = n),
+                    "epochDay" to t.copy(epochDay = n.toLong() shl 32),
+                    "player" to t.copy(players = t.players.mapIndexed { i, p -> if (i == 0) p.copy(id = n) else p }),
+                    "dropped" to t.copy(dropped = listOf(n)),
+                    "round" to first { copy(round = n) },
+                    "slot" to first { copy(slot = n) },
+                    "a" to first { copy(a = n) },
+                    "b" to first { copy(b = n) },
+                    "winsA" to first { copy(winsA = n) },
+                    "winsB" to first { copy(winsB = n) }
+                ).forEach { (field, crafted) ->
+                    assertNull(Share.fromText(Share.link(crafted)), "${t.format} $field = $n")
+                }
+            }
+            assertNull(Share.fromText(Share.link(t.copy(players = emptyList()))), "${t.format} without players")
         }
     }
 
@@ -159,7 +208,10 @@ class ShareTest {
             it.isNotBlank()
         }
         lines.chunked(3).forEach { (label, code, content) ->
-            assertEquals(content.dropLast(1) + ", dropped=[])", Share.decode(code)?.toString(), label)
+            val read = checkNotNull(Share.decode(code)) { label }
+            assertEquals(content.dropLast(1) + ", dropped=[])", read.toString(), label)
+            assertEquals(read, Share.fromText("¡Mira! https://jorgelillo7.github.io/t/#$code"), label)
+            assertEquals(code, Share.encode(read), "$label: this app writes the released app's very link")
         }
     }
 

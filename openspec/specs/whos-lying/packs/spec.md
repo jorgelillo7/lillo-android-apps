@@ -122,6 +122,7 @@ A group's own words (the class, the office, the family) make the game theirs.
 #### Scenario: own packs
 - **WHEN** a pack is made, a built-in one copied, the made one renamed, then deleted while chosen with a built-in one **THEN** both are saved as the group's own beside every built-in pack, the rename replaces it, and the delete leaves the copy and only the built-in pack chosen
 - **WHEN** a pack link is opened from a chat **THEN** the app opens on the packs, which list it, and it is saved with its words as one of the group's own
+- **WHEN** a pack that came from a link is deleted and the app is then recreated, or reopened from Recents with that link **THEN** it does not come back, and the next link is imported as ever
 - **WHEN** one link is imported twice, and a new one when 100 packs are kept **THEN** one pack is saved and the second import returns it; the new one is refused as over the cap (`PackImport.Full`) and nothing is saved
 - **WHEN** text without a pack is imported **THEN** it is refused as not a pack (`PackImport.NotAPack`), the other message
 - **WHEN** "Delete pack" is tapped, or back pressed with words typed, and the question cancelled **THEN** nothing is lost; confirmed **THEN** the pack is deleted, or the editor closes
@@ -130,4 +131,5 @@ A group's own words (the class, the office, the family) make the game theirs.
 - **WHEN** an emoji is typed next to the one there **THEN** it takes its place, whole even when it is made of several; left empty, the pack is saved with 📝
 - *Verifies:* `aPackKeepsTheEmojiItsOwnerTypes`, `theEmojiFieldHoldsOneWholeCharacter`, `deletingAPackAsksFirst`, `aDoubleTapOnDeleteDeletesOnce`, `backWithWordsTypedAsksBeforeDroppingThem`,
   `aNameStopsAtTheLongestALinkTakesAndALongWordIsPointedOut`, `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
+  `aDeletedPackStaysDeletedWhenTheAppIsRecreated`, `aLinkIsNotImportedAgainFromRecents`,
   `importsSkipARepeatAndStopAtTheCap`, `importPackIgnoresTextWithoutAPack`

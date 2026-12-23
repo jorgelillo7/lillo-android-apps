@@ -263,6 +263,9 @@ internal fun PodiumScreen(
                         Spacer(Modifier.height(10.dp))
                     }
                 }
+                // Above the two layouts, so folding or turning keeps them.
+                val scroll = rememberScrollState()
+                val othersScroll = rememberScrollState()
                 if (short) {
                     // Landscape and handhelds: the winner beside the rest, or the ranking falls below the fold.
                     Row(
@@ -271,16 +274,16 @@ internal fun PodiumScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
-                            Modifier.weight(0.7f).verticalScroll(rememberScrollState()),
+                            Modifier.weight(0.7f).verticalScroll(scroll),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             winnerBlock()
                         }
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { others() }
+                        Column(Modifier.weight(1f).verticalScroll(othersScroll)) { others() }
                     }
                 } else {
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         winnerBlock()

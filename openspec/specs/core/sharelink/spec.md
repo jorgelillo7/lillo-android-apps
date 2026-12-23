@@ -22,3 +22,16 @@ form with a broken escape (`%zz`, a trailing `%`) SHALL read as nothing.
 - **WHEN** the text is empty, `1notbase64!!`, a truncated code, an `example.com` link, a link made for another path, or a `?d=` form with a broken escape **THEN** the result is null, never an exception
 - *Verifies:* `roundTripsThroughEveryForm`, `compressesRepetitiveContent`,
   `garbageAndOtherPagesAreNull`
+
+### Requirement: The app's own check decides what a link may hold
+
+An app SHALL be able to give its check of a payload: what it refuses SHALL read as nothing from every
+form, and what it tidies SHALL read tidied. A link SHALL be offered to send only when this same app
+would read it back, since the other phone runs the same check. What an app's links hold is in its own
+spec, with links of released versions pinned: tournaments (`linksTheReleasedAppMadeStillDecodeIdentically`),
+packs (`aLinkInTheSharedFormatStillReads`) and challenges (`linksAlreadySharedStillRead`).
+
+#### Scenario: a check
+- **WHEN** a payload the check refuses is decoded, or read from its link **THEN** the result is null, and there is no link to send; one it tidies reads tidied
+- **WHEN** a payload is too long for the other phone to read **THEN** there is no link to send
+- *Verifies:* `theAppsCheckDecidesWhatALinkMayHold`

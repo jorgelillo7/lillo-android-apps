@@ -4,7 +4,8 @@
 # tools/generate_store_assets.py. Friends in the table and ghosts come from --demo (made-up runs of
 # the reference shots); progress from tools/samples/progress.cfg. engine-shot.sh restores the
 # player's own save after each shot.
-# Usage (repo root): engine/minigolf/tools/capture_store_screenshots.sh
+# The foldable set goes into store/raw-foldable/<locale>/.
+# Usage (repo root): engine/minigolf/tools/capture_store_screenshots.sh [--foldables]   # only the foldable set
 set -euo pipefail
 
 source "$(dirname "$0")/../../../scripts/engine_capture_lib.sh"   # engine_capture_each
@@ -54,4 +55,14 @@ capture_locale() {
   shot $game "$out/08-result.png" 3 -- --lang=$lang --round-result
 }
 
-engine_capture_each $game capture_locale
+# Clear of the HUD in each shape: the windmill on the square inner screen, the lighthouse on the 3:4
+# one, the table on the outer screen.
+capture_foldables() {
+  shot() { scripts/engine-shot.sh "$1" --progress $progress $game "$out/$2.png" "$3" -- --lang=$lang "${@:4}" >/dev/null; }
+  shot --foldable 01-aim 3.2 --hole=meadow-6 --aim=-90,0.7 --aim-pull=1
+  shot --foldable-tall 04-lighthouse 3.2 --hole=coast-5 --aim=224,0.9 --aim-pull=0
+  shot --foldable-cover 03-table 3 --demo --table
+}
+
+[ "${1:-}" = --foldables ] || engine_capture_each $game capture_locale
+engine_capture_foldables $game capture_foldables

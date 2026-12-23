@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -118,7 +119,7 @@ internal fun TournamentScreen(
     // for when the window narrows again.
     val sideTabs = tabs - Tab.MATCHES
     val wide = isWideScreen() && sideTabs.isNotEmpty()
-    val matchList = rememberMatchListState(t) // in the tab or in its own pane: the same scroll
+    val matchList = rememberLazyListState(firstPendingItem(t)) // in the tab or in its own pane: the same scroll
     val sideTab = if (tab == Tab.MATCHES) sideTabs.firstOrNull() ?: Tab.MATCHES else tab
 
     // Confetti only when the champion is decided while watching: not when the screen opens, and not
@@ -259,7 +260,11 @@ internal fun TournamentScreen(
                     if (wide) {
                         Tabs(sideTabs, sideTab) { tab = it }
                     } else if (tabs.size > 1) {
-                        Tabs(tabs, tab) { tab = it }
+                        Tabs(tabs, tab) {
+                            // Results may have come in from the bracket since the list was last on screen.
+                            if (it == Tab.MATCHES && tab != it) matchList.requestScrollToItem(firstPendingItem(t))
+                            tab = it
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Box(Modifier.weight(1f).fillMaxWidth()) {

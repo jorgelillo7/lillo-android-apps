@@ -235,6 +235,21 @@ class EngineTest {
         assertEquals(4, Challenges.fromText(Challenges.link(Challenge(seed = 1, score = 900, version = 4)))?.version)
     }
 
+    /** A crafted challenge: no score or version out of range is read, and any seed plays. */
+    @Test(timeout = 20_000)
+    fun aChallengeWithAbsurdNumbersIsRefusedOrPlays() {
+        for (n in listOf(Int.MIN_VALUE, -1, 1 shl 30, Int.MAX_VALUE)) {
+            assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = n))), "score $n")
+            assertNull(Challenges.fromText(Challenges.link(Challenge(seed = 1, score = 1, version = n))), "version $n")
+        }
+        for (seed in listOf(Long.MIN_VALUE, -1L, Long.MAX_VALUE)) {
+            val read = assertNotNull(Challenges.fromText(Challenges.link(Challenge(seed, score = 1))))
+            var world = Engine.start(read.seed)
+            repeat(600) { world = Engine.step(world, Input()) }
+            assertTrue(world.time > 0, "seed $seed")
+        }
+    }
+
     /** Links already in chats, as the released versions wrote them, keep reading the same. */
     @Test
     fun linksAlreadySharedStillRead() {
