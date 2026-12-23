@@ -17,21 +17,22 @@ NO_TABLE="https://penultima.jorgelillo.workers.dev/m/SmokeTestNoSuchTable00"
 airplane() { "$ADB" shell cmd connectivity airplane-mode "$1"; }
 trap 'airplane disable' EXIT
 
-# The step's verdict: the notice is up, or the page went to the app that opens web links. Sets WHERE.
-# A test image may have one app as its home screen and as its only answer to a web link.
-answers() { "$ADB" shell cmd package resolve-activity --brief "$@" | tail -1 | cut -d/ -f1 | tr -d '\r'; }
-HOME_APP="$(answers -a android.intent.action.MAIN -c android.intent.category.HOME)"
-WEB_APP="$(answers -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/)"
+# The step's verdict: the notice is up, or the page went to an app that opens web links. Sets WHERE.
+# CI's image has one stand-in app as its home screen and as an answer to web links, so the home
+# screen on top counts as the page handed over only when it is one of those apps.
+HOME_APP="$("$ADB" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | cut -d/ -f1 | tr -d '\r')"
+WEB_APPS="$("$ADB" shell cmd package query-activities --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/ | tr -d '\r' | grep / | cut -d/ -f1 | tr -d ' ' | sort -u | tr '\n' ' ')"
 where() {
   local top
   if on_screen notice_no_browser; then WHERE=notice; return; fi
   top="$("$ADB" shell dumpsys activity activities | grep -m1 -E "topResumedActivity=|mResumedActivity:" | sed -E 's/.* ([^ ]+)\/[^ ]+ .*/\1/' || true)"
   case "$top" in
-    "$PKG"|"") WHERE="nowhere (on top: ${top:-nothing})" ;;
-    "$WEB_APP") WHERE=browser ;;
-    "$HOME_APP") WHERE="nowhere (on top: the home screen, $top)" ;;
-    *) WHERE=browser ;;
+    "$PKG"|"") WHERE="nowhere (on top: ${top:-nothing})"; return ;;
   esac
+  case " $WEB_APPS " in
+    *" $top "*) WHERE=browser; return ;;
+  esac
+  if [ "$top" = "$HOME_APP" ]; then WHERE="nowhere (on top: the home screen, $top)"; else WHERE=browser; fi
 }
 
 airplane enable; sleep 3
@@ -63,4 +64,4 @@ ok=1
 [ "$offline_ok" = 1 ] && [ "$gone" = 1 ] || ok=0
 case "$start" in notice|browser) ;; *) ok=0 ;; esac
 case "$link" in notice|browser) ;; *) ok=0 ;; esac
-smoke_finish "$ok" "offline notice: $offline_ok, gone when back online: $gone, from the icon: $start, from a table's link: $link (web links go to: ${WEB_APP:-nobody}, home: $HOME_APP)"
+smoke_finish "$ok" "offline notice: $offline_ok, gone when back online: $gone, from the icon: $start, from a table's link: $link (web links go to: ${WEB_APPS:-nobody}; home: $HOME_APP)"
