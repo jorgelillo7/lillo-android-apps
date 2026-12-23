@@ -201,6 +201,15 @@ sideways too.
 - **WHEN** the name card is shown upright and sideways **THEN** all of it shows and its text is drawn at 24 px or more
 - *Verifies:* `test_no_card_of_the_game_has_text_under_24_px`, `test_the_name_card_is_readable_and_whole_both_ways_round`
 
+### Requirement: The menu fits every screen
+
+On a phone, a tablet and either screen of a foldable, both ways round, the menu's card SHALL be whole
+and clear of the sound, help and settings buttons at the top right.
+
+#### Scenario: a square foldable
+- **WHEN** the menu is shown on phone, 1:1, 10:9, 4:3 and 16:10 screens, upright and sideways **THEN** its card is whole on screen and touches none of the corner buttons
+- *Verifies:* `test_the_menu_is_whole_and_clear_of_its_corner_buttons_on_every_screen`
+
 ### Requirement: Back steps back one screen, then leaves
 
 On a hole of a course the Android back button SHALL show that course's map, on a map the courses,

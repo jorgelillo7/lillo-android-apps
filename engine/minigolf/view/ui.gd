@@ -49,6 +49,8 @@ const ROUND_INTRO_TWIST_HEIGHT := 176.0
 const CARD_SMALLEST := 24
 ## A locker choice's square: 48 dp or more on a 1080-wide phone.
 const LOCKER_SWATCH := 88.0
+## Between the menu's corner buttons and its card, when the card stands under them.
+const CORNER_GAP := 8.0
 ## The clock plate's padding above and below its digits, in shares of the font size.
 const CLOCK_TOP := 0.3
 const CLOCK_BOTTOM := 0.08
@@ -159,8 +161,9 @@ func _column(separation := 14) -> VBoxContainer:
 
 
 ## `child` centred on the screen, shrunk to fit when it is taller or wider (a phone sideways). A
-## plain Control holds it, so the card's size never pushes the screen's layout past its edges.
-func _centre(child: Control) -> Control:
+## plain Control holds it, so the card's size never pushes the screen's layout past its edges. Where
+## it would touch `corner`, buttons at the top right (a square foldable), it stands under them.
+func _centre(child: Control, corner: Control = null) -> Control:
 	var holder := Control.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -169,6 +172,7 @@ func _centre(child: Control) -> Control:
 	# lambda holding a freed node errors before its body runs: it holds ids and looks the nodes up.
 	var holder_id := holder.get_instance_id()
 	var child_id := child.get_instance_id()
+	var corner_id := corner.get_instance_id() if corner else 0
 	var fit := func() -> void:
 		var box := instance_from_id(holder_id) as Control
 		var card := instance_from_id(child_id) as Control
@@ -177,8 +181,16 @@ func _centre(child: Control) -> Control:
 		var need := card.get_combined_minimum_size()
 		card.size = need
 		var k := minf(1.0, minf(box.size.x / maxf(need.x, 1.0), box.size.y / maxf(need.y, 1.0)))
+		var top := 0.0
+		var buttons := instance_from_id(corner_id) as Control if corner_id != 0 else null
+		if buttons:
+			var taken := buttons.get_combined_minimum_size() + Vector2.ONE * CORNER_GAP
+			var at := (box.size - need * k) / 2.0
+			if at.y < taken.y and at.x + need.x * k > box.size.x - taken.x:
+				top = taken.y
+				k = minf(k, (box.size.y - top) / maxf(need.y, 1.0))
 		card.scale = Vector2(k, k)
-		card.position = (box.size - need * k) / 2.0
+		card.position = Vector2((box.size.x - need.x * k) / 2.0, top + (box.size.y - top - need.y * k) / 2.0)
 	holder.resized.connect(func() -> void: fit.call_deferred())
 	child.minimum_size_changed.connect(func() -> void: fit.call_deferred())
 	fit.call_deferred()
@@ -224,7 +236,8 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0
 	var card := _panel(false)
 	(card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = Color(colours.panel, 0.82)
 	card.add_child(column)
-	var holder := _centre(card)
+	var corner := HBoxContainer.new()
+	var holder := _centre(card, corner)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(holder)
 	var title := _label(texts.title, 60, Color.WHITE)
@@ -256,7 +269,7 @@ func show_menu(today_ticks: int, table_rows: int, sound_on: bool, normal_on := 0
 	column.add_child(_centre_row(_button(texts.party, func() -> void: party_picked.emit())))
 	var table_text: String = texts.table + ("  (%d)" % table_rows if table_rows > 0 else "")
 	column.add_child(_centre_row(_button(table_text, func() -> void: table_picked.emit(), colours.ink.lightened(0.25))))
-	var corner := HBoxContainer.new()
+	corner.name = "Corner"
 	corner.add_theme_constant_override("separation", 10)
 	corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN

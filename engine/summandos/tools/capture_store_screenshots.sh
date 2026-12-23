@@ -5,7 +5,8 @@
 # Recruit 15's warrior, the dragon shot Alanegra at Captain 30; the battle, Legend and Endless shots
 # show other squad colours, the Endless one night mode. Each shot's caption is in
 # generate_store_assets.py, one claim each, and the claim is in the picture.
-# Usage (repo root): engine/summandos/tools/capture_store_screenshots.sh
+# The foldable set goes into store/raw-foldable/<locale>/.
+# Usage (repo root): engine/summandos/tools/capture_store_screenshots.sh [--foldables]   # only the foldable set
 set -euo pipefail
 
 source "$(dirname "$0")/../../../scripts/engine_capture_lib.sh"   # engine_capture_each
@@ -25,4 +26,12 @@ capture_locale() {
   shot $game "$out/08-endless.png" 12 -- --lang=$lang --endless --level=24 --autosteer --palette=night --squad=sky
 }
 
-engine_capture_each $game capture_locale
+capture_foldables() {
+  shot() { scripts/engine-shot.sh "$1" $game "$out/$2.png" "$3" -- --lang=$lang "${@:4}" >/dev/null; }
+  shot --foldable 04-battle 5 --mode=stress --squad=orange
+  shot --foldable-tall 02-gates 1.3 --mode=play --difficulty=normal --level=8 --autosteer
+  shot --foldable-cover 03-boss 26 --mode=play --level=15 --autosteer
+}
+
+[ "${1:-}" = --foldables ] || engine_capture_each $game capture_locale
+engine_capture_foldables $game capture_foldables

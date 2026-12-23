@@ -25,3 +25,19 @@ engine_capture_each() {
     done
   done
 }
+
+# The foldable set, three shots, each in one of the shapes Play asks a game for: runs the function per
+# locale with `locale`, `lang` and `out` (store/raw-foldable/<locale>/, emptied first) set. The function
+# picks each shot's shape with engine-shot.sh's --foldable, --foldable-tall and --foldable-cover.
+engine_capture_foldables() {
+  local game="$1" callback="$2" pair
+  rm -f "$game"/store/raw-foldable/*/*.png
+  for pair in es-ES:es en-US:en; do
+    locale=${pair%%:*}
+    lang=${pair##*:}
+    out=$game/store/raw-foldable/$locale
+    mkdir -p "$out"
+    "$callback"
+    echo "foldable $locale done"
+  done
+}
