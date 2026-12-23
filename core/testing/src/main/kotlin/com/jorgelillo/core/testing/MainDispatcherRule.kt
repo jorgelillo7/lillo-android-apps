@@ -1,16 +1,16 @@
 package com.jorgelillo.core.testing
 
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
@@ -33,16 +33,19 @@ class MainDispatcherRule(private val dispatcher: TestDispatcher = UnconfinedTest
     override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
 
     override fun finished(description: Description) {
-        scopes.forEach { it.cancel() }
-        runBlocking {
-            withTimeoutOrNull(STOP_TIMEOUT_MS) { scopes.forEach { it.coroutineContext.job.join() } }
+        val stopped = CountDownLatch(scopes.size)
+        scopes.forEach { scope ->
+            scope.coroutineContext.job.invokeOnCompletion { stopped.countDown() }
+            scope.cancel()
         }
+        // A plain wait, not runBlocking: its limit holds whatever the coroutines are doing.
+        stopped.await(STOP_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         scopes.clear()
         Dispatchers.resetMain()
     }
 
     private companion object {
-        /** Long enough for a loaded machine; a scope that never stops does not hang the suite. */
-        const val STOP_TIMEOUT_MS = 5_000L
+        /** Stopping takes milliseconds; a scope that never does costs a second, not the suite. */
+        const val STOP_TIMEOUT_MS = 1_000L
     }
 }
