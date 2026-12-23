@@ -13,6 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
@@ -63,6 +64,9 @@ class JaleoTexts(private val resources: Resources) {
         }
     )
 
+    /** "¿Partido?": [maybe] where there is room for a word. */
+    fun maybeShort(event: StadiumEvent) = resources.getString(R.string.widget_maybe_short, kind(event))
+
     /** "Partido · 21:00", or just "Concierto" when there is no time that reads as one. */
     fun what(event: StadiumEvent) =
         Jaleo.shownTime(event.time)?.let { resources.getString(R.string.what_at, kind(event), it) } ?: kind(event)
@@ -110,14 +114,33 @@ class JaleoTexts(private val resources: Resources) {
         // "UEFA Champions League Final" already says what it is.
         val parts = if (title.contains(kind, ignoreCase = true)) mutableListOf(title) else mutableListOf(kind, title)
         if (day.maybe) parts += resources.getString(R.string.day_to_be_fixed)
-        val nights = day.event.dates.count { it >= day.date }
-        if (!day.event.either &&
-            nights > 1
-        ) {
-            parts += resources.getQuantityString(R.plurals.days_count, nights, nights)
-        }
+        nights(day)?.let { parts += it }
         return parts.joinToString(" · ")
     }
+
+    /** The day of the last check, short enough for the widget: "sáb 12", and "12 dic" once a week has passed. */
+    fun checkedDay(millis: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {
+        val day = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        return format(day, if (ChronoUnit.DAYS.between(day, today) in 0..6) "EEE d" else "d MMM")
+    }
+
+    /** "Partido · 14:00 · Atlético – Racing (LaLiga). Más gente…", or "Concierto · Karol G · 4 días. …". */
+    fun details(day: UpcomingDay): String {
+        if (day.maybe) return upcomingWhat(day)
+        val title = listOfNotNull(title(day.event), nights(day)).joinToString(" · ")
+        val hint = hint(Day.Busy(day.date, day.event, maybe = false))
+        return resources.getString(R.string.notification_text, what(day.event), title, hint)
+    }
+
+    /** "4 días", counting from [day]; null for one day or for an event on one of several. */
+    private fun nights(day: UpcomingDay): String? {
+        val nights = day.event.dates.count { it >= day.date }
+        if (day.event.either || nights < 2) return null
+        return resources.getQuantityString(R.plurals.days_count, nights, nights)
+    }
+
+    /** "Sábado 9 de enero. " and the [details]: to send to someone. */
+    fun message(day: UpcomingDay): String = resources.getString(R.string.share_message, upcomingWhen(day), details(day))
 
     /** "Revisado hoy a las 8:05" / "Revisado el 10 nov a las 8:05". */
     fun checkedAt(millis: Long, today: LocalDate, zone: ZoneId = ZoneId.systemDefault()): String {

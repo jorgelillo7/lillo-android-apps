@@ -28,6 +28,7 @@ import com.jorgelillo.core.designsystem.AboutTexts
 import com.jorgelillo.core.designsystem.LilloAboutSheet
 import com.jorgelillo.core.platform.AppWidgetPins
 import com.jorgelillo.core.platform.LilloLinks
+import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.core.reminders.LilloNotifications
 import com.jorgelillo.stadiumevents.BuildConfig
 import com.jorgelillo.stadiumevents.R
@@ -77,7 +78,8 @@ internal fun JaleoApp(app: StadiumEventsApplication) {
         onAddWidget = vm::addWidget,
         // Only once the question was answered: not behind the system dialog of the first open.
         remindersOff = state?.notificationsAsked == true && !remindersOn,
-        onTurnOnReminders = { context.startActivity(notificationSettings(context)) }
+        onTurnOnReminders = { context.startActivity(notificationSettings(context)) },
+        onShare = context::shareText
     )
     if (about) AboutSheet(onDismiss = { about = false })
 }
