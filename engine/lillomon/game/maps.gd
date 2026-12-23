@@ -529,6 +529,35 @@ static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	return out
 
 
+## A beaten trainer's `team` for a rematch with a player whose strongest stands at `best`: every
+## creature moved by the same levels, so that the strongest is `under` levels below it, and grown into
+## what it would be by then; never lower than the first time.
+static func rematch_team(team: Array, best: int, under := 1) -> Array:
+	var top := 0
+	for member in team:
+		top = maxi(top, int(member[1]))
+	var shift := maxi(0, best - under - top)
+	return team.map(func(member: Array) -> Array:
+		var level := mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL)
+		return [LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level), level])
+
+
+## Everybody who waits for a fight and can be asked for another once beaten, leaders and the champion
+## aside: id -> their map, in the order of their ids.
+static func trainers() -> Dictionary:
+	var where := {}
+	for map: String in MAPS:
+		for n: Dictionary in MAPS[map].npcs:
+			if n.has("team") and not n.has("stamp"):
+				where[n.id] = map
+	var out := {}
+	var ids := where.keys()
+	ids.sort()
+	for id: String in ids:
+		out[id] = where[id]
+	return out
+
+
 ## The person `id` of `map`, {} for nobody.
 static func npc(map: String, id: String) -> Dictionary:
 	for n in MAPS[map].npcs:

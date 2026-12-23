@@ -1,7 +1,7 @@
 extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
 ## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
@@ -35,6 +35,8 @@ const PLAYED_FRAME_MOST := 1.0
 const VET_FEE := 10
 const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
+## What the daily rematch pays, whatever the levels: two visits to the vet.
+const REMATCH_PRIZE := 20
 const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
@@ -93,8 +95,10 @@ var goal: Label
 var _calm := 0
 var rng := RandomNumberGenerator.new()
 var in_world := false
-## The day the station's board counts from; a test sets it.
+## The day the station's board and the daily rematch go by, in place of the phone's; a test sets it.
 var today := -1
+## The day the marks and the goal on screen were made for.
+var _shown_day := -1
 ## Returns the hour of the day, 0 to 23; a test and `--hour` set their own.
 var clock := func() -> int: return Time.get_time_dict_from_system().hour
 ## True from a lost fight, settled as it ends, until the player wakes.
@@ -269,6 +273,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 		save.map = parts[0]
 		save.at = Vector2i(int(parts[1]), int(parts[2]))
 		save.flags["rival"] = true
+		if LilloArgs.has("--rematch", args):
+			save.stamps = ["pano"]
+			save.flags["beat_" + LilloArgs.value("--rematch", "", args)] = true
 		if LilloArgs.has("--record", args):
 			save.played = float(LilloArgs.value("--record", "0", args))
 			save.flags[LillomonSave.CHAMPION_BEATEN] = true
@@ -540,7 +547,11 @@ func _meet_mascot() -> void:
 
 
 func _show_goal() -> void:
+	screens.rematch = _rematch_today()
+	var said := goal.text
 	goal.text = "▸ " + screens.goal_line(save)
+	if goal.text != said:
+		_seat_place()
 	goal.visible = in_world and not battle_view.visible and not screens.visible
 
 
@@ -572,6 +583,9 @@ func _seat_place() -> void:
 	place.position = seat.position
 	place.size = Vector2(seat.size.x, 0)
 	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
+	# With no height left for all its lines under the name, the goal goes back to the top.
+	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > view.y:
+		under = Rect2()
 	# Out of its container's hands while it is seated with the name.
 	goal.top_level = under.has_area()
 	if goal.top_level:
@@ -579,6 +593,10 @@ func _seat_place() -> void:
 		goal.size = Vector2(under.size.x, 0)
 	else:
 		goal.get_parent().queue_sort()
+		# The goal's lines are at the top, two of them on the day of a rematch: the name goes under them.
+		var margins: MarginContainer = goal.get_parent()
+		var wide := view.x - margins.get_theme_constant("margin_left") - margins.get_theme_constant("margin_right")
+		place.position.y = maxf(place.position.y, margins.get_theme_constant("margin_top") + _written(goal, wide).y + PLACE_GAP * 2.0)
 
 
 ## The size of a label's words in its face, on one line or wrapped to `wide`.
@@ -642,11 +660,13 @@ func _ask_to_fight(who: String, portrait: String, key: String, more: Array = [])
 
 ## Hangs the mark of a fight on offer over everybody of the map who would fight if asked.
 func _mark_fights() -> void:
+	_shown_day = _day()
+	var again := _rematch_today()
 	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
 		var waits: bool = n.has("team") and save.started() and not save.flags.get("beat_" + n.id, false)
 		for other in n.get("needs", []):
 			waits = waits and save.flags.get("beat_" + other, false)
-		world.mark(n.id, waits)
+		world.mark(n.id, waits or n.id == again)
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
@@ -818,9 +838,26 @@ func _interacted(kind: String, id: String) -> void:
 				await _say(who.get("name", id), _face(who), who.get("says", id))
 
 
+## Whole days since 1970.
+func _day() -> int:
+	return today if today >= 0 else int(Time.get_unix_time_from_system() / 86400.0)
+
+
+## The id of the beaten trainer who asks for another fight today, "" once it is won or with nobody to.
+func _rematch_today() -> String:
+	return save.rematch_with(_day()) if save.rematch_due(_day()) else ""
+
+
+## The day has turned with the game open: another trainer may be waiting.
+func _look_at_the_day() -> void:
+	if in_world and _day() != _shown_day:
+		_mark_fights()
+		_show_goal()
+
+
 ## The station's board counts the days since its last incident; reading it brings one.
 func _incidents() -> void:
-	var day := today if today >= 0 else int(Time.get_unix_time_from_system() / 86400.0)
+	var day := _day()
 	var quiet := clampi(day - int(save.flags.get("incident_day", day - QUIET_DAYS)), 0, QUIET_DAYS)
 	await _tell(texts.t("sign_incidents") % quiet)
 	if quiet == 0:
@@ -838,6 +875,9 @@ func _challenge(who: Dictionary) -> void:
 	var speaker: String = who.get("name", id)
 	var face := _face(who)
 	if save.flags.get("beat_" + id, false):
+		if id == _rematch_today():
+			await _daily_rematch(who)
+			return
 		await _say(speaker, face, id + "_after")
 		if who.has("stamp"):
 			await _demo_end()
@@ -883,6 +923,34 @@ func _challenge(who: Dictionary) -> void:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
 		await _demo_end()
+	_show_goal()
+
+
+## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A
+## win is paid and spends the day, in the save that closes the fight; a loss leaves them waiting.
+func _daily_rematch(who: Dictionary) -> void:
+	var speaker: String = who.get("name", who.id)
+	var face := _face(who)
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	var day := _day()
+	if not await _ask_to_fight(speaker, face, "rematch_ask"):
+		await _say(speaker, face, "fight_no")
+		return
+	var foes: Array = LillomonMaps.rematch_team(who.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
+		return _wild(member[0], member[1]))
+	var settle := func(beaten: bool) -> void:
+		if beaten:
+			save.win_rematch(day)
+			save.money += REMATCH_PRIZE
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", false, who.actor, false, false, settle)
+	await _say(speaker, face, "rematch_lost" if won else "rematch_won")
+	if not won:
+		await _wake()
+		return
+	await _tell(texts.t("won_money") % REMATCH_PRIZE)
+	_mark_fights()
 	_show_goal()
 
 
@@ -1287,6 +1355,7 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 func _stepped(at: Vector2i) -> void:
 	save.at = at
 	world.set_hour(clock.call())
+	_look_at_the_day()
 	LillomonField.walked(save)
 	var exit := LillomonMaps.exit_at(world.map, at)
 	if not exit.is_empty():
@@ -1479,5 +1548,6 @@ func _notification(what: int) -> void:
 		_keep()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		world.set_hour(clock.call())
+		_look_at_the_day()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_back()
