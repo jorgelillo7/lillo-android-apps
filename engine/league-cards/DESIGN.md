@@ -22,10 +22,16 @@ Simple, fun and professional, at the level of mobile game ads:
 - **Stat chart** (`LilloStatChart`, core): one row per stat with its drawn icon
   (`assets/ui/stat-*.png`), the player's bar in gold over the rival's in red, ticks on the 1-6
   scale, and the gain of a marked card in green `5fd86b`, written "now → then".
+- **The aim:** a thin gold circle as wide as the shot's spread, with four ticks that show past the
+  finger; red where it leaves the goal, dimmed after the strike, and a white dot where the ball
+  crossed. It is drawn over the keeper and the net, and dim where a lift would not shoot.
+- **The hand:** the chosen shooter raised and bright, the others a shade darker, and only those already
+  used faded.
+- **Manager picker:** face, name in white and the trick under it in gold.
 - **Cards:** the drawn character, the rarity on the edge (cantera grey, plata silver, oro gold,
   leyenda lilac) and its numbers.
 - **Upright and sideways:** sideways the home splits into title left and buttons right, and the
-  pack puts the cards beside the chart.
+  pack puts the cards beside the chart, with the marked card's trick under it.
 
 ## Kits
 Each seat plays in its colour; the dark tone fills the buttons behind white text:
@@ -70,7 +76,9 @@ looks at from behind the ball.
 ## Sound
 Every sound is ours, synthesised by `tools/generate_sounds.py` with the core's `lillo_sfx.py` and
 played through `LilloAudio`: soft sine and triangle tones, a thump per kick, the whistle at the
-start and end, a click for every button.
+start and end, a click for every button. The ball landing has four: the sparkle for a goal, a low
+thump for a save, and the falling note, high for the post and low for a miss (`LANDS` in
+`view/penalty_view.gd`).
 
 ## Type
 Luckiest Guy for titles, numbers and big buttons; Fredoka at weight 600 (`UI.BODY_BOLD`) for text

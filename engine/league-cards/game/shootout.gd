@@ -200,8 +200,9 @@ static func side_of(x: float) -> int:
 
 
 ## Shoots: `side`'s shooter at `index` aims at `aim`, the other side's keeper dives to `dive`.
-## Returns the kick: {side, index, id, aim, at (where the ball went), dive, result, why}, with
-## result goal, save, post, miss or retake (a reglamento repeat: it does not count).
+## Returns the kick: {side, index, id, aim, at (where the ball went), dive, result, ended, why}, with
+## result goal, save, post, miss or retake (a reglamento repeat: it does not count) and ended how the
+## ball did, whatever it counts for.
 func kick(side: int, index: int, aim: Vector2, dive: int) -> Dictionary:
 	var entry: Dictionary = lineups[side][index]
 	var s := card(entry)
@@ -230,13 +231,14 @@ func kick(side: int, index: int, aim: Vector2, dive: int) -> Dictionary:
 	# The keeper's trip only tells how a goal went in: a shot off target missed by itself.
 	if keeper_falls and result != "goal":
 		why = ""
+	var ended := result
 	if (result == "save" or result == "miss" or result == "post") and trick == "reglamento" \
 			and not retake_spent[side]:
 		retake_spent[side] = true
 		why = "reglamento"
 		result = "retake"
 	var out := {"side": side, "index": index, "id": entry.id, "aim": aim, "at": at, "dive": dive,
-		"result": result, "why": why}
+		"result": result, "ended": ended, "why": why}
 	kicks.append(out)
 	if result == "retake":
 		return out

@@ -11,15 +11,15 @@ over, nothing else does. The 2.x game (shop, arena replay, jornada codes, link p
 git history, up to the `league-cards/v18` tag.
 
 ## How it plays
-- **A kick:** the shooter picks a card from the hand and drags to the goal; the keeper dives left,
-  stays or dives right. Where the ball goes and where the keeper went decide it; the cards tip it.
+- **A kick:** the strongest shooter left is chosen, or tap another, and drag to the goal: a circle
+  shows where that card's shot can fall. The keeper dives left, stays or dives right, with no clock. Where the ball goes and where the keeper went decide it; the cards tip it.
 - **Cards:** 24, in four rarities (cantera, plata, oro, leyenda). Shooters have power and aim,
   keepers reach and reflexes, and some a trick. The seven managers are the legends, each with
   their habit. A side lines up its five best shooters and its best keeper; a repeated card levels
   up.
 - **Tournament:** pick your manager, a random knockout of eight (quarter-finals, semi-final,
   final). Before each match a pack of three: keep one card or a training that levels the shooters
-  or the keeper. A chart compares your side with the rival's, and previews the card marked. Lose,
+  or the keeper, and the shootout starts. A chart compares your side with the rival's, and previews the card marked. Lose,
   and retry the same match with the same team. Win the final or give up; the next tournament
   starts from the youth team again.
 - **2 players:** each picks a manager and keeps one card of a pack, then a real shootout (five
