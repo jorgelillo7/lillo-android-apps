@@ -1,7 +1,7 @@
 El Gran Llorón: penalty shootouts with cards against the managers of your fantasy league. Whoever loses weeps.
 
 ⚽ DRAG AND SHOOT
-Pick your shooter, drag your finger to where you want the ball and let go. When the rival shoots, tap left, centre or right to dive. Five penalties each, then sudden death.
+Pick your shooter, drag your finger to where you want the ball and let go: a circle shows where it can land. When the rival shoots, tap left, centre or right to dive; there is no rush. Five penalties each, then sudden death.
 
 🏆 TOURNAMENT
 Pick your manager and enter a bracket of eight: quarter-finals, semi-final and final. Before every match you open a pack and keep one of three cards: a star, a better keeper or training for the whole team. Knocked out? Retry the match with the same team. Every tournament starts from scratch.
