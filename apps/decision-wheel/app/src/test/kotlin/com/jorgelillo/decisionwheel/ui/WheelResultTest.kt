@@ -307,8 +307,12 @@ class WheelResultTest {
         spinToAResult()
         compose.onNodeWithTag("accept").performClick()
         compose.waitUntilExactlyOneExists(hasText("Share"), TIMEOUT)
+        // Gone with the spin's first second, long before its own ten are up.
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("spin").performClick()
-        compose.waitUntilDoesNotExist(hasText("Share"), TIMEOUT)
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Share").assertDoesNotExist()
+        compose.mainClock.autoAdvance = true
         compose.waitUntilExactlyOneExists(hasTestTag("accept"), TIMEOUT)
         val second = result()
         compose.onNodeWithTag("accept").performClick()
