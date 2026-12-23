@@ -10,8 +10,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jorgelillo.decisionwheel"
-        versionCode = 12
-        versionName = "1.9.2"
+        versionCode = 13
+        versionName = "1.10"
     }
 
     // Release signing and R8: the jorgelillo.android.application convention plugin.

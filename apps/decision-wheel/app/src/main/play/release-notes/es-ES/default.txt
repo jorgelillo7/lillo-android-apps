@@ -1,5 +1,9 @@
-Arreglos 🎯
-- El resultado siempre coincide con donde paró la flecha: girar la ruleta, quitar los vetos o editar las opciones lo retira
-- Una opción que aún estás escribiendo al pulsar Guardar ya no se pierde
-- El primer giro suena desde el principio
-- Botones de ¡Gira! y ¡Vamos! más grandes
+Turnos y sorteos 🎯
+- Quita a la ganadora y gira otra vez entre las demás: para repartir turnos o sortear
+- Comparte la decisión con el grupo
+- Pega una lista entera: cada línea es una opción
+- Dale ×2 o ×3 papeletas a una opción: su sector crece y sale más
+- Toca una opción para cambiarla
+- Pregunta antes de salir del editor sin guardar
+- El lector de pantalla dice el resultado
+- Mejor con el móvil girado y en plegables

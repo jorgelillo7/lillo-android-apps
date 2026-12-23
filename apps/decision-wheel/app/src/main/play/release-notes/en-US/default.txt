@@ -1,5 +1,9 @@
-Fixes 🎯
-- The result always matches where the pointer stopped: turning the wheel, clearing vetoes or editing the options takes it away
-- An option still typed when you tap Save is kept
-- The first spin clicks from the very start
-- Bigger Spin! and Let's go! buttons
+Turns and raffles 🎯
+- Take the winner out and spin again among the rest: for turns and raffles
+- Share the decision with your group
+- Paste a whole list: each line is an option
+- Give an option ×2 or ×3 chances: a wider slice that wins more often
+- Tap an option to change it
+- It asks before you leave the editor without saving
+- Screen readers say the result
+- Better sideways and on foldables

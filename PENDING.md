@@ -20,7 +20,7 @@ Lines go once done. What shipped is in each app's `release-notes.md`.
 | ⏳ | **La penúltima on a tablet**: Chrome draws the status bar in the phone's light or dark colour on a wide screen, not in the page's; see whether a later Chrome or the page's `theme-color` changes it | After the first release |
 | 👤 | **On a phone, before each app's next release** (no test sees these) | The owner, app by app |
 | 👤 | · **¿Ya es Navidad?**: the widget's "🎁 Door" line and its tap, the widget after changing Time/Sleeps, the carols with a call or another player, turning the reminders on from About | Its next release |
-| 👤 | · **¿Qué hacemos?**: the editor sideways with the keyboard up, a pasted list, a pinned shortcut to a deleted wheel | Its next release |
+| 👤 | · **¿Qué hacemos?** 1.10: a list pasted from another app, a pinned shortcut to a deleted wheel | In internal testing, before production |
 | 👤 | · **¿Quién miente?**: the guess field with the keyboard up, the beep at ten seconds, an emoji for a pack. On the emulator, `tools/battery_test.py`, whose steps changed and have not been run | Its next release |
 | 👤 | · **¿Solo quedará uno?**: a league with somebody leaving and its link opened on another phone; TalkBack on the setup and bracket buttons | Its next release, soon: the one on Play freezes on a crafted link |
 | 👤 | · **¿Te pilla la chancla?** 1.8: how back and the pause feel in a run, and its smoothness; grandma's twelve recipes read by the owner | In internal testing, before production |
