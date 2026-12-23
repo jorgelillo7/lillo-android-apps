@@ -18,11 +18,11 @@ overwritten (when it cannot be set aside, the write SHALL leave it as it is); a 
 contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. Several keys
 SHALL be saved in one go, all of them or none, and keys SHALL be erased by the same safe way. The file
 SHALL be parsed once and again only when it changed on disk, and what is read SHALL be the caller's own
-to change. The file as it stood before a write, once it has been on disk for half a minute, SHALL be
-kept in `.bak`: a file found missing, empty or unreadable is read from it, and the broken one is set
+to change. The file as it stood before a write SHALL be kept in `.bak` once it is a minute old, waiting
+in `.bak.next` until then, so a game that saves all the time has a backup a couple of minutes old at most: a file found missing, empty or unreadable is read from it, and the broken one is set
 aside, once, when a whole one has taken its place, so there is never no file. A file cut exactly at
 the end of a value still parses and SHALL be read as it is. An empty or unreadable backup is none.
-What is erased SHALL leave the backup too. The files of released games SHALL load unchanged. The sound,
+What is erased SHALL leave both too, whether or not the file still had it. The files of released games SHALL load unchanged. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
 its sounds folder in one call. A debug run SHALL use the settings file named on its command line
@@ -36,7 +36,10 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** the file is missing and there is a backup **THEN** its values are read, and the next write keeps them
 - **WHEN** nothing can be saved **THEN** the broken file stays in its place with no copies of it, the backup is read, and once there is room everything is there
 - **WHEN** the backup is empty or broken **THEN** it is not used
+- **WHEN** a write is cut off between moving the old file aside and putting the new one in place **THEN** the old one is read, not the older backup
 - **WHEN** a key is erased and the file is lost later **THEN** the key does not come back
+- **WHEN** an erase is cut half-way and asked for again **THEN** the backups forget the key too
+- **WHEN** a game saves every few seconds and its file is lost **THEN** the backup has all but the last ones
 - **WHEN** there is no backup **THEN** its keys read their fallbacks and the file stays until the first write
 - **WHEN** a file of a released game is read, and then another key written **THEN** every value is there and the rest of the file keeps its bytes
 - **WHEN** the file is read many times **THEN** it is parsed once; changed or deleted on disk, it is read again
@@ -53,7 +56,11 @@ in place of the player's own, which it never opens; a released build SHALL ignor
   `test_a_missing_file_is_read_from_its_backup`, `test_an_empty_or_broken_backup_is_no_backup`,
   `test_with_no_room_to_save_a_broken_file_stays_and_the_backup_is_read`,
   `test_what_was_erased_does_not_come_back_from_the_backup`,
-  `test_only_a_file_that_has_stood_a_while_becomes_the_backup`,
+  `test_an_erase_cut_half_way_is_finished_by_asking_again`,
+  `test_only_a_file_old_enough_becomes_the_backup_and_the_newer_one_is_the_last_resort`,
+  `test_a_broken_file_waiting_never_takes_the_backup_s_place`,
+  `test_a_write_cut_off_between_its_two_moves_goes_on_from_the_newest_file`,
+  `test_a_game_that_never_stops_saving_has_a_recent_backup`,
   `test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_write`,
   `test_a_released_file_loads_unchanged_and_keeps_every_key_when_another_is_written`,
   `test_a_file_is_parsed_once_however_many_reads`, `test_a_file_changed_or_deleted_by_somebody_else_is_read_again`,
