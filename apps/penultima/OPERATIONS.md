@@ -138,7 +138,7 @@ the answer is not "no data":
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | Yes (HTTPS only) |
-| Do you provide a way for users to request that their data is deleted? | No account exists; choose the option that says data is **deleted automatically** (a table is deleted after 30 days without changes; there is no earlier deletion, and the privacy page says so) |
+| Do you provide a way for users to request that their data is deleted? | No account exists; choose the option that says data is **deleted automatically** (a table is deleted after 14 days without changes, or 90 if a round is unpaid or somebody owes money; there is no earlier deletion, and the privacy page says so) |
 | Account creation | The app does not let users create an account |
 
 Data types, each **collected**, **not shared**, **not processed ephemerally**, **required**, purpose

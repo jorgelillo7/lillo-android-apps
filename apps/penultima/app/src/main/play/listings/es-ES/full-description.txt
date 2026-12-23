@@ -11,7 +11,7 @@ La penúltima lleva las rondas de un grupo de amigos en el bar: alguien dice «�
 
 Sin cuentas ni nada que configurar: escribe tu nombre, abre una mesa y envía el enlace. Quien no tenga la app abre el mismo enlace en su navegador.
 
-Una mesa guarda los nombres que escribís, lo que pidió cada uno y lo que costó cada ronda. Se guarda en nuestro servidor para que todos los móviles de la mesa vean lo mismo, y se borra sola a los 30 días de usarla por última vez. Sin anuncios, sin analítica, sin rastreo.
+Una mesa guarda los nombres que escribís, lo que pidió cada uno y lo que costó cada ronda. Se guarda en nuestro servidor para que todos los móviles de la mesa vean lo mismo, y se borra sola: a los 14 días sin usarla si estáis en paz, a los 90 si alguien debe. Sin anuncios y sin rastreo.
 
 La app muestra la página web penultima.jorgelillo.workers.dev a pantalla completa, con el navegador que ya tienes en el móvil (Chrome u otro compatible). Necesita conexión.
 

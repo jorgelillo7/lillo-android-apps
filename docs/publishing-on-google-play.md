@@ -96,8 +96,9 @@ other ratio taken:
 | Its outer screen, folded | 10:16 | 10:16 or 16:10 | 1260×2016 |
 
 An app also needs 2 phone screenshots, a game 1. Google's publishing API has no foldable images (nor
-has Gradle Play Publisher), so `publishListing` and the Release workflow leave them out: upload them
-in Play Console, Grow → Store presence → Store listings, Foldable, once per language.
+has Gradle Play Publisher), so `publishListing` and the Release workflow leave them out: they
+wait in `store/foldable/` until the API takes them (`PENDING.md`). The way by hand is Play Console,
+Grow → Store presence → Store listings, Foldable, once per language.
 
 - [ ] **Don't publish a listing describing features the live version doesn't have** (misrepresentation).
       Ship the listing together with the release that adds them.
