@@ -1,7 +1,7 @@
 La penúltima lleva las rondas de un grupo de amigos en el bar: alguien dice «¡otra ronda!», cada uno elige lo suyo en su móvil y quien va a la barra tiene la comanda entera en una pantalla. Al final dice quién debe a quién.
 
 · Un toque pide ronda, y a todos los móviles de la mesa les llega el aviso para pedir
-· Nueve bebidas dibujadas a mano, o escribe la tuya
+· Nueve bebidas a un toque, o escribe la tuya
 · Pide por quien no tenga el móvil a mano
 · La comanda para la barra, agrupada: 2 cañas, 1 vermú, 1 vino tinto
 · Apunta quién pagó cada ronda y cuánto; la app lleva la cuenta

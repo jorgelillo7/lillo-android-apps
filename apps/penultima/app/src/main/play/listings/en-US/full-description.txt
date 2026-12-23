@@ -3,7 +3,7 @@ This app is in Spanish only.
 La penúltima keeps the rounds of a group of friends at a bar: somebody says "another round!", everybody picks a drink on their own phone, and whoever goes to the bar has the whole order on one screen. At the end it says who owes whom.
 
 · One tap calls a round, and every phone at the table gets a notification to order
-· Nine drinks drawn by hand, or type your own
+· Nine drinks one tap away, or type your own
 · Order for a friend who has no phone at hand
 · The order for the bar, grouped: 2 cañas, 1 vermú, 1 vino tinto
 · Say who paid each round and how much; the app keeps the bill
