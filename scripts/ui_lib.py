@@ -12,6 +12,8 @@ From the shell (tap-text.sh and smoke_lib.sh use these):
     python3 scripts/ui_lib.py hide-keyboard
     python3 scripts/ui_lib.py screenshot <out.png>
     python3 scripts/ui_lib.py swipe-up [start end]      fractions of the screen height (0.70 0.45)
+    python3 scripts/ui_lib.py text <tag>                what the element with that test tag reads
+    python3 scripts/ui_lib.py turn sideways|upright
 """
 import html
 import re
@@ -172,6 +174,10 @@ if __name__ == "__main__":
         hide_keyboard()
     elif command == "swipe-up":
         swipe_up(*(float(x) for x in rest[:2]))
+    elif command == "text" and rest:
+        print(find(wait_for(tag=rest[0]), tag=rest[0]).text)
+    elif command == "turn" and rest and rest[0] in ("sideways", "upright"):
+        rotate(rest[0] == "sideways")
     elif command == "screenshot" and rest:
         print(f"Saved {screenshot(rest[0])}")
     else:

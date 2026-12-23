@@ -3,7 +3,7 @@
 #
 #   tap <text|tag> [wait]          type_in <tag> <text> [hide]   (%s for spaces in the text)
 #   hide_keyboard                  swipe_up [start end] / swipe_down [start end]  (fractions of the height)
-#   back [wait]
+#   back [wait]                    turn sideways|upright    text_of <tag>   (what that element reads)
 #   on_screen <tag>                true if an element with that test tag is on screen now
 #   wait_for <tag> [seconds]       waits for it (default 90 s, once a second); false if it never comes
 #   bounds <tag>                   its "left top right bottom" in screen pixels (empty if not there)
@@ -25,6 +25,8 @@ type_in() {
 }
 swipe_up() { python3 "$ROOT/scripts/ui_lib.py" swipe-up "${1:-0.75}" "${2:-0.25}"; sleep 1; }
 swipe_down() { swipe_up "${1:-0.25}" "${2:-0.75}"; }
+turn() { python3 "$ROOT/scripts/ui_lib.py" turn "$1"; sleep 3; }
+text_of() { python3 "$ROOT/scripts/ui_lib.py" text "$1"; }
 back() { "$ADB" shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
 on_screen() {
   "$ADB" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
