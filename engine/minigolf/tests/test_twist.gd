@@ -10,11 +10,11 @@ const PINNED := {20801: 0, 20802: 4, 20803: 2, 20804: 0, 20805: 0, 20806: 3, 208
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 ## A day from FIRST_DAY on whose twist is `twist`.

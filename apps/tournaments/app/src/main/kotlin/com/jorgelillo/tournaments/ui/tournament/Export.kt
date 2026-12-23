@@ -18,9 +18,11 @@ import com.jorgelillo.core.platform.shareImage
 import com.jorgelillo.core.platform.sharedCacheFile
 import com.jorgelillo.tournaments.R
 import com.jorgelillo.tournaments.domain.BracketLayout
+import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Stats
+import com.jorgelillo.tournaments.domain.Swiss
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.ui.formatDay
 import com.jorgelillo.tournaments.ui.roundName
@@ -31,12 +33,15 @@ private const val TITLE_H = 150f
 private const val MAX_SIDE = 4096f
 
 /**
- * The bracket (or the Swiss table if there is no bracket yet) as a PNG, to the share sheet. A big
+ * The bracket, the Swiss table or, with a top cut, one over the other, as a PNG to the share sheet. A big
  * bracket is a multi-megapixel bitmap, so it is drawn and encoded off the main thread.
  */
 suspend fun shareImage(context: Context, t: Tournament) {
     context.shareImage("tournament.png", subject = t.name) {
-        if (t.eliminationRounds > 0) bracketBitmap(context, t) else standingsBitmap(context, t)
+        when {
+            t.eliminationRounds == 0 -> standingsBitmap(context, t)
+            else -> bracketBitmap(context, t)
+        }
     }
 }
 
@@ -55,7 +60,29 @@ private fun paint(color: Color, size: Float, bold: Boolean = false) = TextPaint(
 private fun Canvas.text(s: String, x: Float, y: Float, p: TextPaint, maxWidth: Float) =
     drawText(TextUtils.ellipsize(s, p, maxWidth, TextUtils.TruncateAt.END).toString(), x, y, p)
 
-/** Background, title, subtitle and (when decided) the champion line; returns the canvas. */
+/** The header's gold lines, and the height each takes. */
+private const val GOLD_SIZE = 32f
+private const val GOLD_LINE = 42f
+
+/** Everyone who shares the title, in as many lines as [width] asks for; none when nobody shares one. */
+private fun sharedTitleLines(context: Context, t: Tournament, width: Float): List<String> {
+    if (t.champions.size < 2) return emptyList()
+    val names = t.champions.map { t.player(it)?.name.orEmpty() }
+    val paint = paint(ArenaNight.Gold, GOLD_SIZE, bold = true)
+    val lines = mutableListOf("🏆 " + context.getString(R.string.champions_label) + ":")
+    names.forEachIndexed { i, name ->
+        val piece = if (i < names.lastIndex) "$name," else name
+        val longer = lines.last() + " " + piece
+        if (paint.measureText(longer) <= width - 2 * MARGIN) lines[lines.lastIndex] = longer else lines += piece
+    }
+    return lines
+}
+
+/** The header's height: [TITLE_H], and more for a shared title ([sharedTitleLines]). */
+private fun titleHeight(context: Context, t: Tournament, width: Float) =
+    TITLE_H + sharedTitleLines(context, t, width).size * GOLD_LINE
+
+/** Background, title, subtitle and (when decided) the champion or champions; returns the canvas. */
 private fun frame(context: Context, t: Tournament, width: Float, height: Float): Pair<Bitmap, Canvas> {
     val bitmap = createBitmap(width.toInt(), height.toInt())
     val canvas = Canvas(bitmap)
@@ -80,13 +107,17 @@ private fun frame(context: Context, t: Tournament, width: Float, height: Float):
     canvas.text(t.name, MARGIN, MARGIN + 52, paint(ArenaNight.Cream, 56f, bold = true), width - 2 * MARGIN)
     val subtitle = listOf(t.game, formatDay(t.epochDay)).filter { it.isNotBlank() }.joinToString(" · ")
     val champion = t.player(t.champion)?.let { "🏆 " + context.getString(R.string.champion_label) + ": " + it.name }
+    val gold = paint(ArenaNight.Gold, GOLD_SIZE, bold = true)
     canvas.text(
         listOfNotNull(subtitle, champion).joinToString("   "),
         MARGIN,
         MARGIN + 100,
-        paint(ArenaNight.Gold, 32f, bold = true),
+        gold,
         width - 2 * MARGIN
     )
+    sharedTitleLines(context, t, width).forEachIndexed { i, line ->
+        canvas.text(line, MARGIN, MARGIN + 100 + (i + 1) * GOLD_LINE, gold, width - 2 * MARGIN)
+    }
     canvas.text(
         context.getString(R.string.app_name),
         MARGIN,
@@ -104,10 +135,18 @@ private fun bracketBitmap(context: Context, t: Tournament): Bitmap {
     val scale = minOf(1f, MAX_SIDE / (g.width(grid) + 2 * MARGIN), MAX_SIDE / (g.height(grid) + TITLE_H + 2 * MARGIN))
     g = BracketGeometry(g.cardW * scale, g.cardH * scale, g.pitch * scale, g.gap * scale, g.header * scale)
     val width = maxOf(g.width(grid) + 2 * MARGIN, 1080f)
-    val height = g.height(grid) + TITLE_H + 2 * MARGIN + 30
+    // A top cut's picture keeps the Swiss table that led to it, under the bracket.
+    val table = if (t.format == Format.SWISS) TABLE_TITLE_H + tableHeight(t) + MARGIN else 0f
+    val bracketBottom = g.height(grid) + TITLE_H + 2 * MARGIN
+    val height = bracketBottom + table + 30
     val (bitmap, canvas) = frame(context, t, width, height)
     val left = (width - g.width(grid)) / 2
     val top = TITLE_H + MARGIN
+    if (table > 0f) {
+        val title = context.getString(R.string.tab_standings)
+        canvas.text(title, MARGIN, bracketBottom + 40, paint(ArenaNight.Gold, 40f, bold = true), width - 2 * MARGIN)
+        drawTable(context, canvas, t, bracketBottom + TABLE_TITLE_H, width)
+    }
     canvas.translate(left, top)
 
     val champion = t.champion
@@ -210,24 +249,47 @@ private fun bracketBitmap(context: Context, t: Tournament): Bitmap {
 }
 
 private fun standingsBitmap(context: Context, t: Tournament): Bitmap {
-    val rows = Standings.of(t)
-    val rowH = 64f
     val width = 1080f
-    val height = TITLE_H + 2 * MARGIN + 60 + rows.size * rowH + 30
-    val (bitmap, canvas) = frame(context, t, width, height)
-    var y = TITLE_H + MARGIN + 40
+    val titleH = titleHeight(context, t, width)
+    val (bitmap, canvas) = frame(context, t, width, titleH + 2 * MARGIN + tableHeight(t) + 30)
+    drawTable(context, canvas, t, titleH + MARGIN, width)
+    return bitmap
+}
+
+private const val ROW_H = 64f
+private const val TABLE_TITLE_H = 70f
+
+private fun tableHeight(t: Tournament) = 60 + t.players.size * ROW_H
+
+/** The Swiss table from [top] down: place, name (who left, marked), points and record; a gold line under the cut. */
+private fun drawTable(context: Context, canvas: Canvas, t: Tournament, top: Float, width: Float) {
+    val rows = Standings.of(t)
+    val places = Standings.places(t, rows)
+    val cutRow = Swiss.cutRow(t, rows)
+    var y = top + 40
     val head = paint(ArenaNight.Muted, 26f)
     canvas.drawText(context.getString(R.string.standings_player), MARGIN + 70, y, head)
     canvas.drawText(context.getString(R.string.standings_points), width - MARGIN - 300, y, head)
     canvas.drawText(context.getString(R.string.standings_record), width - MARGIN - 160, y, head)
     rows.forEachIndexed { i, s ->
-        y += rowH
-        val gold = i == 0 && s.points > 0
-        val p = paint(if (gold) ArenaNight.Gold else ArenaNight.Cream, 32f, bold = gold)
-        canvas.drawText("${i + 1}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
-        canvas.text(t.player(s.player)?.name.orEmpty(), MARGIN + 70, y, p, width - 2 * MARGIN - 400)
+        y += ROW_H
+        // With a cut the bracket says who won: the table's leader is only its first seed.
+        val gold = places[i] == 1 && s.points > 0 && t.eliminationRounds == 0
+        val left = s.player in t.dropped
+        val colour = when {
+            gold -> ArenaNight.Gold
+            left -> ArenaNight.Muted
+            else -> ArenaNight.Cream
+        }
+        val p = paint(colour, 32f, bold = gold)
+        val name = t.player(s.player)?.name.orEmpty() +
+            if (left) " · " + context.getString(R.string.standings_left) else ""
+        canvas.drawText("${places[i]}", MARGIN, y, paint(ArenaNight.Muted, 32f, bold = true))
+        canvas.text(name, MARGIN + 70, y, p, width - 2 * MARGIN - 400)
         canvas.drawText("${s.points}", width - MARGIN - 300, y, paint(ArenaNight.Cream, 32f, bold = true))
         canvas.drawText("${s.wins}-${s.draws}-${s.losses}", width - MARGIN - 160, y, paint(ArenaNight.Cream, 32f))
+        if (i == cutRow) {
+            canvas.drawRect(MARGIN, y + 20, width - MARGIN, y + 23, Paint().apply { color = ArenaNight.Gold.toArgb() })
+        }
     }
-    return bitmap
 }

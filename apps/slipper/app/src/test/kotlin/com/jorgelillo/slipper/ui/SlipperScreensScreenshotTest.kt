@@ -6,14 +6,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureLightDark
+import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
+import com.jorgelillo.core.screenshottesting.lookName
 import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Cat
 import com.jorgelillo.slipper.domain.Chunk
 import com.jorgelillo.slipper.domain.Croqueta
+import com.jorgelillo.slipper.domain.Errands
 import com.jorgelillo.slipper.domain.EventKind
 import com.jorgelillo.slipper.domain.Furniture
 import com.jorgelillo.slipper.domain.FurnitureKind
@@ -70,7 +76,11 @@ class SlipperScreensScreenshotTest {
             skin = SlipperSkin.CHECKED,
             golden = 16,
             recipes = 5,
-            kidSkin = KidSkin.PAJAMAS
+            kidSkin = KidSkin.PAJAMAS,
+            runs = 31,
+            dailyStreak = 4,
+            errandsDay = 20_000,
+            errandsDone = setOf(1)
         )
 
     private fun home(name: String, dark: Boolean = true) = shot(name, dark) {
@@ -142,7 +152,7 @@ class SlipperScreensScreenshotTest {
         val sprites = rememberGameSprites()
         Box(Modifier.fillMaxSize()) {
             GameScene(action, sprites, Modifier.fillMaxSize(), skin = SlipperSkin.CLASSIC, labels = sceneLabels())
-            Hud(action, target = null, daily = true, sprites = sprites)
+            Hud({ action }, target = null, daily = true, sprites = sprites)
         }
     }
 
@@ -152,7 +162,7 @@ class SlipperScreensScreenshotTest {
         val w = action.copy(gap = 26.0, events = emptyList(), slippers = emptyList(), combo = 0)
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
-            Hud(w, target = 1500, daily = false, sprites = sprites)
+            Hud({ w }, target = 1500, daily = false, sprites = sprites)
         }
     }
 
@@ -283,7 +293,7 @@ class SlipperScreensScreenshotTest {
         )
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels(), kidSkin = KidSkin.CARNIVAL)
-            Hud(w, target = null, daily = false, sprites = sprites, kidSkin = KidSkin.CARNIVAL)
+            Hud({ w }, target = null, daily = false, sprites = sprites, kidSkin = KidSkin.CARNIVAL)
         }
     }
 
@@ -310,7 +320,11 @@ class SlipperScreensScreenshotTest {
         }, {}, {})
     }
 
-    private val daily = result(null, previousBest = 860, daily = true).copy(golden = 1, day = 20_000)
+    private val daily = result(
+        null,
+        previousBest = 860,
+        daily = true
+    ).copy(golden = 1, day = 20_000, streak = 4, errands = Errands.of(20_000).take(1))
 
     /** The run of the day's result: "Share the picture" instead of the challenge button. */
     private fun dailyResult(name: String, dark: Boolean = true) = shot(name, dark) {
@@ -360,7 +374,7 @@ class SlipperScreensScreenshotTest {
         )
         Box(Modifier.fillMaxSize()) {
             GameScene(w, sprites, Modifier.fillMaxSize(), labels = sceneLabels())
-            Hud(w, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
+            Hud({ w }, target = null, daily = false, sprites = sprites, tip = PowerKind.SANDWICH)
         }
     }
 
@@ -423,4 +437,104 @@ class SlipperScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun challengeTiedLandscapeLight() = tie("result_challenge_tie_land", dark = false)
+
+    // The largest font size Android offers: nothing may be cut off or cover the action.
+    @Test
+    @Config(fontScale = 2f)
+    fun homeLargeFont() = home("home_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun homeLargeFontLandscape() = home("home_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun actionLargeFont() = action("action_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun actionLargeFontLandscape() = action("action_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun powersLargeFont() = powers("powers_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun powersLargeFontLandscape() = powers("powers_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun resultLargeFont() = recipe("result_recipe_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun resultLargeFontLandscape() = recipe("result_recipe_font_land")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun recetarioLargeFont() = recetario("recetario_font")
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun recetarioLargeFontLandscape() = recetario("recetario_font_land")
+
+    /** A record's picture: the same card with "New record" for its occasion. */
+    private val recordRun = result(null, previousBest = 1240, daily = false).copy(day = 20_000)
+
+    private fun recordCard(name: String, dark: Boolean = true) = shot(name, dark) {
+        DailyCard(dailyCardTexts(recordRun, 20_000), rememberGameSprites(), SlipperSkin.CLASSIC, KidSkin.CLASSIC)
+    }
+
+    @Test fun recordCard() = recordCard("record_card")
+
+    @Test fun recordCardLight() = recordCard("record_card", dark = false)
+
+    private fun recordResult(name: String, dark: Boolean = true) = shot(name, dark) {
+        GameOverScreen(recordRun, SlipperSkin.CLASSIC, challenge = null, {}, {}, {})
+    }
+
+    @Test fun recordOffersThePicture() = recordResult("result_record_picture")
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun recordOffersThePictureLandscape() = recordResult("result_record_picture_land")
+
+    /** The errands, wherever the home has them: scrolled to on a phone. */
+    private fun errands(name: String, dark: Boolean = true) = compose.captureLightDark(name, dark, { isDark, screen ->
+        LilloTheme(if (isDark) KitchenDark else KitchenLight, screen)
+    }, beforeCapture = {
+        mainClock.autoAdvance = true
+        onNodeWithTag("errands").performScrollTo()
+        mainClock.autoAdvance = false
+    }) { HomeScreen(saved, today = 20_000, challenge = null, {}, {}, {}, {}, {}, {}) }
+
+    @Test fun homeErrands() = errands("home_errands")
+
+    @Test fun homeErrandsLight() = errands("home_errands", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun homeErrandsLandscape() = errands("home_errands_land")
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun homeErrandsLargeFont() = errands("home_errands_font")
+
+    private fun words(name: String, dark: Boolean = true) =
+        compose.captureScreenWithSheet(lookName(name, dark), { onNodeWithTag("recipe_4").performClick() }) {
+            LilloTheme(if (dark) KitchenDark else KitchenLight) { RecetarioScreen(saved) {} }
+        }
+
+    @Test fun grandmasWords() = words("recipe_words")
+
+    @Test fun grandmasWordsLight() = words("recipe_words", dark = false)
+
+    @Test
+    @Config(qualifiers = "+es-land")
+    fun grandmasWordsLandscape() = words("recipe_words_land")
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun grandmasWordsLargeFont() = words("recipe_words_font")
 }

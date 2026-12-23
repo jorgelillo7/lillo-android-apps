@@ -150,7 +150,8 @@ class ShareTest {
     /**
      * Links made by the released app (knockouts of 3, 16 and 64, a Swiss of 9 with a top 4, an odd
      * Swiss played to its most rounds with draws, a Swiss edited after its cut started) still
-     * decode, to the same tournament: every field, defaults included, as the released app read it.
+     * decode, to the same tournament: every field, defaults included, as the released app read it, and
+     * the fields added since at their default.
      */
     @Test
     fun linksTheReleasedAppMadeStillDecodeIdentically() {
@@ -158,7 +159,7 @@ class ShareTest {
             it.isNotBlank()
         }
         lines.chunked(3).forEach { (label, code, content) ->
-            assertEquals(content, Share.decode(code)?.toString(), label)
+            assertEquals(content.dropLast(1) + ", dropped=[])", Share.decode(code)?.toString(), label)
         }
     }
 
@@ -209,7 +210,11 @@ class ShareTest {
             Tournaments.create("s2", "Suizo", 20_000, names.take(8), Format.SWISS, random = Random(2)).copy(topCut = 8),
             t.copy(matches = t.matches.filter { it.stage == Stage.ELIMINATION && it.round == 2 && it.slot == 3 }),
             t.copy(matches = t.matches.drop(1)),
-            swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 1, 0, 1, 2))
+            swiss.copy(matches = swiss.matches + Match(Stage.ELIMINATION, 1, 0, 1, 2)),
+            t.copy(dropped = listOf(1)),
+            swiss.copy(dropped = listOf(77)),
+            swiss.copy(dropped = listOf(1, 1)),
+            swiss.copy(dropped = (1..8).toList())
         ).forEachIndexed { i, crafted ->
             assertNull(Share.decode(Share.encode(crafted)), "crafted link $i")
         }
@@ -249,7 +254,7 @@ class ShareTest {
                 assertTrue(Share.isWellFormed(t), "run $run: $t")
                 val needed = Match.needed(t.bestOf)
                 val playable = t.matches.filter { it.a != null && it.b != null }
-                t = when (random.nextInt(8)) {
+                t = when (random.nextInt(10)) {
                     0, 1, 2 -> Tournaments.pending(t).firstOrNull()?.let { m ->
                         if (random.nextBoolean()) {
                             Tournaments.record(
@@ -277,7 +282,13 @@ class ShareTest {
 
                     6 -> if (random.nextInt(4) == 0) Tournaments.unpairLastRound(t) else Tournaments.draw(t, random)
 
-                    else -> Tournaments.startTopCut(t)
+                    7 -> Tournaments.startTopCut(t)
+
+                    8 -> t.players.random(random).let { p ->
+                        if (p.id in t.dropped) Tournaments.comeBack(t, p.id) else Tournaments.drop(t, p.id)
+                    }
+
+                    else -> Tournaments.rename(t, "Run", "Chess", mapOf(1 to "Q${random.nextInt(9)}"))
                 }
             }
             assertTrue(Share.isWellFormed(t), "run $run: $t")

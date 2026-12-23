@@ -12,6 +12,9 @@ const LEGEND := "leyenda"
 const RARITIES := [COMMON, SILVER, GOLD, LEGEND]
 ## A repeated card adds a level: +1 to both stats per level, up to this many.
 const MAX_LEVEL := 3
+## trick -> the stat it makes useless, which no level raises: todo o nada lands where it is aimed,
+## and the gafe's shot never meets the keeper.
+const FIXED_BY_TRICK := {"todo_o_nada": "pun", "gafe": "pot"}
 
 ## Shooter stats: power (pot) and aim (pun). Keeper stats: reach (alc) and reflexes (ref).
 ## Tricks are read by game/shootout.gd.
@@ -86,10 +89,16 @@ static func of_rarity(rarity: String) -> Array:
 	return CARDS.filter(func(c: Dictionary) -> bool: return c.rarity == rarity)
 
 
-## A card's stat at `level` (1 to MAX_LEVEL): each level past the first adds 1, capped at 6.
+## A card's stat at `level`: each level past the first adds 1, capped at 6, but for the one its
+## trick makes useless.
 static func stat(card: Dictionary, key: String, level := 1) -> int:
 	var base: int = card.get(key, 0)
-	return mini(base + level - 1, 6)
+	return base if FIXED_BY_TRICK.get(card.get("trick", ""), "") == key else mini(base + level - 1, 6)
+
+
+## True when a level more than `level` changes one of the card's numbers.
+static func grows(card: Dictionary, level: int) -> bool:
+	return strength(card, level + 1) > strength(card, level)
 
 
 ## How good a card is, to sort a lineup: the sum of its two stats at its level.

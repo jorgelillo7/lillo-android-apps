@@ -3,11 +3,13 @@ package com.jorgelillo.stadiumevents.ui
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.platform.WidgetOffer
+import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.stadiumevents.SampleFeed
 import com.jorgelillo.stadiumevents.domain.AppState
@@ -159,4 +161,76 @@ class JaleoScreenshotTest {
     @Test
     @Config(qualifiers = "+es-land")
     fun busyTomorrowInSpanishLandscape() = shot("busy_es_landscape", state())
+
+    // The largest font size Android offers: many of the neighbours use it.
+    @Test
+    @Config(fontScale = 2f)
+    fun busyLargeFont() = shot("busy_font", state())
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun busyLargeFontLandscape() = shot("busy_font_landscape", state())
+
+    @Test
+    @Config(fontScale = 2f)
+    fun todayLargeFont() = shot("today_font", state(day = today.plusDays(1)))
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun todayLargeFontLandscape() = shot("today_font_landscape", state(day = today.plusDays(1)))
+
+    @Test
+    @Config(fontScale = 2f)
+    fun remindersOffLargeFont() = shot("reminders_off_font", state(day = today.plusDays(3)), remindersOff = true)
+
+    @Test
+    @Config(qualifiers = "+land", fontScale = 2f)
+    fun remindersOffLargeFontLandscape() = shot(
+        "reminders_off_font_landscape",
+        state(day = today.plusDays(3)),
+        remindersOff = true,
+        scrollTo = "reminders_on"
+    )
+
+    /** A quiet day from a copy over two days old. */
+    @Test fun staleCopy() = shot("stale", state(day = today.plusDays(3)).copy(stale = true))
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun staleCopyLandscape() =
+        shot("stale_landscape", state(day = today.plusDays(3)).copy(stale = true), scrollTo = "check_again")
+
+    @Test fun staleCopyDark() = shot("stale_dark", state(day = today.plusDays(3)).copy(stale = true), dark = true)
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun staleCopyLargeFont() =
+        shot("stale_font", state(day = today.plusDays(3)).copy(stale = true), scrollTo = "check_again")
+
+    private fun sheet(name: String, dark: Boolean = false) {
+        val state = state().let { s ->
+            val first = s.upcoming.first()
+            val page = "https://www.riyadhairmetropolitano.com/eventos/betis"
+            s.copy(upcoming = listOf(first.copy(event = first.event.copy(url = page))))
+        }
+        compose.captureScreenWithSheet(name, {
+            onNodeWithTag("upcoming_${state.upcoming.first().event.id}").performScrollTo().performClick()
+        }) {
+            LilloTheme(if (dark) JaleoDark else JaleoLight) {
+                JaleoScreen(state, if (dark) DarkPalette else LightPalette, onAbout = {}, onRetry = {})
+            }
+        }
+    }
+
+    @Test fun eventSheet() = sheet("event_sheet")
+
+    @Test fun eventSheetDark() = sheet("event_sheet_dark", dark = true)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun eventSheetLandscape() = sheet("event_sheet_landscape")
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun eventSheetLargeFont() = sheet("event_sheet_font")
 }

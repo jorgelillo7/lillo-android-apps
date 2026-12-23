@@ -9,12 +9,18 @@
     <string name="answer_busy">YES, it\'ll be busy</string>
     <string name="answer_maybe">MAYBE busy</string>
     <string name="answer_calm">NO, a quiet day</string>
+    <string name="answer_calm_stale">PROBABLY not</string>
     <string name="calm_line">Nothing on at the stadium</string>
     <string name="calm_reminder">We\'ll let you know the evening before if there is</string>
     <string name="reminders_off">Reminders are off: we can\'t let you know the evening before</string>
     <string name="reminders_turn_on">Turn on reminders</string>
+    <string name="calm_stale">Last checked on %1$s: something may have been announced since</string>
     <string name="upcoming_title">Next busy days</string>
     <string name="upcoming_none">No busy days announced yet</string>
+    <string name="upcoming_open">See and share</string>
+    <string name="share_event">Tell someone</string>
+    <string name="official_page">Official page</string>
+    <string name="share_message" translatable="false">%1$s. %2$s</string>
 
     <string name="kind_match">Match</string>
     <string name="kind_final">Final</string>
@@ -52,8 +58,16 @@
     <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_today">Today</string>
     <string name="widget_calm">Quiet day</string>
+    <string name="widget_calm_stale">Quiet day?</string>
     <string name="widget_calm_line">Nothing at the stadium</string>
-    <string name="widget_maybe">Maybe a %1$s</string>
+    <string name="widget_stale">Not checked since %1$s</string>
+    <string name="widget_stale_short">Not checked</string>
+    <string name="widget_maybe_match">Maybe a match</string>
+    <string name="widget_maybe_final">Maybe a final</string>
+    <string name="widget_maybe_concert">Maybe a concert</string>
+    <!-- One row high: "Match?" -->
+    <string name="widget_maybe_short">%1$s?</string>
+    <string name="widget_maybe_other">Maybe an event</string>
     <string name="widget_empty">Open the app</string>
 
     <string name="action_about">About</string>

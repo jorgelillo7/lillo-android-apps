@@ -4,7 +4,7 @@ const PATH := "user://test_progress.cfg"
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PATH)
+	LilloSettings.wipe(PATH)
 
 
 func test_a_level_is_the_same_every_time() -> void:

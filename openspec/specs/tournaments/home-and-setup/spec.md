@@ -4,7 +4,7 @@ The home that summarises the library, the setup screen that starts a tournament 
 
 - **Source:** `apps/tournaments/app/` (`ui/home/`, `ui/setup/`, `ui/stats/`)
 - **Verified by:** `apps/tournaments/app/src/test/` (`HomeScreenTest`, `NewTournamentScreenTest`,
-  `StatsScreenTest`, `TournamentScreensScreenshotTest`)
+  `StatsScreenTest`, `TournamentScreensScreenshotTest`, `SetupAndSwissScreenshotTest`)
 
 ---
 
@@ -45,6 +45,10 @@ changes it.
   `gamesPlayedBeforeAreChipsThatFillTheGameAndTapAgainClearsIt`, `aKnockoutThatIsNotAPowerOfTwoSaysHowManyGetABye`,
   `theDatePickerKeepsTheDayWhenOkedUntouchedOrCancelled`
 
+#### Scenario: a screen reader changes the rounds
+- **WHEN** a Swiss of six is set up **THEN** the buttons beside the rounds read "One round more" and "One round less", and take 3 to 4 and back
+- *Verifies:* `theRoundsButtonsSayWhatTheyChange`
+
 ### Requirement: The hall of fame can be narrowed to one game
 
 The hall of fame SHALL list every player of every tournament with the number of tournaments
@@ -58,3 +62,27 @@ be no chips.
 - **WHEN** no tournament names a game **THEN** there are no filter chips
 - *Verifies:* `withNoFilterEveryPlayerOfEveryGameIsRanked`, `aGameChipNarrowsTheBoardToThatGame`,
   `withNoGamesThereAreNoFilterChips`
+
+### Requirement: A league is everyone against everyone
+
+Setup SHALL offer "League" beside the knockout and the Swiss: a Swiss set to all the rounds its
+field has and no knockout, with nothing else to choose, stored and paired as any Swiss set so. A
+Swiss of three or more players set that way SHALL be called a league wherever the format is named. With large fonts
+the formats SHALL wrap instead of being cut.
+
+#### Scenario: the preset
+- **WHEN** a league of six is set up **THEN** no rounds or cut are asked, and it is created with five rounds and no cut
+- **WHEN** a league of three to eight is played **THEN** everyone meets everyone once; a Swiss of the recommended rounds, one with a cut and a knockout are no league
+- *Verifies:* `aLeagueIsCreatedWithAllItsRoundsAndNoCut`, `aLeagueIsASwissWhereEveryoneMeetsEveryoneOnce`,
+  `setupLeague`, `setupLeagueLight`, `setupLeagueLandscape`, `setupLeagueLargeFont`
+
+### Requirement: The same people can play again
+
+A tournament that is over SHALL offer another with the same players: setup opens with its players,
+game, format, best-of, rounds and cut filled in, to change or start as they are, and a name and day
+of its own. A name repeated in it, which only a crafted link can bring, SHALL be there once. On short screens the offer is only in the menu, where the bracket needs the height.
+
+#### Scenario: again
+- **WHEN** a Swiss of eight with a cut is played again **THEN** the new tournament has its players and settings, another id and another name
+- **WHEN** a finished knockout's button is tapped and Start pressed **THEN** a second tournament with the same names is stored and is not over
+- *Verifies:* `playingAgainAfterALinkWithRepeatedNamesHasEachOnce`, `playingAgainStartsWithTheSamePeopleAndSettings`, `aNameIsFixedAfterTheDrawAndTheSamePeoplePlayAgain`

@@ -1768,7 +1768,7 @@ func test_a_fight_explains_each_thing_once_when_it_first_shows() -> void:
 
 func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
 	var path := "user://test_slots.cfg"
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	LilloSettings.wipe(path)
 	var old := LillomonSave.new()
 	old.keep(LillomonMonster.new("cangrillo", 9))
 	LilloSettings.write(LillomonSave.KEY, old.to_dict(), path)
@@ -1787,7 +1787,7 @@ func test_three_games_are_kept_apart_and_the_first_is_the_old_one() -> void:
 	assert_true(LillomonSave.load_from(path, 0).started(), "erasing one leaves the others alone")
 	LillomonSave.remember_slot(2, path)
 	assert_eq(LillomonSave.last_slot(path), 2)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	LilloSettings.wipe(path)
 
 
 func test_the_hit_after_a_rest_lands_half_as_hard_again_and_only_that_one() -> void:
@@ -1861,3 +1861,194 @@ func test_a_technique_s_page_says_what_its_state_does_in_a_whole_phrase() -> voi
 	for id: String in LillomonTechniques.FAMILIES:
 		for r in LillomonTechniques.RANK_LEVELS.size():
 			assert_ne(LillomonTechniques.label(id, r, "es"), texts.t("don_sacudida"), "a technique and a don do not share a name")
+
+
+## A game as phones hold it, past the rival's first fight.
+func _kept_game(changes := {}) -> Dictionary:
+	var kept := {"version": 6, "hero": "chica", "party": [{"species": "cangrillo", "level": 5, "hp": 9, "aliento": 4, "xp": 12}],
+		"bag": {"pipas": 1}, "money": 7, "stamps": [], "captures": 1, "flags": {"starter": "cangrillo", "rival": true},
+		"map": "humedal", "x": 10, "y": 2, "rest": ["", 0, 0], "difficulty": "normal"}
+	kept.merge(changes, true)
+	return kept
+
+
+func test_a_game_left_in_the_first_scene_gets_what_it_lacked_once() -> void:
+	for version in [1, 3, 5, 6]:
+		var save := LillomonSave.from_dict(_kept_game({"version": version, "flags": {"starter": "cangrillo"}, "captures": 3}))
+		assert_true(save.mend(), "version %d" % version)
+		assert_eq(save.goal()[0], "goal_rival", "the story goes on, with the creatures already caught")
+		assert_eq(save.bag, {"pipas": 6, "bocata": 3, "cantimplora": 2}, "the first bag on top of what it had")
+		assert_eq(save.money, 7 + LillomonSave.POCKET_MONEY)
+		assert_eq(save.lead().hp, save.lead().max_hp())
+		assert_eq([save.map, save.at], ["humedal", Vector2i(10, 2)], "where it was")
+		var again := LillomonSave.from_dict(save.to_dict())
+		assert_false(again.mend(), "and only once")
+		assert_eq(again.to_dict(), save.to_dict())
+
+
+func test_a_leader_beaten_without_a_stamp_gives_it_on_opening_the_game_once() -> void:
+	var save := LillomonSave.from_dict(_kept_game({"flags": {"rival": true, "rematch": true, "sanfer": true, "beat_hilaria": true}}))
+	assert_eq(save.goal()[0], "goal_stamp", "stuck: she does not fight again")
+	assert_true(save.mend())
+	assert_eq(save.stamps, ["pano"])
+	assert_eq(save.money, 7, "coins cannot be told apart from paid ones, so none are given")
+	assert_eq(save.goal()[0], "goal_done")
+	assert_false(LillomonSave.from_dict(save.to_dict()).mend())
+
+
+func test_a_game_saved_with_its_whole_team_down_opens_healed_where_it_last_rested() -> void:
+	var down := [{"species": "cangrillo", "level": 5, "hp": 0}, {"species": "ciguin", "level": 4, "hp": 0}]
+	var save := LillomonSave.from_dict(_kept_game({"party": down}))
+	assert_true(save.mend())
+	assert_false(save.worn_out())
+	assert_eq([save.map, save.at], LillomonMaps.HOME, "at home when it never rested")
+	save = LillomonSave.from_dict(_kept_game({"party": down, "rest": ["realsitio", 20, 16]}))
+	assert_true(save.mend())
+	assert_eq([save.map, save.at], ["realsitio", Vector2i(20, 16)])
+
+
+func test_a_healthy_game_is_never_mended() -> void:
+	var healthy := {
+		"nobody yet": _kept_game({"party": [], "flags": {}}),
+		"never played": {},
+		"an old one": _kept_game({"version": 1}),
+		"before the leader": _kept_game({"flags": {"rival": true, "rematch": true, "beat_aprendiz_1": true}}),
+		"stamped": _kept_game({"flags": {"rival": true, "beat_hilaria": true}, "stamps": ["pano"]}),
+		"champion": _kept_game({"flags": {"rival": true, "beat_luisin": true}}),
+		"one down": _kept_game({"party": [{"species": "cangrillo", "level": 5, "hp": 0}, {"species": "ciguin", "level": 4}]}),
+	}
+	for which: String in healthy:
+		var save := LillomonSave.from_dict(healthy[which])
+		var before := save.to_dict().duplicate(true)
+		assert_false(save.mend(), which)
+		assert_eq(save.to_dict(), before, which)
+
+
+func test_a_game_on_hold_is_stored_as_it_was_until_it_is_released() -> void:
+	var path := "user://test_lillomon_hold.cfg"
+	var save := LillomonSave.from_dict(_kept_game())
+	var before := save.to_dict().duplicate(true)
+	save.hold()
+	save.lead().gain(500)
+	save.give({"bocata": 2})
+	save.flags["rematch"] = true
+	save.money = 900
+	save.hold()
+	save.played = 60.0
+	save.store(path)
+	before.played = 60
+	assert_eq(LillomonSave.load_from(path).to_dict(), before, "all but the time played, which goes on")
+	save.release()
+	save.store(path)
+	assert_eq(LillomonSave.load_from(path).to_dict(), save.to_dict())
+	LilloSettings.wipe(path)
+
+
+func test_a_foe_and_the_player_may_change_creature_on_the_same_turn() -> void:
+	for seed_value in range(1, 20):
+		var party := [LillomonMonster.new("cardillo", 12), LillomonMonster.new("chispin", 12)]
+		var foes := [LillomonMonster.new("liebarro", 12), LillomonMonster.new("madejo", 12)]
+		var battle := LillomonBattle.new(party, foes, false, seed_value)
+		battle.set_up("normal", true, 0)
+		assert_not_null(battle._foe_answer(), "it means to change against the plant")
+		party.reverse()
+		var events := battle.turn(LillomonBattle.SWITCH + "0")
+		assert_eq(events.map(func(e: Dictionary) -> String: return e.type + ":" + str(e.get("who", ""))).slice(0, 2), ["switch:mine", "switch:foe"])
+		assert_eq(battle.foe, foes[1], "the one it set out to send")
+		assert_false(battle.turn(LillomonTechniques.REST).is_empty(), "and the fight goes on")
+
+
+## Plays fights between random teams with random choices, all from one seed, and returns the
+## faults found in the rules: what -> how many times.
+func _random_fights(fights: int, seed_value: int) -> Dictionary:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_value
+	var species: Array = LillomonBestiary.SPECIES.keys()
+	var faults := {}
+	var fault := func(what: String) -> void: faults[what] = int(faults.get(what, 0)) + 1
+	var team := func(size: int, top: int) -> Array:
+		var out: Array = []
+		for i in size:
+			var m := LillomonMonster.new(species[dice.randi() % species.size()], dice.randi_range(2, top))
+			m.temperament = LillomonElements.TEMPERAMENTS.keys()[dice.randi() % 3]
+			if dice.randf() < 0.4:
+				m.train()
+			out.append(m)
+		return out
+	for n in fights:
+		var wild := dice.randf() < 0.3
+		var party: Array = team.call(dice.randi_range(1, 5), 50)
+		var foes: Array = team.call(1 if wild else dice.randi_range(1, 6), 60)
+		var bag := {}
+		for item: String in LillomonItems.ORDER:
+			bag[item] = dice.randi_range(0, 2)
+		var battle := LillomonBattle.new(party, foes, wild, dice.randi() + 1, bag)
+		battle.set_up(LillomonBattle.DIFFICULTY.keys()[dice.randi() % 3], not wild and dice.randf() < 0.5, dice.randi_range(0, 2))
+		var turns := 0
+		while not battle.over():
+			turns += 1
+			if turns > 400:
+				fault.call("a fight that does not end")
+				break
+			var choice := _random_choice(battle, dice)
+			battle.turn(choice)
+			if battle.foe == null or battle.mine == null:
+				fault.call("nobody out after " + choice)
+				break
+			for m: LillomonMonster in party + foes:
+				if m.hp < 0 or m.hp > m.max_hp() or m.aliento < 0 or m.aliento > m.max_aliento():
+					fault.call("health or breath out of range after " + choice)
+			if not battle.over() and battle.yielded == null:
+				if battle.mine.fainted() and not battle.must_switch:
+					fault.call("a fallen creature out and no change asked")
+				if battle.foe.fainted():
+					fault.call("a fallen foe still out")
+		if battle.over() and battle.rewards().any(func(share: Array) -> bool: return share[1] < 0):
+			fault.call("a reward under nothing")
+	return faults
+
+
+func _random_choice(battle: LillomonBattle, dice: RandomNumberGenerator) -> String:
+	if battle.yielded != null:
+		return LillomonBattle.LEAVE if dice.randf() < 0.3 or battle.treats().is_empty() else LillomonBattle.ITEM + battle.treats()[0]
+	if battle.must_switch:
+		var able := range(battle.party.size()).filter(func(i: int) -> bool: return not battle.party[i].fainted())
+		return LillomonBattle.SWITCH + str(able[dice.randi() % able.size()])
+	var roll := dice.randf()
+	if roll < 0.6:
+		var known: Array = battle.mine.techniques()
+		return LillomonBattle.at(known[dice.randi() % known.size()], dice.randi_range(0, 2))
+	if roll < 0.72:
+		return LillomonTechniques.REST
+	if roll < 0.87:
+		return LillomonBattle.SWITCH + str(dice.randi() % battle.party.size())
+	return LillomonBattle.ITEM + LillomonItems.ORDER[dice.randi() % LillomonItems.ORDER.size()]
+
+
+func test_random_fights_never_break_the_rules() -> void:
+	assert_eq(_random_fights(600, 12345), {})
+
+
+func test_a_page_reads_both_elements_of_a_creature_together() -> void:
+	for element: String in LillomonElements.BEATS:
+		assert_eq_deep(LillomonElements.loses_to([element]), LillomonElements.BEATS.keys().filter(
+			func(e: String) -> bool: return LillomonElements.BEATS[e].has(element)))
+	assert_eq(LillomonBestiary.elements("campanaria"), ["viento", "luz"])
+	assert_eq(LillomonElements.beats(["viento", "luz"]), ["tierra", "oscuridad"], "what either of them beats")
+	assert_eq(LillomonElements.loses_to(["viento", "luz"]), ["roca", "oscuridad"])
+	assert_eq(LillomonElements.loses_to(["agua", "planta"]).has("rayo"), LillomonElements.against("rayo", ["agua", "planta"]) > 1.0 + LillomonElements.EVEN,
+		"one element may cover the other")
+
+
+func test_an_erased_game_does_not_come_back_from_the_backup() -> void:
+	var path := "user://test_lillomon_erased.cfg"
+	LilloSettings.wipe(path)
+	LilloSettings.settled = 0.0
+	var save := LillomonSave.from_dict(_kept_game())
+	save.store(path)
+	save.store(path)
+	LillomonSave.erase(path)
+	LilloSettings.settled = 30.0
+	DirAccess.remove_absolute(path)
+	assert_false(LillomonSave.load_from(path).started())
+	LilloSettings.wipe(path)

@@ -91,8 +91,18 @@ data class Tournament(
     @SerialName("tc") val topCut: Int = 0,
     @SerialName("m") val matches: List<Match> = emptyList(),
     /** Bumped on every change: when a tournament is imported again, the newest copy wins. */
-    @SerialName("v") val revision: Int = 0
+    @SerialName("v") val revision: Int = 0,
+    /**
+     * Swiss only: players who left, by id. They keep their results and their place in the table and
+     * are not paired again. An app from before this field pairs them as if they were still there.
+     */
+    @SerialName("dr") val dropped: List<Int> = emptyList()
 ) {
+    /** Everyone plays everyone once: a Swiss set to all its rounds and no knockout after it. */
+    val isLeague: Boolean
+        get() = format == Format.SWISS && topCut == 0 && players.size > 2 &&
+            swissRounds == Swiss.maxRounds(players.size)
+
     fun player(id: Int?): Player? = players.firstOrNull { it.id == id }
 
     fun round(stage: Stage, round: Int): List<Match> = matches.filter {
@@ -101,23 +111,26 @@ data class Tournament(
 
     val eliminationRounds: Int get() = matches.filter { it.stage == Stage.ELIMINATION }.maxOfOrNull { it.round } ?: 0
 
-    /** The champion, once the final is decided. */
-    val champion: Int?
+    /**
+     * Who won: the final's winner or, in a Swiss without a cut, every player level at the top on
+     * points and all the tie-breakers. Empty until it is decided.
+     */
+    val champions: List<Int>
         get() {
             val last = eliminationRounds
-            if (last ==
-                0
-            ) {
-                return if (format == Format.SWISS && topCut == 0 &&
-                    isSwissOver
-                ) {
-                    Standings.of(this).firstOrNull()?.player
-                } else {
-                    null
+            return when {
+                last > 0 -> listOfNotNull(round(Stage.ELIMINATION, last).singleOrNull()?.winner(bestOf))
+
+                format == Format.SWISS && topCut == 0 && isSwissOver -> Standings.of(this).let { table ->
+                    table.takeWhile { it.isLevelWith(table.first()) }.map { it.player }
                 }
+
+                else -> emptyList()
             }
-            return round(Stage.ELIMINATION, last).singleOrNull()?.winner(bestOf)
         }
+
+    /** The one champion; null until it is decided, or when the title is shared ([champions]). */
+    val champion: Int? get() = champions.singleOrNull()
 
     val isSwissOver: Boolean
         get() = format == Format.SWISS &&
@@ -125,7 +138,7 @@ data class Tournament(
                 round(Stage.SWISS, r).let { it.isNotEmpty() && it.all { m -> m.isDone(bestOf) } }
             }
 
-    val isOver: Boolean get() = champion != null
+    val isOver: Boolean get() = champions.isNotEmpty()
 
     /** Matches with a result (byes don't count). */
     val playedMatches: Int get() = matches.count { !it.isBye && it.isDone(bestOf) }

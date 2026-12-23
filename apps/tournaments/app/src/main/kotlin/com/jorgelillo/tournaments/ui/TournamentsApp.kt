@@ -21,6 +21,7 @@ import com.jorgelillo.tournaments.domain.Library
 import com.jorgelillo.tournaments.ui.home.AboutSheet
 import com.jorgelillo.tournaments.ui.home.HomeScreen
 import com.jorgelillo.tournaments.ui.home.ReplaceDialog
+import com.jorgelillo.tournaments.ui.setup.EditNamesScreen
 import com.jorgelillo.tournaments.ui.setup.NewTournamentScreen
 import com.jorgelillo.tournaments.ui.stats.StatsScreen
 import com.jorgelillo.tournaments.ui.tournament.TournamentScreen
@@ -35,7 +36,13 @@ private const val MISSING_GRACE_MILLIS = 600L
 internal data object Home
 
 @Serializable
-internal data object NewTournament
+internal data class NewTournament(
+    /** The tournament to play again with the same players. */
+    val again: String? = null
+)
+
+@Serializable
+internal data class EditNames(val id: String)
 
 @Serializable
 internal data class TournamentRoute(val id: String)
@@ -76,13 +83,13 @@ internal fun TournamentsApp(vm: TournamentsViewModel) {
             HomeScreen(
                 library = current,
                 onOpen = { nav.navigate(TournamentRoute(it.id)) },
-                onNew = { nav.navigate(NewTournament) },
+                onNew = { nav.navigate(NewTournament()) },
                 onImport = { showImport = true },
                 onStats = { nav.navigate(Stats) },
                 onAbout = { showAbout = true }
             )
         }
-        composable<NewTournament> {
+        composable<NewTournament> { entry ->
             var saving by remember { mutableStateOf(false) }
             NewTournamentScreen(
                 library = current,
@@ -94,6 +101,19 @@ internal fun TournamentsApp(vm: TournamentsViewModel) {
                         nav.popBackStack()
                         nav.navigate(TournamentRoute(t.id))
                     }
+                },
+                onBack = { nav.popBackStack() },
+                from = entry.toRoute<NewTournament>().again?.let(current::tournament)
+            )
+        }
+        composable<EditNames> { entry ->
+            val id = entry.toRoute<EditNames>().id
+            val t = current.tournament(id) ?: return@composable
+            EditNamesScreen(
+                t = t,
+                onSave = { change ->
+                    vm.change(id, change)
+                    nav.popBackStack()
                 },
                 onBack = { nav.popBackStack() }
             )
@@ -115,7 +135,9 @@ internal fun TournamentsApp(vm: TournamentsViewModel) {
                     nav.popBackStack()
                     vm.delete(t.id)
                 },
-                onBack = { nav.popBackStack() }
+                onBack = { nav.popBackStack() },
+                onEditNames = { nav.navigate(EditNames(t.id)) },
+                onAgain = { nav.navigate(NewTournament(again = t.id)) }
             )
         }
         composable<Stats> {

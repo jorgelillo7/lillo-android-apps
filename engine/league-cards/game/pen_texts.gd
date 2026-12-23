@@ -35,6 +35,10 @@ const CREDITS := [
 const AGAINST_THE_AI := ["pillo", "audio"]
 const AGAINST_THE_AI_NOTE := "«%s» solo funciona contra la máquina"
 
+## What the pillo sees, by where the rival's keeper will go: left, centre, right.
+const TELL := ["%s le ha pillado: se va a la izquierda", "%s le ha pillado: se queda en el centro",
+	"%s le ha pillado: se va a la derecha"]
+
 const SHOOT_HELP := "Arrastra el dedo a la portería y suelta para chutar"
 const KEEP_HELP := "Toca izquierda, centro o derecha para tirarte"
 const PICK_HELP := "Elige quién tira"

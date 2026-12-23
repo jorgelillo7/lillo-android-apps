@@ -3,6 +3,7 @@ package com.jorgelillo.tournaments.domain
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
+import kotlin.math.round
 import kotlin.random.Random
 
 /**
@@ -21,15 +22,42 @@ data class Standing(
     val gameWinRate: Double,
     /** Opponents' game-win percentage, the third. */
     val opponentsGameWinRate: Double
-)
+) {
+    /** Nothing in the rules separates the two: same points and same tie-breakers. */
+    fun isLevelWith(other: Standing): Boolean = points == other.points &&
+        opponentsWinRate == other.opponentsWinRate &&
+        gameWinRate == other.gameWinRate &&
+        opponentsGameWinRate == other.opponentsGameWinRate
+}
 
 object Standings {
     const val WIN = 3
     const val DRAW = 1
     private const val FLOOR = 1.0 / 3
 
+    /** The table decides the title: every round of a Swiss without a cut is in. */
+    private fun decides(t: Tournament): Boolean = t.format == Format.SWISS && t.topCut == 0 && t.isSwissOver
+
+    /**
+     * The place of each row of [table] (`of(t)`): in a finished Swiss without a cut, players level on
+     * everything share theirs (1, 1, 3); before that, or with a cut to seed, one each, in table order.
+     */
+    fun places(t: Tournament, table: List<Standing>): List<Int> {
+        val decides = decides(t)
+        return table.mapIndexed { i, row -> if (decides) table.indexOfFirst(row::isLevelWith) + 1 else i + 1 }
+    }
+
     /** Ranking after the Swiss rounds played so far (or of all matches in an elimination). */
     fun of(t: Tournament): List<Standing> {
+        val decides = decides(t)
+
+        // An average's last digits depend on the order it is added up in: rounded, equal ones are equal.
+        // Only for the title: while rounds are still paired, the pairings stay the released ones.
+        fun mean(rates: List<Double>): Double = when {
+            rates.isEmpty() -> 0.0
+            decides -> round(rates.average() * 1e9) / 1e9
+            else -> rates.average()
+        }
         val stage = if (t.format == Format.SWISS) Stage.SWISS else Stage.ELIMINATION
         val played = t.matches.filter { it.stage == stage && it.isDone(t.bestOf) }
         fun record(p: Int): Triple<Int, Int, Int> {
@@ -66,9 +94,9 @@ object Standings {
                 wins = w,
                 draws = d,
                 losses = l,
-                opponentsWinRate = if (opponents.isEmpty()) 0.0 else opponents.map(::matchWinRate).average(),
+                opponentsWinRate = mean(opponents.map(::matchWinRate)),
                 gameWinRate = gameWinRate(p),
-                opponentsGameWinRate = if (opponents.isEmpty()) 0.0 else opponents.map(::gameWinRate).average()
+                opponentsGameWinRate = mean(opponents.map(::gameWinRate))
             )
         }.sortedWith(
             compareByDescending<Standing> { it.points }
@@ -104,13 +132,18 @@ object Swiss {
      * avoids a rematch each player takes the nearest one not met, else the nearest. A Swiss set to
      * [usesRotation]'s counts follows a round-robin rotation seated from round 1 instead (no
      * rematch, one bye each), each round the unused one closest to the standings; one whose rounds
-     * don't follow it (paired by an earlier version) goes by points.
+     * don't follow it (paired by an earlier version) goes by points. Players who left
+     * ([Tournament.dropped]) are not paired: in the rotation, whoever was to meet one has the bye.
      */
     fun pairRound(t: Tournament, round: Int, random: Random): List<Match> {
         val previous = t.matches.filter { it.stage == Stage.SWISS && it.round < round }
-        val ranking = if (round == 1) t.players.map { it.id }.shuffled(random) else Standings.of(t).map { it.player }
+        val ranking = if (round == 1) {
+            t.players.map { it.id }.shuffled(random)
+        } else {
+            Standings.of(t).map { it.player }.filterNot { it in t.dropped }
+        }
         if (round > 1 && usesRotation(t.players.size, t.swissRounds)) {
-            RoundRobin.of(previous, t.players.size)?.next(previous, ranking)?.let {
+            RoundRobin.of(previous, t.players.size)?.next(ranking)?.let {
                 return toMatches(round, it, ranking)
             }
         }
@@ -121,7 +154,12 @@ object Swiss {
         val extraRound = round > recommendedRounds(t.players.size)
         val byeCandidates: List<Int?> = when {
             ranking.size % 2 == 0 -> listOf(null)
+
+            // With someone gone the usual bye can leave only rematches: every other one is tried, a second bye last.
+            t.dropped.isNotEmpty() -> ranking.reversed().sortedBy { it in hadBye }
+
             !extraRound -> listOf(ranking.lastOrNull { it !in hadBye } ?: ranking.last())
+
             else -> ranking.reversed().filter { it !in hadBye }.ifEmpty { listOf(ranking.last()) }
         }
         val budget = Budget(SEARCH_STEPS)
@@ -132,7 +170,13 @@ object Swiss {
         }
         val bye = byeCandidates.first()
         val pool = ranking.filter { it != bye }
-        val fallback = if (extraRound) fewestRematches(pool, played) else pool.chunked(2).map { it[0] to it[1] }
+        val fallback = if (extraRound ||
+            t.dropped.isNotEmpty()
+        ) {
+            fewestRematches(pool, played)
+        } else {
+            pool.chunked(2).map { it[0] to it[1] }
+        }
         return toMatches(round, fallback + (bye to null), ranking)
     }
 
@@ -188,9 +232,10 @@ object Swiss {
 
     /**
      * The circle method: seat 0 stays, the others turn one seat each round, seat i meets seat
-     * m - 1 - i. With an odd field seat 0 is empty: whoever faces it has the bye.
+     * m - 1 - i. With an odd field seat 0 is empty: whoever faces it has the bye. [used]: the rounds
+     * of the rotation already played.
      */
-    private class RoundRobin(private val seats: List<Int?>) {
+    private class RoundRobin(private val seats: List<Int?>, private val used: Set<Set<Set<Int?>>> = emptySet()) {
         private val size = seats.size
 
         fun round(k: Int): Set<Set<Int?>> {
@@ -199,8 +244,7 @@ object Swiss {
         }
 
         /** The unused rotation round whose pairs are closest in the standings, or null if none is left. */
-        fun next(previous: List<Match>, ranking: List<Int>): List<Pair<Int?, Int?>>? {
-            val used = previous.groupBy { it.round }.values.map { pairsOf(it) }.toSet()
+        fun next(ranking: List<Int>): List<Pair<Int?, Int?>>? {
             val rank = ranking.withIndex().associate { (i, p) -> p to i }
             fun distance(pair: Set<Int?>): Int {
                 val (x, y) = pair.toList().let { it[0] to it.getOrNull(1) }
@@ -211,16 +255,23 @@ object Swiss {
                 }
             }
             return (1 until size - 1).map(::round).filter { it !in used }
+                .map { it.seating(ranking.toSet()) }
                 .minByOrNull { r -> r.sumOf(::distance) }
                 ?.map { pair -> pair.toList().let { it[0] to it.getOrNull(1) } }
         }
 
         companion object {
+            /** This round with only [present] at the tables: whoever faces someone absent has the bye. */
+            private fun Set<Set<Int?>>.seating(present: Set<Int?>): Set<Set<Int?>> = mapNotNull { pair ->
+                val seated = pair.filter { it in present }
+                seated.takeIf { it.isNotEmpty() }?.let { if (it.size == 1) setOf(it.single(), null) else it.toSet() }
+            }.toSet()
+
             private fun pairsOf(round: List<Match>): Set<Set<Int?>> = round.map { setOf(it.a, it.b) }.toSet()
 
             /**
-             * The rotation seated from round 1, if every round so far is one of its rounds;
-             * null for a tournament paired otherwise.
+             * The rotation seated from round 1, if every round so far is one of its rounds (as those
+             * still there then played it); null for a tournament paired otherwise.
              */
             fun of(previous: List<Match>, players: Int): RoundRobin? {
                 val first = previous.filter { it.round == 1 }.sortedBy { it.slot }
@@ -236,14 +287,35 @@ object Swiss {
                 }
                 val robin = RoundRobin(seats.toList())
                 val rounds = (0 until size - 1).map(robin::round).toSet()
-                val played = previous.groupBy { it.round }.values.map(::pairsOf)
-                return robin.takeIf { played.all { it in rounds } && played.toSet().size == played.size }
+                val used = mutableSetOf<Set<Set<Int?>>>()
+                for (played in previous.groupBy { it.round }.values.map(::pairsOf)) {
+                    val present = played.flatten().filterNotNull().toSet()
+                    used += rounds.firstOrNull { it !in used && it.seating(present) == played } ?: return null
+                }
+                return RoundRobin(seats.toList(), used)
             }
         }
     }
 
-    /** Top-cut seeds: the best [cut] players of the Swiss table, in order. */
-    fun topCut(t: Tournament, cut: Int): List<Int> = Standings.of(t).take(cut).map { it.player }
+    /** Who goes through the top cut: those in the bracket or, before it is drawn, who would be ([topCut]). */
+    fun throughCut(t: Tournament): Set<Int> = when {
+        t.topCut == 0 -> emptySet()
+        t.eliminationRounds == 0 -> topCut(t, t.topCut).toSet()
+        else -> t.round(Stage.ELIMINATION, 1).flatMap { listOfNotNull(it.a, it.b) }.toSet()
+    }
+
+    /**
+     * The row of [table] the cut's line goes under: the last player who goes through, further down
+     * when someone above has left. -1 when no line is due: no cut, or nobody is left out.
+     */
+    fun cutRow(t: Tournament, table: List<Standing>): Int {
+        val through = throughCut(t)
+        return table.indexOfLast { it.player in through }.takeIf { it < table.lastIndex } ?: -1
+    }
+
+    /** Top-cut seeds: the best [cut] players of the Swiss table, in order; those who left only if nobody else is. */
+    fun topCut(t: Tournament, cut: Int): List<Int> =
+        Standings.of(t).map { it.player }.sortedBy { it in t.dropped }.take(cut)
 
     private const val SEARCH_STEPS = 50_000
 }

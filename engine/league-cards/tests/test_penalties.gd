@@ -64,6 +64,22 @@ func test_better_aim_lands_nearer_the_target() -> void:
 	assert_lt(near[1], near[0] * 0.6, "La Gacela (aim 5) is far tighter than a 3-aim reserve")
 
 
+func test_every_point_of_aim_lands_nearer_than_the_one_below() -> void:
+	var before := INF
+	for aim in range(1, 7):
+		assert_lt(Shootout.SCATTER[aim - 1], before, "aim %d" % aim)
+		before = Shootout.SCATTER[aim - 1]
+	var far := {2: 0.0, 3: 0.0}
+	for level: int in far:
+		for n in 200:
+			var side := [{"id": "bisonte", "level": level}]
+			var s := Shootout.new(side, {"id": "candado", "level": 1}, side, {"id": "candado", "level": 1}, "manu", n)
+			far[level] += (s.kick(0, 0, Vector2(0.5, 0.5), Shootout.CENTRE).at - Vector2(0.5, 0.5)).length()
+	assert_lt(far[3], far[2] * 0.6, "aim 6 against aim 5")
+	assert_eq(Shootout.scatter({"id": "gacela", "level": 1}), Shootout.SCATTER[4] * 0.5, "the colocador halves it")
+	assert_eq(Shootout.scatter({"id": "ruben", "level": 1}), 0.0, "todo o nada lands where it is aimed")
+
+
 func test_five_kicks_each_then_sudden_death_and_it_stops_once_decided() -> void:
 	var s := _game()
 	# Side 0 scores everything, side 1 misses everything: 3-0 after three each is decided.
@@ -105,6 +121,23 @@ func test_the_same_seed_gives_the_same_shootout() -> void:
 		assert_eq(a.ai_dive(0), b.ai_dive(0))
 		assert_eq(a.ai_aim(0), b.ai_aim(0))
 		assert_eq(a.kick(0, 0, Vector2(0.5, 0.5), Shootout.LEFT).at, b.kick(0, 0, Vector2(0.5, 0.5), Shootout.LEFT).at)
+
+
+func test_the_dive_belongs_to_the_shooter_who_takes_the_kick() -> void:
+	# How often the pillo's tell, his own dive, is also the dive another shooter meets, against how
+	# often two different shootouts agree.
+	var team := [{"id": "bisonte", "level": 1}, {"id": "canterano_a", "level": 1}, {"id": "canterano_b", "level": 1}]
+	var keeper := {"id": "portero_a", "level": 1}
+	var same := 0
+	var chance := 0
+	for n in 2000:
+		var who: String = ["guest", "fabio", "javi", "lucen"][n % 4]
+		var s := Shootout.new(team, keeper, team, keeper, who, n)
+		var tell := s.ai_dive(0)
+		assert_eq(s.ai_dive(0), tell, "asked again, the same")
+		same += int(tell == s.ai_dive(1 + n % 2))
+		chance += int(tell == Shootout.new(team, keeper, team, keeper, who, n + 777777).ai_dive(1 + n % 2))
+	assert_almost_eq(same / 2000.0, chance / 2000.0, 0.05)
 
 
 func test_the_reglamento_repeats_one_miss_a_shootout() -> void:
@@ -323,6 +356,37 @@ func test_cup_pack_never_offers_a_card_already_at_the_top_level() -> void:
 		for option in Cup.offer(run):
 			assert_true(Cup.is_boost(option) or int(run.cards.get(option, 0)) < Cards.MAX_LEVEL,
 				"seed %d offered %s at level %d" % [seed_, option, int(run.cards.get(option, 0))])
+
+
+func test_a_level_never_raises_a_stat_its_trick_makes_useless() -> void:
+	for level in range(1, 6):
+		assert_eq(Cards.stat(Cards.by_id("ruben"), "pun", level), 5)
+		assert_eq(Cards.stat(Cards.by_id("gafe"), "pot", level), 3)
+	assert_eq(Cards.stat(Cards.by_id("ruben"), "pot", 2), 6)
+	assert_eq(Cards.stat(Cards.by_id("gafe"), "pun", 4), 6)
+	assert_true(Cards.grows(Cards.by_id("ruben"), 1))
+	assert_false(Cards.grows(Cards.by_id("ruben"), 2))
+
+
+func test_no_pack_offers_what_would_change_no_number() -> void:
+	for seed_ in 300:
+		var run := Cup.start("ruben", seed_)
+		run.cards.ruben = 2
+		run.cards.portero_a = 4 + seed_ % 2
+		run.round = seed_ % 3
+		var before := P.side_stats(run)
+		for option in Cup.offer(run):
+			assert_ne(option, "ruben", "seed %d" % seed_)
+			if Cup.is_boost(option):
+				assert_ne(Cup.stats_with(run, option), before, "seed %d: %s" % [seed_, option])
+
+
+func test_a_training_raises_only_the_cards_that_grow() -> void:
+	var run := Cup.start("ruben", 3)
+	run.cards.ruben = 2
+	Cup.take(run, Cup.BOOST_SHOOTERS)
+	assert_eq(int(run.cards.ruben), 2)
+	assert_eq(P.lineup(run).filter(func(e: Dictionary) -> bool: return e.level == 2).size(), 5, "his four team-mates went up")
 
 
 func test_a_saved_run_reads_back_with_the_same_pack() -> void:

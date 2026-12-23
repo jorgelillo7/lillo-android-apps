@@ -15,7 +15,7 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
-const HOME := ["valleaguado", Vector2i(3, 5)]
+const HOME := LillomonMaps.HOME
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
 ## The road the rival will not let the player take before their second fight.
@@ -34,7 +34,7 @@ const PLAYED_FRAME_MOST := 1.0
 ## pocket money with the first bag.
 const VET_FEE := 10
 const PRIZE_PER_LEVEL := 6
-const POCKET_MONEY := 30
+const POCKET_MONEY := LillomonSave.POCKET_MONEY
 const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
@@ -95,6 +95,10 @@ var rng := RandomNumberGenerator.new()
 var in_world := false
 ## The day the station's board counts from; a test sets it.
 var today := -1
+## Returns the hour of the day, 0 to 23; a test and `--hour` set their own.
+var clock := func() -> int: return Time.get_time_dict_from_system().hour
+## True from a lost fight, settled as it ends, until the player wakes.
+var _waking := false
 
 
 func _ready() -> void:
@@ -111,7 +115,9 @@ func _ready() -> void:
 	add_child(audio)
 	LillomonSound.audio = audio
 	audio.click_on_buttons("click")
-	world.hour = int(LilloArgs.value("--hour", str(Time.get_time_dict_from_system().hour), args))
+	if LilloArgs.has("--hour", args):
+		var fixed := int(LilloArgs.value("--hour", "12", args))
+		clock = func() -> int: return fixed
 	add_child(world)
 	add_child(layer)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -465,9 +471,13 @@ func _new_game(slot := 0) -> void:
 	await _tell(texts.t("controls"))
 
 
+## Goes on with the game in hand, put right first if it was left half-way through a scene.
 func _continue() -> void:
 	screens.close()
+	var mended := save.mend()
 	_enter_world()
+	if mended:
+		_keep()
 
 
 func _enter_world() -> void:
@@ -476,6 +486,7 @@ func _enter_world() -> void:
 	team_button.visible = save.started()
 	world.hero = save.hero
 	world.scarf = save.beat_champion()
+	world.hour = clock.call()
 	world.show_map(save.map, save.at)
 	_announce()
 
@@ -833,25 +844,30 @@ func _challenge(who: Dictionary) -> void:
 	var foes: Array = []
 	for member in team:
 		foes.append(_wild(member[0], member[1]))
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor)
+	var prize := prize_of(foes)
+	var stamped: bool = leader and not save.stamps.has(who.stamp)
+	var settle := func(beaten: bool) -> void:
+		if not beaten:
+			return
+		save.flags["beat_" + id] = true
+		save.money += prize
+		if who.has("gives"):
+			save.give({who.gives: 1})
+		if stamped:
+			save.stamps.append(who.stamp)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor, false, false, settle)
 	if not won:
 		await _wake()
 		return
-	save.flags["beat_" + id] = true
 	_mark_fights()
 	await _say(speaker, face, id + "_lost")
-	var prize := prize_of(foes)
-	save.money += prize
 	await _tell(texts.t("won_money") % prize)
 	if who.has("gives"):
-		save.give({who.gives: 1})
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
-	if who.has("stamp") and not save.stamps.has(who.stamp):
-		save.stamps.append(who.stamp)
+	if stamped:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
 		await _demo_end()
-	_keep()
 	_show_goal()
 
 
@@ -879,24 +895,27 @@ func _champion(who: Dictionary) -> void:
 		await _say(CHAMPION, face, "luisin_no")
 		return
 	var foes := LillomonMaps.champion_team(who)
-	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true)
+	var prize := prize_of(foes)
+	var first := not save.beat_champion()
+	var settle := func(beaten: bool) -> void:
+		if not beaten:
+			save.heal()
+			return
+		_note_champion_beaten(lineup)
+		if first:
+			save.money += prize
+	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true, false, settle)
 	if not won:
 		await _say(CHAMPION, face, "luisin_won")
-		save.heal()
-		_keep()
 		LillomonSound.play("heal")
 		await _tell(texts.t("healed"))
 		return
-	var first := _note_champion_beaten(lineup)
 	await _say(CHAMPION, face, "luisin_lost")
 	if first:
 		LillomonSound.play("levelup")
 		world.wear_scarf()
 		await _tell(texts.t("got_scarf"))
-		var prize := prize_of(foes)
-		save.money += prize
 		await _tell(texts.t("won_money") % prize)
-	_keep()
 
 
 ## The end of the demo, until the player goes on.
@@ -915,21 +934,28 @@ func _demo_end() -> void:
 	_show_goal()
 
 
+## Settles a fight that left nobody standing: the saved game is already healed where the team last
+## rested, and [method _wake] takes the player there.
+func _fall() -> void:
+	if save.worn_out():
+		_waking = true
+		save.wake()
+
+
 ## After a fight with nobody left standing: the player wakes, healed, where the team last rested.
 func _wake() -> void:
-	if not save.worn_out():
+	_fall()
+	if not _waking:
 		return
-	var at_home := save.rest_map == "" or save.rest_map == HOME[0]
-	save.heal()
-	if at_home:
-		await _travel(HOME[0], HOME[1], "up")
+	await _travel(save.map, save.at, "up")
+	_waking = false
+	if save.map == HOME[0]:
 		await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "madre")
 		if not save.flags.get(WAY_TOLD, false):
 			save.flags[WAY_TOLD] = true
 			await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "mum_way")
 			_keep()
 	else:
-		await _travel(save.rest_map, save.rest_at, "up")
 		await _tell(texts.t("woke_at_vet"))
 
 
@@ -975,7 +1001,9 @@ func _seat_scene(scene: LillomonWelcome) -> void:
 			scene.box_top = dialog.box_top()
 
 
-## Aunt Tere's three lillomon, the choice, the rival and the first fight.
+## Aunt Tere's three lillomon, the choice, the rival and the first fight. From the choice to the
+## end of the fight the saved game is the one that comes after it, so leaving half-way costs the
+## fight and no more.
 func _first_lillomon() -> void:
 	await _say("tere", "tere", "tere_at_last")
 	await _introduce()
@@ -988,6 +1016,7 @@ func _first_lillomon() -> void:
 	save.flags["starter"] = chosen
 	team_button.visible = true
 	save.note_owned()
+	_hold()
 	_keep()
 	await _say("tere", "tere", "tere_after_pick")
 	world.locked = true
@@ -996,21 +1025,19 @@ func _first_lillomon() -> void:
 	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
 	await _say("rival", "rival", "rival_arrives")
 	var foe := _wild(LillomonBestiary.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
-	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival")
+	var settle := func(beaten: bool) -> void:
+		save.first_gift()
+		if beaten:
+			save.money += prize_of([foe])
+	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival", false, false, settle)
 	await _say("rival", "rival", "rival_lost" if won else "rival_won")
 	if won:
-		save.money += prize_of([foe])
 		await _tell(texts.t("won_money") % prize_of([foe]))
 	world.locked = true
 	var back: Array = RIVAL_PATH.duplicate()
 	back.reverse()
 	await world.walk_person("rival", back.slice(1))
 	world.remove_person("rival")
-	save.heal()
-	save.flags["rival"] = true
-	save.give(LillomonItems.FIRST_BAG)
-	save.money += POCKET_MONEY
-	_keep()
 	await _say("tere", "tere", "tere_gift")
 	LillomonSound.play("heal")
 	await _tell(texts.t("got_items"))
@@ -1025,15 +1052,17 @@ func _rematch() -> void:
 		await _say("rival", "rival", "rival_again_no")
 		return
 	var team := _rival_team()
-	var won: bool = await _fight(team, false,
-		texts.t("name_rival") + ": %s", false, "rival")
-	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
-	if won:
+	var settle := func(beaten: bool) -> void:
+		if not beaten:
+			return
 		save.flags["rematch"] = true
 		save.money += prize_of(team)
+	var won: bool = await _fight(team, false,
+		texts.t("name_rival") + ": %s", false, "rival", false, false, settle)
+	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
+	if won:
 		await _tell(texts.t("won_money") % prize_of(team))
 		world.remove_person("rival")
-		_keep()
 		_show_goal()
 	else:
 		await _wake()
@@ -1065,7 +1094,12 @@ func _starter() -> String:
 ## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
 ## `trainer` ("" for a wild one). Returns true when won.
 ## `rare`: the wild creature is the map's rare one, which a dummy does not win over.
-func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false, rare := false) -> bool:
+## `settle` (won) gives what the fight leaves, before a word is said of it: what is saved while the
+## fight lasts is the game from before it, and from its end on the one with everything given. A team
+## it leaves with nobody standing is sent to wake.
+func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false, rare := false,
+		settle := Callable()) -> bool:
+	_hold()
 	var foes: Array = against if against is Array else [against]
 	var foe: LillomonMonster = foes[0]
 	goal.visible = false
@@ -1109,7 +1143,12 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	if wild:
 		_calm = LillomonMaps.CALM_STEPS
 	save.note_owned()
-	_keep()
+	_note_place()
+	if settle.is_valid():
+		settle.call(result[0])
+	_fall()
+	save.release()
+	save.store()
 	_show_goal()
 	if not hurried:
 		transition.fade = 1.0
@@ -1179,6 +1218,7 @@ func _open_team() -> void:
 ## Moves to another map through a short fade.
 func _travel(map: String, at: Vector2i, look: String) -> void:
 	_insisted = 0
+	world.hour = clock.call()
 	save.map = map
 	save.at = at
 	if battle_view._hurried():
@@ -1196,6 +1236,7 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 
 func _stepped(at: Vector2i) -> void:
 	save.at = at
+	world.set_hour(clock.call())
 	LillomonField.walked(save)
 	var exit := LillomonMaps.exit_at(world.map, at)
 	if not exit.is_empty():
@@ -1244,8 +1285,19 @@ func _stepped(at: Vector2i) -> void:
 
 
 func _keep() -> void:
-	save.at = world.player_at if in_world and save.map == world.map else save.at
+	_note_place()
 	save.store()
+
+
+func _note_place() -> void:
+	if in_world and save.map == world.map and not _waking:
+		save.at = world.player_at
+
+
+## What is saved from now on is the game as it stands, until the fight that comes ends.
+func _hold() -> void:
+	_note_place()
+	save.hold()
 
 
 ## Notes a win over the champion by the team `lineup`. True the first time he is beaten. The record
@@ -1344,9 +1396,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_action()
 
 
-## One step back: from a screen to the one before it, from the map (saving) to the title, from
-## the title out of the game. A phone may send its own request after a controller's button `by`
-## which this one came: the two count as one.
+## One step back: from a list over a fight to the fight, from a screen to the one before it, from the
+## map (saving) to the title, from the title out of the game. A phone may send its own request after
+## a controller's button `by` which this one came: the two count as one.
 func _back(by := "system") -> void:
 	var now := Time.get_ticks_msec()
 	if by != _backed_by and now - _backed_at < 250:
@@ -1355,6 +1407,8 @@ func _back(by := "system") -> void:
 	_backed_by = by
 	if dialog.asking:
 		dialog.refuse()
+	elif battle_view.visible:
+		battle_view.back()
 	elif in_world and not dialog.visible and not battle_view.visible and not screens.visible:
 		# A fade or somebody walking in: the story would go on over the title.
 		if world.locked:
@@ -1373,5 +1427,7 @@ func _back(by := "system") -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and in_world and save.started():
 		_keep()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		world.set_hour(clock.call())
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_back()

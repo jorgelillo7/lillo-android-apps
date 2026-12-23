@@ -37,6 +37,18 @@ object Jaleo {
     /** "2027 UEFA Champions League Final": the year is noise next to a date. */
     private val LEADING_YEAR = Regex("^\\d{4}\\s+")
 
+    /** A copy older than this may lack what was announced since: a quiet day is no longer a promise. */
+    const val TRUSTED_MILLIS = 48 * 60 * 60 * 1000L
+
+    /** A copy can be dated this far ahead (a time zone, a clock corrected); further, its date says nothing. */
+    private const val AHEAD_MILLIS = 24 * 60 * 60 * 1000L
+
+    /** Whether the copy downloaded at [fetchedAt] is over [limit] old at [now] (epoch millis), or dated days ahead. */
+    fun olderThan(limit: Long, fetchedAt: Long, now: Long): Boolean = now - fetchedAt !in -AHEAD_MILLIS..limit
+
+    /** Whether the copy downloaded at [fetchedAt] is too old at [now] (epoch millis) to say "quiet" flatly. */
+    fun stale(fetchedAt: Long?, now: Long): Boolean = fetchedAt != null && olderThan(TRUSTED_MILLIS, fetchedAt, now)
+
     /** The answer for [date], the same rule for today and tomorrow. */
     fun on(events: List<StadiumEvent>, date: LocalDate): Day {
         val event = events
@@ -119,6 +131,9 @@ object Jaleo {
             .sortedBy { it.date }
             .take(limit)
     }
+
+    /** The feed's [time] as it is, or null when it is no time of day ("por confirmar"). */
+    fun shownTime(time: String?): String? = time?.takeIf { startTime(it) != null }
 
     /** "19:00" for a 21:00 start: from when the area gets busy. Null without a start time. */
     fun busyFrom(time: String?): String? = startTime(time)?.minusHours(BUSY_HOURS_BEFORE)?.toString()

@@ -35,7 +35,9 @@ at 0.50 0.625 6       # the card's Play (ui.gd keeps it at one height on every t
 putt 0.15
 sleep 6
 shot daily
-"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # the round -> menu
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # the round begun -> asks before it is lost
+shot leave_round
+at 0.50 0.59 3        # the question's second button: Leave -> menu
 at 0.50 0.52 6        # Normal: its first hole, the same putt as the first launch's
 putt 0.213
 sleep 7
@@ -45,7 +47,9 @@ at 0.50 0.63 6        # Hole in one: the same first hole, one putt
 putt 0.213
 sleep 7
 shot ace_hole
-"$ADB" shell input keyevent KEYCODE_BACK; sleep 3   # Hole in one's card -> menu
+"$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # a hole made -> asks before the run is lost
+shot leave_run
+at 0.50 0.59 3        # Leave -> menu
 at 0.50 0.685 3       # Local play: its card with the clock switch
 shot local_play
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # local play -> menu

@@ -12,11 +12,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +35,7 @@ import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.isShortScreen
 import com.jorgelillo.slipper.R
 import com.jorgelillo.slipper.domain.Chunk
+import com.jorgelillo.slipper.domain.Errand
 import com.jorgelillo.slipper.domain.Furniture
 import com.jorgelillo.slipper.domain.FurnitureKind
 import com.jorgelillo.slipper.domain.KidSkin
@@ -41,8 +47,11 @@ import com.jorgelillo.slipper.ui.book.label as recipeLabel
 import com.jorgelillo.slipper.ui.formatScore
 import com.jorgelillo.slipper.ui.game.GameScene
 import com.jorgelillo.slipper.ui.game.rememberGameSprites
+import com.jorgelillo.slipper.ui.home.errandText
 import com.jorgelillo.slipper.ui.home.label
+import com.jorgelillo.slipper.ui.home.streakLabel
 import com.jorgelillo.slipper.ui.theme.Kitchen
+import kotlinx.coroutines.launch
 
 /** The end of every run: she has caught him, slipper tucked under her arm. */
 private val CaughtWorld = World(
@@ -74,8 +83,15 @@ internal data class RunResult(
     /** The kid's outfit this run unlocked. */
     val outfit: KidSkin? = null,
     /** The day it was played (epoch day), for the run of the day's picture. */
-    val day: Long? = null
-)
+    val day: Long? = null,
+    /** The day's errands this run did: a golden croqueta each. */
+    val errands: List<Errand> = emptyList(),
+    /** Days in a row with the run of the day played, this one included. */
+    val streak: Int = 0
+) {
+    /** A better score than an earlier one (the first run sets none). */
+    val record: Boolean get() = previousBest in 1..<score
+}
 
 /** The result: the score, a record or the challenge's verdict, what it unlocked, and the next run. */
 @Composable
@@ -93,14 +109,18 @@ internal fun GameOverScreen(
     kidSkin: KidSkin = KidSkin.CLASSIC,
     /** Wear the outfit this run unlocked, right away. */
     onWearOutfit: (KidSkin) -> Unit = {},
-    /** The text sent with the run of the day's picture (the score and the link to the same run). */
-    dailyMessage: () -> String = { "" }
+    /** The text sent with the picture (the score and the link to the same run). */
+    pictureMessage: () -> String = { "" }
 ) {
     val sprites = rememberGameSprites()
     val context = LocalContext.current
     val look = Kitchen.look
     val measurer = rememberTextMeasurer()
-    val cardTexts = result.day?.takeIf { result.daily }?.let { dailyCardTexts(result, it) }
+    val scope = rememberCoroutineScope()
+    var sharing by remember { mutableStateOf(false) }
+    // The run of the day and a record travel as a picture; a friend's challenge is answered with a link.
+    val pictured = result.daily || (result.record && canChallenge && challenge == null)
+    val cardTexts = result.day?.takeIf { pictured }?.let { dailyCardTexts(result, it) }
     LilloPage(
         title = null,
         onBack = null,
@@ -109,11 +129,30 @@ internal fun GameOverScreen(
         bottom = {
             LilloBigButton(stringResource(R.string.retry), onRetry, modifier = Modifier.testTag("retry"))
             if (cardTexts != null) {
-                // The run of the day: a picture of the result, with the link to the same run.
+                // A picture of the result, with the link to the same run.
                 LilloSecondaryButton(
                     stringResource(R.string.share_picture),
                     {
-                        shareDailyCard(context, cardTexts, look, sprites, measurer, skin, kidSkin, dailyMessage())
+                        // One picture at a time: a second tap while it is painted opens no second share sheet.
+                        if (!sharing) {
+                            sharing = true
+                            scope.launch {
+                                try {
+                                    shareDailyCard(
+                                        context,
+                                        cardTexts,
+                                        look,
+                                        sprites,
+                                        measurer,
+                                        skin,
+                                        kidSkin,
+                                        pictureMessage()
+                                    )
+                                } finally {
+                                    sharing = false
+                                }
+                            }
+                        }
                     },
                     Modifier.padding(top = 8.dp).testTag("share_daily"),
                     contentColor = Kitchen.Ink
@@ -153,7 +192,12 @@ internal fun GameOverScreen(
                 textAlign = TextAlign.Center
             )
             if (result.daily) {
-                Text(stringResource(R.string.daily), color = Kitchen.Muted, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.daily) + streakLabel(result.streak),
+                    color = Kitchen.Muted,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("daily_result")
+                )
             }
             Text(
                 stringResource(R.string.your_score, formatScore(result.score)),
@@ -183,7 +227,7 @@ internal fun GameOverScreen(
                 challenge != null && result.score > challenge -> stringResource(R.string.challenge_won)
                 challenge != null && result.score == challenge -> stringResource(R.string.challenge_tie)
                 challenge != null -> stringResource(R.string.challenge_lost, formatScore(challenge))
-                result.score > result.previousBest && result.previousBest > 0 -> stringResource(R.string.new_record)
+                result.record -> stringResource(R.string.new_record)
                 else -> null
             }
             if (verdict != null) {
@@ -194,6 +238,15 @@ internal fun GameOverScreen(
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp).testTag("verdict")
+                )
+            }
+            for (errand in result.errands) {
+                Text(
+                    stringResource(R.string.errand_done, LocalResources.current.errandText(errand)),
+                    color = Kitchen.GreenText,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp).testTag("errand_done")
                 )
             }
             for (recipe in result.newRecipes) {

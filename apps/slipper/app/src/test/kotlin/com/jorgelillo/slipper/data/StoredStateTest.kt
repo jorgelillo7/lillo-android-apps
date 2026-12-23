@@ -48,6 +48,16 @@ class StoredStateTest {
     }
 
     @Test
+    fun theStreakAndTheErrandsReadBackToo() {
+        val stored = """{"dailyDay": 20800, "dailyStreak": 4, "errandsDay": 20800, "errandsDone": [0, 2]}"""
+
+        assertEquals(
+            Saved(dailyDay = 20_800, dailyStreak = 4, errandsDay = 20_800, errandsDone = setOf(0, 2)),
+            JsonStore.decodeStored(Saved.serializer(), stored)
+        )
+    }
+
+    @Test
     fun thePowerUpsAlreadyExplainedReadBackToo() {
         val stored = """{"runs": 4, "powersSeen": ["SANDWICH", "TUPPER"]}"""
 

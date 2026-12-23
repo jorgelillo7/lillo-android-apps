@@ -446,20 +446,24 @@ where the only game of an earlier beta is found. A game is erased from its own r
 
 #### Scenario: one game does not touch another
 - **WHEN** a game is saved or erased **THEN** the other two are as they were, and an earlier beta's game opens as the first
-- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`
+- **WHEN** a game is erased and the settings file is lost later **THEN** the erased game does not come back
+- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`,
+  `test_an_erased_game_does_not_come_back_from_the_backup`
 
 ### Requirement: Saved games and the back button
 
 The game SHALL save the party, box, bag, coins, stamps, story and difficulty, and load the saves of
 earlier betas. The phone's back button goes one screen up: from a page opened inside the team screen to
 the team, from the team to the world, from the world (saving) or a half-chosen new game to the
-title, and only from the title out of the game. While the screen fades or somebody walks in, it waits. A tune loops at its end.
+title, and only from the title out of the game. In a fight it, and a controller's B, close the list
+open over it, never the one that asks who goes in next; with none open they do nothing. While the screen fades or somebody walks in, it waits. A tune loops at its end.
 
 #### Scenario: keeping a game
 - **WHEN** a save of the last beta is loaded **THEN** its party, stamps and coins are there and the difficulty is normal
 - **WHEN** a game saved before the time played and the champion's record were kept is loaded **THEN** it has no time played and no record, keeps the rest, and is written back in the current format
 - **WHEN** back is pressed on a creature's page **THEN** the team shows, and a second press closes it and the game stays in the world
 - **WHEN** back is pressed while choosing the hero of a new game **THEN** the title shows and the game is not started
+- **WHEN** back or B is pressed with the team, the bag or the help open over a fight **THEN** the list closes and the turn is still to be chosen; the change after a fall stays
 - **WHEN** back is pressed while the screen fades into another place or scene **THEN** the game stays in the world and the scene goes on
 - **WHEN** a tune is made to loop **THEN** its loop ends where the tune ends
 - *Verifies:* `test_the_save_keeps_the_party_the_box_and_the_bag`, `test_a_saved_game_of_the_last_beta_still_loads`,
@@ -468,7 +472,69 @@ title, and only from the title out of the game. While the screen fades or somebo
   `test_the_phone_s_back_button_closes_the_team_screen`,
   `test_back_from_a_new_game_goes_to_the_title_and_does_not_leave_it_half_started`,
   `test_back_waits_for_a_fade_to_end`,
+  `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
+
+### Requirement: A game closed half-way
+
+The phone may close the game at any moment, so what is saved SHALL always be a game that can go on.
+While a fight lasts, what is saved is the game as it stood before it, with only the time played
+still counting: closing the game gets nobody out of a fight with its experience, and nothing spent
+in it is lost. When the fight ends, all it leaves (flag, coins, item, stamp, creature caught, or the team
+healed where it wakes) SHALL be saved at once, before a word is said of it. The rival's first fight costs
+nothing to lose: a game closed between the choice of the first lillomon and the end of that fight
+goes on after it, with the first bag and the pocket money and without the fight's prize or experience.
+
+A game an earlier version saved half-way SHALL be put right when it is continued, once: a lillomon
+and no first gift gets the first bag, the pocket money and the story under way; a leader beaten and
+no stamp gets the stamp; a team with nobody standing wakes healed where it last rested. Any other
+game SHALL NOT be changed. Coins or an item an earlier version did not pay leave no trace in
+the save, and are not given.
+
+#### Scenario: closed in the first scene
+- **WHEN** the game is put away at any moment from the choice to the last goodbye **THEN** the saved game has the first bag once, the pocket money and the goal of catching three
+- **WHEN** it is killed in the first fight and continued **THEN** the rival waits at the station after three captures, and nothing is given twice
+- *Verifies:* `test_a_game_put_away_at_any_moment_of_the_first_scene_goes_on_after_it`,
+  `test_a_game_killed_in_the_first_fight_reaches_the_rematch`
+
+#### Scenario: closed after a fight that counts
+- **WHEN** the game is put away at any moment of the leader's fight and her words after it **THEN** the saved game has her defeat, her prize and her stamp, or none of them
+- **WHEN** the same happens with the rival at the station or with the champion **THEN** his defeat and his prize go together too
+- *Verifies:* `test_a_game_put_away_at_any_moment_of_the_leader_s_defeat_has_all_of_it_or_none`,
+  `test_a_game_killed_on_the_leader_s_last_words_opens_the_road_south`,
+  `test_the_rematch_is_won_and_paid_in_one_go_however_it_is_cut`,
+  `test_the_champion_is_beaten_and_pays_in_one_go_however_it_is_cut`
+
+#### Scenario: closed in a fight
+- **WHEN** the game is closed with a foe fallen and food eaten **THEN** it opens before the fight: the experience, the health and the bag of then, and the trainer still to be beaten
+- **WHEN** a wild creature is caught **THEN** it is saved together with the treat it cost and the food it brings
+- **WHEN** a fight is lost **THEN** no saved game has the whole team down
+- *Verifies:* `test_a_game_closed_in_a_fight_goes_back_to_before_it`,
+  `test_a_game_on_hold_is_stored_as_it_was_until_it_is_released`,
+  `test_a_caught_creature_is_kept_with_what_the_fight_cost_and_not_before`,
+  `test_a_lost_fight_is_never_saved_with_the_team_down`
+
+#### Scenario: a game an earlier version left stuck
+- **WHEN** a game with a lillomon and no first gift is continued, whatever its version **THEN** it has the gift, once, and its captures count
+- **WHEN** a game with the leader beaten and no stamp is continued **THEN** it has the stamp, once
+- **WHEN** a game with its whole team down is continued **THEN** it opens healed where the team last rested
+- **WHEN** any other game is continued **THEN** nothing in it changes
+- *Verifies:* `test_a_game_left_in_the_first_scene_gets_what_it_lacked_once`,
+  `test_a_game_stuck_after_the_first_fight_is_put_right_when_continued`,
+  `test_a_leader_beaten_without_a_stamp_gives_it_on_opening_the_game_once`,
+  `test_a_game_saved_with_its_whole_team_down_opens_healed_where_it_last_rested`,
+  `test_a_healthy_game_is_never_mended`
+
+### Requirement: The hour of the day
+
+The map SHALL be lit for the phone's hour, and the creatures of the night (20:00 to 06:00) SHALL
+come out while it is drawn dark, with its lamps lit. The hour SHALL be read again on every step, on
+entering a map and when the game comes back from the background.
+
+#### Scenario: night falls
+- **WHEN** the game comes back from the background at 20:00 **THEN** the map is dark, its lamps are lit and the creatures of the night are about
+- **WHEN** the next step or the next map finds another hour **THEN** the light and the creatures are those of that hour
+- *Verifies:* `test_the_hour_is_read_while_the_game_is_played`
 
 ### Requirement: Somebody to fight on the way
 

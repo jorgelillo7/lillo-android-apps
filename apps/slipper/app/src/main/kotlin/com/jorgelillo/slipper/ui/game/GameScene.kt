@@ -18,7 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.jorgelillo.core.designsystem.animationsEnabled
 import com.jorgelillo.slipper.domain.Chunk
 import com.jorgelillo.slipper.domain.Engine
@@ -118,13 +118,24 @@ internal fun GameScene(
     skin: SlipperSkin = SlipperSkin.CLASSIC,
     labels: SceneLabels? = null,
     kidSkin: KidSkin = KidSkin.CLASSIC
+) = GameScene({ world }, sprites, modifier, skin, labels, kidSkin)
+
+/** The scene of a run being played: [world] is read while drawing, so a new one every frame only redraws. */
+@Composable
+internal fun GameScene(
+    world: () -> World,
+    sprites: GameSprites,
+    modifier: Modifier = Modifier,
+    skin: SlipperSkin = SlipperSkin.CLASSIC,
+    labels: SceneLabels? = null,
+    kidSkin: KidSkin = KidSkin.CLASSIC
 ) {
     val text = rememberTextMeasurer()
     val k = Kitchen.look
     // "Remove animations" on: no shake, no blinking kid, a steady warning.
     val flashes = animationsEnabled()
     Canvas(modifier.clipToBounds()) {
-        drawScene(world, sprites, k, text, labels, skin, kidSkin, flashes)
+        drawScene(world(), sprites, k, text, labels, skin, kidSkin, flashes)
     }
 }
 
@@ -170,9 +181,14 @@ private fun shake(w: World): Pair<Float, Float> {
     return (strength * sin(age * 90)).toFloat() to (strength * cos(age * 70) * 0.6).toFloat()
 }
 
-private val FurnitureKind.sprite: String get() = name.lowercase()
+/** Sprite names are read on every frame: made once per kind. */
+private val FurnitureSprites = FurnitureKind.entries.map { it.name.lowercase() }
+private val PowerSprites = PowerKind.entries.map { it.name.lowercase() }
+private val KidRunFrames = List(4) { "kid_run_${it + 1}" }
 
-private val PowerKind.sprite: String get() = name.lowercase()
+private val FurnitureKind.sprite: String get() = FurnitureSprites[ordinal]
+
+private val PowerKind.sprite: String get() = PowerSprites[ordinal]
 
 /** Furniture (knocked over on skates), toys, croquetas and power-ups bobbing, the cat. */
 private fun DrawScope.drawThings(w: World, cam: Camera, sprites: GameSprites) {
@@ -338,7 +354,7 @@ private fun kidFrame(w: World): String = when {
     w.kid.stumble > 0 -> "kid_stumble"
     !w.kid.standing -> if (w.kid.vy > 0) "kid_jump" else "kid_fall"
     w.time - w.kid.landedAt < LAND_TIME -> "kid_land"
-    else -> "kid_run_${(w.distance / RUN_STEP).toInt() % 4 + 1}"
+    else -> KidRunFrames[(w.distance / RUN_STEP).toInt() % KidRunFrames.size]
 }
 
 /** How long the landing crouch shows (s), and the distance one run frame covers (world units). */
@@ -553,6 +569,12 @@ private fun DrawScope.burst(at: Offset, age: Float, unit: Float, color: Color, c
     }
 }
 
+/**
+ * How far the phone's font size enlarges the words over the action: they share the play field with
+ * the slippers, and at the largest sizes one word would hide what is coming.
+ */
+private const val MAX_WORD_SCALE = 1.3f
+
 /** A word that rises and fades. */
 private fun DrawScope.pop(
     k: KitchenLook,
@@ -567,7 +589,7 @@ private fun DrawScope.pop(
 ) {
     val style = TextStyle(
         color = color.copy(alpha = fade),
-        fontSize = (if (big) 22 else 17).sp,
+        fontSize = ((if (big) 22 else 17) * min(fontScale, MAX_WORD_SCALE)).dp.toSp(),
         fontWeight = FontWeight.Black
     )
     val layout = text.measure(word, style)
@@ -710,6 +732,11 @@ private val DECOR_H = mapOf(
     "lamp" to 6.5
 )
 
+/** The low decoration of each room, alternating from chunk to chunk. */
+private val KITCHEN_LOW = listOf("window", "shelf")
+private val HALL_LOW = listOf("frame", "clock")
+private val LIVING_ROOM_LOW = listOf("window", "plant")
+
 /** One chunk of a room: wall, its decoration and the floor, across the chunk's width. */
 private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprites: GameSprites) {
     val left = cam.x(chunk.start)
@@ -746,9 +773,9 @@ private fun DrawScope.drawRoom(k: KitchenLook, chunk: Chunk, cam: Camera, sprite
     // and one high piece per chunk, and a lamp from the ceiling, so the wall is never bare.
     fun pixel(name: String, s: PixelSprite) = (DECOR_H.getValue(name) * cam.unit / s.height).toFloat()
     val (low, high) = when (chunk.room) {
-        Room.KITCHEN -> listOf("window", "shelf")[chunk.index % 2] to "cabinet"
-        Room.HALL -> listOf("frame", "clock")[chunk.index % 2] to "frame"
-        Room.LIVING_ROOM -> listOf("window", "plant")[chunk.index % 2] to "frame"
+        Room.KITCHEN -> KITCHEN_LOW[chunk.index % 2] to "cabinet"
+        Room.HALL -> HALL_LOW[chunk.index % 2] to "frame"
+        Room.LIVING_ROOM -> LIVING_ROOM_LOW[chunk.index % 2] to "frame"
     }
     val lowSprite = sprites.scenery(low, k)
     val lowBottom = if (low == "plant") cam.floor else cam.y(if (low == "shelf") 38.0 else 34.0)

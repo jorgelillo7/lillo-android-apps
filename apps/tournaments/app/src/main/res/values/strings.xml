@@ -8,6 +8,7 @@
         <item quantity="other">%d players</item>
     </plurals>
     <string name="status_champion">🏆 %s</string>
+    <string name="status_champions">🏆 Shared title: %s</string>
     <plurals name="status_pending">
         <item quantity="one">In progress · %d match to play</item>
         <item quantity="other">In progress · %d matches to play</item>
@@ -43,12 +44,16 @@
     <string name="setup_format">Format</string>
     <string name="format_elimination">Knockout</string>
     <string name="format_swiss">Swiss</string>
+    <string name="format_league">League</string>
     <string name="format_elimination_help">Lose and you\'re out. The draw is random; with an odd field some players go straight to round 2.</string>
     <string name="format_swiss_help">Everyone plays every round against someone with a similar score, and nobody is out. Optionally the best go on to a knockout.</string>
+    <string name="format_league_help">Everyone plays everyone once, and the table decides.</string>
     <string name="setup_matches">Each match</string>
     <string name="best_of_one">One game</string>
     <string name="best_of_n">Best of %d</string>
     <string name="setup_swiss_rounds">Rounds</string>
+    <string name="setup_rounds_less">One round less</string>
+    <string name="setup_rounds_more">One round more</string>
     <string name="setup_top_cut">Then a knockout with</string>
     <string name="setup_top_cut_none">No</string>
     <string name="setup_top_cut_n">Top %d</string>
@@ -77,14 +82,26 @@
     <string name="round_of_16">Round of 16</string>
     <string name="top_cut_prefix">Top cut</string>
     <string name="champion_label">Champion</string>
+    <string name="champions_label">Shared title</string>
+    <!-- "Ana, Luis and 6 more" -->
+    <plurals name="champions_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
     <string name="match_bye">%s goes straight through (bye)</string>
     <string name="match_rematch">Rematch</string>
     <string name="match_draw">Draw</string>
     <string name="match_tbd">To be decided</string>
     <string name="match_tap_to_score">Tap to enter the result</string>
     <string name="bracket_fit">Fit</string>
+    <string name="bracket_zoom_out">Zoom out</string>
+    <string name="bracket_zoom_in">Zoom in</string>
     <string name="bracket_bye">bye</string>
     <string name="action_redraw">Draw again</string>
+    <string name="action_edit_names">Edit names</string>
+    <string name="edit_players">Players</string>
+    <string name="edit_save">Save</string>
+    <string name="action_again">New with the same players</string>
     <string name="action_unpair">Undo last round\'s pairings</string>
     <string name="action_pair_round">Pair round %d</string>
     <string name="action_start_top_cut">Start the knockout: top %d</string>
@@ -97,6 +114,14 @@
     <string name="standings_player">Player</string>
     <string name="standings_points">Pts</string>
     <string name="standings_record">W-D-L</string>
+    <string name="standings_left">no longer playing</string>
+    <string name="standings_leave_hint">Is someone leaving? Tap their name: they keep their points and aren\'t paired again.</string>
+    <string name="leave_question">Is %s leaving? They keep their results and aren\'t paired from the next round on.</string>
+    <string name="leave_confirm">Leaves</string>
+    <string name="return_question">Is %s back? They are paired again from the next round on.</string>
+    <string name="return_confirm">Is back</string>
+    <!-- Large fonts: the columns that do not fit, under the name. "3-1-0 · OMW 58% · GW 70%" -->
+    <string name="standings_details" translatable="false">%1$s · OMW\u00A0%2$s · GW\u00A0%3$s</string>
 
     <!-- Result -->
     <string name="result_who_won">Who won?</string>
@@ -145,6 +170,7 @@
     </plurals>
     <string name="hero_next_round">⚔️ %s: next round</string>
     <string name="hero_last_champion">🏆 Last champion: %s</string>
+    <string name="hero_last_champions">🏆 Last title, shared by %d</string>
     <string name="hero_first">👑 Make your first one: knockout or Swiss</string>
     <string name="hero_none">None yet</string>
 </resources>

@@ -6,11 +6,11 @@ const PATH := "user://test_minigolf_cosmetics.cfg"
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	LilloSettings.wipe(PATH)
 
 
 ## Medals on `count` holes in course order: `gold` decides gold or bronze.

@@ -113,6 +113,33 @@ func _sizes(ui: MinigolfUi, name: String) -> Array:
 	return out
 
 
+func test_a_medal_just_missed_puts_again_first() -> void:
+	var ui := _ui()
+	var medals := [300, 450, 660]
+	ui.show_hole_result(330, 2, medals, true, true, true, 400)
+	assert_has(_words(ui, "hole_result"), _texts.medal_gaps[3] % "0.5 s")
+	assert_has(_words(ui, "hole_result"), _texts.faster % "1.2 s")
+	assert_eq(_buttons(ui.screens["hole_result"])[0], _texts.again)
+	ui.show_hole_result(400, 2, medals, false, true, true, 350)
+	assert_has(_words(ui, "hole_result"), _texts.medal_gaps[3] % "1.7 s")
+	assert_eq(_buttons(ui.screens["hole_result"])[0], _texts.next, "too far for one more try to lead")
+	ui.show_hole_result(290, 2, medals, true, true, true)
+	assert_eq(_words(ui, "hole_result").filter(func(t: String) -> bool: return t.contains(" from ")), [], "nothing over gold")
+
+
+func test_the_menu_shows_the_days_in_a_row() -> void:
+	var ui := _ui()
+	ui.show_menu(900, 0, true, 0, 0, 3)
+	assert_has(_words(ui, "menu"), _texts.today_done % "15.0 s" + "  ·  " + _texts.streak % 3)
+	ui.show_menu(0, 0, true, 0, 0, 3)
+	assert_has(_words(ui, "menu"), _texts.streak_keep % 3)
+	ui.show_menu(0, 0, true, 0, 0, 1)
+	assert_has(_words(ui, "menu"), _texts.today_hint, "one day is no streak")
+	ui.today_twist = MinigolfTwist.ICY
+	ui.show_menu(0, 0, true, 0, 0, 3)
+	assert_has(_words(ui, "menu"), _texts.streak_keep % 3, "under the day's twist too")
+
+
 func test_no_card_of_the_game_has_text_under_24_px() -> void:
 	var ui := _ui()
 	ui.today_twist = MinigolfTwist.ICY
@@ -132,9 +159,10 @@ func test_no_card_of_the_game_has_text_under_24_px() -> void:
 	ace.record(false)
 	var me := {"name": "Lola", "avatar": 1, "ball": 2, "colour": 2, "pattern": 0, "trail": 0, "flag": 0}
 	var builds := {
-		"menu": func() -> void: ui.show_menu(900, 2, true, 7, 4),
+		"menu": func() -> void: ui.show_menu(900, 2, true, 7, 4, 12),
 		"courses": func() -> void: ui.show_courses(),
-		"hole_result": func() -> void: ui.show_hole_result(400, 3, hole.medals, true, true, true),
+		"hole_result": func() -> void: ui.show_hole_result(hole.medals[0] + 20, 3, hole.medals, true, true, true, 9000),
+		"leave": func() -> void: ui.show_leave("ace"),
 		"normal_hole": func() -> void: ui.show_normal_hole(hole, 6, false, normal),
 		"normal_card": func() -> void: ui.show_normal_card(MinigolfNormalRound.new([2, 3, 2, 2, 7, 3, 1, 2, 3, 2, 2, 2, 3, 2, 2, 2, 4, 2]), 38, false),
 		"ace_result": func() -> void: ui.show_ace_result(ace, 6, false),

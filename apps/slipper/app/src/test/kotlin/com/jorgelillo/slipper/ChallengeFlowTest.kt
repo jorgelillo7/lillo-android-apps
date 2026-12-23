@@ -13,14 +13,22 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
+import com.jorgelillo.slipper.data.Saved
 import com.jorgelillo.slipper.domain.Challenge
 import com.jorgelillo.slipper.domain.Challenges
+import com.jorgelillo.slipper.domain.Engine
+import com.jorgelillo.slipper.domain.Input
+import com.jorgelillo.slipper.domain.SlipperSkin
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 /**
  * A friend's challenge through the real MainActivity: opened from a link, played, the phone turned
@@ -74,6 +82,62 @@ class ChallengeFlowTest {
             compose.mainClock.advanceTimeBy(1_000)
             assertTrue(compose.shown("challenge_banner"))
             assertFalse(compose.shown("score"))
+        }
+    }
+
+    /** Left from the pause, a challenge run is recorded like one that ended, and the challenge stays to try again. */
+    @Test
+    fun aChallengeRunLeftFromThePauseCountsAndTheChallengeStays() {
+        ActivityScenario.launch<MainActivity>(shared(Challenge(seed = 42, score = 900))).use { scenario ->
+            compose.mainClock.autoAdvance = false
+            advanceUntilShown("challenge_banner")
+            compose.onNodeWithTag("play").performClick()
+            advanceUntilShown("score")
+            repeat(10) { advance() }
+            fun back() {
+                scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                advance()
+            }
+            back()
+            assertTrue(compose.shown("paused"))
+            val left = score()
+            back()
+            advanceUntilShown("play")
+            val store = ApplicationProvider.getApplicationContext<SlipperApplication>().store
+            fun saved() = runBlocking { store.state.first() }
+            compose.waitUntil(TIMEOUT) {
+                advance()
+                saved().runs == 1
+            }
+            compose.mainClock.advanceTimeBy(1_000)
+            assertEquals(left, saved().best)
+            assertTrue(compose.shown("challenge_banner"), "still there to try again")
+            assertFalse(compose.shown("final_score"))
+        }
+    }
+
+    /** With no result screen to say it, what a run left from the pause unlocked is said on the way home. */
+    @Test
+    fun whatALeftRunUnlocksIsAnnounced() {
+        val store = ApplicationProvider.getApplicationContext<SlipperApplication>().store
+        runBlocking { store.update { Saved(runs = 1, croquetas = SlipperSkin.CHECKED.unlockAt - 1) } }
+        // A seed with a croqueta in the way of a kid who never jumps.
+        val seed = (1L..100L).first { seed ->
+            var w = Engine.start(seed)
+            while (!w.over && w.time < 4) w = Engine.step(w, Input.NONE)
+            w.eaten > 0 && !w.over
+        }
+        ActivityScenario.launch<MainActivity>(shared(Challenge(seed, score = 900))).use { scenario ->
+            compose.mainClock.autoAdvance = false
+            advanceUntilShown("challenge_banner")
+            compose.onNodeWithTag("play").performClick()
+            advanceUntilShown("score")
+            repeat(45) { advance() }
+            repeat(2) {
+                scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+                advance()
+            }
+            assertEquals("New slipper unlocked: Checked!", ShadowToast.getTextOfLatestToast())
         }
     }
 

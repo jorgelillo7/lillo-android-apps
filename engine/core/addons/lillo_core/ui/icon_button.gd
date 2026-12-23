@@ -1,6 +1,5 @@
 ## A small round button with a drawn icon ("gear", "sound", "muted", "info", "help", "back",
-## "pause"), for the
-## corners of a screen where a text button would be too loud.
+## "pause", "skull"), for the corners of a screen where a text button would be too loud.
 class_name LilloIconButton
 extends Button
 
@@ -59,6 +58,14 @@ func _draw() -> void:
 		"pause":
 			for side in [-1.0, 1.0]:
 				draw_rect(Rect2(c + Vector2(side * r * 0.42 - r * 0.2, -r * 0.75), Vector2(r * 0.4, r * 1.5)), ink)
+		"skull":
+			var hole: Color = get_theme_stylebox("normal").bg_color
+			draw_circle(c + Vector2(0, -r * 0.2), r * 0.95, ink)
+			draw_rect(Rect2(c + Vector2(-r * 0.5, r * 0.4), Vector2(r, r * 0.65)), ink)
+			for side in [-1.0, 1.0]:
+				draw_circle(c + Vector2(side * r * 0.38, -r * 0.15), r * 0.26, hole)
+				draw_line(c + Vector2(side * r * 0.17, r * 0.65), c + Vector2(side * r * 0.17, r * 1.05), hole, r * 0.12)
+			draw_circle(c + Vector2(0, r * 0.3), r * 0.12, hole)
 		"back":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.8, 0), c + Vector2(r * 0.3, -r * 0.8),
 				c + Vector2(r * 0.3, r * 0.8)]), ink)

@@ -29,6 +29,8 @@ const OPENING := Vector2i(7, 3)
 const MOTHER_AT := Vector2i(6, 3)
 const FARM_ARRIVAL := Vector2i(14, 5)
 const START_MAP := "granja"
+## The player's doorstep, and the map it is on.
+const HOME := ["valleaguado", Vector2i(3, 5)]
 const START := Vector2i(11, 12)
 ## One step in tall grass in this many meets a wild creature.
 const ENCOUNTER_ONE_IN := 7

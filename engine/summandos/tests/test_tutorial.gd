@@ -4,11 +4,11 @@ const SAVE := "user://test_tutorial.cfg"
 
 
 func before_each() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	LilloSettings.wipe(SAVE)
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	LilloSettings.wipe(SAVE)
 
 
 ## Recruit level 1 opens on an obvious pair: the better gate leaves at least half as many soldiers
@@ -30,7 +30,7 @@ func test_hints_show_only_on_the_first_play_of_recruit_level_one() -> void:
 	assert_false(SummandosTutorial.wanted(SummandosLevel.Mode.NORMAL, 1, SAVE))
 	SummandosProgress.record(EASY, 1, 2, SAVE)
 	assert_false(SummandosTutorial.wanted(EASY, 1, SAVE), "stars from before the hints")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	LilloSettings.wipe(SAVE)
 	SummandosTutorial.finish(SAVE)
 	assert_false(SummandosTutorial.wanted(EASY, 1, SAVE), "remembered in the save")
 

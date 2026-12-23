@@ -54,7 +54,9 @@ engine/
                               switch; throttles rapid effects; clicks on every button; loads a
                               game's effects by name)
       save/                   LilloSettings (player preferences and progress, kept on the phone;
-                              an unreadable file is set aside, never overwritten),
+                              parsed once; `write_all` and `erase` for several keys in one
+                              save; an unreadable file is set aside, never overwritten, and
+                              read from its `.bak`),
                               LilloDaily (the day number daily content is drawn from)
       platform/               LilloAndroid (the link the game was opened with, sharing text
                               through the share sheet; no plugin, nothing off Android)
