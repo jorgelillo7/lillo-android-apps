@@ -39,7 +39,9 @@ docs and scripts so they work for any app.
 
 Most of the repo is Kotlin + Compose; games that need a 3D world or crowds of hundreds are Godot
 projects under `engine/`. They share the Play account, the signing approach, the store graphics
-generator, the privacy pages and the Release workflow, and little else:
+generator, the privacy pages and the Release workflow, and little else (`penultima`, a web
+wrapper, is a Kotlin app of one module: its row is the first column without `domain/`,
+`baselineprofile/`, `core/` beyond the design system, or a baseline profile):
 
 | | Kotlin + Compose app | Godot engine game |
 |---|---|---|

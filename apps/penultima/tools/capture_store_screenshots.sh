@@ -6,8 +6,8 @@
 # Then run: .venv/bin/python apps/penultima/tools/generate_store_assets.py
 #
 # Each run opens one table on the live page (it allows 30 new ones a day, for everybody), and
-# clears Chrome's data on the emulator so that the start page lists that table alone; Chrome's
-# welcome screens stay off there afterwards ($FLAGS).
+# clears Chrome's data on the emulator so that the start page lists that table alone: Chrome
+# starts there as new afterwards, welcome screens included.
 # Chrome shows the page full screen only to an app the page's assetlinks.json names; the debug
 # build is not there, so the run tells the emulator's Chrome to skip that check, and undoes it.
 # The phone is in its dark look: the page has one look, and on a wide screen Chrome draws the
@@ -45,7 +45,7 @@ tap_start() {
 friends() { python3 "$(dirname "$0")/demo_table.py" --state "$STATE" "$1"; }
 
 restore() {
-  "$ADB" shell "echo 'chrome --disable-fre' > $FLAGS"
+  "$ADB" shell rm -f "$FLAGS"
   "$ADB" shell cmd locale set-app-locales "$CHROME" --locales ""
   "$ADB" shell am force-stop "$CHROME"
   rm -f "$STATE"
@@ -73,7 +73,8 @@ shot "$locale" 01-table
 shot_folded foldable-cover "$locale" 01-table
 
 friends call
-page_shows "Caña" 60; sleep 5
+# The page flashes when a round is called: wait for it to settle.
+page_shows "Caña" 60; sleep 12
 shot "$locale" 02-order
 shot_folded foldable "$locale" 02-order
 tap "Caña" 2

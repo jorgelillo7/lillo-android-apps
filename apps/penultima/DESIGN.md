@@ -1,14 +1,14 @@
 ---
 name: La penúltima (penultima)
 description: The page's own look, a bar at night; the app only adds an icon, a splash and two notices in the same colours
-colors:            # ui/PenultimaTheme.kt, res/values/colors.xml; the page's tokens (lillorepo packages/penultima/web/app.css)
+colors:            # ui/PenultimaTheme.kt (res/values/colors.xml has Barra alone); the page's tokens (lillorepo packages/penultima/web/app.css)
   Barra: "#1A1210"     # background, splash, status and navigation bars
   Tabla: "#2A1D19"     # surfaces
   Borde: "#8B7567"     # outlines
   Crema: "#FFF4E4"     # text
   Corcho: "#CDB9A6"    # secondary text
   Naranja: "#FF9F1C"   # the round button; the notices' main button
-  Vermut: "#C1272D"    # the icon's background
+  Vermut: "#C1272D"    # the icon's background (tools/generate_icon.py)
 components:
   icon: "the page's bottle cap with a caña on vermouth red (#C1272D), built from the page's own drawings (web/icons.js, scripts/icon.py in lillorepo) by tools/generate_icon.py: adaptive foreground, a monochrome glyph (the cap's ring and the glass) for themed icons, the Play icon"
   splash: "the cap with the caña on Barra (drawable/splash.xml), the same picture the browser shows while the page loads"
