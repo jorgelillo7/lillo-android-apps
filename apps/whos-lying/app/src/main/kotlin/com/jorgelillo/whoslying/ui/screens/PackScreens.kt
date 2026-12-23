@@ -53,6 +53,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -438,13 +439,18 @@ internal fun PackEditScreen(
     onBack: () -> Unit
 ) {
     var name by rememberSaveable { mutableStateOf(initial.name) }
+    var emoji by rememberSaveable { mutableStateOf(initial.emoji) }
     var text by rememberSaveable {
         mutableStateOf(initial.entries.joinToString("\n", transform = WordPacks::toLine))
     }
     val entries = WordPacks.parseEntries(text)
     val valid = name.isNotBlank() && entries.size >= PackShare.MIN_WORDS
     val longWords = entries.flatMap { it.decoys + it.word }.count { it.length > PackShare.MAX_WORD }
-    val guard = rememberLeaveGuard(ask = name != initial.name || entries != initial.entries, onBack = onBack)
+    val guard =
+        rememberLeaveGuard(
+            ask = name != initial.name || emoji != initial.emoji || entries != initial.entries,
+            onBack = onBack
+        )
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete) {
         LilloConfirmDialog(
@@ -468,7 +474,9 @@ internal fun PackEditScreen(
         modifier = Modifier.imePadding(),
         bottom = {
             LilloBigButton(stringResource(R.string.pack_save), {
-                onSave(initial.copy(name = name.trim(), entries = entries))
+                onSave(
+                    initial.copy(name = name.trim(), emoji = emoji.ifEmpty { DEFAULT_PACK_EMOJI }, entries = entries)
+                )
             }, enabled = valid, modifier = Modifier.testTag("save_pack"))
             if (!isNew) {
                 TextButton(
@@ -481,13 +489,23 @@ internal fun PackEditScreen(
         },
         readable = true
     ) {
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it.capped(PackShare.MAX_NAME) },
-            label = { Text(stringResource(R.string.pack_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("pack_name")
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = emoji,
+                onValueChange = { emoji = newestCharacter(it, emoji) },
+                label = { Text(stringResource(R.string.pack_emoji), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
+                modifier = Modifier.width(88.dp).testTag("pack_emoji")
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.capped(PackShare.MAX_NAME) },
+                label = { Text(stringResource(R.string.pack_name)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("pack_name")
+            )
+        }
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = text,

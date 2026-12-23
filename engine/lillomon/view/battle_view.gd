@@ -901,6 +901,8 @@ func _open_help(only := "") -> void:
 			rows.add_child(LillomonWidgets.technique_card(t, battle.mine, texts))
 	if only != "":
 		return
+	rows.add_sibling(LillomonWidgets.button(texts.t("elements"), _open_elements, 24, 60))
+	_fit_list(rows)
 	var key := HFlowContainer.new()
 	key.name = "TemperKey"
 	key.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -918,6 +920,22 @@ func _open_help(only := "") -> void:
 	hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hold.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_sibling(hold)
+
+
+## The whole chart of elements over the fight, made smaller when it is taller than the screen.
+func _open_elements() -> void:
+	if _busy:
+		return
+	var rows := _open_list(texts.t("elements"), false)
+	rows.columns = 1
+	rows.add_child(LillomonWidgets.element_chart(2 if size.x > size.y and size.x >= WIDE_ROOM else 1, texts))
+	_fit_list(rows)
+
+
+## Makes the list that holds `rows` smaller when it is taller or wider than the screen.
+func _fit_list(rows: Control) -> void:
+	var panel := rows.get_parent().get_parent() as Control
+	LilloFit.centre(panel.get_parent() as CenterContainer, panel)
 
 
 func _open_bag() -> void:

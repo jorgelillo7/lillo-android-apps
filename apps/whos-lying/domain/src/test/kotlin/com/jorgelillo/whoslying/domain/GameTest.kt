@@ -92,6 +92,66 @@ class GameTest {
     }
 
     @Test
+    fun aGuessIsRightWhateverItsSpacesAccentsOrArticle() {
+        assertEquals(GuessMatch.RIGHT, Rules.match("hot-chocolate", "Hot chocolate"))
+        assertEquals(GuessMatch.RIGHT, Rules.match("Hotchocolate", "Hot chocolate"))
+        assertEquals(GuessMatch.RIGHT, Rules.match("el turron", "Turrón"))
+        assertEquals(GuessMatch.RIGHT, Rules.match("¡Whats up!", "What's up"))
+        assertEquals(GuessMatch.RIGHT, Rules.match("formula 1", "Fórmula 1"))
+    }
+
+    @Test
+    fun oneLetterAwayIsForTheGroupToDecide() {
+        listOf("chocolat", "chocolatee", "chocolote", "chcoolate").forEach {
+            assertEquals(GuessMatch.NEARLY, Rules.match(it, "Chocolate"), it)
+        }
+        // Real words, for all the app knows a slip of the finger.
+        listOf("Plaza" to "Playa", "Noche" to "Coche", "Bolsa" to "Bolso").forEach { (guess, word) ->
+            assertEquals(GuessMatch.NEARLY, Rules.match(guess, word), guess)
+        }
+        assertEquals(GuessMatch.WRONG, Rules.match("chocolt", "Chocolate"), "two typos")
+        assertEquals(GuessMatch.WRONG, Rules.match("Pato", "Gato"), "too short to tell")
+        assertEquals(GuessMatch.WRONG, Rules.match("la cebra", "Cabra", listOf("Cebra")), "another word of the packs")
+        assertEquals(GuessMatch.WRONG, Rules.match("", "Cabra"))
+    }
+
+    @Test
+    fun aDigitIsNeverATypo() {
+        assertEquals(GuessMatch.WRONG, Rules.match("Fórmula 2", "Fórmula 1"))
+        assertEquals(GuessMatch.WRONG, Rules.match("Fórmula", "Fórmula 1"))
+        assertEquals(GuessMatch.WRONG, Rules.match("Area 15", "Área 51"))
+        assertEquals(GuessMatch.NEARLY, Rules.match("Formla 1", "Fórmula 1"))
+    }
+
+    @Test
+    fun aWordWithSymbolsIsComparedAsWritten() {
+        assertEquals(GuessMatch.WRONG, Rules.match("🍔", "🍕"))
+        assertEquals(GuessMatch.RIGHT, Rules.match(" 🍕 ", "🍕"))
+        assertEquals(GuessMatch.WRONG, Rules.match("C", "C++"))
+        assertEquals(GuessMatch.RIGHT, Rules.match("c++", "C++"))
+        assertEquals(GuessMatch.WRONG, Rules.match("Disney", "Disney+"))
+        assertEquals(GuessMatch.WRONG, Rules.match("-", "!"))
+    }
+
+    @Test
+    fun theSimilarWordIsNeverANearlyRightGuess() {
+        val game = Game.deal(players, withJournalist, pack, Entry("Gorra", listOf("Gorro")), Random(3))
+        val out = game.eliminate(game.cards.single { it.role == Role.JOURNALIST }.player)
+        assertEquals(GuessMatch.WRONG, out.match("Gorro"))
+        assertEquals(GuessMatch.NEARLY, out.match("Gora"))
+        assertFalse(out.guess("Gora").wordGuessed, "nothing but the word wins on its own")
+    }
+
+    @Test
+    fun theGroupCanTakeAGuessTheAppDidNot() {
+        val dealt = deal(lastGuess)
+        val impostor = dealt.cards.single { it.role == Role.IMPOSTOR }.player
+        val out = dealt.eliminate(impostor)
+        assertEquals(Outcome.ImpostorGuessed, out.settleGuess(right = true).outcome)
+        assertEquals(Outcome.CiviliansWin, out.settleGuess(right = false).outcome)
+    }
+
+    @Test
     fun wrongJournalistGuessKeepsTheGameGoing() {
         val dealt = deal(withJournalist)
         val game = dealt.eliminate(dealt.cards.single { it.role == Role.JOURNALIST }.player).guess("Montaña")
