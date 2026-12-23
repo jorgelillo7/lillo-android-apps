@@ -1,5 +1,10 @@
-Beta 0.16.1
-- Mando: A ya habla y elige, y B vuelve atrás en los menús
-- Se pasa también por la carretera entre el Puerto, el Casco y Valleaguado
-- Si pierdes y despiertas en casa, mamá te dice cómo volver a la granja
-- Caras nítidas en las conversaciones y entrenadores más detallados, sin que los tape la caja de vida
+Beta 0.17.0
+- Las partidas atascadas tras un combate a medias siguen adelante
+- Si das el golpe que decide, ganas, aunque caigas con él
+- Con un sello, una revancha al día: 20 monedas
+- Mando más grande; también puedes tocar el mapa para andar
+- Dónde vive cada lillomon y tabla de elementos
+- Con el equipo lleno, cambia uno por el recién atrapado
+- De noche se hace de noche
+- Efectos y música por separado
+- Mejor en plegables

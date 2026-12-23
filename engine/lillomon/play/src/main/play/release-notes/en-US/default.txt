@@ -1,5 +1,10 @@
-Beta 0.16.1
-- Controller: A now talks and chooses, and B goes back in the menus
-- The road between the Puerto, the Casco and Valleaguado can be walked too
-- If you lose and wake up at home, Mum tells you the way back to the farm
-- Sharp faces in conversations and more detailed trainers, no longer hidden by the health box
+Beta 0.17.0
+- Games stuck after an unfinished fight go on again
+- Land the deciding blow and you win, even if it takes you down too
+- With a stamp, one rematch a day: 20 coins
+- Bigger pad, and you can touch the map to walk
+- Where each lillomon lives, and a chart of elements
+- With a full team, swap one for the lillomon you just caught
+- Night now looks like night
+- Effects and music have a switch each
+- Better on foldables
