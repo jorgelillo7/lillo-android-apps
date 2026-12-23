@@ -8,17 +8,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.decisionwheel.DecisionWheelApplication
+import com.jorgelillo.decisionwheel.R
 import com.jorgelillo.decisionwheel.data.Presets
 import com.jorgelillo.decisionwheel.data.Shortcuts
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.about.AboutSheet
+import com.jorgelillo.decisionwheel.ui.about.PLAY_STORE_URL
 import com.jorgelillo.decisionwheel.ui.edit.EditScreen
 import com.jorgelillo.decisionwheel.ui.home.HomeScreen
 import com.jorgelillo.decisionwheel.ui.wheel.WheelScreen
@@ -48,6 +52,7 @@ internal fun DecisionWheelApp(app: DecisionWheelApplication, openWheelId: String
     val nav = rememberNavController()
     var showAbout by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     // Launcher shortcuts follow favourites and recent use.
     val shortcuts = current.shortcutWheels()
@@ -97,6 +102,11 @@ internal fun DecisionWheelApp(app: DecisionWheelApplication, openWheelId: String
                 onBack = { nav.popBackStack() },
                 onEdit = { nav.navigate(EditRoute(wheel.id)) },
                 onAccept = { viewModel.accept(wheel.id, it) },
+                onShare = { option ->
+                    context.shareText(
+                        resources.getString(R.string.decision_share, wheel.name, option, PLAY_STORE_URL)
+                    )
+                },
                 onClearHistory = { viewModel.clearHistory(wheel.id) },
                 onTick = { app.tickPlayer.tick() },
                 onToggleFavorite = { viewModel.toggleFavorite(wheel.id) }

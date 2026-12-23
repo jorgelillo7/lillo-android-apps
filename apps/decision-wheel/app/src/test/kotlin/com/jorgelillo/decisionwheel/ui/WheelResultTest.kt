@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -23,12 +24,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
+import com.jorgelillo.decisionwheel.domain.DecisionEngine
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.theme.WheelLight
 import com.jorgelillo.decisionwheel.ui.wheel.WheelDegrees
@@ -55,6 +59,8 @@ class WheelResultTest {
     private var state by mutableStateOf(AppState(wheels = listOf(food)))
     private var onWheel by mutableStateOf(true)
     private var ticks = 0
+    private val shared = mutableListOf<String>()
+    private val accepted = mutableListOf<String>()
 
     /** The wheel screen; leaving it keeps its saved state, as navigation does on the way to Edit. */
     private fun show() = compose.setContent {
@@ -67,7 +73,8 @@ class WheelResultTest {
                         state = state,
                         onBack = {},
                         onEdit = {},
-                        onAccept = {},
+                        onAccept = { accepted += it },
+                        onShare = { shared += it },
                         onClearHistory = { state = state.copy(history = emptyList()) },
                         onTick = { ticks++ },
                         onToggleFavorite = {}
@@ -226,6 +233,106 @@ class WheelResultTest {
         val winner = spinToAResult()
         compose.onNodeWithContentDescription("It's decided! $winner")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    /** Turn order: each winner is taken out and the wheel spins again, down to the last one. */
+    @Test
+    fun takingTheWinnerOutSpinsAmongTheRestUntilOneIsLeft() {
+        state = state.copy(wheels = listOf(food.copy(options = listOf("Pizza", "Sushi", "Tacos"))))
+        show()
+        val first = spinToAResult()
+        compose.onNodeWithTag("remove_again").performClick()
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") && result() != first }
+        val second = result()
+        compose.onNodeWithText(first).assertIsOff()
+        assertPointerOn(second, setOf(first))
+
+        compose.onNodeWithTag("remove_again").performClick()
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") && result() != second }
+        assertEquals(setOf("Pizza", "Sushi", "Tacos") - first - second, setOf(result()))
+        compose.onNodeWithTag("again").assertDoesNotExist()
+        compose.onNodeWithTag("remove_again").assertDoesNotExist()
+        compose.onNodeWithTag("accept").performClick()
+        noResult()
+    }
+
+    private fun result() =
+        compose.onNodeWithTag("result").fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+
+    private fun assertPointerOn(option: String, vetoed: Set<String>) {
+        val weights = DecisionEngine.weights(state.wheels.single().options, vetoed, emptyList(), 0L, true)
+        val segments = DecisionEngine.segments(weights)
+        assertEquals(option, DecisionEngine.segmentAtPointer(segments, wheelDegrees().toDouble())!!.option)
+    }
+
+    @Test
+    fun anAcceptedResultCanBeShared() {
+        show()
+        val winner = spinToAResult()
+        compose.onNodeWithTag("accept").performClick()
+        compose.onNodeWithText("Share").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(winner), shared)
+    }
+
+    private fun tapTwice(tag: String) {
+        compose.mainClock.autoAdvance = false
+        // The second tap lands on the card while it fades.
+        repeat(2) {
+            compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+            compose.mainClock.advanceTimeByFrame()
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aDoubleTapOnTheCardCountsOnce() {
+        show()
+        val first = spinToAResult()
+        tapTwice("accept")
+        assertEquals(listOf(first), accepted)
+
+        val second = spinToAResult()
+        tapTwice("remove_again")
+        compose.waitUntil(TIMEOUT) { compose.shown("accept") }
+        compose.onNodeWithText(second).assertIsOff()
+        assertPointerOn(result(), setOf(second))
+    }
+
+    /** Its message goes with a result: Share never sends the one before. */
+    @Test
+    fun shareSendsTheLastResultAccepted() {
+        show()
+        spinToAResult()
+        compose.onNodeWithTag("accept").performClick()
+        compose.waitUntilExactlyOneExists(hasText("Share"), TIMEOUT)
+        // Gone with the spin's first second, long before its own ten are up.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("spin").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithText("Share").assertDoesNotExist()
+        compose.mainClock.autoAdvance = true
+        compose.waitUntilExactlyOneExists(hasTestTag("accept"), TIMEOUT)
+        val second = result()
+        compose.onNodeWithTag("accept").performClick()
+        compose.waitUntilExactlyOneExists(hasText("Share"), TIMEOUT)
+        compose.onNodeWithText("Share").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(second), shared)
+    }
+
+    /** More chances are not a penalty, and a recent result among them still is. */
+    @Test
+    fun onlyARecentResultIsMarkedWhateverItsChances() {
+        val now = System.currentTimeMillis()
+        state = state.copy(
+            wheels = listOf(food.copy(chances = mapOf("Pizza" to 3, "Sushi" to 2))),
+            history = listOf(Decision("food", "Pizza", now - 60_000))
+        )
+        show()
+        compose.onNodeWithContentDescription("Pizza, picked recently").assertExists()
+        compose.onNodeWithContentDescription("Sushi, picked recently").assertDoesNotExist()
     }
 
     @Test
