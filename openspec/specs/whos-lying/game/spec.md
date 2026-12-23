@@ -350,10 +350,10 @@ A timer the group can pause keeps a debate moving without cutting off a good arg
 #### Scenario: the clock runs out
 - **WHEN** three players reach the debate and the timer is tapped **THEN** it stands still well past the discussion time; tapped again, at zero "Time's up!" shows and the vote opens forced, with no way back to the debate, and back leaves the vote on screen
 - **WHEN** "+1 min" is tapped **THEN** the clock reads a minute more
-- **WHEN** the debate is on a landscape phone **THEN** the clock and "+1 min" are on screen, beside the text
+- **WHEN** the debate is on a landscape phone, or a foldable's outer screen sideways **THEN** the clock, whole on one line, and "+1 min" are on screen, beside the text
 - **WHEN** the phone is turned with time spent, a minute added and the clock paused, and back **THEN** it reads the same and stays paused, then runs on from there; the drawing's open colour wheel and a half-typed guess are kept too
 - *Verifies:* `theDebatesClockSurvivesTurningThePhone`, `theDrawingsClockAndColourWheelSurviveTurningThePhone`,
-  `aGuessSurvivesTurningThePhone`, `debateLandscape`, `theDiscussionTimerPausesAndThenForcesTheVote`, `aMinuteMoreKeepsTheDiscussionGoing`
+  `aGuessSurvivesTurningThePhone`, `debateLandscape`, `debateOnAFoldsOuterScreenSideways`, `theDiscussionTimerPausesAndThenForcesTheVote`, `aMinuteMoreKeepsTheDiscussionGoing`
 
 ### Requirement: A round is never lost to a stray tap, nor to a sleeping phone
 
@@ -382,6 +382,15 @@ and a new game SHALL start on a blank canvas. The canvas SHALL not be kept when 
 #### Scenario: strokes
 - **WHEN** a stroke is drawn, a civilian is voted out and the group goes on **THEN** the stroke is still there; starting the next game clears it
 - *Verifies:* `theDrawingIsKeptAcrossRoundsAndClearedByANewGame`
+
+### Requirement: The home shows the group whole on low screens
+
+On a window too low for the home's art and the saved group's card (a foldable's outer screen, its 4:3
+inner screen sideways), the home SHALL leave the art out, keep the card whole and scroll what does not fit.
+
+#### Scenario: a foldable
+- **WHEN** the home of a saved group is shown on the outer screen and on a 4:3 inner screen sideways **THEN** the group's card is whole
+- *Verifies:* `homeWithGroupOnAFoldsOuterScreen`, `homeWithGroupOnAWideInnerScreen`
 
 ### Requirement: Settings are one tap away from the home
 

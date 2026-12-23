@@ -16,6 +16,7 @@ import com.jorgelillo.tournaments.domain.Stage
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.ui.theme.ArenaDark
 import com.jorgelillo.tournaments.ui.tournament.MatchList
+import com.jorgelillo.tournaments.ui.tournament.rememberMatchListState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,7 +42,7 @@ class MatchListTest {
             players = (1..6).map { Player(it, "P$it") },
             matches = listOf(m(1, 0, 1, 2), m(1, 1, 3, 4), m(1, 2, 5, 6), m(2, 0, 1, 2), m(2, 1, 3, 5), m(2, 2, 4, 6))
         )
-        compose.setContent { LilloTheme(ArenaDark) { MatchList(t, onEdit = {}) } }
+        compose.setContent { LilloTheme(ArenaDark) { MatchList(t, rememberMatchListState(t), onEdit = {}) } }
         compose.onAllNodesWithTag("rematch", useUnmergedTree = true).assertCountEquals(1)
         compose.onAllNodes(
             hasTestTag("rematch") and hasAnyAncestor(hasTestTag("match_swiss_2_0")),

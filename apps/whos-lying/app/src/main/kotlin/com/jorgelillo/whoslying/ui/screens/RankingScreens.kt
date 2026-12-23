@@ -33,6 +33,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
@@ -70,7 +71,9 @@ private fun RankRow(player: String, players: List<String>, points: Int, gained: 
             Modifier.weight(1f).padding(horizontal = 14.dp),
             color = Color.White,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         if (gained != null) {
             Text(
@@ -268,7 +271,7 @@ internal fun PodiumScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
-                            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            Modifier.weight(0.7f).verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             winnerBlock()

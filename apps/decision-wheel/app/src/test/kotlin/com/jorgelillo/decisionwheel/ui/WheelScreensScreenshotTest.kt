@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
@@ -193,4 +194,12 @@ class WheelScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land", fontScale = 2f)
     fun wheelLandscapeLargestFont() = wheel("wheel_landscape_large_font", dark = false)
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun wheelOnASquareInnerScreen() = wheel("wheel_fold_square")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER_SIDEWAYS)
+    fun wheelOnAFoldsOuterScreenSideways() = wheel("wheel_fold_outer_land")
 }

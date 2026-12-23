@@ -7,7 +7,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -111,6 +113,23 @@ class EditScreenTest {
         compose.onNodeWithTag("option_7").performClick()
         compose.onNodeWithTag("option_text").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("name").assertDoesNotExist()
+    }
+
+    /** The row being changed scrolls away and back: the focus stays where the user is typing by then. */
+    @Test
+    @Config(qualifiers = "w420dp-h420dp")
+    fun theOptionBeingChangedTakesTheFocusOnlyWhenTapped() {
+        show(Wheel("w", "Lunch", ('A'..'P').map { "Option $it" }), isNew = false)
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasTestTag("option_12"))
+        compose.onNodeWithTag("option_12").performClick()
+        compose.onNodeWithTag("option_text").assertIsFocused()
+
+        list.performScrollToNode(hasTestTag("new_option"))
+        compose.onNodeWithTag("new_option").performClick()
+        compose.onNodeWithTag("option_text").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("option_text"))
+        compose.onNodeWithTag("option_text").assertIsNotFocused()
     }
 
     @Test

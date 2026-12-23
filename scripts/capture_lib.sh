@@ -13,7 +13,18 @@
 #     capture_open "$locale" [wait] [keep] clean data (not with keep), the locale, launch (with
 #                                          CAPTURE_START_ARGS, if set, as the launch's extras)
 #     ... tap / type_in / swipe_up / back / shot "$locale" <name>, the app's own steps ...
+#     shot_folded <shape> "$locale" <name>   the screen on show, in one of the shapes Play asks for on
+#                                          foldables, into store/raw-foldable/<locale>/; then the phone
+#                                          again. fold <shape> and unfold do it by hand, for a screen
+#                                          that has to start in its shape
 #   done
+#
+# Shapes, named as in scripts/engine-shot.sh: foldable (a square inner screen), foldable-wide (a 4:3
+# inner screen, for apps), foldable-tall (the same upright, for games) and foldable-cover (the 10:16 outer
+# screen). Play wants three: the square one, a 4:3 or 3:4 one and the outer one.
+#
+# The script's own --foldables argument takes only those (the same steps, but shot saves nothing); without it,
+# a phone run takes both sets and a tablet run (CAPTURE_DEVICE=tablet) only its own.
 #
 # Then tools/generate_store_assets.py frames them into the listing graphics.
 
@@ -25,8 +36,54 @@ CAPTURE_LOCALES="${LOCALES:-en-US es-ES}"
 # the listing's tablet screenshots, into store/raw-tablet/ (put back on exit).
 CAPTURE_DEVICE="${CAPTURE_DEVICE:-phone}"
 
+ONLY_FOLDABLES=
+case " $* " in *" --foldables "*) ONLY_FOLDABLES=1 ;; esac
+if [ -n "$ONLY_FOLDABLES" ] && [ "$CAPTURE_DEVICE" = tablet ]; then
+  echo "--foldables is for the phone emulator: run it without CAPTURE_DEVICE=tablet" >&2
+  exit 1
+fi
+
 # shot <locale> <name>: store/raw/<locale>/<name>.png
-shot() { "$ROOT/scripts/screenshot.sh" "$RAW/$1/$2.png" >/dev/null; echo "shot $1/$2"; }
+shot() {
+  [ -z "$ONLY_FOLDABLES" ] || return 0
+  "$ROOT/scripts/screenshot.sh" "$RAW/$1/$2.png" >/dev/null
+  echo "shot $1/$2"
+}
+
+# fold <shape>: the emulator's screen takes that shape, and the app is laid out again as on a real fold.
+fold() {
+  local size density
+  case "$1" in
+    foldable)       size=2106x2106 density=390 ;;   # 864x864 dp
+    foldable-wide)  size=2688x2016 density=440 ;;   # 977x733 dp
+    foldable-tall)  size=2016x2688 density=440 ;;   # 733x977 dp
+    foldable-cover) size=1260x2016 density=480 ;;   # 420x672 dp
+    *) echo "unknown shape $1" >&2; return 1 ;;
+  esac
+  "$ADB" shell wm size "$size"
+  "$ADB" shell wm density "$density"
+  sleep 4
+}
+
+unfold() {
+  "$ADB" shell wm size reset
+  "$ADB" shell wm density reset
+  sleep 4
+}
+
+# save_folded <locale> <name>: the screen as it is, into store/raw-foldable/<locale>/<name>.png.
+save_folded() {
+  "$ROOT/scripts/screenshot.sh" "$ROOT/apps/$APP/store/raw-foldable/$1/$2.png" >/dev/null
+  echo "shot $1/$2 (foldable)"
+}
+
+# shot_folded <shape> <locale> <name>
+shot_folded() {
+  [ "$CAPTURE_DEVICE" != tablet ] || return 0
+  fold "$1"
+  save_folded "$2" "$3"
+  unfold
+}
 
 capture_start() {
   APP="$1"
@@ -42,6 +99,9 @@ capture_start() {
   # shellcheck disable=SC2086
   (cd "$ROOT" && ./gradlew -q ":apps:$APP:app:installDebug" ${CAPTURE_GRADLE_ARGS:-})
   trap capture_finish EXIT
+  if [ "$CAPTURE_DEVICE" != tablet ]; then
+    for locale in $CAPTURE_LOCALES; do rm -f "$ROOT/apps/$APP/store/raw-foldable/$locale"/*.png; done
+  fi
   "$ROOT/scripts/emulator.sh" demo on
   look light
 }
@@ -69,10 +129,11 @@ capture_open() {
 }
 
 capture_finish() {
-  if [ "$CAPTURE_DEVICE" = tablet ]; then "$ADB" shell wm size reset; "$ADB" shell wm density reset; fi
+  "$ADB" shell wm size reset
+  "$ADB" shell wm density reset
   "$ADB" shell cmd locale set-app-locales "$PKG" --locales ""
   look light
   "$ROOT/scripts/emulator.sh" demo off
   if [ -n "${CAPTURE_DATE_SET:-}" ]; then "$ROOT/scripts/emulator.sh" date auto; fi
-  echo "Raw screenshots in $RAW. Check them before generating the store graphics; status bars at a glance: .venv/bin/python scripts/status_bar_sheet.py $APP"
+  echo "Raw screenshots in $RAW and store/raw-foldable. Check them before generating the store graphics; status bars at a glance: .venv/bin/python scripts/status_bar_sheet.py $APP"
 }

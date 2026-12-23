@@ -9,6 +9,7 @@
 # Then run: .venv/bin/python apps/whos-lying/tools/generate_store_assets.py
 #
 # Usage: apps/whos-lying/tools/capture_store_screenshots.sh   (LOCALES="es-ES" for one)
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
@@ -107,7 +108,10 @@ vote_impostor() {
   tap confirm_vote 1
   sleep 3.5
 }
-shot_vote() { shot "$locale" 03-vote; }
+shot_vote() {
+  shot "$locale" 03-vote
+  shot_folded foldable-cover "$locale" 03-vote
+}
 
 # The player whose word differs from everyone else's (classic mode, one impostor).
 impostor() {
@@ -151,7 +155,7 @@ capture_start whos-lying com.jorgelillo.whoslying
 capture_date 061512002026
 for locale in $CAPTURE_LOCALES; do
   names "$locale"
-  rm -f "$RAW/$locale"/*.png
+  [ -n "$ONLY_FOLDABLES" ] || rm -f "$RAW/$locale"/*.png
   capture_open "$locale" 4
   tap welcome_ok 2   # first-launch welcome note
   shot "$locale" 08-home   # no group yet: Play and the sample round
@@ -194,6 +198,7 @@ for locale in $CAPTURE_LOCALES; do
   draw_house
   sleep 1
   shot "$locale" 05-drawing
+  shot_folded foldable "$locale" 05-drawing
   tap go_vote 2
   tap "vote_$(impostor)" 1
   tap confirm_vote 1
@@ -212,4 +217,5 @@ for locale in $CAPTURE_LOCALES; do
   tap see_winner 3
   sleep 2
   shot "$locale" 06-podium
+  shot_folded foldable-tall "$locale" 06-podium
 done

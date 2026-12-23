@@ -70,6 +70,17 @@ and league-cards' About could not be reached in landscape before.
 - **WHEN** a title-less page with side actions is shown on a landscape phone **THEN** both its header action and its bottom action are on screen
 - *Verifies:* `aShortPageWithoutHeaderKeepsItsActionsInTheSideColumn`
 
+### Requirement: A page keeps what it holds when the phone is folded or turned
+
+A `LilloPage` SHALL draw its content from one place in the code whatever its shape (side column, bottom
+bar, readable width), so what the content saves, such as a scroll or a half-typed text, is found again when
+the phone is turned, folded or unfolded (Play's adaptive quality Tier 3, `Config_Changes`). `FoldTester`
+(`:core:screenshot-testing`) does the folding in tests; `FoldableQualifiers` are the screens captured.
+
+#### Scenario: folded, unfolded and turned
+- **WHEN** a scrolled page with side actions goes from the outer screen upright to sideways, to a square inner screen and back **THEN** its scroll is the same each time
+- *Verifies:* `aPageKeepsItsScrollWhenThePhoneIsFoldedOrTurned`
+
 ### Requirement: Every row of the About sheet is reachable on a short screen
 
 The About sheet (and any `LilloSheet`) SHALL open fully expanded and scroll its content, so on a

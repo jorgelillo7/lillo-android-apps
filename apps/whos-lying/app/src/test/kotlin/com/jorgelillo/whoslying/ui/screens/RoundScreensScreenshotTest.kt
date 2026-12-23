@@ -38,6 +38,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.designsystem.LilloThemeMode
 import com.jorgelillo.core.designsystem.LocalLilloThemeMode
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.whoslying.domain.Card
 import com.jorgelillo.whoslying.domain.Entry
@@ -865,4 +866,24 @@ class RoundScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun podiumLandscape() = podium("podium_landscape")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER)
+    fun homeWithGroupOnAFoldsOuterScreen() = home("home_group_fold_outer", group)
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_WIDE)
+    fun homeWithGroupOnAWideInnerScreen() = home("home_group_fold_wide", group)
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER_SIDEWAYS)
+    fun debateOnAFoldsOuterScreenSideways() = debate("debate_fold_outer_land")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER_SIDEWAYS)
+    fun podiumOnAFoldsOuterScreenSideways() = podium("podium_fold_outer_land")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun votingOnASquareInnerScreen() = voting("voting_fold_square")
 }

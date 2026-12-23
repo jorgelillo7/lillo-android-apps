@@ -20,6 +20,7 @@ Package: `com.jorgelillo.decisionwheel` (minSdk 24: navigation-compose needs it)
 | Run in Spanish | `$ADB shell cmd locale set-app-locales com.jorgelillo.decisionwheel --locales es-ES` |
 | Smoke test (release build, emulator running) | `apps/decision-wheel/tools/smoke_test.sh` |
 | Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/decision-wheel/tools/generate_icon.py` |
+| Store screenshots | emulator running: `apps/decision-wheel/tools/capture_store_screenshots.sh` (`--foldables` for the foldable set alone, which a phone run takes too, into `store/raw-foldable/`), check `store/raw*/`, then `.venv/bin/python apps/decision-wheel/tools/generate_store_assets.py` |
 | Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/decision-wheel/tools/art/illustrations.py [id ...]` |
 
 UI test tags (usable with `scripts/tap-text.sh`): `new_wheel`, `more`, `spin`, `accept`, `again`,

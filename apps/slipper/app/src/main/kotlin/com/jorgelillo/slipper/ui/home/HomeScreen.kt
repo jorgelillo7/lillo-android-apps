@@ -165,6 +165,7 @@ internal fun HomeScreen(
                 )
             }
         }
+        val scroll = rememberScrollState() // the choices', above the two layouts, so unfolding keeps it
         if (wide) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                 Column(
@@ -185,7 +186,7 @@ internal fun HomeScreen(
                     )
                 }
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll),
                     verticalArrangement = Arrangement.Center
                 ) {
                     choices()
@@ -194,7 +195,7 @@ internal fun HomeScreen(
                 }
             }
         } else {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
                 showcase()
                 choices()
                 Spacer(Modifier.height(8.dp))

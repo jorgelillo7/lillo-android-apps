@@ -118,10 +118,18 @@ fun LilloPage(
                 actions()
             }
         }
-        if (side) {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp), content = content)
-                Column(Modifier.width(SIDE_ACTIONS_WIDTH).fillMaxHeight()) {
+        // Not on short screens (phones in landscape): there the width is what they have to spare.
+        val width = if (readable && !side && !isShortScreen()) {
+            Modifier.align(Alignment.CenterHorizontally).widthIn(max = LilloReadableWidth).fillMaxWidth()
+        } else {
+            Modifier.fillMaxWidth()
+        }
+        // One place in the code for the content in every shape: what it saves (a scroll, a text half typed)
+        // is found again when the phone is turned, folded or unfolded.
+        Row(Modifier.weight(1f).then(width)) {
+            Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp), content = content)
+            if (side) {
+                Column(Modifier.width(sideActionsWidth()).fillMaxHeight()) {
                     // No header: its actions (About, sound…) top the side column instead of vanishing.
                     if (!header) {
                         Row(
@@ -138,20 +146,15 @@ fun LilloPage(
                     )
                 }
             }
-        } else {
-            // Not on short screens (phones in landscape): there the width is what they have to spare.
-            val width = if (readable && !isShortScreen()) {
-                Modifier.align(Alignment.CenterHorizontally).widthIn(max = LilloReadableWidth).fillMaxWidth()
-            } else {
-                Modifier.fillMaxWidth()
-            }
-            Column(Modifier.weight(1f).then(width).padding(horizontal = 20.dp), content = content)
-            Column(width.padding(20.dp), content = bottom)
         }
+        if (!side) Column(width.padding(20.dp), content = bottom)
     }
 }
 
-private val SIDE_ACTIONS_WIDTH = 300.dp
+/** The side column: 300dp, or a good third of a window too narrow for that (a fold's outer screen sideways). */
+@Composable
+private fun sideActionsWidth(): Dp =
+    minOf(300.dp, with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } * 0.36f)
 
 /** The widest a [LilloPage] with `readable` gets: lists, forms and text on tablets. */
 internal val LilloReadableWidth = 640.dp

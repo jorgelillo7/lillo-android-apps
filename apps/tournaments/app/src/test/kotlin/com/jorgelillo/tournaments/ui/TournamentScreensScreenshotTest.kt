@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
@@ -236,6 +237,23 @@ class TournamentScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+land")
     fun replaceDialogLandscape() = replace("replace_dialog_landscape")
+
+    /** Beside the matches the square screen leaves 400dp: the bracket reads one round at a time, not as a thumbnail. */
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun aSquareInnerScreenReadsTheBracketRoundByRound() {
+        tournament("tournament_fold_square")
+        compose.onNodeWithTag("matches").assertExists()
+        compose.onNodeWithTag("bracket_rounds").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_WIDE)
+    fun tournamentOnAWideInnerScreen() = tournament("tournament_fold_wide")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER)
+    fun homeOnAFoldsOuterScreen() = home("home_fold_outer")
 }
 
 /** A 10-inch tablet held upright (800dp wide: below the two-pane width). */

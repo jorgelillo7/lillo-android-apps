@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -156,6 +157,23 @@ internal fun HomeScreen(
             // Landscape and handhelds: the group's summary is worth more than the big detective.
             Spacer(Modifier.weight(1f))
             GroupSummary(summary)
+        } else if (!isShortScreen() && windowHeight() < if (summary != null) 760.dp else 600.dp) {
+            // A fold's outer screen, its 4:3 inner one sideways, half of a split screen: the group before
+            // the detectives, and whatever does not fit scrolls.
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center
+            ) {
+                if (summary == null) {
+                    LilloIllustration(R.drawable.art_home, 120.dp, Modifier.align(Alignment.CenterHorizontally))
+                }
+                HomeTitle()
+                if (summary != null) {
+                    Spacer(Modifier.height(16.dp))
+                    GroupSummary(summary)
+                }
+            }
+            return@LilloPage
         } else {
             Spacer(Modifier.weight(1f))
             LilloIllustration(
@@ -164,19 +182,7 @@ internal fun HomeScreen(
                 Modifier.align(Alignment.CenterHorizontally).entrance()
             )
             Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.home_title),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                stringResource(R.string.home_subtitle),
-                color = Neon.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-            )
+            HomeTitle()
             if (summary != null) {
                 Spacer(Modifier.height(24.dp))
                 GroupSummary(summary)
@@ -187,6 +193,28 @@ internal fun HomeScreen(
             }
         }
         Spacer(Modifier.weight(1.3f))
+    }
+}
+
+@Composable
+private fun windowHeight() = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+
+@Composable
+private fun HomeTitle() {
+    Column {
+        Text(
+            stringResource(R.string.home_title),
+            style = MaterialTheme.typography.displayMedium,
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            stringResource(R.string.home_subtitle),
+            color = Neon.Muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
     }
 }
 

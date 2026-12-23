@@ -222,7 +222,15 @@ private fun CircularTimer(timer: DiscussionTimer) {
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(timer.clock, color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
+                Text(
+                    timer.clock,
+                    color = color,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 64.sp),
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
                 Text(
                     stringResource(
                         when {
@@ -234,7 +242,8 @@ private fun CircularTimer(timer: DiscussionTimer) {
                     color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (timer.isUp) FontWeight.Bold else null,
-                    maxLines = 2,
+                    maxLines = 1,
+                    softWrap = false,
                     // Shrinks to stay inside the ring with the largest text.
                     autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp),
                     textAlign = TextAlign.Center,

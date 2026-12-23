@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.platform.WidgetOffer
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.captureScreenshot
 import com.jorgelillo.stadiumevents.SampleFeed
@@ -233,4 +234,12 @@ class JaleoScreenshotTest {
     @Test
     @Config(qualifiers = "+es", fontScale = 2f)
     fun eventSheetLargeFont() = sheet("event_sheet_font")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun busyOnASquareInnerScreen() = shot("busy_fold_square", state())
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER)
+    fun busyOnAFoldsOuterScreen() = shot("busy_fold_outer", state())
 }

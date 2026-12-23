@@ -244,10 +244,11 @@ text be changed in its place, keeping its chances; a blank or repeated text chan
 - **WHEN** three lines are pasted, and "Eva, Hugo" typed and saved **THEN** the wheel has the five
 - **WHEN** an option with three chances is changed in its row, by Done or straight to Save **THEN** the new text is in its place with its chances; a fourth tap on them comes back to one
 - **WHEN** the last of eight options is changed with 200 dp of height, a phone sideways with its keyboard up **THEN** its field is on screen, the ones above scrolled away
+- **WHEN** an option is tapped, scrolled out of the list and the new-option field tapped **THEN** scrolling the option back does not take the focus from it
 - **WHEN** only the chances changed and back is pressed **THEN** the editor asks
 - *Verifies:* `aPastedListGoesStraightIn`, `aPastedListBecomesItsOptions`,
   `anOptionIsChangedInItsPlaceAndKeepsItsChances`, `anOptionIsChangedInItsPlaceUnlessTheNewTextIsBlankOrTaken`,
-  `changingOnlyTheChancesAsksBeforeLeaving`, `theOptionBeingChangedIsSeenInLittleRoom`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
+  `changingOnlyTheChancesAsksBeforeLeaving`, `theOptionBeingChangedTakesTheFocusOnlyWhenTapped`, `theOptionBeingChangedIsSeenInLittleRoom`, `anOptionLeftInTheFieldIsSavedWithoutTappingAdd`, `aNameAndTwoDistinctOptionsAreNeeded`,
   `deletingAsksFirst`, `backWithSomethingTypedAsksBeforeDroppingIt`, `backWithNothingTypedLeavesAtOnce`
 
 ### Requirement: Spinning, accepting and creating works end to end

@@ -87,6 +87,7 @@ private val CARD_H = 60.dp
 private val LARGE_CARD_H = 88.dp
 
 /** A window narrower than this and not short (a phone upright) shows one round at a time. */
+private val NARROW_PANE = 540.dp
 private val ROUND_BY_ROUND_BELOW = 600.dp
 private val PITCH = 76.dp
 private val GAP = 26.dp
@@ -144,9 +145,10 @@ internal fun BracketView(t: Tournament, onEdit: (Match) -> Unit) {
     val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // A phone held upright reads one round at a time; landscape and tablets keep the whole
-        // bracket, fitted.
-        if (!short && !wide && windowWidth < ROUND_BY_ROUND_BELOW) {
+        // A phone held upright reads one round at a time, and so does the pane an unfolded phone leaves
+        // beside the matches; landscape and tablets keep the whole bracket, fitted.
+        val narrow = if (wide) maxWidth < NARROW_PANE else windowWidth < ROUND_BY_ROUND_BELOW
+        if (!short && narrow) {
             RoundByRound(t, onEdit)
             return@BoxWithConstraints
         }
@@ -322,13 +324,18 @@ private fun RoundByRound(t: Tournament, onEdit: (Match) -> Unit) {
         ) {
             (1..rounds).forEach { round ->
                 val selected = pager.currentPage == round - 1
+                val name = roundName(t, Stage.ELIMINATION, round)
+                // The matches beside it have the same rounds as headings: read aloud, this one says it is a tab
+                // of the bracket.
+                val spoken = if (isWideScreen()) "${stringResource(R.string.tab_bracket)}, $name" else name
                 Tab(
                     selected = selected,
                     onClick = { scope.launch { pager.animateScrollToPage(round - 1) } },
                     modifier = Modifier.testTag("round_$round"),
                     text = {
                         Text(
-                            roundName(t, Stage.ELIMINATION, round),
+                            name,
+                            modifier = Modifier.semantics { contentDescription = spoken },
                             color = if (selected) Arena.GoldText else Arena.Muted,
                             fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
                             maxLines = 1
