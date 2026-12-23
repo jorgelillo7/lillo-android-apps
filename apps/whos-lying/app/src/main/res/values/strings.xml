@@ -109,11 +109,17 @@
     <string name="pack_import_title">Import a pack</string>
     <string name="pack_imported">Pack “%1$s” added to your packs</string>
     <string name="pack_import_invalid">That isn\'t a word pack link (or it got cut off)</string>
-    <string name="pack_import_full">You already have %1$d packs: delete one to add another</string>
+    <plurals name="pack_import_full">
+        <item quantity="one">You already have %1$d pack: delete it to add another</item>
+        <item quantity="other">You already have %1$d packs: delete one to add another</item>
+    </plurals>
     <string name="pack_share">Share pack</string>
     <string name="pack_share_qr_help">Scan it with the other phone\'s camera. The whole pack is inside the code: no internet or account needed.</string>
     <string name="pack_share_send">Send link</string>
-    <string name="pack_share_too_big">This pack is too big to send: keep it to %1$d words at most, and keep the words, similar words and name short.</string>
+    <plurals name="pack_share_too_big">
+        <item quantity="one">This pack is too big to send: keep it to %1$d word at most, and keep the words, similar words and name short.</item>
+        <item quantity="other">This pack is too big to send: keep it to %1$d words at most, and keep the words, similar words and name short.</item>
+    </plurals>
     <string name="pack_share_message">%1$s Word pack “%2$s” for Who\'s lying?: %3$s</string>
     <string name="pack_copy_title">Edit “%1$s”?</string>
     <string name="pack_copy_body">The included packs can\'t be changed, but you can make a copy of your own and edit it as you like. The original stays available; you can untick it when picking the packs for a game.</string>
@@ -320,7 +326,10 @@
         <item quantity="other">Max %1$d impostors and journalists for %2$d players</item>
     </plurals>
     <string name="setup_chaos_note">Chaos picks the impostors: nobody knows how many there are.</string>
-    <string name="players_range">From %1$d to %2$d players</string>
+    <plurals name="players_range">
+        <item quantity="one">From %1$d to %2$d player</item>
+        <item quantity="other">From %1$d to %2$d players</item>
+    </plurals>
     <string name="players_rename">Rename %1$s</string>
     <string name="players_rename_save">Save</string>
     <string name="players_close">Close</string>

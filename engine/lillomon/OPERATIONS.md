@@ -56,8 +56,9 @@ internal and stay when a name changes, so saved games keep working.
 
 ## Play listing
 
-In open testing on Google Play (anyone with the link:
-`https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
+In open testing on Google Play: anyone joins from the
+[store page](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) or
+`https://play.google.com/apps/testing/com.jorgelillo.lillomon`. A new version goes up from the Mac
 with `scripts/engine-release.sh engine/lillomon --track beta`, plus
 `--listing` when its texts or images changed. Its builds skip internal testing, so the move to
 production takes them from open testing:

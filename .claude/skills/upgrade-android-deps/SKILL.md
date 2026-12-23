@@ -14,7 +14,7 @@ Run the `check-android-env` skill first and fix what is red. Then bring the loca
 
 ```bash
 source scripts/env.sh
-"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --update   # SDK packages
+"$ANDROID_HOME/cmdline-tools/latest/bin/android" sdk update     # SDK packages
 scripts/update_android_studio.sh                               # needs Android Studio closed
 ```
 
@@ -69,7 +69,7 @@ aar androidx/compose/foundation foundation-android 1.12.1
 
 1. Edit `gradle/libs.versions.toml`.
 2. Install a new platform if `compileSdk` changes:
-   `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-<N>.0" "build-tools;<N>.0.0"`
+   `$ANDROID_HOME/cmdline-tools/latest/bin/android sdk install "platforms;android-<N>.0" "build-tools;<N>.0.0"`
    (a minor platform such as `"37.1"` in the catalog installs as `"platforms;android-37.1"`)
    (check disk space first: `df -h ~`).
 3. Gradle wrapper: edit `distributionUrl` **by hand first** (the `wrapper` task fails if the old

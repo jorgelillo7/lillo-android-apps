@@ -1,7 +1,7 @@
 # Game ideas
 
-Game ideas for after every current app is on the store. Not started: pick one, then write
-its own plan here like [tournaments.md](tournaments.md). Same family rules as the apps: no ads,
+Game ideas. The slipper (1) and the league game (3) are on Google Play; the tilt puzzle (2) is not started: write
+its own plan here first, like [tournaments.md](tournaments.md). Same family rules as the apps: no ads,
 no account, no server, "question + what it is" names.
 
 Common hook for both: **challenge by link**. The end screen shares "I scored 1,240, can you beat
@@ -9,6 +9,8 @@ it?" with a `ShareLink` holding the seed (or level) and the score, so a friend p
 same run. It turns a solo game into a WhatsApp rivalry without a server.
 
 ## 1. The slipper (working name "¿Te pilla la chancla?")
+
+**Shipped:** [`apps/slipper`](../../apps/slipper), plan in [slipper.md](slipper.md).
 
 One-finger runner: you run away from the grandma, dodging the slippers she throws.
 
