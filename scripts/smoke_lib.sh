@@ -11,6 +11,7 @@
 #
 #   engine_smoke_start <game> <package> <wait-seconds> "$@"   export (unless --no-export), clean
 #                                         install, upright, launched; sets width and height
+#   engine_launch <seconds>               starts the game again and waits for its first screen
 #   px / py / at                          fractions of the upright screen, and a tap there
 #   engine_godot_errors                   counts Godot's logged errors into GODOT_ERRORS, shows them
 #   engine_game_on_top <step>             fails unless the game is on top, once (not Android's
@@ -63,6 +64,7 @@ engine_smoke_start() {
   PKG="$2"
   OUT="$ROOT/build/smoke-test/$game"
   mkdir -p "$OUT"
+  rm -f "$OUT"/*.png   # a screen this run does not reach must not show the last one's
   # shellcheck disable=SC2086  # options split on purpose
   [ "${4:-}" = "--no-export" ] || "$ROOT/scripts/engine-export.sh" ${ENGINE_EXPORT_OPTS:-} "engine/$game" >/dev/null
   # Godot's export restarts adb, which leaves the emulator offline for a few seconds.
@@ -75,8 +77,38 @@ engine_smoke_start() {
   "$ADB" shell settings put system user_rotation 0
   sleep 2
   "$ADB" logcat -c
+  engine_launch "$wait"
+}
+
+# Starts the engine game $PKG from its icon and waits until it draws its own screen, then $1 seconds
+# for that screen to settle. The first start after an install can take over half a minute on the
+# emulator, and a tap on the boot logo still passes a test that only looks for errors.
+engine_launch() {
+  local tries=0
   "$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
-  sleep "$wait"
+  sleep 3   # the launcher is still on screen for a moment
+  while engine_booting; do
+    tries=$((tries + 1))
+    if [ "$tries" -gt 60 ]; then
+      echo "$PKG has not drawn its first screen after two minutes. If every engine game stays black, the"
+      echo "emulator's graphics are stuck: scripts/emulator.sh stop, then start"
+      echo "SMOKE TEST FAILED"
+      exit 1
+    fi
+    sleep 2
+  done
+  sleep "$1"
+}
+
+# True while a point halfway down the left side is the boot logo's grey or black.
+engine_booting() {
+  local pixel
+  pixel="$("$ADB" exec-out screencap | python3 -c '
+import struct, sys
+data = sys.stdin.buffer.read()
+width, height = struct.unpack_from("<II", data)
+print(data[16 + 4 * (height // 2 * width + width // 18):][:3].hex())')"
+  [ "$pixel" = 242424 ] || [ "$pixel" = 000000 ]
 }
 
 engine_godot_errors() {

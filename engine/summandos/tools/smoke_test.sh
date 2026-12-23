@@ -23,7 +23,7 @@ shot run
 # the test does not need a win.
 "$ADB" shell input swipe "$((width / 2))" "$((height * 3 / 4))" "$((width * 2 / 3))" "$((height * 3 / 4))" 400
 sleep 3
-at 0.09 0.08 2        # the pause button, top left
+at 0.09 0.08 5        # the pause button, top left; its card has settled by then
 "$ADB" shell screencap -p /sdcard/paused-a.png; sleep 3; "$ADB" shell screencap -p /sdcard/paused-b.png
 shot paused
 still="$("$ADB" shell 'cmp -s /sdcard/paused-a.png /sdcard/paused-b.png && echo 1 || echo 0' | tr -d '\r')"
