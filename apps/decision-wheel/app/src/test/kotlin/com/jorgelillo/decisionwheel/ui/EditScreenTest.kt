@@ -7,7 +7,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -26,6 +29,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.designsystem.R as CoreR
+import com.jorgelillo.core.screenshottesting.FoldTester
+import com.jorgelillo.core.screenshottesting.FoldableSizes
 import com.jorgelillo.decisionwheel.domain.Wheel
 import com.jorgelillo.decisionwheel.ui.edit.EditScreen
 import com.jorgelillo.decisionwheel.ui.theme.WheelLight
@@ -111,6 +116,45 @@ class EditScreenTest {
         compose.onNodeWithTag("option_7").performClick()
         compose.onNodeWithTag("option_text").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("name").assertDoesNotExist()
+    }
+
+    /** The row being changed scrolls away and back: the focus stays where the user is typing by then. */
+    @Test
+    @Config(qualifiers = "w420dp-h420dp")
+    fun theOptionBeingChangedTakesTheFocusOnlyWhenTapped() {
+        show(Wheel("w", "Lunch", ('A'..'P').map { "Option $it" }), isNew = false)
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToNode(hasTestTag("option_12"))
+        compose.onNodeWithTag("option_12").performClick()
+        compose.onNodeWithTag("option_text").assertIsFocused()
+
+        list.performScrollToNode(hasTestTag("new_option"))
+        compose.onNodeWithTag("new_option").performClick()
+        compose.onNodeWithTag("option_text").assertDoesNotExist()
+        list.performScrollToNode(hasTestTag("option_text"))
+        compose.onNodeWithTag("option_text").assertIsNotFocused()
+    }
+
+    /** A fold or a turn recreates the screen: the field being typed in has the focus again, and only that one. */
+    @Test
+    fun theOptionBeingChangedKeepsTheFocusWhenThePhoneIsFolded() {
+        val fold = FoldTester(compose)
+        fold.setContent {
+            LilloTheme(WheelLight) {
+                EditScreen(Wheel("w", "Lunch", listOf("Pizza", "Sushi")), false, onSave = {
+                }, onDelete = {}, onBack = {})
+            }
+        }
+        compose.onNodeWithTag("option_1").performClick()
+        compose.onNodeWithTag("option_text").performTextReplacement("Ramen")
+        listOf(FoldableSizes.InnerSquare, FoldableSizes.OuterSideways).forEach { size ->
+            fold.to(size)
+            compose.onNodeWithTag("option_text").assertIsFocused().assertTextContains("Ramen")
+        }
+
+        compose.onNodeWithTag("new_option").performClick()
+        fold.to(FoldableSizes.Outer)
+        compose.onNodeWithTag("option_text").assertIsNotFocused().assertTextContains("Ramen")
     }
 
     @Test

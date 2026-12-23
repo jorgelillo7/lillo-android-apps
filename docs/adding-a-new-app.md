@@ -72,7 +72,7 @@ placeholder.
 | `app/src/main/play/listings/{en-US,es-ES}/` | `title.txt` (≤30), `short-description.txt` (≤80), `full-description.txt`, then the graphics |
 | `app/src/main/play/release-notes/{en-US,es-ES}/default.txt` | The first version's notes |
 | `tools/smoke_test.sh` | `smoke_start <app> <package>`, the steps with `tap`/`shot` by test tag, `smoke_finish` (`scripts/smoke_lib.sh`); CI's Smoke workflow finds it on its own |
-| `tools/capture_store_screenshots.sh` | The capture steps on `scripts/capture_lib.sh` |
+| `tools/capture_store_screenshots.sh` | The capture steps on `scripts/capture_lib.sh`, with three `shot_folded` (Play asks for one per foldable shape) |
 | `tools/generate_store_assets.py` | Only the app's `STYLE` and `LOCALES`; the drawing is `scripts/store_assets.py` |
 | `tools/art/illustrations.py`, `tools/art/prompts/` | The icon art (Gemini, `scripts/art_lib.py`) |
 | `tools/generate_icon.py` | The gradient, art box and monochrome glyph on `scripts/icon_lib.py` |

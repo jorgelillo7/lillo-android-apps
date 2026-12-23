@@ -33,6 +33,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.core.designsystem.ConfettiRain
@@ -70,7 +71,9 @@ private fun RankRow(player: String, players: List<String>, points: Int, gained: 
             Modifier.weight(1f).padding(horizontal = 14.dp),
             color = Color.White,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         if (gained != null) {
             Text(
@@ -260,6 +263,9 @@ internal fun PodiumScreen(
                         Spacer(Modifier.height(10.dp))
                     }
                 }
+                // Above the two layouts, so folding or turning keeps them.
+                val scroll = rememberScrollState()
+                val othersScroll = rememberScrollState()
                 if (short) {
                     // Landscape and handhelds: the winner beside the rest, or the ranking falls below the fold.
                     Row(
@@ -268,16 +274,16 @@ internal fun PodiumScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(
-                            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            Modifier.weight(0.7f).verticalScroll(scroll),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             winnerBlock()
                         }
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { others() }
+                        Column(Modifier.weight(1f).verticalScroll(othersScroll)) { others() }
                     }
                 } else {
                     Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         winnerBlock()

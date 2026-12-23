@@ -8,6 +8,7 @@
 #   .venv/bin/python apps/stadium-events/tools/generate_store_assets.py
 #
 # Usage: apps/stadium-events/tools/capture_store_screenshots.sh   (CAPTURE_DEVICE=tablet for tablets)
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
@@ -44,9 +45,12 @@ for locale in $CAPTURE_LOCALES; do
     capture_open "$locale" 4 keep    # same downloaded events, another language
   fi
   shot_on "$BUSY" "$locale" 01-busy      # tomorrow: a match, with its time
+  shot_folded foldable "$locale" 01-busy
   look dark; shot "$locale" 01b-night; look light   # the same answer in the dark look
   shot_on "$TODAY" "$locale" 01c-today   # the match day: today first, then tomorrow
   shot_on "$CALM" "$locale" 02-calm      # tomorrow: nothing at the stadium
+  shot_folded foldable-cover "$locale" 02-calm
   shot_on "$MAYBE" "$locale" 03-maybe    # tomorrow or another day, not fixed yet
   shot_on "$FINAL" "$locale" 04-final    # tomorrow: a final or a concert
+  shot_folded foldable-wide "$locale" 04-final
 done

@@ -107,17 +107,23 @@ keep the whole two-sided bracket, fitted, with zoom.
 - **WHEN** the phone's font is at 200 % **THEN** the cards grow with it and both names read whole in height, round by round and in the fitted bracket
 - *Verifies:* `bracketLargeFont`, `bracketLargeFontLandscape`
 
-### Requirement: Tablets in landscape show the matches beside the bracket
+### Requirement: Wide screens show the matches beside the bracket
 
-A wide window (a tablet in landscape) SHALL show the match list in a pane of its own with the
-bracket beside it (for a knockout); a tablet held upright SHALL use the phone layout, one tab at
-a time.
+A wide window (a tablet in landscape, an unfolded phone) SHALL show the match list in a pane of its own
+with the bracket beside it (for a knockout); a tablet held upright SHALL use the phone layout, one tab at
+a time. Where the pane beside the matches is narrower than 540dp, as on a foldable, the bracket SHALL read
+one round at a time. Folding and unfolding SHALL keep the matches' scroll and an open question. Picking the matches' tab SHALL open them at the first round that still needs results.
 
 #### Scenario: two panes
 - **WHEN** a played eight-player knockout is shown on a tablet in landscape **THEN** the matches and the bracket show side by side
 - **WHEN** it is shown on a tablet held upright **THEN** the phone layout shows, with its tabs
+- **WHEN** it is shown on a foldable's square inner screen **THEN** the matches show beside the bracket, one round at a time
+- **WHEN** the matches are scrolled, or a player's "leaves" question is open, and the phone is unfolded and folded again **THEN** they still are
+- **WHEN** the first round is entered from the bracket and the matches' tab is picked **THEN** they open at the second
 - *Verifies:* `tournamentTablet`, `tournamentTabletUpright`, `aTabletInLandscapeShowsTheMatchesBesideTheBracket`,
-  `aTabletUprightShowsOneTabAtATime`
+  `aTabletUprightShowsOneTabAtATime`, `aSquareInnerScreenReadsTheBracketRoundByRound`, `tournamentOnAWideInnerScreen`,
+  `theMatchesKeepTheirScrollOnceUnfoldedAndBack`, `aQuestionAboutAPlayerIsStillOpenOnceUnfoldedAndBack`,
+  `theMatchesOpenAtTheRoundNowPending`
 
 ### Requirement: Setting up a tournament
 

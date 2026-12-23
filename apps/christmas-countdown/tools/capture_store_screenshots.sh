@@ -4,6 +4,7 @@
 # Then run: .venv/bin/python apps/christmas-countdown/tools/generate_store_assets.py
 #
 # Usage: apps/christmas-countdown/tools/capture_store_screenshots.sh   (LOCALES="es-ES" for one)
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
@@ -27,8 +28,10 @@ for locale in $CAPTURE_LOCALES; do
   capture_open "$locale" 30 keep
 
   tap "$(label "$locale" time)";   shot "$locale" 01-countdown
+  shot_folded foldable "$locale" 01-countdown
   look dark; shot "$locale" 01b-night; look light   # the same screen in the night look
   tap "$(label "$locale" sleeps)"; shot "$locale" 02-sleeps
+  shot_folded foldable-cover "$locale" 02-sleeps
   tap "$(label "$locale" advent)" 6
   if [ "$first" = 1 ]; then
     # Open some unlocked doors (the layout changes every year) so the grid shows gifts; doors 15-18
@@ -39,6 +42,7 @@ for locale in $CAPTURE_LOCALES; do
     first=0
   fi
   shot "$locale" 03-advent
+  shot_folded foldable-wide "$locale" 03-advent
   # A plan: movie night (door 15) in English, the sock snowman (door 16) in Spanish.
   if [ "$locale" = en-US ]; then tap "15" 5; else tap "16" 5; fi
   shot "$locale" 04-plan; back

@@ -161,6 +161,8 @@
     <string name="setup_running_out">Ya habéis jugado casi todas: volverán las más antiguas. Activa más paquetes o crea uno propio.</string>
     <string name="timer_pause">Toca para pausar</string>
     <string name="timer_paused">En pausa · toca para seguir</string>
+    <string name="timer_action_pause">parar el reloj</string>
+    <string name="timer_action_resume">poner el reloj en marcha</string>
     <string name="timer_up">¡Tiempo! A votar</string>
     <string name="timer_more">+1 min</string>
 

@@ -6,17 +6,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -37,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -149,6 +149,9 @@ internal fun DebateScreen(
                     )
                 }
             }
+            // Above the two layouts, so folding or turning keeps them.
+            val scroll = rememberScrollState()
+            val clockScroll = rememberScrollState()
             if (short) {
                 // Landscape and handhelds: the clock beside the text, or it falls below the fold.
                 Row(
@@ -157,20 +160,20 @@ internal fun DebateScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
-                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        Modifier.weight(1f).verticalScroll(scroll),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         intro()
                         gone()
                     }
                     Column(
-                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        Modifier.weight(1f).verticalScroll(clockScroll),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) { clock() }
                 }
             } else {
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     intro()
@@ -192,59 +195,89 @@ private fun CircularTimer(timer: DiscussionTimer) {
         left <= 10 -> Neon.Amber
         else -> Color.White
     }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .widthIn(max = 260.dp)
-                .fillMaxWidth(0.75f)
-                .aspectRatio(1f)
-                .clip(CircleShape)
-                .clickable(enabled = !timer.isUp) { timer.toggle() }
-                .testTag("timer"),
-            contentAlignment = Alignment.Center
-        ) {
-            Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-                val stroke = 12.dp.toPx()
-                drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
-                drawCircle(
-                    Color.White.copy(alpha = 0.2f),
-                    radius = size.minDimension / 2 - stroke / 2,
-                    style = Stroke(stroke)
-                )
-                drawArc(
-                    color = color,
-                    startAngle = -90f,
-                    sweepAngle = 360f * timer.fraction,
-                    useCenter = false,
-                    topLeft = Offset(stroke / 2, stroke / 2),
-                    size = Size(size.width - stroke, size.height - stroke),
-                    style = Stroke(stroke, cap = StrokeCap.Round)
-                )
+    BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
+        val ring = minOf(maxWidth, 260.dp) * 0.75f
+        // Two lines of the hint need a wide ring; in a small one, or with large text, it goes below, whole.
+        val hintInside = ring >= HINT_RING * LocalDensity.current.fontScale
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // The ring and its hint are one button, wherever the hint sits.
+            Column(
+                Modifier
+                    .clip(if (hintInside) CircleShape else MaterialTheme.shapes.large)
+                    .clickable(
+                        enabled = !timer.isUp,
+                        onClickLabel = stringResource(
+                            if (timer.paused) R.string.timer_action_resume else R.string.timer_action_pause
+                        )
+                    ) { timer.toggle() }
+                    .testTag("timer"),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    Modifier.size(ring),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                        val stroke = 12.dp.toPx()
+                        drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
+                        drawCircle(
+                            Color.White.copy(alpha = 0.2f),
+                            radius = size.minDimension / 2 - stroke / 2,
+                            style = Stroke(stroke)
+                        )
+                        drawArc(
+                            color = color,
+                            startAngle = -90f,
+                            sweepAngle = 360f * timer.fraction,
+                            useCenter = false,
+                            topLeft = Offset(stroke / 2, stroke / 2),
+                            size = Size(size.width - stroke, size.height - stroke),
+                            style = Stroke(stroke, cap = StrokeCap.Round)
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            timer.clock,
+                            color = color,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 64.sp),
+                            modifier = Modifier.padding(horizontal = 24.dp)
+                        )
+                        if (hintInside) TimerHint(timer, Modifier.padding(horizontal = 32.dp))
+                    }
+                }
+                if (!hintInside) {
+                    // Clear of the button's rounded corners, which would cut its ends.
+                    TimerHint(timer, Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 10.dp))
+                }
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(timer.clock, color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
-                Text(
-                    stringResource(
-                        when {
-                            timer.isUp -> R.string.timer_up
-                            timer.paused -> R.string.timer_paused
-                            else -> R.string.timer_pause
-                        }
-                    ),
-                    color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (timer.isUp) FontWeight.Bold else null,
-                    maxLines = 2,
-                    // Shrinks to stay inside the ring with the largest text.
-                    autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 40.dp)
-                )
-            }
+            MoreTime(timer, Color.White)
         }
-        MoreTime(timer, Color.White)
     }
 }
+
+/** What a tap on the ring does, or that the time is up. */
+@Composable
+private fun TimerHint(timer: DiscussionTimer, modifier: Modifier = Modifier) = Text(
+    stringResource(
+        when {
+            timer.isUp -> R.string.timer_up
+            timer.paused -> R.string.timer_paused
+            else -> R.string.timer_pause
+        }
+    ),
+    color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    fontWeight = if (timer.isUp) FontWeight.Bold else null,
+    textAlign = TextAlign.Center,
+    modifier = modifier
+)
+
+/** The narrowest ring that holds the clock and two lines of its hint, at the default text size. */
+private val HINT_RING = 180.dp
 
 /** Another minute for a discussion that is still alive. */
 @Composable

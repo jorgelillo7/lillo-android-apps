@@ -4,6 +4,7 @@
 # Then run: .venv/bin/python apps/decision-wheel/tools/generate_store_assets.py
 #
 # Usage: apps/decision-wheel/tools/capture_store_screenshots.sh   (LOCALES="es-ES" for one)
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
@@ -23,11 +24,14 @@ for locale in $CAPTURE_LOCALES; do
   capture_open "$locale" 5                                     # fresh presets, empty history
 
   shot "$locale" 04-home
+  shot_folded foldable-cover "$locale" 04-home
   tap wheel_preset-eat-out 5
   shot "$locale" 01-wheel
+  shot_folded foldable "$locale" 01-wheel
   look dark; shot "$locale" 01b-night; look light   # the same wheel in the night look
   tap spin 7                                                   # spin lasts ~5 s
   shot "$locale" 02-result
+  shot_folded foldable-wide "$locale" 02-result
   tap accept 3                                                 # winner now has a smaller slice
   vetoed=0
   for option in "${VETOES[@]}"; do

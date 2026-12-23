@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,25 +58,23 @@ import com.jorgelillo.tournaments.ui.resultSentence
 import com.jorgelillo.tournaments.ui.roundName
 import com.jorgelillo.tournaments.ui.theme.Arena
 
-/** Every round with its matches; opens scrolled to the first round that still needs results. */
-@Composable
-internal fun MatchList(t: Tournament, onEdit: (Match) -> Unit) {
-    val rounds = t.matches.filter { it.a != null || it.b != null }
-        .groupBy { it.stage to it.round }
-        .toSortedMap(compareBy({ it.first != Stage.SWISS }, { it.second }))
+private fun roundsOf(t: Tournament) = t.matches.filter { it.a != null || it.b != null }
+    .groupBy { it.stage to it.round }
+    .toSortedMap(compareBy({ it.first != Stage.SWISS }, { it.second }))
+
+/** Where [MatchList] opens: the heading of the first round that still needs results, else the top. */
+internal fun firstPendingItem(t: Tournament): Int {
+    val rounds = roundsOf(t)
     val firstPending = rounds.keys.indexOfFirst { key ->
-        rounds.getValue(key).any {
-            it.a != null && it.b != null &&
-                !it.isDone(t.bestOf)
-        }
+        rounds.getValue(key).any { it.a != null && it.b != null && !it.isDone(t.bestOf) }
     }
-    val listState =
-        rememberLazyListState(
-            initialFirstVisibleItemIndex = rounds.keys.take(firstPending.coerceAtLeast(0)).sumOf {
-                rounds.getValue(it).size +
-                    1
-            }
-        )
+    return rounds.keys.take(firstPending.coerceAtLeast(0)).sumOf { rounds.getValue(it).size + 1 }
+}
+
+/** Every round with its matches. */
+@Composable
+internal fun MatchList(t: Tournament, listState: LazyListState, onEdit: (Match) -> Unit) {
+    val rounds = roundsOf(t)
     LazyColumn(
         state = listState,
         verticalArrangement = Arrangement.spacedBy(8.dp),

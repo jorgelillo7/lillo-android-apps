@@ -6,10 +6,14 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
@@ -41,8 +45,11 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.jorgelillo.core.screenshottesting.FoldTester
+import com.jorgelillo.core.screenshottesting.FoldableSizes
 import com.jorgelillo.core.screenshottesting.tapTag
 import kotlin.test.assertFailsWith
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -302,6 +309,26 @@ class BehaviourTest {
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertEquals(1, left)
+    }
+
+    /** Side column, bottom bar, readable width: a page's layouts share the place of its content. */
+    @Test
+    fun aPageKeepsItsScrollWhenThePhoneIsFoldedOrTurned() {
+        val fold = FoldTester(compose)
+        lateinit var scroll: ScrollState
+        fold.setContent {
+            MaterialTheme(lightColorScheme()) {
+                LilloPage(title = null, onBack = {}, sideActionsWhenShort = true, readable = true) {
+                    scroll = rememberScrollState()
+                    Column(Modifier.weight(1f).verticalScroll(scroll)) { repeat(100) { Text("Line $it") } }
+                }
+            }
+        }
+        compose.runOnIdle { runBlocking { scroll.scrollTo(300) } }
+        listOf(FoldableSizes.OuterSideways, FoldableSizes.InnerSquare, FoldableSizes.Outer).forEach { size ->
+            fold.to(size)
+            compose.runOnIdle { assertEquals(size.toString(), 300, scroll.value) }
+        }
     }
 
     @Test

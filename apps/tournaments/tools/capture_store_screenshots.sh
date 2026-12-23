@@ -5,6 +5,7 @@
 # test tag. Then run: .venv/bin/python apps/tournaments/tools/generate_store_assets.py
 #
 # Usage: apps/tournaments/tools/capture_store_screenshots.sh
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 
@@ -40,6 +41,7 @@ for locale in $CAPTURE_LOCALES; do
   result match_swiss_2_0 winner_b 1; result match_swiss_2_1 winner_a 0; result match_swiss_2_2 winner_a 1
   tap tab_standings 2
   shot "$locale" 04-standings
+  shot_folded foldable-cover "$locale" 04-standings
   tap back 2
 
   # 8-player knockout. Round-1 slots follow the seed order: 0 (1-8), 1 (4-5), 2 (2-7), 3 (3-6).
@@ -56,6 +58,7 @@ for locale in $CAPTURE_LOCALES; do
   tap save 4
   swipe_in matches 150 900
   shot "$locale" 01-champion
+  shot_folded foldable "$locale" 01-champion
   look dark; shot "$locale" 01b-night; look light   # the same screen in the night look
   # A phone upright shows the bracket one round at a time (no zoom buttons). Where the fitted
   # bracket shows zoom buttons, zoom in twice and centre on the final; a tablet that fits it at
@@ -66,6 +69,7 @@ for locale in $CAPTURE_LOCALES; do
     "$ADB" shell input swipe 700 900 460 900 1500; sleep 1
   fi
   shot "$locale" 03-bracket
+  shot_folded foldable-wide "$locale" 03-bracket
   tap share 3
   shot "$locale" 05-share
   back 1

@@ -18,7 +18,7 @@ Package: `com.jorgelillo.tournaments` (minSdk 24, every app's `appMinSdk`).
 | Smoke test (release) | `apps/tournaments/tools/smoke_test.sh` |
 | Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/tournaments/tools/generate_icon.py` |
 | Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/tournaments/tools/art/illustrations.py [id ...]` |
-| Store screenshots | emulator running: `apps/tournaments/tools/capture_store_screenshots.sh` (`CAPTURE_DEVICE=tablet` for `store/raw-tablet/`), check `store/raw/`, then `.venv/bin/python apps/tournaments/tools/generate_store_assets.py` |
+| Store screenshots | emulator running: `apps/tournaments/tools/capture_store_screenshots.sh` (`CAPTURE_DEVICE=tablet` for `store/raw-tablet/`; `--foldables` for the foldable set alone, which a phone run takes too, into `store/raw-foldable/`), check `store/raw*/`, then `.venv/bin/python apps/tournaments/tools/generate_store_assets.py` |
 | Import a shared link on the emulator | `adb shell "am start -a android.intent.action.VIEW -d '<link>' com.jorgelillo.tournaments"` |
 
 UI test tags (`scripts/tap-text.sh`, dialogs included): `new`, `import`, `import_text`,

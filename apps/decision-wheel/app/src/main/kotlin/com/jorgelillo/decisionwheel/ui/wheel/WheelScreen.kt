@@ -282,6 +282,7 @@ internal fun WheelScreen(
         }
     ) { padding ->
         val short = isShortScreen()
+        val scroll = rememberScrollState() // above the two layouts, so turning or folding keeps it
         val wheelBox = @Composable { sizing: Modifier ->
             // The wheel says the result aloud: it is always there, so TalkBack hears the change.
             val spoken = winner?.let { stringResource(R.string.result_title) + " " + it }
@@ -426,7 +427,7 @@ internal fun WheelScreen(
                 wheelBox(Modifier.fillMaxHeight().padding(vertical = 8.dp).aspectRatio(1f))
                 Spacer(Modifier.width(24.dp))
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) { controls() }
@@ -436,7 +437,7 @@ internal fun WheelScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(horizontal = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

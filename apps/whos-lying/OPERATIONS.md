@@ -20,7 +20,7 @@ Package: `com.jorgelillo.whoslying` (minSdk 24, every app's).
 | Full battery: every mode and ending, match, packs, Spanish, landscape (release APK built, emulator running headless) | `python3 apps/whos-lying/tools/battery_test.py [scenario …]` |
 | Redraw illustrations (Gemini, billed per image; missing ones, or the ids given) | `.venv/bin/python apps/whos-lying/tools/art/illustrations.py [id …] --raw <dir>`, then look at each image large |
 | Regenerate icons (from `tools/art/icon.png`) | `.venv/bin/python apps/whos-lying/tools/generate_icon.py` |
-| Store screenshots | emulator running + app installed: `apps/whos-lying/tools/capture_store_screenshots.sh`, check `store/raw/`, then `.venv/bin/python apps/whos-lying/tools/generate_store_assets.py` |
+| Store screenshots | emulator running + app installed: `apps/whos-lying/tools/capture_store_screenshots.sh` (`--foldables` for the foldable set alone, which a phone run takes too, into `store/raw-foldable/`; its 3:4 shape is valid only if Play lists the app as a game, an app needs a landscape 4:3: check the category in Play Console, and for an app use `foldable-wide` instead of `foldable-tall`), check `store/raw*/`, then `.venv/bin/python apps/whos-lying/tools/generate_store_assets.py` |
 
 UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `welcome_ok`, `welcome_dont_show`, `welcome_feedback`, `play`, `how_to`, `modes`,
 `packs`, `about`, `modes_info`, `modes_sheet`, `timer`,

@@ -6,6 +6,7 @@
 # emulator; taps go by test tag. Then: .venv/bin/python apps/slipper/tools/generate_store_assets.py
 #
 # Usage: apps/slipper/tools/capture_store_screenshots.sh   (CAPTURE_DEVICE=tablet for the tablet ones)
+#        --foldables: only the foldable set (store/raw-foldable/<locale>/), which a phone run takes too
 set -euo pipefail
 source "$(dirname "$0")/../../../scripts/capture_lib.sh"
 export CAPTURE_START_ARGS="--ez demo true"
@@ -25,8 +26,7 @@ go_on() {
   sleep 1
 }
 
-capture_start slipper com.jorgelillo.slipper
-for locale in $CAPTURE_LOCALES; do
+framed_set() {
   capture_open "$locale" 4
   tap sound 1 # silent emulator
   shot "$locale" 01-home
@@ -45,4 +45,26 @@ for locale in $CAPTURE_LOCALES; do
   go_on
   wait_for demo_hold_2 60 && go_on
   wait_for final_score
+}
+
+# The run starts in its shape: one folded half-way would show the pause.
+foldable_set() {
+  fold foldable
+  capture_open "$locale" 4
+  tap sound 1
+  tap play 1
+  wait_for demo_hold_1 60
+  save_folded "$locale" 02-run
+  go_on
+  wait_for demo_hold_2 60 && go_on
+  wait_for final_score
+  shot_folded foldable-cover "$locale" 04-result
+  tap home 2
+  shot_folded foldable-tall "$locale" 01-home
+}
+
+capture_start slipper com.jorgelillo.slipper
+for locale in $CAPTURE_LOCALES; do
+  [ -n "$ONLY_FOLDABLES" ] || framed_set
+  [ "$CAPTURE_DEVICE" = tablet ] || foldable_set
 done

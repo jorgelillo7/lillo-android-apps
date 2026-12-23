@@ -14,6 +14,7 @@ import com.jorgelillo.christmascountdown.ui.about.AboutSheet
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasDark
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasLight
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.lookName
@@ -96,4 +97,16 @@ class ChristmasAppScreenshotTest {
             AboutSheet(remindersOn = false, onReminders = {}, onDismiss = {})
         }
     }
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun appOnASquareInnerScreen() = app("app_fold_square", dark = true)
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER)
+    fun appOnAFoldsOuterScreen() = app("app_fold_outer", dark = true)
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER_SIDEWAYS)
+    fun appOnAFoldsOuterScreenSideways() = app("app_fold_outer_land", dark = true)
 }

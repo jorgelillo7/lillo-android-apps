@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
+import com.jorgelillo.core.screenshottesting.FoldableQualifiers
 import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.lookName
@@ -537,4 +538,16 @@ class SlipperScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+es", fontScale = 2f)
     fun grandmasWordsLargeFont() = words("recipe_words_font")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun homeOnASquareInnerScreen() = home("home_fold_square")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.OUTER_SIDEWAYS)
+    fun homeOnAFoldsOuterScreenSideways() = home("home_fold_outer_land")
+
+    @Test
+    @Config(qualifiers = FoldableQualifiers.INNER_SQUARE)
+    fun runOnASquareInnerScreen() = run("run_fold_square")
 }

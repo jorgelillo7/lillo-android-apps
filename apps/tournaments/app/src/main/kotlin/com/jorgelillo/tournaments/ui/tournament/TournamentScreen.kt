@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -117,6 +119,7 @@ internal fun TournamentScreen(
     // for when the window narrows again.
     val sideTabs = tabs - Tab.MATCHES
     val wide = isWideScreen() && sideTabs.isNotEmpty()
+    val matchList = rememberLazyListState(firstPendingItem(t)) // in the tab or in its own pane: the same scroll
     val sideTab = if (tab == Tab.MATCHES) sideTabs.firstOrNull() ?: Tab.MATCHES else tab
 
     // Confetti only when the champion is decided while watching: not when the screen opens, and not
@@ -241,25 +244,33 @@ internal fun TournamentScreen(
             )
             if (champion != null && !short) ChampionBanner(title, champion, shared = champions.size > 1)
             val onEdit = { m: Match -> editing = MatchKey.of(m) }
-            if (wide) {
-                // Tablets in landscape: the matches on the left, the bracket or standings beside them.
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                if (wide) {
+                    // Tablets in landscape: the matches on the left, the bracket or standings beside them.
                     Column(Modifier.width(MATCHES_PANE_WIDTH).fillMaxHeight()) {
                         Tabs(listOf(Tab.MATCHES), Tab.MATCHES) {}
                         Spacer(Modifier.height(8.dp))
-                        Box(Modifier.weight(1f).fillMaxWidth()) { MatchList(t, onEdit) }
+                        Box(Modifier.weight(1f).fillMaxWidth()) { MatchList(t, matchList, onEdit) }
                         Column(Modifier.padding(top = 12.dp)) { NextStep(t, onChange, onAgain) }
                     }
-                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                }
+                // One place in the code for the tab, beside the matches or alone: folding keeps its zoom,
+                // its scroll and an open question.
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    if (wide) {
                         Tabs(sideTabs, sideTab) { tab = it }
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, sideTab, onEdit, onChange) }
+                    } else if (tabs.size > 1) {
+                        Tabs(tabs, tab) {
+                            // Results may have come in from the bracket since the list was last on screen.
+                            if (it == Tab.MATCHES && tab != it) matchList.requestScrollToItem(firstPendingItem(t))
+                            tab = it
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        TabContent(t, if (wide) sideTab else tab, matchList, onEdit, onChange)
                     }
                 }
-            } else {
-                if (tabs.size > 1) Tabs(tabs, tab) { tab = it }
-                Spacer(Modifier.height(8.dp))
-                Box(Modifier.weight(1f).fillMaxWidth()) { TabContent(t, tab, onEdit, onChange) }
             }
         }
         ConfettiBurst(burst, Arena.Confetti, Modifier.fillMaxSize())
@@ -342,10 +353,11 @@ private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
 private fun TabContent(
     t: Tournament,
     tab: Tab,
+    matchList: LazyListState,
     onEdit: (Match) -> Unit,
     onChange: ((Tournament) -> Tournament) -> Unit
 ) = when (tab) {
-    Tab.MATCHES -> MatchList(t, onEdit)
+    Tab.MATCHES -> MatchList(t, matchList, onEdit)
     Tab.BRACKET -> BracketView(t, onEdit)
     Tab.STANDINGS -> StandingsView(t, onChange)
 }
