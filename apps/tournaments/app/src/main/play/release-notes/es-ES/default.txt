@@ -1,2 +1,9 @@
-Arreglos 🏆
-- Exportar un cuadro grande como imagen ya no congela la pantalla
+Liga, nombres y mucho más 🏆
+- Nuevo formato Liga: todos contra todos
+- Corrige nombres después del sorteo
+- ¿Alguien se va a mitad del suizo? Tócalo en la clasificación
+- Repite torneo con la misma gente en un toque
+- Un empate total es título compartido
+- Exporta también la clasificación
+- La letra grande cabe en todas las pantallas
+- Un enlace manipulado ya no puede bloquear la app
