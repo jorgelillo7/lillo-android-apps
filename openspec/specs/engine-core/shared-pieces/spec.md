@@ -36,6 +36,7 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** the file is missing and there is a backup **THEN** its values are read, and the next write keeps them
 - **WHEN** nothing can be saved **THEN** the broken file stays in its place with no copies of it, the backup is read, and once there is room everything is there
 - **WHEN** the backup is empty or broken **THEN** it is not used
+- **WHEN** a write is cut off between moving the old file aside and putting the new one in place **THEN** the old one is read, not the older backup
 - **WHEN** a key is erased and the file is lost later **THEN** the key does not come back
 - **WHEN** an erase is cut half-way and asked for again **THEN** the backups forget the key too
 - **WHEN** a game saves every few seconds and its file is lost **THEN** the backup has all but the last ones
@@ -58,6 +59,7 @@ in place of the player's own, which it never opens; a released build SHALL ignor
   `test_an_erase_cut_half_way_is_finished_by_asking_again`,
   `test_only_a_file_old_enough_becomes_the_backup_and_the_newer_one_is_the_last_resort`,
   `test_a_broken_file_waiting_never_takes_the_backup_s_place`,
+  `test_a_write_cut_off_between_its_two_moves_goes_on_from_the_newest_file`,
   `test_a_game_that_never_stops_saving_has_a_recent_backup`,
   `test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_write`,
   `test_a_released_file_loads_unchanged_and_keeps_every_key_when_another_is_written`,

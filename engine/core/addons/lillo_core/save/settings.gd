@@ -128,9 +128,12 @@ static func _open(path: String) -> Dictionary:
 	if whole:
 		return kept
 	_renew_backup(path)
-	var backup := _parse(path + ".bak")
+	# With no file at all, the one waiting is the file itself, moved there by a write that was cut off
+	# before the new one took its place; beside a broken file it may have been written with it.
+	var backups := [path + ".bak", path + NEXT] if kept.broken else [path + NEXT, path + ".bak"]
+	var backup := _parse(backups[0])
 	if backup == null:
-		backup = _parse(path + NEXT)
+		backup = _parse(backups[1])
 	if backup:
 		kept.file = backup
 		_put(kept, path)

@@ -316,6 +316,23 @@ func test_only_a_file_old_enough_becomes_the_backup_and_the_newer_one_is_the_las
 	assert_false(FileAccess.file_exists(PATH + LilloSettings.NEXT))
 
 
+func test_a_write_cut_off_between_its_two_moves_goes_on_from_the_newest_file() -> void:
+	var level := func(left: String, value: int) -> void:
+		var file := FileAccess.open(PATH + left, FileAccess.WRITE)
+		file.store_string("[player]\n\nlevel=%d\n" % value)
+		file.close()
+	level.call(".bak", 10)
+	level.call(LilloSettings.NEXT, 50)
+	assert_eq(LilloSettings.read("level", 0, PATH), 50, "the file had been moved there, and nothing took its place")
+	assert_string_contains(FileAccess.get_file_as_string(PATH), "level=50", "it is the file again")
+	_opened_again()
+	level.call(".bak", 10)
+	level.call(LilloSettings.NEXT, 50)
+	_store("[player]\nlevel = {\n")
+	assert_eq(LilloSettings.read("level", 0, PATH), 10, "beside a broken file, the older one is the safe one")
+	assert_engine_error_count(1)
+
+
 func test_a_broken_file_waiting_never_takes_the_backup_s_place() -> void:
 	_with_a_backup()
 	var file := FileAccess.open(PATH + LilloSettings.NEXT, FileAccess.WRITE)
