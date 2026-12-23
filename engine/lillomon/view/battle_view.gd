@@ -23,6 +23,13 @@ const PICKED := &"picked"
 const WIDE_ROOM := 1000.0
 const TECHNIQUE_FONT_CRAMPED := 21
 const TECHNIQUE_ROOM_CRAMPED := 140.0
+## Below this width, with the choices side by side, the ranks take a low row of their own over the
+## techniques, and a technique's name keeps clear of its cost.
+const RANK_ROW := 800.0
+const RANK_LOW := 52
+const COST_ROOM := 56
+## The least height the upright fight needs, its buttons one over another.
+const UPRIGHT_TALL := 1130.0
 const NORMAL_PAUSE := 1.1
 ## How many of the screen's measures one pixel of a creature covers; the backdrop and the attacks
 ## are drawn in the same grain. SPRITE is a creature picture's side in its own pixels.
@@ -162,7 +169,7 @@ func _build(words: String) -> void:
 	column.add_child(panel)
 	var line := HBoxContainer.new()
 	panel.add_child(line)
-	_message = LillomonWidgets.text(words, 30)
+	_message = LillomonWidgets.text(words, 26 if _narrow() else 30)
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_message)
@@ -623,15 +630,21 @@ func _hurried() -> bool:
 	return pause < 0.05
 
 
-## True when the screen is wider than tall: the choices go in one row.
+## True when the choices go side by side: on a screen wider than tall, or too short for them one over
+## another (an unfolded foldable upright).
 func _wide() -> bool:
 	var view := get_viewport().get_visible_rect().size
-	return view.x > view.y
+	return view.x > view.y or view.y < UPRIGHT_TALL
 
 
-## True when the screen is sideways but narrower than WIDE_ROOM.
+## True when the choices go side by side with less than WIDE_ROOM across.
 func _cramped() -> bool:
 	return _wide() and get_viewport().get_visible_rect().size.x < WIDE_ROOM
+
+
+## True when the choices go side by side on a screen no wider than a phone upright.
+func _narrow() -> bool:
+	return _wide() and get_viewport().get_visible_rect().size.x < RANK_ROW
 
 
 func _show_aliento() -> void:
@@ -650,11 +663,12 @@ func _fill_menu() -> void:
 		_fill_offer()
 		return
 	var mine := battle.mine
+	var narrow := _narrow()
 	var ranks := HBoxContainer.new()
 	ranks.alignment = BoxContainer.ALIGNMENT_CENTER
 	ranks.add_theme_constant_override("separation", 8)
 	if mine.rank() > 0:
-		if not _wide():
+		if not _wide() or narrow:
 			_menu.add_child(ranks)
 		var rank_name := LillomonWidgets.text(texts.t("rank"), 22, Color.WHITE, true)
 		rank_name.add_theme_constant_override("outline_size", 8)
@@ -663,7 +677,7 @@ func _fill_menu() -> void:
 		for r in mine.rank() + 1:
 			var pick := LillomonWidgets.button(str(r + 1), func() -> void:
 				_rank_cap = r
-				_fill_menu(), 30, ROW_WIDE if _wide() else 64)
+				_fill_menu(), 30, RANK_LOW if narrow else (ROW_WIDE if _wide() else 64))
 			pick.custom_minimum_size.x = 84
 			if r == mini(_rank_cap, mine.rank()):
 				pick.set_meta(PICKED, true)
@@ -707,6 +721,9 @@ func _fill_menu() -> void:
 		b.add_theme_stylebox_override("normal", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		b.add_theme_stylebox_override("hover", LilloTheme.box(colour, colour.darkened(0.35), false, LillomonWidgets.CORNER))
 		b.add_theme_stylebox_override("pressed", LilloTheme.box(colour.darkened(0.15), colour.darkened(0.45), true, LillomonWidgets.CORNER))
+		if narrow:
+			for state in ["normal", "hover", "pressed"]:
+				b.get_theme_stylebox(state).content_margin_left = COST_ROOM
 		b.disabled = not LillomonBattle.can_use(mine, t)
 		b.set_meta(LillomonKeys.LEAD, true)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -714,7 +731,7 @@ func _fill_menu() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
-	if ranks.get_child_count() > 0 and _wide():
+	if ranks.get_child_count() > 0 and ranks.get_parent() == null:
 		row.add_child(ranks)
 	var actions := [[texts.t("rest"), func() -> void: _choose(LillomonTechniques.REST), true],
 		[texts.t("team"), func() -> void: _open_team(false), battle.party.size() > 1],

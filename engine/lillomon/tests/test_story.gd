@@ -721,7 +721,7 @@ func test_a_technique_held_down_opens_its_card_and_a_tap_anywhere_on_it_attacks(
 	assert_eq(picks.filter(func(b: Button) -> bool: return b.has_meta(view.PICKED)).map(func(b: Button) -> String: return b.text), ["3"], "and the one chosen is marked")
 	for b: Button in buttons:
 		if not b in picks:
-			assert_gte(b.custom_minimum_size.y, float(view.ROW), b.text + " is a whole finger tall")
+			assert_gte(b.custom_minimum_size.y, float(view.ROW_WIDE if view._wide() else view.ROW), b.text + " is a whole finger tall")
 	var technique: String = mine.techniques()[0]
 	var button: Button = buttons.filter(func(b: Button) -> bool: return b.text == LillomonTechniques.label(technique, LillomonBattle.best_rank(mine, technique, 2), "es"))[0]
 	var press := InputEventMouseButton.new()
@@ -1897,13 +1897,38 @@ func test_every_starter_can_open_the_bramble_with_what_the_road_gives() -> void:
 	assert_false(LillomonField.openers([LillomonMonster.new("lagarroca", 7)], bramble).is_empty(), "Lagarroca burns it by itself")
 
 
+## A foldable's inner screens, 1:1, 10:9 and 4:3 both ways round, on the 720 base.
+const FOLDABLES: Array[Vector2i] = [Vector2i(720, 720), Vector2i(800, 720), Vector2i(720, 800), Vector2i(960, 720), Vector2i(720, 960)]
+
+
+func test_every_choice_of_a_fight_is_on_a_foldable_s_screens() -> void:
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	game.reparent(screen)
+	for language in ["es", "en"]:
+		for shape: Vector2i in FOLDABLES + [Vector2i(720, 1152), Vector2i(1152, 720)]:
+			screen.size = shape
+			var view: LillomonBattleView = game.battle_view
+			game.texts.language = language
+			view.texts = game.texts
+			# Every rank to choose from, and the way out of a wild fight.
+			var team: Array[LillomonMonster] = [LillomonMonster.new("murallon", 40), LillomonMonster.new("ciguin", 5)]
+			view.start(LillomonBattle.new(team, [LillomonMonster.new("chivasco", 40)], true, 0, game.save.bag), "")
+			for frame in 3:
+				await get_tree().process_frame
+			for button: Button in view._menu.find_children("*", "Button", true, false):
+				assert_lte(button.get_combined_minimum_size().x, button.size.x + 0.5, "%s at %s: %s fits its button" % [language, shape, button.text])
+			await _assert_buttons_fit("%s at %s" % [language, shape])
+	game.battle_view.visible = false
+
+
 func test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_up() -> void:
 	game.save.party = [LillomonMonster.new("chispin", 15)]
 	var foe := LillomonMonster.new("sedalia", 23)
 	var screen := SubViewport.new()
 	add_child_autofree(screen)
 	game.reparent(screen)
-	for shape: Vector2i in [Vector2i(827, 720), Vector2i(1280, 720), Vector2i(1560, 720)]:
+	for shape: Vector2i in FOLDABLES + [Vector2i(827, 720), Vector2i(1280, 720), Vector2i(1560, 720)]:
 		screen.size = shape
 		for m: LillomonMonster in [game.save.party[0], foe]:
 			m.state = "deslumbrado"
