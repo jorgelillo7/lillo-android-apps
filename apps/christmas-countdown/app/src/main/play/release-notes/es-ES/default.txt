@@ -1,3 +1,9 @@
-Nochebuena 🎄
-- En Nochebuena el widget cuenta las horas que faltan en vez de "0 días"
-- Si quitas las animaciones del móvil, la nieve se queda quieta
+Planes hechos ⭐
+- Calendario de adviento: marca «Lo hemos hecho» en cada plan y gana una estrella en su puerta
+- El widget avisa cuando hay puerta por abrir («🎁 Puerta 12») y la abre al tocarlo
+- La cuenta atrás se comparte como imagen
+- En «Acerca de» ves si los recordatorios están activados y llegas a ellos
+- Con el móvil girado se ve la cuenta atrás entera
+- Los villancicos ya no cortan tu música al abrir la app
+- El widget cambia al momento entre tiempo y noches
+- Mejor en plegables

@@ -7,10 +7,10 @@ Days, hours, minutes and seconds until Christmas Day, always counting towards th
 Switch to "sleeps" and count the nights left, just like kids do. In the last two weeks, a little moon appears for every night to go.
 
 🎁 ADVENT CALENDAR
-24 doors to open, one for each day of December until Christmas Eve. Behind every door there is a family activity (getting the house ready first, then things to do together, then getting together) or a Christmas song to play. They change every year, and you can share each day's surprise with your friends.
+24 doors to open, one for each day of December until Christmas Eve. Behind every door there is a family activity (getting the house ready first, then things to do together, then getting together) or a Christmas song to play. Mark the plans you do and earn a star on each door. They change every year, and you can share each day's surprise with your friends.
 
 🏠 HOME-SCREEN WIDGET
-Add the widget and see the days (or sleeps) left without opening the app, and the hours on Christmas Eve.
+Add the widget and see the days (or sleeps) left without opening the app, and the hours on Christmas Eve. In December it tells you when a door is waiting, and opens it with a tap.
 
 🔔 REMINDERS
 A nudge when there is one month left, when the advent calendar opens, one week before and on Christmas Day, plus an afternoon reminder when the day's door is still closed. Only if you allow notifications; the countdown, advent and Christmas Day reminders can each be turned off in the phone's settings.
@@ -20,7 +20,7 @@ Tap the music note to play five classic carols in random order, played by a musi
 
 ❄️ AND MORE
 • Gently falling snow
-• Share the countdown with family and friends
+• Share the countdown as a picture with family and friends
 • English and Spanish
 
 🌗 BY DAY OR BY NIGHT
