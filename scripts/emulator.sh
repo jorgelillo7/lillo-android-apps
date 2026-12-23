@@ -15,9 +15,17 @@
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
+# wait_boot <pid>: until the emulator is ready, or fails with the reason if its process ends first
+# (no disk space left, a broken image), instead of waiting for a device that will never come.
 wait_boot() {
-  "$ADB" wait-for-device
-  until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 3; done
+  until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    if ! kill -0 "$1" 2>/dev/null; then
+      echo "The emulator ended before it was ready (/tmp/emulator.log):" >&2
+      grep -E 'FATAL|ERROR|Error' /tmp/emulator.log | tail -3 >&2 || tail -3 /tmp/emulator.log >&2
+      return 1
+    fi
+    sleep 3
+  done
 }
 
 demo() { "$ADB" shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
@@ -29,7 +37,7 @@ case "${1:-}" in
     if [ "${1:-}" = --headless ]; then window=(-no-window); shift; fi
     avd="${1:-Pixel_9_API_37}"
     nohup "$EMULATOR" -avd "$avd" -no-boot-anim -no-snapshot-save -gpu host ${window[@]+"${window[@]}"} >/tmp/emulator.log 2>&1 &
-    wait_boot
+    wait_boot $!
     echo "Emulator ready ($avd)"
     ;;
   stop)

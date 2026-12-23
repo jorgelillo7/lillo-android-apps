@@ -153,7 +153,9 @@ Data types, each **collected**, **not shared**, **not processed ephemerally**, *
 
 Not collected: location, contacts, e-mail, phone number, photos, files, messages, health, browsing
 history, diagnostics, advertising id. No analytics and no third-party SDK. The push address is used
-through the browser's own push service (Google's for Chrome) to deliver the notification, whose
-text is encrypted for that browser; that is a service provider, not sharing.
+through the browser's own push service (Google's for Chrome) to deliver the notification. The push
+carries no text: it is empty, signed with the site's key, and the phone then asks the table who
+called the round, so nothing about the table reaches the push service; that is a service provider,
+not sharing.
 
 If the page starts storing something else, these answers and the privacy page change with it.
