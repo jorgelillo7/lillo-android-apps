@@ -502,6 +502,9 @@ func _bracket() -> void:
 		var mine: bool = a == run.seat or b == run.seat
 		grid.add_child(_match_row(a, b, mine))
 	column.add_child(grid)
+	# Two matches side by side need more width than a 4:3 screen has.
+	if column.get_parent_control().get_combined_minimum_size().x > size.x - 2.0 * UI.CARD_SIDE:
+		grid.columns = 1
 	column.add_child(UI.label(T.HABIT_TIP.get(rival, ""), false, UI.TEXT_S, Palette.REPORTER))
 	_notice_label(column)
 	if int(run.tries) > 0:

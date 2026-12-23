@@ -40,7 +40,8 @@ engine/
                               (pop-ins, squishy buttons, rising numbers, confetti), LilloSafeArea,
                               LilloAbout (name, version, credit blocks with links; shrinks to
                               fit), LilloInfoCard (titled sections, each with an optional icon, for How to play), LilloSwatchPicker,
-                              LilloFit (a card too tall for the screen moves up, then shrinks),
+                              LilloFit (a card too big for the screen moves up, then shrinks, or
+                              shrinks about its middle),
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),
@@ -157,14 +158,14 @@ openjdk@21`, or `ENGINE_JAVA_HOME`): Android Studio's JDK 25 is too new for it.
 From August 2027 Play takes a game's update only if it meets [Tier 3 for games](https://developer.android.com/games/large-screen/tier-3).
 Look at a changed screen in its shapes with `scripts/engine-shot.sh --size <W>x<H>`, on the UI's 720-unit
 base: `720x720` (1:1), `800x720` and `720x800` (10:9), `960x720` and `720x960` (4:3), `1152x720` and
-`720x1152` (16:10). These shots leave a camera's room at the top.
+`720x1152` (16:10); half a split screen adds `900x720`, `720x900`, `1080x720` and `720x1080`. These shots leave a camera's room at the top.
 
 | Guideline | How the games meet it | Still to see on a device |
 |---|---|---|
 | `Landscape_Display`, `Portrait_Display`, rotation | Every game turns freely and fills the screen both ways; the export declares `resizeableActivity=true` (Godot's `display/window/size/resizable`, on by default) | |
 | `Insets_And_Cutouts` | `LilloSafeArea` keeps the HUD clear of cutouts, also after a turn or a resize | Immersive, Godot reports the cutout only: a split screen's or a desktop window's header and a tablet's fixed taskbar are not in its margins |
-| `Config_Changes` | Godot's activity handles turns, folds and resizes without restarting | It does not declare a change of colour mode or font size: folding between two screens with different colour modes may restart the game |
-| `Multi-Window_Functionality` | The layouts follow the window's size, not the device's | A 50/50 split, with touches landing on the buttons |
+| `Config_Changes` | Godot's activity takes turns, folds and resizes itself. Its template leaves out the changes of colour mode (two screens of a foldable can differ), text size and touchscreen, and Android would recreate the activity, which ends the game: `scripts/engine_manifest.py` declares them in every Gradle build, the Play bundle's included. An APK from the prebuilt template (`engine-export.sh` without `--aab`, except Putt Dash) lacks them | A game kept through a fold in the middle of play |
+| `Multi-Window_Functionality` | The layouts follow the window's size, not the device's; the main screens fit the shapes of a 50/50 split | Touches landing on the buttons in a split |
 | `Multi-Resume` | `LilloAudio` pauses the music without the focus; Summandos pauses the run | A game beside another app, focus lost and back |
 | Camera, projection | Not used | |
 

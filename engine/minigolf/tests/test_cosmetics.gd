@@ -96,6 +96,24 @@ func test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept() -> void:
 	assert_true(MinigolfCosmetics.unlocked("trail", 2, MinigolfProgress.stats(PATH)), "five in a row: rainbow")
 
 
+func test_a_date_set_back_keeps_the_streak_and_adds_nothing() -> void:
+	var day := 20900
+	for d in [day, day + 1, day + 2]:
+		MinigolfProgress.count_day(d, PATH)
+	for back in [1, 2]:
+		assert_eq(MinigolfProgress.streak(day + 2 - back, PATH), 3, "%d back: still shown" % back)
+		assert_true(MinigolfProgress.keep_official(day + 2 - back, "PD1x", PATH), "the round played is kept")
+		assert_eq(MinigolfProgress.streak(day + 2 - back, PATH), 3, "%d back: playing changes nothing" % back)
+	var s := MinigolfProgress.stats(PATH)
+	assert_eq([s.days, s.best_streak], [3, 3], "going back and forth builds nothing")
+	MinigolfProgress.count_day(day + 3, PATH)
+	assert_eq(MinigolfProgress.streak(day + 3, PATH), 4, "the next day goes on from the last one played")
+	assert_eq(MinigolfProgress.streak(day, PATH), 0, "three back: the clock had been ahead")
+	MinigolfProgress.count_day(day, PATH)
+	assert_eq(MinigolfProgress.streak(day, PATH), 1, "and playing starts again")
+	assert_eq(MinigolfProgress.stats(PATH).best_streak, 4)
+
+
 func test_keeping_the_days_official_round_counts_the_day_once() -> void:
 	assert_true(MinigolfProgress.keep_official(20900, "PD1x", PATH))
 	assert_false(MinigolfProgress.keep_official(20900, "PD1y", PATH))

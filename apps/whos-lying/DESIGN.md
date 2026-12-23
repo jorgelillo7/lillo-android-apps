@@ -76,4 +76,5 @@ their role (Mysterious) shows the sealed envelope, the same for everyone.
   own tone per look (`Neon.TurquoiseText`, `PinkText`, `AmberText`, `BrandText`).
 - A new round screen on a vivid backdrop goes inside `NightStage`.
 - Screenshots: the menus in both looks, upright and landscape; the stages in the dark look (voting
-  also in the light one, to show it is the same); the home with a group at twice the font size.
+  also in the light one, to show it is the same); the home with a group, the debate, the guesses, the
+  pack editor, the podium and the records also at twice the font size.

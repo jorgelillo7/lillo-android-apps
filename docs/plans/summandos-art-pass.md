@@ -1,5 +1,7 @@
 # Summandos: art pass
 
+Status: **shipped**; kept for the reasoning. "Today" below is the game before the pass.
+
 Bring Sumandos up to the look of the crowd-runner ads on Android, with our own art and no ads:
 a squad you can read as little soldiers, gates that look like objects on a bridge, a world around
 the track, a boss you notice, and menus with key art instead of flat pills on a brown card.

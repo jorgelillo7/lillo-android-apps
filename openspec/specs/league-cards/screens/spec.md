@@ -59,8 +59,8 @@ On a screen too short for it (an upright tablet, an unfolded foldable, a phone s
 the home, SHALL move up and then shrink (core `LilloFit`) until all of it shows, its buttons included.
 
 #### Scenario: short screens
-- **WHEN** the home, the manager picker, the bracket, the team, the pack and the end of a shootout are shown on 3:2, 4:3 and almost square upright screens, and sideways **THEN** each one ends inside the screen
-- *Verifies:* `test_every_screen_fits_a_short_upright_one`
+- **WHEN** the home, the manager picker, the bracket, the team, the pack and the end of a shootout are shown on 16:10, 3:2, 4:3, square and almost square screens, upright and sideways **THEN** each one ends inside the screen, below and at the right
+- *Verifies:* `test_every_screen_fits_a_short_one_and_a_foldable`
 
 ### Requirement: The aim shows what the card can do
 

@@ -56,8 +56,9 @@ internal and stay when a name changes, so saved games keep working.
 
 ## Play listing
 
-In open testing on Google Play (anyone with the link:
-`https://play.google.com/apps/testing/com.jorgelillo.lillomon`). A new version goes up from the Mac
+In open testing on Google Play: anyone joins from the
+[store page](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) or
+`https://play.google.com/apps/testing/com.jorgelillo.lillomon`. A new version goes up from the Mac
 with `scripts/engine-release.sh engine/lillomon --track beta`, plus
 `--listing` when its texts or images changed. Its builds skip internal testing, so the move to
 production takes them from open testing:
@@ -68,7 +69,8 @@ English, and the release notes. To redraw the graphics:
 ```bash
 .venv/bin/python engine/lillomon/tools/art/icon.py --cut           # the mascot's close-up, cut again from tools/art/source/icon/ (without --cut: a new billed drawing)
 .venv/bin/python engine/lillomon/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
-engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game
+engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game and the foldable set
+engine/lillomon/tools/capture_store_screenshots.sh --foldables   # only store/raw-foldable/<locale>/ (3)
 .venv/bin/python engine/lillomon/tools/generate_store_assets.py    # play/src/main/play/listings/
 ```
 

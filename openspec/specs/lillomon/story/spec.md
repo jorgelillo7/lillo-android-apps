@@ -95,6 +95,7 @@ gives way to the trainer's, or to none, without an error.
 - **WHEN** a person with a picture speaks **THEN** their face is sharp: at least two pixels for each unit of the box, drawn smooth
 - **WHEN** a trainer's fight starts **THEN** their figure is on their side and their team is counted
 - **WHEN** the screen is on its side, near-square ones included **THEN** the trainer is whole on it and no status box covers their face
+- **WHEN** the screen is upright, a foldable's short outer one included, and the foe's box holds every chip **THEN** the trainer stands under the box and over the words
 - **WHEN** the leader is fought before her tune is composed **THEN** the trainers' tune plays
 - **WHEN** anybody who fights is met **THEN** they go by a first name and have a walking figure, a figure for the fight and a face
 - *Verifies:* `test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_not_composed`,
@@ -102,7 +103,8 @@ gives way to the trainer's, or to none, without an error.
   `test_somebody_speaks_with_their_face_when_one_is_drawn_and_without_it_when_not`,
   `test_every_face_in_a_talk_is_drawn_sharp`,
   `test_a_trainer_stands_behind_their_creature_with_their_team_counted`,
-  `test_a_trainer_stands_in_sight_beside_the_status_boxes_on_every_sideways_screen`
+  `test_a_trainer_stands_in_sight_beside_the_status_boxes_on_every_sideways_screen`,
+  `test_the_trainer_never_covers_the_foe_s_box`
 
 ### Requirement: One tap, one step of a talk
 

@@ -13,12 +13,13 @@ the link and never change a shot.
 Also: three courses of six holes with bronze, silver and gold times (Meadow, Coast, Sierra),
 Normal (the 18 holes in a row with no clock, each against its par, a round left halfway picked
 up again), Hole in one (a ladder of eight holes, one putt each: a miss ends the run) and local play
-for 2 to 4 on one phone (with the clock or counting strokes). Spanish and
-English. Study and design: [docs/plans/minigolf.md](../../docs/plans/minigolf.md); design notes:
+for 2 to 4 on one phone (with the clock or counting strokes). Against the clock your own best run
+races you as a ghost, and the card says how far the next medal was; the days in a row show beside
+today's time; Normal's scorecard goes to the group as text. Spanish and English. Study and design: [docs/plans/minigolf.md](../../docs/plans/minigolf.md); design notes:
 [DESIGN.md](DESIGN.md); commands: [OPERATIONS.md](OPERATIONS.md); history:
 [release-notes.md](release-notes.md); behaviour: `openspec/specs/minigolf/`.
 
-Status: 1.1 on [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf).
+Status: on [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf).
 
 ## Structure
 

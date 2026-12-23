@@ -14,13 +14,14 @@
 
 - ⏱️ **Live countdown** to the next Christmas, with real time left (daylight saving included)
 - 🌙 **Sleeps mode** — count the nights left, the way kids do
-- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities from a pool of 34 in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together), and Christmas Eve on the 24th; the activities are picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared
-- 🏠 **Home-screen widget** built with Jetpack Glance
+- 🎁 **Advent calendar** — 24 doors, one unlocks each day of December; the layout is reshuffled every year (same for everyone within a year). Behind them, activities from a pool of 34 in three blocks (days 1–7 get the house ready, 8–16 at home, 17–23 get together), and Christmas Eve on the 24th; the activities are picked each year by least use so everything comes round, plus 2–3 music days that open the song on YouTube. Each opened door can be shared, and its plan ticked off ("9 of 24 plans done")
+- 🏠 **Home-screen widget** built with Jetpack Glance: the days or sleeps left and, from 1 to 24 December, today's door while it is closed
 - 🎶 **Carols** played by an on-device music-box synthesiser (no audio files shipped)
 - ❄️ **Falling snow** drawn with Compose Canvas
-- 📤 **Share** the countdown with friends
+- 📤 **Share** the countdown as a picture
 - 🌍 English and Spanish · 🚫 no ads, no tracking, no data collected
-- 🔔 **Reminders**: one month and one week before (25 Nov, 18 Dec at 10:00), the day the Advent calendar opens (1 Dec, 10:00), the door of the day if still closed (2–24 Dec, 14:00) and Christmas Day (25 Dec, 10:00). Local only (WorkManager), one channel per kind; asked for in context with a card, never at install
+- 🔔 **Reminders**: one month and one week before (25 Nov, 18 Dec at 10:00), the day the Advent calendar opens (1 Dec, 10:00), the door of the day if still closed (2–24 Dec, 14:00) and Christmas Day (25 Dec, 10:00). Local only (WorkManager), one channel per kind; asked for in context with a card, never at install, and turned on or tuned from About
+- 📱 Sideways, a rail with the tabs and buttons leaves the whole countdown on screen
 - 🌗 Two looks, day and night: Auto follows the phone, or pick Light or Dark in About → Appearance
 
 ## 🏗️ Architecture
@@ -35,7 +36,7 @@
 app/src/main/kotlin/com/jorgelillo/christmascountdown/
 ├── MainActivity.kt                 Splash screen, edge-to-edge, theme
 ├── ChristmasCountdownApplication   App-wide singletons (manual DI)
-├── data/SettingsRepository         DataStore: sleeps mode, music, reminder card answered, opened doors per year
+├── data/SettingsRepository         DataStore: sleeps mode, music, reminder card answered, opened doors and plans done per year
 ├── reminders/                      Season notifications, the reminder scheduler and its WorkManager worker
 ├── music/MusicBoxPlayer            Streams synthesised carols through AudioTrack
 ├── ui/                             ChristmasApp shell, countdown, advent and about screens

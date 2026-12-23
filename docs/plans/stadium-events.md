@@ -22,8 +22,8 @@ say so.
 | Unconfirmed dates | LaLiga fixes the day a few weeks ahead ("sábado 5 o domingo 6"): the card and the list show both days and "día por confirmar"; both possible days get a "puede haber jaleo" reminder, the evening before and as the morning's catch-up. |
 | Traffic | No real-time traffic. "About 2 h before" is a rule of thumb and is worded as one. |
 | Where the data comes from | Shown in the app (footer: "Datos: agenda oficial del estadio (riyadhairmetropolitano.com) y calendario del Atlético de Madrid. Revisado hoy a las 8:00") and in the store description. |
-| Palette | Light: cream background, dark text, amber / coral / green cards. The dark variant only when the phone is in dark mode. |
-| Icon | The stadium seen from above (green pitch, cream stands) with two floodlights and a small amber bell between them, on the house's dark-blue gradient. |
+| Palette | Light: cream background, dark text, amber / coral / green cards. A dark look follows the phone, or the choice in About. |
+| Icon | A ringing amber bell with a stadium floodlight behind it, on the house's dark-blue gradient. |
 | Permissions | INTERNET (only to download the events file) and POST_NOTIFICATIONS. No location, no account, no analytics, no ads. |
 
 ## Data

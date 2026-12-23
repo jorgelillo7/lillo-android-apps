@@ -49,6 +49,7 @@ components:
   idle-float: "Modifier.idleFloat — a slow 4dp bob for the summary hero's emoji"
   confetti: "ConfettiBurst / ConfettiRain — wins only"
   share-link: "LilloShareLink — a link for another phone: its QR code when short enough to scan, a help line in onSurfaceVariant, the send button; or a line saying why it can't be sent"
+  confirm-dialog: "LilloConfirmDialog — the one question before something that cannot be undone, staying on Cancel; rememberLeaveGuard asks it before back or a screen's own way out loses something"
 motion:
   entrance: "450 ms, FastOutSlowIn, 16dp lift; chips staggered 120 ms"
   respect: "animationsEnabled() — the system's 'Remove animations'"
@@ -107,8 +108,8 @@ user-made or unbounded (cards, labels), down to a readable minimum, then scrolls
   (landscape, handhelds), readable width (640dp) on tablets, two panes from 840dp where a screen
   has two things to show (christmas-countdown, slipper, tournaments, whos-lying).
 - Short screens (< 480dp tall) are first-class: every screen has a landscape screenshot test.
-  Large fonts (`fontScale = 2f`) are checked in christmas-countdown, decision-wheel and
-  whos-lying; the other apps have no large-font test yet.
+  Every app also has screenshot tests at twice the font size (`fontScale = 2f`): a row that no longer
+  fits goes under its neighbour or wraps, it is never cut.
 
 ## Components
 
@@ -143,6 +144,11 @@ card has the same edge has no edge.
 One primary action per screen (`LilloBigButton`, brand fill). Secondary actions outlined
 (`LilloSecondaryButton`) or text buttons. Destructive actions in the danger tone, never as the
 primary.
+
+### Before losing something
+
+Deleting, and leaving with an edit or a round that would be lost, asks first with
+`LilloConfirmDialog`; with nothing to lose it leaves at once, with no question.
 
 ## Motion
 
