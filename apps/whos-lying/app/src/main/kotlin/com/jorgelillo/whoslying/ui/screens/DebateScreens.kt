@@ -248,7 +248,10 @@ private fun CircularTimer(timer: DiscussionTimer) {
                         if (hintInside) TimerHint(timer, Modifier.padding(horizontal = 32.dp))
                     }
                 }
-                if (!hintInside) TimerHint(timer, Modifier.padding(top = 4.dp))
+                if (!hintInside) {
+                    // Clear of the button's rounded corners, which would cut its ends.
+                    TimerHint(timer, Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 10.dp))
+                }
             }
             MoreTime(timer, Color.White)
         }
