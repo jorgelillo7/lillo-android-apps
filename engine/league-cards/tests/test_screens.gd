@@ -305,7 +305,7 @@ func test_winning_the_final_with_a_kick_keeps_both_managers_on_the_scoreboard() 
 	game.demo = true
 
 
-func test_every_screen_fits_a_short_upright_one() -> void:
+func test_every_screen_fits_a_short_one_and_a_foldable() -> void:
 	game._cup_begin()
 	game.p.run.tries = 1
 	var screens := {
@@ -319,7 +319,8 @@ func test_every_screen_fits_a_short_upright_one() -> void:
 		"result": func() -> void: game._result({"kind": "lost", "score": "RubenTodoONada 1 - 4 PabloChanchus",
 			"line": game.T.LOSE_LINES[0]}),
 	}
-	for size in [Vector2(720, 1080), Vector2(720, 900), Vector2(720, 760), Vector2(800, 720), SIDEWAYS]:
+	for size in [Vector2(720, 1152), Vector2(720, 1080), Vector2(720, 960), Vector2(720, 900), Vector2(720, 760), Vector2(720, 720),
+			Vector2(800, 720), Vector2(960, 720), Vector2(1152, 720), SIDEWAYS]:
 		_turn(size)
 		for name in screens:
 			screens[name].call()
@@ -330,6 +331,11 @@ func test_every_screen_fits_a_short_upright_one() -> void:
 			var bottom: float = (content.offset_top + content.get_combined_minimum_size().y) * holder.scale.y
 			assert_lte(bottom, game.hud.size.y, "%s at %s" % [name, size])
 			assert_gt(holder.scale.y, 0.6, "%s at %s stays readable" % [name, size])
+			var middle: float = game.hud.size.x / 2.0
+			var left: float = middle + (content.offset_left - middle) * holder.scale.x
+			var right: float = left + maxf(content.size.x, content.get_combined_minimum_size().x) * holder.scale.x
+			assert_between(left, 0.0, middle, "%s at %s: whole at the left" % [name, size])
+			assert_lte(right, game.hud.size.x + 0.5, "%s at %s: whole at the right" % [name, size])
 
 
 func test_a_new_tournament_asks_before_dropping_the_one_under_way() -> void:

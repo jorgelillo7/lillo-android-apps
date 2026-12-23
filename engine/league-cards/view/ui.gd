@@ -14,6 +14,8 @@ static var BODY_BOLD: FontVariation = _bold()
 ## The type scale: four title sizes (Luckiest Guy) and two text sizes (Fredoka), nothing else.
 ## TEXT_S is the floor for reading text: smaller Fredoka turns to mush on a phone, where a unit
 ## of the 720 base is about 1.5 px. Card faces are the one exception (DESIGN.md, Type).
+## What a card leaves free at each side of the screen.
+const CARD_SIDE := 30.0
 const TITLE_XL := 64
 const TITLE_L := 44
 const TITLE_M := 28
@@ -131,8 +133,8 @@ static func card(parent: Control, top := 300.0) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", LilloSkin.box("panel", PANEL))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	panel.offset_left = 30
-	panel.offset_right = -30
+	panel.offset_left = CARD_SIDE
+	panel.offset_right = -CARD_SIDE
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	panel.add_child(column)

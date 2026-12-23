@@ -18,6 +18,7 @@ the script.
 | `check_specs.py` | Every test a behaviour spec cites exists | CI |
 | `check_paid_assets.py` | No file from a bought asset pack is in git, or about to be | CI |
 | `check_app_links.py` | Each App Link path on jorgelillo7.github.io is its own folder ending in `/`, so no app catches another page (such as `/privacy/`) | CI |
+| `engine_manifest.py` | Declares in a game's Android template the device changes (a fold's colour mode, the text size) that must not restart it | `engine-export.sh` |
 | `check_link_targets.py` | Each link a built APK or bundle answers has one component, so Android shows no chooser | `engine-export.sh` |
 | `check_registrations.py` | Every app folder is registered where the repo lists apps (Gradle, Release choices, docs, specs) | CI |
 | `new_app.py` | Generates a new Compose app from `templates/compose-app/` (module files, tests, listing, docs, spec, Gradle include, Release choice) that builds and passes its tests; CI's New app workflow generates and builds one | hand, CI |

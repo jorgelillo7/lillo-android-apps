@@ -309,7 +309,13 @@ func _side(who: String) -> Control:
 	spot.add_child(shadow)
 	side.add_child(spot)
 	if who == "foe" and trainer != "":
-		spot.add_child(_trainer_figure(tall))
+		var figure := _trainer_figure(tall)
+		spot.add_child(figure)
+		if not _wide():
+			var resting := figure.position.y
+			var clear := func() -> void: _clear_of_box(figure, resting)
+			box.item_rect_changed.connect(clear)
+			spot.item_rect_changed.connect(clear)
 	if who == "foe" and not _wide():
 		var back := Control.new()
 		back.custom_minimum_size.y = FOE_BACK
@@ -359,6 +365,16 @@ func _trainer_figure(tall: float) -> TextureRect:
 	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
+
+
+## Upright, moves the trainer's `figure` down from `resting` where it would reach the foe's box (a
+## 16:10 screen), so the box is always whole.
+func _clear_of_box(figure: TextureRect, resting: float) -> void:
+	var foe: Dictionary = _sides.get("foe", {})
+	if foe.is_empty() or not is_instance_valid(foe.box) or figure.get_parent() != foe.spot:
+		return
+	var free: float = foe.box.position.y + foe.box.size.y + APART - foe.spot.position.y
+	figure.position.y = maxf(resting, free)
 
 
 ## The size the trainer's figure is drawn at, nothing for a wild fight.
