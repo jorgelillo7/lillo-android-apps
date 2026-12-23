@@ -53,8 +53,9 @@ English):
 
 ```bash
 scripts/engine-assets.sh engine/summandos                   # models, if not fetched yet
-engine/summandos/tools/capture_store_screenshots.sh         # store/raw[-tablet]/<locale>/
-.venv/bin/python engine/summandos/tools/generate_store_assets.py   # play/src/main/play/listings/
+engine/summandos/tools/capture_store_screenshots.sh         # store/raw[-tablet]/<locale>/ and the foldable set
+engine/summandos/tools/capture_store_screenshots.sh --foldables   # only store/raw-foldable/<locale>/ (3)
+.venv/bin/python engine/summandos/tools/generate_store_assets.py   # play/src/main/play/listings/, and store/foldable/<locale>/ to upload by hand
 ```
 
 Screenshots (`scripts/engine-shot.sh`, add `--landscape` for sideways, `--store` for 1080x2424):
