@@ -152,7 +152,9 @@ among what is earned; the first of each is always there. Patterns come with meda
 course all in gold; flags with each course's cup and 18 golds; only a hole with bronze or better
 counts towards medals and cups (a slower finish opens the next hole but earns none); trails with days played (3), a
 best run of days in a row (5) and golds (9). Keeping a day's official round SHALL count the day
-once. Something not earned SHALL show a padlock that tells how to earn it and how far the player
+once. With the phone's date a day or two behind the last day counted (a flight west, a corrected clock) the
+days in a row SHALL stay as they were, and a round played then SHALL neither add a day nor start them again;
+further behind, the day counts as any other. Something not earned SHALL show a padlock that tells how to earn it and how far the player
 is ("Gold on 9 holes (7/9)"), and SHALL never be worn or kept; an earned one is put on as it is
 tapped. A hole or round result that unlocks something SHALL show each item on its own "New!" card with "Wear
 it", one after another, and a dot SHALL mark the gear and the locker until the locker is opened. The day's leader
@@ -164,6 +166,7 @@ flies their flag on the day's table. They are drawn only; the simulation never r
 - **WHEN** every hole of a course is finished slower than bronze **THEN** no medal or cup counts, though the next course opens
 - **WHEN** days are played in a row **THEN** the trails open and the best run is kept after a gap
 - **WHEN** the day's round is kept twice **THEN** the day counts once
+- **WHEN** the date goes back one or two days and that day's round is played **THEN** the days in a row and the days played do not change, and the next day goes on from the last one counted; three days back they start again
 - **WHEN** something not earned is saved **THEN** the first of its kind is worn instead
 - **WHEN** a ball id is built **THEN** its colour and pattern come back from it
 - **WHEN** a padlock is tapped **THEN** its goal reads with the player's progress, never past the goal
@@ -172,6 +175,7 @@ flies their flag on the day's table. They are drawn only; the simulation never r
 - *Verifies:* `test_the_first_of_each_is_always_there`, `test_medals_and_cups_unlock_patterns_and_flags`,
   `test_a_finish_slower_than_bronze_counts_for_no_medal_or_cup`,
   `test_days_in_a_row_unlock_trails_and_the_best_streak_is_kept`, `test_keeping_the_days_official_round_counts_the_day_once`,
+  `test_a_date_set_back_keeps_the_streak_and_adds_nothing`,
   `test_nothing_unearned_is_worn_or_kept`, `test_a_ball_id_carries_colour_and_pattern`,
   `test_a_locked_item_says_how_far_the_player_is`, `test_a_result_that_crosses_a_goal_is_news_until_the_locker_is_opened`,
   `test_several_unlocks_from_one_hole_each_get_a_card_in_turn`
