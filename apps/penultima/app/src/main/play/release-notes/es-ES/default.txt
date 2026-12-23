@@ -1,0 +1,4 @@
+Primera versión 🍻
+- Las rondas de tu mesa, desde la pantalla de inicio
+- Un aviso cuando alguien pide ronda
+- Los enlaces de las mesas se abren en la app

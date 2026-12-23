@@ -63,13 +63,18 @@ fold() {
   "$ADB" shell wm size "$size"
   "$ADB" shell wm density "$density"
   sleep 4
+  clean_status_bar
 }
 
 unfold() {
   "$ADB" shell wm size reset
   "$ADB" shell wm density reset
   sleep 4
+  clean_status_bar
 }
+
+# A change of screen size leaves the demo status bar with the Wi-Fi icon drawn three times.
+clean_status_bar() { "$ROOT/scripts/emulator.sh" demo on; }
 
 # save_folded <locale> <name>: the screen as it is, into store/raw-foldable/<locale>/<name>.png.
 save_folded() {

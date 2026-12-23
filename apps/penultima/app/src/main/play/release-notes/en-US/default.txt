@@ -1,0 +1,4 @@
+First version 🍻
+- The rounds of your table, from the home screen
+- A notification when somebody calls a round
+- Table links open in the app

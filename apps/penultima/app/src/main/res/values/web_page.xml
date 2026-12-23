@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page this app wraps. The page and its server live in lillorepo, packages/penultima. -->
+<resources>
+    <string name="web_page_url" translatable="false">https://penultima.jorgelillo.workers.dev/</string>
+    <!-- The app's half of the Digital Asset Link; the page's half is its /.well-known/assetlinks.json. -->
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://penultima.jorgelillo.workers.dev\" } }]</string>
+    <string name="splash_file_provider" translatable="false">com.jorgelillo.penultima.splash</string>
+</resources>

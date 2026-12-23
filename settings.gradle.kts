@@ -63,6 +63,9 @@ include(":apps:stadium-events:app")
 include(":apps:stadium-events:domain")
 include(":apps:stadium-events:baselineprofile")
 
+// La penúltima (a Trusted Web Activity over its web page: one module, no rules of its own)
+include(":apps:penultima:app")
+
 // Sumandos: suma y dispara (Godot game in engine/; this module only publishes it)
 include(":engine:summandos:play")
 
