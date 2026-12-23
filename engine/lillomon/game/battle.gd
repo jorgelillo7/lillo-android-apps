@@ -522,7 +522,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		event.fainted = target.fainted()
 		var before := actor.hp
 		if family.has("recoil"):
-			actor.hp = maxi(0, actor.hp - maxi(1, int(dealt * float(family.recoil))))
+			var least := _least(actor, party, foes) if who == "mine" else _least(actor, foes, party)
+			actor.hp = maxi(least, actor.hp - maxi(1, int(dealt * float(family.recoil))))
 		if family.has("sip"):
 			actor.hp = mini(actor.max_hp(), actor.hp + maxi(1, int(dealt * float(family.sip))))
 		if actor.hp != before:
@@ -557,6 +558,13 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages[family.stat])) == LillomonMonster.STAGES})
 
 
+## The health `m`, of `side`, cannot be taken under by its own recoil or by what ails it: none, but 1
+## for the last one standing once the `other` side is down. The fight is decided by then, and whoever
+## decided it is on its feet.
+static func _least(m: LillomonMonster, side: Array, other: Array) -> int:
+	return 1 if _all_down(other) and side.all(func(o: LillomonMonster) -> bool: return o == m or o.fainted()) else 0
+
+
 ## True while a dummy can be given: a wild fight not yet decided, against a creature that is not
 ## the map's rare one and is still standing, with a dummy in the bag.
 func can_collect() -> bool:
@@ -589,8 +597,9 @@ func _offer(item: String, events: Array) -> void:
 	events.append({"type": "capture", "caught": held, "item": item})
 
 
+## The foe's burn comes first: when both last creatures burn, the player's is the one left standing.
 func _end_of_turn(events: Array) -> void:
-	for side in [["mine", mine], ["foe", foe]]:
+	for side in [["foe", foe, foes, party], ["mine", mine, party, foes]]:
 		var m: LillomonMonster = side[1]
 		if not m.fainted():
 			if m.state != "sofocado":
@@ -600,8 +609,9 @@ func _end_of_turn(events: Array) -> void:
 			continue
 		var state: Dictionary = LillomonTechniques.STATES[m.state]
 		if state.tick > 0.0:
-			var lost := maxi(1, int(m.max_hp() * state.tick))
-			m.hp = maxi(0, m.hp - lost)
+			var left := maxi(_least(m, side[2], side[3]), m.hp - maxi(1, int(m.max_hp() * state.tick)))
+			var lost := m.hp - left
+			m.hp = left
 			events.append({"type": "tick", "who": side[0], "state": m.state, "damage": lost, "left": m.hp, "fainted": m.fainted()})
 		if state.skip >= 100:
 			continue

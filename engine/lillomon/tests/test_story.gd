@@ -2580,3 +2580,98 @@ func test_the_list_of_games_tells_them_apart() -> void:
 	assert_has(said, game.texts.t("map_realsitio"))
 	assert_has(said, "3 h 12 min · " + game.texts.t("difficulty_normal"))
 	assert_eq(LillomonSave.from_dict({"party": [LillomonMonster.new("ciguin", 9).to_dict()]}).played, 0.0, "a game from before the time was kept reads 0")
+
+
+## Past the first stamp on day `day`, with only the trainer of the Humedal and the first of La Cañada beaten.
+func _past_the_stamp(day: int) -> void:
+	game.screens.close()
+	game.today = day
+	game.save.party = _strong()
+	game.save.stamps = ["pano"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "beat_pescador": true, "beat_entrenador_1": true, "beat_hilaria": true}
+	game.save.map = "humedal"
+	game.save.at = Vector2i(10, 2)
+	game._enter_world()
+
+
+## Speaks to today's trainer and plays the fight, made easy to win or impossible, until it is all said.
+func _rematch(win: bool, watch := Callable()) -> void:
+	var id: String = game._rematch_today()
+	_talk_to(LillomonMaps.trainers()[id], id)
+	var ready := [false]
+	await _play(func() -> bool:
+		if game.battle_view.visible and game.battle_view.battle != null and not ready[0]:
+			ready[0] = true
+			for m: LillomonMonster in game.battle_view.battle.foes if win else game.save.party:
+				m.hp = 1
+			if not win:
+				for m: LillomonMonster in game.battle_view.battle.foes:
+					m.level = 50
+					m.restore()
+		if watch.is_valid():
+			watch.call()
+		return ready[0] and _free(), "lagarroca", 20000)
+
+
+func test_a_beaten_trainer_asks_for_a_rematch_once_a_day() -> void:
+	_past_the_stamp(100)
+	var first: String = game._rematch_today()
+	assert_true(first in ["pescador", "entrenador_1"])
+	var where: String = LillomonMaps.trainers()[first]
+	assert_string_contains(game.goal.text, game.texts.t("goal_done"), "the road goes on")
+	assert_string_contains(game.goal.text, game.texts.t("goal_rematch") % [game.texts.t("name_" + first), game.texts.t("map_" + where)])
+	await wait_process_frames(2)
+	assert_gt(game.place.global_position.y, game.goal.global_position.y + game._written(game.goal, game.goal.size.x).y, "the place's name is under both lines")
+	game._travel(where, Vector2i(10, 2), "down")
+	await _play(_free)
+	assert_true(game.world.marked(first))
+	await _rematch(true)
+	assert_eq(_asked, 1, "they ask, as always")
+	assert_eq(game.save.money, game.REMATCH_PRIZE)
+	assert_false(game.world.marked(first))
+	assert_false(game.goal.text.contains("\n"), "the line goes with it")
+	_talk_to(where, first)
+	assert_eq(game.dialog._lines, game.texts.saying(first + "_after", 0), "again only somebody who talks")
+	await _play(_free)
+	assert_eq(game.save.money, game.REMATCH_PRIZE)
+	# The day turns with the game open.
+	game.today = 101
+	game._stepped(game.world.player_at)
+	assert_ne(game._rematch_today(), "")
+	assert_string_contains(game.goal.text, "\n")
+	game.save.stamps = []
+	assert_eq(game._rematch_today(), "", "without the stamp nobody asks")
+
+
+func test_a_lost_or_declined_rematch_leaves_them_waiting() -> void:
+	_past_the_stamp(200)
+	var id: String = game._rematch_today()
+	_talk_to(LillomonMaps.trainers()[id], id)
+	await _until_asked()
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	assert_eq(game._rematch_today(), id, "not now spends nothing")
+	await _rematch(false)
+	assert_eq(game._rematch_today(), id, "nor does a loss")
+	assert_eq(game.save.money, 0)
+	assert_false(game.save.worn_out())
+	await _rematch(true)
+	assert_eq(game._rematch_today(), "", "it can be won the same day")
+
+
+func test_a_rematch_is_won_paid_and_spent_in_one_save_however_it_is_cut() -> void:
+	_past_the_stamp(300)
+	game.save.party[0].xp = 0
+	game._keep()
+	var wrong := []
+	var moments := [0, 0]
+	await _rematch(true, func() -> void:
+		var kept := _put_away()
+		var spent := not kept.rematch_due(300)
+		moments[int(spent)] += 1
+		var taught: bool = kept.lead().xp > 0 or kept.party[1].xp > 0 or kept.lead().level > 40
+		if kept.money != (game.REMATCH_PRIZE if spent else 0) or taught != spent:
+			wrong.append(kept.to_dict()))
+	assert_eq(wrong, [])
+	assert_gt(moments[0], 5, "the fight was watched")
+	assert_gt(moments[1], 2, "and the words after it")

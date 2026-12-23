@@ -59,6 +59,8 @@ const LEAGUE_WON := "league_champion"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
+## The flag that keeps the daily rematch.
+const DAILY := "daily_rematch"
 ## Aunt Tere's pocket money with the first bag.
 const POCKET_MONEY := 30
 
@@ -202,6 +204,57 @@ func goal() -> Array:
 ## True once the rival waits at the station for another fight.
 func rival_waits() -> bool:
 	return goal()[0] == "goal_rival"
+
+
+## What is kept of the daily rematch: {won (the last day one was won), for and who (the day a trainer
+## was picked, and which), since (see rematch_due)}.
+func _daily() -> Dictionary:
+	if not flags.get(DAILY) is Dictionary:
+		flags[DAILY] = {}
+	return flags[DAILY]
+
+
+## True when a beaten trainer wants another fight on `day` (days since 1970): with a stamp held, one a
+## day until it is won. A day never counts twice, so a phone's clock put back gives none. One that had
+## been far ahead when a rematch was won does not shut them out until then: they come back the day
+## after the clock is seen behind that win.
+func rematch_due(day: int) -> bool:
+	if stamps.is_empty():
+		return false
+	var kept := _daily()
+	var won := int(kept.get("won", -1))
+	if day >= won:
+		return day > won
+	if day < int(kept.get("since", day + 1)):
+		kept["since"] = day
+	return day > int(kept["since"])
+
+
+## Counts `day`'s rematch as won.
+func win_rematch(day: int) -> void:
+	var kept := _daily()
+	if day > int(kept.get("won", -1)):
+		kept["won"] = day
+		kept.erase("since")
+	else:
+		kept["since"] = day
+
+
+## The id of the trainer who asks on `day`, "" with none beaten: they take turns, and whoever it is
+## stays the whole day.
+func rematch_with(day: int) -> String:
+	var kept := _daily()
+	var beaten := func(id: String) -> bool: return flags.get("beat_" + id, false)
+	var ids: Array = LillomonMaps.trainers().keys()
+	if int(kept.get("for", -1)) == day and ids.has(kept.get("who")) and beaten.call(kept["who"]):
+		return kept["who"]
+	for i in ids.size():
+		var id: String = ids[(day + i) % ids.size()]
+		if beaten.call(id):
+			kept["for"] = day
+			kept["who"] = id
+			return id
+	return ""
 
 
 ## Fills `item` up to `most`. Returns how many were added.

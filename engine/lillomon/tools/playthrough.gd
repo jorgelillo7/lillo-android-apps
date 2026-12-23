@@ -11,6 +11,7 @@ extends SceneTree
 ##
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
 ##   … -- duel                       each bot against each trainer with the same team
+##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
@@ -78,6 +79,10 @@ func _init() -> void:
 		return
 	if args.has("duel"):
 		_duels(args.filter(func(a: String) -> bool: return (POLICIES + ["builder"]).has(a)))
+		quit()
+		return
+	if args.has("rematch"):
+		_rematches(args.filter(func(a: String) -> bool: return a.is_valid_int()))
 		quit()
 		return
 	if args.has("marks"):
@@ -158,6 +163,36 @@ func _duels(only: Array = []) -> void:
 						won += 1
 				line += "  %s %3d" % [bot, roundi(won / 3.0)]
 			print(line)
+
+
+## The share of daily rematches won, all trainers together, by a team of four led by a starter at each
+## level, with their strongest so many levels under it.
+func _rematches(under: Array) -> void:
+	var trainers := LillomonMaps.trainers()
+	for below: int in (under.map(func(a: String) -> int: return int(a)) if not under.is_empty() else [1]):
+		for difficulty: String in LillomonBattle.DIFFICULTY:
+			for bot: String in ["naive", "thinker"]:
+				policy = bot
+				var line := "   %d under, %-6s %-8s" % [below, difficulty, bot]
+				for level: int in [10, 12, 15, 20, 26, 34, 42, 50]:
+					var won := 0
+					var runs := 0
+					for id: String in trainers:
+						for run in 24:
+							rng.seed = hash([id, level, run])
+							var save := LillomonSave.new()
+							save.difficulty = difficulty
+							save.stamps = ["pano"]
+							save.party = [LillomonMonster.new(LillomonBestiary.grown(LillomonBestiary.STARTERS[run % 3], level), level)]
+							for other: String in WITH_THREE:
+								save.party.append(LillomonMonster.new(LillomonBestiary.grown(other, level - 1), level - 1))
+							save.give({LillomonItems.BOCATA: 1})
+							var foes: Array = LillomonMaps.rematch_team(LillomonMaps.npc(trainers[id], id).team, save.best_level(), below) \
+								.map(func(member: Array) -> LillomonMonster: return _foe(member[0], member[1]))
+							won += int(_fight(save, foes, false, false))
+							runs += 1
+					line += "  lv%d %3d" % [level, roundi(100.0 * won / runs)]
+				print(line)
 
 
 func _champion_npc() -> Dictionary:

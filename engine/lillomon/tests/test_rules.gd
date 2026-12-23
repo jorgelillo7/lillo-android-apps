@@ -1995,6 +1995,8 @@ func _random_fights(fights: int, seed_value: int) -> Dictionary:
 			if battle.foe == null or battle.mine == null:
 				fault.call("nobody out after " + choice)
 				break
+			if LillomonBattle._all_down(party) and LillomonBattle._all_down(foes):
+				fault.call("both sides down")
 			for m: LillomonMonster in party + foes:
 				if m.hp < 0 or m.hp > m.max_hp() or m.aliento < 0 or m.aliento > m.max_aliento():
 					fault.call("health or breath out of range after " + choice)
@@ -2052,3 +2054,156 @@ func test_an_erased_game_does_not_come_back_from_the_backup() -> void:
 	DirAccess.remove_absolute(path)
 	assert_false(LillomonSave.load_from(path).started())
 	LilloSettings.wipe(path)
+
+
+## A fight at its end: one creature a side out, `mine` and `theirs` points of health left.
+func _last_blow(species: String, mine: int, foe_species: String, theirs: int) -> LillomonBattle:
+	var a := LillomonMonster.new(species, 40)
+	var b := LillomonMonster.new(foe_species, 40)
+	a.hp = mine
+	b.hp = theirs
+	return LillomonBattle.new([a], [b], false, 1)
+
+
+func test_the_recoil_of_the_blow_that_wins_leaves_its_user_standing() -> void:
+	var battle := _last_blow("hornazo", 2, "cardonal", 40)
+	battle.mine.choose(["fogonazo"])
+	var events := []
+	while not battle.foe.fainted():
+		battle.mine.hp = 2
+		battle.mine.aliento = battle.mine.max_aliento()
+		battle._act("mine", battle.mine, battle.foe, "fogonazo", events)
+	assert_eq(battle.mine.hp, 1, "it holds on")
+	assert_false(events[-1].user_fainted)
+	assert_true(battle.won())
+
+
+func test_the_recoil_of_the_foe_s_winning_blow_leaves_it_standing_too() -> void:
+	var foe := LillomonMonster.new("hornazo", 40)
+	foe.choose(["fogonazo"])
+	var mine := LillomonMonster.new("cardonal", 40)
+	mine.hp = 40
+	foe.hp = 2
+	var battle := LillomonBattle.new([mine], [foe], false, 1)
+	var events := []
+	while not mine.fainted():
+		battle._act("foe", foe, mine, "fogonazo", events)
+		foe.aliento = foe.max_aliento()
+		if not mine.fainted():
+			foe.hp = 2
+	assert_eq(foe.hp, 1)
+	assert_true(battle.over())
+	assert_false(battle.won(), "and it is still a loss")
+
+
+func test_a_burn_never_takes_the_last_one_standing_once_the_fight_is_decided() -> void:
+	for side in ["mine", "foe"]:
+		var battle := _last_blow("cardonal", 5, "cardonal", 5)
+		var stands: LillomonMonster = battle.get(side)
+		var fallen: LillomonMonster = battle.foe if side == "mine" else battle.mine
+		stands.state = "quemado"
+		stands.state_turns = 3
+		fallen.hp = 0
+		var events := []
+		battle._end_of_turn(events)
+		assert_eq(stands.hp, 1, side)
+		assert_eq(battle.won(), side == "mine", side)
+		assert_false(events[0].fainted)
+
+
+func test_when_both_last_ones_burn_the_foe_falls_first_and_the_player_wins() -> void:
+	var battle := _last_blow("cardonal", 1, "cardonal", 1)
+	for m: LillomonMonster in [battle.mine, battle.foe]:
+		m.state = "quemado"
+		m.state_turns = 3
+	var events := []
+	battle._end_of_turn(events)
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "tick").map(func(e: Dictionary) -> String: return e.who), ["foe", "mine"])
+	assert_true(battle.won())
+	assert_eq(battle.mine.hp, 1)
+
+
+func test_recoil_and_burns_still_knock_out_while_the_fight_goes_on() -> void:
+	var tired := LillomonMonster.new("hornazo", 40)
+	tired.hp = 2
+	tired.choose(["fogonazo"])
+	var bench := LillomonMonster.new("cardonal", 40)
+	for undecided in [true, false]:
+		# With another foe to come, or with somebody on the bench, the blow costs what it costs.
+		var foes := [LillomonMonster.new("cardonal", 40), LillomonMonster.new("cardonal", 40)] if undecided else [LillomonMonster.new("cardonal", 40)]
+		foes[0].hp = 60
+		var battle := LillomonBattle.new([tired] if undecided else [tired, bench], foes, false, 1)
+		var events := []
+		while not foes[0].fainted():
+			tired.hp = 2
+			tired.aliento = tired.max_aliento()
+			battle._act("mine", tired, foes[0], "fogonazo", events)
+		assert_true(tired.fainted())
+	var burning := _last_blow("cardonal", 1, "cardonal", 50)
+	burning.mine.state = "quemado"
+	burning.mine.state_turns = 3
+	burning._end_of_turn([])
+	assert_true(burning.mine.fainted(), "a burn loses a fight that nobody had won")
+
+
+func test_a_rematch_a_day_whatever_the_clock_does() -> void:
+	var save := LillomonSave.from_dict(_kept_game({"flags": {"rival": true, "beat_pescador": true}}))
+	assert_false(save.rematch_due(100), "not before the stamp")
+	save.stamps = ["pano"]
+	assert_true(save.rematch_due(100))
+	save.win_rematch(100)
+	assert_false(save.rematch_due(100), "one a day")
+	for back in [99, 95, 40]:
+		assert_false(save.rematch_due(back), "a clock put back gives none")
+	assert_false(save.rematch_due(100), "nor does putting it right the same day")
+	assert_true(save.rematch_due(101))
+	# Far ahead, a rematch won there, and the clock put right.
+	save.win_rematch(9000)
+	assert_false(save.rematch_due(101), "the day it is put right")
+	save = LillomonSave.from_dict(save.to_dict())
+	assert_true(save.rematch_due(102), "the day after they are back")
+	save.win_rematch(102)
+	assert_false(save.rematch_due(102))
+	assert_true(save.rematch_due(103), "and one a day from there")
+	assert_false(save.rematch_due(9000), "the day already won ahead is not won again")
+
+
+func test_a_flag_that_is_not_one_reads_as_no_rematch_yet() -> void:
+	for odd in [7, "x", [], null]:
+		var save := LillomonSave.from_dict(_kept_game({"stamps": ["pano"], "flags": {"rival": true, "beat_pescador": true, "daily_rematch": odd}}))
+		assert_true(save.rematch_due(5))
+		assert_eq(save.rematch_with(5), "pescador")
+
+
+func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> void:
+	var save := LillomonSave.from_dict(_kept_game({"stamps": ["pano"]}))
+	assert_eq(save.rematch_with(1), "", "nobody beaten")
+	save.flags["beat_hilaria"] = true
+	save.flags["beat_luisin"] = true
+	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
+	var ids: Array = LillomonMaps.trainers().keys()
+	assert_eq(ids.size(), 12)
+	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
+	save.flags["beat_revisor"] = true
+	for day in range(3, 30):
+		assert_eq(save.rematch_with(day), "revisor")
+	for id: String in ids:
+		save.flags["beat_" + id] = true
+	assert_eq(save.rematch_with(29), "revisor", "beating somebody else moves nothing today")
+	assert_eq(LillomonSave.from_dict(save.to_dict()).rematch_with(29), "revisor", "nor does opening the game again")
+	var seen := {}
+	for day in range(30, 30 + ids.size()):
+		seen[save.rematch_with(day)] = true
+	assert_eq(seen.size(), ids.size(), "everybody has their day")
+
+
+func test_a_rematch_team_stands_a_level_under_the_player_s_best_and_never_under_its_first() -> void:
+	var first := [["ciguin", 4], ["latacol", 3]]
+	assert_eq(LillomonMaps.rematch_team(first, 12), [["cigona", 11], ["latacol", 10]], "grown on the way")
+	assert_eq(LillomonMaps.rematch_team(first, 5), first)
+	assert_eq(LillomonMaps.rematch_team(first, 2), first)
+	for id: String in LillomonMaps.trainers():
+		var team: Array = LillomonMaps.npc(LillomonMaps.trainers()[id], id).team
+		for best in [10, 24, 50]:
+			var levels := LillomonMaps.rematch_team(team, best).map(func(m: Array) -> int: return m[1])
+			assert_eq(levels.max(), maxi(best - 1, team.map(func(m: Array) -> int: return m[1]).max()), "%s at %d" % [id, best])

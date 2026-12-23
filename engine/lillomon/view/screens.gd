@@ -17,6 +17,8 @@ signal speed_changed
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
 const RECORD_CREATURE := 64.0
 var texts: LillomonTexts
+## Whose rematch the goal line tells of, "" for none.
+var rematch := ""
 var _holder: MarginContainer
 
 
@@ -601,7 +603,12 @@ func _champion_record(record: Dictionary) -> Control:
 ## What the player is after now, in words.
 func goal_line(save: LillomonSave) -> String:
 	var goal := save.goal()
-	return texts.t(goal[0]) % [goal[1], goal[2]] if goal[2] > 0 else texts.t(goal[0])
+	var line := texts.t(goal[0]) % [goal[1], goal[2]] if goal[2] > 0 else texts.t(goal[0])
+	if rematch != "":
+		var where: String = LillomonMaps.trainers()[rematch]
+		var who := LillomonMaps.npc(where, rematch)
+		line += "\n▸ " + texts.t("goal_rematch") % [texts.t("name_" + who.get("name", rematch)), texts.t("map_" + where)]
+	return line
 
 
 ## One creature of the party in full: its figures, temperament, techniques and how far its

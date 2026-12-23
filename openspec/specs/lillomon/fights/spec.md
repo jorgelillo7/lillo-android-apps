@@ -178,6 +178,26 @@ technique's card instead.
 - **WHEN** any tip is read, in either language **THEN** it opens with Aunt Tere always saying it
 - *Verifies:* `test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean`
 
+### Requirement: Whoever decides the fight is left standing
+
+Once the last creature of one side has fallen the fight is decided: what is still due in that turn, the
+recoil of the blow that did it or a burn, SHALL be paid as always but SHALL leave the last creature of the
+other side with 1 health at least. When both last creatures burn, the foe's burn SHALL come first. So the
+two sides are never down together, and whoever landed the deciding blow, player or foe, wins. While the
+fight goes on, or with somebody left on the bench, recoil and burns knock out as ever.
+
+#### Scenario: the last blow
+- **WHEN** the blow that knocks out the foe's last creature would knock out its user, the player's last, by recoil **THEN** the user is left with 1 health and the fight is won
+- **WHEN** the foe's last creature does the same to the player's **THEN** it is left with 1 health and the fight is lost
+- **WHEN** the winner's last creature burns at the end of that turn **THEN** it is left with 1 health
+- **WHEN** both last creatures burn **THEN** the foe falls first and the player wins
+- **WHEN** another foe is to come, or somebody is on the bench **THEN** recoil knocks out its user
+- *Verifies:* `test_the_recoil_of_the_blow_that_wins_leaves_its_user_standing`,
+  `test_the_recoil_of_the_foe_s_winning_blow_leaves_it_standing_too`,
+  `test_a_burn_never_takes_the_last_one_standing_once_the_fight_is_decided`,
+  `test_when_both_last_ones_burn_the_foe_falls_first_and_the_player_wins`,
+  `test_recoil_and_burns_still_knock_out_while_the_fight_goes_on`, `test_random_fights_never_break_the_rules`
+
 ### Requirement: States that work on the fight
 
 Besides burnt, soaked, tangled and stunned, a creature SHALL be able to be winded (three turns:
