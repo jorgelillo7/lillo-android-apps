@@ -97,8 +97,9 @@ second tap on "Confirm vote" or "Guess" before the screen leaves) SHALL be ignor
 A guess SHALL be right whatever its case, accents, spaces, hyphens, plain punctuation or leading article
 (`Rules.match`), and end the game. In a word of five letters or more a guess one typo away (a letter changed,
 missing or added, two swapped) SHALL be put to the group, yes or no: "“Plaza”: do we count it as “Playa”?". It
-may be a slip or another word, and the app cannot tell. The question SHALL say the word only when the round
-ends either way, as another impostor may still be in. A digit SHALL never be a typo, nor a guess that is
+may be a slip or another word, and the app cannot tell. That question SHALL be asked only when the round ends
+either way, settled as the guess is made. While it could go on, a close guess SHALL look like any wrong one,
+sentence and buttons alike: an impostor still in would work the word out from "one letter away". A digit SHALL never be a typo, nor a guess that is
 another word of the packs or the similar word dealt. A word or guess with symbols ("C++", an emoji) SHALL be
 compared as written. A guess the app takes for wrong SHALL decide nothing by itself either: the group SHALL go
 on, which counts it as wrong, or say it was right, asked once more. Back SHALL not leave while a guess is
@@ -111,11 +112,11 @@ One typo on a party-night keyboard must not decide a game, and nobody argues wit
 - **WHEN** "Chocolate" is guessed with one letter missing, added, changed or two swapped, or "Plaza" for "Playa" **THEN** the group decides; with two typos, for the four letters of "Gato", or with a word of the packs, it is wrong
 - **WHEN** "Fórmula 2" is guessed for "Fórmula 1" **THEN** it is wrong
 - **WHEN** 🍔 is guessed for 🍕, or "C" for "C++" **THEN** it is wrong; each is right for itself
-- **WHEN** the question is asked with another impostor in **THEN** it does not say the word
+- **WHEN** a guess is one letter away with another impostor in **THEN** the screen says it is not the word, with "Continue" and "It was right", and nothing about how close it was
 - *Verifies:* `aGuessIsRightWhateverItsSpacesAccentsOrArticle`, `oneLetterAwayIsForTheGroupToDecide`,
   `aDigitIsNeverATypo`, `aWordWithSymbolsIsComparedAsWritten`, `theSimilarWordIsNeverANearlyRightGuess`,
   `nearlyRightPortrait`, `nearlyRightLandscape`, `nearlyRightLargestFont`,
-  `theQuestionHidesTheWordWhileTheRoundGoesOn`
+  `aCloseGuessGivesNothingAwayWhileTheRoundGoesOn`
 
 #### Scenario: the group's verdict
 - **WHEN** the only impostor's guess is taken by the group, or not **THEN** the game ends as `ImpostorGuessed`, or the civilians win

@@ -196,7 +196,8 @@ internal fun ExposeScreen(
     NightStage {
         var count by rememberSaveable(elimination) { mutableIntStateOf(3) }
         var wrongGuess by rememberSaveable(elimination) { mutableStateOf<String?>(null) }
-        var nearly by rememberSaveable(elimination) { mutableStateOf(false) }
+        // Settled when the guess is made: close enough to ask the group, with nobody left to profit from it.
+        var askNearly by rememberSaveable(elimination) { mutableStateOf(false) }
         var askRight by rememberSaveable(elimination) { mutableStateOf(false) }
         // Leaving would keep the game waiting for the guess: the next vote would be ignored, and the
         // guesser would get another go.
@@ -226,7 +227,7 @@ internal fun ExposeScreen(
             background = background,
             bottom = {
                 val wrong = wrongGuess
-                if (count == 0 && wrong != null && nearly && game.pendingGuess != null) {
+                if (count == 0 && wrong != null && askNearly && game.pendingGuess != null) {
                     listOf(
                         Triple(R.string.guess_nearly_yes, "guess_nearly_yes", true),
                         Triple(R.string.guess_nearly_no, "guess_nearly_no", false)
@@ -293,19 +294,17 @@ internal fun ExposeScreen(
                     )
                 } else {
                     val verdict = wrongGuess?.let { typed ->
-                        when {
-                            !nearly -> stringResource(R.string.guess_wrong, typed)
-
-                            // The word is said only when the round ends either way: another impostor may be in.
-                            game.pendingGuess != null && !game.settleGuess(right = false).isOver ->
-                                stringResource(R.string.guess_nearly_hidden, typed)
-
-                            else -> stringResource(R.string.guess_nearly, typed, game.civilianWord)
+                        if (askNearly) {
+                            stringResource(R.string.guess_nearly, typed, game.civilianWord)
+                        } else {
+                            stringResource(R.string.guess_wrong, typed)
                         }
                     }
                     EliminatedCard(card, guessing, verdict, onGuess = {
                         val match = onGuess(it)
-                        nearly = match == GuessMatch.NEARLY
+                        // While the round could go on, not a hint that it was close: whoever is still in and
+                        // does not know the word would work it out from the shared screen.
+                        askNearly = match == GuessMatch.NEARLY && game.settleGuess(right = false).isOver
                         if (match != GuessMatch.RIGHT) wrongGuess = it.trim()
                     })
                 }

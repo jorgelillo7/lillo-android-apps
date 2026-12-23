@@ -82,7 +82,6 @@
     <string name="guess_was_right">It was right</string>
     <string name="guess_was_right_text">Does the group take “%1$s” as the word? %2$s wins and the round ends.</string>
     <string name="guess_nearly">“%1$s”: do we count it as “%2$s”?</string>
-    <string name="guess_nearly_hidden">“%1$s” is one letter away from the word. Do we count it?</string>
     <string name="guess_nearly_yes">Yes, it counts</string>
     <string name="guess_nearly_no">No, it does not</string>
 

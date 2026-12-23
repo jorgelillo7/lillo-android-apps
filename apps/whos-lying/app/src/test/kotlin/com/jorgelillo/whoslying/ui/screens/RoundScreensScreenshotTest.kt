@@ -481,18 +481,21 @@ class RoundScreensScreenshotTest {
     @Config(fontScale = 2f)
     fun nearlyRightLargestFont() = nearlyRight("nearly_right_large_font")
 
-    /** Another impostor still in, who may not know the word: the question does not say it. */
+    /** Another impostor still in: a close guess looks like any wrong one, on the screen everybody sees. */
     @Test
-    fun theQuestionHidesTheWordWhileTheRoundGoesOn() {
+    fun aCloseGuessGivesNothingAwayWhileTheRoundGoesOn() {
         guessed(
             "nearly_right_hidden",
             "Bench",
             GuessMatch.NEARLY,
             lastGuess.copy(impostors = 2),
-            shown = "guess_nearly_yes"
+            shown = "guess_was_right"
         )
-        compose.onNodeWithText("“Bench” is one letter away from the word. Do we count it?").assertExists()
+        compose.onNodeWithText("“Bench” is not the word.").assertExists()
+        compose.onNodeWithTag("keep_playing").assertExists()
+        compose.onNodeWithTag("guess_nearly_yes").assertDoesNotExist()
         compose.onNodeWithText("Beach", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("one letter", substring = true).assertDoesNotExist()
     }
 
     @Test
