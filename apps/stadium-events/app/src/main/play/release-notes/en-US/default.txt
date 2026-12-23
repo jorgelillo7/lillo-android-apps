@@ -1,2 +1,6 @@
-Fixes 🏟️
-- If the events list changes format, the app keeps your last good copy instead of showing wrong days
+Tell anyone 🏟️
+- Tap one of the coming days to tell someone or open the event's official page
+- If the app could not check the events for over two days, it no longer promises a quiet day: "Probably not", and since when
+- The widget fits a single row and shows as it is when you pick it
+- Nothing is cut off with very large text
+- One badly published event no longer spoils the list

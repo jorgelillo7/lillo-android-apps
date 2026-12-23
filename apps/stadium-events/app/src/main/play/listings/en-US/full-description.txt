@@ -3,11 +3,12 @@ Do you live or drive near the Riyadh Air Metropolitano in Madrid? Canillejas, La
 ONE QUESTION: BUSY TOMORROW?
 • Open the app and the answer is right there, in big letters: "YES, it'll be busy" or "NO, a quiet day".
 • What's on, at what time, and from when it gets busy (about two hours before).
-• Below it, the next busy days: matches, concerts and finals.
+• Below it, the next busy days: matches, concerts and finals. Tap one to tell someone or open its official page.
+• If the app could not check the events for over two days, it promises no quiet day: it says "PROBABLY not" and since when.
 
 NOTHING TO SET UP
 • Ready as soon as it's installed: the evening before every busy day you get a reminder, and if it didn't reach you (phone off), that same morning.
-• Home-screen widget: "Tomorrow: Match 21:00" without opening anything; on the day itself, "Today".
+• Home-screen widget: "Tomorrow: Match 21:00" without opening anything; on the day itself, "Today". It fits a single row.
 • Big text and light colours, made for anyone to use. A dark look if you prefer.
 
 WHERE DOES THE DATA COME FROM?
