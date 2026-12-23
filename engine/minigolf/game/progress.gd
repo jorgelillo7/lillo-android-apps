@@ -257,22 +257,31 @@ static func stats(path := LilloSettings.PATH) -> Dictionary:
 
 
 ## Days in a row today's round was finished, up to `today` (a run that ended yesterday still
-## counts until today is over).
+## counts until today is over, and so does one whose date was set back).
 static func streak(today: int, path := LilloSettings.PATH) -> int:
 	var last: int = LilloSettings.read("rounds_last_day", -10, path)
-	return LilloSettings.read("rounds_streak", 0, path) if last >= today - 1 else 0
+	return LilloSettings.read("rounds_streak", 0, path) if last in [today, today - 1] or _set_back(today, last) else 0
 
 
-## Counts `day` as a day today's round was finished: days played, the streak and the best streak.
+## The phone's date went back a day or two since `last` (a flight west, a corrected clock): it is not a
+## new day. Further back, the clock had been ahead: it counts as any day.
+static func _set_back(day: int, last: int) -> bool:
+	return last - day in [1, 2]
+
+
+## Counts `day` as a day today's round was finished: days played, the streak and the best streak. The
+## last day counted, or a day or two before it, changes nothing.
 static func count_day(day: int, path := LilloSettings.PATH) -> void:
 	var last: int = LilloSettings.read("rounds_last_day", -10, path)
-	if last == day:
+	if last == day or _set_back(day, last):
 		return
 	var run: int = LilloSettings.read("rounds_streak", 0, path) + 1 if last == day - 1 else 1
-	LilloSettings.write("rounds_last_day", day, path)
-	LilloSettings.write("rounds_streak", run, path)
-	LilloSettings.write("rounds_days", int(LilloSettings.read("rounds_days", 0, path)) + 1, path)
-	LilloSettings.write("rounds_best_streak", maxi(run, LilloSettings.read("rounds_best_streak", 0, path)), path)
+	LilloSettings.write_all({
+		"rounds_last_day": day,
+		"rounds_streak": run,
+		"rounds_days": int(LilloSettings.read("rounds_days", 0, path)) + 1,
+		"rounds_best_streak": maxi(run, LilloSettings.read("rounds_best_streak", 0, path)),
+	}, path)
 
 
 static func save_profile(name: String, avatar: int, ball: int, path := LilloSettings.PATH) -> void:

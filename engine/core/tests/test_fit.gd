@@ -36,6 +36,19 @@ func test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn() -> void:
 	assert_eq(card.get_global_rect(), Rect2(0, 90, 720, 1000))
 
 
+func test_a_card_wider_than_the_screen_shrinks_in_the_middle_and_goes_back() -> void:
+	var card := await _hung(300, 1280)
+	card.custom_minimum_size.x = 1000
+	await wait_process_frames(2)
+	var shown := card.get_global_rect()
+	assert_almost_eq(shown.position.x, 10.0, 0.5)
+	assert_almost_eq(shown.end.x, 710.0, 0.5)
+	assert_almost_eq(shown.position.y, 90.0, 0.5, "as far down as it was put")
+	card.custom_minimum_size.x = 0
+	await wait_process_frames(2)
+	assert_eq(card.get_global_rect(), Rect2(0, 90, 720, 300))
+
+
 func test_a_centred_card_shrinks_about_the_middle_only_when_it_must() -> void:
 	for need in [Vector2(500, 600), Vector2(500, 1000), Vector2(900, 600)]:
 		var screen := Control.new()

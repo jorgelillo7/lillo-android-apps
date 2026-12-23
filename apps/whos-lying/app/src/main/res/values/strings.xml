@@ -165,6 +165,9 @@
     <string name="setup_running_out">You\'ve played almost all of them: the oldest will come back. Add more packs or create your own.</string>
     <string name="timer_pause">Tap to pause</string>
     <string name="timer_paused">Paused · tap to resume</string>
+    <!-- Spoken by TalkBack after "double-tap to". -->
+    <string name="timer_action_pause">pause the clock</string>
+    <string name="timer_action_resume">start the clock again</string>
     <string name="timer_up">Time\'s up! Vote</string>
     <string name="timer_more">+1 min</string>
 

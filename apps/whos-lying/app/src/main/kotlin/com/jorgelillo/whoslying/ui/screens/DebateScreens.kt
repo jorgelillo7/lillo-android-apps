@@ -200,46 +200,56 @@ private fun CircularTimer(timer: DiscussionTimer) {
         // Two lines of the hint need a wide ring; in a small one, or with large text, it goes below, whole.
         val hintInside = ring >= HINT_RING * LocalDensity.current.fontScale
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
+            // The ring and its hint are one button, wherever the hint sits.
+            Column(
                 Modifier
-                    .size(ring)
-                    .clip(CircleShape)
-                    .clickable(enabled = !timer.isUp) { timer.toggle() }
+                    .clip(if (hintInside) CircleShape else MaterialTheme.shapes.large)
+                    .clickable(
+                        enabled = !timer.isUp,
+                        onClickLabel = stringResource(
+                            if (timer.paused) R.string.timer_action_resume else R.string.timer_action_pause
+                        )
+                    ) { timer.toggle() }
                     .testTag("timer"),
-                contentAlignment = Alignment.Center
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-                    val stroke = 12.dp.toPx()
-                    drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
-                    drawCircle(
-                        Color.White.copy(alpha = 0.2f),
-                        radius = size.minDimension / 2 - stroke / 2,
-                        style = Stroke(stroke)
-                    )
-                    drawArc(
-                        color = color,
-                        startAngle = -90f,
-                        sweepAngle = 360f * timer.fraction,
-                        useCenter = false,
-                        topLeft = Offset(stroke / 2, stroke / 2),
-                        size = Size(size.width - stroke, size.height - stroke),
-                        style = Stroke(stroke, cap = StrokeCap.Round)
-                    )
+                Box(
+                    Modifier.size(ring),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                        val stroke = 12.dp.toPx()
+                        drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
+                        drawCircle(
+                            Color.White.copy(alpha = 0.2f),
+                            radius = size.minDimension / 2 - stroke / 2,
+                            style = Stroke(stroke)
+                        )
+                        drawArc(
+                            color = color,
+                            startAngle = -90f,
+                            sweepAngle = 360f * timer.fraction,
+                            useCenter = false,
+                            topLeft = Offset(stroke / 2, stroke / 2),
+                            size = Size(size.width - stroke, size.height - stroke),
+                            style = Stroke(stroke, cap = StrokeCap.Round)
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            timer.clock,
+                            color = color,
+                            fontWeight = FontWeight.Black,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 64.sp),
+                            modifier = Modifier.padding(horizontal = 24.dp)
+                        )
+                        if (hintInside) TimerHint(timer, Modifier.padding(horizontal = 32.dp))
+                    }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        timer.clock,
-                        color = color,
-                        fontWeight = FontWeight.Black,
-                        maxLines = 1,
-                        softWrap = false,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 64.sp),
-                        modifier = Modifier.padding(horizontal = 24.dp)
-                    )
-                    if (hintInside) TimerHint(timer, Modifier.padding(horizontal = 32.dp))
-                }
+                if (!hintInside) TimerHint(timer, Modifier.padding(top = 4.dp))
             }
-            if (!hintInside) TimerHint(timer, Modifier.padding(top = 4.dp))
             MoreTime(timer, Color.White)
         }
     }
