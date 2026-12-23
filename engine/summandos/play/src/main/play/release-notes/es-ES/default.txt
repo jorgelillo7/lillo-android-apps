@@ -1,4 +1,8 @@
-Más fluido en más móviles ⚔️
-- Oleadas de esqueletos más ligeras: el juego va mejor en móviles menos potentes
-- Con el menú abierto pasada la medianoche, aparece el nivel del nuevo día
-- Mover la escuadra con el dedo es más estable
+Aprende de cada derrota ⚔️
+- Al acabar ves qué puerta te costó más soldados
+- Práctica: elige las cuentas que quieres entrenar
+- Nivel del día: días seguidos y resultado para enviar al grupo
+- Tres líderes nuevos que se ganan con estrellas
+- Página de jefes: los que has vencido y los que te esperan
+- Más fluido con escuadras enormes
+- Se ve bien en plegables
