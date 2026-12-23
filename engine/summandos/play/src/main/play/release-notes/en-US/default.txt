@@ -1,4 +1,8 @@
-Smoother on more phones ⚔️
-- Lighter skeleton waves, so the game runs better on less powerful phones
-- A menu left open past midnight shows the new day's level
-- Steering with your finger is steadier
+Learn from every defeat ⚔️
+- After each level you see which gate cost you the most soldiers
+- Practice: pick the sums you want to train
+- Daily level: days in a row, and a result to send to your group
+- Three new leaders to earn with stars
+- A page of bosses: the ones you beat and the ones to come
+- Smoother with huge squads
+- Fits foldables

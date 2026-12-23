@@ -1,3 +1,8 @@
-Arreglos ⛳
-- Partida local: si hay empate en cabeza, ganan todos los empatados
-- Normal: al seguir un hoyo, la bola sigue donde se paró
+Compite contra ti ⛳
+- Contrarreloj: tu mejor carrera corre a tu lado como fantasma
+- Al acabar un hoyo ves cuánto te faltó para la medalla
+- Días seguidos jugando la ronda del día: no pierdas la racha
+- Normal: envía tu tarjeta al grupo
+- Pregunta antes de salir de una partida a medias
+- Hoyo en uno ya no se queda parado en la rampa de Turbo
+- Se ve bien en plegables

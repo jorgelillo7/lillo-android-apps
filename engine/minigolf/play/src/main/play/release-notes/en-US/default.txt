@@ -1,3 +1,8 @@
-Fixes ⛳
-- Local play: a tie on top names every winner
-- Normal: carrying on a hole keeps your ball where it stopped
+Race yourself ⛳
+- Against the clock: your best run races beside you as a ghost
+- After each hole you see how far the medal was
+- Days in a row playing today's round: keep your streak
+- Normal: send your scorecard to the group
+- It asks before you leave a game half played
+- Hole in one no longer gets stuck on Turbo's ramp
+- Fits foldables
