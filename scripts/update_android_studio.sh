@@ -44,6 +44,7 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+trap 'echo "Stopped at line $LINENO: the installed Android Studio was not changed." >&2' ERR
 
 curl -fsSL --retry 2 -o "$work/studio.dmg" "$link"
 got=$(shasum -a 256 "$work/studio.dmg" | cut -d' ' -f1)
@@ -55,9 +56,16 @@ fi
 hdiutil attach "$work/studio.dmg" -nobrowse -readonly -mountpoint "$mount" -quiet
 new="$mount/Android Studio.app"
 codesign --verify --deep --strict "$new"
-codesign -dvv "$new" 2>&1 | grep -q "TeamIdentifier=$GOOGLE_TEAM"
+# Read whole before the search: a `grep -q` at the end of the pipe closes it on the first match, and
+# pipefail then takes codesign's broken pipe for a failure.
+signature=$(codesign -dvv "$new" 2>&1)
+if ! grep -qx "TeamIdentifier=$GOOGLE_TEAM" <<<"$signature"; then
+  echo "Not signed by Google (team $GOOGLE_TEAM): nothing was installed." >&2
+  exit 1
+fi
 spctl -a -t exec "$new"
 
+trap - ERR
 trash="$HOME/.Trash/Android Studio $old_version $(date +%Y%m%d%H%M%S).app"
 mv "$APP" "$trash"
 if ! ditto "$new" "$APP"; then
