@@ -1,0 +1,8 @@
+<resources>
+    <!-- The launcher shows the splash and hands over to the browser; the notice screens draw themselves. -->
+    <style name="Theme.Penultima" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/barra</item>
+        <item name="android:statusBarColor">@color/barra</item>
+        <item name="android:navigationBarColor">@color/barra</item>
+    </style>
+</resources>

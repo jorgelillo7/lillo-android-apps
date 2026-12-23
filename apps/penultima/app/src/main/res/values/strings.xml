@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name" translatable="false">La penúltima</string>
+    <!-- The channel of the round notifications. The page is in Spanish only, and so are they. -->
+    <string name="channel_rounds" translatable="false">Rondas</string>
+
+    <string name="offline_title">No connection</string>
+    <string name="offline_text">La penúltima needs the internet: every round is ordered and answered between the phones at the table. It opens by itself as soon as the connection is back.</string>
+    <string name="no_browser_title">A browser is missing</string>
+    <string name="no_browser_text">La penúltima is a web page that this app shows full screen, and this phone has no browser able to show it. Install Chrome, or turn your browser back on, and try again.</string>
+    <string name="page_address">Its address, for any other device: %1$s</string>
+    <string name="try_again">Try again</string>
+    <string name="get_chrome">Get Chrome</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="offline_title">Sin conexión</string>
+    <string name="offline_text">La penúltima necesita internet: cada ronda se pide y se contesta entre los móviles de la mesa. Se abre sola en cuanto vuelva la conexión.</string>
+    <string name="no_browser_title">Falta un navegador</string>
+    <string name="no_browser_text">La penúltima es una página web que esta app enseña a pantalla completa, y este móvil no tiene ningún navegador que pueda enseñarla. Instala Chrome, o vuelve a activar tu navegador, y prueba otra vez.</string>
+    <string name="page_address">Su dirección, para cualquier otro dispositivo: %1$s</string>
+    <string name="try_again">Reintentar</string>
+    <string name="get_chrome">Instalar Chrome</string>
+</resources>

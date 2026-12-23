@@ -5,6 +5,9 @@ desugarJdkLibs = "2.1.5"
 kotlinxSerialization = "1.13.0"
 
 androidxActivity = "1.13.1"
+# Trusted Web Activities: androidx.browser and Google's launcher, splash and notification delegation on it.
+androidxBrowser = "1.10.0"
+androidBrowserHelper = "2.8.0"
 androidxComposeBom = "2026.12.00"
 androidxCore = "1.20.0"
 androidxCoreSplashscreen = "1.2.0"
@@ -56,6 +59,8 @@ kotlinxCoroutines = "1.11.0"
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "androidxActivity" }
+androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
+android-browser-helper = { group = "com.google.androidbrowserhelper", name = "androidbrowserhelper", version.ref = "androidBrowserHelper" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
