@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,7 +27,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,9 +68,11 @@ internal fun DebateScreen(
     onQuit: () -> Unit
 ) {
     NightStage {
+        val timer = rememberRoundTimer(discussionSeconds, alive.size, onTimeUp)
         LilloPage(
             title = null,
             onBack = onQuit,
+            sideActionsWhenShort = true,
             background = Neon.RevealBackdrop,
             bottom = {
                 LilloBigButton(
@@ -88,11 +91,13 @@ internal fun DebateScreen(
             },
             readable = true
         ) {
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                LilloIllustration(R.drawable.art_debate, 120.dp, Modifier.entrance())
+            val short = isShortScreen()
+            // After the first vote, the next round starts with whoever is still in.
+            val starter =
+                game.starter.takeIf { it in alive }
+                    ?: game.cards.first { it.player in alive && it.role != Role.JOURNALIST }.player
+            val intro = @Composable {
+                LilloIllustration(R.drawable.art_debate, if (short) 72.dp else 120.dp, Modifier.entrance())
                 Text(
                     stringResource(R.string.debate_title),
                     color = Color.White,
@@ -105,10 +110,6 @@ internal fun DebateScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 6.dp)
                 )
-                // After the first vote, the next round starts with whoever is still in.
-                val starter =
-                    game.starter.takeIf { it in alive }
-                        ?: game.cards.first { it.player in alive && it.role != Role.JOURNALIST }.player
                 Text(
                     stringResource(R.string.countdown_starts, starter),
                     color = Neon.AmberText,
@@ -116,10 +117,10 @@ internal fun DebateScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 12.dp)
                 )
-                Spacer(Modifier.height(24.dp))
-                if (discussionSeconds > 0) {
-                    // Keyed by the players left, so every round of discussion gets the full time.
-                    key(alive.size) { CircularTimer(discussionSeconds, onTimeUp) }
+            }
+            val clock = @Composable {
+                if (timer != null) {
+                    CircularTimer(timer)
                 } else {
                     Avatar(starter, game.cards.map { it.player }, 120.dp, Modifier.entrance(150), ring = Neon.Amber)
                     Text(
@@ -129,6 +130,8 @@ internal fun DebateScreen(
                         modifier = Modifier.padding(top = 12.dp)
                     )
                 }
+            }
+            val gone = @Composable {
                 val out = game.cards.filter { it.player !in alive }
                 if (out.isNotEmpty()) {
                     val labels = Role.entries.associateWith { roleLabel(it).lowercase() }
@@ -146,65 +149,108 @@ internal fun DebateScreen(
                     )
                 }
             }
+            if (short) {
+                // Landscape and handhelds: the clock beside the text, or it falls below the fold.
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        intro()
+                        gone()
+                    }
+                    Column(
+                        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) { clock() }
+                }
+            } else {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    intro()
+                    Spacer(Modifier.height(24.dp))
+                    clock()
+                    gone()
+                }
+            }
         }
     }
 }
 
-/** Big round countdown. Tap to pause or resume; at zero it beeps and the vote is forced. */
+/** Big round countdown. Tap to pause or resume, "+1 min" to extend it; at zero it beeps and the vote is forced. */
 @Composable
-private fun CircularTimer(seconds: Int, onTimeUp: () -> Unit) {
-    val timer = rememberDiscussionTimer(seconds, onTimeUp)
+private fun CircularTimer(timer: DiscussionTimer) {
     val left = timer.left
     val color = when {
         timer.isUp -> Neon.Pink
         left <= 10 -> Neon.Amber
         else -> Color.White
     }
-    Box(
-        Modifier
-            .widthIn(max = 260.dp)
-            .fillMaxWidth(0.75f)
-            .aspectRatio(1f)
-            .clip(CircleShape)
-            .clickable(enabled = !timer.isUp) { timer.toggle() }
-            .testTag("timer"),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(Modifier.fillMaxSize().padding(8.dp)) {
-            val stroke = 12.dp.toPx()
-            drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
-            drawCircle(
-                Color.White.copy(alpha = 0.2f),
-                radius = size.minDimension / 2 - stroke / 2,
-                style = Stroke(stroke)
-            )
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * timer.fraction,
-                useCenter = false,
-                topLeft = Offset(stroke / 2, stroke / 2),
-                size = Size(size.width - stroke, size.height - stroke),
-                style = Stroke(stroke, cap = StrokeCap.Round)
-            )
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .widthIn(max = 260.dp)
+                .fillMaxWidth(0.75f)
+                .aspectRatio(1f)
+                .clip(CircleShape)
+                .clickable(enabled = !timer.isUp) { timer.toggle() }
+                .testTag("timer"),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                val stroke = 12.dp.toPx()
+                drawCircle(Color.Black.copy(alpha = 0.18f), radius = size.minDimension / 2 - stroke / 2)
+                drawCircle(
+                    Color.White.copy(alpha = 0.2f),
+                    radius = size.minDimension / 2 - stroke / 2,
+                    style = Stroke(stroke)
+                )
+                drawArc(
+                    color = color,
+                    startAngle = -90f,
+                    sweepAngle = 360f * timer.fraction,
+                    useCenter = false,
+                    topLeft = Offset(stroke / 2, stroke / 2),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    style = Stroke(stroke, cap = StrokeCap.Round)
+                )
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(timer.clock, color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
+                Text(
+                    stringResource(
+                        when {
+                            timer.isUp -> R.string.timer_up
+                            timer.paused -> R.string.timer_paused
+                            else -> R.string.timer_pause
+                        }
+                    ),
+                    color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (timer.isUp) FontWeight.Bold else null,
+                    maxLines = 2,
+                    // Shrinks to stay inside the ring with the largest text.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 40.dp)
+                )
+            }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(timer.clock, color = color, fontSize = 64.sp, fontWeight = FontWeight.Black)
-            Text(
-                stringResource(
-                    when {
-                        timer.isUp -> R.string.timer_up
-                        timer.paused -> R.string.timer_paused
-                        else -> R.string.timer_pause
-                    }
-                ),
-                color = if (timer.isUp) Neon.PinkText else Color.White.copy(alpha = 0.8f),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = if (timer.isUp) FontWeight.Bold else null,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
-        }
+        MoreTime(timer, Color.White)
+    }
+}
+
+/** Another minute for a discussion that is still alive. */
+@Composable
+internal fun MoreTime(timer: DiscussionTimer, color: Color) {
+    TextButton(onClick = timer::extend, enabled = !timer.isUp, modifier = Modifier.testTag("timer_more")) {
+        Text(stringResource(R.string.timer_more), color = color, fontWeight = FontWeight.Bold)
     }
 }
 

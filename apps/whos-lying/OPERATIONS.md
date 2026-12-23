@@ -31,7 +31,7 @@ UI test tags (usable with `scripts/tap-text.sh`, dialogs included): `welcome_ok`
 `rounds_row`, `timer_row` (each opens a list: `rounds_option_<n>`, `timer_option_<seconds>`), `secret_role`, `secret_hint`, `time_up`, `rounds_left`, `see_winner`, `podium_title`, `new_match`,
 `drawing`, `canvas`, `ink_0..6`, `ink_wheel` (colour wheel: `color_wheel`, `color_brightness`, `color_use`), `players_full`, `undo`, `clear`, `share_drawing`, `play_again` (result → ranking), `next_round`, `rank_<player>`, `reset_scores`,
 `sample_round` (home, no group yet), `sample_badge`, `seasonal_pack`, `packs_new`, `pack_new_<id>`, `last_guess`,
-`guess_text`, `guess`, `reveal_all`, `reveal_all_confirm`, `play_again`, `home`, `new_pack`, `pack_name`, `pack_words`,
+`guess_text`, `guess`, `guess_was_right`, `guess_nearly_yes|no`, `timer_more`, `open_stats`, `share_podium`, `pack_emoji`, `reveal_all`, `reveal_all_confirm`, `play_again`, `home`, `new_pack`, `pack_name`, `pack_words`,
 `save_pack`, `back`, `import_pack` (`pack_import_text`, `pack_import_ok`), `share_pack_<id>` (`pack_send`, `pack_qr`,
 `pack_too_big`), `copy_pack_ok`, `report` (result; `report_sheet`, `reason_<n>`, `report_comment`, `report_send`),
 `result_facts_row`, `impostors`, `journalists`, `settings_how_to`, `settings_modes`, `settings_welcome` (settings sheet

@@ -109,7 +109,7 @@ repeated word; the count of words is checked after that. Links already shared SH
 From Packs a group SHALL make a pack of its own, copy a built-in one to edit (the built-in one stays),
 edit and delete its own, and import one from a pasted link or code; the editor SHALL ask for a name
 and at least `PackShare.MIN_WORDS` words, the same minimum a link needs. The name SHALL
-stop at the 40 characters a link takes, and the editor SHALL say so when a word is too long to be shared (over 60).
+stop at the 40 characters a link takes, a pack SHALL carry the one emoji its owner types beside it (📝 when none), and the editor SHALL say so when a word is too long to be shared (over 60).
 Deleting a pack, and leaving the editor with changes not saved, SHALL ask first. Deleting a pack SHALL drop it
 from the packs chosen for the next games. A pack link opened from a chat SHALL open the app, save the
 pack under an id of its own and show the packs. Since links arrive unasked, an import of a pack already
@@ -127,6 +127,7 @@ A group's own words (the class, the office, the family) make the game theirs.
 - **WHEN** "Delete pack" is tapped, or back pressed with words typed, and the question cancelled **THEN** nothing is lost; confirmed **THEN** the pack is deleted, or the editor closes
 - **WHEN** a longer name and a word of 61 characters are typed **THEN** the name stops at the limit and the help line says that word keeps the pack from being shared
 - **WHEN** the confirm button is tapped twice **THEN** the pack is deleted once and one screen is left
-- *Verifies:* `deletingAPackAsksFirst`, `aDoubleTapOnDeleteDeletesOnce`, `backWithWordsTypedAsksBeforeDroppingThem`,
+- **WHEN** an emoji is typed next to the one there **THEN** it takes its place, whole even when it is made of several; left empty, the pack is saved with 📝
+- *Verifies:* `aPackKeepsTheEmojiItsOwnerTypes`, `theEmojiFieldHoldsOneWholeCharacter`, `deletingAPackAsksFirst`, `aDoubleTapOnDeleteDeletesOnce`, `backWithWordsTypedAsksBeforeDroppingThem`,
   `aNameStopsAtTheLongestALinkTakesAndALongWordIsPointedOut`, `ownPacksAreSavedCopiedAndDeleted`, `aPackLinkOpenedFromAChatIsSavedAndShown`,
   `importsSkipARepeatAndStopAtTheCap`, `importPackIgnoresTextWithoutAPack`

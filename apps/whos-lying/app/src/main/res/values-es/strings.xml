@@ -73,7 +73,12 @@
     <string name="guess_desc">Adivina la palabra de los civiles para ganar la partida.</string>
     <string name="guess_hint">La palabra</string>
     <string name="guess_go">Adivinar</string>
-    <string name="guess_wrong">¡Fallaste! La partida sigue.</string>
+    <string name="guess_wrong">«%1$s» no es la palabra.</string>
+    <string name="guess_was_right">Sí que era</string>
+    <string name="guess_was_right_text">¿El grupo da «%1$s» por buena? Gana %2$s y se acaba la ronda.</string>
+    <string name="guess_nearly">«%1$s»: ¿lo damos por «%2$s»?</string>
+    <string name="guess_nearly_yes">Sí, vale</string>
+    <string name="guess_nearly_no">No vale</string>
 
     <string name="result_impostors">¡Ganan los impostores!</string>
     <string name="result_impostors_journalists">¡Ganan impostores y periodistas!</string>
@@ -109,6 +114,7 @@
     <string name="pack_copy_ok">Hacer una copia</string>
     <string name="pack_copy_name">%1$s (mío)</string>
     <string name="pack_name">Nombre del paquete</string>
+    <string name="pack_emoji">Emoji</string>
     <string name="pack_words_label">Una por línea: palabra / parecida / parecida…</string>
     <string name="pack_words_help">Las parecidas son opcionales y puedes poner varias (Playa / Piscina / Lago): el impostor recibe una al azar. Sin ellas, recibe otra palabra del paquete.</string>
     <string name="pack_save">Guardar</string>
@@ -148,6 +154,7 @@
     <string name="timer_pause">Toca para pausar</string>
     <string name="timer_paused">En pausa · toca para seguir</string>
     <string name="timer_up">¡Tiempo! A votar</string>
+    <string name="timer_more">+1 min</string>
 
     <!-- Guía de modos -->
     <string name="modes_title">Modos de juego</string>
@@ -253,6 +260,16 @@
     <string name="podium_tie">¡Empate! %1$s</string>
     <string name="podium_nobody">Nadie ha puntuado… ¡revancha!</string>
     <string name="podium_new_match">Nueva partida</string>
+    <string name="podium_share">🏆 ¡%1$s gana la partida de ¿Quién miente?!</string>
+    <string name="podium_share_tie">🏆 Empate en ¿Quién miente?: %1$s</string>
+    <string name="stats_title">Quién miente mejor</string>
+    <string name="stats_open">Estadísticas</string>
+    <string name="stats_empty">Todavía nada. Suma cada ronda que puntúa, partida tras partida; el Caos no cuenta.</string>
+    <string name="stats_impostor">Impostor: %1$d · gana %2$d · pillado %3$d</string>
+    <string name="stats_civilian">Civil: %1$d · gana %2$d</string>
+    <string name="stats_journalist">Periodista: %1$d · gana %2$d</string>
+    <string name="stats_clear">Borrar las estadísticas</string>
+    <string name="stats_clear_text">¿Borrar las estadísticas de todos? Los puntos de la partida se quedan.</string>
     <string name="time_up">¡Se acabó\nel tiempo!</string>
 
     <!-- Reportar palabra -->

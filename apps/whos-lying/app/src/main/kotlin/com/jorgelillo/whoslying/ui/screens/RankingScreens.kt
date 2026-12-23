@@ -1,9 +1,11 @@
 package com.jorgelillo.whoslying.ui.screens
 
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -169,7 +171,14 @@ internal fun RankingScreen(
 
 /** End of a match: the winner big in the middle with fireworks, everyone else below. */
 @Composable
-internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNewMatch: () -> Unit, onHome: () -> Unit) {
+internal fun PodiumScreen(
+    players: List<String>,
+    scores: Map<String, Int>,
+    onNewMatch: () -> Unit,
+    onShare: () -> Unit,
+    onStats: () -> Unit,
+    onHome: () -> Unit
+) {
     NightStage {
         val leaders = Match.leaders(scores)
         Box(Modifier.fillMaxSize()) {
@@ -186,11 +195,17 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
                         color = Neon.Go,
                         contentColor = Neon.OnFill
                     )
-                    TextButton(
-                        onClick = onHome,
-                        modifier = Modifier.align(Alignment.CenterHorizontally).testTag("home")
-                    ) {
-                        Text(stringResource(R.string.home), color = Color.White.copy(alpha = 0.85f))
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        val actions = listOfNotNull(
+                            Triple(R.string.result_share, "share_podium", onShare).takeIf { leaders.isNotEmpty() },
+                            Triple(R.string.stats_open, "open_stats", onStats),
+                            Triple(R.string.home, "home", onHome)
+                        )
+                        actions.forEach { (label, tag, onClick) ->
+                            TextButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
+                                Text(stringResource(label), color = Color.White.copy(alpha = 0.85f))
+                            }
+                        }
                     }
                 },
                 readable = true
@@ -274,4 +289,16 @@ internal fun PodiumScreen(players: List<String>, scores: Map<String, Int>, onNew
             if (leaders.isNotEmpty()) ConfettiRain(Neon.Confetti, Modifier.fillMaxSize())
         }
     }
+}
+
+/** The podium as a chat message: who won, everyone's points and where to get the app. */
+internal fun podiumText(resources: Resources, players: List<String>, scores: Map<String, Int>): String {
+    val leaders = Match.leaders(scores)
+    val title = if (leaders.size == 1) {
+        resources.getString(R.string.podium_share, leaders.single())
+    } else {
+        resources.getString(R.string.podium_share_tie, leaders.joinToString(" · "))
+    }
+    val points = ranking(players, scores).joinToString(" · ") { "$it ${scores[it] ?: 0}" }
+    return "$title\n$points\n$PLAY_STORE_URL"
 }

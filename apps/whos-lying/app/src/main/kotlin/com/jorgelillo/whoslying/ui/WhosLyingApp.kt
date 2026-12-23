@@ -27,6 +27,7 @@ import androidx.navigation.toRoute
 import com.jorgelillo.core.designsystem.KeepScreenOn
 import com.jorgelillo.core.designsystem.LilloConfirmDialog
 import com.jorgelillo.core.designsystem.rememberLeaveGuard
+import com.jorgelillo.core.platform.shareText
 import com.jorgelillo.whoslying.R
 import com.jorgelillo.whoslying.WhosLyingApplication
 import com.jorgelillo.whoslying.domain.Match
@@ -34,6 +35,7 @@ import com.jorgelillo.whoslying.domain.Rules
 import com.jorgelillo.whoslying.domain.SampleRound
 import com.jorgelillo.whoslying.domain.WordPack
 import com.jorgelillo.whoslying.ui.screens.CountdownScreen
+import com.jorgelillo.whoslying.ui.screens.DEFAULT_PACK_EMOJI
 import com.jorgelillo.whoslying.ui.screens.DebateScreen
 import com.jorgelillo.whoslying.ui.screens.DrawingScreen
 import com.jorgelillo.whoslying.ui.screens.ExposeScreen
@@ -54,9 +56,11 @@ import com.jorgelillo.whoslying.ui.screens.RevealScreen
 import com.jorgelillo.whoslying.ui.screens.SampleRoundScreen
 import com.jorgelillo.whoslying.ui.screens.SettingsSheet
 import com.jorgelillo.whoslying.ui.screens.SetupScreen
+import com.jorgelillo.whoslying.ui.screens.StatsSheet
 import com.jorgelillo.whoslying.ui.screens.TimeUpScreen
 import com.jorgelillo.whoslying.ui.screens.VotingScreen
 import com.jorgelillo.whoslying.ui.screens.WelcomeDialog
+import com.jorgelillo.whoslying.ui.screens.podiumText
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -127,6 +131,7 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
     var showHowTo by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showModes by rememberSaveable { mutableStateOf(false) }
+    var showStats by rememberSaveable { mutableStateOf(false) }
     var showReport by rememberSaveable { mutableStateOf(false) }
     // The welcome note: until "don't show again", once per app start; also from Settings.
     var welcomeClosedThisTime by rememberSaveable { mutableStateOf(false) }
@@ -307,14 +312,20 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
             // Null for a moment after "keep playing" while this screen leaves.
             val elimination = lastElimination ?: return@composable
             val toResult = { nav.navigate(Result) { popUpTo<Setup>() } }
+            val toDebate = {
+                vm.dismissElimination()
+                nav.popBackStack<Debate>(inclusive = false)
+            }
             ExposeScreen(
                 game = game,
                 elimination = elimination,
                 onGuess = { text -> vm.guess(text).also { if (vm.game.value?.isOver == true) toResult() } },
-                onContinue = {
-                    vm.dismissElimination()
-                    nav.popBackStack()
+                onSettleGuess = { right ->
+                    if (vm.settleGuess(right)) {
+                        if (vm.game.value?.isOver == true) toResult() else toDebate()
+                    }
                 },
+                onContinue = { toDebate() },
                 onGameOver = toResult
             )
         }
@@ -363,6 +374,8 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                     vm.resetScores()
                     nav.popBackStack<Setup>(inclusive = false)
                 },
+                onShare = { context.shareText(podiumText(resources, state.players, state.scores)) },
+                onStats = { showStats = true },
                 onHome = {
                     vm.resetScores()
                     nav.goHome()
@@ -406,7 +419,7 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
                     copyOf != null -> vm.builtInPacks.firstOrNull { it.id == copyOf }
                         ?.copy(id = vm.newPackId(), name = copyName, custom = true)
 
-                    id == null -> WordPack(vm.newPackId(), "", "📝", emptyList(), custom = true)
+                    id == null -> WordPack(vm.newPackId(), "", DEFAULT_PACK_EMOJI, emptyList(), custom = true)
 
                     else -> state.customPacks.firstOrNull { it.id == id }
                 }
@@ -439,11 +452,13 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
         SettingsSheet(
             onHowTo = { showHowTo = true },
             onModes = { showModes = true },
+            onStats = { showStats = true },
             onWelcome = { showWelcomeAgain = true },
             onDismiss = { showAbout = false }
         )
     }
     if (showModes) ModesSheet(onDismiss = { showModes = false })
+    if (showStats) StatsSheet(state.players, state.stats, vm::clearStats, onDismiss = { showStats = false })
     val reported = currentGame
     if (showReport && reported != null) {
         ReportSheet(
