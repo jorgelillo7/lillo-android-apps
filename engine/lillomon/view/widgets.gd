@@ -123,7 +123,8 @@ static func written(label: Label, wide := -1.0) -> Vector2:
 	var font_size := label.get_theme_font_size("font_size")
 	var said := face.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, wide, font_size)
 	# A label's own lines stand further apart than the face's.
-	var lines := maxi(1, roundi(said.y / face.get_height(font_size)))
+	var one := face.get_multiline_string_size("A", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).y
+	var lines := maxi(1, roundi(said.y / one))
 	return Vector2(said.x, lines * label.get_line_height() + (lines - 1) * label.get_theme_constant("line_spacing"))
 
 

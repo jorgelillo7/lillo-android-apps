@@ -1055,9 +1055,12 @@ func test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral() -> void:
 			await wait_process_frames(3)
 			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
 			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
-			for l: Label in [there.place, there.goal]:
-				var said := l.get_line_count() * l.get_line_height()
-				assert_lte(l.global_position.y + said, float(size.y), "%s at %s: whole on screen" % [language, size])
+			# What the label draws, not what the game measured: its own lines end inside its pill.
+			for i in 2:
+				var l: Label = [there.place, there.goal][i]
+				var ends := l.global_position.y + l.get_line_count() * l.get_line_height()
+				assert_lte(ends, pills[i].end.y + 1.0, "%s at %s: %d lines inside their pill" % [language, size, l.get_line_count()])
+				assert_lte(ends, float(size.y), "%s at %s: whole on screen" % [language, size])
 
 
 func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
