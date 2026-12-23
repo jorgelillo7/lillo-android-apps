@@ -92,7 +92,7 @@ other ratio taken:
 | Shape | App | Game (upright or sideways, the way it is mainly played) | Size we draw |
 |---|---|---|---|
 | Square inner screen | 1:1 | 1:1 | 2106×2106 |
-| Wide inner screen, open | 4:3 | 3:4 or 4:3 | 2016×2688 |
+| Wide inner screen, open | 4:3 | 3:4 or 4:3 | app 2688×2016 · game 2016×2688 |
 | Its outer screen, folded | 10:16 | 10:16 or 16:10 | 1260×2016 |
 
 An app also needs 2 phone screenshots, a game 1. Google's publishing API has no foldable images (nor

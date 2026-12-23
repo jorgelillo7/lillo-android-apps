@@ -101,7 +101,7 @@ def check_sdk_updates():
     updates = re.findall(r"^\s+(\S+)\s+(\S+)\s+->\s+(\S+)", listing, re.MULTILINE)
     if updates:
         names = ", ".join(f"{name} {old} → {new}" for name, old, new in updates)
-        report(YELLOW, "SDK packages", names, "sdkmanager --update")
+        report(YELLOW, "SDK packages", names, "`cmdline-tools/latest/bin/android sdk update <package>`, one by one")
     else:
         report(GREEN, "SDK packages", "no updates")
 
@@ -150,7 +150,7 @@ def check_repo_levels():
         "smoke.yml api-level": major(search(r'api-level: "([^"]+)"', read(".github/workflows/smoke.yml"))),
         "emulator.sh default AVD": major(search(r"API_(\d+)$", avd or "")),
         "docs/operations.md AVD": major(search(r"default `Pixel_\d+_API_(\d+)`", read("docs/operations.md"))),
-        "README badge": major(search(r"badge/targetSdk-(\d+)", read("README.md"))),
+        "README badge": major(search(r"badge/targetSdk%20\(Compose\)-(\d+)", read("README.md"))),
         "CLAUDE.md": major(search(r"the apps target (\d+)", read("CLAUDE.md"))),
         "toolchain.md": int(toolchain.group(2)) if toolchain else None,
     }
@@ -160,7 +160,7 @@ def check_repo_levels():
     else:
         report(GREEN, "API levels in the repo", f"all at {target}")
     if not (SDK / "platforms" / f"android-{compile_sdk}").is_dir():
-        report(RED, "compileSdk platform", f"android-{compile_sdk} not installed", f'sdkmanager "platforms;android-{compile_sdk}"')
+        report(RED, "compileSdk platform", f"android-{compile_sdk} not installed", f'`cmdline-tools/latest/bin/android sdk install "platforms;android-{compile_sdk}"`')
     return target
 
 
