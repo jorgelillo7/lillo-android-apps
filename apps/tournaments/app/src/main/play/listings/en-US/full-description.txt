@@ -1,7 +1,7 @@
 Card tournament on Friday? Office ping-pong league? Set it up in seconds and see who's the last one standing. 👑
 
-⚔️ KNOCKOUT OR SWISS
-Knockout for any number of players (byes are spread for you) or Swiss, where everyone plays every round, with a final knockout for the best if you like.
+⚔️ KNOCKOUT, SWISS OR LEAGUE
+Knockout for any number of players (byes are spread for you), Swiss, where everyone plays every round, with a final knockout for the best if you like, or a league where everyone plays everyone. If somebody leaves halfway, the tournament goes on.
 
 🏆 TWO-SIDED BRACKET
 The classic bracket with the final in the middle. A gold line follows each winner all the way to the champion. Upright, a phone shows it round by round; turn it to see the whole bracket and pinch to zoom.

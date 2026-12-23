@@ -10,8 +10,8 @@ android {
 
     defaultConfig {
         applicationId = "com.jorgelillo.tournaments"
-        versionCode = 12
-        versionName = "1.9.1"
+        versionCode = 13
+        versionName = "1.10"
     }
 
     // Release signing and R8: the jorgelillo.android.application convention plugin.

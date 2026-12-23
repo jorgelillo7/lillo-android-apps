@@ -1,2 +1,9 @@
-Fixes 🏆
-- Exporting a big bracket as an image no longer freezes the screen
+Leagues, names and much more 🏆
+- New League format: everyone plays everyone
+- Fix names after the draw
+- Someone leaving a Swiss halfway? Tap them in the standings
+- Play again with the same people in one tap
+- A full tie is now a shared title
+- Export the standings too
+- Large text fits on every screen
+- A tampered link can no longer freeze the app
