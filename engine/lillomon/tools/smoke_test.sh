@@ -73,8 +73,7 @@ shot team
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # back closes the team screen
 shot farm
 "$ADB" shell am force-stop "$PKG"
-"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
-sleep 12
+engine_launch 4
 engine_game_on_top "second start"
 shot title_again
 at 0.50 0.933         # Play

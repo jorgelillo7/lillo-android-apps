@@ -42,8 +42,7 @@ shot after_three
 # the home offers CONTINUAR TORNEO and shows the left-midway notice, which lifts the buttons:
 # both pick a manager and a card, then one shot, the curtain and the dive.
 "$ADB" shell am force-stop "$PKG"
-"$ADB" shell am start -W -n "$PKG/com.godot.game.GodotAppLauncher" >/dev/null
-sleep 9
+engine_launch 4
 shot duo_home
 at 0.50 0.739 3       # 2 JUGADORES (measured on the home with the notice, 1080x2424)
 at 0.30 0.233 3       # player 1: ManuPodcast
