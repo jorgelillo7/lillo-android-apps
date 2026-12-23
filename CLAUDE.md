@@ -190,8 +190,9 @@ Project skills are indexed in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
   through the real `MainActivity` (`*FlowTest`), and every app but christmas-countdown has a ViewModel test;
   a new journey or ViewModel action gets one too.
 - Snapshot tests pin anything users already see that is derived algorithmically (e.g. Christmas
-  Countdown's yearly advent door order and `AdventPlan` contents); don't change those algorithms. Add
-  advent activities or songs only outside December: later years are recomputed from the pool.
+  Countdown's yearly advent door order and `AdventPlan` contents); don't change those algorithms. A new
+  advent activity or song says the first December it can come out in (`since`), one no phone has shown yet: the
+  years before it stay as they were.
 
 ## Releasing (any app)
 

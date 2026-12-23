@@ -45,7 +45,18 @@
         <item quantity="other">Only %d sleeps until Christmas! 🎄</item>
     </plurals>
     <string name="share_text_christmas">Merry Christmas! 🎄</string>
-    <string name="share_chooser">Share countdown</string>
+    <plurals name="share_card_days">
+        <item quantity="one">day until Christmas</item>
+        <item quantity="other">days until Christmas</item>
+    </plurals>
+    <plurals name="share_card_hours">
+        <item quantity="one">hour until Christmas</item>
+        <item quantity="other">hours until Christmas</item>
+    </plurals>
+    <plurals name="share_card_sleeps">
+        <item quantity="one">sleep until Christmas</item>
+        <item quantity="other">sleeps until Christmas</item>
+    </plurals>
 
     <!-- Advent -->
     <string name="advent_title">Advent calendar</string>
@@ -55,6 +66,13 @@
     <string name="advent_door_locked">Door %1$d is still locked</string>
     <string name="advent_door_opened">Door %1$d, opened: see its plan again</string>
     <string name="advent_door_openable">Door %1$d, ready: open it</string>
+    <string name="advent_door_done">Door %1$d, plan done: see it again</string>
+    <string name="advent_mark_done">We did it</string>
+    <string name="advent_done">Done!</string>
+    <plurals name="advent_subtitle_done">
+        <item quantity="one">%1$d of %2$d plans done ⭐</item>
+        <item quantity="other">%1$d of %2$d plans done ⭐</item>
+    </plurals>
     <string name="advent_close">Close</string>
 
     <!-- About -->
@@ -73,6 +91,7 @@
         <item quantity="other">hours to go</item>
     </plurals>
     <string name="widget_christmas">Merry Christmas!</string>
+    <string name="widget_door">🎁 Door %1$d</string>
 
     <!-- Advent: one per AdventActivity (domain); which ones show each year is decided by AdventPlan. -->
     <string name="advent_letter">Write your letter to Santa or the Three Wise Men. Dream big!</string>
@@ -138,4 +157,7 @@
     <string name="reminder_prompt_text">One month and one week before, when the Advent calendar opens, if you forget a door, and on Christmas Day.</string>
     <string name="reminder_prompt_yes">Turn on reminders</string>
     <string name="reminder_prompt_no">No, thanks</string>
+    <string name="reminders_row">Reminders</string>
+    <string name="reminders_row_on">On. Tap to choose which ones</string>
+    <string name="reminders_row_off">Off. Tap to turn them on</string>
 </resources>

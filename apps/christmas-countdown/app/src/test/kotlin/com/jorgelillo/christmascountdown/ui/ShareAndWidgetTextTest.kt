@@ -9,11 +9,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jorgelillo.christmascountdown.domain.ChristmasCountdown
 import com.jorgelillo.christmascountdown.domain.CountdownState
 import com.jorgelillo.christmascountdown.widget.WidgetFace
+import com.jorgelillo.christmascountdown.widget.waitingDoor
 import com.jorgelillo.christmascountdown.widget.widgetFace
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -43,6 +46,29 @@ class ShareAndWidgetTextTest {
         assertEquals("Only 1 sleep until Christmas! 🎄", shareMessage(english, at(12, 24, 10), sleepsMode = true))
         assertEquals("Merry Christmas! 🎄", shareMessage(english, at(12, 25, 10), sleepsMode = true))
         assertEquals("¡Solo quedan 2 noches para Navidad! 🎄", shareMessage(spanish, at(12, 23, 10), sleepsMode = true))
+    }
+
+    @Test
+    fun thePictureSaysTheNumberOnScreen() {
+        fun card(state: CountdownState, sleeps: Boolean, resources: Resources = english) =
+            shareCardTexts(resources, state, sleeps).let { it.number to it.line }
+        assertEquals("18" to "days until Christmas", card(at(12, 6, 10), sleeps = false))
+        assertEquals("1" to "sleep until Christmas", card(at(12, 24, 10), sleeps = true))
+        assertEquals("14" to "hours until Christmas", card(at(12, 24, 10, 30), sleeps = false))
+        assertEquals("1" to "día para Navidad", card(at(12, 23, 12), sleeps = false, spanish))
+        assertEquals(null to "Merry Christmas!", card(at(12, 25, 9), sleeps = false))
+    }
+
+    /** From 1 to 24 December, until it is opened. */
+    @Test
+    fun theWidgetSaysWhichDoorWaits() {
+        fun day(month: Int, day: Int) = LocalDate.of(2026, month, day)
+        assertEquals(22, waitingDoor(day(12, 22), openedDoors = (1..21).toSet()))
+        assertNull(waitingDoor(day(12, 22), openedDoors = setOf(22)))
+        assertEquals(1, waitingDoor(day(12, 1), emptySet()))
+        assertEquals(24, waitingDoor(day(12, 24), emptySet()))
+        assertNull(waitingDoor(day(12, 25), emptySet()))
+        assertNull(waitingDoor(day(11, 30), emptySet()))
     }
 
     @Test
