@@ -2,7 +2,7 @@
 
 What a new app needs in this repo and outside it, for each kind of app. The process (idea,
 competitors, design, name) is in the `new-android-app` skill for a Compose app and the
-`engine-game` skill for a game; this page is the list of files and registrations they both end
+`engine-game` skill for a game (a web wrapper has its own short section below); this page is the list of files and registrations they both end
 on. `scripts/check_registrations.py` (CI's Lint job) fails while any registration below is
 missing, so a forgotten one shows up in the PR, not on release day.
 
@@ -16,6 +16,7 @@ and is up to date.
 | … with reminders or a widget | `apps/<app>/` | `apps/stadium-events/` | `:core:reminders`, a Glance widget, a WorkManager test application |
 | … with share links | `apps/<app>/` | `apps/tournaments/` | `:core:sharelink`, App Link intake (`onSharedText`), `LilloShareLink`, `LilloPasteLinkDialog` |
 | Godot engine game | `engine/<game>/` | `engine/minigolf/` | The newest game: the `play/` module, an Android export plugin, store captures |
+| Web wrapper (a Trusted Web Activity) | `apps/<app>/` | `apps/penultima/` | The only one: a page that lives elsewhere, shown full screen by the phone's browser |
 
 ## Kotlin + Compose app
 
@@ -100,12 +101,28 @@ The `engine-game` skill's "Starting a new game" has the steps. The files the che
 module (`play/build.gradle.kts` on `jorgelillo.engine.play`, listings and release notes under
 `play/src/main/play/`). CI's Engine workflow finds the project's tests on its own.
 
-## Registrations (both kinds)
+## Web wrapper
+
+For a web page that already works on a phone and lives elsewhere, when all the app adds is an
+icon, its links and its notifications. There is no generator: copy `apps/penultima/` and change
+the names. What makes the folder a wrapper for the check is `app/src/main/res/values/web_page.xml`
+(the page's address and the `asset_statements` that name it).
+
+- One module, `app`: no `domain` (the only rule is which addresses it opens), no stored state, no
+  About sheet, no baseline profile. A wrapper that grows rules of its own becomes a Compose app.
+- The page must name the app back in its `/.well-known/assetlinks.json`, with the fingerprint of
+  Play's app signing key; until then it shows as a browser tab (`apps/penultima/OPERATIONS.md`).
+- Tests: the addresses it opens, the launch and its fallbacks (Robolectric), the notices'
+  screenshots, and a smoke test that passes with and without a browser (CI's image has none).
+- The icon, splash and store screenshots come from the page itself, not from Gemini.
+- Its privacy page says what the page's server stores, and so does Play's Data safety form.
+
+## Registrations (every kind)
 
 Checked by `scripts/check_registrations.py`:
 
 - `settings.gradle.kts`: an `include` for each Gradle module (`:apps:<app>:app`, `:domain`,
-  `:baselineprofile`; a game's `:engine:<game>:play`).
+  `:baselineprofile`; a game's `:engine:<game>:play`; a web wrapper's `:apps:<app>:app` alone).
 - `.github/workflows/release.yml`: the app in the `app` input's `options`.
 - `README.md`: a row naming `` `apps/<app>` `` or `` `engine/<game>` ``.
 - `docs/README.md`: a row linking into the app's folder (its `OPERATIONS.md`).

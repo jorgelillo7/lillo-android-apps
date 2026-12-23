@@ -1,0 +1,18 @@
+La penúltima lleva las rondas de un grupo de amigos en el bar: alguien dice «¡otra ronda!», cada uno elige lo suyo en su móvil y quien va a la barra tiene la comanda entera en una pantalla. Al final dice quién debe a quién.
+
+· Un toque pide ronda, y a todos los móviles de la mesa les llega el aviso para pedir
+· Nueve bebidas dibujadas a mano, o escribe la tuya
+· Pide por quien no tenga el móvil a mano
+· La comanda para la barra, agrupada: 2 cañas, 1 vermú, 1 vino tinto
+· Apunta quién pagó cada ronda y cuánto; la app lleva la cuenta
+· A partes iguales, o que cada uno pague lo que ha bebido
+· Quién paga a quién para quedar en paz, listo para enviar por WhatsApp
+· Dice a quién le toca pagar la siguiente
+
+Sin cuentas ni nada que configurar: escribe tu nombre, abre una mesa y envía el enlace. Quien no tenga la app abre el mismo enlace en su navegador.
+
+Una mesa guarda los nombres que escribís, lo que pidió cada uno y lo que costó cada ronda. Se guarda en nuestro servidor para que todos los móviles de la mesa vean lo mismo, y se borra sola a los 30 días de usarla por última vez. Sin anuncios, sin analítica, sin rastreo.
+
+La app muestra la página web penultima.jorgelillo.workers.dev a pantalla completa, con el navegador que ya tienes en el móvil (Chrome u otro compatible). Necesita conexión.
+
+Para mayores de edad. Bebe con moderación.

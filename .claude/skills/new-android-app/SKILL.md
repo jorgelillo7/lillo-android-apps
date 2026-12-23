@@ -48,6 +48,9 @@ apps. Pick a package id that never changes: `com.jorgelillo.<name>`.
 
 ## 4. Scaffold
 
+An app that only shows a web page living elsewhere is a web wrapper, not a Compose app: no
+generator, copy `apps/penultima/` (docs/adding-a-new-app.md, "Web wrapper").
+
 Start with the generator, which writes a Compose app that already builds and passes its tests:
 
 ```bash

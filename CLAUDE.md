@@ -20,7 +20,11 @@ Apps today, live on Play: `christmas-countdown` ("¿Ya es Navidad?", `com.jorgel
 `slipper` ("¿Te pilla la chancla?",
 `com.jorgelillo.slipper`, a pixel-art runner) and `stadium-events` ("¿Hay jaleo?
 Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed from
-`jorgelillo7.github.io`). Engine games, live on Play: `summandos` ("Sumandos",
+`jorgelillo7.github.io`). Not on Play yet: `penultima` ("La penúltima: rondas de bar",
+`com.jorgelillo.penultima`), a Trusted Web Activity over its web page, whose code and server are in
+lillorepo `packages/penultima`: one `app` module, with no `domain`, no stored state and no baseline
+profile (`docs/decisions.md`; `scripts/check_registrations.py` knows it as a web wrapper by its
+`res/values/web_page.xml`). Engine games, live on Play: `summandos` ("Sumandos",
 `com.jorgelillo.summandos`, a maths squad shooter in Godot, under `engine/`), `league-cards`
 3.0 ("¿Quién llora esta jornada?", "El Gran Llorón", `com.jorgelillo.leaguecards`, under
 `engine/league-cards`: a penalty shootout with cards, a tournament and two players on one phone;

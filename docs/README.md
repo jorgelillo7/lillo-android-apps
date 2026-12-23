@@ -37,6 +37,7 @@ One entry per document. Runbooks first, then setup, then reference.
 | ¿Quién llora esta jornada? (league cards, engine game) | [`OPERATIONS.md`](../engine/league-cards/OPERATIONS.md) | [`release-notes.md`](../engine/league-cards/release-notes.md) |
 | ¿Te pilla la chancla? (slipper runner) | [`OPERATIONS.md`](../apps/slipper/OPERATIONS.md) | [`release-notes.md`](../apps/slipper/release-notes.md) |
 | ¿Hay jaleo? Metropolitano (stadium events) | [`OPERATIONS.md`](../apps/stadium-events/OPERATIONS.md) | [`release-notes.md`](../apps/stadium-events/release-notes.md) |
+| La penúltima (bar rounds; a wrapper of its web page, not on Play yet) | [`OPERATIONS.md`](../apps/penultima/OPERATIONS.md) | [`release-notes.md`](../apps/penultima/release-notes.md) |
 | ¿Hoyo en uno? / Putt Dash (minigolf race, engine game) | [`OPERATIONS.md`](../engine/minigolf/OPERATIONS.md) | [`release-notes.md`](../engine/minigolf/release-notes.md) |
 | Lillomon (monster-taming RPG, engine game, in open testing on Play) | [`OPERATIONS.md`](../engine/lillomon/OPERATIONS.md) | [`release-notes.md`](../engine/lillomon/release-notes.md) |
 | Summandos (engine game) | [`OPERATIONS.md`](../engine/summandos/OPERATIONS.md) | [`release-notes.md`](../engine/summandos/release-notes.md) |

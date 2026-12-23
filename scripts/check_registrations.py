@@ -2,9 +2,9 @@
 
     python3 scripts/check_registrations.py
 
-An app is a folder matched by one of KINDS below: a Compose app under `apps/` or an engine game
-under `engine/`. A new kind of app (another engine, a third folder) is one more entry there. For
-each app it checks:
+An app is a folder matched by one of KINDS below: a Compose app or a web wrapper under `apps/`, or
+an engine game under `engine/`. A new kind of app (another engine, a third folder) is one more
+entry there; a folder is of the first kind whose marker it holds. For each app it checks:
 
 - its own files (README, OPERATIONS, DESIGN, release notes, smoke test, store listing);
 - each of its Gradle modules is included in `settings.gradle.kts`;
@@ -40,6 +40,28 @@ class Kind:
 
 
 KINDS = (
+    # A Trusted Web Activity over a page that lives elsewhere: it has no rules of its own, so no
+    # domain module, and no start-up of its own for a baseline profile to speed up.
+    Kind(
+        name="web wrapper",
+        folder="apps",
+        marker="app/src/main/res/values/web_page.xml",
+        files=(
+            "README.md",
+            "OPERATIONS.md",
+            "DESIGN.md",
+            "release-notes.md",
+            "tools/smoke_test.sh",
+            "app/build.gradle.kts",
+            "app/proguard-rules.pro",
+            "app/src/main/play/listings/en-US/title.txt",
+            "app/src/main/play/listings/es-ES/title.txt",
+            "app/src/main/play/release-notes/en-US/default.txt",
+            "app/src/main/play/release-notes/es-ES/default.txt",
+        ),
+        modules=("app",),
+        required_modules=("app",),
+    ),
     Kind(
         name="Compose app",
         folder="apps",
@@ -90,7 +112,7 @@ def apps() -> dict[str, tuple[Kind, Path]]:
     for kind in KINDS:
         for marker in sorted((ROOT / kind.folder).glob(f"*/{kind.marker}")):
             folder = ROOT / kind.folder / marker.relative_to(ROOT / kind.folder).parts[0]
-            found[folder.name] = (kind, folder)
+            found.setdefault(folder.name, (kind, folder))
     return found
 
 

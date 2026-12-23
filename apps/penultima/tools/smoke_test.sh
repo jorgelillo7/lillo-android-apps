@@ -6,7 +6,7 @@
 #
 # It opens no table: the link it sends names one that does not exist, which the page answers itself.
 # The full screen (no address bar), the notifications and the App Links need the page's
-# assetlinks.json to name this build's signature: OPERATIONS.md, "Checking a build on a phone".
+# assetlinks.json to name this build's signature: OPERATIONS.md, "The page and the app name each other".
 #
 # Usage: apps/penultima/tools/smoke_test.sh
 set -euo pipefail

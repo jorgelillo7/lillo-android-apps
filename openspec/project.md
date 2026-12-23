@@ -12,7 +12,9 @@
 A Gradle multi-project of small Android apps published on Google Play, with
 shared Compose code in `core/`, plus games built with Godot in `engine/` (shared addon in
 `engine/core/`). No accounts, no ads, no server. `stadium-events` downloads one static file
-(`jorgelillo7.github.io/stadium/events.json`) and needs no server of its own.
+(`jorgelillo7.github.io/stadium/events.json`) and needs no server of its own. `penultima` is the
+exception: it shows a web page whose server and rules live in lillorepo (`packages/penultima`),
+and specifies only what the wrapper does.
 
 ## Apps and their capabilities
 
@@ -24,6 +26,7 @@ shared Compose code in `core/`, plus games built with Godot in `engine/` (shared
 | `tournaments` | `com.jorgelillo.tournaments` | [`bracket`](specs/tournaments/bracket/spec.md), [`swiss`](specs/tournaments/swiss/spec.md), [`sharing-and-stats`](specs/tournaments/sharing-and-stats/spec.md), [`home-and-setup`](specs/tournaments/home-and-setup/spec.md), [`tournament-menu`](specs/tournaments/tournament-menu/spec.md) |
 | `stadium-events` | `com.jorgelillo.stadiumevents` | [`answer`](specs/stadium-events/answer/spec.md), [`feed-and-reminders`](specs/stadium-events/feed-and-reminders/spec.md) |
 | `slipper` | `com.jorgelillo.slipper` | [`run`](specs/slipper/run/spec.md), [`challenges-and-progress`](specs/slipper/challenges-and-progress/spec.md) |
+| `penultima` (a wrapper of its web page; not on Play yet) | `com.jorgelillo.penultima` | [`wrapper`](specs/penultima/wrapper/spec.md) |
 | `summandos` (engine, Godot) | `com.jorgelillo.summandos` | [`levels`](specs/summandos/levels/spec.md), [`run`](specs/summandos/run/spec.md), [`bosses-and-weapons`](specs/summandos/bosses-and-weapons/spec.md), [`progress-and-look`](specs/summandos/progress-and-look/spec.md) |
 | `league-cards` (engine, Godot) | `com.jorgelillo.leaguecards` | [`shootout`](specs/league-cards/shootout/spec.md), [`cup`](specs/league-cards/cup/spec.md), [`cards`](specs/league-cards/cards/spec.md), [`look`](specs/league-cards/look/spec.md), [`screens`](specs/league-cards/screens/spec.md) |
 | `minigolf` (engine, Godot) | `com.jorgelillo.minigolf` | [`holes-and-ball`](specs/minigolf/holes-and-ball/spec.md), [`courses-and-modes`](specs/minigolf/courses-and-modes/spec.md), [`race`](specs/minigolf/race/spec.md) |
