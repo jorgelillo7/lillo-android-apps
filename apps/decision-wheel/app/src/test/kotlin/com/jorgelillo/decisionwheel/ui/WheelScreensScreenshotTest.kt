@@ -19,6 +19,7 @@ import com.jorgelillo.core.screenshottesting.captureLightDark
 import com.jorgelillo.decisionwheel.domain.AppState
 import com.jorgelillo.decisionwheel.domain.Decision
 import com.jorgelillo.decisionwheel.domain.Wheel
+import com.jorgelillo.decisionwheel.ui.edit.EditScreen
 import com.jorgelillo.decisionwheel.ui.home.HomeScreen
 import com.jorgelillo.decisionwheel.ui.theme.WheelDark
 import com.jorgelillo.decisionwheel.ui.theme.WheelLight
@@ -68,7 +69,7 @@ class WheelScreensScreenshotTest {
         shot(name, dark) { HomeScreen(state.copy(history = emptyList()), {}, {}, {}, {}, {}, {}, {}) }
 
     private fun wheel(name: String, dark: Boolean = true) =
-        shot(name, dark) { WheelScreen(food, state, {}, {}, {}, {}, {}, {}) }
+        shot(name, dark) { WheelScreen(food, state, {}, {}, {}, {}, {}, {}, {}) }
 
     @Test fun homePortrait() = home("home")
 
@@ -131,7 +132,7 @@ class WheelScreensScreenshotTest {
     /** The result card on its own: every wheel capture above is taken before a spin. */
     private fun result(name: String, dark: Boolean = true) = shot(name, dark) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Box(Modifier.padding(20.dp)) { ResultCard(winner = "Pizza", onAccept = {}, onAgain = {}) }
+            Box(Modifier.padding(20.dp)) { ResultCard(winner = "Pizza", onAccept = {}, onAgain = {}, onRemove = {}) }
         }
     }
 
@@ -147,6 +148,30 @@ class WheelScreensScreenshotTest {
     @Test
     @Config(qualifiers = "+es", fontScale = 2f)
     fun resultCardSpanishLargestFont() = result("result_card_es_large_font", dark = false)
+
+    /** Sushi with three chances and Tacos with two: wider slices, on the wheel and in the editor's row. */
+    private val weighted = food.copy(chances = mapOf("Sushi" to 3, "Tacos" to 2))
+
+    @Test
+    fun wheelWithChances() = shot("wheel_chances", dark = true) {
+        WheelScreen(weighted, AppState(listOf(weighted)), {}, {}, {}, {}, {}, {}, {})
+    }
+
+    private fun editor(name: String, dark: Boolean = true) = shot(name, dark) {
+        EditScreen(weighted, isNew = false, onSave = {}, onDelete = {}, onBack = {})
+    }
+
+    @Test fun editorPortrait() = editor("editor")
+
+    @Test fun editorPortraitLight() = editor("editor", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun editorLandscape() = editor("editor_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun editorLargestFont() = editor("editor_large_font", dark = false)
 
     @Test fun wheelPortrait() = wheel("wheel")
 
