@@ -215,7 +215,7 @@ func _daily() -> Dictionary:
 
 
 ## True when a beaten trainer wants another fight on `day` (days since 1970): with a stamp held, one a
-## day until it is won. A day never counts twice, so a phone's clock put back gives none. One that had
+## day until it is won. A phone's clock put back gives none that day. One that had
 ## been far ahead when a rematch was won does not shut them out until then: they come back the day
 ## after the clock is seen behind that win.
 func rematch_due(day: int) -> bool:
@@ -240,21 +240,21 @@ func win_rematch(day: int) -> void:
 		kept["since"] = day
 
 
-## The id of the trainer who asks on `day`, "" with none beaten: they take turns, and whoever it is
-## stays the whole day.
+## The id of the trainer who asks on `day`, "" with none beaten: whoever comes after the last one who
+## asked, by their ids, so nobody asks twice running while there is another. It stays the whole day.
 func rematch_with(day: int) -> String:
 	var kept := _daily()
-	var beaten := func(id: String) -> bool: return flags.get("beat_" + id, false)
 	var ids: Array = LillomonMaps.trainers().keys()
-	if int(kept.get("for", -1)) == day and ids.has(kept.get("who")) and beaten.call(kept["who"]):
-		return kept["who"]
-	for i in ids.size():
-		var id: String = ids[(day + i) % ids.size()]
-		if beaten.call(id):
-			kept["for"] = day
-			kept["who"] = id
-			return id
-	return ""
+	var beaten := ids.filter(func(id: String) -> bool: return flags.get("beat_" + id, false))
+	if beaten.is_empty():
+		return ""
+	var last := str(kept.get("who", ""))
+	if int(kept.get("for", -1)) == day and beaten.has(last):
+		return last
+	var after := beaten.filter(func(id: String) -> bool: return id > last)
+	kept["for"] = day
+	kept["who"] = after[0] if not after.is_empty() else beaten[0]
+	return kept["who"]
 
 
 ## Fills `item` up to `most`. Returns how many were added.

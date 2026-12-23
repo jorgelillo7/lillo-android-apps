@@ -2191,10 +2191,24 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 		save.flags["beat_" + id] = true
 	assert_eq(save.rematch_with(29), "revisor", "beating somebody else moves nothing today")
 	assert_eq(LillomonSave.from_dict(save.to_dict()).rematch_with(29), "revisor", "nor does opening the game again")
-	var seen := {}
-	for day in range(30, 30 + ids.size()):
-		seen[save.rematch_with(day)] = true
-	assert_eq(seen.size(), ids.size(), "everybody has their day")
+
+
+func test_nobody_asks_two_days_running_while_there_is_another() -> void:
+	var ids: Array = LillomonMaps.trainers().keys()
+	for many in [1, 2, 9, 12]:
+		var save := LillomonSave.from_dict(_kept_game({"stamps": ["pano"]}))
+		# The last ones by their ids, so the first are the ones missing.
+		for id: String in ids.slice(-many):
+			save.flags["beat_" + id] = true
+		var asked := []
+		for day in range(20440, 20470):
+			asked.append(save.rematch_with(day))
+			save = LillomonSave.from_dict(save.to_dict().duplicate(true))
+			assert_eq(save.rematch_with(day), asked[-1], "the same after opening the game again")
+		for i in range(1, asked.size()):
+			assert_true(many == 1 or asked[i] != asked[i - 1], "%d beaten, day %d: %s" % [many, i, asked[i]])
+		for id: String in ids.slice(-many):
+			assert_between(asked.count(id), 30 / many, 30 / many + 1, "%d beaten: %s has as many days as the rest" % [many, id])
 
 
 func test_a_rematch_team_stands_a_level_under_the_player_s_best_and_never_under_its_first() -> void:

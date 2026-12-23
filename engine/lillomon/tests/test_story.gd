@@ -1063,6 +1063,35 @@ func test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral() -> void:
 				assert_lte(ends, float(size.y), "%s at %s: whole on screen" % [language, size])
 
 
+func test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens() -> void:
+	# 960x720, and 1240x1080 in the units of the 720 base.
+	for size: Vector2i in [Vector2i(960, 720), Vector2i(827, 720), Vector2i(1560, 720), Vector2i(720, 1560)]:
+		for language: String in ["es", "en"]:
+			var port := SubViewport.new()
+			port.size = size
+			add_child_autofree(port)
+			var there: Node = load("res://main.tscn").instantiate()
+			there.texts = LillomonTexts.for_language(language)
+			port.add_child(there)
+			await get_tree().process_frame
+			there.today = 100
+			there.save.party = _strong()
+			there.save.stamps = ["pano"]
+			there.save.flags = {"rival": true, "beat_hilaria": true, "beat_chatarrero": true}
+			there.save.map = "casa"
+			there.save.at = Vector2i(4, 6)
+			there.screens.close()
+			there._enter_world()
+			await wait_process_frames(3)
+			assert_string_contains(there.goal.text, "\n")
+			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
+			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
+			for pill: Rect2 in pills:
+				assert_true(Rect2(Vector2.ZERO, size).encloses(pill), "%s at %s: whole on screen, %s" % [language, size, pill])
+			var ends: float = there.goal.global_position.y + there.goal.get_line_count() * there.goal.get_line_height()
+			assert_lte(ends, pills[1].end.y + 1.0, "%s at %s: every line in its pill" % [language, size])
+
+
 func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
 	var name := Vector2(200, 40)
 	var sideways := Vector2(1560, 720)

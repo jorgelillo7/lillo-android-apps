@@ -548,7 +548,10 @@ func _meet_mascot() -> void:
 
 func _show_goal() -> void:
 	screens.rematch = _rematch_today()
+	var said := goal.text
 	goal.text = "▸ " + screens.goal_line(save)
+	if goal.text != said:
+		_seat_place()
 	goal.visible = in_world and not battle_view.visible and not screens.visible
 
 
@@ -580,6 +583,9 @@ func _seat_place() -> void:
 	place.position = seat.position
 	place.size = Vector2(seat.size.x, 0)
 	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
+	# With no height left for all its lines under the name, the goal goes back to the top.
+	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > view.y:
+		under = Rect2()
 	# Out of its container's hands while it is seated with the name.
 	goal.top_level = under.has_area()
 	if goal.top_level:

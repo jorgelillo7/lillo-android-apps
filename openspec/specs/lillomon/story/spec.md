@@ -255,7 +255,8 @@ middle. A room does not fill a screen on its side: where the room reaches up und
 name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
 neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
 top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
-name is off a room, and keep its place at the top otherwise, the name under however many lines it takes. Under the name of a place with grass it
+name is off a room, and keep its place at the top otherwise, the name under however many lines it takes. When all its lines do not fit under the name,
+as two do not at home on a near-square screen, it goes back to the top. Under the name of a place with grass it
 SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
 night and the rare one, naming none.
 
@@ -270,6 +271,7 @@ night and the rare one, naming none.
 - **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
 - *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
   `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
+  `test_the_goal_s_two_lines_are_whole_at_home_on_near_square_screens`,
   `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
 
 ### Requirement: The world is drawn on whole pixels
@@ -427,12 +429,14 @@ leader shows it again whenever she is spoken to. The message carries nothing abo
 
 With a stamp held, one beaten trainer a day SHALL ask for another fight: they carry the mark, the goal line
 names them and their place under the road ahead, and they ask as every trainer does. Ordinary trainers take
-turns, never a leader, the rival or the champion, and whoever it is stays the whole day. They bring their own
+turns, never a leader, the rival or the champion: nobody asks two days running while another has been
+beaten, and whoever it is stays the whole day. They bring their own
 creatures, every one raised by the same levels so that the strongest stands one under the player's best, grown
 into what it would be by then, and never under their first levels. A win SHALL pay 20 coins whatever the
 levels, no item, and spend the day, all in the save that closes the fight; a no or a loss spends nothing.
 
-A day SHALL never count twice: a clock put back gives no other rematch. One that was far ahead when a
+A phone's clock put back SHALL give no other rematch that day (moving it back and forth again can, for its 20
+coins). One that was far ahead when a
 rematch was won SHALL not shut them out once it is put right: they come back the day after. The flag is
 additive: a game saved before it has had none yet.
 
@@ -447,11 +451,12 @@ additive: a game saved before it has had none yet.
 
 #### Scenario: who, with what, and when
 - **WHEN** somebody else is beaten that day, or the game is opened again **THEN** today's trainer is the same
-- **WHEN** as many days pass as trainers were beaten **THEN** each has had a day
+- **WHEN** a month passes with one, two, nine or twelve beaten **THEN** each has as many days as the rest, and with more than one nobody has two running
 - **WHEN** the player's best is at level 12 **THEN** the strongest of the team is at 11, and never under what it was
-- **WHEN** the clock goes back, or far ahead and back **THEN** the day is not won twice, and the next day there is a rematch
+- **WHEN** the clock goes back, or far ahead and back **THEN** there is no other that day, and the next day there is one
 - **WHEN** the flag is missing or is not what it should be **THEN** it reads as none yet
 - *Verifies:* `test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day`,
+  `test_nobody_asks_two_days_running_while_there_is_another`,
   `test_a_rematch_team_stands_a_level_under_the_player_s_best_and_never_under_its_first`,
   `test_a_rematch_a_day_whatever_the_clock_does`, `test_a_flag_that_is_not_one_reads_as_no_rematch_yet`
 
