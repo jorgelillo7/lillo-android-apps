@@ -1,3 +1,9 @@
-Fixes 🛠️
-- Mid-match, the match length dialog greys out lengths you have already reached
-- Changing the group mid-match keeps the match length you chose
+The group has the last word 🕵️
+- A near-miss guess is no longer the phone's call: the group says if it counts
+- Who lies best: each player's games, wins and times caught, match after match
+- Share the podium at the end
+- Discussion: a beep at 10 seconds and a +1 min button
+- Give your packs an emoji
+- The screen stays on during a round
+- It asks before you leave a round or delete a pack
+- Better on foldables
