@@ -23,7 +23,7 @@ Lines go once done. What shipped is in each app's `release-notes.md`.
 | 👤 | · **¿Qué hacemos?**: the editor sideways with the keyboard up, a pasted list, a pinned shortcut to a deleted wheel | Its next release |
 | 👤 | · **¿Quién miente?**: the guess field with the keyboard up, the beep at ten seconds, an emoji for a pack. On the emulator, `tools/battery_test.py`, whose steps changed and have not been run | Its next release |
 | 👤 | · **¿Solo quedará uno?**: a league with somebody leaving and its link opened on another phone; TalkBack on the setup and bracket buttons | Its next release, soon: the one on Play freezes on a crafted link |
-| 👤 | · **¿Te pilla la chancla?**: how back and the pause feel in a run, and its smoothness; grandma's twelve recipes read by the owner | Its next release |
+| 👤 | · **¿Te pilla la chancla?** 1.8: how back and the pause feel in a run, and its smoothness; grandma's twelve recipes read by the owner | In internal testing, before production |
 | 👤 | · **¿Hay jaleo?**: the widget one row high and its picture in the launcher's picker; "Tell someone" and the official page | Its next release |
 | 👤 | · **Sumandos**: practice, sending the daily result, and the look of a squad of hundreds. Run `scripts/engine-assets.sh engine/summandos` before the bundle (three new leaders), then the smoke test | Its next release |
 | 👤 | · **El Gran Llorón**: whether the aim's circle and ticks read under a finger, La Gacela's above all. | 3.1 on internal testing |
