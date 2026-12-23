@@ -250,8 +250,9 @@ at the route's far end, where the road leaves the demo.
 ### Requirement: A place says its name
 On entering a place its name SHALL be written for a moment across the top of the screen, in the
 middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, or under the room when that band is too thin,
-not over its furniture. The line that tells the goal SHALL be written under the name whenever the
+name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
+neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
+top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
 name is off a room, and keep its place at the top otherwise. Under the name of a place with grass it
 SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
 night and the rare one, naming none.
@@ -260,10 +261,12 @@ night and the rare one, naming none.
 - **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
 - **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
 - **WHEN** the band is too thin for it **THEN** its name is under the room
+- **WHEN** neither the band nor what is left under the room fits it **THEN** its name is at the top, in the middle
+- **WHEN** the cathedral is entered at 2340x1080, 1280x720, 4:3, 827x720 or upright, in either language **THEN** the name with its count and the goal's line do not touch
 - **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
 - **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
 - **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
-- *Verifies:* `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
+- *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
   `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
   `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
 

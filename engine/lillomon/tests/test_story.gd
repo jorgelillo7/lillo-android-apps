@@ -1036,6 +1036,30 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	assert_eq(game.place.position, seat.position, "and it is written where that says")
 
 
+func test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral() -> void:
+	for language: String in ["es", "en"]:
+		for size: Vector2i in [Vector2i(1560, 720), Vector2i(1280, 720), Vector2i(960, 720), Vector2i(827, 720), Vector2i(720, 1560)]:
+			var port := SubViewport.new()
+			port.size = size
+			add_child_autofree(port)
+			var there: Node = load("res://main.tscn").instantiate()
+			there.texts = LillomonTexts.for_language(language)
+			port.add_child(there)
+			await get_tree().process_frame
+			there.save.party = _strong()
+			there.save.flags["rival"] = true
+			there.save.map = "catedral"
+			there.save.at = Vector2i(9, 9)
+			there.screens.close()
+			there._enter_world()
+			await wait_process_frames(3)
+			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
+			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
+			for l: Label in [there.place, there.goal]:
+				var said := l.get_line_count() * l.get_line_height()
+				assert_lte(l.global_position.y + said, float(size.y), "%s at %s: whole on screen" % [language, size])
+
+
 func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
 	var name := Vector2(200, 40)
 	var sideways := Vector2(1560, 720)
@@ -2430,27 +2454,63 @@ func test_the_chart_of_elements_opens_from_the_team_and_from_a_fight() -> void:
 	game.battle_view.visible = false
 
 
-## A wild creature caught with a treat that never fails, the team full.
-func _catch_with_a_full_team(answer: int) -> LillomonMonster:
+## A wild `species` at `level` caught with the team full, all at level 12 but one at 9, and the box
+## holding a lucerna. Ends with the fight over and everything told, or asked.
+func _catch(species: String, level: int) -> LillomonMonster:
 	game.save.party = ["ciguin", "liebarro", "latacol", "cardillo", "chispin"].map(func(id: String) -> LillomonMonster:
 		return LillomonMonster.new(id, 12))
+	game.save.party[3].level = 9
+	game.save.party[3].hp = game.save.party[3].max_hp()
 	game.save.box = [LillomonMonster.new("lucerna", 4)]
+	game.save.note_owned()
 	game.save.captures = 5
 	game.save.flags["rival"] = true
 	game.save.flags["rematch"] = true
 	game.screens.close()
 	game._enter_world()
-	game._fight(LillomonMonster.new("cangrillo", 3), true, "")
+	game._fight(LillomonMonster.new(species, level), true, "")
 	await _play(func() -> bool: return game.battle_view.visible and not game.battle_view._busy)
 	var battle: LillomonBattle = game.battle_view.battle
 	battle.caught = battle.foe
+	battle.caught.hp = 0
 	game.battle_view._end(true, false)
-	await _play(func() -> bool: return game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1)
-	assert_eq(game.dialog._lines, [game.texts.t("swap_ask") % battle.caught.name()])
-	assert_eq(_put_away().box.size(), 2, "the capture is kept before the question")
+	await _play(func() -> bool: return _free() or (game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1))
+	assert_eq(_put_away().box.size(), 2, "the capture is kept before any question")
+	return battle.caught
+
+
+## A cangrillo, which the player never had, caught with the team full, and the question answered.
+func _catch_with_a_full_team(answer: int) -> LillomonMonster:
+	var caught: LillomonMonster = await _catch("cangrillo", 3)
+	assert_eq(game.dialog._lines, ["%s %s" % [game.texts.t("swap_ask") % caught.name(), game.texts.t("swap_worn")]],
+		"it comes at no health, and the question says so")
 	game.dialog.answer(answer)
 	await get_tree().process_frame
-	return battle.caught
+	return caught
+
+
+func test_the_swap_is_offered_only_for_a_new_species_or_a_stronger_creature() -> void:
+	for case: Array in [["cangrillo", 3, true, "a species never had"], ["ciguin", 10, true, "above the lowest of the team"],
+			["ciguin", 9, false, "one more, no better than the lowest"]]:
+		await _catch(case[0], case[1])
+		assert_eq(game.dialog.asking, case[2], case[3])
+		if game.dialog.asking:
+			game.dialog.answer(1)
+			await _play(_free)
+
+
+func test_a_controller_starts_on_the_team_with_a_newcomer_in_hand() -> void:
+	game.keys.active = true
+	var newcomer: LillomonMonster = await _catch_with_a_full_team(0)
+	await wait_process_frames(3)
+	var held := get_viewport().gui_get_focus_owner() as Button
+	assert_not_null(held)
+	held.pressed.emit()
+	assert_eq(game.save.party[0], newcomer, "A swaps it with the first of the team")
+	assert_eq(game.save.box[0].species, "lucerna", "and no two places of the box")
+	game._back()
+	await _play(_free)
+	game.keys.active = false
 
 
 func test_a_capture_with_the_team_full_may_be_swapped_in_at_once() -> void:

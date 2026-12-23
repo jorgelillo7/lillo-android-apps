@@ -19,7 +19,9 @@ freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead
 value other than `--fresh` is written `--name=1`.
 
 Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,
-`--starter=<species>`, `--level=<n>` and `--screen=<name>`. Screens: `battle`, `wild` (`--foe=`,
+`--starter=<species>`, `--level=<n>` and `--screen=<name>`. Screens: `elements` (the chart; over a fight,
+`--screen=wild --open=elements`), `swap` (the question after a capture with the team full, `--pick` for
+its box), `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
 plays one turn), `offer`, `dialog`, `team`, `summary`, `techniques`, `box`, `bag`, `bestiary`,
 `entry` (`--entry=<species>`), `shop`, `pass`, `board`, `demo`, `welcome` (Aunt Tere's introduction).

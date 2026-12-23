@@ -117,6 +117,16 @@ static func fit(label: Label, width: float) -> void:
 			label.custom_minimum_size.y = needed)
 
 
+## The size of `label`'s words as it draws them, wrapped to `wide` (-1 for no wrapping).
+static func written(label: Label, wide := -1.0) -> Vector2:
+	var face := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var said := face.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, wide, font_size)
+	# A label's own lines stand further apart than the face's.
+	var lines := maxi(1, roundi(said.y / face.get_height(font_size)))
+	return Vector2(said.x, lines * label.get_line_height() + (lines - 1) * label.get_theme_constant("line_spacing"))
+
+
 ## Puts a translucent dark pill behind what `label` says, so it reads over whatever is under it;
 ## the pill follows the words of a label centred across and written from its top.
 static func backed(label: Label) -> void:
@@ -130,9 +140,7 @@ static func backed(label: Label) -> void:
 	pill.add_theme_stylebox_override("panel", style)
 	label.add_child(pill)
 	var seat := func() -> void:
-		var said := label.get_theme_font("font").get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
-			label.size.x if label.size.x > 0.0 else -1.0, label.get_theme_font_size("font_size"))
-		said.y += (label.get_line_count() - 1) * label.get_theme_constant("line_spacing")
+		var said := written(label, label.size.x if label.size.x > 0.0 else -1.0)
 		pill.visible = label.text != ""
 		pill.size = said + Vector2(40, 10)
 		pill.position = Vector2((label.size.x - said.x) / 2.0 - 20.0, -5.0)

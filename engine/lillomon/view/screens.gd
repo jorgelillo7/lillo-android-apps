@@ -939,7 +939,8 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 ## `picked` is [] or ["team"/"box", index]; `note` is said in place of the hint.
 ## `leave` is where the way back goes, the team screen when it is not given.
 func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "", leave := Callable()) -> void:
-	if not leave.is_valid():
+	var straight := leave.is_valid()
+	if not straight:
 		leave = func() -> void: show_team(save)
 	_up = leave
 	var column := _open(LillomonPalette.PAPER)
@@ -1008,6 +1009,9 @@ func show_box(save: LillomonSave, page := 0, picked: Array = [], note := "", lea
 		var with: LillomonMonster = save.party[i] if i < save.party.size() else null
 		var cell := LillomonWidgets.slot(with, slot, picked == ["team", i], texts)
 		cell.pressed.connect(func() -> void: tap.call("team", i))
+		if i == 0 and straight and not picked.is_empty():
+			# With a newcomer in hand, a controller starts on the team, not on another place of the box.
+			cell.set_meta(LillomonKeys.LEAD, true)
 		team.add_child(cell)
 	var chosen: LillomonMonster = null
 	if not picked.is_empty():

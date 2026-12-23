@@ -387,8 +387,12 @@ func _debug_start(args: PackedStringArray) -> bool:
 			for id in ["lucerna", "nocturcio", "chispin", "ciguin"]:
 				save.party.append(LillomonMonster.new(id, 8))
 			save.box.append(_wild("chivasco", 7))
+			save.box[0].hp = 0
 			_offer_swap(save.box[0])
-			_ask_for_the_picture()
+			if LilloArgs.has("--pick", args):
+				dialog.answer.call_deferred(0)
+			else:
+				_ask_for_the_picture()
 		elif screen == "box":
 			for id in LilloArgs.value("--box", "lucerna,nocturcio,chispin,liebarro,latacol,chispin,lagarroca", args).split(","):
 				save.box.append(_wild(id, 4))
@@ -579,16 +583,13 @@ func _seat_place() -> void:
 
 ## The size of a label's words in its face, on one line or wrapped to `wide`.
 func _written(label: Label, wide: float) -> Vector2:
-	var face := label.get_theme_font("font")
-	var outline := label.get_theme_constant("outline_size")
-	return face.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, wide, label.get_theme_font_size("font_size")) \
-		+ Vector2(outline, 0)
+	return LillomonWidgets.written(label, wide) + Vector2(label.get_theme_constant("outline_size"), 0)
 
 
 ## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
 ## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
 ## the name goes in the band beside the room, which is as wide as what comes back; under the room
-## when that band is too thin.
+## when that band is too thin, and at the top, over it, when there is no height left under it either.
 static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
 	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
 	if not room.has_area() or not room.intersects(top):
@@ -1149,6 +1150,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	team_button.visible = true
 	world.locked = false
 	var is_new := battle.caught != null and not save.caught.has(battle.caught.species)
+	var better := battle.caught != null and (is_new or outgrows(battle.caught, save.party))
 	var joined := battle.caught != null and save.keep(battle.caught)
 	if battle.caught != null:
 		save.captures += 1
@@ -1175,7 +1177,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		if save.rival_waits() and save.captures == LillomonSave.CAPTURES_FOR_RIVAL:
 			await _tell(texts.t("goal_rival") + ".")
 		# One a dummy brought is for the collection, at level 1: it is not worth a question.
-		if not joined and not battle.collected:
+		if not joined and better and not battle.collected:
 			await _offer_swap(battle.caught)
 	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
 		save.give({LillomonItems.PIPAS: 1})
@@ -1184,12 +1186,20 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	return result[0]
 
 
+## True when `newcomer` stands above the lowest of `team`.
+static func outgrows(newcomer: LillomonMonster, team: Array) -> bool:
+	return team.any(func(m: LillomonMonster) -> bool: return newcomer.level > m.level)
+
+
 ## The team was full and `newcomer` went to the box: asks whether to swap it in, and opens the box
 ## with it picked up. The fight is over and saved by now; the box is saved as it closes.
 func _offer_swap(newcomer: LillomonMonster) -> void:
 	world.locked = true
 	pad.release()
-	dialog.ask("", "", [texts.t("swap_ask") % newcomer.name()], [texts.t("yes"), texts.t("not_now")], 1)
+	var asked := texts.t("swap_ask") % newcomer.name()
+	if newcomer.fainted():
+		asked += " " + texts.t("swap_worn")
+	dialog.ask("", "", [asked], [texts.t("yes"), texts.t("not_now")], 1)
 	var picked: int = await dialog.answered
 	if picked == 0:
 		pad.visible = false
