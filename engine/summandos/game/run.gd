@@ -64,6 +64,9 @@ var strikes := 0
 var last_strike := 0
 ## Gates taken that left fewer soldiers than the other side would have.
 var mistakes := 0
+## The one of those that cost the biggest share of the squad: {"taken", "other": LilloGate,
+## "taken_result", "other_result": soldiers each would have left}; empty with no mistake.
+var worst_gate := {}
 var _fire_timer := 0.0
 var _thought_row := -1
 
@@ -146,8 +149,12 @@ func _take_rows() -> void:
 				next_row += 1
 				return
 		if pick.has("gate"):
-			if other.has("gate") and (other.gate as LilloGate).apply(soldiers) > (pick.gate as LilloGate).apply(soldiers):
+			var mine := (pick.gate as LilloGate).apply(soldiers)
+			var theirs := (other.gate as LilloGate).apply(soldiers) if other.has("gate") else 0
+			if theirs > mine:
 				mistakes += 1
+				if worst_gate.is_empty() or mine * int(worst_gate.other_result) < theirs * int(worst_gate.taken_result):
+					worst_gate = {"taken": pick.gate, "other": other.gate, "taken_result": mine, "other_result": theirs}
 			soldiers = (pick.gate as LilloGate).apply(soldiers)
 		else:
 			damage *= pick.weapon

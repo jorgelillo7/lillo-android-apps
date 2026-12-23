@@ -9,7 +9,7 @@ var quit := false
 
 func before_each() -> void:
 	LilloSettings.redirect = "user://test-back-settings.cfg"
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	quit = false
 	game = Main.instantiate()
 	add_child_autofree(game)
@@ -21,7 +21,7 @@ func after_each() -> void:
 	# The boss portrait and the About card lay out over the next frames, with the game still there.
 	for i in 2:
 		await get_tree().process_frame
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	LilloSettings.redirect = ""
 
 

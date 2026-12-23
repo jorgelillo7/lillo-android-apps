@@ -357,6 +357,44 @@ class JaleoTest {
     }
 
     @Test
+    fun aCopyIsTrustedForTwoDays() {
+        val fetched = 1_800_000_000_000L
+        assertEquals(false, Jaleo.stale(fetched, fetched + Jaleo.TRUSTED_MILLIS))
+        assertEquals(true, Jaleo.stale(fetched, fetched + Jaleo.TRUSTED_MILLIS + 1))
+        val day = 24 * 60 * 60 * 1000L
+        assertEquals(false, Jaleo.stale(fetched, fetched - day), "a clock set back a little is no old copy")
+        assertEquals(true, Jaleo.stale(fetched, fetched - day - 1), "a copy from days ahead says nothing of its age")
+        assertEquals(false, Jaleo.stale(null, fetched), "nothing downloaded yet is another matter")
+    }
+
+    /** The address comes from a download: a tap opens the stadium's or the club's site and nothing else. */
+    @Test
+    fun onlyTheTwoOfficialSitesAreOpened() {
+        fun page(url: String?) = StadiumEvent("e", "E", days = emptyList(), url = url).officialPage
+        for (ok in listOf(
+            "https://www.riyadhairmetropolitano.com/eventos/atletico-vs-racing",
+            "https://www.atleticodemadrid.com/calendario",
+            "https://riyadhairmetropolitano.com/"
+        )) {
+            assertEquals(ok, page(ok))
+        }
+        for (bad in listOf(
+            null,
+            "",
+            "u",
+            "http://www.riyadhairmetropolitano.com/",
+            "https://riyadhairmetropolitano.com.example.com/",
+            "https://riyadhairmetropolitano.com@example.com/",
+            "https://user@www.riyadhairmetropolitano.com/",
+            "intent://www.riyadhairmetropolitano.com/#Intent;end",
+            "javascript:alert(1)",
+            "https://exa mple.com"
+        )) {
+            assertEquals(null, page(bad), "$bad")
+        }
+    }
+
+    @Test
     fun onlyATimeOfDayIsShownAsOne() {
         assertEquals("21:00", Jaleo.shownTime("21:00"))
         assertEquals("9:30", Jaleo.shownTime("9:30"))

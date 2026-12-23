@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -25,9 +26,11 @@ import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.lookName
 import com.jorgelillo.tournaments.domain.Format
 import com.jorgelillo.tournaments.domain.Library
+import com.jorgelillo.tournaments.domain.Standings
 import com.jorgelillo.tournaments.domain.Tournament
 import com.jorgelillo.tournaments.domain.Tournaments
 import com.jorgelillo.tournaments.ui.home.HomeScreen
+import com.jorgelillo.tournaments.ui.setup.EditNamesScreen
 import com.jorgelillo.tournaments.ui.setup.NewTournamentScreen
 import com.jorgelillo.tournaments.ui.theme.ArenaDark
 import com.jorgelillo.tournaments.ui.theme.ArenaLight
@@ -235,12 +238,62 @@ class SetupAndSwissScreenshotTest {
         assertEquals(EIGHT_NAMES.joinToString(), resources.championNames(eightShare))
     }
 
-    /** Both in one test: FileProvider keeps the first test's cache folder. */
+    /** A Swiss with its top four played: the picture has the bracket and the table that led to it. */
+    private val cutPlayed: Tournament = run {
+        var t = Tournaments.create(
+            "cut",
+            "Liga de invierno",
+            20_410,
+            names,
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        while (!t.isOver) {
+            Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 2, 1) }
+            t = Tournaments.startTopCut(Tournaments.pairNextRound(t, Random(3)))
+        }
+        t
+    }
+
+    /** The second of the table left before the cut: the fifth goes through, and the line goes under them. */
+    private val cutWithoutTheSecond: Tournament = run {
+        var t = Tournaments.create(
+            "cut",
+            "Liga de invierno",
+            20_410,
+            names,
+            Format.SWISS,
+            topCut = 4,
+            random = Random(2)
+        )
+        while (!t.isSwissOver) {
+            Tournaments.pending(t).forEach { t = Tournaments.record(t, it, 2, 1) }
+            t = Tournaments.pairNextRound(t, Random(3))
+        }
+        Tournaments.drop(t, Standings.of(t)[1].player)
+    }
+
+    @Test
+    fun aPlaceTakenInTheCut() = shot("cut_left", steps = { onNodeWithTag("tab_standings").performClick() }) {
+        TournamentScreen(cutWithoutTheSecond, {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun aPlaceTakenInTheCutLandscape() =
+        shot("cut_left_landscape", steps = { onNodeWithTag("tab_standings").performClick() }) {
+            TournamentScreen(cutWithoutTheSecond, {}, {}, {})
+        }
+
+    /** All in one test: FileProvider keeps the first test's cache folder. */
     @Test
     @Config(qualifiers = "+es")
     fun sharedTitleExportedImage() {
         exported("shared_title_export", shared)
         exported("shared_title_eight_export", eightShare)
+        exported("top_cut_export", cutPlayed)
+        exported("top_cut_left_export", cutWithoutTheSecond)
     }
 
     private fun exported(name: String, t: Tournament) {
@@ -253,6 +306,74 @@ class SetupAndSwissScreenshotTest {
         BitmapFactory.decodeFile(app.cacheDir.resolve("shared/tournament.png").path)
             .captureRoboImage("src/test/screenshots/$name.png", roborazziOptions = LilloRoborazziOptions)
     }
+
+    private fun league(name: String, dark: Boolean = true) = shot(name, dark, steps = {
+        onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("format_2"))
+        onNodeWithTag("format_2").performClick()
+    }) {
+        NewTournamentScreen(Library(), newId = { "t" }, onCreate = {}, onBack = {}, today = 20_400, from = cup)
+    }
+
+    @Test fun setupLeague() = league("setup_league")
+
+    @Test fun setupLeagueLight() = league("setup_league", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun setupLeagueLandscape() = league("setup_league_landscape")
+
+    @Test
+    @Config(qualifiers = "+es", fontScale = 2f)
+    fun setupLeagueLargeFont() = league("setup_league_font")
+
+    /** Two names alike: the field says so and nothing can be saved. */
+    private fun editNames(name: String, dark: Boolean = true) = shot(name, dark, steps = {
+        onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("edit_player_2"))
+        onNodeWithTag("edit_player_2").performTextReplacement("Jordan")
+    }) { EditNamesScreen(cup, onSave = {}, onBack = {}) }
+
+    @Test fun editNames() = editNames("edit_names")
+
+    @Test fun editNamesLight() = editNames("edit_names", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun editNamesLandscape() = editNames("edit_names_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun editNamesLargeFont() = editNames("edit_names_font")
+
+    /** Three rounds to play and one player gone after the first. */
+    private val oneLeft: Tournament = Tournaments.create(
+        "left",
+        "Office ping-pong",
+        20_410,
+        names,
+        Format.SWISS,
+        swissRounds = 3,
+        random = Random(2)
+    ).let { t ->
+        val played = Tournaments.pending(t).fold(t) { acc, m -> Tournaments.record(acc, m, 2, 0) }
+        Tournaments.drop(played, Standings.of(played)[1].player)
+    }
+
+    private fun someoneLeft(name: String, dark: Boolean = true) =
+        shot(name, dark, steps = { onNodeWithTag("tab_standings").performClick() }) {
+            TournamentScreen(oneLeft, {}, {}, {})
+        }
+
+    @Test fun someoneLeft() = someoneLeft("standings_left")
+
+    @Test fun someoneLeftLight() = someoneLeft("standings_left", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun someoneLeftLandscape() = someoneLeft("standings_left_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun someoneLeftLargeFont() = someoneLeft("standings_left_font")
 
     /** The sheet of a match that already has a result: its choice, its score and the way to clear it. */
     private fun result(name: String, t: Tournament, dark: Boolean = true) =

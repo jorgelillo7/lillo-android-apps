@@ -4,7 +4,7 @@ const PATH := "user://test_endless.cfg"
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(PATH)
+	LilloSettings.wipe(PATH)
 
 
 func test_every_endless_level_can_be_won_with_the_best_choices() -> void:

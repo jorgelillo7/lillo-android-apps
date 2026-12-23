@@ -9,6 +9,8 @@
 ## (`--no-name` with no name yet), `--hole-result`, `--round-result`, `--round-intro` (today's round's card),
 ## `--twist=<name>` forces today's twist (with `--hole=`, that hole alone as today's round on it),
 ## `--locker`, `--unlocked` (a "New!" card over the menu), `--menu` (the menu even on a first launch),
+## `--leave` (the question before today's round is left, or a Hole in one run with `--ace`), `--over-gold=<ticks>` (with `--hole-result`,
+## how far from gold),
 ## `--challenge`, `--challenge-play` and `--challenge-result` (`--lost` for a lost one) with a demo
 ## friend's challenge,
 ## `--demo` fills today's table with made-up friends, `--aim=<angle>,<power>` shows the aim line
@@ -30,8 +32,11 @@ var camera: MinigolfCameraRig
 var ball_view: MinigolfBallView
 var ui: MinigolfUi
 ## The Android back button: from a course's map to the courses, from a hole of a course to its
-## map, from any other screen to the menu; on the menu it quits.
+## map, from any other screen to the menu, asked first when that throws a game away; on the menu it
+## quits.
 var back := LilloBack.new() \
+	.when(func() -> bool: return ui.current == "leave", _stay) \
+	.when(_would_lose_game, _ask_to_leave) \
 	.when(func() -> bool: return ui.current == "map", _show_courses) \
 	.when(func() -> bool: return ui.current == "hud" and mode == "course", func() -> void: _show_map(course)) \
 	.when(func() -> bool: return ui.current != "menu", _show_menu)
@@ -81,8 +86,11 @@ var playing_twist := MinigolfTwist.NONE
 ## What unlocks stand on (MinigolfProgress.stats) before today's round or a course's hole, to tell
 ## what it opened: on its card, or on the menu when it was left before that.
 var _round_stats := {}
-## The hole just holed set a new best time.
+## The hole just holed set a new best time, and the best before it (0 when none).
 var new_best := false
+var best_before := 0
+## The screen under the question about leaving.
+var _asked_over := ""
 ## Bumped whenever a hole starts or play stops, so a timer from an earlier hole does nothing.
 var run_id := 0
 ## Links opened while a hole was being played, acted on once the player leaves play.
@@ -153,7 +161,7 @@ func _check_link(cold := false) -> void:
 ## True while a hole is on (being played or holed with its result still to come)
 ## and between local-play turns, whose scorecard a link must not throw away.
 func _busy() -> bool:
-	return playing or ui.current == "hud" \
+	return playing or ui.current in ["hud", "leave"] \
 		or (ui.current == "party_turn" and party != null and not party.finished()) \
 		or (ui.current == "ace_result" and ace != null and not ace.finished())
 
@@ -199,7 +207,8 @@ func _start_from(args: PackedStringArray) -> void:
 				_play(h)
 				_place_ball(args)
 				if args.has("--hole-result"):
-					ui.show_hole_result(h.medals[0] - 40, 2, h.medals, true, true, true)
+					var over := int(LilloArgs.value("--over-gold", "-40", args))
+					ui.show_hole_result(h.medals[0] + over, 2, h.medals, true, true, true, h.medals[0] + over + 24)
 				for a in args:
 					if a.begins_with("--aim="):
 						var parts := a.trim_prefix("--aim=").split(",")
@@ -230,6 +239,14 @@ func _start_from(args: PackedStringArray) -> void:
 		return
 	if args.has("--race-check") or args.has("--daily"):
 		_begin_daily(false)
+	elif args.has("--leave"):
+		if args.has("--ace"):
+			_start_ace()
+			ace.record(true)
+		else:
+			_begin_daily(false)
+			sim.strokes = 1
+		_ask_to_leave()
 	elif args.has("--round-intro"):
 		_start_daily()
 	elif args.has("--locker"):
@@ -329,7 +346,13 @@ func _connect_ui() -> void:
 	ui.next_picked.connect(_next_hole)
 	ui.again_picked.connect(_again)
 	ui.map_picked.connect(func() -> void: _show_map(hole.course))
-	ui.menu_picked.connect(_show_menu)
+	ui.menu_picked.connect(func() -> void: _ask_to_leave() if _would_lose_game() else _show_menu())
+	ui.stayed.connect(_stay)
+	ui.left.connect(func() -> void:
+		get_tree().paused = false
+		_show_menu())
+	ui.normal_shared.connect(func() -> void: _send(texts.normal_share % [normal.total(),
+		MinigolfNormalRound.to_par_text(normal.to_par(), texts.language), normal.marks()]))
 	ui.profile_saved.connect(_save_profile)
 	ui.profile_closed.connect(_leave_profile)
 	ui.locker_saved.connect(_save_locker)
@@ -359,7 +382,8 @@ func _show_menu() -> void:
 	var ticks := MinigolfShareCode.total(own) if not own.is_empty() else 0
 	var on_hole := MinigolfProgress.normal_round()
 	ui.show_menu(ticks, MinigolfProgress.table(today).size(), audio.sound_on,
-		on_hole.index() + 1 if on_hole.index() > 0 or MinigolfProgress.normal_strokes() > 0 else 0, MinigolfProgress.ace_best())
+		on_hole.index() + 1 if on_hole.index() > 0 or MinigolfProgress.normal_strokes() > 0 else 0, MinigolfProgress.ace_best(),
+		MinigolfProgress.streak(today))
 	_show_unlock(found, "menu", 0.0)
 
 
@@ -397,6 +421,33 @@ func _show_table() -> void:
 	_backdrop()
 	ui.show_table(MinigolfProgress.standings(today), MinigolfProgress.standings(today - 1),
 		MinigolfProgress.official_code(today) != "")
+
+
+## True when leaving now throws away something played: local play's scorecard, today's round or a run
+## of Hole in one with a hole made, which start over. Normal keeps its round, and the other modes
+## play one hole at a time.
+func _would_lose_game() -> bool:
+	if mode == "party" and party != null and ui.current in ["hud", "party_turn"]:
+		var begun: bool = not party.results[0].is_empty() or (ui.current == "hud" and sim.strokes > 0)
+		return begun and not party.finished()
+	if mode == "ace" and ace != null and ui.current in ["hud", "ace_result"]:
+		return ace.holed > 0 and not ace.finished()
+	return mode == "daily" and ui.current == "hud" and (round_index > 0 or sim.strokes > 0)
+
+
+## The game waits, ball and clock included, while the question is up.
+func _ask_to_leave() -> void:
+	_asked_over = ui.current
+	aiming = false
+	pressed = false
+	ball_view.hide_aim()
+	get_tree().paused = true
+	ui.show_leave({"party": "party", "ace": "ace"}.get(mode, "round"))
+
+
+func _stay() -> void:
+	get_tree().paused = false
+	ui.show_screen(_asked_over)
 
 
 func _stop() -> void:
@@ -549,6 +600,11 @@ func _play(on_hole: MinigolfHole) -> void:
 	var racing: Array = []
 	if mode == "daily":
 		racing = MinigolfProgress.ghosts(today, hole.id)
+	elif mode == "course":
+		var own := MinigolfProgress.best_ghost(hole.id)
+		if own:
+			var me := MinigolfProgress.profile()
+			racing = [{"name": texts.best_ghost, "avatar": me.avatar, "ball": me.ball, "trail": me.trail, "ghost": own}]
 	elif mode == "challenge":
 		racing = [{"name": challenge.name, "avatar": challenge.avatar, "ball": challenge.ball, "trail": challenge.trail,
 			"ghost": challenge.holes[0].ghost}]
@@ -621,7 +677,8 @@ func _physics_process(_delta: float) -> void:
 		if not playing:
 			return
 	world.show_tick(sim.tick)
-	ball_view.show_ghosts(sim.elapsed())
+	# On the player's clock, their own penalties included: who is ahead on the hole is ahead on time.
+	ball_view.show_ghosts(sim.clock())
 	ui.set_clock(sim.clock(), sim.strokes, _clocked() and MinigolfScore.medal_slipping(sim.clock(), hole.medals))
 	if sim.holed:
 		playing = false
@@ -630,7 +687,7 @@ func _physics_process(_delta: float) -> void:
 		_record_hole()
 		_keep_result(true)
 		var run := run_id
-		get_tree().create_timer(0.9).timeout.connect(func() -> void:
+		get_tree().create_timer(0.9, false).timeout.connect(func() -> void:
 			if run == run_id:
 				_hole_done())
 
@@ -726,7 +783,7 @@ func _hole_done() -> void:
 	match mode:
 		"course":
 			_medal_sound(MinigolfScore.medal(ticks, hole.medals))
-			ui.show_hole_result(ticks, sim.strokes, hole.medals, new_best, number < MinigolfCourses.hole_count(course), true)
+			ui.show_hole_result(ticks, sim.strokes, hole.medals, new_best, number < MinigolfCourses.hole_count(course), true, best_before)
 			_reveal_unlocks(_round_stats, "hole_result")
 			_round_stats = {}
 		"challenge":
@@ -757,7 +814,7 @@ func _missed() -> void:
 	ui.still_clock()
 	_keep_result(false)
 	var run := run_id
-	get_tree().create_timer(0.9).timeout.connect(func() -> void:
+	get_tree().create_timer(0.9, false).timeout.connect(func() -> void:
 		if run != run_id:
 			return
 		if mode == "normal":
@@ -776,7 +833,8 @@ func _missed() -> void:
 func _record_hole() -> void:
 	if mode == "course" and _round_stats.is_empty():
 		_round_stats = MinigolfProgress.stats()
-	new_best = MinigolfProgress.record_hole(mode, hole.id, sim.clock(), playing_twist)
+	best_before = MinigolfProgress.best(hole.id)
+	new_best = MinigolfProgress.record_hole(mode, hole.id, sim.clock(), playing_twist, LilloSettings.PATH, ghost)
 
 
 ## Keeps the hole's outcome in Normal and Hole in one the moment it is decided, so leaving during

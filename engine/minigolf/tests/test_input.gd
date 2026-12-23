@@ -10,7 +10,7 @@ var game: Node3D
 
 func before_each() -> void:
 	LilloSettings.redirect = "user://test-input-settings.cfg"
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	game = Main.instantiate()
 	add_child_autofree(game)
 	game.mode = "course"
@@ -20,7 +20,7 @@ func before_each() -> void:
 func after_each() -> void:
 	for i in 2:
 		await get_tree().process_frame
-	DirAccess.remove_absolute(LilloSettings.redirect)
+	LilloSettings.wipe(LilloSettings.redirect)
 	LilloSettings.redirect = ""
 
 

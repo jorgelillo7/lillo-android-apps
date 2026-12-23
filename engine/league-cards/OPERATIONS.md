@@ -10,10 +10,14 @@ python3 scripts/engine_profile_check.py engine/league-cards
 
 ## Balance
 ```bash
-scripts/godot.sh --headless --path engine/league-cards --script res://tools/pen_balance.gd
+scripts/godot.sh --headless --path engine/league-cards --script res://tools/pen_balance.gd -- --runs=2100
 ```
-- Plays many tournaments at random and prints the first-try win rate per round and the matches a
-  cup takes. Random play should win a quarter-final at the first try about half the time.
+- Plays many tournaments with a few made-up players and prints, for each, the first-try win rate per
+  round, the shootouts a cup takes and how the kicks end. `random` aims and dives anywhere: it should
+  win a quarter-final at the first try about half the time. `corner` is a newcomer who aims at the
+  top corners, `sensible` keeps off the posts: the gap between them is what the screen has to teach.
+  `bisonte` has El Bisonte from the start and follows his tell; `peeker` reads it and shoots with
+  another card, which must not win more.
 
 ## Screenshots
 ```bash
@@ -22,7 +26,8 @@ scripts/engine-shot.sh --landscape engine/league-cards /tmp/pick.png 3 -- --me=r
 ```
 - `--me` sets the manager, `--seed` the tournament.
 - `--screen=`: `who` (pick a manager), `bracket`, `pack`, `pick` (a card marked, the chart's
-  preview), `shoot` (the first kick), `leave` (the question back asks during a shootout), `end` (a
+  preview), `shoot` (the first kick; `--card=bisonte`
+  puts that shooter in the team and chooses it), `leave` (the question back asks during a shootout), `end` (a
   lost match), `sudden` (a long sudden death), `duo` and `curtain` (2 players), `about`.
 
 ## Icon and Play listing

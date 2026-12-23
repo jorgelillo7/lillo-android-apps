@@ -47,6 +47,53 @@ class JaleoTextsTest {
     }
 
     @Test
+    fun theMessageToSendSaysTheDayAndTheRest() {
+        val row = Jaleo.upcoming(events, today).first()
+        assertEquals(
+            "Sáb 5 o dom 6 dic. Partido · Atlético – Betis (LaLiga) · día por confirmar",
+            texts.message(row)
+        )
+        val racing = StadiumEvent(
+            "r",
+            "Atlético de Madrid vs Racing",
+            Kind.MATCH,
+            days = listOf("2027-01-09"),
+            time = "14:00",
+            competition = "LaLiga"
+        )
+        assertEquals(
+            "Sábado 9 de enero. Partido · 14:00 · Atlético – Racing (LaLiga). Más gente y tráfico desde las 12:00 " +
+                "aprox. por Canillejas, Las Rosas, Coslada y la M-40.",
+            texts.message(Jaleo.upcoming(listOf(racing), today).single())
+        )
+    }
+
+    @Test
+    fun aTourToldToSomeoneKeepsItsDays() {
+        val tour = StadiumEvent(
+            "karol-g",
+            "Karol G",
+            Kind.CONCERT,
+            Level.MAX,
+            listOf("2027-06-24", "2027-06-25", "2027-06-26", "2027-06-27")
+        )
+        assertEquals(
+            "Jueves 24 de junio. Concierto · Karol G · 4 días. " +
+                "Más gente y tráfico de lo normal por la zona del estadio.",
+            texts.message(Jaleo.upcoming(listOf(tour), today).single())
+        )
+    }
+
+    @Test
+    fun theLastCheckNamesItsMonthOnceAWeekHasPassed() {
+        val madrid = ZoneId.of("Europe/Madrid")
+        val at = ZonedDateTime.of(2026, 11, 24, 8, 5, 0, 0, madrid).toInstant().toEpochMilli()
+        assertEquals("mar 24", texts.checkedDay(at, today.plusDays(6), madrid))
+        assertEquals("24 nov", texts.checkedDay(at, today.plusDays(7), madrid))
+        assertEquals("24 nov", texts.checkedDay(at, today.minusDays(3), madrid), "dated ahead of today")
+    }
+
+    @Test
     fun aTourCountsItsNights() {
         val tour = Jaleo.upcoming(events, today, limit = 5).last()
         assertEquals("Concierto · Karol G · 4 días", texts.upcomingWhat(tour))

@@ -114,4 +114,46 @@
     <string name="tip_skates">Patines: más rápido un rato, y arrollas los muebles</string>
     <string name="tip_tupper">Táper: coge las croquetas de alrededor sin que la abuela se enfade más</string>
     <string name="tip_remote">Mando de la tele: la abuela ve su culebrón y no tira nada</string>
+
+    <!-- Grandma's words for each recipe -->
+    <string name="words_croquetas">La bechamel no se deja sola ni un segundo. Media hora removiendo, y el que pregunte cuánto falta coge la cuchara. A la nevera hasta mañana y se fríen de pocas en pocas. Las que sobran… no, si nunca han sobrado.</string>
+    <string name="words_tortilla">La patata se hace despacito, cubierta de aceite y sin que se dore. Luego reposa diez minutos en el huevo batido, para que se vayan conociendo. Con cebolla. Y el que la quiera sin, que se la haga en su casa.</string>
+    <string name="words_cocido">Los garbanzos, en remojo la noche de antes, y a la olla cuando el agua ya esté caliente, que si no se ofenden y se quedan duros. Tres horas a fuego manso. Primero la sopa, y no te llenes de pan, que te conozco.</string>
+    <string name="words_torrijas">Pan de ayer, que el de hoy se deshace. Se empapa en leche con canela y piel de limón, se pasa por huevo y a la sartén. Son de Semana Santa, pero si me las pides con esa cara, las hago en octubre.</string>
+    <string name="words_flan">Huevos, leche, azúcar y paciencia. Al baño maría y sin que el agua llegue a hervir, que le salen agujeros y parece un queso. El caramelo no se toca con el dedo. Tu tío lo tocó y todavía lo cuenta.</string>
+    <string name="words_lentejas">Con su chorizo, su laurel y una zanahoria que tú vas a apartar y yo voy a ver. Si son pardinas no hace falta remojo: tres cuartos de hora y listas. Si quieres, las comes. Y si no quieres, también.</string>
+    <string name="words_rosquillas">Harina, la que admita la masa. Si me preguntas cuánta es eso, todavía no estás para rosquillas. Un chorrito de anís, ralladura de limón y el aceite no muy fuerte, que se hagan por dentro. Las cuento antes de guardarlas. Lo digo por algo.</string>
+    <string name="words_arroz_con_leche">Arroz redondo, leche entera y una hora removiendo a fuego flojito. El azúcar, al final, que si lo echas antes el arroz se queda duro. Canela por encima. Y la telilla de la leche me la como yo.</string>
+    <string name="words_gazpacho">Tomate maduro de verdad, pepino, pimiento verde, vinagre, buen aceite y un diente de ajo sin el corazón, para que no repita. Todo crudo y muy frío. No es una sopa que se ha enfriado. El que lo diga, sin postre.</string>
+    <string name="words_salmorejo">Tomate, pan, ajo y aceite. Nada más, que esto no es el gazpacho. El aceite va lo último y a hilo, con la batidora en marcha, hasta que la cuchara se tenga de pie. Encima, huevo duro y jamón. El jamón lo tengo contado.</string>
+    <string name="words_paella">Cuando el arroz ya está dentro y repartido, no se toca más. Ni con la cuchara ni con la mirada. Dieciocho minutos, un reposo con el paño por encima, y el socarrat se pelea en familia. Y chorizo, no. Chorizo, jamás.</string>
+    <string name="words_migas">Pan duro, desmigado y humedecido la noche de antes con un poco de agua y sal. Ajo, buen aceite y media hora dándole vueltas sin parar, hasta que queden sueltas. Con uvas. Es comida de no tirar nada, y mira qué rica.</string>
+
+    <!-- The day's errands and the streak -->
+    <string name="errands_title">Los recados de hoy</string>
+    <string name="errands_reward">Una croqueta de oro por recado, hecho en una sola carrera</string>
+    <string name="errand_done">✓ Recado hecho: %1$s</string>
+    <string name="errand_score">Haz %1$s puntos</string>
+    <string name="errand_living_room">Llega al salón</string>
+    <string name="errand_round">Da la vuelta a la casa y vuelve a la cocina</string>
+    <plurals name="errand_eat">
+        <item quantity="one">Cómete %1$d croqueta</item>
+        <item quantity="many">Cómete %1$d croquetas</item>
+        <item quantity="other">Cómete %1$d croquetas</item>
+    </plurals>
+    <plurals name="errand_close_ones">
+        <item quantity="one">Líbrate %1$d vez por los pelos</item>
+        <item quantity="many">Líbrate %1$d veces por los pelos</item>
+        <item quantity="other">Líbrate %1$d veces por los pelos</item>
+    </plurals>
+    <plurals name="errand_last">
+        <item quantity="one">Aguanta %1$d segundo</item>
+        <item quantity="many">Aguanta %1$d segundos</item>
+        <item quantity="other">Aguanta %1$d segundos</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
 </resources>

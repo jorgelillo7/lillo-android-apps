@@ -1,5 +1,6 @@
 package com.jorgelillo.tournaments.ui.setup
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,6 +24,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -46,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -80,6 +83,21 @@ private const val DAY_MILLIS = 86_400_000L
 private val GAME_SUGGESTIONS =
     listOf("Magic", "Pokémon", "Lorcana", "One Piece", "Yu-Gi-Oh!", "FIFA", "Ping-pong", "Catan")
 
+/** The formats setup offers. A league is a Swiss set to all its rounds with no knockout ([Tournament.isLeague]). */
+internal enum class Kind(@param:StringRes val label: Int, @param:StringRes val help: Int) {
+    KNOCKOUT(R.string.format_elimination, R.string.format_elimination_help),
+    SWISS(R.string.format_swiss, R.string.format_swiss_help),
+    LEAGUE(R.string.format_league, R.string.format_league_help);
+
+    companion object {
+        fun of(t: Tournament): Kind = when {
+            t.format == Format.ELIMINATION -> KNOCKOUT
+            t.isLeague -> LEAGUE
+            else -> SWISS
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NewTournamentScreen(
@@ -87,18 +105,22 @@ internal fun NewTournamentScreen(
     newId: () -> String,
     onCreate: (Tournament) -> Unit,
     onBack: () -> Unit,
-    today: Long = today()
+    today: Long = today(),
+    /** A tournament to play again: its players and settings, already filled in. */
+    from: Tournament? = null
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     var name by rememberSaveable { mutableStateOf("") }
-    var game by rememberSaveable { mutableStateOf("") }
+    var game by rememberSaveable { mutableStateOf(from?.game.orEmpty()) }
     var day by rememberSaveable { mutableLongStateOf(today) }
-    var format by rememberSaveable { mutableStateOf(Format.ELIMINATION) }
-    var bestOf by rememberSaveable { mutableIntStateOf(3) }
-    var swissRounds by rememberSaveable { mutableIntStateOf(0) } // 0 = recommended for the field
-    var topCut by rememberSaveable { mutableIntStateOf(0) }
-    val players = rememberSaveable(saver = listSaver()) { mutableStateListOf() }
+    var kind by rememberSaveable { mutableStateOf(from?.let(Kind::of) ?: Kind.KNOCKOUT) }
+    var bestOf by rememberSaveable { mutableIntStateOf(from?.bestOf ?: 3) }
+    var swissRounds by rememberSaveable { mutableIntStateOf(from?.swissRounds ?: 0) } // 0 = recommended for the field
+    var topCut by rememberSaveable { mutableIntStateOf(from?.topCut ?: 0) }
+    val players = rememberSaveable(saver = listSaver()) {
+        mutableStateListOf<String>().apply { from?.players?.map { it.name }?.distinctBy(Stats::key)?.let(::addAll) }
+    }
     var newPlayer by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var pickDate by rememberSaveable { mutableStateOf(false) }
@@ -141,11 +163,11 @@ internal fun NewTournamentScreen(
                 name = name.ifBlank { defaultName },
                 epochDay = day,
                 names = players.toList(),
-                format = format,
+                format = if (kind == Kind.KNOCKOUT) Format.ELIMINATION else Format.SWISS,
                 bestOf = bestOf,
                 game = game,
-                swissRounds = rounds,
-                topCut = cut
+                swissRounds = if (kind == Kind.LEAGUE) maxRounds else rounds,
+                topCut = if (kind == Kind.LEAGUE) 0 else cut
             )
         )
     }
@@ -218,25 +240,14 @@ internal fun NewTournamentScreen(
             item {
                 Label(stringResource(R.string.setup_format))
                 Segmented(
-                    options = listOf(
-                        Format.ELIMINATION to stringResource(R.string.format_elimination),
-                        Format.SWISS to stringResource(R.string.format_swiss)
-                    ),
-                    selected = format,
-                    onSelect = { format = it },
+                    options = Kind.entries.map { it to stringResource(it.label) },
+                    selected = kind,
+                    onSelect = { kind = it },
                     tag = "format"
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    stringResource(
-                        if (format ==
-                            Format.ELIMINATION
-                        ) {
-                            R.string.format_elimination_help
-                        } else {
-                            R.string.format_swiss_help
-                        }
-                    ),
+                    stringResource(kind.help),
                     color = Arena.Muted,
                     fontSize = 13.sp
                 )
@@ -250,7 +261,7 @@ internal fun NewTournamentScreen(
                     tag = "bo"
                 )
             }
-            if (format == Format.SWISS) {
+            if (kind == Kind.SWISS) {
                 item {
                     val less = stringResource(R.string.setup_rounds_less)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -322,7 +333,7 @@ internal fun NewTournamentScreen(
                         suggestions.forEach { n -> SuggestionChip(onClick = { add(n) }, label = { Text("+ $n") }) }
                     }
                 }
-                if (format == Format.ELIMINATION && players.size >= 3) {
+                if (kind == Kind.KNOCKOUT && players.size >= 3) {
                     val byes = Bracket.size(players.size) - players.size
                     if (byes >
                         0
@@ -367,6 +378,11 @@ internal fun NewTournamentScreen(
 @Composable
 private fun Label(text: String) = LilloSectionTitle(text, modifier = Modifier.padding(bottom = 6.dp))
 
+/** From this font scale on, three labels side by side no longer fit whole. */
+private const val LARGE_FONT = 1.3f
+
+/** One of [options], as a segmented row; as chips that wrap when the font is large. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun <T> Segmented(
     options: List<Pair<T, String>>,
@@ -375,6 +391,24 @@ private fun <T> Segmented(
     tag: String,
     enabled: (T) -> Boolean = { true }
 ) {
+    if (options.size > 2 && LocalDensity.current.fontScale >= LARGE_FONT) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            options.forEachIndexed { i, (value, label) ->
+                FilterChip(
+                    selected = value == selected,
+                    onClick = { onSelect(value) },
+                    enabled = enabled(value),
+                    label = { Text(label) },
+                    modifier = Modifier.testTag("${tag}_$i"),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Arena.Gold,
+                        selectedLabelColor = Arena.OnGold
+                    )
+                )
+            }
+        }
+        return
+    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { i, (value, label) ->
             SegmentedButton(

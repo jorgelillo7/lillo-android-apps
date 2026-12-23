@@ -111,6 +111,23 @@ class TournamentMenuTest {
         assertEquals(knockout.players, redrawn.players)
     }
 
+    /** Someone leaves halfway: a tap on their name in the table, and a question before it happens. */
+    @Test
+    fun aPlayerLeavesFromTheStandingsAfterAQuestion() {
+        val t = played(swissInRoundTwo(withResult = false).let(Tournaments::unpairLastRound), Stage.SWISS, 1)
+        compose.setContent {
+            LilloTheme(ArenaDark) { TournamentScreen(t, onChange = { changes += it }, onDelete = {}, onBack = {}) }
+        }
+        compose.onNodeWithTag("tab_standings").performClick()
+        compose.onNodeWithTag("standing_3").performClick()
+        compose.onNodeWithTag("who_plays_cancel").performClick()
+        assertTrue(changes.isEmpty())
+        compose.onNodeWithTag("standing_3").performClick()
+        compose.onNodeWithTag("who_plays").performClick()
+        val left = changes.single()(t)
+        assertEquals(listOf(3), left.dropped)
+    }
+
     @Test
     fun withAResultInThereIsNoRedraw() {
         open(played(knockout, Stage.ELIMINATION, 1))

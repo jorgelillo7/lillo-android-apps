@@ -599,11 +599,31 @@ static func pool(map: String, hour: int) -> Array:
 	return m.wild + (m.night if is_night(hour) else [])
 
 
+## Every species that lives in the grass of `map`, by day, by night and the rare one, each once.
+static func residents(map: String) -> Array:
+	var out: Array = []
+	for species: String in MAPS[map].wild + MAPS[map].night + ([MAPS[map].rare] if MAPS[map].rare != "" else []):
+		if not out.has(species):
+			out.append(species)
+	return out
+
+
+## Where `species` lives: [{map, when: "" (at any hour), "night" or "rare"}], in the maps' order.
+static func homes(species: String) -> Array:
+	var out: Array = []
+	for map: String in MAPS:
+		for kind: Array in [["", MAPS[map].wild], ["night", MAPS[map].night], ["rare", [MAPS[map].rare]]]:
+			if kind[1].has(species):
+				out.append({"map": map, "when": kind[0]})
+				break
+	return out
+
+
 ## Every species that lives wild in some map.
 static func locals() -> Array:
 	var out: Array = []
-	for id in MAPS:
-		for species in MAPS[id].wild + MAPS[id].night + ([MAPS[id].rare] if MAPS[id].rare != "" else []):
+	for id: String in MAPS:
+		for species: String in residents(id):
 			if not out.has(species):
 				out.append(species)
 	return out

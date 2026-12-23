@@ -42,6 +42,15 @@ const DAILY_DEPTH := Vector2(0.25, 0.6)
 ## The level numbers a daily level borrows its length and boss from (every one has a boss).
 const DAILY_NUMBERS := [10, 15, 20, 25]
 
+## Practice: levels one after another from the operations the player picks, drawn for that go. Their
+## number packs all of it (practice_code).
+const PRACTICE := -3
+## What can be practised beside adding and taking away, and how the numbers can be written.
+enum Ops { TIMES, PERCENT, BOTH }
+enum Written { NUMBERS, SUMS, POWERS }
+## Practice levels grow for this many levels.
+const PRACTICE_RAMP := 20.0
+
 var length := 0.0
 var start_soldiers := 1
 ## Soldiers left at the end by the best choices, the yardstick for stars; 0 when unknown.
@@ -113,7 +122,32 @@ static func level_count(mode: Mode) -> int:
 static func make(mode: int, number: int) -> SummandosLevel:
 	if mode == DAILY:
 		return daily(number)
+	if mode == PRACTICE:
+		return practice(number)
 	return endless(number) if mode == ENDLESS else generate(mode as Mode, number)
+
+
+## Practice level `number` (from 1, under 1,024) of the go `go`, with these operations and writing, as
+## the one number make() and practice() take.
+static func practice_code(go: int, ops: Ops, written: Written, number: int) -> int:
+	return go << 14 | written << 12 | ops << 10 | number
+
+
+## The practice level packed in `code`: endless-style, with only the operations asked for beside
+## adding and taking away. Numbers and small sums make Soldier's levels; powers, roots and equations
+## make Captain's, with its pauses to think.
+static func practice(code: int) -> SummandosLevel:
+	var number := code & 1023
+	var ops := (code >> 10) & 3
+	var written := (code >> 12) & 3
+	var Op := LilloGate.Op
+	var pool := [Op.ADD, Op.SUBTRACT]
+	if ops != Ops.PERCENT:
+		pool.append_array([Op.MULTIPLY, Op.MULTIPLY, Op.DIVIDE, Op.DIVIDE])
+	if ops != Ops.TIMES:
+		pool.append_array([Op.PERCENT, Op.PERCENT, Op.PERCENT])
+	return _generate(Mode.ADULT if written == Written.POWERS else Mode.NORMAL, number,
+		minf(1.0, (number - 1) / PRACTICE_RAMP), "summandos-practice-%d" % code, true, {"ops": pool, "tier": written})
 
 
 ## The daily level of `day` (days since 1970-01-01), the same for everybody that day: Soldier's
@@ -150,11 +184,13 @@ static func generate(mode: Mode, number: int) -> SummandosLevel:
 	return _generate(mode, number, depth(mode, number), "summandos-%d-%d" % [mode, number])
 
 
-static func _generate(mode: Mode, number: int, d: float, seed_name: String, endless_run := false) -> SummandosLevel:
+## `only` ({"ops", "tier"}) draws every gate from those operations, written at that tier (practice).
+static func _generate(mode: Mode, number: int, d: float, seed_name: String, endless_run := false,
+		only := {}) -> SummandosLevel:
 	var level: SummandosLevel
 	for attempt in MAX_DRAWS:
 		var seed_text := seed_name + ("" if attempt == 0 else "-%d" % attempt)
-		level = _draw(mode, number, d, hash(seed_text), endless_run)
+		level = _draw(mode, number, d, hash(seed_text), endless_run, only)
 		var run := SummandosRun.simulate(level, best_sides(level))
 		if run.state == SummandosRun.State.WON and run.lowest >= floor_soldiers(level, mode):
 			break
@@ -173,7 +209,8 @@ static func floor_soldiers(level: SummandosLevel, mode: Mode) -> int:
 	return maxi(MIN_SQUAD, gates_low)
 
 
-static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_run := false) -> SummandosLevel:
+static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_run := false,
+		only := {}) -> SummandosLevel:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var expert := mode == Mode.EXPERT
@@ -194,15 +231,15 @@ static func _draw(mode: Mode, number: int, d: float, seed_value: int, endless_ru
 		var shrink := i > 0 and i != weapon_row and not shrank and crowd >= SHRINK_FROM \
 				and random.randf() < SHRINKING_ROWS
 		shrank = shrink
-		var left := _option_towards(mode, gate_d, crowd, shrink, random)
-		var right := _option_towards(mode, gate_d, crowd, shrink, random)
+		var left := _option_towards(mode, gate_d, crowd, shrink, random, only)
+		var right := _option_towards(mode, gate_d, crowd, shrink, random, only)
 		for redraw in MAX_DRAWS * 10:
 			if _a_real_choice(left.gate, right.gate, crowd):
 				break
-			right = _option_towards(mode, gate_d, crowd, shrink, random)
+			right = _option_towards(mode, gate_d, crowd, shrink, random, only)
 			if redraw % 10 == 9:
 				# Some gates have no fair partner at this crowd (+5 ties ×2 with 5 soldiers): change both.
-				left = _option_towards(mode, gate_d, crowd, shrink, random)
+				left = _option_towards(mode, gate_d, crowd, shrink, random, only)
 		if expert or (mode == Mode.ADULT and think_left > 0 and (left.gate.note != "" or left.gate.shown != "") \
 				and random.randf() < 0.6):
 			row["think"] = true
@@ -259,12 +296,12 @@ static func _think_before_the_last_puzzle(level: SummandosLevel) -> void:
 ## A gate that grows the crowd, or one that shrinks it when `shrink`: both gates of a row go the
 ## same way, so the choice is never "the plus one" at a glance.
 static func _option_towards(mode: Mode, d: float, crowd: int, shrink: bool,
-		random: RandomNumberGenerator) -> Dictionary:
-	var option := _option(mode, d, crowd, random)
+		random: RandomNumberGenerator, only := {}) -> Dictionary:
+	var option := _option(mode, d, crowd, random, only)
 	for redraw in MAX_DRAWS:
 		if (option.gate.apply(crowd) < crowd) == shrink:
 			break
-		option = _option(mode, d, crowd, random)
+		option = _option(mode, d, crowd, random, only)
 	return option
 
 
@@ -278,12 +315,14 @@ static func _a_real_choice(left: LilloGate, right: LilloGate, crowd: int) -> boo
 
 ## A gate for a mode: easy keeps to + − ×2 ÷2, normal adds percentages and sums to work out,
 ## adult writes operands as powers, roots and equations, expert as two-step sums.
-static func _option(mode: Mode, d: float, crowd: int, random: RandomNumberGenerator) -> Dictionary:
+static func _option(mode: Mode, d: float, crowd: int, random: RandomNumberGenerator, only := {}) -> Dictionary:
 	var Op := LilloGate.Op
 	var ops := [Op.ADD, Op.ADD, Op.SUBTRACT, Op.MULTIPLY, Op.DIVIDE]
 	# A percentage never becomes a puzzle, so Legend (two-step sums everywhere) leaves it out.
 	if mode == Mode.NORMAL or mode == Mode.ADULT:
 		ops.append(Op.PERCENT)
+	if not only.is_empty():
+		ops = only.ops
 	var op: LilloGate.Op = ops[random.randi_range(0, ops.size() - 1)]
 	var value := 0
 	match op:
@@ -300,7 +339,9 @@ static func _option(mode: Mode, d: float, crowd: int, random: RandomNumberGenera
 			value = [5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][random.randi_range(0, 14)] * 10
 	var gate := LilloGate.new(op, value)
 	var tier := 0
-	if mode == Mode.NORMAL and random.randf() < 0.4 + d * 0.5:
+	if not only.is_empty():
+		tier = only.tier
+	elif mode == Mode.NORMAL and random.randf() < 0.4 + d * 0.5:
 		tier = 1
 	elif mode == Mode.ADULT:
 		tier = 2 if random.randf() < 0.5 + d * 0.4 else 1
