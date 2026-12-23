@@ -70,7 +70,7 @@ sealed interface PackImport {
 class GameViewModel(
     private val repository: StateRepository,
     language: String,
-    private val savedState: SavedStateHandle = SavedStateHandle(),
+    private val savedState: SavedStateHandle,
     /** The day the app opened on: it picks the seasonal packs on offer. */
     today: LocalDate = LocalDate.now()
 ) : ViewModel() {

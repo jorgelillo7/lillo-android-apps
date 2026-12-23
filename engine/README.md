@@ -40,7 +40,8 @@ engine/
                               (pop-ins, squishy buttons, rising numbers, confetti), LilloSafeArea,
                               LilloAbout (name, version, credit blocks with links; shrinks to
                               fit), LilloInfoCard (titled sections, each with an optional icon, for How to play), LilloSwatchPicker,
-                              LilloFit (a card too tall for the screen moves up, then shrinks),
+                              LilloFit (a card too big for the screen moves up, then shrinks, or
+                              shrinks about its middle),
                               LilloModelStage (an animated 3D character standing in a 2D screen),
                               LilloIconButton (small round drawn icons: gear, sound, muted, info),
                               LilloSecretTaps (taps counted towards a hidden unlock),

@@ -141,8 +141,14 @@ internal fun WhosLyingApp(app: WhosLyingApplication, incomingText: String? = nul
     val importPack: (String) -> Unit = { text ->
         val message = when (val result = vm.importPack(text)) {
             is PackImport.Saved -> resources.getString(R.string.pack_imported, result.pack.name)
+
             PackImport.NotAPack -> resources.getString(R.string.pack_import_invalid)
-            PackImport.Full -> resources.getString(R.string.pack_import_full, GameViewModel.MAX_CUSTOM_PACKS)
+
+            PackImport.Full -> resources.getQuantityString(
+                R.plurals.pack_import_full,
+                GameViewModel.MAX_CUSTOM_PACKS,
+                GameViewModel.MAX_CUSTOM_PACKS
+            )
         }
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }

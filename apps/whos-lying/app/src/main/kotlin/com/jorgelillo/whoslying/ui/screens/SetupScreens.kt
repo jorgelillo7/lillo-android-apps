@@ -349,7 +349,12 @@ internal fun PlayersScreen(
                     if (players.size < Rules.MIN_PLAYERS) {
                         pluralStringResource(R.plurals.players_need_more, Rules.MIN_PLAYERS, Rules.MIN_PLAYERS)
                     } else {
-                        stringResource(R.string.players_range, Rules.MIN_PLAYERS, Rules.MAX_PLAYERS)
+                        pluralStringResource(
+                            R.plurals.players_range,
+                            Rules.MAX_PLAYERS,
+                            Rules.MIN_PLAYERS,
+                            Rules.MAX_PLAYERS
+                        )
                     },
                     color = Neon.Muted
                 )

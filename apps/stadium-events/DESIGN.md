@@ -12,9 +12,12 @@ colors:            # ui/theme/JaleoTheme.kt (LightPalette, DarkPalette; JaleoLig
   Calm: "#8CC7A4"         # green: a quiet day (dark: #93D3AE)
 components:
   answer-card: "Busy / Max / Calm fill, Ink text, 28 dp corners, 40 sp answer; a 64 dp drawn picture beside the day line, never over the answer: a cone and a car (busy), a megaphone with confetti (biggest days), a bench with a sleeping cat (quiet)"
+  old-copy: "with events checked over 48 hours ago, a quiet day keeps its green card but doubts in its own big text (PROBABLY not), with when it last checked under it and Try again"
+  day-sheet: "a tap on a coming day: its answer, Tell someone and, when the event has one, its official page"
   offline-card: "a sleepy cloud with its cable unplugged beside the message"
   art: "glossy cartoon pictures in the icon's style (tools/art/illustrations.py, prompts in tools/art/prompts/), WebP in drawable-nodpi; decorative, text sizes untouched"
   upcoming-row: "Surface, 10 dp edge in Busy or Max, 21 sp day + 18 sp what"
+  widget-one-row: "the day and the time over the answer, whole at 110 x 60 dp, the smallest size a launcher gives it"
   widget: "Follows the phone's mode: light, the answer card's colours with Ink text (drawable/widget_*.xml); dark, deep tones of them (busy #6E5217, max #7A3229, calm #2B5A40) with #F4F1EA text and a 2 dp edge in the dark palette's answer colour (drawable-night-v31/; the text through Glance's day/night ColorProvider). On Android 11 and older Glance fixes the text colour when it draws the widget, so the background is fixed with it (drawable/widget_*_dark.xml, picked in code): the look follows the phone at the next update, within 30 minutes"
   icon: "a ringing glossy amber bell with a stadium floodlight behind it, on the house's dark-blue gradient (#2A5682 → #13263A); drawn art (tools/art/illustrations.py), every size by tools/generate_icon.py, a hand-drawn bell glyph for the themed icon; a generic floodlight, no club colours or crest"
 ---

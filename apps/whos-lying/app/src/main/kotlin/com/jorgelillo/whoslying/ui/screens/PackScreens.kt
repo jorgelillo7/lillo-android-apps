@@ -414,7 +414,7 @@ private fun ColumnScope.PackShareItems(pack: WordPack) {
         qrMaxChars = PackShare.QR_MAX_CHARS,
         qrHelp = stringResource(R.string.pack_share_qr_help),
         sendLabel = stringResource(R.string.pack_share_send),
-        tooBig = stringResource(R.string.pack_share_too_big, PackShare.MAX_WORDS),
+        tooBig = pluralStringResource(R.plurals.pack_share_too_big, PackShare.MAX_WORDS, PackShare.MAX_WORDS),
         onSend = { context.shareText(resources.getString(R.string.pack_share_message, pack.emoji, pack.name, it)) },
         qrTag = "pack_qr",
         sendTag = "pack_send",

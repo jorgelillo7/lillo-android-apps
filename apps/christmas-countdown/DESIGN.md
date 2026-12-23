@@ -52,4 +52,5 @@ background, so every piece follows the look.
 - Screenshots: countdown, sleeps and advent in both looks, countdown and advent in landscape too;
   the countdown at twice the font size, upright and landscape (light); Christmas Day upright (dark)
   and in landscape (light).
-- The home-screen widget keeps its own dark card in both looks.
+- On short screens a side rail holds the tabs, carols, share and About in place of the title and tab bars.
+- The home-screen widget keeps its own dark card in both looks, as does the picture Share sends.

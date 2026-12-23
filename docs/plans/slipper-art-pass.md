@@ -1,5 +1,7 @@
 # Slipper art pass
 
+Status: **shipped**; kept for the reasoning. "Today" below is the game before the pass.
+
 How to lift "¿Te pilla la chancla?" (`apps/slipper`) to the look of the casual game ads on
 Android, the bar League Cards 2.0.6 reached: characters with personality, a full screen, juicy
 hits. Two style samples are in [`apps/slipper/tools/art/drafts/`](../../apps/slipper/tools/art/drafts/).

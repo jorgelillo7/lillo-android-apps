@@ -14,9 +14,11 @@
   every slice, confetti at the end
 - 📏 **What you see is the real chance:** each slice's size is its probability of winning
 - 🔁 **Avoids repeats:** the last three accepted results get a smaller slice (25 %, 50 %, 75 %) for 30 days
-- ✋ **Vetoes:** tap an option to take it out of this spin (great in groups)
+- ✋ **Vetoes:** tap an option to take it out of this spin (great in groups), or take the winner out and spin again, for turns and raffles
+- ⚖️ **More chances:** ×1, ×2 or ×3 per option, drawn that much wider
 - 📒 **History:** results you accept with *Let's go!* are kept per wheel
-- 📋 **Ready-made wheels** in Spanish and English, plus your own lists
+- 📋 **Ready-made wheels** in Spanish and English, plus your own lists, pasted whole if you like
+- 📤 **Share** a decision as text once it is accepted
 - 🚫 No ads, no tracking, no network: everything stays on the phone
 - ⭐ Favourite wheels first, and launcher shortcuts (long-press the icon) to favourite / recent wheels
 - ♻️ Restore the example wheels you deleted, without touching your own
@@ -26,7 +28,7 @@
 
 | Module | What lives there |
 |---|---|
-| `domain` | Pure Kotlin: weights (repeats, vetoes), slice geometry, pointer hit test, spin plan and easing, colour slots, tick synth, `AppState` (kotlinx.serialization). Unit tested, including a 20,000-spin check that results match slice sizes. |
+| `domain` | Pure Kotlin: weights (chances, repeats, vetoes), slice geometry, pointer hit test, spin plan and easing, colour slots, tick synth, `AppState` (kotlinx.serialization). Unit tested, including a 20,000-spin check that results match slice sizes. |
 | `app` | Compose UI (home, wheel, edit, history, about), one `WheelsViewModel`, persistence as one JSON document in core's `JsonStore`, launcher shortcuts (`data/Shortcuts.kt`), SoundPool tick, navigation-compose. |
 
 The landing angle of a spin is uniform; the winner is whatever slice ends under the pointer. That

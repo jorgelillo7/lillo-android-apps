@@ -22,9 +22,9 @@ Package: `com.jorgelillo.decisionwheel` (minSdk 24: navigation-compose needs it)
 | Regenerate icons (from tools/art/icon.png) | `.venv/bin/python apps/decision-wheel/tools/generate_icon.py` |
 | Redraw art with Gemini (billed per image; prompts in tools/art/prompts/) | `.venv/bin/python apps/decision-wheel/tools/art/illustrations.py [id ...]` |
 
-UI test tags (usable with `scripts/tap-text.sh`): `new_wheel`, `more`, `spin`, `accept`, `again`,
+UI test tags (usable with `scripts/tap-text.sh`): `new_wheel`, `more`, `spin`, `accept`, `again`, `remove_again`,
 `result` (the winner's name on the result card), `history`, `history_clear`, `veto_reset`, `edit`,
-`back` (wheel and edit screens), `name`, `new_option`, `save`, `delete`, `delete_confirm`,
+`back` (wheel and edit screens), `name`, `new_option`, `option_text` (the option being changed), `chances_<n>`, `save`, `delete`, `delete_confirm`,
 `wheel_<wheel id>` (home cards, e.g. `wheel_preset-eat-out`), `favorite_<wheel id>` (home cards and
 the wheel's top bar), `restore_presets` (overflow menu), `last_result`, `last_result_option` and
 `spin_again` (the home's last-result card), `hero_last` and `hero_top` (the lines under the title).
