@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +55,7 @@ internal fun ShareContent(
     scrolls: Boolean = true
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val link = remember(t) { Share.sendableLink(t) }
     val own = if (scrolls) {
         Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()
@@ -66,25 +68,17 @@ internal fun ShareContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(stringResource(R.string.share_title), fontSize = 22.sp, fontWeight = FontWeight.Black)
-        if (link == null) {
-            Text(
-                stringResource(R.string.share_too_big),
-                color = Arena.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag("share_too_big")
-            )
-        } else {
-            val message = stringResource(R.string.share_message, t.name, link)
-            LilloShareLink(
-                link = link,
-                showQr = link.length <= Share.QR_MAX_CHARS,
-                qrHelp = stringResource(R.string.share_qr_help),
-                sendLabel = stringResource(R.string.share_send_link),
-                onSend = { context.shareText(message) },
-                qrTag = "qr",
-                sendTag = "send_link"
-            )
-        }
+        LilloShareLink(
+            link = link,
+            qrMaxChars = Share.QR_MAX_CHARS,
+            qrHelp = stringResource(R.string.share_qr_help),
+            sendLabel = stringResource(R.string.share_send_link),
+            tooBig = stringResource(R.string.share_too_big),
+            onSend = { context.shareText(resources.getString(R.string.share_message, t.name, it)) },
+            qrTag = "qr",
+            sendTag = "send_link",
+            tooBigTag = "share_too_big"
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = onExportImage,

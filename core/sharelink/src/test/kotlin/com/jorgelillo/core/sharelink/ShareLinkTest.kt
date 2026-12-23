@@ -58,6 +58,22 @@ class ShareLinkTest {
         assertNull(links.decode(code))
     }
 
+    /** What the app's own check refuses reads as nothing in every form, and is not offered to send. */
+    @Test
+    fun theAppsCheckDecidesWhatALinkMayHold() {
+        val checked = ShareLink(Thing.serializer(), "/x/") { thing ->
+            thing.copy(name = thing.name.trim()).takeIf { it.name.isNotEmpty() }
+        }
+        val blank = Thing("  ")
+        assertNull(checked.decode(checked.encode(blank)))
+        assertNull(checked.fromText(checked.link(blank)))
+        assertNull(checked.sendableLink(blank))
+        assertEquals(Thing("a"), checked.fromText(checked.link(Thing(" a "))), "and it may tidy it")
+        assertEquals(checked.link(thing), checked.sendableLink(thing))
+        val long = Thing("x", List(5_000) { "palabra única ${it * 7919} ${it * 104729}" })
+        assertNull(links.sendableLink(long), "too long to be read")
+    }
+
     @Test
     fun aLinkJustUnderTheLimitsStillReads() {
         val big = Thing("x", List(2_000) { "palabra $it" })

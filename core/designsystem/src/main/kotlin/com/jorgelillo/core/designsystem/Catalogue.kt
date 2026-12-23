@@ -252,20 +252,29 @@ private fun WidgetCardByHandPreview() = CatalogueTheme {
 /** A link short enough to scan: its QR code, the help line and the send button. */
 @Preview(name = "Share link")
 @Composable
-private fun ShareLinkPreview() = CatalogueTheme { SampleShareLink(showQr = true) }
+private fun ShareLinkPreview() = CatalogueTheme { SampleShareLink("https://jorgelillo7.github.io/t/#office-ping-pong") }
 
 /** A link too long for a QR code: only the send button. */
 @Preview(name = "Share link, no QR")
 @Composable
-private fun ShareLinkNoQrPreview() = CatalogueTheme { SampleShareLink(showQr = false) }
+private fun ShareLinkNoQrPreview() = CatalogueTheme {
+    SampleShareLink("https://jorgelillo7.github.io/t/#" + "a-long-one".repeat(10))
+}
+
+/** Something no link can carry: only why. */
+@Preview(name = "Share link, too big")
+@Composable
+private fun ShareLinkTooBigPreview() = CatalogueTheme { SampleShareLink(null) }
 
 @Composable
-private fun SampleShareLink(showQr: Boolean) = LilloShareLink(
-    link = "https://jorgelillo7.github.io/t/#office-ping-pong",
-    showQr = showQr,
+private fun SampleShareLink(link: String?) = LilloShareLink(
+    link = link,
+    qrMaxChars = 100,
     qrHelp = "Scan it with the other phone's camera, or send the link through any chat.",
     sendLabel = "Send link",
+    tooBig = "This tournament is too big for a link. Send the image or the CSV instead.",
     onSend = {},
     qrTag = "qr",
-    sendTag = "send_link"
+    sendTag = "send_link",
+    tooBigTag = "too_big"
 )

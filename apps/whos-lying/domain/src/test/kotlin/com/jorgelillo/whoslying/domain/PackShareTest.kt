@@ -116,6 +116,7 @@ class PackShareTest {
     fun aLinkInTheSharedFormatStillReads() {
         val imported = assertNotNull(PackShare.fromText(SHARED_LINK))
         assertEquals("Clase", imported.name)
+        assertEquals(SHARED_LINK, PackShare.link(imported.copy(id = "custom-1234")), "and is the very link written now")
         assertEquals(
             listOf(Entry("Pizarra", listOf("Tiza")), Entry("Recreo"), Entry("Mochila", listOf("Estuche"))),
             imported.entries

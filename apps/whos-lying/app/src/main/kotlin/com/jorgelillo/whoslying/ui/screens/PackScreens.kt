@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -401,31 +402,24 @@ internal fun PackShareContent(pack: WordPack, modifier: Modifier = Modifier) {
 @Composable
 private fun ColumnScope.PackShareItems(pack: WordPack) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val link = remember(pack) { PackShare.sendableLink(pack) }
     Text(
         "${pack.emoji} ${pack.name}",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Black
     )
-    if (link == null) {
-        Text(
-            stringResource(R.string.pack_share_too_big, PackShare.MAX_WORDS),
-            color = Neon.Muted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("pack_too_big")
-        )
-    } else {
-        val message = stringResource(R.string.pack_share_message, pack.emoji, pack.name, link)
-        LilloShareLink(
-            link = link,
-            showQr = link.length <= PackShare.QR_MAX_CHARS,
-            qrHelp = stringResource(R.string.pack_share_qr_help),
-            sendLabel = stringResource(R.string.pack_share_send),
-            onSend = { context.shareText(message) },
-            qrTag = "pack_qr",
-            sendTag = "pack_send"
-        )
-    }
+    LilloShareLink(
+        link = link,
+        qrMaxChars = PackShare.QR_MAX_CHARS,
+        qrHelp = stringResource(R.string.pack_share_qr_help),
+        sendLabel = stringResource(R.string.pack_share_send),
+        tooBig = stringResource(R.string.pack_share_too_big, PackShare.MAX_WORDS),
+        onSend = { context.shareText(resources.getString(R.string.pack_share_message, pack.emoji, pack.name, it)) },
+        qrTag = "pack_qr",
+        sendTag = "pack_send",
+        tooBigTag = "pack_too_big"
+    )
     Spacer(Modifier.height(12.dp))
 }
 

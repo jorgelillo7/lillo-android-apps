@@ -8,6 +8,22 @@ import kotlin.test.assertTrue
 
 class BracketTest {
 
+    /** Any number has a size, and finding it ends: past 2^30 there is no bigger power of two. */
+    @Test(timeout = 5_000)
+    fun anyNumberHasABracketSize() {
+        val sizes = mapOf(
+            Int.MIN_VALUE to 2,
+            -1 to 2,
+            0 to 2,
+            (1 shl 29) + 1 to (1 shl 30),
+            1 shl 30 to (1 shl 30),
+            (1 shl 30) + 1 to (1 shl 30),
+            Int.MAX_VALUE to (1 shl 30)
+        )
+        assertEquals(sizes, sizes.mapValues { Bracket.size(it.key) })
+        assertEquals(30, Bracket.rounds(Int.MAX_VALUE))
+    }
+
     private fun names(n: Int) = (1..n).map { "P$it" }
 
     private fun elimination(n: Int, seed: Int = 1) =
