@@ -14,8 +14,15 @@ import kotlinx.serialization.json.Json
  * the fragment of `https://jorgelillo7.github.io<path>#<code>` (the website never receives it).
  * The site's page at <path> can decode and show it, and its "open in the app" button passes the
  * code as `?d=` because Android intent links use the `#` themselves.
+ *
+ * A link is untrusted input: [accept] is the app's own check of what one holds. It gives the value
+ * back, tidied if need be, or null to refuse it.
  */
-class ShareLink<T>(private val serializer: KSerializer<T>, val path: String) {
+class ShareLink<T : Any>(
+    private val serializer: KSerializer<T>,
+    val path: String,
+    private val accept: (T) -> T? = { it }
+) {
 
     init {
         require(path.startsWith("/") && path.endsWith("/")) { "path like /t/" }
@@ -35,11 +42,13 @@ class ShareLink<T>(private val serializer: KSerializer<T>, val path: String) {
     }
 
     /**
-     * The value in [code], or null if it isn't one of ours (truncated, other version, other type…)
-     * or is larger than any link the apps make: a code over [MAX_CODE_CHARS], or one that inflates
-     * past [MAX_JSON_BYTES], is refused before it is parsed.
+     * The value in [code], or null if it isn't one of ours (truncated, other version, other type…),
+     * the app refuses it ([accept]) or it is larger than any link the apps make: a code over
+     * [MAX_CODE_CHARS], or one that inflates past [MAX_JSON_BYTES], is refused before it is parsed.
      */
-    fun decode(code: String): T? {
+    fun decode(code: String): T? = read(code)?.let(accept)
+
+    private fun read(code: String): T? {
         if (!code.startsWith(VERSION) || code.length > MAX_CODE_CHARS) return null
         return runCatching {
             val bytes = Base64.getUrlDecoder().decode(code.substring(VERSION.length))
@@ -61,6 +70,9 @@ class ShareLink<T>(private val serializer: KSerializer<T>, val path: String) {
     }
 
     fun link(value: T): String = "https://$HOST$path#${encode(value)}"
+
+    /** The link to send, or null when the other phone would refuse it: offered only if this app reads it back. */
+    fun sendableLink(value: T): String? = link(value).takeIf { fromText(it) != null }
 
     /** The code in a shared link, in the website's `?d=` link, inside a chat message, or bare. */
     fun codeFromLink(text: String): String? {

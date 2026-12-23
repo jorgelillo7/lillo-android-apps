@@ -43,12 +43,14 @@ Without this the app would crash on every start until its data is cleared.
 and nothing for a MAIN intent or no intent. It SHALL return nothing when the app is reopened from
 Recents, where Android delivers the task's first intent again: its link was already taken, and
 importing it twice would bring back something the user deleted since. An app that does not store
-what a link brings SHALL be able to ask for it again (`againFromRecents`).
+what a link brings SHALL be able to ask for it again (`againFromRecents`). `onSharedText` SHALL hand an activity
+the text it was launched with and each one that arrives later, once: not again when it is recreated.
 
 #### Scenario: what launched the app
 - **WHEN** a VIEW intent for a t-page link arrives **THEN** the link is returned
 - **WHEN** a SEND intent of `text/plain` carries "a pack" **THEN** "a pack" is returned
 - **WHEN** the intent is MAIN or null **THEN** nothing is returned
 - **WHEN** a VIEW intent arrives flagged as launched from Recents **THEN** nothing is returned, unless the app asks for it again
-- *Verifies:* `anOpenedLink`, `textSharedToTheApp`, `aPlainLaunchHasNothing`,
+- **WHEN** an activity is launched by a link, gets another and then a plain launch **THEN** it takes the two links, once each; recreated with its saved state, none
+- *Verifies:* `anActivityTakesEachLinkOnce`, `anOpenedLink`, `textSharedToTheApp`, `aPlainLaunchHasNothing`,
   `aLinkIsNotTakenAgainWhenTheAppIsReopenedFromRecents`

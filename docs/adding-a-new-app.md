@@ -14,7 +14,7 @@ and is up to date.
 |---|---|---|---|
 | Kotlin + Compose app | `apps/<app>/` | `apps/decision-wheel/` | The smallest app with every standard piece: `JsonStore`, the About sheet, a ViewModel test, a flow test, screenshots, baseline profile |
 | … with reminders or a widget | `apps/<app>/` | `apps/stadium-events/` | `:core:reminders`, a Glance widget, a WorkManager test application |
-| … with share links | `apps/<app>/` | `apps/tournaments/` | `:core:sharelink`, App Link intake, `LilloShareLink`, `LilloPasteLinkDialog` |
+| … with share links | `apps/<app>/` | `apps/tournaments/` | `:core:sharelink`, App Link intake (`onSharedText`), `LilloShareLink`, `LilloPasteLinkDialog` |
 | Godot engine game | `engine/<game>/` | `engine/minigolf/` | The newest game: the `play/` module, an Android export plugin, store captures |
 
 ## Kotlin + Compose app

@@ -11,15 +11,14 @@ object PackShare {
     const val PATH = "/p/"
     const val QR_MAX_CHARS = ShareLink.QR_MAX_CHARS
 
-    private val links = ShareLink(WordPack.serializer(), PATH)
+    private val links = ShareLink(WordPack.serializer(), PATH) { pack ->
+        pack.copy(entries = WordPacks.tidy(pack.entries)).takeIf(::isWellFormed)
+    }
 
     fun link(pack: WordPack): String = links.link(pack.copy(custom = false))
 
-    /**
-     * The link to send, or null when the receiving phone would refuse it (too many or too long
-     * words, decoys or name): a link is offered only if this app reads it back.
-     */
-    fun sendableLink(pack: WordPack): String? = link(pack).takeIf { fromText(it) != null }
+    /** The link to send, or null when the other phone would refuse it (too many or too long words, decoys or name). */
+    fun sendableLink(pack: WordPack): String? = links.sendableLink(pack.copy(custom = false))
 
     /**
      * The pack in a link, a chat message with one, or a bare code, ready to save as one of the
@@ -29,10 +28,7 @@ object PackShare {
      * hand-made link cannot deal a blank similar word, or the word itself as its similar word.
      */
     fun fromText(text: String, newId: () -> String = { "custom-" + UUID.randomUUID() }): WordPack? =
-        links.fromText(text)
-            ?.let { it.copy(entries = WordPacks.tidy(it.entries)) }
-            ?.takeIf(::isWellFormed)
-            ?.copy(id = newId(), custom = true)
+        links.fromText(text)?.copy(id = newId(), custom = true)
 
     const val MIN_WORDS = 3
     const val MAX_WORDS = 500

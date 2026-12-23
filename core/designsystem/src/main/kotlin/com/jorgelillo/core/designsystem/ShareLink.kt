@@ -13,27 +13,39 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * A share link handed to another phone: the link's QR code with [qrHelp] under it when [showQr]
- * (the link is short enough to scan off a screen), then the [sendLabel] button that calls [onSend].
- * [qrTag] and [sendTag] are the test tags of the QR code and the button.
+ * A share link handed to another phone: the link's QR code with [qrHelp] under it when it is short
+ * enough to scan off a screen ([qrMaxChars]), then the [sendLabel] button that calls [onSend] with
+ * the link. Without a [link] (the other phone would refuse it), only [tooBig], which says why.
+ * [qrTag], [sendTag] and [tooBigTag] are the test tags of the QR code, the button and that line.
  */
 @Composable
 fun LilloShareLink(
-    link: String,
-    showQr: Boolean,
+    link: String?,
+    qrMaxChars: Int,
     qrHelp: String,
     sendLabel: String,
-    onSend: () -> Unit,
+    tooBig: String,
+    onSend: (String) -> Unit,
     qrTag: String,
     sendTag: String,
+    tooBigTag: String,
     modifier: Modifier = Modifier
 ) {
+    if (link == null) {
+        Text(
+            tooBig,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = modifier.testTag(tooBigTag)
+        )
+        return
+    }
     Column(
         modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (showQr) {
+        if (link.length <= qrMaxChars) {
             LilloQrCode(link, Modifier.testTag(qrTag))
             Text(
                 qrHelp,
@@ -42,6 +54,6 @@ fun LilloShareLink(
                 textAlign = TextAlign.Center
             )
         }
-        LilloBigButton(sendLabel, onSend, modifier = Modifier.testTag(sendTag))
+        LilloBigButton(sendLabel, { onSend(link) }, modifier = Modifier.testTag(sendTag))
     }
 }

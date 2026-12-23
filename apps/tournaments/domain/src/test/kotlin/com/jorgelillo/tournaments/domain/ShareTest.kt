@@ -39,7 +39,7 @@ class ShareTest {
     @Test
     fun onlyATournamentTheOtherPhoneAcceptsCanBeSent() {
         val t = played()
-        assertEquals(t, Share.decode(Share.codeFromLink(Share.sendableLink(t)!!)!!))
+        assertEquals(t, Share.fromText(Share.sendableLink(t)!!))
         val tooLong = t.copy(matches = t.matches.map { it.copy(comment = "x".repeat(Share.MAX_COMMENT + 1)) })
         assertEquals(null, Share.sendableLink(tooLong))
     }
@@ -76,11 +76,11 @@ class ShareTest {
         val t = played()
         val link = Share.link(t)
         assertTrue(link.startsWith("https://jorgelillo7.github.io/t/#1"))
-        assertEquals(t, Share.decode(Share.codeFromLink(link)!!))
-        assertEquals(t, Share.decode(Share.codeFromLink(Share.encode(t))!!))
+        assertEquals(t, Share.fromText(link))
+        assertEquals(t, Share.fromText(Share.encode(t)))
         // The website's "open in the app" button passes it as ?d= (URL-encoded).
         val viaWebsite = "https://jorgelillo7.github.io/t/?d=" + java.net.URLEncoder.encode(Share.encode(t), "UTF-8")
-        assertEquals(t, Share.decode(Share.codeFromLink(viaWebsite)!!))
+        assertEquals(t, Share.fromText(viaWebsite))
     }
 
     @Test
@@ -88,7 +88,7 @@ class ShareTest {
         assertNull(Share.decode(""))
         assertNull(Share.decode("1notbase64!!"))
         assertNull(Share.decode(Share.encode(played()).dropLast(20)))
-        assertNull(Share.codeFromLink("https://example.com/"))
+        assertNull(Share.fromText("https://example.com/"))
     }
 
     @Test
@@ -159,7 +159,10 @@ class ShareTest {
             it.isNotBlank()
         }
         lines.chunked(3).forEach { (label, code, content) ->
-            assertEquals(content.dropLast(1) + ", dropped=[])", Share.decode(code)?.toString(), label)
+            val read = checkNotNull(Share.decode(code)) { label }
+            assertEquals(content.dropLast(1) + ", dropped=[])", read.toString(), label)
+            assertEquals(read, Share.fromText("¡Mira! https://jorgelillo7.github.io/t/#$code"), label)
+            assertEquals(code, Share.encode(read), "$label: this app writes the released app's very link")
         }
     }
 

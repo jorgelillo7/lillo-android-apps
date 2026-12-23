@@ -13,7 +13,7 @@ object Share {
     const val PATH = "/t/"
     const val QR_MAX_CHARS = ShareLink.QR_MAX_CHARS
 
-    private val links = ShareLink(Tournament.serializer(), PATH)
+    private val links = ShareLink(Tournament.serializer(), PATH) { it.takeIf(::isWellFormed) }
 
     fun encode(t: Tournament): String = links.encode(t)
 
@@ -22,7 +22,7 @@ object Share {
      * one the app could have made ([isWellFormed]): a link is untrusted input, and what it holds is
      * stored and drawn as is.
      */
-    fun decode(code: String): Tournament? = links.decode(code)?.takeIf(::isWellFormed)
+    fun decode(code: String): Tournament? = links.decode(code)
 
     /** Longest texts the app lets anyone type: a link may carry nothing longer. */
     const val MAX_ID = 64
@@ -95,9 +95,9 @@ object Share {
 
     fun link(t: Tournament): String = links.link(t)
 
-    /** The link to send, or null when the other phone would refuse it: offered only if this app reads it back. */
-    fun sendableLink(t: Tournament): String? = link(t).takeIf { link -> codeFromLink(link)?.let(::decode) != null }
+    /** The link to send, or null when the other phone would refuse it. */
+    fun sendableLink(t: Tournament): String? = links.sendableLink(t)
 
-    /** The code in a shared link, the website's `?d=` link, a chat message or a bare code. */
-    fun codeFromLink(link: String): String? = links.codeFromLink(link)
+    /** The tournament in a shared link, the website's `?d=` link, a chat message or a bare code; null if [decode] refuses it. */
+    fun fromText(text: String): Tournament? = links.fromText(text)
 }
