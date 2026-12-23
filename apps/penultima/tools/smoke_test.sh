@@ -17,14 +17,19 @@ NO_TABLE="https://penultima.jorgelillo.workers.dev/m/SmokeTestNoSuchTable00"
 airplane() { "$ADB" shell cmd connectivity airplane-mode "$1"; }
 trap 'airplane disable' EXIT
 
-# The step's verdict: the notice is up, or another app (a browser) has the page. Sets WHERE.
-HOME_APP="$("$ADB" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1 | cut -d/ -f1 | tr -d '\r')"
+# The step's verdict: the notice is up, or the page went to the app that opens web links. Sets WHERE.
+# A test image may have one app as its home screen and as its only answer to a web link.
+answers() { "$ADB" shell cmd package resolve-activity --brief "$@" | tail -1 | cut -d/ -f1 | tr -d '\r'; }
+HOME_APP="$(answers -a android.intent.action.MAIN -c android.intent.category.HOME)"
+WEB_APP="$(answers -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.com/)"
 where() {
   local top
   if on_screen notice_no_browser; then WHERE=notice; return; fi
   top="$("$ADB" shell dumpsys activity activities | grep -m1 -E "topResumedActivity=|mResumedActivity:" | sed -E 's/.* ([^ ]+)\/[^ ]+ .*/\1/' || true)"
   case "$top" in
-    "$PKG"|"$HOME_APP"|"") WHERE="nowhere (on top: ${top:-nothing})" ;;
+    "$PKG"|"") WHERE="nowhere (on top: ${top:-nothing})" ;;
+    "$WEB_APP") WHERE=browser ;;
+    "$HOME_APP") WHERE="nowhere (on top: the home screen, $top)" ;;
     *) WHERE=browser ;;
   esac
 }
@@ -58,4 +63,4 @@ ok=1
 [ "$offline_ok" = 1 ] && [ "$gone" = 1 ] || ok=0
 case "$start" in notice|browser) ;; *) ok=0 ;; esac
 case "$link" in notice|browser) ;; *) ok=0 ;; esac
-smoke_finish "$ok" "offline notice: $offline_ok, gone when back online: $gone, from the icon: $start, from a table's link: $link"
+smoke_finish "$ok" "offline notice: $offline_ok, gone when back online: $gone, from the icon: $start, from a table's link: $link (web links go to: ${WEB_APP:-nobody}, home: $HOME_APP)"
