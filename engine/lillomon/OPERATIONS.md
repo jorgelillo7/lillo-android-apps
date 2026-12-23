@@ -69,7 +69,8 @@ English, and the release notes. To redraw the graphics:
 ```bash
 .venv/bin/python engine/lillomon/tools/art/icon.py --cut           # the mascot's close-up, cut again from tools/art/source/icon/ (without --cut: a new billed drawing)
 .venv/bin/python engine/lillomon/tools/generate_icon.py            # assets/icons/ and store/play-icon-512.png
-engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game
+engine/lillomon/tools/capture_store_screenshots.sh                 # store/raw[-tablet]/<locale>/, every shot from a new game and the foldable set
+engine/lillomon/tools/capture_store_screenshots.sh --foldables   # only store/raw-foldable/<locale>/ (3)
 .venv/bin/python engine/lillomon/tools/generate_store_assets.py    # play/src/main/play/listings/
 ```
 

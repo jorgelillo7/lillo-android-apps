@@ -1922,6 +1922,31 @@ func test_every_choice_of_a_fight_is_on_a_foldable_s_screens() -> void:
 	game.battle_view.visible = false
 
 
+func test_the_trainer_never_covers_the_foe_s_box() -> void:
+	var screen := SubViewport.new()
+	add_child_autofree(screen)
+	game.reparent(screen)
+	var foe := LillomonMonster.new("nocturcio", 7)
+	for full: bool in [false, true]:
+		if full:
+			foe.state = "deslumbrado"
+			foe.state_turns = 3
+			foe.stages = {"attack": 6, "defence": -6, "speed": 6}
+		for shape: Vector2i in [Vector2i(720, 1152), Vector2i(720, 1280), Vector2i(720, 1560)]:
+			screen.size = shape
+			var view: LillomonBattleView = game.battle_view
+			view.texts = game.texts
+			view.trainer = "rival"
+			view.start(LillomonBattle.new([LillomonMonster.new("pinzarro", 9)] as Array[LillomonMonster], [foe], false, 0, game.save.bag), "")
+			for frame in 4:
+				await get_tree().process_frame
+			var side: Dictionary = view._sides.foe
+			var figure: TextureRect = side.spot.get_children().filter(func(c: Node) -> bool: return c is TextureRect and c.size == view._trainer_size())[0]
+			assert_gte(figure.global_position.y, side.box.get_global_rect().end.y, "%s, chips %s: under the box" % [shape, full])
+			assert_lte(figure.get_global_rect().end.y, view._message.global_position.y, "%s, chips %s: over the words" % [shape, full])
+	game.battle_view.visible = false
+
+
 func test_the_buttons_of_a_fight_stay_on_every_sideways_screen_with_every_chip_up() -> void:
 	game.save.party = [LillomonMonster.new("chispin", 15)]
 	var foe := LillomonMonster.new("sedalia", 23)
