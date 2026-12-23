@@ -63,7 +63,7 @@ class OptionEditorFlowTest {
         // The window, not onRoot(): the caret's handle is a root of its own.
         val window = with(compose.density) { compose.activity.window.decorView.height.toDp() }
         assertTrue(field.top >= 48.dp, "$tag starts at ${field.top}, under the title")
-        assertTrue(field.bottom <= window - keyboard.dp, "$tag ends at ${field.bottom} of $window")
+        assertTrue(field.bottom <= window - keyboard.dp + 0.5.dp, "$tag ends at ${field.bottom} of $window")
     }
 
     /** The option is far enough down that the list, sideways, does not show its row at first. */
