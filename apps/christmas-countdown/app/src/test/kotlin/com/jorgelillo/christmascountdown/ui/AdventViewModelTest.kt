@@ -35,7 +35,10 @@ class AdventViewModelTest {
     @Test
     fun opensOnlyUnlockedDoorsKeepsThemForTheYearAndFollowsTheDay() = runTest {
         var today = LocalDate.of(2026, 12, 5)
-        val vm = AdventViewModel(settings) { today }.also { main.cancelAtEnd(it.viewModelScope) }
+        var widgetUpdates = 0
+        val vm = AdventViewModel(settings, onOpened = {
+            widgetUpdates++
+        }) { today }.also { main.cancelAtEnd(it.viewModelScope) }
         vm.uiState.test(timeout = StoreTimeout) {
             awaitMatching { it.unlockedDoors == 5 }
 
@@ -44,6 +47,16 @@ class AdventViewModelTest {
             vm.open(5)
             val opened = awaitMatching { 5 in it.openedDoors }
             assertFalse(6 in opened.openedDoors, "a locked door is never stored as opened")
+
+            // A plan done, undone and done; a door still locked has none.
+            vm.setDone(6, done = true)
+            vm.setDone(5, done = true)
+            assertEquals(setOf(5), awaitMatching { it.donePlans.isNotEmpty() }.donePlans)
+            vm.setDone(5, done = false)
+            awaitMatching { it.donePlans.isEmpty() }
+            vm.setDone(5, done = true)
+            awaitMatching { 5 in it.donePlans }
+            assertEquals(1, widgetUpdates, "the widget hears of the opened door")
 
             // Back in the app the next morning: one more door, the opened one still open.
             today = LocalDate.of(2026, 12, 6)
@@ -57,6 +70,7 @@ class AdventViewModelTest {
             vm.checkToday()
             val newYear = awaitMatching { it.unlockedDoors == 0 }
             assertEquals(emptySet(), newYear.openedDoors)
+            assertEquals(emptySet(), newYear.donePlans)
             assertFalse(newYear.isSeason)
             cancelAndIgnoreRemainingEvents()
         }

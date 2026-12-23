@@ -8,6 +8,7 @@ import com.jorgelillo.core.platform.JsonStore
 import com.jorgelillo.core.testing.MainDispatcherRule
 import com.jorgelillo.core.testing.awaitMatching
 import com.jorgelillo.decisionwheel.domain.AppState
+import com.jorgelillo.decisionwheel.domain.Decision
 import com.jorgelillo.decisionwheel.domain.Wheel
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -60,6 +61,20 @@ class WheelsViewModelTest {
             vm.delete("dinner")
             val state = awaitMatching { it.wheels.size == 1 }
             assertEquals(listOf("movie"), state.history.map { it.wheelId })
+        }
+    }
+
+    /** One with no option is neither stored nor shown, wherever it came from. */
+    @Test
+    fun aBlankDecisionIsIgnored() = runTest {
+        val before = AppState(listOf(dinner), listOf(Decision("dinner", "", 2), Decision("dinner", "Pizza", 1)))
+        assertEquals("Pizza", before.withoutBlankDecisions().lastResult?.first?.option)
+        val vm = viewModel()
+        vm.state.filterNotNull().test {
+            vm.accept("dinner", " ")
+            vm.accept("dinner", "Pizza")
+            assertEquals(listOf("Pizza"), awaitMatching { it.history.isNotEmpty() }.history.map { it.option })
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

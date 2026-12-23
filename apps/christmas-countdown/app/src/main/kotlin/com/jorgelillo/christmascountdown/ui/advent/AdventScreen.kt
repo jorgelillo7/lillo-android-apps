@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jorgelillo.christmascountdown.R
+import com.jorgelillo.christmascountdown.domain.AdventCalendar
 import com.jorgelillo.christmascountdown.domain.AdventDoor
 import com.jorgelillo.christmascountdown.ui.about.PLAY_STORE_URL
 import com.jorgelillo.christmascountdown.ui.theme.ChristmasColors
@@ -61,13 +65,14 @@ import com.jorgelillo.core.designsystem.isWideScreen
 import com.jorgelillo.core.designsystem.rememberLinkOpener
 import com.jorgelillo.core.platform.shareText
 
-private enum class DoorState { Locked, Openable, Opened }
+private enum class DoorState { Locked, Openable, Opened, Done }
 
 @Composable
 internal fun AdventScreen(
     state: AdventUiState,
     canOpen: (Int) -> Boolean,
     onOpen: (Int) -> Unit,
+    onDone: (door: Int, done: Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -92,15 +97,25 @@ internal fun AdventScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             LilloScreenHeader(
                 title = stringResource(R.string.advent_title),
-                subtitle = stringResource(
-                    if (state.isSeason) R.string.advent_subtitle_season else R.string.advent_subtitle_locked
-                ),
+                subtitle = when {
+                    !state.isSeason -> stringResource(R.string.advent_subtitle_locked)
+
+                    state.donePlans.isEmpty() -> stringResource(R.string.advent_subtitle_season)
+
+                    else -> pluralStringResource(
+                        R.plurals.advent_subtitle_done,
+                        state.donePlans.size,
+                        state.donePlans.size,
+                        AdventCalendar.DOORS
+                    )
+                },
                 illustration = { size -> LilloIllustration(R.drawable.art_advent, size) },
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }
         items(state.doorOrder, key = { it }) { door ->
             val doorState = when {
+                door in state.donePlans -> DoorState.Done
                 door in state.openedDoors -> DoorState.Opened
                 canOpen(door) -> DoorState.Openable
                 else -> DoorState.Locked
@@ -149,28 +164,41 @@ internal fun AdventScreen(
             icon = { Text(if (content is AdventDoor.Song) "🎶" else "🎁", fontSize = 40.sp) },
             title = { Text(stringResource(R.string.advent_door, door)) },
             text = {
-                when (content) {
-                    is AdventDoor.Activity -> Text(
-                        stringResource(content.activity.text()),
-                        textAlign = TextAlign.Center
-                    )
-
-                    // Scrolls so "Listen" stays reachable on a landscape phone.
-                    is AdventDoor.Song -> Column(
-                        Modifier.verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(stringResource(R.string.advent_song_title), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(R.string.advent_song_text, content.song.title, content.song.artist),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 8.dp)
+                // Scrolls so its buttons stay reachable on a landscape phone.
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    when (content) {
+                        is AdventDoor.Activity -> Text(
+                            stringResource(content.activity.text()),
+                            textAlign = TextAlign.Center
                         )
-                        Button(
-                            onClick = { openLink(content.song.url) },
-                            modifier = Modifier.padding(top = 12.dp).testTag("advent_play")
-                        ) { Text("▶ " + stringResource(R.string.advent_song_play)) }
+
+                        is AdventDoor.Song -> {
+                            Text(
+                                stringResource(R.string.advent_song_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                stringResource(R.string.advent_song_text, content.song.title, content.song.artist),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                            Button(
+                                onClick = { openLink(content.song.url) },
+                                modifier = Modifier.padding(top = 12.dp).testTag("advent_play")
+                            ) { Text("▶ " + stringResource(R.string.advent_song_play)) }
+                        }
                     }
+                    val done = door in state.donePlans
+                    FilterChip(
+                        selected = done,
+                        onClick = { onDone(door, !done) },
+                        label = { Text(stringResource(if (done) R.string.advent_done else R.string.advent_mark_done)) },
+                        leadingIcon = { Text(if (done) "⭐" else "☆", Modifier.clearAndSetSemantics { }) },
+                        modifier = Modifier.padding(top = 12.dp).testTag("advent_done")
+                    )
                 }
             }
         )
@@ -182,6 +210,7 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
     val description = stringResource(
         when (state) {
             DoorState.Opened -> R.string.advent_door_opened
+            DoorState.Done -> R.string.advent_door_done
             DoorState.Openable -> R.string.advent_door_openable
             DoorState.Locked -> R.string.advent_door_locked
         },
@@ -192,13 +221,14 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
     val background = Brush.linearGradient(
         when (state) {
             DoorState.Openable -> ChristmasColors.DoorOpenable
-            DoorState.Opened -> look.doorOpened
+            DoorState.Opened, DoorState.Done -> look.doorOpened
             DoorState.Locked -> look.doorLocked
         }
     )
     val borderColor = when (state) {
         DoorState.Openable -> ChristmasColors.Gold
         DoorState.Opened -> look.doorOpenedBorder
+        DoorState.Done -> ChristmasColors.Gold
         DoorState.Locked -> look.doorLockedBorder
     }
     Box(
@@ -217,7 +247,7 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
             style = MaterialTheme.typography.headlineMedium,
             color = when (state) {
                 DoorState.Locked -> look.doorLockedText
-                DoorState.Opened -> look.doorOpenedText
+                DoorState.Opened, DoorState.Done -> look.doorOpenedText
                 DoorState.Openable -> Color.White
             }
         )
@@ -229,8 +259,8 @@ private fun Door(number: Int, state: DoorState, onClick: () -> Unit) {
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(12.dp)
             )
 
-            DoorState.Opened -> Text(
-                text = "🎁",
+            DoorState.Opened, DoorState.Done -> Text(
+                text = if (state == DoorState.Done) "⭐" else "🎁",
                 // Sized like the lock: a corner mark, not text that grows into the number.
                 fontSize = with(LocalDensity.current) { 14.dp.toSp() },
                 modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).clearAndSetSemantics { }

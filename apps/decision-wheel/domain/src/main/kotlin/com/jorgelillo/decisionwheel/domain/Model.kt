@@ -8,8 +8,14 @@ data class Wheel(
     val name: String,
     val options: List<String>,
     /** Starred: listed first and offered as a launcher shortcut. */
-    val favorite: Boolean = false
-)
+    val favorite: Boolean = false,
+    /** Options with more chances than one, as "×2" or "×3" in the editor; the rest have one. */
+    val chances: Map<String, Int> = emptyMap()
+) {
+    companion object {
+        const val MAX_CHANCES = 3
+    }
+}
 
 /** A result the user accepted ("Let's go!"). Only accepted results count as history. */
 @Serializable
@@ -28,7 +34,12 @@ data class AppState(
         it.wheelId == wheelId
     }.sortedByDescending { it.atEpochMillis }
 
-    fun withDecision(decision: Decision): AppState = copy(history = (listOf(decision) + history).take(MAX_HISTORY))
+    /** A decision with no option (a tap on a card already fading) is none. */
+    fun withDecision(decision: Decision): AppState =
+        copy(history = (listOf(decision) + history).take(MAX_HISTORY)).withoutBlankDecisions()
+
+    fun withoutBlankDecisions(): AppState =
+        if (history.none { it.option.isBlank() }) this else copy(history = history.filter { it.option.isNotBlank() })
 
     /** The latest decision whose wheel is still here, with that wheel; null when there is none. */
     val lastResult: Pair<Decision, Wheel>?

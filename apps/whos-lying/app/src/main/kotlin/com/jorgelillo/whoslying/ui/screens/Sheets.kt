@@ -247,7 +247,13 @@ internal fun ReportSheet(word: String, decoy: String?, pack: String, language: S
 /** Settings and about: language, rules, sharing, rating and privacy. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: () -> Unit, onDismiss: () -> Unit) {
+internal fun SettingsSheet(
+    onHowTo: () -> Unit,
+    onModes: () -> Unit,
+    onStats: () -> Unit,
+    onWelcome: () -> Unit,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val openLink = rememberLinkOpener()
     var pickLanguage by rememberSaveable { mutableStateOf(false) }
@@ -287,6 +293,10 @@ internal fun SettingsSheet(onHowTo: () -> Unit, onModes: () -> Unit, onWelcome: 
         ) {
             onDismiss()
             onModes()
+        }
+        SettingsRow(RowIcon.Art(R.drawable.art_podium), stringResource(R.string.stats_title), null, "settings_stats") {
+            onDismiss()
+            onStats()
         }
         SettingsRow(
             RowIcon.Of(rememberVectorPainter(Icons.Filled.Share)),

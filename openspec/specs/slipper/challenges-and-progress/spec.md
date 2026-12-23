@@ -102,7 +102,7 @@ home's button, the result and its picture SHALL say so ("🔥 4 days"). It SHALL
 day after the last one, until that day passes without playing; then the next run of the day starts
 at one. A save from before streaks counts its last day played. A date one or two days before the last one
 played (a flight west, a corrected clock) SHALL change neither the streak nor the day it was last played,
-and the home SHALL keep showing it; further back than that the clock had been ahead, and it starts again
+and the home SHALL keep showing it, with the same run of the day, already played and with its best; further back than that the clock had been ahead, and it starts again
 from that day. The home SHALL move to the new day when the app comes back and at midnight.
 
 #### Scenario: a streak
@@ -114,7 +114,9 @@ from that day. The home SHALL move to the new day when the app comes back and at
 #### Scenario: the date goes back
 - **WHEN** a streak of 2 meets a date one or two days before its last day **THEN** the home still shows 2, runs of the day leave it as it is, and the day after the last one makes it 3; three days before, it starts at 1
 - **WHEN** the errands of a day are done and the date goes back one or two days **THEN** the same errands show, done, and pay nothing more; three days before, that day's are new
-- *Verifies:* `aDateSetBackADayOrTwoKeepsTheStreakAndPaysNoErrandTwice`
+- **WHEN** the run of the day is played after the date went back a day **THEN** it is the one played last, the home does not mark it as not played, and a better score is a record and its best
+- *Verifies:* `aDateSetBackADayOrTwoKeepsTheStreakAndPaysNoErrandTwice`,
+  `afterTheDateGoesBackTheRunOfTheDayIsStillTheOnePlayed`
 
 #### Scenario: a new day with the app open
 - **WHEN** the app comes back on another day **THEN** the home shows the new day's run and errands

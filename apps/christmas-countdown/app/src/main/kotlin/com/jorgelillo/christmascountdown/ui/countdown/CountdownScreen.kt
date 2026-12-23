@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -211,17 +213,31 @@ private fun HeroNumber(value: String) {
     )
 }
 
+/** [style]'s size, or as much less as its line needs. */
+private fun shrinking(style: TextStyle) =
+    TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
+
 @Composable
 private fun TimeUnitCard(value: Int, label: String, modifier: Modifier = Modifier) {
     GlassCard(modifier = modifier) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "%02d".format(value), style = MaterialTheme.typography.displaySmall)
+            // Three cards share a small screen: with the largest text both lines shrink to stay whole.
+            Text(
+                text = "%02d".format(value),
+                style = MaterialTheme.typography.displaySmall,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = shrinking(MaterialTheme.typography.displaySmall)
+            )
             Text(
                 text = label.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = shrinking(MaterialTheme.typography.labelSmall),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

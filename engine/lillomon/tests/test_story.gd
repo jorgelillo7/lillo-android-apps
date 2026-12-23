@@ -915,22 +915,26 @@ func test_a_controller_s_a_talks_and_presses_and_its_b_goes_back() -> void:
 	assert_false(game.dialog.visible, "A finishes the line and closes it")
 
 
+## The button of the team screen on show that says `words`, null for none.
+func _team_button_saying(words: String) -> Button:
+	for b: Node in game.screens.find_children("*", "Button", true, false):
+		if not b.is_queued_for_deletion() and (b as Button).text == words:
+			return b
+	return null
+
+
 func test_the_sound_switch_takes_no_press_meant_for_the_team_button() -> void:
 	game.save.party = _strong()
-	game.screens.close()
-	LillomonSound.switch(true)
-	game.screens.show_team(game.save)
-	var button := func() -> BaseButton:
-		for b: Node in game.screens.find_children("*", "BaseButton", true, false):
-			if not b.is_queued_for_deletion() and b is Button and (b as Button).text == game.texts.t("sound_on"):
-				return b
-		return null
-	button.call().pressed.emit()
-	assert_true(LillomonSound.on(), "the second tap on Team leaves the sound on")
-	await wait_seconds(0.5)
-	button.call().pressed.emit()
-	assert_false(LillomonSound.on(), "and a press of its own turns it off")
-	LillomonSound.switch(true)
+	for what: String in ["effects", "music"]:
+		game.screens.close()
+		LillomonSound.switch(what, true)
+		game.screens.show_team(game.save)
+		_team_button_saying(game.texts.t(what + "_on")).pressed.emit()
+		assert_true(LillomonSound.on(what), "the second tap on Team leaves the %s on" % what)
+		await wait_seconds(0.5)
+		_team_button_saying(game.texts.t(what + "_on")).pressed.emit()
+		assert_false(LillomonSound.on(what), "and a press of its own turns it off")
+		LillomonSound.switch(what, true)
 	game.screens.close()
 
 
@@ -1030,6 +1034,33 @@ func test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_sc
 	var room := Rect2(game.world.position, Vector2(LillomonMaps.size("luisin")) * LillomonWorld.TILE * game.world.zoom)
 	var seat: Rect2 = game.place_seat(get_viewport().get_visible_rect().size, room, game._written(game.place, -1.0))
 	assert_eq(game.place.position, seat.position, "and it is written where that says")
+
+
+func test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral() -> void:
+	for language: String in ["es", "en"]:
+		for size: Vector2i in [Vector2i(1560, 720), Vector2i(1280, 720), Vector2i(960, 720), Vector2i(827, 720), Vector2i(720, 1560)]:
+			var port := SubViewport.new()
+			port.size = size
+			add_child_autofree(port)
+			var there: Node = load("res://main.tscn").instantiate()
+			there.texts = LillomonTexts.for_language(language)
+			port.add_child(there)
+			await get_tree().process_frame
+			there.save.party = _strong()
+			there.save.flags["rival"] = true
+			there.save.map = "catedral"
+			there.save.at = Vector2i(9, 9)
+			there.screens.close()
+			there._enter_world()
+			await wait_process_frames(3)
+			var pills: Array = [there.place, there.goal].map(func(l: Label) -> Rect2: return (l.get_node("Pill") as Panel).get_global_rect())
+			assert_false(pills[0].intersects(pills[1]), "%s at %s: %s" % [language, size, pills])
+			# What the label draws, not what the game measured: its own lines end inside its pill.
+			for i in 2:
+				var l: Label = [there.place, there.goal][i]
+				var ends := l.global_position.y + l.get_line_count() * l.get_line_height()
+				assert_lte(ends, pills[i].end.y + 1.0, "%s at %s: %d lines inside their pill" % [language, size, l.get_line_count()])
+				assert_lte(ends, float(size.y), "%s at %s: whole on screen" % [language, size])
 
 
 func test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room() -> void:
@@ -1948,25 +1979,20 @@ func test_the_pad_gives_way_to_a_line_and_comes_back() -> void:
 	assert_false(game.team_button.visible)
 
 
-func test_sound_is_switched_off_and_on_from_the_team_screen_and_kept() -> void:
+func test_effects_and_music_are_switched_apart_from_the_team_screen_and_kept() -> void:
 	game.save.party = _strong()
-	assert_true(LillomonSound.on())
-	game.screens.show_team(game.save)
-	var buttons: Array = game.screens.find_children("*", "Button", true, false)
-	var sound: Array = buttons.filter(func(b: Button) -> bool: return b.text == game.texts.t("sound_on"))
-	assert_eq(sound.size(), 1, "beside the text speed")
-	sound[0].pressed.emit()
-	assert_false(LillomonSound.on())
-	assert_false(LillomonSound.audio.sound_on)
-	assert_false(LillomonSound.audio.music_on)
-	assert_false(LilloSettings.read("sound", true), "kept")
-	assert_false(LilloSettings.read("music", true))
-	await get_tree().process_frame
-	var again: Array = game.screens.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == game.texts.t("sound_off"))
-	assert_eq(again.size(), 1, "the button says it is off")
-	again[0].pressed.emit()
-	assert_true(LillomonSound.on())
-	assert_true(LilloSettings.read("sound", false))
+	for pair: Array in [["effects", "sound", "music"], ["music", "music", "effects"]]:
+		game.screens.show_team(game.save)
+		_team_button_saying(game.texts.t(pair[0] + "_on")).pressed.emit()
+		assert_false(LillomonSound.on(pair[0]))
+		assert_true(LillomonSound.on(pair[2]), "the other goes on")
+		assert_false(LilloSettings.read(pair[1], true), "kept, where a released game kept it")
+		await get_tree().process_frame
+		var again := _team_button_saying(game.texts.t(pair[0] + "_off"))
+		assert_not_null(again, "the button says it is off")
+		again.pressed.emit()
+		assert_true(LillomonSound.on(pair[0]))
+		assert_true(LilloSettings.read(pair[1], false))
 
 
 func test_a_tap_that_closes_the_talk_does_not_start_it_again() -> void:
@@ -2271,6 +2297,10 @@ func test_a_lost_fight_is_never_saved_with_the_team_down() -> void:
 		else:
 			game._interacted("person", "rival")
 		await _play(func() -> bool: return game.battle_view.visible)
+		# Out of reach: the rival's own team loses to this one now and then.
+		for foe: LillomonMonster in game.battle_view.battle.foes:
+			foe.level = 40
+			foe.restore()
 		var wrong := []
 		var woke := [false]
 		await _play(func() -> bool:
@@ -2349,3 +2379,179 @@ func test_a_bestiary_page_shows_what_both_elements_say() -> void:
 	for row: String in ["beats", "loses_to"]:
 		var shown: Node = game.screens.find_child(row, true, false)
 		assert_eq(shown.get_child_count(), 3, "%s: its words and two elements" % row)
+
+
+func test_a_bestiary_page_says_where_a_creature_lives_and_only_for_one_met() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game.save.meet("nocturcio")
+	game.save.meet("chivasco")
+	game.save.meet("murallon")
+	var says := func(id: String) -> String:
+		game.screens.show_entry(game.save, id, 1)
+		return (game.screens.get_child(game.screens.get_child_count() - 1).find_child("Home", true, false) as Label).text
+	assert_string_contains(says.call("nocturcio"), game.texts.t("map_humedal") + " (de noche)", "met, though never had")
+	assert_string_contains(says.call("chivasco"), game.texts.t("map_granja") + " (rara vez)")
+	assert_eq(says.call("murallon"), game.texts.t("lives_nowhere"), "one that only grows into it")
+	game.screens.show_bestiary(game.save)
+	var cards: Array = game.screens.get_child(game.screens.get_child_count() - 1).find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.disabled)
+	assert_eq(cards.size(), LillomonBestiary.SPECIES.size() - game.save.seen.size(), "a page never met does not open")
+
+
+func test_the_chart_and_the_help_fit_every_screen_over_a_fight() -> void:
+	for size: Vector2i in [Vector2i(720, 1560), Vector2i(1560, 720), Vector2i(827, 720), Vector2i(720, 800)]:
+		var port := SubViewport.new()
+		port.size = size
+		add_child_autofree(port)
+		var view := LillomonBattleView.new()
+		view.texts = game.texts
+		port.add_child(view)
+		view.start(LillomonBattle.new([LillomonMonster.new("acequion", 40)], [LillomonMonster.new("ciguin", 3)], true, 0, {}), "")
+		for open: Callable in [view._open_elements, view._open_help]:
+			open.call()
+			await wait_process_frames(4)
+			var panel: Control = view._overlay.find_children("*", "PanelContainer", true, false)[0]
+			assert_true(Rect2(Vector2.ZERO, size).encloses(panel.get_global_rect()), "%s at %s" % [open.get_method(), size])
+			assert_gt(panel.get_global_transform().get_scale().y, 0.7, "%s at %s stays readable" % [open.get_method(), size])
+
+
+func test_a_place_says_how_many_of_its_lillomon_have_been_met() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 5)]
+	game.save.flags["rival"] = true
+	game.save.map = "humedal"
+	game.save.at = Vector2i(10, 2)
+	game.save.note_owned()
+	game.save.meet("nocturcio")
+	game.save.meet("murallon")
+	game._enter_world()
+	assert_eq(game.place.text, "%s\n%s" % [game.texts.t("map_humedal"), game.texts.t("place_met") % [2, 5]],
+		"the night's and the rare one are counted, never named")
+	game.save.map = "casco"
+	game.save.at = Vector2i(22, 5)
+	game._enter_world()
+	assert_eq(game.place.text, game.texts.t("map_casco"), "a place with no grass says its name alone")
+
+
+func test_the_chart_of_elements_opens_from_the_team_and_from_a_fight() -> void:
+	game.save.party = _strong()
+	game.screens.show_team(game.save)
+	_team_button_saying(game.texts.t("elements")).pressed.emit()
+	var chart: Control = game.screens.get_child(game.screens.get_child_count() - 1).find_child("ElementChart", true, false)
+	for element: String in LillomonElements.BEATS:
+		for half: Array in [["Beats", LillomonElements.beats([element])], ["LosesTo", LillomonElements.loses_to([element])]]:
+			var said: Array = chart.find_child(element, true, false).get_node(NodePath(half[0])).find_children("*", "Label", true, false).map(
+				func(l: Label) -> String: return l.text)
+			assert_eq(said, half[1].map(func(e: String) -> String: return game.texts.t("element_" + e)), "%s %s" % [element, half[0]])
+	game._enter_world()
+	game._back()
+	assert_not_null(_team_button_saying(game.texts.t("elements")), "back to the team")
+	game.screens.close()
+	var battle := LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 3)], true, 0, game.save.bag)
+	game.battle_view.texts = game.texts
+	game.battle_view.start(battle, "")
+	await get_tree().process_frame
+	game.battle_view._open_help()
+	for b: Button in game.battle_view._overlay.find_children("*", "Button", true, false):
+		if b.text == game.texts.t("elements"):
+			b.pressed.emit()
+			break
+	assert_not_null(game.battle_view._overlay.find_child("ElementChart", true, false))
+	game.battle_view.back()
+	assert_null(game.battle_view._overlay, "and back closes it")
+	game.battle_view.visible = false
+
+
+## A wild `species` at `level` caught with the team full, all at level 12 but one at 9, and the box
+## holding a lucerna. Ends with the fight over and everything told, or asked.
+func _catch(species: String, level: int) -> LillomonMonster:
+	game.save.party = ["ciguin", "liebarro", "latacol", "cardillo", "chispin"].map(func(id: String) -> LillomonMonster:
+		return LillomonMonster.new(id, 12))
+	game.save.party[3].level = 9
+	game.save.party[3].hp = game.save.party[3].max_hp()
+	game.save.box = [LillomonMonster.new("lucerna", 4)]
+	game.save.note_owned()
+	game.save.captures = 5
+	game.save.flags["rival"] = true
+	game.save.flags["rematch"] = true
+	game.screens.close()
+	game._enter_world()
+	game._fight(LillomonMonster.new(species, level), true, "")
+	await _play(func() -> bool: return game.battle_view.visible and not game.battle_view._busy)
+	var battle: LillomonBattle = game.battle_view.battle
+	battle.caught = battle.foe
+	battle.caught.hp = 0
+	game.battle_view._end(true, false)
+	await _play(func() -> bool: return _free() or (game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1))
+	assert_eq(_put_away().box.size(), 2, "the capture is kept before any question")
+	return battle.caught
+
+
+## A cangrillo, which the player never had, caught with the team full, and the question answered.
+func _catch_with_a_full_team(answer: int) -> LillomonMonster:
+	var caught: LillomonMonster = await _catch("cangrillo", 3)
+	assert_eq(game.dialog._lines, ["%s %s" % [game.texts.t("swap_ask") % caught.name(), game.texts.t("swap_worn")]],
+		"it comes at no health, and the question says so")
+	game.dialog.answer(answer)
+	await get_tree().process_frame
+	return caught
+
+
+func test_the_swap_is_offered_only_for_a_new_species_or_a_stronger_creature() -> void:
+	for case: Array in [["cangrillo", 3, true, "a species never had"], ["ciguin", 10, true, "above the lowest of the team"],
+			["ciguin", 9, false, "one more, no better than the lowest"]]:
+		await _catch(case[0], case[1])
+		assert_eq(game.dialog.asking, case[2], case[3])
+		if game.dialog.asking:
+			game.dialog.answer(1)
+			await _play(_free)
+
+
+func test_a_controller_starts_on_the_team_with_a_newcomer_in_hand() -> void:
+	game.keys.active = true
+	var newcomer: LillomonMonster = await _catch_with_a_full_team(0)
+	await wait_process_frames(3)
+	var held := get_viewport().gui_get_focus_owner() as Button
+	assert_not_null(held)
+	held.pressed.emit()
+	assert_eq(game.save.party[0], newcomer, "A swaps it with the first of the team")
+	assert_eq(game.save.box[0].species, "lucerna", "and no two places of the box")
+	game._back()
+	await _play(_free)
+	game.keys.active = false
+
+
+func test_a_capture_with_the_team_full_may_be_swapped_in_at_once() -> void:
+	var newcomer: LillomonMonster = await _catch_with_a_full_team(0)
+	assert_true(game.screens.visible, "the box, with the newcomer picked up")
+	assert_false(game.pad.visible)
+	var out: LillomonMonster = game.save.party[2]
+	game.screens._move(game.save, ["box", 1], ["team", 2])
+	game._back()
+	await _play(_free)
+	assert_false(game.screens.visible, "back goes to the world, not to the team")
+	assert_true(game.pad.visible)
+	assert_eq(game.save.party[2], newcomer)
+	assert_eq(game.save.box[1], out)
+	var kept := LillomonSave.load_from()
+	assert_eq(kept.party[2].species, "cangrillo", "and it is saved")
+	assert_eq(kept.party.size() + kept.box.size(), 7, "nobody lost, nobody twice")
+
+
+func test_a_no_leaves_the_capture_in_the_box() -> void:
+	var newcomer: LillomonMonster = await _catch_with_a_full_team(1)
+	await _play(_free)
+	assert_false(game.screens.visible)
+	assert_eq(game.save.box[1], newcomer)
+	assert_true(game.pad.visible)
+
+
+func test_the_list_of_games_tells_them_apart() -> void:
+	var played := LillomonSave.new()
+	played.party = [LillomonMonster.new("ciguin", 9)]
+	played.map = "realsitio"
+	played.played = 11520.0
+	game.screens.show_slots([played, LillomonSave.new(), LillomonSave.new()])
+	var said: Array = game.screens.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_has(said, game.texts.t("map_realsitio"))
+	assert_has(said, "3 h 12 min · " + game.texts.t("difficulty_normal"))
+	assert_eq(LillomonSave.from_dict({"party": [LillomonMonster.new("ciguin", 9).to_dict()]}).played, 0.0, "a game from before the time was kept reads 0")

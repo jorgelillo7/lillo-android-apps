@@ -12,6 +12,7 @@ import com.jorgelillo.decisionwheel.domain.Wheel
 import java.util.UUID
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -19,7 +20,7 @@ import kotlinx.coroutines.launch
 class WheelsViewModel(private val repository: StateRepository) : ViewModel() {
 
     /** Null until the first read from disk, so screens don't flash empty. */
-    val state: StateFlow<AppState?> = repository.state
+    val state: StateFlow<AppState?> = repository.state.map { it.withoutBlankDecisions() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun newWheelId(): String = UUID.randomUUID().toString()

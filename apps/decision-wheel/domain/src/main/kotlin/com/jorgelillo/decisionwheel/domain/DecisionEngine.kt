@@ -16,16 +16,19 @@ object DecisionEngine {
     /**
      * Relative weight of every option still in play. Vetoed options are left out; with
      * [avoidRepeats], options accepted recently get a lower weight (see [RECENT_PENALTIES]).
+     * An option in [chances] weighs that many times more, up to [Wheel.MAX_CHANCES].
      */
     fun weights(
         options: List<String>,
         vetoed: Set<String>,
         history: List<Decision>,
         nowEpochMillis: Long,
-        avoidRepeats: Boolean
+        avoidRepeats: Boolean,
+        chances: Map<String, Int> = emptyMap()
     ): Map<String, Double> {
         val eligible = options.distinct().filterNot { it in vetoed }
-        if (!avoidRepeats) return eligible.associateWith { 1.0 }
+        fun chancesOf(option: String) = (chances[option] ?: 1).coerceIn(1, Wheel.MAX_CHANCES).toDouble()
+        if (!avoidRepeats) return eligible.associateWith(::chancesOf)
         val recent = history
             .filter { nowEpochMillis - it.atEpochMillis in 0..RECENT_WINDOW_MILLIS }
             .sortedByDescending { it.atEpochMillis }
@@ -34,7 +37,7 @@ object DecisionEngine {
             .take(RECENT_PENALTIES.size)
         return eligible.associateWith { option ->
             val rank = recent.indexOf(option)
-            if (rank >= 0) RECENT_PENALTIES[rank] else 1.0
+            chancesOf(option) * if (rank >= 0) RECENT_PENALTIES[rank] else 1.0
         }
     }
 
@@ -48,6 +51,10 @@ object DecisionEngine {
             Segment(option, start, sweep).also { start += sweep }
         }
     }
+
+    /** [wheel] with every option in play and no history: how its picture looks at rest. */
+    fun segments(wheel: Wheel): List<Segment> =
+        segments(weights(wheel.options, emptySet(), emptyList(), 0L, avoidRepeats = false, wheel.chances))
 
     /**
      * Which segment sits under the pointer. The pointer is fixed at the top; [rotationDegrees]

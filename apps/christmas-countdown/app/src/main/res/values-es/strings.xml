@@ -47,7 +47,21 @@
         <item quantity="other">¡Solo quedan %d noches para Navidad! 🎄</item>
     </plurals>
     <string name="share_text_christmas">¡Feliz Navidad! 🎄</string>
-    <string name="share_chooser">Compartir cuenta atrás</string>
+    <plurals name="share_card_days">
+        <item quantity="one">día para Navidad</item>
+        <item quantity="many">días para Navidad</item>
+        <item quantity="other">días para Navidad</item>
+    </plurals>
+    <plurals name="share_card_hours">
+        <item quantity="one">hora para Navidad</item>
+        <item quantity="many">horas para Navidad</item>
+        <item quantity="other">horas para Navidad</item>
+    </plurals>
+    <plurals name="share_card_sleeps">
+        <item quantity="one">noche para Navidad</item>
+        <item quantity="many">noches para Navidad</item>
+        <item quantity="other">noches para Navidad</item>
+    </plurals>
 
     <string name="advent_title">Calendario de adviento</string>
     <string name="advent_subtitle_season">Una puerta nueva cada día hasta Nochebuena.</string>
@@ -56,6 +70,14 @@
     <string name="advent_door_locked">La puerta %1$d aún está cerrada</string>
     <string name="advent_door_opened">Puerta %1$d, abierta: ver su plan otra vez</string>
     <string name="advent_door_openable">Puerta %1$d, lista: ábrela</string>
+    <string name="advent_door_done">Puerta %1$d, plan hecho: verlo otra vez</string>
+    <string name="advent_mark_done">Lo hemos hecho</string>
+    <string name="advent_done">¡Hecho!</string>
+    <plurals name="advent_subtitle_done">
+        <item quantity="one">%1$d plan hecho de %2$d ⭐</item>
+        <item quantity="many">%1$d planes hechos de %2$d ⭐</item>
+        <item quantity="other">%1$d planes hechos de %2$d ⭐</item>
+    </plurals>
     <string name="advent_close">Cerrar</string>
 
     <string name="about_title">¿Ya es Navidad? Cuenta atrás</string>
@@ -74,6 +96,7 @@
         <item quantity="other">horas</item>
     </plurals>
     <string name="widget_christmas">¡Feliz Navidad!</string>
+    <string name="widget_door">🎁 Puerta %1$d</string>
 
     <!-- Advent: one per AdventActivity (domain); which ones show each year is decided by AdventPlan. -->
     <string name="advent_letter">Escribe tu carta a Papá Noel o a los Reyes Magos. ¡Sueña a lo grande!</string>
@@ -139,4 +162,7 @@
     <string name="reminder_prompt_text">Un mes y una semana antes, cuando se abra el calendario de adviento, si te dejas una puerta y el día de Navidad.</string>
     <string name="reminder_prompt_yes">Activar avisos</string>
     <string name="reminder_prompt_no">No, gracias</string>
+    <string name="reminders_row">Recordatorios</string>
+    <string name="reminders_row_on">Activados. Toca para elegir cuáles</string>
+    <string name="reminders_row_off">Desactivados. Toca para activarlos</string>
 </resources>

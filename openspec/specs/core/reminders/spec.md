@@ -64,6 +64,11 @@ and replace the one with the same id. Channels SHALL be created once.
 - **WHEN** the permission is denied on Android 13 or later **THEN** the app cannot notify, and can once it is granted; **WHEN** the version is earlier **THEN** it can without asking
 - *Verifies:* `LilloNotificationsTest.fromAndroid13NotificationsNeedThePermission`, `LilloNotificationsTest.beforeAndroid13NotificationsAreAllowedWithoutAsking`
 
+#### Scenario: On, for the user
+
+- **WHEN** the permission is given and the app's notifications are not turned off in the settings **THEN** `areOn` says so; **WHEN** either is missing **THEN** it does not, and `settings` is where to turn them on
+- *Verifies:* `LilloNotificationsTest.remindersAreOnOnlyWithThePermissionAndTheAppsNotificationsOn`
+
 #### Scenario: Nothing without the permission
 
 - **WHEN** a notification is shown without the permission **THEN** none appears and `show` says so (false), so an app records a reminder as given only when it was

@@ -7,7 +7,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -44,6 +46,17 @@ object LilloNotifications {
     fun canNotify(context: Context): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
+
+    /** Whether a notification would show: the permission, and the app's notifications not turned off in the settings. */
+    fun areOn(context: Context): Boolean =
+        canNotify(context) && NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    /** The app's notification settings, where each channel can be turned off; Android 7 has only the app's details. */
+    fun settings(context: Context): Intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    }
 
     /**
      * Shows [title] and [text] (expanded when long) on [channel]; tapping it starts [open]. A new one

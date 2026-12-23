@@ -10,9 +10,11 @@ enum class AdventBlock(val days: IntRange) {
 /**
  * Everything a door can hold. The names are stable ids (texts live in the app's resources, keyed
  * by them), so never rename one: past years' calendars are recomputed from these ids.
- * Add new ones between January and November, never during an Advent in progress.
+ *
+ * A new one says the first December it can come out in ([since]), always one whose calendar no phone
+ * has shown yet: the years before are computed as if it did not exist, so they stay as they were.
  */
-enum class AdventActivity(val block: AdventBlock?) {
+enum class AdventActivity(val block: AdventBlock?, val since: Int = AdventPlan.FIRST_YEAR) {
     // Get the house ready
     LETTER(AdventBlock.PREPARE),
     PAPER_SNOWFLAKES(AdventBlock.PREPARE),
@@ -57,8 +59,16 @@ enum class AdventActivity(val block: AdventBlock?) {
     CHRISTMAS_EVE(null)
 }
 
-/** Music days: a song to listen to, opened on YouTube (official videos where they exist). */
-enum class AdventSong(val title: String, val artist: String, val videoId: String) {
+/**
+ * Music days: a song to listen to, opened on YouTube (official videos where they exist). A new one says
+ * the first December it can come out in ([since]), as [AdventActivity] does.
+ */
+enum class AdventSong(
+    val title: String,
+    val artist: String,
+    val videoId: String,
+    val since: Int = AdventPlan.FIRST_YEAR
+) {
     ALL_I_WANT("All I Want for Christmas Is You", "Mariah Carey", "yXQViqx6GMY"),
     LAST_CHRISTMAS("Last Christmas", "Wham!", "E8gmARGvPlI"),
     TAMBORILERO("El tamborilero", "Raphael", "CHWY9KwXSWc"),
@@ -91,11 +101,20 @@ object AdventPlan {
     private val MUSIC_DAYS = 8..23
 
     /** Door number (1..24) to its content for [year]. */
-    fun forYear(year: Int): Map<Int, AdventDoor> {
-        val activityUses = AdventActivity.entries.associateWith { 0 }.toMutableMap()
-        val songUses = AdventSong.entries.associateWith { 0 }.toMutableMap()
+    fun forYear(year: Int): Map<Int, AdventDoor> = forYear(year, AdventActivity::since, AdventSong::since)
+
+    /** [forYear] with each entry joining the pool in the year given for it. */
+    internal fun forYear(
+        year: Int,
+        activitySince: (AdventActivity) -> Int,
+        songSince: (AdventSong) -> Int
+    ): Map<Int, AdventDoor> {
+        val activityUses = mutableMapOf<AdventActivity, Int>()
+        val songUses = mutableMapOf<AdventSong, Int>()
         var plan = emptyMap<Int, AdventDoor>()
         for (y in FIRST_YEAR..maxOf(year, FIRST_YEAR)) {
+            activityUses.join(AdventActivity.entries.filter { activitySince(it) <= y }, AdventActivity::block)
+            songUses.join(AdventSong.entries.filter { songSince(it) <= y }) { true }
             plan = plan(y, activityUses, songUses)
             plan.values.forEach { door ->
                 when (door) {
@@ -107,6 +126,16 @@ object AdventPlan {
         return plan
     }
 
+    /**
+     * Adds [pool]'s new entries as used as often as the least used of their [group]: from zero they would
+     * come out every year until they caught up.
+     */
+    private fun <T> MutableMap<T, Int>.join(pool: List<T>, group: (T) -> Any?) {
+        val joining = pool.filterNot { it in this }
+        val least = entries.groupBy({ group(it.key) }, { it.value }).mapValues { it.value.min() }
+        joining.forEach { put(it, least[group(it)] ?: 0) }
+    }
+
     private fun plan(
         year: Int,
         activityUses: Map<AdventActivity, Int>,
@@ -115,13 +144,13 @@ object AdventPlan {
         val random = SplitMix(year.toLong() * 31 + 7)
         val musicCount = 2 + (random.next(2))
         val musicDays = MUSIC_DAYS.toList().shuffled(random).take(musicCount).toSet()
-        val songs = leastUsed(AdventSong.entries, songUses, musicCount, random)
+        val songs = leastUsed(AdventSong.entries.filter { it in songUses }, songUses, musicCount, random)
         val plan =
             mutableMapOf<Int, AdventDoor>(AdventCalendar.DOORS to AdventDoor.Activity(AdventActivity.CHRISTMAS_EVE))
         musicDays.sorted().zip(songs.shuffled(random)).forEach { (day, song) -> plan[day] = AdventDoor.Song(song) }
         for (block in AdventBlock.entries) {
             val days = block.days.filterNot { it in musicDays }
-            val pool = AdventActivity.entries.filter { it.block == block }
+            val pool = AdventActivity.entries.filter { it.block == block && it in activityUses }
             val picked = leastUsed(pool, activityUses, days.size, random).shuffled(random)
             days.zip(picked).forEach { (day, activity) -> plan[day] = AdventDoor.Activity(activity) }
         }

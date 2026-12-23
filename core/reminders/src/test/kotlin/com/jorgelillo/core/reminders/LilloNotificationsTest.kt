@@ -41,6 +41,18 @@ class LilloNotificationsTest {
         assertTrue(LilloNotifications.canNotify(context))
     }
 
+    /** The permission is not all: the whole app's notifications can be off in the settings. */
+    @Test
+    fun remindersAreOnOnlyWithThePermissionAndTheAppsNotificationsOn() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        assertFalse(LilloNotifications.areOn(app))
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        assertTrue(LilloNotifications.areOn(app))
+        shadowOf(app.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+        assertFalse(LilloNotifications.areOn(app))
+    }
+
     @Test
     fun nothingIsShownWithoutThePermission() {
         assertFalse(show(), "says it showed nothing")

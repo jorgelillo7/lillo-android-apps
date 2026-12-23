@@ -102,4 +102,29 @@ class DecisionEngineTest {
         assertEquals(1, DecisionEngine.boundariesCrossed(segments, 80.0, 100.0))
         assertEquals(8, DecisionEngine.boundariesCrossed(segments, 0.5, 720.5))
     }
+
+    @Test
+    fun anOptionWithMoreChancesGetsAWiderSliceAndWinsThatOften() {
+        val chances = mapOf("b" to 3, "gone" to 2, "c" to 99)
+        val weights = DecisionEngine.weights(listOf("a", "b", "c"), emptySet(), emptyList(), 0L, true, chances)
+        assertEquals(mapOf("a" to 1.0, "b" to 3.0, "c" to 3.0), weights, "never more than three")
+
+        val wheel = Wheel("w", "W", listOf("a", "b"), chances = mapOf("b" to 3))
+        val segments = DecisionEngine.segments(wheel)
+        assertEquals(listOf(0.25, 0.75), segments.map { it.sweepFraction })
+        val random = kotlin.random.Random(7)
+        val wins = (1..20_000).count {
+            val angle = Spin.plan(0.0, random).targetDegrees
+            DecisionEngine.segmentAtPointer(segments, angle)!!.option == "b"
+        }
+        assertTrue(wins / 20_000.0 in 0.73..0.77, "$wins")
+    }
+
+    @Test
+    fun aRecentResultIsPenalisedOnTopOfItsChances() {
+        val now = 1_000_000_000_000
+        val history = listOf(Decision("w", "a", now - 1_000))
+        val weights = DecisionEngine.weights(listOf("a", "b"), emptySet(), history, now, true, mapOf("a" to 2))
+        assertEquals(mapOf("a" to 0.5, "b" to 1.0), weights)
+    }
 }

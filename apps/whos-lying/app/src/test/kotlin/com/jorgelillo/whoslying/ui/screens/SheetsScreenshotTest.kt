@@ -10,6 +10,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.jorgelillo.core.designsystem.LilloTheme
 import com.jorgelillo.core.screenshottesting.captureScreenWithSheet
 import com.jorgelillo.core.screenshottesting.lookName
+import com.jorgelillo.whoslying.domain.PlayerStats
 import com.jorgelillo.whoslying.ui.theme.NeonDark
 import com.jorgelillo.whoslying.ui.theme.NeonLight
 import org.junit.Rule
@@ -37,10 +38,37 @@ class SheetsScreenshotTest {
     }
 
     @Test
-    fun settings() = sheet("sheet_settings") { SettingsSheet({}, {}, {}, {}) }
+    fun settings() = sheet("sheet_settings") { SettingsSheet({}, {}, {}, {}, {}) }
 
     @Test
-    fun settingsLight() = sheet("sheet_settings", dark = false) { SettingsSheet({}, {}, {}, {}) }
+    fun settingsLight() = sheet("sheet_settings", dark = false) { SettingsSheet({}, {}, {}, {}, {}) }
+
+    private fun stats(name: String, dark: Boolean = true) = sheet(name, dark) {
+        StatsSheet(
+            listOf("Ana", "Bea", "Carlos"),
+            mapOf(
+                "Ana" to PlayerStats(impostor = 6, impostorWins = 4, caught = 2, civilian = 9, civilianWins = 5),
+                "Bea" to PlayerStats(4, 1, 3, 10, 6, journalist = 1, journalistWins = 1),
+                "Carlos" to PlayerStats(civilian = 12, civilianWins = 7)
+            ),
+            onClear = {},
+            onDismiss = {}
+        )
+    }
+
+    @Test
+    fun statsPortrait() = stats("sheet_stats")
+
+    @Test
+    fun statsPortraitLight() = stats("sheet_stats", dark = false)
+
+    @Test
+    @Config(qualifiers = "+land")
+    fun statsLandscape() = stats("sheet_stats_landscape")
+
+    @Test
+    @Config(fontScale = 2f)
+    fun statsLargestFont() = stats("sheet_stats_large_font")
 
     @Test
     fun howToPlay() = sheet("sheet_how_to") { HowToSheet {} }

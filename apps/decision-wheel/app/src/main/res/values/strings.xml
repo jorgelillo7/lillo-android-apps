@@ -31,6 +31,9 @@
     <string name="shortcut_deleted">This wheel was deleted</string>
     <string name="result_accept">Let\'s go!</string>
     <string name="result_again">Spin again</string>
+    <string name="result_remove">Take it out and spin again</string>
+    <string name="result_share">Share</string>
+    <string name="decision_share">🎡 %1$s: %2$s\nDecided by What next? %3$s</string>
     <string name="saved_to_history">Saved to history</string>
 
     <!-- History -->
@@ -45,7 +48,10 @@
     <string name="edit_name">Name</string>
     <string name="edit_add_option">Add an option</string>
     <string name="edit_add">Add</string>
-    <string name="edit_remove">Remove</string>
+    <string name="edit_remove">Remove %1$s</string>
+    <string name="edit_chances">×%1$d</string>
+    <string name="edit_chances_spoken">Chances of %1$s: %2$d</string>
+    <string name="edit_chances_hint">Paste a whole list if you like. Tap an option to change it, or ×1 to give it more chances.</string>
     <string name="edit_save">Save</string>
     <string name="edit_delete">Delete wheel</string>
     <string name="edit_delete_confirm">Delete this wheel and its history?</string>

@@ -12,6 +12,7 @@ import com.jorgelillo.core.screenshottesting.advanceUntilShown
 import com.jorgelillo.core.screenshottesting.shown
 import com.jorgelillo.slipper.data.Saved
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -70,6 +71,32 @@ class DailyAtMidnightFlowTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitUntil(TIMEOUT) { compose.shown("daily_not_played") }
+    }
+
+    /** The date goes back a day: the same run of the day, played already, and a better score is its record. */
+    @Test
+    fun afterTheDateGoesBackTheRunOfTheDayIsStillTheOnePlayed() {
+        val played = TestSlipperApplication.START_DAY + 1
+        compose.mainClock.autoAdvance = false
+        compose.advanceUntilShown("daily", TIMEOUT, FRAME_STEP_MILLIS)
+        runBlocking { app.store.update { it.copy(runs = 1, dailyDay = played, dailyBest = 1, dailyStreak = 3) } }
+        // The stored state reaches the home: the run counts as played although the date is the day before.
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+            compose.shown("errands")
+        }
+        assertFalse(compose.shown("daily_not_played"))
+
+        compose.onNodeWithTag("daily").performClick()
+        compose.advanceUntilShown("final_score", TIMEOUT, FRAME_STEP_MILLIS)
+        compose.onNodeWithTag("verdict").assertTextEquals(compose.activity.getString(R.string.new_record))
+        compose.waitUntil(TIMEOUT) {
+            compose.mainClock.advanceTimeBy(FRAME_STEP_MILLIS)
+            saved().runs == 2
+        }
+        assertEquals(played, saved().dailyDay)
+        assertEquals(3, saved().dailyStreak)
+        assertTrue(saved().dailyBest(TestSlipperApplication.START_DAY) > 1)
     }
 
     /** An ordinary run begun just before midnight does the errands of the day it was begun on. */

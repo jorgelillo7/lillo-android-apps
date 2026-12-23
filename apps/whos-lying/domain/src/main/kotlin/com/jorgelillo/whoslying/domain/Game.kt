@@ -53,7 +53,55 @@ object Rules {
     /** Lower case, no accents, no surrounding spaces: "Café " matches "cafe". */
     fun normalize(text: String): String =
         Normalizer.normalize(text.trim().lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+
+    /**
+     * Whether [guess] names [word]. Case, accents, spaces, hyphens, plain punctuation and a leading
+     * article do not count. In a word of [TYPO_MIN_LETTERS] letters or more, one typo makes it
+     * [GuessMatch.NEARLY]: it may be a slip ("Pizarra", "Pizara") or another word ("Playa", "Plaza"), and
+     * only the group can tell. A digit is never a typo, nor is a guess that spells one of [others], the
+     * words of the packs.
+     */
+    fun match(guess: String, word: String, others: Collection<String> = emptyList()): GuessMatch {
+        val typed = bare(guess)
+        val secret = bare(word)
+        return when {
+            // A symbol says something ("C++", "🍕"): compared as written.
+            typed == null || secret == null ->
+                if (normalize(guess) == normalize(word)) GuessMatch.RIGHT else GuessMatch.WRONG
+
+            typed == secret -> GuessMatch.RIGHT
+
+            secret.length >= TYPO_MIN_LETTERS && typed.filter(Char::isDigit) == secret.filter(Char::isDigit) &&
+                isOneTypoAway(typed, secret) && others.none { bare(it) == typed } -> GuessMatch.NEARLY
+
+            else -> GuessMatch.WRONG
+        }
+    }
+
+    private const val TYPO_MIN_LETTERS = 5
+    private val ARTICLES = setOf("el", "la", "los", "las", "lo", "un", "una", "unos", "unas", "the", "a", "an")
+
+    /** What a guess may lack or add without changing the word. */
+    private val SEPARATORS = Regex("[\\s\\-–—'’\"“”.,;:!?¡¿()]+")
+
+    /** The letters and digits of [text], normalised and with no leading article; null if it holds anything else, or nothing. */
+    private fun bare(text: String): String? {
+        val words = normalize(text).split(SEPARATORS).filter { it.isNotEmpty() }
+        val bare = (if (words.size > 1 && words.first() in ARTICLES) words.drop(1) else words).joinToString("")
+        return bare.takeIf { it.isNotEmpty() && it.all(Char::isLetterOrDigit) }
+    }
+
+    /** One letter changed, missing or added, or two neighbours swapped. */
+    private fun isOneTypoAway(a: String, b: String): Boolean {
+        val same = a.commonPrefixWith(b).length
+        fun restMatches(fromA: Int, fromB: Int) = a.drop(same + fromA) == b.drop(same + fromB)
+        return restMatches(1, 1) || restMatches(1, 0) || restMatches(0, 1) ||
+            (restMatches(2, 2) && a.drop(same).take(2) == b.drop(same).take(2).reversed())
+    }
 }
+
+/** How close a guess is to the word: only the group can decide on [NEARLY]. */
+enum class GuessMatch { RIGHT, NEARLY, WRONG }
 
 @Serializable
 sealed interface Outcome {
@@ -124,10 +172,16 @@ class Game private constructor(
         return if (mustGuess) next.copy(pendingGuess = player) else next.copy(outcome = next.evaluate())
     }
 
+    /** How close [text] is to the word ([Rules.match]); [packWords] are the words it could be confused with. */
+    fun match(text: String, packWords: Collection<String> = emptyList()): GuessMatch =
+        Rules.match(text, civilianWord, packWords + listOfNotNull(similarWord))
+
     /** The eliminated player's last chance at the word. */
-    fun guess(text: String): Game {
+    fun guess(text: String): Game = settleGuess(match(text) == GuessMatch.RIGHT)
+
+    /** The last chance decided: by the app when it recognises the word, by the group when it does not. */
+    fun settleGuess(right: Boolean): Game {
         val guesser = checkNotNull(pendingGuess) { "Nobody is guessing" }
-        val right = Rules.normalize(text) == Rules.normalize(civilianWord)
         val won = if (cardOf(guesser).role == Role.IMPOSTOR) Outcome.ImpostorGuessed else Outcome.JournalistGuessed
         return copy(pendingGuess = null, outcome = if (right) won else evaluate())
     }

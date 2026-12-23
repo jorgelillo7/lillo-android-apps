@@ -206,6 +206,8 @@ def play(order, drawing=False, guess=None):
             break
         shot("exposed_game_goes_on")
         tap("keep_playing", wait=2)
+        if find(dump(), "result_title"):   # a wrong guess by the last one out ends the game
+            break
         to_vote(drawing)
     nodes = wait_for("result_title", timeout=20)
     return find(nodes, "result_title").text

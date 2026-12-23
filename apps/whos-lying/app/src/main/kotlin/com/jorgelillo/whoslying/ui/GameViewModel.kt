@@ -15,8 +15,10 @@ import com.jorgelillo.whoslying.data.StateRepository
 import com.jorgelillo.whoslying.domain.Elimination
 import com.jorgelillo.whoslying.domain.Game
 import com.jorgelillo.whoslying.domain.GameSettings
+import com.jorgelillo.whoslying.domain.GuessMatch
 import com.jorgelillo.whoslying.domain.Match
 import com.jorgelillo.whoslying.domain.PackShare
+import com.jorgelillo.whoslying.domain.PlayerStats
 import com.jorgelillo.whoslying.domain.Rules
 import com.jorgelillo.whoslying.domain.Scoring
 import com.jorgelillo.whoslying.domain.SeasonalPacks
@@ -158,7 +160,12 @@ class GameViewModel(
             val points = s.scores[old]
             s.copy(
                 players = s.players.map { if (it == old) clean else it },
-                scores = if (points == null) s.scores else s.scores - old + (clean to points)
+                scores = if (points == null) s.scores else s.scores - old + (clean to points),
+                // The new name may have a record of its own, from another day: it is one player's now.
+                stats = s.stats[old]?.let { mine ->
+                    val rest = s.stats - old
+                    rest + (clean to (rest[clean]?.plus(mine) ?: mine))
+                } ?: s.stats
             )
         }
     }
@@ -276,11 +283,24 @@ class GameViewModel(
         keep()
     }
 
-    /** True if the guesser named the word; a guess nobody is waiting for (a second tap) changes nothing. */
-    fun guess(text: String): Boolean {
-        val game = _game.value ?: return false
-        if (game.pendingGuess == null) return game.wordGuessed
-        return move { it.guess(text) }?.wordGuessed ?: false
+    /**
+     * How close the guess is to the word: the right one ends the game. Any other decides nothing: the
+     * group does, with [settleGuess]. One nobody is waiting for (a second tap) changes nothing.
+     */
+    fun guess(text: String): GuessMatch {
+        val game = _game.value ?: return GuessMatch.WRONG
+        if (game.pendingGuess == null) return if (game.wordGuessed) GuessMatch.RIGHT else GuessMatch.WRONG
+        val packWords = saved.value?.let(::allPacks).orEmpty().flatMap { pack ->
+            pack.entries.flatMap { it.decoys + it.word }
+        }.filter { it != game.civilianWord }
+        return game.match(text, packWords).also { if (it == GuessMatch.RIGHT) settleGuess(right = true) }
+    }
+
+    /** The group's verdict on a guess the app did not settle; false when no guess is waiting for one. */
+    fun settleGuess(right: Boolean): Boolean {
+        if (_game.value?.pendingGuess == null) return false
+        move { it.settleGuess(right) }
+        return true
     }
 
     fun dismissElimination() {
@@ -294,6 +314,8 @@ class GameViewModel(
 
     /** Starts a new match: scores and rounds back to zero. */
     fun resetScores() = update { it.copy(scores = emptyMap(), roundsPlayed = 0) }
+
+    fun clearStats() = update { it.copy(stats = emptyMap()) }
 
     /** Applies a move to the game in progress and, once per game, adds the winners' points to the scores. */
     private fun move(change: (Game) -> Game): Game? {
@@ -315,7 +337,8 @@ class GameViewModel(
         update { s ->
             s.copy(
                 scores = s.scores + points.mapValues { (player, p) -> (s.scores[player] ?: 0) + p },
-                roundsPlayed = s.roundsPlayed + 1
+                roundsPlayed = s.roundsPlayed + 1,
+                stats = PlayerStats.after(current, s.stats)
             )
         }
     }

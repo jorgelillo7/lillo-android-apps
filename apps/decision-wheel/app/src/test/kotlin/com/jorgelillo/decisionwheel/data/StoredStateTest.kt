@@ -50,8 +50,15 @@ class StoredStateTest {
         assertEquals(listOf(true, false), state.wheels.map { it.favorite })
         assertEquals(listOf("Pizza", "Sushi", "Tacos"), state.wheel("w1")!!.options)
         assertEquals(listOf(Decision("w1", "Pizza", 1_760_000_000_000)), state.history)
+        assertEquals(listOf(emptyMap(), emptyMap()), state.wheels.map { it.chances }, "one chance each")
         assertEquals(false, state.avoidRepeats)
         assertEquals(false, state.soundOn)
+    }
+
+    @Test
+    fun theChancesOfAnOptionStillRead() {
+        val stored = """{"wheels":[{"id":"a","name":"A","options":["1","2"],"chances":{"2":3}}]}"""
+        assertEquals(mapOf("2" to 3), JsonStore.decodeStored(AppState.serializer(), stored).wheels.single().chances)
     }
 
     @Test
