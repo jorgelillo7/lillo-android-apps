@@ -58,7 +58,11 @@ class PackLinkFlowTest {
     private fun opening(pack: WordPack) =
         Intent(Intent.ACTION_VIEW, Uri.parse(PackShare.link(pack))).setClass(app, MainActivity::class.java)
 
-    private fun packs() = runBlocking { app.repository.state.first().customPacks.map { it.name } }
+    /** What is stored once the app has done what it was asked, waiting for its own main thread first. */
+    private fun packs(): List<String> {
+        compose.waitForIdle()
+        return runBlocking { app.repository.state.first().customPacks.map { it.name } }
+    }
 
     /** Links are imported in the order they come: once a later one is stored, an earlier one would be too. */
     private fun ActivityScenario<MainActivity>.onlyTheNextLinkIsImported() {

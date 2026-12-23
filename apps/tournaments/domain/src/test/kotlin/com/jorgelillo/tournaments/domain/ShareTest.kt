@@ -137,7 +137,17 @@ class ShareTest {
         )
         val numbers = listOf(Int.MIN_VALUE, -(1 shl 30), -1, 1 shl 30, (1 shl 30) + 1, Int.MAX_VALUE - 1, Int.MAX_VALUE)
         for (t in listOf(knockout, swiss)) {
-            fun first(change: Match.() -> Match) = t.copy(matches = t.matches.mapIndexed { i, m -> if (i == 0) m.change() else m })
+            fun first(change: Match.() -> Match) = t.copy(
+                matches = t.matches.mapIndexed { i, m ->
+                    if (i ==
+                        0
+                    ) {
+                        m.change()
+                    } else {
+                        m
+                    }
+                }
+            )
             for (n in numbers) {
                 mapOf(
                     "topCut" to t.copy(topCut = n),

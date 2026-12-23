@@ -33,7 +33,11 @@ class OldLinkFlowTest {
         return Intent(Intent.ACTION_VIEW, Uri.parse(Share.link(cup))).setClass(app, MainActivity::class.java)
     }
 
-    private fun ids() = runBlocking { app.repository.state.first().tournaments.map { it.id } }
+    /** What is stored once the app has done what it was asked, waiting for its own main thread first. */
+    private fun ids(): List<String> {
+        compose.waitForIdle()
+        return runBlocking { app.repository.state.first().tournaments.map { it.id } }
+    }
 
     /** Links are imported in the order they come: once a later one is stored, an earlier one would be too. */
     private fun ActivityScenario<MainActivity>.onlyTheNextLinkIsImported() {
