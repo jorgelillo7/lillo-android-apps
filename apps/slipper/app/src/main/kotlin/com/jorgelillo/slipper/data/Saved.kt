@@ -35,26 +35,28 @@ data class Saved(
     val errandsDay: Long = -1,
     val errandsDone: Set<Int> = emptySet()
 ) {
-    /** Today's best in the run of the day, 0 if not played yet today. */
-    fun dailyBest(today: Long): Int = if (dailyDay == today) dailyBest else 0
+    /** The day whose run of the day is played on [today]: the last one's still, when the date was [setBack]. */
+    fun dailyFor(today: Long): Long = if (setBack(today, dailyDay)) dailyDay else today
+
+    /** The best of today's run of the day ([dailyFor]), 0 if not played yet. */
+    fun dailyBest(today: Long): Int = if (dailyPlayed(today)) dailyBest else 0
+
+    /** Whether today's run of the day ([dailyFor]) has been played. */
+    fun dailyPlayed(today: Long): Boolean = dailyDay == dailyFor(today)
 
     /** Days in a row with the run of the day played: still alive the day after the last one, before playing. */
-    fun streak(today: Long): Int =
-        if (setBack(today, dailyDay) || today - dailyDay in 0..1) maxOf(1, dailyStreak) else 0
+    fun streak(today: Long): Int = if (dailyFor(today) - dailyDay in 0..1) maxOf(1, dailyStreak) else 0
 
     /** The streak once the run of the day is played on [day]. */
-    fun streakPlaying(day: Long): Int = when {
-        setBack(day, dailyDay) || day == dailyDay -> maxOf(1, dailyStreak)
-        day == dailyDay + 1 -> maxOf(1, dailyStreak) + 1
+    fun streakPlaying(day: Long): Int = when (dailyFor(day)) {
+        dailyDay -> maxOf(1, dailyStreak)
+        dailyDay + 1 -> maxOf(1, dailyStreak) + 1
         else -> 1
     }
 
-    /** After a run of [day]'s house with [score]: its best and the streak. A day [setBack] changes nothing. */
-    fun withDaily(day: Long, score: Int): Saved = if (setBack(day, dailyDay)) {
-        this
-    } else {
-        copy(dailyDay = day, dailyBest = maxOf(dailyBest(day), score), dailyStreak = streakPlaying(day))
-    }
+    /** After [day]'s run of the day ([dailyFor]) with [score]: its best and the streak. */
+    fun withDaily(day: Long, score: Int): Saved =
+        copy(dailyDay = dailyFor(day), dailyBest = maxOf(dailyBest(day), score), dailyStreak = streakPlaying(day))
 
     /** The day whose errands count on [today]: the last one's still, when the date was [setBack]. */
     fun errandsFor(today: Long): Long = if (setBack(today, errandsDay)) errandsDay else today

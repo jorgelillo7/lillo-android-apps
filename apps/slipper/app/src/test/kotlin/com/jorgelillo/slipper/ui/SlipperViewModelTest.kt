@@ -131,6 +131,9 @@ class SlipperViewModelTest {
 
             for (back in listOf(day, day - 1)) {
                 assertEquals(2, ahead.streak(back), "the home keeps showing it")
+                assertEquals(day + 1, ahead.dailyFor(back), "still the same run of the day")
+                assertTrue(ahead.dailyPlayed(back))
+                assertEquals(9_999, ahead.dailyBest(back))
                 assertEquals(day + 1, ahead.errandsFor(back), "still the same errands")
                 assertEquals(setOf(0, 1, 2), ahead.errandsDone(back))
                 assertEquals(emptySet(), vm.finish(everything, daily = true, back).errands)

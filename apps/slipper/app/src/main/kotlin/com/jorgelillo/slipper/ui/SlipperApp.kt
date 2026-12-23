@@ -161,7 +161,7 @@ internal fun SlipperApp(
                     )
                 },
                 onDaily = {
-                    val day = vm.today()
+                    val day = state.dailyFor(vm.today())
                     nav.navigate(
                         Run(if (demo) Daily.seed(Demo.DAILY_DAY) else Daily.seed(day), daily = true, day = day)
                     )
@@ -244,7 +244,7 @@ internal fun SlipperApp(
                 kidSkin = state.kidSkin,
                 challenge = if (result.daily) null else challenge?.score,
                 onRetry = {
-                    val day = vm.today()
+                    val day = if (result.daily) state.dailyFor(vm.today()) else vm.today()
                     val seed = if (result.daily) Daily.seed(day) else vm.nextSeed()
                     nav.navigate(Run(seed, result.daily, day = day)) { popUpTo<Home>() }
                 },

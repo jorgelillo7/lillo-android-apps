@@ -131,7 +131,8 @@ in this repo next to each Play track's releases and their status (`completed`, `
 
 **Android vitals**: `.venv/bin/python scripts/play_vitals.py` prints every app's user-perceived
 crash, ANR, low-memory-kill, slow-start and slow-frame rates over 28 days, next to Google's
-thresholds; `--devices` adds each app's phone models with the most slow frames, the place to
+thresholds, and the two memory metrics Play acts on from 15 February 2027 (RSS + swap and bitmaps, 90th
+percentile by app state and phone RAM, the highest of the last 7 days); `--devices` adds each app's phone models with the most slow frames, the place to
 check a report that a game lags on some phone. Same
 service account, through the Play Developer Reporting API (enabled in `lilloapps-play-publishing`
 on 2026-11-07). Below Google's minimum of users an app gets no data ("—"): on 2026-11-07 every app did.
