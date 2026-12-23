@@ -258,7 +258,10 @@ const WORDS := {
 			"stage_up_2": "¡{stat} de {who} sube mucho!", "stage_down_2": "¡{stat} de {who} baja mucho!",
 			"tech_up_self_2": "Sube mucho %s de quien la usa.", "tech_down_foe_2": "Baja mucho %s del rival.",
 			"mum_bocatas": "Mamá te mete %d bocatas en la mochila.", "tere_baskets": "Tía Tere te da %d bolsas de pipas.",
-			"speed_normal": "Texto: normal", "speed_fast": "Texto: rápido", "sound_on": "Sonido: sí", "sound_off": "Sonido: no",
+			"speed_normal": "Texto: normal", "speed_fast": "Texto: rápido", "effects_on": "Efectos: sí", "effects_off": "Efectos: no", "music_on": "Música: sí", "music_off": "Música: no",
+			"elements": "Elementos",
+			"place_met": "Lillomon vistos: %d de %d", "lives_in": "Vive en: %s.", "lives_night": "%s (de noche)", "lives_rare": "%s (rara vez)",
+			"lives_nowhere": "No sale en la hierba de por aquí.", "swap_ask": "¿Cambias a alguien del equipo por %s?", "swap_worn": "Llega sin fuerzas: tendrá que descansar antes de combatir.", "slot_time": "%s · %s",
 			"caught_gains": "%s gana %d de experiencia.",
 			"name_peregrino": "Peregrino",
 			"peregrino": ["Perdona, ¿el Camino de Santiago es por aquí? Llevo la credencial sin un solo sello."],
@@ -723,7 +726,10 @@ const WORDS := {
 			"stage_up_2": "{who}'s {stat} rises a lot!", "stage_down_2": "{who}'s {stat} falls a lot!",
 			"tech_up_self_2": "Raises the user's %s a lot.", "tech_down_foe_2": "Lowers the foe's %s a lot.",
 			"mum_bocatas": "Mum slips %d sandwiches into your bag.", "tere_baskets": "Aunt Tere gives you %d bags of sunflower seeds.",
-			"speed_normal": "Text: normal", "speed_fast": "Text: fast", "sound_on": "Sound: on", "sound_off": "Sound: off",
+			"speed_normal": "Text: normal", "speed_fast": "Text: fast", "effects_on": "Effects: on", "effects_off": "Effects: off", "music_on": "Music: on", "music_off": "Music: off",
+			"elements": "Elements",
+			"place_met": "Lillomon seen: %d of %d", "lives_in": "Lives in: %s.", "lives_night": "%s (by night)", "lives_rare": "%s (rarely)",
+			"lives_nowhere": "It does not come out of the grass round here.", "swap_ask": "Swap somebody in your team for %s?", "swap_worn": "It comes worn out: it needs a rest before it can fight.", "slot_time": "%s · %s",
 			"caught_gains": "%s gains %d experience.",
 			"name_peregrino": "Pilgrim",
 			"peregrino": ["Excuse me, is this the Way of St James? My pilgrim's pass has not a single stamp."],
@@ -946,6 +952,16 @@ func t(key: String) -> String:
 func played(seconds: int) -> String:
 	var minutes := seconds / 60
 	return t("time_hours") % [minutes / 60, minutes % 60] if minutes >= 60 else t("time_minutes") % minutes
+
+
+## Where `species` lives, in one line: each place, and whether it is only by night or rarely.
+func home_line(species: String) -> String:
+	var homes := LillomonMaps.homes(species)
+	if homes.is_empty():
+		return t("lives_nowhere")
+	return t("lives_in") % ", ".join(homes.map(func(home: Dictionary) -> String:
+		var place := t("map_" + home.map)
+		return place if home.when == "" else t("lives_" + home.when) % place))
 
 
 ## The heading of the first win over the champion: how long the game had been played by then.

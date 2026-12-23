@@ -95,17 +95,73 @@ it was started on, even when she catches the kid after midnight.
 - **WHEN** the home shows and the run of the day was last played on another day **THEN** its button carries the "Not played today" tag; played today, it does not
 - *Verifies:* `theRunOfTheDayIsMarkedUntilPlayedToday`, `theRunOfTheDayPlayedTodayIsNotMarked`
 
-### Requirement: The run of the day's result is shared as a picture
+### Requirement: Playing the run of the day every day makes a streak
 
-The result of a run of the day SHALL offer "Share the picture" in place of "Challenge a friend":
-a square PNG with the house, the game's name, the day, the score, the croquetas and the golden
-ones, sent with a message holding the challenge link to the same run.
+The days in a row on which the run of the day was played SHALL be counted. From the second one the
+home's button, the result and its picture SHALL say so ("🔥 4 days"). It SHALL stay on the home the
+day after the last one, until that day passes without playing; then the next run of the day starts
+at one. A save from before streaks counts its last day played. A date one or two days before the last one
+played (a flight west, a corrected clock) SHALL change neither the streak nor the day it was last played,
+and the home SHALL keep showing it, with the same run of the day, already played and with its best; further back than that the clock had been ahead, and it starts again
+from that day. The home SHALL move to the new day when the app comes back and at midnight.
+
+#### Scenario: a streak
+- **WHEN** the run of the day is played twice on one day, once on the next and again three days later **THEN** the streak is 1, 2 and 1; it still reads 2 the day after the second and 0 the day after that; an ordinary run does not count
+- **WHEN** a save with a run of the day and no streak is played on the next day **THEN** the streak is 2
+- *Verifies:* `daysInARowMakeAStreakAndAMissedDayStartsAgain`, `aSaveFromBeforeStreaksStartsFromItsLastDay`,
+  `theStreakAndTheErrandsReadBackToo`
+
+#### Scenario: the date goes back
+- **WHEN** a streak of 2 meets a date one or two days before its last day **THEN** the home still shows 2, runs of the day leave it as it is, and the day after the last one makes it 3; three days before, it starts at 1
+- **WHEN** the errands of a day are done and the date goes back one or two days **THEN** the same errands show, done, and pay nothing more; three days before, that day's are new
+- **WHEN** the run of the day is played after the date went back a day **THEN** it is the one played last, the home does not mark it as not played, and a better score is a record and its best
+- *Verifies:* `aDateSetBackADayOrTwoKeepsTheStreakAndPaysNoErrandTwice`,
+  `afterTheDateGoesBackTheRunOfTheDayIsStillTheOnePlayed`
+
+#### Scenario: a new day with the app open
+- **WHEN** the app comes back on another day **THEN** the home shows the new day's run and errands
+- **WHEN** a run begun before midnight ends after it **THEN** it does the errands of the day it was begun on
+- *Verifies:* `theHomeMovesOnToTheNewDayWhenTheAppComesBack`, `aRunBegunBeforeMidnightIsJudgedByThatDaysErrands`
+
+### Requirement: Grandma has three errands a day
+
+Each day SHALL have three errands of different kinds, the same for everyone, from the day alone:
+eat croquetas, close ones, score, seconds, or how far through the house, each in a single run. The
+first run that does one SHALL earn a golden croqueta for it, once a day; any run counts, also one
+left from the pause, but not the first run ever; it is judged by the errands of the day it was begun on.
+A date set back a day or two SHALL keep the last day's errands. The home SHALL list them with a tick on those done
+once a run has been played, and the result SHALL name those the run did. They SHALL read what the
+run already counts: the simulation and the challenge links stay the same.
+
+#### Scenario: the day's errands
+- **WHEN** a week's errands are asked **THEN** they are the recorded ones; over 400 days they are always three different kinds and every kind comes up
+- **WHEN** each kind is checked against a run **THEN** it reads only its own count, from its amount up
+- **WHEN** a run does the three errands **THEN** three golden croquetas and the recipe they make are earned; another such run that day earns nothing, and the next day's does; in the first run ever nothing is earned
+- **WHEN** the home shows before any run **THEN** there are no errands on it
+- *Verifies:* `aDaysErrandsAreFixed`, `threeDifferentKindsEveryDayAndEveryKindComesUp`,
+  `eachKindReadsItsOwnPartOfTheRun`, `anErrandDoneAlreadyIsNotDoneAgain`, `theFactsOfARunAreWhatItCounted`,
+  `anErrandGivesAGoldenCroquetaOnceADay`, `theErrandsAreNotOnTheHomeBeforeTheFirstRun`, `homeErrands`,
+  `homeErrandsLight`, `homeErrandsLandscape`, `homeErrandsLargeFont`
+
+### Requirement: The run of the day's result and a record are shared as a picture
+
+The result of a run of the day, and of a new record that answers no friend's challenge, SHALL offer
+"Share the picture" in place of "Challenge a friend": a square PNG with the house, the game's name,
+what it was (the run of the day and its streak, or a new record), the day, the score, the croquetas
+and the golden ones, sent with a message holding the challenge link to the same run. The lesson's
+slippers are not its seed's, so it is never shared.
 
 A group chat is the game's only channel, and a picture travels better there than a link.
 
 #### Scenario: sharing the day's result
 - **WHEN** a run of the day ends and "Share the picture" is tapped **THEN** there is no challenge button, a PNG is written and the share sheet opens with it and the message
 - *Verifies:* `theRunOfTheDayResultSharesAPictureWithTheLink`
+
+#### Scenario: sharing a record
+- **WHEN** a run beats an earlier best **THEN** the picture is offered and not the challenge; below the best, or against a friend's challenge, the challenge is; after the lesson neither is
+- *Verifies:* `aRecordIsSharedAsAPicture`, `aRunThatIsNoRecordIsSentAsAChallenge`,
+  `aRecordAgainstAFriendIsAnsweredWithTheChallenge`, `aLessonsRecordIsNotShared`, `recordCard`, `recordCardLight`,
+  `recordOffersThePicture`, `recordOffersThePictureLandscape`
 
 ### Requirement: Progress is kept, and croquetas unlock skins
 
@@ -130,7 +186,7 @@ Every `GOLDEN_PER_RECIPE` golden croquetas found over all runs SHALL unlock the 
 twelve recipes (saved as `golden` and `recipes`), and every four recipes SHALL unlock the next
 kid outfit. A finished run SHALL report the recipes and the outfit it unlocked; a locked
 outfit SHALL be ignored when chosen. The Recetario SHALL list the twelve recipes, the ones not
-yet unlocked as "???". A save written before these existed SHALL still read.
+yet unlocked as "???"; a tap on an unlocked one SHALL open it as grandma tells it, in a few lines. A save written before these existed SHALL still read.
 
 #### Scenario: recipes and outfits
 - **WHEN** golden croquetas are 0, 2, 3, 13, 36 and 1000 **THEN** recipes unlocked are 0, 0, 1, 4, 12 and 12
@@ -138,11 +194,13 @@ yet unlocked as "???". A save written before these existed SHALL still read.
 - **WHEN** runs find 2, then 1, then 9 golden croquetas **THEN** the second unlocks the first recipe, the third unlocks recipes 2 to 4 and the first outfit, and the saved totals follow
 - **WHEN** a locked outfit is chosen **THEN** it is ignored, and once unlocked it sticks
 - **WHEN** the Recetario opens with two recipes **THEN** their names show and the other ten read "???"
+- **WHEN** an unlocked recipe is tapped **THEN** grandma's words for it show; tapping one still "???" opens nothing
 - **WHEN** a save holds only golden, recipes and kidSkin **THEN** it reads, and an older save reads with the defaults
 - *Verifies:* `threeGoldenCroquetasUnlockARecipeUpToTwelve`, `everyFourRecipesUnlockAnOutfit`,
   `goldenCroquetasUnlockRecipesAndEveryFourRecipesAnOutfit`, `onlyAnUnlockedOutfitCanBeChosen`,
   `theRecipeBookShowsTheEarnedRecipesAndHidesTheRest`, `theGoldenCroquetasRecipesAndOutfitReadBackToo`,
-  `theSaveTheReleasedAppWritesStillReads`
+  `theSaveTheReleasedAppWritesStillReads`, `grandmasWords`, `grandmasWordsLight`, `grandmasWordsLandscape`,
+  `grandmasWordsLargeFont`
 
 #### Scenario: wearing an unlocked slipper from the result
 - **WHEN** a run unlocks a slipper the kid is not wearing **THEN** the result offers "Wear it"; already wearing it, it says so and offers nothing

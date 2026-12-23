@@ -49,8 +49,10 @@ Every code in a pasted chat SHALL be found, each once.
 - **WHEN** three 25-second holes are encoded **THEN** the code is under 4,000 characters
 - **WHEN** a hole took over ten minutes or 99 strokes **THEN** the game's own code keeps it at the limit and reads back, a round's and a challenge's alike
 - **WHEN** a hole takes longer than two minutes **THEN** its ghost keeps the first 1,200 samples, rests at the last and the code reads back
+- **WHEN** a run has a fall **THEN** its ghost is as long as its clock, penalty included, and its code is one a released game reads; a player who falls sees the ghosts two seconds further on
 - **WHEN** a player waits five seconds before the first putt **THEN** the ghost starts at the tee as the ball is struck, plays from 0 on the clock, and the code is good
-- *Verifies:* `test_a_ghost_starts_with_the_first_shot`, `test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample`, `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
+- *Verifies:* `test_a_ghost_waits_the_penalty_of_a_fall_and_released_games_still_read_it`,
+  `test_a_fall_puts_the_player_two_seconds_behind_the_best_run`, `test_a_ghost_starts_with_the_first_shot`, `test_a_ghost_keeps_two_minutes_and_rests_at_its_last_sample`, `test_a_code_carries_the_whole_run`, `test_a_ghost_comes_back_within_five_centimetres`,
   `test_a_day_of_long_holes_still_fits_a_chat_link`, `test_a_run_over_ten_minutes_reads_back_at_the_limit`
 
 #### Scenario: hostile codes
@@ -133,12 +135,16 @@ the game straight away and never Android's "Open with" chooser.
 
 The first finished round of a day SHALL be kept as the official one; later rounds are practice.
 A friend's code of today or yesterday's round SHALL join that day's table under the friend's id,
-and its ghosts SHALL race on those holes, the eight fastest on each. A table SHALL hold 24 friends:
+and its ghosts SHALL race on those holes, the eight fastest on each. A ghost SHALL be drawn on the
+player's clock, falls included, and wait two seconds where its ball came back from each fall, so it
+arrives at the time it stands for (a ghost from a version before this does not wait). It plays its path
+as recorded, whatever the movers do now: it may roll through a closed windmill. A table SHALL hold 24 friends:
 one more takes the slowest one's place, or is refused when it beats none of them. A text with a challenge
 among day results SHALL add every result before the challenge starts. A code carrying the player's own id SHALL be refused
 and SHALL never change the player's own results; codes of other days or rounds are refused.
 Tables older than yesterday are tidied away. A player who has friends on today's table but has not played yet SHALL be
-offered today's round there first.
+offered today's round there first. The menu SHALL show the days in a row today's round has been
+finished, from two on, and before today's is played ask to keep them.
 
 #### Scenario: receiving codes
 - **WHEN** two rounds are kept on the same day **THEN** the first stays official
@@ -154,8 +160,9 @@ offered today's round there first.
   `test_old_tables_are_tidied_away`
 
 #### Scenario: friends on the table before the player has played
+- **WHEN** the menu is shown with three days in a row, today's round played or not **THEN** it says so, or asks to play to keep them; with one it says nothing
 - **WHEN** the table has a friend and the player has not played today **THEN** it names the friend to beat and offers today's round; **WHEN** the player has played **THEN** it does not
-- *Verifies:* `test_the_table_offers_todays_round_to_a_player_who_has_not_played`
+- *Verifies:* `test_the_menu_shows_the_days_in_a_row`, `test_the_table_offers_todays_round_to_a_player_who_has_not_played`
 
 ### Requirement: The race clock
 

@@ -1,6 +1,8 @@
 package com.jorgelillo.stadiumevents.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,11 +42,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jorgelillo.core.designsystem.LilloBigButton
 import com.jorgelillo.core.designsystem.LilloIllustration
 import com.jorgelillo.core.designsystem.LilloPage
+import com.jorgelillo.core.designsystem.LilloSecondaryButton
 import com.jorgelillo.core.designsystem.LilloSectionTitle
+import com.jorgelillo.core.designsystem.LilloSheet
 import com.jorgelillo.core.designsystem.LilloWidgetCard
 import com.jorgelillo.core.designsystem.accentEdge
+import com.jorgelillo.core.designsystem.rememberLinkOpener
 import com.jorgelillo.core.platform.WidgetOffer
 import com.jorgelillo.stadiumevents.R
 import com.jorgelillo.stadiumevents.domain.Day
@@ -63,7 +73,9 @@ internal fun JaleoScreen(
     onAddWidget: () -> Unit = {},
     /** Notifications can't be shown: the calm card says so instead of promising a reminder. */
     remindersOff: Boolean = false,
-    onTurnOnReminders: () -> Unit = {}
+    onTurnOnReminders: () -> Unit = {},
+    /** Sends a message about an event to someone. */
+    onShare: (String) -> Unit = {}
 ) {
     val resources = LocalResources.current
     val texts = remember(resources, resources.configuration) { JaleoTexts(resources) }
@@ -111,9 +123,14 @@ internal fun JaleoScreen(
                         palette,
                         tag = "answer",
                         remindersOff = remindersOff,
-                        onTurnOnReminders = onTurnOnReminders
+                        onTurnOnReminders = onTurnOnReminders,
+                        checked = state.fetchedAt.takeIf {
+                            state.stale
+                        }?.let { texts.checkedDay(it, state.today, state.zone) },
+                        refreshing = state.refreshing,
+                        onRetry = onRetry
                     )
-                    Upcoming(state.upcoming, texts, palette)
+                    Upcoming(state.upcoming, texts, palette, onShare)
                     if (!widget.placed) {
                         LilloWidgetCard(
                             stringResource(R.string.app_name),
@@ -143,7 +160,11 @@ private fun AnswerCard(
     palette: JaleoPalette,
     tag: String,
     remindersOff: Boolean = false,
-    onTurnOnReminders: () -> Unit = {}
+    onTurnOnReminders: () -> Unit = {},
+    /** The day of the last check, when it is too long ago to say "quiet" flatly. */
+    checked: String? = null,
+    refreshing: Boolean = false,
+    onRetry: () -> Unit = {}
 ) {
     val colour = when (day) {
         is Day.Calm -> palette.calm
@@ -167,7 +188,7 @@ private fun AnswerCard(
                 LilloIllustration(art, 64.dp, Modifier.padding(start = 12.dp))
             }
             val answer = when (day) {
-                is Day.Calm -> R.string.answer_calm
+                is Day.Calm -> if (checked == null) R.string.answer_calm else R.string.answer_calm_stale
                 is Day.Busy -> if (day.maybe) R.string.answer_maybe else R.string.answer_busy
             }
             Text(
@@ -191,7 +212,19 @@ private fun AnswerCard(
                 }
 
                 is Day.Calm -> {
-                    Text(stringResource(R.string.calm_line), fontSize = 22.sp, color = palette.onCard)
+                    if (checked == null) {
+                        Text(stringResource(R.string.calm_line), fontSize = 22.sp, color = palette.onCard)
+                    } else {
+                        Text(
+                            stringResource(R.string.calm_stale, checked),
+                            fontSize = 19.sp,
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.onCard,
+                            modifier = Modifier.testTag("stale")
+                        )
+                        CardButton(R.string.retry, onRetry, palette, "check_again", enabled = !refreshing)
+                    }
                     Text(
                         stringResource(if (remindersOff) R.string.reminders_off else R.string.calm_reminder),
                         fontSize = 19.sp,
@@ -199,16 +232,7 @@ private fun AnswerCard(
                         color = palette.onCard
                     )
                     if (remindersOff) {
-                        Button(
-                            onClick = onTurnOnReminders,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.onCard,
-                                contentColor = palette.calm
-                            ),
-                            modifier = Modifier.testTag("reminders_on")
-                        ) {
-                            Text(stringResource(R.string.reminders_turn_on), fontSize = 19.sp)
-                        }
+                        CardButton(R.string.reminders_turn_on, onTurnOnReminders, palette, "reminders_on")
                     }
                 }
             }
@@ -216,33 +240,101 @@ private fun AnswerCard(
     }
 }
 
+/** A button on the calm card: the card's own two colours, the other way round. */
 @Composable
-private fun Upcoming(days: List<UpcomingDay>, texts: JaleoTexts, palette: JaleoPalette) = Column(
-    verticalArrangement = Arrangement.spacedBy(12.dp)
+private fun CardButton(
+    @StringRes text: Int,
+    onClick: () -> Unit,
+    palette: JaleoPalette,
+    tag: String,
+    enabled: Boolean = true
+) = Button(
+    onClick = onClick,
+    enabled = enabled,
+    colors = ButtonDefaults.buttonColors(containerColor = palette.onCard, contentColor = palette.calm),
+    modifier = Modifier.testTag(tag)
 ) {
-    LilloSectionTitle(
-        stringResource(R.string.upcoming_title),
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        color = palette.text,
-        style = TextStyle(fontSize = 24.sp),
-        fontWeight = FontWeight.Bold
-    )
-    if (days.isEmpty()) {
-        Text(stringResource(R.string.upcoming_none), fontSize = 19.sp, color = palette.secondaryText)
-    }
-    days.forEach { day ->
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(palette.surface)
-                .accentEdge(if (day.event.level == Level.MAX) palette.max else palette.busy, width = 10.dp)
-                .padding(start = 28.dp, end = 18.dp, top = 14.dp, bottom = 14.dp)
-                .testTag("upcoming_${day.event.id}")
-        ) {
-            Text(texts.upcomingWhen(day), fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text(texts.upcomingWhat(day), fontSize = 18.sp, lineHeight = 24.sp, color = palette.secondaryText)
+    Text(stringResource(text), fontSize = 19.sp)
+}
+
+/** The next busy days; a tap on one offers to tell someone and, when there is one, its official page. */
+@Composable
+private fun Upcoming(days: List<UpcomingDay>, texts: JaleoTexts, palette: JaleoPalette, onShare: (String) -> Unit) =
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        var open by rememberSaveable { mutableStateOf<String?>(null) }
+        LilloSectionTitle(
+            stringResource(R.string.upcoming_title),
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+            color = palette.text,
+            style = TextStyle(fontSize = 24.sp),
+            fontWeight = FontWeight.Bold
+        )
+        if (days.isEmpty()) {
+            Text(stringResource(R.string.upcoming_none), fontSize = 19.sp, color = palette.secondaryText)
         }
+        days.forEach { day ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(palette.surface)
+                    .clickable(onClickLabel = stringResource(R.string.upcoming_open)) { open = day.event.id }
+                    .accentEdge(if (day.event.level == Level.MAX) palette.max else palette.busy, width = 10.dp)
+                    .padding(start = 28.dp, end = 18.dp, top = 14.dp, bottom = 14.dp)
+                    .testTag("upcoming_${day.event.id}")
+            ) {
+                Text(texts.upcomingWhen(day), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(texts.upcomingWhat(day), fontSize = 18.sp, lineHeight = 24.sp, color = palette.secondaryText)
+            }
+        }
+        days.firstOrNull { it.event.id == open }?.let { day ->
+            EventSheet(day, texts, palette, onShare, onDismiss = { open = null })
+        }
+    }
+
+/** What there is on [day], a message about it to send, and the stadium's or the club's page. */
+@Composable
+private fun EventSheet(
+    day: UpcomingDay,
+    texts: JaleoTexts,
+    palette: JaleoPalette,
+    onShare: (String) -> Unit,
+    onDismiss: () -> Unit
+) = LilloSheet(onDismiss, palette.surface) {
+    val openLink = rememberLinkOpener()
+    Text(
+        texts.upcomingWhen(day),
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        fontWeight = FontWeight.Bold,
+        color = palette.text
+    )
+    Text(
+        texts.details(day),
+        fontSize = 19.sp,
+        lineHeight = 26.sp,
+        color = palette.text
+    )
+    LilloBigButton(
+        stringResource(R.string.share_event),
+        {
+            onDismiss()
+            onShare(texts.message(day))
+        },
+        modifier = Modifier.testTag("share_event")
+    )
+    day.event.officialPage?.let { page ->
+        LilloSecondaryButton(
+            stringResource(R.string.official_page),
+            {
+                onDismiss()
+                openLink(page)
+            },
+            Modifier.testTag("official_page"),
+            contentColor = palette.text
+        )
     }
 }
 

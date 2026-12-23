@@ -91,8 +91,18 @@ data class Tournament(
     @SerialName("tc") val topCut: Int = 0,
     @SerialName("m") val matches: List<Match> = emptyList(),
     /** Bumped on every change: when a tournament is imported again, the newest copy wins. */
-    @SerialName("v") val revision: Int = 0
+    @SerialName("v") val revision: Int = 0,
+    /**
+     * Swiss only: players who left, by id. They keep their results and their place in the table and
+     * are not paired again. An app from before this field pairs them as if they were still there.
+     */
+    @SerialName("dr") val dropped: List<Int> = emptyList()
 ) {
+    /** Everyone plays everyone once: a Swiss set to all its rounds and no knockout after it. */
+    val isLeague: Boolean
+        get() = format == Format.SWISS && topCut == 0 && players.size > 2 &&
+            swissRounds == Swiss.maxRounds(players.size)
+
     fun player(id: Int?): Player? = players.firstOrNull { it.id == id }
 
     fun round(stage: Stage, round: Int): List<Match> = matches.filter {

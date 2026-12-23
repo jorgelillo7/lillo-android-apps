@@ -2,7 +2,7 @@ extends Node2D
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
 ## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog`, `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
 ## A beaten wild creature leaves a basket behind one time in this many.
@@ -261,7 +261,7 @@ func _play_for_the_picture(choice: String) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -380,6 +380,19 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "bag":
 			_open_team()
 			screens.show_bag(save)
+		elif screen == "elements":
+			_open_team()
+			screens.show_elements(save)
+		elif screen == "swap":
+			for id in ["lucerna", "nocturcio", "chispin", "ciguin"]:
+				save.party.append(LillomonMonster.new(id, 8))
+			save.box.append(_wild("chivasco", 7))
+			save.box[0].hp = 0
+			_offer_swap(save.box[0])
+			if LilloArgs.has("--pick", args):
+				dialog.answer.call_deferred(0)
+			else:
+				_ask_for_the_picture()
 		elif screen == "box":
 			for id in LilloArgs.value("--box", "lucerna,nocturcio,chispin,liebarro,latacol,chispin,lagarroca", args).split(","):
 				save.box.append(_wild(id, 4))
@@ -392,6 +405,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 			tough.difficulty = "hard"
 			tough.stamps = ["pano"]
 			tough.keep(_wild(LilloArgs.value("--starter", "cangrillo", args), 14))
+			tough.map = "realsitio"
+			tough.played = 11520.0
 			screens.show_slots([tough, LillomonSave.new(), LillomonSave.new()])
 		else:
 			_show_slots()
@@ -536,6 +551,9 @@ func _announce() -> void:
 	_show_goal()
 	LillomonSound.music(TUNES.get(world.map, "campo"))
 	place.text = texts.t("map_" + world.map)
+	var met := save.met_in(world.map)
+	if met[1] > 0:
+		place.text += "\n" + texts.t("place_met") % met
 	_seat_place()
 	place.modulate.a = 1.0
 	var tween := create_tween()
@@ -565,16 +583,13 @@ func _seat_place() -> void:
 
 ## The size of a label's words in its face, on one line or wrapped to `wide`.
 func _written(label: Label, wide: float) -> Vector2:
-	var face := label.get_theme_font("font")
-	var outline := label.get_theme_constant("outline_size")
-	return face.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, wide, label.get_theme_font_size("font_size")) \
-		+ Vector2(outline, 0)
+	return LillomonWidgets.written(label, wide) + Vector2(label.get_theme_constant("outline_size"), 0)
 
 
 ## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
 ## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
 ## the name goes in the band beside the room, which is as wide as what comes back; under the room
-## when that band is too thin.
+## when that band is too thin, and at the top, over it, when there is no height left under it either.
 static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
 	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
 	if not room.has_area() or not room.intersects(top):
@@ -1135,6 +1150,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	team_button.visible = true
 	world.locked = false
 	var is_new := battle.caught != null and not save.caught.has(battle.caught.species)
+	var better := battle.caught != null and (is_new or outgrows(battle.caught, save.party))
 	var joined := battle.caught != null and save.keep(battle.caught)
 	if battle.caught != null:
 		save.captures += 1
@@ -1160,11 +1176,43 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 			await _tell(texts.t("new_species") % battle.caught.name())
 		if save.rival_waits() and save.captures == LillomonSave.CAPTURES_FOR_RIVAL:
 			await _tell(texts.t("goal_rival") + ".")
+		# One a dummy brought is for the collection, at level 1: it is not worth a question.
+		if not joined and better and not battle.collected:
+			await _offer_swap(battle.caught)
 	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
 		save.give({LillomonItems.PIPAS: 1})
 		_keep()
 		await _tell(texts.t("found_treat"))
 	return result[0]
+
+
+## True when `newcomer` stands above the lowest of `team`.
+static func outgrows(newcomer: LillomonMonster, team: Array) -> bool:
+	return team.any(func(m: LillomonMonster) -> bool: return newcomer.level > m.level)
+
+
+## The team was full and `newcomer` went to the box: asks whether to swap it in, and opens the box
+## with it picked up. The fight is over and saved by now; the box is saved as it closes.
+func _offer_swap(newcomer: LillomonMonster) -> void:
+	world.locked = true
+	pad.release()
+	var asked := texts.t("swap_ask") % newcomer.name()
+	if newcomer.fainted():
+		asked += " " + texts.t("swap_worn")
+	dialog.ask("", "", [asked], [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	if picked == 0:
+		pad.visible = false
+		team_button.visible = false
+		goal.visible = false
+		screens.show_newcomer(save, save.box.find(newcomer))
+		await screens.team_closed
+		screens.close()
+		_show_goal()
+		pad.visible = true
+		team_button.visible = true
+		_keep()
+	world.locked = false
 
 
 ## Opens the fight's "bag" or "team" list once the fight is on screen, for screenshots.
@@ -1177,6 +1225,8 @@ func _debug_open(list: String) -> void:
 		battle_view._open_bag()
 	elif list == "help":
 		battle_view._open_help()
+	elif list == "elements":
+		battle_view._open_elements()
 	elif list == "turn":
 		battle_view.battle.foe.state = "enredado"
 		battle_view.battle.foe.state_turns = 3

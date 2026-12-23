@@ -15,7 +15,14 @@ formations and the About card.
 A setting SHALL read back what was written and its fallback when never written. A settings file
 that cannot be read SHALL be set aside under a numbered name before the next write, never
 overwritten (when it cannot be set aside, the write SHALL leave it as it is); a write whose new
-contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. The sound,
+contents cannot be saved SHALL leave the old file as it is, and no temporary file behind. Several keys
+SHALL be saved in one go, all of them or none, and keys SHALL be erased by the same safe way. The file
+SHALL be parsed once and again only when it changed on disk, and what is read SHALL be the caller's own
+to change. The file as it stood before a write, once it has been on disk for half a minute, SHALL be
+kept in `.bak`: a file found missing, empty or unreadable is read from it, and the broken one is set
+aside, once, when a whole one has taken its place, so there is never no file. A file cut exactly at
+the end of a value still parses and SHALL be read as it is. An empty or unreadable backup is none.
+What is erased SHALL leave the backup too. The files of released games SHALL load unchanged. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
 same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
 its sounds folder in one call. A debug run SHALL use the settings file named on its command line
@@ -25,6 +32,14 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** a key was never written **THEN** it reads its fallback; once written, it reads the value
 - **WHEN** the settings file cannot be parsed and a key is written **THEN** the broken file is kept whole as `.unreadable.1` (a second one as `.unreadable.2`) and the key reads back
 - **WHEN** the broken file cannot be set aside, or the new contents cannot be saved **THEN** the file at the settings path keeps its bytes
+- **WHEN** a file is empty or cannot be parsed and there is a backup **THEN** the broken file is set aside whole, the backup's values are read and the file is good again
+- **WHEN** the file is missing and there is a backup **THEN** its values are read, and the next write keeps them
+- **WHEN** nothing can be saved **THEN** the broken file stays in its place with no copies of it, the backup is read, and once there is room everything is there
+- **WHEN** the backup is empty or broken **THEN** it is not used
+- **WHEN** a key is erased and the file is lost later **THEN** the key does not come back
+- **WHEN** there is no backup **THEN** its keys read their fallbacks and the file stays until the first write
+- **WHEN** a file of a released game is read, and then another key written **THEN** every value is there and the rest of the file keeps its bytes
+- **WHEN** the file is read many times **THEN** it is parsed once; changed or deleted on disk, it is read again
 - **WHEN** a debug run names its own settings file **THEN** reads and writes go to it and the player's file keeps its bytes; a released build ignores the name
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
@@ -34,6 +49,16 @@ in place of the player's own, which it never opens; a released build SHALL ignor
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
   `test_a_failed_save_never_touches_the_saved_file`,
+  `test_an_empty_or_unreadable_file_is_set_aside_and_read_from_its_backup`,
+  `test_a_missing_file_is_read_from_its_backup`, `test_an_empty_or_broken_backup_is_no_backup`,
+  `test_with_no_room_to_save_a_broken_file_stays_and_the_backup_is_read`,
+  `test_what_was_erased_does_not_come_back_from_the_backup`,
+  `test_only_a_file_that_has_stood_a_while_becomes_the_backup`,
+  `test_an_unreadable_file_with_no_backup_reads_its_fallbacks_and_waits_for_a_write`,
+  `test_a_released_file_loads_unchanged_and_keeps_every_key_when_another_is_written`,
+  `test_a_file_is_parsed_once_however_many_reads`, `test_a_file_changed_or_deleted_by_somebody_else_is_read_again`,
+  `test_what_is_read_or_written_is_the_caller_s_own`, `test_several_keys_are_saved_in_one_go`,
+  `test_erased_keys_are_gone_and_the_rest_stays`, `test_erasing_from_an_unreadable_file_leaves_it_whole`,
   `test_switches_are_saved`, `test_an_effect_is_throttled`, `test_nothing_plays_with_sound_off`,
   `test_effects_load_by_name_from_a_folder`
 
@@ -261,5 +286,6 @@ SHALL follow a turn of the phone.
 #### Scenario: fitting
 - **WHEN** a card has room, is a little too tall, or is taller than the screen **THEN** it stays, moves up at its own size, or shrinks between both margins
 - **WHEN** the screen grows again **THEN** the card is back at its size and place
-- *Verifies:* `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
+- **WHEN** a card centred on the screen (`LilloFit.centre`) is too tall or too wide **THEN** it shrinks about the middle; with room it keeps its size
+- *Verifies:* `test_a_centred_card_shrinks_about_the_middle_only_when_it_must`, `test_a_card_with_room_stays_where_it_was_put`, `test_a_card_a_little_too_tall_moves_up_at_its_own_size`,
   `test_a_card_taller_than_the_screen_shrinks_and_follows_a_turn`, `test_a_card_freed_before_its_fit_leaves_no_error`

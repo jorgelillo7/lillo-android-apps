@@ -250,17 +250,24 @@ at the route's far end, where the road leaves the demo.
 ### Requirement: A place says its name
 On entering a place its name SHALL be written for a moment across the top of the screen, in the
 middle. A room does not fill a screen on its side: where the room reaches up under the name, the
-name SHALL be written in the band beside the room, or under the room when that band is too thin,
-not over its furniture. The line that tells the goal SHALL be written under the name whenever the
-name is off a room, and keep its place at the top otherwise.
+name SHALL be written in the band beside the room, or under the room when that band is too thin. Where
+neither has space for it, as in the scrap cathedral on 4:3 and near-square screens, it stays at the
+top in the middle, over the room, and so does the goal's line above it. The line that tells the goal SHALL be written under the name whenever the
+name is off a room, and keep its place at the top otherwise. Under the name of a place with grass it
+SHALL say how many of the lillomon that live there have been met and how many there are, by day, by
+night and the rare one, naming none.
 
 #### Scenario: the name of a room with the phone on its side
 - **WHEN** a room is entered upright **THEN** its name is in the middle, above the room
 - **WHEN** a room is entered sideways and there is a band beside it wide enough **THEN** its name is in that band
 - **WHEN** the band is too thin for it **THEN** its name is under the room
+- **WHEN** neither the band nor what is left under the room fits it **THEN** its name is at the top, in the middle
+- **WHEN** the cathedral is entered at 2340x1080, 1280x720, 4:3, 827x720 or upright, in either language **THEN** the name with its count and the goal's line do not touch
 - **WHEN** the place is not a room **THEN** the name stays at the top, in the middle
 - **WHEN** the name is beside or under a room **THEN** the goal's line is under the name, wrapped to the same band
-- *Verifies:* `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
+- **WHEN** the wetland is entered with two of its five met **THEN** it says 2 of 5; a place with no grass says its name alone
+- *Verifies:* `test_the_name_the_count_and_the_goal_never_meet_in_the_cathedral`, `test_a_place_says_how_many_of_its_lillomon_have_been_met`,
+  `test_a_place_s_name_is_written_beside_a_room_that_reaches_the_top_of_the_screen`,
   `test_the_goal_is_written_under_the_name_when_the_name_is_off_a_room`
 
 ### Requirement: The world is drawn on whole pixels
@@ -383,8 +390,8 @@ end of a fight, as before.
 The pad and the Team button SHALL not be drawn while a line of dialogue or a question is on
 screen, and come back with the world; the Team button is a full finger tall. The pad SHALL be
 big enough to steer without looking at it. The team screen
-SHALL have a sound switch beside the text speed: off, no effect or music is heard, and the
-choice is kept for the next time the game is opened.
+SHALL have a switch for the effects and another for the music beside the text speed: off, it is not
+heard, and the choice is kept for the next time the game is opened.
 
 #### Scenario: nothing over the words
 - **WHEN** a line is said or a trainer asks **THEN** the pad is hidden, and it is back when the words go
@@ -395,9 +402,9 @@ choice is kept for the next time the game is opened.
 - *Verifies:* `test_the_pad_is_big_and_clear_of_the_hero_and_the_buttons`
 
 #### Scenario: sound off
-- **WHEN** the sound button of the team screen is pressed **THEN** effects and music are off, the button says so and the setting is stored; pressed again, they are back
-- **WHEN** the Team button is tapped twice **THEN** the second tap does not reach the sound switch that opens under it
-- *Verifies:* `test_sound_is_switched_off_and_on_from_the_team_screen_and_kept`,
+- **WHEN** either switch of the team screen is pressed **THEN** its sound is off and the other's goes on, the button says so and the setting is stored; pressed again, it is back
+- **WHEN** the Team button is tapped twice **THEN** the second tap does not reach a sound switch that opens under it
+- *Verifies:* `test_effects_and_music_are_switched_apart_from_the_team_screen_and_kept`,
   `test_the_sound_switch_takes_no_press_meant_for_the_team_button`
 
 ### Requirement: The demo's end
@@ -442,11 +449,15 @@ less, and is where the player wakes after a lost fight.
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is
-where the only game of an earlier beta is found. A game is erased from its own row, after asking.
+where the only game of an earlier beta is found. Each row SHALL say its first creature, its stamps, the
+place, the time played and the difficulty. A game is erased from its own row, after asking.
 
 #### Scenario: one game does not touch another
 - **WHEN** a game is saved or erased **THEN** the other two are as they were, and an earlier beta's game opens as the first
-- *Verifies:* `test_three_games_are_kept_apart_and_the_first_is_the_old_one`
+- **WHEN** a game is erased and the settings file is lost later **THEN** the erased game does not come back
+- **WHEN** a game of 3 h 12 min in San Fernando is listed **THEN** its row says both
+- *Verifies:* `test_the_list_of_games_tells_them_apart`, `test_three_games_are_kept_apart_and_the_first_is_the_old_one`,
+  `test_an_erased_game_does_not_come_back_from_the_backup`
 
 ### Requirement: Saved games and the back button
 

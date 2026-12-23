@@ -165,6 +165,12 @@ func meet(species: String) -> void:
 	seen[species] = true
 
 
+## How many of the species that live in `map` the player has met, and how many there are.
+func met_in(map_id: String) -> Array:
+	var there := LillomonMaps.residents(map_id)
+	return [there.filter(func(species: String) -> bool: return seen.has(species)).size(), there.size()]
+
+
 ## Writes every creature the player has in the bestiary as theirs.
 func note_owned() -> void:
 	for m in party + box:
@@ -376,7 +382,7 @@ static func load_from(path := LilloSettings.PATH, from_slot := 0) -> LillomonSav
 
 
 static func erase(path := LilloSettings.PATH, from_slot := 0) -> void:
-	LilloSettings.write(key(from_slot), {}, path)
+	LilloSettings.erase([key(from_slot)], path)
 
 
 ## The slot played last, so the game opens on it.

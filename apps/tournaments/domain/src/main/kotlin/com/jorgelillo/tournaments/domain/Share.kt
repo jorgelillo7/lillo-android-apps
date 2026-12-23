@@ -40,7 +40,7 @@ object Share {
     /**
      * Everything within what the app creates: texts and sizes, players with distinct ids, and each
      * match in a place the tournament has (a knockout round its bracket has, a Swiss round it plays,
-     * a slot that round has, one match per place) between its own players. A knockout is whole,
+     * a slot that round has, one match per place) between its own players, some of whom may have left. A knockout is whole,
      * every place of its bracket filled, or (a top cut not started yet) absent.
      */
     fun isWellFormed(t: Tournament): Boolean {
@@ -73,6 +73,9 @@ object Share {
             t.bestOf in Tournaments.BEST_OF &&
             (if (swiss) t.swissRounds in 1..Swiss.maxRounds(n) else t.swissRounds == 0) &&
             t.topCut in Tournaments.TOP_CUTS &&
+            t.dropped.distinct().size == t.dropped.size &&
+            t.dropped.all { it in ids } &&
+            (if (swiss) t.dropped.size <= n - Tournaments.MIN_PLAYERS else t.dropped.isEmpty()) &&
             (if (swiss) Tournaments.fittingTopCut(t.topCut, n) == t.topCut else t.topCut == 0) &&
             t.revision in 0..MAX_REVISION &&
             wholeKnockout &&

@@ -5,7 +5,7 @@ everybody must be able to tell apart: their squad against the enemies, bosses an
 
 - **Source:** `engine/summandos/game/progress.gd` (`SummandosProgress`),
   `engine/summandos/game/run.gd` (`stars`), `engine/summandos/game/palette.gd` (`SummandosPalette`)
-- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`, `test_play`)
+- **Verified by:** `engine/summandos/tests/` (`test_levels`, `test_palette`, `test_texts`, `test_cards`, `test_play`, `test_extras`)
 
 ---
 
@@ -75,3 +75,27 @@ room to spare on a phone held sideways, whatever the cutouts; upright it is one 
 #### Scenario: both ways round
 - **WHEN** the card is shown upright, sideways and on an almost square screen **THEN** at least 160 units of height are left free
 - *Verifies:* `test_the_settings_card_fits_with_room_both_ways_round`
+
+### Requirement: Stars earn leaders for the squad
+
+The stars of every rank SHALL add up to earn who runs in front: the crossbowman always, the barbarian
+with 30, the knight with 90 and the mage with 180. Only looks change. What is earned SHALL follow from
+the stars already kept, a choice not earned SHALL draw the crossbowman, and one still locked SHALL say
+its price. A level that earns one SHALL say so.
+
+#### Scenario: earning a leader
+- **WHEN** a player has 90 stars **THEN** the barbarian and the knight are theirs, whenever they were won
+- **WHEN** the leader kept is not earned or does not exist **THEN** the crossbowman leads
+- **WHEN** the mage is tapped with no stars **THEN** nothing is picked and the card says 180
+- *Verifies:* `test_leaders_come_with_stars_and_the_first_is_always_there`, `test_a_locked_leader_says_its_price`
+
+### Requirement: The bosses have a page
+
+The menu's skull SHALL open a page with the seven bosses, weakest first: a beaten one with its
+portrait, its name and the rank and level where it fell; one not beaten as a silhouette, with where it
+first waits. It SHALL be worked out from the stars.
+
+#### Scenario: the page
+- **WHEN** only Soldier level 5 is won **THEN** the minion is beaten there, the rogue waits at Recruit level 10 and the dragon at Captain level 30
+- **WHEN** the leaders, the bosses, practice and the fullest result card are shown upright, sideways and on short upright screens (720x864, 720x800) **THEN** each fits the screen, shrunk by a quarter at most, and the cards follow a turn of the phone
+- *Verifies:* `test_a_card_follows_a_turn_of_the_phone`, `test_the_boss_page_tells_where_each_fell_or_waits`, `test_every_new_card_fits_both_ways_round`
