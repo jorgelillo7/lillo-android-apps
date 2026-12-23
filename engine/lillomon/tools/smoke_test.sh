@@ -68,6 +68,9 @@ shot fight_upright_again
 # The first technique, then whatever the fight or the people say next, until it is over.
 for _ in $(seq 1 22); do at 0.256 0.860 1.2; a_button 1.2; done
 shot after_fight
+# Whatever is still being said is finished, then a step to the left: turned away from Aunt Tere, the
+# action no longer starts her talk again. Two presses of the pad, since one may only pass a line.
+for _ in 1 2 3 4; do a_button 1.2; hold 0.112 0.880 60; hold 0.112 0.880 60; done
 at 0.857 0.826        # Team
 shot team
 "$ADB" shell input keyevent KEYCODE_BACK; sleep 2   # back closes the team screen
