@@ -37,7 +37,7 @@ Games built on a game engine (Godot) live in [`engine/`](engine/README.md), next
 | <img src="engine/summandos/store/play-icon-512.png" width="48" alt=""> | ➕ [Summandos · Maths squad shooter](engine/summandos) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.summandos) | `engine/summandos` |
 | <img src="engine/league-cards/store/play-icon-512.png" width="48" alt=""> | 😭 [¿Quién llora esta jornada? · El Gran Llorón](engine/league-cards) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.leaguecards); 3.0 is a penalty shootout with cards | `engine/league-cards` |
 | <img src="engine/minigolf/store/play-icon-512.png" width="48" alt=""> | ⛳ [¿Hoyo en uno? · Putt Dash, a minigolf race](engine/minigolf) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.minigolf) | `engine/minigolf` |
-| <img src="engine/lillomon/assets/icons/main_192.png" width="48" alt=""> | 🐦 [Lillomon, a monster-taming RPG in the Corredor del Henares](engine/lillomon) | A beta sent as an APK, not on Google Play | `engine/lillomon` |
+| <img src="engine/lillomon/assets/icons/main_192.png" width="48" alt=""> | 🐦 [Lillomon, a monster-taming RPG in the Corredor del Henares](engine/lillomon) | [In open testing on Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.lillomon) | `engine/lillomon` |
 
 ## 🗂️ Repository layout
 
@@ -95,8 +95,8 @@ Every change goes the same way, small enough to review in one sitting:
    ./gradlew spotlessApply                 # format (ktlint + Compose rules)
    ./gradlew test verifyRoborazziDebug lintDebug
    ```
-   Every app has screenshot tests and a whole-flow test through its real `MainActivity`, and every
-   app but christmas-countdown has a ViewModel test, all on the JVM (seconds, no emulator).
+   Every app has screenshot tests, a ViewModel test and a whole-flow test through its real
+   `MainActivity`, all on the JVM (seconds, no emulator).
    A deliberate UI change re-records its screenshots (`./gradlew recordRoborazziDebug`); the new
    images go in the PR and are reviewed like code.
 3. **A pull request**, checked by CI (all four required): **Lint** (format + Android lint),

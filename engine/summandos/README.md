@@ -20,7 +20,13 @@ Status: [on Google Play](https://play.google.com/store/apps/details?id=com.jorge
 - **Endless**, once every rank's last level is won (or after seven quick taps on the menu's crossbowman): levels one after another, harder each time up to the 30th,
   until one is lost; the levels cleared are the record, shown on every level's card (`SummandosLevel.endless`, `SummandosProgress`).
 - A **daily level** from the date, the same for everybody that day, with its stars and the days won
-  (the menu's top-left button; `SummandosLevel.daily`).
+  (the menu's top-left button; `SummandosLevel.daily`). The days in a row show from two on, and a won
+  one can be sent to the group as text.
+- **Practice** (under the daily button): pick the operations and how they are written; one level after
+  another, with no stars and no record.
+- **Leaders** for the squad, earned with stars (barbarian 30, knight 90, mage 180), and a **page of
+  bosses** (the menu's skull) with the ones beaten. They change nothing in a run.
+- After a level with a wrong gate, the result names the one that cost the most.
 - Recruit level 1 teaches on its first play: steer to the better gate, then stand in front of the
   first wave (`game/tutorial.gd`, `view/hint.gd`).
 - A paged level map, menus over an animated backdrop, night mode, a squad colour, English and
@@ -36,6 +42,8 @@ game/progress.gd     stars per mode and level, saved; which levels are open; the
 game/levels_ahead.gd  generates the next levels on a worker thread so starting one never waits
 game/cards.gd        the menu's Endless and daily lines, the endless result line, where the
                      pause and result cards' buttons lead
+game/leaders.gd      the squad's leaders and the stars each one asks for
+game/steer.gd        how far a finger's drag moves the squad
 game/tutorial.gd     which hint Recruit level 1's first play shows, and that it was shown
 game/palette.gd      the colour themes (sunset, night): every colour the game uses
 game/texts.gd        every word on screen, English and Spanish

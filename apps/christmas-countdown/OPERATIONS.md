@@ -23,6 +23,10 @@ Module paths: app `:apps:christmas-countdown:app`, logic `:apps:christmas-countd
 | Clear app data (advent progress, settings) | `$ADB shell pm clear com.jorgelillo.christmascountdown` |
 | Crash log | `$ADB logcat -d -b crash` |
 
+UI test tags (`scripts/tap-text.sh`): `share`, `about`, `reminders_yes`, `reminders_no` (the card),
+`reminders_row` (About), and in a door's dialog `advent_done`, `advent_share`, `advent_play` (a song's day),
+`advent_close`. The tabs and the doors go by their text.
+
 ## Emulator
 
 | Task | Command |

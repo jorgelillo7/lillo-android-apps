@@ -19,7 +19,7 @@ Torneos" / "Last one standing? Tournaments", following the family's "question + 
 | Tie-breakers | Points, OMW, GW, OGW, each floored at 33 % — same as Magic / Pokémon / Lorcana organised play (Melee.gg). |
 | Storage | One JSON document in DataStore, like the other apps. `allowBackup=true` so history survives a phone change. |
 | Moving to another phone | The whole tournament inside a link: compact JSON → deflate → base64url, in the URL fragment of `https://jorgelillo7.github.io/t/#…` (GitHub never sees it). 64 players with comments ≈ 1.2 KB. Shown as a QR code and shared as text. |
-| Importing | Three ways, none needing the App Link to be verified: "Import" screen (paste link or code), Android share-to-app (`ACTION_SEND` text/plain from WhatsApp), and the App Link once assetlinks is published. Same id → newest revision wins. |
+| Importing | Three ways, none needing the App Link to be verified: "Import" screen (paste link or code), Android share-to-app (`ACTION_SEND` text/plain from WhatsApp), and the App Link. Same id → a newer or different copy asks before it replaces the one here. |
 | Permissions | None. No INTERNET (nothing to talk to), no CAMERA (the system camera reads the QR and opens the link). Data safety: "no data collected". |
 | Export | Bracket / standings as a PNG (drawn with `android.graphics.Canvas`, shared via FileProvider like the impostor drawing) and CSV of all matches. |
 | Stats | Across all saved tournaments, by player name (trimmed, case-insensitive): titles, finals, match win %, a simple bar chart. Filter by game. |
@@ -57,11 +57,5 @@ whole path to the final is highlighted.
 ## Known gaps (fine for v1)
 
 - In Swiss a 1-0 on time cannot be a match win (only reaching the needed games or a draw).
-- No double elimination or round robin yet: easy to add on the same model later.
+- No double elimination: easy to add on the same model later. (Round robin came as the league: a Swiss set to all its rounds.)
 - No live sync: the link is a snapshot. Whoever keeps the results shares again.
-
-## Pending outside the code
-
-- `/t/` fallback page on jorgelillo7.github.io ("open in the app / get it on Play") and the
-  assetlinks entry: local until the user approves.
-- Play Console app, upload key, store listing, privacy page `privacy/tournaments/`.

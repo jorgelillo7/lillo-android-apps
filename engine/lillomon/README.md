@@ -1,4 +1,4 @@
-# Lillomon (prototype)
+# Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
 Scope: the demo closes at the

@@ -61,4 +61,5 @@ and everything on the floor keep their colours, so a run reads the same whatever
 - HUD text always sits on a Raised panel (the tiles reach the top in landscape); points that pop
   over the scene sit on their own bubble.
 - Screenshots: every screen in both looks, upright and landscape (`<screen>` night,
-  `<screen>_light` day).
+  `<screen>_light` day), and at twice the font size. Words over the action grow up to 1.3 times only,
+  so they never cover what is coming.

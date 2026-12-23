@@ -12,11 +12,14 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 
 - 🏃 One finger: tap to jump, hold to jump higher; the house is built ahead in chunks, so every run differs
 - 🩴 Bumping into furniture or a slipper lets the grandma close in; she catches you when the gap closes
-- 🥡 Power-ups: sandwich, skates, the tupper (eats nearby croquetas without angering her) and the TV remote (grandma watches her soap opera); rare golden croquetas unlock a 12-recipe Recetario and kid outfits
-- 📅 The run of the day: the same house and slippers for everyone, today's best kept, a "not played today" tag, and the result shared as a picture with its link
+- 🥡 Power-ups: sandwich, skates, the tupper (eats nearby croquetas without angering her) and the TV remote (grandma watches her soap opera); rare golden croquetas unlock a 12-recipe Recetario, each told in grandma's words, and kid outfits
+- 📅 The run of the day: the same house and slippers for everyone, today's best kept, a "not played today" tag, and the result shared as a picture with its link. The
+  days in a row show from the second one
+- 🧓 **Grandma's errands**: three a day, the same for everyone, each done in a single run for a golden croqueta
+- 🏅 A record is shared as a picture too, with the challenge link
 - 🎓 The first run ever teaches the two throws (a slow low slipper, then a slow high one), and each power-up says what it does the first time it is picked up
 - 🔗 Challenge a friend by link to the very same run (`jorgelillo7.github.io/c/#…`)
-- ⏸️ A run pauses when the app goes to the background and survives turning the phone
+- ⏸️ A run pauses when the app goes to the background and survives turning the phone; back pauses it first, and leaving it from there still counts its score
 - 🌗 Two looks, grandma's house by day and by night: Auto follows the phone, or pick Light or Dark in About (ⓘ)
 - 🌍 Spanish and English, switchable in About (Android 13+) · 🚫 no ads, no account, no server
 
@@ -28,7 +31,7 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
   the chunk index), so a challenge link replays the same house and the same slippers. All the tuning numbers are in `GameConfig`.
   `Challenges` puts `{seed, score, version}` in a `jorgelillo7.github.io/c/#…` link (core `ShareLink`);
   a seed only replays the same run on the same `GameConfig.VERSION`. `Daily` gives the run of the
-  day's seed, `Demo` the fixed runs of the store screenshots.
+  day's seed, `Demo` the fixed runs of the store screenshots, `Errands` the day's three.
   `Sprites` parses the pixel art.
 - `app/`: `GameScreen` runs the engine at its fixed rate on every frame (`withFrameNanos`) and
   `GameScene` draws a `World` on a `Canvas` with a camera that follows the kid: each room (wall,
@@ -43,7 +46,9 @@ challenges a friend by link to the very same run. Pixel art, no ads, no account,
 
 `domain`: `EngineTest` (jump, buffering, hold, collisions, croquetas, determinism, challenge link,
 sprites file), `FeaturesTest` (near misses, combo, power-ups, the cat, throws, anger),
-`GoldenTest`, `LessonTest`, `DemoTest` and `BalanceTest` (bots over 200 seeds). `app`:
+`GoldenTest`, `LessonTest`, `DemoTest`, `ErrandsTest`, `RunReplayTest` (eight whole runs pinned step by
+step, so challenge links replay alike) and `BalanceTest` (bots over 200 seeds). `app`:
 `SlipperViewModelTest`, `StoredStateTest`, `HudAndVerdictTest`, the flows through `MainActivity`
-(`SlipperFlowTest`, `ChallengeFlowTest`, `LessonFlowTest`, `RunInterruptionTest`, `DemoFlowTest`, `RecetarioFlowTest`)
+(`SlipperFlowTest`, `ChallengeFlowTest`, `ChallengeFromRecentsTest`, `LessonFlowTest`, `RunInterruptionTest`,
+`RunPauseTest`, `DailyAtMidnightFlowTest`, `DemoFlowTest`, `RecetarioFlowTest`)
 and screenshot tests with the accessibility checks. Release smoke test: `tools/smoke_test.sh`.

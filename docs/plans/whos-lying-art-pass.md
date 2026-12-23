@@ -1,5 +1,7 @@
 # ¿Quién miente? — art and UI pass
 
+Status: **shipped**; kept for the reasoning. "Today" below is the game before the pass.
+
 Bring the app up to the polish of the ad-funded impostor games on the stores, without their ads:
 illustrated characters instead of system emoji, one warm brand gradient on a navy night, bigger
 type and motion where the game has its moments.

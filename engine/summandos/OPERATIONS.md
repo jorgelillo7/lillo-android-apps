@@ -3,7 +3,7 @@
 Shared engine commands and setup: [engine/README.md](../README.md). Run from the repo root.
 
 ```bash
-scripts/engine-assets.sh engine/summandos                   # fetch the 3D models (once; before export)
+scripts/engine-assets.sh engine/summandos                   # fetch the 3D models (once, and again when models.txt changes: a missing one ships its stand-in)
 scripts/engine-test.sh engine/summandos                     # tests
 engine/summandos/tools/smoke_test.sh                        # release APK played on the emulator (before an upload)
 scripts/godot.sh --path engine/summandos                    # open in the editor
@@ -72,7 +72,7 @@ Game options after `--`: `--mode=play|stress` starts a run at once, `--difficult
 and `--level=<n>` pick it, `--autosteer` takes the better gate, `--endless` plays the endless run from `--level`, `--daily` today's daily level, `--levels` opens the level map,
 `--palette=sunset|night` overrides the saved choice, `--shot=<png> --after=<s>` saves a
 screenshot and quits. `main.gd`'s header lists the rest (`--lang`, `--squad`, `--paused` for any run, `--about`,
-`--settings`, `--help-card`, `--colours`, `--cast`).
+`--settings`, `--help-card`, `--colours`, `--leaders`, `--bosses`, `--practice`, `--result` with `--lost` or `--daily`, `--cast`).
 
 ## Play Console answers
 
