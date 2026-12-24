@@ -2810,6 +2810,12 @@ func test_a_game_of_0_15_walks_on_to_the_second_stamp() -> void:
 	assert_string_contains(game.goal.text, game.texts.t("goal_stamp2"), "in town, the goal is its stamp")
 	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "olivar", false) and game.save.flags.get(LillomonAtlas.SEEN + "mejorada", false))
 	assert_eq(LillomonAtlas.way("mejorada", "taller"), ["mejorada", "olivar", "vega", "catedral", "cripta", "taller"])
+	game.save.stamps.append("chatarra")
+	game._show_goal()
+	assert_string_contains(game.goal.text, game.texts.t("goal_torrejon"), "the second stamp sends over the iron bridge")
+	game._travel("torrejon", Vector2i(15, 15), "up")
+	await _play(_free)
+	assert_string_contains(game.goal.text, game.texts.t("goal_stamp3"))
 
 
 func test_the_crypt_puts_its_drums_back_until_it_is_crossed() -> void:

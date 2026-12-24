@@ -70,6 +70,21 @@ const OBSTACLES := {
 		"################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#", "################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#",
 		"#pPpPpPpPpPpPpP#", "################", "#..#........#..#"],
 		{"#": Color("2b2340"), "p": Color("b98a55"), "P": Color("8f6a36"), "y": Color("e8c860")}],
+	"terraplen": [[
+		"................", "......####......", "....##eeEe##....", "...#eEeeeeeE#...", "..#eeeeOOeeee#..", ".#eEeeOooOeeEe#.",
+		".#eeeeOooOeeee#.", "#eeEeeeOOeeeEee#", "#eeeeeeeeeeeeee#", "#eEeeOOeeeeEeee#", "#eeeOooOeeeeeEe#", "#eeeeOOeeEeeeee#",
+		"#EeeeeeeeeeeeeE#", "#eeeEeeeeEeeeee#", ".##############."],
+		{"#": Color("2b2340"), "e": Color("9a6a3c"), "E": Color("7a4f2a"), "O": Color("6f6a66"), "o": Color("a8a39b")}],
+	"parra": [[
+		"....#......#....", "...#y#....#y#...", "..#yYy#..#yYy#..", "...#y####y##....", "....#bBbbBb#....", "...#bb#bb#bb#...",
+		"..#bBb#bB#bBb#..", ".#bbb##bb##bbb#.", ".#bB#bbBbbb#Bb#.", ".#bb#bBbbBb#bb#.", ".#Bbb#bbbb#bbB#.", ".#bbBb####bBbb#.",
+		".#bbbbBbbBbbbb#.", ".#BbbbbbbbbbbB#.", "..############.."],
+		{"#": Color("2b2340"), "b": Color("b08a52"), "B": Color("8a6636"), "y": Color("d9c46a"), "Y": Color("b89a3e")}],
+	"caseta": [[
+		"......####......", "....##rrrr##....", "..##rrRrrRrr##..", ".#rrRrrrrrrRrr#.", "################", ".#pPpp####ppPp#.",
+		".#pppp#DD#pppp#.", ".#pPpp#DD#ppPp#.", ".#pppp#Dw#pppp#.", ".#pPpp#DD#pPpp#.", ".#pppp#DD#pppp#.", ".#ppPp#DD#ppPp#.",
+		".#pppp#DD#pppp#.", ".#pPpp#DD#pPpp#.", ".##############."],
+		{"#": Color("2b2340"), "r": Color("b5533a"), "R": Color("8f3d2a"), "p": Color("b98a55"), "P": Color("8f6a36"), "D": Color("1c1626"), "w": Color("f8f6ea")}],
 	"oscuro": [[
 		"..############..", ".#DDDDDDDDDDDD#.", "#DDdDDDDDDDdDDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDwwDDwwDDDD#",
 		"#DDDDw#DDw#DDDD#", "#DDDDDDDDDDDDDD#", "#DDdDDDDDDDDdDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDDDDDDDDDDD#",

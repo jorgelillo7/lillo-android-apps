@@ -681,3 +681,62 @@ func test_a_closed_room_is_never_a_trap() -> void:
 	assert_false(LillomonField.left(save, "cripta", "catedral"), "for good")
 	assert_true(save.flags.get(LillomonMaps.OPENED + "bidon_cripta_1", false))
 	assert_true(LillomonSave.from_dict(save.to_dict()).flags.get(LillomonMaps.CROSSED + "cripta", false), "and it is saved")
+
+
+func test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park() -> void:
+	var north := LillomonMaps.exit_at("lagunas", Vector2i(20, 0))
+	assert_eq(north.get("to", ""), "puente")
+	assert_false(LillomonMaps.exit_open(north, ["pano"]), "the first stamp is not enough")
+	assert_true(LillomonMaps.exit_open(north, ["pano", "chatarra"]))
+	for language: String in ["es", "en"]:
+		assert_ne(LillomonTexts.for_language(language).t(north.notice), north.notice, "the notice that turns back has its words in " + language)
+	assert_eq(LillomonAtlas.way("lagunas", "parque"), ["lagunas", "puente", "torrejon", "parque"])
+	for map: String in ["puente", "torrejon", "parque"]:
+		for e: Dictionary in LillomonMaps.MAPS[map].exits:
+			assert_false(e.has("stamp"), "past the bridge nothing asks for a stamp")
+			assert_true(LillomonMaps.MAPS[e.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s and %s are joined both ways" % [map, e.to])
+	var town: Array = LillomonMaps.MAPS.torrejon.npcs
+	assert_true(town.any(func(n: Dictionary) -> bool: return n.get("vet", false)) and town.any(func(n: Dictionary) -> bool: return n.has("shop")), "Torrejón has a vet and a shop")
+	var leader := LillomonMaps.npc("parque", "maximo")
+	assert_eq([leader.stamp, leader.scene, leader.needs], ["maqueta", "maqueta", ["jardinera", "guarda_parque"]])
+	var team := LillomonMaps.leader_team(leader.team, 2)
+	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + 2 * LillomonMaps.LEADER_STEP, "his strongest stands two steps over the first leader's")
+	assert_gte(team.filter(func(m: Array) -> bool: return LillomonBestiary.elements(m[0]).has("roca")).size(), 2, "a team of rock")
+	for letter: String in LillomonMaps.MAPS.parque.looks:
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonMaps.MAPS.parque.looks[letter]), "the park's %s is drawn" % letter)
+
+
+func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
+	var sides := 0
+	for map: String in LillomonMaps.MAPS:
+		for o: Dictionary in LillomonMaps.obstacles(map):
+			if not o.has("techniques"):
+				continue
+			sides += 1
+			for t: String in o.techniques:
+				assert_ne(str(LillomonTechniques.FAMILIES[t].get("of", "")), "", "%s names only techniques that are one species' own" % o.id)
+				var owner := LillomonMonster.new(str(LillomonTechniques.FAMILIES[t].of), 40)
+				assert_eq(LillomonField.openers([owner], o).map(func(option: Dictionary) -> String: return option.technique), [t], "%s opens %s" % [owner.species, o.id])
+			for starter: String in LillomonBestiary.STARTERS:
+				var grown := LillomonMonster.new(LillomonBestiary.grown(starter, 25), 25)
+				assert_true(LillomonField.openers([grown], o).is_empty(), "%s at 25 does not open %s, whatever its element" % [grown.species, o.id])
+			var nobody := _reached(func(other: Dictionary) -> bool: return not other.has("techniques"))
+			for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+				if n.has("team"):
+					var by := false
+					for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+						by = by or nobody.has([map, Vector2i(n.at[0], n.at[1]) + d])
+					assert_true(by, "%s is met without opening %s" % [n.id, o.id])
+			var behind := 0
+			for f: Dictionary in LillomonMaps.finds(map):
+				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
+					behind += 1
+			assert_gte(behind, 1, "something lies behind %s" % o.id)
+	assert_eq(sides, 3)
+	var rival := LillomonMaps.npc("puente", "izan_puente")
+	for starter: String in LillomonBestiary.STARTERS:
+		var team: Array = load("res://main.gd").team_of(rival, starter)
+		assert_eq(team.size(), 3)
+		assert_eq(LillomonBestiary.base_of(team.back()[0]), LillomonBestiary.rival_of(starter), "Izan still brings the creature he chose against %s" % starter)
+		assert_eq(int(team.back()[1]), int(rival.rival))
+	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")

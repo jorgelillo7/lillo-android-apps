@@ -11,6 +11,7 @@ const PLACES := {
 	"granja": {"at": [1, 2]}, "humedal": {"at": [0, 2]}, "puerto": {"at": [0, 1]}, "casco": {"at": [1, 1]},
 	"valleaguado": {"at": [2, 1]}, "estacion": {"at": [2, 0]}, "canada": {"at": [3, 0]}, "realsitio": {"at": [4, 0]},
 	"vega": {"at": [4, 1]}, "olivar": {"at": [4, 2]}, "mejorada": {"at": [4, 3]}, "lagunas": {"at": [5, 2]},
+	"puente": {"at": [5, 1]}, "torrejon": {"at": [5, 0]}, "parque": {"at": [6, 0]},
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The sheet's size, in columns and rows.
@@ -19,7 +20,7 @@ const SHEET := Vector2i(7, 4)
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
-	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["lagunas", []],
+	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]], "goal_end": ["torrejon", []],
 }
 
 

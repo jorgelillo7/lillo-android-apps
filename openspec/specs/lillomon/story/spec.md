@@ -281,6 +281,38 @@ too weak, and for opening it.
 - **WHEN** a game holds only its starter, whichever it is **THEN** every obstacle between it and each leader opens with a technique that starter has learnt, and its breath covers all it can open in a closed room in one visit
 - *Verifies:* `test_every_stamp_is_reached_by_any_starter_alone`
 
+### Requirement: The third stamp, in the park
+
+The road north out of the lagoons SHALL open to whoever holds the Scrap Stamp and turn back
+whoever does not, with its own notice. It SHALL cross the Henares by the iron bridge, a route with
+tall grass and two trainers where the rival waits on the boards with a third team (two creatures
+of his own and, last, the one he chose against the player's starter), and reach Torrejón de
+Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard on the
+closed road to Alcalá. East of it Parque Europa SHALL hold the leader, among his models, behind
+a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
+keepers, leads a team of rock whose strongest stands eight levels over the first leader's, fights
+before his own backdrop and gives the Model Stamp, the third box of the pass and the last this
+version holds. The goal line SHALL send the holder of the second stamp to Torrejón, then to its
+stamp, and with it say that the road so far is done.
+
+An obstacle MAY name the techniques that open it. Three do, each off the way to any fight: a
+bank by the bridge, a dry vine and a dark shed in the park. Each SHALL open only for a technique
+that is one last form's own, never for another of the same element, and has something behind it;
+its hint names the creatures that could.
+
+#### Scenario: over the bridge
+- **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
+- **WHEN** a game takes the second stamp **THEN** its goal points over the bridge, and in Torrejón turns to the park's stamp
+- *Verifies:* `test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park`,
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+
+#### Scenario: side rewards for grown creatures
+- **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
+- **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
+- **WHEN** none of the three is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
+- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+
 ### Requirement: A room with no air
 
 A map MAY be a closed room: no creature comes out in it, walking in it SHALL give no breath

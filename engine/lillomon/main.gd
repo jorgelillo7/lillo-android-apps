@@ -10,11 +10,13 @@ const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio",
-	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio"}
+	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio",
+	"puente": "campo", "torrejon": "barrio", "parque": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
-	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral"}
+	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
+	"puente": "humedal", "torrejon": "barrio", "parque": "campo"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## The flag of a player who has been told what a room with no air does.
@@ -41,7 +43,7 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "chatarra", "", "", "", "", "", "", ""]
+const STAMPS := ["pano", "chatarra", "maqueta", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -307,6 +309,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 		if LilloArgs.has("--rematch", args):
 			save.stamps = ["pano"]
 			save.flags["beat_" + LilloArgs.value("--rematch", "", args)] = true
+		if LilloArgs.has("--stamps", args):
+			save.stamps = Array(LilloArgs.value("--stamps", "pano", args).split(",", false))
+			save.flags["rematch"] = true
+			save.flags["sanfer"] = true
+			for seen in LilloArgs.value("--seen", "", args).split(",", false):
+				save.flags[LillomonAtlas.SEEN + seen] = true
+		_hall = LilloArgs.value("--hall", LEADER_SCENE, args)
 		if LilloArgs.has("--record", args):
 			save.played = float(LilloArgs.value("--record", "0", args))
 			save.flags[LillomonSave.CHAMPION_BEATEN] = true
@@ -331,7 +340,8 @@ func _debug_start(args: PackedStringArray) -> bool:
 				_play_for_the_picture(LilloArgs.value("--play", "", args))
 			_debug_open(LilloArgs.value("--open", "", args))
 		elif screen == "leader":
-			save.stamps = ["pano"]
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
 			save.difficulty = LilloArgs.value("--difficulty", save.difficulty, args)
 			var team: Array = []
 			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
@@ -380,11 +390,13 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_open_team()
 			screens.show_summary(save, 0)
 		elif screen == "pass":
-			save.stamps = ["pano"]
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
 			_open_team()
 			screens.show_pass(save)
 		elif screen == "atlas":
-			save.stamps = ["pano"]
+			if save.stamps.is_empty():
+				save.stamps = ["pano"]
 			_open_atlas()
 		elif screen == "techniques":
 			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
@@ -943,7 +955,7 @@ func _challenge(who: Dictionary) -> void:
 		return
 	var leader: bool = who.has("stamp")
 	_hall = who.get("scene", LEADER_SCENE)
-	var team: Array = who.team
+	var team: Array = team_of(who, _starter())
 	if leader:
 		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
 	var foes: Array = []
@@ -1050,6 +1062,15 @@ func _champion(who: Dictionary) -> void:
 		world.wear_scarf()
 		await _tell(texts.t("got_scarf"))
 		await _tell(texts.t("won_money") % prize)
+
+
+## The team of trainer `who` in a game begun with `starter`: the rival brings, last, the creature he
+## chose against it, grown to the level his `rival` key gives.
+static func team_of(who: Dictionary, starter: String) -> Array:
+	var team: Array = who.team.duplicate()
+	if who.has("rival"):
+		team.append([LillomonBestiary.grown(LillomonBestiary.rival_of(starter), int(who.rival)), int(who.rival)])
+	return team
 
 
 ## The last stamp this version holds: winning it closes the game's story so far.

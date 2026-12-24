@@ -47,6 +47,8 @@ const BEYOND := ["remero", "hortelana", "chatarrero"]
 const ROAD := [
 	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
 		"trainers": ["remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+	{"gate": "stamp 3", "grass": ["puente", "parque"], "walk": 8, "leader": "maximo", "stamp": "maqueta",
+		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "patinadora_torrejon", "jardinera", "guarda_parque"]},
 ]
 
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
@@ -426,7 +428,7 @@ func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
-				team = person.team
+				team = Game.team_of(person, LillomonBestiary.base_of(save.party[0].species))
 	if leader:
 		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
 	return team.map(func(member: Array) -> LillomonMonster: return _foe(member[0], member[1]))
