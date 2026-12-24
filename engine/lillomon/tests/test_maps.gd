@@ -102,14 +102,25 @@ func test_things_to_find_lie_in_sight_on_open_ground_one_flag_each() -> void:
 	assert_gte(ids.size(), 6, "there are things to find on the way")
 
 
-func test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard() -> void:
+func test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town() -> void:
 	var out := LillomonMaps.exit_at("realsitio", Vector2i(11, 18))
 	assert_eq(out.get("to", ""), "vega", "the path the guard shut now leads on")
 	assert_true(LillomonMaps.npc("realsitio", "guardia_mejorada").is_empty(), "he is no longer in town")
-	var guard := LillomonMaps.npc("vega", "guardia_mejorada")
-	var stands := Vector2i(guard.at[0], guard.at[1])
-	assert_eq(LillomonMaps.tile("vega", stands), "a", "he stands on the road")
-	assert_true(LillomonMaps.closed_way("vega", Vector2i(stands.x, LillomonMaps.size("vega").y - 1)), "which behind him leaves the demo")
+	assert_true(LillomonMaps.npc("vega", "guardia_mejorada").is_empty(), "nor at the end of the Vega")
+	assert_eq(LillomonAtlas.way("vega", "mejorada"), ["vega", "olivar", "mejorada"], "the road goes through the olive grove")
+	for step: Array in [["vega", "olivar"], ["olivar", "mejorada"], ["mejorada", "lagunas"]]:
+		var there := false
+		var back := false
+		for e: Dictionary in LillomonMaps.MAPS[step[0]].exits:
+			there = there or (e.to == step[1] and not e.has("stamp"))
+		for e: Dictionary in LillomonMaps.MAPS[step[1]].exits:
+			back = back or e.to == step[0]
+		assert_true(there and back, "%s and %s are joined both ways, with no stamp asked" % step)
+	for town_need: String in ["vet", "shop"]:
+		var has := false
+		for n: Dictionary in LillomonMaps.MAPS.mejorada.npcs:
+			has = has or (n.get("vet", false) if town_need == "vet" else n.has("shop"))
+		assert_true(has, "Mejorada has a %s" % town_need)
 	var trainers := 0
 	for n: Dictionary in LillomonMaps.MAPS.vega.npcs:
 		if not n.has("team"):
@@ -129,8 +140,11 @@ func test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard() -
 func test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor() -> void:
 	var door := LillomonMaps.exit_at("vega", Vector2i(17, 20))
 	assert_eq(door.get("to", ""), "catedral")
+	var ways := {}
 	for e: Dictionary in LillomonMaps.MAPS.catedral.exits:
-		assert_eq(e.to, "vega", "its only way out is the way in")
+		ways[e.to] = true
+	assert_eq(ways.keys(), ["vega", "cripta"], "the way in, and the stairs down to the crypt")
+	assert_eq(LillomonMaps.tile("catedral", Vector2i(10, 8)), "Q", "the stairs are at the back of the nave")
 	assert_true(LillomonMaps.MAPS.catedral.npcs.is_empty(), "nobody stands in it")
 	assert_eq(LillomonMaps.tile("vega", Vector2i(17, 20)), "D", "its door is in its front")
 	assert_true(LillomonMaps.walkable("vega", Vector2i(17, 20)), "and a door that leads somewhere is walked into")
@@ -423,7 +437,7 @@ func test_the_pass_and_the_resting_place_are_saved() -> void:
 	assert_eq(back.stamps, ["pano"])
 	assert_eq(back.rest_map, "casco")
 	assert_eq(back.rest_at, Vector2i(22, 5))
-	assert_eq(back.goal()[0], "goal_done")
+	assert_eq(back.goal()[0], "goal_mejorada")
 	assert_eq(back.played, 0.0, "a new game has not been played")
 	assert_true(back.champion_record.is_empty())
 	save.played = 11530.7
@@ -562,3 +576,108 @@ func test_the_atlas_shows_only_the_places_a_game_has_been_to() -> void:
 	for map: String in ["granja", "humedal", "puerto", "casco", "valleaguado", "estacion", "canada", "realsitio", "vega"]:
 		assert_true(known.has(map), "a game from before places were kept has passed through %s" % map)
 	assert_false(known.has("luisin"), "and not through a house off the way")
+
+
+## Every place a game can stand on when the only obstacles that open are those `opens` says yes to.
+func _reached(opens: Callable) -> Dictionary:
+	var blocked := {}
+	for id: String in LillomonMaps.MAPS:
+		for o: Dictionary in LillomonMaps.obstacles(id):
+			if not opens.call(o):
+				blocked[[id, Vector2i(o.at[0], o.at[1])]] = true
+	var seen := {}
+	var queue := [[LillomonMaps.START_MAP, LillomonMaps.START]]
+	seen[queue[0]] = true
+	while not queue.is_empty():
+		var here: Array = queue.pop_back()
+		var exit := LillomonMaps.exit_at(here[0], here[1])
+		var nexts := []
+		if not exit.is_empty():
+			nexts.append([exit.to, Vector2i(exit.land[0], exit.land[1])])
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if LillomonMaps.walkable(here[0], here[1] + d):
+				nexts.append([here[0], here[1] + d])
+		for n in nexts:
+			if not seen.has(n) and not blocked.has(n):
+				seen[n] = true
+				queue.append(n)
+	return seen
+
+
+func test_every_stamp_is_reached_by_any_starter_alone() -> void:
+	var leaders := []
+	for id: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[id].npcs:
+			if n.has("stamp"):
+				leaders.append([id, n])
+	assert_gte(leaders.size(), 2)
+	for starter: String in LillomonBestiary.STARTERS:
+		var alone := [LillomonMonster.new(starter, LillomonMaps.LEADER_BASE)]
+		var seen := _reached(func(o: Dictionary) -> bool: return not LillomonField.openers(alone, o).is_empty())
+		for leader: Array in leaders:
+			var by := false
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				by = by or seen.has([leader[0], Vector2i(leader[1].at[0], leader[1].at[1]) + d])
+			assert_true(by, "%s alone gets to %s" % [starter, leader[1].id])
+		for id: String in LillomonMaps.MAPS:
+			if not LillomonMaps.closed(id):
+				continue
+			var breath := 0
+			for o: Dictionary in LillomonMaps.obstacles(id):
+				var options := LillomonField.openers(alone, o)
+				if not options.is_empty():
+					breath += int(options[0].cost)
+			assert_lte(breath, alone[0].max_aliento(), "%s has breath for all it can open in %s without leaving" % [starter, id])
+
+
+func test_a_closed_room_is_never_a_trap() -> void:
+	var elements := {}
+	for t: String in LillomonTechniques.FAMILIES:
+		elements[LillomonTechniques.element(t)] = true
+	var rooms := 0
+	for id: String in LillomonMaps.MAPS:
+		for o: Dictionary in LillomonMaps.obstacles(id):
+			for e: String in o.elements:
+				assert_true(elements.has(e), "%s asks for %s, an element some technique has" % [o.id, e])
+			for language: String in ["es", "en"]:
+				for part: String in ["_face", "_hint", "_strength", "_opened"]:
+					assert_ne(LillomonTexts.for_language(language).t(o.kind + part), o.kind + part, "%s%s in %s" % [o.kind, part, language])
+		if not LillomonMaps.closed(id):
+			continue
+		rooms += 1
+		var map: Dictionary = LillomonMaps.MAPS[id]
+		assert_true(map.wild.is_empty() and map.night.is_empty(), "%s has no fights to wear a team down" % id)
+		var far := str(map.get("crossed", ""))
+		var ways: Array = map.exits.map(func(e: Dictionary) -> String: return e.to)
+		assert_true(ways.has(far), "%s leads to its far side" % id)
+		assert_gte(ways.size(), 2)
+		assert_true(LillomonMaps.MAPS[far].exits.any(func(e: Dictionary) -> bool: return e.to == id), "and the far side leads back into %s" % id)
+		var nothing := _reached(func(_o: Dictionary) -> bool: return false)
+		var way_in: Dictionary = map.exits.filter(func(e: Dictionary) -> bool: return e.to != far)[0]
+		var back: Dictionary = LillomonMaps.exit_at(way_in.to, Vector2i(way_in.land[0], way_in.land[1]))
+		for other: Dictionary in LillomonMaps.MAPS[way_in.to].exits:
+			if other.to == id:
+				back = other
+		assert_true(nothing.has([id, Vector2i(back.land[0], back.land[1])]), "%s is walked into" % id)
+		assert_true(nothing.has([id, Vector2i(way_in.at[0], way_in.at[1])]), "and out of again with nothing opened")
+	assert_gte(rooms, 1)
+	var save := LillomonSave.new()
+	save.party = [LillomonMonster.new("cangrillo", 12)]
+	save.party[0].aliento = 3
+	save.flags[LillomonMaps.OPENED + "bidon_cripta_1"] = true
+	for i in 40:
+		LillomonField.walked(save, "cripta")
+	assert_eq(save.party[0].aliento, 3, "no breath comes back by walking in a closed room")
+	for i in 8:
+		LillomonField.walked(save, "catedral")
+	assert_eq(save.party[0].aliento, 5, "it does outside")
+	assert_false(LillomonField.left(save, "catedral", "cripta"), "going in moves nothing")
+	assert_true(LillomonField.left(save, "cripta", "catedral"), "leaving by the way in puts everything back")
+	assert_false(save.flags.has(LillomonMaps.OPENED + "bidon_cripta_1"))
+	assert_false(LillomonField.left(save, "cripta", "catedral"), "with nothing moved there is nothing to tell")
+	save.flags[LillomonMaps.OPENED + "bidon_cripta_1"] = true
+	assert_false(LillomonField.left(save, "cripta", "taller"), "crossing it keeps it open")
+	assert_true(save.flags.get(LillomonMaps.CROSSED + "cripta", false))
+	assert_false(LillomonField.left(save, "cripta", "catedral"), "for good")
+	assert_true(save.flags.get(LillomonMaps.OPENED + "bidon_cripta_1", false))
+	assert_true(LillomonSave.from_dict(save.to_dict()).flags.get(LillomonMaps.CROSSED + "cripta", false), "and it is saved")

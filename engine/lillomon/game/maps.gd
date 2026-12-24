@@ -52,6 +52,9 @@ const INSIDE_WALLS := "NZ"
 ##        finds (optional) [{id, at, item; optional: gives {item: how many} when it is more than
 ##               one of `item`, text (what is said on taking it)}]: a thing lying on the ground,
 ##               taken once (FOUND + id),
+##        closed (optional, true): a room with no air: breath does not come back by walking, and its
+##               obstacles go back to their places when it is left before it has been crossed,
+##        crossed (with closed): the map on its far side; reaching it keeps the room open for good,
 ##        obstacles (optional) [{id, at, kind, elements, rank}]: something in the way that a learnt
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
@@ -65,6 +68,8 @@ const INSIDE_WALLS := "NZ"
 const FOUND := "found_"
 ## The start of the flag a save keeps for each obstacle opened.
 const OPENED := "opened_"
+## The start of the flag a save keeps for each closed room it has crossed.
+const CROSSED := "crossed_"
 const MAPS := {
 	"granja": {
 		"rows": [
@@ -356,19 +361,174 @@ const MAPS := {
 			"T..O.....aaaaaaaaaaa...aaajwwwwT",
 			"TT.o.b...aaaa..o....m....aajwwwT",
 			"T.....U..oaa.U.....O....aawwwwwT",
-			"TT....UUUUffUU..........aaawwwwT",
+			"TT....UUUUaaUU..........aaawwwwT",
 			"TTTTTTTTTTaaTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [14, 0], "to": "realsitio", "land": [11, 17]}, {"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [17, 20], "to": "catedral", "land": [5, 8]}],
+		"exits": [{"at": [14, 0], "to": "realsitio", "land": [11, 17]}, {"at": [15, 0], "to": "realsitio", "land": [11, 17]}, {"at": [17, 20], "to": "catedral", "land": [5, 8]},
+			{"at": [10, 25], "to": "olivar", "land": [10, 1]}, {"at": [11, 25], "to": "olivar", "land": [11, 1]}],
 		"npcs": [
 			{"id": "remero", "at": [24, 4], "actor": "remero", "facing": "left", "team": [["barbillo", 10], ["cigona", 11]], "gives": "cantimplora"},
 			{"id": "hortelana", "at": [14, 7], "actor": "hortelana", "facing": "left", "team": [["cardillo", 11], ["muellin", 12], ["liebarro", 12]], "gives": "bocata"},
 			{"id": "chatarrero", "at": [19, 21], "actor": "chatarrero", "facing": "left", "team": [["latacol", 13], ["chatarraca", 13], ["barbazo", 14]], "gives": "tortilla"},
-			{"id": "guardia_mejorada", "at": [10, 23], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_mejorada"},
 		],
 		"finds": [{"id": "find_vega", "at": [2, 8], "item": "palomitas"}],
 		"signs": [{"at": [17, 1], "text": "sign_vega"}], "pictures": {"14,14": "catedral_7"},
 		"wild": ["barbillo", "muellin", "liebarro", "ciguin"], "night": ["nocturcio"], "rare": "chatarraca", "levels": [9, 12],
+	},
+	"olivar": {
+		"rows": [
+			"TTTTTTTTTTaaTTTTTTTTTTTT",
+			"T.v..v...aaa...v..,,,,,T",
+			"T..o....vaaa.o...,,,,,,T",
+			"T.v..v...aaa..v..,,,,,vT",
+			"T..,,,,..aaaa.....o....T",
+			"T.,,,,,,..aaa..v..v..v.T",
+			"T.,,,,,,v.aaa..........T",
+			"T..,,,,...aaaaaaaaaab..T",
+			"T.v....o..aaa.....s.v..T",
+			"T.....v...aaa..cccccc..T",
+			"TUUUUUUUU.aaa..cccccc.vT",
+			"T.o...v.U.aaa..cccccc..T",
+			"T..v......aaa.o........T",
+			"T.....o.U.aaaa..,,,,,..T",
+			"TUUUUUUUU.aaa..,,,,,,v.T",
+			"T..o......aaa...,,,,...T",
+			"T.v...v...aaa.o.....v..T",
+			"TTTTTTTTTTaaTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [10, 0], "to": "vega", "land": [10, 24]}, {"at": [11, 0], "to": "vega", "land": [11, 24]},
+			{"at": [10, 17], "to": "mejorada", "land": [10, 1]}, {"at": [11, 17], "to": "mejorada", "land": [11, 1]}],
+		"npcs": [
+			{"id": "vareador", "at": [14, 4], "actor": "ciclista", "facing": "left", "team": [["aceitun", 11], ["chivasco", 12]], "gives": "bocata"},
+			{"id": "senderista", "at": [15, 12], "actor": "exploradora", "facing": "left", "team": [["liebarro", 12], ["muellin", 12], ["ciguin", 13]], "gives": "pipas"},
+			{"id": "peregrina_olivar", "at": [21, 7], "actor": "peregrino", "facing": "left", "name": "peregrino", "says": "peregrina_olivar"},
+		],
+		"finds": [{"id": "find_olivar", "at": [3, 11], "item": "tortilla", "gives": {"tortilla": 1, "palomitas": 2}, "text": "found_olivar"}],
+		"obstacles": [{"id": "zanja_olivar", "at": [8, 12], "kind": "zanja", "elements": ["tierra", "roca"], "rank": 1}],
+		"signs": [{"at": [18, 8], "text": "sign_olivar"}], "pictures": {},
+		"wild": ["aceitun", "cardillo", "liebarro", "chivasco"], "night": ["nocturcio"], "rare": "tortillin", "levels": [11, 13],
+	},
+	"mejorada": {
+		"rows": [
+			"TTTTTTTTTTaaTTTTTTTTTTTTTTTTTT",
+			"T.RRRR...aaa..RRRRRR.RRRR..v.T",
+			"T.RRRR.o.aaa..RRRRRR.RRRR.o..T",
+			"T.BWDB...aaa..BWWDWB.BWDB....T",
+			"T...aX.v.aaa.o...a.....aX.v..T",
+			"T...a....aaa.....a.....a.....T",
+			"T...aaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T...aaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T.v...aa..xxxxxxx..aa...o..v.T",
+			"T..o..aa.lxxxxxxxl.aa.U....b.T",
+			"T.....aa..xxxFxxx..aa.U.RRRR.T",
+			"T.b.v.aa..xxxxxxx..aa.U.RRRR.T",
+			"T.....aa.bxxxxxxxb.aa...BWDB.T",
+			"T.RRRR.aaaaaaaaaaaaaa.s...a..T",
+			"T.RRRR.aa...o...v..aa.....a..T",
+			"T.BWDB.aa.v.......oaaaaaaaa.oT",
+			"T...aX.aa....v..o..aa...v....T",
+			"T...aaaaa.o........aa..o...v.T",
+			"T.v......fff...v...aa........T",
+			"TTTTTTTTTTTTTTTTTTTaaTTTTTTTTT",
+		],
+		"exits": [{"at": [10, 0], "to": "olivar", "land": [10, 16]}, {"at": [11, 0], "to": "olivar", "land": [11, 16]},
+			{"at": [29, 6], "to": "lagunas", "land": [1, 6]}, {"at": [29, 7], "to": "lagunas", "land": [1, 7]}],
+		"npcs": [
+			{"id": "vet_mejorada", "at": [26, 13], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "tendero_mejorada", "at": [23, 4], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "alguacil", "at": [17, 4], "actor": "funcionario", "facing": "down"},
+			{"id": "abuela_mejorada", "at": [9, 12], "actor": "abuela", "facing": "right", "name": "abuela_tortilla", "says": "abuela_mejorada"},
+			{"id": "nino_mejorada", "at": [14, 11], "actor": "nino", "facing": "up", "name": "nino", "says": "nino_mejorada"},
+			{"id": "vecina_mejorada", "at": [4, 16], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_mejorada"},
+			{"id": "jubilado_mejorada", "at": [27, 9], "actor": "jubilado", "facing": "left", "name": "jubilado", "says": "jubilado_mejorada"},
+			{"id": "corredor_mejorada", "at": [8, 15], "actor": "corredor", "facing": "right", "team": [["barbillo", 12], ["cigona", 13]], "gives": "cantimplora"},
+			{"id": "guardia_velilla", "at": [19, 17], "actor": "guardia", "facing": "up", "name": "guardia", "says": "guardia_velilla"},
+		],
+		"finds": [{"id": "find_mejorada", "at": [27, 4], "item": "palomitas"}],
+		"signs": [{"at": [22, 13], "text": "sign_mejorada"}],
+		"pictures": {"2,1": "casa_4", "14,1": "ayuntamiento_6", "21,1": "shop_4", "24,10": "vet_4", "2,13": "casa_4"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"lagunas": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTaaTTTTTT",
+			"T.,,,,..jwwwwwwj...aaa..o..T",
+			"T,,,,,,.jwwwwwwwj..aaa.....T",
+			"T.,,,,...rwwwwwj...aaa..,,,T",
+			"T....o....rrrr....aaa..,,,,T",
+			"T..........aaaaaaaaaa..,,,,T",
+			"aaaaaaaaaaaaa..b...aa...,,.T",
+			"aaaaaaaaaaaaa......aa......T",
+			"T..o...aa....jwwwwj.aa..o..T",
+			"T......aa...jwwwwwwj.aaaa..T",
+			"T.,,,..aa...kkkkkwwwj..aa..T",
+			"T,,,,,.aa...jwwwwwwj...aa..T",
+			"T.,,,,.aa....rwwwwr....aa.sT",
+			"T..,,..aaaaaaaaaaaaaaaaaa..T",
+			"T.o.........o.....b.....o..T",
+			"T...U..,,,,....U....,,,,...T",
+			"T.o.U.,,,,,..o.U...,,,,,.o.T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 6], "to": "mejorada", "land": [28, 6]}, {"at": [0, 7], "to": "mejorada", "land": [28, 7]}],
+		"npcs": [
+			{"id": "piraguista", "at": [17, 7], "actor": "piraguista", "facing": "left", "team": [["patuco", 13], ["barbazo", 13]], "gives": "cantimplora"},
+			{"id": "pescador_lagunas", "at": [14, 14], "actor": "pescador", "facing": "up", "team": [["barbazo", 13], ["latacol", 13], ["cigona", 14]], "gives": "tortilla"},
+			{"id": "pajarera_lagunas", "at": [22, 8], "actor": "pajarera", "facing": "left", "name": "pajarera", "says": "pajarera_lagunas"},
+			{"id": "guardia_puente_hierro", "at": [19, 2], "actor": "guardia", "facing": "down", "name": "guardia", "says": "guardia_puente_hierro"},
+		],
+		"finds": [{"id": "find_lagunas", "at": [16, 10], "item": "palomitas", "gives": {"palomitas": 2, "chupete": 1}, "text": "found_lagunas"}],
+		"obstacles": [{"id": "compuerta_lagunas", "at": [12, 10], "kind": "compuerta", "elements": ["viento", "rayo"], "rank": 1}],
+		"signs": [{"at": [26, 12], "text": "sign_lagunas"}], "pictures": {},
+		"wild": ["patuco", "barbillo", "ciguin", "muellin"], "night": ["nocturcio", "lucerna"], "rare": "chatarraca", "levels": [12, 14],
+	},
+	"cripta": {
+		"rows": [
+			"ZZZZZZZZZZZZZ",
+			"ZZZVZZZZZVZZZ",
+			"ZQzzyzzzyzzzZ",
+			"ZzzzyzzzyzzzZ",
+			"ZzzzyzzzyzzzZ",
+			"ZzzzzzzzzzzzZ",
+			"ZzzzZZzZZzzQZ",
+			"ZZZZZZzZZZZZZ",
+			"ZZZZZzzzZZZZZ",
+			"ZZZZZZZZZZZZZ",
+		],
+		"exits": [{"at": [1, 2], "to": "catedral", "land": [9, 8]}, {"at": [11, 6], "to": "taller", "land": [2, 7]}],
+		"npcs": [],
+		"finds": [{"id": "find_cripta", "at": [5, 8], "item": "tortilla", "gives": {"tortilla": 2, "cantimplora": 2}, "text": "found_cripta"},
+			{"id": "find_cripta_2", "at": [7, 8], "item": "chupete"}],
+		"obstacles": [
+			{"id": "bidon_cripta_1", "at": [4, 5], "kind": "bidon", "elements": ["neutral"], "rank": 0},
+			{"id": "bidon_cripta_2", "at": [8, 5], "kind": "bidon", "elements": ["neutral"], "rank": 0},
+			{"id": "chatarra_cripta", "at": [6, 6], "kind": "chatarra", "elements": ["metal", "roca"], "rank": 1},
+			{"id": "oscuro_cripta", "at": [6, 7], "kind": "oscuro", "elements": ["luz", "fuego", "rayo"], "rank": 1}],
+		"closed": true, "crossed": "taller",
+		"signs": [{"at": [3, 1], "text": "sign_cripta"}], "pictures": {},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"taller": {
+		"rows": [
+			"ZZZZZZZZZZZZ",
+			"ZZVZZZZZZVZZ",
+			"ZzHzzzzzzmzZ",
+			"ZzzzzzzzzzzZ",
+			"ZuzzzzzzzzuZ",
+			"ZzzzzzzzzzzZ",
+			"ZzzmzzzzHzzZ",
+			"ZQzzzzzzzzzZ",
+			"ZZZZZZZZZZZZ",
+		],
+		"exits": [{"at": [1, 7], "to": "cripta", "land": [10, 6]}],
+		"npcs": [
+			{"id": "sole", "at": [6, 2], "actor": "soldadora", "facing": "down", "team": [["chatarraca", 13], ["muellin", 14], ["barbazo", 14], ["latacol", 15]], "stamp": "chatarra", "scene": "catedral", "needs": ["remachador", "chispera"]},
+			{"id": "remachador", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["latacol", 12], ["barbazo", 13]]},
+			{"id": "chispera", "at": [8, 4], "actor": "aprendiza", "facing": "down", "team": [["muellin", 13], ["chatarraca", 13]]},
+		],
+		"finds": [],
+		"signs": [{"at": [2, 1], "text": "sign_taller"}], "pictures": {},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"casa": {
 		"rows": [
@@ -420,10 +580,11 @@ const MAPS := {
 			"ZzyzzzzzzyzZ",
 			"ZzzzzzmuzzzZ",
 			"ZzyzzzzzzyzZ",
-			"ZzzzzzzzzzzZ",
+			"ZzzzzzzzzzQZ",
 			"ZZZZZzzZZZZZ",
 		],
-		"exits": [{"at": [5, 9], "to": "vega", "land": [17, 21]}, {"at": [6, 9], "to": "vega", "land": [17, 21]}],
+		"exits": [{"at": [5, 9], "to": "vega", "land": [17, 21]}, {"at": [6, 9], "to": "vega", "land": [17, 21]},
+			{"at": [10, 8], "to": "cripta", "land": [2, 2]}],
 		"npcs": [],
 		"finds": [{"id": "find_catedral", "at": [10, 2], "item": "tortilla"}],
 		"signs": [{"at": [2, 3], "text": "sign_catedral"}], "pictures": {},
@@ -601,7 +762,12 @@ static func landing(map: String, to: Vector2i) -> Vector2i:
 	return to + Vector2i.DOWN if tile(map, to) == LEDGE else to
 
 
-## The things lying on the ground of `map`.
+## True for a room with no air (see MAPS).
+static func closed(map: String) -> bool:
+	return bool(MAPS[map].get("closed", false))
+
+
+## The things in the way on `map`.
 static func obstacles(map: String) -> Array:
 	return MAPS[map].get("obstacles", [])
 

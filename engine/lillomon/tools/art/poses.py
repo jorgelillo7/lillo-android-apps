@@ -26,6 +26,13 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "right: standing at rest exactly as in the reference; winding up to attack, leaning back; attacking, lunging "
   "forward to the left with its mouth open; recoiling after being hit, flinching back to the right with its eyes "
   "squeezed shut.")
+## What the model gets wrong about one creature's poses, said to it.
+NOTES = {
+  "tortillin": (" It stays sitting on its small white plate in all four frames, the plate under it like a saucer, and the "
+    "wisp of steam stays above it; it leans and hops on the plate but never leaves it."),
+  "tejagato": (" It stays on its two curved terracotta roof tiles in all four frames, the tiles always under its feet as in the "
+    "reference, and leans, crouches and lunges on them without leaving them."),
+}
 
 
 def figures(sheet):
@@ -134,7 +141,7 @@ def main(names):
             picture = Image.open(PICTURES / f"{name}.png").convert("RGBA")
             big = SHEETS / f"_{name}_reference.png"
             picture.resize((picture.width * 8, picture.height * 8), Image.NEAREST).save(big)
-            drawn = subprocess.run([sys.executable, "scripts/gemini_image.py", str(sheet), PROMPT, "--model", "gemini-nano-banana-3",
+            drawn = subprocess.run([sys.executable, "scripts/gemini_image.py", str(sheet), PROMPT + NOTES.get(name, ""), "--model", "gemini-nano-banana-3",
                 "--transparent", "--aspect", "4:1", "--ref", str(big)])
             big.unlink()
             sheet.with_suffix(".prompt.txt").unlink(missing_ok=True)

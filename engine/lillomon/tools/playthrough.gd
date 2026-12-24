@@ -41,6 +41,14 @@ const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
 const BEYOND := ["remero", "hortelana", "chatarrero"]
 
+## The road past the first stamp, a stamp at a time: the grass walked, how many wild fights the walk
+## through it brings at the least, who fights on the way in the order the map gives them, and the
+## leader with the stamp won.
+const ROAD := [
+	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
+		"trainers": ["remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+]
+
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
 ## chosen for it (none: its strongest, as LillomonMonster.train picks them), temperament (optional)].
 ## "cheese" is the best `search` has found for the cheese bot against his present team.
@@ -385,6 +393,15 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["apprentices"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
+	for stage: Dictionary in ROAD:
+		save.stamps.append("pano" if save.stamps.is_empty() else str(ROAD[save.stamps.size() - 1].stamp))
+		state["grass"] = stage.grass
+		for i in int(stage.walk):
+			_wild(save, state, save.party.size() < 4)
+		for id: String in stage.trainers:
+			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
+		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
+		gates[stage.gate] = _mark(save, state)
 	gates["leader"]["to"] = state.to
 	gates["leader"]["met"] = state.met
 	return gates
@@ -435,7 +452,8 @@ func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool, 
 
 func _wild(save: LillomonSave, state: Dictionary, catching: bool) -> void:
 	_rest(save)
-	var map: String = GRASS[rng.randi() % GRASS.size()]
+	var grass: Array = state.get("grass", GRASS)
+	var map: String = grass[rng.randi() % grass.size()]
 	var around: Array = LillomonMaps.pool(map, 12)
 	var levels: Array = LillomonMaps.MAPS[map].levels
 	var level := clampi(rng.randi_range(levels[0], levels[1]), 2, maxi(2, save.best_level() - 1))

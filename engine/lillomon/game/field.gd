@@ -49,8 +49,25 @@ static func open(save: LillomonSave, obstacle: Dictionary, option: Dictionary) -
 	return true
 
 
-## One step on the map: every STEPS_A_BREATH of them each creature standing gets one of breath back.
-static func walked(save: LillomonSave) -> void:
+## The player goes from `from` to `to`. Reaching the far side of a closed room keeps it crossed;
+## leaving one not yet crossed puts its obstacles back. True when they went back.
+static func left(save: LillomonSave, from: String, to: String) -> bool:
+	if not LillomonMaps.MAPS.has(from) or not LillomonMaps.closed(from) or save.flags.get(LillomonMaps.CROSSED + from, false):
+		return false
+	if to == str(LillomonMaps.MAPS[from].get("crossed", "")):
+		save.flags[LillomonMaps.CROSSED + from] = true
+		return false
+	var back := false
+	for obstacle: Dictionary in LillomonMaps.obstacles(from):
+		back = save.flags.erase(LillomonMaps.OPENED + str(obstacle.id)) or back
+	return back
+
+
+## One step on `map` (any place when not given): every STEPS_A_BREATH of them each creature standing
+## gets one of breath back, but not in a closed room.
+static func walked(save: LillomonSave, map := "") -> void:
+	if map != "" and LillomonMaps.closed(map):
+		return
 	var steps := int(save.flags.get(STEPS, 0)) + 1
 	if steps >= STEPS_A_BREATH:
 		steps = 0

@@ -474,17 +474,14 @@ func test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp() -> 
 	_talk_to("realsitio", "hilaria")
 	await _play(func() -> bool: return game.battle_view.visible)
 	game.screens.close()
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	assert_true(game.world.locked, "the demo's end waits for the player")
+	await _play(func() -> bool: return not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_eq(game.save.stamps, ["pano"])
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_false(game.screens.visible, "the story goes on: no closing screen after the first stamp")
 	_talk_to("realsitio", "hilaria")
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	assert_false(game.battle_view.visible, "beaten, she shows the demo's end again and does not fight")
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
-	assert_string_contains(game.goal.text, game.texts.t("goal_done"))
+	assert_eq(game.dialog._lines, game.texts.saying("hilaria_after", 0), "beaten, she points down the river and does not fight")
+	await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+	assert_false(game.battle_view.visible)
+	assert_string_contains(game.goal.text, game.texts.t("goal_mejorada"))
 	assert_eq(LillomonSave.load_from().stamps, ["pano"], "and it is saved")
 	game.screens.show_pass(game.save)
 	await get_tree().process_frame
@@ -2272,7 +2269,7 @@ func test_a_game_put_away_at_any_moment_of_the_leader_s_defeat_has_all_of_it_or_
 		if kept.stamps != (["pano"] if beaten else []) or kept.money != (game.PRIZE_PER_LEVEL * 11 if beaten else 0) or kept.mend() \
 				or (not beaten and (kept.lead().xp != before.lead().xp or kept.lead().hp != before.lead().hp)):
 			wrong.append(kept.to_dict())
-		return game.screens.visible and not game.dialog.visible)
+		return beaten and _free())
 	assert_eq(wrong, [])
 	assert_gt(moments[0], 5, "the fight was watched")
 	assert_gt(moments[1], 5, "and her words after it")
@@ -2285,7 +2282,7 @@ func test_a_game_killed_on_the_leader_s_last_words_opens_the_road_south() -> voi
 	await _killed_and_continued()
 	assert_eq(game.save.stamps, ["pano"])
 	assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at("realsitio", Vector2i(11, 18)), game.save.stamps))
-	assert_eq(game.save.goal()[0], "goal_done")
+	assert_eq(game.save.goal()[0], "goal_mejorada")
 
 
 func test_the_rematch_is_won_and_paid_in_one_go_however_it_is_cut() -> void:
@@ -2672,7 +2669,7 @@ func test_a_beaten_trainer_asks_for_a_rematch_once_a_day() -> void:
 	var first: String = game._rematch_today()
 	assert_true(first in ["pescador", "entrenador_1"])
 	var where: String = LillomonMaps.trainers()[first]
-	assert_string_contains(game.goal.text, game.texts.t("goal_done"), "the road goes on")
+	assert_string_contains(game.goal.text, game.texts.t("goal_mejorada"), "the road goes on")
 	assert_string_contains(game.goal.text, game.texts.t("goal_rematch") % [game.texts.t("name_" + first), game.texts.t("map_" + where)])
 	await wait_process_frames(2)
 	assert_gt(game.place.global_position.y, game.goal.global_position.y + game._written(game.goal, game.goal.size.x).y, "the place's name is under both lines")
@@ -2785,3 +2782,106 @@ func test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor() -> 
 	game.screens.show_atlas(game.save)
 	game.screens.back()
 	assert_true(game.screens.visible, "from the pass, back goes to the pass and the screens stay up")
+
+
+## The leader whose stamp is the last this version holds, and the map she or he stands on.
+func _last_leader() -> Array:
+	for map: String in LillomonMaps.MAPS:
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if n.get("stamp", "") == game.last_stamp():
+				return [map, n]
+	return []
+
+
+func test_a_game_of_0_15_walks_on_to_the_second_stamp() -> void:
+	game.screens.close()
+	game.save = _game_of_0_15()
+	game._enter_world()
+	await _play(_free)
+	assert_string_contains(game.goal.text, game.texts.t("goal_mejorada"), "the first stamp now sends down the river")
+	assert_true(LillomonMaps.walkable("vega", game.save.at) and LillomonMaps.npc_at("vega", game.save.at + Vector2i.DOWN).is_empty(), "nobody stands in its way any more")
+	var out := LillomonMaps.exit_at("vega", Vector2i(10, 25))
+	assert_true(LillomonMaps.exit_open(out, game.save.stamps))
+	game._travel(out.to, Vector2i(out.land[0], out.land[1]), "down")
+	await _play(_free)
+	assert_eq(game.save.map, "olivar")
+	game._travel("mejorada", Vector2i(10, 2), "down")
+	await _play(_free)
+	assert_string_contains(game.goal.text, game.texts.t("goal_stamp2"), "in town, the goal is its stamp")
+	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "olivar", false) and game.save.flags.get(LillomonAtlas.SEEN + "mejorada", false))
+	assert_eq(LillomonAtlas.way("mejorada", "taller"), ["mejorada", "olivar", "vega", "catedral", "cripta", "taller"])
+
+
+func test_the_crypt_puts_its_drums_back_until_it_is_crossed() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("cangrillo", 13)]
+	game.save.stamps = ["pano"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game.save.map = "catedral"
+	game.save.at = Vector2i(9, 8)
+	game._enter_world()
+	await _play(_free)
+	game._travel("cripta", Vector2i(2, 2), "right")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("closed_no_air")], "the first time down, the room says what it does")
+	await _play(_free)
+	var drum: Dictionary = LillomonMaps.obstacles("cripta")[0]
+	var mine: LillomonMonster = game.save.party[0]
+	assert_true(LillomonField.open(game.save, drum, LillomonField.openers(game.save.party, drum)[0]))
+	var left: int = mine.aliento
+	assert_lt(left, mine.max_aliento())
+	for i in 12:
+		game._stepped(game.world.player_at)
+	assert_eq(mine.aliento, left, "walking down here gives no breath back")
+	game._travel("catedral", Vector2i(9, 8), "left")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("closed_put_back")])
+	await _play(_free)
+	assert_false(game.save.flags.has(LillomonMaps.OPENED + str(drum.id)), "left by the way in, the drum is back")
+	game._travel("cripta", Vector2i(2, 2), "right")
+	await _play(_free)
+	assert_false(game.dialog.visible, "told once")
+	assert_true(game.world.people.has(str(drum.id)), "and it is seen in its place again")
+	for o: Dictionary in LillomonMaps.obstacles("cripta"):
+		game.save.flags[LillomonMaps.OPENED + str(o.id)] = true
+	game._travel("taller", Vector2i(2, 7), "right")
+	await _play(_free)
+	game._travel("cripta", Vector2i(10, 6), "left")
+	await _play(_free)
+	game._travel("catedral", Vector2i(9, 8), "left")
+	await _play(_free)
+	assert_true(game.save.flags.get(LillomonMaps.OPENED + str(drum.id), false), "crossed once, it stays open")
+	assert_true(LillomonSave.load_from().flags.get(LillomonMaps.CROSSED + "cripta", false), "and that is saved")
+
+
+func test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not() -> void:
+	var last := _last_leader()
+	var map: String = last[0]
+	var leader: Dictionary = last[1]
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 45), LillomonMonster.new("hornazo", 45)]
+	game.save.stamps = game.STAMPS.filter(func(s: String) -> bool: return s != "" and s != leader.stamp)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	for id: String in leader.get("needs", []):
+		game.save.flags["beat_" + id] = true
+	game._enter_world()
+	_talk_to(map, leader.id)
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.scene, leader.get("scene", game.LEADER_SCENE), "the leader fights in her or his own hall")
+	game.screens.close()
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_true(game.world.locked, "the closing screen waits for the player")
+	assert_eq(game.save.stamps.back(), leader.stamp)
+	assert_eq(game.save.stamps.size(), game.STAMPS.filter(func(s: String) -> bool: return s != "").size())
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	_talk_to(map, leader.id)
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_false(game.battle_view.visible, "beaten, the leader shows the closing screen again and does not fight")
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_eq(LillomonSave.load_from().stamps.back(), leader.stamp, "and it is saved")
+	for stamp: String in game.STAMPS:
+		if stamp != "":
+			assert_true(ResourceLoader.exists("res://assets/stamps/%s.png" % stamp), "%s has its mark for the pass" % stamp)
+			assert_ne(game.texts.t("stamp_" + stamp), "stamp_" + stamp)

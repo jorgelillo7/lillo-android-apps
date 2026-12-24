@@ -9,12 +9,16 @@ extends Node2D
 const BASKET_ONE_IN := 4
 ## map -> the tune that plays there.
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio"}
+	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio",
+	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio"}
+	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
+	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
+## The flag of a player who has been told what a room with no air does.
+const AIR_TOLD := "air_told"
 const HOME := LillomonMaps.HOME
 ## Where the rival waits at the station for another fight.
 const RIVAL_WAITS_AT := Vector2i(13, 9)
@@ -37,7 +41,7 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
+const STAMPS := ["pano", "chatarra", "", "", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -110,6 +114,8 @@ var _shown_day := -1
 var clock := func() -> int: return Time.get_time_dict_from_system().hour
 ## True from a lost fight, settled as it ends, until the player wakes.
 var _waking := false
+## The picture behind the leader's fight that comes.
+var _hall := LEADER_SCENE
 
 
 func _ready() -> void:
@@ -922,7 +928,7 @@ func _challenge(who: Dictionary) -> void:
 			await _daily_rematch(who)
 			return
 		await _say(speaker, face, id + "_after")
-		if who.has("stamp"):
+		if who.get("stamp", "") == last_stamp():
 			await _demo_end()
 		return
 	for other in who.get("needs", []):
@@ -936,6 +942,7 @@ func _challenge(who: Dictionary) -> void:
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
+	_hall = who.get("scene", LEADER_SCENE)
 	var team: Array = who.team
 	if leader:
 		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
@@ -965,7 +972,8 @@ func _challenge(who: Dictionary) -> void:
 	if stamped:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
-		await _demo_end()
+		if who.stamp == last_stamp():
+			await _demo_end()
 	_show_goal()
 
 
@@ -1042,6 +1050,11 @@ func _champion(who: Dictionary) -> void:
 		world.wear_scarf()
 		await _tell(texts.t("got_scarf"))
 		await _tell(texts.t("won_money") % prize)
+
+
+## The last stamp this version holds: winning it closes the game's story so far.
+static func last_stamp() -> String:
+	return STAMPS.filter(func(stamp: String) -> bool: return stamp != "")[-1]
 
 
 ## The end of the demo, until the player goes on.
@@ -1239,7 +1252,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 			await world.surprise()
 		await transition.into_fight()
 	pad.visible = false
-	battle_view.scene = fight_scene(world.map, leader)
+	battle_view.scene = fight_scene(world.map, leader, _hall)
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags
@@ -1413,6 +1426,7 @@ func _show_minimap() -> void:
 func _travel(map: String, at: Vector2i, look: String) -> void:
 	_insisted = 0
 	world.hour = clock.call()
+	var put_back := LillomonField.left(save, save.map, map)
 	save.map = map
 	save.at = at
 	save.flags[LillomonAtlas.SEEN + map] = true
@@ -1427,13 +1441,18 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 		transition.lighten()
 	_keep()
 	_announce()
+	if put_back:
+		await _tell(texts.t("closed_put_back"))
+	elif LillomonMaps.closed(map) and not save.flags.get(AIR_TOLD, false):
+		save.flags[AIR_TOLD] = true
+		await _tell(texts.t("closed_no_air"))
 
 
 func _stepped(at: Vector2i) -> void:
 	save.at = at
 	world.set_hour(clock.call())
 	_look_at_the_day()
-	LillomonField.walked(save)
+	LillomonField.walked(save, world.map)
 	var exit := LillomonMaps.exit_at(world.map, at)
 	if not exit.is_empty():
 		if not save.started() and world.map == LillomonMaps.OPENING_MAP:
@@ -1456,7 +1475,7 @@ func _stepped(at: Vector2i) -> void:
 			return
 		if not LillomonMaps.exit_open(exit, save.stamps):
 			world.locked = true
-			await _tell(texts.t("road_needs_stamp"))
+			await _tell(texts.t(exit.get("notice", "road_needs_stamp")))
 			world.show_map(world.map, at - LillomonWorld.DIRECTIONS[world.facing], world.facing)
 			save.at = world.player_at
 			_people()
@@ -1557,8 +1576,8 @@ func _input(event: InputEvent) -> void:
 
 
 ## The picture behind a fight on `map`.
-static func fight_scene(map: String, leader: bool) -> String:
-	return LEADER_SCENE if leader else SCENES.get(map, "campo")
+static func fight_scene(map: String, leader: bool, hall := LEADER_SCENE) -> String:
+	return hall if leader else SCENES.get(map, "campo")
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.

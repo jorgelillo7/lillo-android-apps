@@ -53,9 +53,10 @@ PEOPLE = {
   "remero": "A strong cheerful rower of twenty-two, sun-tanned, short dark brown hair wet and swept back, a white sweatband on his forehead, a sleeveless sky-blue rowing vest with one white band across the chest, a towel round his neck, broad shoulders, easy confident grin.",
   "hortelana": "A lively market gardener woman of sixty, sun-tanned with rosy cheeks, grey hair in a bun under a wide straw hat with a red ribbon, a flowered blue blouse under a dark green gardening apron, a bunch of leeks and carrots held against her shoulder, shrewd warm smile.",
   "soldadora": "A wiry woman welder of thirty, brown skin, dark hair in a short braid, a dark grey welding mask pushed up on top of her head, a soot smudge on one cheek, a brown leather apron over a mustard yellow work shirt with rolled sleeves, sharp focused eyes and a small confident smile.",
+  "maximo": "A fussy proud model maker of sixty who leads a town's trainers: short neat grey hair, a short trimmed grey beard, round wire glasses pushed up on his forehead, bushy grey eyebrows, a moss-green workshop coat with three pencils in the breast pocket over a cream shirt, holding up a tiny model of a lattice tower between finger and thumb and looking at it with a proud, slightly fussy smile.",
 }
 ## People in green or teal, whose picture a green screen would eat.
-MAGENTA = {"tere", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana"}
+MAGENTA = {"tere", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana", "maximo"}
 
 def enlarged(im, side, grain=4):
     """`im` drawn at `side` pixels with its lines kept sharp: enlarged, sharpened hard, and held

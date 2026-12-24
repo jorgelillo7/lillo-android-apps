@@ -80,21 +80,46 @@ CREATURES = {
   "chatarraca": ("A round plump magpie that hoards scrap: glossy black head, back and long straight tail with a teal-blue sheen on the wings, clean white belly and shoulder patches, a short black beak holding one bent silver spoon, a necklace of three rusty nuts on a wire round its neck, a small steel cog stuck in its head feathers like a comb, bright greedy sparkling eyes. Metal and wind elements.", "magenta"),
   "muellin":  ("A small round marsh frog that lives in a rusty coiled bed spring and bounces on it: mud-brown back with an orange-ochre belly, wide mouth in a silly grin, big round eyes on top of its head, short front legs gripping the top ring of the spring, its body sitting in the spring so that three orange-rust coils show below it like a skirt and no hind legs show, one green duckweed leaf stuck on its head. Mud and metal elements.", "magenta"),
   "castasca": ("A roasted chestnut creature drawn as a toy: a smooth round glossy chestnut-brown body with a pale tan cap on top like a little beret, one long split down its front glowing bright orange and yellow like an ember inside, two very large glossy round dark eyes with a big white highlight set wide apart above a tiny happy smile, rosy warm cheeks, two tiny stubby feet, two tiny arms, sitting in the lower half of an open green spiky chestnut husk like a nest, one small wisp of pale steam rising from its cap. No flame on any tail, no tail at all. Fire element.", "magenta"),
+  "castanazo": (FINAL + "A big burly roast chestnut creature standing on two short thick legs: a huge smooth round glossy chestnut-brown body with a pale tan patch on top, one long split down its front glowing bright orange and yellow like the coals of a brazier, two strong stubby arms, two large glossy round dark eyes with a big white highlight under a confident brow and a warm grin, rosy warm cheeks. The spiky green chestnut husk is now worn split in two over its shoulders like spiky shoulder armour. On its head sits a tall cone of rolled dull tin like a chestnut seller's paper cone turned into a hat, point up. One wisp of pale steam rises from the split. No flame on any tail, no tail at all. Fire and plant elements.", "magenta"),
+  "aceitun": (BABY + "A baby olive creature: a smooth round glossy olive-green body shaped like a fat olive standing on end, a bright white shine on its upper left, two very large glossy round dark eyes with a big white highlight set wide apart, a cheeky lopsided grin, rosy cheeks, two tiny stubby feet and two tiny arms. On top of its head a short brown twig with one long narrow silver-green olive leaf, like a sprout. No other leaves, no flower. Plant element.", "magenta"),
+  "olivarro": (FINAL + "An old olive tree come alive, squat and broad: its body is a thick short twisted trunk of pale grey bark with a few deep grooves, a calm wise old face in the bark with heavy half-lidded kind eyes and a thick bark moustache, two stubby branch arms, four short gnarled root feet spread on the ground. On top a big round crown of small silver-green olive leaves with a few glossy black olives in it. One arm holds a flat grey dry-stone wall stone in front of it like a shield. Few big shapes. Plant and rock elements.", "magenta"),
+  "patuco": (BABY + "A baby duckling that is a round ball of soft yellow fluff with a warm brown cap on its head and a brown stripe down its back, a short flat orange bill, two very large glossy round dark eyes with a big white highlight, tiny stubby wings held out for balance, two orange webbed feet. On ONE foot only it wears the bottom half of a broken white eggshell with a zigzag rim, like a baby bootie, so it stands lopsided. Its body is fully out of the egg: it does not sit in the shell, nothing on its head, its wings never touch its head. Water and wind elements.", "green"),
+  "anadon": (FINAL + "A big proud mallard drake standing upright on two orange webbed feet: a glossy deep green head with a short flat yellow bill, a thin clean white collar ring round its neck, a broad round chestnut-brown chest puffed out, a grey body, a bright blue patch edged in white on each wing, both wings half open behind it like a cape, one small curled black feather at the top of its tail. Proud, confident smile. It carries nothing: its bill and wings are empty, no stick, no leaf, no reed, no stalk. Water and wind elements.", "magenta"),
+  "urracero": (FINAL + "A large proud magpie standing upright in armour it built from scrap: glossy black head, back and very long straight tail with a teal-blue sheen on the wings, clean white belly and shoulder patches, a short black beak. On its head a dented silver colander worn as a helmet with its holes showing, on its chest a round shiny silver car hubcap worn as a breastplate on a wire, and the tip of each wing ends in three big plain silver spoon and fork shapes like blades. Drawn with a few big flat shapes like the first reference: large areas of one colour, the colander a simple dome with a row of dots, the hubcap a simple round disc, no fine detail, no dithering. Sly proud look with one brow raised. Plain metal, no text, no logo. Metal and wind elements.", "magenta"),
+  "somierana": (FINAL + "A big fat marsh frog riding a whole rusty old bed base: the frog sits on top of a flat rectangular frame of rusty metal mesh, the bed base, which stands on four big orange-rust coiled springs as its legs. Mud-brown back with an orange-ochre belly, a very wide mouth in a silly grin, big round eyes on top of its head, short front legs gripping the front edge of the frame, three small round green duckweed leaves on its head. Mud and metal elements.", "magenta"),
+  "torrejin": (BABY + "A tiny walking toy tower creature: a short fat round turret, wider than it is tall, of warm sand-coloured stone blocks with a few red bricks, a crooked little crown of four rounded battlements on top with one small tuft of green grass growing between two of them, two round little window eyes with a big white highlight, a small arched wooden door low on its front as its open smiling mouth, two short stubby stone feet. Soft rounded toy shapes, not a chess piece: no base ring, no pedestal, no rook shape. Rock element.", "green"),
+  "torreon": (FINAL + "A tall stout tower creature standing on two thick stone feet: a broad round lower half of sand-coloured stone blocks, above it a narrower open iron lattice top in dark slate grey with a small pointed roof, a tiny pennant weathervane on the very top, two short arms that are little iron balconies with railings, two round window eyes with a calm watchful sentry look and an arched wooden door low in front as its mouth. Rock and metal elements.", "green"),
+  "vencejin": (BABY + "A baby swift chick: a round ball of sooty dark brown down with a pale cream throat patch, a tiny short black beak, two huge glossy round dark eyes with a big white highlight, very long thin curved scythe-shaped wings much too long for it, their tips trailing on the ground so it trips over them, two tiny feet barely showing. Clumsy and sweet. Wind element.", "green"),
+  "vencejet": (FINAL + "A sleek fast swift creature, slim and streamlined, never plump, not a sparrow: a torpedo-shaped sooty dark brown body leaning forward with a pale cream throat patch, two very long narrow curved scythe-shaped wings, each longer than its whole body, swept back and crossing behind it far past its tail, a short forked tail, tiny feet barely showing, a short black beak, a pair of round brown leather aviator goggles with amber lenses pushed up on its forehead, half-lidded smug eyes and a cocky grin. A small bright lemon-yellow zigzag spark trails from the tip of each wing. Wind and electric elements.", "green"),
+  "callejin": (BABY + "An alley kitten: a round charcoal-grey kitten with a big round head, one ear with a small notch torn out of its tip, very large glossy amber eyes with a big white highlight, a small pink nose, short whiskers, one white sock on one front paw, a short thin tail. It peeks out of a dented grey tin bucket tipped on its side, its front paws resting on the rim. Nothing on its head, no coin, no charm, no collar. Dark element.", "green"),
+  "tejagato": (FINAL + "A big sleek charcoal-grey cat sitting upright on two curved terracotta roof tiles, with a darker soot-black smudge across its eyes like a mask, half-lidded glowing amber eyes, a calm sly smile, one white sock on one front paw, one small notch in the tip of one ear, a long tail curled up behind it like a question mark. Nothing on its head, no coin, no charm, no collar. Dark and rock elements.", "green"),
+  "tortillin": ("A small creature that is a round thick Spanish potato omelette: a thick round cake shape, golden-yellow with toasted brown patches on its rounded top and sides, one wedge cut out of its front as its wide smiling mouth showing the pale yellow layered potato inside, two big glossy round dark eyes with a big white highlight above it, tiny stubby arms and feet, one small wisp of pale steam rising from its top, sitting on a small plain white plate like a saucer. Earth and fire elements.", "green"),
 }
+## A grown form drawn with its first form as a second reference, so the two read as one family.
+FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "urracero": "chatarraca",
+  "somierana": "muellin", "torreon": "torrejin", "vencejet": "vencejin", "tejagato": "callejin"}
+## Read one pixel a cell of the grid they were drawn on, when the picture shows one: shrinking blurs
+## their eye highlights and cheeks away.
+ON_GRID = {"castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
+  "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin"}
 
 INK = (0, 0, 66)
 
-def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None):
+def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False):
     """Crop to the subject, fit it on a grid x grid canvas and cut the palette. With `kin`, a finished
-    sprite of the same family, its colours lead the palette; a picture drawn on a pixel grid that fits
-    the canvas is read one pixel a cell, and any other is shrunk and its outline drawn again in INK."""
+    sprite of the same family, its colours lead the palette; with `kin` or `on_grid`, a picture drawn
+    on a pixel grid that fits the canvas is read one pixel a cell, and any other is shrunk (with `kin`,
+    its outline drawn again in INK)."""
     im = Image.open(src).convert("RGBA")
     # A faint haze the model leaves on a transparent background is not part of the subject.
     im.putalpha(im.getchannel("A").point(lambda a: a if a > 128 else 0))
     out = Image.new("RGBA", (grid, grid), (0, 0, 0, 0))
-    cells = _cells(im) if kin else None
+    cells = _cells(im) if kin or on_grid else None
     if cells and max(cells.size) <= grid:
-        cut = _in_family(cells, cells.getchannel("A"), kin, colours * 2 // 3)
+        if kin:
+            cut = _in_family(cells, cells.getchannel("A"), kin, colours * 2 // 3)
+        else:
+            cut = _merged(cells, colours)
         _ink_rim(cut)
         out.paste(cut, ((grid - cut.width) // 2, grid - cut.height))
         out.save(dst)
@@ -114,6 +139,23 @@ def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None):
         cut = Image.merge("RGBA", (*_inked(cut.convert("RGB"), alpha, sq).split(), alpha))
     out.paste(cut, (2, 4))
     out.save(dst)
+
+def _merged(cells, colours, near=28):
+    """`cells` with each colour moved to the most common colour near it, at most `colours` of them:
+    a small patch of its own colour (an eye highlight, a cheek) is kept, as a median cut would not."""
+    counts = sorted(((n, c[:3]) for n, c in cells.getcolors(1 << 16) if c[3]), reverse=True)
+    def gap(a, b): return sum((a[i] - b[i]) ** 2 for i in range(3))
+    kept = []
+    for _, colour in counts:
+        if len(kept) < colours and all(gap(colour, k) > near ** 2 for k in kept):
+            kept.append(colour)
+    out = cells.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            if px[x, y][3]:
+                px[x, y] = (*min(kept, key=lambda k: gap(px[x, y], k)), 255)
+    return out
 
 def _pitch(profile, least=7.0, most=26.0):
     """(how sharply, cell size, offset) the peaks of `profile` repeat: the grid a picture's edges sit on."""
@@ -258,14 +300,24 @@ def main(names):
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
             round_too = "" if name in LINE else ", roundness"
-            cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
+            if name in FAMILY:
+                first = Image.open(OUT / f"{FAMILY[name]}.png").convert("RGBA").resize((768, 768), Image.NEAREST)
+                kin = Image.new("RGB", first.size, "white")
+                kin.paste(first, (0, 0), first)
+                kin.save(RAW / f"family_{FAMILY[name]}.png")
+                cmd += ["--ref", str(RAW / f"family_{FAMILY[name]}.png")]
+                cmd[5] += (f" Match the first reference image's pixel size, outline colour, shading and palette handling exactly; it shows "
+                  "the style only. The second reference image is this creature's own first form: keep its colours, materials, "
+                  "markings and face so the two plainly read as one family, but not its proportions or its pose.")
+            else:
+                cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
         subprocess.run(cmd, check=True)
         if key == "blue":
             key_blue(raw)
         if name in LINE:
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:
-            snap(raw, OUT / f"{name}.png")
+            snap(raw, OUT / f"{name}.png", on_grid=name in ON_GRID)
         print("made", name)
 
 if __name__ == "__main__":

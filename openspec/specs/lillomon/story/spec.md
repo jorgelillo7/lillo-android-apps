@@ -234,21 +234,72 @@ a thing to find. A ledge on it SHALL be jumped down in one stride and never clim
 SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
 earth wall stands under it. At its end a
 cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
-less often than in grass, a plaque and a thing to find; nobody stands in it. The guard SHALL stand
-at the route's far end, where the road leaves the demo.
+less often than in grass, a plaque and a thing to find; nobody stands in it, and stairs at the
+back of its nave go down to the crypt. The route's far end SHALL lead on, with no guard and no
+stamp asked, through the Olivar Grande to Mejorada del Campo.
 
 #### Scenario: past the first stamp
 - **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
 - **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
-- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
-- **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
+- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its ways out are the way in and the stairs down
+- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the olive grove
 - **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
-  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
+  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
   `test_a_ledge_is_jumped_down_and_never_climbed`,
   `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
+
+### Requirement: The second stamp, under the cathedral
+
+Past the Vega the road SHALL go on south through the Olivar Grande, a route with tall grass, two
+trainers and a ditch with something behind it, to Mejorada del Campo: a town with a vet, a shop,
+a bench, people to talk to and a trainer in its square, a guard on the road that leaves the game
+to the south and, to the east, the Lagunas de la Presa, with two trainers, a gate on its jetty
+with something behind it, and a guard at the iron bridge. None of those roads asks for a stamp
+beyond the first. A game kept by an earlier version with the first stamp SHALL walk on from where
+it stood.
+
+The stamp of Mejorada SHALL be won in a workshop under the cathedral of scrap, reached by its
+crypt. The leader there SHALL fight only whoever has beaten her two helpers, lead a team of
+metal whose strongest stands four levels over the first leader's, fight in the cathedral, and give
+the Scrap Stamp, the second box of the pass. The goal line SHALL send the holder of the first
+stamp to Mejorada, then, once there, to its stamp, and after it toward the iron bridge.
+
+Each obstacle SHALL be drawn as what it is (a bramble, a ditch, a gate, a drum, a heap of scrap,
+a dark doorway) and have its own lines for facing it, for a party that cannot open it, for one
+too weak, and for opening it.
+
+#### Scenario: the road to Mejorada
+- **WHEN** the map is looked at **THEN** the Vega, the olive grove, Mejorada and the lagoons are joined both ways with no stamp asked, and Mejorada has a vet and a shop
+- **WHEN** a game saved by 0.15 on the Vega with the first stamp is opened **THEN** its goal points to Mejorada, nobody stands in its way, and walking into the town turns the goal to its stamp
+- *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+
+#### Scenario: any starter gets there
+- **WHEN** a game holds only its starter, whichever it is **THEN** every obstacle between it and each leader opens with a technique that starter has learnt, and its breath covers all it can open in a closed room in one visit
+- *Verifies:* `test_every_stamp_is_reached_by_any_starter_alone`
+
+### Requirement: A room with no air
+
+A map MAY be a closed room: no creature comes out in it, walking in it SHALL give no breath
+back, and what the player opened in it SHALL go back to its place when the room is left by the
+way in, until the player has once reached its far side; from then on what is opened stays
+open. A closed room SHALL always be left by the way in with nothing opened, and its far side
+SHALL lead back into it. The first time down, one line SHALL say that no breath comes back
+there; when things go back, one line SHALL say so.
+
+The crypt of the cathedral is such a room: two drums that any plain technique pushes aside stand
+between the stairs and the workshop, and a heap of scrap and a dark doorway shut a vault with
+food and canteens in it.
+
+#### Scenario: nothing comes back, and nothing traps
+- **WHEN** the player walks in the crypt **THEN** no creature gets breath back, and outside it does again
+- **WHEN** the crypt is left by the stairs with a drum moved **THEN** the drum is back, a line says so, and it is drawn in its place on the next visit
+- **WHEN** the workshop has been reached once **THEN** what is opened in the crypt stays open, and that is in the saved game
+- **WHEN** nothing has been opened **THEN** the way in is still the way out, and the workshop leads back into the crypt
+- *Verifies:* `test_a_closed_room_is_never_a_trap`, `test_the_crypt_puts_its_drums_back_until_it_is_crossed`
 
 ### Requirement: A minimap and a map of the Corredor
 
@@ -447,18 +498,22 @@ heard, and the choice is kept for the next time the game is opened.
 - *Verifies:* `test_effects_and_music_are_switched_apart_from_the_team_screen_and_kept`,
   `test_the_sound_switch_takes_no_press_meant_for_the_team_button`
 
-### Requirement: The demo's end
+### Requirement: The closing screen of the story so far
 
-Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
-game went (build, difficulty, team, seen, owned and caught) and a button that shares that with
-three questions to answer, through the share sheet, or the clipboard where there is none. The
-leader shows it again whenever she is spoken to. The message carries nothing about the person.
+Gaining the last stamp this version holds SHALL open a closing screen, which waits for the player:
+that the road goes on in a later version, how the game went (build, difficulty, team, seen, owned
+and caught) and a button that shares that with three questions to answer, through the share sheet,
+or the clipboard where there is none. That leader shows it again whenever spoken to. An earlier
+leader SHALL NOT open it: beaten, she says where the next stamp is. Each stamp of the version has
+its mark for the pass and its name. The message carries nothing about the person.
 
 #### Scenario: the closing screen
-- **WHEN** the leader is beaten **THEN** the closing screen is up and the world waits until "Keep playing"
-- **WHEN** she is spoken to again **THEN** she does not fight and the screen opens again
+- **WHEN** the first leader is beaten **THEN** no screen opens, the goal points down the river, and spoken to again she says where the next stamp is and does not fight
+- **WHEN** the last leader of the version is beaten, in her or his own hall **THEN** the closing screen is up and the world waits until "Keep playing"
+- **WHEN** that leader is spoken to again **THEN** there is no fight and the screen opens again
 - **WHEN** the message is built **THEN** it has the build, the difficulty, the team and the three questions, in the game's language
 - *Verifies:* `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not`,
   `test_the_feedback_message_says_how_the_game_went_and_asks_three_questions`
 
 ### Requirement: A rematch a day

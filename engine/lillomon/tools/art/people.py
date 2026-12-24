@@ -149,6 +149,10 @@ WHO = {
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
+    "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
+        "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
+        "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "
+        "never put down, in the same place in every frame"),
 }
 
 

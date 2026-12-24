@@ -895,7 +895,11 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags["sanfer"] = true
 	assert_eq(save.goal()[0], "goal_stamp", "once in San Fernando, the stamp")
 	save.stamps = ["pano"]
-	assert_eq(save.goal()[0], "goal_done")
+	assert_eq(save.goal()[0], "goal_mejorada", "the first stamp sends down the river")
+	save.flags[LillomonAtlas.SEEN + "mejorada"] = true
+	assert_eq(save.goal()[0], "goal_stamp2", "once in Mejorada, its stamp")
+	save.stamps = ["pano", "chatarra"]
+	assert_eq(save.goal()[0], "goal_torrejon")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -950,7 +954,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 37)
+	assert_eq(LillomonBestiary.SPECIES.size(), 52)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1074,7 +1078,7 @@ func _last_forms() -> Array:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 15)
+	assert_eq(finals.size(), 23)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -1892,7 +1896,7 @@ func test_a_leader_beaten_without_a_stamp_gives_it_on_opening_the_game_once() ->
 	assert_true(save.mend())
 	assert_eq(save.stamps, ["pano"])
 	assert_eq(save.money, 7, "coins cannot be told apart from paid ones, so none are given")
-	assert_eq(save.goal()[0], "goal_done")
+	assert_eq(save.goal()[0], "goal_mejorada")
 	assert_false(LillomonSave.from_dict(save.to_dict()).mend())
 
 
@@ -2182,7 +2186,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 12)
+	assert_eq(ids.size(), 19)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):

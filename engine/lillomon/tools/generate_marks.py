@@ -54,6 +54,24 @@ def spool(d, colour):
     d.line((20, 13, 23, 17), fill=colour)
 
 
+def cog(d, colour):
+    """A nut with its hole, for the scrap stamp."""
+    d.polygon([(11, 9), (20, 9), (24, 15), (24, 16), (20, 22), (11, 22), (7, 16), (7, 15)], outline=colour)
+    d.polygon([(12, 11), (19, 11), (22, 15), (22, 16), (19, 20), (12, 20), (9, 16), (9, 15)], fill=colour)
+    d.ellipse((13, 13, 18, 18), fill=(0, 0, 0, 0))
+
+
+def turret(d, colour):
+    """A small tower with battlements and a door, for the model stamp."""
+    for x in (11, 15, 19):
+        d.rectangle((x, 8, x + 1, 10), fill=colour)
+    d.rectangle((11, 11, 20, 12), fill=colour)
+    d.rectangle((12, 13, 19, 22), fill=colour)
+    d.rectangle((15, 18, 16, 22), fill=(0, 0, 0, 0))
+    d.rectangle((14, 14, 15, 15), fill=(0, 0, 0, 0))
+    d.rectangle((10, 23, 21, 23), fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -95,6 +113,8 @@ def main():
     (ROOT / "assets" / "stamps").mkdir(exist_ok=True)
     lejanias().save(ROOT / "assets" / "portraits" / "lejanias.png")
     stamp((196, 60, 60, 255), spool).save(ROOT / "assets" / "stamps" / "pano.png")
+    stamp((62, 92, 140, 255), cog).save(ROOT / "assets" / "stamps" / "chatarra.png")
+    stamp((112, 92, 44, 255), turret).save(ROOT / "assets" / "stamps" / "maqueta.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

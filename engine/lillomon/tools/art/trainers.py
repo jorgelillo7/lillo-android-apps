@@ -45,6 +45,7 @@ TRAINERS = {
   "remero": ("remero", "Navy rowing shorts and white trainers, one long wooden oar held upright in one hand.", "green"),
   "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
   "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
+  "maquetista": ("maximo", "The moss-green workshop coat down to his knees over brown corduroy trousers and brown shoes, a tiny model tower held up in one hand, the other hand on his hip, a proud fussy stance.", "magenta"),
 }
 
 

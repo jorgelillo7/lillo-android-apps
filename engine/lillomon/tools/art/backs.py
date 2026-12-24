@@ -24,7 +24,9 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "ciguin", "chivasco", "lucerna", "nocturcio", "parlotin",
     "cigona", "cabrasa", "erizal", "barrizal", "pregonal", "siestal", "verbenal", "parlanchon",
     "acequion", "murallon", "relampardal", "campanaria", "hornazo", "cardonal", "sedalia", "farolera", "trasnochon",
-    "bidoncol", "madejo", "barbillo", "barbazo", "chatarraca", "muellin", "castasca"]
+    "bidoncol", "madejo", "barbillo", "barbazo", "chatarraca", "muellin", "castasca",
+    "aceitun", "patuco", "torrejin", "vencejin", "callejin", "tortillin",
+    "castanazo", "olivarro", "anadon", "urracero", "somierana", "torreon", "vencejet", "tejagato"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -40,6 +42,11 @@ NOTES = {
   "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
     "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
     "nothing like a turtle or a tortoise."),
+  "tortillin": (" It is a thick round omelette cake lying flat as in the reference, never standing up on its edge like a "
+    "wheel: from behind we see its toasted golden top and the back of its rounded side, its tiny arms and feet, and the "
+    "wisp of steam above it. It sits on its small white plate in all four frames and never leaves it."),
+  "tejagato": (" It stays on its two curved terracotta roof tiles in all four frames, the tiles always under its feet as in the "
+    "reference, and leans, crouches and lunges on them without leaving them. Its tail curls up like a question mark."),
 }
 
 def cut(name):

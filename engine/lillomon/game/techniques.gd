@@ -124,6 +124,18 @@ const FAMILIES := {
 	"urdimbre": {"es": "Maraña", "en": "Silk Snare", "of": "sedalia", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "enredado", "chance": [50, 60, 70]},
 	"bigotazo": {"es": "Bigotazo", "en": "Whisker Lash", "of": "barbazo", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16], "breath": [4, 5, 6]},
+	"magosto": {"es": "Magosto", "en": "Nut Roast", "of": "castanazo", "element": "fuego", "power": [55, 80, 135], "cost": [6, 10, 16], "sip": 0.4},
+	"vareo": {"es": "Vareo", "en": "Olive Thrash", "of": "olivarro", "element": "planta", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"stat": "defence", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"chapoteo": {"es": "Chapoteo", "en": "Duck Dive", "of": "anadon", "element": "agua", "power": [55, 80, 135], "cost": [6, 10, 16],
+		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"rapina": {"es": "Rapiña", "en": "Magpie Raid", "of": "urracero", "element": "metal", "power": [60, 90, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
+	"somierazo": {"es": "Somierazo", "en": "Spring Slam", "of": "somierana", "element": "tierra", "power": [50, 75, 130], "cost": [6, 10, 16], "pounce": 1.5},
+	"almenazo": {"es": "Almenazo", "en": "Rampart Bash", "of": "torreon", "element": "roca", "power": [65, 95, 145], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [20, 30, 40]},
+	"rasante": {"es": "Rasante", "en": "Low Pass", "of": "vencejet", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "first": true},
+	"gatuperio": {"es": "Gatuperio", "en": "Alley Mischief", "of": "tejagato", "element": "oscuridad", "power": [55, 80, 135], "cost": [6, 10, 16],
+		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
 }
 
 

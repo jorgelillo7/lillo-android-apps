@@ -47,6 +47,37 @@ const BRAMBLE := [
 	".##############.",
 ]
 const BRAMBLE_INKS := {"#": Color("2b2340"), "s": Color("c9a45c"), "S": Color("8f6a36")}
+## kind of obstacle -> its picture drawn here, for those with no picture in assets/objects: rows
+## of letters and their inks.
+const OBSTACLES := {
+	"bidon": [[
+		"....########....", "..##bbbbbbbb##..", ".#bBBBBBBBBBBb#.", ".#bbbbbbbbbbbb#.", ".#BbbbbbbbbbbB#.", ".##############.",
+		".#BbbwbbbbbbbB#.", ".#BbbwbbbbbbbB#.", ".#BbbbbbbbbbbB#.", ".##############.", ".#BbbbbbbbbbbB#.", ".#BbbwbbbbbbbB#.",
+		".#BbbbbbbbbbbB#.", ".#bBBBBBBBBBBb#.", "..############.."],
+		{"#": Color("2b2340"), "b": Color("3f7fc8"), "B": Color("2a5a9a"), "w": Color("9cc8f0")}],
+	"chatarra": [[
+		"................", "......##........", ".....#gg#..##...", "....#gGgg##rr#..", "...#rrgGg#rRr#..", "..#rRr#gg#rrr#..",
+		".#grrr#GgggRr##.", "#gGg##gggGg#rrr#", "#ggg#rr#ggg#rRr#", "#Ggg#rRr#Gg#rrr#", "#gggg#rr#gggg#r#", "#gGggg##gGgGgg##",
+		"#ggGgggggggggGg#", "#GgggGggGggGggg#", ".##############."],
+		{"#": Color("2b2340"), "g": Color("a8a39b"), "G": Color("7f7a74"), "r": Color("c46a3a"), "R": Color("8f4526")}],
+	"zanja": [[
+		"................", "................", "................", "................", "..e..........e..", ".eeEeeeeeeEeeee.",
+		"eE############Ee", "e#dddddddddddd#e", "E#dDddddDdddDd#E", "e#ddddDdddDddd#e", "e#DddddddDdddd#e", "eE############Ee",
+		".eeeeEeeeeeEeee.", "..e........e....", "................"],
+		{"#": Color("2b2340"), "e": Color("9a6a3c"), "E": Color("7a4f2a"), "d": Color("3a2a30"), "D": Color("2b2028")}],
+	"compuerta": [[
+		".......#........", "...##.#y#.......", "..#yy##y###.....", "...##.#y#yy#....", ".......#.##.....", ".......#........",
+		"################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#", "################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#",
+		"#pPpPpPpPpPpPpP#", "################", "#..#........#..#"],
+		{"#": Color("2b2340"), "p": Color("b98a55"), "P": Color("8f6a36"), "y": Color("e8c860")}],
+	"oscuro": [[
+		"..############..", ".#DDDDDDDDDDDD#.", "#DDdDDDDDDDdDDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDwwDDwwDDDD#",
+		"#DDDDw#DDw#DDDD#", "#DDDDDDDDDDDDDD#", "#DDdDDDDDDDDdDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDDDDDDDDDDD#",
+		"#DDDdDDDDDDdDDD#", "#DDDDDDDDDDDDDD#", "################"],
+		{"#": Color("2b2340"), "D": Color("1c1626"), "d": Color("2b2340"), "w": Color("f8f6ea")}],
+}
+## kind of obstacle -> its picture in assets/objects, when it is not called as the kind is.
+const OBSTACLE_PICTURES := {"zarza": "bramble"}
 ## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
 const FIND := [
 	"..........w.",
@@ -329,15 +360,16 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 
 
 ## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
-func add_obstacle(id: String, at: Vector2i, _kind: String) -> void:
+func add_obstacle(id: String, at: Vector2i, kind: String) -> void:
 	var sprite := Sprite2D.new()
-	var drawn := "res://assets/objects/bramble.png"
+	var drawn := "res://assets/objects/%s.png" % OBSTACLE_PICTURES.get(kind, kind)
 	sprite.centered = false
 	if ResourceLoader.exists(drawn):
 		sprite.texture = load(drawn)
 		sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height())
 	else:
-		sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+		var own: Array = OBSTACLES.get(kind, [BRAMBLE, BRAMBLE_INKS])
+		sprite.texture = _inked("obstacle_" + kind, own[0], own[1])
 		sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
 		sprite.offset = Vector2(0, -sprite.texture.get_height())
 	standing.add_child(sprite)
