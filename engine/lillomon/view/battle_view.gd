@@ -1209,7 +1209,7 @@ func _on_technique(e: Dictionary) -> void:
 			LillomonEffects.flash(self, LillomonEffects.COLOURS[element][0])
 		else:
 			await LillomonEffects.sweep(self, element, e.who == "mine", face(_monster(e.who).species))
-	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
+	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(e.who, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
 	else:
@@ -1369,7 +1369,10 @@ func _evolve() -> void:
 	await _wait()
 
 
-func _lunge(sprite: Control, direction: float) -> void:
+func _lunge(who: String, direction: float) -> void:
+	var sprite: Control = _sides.get(who, {}).get("sprite")
+	if not is_instance_valid(sprite):
+		return
 	var home := sprite.position
 	var tween := create_tween()
 	tween.tween_property(sprite, "position", home + Vector2(36 * direction, 0), 0.1)
