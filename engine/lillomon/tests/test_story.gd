@@ -2729,3 +2729,26 @@ func test_a_rematch_is_won_paid_and_spent_in_one_save_however_it_is_cut() -> voi
 	assert_eq(wrong, [])
 	assert_gt(moments[0], 5, "the fight was watched")
 	assert_gt(moments[1], 2, "and the words after it")
+
+
+## A game as version 0.15 wrote it: the first stamp held, standing on the Vega by where the guard was.
+func _game_of_0_15() -> LillomonSave:
+	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_0_15.json"))
+	return LillomonSave.from_dict(written)
+
+
+func test_a_game_saved_by_0_15_with_the_first_stamp_loads_whole() -> void:
+	var save := _game_of_0_15()
+	assert_eq(save.map, "vega")
+	assert_eq(save.at, Vector2i(10, 22), "where it was left")
+	assert_eq(save.stamps, ["pano"])
+	assert_eq(save.party.map(func(m: LillomonMonster) -> String: return m.species), ["pinzarro", "parlanchon", "cabrasa", "cigona", "latacol"])
+	assert_eq(save.party[0].techniques(), ["chorro", "chatarrazo", "rociada"], "the techniques picked for it")
+	assert_eq(save.box.size(), 6)
+	assert_eq(save.money, 345)
+	assert_eq(save.difficulty, "hard")
+	assert_eq(int(save.bag[LillomonItems.TORTILLA]), 2)
+	assert_eq([save.rest_map, save.rest_at], ["realsitio", Vector2i(20, 16)])
+	assert_true(save.flags.get("beat_hilaria", false) and save.flags.get("opened_zarza_canada", false))
+	assert_eq(save.seen.size(), 17)
+	assert_false(save.mend(), "nothing to put right")
