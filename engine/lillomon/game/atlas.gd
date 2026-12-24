@@ -8,19 +8,21 @@ const SEEN := "seen_"
 ## map -> {at [column, row] on the Corredor's sheet} for a place under the sky, or {in (the place
 ## whose building it is)} for a room.
 const PLACES := {
-	"granja": {"at": [1, 2]}, "humedal": {"at": [0, 2]}, "puerto": {"at": [0, 1]}, "casco": {"at": [1, 1]},
-	"valleaguado": {"at": [2, 1]}, "estacion": {"at": [2, 0]}, "canada": {"at": [3, 0]}, "realsitio": {"at": [4, 0]},
-	"vega": {"at": [4, 1]}, "olivar": {"at": [4, 2]}, "mejorada": {"at": [4, 3]}, "lagunas": {"at": [5, 2]},
-	"puente": {"at": [5, 1]}, "torrejon": {"at": [5, 0]}, "parque": {"at": [6, 0]},
+	"granja": {"at": [1, 3]}, "humedal": {"at": [0, 3]}, "puerto": {"at": [0, 2]}, "casco": {"at": [1, 2]},
+	"valleaguado": {"at": [2, 2]}, "estacion": {"at": [2, 1]}, "canada": {"at": [3, 1]}, "realsitio": {"at": [4, 1]},
+	"vega": {"at": [4, 2]}, "olivar": {"at": [4, 3]}, "mejorada": {"at": [4, 4]}, "lagunas": {"at": [5, 3]},
+	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},
+	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The sheet's size, in columns and rows.
-const SHEET := Vector2i(7, 4)
+const SHEET := Vector2i(7, 5)
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
-	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]], "goal_end": ["torrejon", []],
+	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
+	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []], "goal_end": ["torrejon", []],
 }
 
 

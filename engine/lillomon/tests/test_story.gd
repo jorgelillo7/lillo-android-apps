@@ -3015,3 +3015,28 @@ func test_a_rematch_lost_to_a_trainer_of_a_leader_s_grade_costs_nothing_either()
 	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "with its team healed")
 	assert_eq(game.save.money, money)
 	assert_eq(game._rematch_today(), "amaya", "and she still asks today")
+
+
+func test_the_fourth_leader_gives_the_bike_and_under_the_sky_a_step_takes_half_the_time() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 45), LillomonMonster.new("hornazo", 45)]
+	game.save.stamps = ["pano", "chatarra", "maqueta"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "beat_becario": true, "beat_senalera": true}
+	game._enter_world()
+	assert_false(game.world.riding)
+	game.world.show_map("paracuellos", Vector2i(10, 6), "down")
+	var on_foot: float = game.world.step_seconds()
+	_talk_to("control", "amparo")
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_true(game.save.stamps.has("cantil"))
+	assert_true(game.save.flags.get("has_bici", false), "the stamp comes with the bike")
+	assert_true(game.world.riding)
+	assert_eq(game.world.step_seconds(), game.world.STEP_SECONDS, "indoors a step is a walking one, bike or not")
+	game.world.show_map("paracuellos", Vector2i(10, 6), "down")
+	assert_almost_eq(game.world.step_seconds(), on_foot * game.world.BIKE_PACE, 0.0001, "under the sky it takes half the time")
+	assert_true(LillomonSave.load_from().flags.get("has_bici", false), "and the bike is saved")
+	game.world.riding = false
+	game._enter_world()
+	assert_true(game.world.riding, "a game continued rides at once")

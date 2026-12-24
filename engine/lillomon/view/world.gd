@@ -17,6 +17,8 @@ const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vect
 const STEP_SECONDS := 0.16
 ## A running step takes this share of a walking one; inside a building the player always walks.
 const RUN_PACE := 0.55
+## A step on the bike, as a share of the step it would be on foot.
+const BIKE_PACE := 0.5
 ## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
 const TILE_ON_SCREEN := 64.0
 ## How far above the foot of their tile somebody's feet are, and how far a mark over a head comes
@@ -143,6 +145,8 @@ var locked := false
 var moving := false
 ## True while the player runs: the run button held, or the touch switch on.
 var running := false
+## True once the player has the bike: under the sky every step takes half the time.
+var riding := false
 ## id -> {sprite, at}: the map's people and any added by the story.
 var people := {}
 ## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
@@ -706,7 +710,9 @@ func player_on_screen() -> Vector2:
 ## How long the player's next step takes: inside a building a walking one, whatever the run switch
 ## says, so a doorway in a small room is easy to hit.
 func step_seconds() -> float:
-	return STEP_SECONDS * (RUN_PACE if running and not LillomonMaps.indoors(map) else 1.0)
+	if LillomonMaps.indoors(map):
+		return STEP_SECONDS
+	return STEP_SECONDS * (RUN_PACE if running else 1.0) * (BIKE_PACE if riding else 1.0)
 
 
 ## `going`: the step follows one just finished with the direction still held, so the walk goes on

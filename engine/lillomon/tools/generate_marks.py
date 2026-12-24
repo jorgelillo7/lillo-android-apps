@@ -72,6 +72,14 @@ def turret(d, colour):
     d.rectangle((10, 23, 21, 23), fill=colour)
 
 
+def cliff(d, colour):
+    """A cliff's edge with a bird over the drop, for the cliff stamp."""
+    d.polygon([(8, 23), (8, 13), (13, 13), (15, 16), (15, 19), (18, 23)], fill=colour)
+    d.rectangle((8, 23, 23, 23), fill=colour)
+    d.line([(17, 9), (19, 11), (21, 9)], fill=colour)
+    d.line([(21, 9), (23, 11)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -115,6 +123,7 @@ def main():
     stamp((196, 60, 60, 255), spool).save(ROOT / "assets" / "stamps" / "pano.png")
     stamp((62, 92, 140, 255), cog).save(ROOT / "assets" / "stamps" / "chatarra.png")
     stamp((112, 92, 44, 255), turret).save(ROOT / "assets" / "stamps" / "maqueta.png")
+    stamp((176, 120, 62, 255), cliff).save(ROOT / "assets" / "stamps" / "cantil.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

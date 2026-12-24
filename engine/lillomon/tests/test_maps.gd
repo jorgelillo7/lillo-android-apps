@@ -410,7 +410,7 @@ func test_a_closed_road_has_a_guard_and_no_exit() -> void:
 			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				assert_true(LillomonMaps.exit_at(id, Vector2i(n.at[0], n.at[1]) + d).is_empty(), "%s guards no way out" % n.id)
 	assert_gt(guards, 3)
-	for at: Array in [["humedal", "guardia_vicalvaro"], ["estacion", "guardia_puente"]]:
+	for at: Array in [["humedal", "guardia_vicalvaro"]]:
 		var guard := LillomonMaps.npc(at[0], at[1])
 		assert_true(LillomonMaps.closed_way(at[0], Vector2i(guard.at[0] - 1, guard.at[1])), "%s has his road behind him, not a tree over him" % at[1])
 
@@ -696,7 +696,7 @@ func test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_
 	assert_eq(LillomonAtlas.way("lagunas", "parque"), ["lagunas", "puente", "torrejon", "parque"])
 	for map: String in ["puente", "torrejon", "parque"]:
 		for e: Dictionary in LillomonMaps.MAPS[map].exits:
-			assert_false(e.has("stamp"), "past the bridge nothing asks for a stamp")
+			assert_true(not e.has("stamp") or e.to == "avalon", "past the bridge only the road north asks for a stamp")
 			assert_true(LillomonMaps.MAPS[e.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s and %s are joined both ways" % [map, e.to])
 	var town: Array = LillomonMaps.MAPS.torrejon.npcs
 	assert_true(town.any(func(n: Dictionary) -> bool: return n.get("vet", false)) and town.any(func(n: Dictionary) -> bool: return n.has("shop")), "Torrejón has a vet and a shop")
@@ -735,7 +735,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 3)
+	assert_eq(sides, 4)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -785,3 +785,34 @@ func test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns() -> void:
 				assert_false(texts.lines(id + part).is_empty(), "%s%s in %s" % [id, part, language])
 	assert_eq(game.with_plan(LillomonMonster.new("ciguin", 3), ["destello", "soplido"]).techniques(), LillomonMonster.new("ciguin", 3).techniques(),
 		"a plan the creature has not learnt leaves it as it was")
+
+
+func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp() -> void:
+	for x: int in [15, 16]:
+		var north := LillomonMaps.exit_at("torrejon", Vector2i(x, 0))
+		assert_eq(north.get("to", ""), "avalon")
+		assert_false(LillomonMaps.exit_open(north, ["pano", "chatarra"]), "the road north asks for the third stamp")
+		assert_true(LillomonMaps.exit_open(north, ["pano", "chatarra", "maqueta"]))
+	assert_eq(LillomonAtlas.way("torrejon", "control"), ["torrejon", "avalon", "paracuellos", "control"])
+	assert_eq(LillomonAtlas.way("paracuellos", "estacion"), ["paracuellos", "cuesta", "berrocales", "estacion"], "the way down the cliff ends at home")
+	var three := ["pano", "chatarra", "maqueta"]
+	var gated := [LillomonMaps.exit_at("paracuellos", Vector2i(4, 19)), LillomonMaps.exit_at("paracuellos", Vector2i(5, 19)),
+		LillomonMaps.exit_at("estacion", Vector2i(0, 4)), LillomonMaps.exit_at("berrocales", Vector2i(0, 8))]
+	for e: Dictionary in gated:
+		assert_false(e.is_empty())
+		assert_false(LillomonMaps.exit_open(e, three), "the way to %s waits for the fourth stamp" % e.to)
+		assert_true(LillomonMaps.exit_open(e, three + ["cantil"]))
+		for language: String in ["es", "en"]:
+			assert_ne(LillomonTexts.for_language(language).t(e.notice), e.notice)
+	assert_true(LillomonMaps.npc("estacion", "guardia_puente").is_empty(), "nobody keeps the Viveros bridge shut any more")
+	var amparo := LillomonMaps.npc("control", "amparo")
+	assert_eq(amparo.stamp, "cantil")
+	assert_eq(amparo.key, "bici")
+	assert_eq(amparo.needs, ["becario", "senalera"])
+	var team := LillomonMaps.leader_team(amparo.team, 3)
+	assert_eq(team.size(), 4)
+	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 3)
+	assert_eq(LillomonBestiary.SPECIES[team.back()[0]].element, "viento", "her strongest is of the wind")
+	for map: String in ["avalon", "cuesta", "berrocales"]:
+		assert_gt(LillomonMaps.MAPS[map].wild.size(), 2, "%s has grass with something in it" % map)
+	assert_false(LillomonMaps.npc("cuesta", "izan_cuesta").is_empty(), "Izan waits half-way down")

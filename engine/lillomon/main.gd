@@ -11,12 +11,14 @@ const BASKET_ONE_IN := 4
 const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio",
-	"puente": "campo", "torrejon": "barrio", "parque": "campo"}
+	"puente": "campo", "torrejon": "barrio", "parque": "campo",
+	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
-	"puente": "humedal", "torrejon": "barrio", "parque": "campo"}
+	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
+	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -48,7 +50,7 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "chatarra", "maqueta", "", "", "", "", "", ""]
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -561,6 +563,7 @@ func _enter_world() -> void:
 	team_button.visible = save.started()
 	world.hero = save.hero
 	world.scarf = save.beat_champion()
+	world.riding = save.flags.get("has_bici", false)
 	world.hour = clock.call()
 	save.flags[LillomonAtlas.SEEN + save.map] = true
 	world.show_map(save.map, save.at)
@@ -981,6 +984,8 @@ func _challenge(who: Dictionary) -> void:
 			save.give({who.gives: 1})
 		if stamped:
 			save.stamps.append(who.stamp)
+			if who.has("key"):
+				save.flags["has_" + str(who.key)] = true
 	_stays = graded
 	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.actor, false, false, settle)
 	_stays = false
@@ -1001,6 +1006,9 @@ func _challenge(who: Dictionary) -> void:
 	if stamped:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
+		if who.has("key"):
+			world.riding = save.flags.get("has_bici", false)
+			await _tell(texts.t("got_" + str(who.key)))
 		if who.stamp == last_stamp():
 			await _demo_end()
 	_show_goal()
