@@ -296,10 +296,10 @@ keepers, leads a team with rock in half of it whose strongest stands eight level
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
 
-An obstacle MAY name the techniques that open it. Six do, each off the way to any fight: a
+An obstacle MAY name the techniques that open it. Seven do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
-Paracuellos, the nests of the storks on the island of Alcalá, and a washed-out path in the
-gullies. Each SHALL open only for a technique
+Paracuellos, the nests of the storks on the island of Alcalá, a washed-out path in the
+gullies, and a cold oven on the plain of Meco. Each SHALL open only for a technique
 that is one last form's own, never for another of the same element, and has something behind it;
 its hint names the creatures that could.
 
@@ -312,7 +312,7 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the six is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the seven is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
 
@@ -376,11 +376,10 @@ with a vet and a shop, the gullies, a route on white gypsum whose short way is c
 earth or rock fills and whose long way needs no technique, and Los Santos de la Humosa, a village
 with a vet and a shop. In his workshop the leader, the plasterer, fights only whoever has beaten
 his two hands, leads five creatures whose strongest stands twenty levels over the first leader's,
-and gives the Gypsum Stamp, the sixth box of the pass and the last this version holds, together
-with a rod. North of the village a path goes down to a hermitage by the river and its bridge; the
-way on past the bridge is shut and says so. The goal line SHALL send the holder of the fifth
-stamp, once in the galleries, to Los Santos, there to its stamp, with it down to the river, and
-after the first cast say that the road so far is done.
+and gives the Gypsum Stamp, the sixth box of the pass, together with a rod. North of the village
+a path goes down to a hermitage by the river and its bridge, which only the holder of that stamp
+crosses. The goal line SHALL send the holder of the fifth stamp, once in the galleries, to Los
+Santos and there to its stamp.
 
 Water SHALL be fished by facing it and pressing: without the rod it says so; with it, a cast
 where the place has something written to fish brings either nothing or a fight with one of its
@@ -388,15 +387,54 @@ creatures within its levels, never above the level under the player's strongest;
 nothing is written brings nothing. Nobody worn out casts.
 
 #### Scenario: up to the village and down to the river
-- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the hermitage leads only back to the village, and the place is on the third sheet of the map
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
 - **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
-- **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, and with it the first cast is kept and ends the goal line
-- **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos, there to the stamp, with it to the river, and after a cast says the road is done
+- **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
+- **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
 - *Verifies:* `test_los_santos_lies_past_the_galleries_and_its_river_is_fished`,
-  `test_water_is_fished_only_with_the_rod_and_the_first_cast_ends_the_road`,
+  `test_water_is_fished_only_with_the_rod_and_by_somebody_on_their_feet`,
   `test_the_goal_follows_the_story`
 
-### Requirement: Five trainers of a leader's grade
+### Requirement: The seventh stamp, in Meco
+
+Over the hermitage's bridge a drove road SHALL run north to a railway halt named after Meco and
+far from it, and from the halt a plain sixty tiles wide west to the town. A flock in the drove
+road's gap moves for water or plant, and the way round through the pasture needs no technique; a
+sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
+Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
+and a shop, a church, a café one goes into, La Panera, two padel courts with an ordinary
+trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
+leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
+twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass
+and the last this version holds, together with a folded boat that opens nothing yet. The goal
+line SHALL send the holder of the sixth stamp to Meco, there to its stamp, and with it say that
+the road so far is done.
+
+In the chalet a baby in a pram, with a Parlotín beside it, SHALL offer a fight that is none: said
+yes or no, a few lines go by with the Parlotín shown, no fight screen opens, and nothing of the
+game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
+
+#### Scenario: the long walk to Meco
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco, there to the stamp, and with it says the road is done
+- *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
+
+In the café nobody serves, sells or fights. The doughnuts on its counter SHALL heal the whole
+team once a day, for nothing, without becoming the place the player wakes at; asked again the
+same day they say so and heal nobody.
+
+#### Scenario: a doughnut a day
+- **WHEN** a hurt team takes the doughnut **THEN** every creature is healed, no coin is paid and the place to wake at stays where it was; a second one the same day heals nobody, and the day after it heals again
+- *Verifies:* `test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake`
+
+#### Scenario: the baby's fight
+- **WHEN** the baby is asked three times, yes, no and yes **THEN** each time its Parlotín is shown, its lines go by, no fight screen opens, the player walks on and the game kept is the same to the letter
+- *Verifies:* `test_the_baby_s_fight_hurts_rewards_and_traps_nobody`
+
+### Requirement: Trainers of a leader's grade
+
+A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
+creature none of the five has, and behave as they do in everything below.
 
 Five young trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
 the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
@@ -415,9 +453,9 @@ other lines, asks for rematches as any trainer does with a line of their own, a 
 the gang's pins by name.
 
 #### Scenario: who they are
-- **WHEN** the maps are looked at **THEN** the five stand in those towns, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
+- **WHEN** the maps are looked at **THEN** the five stand in those towns and the sixth in the chalet, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
 - **WHEN** a creature has not learnt what was planned for it **THEN** it fights with its usual techniques
-- *Verifies:* `test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns`
+- *Verifies:* `test_six_trainers_fight_at_a_leader_s_grade`
 
 #### Scenario: a fight that can wait
 - **WHEN** a game kept by 0.15 speaks to one of them **THEN** the warning comes before the question, and saying no leaves everything as it was

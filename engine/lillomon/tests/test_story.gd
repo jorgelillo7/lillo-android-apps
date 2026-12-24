@@ -3097,26 +3097,100 @@ func test_the_map_of_the_corredor_turns_its_sheets() -> void:
 	game.screens.close()
 
 
-func test_water_is_fished_only_with_the_rod_and_the_first_cast_ends_the_road() -> void:
+func test_water_is_fished_only_with_the_rod_and_by_somebody_on_their_feet() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("hornazo", 50)]
 	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true}
 	game._enter_world()
-	assert_eq(game.save.goal()[0], "goal_ermita")
 	game._travel("ermita", Vector2i(11, 4), "left")
 	await _play(_free)
 	assert_eq(LillomonMaps.tile("ermita", Vector2i(10, 4)), "w", "from the bridge the player faces the river")
 	game.world.interact()
 	await _play(func() -> bool: return game.dialog.visible)
-	assert_false(game.save.flags.get("fished", false), "without the rod, water is only water")
+	assert_eq(game.dialog._lines, [game.texts.t("fish_no_rod")], "without the rod, water is only water")
 	await _play(_free)
 	game.save.flags["has_cana"] = true
+	for m: LillomonMonster in game.save.party:
+		m.hp = 0
 	game.world.interact()
-	await _play(func() -> bool: return game.save.flags.get("fished", false))
-	assert_eq(game.save.goal()[0], "goal_end", "the first cast is the end of the road so far")
-	assert_true(LillomonSave.load_from().flags.get("fished", false), "and it is saved")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, [game.texts.t("tired")], "nobody worn out casts")
+	await _play(_free)
+	assert_false(game.battle_view.visible)
+	for m: LillomonMonster in game.save.party:
+		m.hp = m.max_hp()
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_true(game.dialog._lines[0].begins_with(game.texts.t("fish_cast")), "with it, a cast")
 	await _play(func() -> bool: return game.battle_view.visible or _free.call())
 	for language: String in ["es", "en"]:
-		for key: String in ["fish_no_rod", "fish_cast", "fish_none", "fish_bite", "fish_nothing", "got_cana", "goal_ermita"]:
+		for key: String in ["fish_no_rod", "fish_cast", "fish_none", "fish_bite", "fish_nothing", "got_cana", "road_needs_yeso"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
+
+
+func test_the_baby_s_fight_hurts_rewards_and_traps_nobody() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 36), LillomonMonster.new("hornazo", 35)]
+	game.save.party[1].hp = 7
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
+	game._enter_world()
+	game._travel("chalet", Vector2i(7, 7), "up")
+	await _play(_free)
+	var baby := LillomonMaps.npc("chalet", "bebe")
+	assert_false(baby.has("team"), "the baby has no team to beat")
+	assert_false(LillomonMaps.trainers().has("bebe"), "and is nobody's rematch")
+	var before := JSON.stringify(game.save.to_dict())
+	for answer: int in [0, 1, 0]:
+		game.world.interact()
+		await _play(func() -> bool: return game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1)
+		assert_true(game.dialog._portrait.texture.resource_path.ends_with("portraits/parlotin.png"), "its Parlotín is shown")
+		game.dialog.answer(answer)
+		await get_tree().process_frame
+		assert_eq(game.dialog._lines, game.texts.lines("bebe_plays" if answer == 0 else "bebe_no"))
+		assert_false(game.battle_view.visible, "no fight screen opens")
+		await _play(_free)
+		assert_false(game.world.locked, "the player walks on")
+		assert_eq(JSON.stringify(game.save.to_dict()), before, "nothing of the game has changed: no hurt, no experience, no money, no flag")
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		for key: String in ["bebe", "bebe_ask", "bebe_no", "bebe_plays", "name_bebe", "parlotin_chalet", "map_chalet", "sign_chalet", "sign_panera", "sign_padel"]:
+			assert_ne(texts.t(key), key)
+		assert_eq(texts.t("map_chalet"), "Chalet Lillomon")
+
+
+func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 36), LillomonMonster.new("hornazo", 35)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true, "has_cana": true}
+	game.save.rest("lossantos", Vector2i(5, 5))
+	game.today = 100
+	game._enter_world()
+	game._travel("panera", Vector2i(2, 4), "up")
+	await _play(_free)
+	var money: int = game.save.money
+	game.save.party[0].hp = 3
+	game.save.party[1].hp = 0
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(_free)
+	assert_eq(game.save.party.map(func(m: LillomonMonster) -> int: return m.hp), game.save.party.map(func(m: LillomonMonster) -> int: return m.max_hp()), "the doughnut heals the whole team")
+	assert_eq(game.save.money, money, "it is on the house")
+	assert_eq([game.save.rest_map, game.save.rest_at], ["lossantos", Vector2i(5, 5)], "and the café is no place to wake at")
+	game.save.party[0].hp = 3
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(_free)
+	assert_eq(game.save.party[0].hp, 3, "there is one a day")
+	game.today = 101
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	await _play(_free)
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "and another the day after")
+	assert_true(LillomonMaps.MAPS.panera.npcs.all(func(n: Dictionary) -> bool: return not n.has("shop") and not n.has("vet") and not n.has("team")), "nobody serves or fights in the café")
+	for language: String in ["es", "en"]:
+		for key: String in ["sign_rosquillas", "rosquilla_eaten", "rosquilla_gone", "sign_pizarra", "sign_panera_pan", "map_panera"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)
+

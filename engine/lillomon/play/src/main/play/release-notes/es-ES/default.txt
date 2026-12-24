@@ -1,9 +1,9 @@
 Beta 0.18.0
-- El camino sigue hasta Alcalá y Los Santos de la Humosa: seis sellos
+- El camino sigue hasta Alcalá, Los Santos de la Humosa y Meco: siete sellos
 - Una cripta bajo la catedral de chatarra y unas galerías a oscuras
 - Izan te espera en el puente de hierro
 - Una bici, una linterna y una caña: ya se puede pescar
 - Minimapa con tu objetivo y mapa del Corredor en la credencial
 - 26 lillomon nuevos: ya son 63, y uno llega de regalo
-- Cinco entrenadores jóvenes que pelean como líderes
+- Seis entrenadores que pelean como líderes
 - Tu partida guardada sigue donde la dejaste

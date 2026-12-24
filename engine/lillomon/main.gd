@@ -14,7 +14,8 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"puente": "campo", "torrejon": "barrio", "parque": "campo",
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo",
-	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo"}
+	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo",
+	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "panera": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
@@ -22,7 +23,8 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
-	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal"}
+	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
+	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "panera": "barrio"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -54,7 +56,10 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "", "", ""]
+## The sign of the café's doughnuts, and the flag that keeps the day the last one was eaten.
+const DOUGHNUTS := "sign_rosquillas"
+const DOUGHNUT_DAY := "doughnut_day"
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -859,6 +864,8 @@ func _interacted(kind: String, id: String) -> void:
 	if kind == "sign":
 		if id == "sign_incidents":
 			await _incidents()
+		elif id == DOUGHNUTS:
+			await _doughnut()
 		else:
 			await _tell(texts.t(id))
 		return
@@ -925,10 +932,43 @@ func _interacted(kind: String, id: String) -> void:
 				dialog.say(texts.t("name_" + who.get("name", id)), _face(who), [words % VET_FEE if not short else words])
 				await dialog.done
 				world.locked = false
+			elif who.has("plays"):
+				await _play_at_fighting(who)
 			elif who.has("team") and save.started():
 				await _challenge(who)
 			else:
 				await _say(who.get("name", id), _face(who), says(who, save.stamps))
+
+
+## The café's doughnut heals the team, one a day; it is no place to wake at, as a vet's is.
+func _doughnut() -> void:
+	await _tell(texts.t(DOUGHNUTS))
+	if not save.started():
+		return
+	if int(save.flags.get(DOUGHNUT_DAY, -1)) == _day():
+		await _tell(texts.t("rosquilla_gone"))
+		return
+	save.heal()
+	save.flags[DOUGHNUT_DAY] = _day()
+	_keep()
+	LillomonSound.play("heal")
+	await _tell(texts.t("rosquilla_eaten"))
+
+
+## Somebody too small to give orders offers a fight that is none: their creature `plays` is
+## shown, a few lines go by, and nothing of the game changes.
+func _play_at_fighting(who: Dictionary) -> void:
+	var speaker: String = who.get("name", who.id)
+	world.locked = true
+	pad.release()
+	team_button.visible = false
+	var lines: Array = texts.saying(who.id, _spoken.get(who.id, 0)).duplicate()
+	_spoken[who.id] = int(_spoken.get(who.id, 0)) + 1
+	dialog.ask(texts.t("name_" + speaker), who.plays, lines + [texts.t(who.id + "_ask")], [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	await _say(speaker, who.plays, who.id + ("_plays" if picked == 0 else "_no"))
 
 
 ## The player faces water: with the rod, a cast, which brings a fight where something bites.
@@ -942,10 +982,6 @@ func _fish() -> void:
 	if not LillomonMaps.fished(world.map):
 		await _tell(texts.t("fish_cast") + " " + texts.t("fish_nothing"))
 		return
-	if not save.flags.get("fished", false):
-		save.flags["fished"] = true
-		_keep()
-		_show_goal()
 	var met := LillomonMaps.cast(world.map, rng.randf(), rng.randf(), rng.randf(), save.best_level())
 	if met.is_empty():
 		await _tell(texts.t("fish_cast") + " " + texts.t("fish_none"))

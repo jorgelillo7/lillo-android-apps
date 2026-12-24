@@ -21,7 +21,7 @@ TALL = 160
 COLOURS = 48
 ## sheet -> how tall a small person stands in a fight, as a share of an adult. The picture keeps
 ## TALL pixels, empty over the head, so the fight seats everybody's feet on one line.
-SHORT = {"gabriel": 0.78, "bruno": 0.78, "ruben": 0.82}
+SHORT = {"gabriel": 0.78, "bruno": 0.78, "ruben": 0.82, "arturo": 0.78}
 STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
   "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
   "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "
@@ -34,7 +34,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, childlike and "
   "age-appropriate. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro", "candela", "arturo"}
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
@@ -63,6 +63,8 @@ TRAINERS = {
   "amparo": ("amparo", "Standing very upright, one hand raised flat like a marshal giving clearance, the other on the binoculars.", "magenta"),
   "fulgencio": ("fulgencio", "Standing straight with his heels together, the brass lantern held low at his side in one hand, the other hand resting on the key ring at his belt; both hands below the waist, nothing raised.", "magenta"),
   "casimiro": ("casimiro", "Standing square and relaxed with his feet apart, the plastering trowel held low at his side in one hand, the other thumb hooked in a dungaree strap; both hands below the chest, nothing raised. No fishing rod, no bucket, no text, no logo, no badge.", "magenta"),
+  "arturo": ("arturo", "A very small child, much shorter than everyone else, standing proudly with his feet apart and a big grin, holding the toy boat up in front of his chest with BOTH hands, one hand on each end of it. The boat has no sail and no mast: it is a chunky little hull built of plain red and white toy blocks stacked like bricks, red below and white on top. The red cape hangs behind his back down to his knees. On the chest of the navy sweatshirt, one big plain solid yellow five-point star, as wide as a hand, with nothing inside it and nothing round it. No letters, no logo, no shield, no emblem other than the star, no text.", "green"),
+  "candela": ("candela", "Standing square and cheerful with her feet apart, the round golden loaf held low against her hip in one hand, the other fist resting on her hip; both hands below the chest, nothing raised. Clearly a grown woman with an adult's proportions, the head no bigger than the reference figures' heads. Drawn at the same fine pixel grain as the reference, small crisp pixels. No text, no logo, no badge.", "green"),
 }
 
 
@@ -80,8 +82,31 @@ def gold_rims(source):
     im.save(source)
 
 
+def plain_star(source):
+    """Draws the plain yellow five-point star on Arturo's sweatshirt, which the drawing half hid and blurred:
+    the drawn yellow there goes navy and a clean star with a dark edge goes over it. The box is in the
+    pixels of source/trainers/arturo.png; running it again draws the same star."""
+    import math
+    from PIL import ImageDraw
+    im = Image.open(source).convert("RGBA")
+    px = im.load()
+    for y in range(244, 320):
+        for x in range(146, 206):
+            r, g, b, a = px[x, y]
+            if a > 127 and r > 150 and g > 110 and b < 110:
+                px[x, y] = (52, 70, 112, a)
+    cx, cy, outer, inner = 178, 298, 17, 7
+    points = [(cx + (outer if i % 2 == 0 else inner) * math.sin(math.pi * i / 5),
+               cy - (outer if i % 2 == 0 else inner) * math.cos(math.pi * i / 5)) for i in range(10)]
+    d = ImageDraw.Draw(im)
+    d.polygon(points, fill=(36, 40, 74, 255))
+    small = [(cx + (x - cx) * 0.78, cy + (y - cy) * 0.78) for x, y in points]
+    d.polygon(small, fill=(250, 204, 60, 255))
+    im.save(source)
+
+
 ## sheet -> what is drawn over its drawing before it is cut.
-TOUCH = {"fulgencio": gold_rims}
+TOUCH = {"fulgencio": gold_rims, "arturo": plain_star}
 
 
 def unpaper(im):

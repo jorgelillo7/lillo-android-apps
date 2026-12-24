@@ -741,7 +741,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 6)
+	assert_eq(sides, 7)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -751,11 +751,11 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
 
 
-func test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns() -> void:
-	var where := {"gabriel": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio"}
+func test_six_trainers_fight_at_a_leader_s_grade() -> void:
+	var where := {"gabriel": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio", "arturo": "chalet"}
 	var gang: Array = LillomonMaps.graded()
 	gang.sort()
-	assert_eq(gang, ["amaya", "bruno", "emma", "gabriel", "ruben"])
+	assert_eq(gang, ["amaya", "arturo", "bruno", "emma", "gabriel", "ruben"])
 	var game: Script = load("res://main.gd")
 	var stars := {}
 	for id: String in where:
@@ -930,7 +930,11 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 		assert_false(LillomonField.openers([LillomonMonster.new(o[1], 27)], obstacle).is_empty(), "%s opens %s" % [o[1], o[0]])
 	assert_true(LillomonMaps.pale("carcavas"), "the gullies are white")
 	assert_false(LillomonMaps.pale("cerros"))
-	assert_true(LillomonMaps.MAPS.ermita.exits.all(func(e: Dictionary) -> bool: return e.to == "lossantos"), "the way on past the bridge is shut")
+	for x: int in [11, 12]:
+		var north := LillomonMaps.exit_at("ermita", Vector2i(x, 0))
+		assert_eq(north.get("to", ""), "galiana")
+		assert_false(LillomonMaps.exit_open(north, five), "the bridge asks for the sixth stamp")
+		assert_true(LillomonMaps.exit_open(north, five + ["yeso"]))
 	assert_eq(LillomonAtlas.sheet_of("lossantos"), 2)
 	assert_eq(LillomonAtlas.sheet_of("yeseria"), 2)
 	assert_true(LillomonMaps.fished("ermita"))
@@ -944,3 +948,39 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 		assert_between(int(bite.level), int(fish.levels[0]), int(fish.levels[1]))
 		assert_true(LillomonBestiary.SPECIES.has(bite.species))
 	assert_eq(int(LillomonMaps.cast("ermita", 0.0, 0.5, 1.0, 10).level), 9, "never above the level under the player's strongest")
+
+
+func test_meco_lies_a_long_walk_past_its_own_station() -> void:
+	var six := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	assert_eq(LillomonAtlas.way("ermita", "tahona", six), ["ermita", "galiana", "apeadero", "llanos", "meco", "tahona"])
+	assert_true(LillomonAtlas.way("ermita", "galiana", six.slice(0, 5)).is_empty(), "the drove road is reached only over the bridge, with the sixth stamp")
+	assert_eq(LillomonMaps.size("llanos").x, 60, "the plain is the widest place of the game")
+	for map: String in ["galiana", "apeadero", "llanos", "meco"]:
+		assert_eq(LillomonAtlas.sheet_of(map), 3)
+	assert_eq(LillomonAtlas.outdoors("chalet"), "meco")
+	var game: Script = load("res://main.gd")
+	var candela := LillomonMaps.npc("tahona", "candela")
+	assert_eq([candela.stamp, candela.key, candela.needs], ["hogaza", "barca", ["amasador", "hornera"]])
+	assert_eq(game.last_stamp(), "hogaza")
+	var team: Array = game.challenge_team(candela, "chispin", 6, "normal")
+	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), [["castanazo", 28], ["tortillin", 29], ["farolera", 31], ["cabrasa", 35]], "four different creatures, her last stood in for until it is drawn")
+	assert_eq(LillomonBestiary.grown("chicharrin", 35), "achicharron")
+	var izan := LillomonMaps.npc("apeadero", "izan_apeadero")
+	assert_eq(game.team_of(izan, "chispin").size(), 4, "Izan waits at the halt with four")
+	assert_true(LillomonMaps.exit_at("meco", Vector2i(29, 5)).is_empty(), "the street to the next province leaves the map with no way out")
+	assert_eq(LillomonMaps.npc("meco", "guardia_villanueva").at, [28, 5], "and a guard stands before it")
+	for o: Array in [["galiana", "rebano_galiana", "acequion", true], ["galiana", "rebano_galiana", "sedalia", true], ["galiana", "rebano_galiana", "hornazo", false],
+			["galiana", "bandada_galiana", "trasnochon", true], ["galiana", "bandada_galiana", "campanaria", true], ["galiana", "bandada_galiana", "acequion", false],
+			["llanos", "horno_llanos", "hornazo", true], ["llanos", "horno_llanos", "castanazo", false]]:
+		var obstacle: Dictionary = LillomonMaps.obstacles(o[0]).filter(func(x: Dictionary) -> bool: return x.id == o[1])[0]
+		assert_eq(not LillomonField.openers([LillomonMonster.new(o[2], 40)], obstacle).is_empty(), o[3], "%s and %s" % [o[2], o[1]])
+	var courts := 0
+	for building: Dictionary in LillomonTiles.buildings("meco"):
+		courts += 1 if building.picture.ends_with("padel_6.png") else 0
+		assert_true(ResourceLoader.exists(building.picture), building.picture)
+	assert_eq(courts, 2, "two padel courts")
+	assert_true(LillomonMaps.trainers().has("jugador_padel"), "with an ordinary trainer beside them")
+	assert_eq(game.mark_of(LillomonMaps.npc("meco", "jugador_padel")), "")
+	assert_eq(game.mark_of(LillomonMaps.npc("chalet", "arturo")), "grade")
+	assert_true(LillomonMaps.MAPS.meco.exits.any(func(e: Dictionary) -> bool: return e.to == "chalet"), "the chalet is a house one goes into")
+

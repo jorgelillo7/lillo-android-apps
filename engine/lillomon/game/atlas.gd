@@ -17,10 +17,12 @@ const PLACES := {
 	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
 	"cerros": {"at": [0, 2], "sheet": 2}, "villalbilla": {"at": [1, 2], "sheet": 2}, "carcavas": {"at": [2, 2], "sheet": 2},
 	"lossantos": {"at": [2, 1], "sheet": 2}, "ermita": {"at": [2, 0], "sheet": 2}, "yeseria": {"in": "lossantos"},
+	"meco": {"at": [0, 0], "sheet": 3}, "llanos": {"at": [1, 0], "sheet": 3}, "apeadero": {"at": [2, 0], "sheet": 3}, "galiana": {"at": [2, 1], "sheet": 3},
+	"tahona": {"in": "meco"}, "chalet": {"in": "meco"}, "panera": {"in": "meco"},
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
-const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3)]
+const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 2)]
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
@@ -28,7 +30,7 @@ const GOALS := {
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
 	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
 	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []],
-	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_ermita": ["ermita", []], "goal_end": ["lossantos", []],
+	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_hogaza": ["tahona", [5, 2]], "goal_end": ["meco", []],
 }
 
 

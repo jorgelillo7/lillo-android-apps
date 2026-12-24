@@ -2444,6 +2444,33 @@ does, and each of its three last forms has a signature.
 - Reference team at 35 with one Agua and one Tierra creature beats Candela on normal about three
   times in four.
 
+### 5.8 Built, and how it differs from the above
+
+- `meco` is 30×27: a southern quarter was added below the square, with two padel courts
+  (`padel_6`, glass and mesh, no names or marks) and an ordinary trainer beside them, and
+  **Chalet Lillomon** (`chalet`), an invented house one goes into, with a carved Parlotín on its
+  wooden sign. The house of the north row beside the church is **La Panera** (`panera`), a café
+  one goes into, with a sign that says only its name: a counter of glazed doughnuts, a sofa,
+  books, plants and a blackboard. Nobody serves in it; the doughnuts heal the team once a day
+  for nothing and are no place to wake at, so the vet two doors away keeps her use.
+- In the chalet: Arturo, the sixth trainer of a leader's grade (`lillomon-gang.md`); a baby in a
+  pram with a Parlotín, whose "fight" is a scene of a few lines (`plays` on the npc: no team, no
+  fight screen, nothing of the game changes); figures, cushions, a perch and a note from whoever
+  lives there, who is out feeding lillomon and has no name or trade.
+- Not built: Lejanías from the halt, the glimpse of Avutarca, any use for the boat, `goal_rivas`.
+  The game closes at this stamp: Candela says the river is running too high for the boat.
+- The eight creatures are in `PLANNED` with stand-ins (Chicharrín's line: Chivasco's, whose
+  figures are nearly the same form by form; Retrasín: Bidoncol, its three ends: Radiogrillo,
+  Somierana, Extravión; Charquín: Barbazo). Lines of talk that described them are neutral until
+  they are drawn.
+- Teams as built, after measuring: Candela leads four, Castañazo 28, Tortillín 29, Farolera 31
+  and Achicharrón 35 (the five of 5.3 were a wall for a careless player); her bakers, the
+  reaper and the cyclist of the plain stand one to three levels lower than in 5.3, and Izan
+  brings three and his own at 30.
+- People without a fight figure of their own borrow one: the shepherd the rower's, the drover
+  the traveller's, the passenger and the birdwatcher the explorer's, the delivery girl the
+  skater's.
+
 <!-- S6 -->
 ## 6. Stamp 8: Rivas-Vaciamadrid
 

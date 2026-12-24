@@ -97,6 +97,14 @@ def trowel(d, colour):
     d.line([(11, 12), (13, 13), (12, 14)], fill=colour)
 
 
+def loaf(d, colour):
+    """A round loaf with three cuts, for the loaf stamp."""
+    d.ellipse((8, 11, 23, 22), outline=colour)
+    for x in (12, 15, 18):
+        d.line([(x, 14), (x + 2, 18)], fill=colour)
+    d.line([(10, 23), (21, 23)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -143,6 +151,7 @@ def main():
     stamp((176, 120, 62, 255), cliff).save(ROOT / "assets" / "stamps" / "cantil.png")
     stamp((196, 150, 60, 255), arches).save(ROOT / "assets" / "stamps" / "claustro.png")
     stamp((150, 160, 176, 255), trowel).save(ROOT / "assets" / "stamps" / "yeso.png")
+    stamp((186, 122, 58, 255), loaf).save(ROOT / "assets" / "stamps" / "hogaza.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 
