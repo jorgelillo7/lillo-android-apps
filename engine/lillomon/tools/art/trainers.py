@@ -21,7 +21,7 @@ TALL = 160
 COLOURS = 48
 ## sheet -> how tall a small person stands in a fight, as a share of an adult. The picture keeps
 ## TALL pixels, empty over the head, so the fight seats everybody's feet on one line.
-SHORT = {"gabriel": 0.7, "bruno": 0.82, "emma": 0.92, "ruben": 0.93}
+SHORT = {"gabriel": 0.78, "bruno": 0.78, "ruben": 0.82}
 STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
   "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
   "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "

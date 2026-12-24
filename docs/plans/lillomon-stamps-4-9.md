@@ -18,9 +18,9 @@ Status of this document, section by section:
 | 5 | Stamp 7, Meco | done |
 | 6 | Stamp 8, Rivas-Vaciamadrid | done |
 | 7 | Stamp 9, Vallecas | done |
-| 8 | The fairground at night | todo |
-| 9 | The league, the President and Luisín | todo |
-| 10 | Open questions and what could not be verified | todo |
+| 8 | The fairground at night | done |
+| 9 | The league, the President and Luisín | done |
+| 10 | Open questions and what could not be verified | done |
 
 <!-- S1 -->
 ## 1. Overview
@@ -33,10 +33,10 @@ fairground's. A leader hands the key item with the stamp, in the same breath as 
 
 | Stamp | Town | Stamp id and name (es / en) | Leader, trade | Element | Ace | Key item given (id) | What the item opens |
 |---|---|---|---|---|---|---|---|
-| 4 | Paracuellos de Jarama | done | Amparo, retired air-traffic controller | Viento | 23 | Bici (`bici`) | the cycle lane from Torrejón to Alcalá; the ride down the cliff and home over the Viveros bridge |
-| 5 | Alcalá de Henares | done | Fulgencio, beadle of the university (he has every key and turns off every light) | Luz | 27 | Linterna (`linterna`) | the Roman galleries under the town, which come out south of the river |
-| 6 | Los Santos de la Humosa | done | Casimiro, plasterer | Tierra | 31 | Caña (`cana`) | fishing in river, lagoon and pond; nothing on the main road |
-| 7 | Meco | done | Candela, baker | Fuego | 35 | Barca (`barca`) | the Jarama south of Mejorada, down to Rivas |
+| 4 | Paracuellos de Jarama | `cantil` · Sello del Cantil / Cliff Stamp | Amparo, retired air-traffic controller | Viento | 23 | Bici (`bici`) | the cycle lane from Torrejón to Alcalá; the ride down the cliff and home over the Viveros bridge |
+| 5 | Alcalá de Henares | `claustro` · Sello del Claustro / Cloister Stamp | Fulgencio, beadle of the university (he has every key and turns off every light) | Luz | 27 | Linterna (`linterna`) | the Roman galleries under the town, which come out south of the river |
+| 6 | Los Santos de la Humosa | `yeso` · Sello del Yeso / Gypsum Stamp | Casimiro, plasterer | Tierra | 31 | Caña (`cana`) | fishing in river, lagoon and pond; nothing on the main road |
+| 7 | Meco | `hogaza` · Sello de la Hogaza / Loaf Stamp | Candela, baker | Fuego | 35 | Barca (`barca`) | the Jarama south of Mejorada, down to Rivas |
 | 8 | Rivas-Vaciamadrid | `carrizo` · Sello del Carrizo / Reed Stamp | Reme, keeper of the lagoons | Agua | 39 | Tijeras (`tijeras`) | the overgrown building plots of Valdecarros, the way into Vallecas |
 | 9 | Vallecas | `barrio` · Sello del Barrio / Neighbourhood Stamp | Paqui, the neighbourhood's electrician and sound technician | Rayo | 43 | Pulsera (`pulsera`), a wristband for the fair | the gate of the fairground |
 
@@ -118,10 +118,10 @@ beats the player's (grown to its level); levels follow the player's best, as tod
 
 | # | Where | When | Team (best = the player's strongest) |
 |---|---|---|---|
-| 4 | `cuesta` `[12, 6]`, half-way down the cliff, on a bike of his own | done | RIVAL best−1, trasnochon best−2, vencejín's line best−2, cernillo's line best−3 |
-| 5 | `alcala`, under the arcades | done | RIVAL best−1, trasnochon best−2, vencejet best−2, radiogrillo best−3 |
-| 6 | `apeadero`, on the platform, waiting for a train | done | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−3 |
-| 7 | `villa`, at Vallecas' station (his train did come) | done | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 |
+| 4 | `cuesta` `[12, 6]`, half-way down the cliff, on a bike of his own | with the Cliff Stamp, on the way down to the bridge | RIVAL best−1, trasnochon best−2, vencejín's line best−2, cernillo's line best−3 |
+| 5 | `alcala`, under the arcades | on arriving, before the university | RIVAL best−1, trasnochon best−2, vencejet best−2, radiogrillo best−3 |
+| 6 | `apeadero`, on the platform, waiting for a train | on arriving from the Cañada | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−3 |
+| 7 | `villa`, at Vallecas' station (his train did come) | on arriving from Valdecarros | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 |
 | 8 | `sala_1`, the first fight of the league | — | RIVAL 46, trasnochon 45, vencejet 45, radiogrillo 45, incunablo 44, mangaviento 44 |
 
 He softens as he goes: from "aparta o pelea" to keeping the player's seat on the train. He never
@@ -145,10 +145,10 @@ clue that points west.
 
 | Stamp | Antiguo glimpsed | The clue |
 |---|---|---|
-| 4 | Cortadón, over the cliff at dusk | done |
-| 5 | Teselonte, in the galleries: a mosaic with a hole the shape of a fish | done |
-| 6 | Alcarrión, in the gullies | done |
-| 7 | Avutarca, crossing the road to the station | done |
+| 4 | Cortadón, over the cliff at dusk | Amparo's old radar shows something big under the meadows "and it files no flight plan" |
+| 5 | Teselonte, in the galleries: a mosaic with a hole the shape of a fish | the archaeologist hears a hum in the stone: "it comes from Madrid, like everything" |
+| 6 | Alcarrión, in the gullies | "My grandfather said the hill had an eye. It has opened." |
+| 7 | Avutarca, crossing the road to the station | the bread rises by itself when the ground hums |
 | 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some fifteen kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
 | 9 | Sietelomas, on the Cerro: one evening there are eight hills | the lights of the neighbourhood dip each time the machine turns |
 | Fairground | — | the night watchman has complained of the noise every night for eleven years, on the blue form |
@@ -164,10 +164,10 @@ towns, where the plan already wants "rarer creatures" (open question 2).
 
 | Stretch | New (ids, by line) | Last forms with a signature |
 |---|---|---|
-| 4 | cernillo → planeon → mangaviento; maletin → extravion; antenillo → radiogrillo; estelilla | done |
-| 5 | almendrin → garrapinon; legionin → centuron → pretorion; cuartillo → incunablo; birretin | done |
-| 6 | raposin → raposal; yesin → cristalejo → rosayeso; espartin → alpargaton; miliarin | done |
-| 7 | chicharrin → achicharron → caniculon; retrasin → adelanton / paradon / retrason (by temperament); charquin | done |
+| 4 | cernillo → planeon → mangaviento; maletin → extravion; antenillo → radiogrillo; estelilla | 3 |
+| 5 | almendrin → garrapinon; legionin → centuron → pretorion; cuartillo → incunablo; birretin | 3 |
+| 6 | raposin → raposal; yesin → cristalejo → rosayeso; espartin → alpargaton; miliarin | 3 |
+| 7 | chicharrin → achicharron → caniculon; retrasin → adelanton / paradon / retrason (by temperament); charquin | 4 |
 | 8 | ninfilla → libelin → libelulon; juncalin → espadanon; gravilla → graveron; alcionin | 3 |
 | 9 | cubillo → barrenon → bocarriega; altavocin → bafleton; garabato → grafiton; atardecin | 3 |
 | Fairground | churrin → porrazo; caballitin → tiovivon; escobruja | 2 |
@@ -200,13 +200,13 @@ kind needs four texts (`<kind>_face`, `_hint`, `_strength`, `_opened` with two `
 
 | Stamp | Obstacles on the road (kind: elements, rank) | New kinds | Side reward: a last form's signature used on the map |
 |---|---|---|---|
-| 4 | `barrera`: rayo, metal, 1 · `compuerta` on the meadows' channel: viento, rayo, 1 | done | Relampardal's Tormentón wakes a dead radio beacon (`baliza`) |
-| 5 | `brasero`: fuego, rayo, 1 · `oscuro` in the galleries · `candado`: metal, roca, 1 | done | Campanaria's Campanada rings the storks off a roof walk (`nidos`) |
-| 6 | `zanja` · `secano`: agua, planta, 1 | done | Barrizal's Atasco fills a washed-out path with mud (`socavon`) |
-| 7 | `rebano` (sheep in the way): agua, planta, 2 · `bandada` (birds on the seed): oscuridad, viento, 2 | done | Hornazo's Hornada fires the village's old bread oven (`horno`) |
-| 8 | `compuerta` · `carrizo` (a wall of reeds): metal, planta, 2 | carrizo | Sedalia's Maraña throws a silk line across a gap in the cliff (`cortado`) |
-| 9 | `cierre` (a shutter): rayo, metal, 2 · `gato`: oscuridad, agua, 2 | cierre, gato | Bidoncol's Bidonazo flattens a wall of stacked crates (`cajas`) |
-| Fairground | `generador`: rayo, fuego, 2 (one a ride) | generador | Trasnochón's Trasnochada slips through the shutter of a closed booth (`caseta`) |
+| 4 | `barrera`: rayo, metal, 1 · `compuerta` on the meadows' channel: viento, rayo, 1 | barrera | Relampardal's Tormentón wakes a dead radio beacon (`baliza`) |
+| 5 | `brasero`: fuego, rayo, 1 · `oscuro` in the galleries · `candado`: metal, roca, 1 | brasero, candado | Campanaria's Campanada rings the storks off a roof walk (`nidos`) |
+| 6 | `zanja` · `secano`: agua, planta, 1 | secano | Barrizal's Atasco fills a washed-out path with mud (`socavon`) |
+| 7 | `rebano` (sheep in the way): agua, planta, 2 · `bandada` (birds on the seed): oscuridad, viento, 2 | rebano, bandada | Hornazo's Hornada fires the village's old bread oven (`horno`) |
+| 8 | `carrizo` (a wall of reeds): metal, planta, 2 | carrizo | Sedalia's Maraña throws a silk line across a gap in the cliff (`cortado`) |
+| 9 | `maleza` (cut with the shears, the one obstacle on the road itself) · `cierre` (a shutter): rayo, metal, 2 · `gato`: oscuridad, agua, 2 | maleza, cierre, gato | Bidoncol's Bidonazo flattens a wall of stacked crates (`cajas`) |
+| Fairground | `generador`: rayo, fuego, 2 (one a ride) | generador | Trasnochón's Trasnochada slips through the shutter of a closed booth (`tombola`) |
 
 A field power is never on the way to a stamp. It is written in the maps below as an obstacle with
 `"technique": "<signature id>"` in place of `elements` and `rank`; stamp 3 will have encoded
@@ -232,6 +232,12 @@ Each is small, and each is named where it is first used.
 | E12 | Lejanías | `STATIONS := {map: [x, y]}`; the ticket clerk of each offers every station whose `seen_<map>` flag is set |
 | E13 | The league | rooms entered in order with no vet between; flag `league_champion` on winning the last; the home champion's list changes with it (section 9) |
 | E14 | `STAMPS` in `main.gd` | `["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]` |
+| E15 | A trainer who stands in the way | `"steps_aside": [x, y]`: he moves there when beaten (the Sereno, the President) |
+| E16 | Maps that are always night | `"sky": "night"` (the fairground): drawn dark and using the night list at any hour |
+| E17 | A door that waits for a fight | an exit's `"after": "<npc or rival fight id>"`, text `road_needs_<id>`; an exit's `"stamps": 9` for the league's door |
+| E18 | A creature handed over | an NPC's `"gives_lillomon": [species, level]` with `"after": [trainer ids]` (Cubillo, in Palomeras); optional, see 7.4 |
+| E19 | Trainers afloat | on a `"boat"` map an NPC may stand on `w` (the Jarama, the lake) |
+| E20 | Records and the cup | optional save keys `league_record`, `antiguos_record`; flag `beat_antiguos`; the cup `copa` as a picture at home; the champion's `"champion_after"` list |
 
 No tile letter is added: every lowercase letter is taken and only E, G, I, J, K, L and the digits
 7 to 9 and 0 are free. New ground is drawn with the existing letters and each map's `looks` (a
@@ -246,17 +252,20 @@ Retries are budgeted at 40 %.
 
 | Stretch | Creatures | Leader or boss | Antiguo | Backdrop | Props and `looks` | Retries | Images | Cost (US$) |
 |---|---|---|---|---|---|---|---|---|
-| 4 Paracuellos | 24 | 3 | 3 | done | 6 (railing, control desk, radar, windsock, barrier, beacon) | done | 52 | 2.08 |
-| 5 Alcalá | 24 | 3 | 3 | done | 7 (arcade, stork nest, cloister, brazier, padlock, mosaic, bandstand) | done | 53 | 2.12 |
-| 6 Los Santos | 24 | 3 | 3 | done | 5 (gypsum face, wash-house, milestone, dry plot, antennas) | done | 50 | 2.00 |
-| 7 Meco | 24 | 3 | 3 | done | 6 (oven, sheep, flock of birds, halt shelter, dome church, lagoon bed) | done | 52 | 2.08 |
-| 8 Rivas | 24 | 3 | 3 | done | 5 (hide, reed wall, boat, sluice wheel, cliff) | done | 50 | 2.00 |
-| 9 Vallecas | 24 | 3 | 3 | done | 6 (hill, shutter, cat, crates, stage, metro mouth) | done | 52 | 2.08 |
-| Fairground | 15 | 3 | — | done | 10 (gate, carousel, wheel, coaster track, witch train, booth, generator, cable car, lake boat, bulbs) | done | 41 | 1.64 |
-| League | — | 12 (President and three councillors) | — | 2 | 4 (clock, kilometre zero, the machine, the green form) | done | 25 | 1.00 |
-| **Total** | 159 | 33 | 18 | 9 | 49 | 107 | 375 | **15.00** |
+| 4 Paracuellos | 24 | 3 | 3 | 1 | 8: avion_glorieta, control_7, cantil, barandilla, radar, ventanal, archivador, terraplen | 16 | 55 | 2.20 |
+| 5 Alcalá | 24 | 3 | 3 | 1 | 16: universidad_9, magistral_5, quiosco, soportal, jardin_claustro, pozo, puerta_aula, arco, banco_piedra, columna_romana, mosaico, boca_galeria, mosaico_peces, losa_romana, muro_romano, escalera_piedra | 19 | 66 | 2.64 |
+| 6 Los Santos | 24 | 3 | 3 | 1 | 12: pilar_lavadero, yeso_suelo, yeso_talud, yeso_escalon, iglesia_6, yeseria_5, antenas, moldes_yeso, ventana_polvo, sacos_yeso, cubo_llana, ermita_5 | 18 | 61 | 2.44 |
+| 7 Meco | 24 | 3 | 3 | 1 | 12: espantapajaros, abrevadero, apeadero_4, laguna_seca, iglesia_cupula_7, tahona_5, boca_horno, estante_pan, sacos_harina, artesa, pala_horno, barca_plegada | 18 | 61 | 2.44 |
+| 8 Rivas | 24 | 3 | 3 | 1 | 8: centro_5, observatorio_5, ventanuco, lamina_aves, telescopio, botas_agua, tijeras_podar, cuaderno_campo | 16 | 55 | 2.20 |
+| 9 Vallecas | 24 | 3 | 3 | 1 | 6: iglesia_torre_7, bloque_5, bar_5, mercado_5, bafle, tarima | 15 | 52 | 2.08 |
+| Fairground | 15 | 3 | — | 1 | 17: quiosco_4, tren_bruja_5, caseta_tiro_5, caseta_churros_5, caseta_tombola_5, tiovivo, suelo_feria, peluches, bruja_carton, caldero, telaranas, via_tren, via_madera, andamio, vagoneta, teleferico_5, noria | 15 | 51 | 2.04 |
+| League | — | 12 (President and three councillors) | — | 2 | 43: casa_reloj_9, ventanilla_5, pozo_obra, farola_sol, valla_obra, adoquin, tapiz, retrato_serio, paraguero, banco_espera, planta_oficina, numero_turno, plano_obra, casco_obra, maqueta_tunel, cono, pala, valla_mini, sello_goma, torre_papel, ventanilla_mini, bandeja_entrada, bandeja_salida, jardinera, cartel_parque, regadera, maceta, banco_parque, papelera, bandera_lisa, globo_terraqueo, perchero, sello_gigante, armario_formularios, mesa_presidente, esfera_reloj, engranaje, pesas, campana, maquinaria, bola_dorada, la_puntual, impreso_verde | 23 | 80 | 3.20 |
+| **Total** | 159 | 33 | 18 | 9 | 122 | 140 | 481 | **19.24** |
 
-The same list with no retries is 268 images, 10.72 US$.
+The same list with no retries is 341 images, 13.64 US$. The props column names every picture a
+map asks for in `pictures` or `looks` that the game does not have yet, counted where first
+used. The league's 43 are six props for each of six rooms and the square: giving the four lower
+rooms one shared set saves 18 pictures and their retries (about 1 US$).
 
 <!-- S2 -->
 ## 2. Stamp 4: Paracuellos de Jarama
@@ -840,7 +849,7 @@ Change to a map that exists: `torrejon`'s Alcalá road loses its guard and gets 
 			"T..,,,,,,,,..O.,,,,,,,..o.,,,,,,,..T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 5], "to": "torrejon", "land": [28, 5], "item": "bici"}, {"at": [35, 5], "to": "alcala", "land": [1, 8]}, {"at": [0, 6], "to": "torrejon", "land": [28, 6], "item": "bici"}, {"at": [35, 6], "to": "alcala", "land": [1, 9]}, {"at": [0, 7], "to": "torrejon", "land": [28, 7], "item": "bici"}, {"at": [35, 7], "to": "alcala", "land": [1, 10]}, {"at": [0, 8], "to": "torrejon", "land": [28, 8], "item": "bici"}, {"at": [35, 8], "to": "alcala", "land": [1, 11]}],
+		"exits": [{"at": [0, 5], "to": "torrejon", "land": [28, 5]}, {"at": [35, 5], "to": "alcala", "land": [1, 8]}, {"at": [0, 6], "to": "torrejon", "land": [28, 6]}, {"at": [35, 6], "to": "alcala", "land": [1, 9]}, {"at": [0, 7], "to": "torrejon", "land": [28, 7]}, {"at": [35, 7], "to": "alcala", "land": [1, 10]}, {"at": [0, 8], "to": "torrejon", "land": [28, 8]}, {"at": [35, 8], "to": "alcala", "land": [1, 11]}],
 		"npcs": [
 			{"id": "ciclista_garena_1", "at": [8, 6], "actor": "ciclista", "facing": "left", "team": [["vencejet", 22], ["planeon", 22]], "gives": "cantimplora"},
 			{"id": "viajero_garena", "at": [16, 4], "actor": "viajero", "facing": "down", "team": [["maletin", 23], ["farolera", 23], ["almendrin", 22]], "gives": "bocata"},
@@ -848,7 +857,7 @@ Change to a map that exists: `torrejon`'s Alcalá road loses its guard and gets 
 		],
 		"finds": [{"id": "find_garena", "at": [33, 10], "item": "tortilla"}],
 		"signs": [{"at": [22, 4], "text": "sign_garena"}], "pictures": {},
-		"wild": ["almendrin", "vencejin", "antenillo", "liebarro"], "night": ["nocturcio", "maletin"], "rare": "cuartillo", "levels": [19, 22],
+		"wild": ["almendrin", "vencejin", "antenillo", "barrizal"], "night": ["nocturcio", "maletin"], "rare": "cuartillo", "levels": [19, 22],
 	},
 ```
 
@@ -959,7 +968,7 @@ Change to a map that exists: `torrejon`'s Alcalá road loses its guard and gets 
 		"obstacles": [{"id": "candado_complutum", "at": [22, 3], "kind": "candado", "elements": ["metal", "roca"], "rank": 1}],
 		"signs": [{"at": [13, 5], "text": "sign_complutum"}], "pictures": {},
 		"looks": {"y": "columna_romana", "q": "mosaico", "Q": "boca_galeria"},
-		"wild": ["legionin", "almendrin", "callejin", "lucerna"], "night": ["trasnochon"], "rare": "castasca", "levels": [20, 23],
+		"wild": ["legionin", "almendrin", "callejin", "lucerna"], "night": ["nocturcio"], "rare": "castasca", "levels": [20, 23],
 	},
 ```
 
@@ -1003,7 +1012,7 @@ Change to a map that exists: `torrejon`'s Alcalá road loses its guard and gets 
 		"lair": "z",
 		"one_in": 10,
 		"looks": {"q": "mosaico_peces", "z": "losa_romana", "Z": "muro_romano", "Q": "escalera_piedra"},
-		"wild": ["legionin", "callejin", "trasnochon", "lucerna"], "night": [], "rare": "birretin", "levels": [21, 24],
+		"wild": ["legionin", "callejin", "nocturcio", "farolera"], "night": [], "rare": "birretin", "levels": [21, 24],
 	},
 ```
 
@@ -1034,8 +1043,8 @@ Change to a map that exists: `torrejon`'s Alcalá road loses its guard and gets 
 		"finds": [{"id": "find_isla", "at": [11, 13], "item": "tortilla", "gives": {"tortilla": 2, "palomitas": 3}, "text": "found_isla"}],
 		"obstacles": [{"id": "nidos_isla", "at": [11, 10], "kind": "nidos", "technique": "campanada"}],
 		"signs": [{"at": [9, 7], "text": "sign_isla"}], "pictures": {},
-		"fish": {"wild": ["barbillo", "barbazo", "patuco"], "rare": "cangrillo", "levels": [20, 24]},
-		"wild": ["cigona", "anadon", "cuartillo"], "night": ["trasnochon"], "rare": "tortillin", "levels": [20, 23],
+		"fish": {"wild": ["barbazo", "patuco"], "rare": "pinzarro", "levels": [18, 20]},
+		"wild": ["cigona", "patuco", "cuartillo"], "night": ["nocturcio"], "rare": "tortillin", "levels": [20, 23],
 	},
 ```
 
@@ -1132,7 +1141,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 	"name_fulgencio": "Fulgencio", "name_opositor": "Ramón", "name_doctoranda": "Elvira", "name_ciclista_garena_1": "Íñigo",
 	"name_viajero_garena": "Fermín", "name_ciclista_garena_2": "Lola", "name_estudiante": "Bea", "name_excavador": "Tomás", "name_guia": "Pilar",
 	"name_espeleologo": "Quique", "name_becaria_galerias": "Noemí", "name_perdido": "Julio", "name_pescadora_isla": "Rosa",
-	"name_arqueologa": "Marga", "name_turista": "Turista", "name_confitera": "Confitera",
+	"name_arqueologa": "Marga", "name_confitera": "Confitera",
 	"goal_alcala": "Coge el carril bici de Torrejón a Alcalá",
 	"goal_claustro": "Gana el Sello del Claustro en la universidad de Alcalá",
 	"goal_galerias": "Cruza con la linterna las galerías romanas de Complutum",
@@ -1250,7 +1259,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 	"name_fulgencio": "Fulgencio", "name_opositor": "Ramón", "name_doctoranda": "Elvira", "name_ciclista_garena_1": "Íñigo",
 	"name_viajero_garena": "Fermín", "name_ciclista_garena_2": "Lola", "name_estudiante": "Bea", "name_excavador": "Tomás", "name_guia": "Pilar",
 	"name_espeleologo": "Quique", "name_becaria_galerias": "Noemí", "name_perdido": "Julio", "name_pescadora_isla": "Rosa",
-	"name_arqueologa": "Marga", "name_turista": "Tourist", "name_confitera": "Sweet Seller",
+	"name_arqueologa": "Marga", "name_confitera": "Sweet Seller",
 	"goal_alcala": "Take the cycle lane from Torrejón to Alcalá",
 	"goal_claustro": "Win the Cloister Stamp at the university of Alcalá",
 	"goal_galerias": "Cross Complutum's Roman galleries with the lantern",
@@ -1443,9 +1452,9 @@ could not confirm the ground of these hills; the plan says gypsum).
 			"T..........U...........o...T",
 			"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		],
-		"exits": [{"at": [2, 2], "to": "galerias", "land": [27, 18]}, {"at": [27, 8], "to": "villalbilla", "land": [1, 7]}, {"at": [27, 9], "to": "villalbilla", "land": [1, 8]}],
+		"exits": [{"at": [2, 2], "to": "galerias", "land": [27, 18], "item": "linterna"}, {"at": [27, 8], "to": "villalbilla", "land": [1, 7]}, {"at": [27, 9], "to": "villalbilla", "land": [1, 8]}],
 		"npcs": [
-			{"id": "senderista", "at": [10, 7], "actor": "exploradora", "facing": "left", "team": [["planeon", 26], ["olivarro", 26]], "gives": "cantimplora"},
+			{"id": "senderista_cerros", "at": [10, 7], "actor": "exploradora", "facing": "left", "team": [["planeon", 26], ["olivarro", 26]], "gives": "cantimplora"},
 			{"id": "cabrero", "at": [20, 10], "actor": "pastor", "facing": "up", "team": [["cabrasa", 26], ["cabrasa", 27]], "gives": "bocata"},
 		],
 		"finds": [{"id": "find_cerros", "at": [19, 3], "item": "tortilla"}],
@@ -1625,7 +1634,7 @@ could not confirm the ground of these hills; the plan says gypsum).
 		],
 		"finds": [{"id": "find_ermita", "at": [22, 10], "item": "bocata"}],
 		"signs": [{"at": [13, 16], "text": "sign_ermita"}, {"at": [10, 7], "text": "sign_puente_humosa"}], "pictures": {"3,7": "ermita_5"},
-		"fish": {"wild": ["barbillo", "barbazo", "patuco"], "rare": "ninfilla", "levels": [24, 28]},
+		"fish": {"wild": ["barbazo", "anadon"], "rare": "ninfilla", "levels": [23, 25]},
 		"wild": ["espartin", "anadon", "raposin", "sedalia"], "night": ["trasnochon"], "rare": "tortillin", "levels": [24, 27],
 	},
 ```
@@ -1654,7 +1663,7 @@ Leader levels are written for five stamps held.
 | `casimiro` (Casimiro), leader | `casimiro` (new art) | `yeseria` | barrizal 28, somierana 29, centuron 29, raposal 30, alpargaton 31 | stamp `yeso`, key `cana` |
 | `peon` (Blas), helper | `aprendiz` | `yeseria` | yesin 27, barrizal 28 | — |
 | `enlucidora` (Trini), helper | `aprendiza` | `yeseria` | raposin 28, centuron 29 | — |
-| `senderista` (Maribel) | `exploradora` | `cerros` | planeon 26, olivarro 26 | cantimplora |
+| `senderista_cerros` (Maribel) | `exploradora` | `cerros` | planeon 26, olivarro 26 | cantimplora |
 | `cabrero` (Eulogio) | `pastor` | `cerros` | cabrasa 26, cabrasa 27 | bocata |
 | `lavandera` (Feli) | `senora` | `villalbilla` | anadon 26, sedalia 27 | cantimplora |
 | `geologo` (Arturo) | `viajero` | `carcavas` | yesin 27, lagarrisco 27, miliarin 26 | tortilla |
@@ -1714,7 +1723,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "Las Cárcavas",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Yesería de Casimiro", "map_ermita": "Camino de la Ermita",
 	"stamp_yeso": "Sello del Yeso", "item_cana": "Caña",
-	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista": "Maribel", "name_cabrero": "Eulogio",
+	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
 	"name_lavandera": "Feli", "name_geologo": "Arturo", "name_ciclista_carcavas": "Nuria", "name_antenista": "Sebas",
 	"name_chaval_santos": "Hugo", "name_pescador_humosa": "Matías", "name_santero": "Santero",
 	"goal_santos": "Cruza los cerros y las cárcavas hasta Los Santos de la Humosa",
@@ -1747,9 +1756,9 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 	"found_carcavas": "¡Entre los cardos alguien guardaba la merienda: dos de palomitas y dos cantimploras! A la mochila.",
 	"found_socavon": "¡Una fiambrera de romería: tres tortillas y, quién sabe por qué, un chupete! A la mochila.",
 	"saw_alcarrion": ["El cerro de enfrente se levanta. Se sacude una mata de tomillo de la espalda, te mira con un ojo color miel y vuelve a tumbarse.", "Ahora es un cerro otra vez. Tiene un ojo abierto. Los cerros no suelen."],
-	"senderista": ["Hago la ruta de los cerros. Dos horas, decía el folleto. Llevo cuatro y aún veo el coche."],
-	"senderista_lost": ["Me vuelvo al coche. Se ve desde aquí."],
-	"senderista_after": ["Al cerro llano se sube por la escalera. Arriba no hay nada. Bueno: vistas. Y algo que se dejó alguien."],
+	"senderista_cerros": ["Hago la ruta de los cerros. Dos horas, decía el folleto. Llevo cuatro y aún veo el coche."],
+	"senderista_cerros_lost": ["Me vuelvo al coche. Se ve desde aquí."],
+	"senderista_cerros_after": ["Al cerro llano se sube por la escalera. Arriba no hay nada. Bueno: vistas. Y algo que se dejó alguien."],
 	"cabrero": ["Tengo cuarenta cabras y todas se llaman Paca. Así, cuando llamo, vienen todas. ¡A por él, Paca!"],
 	"cabrero_lost": ["Paca, me has fallado. Tú también, Paca."],
 	"cabrero_after": ["Las cabras ya no suben a las cárcavas. Dicen que el cerro se mueve. Las cabras no dicen nada, pero se les nota."],
@@ -1812,7 +1821,7 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 	"map_cerros": "Los Cerros", "map_villalbilla": "Villalbilla · Los Hueros", "map_carcavas": "The Gullies",
 	"map_lossantos": "Los Santos de la Humosa", "map_yeseria": "Casimiro's Plasterworks", "map_ermita": "Hermitage Path",
 	"stamp_yeso": "Gypsum Stamp", "item_cana": "Rod",
-	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista": "Maribel", "name_cabrero": "Eulogio",
+	"name_casimiro": "Casimiro", "name_peon": "Blas", "name_enlucidora": "Trini", "name_senderista_cerros": "Maribel", "name_cabrero": "Eulogio",
 	"name_lavandera": "Feli", "name_geologo": "Arturo", "name_ciclista_carcavas": "Nuria", "name_antenista": "Sebas",
 	"name_chaval_santos": "Hugo", "name_pescador_humosa": "Matías", "name_santero": "Keeper",
 	"goal_santos": "Cross the hills and the gullies to Los Santos de la Humosa",
@@ -1845,9 +1854,9 @@ Vencejet, Radiogrillo, Bidoncol, Barbazo.
 	"found_carcavas": "Somebody kept their tea among the thistles: two bags of popcorn and two canteens! Into the bag.",
 	"found_socavon": "A picnic box from the yearly walk: three tortillas and, for some reason, a dummy! Into the bag.",
 	"saw_alcarrion": ["The hill opposite stands up. It shakes a thyme bush off its back, looks at you with one honey-coloured eye and lies down again.", "Now it is a hill once more. With one eye open. Hills, as a rule, have none."],
-	"senderista": ["I am doing the hill walk. Two hours, the leaflet said. I have been four and I can still see the car."],
-	"senderista_lost": ["Back to the car. You can see it from here."],
-	"senderista_after": ["The flat-topped hill has stairs. There is nothing at the top. Well: a view. And something somebody left."],
+	"senderista_cerros": ["I am doing the hill walk. Two hours, the leaflet said. I have been four and I can still see the car."],
+	"senderista_cerros_lost": ["Back to the car. You can see it from here."],
+	"senderista_cerros_after": ["The flat-topped hill has stairs. There is nothing at the top. Well: a view. And something somebody left."],
 	"cabrero": ["I have forty goats and every one is called Paca. That way, when I call, they all come. Get him, Paca!"],
 	"cabrero_lost": ["Paca, you let me down. You too, Paca."],
 	"cabrero_after": ["The goats will not go up to the gullies any more. They say the hill moves. The goats say nothing, but you can tell."],
@@ -2212,7 +2221,7 @@ does, and each of its three last forms has a signature.
 	"stamp_hogaza": "Sello de la Hogaza", "item_barca": "Barca",
 	"name_candela": "Candela", "name_amasador": "Cosme", "name_hornera": "Luci", "name_pastor_galiana": "Demetrio", "name_segadora": "Aurora",
 	"name_trashumante": "Leandro", "name_viajera_apeadero": "Conchi", "name_corredor_llanos": "Isra", "name_ornitologa": "Blanca",
-	"name_ciclista_llanos": "Toni", "name_repartidora": "Mari Luz", "name_revisor": "Revisor",
+	"name_ciclista_llanos": "Toni", "name_repartidora": "Mari Luz",
 	"goal_meco": "Cruza el puente de la ermita y llega a Meco. A Meco, no a su estación",
 	"goal_hogaza": "Gana el Sello de la Hogaza en la tahona de Meco",
 	"got_barca": "¡Recibes la barca hinchable! Con ella cruzas ríos y lagunas. Se hincha sola: en este pueblo el aire sobra.",
@@ -2313,7 +2322,7 @@ does, and each of its three last forms has a signature.
 	"stamp_hogaza": "Loaf Stamp", "item_barca": "Boat",
 	"name_candela": "Candela", "name_amasador": "Cosme", "name_hornera": "Luci", "name_pastor_galiana": "Demetrio", "name_segadora": "Aurora",
 	"name_trashumante": "Leandro", "name_viajera_apeadero": "Conchi", "name_corredor_llanos": "Isra", "name_ornitologa": "Blanca",
-	"name_ciclista_llanos": "Toni", "name_repartidora": "Mari Luz", "name_revisor": "Inspector",
+	"name_ciclista_llanos": "Toni", "name_repartidora": "Mari Luz",
 	"goal_meco": "Cross the hermitage bridge and reach Meco. Meco, not its station",
 	"goal_hogaza": "Win the Loaf Stamp at the bakery in Meco",
 	"got_barca": "You get the inflatable boat! With it you cross rivers and lagoons. It blows itself up: this town has air to spare.",
@@ -2458,7 +2467,7 @@ exits to `riosur` (land `[11, 1]` and `[12, 1]`) with `"item": "barca"` (E2).
 
 | Id | Real place (unverified) | Size | What is on it | Exits |
 |---|---|---|---|---|
-| `riosur` | the Jarama below Mejorada | 24×24 | route by boat (`"boat": true`, E6): two walls of reeds make the river an S; an island with a find; a backwater behind a reed wall (`carrizo`: metal or planta, rank 2) with a find; both banks have grass; 3 trainers, two of them afloat | N `mejorada` (asks for `barca`), S `rivas` |
+| `riosur` | the Jarama below Mejorada | 24×24 | route by boat (`"boat": true`, E6): reeds line both edges, so the only way from the north jetty to the south one is the water; two walls of reeds make the river an S; landings on an island (a find), a beach on the east (the angler) and a meadow on the west, all with grass; a backwater behind a reed wall (`carrizo`: metal or planta, rank 2) with a cool box afloat; 3 trainers, two of them afloat | N `mejorada` (asks for `barca`), S `rivas` |
 | `rivas` | the lagoon of El Campillo | 30×20 | town: shop, vet, visitors' centre, the lagoon inside its reeds with a jetty, the hide's door, the glimpse of Martinebla, 1 trainer; fishing | N `riosur`, W `cantiles`, door `observatorio` |
 | `observatorio` | invented: a bird hide on stilts | 11×9 | Reme after her two counters; everybody whispers | `rivas` |
 | `cantiles` | the cliffs over the river | 28×20 | route: the road under the cliff, stairs up to the cliff top (a bank), a gap in the top only Maraña bridges (side reward), meadows, the river below; the works notice; 3 trainers; fishing | E `rivas`, W `valdecarros` (asks for `carrizo`) |
@@ -2473,22 +2482,22 @@ map: its lagoon is looked at and fished.
 			"T..........aa..........T",
 			"T.v........aa.......T..T",
 			"T.........saa..........T",
-			"T...wwwwwwwkkwwwwwww...T",
-			"T...wwwwwwwwwwwwwwww.b.T",
-			"T,,,wwwwwwwwwwwwwwww...T",
-			"T,,,wwwwwwwwwwwwwwww...T",
-			"T,,,jjjjjjjjjjjjwwww...T",
-			"T,,,wwwwwwwwwwwwwwww...T",
-			"T...wwwww..O..wwwwww...T",
-			"T...wwwww.....wwwwww...T",
-			"T...wwwwwwwwwwwwwwww...T",
-			"T...wwwwjjjjjjjjjjjj,,,T",
-			"T...wwwwwwwwwwjjjjjj,,,T",
-			"T...wwwwwwwwwjwwwwww,,,T",
-			"T...wwwwwwwwwwwwwwww,,,T",
-			"T...wwwwwwwwwjwwwwww...T",
-			"T.O.wwwwwwwwwjjjjjjj...T",
-			"T...wwwwwwwkkwwwwwww...T",
+			"TjwwwwwwwwwkkwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjjjjjjjjjjjjjjjwwwwwwjT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"Tjwwwwwww,,O..wwww,,,.jT",
+			"Tjwwwwwww,,...wwww,,,.jT",
+			"TjwwwwwwwwwwwwwwwwwwwwjT",
+			"TjwwwwwwjjjjjjjjjjjjjjjT",
+			"TjwwwwwwwwwwwjjjjjjjjjjT",
+			"Tj,,,wwwwwwwwjwwwwwwwwjT",
+			"Tj,,,wwwwwwwwwwwwwwwwwjT",
+			"Tj,,,wwwwwwwwjwwwwwwwwjT",
+			"TjwwwwwwwwwwwjjjjjjjjjjT",
+			"TjwwwwwwwwwkkwwwwwwwwwjT",
 			"T..........aa..........T",
 			"T....o.....aas....v....T",
 			"T..........aa..........T",
@@ -2497,15 +2506,15 @@ map: its lagoon is looked at and fished.
 		"exits": [{"at": [11, 0], "to": "mejorada", "land": [19, 18]}, {"at": [12, 0], "to": "mejorada", "land": [20, 18]}, {"at": [11, 23], "to": "rivas", "land": [14, 1]}, {"at": [12, 23], "to": "rivas", "land": [15, 1]}],
 		"npcs": [
 			{"id": "piraguista_sur", "at": [17, 6], "actor": "piraguista", "facing": "left", "team": [["anadon", 34], ["libelin", 34]], "gives": "cantimplora"},
-			{"id": "remera", "at": [6, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
-			{"id": "pescadora_sur", "at": [20, 11], "actor": "pescador", "facing": "left", "team": [["gravilla", 35], ["acequion", 35]], "gives": "tortilla"},
+			{"id": "remera", "at": [7, 16], "actor": "remero", "facing": "right", "team": [["juncalin", 34], ["barbazo", 35]], "gives": "bocata"},
+			{"id": "pescadora_sur", "at": [19, 10], "actor": "pescador", "facing": "left", "team": [["gravilla", 35], ["acequion", 35]], "gives": "tortilla"},
 		],
-		"finds": [{"id": "find_remanso", "at": [17, 16], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 1}, "text": "found_remanso"}, {"id": "find_isla_sur", "at": [13, 11], "item": "cantimplora"}],
+		"finds": [{"id": "find_remanso", "at": [18, 16], "item": "tortilla", "gives": {"tortilla": 3, "chupete": 1}, "text": "found_remanso"}, {"id": "find_isla_sur", "at": [13, 11], "item": "cantimplora"}],
 		"obstacles": [{"id": "carrizo_riosur", "at": [13, 16], "kind": "carrizo", "elements": ["metal", "planta"], "rank": 2}],
 		"signs": [{"at": [10, 3], "text": "sign_riosur"}, {"at": [13, 21], "text": "sign_desembarco"}], "pictures": {},
 		"boat": true,
-		"fish": {"wild": ["barbazo", "gravilla", "cangrillo"], "rare": "alcionin", "levels": [31, 34]},
-		"wild": ["juncalin", "ninfilla", "anadon", "gravilla"], "night": ["trasnochon"], "rare": "alcionin", "levels": [31, 34],
+		"fish": {"wild": ["barbazo", "gravilla", "pinzarro"], "rare": "alcionin", "levels": [31, 34]},
+		"wild": ["juncalin", "libelin", "anadon", "gravilla"], "night": ["trasnochon"], "rare": "alcionin", "levels": [31, 34],
 	},
 ```
 
@@ -2537,7 +2546,7 @@ map: its lagoon is looked at and fished.
 		"npcs": [
 			{"id": "tendera_rivas", "at": [4, 5], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_rivas", "at": [10, 5], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
-			{"id": "guia", "at": [20, 5], "actor": "exploradora", "facing": "down", "name": "guia", "says": "guia"},
+			{"id": "guia_rivas", "at": [20, 5], "actor": "exploradora", "facing": "down", "name": "guia_rivas", "says": "guia_rivas"},
 			{"id": "vecino_rivas", "at": [26, 8], "actor": "vecino", "facing": "left", "name": "vecino", "says": "vecino_rivas"},
 			{"id": "nina_rivas", "at": [12, 8], "actor": "nina", "facing": "down", "name": "nina", "says": "nina_rivas"},
 			{"id": "fotografo", "at": [18, 10], "actor": "viajero", "facing": "left", "team": [["libelin", 35], ["alcionin", 35], ["anadon", 36]], "gives": "palomitas"},
@@ -2546,7 +2555,7 @@ map: its lagoon is looked at and fished.
 		"finds": [{"id": "find_rivas", "at": [28, 17], "item": "tortilla"}],
 		"sightings": [{"id": "martinebla", "at": [9, 8], "species": "martinebla", "text": "saw_martinebla"}],
 		"signs": [{"at": [16, 5], "text": "sign_rivas"}, {"at": [11, 8], "text": "sign_laguna_campillo"}, {"at": [24, 14], "text": "sign_observatorio"}, {"at": [1, 5], "text": "sign_cortados"}], "pictures": {"2,2": "shop_4", "8,2": "vet_4", "18,2": "centro_5", "25,2": "casa_4", "21,10": "observatorio_5"},
-		"fish": {"wild": ["barbazo", "gravilla", "ninfilla"], "rare": "alcionin", "levels": [32, 35]},
+		"fish": {"wild": ["barbazo", "gravilla", "libelin"], "rare": "alcionin", "levels": [32, 35]},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 ```
@@ -2650,8 +2659,8 @@ Leader levels are written for seven stamps held.
 
 Reme's plan: every one of hers soaks (`empapado`) and Acequión cashes it in with Crecida;
 Graverón takes the Rayo meant for the others badly but stops Fuego dead; Espadañón answers
-Tierra and Roca. Rayo and Planta beat her, and Libelulón, caught here as a nymph, is the reward
-for whoever raises one for Vallecas.
+Tierra and Roca. Rayo and Planta beat her. Libelulón, whose nymph has been the rare bite at the
+hermitage since the rod was given, is the reward for whoever raises one for Vallecas.
 *Reused lines*: Anadón, Barbazo, Acequión, Vencejet, Cristalejo, Lagarrisco, Hornazo, Raposal,
 Alpargatón.
 
@@ -2680,8 +2689,8 @@ Alpargatón.
 
 | Id | Lives | Look, for the art prompt | Checked against |
 |---|---|---|---|
-| `ninfilla` | grass of `riosur`; the rod on `rivas` | A dragonfly nymph: a stubby mud-brown water bug with six short legs, enormous round eyes and three little leaf-shaped tails, a bubble on its nose. | The genre has a dragonfly pair (a green one with red eyes and its giant grown form), both Bicho/Volador and neither aquatic. Ours starts under water as a brown nymph, is Agua and ends Agua/Rayo in blue and yellow. Close in subject, apart in shape, colour and idea. |
-| `libelin` | — | A slim young dragonfly, pale and still damp, its four wings crumpled like wet paper, clinging to a reed; eyes too big for its head. | as above |
+| `ninfilla` | the rare bite of the rod at `ermita` (section 4), from stamp 6 on | A dragonfly nymph: a stubby mud-brown water bug with six short legs, enormous round eyes and three little leaf-shaped tails, a bubble on its nose. | The genre has a dragonfly pair (a green one with red eyes and its giant grown form), both Bicho/Volador and neither aquatic. Ours starts under water as a brown nymph, is Agua and ends Agua/Rayo in blue and yellow. Close in subject, apart in shape, colour and idea. |
+| `libelin` | grass of `riosur`; the rod on `rivas` | A slim young dragonfly, pale and still damp, its four wings crumpled like wet paper, clinging to a reed; eyes too big for its head. | as above |
 | `libelulon` | — | A large dragonfly with a body banded electric blue and yellow like a live cable, four long glassy wings that shimmer pink to green, eyes like two domes of honeycomb. It hovers level, never looping. | as above |
 | `juncalin` | grass of `riosur`, `cantiles` | A single bulrush standing in a puddle: a brown velvet sausage of a head with two calm eyes, on a green stalk with two leaf arms held like a soldier's. | No cattail creature known in the genre leader. |
 | `espadanon` | — | A tall clump of bulrushes with one face on the thickest head, which is bursting into white fluff at the top like an untidy wig; leaves like sword blades; roots in a ball of wet mud it carries along. | as above |
@@ -2701,7 +2710,7 @@ word, and no exclamation marks until somebody loses.
 	"stamp_carrizo": "Sello del Carrizo", "item_tijeras": "Tijeras",
 	"name_reme": "Reme", "name_anillador": "Goyo", "name_censista": "Maite", "name_piraguista_sur": "Dani", "name_remera": "Olga",
 	"name_pescadora_sur": "Encarna", "name_fotografo": "Julián", "name_escaladora": "Vero", "name_geologa_cantiles": "Sara",
-	"name_pastor_cantiles": "Anselmo", "name_guia": "Guía", "name_jubilada": "Jubilada", "name_tendera": "Tendera",
+	"name_pastor_cantiles": "Anselmo", "name_guia_rivas": "Guía", "name_jubilada": "Jubilada", "name_tendera": "Tendera",
 	"goal_rivas": "Con la barca, baja por el Jarama desde Mejorada hasta Rivas",
 	"goal_carrizo": "Gana el Sello del Carrizo en el observatorio de la laguna",
 	"road_needs_barca": "EMBARCADERO. De aquí para abajo, solo en barca. Nadando no: hay normas, y hay barbos.",
@@ -2737,8 +2746,8 @@ word, and no exclamation marks until somebody loses.
 	"pescadora_sur": ["Yo pesco desde la orilla. Los de las piraguas me espantan los peces. Tú vienes en barca. Empezamos mal."],
 	"pescadora_sur_lost": ["Se me ha escapado. Era así de grande."],
 	"pescadora_sur_after": ["Con caña, aquí sale Barbazo, sale Gravilla y, si madrugas, un pajarillo azul que no es un pez pero pica igual."],
-	"guia": ["(Bienvenido al centro de visitantes. Hablamos bajito por las aves.)", "(La laguna era una gravera. Sacaron la grava, salió el agua, vinieron los patos y ya nadie se atrevió a decirles nada.)"],
-	"guia_2": ["(El observatorio es la caseta de los pilotes. Dentro está Reme. Lleva treinta años contando aves y no ha repetido ninguna.)"],
+	"guia_rivas": ["(Bienvenido al centro de visitantes. Hablamos bajito por las aves.)", "(La laguna era una gravera. Sacaron la grava, salió el agua, vinieron los patos y ya nadie se atrevió a decirles nada.)"],
+	"guia_rivas_2": ["(El observatorio es la caseta de los pilotes. Dentro está Reme. Lleva treinta años contando aves y no ha repetido ninguna.)"],
 	"vecino_rivas": ["(Aquí hasta los perros ladran bajito.)", "(Guau.)"],
 	"vecino_rivas_2": ["(Desde hace un mes la laguna hace ondas sola. Redondas. Reme las mide con una regla. Nosotros la dejamos.)"],
 	"nina_rivas": ["(En el cole nos han dicho que la laguna es artificial.)", "(Los patos no lo saben. No se lo digas.)"],
@@ -2786,7 +2795,7 @@ word, and no exclamation marks until somebody loses.
 	"stamp_carrizo": "Reed Stamp", "item_tijeras": "Shears",
 	"name_reme": "Reme", "name_anillador": "Goyo", "name_censista": "Maite", "name_piraguista_sur": "Dani", "name_remera": "Olga",
 	"name_pescadora_sur": "Encarna", "name_fotografo": "Julián", "name_escaladora": "Vero", "name_geologa_cantiles": "Sara",
-	"name_pastor_cantiles": "Anselmo", "name_guia": "Guide", "name_jubilada": "Pensioner", "name_tendera": "Shopkeeper",
+	"name_pastor_cantiles": "Anselmo", "name_guia_rivas": "Guide", "name_jubilada": "Pensioner", "name_tendera": "Shopkeeper",
 	"goal_rivas": "With the boat, go down the Jarama from Mejorada to Rivas",
 	"goal_carrizo": "Win the Reed Stamp at the hide on the lagoon",
 	"road_needs_barca": "JETTY. From here down, by boat only. No swimming: there are rules, and there are barbel.",
@@ -2822,8 +2831,8 @@ word, and no exclamation marks until somebody loses.
 	"pescadora_sur": ["I fish from the bank. The kayak lot scare my fish. You come by boat. A bad start."],
 	"pescadora_sur_lost": ["It got away. It was this big."],
 	"pescadora_sur_after": ["With a rod you get Barbazo here, and Gravilla, and, if you are up early, a little blue bird that is no fish but bites all the same."],
-	"guia": ["(Welcome to the visitors' centre. We keep our voices down for the birds.)", "(The lagoon was a gravel pit. They took out the gravel, the water came up, the ducks moved in and nobody dared say a word to them.)"],
-	"guia_2": ["(The hide is the hut on stilts. Reme is inside. She has been counting birds for thirty years and has not counted one twice.)"],
+	"guia_rivas": ["(Welcome to the visitors' centre. We keep our voices down for the birds.)", "(The lagoon was a gravel pit. They took out the gravel, the water came up, the ducks moved in and nobody dared say a word to them.)"],
+	"guia_rivas_2": ["(The hide is the hut on stilts. Reme is inside. She has been counting birds for thirty years and has not counted one twice.)"],
 	"vecino_rivas": ["(Even the dogs bark quietly here.)", "(Woof.)"],
 	"vecino_rivas_2": ["(For a month now the lagoon has been making rings by itself. Round ones. Reme measures them with a ruler. We let her.)"],
 	"nina_rivas": ["(At school they told us the lagoon is artificial.)", "(The ducks don't know. Don't tell them.)"],
@@ -2992,7 +3001,7 @@ boards (`looks`), and the fight's backdrop is the city at sunset.
 			{"id": "taquillero_villa", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_villa", "station": true},
 			{"id": "tendero_villa", "at": [22, 8], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_villa", "at": [29, 8], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
-			{"id": "repartidor", "at": [18, 9], "actor": "chaval", "facing": "down", "team": [["barrenon", 38], ["vencejet", 39]], "gives": "cantimplora"},
+			{"id": "repartidor_villa", "at": [18, 9], "actor": "chaval", "facing": "down", "team": [["barrenon", 38], ["vencejet", 39]], "gives": "cantimplora"},
 			{"id": "abuelo_villa", "at": [23, 14], "actor": "abuelo", "facing": "left", "name": "abuelo", "says": "abuelo_villa"},
 			{"id": "vecina_villa", "at": [14, 17], "actor": "vecina", "facing": "up", "name": "vecina", "says": "vecina_villa"},
 			{"id": "nino_villa", "at": [10, 14], "actor": "nino", "facing": "right", "name": "nino", "says": "nino_villa"},
@@ -3026,7 +3035,7 @@ boards (`looks`), and the fight's backdrop is the city at sunset.
 		"exits": [{"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [14, 0], "to": "tiopio", "land": [14, 18]}, {"at": [15, 0], "to": "tiopio", "land": [15, 18]}, {"at": [11, 15], "to": "palomeras", "land": [12, 1]}, {"at": [12, 15], "to": "palomeras", "land": [13, 1]}],
 		"npcs": [
 			{"id": "patinadora_albufera", "at": [6, 7], "actor": "patinadora", "facing": "right", "team": [["altavocin", 38], ["tejagato", 39]], "gives": "palomitas"},
-			{"id": "senora_carro", "at": [21, 9], "actor": "senora", "facing": "up", "team": [["pregonal", 39], ["castanazo", 39], ["olivarro", 39]], "gives": "tortilla"},
+			{"id": "senora_carro", "at": [21, 9], "actor": "senora", "facing": "up", "team": [["incunablo", 39], ["castanazo", 39], ["olivarro", 39]], "gives": "tortilla"},
 			{"id": "jubilado_albufera", "at": [9, 6], "actor": "jubilado", "facing": "down", "name": "jubilado", "says": "jubilado_albufera"},
 			{"id": "madre_albufera", "at": [22, 6], "actor": "madre", "facing": "down", "name": "madre", "says": "madre_albufera"},
 			{"id": "guardia_metro", "at": [1, 9], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_metro"},
@@ -3099,12 +3108,12 @@ boards (`looks`), and the fight's backdrop is the city at sunset.
 		],
 		"exits": [{"at": [14, 19], "to": "albufera", "land": [14, 1]}, {"at": [15, 19], "to": "albufera", "land": [15, 1]}],
 		"npcs": [
-			{"id": "paqui", "at": [15, 3], "actor": "paqui", "facing": "down", "team": [["relampardal", 40], ["verbenal", 41], ["radiogrillo", 41], ["libelulon", 42], ["bafleton", 43]], "stamp": "barrio", "key": "pulsera", "scene": "tiopio", "needs": ["montador", "tecnica_luces"]},
+			{"id": "paqui", "at": [15, 3], "actor": "paqui", "facing": "down", "team": [["relampardal", 40], ["radiogrillo", 41], ["grafiton", 41], ["libelulon", 42], ["bafleton", 43]], "stamp": "barrio", "key": "pulsera", "scene": "tiopio", "needs": ["montador", "tecnica_luces"]},
 			{"id": "montador", "at": [13, 5], "actor": "obrero", "facing": "down", "team": [["bafleton", 40], ["bidoncol", 40]]},
-			{"id": "tecnica_luces", "at": [17, 5], "actor": "soldadora", "facing": "down", "team": [["farolera", 40], ["verbenal", 41]]},
+			{"id": "tecnica_luces", "at": [17, 5], "actor": "soldadora", "facing": "down", "team": [["farolera", 40], ["relampardal", 41]]},
 			{"id": "corredor_cerro", "at": [18, 13], "actor": "corredor", "facing": "down", "team": [["radiogrillo", 39], ["campanaria", 40]], "gives": "cantimplora"},
 			{"id": "pareja_atardecer", "at": [22, 6], "actor": "joven", "facing": "left", "team": [["atardecin", 39], ["farolera", 40]], "gives": "palomitas"},
-			{"id": "guitarrista", "at": [7, 12], "actor": "viajero", "facing": "down", "team": [["altavocin", 39], ["verbenal", 40]], "gives": "bocata"},
+			{"id": "guitarrista", "at": [7, 12], "actor": "viajero", "facing": "down", "team": [["altavocin", 39], ["radiogrillo", 40]], "gives": "bocata"},
 		],
 		"finds": [{"id": "find_cajas", "at": [3, 2], "item": "tortilla", "gives": {"tortilla": 4, "chupete": 2}, "text": "found_cajas"}, {"id": "find_tiopio", "at": [24, 7], "item": "palomitas"}],
 		"obstacles": [{"id": "cajas_tiopio", "at": [6, 3], "kind": "cajas", "technique": "bidonazo"}],
@@ -3139,29 +3148,29 @@ Leader levels are written for eight stamps held.
 
 | Id (name) | Actor | Where | Team | Gives |
 |---|---|---|---|---|
-| `paqui` (Paqui), leader | `paqui` (new art) | `tiopio`, on the stage | relampardal 40, verbenal 41, radiogrillo 41, libelulon 42, bafleton 43 | stamp `barrio`, key `pulsera` |
+| `paqui` (Paqui), leader | `paqui` (new art) | `tiopio`, on the stage | relampardal 40, radiogrillo 41, grafiton 41, libelulon 42, bafleton 43 | stamp `barrio`, key `pulsera` |
 | `montador` (Chema), helper | `obrero` | `tiopio` | bafleton 40, bidoncol 40 | — |
-| `tecnica_luces` (Lore), helper | `soldadora` | `tiopio` | farolera 40, verbenal 41 | — |
+| `tecnica_luces` (Lore), helper | `soldadora` | `tiopio` | farolera 40, relampardal 41 | — |
 | `aparejador` (Ramiro) | `funcionario` | `valdecarros` | somierana 38, torreon 38 | bocata |
 | `grafitera` (Noa) | `chavala` | `valdecarros` | garabato 38, tejagato 38 | palomitas |
 | `chatarrero_valdecarros` (Julio) | `chatarrero` | `valdecarros` | urracero 38, bidoncol 39 | tortilla |
-| `repartidor` (Kevin) | `chaval` | `villa` | barrenon 38, vencejet 39 | cantimplora |
+| `repartidor_villa` (Kevin) | `chaval` | `villa` | barrenon 38, vencejet 39 | cantimplora |
 | `patinadora_albufera` (Jenny) | `patinadora` | `albufera` | altavocin 38, tejagato 39 | palomitas |
-| `senora_carro` (Puri) | `senora` | `albufera` | pregonal 39, castanazo 39, olivarro 39 | tortilla |
+| `senora_carro` (Puri) | `senora` | `albufera` | incunablo 39, castanazo 39, olivarro 39 | tortilla |
 | `chaval_cubo` (Yeray) | `chaval` | `palomeras` | barrenon 39, anadon 39 | cantimplora |
 | `chavala_manguera` (Aitana) | `chavala` | `palomeras` | barrenon 39, acequion 40 | cantimplora |
 | `vecino_balcon` (Manolo) | `vecino` | `palomeras` | barrenon 40, graveron 40 | bocata |
 | `corredor_cerro` (Rubén) | `corredor` | `tiopio` | radiogrillo 39, campanaria 40 | cantimplora |
 | `pareja_atardecer` (Sonia) | `joven` | `tiopio`, hilltop | atardecin 39, farolera 40 | palomitas |
-| `guitarrista` (Fede) | `viajero` | `tiopio` | altavocin 39, verbenal 40 | bocata |
-| Izan, fight 7 | `rival` | `villa` `[8, 3]`, from arriving until beaten | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−2, achicharron best−3 | — |
+| `guitarrista` (Fede) | `viajero` | `tiopio` | altavocin 39, radiogrillo 40 | bocata |
+| Izan, fight 7 | `rival` | `villa` `[8, 3]`, from arriving until beaten | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 | — |
 
-Paqui's plan: Relampardal opens with Tormentón, Verbenal drains breath, Libelulón strikes first
-and covers the Tierra the rest fear with water, Bafletón stuns. Tierra beats four of the five;
+Paqui's plan: Relampardal opens with Tormentón, Grafitón marks a target (`fichado`), Libelulón
+strikes first and covers the Tierra the rest fear with water, Bafletón stuns. Tierra beats four of the five;
 whoever kept Barrizal or Raposal from Los Santos has the answer, and Libelulón is there to punish
 exactly that.
-*Reused lines*: Relampardal, Verbenal, Radiogrillo, Bidoncol, Farolera, Somierana, Torreón,
-Tejagato, Urracero, Vencejet, Pregonal, Castañazo, Olivarro, Anadón, Acequión, Graverón,
+*Reused lines*: Relampardal, Radiogrillo, Bidoncol, Farolera, Somierana, Torreón,
+Tejagato, Urracero, Vencejet, Incunablo, Castañazo, Olivarro, Anadón, Acequión, Graverón,
 Campanaria.
 
 ### 7.4 Creatures (8, and the Antiguo)
@@ -3214,9 +3223,9 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"map_palomeras": "Palomeras", "map_tiopio": "Cerro del Tío Pío",
 	"stamp_barrio": "Sello del Barrio", "item_pulsera": "Pulsera",
 	"name_paqui": "Paqui", "name_montador": "Chema", "name_tecnica_luces": "Lore", "name_aparejador": "Ramiro", "name_grafitera": "Noa",
-	"name_chatarrero_valdecarros": "Julio", "name_repartidor": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
+	"name_chatarrero_valdecarros": "Julio", "name_repartidor_villa": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
 	"name_chaval_cubo": "Yeray", "name_chavala_manguera": "Aitana", "name_vecino_balcon": "Manolo", "name_corredor_cerro": "Rubén",
-	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_madre": "Madre", "name_abuela": "Abuela",
+	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_abuela": "Abuela",
 	"goal_vallecas": "Corta la maleza de Valdecarros y entra en Vallecas",
 	"goal_barrio": "Gana el Sello del Barrio en lo alto del Cerro del Tío Pío",
 	"got_pulsera": "¡Recibes la pulsera de montaje! Abre el torno de la feria de la Casa de Campo. No destiñe, no se quita y pone «PERSONAL».",
@@ -3268,9 +3277,9 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"rival_villa_no": ["¿No? Vale. Yo me quedo en el andén, disfrutando. Mira qué cerca está todo."],
 	"rival_villa_lost": ["…Bueno. Llegar antes sí que he llegado. Eso no me lo quitas.", "¿Sabes qué? Me voy a la Liga. A Sol. Tengo ocho sellos y una carta de mi madre.", "Dice que soy «muy constante». Si no me dejan entrar con eso, es que no tienen madre."],
 	"rival_villa_won": ["¡HE GANADO! ¡Y HE LLEGADO ANTES! Que alguien me haga una foto con la estación detrás."],
-	"repartidor": ["Reparto por todo Vallecas. Conozco cada portal, cada perro y cada tercero sin ascensor."],
-	"repartidor_lost": ["Ausente en el momento de la entrega."],
-	"repartidor_after": ["La jefa del barrio está en el Cerro, montando el concierto. Sube por la Albufera. Y lleva algo de tierra: los suyos son todos de enchufe."],
+	"repartidor_villa": ["Reparto por todo Vallecas. Conozco cada portal, cada perro y cada tercero sin ascensor."],
+	"repartidor_villa_lost": ["Ausente en el momento de la entrega."],
+	"repartidor_villa_after": ["La jefa del barrio está en el Cerro, montando el concierto. Sube por la Albufera. Y lleva algo de tierra: los suyos son todos de enchufe."],
 	"abuelo_villa": ["Yo nací en Vallecas cuando Vallecas era un pueblo. Luego vino Madrid a vivir aquí. No al revés."],
 	"abuelo_villa_2": ["Se va la luz un segundo cada dos por tres. En mi época se iba la tarde entera y no nos quejábamos. Nos quejábamos de otras cosas."],
 	"vecina_villa": ["¿De Coslada, andando? ¿Y por Meco? Hijo, tú lo que tienes es mucha moral. Aquí vas a encajar."],
@@ -3340,9 +3349,9 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"map_palomeras": "Palomeras", "map_tiopio": "Cerro del Tío Pío",
 	"stamp_barrio": "Neighbourhood Stamp", "item_pulsera": "Wristband",
 	"name_paqui": "Paqui", "name_montador": "Chema", "name_tecnica_luces": "Lore", "name_aparejador": "Ramiro", "name_grafitera": "Noa",
-	"name_chatarrero_valdecarros": "Julio", "name_repartidor": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
+	"name_chatarrero_valdecarros": "Julio", "name_repartidor_villa": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
 	"name_chaval_cubo": "Yeray", "name_chavala_manguera": "Aitana", "name_vecino_balcon": "Manolo", "name_corredor_cerro": "Rubén",
-	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_madre": "Mother", "name_abuela": "Grandmother",
+	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_abuela": "Grandmother",
 	"goal_vallecas": "Cut through the undergrowth of Valdecarros and enter Vallecas",
 	"goal_barrio": "Win the Neighbourhood Stamp on top of the Cerro del Tío Pío",
 	"got_pulsera": "You get the crew wristband! It opens the turnstile of the fairground in the Casa de Campo. It does not run, it does not come off and it says “STAFF”.",
@@ -3394,9 +3403,9 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 	"rival_villa_no": ["No? Fine. I shall stay on the platform, enjoying it. Look how near everything is."],
 	"rival_villa_lost": ["…Well. I did get here first. You cannot take that away.", "You know what? I am going to the League. To Sol. I have eight stamps and a letter from my mother.", "It says I am “very persistent”. If that does not get me in, they have no mothers."],
 	"rival_villa_won": ["I WON! AND I GOT HERE FIRST! Somebody take my picture with the station behind me."],
-	"repartidor": ["I deliver all over Vallecas. I know every doorway, every dog and every third floor without a lift."],
-	"repartidor_lost": ["Nobody in at the time of delivery."],
-	"repartidor_after": ["The boss of the neighbourhood is up on the Cerro, setting up the concert. Go up by the avenue. And take something of earth: hers all run off a plug."],
+	"repartidor_villa": ["I deliver all over Vallecas. I know every doorway, every dog and every third floor without a lift."],
+	"repartidor_villa_lost": ["Nobody in at the time of delivery."],
+	"repartidor_villa_after": ["The boss of the neighbourhood is up on the Cerro, setting up the concert. Go up by the avenue. And take something of earth: hers all run off a plug."],
 	"abuelo_villa": ["I was born in Vallecas when Vallecas was a village. Then Madrid came to live here. Not the other way round."],
 	"abuelo_villa_2": ["The light goes for a second every other minute. In my day it went for the whole evening and we did not complain. We complained about other things."],
 	"vecina_villa": ["From Coslada, on foot? By way of Meco? Son, what you have is a lot of spirit. You will fit in here."],
@@ -3481,7 +3490,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 - `gato` opens with oscuridad or agua at rank 2; `cajas_tiopio` only with `bidonazo`.
 - The hilltop of `tiopio` is reached only by its two stairs; Paqui stands on `:` and is fought
   from `[15, 4]`; she waits for `montador` and `tecnica_luces`; beating her adds `barrio` and
-  `has_pulsera`; with eight stamps her team is Relampardal 40, Verbenal 41, Radiogrillo 41,
+  `has_pulsera`; with eight stamps her team is Relampardal 40, Radiogrillo 41, Grafitón 41,
   Libelulón 42, Bafletón 43.
 - The glimpse on the hill plays once and sets `saw_sietelomas`.
 - With nine stamps the pass screen shows nine and the goal turns to `goal_feria`.
@@ -3491,15 +3500,1127 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 <!-- S8 -->
 ## 8. The fairground at night
 
-todo
+An invented amusement park by the lake of the Casa de Campo, the **Feria del Lago**, shut for
+the night. Nothing in it is the real park: no ride, mascot, layout or name is taken from it, and
+the zoo next door does not exist here. The rides are the way through: the witch train is a dark
+maze walked along its rails, the roller coaster is climbed on foot up three tiers of track, and
+the big wheel's square holds the one person awake, the night watchman, and behind him an old
+cable car that goes down to the Puerta del Sol and is on no map.
+
+It is the last dungeon: no stamp, no leader, a boss at 46 and the only vet at its door.
+
+**How the player gets here.** Lejanías sells a ticket to the invented stop `lago`
+("Casa de Campo") from the moment `has_pulsera` is set, though the map has not been seen (E12,
+one exception). The park's gate asks for the wristband. The maps are always drawn at night
+(`"sky": "night"`, E16) and use their night lists at any hour.
+
+### 8.1 Maps
+
+| Id | Place | Size | What is on it | Exits |
+|---|---|---|---|---|
+| `lago` | the lake of the Casa de Campo (real place; the stop is invented) | 26×17 | Lejanías, a kiosk (shop), the lifeguard (vet), the lake crossed by boat to an islet with a find, grass, 1 trainer afloat; fishing | W `feria` (asks for `pulsera`) |
+| `feria` | invented | 34×22 | the avenue, the witch train's door, three shut booths, the carousel, weeds where creatures live, a yard of prizes behind a dead generator (`generador`: rayo or fuego, rank 2) and inside it a booth's shutter only Trasnochada slips through (side reward); the staff gate north, shut until the watchman is beaten; 2 trainers | E `lago`, door `bruja`, N `noria` (after `sereno`) |
+| `bruja` | invented: the witch train | 26×18 | dark (`linterna`): four walls make the track go up, down, up and down; cardboard witches, a cauldron, cobwebs (its grass); a generator opens the tunnel door through the second wall (a short cut, never needed); 2 trainers | `feria`, E `rusa` |
+| `rusa` | invented: the roller coaster | 30×20 | three tiers of wooden track joined by stairs at alternate ends, parked cars to walk round, a siding at the top behind a generator with a find; 2 trainers | W `bruja`, E (top) `noria` |
+| `noria` | invented: the big wheel | 24×18 | the wheel, the cable car's hut, the watchman on its doorstep, 1 trainer | W `rusa`, S `feria`, door `sol` |
+
+Three additions, all small: an exit's `"after": "<npc id>"` (shut until that trainer is beaten,
+E17, text `road_needs_<npc id>`); a trainer's `"steps_aside": [x, y]` (he moves there when beaten,
+E15); `"sky": "night"` (E16).
+
+```gdscript
+	"lago": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"tttttttttttttttttttttttttt",
+			"tttttttttttttttttttttttttt",
+			"TppppppppppppppppppppppppT",
+			"T..RRRR.....s.......RRRR.T",
+			"To.RRRR.lwwwwwwwwwwlRRRR.T",
+			"T..BWDB..wwwwwwwwww.BWDB.T",
+			"T.......swwwwwwwwww.....oT",
+			"T.......kwwww..wwwwk.....T",
+			"T.,,,,,..wwww..wwww.,,,,.T",
+			"T.,,,,,..wwwwwwwwww.,,,,.T",
+			"T.,,,,,.bwwwwwwwwwwb,,,,.T",
+			"T.s.....................TT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"T........................T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 13], "to": "feria", "land": [32, 10], "item": "pulsera"}, {"at": [0, 14], "to": "feria", "land": [32, 11], "item": "pulsera"}],
+		"npcs": [
+			{"id": "taquillero_lago", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago", "station": true},
+			{"id": "quiosquera", "at": [22, 7], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "socorrista", "at": [17, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "remero_lago", "at": [11, 10], "actor": "remero", "facing": "right", "team": [["anadon", 42], ["espadanon", 42], ["acequion", 43]], "gives": "cantimplora"},
+			{"id": "corredora_lago", "at": [4, 12], "actor": "corredor", "facing": "right", "name": "corredora", "says": "corredora_lago"},
+		],
+		"finds": [{"id": "find_islote", "at": [14, 8], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_islote"}],
+		"signs": [{"at": [8, 7], "text": "sign_lago"}, {"at": [2, 12], "text": "sign_feria_puerta"}, {"at": [12, 4], "text": "sign_casa_campo"}], "pictures": {"3,4": "apeadero_4", "20,4": "quiosco_4"},
+		"boat": true,
+		"fish": {"wild": ["barbazo", "acequion", "graveron"], "rare": "alcionin", "levels": [39, 41]},
+		"wild": ["anadon", "espadanon", "tejagato", "raposal"], "night": ["trasnochon"], "rare": "alcionin", "levels": [39, 41],
+	},
+```
+
+```gdscript
+	"feria": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTxxTTTTTTTTTTTTTTTT",
+			"T...............xx...............T",
+			"T...............xxs..............T",
+			"T..RRRRR..RRRRR.xx.RRRRR..RRRRR..T",
+			"T..RRRRR..RRRRR.xx.RRRRR..RRRRR..T",
+			"T..BWDWB..BWWWB.xx.BWWWB..BWWWB..T",
+			"T....x.s........xx...............T",
+			"T....x..........xx.......,,,,,,..T",
+			"T.o..x...b......xx....b..,,,,,,..T",
+			"T....x..........xx............s..T",
+			"Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"Txxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+			"T.................s..............T",
+			"T.,,,,,,....lxxxxxxxxl..fffffffffT",
+			"T.,,,,,,.....xxxxxxxx...f...f....T",
+			"T.,,,,,,.....xxxFFxxx..sf.c.f.cc.T",
+			"T.,,,,,,.....xxxxxxxx.......f....T",
+			"T.,,,,,,....lxxxxxxxxl..f.c.f....T",
+			"T.......................f........T",
+			"T........v.....o........f...f.U..T",
+			"TT..................U...f........T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [33, 10], "to": "lago", "land": [1, 13]}, {"at": [33, 11], "to": "lago", "land": [1, 14]}, {"at": [5, 5], "to": "bruja", "land": [3, 15], "item": "linterna"}, {"at": [16, 0], "to": "noria", "land": [11, 16], "after": "sereno"}, {"at": [17, 0], "to": "noria", "land": [12, 16], "after": "sereno"}],
+		"npcs": [
+			{"id": "limpiadora", "at": [12, 9], "actor": "senora", "facing": "down", "team": [["bidoncol", 42], ["bocarriega", 42]], "gives": "cantimplora"},
+			{"id": "feriante", "at": [21, 6], "actor": "tendero", "facing": "down", "team": [["porrazo", 42], ["urracero", 43]], "gives": "bocata"},
+		],
+		"finds": [{"id": "find_feria_luces", "at": [26, 18], "item": "tortilla", "gives": {"tortilla": 3, "bocata": 2}, "text": "found_feria_luces"}, {"id": "find_caseta", "at": [30, 17], "item": "tortilla", "gives": {"tortilla": 5, "chupete": 3}, "text": "found_caseta"}, {"id": "find_feria", "at": [3, 19], "item": "palomitas"}],
+		"obstacles": [{"id": "generador_feria", "at": [24, 16], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}, {"id": "tombola_feria", "at": [28, 18], "kind": "tombola", "technique": "trasnochada"}],
+		"signs": [{"at": [30, 9], "text": "sign_feria"}, {"at": [7, 6], "text": "sign_tren_bruja"}, {"at": [18, 12], "text": "sign_tiovivo"}, {"at": [18, 2], "text": "sign_puerta_personal"}, {"at": [23, 15], "text": "sign_generador"}], "pictures": {"3,3": "tren_bruja_5", "10,3": "caseta_tiro_5", "19,3": "caseta_churros_5", "26,3": "caseta_tombola_5"},
+		"looks": {"F": "tiovivo", "x": "suelo_feria", "c": "peluches"},
+		"wild": ["churrin", "caballitin", "altavocin", "tejagato"], "night": ["trasnochon"], "rare": "", "levels": [39, 41],
+	},
+```
+
+```gdscript
+	"bruja": {
+		"rows": [
+			"NNNNNNNNNNNNNNNNNNNNNNNNNN",
+			"N,,,,,nnnnnNNnnnnnnnnNNnnN",
+			"N,,,,,nnnnnNNnMnnnnnnNNnMN",
+			"N,,,,,NNnnnNNnnnnnnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnMnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnMnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnnnNNnnnNNnnnnnnnn",
+			"NnMnnnNNnnnnnnnnNNNNnnnnnn",
+			"NnnnnnNNnnnNNnnnNNNNnnnnnN",
+			"NnnnnnNNnnnNNnnnNNnnnNNnnN",
+			"NnnnnnNNnYnNNnnnNNnnnNN,,N",
+			"NnnnnnNNnnnNNnnnNNnnnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnYnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnnnNN,,N",
+			"NnnnnnNNnnnnn,,,NNnnnNNnnN",
+			"NNNnNNNNNNNNNNNNNNNNNNNNNN",
+		],
+		"exits": [{"at": [3, 17], "to": "feria", "land": [5, 6]}, {"at": [25, 8], "to": "rusa", "land": [1, 16]}, {"at": [25, 9], "to": "rusa", "land": [1, 17]}],
+		"npcs": [
+			{"id": "nino_escondido", "at": [4, 6], "actor": "nino", "facing": "down", "team": [["escobruja", 42], ["trasnochon", 42]], "gives": "palomitas"},
+			{"id": "mecanico_guardia", "at": [14, 8], "actor": "obrero", "facing": "left", "team": [["radiogrillo", 43], ["somierana", 43], ["bidoncol", 43]], "gives": "bocata"},
+		],
+		"finds": [{"id": "find_bruja", "at": [24, 14], "item": "tortilla", "gives": {"tortilla": 2, "cantimplora": 2}, "text": "found_bruja"}, {"id": "find_caldero", "at": [2, 2], "item": "palomitas"}],
+		"obstacles": [{"id": "generador_bruja", "at": [11, 9], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}],
+		"signs": [{"at": [9, 12], "text": "sign_caldero"}, {"at": [19, 14], "text": "sign_bruja_muneca"}], "pictures": {},
+		"dark": true,
+		"looks": {"M": "bruja_carton", "Y": "caldero", ",": "telaranas", "n": "via_tren"},
+		"wild": ["trasnochon", "extravion", "grafiton"], "night": ["trasnochon"], "rare": "escobruja", "levels": [40, 42],
+	},
+```
+
+```gdscript
+	"rusa": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TiiiiiiiiiiiijiiiiijiiiiiiiiiT",
+			"TiiiiiiiOiiiijiiiiijiiiiiiiiii",
+			"TiiiiiiiiiiiijjjijjjiiiiOiiiii",
+			"TiiiiiiiiiiiiiiiiiiiiisiiiiiiT",
+			"T^^^Q^^^^^^^^^^^^^^^^^^^^^^^^T",
+			"TiiiiiiiiiiijiiiiiiijiiiiiiiiT",
+			"TiiiiiiiiiiiiiiiiiiijiiiiiiiiT",
+			"TiiiiiiiiiiijiiiiiiiiiiisiiiiT",
+			"TiiiiiiiiiiijiiiiiiijiiiiiiiiT",
+			"T^^^^^^^^^^^^^^^^^^^^^^^^Q^^^T",
+			"TiiiiiiiiijiiiiiiiiiiiiiiiiiiT",
+			"TiiiiiiiiijiiiiiiijiiiiiiiiiiT",
+			"TiiiiiiiiiiiiiiiiijiiiiiiiiiiT",
+			"TiiiiiiiiijiiiiiiijiiiiiiiiiiT",
+			"T^^^Q^^^^^^^^^^^^^^^^^^^^^^^^T",
+			".............................T",
+			"...s..b.............l........T",
+			"T...........U.............o..T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 16], "to": "bruja", "land": [24, 8], "item": "linterna"}, {"at": [0, 17], "to": "bruja", "land": [24, 9], "item": "linterna"}, {"at": [29, 2], "to": "noria", "land": [1, 9]}, {"at": [29, 3], "to": "noria", "land": [1, 10]}],
+		"npcs": [
+			{"id": "maquinista_rusa", "at": [14, 13], "actor": "soldadora", "facing": "left", "team": [["tiovivon", 44], ["relampardal", 44]], "gives": "bocata"},
+			{"id": "novios", "at": [9, 7], "actor": "joven", "facing": "right", "team": [["mangaviento", 43], ["vencejet", 44]], "gives": "palomitas"},
+		],
+		"finds": [{"id": "find_rusa_cima", "at": [16, 1], "item": "tortilla", "gives": {"tortilla": 4, "bocata": 4}, "text": "found_rusa_cima"}, {"id": "find_rusa", "at": [27, 12], "item": "cantimplora"}],
+		"obstacles": [{"id": "generador_rusa", "at": [16, 3], "kind": "generador", "elements": ["rayo", "fuego"], "rank": 2}],
+		"signs": [{"at": [3, 17], "text": "sign_rusa"}, {"at": [24, 8], "text": "sign_rusa_altura"}, {"at": [22, 4], "text": "sign_rusa_cima"}], "pictures": {},
+		"looks": {"i": "via_madera", "^": "andamio", "j": "vagoneta"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"noria": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTT",
+			"T......................T",
+			"T.........RRRRR........T",
+			"T.........RRRRR........T",
+			"T.........BWDWB........T",
+			"TxxxxxxxxlxxxxxlxsxxxxxT",
+			"TxxsxxxxxxxxxxxxxxxxxxxT",
+			"TxxFFFFFxxxxxxxxxxxxxxxT",
+			"TxxFFFFFxxxxxxxxxxccxxxT",
+			"xxxFFFFFxxxxxxxxxxccxxxT",
+			"xxxFFFFFxxxxxxxxxxxxxxxT",
+			"TxxFFFFFxxxxxxxxxxxxxxxT",
+			"TxxxxxxxxxxxxxxxxxxxxxxT",
+			"TxxxxxxxxxxxxxxxxxxxxxxT",
+			"TxxxxxxxlxxxxxxlxxxxxxxT",
+			"TxbxxxxxxxxxxxxxxxxxxbxT",
+			"TxxxxxxxxxxxxxxxxxxxxxxT",
+			"TTTTTTTTTTTxxTTTTTTTTTTT",
+		],
+		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno"}, {"at": [12, 4], "to": "sol", "land": [5, 5]}],
+		"npcs": [
+			{"id": "sereno", "at": [12, 5], "actor": "sereno", "facing": "down", "team": [["trasnochon", 43], ["extravion", 44], ["tejagato", 44], ["grafiton", 45], ["porrazo", 45], ["tiovivon", 46]], "steps_aside": [13, 5], "scene": "noria"},
+			{"id": "feriante_tombola", "at": [17, 10], "actor": "tendero2", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
+		],
+		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [3, 6], "text": "sign_noria"}], "pictures": {"10,2": "teleferico_5"},
+		"looks": {"F": "noria", "x": "suelo_feria", "c": "peluches"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+### 8.2 Story beats
+
+1. The stop by the lake, at night. The kiosk is open "because closing it is more work". The
+   lifeguard heals: nobody has needed saving from the lake since it was drained and refilled.
+   Goal: `goal_feria`.
+2. The gate: the turnstile reads the wristband and says "STAFF. GOOD EVENING, PAQUI."
+3. The fair in the dark: every bulb off, the carousel turning a quarter of a turn by itself each
+   time the ground hums. A cleaner who has not been told the day shift ended.
+4. The witch train, by lantern. A boy who hid at closing time to see whether the witch is real.
+   She is cardboard. He is disappointed and will not leave.
+5. The coaster, on foot. At the top, a couple who got on at six in the evening and are waiting
+   for it to start again.
+6. The wheel. **Nicasio, el Sereno**, has been the night watchman for eleven years and has
+   reported the hum every morning for eleven years, on the blue form. He takes the player for the
+   noise and arrests it. Beaten, he hears that the hum goes on, steps aside and opens the cable
+   car. Goal: `goal_sol` (section 9).
+
+### 8.3 People and teams
+
+Nothing here moves with the stamps: the teams are as written.
+
+| Id (name) | Actor | Where | Team | Gives |
+|---|---|---|---|---|
+| `sereno` (Nicasio), boss | `sereno` (new art: a tall thin man in a long coat and cap, a ring of keys, a torch) | `noria` | trasnochon 43, extravion 44, tejagato 44, grafiton 45, porrazo 45, tiovivon 46 | the way to `sol` |
+| `remero_lago` (Borja) | `remero` | `lago`, afloat | anadon 42, espadanon 42, acequion 43 | cantimplora |
+| `limpiadora` (Charo) | `senora` | `feria` | bidoncol 42, bocarriega 42 | cantimplora |
+| `feriante` (Ginés) | `tendero` | `feria` | porrazo 42, urracero 43 | bocata |
+| `nino_escondido` (Lucas) | `nino` | `bruja` | escobruja 42, trasnochon 42 | palomitas |
+| `mecanico_guardia` (Tomás) | `obrero` | `bruja` | radiogrillo 43, somierana 43, bidoncol 43 | bocata |
+| `maquinista_rusa` (Petra) | `soldadora` | `rusa`, first tier | tiovivon 44, relampardal 44 | bocata |
+| `novios` (Álex) | `joven` | `rusa`, second tier | mangaviento 43, vencejet 44 | palomitas |
+| `feriante_tombola` (Amador) | `tendero2` | `noria` | grafiton 44, bafleton 44, porrazo 45 | tortilla |
+
+The Sereno's six are the fair itself at night: the owl, the lost suitcase, the roof cat, the tag
+on the shutter, yesterday's fried dough and the carousel. Luz and Tierra carry the fight; Tiovivón
+is the one that punishes a team of only Luz.
+*Reused lines*: Trasnochón, Extravión, Tejagato, Grafitón, Anadón, Espadañón, Acequión,
+Bidoncol, Bocarriega, Urracero, Radiogrillo, Somierana, Relampardal, Mangaviento, Vencejet,
+Bafletón.
+
+### 8.4 Creatures (5)
+
+```gdscript
+	"churrin": {"name": "Churrín", "element": "fuego", "don": "fuelle", "hp": 44, "attack": 52, "defence": 40, "speed": 52, "techniques": [["embestida", 1], ["ascua", 1], ["zancadilla", 5], ["pedrada", 11], ["chamusquina", 16], ["parapeto", 22], ["fogonazo", 28], ["brio", 33]], "catch": 0.4, "evolves": "porrazo", "at": 42},
+	"porrazo": {"name": "Porrazo", "element": "fuego", "don": "fuelle", "second": "roca", "hp": 80, "attack": 92, "defence": 78, "speed": 44, "techniques": [["embestida", 1], ["ascua", 1], ["zancadilla", 5], ["pedrada", 11], ["chamusquina", 16], ["parapeto", 22], ["fogonazo", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"caballitin": {"name": "Caballitín", "element": "metal", "don": "caracter", "hp": 44, "attack": 50, "defence": 48, "speed": 46, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "tiovivon", "at": 43},
+	"tiovivon": {"name": "Tiovivón", "element": "metal", "don": "caracter", "second": "luz", "hp": 76, "attack": 84, "defence": 80, "speed": 54, "techniques": [["embestida", 1], ["chatarrazo", 1], ["amago", 5], ["destello", 11], ["limadura", 16], ["contraluz", 22], ["clarear", 28], ["brio", 33]], "catch": 0.35, "evolves": "", "at": 0},
+	"escobruja": {"name": "Escobruja", "element": "oscuridad", "don": "arranque", "second": "viento", "hp": 46, "attack": 56, "defence": 42, "speed": 66, "techniques": [["embestida", 1], ["susto", 1], ["rafaga", 1], ["amago", 6], ["acecho", 14], ["soplido", 20], ["coco", 26]], "catch": 0.2, "evolves": "", "at": 0},
+```
+
+```gdscript
+	"fritanga": {"es": "Fritanga", "en": "Deep Fry", "of": "porrazo", "element": "fuego", "power": [55, 80, 140], "cost": [6, 10, 16],
+		"state": "quemado", "chance": [50, 60, 70]},
+	"ultimavuelta": {"es": "Última vuelta", "en": "Last Lap", "of": "tiovivon", "element": "metal", "power": [50, 75, 130], "cost": [6, 10, 16], "pounce": 1.5},
+```
+
+| Id | Lives | Look, for the art prompt | Checked against |
+|---|---|---|---|
+| `churrin` | weeds of `feria` | A loop of freshly fried ridged dough, golden, tied in a knot like a ribbon, steam rising, two bright eyes on the knot and a dusting of sugar like freckles. | The genre's food creatures are ice cream, whipped cream, an apple, a candy-floss puff and a puppy of bread dough. No fried loop. The dough puppy is why Meco, the bread town, has no bread creature. |
+| `porrazo` | — | A thick, dark, day-old fried dough club as big as a forearm with two short arms and a scowl, hard as a brick, wrapped round the middle in a cone of grey paper stained with oil. | as above |
+| `caballitin` | weeds of `feria` | A small carousel horse come off its ride: cream paint a little chipped, a red saddle, a golden twisted pole still through its back, which it carries proudly like a lance. | The genre's fire pony and its unicorn; ours is painted wood and brass on a pole, with no flame, horn or flesh. |
+| `tiovivon` | — | A whole small carousel walking on its base: a striped red and cream canopy for a hat, a ring of warm bulbs (three of them out), four tiny empty horses going round its middle, a sleepy fairground face on the central drum. | No carousel creature known in the genre leader. |
+| `escobruja` | rare in `bruja` | A witch's broom flying by itself: a crooked handle with a knot for an eye, bristles of straw blown back like hair, a small purple rag tied on that flutters like a cape. No witch. | The genre's witch-hatted crow and its wailing ghost in a witch's shape: ours is only the broom. |
+
+### 8.5 Texts
+
+```gdscript
+	# es
+	"map_lago": "Lago de la Casa de Campo", "map_feria": "Feria del Lago", "map_bruja": "El Tren de la Bruja",
+	"map_rusa": "La Montaña Rusa", "map_noria": "La Noria",
+	"name_sereno": "Nicasio", "name_remero_lago": "Borja", "name_limpiadora": "Charo", "name_feriante": "Ginés", "name_nino_escondido": "Lucas",
+	"name_mecanico_guardia": "Tomás", "name_maquinista_rusa": "Petra", "name_novios": "Álex", "name_feriante_tombola": "Amador", "name_corredora": "Corredora",
+	"goal_feria": "Coge el Lejanías hasta Casa de Campo y cruza la feria de noche hasta el teleférico",
+	"road_needs_pulsera": "El torno no gira. Un cartel: «CERRADO. Solo personal con pulsera».",
+	"road_needs_sereno": "PUERTA DE PERSONAL. Cerrada por dentro. La llave la lleva el sereno, y el sereno no la suelta.",
+	"turnstile_pulsera": "El torno lee la pulsera. «PERSONAL. BUENAS NOCHES, PAQUI.» Gira.",
+	"sign_casa_campo": "LEJANÍAS · CASA DE CAMPO. Última parada antes de Sol. Sol: en breve.",
+	"sign_lago": "LAGO. Barcas de remo. Si trae la suya, reme usted. Patos con preferencia.",
+	"sign_feria_puerta": "FERIA DEL LAGO. Abierta de 12 a 24. Ahora: no.",
+	"sign_feria": "BIENVENIDOS A LA FERIA DEL LAGO. Diversión para toda la familia. De noche, la familia se va y la diversión se queda sola.",
+	"sign_tren_bruja": "EL TREN DE LA BRUJA. No recomendado a menores de 6 años, cardiacos ni escobas.",
+	"sign_tiovivo": "TIOVIVO. Fuera de servicio. Si gira solo, no es una avería: es lo del suelo.",
+	"sign_puerta_personal": "PUERTA DE PERSONAL → NORIA. Solo personal.",
+	"sign_generador": "GRUPO ELECTRÓGENO. No tocar. Si no hay más remedio: darle un calambrazo o prenderle la mecha. Firmado: Paqui.",
+	"sign_caldero": "El caldero de la bruja. Dentro hay luz verde, humo de mentira y un bocadillo de verdad a medio comer.",
+	"sign_bruja_muneca": "Una bruja de cartón piedra con la escoba en alto. Le falta la escoba. La peana dice: «NO SE VA SOLA». Pues se ha ido.",
+	"sign_rusa": "MONTAÑA RUSA. Altura mínima: 1,20 m. A pie: bajo su responsabilidad y la de sus piernas.",
+	"sign_rusa_altura": "Está usted a 18 metros. No mire abajo. Ha mirado. Todos miran.",
+	"sign_rusa_cima": "CIMA. Sonría a la cámara. La foto se recoge a la salida. La salida es por la noria.",
+	"sign_noria": "NORIA. Desde arriba se ve todo Madrid. De noche se ve Madrid encendida y un punto que parpadea: Vallecas.",
+	"sign_teleferico": "TELEFÉRICO FERIA–SOL. Inaugurado. Nunca abierto al público. Tampoco cerrado.",
+	"generador_face": "Un grupo electrógeno, frío y callado. ¿Quién lo arranca?",
+	"generador_hint": "Un grupo electrógeno apagado. Una técnica de rayo lo arrancaría de un calambrazo, y una de fuego le prendería la mecha.",
+	"generador_strength": "Un grupo electrógeno apagado. A tus lillomon aún les falta fuerza para arrancarlo.",
+	"generador_opened": "%s usa %s. ¡El generador tose, arranca y se enciende una ristra de bombillas! La verja se abre sola.",
+	"tombola_face": "Una caseta con el cierre echado. Por la rendija se ven peluches del tamaño de un niño. ¿Quién se cuela?",
+	"tombola_hint": "El cierre de la caseta no cede: ni rayo ni hierro. Haría falta algo que se cuele de noche por una rendija: la Trasnochada de un Trasnochón.",
+	"tombola_opened": "%s usa %s. ¡Se cuela por la rendija y abre desde dentro! Sale con cara de no haber roto un plato.",
+	"found_islote": "¡En el islote, la merienda de un remero que no volvió a por ella: tres tortillas y tres cantimploras! A la mochila.",
+	"found_feria_luces": "¡Con las bombillas encendidas se ve una caja de premios: tres tortillas y dos bocatas! A la mochila. Siempre toca.",
+	"found_caseta": "¡El premio gordo de la tómbola, sin dueño desde 1998: cinco tortillas y tres chupetes! A la mochila. Enhorabuena al agraciado.",
+	"found_bruja": "¡Detrás de las telarañas, las propinas del maquinista: dos tortillas y dos cantimploras! A la mochila.",
+	"found_rusa_cima": "¡En la vía muerta, el vagón del almuerzo: cuatro tortillas y cuatro bocatas! A la mochila. A esta altura saben mejor.",
+	"taquillero_lago": ["Lejanías, Casa de Campo. La siguiente es Sol. Lleva once años siendo la siguiente."],
+	"corredora_lago": ["Corro alrededor del lago de noche. De día hay patos, niños y opiniones."],
+	"corredora_lago_2": ["La feria está cerrada, pero se oye. No música: un zumbido. Y a veces el tiovivo, que da un cuarto de vuelta y se para. Yo aprieto el paso."],
+	"remero_lago": ["Alquilé la barca a las cinco. Media hora. No encuentro el embarcadero y me da apuro preguntar. Ya que estás: ¡combate naval!"],
+	"remero_lago_lost": ["Hundido. Moralmente."],
+	"remero_lago_after": ["En el islote hay una merienda desde antes de que yo llegara. No es mía. La mía me la comí a las seis, de los nervios."],
+	"limpiadora": ["¡No pises, que está fregado! …¿Qué hora es? ¿LAS QUÉ? A mí nadie me ha dicho que se acabó el turno."],
+	"limpiadora_lost": ["Encima me lo has puesto todo perdido."],
+	"limpiadora_after": ["El tren de la bruja está a oscuras y la puerta de personal la cierra el sereno por dentro. Si quieres llegar a la noria, es por las atracciones. Andando. Ay, criatura."],
+	"feriante": ["Zzz… ¡Tres bolas un euro! ¡Siempre toca!… Ah. Es de noche. Da igual: ¡siempre toca! Te toca a ti."],
+	"feriante_lost": ["Pues esta vez no ha tocado."],
+	"feriante_after": ["El patio de los premios está detrás del generador. Y la tómbola tiene el cierre echado desde el noventa y ocho. Por esa rendija solo cabe la noche."],
+	"nino_escondido": ["¡Chsss! Me he escondido al cerrar para ver si la bruja es de verdad.", "Es de cartón. Llevo cuatro horas con una bruja de cartón. Estoy MUY enfadado."],
+	"nino_escondido_lost": ["Y encima pierdo. Qué noche."],
+	"nino_escondido_after": ["La escoba sí que es de verdad. Se fue volando ella sola. A la bruja le dio igual: es de cartón."],
+	"mecanico_guardia": ["Guardia de mantenimiento. Si algo se rompe de noche, lo arreglo. De noche no funciona nada, así que no se rompe nada. Es el mejor trabajo del mundo. No me lo estropees."],
+	"mecanico_guardia_lost": ["Parte de avería: yo."],
+	"mecanico_guardia_after": ["La puerta del túnel la abre el generador. Si no, se da la vuelta por la vía, como el tren. El tren tarda dos minutos. Tú, lo que tardes."],
+	"maquinista_rusa": ["¿Subiendo la montaña rusa ANDANDO? Treinta años en esta cabina y es la primera vez que veo a alguien hacer cola para eso."],
+	"maquinista_rusa_lost": ["Descarrilada."],
+	"maquinista_rusa_after": ["Son tres pisos. Escalera en una punta, escalera en la otra. Arriba del todo hay una vía muerta con el vagón del almuerzo; el cambio de agujas va con el generador."],
+	"novios": ["Nos subimos a las seis de la tarde. Se paró arriba. Dijeron «un momentito». Mi novia se ha dormido. Yo ya he repasado toda mi vida dos veces."],
+	"novios_lost": ["Tampoco se me da bien esto. Lo apunto para la tercera vuelta."],
+	"novios_after": ["Desde aquí se ve la caseta del teleférico, y a un señor con una linterna que no ha parado de pasear en toda la noche. Yo no bajaba."],
+	"feriante_tombola": ["¡Pasen y vean! ¡La tómbola de la suerte! …Cerrada. La suerte también descansa. Pero el combate es gratis y siempre hay premio. Para mí."],
+	"feriante_tombola_lost": ["El premio era para ti. Quién lo iba a decir."],
+	"feriante_tombola_after": ["A Nicasio no le lleves la contraria con lo del ruido. Lleva once años oyéndolo. Nosotros ya ni lo oímos; él no ha dejado de oírlo ni un día."],
+	"sereno": ["¡ALTO! ¿Quién anda? A estas horas aquí solo ando yo, y ando porque me pagan.", "¿Pulsera de montaje? Esa es de la Paqui. La Paqui mide uno sesenta y no lleva mochila.", "Ya sé quién eres. Once años zumba el suelo de esta feria cada noche. Once años bajo cada mañana a Sol a denunciarlo. Y hoy, por fin, lo tengo delante.", "¡Date preso, ruido!"],
+	"sereno_no": ["¿Que no? Los ruidos no eligen. De aquí no te mueves."],
+	"sereno_lost": ["…Tú no eres el ruido.", "Calla. Escucha. …¿Lo oyes? Sigue. Once años así. Cuatro mil diecisiete formularios azules. Uno por noche.", "Me contestan siempre lo mismo: «Para ruidos, el verde». Y el verde se acabó."],
+	"sereno_after": ["El teleférico baja a Sol. No sale en ningún plano: lo pusieron para una inauguración, cortaron la cinta y se les olvidó quitarlo. Yo lo engraso.", "Sube. Y si ahí abajo encuentras a alguien que mande, dile que Nicasio, el de la feria, sigue esperando contestación. Sin prisa. Ya son once años."],
+	"sereno_after_2": ["Si ves formularios verdes, cógeme uno. Dos, por si me equivoco al rellenarlo."],
+	"sereno_after_league": ["Esta noche no se oye nada. NADA. He dado la ronda entera esperando el zumbido.", "No sé qué hacer con tanto silencio. He pedido un formulario para quejarme. Era el verde. Ya hay."],
+	"page_churrin": "Churro recién hecho, con lazo. Va dejando un rastro de azúcar y a los niños detrás.",
+	"page_porrazo": "Una porra de ayer. Dura como un ladrillo, y con la misma conversación. Con chocolate se ablanda, pero nadie se atreve.",
+	"page_caballitin": "Caballito que se soltó del tiovivo. Sigue dando vueltas, por costumbre, a todo lo que le gusta.",
+	"page_tiovivon": "Un tiovivo entero que echó a andar. Tiene tres bombillas fundidas y se niega a que se las cambien.",
+	"page_escobruja": "La escoba de la bruja del tren. Se cansó de esperar a que la bruja fuera de verdad y se fue a volar por su cuenta.",
+```
+
+```gdscript
+	# en
+	"map_lago": "Casa de Campo Lake", "map_feria": "Feria del Lago", "map_bruja": "The Witch Train",
+	"map_rusa": "The Roller Coaster", "map_noria": "The Big Wheel",
+	"name_sereno": "Nicasio", "name_remero_lago": "Borja", "name_limpiadora": "Charo", "name_feriante": "Ginés", "name_nino_escondido": "Lucas",
+	"name_mecanico_guardia": "Tomás", "name_maquinista_rusa": "Petra", "name_novios": "Álex", "name_feriante_tombola": "Amador", "name_corredora": "Runner",
+	"goal_feria": "Take Lejanías to Casa de Campo and cross the fairground by night to the cable car",
+	"road_needs_pulsera": "The turnstile will not turn. A notice: “CLOSED. Staff with wristbands only.”",
+	"road_needs_sereno": "STAFF GATE. Locked from inside. The night watchman has the key, and he does not part with it.",
+	"turnstile_pulsera": "The turnstile reads the wristband. “STAFF. GOOD EVENING, PAQUI.” It turns.",
+	"sign_casa_campo": "LEJANÍAS · CASA DE CAMPO. Last stop before Sol. Sol: shortly.",
+	"sign_lago": "LAKE. Rowing boats. If you have brought your own, row it yourself. Ducks have right of way.",
+	"sign_feria_puerta": "FERIA DEL LAGO. Open from 12 to 24. Now: no.",
+	"sign_feria": "WELCOME TO THE FERIA DEL LAGO. Fun for all the family. At night the family goes home and the fun stays on by itself.",
+	"sign_tren_bruja": "THE WITCH TRAIN. Not recommended for under-sixes, weak hearts or brooms.",
+	"sign_tiovivo": "CAROUSEL. Out of service. If it turns by itself, that is not a fault: it is the thing in the ground.",
+	"sign_puerta_personal": "STAFF GATE → BIG WHEEL. Staff only.",
+	"sign_generador": "GENERATOR. Do not touch. If you must: give it a jolt or light its fuse. Signed: Paqui.",
+	"sign_caldero": "The witch's cauldron. Inside: a green light, pretend smoke and a real half-eaten sandwich.",
+	"sign_bruja_muneca": "A papier-mâché witch holding her broom up high. The broom is missing. The plinth says: “IT DOES NOT FLY OFF”. It has.",
+	"sign_rusa": "ROLLER COASTER. Minimum height: 1.20 m. On foot: at your own risk, and your legs'.",
+	"sign_rusa_altura": "You are 18 metres up. Do not look down. You looked. Everybody looks.",
+	"sign_rusa_cima": "SUMMIT. Smile for the camera. Collect your photo at the exit. The exit is by the big wheel.",
+	"sign_noria": "BIG WHEEL. From the top you can see all Madrid. At night you see Madrid lit up and one dot that flickers: Vallecas.",
+	"sign_teleferico": "CABLE CAR, FAIR–SOL. Inaugurated. Never opened to the public. Never closed either.",
+	"generador_face": "A generator, cold and silent. Who starts it?",
+	"generador_hint": "A dead generator. A lightning technique would jolt it awake, and a fire one would light its fuse.",
+	"generador_strength": "A dead generator. Your lillomon are not strong enough to start it yet.",
+	"generador_opened": "%s uses %s. The generator coughs, catches, and a string of bulbs comes on! The gate swings open.",
+	"tombola_face": "A booth with its shutter down. Through the slit you can see soft toys the size of a child. Who slips in?",
+	"tombola_hint": "The booth's shutter will not give, for lightning or iron. It would take something that slips through a slit by night: a Trasnochón's Dead of Night.",
+	"tombola_opened": "%s uses %s. It slips through the slit and opens up from inside! It comes out looking as if butter would not melt.",
+	"found_islote": "On the islet, the picnic of a rower who never came back for it: three tortillas and three canteens! Into the bag.",
+	"found_feria_luces": "With the bulbs on you can see a box of prizes: three tortillas and two bocatas! Into the bag. Everyone's a winner.",
+	"found_caseta": "The tombola's first prize, unclaimed since 1998: five tortillas and three dummies! Into the bag. Congratulations to the lucky winner.",
+	"found_bruja": "Behind the cobwebs, the driver's tips: two tortillas and two canteens! Into the bag.",
+	"found_rusa_cima": "On the siding, the lunch car: four tortillas and four bocatas! Into the bag. They taste better at this height.",
+	"taquillero_lago": ["Lejanías, Casa de Campo. Next stop, Sol. It has been the next stop for eleven years."],
+	"corredora_lago": ["I run round the lake at night. By day there are ducks, children and opinions."],
+	"corredora_lago_2": ["The fair is shut, but you can hear it. Not music: a hum. And sometimes the carousel, a quarter of a turn and then it stops. I pick up my pace."],
+	"remero_lago": ["I hired the boat at five. Half an hour. I cannot find the jetty and I am too embarrassed to ask. Since you are here: sea battle!"],
+	"remero_lago_lost": ["Sunk. In spirit."],
+	"remero_lago_after": ["There has been a picnic on the islet since before I got here. Not mine. I ate mine at six, out of nerves."],
+	"limpiadora": ["Mind the floor, it is wet! …What time is it? WHAT time? Nobody told me the shift was over."],
+	"limpiadora_lost": ["And now you have got it all dirty again."],
+	"limpiadora_after": ["The witch train is in the dark and the watchman locks the staff gate from inside. If you want the big wheel, it is through the rides. On foot. Oh, you poor thing."],
+	"feriante": ["Zzz… Three balls a euro! Everyone's a winner!… Oh. It is night. Never mind: everyone's a winner! Your turn."],
+	"feriante_lost": ["Well, not everyone, this time."],
+	"feriante_after": ["The prize yard is behind the generator. And the tombola has had its shutter down since ninety-eight. Only the night fits through that slit."],
+	"nino_escondido": ["Shh! I hid at closing time to see whether the witch is real.", "She is cardboard. I have spent four hours with a cardboard witch. I am VERY cross."],
+	"nino_escondido_lost": ["And now I lose as well. What a night."],
+	"nino_escondido_after": ["The broom is real, though. It flew off by itself. The witch did not mind: she is cardboard."],
+	"mecanico_guardia": ["Night maintenance. If anything breaks at night, I fix it. At night nothing runs, so nothing breaks. Best job in the world. Do not spoil it for me."],
+	"mecanico_guardia_lost": ["Fault report: me."],
+	"mecanico_guardia_after": ["The generator opens the tunnel door. Otherwise you go round by the track, like the train. The train takes two minutes. You take as long as you take."],
+	"maquinista_rusa": ["Going up the roller coaster ON FOOT? Thirty years in this cabin and it is the first time I have seen anyone queue for that."],
+	"maquinista_rusa_lost": ["Derailed."],
+	"maquinista_rusa_after": ["Three levels. Stairs at one end, stairs at the other. Right at the top there is a siding with the lunch car on it; the points run off the generator."],
+	"novios": ["We got on at six in the evening. It stopped at the top. They said “just a moment”. My girlfriend has fallen asleep. I have been through my whole life twice."],
+	"novios_lost": ["I am no good at this either. I shall note it for the third time through."],
+	"novios_after": ["You can see the cable car's hut from here, and a man with a torch who has not stopped walking all night. I would not go down there."],
+	"feriante_tombola": ["Roll up, roll up! The lucky tombola! …Closed. Luck needs its rest too. But the fight is free and there is always a prize. For me."],
+	"feriante_tombola_lost": ["The prize was for you. Who would have thought."],
+	"feriante_tombola_after": ["Do not argue with Nicasio about the noise. He has heard it for eleven years. The rest of us no longer notice; he has not stopped hearing it for a single day."],
+	"sereno": ["HALT! Who goes there? At this hour nobody walks here but me, and I walk because they pay me.", "A crew wristband? That is Paqui's. Paqui is five foot three and carries no rucksack.", "I know who you are. For eleven years the ground of this fair has hummed every night. For eleven years I have gone down to Sol every morning to report it. And today, at last, here it is in front of me.", "You are under arrest, noise!"],
+	"sereno_no": ["No? Noises do not get a say. You are going nowhere."],
+	"sereno_lost": ["…You are not the noise.", "Quiet. Listen. …Hear it? Still going. Eleven years of that. Four thousand and seventeen blue forms. One a night.", "The answer never changes: “For noise, the green one.” And the green one has run out."],
+	"sereno_after": ["The cable car goes down to Sol. It is on no map: they put it up for an opening, cut the ribbon and forgot to take it away. I keep it greased.", "Go on up. And if you find anyone in charge down there, say that Nicasio, from the fair, is still waiting for an answer. No hurry. It has only been eleven years."],
+	"sereno_after_2": ["If you see any green forms, get me one. Two, in case I fill it in wrong."],
+	"sereno_after_league": ["There is nothing to hear tonight. NOTHING. I did my whole round waiting for the hum.", "I do not know what to do with this much silence. I asked for a form to complain. It was the green one. They have them now."],
+	"page_churrin": "A freshly fried churro, tied in a bow. It leaves a trail of sugar, and of children following.",
+	"page_porrazo": "Yesterday's fried dough. Hard as a brick, with the same conversation. Chocolate softens it, but nobody dares.",
+	"page_caballitin": "A little horse that came off the carousel. Out of habit it still goes round and round whatever it likes.",
+	"page_tiovivon": "A whole carousel that walked off. Three of its bulbs are out and it will not have them changed.",
+	"page_escobruja": "The broom of the witch on the train. It got tired of waiting for the witch to be real and went flying by itself.",
+```
+
+The Sereno is fought when spoken to and cannot be refused (`sereno_no` is said and the fight
+starts): he is the one trainer in the game who stands on the way.
+
+### 8.6 Goals
+
+| Key | Shown while |
+|---|---|
+| `goal_feria` | `barrio` held, `seen_sol` not set |
+
+### 8.7 Tests to write
+
+- The five maps pass the map checks; all five are drawn at night at noon.
+- With `has_pulsera` and `lago` unseen, every station's clerk offers `lago`; without it, none does.
+- `lago`'s west exit is shut without the wristband (`road_needs_pulsera`) and says
+  `turnstile_pulsera` the first time it opens.
+- `bruja` is entered only with `has_linterna`; with no generator started, the way from its door to
+  its east exit exists (round the four walls); `generador_bruja` only shortens it.
+- On `rusa` each tier is left only by its stairs; the top tier's east rim leads to `noria`; the
+  siding is reached only through `generador_rusa`.
+- In `feria` the prize yard is reached only through `generador_feria` and the booth inside it
+  only through `tombola_feria`, which opens only with `trasnochada`.
+- The Sereno blocks the cable car's door; beaten, he stands on `[13, 5]`, the door leads to `sol`
+  and `feria`'s north gate opens both ways. His team is the written six at 43 to 46 whatever the
+  stamps.
+- After `league_champion` he says `sereno_after_league`.
+- Churrín and Caballitín are wild in `feria`, Escobruja only as the rare one of `bruja`; each new
+  last form has its signature.
+- Reference team at 46 beats the Sereno on normal about two times in three with no healing
+  between `lago` and him beyond the bag.
 
 <!-- S9 -->
-## 9. The league, the President and Luisín
+## 9. The league at the Puerta del Sol, the President and Luisín
 
-todo
+The cable car comes down inside a square fenced off for works for eleven years. The building
+with the clock is open to whoever carries nine stamps. Inside, the league is a queue: a waiting
+room, three departments, the President's office and, at the top, under the clock, the champion.
+The champion is Luisín, who has been saying so from his sofa since the first hour of the game.
+
+Real things used: the square, its name, the kilometre-zero plaque and the fact that a building
+with a clock stands on it. **Invented**: everything inside, the offices, the President and his
+three councillors, who are nobody: an elderly man and three civil servants with first names,
+departments that do not exist ("Works Shortly", "Counters", "Parks and Benches") and no party,
+badge, flag or likeness. **Not used**: the statue of the bear, any coat of arms or flag, the
+building's real name and use, any broadcast, presenter or brand of New Year's Eve (the golden ball of the clock is a prop
+that is stuck; the ending has one line about nobody having grapes, and that is all).
+
+### 9.1 How the league works (E13)
+
+- **The door** asks for nine stamps: an exit's `"stamps": 9` (text `road_needs_nine`).
+- **Six fights in a row**: Izan (46), Don Fermín (47), Doña Marga (47), Doña Elvira (48), the
+  President (49), Luisín (50). Levels are as written and do not move with anything. Inside the
+  building nobody heals, with one exception: the President has the team "as good as new, by
+  decree" after his fight, before the stairs to the clock. His heal does not move the rest
+  point: a player who then loses to Luisín still wakes at the vet of `sol`. The bag works as always.
+- **The run**: each room's far door opens when its fighter is beaten (`"after"`, E17). Losing a
+  fight wakes the player at the vet of `sol` and starts the run again from the waiting room: the
+  beaten flags of the six (`rival_liga`, `fermin`, `marga`, `elvira`, `presidente`,
+  `luisin_liga`: the ones the doors' `"after"` reads) are cleared, and nobody else's. Walking out
+  of the building by choice does not reset it (a player who leaves to buy tortillas is not
+  punished); healing at the vet does.
+- **Winning** sets `league_champion`, adds the stamp `campeon` (shown apart on the pass, as
+  `save.gd` already says), and keeps `league_record` = {seconds, team}, written once, beside the
+  beta's `champion_record`, which is not touched.
+- **After**: Luisín is back in his house the next time `luisin` (the map) is entered; his
+  `"champion"` list is replaced by `"champion_after"`, the six Antiguos, still at
+  `CHAMPION_LEVEL` 60.
+
+### 9.2 Maps
+
+| Id | Place | Size | What is on it | Exits |
+|---|---|---|---|---|
+| `sol` | Puerta del Sol | 30×18 | the square inside its works fence: the cable car's hut, the building with the clock, a shut counter, the shaft down to the machine behind its own fence, a vet, a stall (shop), the kilometre-zero plaque | door `noria`, door `sala_1` (asks for nine stamps) |
+| `sala_1` | waiting room | 11×9 | Izan, who got in | `sol`, up `sala_2` (after Izan) |
+| `sala_2` | Department of Works Shortly | 11×9 | Don Fermín | `sala_1`, up `sala_3` |
+| `sala_3` | Department of Counters | 11×9 | Doña Marga | `sala_2`, up `sala_4` |
+| `sala_4` | Department of Parks and Benches | 11×9 | Doña Elvira | `sala_3`, up `despacho` |
+| `despacho` | the President's office | 13×9 | Don Segismundo behind his desk; the big stamp; the cupboard of forms | `sala_4`, up `reloj` (after him) |
+| `reloj` | the clock room | 13×11 | the clock's works, the golden ball, Luisín | `despacho` |
+
+Izan is placed by `RIVAL_FIGHTS` (E10) at `sala_1` `[5, 3]`; the room's far door waits for the
+flag `rival_liga`.
+
+```gdscript
+	"sol": {
+		"rows": [
+			"ffffffffffffffffffffffffffffff",
+			"f..........RRRRRRRRR.........f",
+			"f..RRRRR...RRRRRRRRR...RRRRR.f",
+			"f..RRRRR...BWWWDWWWB...RRRRR.f",
+			"f..BWDWBs.........s....BWWWB.f",
+			"fxxxxxxxxxlxxxxxxxxxlxsxxxxxxf",
+			"fxxxxxxxxxxxxxxxsxxxxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxfffffffxxf",
+			"fxlxxxxxFxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxxHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfffffffxxf",
+			"fxxbxxxxxxxxbxxxxxxsxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxxxxxxxxlxf",
+			"f............................f",
+			"ffffffffffffffffffffffffffffff",
+		],
+		"exits": [{"at": [5, 4], "to": "noria", "land": [12, 6]}, {"at": [15, 3], "to": "sala_1", "land": [5, 7], "stamps": 9}],
+		"npcs": [
+			{"id": "ujier", "at": [14, 4], "actor": "funcionario", "facing": "down", "name": "ujier", "says": "ujier"},
+			{"id": "sanitaria_sol", "at": [6, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "churrera", "at": [10, 12], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "obrero_sol", "at": [19, 11], "actor": "obrero", "facing": "right", "name": "obrero", "says": "obrero_sol"},
+			{"id": "turista_sol", "at": [13, 9], "actor": "viajero", "facing": "up", "name": "turista", "says": "turista_sol"},
+			{"id": "funcionaria_sol", "at": [25, 5], "actor": "funcionario", "facing": "down", "name": "funcionaria", "says": "funcionaria_sol"},
+		],
+		"signs": [{"at": [16, 6], "text": "sign_km0"}, {"at": [19, 14], "text": "sign_pozo"}, {"at": [18, 4], "text": "sign_casa_reloj"}, {"at": [8, 4], "text": "sign_teleferico_sol"}, {"at": [22, 5], "text": "sign_ventanilla"}], "pictures": {"3,2": "teleferico_5", "11,1": "casa_reloj_9", "23,2": "ventanilla_5"},
+		"looks": {"H": "pozo_obra", "F": "farola_sol", "f": "valla_obra", "x": "adoquin"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"sala_1": {
+		"rows": [
+			"NNNNNnNNNNN",
+			"NY4Y5n5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sol", "land": [15, 4]}, {"at": [5, 0], "to": "sala_2", "land": [5, 7], "after": "rival_liga"}],
+		"npcs": [
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "tapiz", "4": "retrato_serio", "6": "paraguero", "2": "banco_espera", "1": "planta_oficina", "3": "numero_turno"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"sala_2": {
+		"rows": [
+			"NNNNNnNNNNN",
+			"NY4Y5n5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_1", "land": [5, 1]}, {"at": [5, 0], "to": "sala_3", "land": [5, 7], "after": "fermin"}],
+		"npcs": [
+			{"id": "fermin", "at": [5, 3], "actor": "fermin", "facing": "down", "team": [["torreon", 46], ["bidoncol", 46], ["somierana", 46], ["graveron", 47], ["murallon", 47]], "scene": "liga"},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "plano_obra", "4": "casco_obra", "6": "maqueta_tunel", "2": "cono", "1": "pala", "3": "valla_mini"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"sala_3": {
+		"rows": [
+			"NNNNNnNNNNN",
+			"NY4Y5n5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_2", "land": [5, 1]}, {"at": [5, 0], "to": "sala_4", "land": [5, 7], "after": "marga"}],
+		"npcs": [
+			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 46], ["birretin", 46], ["urracero", 47], ["grafiton", 47], ["extravion", 47]], "scene": "liga"},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "archivador", "4": "sello_goma", "6": "torre_papel", "2": "ventanilla_mini", "1": "bandeja_entrada", "3": "bandeja_salida"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"sala_4": {
+		"rows": [
+			"NNNNNnNNNNN",
+			"NY4Y5n5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_3", "land": [5, 1]}, {"at": [5, 0], "to": "despacho", "land": [6, 7], "after": "elvira"}],
+		"npcs": [
+			{"id": "elvira", "at": [5, 3], "actor": "elvira", "facing": "down", "team": [["olivarro", 47], ["alpargaton", 47], ["espadanon", 47], ["mangaviento", 48], ["libelulon", 48]], "scene": "liga"},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "jardinera", "4": "cartel_parque", "6": "regadera", "2": "maceta", "1": "banco_parque", "3": "papelera"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"despacho": {
+		"rows": [
+			"NNNNNNnNNNNNN",
+			"NY4Y5YnY5Y4YN",
+			"NnnnnnnnnnnnN",
+			"N6nnnUnUnnn2N",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N1nnnnnnnnn3N",
+			"NnnnnnnnnnnnN",
+			"NNNNNNnNNNNNN",
+		],
+		"exits": [{"at": [6, 8], "to": "sala_4", "land": [5, 1]}, {"at": [6, 0], "to": "reloj", "land": [6, 9], "after": "presidente"}],
+		"npcs": [
+			{"id": "presidente", "at": [6, 3], "actor": "presidente", "facing": "down", "team": [["pretorion", 48], ["rosayeso", 48], ["caniculon", 48], ["bocarriega", 48], ["bafleton", 49], ["tiovivon", 49]], "scene": "liga", "steps_aside": [4, 2]},
+		],
+		"signs": [{"at": [1, 6], "text": "sign_sello_grande"}, {"at": [11, 6], "text": "sign_formularios"}], "pictures": {},
+		"looks": {"5": "ventanal", "4": "bandera_lisa", "6": "globo_terraqueo", "2": "perchero", "1": "sello_gigante", "3": "armario_formularios", "U": "mesa_presidente"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"reloj": {
+		"rows": [
+			"NNNNNNNNNNNNN",
+			"NY4Y5Y5Y5Y4YN",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N6nnnnnnnnn2N",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N1nnnnnnnnn3N",
+			"NnnnnnnnnnnnN",
+			"NNNNNNnNNNNNN",
+		],
+		"exits": [{"at": [6, 10], "to": "despacho", "land": [6, 1]}],
+		"npcs": [
+			{"id": "luisin_liga", "at": [6, 3], "actor": "luisin", "facing": "down", "team": [["campanaria", 50], ["acequion", 50], ["hornazo", 50], ["cardonal", 50], ["relampardal", 50], ["trasnochon", 50]], "scene": "reloj", "name": "luisin"},
+		],
+		"signs": [{"at": [1, 8], "text": "sign_maquinaria"}, {"at": [11, 8], "text": "sign_bola"}], "pictures": {},
+		"looks": {"5": "esfera_reloj", "4": "engranaje", "6": "pesas", "2": "campana", "1": "maquinaria", "3": "bola_dorada"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+### 9.3 Story beats
+
+1. **The square.** Works fences all round, a shaft with a guard rail, a counter with its blind
+   down. A workman has kept watch by the hole for eleven years: "it is not that it is broken; it
+   is that it works". A tourist is looking for the gate the square is named after. Goal:
+   `goal_liga`.
+2. **The waiting room.** Izan got in with eight stamps and a letter from his mother. He lost
+   count of the number he drew. Fight 8, at fixed levels, the only time he is not scaled.
+3. **Works Shortly.** Don Fermín has been about to finish the tunnel since before the player was
+   born. His whole speech is in the future tense.
+4. **Counters.** Doña Marga asks for the form to fight her. There is none. She fights under
+   protest and files the result.
+5. **Parks and Benches.** Doña Elvira has received six reports of hills, cliffs, mosaics, herons
+   and bustards "out of place" and has answered each with a bench.
+6. **The office.** Don Segismundo fights because the rules say the President fights last but
+   one, and he wrote the rules. Beaten, he heals the team by decree and sends the player up: the
+   business of the noise can wait five minutes; it has waited eleven years.
+7. **The clock.** Luisín. Level 50, six against six, "and no tips: I gave you all of them, that
+   was my mistake".
+8. **The ending**, played as one scene in `reloj` (`ending_1` … `ending_9`): the President comes
+   up with the big stamp; the Champion's Stamp goes on the pass; a pass with every stamp on it
+   "is worth any form" (article 1 of the Stamp Rules, written by him one slow afternoon so as not
+   to queue); he stamps the stop order with the pass itself; the hum stops; the clock, stuck for
+   eleven years at five to, strikes. From the window, the square: six creatures the size of
+   buildings, awake, looking up. They cannot go back (their hills have roundabouts now). Luisín:
+   "I'll take them." The credits roll over the cable car going back up, six shapes following it
+   on foot along the skyline.
+9. **After.** The player wakes at home. Tía Tere has seen it on the news. New lines for the
+   clerk of El Casco (the green forms have arrived: three pallets), the Sereno (the silence
+   keeps him awake) and Izan (at home, training: "next year"). Luisín's house has a new sign on
+   the door: "DO NOT RING. THEY WAKE UP." His six are the Antiguos. Goal: `goal_antiguos`, then
+   `goal_guadalajara` (the guard at Meco's east road lets the champion through; that road is the
+   next document).
+
+### 9.4 People and teams
+
+| Id (name) | Actor | Where | Team | Then |
+|---|---|---|---|---|
+| Izan, fight 8 | `rival` | `sala_1` | RIVAL 46, trasnochon 45, vencejet 45, radiogrillo 45, incunablo 44, mangaviento 44 | the door to `sala_2` |
+| `fermin` (Don Fermín) | `fermin` (new art: a heavy man in a suit and a white site helmet, a rolled plan under his arm) | `sala_2` | torreon 46, bidoncol 46, somierana 46, graveron 47, murallon 47 | door |
+| `marga` (Doña Marga) | `marga` (new art: a thin woman with glasses on a chain, sleeve protectors, a rubber stamp in each hand) | `sala_3` | incunablo 46, birretin 46, urracero 47, grafiton 47, extravion 47 | door |
+| `elvira` (Doña Elvira) | `elvira` (new art: a brisk woman in a green quilted waistcoat with a watering can and a clipboard) | `sala_4` | olivarro 47, alpargaton 47, espadanon 47, mangaviento 48, libelulon 48 | door |
+| `presidente` (Don Segismundo) | `presidente` (new art: a small, very old, very upright man with a white moustache, a dark three-piece suit, a fountain pen in his pocket and a rubber stamp as big as his head; he is nobody) | `despacho` | pretorion 48, rosayeso 48, caniculon 48, bocarriega 48, bafleton 49, tiovivon 49 | heals; door |
+| `luisin_liga` (Luisín) | `luisin` | `reloj` | campanaria 50, acequion 50, hornazo 50, cardonal 50, relampardal 50, trasnochon 50 | the ending |
+
+Each of the three councillors is a wall of one kind, so a team of six different elements is
+what the league asks for: Fermín is Roca, Metal and Tierra (Agua and Planta); Marga is Luz and
+Oscuridad with a thief (no single answer: she is the one to out-speed); Elvira is Planta, Agua
+and Viento (Fuego for three, Rayo for two, and each covers the other). The President has one
+last form from each stretch of the road, in the order walked: Alcalá, Los Santos, Meco, Vallecas,
+and the fair. Luisín's six are today's six, at the cap: the fight the beta's players already
+know, twenty levels fairer.
+
+No team in the building holds a forked last form (Pregonal, Siestal, Chulapal, Adelantón,
+Paradón, Retrasón): `leader_team` and the rematch regrow a team from its bases, and a fork has no
+single answer there.
+
+**Luisín at home, afterwards** (`"champion_after"`, all at 60, each with its three family
+techniques at rank 3 and its signature):
+
+| Antiguo | Elements | Total | Signature | Glimpsed |
+|---|---|---|---|---|
+| Cortadón | Viento / Roca | 372 | Despeñe · Sheer Drop | Paracuellos, over the cliff |
+| Teselonte | Luz / Roca | 372 | Mosaico · Mosaic Burst | the galleries under Alcalá |
+| Alcarrión | Tierra / Luz | 372 | Cristalazo · Crystal Gore | the gullies of Los Santos |
+| Avutarca | Fuego / Tierra | 372 | Pavoneo · Grand Strut | the plain of Meco |
+| Martinebla | Agua / Oscuridad | 372 | Neblinazo · Fog Bank | the lagoon of Rivas |
+| Sietelomas | Rayo / Oscuridad | 372 | Hora punta · Rush Hour | the hill of Vallecas |
+
+Ten levels over the cap and thirty-odd points over any last form: it is meant to be lost a few
+times. Between them they are weak to Agua three times, Planta and Tierra twice; nothing sweeps
+them, and Martinebla is there for whoever brings only water. Beating them sets `beat_antiguos`,
+gives the cup (`copa`, an object for the player's room, drawn on the shelf at home) and writes
+`antiguos_record` once. They cannot be caught (`catch` 0.0) and are never met wild: their album
+pages fill when Luisín's are fought, and the album counts them apart ("Antiguos 0/6"), so the
+album can be completed without them.
+
+### 9.5 Beta saves, the scarf and the record
+
+The beta lets the player beat Luisín at home, at 60, with today's six. Nothing of that is lost
+and nothing is replayed.
+
+| A save has | It keeps | What changes |
+|---|---|---|
+| `beat_luisin` | the flag, the scarf and `champion_record` ("You beat Luisín · N played" stays on the pass screen, reworded `champion_record` → "You beat Luisín at home · N played") | at the clock he opens with `luisin_liga_again` ("that was a friendly") instead of `luisin_liga`; winning the league does not give a second scarf |
+| no `beat_luisin` | — | the home fight at 60 stays on offer before the league exactly as now, and still gives the scarf and the record; winning the league first also gives the scarf (`got_scarf`), from his neck, in the ending |
+| `league_champion` | all of the above | the home team is the Antiguos; `luisin_again` and `luisin_offer` are replaced by `luisin_home_after`, `luisin_antiguos_offer` |
+
+The save format gains two optional keys (`league_record`, `antiguos_record`) read with a default
+of empty, so format 6 loads unchanged; a seventh format is not needed unless stamps 2 and 3 have
+already taken it.
+
+### 9.6 Texts
+
+```gdscript
+	# es
+	"map_sol": "Puerta del Sol", "map_sala_1": "Sala de Espera", "map_sala_2": "Consejería de Obras en Breve",
+	"map_sala_3": "Consejería de Ventanillas", "map_sala_4": "Consejería de Parques y Bancos", "map_despacho": "Despacho del Presidente", "map_reloj": "Sala del Reloj",
+	"name_ujier": "Ujier", "name_obrero": "Obrero", "name_funcionaria": "Funcionaria", "name_fermin": "Don Fermín", "name_marga": "Doña Marga",
+	"name_elvira": "Doña Elvira", "name_presidente": "Don Segismundo", "item_copa": "Copa de la Liga",
+	"goal_sol": "Baja en el teleférico a la Puerta del Sol",
+	"goal_liga": "Gana la Liga Lillomon en el edificio del reloj",
+	"goal_antiguos": "Vuelve a Coslada: Luisín tiene visita en casa",
+	"goal_guadalajara": "El guardia de Meco deja pasar al campeón: más allá está Guadalajara",
+	"road_needs_nine": "LIGA LILLOMON. Acceso con credencial de nueve sellos. Con ocho y una carta de su madre, pregunte al ujier.",
+	"road_needs_rival_liga": "La puerta de dentro no se abre: en la sala de espera hay alguien delante de ti. Y no te va a dejar pasar por las buenas.",
+	"road_needs_fermin": "«Obras en Breve. Disculpe las molestias.» La puerta se abrirá cuando Don Fermín termine. Contigo.",
+	"road_needs_marga": "«Ventanilla cerrada. Vuelva usted mañana.» O gane a Doña Marga hoy.",
+	"road_needs_elvira": "«No pisar el césped.» La puerta está detrás del césped. Y de Doña Elvira.",
+	"road_needs_presidente": "La escalera del reloj. Un cordón de terciopelo y un cartel: «El Presidente primero».",
+	"league_healed": "Don Segismundo firma un papel. Tus lillomon quedan como nuevos, «por decreto».",
+	"league_lost": "Despiertas en la plaza. La sanitaria: «Ya lo sé. Les pasa a todos en la tercera planta». La Liga empieza otra vez desde la sala de espera.",
+	"got_campeon": "¡El Sello del Campeón! Va aparte, en la última página. Es dorado, es enorme y está un poco torcido: le temblaba la mano.",
+	"got_copa": "¡Recibes la Copa de la Liga! En la placa pone «Luisín, campeón, otra vez». Debajo, a boli: «y luego tú».",
+	"league_record": "Campeón de la Liga · %s de juego",
+	"antiguos_record": "Ganaste a los seis Antiguos · %s de juego",
+	"sign_km0": "KILÓMETRO CERO. De aquí salen todas las carreteras. Volver ya es cosa tuya. Tú has venido por la más larga.",
+	"sign_pozo": "POZO DE ATAQUE. Túnel de Lejanías a Sol. Tuneladora «La Puntual». Estado: en funcionamiento. Avance: 0 m. Desde: hace once años.",
+	"sign_casa_reloj": "LIGA LILLOMON. Presidencia. Planta baja: espera. Plantas 1 a 3: consejerías. Planta 4: Presidente. Arriba: el reloj y el campeón.",
+	"sign_teleferico_sol": "TELEFÉRICO A LA FERIA. No figura en este plano. Tampoco en los otros.",
+	"sign_ventanilla": "VENTANILLA ÚNICA. Cerrada. Para solicitar su apertura, impreso verde. Impresos verdes: en la ventanilla.",
+	"sign_sello_grande": "El Gran Sello de la Liga. Pesa cuatro kilos. Se usa una vez cada muchos años, con las dos manos.",
+	"sign_formularios": "Armario de impresos. Azul: lleno. Amarillo: lleno. Rosa: lleno. Verde: una telaraña y una nota: «pedidos más (con el verde)».",
+	"sign_maquinaria": "La maquinaria del reloj. Parada en las doce menos cinco desde hace once años. Tiembla un poco, como todo.",
+	"sign_bola": "La bola dorada del reloj. Atascada arriba. Nadie se atreve a darle un golpecito.",
+	"ujier": ["Liga Lillomon. Seis combates, de abajo arriba. Dentro no hay enfermería: es un edificio protegido y no nos dejan poner ni un enchufe.", "Si pierde, empieza de nuevo. Si gana, también empieza algo. No me pregunte el qué: yo solo abro la puerta."],
+	"ujier_2": ["Hace un rato ha entrado un chaval con ocho sellos y una carta de su madre. La carta era muy buena. He llorado. Está en la sala de espera."],
+	"ujier_after_league": ["Campeón. Pase, pase. Ya no hay que hacer cola. No la había antes tampoco, pero ahora es oficial."],
+	"obrero_sol": ["Once años de guardia junto al agujero. Tres turnos. Abajo está La Puntual, girando.", "No es que esté rota. Es que funciona. No avanza, pero funciona. Y para pararla hace falta un papel que no hay."],
+	"obrero_sol_2": ["Le hemos cogido cariño. En Navidad le bajamos turrón. Lo tritura."],
+	"obrero_sol_after_league": ["Se ha parado. Once años y se ha parado. Hemos bajado a verla. Está templada. Yo creo que está contenta."],
+	"turista_sol": ["Busco la Puerta del Sol. Me dicen que es esta plaza. Llevo una hora y no veo ninguna puerta.", "Hay muchas vallas. ¿Es una de las vallas?"],
+	"turista_sol_2": ["He preguntado a un señor. Me ha dicho que la puerta la quitaron hace quinientos años. Le han puesto el nombre a un sitio por algo que no está. Me encanta este país."],
+	"funcionaria_sol": ["La ventanilla está cerrada. Yo estoy fuera porque dentro no hay nada que hacer.", "¿El verde? Uy. El verde. El último lo usó Don Segismundo en el dos mil… para pedir más verdes. Se traspapeló."],
+	"funcionaria_sol_after_league": ["¡Han llegado! Tres palés de impreso verde. Ahora no sabemos dónde ponerlos. Hay que rellenar un impreso para almacenarlos. El rosa."],
+	"rival_liga": ["¡TÚ! ¡Me han dejado entrar! Ocho sellos y la carta. El ujier ha llorado.", "He cogido número. No sé qué número era: me lo he comido de los nervios.", "Da igual. Soy el primero de la Liga. El primero que te toca, digo. ¡Y el último!"],
+	"rival_liga_lost": ["…", "No he perdido. He quedado segundo. De dos.", "Coslada, San Fernando, Torrejón, una cuesta, Alcalá, una estación sin pueblo, Vallecas y la Puerta del Sol. He perdido en ocho sitios. ¿Tú sabes la de mundo que he visto perdiendo?", "Sube. Y gana, haz el favor. Que yo pueda decir que a mí solo me gana el campeón."],
+	"rival_liga_won": ["¡JA! ¡EN LA PUERTA DEL SOL! ¡Que lo apunten! ¡Ujier! ¡UJIER!", "…Vuelve cuando quieras. Yo de esta sala no me muevo. Tengo número."],
+	"rival_after_league": ["Estoy entrenando. No me hables. El año que viene la Liga es mía.", "…Oye. Enhorabuena. No lo voy a repetir. Y si lo cuentas, lo niego."],
+	"fermin": ["Don Fermín, Consejero de Obras en Breve. Le atenderé en breve. El combate comenzará en breve y concluirá, previsiblemente, en breve.", "El túnel también. En breve."],
+	"fermin_lost": ["Ha concluido antes de lo previsto. Es la primera vez que me pasa.", "Habrá que estudiar las causas. Encargaré un informe. Estará en breve."],
+	"fermin_after": ["¿La Puntual? Marcha estupendamente. Gira a pleno rendimiento desde el primer día. Lo único que no hace es avanzar, pero eso es un matiz."],
+	"marga": ["Doña Marga, Ventanillas. ¿Trae el impreso de solicitud de combate? No lo trae. No existe. Entonces no puedo atenderle.", "…Lleva usted nueve sellos. Qué bien puestos. Está bien: combato bajo protesta, y luego lo archivo."],
+	"marga_lost": ["Derrota. Por triplicado. Firme aquí, aquí y aquí.", "No tiene boli. Nadie trae boli. Tenga el mío. Devuélvamelo. Nadie lo devuelve."],
+	"marga_after": ["Tengo cuatro mil diecisiete reclamaciones por ruido de un mismo señor, todas en impreso azul. No puedo tramitar ninguna: van en verde. Las guardo por orden. Son preciosas."],
+	"elvira": ["Doña Elvira, Parques y Bancos. Este mes he recibido seis avisos: un cantil con alas, un pez de mosaico, un cerro con ojo, una avutarda como un autobús, una garza de niebla y una colina de más.", "A los seis les he puesto un banco delante, para que la gente los mire sentada. No sé qué más se puede hacer. ¿Usted qué viene a pedir, otro banco?"],
+	"elvira_lost": ["Me ha dejado usted como un parque en agosto.", "Pase. Y si ve al Presidente, dígale que los seis avisos siguen abiertos. Y que se me acaban los bancos."],
+	"elvira_after": ["Esos seis no son un problema de parques. Son más viejos que los parques. Estaban dormidos debajo, y algo no les deja dormir. Yo de eso entiendo: vivo encima de un bar."],
+	"presidente": ["Don Segismundo. Presidente de la Liga. Llevo en este despacho desde antes de que hubiera despacho: empecé con una silla.", "El reglamento dice que el Presidente combate el penúltimo. Lo escribí yo, una tarde que no venía nadie.", "Ha venido usted. Qué contrariedad, y qué alegría. En guardia."],
+	"presidente_no": ["Como guste. Yo no me muevo de aquí. No me he movido en cuarenta años."],
+	"presidente_lost": ["Derrotado en mi propio despacho. Constará en acta. La redacto yo, así que constará con elegancia.", "Sus lillomon, como nuevos. Por decreto. Es de las pocas cosas que aún puedo hacer sin impreso.", "¿El ruido? Ah. Sí. La Puntual. Es un asunto largo. Suba primero: arriba le espera el campeón, y lleva esperando más que el ruido. Luego hablamos. Ese zumbido ha aguantado once años; aguantará cinco minutos."],
+	"presidente_after": ["Suba, suba. Yo voy detrás. Despacio: son cuarenta y dos escalones y yo ya los subo de memoria."],
+	"luisin_liga": ["¡Hombre! ¡Tú! Sabía que eras tú por cómo subías la escalera: sin prisa. Eso te lo enseñé yo.", "Aquí arriba no es mi casa. Aquí hay reglamento: nivel 50, seis contra seis y nada de consejos.", "Los consejos ya te los di todos. Ese fue mi error. ¡Venga!"],
+	"luisin_liga_again": ["¡Hombre! La única persona que me ha ganado. En mi casa. Aquello era un amistoso.", "Esto es la Liga: nivel 50, seis contra seis, reglamento. Aquí no me ha ganado nadie. Nunca.", "No pongas esa cara. Ya sé que «nunca» también lo decía en casa."],
+	"luisin_liga_won": ["¡Eh! Ha estado bien. Has llegado hasta el reloj, que no llega nadie.", "Baja, cúrate y vuelve. Yo de aquí no me muevo: es el único sitio de Madrid donde no se oye el zumbido. Mentira. También se oye."],
+	"luisin_liga_after": ["Sube el Presidente. Se le oye contar los escalones. Va por el treinta."],
+	"name_luisin_liga": "Luisín",
+	"luisin_liga_lost": ["…", "Vale. Esto ha pasado.", "Campeón nuevo. Se dice pronto. Llevaba tantos años que en la copa ya solo cabía «otra vez».", "¿Sabes lo mejor? Que mañana no tengo que defender nada. Pienso dormir hasta las once."],
+	"ending_1": ["Pasos en la escalera. Cuarenta y dos. Don Segismundo llega con el Gran Sello en brazos, como quien trae un bebé."],
+	"ending_2": ["«Queda usted proclamado Campeón de la Liga Lillomon.» ¡POM! El Sello del Campeón, en la última página."],
+	"ending_3": ["«Y ahora, lo otro. Para parar La Puntual hace falta la orden de parada. La orden va en impreso verde. Y el verde se acabó. Para pedir verdes hace falta un verde. Así llevamos once años.»"],
+	"ending_4": ["«Pero usted trae una credencial con todos los sellos. Reglamento de Sellos, artículo primero, que también escribí yo: “Una credencial completa vale por cualquier impreso”. Lo puse para ahorrarme colas. Nunca pensé que nadie la completaría.»"],
+	"ending_5": ["Don Segismundo apoya tu credencial sobre la orden de parada y sella encima con las dos manos. ¡POM!"],
+	"ending_6": ["…", "El suelo deja de zumbar.", "El reloj, parado once años en las doce menos cinco, da las doce. La bola baja. Nadie tiene uvas. Da igual."],
+	"ending_7": ["Luisín mira por la ventana. «Eh. Venid a ver esto.»", "En la plaza hay un cantil con alas, un pez de mosaico, un cerro con un ojo abierto, una avutarda como un autobús, una garza de niebla y una colina que respira. Miran hacia arriba. Están despiertos del todo."],
+	"ending_8": ["«No pueden volver», dice Don Segismundo. «Donde dormían hay ahora rotondas.»", "«Me los llevo yo», dice Luisín. «¿Qué? Tengo patio. …No tengo patio. Tengo terraza. Ya nos apañaremos. A mi madre se lo explico yo.»"],
+	"ending_9": ["Luisín se quita la bufanda y te la pone. «Esta es la buena. La de casa era la de repuesto.»", "«Campeón. De campeón a campeón: pásate un día por casa. Trae a los tuyos. Vas a alucinar con los míos.»"],
+	"ending_9_scarf": ["Luisín te mira la bufanda. «Esa ya la llevas. Te queda mejor que a mí, y me fastidia.»", "«Campeón. De campeón a campeón: pásate un día por casa. Trae a los tuyos. Vas a alucinar con los míos.»"],
+	"credits_line": "Lejanías informa: el túnel a Sol abrirá en breve.",
+	"tere_after_league": ["¡Has salido en la tele! Detrás de un señor con un sello enorme. He llamado a todo el bloque.", "Te he guardado tortilla. Los campeones también cenan."],
+	"funcionario_after_league": ["¡Han llegado los impresos verdes! Tres palés. Ya puede usted pedir el azul. ¿Para qué quería reclamar?", "…¿Ya no se acuerda? Normal. Han pasado nueve sellos."],
+	"sign_luisin_puerta": "Casa de Luisín. Un cartel nuevo, a rotulador: «NO LLAMAR AL TIMBRE. SE DESPIERTAN».",
+	"luisin_home_after": ["Pasa, pasa. No pises la cola. Esa no: la otra. Es que hay seis.", "El pez vive en la bañera. La garza, en la terraza: de madrugada no se ve el tendedero. La avutarda cruza el pasillo sin mirar. Y la colina… la colina es el sofá. Ya no tengo sofá.", "Mi madre dice que o ellos o yo. Luego les ha hecho croquetas."],
+	"luisin_antiguos_offer": ["¿Quieres probarlos? Nivel 60. No saben perder: no han perdido en diez mil años. Tampoco han combatido, ojo."],
+	"luisin_antiguos_no": ["Bien pensado. Entra de lado, que el cerro está en el recibidor."],
+	"luisin_antiguos_won": ["¿Ves? Diez mil años durmiendo y míralos. Ven, que te curo a los tuyos. La garza ayuda: da un fresquito."],
+	"luisin_antiguos_lost": ["…", "A los seis. Les has ganado a los seis. El cerro no se lo cree: ha cerrado el ojo.", "Toma. La copa. En la vitrina ya no cabe: hay un pez. Y es tuya desde el reloj: se me pasó dártela, con el lío."],
+	"luisin_antiguos_again": ["¿La revancha? Vale. Pero bajito, que la avutarda acaba de dormirse y tiene muy mal despertar."],
+	"saw_all_antiguos": "En el álbum, una página nueva: «Antiguos, 6 de 6».",
+```
+
+```gdscript
+	# en
+	"map_sol": "Puerta del Sol", "map_sala_1": "Waiting Room", "map_sala_2": "Department of Works Shortly",
+	"map_sala_3": "Department of Counters", "map_sala_4": "Department of Parks and Benches", "map_despacho": "The President's Office", "map_reloj": "The Clock Room",
+	"name_ujier": "Usher", "name_obrero": "Workman", "name_funcionaria": "Clerk", "name_fermin": "Don Fermín", "name_marga": "Doña Marga",
+	"name_elvira": "Doña Elvira", "name_presidente": "Don Segismundo", "item_copa": "League Cup",
+	"goal_sol": "Take the cable car down to the Puerta del Sol",
+	"goal_liga": "Win the Lillomon League in the building with the clock",
+	"goal_antiguos": "Go back to Coslada: Luisín has guests at home",
+	"goal_guadalajara": "The guard at Meco lets the champion through: beyond lies Guadalajara",
+	"road_needs_nine": "LILLOMON LEAGUE. Admission with a pass of nine stamps. With eight and a letter from your mother, ask the usher.",
+	"road_needs_rival_liga": "The inner door will not open: somebody in the waiting room is ahead of you. And he is not going to let you by nicely.",
+	"road_needs_fermin": "“Works Shortly. We apologise for the inconvenience.” The door opens when Don Fermín is finished. With you.",
+	"road_needs_marga": "“Counter closed. Come back tomorrow.” Or beat Doña Marga today.",
+	"road_needs_elvira": "“Keep off the grass.” The door is behind the grass. And behind Doña Elvira.",
+	"road_needs_presidente": "The stairs to the clock. A velvet rope and a notice: “The President first.”",
+	"league_healed": "Don Segismundo signs a paper. Your lillomon are as good as new, “by decree”.",
+	"league_lost": "You wake in the square. The medic: “I know. It happens to everyone on the third floor.” The League starts again from the waiting room.",
+	"got_campeon": "The Champion's Stamp! It goes apart, on the last page. It is golden, it is huge and it is a little crooked: his hand was shaking.",
+	"got_copa": "You get the League Cup! The plate says “Luisín, champion, again”. Under it, in biro: “and then you”.",
+	"league_record": "League champion · %s played",
+	"antiguos_record": "You beat the six Old Ones · %s played",
+	"sign_km0": "KILOMETRE ZERO. Every road starts here. Getting back is up to you. You came by the longest one.",
+	"sign_pozo": "ACCESS SHAFT. Lejanías tunnel to Sol. Boring machine “La Puntual”. Status: running. Progress: 0 m. Since: eleven years ago.",
+	"sign_casa_reloj": "LILLOMON LEAGUE. Presidency. Ground floor: waiting. Floors 1 to 3: departments. Floor 4: the President. Top: the clock and the champion.",
+	"sign_teleferico_sol": "CABLE CAR TO THE FAIR. Not shown on this map. Nor on the others.",
+	"sign_ventanilla": "SINGLE COUNTER. Closed. To request its opening, use the green form. Green forms: at the counter.",
+	"sign_sello_grande": "The Great Stamp of the League. It weighs four kilos. It is used once every many years, with both hands.",
+	"sign_formularios": "The forms cupboard. Blue: full. Yellow: full. Pink: full. Green: a cobweb and a note: “more on order (on the green one)”.",
+	"sign_maquinaria": "The works of the clock. Stopped at five to twelve for eleven years. Shaking a little, like everything.",
+	"sign_bola": "The golden ball of the clock. Stuck at the top. Nobody dares give it a tap.",
+	"ujier": ["Lillomon League. Six fights, from the bottom up. There is no infirmary inside: it is a listed building and they will not let us fit so much as a socket.", "If you lose, you start again. If you win, something starts too. Do not ask me what: I only open the door."],
+	"ujier_2": ["A while ago a lad came in with eight stamps and a letter from his mother. It was a very good letter. I cried. He is in the waiting room."],
+	"ujier_after_league": ["Champion. Go in, go in. No need to queue any more. There was no queue before either, but now it is official."],
+	"obrero_sol": ["Eleven years on watch by the hole. Three shifts. La Puntual is down there, turning.", "It is not that it is broken. It is that it works. It does not move forward, but it works. And stopping it takes a piece of paper that does not exist."],
+	"obrero_sol_2": ["We have grown fond of it. At Christmas we send it down some nougat. It grinds it up."],
+	"obrero_sol_after_league": ["It has stopped. Eleven years, and it has stopped. We went down to look. It is warm. I think it is happy."],
+	"turista_sol": ["I am looking for the Puerta del Sol, the Gate of the Sun. They tell me it is this square. I have been here an hour and I see no gate.", "There are a lot of fences. Is it one of the fences?"],
+	"turista_sol_2": ["I asked a gentleman. He said the gate was taken down five hundred years ago. They named a place after something that is not there. I love this country."],
+	"funcionaria_sol": ["The counter is closed. I am out here because there is nothing to do in there.", "The green one? Oh. The green one. Don Segismundo used the last in two thousand and… to order more green ones. It got mislaid."],
+	"funcionaria_sol_after_league": ["They have come! Three pallets of green forms. Now we have nowhere to put them. Storing them needs a form. The pink one."],
+	"rival_liga": ["YOU! They let me in! Eight stamps and the letter. The usher cried.", "I took a number. I do not know what it was: I ate it, out of nerves.", "Never mind. I am first in the League. The first you get, I mean. And the last!"],
+	"rival_liga_lost": ["…", "I did not lose. I came second. Out of two.", "Coslada, San Fernando, Torrejón, a hill, Alcalá, a station with no town, Vallecas and the Puerta del Sol. I have lost in eight places. Do you know how much of the world I have seen, losing?", "Go up. And win, do me the favour. So I can say that only the champion beats me."],
+	"rival_liga_won": ["HA! AT THE PUERTA DEL SOL! Somebody write it down! Usher! USHER!", "…Come back whenever you like. I am not leaving this room. I have a number."],
+	"rival_after_league": ["I am training. Do not talk to me. Next year the League is mine.", "…Listen. Well done. I am not saying it twice. And if you tell anyone, I shall deny it."],
+	"fermin": ["Don Fermín, Councillor for Works Shortly. I shall be with you shortly. The fight will begin shortly and should, in all likelihood, end shortly.", "So will the tunnel. Shortly."],
+	"fermin_lost": ["It has ended ahead of schedule. That has never happened to me before.", "The causes will have to be looked into. I shall commission a report. It will be ready shortly."],
+	"fermin_after": ["La Puntual? Running beautifully. Turning at full power since the first day. The one thing it does not do is move forward, but that is a detail."],
+	"marga": ["Doña Marga, Counters. Have you brought the fight application form? You have not. It does not exist. Then I cannot attend to you.", "…You have nine stamps. And so neatly placed. Very well: I shall fight under protest, and file it afterwards."],
+	"marga_lost": ["Defeat. In triplicate. Sign here, here and here.", "You have no pen. Nobody brings a pen. Take mine. Give it back. Nobody gives it back."],
+	"marga_after": ["I hold four thousand and seventeen noise complaints from one gentleman, all on the blue form. I cannot process any of them: they go on the green. I keep them in order. They are beautiful."],
+	"elvira": ["Doña Elvira, Parks and Benches. This month I have had six reports: a cliff with wings, a mosaic fish, a hill with an eye, a bustard like a bus, a heron of mist and one hill too many.", "I have put a bench in front of each, so that people can look at them sitting down. I do not know what else can be done. And what have you come to ask for, another bench?"],
+	"elvira_lost": ["You have left me like a park in August.", "Go through. And if you see the President, tell him the six reports are still open. And that I am running out of benches."],
+	"elvira_after": ["Those six are not a parks matter. They are older than parks. They were asleep underneath, and something will not let them sleep. I know about that: I live over a bar."],
+	"presidente": ["Don Segismundo. President of the League. I have been in this office since before there was an office: I started with a chair.", "The rules say the President fights last but one. I wrote them, one afternoon when nobody came.", "And now you have come. How vexing, and what a joy. On guard."],
+	"presidente_no": ["As you wish. I am not going anywhere. I have not gone anywhere in forty years."],
+	"presidente_lost": ["Defeated in my own office. It shall be minuted. I write the minutes, so it shall be minuted gracefully.", "Your lillomon, as good as new. By decree. One of the few things I can still do without a form.", "The noise? Ah. Yes. La Puntual. It is a long story. Go up first: the champion is waiting, and he has waited longer than the noise. We shall talk afterwards. That hum has lasted eleven years; it will last five minutes."],
+	"presidente_after": ["Up you go. I shall follow. Slowly: there are forty-two steps and I climb them from memory these days."],
+	"luisin_liga": ["Well, well! You! I knew it was you by the way you came up the stairs: no hurry. I taught you that.", "Up here is not my house. Up here there are rules: level 50, six against six and no tips.", "I gave you all the tips already. That was my mistake. Come on!"],
+	"luisin_liga_again": ["Well, well! The only person who ever beat me. At my house. That was a friendly.", "This is the League: level 50, six against six, rules. Nobody has beaten me here. Ever.", "Don't give me that look. I know I used to say “ever” at home too."],
+	"luisin_liga_won": ["Hey! That was good. You got as far as the clock, and nobody gets this far.", "Go down, heal up and come back. I am staying put: this is the one place in Madrid where you cannot hear the hum. A lie. You can hear it here too."],
+	"luisin_liga_after": ["The President is on his way up. You can hear him counting the steps. He is on thirty."],
+	"name_luisin_liga": "Luisín",
+	"luisin_liga_lost": ["…", "Fine. That happened.", "A new champion. Easily said. It had been so many years that the cup only had room for “again”.", "You know the best part? Tomorrow I have nothing to defend. I mean to sleep until eleven."],
+	"ending_1": ["Footsteps on the stairs. Forty-two. Don Segismundo arrives with the Great Stamp in his arms, like a man carrying a baby."],
+	"ending_2": ["“I hereby proclaim you Champion of the Lillomon League.” THUMP! The Champion's Stamp, on the last page."],
+	"ending_3": ["“And now, the other matter. Stopping La Puntual takes a stop order. The order goes on the green form. And the green form ran out. Ordering green forms takes a green form. That is how we have spent eleven years.”"],
+	"ending_4": ["“But you carry a pass with every stamp on it. Stamp Rules, article one, which I also wrote: ‘A complete pass is worth any form.’ I put it in to save myself the queues. I never thought anybody would complete one.”"],
+	"ending_5": ["Don Segismundo lays your pass on the stop order and stamps over it with both hands. THUMP!"],
+	"ending_6": ["…", "The ground stops humming.", "The clock, stopped for eleven years at five to twelve, strikes twelve. The ball comes down. Nobody has any grapes. It does not matter."],
+	"ending_7": ["Luisín is looking out of the window. “Hey. Come and see this.”", "In the square there are a cliff with wings, a mosaic fish, a hill with one eye open, a bustard like a bus, a heron of mist and a hill that breathes. They are looking up. They are wide awake."],
+	"ending_8": ["“They cannot go back,” says Don Segismundo. “Where they slept there are roundabouts now.”", "“I'll take them,” says Luisín. “What? I have a yard. …I have no yard. I have a balcony. We'll manage. I'll explain it to my mother.”"],
+	"ending_9": ["Luisín takes off his scarf and puts it on you. “This is the good one. The one at home was the spare.”", "“Champion. One champion to another: drop by the house some day. Bring yours. Mine will blow your mind.”"],
+	"ending_9_scarf": ["Luisín looks at your scarf. “You are wearing that one already. It suits you better than me, which is annoying.”", "“Champion. One champion to another: drop by the house some day. Bring yours. Mine will blow your mind.”"],
+	"credits_line": "Lejanías announces: the tunnel to Sol will open shortly.",
+	"tere_after_league": ["You were on the telly! Behind a gentleman with an enormous stamp. I rang the whole block.", "I kept you some tortilla. Champions have supper too."],
+	"funcionario_after_league": ["The green forms have arrived! Three pallets. You may now ask for the blue one. What was it you wanted to complain about?", "…You no longer remember? Only natural. Nine stamps have gone by."],
+	"sign_luisin_puerta": "Luisín's house. A new notice, in felt-tip: “DO NOT RING THE BELL. THEY WAKE UP.”",
+	"luisin_home_after": ["Come in, come in. Mind the tail. Not that one: the other. There are six, you see.", "The fish lives in the bath. The heron, on the balcony: before dawn you cannot see the washing line. The bustard crosses the corridor without looking. And the hill… the hill is the sofa. I no longer have a sofa.", "My mother says it is them or me. Then she made them croquettes."],
+	"luisin_antiguos_offer": ["Want to try them? Level 60. They do not know how to lose: they have not lost in ten thousand years. Nor have they fought, mind."],
+	"luisin_antiguos_no": ["Good thinking. Come in sideways, the hill is in the hall."],
+	"luisin_antiguos_won": ["See? Ten thousand years asleep, and look at them. Come here, I'll heal yours. The heron helps: she gives off a nice chill."],
+	"luisin_antiguos_lost": ["…", "All six. You beat all six. The hill does not believe it: it has shut its eye.", "Here. The cup. It does not fit in the cabinet any more: there is a fish. And it has been yours since the clock: I forgot to hand it over, what with everything."],
+	"luisin_antiguos_again": ["A rematch? Fine. But quietly: the bustard has just dropped off and she wakes up in a foul mood."],
+	"saw_all_antiguos": "A new page in the album: “Old Ones, 6 of 6”.",
+```
+
+Sietelomas "is the sofa" and the hill "in the hall" are the same creature, moving about; Alcarrión
+is the one in the corridor's way when the art is drawn. The house's map does not change: the six
+are in the text and in the fight.
+
+### 9.7 Goals
+
+| Key | Shown while |
+|---|---|
+| `goal_sol` | the Sereno beaten, `seen_sol` not set |
+| `goal_liga` | `seen_sol` set, `league_champion` not set |
+| `goal_antiguos` | `league_champion` set, `luisin` not entered since |
+| `goal_guadalajara` | after that, until the next document gives the game somewhere to go |
+
+### 9.8 Tests to write
+
+- The seven maps pass the map checks. `sol` has no rim exit; its door to `sala_1` is shut with
+  eight stamps and open with nine.
+- Each inner door is shut until its fighter's flag is set; the six are met in order and cannot
+  be skipped; the President heals after his fight and nobody else in the building does.
+- The six teams are exactly the written ones at any stamp count, date or best level (Izan's
+  fight 8 is the one fight of his that is not scaled).
+- Losing any league fight wakes the player at `sol`'s vet with the six flags cleared; walking out
+  and in again without healing keeps them.
+- Beating `luisin_liga` plays `ending_1` to `ending_9`, sets `league_champion`, adds `campeon`
+  (the pass screen still counts nine leader stamps and shows the tenth apart), writes
+  `league_record` once and gives the scarf if the player has none (`ending_9`), else
+  `ending_9_scarf`.
+- A format-6 beta save with `beat_luisin`, the scarf and `champion_record` loads with all three;
+  at the clock Luisín says `luisin_liga_again`; `champion_record` is never rewritten.
+- Before `league_champion`, Luisín at home fights with `champion` at 60 exactly as today; after
+  it, with `champion_after` (the six Antiguos at 60, each holding its signature); beating them
+  sets `beat_antiguos`, gives `copa` and writes `antiguos_record` once.
+- The Antiguos cannot be caught or met wild; the album counts them apart and is complete
+  without them.
+- After `league_champion`: the Sereno, the clerk of El Casco, Tía Tere, the usher, the workman,
+  the clerk of `sol` and Izan say their `_after_league` lines.
+- No team in the document holds Pregonal, Siestal, Chulapal, Adelantón, Paradón or Retrasón.
+- Reference team of six at 48 to 50, one of each of six elements, wins the league on normal
+  about one run in two with a full bag; the same team loses to the Antiguos at 60 nine times
+  in ten, and a team at 60 about half the time.
 
 <!-- S10 -->
 ## 10. Open questions and what could not be verified
 
-todo
+### 10.1 Decisions the owner should make
+
+1. **The order of the stamps is fixed.** `monster-rpg.md` wants the Madrid stamps winnable in
+   any order. From stamp 4 on, each key item opens the next road (bike → lantern → rod → boat →
+   shears → wristband), so the order is the one written. Keeping both would need every leader's
+   road open from Torrejón and the key items given elsewhere.
+2. **111 creatures at the ending, not 150.** 59 new (53 and the 6 Antiguos), at eight a stamp.
+   The other forty are left for Guadalajara. If 150 by the league matters more than the art
+   budget, the cheapest additions are a third stage for the two-stage lines (12 creatures, 36
+   images, about 1.5 US$).
+3. **A sixth key item, the wristband**, is not in the plan: Vallecas needed to give something and
+   the fairground needed a gate.
+4. **The President.** He is "President of the League", a very old man with a white moustache who
+   started "with a chair", and his three councillors have departments that do not exist. But the
+   real building on the square is the seat of the regional government, so a reader may still
+   take him for its president. If that is a risk the owner does not want, the league moves to an
+   invented "Casa de los Sellos" elsewhere on the square and loses nothing but the clock.
+5. **La Puntual and the tunnel.** A joke about public works that never end, with no real
+   company, contract, date or politician. The real commuter railway does reach Sol; the game's
+   Lejanías does not yet. Owner's call whether that is far enough from the real line.
+6. **Plaza de Cervantes** (section 3) is used as the name of a public square, with no statue,
+   character or quotation. It is a place name that carries a real person's name.
+7. **The fair's cable car to Sol** is invented geography (the real cable car of the Casa de
+   Campo goes elsewhere and is not named). The stop "Casa de Campo" of Lejanías is invented too.
+8. **Vallecas' water fight** has no name, date or motto. One child's line ("we have a sea here
+   one day a year; we bring it in buckets") is close in idea to the real festival's motto and
+   can be cut without loss (`chaval_cubo_after`).
+9. **Grapes.** `ending_6` says "nobody has any grapes". It names no broadcast or brand; it is the
+   only nod to New Year's Eve.
+10. **The hermitage path of Los Santos** is "walked up once a year carrying something heavy":
+    no image, brotherhood or date. Cut `sign_ermita`'s second sentence if even that is too near.
+11. **Cubillo is given, not caught** (7.4), which needs E18. The fallback is written there.
+12. **Losing in the league restarts it** (9.1), with one heal after the President. Kinder
+    variants: a heal after every fight, or keeping beaten rooms beaten. The teams were written
+    for the harsh one.
+13. **The cup and the Antiguos' album page** are the only rewards after the ending. Whether the
+    six should ever be catchable (a seventh, post-Guadalajara chapter) is open; here they are not.
+
+### 10.2 What the engine must gain
+
+E1 to E20 in 1.8. The ones the story cannot do without: E1 and E2 (key items and the roads they
+open), E4 (dark maps), E6 (the boat), E9 (glimpses), E12 (Lejanías), E13 and E17 (the league and
+its doors). The ones with a written fallback: E3 (the bike can be only a key), E5 (the rod: drop
+the `fish` lists; Ninfilla becomes the rare one of `ermita`'s grass and Alcionín stays the
+rare one of `riosur`'s), E7 (the shears can be an
+exit's `"item"` instead of an obstacle), E8 (field powers: the six side rewards become plain
+finds), E15 (the two bosses can stand aside from the door and the door use `"after"`), E16, E18,
+E19 (the two kayakers and the rower move to the bank), E20.
+
+### 10.3 What could not be verified
+
+- **The maps were checked by a script of mine, not by the game's tests**, on the maps as parsed
+  back from this document's code blocks. It checks row lengths, the legend, open rims, that
+  people, finds and obstacles stand on standable tiles, that exits land on standable tiles and
+  have a way back, and that everything is reached from the first exit, with banks, stairs and
+  ledges as `field.gd` reads them. With obstacles as walls it also checks that every exit,
+  leader, vet, shop and station is reached with no element obstacle opened (the shears'
+  undergrowth is the one obstacle on a road); that each obstacle hides a find, or is one of the
+  three short cuts (`zanja_carcavas`, `rebano_galiana`, `generador_bruja`); that `riosur`'s far
+  exit is not reached without the boat; and that every door into a dark map asks for the
+  lantern. One trainer (`hortelano_berrocales`) stands behind an obstacle, on purpose. The
+  game's own `field.gd` may still read a tile differently from my copy of its rules.
+- **Stamps 2 and 3 were being built while this was written.** `torrejon`, `parque` and `puente`
+  were not in `maps.gd` yet: `avalon`'s and `garena`'s landings in `torrejon`, and `mejorada`'s
+  south exit, are written against the plan and the layout found, and must be matched to what is
+  merged. The same goes for the encoding of field powers (1.7).
+- **Rivas** has no town study: every place name in section 6 is unverified. **Los Santos'**
+  gypsum, **Valdecarros'** position and **Meco's** "3 km" (the study says about 2 to 3) are
+  marked in their sections.
+- **Difficulty figures** ("about three times in four") are targets for the simulation, not
+  results: nothing was run. The sixth leader (Casimiro) is the one `lillomon-strategy.md`
+  expects to be hardest.
+- **Tile letters with `looks`** (`H`, `M`, `Y`, `U`, the digits, `:` as a stage, `,` as cobwebs)
+  assume a map's `looks` may redraw any letter, as Luisín's room does for its furniture. If
+  `looks` only covers some letters, the pictures become `pictures` entries.
+- **Team consistency** was checked by script against every evolution level, existing and new:
+  no team names a form below the level it appears at or a base form past it; no team holds a
+  forked last form. Wild lists follow the existing maps' habit (a base form may be listed a
+  little past its level; a grown form never below it).
+- **Texts**: every `says`, trainer, sign, find, obstacle kind, map, stamp, key item and species
+  in the maps has its key in both languages (checked by script: 637 keys asked for by the data,
+  none missing; 867 keys written per language, none clashing with a key, an NPC id or an
+  obstacle kind the game already has). Line lengths against the text box were not
+  measured: the long ones (`paqui_after`, `ending_3`, `ending_4`, `luisin_home_after`) may need
+  splitting into more pages.
+- **Actors**: every trainer uses a figure that exists in `maps.gd` today; the eleven new ones
+  (six leaders, the Sereno, three councillors, the President) are in the art list.
+- **`verbenal` is now called Chulapal** in the bestiary; the id is unchanged and this document
+  uses ids.
+
+### 10.4 Names
+
+`python3 scripts/check_names.py`, run from the worktree root on the final text:
+
+- All 59 creature names, all 27 signature names in Spanish and English, the six stamps in both
+  languages, the key items, the six leaders, the Sereno, the President and the three
+  councillors, Izan, Luisín, "La Puntual", "Feria del Lago", "Tren de la Bruja", "Antiguos",
+  "Old Ones", "Lejanías": **161 names checked, 0 hits** (exit 0).
+- Earlier runs while writing: 140 names, 1 hit ("Rocío", a Golden Sun name: the leader of Rivas
+  became Reme); then 6, 10 and 10 names, 0 hits each.
+
+Renamed or dropped by hand, beyond what the script can see: a key-ring creature (too near a
+well-known one: Birretín took its place), a bread-dough creature for Meco (too near a dough
+puppy: the town got a cicada and a clock), a tadpole shrimp (too near a fossil: Charquín is a
+tadpole), "Chicharrón" (too near the game's own Chisparrón: Achicharrón), a cat for the last
+Antiguo (too near a thunder beast: Sietelomas is a lizard). The closest calls left are the fox of
+Los Santos (the genre has several foxes; ours is plaster and crystal) and the dragonfly of Rivas
+(the genre has a dragonfly pair; ours is an aquatic nymph that ends Agua/Rayo). Each stamp's
+table says what its creatures were checked against.
+
+### 10.5 Counts
+
+| | |
+|---|---|
+| New maps | 43 (5 + 6 + 6 + 5 + 4 + 5 + 5 + 7), all written as rows; 3 existing maps changed (`torrejon`, `estacion`, `mejorada`) |
+| New creatures | 59: 53 in lines and the 6 Antiguos (9 + 9 + 9 + 9 + 9 + 9 + 5) |
+| New signatures | 27 |
+| New obstacle kinds | 18: 11 opened by elements or a key item (`barrera`, `brasero`, `candado`, `secano`, `rebano`, `bandada`, `carrizo`, `maleza`, `cierre`, `gato`, `generador`) and 7 field powers (`baliza`, `nidos`, `socavon`, `horno`, `cortado`, `cajas`, `tombola`) |
+| Text keys | 867 in Spanish and 867 in English |
+| Leaders, bosses and league | 6 leaders with 12 helpers, 1 boss, 3 councillors, the President, Luisín twice (the league at 50, home at 60) |
+| Rival fights | 5 (four scaled, one fixed) |
+| Images to draw | 481 with retries, about 19 US$; 341 without (1.9) |
+
 <!-- END -->
