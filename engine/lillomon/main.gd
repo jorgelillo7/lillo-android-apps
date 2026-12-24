@@ -22,6 +22,8 @@ const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
 ## grade stands: none, and what makes the fight harder is a fourth creature and a plan.
 const GRADE_OVER := 0
+## The level of a creature a beaten trainer hands over.
+const BROUGHT_LEVEL := 10
 ## The flag of a player who has been told what a room with no air does.
 const AIR_TOLD := "air_told"
 const HOME := LillomonMaps.HOME
@@ -944,6 +946,10 @@ func _challenge(who: Dictionary) -> void:
 		if id == _rematch_today():
 			await _daily_rematch(who)
 			return
+		if _owes(who):
+			await _say(speaker, face, id + "_brings")
+			await _bring(who)
+			return
 		await _say(speaker, face, id + "_after")
 		if who.get("stamp", "") == last_stamp():
 			await _demo_end()
@@ -990,6 +996,8 @@ func _challenge(who: Dictionary) -> void:
 	await _tell(texts.t("won_money") % prize)
 	if who.has("gives"):
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
+	if _owes(who):
+		await _bring(who)
 	if stamped:
 		LillomonSound.play("levelup")
 		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
@@ -1080,6 +1088,23 @@ static func team_of(who: Dictionary, starter: String) -> Array:
 	if who.has("rival"):
 		team.append([LillomonBestiary.grown(LillomonBestiary.rival_of(starter), int(who.rival)), int(who.rival)])
 	return team
+
+
+## True when beaten trainer `who` has a creature to hand over and has not yet.
+func _owes(who: Dictionary) -> bool:
+	return who.has("brings") and not save.flags.get("brought_" + str(who.id), false)
+
+
+## Trainer `who` hands over their creature, once in a game: to the team, or to the box when it is full.
+func _bring(who: Dictionary) -> void:
+	var friend := _wild(who.brings, BROUGHT_LEVEL)
+	var joined := save.keep(friend)
+	save.flags["brought_" + str(who.id)] = true
+	save.note_owned()
+	_keep()
+	LillomonSound.play("caught")
+	await _tell(texts.t("brought") % friend.name())
+	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
 
 
 ## The team trainer `who` brings against a game begun with `starter` that holds `stamps` stamps, on

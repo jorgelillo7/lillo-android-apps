@@ -3,7 +3,7 @@ Beta 0.18.0
 - An airless crypt under the scrap cathedral
 - Izan waits for you on the iron bridge
 - A minimap with your goal, and a map of the Corredor on your pass
-- 15 new lillomon: 52 in all
+- 18 new lillomon: 55 in all, one of them a gift
 - Ditches, gates, drums and pigeons to clear with your techniques
 - Five young trainers who fight like leaders, with nothing to lose
 - Your saved game goes on where you left it

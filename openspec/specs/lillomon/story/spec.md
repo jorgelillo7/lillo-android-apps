@@ -342,6 +342,12 @@ the gang's pins by name.
 - **WHEN** the fight is won **THEN** the trainer is beaten, coins are paid and the pass names the pin
 - *Verifies:* `test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing`
 
+#### Scenario: Amaya's gift box
+- **WHEN** Amaya is beaten for the first time **THEN** she hands over a Regalín at level 10, to the team or to the box when it is full, once in a game, and it is saved
+- **WHEN** a game that had beaten her before she had one talks to her **THEN** she hands it over then, with no fight
+- *Verifies:* `test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets_it_at_the_next_talk`
+
+
 ### Requirement: A room with no air
 
 A map MAY be a closed room: no creature comes out in it, walking in it SHALL give no breath

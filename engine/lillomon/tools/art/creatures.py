@@ -94,14 +94,17 @@ CREATURES = {
   "callejin": (BABY + "An alley kitten: a round charcoal-grey kitten with a big round head, one ear with a small notch torn out of its tip, very large glossy amber eyes with a big white highlight, a small pink nose, short whiskers, one white sock on one front paw, a short thin tail. It peeks out of a dented grey tin bucket tipped on its side, its front paws resting on the rim. Nothing on its head, no coin, no charm, no collar. Dark element.", "green"),
   "tejagato": (FINAL + "A big sleek charcoal-grey cat sitting upright on two curved terracotta roof tiles, with a darker soot-black smudge across its eyes like a mask, half-lidded glowing amber eyes, a calm sly smile, one white sock on one front paw, one small notch in the tip of one ear, a long tail curled up behind it like a question mark. Nothing on its head, no coin, no charm, no collar. Dark and rock elements.", "green"),
   "tortillin": ("A small creature that is a round thick Spanish potato omelette: a thick round cake shape, golden-yellow with toasted brown patches on its rounded top and sides, one wedge cut out of its front as its wide smiling mouth showing the pale yellow layered potato inside, two big glossy round dark eyes with a big white highlight above it, tiny stubby arms and feet, one small wisp of pale steam rising from its top, sitting on a small plain white plate like a saucer. Earth and fire elements.", "green"),
+  "regalin": (BABY + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A small square gift box creature: a box wrapped in warm cream paper with a bright red ribbon round it and a red bow, standing on two tiny round golden feet as if about to hop. Its lid is lifted a little at one side and from the dark gap two big sparkling eyes peep out, with two small golden star-shaped ears poking up under the lid. No body shown but the box. Light element.", "green"),
+  "lazileo": (MIDDLE + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A sitting lion cub: a big round head, warm cream and golden fur, two golden star-shaped ears, a small fluffy ruff of green and gold tinsel round its neck instead of a mane, soft round paws, a short tail, a red ribbon bow at the back of the ruff. Sweet and huggable. Light element.", "magenta"),
+  "navileon": (FINAL + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A big proud huggable lion standing on four legs: warm cream and golden fur, a huge fluffy mane made of green and gold tinsel, two golden star-shaped ears, a tail of tinsel with one red Christmas bauble at its tip, a string of small coloured fairy lights wound round its legs, two red ribbon bands round its body like the ribbon of a present. Friendly and proud, chest out. Light element.", "magenta"),
 }
 ## A grown form drawn with its first form as a second reference, so the two read as one family.
 FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "urracero": "chatarraca",
-  "somierana": "muellin", "torreon": "torrejin", "vencejet": "vencejin", "tejagato": "callejin"}
+  "somierana": "muellin", "torreon": "torrejin", "vencejet": "vencejin", "tejagato": "callejin", "navileon": "lazileo"}
 ## Read one pixel a cell of the grid they were drawn on, when the picture shows one: shrinking blurs
 ## their eye highlights and cheeks away.
 ON_GRID = {"castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
-  "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin"}
+  "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin", "regalin", "lazileo", "navileon"}
 
 INK = (0, 0, 66)
 

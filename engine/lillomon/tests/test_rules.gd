@@ -958,7 +958,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 52)
+	assert_eq(LillomonBestiary.SPECIES.size(), 55)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1082,7 +1082,7 @@ func _last_forms() -> Array:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 23)
+	assert_eq(finals.size(), 24)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -2267,3 +2267,22 @@ func test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say(
 	assert_gt(float(LillomonTechniques.FAMILIES.somierazo.get("pounce", 1.0)), 1.0, "Somierazo hits harder what is already in a state")
 	for id: String in ["magosto", "vareo", "chapoteo", "rapina", "somierazo", "almenazo", "rasante", "gatuperio"]:
 		assert_eq(LillomonTechniques.signature(str(LillomonTechniques.FAMILIES[id].of)), id)
+
+
+func test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms() -> void:
+	assert_eq(LillomonBestiary.grown("regalin", 15), "regalin")
+	assert_eq(LillomonBestiary.grown("regalin", 16), "lazileo")
+	assert_eq(LillomonBestiary.grown("regalin", 34), "navileon")
+	var sum := func(id: String) -> int:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		return d.hp + d.attack + d.defence + d.speed
+	assert_lt(sum.call("regalin"), sum.call("lazileo"))
+	assert_lt(sum.call("lazileo"), sum.call("navileon"))
+	for first: String in LillomonBestiary.STARTERS:
+		assert_lte(sum.call("navileon"), sum.call(LillomonBestiary.grown(first, LillomonMonster.MAX_LEVEL)), "no stronger than %s's last form" % first)
+	assert_eq(LillomonTechniques.signature("navileon"), "espumillon")
+	assert_eq(LillomonTechniques.FAMILIES.espumillon.state, "deslumbrado", "the tinsel dazzles")
+	for map: String in LillomonMaps.MAPS:
+		for list: String in ["wild", "night", "rare"]:
+			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
+				assert_ne(LillomonBestiary.base_of(str(entry[0]) if entry is Array else str(entry)), "regalin", "it is not met in the grass of %s" % map)

@@ -326,7 +326,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}],
 		"npcs": [
-			{"id": "amaya", "at": [22, 8], "actor": "amaya", "facing": "down", "grade": true, "spares": 1, "gives": "tortilla", "team": [["callejin", 9, ["susto", "mordisco", "amago"]], ["patuco", 10], ["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "picotazo"]]]},
+			{"id": "amaya", "at": [22, 8], "actor": "amaya", "facing": "down", "grade": true, "spares": 1, "brings": "regalin", "team": [["callejin", 9, ["susto", "mordisco", "amago"]], ["regalin", 10, ["destello", "guardia", "embestida"]], ["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "picotazo"]]]},
 			{"id": "ruben", "at": [18, 5], "actor": "ruben", "facing": "down", "grade": true, "spares": 1, "gives": "bocata", "team": [["tortillin", 12, ["lodazo", "ascua", "guardia"]], ["castasca", 12, ["ascua", "embestida", "guardia"]], ["lucerna", 12], ["chivasco", 12, ["ascua", "amago", "pedrada"]]]},
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},

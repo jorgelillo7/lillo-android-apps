@@ -75,6 +75,9 @@ const SPECIES := {
 	"callejin": {"name": "Callejín", "element": "oscuridad", "don": "siesta", "hp": 42, "attack": 52, "defence": 40, "speed": 58, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["coco", 11], ["acecho", 15], ["pedrada", 20], ["zancadilla", 26]], "catch": 0.3, "evolves": "tejagato", "at": 23},
 	"tejagato": {"name": "Tejagato", "element": "oscuridad", "second": "roca", "don": "siesta", "hp": 70, "attack": 84, "defence": 70, "speed": 76, "techniques": [["mordisco", 1], ["susto", 1], ["amago", 5], ["coco", 11], ["acecho", 15], ["pedrada", 20], ["zancadilla", 26]], "catch": 0.3, "evolves": "", "at": 0},
 	"tortillin": {"name": "Tortillín", "element": "tierra", "second": "fuego", "don": "siesta", "hp": 64, "attack": 58, "defence": 66, "speed": 44, "techniques": [["embestida", 1], ["lodazo", 1], ["guardia", 5], ["ascua", 9], ["secarral", 14], ["fogonazo", 19], ["brio", 25]], "catch": 0.15, "evolves": "", "at": 0},
+	"regalin": {"name": "Regalín", "element": "luz", "don": "caparazon", "hp": 46, "attack": 44, "defence": 50, "speed": 42, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "lazileo", "at": 16},
+	"lazileo": {"name": "Lazileo", "element": "luz", "don": "caparazon", "hp": 64, "attack": 64, "defence": 66, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "navileon", "at": 34},
+	"navileon": {"name": "Navileón", "element": "luz", "don": "caparazon", "second": "planta", "hp": 88, "attack": 86, "defence": 84, "speed": 72, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 4], ["clarear", 10], ["mordisco", 14], ["contraluz", 18], ["brio", 26]], "catch": 0.25, "evolves": "", "at": 0},
 }
 
 

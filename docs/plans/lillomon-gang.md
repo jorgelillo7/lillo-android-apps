@@ -31,6 +31,8 @@ Fernando (Rubén means to beat Amaya; he has meant to since March).
 - The fight is a leader's for the rules (changes creature, eats, works on the figures) and for the
   music; the backdrop is the street's.
 - `spares` on the npc: how many of the team's first stay at home while the player has no stamp.
+- `brings` on the npc: the species handed over at the first win, once in a game (Amaya: Regalín, the gift box, which
+  she also fights with; a game that had already beaten her gets it at the next talk).
 - A warning comes before the question. A loss leaves the game where it stood, healed, with nothing
   taken. A win pays coins, a thing and a pin counted on the pass. They join the daily rematches
   with a line of their own.
@@ -46,7 +48,7 @@ with one).
 | Gabriel | 48 | 59 | 41 |
 | Bruno | 37 | 61 | 49 |
 | Emma | 26 | 58 | 20 |
-| Amaya | 30 | 49 | 29 |
+| Amaya | 15 | 52 | 32 |
 | Rubén | 31 | 49 | 54 |
 
 Amaya and Rubén leave the first of their four at home while the player holds no stamp (`spares`),

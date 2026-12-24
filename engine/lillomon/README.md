@@ -1,7 +1,7 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: this version closes at the third stamp, with 52 creatures; the stamps after it are designed
+Scope: this version closes at the third stamp, with 55 creatures; the stamps after it are designed
 in `docs/plans/lillomon-stamps-4-9.md` and not built. The road: choose a hero, pick one of three
 lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
 the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the

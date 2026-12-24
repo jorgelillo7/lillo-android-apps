@@ -94,6 +94,17 @@ for it left as it was. A creature that grows into nothing and from nothing has n
   `test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say`,
   `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
 
+### Requirement: A line that is given, not met
+
+The line of Regalín (Lazileo at 16, Navileón at 34) SHALL be met in no grass: its first form is
+handed over by a trainer. Its last form SHALL be no stronger than a first creature's last form and
+has its own technique, Espumillón, a hit of light that may dazzle.
+
+#### Scenario: the gift box
+- **WHEN** the line is grown **THEN** Regalín is Lazileo at 16 and Navileón at 34, each stronger than the one before and the last no stronger than any first creature's last form
+- **WHEN** the maps' grass is listed **THEN** none of it holds the line
+- *Verifies:* `test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms`
+
 ### Requirement: Dons
 
 Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or

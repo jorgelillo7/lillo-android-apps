@@ -2936,3 +2936,34 @@ func test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing() -
 	assert_not_null(pins, "the pass counts the gang's pins")
 	assert_string_contains(pins.text, "Amaya")
 	assert_string_contains(pins.text, "1")
+
+
+func test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets_it_at_the_next_talk() -> void:
+	game.screens.close()
+	game.save = _game_of_0_15()
+	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("acequion", 60)]
+	game.save.box = []
+	game._enter_world()
+	await _play(_free)
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_true(game.battle_view.battle.foes.any(func(m: LillomonMonster) -> bool: return LillomonBestiary.base_of(m.species) == "regalin"), "she fights with one herself")
+	await _play(_free)
+	assert_true(game.save.flags.get("brought_amaya", false))
+	assert_eq(game.save.party.size(), 3)
+	assert_eq(game.save.party[2].species, "regalin")
+	assert_eq(game.save.party[2].level, game.BROUGHT_LEVEL)
+	assert_true(game.save.caught.has("regalin"), "and it counts as owned")
+	assert_eq(LillomonSave.load_from().party.size(), 3, "saved with it")
+	_talk_to("realsitio", "amaya")
+	await _play(_free)
+	assert_eq(game.save.party.size() + game.save.box.size(), 3, "once in a game")
+	game.save.party = [LillomonMonster.new("murallon", 60)]
+	game.save.flags.erase("brought_amaya")
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("amaya_brings"), "beaten before the box existed, she has it ready")
+	await _play(_free)
+	assert_false(game.battle_view.visible)
+	assert_eq(game.save.party.size(), 2)
+	assert_eq(game.save.party[1].species, "regalin")

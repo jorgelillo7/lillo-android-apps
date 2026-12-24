@@ -136,6 +136,8 @@ const FAMILIES := {
 	"rasante": {"es": "Rasante", "en": "Low Pass", "of": "vencejet", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "first": true},
 	"gatuperio": {"es": "Gatuperio", "en": "Alley Mischief", "of": "tejagato", "element": "oscuridad", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"espumillon": {"es": "Espumillón", "en": "Tinsel Whirl", "of": "navileon", "element": "luz", "power": [55, 80, 135], "cost": [6, 10, 16],
+		"state": "deslumbrado", "chance": [40, 50, 60]},
 }
 
 
