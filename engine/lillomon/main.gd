@@ -20,8 +20,8 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
-## grade stands.
-const GRADE_OVER := 1
+## grade stands: none, and what makes the fight harder is a fourth creature and a plan.
+const GRADE_OVER := 0
 ## The flag of a player who has been told what a room with no air does.
 const AIR_TOLD := "air_told"
 const HOME := LillomonMaps.HOME
@@ -119,6 +119,8 @@ var _shown_day := -1
 var clock := func() -> int: return Time.get_time_dict_from_system().hour
 ## True from a lost fight, settled as it ends, until the player wakes.
 var _waking := false
+## True while the fight is one whose loss leaves the player where they stand, healed.
+var _stays := false
 ## The picture behind the leader's fight that comes.
 var _hall := LEADER_SCENE
 
@@ -973,10 +975,10 @@ func _challenge(who: Dictionary) -> void:
 			save.give({who.gives: 1})
 		if stamped:
 			save.stamps.append(who.stamp)
+	_stays = graded
 	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.actor, false, false, settle)
+	_stays = false
 	if not won and graded:
-		save.heal()
-		_keep()
 		await _say(speaker, face, id + "_won")
 		await _tell(texts.t("grade_lost"))
 		return
@@ -1128,7 +1130,9 @@ func _demo_end() -> void:
 ## Settles a fight that left nobody standing: the saved game is already healed where the team last
 ## rested, and [method _wake] takes the player there.
 func _fall() -> void:
-	if save.worn_out():
+	if save.worn_out() and _stays:
+		save.heal()
+	elif save.worn_out():
 		_waking = true
 		save.wake()
 

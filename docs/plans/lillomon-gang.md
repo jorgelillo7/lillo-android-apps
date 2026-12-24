@@ -25,7 +25,7 @@ Fernando (Rubén means to beat Amaya; he has meant to since March).
 ## Rules
 
 - Key `grade` on the map's npc. The team is written at the first leader's level and grows with the
-  stamps held: its strongest stands `GRADE_OVER` (1) over the leader of the moment
+  stamps held: its strongest stands `GRADE_OVER` (0 today) over the leader of the moment
   (`Game.challenge_team`). A third element in a team member is the techniques planned for it
   (`Game.with_plan`).
 - The fight is a leader's for the rules (changes creature, eats, works on the figures) and for the

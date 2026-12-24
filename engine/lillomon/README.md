@@ -1,12 +1,14 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: the demo closes at the
-first stamp; the first full release is three stamps and 50 to 60 creatures, finished well, before
-anything larger. The demo: choose a hero, pick one of three lillomon at Aunt Tere's
-farm, fight the rival, catch three wild ones in Coslada, win the rematch at the station, cross to
-San Fernando and beat the leader Hilaria for the Cloth Stamp. A closing screen then asks for
-feedback, and both towns stay open.
+Scope: this version closes at the third stamp, with 52 creatures; the stamps after it are designed
+in `docs/plans/lillomon-stamps-4-9.md` and not built. The road: choose a hero, pick one of three
+lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
+the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the
+olive grove to Mejorada and cross the crypt under the scrap cathedral to Sole's Scrap Stamp; cross
+the iron bridge to Torrejón and beat Máximo in Parque Europa for the Model Stamp. A closing screen
+then asks for feedback, and everything walked stays open. Five young trainers in the first towns
+fight at a leader's grade and can wait (`docs/plans/lillomon-gang.md`).
 
 Commands and the demo's checks are in [OPERATIONS.md](OPERATIONS.md), the look in
 [DESIGN.md](DESIGN.md), the versions in [release-notes.md](release-notes.md) and the behaviour in

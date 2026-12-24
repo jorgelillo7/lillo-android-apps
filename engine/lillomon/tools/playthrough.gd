@@ -159,6 +159,7 @@ func _init() -> void:
 ## whole and fed before each: what the choices in a fight are worth, apart from training.
 ## The first leader and each trainer of a leader's grade against the same teams: the one a game has
 ## when it reaches the first leader (GRADE_AT[0]) and, with one stamp, the one it has on the Vega.
+const GRADE_RUNS := 150
 const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1]]
 
 
@@ -168,10 +169,10 @@ func _grades() -> void:
 			print("== grade, %s, lead at %d with %d stamp(s): fights won of 100, by bot" % [difficulty, at[0], at[2]])
 			for id: String in (["hilaria"] if at[2] == 0 else ["sole"]) + LillomonMaps.graded():
 				var line := "   %-10s" % id
-				for bot: String in POLICIES + ["builder"]:
+				for bot: String in ["naive", "thinker", "builder"]:
 					policy = bot
 					var won := 0
-					for run in 300:
+					for run in GRADE_RUNS:
 						rng.seed = hash([id, run])
 						var save := LillomonSave.new()
 						save.difficulty = difficulty
@@ -184,7 +185,7 @@ func _grades() -> void:
 						save.give({LillomonItems.BOCATA: 1 + int(at[2])})
 						if _fight(save, _team(id, save, true), false, true):
 							won += 1
-					line += "  %s %3d" % [bot, roundi(won / 3.0)]
+					line += "  %s %3d" % [bot, roundi(won * 100.0 / GRADE_RUNS)]
 				print(line)
 
 

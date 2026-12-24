@@ -17,7 +17,7 @@ Status of this document, section by section:
 | 4 | Stamp 6, Los Santos de la Humosa | done |
 | 5 | Stamp 7, Meco | done |
 | 6 | Stamp 8, Rivas-Vaciamadrid | done |
-| 7 | Stamp 9, Vallecas | todo |
+| 7 | Stamp 9, Vallecas | done |
 | 8 | The fairground at night | todo |
 | 9 | The league, the President and Luisín | todo |
 | 10 | Open questions and what could not be verified | todo |
@@ -36,7 +36,7 @@ fairground's. A leader hands the key item with the stamp, in the same breath as 
 | 4 | Paracuellos de Jarama | done | Amparo, retired air-traffic controller | Viento | 23 | Bici (`bici`) | the cycle lane from Torrejón to Alcalá; the ride down the cliff and home over the Viveros bridge |
 | 5 | Alcalá de Henares | done | Fulgencio, beadle of the university (he has every key and turns off every light) | Luz | 27 | Linterna (`linterna`) | the Roman galleries under the town, which come out south of the river |
 | 6 | Los Santos de la Humosa | done | Casimiro, plasterer | Tierra | 31 | Caña (`cana`) | fishing in river, lagoon and pond; nothing on the main road |
-| 7 | Meco | `hogaza` · Sello de la Hogaza / Loaf Stamp | Candela, baker | Fuego | 35 | Barca (`barca`) | the Jarama south of Mejorada, down to Rivas |
+| 7 | Meco | done | Candela, baker | Fuego | 35 | Barca (`barca`) | the Jarama south of Mejorada, down to Rivas |
 | 8 | Rivas-Vaciamadrid | `carrizo` · Sello del Carrizo / Reed Stamp | Reme, keeper of the lagoons | Agua | 39 | Tijeras (`tijeras`) | the overgrown building plots of Valdecarros, the way into Vallecas |
 | 9 | Vallecas | `barrio` · Sello del Barrio / Neighbourhood Stamp | Paqui, the neighbourhood's electrician and sound technician | Rayo | 43 | Pulsera (`pulsera`), a wristband for the fair | the gate of the fairground |
 
@@ -121,7 +121,7 @@ beats the player's (grown to its level); levels follow the player's best, as tod
 | 4 | `cuesta` `[12, 6]`, half-way down the cliff, on a bike of his own | done | RIVAL best−1, trasnochon best−2, vencejín's line best−2, cernillo's line best−3 |
 | 5 | `alcala`, under the arcades | done | RIVAL best−1, trasnochon best−2, vencejet best−2, radiogrillo best−3 |
 | 6 | `apeadero`, on the platform, waiting for a train | done | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−3 |
-| 7 | `villa`, at Vallecas' station (his train did come) | on arriving from Valdecarros | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 |
+| 7 | `villa`, at Vallecas' station (his train did come) | done | RIVAL best−1, trasnochon best−1, vencejet best−1, radiogrillo best−2, incunablo best−2 |
 | 8 | `sala_1`, the first fight of the league | — | RIVAL 46, trasnochon 45, vencejet 45, radiogrillo 45, incunablo 44, mangaviento 44 |
 
 He softens as he goes: from "aparta o pelea" to keeping the player's seat on the train. He never
@@ -148,7 +148,7 @@ clue that points west.
 | 4 | Cortadón, over the cliff at dusk | done |
 | 5 | Teselonte, in the galleries: a mosaic with a hole the shape of a fish | done |
 | 6 | Alcarrión, in the gullies | done |
-| 7 | Avutarca, crossing the road to the station | the bread rises by itself when the ground hums |
+| 7 | Avutarca, crossing the road to the station | done |
 | 8 | Martinebla, on the lagoon at dawn | Reme has measured the rings on the lagoon: north-west, some fifteen kilometres, under the Puerta del Sol; a works notice names the tunnel and its machine |
 | 9 | Sietelomas, on the Cerro: one evening there are eight hills | the lights of the neighbourhood dip each time the machine turns |
 | Fairground | — | the night watchman has complained of the noise every night for eleven years, on the blue form |
@@ -167,7 +167,7 @@ towns, where the plan already wants "rarer creatures" (open question 2).
 | 4 | cernillo → planeon → mangaviento; maletin → extravion; antenillo → radiogrillo; estelilla | done |
 | 5 | almendrin → garrapinon; legionin → centuron → pretorion; cuartillo → incunablo; birretin | done |
 | 6 | raposin → raposal; yesin → cristalejo → rosayeso; espartin → alpargaton; miliarin | done |
-| 7 | chicharrin → achicharron → caniculon; retrasin → adelanton / paradon / retrason (by temperament); charquin | 4 |
+| 7 | chicharrin → achicharron → caniculon; retrasin → adelanton / paradon / retrason (by temperament); charquin | done |
 | 8 | ninfilla → libelin → libelulon; juncalin → espadanon; gravilla → graveron; alcionin | 3 |
 | 9 | cubillo → barrenon → bocarriega; altavocin → bafleton; garabato → grafiton; atardecin | 3 |
 | Fairground | churrin → porrazo; caballitin → tiovivon; escobruja | 2 |
@@ -203,7 +203,7 @@ kind needs four texts (`<kind>_face`, `_hint`, `_strength`, `_opened` with two `
 | 4 | `barrera`: rayo, metal, 1 · `compuerta` on the meadows' channel: viento, rayo, 1 | done | Relampardal's Tormentón wakes a dead radio beacon (`baliza`) |
 | 5 | `brasero`: fuego, rayo, 1 · `oscuro` in the galleries · `candado`: metal, roca, 1 | done | Campanaria's Campanada rings the storks off a roof walk (`nidos`) |
 | 6 | `zanja` · `secano`: agua, planta, 1 | done | Barrizal's Atasco fills a washed-out path with mud (`socavon`) |
-| 7 | `rebano` (sheep in the way): agua, planta, 2 · `bandada` (birds on the seed): oscuridad, viento, 2 | rebano, bandada | Hornazo's Hornada fires the village's old bread oven (`horno`) |
+| 7 | `rebano` (sheep in the way): agua, planta, 2 · `bandada` (birds on the seed): oscuridad, viento, 2 | done | Hornazo's Hornada fires the village's old bread oven (`horno`) |
 | 8 | `compuerta` · `carrizo` (a wall of reeds): metal, planta, 2 | carrizo | Sedalia's Maraña throws a silk line across a gap in the cliff (`cortado`) |
 | 9 | `cierre` (a shutter): rayo, metal, 2 · `gato`: oscuridad, agua, 2 | cierre, gato | Bidoncol's Bidonazo flattens a wall of stacked crates (`cajas`) |
 | Fairground | `generador`: rayo, fuego, 2 (one a ride) | generador | Trasnochón's Trasnochada slips through the shutter of a closed booth (`caseta`) |
@@ -2899,7 +2899,594 @@ box cannot strike through, the line reads "Fin de obra: 2011, 2015, 2019, en bre
 <!-- S7 -->
 ## 7. Stamp 9: Vallecas
 
-todo
+West of the cliffs the city begins before it has been built: streets, lamp posts and zebra
+crossings laid out for flats that never came, and undergrowth that took the plots instead. The
+shears open it. Beyond are the old village of Vallecas with its station (inside the place, as Izan
+points out), the avenue, a neighbourhood that throws water at itself every summer, and the park
+of the seven hills, where the last leader is setting up the sound for a concert as the sun goes
+down. She is the one who knows where the cables go.
+
+Kept from the study: Villa de Vallecas as the old village with its church and Lejanías; the
+avenue (Avenida de la Albufera, a public street name); Palomeras as the neighbourhood; the Cerro
+del Tío Pío and its seven hills with the view of the whole city at sunset; the summer water fight
+as "a water fight", with no name, date or slogan; Valdecarros as the unbuilt development.
+**Not used**: the football club, its ground and its colours; any band, singer or venue; the
+festival's name and motto; the market's and the bars' names; the metro's brand (a closed mouth
+with a guard is all there is). **Unverified**: that Valdecarros lies between Rivas' cliffs and
+the Villa (the study places it south-east of the Villa; the map joins them directly).
+
+### 7.1 Maps
+
+| Id | Real place | Size | What is on it | Exits |
+|---|---|---|---|---|
+| `valdecarros` | Valdecarros | 32×18 | route: a grid of empty streets, five plots of tall grass, a fence across the west with the undergrowth in its one gap (`maleza`: the shears), a site hut behind a shutter (`cierre`: rayo or metal, rank 2) with a find; 3 trainers | E `cantiles`, W `villa` |
+| `villa` | Villa de Vallecas | 36×20 | town: Lejanías, church with a tower, shop, vet, the square; 1 trainer; Izan on the platform | E `valdecarros`, W `albufera` |
+| `albufera` | Avenida de la Albufera | 30×16 | a street of blocks: the closed metro mouth and its guard, 2 trainers; no wild creatures | E `villa`, N `tiopio`, S `palomeras` |
+| `palomeras` | Palomeras | 26×18 | the neighbourhood's square in the middle of the water fight: 3 trainers with buckets; a yard behind a cat that will not move (`gato`: oscuridad or agua, rank 2) with a find; grass | N `albufera` |
+| `tiopio` | Cerro del Tío Pío | 30×20 | the park: a path, four slopes of grass, two flights of stairs to the hilltop (a bank), the stage with Paqui after her two riggers, a corner behind stacked crates only Bidonazo flattens (side reward), the glimpse of Sietelomas; 3 trainers | S `albufera` |
+
+The leader stands outdoors for once: the stage is the `:` ground of the hilltop, drawn as
+boards (`looks`), and the fight's backdrop is the city at sunset.
+
+```gdscript
+	"valdecarros": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"Tccc.f..aa.....UU.....aa.......T",
+			"T....f.laa...........laa.,,,,,.T",
+			"T....f..aaaaaaaaaaaaaaaa.,,,,,.T",
+			"T.......aa.,,,,,,,,,,.aa.,,,,,.T",
+			"Tc.U.f..aal,,,,,,,,,,.aa.,,,,,.T",
+			"Tfffff..aa.,,,,,,,,,,.aa.,,,,,.T",
+			"T....f..aa............aa..s.O..T",
+			"aaaaafaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T....fs.aas...........aa.......T",
+			"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
+			"T.,,,f,.aal,,,,,,,,,,.aal,,,,,.T",
+			"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
+			"T.,,,f,.aaaaaaaaaaaaaaaa.,,,,,.T",
+			"T.,,,f,.aa............aa.,,,,,.T",
+			"T....fo.aa....b.......aa..o....T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [31, 8], "to": "cantiles", "land": [1, 9]}, {"at": [31, 9], "to": "cantiles", "land": [1, 10]}, {"at": [0, 8], "to": "villa", "land": [34, 10]}, {"at": [0, 9], "to": "villa", "land": [34, 11]}],
+		"npcs": [
+			{"id": "aparejador", "at": [20, 7], "actor": "funcionario", "facing": "down", "team": [["somierana", 38], ["torreon", 38]], "gives": "bocata"},
+			{"id": "grafitera", "at": [12, 10], "actor": "chavala", "facing": "up", "team": [["garabato", 38], ["tejagato", 38]], "gives": "palomitas"},
+			{"id": "chatarrero_valdecarros", "at": [24, 15], "actor": "chatarrero", "facing": "left", "team": [["urracero", 38], ["bidoncol", 39]], "gives": "tortilla"},
+		],
+		"finds": [{"id": "find_caseta_obra", "at": [2, 4], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_caseta_obra"}, {"id": "find_valdecarros", "at": [28, 4], "item": "palomitas"}],
+		"obstacles": [{"id": "maleza_valdecarros", "at": [5, 9], "kind": "maleza", "item": "tijeras"}, {"id": "cierre_valdecarros", "at": [5, 4], "kind": "cierre", "elements": ["rayo", "metal"], "rank": 2}],
+		"signs": [{"at": [26, 7], "text": "sign_valdecarros_1"}, {"at": [10, 10], "text": "sign_valdecarros_2"}, {"at": [6, 10], "text": "sign_maleza"}], "pictures": {},
+		"wild": ["garabato", "achicharron", "raposal", "radiogrillo"], "night": ["trasnochon"], "rare": "atardecin", "levels": [35, 38],
+	},
+```
+
+```gdscript
+	"villa": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"tttttttttttttttttttttttttttttttttttt",
+			"tttttttttttttttttttttttttttttttttttt",
+			"TppppppppppppppppppppppppppppppppppT",
+			"T..RRRR............................T",
+			"T..RRRR...RRRRRRR...RRRR...RRRR..o.T",
+			"T..BWDB...RRRRRRR...RRRR...RRRR....T",
+			"T...aa..s.BWWDWWB...BWDB...BWDB....T",
+			"T...aa..hh...aa......aa..h..aa.....T",
+			"T...aa.......aa..s...aa.....aa.....T",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"T..........lxxxxxxxxxxl............T",
+			"T..RRRRR....xxxxxxxxxx....RRRRR....T",
+			"T..RRRRR....xxxxFxxxxx....RRRRR..T.T",
+			"T..BWDWB....xxxxxxxxxx....BWDWB....T",
+			"T..........bxxxxxxxxxxb............T",
+			"T.o......UU.............v..........T",
+			"T......................s...........T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [35, 10], "to": "valdecarros", "land": [1, 8]}, {"at": [35, 11], "to": "valdecarros", "land": [1, 9]}, {"at": [0, 10], "to": "albufera", "land": [28, 7]}, {"at": [0, 11], "to": "albufera", "land": [28, 8]}],
+		"npcs": [
+			{"id": "taquillero_villa", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_villa", "station": true},
+			{"id": "tendero_villa", "at": [22, 8], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "vet_villa", "at": [29, 8], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "repartidor", "at": [18, 9], "actor": "chaval", "facing": "down", "team": [["barrenon", 38], ["vencejet", 39]], "gives": "cantimplora"},
+			{"id": "abuelo_villa", "at": [23, 14], "actor": "abuelo", "facing": "left", "name": "abuelo", "says": "abuelo_villa"},
+			{"id": "vecina_villa", "at": [14, 17], "actor": "vecina", "facing": "up", "name": "vecina", "says": "vecina_villa"},
+			{"id": "nino_villa", "at": [10, 14], "actor": "nino", "facing": "right", "name": "nino", "says": "nino_villa"},
+		],
+		"finds": [{"id": "find_villa", "at": [33, 17], "item": "tortilla"}],
+		"signs": [{"at": [8, 7], "text": "sign_estacion_villa"}, {"at": [17, 9], "text": "sign_villa"}, {"at": [23, 18], "text": "sign_plaza_villa"}], "pictures": {"3,4": "apeadero_4", "10,5": "iglesia_torre_7", "20,5": "shop_4", "27,5": "vet_4", "3,13": "casa_5", "26,13": "casa_5"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"albufera": {
+		"rows": [
+			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
+			"T.............aa.............T",
+			"T.............aas............T",
+			"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
+			"T.RRRRR..RRRRRaaRRRRR..RRRRR.T",
+			"T.BWWWB..BWWWBaaBWWWB..BWWWB.T",
+			"TMsxxxxlxxxxxsaaxxxxxlxxxxxxxT",
+			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"Taaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"TxxxxxxxbxxxxxxlxxxxxxxxxxxxxT",
+			"T.RRRRR..aaaaa..RRRRR..RRRRR.T",
+			"T.RRRRR..aaaaa..RRRRR..RRRRR.T",
+			"T.BWWWB..aaaaa..BWWWB..BWWWB.T",
+			"T........aaaaas.............oT",
+			"T..v.....aaaaa........U......T",
+			"TTTTTTTTTTTaaTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [29, 7], "to": "villa", "land": [1, 10]}, {"at": [29, 8], "to": "villa", "land": [1, 11]}, {"at": [14, 0], "to": "tiopio", "land": [14, 18]}, {"at": [15, 0], "to": "tiopio", "land": [15, 18]}, {"at": [11, 15], "to": "palomeras", "land": [12, 1]}, {"at": [12, 15], "to": "palomeras", "land": [13, 1]}],
+		"npcs": [
+			{"id": "patinadora_albufera", "at": [6, 7], "actor": "patinadora", "facing": "right", "team": [["altavocin", 38], ["tejagato", 39]], "gives": "palomitas"},
+			{"id": "senora_carro", "at": [21, 9], "actor": "senora", "facing": "up", "team": [["pregonal", 39], ["castanazo", 39], ["olivarro", 39]], "gives": "tortilla"},
+			{"id": "jubilado_albufera", "at": [9, 6], "actor": "jubilado", "facing": "down", "name": "jubilado", "says": "jubilado_albufera"},
+			{"id": "madre_albufera", "at": [22, 6], "actor": "madre", "facing": "down", "name": "madre", "says": "madre_albufera"},
+			{"id": "guardia_metro", "at": [1, 9], "actor": "guardia", "facing": "right", "name": "guardia", "says": "guardia_metro"},
+		],
+		"signs": [{"at": [13, 6], "text": "sign_albufera"}, {"at": [2, 6], "text": "sign_metro"}, {"at": [14, 13], "text": "sign_palomeras_abajo"}, {"at": [16, 2], "text": "sign_cerro_arriba"}], "pictures": {"2,3": "bloque_5", "9,3": "bar_5", "16,3": "bloque_5", "23,3": "mercado_5", "2,10": "bloque_5", "16,10": "bloque_5", "23,10": "bloque_5"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+```
+
+```gdscript
+	"palomeras": {
+		"rows": [
+			"TTTTTTTTTTTTaaTTTTTTTTTTTT",
+			"T.RRRRR.....aa..RRRRR....T",
+			"T.RRRRR...h.aa..RRRRR....T",
+			"T.BWWWB.v...aa..BWWWB.cccT",
+			"T...........aas..........T",
+			"TaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"TaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"T................s.......T",
+			"T......lxxxxxxxxxxl......T",
+			"TRRRRR..xxxxxxxxxx..RRRRRT",
+			"TRRRRR..xxxxFFxxxx..RRRRRT",
+			"TBWWWB..xxxxxxxxxx..BWWWBT",
+			"T.......xxxxxxxxxx.......T",
+			"T......bxxxxxxxxxxb.fffffT",
+			"T,,,,,..............,,,,,T",
+			"T,,,,,.............f,,,,,T",
+			"T,,,,,...UU....o...f,,,,,T",
+			"TTTTTTTTTTTTTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [12, 0], "to": "albufera", "land": [11, 14]}, {"at": [13, 0], "to": "albufera", "land": [12, 14]}],
+		"npcs": [
+			{"id": "chaval_cubo", "at": [9, 9], "actor": "chaval", "facing": "right", "team": [["barrenon", 39], ["anadon", 39]], "gives": "cantimplora"},
+			{"id": "chavala_manguera", "at": [16, 12], "actor": "chavala", "facing": "left", "team": [["barrenon", 39], ["acequion", 40]], "gives": "cantimplora"},
+			{"id": "vecino_balcon", "at": [13, 7], "actor": "vecino", "facing": "down", "team": [["barrenon", 40], ["graveron", 40]], "gives": "bocata"},
+			{"id": "abuela_palomeras", "at": [6, 7], "actor": "abuela", "facing": "right", "name": "abuela", "says": "abuela_palomeras"},
+			{"id": "nina_palomeras", "at": [11, 14], "actor": "nina", "facing": "up", "name": "nina", "says": "nina_palomeras", "gives_lillomon": ["cubillo", 10], "after": ["chaval_cubo", "chavala_manguera", "vecino_balcon"]},
+		],
+		"finds": [{"id": "find_gato", "at": [22, 15], "item": "tortilla", "gives": {"tortilla": 2, "palomitas": 3}, "text": "found_gato"}, {"id": "find_palomeras", "at": [2, 15], "item": "cantimplora"}],
+		"obstacles": [{"id": "gato_palomeras", "at": [19, 14], "kind": "gato", "elements": ["oscuridad", "agua"], "rank": 2}],
+		"signs": [{"at": [14, 4], "text": "sign_palomeras"}, {"at": [17, 7], "text": "sign_fuente_barrio"}], "pictures": {"2,1": "bloque_5", "16,1": "bloque_5", "1,9": "bloque_5", "20,9": "bloque_5"},
+		"wild": ["barrenon", "altavocin", "tejagato", "garabato"], "night": ["trasnochon"], "rare": "", "levels": [35, 38],
+	},
+```
+
+```gdscript
+	"tiopio": {
+		"rows": [
+			"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+			"TiiiiijiiiiiiiiiiiiiiiiiiiiiiT",
+			"TiiiiijiiOil::::::liiiiiiiiOiT",
+			"TiiiiiiiiiiH::::::HiiiiiiiiiiT",
+			"TiiiiijiiiiiiiiiiiiiiiiiiiiiiT",
+			"TjjjjjjiiiiiiiiiiiiiiiiiiOiiiT",
+			"TiiiiiiiiiiiiiiiiiiiiiiiiiiiiT",
+			"TiiiiiiiiiiiiiiiiiiiiiiiiiiiiT",
+			"TiiiiiiiiiiisiiiiiiiiiiiiiiiiT",
+			"T^^^^^^^Q^^^^^^^^^^^^Q^^^^^^^T",
+			"T.,,,....,,,........,,,...,,,T",
+			"T.,,,....,,,........,,,...,,,T",
+			"T......................s.....T",
+			"TaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"TaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+			"T.............aas............T",
+			"T.....b.......aa......b......T",
+			"T..T......v...aa...o......T..T",
+			"T.............aa.............T",
+			"TTTTTTTTTTTTTTaaTTTTTTTTTTTTTT",
+		],
+		"exits": [{"at": [14, 19], "to": "albufera", "land": [14, 1]}, {"at": [15, 19], "to": "albufera", "land": [15, 1]}],
+		"npcs": [
+			{"id": "paqui", "at": [15, 3], "actor": "paqui", "facing": "down", "team": [["relampardal", 40], ["verbenal", 41], ["radiogrillo", 41], ["libelulon", 42], ["bafleton", 43]], "stamp": "barrio", "key": "pulsera", "scene": "tiopio", "needs": ["montador", "tecnica_luces"]},
+			{"id": "montador", "at": [13, 5], "actor": "obrero", "facing": "down", "team": [["bafleton", 40], ["bidoncol", 40]]},
+			{"id": "tecnica_luces", "at": [17, 5], "actor": "soldadora", "facing": "down", "team": [["farolera", 40], ["verbenal", 41]]},
+			{"id": "corredor_cerro", "at": [18, 13], "actor": "corredor", "facing": "down", "team": [["radiogrillo", 39], ["campanaria", 40]], "gives": "cantimplora"},
+			{"id": "pareja_atardecer", "at": [22, 6], "actor": "joven", "facing": "left", "team": [["atardecin", 39], ["farolera", 40]], "gives": "palomitas"},
+			{"id": "guitarrista", "at": [7, 12], "actor": "viajero", "facing": "down", "team": [["altavocin", 39], ["verbenal", 40]], "gives": "bocata"},
+		],
+		"finds": [{"id": "find_cajas", "at": [3, 2], "item": "tortilla", "gives": {"tortilla": 4, "chupete": 2}, "text": "found_cajas"}, {"id": "find_tiopio", "at": [24, 7], "item": "palomitas"}],
+		"obstacles": [{"id": "cajas_tiopio", "at": [6, 3], "kind": "cajas", "technique": "bidonazo"}],
+		"sightings": [{"id": "sietelomas", "at": [15, 10], "species": "sietelomas", "text": "saw_sietelomas"}],
+		"signs": [{"at": [16, 15], "text": "sign_tiopio"}, {"at": [12, 8], "text": "sign_escenario"}, {"at": [23, 12], "text": "sign_siete"}], "pictures": {},
+		"looks": {"H": "bafle", ":": "tarima"},
+		"wild": ["altavocin", "garabato", "vencejet", "achicharron"], "night": ["trasnochon"], "rare": "atardecin", "levels": [36, 39],
+	},
+```
+
+### 7.2 Story beats
+
+1. Valdecarros: the shears cut the way in; a surveyor still carries the plans of flats that are
+   "about to start". Goal: `goal_vallecas`.
+2. Villa de Vallecas: Izan steps off a train, delighted: the station is inside the place. Fight 7.
+   When he loses he says where he is going next: the league. "With eight stamps and a letter
+   from my mother."
+3. The avenue: the street lights dip all at once, every few minutes. Nobody looks up any more.
+4. Palomeras: the water fight. Three neighbours with buckets, and no way through the square
+   without getting wet.
+5. The hill at dusk: the riggers, then Paqui at her mixing desk. Goal: `goal_barrio`. On the way
+   up, the player counts the hills: there are eight, and the eighth breathes (`saw_sietelomas`).
+6. She stamps the pass and hands over a staff wristband. She has followed the dip in the voltage
+   along the lines: it comes from under Sol. The league is at Sol too, in the building with the
+   clock, and its street door has been closed for works for years; the way in is from above, by
+   the old cable car of the fairground she keeps the wiring of. Lejanías now sells a ticket to
+   "Casa de Campo". Goal: `goal_feria` (section 8).
+
+### 7.3 People and teams
+
+Leader levels are written for eight stamps held.
+
+| Id (name) | Actor | Where | Team | Gives |
+|---|---|---|---|---|
+| `paqui` (Paqui), leader | `paqui` (new art) | `tiopio`, on the stage | relampardal 40, verbenal 41, radiogrillo 41, libelulon 42, bafleton 43 | stamp `barrio`, key `pulsera` |
+| `montador` (Chema), helper | `obrero` | `tiopio` | bafleton 40, bidoncol 40 | — |
+| `tecnica_luces` (Lore), helper | `soldadora` | `tiopio` | farolera 40, verbenal 41 | — |
+| `aparejador` (Ramiro) | `funcionario` | `valdecarros` | somierana 38, torreon 38 | bocata |
+| `grafitera` (Noa) | `chavala` | `valdecarros` | garabato 38, tejagato 38 | palomitas |
+| `chatarrero_valdecarros` (Julio) | `chatarrero` | `valdecarros` | urracero 38, bidoncol 39 | tortilla |
+| `repartidor` (Kevin) | `chaval` | `villa` | barrenon 38, vencejet 39 | cantimplora |
+| `patinadora_albufera` (Jenny) | `patinadora` | `albufera` | altavocin 38, tejagato 39 | palomitas |
+| `senora_carro` (Puri) | `senora` | `albufera` | pregonal 39, castanazo 39, olivarro 39 | tortilla |
+| `chaval_cubo` (Yeray) | `chaval` | `palomeras` | barrenon 39, anadon 39 | cantimplora |
+| `chavala_manguera` (Aitana) | `chavala` | `palomeras` | barrenon 39, acequion 40 | cantimplora |
+| `vecino_balcon` (Manolo) | `vecino` | `palomeras` | barrenon 40, graveron 40 | bocata |
+| `corredor_cerro` (Rubén) | `corredor` | `tiopio` | radiogrillo 39, campanaria 40 | cantimplora |
+| `pareja_atardecer` (Sonia) | `joven` | `tiopio`, hilltop | atardecin 39, farolera 40 | palomitas |
+| `guitarrista` (Fede) | `viajero` | `tiopio` | altavocin 39, verbenal 40 | bocata |
+| Izan, fight 7 | `rival` | `villa` `[8, 3]`, from arriving until beaten | RIVAL best−1, trasnochon best−1, vencejet best−2, radiogrillo best−2, incunablo best−2, achicharron best−3 | — |
+
+Paqui's plan: Relampardal opens with Tormentón, Verbenal drains breath, Libelulón strikes first
+and covers the Tierra the rest fear with water, Bafletón stuns. Tierra beats four of the five;
+whoever kept Barrizal or Raposal from Los Santos has the answer, and Libelulón is there to punish
+exactly that.
+*Reused lines*: Relampardal, Verbenal, Radiogrillo, Bidoncol, Farolera, Somierana, Torreón,
+Tejagato, Urracero, Vencejet, Pregonal, Castañazo, Olivarro, Anadón, Acequión, Graverón,
+Campanaria.
+
+### 7.4 Creatures (8, and the Antiguo)
+
+```gdscript
+	"cubillo": {"name": "Cubillo", "element": "agua", "don": "sacudida", "hp": 42, "attack": 50, "defence": 44, "speed": 52, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "barrenon", "at": 28},
+	"barrenon": {"name": "Barreñón", "element": "agua", "don": "sacudida", "second": "metal", "hp": 60, "attack": 68, "defence": 70, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "bocarriega", "at": 42},
+	"bocarriega": {"name": "Bocarriega", "element": "agua", "don": "sacudida", "second": "metal", "hp": 84, "attack": 94, "defence": 96, "speed": 59, "techniques": [["embestida", 1], ["chorro", 1], ["zancadilla", 5], ["chatarrazo", 11], ["buche", 16], ["limadura", 22], ["rociada", 28], ["brio", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"altavocin": {"name": "Altavocín", "element": "rayo", "don": "fuelle", "hp": 40, "attack": 54, "defence": 38, "speed": 56, "techniques": [["embestida", 1], ["calambre", 1], ["amago", 5], ["susto", 11], ["descarga", 17], ["acecho", 23], ["coco", 29], ["brio", 34]], "catch": 0.4, "evolves": "bafleton", "at": 40},
+	"bafleton": {"name": "Bafletón", "element": "rayo", "don": "fuelle", "second": "oscuridad", "hp": 78, "attack": 90, "defence": 70, "speed": 56, "techniques": [["embestida", 1], ["calambre", 1], ["amago", 5], ["susto", 11], ["descarga", 17], ["acecho", 23], ["coco", 29], ["brio", 34]], "catch": 0.4, "evolves": "", "at": 0},
+	"garabato": {"name": "Garabato", "element": "oscuridad", "don": "arranque", "hp": 40, "attack": 54, "defence": 38, "speed": 56, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "grafiton", "at": 39},
+	"grafiton": {"name": "Grafitón", "element": "oscuridad", "don": "arranque", "second": "luz", "hp": 70, "attack": 88, "defence": 64, "speed": 72, "techniques": [["embestida", 1], ["susto", 1], ["amago", 5], ["destello", 11], ["acecho", 16], ["contraluz", 22], ["coco", 28], ["clarear", 33]], "catch": 0.4, "evolves": "", "at": 0},
+	"atardecin": {"name": "Atardecín", "element": "fuego", "don": "caracter", "second": "luz", "hp": 50, "attack": 56, "defence": 44, "speed": 60, "techniques": [["embestida", 1], ["ascua", 1], ["destello", 1], ["amago", 6], ["fogonazo", 14], ["contraluz", 20], ["clarear", 26]], "catch": 0.2, "evolves": "", "at": 0},
+	"sietelomas": {"name": "Sietelomas", "element": "rayo", "don": "siesta", "second": "oscuridad", "hp": 108, "attack": 96, "defence": 100, "speed": 68, "techniques": [["mordisco", 1], ["calambre", 1], ["susto", 1], ["descarga", 1], ["acecho", 1], ["coco", 1], ["brio", 1]], "catch": 0.0, "evolves": "", "at": 0},
+```
+
+```gdscript
+	"abordaje": {"es": "Abordaje", "en": "Boarding Party", "of": "bocarriega", "element": "agua", "power": [55, 80, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
+	"acople": {"es": "Acople", "en": "Feedback Howl", "of": "bafleton", "element": "rayo", "power": [55, 80, 135], "cost": [6, 10, 16],
+		"state": "aturdido", "chance": [40, 50, 60]},
+	"firmazo": {"es": "Firmazo", "en": "Big Tag", "of": "grafiton", "element": "oscuridad", "power": [55, 80, 135], "cost": [6, 10, 16],
+		"state": "fichado", "chance": [60, 70, 80]},
+	"horapunta": {"es": "Hora punta", "en": "Rush Hour", "of": "sietelomas", "element": "rayo", "power": [65, 95, 150], "cost": [6, 10, 16],
+		"stat": "speed", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+```
+
+| Id | Lives | Look, for the art prompt | Checked against |
+|---|---|---|---|
+| `cubillo` | given by `nina_palomeras` (see the note below) | A child's plastic beach bucket, bright blue, brim-full of water that slops as it hops; two eyes on the side, the handle up like a quiff. | No bucket creature known in the genre leader (it has a teapot, a bin bag and a sand castle). |
+| `barrenon` | grass of `palomeras` | A dented zinc washtub with two handles like ears, a wave always about to go over its rim, a rubber duck riding in it that is not part of the creature and looks worried. | as above |
+| `bocarriega` | — | A squat street hydrant of red-painted iron and worn brass, cap pushed back like a beret, two brass outlets as fists, water standing in a fan behind it like a peacock's tail of spray. | The genre's water-cannon turtle: no shell, no animal; a piece of street. |
+| `altavocin` | grass of `palomeras`, `tiopio` | A small battered portable speaker with a round grille for a mouth, two knobs for eyes, a wire tail ending in a jack plug; it trembles when it is about to make a noise. | The genre's loud line (a whispering blob that becomes a beast with speaker-ears and organ pipes) and its music-box and boombox-chested toad: ours is the object itself, a box on a wire. |
+| `bafleton` | — | A black stage speaker cabinet as tall as a person on four castors, two grille mouths one above the other, small red lights for eyes, cables for arms, the air in front of it drawn as rings. | as above |
+| `garabato` | grass of `valdecarros`, `palomeras`, `tiopio` | A scribble come off a wall: a tangle of one thick black line with two dots for eyes, three drips for legs. Flat, like a drawing standing up. | The genre's painter dog with a brush tail and its ink squid: ours is the mark, not the painter, and has no brush. |
+| `grafiton` | — | A big rounded bubble-letter shape (no real letter) in black with a fluorescent green and pink outline that glows, arrow tips for hands, a halo of spray dots, drips for feet. | as above |
+| `atardecin` | rare on `valdecarros`, `tiopio` | A small round cloud lit from below: rose on top, burning orange underneath, two half-closed contented eyes, a wisp of a tail going violet. | The genre's weather sprite that changes shape with the sky and its cotton-winged bird: ours is one evening cloud and never changes. |
+| `sietelomas` | glimpsed on `tiopio`; Luisín's after the league | An immense lizard asleep along a skyline: its back is seven rounded grassy hillocks with paths and a bench on one, dusk-violet flanks, a tail curled round a street lamp, pale threads of lightning running from hump to hump like tram wires, one eye open like an amber street light. | The genre's ground and sky dragons and its three thunder beasts: no wings, no mane of cloud, no fangs; a park lying down. |
+
+**Cubillo's place.** At levels 35 to 38 a wild Cubillo would already be Barreñón, so the wild
+one in `palomeras` is Barreñón and Cubillo is **given**: `nina_palomeras` hands one over at level
+10 after the three water-fighters are beaten (an NPC's `"gives_lillomon": ["cubillo", 10]` with
+`"after": [ids]`; if the implementer would rather not add it, Cubillo is entered in the album
+when Barreñón is caught, as earlier forms already are, and her lines `_2` and `_3` are dropped).
+
+### 7.5 Texts
+
+```gdscript
+	# es
+	"map_valdecarros": "Valdecarros", "map_villa": "Villa de Vallecas", "map_albufera": "Avenida de la Albufera",
+	"map_palomeras": "Palomeras", "map_tiopio": "Cerro del Tío Pío",
+	"stamp_barrio": "Sello del Barrio", "item_pulsera": "Pulsera",
+	"name_paqui": "Paqui", "name_montador": "Chema", "name_tecnica_luces": "Lore", "name_aparejador": "Ramiro", "name_grafitera": "Noa",
+	"name_chatarrero_valdecarros": "Julio", "name_repartidor": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
+	"name_chaval_cubo": "Yeray", "name_chavala_manguera": "Aitana", "name_vecino_balcon": "Manolo", "name_corredor_cerro": "Rubén",
+	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_madre": "Madre", "name_abuela": "Abuela",
+	"goal_vallecas": "Corta la maleza de Valdecarros y entra en Vallecas",
+	"goal_barrio": "Gana el Sello del Barrio en lo alto del Cerro del Tío Pío",
+	"got_pulsera": "¡Recibes la pulsera de montaje! Abre el torno de la feria de la Casa de Campo. No destiñe, no se quita y pone «PERSONAL».",
+	"got_cubillo": "¡La niña te da un Cubillo! Viene lleno. Llévalo derecho.",
+	"sign_valdecarros_1": "VALDECARROS. Próxima construcción de 51.000 viviendas. El cartel es de hace veinte años. Las farolas ya están: es lo primero que ponen.",
+	"sign_valdecarros_2": "CALLE EN PROYECTO, esquina con AVENIDA EN PROYECTO. Ceda el paso.",
+	"sign_maleza": "A VALLECAS. Camino cerrado por la maleza. La maleza no tiene licencia, pero tampoco le hace falta.",
+	"sign_estacion_villa": "LEJANÍAS · VALLECAS. La estación está dentro del pueblo. Lo ponemos porque hay quien no se lo cree.",
+	"sign_villa": "VILLA DE VALLECAS. Fue pueblo antes que barrio y barrio antes que Madrid. Por ese orden lo quiere.",
+	"sign_plaza_villa": "PLAZA. Bancos al sol y bancos a la sombra. La conversación es la misma.",
+	"sign_albufera": "AVENIDA DE LA ALBUFERA. Todo recto se llega a Madrid. Aquí nadie tiene prisa por llegar.",
+	"sign_metro": "METRO. Cerrado por obras de Lejanías. Sí: las de otra línea, de otra empresa, debajo de otra plaza.",
+	"sign_palomeras_abajo": "PALOMERAS, hacia abajo. Aviso: en verano se sale mojado. En invierno también, pero es lluvia.",
+	"sign_cerro_arriba": "CERRO DEL TÍO PÍO, hacia arriba. Siete colinas. Cuéntelas al subir y al bajar.",
+	"sign_palomeras": "PALOMERAS. Este barrio lo levantaron sus vecinos. Si algo está torcido, es a propósito.",
+	"sign_fuente_barrio": "FUENTE. Un día al año, todo el barrio viene a por agua a la vez. No es para beber.",
+	"sign_tiopio": "CERRO DEL TÍO PÍO. Siete colinas y el mejor atardecer de Madrid. Madrid, desde aquí, parece hasta tranquila.",
+	"sign_escenario": "ESCENARIO. Concierto del barrio al caer el sol. Entrada: subir la cuesta.",
+	"sign_siete": "COLINAS: 7. Si cuenta 8, no avise. Ya lo sabemos.",
+	"maleza_face": "Zarzas, cardos y un colchón: la maleza de veinte años cierra el camino.",
+	"maleza_hint": "La maleza de veinte años cierra el camino. Ningún lillomon se quiere meter ahí. Harían falta unas buenas tijeras de podar.",
+	"maleza_opened": "¡Chas, chas! Las tijeras de Reme abren un pasillo. El colchón se queda: es patrimonio.",
+	"cierre_face": "Un cierre metálico bajado y con el motor muerto. ¿Quién lo sube?",
+	"cierre_hint": "Un cierre metálico bajado, con el motor muerto. Una técnica de rayo arrancaría el motor, y una de metal lo levantaría a pulso.",
+	"cierre_strength": "Un cierre metálico bajado, con el motor muerto. A tus lillomon aún les falta fuerza para subirlo.",
+	"cierre_opened": "%s usa %s. ¡El cierre sube con un quejido de lunes!",
+	"gato_face": "Un gato enorme duerme en mitad del paso. Abre un ojo, te mide y lo cierra. ¿Quién lo convence?",
+	"gato_hint": "Un gato duerme en mitad del paso y no piensa moverse. Una técnica de oscuridad lo intrigaría, y una de agua… a ningún gato le gusta el agua.",
+	"gato_strength": "Un gato duerme en mitad del paso. A tus lillomon aún les falta fuerza para impresionarlo. Es un gato de Vallecas.",
+	"gato_opened": "%s usa %s. ¡El gato se levanta muy despacio, para que conste que se va porque quiere!",
+	"cajas_face": "Un muro de cajas de equipo apiladas hasta arriba, con una pegatina: «FRÁGIL (mentira)». ¿Quién lo tumba?",
+	"cajas_hint": "Un muro de cajas de equipo. Pesan lo que pesa un concierto. Haría falta un golpe de bidón: el Bidonazo de un Bidoncol.",
+	"cajas_opened": "%s usa %s. ¡Las cajas caen como fichas de dominó y dejan paso!",
+	"found_caseta_obra": "¡En la caseta de obra, la nevera del encargado seguía llena: tres tortillas y tres cantimploras! A la mochila.",
+	"found_gato": "¡En el patio del gato había una merienda que el gato vigilaba: dos tortillas y tres de palomitas! A la mochila, deprisa.",
+	"found_cajas": "¡El catering de los músicos, sin tocar: cuatro tortillas y dos chupetes! A la mochila. Lo de los chupetes es cosa de ellos.",
+	"saw_sietelomas": ["Cuentas las colinas mientras subes: una, dos, tres, cuatro, cinco, seis, siete. Ocho.", "La octava respira. Tiene la cola enroscada en una farola y un ojo abierto del color de las farolas. Parpadea, y todas las luces del barrio parpadean con él."],
+	"aparejador": ["¡Cuidado, que pisas el salón! Aquí va un tercero exterior con terraza. Las obras empiezan ya mismo. Lo dice el plano."],
+	"aparejador_lost": ["Habrá que rehacer el proyecto. Otra vez."],
+	"aparejador_after": ["Llevo veinte años viniendo a replantear. Pongo las estacas, vuelvo al año y la maleza se las ha comido. A ella sí le dan licencia."],
+	"grafitera": ["No es vandalismo: aquí no hay ni pared. He tenido que traer la mía."],
+	"grafitera_lost": ["Me has tachado."],
+	"grafitera_after": ["Los Garabatos salen de los muros a medio hacer. Si un muro lo terminan, se van. Por eso aquí hay tantos."],
+	"chatarrero_valdecarros": ["Farolas nuevas, sin estrenar, en mitad del campo. Yo no digo nada. Solo las miro. Con cariño."],
+	"chatarrero_valdecarros_lost": ["Me llevo un disgusto. Es lo único que me llevo."],
+	"chatarrero_valdecarros_after": ["La caseta de obra tiene el cierre bajado y el motor muerto. Con un calambrazo arranca. O con un buen empujón de hierro."],
+	"taquillero_villa": ["Lejanías, estación de Vallecas. La estación está en Vallecas. No se ría: hay sitios donde no pasa."],
+	"rival_villa": ["¡MIRA! ¡Mira dónde está la estación! ¡DENTRO! ¡Bajas del tren y ya estás!", "He venido en bici a Coslada, en tren hasta aquí y he llegado ANTES que tú. Por primera vez en la vida.", "No pienso desaprovecharlo. ¡Pelea!"],
+	"rival_villa_no": ["¿No? Vale. Yo me quedo en el andén, disfrutando. Mira qué cerca está todo."],
+	"rival_villa_lost": ["…Bueno. Llegar antes sí que he llegado. Eso no me lo quitas.", "¿Sabes qué? Me voy a la Liga. A Sol. Tengo ocho sellos y una carta de mi madre.", "Dice que soy «muy constante». Si no me dejan entrar con eso, es que no tienen madre."],
+	"rival_villa_won": ["¡HE GANADO! ¡Y HE LLEGADO ANTES! Que alguien me haga una foto con la estación detrás."],
+	"repartidor": ["Reparto por todo Vallecas. Conozco cada portal, cada perro y cada tercero sin ascensor."],
+	"repartidor_lost": ["Ausente en el momento de la entrega."],
+	"repartidor_after": ["La jefa del barrio está en el Cerro, montando el concierto. Sube por la Albufera. Y lleva algo de tierra: los suyos son todos de enchufe."],
+	"abuelo_villa": ["Yo nací en Vallecas cuando Vallecas era un pueblo. Luego vino Madrid a vivir aquí. No al revés."],
+	"abuelo_villa_2": ["Se va la luz un segundo cada dos por tres. En mi época se iba la tarde entera y no nos quejábamos. Nos quejábamos de otras cosas."],
+	"vecina_villa": ["¿De Coslada, andando? ¿Y por Meco? Hijo, tú lo que tienes es mucha moral. Aquí vas a encajar."],
+	"vecina_villa_2": ["La Paqui lleva la luz de medio barrio y el sonido del otro medio. Si se pone mala, nos quedamos a oscuras y en silencio. La cuidamos mucho."],
+	"nino_villa": ["Mi padre dice que Vallecas es otro país. Mi madre dice que es un continente. Yo creo que es un planeta, pero no me dejan votar."],
+	"nino_villa_2": ["En Palomeras se están tirando agua. No vayas con nada que no se pueda mojar. O sea: no vayas."],
+	"patinadora_albufera": ["Esta avenida es cuesta abajo hasta Madrid. Lo malo es volver. Por eso no vamos."],
+	"patinadora_albufera_lost": ["Frenazo."],
+	"patinadora_albufera_after": ["¿Has visto las farolas? Bajan todas a la vez, cada cinco minutos. Como si algo muy gordo enchufara una tostadora."],
+	"senora_carro": ["Llevo el carro lleno y dos barras de pan. No me entretengas, que se me descongela el pescado. Venga: una rápida."],
+	"senora_carro_lost": ["El pescado. Lo sabía."],
+	"senora_carro_after": ["Al Cerro se sube por arriba y a Palomeras se baja por abajo. Yo no doy más indicaciones, que luego me echan la culpa."],
+	"jubilado_albufera": ["Me siento aquí a ver pasar la avenida. Pasa despacio, pero pasa."],
+	"jubilado_albufera_2": ["El metro lo tienen cerrado por unas obras del tren. Del tren. En el metro. A mí que me lo expliquen despacio."],
+	"madre_albufera": ["¿Tú eres el de los sellos? Mi hijo dice que ha visto ocho colinas en el Cerro. Le he quitado la merienda con azúcar."],
+	"madre_albufera_2": ["…Luego he subido yo a tender. Hay ocho. Le he devuelto la merienda."],
+	"guardia_metro": ["Boca de metro. Cerrada. No me preguntes hasta cuándo: yo pregunté y me dieron un formulario.", "Era azul. Hacía falta el verde."],
+	"chaval_cubo": ["¡AGUA VA!", "…Era un aviso. Así es más deportivo."],
+	"chaval_cubo_lost": ["¡Me he quedado seco!"],
+	"chaval_cubo_after": ["Aquí hay mar un día al año. Lo traemos nosotros, en cubos. No es mucho mar, pero es nuestro."],
+	"chavala_manguera": ["Tengo la manguera del portal y permiso de la comunidad. Bueno: de mi abuela, que es la presidenta."],
+	"chavala_manguera_lost": ["Me han cortado el agua."],
+	"chavala_manguera_after": ["Los Barreñones salen cuando hay jaleo de agua. El resto del año duermen en los patios, boca abajo, como todo barreño decente."],
+	"vecino_balcon": ["Yo bajaba a por el pan. Vivo en el segundo. Llevo tres horas en esta plaza y voy por el cuarto cubo. ¡Toma!"],
+	"vecino_balcon_lost": ["Pues me subo. Sin pan y calado."],
+	"vecino_balcon_after": ["Detrás de la valla hay un patio. Y delante del patio, un gato. Ese gato no se aparta ni por el alcalde. Prueba con agua. O dale un susto, si te atreves."],
+	"abuela_palomeras": ["Este barrio lo hicimos nosotros, de noche, ladrillo a ladrillo. Por eso cuando se va la luz no nos asustamos: ya sabemos trabajar a oscuras."],
+	"abuela_palomeras_2": ["Tú mójate, hijo. Lo que se moja en Vallecas se seca en Vallecas."],
+	"nina_palomeras": ["Si ganas a los tres de los cubos, te doy una cosa. No es un cubo. Bueno, sí."],
+	"nina_palomeras_2": ["¡Les has ganado! Toma. Se llama Cubillo. No lo vuelques, que se enfada y te lo devuelve."],
+	"nina_palomeras_3": ["¿A que pesa? Es que viene con agua de aquí."],
+	"montador": ["Uno, dos. Uno, dos. Sí. Sí. Probando.", "…Ah, que vienes a pelear. Creía que eras el de los cables."],
+	"montador_lost": ["Se ha ido la señal."],
+	"montador_after": ["He subido cuarenta cajas por esa cuesta. La jefa dice que faltan dos. Siempre faltan dos."],
+	"tecnica_luces": ["Yo llevo las luces. Con el atardecer que hay aquí, mi trabajo es no estorbar. Contigo voy a hacer una excepción."],
+	"tecnica_luces_lost": ["Fundido a negro."],
+	"tecnica_luces_after": ["Cada cinco minutos me baja la tensión del cuadro. No es el barrio: el barrio gasta lo de siempre. Es algo que tira del otro extremo del cable."],
+	"corredor_cerro": ["Subo y bajo las siete colinas cada tarde. Hoy me ha salido un minuto más y juraría que no he ido más lento."],
+	"corredor_cerro_lost": ["Hoy me han sobrado cuestas."],
+	"corredor_cerro_after": ["Te lo digo a ti porque no me vas a creer: he corrido por encima de la octava. Estaba templada."],
+	"pareja_atardecer": ["Chsss. Está atardeciendo. He venido a verlo en silencio con mi novio. Mi novio no ha venido. Me vale igual. ¡En guardia!"],
+	"pareja_atardecer_lost": ["Se ha puesto el sol. Y yo."],
+	"pareja_atardecer_after": ["Si te quedas hasta el último minuto de luz, aparece una nubecilla rosa que no es del cielo. Atardecín. Dura lo que dura."],
+	"guitarrista": ["Toco esta noche. Bueno: toco antes de los que tocan. Bueno: mientras montan. ¿Me escuchas una? Es con combate."],
+	"guitarrista_lost": ["Era mi mejor tema."],
+	"guitarrista_after": ["La Paqui no deja subir al escenario a nadie que no haya pasado por Chema y por Lore. Yo llevo tres años intentándolo. Y eso que toco."],
+	"paqui": ["Paqui. Electricista. Y técnica de sonido, y de luces, y la que tiene la llave del cuadro. Si en este barrio se enciende algo, he sido yo.", "¿El Sello del Barrio? Eso no se pide, se gana. Sube al escenario, que te pongo monitores."],
+	"paqui_wait": ["Al escenario se sube con la prueba hecha: primero Chema, luego Lore. Yo no pincho a nadie sin probar."],
+	"paqui_no": ["Sin prisa. Hasta que no se vaya el sol no empezamos."],
+	"paqui_lost": ["Me has fundido los plomos. Los de casa y los de repuesto.", "Trae la credencial. El Sello del Barrio. Nueve de nueve. Aquí arriba se te ve desde todo Madrid, que lo sepas.", "Ahora escucha, que esto no lo digo por megafonía."],
+	"paqui_after": ["La luz baja cada cinco minutos. He seguido la caída cable a cable, de centro de transformación en centro de transformación. Termina debajo de Sol. Algo muy grande gira ahí abajo y no para.", "La Liga también es en Sol, en el edificio del reloj. Pero la puerta de la calle lleva años en obras. Se entra por arriba: por el teleférico viejo de la feria de la Casa de Campo.", "Yo les llevo la instalación. Toma mi pulsera de montaje: abre el torno. De noche está cerrada, no hay nadie… casi nadie. En la estación ya te venden billete hasta allí."],
+	"paqui_after_2": ["Lo de la colina que sobra ya lo sé. Le he puesto una toma de tierra. No se ha quejado."],
+	"page_cubillo": "Un cubo de playa lleno hasta arriba. Si lo vuelcas se enfada, y te devuelve el agua con intereses.",
+	"page_barrenon": "Barreño de zinc de los de antes. Duerme boca abajo en los patios y se despierta cuando oye un grifo.",
+	"page_bocarriega": "Boca de riego con mucho carácter. Los días de calor se abre sola y el barrio entero se lo agradece.",
+	"page_altavocin": "Altavoz pequeño con mucho que decir. Antes de sonar hace «pop», para que te dé tiempo a arrepentirte.",
+	"page_bafleton": "Bafle de escenario. Su grave se nota en el pecho a tres calles. Los cristales le tienen manía.",
+	"page_garabato": "Un garabato que se despegó de un muro a medio hacer. Nadie sabe qué pone. Él tampoco.",
+	"page_grafiton": "Una firma enorme que brilla de noche. Donde se apoya, deja su nombre. No se le entiende, pero se le respeta.",
+	"page_atardecin": "Nubecilla que solo sale en los veinte minutos del atardecer. Hay quien sube al cerro cada tarde solo por si acaso.",
+	"page_sietelomas": "Uno de los Antiguos. Un lagarto dormido tan grande que le pusieron bancos y caminos encima. Cuando parpadea, parpadean las farolas.",
+```
+
+```gdscript
+	# en
+	"map_valdecarros": "Valdecarros", "map_villa": "Villa de Vallecas", "map_albufera": "Avenida de la Albufera",
+	"map_palomeras": "Palomeras", "map_tiopio": "Cerro del Tío Pío",
+	"stamp_barrio": "Neighbourhood Stamp", "item_pulsera": "Wristband",
+	"name_paqui": "Paqui", "name_montador": "Chema", "name_tecnica_luces": "Lore", "name_aparejador": "Ramiro", "name_grafitera": "Noa",
+	"name_chatarrero_valdecarros": "Julio", "name_repartidor": "Kevin", "name_patinadora_albufera": "Jenny", "name_senora_carro": "Puri",
+	"name_chaval_cubo": "Yeray", "name_chavala_manguera": "Aitana", "name_vecino_balcon": "Manolo", "name_corredor_cerro": "Rubén",
+	"name_pareja_atardecer": "Sonia", "name_guitarrista": "Fede", "name_madre": "Mother", "name_abuela": "Grandmother",
+	"goal_vallecas": "Cut through the undergrowth of Valdecarros and enter Vallecas",
+	"goal_barrio": "Win the Neighbourhood Stamp on top of the Cerro del Tío Pío",
+	"got_pulsera": "You get the crew wristband! It opens the turnstile of the fairground in the Casa de Campo. It does not run, it does not come off and it says “STAFF”.",
+	"got_cubillo": "The girl gives you a Cubillo! It comes full. Carry it level.",
+	"sign_valdecarros_1": "VALDECARROS. 51,000 homes to be built here shortly. The board is twenty years old. The street lamps are already in: they always come first.",
+	"sign_valdecarros_2": "PLANNED STREET, corner of PLANNED AVENUE. Give way.",
+	"sign_maleza": "TO VALLECAS. Road closed by undergrowth. The undergrowth has no permit, but then it does not need one.",
+	"sign_estacion_villa": "LEJANÍAS · VALLECAS. The station is inside the town. We say so because some people do not believe it.",
+	"sign_villa": "VILLA DE VALLECAS. A village before it was a neighbourhood, and a neighbourhood before it was Madrid. It likes them in that order.",
+	"sign_plaza_villa": "SQUARE. Benches in the sun and benches in the shade. The conversation is the same.",
+	"sign_albufera": "AVENIDA DE LA ALBUFERA. Straight on for Madrid. Nobody here is in a hurry to get there.",
+	"sign_metro": "METRO. Closed for Lejanías works. Yes: another line's, another company's, under another square.",
+	"sign_palomeras_abajo": "PALOMERAS, downhill. Warning: in summer you come out wet. In winter too, but that is rain.",
+	"sign_cerro_arriba": "CERRO DEL TÍO PÍO, uphill. Seven hills. Count them on the way up and on the way down.",
+	"sign_palomeras": "PALOMERAS. The neighbours built this place themselves. If anything is crooked, it is on purpose.",
+	"sign_fuente_barrio": "FOUNTAIN. One day a year the whole neighbourhood comes for water at once. Not to drink.",
+	"sign_tiopio": "CERRO DEL TÍO PÍO. Seven hills and the best sunset in Madrid. From here, Madrid even looks calm.",
+	"sign_escenario": "STAGE. Neighbourhood concert at sundown. Admission: walking up the hill.",
+	"sign_siete": "HILLS: 7. If you count 8, there is no need to report it. We know.",
+	"maleza_face": "Brambles, thistles and a mattress: twenty years of undergrowth close the road.",
+	"maleza_hint": "Twenty years of undergrowth close the road. No lillomon wants to go in there. It would take a good pair of pruning shears.",
+	"maleza_opened": "Snip, snip! Reme's shears open a corridor. The mattress stays: it is heritage.",
+	"cierre_face": "A metal shutter, down, its motor dead. Who raises it?",
+	"cierre_hint": "A metal shutter, down, its motor dead. A lightning technique would start the motor, and a metal one would lift it by main force.",
+	"cierre_strength": "A metal shutter, down, its motor dead. Your lillomon are not strong enough to raise it yet.",
+	"cierre_opened": "%s uses %s. The shutter goes up with a Monday-morning groan!",
+	"gato_face": "A huge cat is asleep in the middle of the way. It opens one eye, sizes you up and shuts it. Who persuades it?",
+	"gato_hint": "A cat is asleep in the way and has no plans to move. A dark technique would make it curious, and a water one… no cat likes water.",
+	"gato_strength": "A cat is asleep in the way. Your lillomon are not strong enough to impress it yet. It is a Vallecas cat.",
+	"gato_opened": "%s uses %s. The cat gets up very slowly, so that it is clear it is leaving because it wants to!",
+	"cajas_face": "A wall of flight cases stacked to the top, with a sticker: “FRAGILE (a lie)”. Who knocks it down?",
+	"cajas_hint": "A wall of flight cases. They weigh what a concert weighs. It would take a blow from a barrel: a Bidoncol's Barrel Slam.",
+	"cajas_opened": "%s uses %s. The cases go down like dominoes and leave a way through!",
+	"found_caseta_obra": "In the site hut the foreman's fridge was still full: three tortillas and three canteens! Into the bag.",
+	"found_gato": "In the cat's yard there was a picnic the cat was guarding: two tortillas and three bags of popcorn! Into the bag, quickly.",
+	"found_cajas": "The musicians' catering, untouched: four tortillas and two dummies! Into the bag. The dummies are their business.",
+	"saw_sietelomas": ["You count the hills as you climb: one, two, three, four, five, six, seven. Eight.", "The eighth is breathing. Its tail is curled round a street lamp and one eye is open, the colour of the street lamps. It blinks, and every light in the neighbourhood blinks with it."],
+	"aparejador": ["Careful, you are standing in the living room! This is a third-floor flat with a terrace. Building starts any day now. The plan says so."],
+	"aparejador_lost": ["The project will have to be redrawn. Again."],
+	"aparejador_after": ["I have been coming to mark this out for twenty years. I set the stakes, come back in a year and the weeds have eaten them. The weeds get their permit."],
+	"grafitera": ["It is not vandalism: there is not even a wall here. I had to bring my own."],
+	"grafitera_lost": ["You have painted over me."],
+	"grafitera_after": ["Garabatos come off half-built walls. If the wall is ever finished, they leave. That is why there are so many here."],
+	"chatarrero_valdecarros": ["Brand new street lamps, never lit, in the middle of a field. I am saying nothing. I just look at them. Fondly."],
+	"chatarrero_valdecarros_lost": ["All I am taking home is the upset."],
+	"chatarrero_valdecarros_after": ["The site hut has its shutter down and its motor dead. A good jolt will start it. Or a good shove of iron."],
+	"taquillero_villa": ["Lejanías, Vallecas station. The station is in Vallecas. Do not laugh: there are places where it is not."],
+	"rival_villa": ["LOOK! Look where the station is! INSIDE! You get off the train and there you are!", "I cycled to Coslada, took the train here and got in BEFORE you. For the first time in my life.", "I am not wasting it. Fight!"],
+	"rival_villa_no": ["No? Fine. I shall stay on the platform, enjoying it. Look how near everything is."],
+	"rival_villa_lost": ["…Well. I did get here first. You cannot take that away.", "You know what? I am going to the League. To Sol. I have eight stamps and a letter from my mother.", "It says I am “very persistent”. If that does not get me in, they have no mothers."],
+	"rival_villa_won": ["I WON! AND I GOT HERE FIRST! Somebody take my picture with the station behind me."],
+	"repartidor": ["I deliver all over Vallecas. I know every doorway, every dog and every third floor without a lift."],
+	"repartidor_lost": ["Nobody in at the time of delivery."],
+	"repartidor_after": ["The boss of the neighbourhood is up on the Cerro, setting up the concert. Go up by the avenue. And take something of earth: hers all run off a plug."],
+	"abuelo_villa": ["I was born in Vallecas when Vallecas was a village. Then Madrid came to live here. Not the other way round."],
+	"abuelo_villa_2": ["The light goes for a second every other minute. In my day it went for the whole evening and we did not complain. We complained about other things."],
+	"vecina_villa": ["From Coslada, on foot? By way of Meco? Son, what you have is a lot of spirit. You will fit in here."],
+	"vecina_villa_2": ["Paqui runs the lights of half the neighbourhood and the sound of the other half. If she catches a cold we are left in the dark and in silence. We look after her."],
+	"nino_villa": ["My dad says Vallecas is another country. My mum says it is a continent. I think it is a planet, but they don't let me vote."],
+	"nino_villa_2": ["They are throwing water in Palomeras. Don't take anything that can't get wet. So: don't go."],
+	"patinadora_albufera": ["This avenue is downhill all the way to Madrid. The trouble is coming back. So we don't go."],
+	"patinadora_albufera_lost": ["Emergency stop."],
+	"patinadora_albufera_after": ["Seen the street lamps? They all dip together, every five minutes. As if something very big had plugged in a toaster."],
+	"senora_carro": ["My trolley is full and I have two loaves. Don't keep me, my fish is thawing. Go on then: a quick one."],
+	"senora_carro_lost": ["The fish. I knew it."],
+	"senora_carro_after": ["Up for the Cerro, down for Palomeras. I give no more directions: I only get the blame afterwards."],
+	"jubilado_albufera": ["I sit here and watch the avenue go by. It goes slowly, but it goes."],
+	"jubilado_albufera_2": ["They have shut the metro for some railway works. Railway. In the metro. Somebody explain it to me slowly."],
+	"madre_albufera": ["Are you the one with the stamps? My son says he saw eight hills on the Cerro. I have stopped his sugary snacks."],
+	"madre_albufera_2": ["…Then I went up to hang the washing. There are eight. He has his snacks back."],
+	"guardia_metro": ["Metro entrance. Closed. Don't ask me until when: I asked and they gave me a form.", "It was blue. I needed the green one."],
+	"chaval_cubo": ["WATER COMING!", "…That was a warning. It is more sporting that way."],
+	"chaval_cubo_lost": ["I have run dry!"],
+	"chaval_cubo_after": ["We have a sea here one day a year. We bring it ourselves, in buckets. Not much of a sea, but it is ours."],
+	"chavala_manguera": ["I have the hose from our doorway and the residents' permission. Well: my gran's, and she chairs the residents."],
+	"chavala_manguera_lost": ["They have cut off my water."],
+	"chavala_manguera_after": ["Barreñones come out when there is water and a racket. The rest of the year they sleep in the yards, face down, like any decent washtub."],
+	"vecino_balcon": ["I was going down for bread. I live on the second floor. I have been in this square three hours and I am on my fourth bucket. Take that!"],
+	"vecino_balcon_lost": ["Up I go, then. No bread and soaked through."],
+	"vecino_balcon_after": ["Behind the fence there is a yard. And in front of the yard, a cat. That cat would not move for the mayor. Try water. Or give it a fright, if you dare."],
+	"abuela_palomeras": ["We built this neighbourhood ourselves, at night, brick by brick. So when the light goes we do not panic: we know how to work in the dark."],
+	"abuela_palomeras_2": ["Get wet, son. What gets wet in Vallecas dries in Vallecas."],
+	"nina_palomeras": ["If you beat the three with the buckets I will give you something. It is not a bucket. Well, it is."],
+	"nina_palomeras_2": ["You beat them! Here. Its name is Cubillo. Don't tip it over: it gets cross and gives it all back."],
+	"nina_palomeras_3": ["Heavy, isn't it? That is because the water in it is from here."],
+	"montador": ["One, two. One, two. Yes. Yes. Testing.", "…Oh, you are here to fight. I thought you were the one with the cables."],
+	"montador_lost": ["The signal has gone."],
+	"montador_after": ["I have carried forty cases up that hill. The boss says we are two short. We are always two short."],
+	"tecnica_luces": ["I do the lights. With the sunset you get here, my job is to keep out of the way. For you I will make an exception."],
+	"tecnica_luces_lost": ["Fade to black."],
+	"tecnica_luces_after": ["Every five minutes the voltage drops on my board. It is not the neighbourhood: it uses what it always uses. Something is pulling from the other end of the cable."],
+	"corredor_cerro": ["I run up and down the seven hills every evening. Today it took a minute longer and I swear I was no slower."],
+	"corredor_cerro_lost": ["Too many hills for me today."],
+	"corredor_cerro_after": ["I am telling you because you will not believe me: I ran over the eighth. It was warm."],
+	"pareja_atardecer": ["Shh. The sun is going down. I came to watch it in silence with my boyfriend. My boyfriend has not come. It will do anyway. On guard!"],
+	"pareja_atardecer_lost": ["The sun has gone down. So have I."],
+	"pareja_atardecer_after": ["Stay until the last minute of light and a little pink cloud turns up that does not belong to the sky. Atardecín. It lasts as long as it lasts."],
+	"guitarrista": ["I am playing tonight. Well: before the ones who play. Well: while they set up. Will you hear one? It comes with a fight."],
+	"guitarrista_lost": ["That was my best song."],
+	"guitarrista_after": ["Paqui lets nobody on that stage who has not got past Chema and Lore. I have been trying for three years. And I can play."],
+	"paqui": ["Paqui. Electrician. And sound, and lights, and the one with the key to the fuse box. If anything lights up round here, it was me.", "The Neighbourhood Stamp? You do not ask for that, you earn it. Come up on stage, I will give you monitors."],
+	"paqui_wait": ["Nobody comes on stage without a sound check: Chema first, then Lore. I plug in nobody untested."],
+	"paqui_no": ["No hurry. We do not start until the sun goes."],
+	"paqui_lost": ["You have blown my fuses. The ones in the box and the spares.", "Hand me the pass. The Neighbourhood Stamp. Nine out of nine. All Madrid can see you up here, just so you know.", "Now listen, because I am not putting this through the speakers."],
+	"paqui_after": ["The light dips every five minutes. I have followed the drop cable by cable, from one substation to the next. It ends under Sol. Something very big is turning down there and will not stop.", "The League is at Sol too, in the building with the clock. But its street door has been closed for works for years. The way in is from above: the old cable car of the fairground in the Casa de Campo.", "I keep their wiring. Take my crew wristband: it opens the turnstile. At night it is shut and nobody is there… nearly nobody. The station will sell you a ticket there now."],
+	"paqui_after_2": ["I know about the hill too many. I have earthed it. It did not complain."],
+	"page_cubillo": "A beach bucket full to the brim. Tip it over and it gets cross, and gives the water back with interest.",
+	"page_barrenon": "A zinc washtub of the old kind. It sleeps face down in the yards and wakes when it hears a tap.",
+	"page_bocarriega": "A street hydrant with a temper. On hot days it opens by itself and the whole neighbourhood is grateful.",
+	"page_altavocin": "A small speaker with a lot to say. It goes “pop” before it sounds, to give you time to regret it.",
+	"page_bafleton": "A stage speaker. You feel its bass in your chest three streets away. Windows cannot stand it.",
+	"page_garabato": "A scribble that peeled off a half-built wall. Nobody knows what it says. Neither does it.",
+	"page_grafiton": "A huge tag that glows at night. Where it leans, it leaves its name. Nobody can read it, everybody respects it.",
+	"page_atardecin": "A little cloud that comes out only for the twenty minutes of sunset. Some people climb the hill every evening just in case.",
+	"page_sietelomas": "One of the Old Ones. A sleeping lizard so big that benches and paths were laid on it. When it blinks, the street lamps blink.",
+```
+
+### 7.6 Goals
+
+| Key | Shown while |
+|---|---|
+| `goal_vallecas` | `carrizo` held, `seen_villa` not set |
+| `goal_barrio` | `seen_villa` set, `barrio` not held |
+
+### 7.7 Tests to write
+
+- The five maps pass the map checks. `valdecarros`' west half is reached only through
+  `maleza_valdecarros`, which opens with `has_tijeras` and nothing else, for good, with no breath
+  spent; the site hut only through `cierre_valdecarros` (rayo or metal, rank 2).
+- `villa` is a station; after `has_pulsera` every clerk also offers `lago` (section 8) though it
+  has not been seen.
+- Izan waits on `villa`'s platform from the first visit until beaten; losing to him has no cost
+  beyond the usual.
+- `nina_palomeras` gives one Cubillo at level 10, once, after `chaval_cubo`, `chavala_manguera`
+  and `vecino_balcon` are beaten; with a full team it goes to the box.
+- `gato` opens with oscuridad or agua at rank 2; `cajas_tiopio` only with `bidonazo`.
+- The hilltop of `tiopio` is reached only by its two stairs; Paqui stands on `:` and is fought
+  from `[15, 4]`; she waits for `montador` and `tecnica_luces`; beating her adds `barrio` and
+  `has_pulsera`; with eight stamps her team is Relampardal 40, Verbenal 41, Radiogrillo 41,
+  Libelulón 42, Bafletón 43.
+- The glimpse on the hill plays once and sets `saw_sietelomas`.
+- With nine stamps the pass screen shows nine and the goal turns to `goal_feria`.
+- Reference team at 43 with two Tierra creatures beats Paqui on normal about three times in four;
+  with none, about one in three.
 
 <!-- S8 -->
 ## 8. The fairground at night

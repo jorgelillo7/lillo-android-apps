@@ -2190,7 +2190,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 25)
+	assert_eq(ids.size(), 30)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2229,3 +2229,41 @@ func test_a_rematch_team_stands_a_level_under_the_player_s_best_and_never_under_
 		for best in [10, 24, 50]:
 			var levels := LillomonMaps.rematch_team(team, best).map(func(m: Array) -> int: return m[1])
 			assert_eq(levels.max(), maxi(best - 1, team.map(func(m: Array) -> int: return m[1]).max()), "%s at %d" % [id, best])
+
+
+func test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say() -> void:
+	var wall := func() -> LillomonMonster: return LillomonMonster.new("murallon", 40)
+	var roast := LillomonMonster.new("castanazo", 40)
+	roast.choose(["magosto"])
+	roast.hp = roast.max_hp() / 2
+	_fight(roast, LillomonMonster.new("cardonal", 20)).turn(LillomonBattle.at("magosto", 2))
+	assert_gt(roast.hp, roast.max_hp() / 2, "Magosto heals its user")
+	var olive := LillomonMonster.new("olivarro", 40)
+	olive.choose(["vareo"])
+	var thrash := _fight(olive, wall.call())
+	thrash.turn(LillomonBattle.at("vareo", 2))
+	assert_lt(int(thrash.foe.stages.get("defence", 0)), 0, "Vareo lowers the foe's defence")
+	var duck := LillomonMonster.new("anadon", 40)
+	duck.choose(["chapoteo"])
+	_fight(duck, wall.call()).turn(LillomonBattle.at("chapoteo", 2))
+	assert_gt(int(duck.stages.get("speed", 0)), 0, "Chapoteo raises its own speed")
+	var magpie := LillomonMonster.new("urracero", 40)
+	magpie.choose(["rapina"])
+	var raid := _fight(magpie, wall.call())
+	var breath: int = raid.foe.aliento
+	raid.turn(LillomonBattle.at("rapina", 2))
+	assert_lt(raid.foe.aliento, breath - 5, "Rapiña takes breath from the foe beyond what its own turn cost")
+	var swift := LillomonMonster.new("vencejet", 40)
+	swift.choose(["rasante"])
+	swift.stages["speed"] = -2
+	var events: Array = _fight(swift, LillomonMonster.new("campanaria", 40)).turn(LillomonBattle.at("rasante", 2))
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "technique")[0].who, "mine", "Rasante goes first")
+	var cat := LillomonMonster.new("tejagato", 40)
+	cat.choose(["gatuperio"])
+	var mischief := _fight(cat, wall.call())
+	mischief.turn(LillomonBattle.at("gatuperio", 2))
+	assert_lt(int(mischief.foe.stages.get("attack", 0)), 0, "Gatuperio lowers the foe's attack")
+	assert_eq(LillomonTechniques.FAMILIES.almenazo.get("state", ""), "aturdido", "Almenazo may stun")
+	assert_gt(float(LillomonTechniques.FAMILIES.somierazo.get("pounce", 1.0)), 1.0, "Somierazo hits harder what is already in a state")
+	for id: String in ["magosto", "vareo", "chapoteo", "rapina", "somierazo", "almenazo", "rasante", "gatuperio"]:
+		assert_eq(LillomonTechniques.signature(str(LillomonTechniques.FAMILIES[id].of)), id)

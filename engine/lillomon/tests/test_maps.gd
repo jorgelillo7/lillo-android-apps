@@ -761,7 +761,7 @@ func test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns() -> void:
 		for stamps: int in [0, 1, 3]:
 			var team: Array = game.challenge_team(who, "cangrillo", stamps, "normal")
 			assert_eq(team.size(), 4)
-			assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps + game.GRADE_OVER, "%s stands over the leader of the moment with %d stamps" % [id, stamps])
+			assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps + game.GRADE_OVER, "%s stands with the leader of the moment with %d stamps" % [id, stamps])
 			assert_eq(LillomonBestiary.base_of(team.back()[0]), star, "its star grown to that level")
 			var planned := 0
 			for member: Array in team:

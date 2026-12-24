@@ -424,7 +424,7 @@ const WORDS := {
 			"name_bruno": "Bruno",
 			"name_emma": "Emma",
 			"name_gabriel": "Gabriel",
-			"grade_warning": "Ojo: pelea como quien da sellos, y más fuerte cuantos más sellos lleves. Si pierdes no pasa nada: te quedas aquí, con el equipo curado.",
+			"grade_warning": "Ojo: pelea como quien da sellos, y mejor cuantos más sellos lleves. Si pierdes no pasa nada: te quedas aquí, con el equipo curado.",
 			"grade_lost": "Tu equipo se recupera. No has perdido nada: vuelve cuando quieras.",
 			"pass_pins": "Chapas de la pandilla: %d de %d (%s)",
 			"gabriel": ["Este charco es mío.", "Y ese. Y el de la fuente, que es el más grande.", "Si quieres pisar, primero combate."],

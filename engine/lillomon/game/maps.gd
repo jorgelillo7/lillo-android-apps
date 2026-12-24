@@ -229,7 +229,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 5], "to": "casco", "land": [24, 5]}, {"at": [0, 6], "to": "casco", "land": [24, 6]}, {"at": [0, 7], "to": "casco", "land": [24, 7]}, {"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],
 		"npcs": [
-			{"id": "emma", "at": [21, 15], "actor": "emma", "facing": "left", "grade": true, "gives": "bocata", "team": [["vencejin", 10, ["rafaga", "soplido", "picotazo"]], ["lucerna", 11], ["chatarraca", 11], ["chispin", 12, ["calambre", "fichar", "brio"]]]},
+			{"id": "emma", "at": [21, 15], "actor": "emma", "facing": "left", "grade": true, "gives": "bocata", "team": [["vencejin", 10, ["rafaga", "zancadilla", "picotazo"]], ["lucerna", 11], ["chatarraca", 11], ["chispin", 12, ["calambre", "fichar", "brio"]]]},
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 11], "actor": "vecino", "facing": "down"},
@@ -326,7 +326,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}],
 		"npcs": [
-			{"id": "amaya", "at": [22, 8], "actor": "amaya", "facing": "down", "grade": true, "gives": "tortilla", "team": [["callejin", 10, ["susto", "mordisco", "amago"]], ["patuco", 11], ["vencejin", 11, ["rafaga", "soplido", "zancadilla"]], ["ciguin", 12, ["rafaga", "calambre", "brio"]]]},
+			{"id": "amaya", "at": [22, 8], "actor": "amaya", "facing": "down", "grade": true, "gives": "tortilla", "team": [["callejin", 10, ["susto", "mordisco", "amago"]], ["patuco", 11], ["vencejin", 11, ["rafaga", "zancadilla", "picotazo"]], ["ciguin", 12, ["rafaga", "calambre", "brio"]]]},
 			{"id": "ruben", "at": [18, 5], "actor": "ruben", "facing": "down", "grade": true, "gives": "bocata", "team": [["castasca", 10, ["ascua", "embestida", "guardia"]], ["tortillin", 11, ["lodazo", "ascua", "guardia"]], ["lucerna", 11], ["chivasco", 12, ["ascua", "amago", "pedrada"]]]},
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
