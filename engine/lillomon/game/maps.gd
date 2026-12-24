@@ -55,6 +55,8 @@ const INSIDE_WALLS := "NZ"
 ##        closed (optional, true): a room with no air: breath does not come back by walking, and its
 ##               obstacles go back to their places when it is left before it has been crossed,
 ##        crossed (with closed): the map on its far side; reaching it keeps the room open for good,
+##        an npc with `grade` fights as a leader does (see Game.challenge_team) and gives no stamp; a
+##        member of a `team` may carry, third, the techniques planned for it,
 ##        obstacles (optional) [{id, at, kind, elements, rank, techniques (optional: only these open it)}]: something in the way that a learnt
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
 ##               has reached the strength `rank` (0 the first),
@@ -150,6 +152,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [11, 15], "to": "humedal", "land": [1, 1]}, {"at": [12, 15], "to": "humedal", "land": [2, 1]}, {"at": [23, 6], "to": "casco", "land": [1, 6]}, {"at": [23, 7], "to": "casco", "land": [1, 7]}, {"at": [23, 8], "to": "casco", "land": [1, 8]}, {"at": [23, 9], "to": "casco", "land": [1, 9]}],
 		"npcs": [
+			{"id": "gabriel", "at": [6, 10], "actor": "gabriel", "facing": "down", "grade": true, "gives": "cantimplora", "team": [["patuco", 10, ["chorro", "rafaga", "zancadilla"]], ["barbillo", 11], ["latacol", 11], ["cangrillo", 12, ["chorro", "rociada", "guardia"]]]},
 			{"id": "vecina_puerto", "at": [9, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_puerto"},
 			{"id": "jubilado_puerto", "at": [4, 12], "actor": "jubilado", "facing": "right", "name": "jubilado", "says": "jubilado_puerto"},
 			{"id": "repartidor", "at": [13, 4], "actor": "obrero", "facing": "up", "walks": [20, 4]},
@@ -189,6 +192,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 5], "to": "puerto", "land": [22, 5]}, {"at": [0, 6], "to": "puerto", "land": [22, 6]}, {"at": [0, 7], "to": "puerto", "land": [22, 7]}, {"at": [0, 8], "to": "puerto", "land": [22, 8]}, {"at": [0, 9], "to": "puerto", "land": [22, 9]}, {"at": [25, 5], "to": "valleaguado", "land": [1, 5]}, {"at": [25, 6], "to": "valleaguado", "land": [1, 6]}, {"at": [25, 7], "to": "valleaguado", "land": [1, 7]}, {"at": [25, 8], "to": "valleaguado", "land": [1, 8]}, {"at": [25, 9], "to": "valleaguado", "land": [1, 9]}, {"at": [11, 3], "to": "luisin", "land": [5, 6]}],
 		"npcs": [
+			{"id": "bruno", "at": [15, 10], "actor": "bruno", "facing": "down", "grade": true, "gives": "tortilla", "team": [["muellin", 10], ["torrejin", 11, ["pedrada", "fichar", "guardia"]], ["liebarro", 11], ["lagarroca", 12, ["pedrada", "fichar", "guardia"]]]},
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "chupete", "bocata", "cantimplora"]},
 			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
@@ -225,6 +229,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 5], "to": "casco", "land": [24, 5]}, {"at": [0, 6], "to": "casco", "land": [24, 6]}, {"at": [0, 7], "to": "casco", "land": [24, 7]}, {"at": [0, 8], "to": "casco", "land": [24, 8]}, {"at": [0, 9], "to": "casco", "land": [24, 9]}, {"at": [20, 0], "to": "estacion", "land": [10, 12]}, {"at": [21, 0], "to": "estacion", "land": [11, 12]}, {"at": [4, 3], "to": "casa", "land": [4, 6]}],
 		"npcs": [
+			{"id": "emma", "at": [21, 15], "actor": "emma", "facing": "left", "grade": true, "gives": "bocata", "team": [["vencejin", 10, ["rafaga", "soplido", "picotazo"]], ["lucerna", 11], ["chatarraca", 11], ["chispin", 12, ["calambre", "fichar", "brio"]]]},
 			{"id": "madre", "at": [3, 4], "actor": "madre", "facing": "down"},
 			{"id": "nina", "at": [19, 14], "actor": "nina", "facing": "right"},
 			{"id": "vecino", "at": [18, 11], "actor": "vecino", "facing": "down"},
@@ -321,6 +326,8 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 10], "to": "canada", "land": [28, 6]}, {"at": [0, 11], "to": "canada", "land": [28, 7]}, {"at": [11, 18], "to": "vega", "land": [15, 1], "stamp": "pano"}],
 		"npcs": [
+			{"id": "amaya", "at": [22, 8], "actor": "amaya", "facing": "down", "grade": true, "gives": "tortilla", "team": [["callejin", 10, ["susto", "mordisco", "amago"]], ["patuco", 11], ["vencejin", 11, ["rafaga", "soplido", "zancadilla"]], ["ciguin", 12, ["rafaga", "calambre", "brio"]]]},
+			{"id": "ruben", "at": [18, 5], "actor": "ruben", "facing": "down", "grade": true, "gives": "bocata", "team": [["castasca", 10, ["ascua", "embestida", "guardia"]], ["tortillin", 11, ["lodazo", "ascua", "guardia"]], ["lucerna", 11], ["chivasco", 12, ["ascua", "amago", "pedrada"]]]},
 			{"id": "hilaria", "at": [7, 4], "actor": "lider", "facing": "down", "team": [["latacol", 11], ["madejo", 11], ["liebarro", 11]], "stamp": "pano", "needs": ["aprendiz_1", "aprendiza_2"]},
 			{"id": "aprendiz_1", "at": [4, 6], "actor": "aprendiz", "facing": "down", "team": [["nocturcio", 8], ["ciguin", 9]]},
 			{"id": "aprendiza_2", "at": [10, 6], "actor": "aprendiza", "facing": "down", "team": [["liebarro", 10], ["cardillo", 10]]},
@@ -879,6 +886,16 @@ static func can_step(map: String, from: Vector2i, to: Vector2i) -> bool:
 ## Where a stride from `from` toward `to` ends: `to`, or the tile under a ledge.
 static func landing(map: String, to: Vector2i) -> Vector2i:
 	return to + Vector2i.DOWN if tile(map, to) == LEDGE else to
+
+
+## The trainers who fight at a leader's grade, in the order the maps give them.
+static func graded() -> Array:
+	var ids: Array = []
+	for map: String in MAPS:
+		for n: Dictionary in MAPS[map].npcs:
+			if n.get("grade", false):
+				ids.append(n.id)
+	return ids
 
 
 ## True for a room with no air (see MAPS).

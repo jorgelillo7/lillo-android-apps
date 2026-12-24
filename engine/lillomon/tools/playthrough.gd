@@ -87,6 +87,10 @@ func _init() -> void:
 		_audit(args.filter(func(a: String) -> bool: return a != "audit"))
 		quit()
 		return
+	if args.has("grade"):
+		_grades()
+		quit()
+		return
 	if args.has("duel"):
 		_duels(args.filter(func(a: String) -> bool: return (POLICIES + ["builder"]).has(a)))
 		quit()
@@ -153,6 +157,37 @@ func _init() -> void:
 
 ## The share of fights each bot wins against each trainer with the same team at the same levels,
 ## whole and fed before each: what the choices in a fight are worth, apart from training.
+## The first leader and each trainer of a leader's grade against the same teams: the one a game has
+## when it reaches the first leader (GRADE_AT[0]) and, with one stamp, the one it has on the Vega.
+const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1]]
+
+
+func _grades() -> void:
+	for difficulty: String in ["normal", "hard"]:
+		for at: Array in GRADE_AT:
+			print("== grade, %s, lead at %d with %d stamp(s): fights won of 100, by bot" % [difficulty, at[0], at[2]])
+			for id: String in (["hilaria"] if at[2] == 0 else ["sole"]) + LillomonMaps.graded():
+				var line := "   %-10s" % id
+				for bot: String in POLICIES + ["builder"]:
+					policy = bot
+					var won := 0
+					for run in 300:
+						rng.seed = hash([id, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						for i in int(at[2]):
+							save.stamps.append(Game.STAMPS[i])
+						var starter: String = LillomonBestiary.STARTERS[run % LillomonBestiary.STARTERS.size()]
+						save.party = [LillomonMonster.new(LillomonBestiary.grown(starter, at[0]), at[0])]
+						for other: String in at[1]:
+							save.party.append(LillomonMonster.new(LillomonBestiary.grown(other, int(at[0]) - 1), int(at[0]) - 1))
+						save.give({LillomonItems.BOCATA: 1 + int(at[2])})
+						if _fight(save, _team(id, save, true), false, true):
+							won += 1
+					line += "  %s %3d" % [bot, roundi(won / 3.0)]
+				print(line)
+
+
 func _duels(only: Array = []) -> void:
 	for difficulty: String in ["normal", "hard"]:
 		print("== duels, %s: fights won of 100, by bot" % difficulty)
@@ -428,10 +463,8 @@ func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
-				team = Game.team_of(person, LillomonBestiary.base_of(save.party[0].species))
-	if leader:
-		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
-	return team.map(func(member: Array) -> LillomonMonster: return _foe(member[0], member[1]))
+				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
+	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.

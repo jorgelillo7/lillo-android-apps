@@ -740,3 +740,43 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 		assert_eq(LillomonBestiary.base_of(team.back()[0]), LillomonBestiary.rival_of(starter), "Izan still brings the creature he chose against %s" % starter)
 		assert_eq(int(team.back()[1]), int(rival.rival))
 	assert_eq(load("res://main.gd").team_of(LillomonMaps.npc("parque", "jardinera"), "chispin"), LillomonMaps.npc("parque", "jardinera").team, "anybody else brings the team written")
+
+
+func test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns() -> void:
+	var where := {"gabriel": "puerto", "bruno": "casco", "emma": "valleaguado", "amaya": "realsitio", "ruben": "realsitio"}
+	var gang: Array = LillomonMaps.graded()
+	gang.sort()
+	assert_eq(gang, ["amaya", "bruno", "emma", "gabriel", "ruben"])
+	var game: Script = load("res://main.gd")
+	var stars := {}
+	for id: String in where:
+		var who := LillomonMaps.npc(where[id], id)
+		assert_false(who.is_empty(), "%s is in %s" % [id, where[id]])
+		assert_false(who.has("stamp") or who.has("needs"), "%s gives no stamp and shuts no way" % id)
+		assert_true(LillomonMaps.trainers().has(id), "and asks for a rematch like any trainer")
+		var star: String = LillomonBestiary.base_of(who.team.back()[0])
+		assert_true((LillomonBestiary.STARTERS + LillomonBestiary.FORMER_STARTERS).has(star), "%s's strongest is a first creature" % id)
+		assert_false(stars.has(star), "and nobody else's")
+		stars[star] = id
+		for stamps: int in [0, 1, 3]:
+			var team: Array = game.challenge_team(who, "cangrillo", stamps, "normal")
+			assert_eq(team.size(), 4)
+			assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps + game.GRADE_OVER, "%s stands over the leader of the moment with %d stamps" % [id, stamps])
+			assert_eq(LillomonBestiary.base_of(team.back()[0]), star, "its star grown to that level")
+			var planned := 0
+			for member: Array in team:
+				var m: LillomonMonster = game.with_plan(LillomonMonster.new(member[0], member[1]), member[2])
+				if member[2].is_empty():
+					continue
+				planned += 1
+				assert_eq(m.techniques(), member[2], "%s's %s fights with what was planned for it" % [id, member[0]])
+				assert_true(m.techniques().any(func(t: String) -> bool: return not LillomonTechniques.hits(t) or LillomonTechniques.is_support(t)),
+					"and part of the plan is not a plain hit")
+			assert_gte(planned, 2)
+		assert_eq(game.challenge_team(who, "cangrillo", 0, "easy").back()[1], LillomonMaps.LEADER_BASE + game.GRADE_OVER - 1, "one level less on easy, as a leader")
+		for language: String in ["es", "en"]:
+			var texts := LillomonTexts.for_language(language)
+			for part: String in ["", "_no", "_lost", "_won", "_after", "_rematch"]:
+				assert_false(texts.lines(id + part).is_empty(), "%s%s in %s" % [id, part, language])
+	assert_eq(game.with_plan(LillomonMonster.new("ciguin", 3), ["destello", "soplido"]).techniques(), LillomonMonster.new("ciguin", 3).techniques(),
+		"a plan the creature has not learnt leaves it as it was")

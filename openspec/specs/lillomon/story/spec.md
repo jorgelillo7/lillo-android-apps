@@ -313,6 +313,33 @@ its hint names the creatures that could.
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
 
+### Requirement: Five trainers of a leader's grade
+
+Five young trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
+in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
+bring four creatures whose strongest is a first creature nobody else of the five has, with the
+techniques planned for them, and fight as a leader does: changing creature, eating, working on the
+figures, to a leader's music, in the street. Their strongest SHALL stand one level over the
+leader of the moment, growing with the stamps the player holds, and one less on easy.
+
+Before the question each SHALL warn that the fight is a leader's and that losing costs nothing.
+Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
+no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing, has
+other lines, asks for rematches as any trainer does with a line of their own, and the pass counts
+the gang's pins by name.
+
+#### Scenario: who they are
+- **WHEN** the maps are looked at **THEN** the five stand in those towns, give no stamp, each with four creatures and a different first creature as the last, at one level over the leader of the moment with none, one and three stamps, and the creatures with a plan fight with it
+- **WHEN** a creature has not learnt what was planned for it **THEN** it fights with its usual techniques
+- *Verifies:* `test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns`
+
+#### Scenario: a fight that can wait
+- **WHEN** a game kept by 0.15 speaks to one of them **THEN** the warning comes before the question, and saying no leaves everything as it was
+- **WHEN** the fight is lost **THEN** the game stays where it stood, its team healed and its coins untouched, the trainer not beaten, and that is saved
+- **WHEN** the fight is won **THEN** the trainer is beaten, coins are paid and the pass names the pin
+- *Verifies:* `test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing`
+
 ### Requirement: A room with no air
 
 A map MAY be a closed room: no creature comes out in it, walking in it SHALL give no breath

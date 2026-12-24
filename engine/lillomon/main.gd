@@ -19,6 +19,9 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
+## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
+## grade stands.
+const GRADE_OVER := 1
 ## The flag of a player who has been told what a room with no air does.
 const AIR_TOLD := "air_told"
 const HOME := LillomonMaps.HOME
@@ -950,17 +953,15 @@ func _challenge(who: Dictionary) -> void:
 	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
-	if not await _ask_to_fight(speaker, face, id):
+	var graded: bool = who.get("grade", false)
+	if not await _ask_to_fight(speaker, face, id, [texts.t("grade_warning")] if graded else []):
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
-	_hall = who.get("scene", LEADER_SCENE)
-	var team: Array = team_of(who, _starter())
-	if leader:
-		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
+	_hall = who.get("scene", SCENES.get(world.map, LEADER_SCENE) if graded else LEADER_SCENE)
 	var foes: Array = []
-	for member in team:
-		foes.append(_wild(member[0], member[1]))
+	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
+		foes.append(with_plan(_wild(member[0], member[1]), member[2]))
 	var prize := prize_of(foes)
 	var stamped: bool = leader and not save.stamps.has(who.stamp)
 	var settle := func(beaten: bool) -> void:
@@ -972,7 +973,13 @@ func _challenge(who: Dictionary) -> void:
 			save.give({who.gives: 1})
 		if stamped:
 			save.stamps.append(who.stamp)
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor, false, false, settle)
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.actor, false, false, settle)
+	if not won and graded:
+		save.heal()
+		_keep()
+		await _say(speaker, face, id + "_won")
+		await _tell(texts.t("grade_lost"))
+		return
 	if not won:
 		await _wake()
 		return
@@ -998,7 +1005,7 @@ func _daily_rematch(who: Dictionary) -> void:
 		await _tell(texts.t("tired"))
 		return
 	var day := _day()
-	if not await _ask_to_fight(speaker, face, "rematch_ask"):
+	if not await _ask_to_fight(speaker, face, who.id + "_rematch" if not texts.lines(who.id + "_rematch").is_empty() else "rematch_ask"):
 		await _say(speaker, face, "fight_no")
 		return
 	var foes: Array = LillomonMaps.rematch_team(who.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
@@ -1071,6 +1078,30 @@ static func team_of(who: Dictionary, starter: String) -> Array:
 	if who.has("rival"):
 		team.append([LillomonBestiary.grown(LillomonBestiary.rival_of(starter), int(who.rival)), int(who.rival)])
 	return team
+
+
+## The team trainer `who` brings against a game begun with `starter` that holds `stamps` stamps, on
+## `difficulty`: each member its species, its level and the techniques planned for it (none: its
+## usual ones). A leader's grows with the stamps, and so does that of whoever fights at a leader's
+## grade, GRADE_OVER levels over the leader of the moment.
+static func challenge_team(who: Dictionary, starter: String, stamps: int, difficulty: String) -> Array:
+	var written: Array = team_of(who, starter)
+	var team: Array = written
+	if who.has("stamp") or who.get("grade", false):
+		var over: int = int(LillomonBattle.DIFFICULTY[difficulty].leader) + (GRADE_OVER if who.get("grade", false) else 0)
+		team = LillomonMaps.leader_team(written, stamps, over)
+	var out: Array = []
+	for i in team.size():
+		out.append([team[i][0], team[i][1], written[i][2] if written[i].size() > 2 else []])
+	return out
+
+
+## `m` with those of the techniques of `plan` it has learnt as its chosen ones; as it was when
+## they are not a set it can fight with.
+static func with_plan(m: LillomonMonster, plan: Array) -> LillomonMonster:
+	var known := m.learnt()
+	m.choose(plan.filter(func(t: String) -> bool: return known.has(t)).slice(0, LillomonTechniques.KNOWN))
+	return m
 
 
 ## The last stamp this version holds: winning it closes the game's story so far.

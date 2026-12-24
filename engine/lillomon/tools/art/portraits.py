@@ -54,9 +54,18 @@ PEOPLE = {
   "hortelana": "A lively market gardener woman of sixty, sun-tanned with rosy cheeks, grey hair in a bun under a wide straw hat with a red ribbon, a flowered blue blouse under a dark green gardening apron, a bunch of leeks and carrots held against her shoulder, shrewd warm smile.",
   "soldadora": "A wiry woman welder of thirty, brown skin, dark hair in a short braid, a dark grey welding mask pushed up on top of her head, a soot smudge on one cheek, a brown leather apron over a mustard yellow work shirt with rolled sleeves, sharp focused eyes and a small confident smile.",
   "maximo": "A fussy proud model maker of sixty who leads a town's trainers: short neat grey hair, a short trimmed grey beard, round wire glasses pushed up on his forehead, bushy grey eyebrows, a moss-green workshop coat with three pencils in the breast pocket over a cream shirt, holding up a tiny model of a lattice tower between finger and thumb and looking at it with a proud, slightly fussy smile.",
+  "amaya": "A tall calm teenage girl, a long dark braid over one shoulder, big white over-ear headphones resting round her neck, a lilac bomber jacket, a very long sky-blue knitted scarf streaming out to one side as if in a strong wind, black jeans, white trainers, hands in her jacket pockets, a calm half smile. Sky blue is the colour that stands out.",
+  "ruben": "A cocky teenage boy, a bright red hoodie with the hood up over messy brown hair, a plain white football with black patches held under one arm, grey joggers, orange trainers, chin up and a big grin. Red is the colour that stands out.",
+  "bruno": "A deadpan child, a green cap worn backwards, a grey-green padded vest over a long-sleeved top with horizontal stripes, khaki cargo trousers, brown hiking boots, a big backpack with grey stones peeking out of its top, holding up one stone in his hand, a flat unimpressed look. Green is the colour that stands out.",
+  "emma": "A quick clever teenage girl, a yellow knitted beanie, big round glasses, teal dungarees over a black-and-white striped long-sleeved top, white hi-top trainers, a small plain handheld game console held in one hand, a sharp knowing smile. Teal and yellow are the colours that stand out.",
+  "gabriel": "A small child, much shorter than the others, very serious: a bright yellow raincoat with the hood up, blue wellington boots, a small red toy bucket held in one hand, a solemn frown. Yellow is the colour that stands out.",
 }
+## People drawn only as a fight figure: their portrait is cut from it (--from-figure), with no new image.
+FROM_FIGURE = {"amaya", "ruben", "bruno", "emma", "gabriel"}
+## How much of a figure's height its bust takes, where the half most figures need is wrong.
+BUST = {"gabriel": 0.56}
 ## People in green or teal, whose picture a green screen would eat.
-MAGENTA = {"tere", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana", "maximo"}
+MAGENTA = {"tere", "guardia", "pescador", "exploradora", "tendero_realsitio", "vet", "vet_realsitio", "abuelo", "chatarrero", "hortelana", "maximo", "bruno", "emma"}
 
 def enlarged(im, side, grain=4):
     """`im` drawn at `side` pixels with its lines kept sharp: enlarged, sharpened hard, and held
@@ -70,12 +79,38 @@ def enlarged(im, side, grain=4):
     return sharp.convert("RGBA").resize((side, side), Image.LANCZOS)
 
 
+def from_figure(name):
+    """Writes source/portraits/<name>.png from the fight figure's drawing: the head and shoulders, cut
+    square across the shoulders and set on the bottom edge, as the drawn portraits are."""
+    im = Image.open(SOURCE.parent / "trainers" / f"{name}.png").convert("RGBA")
+    im.putalpha(im.getchannel("A").point(lambda a: 255 if a > 127 else 0))
+    im = im.crop(im.getbbox())
+    # The bust: the head and the shoulders below it, centred on the head, with room above it.
+    head = im.crop((0, 0, im.width, round(im.height * 0.22))).getbbox() or (0, 0, im.width, 1)
+    middle = (head[0] + head[2]) // 2
+    tall = round(im.height * BUST.get(name, 0.5))
+    side = round(tall * 1.12)
+    bust = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    bust.alpha_composite(im.crop((middle - side // 2, 0, middle - side // 2 + side, tall)), (0, side - tall))
+    SOURCE.mkdir(parents=True, exist_ok=True)
+    bust.resize((256, 256), Image.LANCZOS).save(SOURCE / f"{name}.png")
+
+
 def main(names):
     recut = "--recut" in names
+    if "--from-figure" in names:
+        # No image is drawn: each portrait is cut from its fight figure.
+        names = [n for n in names if n != "--from-figure"] or sorted(FROM_FIGURE)
+        OUT.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            from_figure(name)
+            enlarged(Image.open(SOURCE / f"{name}.png").convert("RGBA"), SIDE).save(OUT / f"{name}.png", optimize=True)
+            print("made", name)
+        return
     names = [n for n in names if n != "--recut"]
     RAW.mkdir(exist_ok=True)
     ref = SOURCE / "chica.png"
-    for name in names or PEOPLE:
+    for name in names or [n for n in PEOPLE if n not in FROM_FIGURE]:
         raw = RAW / f"portrait_{name}.png"
         cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), STYLE + PEOPLE[name], "--transparent", "--key", "magenta" if name in MAGENTA else "green", "--aspect", "1:1"]
         if name != "chica" and ref.exists():

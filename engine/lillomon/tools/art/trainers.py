@@ -19,6 +19,9 @@ SOURCE = Path(__file__).resolve().parent / "source" / "trainers"
 FACES = Path(__file__).resolve().parent / "source" / "portraits"
 TALL = 160
 COLOURS = 48
+## sheet -> how tall a small person stands in a fight, as a share of an adult. The picture keeps
+## TALL pixels, empty over the head, so the fight seats everybody's feet on one line.
+SHORT = {"gabriel": 0.7, "bruno": 0.82, "emma": 0.92, "ruben": 0.93}
 STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting RPG battle screen: the whole body from "
   "head to shoes, standing, three-quarter view facing left-front, about three heads tall with a slightly large head, "
   "dark one-pixel outline in deep navy, flat colours with two shading steps, light from the upper left, crisp large "
@@ -26,6 +29,12 @@ STYLE = ("Pixel art sprite of a person for a 16-bit handheld monster-collecting 
   "background scenery, a single figure and nothing else. The figure is small in the picture, with empty margin above the head and below the shoes: legs, feet and shoes must all be visible, never cropped at the waist or knees. The person is the one in the first reference image (same "
   "face, hair and clothes); the second reference image shows only the pixel style, outline and shading to match. An "
   "original character: it must not resemble any character from an existing game, film or series. ")
+## The same for a person with no portrait: drawn from the words alone, the reference only for the style.
+FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one described below; the only reference image "
+  "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, childlike and "
+  "age-appropriate. An original character: it must not resemble any character from an existing game, film or series, "
+  "nor any real person. ")
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel"}
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
@@ -46,6 +55,11 @@ TRAINERS = {
   "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
   "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
   "maquetista": ("maximo", "The moss-green workshop coat down to his knees over brown corduroy trousers and brown shoes, a tiny model tower held up in one hand, the other hand on his hip, a proud fussy stance.", "magenta"),
+  "amaya": ("amaya", "Standing tall and relaxed, hands in her jacket pockets, the long sky-blue scarf blowing out to one side.", "green"),
+  "ruben": ("ruben", "Standing with his chest out and chin up, the football under one arm, the other fist on his hip.", "green"),
+  "bruno": ("bruno", "A short child, clearly smaller than an adult, standing with feet apart holding a stone up in one hand, the big backpack on his back.", "magenta"),
+  "emma": ("emma", "Standing with weight on one leg, the game console held up in one hand, the other hand pushing up her glasses.", "magenta"),
+  "gabriel": ("gabriel", "A very small child, much shorter than everyone else, standing stiffly with the red toy bucket held in one hand, the hood up.", "green"),
 }
 
 
@@ -67,10 +81,15 @@ def unpaper(im):
 def cut(name):
     im = unpaper(Image.open(SOURCE / f"{name}.png").convert("RGBA"))
     im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
-    small = im.resize((max(1, round(im.width * TALL / im.height)), TALL), Image.BOX)
+    tall = round(TALL * SHORT.get(name, 1.0))
+    small = im.resize((max(1, round(im.width * tall / im.height)), tall), Image.BOX)
     alpha = small.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
     flat = small.convert("RGB").quantize(COLOURS, method=Image.MEDIANCUT, dither=Image.Dither.NONE, kmeans=2).convert("RGB")
     flat.putalpha(alpha)
+    if tall < TALL:
+        whole = Image.new("RGBA", (flat.width, TALL), (0, 0, 0, 0))
+        whole.paste(flat, (0, TALL - tall))
+        flat = whole
     OUT.mkdir(parents=True, exist_ok=True)
     flat.save(OUT / f"{name}.png")
     return flat.size
@@ -89,8 +108,12 @@ def main(names):
         face, more, key = TRAINERS[name]
         source = SOURCE / f"{name}.png"
         if not (recut and source.exists()):
-            subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(source), STYLE + PEOPLE[face] + " " + more,
-                "--transparent", "--key", key, "--aspect", "3:4", "--ref", str(FACES / f"{face}.png"), "--ref", str(style)], check=True)
+            if name in NO_PORTRAIT:
+                refs, text = ["--ref", str(style)], FROM_TEXT + PEOPLE[face] + " " + more
+            else:
+                refs, text = ["--ref", str(FACES / f"{face}.png"), "--ref", str(style)], STYLE + PEOPLE[face] + " " + more
+            subprocess.run([sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(source), text,
+                "--transparent", "--key", key, "--aspect", "3:4", *refs], check=True)
             source.with_suffix(".prompt.txt").unlink(missing_ok=True)
             drawn = Image.open(source).convert("RGBA")
             drawn.thumbnail((512, 512), Image.LANCZOS)

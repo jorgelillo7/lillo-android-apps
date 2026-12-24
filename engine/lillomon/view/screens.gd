@@ -569,6 +569,16 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		column.add_child(apart)
 	if not save.champion_record.is_empty():
 		column.add_child(_champion_record(save.champion_record))
+	var gang: Array = LillomonMaps.graded()
+	var beaten: Array = gang.filter(func(id: String) -> bool: return save.flags.get("beat_" + id, false))
+	if not beaten.is_empty():
+		var pins := LillomonWidgets.text(texts.t("pass_pins") % [beaten.size(), gang.size(),
+			", ".join(beaten.map(func(id: String) -> String: return texts.t("name_" + id)))], 22, LillomonPalette.INK)
+		pins.name = "Pins"
+		pins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pins.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		LillomonWidgets.fit(pins, 540.0)
+		column.add_child(pins)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -53,6 +53,7 @@ BUILDS = {
     "tall": (56, 19, 18, 18),
     "heavy": (52, 19, 20, 24),
     "elder": (48, 18, 18, 18),
+    "small": (38, 20, 19, 15),
 }
 PROPORTIONS = {
     "child": "a child, about two heads tall: a big round head on a small body",
@@ -61,9 +62,10 @@ PROPORTIONS = {
     "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
     "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
     "elder": "an elderly person, shorter than the other adults, the back a little stooped and the head carried forward",
+    "small": "a small child, clearly shorter than the other children, a big round head on a short little body, as the mannequin shows",
 }
 ## The people whose build the game's story fixes, whatever the code drawing used.
-BUILD_OF = {"chica": "child", "chico": "child", "rival": "child"}
+BUILD_OF = {"chica": "child", "chico": "child", "rival": "child", "gabriel": "small"}
 
 STYLE = (
     "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
@@ -149,6 +151,16 @@ WHO = {
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
+    "amaya": ("a tall calm teenager, a girl with a long dark braid, big white over-ear headphones resting round her neck, a lilac "
+        "bomber jacket, a very long sky-blue scarf streaming out to one side, black jeans, white trainers, hands in her pockets"),
+    "ruben": ("a cocky teenager, a boy in a bright red hoodie with the hood up over messy brown hair, a white football under one "
+        "arm, grey joggers, orange trainers"),
+    "bruno": ("a deadpan child, a boy with a green cap worn backwards, a grey-green padded vest over a striped long-sleeved top, "
+        "khaki cargo trousers, brown hiking boots, a big backpack with grey stones peeking out"),
+    "emma": ("a quick clever teenager, a girl in a yellow knitted beanie, big round glasses, teal dungarees over a black-and-white "
+        "striped top, white hi-top trainers, a small handheld game console in one hand"),
+    "gabriel": ("a small child, a boy, the shortest of everyone, in a bright yellow raincoat with the hood up, blue wellington "
+        "boots, a small red toy bucket in one hand"),
     "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
         "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
         "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "

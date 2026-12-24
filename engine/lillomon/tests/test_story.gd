@@ -2891,3 +2891,48 @@ func test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not
 		if stamp != "":
 			assert_true(ResourceLoader.exists("res://assets/stamps/%s.png" % stamp), "%s has its mark for the pass" % stamp)
 			assert_ne(game.texts.t("stamp_" + stamp), "stamp_" + stamp)
+
+
+func test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing() -> void:
+	game.screens.close()
+	game.save = _game_of_0_15()
+	game.save.party = [LillomonMonster.new("ciguin", 3)]
+	game.save.box = []
+	game._enter_world()
+	await _play(_free)
+	var money: int = game.save.money
+	var asked_before := _asked
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.dialog.asking and game.dialog._index == game.dialog._lines.size() - 1)
+	assert_true(game.dialog._lines.has(game.texts.t("grade_warning")), "the warning comes before the question")
+	var stood: Vector2i = game.save.at
+	game.dialog.answer(1)
+	await _play(_free)
+	assert_false(game.battle_view.visible, "said no, there is no fight")
+	assert_eq(_asked, asked_before)
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_true(game.battle_view.battle.smart, "she plays with her head, as a leader does")
+	assert_eq(game.battle_view.battle.foes.size(), 4)
+	assert_eq(game.battle_view.battle.foes.back().level, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP + game.GRADE_OVER, "with one stamp held she stands over the second leader")
+	assert_eq(game.battle_view.scene, game.SCENES.realsitio, "in the street, not in a hall")
+	await _play(func() -> bool: return not game.battle_view.visible and game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.saying("amaya_won", 0), "she won")
+	await _play(_free)
+	assert_eq([game.save.map, game.save.at], ["realsitio", stood], "the game stays where it stood")
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "with its team healed")
+	assert_eq(game.save.money, money)
+	assert_false(game.save.flags.get("beat_amaya", false))
+	assert_eq(LillomonSave.load_from().party[0].hp, game.save.party[0].max_hp(), "and that is saved")
+	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("acequion", 60)]
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.battle_view.visible)
+	await _play(_free)
+	assert_true(game.save.flags.get("beat_amaya", false))
+	assert_gt(game.save.money, money)
+	game.screens.show_pass(game.save)
+	await get_tree().process_frame
+	var pins: Label = game.screens.find_child("Pins", true, false)
+	assert_not_null(pins, "the pass counts the gang's pins")
+	assert_string_contains(pins.text, "Amaya")
+	assert_string_contains(pins.text, "1")
