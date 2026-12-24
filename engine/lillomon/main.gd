@@ -1085,17 +1085,18 @@ static func team_of(who: Dictionary, starter: String) -> Array:
 ## The team trainer `who` brings against a game begun with `starter` that holds `stamps` stamps, on
 ## `difficulty`: each member its species, its level and the techniques planned for it (none: its
 ## usual ones). A leader's grows with the stamps, and so does that of whoever fights at a leader's
-## grade, GRADE_OVER levels over the leader of the moment.
+## grade, GRADE_OVER levels over the leader of the moment; while the player holds no stamp, that
+## one leaves at home the first `spares` of the team.
 static func challenge_team(who: Dictionary, starter: String, stamps: int, difficulty: String) -> Array:
 	var written: Array = team_of(who, starter)
 	var team: Array = written
 	if who.has("stamp") or who.get("grade", false):
-		var over: int = int(LillomonBattle.DIFFICULTY[difficulty].leader) + (GRADE_OVER if who.get("grade", false) else 0)
+		var over: int = int(LillomonBattle.DIFFICULTY[difficulty].leader) + (GRADE_OVER + int(who.get("over", 0)) if who.get("grade", false) else 0)
 		team = LillomonMaps.leader_team(written, stamps, over)
 	var out: Array = []
 	for i in team.size():
 		out.append([team[i][0], team[i][1], written[i][2] if written[i].size() > 2 else []])
-	return out
+	return out.slice(int(who.get("spares", 0)) if stamps == 0 else 0)
 
 
 ## `m` with those of the techniques of `plan` it has learnt as its chosen ones; as it was when

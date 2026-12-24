@@ -55,11 +55,11 @@ TRAINERS = {
   "hortelana": ("hortelana", "A long dark skirt and green rubber boots, a wicker basket of vegetables on one arm.", "magenta"),
   "soldadora": ("soldadora", "Dark work trousers and boots, a welding torch held low in one gloved hand, the leather apron down to her knees.", "green"),
   "maquetista": ("maximo", "The moss-green workshop coat down to his knees over brown corduroy trousers and brown shoes, a tiny model tower held up in one hand, the other hand on his hip, a proud fussy stance.", "magenta"),
-  "amaya": ("amaya", "Standing tall and relaxed, hands in her jacket pockets, the long sky-blue scarf blowing out to one side.", "green"),
-  "ruben": ("ruben", "Standing with his chest out and chin up, the football under one arm, the other fist on his hip.", "green"),
-  "bruno": ("bruno", "A short child, clearly smaller than an adult, standing with feet apart holding a stone up in one hand, the big backpack on his back.", "magenta"),
-  "emma": ("emma", "Standing with weight on one leg, the game console held up in one hand, the other hand pushing up her glasses.", "magenta"),
-  "gabriel": ("gabriel", "A very small child, much shorter than everyone else, standing stiffly with the red toy bucket held in one hand, the hood up.", "green"),
+  "amaya": ("amaya", "Standing relaxed, reading the open book held in both hands, the long skirt down to her boots.", "magenta"),
+  "ruben": ("ruben", "Standing with his chest out and chin up, the half-finished build of toy bricks held up in one hand, the other fist on his hip.", "green"),
+  "bruno": ("bruno", "A short child, clearly smaller than an adult, standing with feet apart, both hands on the orange handheld console, looking down at it.", "magenta"),
+  "emma": ("emma", "Mid dance step with one arm up and one foot lifted a little, the phone held out in the other hand.", "green"),
+  "gabriel": ("gabriel", "A very small child, much shorter than everyone else, standing proudly with the long wooden stick held up high in one hand.", "magenta"),
 }
 
 

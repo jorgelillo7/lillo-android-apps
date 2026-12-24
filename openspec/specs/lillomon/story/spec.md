@@ -322,7 +322,8 @@ bring four creatures whose strongest is a first creature nobody else of the five
 techniques planned for them, and fight as a leader does: changing creature, eating, working on the
 figures, to a leader's music, in the street. Their strongest SHALL stand at the level of the
 leader of the moment (`GRADE_OVER` over it, none today), growing with the stamps the player
-holds, and one less on easy.
+holds, and one less on easy. The two of the Real Sitio SHALL leave the first of their four at
+home while the player holds no stamp.
 
 Before the question each SHALL warn that the fight is a leader's and that losing costs nothing.
 Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
@@ -331,7 +332,7 @@ other lines, asks for rematches as any trainer does with a line of their own, an
 the gang's pins by name.
 
 #### Scenario: who they are
-- **WHEN** the maps are looked at **THEN** the five stand in those towns, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, and the creatures with a plan fight with it
+- **WHEN** the maps are looked at **THEN** the five stand in those towns, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
 - **WHEN** a creature has not learnt what was planned for it **THEN** it fights with its usual techniques
 - *Verifies:* `test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns`
 

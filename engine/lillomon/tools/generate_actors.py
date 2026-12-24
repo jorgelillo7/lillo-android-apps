@@ -660,11 +660,11 @@ CAST = {
     "chaval": {"build": "child", "skin": "brown", "hair": BLACK, "style": "curly", "top": (90, 190, 120), "legs": JEANS, "extras": ["pack"], "pack": (240, 196, 80)},
     "chavala": {"build": "child", "skin": "tan", "hair": DARK, "style": "bob", "top": (250, 160, 60), "outfit": "skirt", "legs": (90, 110, 190)},
     "maquetista": {"build": "adult", "hair": GREY, "style": "short", "top": (96, 124, 72), "outfit": "jacket", "legs": (120, 84, 56), "shoes": (96, 68, 54), "extras": ["glasses", "beard"]},
-    "amaya": {"build": "teen", "hair": DARK, "style": "long", "top": (176, 140, 214), "outfit": "jacket", "legs": (40, 40, 54), "shoes": WHITE, "extras": ["scarf"], "scarf": (100, 175, 225)},
-    "ruben": {"build": "teen", "hair": BROWN, "style": "spiky", "top": (214, 52, 48), "outfit": "hoodie", "legs": (130, 130, 140), "shoes": (240, 130, 40)},
-    "bruno": {"build": "child", "hair": DARK, "style": "short", "hat": ("cap", (80, 170, 80)), "top": (120, 136, 110), "outfit": "vest", "detail": (80, 170, 110), "legs": KHAKI, "shoes": (110, 84, 62), "extras": ["backwards", "pack"], "pack": (110, 130, 84)},
-    "emma": {"build": "teen", "hair": DARK, "style": "bob", "top": (244, 244, 240), "outfit": "overalls", "legs": (36, 150, 150), "shoes": WHITE, "extras": ["glasses"]},
-    "gabriel": {"build": "child", "hair": BROWN, "style": "short", "top": (250, 206, 60), "legs": (40, 40, 54), "shoes": (60, 110, 190)},
+    "amaya": {"build": "teen", "hair": (176, 124, 78), "style": "long", "top": (232, 140, 170), "legs": (96, 150, 96), "shoes": (110, 84, 62)},
+    "ruben": {"build": "teen", "hair": (176, 124, 78), "style": "spiky", "top": (214, 52, 48), "legs": (140, 180, 220), "shoes": (40, 110, 220)},
+    "bruno": {"build": "child", "hair": BROWN, "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
+    "emma": {"build": "teen", "hair": (176, 124, 78), "style": "bob", "top": (52, 52, 62), "legs": (52, 52, 62), "shoes": (240, 110, 160)},
+    "gabriel": {"build": "child", "hair": (176, 124, 78), "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
 }
 
 

@@ -151,16 +151,17 @@ WHO = {
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
-    "amaya": ("a tall calm teenager, a girl with a long dark braid, big white over-ear headphones resting round her neck, a lilac "
-        "bomber jacket, a very long sky-blue scarf streaming out to one side, black jeans, white trainers, hands in her pockets"),
-    "ruben": ("a cocky teenager, a boy in a bright red hoodie with the hood up over messy brown hair, a white football under one "
-        "arm, grey joggers, orange trainers"),
-    "bruno": ("a deadpan child, a boy with a green cap worn backwards, a grey-green padded vest over a striped long-sleeved top, "
-        "khaki cargo trousers, brown hiking boots, a big backpack with grey stones peeking out"),
-    "emma": ("a quick clever teenager, a girl in a yellow knitted beanie, big round glasses, teal dungarees over a black-and-white "
-        "striped top, white hi-top trainers, a small handheld game console in one hand"),
-    "gabriel": ("a small child, a boy, the shortest of everyone, in a bright yellow raincoat with the hood up, blue wellington "
-        "boots, a small red toy bucket in one hand"),
+    "amaya": ("a calm bookish teenager, a girl with light brown hair up in a short messy ponytail with a red bow, a pink tartan shirt, "
+        "a long green patchwork skirt down to her feet, brown boots, an open book held in her hands"),
+    "ruben": ("a cocky cheerful teenager, a boy with light sandy-brown tousled hair (brown, never red or ginger) and a long fringe, a plain red T-shirt with a small orange "
+        "flame shape on the chest, light blue jeans, bright blue trainers, a small build of coloured toy bricks in one hand"),
+    "bruno": ("a deadpan child, a boy with short brown curly hair, a light blue striped shirt, beige trousers, dark trainers, "
+        "holding a plain orange handheld game console in both hands"),
+    "emma": ("a cheerful lively teenager, a girl with dark blond hair in one big round bun on top of her head with a black ribbon, "
+        "a dot of green and red party face paint by one eye, a loose black long-sleeved top, loose black trousers with a thin "
+        "gold belt, bright multicoloured trainers, a plain phone held in one hand; the black clothes keep a lighter grey edge"),
+    "gabriel": ("a small child, a boy, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
+        "beige trousers, dark shoes, a long plain wooden stick held upright in one hand"),
     "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
         "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
         "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "
