@@ -2446,6 +2446,14 @@ does, and each of its three last forms has a signature.
 
 ### 5.8 Built, and how it differs from the above
 
+- The halt stands in an industrial estate drawn by code (two warehouses, a lorry, a roundabout
+  with nothing on it, no company names), with MECO in big letters on the platform and nothing of
+  the town in sight. Along the plain five signs read "3 km", "3 km", "not so far now", "3 km" and
+  "you can see the bell tower, if you stand on something"; a walker rests on a bench and a
+  trainer (`acampado`) has pitched a tent half way. The inspector, a neighbour in the town and
+  Izan each tell the same joke from their side, and the inspector says the bike makes it
+  bearable. The map is no longer than designed: the joke is read and seen. It is about the
+  distance, never the town or its people.
 - `meco` is 30×27: a southern quarter was added below the square, with two padel courts
   (`padel_6`, glass and mesh, no names or marks) and an ordinary trainer beside them, and
   **Chalet Lillomon** (`chalet`), an invented house one goes into, with a carved Parlotín on its
@@ -2463,7 +2471,7 @@ does, and each of its three last forms has a signature.
   figures are nearly the same form by form; Retrasín: Bidoncol, its three ends: Radiogrillo,
   Somierana, Extravión; Charquín: Barbazo). Lines of talk that described them are neutral until
   they are drawn.
-- Teams as built, after measuring: Candela leads four, Castañazo 28, Tortillín 29, Farolera 31
+- Teams as built, after measuring: Candela leads four, Castañazo 29, Tortillín 30, Farolera 31
   and Achicharrón 35 (the five of 5.3 were a wall for a careless player); her bakers, the
   reaper and the cyclist of the plain stand one to three levels lower than in 5.3, and Izan
   brings three and his own at 30.

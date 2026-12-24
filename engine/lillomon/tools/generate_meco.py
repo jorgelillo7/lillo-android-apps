@@ -1475,6 +1475,208 @@ def church():
     return art
 
 
+# ---------------------------------------------------------------- the industrial estate
+
+METAL = ((176, 190, 206), (132, 148, 170), (92, 106, 130))
+GLYPHS = {
+    "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+}
+
+
+def corrugated(d, box, m, rib=3):
+    """Corrugated sheet metal: vertical ribs in three tones."""
+    x0, y0, x1, y1 = box
+    for x in range(x0, x1 + 1):
+        d.line((x, y0, x, y1), fill=(L(m), B(m), D(m))[(x - x0) % rib])
+
+
+def roller_door(d, x0, y0, x1, y1, open_from=None):
+    """A roller door of horizontal slats; `open_from` the row where it stops, the dark bay below it."""
+    d.rectangle((x0 - 2, y0 - 2, x1 + 2, y1), fill=INK)
+    d.rectangle((x0 - 1, y0 - 1, x1 + 1, y1), fill=D(STONE))
+    bottom = open_from if open_from else y1
+    for y in range(y0, bottom + 1):
+        d.line((x0, y, x1, y), fill=L(STONE) if (y - y0) % 3 == 0 else B(STONE) if (y - y0) % 3 == 1 else D(STONE))
+    d.line((x0, bottom, x1, bottom), fill=INK)
+    if open_from:
+        d.rectangle((x0, bottom + 1, x1, y1), fill=(40, 38, 50, 255))
+        d.rectangle((x0, bottom + 1, x1, bottom + 3), fill=(24, 22, 32, 255))
+
+
+def pallet(d, x, y):
+    """A wooden pallet with two boxes on it, its bottom left at (x, y)."""
+    d.rectangle((x, y - 3, x + 17, y), fill=WOOD_INK)
+    d.line((x + 1, y - 2, x + 16, y - 2), fill=B(PALE_WOOD))
+    for bx in (x + 1, x + 8, x + 15):
+        d.rectangle((bx, y - 1, bx + 1, y), fill=B(PALE_WOOD))
+    box = ((226, 190, 136), (196, 156, 100), (150, 112, 70))
+    for bx, by, w, h in ((x + 1, y - 13, 9, 10), (x + 9, y - 11, 8, 8), (x + 4, y - 20, 8, 7)):
+        d.rectangle((bx - 1, by - 1, bx + w, by + h), fill=WOOD_INK)
+        block(d, (bx, by, bx + w - 1, by + h - 1), box)
+        d.line((bx + w // 2, by, bx + w // 2, by + h - 1), fill=D(box))
+
+
+def warehouse():
+    """An industrial warehouse: grey-blue corrugated walls, a low roof, two roller doors (one half open on a
+    loading bay with a pallet), a small side door, no letters or marks, 192 x 116."""
+    art, d = sheet(192, 116)
+    # the low roof: a band of darker sheet, its ridge along the top
+    d.polygon([(2, 22), (14, 6), (177, 6), (189, 22)], fill=INK)
+    for x in range(4, 188):
+        top = max(7, 21 - (x - 3) * 14 // 11) if x < 14 else max(7, 21 - (188 - x) * 14 // 11) if x > 177 else 7
+        d.line((x, top, x, 21), fill=(B(IRON), L(IRON), B(IRON), D(IRON))[x % 4])
+    d.line((15, 7, 176, 7), fill=(150, 152, 166, 255))
+    d.rectangle((0, 21, 191, 24), fill=INK)
+    d.rectangle((1, 22, 190, 23), fill=B(STONE))
+    # the walls
+    d.rectangle((3, 24, 188, 108), fill=INK)
+    corrugated(d, (4, 25, 187, 107), METAL)
+    # a strip of skylight panels under the eaves
+    for x in range(10, 182, 18):
+        d.rectangle((x, 29, x + 12, 35), fill=INK)
+        d.rectangle((x + 1, 30, x + 11, 34), fill=(190, 214, 220, 255))
+        d.line((x + 1, 30, x + 6, 30), fill=(236, 246, 248, 255))
+    # downpipes at the corners
+    for x in (6, 183):
+        d.rectangle((x, 24, x + 2, 106), fill=D(IRON))
+        d.line((x, 24, x, 106), fill=B(IRON))
+    # the roller doors: the first shut, the second half open on the bay with a pallet inside
+    roller_door(d, 18, 48, 70, 107)
+    roller_door(d, 84, 48, 136, 107, open_from=74)
+    pallet(d, 96, 106)
+    d.rectangle((118, 98, 124, 106), fill=B(YELLOW))
+    d.line((118, 98, 124, 98), fill=L(YELLOW))
+    # a small side door with a light over it
+    d.rectangle((152, 72, 170, 107), fill=INK)
+    d.rectangle((153, 73, 169, 107), fill=(84, 112, 150, 255))
+    d.line((153, 73, 153, 107), fill=(120, 150, 186, 255))
+    d.rectangle((156, 77, 166, 86), fill=(190, 214, 220, 255))
+    d.point((167, 91), fill=B(YELLOW))
+    d.rectangle((158, 66, 164, 69), fill=INK)
+    d.rectangle((159, 67, 163, 68), fill=L(EMBER))
+    # the concrete apron along the foot, with the bay's step and a yellow edge
+    d.rectangle((0, 108, 191, 115), fill=INK)
+    d.rectangle((1, 108, 190, 114), fill=B(STONE))
+    d.line((1, 108, 190, 108), fill=L(STONE))
+    d.rectangle((82, 108, 138, 110), fill=B(YELLOW))
+    for x in range(84, 138, 6):
+        d.line((x, 108, x + 2, 110), fill=INK)
+    speckle(art, (1, 111, 190, 114), [STONE[2]], 0.1, "apron")
+    return art
+
+
+def lorry():
+    """A plain delivery lorry seen from the side, facing left: a white box and a muted teal cab, no marks, 64 x 44."""
+    art, d = sheet(64, 44)
+    box = ((252, 252, 248), (228, 230, 232), (184, 188, 196))
+    cab = ((130, 170, 164), (92, 136, 132), (62, 98, 100))
+    # the box
+    d.rectangle((20, 4, 62, 33), fill=B(box))
+    d.line((20, 4, 62, 4), fill=L(box))
+    d.line((20, 4, 20, 33), fill=L(box))
+    d.rectangle((60, 5, 62, 33), fill=D(box))
+    for x in (34, 48):
+        d.line((x, 5, x, 32), fill=D(box))
+    d.line((21, 31, 61, 31), fill=D(box))
+    # the cab
+    d.polygon([(4, 30), (4, 18), (8, 11), (19, 11), (19, 33), (4, 33)], fill=B(cab))
+    d.polygon([(6, 18), (9, 13), (16, 13), (16, 19), (6, 19)], fill=(170, 206, 222, 255))
+    d.line((9, 14, 12, 14), fill=(236, 246, 250, 255))
+    d.line((5, 18, 5, 32), fill=L(cab))
+    d.line((17, 13, 17, 32), fill=D(cab))
+    d.line((8, 22, 16, 22), fill=D(cab))
+    d.point((15, 24), fill=L(cab))
+    d.rectangle((2, 27, 4, 32), fill=D(IRON))
+    d.point((3, 26), fill=L(EMBER))
+    d.rectangle((3, 14, 4, 18), fill=D(IRON))
+    # chassis and wheels
+    d.rectangle((4, 33, 62, 35), fill=D(IRON))
+    for cx in (12, 44, 54):
+        d.ellipse((cx - 5, 32, cx + 5, 42), fill=(46, 44, 56, 255))
+        d.ellipse((cx - 2, 35, cx + 2, 39), fill=B(STONE))
+        d.point((cx - 1, 36), fill=L(STONE))
+    return grounded(outlined(art), (1, 39, 63, 43))
+
+
+def empty_roundabout():
+    """A small empty roundabout from above: a kerb ring, gravel inside and one weed in the middle, 64 x 48."""
+    art, d = sheet(64, 48)
+    d.ellipse((1, 6, 62, 46), fill=D(STONE))
+    d.ellipse((1, 4, 62, 43), fill=B(STONE))
+    for a in range(0, 360, 15):
+        t = math.radians(a)
+        if (a // 15) % 2:
+            d.point((round(31.5 + 30 * math.cos(t)), round(23.5 + 19.2 * math.sin(t))), fill=L(STONE))
+    gravel = ((224, 206, 170), (200, 180, 140), (158, 136, 102))
+    d.ellipse((5, 7, 58, 40), fill=D(gravel))
+    d.ellipse((5, 8, 58, 40), fill=B(gravel))
+    speckle(art, (6, 9, 57, 39), [gravel[0], gravel[2], STONE[1]], 0.18, "gravel")
+    d.ellipse((5, 8, 58, 40), outline=D(gravel))
+    # the one weed
+    for (x0, y0), (x1, y1) in ((((31, 26), (28, 20))), (((32, 26), (35, 19))), (((31, 26), (31, 18)))):
+        d.line((x0, y0, x1, y1), fill=B(LEAF))
+    d.point([(27, 20), (36, 19), (31, 17), (29, 22), (34, 22)], fill=L(LEAF))
+    d.point([(30, 26), (32, 26), (31, 27)], fill=D(LEAF))
+    d.point((31, 16), fill=B(YELLOW))
+    return outlined(art)
+
+
+def station_name_board():
+    """A railway platform name board on two posts: a white board in a dark frame with MECO on it, 64 x 44."""
+    art, d = sheet(64, 44)
+    for x in (10, 51):
+        d.rectangle((x, 24, x + 2, 43), fill=B(IRON))
+        d.line((x, 24, x, 43), fill=L(IRON))
+    d.rectangle((1, 2, 62, 26), fill=(40, 48, 84, 255))
+    d.rectangle((3, 4, 60, 24), fill=(250, 250, 246, 255))
+    d.line((3, 4, 60, 4), fill=(255, 255, 255, 255))
+    d.line((3, 24, 60, 24), fill=(214, 216, 220, 255))
+    ink = (34, 38, 70, 255)
+    x = 7
+    for letter in "MECO":
+        for row, bits in enumerate(GLYPHS[letter]):
+            for col, bit in enumerate(bits):
+                if bit == "1":
+                    d.rectangle((x + col * 2, 7 + row * 2, x + col * 2 + 1, 7 + row * 2 + 1), fill=ink)
+        x += 13
+    return grounded(outlined(art), (6, 41, 57, 43))
+
+
+def tent():
+    """A small orange camping tent with a little stove and a mug beside it, 48 x 40."""
+    art = Image.new("RGBA", (48, 40), CLEAR)
+    body, d = sheet(48, 40)
+    # the side panel running back, then the front triangle with its open door
+    d.polygon([(16, 6), (36, 9), (42, 34), (30, 34)], fill=D(ORANGE))
+    d.polygon([(16, 6), (36, 9), (37, 13), (18, 10)], fill=B(ORANGE))
+    d.polygon([(16, 6), (2, 34), (30, 34)], fill=B(ORANGE))
+    d.polygon([(16, 6), (6, 28), (9, 28)], fill=L(ORANGE))
+    d.polygon([(16, 14), (11, 34), (21, 34)], fill=(70, 44, 40, 255))
+    d.line((16, 6, 16, 14), fill=D(ORANGE))
+    d.line((2, 34, 42, 34), fill=D(ORANGE))
+    d.line((16, 4, 16, 6), fill=B(IRON))
+    art.alpha_composite(outlined(body))
+    # a guy rope and pegs
+    d = ImageDraw.Draw(art)
+    d.line((3, 33, 0, 38), fill=(220, 220, 210, 255))
+    d.point((0, 38), fill=D(IRON))
+    # the stove with a blue flame and a pot, and a mug
+    stove, d = sheet(48, 40)
+    d.rectangle((38, 31, 46, 36), fill=B(IRON))
+    d.line((38, 31, 46, 31), fill=L(IRON))
+    d.rectangle((40, 27, 45, 30), fill=B(STONE))
+    d.line((40, 27, 45, 27), fill=L(STONE))
+    d.point([(41, 31), (43, 31)], fill=(100, 170, 240, 255))
+    d.rectangle((33, 32, 35, 36), fill=B(RED))
+    d.point((36, 33), fill=B(RED))
+    d.point((33, 32), fill=L(RED))
+    art.alpha_composite(outlined(stove))
+    return grounded(art, (1, 34, 47, 39))
+
+
 ## file under assets/ -> the function that draws it.
 PICTURES = {
     "objects/espantapajaros.png": scarecrow,
@@ -1500,6 +1702,11 @@ PICTURES = {
     "buildings/panera_5.png": cafe,
     "buildings/apeadero_4.png": halt,
     "buildings/iglesia_cupula_7.png": church,
+    "buildings/nave_6.png": warehouse,
+    "objects/camion.png": lorry,
+    "objects/glorieta_vacia.png": empty_roundabout,
+    "objects/cartel_meco.png": station_name_board,
+    "objects/tienda_campana.png": tent,
     "portraits/parlotin.png": parlotin_portrait,
 }
 
