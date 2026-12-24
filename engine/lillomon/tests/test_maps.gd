@@ -848,3 +848,33 @@ func test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_s
 			"the mark rests over the top of %s's picture, stick and all" % id)
 		world.mark(id, true, "")
 		assert_eq(world.people[id].mark.texture, plain, "asked for the plain one, it changes")
+
+
+func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open() -> void:
+	for held: Array in [[], ["pano"], ["pano", "chatarra"], ["pano", "chatarra", "maqueta"], ["pano", "chatarra", "maqueta", "cantil"]]:
+		var save := LillomonSave.new()
+		save.party = [LillomonMonster.new("chispin", 5)]
+		save.stamps = held.duplicate()
+		save.flags = {"rival": true, "rematch": true, "sanfer": true}
+		for map: String in LillomonMaps.MAPS:
+			for exit_at: Vector2i in LillomonAtlas.heading(save, map).exits:
+				assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at(map, exit_at), held), "with %d stamps, from %s the goal is not shown through a shut way" % [held.size(), map])
+	assert_eq(LillomonAtlas.way("estacion", "torrejon", ["pano", "chatarra"]), ["estacion", "canada", "realsitio", "vega", "olivar", "mejorada", "lagunas", "puente", "torrejon"],
+		"with two stamps the way to Torrejón is the southern one")
+	var old := LillomonSave.new()
+	old.party = [LillomonMonster.new("chispin", 20)]
+	old.stamps = ["pano", "chatarra"]
+	old.map = "parque"
+	var known := LillomonAtlas.known(old)
+	for never: String in ["berrocales", "cuesta", "paracuellos", "avalon"]:
+		assert_false(known.has(never), "a game from before places were kept has not been to %s" % never)
+	var done := LillomonSave.new()
+	done.party = [LillomonMonster.new("chispin", 25)]
+	done.stamps = ["pano", "chatarra", "maqueta", "cantil"]
+	done.flags = {LillomonAtlas.SEEN + "berrocales": true}
+	assert_eq(LillomonAtlas.heading(done, "berrocales").exits, [Vector2i(0, 8)], "with the four, the mark at the riverside points over the bridge home")
+	var mended := LillomonSave.new()
+	mended.party = [LillomonMonster.new("chispin", 25)]
+	mended.flags = {"rival": true, "beat_amparo": true}
+	assert_true(mended.mend())
+	assert_true(mended.flags.get("has_bici", false), "a game that had beaten her without the bike gets it")

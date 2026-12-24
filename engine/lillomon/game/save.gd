@@ -338,6 +338,9 @@ func mend() -> bool:
 			if n.has("stamp") and flags.get("beat_" + n.id, false) and not stamps.has(n.stamp):
 				stamps.append(n.stamp)
 				mended = true
+			if n.has("key") and flags.get("beat_" + n.id, false) and not flags.get("has_" + str(n.key), false):
+				flags["has_" + str(n.key)] = true
+				mended = true
 	if started() and worn_out():
 		wake()
 		mended = true

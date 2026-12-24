@@ -336,8 +336,10 @@ reached say that the road so far is done.
 #### Scenario: up to the cliff and home by the bridge
 - **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
 - **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, with it to the bridge, and at the riverside says the road is done
+- **WHEN** the goal lies past a way the game's stamps do not open **THEN** the minimap's mark points along a way they do open, and a game from before places were kept is shown no place past such a way
+- **WHEN** a game had beaten the fourth leader without the bike **THEN** it is given on loading
 - *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
-  `test_the_goal_follows_the_story`
+  `test_the_goal_follows_the_story`, `test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open`
 
 #### Scenario: the bike
 - **WHEN** the fourth leader is beaten **THEN** the stamp and the bike are given and saved, a step under the sky takes half the time, a step indoors takes what it took, and a game entered again rides at once

@@ -22,7 +22,7 @@ const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
-	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []], "goal_end": ["torrejon", []],
+	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []], "goal_end": ["estacion", []],
 }
 
 
@@ -39,7 +39,8 @@ static func spot(map: String) -> Vector2i:
 
 
 ## The maps walked through from `from` to `to`, both among them; empty when no way joins them.
-static func way(from: String, to: String) -> Array:
+## With `stamps` given, only through the exits those stamps open.
+static func way(from: String, to: String, stamps: Variant = null) -> Array:
 	var came := {from: ""}
 	var queue: Array = [from]
 	while not queue.is_empty():
@@ -51,7 +52,7 @@ static func way(from: String, to: String) -> Array:
 				here = came[here]
 			return path
 		for exit: Dictionary in LillomonMaps.MAPS[here].exits:
-			if not came.has(exit.to):
+			if not came.has(exit.to) and (stamps == null or LillomonMaps.exit_open(exit, stamps)):
 				came[exit.to] = here
 				queue.append(exit.to)
 	return []
@@ -74,7 +75,7 @@ static func known(save: LillomonSave) -> Dictionary:
 		seen[save.map] = true
 	for map: String in reached:
 		if LillomonMaps.MAPS.has(map):
-			for passed: String in way(LillomonMaps.START_MAP, map):
+			for passed: String in way(LillomonMaps.START_MAP, map, save.stamps):
 				seen[passed] = true
 	if save.started():
 		seen[LillomonMaps.START_MAP] = true
@@ -93,7 +94,7 @@ static func heading(save: LillomonSave, map: String) -> Dictionary:
 		if not goal[1].is_empty():
 			out.at = Vector2i(goal[1][0], goal[1][1])
 		return out
-	var path := way(map, goal[0])
+	var path := way(map, goal[0], save.stamps)
 	if path.size() < 2:
 		return out
 	for exit: Dictionary in LillomonMaps.MAPS[map].exits:

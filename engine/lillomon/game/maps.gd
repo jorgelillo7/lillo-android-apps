@@ -728,7 +728,7 @@ const MAPS := {
 		"finds": [{"id": "find_berrocales", "at": [24, 3], "item": "palomitas"}],
 		"obstacles": [{"id": "compuerta_berrocales", "at": [17, 8], "kind": "compuerta", "elements": ["viento", "rayo"], "rank": 1}],
 		"signs": [{"at": [12, 7], "text": "sign_viveros"}], "pictures": {},
-		"wild": ["patuco", "liebarro", "aceitun", "lucerna"], "night": ["bidoncol", "nocturcio"], "rare": "lucerna", "levels": [16, 19],
+		"wild": ["patuco", "liebarro", "aceitun", "lucerna"], "night": ["bidoncol", "nocturcio"], "rare": "chatarraca", "levels": [16, 19],
 	},
 	"torrejon": {
 		"rows": [
