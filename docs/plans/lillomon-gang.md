@@ -12,7 +12,7 @@ after-game expansion (Guadalajara province): that return is not built, and is li
 | Gabriel | Coslada, the fountain of the Puerto | the smallest: yellow raincoat with its hood up, blue wellies, a red bucket | Water: soaks with Rociada, then hits what is soaked; Cangrillo walls with Guardia | Cangrillo line | Acequión |
 | Bruno | Coslada, the square of the Casco | green cap worn backwards, padded vest, a backpack of stones, one in his hand | Rock: marks first with Fichar, then Pedrada; two walls with Guardia | Lagarroca line | Murallón |
 | Emma | Coslada, the coloured floor of Valleaguado | yellow beanie, round glasses, teal dungarees, a handheld console | Lightning: goes first (Soplido), stuns (Calambre), marks (Fichar), raises attack (Coraje) | Chispín line | Relampardal |
-| Amaya | San Fernando, the square of the Real Sitio | the eldest: long braid, white headphones, lilac jacket, a long sky-blue scarf | Wind: lowers defence (Ventolera) and attack (Farol), then sweeps with Coraje | Cigüín line | Campanaria |
+| Amaya | San Fernando, the square of the Real Sitio | the eldest: long braid, white headphones, lilac jacket, a long sky-blue scarf | Wind: lowers defence (Ventolera) and attack (Farol), stuns (Calambre), all of it fast | Cigüín line | Campanaria |
 | Rubén | San Fernando, the square of the Real Sitio | red hoodie with the hood up, a football under his arm | Fire: burns (Fogata), bluffs with Farol so nothing hits hard, a Tortillín that slows | Chivasco line | Hornazo |
 
 Each star is one of the six first creatures the game has had (the three given today and the three
@@ -36,8 +36,20 @@ Fernando (Rubén means to beat Amaya; he has meant to since March).
 
 ## Measured
 
-Filled from `tools/playthrough.gd -- grade` (see the PR): fights won of 100 by each bot against the
-first leader and against each of the five, with the team a game has when it reaches her.
+`tools/playthrough.gd -- grade`: fights won of 100 on normal by the bot that thinks, with the
+team a game has when it reaches the leader of the moment (lead at 10 with no stamp, at 14 with one).
+
+| | No stamp (Hilaria 66) | One stamp (Sole 70) |
+|---|---|---|
+| Gabriel | 48 | 59 |
+| Bruno | 37 | 61 |
+| Emma | 26 | 58 |
+| Amaya | 7 | 50 |
+| Rubén | 3 | 80 |
+
+On hard, with one stamp: Gabriel 41, Bruno 49, Emma 20, Amaya 33, Rubén 82 (Sole 51). The bot that
+only hits hardest wins 10 to 33 of 100 with one stamp on normal. Amaya and Rubén are met after the
+first leader's town is reached, so "no stamp" is the worst moment to try them, as the warning says.
 
 ## The expansion (not built)
 

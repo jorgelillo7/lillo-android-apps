@@ -88,7 +88,7 @@ func _init() -> void:
 		quit()
 		return
 	if args.has("grade"):
-		_grades()
+		_grades(args.filter(func(a: String) -> bool: return LillomonMaps.graded().has(a)))
 		quit()
 		return
 	if args.has("duel"):
@@ -163,11 +163,11 @@ const GRADE_RUNS := 150
 const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1]]
 
 
-func _grades() -> void:
+func _grades(only: Array = []) -> void:
 	for difficulty: String in ["normal", "hard"]:
 		for at: Array in GRADE_AT:
 			print("== grade, %s, lead at %d with %d stamp(s): fights won of 100, by bot" % [difficulty, at[0], at[2]])
-			for id: String in (["hilaria"] if at[2] == 0 else ["sole"]) + LillomonMaps.graded():
+			for id: String in (["hilaria"] if at[2] == 0 else ["sole"]) + (only if not only.is_empty() else LillomonMaps.graded()):
 				var line := "   %-10s" % id
 				for bot: String in ["naive", "thinker", "builder"]:
 					policy = bot

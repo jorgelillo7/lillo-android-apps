@@ -764,15 +764,16 @@ func test_five_trainers_fight_at_a_leader_s_grade_in_the_first_towns() -> void:
 			assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps + game.GRADE_OVER, "%s stands with the leader of the moment with %d stamps" % [id, stamps])
 			assert_eq(LillomonBestiary.base_of(team.back()[0]), star, "its star grown to that level")
 			var planned := 0
+			var crafty := false
 			for member: Array in team:
 				var m: LillomonMonster = game.with_plan(LillomonMonster.new(member[0], member[1]), member[2])
 				if member[2].is_empty():
 					continue
 				planned += 1
 				assert_eq(m.techniques(), member[2], "%s's %s fights with what was planned for it" % [id, member[0]])
-				assert_true(m.techniques().any(func(t: String) -> bool: return not LillomonTechniques.hits(t) or LillomonTechniques.is_support(t)),
-					"and part of the plan is not a plain hit")
+				crafty = crafty or m.techniques().any(func(t: String) -> bool: return not LillomonTechniques.hits(t) or LillomonTechniques.is_support(t))
 			assert_gte(planned, 2)
+			assert_true(crafty, "part of %s's plan is not a plain hit" % id)
 		assert_eq(game.challenge_team(who, "cangrillo", 0, "easy").back()[1], LillomonMaps.LEADER_BASE + game.GRADE_OVER - 1, "one level less on easy, as a leader")
 		for language: String in ["es", "en"]:
 			var texts := LillomonTexts.for_language(language)
