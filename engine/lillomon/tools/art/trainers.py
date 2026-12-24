@@ -34,7 +34,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, childlike and "
   "age-appropriate. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio"}
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
@@ -61,7 +61,26 @@ TRAINERS = {
   "emma": ("emma", "Mid dance step with one arm up and one foot lifted a little, the phone held out in the other hand.", "green"),
   "gabriel": ("gabriel", "A very small child, much shorter than everyone else, standing proudly with the long wooden stick held up high in one hand.", "magenta"),
   "amparo": ("amparo", "Standing very upright, one hand raised flat like a marshal giving clearance, the other on the binoculars.", "magenta"),
+  "fulgencio": ("fulgencio", "Standing straight with his heels together, the brass lantern held low at his side in one hand, the other hand resting on the key ring at his belt; both hands below the waist, nothing raised.", "magenta"),
 }
+
+
+def gold_rims(source):
+    """Turns the grey spectacle rims of Fulgencio's drawing gold, as his walking sheet draws them. The box is in
+    the pixels of source/trainers/fulgencio.png; gold pixels no longer match, so running it again changes nothing."""
+    im = Image.open(source).convert("RGBA")
+    px = im.load()
+    for y in range(183, 200):
+        for x in range(140, 235):
+            r, g, b, a = px[x, y]
+            light = 0.3 * r + 0.59 * g + 0.11 * b
+            if a > 127 and max(r, g, b) - min(r, g, b) < 40 and 60 < light < 170:
+                px[x, y] = (150, 104, 40, a) if light < 105 else (204, 152, 58, a) if light < 140 else (236, 196, 96, a)
+    im.save(source)
+
+
+## sheet -> what is drawn over its drawing before it is cut.
+TOUCH = {"fulgencio": gold_rims}
 
 
 def unpaper(im):
@@ -119,6 +138,8 @@ def main(names):
             drawn = Image.open(source).convert("RGBA")
             drawn.thumbnail((512, 512), Image.LANCZOS)
             drawn.save(source, optimize=True)
+        if name in TOUCH:
+            TOUCH[name](source)
         print("made", name, cut(name))
     style.unlink()
 

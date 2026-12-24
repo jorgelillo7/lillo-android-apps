@@ -136,6 +136,11 @@ const FAMILIES := {
 	"rasante": {"es": "Rasante", "en": "Low Pass", "of": "vencejet", "element": "viento", "power": [55, 80, 120], "cost": [6, 10, 16], "first": true},
 	"gatuperio": {"es": "Gatuperio", "en": "Alley Mischief", "of": "tejagato", "element": "oscuridad", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"stat": "attack", "by": -1, "on": "foe", "chance": [100, 100, 100]},
+	"cernida": {"es": "Cernida", "en": "Hover Dive", "of": "mangaviento", "element": "viento", "power": [55, 80, 125], "cost": [6, 10, 16],
+		"stat": "speed", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"facturazo": {"es": "Facturazo", "en": "Lost Luggage", "of": "extravion", "element": "oscuridad", "power": [55, 80, 140], "cost": [6, 10, 16], "drain": [4, 5, 6]},
+	"interferencia": {"es": "Interferencia", "en": "Static Burst", "of": "radiogrillo", "element": "rayo", "power": [55, 80, 130], "cost": [6, 10, 16],
+		"state": "asustado", "chance": [50, 60, 70]},
 	"espumillon": {"es": "Espumillón", "en": "Tinsel Whirl", "of": "navileon", "element": "luz", "power": [55, 80, 135], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [40, 50, 60]},
 }

@@ -5,24 +5,27 @@ extends RefCounted
 
 ## The start of the flag a save keeps for each place it has been to.
 const SEEN := "seen_"
-## map -> {at [column, row] on the Corredor's sheet} for a place under the sky, or {in (the place
-## whose building it is)} for a room.
+## map -> {at [column, row] on its sheet of the Corredor, sheet (which one, the first when absent)}
+## for a place under the sky, or {in (the place whose building it is)} for a room.
 const PLACES := {
 	"granja": {"at": [1, 3]}, "humedal": {"at": [0, 3]}, "puerto": {"at": [0, 2]}, "casco": {"at": [1, 2]},
 	"valleaguado": {"at": [2, 2]}, "estacion": {"at": [2, 1]}, "canada": {"at": [3, 1]}, "realsitio": {"at": [4, 1]},
 	"vega": {"at": [4, 2]}, "olivar": {"at": [4, 3]}, "mejorada": {"at": [4, 4]}, "lagunas": {"at": [5, 3]},
 	"puente": {"at": [5, 2]}, "torrejon": {"at": [5, 1]}, "parque": {"at": [6, 1]},
 	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
+	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 0], "sheet": 1}, "complutum": {"at": [1, 1], "sheet": 1},
+	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
-## The sheet's size, in columns and rows.
-const SHEET := Vector2i(7, 5)
+## The size of each sheet, in columns and rows: the Corredor does not fit on one.
+const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2)]
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
-	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []], "goal_end": ["estacion", []],
+	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
+	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []], "goal_end": ["alcala", []],
 }
 
 
@@ -32,7 +35,12 @@ static func outdoors(map: String) -> String:
 	return outdoors(place["in"]) if place.has("in") else map
 
 
-## Where `map` is drawn on the sheet.
+## The sheet `map` is drawn on.
+static func sheet_of(map: String) -> int:
+	return int(PLACES[outdoors(map)].get("sheet", 0))
+
+
+## Where `map` is drawn on its sheet.
 static func spot(map: String) -> Vector2i:
 	var at: Array = PLACES[outdoors(map)].at
 	return Vector2i(at[0], at[1])

@@ -27,7 +27,8 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "bidoncol", "madejo", "barbillo", "barbazo", "chatarraca", "muellin", "castasca",
     "aceitun", "patuco", "torrejin", "vencejin", "callejin", "tortillin",
     "castanazo", "olivarro", "anadon", "urracero", "somierana", "torreon", "vencejet", "tejagato",
-    "regalin", "lazileo", "navileon"]
+    "regalin", "lazileo", "navileon",
+    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -46,9 +47,16 @@ NOTES = {
   "tortillin": (" It is a thick round omelette cake lying flat as in the reference, never standing up on its edge like a "
     "wheel: from behind we see its toasted golden top and the back of its rounded side, its tiny arms and feet, and the "
     "wisp of steam above it. It sits on its small white plate in all four frames and never leaves it."),
+  "cernillo": (" It hovers in the air in all four frames, as in the reference: its long pointed wings spread wide and open, seen from behind, never folded, never standing on the ground; we see its rust-brown back and the upper side of both wings, the back of its small flat head, and its ringed orange-and-white windsock tail streaming out behind it."),
+  "planeon": (" It hovers in the air in all four frames, as in the reference: its long pointed wings spread wide and open, seen from behind, never folded, never standing on the ground; we see its rust-brown back and the upper side of both wings, the back of its small flat head, and its ringed orange-and-white windsock tail streaming out behind it."),
+  "mangaviento": (" It hovers in the air in all four frames, as in the reference: its long pointed wings spread wide and open, seen from behind, never folded, never standing on the ground; we see its rust-brown back and the upper side of both wings, the back of its small flat head, and its ringed orange-and-white windsock tail streaming out behind it."),
+  "estelilla": (" It is a long flat streak of cloud in all four frames, about three times as wide as it is tall: it never coils, curls up, bunches into a heap or rears up on its tail, and it has no segments. From behind we see the round back of its head at the front end and the long band of cloud trailing toward the viewer, white on top and glowing pink and gold underneath."),
   "tejagato": (" It stays on its two curved terracotta roof tiles in all four frames, the tiles always under its feet as in the "
     "reference, and leans, crouches and lunges on them without leaving them. Its tail curls up like a question mark."),
 }
+## Creatures whose back must not stand taller than their front picture: open wings seen from behind are
+## taller than wide, and scaling by the longer side would blow them up.
+NO_TALLER = {"cernillo", "planeon", "mangaviento"}
 
 def cut(name):
     """Writes the creature's back picture and its strip of poses from its sheet."""
@@ -57,6 +65,8 @@ def cut(name):
     box = picture.getbbox()
     # As big as the front picture along its longer side: a long creature seen from behind is not a small one.
     scale = max(box[2] - box[0], box[3] - box[1]) / max(rest.size)
+    if name in NO_TALLER:
+        scale = min(scale, (box[3] - box[1]) / rest.height)
     lean = poses.feet(rest) - rest.width / 2
 
     def shrunk(figure):

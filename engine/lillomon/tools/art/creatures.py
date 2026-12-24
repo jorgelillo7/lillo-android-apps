@@ -35,6 +35,16 @@ TEEN = ("A simplified cartoon creature, not a realistic animal: a few big simple
   "no drawn feather detail. A teenager, halfway between a round baby and a grown-up: taller than it is wide, a head "
   "about two fifths of its height, round eyes a little smaller than a baby's with a raised brow, a body that has "
   "stretched and slimmed, legs a little too long for it. Cheeky and sure of itself, still friendly. ")
+## A creature with no body to make round: drawn with this in place of CUTE, cut like the others.
+WISP = ("A simplified cartoon creature, not a realistic thing: a few big simple shapes, smooth flat areas of colour, "
+  "large glossy eyes. Friendly and charming, a little dreamy. ")
+FALCON = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
+  "no fine feather detail. A falcon, never an owl: a small flat head, a short hooked beak with a dark tip, a dark teardrop "
+  "stripe under each eye, small keen eyes set on the sides of the head, a slim body, long pointed wings and a long narrow "
+  "tail. No face disc, no round body, no big forward-facing eyes, no ear tufts, no crest. ")
+SHAPE = {"estelilla": WISP, "cernillo": FALCON, "planeon": FALCON, "mangaviento": FALCON}
+## Drawn from a later form of their family, given in FAMILY: the second reference is their grown self.
+YOUNGER = {"cernillo", "planeon"}
 ## Drawn with GROWN in place of CUTE.
 COOL = {"pregonal", "siestal", "verbenal"}
 ## The mascot's line past the mascot: each has its style paragraph and is cut in the mascot's colours.
@@ -97,14 +107,24 @@ CREATURES = {
   "regalin": (BABY + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A small square gift box creature: a box wrapped in warm cream paper with a bright red ribbon round it and a red bow, standing on two tiny round golden feet as if about to hop. Its lid is lifted a little at one side and from the dark gap two big sparkling eyes peep out, with two small golden star-shaped ears poking up under the lid. No body shown but the box. Light element.", "green"),
   "lazileo": (MIDDLE + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A sitting lion cub: a big round head, warm cream and golden fur, two golden star-shaped ears, a small fluffy ruff of green and gold tinsel round its neck instead of a mane, soft round paws, a short tail, a red ribbon bow at the back of the ruff. Sweet and huggable. Light element.", "magenta"),
   "navileon": (FINAL + "Kawaii: big sparkling round eyes with two white highlights, pink blushing cheeks, a small cat mouth shaped like a soft w, round soft shapes. A big proud huggable lion standing on four legs: warm cream and golden fur, a huge fluffy mane made of green and gold tinsel, two golden star-shaped ears, a tail of tinsel with one red Christmas bauble at its tip, a string of small coloured fairy lights wound round its legs, two red ribbon bands round its body like the ribbon of a present. Friendly and proud, chest out. Light element.", "magenta"),
+  "cernillo": ("First stage, the chick of the falcon in the second reference: a small downy kestrel chick, fluffy rust-brown down with a few dark spots, a little bigger head than the adult's but still a falcon's head, flat on top, with the same short hooked yellow beak with a dark tip and the same dark teardrop stripe under each eye, small round keen eyes on the sides of its head and a worried look. It hangs in the air with its short stubby wings held straight out, two tiny yellow feet dangling, and a short tail in rings of bright orange and white like a windsock just begun. Clearly small and young, but a falcon chick, not an owl chick and not a ball. Wind element.", "green"),
+  "planeon": ("Middle stage, the juvenile of the falcon in the second reference: a lean young kestrel hovering, its long pointed wings held stiff, straight and flat out to the sides like a glider's, rust-brown with dark spots and a cream chest with a hint of ochre bands, the same small flat head, short hooked yellow beak with a dark tip and dark teardrop stripe under each eye, half-closed confident eyes, yellow feet tucked under. Its tail is a ringed orange-and-white windsock twice as long as the chick's, half filled with wind and curving out behind it, shorter than the adult's. Slimmer and smaller than the adult, with narrower wings. Wind element.", "green"),
+  "mangaviento": ("Final stage: a big kestrel falcon hovering in the air, its body turned three-quarter to the left-front, a small flat head, a short hooked yellow beak with a dark tip, a dark teardrop stripe running down under each eye, small keen eyes set on the sides of the head with a calm confident gaze, a slim streamlined body. Long pointed wings spread wide and angled up, rust-brown with dark spots and two small round holes through each wing. Its chest in flat horizontal bands of ochre and cream like the layers of a sandstone cliff, yellow talons hanging below. Its long narrow tail becomes a full airfield windsock: a long ringed orange-and-white fabric cone streaming far out to the right in the wind, as long as its body. No red-and-black coat, no flames, no lightning. Wind element.", "green"),
+  "maletin": (BABY + "A small rounded cabin suitcase creature: a soft navy-blue case standing on two small black wheels as its feet, a short handle on top, a torn blank cream paper label hanging from one side on a string like one floppy ear. The zip across its front is half open into a wide grin, and inside the dark opening two round glowing yellow eyes shine. The label is a plain cream patch with no letters, no numbers, no barcode and no symbols. No brand, no logo, no airline tag, no coins, no treasure. Dark element.", "green"),
+  "extravion": (FINAL + "A large hard-shell travel trunk creature standing on four black wheels: deep navy blue, silver metal guards on its corners, its sides covered in many blank stickers of different shapes and soft colours (circles, ovals, rectangles, a star), its telescopic metal handle pulled up high from the top like a crest, a wide zip mouth open in a calm grin with one red-and-white striped sock hanging out of it, and inside the dark mouth two calm half-lidded glowing yellow eyes. Every sticker is a plain flat patch of colour with no letters, no numbers, no flags, no logos and no symbols. No brand, no airline tag, no coins, no treasure. Dark and metal elements.", "green"),
+  "antenillo": (BABY + "A small bright green cricket with a big round head, huge glossy dark eyes and a cheeky grin, a lime-green belly, small folded wings, short front legs, and instead of feelers two long thin silver telescopic radio aerials made of segments that get thinner to a small ball tip, one of them bent at an angle halfway up. One big hind leg is raised, tapping as if keeping time. No instrument, no violin, no music notes, no hat. Electric element.", "magenta"),
+  "radiogrillo": (FINAL + "A stout dark-green cricket creature standing firmly, armoured with smooth grey metal plates on its back and shoulders, its two feelers ending in small crossed metal radio aerials, a round silver speaker grille with a pattern of holes on its belly, its long hind legs planted wide like the legs of a tripod, big confident eyes and a sly grin, two small yellow zigzag sparks jumping between its feelers. No instrument, no violin, no music notes, no text, no logo. Electric and metal elements.", "magenta"),
+  "estelilla": ("A thin streak of white cloud shaped like a comma lying flat, drawn like the long trail of a comet: its front end is a soft oval cloud stretched sideways, much wider than tall, holding a sleepy face with half-closed eyes and a small content smile; from it a long straight band of cloud, almost as thick as the head for most of its length, sweeps back and slightly up and tapers to a point at the far end, its edges a little wavy like a cloud. The whole creature is about three times as wide as it is tall. Its top is bright white, its underside glows soft pink and gold like a cloud at sunset, with a pale gold rim along the lower edge. No body, no limbs, no wings, no hands, no feet. It is a long cloud line, not a puff and not a ball: never a tadpole, a ghost or a worm, no thin whip tail. Drawn in solid pixels to the very tip: no fade, no transparency, no glow halo, no sparkles. Wind and light elements.", "green"),
 }
 ## A grown form drawn with its first form as a second reference, so the two read as one family.
 FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "urracero": "chatarraca",
-  "somierana": "muellin", "torreon": "torrejin", "vencejet": "vencejin", "tejagato": "callejin", "navileon": "lazileo"}
+  "somierana": "muellin", "torreon": "torrejin", "vencejet": "vencejin", "tejagato": "callejin", "navileon": "lazileo",
+  "planeon": "mangaviento", "cernillo": "mangaviento", "extravion": "maletin", "radiogrillo": "antenillo"}
 ## Read one pixel a cell of the grid they were drawn on, when the picture shows one: shrinking blurs
 ## their eye highlights and cheeks away.
 ON_GRID = {"castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
-  "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin", "regalin", "lazileo", "navileon"}
+  "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin", "regalin", "lazileo", "navileon",
+  "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla"}
 
 INK = (0, 0, 66)
 
@@ -295,14 +315,14 @@ def main(names):
     for name in names or CREATURES:
         text, key = CREATURES[name]
         raw = RAW / f"raw_{name}.png"
-        text = STYLE + LINE.get(name, CUTE) + text
+        text = STYLE + SHAPE.get(name, LINE.get(name, CUTE)) + text
         if key == "blue":
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text, "--transparent", "--key", key, "--aspect", "1:1"]
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
-            round_too = "" if name in LINE else ", roundness"
+            round_too = "" if name in LINE or name in SHAPE else ", roundness"
             if name in FAMILY:
                 first = Image.open(OUT / f"{FAMILY[name]}.png").convert("RGBA").resize((768, 768), Image.NEAREST)
                 kin = Image.new("RGB", first.size, "white")
@@ -310,7 +330,7 @@ def main(names):
                 kin.save(RAW / f"family_{FAMILY[name]}.png")
                 cmd += ["--ref", str(RAW / f"family_{FAMILY[name]}.png")]
                 cmd[5] += (f" Match the first reference image's pixel size, outline colour, shading and palette handling exactly; it shows "
-                  "the style only. The second reference image is this creature's own first form: keep its colours, materials, "
+                  "the style only. The second reference image is this creature's own " + ("grown form: draw it younger as described" if name in YOUNGER else "first form") + ": keep its colours, materials, "
                   "markings and face so the two plainly read as one family, but not its proportions or its pose.")
             else:
                 cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."

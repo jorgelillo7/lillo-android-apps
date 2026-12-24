@@ -369,7 +369,7 @@ func test_both_languages_have_the_same_words() -> void:
 				for key in [n.id, n.id + "_lost", n.id + "_after"]:
 					assert_true(LillomonTexts.WORDS.es.has(key), key)
 				for member in n.team:
-					assert_true(LillomonBestiary.SPECIES.has(member[0]), n.id)
+					assert_true(LillomonBestiary.SPECIES.has(LillomonBestiary.drawn(member[0])), n.id)
 			elif not n.get("vet", false) and not n.has("shop") and not ["tere", "madre"].has(n.id):
 				assert_true(LillomonTexts.WORDS.es.has(n.get("says", n.id)), n.id)
 
@@ -510,16 +510,22 @@ func test_every_place_has_a_spot_on_the_atlas_and_a_short_name() -> void:
 			assert_false(LillomonAtlas.way(map, LillomonAtlas.outdoors(map)).is_empty(), "and a way joins them")
 			continue
 		var spot := LillomonAtlas.spot(map)
-		assert_true(Rect2i(Vector2i.ZERO, LillomonAtlas.SHEET).has_point(spot), "%s is on the sheet" % map)
-		assert_false(taken.has(spot), "%s has a spot of its own" % map)
-		taken[spot] = map
+		assert_true(Rect2i(Vector2i.ZERO, LillomonAtlas.SHEETS[LillomonAtlas.sheet_of(map)]).has_point(spot), "%s is on the sheet" % map)
+		var where := [LillomonAtlas.sheet_of(map), spot]
+		assert_false(taken.has(where), "%s has a spot of its own" % map)
+		taken[where] = map
 		for language in ["es", "en"]:
 			assert_ne(LillomonTexts.for_language(language).t("short_" + map), "short_" + map, "%s has a short name in %s" % [map, language])
 	for map: String in LillomonAtlas.PLACES:
 		assert_true(LillomonMaps.MAPS.has(map), "%s exists" % map)
 	for pair: Array in LillomonAtlasSheet.links():
+		if LillomonAtlas.sheet_of(pair[0]) != LillomonAtlas.sheet_of(pair[1]):
+			continue
 		var apart := (LillomonAtlas.spot(pair[0]) - LillomonAtlas.spot(pair[1])).abs()
 		assert_lte(maxi(apart.x, apart.y), 1, "%s and %s are neighbours on the sheet" % pair)
+	for sheet in LillomonAtlas.SHEETS.size():
+		for language in ["es", "en"]:
+			assert_ne(LillomonTexts.for_language(language).t("atlas_sheet_%d" % sheet), "atlas_sheet_%d" % sheet, "sheet %d has a name in %s" % [sheet, language])
 
 
 func test_the_minimap_draws_every_place_whole_in_its_corner() -> void:
@@ -696,7 +702,7 @@ func test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_
 	assert_eq(LillomonAtlas.way("lagunas", "parque"), ["lagunas", "puente", "torrejon", "parque"])
 	for map: String in ["puente", "torrejon", "parque"]:
 		for e: Dictionary in LillomonMaps.MAPS[map].exits:
-			assert_true(not e.has("stamp") or e.to == "avalon", "past the bridge only the road north asks for a stamp")
+			assert_true(not e.has("stamp") or e.to in ["avalon", "garena"], "past the bridge only the road north and the bike lane ask for a stamp")
 			assert_true(LillomonMaps.MAPS[e.to].exits.any(func(back: Dictionary) -> bool: return back.to == map), "%s and %s are joined both ways" % [map, e.to])
 	var town: Array = LillomonMaps.MAPS.torrejon.npcs
 	assert_true(town.any(func(n: Dictionary) -> bool: return n.get("vet", false)) and town.any(func(n: Dictionary) -> bool: return n.has("shop")), "Torrejón has a vet and a shop")
@@ -735,7 +741,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 4)
+	assert_eq(sides, 5)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -878,3 +884,31 @@ func test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_op
 	mended.flags = {"rival": true, "beat_amparo": true}
 	assert_true(mended.mend())
 	assert_true(mended.flags.get("has_bici", false), "a game that had beaten her without the bike gets it")
+
+
+func test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern() -> void:
+	var four := ["pano", "chatarra", "maqueta", "cantil"]
+	var lane := LillomonMaps.exit_at("torrejon", Vector2i(29, 15))
+	assert_eq(lane.get("to", ""), "garena")
+	assert_false(LillomonMaps.exit_open(lane, ["pano", "chatarra", "maqueta"]), "the lane asks for the bike, which comes with the fourth stamp")
+	assert_true(LillomonMaps.exit_open(lane, four))
+	assert_eq(LillomonAtlas.way("torrejon", "claustro", four), ["torrejon", "garena", "alcala", "claustro"])
+	assert_true(LillomonAtlas.way("torrejon", "galerias", four).is_empty(), "the galleries cannot be entered any other way")
+	assert_eq(LillomonAtlas.way("alcala", "galerias", four + ["claustro"]), ["alcala", "complutum", "galerias"])
+	assert_true(LillomonMaps.indoors("galerias") and LillomonMaps.dark("galerias"))
+	assert_false(LillomonMaps.dark("complutum"))
+	var fulgencio := LillomonMaps.npc("claustro", "fulgencio")
+	assert_eq(fulgencio.stamp, "claustro")
+	assert_eq(fulgencio.key, "linterna")
+	assert_eq(fulgencio.needs, ["opositor", "doctoranda"])
+	var team := LillomonMaps.leader_team(fulgencio.team, 4)
+	assert_eq(team.size(), 4)
+	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 4)
+	assert_true(LillomonBestiary.elements(team.back()[0]).has("luz"), "his strongest is of the light")
+	for o: Array in [["complutum", "candado_complutum", "bidoncol"], ["galerias", "candado_galerias", "lagarrisco"], ["galerias", "zanja_galerias", "barrizal"], ["claustro", "brasero_claustro", "cabrasa"]]:
+		var obstacle: Dictionary = LillomonMaps.obstacles(o[0]).filter(func(x: Dictionary) -> bool: return x.id == o[1])[0]
+		assert_false(LillomonField.openers([LillomonMonster.new(o[2], 24)], obstacle).is_empty(), "%s opens %s" % [o[2], o[1]])
+	assert_false(LillomonMaps.npc("alcala", "izan_alcala").is_empty(), "Izan waits under the arcades")
+	assert_eq(LillomonAtlas.sheet_of("alcala"), 1)
+	assert_eq(LillomonAtlas.sheet_of("galerias"), 1, "a room is on the sheet of its place")
+	assert_eq(LillomonAtlas.sheet_of("torrejon"), 0)

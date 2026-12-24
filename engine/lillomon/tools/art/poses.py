@@ -30,6 +30,7 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 NOTES = {
   "tortillin": (" It stays sitting on its small white plate in all four frames, the plate under it like a saucer, and the "
     "wisp of steam stays above it; it leans and hops on the plate but never leaves it."),
+  "estelilla": (" It is a long flat streak of cloud in all four frames, about three times as wide as it is tall: it never coils, curls up, bunches into a heap or rears up on its tail, and it has no segments. Winding up, it draws back and stretches longer and thinner; attacking, it shoots forward to the left like a gust; hit, it bends into a shallow arc with its tail flicked up."),
   "tejagato": (" It stays on its two curved terracotta roof tiles in all four frames, the tiles always under its feet as in the "
     "reference, and leans, crouches and lunges on them without leaving them."),
 }

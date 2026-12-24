@@ -15,23 +15,28 @@ var goal := ""
 var texts: LillomonTexts
 ## The room each place has, so that the sheet fits the `most` it is given.
 var room := ROOM_MOST
+## Which sheet of the Corredor this is.
+var page := 0
 ## map -> its picture, kept while the sheet is up.
 var _thumbs := {}
 
 
-func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, most := Vector2(9999, 9999)) -> void:
+func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, most := Vector2(9999, 9999), of_page := -1) -> void:
 	seen = known
 	here = LillomonAtlas.outdoors(at)
 	goal = LillomonAtlas.outdoors(toward) if toward != "" else ""
 	texts = words
-	room = (most / Vector2(LillomonAtlas.SHEET)).min(ROOM_MOST).floor()
-	custom_minimum_size = room * Vector2(LillomonAtlas.SHEET)
+	page = of_page if of_page >= 0 else LillomonAtlas.sheet_of(here)
+	# Half a place more on each side, for the ways that run on to another sheet.
+	var grid := Vector2(LillomonAtlas.SHEETS[page]) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.0, 0.0)
+	room = (most / grid).min(ROOM_MOST).floor()
+	custom_minimum_size = room * grid
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 ## The middle of the box of the place at `spot` of the sheet.
 func middle(spot: Vector2i) -> Vector2:
-	return (Vector2(spot) + Vector2(0.5, 0.36)) * room
+	return (Vector2(spot) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.5, 0.36)) * room
 
 
 ## Every pair of places under the sky that a way joins, each once: [[a, b]].
@@ -51,10 +56,22 @@ func _draw() -> void:
 	var box := (room * BOX_SHARE).floor()
 	for pair: Array in links():
 		var both: bool = seen.has(pair[0]) and seen.has(pair[1])
+		var sheets := [LillomonAtlas.sheet_of(pair[0]), LillomonAtlas.sheet_of(pair[1])]
+		if sheets[0] != page and sheets[1] != page:
+			continue
+		if sheets[0] != sheets[1]:
+			# A way that runs on to another sheet: a stub toward the side that sheet lies on.
+			var mine: String = pair[0] if sheets[0] == page else pair[1]
+			var other: int = sheets[1] if sheets[0] == page else sheets[0]
+			var from := middle(LillomonAtlas.spot(mine))
+			var to := Vector2(size.x - 6.0 if other > page else 6.0, from.y)
+			draw_line(from, to, LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
+			draw_colored_polygon(PackedVector2Array([to + Vector2(0, -10), to + Vector2(0, 10), to + Vector2(12.0 if other > page else -12.0, 0)]), LillomonPalette.INK if both else LillomonPalette.MUTED)
+			continue
 		draw_line(middle(LillomonAtlas.spot(pair[0])), middle(LillomonAtlas.spot(pair[1])),
 			LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
 	for map: String in LillomonAtlas.PLACES:
-		if LillomonAtlas.PLACES[map].has("in"):
+		if LillomonAtlas.PLACES[map].has("in") or LillomonAtlas.sheet_of(map) != page:
 			continue
 		var at := middle(LillomonAtlas.spot(map))
 		var known: bool = seen.has(map)

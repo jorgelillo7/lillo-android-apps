@@ -12,13 +12,15 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio",
 	"puente": "campo", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo"}
+	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
+	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
-	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal"}
+	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
+	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -50,7 +52,7 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "", "", "", "", ""]
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -741,6 +743,15 @@ func _mark_fights() -> void:
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
+## The text somebody who only talks says to a game with `stamps`: their own, or the one their `with`
+## gives once its stamp is held.
+static func says(who: Dictionary, stamps: Array) -> String:
+	var later: Dictionary = who.get("with", {})
+	if later.has("stamp") and stamps.has(later.stamp):
+		return later.says
+	return who.get("says", who.id)
+
+
 ## The kind of fight mark trainer `who` carries: a leader's, that of a leader's grade, or "" for
 ## the plain one.
 static func mark_of(who: Dictionary) -> String:
@@ -912,7 +923,7 @@ func _interacted(kind: String, id: String) -> void:
 			elif who.has("team") and save.started():
 				await _challenge(who)
 			else:
-				await _say(who.get("name", id), _face(who), who.get("says", id))
+				await _say(who.get("name", id), _face(who), says(who, save.stamps))
 
 
 ## Whole days since 1970.

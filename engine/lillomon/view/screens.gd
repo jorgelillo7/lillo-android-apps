@@ -595,8 +595,10 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 
 ## The map of the Corredor: the places seen, where the player is and where the goal lies. Opened
 ## from the pass, or `from_world`, by the minimap: back then closes it.
-func show_atlas(save: LillomonSave, from_world := false) -> void:
+func show_atlas(save: LillomonSave, from_world := false, page := -1) -> void:
 	_up = Callable() if from_world else func() -> void: show_pass(save)
+	if page < 0:
+		page = LillomonAtlas.sheet_of(save.map)
 	if not visible:
 		_opened_at = Time.get_ticks_msec()
 	var column := _open(LillomonPalette.PAPER)
@@ -610,8 +612,26 @@ func show_atlas(save: LillomonSave, from_world := false) -> void:
 	column.add_child(aim)
 	var view := get_viewport().get_visible_rect().size
 	# What the title, the goal, the hint and the button leave of the screen.
-	var sheet := LillomonAtlasSheet.new(LillomonAtlas.known(save), save.map, LillomonAtlas.heading(save, save.map).map, texts,
-		Vector2(view.x - 96.0, view.y - 330.0))
+	var known := LillomonAtlas.known(save)
+	var toward: String = LillomonAtlas.heading(save, save.map).map
+	# Another sheet is offered once the game has been to a place on it, or is sent to one.
+	var pages: Array = []
+	for other in LillomonAtlas.SHEETS.size():
+		if other == page or (toward != "" and LillomonAtlas.sheet_of(toward) == other) \
+				or known.keys().any(func(map: String) -> bool: return LillomonAtlas.sheet_of(map) == other):
+			pages.append(other)
+	if pages.size() > 1:
+		var turn := HBoxContainer.new()
+		turn.name = "Sheets"
+		turn.alignment = BoxContainer.ALIGNMENT_CENTER
+		turn.add_theme_constant_override("separation", 10)
+		for other: int in pages:
+			var tab := LillomonWidgets.button(texts.t("atlas_sheet_%d" % other), func() -> void: show_atlas(save, from_world, other), 20, 44)
+			tab.disabled = other == page
+			turn.add_child(tab)
+		column.add_child(turn)
+	var sheet := LillomonAtlasSheet.new(known, save.map, toward, texts,
+		Vector2(view.x - 96.0, view.y - (386.0 if pages.size() > 1 else 330.0)), page)
 	sheet.name = "Sheet"
 	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.custom_minimum_size.x = maxf(560.0, sheet.custom_minimum_size.x)

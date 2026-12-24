@@ -3027,9 +3027,7 @@ func test_the_fourth_leader_gives_the_bike_and_under_the_sky_a_step_takes_half_t
 	game.world.show_map("paracuellos", Vector2i(10, 6), "down")
 	var on_foot: float = game.world.step_seconds()
 	_talk_to("control", "amparo")
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	await _play(func() -> bool: return game.save.flags.get("has_bici", false) and not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_true(game.save.stamps.has("cantil"))
 	assert_true(game.save.flags.get("has_bici", false), "the stamp comes with the bike")
 	assert_true(game.world.riding)
@@ -3040,3 +3038,62 @@ func test_the_fourth_leader_gives_the_bike_and_under_the_sky_a_step_takes_half_t
 	game.world.riding = false
 	game._enter_world()
 	assert_true(game.world.riding, "a game continued rides at once")
+
+
+func test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_holder_down() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("hornazo", 50)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "beat_opositor": true, "beat_doctoranda": true}
+	game._enter_world()
+	var mouth := LillomonMaps.exit_at("complutum", Vector2i(14, 15))
+	assert_eq(mouth.to, "galerias")
+	assert_false(LillomonMaps.exit_open(mouth, game.save.stamps), "nobody goes down without a light")
+	var marga := LillomonMaps.npc("complutum", "arqueologa")
+	assert_eq(game.says(marga, game.save.stamps), "arqueologa")
+	_talk_to("claustro", "fulgencio")
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	assert_true(game.save.stamps.has("claustro"))
+	assert_true(game.save.flags.get("has_linterna", false), "the stamp comes with the lantern")
+	assert_true(LillomonMaps.exit_open(mouth, game.save.stamps))
+	assert_eq(game.says(marga, game.save.stamps), "arqueologa_luz", "and she says so")
+	for language: String in ["es", "en"]:
+		for key: String in ["arqueologa", "arqueologa_2", "arqueologa_luz", "arqueologa_luz_2", "got_linterna", "road_needs_linterna", "road_needs_bici"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)
+	game.world.show_map("galerias", Vector2i(3, 2), "down")
+	assert_true(LillomonMaps.dark("galerias"))
+	assert_not_null(game.world.player.get_node_or_null("Shade"), "in the galleries only the round of the lantern is seen")
+	game.world.show_map("complutum", Vector2i(14, 14), "up")
+	assert_null(game.world.player.get_node_or_null("Shade"), "and under the sky there is no dark to light")
+
+
+func test_the_map_of_the_corredor_turns_its_sheets() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 30)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true}
+	for map: String in ["granja", "casa", "valleaguado", "torrejon", "garena", "alcala"]:
+		game.save.flags[LillomonAtlas.SEEN + map] = true
+	game.save.map = "valleaguado"
+	game.screens.show_atlas(game.save)
+	await wait_process_frames(2)
+	var sheet: LillomonAtlasSheet = game.screens.find_child("Sheet", true, false)
+	assert_eq(sheet.page, 0, "the sheet opened is the one the player is on")
+	var tabs: Node = game.screens.find_child("Sheets", true, false)
+	assert_not_null(tabs, "another sheet is offered once the game has been to a place on it")
+	assert_eq(tabs.get_child_count(), 2)
+	assert_true(tabs.get_child(0).disabled, "the one on show cannot be chosen again")
+	tabs.get_child(1).pressed.emit()
+	await wait_process_frames(2)
+	sheet = game.screens.find_child("Sheet", true, false)
+	assert_eq(sheet.page, 1, "choosing the other draws the places of Alcalá")
+	game.screens.close()
+	game.save.flags.erase(LillomonAtlas.SEEN + "garena")
+	game.save.flags.erase(LillomonAtlas.SEEN + "alcala")
+	game.save.stamps = ["pano"]
+	game.screens.show_atlas(game.save)
+	await wait_process_frames(2)
+	assert_null(game.screens.find_child("Sheets", true, false), "a game that has only seen one sheet is offered no other")
+	game.screens.close()

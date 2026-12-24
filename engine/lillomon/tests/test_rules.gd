@@ -80,7 +80,7 @@ func test_every_creature_has_its_fighting_poses() -> void:
 		assert_true(ResourceLoader.exists(path), "%s has its poses" % id)
 		var strip: Texture2D = load(path)
 		assert_eq(strip.get_width() % 3, 0, "%s: three cells in a row" % id)
-		assert_between(strip.get_height(), 40, 72, "%s: as tall as its picture, about" % id)
+		assert_between(strip.get_height(), 32, 72, "%s: as tall as its picture, about" % id)
 
 
 func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight() -> void:
@@ -909,6 +909,12 @@ func test_the_goal_follows_the_story() -> void:
 	save.stamps.append("cantil")
 	assert_eq(save.goal()[0], "goal_viveros", "the fourth sends down the cliff to the bridge")
 	save.flags[LillomonAtlas.SEEN + "berrocales"] = true
+	assert_eq(save.goal()[0], "goal_alcala", "home again, the bike lane to Alcalá is next")
+	save.flags[LillomonAtlas.SEEN + "alcala"] = true
+	assert_eq(save.goal()[0], "goal_claustro")
+	save.stamps.append("claustro")
+	assert_eq(save.goal()[0], "goal_galerias", "the fifth sends down with the lantern")
+	save.flags[LillomonAtlas.SEEN + "galerias"] = true
 	assert_eq(save.goal()[0], "goal_end", "with every stamp of the version, the road so far is the player's")
 
 
@@ -964,7 +970,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 55)
+	assert_eq(LillomonBestiary.SPECIES.size(), 63)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1088,7 +1094,7 @@ func _last_forms() -> Array:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 24)
+	assert_eq(finals.size(), 27)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -2196,7 +2202,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 40)
+	assert_eq(ids.size(), 53)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2317,4 +2323,4 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 				teams.append(LillomonMaps.leader_team(n.team, stamps))
 			for team: Array in teams:
 				for member: Array in team:
-					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only drawn creatures (%s)" % [n.id, member[0]])
+					assert_true(LillomonBestiary.SPECIES.has(LillomonBestiary.drawn(member[0])), "%s brings only drawn creatures (%s)" % [n.id, member[0]])

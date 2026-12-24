@@ -80,6 +80,15 @@ def cliff(d, colour):
     d.line([(21, 9), (23, 11)], fill=colour)
 
 
+def arches(d, colour):
+    """Two arches of a cloister on their columns, for the cloister stamp."""
+    for left in (8, 16):
+        d.arc((left, 9, left + 8, 19), 180, 360, fill=colour)
+    for x in (8, 16, 24):
+        d.line([(x, 14), (x, 23)], fill=colour)
+    d.line([(7, 23), (25, 23)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -124,6 +133,7 @@ def main():
     stamp((62, 92, 140, 255), cog).save(ROOT / "assets" / "stamps" / "chatarra.png")
     stamp((112, 92, 44, 255), turret).save(ROOT / "assets" / "stamps" / "maqueta.png")
     stamp((176, 120, 62, 255), cliff).save(ROOT / "assets" / "stamps" / "cantil.png")
+    stamp((196, 150, 60, 255), arches).save(ROOT / "assets" / "stamps" / "claustro.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

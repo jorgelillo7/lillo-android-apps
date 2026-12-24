@@ -211,6 +211,8 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
 	player = _sprite(hero_sheet(hero, scarf))
 	standing.add_child(player)
+	if LillomonMaps.dark(map):
+		_shade()
 	player_at = at
 	facing = look
 	moving = false
@@ -247,7 +249,7 @@ func set_hour(now: int) -> void:
 	if map == "":
 		return
 	for old: Node in [_tint] + _lamps:
-		remove_child(old)
+		old.get_parent().remove_child(old)
 		old.queue_free()
 	_light()
 
@@ -261,6 +263,9 @@ func _light() -> void:
 	var low := hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
 	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
 	add_child(_tint)
+	if LillomonMaps.dark(map):
+		_tint.color = Color.WHITE
+		return
 	if not (dark or low):
 		return
 	var gradient := Gradient.new()
@@ -284,6 +289,34 @@ func _light() -> void:
 				light.scale = Vector2(1.1, 1.1) * GRAIN
 				add_child(light)
 				_lamps.append(light)
+
+
+## How far the lantern lights a dark map, in tiles from the player, and the size of the dark round it.
+const LANTERN_REACH := 3.2
+const SHADE_TILES := 40.0
+
+
+## Covers a dark map but for the round the lantern lights, which goes with the player.
+func _shade() -> void:
+	var gradient := Gradient.new()
+	var edge := LANTERN_REACH / (SHADE_TILES / 2.0)
+	gradient.offsets = PackedFloat32Array([0.0, edge * 0.55, edge, 1.0])
+	gradient.colors = PackedColorArray([Color(1.0, 0.85, 0.5, 0.06), Color(0.2, 0.15, 0.1, 0.25), Color(0.03, 0.03, 0.07, 0.97), Color(0.03, 0.03, 0.07, 0.97)])
+	var round := GradientTexture2D.new()
+	round.gradient = gradient
+	round.width = 256
+	round.height = 256
+	round.fill = GradientTexture2D.FILL_RADIAL
+	round.fill_from = Vector2(0.5, 0.5)
+	round.fill_to = Vector2(1.0, 0.5)
+	var shade := Sprite2D.new()
+	shade.name = "Shade"
+	shade.texture = round
+	shade.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	shade.scale = Vector2.ONE * SHADE_TILES * TILE / 256.0
+	shade.position = Vector2(TILE / 2.0, -TILE / 2.0)
+	shade.z_index = 50
+	player.add_child(shade)
 
 
 ## The grass covers the player's feet while they stand in it; `stir` throws a few blades up.
