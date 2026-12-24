@@ -968,7 +968,7 @@ static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	var out := []
 	for member in team:
 		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
-		out.append([LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level), level])
+		out.append([LillomonBestiary.drawn(LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level)), level])
 	return out
 
 
@@ -982,7 +982,7 @@ static func rematch_team(team: Array, best: int, under := 1) -> Array:
 	var shift := maxi(0, best - under - top)
 	return team.map(func(member: Array) -> Array:
 		var level := mini(int(member[1]) + shift, LillomonMonster.MAX_LEVEL)
-		return [LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level), level])
+		return [LillomonBestiary.drawn(LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level)), level])
 
 
 ## Everybody who waits for a fight and can be asked for another once beaten, leaders and the champion
@@ -1083,16 +1083,12 @@ static func is_night(hour: int) -> bool:
 ## The species that come out of `map`'s tall grass at `hour`, the rare one aside.
 static func pool(map: String, hour: int) -> Array:
 	var m: Dictionary = MAPS[map]
-	return m.wild + (m.night if is_night(hour) else [])
+	return LillomonBestiary.all_drawn(m.wild + (m.night if is_night(hour) else []))
 
 
 ## Every species that lives in the grass of `map`, by day, by night and the rare one, each once.
 static func residents(map: String) -> Array:
-	var out: Array = []
-	for species: String in MAPS[map].wild + MAPS[map].night + ([MAPS[map].rare] if MAPS[map].rare != "" else []):
-		if not out.has(species):
-			out.append(species)
-	return out
+	return LillomonBestiary.all_drawn(MAPS[map].wild + MAPS[map].night + ([MAPS[map].rare] if MAPS[map].rare != "" else []))
 
 
 ## Where `species` lives: [{map, when: "" (at any hour), "night" or "rare"}], in the maps' order.
@@ -1100,7 +1096,7 @@ static func homes(species: String) -> Array:
 	var out: Array = []
 	for map: String in MAPS:
 		for kind: Array in [["", MAPS[map].wild], ["night", MAPS[map].night], ["rare", [MAPS[map].rare]]]:
-			if kind[1].has(species):
+			if LillomonBestiary.all_drawn(kind[1]).has(species):
 				out.append({"map": map, "when": kind[0]})
 				break
 	return out
@@ -1126,7 +1122,7 @@ static func encounter(map: String, at: Vector2i, roll: float, pick: float, hour 
 	var which: String = around[mini(int(pick * around.size()), around.size() - 1)]
 	var rare: bool = m.rare != "" and luck < 1.0 / RARE_ONE_IN
 	if rare:
-		which = m.rare
+		which = LillomonBestiary.drawn(m.rare)
 	var span: int = m.levels[1] - m.levels[0] + 1
 	var level: int = m.levels[0] + int(pick * 97.0) % span
 	return {"species": which, "level": clampi(level, 2, maxi(2, best - 1)), "rare": rare}

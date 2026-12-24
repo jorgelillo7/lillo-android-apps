@@ -2292,3 +2292,29 @@ func test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms()
 		for list: String in ["wild", "night", "rare"]:
 			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
 				assert_ne(LillomonBestiary.base_of(str(entry[0]) if entry is Array else str(entry)), "regalin", "it is not met in the grass of %s" % map)
+
+
+func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is_named() -> void:
+	for id: String in LillomonBestiary.PLANNED:
+		var planned: Dictionary = LillomonBestiary.PLANNED[id]
+		assert_false(LillomonBestiary.SPECIES.has(id), "%s is either drawn or planned, not both" % id)
+		assert_true(LillomonBestiary.SPECIES.has(planned.stand_in), "%s is stood in for by a drawn species" % id)
+		assert_eq(LillomonBestiary.drawn(id), planned.stand_in)
+		assert_eq(LillomonMonster.new(id, 20).species, planned.stand_in, "made by name, it is its stand-in")
+		for key: String in ["name", "element", "don", "hp", "attack", "defence", "speed", "techniques", "catch", "evolves", "at"]:
+			assert_true(planned.has(key), "%s keeps its %s for the day it is drawn" % [id, key])
+		if planned.evolves != "":
+			assert_true(LillomonBestiary.PLANNED.has(planned.evolves) or LillomonBestiary.SPECIES.has(planned.evolves))
+	assert_eq(LillomonBestiary.drawn("ciguin"), "ciguin", "a drawn species stands for itself")
+	for map: String in LillomonMaps.MAPS:
+		for species: String in LillomonMaps.residents(map) + LillomonMaps.pool(map, 12) + LillomonMaps.pool(map, 23):
+			assert_true(LillomonBestiary.SPECIES.has(species), "%s: what lives in the grass is drawn (%s)" % [map, species])
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not n.has("team"):
+				continue
+			var teams: Array = [load("res://main.gd").team_of(n, "chispin"), LillomonMaps.rematch_team(n.team, 40)]
+			for stamps: int in 9:
+				teams.append(LillomonMaps.leader_team(n.team, stamps))
+			for team: Array in teams:
+				for member: Array in team:
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only drawn creatures (%s)" % [n.id, member[0]])

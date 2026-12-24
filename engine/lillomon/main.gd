@@ -1104,7 +1104,10 @@ func _champion(who: Dictionary) -> void:
 ## The team of trainer `who` in a game begun with `starter`: the rival brings, last, the creature he
 ## chose against it, grown to the level his `rival` key gives.
 static func team_of(who: Dictionary, starter: String) -> Array:
-	var team: Array = who.team.duplicate()
+	var team: Array = who.team.map(func(member: Array) -> Array:
+		var as_drawn: Array = member.duplicate()
+		as_drawn[0] = LillomonBestiary.drawn(member[0])
+		return as_drawn)
 	if who.has("rival"):
 		team.append([LillomonBestiary.grown(LillomonBestiary.rival_of(starter), int(who.rival)), int(who.rival)])
 	return team

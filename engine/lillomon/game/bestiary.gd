@@ -81,6 +81,39 @@ const SPECIES := {
 }
 
 
+## Creatures designed and not drawn yet, as SPECIES holds them, each with `stand_in`: the drawn species
+## that fights in its place wherever a map or a team names it. A creature is drawn by adding its
+## pictures and moving its line from here to SPECIES, without `stand_in`.
+const PLANNED := {
+	"almendrin": {"name": "Almendrín", "element": "planta", "don": "caparazon", "hp": 46, "attack": 44, "defence": 60, "speed": 38, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "garrapinon", "at": 26, "stand_in": "aceitun"},
+	"garrapinon": {"name": "Garrapiñón", "element": "planta", "don": "caparazon", "second": "fuego", "hp": 74, "attack": 80, "defence": 92, "speed": 48, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "castanazo"},
+	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24, "stand_in": "muellin"},
+	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38, "stand_in": "somierana"},
+	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0, "stand_in": "murallon"},
+	"cuartillo": {"name": "Cuartillo", "element": "luz", "don": "sacudida", "hp": 40, "attack": 52, "defence": 38, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "incunablo", "at": 27, "stand_in": "lucerna"},
+	"incunablo": {"name": "Incunablo", "element": "luz", "don": "sacudida", "second": "viento", "hp": 66, "attack": 84, "defence": 62, "speed": 82, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "", "at": 0, "stand_in": "pregonal"},
+	"birretin": {"name": "Birretín", "element": "luz", "don": "caracter", "hp": 50, "attack": 52, "defence": 50, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["contraluz", 12], ["clarear", 18], ["amago", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0, "stand_in": "lucerna"},
+}
+
+
+## The drawn species that stands for `id`: itself, or its stand-in while it is not drawn.
+static func drawn(id: String) -> String:
+	return PLANNED[id].stand_in if PLANNED.has(id) else id
+
+
+## `ids` as drawn species, each once.
+static func all_drawn(ids: Array) -> Array:
+	var out: Array = []
+	for id: String in ids:
+		if not out.has(drawn(id)):
+			out.append(drawn(id))
+	return out
+
+
+static func _any(id: String) -> Dictionary:
+	return SPECIES[id] if SPECIES.has(id) else PLANNED[id]
+
+
 ## The elements of species `id`: one, or two.
 static func elements(id: String) -> Array:
 	var d: Dictionary = SPECIES[id]
@@ -112,21 +145,21 @@ static func next_of(id: String, temperament: String) -> String:
 
 ## Every species `id` can grow into at its next step.
 static func nexts(id: String) -> Array:
-	var d: Dictionary = SPECIES[id]
+	var d: Dictionary = _any(id)
 	return d.branches.values() if d.has("branches") else ([d.evolves] if d.evolves != "" else [])
 
 
 ## The first form of `id`'s line.
 static func base_of(id: String) -> String:
-	for other in SPECIES:
+	for other: String in SPECIES.keys() + PLANNED.keys():
 		if nexts(other).has(id):
 			return base_of(other)
 	return id
 
 
-## What `base` has grown into by `level`.
+## What `base` has grown into by `level`; a line not drawn yet grows as designed.
 static func grown(base: String, level: int) -> String:
 	var id := base
-	while SPECIES[id].evolves != "" and level >= SPECIES[id].at:
-		id = SPECIES[id].evolves
+	while _any(id).evolves != "" and level >= _any(id).at:
+		id = _any(id).evolves
 	return id

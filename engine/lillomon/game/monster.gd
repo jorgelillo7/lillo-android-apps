@@ -32,7 +32,7 @@ var primed := false
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
-	species = of_species
+	species = LillomonBestiary.drawn(of_species)
 	level = at_level
 	restore()
 
