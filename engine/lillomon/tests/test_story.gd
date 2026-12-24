@@ -2967,3 +2967,22 @@ func test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets
 	assert_false(game.battle_view.visible)
 	assert_eq(game.save.party.size(), 2)
 	assert_eq(game.save.party[1].species, "regalin")
+
+
+func test_a_step_of_one_fight_s_attack_does_nothing_in_the_next_fight() -> void:
+	game.save.party = [LillomonMonster.new("ciguin", 12)]
+	game.save.flags["rival"] = true
+	game._enter_world()
+	game._fight(LillomonMonster.new("liebarro", 2), true, "")
+	await get_tree().process_frame
+	var view: LillomonBattleView = game.battle_view
+	var old: Control = view._sides.mine.sprite
+	view._act("mine", [[view.WINDUP, 0.2], [view._lunge.bind("mine", 1.0), 0.0], [view.STRIKE, 0.2]])
+	view._build("")
+	await get_tree().process_frame
+	assert_false(is_instance_valid(old), "the first fight's picture is gone")
+	var rest: Texture2D = view._sides.mine.sprite.texture
+	await get_tree().create_timer(0.6).timeout
+	assert_eq(view._sides.mine.sprite.texture, rest, "the new fight's creature is not put into the old one's poses")
+	view._lunge("nobody", 1.0)
+	assert_engine_error_count(0)

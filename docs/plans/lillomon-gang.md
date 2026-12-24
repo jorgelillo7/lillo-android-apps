@@ -12,7 +12,7 @@ after-game expansion (Guadalajara province): that return is not built, and is li
 | Gabriel | Coslada, the fountain of the Puerto | the smallest: a mop of light brown curls, a light blue shirt too big for him, a long wooden stick held up like a treasure | Water: soaks with Rociada, then hits what is soaked; Cangrillo walls with Guardia | Cangrillo line | Acequión |
 | Bruno | Coslada, the square of the Casco | short brown curls, a light blue striped shirt, eyes on an orange handheld console | Rock: marks first with Fichar, then Pedrada; two walls with Guardia | Lagarroca line | Murallón |
 | Emma | Coslada, the coloured floor of Valleaguado | hair in a big bun with a black ribbon, party face paint (a wreath of leaves round one eye), loose black clothes with a gold belt, bright trainers, a phone to film her dance steps | Lightning: goes first (Soplido), stuns (Calambre), marks (Fichar), raises attack (Coraje) | Chispín line | Relampardal |
-| Amaya | San Fernando, the square of the Real Sitio | the eldest: a short messy ponytail with a red bow, a pink tartan shirt, a long green patchwork skirt, an open book | Wind: lowers defence (Ventolera) and attack (Farol), stuns (Calambre), all of it fast | Cigüín line | Campanaria |
+| Amaya | San Fernando, the square of the Real Sitio | the tallest: a short messy ponytail with a red bow, a pink tartan shirt, a long green patchwork skirt, an open book | Wind with a gift box of light: scares and trips first, the box dazzles and guards, Cigüín stuns (Calambre) | Cigüín line | Campanaria |
 | Rubén | San Fernando, the square of the Real Sitio | a long fringe, a red T-shirt with a small flame, bright blue trainers, a half-built tower of toy bricks | Fire: burns (Fogata), bluffs with Farol so nothing hits hard, a Tortillín that slows | Chivasco line | Hornazo |
 
 Each star is one of the six first creatures the game has had (the three given today and the three
@@ -34,7 +34,7 @@ Fernando (Rubén means to beat Amaya; he has meant to since March).
 - `brings` on the npc: the species handed over at the first win, once in a game (Amaya: Regalín, the gift box, which
   she also fights with; a game that had already beaten her gets it at the next talk).
 - A warning comes before the question. A loss leaves the game where it stood, healed, with nothing
-  taken. A win pays coins, a thing and a pin counted on the pass. They join the daily rematches
+  taken. A win pays coins, a thing (Amaya: the gift box in its place) and a pin counted on the pass. A lost rematch with one of them also leaves the game where it stood. They join the daily rematches
   with a line of their own.
 
 ## Measured

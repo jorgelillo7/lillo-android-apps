@@ -943,12 +943,12 @@ func _challenge(who: Dictionary) -> void:
 	var speaker: String = who.get("name", id)
 	var face := _face(who)
 	if save.flags.get("beat_" + id, false):
-		if id == _rematch_today():
-			await _daily_rematch(who)
-			return
 		if _owes(who):
 			await _say(speaker, face, id + "_brings")
 			await _bring(who)
+			return
+		if id == _rematch_today():
+			await _daily_rematch(who)
 			return
 		await _say(speaker, face, id + "_after")
 		if who.get("stamp", "") == last_stamp():
@@ -1024,8 +1024,14 @@ func _daily_rematch(who: Dictionary) -> void:
 		if beaten:
 			save.win_rematch(day)
 			save.money += REMATCH_PRIZE
+	_stays = who.get("grade", false)
 	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", false, who.actor, false, false, settle)
+	var stays := _stays
+	_stays = false
 	await _say(speaker, face, "rematch_lost" if won else "rematch_won")
+	if not won and stays:
+		await _tell(texts.t("grade_lost"))
+		return
 	if not won:
 		await _wake()
 		return

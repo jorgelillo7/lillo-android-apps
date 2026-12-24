@@ -344,7 +344,7 @@ the gang's pins by name.
 
 #### Scenario: Amaya's gift box
 - **WHEN** Amaya is beaten for the first time **THEN** she hands over a Regalín at level 10, to the team or to the box when it is full, once in a game, and it is saved
-- **WHEN** a game that had beaten her before she had one talks to her **THEN** she hands it over then, with no fight
+- **WHEN** a game that had beaten her before she had one talks to her **THEN** she hands it over then, with no fight, before any rematch of the day
 - *Verifies:* `test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets_it_at_the_next_talk`
 
 

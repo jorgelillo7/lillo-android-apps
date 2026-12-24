@@ -156,6 +156,9 @@ func _build(words: String) -> void:
 	column.add_theme_constant_override("separation", 6 if _wide() else 10)
 	margin.add_child(column)
 	_column = column
+	for side: Dictionary in _sides.values():
+		if side.has("acting") and side.acting.is_valid():
+			side.acting.kill()
 	_sides = {}
 	var arena := HBoxContainer.new()
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
