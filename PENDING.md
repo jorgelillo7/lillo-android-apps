@@ -22,7 +22,7 @@ Lines go once done. What shipped is in each app's `release-notes.md`.
 | 👤 | · **¿Ya es Navidad?**: the widget's "🎁 Door" line and its tap, the widget after changing Time/Sleeps, the carols with a call or another player, turning the reminders on from About | 4.13 on internal testing; production on 28 December, with the draft privacy PR #53 of `jorgelillo7.github.io` |
 | 👤 | · **¿Qué hacemos?**: a list pasted from another app, a pinned shortcut to a deleted wheel | 1.10 in production since 24 December |
 | 👤 | · **¿Quién miente?**: the guess field with the keyboard up, the beep at ten seconds, an emoji typed for a pack | 1.15 in production since 24 December |
-| 👤 | · **¿Solo quedará uno?**: a league with somebody leaving and its link opened on another phone; TalkBack on the setup and bracket buttons | Its next release, soon: the one on Play freezes on a crafted link |
+| 👤 | · **¿Solo quedará uno?**: a league with somebody leaving and its link opened on another phone; TalkBack on the setup and bracket buttons | 1.10 in production since 24 December |
 | 👤 | · **¿Te pilla la chancla?**: how back and the pause feel in a run, and its smoothness; grandma's twelve recipes read by the owner | 1.8 in production since 24 December |
 | 👤 | · **¿Hay jaleo?**: the widget one row high and its picture in the launcher's picker; "Official page" opening the browser | 1.7 in production since 24 December |
 | 👤 | · **Sumandos**: practice, sending the daily result, and the look of a squad of hundreds. | 1.4 in production since 24 December |
