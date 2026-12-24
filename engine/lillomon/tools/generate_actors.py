@@ -665,6 +665,7 @@ CAST = {
     "bruno": {"build": "child", "hair": BROWN, "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
     "emma": {"build": "teen", "hair": (176, 124, 78), "style": "bob", "top": (52, 52, 62), "legs": (52, 52, 62), "shoes": (240, 110, 160)},
     "gabriel": {"build": "child", "hair": (176, 124, 78), "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
+    "amparo": {"build": "adult", "hair": GREY, "style": "bob", "top": (44, 62, 110), "legs": (130, 130, 140), "shoes": (60, 50, 50)},
 }
 
 

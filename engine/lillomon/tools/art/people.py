@@ -162,6 +162,7 @@ WHO = {
         "gold belt, bright multicoloured trainers, a plain phone held in one hand; the black clothes keep a lighter grey edge"),
     "gabriel": ("a small child, a boy, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
         "beige trousers, dark shoes, a long plain wooden stick held upright in one hand"),
+    "amparo": ("Amparo, a retired air-traffic controller in her sixties who leads a town's trainers and still talks like the tower: a neat silver bob, a slim headset with a small microphone resting round her neck, a navy cardigan over a white blouse, a sky-blue neckerchief, a small paper-aeroplane brooch, grey trousers, sensible shoes, binoculars hanging on a strap"),
     "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
         "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
         "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "

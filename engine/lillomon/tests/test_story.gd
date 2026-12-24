@@ -2986,3 +2986,29 @@ func test_a_step_of_one_fight_s_attack_does_nothing_in_the_next_fight() -> void:
 	assert_eq(view._sides.mine.sprite.texture, rest, "the new fight's creature is not put into the old one's poses")
 	view._lunge("nobody", 1.0)
 	assert_engine_error_count(0)
+
+
+func test_a_rematch_lost_to_a_trainer_of_a_leader_s_grade_costs_nothing_either() -> void:
+	game.screens.close()
+	game.save = _game_of_0_15()
+	for flag: String in game.save.flags.keys():
+		if flag.begins_with("beat_"):
+			game.save.flags.erase(flag)
+	game.save.flags["beat_amaya"] = true
+	game.save.flags["brought_amaya"] = true
+	game.save.party = [LillomonMonster.new("ciguin", 3)]
+	game.save.box = []
+	game._enter_world()
+	await _play(_free)
+	assert_eq(game._rematch_today(), "amaya", "the only one beaten asks today")
+	var money: int = game.save.money
+	_talk_to("realsitio", "amaya")
+	await _play(func() -> bool: return game.battle_view.visible)
+	var stood: Vector2i = game.save.at
+	await _play(func() -> bool: return not game.battle_view.visible and game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("rematch_won"), "she won again")
+	await _play(_free)
+	assert_eq([game.save.map, game.save.at], ["realsitio", stood], "the game stays where it stood")
+	assert_eq(game.save.party[0].hp, game.save.party[0].max_hp(), "with its team healed")
+	assert_eq(game.save.money, money)
+	assert_eq(game._rematch_today(), "amaya", "and she still asks today")

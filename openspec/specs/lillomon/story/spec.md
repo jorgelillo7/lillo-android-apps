@@ -342,6 +342,10 @@ the gang's pins by name.
 - **WHEN** the fight is won **THEN** the trainer is beaten, coins are paid and the pass names the pin
 - *Verifies:* `test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing`
 
+#### Scenario: a rematch with one of the five
+- **WHEN** the day's rematch with one of them is lost **THEN** the game stays where it stood with its team healed, nothing is taken and she still asks that day
+- *Verifies:* `test_a_rematch_lost_to_a_trainer_of_a_leader_s_grade_costs_nothing_either`
+
 #### Scenario: Amaya's gift box
 - **WHEN** Amaya is beaten for the first time **THEN** she hands over a Regalín at level 10, to the team or to the box when it is full, once in a game, and it is saved
 - **WHEN** a game that had beaten her before she had one talks to her **THEN** she hands it over then, with no fight, before any rematch of the day
