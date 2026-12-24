@@ -7,6 +7,9 @@ import subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).parent))
+import plumage
+
 OUT = Path(__file__).resolve().parents[2] / "assets" / "creatures"
 RAW = Path(tempfile.gettempdir()) / "lillomon-art"
 STYLE = ("Pixel art sprite of an original creature for a 16-bit handheld monster-collecting RPG, battle front "
@@ -341,6 +344,7 @@ def main(names):
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:
             snap(raw, OUT / f"{name}.png", on_grid=name in ON_GRID)
+        plumage.recolour_file(OUT / f"{name}.png", name, "front")
         print("made", name)
 
 if __name__ == "__main__":

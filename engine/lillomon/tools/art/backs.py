@@ -15,6 +15,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import poses
+import plumage
 
 ROOT = Path(__file__).resolve().parents[2]
 PICTURES = ROOT / "assets" / "creatures"
@@ -97,6 +98,8 @@ def cut(name):
     (OUT / "poses").mkdir(parents=True, exist_ok=True)
     both.crop((0, 0, strip.width, strip.height)).save(OUT / "poses" / f"{name}.png")
     both.crop((0, strip.height, back.width, strip.height + back.height)).save(OUT / f"{name}.png")
+    plumage.recolour_file(OUT / "poses" / f"{name}.png", name, "backposes", 3)
+    plumage.recolour_file(OUT / f"{name}.png", name, "back")
     return wide, tall
 
 

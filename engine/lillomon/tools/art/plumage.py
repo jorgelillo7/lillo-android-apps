@@ -14,15 +14,15 @@ from PIL import Image
 
 ## Three steps of shade, dark to light, for each new feather colour.
 SLATE = [(46, 54, 78), (78, 92, 122), (118, 134, 164)]
-COMING = [(70, 50, 62), (108, 80, 90), (148, 118, 116)]
 DOWN = [(132, 138, 156), (180, 186, 200), (220, 224, 232)]
 ORANGE = [(198, 76, 40), (242, 120, 56), (250, 160, 96)]
 WHITE = [(196, 196, 200), (236, 234, 228), (250, 248, 242)]
 BAND = (30, 34, 56)
-## name -> the head's colours, the body's (None keeps the rufous), the wing tips' bands and how far they reach.
+## name -> the head's colours, the body's (None keeps the rufous), the wing tips' bands and how far they reach;
+## "cap" greys only the top half of the head, a grey crown coming in.
 FORMS = {
-    "cernillo": {"head": DOWN, "body": DOWN, "tips": "windsock", "reach": 6.5},
-    "planeon": {"head": COMING, "body": None, "tips": None, "reach": 0},
+    "cernillo": {"head": DOWN, "body": DOWN, "tips": "windsock", "reach": 8.5},
+    "planeon": {"head": SLATE, "body": None, "tips": None, "reach": 0, "cap": True},
     "mangaviento": {"head": SLATE, "body": None, "tips": "dark", "reach": 6.5},
 }
 NAMES = set(FORMS)
@@ -55,7 +55,7 @@ PLACES = {
         "poses1": ((49, 30, 6), [(61, 5), (93, 7)], (82, 42, 8)),
         "poses2": ((61, 19, 6), [(36, 16), (92, 24)], (60, 47, 7)),
         "back": ((31, 28, 6), [(3, 15), (60, 13)], (52, 57, 8)),
-        "backposes0": ((39, 16, 7), [(25, 24), (66, 27)], (57, 40, 9)),
+        "backposes0": ((40, 14, 6), [(25, 24), (66, 27)], (57, 40, 9)),
         "backposes1": ((36, 19, 6), [(9, 5), (66, 1)], (56, 42, 8)),
         "backposes2": ((45, 18, 6), [(14, 32), (75, 25)], (54, 43, 8)),
     },
@@ -68,9 +68,9 @@ def _hls(c):
 
 
 def feather(c):
-    """A rufous, brown or ochre feather colour: warm, not the yellow beak and feet, not cream, not near black or grey."""
+    """A rufous, brown or ochre feather colour: warm, not the yellow-orange beak and feet, not cream, not near black or grey."""
     h, l, s = _hls(c)
-    return h < 34 and 0.18 < l < 0.63 and s > 0.25
+    return h < 34 and 0.18 < l < 0.63 and s > 0.25 and not (h >= 26 and s >= 0.64)
 
 
 def cream(c):
@@ -95,22 +95,27 @@ def recoloured(im, name, picture, cells=1):
     wide = out.width // cells
     for cell in range(cells):
         head, tips, tail = places[picture + (str(cell) if cells > 1 else "")]
+        box = out.crop((cell * wide, 0, (cell + 1) * wide, out.height)).getbbox() or (0, 0, wide, out.height)
+        # The legs and feet stay as drawn: in the figure's lowest fifth, the warm yellow-orange of a front, and
+        # everything of a back, whose feet were cut in the feathers' own orange.
+        legs = box[1] + 0.78 * (box[3] - box[1])
         for y in range(out.height):
             for x in range(cell * wide, (cell + 1) * wide):
                 c = px[x, y]
                 if not c[3]:
                     continue
                 at = (x - cell * wide, y)
-                if math.dist(at, tail[:2]) <= tail[2]:
+                if math.dist(at, tail[:2]) <= tail[2] or (y > legs and (picture.startswith("back") or _hls(c)[0] >= 22)):
                     continue
                 near = min((math.dist(at, t) for t in tips), default=99)
                 if feather(c) and form["tips"] and near <= form["reach"]:
                     if form["tips"] == "windsock":
-                        px[x, y] = (ORANGE if near < 2.5 or near >= 4.5 else WHITE)[step(c)] + (255,)
+                        px[x, y] = (ORANGE if int((near + 0.5) / 2) % 2 == 0 else WHITE)[step(c)] + (255,)
                     elif near < 3 or near >= 4.5:
                         px[x, y] = BAND + (255,)
                 elif feather(c):
-                    ramp = form["head"] if head and math.dist(at, head[:2]) <= head[2] else form["body"]
+                    inside = head and math.dist(at, head[:2]) <= head[2] and not (form.get("cap") and at[1] > head[1])
+                    ramp = form["head"] if inside else form["body"]
                     if ramp:
                         px[x, y] = ramp[step(c)] + (255,)
                 elif cream(c) and form["body"] is DOWN:

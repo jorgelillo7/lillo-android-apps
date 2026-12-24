@@ -13,6 +13,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 from creatures import CREATURES
+import plumage
 
 ROOT = Path(__file__).resolve().parents[2]
 PICTURES = ROOT / "assets" / "creatures"
@@ -128,6 +129,7 @@ def cut(name):
     flat = strip.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
     OUT.mkdir(exist_ok=True)
     Image.merge("RGBA", (*flat.split(), strip.getchannel("A"))).save(OUT / f"{name}.png")
+    plumage.recolour_file(OUT / f"{name}.png", name, "poses", 3)
     return wide, tall
 
 
