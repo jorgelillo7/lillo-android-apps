@@ -33,3 +33,17 @@ const STATE := {
 ## The two tones of the cloth under a menu's sheet.
 const CLOTH := Color("2f8f84")
 const CLOTH_LIGHT := Color("38998d")
+## The minimap: each kind of ground, the woods, a building, and what is marked on it.
+const MAP_GROUND := {
+	"grass": Color("7cc06a"), "tall": Color("3f8f4a"), "soil": Color("a9773f"), "dirt": Color("d9b877"), "water": Color("4f9be0"),
+	"pavement": Color("c9c6bd"), "road": Color("7d8194"), "plaza": Color("e3d3ad"), "platform": Color("b9b4a6"), "track": Color("5d5a66"),
+	"colour": Color("e39a6a"), "boards": Color("b98a55"), "sand": Color("ecd29a"), "chapa": Color("a8a39b"), "muro": Color("4a3f4f"),
+	"tarima": Color("c99a63"), "pared": Color("4a3f4f"), "risco": Color("8fcb78"), "frente": Color("6b5a66"), "talud": Color("9a6a3c"),
+	"seto": Color("2f7a3c"),
+}
+const MAP_WOODS := Color("2c6a3a")
+const MAP_BUILDING := Color("b8553f")
+const MAP_PLAYER := Color("ffffff")
+const MAP_EXIT := Color("fff6c8")
+const MAP_GOAL := Color("ffcc33")
+const MAP_UNSEEN := Color("9aa0b3")

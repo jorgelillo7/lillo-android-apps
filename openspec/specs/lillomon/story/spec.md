@@ -3,7 +3,8 @@
 The demo's route from home to the first stamp, the people on it, money, and the saved game.
 
 - **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
-  `engine/lillomon/game/feedback.gd`, `engine/lillomon/view/screens.gd`
+  `engine/lillomon/game/feedback.gd`, `engine/lillomon/game/atlas.gd`, `engine/lillomon/view/screens.gd`,
+  `engine/lillomon/view/minimap.gd`, `engine/lillomon/view/atlas_sheet.gd`
 - **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)
 
 ---
@@ -248,6 +249,41 @@ at the route's far end, where the road leaves the demo.
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
   `test_a_ledge_is_jumped_down_and_never_climbed`,
   `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
+
+### Requirement: A minimap and a map of the Corredor
+
+While the player walks, a corner of the screen SHALL show the place they are in, small: its
+ground, woods, water and buildings in their colours, every way out, the player as a dot, and the
+goal as a gold diamond that pulses: on the tile to reach when the goal is in this place, else on
+the ways out that lead toward it. It SHALL fit any place whole in the same corner, upright and
+sideways, hide while somebody speaks, a fight or a screen is up, and take no step from the pad. A
+tap on it, or "Map" on the pass, SHALL open the map of the Corredor: every place under the sky as
+a box on one sheet, joined to its neighbours, with the player's place ringed and the goal's in
+gold; a place the game has not been to is a blank box with no name. A game keeps the places it
+has been to; one saved before they were kept SHALL show every place on the way from the farm to
+where it stands. Every place SHALL have a spot of its own on the sheet and a short name in both
+languages.
+
+#### Scenario: the corner
+- **WHEN** a saved game is continued **THEN** the minimap shows the place and the player, and the place is kept as seen
+- **WHEN** somebody speaks **THEN** the minimap is not on screen
+- **WHEN** any place is shown **THEN** it fits the corner whole and each of its ways out is marked
+- *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
+  `test_the_minimap_draws_every_place_whole_in_its_corner`
+
+#### Scenario: toward the goal
+- **WHEN** a new game stands at home **THEN** the mark is on the door, and at the farm on Aunt Tere
+- **WHEN** the goal is two places away **THEN** the marks are on the ways out that lead there
+- *Verifies:* `test_the_atlas_points_at_the_goal_from_anywhere`
+
+#### Scenario: the sheet
+- **WHEN** the minimap is tapped **THEN** the map of the Corredor opens with the player's place, and back closes it
+- **WHEN** it is opened from the pass **THEN** back returns to the pass
+- **WHEN** a game from before places were kept is shown **THEN** every place on its way is drawn, and a house off the way is not
+- **WHEN** the sheet is laid out **THEN** every place has its own spot, a short name, and joins only its neighbours
+- *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
+  `test_the_atlas_shows_only_the_places_a_game_has_been_to`,
+  `test_every_place_has_a_spot_on_the_atlas_and_a_short_name`
 
 ### Requirement: A place says its name
 On entering a place its name SHALL be written for a moment across the top of the screen, in the

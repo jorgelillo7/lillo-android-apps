@@ -1,0 +1,93 @@
+## Where every place sits on the map of the Corredor, which places a game has seen, and where its
+## goal lies from where the player stands.
+class_name LillomonAtlas
+extends RefCounted
+
+## The start of the flag a save keeps for each place it has been to.
+const SEEN := "seen_"
+## map -> {at [column, row] on the Corredor's sheet} for a place under the sky, or {in (the place
+## whose building it is)} for a room.
+const PLACES := {
+	"granja": {"at": [1, 2]}, "humedal": {"at": [0, 2]}, "puerto": {"at": [0, 1]}, "casco": {"at": [1, 1]},
+	"valleaguado": {"at": [2, 1]}, "estacion": {"at": [2, 0]}, "canada": {"at": [3, 0]}, "realsitio": {"at": [4, 0]},
+	"vega": {"at": [4, 1]},
+	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"},
+}
+## The sheet's size, in columns and rows.
+const SHEET := Vector2i(8, 4)
+## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
+const GOALS := {
+	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
+	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]], "goal_done": ["vega", []],
+}
+
+
+## The place under the sky that `map` belongs to: itself, or the one its building stands in.
+static func outdoors(map: String) -> String:
+	var place: Dictionary = PLACES.get(map, {})
+	return outdoors(place["in"]) if place.has("in") else map
+
+
+## Where `map` is drawn on the sheet.
+static func spot(map: String) -> Vector2i:
+	var at: Array = PLACES[outdoors(map)].at
+	return Vector2i(at[0], at[1])
+
+
+## The maps walked through from `from` to `to`, both among them; empty when no way joins them.
+static func way(from: String, to: String) -> Array:
+	var came := {from: ""}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var here: String = queue.pop_front()
+		if here == to:
+			var path: Array = []
+			while here != "":
+				path.push_front(here)
+				here = came[here]
+			return path
+		for exit: Dictionary in LillomonMaps.MAPS[here].exits:
+			if not came.has(exit.to):
+				came[exit.to] = here
+				queue.append(exit.to)
+	return []
+
+
+## The places `save` has been to: those it kept a flag of, where it stands and rests, and, for a
+## game from before places were kept, every place on the way there from the farm.
+static func known(save: LillomonSave) -> Dictionary:
+	var seen := {}
+	for map: String in LillomonMaps.MAPS:
+		if save.flags.get(SEEN + map, false):
+			seen[map] = true
+	var reached: Array = [save.map, save.rest_map]
+	if not save.stamps.is_empty():
+		reached.append("realsitio")
+	for map: String in reached:
+		if LillomonMaps.MAPS.has(map):
+			for passed: String in way(LillomonMaps.START_MAP, map):
+				seen[passed] = true
+	if save.started():
+		seen[LillomonMaps.START_MAP] = true
+	return seen
+
+
+## Where the goal of `save` lies for somebody on `map`: {map (the goal's place, "" for none),
+## at (its tile on `map`, or (-1, -1)), exits (the tiles of `map` that lead toward it)}.
+static func heading(save: LillomonSave, map: String) -> Dictionary:
+	var out := {"map": "", "at": -Vector2i.ONE, "exits": []}
+	var goal: Array = GOALS.get(save.goal()[0], [])
+	if goal.is_empty() or not LillomonMaps.MAPS.has(map):
+		return out
+	out.map = goal[0]
+	if goal[0] == map:
+		if not goal[1].is_empty():
+			out.at = Vector2i(goal[1][0], goal[1][1])
+		return out
+	var path := way(map, goal[0])
+	if path.size() < 2:
+		return out
+	for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+		if exit.to == path[1]:
+			out.exits.append(Vector2i(exit.at[0], exit.at[1]))
+	return out

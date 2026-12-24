@@ -57,6 +57,8 @@ const PLACE_BAND := 180.0
 const PLACE_MARGIN := 24.0
 ## Between the name and the goal's line when both are seated beside a room.
 const PLACE_GAP := 12.0
+## How far under the top of the screen the minimap hangs, clear of the goal's line.
+const MINIMAP_DOWN := 104.0
 ## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
@@ -84,6 +86,7 @@ var battle_view := LillomonBattleView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
+var minimap := LillomonMinimap.new()
 var _pad_gave_way := false
 var _team_gave_way := false
 var keys := LillomonKeys.new()
@@ -91,6 +94,8 @@ var _backed_at := 0
 var _run_held := false
 var _backed_by := ""
 var goal: Label
+## The goal's line the minimap's marks were made for.
+var _minimap_goal := ""
 ## Steps left on which the tall grass stays quiet.
 var _calm := 0
 var rng := RandomNumberGenerator.new()
@@ -163,6 +168,22 @@ func _ready() -> void:
 	team_button.offset_bottom = -236
 	team_button.visible = false
 	ui.add_child(team_button)
+	var corner := MarginContainer.new()
+	corner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(corner)
+	LilloSafeArea.attach(corner)
+	var under_goal := VBoxContainer.new()
+	under_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(under_goal)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = MINIMAP_DOWN
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under_goal.add_child(gap)
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
+	minimap.visible = false
+	minimap.pressed.connect(_open_atlas)
+	under_goal.add_child(minimap)
 	screens.texts = texts
 	battle_view.texts = texts
 	ui.add_child(battle_view)
@@ -175,7 +196,7 @@ func _ready() -> void:
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
 	pad.player_at = world.player_on_screen
-	pad.keep_clear = [team_button]
+	pad.keep_clear = [team_button, minimap]
 	pad.run = LilloSettings.read("run", true)
 	world.running = pad.run
 	pad.run_switched.connect(func(on: bool) -> void:
@@ -265,7 +286,7 @@ func _play_for_the_picture(choice: String) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
+	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -352,6 +373,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 			save.stamps = ["pano"]
 			_open_team()
 			screens.show_pass(save)
+		elif screen == "atlas":
+			save.stamps = ["pano"]
+			_open_atlas()
 		elif screen == "techniques":
 			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
 			screens.show_techniques(save, 0)
@@ -509,6 +533,7 @@ func _enter_world() -> void:
 	world.hero = save.hero
 	world.scarf = save.beat_champion()
 	world.hour = clock.call()
+	save.flags[LillomonAtlas.SEEN + save.map] = true
 	world.show_map(save.map, save.at)
 	_announce()
 
@@ -1333,12 +1358,39 @@ func _open_team() -> void:
 	_keep()
 
 
+## The map of the Corredor, from the minimap.
+func _open_atlas() -> void:
+	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
+		return
+	world.locked = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	goal.visible = false
+	screens.show_atlas(save, true)
+	await screens.team_closed
+	screens.close()
+	_show_goal()
+	pad.visible = true
+	team_button.visible = save.started()
+	world.locked = false
+
+
+## The minimap is up with the goal's line, and follows the player.
+func _show_minimap() -> void:
+	minimap.visible = goal.visible and in_world and not dialog.visible and world.map != ""
+	if minimap.visible and (minimap.map != world.map or minimap.player != world.player_at or _minimap_goal != goal.text):
+		_minimap_goal = goal.text
+		minimap.show_place(world.map, world.player_at, LillomonAtlas.heading(save, world.map))
+
+
 ## Moves to another map through a short fade.
 func _travel(map: String, at: Vector2i, look: String) -> void:
 	_insisted = 0
 	world.hour = clock.call()
 	save.map = map
 	save.at = at
+	save.flags[LillomonAtlas.SEEN + map] = true
 	if battle_view._hurried():
 		world.show_map(map, at, look)
 	else:
@@ -1432,6 +1484,7 @@ func _note_champion_beaten(lineup: Array) -> bool:
 func _process(delta: float) -> void:
 	if in_world:
 		save.played += minf(delta, PLAYED_FRAME_MOST)
+	_show_minimap()
 	if pad.direction == Vector2i.ZERO:
 		var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var d := Vector2i.ZERO

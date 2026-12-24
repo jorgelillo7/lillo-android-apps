@@ -2752,3 +2752,36 @@ func test_a_game_saved_by_0_15_with_the_first_stamp_loads_whole() -> void:
 	assert_true(save.flags.get("beat_hilaria", false) and save.flags.get("opened_zarza_canada", false))
 	assert_eq(save.seen.size(), 17)
 	assert_false(save.mend(), "nothing to put right")
+
+
+func test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor() -> void:
+	game.save = _game_of_0_15()
+	game._continue()
+	await _play(_free)
+	await get_tree().process_frame
+	assert_true(game.minimap.visible, "the minimap is up on the map")
+	assert_eq(game.minimap.map, "vega")
+	assert_eq(game.minimap.player, game.world.player_at)
+	assert_true(game.save.flags.get(LillomonAtlas.SEEN + "vega", false), "the place is kept as seen")
+	game._tell("…")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(game.minimap.visible, "and out of the way of whoever speaks")
+	await _play(_free)
+	game.minimap.pressed.emit()
+	await get_tree().process_frame
+	assert_true(game.screens.visible, "a tap on it opens the map of the Corredor")
+	var sheet: LillomonAtlasSheet = game.screens.find_child("Sheet", true, false)
+	assert_not_null(sheet)
+	assert_eq(sheet.here, "vega")
+	assert_true(sheet.seen.has("realsitio") and sheet.seen.has("granja"))
+	assert_false(game.minimap.visible)
+	game.screens.back()
+	await _play(_free)
+	await get_tree().process_frame
+	assert_false(game.screens.visible, "and back closes it")
+	assert_true(game.minimap.visible)
+	game.screens.show_pass(game.save)
+	game.screens.show_atlas(game.save)
+	game.screens.back()
+	assert_true(game.screens.visible, "from the pass, back goes to the pass and the screens stay up")

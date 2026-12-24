@@ -483,3 +483,82 @@ func test_nobody_walks_out_of_sight_behind_a_tree_inside_a_map() -> void:
 		assert_true(LillomonMaps.walkable("valleaguado", Vector2i(x, 16)), "the south path of Valleaguado is walked in full view")
 		assert_false(LillomonMaps.walkable("valleaguado", Vector2i(x, 17)), "with a hedge under it, not a tree")
 
+
+
+func test_every_place_has_a_spot_on_the_atlas_and_a_short_name() -> void:
+	var taken := {}
+	for map: String in LillomonMaps.MAPS:
+		assert_true(LillomonAtlas.PLACES.has(map), "%s is on the atlas" % map)
+		var place: Dictionary = LillomonAtlas.PLACES[map]
+		if place.has("in"):
+			assert_true(LillomonMaps.indoors(map), "%s is a room" % map)
+			assert_true(LillomonAtlas.PLACES[LillomonAtlas.outdoors(map)].has("at"), "%s stands in a place under the sky" % map)
+			assert_false(LillomonAtlas.way(map, LillomonAtlas.outdoors(map)).is_empty(), "and a way joins them")
+			continue
+		var spot := LillomonAtlas.spot(map)
+		assert_true(Rect2i(Vector2i.ZERO, LillomonAtlas.SHEET).has_point(spot), "%s is on the sheet" % map)
+		assert_false(taken.has(spot), "%s has a spot of its own" % map)
+		taken[spot] = map
+		for language in ["es", "en"]:
+			assert_ne(LillomonTexts.for_language(language).t("short_" + map), "short_" + map, "%s has a short name in %s" % [map, language])
+	for map: String in LillomonAtlas.PLACES:
+		assert_true(LillomonMaps.MAPS.has(map), "%s exists" % map)
+	for pair: Array in LillomonAtlasSheet.links():
+		var apart := (LillomonAtlas.spot(pair[0]) - LillomonAtlas.spot(pair[1])).abs()
+		assert_lte(maxi(apart.x, apart.y), 1, "%s and %s are neighbours on the sheet" % pair)
+
+
+func test_the_minimap_draws_every_place_whole_in_its_corner() -> void:
+	var minimap := LillomonMinimap.new()
+	add_child_autofree(minimap)
+	for map: String in LillomonMaps.MAPS:
+		minimap.show_place(map, Vector2i.ONE, {"map": "", "at": -Vector2i.ONE, "exits": []})
+		assert_gte(minimap.cell(), LillomonMinimap.CELL_LEAST, map)
+		assert_lte(minimap.size.x, LillomonMinimap.MOST.x + LillomonMinimap.FRAME * 2.0, "%s fits across" % map)
+		assert_lte(minimap.size.y, LillomonMinimap.MOST.y + LillomonMinimap.FRAME * 2.0, "%s fits down" % map)
+		assert_eq(LillomonMinimap.ways_out(map).size(), LillomonMaps.MAPS[map].exits.size(), "%s: every way out is marked" % map)
+	assert_eq(LillomonMinimap.ink("humedal", Vector2i(5, 7)), LillomonPalette.MAP_GROUND.water, "water is water")
+	assert_eq(LillomonMinimap.ink("humedal", Vector2i(0, 0)), LillomonPalette.MAP_WOODS)
+	assert_eq(LillomonMinimap.ink("casco", Vector2i(3, 2)), LillomonPalette.MAP_BUILDING)
+
+
+func test_the_atlas_points_at_the_goal_from_anywhere() -> void:
+	var save := LillomonSave.new()
+	save.map = "casa"
+	var from_home := LillomonAtlas.heading(save, "casa")
+	assert_eq(from_home.map, "granja", "a new game is sent to the farm")
+	assert_eq(from_home.exits, [Vector2i(4, 7)], "by the door of home")
+	assert_eq(LillomonAtlas.heading(save, "granja").at, Vector2i(14, 4), "and at the farm, to Aunt Tere")
+	assert_eq(LillomonAtlas.heading(save, "granja").exits, [])
+	save.party = [LillomonMonster.new("cangrillo", 9)]
+	save.flags["rival"] = true
+	save.captures = LillomonSave.CAPTURES_FOR_RIVAL
+	var to_rival := LillomonAtlas.heading(save, "casco")
+	assert_eq(to_rival.map, "estacion")
+	for at: Vector2i in to_rival.exits:
+		assert_eq(LillomonMaps.exit_at("casco", at).to, "valleaguado", "the station is past Valleaguado")
+	assert_gt(to_rival.exits.size(), 0)
+	for key: String in LillomonAtlas.GOALS:
+		var goal: Array = LillomonAtlas.GOALS[key]
+		assert_true(LillomonMaps.MAPS.has(goal[0]), key)
+		assert_ne(LillomonTexts.for_language("es").t(key), key, "%s is a goal the game writes" % key)
+		if not goal[1].is_empty():
+			var who := LillomonMaps.npc_at(goal[0], Vector2i(goal[1][0], goal[1][1]))
+			assert_true(not who.is_empty() or key == "goal_rival", "%s: somebody stands there" % key)
+
+
+func test_the_atlas_shows_only_the_places_a_game_has_been_to() -> void:
+	var save := LillomonSave.new()
+	assert_eq(LillomonAtlas.known(save).keys(), ["granja"], "a new game knows only where it is")
+	save.flags[LillomonAtlas.SEEN + "casa"] = true
+	save.flags[LillomonAtlas.SEEN + "valleaguado"] = true
+	assert_true(LillomonAtlas.known(save).has("valleaguado"))
+	assert_false(LillomonAtlas.known(save).has("casco"))
+	var old := LillomonSave.new()
+	old.party = [LillomonMonster.new("cangrillo", 12)]
+	old.map = "vega"
+	old.stamps = ["pano"]
+	var known := LillomonAtlas.known(old)
+	for map: String in ["granja", "humedal", "puerto", "casco", "valleaguado", "estacion", "canada", "realsitio", "vega"]:
+		assert_true(known.has(map), "a game from before places were kept has passed through %s" % map)
+	assert_false(known.has("luisin"), "and not through a house off the way")

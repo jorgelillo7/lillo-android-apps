@@ -574,7 +574,42 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(hint, 540.0)
 	column.add_child(hint)
-	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	for b in [LillomonWidgets.button(texts.t("atlas"), func() -> void: show_atlas(save), 28, 64),
+			LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		foot.add_child(b)
+	column.add_child(foot)
+
+
+## The map of the Corredor: the places seen, where the player is and where the goal lies. Opened
+## from the pass, or `from_world`, by the minimap: back then closes it.
+func show_atlas(save: LillomonSave, from_world := false) -> void:
+	_up = Callable() if from_world else func() -> void: show_pass(save)
+	if not visible:
+		_opened_at = Time.get_ticks_msec()
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("atlas_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var aim := LillomonWidgets.text("▸ " + goal_line(save), 22, LillomonPalette.INK, true)
+	aim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(aim)
+	var view := get_viewport().get_visible_rect().size
+	var sheet := LillomonAtlasSheet.new(LillomonAtlas.known(save), save.map, LillomonAtlas.heading(save, save.map).map, texts, minf(view.x - 90.0, 760.0))
+	sheet.name = "Sheet"
+	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.custom_minimum_size.x = maxf(560.0, sheet.custom_minimum_size.x)
+	column.add_child(sheet)
+	var hint := LillomonWidgets.text(texts.t("atlas_hint"), 20, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(hint, 540.0)
+	column.add_child(hint)
+	column.add_child(LillomonWidgets.button(texts.t("back"), back, 28, 64))
 
 
 ## The first win over the champion: when, and the team that did it, each creature small over its level.
