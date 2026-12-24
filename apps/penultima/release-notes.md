@@ -6,4 +6,4 @@ without a release of the app: its history is in lillorepo, `packages/penultima`.
 
 | versionCode | Version | Date | Notes |
 |---|---|---|---|
-| 1 | 1.0 | not uploaded yet | First version: the page full screen as a Trusted Web Activity, table links (`/m/…`) as App Links, round notifications as the app's own (channel "Rondas"), a notice with no connection or no browser |
+| 1 | 1.0 | 24 Dec 2026 | First version: the page full screen as a Trusted Web Activity, table links (`/m/…`) as App Links, round notifications as the app's own (channel "Rondas"), a notice with no connection or no browser |
