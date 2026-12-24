@@ -358,7 +358,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 				for stat in ["attack", "defence", "speed"]:
 					save.party[0].stages[stat] = stage
 					team[0].stages[stat] = -stage
-			_fight(team, false, "", true, "lider")
+			_fight(team, false, "", true, LilloArgs.value("--trainer", "lider", args))
 			if LilloArgs.has("--play", args):
 				_play_for_the_picture(LilloArgs.value("--play", "", args))
 			if LilloArgs.has("--evolve", args):
