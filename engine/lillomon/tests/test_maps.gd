@@ -922,8 +922,8 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 	assert_eq(casimiro.stamp, "yeso")
 	assert_eq(casimiro.key, "cana")
 	assert_eq(casimiro.needs, ["peon", "enlucidora"])
-	var team := LillomonMaps.leader_team(casimiro.team, 5)
-	assert_eq(team.size(), 5)
+	var team: Array = load("res://main.gd").challenge_team(casimiro, "chispin", 5, "normal")
+	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["torrejin", "barrizal", "callejin", "madejo", "sedalia"], "five different creatures while his own are not drawn")
 	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5)
 	for o: Array in [["zanja_carcavas", "barrizal"], ["zanja_carcavas", "lagarrisco"], ["secano_carcavas", "anadon"], ["secano_carcavas", "erizal"]]:
 		var obstacle: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(x: Dictionary) -> bool: return x.id == o[0])[0]

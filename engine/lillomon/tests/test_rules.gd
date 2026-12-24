@@ -2336,5 +2336,11 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only drawn creatures (%s)" % [n.id, member[0]])
 	var beadle: Array = load("res://main.gd").challenge_team(LillomonMaps.npc("claustro", "fulgencio"), "chispin", 4, "normal")
 	assert_eq(beadle.map(func(member: Array) -> String: return member[0]), ["estelilla", "lucerna", "lucerna", "pregonal"], "a leader's planned creatures grow along their own line before a drawn one stands in")
+	for leader: Array in [["claustro", "fulgencio", 4], ["yeseria", "casimiro", 5]]:
+		var who := LillomonMaps.npc(leader[0], leader[1])
+		var usual: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "normal")
+		var gentle: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "easy")
+		assert_eq(gentle.map(func(member: Array) -> String: return member[0]), usual.map(func(member: Array) -> String: return member[0]), "%s brings the same creatures on easy" % leader[1])
+		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1, "one level lower")
 	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("claustro", "opositor"), "chispin"), 40)
 	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "pregonal"), "and so do a beaten trainer's in a rematch")

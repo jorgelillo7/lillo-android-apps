@@ -1380,6 +1380,7 @@ const LEADER_STEP := 4
 
 ## A leader's `team` [[species, level]] for a player with `stamps` stamps, `offset` levels by the
 ## difficulty: every creature moved by the same levels, and grown into what it would be by then.
+## Levels taken off by the difficulty do not take a form back.
 static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	var top := 0
 	for member in team:
@@ -1388,7 +1389,7 @@ static func leader_team(team: Array, stamps: int, offset := 0) -> Array:
 	var out := []
 	for member in team:
 		var level := clampi(int(member[1]) + shift, 1, LillomonMonster.MAX_LEVEL)
-		out.append([LillomonBestiary.drawn(LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level)), level])
+		out.append([LillomonBestiary.drawn(LillomonBestiary.grown(LillomonBestiary.base_of(member[0]), level - mini(offset, 0))), level])
 	return out
 
 
