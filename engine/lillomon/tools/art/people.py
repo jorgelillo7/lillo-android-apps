@@ -314,6 +314,50 @@ def tailed(frame, sway):
     return frame
 
 
+def _cells(sheet):
+    """The boxes of the frames of a finished walking sheet, four across and four down."""
+    wide, tall = sheet.width // 4, sheet.height // 4
+    return [(x * wide, y * tall, (x + 1) * wide, (y + 1) * tall) for y in range(4) for x in range(4)]
+
+
+def long_skirt(sheet):
+    """The skirt of every frame drawn down over the legs to the boots, its last row repeated."""
+    px = sheet.load()
+    skirt = lambda c: c[3] == 255 and c[1] >= c[0] - 12 and c[2] < 110 and 90 < c[1] < 200
+    for x0, y0, x1, y1 in _cells(sheet):
+        rows = [y for y in range(y0, y1) if sum(skirt(px[x, y]) for x in range(x0, x1)) >= 4]
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not rows or not solid:
+            continue
+        last, feet = rows[-1], solid[-1]
+        hem = [px[x, last] for x in range(x0, x1)]
+        for y in range(last + 1, feet - 2):
+            for i, colour in enumerate(hem):
+                if colour[3] == 255:
+                    px[x0 + i, y] = colour
+    return sheet
+
+
+def lighter_legs(sheet):
+    """The near-black of the lower half of every frame lifted a step, its outline left as it is."""
+    px = sheet.load()
+    for x0, y0, x1, y1 in _cells(sheet):
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not solid:
+            continue
+        for y in range((solid[0] + solid[-1]) // 2 + 3, solid[-1] + 1):
+            for x in range(x0 + 1, x1 - 1):
+                c = px[x, y]
+                inside = all(px[x + dx, y + dy][3] == 255 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if y0 <= y + dy < y1)
+                if c[3] == 255 and max(c[:3]) < 80 and inside:
+                    px[x, y] = (c[0] + 34, c[1] + 34, c[2] + 44, 255)
+    return sheet
+
+
+## sheet -> what is drawn over it once cut, where the answer reads badly at the size of the map.
+TOUCH = {"amaya": long_skirt, "emma": lighter_legs}
+
+
 def cut(name):
     """Reads the person's answer into assets/actors/<name>.png; returns what to report."""
     frames, purities = {}, []
@@ -333,7 +377,7 @@ def cut(name):
                 frames[VIEWS[row][group]] = []
                 for f in range(3):
                     frames[VIEWS[row][group]].append(settled(picture, box(row, group, f), FRAME, FEET))
-    sheet_of(frames).save(OUT / f"{name}.png")
+    TOUCH.get(name, lambda sheet: sheet)(sheet_of(frames)).save(OUT / f"{name}.png")
     stand = frames["down"][0]
     tall = stand.getbbox()[3] - stand.getbbox()[1]
     return f"{name}: {'mascot' if name == MASCOT else build_of(name)}, {tall} px tall, purity {min(purities):.2f}"
