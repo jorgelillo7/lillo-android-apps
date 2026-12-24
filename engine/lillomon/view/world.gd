@@ -25,6 +25,8 @@ const TILE_ON_SCREEN := 64.0
 ## down onto it, in pixels of the 16-pixel grain.
 const FEET_UP := 2
 const MARK_OVER_HEAD := 2
+## kind of trainer -> the picture of their fight mark; anybody else carries the plain one.
+const MARKS := {"grade": "fight_grade", "leader": "fight_leader"}
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
 const BEAT_PACE := 2.0
@@ -428,15 +430,18 @@ func remove_person(id: String) -> void:
 
 
 ## Hangs over person `id` the mark of a fight on offer, or takes it away.
-func mark(id: String, on: bool) -> void:
-	if not people.has(id) or marked(id) == on:
+func mark(id: String, on: bool, kind := "") -> void:
+	if not people.has(id) or (marked(id) == on and (not on or people[id].get("mark_kind", "") == kind)):
 		return
+	if on and marked(id):
+		mark(id, false)
 	if not on:
 		people[id].mark.queue_free()
 		people[id].erase("mark")
 		return
 	var bubble := Sprite2D.new()
-	bubble.texture = _fight_mark()
+	bubble.texture = _fight_mark(kind)
+	people[id]["mark_kind"] = kind
 	var whom: Sprite2D = people[id].sprite
 	var head := whom.offset.y + figure_of(whom.texture).position.y
 	bubble.position = Vector2(TILE / 2.0, head + MARK_OVER_HEAD * GRAIN - bubble.texture.get_height() / 2.0)
@@ -451,8 +456,8 @@ func marked(id: String) -> bool:
 	return people.has(id) and people[id].has("mark")
 
 
-func _fight_mark() -> Texture2D:
-	return _picture("res://assets/objects/fight.png")
+func _fight_mark(kind := "") -> Texture2D:
+	return _picture("res://assets/objects/%s.png" % MARKS.get(kind, "fight"))
 
 
 ## Who stands on `at`, or is stepping off it.

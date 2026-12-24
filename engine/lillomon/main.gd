@@ -737,8 +737,14 @@ func _mark_fights() -> void:
 		var waits: bool = n.has("team") and save.started() and not save.flags.get("beat_" + n.id, false)
 		for other in n.get("needs", []):
 			waits = waits and save.flags.get("beat_" + other, false)
-		world.mark(n.id, waits or n.id == again)
+		world.mark(n.id, waits or n.id == again, mark_of(n))
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
+
+
+## The kind of fight mark trainer `who` carries: a leader's, that of a leader's grade, or "" for
+## the plain one.
+static func mark_of(who: Dictionary) -> String:
+	return "leader" if who.has("stamp") else "grade" if who.get("grade", false) else ""
 
 
 ## The picture of person `who` of a map for the dialogue: their own, their trade's (the name they

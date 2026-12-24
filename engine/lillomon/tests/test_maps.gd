@@ -816,3 +816,35 @@ func test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_
 	for map: String in ["avalon", "cuesta", "berrocales"]:
 		assert_gt(LillomonMaps.MAPS[map].wild.size(), 2, "%s has grass with something in it" % map)
 	assert_false(LillomonMaps.npc("cuesta", "izan_cuesta").is_empty(), "Izan waits half-way down")
+
+
+func test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_shape() -> void:
+	var game: Script = load("res://main.gd")
+	assert_eq(game.mark_of(LillomonMaps.npc("realsitio", "hilaria")), "leader")
+	assert_eq(game.mark_of(LillomonMaps.npc("realsitio", "amaya")), "grade")
+	assert_eq(game.mark_of(LillomonMaps.npc("puerto", "pescador")), "")
+	var world := LillomonWorld.new()
+	add_child_autofree(world)
+	world.show_map("puerto", Vector2i(12, 12))
+	var plain: Texture2D = world._fight_mark()
+	var shapes := {}
+	for kind: String in ["", "grade", "leader"]:
+		var art: Image = world._fight_mark(kind).get_image()
+		var outline := []
+		for y in art.get_height():
+			outline.append(art.get_used_rect().size.x if y == 0 else range(art.get_width()).filter(func(x: int) -> bool: return art.get_pixel(x, y).a > 0.5).size())
+		assert_false(shapes.has(outline), "the mark of '%s' has a shape no other has" % kind)
+		shapes[outline] = kind
+	assert_gt(world._fight_mark("grade").get_height(), plain.get_height(), "the star stands over the bubble")
+	assert_gt(world._fight_mark("leader").get_height(), plain.get_height(), "and so does the crown")
+	for id: String in ["gabriel"]:
+		var who := LillomonMaps.npc("puerto", id)
+		world.mark(id, true, game.mark_of(who))
+		var sprite: Sprite2D = world.people[id].sprite
+		var mark: Sprite2D = world.people[id].mark
+		assert_eq(mark.texture, world._fight_mark("grade"))
+		var under := mark.position.y + mark.texture.get_height() / 2.0
+		assert_eq(under - (sprite.offset.y + LillomonWorld.figure_of(sprite.texture).position.y), float(LillomonWorld.MARK_OVER_HEAD * LillomonTiles.GRAIN),
+			"the mark rests over the top of %s's picture, stick and all" % id)
+		world.mark(id, true, "")
+		assert_eq(world.people[id].mark.texture, plain, "asked for the plain one, it changes")

@@ -81,7 +81,9 @@ are won. A mark hangs over whoever would fight if asked now, and goes once they 
 #### Scenario: the mark of a fight on offer
 - **WHEN** a map is entered **THEN** each unbeaten trainer carries the mark, the leader only once her apprentices are beaten
 - **WHEN** a trainer is beaten **THEN** their mark goes
-- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`
+- **WHEN** the mark is a leader's or that of a trainer of a leader's grade **THEN** its bubble is gold with a crown or a star standing over it, a shape of its own and taller than the plain one, resting over the top of the trainer's picture; the day's rematch carries the same one
+- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`,
+  `test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_shape`
 
 ### Requirement: Faces and figures
 

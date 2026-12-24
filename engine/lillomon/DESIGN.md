@@ -82,3 +82,18 @@ Every menu opened from the world (team, page, techniques, bag, box, bestiary, pa
 demo's end) is a paper sheet with a 4 px ink edge, square corners and a hard shadow, laid on a
 cloth of 24 px squares in two teal tones (`CLOTH`, `CLOTH_LIGHT`). A sheet whose contents
 outgrow the screen is shrunk until all of it shows; no line of text is cut with an ellipsis.
+
+## Fight marks
+
+The bubble over whoever would fight if asked comes in three shapes, so that shape and not only
+colour tells them apart at the size of the map, on light and on dark ground:
+
+| Who | Picture | Look |
+|---|---|---|
+| A trainer | `assets/objects/fight.png` | the pale bubble with crossed swords |
+| A trainer of a leader's grade | `fight_grade.png` | the same bubble in gold with a darker gold rim, a star standing over it |
+| A stamp leader | `fight_leader.png` | the gold bubble with a crown standing over it |
+
+The two gold ones are drawn from the plain one by `tools/generate_fight_marks.py`. All three bob the
+same way; the game has no setting for reduced motion. The minimap shows no trainers, so it has no
+mark of them.
