@@ -659,6 +659,7 @@ CAST = {
     "soldadora": {"build": "adult", "skin": "brown", "hair": DARK, "style": "bun", "hat": ("headband", (70, 72, 86)), "top": (222, 176, 60), "outfit": "apron", "detail": (132, 86, 56), "legs": CHARCOAL, "shoes": (60, 50, 46)},
     "chaval": {"build": "child", "skin": "brown", "hair": BLACK, "style": "curly", "top": (90, 190, 120), "legs": JEANS, "extras": ["pack"], "pack": (240, 196, 80)},
     "chavala": {"build": "child", "skin": "tan", "hair": DARK, "style": "bob", "top": (250, 160, 60), "outfit": "skirt", "legs": (90, 110, 190)},
+    "maquetista": {"build": "adult", "hair": GREY, "style": "short", "top": (96, 124, 72), "outfit": "jacket", "legs": (120, 84, 56), "shoes": (96, 68, 54), "extras": ["glasses", "beard"]},
 }
 
 
