@@ -289,21 +289,21 @@ The road north out of the lagoons SHALL open to whoever holds the Scrap Stamp an
 whoever does not, with its own notice. It SHALL cross the Henares by the iron bridge, a route with
 tall grass and two trainers where the rival waits on the boards with a third team (two creatures
 of his own and, last, the one he chose against the player's starter), and reach Torrejón de
-Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard on the
-closed road to Alcalá. East of it Parque Europa SHALL hold the leader, among his models, behind
+Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard by the
+road north. East of it Parque Europa SHALL hold the leader, among his models, behind
 a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
 keepers, leads a team with rock in half of it whose strongest stands eight levels over the first leader's, fights
-before his own backdrop and gives the Model Stamp, the third box of the pass and the last this
-version holds. The goal line SHALL send the holder of the second stamp to Torrejón, then to its
-stamp, and with it say that the road so far is done.
+before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
+second stamp to Torrejón, then to its stamp.
 
-An obstacle MAY name the techniques that open it. Three do, each off the way to any fight: a
-bank by the bridge, a dry vine and a dark shed in the park. Each SHALL open only for a technique
+An obstacle MAY name the techniques that open it. Four do, each off the way to any fight: a
+bank by the bridge, a dry vine and a dark shed in the park, and a dead beacon on the slope under
+Paracuellos. Each SHALL open only for a technique
 that is one last form's own, never for another of the same element, and has something behind it;
 its hint names the creatures that could.
 
 #### Scenario: over the bridge
-- **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
+- **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked but on the road north, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
 - **WHEN** a game takes the second stamp **THEN** its goal points over the bridge, and in Torrejón turns to the park's stamp
 - *Verifies:* `test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park`,
   `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
@@ -311,9 +311,37 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the three is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the four is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+
+### Requirement: The fourth stamp, on the cliff
+
+The road north out of Torrejón SHALL open to whoever holds the Model Stamp and turn back whoever
+does not, with its own notice. It SHALL lead through El Avalón, a route with tall grass and
+trainers around a roundabout, up to Paracuellos de Jarama: a town with a vet, a shop and people
+to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
+four creatures whose strongest is of the wind and stands twelve levels over the first leader's,
+and gives the Cliff Stamp, the fourth box of the pass and the last this version holds, together
+with a bike. With the bike a step under the sky SHALL take half the time it would on foot, running
+or not, and indoors the same as before; a game continued rides at once.
+
+The Cliff Stamp SHALL open the way down: the slope under the town, with ledges that are only
+jumped downward and the rival half-way with a fourth team, the riverside allotments and the
+Viveros bridge into the Barrio de la Estación, which nobody guards any more; without the stamp
+each of those ways turns back with its notice. The goal line SHALL send the holder of the third
+stamp up to Paracuellos, then to its stamp, with it down to the bridge, and once the riverside is
+reached say that the road so far is done.
+
+#### Scenario: up to the cliff and home by the bridge
+- **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
+- **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, with it to the bridge, and at the riverside says the road is done
+- *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
+  `test_the_goal_follows_the_story`
+
+#### Scenario: the bike
+- **WHEN** the fourth leader is beaten **THEN** the stamp and the bike are given and saved, a step under the sky takes half the time, a step indoors takes what it took, and a game entered again rides at once
+- *Verifies:* `test_the_fourth_leader_gives_the_bike_and_under_the_sky_a_step_takes_half_the_time`
 
 ### Requirement: Five trainers of a leader's grade
 

@@ -1,12 +1,15 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: this version closes at the third stamp, with 55 creatures; the stamps after it are designed
-in `docs/plans/lillomon-stamps-4-9.md` and not built. The road: choose a hero, pick one of three
+Scope: this version closes at the fourth stamp, with 55 creatures; the stamps after it are designed
+in `docs/plans/lillomon-stamps-4-9.md` and not built, and the fourth is built on creatures the game
+already had, since the eight designed for it are not drawn. The road: choose a hero, pick one of three
 lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
 the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the
 olive grove to Mejorada and cross the crypt under the scrap cathedral to Sole's Scrap Stamp; cross
-the iron bridge to Torrejón and beat Máximo in Parque Europa for the Model Stamp. A closing screen
+the iron bridge to Torrejón and beat Máximo in Parque Europa for the Model Stamp; go north through
+El Avalón up to Paracuellos and beat Amparo in the control room for the Cliff Stamp and a bike, then
+ride down the cliff and over the Viveros bridge home. A closing screen
 then asks for feedback, and everything walked stays open. Five young trainers in the first towns
 fight at a leader's grade and can wait (`docs/plans/lillomon-gang.md`).
 

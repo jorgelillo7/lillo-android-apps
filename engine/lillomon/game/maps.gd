@@ -639,7 +639,7 @@ const MAPS := {
 			{"id": "nina_aviones", "at": [6, 11], "actor": "nina", "facing": "left", "name": "nina", "says": "nina_aviones"},
 			{"id": "vecina_paracuellos", "at": [9, 4], "actor": "vecina", "facing": "down", "name": "vecina", "says": "vecina_paracuellos"},
 			{"id": "peregrino_paracuellos", "at": [18, 13], "actor": "peregrino", "facing": "left", "name": "peregrino", "says": "peregrino_paracuellos"},
-			{"id": "mirona", "at": [6, 15], "actor": "exploradora", "facing": "left", "team": [["bidoncol", 19], ["cigona", 20]], "gives": "bocata"},
+			{"id": "mirona", "at": [6, 15], "actor": "exploradora", "facing": "left", "team": [["bidoncol", 18], ["vencejin", 19]], "gives": "bocata"},
 		],
 		"finds": [{"id": "find_paracuellos", "at": [27, 16], "item": "palomitas"}],
 		"signs": [{"at": [4, 10], "text": "sign_mirador"}, {"at": [21, 13], "text": "sign_paracuellos"}, {"at": [18, 4], "text": "sign_control"}], "pictures": {"6,1": "ayuntamiento_6", "14,1": "central_7", "23,1": "shop_4", "22,9": "vet_4", "8,14": "casa_5"},
@@ -659,7 +659,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "paracuellos", "land": [17, 4]}],
 		"npcs": [
-			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["chatarraca", 20], ["patuco", 21], ["vencejin", 22], ["ciguin", 23]], "stamp": "cantil", "key": "bici", "scene": "barrio", "needs": ["becario", "senalera"]},
+			{"id": "amparo", "at": [5, 2], "actor": "amparo", "facing": "down", "team": [["vencejin", 19], ["lucerna", 20], ["patuco", 20], ["ciguin", 23]], "stamp": "cantil", "key": "bici", "scene": "barrio", "needs": ["becario", "senalera"]},
 			{"id": "becario", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["lucerna", 19], ["cigona", 20]]},
 			{"id": "senalera", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["chatarraca", 20], ["vencejin", 21]]},
 		],
