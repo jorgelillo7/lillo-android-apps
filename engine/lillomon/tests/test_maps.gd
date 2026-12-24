@@ -568,6 +568,9 @@ func test_the_atlas_shows_only_the_places_a_game_has_been_to() -> void:
 	save.flags[LillomonAtlas.SEEN + "valleaguado"] = true
 	assert_true(LillomonAtlas.known(save).has("valleaguado"))
 	assert_false(LillomonAtlas.known(save).has("casco"))
+	save.party = [LillomonMonster.new("cangrillo", 5)]
+	save.map = "valleaguado"
+	assert_false(LillomonAtlas.known(save).has("humedal"), "a game that keeps its places is not given the way from the farm")
 	var old := LillomonSave.new()
 	old.party = [LillomonMonster.new("cangrillo", 12)]
 	old.map = "vega"

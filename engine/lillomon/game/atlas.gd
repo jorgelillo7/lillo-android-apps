@@ -55,16 +55,21 @@ static func way(from: String, to: String) -> Array:
 	return []
 
 
-## The places `save` has been to: those it kept a flag of, where it stands and rests, and, for a
-## game from before places were kept, every place on the way there from the farm.
+## The places `save` has been to: those it kept a flag of and where it stands; and, for a game that
+## never kept its home (one from before places were kept), every place on the way from the farm to
+## where it stands, where it rests and, with a stamp, the first leader's town.
 static func known(save: LillomonSave) -> Dictionary:
 	var seen := {}
 	for map: String in LillomonMaps.MAPS:
 		if save.flags.get(SEEN + map, false):
 			seen[map] = true
-	var reached: Array = [save.map, save.rest_map]
-	if not save.stamps.is_empty():
-		reached.append("realsitio")
+	var reached: Array = []
+	if save.started() and not save.flags.get(SEEN + LillomonMaps.OPENING_MAP, false):
+		reached = [save.map, save.rest_map]
+		if not save.stamps.is_empty():
+			reached.append("realsitio")
+	if LillomonMaps.MAPS.has(save.map):
+		seen[save.map] = true
 	for map: String in reached:
 		if LillomonMaps.MAPS.has(map):
 			for passed: String in way(LillomonMaps.START_MAP, map):

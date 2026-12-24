@@ -290,7 +290,7 @@ of his own and, last, the one he chose against the player's starter), and reach 
 Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard on the
 closed road to Alcalá. East of it Parque Europa SHALL hold the leader, among his models, behind
 a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
-keepers, leads a team of rock whose strongest stands eight levels over the first leader's, fights
+keepers, leads a team with rock in half of it whose strongest stands eight levels over the first leader's, fights
 before his own backdrop and gives the Model Stamp, the third box of the pass and the last this
 version holds. The goal line SHALL send the holder of the second stamp to Torrejón, then to its
 stamp, and with it say that the road so far is done.
@@ -327,8 +327,8 @@ home while the player holds no stamp.
 
 Before the question each SHALL warn that the fight is a leader's and that losing costs nothing.
 Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
-no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing, has
-other lines, asks for rematches as any trainer does with a line of their own, and the pass counts
+no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing (Amaya a creature in its place), has
+other lines, asks for rematches as any trainer does with a line of their own, a lost one costing nothing either, and the pass counts
 the gang's pins by name.
 
 #### Scenario: who they are

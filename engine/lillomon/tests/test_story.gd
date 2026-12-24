@@ -2728,7 +2728,7 @@ func test_a_rematch_is_won_paid_and_spent_in_one_save_however_it_is_cut() -> voi
 	assert_gt(moments[1], 2, "and the words after it")
 
 
-## A game as version 0.15 wrote it: the first stamp held, standing on the Vega by where the guard was.
+## A game as version 0.15 wrote it: the first stamp held, standing on the Vega at its south fence.
 func _game_of_0_15() -> LillomonSave:
 	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/save_0_15.json"))
 	return LillomonSave.from_dict(written)
@@ -2958,15 +2958,18 @@ func test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets
 	_talk_to("realsitio", "amaya")
 	await _play(_free)
 	assert_eq(game.save.party.size() + game.save.box.size(), 3, "once in a game")
-	game.save.party = [LillomonMonster.new("murallon", 60)]
+	game.save.party = []
+	for i in LillomonSave.PARTY_MAX:
+		game.save.party.append(LillomonMonster.new("murallon", 60))
+	game.save.box = []
 	game.save.flags.erase("brought_amaya")
 	_talk_to("realsitio", "amaya")
 	await _play(func() -> bool: return game.dialog.visible)
 	assert_eq(game.dialog._lines, game.texts.lines("amaya_brings"), "beaten before the box existed, she has it ready")
 	await _play(_free)
 	assert_false(game.battle_view.visible)
-	assert_eq(game.save.party.size(), 2)
-	assert_eq(game.save.party[1].species, "regalin")
+	assert_eq(game.save.party.size(), LillomonSave.PARTY_MAX)
+	assert_eq(game.save.box.map(func(m: LillomonMonster) -> String: return m.species), ["regalin"], "with a full team it goes to the box")
 
 
 func test_a_step_of_one_fight_s_attack_does_nothing_in_the_next_fight() -> void:

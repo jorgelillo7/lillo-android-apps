@@ -1018,7 +1018,7 @@ func _daily_rematch(who: Dictionary) -> void:
 	if not await _ask_to_fight(speaker, face, who.id + "_rematch" if not texts.lines(who.id + "_rematch").is_empty() else "rematch_ask"):
 		await _say(speaker, face, "fight_no")
 		return
-	var foes: Array = LillomonMaps.rematch_team(who.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
+	var foes: Array = LillomonMaps.rematch_team(team_of(who, _starter()), save.best_level()).map(func(member: Array) -> LillomonMonster:
 		return _wild(member[0], member[1]))
 	var settle := func(beaten: bool) -> void:
 		if beaten:
