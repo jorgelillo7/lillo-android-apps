@@ -82,11 +82,20 @@ What to look at by hand, since no test can (they need a second person and a real
 
 ## Release
 
-Not on Play yet. Releases follow the `release-android-app` skill; the first one needs the steps in
-`PENDING.md` first (the upload key, the app in Play Console, the fingerprint in the page).
+On internal testing. Releases follow the `release-android-app` skill.
 
-Upload key: not created yet (`scripts/new-upload-key.sh penultima`, see
-[docs/signing.md](../../docs/signing.md)); its serial and fingerprints go here.
+Upload key (created 24 Dec 2026 with `scripts/new-upload-key.sh`, see [docs/signing.md](../../docs/signing.md)):
+
+| | |
+|---|---|
+| File | `~/Projects/documentation/keys/penultima/upload-penultima.jks` (+ off-Mac backup) |
+| Alias | `upload` |
+| Serial | `1c0e8450e13d22e4` |
+| SHA-256 | `DA:7B:A5:86:AB:E9:4D:F9:6D:41:DD:CE:25:12:A2:E7:C7:54:AF:E3:C7:3A:76:23:3E:D9:1F:2E:1F:1F:D2:F3` |
+
+Google signs what the phones install with the **Play app signing** key, the one in the page's
+`assetlinks.json` (lillorepo, `packages/penultima`), SHA-256
+`57:8C:5A:50:02:7F:BC:0B:48:1C:20:A2:29:65:AE:C5:E8:54:4C:1A:60:FF:69:CB:A2:87:1E:2E:D5:F6:0F:CA`.
 
 ```bash
 ./gradlew :apps:penultima:app:bundleRelease
