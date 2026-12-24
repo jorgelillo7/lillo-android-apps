@@ -1075,7 +1075,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "lossantos", "land": [18, 10]}],
 		"npcs": [
-			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 25], ["barrizal", 26], ["raposin", 27], ["espartin", 28], ["alpargaton", 31]], "stamp": "yeso", "key": "cana", "scene": "telar", "needs": ["peon", "enlucidora"]},
+			{"id": "casimiro", "at": [5, 2], "actor": "casimiro", "facing": "down", "team": [["yesin", 23], ["barrizal", 24], ["raposin", 25], ["espartin", 27], ["alpargaton", 31]], "stamp": "yeso", "key": "cana", "scene": "telar", "needs": ["peon", "enlucidora"]},
 			{"id": "peon", "at": [3, 4], "actor": "aprendiz", "facing": "down", "team": [["yesin", 27], ["barrizal", 28]]},
 			{"id": "enlucidora", "at": [7, 4], "actor": "aprendiza", "facing": "down", "team": [["raposin", 28], ["centuron", 29]]},
 		],

@@ -1,5 +1,5 @@
-"""The kestrel line's colours, laid over its cut pictures: a slate head coming in through the three forms, rufous
-back and wings, a downy grey chick, and windsock or dark bands on the wing tips.
+"""The kestrel chick's colours, laid over its cut pictures: grey down and windsock bands on the wing tips. Its later
+forms are drawn in their own colours and are not passed through it.
 
   .venv/bin/python engine/lillomon/tools/art/plumage.py [--show out.png]   (from the repo root)
 creatures.py, poses.py and backs.py pass what they cut through `recoloured`. The regions are hand-placed on the
@@ -22,11 +22,9 @@ BAND = (30, 34, 56)
 ## "cap" greys only the top half of the head, a grey crown coming in.
 FORMS = {
     "cernillo": {"head": DOWN, "body": DOWN, "tips": "windsock", "reach": 8.5},
-    "planeon": {"head": SLATE, "body": None, "tips": None, "reach": 0, "cap": True},
-    "mangaviento": {"head": SLATE, "body": None, "tips": "dark", "reach": 6.5},
 }
 NAMES = set(FORMS)
-## name -> picture -> (head (x, y, r) or None, wing tips [(x, y)], tail (x, y, r) left as drawn).
+## name -> picture -> (head (x, y, r) or None, wing tips [(x, y)], tail (x, y, r) left as drawn[, more circles left as drawn]).
 ## Pictures: "front", "back", and the cells of the strips: "poses0".."poses2", "backposes0".."backposes2".
 PLACES = {
     "cernillo": {
@@ -37,27 +35,7 @@ PLACES = {
         "back": (None, [(8, 38), (57, 33)], (49, 57, 7)),
         "backposes0": (None, [(8, 6), (55, 2)], (46, 35, 6)),
         "backposes1": (None, [(2, 14), (47, 4)], (47, 27, 6)),
-        "backposes2": (None, [(9, 2), (55, 5)], (40, 37, 6)),
-    },
-    "planeon": {
-        "front": ((26, 33, 6), [], (47, 58, 7)),
-        "poses0": ((39, 22, 7), [], (70, 41, 7)),
-        "poses1": ((43, 24, 7), [], (75, 42, 7)),
-        "poses2": ((57, 12, 7), [], (52, 47, 6)),
-        "back": ((29, 33, 6), [], (48, 59, 7)),
-        "backposes0": ((38, 14, 7), [], (60, 35, 6)),
-        "backposes1": ((41, 13, 7), [], (66, 33, 7)),
-        "backposes2": ((44, 15, 7), [], (64, 29, 7)),
-    },
-    "mangaviento": {
-        "front": ((24, 33, 6), [(3, 13), (60, 12)], (50, 57, 8)),
-        "poses0": ((44, 24, 6), [(59, 1), (80, 6)], (60, 47, 8)),
-        "poses1": ((49, 30, 6), [(61, 5), (93, 7)], (82, 42, 8)),
-        "poses2": ((61, 19, 6), [(36, 16), (92, 24)], (60, 47, 7)),
-        "back": ((31, 28, 6), [(3, 15), (60, 13)], (52, 57, 8)),
-        "backposes0": ((40, 14, 6), [(25, 24), (66, 27)], (57, 40, 9)),
-        "backposes1": ((36, 19, 6), [(9, 5), (66, 1)], (56, 42, 8)),
-        "backposes2": ((45, 18, 6), [(14, 32), (75, 25)], (54, 43, 8)),
+        "backposes2": (None, [(9, 2), (55, 5)], (40, 37, 6), [(16, 31, 4)]),
     },
 }
 
@@ -94,7 +72,8 @@ def recoloured(im, name, picture, cells=1):
 
     wide = out.width // cells
     for cell in range(cells):
-        head, tips, tail = places[picture + (str(cell) if cells > 1 else "")]
+        head, tips, tail, *more = places[picture + (str(cell) if cells > 1 else "")]
+        kept = [tail] + (more[0] if more else [])
         box = out.crop((cell * wide, 0, (cell + 1) * wide, out.height)).getbbox() or (0, 0, wide, out.height)
         # The legs and feet stay as drawn: in the figure's lowest fifth, the warm yellow-orange of a front, and
         # everything of a back, whose feet were cut in the feathers' own orange.
@@ -105,7 +84,7 @@ def recoloured(im, name, picture, cells=1):
                 if not c[3]:
                     continue
                 at = (x - cell * wide, y)
-                if math.dist(at, tail[:2]) <= tail[2] or (y > legs and (picture.startswith("back") or _hls(c)[0] >= 22)):
+                if any(math.dist(at, k[:2]) <= k[2] for k in kept) or (y > legs and (picture.startswith("back") or _hls(c)[0] >= 22)):
                     continue
                 near = min((math.dist(at, t) for t in tips), default=99)
                 if feather(c) and form["tips"] and near <= form["reach"]:
@@ -140,7 +119,7 @@ def show(path):
             mpx = marked.load()
             wide = im.width // cells
             for cell in range(cells):
-                head, tips, tail = PLACES[name][picture + (str(cell) if cells > 1 else "")]
+                head, tips, tail, *_ = PLACES[name][picture + (str(cell) if cells > 1 else "")]
                 for y in range(im.height):
                     for x in range(cell * wide, (cell + 1) * wide):
                         at = (x - cell * wide, y)
