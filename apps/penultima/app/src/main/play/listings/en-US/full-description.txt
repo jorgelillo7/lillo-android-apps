@@ -4,16 +4,17 @@ La penúltima keeps the rounds of a group of friends at a bar: somebody says "an
 
 · One tap calls a round, and every phone at the table gets a notification to order
 · Nine drinks one tap away, or type your own
-· Order for a friend who has no phone at hand
+· Order for a friend who has no phone at hand, or the same again for everybody in one tap
 · The order for the bar, grouped: 2 cañas, 1 vermú, 1 vino tinto
 · Say who paid each round and how much; the app keeps the bill
+· Sharing a pot? Note what each one puts in, pay the rounds from it and split what is left
 · Split it evenly, or let each one pay for what they drank
 · Who pays whom to settle up, ready to send by WhatsApp
 · It says whose turn it is to pay next
 
 No accounts and nothing to set up: write your name, open a table and send the link. Friends without the app open the same link in their browser.
 
-A table holds the names you type, what each of you ordered and what each round cost. It is kept on our server so that every phone at the table sees the same, and it is deleted by itself: 14 days after it was last used if everybody is even, 90 if somebody owes. No ads and no tracking.
+A table holds the names you type, what each of you ordered, what each round cost and what each one puts in the pot. It is kept on our server so that every phone at the table sees the same, and it is deleted by itself: 14 days after it was last used if everybody is even, 90 if somebody owes or a pot is open. No ads and no tracking.
 
 The app shows the web page penultima.jorgelillo.workers.dev full screen, using the browser already on your phone (Chrome or another one that supports it). It needs a connection.
 

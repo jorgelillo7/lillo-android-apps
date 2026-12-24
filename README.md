@@ -27,7 +27,7 @@
 | <img src="apps/tournaments/store/play-icon-512.png" width="48" alt=""> | 👑 [Last one standing? · Tournaments](apps/tournaments) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.tournaments) | `apps/tournaments` |
 | <img src="apps/slipper/store/play-icon-512.png" width="48" alt=""> | 🩴 [¿Te pilla la chancla? · Slipper runner](apps/slipper) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.slipper) | `apps/slipper` |
 | <img src="apps/stadium-events/store/play-icon-512.png" width="48" alt=""> | 🏟️ [¿Hay jaleo? Metropolitano · Stadium events for the neighbours](apps/stadium-events) | [On Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.stadiumevents) | `apps/stadium-events` |
-| <img src="apps/penultima/store/play-icon-512.png" width="48" alt=""> | 🍻 [La penúltima · Bar rounds with friends](apps/penultima) | Not on Play yet; the page is [live](https://penultima.jorgelillo.workers.dev) | `apps/penultima` |
+| <img src="apps/penultima/store/play-icon-512.png" width="48" alt=""> | 🍻 [La penúltima · Bar rounds with friends](apps/penultima) | [Google Play](https://play.google.com/store/apps/details?id=com.jorgelillo.penultima) · [web](https://penultima.jorgelillo.workers.dev) | `apps/penultima` |
 
 ## 🎮 Engine games
 

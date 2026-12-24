@@ -82,7 +82,7 @@ What to look at by hand, since no test can (they need a second person and a real
 
 ## Release
 
-On internal testing. Releases follow the `release-android-app` skill.
+In production since 24 December 2026. Releases follow the `release-android-app` skill.
 
 Upload key (created 24 Dec 2026 with `scripts/new-upload-key.sh`, see [docs/signing.md](../../docs/signing.md)):
 
@@ -147,7 +147,7 @@ the answer is not "no data":
 |---|---|
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | Yes (HTTPS only) |
-| Do you provide a way for users to request that their data is deleted? | No account exists; choose the option that says data is **deleted automatically** (a table is deleted after 14 days without changes, or 90 if a round is unpaid or somebody owes money; there is no earlier deletion, and the privacy page says so) |
+| Do you provide a way for users to request that their data is deleted? | No account exists; choose the option that says data is **deleted automatically** (a table is deleted after 14 days without changes, or 90 if a round is unpaid, somebody owes money or a pot is open; there is no earlier deletion, and the privacy page says so) |
 | Account creation | The app does not let users create an account |
 
 Data types, each **collected**, **not shared**, **not processed ephemerally**, **required**, purpose
@@ -156,7 +156,7 @@ Data types, each **collected**, **not shared**, **not processed ephemerally**, *
 | Play's data type | What it is here |
 |---|---|
 | Personal info → Name | The name or nickname typed to sit at a table |
-| Financial info → Other financial info | What each round cost and who paid it, typed by the friends; who has settled with whom |
+| Financial info → Other financial info | What each round cost and who paid it, typed by the friends; what each one put into the pot and who keeps it; who has settled with whom |
 | App activity → Other user-generated content | The drinks each one ordered, free-text drink names included |
 | Device or other IDs | The push address the browser gives for the notifications (only with "Avísame de las rondas"), and a random id in a cookie that remembers which seat is this browser's (stored as a hash) |
 

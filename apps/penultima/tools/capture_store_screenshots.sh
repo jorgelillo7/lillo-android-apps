@@ -80,13 +80,17 @@ shot_folded foldable "$locale" 02-order
 tap "Caña" 2
 friends order
 sleep 10
-tap "Voy a la barra" 3
+tap "Voy yo a la barra" 3
 if [ -n "$(node "Me voy a la barra")" ]; then tap "Me voy a la barra" 3; fi
+# A tap can be lost on a wide screen: the ticket has to be there before the shot.
+page_shows "¿Quién paga?" 5 || tap "Voy yo a la barra" 3
+page_shows "¿Quién paga?" 20
 shot "$locale" 03-bar
 
 friends pay
-page_shows "Ver o corregir" 60
+page_shows "Cuentas: debes" 60
 tap_start "Cuentas"
+tap "Ver el detalle" 2
 shot "$locale" 04-bill
 shot_folded foldable-wide "$locale" 04-bill
 

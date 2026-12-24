@@ -20,7 +20,7 @@ Apps today, live on Play: `christmas-countdown` ("¿Ya es Navidad?", `com.jorgel
 `slipper` ("¿Te pilla la chancla?",
 `com.jorgelillo.slipper`, a pixel-art runner) and `stadium-events` ("¿Hay jaleo?
 Metropolitano", `com.jorgelillo.stadiumevents`; it reads a static events feed from
-`jorgelillo7.github.io`). Not on Play yet: `penultima` ("La penúltima: rondas de bar",
+`jorgelillo7.github.io`). Also live: `penultima` ("La penúltima: rondas de bar",
 `com.jorgelillo.penultima`), a Trusted Web Activity over its web page, whose code and server are in
 lillorepo `packages/penultima`: one `app` module, with no `domain`, no stored state and no baseline
 profile (`docs/decisions.md`; `scripts/check_registrations.py` knows it as a web wrapper by its
