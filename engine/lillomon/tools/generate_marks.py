@@ -89,6 +89,14 @@ def arches(d, colour):
     d.line([(7, 23), (25, 23)], fill=colour)
 
 
+def trowel(d, colour):
+    """A plasterer's trowel over a wall with a crack, for the gypsum stamp."""
+    d.rectangle((9, 10, 22, 15), outline=colour)
+    d.line([(15, 16), (15, 19)], fill=colour)
+    d.rectangle((14, 20, 17, 23), fill=colour)
+    d.line([(11, 12), (13, 13), (12, 14)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -134,6 +142,7 @@ def main():
     stamp((112, 92, 44, 255), turret).save(ROOT / "assets" / "stamps" / "maqueta.png")
     stamp((176, 120, 62, 255), cliff).save(ROOT / "assets" / "stamps" / "cantil.png")
     stamp((196, 150, 60, 255), arches).save(ROOT / "assets" / "stamps" / "claustro.png")
+    stamp((150, 160, 176, 255), trowel).save(ROOT / "assets" / "stamps" / "yeso.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

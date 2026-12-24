@@ -296,9 +296,10 @@ keepers, leads a team with rock in half of it whose strongest stands eight level
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
 
-An obstacle MAY name the techniques that open it. Five do, each off the way to any fight: a
+An obstacle MAY name the techniques that open it. Six do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
-Paracuellos, and the nests of the storks on the island of Alcalá. Each SHALL open only for a technique
+Paracuellos, the nests of the storks on the island of Alcalá, and a washed-out path in the
+gullies. Each SHALL open only for a technique
 that is one last form's own, never for another of the same element, and has something behind it;
 its hint names the creatures that could.
 
@@ -311,7 +312,7 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the five is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the six is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
 
@@ -351,22 +352,48 @@ tall grass and trainers, to Alcalá de Henares: a town with a vet, a shop, peopl
 trainer, and the rival under its arcades with a fifth team. In the cloister of its Old College the
 leader, the beadle, fights only whoever has beaten his two students, leads four creatures whose
 strongest is of the light and stands sixteen levels over the first leader's, and gives the
-Cloister Stamp, the fifth box of the pass and the last this version holds, together with a
-lantern. South of the town lie the Roman ruins, a route, and under them the galleries: a place
+Cloister Stamp, the fifth box of the pass, together with a lantern. South of the town lie the Roman ruins, a route, and under them the galleries: a place
 with no light, entered only by whoever holds the lantern, where only the round it lights is seen
 and creatures come out of the floor. The way through the galleries SHALL need no technique; their
-far way out is shut and says so. East of the town an island in the river is a side trip.
+far way out leads to the hills. East of the town an island in the river is a side trip.
 Somebody who only talks MAY say something else once a stamp is held: the archaeologist at the
 ruins turns back whoever has no lantern and lets its holder down. The goal line SHALL send the
-holder of the fourth stamp, once home, to Alcalá, there to its stamp, with it down to the
-galleries, and there say that the road so far is done.
+holder of the fourth stamp down the cliff to the bridge and then to Alcalá, or straight to its
+stamp once Alcalá is reached by any way, and with the stamp down to the galleries.
 
 #### Scenario: by bike to Alcalá and down with the lantern
 - **WHEN** the map is looked at **THEN** the lane out of Torrejón asks for the Cliff Stamp with the notice of the bike, the way to the cloister runs along the lane and through Alcalá, the galleries are reached only through the ruins and only with the Cloister Stamp, they are indoors and dark, the leader needs his two students, gives the stamp and the lantern and ends his four on a creature of the light at the level of a fifth leader, each obstacle of the stamp opens to the elements written for it, and the rival waits in Alcalá
 - **WHEN** the fifth leader is beaten **THEN** the stamp and the lantern are given, the mouth of the galleries opens, the archaeologist says her other line, and in the galleries the player carries the round of light, which the ruins above do not show
-- **WHEN** a game takes the fourth stamp and gets home **THEN** its goal points to Alcalá, there to the stamp, with it to the galleries, and there says the road is done
+- **WHEN** a game takes the fourth stamp and gets home **THEN** its goal points to Alcalá, there to the stamp, and with it to the galleries; one that reached Alcalá without going down the cliff is pointed to the stamp too
 - *Verifies:* `test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern`,
   `test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_holder_down`,
+  `test_the_goal_follows_the_story`
+
+### Requirement: The sixth stamp, in Los Santos de la Humosa
+
+The galleries SHALL come out on the hills south of the river: a route, the hamlet of Los Hueros
+with a vet and a shop, the gullies, a route on white gypsum whose short way is cut by a crack that
+earth or rock fills and whose long way needs no technique, and Los Santos de la Humosa, a village
+with a vet and a shop. In his workshop the leader, the plasterer, fights only whoever has beaten
+his two hands, leads five creatures whose strongest stands twenty levels over the first leader's,
+and gives the Gypsum Stamp, the sixth box of the pass and the last this version holds, together
+with a rod. North of the village a path goes down to a hermitage by the river and its bridge; the
+way on past the bridge is shut and says so. The goal line SHALL send the holder of the fifth
+stamp, once in the galleries, to Los Santos, there to its stamp, with it down to the river, and
+after the first cast say that the road so far is done.
+
+Water SHALL be fished by facing it and pressing: without the rod it says so; with it, a cast
+where the place has something written to fish brings either nothing or a fight with one of its
+creatures within its levels, never above the level under the player's strongest; a cast where
+nothing is written brings nothing. Nobody worn out casts.
+
+#### Scenario: up to the village and down to the river
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the hermitage leads only back to the village, and the place is on the third sheet of the map
+- **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
+- **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, and with it the first cast is kept and ends the goal line
+- **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos, there to the stamp, with it to the river, and after a cast says the road is done
+- *Verifies:* `test_los_santos_lies_past_the_galleries_and_its_river_is_fished`,
+  `test_water_is_fished_only_with_the_rod_and_the_first_cast_ends_the_road`,
   `test_the_goal_follows_the_story`
 
 ### Requirement: Five trainers of a leader's grade

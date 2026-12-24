@@ -34,7 +34,7 @@ FROM_TEXT = STYLE.split("The person is the one")[0] + ("The person is the one de
   "shows the pixel style, outline and shading to match, not the person. Ordinary everyday clothes, childlike and "
   "age-appropriate. An original character: it must not resemble any character from an existing game, film or series, "
   "nor any real person. ")
-NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio"}
+NO_PORTRAIT = {"amaya", "ruben", "bruno", "emma", "gabriel", "amparo", "fulgencio", "casimiro"}
 ## sheet -> (the portrait it is drawn from, what the whole figure adds to it, the screen colour to key out)
 TRAINERS = {
   "lider": ("hilaria", "Hands folded in front, the long robe down to her ankles, a calm proud stance.", "green"),
@@ -62,6 +62,7 @@ TRAINERS = {
   "gabriel": ("gabriel", "A very small child, much shorter than everyone else, standing proudly with the long wooden stick held up high in one hand.", "magenta"),
   "amparo": ("amparo", "Standing very upright, one hand raised flat like a marshal giving clearance, the other on the binoculars.", "magenta"),
   "fulgencio": ("fulgencio", "Standing straight with his heels together, the brass lantern held low at his side in one hand, the other hand resting on the key ring at his belt; both hands below the waist, nothing raised.", "magenta"),
+  "casimiro": ("casimiro", "Standing square and relaxed with his feet apart, the plastering trowel held low at his side in one hand, the other thumb hooked in a dungaree strap; both hands below the chest, nothing raised. No fishing rod, no bucket, no text, no logo, no badge.", "magenta"),
 }
 
 

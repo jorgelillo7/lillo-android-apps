@@ -53,6 +53,8 @@ const ROAD := [
 		"trainers": ["ciclista_avalon", "spotter", "mirona", "becario", "senalera"]},
 	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
 		"trainers": ["izan_cuesta", "corredora_cuesta", "ciclista_cuesta", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"]},
+	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
+		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
 ]
 
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques

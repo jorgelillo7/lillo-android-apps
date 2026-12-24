@@ -3052,9 +3052,7 @@ func test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_hold
 	var marga := LillomonMaps.npc("complutum", "arqueologa")
 	assert_eq(game.says(marga, game.save.stamps), "arqueologa")
 	_talk_to("claustro", "fulgencio")
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	await _play(func() -> bool: return game.save.flags.get("has_linterna", false) and not game.battle_view.visible and not game.dialog.visible and not game.world.locked)
 	assert_true(game.save.stamps.has("claustro"))
 	assert_true(game.save.flags.get("has_linterna", false), "the stamp comes with the lantern")
 	assert_true(LillomonMaps.exit_open(mouth, game.save.stamps))
@@ -3097,3 +3095,28 @@ func test_the_map_of_the_corredor_turns_its_sheets() -> void:
 	await wait_process_frames(2)
 	assert_null(game.screens.find_child("Sheets", true, false), "a game that has only seen one sheet is offered no other")
 	game.screens.close()
+
+
+func test_water_is_fished_only_with_the_rod_and_the_first_cast_ends_the_road() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("acequion", 50), LillomonMonster.new("hornazo", 50)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_linterna": true}
+	game._enter_world()
+	assert_eq(game.save.goal()[0], "goal_ermita")
+	game._travel("ermita", Vector2i(11, 4), "left")
+	await _play(_free)
+	assert_eq(LillomonMaps.tile("ermita", Vector2i(10, 4)), "w", "from the bridge the player faces the river")
+	game.world.interact()
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_false(game.save.flags.get("fished", false), "without the rod, water is only water")
+	await _play(_free)
+	game.save.flags["has_cana"] = true
+	game.world.interact()
+	await _play(func() -> bool: return game.save.flags.get("fished", false))
+	assert_eq(game.save.goal()[0], "goal_end", "the first cast is the end of the road so far")
+	assert_true(LillomonSave.load_from().flags.get("fished", false), "and it is saved")
+	await _play(func() -> bool: return game.battle_view.visible or _free.call())
+	for language: String in ["es", "en"]:
+		for key: String in ["fish_no_rod", "fish_cast", "fish_none", "fish_bite", "fish_nothing", "got_cana", "goal_ermita"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)

@@ -908,6 +908,9 @@ func test_the_goal_follows_the_story() -> void:
 	assert_eq(save.goal()[0], "goal_cantil")
 	save.stamps.append("cantil")
 	assert_eq(save.goal()[0], "goal_viveros", "the fourth sends down the cliff to the bridge")
+	save.flags[LillomonAtlas.SEEN + "alcala"] = true
+	assert_eq(save.goal()[0], "goal_claustro", "whoever rode to Alcalá another way is not sent back to the bridge")
+	save.flags.erase(LillomonAtlas.SEEN + "alcala")
 	save.flags[LillomonAtlas.SEEN + "berrocales"] = true
 	assert_eq(save.goal()[0], "goal_alcala", "home again, the bike lane to Alcalá is next")
 	save.flags[LillomonAtlas.SEEN + "alcala"] = true
@@ -915,7 +918,13 @@ func test_the_goal_follows_the_story() -> void:
 	save.stamps.append("claustro")
 	assert_eq(save.goal()[0], "goal_galerias", "the fifth sends down with the lantern")
 	save.flags[LillomonAtlas.SEEN + "galerias"] = true
-	assert_eq(save.goal()[0], "goal_end", "with every stamp of the version, the road so far is the player's")
+	assert_eq(save.goal()[0], "goal_santos", "past the galleries, the hills and the village on top")
+	save.flags[LillomonAtlas.SEEN + "lossantos"] = true
+	assert_eq(save.goal()[0], "goal_yeso")
+	save.stamps.append("yeso")
+	assert_eq(save.goal()[0], "goal_ermita", "the sixth sends down to the river with the rod")
+	save.flags["fished"] = true
+	assert_eq(save.goal()[0], "goal_end", "with every stamp of the version and a first cast, the road so far is the player's")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -2202,7 +2211,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 53)
+	assert_eq(ids.size(), 63)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2318,9 +2327,14 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
 			if not n.has("team"):
 				continue
-			var teams: Array = [load("res://main.gd").team_of(n, "chispin"), LillomonMaps.rematch_team(n.team, 40)]
+			var main: GDScript = load("res://main.gd")
+			var teams: Array = [LillomonMaps.rematch_team(main.team_of(n, "chispin"), 40)]
 			for stamps: int in 9:
-				teams.append(LillomonMaps.leader_team(n.team, stamps))
+				teams.append(main.challenge_team(n, "chispin", stamps, "normal"))
 			for team: Array in teams:
 				for member: Array in team:
-					assert_true(LillomonBestiary.SPECIES.has(LillomonBestiary.drawn(member[0])), "%s brings only drawn creatures (%s)" % [n.id, member[0]])
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only drawn creatures (%s)" % [n.id, member[0]])
+	var beadle: Array = load("res://main.gd").challenge_team(LillomonMaps.npc("claustro", "fulgencio"), "chispin", 4, "normal")
+	assert_eq(beadle.map(func(member: Array) -> String: return member[0]), ["estelilla", "lucerna", "lucerna", "pregonal"], "a leader's planned creatures grow along their own line before a drawn one stands in")
+	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("claustro", "opositor"), "chispin"), 40)
+	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "pregonal"), "and so do a beaten trainer's in a rematch")

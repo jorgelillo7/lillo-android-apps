@@ -110,13 +110,15 @@ has its own technique, Espumillón, a hit of light that may dazzle.
 A creature that is designed and has no pictures SHALL be kept with its full figures, techniques
 and line, apart from the drawn ones, each with the drawn species that stands in for it. The grass
 of a map, the team of a trainer, of a leader and of a rematch MAY name it: what is met or fought
-is its stand-in, form by form along the designed line, and nothing that is not drawn is ever
-shown, counted in the album or caught. Drawing it later SHALL need its pictures and its line moved
+is its stand-in, form by form along the designed line (a team that grows with the stamps or for a
+rematch grows the designed creature first and is stood in for last), and nothing that is not drawn
+is ever shown, counted in the album or caught. A map's rare creature that is stood in for by one
+already living in that grass is not met as rare. Drawing it later SHALL need its pictures and its line moved
 among the drawn ones, and no change to a map or a team.
 
 #### Scenario: a stand-in wherever one is named
 - **WHEN** a planned creature is looked up **THEN** it is not among the drawn ones, keeps every figure a drawn one has, and a creature made by its name is its stand-in
-- **WHEN** the grass of every map and every team, as a trainer, a leader at any number of stamps or a rematch brings it, is listed **THEN** all of it is drawn
+- **WHEN** the grass of every map and every team, as a trainer, a leader at any number of stamps or a rematch brings it, is listed **THEN** all of it is drawn, and the fifth leader's four are the stand-ins of his designed four at their levels
 - *Verifies:* `test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is_named`
 
 ### Requirement: Dons

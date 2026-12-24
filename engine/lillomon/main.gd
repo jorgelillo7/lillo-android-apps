@@ -13,14 +13,16 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "campo", "cripta": "barrio", "taller": "barrio",
 	"puente": "campo", "torrejon": "barrio", "parque": "campo",
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
-	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo"}
+	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo",
+	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
 	"olivar": "campo", "mejorada": "barrio", "lagunas": "humedal", "cripta": "catedral", "taller": "catedral",
 	"puente": "humedal", "torrejon": "barrio", "parque": "campo",
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
-	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal"}
+	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
+	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -52,7 +54,7 @@ const PRIZE_PER_LEVEL := 6
 const POCKET_MONEY := LillomonSave.POCKET_MONEY
 ## What the daily rematch pays, whatever the levels: two visits to the vet.
 const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "", "", "", ""]
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "", "", ""]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -851,6 +853,9 @@ func _interacted(kind: String, id: String) -> void:
 		if obstacle.id == id:
 			await _face_obstacle(obstacle)
 			return
+	if kind == "water":
+		await _fish()
+		return
 	if kind == "sign":
 		if id == "sign_incidents":
 			await _incidents()
@@ -924,6 +929,32 @@ func _interacted(kind: String, id: String) -> void:
 				await _challenge(who)
 			else:
 				await _say(who.get("name", id), _face(who), says(who, save.stamps))
+
+
+## The player faces water: with the rod, a cast, which brings a fight where something bites.
+func _fish() -> void:
+	if not save.flags.get("has_cana", false):
+		await _tell(texts.t("fish_no_rod"))
+		return
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
+	if not LillomonMaps.fished(world.map):
+		await _tell(texts.t("fish_cast") + " " + texts.t("fish_nothing"))
+		return
+	if not save.flags.get("fished", false):
+		save.flags["fished"] = true
+		_keep()
+		_show_goal()
+	var met := LillomonMaps.cast(world.map, rng.randf(), rng.randf(), rng.randf(), save.best_level())
+	if met.is_empty():
+		await _tell(texts.t("fish_cast") + " " + texts.t("fish_none"))
+		return
+	await _tell(texts.t("fish_cast") + " " + texts.t("fish_bite"))
+	var foe := _wild(met.species, met.level)
+	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name(), false, "", false, met.rare)
+	if not won:
+		await _wake()
 
 
 ## Whole days since 1970.
@@ -1112,13 +1143,11 @@ func _champion(who: Dictionary) -> void:
 		await _tell(texts.t("won_money") % prize)
 
 
-## The team of trainer `who` in a game begun with `starter`: the rival brings, last, the creature he
-## chose against it, grown to the level his `rival` key gives.
+## The team of trainer `who` as written, in a game begun with `starter`: the rival brings, last, the
+## creature he chose against it, grown to the level his `rival` key gives. A creature not drawn
+## yet keeps its own name here, so that it grows along its own line.
 static func team_of(who: Dictionary, starter: String) -> Array:
-	var team: Array = who.team.map(func(member: Array) -> Array:
-		var as_drawn: Array = member.duplicate()
-		as_drawn[0] = LillomonBestiary.drawn(member[0])
-		return as_drawn)
+	var team: Array = who.team.duplicate(true)
 	if who.has("rival"):
 		team.append([LillomonBestiary.grown(LillomonBestiary.rival_of(starter), int(who.rival)), int(who.rival)])
 	return team
@@ -1154,7 +1183,7 @@ static func challenge_team(who: Dictionary, starter: String, stamps: int, diffic
 		team = LillomonMaps.leader_team(written, stamps, over)
 	var out: Array = []
 	for i in team.size():
-		out.append([team[i][0], team[i][1], written[i][2] if written[i].size() > 2 else []])
+		out.append([LillomonBestiary.drawn(team[i][0]), team[i][1], written[i][2] if written[i].size() > 2 else []])
 	return out.slice(int(who.get("spares", 0)) if stamps == 0 else 0)
 
 

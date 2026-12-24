@@ -15,17 +15,20 @@ const PLACES := {
 	"berrocales": {"at": [2, 0]}, "cuesta": {"at": [3, 0]}, "paracuellos": {"at": [4, 0]}, "avalon": {"at": [5, 0]}, "control": {"in": "paracuellos"},
 	"garena": {"at": [0, 0], "sheet": 1}, "alcala": {"at": [1, 0], "sheet": 1}, "isla": {"at": [2, 0], "sheet": 1}, "complutum": {"at": [1, 1], "sheet": 1},
 	"claustro": {"in": "alcala"}, "galerias": {"in": "complutum"},
+	"cerros": {"at": [0, 2], "sheet": 2}, "villalbilla": {"at": [1, 2], "sheet": 2}, "carcavas": {"at": [2, 2], "sheet": 2},
+	"lossantos": {"at": [2, 1], "sheet": 2}, "ermita": {"at": [2, 0], "sheet": 2}, "yeseria": {"in": "lossantos"},
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"}, "cripta": {"in": "catedral"}, "taller": {"in": "cripta"},
 }
 ## The size of each sheet, in columns and rows: the Corredor does not fit on one.
-const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2)]
+const SHEETS: Array[Vector2i] = [Vector2i(7, 5), Vector2i(3, 2), Vector2i(3, 3)]
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],
 	"goal_sanfer": ["realsitio", []], "goal_stamp": ["realsitio", [7, 4]],
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
 	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
-	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []], "goal_end": ["alcala", []],
+	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []],
+	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_ermita": ["ermita", []], "goal_end": ["lossantos", []],
 }
 
 

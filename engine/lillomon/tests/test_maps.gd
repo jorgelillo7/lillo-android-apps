@@ -741,7 +741,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 5)
+	assert_eq(sides, 6)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -912,3 +912,35 @@ func test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern() ->
 	assert_eq(LillomonAtlas.sheet_of("alcala"), 1)
 	assert_eq(LillomonAtlas.sheet_of("galerias"), 1, "a room is on the sheet of its place")
 	assert_eq(LillomonAtlas.sheet_of("torrejon"), 0)
+
+
+func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
+	var five := ["pano", "chatarra", "maqueta", "cantil", "claustro"]
+	assert_eq(LillomonAtlas.way("complutum", "yeseria", five), ["complutum", "galerias", "cerros", "villalbilla", "carcavas", "lossantos", "yeseria"])
+	assert_true(LillomonAtlas.way("complutum", "cerros", ["pano", "chatarra", "maqueta", "cantil"]).is_empty(), "the hills are reached only through the galleries")
+	var casimiro := LillomonMaps.npc("yeseria", "casimiro")
+	assert_eq(casimiro.stamp, "yeso")
+	assert_eq(casimiro.key, "cana")
+	assert_eq(casimiro.needs, ["peon", "enlucidora"])
+	var team := LillomonMaps.leader_team(casimiro.team, 5)
+	assert_eq(team.size(), 5)
+	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5)
+	for o: Array in [["zanja_carcavas", "barrizal"], ["zanja_carcavas", "lagarrisco"], ["secano_carcavas", "anadon"], ["secano_carcavas", "erizal"]]:
+		var obstacle: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(x: Dictionary) -> bool: return x.id == o[0])[0]
+		assert_false(LillomonField.openers([LillomonMonster.new(o[1], 27)], obstacle).is_empty(), "%s opens %s" % [o[1], o[0]])
+	assert_true(LillomonMaps.pale("carcavas"), "the gullies are white")
+	assert_false(LillomonMaps.pale("cerros"))
+	assert_true(LillomonMaps.MAPS.ermita.exits.all(func(e: Dictionary) -> bool: return e.to == "lossantos"), "the way on past the bridge is shut")
+	assert_eq(LillomonAtlas.sheet_of("lossantos"), 2)
+	assert_eq(LillomonAtlas.sheet_of("yeseria"), 2)
+	assert_true(LillomonMaps.fished("ermita"))
+	assert_false(LillomonMaps.fished("humedal"), "water with nothing written for it holds nothing")
+	assert_true(LillomonMaps.cast("humedal", 0.0, 0.0).is_empty())
+	assert_true(LillomonMaps.cast("ermita", 1.0 / LillomonMaps.BITE_ONE_IN, 0.0).is_empty(), "a cast may bring nothing")
+	var fish: Dictionary = LillomonMaps.MAPS.ermita.fish
+	for pick: float in [0.0, 0.3, 0.6, 0.99]:
+		var bite := LillomonMaps.cast("ermita", 0.0, pick)
+		assert_true(fish.wild.has(bite.species), "what bites is one of the river's")
+		assert_between(int(bite.level), int(fish.levels[0]), int(fish.levels[1]))
+		assert_true(LillomonBestiary.SPECIES.has(bite.species))
+	assert_eq(int(LillomonMaps.cast("ermita", 0.0, 0.5, 1.0, 10).level), 9, "never above the level under the player's strongest")

@@ -7,6 +7,9 @@ signal interacted(kind: String, id: String)
 ## The player walked into `at` and could not go on.
 signal bumped(at: Vector2i)
 
+## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
+const GYPSUM := Color(1.14, 1.17, 1.26)
+const GYPSUM_TERRAINS := ["sand", "talud"]
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -698,6 +701,7 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var same := func(to: Vector2i) -> bool:
 		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
+	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else Color.WHITE
 	for q in 4:
 		var corner := Vector2i(q % 2, q / 2)
 		var side := corner * 2 - Vector2i.ONE
@@ -706,7 +710,7 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 			column = LillomonTiles.variant(at, 4)
 		var half := Vector2(corner * LillomonTiles.HALF)
 		draw_texture_rect_region(ground, Rect2(spot + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)),
-			Rect2(Vector2(column * TILE, row) + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)))
+			Rect2(Vector2(column * TILE, row) + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)), shade)
 
 
 func _draw_flat(at: Vector2i) -> void:
@@ -828,6 +832,8 @@ func interact() -> void:
 		interacted.emit("sign", LillomonMaps.sign_at(map, front))
 	elif LillomonMaps.tile(map, front) == "b":
 		interacted.emit("bench", "")
+	elif LillomonMaps.tile(map, front) == "w":
+		interacted.emit("water", "")
 
 
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
