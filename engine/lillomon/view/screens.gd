@@ -599,7 +599,9 @@ func show_atlas(save: LillomonSave, from_world := false) -> void:
 	aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(aim)
 	var view := get_viewport().get_visible_rect().size
-	var sheet := LillomonAtlasSheet.new(LillomonAtlas.known(save), save.map, LillomonAtlas.heading(save, save.map).map, texts, minf(view.x - 90.0, 760.0))
+	# What the title, the goal, the hint and the button leave of the screen.
+	var sheet := LillomonAtlasSheet.new(LillomonAtlas.known(save), save.map, LillomonAtlas.heading(save, save.map).map, texts,
+		Vector2(view.x - 96.0, view.y - 330.0))
 	sheet.name = "Sheet"
 	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.custom_minimum_size.x = maxf(560.0, sheet.custom_minimum_size.x)

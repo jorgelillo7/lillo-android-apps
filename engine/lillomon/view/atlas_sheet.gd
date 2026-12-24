@@ -4,34 +4,34 @@
 class_name LillomonAtlasSheet
 extends Control
 
-## A box and the room it stands in, in units of the 720 base, at full size.
-const ROOM := Vector2(84, 92)
-const BOX := Vector2(56, 42)
-const NAME_SIZE := 17
+## The most room a place takes on the sheet, in units of the 720 base, and the share of it its box fills.
+const ROOM_MOST := Vector2(128, 124)
+const BOX_SHARE := Vector2(0.7, 0.52)
+const NAME_SIZE := 20
 
 var seen := {}
 var here := ""
 var goal := ""
 var texts: LillomonTexts
-## What ROOM is multiplied by, so that the sheet fits the room it is given.
-var fit := 1.0
+## The room each place has, so that the sheet fits the `most` it is given.
+var room := ROOM_MOST
 ## map -> its picture, kept while the sheet is up.
 var _thumbs := {}
 
 
-func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, most_wide := 9999.0) -> void:
+func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, most := Vector2(9999, 9999)) -> void:
 	seen = known
 	here = LillomonAtlas.outdoors(at)
 	goal = LillomonAtlas.outdoors(toward) if toward != "" else ""
 	texts = words
-	fit = minf(1.0, most_wide / (ROOM.x * LillomonAtlas.SHEET.x))
-	custom_minimum_size = ROOM * fit * Vector2(LillomonAtlas.SHEET)
+	room = (most / Vector2(LillomonAtlas.SHEET)).min(ROOM_MOST).floor()
+	custom_minimum_size = room * Vector2(LillomonAtlas.SHEET)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 ## The middle of the box of the place at `spot` of the sheet.
 func middle(spot: Vector2i) -> Vector2:
-	return (Vector2(spot) + Vector2(0.5, 0.36)) * ROOM * fit
+	return (Vector2(spot) + Vector2(0.5, 0.36)) * room
 
 
 ## Every pair of places under the sky that a way joins, each once: [[a, b]].
@@ -48,11 +48,11 @@ static func links() -> Array:
 
 func _draw() -> void:
 	var face := LillomonFonts.title()
+	var box := (room * BOX_SHARE).floor()
 	for pair: Array in links():
 		var both: bool = seen.has(pair[0]) and seen.has(pair[1])
 		draw_line(middle(LillomonAtlas.spot(pair[0])), middle(LillomonAtlas.spot(pair[1])),
-			LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 * fit if both else 3.0 * fit)
-	var box := BOX * fit
+			LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
 	for map: String in LillomonAtlas.PLACES:
 		if LillomonAtlas.PLACES[map].has("in"):
 			continue
@@ -60,21 +60,25 @@ func _draw() -> void:
 		var known: bool = seen.has(map)
 		var frame := Rect2(at - box / 2.0, box)
 		if map == goal:
-			draw_rect(frame.grow(5.0), LillomonPalette.MAP_GOAL)
+			draw_rect(frame.grow(6.0), LillomonPalette.MAP_GOAL)
 		draw_rect(frame.grow(2.0), LillomonPalette.INK)
 		if known:
 			_thumb(map, frame)
 		else:
 			draw_rect(frame, LillomonPalette.MAP_UNSEEN)
-			draw_string(face, at + Vector2(-box.x / 2.0, 9.0), "?", HORIZONTAL_ALIGNMENT_CENTER, box.x, 26, LillomonPalette.PAPER)
+			draw_string(face, Vector2(frame.position.x, at.y + 11.0), "?", HORIZONTAL_ALIGNMENT_CENTER, box.x, 32, LillomonPalette.PAPER)
 		if map == here:
-			draw_circle(at, 9.0, LillomonPalette.INK)
-			draw_circle(at, 7.0, LillomonPalette.MAP_PLAYER)
-			draw_circle(at, 3.5, LillomonPalette.ACCENT)
+			draw_circle(at, 11.0, LillomonPalette.INK)
+			draw_circle(at, 9.0, LillomonPalette.MAP_PLAYER)
+			draw_circle(at, 4.5, LillomonPalette.ACCENT)
 		if known or map == goal:
-			var size := int(round(NAME_SIZE * maxf(fit, 0.9)))
-			draw_string(face, Vector2(at.x - ROOM.x * fit / 2.0, frame.end.y + size + 2.0), texts.t("short_" + map),
-				HORIZONTAL_ALIGNMENT_CENTER, ROOM.x * fit, size, LillomonPalette.GOLD_INK if map == goal else LillomonPalette.INK)
+			# The name sits on a strip of paper, so a way that runs down to the next place passes behind it.
+			var name := texts.t("short_" + map)
+			var wide := minf(face.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, room.x)
+			var line := frame.end.y + 6.0
+			draw_rect(Rect2(at.x - wide / 2.0 - 3.0, line, wide + 6.0, NAME_SIZE + 2.0), LillomonPalette.PAPER)
+			draw_string(face, Vector2(at.x - room.x / 2.0, line + NAME_SIZE - 3.0), name,
+				HORIZONTAL_ALIGNMENT_CENTER, room.x, NAME_SIZE, LillomonPalette.GOLD_INK if map == goal else LillomonPalette.INK)
 
 
 ## The place itself, shrunk into its box.

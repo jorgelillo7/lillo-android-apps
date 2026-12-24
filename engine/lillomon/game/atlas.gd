@@ -14,7 +14,7 @@ const PLACES := {
 	"casa": {"in": "valleaguado"}, "luisin": {"in": "casco"}, "catedral": {"in": "vega"},
 }
 ## The sheet's size, in columns and rows.
-const SHEET := Vector2i(8, 4)
+const SHEET := Vector2i(7, 4)
 ## goal (as LillomonSave.goal names it) -> [the map it is on, the tile to reach there ([] for the place itself)].
 const GOALS := {
 	"goal_tere": ["granja", [14, 4]], "goal_catch": ["humedal", []], "goal_rival": ["estacion", [13, 9]],

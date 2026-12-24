@@ -7,7 +7,9 @@ signal pressed
 
 ## The most room the map takes, in units of the 720 base, and the frame round it.
 const MOST := Vector2(192, 192)
-const FRAME := 8.0
+const FRAME := 6.0
+## The light line round the frame.
+const RIM := 2.0
 ## A tile is never drawn smaller than this, nor bigger.
 const CELL_LEAST := 3.0
 const CELL_MOST := 12.0
@@ -124,6 +126,8 @@ func _mark(at: Vector2, reach: float, colour: Color) -> void:
 
 func _panel() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(LillomonPalette.INK, 0.72)
-	style.set_corner_radius_all(10)
+	style.bg_color = LillomonPalette.INK
+	style.border_color = LillomonPalette.PAPER
+	style.set_border_width_all(int(RIM))
+	style.set_corner_radius_all(6)
 	return style

@@ -57,8 +57,8 @@ const PLACE_BAND := 180.0
 const PLACE_MARGIN := 24.0
 ## Between the name and the goal's line when both are seated beside a room.
 const PLACE_GAP := 12.0
-## How far under the top of the screen the minimap hangs, clear of the goal's line.
-const MINIMAP_DOWN := 104.0
+## Between the minimap in its corner and the goal's line or the place's name beside it.
+const MINIMAP_GAP := 12.0
 ## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
 const MASCOT := "parlotin"
 const MASCOT_AT := Vector2i(18, 13)
@@ -96,6 +96,8 @@ var _backed_by := ""
 var goal: Label
 ## The goal's line the minimap's marks were made for.
 var _minimap_goal := ""
+## The room the goal's line leaves the minimap, in its row at the top.
+var _minimap_room: Control
 ## Steps left on which the tall grass stays quiet.
 var _calm := 0
 var rng := RandomNumberGenerator.new()
@@ -159,7 +161,15 @@ func _ready() -> void:
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.visible = false
 	LillomonWidgets.backed(goal)
-	top.add_child(goal)
+	goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var along := HBoxContainer.new()
+	along.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	along.add_theme_constant_override("separation", 0)
+	top.add_child(along)
+	along.add_child(goal)
+	_minimap_room = Control.new()
+	_minimap_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	along.add_child(_minimap_room)
 	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 26, 84)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	team_button.offset_left = -178
@@ -173,17 +183,11 @@ func _ready() -> void:
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(corner)
 	LilloSafeArea.attach(corner)
-	var under_goal := VBoxContainer.new()
-	under_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner.add_child(under_goal)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = MINIMAP_DOWN
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	under_goal.add_child(gap)
 	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
 	minimap.visible = false
+	minimap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	minimap.pressed.connect(_open_atlas)
-	under_goal.add_child(minimap)
+	corner.add_child(minimap)
 	screens.texts = texts
 	battle_view.texts = texts
 	ui.add_child(battle_view)
@@ -617,11 +621,25 @@ func _seat_place() -> void:
 		goal.position = under.position
 		goal.size = Vector2(under.size.x, 0)
 	else:
-		goal.get_parent().queue_sort()
+		goal.get_parent().get_parent().queue_sort()
 		# The goal's lines are at the top, two of them on the day of a rematch: the name goes under them.
-		var margins: MarginContainer = goal.get_parent()
-		var wide := view.x - margins.get_theme_constant("margin_left") - margins.get_theme_constant("margin_right")
+		var margins: MarginContainer = goal.get_parent().get_parent()
+		var wide := view.x - margins.get_theme_constant("margin_left") - margins.get_theme_constant("margin_right") - _minimap_room.custom_minimum_size.x
 		place.position.y = maxf(place.position.y, margins.get_theme_constant("margin_top") + _written(goal, wide).y + PLACE_GAP * 2.0)
+
+
+	_clear_of_minimap()
+
+
+## The place's name is never written over the minimap: it goes under it when the two would meet.
+func _clear_of_minimap() -> void:
+	if not minimap.visible:
+		return
+	var corner := Rect2(minimap.global_position, minimap.size).grow(MINIMAP_GAP)
+	var said := _written(place, place.size.x)
+	var name := Rect2(place.position + Vector2((place.size.x - said.x) / 2.0 - 20.0, -5.0), said + Vector2(40, 10))
+	if name.intersects(corner):
+		place.position.y = corner.end.y
 
 
 ## The size of a label's words in its face, on one line or wrapped to `wide`.
@@ -1379,9 +1397,16 @@ func _open_atlas() -> void:
 ## The minimap is up with the goal's line, and follows the player.
 func _show_minimap() -> void:
 	minimap.visible = goal.visible and in_world and not dialog.visible and world.map != ""
+	var room := minimap.size.x + MINIMAP_GAP if minimap.visible else 0.0
+	if _minimap_room.custom_minimum_size.x != room:
+		_minimap_room.custom_minimum_size.x = room
+		_seat_place.call_deferred()
 	if minimap.visible and (minimap.map != world.map or minimap.player != world.player_at or _minimap_goal != goal.text):
 		_minimap_goal = goal.text
+		var turned := minimap.map != world.map
 		minimap.show_place(world.map, world.player_at, LillomonAtlas.heading(save, world.map))
+		if turned:
+			_seat_place.call_deferred()
 
 
 ## Moves to another map through a short fade.
