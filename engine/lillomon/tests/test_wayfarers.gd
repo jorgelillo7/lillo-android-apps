@@ -102,6 +102,10 @@ func _win(taken: bool, offer := true) -> void:
 			else:
 				game.battle_view._choose(LillomonBattle.best_choice(battle.mine, battle.foe))
 		await get_tree().process_frame
+	var stored := LillomonSave.load_from()
+	for species: String in LillomonMaps.legends():
+		if stored.caught.has(species):
+			assert_true(stored.flags.get(LillomonSave.WAYFARER + species, false), "one that joined is stored as joined before a word is said of it")
 	for i in 3000:
 		if _free():
 			return

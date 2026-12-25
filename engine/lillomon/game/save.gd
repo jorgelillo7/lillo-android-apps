@@ -283,12 +283,12 @@ func big_match() -> int:
 	return partners() if flags.get(BIG_MATCH, false) and not flags.get(BIG_MATCH_WON, false) else -1
 
 
-## How many treats `species` has eaten from the player and left.
 ## The legendaries that have joined, in the order of LillomonMaps.legends().
 func wayfarers() -> Array:
 	return LillomonMaps.legends().filter(func(species: String) -> bool: return bool(flags.get(WAYFARER + species, false)))
 
 
+## How many treats `species` has eaten from the player and left.
 func fed(species: String) -> int:
 	return int(flags.get(FED + species, 0))
 

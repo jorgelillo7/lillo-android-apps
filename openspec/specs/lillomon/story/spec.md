@@ -856,7 +856,8 @@ fought with the team as written: the rival in the waiting room, the heads of thr
 offices, the President of the Casa and, under the clock, Luisín. Each room's far door SHALL stay
 shut until its fighter is beaten. There is no vet inside, but once each of the first five is
 beaten the team is healed, without moving where the player rests. Losing any of the six SHALL wake the player
-before the medic of the square with the six fights to do again, and nobody else's fight undone.
+before the medic of the square with the six fights to do again, and nobody else's fight undone;
+each of the six pays its prize the first time only.
 None of the six asks for a daily rematch.
 
 The strongest creature of each of the six SHALL stand above that of the one before, and Luisín's
@@ -881,6 +882,7 @@ and afterwards to Luisín's home (see "The Old Ones"). Some people speak differe
 
 #### Scenario: healed between fights
 - **WHEN** the President is beaten **THEN** the team is as good as new, his door opens, the rest point has not moved and the Way is not over
+- **WHEN** one of the six is beaten again after a loss **THEN** no prize is paid a second time
 - *Verifies:* `test_each_of_the_six_has_the_team_healed_and_opens_a_door`
 
 #### Scenario: under the clock
@@ -961,7 +963,7 @@ After three deals lost running, or the fifth deal whatever they gave, the three 
 next day: a note on the table tells it, pays the deal that waited and says they are held at an
 invented guard post in Meco. There the guard names three neighbours to settle with: two take
 their ticket's money back and one wants an apology in writing, which the one who deals writes.
-With the three settled the guard lets them go, the one who deals hands over a creature met
+With the three settled the guard lets them go, a deal still waiting is paid then, the one who deals hands over a creature met
 nowhere else, and from then on the table is a lemonade stall that heals, once a day and for
 nothing, whoever of the team is worst off. Nobody of the deals fights, and the deals are never
 needed for the road. The name of the one who deals is written in one text.
@@ -974,6 +976,10 @@ needed for the road. The name of the one who deals is written in one text.
 #### Scenario: held and got out
 - **WHEN** three deals have been lost running **THEN** the day after the last the three are gone from the park, the note settles what waited, the goal says where they are, and at Meco two neighbours are paid back, one is given the apology, the guard lets them go, the creature is handed over and the stall heals one of the team a day
 - *Verifies:* `test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_three_neighbours`
+
+#### Scenario: a deal nobody read the note of
+- **WHEN** the three are let go while a deal still waits **THEN** it is paid there and nothing is left waiting
+- *Verifies:* `test_a_deal_still_waiting_is_paid_when_the_three_are_let_go`
 
 #### Scenario: the name in one place
 - **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons

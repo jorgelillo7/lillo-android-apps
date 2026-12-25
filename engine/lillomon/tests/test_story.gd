@@ -585,6 +585,7 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	game.world.show_map("alcala", Vector2i(28, 21), "up")
 	game._mark_fights()
 	assert_true(game.world.marked("javi"), "a mark hangs over him with the eight in")
+	game.today = 399
 	_talk_to("alcala", "javi")
 	await _play(func() -> bool: return game.battle_view.visible)
 	assert_eq(_asked, 1, "asked once, at his court")
@@ -599,6 +600,8 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	assert_gte(game.save.money, game.BIG_MATCH_PRIZE)
 	assert_false(game.world.people.has(game.BIG_MATCH.id), "he goes back to his court")
 	assert_eq(game.save.big_match(), -1, "and the goal says no more of it")
+	assert_eq(game.save.flags.get(game.JAVI_DAY), 399, "and the day of the match has no rematch")
+	assert_true(LillomonSave.load_from().flags.get("has_trofeo", false), "all of it stored with the fight")
 	var held: int = game.save.money
 	game.today = 400
 	game.save.heal()
@@ -3704,6 +3707,28 @@ func test_each_of_the_six_has_the_team_healed_and_opens_a_door() -> void:
 	assert_eq(game.save.party[1].hp, game.save.party[1].max_hp(), "the team is as good as new")
 	assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at("despacho", Vector2i(9, 1)), game.save.stamps, game.save.flags))
 	assert_eq([game.save.rest_map, game.save.won_league()], ["", false], "his heal is no rest point, and the Way is not over")
+	var held: int = game.save.money
+	assert_gt(held, 0, "and he pays")
+	game.save.flags.erase("beat_presidente")
+	_talk_to("despacho", "presidente")
+	await _play(func() -> bool: return game.save.flags.get("beat_presidente", false) and _free(), "lagarroca", 12000)
+	assert_eq(game.save.money, held, "but only the first time: the Stage done again pays nothing")
+
+
+func test_a_deal_still_waiting_is_paid_when_the_three_are_let_go() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = NINE.slice(0, 7)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game.save.money = 100
+	game.save.deal("libros", 100, 200)
+	game.world.show_map("meco", Vector2i(9, 17), "up")
+	game.save.map = "meco"
+	game._free_dealers(LillomonMaps.npc("meco", "guardia_cuartelillo"))
+	await _play(_free)
+	assert_eq(str(game.save.flags[LillomonSave.DEAL_KIND]), "", "nothing is left waiting")
+	assert_eq(game.save.money, game.save.deal_returns("libros", 100), "and it is paid")
+	assert_gt(game.save.money, 100)
 
 
 func test_the_way_ends_under_the_clock_with_the_lillostela() -> void:

@@ -121,6 +121,8 @@ const DART_PULL := 0.15
 ## writing; the creature the one who deals hands over once out, and how far under the team's best.
 const DEAL_STAKE := [20, 10]
 const DEAL_TABLE := "sign_negocios"
+## Set with a fighter of the Last Stage's name once its prize is paid: it is paid once.
+const STAGE_PAID := "etapa_paid_"
 ## Where their table stands, and what it looks like once it is a lemonade stall.
 const DEAL_MAP := "parque"
 const DEAL_TABLE_AT := Vector2i(13, 17)
@@ -238,11 +240,11 @@ var _waking := false
 ## True while the fight is one whose loss leaves the player where they stand, healed.
 var _stays := false
 ## What is told on waking instead of the usual line; "" for the usual one.
+var _wake_says := ""
 ## True while the end of the Way is being told: no goal, map, pad or Team button over the scene.
 var _staged := false
 ## The old ones still crossing the square at the end of the Way.
 var _crossing: Array = []
-var _wake_says := ""
 ## The picture behind the leader's fight that comes.
 var _hall := LEADER_SCENE
 
@@ -1323,7 +1325,10 @@ func _legend_word(sign: String) -> bool:
 	_night_brought = legend.get("night", false)
 	battle_view.starry = legend.get("starry", false)
 	battle_view.deep_night = _night_brought
-	var won: bool = await _fight(foe, true, texts.t(rite + "_meets"), false, "", false, true)
+	var joins := func(_beaten: bool) -> void:
+		if save.caught.has(species):
+			save.flags[LillomonSave.WAYFARER + species] = true
+	var won: bool = await _fight(foe, true, texts.t(rite + "_meets"), false, "", false, true, joins)
 	_night_brought = false
 	battle_view.starry = false
 	battle_view.deep_night = false
@@ -1334,8 +1339,6 @@ func _legend_word(sign: String) -> bool:
 	if not won:
 		await _wake()
 	elif save.caught.has(species):
-		save.flags[LillomonSave.WAYFARER + species] = true
-		_keep()
 		_show_goal()
 		LillomonSound.play("heal")
 		await _tell(texts.t("andariego_stamp") % [foe.name(), texts.t("paso_" + species)])
@@ -1424,6 +1427,8 @@ func _legend_scene(legend: Dictionary) -> Array:
 ## Lights an ember on each tile of `tiles`, one after another, and notes them in `lit`.
 func _light_embers(tiles: Array, lit: Array) -> void:
 	for tile: Array in tiles:
+		if not _staged:
+			return
 		lit.append(world.light_ember(Vector2(tile[0], tile[1])))
 		if not battle_view._hurried():
 			LillomonSound.play("blip", 0.7 + 0.08 * lit.size())
@@ -1533,7 +1538,15 @@ func _challenge(who: Dictionary) -> void:
 				save.rest_at = STAGE_REST[1]
 			return
 		save.flags["beat_" + id] = true
-		save.money += prize
+		if not save.flags.get(STAGE_PAID + id, false):
+			save.money += prize
+		if staged_run:
+			save.flags[STAGE_PAID + id] = true
+		if id == BIG_MATCH.id and not save.flags.get("has_trofeo", false):
+			save.flags["has_trofeo"] = true
+			save.flags["has_raqueta"] = true
+			save.flags[JAVI_DAY] = _day()
+			save.money += BIG_MATCH_PRIZE
 		if who.get("heals", false):
 			save.heal()
 		if who.get("final", false) and not save.won_league():
@@ -1835,7 +1848,7 @@ func _deal(who: Dictionary) -> void:
 ## which tells it, pays the deal that was waiting and says where they are.
 func _deal_table() -> void:
 	if not save.dealers_held():
-		await _tell(texts.t(DEAL_TABLE) % texts.t("name_negociante"))
+		await _tell(texts.t("sign_limonada" if save.flags.get(LillomonSave.DEAL_FREED, false) else DEAL_TABLE) % texts.t("name_negociante"))
 		return
 	for line: String in texts.lines("deal_note"):
 		await _tell(line)
@@ -1894,9 +1907,12 @@ func _free_dealers(guard: Dictionary) -> void:
 	await _say(dealer.name, _face(dealer), "retenido_libre")
 	var friend := _wild(DEAL_BRINGS, maxi(BROUGHT_LEVEL, save.best_level() - DEAL_BRINGS_UNDER))
 	var joined := save.keep(friend)
+	var owed := save.settle_deal() if str(save.flags.get(LillomonSave.DEAL_KIND, "")) != "" else 0
 	save.flags[LillomonSave.DEAL_FREED] = true
 	save.note_owned()
 	_keep()
+	if owed > 0:
+		await _tell(texts.t("deal_back") % owed)
 	LillomonSound.play("caught")
 	await _tell(texts.t("brought") % friend.name())
 	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
@@ -2013,6 +2029,9 @@ func _javi(who: Dictionary) -> void:
 		await _say(who.id, face, "javi_count")
 		await _tell(texts.t("partido_goal") % partners)
 		return
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return
 	world.locked = true
 	pad.release()
 	dialog.ask(texts.t("name_" + who.id), face, texts.lines("javi_ready") + [texts.t("grade_warning"), texts.t("javi_go")], [texts.t("yes"), texts.t("not_now")], 1)
@@ -2025,12 +2044,8 @@ func _javi(who: Dictionary) -> void:
 	world.add_person(BIG_MATCH.id, BIG_MATCH.actor, BIG_MATCH_COURT[1] + Vector2i.RIGHT, "left")
 	await _challenge(BIG_MATCH)
 	world.remove_person(BIG_MATCH.id)
-	if not save.flags.get(LillomonSave.BIG_MATCH_WON, false) or save.flags.get("has_trofeo", false):
+	if not save.flags.get(LillomonSave.BIG_MATCH_WON, false):
 		return
-	save.flags["has_trofeo"] = true
-	save.flags["has_raqueta"] = true
-	save.money += BIG_MATCH_PRIZE
-	_keep()
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_trofeo"))
 	await _tell(texts.t("got_raqueta"))
