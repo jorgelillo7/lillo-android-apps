@@ -51,11 +51,12 @@ shot welcome
 talk 6
 sleep 3
 shot tere_again
-talk 3
+talk 4
 sleep 1
 shot choose
 at 0.200 0.470 2      # the first lillomon
-at 0.50 0.671 3       # "You are coming with me!"
+shot chosen
+at 0.50 0.698 3       # "You are coming with me!", lower once the chosen one's lines are written
 talk 1                # Aunt Tere, and then the rival walks in
 sleep 4
 talk 4
