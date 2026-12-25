@@ -105,6 +105,10 @@ says; a change to that setting changes the page too.
 
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- hard naive 20 # one difficulty, one bot, so many games a starter
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- partidazo     # the Big Match, as a team arrives and at 38 to 44
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- andariegos    # the three legendaries against a team as the story leaves it
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín
