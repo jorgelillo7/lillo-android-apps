@@ -2672,3 +2672,26 @@ func test_a_level_asks_for_more_each_time_up_to_a_point_and_the_same_from_there(
 	assert_gt(knee, 0)
 	assert_lt(knee, LillomonMonster.MAX_LEVEL)
 
+
+func test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever() -> void:
+	assert_lt(float(LillomonBattle.DIFFICULTY.easy.foe_hits), 1.0)
+	assert_eq([float(LillomonBattle.DIFFICULTY.normal.foe_hits), float(LillomonBattle.DIFFICULTY.hard.foe_hits)], [1.0, 1.0])
+	var compared := 0
+	for seed in range(1, 40):
+		var dealt := {}
+		for who: String in ["foe", "mine"]:
+			for difficulty: String in ["normal", "easy"]:
+				var battle := _fight(LillomonMonster.new("murallon", 40), LillomonMonster.new("murallon", 40), false, seed)
+				battle.set_up(difficulty)
+				var events := []
+				var actor: LillomonMonster = battle.foe if who == "foe" else battle.mine
+				var target: LillomonMonster = battle.mine if who == "foe" else battle.foe
+				battle._act(who, actor, target, actor.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t))[0], events)
+				dealt[who + difficulty] = -1 if events[0].crit or events[0].missed else int(events[0].damage)
+		if dealt.values().has(-1):
+			continue
+		compared += 1
+		assert_eq(dealt.foeeasy, maxi(1, int(dealt.foenormal * float(LillomonBattle.DIFFICULTY.easy.foe_hits))), "the foe's hit is softened on gentle (seed %d)" % seed)
+		assert_eq(dealt.mineeasy, dealt.minenormal, "the player's is not")
+	assert_gt(compared, 10)
+

@@ -8,19 +8,18 @@ class_name LillomonBattle
 extends RefCounted
 
 ## What each difficulty sets: `foe_best` the share of turns the foe plays its hardest-hitting
-## technique, `bench` the share of the reward for the creatures that stayed behind, `split` whether
-## they divide it among them, `leader` the levels added to a leader's team, `bocatas` how many a
+## technique, `foe_hits` what a foe's hit is multiplied by, `leader` the levels added to a leader's team, `bocatas` how many a
 ## leader carries with a stamp held (one fewer for the first leader met and for any other trainer
 ## who plays with their head), `tactics` how often such a foe raises its own figures or lowers the
 ## player's when it pays, `switches` how many times it changes creature, `all_smart` whether every
 ## trainer plays so and not only leaders, `counter` whether a trainer leads with the creature best
 ## matched against the player's.
 const DIFFICULTY := {
-	"easy": {"foe_best": 0.6, "leader": -1, "bocatas": 0,
+	"easy": {"foe_best": 0.6, "foe_hits": 0.85, "leader": -1, "bocatas": 0,
 		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
-	"normal": {"foe_best": 0.65, "leader": 0, "bocatas": 1,
+	"normal": {"foe_best": 0.65, "foe_hits": 1.0, "leader": 0, "bocatas": 1,
 		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false},
-	"hard": {"foe_best": 0.9, "leader": 0, "bocatas": 2,
+	"hard": {"foe_best": 0.9, "foe_hits": 1.0, "leader": 0, "bocatas": 2,
 		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }
 const NORMAL := "normal"
@@ -554,6 +553,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.missed = true
 			return
 		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
+		if who == "foe":
+			dealt = maxi(1, int(dealt * float(rules.get("foe_hits", 1.0))))
 		if was_primed:
 			dealt = int(dealt * LillomonTechniques.REST_BOOST)
 			event.primed = true

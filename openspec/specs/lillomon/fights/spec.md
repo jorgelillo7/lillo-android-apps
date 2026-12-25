@@ -105,7 +105,7 @@ Experience SHALL grow with a foe above the creature's level and shrink with one 
 A creature that fought and stands earns all of it; one that watched, or fought and fell, earns half, the same
 on every difficulty; one that was down before the fight earns nothing. A fallen creature that rises a level stays down.
 The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves
-how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
+how often a foe picks its best technique; gentle also takes a level from a leader's team and softens every foe's hit to 85 in 100, never the player's. A new game asks for normal or tough before it starts.
 No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
 
 #### Scenario: foes far above the team
@@ -328,11 +328,13 @@ A new game reads its fight lines fast; a saved game keeps the speed it had.
 - **WHEN** a creature came out and fell in a won fight **THEN** it earns half, and if that lifts it a level it stays down
 - **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
 - **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
+- **WHEN** the same foe lands the same hit on gentle and on normal **THEN** on gentle it takes 85 in 100 of it, and the player's own hit is the same on both
 - *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
   `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`,
   `test_each_foe_pays_as_it_falls_and_never_twice`,
   `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`,
-  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`
+  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`,
+  `test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever`
 
 ### Requirement: Leaders
 
