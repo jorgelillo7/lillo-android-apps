@@ -1,11 +1,11 @@
 Un juego de rol de criaturas que pasa en el Corredor del Henares. Eliges un lillomon en la granja de la tía Tere, en Coslada, y echas a andar el Camino de los Sellos: nueve pueblos, nueve sellos en tu credencial y, con los nueve, la Última Etapa.
 
 ESTO ES UNA BETA
-El Camino llega hasta el noveno sello, en Vallecas, y sigue por una feria de noche junto al Lago. La Última Etapa aún se está montando. Tu partida se guarda en el móvil.
+El Camino ya se puede andar entero: los nueve sellos, una feria de noche junto al Lago y la Última Etapa. Seguimos puliendo. Tu partida se guarda en el móvil.
 
 🐣 LILLOMON DE AQUÍ
 • Tres para empezar: Cangrillo (agua), Lagarroca (roca) y Chispín (rayo).
-• 63 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos…
+• 118 criaturas dibujadas en pixel art, cada una con sus poses de combate: cigüeñas, cangrejos de río, erizos, gorriones, chivos…
 • Crecen y cambian de forma al subir de nivel.
 • Un bestiario que se va llenando con los que ves y los que atrapas.
 

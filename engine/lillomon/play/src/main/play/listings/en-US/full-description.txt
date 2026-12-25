@@ -1,11 +1,11 @@
 A creature-collecting role-playing game set in the Corredor del Henares, east of Madrid. You pick a lillomon at Aunt Tere's farm in Coslada and set out on the Way of Stamps: nine towns, nine stamps on your pass and, with all nine, the Last Stage.
 
 THIS IS A BETA
-The Way runs to the ninth stamp, in Vallecas, and on through a fair at night by the Lake. The Last Stage is still being built. Your game is saved on the phone.
+The whole Way can be walked now: the nine stamps, a fair at night by the Lake and the Last Stage. We are still polishing. Your game is saved on the phone.
 
 🐣 LOCAL LILLOMON
 • Three to start with: Cangrillo (water), Lagarroca (rock) and Chispín (lightning).
-• 63 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids…
+• 118 creatures drawn in pixel art, each with its own fighting poses: storks, river crayfish, hedgehogs, sparrows, goat kids…
 • They grow and change form as they level up.
 • A bestiary that fills in with the ones you see and the ones you catch.
 

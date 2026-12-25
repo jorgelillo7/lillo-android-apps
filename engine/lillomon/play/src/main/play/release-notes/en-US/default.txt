@@ -1,9 +1,10 @@
 Beta 0.18.0
-- The road goes on through Alcalá, Los Santos, Meco, Rivas and Vallecas: nine stamps
-- A crypt under the scrap cathedral, and galleries in the dark
-- A bike, a lantern, a rod to fish with and a boat down the Jarama
-- A bar with a dartboard, a fair at night and the end of the Way
-- A minimap with your goal, and a map of the Corredor on your pass
-- 26 new lillomon: 63 in all, one of them a gift
-- Six trainers who fight like leaders
+- The whole Way: nine stamps and the Last Stage
+- Alcalá, Los Santos, Meco, Rivas and Vallecas: a crypt, galleries in the dark and a fair at night
+- A bike, a lantern, a fishing rod and a boat down the Jarama
+- 81 new lillomon: 118 in all, a few of them legends
+- The three first lillomon, redrawn
+- Fights rebalanced and a top level of 60
+- A minimap with your goal and a map of the Corredor
+- Neighbours with errands and six special trainers
 - Your saved game goes on where you left it
