@@ -226,16 +226,22 @@ func gain(amount: int) -> Dictionary:
 		level += 1
 		hp += max_hp() - before
 		out.levels += 1
-		var d := data()
-		var next := LillomonBestiary.next_of(species, temperament)
-		if next != "" and level >= d.at:
-			var share := float(hp) / max_hp()
-			species = next
-			hp = maxi(1, int(round(max_hp() * share)))
+		if LillomonBestiary.way(species) == "" and level >= int(data().at) and grow():
 			out.evolved_to = species
 	if level >= MAX_LEVEL:
 		xp = 0
 	return out
+
+
+## Turns it into its next form, keeping the share of health it had. False when it has none.
+func grow() -> bool:
+	var next := LillomonBestiary.next_of(species, temperament)
+	if next == "":
+		return false
+	var share := float(hp) / max_hp()
+	species = next
+	hp = 0 if share <= 0.0 else maxi(1, int(round(max_hp() * share)))
+	return true
 
 
 func to_dict() -> Dictionary:

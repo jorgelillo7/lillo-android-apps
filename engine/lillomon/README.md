@@ -1,11 +1,11 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: the whole Way of Stamps, with 84 creatures: nine stamps, a fair at night and the Last
+Scope: the whole Way of Stamps, with 90 creatures: nine stamps, a fair at night and the Last
 Stage at the invented Casa de los Sellos, where the story ends, and after it three legendaries to
 win over and the six Antiguos at Luisín's house, fought for a cup; the road east is designed in
 `docs/plans/lillomon-stamps-4-9.md` and not built, and the fifth stamp onwards is fought with
-stand-ins where the thirty-four creatures still only designed for them are named
+stand-ins where the twenty-eight creatures still only designed for them are named
 (`PLANNED` in `game/bestiary.gd`). The road: choose a hero, pick one of three
 lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
 the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the

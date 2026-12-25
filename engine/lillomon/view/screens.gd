@@ -1125,10 +1125,12 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 	for m in save.party:
 		var row := LillomonWidgets.member(m, texts, false)
 		row.pressed.connect(func() -> void:
+			var before: String = m.species
 			if LillomonItems.use(item, m):
 				save.bag[item] -= 1
-				LillomonSound.play("heal")
-				show_bag(save, texts.t("used_out") % m.name())
+				save.note_owned()
+				LillomonSound.play("heal" if m.species == before else "evolve")
+				show_bag(save, texts.t("used_out" if m.species == before else "evolved") % m.name())
 			else:
 				show_bag(save, texts.t("no_use")))
 		column.add_child(row)
@@ -1415,6 +1417,11 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 			words.add_child(row)
 		if d.has("branches"):
 			words.add_child(LillomonWidgets.text(texts.t("becomes_by") % d.at, 22, LillomonPalette.MUTED))
+		elif LillomonBestiary.way(id) != "":
+			var hint := LillomonWidgets.text(texts.t("becomes_" + LillomonBestiary.way(id)), 22, LillomonPalette.MUTED)
+			hint.name = "Way"
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			words.add_child(hint)
 		elif d.evolves != "":
 			var next: String = LillomonBestiary.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
 			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))

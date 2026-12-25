@@ -509,7 +509,7 @@ func _switch(index: int, events: Array) -> bool:
 func _use(item: String, events: Array) -> bool:
 	if int(bag.get(item, 0)) <= 0:
 		return false
-	if LillomonItems.is_treat(item) or not LillomonItems.use(item, mine):
+	if LillomonItems.is_treat(item) or LillomonItems.for_the_road(item) or not LillomonItems.use(item, mine):
 		return false
 	bag[item] -= 1
 	events.append({"type": "item", "who": "mine", "item": item})

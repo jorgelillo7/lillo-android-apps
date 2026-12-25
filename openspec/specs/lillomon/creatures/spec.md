@@ -12,7 +12,7 @@ bestiary and box that keep them.
 ### Requirement: Growth
 
 A creature SHALL gain levels with experience and grow into its line's next form at that line's own
-level; lines do not all grow at the same levels. The mascot (Parlotín) SHALL grow into
+level; lines do not all grow at the same levels, and five grow another way (below). The mascot (Parlotín) SHALL grow into
 a middle form (Parlanchón) at level 16 whatever its temperament, and that one into the form of its
 temperament at level 32: Pregonal for an early bird, Siestal for a napper, Chulapal for a night owl (its id stays `verbenal`, so saved games and its pictures are untouched).
 A game saved before the middle form existed SHALL load as it was: a Parlotín already past 16 grows
@@ -20,10 +20,34 @@ at its next level, and a form that grew at 16 stays grown.
 One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
 first leader's team SHALL hold none of that line's grown forms.
 
+Five creatures of the player's SHALL grow by something done with them and never by level, however
+high they go: a Raposín when the lonely man of the Cerros swaps it for a stone and at once swaps it
+back (it never leaves the team, and nothing is traded); a Maletín when it is checked in at a
+station's counter, which loses it and gives it back grown on any other day, at either counter; a
+Cuartillo when the librarian of Alcalá binds it; a Churrín when it drinks a cup of hot chocolate,
+sold at the fair; a Garabato when it paints, by night, the wall the neighbours of Palomeras lent
+for painting. Each page of the album says so, somebody beside each place says so, and none is
+used up: a second creature grows the same way. A counter SHALL not take the only creature of the
+team able to fight, and takes one case at a time; the case is in the save from the moment it is
+handed over, and comes back to the box when the team is full. The chocolate does nothing for any
+other creature and is not drunk in a fight. Leaders, trainers and the wild bring the grown forms as
+before, and a beaten trainer's creature still grows by level along its line.
+
 #### Scenario: growing
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
 - *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: five that never grow by level
+- **WHEN** one of the five reaches the top level **THEN** it is still its first form, and can still grow its own way
+- **WHEN** any of the five is seen in the album **THEN** its page says how it grows, in both languages
+- **WHEN** the player has none of them **THEN** the neighbour of each place tells how, at any time of the game
+- **WHEN** the lonely man is told yes **THEN** the first Raposín of the team is a Raposal, the same creature, and the next one grows the same way
+- **WHEN** a Maletín is checked in **THEN** it leaves the team and the save holds it; the same day no counter has it; on another day, even an earlier one, either counter gives back an Extravión, to the box with the team full
+- **WHEN** the Maletín is the only one of the team on its feet **THEN** it is not taken; nor a second one while the first is lost
+- **WHEN** a Churrín is given the cup from the bag **THEN** it is a Porrazo and the bag says so; any other creature, or a fight, leaves the cup unused
+- **WHEN** a Garabato is before the free wall by day **THEN** it does not paint; by night, asked and told yes, it is a Grafitón
+- *Verifies:* `test_the_five_never_grow_by_level_and_everybody_else_still_does`, `test_each_of_the_five_says_how_on_its_page_in_both_languages`, `test_somebody_nearby_tells_how_and_can_be_walked_up_to`, `test_a_raposin_is_swapped_and_swapped_back_and_never_leaves`, `test_a_maletin_checked_in_is_lost_and_back_grown_the_next_day`, `test_a_clock_set_back_does_not_strand_the_case_and_a_full_team_sends_it_to_the_box`, `test_a_maletin_is_not_taken_from_whoever_would_be_left_with_nobody_standing`, `test_a_cuartillo_is_bound_at_the_library_of_alcala`, `test_a_cup_of_chocolate_grows_a_churrin_and_nobody_else`, `test_the_bag_says_a_churrin_has_grown`, `test_a_garabato_paints_the_free_wall_by_night_only`, `test_what_leaders_and_the_wild_bring_grown_is_as_it_was`
 
 #### Scenario: the mascot's three steps
 - **WHEN** a Parlotín reaches level 16 **THEN** it is a Parlanchón, of plant, with the family's don, stronger than a Parlotín and weaker than any last form, and it is listed right after Parlotín

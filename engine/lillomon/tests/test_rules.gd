@@ -1065,7 +1065,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 84)
+	assert_eq(LillomonBestiary.SPECIES.size(), 90)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1325,7 +1325,7 @@ func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 32)
+	assert_eq(finals.size(), 35)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
@@ -2601,7 +2601,7 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 		assert_eq(gentle.map(func(member: Array) -> String: return member[0]), usual.map(func(member: Array) -> String: return member[0]), "%s brings the same creatures on easy" % leader[1])
 		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1, "one level lower")
 	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("carcavas", "ciclista_carcavas"), "chispin"), 40)
-	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == LillomonBestiary.PLANNED.raposal.stand_in), "a beaten trainer's planned creature grows along its own line before a drawn one stands in")
+	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "raposal"), "a beaten trainer's creature grows along its own line by level, whatever the player's own would need")
 
 
 func test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand() -> void:

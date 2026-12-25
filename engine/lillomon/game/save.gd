@@ -86,6 +86,8 @@ const PARTNERS := 8
 const FED := "fed_"
 ## Set when the Last Stage is won, until its ending has been told to the end.
 const ENDING_OWED := "ending_owed"
+## The creature left at a station's counter, with the day it was left: {creature, day}.
+const LOST_CASE := "lost_case"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3

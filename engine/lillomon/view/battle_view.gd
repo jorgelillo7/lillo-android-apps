@@ -945,7 +945,7 @@ func _treat_icon(treat: String) -> Control:
 
 ## The items the player has at least one of, in the bag's order.
 func _carried() -> Array:
-	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0)
+	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0 and not LillomonItems.for_the_road(item))
 
 
 func _set_enabled(on: bool) -> void:

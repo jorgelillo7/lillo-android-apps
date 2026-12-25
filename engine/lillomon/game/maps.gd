@@ -289,7 +289,7 @@ const MAPS := {
 			{"at": [0, 4], "to": "berrocales", "land": [1, 8], "stamp": "cantil", "notice": "road_needs_cantil"}],
 		"npcs": [
 			{"id": "vecina_estacion", "at": [5, 9], "actor": "vecina", "facing": "right", "name": "vecina", "says": "vecina_estacion"},
-			{"id": "taquillera", "at": [8, 8], "actor": "tendera", "facing": "down"},
+			{"id": "taquillera", "at": [8, 8], "actor": "tendera", "facing": "down", "grows": "lost"},
 			{"id": "mochilero", "at": [16, 9], "actor": "chaval", "facing": "down", "walks": [18, 9]},
 			{"id": "jubilado_estacion", "at": [3, 11], "actor": "abuelo", "facing": "right", "name": "jubilado"},
 			{"id": "viajero", "at": [14, 9], "actor": "viajero", "facing": "down", "team": [["lucerna", 8], ["chivasco", 8]], "gives": "bocata"},
@@ -810,7 +810,8 @@ const MAPS := {
 		],
 		"exits": [{"at": [28, 7], "to": "claustro", "land": [6, 9]}, {"at": [0, 8], "to": "garena", "land": [34, 5]}, {"at": [0, 9], "to": "garena", "land": [34, 6]}, {"at": [0, 10], "to": "garena", "land": [34, 7]}, {"at": [0, 11], "to": "garena", "land": [34, 8]}, {"at": [18, 23], "to": "complutum", "land": [14, 1]}, {"at": [19, 23], "to": "complutum", "land": [15, 1]}, {"at": [37, 21], "to": "isla", "land": [1, 8]}],
 		"npcs": [
-			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala"},
+			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala", "grows": "lost"},
+			{"id": "bibliotecaria", "at": [30, 8], "actor": "jubilada", "facing": "down", "says": "bound_hint", "grows": "bound"},
 			{"id": "tendero_alcala", "at": [6, 8], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_alcala", "at": [12, 8], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "turista", "at": [5, 17], "actor": "viajero", "facing": "up"},
@@ -977,6 +978,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [2, 2], "to": "galerias", "land": [27, 18]}, {"at": [27, 8], "to": "villalbilla", "land": [1, 7]}, {"at": [27, 9], "to": "villalbilla", "land": [1, 8]}],
 		"npcs": [
+			{"id": "solitario", "at": [3, 10], "actor": "jubilado", "facing": "right", "says": "friend_hint", "grows": "friend"},
 			{"id": "senderista_cerros", "at": [10, 7], "actor": "exploradora", "facing": "left", "team": [["planeon", 24], ["aceitun", 25]], "gives": "cantimplora"},
 			{"id": "cabrero", "at": [20, 10], "actor": "remero", "facing": "up", "team": [["cabrasa", 26], ["cabrasa", 27]], "gives": "bocata"},
 		],
@@ -1635,7 +1637,7 @@ const MAPS := {
 			"TRRRRR..xxxxxxxxxx..RRRRRT",
 			"TRRRRR..xxxxFxxxxx..RRRRRT",
 			"TBWWWB..xxxxxxxxxx..BWWWBT",
-			"T.......xxxxxxxxxx.......T",
+			"T.......xxxxxxxxxx......sT",
 			"T......bxxxxxxxxxxb.fffffT",
 			"T,,,,,..............,,,,,T",
 			"T,.,,,.............f,,.,,T",
@@ -1644,6 +1646,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [12, 0], "to": "albufera", "land": [11, 14]}, {"at": [13, 0], "to": "albufera", "land": [12, 14]}],
 		"npcs": [
+			{"id": "vecina_muro", "at": [19, 13], "actor": "vecina", "facing": "up", "says": "vecina_muro"},
 			{"id": "chaval_cubo", "at": [9, 9], "actor": "aprendiz", "facing": "right", "team": [["barrenon", 38], ["anadon", 38]], "gives": "cantimplora"},
 			{"id": "chavala_manguera", "at": [16, 12], "actor": "patinadora", "facing": "left", "team": [["barrenon", 38], ["acequion", 39]], "gives": "cantimplora", "brings": "cubillo"},
 			{"id": "vecino_balcon", "at": [13, 7], "actor": "pescador", "facing": "down", "team": [["barrenon", 39], ["graveron", 39]], "gives": "bocata"},
@@ -1652,7 +1655,7 @@ const MAPS := {
 		],
 		"finds": [{"id": "find_gato", "at": [22, 15], "item": "tortilla", "gives": {"tortilla": 2, "palomitas": 3}, "text": "found_gato"}, {"id": "find_palomeras", "at": [2, 15], "item": "cantimplora"}],
 		"obstacles": [{"id": "gato_palomeras", "at": [19, 14], "kind": "gato", "elements": ["oscuridad", "agua"], "rank": 2}],
-		"signs": [{"at": [14, 4], "text": "sign_palomeras"}, {"at": [17, 7], "text": "sign_fuente_barrio"}], "pictures": {"2,1": "casa_5", "16,1": "casa_5", "1,7": "bloque_5", "20,7": "bloque_5"},
+		"signs": [{"at": [14, 4], "text": "sign_palomeras"}, {"at": [17, 7], "text": "sign_fuente_barrio"}, {"at": [24, 12], "text": "sign_muro"}], "pictures": {"2,1": "casa_5", "16,1": "casa_5", "1,7": "bloque_5", "20,7": "bloque_5"},
 		"wild": ["barrenon", "altavocin", "tejagato", "garabato"], "night": ["trasnochon"], "rare": "", "levels": [35, 38],
 	},
 	"tiopio": {
@@ -1758,6 +1761,8 @@ const MAPS := {
 		"exits": [{"at": [33, 10], "to": "lago", "land": [1, 13]}, {"at": [33, 11], "to": "lago", "land": [1, 14]}, {"at": [5, 5], "to": "bruja", "land": [3, 16], "stamp": "claustro", "notice": "road_needs_linterna"}, {"at": [16, 0], "to": "noria", "land": [11, 16], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [17, 0], "to": "noria", "land": [12, 16], "after": "sereno", "notice": "road_needs_sereno"}],
 		"npcs": [
 			{"id": "limpiadora", "at": [12, 9], "actor": "hortelana", "facing": "down", "team": [["bidoncol", 42], ["bocarriega", 42]], "gives": "cantimplora"},
+			{"id": "chocolatera", "at": [9, 12], "actor": "tendera", "facing": "down", "shop": ["chocolate", "palomitas", "bocata"]},
+			{"id": "nino_chocolate", "at": [11, 12], "actor": "nino", "facing": "left", "says": "nino_chocolate"},
 			{"id": "feriante", "at": [21, 6], "actor": "chatarrero", "facing": "down", "team": [["porrazo", 42], ["urracero", 43]], "gives": "bocata"},
 		],
 		"finds": [{"id": "find_feria_luces", "at": [26, 18], "item": "tortilla", "gives": {"tortilla": 3, "bocata": 2}, "text": "found_feria_luces"}, {"id": "find_caseta", "at": [30, 17], "item": "tortilla", "gives": {"tortilla": 5, "chupete": 3}, "text": "found_caseta"}, {"id": "find_feria", "at": [3, 19], "item": "palomitas"}],
