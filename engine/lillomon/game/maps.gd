@@ -1722,7 +1722,7 @@ const MAPS := {
 			{"id": "taquillero_lago", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago", "with": {"flag": "league_champion", "says": "taquillero_tren"}},
 			{"id": "quiosquera", "at": [22, 7], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "socorrista", "at": [17, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
-			{"id": "remero_lago", "at": [19, 8], "actor": "remero", "facing": "left", "team": [["libelulon", 42], ["espadanon", 42], ["acequion", 43]], "gives": "cantimplora"},
+			{"id": "remero_lago", "at": [19, 8], "actor": "remero", "facing": "left", "team": [["anadon", 42], ["espadanon", 42], ["acequion", 43]], "gives": "cantimplora"},
 			{"id": "corredora_lago", "at": [4, 12], "actor": "corredor", "facing": "right", "name": "corredora", "says": "corredora_lago"},
 		],
 		"finds": [{"id": "find_islote", "at": [14, 8], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_islote"}],
@@ -1962,7 +1962,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "sala_2", "land": [5, 2]}, {"at": [7, 1], "to": "sala_4", "land": [5, 7], "after": "marga", "notice": "road_needs_marga"}],
 		"npcs": [
-			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 42], ["birretin", 43], ["urracero", 43], ["grafiton", 45]], "scene": "etapa", "stage": 3, "heals": true},
+			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 42], ["rosayeso", 43], ["urracero", 43], ["grafiton", 45]], "scene": "etapa", "stage": 3, "heals": true},
 		],
 		"signs": [], "pictures": {},
 		"looks": {"5": "archivador", "4": "sello_goma", "6": "torre_papel", "2": "ventanilla_mini", "1": "bandeja_entrada", "3": "bandeja_salida"},
