@@ -311,10 +311,6 @@ func _ready() -> void:
 	along.add_child(_minimap_room)
 	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 26, 84)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	team_button.offset_left = -178
-	team_button.offset_right = -22
-	team_button.offset_top = -320
-	team_button.offset_bottom = -236
 	team_button.visible = false
 	ui.add_child(team_button)
 	var corner := MarginContainer.new()
@@ -322,6 +318,9 @@ func _ready() -> void:
 	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(corner)
 	LilloSafeArea.attach(corner)
+	pad.safe = corner
+	_place_team_button()
+	get_viewport().size_changed.connect(_place_team_button)
 	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
 	minimap.visible = false
 	minimap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -1471,6 +1470,17 @@ func _fish() -> void:
 	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name(), false, "", false, met.rare)
 	if not won:
 		await _wake()
+
+
+## Sets the Team button over the action button, clear of the phone's cutouts as the pad is.
+func _place_team_button() -> void:
+	var in_from_right := pad.room("right")
+	var up_from_bottom := pad.room("bottom")
+	team_button.offset_left = -178 - in_from_right
+	team_button.offset_right = -22 - in_from_right
+	team_button.offset_top = -320 - up_from_bottom
+	team_button.offset_bottom = -236 - up_from_bottom
+	pad.queue_redraw()
 
 
 ## The temperament whose hour a fight begun here and now is in: the night's wherever the sky is night.

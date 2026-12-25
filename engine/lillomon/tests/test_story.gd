@@ -4031,3 +4031,27 @@ func test_the_grass_is_calm_for_a_few_steps_after_a_wild_fight() -> void:
 			break
 	assert_true(met, "after it the grass is the grass again")
 	game.battle_view.visible = false
+
+
+func test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side() -> void:
+	var plain := [game.pad.pad_centre(), game.pad.action_centre(), game.team_button.offset_right, game.team_button.offset_bottom]
+	assert_eq([game.pad.room("left"), game.pad.room("right"), game.pad.room("bottom")], [0.0, 0.0, 0.0], "a plain screen pushes nothing in")
+	var cut := {"margin_left": 96, "margin_right": 120, "margin_bottom": 60}
+	for side: String in cut:
+		game.pad.safe.add_theme_constant_override(side, cut[side])
+	game._place_team_button()
+	var size: Vector2 = game.pad.size
+	assert_gte(game.pad.pad_centre().x - LillomonPad.RADIUS, float(cut.margin_left), "the pad is inside the left cutout")
+	assert_lte(game.pad.action_centre().x + LillomonPad.ACTION_RADIUS, size.x - cut.margin_right, "the action button inside the right one")
+	assert_lte(game.pad.action_centre().y + LillomonPad.ACTION_RADIUS, size.y - cut.margin_bottom, "and over the bar at the foot")
+	assert_lte(game.pad.pad_centre().y + LillomonPad.RADIUS, size.y - cut.margin_bottom)
+	assert_lte(game.pad.run_centre().x + LillomonPad.RUN_RADIUS, size.x - cut.margin_right, "the run switch with it")
+	assert_lte(game.team_button.offset_right, -float(cut.margin_right), "the Team button is inside the right cutout")
+	assert_lte(game.team_button.offset_bottom, -float(cut.margin_bottom))
+	assert_eq(game.team_button.offset_right - game.team_button.offset_left, 156.0, "at its own size")
+	assert_lt(game.team_button.offset_bottom, plain[3], "and it moved up with the action button under it")
+	for side: String in cut:
+		game.pad.safe.add_theme_constant_override(side, LilloSafeArea.MINIMUM)
+	game._place_team_button()
+	assert_eq([game.pad.pad_centre(), game.pad.action_centre(), game.team_button.offset_right, game.team_button.offset_bottom], plain, "with the cutout gone everything is back")
+

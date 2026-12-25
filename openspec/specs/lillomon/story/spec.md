@@ -1326,6 +1326,17 @@ touches.
 - **WHEN** the touch is on the Team button or on the pad **THEN** the button takes it, or the pad steers as before
 - *Verifies:* `test_a_touch_anywhere_on_the_map_steers_towards_its_side_of_the_player`
 
+### Requirement: The controls keep clear of the phone's cutouts
+
+The pad, the A button, the run switch and the Team button SHALL sit inside the screen's safe area, as
+the goal line, the minimap, the talk and the fight do: a camera hole, rounded corners or a system bar on
+any side pushes them in by what it takes, upright or sideways, and a plain screen leaves them where they were.
+
+#### Scenario: a cutout on a side
+- **WHEN** the safe area keeps room on the left, the right and the foot of the screen **THEN** the pad, the A button, the run switch and the Team button are wholly inside it, the Team button at its own size
+- **WHEN** it keeps none **THEN** they are where a plain screen has them
+- *Verifies:* `test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side`
+
 ### Requirement: The maps follow the town
 
 The maps SHALL join as the real places do: the Humedal leads to Barrio del Puerto and the Puerto to
