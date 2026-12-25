@@ -201,15 +201,11 @@ func _offer_swap(newcomer: LillomonMonster) -> void:
 	dialog.ask("", "", [asked], [texts.t("yes"), texts.t("not_now")], 1)
 	var picked: int = await dialog.answered
 	if picked == 0:
-		pad.visible = false
-		team_button.visible = false
-		goal.visible = false
+		_cover_world()
 		screens.show_newcomer(save, save.box.find(newcomer))
 		await screens.team_closed
 		screens.close()
-		_show_goal()
-		pad.visible = true
-		team_button.visible = true
+		_uncover_world()
 		_keep()
 	world.locked = false
 

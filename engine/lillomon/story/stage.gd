@@ -436,22 +436,33 @@ func _rematch_today() -> String:
 	return save.rematch_with(_day()) if save.rematch_due(_day()) else ""
 
 
-## The team screen, from the world: who goes first, and the bag.
-func _open_team() -> void:
-	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
-		return
+## Clears the map for a sheet that covers it: the player stops, and the pad, the Team button and
+## the goal line go. `_uncover_world` brings them back.
+func _cover_world() -> void:
 	world.locked = true
 	pad.release()
 	pad.visible = false
 	team_button.visible = false
 	goal.visible = false
+
+
+## The map again once the sheet over it has closed, with the Team button if `with_team`.
+func _uncover_world(with_team := true) -> void:
+	_show_goal()
+	pad.visible = true
+	team_button.visible = with_team
+	world.locked = false
+
+
+## The team screen, from the world: who goes first, and the bag.
+func _open_team() -> void:
+	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
+		return
+	_cover_world()
 	screens.show_team(save)
 	await screens.team_closed
 	screens.close()
-	_show_goal()
-	pad.visible = true
-	team_button.visible = true
-	world.locked = false
+	_uncover_world()
 	_keep()
 
 
@@ -459,18 +470,11 @@ func _open_team() -> void:
 func _open_atlas() -> void:
 	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
 		return
-	world.locked = true
-	pad.release()
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
+	_cover_world()
 	screens.show_atlas(save, true)
 	await screens.team_closed
 	screens.close()
-	_show_goal()
-	pad.visible = true
-	team_button.visible = save.started()
-	world.locked = false
+	_uncover_world(save.started())
 
 
 ## Moves to another map through a short fade.

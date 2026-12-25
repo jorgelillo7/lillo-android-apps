@@ -150,18 +150,11 @@ func _interacted(kind: String, id: String) -> void:
 				await _javi(who)
 			elif who.has("shop"):
 				await _say(who.get("name", id), _face(who), "shop")
-				pad.release()
-				pad.visible = false
-				team_button.visible = false
-				goal.visible = false
-				world.locked = true
+				_cover_world()
 				screens.show_shop(save, who.shop)
 				await screens.shop_closed
 				screens.close()
-				_show_goal()
-				pad.visible = true
-				team_button.visible = true
-				world.locked = false
+				_uncover_world()
 				_keep()
 			elif who.get("vet", false):
 				save.rest(world.map, world.player_at)

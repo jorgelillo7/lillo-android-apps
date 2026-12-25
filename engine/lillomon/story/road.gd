@@ -101,9 +101,7 @@ func _play_darts() -> void:
 		world.locked = false
 		return
 	var rival: String = DARTS_RIVALS[picked]
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
+	_cover_world()
 	darts.start(texts.t("name_" + rival))
 	var mine: Array = await darts.finished
 	var theirs: Array = []
@@ -112,10 +110,7 @@ func _play_darts() -> void:
 	darts.show_rival(theirs)
 	await darts.closed
 	darts.visible = false
-	pad.visible = true
-	team_button.visible = save.started()
-	world.locked = false
-	_show_goal()
+	_uncover_world(save.started())
 	await _darts_played(rival, LillomonDarts.total(mine), LillomonDarts.total(theirs))
 
 
@@ -309,10 +304,7 @@ func _end_the_way() -> void:
 	LillomonSound.music(TUNES.get(STAGE_REST[0], "campo"))
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
-	world.locked = true
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
+	_cover_world()
 	screens.show_lillostela(save)
 	await screens.lillostela_closed
 	screens.close()
@@ -521,18 +513,11 @@ static func last_stamp() -> String:
 
 ## The end of the demo, until the player goes on.
 func _demo_end() -> void:
-	pad.release()
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
-	world.locked = true
+	_cover_world()
 	screens.show_demo_end(save, str(ProjectSettings.get_setting("application/config/version")))
 	await screens.demo_closed
 	screens.close()
-	pad.visible = true
-	team_button.visible = true
-	world.locked = false
-	_show_goal()
+	_uncover_world()
 
 
 ## Aunt Tere tells what a lillomon is, over the whole screen.
