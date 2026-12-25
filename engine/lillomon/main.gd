@@ -28,7 +28,7 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"avalon": "campo", "paracuellos": "barrio", "control": "etapa", "cuesta": "campo", "berrocales": "humedal",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
-	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "pan_era": "barrio",
+	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "salon", "pan_era": "barrio",
 	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo",
 	"lago": "humedal", "feria": "barrio", "bruja": "galeria", "rusa": "barrio", "noria": "barrio",
@@ -2203,11 +2203,10 @@ static func hall_of(who: Dictionary, map: String) -> String:
 	return who.get("scene", SCENES.get(map, LEADER_SCENE) if who.get("grade", false) else LEADER_SCENE)
 
 
-## Pictures of fights under the sky, and the roofed maps that are open to it or have no picture of
-## their own room yet: a fight under a roof shows none of the first anywhere else.
+## Pictures of fights under the sky, and the roofed maps that are open to it: a fight under a roof
+## shows none of the first anywhere else.
 const OPEN_AIR := ["campo", "humedal", "vega", "barrio", "estacion", "maqueta", "pista"]
 const COURTYARDS := ["claustro"]
-const ROOMS_WITHOUT_A_PICTURE := ["chalet"]
 
 
 ## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.

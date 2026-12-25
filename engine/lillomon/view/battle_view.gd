@@ -80,6 +80,9 @@ const TRAINER_PIXEL := 6
 const TRAINER_TALL := 320.0
 ## The width round the middle of a trainer, head and chest, that a status box never covers.
 const TRAINER_CLEAR := 150.0
+## A figure wider than this is two people side by side, with a head near each edge: the foe's box
+## on a sideways screen ends before the whole of it.
+const TRAINER_PAIR := 240.0
 ## The space between two things that must not touch, sideways.
 const APART := 8.0
 const ARENA_GAP := 16
@@ -415,7 +418,8 @@ func _trainer_size() -> Vector2:
 ## Where things go across a screen `wide` on its side, with `left` and `right` kept clear at its
 ## ends: the width of each status box ("mine", "foe"), how far left of its half the foe's starts
 ## ("pull") and the middle of a trainer `figure` wide, from the left of their creature ("trainer").
-## The trainer stands whole on the screen, and the foe's box ends before their head and chest.
+## The trainer stands whole on the screen, and the foe's box ends before their head and chest, or
+## before the whole figure when it is a pair.
 static func wide_seats(wide: float, left: float, right: float, figure: float) -> Dictionary:
 	var half := wide / 2.0 - CARD_GAP
 	var seats := {"mine": minf(WIDE_BOX, half), "foe": minf(WIDE_BOX, half), "pull": 0.0, "trainer": 0.0, "mine_most": wide / 2.0 - CARD_MARGIN, "foe_most": wide / 2.0 - CARD_MARGIN}
@@ -426,7 +430,7 @@ static func wide_seats(wide: float, left: float, right: float, figure: float) ->
 	var creature := foe_side + (side - SPRITE * PIXEL) / 2.0
 	var middle := minf(creature + SPRITE * PIXEL + 60.0, wide - APART - figure / 2.0)
 	seats.trainer = middle - creature
-	var end := middle - minf(figure, TRAINER_CLEAR) / 2.0 - APART
+	var end := middle - (figure if figure > TRAINER_PAIR else minf(figure, TRAINER_CLEAR)) / 2.0 - APART
 	# Both boxes share what is left of the trainer; the player's has more to tell.
 	seats.foe = minf(WIDE_BOX, (end - left - APART) * 0.46)
 	seats.pull = foe_side - (end - seats.foe)

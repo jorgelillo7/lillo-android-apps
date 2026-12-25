@@ -946,7 +946,7 @@ plays a rematch a day at his court.
 - *Verifies:* `test_the_big_match_is_played_at_meco_against_two_and_pays_once`
 
 #### Scenario: the picture behind a special fight
-- **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard or a room listed as having no picture yet; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
+- **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
 - *Verifies:* `test_every_special_fight_has_a_picture_of_its_place_behind_it`
 
 ### Requirement: Three games side by side

@@ -865,7 +865,7 @@ func test_every_special_fight_has_a_picture_of_its_place_behind_it() -> void:
 			var special: bool = who.has("stamp") or who.get("grade", false) or who.get("boss", false) or who.has("stage")
 			var scene: String = Game.hall_of(who, map) if special else Game.fight_scene(map, false)
 			assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % scene), "%s fights before a picture that exists" % who.id)
-			if roofed.call(map) and not Game.COURTYARDS.has(map) and not Game.ROOMS_WITHOUT_A_PICTURE.has(map):
+			if roofed.call(map) and not Game.COURTYARDS.has(map):
 				assert_false(Game.OPEN_AIR.has(scene), "%s fights under a roof, not before %s" % [who.id, scene])
 			elif special and not roofed.call(map) and not who.has("stamp"):
 				assert_true(Game.OPEN_AIR.has(scene), "%s fights in the open, not before %s" % [who.id, scene])
@@ -873,7 +873,7 @@ func test_every_special_fight_has_a_picture_of_its_place_behind_it() -> void:
 	assert_gt(seen, 100)
 	assert_eq(Game.hall_of(Game.BIG_MATCH, Game.BIG_MATCH_COURT[0]), "pista", "the Big Match is played on a court")
 	assert_true(Game.OPEN_AIR.has("pista") and ResourceLoader.exists("res://assets/battle/pista.png"))
-	for map: String in Game.ROOMS_WITHOUT_A_PICTURE + Game.COURTYARDS:
+	for map: String in Game.COURTYARDS:
 		assert_true(roofed.call(map), "%s is listed because it has a roof" % map)
 	assert_true(ResourceLoader.exists("res://assets/battle/telar.png"))
 
