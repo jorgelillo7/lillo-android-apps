@@ -61,6 +61,12 @@ var _column: VBoxContainer
 var scene := "campo"
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
+## How wide a figure of one person is for its height; a wider picture holds more than one.
+const ONE_WIDE := 0.6
+## foe -> the id of whoever calls it out, when the foes are brought by more than one: their
+## `_sends` lines are said in turn as each comes out.
+var callers := {}
+var _called := 0
 ## Pixels of the screen for each of the walking sheet's, when that stands in for the trainer's figure.
 const TRAINER_PIXEL := 6
 ## How tall a trainer's figure stands.
@@ -365,6 +371,9 @@ func _trainer_figure(tall: float) -> TextureRect:
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Centred on one spot, so a wide figure's head is as clear of the creature as a narrow one's.
 	var left: float = (_seats.trainer if _wide() else tall - 26.0) - figure.size.x / 2.0
+	if not _wide():
+		# Upright there is no room to the right: a picture of two keeps the right edge of one.
+		left -= maxf(0.0, figure.size.x - figure.size.y * ONE_WIDE) / 2.0
 	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
@@ -1139,6 +1148,11 @@ func _on_next(e: Dictionary) -> void:
 	_refresh("foe")
 	_slide_in("foe")
 	await _say(texts.t("foe_next") % battle.foe.name())
+	var caller: String = callers.get(battle.foe, "")
+	var calls: Array = texts.lines(caller + "_sends") if caller != "" else []
+	if not calls.is_empty():
+		await _say(str(calls[_called % calls.size()]) % battle.foe.name())
+		_called += 1
 
 
 ## The treat is held out: the creature hops up and joins, or eats it and goes.

@@ -930,6 +930,10 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonAtlas.SEEN + "rivas"] = true
 	assert_eq(save.goal()[0], "goal_carrizo")
 	save.stamps.append("carrizo")
+	assert_eq(save.goal()[0], "goal_vallecas", "the eighth brings the shears, and the brush west of the cliffs is cut")
+	save.flags[LillomonAtlas.SEEN + "villa"] = true
+	assert_eq(save.goal()[0], "goal_barrio")
+	save.stamps.append("barrio")
 	assert_eq(save.goal()[0], "goal_end", "with every stamp of the version, the road so far is the player's")
 
 
@@ -2217,7 +2221,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 86)
+	assert_eq(ids.size(), 104)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2350,3 +2354,36 @@ func test_a_creature_not_drawn_yet_is_stood_in_for_by_a_drawn_one_wherever_it_is
 		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1, "one level lower")
 	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("claustro", "opositor"), "chispin"), 40)
 	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "pregonal"), "and so do a beaten trainer's in a rematch")
+
+
+func test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand() -> void:
+	assert_eq(LillomonDarts.points(Vector2.ZERO), 50)
+	assert_eq([LillomonDarts.points(Vector2(0.3, 0)), LillomonDarts.points(Vector2(0, 0.5)), LillomonDarts.points(Vector2(-0.7, 0)), LillomonDarts.points(Vector2(0, -0.95))], [25, 10, 5, 2])
+	assert_eq(LillomonDarts.points(Vector2(0.8, 0.8)), 0, "off the board")
+	assert_eq(LillomonDarts.mark(0.0), Vector2.ZERO, "the mark goes through the middle")
+	var furthest := 0.0
+	var crossings := 0
+	var before := 1.0
+	for i in 400:
+		var far := LillomonDarts.mark(i * 0.025).length()
+		furthest = maxf(furthest, far)
+		if far < 0.12 and before >= 0.12:
+			crossings += 1
+		before = far
+	assert_gt(furthest, 1.0, "and past the edge, where a dart is lost")
+	assert_gt(crossings, 5, "it comes back to the middle again and again")
+	assert_eq(LillomonDarts.rival_points("primo_ruben", 0.0), 50)
+	assert_eq(LillomonDarts.rival_points("primo_ruben", 0.999), 0)
+	var sums := {}
+	var lost := {}
+	for rival: String in LillomonDarts.HANDS:
+		sums[rival] = 0
+		lost[rival] = 0
+		for i in 100:
+			var worth := LillomonDarts.rival_points(rival, i / 100.0)
+			sums[rival] += worth
+			lost[rival] += 1 if worth == 0 else 0
+	assert_almost_eq(float(sums.primo_ruben), float(sums.primo_fabio), 200.0, "the two are as good as each other")
+	assert_gt(lost.primo_ruben, lost.primo_fabio + 10, "one throws without looking")
+	assert_lt(float(sums.primo_fabio) / 100.0, 25.0, "and a steady hand on the second ring beats either")
+	assert_eq(LillomonDarts.total([50, 25, 0]), 75)

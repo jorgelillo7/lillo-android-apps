@@ -8,7 +8,7 @@ The top row is the person seen from the front and then facing right, the bottom 
 and then facing left; each view is standing, one step, the other step. The template lays a
 mannequin in every box, built from the person's entry in tools/generate_actors.py (build, skin,
 hair and clothes): a head box and a body box in the proportions of the build, which is what tells
-a child from an adult from an elder. The approved hero goes with every request as the second
+a short one from a grown-up from an elder. The approved hero goes with every request as the second
 reference, so the whole cast shares her pixel size, outline and shading.
 
 The hero herself (chica) was drawn first, in two sheets of two views and frames of 32 x 48;
@@ -47,25 +47,28 @@ SHADOW = (42, 43, 53, 102)
 
 ## build -> (height, head height, head width, body width) in art pixels, hair included in the head.
 BUILDS = {
-    "child": (44, 22, 20, 16),
-    "teen": (48, 20, 20, 16),
+    "short": (44, 22, 20, 16),
+    "slight": (48, 20, 20, 16),
     "adult": (52, 19, 18, 18),
     "tall": (56, 19, 18, 18),
     "heavy": (52, 19, 20, 24),
     "elder": (48, 18, 18, 18),
     "small": (38, 20, 19, 15),
+    "grown-up": (52, 19, 18, 18),
 }
 PROPORTIONS = {
-    "child": "a child, about two heads tall: a big round head on a small body",
-    "teen": "a teenager, a little over two heads tall",
-    "adult": "an adult, about two and three quarter heads tall: clearly taller than a child, with a smaller head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
-    "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
-    "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "short": "short, about two heads tall: a big round head on a small body",
+    "slight": "slight of build, a little over two heads tall",
+    "adult": "an adult, about two and three quarter heads tall: clearly taller than the short ones, with a smaller head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
     "elder": "an elderly person, shorter than the other adults, the back a little stooped and the head carried forward",
-    "small": "a small child, clearly shorter than the other children, a big round head on a short little body, as the mannequin shows",
+    "small": "very short, clearly shorter than the other short ones, a big round head on a short little body, as the mannequin shows",
+    "grown-up": "a grown-up, about two and three quarter heads tall: clearly taller than the short ones, with a smaller head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
 }
 ## The people whose build the game's story fixes, whatever the code drawing used.
-BUILD_OF = {"chica": "child", "chico": "child", "rival": "child", "gabriel": "small", "arturo": "small"}
+BUILD_OF = {"chica": "short", "chico": "short", "rival": "short", "gabriel": "small", "arturo": "small",
+            "primo_ruben": "grown-up", "primo_fabio": "grown-up"}
 
 STYLE = (
     "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
@@ -151,23 +154,29 @@ WHO = {
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
-    "amaya": ("a calm bookish teenager, a girl with light brown hair up in a short messy ponytail with a red bow, a pink tartan shirt, "
+    "amaya": ("a calm bookish character, slight of build, with light brown hair up in a short messy ponytail with a red bow, a pink tartan shirt, "
         "a long green patchwork skirt down to her feet, brown boots, an open book held in her hands"),
-    "ruben": ("a cocky cheerful teenager, a boy with light sandy-brown tousled hair (brown, never red or ginger) and a long fringe, a plain red T-shirt with a small orange "
+    "ruben": ("a cocky cheerful character, slight of build, with light sandy-brown tousled hair (brown, never red or ginger) and a long fringe, a plain red T-shirt with a small orange "
         "flame shape on the chest, light blue jeans, bright blue trainers, a small build of coloured toy bricks in one hand"),
-    "bruno": ("a deadpan child, a boy with short brown curly hair, a light blue striped shirt, beige trousers, dark trainers, "
+    "bruno": ("a deadpan character, short and slight, with short brown curly hair, a light blue striped shirt, beige trousers, dark trainers, "
         "holding a plain orange handheld game console in both hands"),
-    "emma": ("a cheerful lively teenager, a girl with dark blond hair in one big round bun on top of her head with a black ribbon, "
+    "emma": ("a cheerful lively character, slight of build, with dark blond hair in one big round bun on top of her head with a black ribbon, "
         "a dot of green and red party face paint by one eye, a loose black long-sleeved top, loose black trousers with a thin "
         "gold belt, bright multicoloured trainers, a plain phone held in one hand; the black clothes keep a lighter grey edge"),
-    "gabriel": ("a small child, a boy, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
+    "gabriel": ("a very short character, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
         "beige trousers, dark shoes, a long plain wooden stick held upright in one hand"),
     "amparo": ("Amparo, a retired air-traffic controller in her sixties who leads a town's trainers and still talks like the tower: a neat silver bob, a slim headset with a small microphone resting round her neck, a navy cardigan over a white blouse, a sky-blue neckerchief, a small paper-aeroplane brooch, grey trousers, sensible shoes, binoculars hanging on a strap"),
     "fulgencio": ("Fulgencio, the old beadle of a university, who has every key and turns off every light: a thin upright man in his late sixties, bald on top with a short fringe of white hair round the sides, bushy white eyebrows, a neat white moustache, small round gold-rimmed spectacles, a long deep brick-red porter's jacket with one row of plain round brass buttons and no badge, crest or emblem, a white shirt and a plain dark grey tie, charcoal grey trousers, polished black shoes, a big iron ring of old keys hanging from his belt at his hip, an old brass lantern carried low in one hand at his side, the same lantern in the same hand in all twelve frames"),
     "casimiro": ("Casimiro, the plasterer of a hill village who has plastered every white wall in sight, unhurried and dry-humoured: a broad, sturdy, sun-weathered man in his fifties with thick forearms, short dark hair greying at the temples under a dark brown flat cap, grey stubble on a square jaw, a plain cream short-sleeved work shirt, faded denim-blue work dungarees, both dusted and spattered with white plaster from cap to boots, tan leather work boots white with dust, a flat steel plastering trowel with a wooden handle held low in one hand, the same trowel in the same hand in all twelve frames"),
-    "arturo": ("a small child, a boy, cheerful with a big grin, short brown hair, a red cape tied at the neck and hanging down his back over a navy blue sweatshirt with one plain five-point yellow star on the chest and nothing else on it, grey trousers, white trainers, a little toy boat built of plain red and white blocks with no logo and no text held up proudly in both hands, the boat held in both hands in front of his chest in all twelve frames, the cape behind him"),
+    "arturo": ("a very short character, cheerful with a big grin, short brown hair, a red cape tied at the neck and hanging down his back over a navy blue sweatshirt with one plain five-point yellow star on the chest and nothing else on it, grey trousers, white trainers, a little toy boat built of plain red and white blocks with no logo and no text held up proudly in both hands, the boat held in both hands in front of his chest in all twelve frames, the cape behind him"),
     "reme": ("Reme, who keeps the bird hide of a lagoon and asks everyone for silence: clearly a woman, a wiry woman in her sixties with a short grey bob under an olive bucket hat, small binoculars on a strap round her neck, a khaki field vest with many pockets over a cream shirt, dark green trousers tucked into green rubber boots, a small field notebook in one hand, calm sharp eyes and a half smile, the notebook in the same hand in all twelve frames"),
     "candela": ("Candela, the baker of a farming town who has the first oven lit before dawn, cheerful and sturdy: clearly a woman, a sturdy cheerful baker of about fifty with a round rosy face and a wide smile, chestnut hair gathered under a white headscarf, the sleeves of a brick-red blouse rolled to the elbows, forearms dusted white with flour, a long white apron dusted with flour over brown trousers, brown shoes, a round golden loaf of bread held low against her hip in one hand, the same loaf in the same hand in all twelve frames"),
+    "primo_ruben": ("Rubén, one of two cousins who run the darts at a neighbourhood bar, relaxed and easy-going: clearly a "
+        "grown-up man, dark hair combed straight back into a small bun at the back of his head, a full dark beard, a plain "
+        "cream T-shirt with no print, blue jeans, brown shoes, nothing in his hands"),
+    "primo_fabio": ("Fabio, his cousin, with an easy half smile: clearly a grown-up man, thick dark curly hair, clean-shaven, "
+        "an open black hooded jacket with thin white piping down the front edges and along the sleeves over a plain black "
+        "T-shirt with no print, dark trousers, white trainers, nothing in his hands"),
     "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
         "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
         "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "

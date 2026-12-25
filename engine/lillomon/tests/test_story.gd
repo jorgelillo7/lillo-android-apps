@@ -2865,7 +2865,7 @@ func test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not
 	var map: String = last[0]
 	var leader: Dictionary = last[1]
 	game.screens.close()
-	game.save.party = [LillomonMonster.new("acequion", 45), LillomonMonster.new("hornazo", 45)]
+	game.save.party = [LillomonMonster.new("murallon", 58), LillomonMonster.new("cardonal", 58)]
 	game.save.stamps = game.STAMPS.filter(func(s: String) -> bool: return s != "" and s != leader.stamp)
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
 	for id: String in leader.get("needs", []):
@@ -3155,7 +3155,7 @@ func test_the_baby_s_fight_hurts_rewards_and_traps_nobody() -> void:
 		assert_eq(JSON.stringify(game.save.to_dict()), before, "nothing of the game has changed: no hurt, no experience, no money, no flag")
 	for language: String in ["es", "en"]:
 		var texts := LillomonTexts.for_language(language)
-		for key: String in ["bebe", "bebe_ask", "bebe_no", "bebe_plays", "name_bebe", "parlotin_chalet", "map_chalet", "sign_chalet", "sign_panera", "sign_padel"]:
+		for key: String in ["bebe", "bebe_ask", "bebe_no", "bebe_plays", "name_bebe", "parlotin_chalet", "map_chalet", "sign_chalet", "sign_pan_era", "sign_padel"]:
 			assert_ne(texts.t(key), key)
 		assert_eq(texts.t("map_chalet"), "Chalet Lillomon")
 
@@ -3168,7 +3168,7 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	game.save.rest("lossantos", Vector2i(5, 5))
 	game.today = 100
 	game._enter_world()
-	game._travel("panera", Vector2i(2, 4), "up")
+	game._travel("pan_era", Vector2i(8, 4), "up")
 	await _play(_free)
 	var money: int = game.save.money
 	game.save.party[0].hp = 3
@@ -3195,9 +3195,9 @@ func test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake() -> void
 	await _play(func() -> bool: return game.dialog.visible)
 	await _play(_free)
 	assert_eq(game.save.party[0].hp, 3, "a clock put back brings no doughnut")
-	assert_true(LillomonMaps.MAPS.panera.npcs.all(func(n: Dictionary) -> bool: return not n.has("shop") and not n.has("vet") and not n.has("team")), "nobody serves or fights in the café")
+	assert_true(LillomonMaps.MAPS.pan_era.npcs.all(func(n: Dictionary) -> bool: return not n.has("shop") and not n.has("vet") and not n.has("team")), "nobody serves or fights in the café")
 	for language: String in ["es", "en"]:
-		for key: String in ["sign_rosquillas", "rosquilla_eaten", "rosquilla_gone", "sign_pizarra", "sign_panera_pan", "map_panera"]:
+		for key: String in ["sign_rosquillas", "rosquilla_eaten", "rosquilla_gone", "sign_pizarra", "sign_pan_era_pan", "map_pan_era"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
@@ -3243,3 +3243,90 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 		for key: String in ["road_needs_barca", "got_tijeras", "saw_martinebla", "sign_valla", "goal_rivas", "goal_carrizo", "stamp_carrizo", "item_tijeras", "map_riosur", "map_rivas", "map_cantiles", "map_observatorio"]:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
+
+func test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper() -> void:
+	game.screens.close()
+	game.save.party = [LillomonMonster.new("murallon", 60), LillomonMonster.new("cardonal", 60)]
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_barca": true, "has_tijeras": true}
+	game._enter_world()
+	var lead := LillomonMaps.npc("bar", "primo_ruben")
+	_talk_to("bar", "primo_fabio")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("primo_ruben_wait"), "whoever is spoken to, it is the one fight, and it waits for the helpers")
+	await _play(_free)
+	var popcorn: int = game.save.bag.get("palomitas", 0)
+	game._darts_played("primo_fabio", 10, 60)
+	await _play(_free)
+	assert_false(game.save.flags.get(game.DARTS_WON, false), "a game lost is only a game")
+	game._darts_played("primo_ruben", 30, 30)
+	await _play(_free)
+	assert_false(game.save.flags.get(game.DARTS_WON, false), "and so is a tie")
+	game._darts_played("primo_ruben", 60, 10)
+	await _play(_free)
+	assert_true(game.save.flags.get(game.DARTS_WON, false))
+	assert_eq(game.save.bag.get("palomitas", 0), popcorn + 3, "the first win has its prize")
+	game._darts_played("primo_fabio", 60, 10)
+	await _play(_free)
+	assert_eq(game.save.bag.get("palomitas", 0), popcorn + 3, "and only the first")
+	assert_false(game.ready_for(lead, game.save.flags), "the first helper is still to be fought")
+	game.save.flags.erase(game.DARTS_WON)
+	_talk_to("bar", "tabernero")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("tabernero_cola"), "the barman hands over the glass")
+	await _play(_free)
+	assert_true(game.save.flags.get(game.COLA_CARRIED, false))
+	_talk_to("bar", "tabernero")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_ne(game.dialog._lines, game.texts.lines("tabernero_cola"), "once")
+	await _play(_free)
+	_talk_to("bar", "primo_fabio")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("primo_fabio_cola"), "it has to be the regular one")
+	await _play(_free)
+	assert_true(game.save.flags.get(game.COLA_DONE, false) and not game.save.flags.has(game.COLA_CARRIED))
+	game.save.flags["beat_apuntadora"] = true
+	assert_true(game.ready_for(lead, game.save.flags))
+	_talk_to("bar", "primo_fabio")
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.trainer, "primos", "the two stand behind their creatures")
+	assert_eq(game.battle_view.callers.size(), lead.team.size())
+	var called: Array = game.battle_view.battle.foes.map(func(foe: LillomonMonster) -> String: return game.battle_view.callers[foe])
+	assert_eq(called, lead.turns, "each creature is called out by its own")
+	game.screens.close()
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	assert_eq(game.save.stamps.back(), "barrio")
+	assert_true(game.save.flags.get("has_pulsera", false) and game.save.flags.get("has_figura", false), "with the wristband and the printed keepsake")
+	assert_true(game.battle_view.callers.is_empty(), "and the next fight has nobody calling")
+	game.screens.demo_closed.emit()
+	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	_talk_to("bar", "primo_fabio")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("primo_fabio"), "beaten, each has his own words")
+	await _play(_free)
+
+
+func test_three_darts_are_thrown_at_the_board_with_the_action_button() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo"]
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game._enter_world()
+	game._travel("bar", Vector2i(2, 2), "up")
+	await _play(_free)
+	game.world.interact()
+	await _play(func() -> bool: return game.darts.visible)
+	assert_true(game.world.locked and not game.pad.visible, "the board has the screen")
+	for dart in LillomonDarts.THROWS:
+		assert_eq(game.darts._landed.size(), dart)
+		game._action()
+		assert_eq(game.darts._landed.size(), dart + 1, "the action button throws")
+		game._action()
+		assert_eq(game.darts._landed.size(), dart + 1, "one dart at a time")
+		await _play(func() -> bool: return game.darts._wait <= 0.0 or not game.darts.visible)
+	await _play(func() -> bool: return not game.darts.visible, "lagarroca", 6000)
+	await _play(_free)
+	assert_true(game.pad.visible and not game.world.locked, "and the bar is walked again")
+	for language: String in ["es", "en"]:
+		for key: String in ["darts_ask", "darts_help", "darts_prize", "got_cola", "got_pulsera", "got_figura", "goal_vallecas", "goal_barrio", "stamp_barrio", "item_pulsera", "map_bar", "road_needs_carrizo", "maleza_opened"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)

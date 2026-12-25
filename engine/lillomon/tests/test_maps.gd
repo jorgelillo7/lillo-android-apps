@@ -212,7 +212,7 @@ func test_every_trainer_has_a_first_name_a_figure_and_a_portrait() -> void:
 			var key: String = "name_" + n.get("name", n.id)
 			assert_eq(LillomonTexts.WORDS.es[key], LillomonTexts.WORDS.en[key], "%s goes by a name, not by a trade" % n.id)
 			assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % n.actor), "%s walks" % n.id)
-			assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % n.actor), "%s stands behind their creature" % n.id)
+			assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % n.get("figure", n.actor)), "%s stands behind their creature" % n.id)
 			var faces := [n.id, n.get("name", ""), n.actor].filter(func(face: String) -> bool:
 				return ResourceLoader.exists("res://assets/portraits/%s.png" % face))
 			assert_false(faces.is_empty(), "%s speaks with a face" % n.id)
@@ -631,7 +631,7 @@ func test_every_stamp_is_reached_by_any_starter_alone() -> void:
 	assert_gte(leaders.size(), 2)
 	for starter: String in LillomonBestiary.STARTERS:
 		var alone := [LillomonMonster.new(starter, LillomonMaps.LEADER_BASE)]
-		var seen := _reached(func(o: Dictionary) -> bool: return not LillomonField.openers(alone, o).is_empty())
+		var seen := _reached(func(o: Dictionary) -> bool: return o.has("item") or not LillomonField.openers(alone, o).is_empty())
 		for leader: Array in leaders:
 			var by := false
 			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -655,7 +655,7 @@ func test_a_closed_room_is_never_a_trap() -> void:
 	var rooms := 0
 	for id: String in LillomonMaps.MAPS:
 		for o: Dictionary in LillomonMaps.obstacles(id):
-			for e: String in o.elements:
+			for e: String in o.get("elements", []):
 				assert_true(elements.has(e), "%s asks for %s, an element some technique has" % [o.id, e])
 			for language: String in ["es", "en"]:
 				for part: String in ["_face", "_hint", "_strength", "_opened"]:
@@ -750,7 +750,7 @@ func test_a_side_reward_opens_only_for_a_last_form_s_own_technique() -> void:
 				if not nobody.has([map, Vector2i(f.at[0], f.at[1])]):
 					behind += 1
 			assert_gte(behind, 1, "something lies behind %s" % o.id)
-	assert_eq(sides, 8)
+	assert_eq(sides, 9)
 	var rival := LillomonMaps.npc("puente", "izan_puente")
 	for starter: String in LillomonBestiary.STARTERS:
 		var team: Array = load("res://main.gd").team_of(rival, starter)
@@ -1072,17 +1072,12 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	var game: Script = load("res://main.gd")
 	var reme := LillomonMaps.npc("observatorio", "reme")
 	assert_eq([reme.stamp, reme.key, reme.needs], ["carrizo", "tijeras", ["anillador", "censista"]])
-	assert_eq(game.last_stamp(), "carrizo")
 	var team: Array = game.challenge_team(reme, "chispin", 7, "normal")
 	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), REME, "five different creatures, three of them stood in for until they are drawn")
 	var names := {}
 	for member: Array in team:
 		names[member[0]] = true
 	assert_eq(names.size(), 5)
-	assert_true(LillomonMaps.MAPS.cantiles.exits.all(func(e: Dictionary) -> bool: return e.to == "rivas"), "the road west is not built: the cliffs lead only back")
-	for y: int in [9, 10]:
-		assert_false(LillomonMaps.walkable("cantiles", Vector2i(2, y)), "a works fence stands across it")
-		assert_eq(LillomonMaps.sign_at("cantiles", Vector2i(2, y)), "sign_valla")
 	var road := Vector2i(26, 9)
 	var top := _got_to("cantiles", road, false)
 	assert_true(top.has(Vector2i(22, 2)), "the cliff top is climbed by its stairs")
@@ -1094,3 +1089,59 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	assert_eq(LillomonMaps.tile("rivas", Vector2i(glimpse.at[0], glimpse.at[1])), "w", "what shows itself stands on the lagoon")
 	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % glimpse.picture))
 
+
+func test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar() -> void:
+	var eight := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo"]
+	assert_eq(LillomonAtlas.way("rivas", "bar", eight), ["rivas", "cantiles", "valdecarros", "villa", "albufera", "bar"])
+	assert_true(LillomonAtlas.way("cantiles", "valdecarros", eight.slice(0, 7)).is_empty(), "the road west asks for the stamp the shears come with")
+	for exit: Dictionary in LillomonMaps.MAPS.cantiles.exits:
+		if exit.to == "valdecarros":
+			assert_eq([exit.stamp, exit.notice], ["carrizo", "road_needs_carrizo"])
+	var brush: Dictionary = LillomonMaps.MAPS.valdecarros.obstacles[0]
+	assert_eq([brush.kind, brush.item], ["maleza", "tijeras"], "the brush is cut with the shears, not by a creature")
+	assert_false(brush.has("elements"))
+	var east := Vector2i(30, 8)
+	var west := Vector2i(1, 9)
+	assert_false(_got_to("valdecarros", east, false).has(west), "the brush closes the road")
+	assert_true(_got_to("valdecarros", east, false, ["maleza_valdecarros"]).has(west))
+	for map: String in ["valdecarros", "villa", "albufera", "palomeras", "tiopio"]:
+		assert_eq(LillomonAtlas.sheet_of(map), 5)
+	assert_eq(LillomonAtlas.outdoors("bar"), "albufera")
+	var game: Script = load("res://main.gd")
+	var lead := LillomonMaps.npc("bar", "primo_ruben")
+	var beside := LillomonMaps.npc("bar", "primo_fabio")
+	assert_eq([lead.stamp, lead.key, lead.needs, lead.partner], ["barrio", "pulsera", ["apuntadora", "camarero_bar"], "primo_fabio"])
+	assert_eq(beside.sides_with, "primo_ruben")
+	assert_false(beside.has("team"), "the two bring one team")
+	assert_eq(game.last_stamp(), "barrio")
+	assert_eq(lead.turns.size(), lead.team.size(), "each of the team has whoever calls it out")
+	assert_lte(lead.team.size(), 6)
+	for i in lead.turns.size():
+		assert_eq(lead.turns[i], ["primo_ruben", "primo_fabio"][i % 2], "and they take turns")
+	assert_true(ResourceLoader.exists("res://assets/trainers/%s.png" % lead.figure), "the two stand in one picture")
+	for who: Dictionary in [lead, beside]:
+		assert_eq(game.mark_of(lead), "leader")
+		assert_true(ResourceLoader.exists("res://assets/actors/%s.png" % who.actor))
+	assert_false(game.ready_for(lead, {}))
+	assert_false(game.ready_for(lead, {"beat_apuntadora": true}))
+	assert_true(game.ready_for(lead, {"beat_apuntadora": true, "beat_camarero_bar": true}))
+	for flag: String in [game.DARTS_WON, game.COLA_DONE]:
+		assert_true(game.ready_for(lead, {"beat_apuntadora": true, flag: true}), "%s stands for the second helper" % flag)
+		assert_false(game.ready_for(lead, {flag: true}), "the first helper is always fought")
+		assert_false(game.ready_for(lead, {"beat_camarero_bar": true, flag: true}))
+	var team: Array = game.challenge_team(lead, "chispin", 8, "normal")
+	var names := {}
+	for member: Array in team:
+		names[member[0]] = true
+	assert_eq(names.size(), team.size(), "no two of the team look alike")
+	var paqui := LillomonMaps.npc("tiopio", "paqui")
+	assert_true(paqui.has("team") and not paqui.has("stamp"), "the technician on the hill is one more trainer")
+	var glimpse: Dictionary = LillomonMaps.MAPS.tiopio.sightings[0]
+	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % glimpse.picture))
+	assert_eq(LillomonMaps.sign_at("bar", Vector2i(2, 1)), game.DARTS, "the dartboard hangs on the bar's wall")
+	for language: String in ["es", "en"]:
+		var told := LillomonTexts.for_language(language)
+		for who: String in ["primo_ruben", "primo_fabio"]:
+			assert_false(told.lines(who + "_sends").is_empty())
+			for line: String in told.lines(who + "_sends"):
+				assert_true("%s" in line, "each call names the creature")

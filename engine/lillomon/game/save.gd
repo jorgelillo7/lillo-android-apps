@@ -192,8 +192,10 @@ func best_level() -> int:
 func goal() -> Array:
 	if not flags.get("rival", false):
 		return ["goal_tere", 0, 0]
-	if stamps.has("carrizo"):
+	if stamps.has("barrio"):
 		return ["goal_end", 0, 0]
+	if stamps.has("carrizo"):
+		return ["goal_barrio" if flags.get(LillomonAtlas.SEEN + "villa", false) else "goal_vallecas", 0, 0]
 	if stamps.has("hogaza"):
 		return ["goal_carrizo" if flags.get(LillomonAtlas.SEEN + "rivas", false) else "goal_rivas", 0, 0]
 	if stamps.has("yeso"):

@@ -3,7 +3,7 @@
 
   .venv/bin/python engine/lillomon/tools/generate_actors.py --sheet out.png
 
-A person is a build (child, teen, adult, tall, heavy, elder), a hairstyle, an outfit and extras;
+A person is a build (short, slight, adult, tall, heavy, elder), a hairstyle, an outfit and extras;
 CAST lists them all. tools/art/people.py draws the walking sheets the game loads from these
 entries. `--sheet` writes the code drawings side by side: four 16x32 frames across and four rows
 down, facing down, right, up, left.
@@ -24,8 +24,8 @@ WHITE = (244, 244, 240)
 
 ## build -> head (width, height), torso half-width, arm width, torso rows, trouser rows, leg width
 BUILDS = {
-    "child": {"head": (10, 9), "half": 3, "arm": 1, "torso": 4, "leg": 1, "legw": 2},
-    "teen": {"head": (12, 10), "half": 3, "arm": 2, "torso": 5, "leg": 2, "legw": 2},
+    "short": {"head": (10, 9), "half": 3, "arm": 1, "torso": 4, "leg": 1, "legw": 2},
+    "slight": {"head": (12, 10), "half": 3, "arm": 2, "torso": 5, "leg": 2, "legw": 2},
     "adult": {"head": (12, 10), "half": 3, "arm": 2, "torso": 6, "leg": 3, "legw": 2},
     "tall": {"head": (12, 10), "half": 3, "arm": 2, "torso": 6, "leg": 4, "legw": 2},
     "heavy": {"head": (12, 10), "half": 4, "arm": 2, "torso": 6, "leg": 3, "legw": 3},
@@ -611,13 +611,13 @@ JEANS, NAVY, KHAKI, CHARCOAL = (60, 96, 170), (48, 60, 110), (150, 132, 96), (62
 ## id -> the person. The first block keeps the ids the maps already use as `actor`; the second are
 ## people of their own, each the `actor` of one npc or a few.
 CAST = {
-    "chico": {"build": "teen", "hair": BROWN, "style": "spiky", "top": (30, 176, 164), "outfit": "hoodie", "legs": JEANS, "extras": ["pack"], "pack": (214, 64, 58), "shoes": (236, 236, 240)},
-    "chica": {"build": "teen", "hair": DARK, "style": "ponytail", "top": (255, 206, 40), "outfit": "jacket", "legs": JEANS, "extras": ["pack"], "pack": (36, 150, 150), "shoes": (226, 85, 58)},
-    "rival": {"build": "teen", "skin": "tan", "hair": BLACK, "style": "curly", "top": (104, 62, 160), "outfit": "tracksuit", "legs": (40, 40, 54), "shoes": WHITE},
+    "chico": {"build": "slight", "hair": BROWN, "style": "spiky", "top": (30, 176, 164), "outfit": "hoodie", "legs": JEANS, "extras": ["pack"], "pack": (214, 64, 58), "shoes": (236, 236, 240)},
+    "chica": {"build": "slight", "hair": DARK, "style": "ponytail", "top": (255, 206, 40), "outfit": "jacket", "legs": JEANS, "extras": ["pack"], "pack": (36, 150, 150), "shoes": (226, 85, 58)},
+    "rival": {"build": "slight", "skin": "tan", "hair": BLACK, "style": "curly", "top": (104, 62, 160), "outfit": "tracksuit", "legs": (40, 40, 54), "shoes": WHITE},
     "tere": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "bun", "hat": ("straw", (240, 206, 110)), "top": (204, 90, 80), "outfit": "overalls", "legs": (80, 130, 90), "shoes": (96, 68, 54)},
     "madre": {"build": "adult", "hair": CHESTNUT, "style": "long", "top": (232, 130, 150), "outfit": "cardigan", "legs": (110, 90, 150)},
     "abuelo": {"build": "elder", "hair": WHITE_HAIR, "style": "bald", "hat": ("boina", (70, 62, 66)), "top": (130, 150, 110), "outfit": "vest", "detail": (232, 228, 214), "legs": (110, 96, 80), "extras": ["cane", "moustache"]},
-    "nina": {"build": "child", "hair": BLONDE, "style": "pigtails", "top": (240, 120, 170), "outfit": "dress", "legs": (150, 110, 200), "shoes": (226, 85, 58)},
+    "nina": {"build": "short", "hair": BLONDE, "style": "pigtails", "top": (240, 120, 170), "outfit": "dress", "legs": (150, 110, 200), "shoes": (226, 85, 58)},
     "vecino": {"build": "adult", "hair": BLACK, "style": "short", "top": (240, 150, 60), "legs": (70, 80, 110)},
     "guardia": {"build": "tall", "hair": DARK, "style": "short", "hat": ("cap", (40, 70, 52)), "top": (74, 110, 70), "outfit": "uniform", "legs": (58, 84, 56), "shoes": (36, 36, 44), "extras": ["badge"]},
     "vet": {"build": "adult", "hair": RED, "style": "ponytail", "top": WHITE, "outfit": "coat", "detail": (70, 170, 160), "legs": (70, 150, 150), "shoes": WHITE, "extras": ["glasses"]},
@@ -625,51 +625,53 @@ CAST = {
     "tendero": {"build": "heavy", "hair": DARK, "style": "bald", "top": (90, 150, 200), "outfit": "apron", "detail": (240, 236, 220), "legs": (90, 84, 78), "extras": ["moustache"]},
     "revisor": {"build": "adult", "hair": BROWN, "style": "short", "hat": ("cap", (40, 58, 116)), "top": (48, 70, 130), "outfit": "uniform", "detail": (226, 85, 58), "legs": (40, 52, 96), "shoes": (36, 36, 44), "extras": ["badge"]},
 
-    "nino": {"build": "child", "hair": BROWN, "style": "short", "top": (226, 85, 58), "legs": NAVY, "outfit": "shorts", "shoes": WHITE},
+    "nino": {"build": "short", "hair": BROWN, "style": "short", "top": (226, 85, 58), "legs": NAVY, "outfit": "shorts", "shoes": WHITE},
     "abuela": {"build": "elder", "hair": WHITE_HAIR, "style": "bun", "top": (110, 96, 140), "outfit": "shawl", "detail": (60, 60, 76), "legs": (70, 66, 80), "extras": ["glasses"]},
     "vecina": {"build": "heavy", "skin": "tan", "hair": BLACK, "style": "bob", "top": (60, 160, 120), "outfit": "dress", "legs": (60, 160, 120), "extras": ["bag"]},
     "joven": {"build": "tall", "hair": BLONDE, "style": "long", "top": (230, 236, 244), "legs": (196, 84, 110), "outfit": "skirt", "extras": ["bag"], "bag": (60, 96, 170)},
     "celadora": {"build": "adult", "skin": "brown", "hair": BLACK, "style": "bun", "top": (90, 170, 210), "legs": (90, 170, 210), "shoes": WHITE},
     "pescador": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "short", "hat": ("bucket", (150, 140, 96)), "top": (96, 120, 84), "outfit": "vest", "detail": (220, 200, 150), "legs": (84, 96, 110), "extras": ["beard", "staff"], "shoes": (60, 90, 70)},
-    "patinadora": {"build": "teen", "hair": RED, "style": "ponytail", "hat": ("helmet", (60, 170, 220)), "top": (250, 220, 70), "legs": (60, 60, 80), "outfit": "shorts", "shoes": (226, 85, 58)},
+    "patinadora": {"build": "slight", "hair": RED, "style": "ponytail", "hat": ("helmet", (60, 170, 220)), "top": (250, 220, 70), "legs": (60, 60, 80), "outfit": "shorts", "shoes": (226, 85, 58)},
     "viajero": {"build": "tall", "skin": "brown", "hair": BLACK, "style": "short", "top": (196, 84, 60), "outfit": "jacket", "detail": (236, 226, 196), "legs": KHAKI, "extras": ["pack", "beard"], "pack": (70, 110, 90)},
     "luisin": {"build": "heavy", "skin": "tan", "hair": DARK, "style": "short", "top": (244, 244, 240), "detail": (250, 206, 70), "legs": (44, 56, 90), "shoes": (40, 36, 40), "extras": ["beard", "scarf"], "scarf": (40, 84, 200)},
     "corredor": {"build": "tall", "hair": BLONDE, "style": "short", "hat": ("headband", (226, 85, 58)), "top": (240, 240, 244), "outfit": "shorts", "legs": (36, 40, 60), "shoes": (140, 220, 80)},
     "corredora": {"build": "adult", "skin": "tan", "hair": DARK, "style": "ponytail", "hat": ("headband", (255, 206, 40)), "top": (240, 110, 150), "outfit": "shorts", "legs": (50, 50, 70), "shoes": (60, 200, 200)},
     "pastor": {"build": "adult", "skin": "tan", "hair": DARK, "style": "short", "hat": ("boina", (50, 50, 60)), "top": (232, 224, 200), "outfit": "vest", "detail": (120, 90, 64), "legs": (104, 84, 66), "extras": ["crook", "beard"]},
-    "pajarera": {"build": "teen", "hair": CHESTNUT, "style": "bob", "hat": ("bucket", (120, 150, 100)), "top": (190, 200, 150), "outfit": "vest", "detail": (232, 228, 214), "legs": KHAKI, "extras": ["binoculars"]},
+    "pajarera": {"build": "slight", "hair": CHESTNUT, "style": "bob", "hat": ("bucket", (120, 150, 100)), "top": (190, 200, 150), "outfit": "vest", "detail": (232, 228, 214), "legs": KHAKI, "extras": ["binoculars"]},
     "funcionario": {"build": "adult", "hair": GREY, "style": "bald", "top": (70, 76, 100), "outfit": "suit", "detail": (196, 60, 60), "legs": (56, 60, 80), "extras": ["glasses"], "shoes": (36, 36, 44)},
     "peregrino": {"build": "adult", "skin": "tan", "hair": BROWN, "style": "short", "hat": ("bucket", (196, 170, 120)), "top": (140, 110, 80), "outfit": "robe", "detail": (226, 85, 58), "legs": (110, 84, 60), "extras": ["staff", "beard", "pack"], "pack": (90, 110, 80)},
-    "suplente": {"build": "teen", "skin": "brown", "hair": BLACK, "style": "short", "top": (240, 130, 40), "outfit": "kit", "detail": (36, 40, 60), "legs": (36, 40, 60), "shoes": (36, 36, 44)},
+    "suplente": {"build": "slight", "skin": "brown", "hair": BLACK, "style": "short", "top": (240, 130, 40), "outfit": "kit", "detail": (36, 40, 60), "legs": (36, 40, 60), "shoes": (36, 36, 44)},
     "jubilado": {"build": "heavy", "hair": WHITE_HAIR, "style": "bald", "hat": ("cap", (120, 104, 84)), "top": (170, 80, 70), "outfit": "cardigan", "detail": (232, 228, 214), "legs": (96, 100, 110), "extras": ["glasses", "cane"]},
     "jubilada": {"build": "elder", "skin": "pale", "hair": (200, 190, 210), "style": "curly", "top": (90, 150, 170), "outfit": "cardigan", "detail": (240, 236, 220), "legs": (120, 100, 120), "extras": ["bag", "cane"]},
-    "ciclista": {"build": "teen", "hair": BROWN, "style": "short", "hat": ("helmet", (226, 85, 58)), "top": (60, 110, 190), "outfit": "kit", "detail": (250, 220, 70), "legs": (36, 40, 60), "shoes": WHITE},
-    "exploradora": {"build": "teen", "skin": "tan", "hair": BLACK, "style": "long", "hat": ("bucket", (214, 190, 130)), "top": (140, 180, 100), "outfit": "vest", "detail": (236, 226, 196), "legs": KHAKI, "extras": ["pack"], "pack": (176, 104, 60)},
-    "aprendiz": {"build": "teen", "hair": BLONDE, "style": "short", "top": (150, 110, 180), "outfit": "apron", "detail": (240, 216, 150), "legs": (60, 50, 90), "extras": ["scarf"], "scarf": (240, 196, 80)},
-    "aprendiza": {"build": "teen", "skin": "brown", "hair": BLACK, "style": "curly", "top": (150, 110, 180), "outfit": "apron_dress", "detail": (240, 216, 150), "legs": (150, 110, 180), "extras": ["scarf"], "scarf": (240, 196, 80)},
+    "ciclista": {"build": "slight", "hair": BROWN, "style": "short", "hat": ("helmet", (226, 85, 58)), "top": (60, 110, 190), "outfit": "kit", "detail": (250, 220, 70), "legs": (36, 40, 60), "shoes": WHITE},
+    "exploradora": {"build": "slight", "skin": "tan", "hair": BLACK, "style": "long", "hat": ("bucket", (214, 190, 130)), "top": (140, 180, 100), "outfit": "vest", "detail": (236, 226, 196), "legs": KHAKI, "extras": ["pack"], "pack": (176, 104, 60)},
+    "aprendiz": {"build": "slight", "hair": BLONDE, "style": "short", "top": (150, 110, 180), "outfit": "apron", "detail": (240, 216, 150), "legs": (60, 50, 90), "extras": ["scarf"], "scarf": (240, 196, 80)},
+    "aprendiza": {"build": "slight", "skin": "brown", "hair": BLACK, "style": "curly", "top": (150, 110, 180), "outfit": "apron_dress", "detail": (240, 216, 150), "legs": (150, 110, 180), "extras": ["scarf"], "scarf": (240, 196, 80)},
     "tendera": {"build": "adult", "hair": RED, "style": "bob", "hat": ("kerchief", (240, 236, 220)), "top": (70, 150, 130), "outfit": "apron_dress", "detail": (240, 236, 220), "legs": (70, 150, 130)},
     "tendero2": {"build": "tall", "skin": "tan", "hair": BLACK, "style": "short", "top": (110, 170, 90), "outfit": "apron", "detail": (240, 236, 220), "legs": (84, 80, 96), "extras": ["glasses"]},
     "veterinaria": {"build": "tall", "skin": "brown", "hair": BLACK, "style": "bun", "top": WHITE, "outfit": "coat", "detail": (70, 170, 160), "legs": (70, 150, 150), "shoes": WHITE},
     "obrero": {"build": "heavy", "skin": "tan", "hair": DARK, "style": "short", "hat": ("helmet", (250, 210, 60)), "top": (240, 130, 40), "outfit": "vest", "detail": (250, 240, 120), "legs": (70, 80, 110), "extras": ["beard"]},
     "senora": {"build": "heavy", "skin": "pale", "hair": (140, 70, 60), "style": "curly", "top": (160, 90, 150), "outfit": "dress", "legs": (160, 90, 150), "extras": ["bag"], "bag": (60, 60, 76)},
-    "piraguista": {"build": "teen", "skin": "tan", "hair": BLONDE, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (240, 130, 40), "outfit": "vest", "detail": (48, 60, 110), "legs": NAVY, "shoes": (90, 100, 120)},
+    "piraguista": {"build": "slight", "skin": "tan", "hair": BLONDE, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (240, 130, 40), "outfit": "vest", "detail": (48, 60, 110), "legs": NAVY, "shoes": (90, 100, 120)},
     "chatarrero": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "bald", "top": (240, 130, 40), "outfit": "vest", "detail": (250, 240, 120), "legs": (96, 120, 84), "extras": ["beard"], "shoes": (84, 60, 46)},
     "remero": {"build": "tall", "skin": "tan", "hair": DARK, "style": "short", "hat": ("headband", (240, 240, 244)), "top": (110, 180, 230), "outfit": "kit", "detail": (240, 240, 244), "legs": NAVY, "shoes": WHITE},
     "hortelana": {"build": "elder", "skin": "tan", "hair": GREY, "style": "bun", "hat": ("straw", (240, 206, 110)), "top": (90, 130, 200), "outfit": "apron_dress", "detail": (60, 120, 80), "legs": (70, 80, 110), "shoes": (60, 120, 80)},
     "soldadora": {"build": "adult", "skin": "brown", "hair": DARK, "style": "bun", "hat": ("headband", (70, 72, 86)), "top": (222, 176, 60), "outfit": "apron", "detail": (132, 86, 56), "legs": CHARCOAL, "shoes": (60, 50, 46)},
-    "chaval": {"build": "child", "skin": "brown", "hair": BLACK, "style": "curly", "top": (90, 190, 120), "legs": JEANS, "extras": ["pack"], "pack": (240, 196, 80)},
-    "chavala": {"build": "child", "skin": "tan", "hair": DARK, "style": "bob", "top": (250, 160, 60), "outfit": "skirt", "legs": (90, 110, 190)},
+    "chaval": {"build": "short", "skin": "brown", "hair": BLACK, "style": "curly", "top": (90, 190, 120), "legs": JEANS, "extras": ["pack"], "pack": (240, 196, 80)},
+    "chavala": {"build": "short", "skin": "tan", "hair": DARK, "style": "bob", "top": (250, 160, 60), "outfit": "skirt", "legs": (90, 110, 190)},
     "maquetista": {"build": "adult", "hair": GREY, "style": "short", "top": (96, 124, 72), "outfit": "jacket", "legs": (120, 84, 56), "shoes": (96, 68, 54), "extras": ["glasses", "beard"]},
-    "amaya": {"build": "teen", "hair": (176, 124, 78), "style": "long", "top": (232, 140, 170), "legs": (96, 150, 96), "shoes": (110, 84, 62)},
-    "ruben": {"build": "teen", "hair": (176, 124, 78), "style": "spiky", "top": (214, 52, 48), "legs": (140, 180, 220), "shoes": (40, 110, 220)},
-    "bruno": {"build": "child", "hair": BROWN, "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
-    "emma": {"build": "teen", "hair": (176, 124, 78), "style": "bob", "top": (52, 52, 62), "legs": (52, 52, 62), "shoes": (240, 110, 160)},
-    "gabriel": {"build": "child", "hair": (176, 124, 78), "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
+    "amaya": {"build": "slight", "hair": (176, 124, 78), "style": "long", "top": (232, 140, 170), "legs": (96, 150, 96), "shoes": (110, 84, 62)},
+    "ruben": {"build": "slight", "hair": (176, 124, 78), "style": "spiky", "top": (214, 52, 48), "legs": (140, 180, 220), "shoes": (40, 110, 220)},
+    "bruno": {"build": "short", "hair": BROWN, "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
+    "emma": {"build": "slight", "hair": (176, 124, 78), "style": "bob", "top": (52, 52, 62), "legs": (52, 52, 62), "shoes": (240, 110, 160)},
+    "gabriel": {"build": "short", "hair": (176, 124, 78), "style": "short", "top": (150, 195, 232), "legs": (214, 196, 160), "shoes": (50, 50, 60)},
     "amparo": {"build": "adult", "hair": GREY, "style": "bob", "top": (44, 62, 110), "legs": (130, 130, 140), "shoes": (60, 50, 50)},
     "fulgencio": {"build": "adult", "hair": WHITE_HAIR, "style": "bald", "top": (170, 80, 70), "outfit": "jacket", "legs": CHARCOAL, "shoes": (30, 30, 36), "extras": ["glasses", "moustache"]},
     "casimiro": {"build": "heavy", "skin": "tan", "hair": GREY, "style": "short", "hat": ("cap", (110, 84, 62)), "top": (236, 226, 196), "outfit": "overalls", "legs": (80, 110, 170), "shoes": (176, 160, 116)},
-    "arturo": {"build": "child", "hair": (122, 78, 52), "style": "short", "top": (40, 52, 100), "legs": (130, 130, 140), "shoes": (244, 244, 240)},
+    "arturo": {"build": "short", "hair": (122, 78, 52), "style": "short", "top": (40, 52, 100), "legs": (130, 130, 140), "shoes": (244, 244, 240)},
     "reme": {"build": "adult", "skin": "tan", "hair": GREY, "style": "bob", "hat": ("bucket", (110, 130, 84)), "top": (176, 160, 116), "outfit": "vest", "detail": (236, 226, 196), "legs": (60, 100, 66), "shoes": (60, 120, 80), "extras": ["binoculars"]},
+    "primo_ruben": {"build": "adult", "hair": BLACK, "style": "bun", "top": (236, 226, 196), "legs": JEANS, "shoes": (110, 84, 62), "extras": ["beard"]},
+    "primo_fabio": {"build": "adult", "skin": "tan", "hair": BLACK, "style": "curly", "top": (30, 30, 36), "outfit": "hoodie", "legs": CHARCOAL, "shoes": WHITE},
     "candela": {"build": "heavy", "hair": CHESTNUT, "style": "bun", "hat": ("kerchief", WHITE), "top": (176, 76, 66), "outfit": "apron", "detail": WHITE, "legs": (110, 84, 62), "shoes": (96, 68, 54)},
 }
 

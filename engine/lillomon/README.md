@@ -1,10 +1,10 @@
 # Lillomon
 
 A monster-taming RPG set in the Corredor del Henares; the plan is `docs/plans/monster-rpg.md`.
-Scope: this version closes at the eighth stamp, with 63 creatures; what comes after it is
-designed in `docs/plans/lillomon-stamps-4-9.md` and not built, and the fifth to the eighth are
-fought with stand-ins, since the thirty-two creatures designed for them are not drawn (`PLANNED`
-in `game/bestiary.gd`). The road: choose a hero, pick one of three
+Scope: this version closes at the ninth stamp, with 63 creatures; what comes after it (the fair,
+the league) is designed in `docs/plans/lillomon-stamps-4-9.md` and not built, and the fifth to the
+ninth are fought with stand-ins, since the forty-one creatures designed for them are not drawn
+(`PLANNED` in `game/bestiary.gd`). The road: choose a hero, pick one of three
 lillomon at Aunt Tere's farm, fight the rival, catch three wild ones in Coslada, win the rematch at
 the station, cross to San Fernando and beat Hilaria for the Cloth Stamp; go down the Vega and the
 olive grove to Mejorada and cross the crypt under the scrap cathedral to Sole's Scrap Stamp; cross
@@ -16,8 +16,10 @@ which lights the galleries under the Roman ruins; come out of them on the hills,
 gullies up to Los Santos de la Humosa and beat Casimiro the plasterer for the Gypsum Stamp and a
 rod; go down to the hermitage, cross its bridge and walk the drove road, the halt and the long
 plain to Meco, and beat Candela the baker for the Loaf Stamp and a boat; take it down the Jarama
-from Mejorada to the lagoon of Rivas and beat Reme, who counts its birds, for the Reed Stamp. A closing screen
-then asks for feedback, and everything walked stays open. Five young trainers in the first towns and a sixth in Meco
+from Mejorada to the lagoon of Rivas and beat Reme, who counts its birds, for the Reed Stamp and a
+pair of shears; cut the brush west of the cliffs into Vallecas and, in a bar on its avenue, beat the
+two who keep the Neighbourhood Stamp between them and have a dartboard to prove it. A closing screen
+then asks for feedback, and everything walked stays open. Five special trainers in the first towns and a sixth in Meco
 fight at a leader's grade and can wait (`docs/plans/lillomon-gang.md`).
 
 Commands and the demo's checks are in [OPERATIONS.md](OPERATIONS.md), the look in

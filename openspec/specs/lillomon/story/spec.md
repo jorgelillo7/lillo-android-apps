@@ -296,10 +296,11 @@ keepers, leads a team with rock in half of it whose strongest stands eight level
 before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
 second stamp to Torrejón, then to its stamp.
 
-An obstacle MAY name the techniques that open it. Eight do, each off the way to any fight: a
+An obstacle MAY name the techniques that open it. Nine do, each off the way to any fight: a
 bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
 Paracuellos, the nests of the storks on the island of Alcalá, a washed-out path in the
-gullies, a cold oven on the plain of Meco, and a gap in the cliff top west of Rivas. Each SHALL open only for a technique
+gullies, a cold oven on the plain of Meco, a gap in the cliff top west of Rivas, and a wall of crates
+by the stage on the hill of Vallecas. Each SHALL open only for a technique
 that is one last form's own, never for another of the same element, and has something behind it;
 its hint names the creatures that could.
 
@@ -312,7 +313,7 @@ its hint names the creatures that could.
 #### Scenario: side rewards for grown creatures
 - **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
 - **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
-- **WHEN** none of the eight is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** none of the nine is opened **THEN** every trainer and the leader are still met, and something lies behind each
 - **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
 - *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
 
@@ -402,7 +403,7 @@ far from it, and from the halt a plain sixty tiles wide west to the town. A floc
 road's gap moves for water or plant, and the way round through the pasture needs no technique; a
 sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
 Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
-and a shop, a church, a café one goes into, La Panera, two padel courts with an ordinary
+and a shop, a church, a café one goes into, Pan-Era, two padel courts with an ordinary
 trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
 leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
 twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
@@ -441,24 +442,64 @@ plant shuts a backwater with a find, and nothing comes out of open water. No oth
 game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
 fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
 helpers, leads five different creatures whose strongest stands twenty-eight levels over the first
-leader's, and gives the Reed Stamp, the eighth box of the pass and the last this version holds,
-together with a pair of shears. West of the town a road runs under cliffs whose top is climbed by
-stairs; a gap in the top is bridged only by the Silk Snare of a Sedalia, with a find behind; the
-road itself ends at a works fence and leads nowhere yet. The goal line SHALL send the holder of
-the seventh stamp to Rivas, there to its stamp, and with it say that the road so far is done.
+leader's, and gives the Reed Stamp, the eighth box of the pass, together with a pair of shears.
+West of the town a road runs under cliffs whose top is climbed by stairs; a gap in the top is
+bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line SHALL send the
+holder of the seventh stamp to Rivas and there to its stamp.
 
 Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
 lines are said, it goes, and nothing else of the game changes; it is never seen again.
 
 #### Scenario: down the river
 - **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
-- **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas, there to the stamp, and with it says the road is done
+- **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
 - *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
 
 #### Scenario: the boat and the heron
 - **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out
 - **WHEN** the player comes within three tiles of the shape on the lagoon **THEN** its lines are said once, no creature is hurt, and coming near again shows nothing
 - *Verifies:* `test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once`
+
+### Requirement: The ninth stamp, in Vallecas
+
+The road west of the cliffs SHALL open only for the holder of the Reed Stamp, with which the
+shears come, and say so to anybody else; beyond it a thicket of brush closes the way and is cut
+by the shears the player holds, not by any creature. Past it lie an unbuilt quarter, the old
+village with its vet, shop and station, an avenue, a neighbourhood below it and a hill above,
+where the sound technician is one more trainer. On the avenue stands a bar one goes into, and in
+it the stamp is kept by two people who fight as one: speaking to either opens the same fight, the
+leader's mark hangs over both, one picture shows the two behind their creatures, and their one
+team of at most six takes turns between them, each creature called out with a line of whoever
+brings it. They fight only whoever has beaten the first of two helpers and either beaten the
+second, won a game at the bar's dartboard, or carried one of them the glass the barman hands
+over. They give the Neighbourhood Stamp, the ninth box of the pass and the last this version
+holds, a wristband and a keepsake that does nothing. The goal line SHALL send the holder of the
+eighth stamp to Vallecas, there to its stamp, and with it say that the road so far is done.
+
+The dartboard SHALL offer a game of three darts against either of the two, as often as wanted:
+a mark swings through the middle of the board along a line that turns, the action button or a
+touch throws a dart where the mark is, a dart is worth more the nearer the middle and nothing
+off the board, and the rival's three are drawn from that rival's own hand, one wild and one
+steady, worth the same on average. The first game won gives a prize once; a game lost or tied
+changes nothing.
+
+#### Scenario: past the brush
+- **WHEN** the map is looked at **THEN** the way from Rivas to the bar runs by the cliffs, the unbuilt quarter, the village and the avenue and exists only with the Reed Stamp, the brush is opened by the shears and by no element, the five places are on the sixth sheet of the map, the two of the bar share one stamp, one team and one picture and take turns, and the technician on the hill gives no stamp
+- **WHEN** the helpers are counted **THEN** the first is always fought and the second may be replaced by the darts or by the errand
+- **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it says the road is done
+- *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
+
+#### Scenario: the bar
+- **WHEN** either of the two is spoken to before the helpers are done **THEN** the leader's waiting line is said
+- **WHEN** a game of darts is lost or tied **THEN** nothing changes, and the first one won gives its prize and counts for the second helper, once
+- **WHEN** the barman is spoken to **THEN** he hands over the glass once, and carrying it to whom it is for counts for the second helper
+- **WHEN** the fight is won **THEN** the stamp, the wristband and the keepsake are the player's, each creature was called out by its own, and each of the two has his own words after
+- *Verifies:* `test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper`
+
+#### Scenario: three darts
+- **WHEN** the player faces the board and takes the game **THEN** the board has the screen, the action button throws one dart at a time, and after the third and the rival's total the bar is walked again
+- **WHEN** a dart's place is scored **THEN** the middle is worth most, each ring out less and off the board nothing, the mark passes through the middle again and again and beyond the edge, and the two rivals' hands are worth the same on average with different spreads
+- *Verifies:* `test_three_darts_are_thrown_at_the_board_with_the_action_button`, `test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand`
 
 ### Requirement: Trainers of a leader's grade
 

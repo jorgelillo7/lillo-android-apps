@@ -1,6 +1,6 @@
 # Lillomon: the gang (trainers of a leader's grade)
 
-Five young trainers stand in the first towns, and a sixth in Meco. Each fights as a stamp leader does and gives no
+Five special trainers stand in the first towns, and a sixth in Meco. Each fights as a stamp leader does and gives no
 stamp. They are invented characters with first names only. They come back, much stronger, in the
 after-game expansion (Guadalajara province): that return is not built, and is listed in
 `PENDING.md`.

@@ -15,8 +15,9 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "campo",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "barrio", "isla": "campo",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "barrio", "ermita": "campo",
-	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "panera": "barrio",
-	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo"}
+	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "pan_era": "barrio",
+	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
+	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
@@ -25,8 +26,9 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"avalon": "campo", "paracuellos": "barrio", "control": "barrio", "cuesta": "campo", "berrocales": "humedal",
 	"garena": "campo", "alcala": "barrio", "claustro": "barrio", "complutum": "campo", "galerias": "galeria", "isla": "humedal",
 	"cerros": "campo", "villalbilla": "barrio", "carcavas": "campo", "lossantos": "barrio", "yeseria": "telar", "ermita": "humedal",
-	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "panera": "barrio",
-	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo"}
+	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "pan_era": "barrio",
+	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo",
+	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -61,7 +63,17 @@ const REMATCH_PRIZE := 20
 ## The sign of the café's doughnuts, and the flag that keeps the day the last one was eaten.
 const DOUGHNUTS := "sign_rosquillas"
 const DOUGHNUT_DAY := "doughnut_day"
-const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", ""]
+## The dartboard's sign at the bar, and the flag a first win at it leaves.
+const DARTS := "darts_ask"
+const DARTS_WON := "won_darts"
+const DARTS_RIVALS := ["primo_ruben", "primo_fabio"]
+const DARTS_PRIZE := {"palomitas": 3}
+## Who hands over the glass at the bar and who it is for, and the flags of carrying and delivering it.
+const BARMAN := "tabernero"
+const COLA_FOR := "primo_fabio"
+const COLA_CARRIED := "carries_cola"
+const COLA_DONE := "cola_done"
+const STAMPS := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 ## How many of each the people of Coslada keep the player stocked with.
 const MUM_BOCATAS := 3
 const TERE_BASKETS := 5
@@ -107,6 +119,7 @@ var pad := LillomonPad.new()
 var dialog := LillomonDialog.new()
 var screens := LillomonScreens.new()
 var battle_view := LillomonBattleView.new()
+var darts := LillomonDartsView.new()
 var transition := LillomonTransition.new()
 var place: Label
 var team_button: Button
@@ -220,6 +233,8 @@ func _ready() -> void:
 	battle_view.texts = texts
 	ui.add_child(battle_view)
 	ui.add_child(screens)
+	darts.texts = texts
+	ui.add_child(darts)
 	ui.add_child(dialog)
 	keys.roots = [dialog, battle_view, screens]
 	keys.talk = dialog
@@ -318,7 +333,7 @@ func _play_for_the_picture(choice: String) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -351,6 +366,12 @@ func _debug_start(args: PackedStringArray) -> bool:
 		if screen == "battle":
 			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
 			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
+		elif screen == "darts":
+			pad.visible = false
+			team_button.visible = false
+			goal.visible = false
+			darts.start(texts.t("name_" + DARTS_RIVALS[0]))
+			darts.throw()
 		elif screen == "wild":
 			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
 			if LilloArgs.has("--known", args):
@@ -746,10 +767,9 @@ func _mark_fights() -> void:
 	_shown_day = _day()
 	var again := _rematch_today()
 	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
-		var waits: bool = n.has("team") and save.started() and not save.flags.get("beat_" + n.id, false)
-		for other in n.get("needs", []):
-			waits = waits and save.flags.get("beat_" + other, false)
-		world.mark(n.id, waits or n.id == again, mark_of(n))
+		var lead: Dictionary = LillomonMaps.npc(world.map, n.sides_with) if n.has("sides_with") else n
+		var waits: bool = lead.has("team") and save.started() and not save.flags.get("beat_" + lead.id, false) and ready_for(lead, save.flags)
+		world.mark(n.id, waits or n.id == again, mark_of(lead))
 	world.mark("rival", world.map == "estacion" and save.rival_waits())
 
 
@@ -760,6 +780,18 @@ static func says(who: Dictionary, stamps: Array) -> String:
 	if later.has("stamp") and stamps.has(later.stamp):
 		return later.says
 	return who.get("says", who.id)
+
+
+## True when trainer `who` fights a game with `flags`: everybody of their `needs` is beaten, or
+## holds one of the flags their `instead` lists for that one.
+static func ready_for(who: Dictionary, flags: Dictionary) -> bool:
+	var instead: Dictionary = who.get("instead", {})
+	for other: String in who.get("needs", []):
+		if flags.get("beat_" + other, false):
+			continue
+		if not instead.get(other, []).any(func(flag: String) -> bool: return flags.get(flag, false)):
+			return false
+	return true
 
 
 ## The kind of fight mark trainer `who` carries: a leader's, that of a leader's grade, or "" for
@@ -804,7 +836,9 @@ func _pad_gives_way() -> void:
 
 
 func _action() -> void:
-	if dialog.visible:
+	if darts.visible:
+		darts.throw()
+	elif dialog.visible:
 		dialog.advance()
 	elif in_world and not battle_view.visible and not screens.visible:
 		world.interact()
@@ -823,6 +857,16 @@ func _pick_up(find: Dictionary) -> void:
 ## The player faces `obstacle`: one row for each creature that can open it, its sprite and its
 ## cheapest technique; a hint when none can. One short of the breath says so and opens nothing.
 func _face_obstacle(obstacle: Dictionary) -> void:
+	if obstacle.has("item"):
+		if not save.flags.get("has_" + str(obstacle.item), false):
+			await _tell(texts.t(obstacle.kind + "_hint"))
+			return
+		save.flags[LillomonMaps.OPENED + str(obstacle.id)] = true
+		world.remove_person(obstacle.id)
+		_keep()
+		LillomonSound.play("heal")
+		await _tell(texts.t(obstacle.kind + "_opened"))
+		return
 	var options := LillomonField.openers(save.party, obstacle)
 	if options.is_empty():
 		await _tell(texts.t(obstacle.kind + ("_strength" if LillomonField.lacks_strength(save.party, obstacle) else "_hint")))
@@ -869,6 +913,8 @@ func _interacted(kind: String, id: String) -> void:
 			await _incidents()
 		elif id == DOUGHNUTS:
 			await _doughnut()
+		elif id == DARTS:
+			await _play_darts()
 		else:
 			await _tell(texts.t(id))
 		return
@@ -937,6 +983,10 @@ func _interacted(kind: String, id: String) -> void:
 				world.locked = false
 			elif who.has("plays"):
 				await _play_at_fighting(who)
+			elif who.has("sides_with"):
+				await _beside(who)
+			elif id == BARMAN and await _errand(who):
+				pass
 			elif who.has("team") and save.started():
 				await _challenge(who)
 			else:
@@ -956,6 +1006,87 @@ func _doughnut() -> void:
 	_keep()
 	LillomonSound.play("heal")
 	await _tell(texts.t("rosquilla_eaten"))
+
+
+## Whoever stands beside a leader as `who` does: the same fight as the leader's until it is won,
+## and their own words after.
+func _beside(who: Dictionary) -> void:
+	if await _errand(who):
+		return
+	var lead := LillomonMaps.npc(world.map, who.sides_with)
+	if save.flags.get("beat_" + str(lead.id), false) or not save.started():
+		await _say(who.get("name", who.id), _face(who), says(who, save.stamps))
+		return
+	await _challenge(lead)
+
+
+## The errand of the bar: the barman hands over a glass, and taking it to whom it is for counts
+## as one of the ways to the stamp. True when `who` had a part in it just now.
+func _errand(who: Dictionary) -> bool:
+	if save.flags.get(COLA_DONE, false) or not save.started():
+		return false
+	var carried: bool = save.flags.get(COLA_CARRIED, false)
+	if who.id == BARMAN and not carried:
+		await _say(who.get("name", who.id), _face(who), "tabernero_cola")
+		save.flags[COLA_CARRIED] = true
+		_keep()
+		LillomonSound.play("heal")
+		await _tell(texts.t("got_cola"))
+		return true
+	if who.id == COLA_FOR and carried:
+		save.flags.erase(COLA_CARRIED)
+		save.flags[COLA_DONE] = true
+		_keep()
+		await _say(who.get("name", who.id), _face(who), "primo_fabio_cola")
+		_mark_fights()
+		return true
+	return false
+
+
+## The dartboard of the bar: three darts against one of the two who play there, as often as wanted.
+func _play_darts() -> void:
+	world.locked = true
+	pad.release()
+	dialog.ask("", "", [texts.t(DARTS)], [texts.t("darts_ruben"), texts.t("darts_fabio"), texts.t("not_now")], 2)
+	var picked: int = await dialog.answered
+	if picked >= DARTS_RIVALS.size():
+		world.locked = false
+		return
+	var rival: String = DARTS_RIVALS[picked]
+	pad.visible = false
+	team_button.visible = false
+	goal.visible = false
+	darts.start(texts.t("name_" + rival))
+	var mine: Array = await darts.finished
+	var theirs: Array = []
+	for i in LillomonDarts.THROWS:
+		theirs.append(LillomonDarts.rival_points(rival, rng.randf()))
+	darts.show_rival(theirs)
+	await darts.closed
+	darts.visible = false
+	pad.visible = true
+	team_button.visible = save.started()
+	world.locked = false
+	_show_goal()
+	await _darts_played(rival, LillomonDarts.total(mine), LillomonDarts.total(theirs))
+
+
+## A game of darts against `rival` ended `mine` to `theirs`: what is said, and, the first time it
+## is won, the prize and the flag that stands for beating a helper.
+func _darts_played(rival: String, mine: int, theirs: int) -> void:
+	if mine == theirs:
+		for line: String in texts.lines("darts_tie"):
+			await _tell(line)
+		return
+	for line: String in texts.lines("darts_%s_%s" % ["won" if mine > theirs else "lost", rival]):
+		await _tell(line)
+	if mine > theirs and not save.flags.get(DARTS_WON, false):
+		save.flags[DARTS_WON] = true
+		save.give(DARTS_PRIZE)
+		_keep()
+		_mark_fights()
+		LillomonSound.play("levelup")
+		await _tell(texts.t("darts_prize"))
 
 
 ## Somebody too small to give orders offers a fight that is none: their creature `plays` is
@@ -1064,14 +1195,16 @@ func _challenge(who: Dictionary) -> void:
 		if who.get("stamp", "") == last_stamp():
 			await _demo_end()
 		return
-	for other in who.get("needs", []):
-		if not save.flags.get("beat_" + other, false):
-			await _say(speaker, face, id + "_wait")
-			return
+	if not ready_for(who, save.flags):
+		await _say(speaker, face, id + "_wait")
+		return
 	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
 	var graded: bool = who.get("grade", false)
+	var partner: Dictionary = LillomonMaps.npc(world.map, who.partner) if who.has("partner") else {}
+	if not partner.is_empty():
+		await _say(partner.id, _face(partner), partner.id + "_first")
 	if not await _ask_to_fight(speaker, face, id, [texts.t("grade_warning")] if graded else []):
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
@@ -1093,8 +1226,14 @@ func _challenge(who: Dictionary) -> void:
 			save.stamps.append(who.stamp)
 			if who.has("key"):
 				save.flags["has_" + str(who.key)] = true
+			if who.has("keepsake"):
+				save.flags["has_" + str(who.keepsake)] = true
 	_stays = graded
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.actor, false, false, settle)
+	var turns: Array = who.get("turns", [])
+	for i in mini(turns.size(), foes.size()):
+		battle_view.callers[foes[i]] = turns[i]
+	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader or graded, who.get("figure", who.actor), false, false, settle)
+	battle_view.callers.clear()
 	_stays = false
 	if not won and graded:
 		await _say(speaker, face, id + "_won")
@@ -1105,6 +1244,8 @@ func _challenge(who: Dictionary) -> void:
 		return
 	_mark_fights()
 	await _say(speaker, face, id + "_lost")
+	if not partner.is_empty():
+		await _say(partner.id, _face(partner), partner.id + "_lost")
 	await _tell(texts.t("won_money") % prize)
 	if who.has("gives"):
 		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
@@ -1117,6 +1258,8 @@ func _challenge(who: Dictionary) -> void:
 			world.riding = save.flags.get("has_bici", false)
 			world.afloat = save.flags.get("has_barca", false)
 			await _tell(texts.t("got_" + str(who.key)))
+		if who.has("keepsake"):
+			await _tell(texts.t("got_" + str(who.keepsake)))
 		if who.stamp == last_stamp():
 			await _demo_end()
 	_show_goal()

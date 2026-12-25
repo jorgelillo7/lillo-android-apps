@@ -35,7 +35,7 @@ static func openers(party: Array, obstacle: Dictionary) -> Array:
 static func fits(obstacle: Dictionary, t: String) -> bool:
 	if obstacle.has("techniques"):
 		return obstacle.techniques.has(t)
-	return obstacle.elements.has(LillomonTechniques.element(t))
+	return obstacle.get("elements", []).has(LillomonTechniques.element(t))
 
 
 ## True when a creature of `party` has a technique of the obstacle's elements but not yet the

@@ -2457,9 +2457,10 @@ does, and each of its three last forms has a signature.
 - `meco` is 30×27: a southern quarter was added below the square, with two padel courts
   (`padel_6`, glass and mesh, no names or marks) and an ordinary trainer beside them, and
   **Chalet Lillomon** (`chalet`), an invented house one goes into, with a carved Parlotín on its
-  wooden sign. The house of the north row beside the church is **La Panera** (`panera`), a café
-  one goes into, with a sign that says only its name: a counter of glazed doughnuts, a sofa,
-  books, plants and a blackboard. Nobody serves in it; the doughnuts heal the team once a day
+  wooden sign. The house of the north row beside the church is **Pan-Era** (`pan_era`), a café
+  one goes into, with a sign that says only its name: a counter of glazed doughnuts, flour
+  sacks, a cuckoo clock, plants, a blackboard and a poster of the ages of bread, from which the
+  name comes (bread and era): an invented place, arranged as no real room is. Nobody serves in it; the doughnuts heal the team once a day
   for nothing and are no place to wake at, so the vet two doors away keeps her use.
 - In the chalet: Arturo, the sixth trainer of a leader's grade (`lillomon-gang.md`); a baby in a
   pram with a Parlotín, whose "fight" is a scene of a few lines (`plays` on the npc: no team, no
@@ -2952,8 +2953,7 @@ box cannot strike through, the line reads "Fin de obra: 2011, 2015, 2019, en bre
   the west meadow. The cool box of the backwater lies on an islet.
 - The glimpse (E9) is a map's `sightings` with a `picture`: a heron-shaped patch of mist drawn by
   code stands on the lagoon while its two lines are said, once. Martinebla itself is not drawn.
-- `valdecarros` is not built: the west end of `cantiles` is a works fence with its notice, and the
-  shears cut nothing yet. `cortado_cantiles` is written like the other technique-only obstacles.
+- `cortado_cantiles` is written like the other technique-only obstacles.
 - The nine creatures of 6.4 are in `PLANNED` with stand-ins of like figures (Ninfilla's line as
   Chispín's, Juncalín as Aceitún and Espadañón as Siestal, which like it has no rock in it for Rayo to break on, Gravilla's as Torrejín's, Alcionín as Estelilla); their own
   techniques and album pages wait for the drawings. Lines that named them are neutral.
@@ -3569,6 +3569,37 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
 - With nine stamps the pass screen shows nine and the goal turns to `goal_feria`.
 - Reference team at 43 with two Tierra creatures beats Paqui on normal about three times in four;
   with none, about one in three.
+
+### 7.8 Built, and how it differs from the above
+
+- The stamp is in the bar, not on the hill: `bar` is a room off `albufera` ("Bar de la Esquina"),
+  with a zinc counter, omelette and bravas under a cover, a 3D printer that never finishes, a
+  shelf of printed figures, a printed scoreboard, napkins and two scarves of invented colours, and
+  Fabio's glass of regular cola on a high table. No alcohol, no betting, no brand.
+- The two leaders are `primo_ruben` (who carries the team, the stamp and the key) and
+  `primo_fabio` (`sides_with`): one fight, `turns` saying who calls each creature out, `figure`
+  the one picture of both. Five creatures, not six: Relampardal, Radiogrillo, Urracero, Vencejet
+  and Bafletón (as Chulapal until it is drawn). A fight of two against two is not built.
+- Two helpers: Vane, who keeps the score, is always fought; Lolo the waiter may be replaced
+  (`instead`) by a first win at the dartboard or by carrying Fabio the glass the barman hands
+  over. Darts: `game/darts.gd` and `view/darts_view.gd`, three throws with one button.
+- They give the stamp, the wristband and a printed Parlotín (`keepsake`: a flag and a line; the
+  bag has no place for keepsakes).
+- Paqui is a trainer on the stage with three creatures; her after-line keeps the lead about the
+  lights and sends the player to the bar. Chus and Lore are trainers beside the stage and gate
+  nothing.
+- The road: the west exits of `cantiles` ask for the Reed Stamp; the brush in `valdecarros` is an
+  obstacle with `item` (E2 as a one-line rule): the shears the player holds open it, no creature
+  does. The wall of crates is a technique-only obstacle like the others (Barrel Slam).
+- The league is named as the invented Casa de los Sellos wherever a line mentioned its building.
+- No fast travel: the station of the Villa has a clerk and Izan, who fights there, and no trains.
+  The girl of Palomeras gives nothing; the girl with the hose hands over Cubillo once beaten
+  (`brings`). The glimpse on the hill is a shape drawn by code (`lomas_niebla`).
+- The tall blocks (`bloque_5`) and the church with a tower (`iglesia_torre_7`) stand on as many
+  rows of roof as they are tall, so nobody walks behind them.
+- The nine creatures of 7.4 are in `PLANNED` with stand-ins; their four own techniques are not in
+  `game/techniques.gd` until they are drawn. People whose sheet has no fight figure borrowed one
+  (the surveyor is Fidel, the runner Borja; there is no second Ramiro and no third Rubén).
 
 <!-- S8 -->
 ## 8. The fairground at night

@@ -114,6 +114,16 @@ def reed(d, colour):
     d.line([(8, 23), (24, 23)], fill=colour)
 
 
+
+def board(d, colour):
+    """A dartboard with a dart in its middle, for the neighbourhood stamp."""
+    d.ellipse((8, 8, 23, 23), outline=colour)
+    d.ellipse((12, 12, 19, 19), outline=colour)
+    d.rectangle((15, 15, 16, 16), fill=colour)
+    d.line([(17, 14), (23, 8)], fill=colour)
+    d.line([(21, 8), (23, 8), (23, 10)], fill=colour)
+
+
 GOLD = (206, 150, 36, 255)
 
 
@@ -162,6 +172,7 @@ def main():
     stamp((150, 160, 176, 255), trowel).save(ROOT / "assets" / "stamps" / "yeso.png")
     stamp((186, 122, 58, 255), loaf).save(ROOT / "assets" / "stamps" / "hogaza.png")
     stamp((92, 132, 84, 255), reed).save(ROOT / "assets" / "stamps" / "carrizo.png")
+    stamp((214, 108, 52, 255), board).save(ROOT / "assets" / "stamps" / "barrio.png")
     champion().save(ROOT / "assets" / "stamps" / "campeon.png")
     empty().save(ROOT / "assets" / "stamps" / "empty.png")
 

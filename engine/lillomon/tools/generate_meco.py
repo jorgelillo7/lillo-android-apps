@@ -853,24 +853,141 @@ def doughnut(d, x, y, glaze):
 
 
 def doughnut_counter():
-    """A café counter, the counter tile with a glass dome on it over pink and green glazed doughnuts, 32 x 32."""
-    art = Image.open(OBJECTS / "counter.png").convert("RGBA")
-    d = ImageDraw.Draw(art)
+    """A café counter painted mint with a white marble top and a two-tier cake stand of pink and green glazed doughnuts on
+    it, 32 x 36."""
+    art, d = sheet(32, 36)
+    mint = ((190, 232, 210), (128, 196, 170), (76, 140, 122))
+    d.rectangle((0, 18, 31, 35), fill=INK)
+    d.rectangle((0, 19, 31, 22), fill=(244, 242, 236, 255))
+    d.line((0, 19, 31, 19), fill=(255, 255, 255, 255))
+    d.point([(5, 20), (6, 21), (19, 20), (24, 21)], fill=(206, 204, 212, 255))
+    d.line((0, 22, 31, 22), fill=(190, 188, 196, 255))
+    d.rectangle((0, 23, 31, 34), fill=B(mint))
+    for x in range(2, 32, 4):
+        d.line((x, 24, x, 33), fill=D(mint))
+        d.line((x + 1, 24, x + 1, 33), fill=L(mint))
+    d.line((0, 34, 31, 34), fill=D(mint))
+    # the cake stand: two round plates on a stem, doughnuts on each
     pink = ((255, 196, 214), (240, 136, 172), (196, 90, 130))
     green = ((196, 240, 170), (130, 206, 120), (80, 150, 90))
-    d.ellipse((4, 11, 28, 15), fill=(236, 236, 240, 255))
-    d.ellipse((4, 11, 28, 15), outline=INK)
-    for x, y, g in ((6, 8, pink), (13, 9, green), (20, 8, pink), (9, 4, green), (17, 4, pink)):
-        doughnut(d, x, y, g)
-    glass = Image.new("RGBA", art.size, CLEAR)
-    gd = ImageDraw.Draw(glass)
-    gd.pieslice((5, 1, 27, 25), 180, 360, fill=(210, 236, 248, 50))
-    gd.arc((5, 1, 27, 25), 180, 360, fill=(110, 140, 170, 255))
-    gd.line((8, 8, 10, 4), fill=(255, 255, 255, 220))
-    gd.point((12, 3), fill=(255, 255, 255, 220))
-    gd.rectangle((15, 0, 17, 1), fill=(110, 140, 170, 255))
-    art.alpha_composite(glass)
+    d.rectangle((15, 4, 16, 18), fill=(196, 196, 206, 255))
+    d.ellipse((5, 15, 26, 19), fill=INK)
+    d.ellipse((6, 15, 25, 18), fill=(250, 250, 252, 255))
+    for x, g in ((7, pink), (13, green), (19, pink)):
+        doughnut(d, x, 11, g)
+    d.ellipse((9, 8, 22, 11), fill=INK)
+    d.ellipse((10, 8, 21, 10), fill=(250, 250, 252, 255))
+    for x, g in ((10, green), (15, pink)):
+        doughnut(d, x, 4, g)
+    d.ellipse((14, 1, 17, 3), fill=(196, 196, 206, 255))
     return art
+
+
+def flour_pair():
+    """Two flour sacks lying one on the other, tied at both ends, a scoop and a little spilt flour on top,
+    32 x 36."""
+    art, d = sheet(32, 36)
+
+    def sack(x0, y0, x1, y1):
+        d.rounded_rectangle((x0, y0, x1, y1), 5, fill=D(FLOUR))
+        d.rounded_rectangle((x0, y0, x1, y1 - 2), 5, fill=B(FLOUR))
+        d.line((x0 + 4, y0 + 1, x1 - 4, y0 + 1), fill=L(FLOUR))
+        for x in (x0 + 5, x1 - 6):
+            d.rectangle((x, y0 + 1, x + 1, y1 - 1), fill=B(SKY))
+            d.line((x, y0 + 1, x, y1 - 1), fill=L(SKY))
+        for x, side in ((x0, -1), (x1, 1)):
+            d.polygon([(x, y0 + 3), (x + side * 3, y0 + 1), (x + side * 3, y0 + 6), (x, y0 + 5)], fill=B(BURLAP))
+        d.point([(x0 + 10, y1 - 3), (x1 - 10, y0 + 4)], fill=D(FLOUR))
+
+    sack(2, 22, 29, 35)
+    sack(5, 12, 26, 24)
+    # a heap of spilt flour on the top sack and the scoop lying in it
+    d.ellipse((10, 9, 21, 14), fill=(250, 250, 246, 255))
+    d.ellipse((12, 9, 17, 11), fill=(255, 255, 255, 255))
+    d.polygon([(14, 10), (20, 7), (23, 10), (17, 13)], fill=(196, 200, 210, 255))
+    d.line((15, 11, 20, 8), fill=(150, 156, 170, 255))
+    d.line((22, 8, 28, 5), fill=B(WOOD))
+    d.line((23, 9, 29, 6), fill=D(WOOD))
+    art = outlined(art)
+    d = ImageDraw.Draw(art)
+    for x in (1, 6, 24, 30):
+        d.point((x, 35), fill=(250, 250, 244, 200))
+    return art
+
+
+def cuckoo_clock():
+    """A wall piece: a small cuckoo clock, a carved wooden house with a pitched roof, a round face, the little
+    door open with the bird out, a pendulum and two pine-cone weights on chains, 32 x 32."""
+    art, d = sheet(32, 32)
+    dark_wood = ((176, 112, 72), (124, 76, 50), (82, 48, 38))
+    d.polygon([(16, 0), (27, 8), (5, 8)], fill=B(dark_wood))
+    d.line((16, 0, 27, 8), fill=D(dark_wood))
+    d.line((16, 0, 5, 8), fill=L(dark_wood))
+    for x in range(7, 26, 3):
+        d.point((x, 8), fill=L(dark_wood))
+    d.rectangle((8, 8, 24, 21), fill=B(dark_wood))
+    d.line((8, 8, 8, 21), fill=L(dark_wood))
+    d.line((24, 8, 24, 21), fill=D(dark_wood))
+    # the little door with the bird
+    d.rectangle((14, 3, 18, 7), fill=(40, 26, 24, 255))
+    d.rectangle((18, 3, 19, 7), fill=L(dark_wood))
+    d.ellipse((14, 4, 17, 7), fill=(250, 214, 90, 255))
+    d.point((13, 5), fill=(236, 130, 50, 255))
+    d.point((15, 5), fill=INK)
+    # the face
+    d.ellipse((11, 10, 21, 20), fill=(250, 246, 230, 255))
+    d.arc((11, 10, 21, 20), 0, 360, fill=D(dark_wood))
+    for a in range(0, 360, 90):
+        r = math.radians(a)
+        d.point((16 + 3.6 * math.cos(r), 15 + 3.6 * math.sin(r)), fill=(120, 90, 70, 255))
+    d.line((16, 15, 16, 12), fill=INK)
+    d.line((16, 15, 18, 15), fill=INK)
+    # a carved leaf on each side and the base
+    for x in (9, 22):
+        d.point([(x, 11), (x, 13), (x + (1 if x < 16 else -1), 12)], fill=(96, 150, 80, 255))
+    d.rectangle((7, 21, 25, 22), fill=D(dark_wood))
+    # the pendulum and the weights on their chains
+    d.line((16, 23, 16, 28), fill=(214, 176, 80, 255))
+    d.ellipse((14, 27, 18, 31), fill=(240, 200, 90, 255))
+    d.point((15, 28), fill=(255, 240, 170, 255))
+    for x, low in ((11, 29), (21, 27)):
+        for y in range(23, low - 4, 2):
+            d.point((x, y), fill=(150, 150, 160, 255))
+        d.ellipse((x - 1, low - 4, x + 1, low), fill=B(dark_wood))
+        d.point((x, low - 3), fill=L(dark_wood))
+    return outlined(art, WOOD_INK)
+
+
+def ages_of_bread():
+    """A wall piece: a small poster of the ages of bread, three pictures in a row and no letters: a grey loaf
+    gone hard as stone, a brown toasted slice and a pink glazed doughnut, 32 x 32."""
+    art, d = sheet(32, 32)
+    d.rectangle((1, 5, 30, 26), fill=(250, 244, 226, 255))
+    d.rectangle((1, 5, 30, 7), fill=(214, 160, 96, 255))
+    d.line((1, 25, 30, 25), fill=(226, 214, 190, 255))
+    for x in (2, 29):
+        d.point((x, 6), fill=B(RED))
+    # the loaf gone to stone: grey, cracked
+    stone = ((196, 196, 200), (150, 150, 158), (104, 104, 114))
+    d.ellipse((3, 13, 11, 20), fill=D(stone))
+    d.ellipse((3, 13, 10, 19), fill=B(stone))
+    d.point([(5, 14), (6, 14)], fill=L(stone))
+    d.line((6, 16, 8, 18), fill=D(stone))
+    d.line((8, 15, 9, 16), fill=D(stone))
+    # the toasted slice
+    d.rounded_rectangle((12, 12, 19, 20), 2, fill=(120, 70, 40, 255))
+    d.rectangle((13, 14, 18, 19), fill=(196, 130, 70, 255))
+    d.point([(14, 15), (16, 17)], fill=(170, 100, 54, 255))
+    # the pink glazed doughnut
+    d.ellipse((21, 13, 28, 20), fill=D(CRUST))
+    d.ellipse((21, 13, 28, 19), fill=(240, 136, 172, 255))
+    d.ellipse((23, 15, 26, 17), fill=(250, 244, 226, 255))
+    d.point([(22, 15), (27, 16), (24, 14)], fill=(255, 220, 232, 255))
+    # little dots between them, left to right
+    for x in (11, 20):
+        d.point((x, 22), fill=(170, 150, 120, 255))
+    d.point((15, 23), fill=(170, 150, 120, 255))
+    return outlined(art, WOOD_INK)
 
 
 def blackboard():
@@ -1122,47 +1239,56 @@ def awning(d, x0, x1, y0, y1, a, b):
         d.point((x, y1 - 2), fill=INK)
 
 
-def cafe():
-    """La Panera, a cosy village café, from casa_5 with its door where casa_5 has it: slate roof, butter walls,
-    a big window full of plants under a striped awning, a little blackboard by the door, no lettering, 160 x 112."""
+def pan_era():
+    """Pan-Era, a village café, from casa_5 with its door where casa_5 has it: a tiled roof, sage walls, two
+    tall many-paned windows with flower boxes under a plain teal canopy with a scalloped cream trim, a teal
+    door, mustard shutters on the right, a little blackboard by the door, a board over the shutters reading only PAN-ERA, 160 x 112."""
     art = Image.open(BUILDINGS / "casa_5.png").convert("RGBA")
-    retint(art, (0, 0, 159, 63), lambda c: not reddish(c) and max(c[:3]) > 60, (34, 40, 56), (86, 98, 122), (168, 180, 200))
-    retint(art, (0, 64, 159, 104), whitewash, (176, 130, 70), (236, 200, 120), (255, 238, 184), lift=-0.08)
-    retint(art, (66, 74, 94, 110), bluish, (60, 28, 24), (138, 74, 50), (210, 140, 96))
-    retint(art, (110, 70, 159, 102), greenish, (60, 20, 24), (150, 50, 50), (220, 120, 110))
+    retint(art, (0, 0, 159, 63), lambda c: not reddish(c) and max(c[:3]) > 60, (70, 38, 36), (150, 78, 58), (214, 132, 98))
+    retint(art, (110, 70, 159, 102), greenish, (90, 60, 20), (204, 150, 52), (244, 210, 118))
+    retint(art, (66, 74, 94, 110), bluish, (18, 46, 52), (40, 112, 112), (120, 190, 178))
+    retint(art, (0, 64, 159, 104), whitewash, (92, 116, 88), (168, 190, 150), (222, 234, 204), lift=-0.06)
     d = ImageDraw.Draw(art)
-    # the big window, over the two small ones on the left
-    x0, y0, x1, y1 = 9, 72, 64, 101
-    butter = (242, 208, 132, 255)
-    d.rectangle((x0 - 2, y0 - 2, x1 + 2, y1 + 2), fill=butter)
-    d.rectangle((x0, y0, x1, y1), fill=WOOD_INK)
-    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=B(WOOD))
-    d.rectangle((x0 + 3, y0 + 3, x1 - 3, y1 - 6), fill=(250, 220, 150, 255))
-    d.rectangle((x0 + 3, y0 + 3, x1 - 3, y0 + 9), fill=(255, 238, 190, 255))
-    for x in (x0 + 3 + (x1 - x0 - 6) // 3, x0 + 3 + 2 * (x1 - x0 - 6) // 3):
-        d.line((x, y0 + 3, x, y1 - 6), fill=B(WOOD))
-    # inside: a hanging lamp and the backs of two chairs
-    for lx in (x0 + 14, x0 + 40):
-        d.line((lx, y0 + 3, lx, y0 + 8), fill=WOOD_INK)
-        d.pieslice((lx - 3, y0 + 8, lx + 3, y0 + 14), 180, 360, fill=(70, 110, 100, 255))
-    for cx in (x0 + 8, x0 + 46):
-        d.rectangle((cx, y0 + 14, cx + 4, y1 - 7), fill=(150, 96, 60, 255))
-    d.line((x0 + 2, y1 - 5, x1 - 2, y1 - 5), fill=L(WOOD))
-    # plants in pots along the sill
-    pot = ((236, 150, 110), (204, 110, 76), (150, 74, 56))
-    for px_, h in ((x0 + 4, 9), (x0 + 15, 6), (x0 + 27, 10), (x0 + 39, 7), (x0 + 49, 9)):
-        d.rectangle((px_, y1 - 9, px_ + 5, y1 - 5), fill=B(pot))
-        d.line((px_, y1 - 9, px_ + 5, y1 - 9), fill=L(pot))
-        d.ellipse((px_ - 2, y1 - 9 - h, px_ + 7, y1 - 7), fill=D(LEAF))
-        d.ellipse((px_ - 1, y1 - 9 - h, px_ + 5, y1 - 9), fill=B(LEAF))
-        d.point((px_ + 1, y1 - 7 - h), fill=L(LEAF))
-    awning(d, 4, 69, 62, 76, (204, 64, 58), (248, 240, 220))
-    # a small awning over the door too, and a blackboard on legs where the post stood
-    awning(d, 66, 94, 70, 78, (204, 64, 58), (248, 240, 220))
+    sage = art.getpixel((150, 90))
+    grain = art.getpixel((152, 84))[:3]
+    # the old windows on the left go under plain wall
+    d.rectangle((5, 66, 65, 103), fill=sage)
+    speckle(art, (5, 66, 65, 103), [grain], 0.08, "pan-era-wall")
+    # two tall windows of small panes, white frames, a flower box under each
+    frame = (246, 244, 236, 255)
+    glass = (250, 226, 160, 255)
+    for x0 in (10, 38):
+        x1 = x0 + 18
+        d.rectangle((x0 - 1, 70, x1 + 1, 99), fill=INK)
+        d.rectangle((x0, 71, x1, 98), fill=frame)
+        d.rectangle((x0 + 2, 73, x1 - 2, 96), fill=glass)
+        d.rectangle((x0 + 2, 73, x1 - 2, 77), fill=(255, 240, 196, 255))
+        for x in (x0 + 7, x0 + 12):
+            d.line((x, 73, x, 96), fill=frame)
+        for y in (80, 88):
+            d.line((x0 + 2, y, x1 - 2, y), fill=frame)
+        d.point([(x0 + 4, 84), (x0 + 14, 92)], fill=(214, 160, 96, 255))
+        d.rectangle((x0 - 2, 98, x1 + 2, 102), fill=WOOD_INK)
+        d.rectangle((x0 - 1, 99, x1 + 1, 101), fill=B(SHELF))
+        for k, x in enumerate(range(x0 - 1, x1 + 2, 3)):
+            d.point((x, 97), fill=D(LEAF))
+            d.point((x + 1, 96 + k % 2), fill=(236, 80, 90, 255) if k % 2 else (250, 210, 80, 255))
+    # a plain teal canopy over the windows with a scalloped cream trim
+    teal = ((96, 186, 180), (40, 132, 132), (24, 84, 88))
+    d.polygon([(5, 62), (67, 62), (69, 70), (3, 70)], fill=INK)
+    d.polygon([(6, 63), (66, 63), (67, 69), (5, 69)], fill=B(teal))
+    d.line((6, 63, 66, 63), fill=L(teal))
+    for x in range(4, 68, 6):
+        d.pieslice((x, 67, x + 6, 73), 0, 180, fill=INK)
+        d.pieslice((x + 1, 67, x + 5, 72), 0, 180, fill=(246, 238, 214, 255))
+    d.line((66, 75, 66, 94), fill=sage)
+    # a small flat canopy over the door
+    d.rectangle((64, 70, 96, 74), fill=INK)
+    d.rectangle((65, 71, 95, 73), fill=B(teal))
+    d.line((65, 71, 95, 71), fill=L(teal))
     # the blank post of casa_5 goes: plain wall and its stone base drawn over it
-    wall = art.getpixel((150, 90))
-    d.rectangle((102, 88, 113, 101), fill=wall)
-    speckle(art, (102, 88, 113, 101), [ramped(0.62, (176, 130, 70), (236, 200, 120), (255, 238, 184))[:3]], 0.1, "panera")
+    d.rectangle((102, 88, 113, 101), fill=sage)
+    speckle(art, (102, 88, 113, 101), [grain], 0.08, "pan-era")
     d.rectangle((98, 102, 113, 112), fill=CLEAR)
     art.alpha_composite(art.crop((40, 102, 56, 112)), (98, 102))
     d.polygon([(100, 92), (111, 92), (113, 111), (98, 111)], fill=WOOD_INK)
@@ -1172,6 +1298,19 @@ def cafe():
     d.point([(108, 100), (109, 101), (108, 102)], fill=chalk)
     d.point([(104, 97), (105, 96), (106, 97), (105, 95)], fill=(200, 210, 200, 255))
     d.line((100, 106, 111, 106), fill=B(WOOD))
+    # the name board over the shutters, cream capitals on teal
+    d.rectangle((103, 64, 151, 75), fill=INK)
+    d.rectangle((104, 65, 150, 74), fill=B(teal))
+    d.line((104, 65, 150, 65), fill=L(teal))
+    d.line((104, 74, 150, 74), fill=D(teal))
+    x = 107
+    for letter in "PAN-ERA":
+        rows = GLYPHS[letter]
+        for row, bits in enumerate(rows):
+            for col, bit in enumerate(bits):
+                if bit == "1":
+                    d.point((x + col, 66 + row), fill=(250, 240, 210, 255))
+        x += len(rows[0]) + 1
     return art
 
 
@@ -1483,6 +1622,11 @@ GLYPHS = {
     "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
     "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
     "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    "-": ["000", "000", "000", "111", "000", "000", "000"],
 }
 
 
@@ -1694,12 +1838,15 @@ PICTURES = {
     "objects/cojines.png": cushions,
     "objects/cartel_parlotin.png": parlotin_sign,
     "objects/mostrador_rosquillas.png": doughnut_counter,
+    "objects/saco_harina.png": flour_pair,
+    "objects/reloj_cuco.png": cuckoo_clock,
+    "objects/cartel_edades.png": ages_of_bread,
     "objects/pizarra.png": blackboard,
     "objects/plantas_pared.png": wall_plants,
     "actors/carrito.png": pram,
     "buildings/padel_6.png": padel,
     "buildings/tahona_5.png": bakery,
-    "buildings/panera_5.png": cafe,
+    "buildings/pan_era_5.png": pan_era,
     "buildings/apeadero_4.png": halt,
     "buildings/iglesia_cupula_7.png": church,
     "buildings/nave_6.png": warehouse,
