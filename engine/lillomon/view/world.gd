@@ -28,8 +28,10 @@ const TILE_ON_SCREEN := 64.0
 ## down onto it, in pixels of the 16-pixel grain.
 const FEET_UP := 2
 const MARK_OVER_HEAD := 2
+## How solid something huge going by is drawn.
+const CROSSING_SEEN := 0.9
 ## kind of trainer -> the picture of their fight mark; anybody else carries the plain one.
-const MARKS := {"grade": "fight_grade", "leader": "fight_leader"}
+const MARKS := {"grade": "fight_grade", "leader": "fight_leader", "crown": "fight_crown", "last": "fight_crown_big"}
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
 const BEAT_PACE := 2.0
@@ -794,6 +796,31 @@ func show_shape(picture: String, at: Vector2i) -> Sprite2D:
 	standing.add_child(shape)
 	create_tween().tween_property(shape, "modulate:a", SHAPE_SEEN, SHAPE_SECONDS)
 	return shape
+
+
+## Shakes the whole map for a moment, `strength` pixels.
+func quake(strength := 3.0) -> void:
+	var home := position
+	var shaking := create_tween()
+	for i in 14:
+		shaking.tween_property(self, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.04)
+	shaking.tween_property(self, "position", home, 0.04)
+	await shaking.finished
+
+
+## Walks `picture` of res://assets/ending from the right edge of the map to the left one along
+## row `y`, in `seconds`, and takes it away: something huge going by.
+func cross(picture: String, y: int, seconds: float) -> void:
+	var shape := Sprite2D.new()
+	shape.texture = _picture("res://assets/ending/%s.png" % picture)
+	shape.centered = false
+	shape.offset = Vector2(0, -shape.texture.get_height())
+	shape.position = _spot(Vector2i(LillomonMaps.size(map).x, y))
+	shape.modulate.a = CROSSING_SEEN
+	standing.add_child(shape)
+	var going := shape.create_tween()
+	going.tween_property(shape, "position:x", -float(shape.texture.get_width()), seconds)
+	going.tween_callback(shape.queue_free)
 
 
 ## Lets a shape shown by show_shape go back to nothing.

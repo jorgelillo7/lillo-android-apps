@@ -3293,7 +3293,7 @@ func _at_the_last_stage(party: Array, beaten: Array) -> void:
 func test_losing_in_the_last_stage_starts_it_again_from_the_square() -> void:
 	_at_the_last_stage([LillomonMonster.new("chispin", 2)], ["izan_etapa", "fermin"])
 	assert_eq(game.save.goal()[0], "goal_sol")
-	var door := LillomonMaps.exit_at("sala_3", Vector2i(5, 1))
+	var door := LillomonMaps.exit_at("sala_3", Vector2i(7, 1))
 	assert_false(LillomonMaps.exit_open(door, game.save.stamps, game.save.flags), "her door waits for her")
 	_talk_to("sala_3", "marga")
 	await _play(func() -> bool: return game.world.map == "sol" and _free(), "lagarroca", 12000)
@@ -3310,7 +3310,7 @@ func test_each_of_the_six_has_the_team_healed_and_opens_a_door() -> void:
 	_talk_to("despacho", "presidente")
 	await _play(func() -> bool: return game.save.flags.get("beat_presidente", false) and _free(), "lagarroca", 12000)
 	assert_eq(game.save.party[1].hp, game.save.party[1].max_hp(), "the team is as good as new")
-	assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at("despacho", Vector2i(6, 1)), game.save.stamps, game.save.flags))
+	assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at("despacho", Vector2i(9, 1)), game.save.stamps, game.save.flags))
 	assert_eq([game.save.rest_map, game.save.won_league()], ["", false], "his heal is no rest point, and the Way is not over")
 
 
@@ -3322,6 +3322,14 @@ func test_the_way_ends_under_the_clock_with_the_lillostela() -> void:
 	_talk_to("reloj", "luisin_etapa")
 	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible and not game.battle_view.visible, "lagarroca", 20000)
 	assert_true(game.save.won_league(), "the Lillostela is won")
+	assert_eq(game.world.map, game.STAGE_REST[0], "the end is told down in the square")
+	assert_true(game.world.people.has(game.ENDING_PERSON + "0"), "with the neighbours of the Way gathered there")
+	var sheet: TextureRect = game.screens.find_child("Lillostela", true, false)
+	assert_not_null(sheet, "the Lillostela is shown over the whole screen")
+	assert_not_null(game.screens.find_child("LillostelaStamp8", true, false), "with the nine stamps on it")
+	game.screens.lillostela_closed.emit()
+	await _play(func() -> bool: return game.screens.visible and game.screens.find_child("Lillostela", true, false) == null and not game.dialog.visible, "lagarroca", 20000)
+	assert_false(game.world.people.has(game.ENDING_PERSON + "0"), "and they go home")
 	assert_true(game.world.locked, "the closing screen waits for the player")
 	assert_true(game.world.scarf, "and Luisín's scarf is worn")
 	assert_eq(game.save.stamps.size(), 9, "the nine boxes stay nine")

@@ -427,36 +427,105 @@ def standing(art):
     return grounded(outlined(art), (1, h - 4, art.width - 2, h - 1))
 
 
+PIT_DEEP, PIT_COOL = (12, 12, 20), (18, 20, 32)
+PIT_BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
 def pit_tile():
-    """The works shaft on the square, a 32 x 32 tile that repeats without a seam: a dark pit lit faintly
-    from below, timber shoring on its sides, a thin yellow guard rail across the top of each tile."""
+    """The works shaft on the square, a 32 x 32 tile that repeats without a seam: a near-black hole with a
+    faint cool sheen drifting across it on the diagonal and a few pale specks of dust caught in the air."""
     art, d = sheet(32, 32)
     px = art.load()
-    deep, warm = (30, 28, 46), (120, 84, 64)
     for y in range(32):
         for x in range(32):
-            # the glow varies only across, in a whole wave a tile, so every edge meets its neighbour
-            t = 0.5 + 0.5 * math.cos((x - 16) / 32 * 2 * math.pi)
-            v = 0.3 + 0.35 * t
-            px[x, y] = tuple(round(a + (b - a) * v) for a, b in zip(deep, warm)) + (255,)
-    for y in range(9, 32, 6):
-        d.line((0, y, 31, y), fill=(52, 44, 58, 255))
-    for x in (6, 22):
-        d.line((x, 7, x, 31), fill=(70, 56, 56, 255))
-        d.line((x + 1, 7, x + 1, 31), fill=(46, 38, 50, 255))
-    # a lamp far below, at a different place on every other column so the repeat is less plain
-    for x, y in ((11, 27), (27, 20)):
-        d.point((x, y), fill=(255, 214, 140, 255))
-        d.point([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)], fill=(150, 104, 74, 255))
-    # the light rail: one thin yellow bar on a single post
-    d.rectangle((15, 3, 16, 6), fill=B(YELLOW))
-    d.point((16, 6), fill=D(YELLOW))
-    d.line((0, 1, 31, 1), fill=INK)
-    d.line((0, 2, 31, 2), fill=B(YELLOW))
-    for x in range(0, 32, 8):
-        d.line((x, 2, x + 3, 2), fill=L(YELLOW))
-    d.line((0, 3, 31, 3), fill=INK)
+            # a whole wave along the diagonal each tile, so every edge meets its neighbour; dithered in
+            # two close tones so it stays a soft drift and never a shape per tile
+            v = 0.5 + 0.5 * math.cos((x + y) / 32 * 2 * math.pi)
+            px[x, y] = (PIT_COOL if v * 16 > PIT_BAYER[y % 4][x % 4] + 4 else PIT_DEEP) + (255,)
+    rng = random.Random("pozo")
+    for _ in range(5):
+        x, y = rng.randrange(32), rng.randrange(32)
+        px[x, y] = rng.choice(((52, 60, 84, 255), (40, 46, 66, 255), (70, 76, 96, 255)))
     return art
+
+
+def in_pit(art, top):
+    """`art`, the part of a thing below row `top` sunk into the dark of the pit: no outline there, and
+    darker the deeper it goes."""
+    px = art.load()
+    for y in range(top, art.height):
+        sink = min(1.0, 0.3 + 0.75 * (y - top) / (art.height - top))
+        for x in range(art.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            if (r, g, b, a) == INK:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            px[x, y] = tuple(round(c + (k - c) * sink) for c, k in zip((r, g, b), PIT_DEEP)) + (255,)
+    return art
+
+
+def on_pit(art):
+    """`art` laid over the pit tile filling the bottom 32 rows of its canvas, so it stands in the hole."""
+    under, _ = sheet(art.width, art.height)
+    under.paste(pit_tile(), (0, art.height - 32))
+    under.alpha_composite(in_pit(outlined(art), art.height - 32))
+    return under
+
+
+def pit_scaffold():
+    """A scaffold rising out of the works pit: two galvanised standards, ledgers and a diagonal brace, a deck
+    of planks with a striped toe board at the top and another deck lost in the dark below, 32 x 52; its
+    bottom 32 rows are the pit tile itself."""
+    art, d = sheet(32, 52)
+    for x in (5, 25):
+        d.rectangle((x, 1, x + 1, 51), fill=B(GALVANISED))
+        d.line((x, 1, x, 51), fill=L(GALVANISED))
+        d.rectangle((x - 1, 0, x + 2, 1), fill=D(GALVANISED))
+    for y in (11, 21, 36):
+        d.rectangle((3, y, 28, y + 1), fill=B(GALVANISED))
+        d.line((3, y, 28, y), fill=L(GALVANISED))
+    d.line((7, 21, 24, 3), fill=D(GALVANISED), width=2)
+    d.line((7, 20, 24, 2), fill=L(GALVANISED))
+    d.line((7, 36, 24, 22), fill=D(GALVANISED), width=2)
+    for x in (5, 25):
+        for y in (11, 21, 36):
+            d.rectangle((x - 1, y - 1, x + 2, y + 2), fill=D(GALVANISED))
+            d.point((x, y - 1), fill=L(GALVANISED))
+    # the top deck: three planks end on, and a toe board in yellow and black along its edge
+    block(d, (2, 7, 29, 10), PALE_WOOD)
+    for x in (11, 20):
+        d.line((x, 7, x, 10), fill=D(PALE_WOOD))
+    for x in range(2, 30):
+        d.point((x, 6), fill=HAZARD if (x // 3) % 2 == 0 else CHARCOAL[2] + (255,))
+    # a second deck below the rim, already in the dark
+    block(d, (3, 32, 28, 34), PALE_WOOD)
+    return on_pit(art)
+
+
+def pit_ladder():
+    """The top of a wooden ladder leaning out of the works pit, two rails and their rungs, the rungs fading
+    into the dark below the rim, 32 x 48; its bottom 32 rows are the pit tile itself."""
+    art, d = sheet(32, 48)
+
+    def rail_x(left, y):
+        return left + round(5 * (47 - y) / 47)
+
+    for y in range(2, 48):
+        for left in (8, 19):
+            x = rail_x(left, y)
+            d.point((x, y), fill=L(PALE_WOOD))
+            d.point((x + 1, y), fill=B(PALE_WOOD))
+            d.point((x + 2, y), fill=D(PALE_WOOD))
+    for y in range(5, 48, 5):
+        x0, x1 = rail_x(8, y) + 3, rail_x(19, y) - 1
+        d.line((x0, y, x1, y), fill=B(PALE_WOOD))
+        d.line((x0, y + 1, x1, y + 1), fill=D(PALE_WOOD))
+    for left in (8, 19):
+        x = rail_x(left, 2)
+        d.rectangle((x, 1, x + 2, 2), fill=D(WOOD))
+    return on_pit(art)
 
 
 def triple_lamp():
@@ -1195,6 +1264,8 @@ PICTURES = {
     "buildings/casa_sellos_9.png": casa_sellos,
     "buildings/ventanilla_5.png": ventanilla,
     "objects/pozo_obra.png": pit_tile,
+    "objects/andamio_pozo.png": pit_scaffold,
+    "objects/escalera_pozo.png": pit_ladder,
     "objects/farola_sol.png": triple_lamp,
     "objects/retrato_sello.png": stamp_portrait,
     "objects/paraguero.png": umbrella_stand,

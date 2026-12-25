@@ -12,10 +12,20 @@ signal starter_chosen(species: String)
 signal team_closed
 signal shop_closed
 signal demo_closed
+signal lillostela_closed
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
 const RECORD_CREATURE := 64.0
+## The Lillostela's sheet and where things go on it, in its own pixels: the title's band, the
+## band of who and how long, the first ring's corner, the step between rings and a ring's side.
+const LILLOSTELA := Vector2(360, 480)
+const LILLOSTELA_TITLE := Rect2(48, 39, 264, 39)
+const LILLOSTELA_NAME := Rect2(72, 93, 216, 27)
+const LILLOSTELA_FIRST := Vector2(48, 150)
+const LILLOSTELA_STEP := Vector2(96, 90)
+const LILLOSTELA_SLOT := 72.0
+
 var texts: LillomonTexts
 ## Whose rematch the goal line tells of, "" for none.
 var rematch := ""
@@ -163,6 +173,7 @@ func back() -> void:
 	team_closed.emit()
 	shop_closed.emit()
 	demo_closed.emit()
+	lillostela_closed.emit()
 
 
 func close() -> void:
@@ -878,6 +889,56 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 
 
 ## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
+## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
+## Way and for how long. It waits for the button, then says `lillostela_closed`.
+func show_lillostela(save: LillomonSave) -> void:
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	var back := ColorRect.new()
+	back.color = LillomonPalette.INK.darkened(0.45)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var view := get_viewport().get_visible_rect().size
+	var scale := maxf(1.0, floorf(minf(view.x * 0.94 / LILLOSTELA.x, (view.y - 120.0) / LILLOSTELA.y) * 4.0) / 4.0)
+	var sheet := TextureRect.new()
+	sheet.name = "Lillostela"
+	sheet.texture = load("res://assets/ui/lillostela.png")
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(sheet)
+	sheet.size = LILLOSTELA * scale
+	sheet.position = Vector2((view.x - sheet.size.x) / 2.0, maxf(12.0, (view.y - 100.0 - sheet.size.y) / 2.0))
+	for band: Array in [[LILLOSTELA_TITLE, texts.t("stamp_" + LillomonSave.CHAMPION_STAMP), 15, LillomonPalette.GOLD_INK, true],
+			[LILLOSTELA_NAME, texts.t("lillostela_of_" + save.hero) % texts.played(int(save.flags.get("stage_seconds", save.played))), 8, LillomonPalette.INK, false]]:
+		var words := LillomonWidgets.text(band[1], int(band[2] * scale), band[3], band[4])
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		words.clip_text = true
+		sheet.add_child(words)
+		words.position = band[0].position * scale
+		words.size = band[0].size * scale
+	var slot := 0
+	for stamp: String in save.stamps.slice(0, 9):
+		var mark := TextureRect.new()
+		mark.texture = load("res://assets/stamps/%s.png" % stamp)
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.stretch_mode = TextureRect.STRETCH_SCALE
+		mark.name = "LillostelaStamp%d" % slot
+		add_child(mark)
+		mark.size = Vector2.ONE * LILLOSTELA_SLOT * scale
+		mark.position = sheet.position + (LILLOSTELA_FIRST + Vector2(slot % 3, slot / 3) * LILLOSTELA_STEP) * scale
+		slot += 1
+	var on := LillomonWidgets.button(texts.t("demo_go_on"), func() -> void: lillostela_closed.emit(), 28, 68)
+	on.name = "LillostelaOn"
+	on.custom_minimum_size.x = 320.0
+	on.size = Vector2(320.0, 68.0)
+	on.position = Vector2((view.x - 320.0) / 2.0, minf(view.y - 92.0, sheet.position.y + sheet.size.y + 14.0))
+	add_child(on)
+	on.grab_focus()
+
+
 func show_demo_end(save: LillomonSave, version: String) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 12)

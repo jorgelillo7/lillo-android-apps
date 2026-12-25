@@ -1121,6 +1121,19 @@ func test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp() -> void
 			flags["beat_" + id] = true
 			assert_true(LillomonMaps.exit_open(up[0], eight + ["barrio"], flags))
 		assert_eq(LillomonAtlas.PLACES[rooms[i]], {"in": "sol"})
+	var game: Script = load("res://main.gd")
+	assert_eq([game.mark_of(LillomonMaps.npc("despacho", "presidente")), game.mark_of(LillomonMaps.npc("reloj", "luisin_etapa"))], ["crown", "last"], "the last two wear a crown over their mark")
+	for kind: String in ["crown", "last"]:
+		assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % LillomonWorld.MARKS[kind]))
+	var tops: Array = LillomonMaps.stage_fighters().map(func(id: String) -> int:
+		var who := LillomonMaps.npc(rooms[LillomonMaps.stage_fighters().find(id)], id)
+		return game_team(who).map(func(member: Array) -> int: return member[1]).max())
+	for i in range(1, tops.size()):
+		assert_gt(tops[i], tops[i - 1], "each one's strongest stands above the one before")
+	for map: String in LillomonMaps.MAPS:
+		for other: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if other.has("team") and not other.has("stage") and other.id != game.CHAMPION:
+				assert_lt(other.team.map(func(member: Array) -> int: return member[1]).max(), tops.back(), "nobody on the road stands as high as Luisín's strongest (%s)" % other.id)
 	for id: String in LillomonMaps.stage_fighters().slice(0, 5):
 		assert_true(LillomonMaps.npc(rooms[LillomonMaps.stage_fighters().find(id)], id).get("heals", false), "the team is healed after %s" % id)
 	assert_true(LillomonMaps.npc("reloj", "luisin_etapa").get("final", false))

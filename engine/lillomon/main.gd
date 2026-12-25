@@ -95,6 +95,17 @@ const STAGE_DECREE := "presidente"
 const ENDING := ["ending_1", "ending_2", "ending_3", "ending_4", "ending_5", "ending_6", "ending_7", "ending_8"]
 ## The flag that keeps how long the game had been played when the Last Stage was won.
 const STAGE_SECONDS := "stage_seconds"
+## How many scenes of the ending are told before the clock stops; the one after it is told in the
+## silence, and the rest down in the square.
+const ENDING_STOPS := 5
+## Where the player stands in the square for the end, where the row of neighbours begins, who
+## they are ([map, id]), how many of the old ones cross and how long the first takes.
+const ENDING_AT := Vector2i(14, 9)
+const ENDING_ROW := Vector2i(5, 6)
+const ENDING_CROWD := [["granja", "tere"], ["realsitio", "hilaria"], ["taller", "sole"], ["parque", "maximo"], ["control", "amparo"], ["claustro", "fulgencio"], ["yeseria", "casimiro"], ["tahona", "candela"], ["observatorio", "reme"], ["bar", "tabernero"]]
+const ENDING_PERSON := "ending_"
+const ENDING_SHAPES := 6
+const ENDING_CROSSING := 9.0
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
 const CHAMPION_INSISTS := 3
@@ -347,7 +358,7 @@ func _play_for_the_picture(choice: String) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -448,6 +459,10 @@ func _debug_start(args: PackedStringArray) -> bool:
 		elif screen == "summary":
 			_open_team()
 			screens.show_summary(save, 0)
+		elif screen == "lillostela":
+			screens.show_lillostela(save)
+		elif screen == "square":
+			_gather_in_the_square()
 		elif screen == "pass":
 			if save.stamps.is_empty():
 				save.stamps = ["pano"]
@@ -817,6 +832,10 @@ static func ready_for(who: Dictionary, flags: Dictionary) -> bool:
 ## The kind of fight mark trainer `who` carries: a leader's, that of a leader's grade, or "" for
 ## the plain one.
 static func mark_of(who: Dictionary) -> String:
+	if who.get("final", false):
+		return "last"
+	if who.get("id", "") == STAGE_DECREE:
+		return "crown"
 	return "leader" if who.has("stamp") else "grade" if who.get("grade", false) else ""
 
 
@@ -1305,18 +1324,52 @@ func _challenge(who: Dictionary) -> void:
 ## The end of the Way, under the clock: the scenes in order, the Lillostela, the scarf for whoever
 ## has none, and the closing screen.
 func _end_the_way() -> void:
-	for scene: String in ENDING:
+	var hurried := battle_view._hurried()
+	for scene: String in ENDING.slice(0, ENDING_STOPS):
 		await _say("", "", scene)
+	world.locked = true
+	LillomonSound.play("bump")
+	if not hurried:
+		await world.quake()
+	LillomonSound.hush()
+	await _say("", "", ENDING[ENDING_STOPS])
+	await _say("", "", "ending_window")
+	await _gather_in_the_square()
+	for scene: String in ENDING.slice(ENDING_STOPS + 1):
+		await _say("", "", scene)
+	LillomonSound.music(TUNES.get(STAGE_REST[0], "campo"))
 	LillomonSound.play("levelup")
 	await _tell(texts.t("got_lillostela"))
+	world.locked = true
+	pad.visible = false
+	team_button.visible = false
+	goal.visible = false
+	screens.show_lillostela(save)
+	await screens.lillostela_closed
+	screens.close()
 	if save.beat_champion():
 		await _say(CHAMPION, _face(LillomonMaps.npc("luisin", CHAMPION)), "ending_9_scarf")
 	else:
 		await _say(CHAMPION, _face(LillomonMaps.npc("luisin", CHAMPION)), "ending_9")
 		world.wear_scarf()
 		await _tell(texts.t("got_scarf"))
+	for i in ENDING_CROWD.size():
+		world.remove_person(ENDING_PERSON + str(i))
+	world.remove_person(ENDING_PERSON + CHAMPION)
 	_keep()
 	await _demo_end()
+
+
+## Takes the player down to the square, where the neighbours of the Way stand in a row beside
+## Luisín while the old ones cross it.
+func _gather_in_the_square() -> void:
+	await _travel(STAGE_REST[0], ENDING_AT, "down")
+	for i in ENDING_CROWD.size():
+		var one: Dictionary = LillomonMaps.npc(ENDING_CROWD[i][0], ENDING_CROWD[i][1])
+		world.add_person(ENDING_PERSON + str(i), one.actor, ENDING_ROW + Vector2i(i * 2, i % 2), "down")
+	world.add_person(ENDING_PERSON + CHAMPION, LillomonMaps.npc("luisin", CHAMPION).actor, ENDING_AT + Vector2i(1, 0), "down")
+	for i in ENDING_SHAPES:
+		world.cross("antiguo_%d" % (i + 1), ENDING_AT.y + 3 + i % 2, ENDING_CROSSING + 2.0 * i)
 
 
 ## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A

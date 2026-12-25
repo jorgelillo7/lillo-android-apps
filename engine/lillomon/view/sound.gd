@@ -45,6 +45,12 @@ static func first_tune(names: Array) -> String:
 	return ""
 
 
+## Stops the tune, until the next one is asked for.
+static func hush() -> void:
+	if audio != null and audio._music != null:
+		audio._music.stop()
+
+
 ## Loops the tune `name` ("title", "campo", "barrio", "combate", "rival", and "lider" and
 ## "victoria" where they exist).
 static func music(name: String) -> void:

@@ -859,14 +859,19 @@ beaten the team is healed, without moving where the player rests. Losing any of 
 before the medic of the square with the six fights to do again, and nobody else's fight undone.
 None of the six asks for a daily rematch.
 
-Beating Luisín there SHALL end the Way: the scenes of the ending are told in order, the
-Lillostela goes on the pass apart from the nine boxes with how long the game had been played,
-his scarf is worn by whoever had none, and the closing screen is shown, there and nowhere
+The strongest creature of each of the six SHALL stand above that of the one before, and Luisín's
+above everybody's on the road. The President and Luisín wear a crown over their fight mark.
+
+Beating Luisín there SHALL end the Way: the clock room shakes and the tune stops, the player is
+taken down to the square, where neighbours met along the Way stand gathered and six huge dark
+shapes cross, the rest is told there, the Lillostela is shown over the whole screen with the
+nine stamps on it and goes on the pass apart from the nine boxes with how long the game had been
+played, his scarf is worn by whoever had none, and the closing screen is shown, there and nowhere
 earlier. The goal line SHALL send the winner over the watchman to the square, then to the Casa,
 and say at the end that the Way is complete. Some people speak differently afterwards.
 
 #### Scenario: the way up
-- **WHEN** the maps are looked at **THEN** the cable car waits for the watchman, the Casa for the ninth stamp, the six are met in order with each door waiting for its fighter, no team shows a picture twice, the team is healed after each of the first five, and none of them is among the daily rematches
+- **WHEN** the maps are looked at **THEN** the cable car waits for the watchman, the Casa for the ninth stamp, the six are met in order with each door waiting for its fighter, no team shows a picture twice, each one's strongest stands above the one before and Luisín's above the whole road, the last two wear a crown, the team is healed after each of the first five, and none of them is among the daily rematches
 - *Verifies:* `test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp`
 
 #### Scenario: a fall
@@ -878,7 +883,7 @@ and say at the end that the Way is complete. Some people speak differently after
 - *Verifies:* `test_each_of_the_six_has_the_team_healed_and_opens_a_door`
 
 #### Scenario: under the clock
-- **WHEN** Luisín is beaten under the clock **THEN** the ending is told, the Lillostela is won and shown on the pass with the time played, the scarf is worn, the closing screen waits, the goal says the Way is complete and people have heard
+- **WHEN** Luisín is beaten under the clock **THEN** the ending is told down in the square with the neighbours gathered, the Lillostela is shown over the whole screen with its nine stamps, is won and shown on the pass with the time played, the scarf is worn, the closing screen waits, the goal says the Way is complete and people have heard
 - *Verifies:* `test_the_way_ends_under_the_clock_with_the_lillostela`, `test_the_goal_follows_the_story`
 
 ### Requirement: The journey is a pilgrimage
