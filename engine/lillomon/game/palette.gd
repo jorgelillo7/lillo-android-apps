@@ -8,6 +8,8 @@ const ACCENT := Color("e2553a")
 const BUTTON := Color("2f9e8f")
 const BUTTON_LIP := Color("1f6f66")
 const MUTED := Color("6b7388")
+## The temperament chip of a creature whose hour it is.
+const IN_HOUR := Color("d08a1e")
 const SKY := Color("bfe3f5")
 const HP := Color("58c870")
 const HP_LOW := Color("e8b030")

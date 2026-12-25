@@ -33,6 +33,9 @@ const BEATS := {
 }
 ## temperament -> the one it beats.
 const TEMPERAMENTS := {"madrugador": "siestero", "siestero": "trasnochador", "trasnochador": "madrugador"}
+## The first hour of each temperament's part of the day: early birds have the morning, nappers the
+## afternoon and night owls the night.
+const HOURS := {"madrugador": 6, "siestero": 14, "trasnochador": 20}
 ## The names temperaments had in older saves.
 const OLD_TEMPERAMENTS := {"noble": "madrugador", "pillo": "siestero", "sabio": "trasnochador"}
 
@@ -77,3 +80,11 @@ static func temper(attacker: String, defender: String) -> float:
 	if TEMPERAMENTS.get(attacker, "") == defender:
 		return TEMPER
 	return TEMPER_WEAK if TEMPERAMENTS.get(defender, "") == attacker else 1.0
+
+
+## The temperament whose part of the day `hour` (0 to 23) falls in.
+static func of_hour(hour: int) -> String:
+	if hour >= HOURS.trasnochador or hour < HOURS.madrugador:
+		return "trasnochador"
+	return "siestero" if hour >= HOURS.siestero else "madrugador"
+

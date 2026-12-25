@@ -160,12 +160,23 @@ and the levels an easier difficulty takes off a leader do not take a form back.
 ### Requirement: Dons
 
 Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or
-temperament and nothing else.
+temperament and nothing else. A don SHALL wake at level 40, whoever the creature belongs to, and do
+more from then on: bellows bring back two more breath a turn where they brought one; siesta fills the
+bar at the first two rests; shake-off cuts a state by two turns, never under one; character counts the
+temperament's edge three times; head start makes the first two techniques free; a shell lets a fifth of
+a hit through while resting, where it let a third; and a steadfast creature cannot have its speed
+lowered either. The creature's page says what the don does now and, before, at what level it wakes; the
+fight says so in a line when it wakes.
 
 #### Scenario: the seven dons
 - **WHEN** a creature with Siesta rests for the first time in a fight **THEN** its bar fills, and only that once
 - **WHEN** a creature with Head start uses its first technique **THEN** it costs no breath
 - *Verifies:* `test_each_don_bends_aliento_rest_states_or_temperament`
+
+#### Scenario: a don wakes
+- **WHEN** a creature of each don is at level 39 and at level 40 **THEN** at 39 its don does what it always did and at 40 what it does awake, and each don has its words for it in both languages
+- **WHEN** a technique would lower the speed of a steadfast creature at 40 **THEN** its speed stays and the fight says it is steadfast
+- *Verifies:* `test_a_don_wakes_at_level_40_and_does_more_from_then_on`
 
 ### Requirement: Pages, bestiary and box
 

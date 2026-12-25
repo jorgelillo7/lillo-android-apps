@@ -3,6 +3,8 @@ class_name LillomonMonster
 extends RefCounted
 
 const MAX_LEVEL := 60
+## The level at which a creature's don wakes and does more.
+const DON_WAKES := 40
 ## From this level on every level asks for the same number of fights, not for more each time.
 const XP_KNEE := 32
 ## What each stage adds to a stat, the first the most: a raise that is worth its turn, and repeats
@@ -31,6 +33,9 @@ var chosen: Array = []
 var rested := false
 var opened := false
 var primed := false
+## In this fight: how many times it has rested and how many techniques it has used.
+var rests := 0
+var opens := 0
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
@@ -58,6 +63,11 @@ func elements() -> Array:
 
 
 ## Its don ("" for none): what it does differently, by its line.
+## True once its don has woken: every don does more from DON_WAKES on.
+func awake() -> bool:
+	return level >= DON_WAKES
+
+
 func don() -> String:
 	return data().get("don", "")
 
@@ -195,6 +205,8 @@ func settle() -> void:
 	rested = false
 	opened = false
 	primed = false
+	rests = 0
+	opens = 0
 
 
 func fainted() -> bool:

@@ -1198,7 +1198,7 @@ func test_the_fight_s_help_says_what_the_marks_beside_the_temperament_mean() -> 
 	assert_eq(key.find_children("*", "Polygon2D", true, false).size(), 4, "with the two marks drawn as the chips draw them")
 	for language: String in ["es", "en"]:
 		game.texts.language = language
-		for tip: String in ["tip_breath", "tip_rest", "tip_arrow", "tip_rank"]:
+		for tip: String in LillomonTips.ORDER:
 			assert_true(game.texts.t(tip).begins_with(game.texts.t("name_tere") + (" siempre dice: " if language == "es" else " always says: ")), tip + " in " + language)
 		assert_false(game.texts.t("same_element").begins_with("It is"), "help lines with no dangling 'it'")
 	game.texts.language = "es"
@@ -3967,4 +3967,25 @@ func _through_talk() -> void:
 			game.dialog.advance()
 		elif i > 3:
 			return
+
+
+func test_a_fight_is_in_the_hour_of_the_clock_and_always_the_night_s_under_a_night_sky() -> void:
+	var now := [9]
+	game.clock = func() -> int: return now[0]
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.flags["rival"] = true
+	game.save.map = "casco"
+	game.save.at = Vector2i(22, 5)
+	game._enter_world()
+	for hour: Array in [[9, "madrugador"], [16, "siestero"], [22, "trasnochador"], [3, "trasnochador"]]:
+		now[0] = hour[0]
+		assert_eq(game._hour_of_the_fight(), hour[1], "at %d" % hour[0])
+	now[0] = 9
+	game.world.show_map("feria", Vector2i(9, 13), "down")
+	assert_eq(game._hour_of_the_fight(), "trasnochador", "the fair by the lake is night at any hour")
+	game._fight([LillomonMonster.new("ciguin", 3)], true, "")
+	await get_tree().process_frame
+	assert_eq(game.battle_view.battle.in_hour, "trasnochador", "and the fight is told")
+	game.battle_view.visible = false
 

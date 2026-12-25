@@ -773,11 +773,11 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts))
 	who.add_child(chips)
 	if m.don() != "":
-		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don())], 22, LillomonPalette.INK)
+		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don() + ("_awake" if m.awake() else ""))] + ("" if m.awake() else " " + texts.t("don_sleeps") % LillomonMonster.DON_WAKES), 22, LillomonPalette.INK)
 		don.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		LillomonWidgets.fit(don, 330.0)
 		who.add_child(don)
-	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament), 22, LillomonPalette.MUTED)
+	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament) + " " + texts.t("temper_hour_" + m.temperament), 22, LillomonPalette.MUTED)
 	temper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(temper, 330.0)
 	who.add_child(temper)

@@ -1473,6 +1473,14 @@ func _fish() -> void:
 		await _wake()
 
 
+## The temperament whose hour a fight begun here and now is in: the night's wherever the sky is night.
+func _hour_of_the_fight() -> String:
+	var hour: int = clock.call()
+	if world.map != "" and LillomonMaps.night_at(world.map, hour):
+		return LillomonElements.of_hour(LillomonElements.HOURS.trasnochador)
+	return LillomonElements.of_hour(hour)
+
+
 ## The day by the phone's own date, so "tomorrow" begins at its midnight.
 func _day() -> int:
 	return today if today >= 0 else LilloDaily.today()
@@ -2594,6 +2602,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	for met in foes:
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
+	battle.in_hour = _hour_of_the_fight()
 	battle.rare = rare
 	if wild:
 		battle.fed = save.fed(foes[0].species)

@@ -354,11 +354,12 @@ static func arrow(up: bool, colour: Color, side := 18.0) -> Control:
 	return box
 
 
-## A temperament as its picture and name on a rounded label.
-static func temper_chip(temperament: String, texts: LillomonTexts, short := false) -> Control:
+## A temperament as its picture and name on a rounded label; `lit` when the fight is in its hour,
+## with the breath it brings.
+static func temper_chip(temperament: String, texts: LillomonTexts, short := false, lit := false) -> Control:
 	var back := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = LillomonPalette.MUTED
+	style.bg_color = LillomonPalette.IN_HOUR if lit else LillomonPalette.MUTED
 	style.set_corner_radius_all(10)
 	style.content_margin_left = 6
 	style.content_margin_right = 9
@@ -373,6 +374,8 @@ static func temper_chip(temperament: String, texts: LillomonTexts, short := fals
 		style.content_margin_right = 6
 	else:
 		row.add_child(text(texts.t("temper_" + temperament), 20, Color.WHITE))
+	if lit:
+		row.add_child(text("+%d" % LillomonBattle.HOUR_BREATH, 20, Color.WHITE))
 	return back
 
 

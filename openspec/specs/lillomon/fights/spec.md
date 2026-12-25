@@ -36,6 +36,12 @@ lets half the hit taken through, gives half the bar back and makes the creature'
 half as hard again. A creature that comes in for another SHALL take that turn's hit as one resting does. Then a technique that always goes first acts,
 then the faster creature. The faster creature SHALL land critical hits more often, within a cap.
 
+A fight SHALL be in the hour of one temperament: the early birds' from 6 to 14, the nappers' from 14 to
+20, the night owls' from 20 to 6, and always the night owls' where the map's sky is night. A creature of
+that temperament, the player's or the foe's, SHALL get one more breath back each turn, and nothing else
+changes for it. Its temperament is shown lit, with the breath it brings, on its side of the fight, and its
+page says which hours are its own.
+
 #### Scenario: paying, resting and going first
 - **WHEN** a creature rests with no breath **THEN** it gets half its bar back and takes a softer hit
 - **WHEN** a creature hits after resting **THEN** that hit, and only that one, lands half as hard again
@@ -48,6 +54,13 @@ then the faster creature. The faster creature SHALL land critical hits more ofte
   `test_a_creature_that_comes_in_takes_the_hit_as_one_resting`,
   `test_the_player_chooses_the_rank_and_never_pays_more_than_they_have`,
   `test_the_new_jobs_do_what_they_say`, `test_the_faster_creature_lands_more_critical_hits`
+
+#### Scenario: in its hour
+- **WHEN** the hour is 0, 5, 6, 13, 14, 19, 20 or 23 **THEN** it is the night owls', the night owls', the early birds', the early birds', the nappers', the nappers', the night owls' and the night owls'
+- **WHEN** a fight is in the early birds' hour **THEN** an early bird gets one more breath a turn, whichever side it is on, and a night owl does not
+- **WHEN** a fight begins at the fair by the lake at nine in the morning **THEN** it is in the night owls' hour
+- *Verifies:* `test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is`,
+  `test_a_fight_is_in_the_hour_of_the_clock_and_always_the_night_s_under_a_night_sky`
 
 ### Requirement: A beaten wild creature can join
 
@@ -164,15 +177,15 @@ techniques SHALL stand side by side as they do sideways.
 
 ### Requirement: Things explained when they first show
 
-A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the
-first time each shows, in one line, and never again in the same saved game. Each such line is
+A fight SHALL explain breath, resting, the arrow on a technique, the choice of strength and a creature
+in its hour the first time each shows, in one line, and never again in the same saved game. Each such line is
 something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
 beside a temperament means: up, it hits this foe a little harder; down, a little softer.
 A technique's button SHALL attack wherever it is tapped; held down, it SHALL open that
 technique's card instead.
 
 #### Scenario: once each, in the turn that shows it
-- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
+- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow, strengths or the player's creature in its hour **THEN** its line is the tip, and a tip already given is not given again
 - *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
 
 #### Scenario: a technique's own card

@@ -45,6 +45,19 @@ const CRIT_ONE_IN := 12
 const CRIT := 1.5
 ## The share of a hit a resting creature takes with the don for it.
 const CAPARAZON_COVER := 0.3
+## What each don does once it has woken (LillomonMonster.awake), beside what it does before:
+## the share of a hit a shell lets through while resting, how many rests fill the bar, how many
+## techniques are free, how many turns a state is cut by, how many times the temperament's edge
+## counts and the breath bellows bring back each turn. A steadfast creature awake cannot have its
+## speed lowered either.
+const CAPARAZON_COVER_AWAKE := 0.2
+const SIESTA_RESTS := [1, 2]
+const ARRANQUE_FREE := [1, 2]
+const SACUDIDA_TURNS := [1, 2]
+const CARACTER_TIMES := [2.0, 3.0]
+const FUELLE_BREATH := [1, 2]
+## The breath a creature gets back each turn beside the rest when the fight is in its hour.
+const HOUR_BREATH := 1
 ## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
 const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
@@ -103,6 +116,9 @@ var coins := 0
 var fought: Array = []
 ## The fight's difficulty: one of DIFFICULTY's.
 var rules: Dictionary = DIFFICULTY[NORMAL]
+## The temperament whose part of the day the fight is in ("" for none): a creature of that
+## temperament gets HOUR_BREATH more breath a turn, whoever's it is.
+var in_hour := ""
 ## A foe that plays with its head: it changes creature when badly matched, carries bocatas and
 ## works on the figures.
 var smart := false
@@ -259,7 +275,7 @@ static func felt(attacker: LillomonMonster, kind: String, target: LillomonMonste
 static func temper(attacker: LillomonMonster, target: LillomonMonster) -> float:
 	var edge := LillomonElements.temper(attacker.temperament, target.temperament)
 	if edge > 1.0 and attacker.don() == "caracter":
-		return 1.0 + (edge - 1.0) * 2.0
+		return 1.0 + (edge - 1.0) * float(CARACTER_TIMES[int(attacker.awake())])
 	return edge
 
 
@@ -530,7 +546,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	var r := -1 if technique == LillomonTechniques.REST or not actor.techniques().has(technique) else best_rank(actor, technique, cap)
 	if r < 0:
 		var share := 1.0 if actor.don() == "siesta" and not actor.rested else LillomonTechniques.REST_SHARE
-		actor.rested = true
+		actor.rests += 1
+		actor.rested = actor.rests >= (int(SIESTA_RESTS[int(actor.awake())]) if actor.don() == "siesta" else 1)
 		actor.primed = true
 		if actor.state == "sofocado":
 			share *= LillomonTechniques.WINDED_REST
@@ -538,7 +555,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		events.append({"type": "rest", "who": who})
 		return
 	actor.aliento -= cost(actor, technique, r)
-	actor.opened = true
+	actor.opens += 1
+	actor.opened = actor.opens >= (int(ARRANQUE_FREE[int(actor.awake())]) if actor.don() == "arranque" else 1)
 	if LillomonTechniques.is_support(technique):
 		marked.append(target)
 	var was_primed := actor.primed
@@ -559,7 +577,10 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			dealt = int(dealt * LillomonTechniques.REST_BOOST)
 			event.primed = true
 		if _resting[other] and not family.get("pierce", false):
-			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
+			var cover := LillomonTechniques.REST_COVER
+			if target.don() == "caparazon":
+				cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER
+			dealt = maxi(1, int(dealt * cover))
 		var marked := target.state == "fichado"
 		if marked:
 			dealt = int(dealt * LillomonTechniques.MARKED)
@@ -607,15 +628,16 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	if family.has("state") and target.state == "" \
 			and not (family.state == "aturdido" and (target.stun_rest > 0 or target.don() == "tenaz")):
 		target.state = family.state
-		target.state_turns = maxi(1, LillomonTechniques.STATES[family.state].turns - (1 if target.don() == "sacudida" else 0))
+		target.state_turns = maxi(1, LillomonTechniques.STATES[family.state].turns - (int(SACUDIDA_TURNS[int(target.awake())]) if target.don() == "sacudida" else 0))
 		events.append({"type": "state", "who": other, "state": family.state})
 	elif family.has("stat"):
 		var on_self: bool = family.on == "self"
 		var whose := actor if on_self else target
-		var moved := whose.shift(family.stat, family.by)
+		var held: bool = not on_self and family.stat == "speed" and int(family.by) < 0 and target.don() == "tenaz" and target.awake()
+		var moved := 0 if held else whose.shift(family.stat, family.by)
 		if moved != 0 or not hits:
 			events.append({"type": "stage" if moved != 0 else "maxed", "who": who if on_self else other, "stat": family.stat,
-				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages[family.stat])) == LillomonMonster.STAGES})
+				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages.get(family.stat, 0))) == LillomonMonster.STAGES, "held": held})
 
 
 ## The health `m`, of `side`, cannot be taken under by its own recoil or by what ails it: none, but 1
@@ -659,13 +681,19 @@ func _offer(item: String, events: Array) -> void:
 	events.append({"type": "capture", "caught": held, "item": item})
 
 
+## The breath `m` gets back at the end of a turn: more with bellows, and one more in its hour.
+func breath_a_turn(m: LillomonMonster) -> int:
+	var bellows: int = int(FUELLE_BREATH[int(m.awake())]) if m.don() == "fuelle" else 0
+	return LillomonTechniques.BREATH + bellows + (HOUR_BREATH if in_hour != "" and m.temperament == in_hour else 0)
+
+
 ## The foe's burn comes first: when both last creatures burn, the player's is the one left standing.
 func _end_of_turn(events: Array) -> void:
 	for side in [["foe", foe, foes, party], ["mine", mine, party, foes]]:
 		var m: LillomonMonster = side[1]
 		if not m.fainted():
 			if m.state != "sofocado":
-				m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH + (1 if m.don() == "fuelle" else 0))
+				m.aliento = mini(m.max_aliento(), m.aliento + breath_a_turn(m))
 			m.stun_rest = maxi(0, m.stun_rest - 1)
 		if m.fainted() or m.state == "" or caught != null:
 			continue

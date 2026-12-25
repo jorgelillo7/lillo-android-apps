@@ -747,6 +747,7 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		for m: LillomonMonster in save.party:
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
+	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
 	if wild:
 		battle.fed = save.fed(foes[0].species)
 	if champion:

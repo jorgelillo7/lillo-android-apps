@@ -566,7 +566,7 @@ func _show_chips(who: String) -> void:
 		child.queue_free()
 	for element: String in m.elements():
 		chips.add_child(LillomonWidgets.element_chip(element, texts))
-	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1, battle.in_hour == m.temperament))
 	var edge := LillomonElements.temper(m.temperament, _monster("foe" if who == "mine" else "mine").temperament)
 	if edge != 1.0:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
@@ -1215,6 +1215,9 @@ func _on_stage(e: Dictionary) -> void:
 
 
 func _on_maxed(e: Dictionary) -> void:
+	if e.get("held", false):
+		await _say(texts.t("held_speed") % _monster(e.who).name())
+		return
 	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down").format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
 
 
@@ -1468,6 +1471,8 @@ func _pay(shares: Array, line_key: String) -> void:
 
 ## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank.
 func _tell_rank(m: LillomonMonster, levels: int) -> void:
+	if levels > 0 and m.awake() and m.level - levels < LillomonMonster.DON_WAKES and m.don() != "":
+		await _say(texts.t("don_wakes") % [m.name(), texts.t("don_" + m.don()), texts.t("don_about_" + m.don() + "_awake")])
 	if levels <= 0 or LillomonTechniques.rank(m.level - levels) == m.rank():
 		return
 	var hits: Array = m.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and not LillomonTechniques.is_signature(t))

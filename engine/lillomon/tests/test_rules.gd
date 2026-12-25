@@ -2718,3 +2718,101 @@ func test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_ga
 		assert_gt(sum.call(id), ordinary_most, "and more than any creature met in the grass or in a team")
 	assert_gt(sum.call("barbazo"), sum.call("barbillo"))
 
+
+func test_a_don_wakes_at_level_40_and_does_more_from_then_on() -> void:
+	var wakes := LillomonMonster.DON_WAKES
+	assert_false(LillomonMonster.new("campanaria", wakes - 1).awake())
+	assert_true(LillomonMonster.new("campanaria", wakes).awake())
+	for level: int in [wakes - 1, wakes]:
+		var awake := level >= wakes
+		var bellows := LillomonMonster.new("campanaria", level)
+		bellows.aliento = 0
+		_fight(bellows, LillomonMonster.new("cardillo", 9), false, 3).turn(LillomonTechniques.REST)
+		assert_eq(bellows.aliento, int(ceil(bellows.max_aliento() * LillomonTechniques.REST_SHARE)) + LillomonTechniques.BREATH + (2 if awake else 1), "bellows at %d" % level)
+		var sleeper := LillomonMonster.new("sedalia", level)
+		var nap := _fight(sleeper, LillomonMonster.new("latacol", 2), false, 3)
+		var filled := 0
+		for rest in 3:
+			sleeper.aliento = 0
+			nap.turn(LillomonTechniques.REST)
+			filled += int(sleeper.aliento == sleeper.max_aliento())
+		assert_eq(filled, 2 if awake else 1, "siesta at %d: that many rests fill the bar" % level)
+		var starter := LillomonMonster.new("hornazo", level)
+		starter.choose(["ascua"])
+		var opened := _fight(starter, LillomonMonster.new("murallon", 60), false, 3)
+		var free := 0
+		for turn in 3:
+			free += int(LillomonBattle.cost(starter, "ascua", 0) == 0)
+			opened.turn("ascua:0")
+		assert_eq(free, 2 if awake else 1, "head start at %d: that many techniques are free" % level)
+		var proud := LillomonMonster.new("pregonal", level)
+		var other := LillomonMonster.new("ciguin", 9)
+		proud.temperament = "madrugador"
+		other.temperament = "siestero"
+		assert_almost_eq(LillomonBattle.temper(proud, other), 1.0 + (LillomonElements.TEMPER - 1.0) * (3.0 if awake else 2.0), 0.001, "character at %d" % level)
+		var burnt := false
+		for seed in range(1, 300):
+			var burner := LillomonMonster.new("hornazo", 30)
+			burner.choose(["ascua"])
+			var thistle := LillomonMonster.new("cardonal", level)
+			_fight(burner, thistle, false, seed)._act("mine", burner, thistle, "ascua", [])
+			if thistle.state == "quemado":
+				assert_eq(thistle.state_turns, maxi(1, LillomonTechniques.STATES.quemado.turns - (2 if awake else 1)), "shake-off at %d" % level)
+				burnt = true
+				break
+		assert_true(burnt, "the thistle never burnt")
+		var slowed := LillomonMonster.new("murallon", level)
+		var tripper := LillomonMonster.new("sedalia", 30)
+		tripper.choose(["zancadilla", "embestida", "pincho"])
+		assert_true(tripper.techniques().has("zancadilla"))
+		var events := []
+		for seed in range(1, 40):
+			events = []
+			_fight(tripper, slowed, false, seed)._act("mine", tripper, slowed, "zancadilla", events)
+			if not events[0].missed:
+				break
+		assert_eq(int(slowed.stages.get("speed", 0)), 0 if awake else -1, "steadfast at %d: its speed is lowered only while its don sleeps" % level)
+		assert_eq(events.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.get("held", false)), awake, "and the fight says so")
+	var let_through := {}
+	for level: int in [wakes - 1, wakes]:
+		var taken := 0
+		for seed in range(1, 60):
+			var resting := LillomonMonster.new("acequion", level)
+			var fight := _fight(resting, LillomonMonster.new("barrizal", 40), false, seed)
+			fight.rules = {"foe_best": 1.0, "leader": 0, "bocatas": 0}
+			for e in fight.turn(LillomonTechniques.REST):
+				if e.type == "technique" and e.who == "foe" and not e.missed and not e.crit:
+					taken += e.damage * 1000 / resting.max_hp()
+		let_through[level] = taken
+	assert_lt(let_through[wakes], let_through[wakes - 1] * 0.8, "a shell awake lets less of a hit through while it rests")
+	for language: String in ["es", "en"]:
+		var words := LillomonTexts.for_language(language)
+		for don: String in LillomonBestiary.DONS:
+			assert_ne(words.t("don_about_%s_awake" % don), words.t("don_about_" + don), "%s says what it does awake (%s)" % [don, language])
+			assert_false(words.t("don_about_%s_awake" % don).begins_with("don_about"), don + " " + language)
+
+
+func test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is() -> void:
+	assert_eq([0, 5, 6, 13, 14, 19, 20, 23].map(LillomonElements.of_hour),
+		["trasnochador", "trasnochador", "madrugador", "madrugador", "siestero", "siestero", "trasnochador", "trasnochador"])
+	var early := LillomonMonster.new("cardillo", 20)
+	early.temperament = "madrugador"
+	var late := LillomonMonster.new("latacol", 20)
+	late.temperament = "trasnochador"
+	for pair: Array in [[early, late], [late, early]]:
+		var battle := _fight(pair[0], pair[1])
+		assert_eq(battle.breath_a_turn(early), LillomonTechniques.BREATH, "with no hour told nothing is added")
+		battle.in_hour = "madrugador"
+		assert_eq(battle.breath_a_turn(early), LillomonTechniques.BREATH + LillomonBattle.HOUR_BREATH, "in its hour, mine or the foe's")
+		assert_eq(battle.breath_a_turn(late), LillomonTechniques.BREATH, "and not out of it")
+	var battle := _fight(early, late)
+	battle.in_hour = "madrugador"
+	early.aliento = 0
+	late.aliento = 0
+	battle.turn(LillomonTechniques.REST)
+	assert_eq(early.aliento, int(ceil(early.max_aliento() * LillomonTechniques.REST_SHARE)) + LillomonTechniques.BREATH + LillomonBattle.HOUR_BREATH)
+	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true}
+	assert_eq(LillomonTips.next(battle, {}, told), "tip_hour", "the first fight in its hour says so")
+	battle.in_hour = "siestero"
+	assert_eq(LillomonTips.next(battle, {}, told), "", "and no other")
+
