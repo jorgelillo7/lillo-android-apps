@@ -71,6 +71,7 @@ const INSIDE_WALLS := "NZ"
 ##        an exit with `after` opens once that trainer is beaten;
 ##        an npc with `stage` is one of the Last Stage, met in that order and fought as written:
 ##        losing to one clears the run; `heals` has the team healed once they are beaten; `final` ends the Way;
+##        an npc with `court` is spoken to in a way of their own (see Game._javi);
 ##        `with` may name a `flag` instead of a `stamp`; a map with `sky` "night" is
 ##        always lit and lived in as by night; a trainer with `boss` fights before a backdrop
 ##        obstacles (optional) [{id, at, kind, elements, rank, techniques (optional: only these open it)}]: something in the way that a learnt
@@ -792,9 +793,9 @@ const MAPS := {
 			"T..RRRRR....xxxoxxxxxxxoxxx...RRRRR..T",
 			"T..BWDWBs...xxxxxxxMxxxxxxx...BWDWB..T",
 			"T...........xbxxxxxxxxxxxbx..........T",
-			"T........C..xxxoxxxxxxxoxxx........o.T",
-			"T....o.....lxxxxxxxxxxxxxxxl.C..o....T",
-			"T.o....UU.........as.................T",
+			"T........C..xxxoxxxxxxxoxxx...RRRRRR.T",
+			"T....o.....lxxxxxxxxxxxxxxxlsCRRRRRR.T",
+			"T.o....UU.........as..........BBBBBB.T",
 			"T.................aaaaaaaaaaaaaaaaaaaa",
 			"T.................aa.................T",
 			"TTTTTTTTTTTTTTTTTTaaTTTTTTTTTTTTTTTTTT",
@@ -806,13 +807,14 @@ const MAPS := {
 			{"id": "vet_alcala", "at": [12, 8], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "turista", "at": [5, 17], "actor": "viajero", "facing": "up"},
 			{"id": "estudiante", "at": [14, 13], "actor": "aprendiza", "facing": "down", "team": [["cuartillo", 22], ["almendrin", 23]], "gives": "palomitas"},
-			{"id": "confitera", "at": [31, 17], "actor": "tendera", "facing": "down"},
+			{"id": "confitera", "at": [29, 17], "actor": "tendera", "facing": "down"},
 			{"id": "jubilado_alcala", "at": [14, 17], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_alcala"},
 			{"id": "izan_alcala", "at": [20, 10], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 21], ["vencejin", 21], ["antenillo", 21]], "rival": 22},
 			{"id": "nino_ciguenas", "at": [8, 17], "actor": "nino", "facing": "left", "name": "nino", "says": "nino_ciguenas"},
+			{"id": "javi", "at": [29, 20], "actor": "javi", "facing": "right", "court": true},
 		],
 		"finds": [{"id": "find_alcala", "at": [35, 13], "item": "palomitas"}],
-		"signs": [{"at": [14, 4], "text": "sign_alcala_estacion"}, {"at": [21, 8], "text": "sign_calle_mayor"}, {"at": [19, 20], "text": "sign_cervantes"}, {"at": [26, 8], "text": "sign_universidad"}, {"at": [8, 16], "text": "sign_magistral"}], "pictures": {"4,5": "shop_4", "10,5": "vet_4", "16,5": "casa_5", "26,5": "library_6", "3,14": "casa_5", "30,14": "casa_5"},
+		"signs": [{"at": [14, 4], "text": "sign_alcala_estacion"}, {"at": [21, 8], "text": "sign_calle_mayor"}, {"at": [19, 20], "text": "sign_cervantes"}, {"at": [26, 8], "text": "sign_universidad"}, {"at": [8, 16], "text": "sign_magistral"}, {"at": [28, 19], "text": "sign_pista_alcala"}], "pictures": {"4,5": "shop_4", "10,5": "vet_4", "16,5": "casa_5", "26,5": "library_6", "3,14": "casa_5", "30,14": "casa_5", "30,18": "padel_6"},
 		"looks": {"M": "quiosco", "y": "columna"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},

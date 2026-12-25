@@ -95,6 +95,26 @@ const STAGE_DECREE := "presidente"
 const ENDING := ["ending_1", "ending_2", "ending_3", "ending_4", "ending_5", "ending_6", "ending_7", "ending_8"]
 ## The flag that keeps how long the game had been played when the Last Stage was won.
 const STAGE_SECONDS := "stage_seconds"
+## The Big Match. Who may say yes, by zone: the first of a zone to be asked plays, the others of
+## it come to cheer. A trainer says yes only once fought.
+const BIG_MATCH_ZONES := {"coslada": ["gabriel", "bruno", "emma"], "sanfer": ["amaya", "ruben"], "mejorada": ["corredor_mejorada"], "torrejon": ["patinadora_torrejon"], "paracuellos": ["mirona"], "lossantos": ["chaval_santos"], "rivas": ["fotografo"], "vallecas": ["patinadora_albufera"]}
+## Who picks up the balls, and says so once.
+const BALL_BOY := "arturo"
+## What Javi hands over at so many partners: [coins, things for the bag].
+const BIG_MATCH_LOTS := {3: [300, {"palomitas": 3, "bocata": 2}], 6: [600, {"palomitas": 5, "tortilla": 3}]}
+## Where the match is played, and what winning it pays besides the trophy and the racket.
+const BIG_MATCH_COURT := ["meco", Vector2i(24, 21)]
+const BIG_MATCH_PRIZE := 1500
+## A creature that winning the match brings, "" for none.
+const BIG_MATCH_BRINGS := ""
+## Javi and his partner at the court: one team that takes turns, at a leader's grade.
+const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true,
+	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["relampardal", 42], ["campanaria", 44]],
+	"turns": ["javi", "pareja_javi", "javi", "pareja_javi", "javi", "pareja_javi"]}
+## Before a trainer's id: fought once, won or lost. Before a person's: has said they will cheer.
+const FOUGHT := "fought_"
+const CHEERS := "cheers_"
+const JAVI_DAY := "javi_day"
 ## How many scenes of the ending are told before the clock stops; the one after it is told in the
 ## silence, and the rest down in the square.
 const ENDING_STOPS := 5
@@ -297,6 +317,8 @@ func _ready() -> void:
 		save.hero = LilloArgs.value("--hero", "chica", args)
 	if LilloArgs.has("--champion", args):
 		save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	for flag: String in LilloArgs.value("--flags", "", args).split(",", false):
+		save.flags[flag] = true
 	if LilloArgs.has("--league", args):
 		save.flags[LillomonSave.LEAGUE_WON] = true
 	if LilloArgs.has("--party", args):
@@ -996,7 +1018,11 @@ func _interacted(kind: String, id: String) -> void:
 		CHAMPION:
 			await _champion(who)
 		_:
-			if who.has("shop"):
+			if await _big_match_word(who):
+				pass
+			elif who.get("court", false):
+				await _javi(who)
+			elif who.has("shop"):
 				await _say(who.get("name", id), _face(who), "shop")
 				pad.release()
 				pad.visible = false
@@ -1290,6 +1316,9 @@ func _challenge(who: Dictionary) -> void:
 	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", staged, who.get("figure", who.actor), false, false, settle)
 	battle_view.callers.clear()
 	_stays = false
+	if not save.flags.get(FOUGHT + id, false):
+		save.flags[FOUGHT + id] = true
+		save.store()
 	if not won and graded:
 		await _say(speaker, face, id + "_won")
 		await _tell(texts.t("grade_lost"))
@@ -1372,6 +1401,116 @@ func _end_the_way() -> void:
 	_staged = false
 	_keep()
 	await _demo_end()
+
+
+## The zone of the Big Match that person `id` may play for, "" for none.
+static func big_match_zone(id: String) -> String:
+	for zone: String in BIG_MATCH_ZONES:
+		if BIG_MATCH_ZONES[zone].has(id):
+			return zone
+	return ""
+
+
+## What somebody has to say about the Big Match while it is being got up: yes, when their zone
+## has nobody yet and, being a trainer, they have been fought; that they will cheer, once, when it
+## has. True when they said it.
+func _big_match_word(who: Dictionary) -> bool:
+	var id: String = who.get("id", "")
+	if save.big_match() < 0 or not (save.flags.get("beat_" + id, false) or save.flags.get(FOUGHT + id, false)):
+		return false
+	var speaker: String = who.get("name", id)
+	if id == BALL_BOY and not save.flags.get(CHEERS + id, false):
+		save.flags[CHEERS + id] = true
+		_keep()
+		await _say(speaker, _face(who), id + "_partido")
+		return true
+	var zone := big_match_zone(id)
+	if zone == "":
+		return false
+	var plays: String = str(save.flags.get(LillomonSave.PARTNER + zone, ""))
+	if plays == "":
+		save.flags[LillomonSave.PARTNER + zone] = id
+		_keep()
+		await _say(speaker, _face(who), id + "_partido")
+		LillomonSound.play("heal")
+		await _tell(texts.t("partido_joined") % save.partners())
+		_show_goal()
+		return true
+	if plays == id or save.flags.get(CHEERS + id, false):
+		return false
+	save.flags[CHEERS + id] = true
+	_keep()
+	await _say(speaker, _face(who), "partido_cheer")
+	return true
+
+
+## Javi, who never stops playing: he asks for eight partners, pays at three and at six, plays the
+## match at the courts of Meco with eight, and after it a rematch a day.
+func _javi(who: Dictionary) -> void:
+	var face := _face(who)
+	if save.flags.get(LillomonSave.BIG_MATCH_WON, false):
+		if int(save.flags.get(JAVI_DAY, -1)) == _day() or save.worn_out() or not await _ask_to_fight(who.id, face, "javi_rematch"):
+			await _say(who.id, face, "javi_after")
+			return
+		var day := _day()
+		var foes: Array = LillomonMaps.rematch_team(BIG_MATCH.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
+			return _wild(member[0], member[1]))
+		var settle := func(beaten: bool) -> void:
+			if beaten:
+				save.flags[JAVI_DAY] = day
+				save.money += REMATCH_PRIZE
+		_stays = true
+		var won: bool = await _fight(foes, false, texts.t("name_" + who.id) + ": %s", false, BIG_MATCH.figure, false, false, settle)
+		_stays = false
+		await _say(who.id, face, "rematch_lost" if won else "partidazo_won")
+		return
+	if not save.flags.get(LillomonSave.BIG_MATCH, false):
+		save.flags[LillomonSave.BIG_MATCH] = true
+		_keep()
+		await _say(who.id, face, "javi")
+		_show_goal()
+		return
+	var partners := save.partners()
+	for at: int in BIG_MATCH_LOTS:
+		if partners >= at and not save.flags.get("partido_paid_%d" % at, false):
+			var lot: Array = BIG_MATCH_LOTS[at]
+			save.flags["partido_paid_%d" % at] = true
+			save.money += int(lot[0])
+			save.give(lot[1])
+			_keep()
+			await _say(who.id, face, "javi_%d" % at)
+			LillomonSound.play("heal")
+			var things: Array = lot[1].keys().map(func(item: String) -> String: return "%s ×%d" % [texts.t("item_" + item), lot[1][item]])
+			await _tell(texts.t("got_partido_lot") % [lot[0], ", ".join(things)])
+	if partners < LillomonSave.PARTNERS:
+		await _say(who.id, face, "javi_count")
+		await _tell(texts.t("partido_goal") % partners)
+		return
+	world.locked = true
+	pad.release()
+	dialog.ask(texts.t("name_" + who.id), face, texts.lines("javi_ready") + [texts.t("javi_go")], [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	world.locked = false
+	if picked != 0:
+		await _say(who.id, face, "javi_go_no")
+		return
+	await _travel(BIG_MATCH_COURT[0], BIG_MATCH_COURT[1], "right")
+	world.add_person(BIG_MATCH.id, BIG_MATCH.actor, BIG_MATCH_COURT[1] + Vector2i.RIGHT, "left")
+	await _challenge(BIG_MATCH)
+	world.remove_person(BIG_MATCH.id)
+	if not save.flags.get(LillomonSave.BIG_MATCH_WON, false) or save.flags.get("has_trofeo", false):
+		return
+	save.flags["has_trofeo"] = true
+	save.flags["has_raqueta"] = true
+	save.money += BIG_MATCH_PRIZE
+	_keep()
+	LillomonSound.play("levelup")
+	await _tell(texts.t("got_trofeo"))
+	await _tell(texts.t("got_raqueta"))
+	await _tell(texts.t("won_money") % BIG_MATCH_PRIZE)
+	if BIG_MATCH_BRINGS != "":
+		await _bring({"id": BIG_MATCH.id, "brings": BIG_MATCH_BRINGS})
+	_show_goal()
 
 
 ## Takes the player down to the square, where the neighbours of the Way stand in a row beside

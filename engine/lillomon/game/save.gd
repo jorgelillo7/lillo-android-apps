@@ -56,6 +56,11 @@ const CHAMPION_BEATEN := "beat_luisin"
 ## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
+## The Big Match: asked for, won, and before a zone, who of it plays.
+const BIG_MATCH := "partido"
+const BIG_MATCH_WON := "beat_partidazo"
+const PARTNER := "partner_"
+const PARTNERS := 8
 ## Before a species: how many treats its kind has eaten and left.
 const FED := "fed_"
 const CHAMPION_STAMP := "campeon"
@@ -188,6 +193,17 @@ func best_level() -> int:
 	for m in party:
 		best = maxi(best, m.level)
 	return best
+
+
+## How many have said yes to the Big Match.
+func partners() -> int:
+	return flags.keys().filter(func(flag: String) -> bool: return flag.begins_with(PARTNER)).size()
+
+
+## The Big Match, for the goal's line: -1 when nobody has asked or it has been played, else how
+## many partners there are.
+func big_match() -> int:
+	return partners() if flags.get(BIG_MATCH, false) and not flags.get(BIG_MATCH_WON, false) else -1
 
 
 ## How many treats `species` has eaten from the player and left.

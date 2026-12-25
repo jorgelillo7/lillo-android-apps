@@ -922,6 +922,29 @@ and, past the watchman, to the cable car.
 - **WHEN** he is beaten **THEN** no stamp is given, the goal points to the cable car and the gate leads to the avenue
 - *Verifies:* `test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate`, `test_the_goal_follows_the_story`
 
+### Requirement: The Big Match
+
+Javi, at a padel court in Alcalá, SHALL ask for eight partners, one from each of eight zones,
+among people the road already has; it is never needed for the road and can be done in any
+order. Once he has asked, somebody of a zone says yes when spoken to, if no one of that zone has
+yet; a trainer says yes only once fought, and a trainer beaten in a game saved by an earlier
+version counts. Whoever else could have played for a zone says once that they will come and
+cheer, and the ball boy says once what his part is. The goal SHALL show the count on a line of
+its own under the goal of the road. Javi pays coins and a bag at three and at six, once each.
+With eight he takes the player to the courts of Meco for one fight against him and his partner,
+one team of six called out by turns, at a leader's grade for the stamps held; losing it costs
+nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
+plays a rematch a day at his court.
+
+#### Scenario: partners
+- **WHEN** nobody has asked **THEN** nobody speaks of the match
+- **WHEN** Javi has asked **THEN** the goal shows none of eight under the goal of the road, a beaten trainer of a zone says yes, another of the same zone says once that they will cheer, a trainer never fought does not say yes, and at three Javi pays once
+- *Verifies:* `test_javi_gets_up_a_big_match_with_one_partner_from_each_zone`
+
+#### Scenario: the match
+- **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against two who call their creatures out by turns, at a leader's grade; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
+- *Verifies:* `test_the_big_match_is_played_at_meco_against_two_and_pays_once`
+
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is
