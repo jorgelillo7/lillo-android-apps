@@ -1114,7 +1114,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 	"garrapinon": {"name": "Garrapiñón", "element": "planta", "don": "caparazon", "second": "fuego", "hp": 74, "attack": 80, "defence": 92, "speed": 48, "techniques": [["embestida", 1], ["pincho", 1], ["guardia", 5], ["ascua", 12], ["enredo", 15], ["chamusquina", 20], ["fogonazo", 27]], "catch": 0.4, "evolves": "", "at": 0},
 	"legionin": {"name": "Legionín", "element": "tierra", "don": "tenaz", "hp": 44, "attack": 50, "defence": 56, "speed": 38, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "centuron", "at": 24},
 	"centuron": {"name": "Centurón", "element": "tierra", "don": "tenaz", "hp": 60, "attack": 68, "defence": 78, "speed": 51, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "pretorion", "at": 38},
-	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 92, "defence": 104, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
+	"pretorion": {"name": "Pretorión", "element": "tierra", "don": "tenaz", "second": "metal", "hp": 84, "attack": 84, "defence": 98, "speed": 53, "techniques": [["pinza", 1], ["lodazo", 1], ["guardia", 4], ["chatarrazo", 10], ["polvareda", 16], ["brio", 22], ["limadura", 28], ["secarral", 32]], "catch": 0.35, "evolves": "", "at": 0},
 	"cuartillo": {"name": "Cuartillo", "element": "luz", "don": "sacudida", "hp": 40, "attack": 52, "defence": 38, "speed": 58, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "incunablo", "at": 27},
 	"incunablo": {"name": "Incunablo", "element": "luz", "don": "sacudida", "second": "viento", "hp": 66, "attack": 84, "defence": 62, "speed": 82, "techniques": [["embestida", 1], ["destello", 1], ["amago", 5], ["rafaga", 11], ["contraluz", 15], ["clarear", 20], ["soplido", 26]], "catch": 0.4, "evolves": "", "at": 0},
 	"birretin": {"name": "Birretín", "element": "luz", "don": "caracter", "hp": 50, "attack": 52, "defence": 50, "speed": 60, "techniques": [["embestida", 1], ["destello", 1], ["guardia", 5], ["contraluz", 12], ["clarear", 18], ["amago", 24], ["zancadilla", 30]], "catch": 0.2, "evolves": "", "at": 0},
@@ -1124,8 +1124,7 @@ Anadón, Barbazo; wild Cigoña on the island, at last a stork where the storks a
 ```gdscript
 	"caramelazo": {"es": "Caramelazo", "en": "Brittle Crunch", "of": "garrapinon", "element": "fuego", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "enredado", "chance": [50, 60, 70]},
-	"formacion": {"es": "Formación", "en": "Shield Wall", "of": "pretorion", "element": "tierra", "power": [55, 80, 130], "cost": [6, 10, 16],
-		"stat": "defence", "by": 1, "on": "self", "chance": [100, 100, 100]},
+	"formacion": {"es": "Formación", "en": "Shield Wall", "of": "pretorion", "element": "tierra", "power": [55, 80, 130], "cost": [6, 10, 16], "pierce": true},
 	"leccion": {"es": "Lección magistral", "en": "Master Class", "of": "incunablo", "element": "luz", "power": [55, 80, 140], "cost": [6, 10, 16],
 		"state": "deslumbrado", "chance": [60, 70, 80]},
 	"mosaico": {"es": "Mosaico", "en": "Mosaic Burst", "of": "teselonte", "element": "luz", "power": [60, 90, 145], "cost": [6, 10, 16],

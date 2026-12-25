@@ -16,8 +16,29 @@ stamps 2 and 3. Rules that shipped are in `openspec/specs/lillomon/`.
 - Every name is checked against PokeAPI move names (es, es-419, en) and the
   Golden Sun wiki lists, and must be understood by any player.
 - Balance is measured with `tools/playthrough.gd` (`duel`, `audit`, `champion`,
-  `marks`), and the bots and foes must use a new piece, or it reads as balanced
+  `marks`, `rank`, `visit`, `trials`), and the bots and foes must use a new piece, or it reads as balanced
   only because nobody uses it.
+
+## How strong a grown creature is
+
+`tools/playthrough.gd -- rank [times]` plays every creature a finished game can field (the 45 last forms
+that grew from another and the three legendaries that can be caught) against every other, one against
+one at level 60 on normal, the bot that thinks against the game's own foe, each pair `times` times each
+way, and prints the fights each wins of 100. `-- visit [visits] <five species>` takes a team to the six
+Old Ones on normal and on hard. A creature far above the rest in both is too strong.
+
+With four fights each way the top reads: Mayritón 87, Hornazo 80, Pretorión 76, Rosayeso 76, Murallón 75,
+Bocarriega 75, Acequión 74, Travesierpe 72, Pregonal 68; the median is 49.
+
+Pretorión stood at 93, over the legendaries. What made it so, each taken away alone: its own technique
+Formación 93 to 75, and of that the defence it raised with every hit 93 to 83; its second element 93 to
+87; its attack at 80, or its defence at 92, 93 to 90; its gift (never stunned) 93 to 92. It now has
+attack 84 and defence 98 (from 92 and 104), and Formación no longer raises its defence: it goes through
+a foe's rest and raised defence instead, as Cardazo and Espejazo do. A creature that raises its defence
+each time it hits wins every long fight, and a chance of one in five still left it at 81. Three teams
+with it against the Old Ones went from 100, 100 and 77 visits won of 100 on normal to 97, 89 and 68, and
+on hard from 84, 88 and 93 to 96, 70 and 85. Only the President brings one on the road: the seeded route
+loses to him 0.0 to 1.3 times a game where it lost 0.2 to 2.2.
 
 ## Dropped
 
