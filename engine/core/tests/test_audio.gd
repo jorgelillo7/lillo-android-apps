@@ -46,6 +46,18 @@ func test_nothing_plays_with_sound_off() -> void:
 	assert_false(audio._last.has("click"))
 
 
+func test_the_music_stops_until_a_track_is_asked_for_again() -> void:
+	var audio := _audio()
+	audio.set_music(true)
+	var track := AudioStreamGenerator.new()
+	audio.music(track)
+	assert_true(audio._music.playing)
+	audio.stop_music()
+	assert_false(audio._music.playing, "silence")
+	audio.music(track)
+	assert_true(audio._music.playing, "the same track asked for again plays")
+
+
 func test_effects_load_by_name_from_a_folder() -> void:
 	var effects := LilloAudio.load_effects(["ping"], "res://tests/fixtures")
 	assert_eq(effects.keys(), ["ping"])

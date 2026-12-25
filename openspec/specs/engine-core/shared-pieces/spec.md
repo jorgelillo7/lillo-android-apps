@@ -24,7 +24,8 @@ aside, once, when a whole one has taken its place, so there is never no file. A 
 the end of a value still parses and SHALL be read as it is. An empty or unreadable backup is none.
 What is erased SHALL leave both too, whether or not the file still had it. The files of released games SHALL load unchanged. The sound,
 music and vibration switches SHALL be saved; no effect SHALL play with sound off, and the
-same effect SHALL not repeat inside its minimum gap. A game SHALL load its effects by name from
+same effect SHALL not repeat inside its minimum gap. A game SHALL be able to stop the music for a
+silent scene, and the next track asked for, the same one included, SHALL play. A game SHALL load its effects by name from
 its sounds folder in one call. A debug run SHALL use the settings file named on its command line
 in place of the player's own, which it never opens; a released build SHALL ignore that option.
 
@@ -47,7 +48,8 @@ in place of the player's own, which it never opens; a released build SHALL ignor
 - **WHEN** sound, music and vibration are switched off **THEN** all three are saved off
 - **WHEN** an effect is played twice at once, or with sound off **THEN** the second is skipped, or none plays
 - **WHEN** effects are loaded by name from a folder **THEN** each name holds its wav, ready for the audio to play by name
-- *Verifies:* `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
+- **WHEN** the music is stopped and the same track is asked for again **THEN** there is silence, and then it plays
+- *Verifies:* `test_the_music_stops_until_a_track_is_asked_for_again`, `test_an_unset_key_reads_its_fallback`, `test_a_written_key_reads_back`,
   `test_a_debug_run_may_name_its_own_settings_file_and_a_released_one_may_not`,
   `test_an_unreadable_file_is_set_aside_not_overwritten`, `test_a_second_unreadable_file_does_not_replace_the_first`,
   `test_a_write_leaves_no_temporary_file`, `test_an_unreadable_file_that_cannot_be_set_aside_is_left_whole`,
