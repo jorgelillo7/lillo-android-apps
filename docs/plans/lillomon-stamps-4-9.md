@@ -263,6 +263,18 @@ Retries are budgeted at 40 %.
 | Last Stage | — | 12 (President and three councillors) | — | 2 | 43: casa_reloj_9, ventanilla_5, pozo_obra, farola_sol, valla_obra, adoquin, tapiz, retrato_serio, paraguero, banco_espera, planta_oficina, numero_turno, plano_obra, casco_obra, maqueta_tunel, cono, pala, valla_mini, sello_goma, torre_papel, ventanilla_mini, bandeja_entrada, bandeja_salida, jardinera, cartel_parque, regadera, maceta, banco_parque, papelera, bandera_lisa, globo_terraqueo, perchero, sello_gigante, armario_formularios, mesa_presidente, esfera_reloj, engranaje, pesas, campana, maquinaria, bola_dorada, la_puntual, impreso_verde | 23 | 80 | 3.20 |
 | **Total** | 159 | 33 | 18 | 9 | 122 | 140 | 481 | **19.24** |
 
+As drawn: every backdrop of the table exists, and so do nine more that the fights of whole
+stretches share or that a leader's own room wanted: `control`, `claustro`, `carcavas`, `yeseria`,
+`tahona`, `mirador`, `bar`, `plaza` and `feria`. Each leader fights in front of their own room
+(Amparo `control`, Fulgencio `claustro`, Casimiro `yeseria`, Candela `tahona`, Reme `mirador`, the
+cousins `bar`). Each backdrop has a floor line (`LillomonBackdrop.FLOORS`): the picture is placed
+so that its floor starts behind the far creature's feet on any screen. Los Santos has its church
+(`iglesia_6`, whose door leads nowhere) and the path its hermitage (`ermita_5`); the roundabout's
+plane, the radar and the control room's runway window have the looks written here. Of the
+creatures, `garabato` is drawn as its row says (one thick line of spray paint that never closes
+into a ball) and `graveron`, shown as Pedregón, as a walking pond ringed with river cobbles and
+not as a stone giant.
+
 The same list with no retries is 341 images, 13.64 US$. The props column names every picture a
 map asks for in `pictures` or `looks` that the game does not have yet, counted where first
 used. The Last Stage's 43 are six props for each of six rooms and the square: giving the four lower
