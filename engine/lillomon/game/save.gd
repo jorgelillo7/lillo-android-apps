@@ -84,6 +84,8 @@ const PARTNER := "partner_"
 const PARTNERS := 8
 ## Before a species: how many treats its kind has eaten and left.
 const FED := "fed_"
+## Set when the Last Stage is won, until its ending has been told to the end.
+const ENDING_OWED := "ending_owed"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
@@ -133,8 +135,10 @@ func worn_out() -> bool:
 	return party.all(func(m: LillomonMonster) -> bool: return m.fainted())
 
 
-## Takes in a caught creature. Returns true when it joined the party, false when it went to the box.
+## Takes in a caught creature, and with it the trust its kind had gained from treats eaten for
+## nothing. Returns true when it joined the party, false when it went to the box.
 func keep(caught: LillomonMonster) -> bool:
+	flags.erase(FED + caught.species)
 	if party.size() < PARTY_MAX:
 		party.append(caught)
 		return true

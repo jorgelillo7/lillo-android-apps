@@ -709,6 +709,8 @@ func _continue() -> void:
 	_enter_world()
 	if mended:
 		_keep()
+	if save.flags.get(LillomonSave.ENDING_OWED, false):
+		await _end_the_way()
 
 
 func _enter_world() -> void:
@@ -1550,6 +1552,7 @@ func _challenge(who: Dictionary) -> void:
 			save.heal()
 		if who.get("final", false) and not save.won_league():
 			save.flags[LillomonSave.LEAGUE_WON] = true
+			save.flags[LillomonSave.ENDING_OWED] = true
 			save.flags[STAGE_SECONDS] = int(save.played)
 		if who.has("gives"):
 			save.give({who.gives: 1})
@@ -1650,6 +1653,7 @@ func _end_the_way() -> void:
 			world.fade_shape(shape)
 	_crossing.clear()
 	_staged = false
+	save.flags.erase(LillomonSave.ENDING_OWED)
 	_keep()
 	await _demo_end()
 

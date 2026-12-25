@@ -231,21 +231,32 @@ func test_losing_to_the_six_costs_nothing_and_the_shelf_stays_empty() -> void:
 
 
 func test_a_save_from_before_them_loads_with_no_cup_and_no_record() -> void:
-	var old := LillomonSave.new()
-	old.flags = {"rival": true, "league_champion": true, "beat_luisin": true}
-	old.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-	old.party = [LillomonMonster.new("acequion", 50)]
-	old.champion_record = {"seconds": 100, "team": [["acequion", 50]]}
-	var loaded := LillomonSave.from_dict(old.to_dict())
-	assert_false(loaded.beat_old_ones())
+	# What the published version writes for a game with the first stamp and the champion beaten at home.
+	var written := {"version": 6, "difficulty": "normal", "money": 812, "stamps": ["pano"], "rest": ["", 0, 0], "hero": "chica", "captures": 3, "fast": false,
+		"party": [{"species": "acequion", "level": 50, "hp": 20, "aliento": 10, "xp": 0, "temperament": "madrugador", "chosen": []}],
+		"box": [{"species": "liebarro", "level": 4, "hp": 9, "aliento": 10, "xp": 3, "temperament": "siestero", "chosen": []}],
+		"seen": ["acequion", "liebarro", "ciguin"], "caught": ["acequion", "liebarro"],
+		"map": LillomonMaps.START_MAP, "x": LillomonMaps.START.x, "y": LillomonMaps.START.y,
+		"flags": {"rival": true, "rematch": true, "beat_hilaria": true, "beat_luisin": true, "daily_rematch": 3}, "played": 5400,
+		"champion_record": {"seconds": 100, "team": [["acequion", 50]]}}
+	var loaded := LillomonSave.from_dict(JSON.parse_string(JSON.stringify(written)))
+	assert_eq([loaded.party.size(), loaded.box.size(), loaded.money, loaded.stamps], [1, 1, 812, ["pano"]])
+	assert_false(loaded.beat_old_ones() or loaded.won_league())
 	assert_true(loaded.beat_champion())
 	assert_eq(loaded.champion_record.team, [["acequion", 50]])
-	assert_eq(loaded.goal()[0], "goal_casa_luisin")
+	assert_false(loaded.flags.has(LillomonSave.ENDING_OWED), "no ending is owed to it")
+	assert_true(loaded.wayfarers().is_empty() and loaded.partners() == 0 and loaded.big_match() == -1)
+	assert_ne(loaded.goal()[0], "goal_casa_luisin")
+	var six: Array = LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"), loaded.won_league()).map(func(m: LillomonMonster) -> String: return m.species)
+	assert_false(six.any(func(species: String) -> bool: return LillomonBestiary.OLD_ONES.has(species)), "the champion still has his own six at home")
 	game.save = loaded
 	game.screens.show_pass(loaded)
 	assert_null(game.screens.find_child("OldOnesRecord", true, false))
 	assert_not_null(game.screens.find_child("ChampionRecord", true, false))
 	game.screens.close()
+	game._enter_world()
+	assert_eq(game.world.map, LillomonMaps.START_MAP, "and it walks on where it was")
+	assert_false(game.world.trophy)
 
 
 func test_the_album_counts_them_apart_and_only_once_one_is_seen() -> void:

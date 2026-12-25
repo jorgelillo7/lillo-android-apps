@@ -3715,6 +3715,35 @@ func test_each_of_the_six_has_the_team_healed_and_opens_a_door() -> void:
 	assert_eq(game.save.money, held, "but only the first time: the Stage done again pays nothing")
 
 
+func test_whoever_is_not_there_holds_no_tile() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = NINE.slice(0, 7)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	for place: Array in [["meco", "negociante_meco"], ["meco", "socio_meco_1"], [game.DEAL_MAP, "socio_1"]]:
+		var who := LillomonMaps.npc(place[0], place[1])
+		var at := Vector2i(who.at[0], who.at[1])
+		game.save.flags[LillomonSave.DEAL_HELD] = place[0] != "meco"
+		game.world.show_map(place[0], at + Vector2i.DOWN, "up")
+		game.save.map = place[0]
+		game._announce()
+		assert_false(game.world.people.has(place[1]), "%s is not there" % place[1])
+		assert_true(LillomonMaps.can_step(place[0], at + Vector2i.DOWN, at, false, game.world.away()), "so the tile of %s can be walked" % place[1])
+		assert_false(LillomonMaps.can_step(place[0], at + Vector2i.DOWN, at), "which it could not with them on it")
+
+
+func test_a_game_closed_while_the_ending_is_told_tells_it_again() -> void:
+	_at_the_last_stage([LillomonMonster.new("murallon", 90)], ["izan_etapa", "fermin", "marga", "elvira", "presidente", "luisin_etapa"])
+	game.save.flags[LillomonSave.LEAGUE_WON] = true
+	game.save.flags[LillomonSave.ENDING_OWED] = true
+	game._continue()
+	await _play(func() -> bool: return game.screens.find_child("Lillostela", true, false) != null, "lagarroca", 20000)
+	assert_true(game.world.people.has(game.ENDING_PERSON + "0"), "the neighbours gather again")
+	game.screens.lillostela_closed.emit()
+	await _play(func() -> bool: return not game.save.flags.has(LillomonSave.ENDING_OWED), "lagarroca", 20000)
+	assert_false(LillomonSave.load_from().flags.has(LillomonSave.ENDING_OWED), "and once told to the end it is owed no more")
+
+
 func test_a_deal_still_waiting_is_paid_when_the_three_are_let_go() -> void:
 	game.screens.close()
 	game.save.party = _strong()

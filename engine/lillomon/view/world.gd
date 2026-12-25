@@ -535,6 +535,11 @@ func _fight_mark(kind := "") -> Texture2D:
 
 
 ## Who stands on `at`, or is stepping off it.
+## The ids of those the map has a place for and who are not there now: they hold no tile.
+func away() -> Array:
+	return LillomonMaps.MAPS[map].get("npcs", []).map(func(n: Dictionary) -> String: return n.id).filter(func(id: String) -> bool: return not people.has(id))
+
+
 func person_at(at: Vector2i) -> String:
 	for id in people:
 		if people[id].at == at or people[id].get("leaving", at + Vector2i.ONE) == at:
@@ -548,7 +553,7 @@ func beat_step(id: String) -> Vector2i:
 	var from: Vector2i = people[id].at
 	var goal: Vector2i = beats[id].ends[beats[id].goal]
 	var to := from + (goal - from).sign()
-	if to == from or not LillomonMaps.walkable(map, to) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
+	if to == from or not LillomonMaps.walkable(map, to, away()) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
 		return from
 	return to
 
@@ -949,7 +954,7 @@ func _try_step(direction: Vector2i, going := false) -> void:
 	if not going:
 		_place(player, player_at, facing, 0)
 	var strides := 1.0
-	var blocked := not LillomonMaps.can_step(map, player_at, target, afloat) or person_at(target) != ""
+	var blocked := not LillomonMaps.can_step(map, player_at, target, afloat, away()) or person_at(target) != ""
 	if not blocked and LillomonMaps.landing(map, target) != target:
 		# Down a ledge: one longer stride to the ground under it.
 		target = LillomonMaps.landing(map, target)

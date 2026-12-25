@@ -1099,7 +1099,7 @@ their own shown once one of them has been met.
 - *Verifies:* `test_losing_to_the_six_costs_nothing_and_the_shelf_stays_empty`
 
 #### Scenario: an older game
-- **WHEN** a game that won the Last Stage and beat him at home before is loaded **THEN** it has no cup, keeps its record of that win, and is sent to his home
+- **WHEN** a game as the published version writes it, with the first stamp and the champion beaten at home, is loaded **THEN** it has its team, box and coins, no cup, its record of that win, no ending owed, nothing of what came later, and the champion's own six at his home
 - *Verifies:* `test_a_save_from_before_them_loads_with_no_cup_and_no_record`
 
 #### Scenario: a page apart
@@ -1164,11 +1164,23 @@ no stamp gets the stamp; a team with nobody standing wakes healed where it last 
 game SHALL NOT be changed. Coins or an item an earlier version did not pay leave no trace in
 the save, and are not given.
 
+The ending of the Way is owed from the moment the Last Stage is won until it has been told to its
+end: a game closed while it is told SHALL tell it again when it is continued. Somebody a map has a
+place for and who is not there SHALL hold no tile.
+
 #### Scenario: closed in the first scene
 - **WHEN** the game is put away at any moment from the choice to the last goodbye **THEN** the saved game has the first bag once, the pocket money and the goal of catching three
 - **WHEN** it is killed in the first fight and continued **THEN** the rival waits at the station after three captures, and nothing is given twice
 - *Verifies:* `test_a_game_put_away_at_any_moment_of_the_first_scene_goes_on_after_it`,
   `test_a_game_killed_in_the_first_fight_reaches_the_rematch`
+
+#### Scenario: closed while the ending is told
+- **WHEN** a game with the Last Stage won and its ending owed is continued **THEN** the neighbours gather and the Lillostela is shown again, and once it is told to the end it is owed no more
+- *Verifies:* `test_a_game_closed_while_the_ending_is_told_tells_it_again`
+
+#### Scenario: nobody there
+- **WHEN** the three of the deals are not at the guard post, or not at their table **THEN** their tiles can be walked
+- *Verifies:* `test_whoever_is_not_there_holds_no_tile`
 
 #### Scenario: closed after a fight that counts
 - **WHEN** the game is put away at any moment of the leader's fight and her words after it **THEN** the saved game has her defeat, her prize and her stamp, or none of them

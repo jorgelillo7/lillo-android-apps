@@ -2250,7 +2250,7 @@ static func tile(map: String, at: Vector2i) -> String:
 
 ## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the
 ## end of a street that leaves the map without a way out.
-static func walkable(map: String, at: Vector2i) -> bool:
+static func walkable(map: String, at: Vector2i, away: Array = []) -> bool:
 	if tile(map, at) == "D" and not exit_at(map, at).is_empty():
 		return true
 	if not WALKABLE.contains(tile(map, at)) or closed_way(map, at):
@@ -2260,7 +2260,7 @@ static func walkable(map: String, at: Vector2i) -> bool:
 	var under := tile(map, at + Vector2i.DOWN)
 	if under == "R" or (under == "T" and at.y + 2 == size(map).y):
 		return false
-	return npc_at(map, at).is_empty()
+	return npc_at(map, at, away).is_empty()
 
 
 ## True for ground on the rim of `map` that no exit takes anywhere: a street drawn on past the
@@ -2277,10 +2277,11 @@ static func closed_way(map: String, at: Vector2i) -> bool:
 	return true
 
 
-## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile.
-static func npc_at(map: String, at: Vector2i) -> Dictionary:
+## Whoever stands on `at` for good; somebody walking a beat ("walks", its far end) holds no tile,
+## and neither does anybody whose id is in `away`.
+static func npc_at(map: String, at: Vector2i, away: Array = []) -> Dictionary:
 	for n in MAPS[map].npcs:
-		if not n.has("walks") and Vector2i(n.at[0], n.at[1]) == at:
+		if not n.has("walks") and Vector2i(n.at[0], n.at[1]) == at and not away.has(n.id):
 			return n
 	return {}
 
@@ -2405,17 +2406,17 @@ static func lair(map: String) -> String:
 ## True when a walker on `from` may step toward `to`, the next tile: onto open ground, or down a
 ## ledge when the ground under it is open (the stride then ends there, see landing). Whoever is
 ## `afloat` has the boat, and goes on the water of a map that is sailed.
-static func can_step(map: String, from: Vector2i, to: Vector2i, afloat := false) -> bool:
+static func can_step(map: String, from: Vector2i, to: Vector2i, afloat := false, away: Array = []) -> bool:
 	if tile(map, to) == LEDGE:
-		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN)
+		return to - from == Vector2i.DOWN and walkable(map, to + Vector2i.DOWN, away)
 	var here := tile(map, from)
 	var there := tile(map, to)
 	if RAISED.contains(here) != RAISED.contains(there) and here != STAIRS and there != STAIRS \
 			and not (RAISED.contains(here) and to - from == Vector2i.DOWN):
 		return false
 	if afloat and there == WATER and sailed(map):
-		return npc_at(map, to).is_empty()
-	return walkable(map, to)
+		return npc_at(map, to, away).is_empty()
+	return walkable(map, to, away)
 
 
 ## True for a map whose water the boat goes on.

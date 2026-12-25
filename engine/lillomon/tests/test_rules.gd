@@ -2613,3 +2613,13 @@ func test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand() -> 
 	assert_gt(lost.primo_ruben, lost.primo_fabio + 10, "one throws without looking")
 	assert_lt(float(sums.primo_fabio) / 100.0, 25.0, "and a steady hand on the second ring beats either")
 	assert_eq(LillomonDarts.total([50, 25, 0]), 75)
+
+
+func test_the_trust_a_kind_gained_is_spent_when_one_of_it_joins() -> void:
+	var save := LillomonSave.new()
+	save.feed("liebarro")
+	save.feed("liebarro")
+	save.feed("ciguin")
+	assert_eq(save.fed("liebarro"), 2)
+	save.keep(LillomonMonster.new("liebarro", 3))
+	assert_eq([save.fed("liebarro"), save.fed("ciguin")], [0, 1], "the next one of its kind starts from nothing, and no other kind loses any")
