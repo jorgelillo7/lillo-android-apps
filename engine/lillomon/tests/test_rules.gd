@@ -938,7 +938,11 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags[LillomonAtlas.SEEN + "lago"] = true
 	assert_eq(save.goal()[0], "goal_noria")
 	save.flags["beat_sereno"] = true
-	assert_eq(save.goal()[0], "goal_end", "past the watchman the road so far is the player's")
+	assert_eq(save.goal()[0], "goal_sol", "past the watchman the cable car goes down")
+	save.flags[LillomonAtlas.SEEN + "sol"] = true
+	assert_eq(save.goal()[0], "goal_etapa")
+	save.flags[LillomonSave.LEAGUE_WON] = true
+	assert_eq(save.goal()[0], "goal_done", "and the Way is complete with the Last Stage")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:

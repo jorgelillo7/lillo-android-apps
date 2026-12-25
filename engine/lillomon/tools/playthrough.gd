@@ -482,9 +482,44 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
 		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
 		gates[stage.gate] = _mark(save, state)
+	_stage(save, state)
+	gates["last stage"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
 	gates["leader"]["met"] = state.met
 	return gates
+
+
+## The Last Stage: its fighters in a row with no vet between them, the team healed only by the one
+## who heals. A loss counts against whoever won it and starts the row again, after three wild fights.
+func _stage(save: LillomonSave, state: Dictionary) -> void:
+	var row: Array = LillomonMaps.stage_fighters()
+	var heals := {}
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if person.get("heals", false):
+				heals[person.id] = true
+	for attempt in 60:
+		save.heal()
+		var through := true
+		for id: String in row:
+			if not state.met.has(id):
+				state.met[id] = [save.party[0].level, save.party.size()]
+			var team := _team(id, save, true)
+			if not _fight(save, team, false, true):
+				state.lost += 1
+				state.to[id] = int(state.to.get(id, 0)) + 1
+				through = false
+				break
+			var prize: int = Game.prize_of(team)
+			save.money += prize
+			state.earned += prize
+			if heals.has(id):
+				save.heal()
+		if through:
+			return
+		save.heal()
+		for i in 3:
+			_wild(save, state, false)
 
 
 func _rival(starter: String, save: LillomonSave) -> Array:

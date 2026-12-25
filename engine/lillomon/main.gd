@@ -18,7 +18,8 @@ const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco
 	"galiana": "campo", "apeadero": "campo", "llanos": "campo", "meco": "barrio", "tahona": "barrio", "chalet": "barrio", "pan_era": "barrio",
 	"riosur": "campo", "rivas": "barrio", "observatorio": "barrio", "cantiles": "campo",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "barrio", "palomeras": "barrio", "tiopio": "campo",
-	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio"}
+	"lago": "campo", "feria": "barrio", "bruja": "barrio", "rusa": "barrio", "noria": "barrio",
+	"sol": "barrio", "sala_1": "barrio", "sala_2": "barrio", "sala_3": "barrio", "sala_4": "barrio", "despacho": "barrio", "reloj": "barrio"}
 ## map -> the picture behind its fights.
 const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
 	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio",
@@ -30,7 +31,8 @@ const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "ca
 	"galiana": "campo", "apeadero": "estacion", "llanos": "campo", "meco": "barrio", "tahona": "telar", "chalet": "barrio", "pan_era": "barrio",
 	"riosur": "humedal", "rivas": "humedal", "observatorio": "telar", "cantiles": "campo",
 	"valdecarros": "campo", "villa": "barrio", "albufera": "barrio", "bar": "telar", "palomeras": "barrio", "tiopio": "campo",
-	"lago": "humedal", "feria": "barrio", "bruja": "galeria", "rusa": "barrio", "noria": "barrio"}
+	"lago": "humedal", "feria": "barrio", "bruja": "galeria", "rusa": "barrio", "noria": "barrio",
+	"sol": "barrio", "sala_1": "etapa", "sala_2": "etapa", "sala_3": "etapa", "sala_4": "etapa", "despacho": "etapa", "reloj": "reloj"}
 ## The picture behind a leader's fight, whatever the map: her own hall.
 const LEADER_SCENE := "telar"
 ## How many levels over the leader of the moment the strongest creature of a trainer of a leader's
@@ -85,6 +87,14 @@ const RIVAL_SECOND := "nocturcio"
 const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
 ## The holder of the Lillostela, at home in the Casco: tips first, and a fight for whoever insists.
 const CHAMPION := "luisin"
+## Where whoever falls in the Last Stage wakes: before the medic of the square.
+const STAGE_REST := ["sol", Vector2i(6, 13)]
+## Who heals by decree; the others of the Last Stage send for the trolley.
+const STAGE_DECREE := "presidente"
+## The scenes of the Way's end, said in order under the clock.
+const ENDING := ["ending_1", "ending_2", "ending_3", "ending_4", "ending_5", "ending_6", "ending_7", "ending_8"]
+## The flag that keeps how long the game had been played when the Last Stage was won.
+const STAGE_SECONDS := "stage_seconds"
 ## How many times in a row he must be spoken to before he offers a fight; one fewer once his
 ## tips have all been heard.
 const CHAMPION_INSISTS := 3
@@ -151,6 +161,8 @@ var clock := func() -> int: return Time.get_time_dict_from_system().hour
 var _waking := false
 ## True while the fight is one whose loss leaves the player where they stand, healed.
 var _stays := false
+## What is told on waking instead of the usual line; "" for the usual one.
+var _wake_says := ""
 ## The picture behind the leader's fight that comes.
 var _hall := LEADER_SCENE
 
@@ -600,7 +612,7 @@ func _enter_world() -> void:
 	pad.visible = true
 	team_button.visible = save.started()
 	world.hero = save.hero
-	world.scarf = save.beat_champion()
+	world.scarf = save.beat_champion() or save.won_league()
 	world.riding = save.flags.get("has_bici", false)
 	world.afloat = save.flags.get("has_barca", false)
 	world.hour = clock.call()
@@ -781,9 +793,11 @@ func _mark_fights() -> void:
 
 ## The text somebody who only talks says to a game with `stamps`: their own, or the one their `with`
 ## gives once its stamp is held.
-static func says(who: Dictionary, stamps: Array) -> String:
+static func says(who: Dictionary, stamps: Array, flags := {}) -> String:
 	var later: Dictionary = who.get("with", {})
 	if later.has("stamp") and stamps.has(later.stamp):
+		return later.says
+	if later.has("flag") and flags.get(later.flag, false):
 		return later.says
 	return who.get("says", who.id)
 
@@ -932,7 +946,7 @@ func _interacted(kind: String, id: String) -> void:
 	match id:
 		"tere":
 			if save.started():
-				await _say("tere", "tere", "tere_again")
+				await _say("tere", "tere", "tere_campeon" if save.won_league() else "tere_again")
 				var baskets := save.top_up(LillomonItems.PIPAS, TERE_BASKETS)
 				if baskets > 0:
 					_keep()
@@ -996,7 +1010,7 @@ func _interacted(kind: String, id: String) -> void:
 			elif who.has("team") and save.started():
 				await _challenge(who)
 			else:
-				await _say(who.get("name", id), _face(who), says(who, save.stamps))
+				await _say(who.get("name", id), _face(who), says(who, save.stamps, save.flags))
 
 
 ## The café's doughnut heals the team, one a day; it is no place to wake at, as a vet's is.
@@ -1021,7 +1035,7 @@ func _beside(who: Dictionary) -> void:
 		return
 	var lead := LillomonMaps.npc(world.map, who.sides_with)
 	if save.flags.get("beat_" + str(lead.id), false) or not save.started():
-		await _say(who.get("name", who.id), _face(who), says(who, save.stamps))
+		await _say(who.get("name", who.id), _face(who), says(who, save.stamps, save.flags))
 		return
 	await _challenge(lead)
 
@@ -1197,9 +1211,8 @@ func _challenge(who: Dictionary) -> void:
 		if id == _rematch_today():
 			await _daily_rematch(who)
 			return
-		await _say(speaker, face, id + "_after")
-		if who.get("stamp", "") == last_stamp():
-			await _demo_end()
+		var later: Dictionary = who.get("with", {})
+		await _say(speaker, face, later.says if later.has("flag") and save.flags.get(later.flag, false) else id + "_after")
 		return
 	if not ready_for(who, save.flags):
 		await _say(speaker, face, id + "_wait")
@@ -1211,11 +1224,13 @@ func _challenge(who: Dictionary) -> void:
 	var partner: Dictionary = LillomonMaps.npc(world.map, who.partner) if who.has("partner") else {}
 	if not partner.is_empty():
 		await _say(partner.id, _face(partner), partner.id + "_first")
-	if not await _ask_to_fight(speaker, face, id, [texts.t("grade_warning")] if graded else []):
+	var staged_run: bool = who.has("stage")
+	var greets := id + "_again" if who.get("final", false) and save.beat_champion() else id
+	if not await _ask_to_fight(speaker, face, greets, [texts.t("grade_warning")] if graded else []):
 		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
 		return
 	var leader: bool = who.has("stamp")
-	var staged: bool = leader or graded or who.get("boss", false)
+	var staged: bool = leader or graded or who.get("boss", false) or staged_run
 	_hall = who.get("scene", SCENES.get(world.map, LEADER_SCENE) if graded else LEADER_SCENE)
 	var foes: Array = []
 	for member: Array in challenge_team(who, _starter(), save.stamps.size(), save.difficulty):
@@ -1224,9 +1239,19 @@ func _challenge(who: Dictionary) -> void:
 	var stamped: bool = leader and not save.stamps.has(who.stamp)
 	var settle := func(beaten: bool) -> void:
 		if not beaten:
+			if staged_run:
+				for fighter: String in LillomonMaps.stage_fighters():
+					save.flags.erase("beat_" + fighter)
+				save.rest_map = STAGE_REST[0]
+				save.rest_at = STAGE_REST[1]
 			return
 		save.flags["beat_" + id] = true
 		save.money += prize
+		if who.get("heals", false):
+			save.heal()
+		if who.get("final", false) and not save.won_league():
+			save.flags[LillomonSave.LEAGUE_WON] = true
+			save.flags[STAGE_SECONDS] = int(save.played)
 		if who.has("gives"):
 			save.give({who.gives: 1})
 		if stamped:
@@ -1247,10 +1272,17 @@ func _challenge(who: Dictionary) -> void:
 		await _tell(texts.t("grade_lost"))
 		return
 	if not won:
+		_wake_says = "stage_lost" if staged_run else ""
 		await _wake()
+		_mark_fights()
 		return
 	_mark_fights()
 	await _say(speaker, face, id + "_lost")
+	if who.get("heals", false):
+		LillomonSound.play("heal")
+		await _tell(texts.t("stage_healed" if id == STAGE_DECREE else "stage_rested"))
+	if who.get("final", false):
+		await _end_the_way()
 	if not partner.is_empty():
 		await _say(partner.id, _face(partner), partner.id + "_lost")
 	await _tell(texts.t("won_money") % prize)
@@ -1267,9 +1299,24 @@ func _challenge(who: Dictionary) -> void:
 			await _tell(texts.t("got_" + str(who.key)))
 		if who.has("keepsake"):
 			await _tell(texts.t("got_" + str(who.keepsake)))
-		if who.stamp == last_stamp():
-			await _demo_end()
 	_show_goal()
+
+
+## The end of the Way, under the clock: the scenes in order, the Lillostela, the scarf for whoever
+## has none, and the closing screen.
+func _end_the_way() -> void:
+	for scene: String in ENDING:
+		await _say("", "", scene)
+	LillomonSound.play("levelup")
+	await _tell(texts.t("got_lillostela"))
+	if save.beat_champion():
+		await _say(CHAMPION, _face(LillomonMaps.npc("luisin", CHAMPION)), "ending_9_scarf")
+	else:
+		await _say(CHAMPION, _face(LillomonMaps.npc("luisin", CHAMPION)), "ending_9")
+		world.wear_scarf()
+		await _tell(texts.t("got_scarf"))
+	_keep()
+	await _demo_end()
 
 
 ## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A
@@ -1450,7 +1497,8 @@ func _wake() -> void:
 			await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "mum_way")
 			_keep()
 	else:
-		await _tell(texts.t("woke_at_vet"))
+		await _tell(texts.t(_wake_says if _wake_says != "" else "woke_at_vet"))
+	_wake_says = ""
 
 
 ## What the team `foes` pays when beaten: by the level of its strongest.

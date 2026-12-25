@@ -68,7 +68,10 @@ const INSIDE_WALLS := "NZ"
 ##        beating that one,
 ##        an obstacle with `item` is opened by the key the player holds under that name, not by a creature,
 ##        where `rides` is true a building stands on the ground beside it, not on grass;
-##        an exit with `after` opens once that trainer is beaten; a map with `sky` "night" is
+##        an exit with `after` opens once that trainer is beaten;
+##        an npc with `stage` is one of the Last Stage, met in that order and fought as written:
+##        losing to one clears the run; `heals` has the team healed once they are beaten; `final` ends the Way;
+##        `with` may name a `flag` instead of a `stamp`; a map with `sky` "night" is
 ##        always lit and lived in as by night; a trainer with `boss` fights before a backdrop
 ##        obstacles (optional) [{id, at, kind, elements, rank, techniques (optional: only these open it)}]: something in the way that a learnt
 ##               technique of one of `elements` opens for good (OPENED + id), from a creature that
@@ -208,7 +211,7 @@ const MAPS := {
 			{"id": "bruno", "at": [15, 10], "actor": "bruno", "facing": "down", "grade": true, "gives": "tortilla", "team": [["muellin", 10], ["torrejin", 11, ["pedrada", "fichar", "guardia"]], ["liebarro", 11], ["lagarroca", 12, ["pedrada", "fichar", "guardia"]]]},
 			{"id": "vet_casco", "at": [22, 4], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
 			{"id": "tendero_casco", "at": [17, 4], "actor": "tendero", "facing": "down", "name": "tendero", "shop": ["pipas", "chupete", "bocata", "cantimplora"]},
-			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down"},
+			{"id": "funcionario", "at": [5, 4], "actor": "funcionario", "facing": "down", "with": {"flag": "league_champion", "says": "funcionario_campeon"}},
 			{"id": "revisor", "at": [9, 19], "actor": "revisor", "facing": "up", "team": [["lucerna", 6], ["chivasco", 6]], "gives": "bocata"},
 			{"id": "viajera", "at": [14, 18], "actor": "joven", "facing": "down"},
 			{"id": "peregrino", "at": [9, 12], "actor": "peregrino", "facing": "right"},
@@ -1837,15 +1840,171 @@ const MAPS := {
 			"TxxxxxxxxxxxxxxxxxxxxxxT",
 			"TTTTTTTTTTTxxTTTTTTTTTTT",
 		],
-		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}],
+		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 4], "to": "sol", "land": [5, 5], "after": "sereno", "notice": "road_needs_sereno"}],
 		"npcs": [
-			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "team": [["trasnochon", 35], ["farolera", 36], ["tejagato", 36], ["grafiton", 37], ["porrazo", 37], ["tiovivon", 40]], "scene": "barrio", "boss": true},
+			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "with": {"flag": "league_champion", "says": "sereno_campeon"}, "team": [["trasnochon", 35], ["farolera", 36], ["tejagato", 36], ["grafiton", 37], ["porrazo", 37], ["tiovivon", 40]], "scene": "barrio", "boss": true},
 			{"id": "feriante_tombola", "at": [17, 10], "actor": "pescador", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
 		],
-		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [2, 13], "text": "sign_noria"}, {"at": [12, 4], "text": "sign_teleferico_puerta"}], "pictures": {"10,2": "teleferico_5", "3,6": "noria_5"},
+		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [2, 13], "text": "sign_noria"}], "pictures": {"10,2": "teleferico_5", "3,6": "noria_5"},
 		"looks": {"H": "peluches"},
 		"sky": "night",
 		"rides": true,
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"sol": {
+		"rows": [
+			"ffffffffffffffffffffffffffffff",
+			"f..........RRRRRRRRR.........f",
+			"f..RRRRR...RRRRRRRRR...RRRRR.f",
+			"f..RRRRR...BWWWDWWWB...RRRRR.f",
+			"f..BWDWBs.........s....BWWWB.f",
+			"fxxxxxxxxxFxxxxxxxxxFxsxxxxxxf",
+			"fxxxxxxxxxxxxxxxsxxxxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxfffffffxxf",
+			"fxFxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfHHHHHfxxf",
+			"fxxxxxxxxxxxxxxxxxxxfffffffxxf",
+			"fxxbxxxxxxxxbxxxxxxsxxxxxxxxxf",
+			"fxxxxxxxxxxxxxxxxxxxxxxxxxxFxf",
+			"f............................f",
+			"ffffffffffffffffffffffffffffff",
+		],
+		"exits": [{"at": [5, 4], "to": "noria", "land": [12, 5]}, {"at": [15, 3], "to": "sala_1", "land": [5, 7], "stamp": "barrio", "notice": "road_needs_nine"}],
+		"npcs": [
+			{"id": "ujier", "at": [14, 4], "actor": "funcionario", "facing": "down", "name": "ujier", "says": "ujier", "with": {"flag": "league_champion", "says": "ujier_campeon"}},
+			{"id": "sanitaria_sol", "at": [6, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
+			{"id": "churrera", "at": [10, 12], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
+			{"id": "obrero_sol", "at": [19, 11], "actor": "obrero", "facing": "right", "name": "obrero", "says": "obrero_sol", "with": {"flag": "league_champion", "says": "obrero_sol_campeon"}},
+			{"id": "turista_sol", "at": [13, 9], "actor": "viajero", "facing": "up", "name": "turista", "says": "turista_sol"},
+			{"id": "funcionaria_sol", "at": [25, 5], "actor": "funcionario", "facing": "down", "name": "funcionaria", "says": "funcionaria_sol", "with": {"flag": "league_champion", "says": "funcionaria_sol_campeon"}},
+		],
+		"signs": [{"at": [16, 6], "text": "sign_km0"}, {"at": [19, 14], "text": "sign_pozo"}, {"at": [18, 4], "text": "sign_casa_reloj"}, {"at": [8, 4], "text": "sign_teleferico_sol"}, {"at": [22, 5], "text": "sign_ventanilla"}], "pictures": {"3,2": "teleferico_5", "11,1": "casa_sellos_9", "23,2": "ventanilla_5"},
+		"looks": {"H": "pozo_obra", "F": "farola_sol"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"sala_1": {
+		"rows": [
+			"NNNNNNNNNNN",
+			"NY4Y5Q5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sol", "land": [15, 4]}, {"at": [5, 1], "to": "sala_2", "land": [5, 7], "after": "izan_etapa", "notice": "road_needs_izan_etapa"}],
+		"npcs": [
+			{"id": "izan_etapa", "at": [5, 3], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 33], ["vencejet", 33], ["radiogrillo", 33], ["incunablo", 32], ["mangaviento", 32]], "rival": 34, "scene": "etapa", "stage": 1, "heals": true, "with": {"flag": "league_champion", "says": "izan_etapa_campeon"}},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "reloj_pared", "4": "retrato_sello", "6": "paraguero", "2": "banco_espera", "1": "planta_oficina", "3": "numero_turno"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"sala_2": {
+		"rows": [
+			"NNNNNNNNNNN",
+			"NY4Y5Q5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_1", "land": [5, 2]}, {"at": [5, 1], "to": "sala_3", "land": [5, 7], "after": "fermin", "notice": "road_needs_fermin"}],
+		"npcs": [
+			{"id": "fermin", "at": [5, 3], "actor": "fermin", "facing": "down", "team": [["torreon", 33], ["bidoncol", 33], ["somierana", 33], ["barrizal", 34], ["murallon", 34]], "scene": "etapa", "stage": 2, "heals": true},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "plano_obra", "4": "casco_obra", "6": "maqueta_tunel", "2": "cono", "1": "pala", "3": "valla_mini"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"sala_3": {
+		"rows": [
+			"NNNNNNNNNNN",
+			"NY4Y5Q5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_2", "land": [5, 2]}, {"at": [5, 1], "to": "sala_4", "land": [5, 7], "after": "marga", "notice": "road_needs_marga"}],
+		"npcs": [
+			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 33], ["birretin", 33], ["urracero", 34], ["grafiton", 34], ["farolera", 34]], "scene": "etapa", "stage": 3, "heals": true},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "archivador", "4": "sello_goma", "6": "torre_papel", "2": "ventanilla_mini", "1": "bandeja_entrada", "3": "bandeja_salida"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"sala_4": {
+		"rows": [
+			"NNNNNNNNNNN",
+			"NY4Y5Q5Y4YN",
+			"NnnnnnnnnnN",
+			"N6nnnnnnn2N",
+			"NnnnnnnnnnN",
+			"NnnnnnnnnnN",
+			"N1nnnnnnn3N",
+			"NnnnnnnnnnN",
+			"NNNNNnNNNNN",
+		],
+		"exits": [{"at": [5, 8], "to": "sala_3", "land": [5, 2]}, {"at": [5, 1], "to": "despacho", "land": [6, 7], "after": "elvira", "notice": "road_needs_elvira"}],
+		"npcs": [
+			{"id": "elvira", "at": [5, 3], "actor": "elvira", "facing": "down", "team": [["olivarro", 34], ["alpargaton", 34], ["espadanon", 34], ["mangaviento", 35], ["libelulon", 35]], "scene": "etapa", "stage": 4, "heals": true},
+		],
+		"signs": [], "pictures": {},
+		"looks": {"5": "jardinera", "4": "cartel_parque", "6": "regadera", "2": "maceta", "1": "banco_parque", "3": "papelera"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"despacho": {
+		"rows": [
+			"NNNNNNNNNNNNN",
+			"NY4Y5YQY5Y4YN",
+			"NnnnnnnnnnnnN",
+			"N6nnn7n7nnn2N",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N1nnnnnnnnn3N",
+			"NnnnnnnnnnnnN",
+			"NNNNNNnNNNNNN",
+		],
+		"exits": [{"at": [6, 8], "to": "sala_4", "land": [5, 2]}, {"at": [6, 1], "to": "reloj", "land": [6, 9], "after": "presidente", "notice": "road_needs_presidente"}],
+		"npcs": [
+			{"id": "presidente", "at": [6, 3], "actor": "presidente", "facing": "down", "team": [["pretorion", 34], ["navileon", 34], ["caniculon", 35], ["bocarriega", 35], ["bafleton", 36], ["tiovivon", 36]], "scene": "etapa", "stage": 5, "heals": true},
+		],
+		"signs": [{"at": [1, 6], "text": "sign_sello_grande"}, {"at": [11, 6], "text": "sign_formularios"}], "pictures": {},
+		"looks": {"5": "ventanal", "4": "retrato_sello", "6": "globo_terraqueo", "2": "perchero", "1": "sello_gigante", "3": "armario_formularios", "7": "mesa_presidente"},
+		"wild": [], "night": [], "rare": "", "levels": [0, 0],
+	},
+	"reloj": {
+		"rows": [
+			"NNNNNNNNNNNNN",
+			"NY4Y5Y5Y5Y4YN",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N6nnnnnnnnn2N",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"NnnnnnnnnnnnN",
+			"N1nnnnnnnnn3N",
+			"NnnnnnnnnnnnN",
+			"NNNNNNnNNNNNN",
+		],
+		"exits": [{"at": [6, 10], "to": "despacho", "land": [6, 2]}],
+		"npcs": [
+			{"id": "luisin_etapa", "at": [6, 3], "actor": "luisin", "facing": "down", "name": "luisin", "team": [["campanaria", 37], ["acequion", 38], ["hornazo", 38], ["cardonal", 39], ["relampardal", 39], ["trasnochon", 41]], "scene": "reloj", "stage": 6, "final": true},
+		],
+		"signs": [{"at": [1, 8], "text": "sign_maquinaria"}, {"at": [11, 8], "text": "sign_bola"}], "pictures": {},
+		"looks": {"5": "esfera_reloj", "4": "engranaje", "6": "pesas", "2": "campana", "1": "maquinaria", "3": "bola_dorada"},
 		"wild": [], "night": [], "rare": "", "levels": [0, 0],
 	},
 	"torrejon": {
@@ -2138,11 +2297,23 @@ static func rematch_team(team: Array, best: int, under := 1) -> Array:
 
 ## Everybody who waits for a fight and can be asked for another once beaten, leaders and the champion
 ## aside: id -> their map, in the order of their ids.
+## The fighters of the Last Stage, in the order they are met: the ids of those with `stage`.
+static func stage_fighters() -> Array:
+	var met := {}
+	for map: String in MAPS:
+		for n: Dictionary in MAPS[map].npcs:
+			if n.has("stage"):
+				met[int(n.stage)] = n.id
+	var order := met.keys()
+	order.sort()
+	return order.map(func(step: int) -> String: return met[step])
+
+
 static func trainers() -> Dictionary:
 	var where := {}
 	for map: String in MAPS:
 		for n: Dictionary in MAPS[map].npcs:
-			if n.has("team") and not n.has("stamp") and not n.get("boss", false):
+			if n.has("team") and not n.has("stamp") and not n.get("boss", false) and not n.has("stage"):
 				where[n.id] = map
 	var out := {}
 	var ids := where.keys()

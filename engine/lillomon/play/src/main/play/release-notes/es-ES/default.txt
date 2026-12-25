@@ -2,7 +2,7 @@ Beta 0.18.0
 - El camino sigue por Alcalá, Los Santos, Meco, Rivas y Vallecas: nueve sellos
 - Una cripta bajo la catedral de chatarra y unas galerías a oscuras
 - Bici, linterna, caña para pescar y una barca para bajar el Jarama
-- Un bar con diana y, después, una feria de noche junto al Lago
+- Un bar con diana, una feria de noche y el final del Camino
 - Minimapa con tu objetivo y mapa del Corredor en la credencial
 - 26 lillomon nuevos: ya son 63, y uno llega de regalo
 - Seis entrenadores que pelean como líderes

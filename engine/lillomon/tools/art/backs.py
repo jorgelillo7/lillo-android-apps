@@ -29,7 +29,7 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "aceitun", "patuco", "torrejin", "vencejin", "callejin", "tortillin",
     "castanazo", "olivarro", "anadon", "urracero", "somierana", "torreon", "vencejet", "tejagato",
     "regalin", "lazileo", "navileon",
-    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla"]
+    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "

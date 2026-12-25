@@ -567,6 +567,11 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		apart.add_child(named)
 		column.add_child(apart)
+		if save.flags.has("stage_seconds"):
+			var when := LillomonWidgets.text(texts.t("stage_record") % texts.played(int(save.flags.stage_seconds)), 20, LillomonPalette.GOLD_INK)
+			when.name = "StageRecord"
+			when.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			column.add_child(when)
 	if not save.champion_record.is_empty():
 		column.add_child(_champion_record(save.champion_record))
 	var gang: Array = LillomonMaps.graded()

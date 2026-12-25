@@ -2860,7 +2860,7 @@ func test_the_crypt_puts_its_drums_back_until_it_is_crossed() -> void:
 	assert_true(LillomonSave.load_from().flags.get(LillomonMaps.CROSSED + "cripta", false), "and that is saved")
 
 
-func test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not() -> void:
+func test_no_leader_closes_the_story_and_every_stamp_has_its_mark() -> void:
 	var last := _last_leader()
 	var map: String = last[0]
 	var leader: Dictionary = last[1]
@@ -2875,17 +2875,14 @@ func test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not
 	await _play(func() -> bool: return game.battle_view.visible)
 	assert_eq(game.battle_view.scene, leader.get("scene", game.LEADER_SCENE), "the leader fights in her or his own hall")
 	game.screens.close()
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	assert_true(game.world.locked, "the closing screen waits for the player")
+	await _play(func() -> bool: return game.save.stamps.has(leader.stamp) and _free(), "lagarroca", 12000)
+	assert_false(game.screens.visible, "no leader closes the story: it ends under the clock")
 	assert_eq(game.save.stamps.back(), leader.stamp)
 	assert_eq(game.save.stamps.size(), game.STAMPS.filter(func(s: String) -> bool: return s != "").size())
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
 	_talk_to(map, leader.id)
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
-	assert_false(game.battle_view.visible, "beaten, the leader shows the closing screen again and does not fight")
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_false(game.battle_view.visible or game.screens.visible, "beaten, the leader has a line and does not fight")
+	await _play(_free)
 	assert_eq(LillomonSave.load_from().stamps.back(), leader.stamp, "and it is saved")
 	for stamp: String in game.STAMPS:
 		if stamp != "":
@@ -3244,10 +3241,70 @@ func test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once() -> void:
 			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
+const NINE := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+
+
+func _at_the_last_stage(party: Array, beaten: Array) -> void:
+	game.screens.close()
+	game.save.party = party
+	game.save.stamps = NINE.duplicate()
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "beat_sereno": true}
+	for id: String in beaten:
+		game.save.flags["beat_" + id] = true
+	game._enter_world()
+
+
+func test_losing_in_the_last_stage_starts_it_again_from_the_square() -> void:
+	_at_the_last_stage([LillomonMonster.new("chispin", 2)], ["izan_etapa", "fermin"])
+	assert_eq(game.save.goal()[0], "goal_sol")
+	var door := LillomonMaps.exit_at("sala_3", Vector2i(5, 1))
+	assert_false(LillomonMaps.exit_open(door, game.save.stamps, game.save.flags), "her door waits for her")
+	_talk_to("sala_3", "marga")
+	await _play(func() -> bool: return game.world.map == "sol" and _free(), "lagarroca", 12000)
+	assert_eq([game.world.map, game.world.player_at], [game.STAGE_REST[0], game.STAGE_REST[1]], "the player wakes before the medic of the square")
+	for id: String in LillomonMaps.stage_fighters():
+		assert_false(game.save.flags.has("beat_" + id), "%s waits again" % id)
+	assert_true(game.save.flags.get("beat_sereno", false), "and nobody else's fight is undone")
+	assert_false(LillomonSave.load_from().flags.has("beat_fermin"), "saved so")
+
+
+func test_each_of_the_six_has_the_team_healed_and_opens_a_door() -> void:
+	_at_the_last_stage([LillomonMonster.new("murallon", 80), LillomonMonster.new("acequion", 80)], ["izan_etapa", "fermin", "marga", "elvira"])
+	game.save.party[1].hp = 1
+	_talk_to("despacho", "presidente")
+	await _play(func() -> bool: return game.save.flags.get("beat_presidente", false) and _free(), "lagarroca", 12000)
+	assert_eq(game.save.party[1].hp, game.save.party[1].max_hp(), "the team is as good as new")
+	assert_true(LillomonMaps.exit_open(LillomonMaps.exit_at("despacho", Vector2i(6, 1)), game.save.stamps, game.save.flags))
+	assert_eq([game.save.rest_map, game.save.won_league()], ["", false], "his heal is no rest point, and the Way is not over")
+
+
+func test_the_way_ends_under_the_clock_with_the_lillostela() -> void:
+	_at_the_last_stage([LillomonMonster.new("murallon", 90), LillomonMonster.new("acequion", 90)], ["izan_etapa", "fermin", "marga", "elvira", "presidente"])
+	game.save.flags[LillomonAtlas.SEEN + "sol"] = true
+	assert_eq(game.save.goal()[0], "goal_etapa")
+	game.save.played = 7260.0
+	_talk_to("reloj", "luisin_etapa")
+	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible and not game.battle_view.visible, "lagarroca", 20000)
+	assert_true(game.save.won_league(), "the Lillostela is won")
+	assert_true(game.world.locked, "the closing screen waits for the player")
+	assert_true(game.world.scarf, "and Luisín's scarf is worn")
+	assert_eq(game.save.stamps.size(), 9, "the nine boxes stay nine")
+	game.screens.demo_closed.emit()
+	await _play(_free)
+	assert_eq(game.save.goal()[0], "goal_done")
+	game.screens.show_pass(game.save)
+	assert_not_null(game.screens.find_child("ChampionStamp", true, false))
+	var when: Label = game.screens.find_child("StageRecord", true, false)
+	assert_eq(when.text, game.texts.t("stage_record") % game.texts.played(7260))
+	game.screens.close()
+	assert_true(LillomonSave.load_from().won_league(), "saved")
+	assert_eq(game.says(LillomonMaps.npc("sol", "ujier"), game.save.stamps, game.save.flags), "ujier_campeon", "and people have heard")
+
+
 func test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate() -> void:
 	game.screens.close()
 	game.save.party = [LillomonMonster.new("murallon", 70), LillomonMonster.new("acequion", 70)]
-	game.save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+	game.save.stamps = NINE.duplicate()
 	game.save.flags = {"rival": true, "rematch": true, "sanfer": true, "has_bici": true, "has_barca": true, "has_tijeras": true, "has_pulsera": true}
 	game._enter_world()
 	assert_eq(game.save.goal()[0], "goal_feria")
@@ -3263,7 +3320,7 @@ func test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staf
 	await _play(func() -> bool: return game.save.flags.get("beat_sereno", false) and not game.battle_view.visible and not game.dialog.visible and not game.world.locked, "lagarroca", 12000)
 	assert_eq(game.save.stamps.size(), 9, "he gives no stamp")
 	assert_false(game.screens.visible, "and the story does not close on him twice")
-	assert_eq(game.save.goal()[0], "goal_end")
+	assert_eq(game.save.goal()[0], "goal_sol")
 	game.world.show_map("noria", gate + Vector2i.UP, "down")
 	game._stepped(gate)
 	await _play(func() -> bool: return game.world.map == "feria")
@@ -3345,12 +3402,10 @@ func test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper() -> vo
 	var called: Array = game.battle_view.battle.foes.map(func(foe: LillomonMonster) -> String: return game.battle_view.callers[foe])
 	assert_eq(called, lead.turns, "each creature is called out by its own")
 	game.screens.close()
-	await _play(func() -> bool: return game.screens.visible and not game.dialog.visible)
+	await _play(func() -> bool: return game.save.stamps.has("barrio") and _free(), "lagarroca", 12000)
 	assert_eq(game.save.stamps.back(), "barrio")
 	assert_true(game.save.flags.get("has_pulsera", false) and game.save.flags.get("has_figura", false), "with the wristband and the printed keepsake")
 	assert_true(game.battle_view.callers.is_empty(), "and the next fight has nobody calling")
-	game.screens.demo_closed.emit()
-	await _play(func() -> bool: return not game.screens.visible and not game.world.locked)
 	_talk_to("bar", "primo_fabio")
 	await _play(func() -> bool: return game.dialog.visible)
 	assert_eq(game.dialog._lines, game.texts.lines("primo_fabio"), "beaten, each has his own words")

@@ -29,6 +29,8 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "squeezed shut.")
 ## What the model gets wrong about one creature's poses, said to it.
 NOTES = {
+  "huchin": (" It is a round clay jar on two short legs in all four frames: no snout, no ears, no tail, no lid; the coin slot "
+    "stays on top and the cork stays in its belly. It sways and hops on its short legs, it never opens."),
   "tortillin": (" It stays sitting on its small white plate in all four frames, the plate under it like a saucer, and the "
     "wisp of steam stays above it; it leans and hops on the plate but never leaves it."),
   "estelilla": (" It is a long flat streak of cloud in all four frames, about three times as wide as it is tall: it never coils, curls up, bunches into a heap or rears up on its tail, and it has no segments. Winding up, it draws back and stretches longer and thinner; attacking, it shoots forward to the left like a gust; hit, it bends into a shallow arc with its tail flicked up."),

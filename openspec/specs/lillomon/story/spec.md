@@ -124,7 +124,7 @@ Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) 
 four people who only talk, and whoever only talks SHALL say something else when spoken to again,
 coming round to the first after the last; Aunt Tere speaks by the stage of the story, and the
 guard at the bridge has his two lines and says so. A beaten trainer SHALL have more than one thing
-to say too, but the leader, who shows the closing screen again. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
+to say too. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
 a straight line between two tiles and back, in plain sight, off the ways in and out, standing a
 while at each end. They SHALL not step onto the player or onto a tile the player is stepping to,
 the player SHALL not step onto theirs, and they SHALL stand still while anybody is speaking.
@@ -769,22 +769,22 @@ heard, and the choice is kept for the next time the game is opened.
 - *Verifies:* `test_effects_and_music_are_switched_apart_from_the_team_screen_and_kept`,
   `test_the_sound_switch_takes_no_press_meant_for_the_team_button`
 
-### Requirement: The closing screen of the story so far
+### Requirement: The closing screen of the Way
 
-Gaining the last stamp this version holds SHALL open a closing screen, which waits for the player:
-that the road goes on in a later version, how the game went (build, difficulty, team, seen, owned
-and caught) and a button that shares that with three questions to answer, through the share sheet,
-or the clipboard where there is none. That leader shows it again whenever spoken to. An earlier
-leader SHALL NOT open it: beaten, she says where the next stamp is. Each stamp of the version has
-its mark for the pass and its name. The message carries nothing about the person.
+Ending the Way under the clock SHALL open a closing screen, which waits for the player: that the
+Way is complete, how the game went (build, difficulty, team, seen, owned and caught) and a button
+that shares that with three questions to answer, through the share sheet, or the clipboard where
+there is none. No leader SHALL open it: beaten, each says where the road goes on. Each stamp of
+the version has its mark for the pass and its name. The message carries nothing about the person.
 
 #### Scenario: the closing screen
 - **WHEN** the first leader is beaten **THEN** no screen opens, the goal points down the river, and spoken to again she says where the next stamp is and does not fight
-- **WHEN** the last leader of the version is beaten, in her or his own hall **THEN** the closing screen is up and the world waits until "Keep playing"
-- **WHEN** that leader is spoken to again **THEN** there is no fight and the screen opens again
+- **WHEN** the last leader is beaten, in her or his own hall **THEN** no screen opens, and spoken to again there is a line and no fight
+- **WHEN** Luisín is beaten under the clock **THEN** the closing screen is up and the world waits until "Keep playing"
 - **WHEN** the message is built **THEN** it has the build, the difficulty, the team and the three questions, in the game's language
 - *Verifies:* `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
-  `test_the_last_leader_of_this_version_closes_the_story_and_the_others_do_not`,
+  `test_no_leader_closes_the_story_and_every_stamp_has_its_mark`,
+  `test_the_way_ends_under_the_clock_with_the_lillostela`,
   `test_the_feedback_message_says_how_the_game_went_and_asks_three_questions`
 
 ### Requirement: A rematch a day
@@ -847,6 +847,40 @@ less, and is where the player wakes after a lost fight.
   `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
   `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
 
+### Requirement: The Last Stage, at the Casa de los Sellos
+
+Past the watchman the cable car by the big wheel SHALL go down to a square fenced off for works,
+with a medic and a stall, where an invented office building, the Casa de los Sellos, opens to
+whoever holds the ninth stamp. Inside are six fights in a row, each in its own room and each
+fought with the team as written: the rival in the waiting room, the heads of three invented
+offices, the President of the Casa and, under the clock, Luisín. Each room's far door SHALL stay
+shut until its fighter is beaten. There is no vet inside, but once each of the first five is
+beaten the team is healed, without moving where the player rests. Losing any of the six SHALL wake the player
+before the medic of the square with the six fights to do again, and nobody else's fight undone.
+None of the six asks for a daily rematch.
+
+Beating Luisín there SHALL end the Way: the scenes of the ending are told in order, the
+Lillostela goes on the pass apart from the nine boxes with how long the game had been played,
+his scarf is worn by whoever had none, and the closing screen is shown, there and nowhere
+earlier. The goal line SHALL send the winner over the watchman to the square, then to the Casa,
+and say at the end that the Way is complete. Some people speak differently afterwards.
+
+#### Scenario: the way up
+- **WHEN** the maps are looked at **THEN** the cable car waits for the watchman, the Casa for the ninth stamp, the six are met in order with each door waiting for its fighter, no team shows a picture twice, the team is healed after each of the first five, and none of them is among the daily rematches
+- *Verifies:* `test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp`
+
+#### Scenario: a fall
+- **WHEN** the player loses to the third of the six **THEN** the player wakes before the medic of the square, the six wait again, the watchman stays beaten, and it is saved so
+- *Verifies:* `test_losing_in_the_last_stage_starts_it_again_from_the_square`
+
+#### Scenario: healed between fights
+- **WHEN** the President is beaten **THEN** the team is as good as new, his door opens, the rest point has not moved and the Way is not over
+- *Verifies:* `test_each_of_the_six_has_the_team_healed_and_opens_a_door`
+
+#### Scenario: under the clock
+- **WHEN** Luisín is beaten under the clock **THEN** the ending is told, the Lillostela is won and shown on the pass with the time played, the scarf is worn, the closing screen waits, the goal says the Way is complete and people have heard
+- *Verifies:* `test_the_way_ends_under_the_clock_with_the_lillostela`, `test_the_goal_follows_the_story`
+
 ### Requirement: The journey is a pilgrimage
 
 What a player reads SHALL call the journey the Way of Stamps ("el Camino de los Sellos"), its
@@ -872,7 +906,7 @@ levels; he asks for no rematch. The staff gate between the avenue and the wheel 
 both ways until he is beaten. A generator opened by lightning or fire shortens the witch train,
 opens a siding on the coaster and a yard of prizes on the avenue, where a shut booth opens only
 to one last form's own technique. The goal line SHALL send the holder of nine stamps to the fair
-and, past the watchman, say that the road so far is done.
+and, past the watchman, to the cable car.
 
 #### Scenario: the way through the rides
 - **WHEN** the map is looked at **THEN** the wheel is reached from the avenue of Vallecas by the lake, the fair, the witch train and the coaster and only with the ninth stamp, the four places under the sky are night at noon and on the seventh sheet of the map, the dark ride asks for the lantern, the watchman has six different creatures and no stamp and is not among the daily rematches, the staff gate opens only once he is beaten, and the yard, the booth and the siding lie behind their obstacles
@@ -880,7 +914,7 @@ and, past the watchman, say that the road so far is done.
 
 #### Scenario: the watchman
 - **WHEN** the staff gate is stepped on before he is beaten **THEN** a notice is said and the player is sent back
-- **WHEN** he is beaten **THEN** no stamp is given, the goal says the road so far is done and the gate leads to the avenue
+- **WHEN** he is beaten **THEN** no stamp is given, the goal points to the cable car and the gate leads to the avenue
 - *Verifies:* `test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate`, `test_the_goal_follows_the_story`
 
 ### Requirement: Three games side by side

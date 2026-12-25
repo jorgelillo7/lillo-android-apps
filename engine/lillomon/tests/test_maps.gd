@@ -1090,6 +1090,48 @@ func test_rivas_lies_down_the_river_and_only_the_boat_goes_there() -> void:
 	assert_true(ResourceLoader.exists("res://assets/objects/%s.png" % glimpse.picture))
 
 
+func test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp() -> void:
+	assert_eq(LillomonMaps.stage_fighters(), ["izan_etapa", "fermin", "marga", "elvira", "presidente", "luisin_etapa"])
+	var eight := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo"]
+	var cable := LillomonMaps.exit_at("noria", Vector2i(12, 4))
+	assert_eq(cable.to, "sol")
+	assert_false(LillomonMaps.exit_open(cable, eight + ["barrio"], {}), "the cable car waits for the watchman")
+	assert_true(LillomonMaps.exit_open(cable, eight + ["barrio"], {"beat_sereno": true}))
+	var door := LillomonMaps.exit_at("sol", Vector2i(15, 3))
+	assert_false(LillomonMaps.exit_open(door, eight, {}), "the Casa asks for nine stamps")
+	assert_true(LillomonMaps.exit_open(door, eight + ["barrio"], {}))
+	var rooms := ["sala_1", "sala_2", "sala_3", "sala_4", "despacho", "reloj"]
+	var daily := LillomonMaps.trainers()
+	var flags := {}
+	for i in rooms.size():
+		var id: String = LillomonMaps.stage_fighters()[i]
+		var who := LillomonMaps.npc(rooms[i], id)
+		assert_false(who.is_empty(), "%s stands in %s" % [id, rooms[i]])
+		assert_false(daily.has(id), "%s asks for no daily rematch" % id)
+		assert_false(who.has("stamp") or who.has("grade"), "%s fights as written" % id)
+		var seen := {}
+		for member: Array in game_team(who):
+			seen[LillomonBestiary.drawn(member[0])] = true
+		assert_eq(seen.size(), game_team(who).size(), "%s brings no picture twice" % id)
+		var up: Array = LillomonMaps.MAPS[rooms[i]].exits.filter(func(e: Dictionary) -> bool: return e.has("after"))
+		if i < rooms.size() - 1:
+			assert_eq(up.size(), 1)
+			assert_eq([up[0].after, up[0].to], [id, rooms[i + 1]])
+			assert_false(LillomonMaps.exit_open(up[0], eight + ["barrio"], flags), "the door of %s waits for %s" % [rooms[i], id])
+			flags["beat_" + id] = true
+			assert_true(LillomonMaps.exit_open(up[0], eight + ["barrio"], flags))
+		assert_eq(LillomonAtlas.PLACES[rooms[i]], {"in": "sol"})
+	for id: String in LillomonMaps.stage_fighters().slice(0, 5):
+		assert_true(LillomonMaps.npc(rooms[LillomonMaps.stage_fighters().find(id)], id).get("heals", false), "the team is healed after %s" % id)
+	assert_true(LillomonMaps.npc("reloj", "luisin_etapa").get("final", false))
+	assert_eq(LillomonMaps.MAPS.sol.npcs.filter(func(n: Dictionary) -> bool: return n.get("vet", false)).size(), 1, "the square has its medic")
+
+
+## The team trainer `who` brings against a game begun with the rock starter.
+func game_team(who: Dictionary) -> Array:
+	return load("res://main.gd").team_of(who, "lagarroca")
+
+
 func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates() -> void:
 	var nine := ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
 	assert_eq(LillomonAtlas.way("albufera", "noria", nine), ["albufera", "lago", "feria", "bruja", "rusa", "noria"], "the wheel is reached through the rides, on foot")
@@ -1116,7 +1158,7 @@ func test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_g
 	assert_false(LillomonMaps.trainers().has("sereno"), "and he asks for no daily rematch")
 	for from: String in ["feria", "noria"]:
 		var gates: Array = LillomonMaps.MAPS[from].exits.filter(func(e: Dictionary) -> bool: return e.has("after"))
-		assert_eq(gates.size(), 2)
+		assert_eq(gates.size(), 3 if from == "noria" else 2, "the wheel's also has the cable car")
 		for gate: Dictionary in gates:
 			assert_false(LillomonMaps.exit_open(gate, nine, {}), "the staff gate is shut")
 			assert_true(LillomonMaps.exit_open(gate, nine, {"beat_sereno": true}), "and open once he is beaten")

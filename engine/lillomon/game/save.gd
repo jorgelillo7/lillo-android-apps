@@ -193,8 +193,10 @@ func goal() -> Array:
 	if not flags.get("rival", false):
 		return ["goal_tere", 0, 0]
 	if stamps.has("barrio"):
+		if won_league():
+			return ["goal_done", 0, 0]
 		if flags.get("beat_sereno", false):
-			return ["goal_end", 0, 0]
+			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
 		return ["goal_noria" if flags.get(LillomonAtlas.SEEN + "lago", false) else "goal_feria", 0, 0]
 	if stamps.has("carrizo"):
 		return ["goal_barrio" if flags.get(LillomonAtlas.SEEN + "villa", false) else "goal_vallecas", 0, 0]

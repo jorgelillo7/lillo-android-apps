@@ -4621,6 +4621,28 @@ are in the text and in the fight.
   about one run in two with a full bag; the same team loses to the Antiguos at 60 nine times
   in ten, and a team at 60 about half the time.
 
+### 9.9 Built, and how it differs from the above
+
+- Names: the journey is the Way of Stamps and this is its Last Stage; the building is the invented
+  Casa de los Sellos, its head the "Presidente de la Casa de los Sellos", and the three offices
+  are "Negociado de…". No flag, badge or party anywhere. Ids: `izan_etapa`, `luisin_etapa`.
+- The way in is the cable car beside the big wheel, behind the watchman (an exit with `after`).
+- Rooms are one floor each; the way up is a flight of stairs in the far wall, shut by `after`.
+- Measured, the written levels (44 to 50) could not be passed: at 38 to 45 with only the
+  President healing, a win cost 30 to 45 lost fights at Fermín alone on normal. Built: after each
+  of the first five the team is healed (a trolley of files; the President by decree) and the six
+  stand at 32-34, 33-34, 33-34, 34-35, 34-36 and 37-41. On normal that is none to seven lost
+  fights before the President and one to six before Luisín for a player who only attacks, and
+  about one for one who chooses; hard and easy were not measured.
+- Pictures: a team shows no creature twice, so Fermín brings Barrizal for Graverón, Marga
+  Farolera for Extravión and the President Navileón for Rosayeso.
+- A loss wakes the player before the square's medic and clears the six flags; nothing else.
+- The ending is told as nine lines of text over the clock room, then the closing screen; no
+  drawn scenes. The Lillostela is the flag `league_champion` and the mark `campeon`, with the time
+  played beside it (`stage_seconds`); `champion_record` and beta saves are untouched.
+- Not built: the Antiguos (9.4's `champion_after`, the cup, their lines), the road east, drawn
+  ending scenes, the usher stepping aside (the door asks for the ninth stamp).
+
 <!-- S10 -->
 ## 10. Open questions and what could not be verified
 
