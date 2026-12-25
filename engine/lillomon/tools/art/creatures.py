@@ -45,6 +45,29 @@ FALCON = ("A simplified cartoon creature, not a realistic animal: a few big simp
   "no fine feather detail. A falcon, never an owl: a small flat head, a short hooked beak with a dark tip, a dark teardrop "
   "stripe under each eye, small keen eyes set on the sides of the head, a slim body, long pointed wings and a long narrow "
   "tail. No face disc, no round body, no big forward-facing eyes, no ear tufts, no crest. ")
+# A legendary is drawn on a larger grid, so that it is bigger at everyone's pixel size, and with none
+# of the roundness of the rest: one outline nobody else has, its element as what it is made of.
+LEGEND_STYLE = ("Pixel art sprite of an original legendary creature for a 16-bit handheld monster-collecting RPG, battle front "
+  "view, three-quarter pose facing left-front, whole body in frame and centred with empty margin around it. "
+  "A majestic, awe-inspiring legendary beast, the rarest creature of the game: one bold idea readable from its "
+  "silhouette alone, long flowing lines, a noble bearing with the head held high looking down at the viewer, "
+  "narrow calm almond eyes with a small bright iris, a closed mouth and no smile; never cute, never round, never a baby. "
+  "Only three colour families: a very dark body, one very bright accent and ONE glowing colour, with strong contrast "
+  "of dark against bright. Its element is what its body is made of, not a decoration. Dark one-pixel outline in a "
+  "deep navy, flat colours with two or three shading steps, crisp square pixels on a 96 by 96 grid, no "
+  "anti-aliasing, no soft gradients, no blur, no glow haze outside the body, no text, no ground shadow, no background scenery, a single creature. "
+  "An original design: it must not resemble any character from an existing game, film or series. ")
+LEGEND_GRID = 96
+# Two different fronts of each legendary, kept beside the sources until one is chosen.
+TRIALS = {
+  "travesierpe_a": ("A great legendary snake with no legs, reared up in one tall open S-curve that fills the frame from the lower right to the upper left, its head at the top looking down. A soft living snake of smooth midnight blue-black skin with a slightly paler indigo belly: no steel plates, no segments, no rings. Along the whole length of its back runs a railway track drawn in glowing molten gold: two thin parallel bright gold lines joined by short gold rungs, following every curve, the gold brightest at the bends. Behind its head rises a crest of three long thin curved arcs, like overhead wires bent into bows, sweeping back, with small white-yellow electric sparks jumping between them and from their tips. The tail ends in a long thin whip that curls upward. Narrow golden eyes. Colours: midnight blue-black, molten gold, white-gold sparks; nothing else. No windows, no wheels, no chimney, no smoke, no carriages, no hood, no fangs, no forked tongue, no wings, no horns. Metal and lightning element."),
+  "travesierpe_b": ("A great legendary snake with no legs whose long body makes one large upright closed loop, like a track turning back on itself, crossing itself once at the bottom, with the neck rising out of the top of the loop in a proud curve and the head high above everything, looking down. A soft living snake of smooth midnight blue-black skin: no steel plates, no segments, no rings. Along the whole length of its back runs a railway track in glowing molten gold: two thin parallel bright gold lines joined by short gold rungs, so that the loop reads as a ring of golden track against the dark body. From the back of its head a long mane of five thin wire-like strands streams backward and downward in the wind, each ending in a white-yellow electric spark, and a few sparks crackle inside the loop. The tail tip points up, sharp and thin. Narrow golden eyes. Colours: midnight blue-black, molten gold, white-gold sparks; nothing else. No windows, no wheels, no chimney, no smoke, no carriages, no hood, no fangs, no forked tongue, no wings, no horns. Metal and lightning element."),
+  "mayriton_a": ("A great legendary ribbed newt standing tall and still on four straight slender legs, body lifted well off the ground, neck stretched and flat head held high looking down. Its skin is glossy obsidian black with a few sharp pale highlights, like volcanic glass. From each flank five long thin pointed flint ribs spread outward and upward like an open fan or a crown, longest in the middle, each rib dark at the root and glowing ember orange to yellow-white at the tip, with a thin line of glowing orange cracks along the flank where they come out and a few tiny sparks rising from the tips. Its long tail rises behind it and turns into a broad curling sheet of clear bright blue water, like a wave about to break, with a few drops flying from its edge. Under its feet a thin flat oval of still pale-blue water. Narrow ember-orange eyes. Colours: obsidian black, ember orange, clear water blue; nothing else. Fire and water at once. No flame on the head, no wings, no horns, no feathery gills, no smile. Water and fire element."),
+  "mayriton_b": ("A great legendary ribbed newt reared up on its hind legs and thick tail, tall and upright, forelegs held calmly in front, long neck curved and flat head held high looking down. Its skin is glossy obsidian black with a few sharp pale highlights, like volcanic glass. Along its whole back, from the neck to the tail, stands one tall sail made of long thin flint ribs like the ribs of a fan, with a thin membrane of glowing ember orange between them, yellow-white at the tips, sparks rising from the points. Its very long tail sweeps round in front of its feet as a spiral ribbon of clear bright blue water that rises in one turn around its body, with drops flying from it. Narrow ember-orange eyes. Colours: obsidian black, ember orange, clear water blue; nothing else. Fire and water at once. No flame on the head, no wings, no horns, no feathery gills, no smile. Water and fire element."),
+  "cantanoche_a": ("A great legendary toad sitting bolt upright like a tall stone idol, much taller than it is wide, long straight front legs like pillars, back straight, head high with a flat broad brow, looking down. Its skin is black-indigo, almost black. Its throat is one huge perfectly round globe of real night sky, as big as its chest: deep blue-black full of bright white stars with one pale milky band across it, and the globe shines, casting pale star-blue light up onto its chin, its jaw and the inside of its front legs. From its shoulders a long mantle of night falls down its back and spreads on the ground behind and to the right like a cloak, darker than the body, its hem torn into long points, with small white stars falling off the hem and drifting down. One thin pale-gold line runs from between its eyes over the top of its head. Narrow half-closed pale-gold eyes with a flat dark pupil. Colours: black-indigo, star white, pale star-blue light, a touch of pale gold; nothing else. No moon, no crown, no horns, no tongue, no wings, no smile. Darkness and light element."),
+  "cantanoche_b": ("A great legendary toad standing tall on four long legs like a proud beast, chest out, head raised high and tilted slightly down toward the viewer. Its skin is black-indigo, almost black. Its throat is one huge perfectly round globe of real night sky hanging under its jaw like a lantern: deep blue-black full of bright white stars with one pale milky band across it, shining, casting pale star-blue light onto its chest and jaw. From above each eye rises one very long thin ribbon of star dust that arcs backward over its body like the tail of a comet, far beyond its back, scattering small white stars. Over its back and flanks hangs a wide mantle of night that flares out to both sides like a spread cape with a hem of long points, each point tipped with a falling white star. Narrow half-closed pale-gold eyes with a flat dark pupil. Colours: black-indigo, star white, pale star-blue light, a touch of pale gold; nothing else. No moon, no crown, no horns, no tongue, no feathered wings, no smile. Darkness and light element."),
+}
+TRIAL_OUT = Path(__file__).parent / "source" / "trials"
 SERPENT = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
   "large glossy eyes. A soft friendly snake, never a cobra and never a worm: no hood, no open mouth, no fangs, no forked "
   "tongue, no body rings or segments, one smooth thick body of even width. ")
@@ -375,16 +398,17 @@ def main(names, cut=False):
         sheet.paste(done, (0, 0), done)
         sheet.save(ref)
     for name in names or CREATURES:
-        text, key = CREATURES[name]
+        trial = name in TRIALS
+        text, key = (TRIALS[name], "green") if trial else CREATURES[name]
         raw = RAW / f"raw_{name}.png"
-        text = STYLE + SHAPE.get(name, LINE.get(name, CUTE)) + text
+        text = LEGEND_STYLE + text if trial else STYLE + SHAPE.get(name, LINE.get(name, CUTE)) + text
         if key == "blue":
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text + " The background is one flat solid pure blue (#0000FF), edge to edge, nothing else on it.", "--aspect", "1:1"]
         else:
             cmd = [sys.executable, "scripts/gemini_image.py", "--model", "gemini-nano-banana-3", str(raw), text, "--transparent", "--key", key, "--aspect", "1:1"]
         if name != REFERENCE and ref.exists():
             cmd += ["--ref", str(ref)]
-            round_too = "" if name in LINE or name in SHAPE else ", roundness"
+            round_too = "" if name in LINE or name in SHAPE or trial else ", roundness"
             if name in FAMILY:
                 first = Image.open(OUT / f"{FAMILY[name]}.png").convert("RGBA").resize((768, 768), Image.NEAREST)
                 kin = Image.new("RGB", first.size, "white")
@@ -394,12 +418,19 @@ def main(names, cut=False):
                 cmd[5] += (f" Match the first reference image's pixel size, outline colour, shading and palette handling exactly; it shows "
                   "the style only. The second reference image is this creature's own " + ("grown form: draw it younger as described" if name in YOUNGER else "first form") + ": keep its colours, materials, "
                   "markings and face so the two plainly read as one family, but not its proportions or its pose.")
+            elif trial:
+                cmd[5] += " The reference image shows only how the game's pixels, outline and flat shading look: match that pixel craft, but nothing of its shape, roundness, face, colours or size; this creature is larger and finer."
             else:
                 cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
         if not cut:
             subprocess.run(cmd, check=True)
         if key == "blue":
             key_blue(raw, name in HOLLOW)
+        if trial:
+            TRIAL_OUT.mkdir(parents=True, exist_ok=True)
+            snap(raw, TRIAL_OUT / f"{name}.png", grid=LEGEND_GRID, colours=32)
+            print("made", name)
+            continue
         if name in LINE:
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:
