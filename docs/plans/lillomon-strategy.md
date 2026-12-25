@@ -40,6 +40,37 @@ with it against the Old Ones went from 100, 100 and 77 visits won of 100 on norm
 on hard from 84, 88 and 93 to 96, 70 and 85. Only the President brings one on the road: the seeded route
 loses to him 0.0 to 1.3 times a game where it lost 0.2 to 2.2.
 
+## The board of trials, measured
+
+`tools/playthrough.gd -- trials [fights]`: each trial played as the game plays it by three ordinary
+teams of five (led by Acequión, by Murallón and by Relampardal) at level 60, five tortillas and five
+bocatas in the bag where it is open; fights won of 100 by the bot that thinks, 40 fights a cell.
+
+| Trial | Condition | Normal | Hard |
+|---|---|---|---|
+| Hilaria | the bag shut | 100, 100, 100 | 100, 100, 100 |
+| Sole | the first two | 45, 22, 100 | 80, 8, 22 |
+| Máximo | first forms only | 100 with five at his level; 0 with five that grow by a deed at 60 | the same |
+| Amparo | roca stays at home | 100, 70, 100 | 82, 25, 35 |
+| Fulgencio | 18 turns | 85, 95, 45 | 78, 100, 22 |
+| Casimiro | the first two | 100, 90, 2 | 100, 48, 8 |
+| Candela | 18 turns | 85, 10, 60 | 95, 38, 90 |
+| Reme | 30 turns | 100, 22, 75 | 75, 12, 55 |
+| Rubén and Fabio | the first two | 55, 80, 90 | 22, 18, 82 |
+| The President | the first three | 88, 28, 98 | 22, 32, 50 |
+| Luisín | the first four | 90, 85, 78 | 78, 85, 80 |
+| The gang in a row | each their star, no rest | 65, 35, 88 | 75, 20, 88 |
+| The six Old Ones, beside them | | 100, 90, 80 | 72, 45, 38 |
+
+What the figures say. A shut bag costs this bot nothing against anybody, Luisín included: it is the
+board's way in, not a test. Where only some of the team come, who stands first decides, which is the
+point of it. The turn limits were set from the turns the wins take (16 and 20 lost almost every fight to
+the slowest team; the median win is 11 to 26 turns). The foes of a trial grow with their level as a
+rematch's do, so first forms that stay small at 60 lose to them: that trial is for a team raised to it,
+five that have not grown at the leader's own level, and then the fight itself is easy. The row with
+three or two of each trainer was never won; with their star alone it is harder than
+the Old Ones for two of the three teams, with nothing learnt and nothing lost in it.
+
 ## Dropped
 
 House spirits (an equipped second don that can be unleashed): one more system on

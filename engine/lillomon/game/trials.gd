@@ -9,23 +9,21 @@ extends RefCounted
 ## come, `first` lets in only creatures that can still grow and have never grown, `without` is the
 ## element that stays at home, `turns` the turns the fight may last. `foes` are the people fought,
 ## one after another with no rest between (more than one: the gang, as they come back, each with
-## ROW_EACH of their six and no other condition); `coins` and `items` the prize.
+## the last `each` of their six and no other condition); `coins` and `items` the prize.
 const TRIALS := [
 	{"id": "hilaria", "foes": ["hilaria"], "rule": {"bag": false}, "coins": 120},
-	{"id": "sole", "foes": ["sole"], "rule": {"team": 3}, "coins": 150},
+	{"id": "sole", "foes": ["sole"], "rule": {"team": 2}, "coins": 150},
 	{"id": "maximo", "foes": ["maximo"], "rule": {"first": true}, "coins": 180},
 	{"id": "amparo", "foes": ["amparo"], "rule": {"without": "roca"}, "coins": 200},
-	{"id": "fulgencio", "foes": ["fulgencio"], "rule": {"turns": 16}, "coins": 220},
-	{"id": "casimiro", "foes": ["casimiro"], "rule": {"first": true}, "coins": 260, "items": {"tortilla": 1}},
-	{"id": "candela", "foes": ["candela"], "rule": {"without": "agua"}, "coins": 280},
-	{"id": "reme", "foes": ["reme"], "rule": {"turns": 20}, "coins": 320, "items": {"tortilla": 1}},
-	{"id": "primo_ruben", "foes": ["primo_ruben"], "rule": {"team": 3}, "coins": 360},
-	{"id": "presidente", "foes": ["presidente"], "rule": {"bag": false}, "coins": 420, "items": {"tortilla": 2}},
-	{"id": "luisin_etapa", "foes": ["luisin_etapa"], "rule": {"team": 3}, "coins": 500, "items": {"chocolate": 1}},
-	{"id": "pandilla", "name": "trial_gang", "foes": ["gabriel", "bruno", "emma", "amaya", "ruben", "arturo"], "rule": {}, "coins": 800, "items": {"tortilla": 3}},
+	{"id": "fulgencio", "foes": ["fulgencio"], "rule": {"turns": 18}, "coins": 220},
+	{"id": "casimiro", "foes": ["casimiro"], "rule": {"team": 2}, "coins": 260, "items": {"tortilla": 1}},
+	{"id": "candela", "foes": ["candela"], "rule": {"turns": 18}, "coins": 280},
+	{"id": "reme", "foes": ["reme"], "rule": {"turns": 30}, "coins": 320, "items": {"tortilla": 1}},
+	{"id": "primo_ruben", "foes": ["primo_ruben"], "rule": {"team": 2}, "coins": 360},
+	{"id": "presidente", "foes": ["presidente"], "rule": {"team": 3}, "coins": 420, "items": {"tortilla": 2}},
+	{"id": "luisin_etapa", "foes": ["luisin_etapa"], "rule": {"team": 4}, "coins": 500, "items": {"chocolate": 1}},
+	{"id": "pandilla", "name": "trial_gang", "foes": ["gabriel", "bruno", "emma", "amaya", "ruben", "arturo"], "rule": {}, "each": 1, "coins": 800, "items": {"tortilla": 3}},
 ]
-## How many of their six each of the gang brings to the row.
-const ROW_EACH := 3
 ## The flag a trial won leaves, before its id.
 const WON := "trial_"
 ## How far under the best of the creatures that come the strongest foe stands.
@@ -97,7 +95,7 @@ static func teams(t: Dictionary, best: int) -> Array:
 	var out: Array = []
 	for id: String in t.foes:
 		if t.foes.size() > 1:
-			out.append(LillomonGang.team(id, best, out.size() % 2 == 1, ROW_EACH))
+			out.append(LillomonGang.team(id, best, out.size() % 2 == 1, int(t.each)))
 			continue
 		var who := person(id)
 		var written: Array = who.team

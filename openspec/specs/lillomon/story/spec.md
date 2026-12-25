@@ -535,7 +535,8 @@ Before the question each SHALL warn that the fight is a leader's and that losing
 Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
 no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing (Amaya a creature in its place), has
 other lines, asks for rematches as any trainer does with a line of their own, a lost one costing nothing either, and the pass counts
-the gang's pins by name.
+the gang's pins by name. All of this holds until the Lillostela is won; what they bring and give after it
+is in "The special trainers come back after the Lillostela".
 
 #### Scenario: who they are
 - **WHEN** the maps are looked at **THEN** the five stand in those towns and the sixth in the chalet, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
@@ -804,7 +805,8 @@ names them and their place under the road ahead, and they ask as every trainer d
 turns, never a leader, the rival or the champion: nobody asks two days running while another has been
 beaten, and whoever it is stays the whole day. They bring their own
 creatures, every one raised by the same levels so that the strongest stands one under the player's best, grown
-into what it would be by then, and never under their first levels. A win SHALL pay 20 coins whatever the
+into what it would be by then, and never under their first levels (a special trainer who has come back
+after the Lillostela brings the six of the comeback). A win SHALL pay 20 coins whatever the
 levels, no item, and spend the day, all in the save that closes the fight; a no or a loss spends nothing.
 
 A phone's clock put back SHALL give no other rematch that day (moving it back and forth again can, for its 20
@@ -1390,3 +1392,45 @@ the list, opens with none and loses nothing. The pass SHALL count the diplomas w
 #### Scenario: diplomas on the pass
 - **WHEN** no trial is won **THEN** the pass shows no diplomas; with two won it counts two of all
 - *Verifies:* `test_the_pass_counts_the_diplomas`
+
+### Requirement: The special trainers come back after the Lillostela
+
+Once the Lillostela is won, each of the six special trainers SHALL fight again in their usual place, with
+a team of six in place of the four they had: their star in its last form, using its own technique in
+one of two written plans, of which each fight brings one. Their levels SHALL follow the rematch rule in
+place of the stamp rule: the star one level under the player's best creature, the rest keeping their
+distance to it, and nobody under the level written. The fight is a leader's. Losing SHALL cost nothing:
+the game stays where it stood, healed. Winning SHALL pay coins and polish that trainer's pin, which the
+pass counts; whoever had never beaten that trainer SHALL also get the first pin and what the first win
+gives. Before the Lillostela nothing of this shows: they bring the team they always had. The day's
+rematch with one of them SHALL bring the six once they have come back.
+
+#### Scenario: the teams that come back
+- **WHEN** the six teams are read **THEN** each has six, ends in the last form of the line that trainer always had, shared with nobody, with two different plans that both use its own technique and that it can use at the level written; a player at the highest level meets the star one level under
+- *Verifies:* `test_the_gang_come_back_with_six_their_star_in_its_last_form_and_two_plans`
+
+#### Scenario: the fight, its pin and what a first win gives
+- **WHEN** one of them already beaten is spoken to after the Lillostela **THEN** six come, as a leader's fight, and winning pays, sets the polished pin in the saved game and on the pass, and gives no second first-win present
+- **WHEN** one never beaten is beaten after the Lillostela **THEN** the first pin, the polished pin, the thing and the creature a first win gives are all given
+- **WHEN** the fight is lost **THEN** no pin is set, no coin is lost, and the team stands healed where it was; and without the Lillostela the team of four comes
+- *Verifies:* `test_after_the_lillostela_one_of_the_gang_fights_with_six_and_polishes_the_pin`,
+  `test_whoever_never_beat_one_of_the_gang_still_gets_the_first_win_s_gifts`,
+  `test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillostela_nothing_changes`
+
+### Requirement: The train between halts already walked
+
+Five places are halts of the train: the station quarter, Alcalá, Meco's halt, Villa de Vallecas and the
+lake. Once the sixth stamp is held the trains run, and reading the panel of a halt SHALL then offer a
+ticket to every other halt the player has already walked into, and to no other place. The ticket SHALL
+cost nothing, and taking it SHALL leave the player in front of that halt's panel, with the game kept
+there. No part of the road SHALL need the train: every place is reached on foot as before.
+
+#### Scenario: the halts
+- **WHEN** the halts are read **THEN** each has its panel on its map, ground to stand on in front of it, and a name in both languages
+- *Verifies:* `test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it`
+
+#### Scenario: when a ticket is sold, and where it takes
+- **WHEN** a panel is read before the sixth stamp, or with no other halt walked **THEN** it is only read
+- **WHEN** it is read with the trains running **THEN** only halts walked are offered, never the one it stands in; staying changes nothing; a halt picked puts the player at its panel, for no coins, with the game kept there, and the way back is sold the same way
+- *Verifies:* `test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked`,
+  `test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing`

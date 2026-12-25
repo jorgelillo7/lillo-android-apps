@@ -811,7 +811,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [28, 7], "to": "claustro", "land": [6, 9]}, {"at": [0, 8], "to": "garena", "land": [34, 5]}, {"at": [0, 9], "to": "garena", "land": [34, 6]}, {"at": [0, 10], "to": "garena", "land": [34, 7]}, {"at": [0, 11], "to": "garena", "land": [34, 8]}, {"at": [18, 23], "to": "complutum", "land": [14, 1]}, {"at": [19, 23], "to": "complutum", "land": [15, 1]}, {"at": [37, 21], "to": "isla", "land": [1, 8]}],
 		"npcs": [
-			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala", "grows": "lost"},
+			{"id": "taquillera_alcala", "at": [8, 4], "actor": "tendera", "facing": "up", "name": "taquillera", "says": "taquillera_alcala", "with": {"stamp": "yeso", "says": "taquillera_alcala_tren"}, "grows": "lost"},
 			{"id": "bibliotecaria", "at": [30, 8], "actor": "jubilada", "facing": "down", "says": "bound_hint", "grows": "bound"},
 			{"id": "tendero_alcala", "at": [6, 8], "actor": "tendero2", "facing": "down", "name": "tendero", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "vet_alcala", "at": [12, 8], "actor": "vet", "facing": "down", "name": "vet", "vet": true},
@@ -2253,6 +2253,35 @@ static func tile(map: String, at: Vector2i) -> String:
 	if at.x < 0 or at.y < 0 or at.x >= s.x or at.y >= s.y:
 		return "T"
 	return str(MAPS[map].rows[at.y])[at.x]
+
+
+## The halts the train joins: map -> the panel that sells the ticket there, the square the train
+## leaves the player on, and the way they look, at the panel.
+const STATIONS := {
+	"estacion": {"sign": "sign_estacion", "at": [15, 8], "look": "up"},
+	"alcala": {"sign": "sign_alcala_estacion", "at": [14, 5], "look": "up"},
+	"apeadero": {"sign": "sign_apeadero", "at": [15, 8], "look": "up"},
+	"villa": {"sign": "sign_estacion_villa", "at": [8, 6], "look": "down"},
+	"lago": {"sign": "sign_casa_campo", "at": [12, 3], "look": "down"},
+}
+## The stamp after which the trains run.
+const TRAINS_FROM := "yeso"
+
+
+## True for whoever holds `stamps` when the trains run: the one place that opens them.
+static func trains_run(stamps: Array) -> bool:
+	return stamps.has(TRAINS_FROM)
+
+
+## The halt whose panel `sign` is on `map`, "" when it is not one.
+static func halt_of(map: String, sign: String) -> String:
+	return map if STATIONS.has(map) and STATIONS[map].sign == sign else ""
+
+
+## The halts a ticket is sold to from `here`: those already walked, as `flags` record them, in the
+## order of the line.
+static func halts(flags: Dictionary, here: String) -> Array:
+	return STATIONS.keys().filter(func(map: String) -> bool: return map != here and flags.get(LillomonAtlas.SEEN + map, false))
 
 
 ## True when a walker can stand on `at`: walkable ground with nobody on it, in sight, and not the

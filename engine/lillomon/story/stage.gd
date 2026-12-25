@@ -378,6 +378,7 @@ func _mark_fights() -> void:
 	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
 		var lead: Dictionary = LillomonMaps.npc(world.map, n.sides_with) if n.has("sides_with") else n
 		var waits: bool = lead.has("team") and save.started() and not save.flags.get("beat_" + lead.id, false) and ready_for(lead, save.flags)
+		waits = waits or (LillomonGang.back(lead.id, save) and not LillomonGang.won(save, lead.id))
 		world.mark(n.id, waits or n.id == again, mark_of(lead))
 		if n.get("court", false):
 			var played: bool = save.flags.get(LillomonSave.BIG_MATCH_WON, false)

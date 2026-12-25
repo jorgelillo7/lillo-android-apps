@@ -3604,7 +3604,7 @@ when Barreñón is caught, as earlier forms already are, and her lines `_2` and 
   obstacle with `item` (E2 as a one-line rule): the shears the player holds open it, no creature
   does. The wall of crates is a technique-only obstacle like the others (Barrel Slam).
 - The Last Stage is named as the invented Casa de los Sellos wherever a line mentioned its building.
-- No fast travel: the station of the Villa has a clerk and Izan, who fights there, and no trains.
+- The station of the Villa has a clerk and Izan, who fights there; its panel is a halt of the train (`LillomonMaps.STATIONS`).
   The girl of Palomeras gives nothing; the girl with the hose hands over Cubillo once beaten
   (`brings`). The glimpse on the hill is a shape drawn by code (`lomas_niebla`).
 - The tall blocks (`bloque_5`) and the church with a tower (`iglesia_torre_7`) stand on as many
@@ -4078,7 +4078,7 @@ starts): he is the one trainer in the game who stands on the way.
 
 ### 8.8 Built, and how it differs from the above
 
-- The way in is the metro, not Lejanías (no fast travel is built): the stairs beside the metro
+- The way in is the metro (the train also stops at the lake for whoever has walked there): the stairs beside the metro
   entrance on the avenue of Vallecas are an exit that asks for the Neighbourhood Stamp, with which
   the wristband comes, and the same stairs at the lake lead back. The turnstile line is not said.
 - `"sky": "night"` is built (`LillomonMaps.night_at`); an exit's `"after"` is built; `steps_aside`

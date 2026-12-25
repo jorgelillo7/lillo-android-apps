@@ -17,6 +17,8 @@ signal lillostela_closed
 signal name_chosen(called: String)
 ## A trial picked on the board; "" when the board is closed.
 signal trial_picked(id: String)
+## A halt chosen at a station's panel; "" for none.
+signal halt_picked(map: String)
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
@@ -1013,6 +1015,32 @@ func show_names(save: LillomonSave, from_pass := false) -> void:
 	var none := LillomonWidgets.button(texts.t("name_none"), func() -> void: done.call(""), 26, 64)
 	none.name = "NoName"
 	column.add_child(none)
+
+
+## The halts a ticket is sold to, as buttons, and one to stay.
+func show_halts(maps: Array) -> void:
+	_up = func() -> void: halt_picked.emit("")
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 12)
+	var title := LillomonWidgets.text(texts.t("train_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var asks := LillomonWidgets.text(texts.t("train_ask"), 22, LillomonPalette.INK)
+	asks.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	asks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(asks, 540.0)
+	column.add_child(asks)
+	var list := VBoxContainer.new()
+	list.name = "Halts"
+	list.add_theme_constant_override("separation", 8)
+	column.add_child(list)
+	for map: String in maps:
+		var go := LillomonWidgets.button(texts.t("map_" + map), func() -> void: halt_picked.emit(map), 28, 72)
+		go.name = "Halt_" + map
+		list.add_child(go)
+	var stay := LillomonWidgets.button(texts.t("train_stay"), func() -> void: halt_picked.emit(""), 26, 64)
+	stay.name = "NoHalt"
+	column.add_child(stay)
 
 
 ## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the

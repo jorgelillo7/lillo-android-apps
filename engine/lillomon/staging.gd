@@ -80,7 +80,7 @@ func _tap_for_the_picture(taps: int) -> void:
 
 func _debug_start(args: PackedStringArray) -> bool:
 	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names"]:
+	if LilloArgs.has("--at", args) or screen in ["darts", "battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "atlas", "board", "techniques", "leader", "demo", "difficulty", "ask", "lillostela", "square", "trials", "trial", "names", "halts"]:
 		if not save.started():
 			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
 			save.give(LillomonItems.FIRST_BAG)
@@ -219,6 +219,9 @@ func _debug_start(args: PackedStringArray) -> bool:
 			_demo_end()
 		elif screen == "board":
 			_interacted("sign", "sign_incidents")
+		elif screen == "halts":
+			_cover_world()
+			screens.show_halts(LillomonMaps.halts({"seen_estacion": true, "seen_alcala": true, "seen_apeadero": true, "seen_villa": true, "seen_lago": true}, save.map))
 		elif screen == "names":
 			_cover_world()
 			screens.show_names(save)

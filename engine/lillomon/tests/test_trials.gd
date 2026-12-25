@@ -254,12 +254,12 @@ func test_the_board_says_who_would_come_and_a_trial_nobody_can_come_to_cannot_be
 	var first: Button = board.get_node("Trial_maximo")
 	assert_true(first.disabled, "nobody of the team is a first form")
 	assert_true(_said(first).contains(game.texts.t("trial_none")))
-	var water: Button = board.get_node("Trial_candela")
+	var water: Button = board.get_node("Trial_amparo")
 	assert_false(water.disabled)
-	assert_true(_said(water).contains("Murallón") and not _said(water).contains("Acequión"), "the water one stays at home and the row says who comes")
-	assert_true(_said(water).contains(game.texts.t("element_agua")), "and why")
+	assert_true(_said(water).contains("Acequión") and not _said(water).contains("Murallón"), "the rock one stays at home and the row says who comes")
+	assert_true(_said(water).contains(game.texts.t("element_roca")), "and why")
 	var three: Button = board.get_node("Trial_sole")
-	assert_true(_said(three).contains("3"))
+	assert_true(_said(three).contains("2"))
 	game.screens.trial_picked.emit("")
 	await _play(func() -> bool: return not game.world.locked, Callable())
 	assert_null(_board())
@@ -491,7 +491,7 @@ func test_the_row_brings_the_six_of_the_gang_one_after_another_with_no_rest() ->
 	var teams: Array = LillomonTrials.teams(t, 50)
 	assert_eq(teams.size(), 6)
 	for i in 6:
-		assert_eq(teams[i].size(), LillomonTrials.ROW_EACH)
+		assert_eq(teams[i].size(), int(t.each))
 		assert_eq(teams[i][-1][0], LillomonGang.BACK[t.foes[i]][-1][0], "each with their star")
 	var seen := {"fights": 0, "picked": 0, "hurt": 0}
 	var pick := func(board: Node) -> void:
@@ -582,6 +582,15 @@ func _answer(until: Callable, met := Callable()) -> void:
 	fail_test("the story did not get there")
 
 
+## Waits for what was started to end, and for a screen closed to be gone.
+func _settled() -> void:
+	for i in 3:
+		await get_tree().process_frame
+	await _answer(_idle)
+	for i in 3:
+		await get_tree().process_frame
+
+
 func _idle() -> bool:
 	return not game.battle_view.visible and not game.dialog.visible and not game.world.locked
 
@@ -642,3 +651,69 @@ func test_losing_to_one_of_the_gang_come_back_costs_nothing_and_before_the_lillo
 		_fell(battle))
 	assert_eq(seen.foes, 4, "before the Lillostela he brings the team he always had")
 	assert_false(LillomonGang.won(game.save, "bruno"))
+
+
+func test_every_halt_of_the_train_has_its_panel_and_a_square_to_stand_on_before_it() -> void:
+	assert_eq(LillomonMaps.STATIONS.size(), 5)
+	for map: String in LillomonMaps.STATIONS:
+		var stop: Dictionary = LillomonMaps.STATIONS[map]
+		var at := Vector2i(stop.at[0], stop.at[1])
+		assert_true(LillomonMaps.walkable(map, at), "the train leaves the player on ground in %s" % map)
+		var step: Vector2i = {"up": Vector2i.UP, "down": Vector2i.DOWN}[stop.look]
+		var panel: Array = LillomonMaps.MAPS[map].signs.filter(func(sign: Dictionary) -> bool: return sign.text == stop.sign)
+		assert_eq(panel.size(), 1, "%s has its panel" % map)
+		assert_eq(Vector2i(panel[0].at[0], panel[0].at[1]), at + step, "and the player faces it in %s" % map)
+		assert_eq(LillomonMaps.halt_of(map, stop.sign), map)
+		for language: String in ["es", "en"]:
+			assert_ne(LillomonTexts.for_language(language).t("map_" + map), "map_" + map)
+	assert_eq(LillomonMaps.halt_of("estacion", "sign_ventanilla"), "")
+	assert_true(game.STAMPS.has(LillomonMaps.TRAINS_FROM))
+
+
+func test_a_ticket_is_sold_only_with_the_trains_running_and_only_to_halts_already_walked() -> void:
+	game.save.flags = {"seen_estacion": true, "seen_apeadero": true, "seen_tahona": true}
+	assert_eq(LillomonMaps.halts(game.save.flags, "estacion"), ["apeadero"], "only halts, only walked, never the one it leaves from")
+	assert_eq(LillomonMaps.halts(game.save.flags, "alcala"), ["estacion", "apeadero"])
+	game.save.stamps = ["pano"]
+	game.world.show_map("estacion", Vector2i(15, 8), "up")
+	game.save.map = "estacion"
+	game._interacted("sign", "sign_estacion")
+	await _answer(_idle)
+	assert_eq(game.world.map, "estacion", "with the trains stopped the panel is only read")
+	game.save.stamps = game.STAMPS.duplicate()
+	game.save.flags = {"seen_estacion": true}
+	game._interacted("sign", "sign_estacion")
+	await _answer(_idle)
+	assert_eq(game.world.map, "estacion", "and with nowhere walked there is no ticket")
+
+
+func test_the_train_takes_the_player_to_the_panel_of_a_halt_walked_and_staying_costs_nothing() -> void:
+	game.save.flags["seen_estacion"] = true
+	game.save.flags["seen_apeadero"] = true
+	game.save.flags["seen_lago"] = true
+	game.save.store()
+	var coins: int = game.save.money
+	game.world.show_map("estacion", Vector2i(15, 8), "up")
+	game.save.map = "estacion"
+	game._interacted("sign", "sign_estacion")
+	await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
+	assert_null(game.screens.find_child("Halt_alcala", true, false), "a halt never walked is not offered")
+	assert_null(game.screens.find_child("Halt_estacion", true, false))
+	(game.screens.find_child("NoHalt", true, false) as Button).pressed.emit()
+	await _settled()
+	assert_eq(game.world.map, "estacion", "staying stays")
+	game._interacted("sign", "sign_estacion")
+	await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
+	(game.screens.find_child("Halt_lago", true, false) as Button).pressed.emit()
+	await _settled()
+	assert_eq(game.world.map, "lago")
+	assert_eq(game.world.player_at, Vector2i(12, 3))
+	assert_eq(game.save.money, coins, "the ticket is free")
+	var kept := LillomonSave.load_from()
+	assert_eq(kept.map, "lago", "and the game is kept there")
+	assert_eq(kept.at, Vector2i(12, 3))
+	game._interacted("sign", "sign_casa_campo")
+	await _answer(func() -> bool: return game.screens.find_child("Halts", true, false) != null)
+	(game.screens.find_child("Halt_apeadero", true, false) as Button).pressed.emit()
+	await _settled()
+	assert_eq(game.world.map, "apeadero", "and back from any halt")

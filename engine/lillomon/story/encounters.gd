@@ -108,6 +108,7 @@ func _interacted(kind: String, id: String) -> void:
 			await _tell(texts.t(id) + (" " + texts.t("sign_luisin_note") if save.won_league() else ""))
 		else:
 			await _tell(texts.t(id))
+			await _train(id)
 		return
 	for find: Dictionary in LillomonMaps.finds(world.map):
 		if find.id == id:

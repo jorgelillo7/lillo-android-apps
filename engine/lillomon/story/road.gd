@@ -148,6 +148,29 @@ func _play_at_fighting(who: Dictionary) -> void:
 	await _say(speaker, who.plays, who.id + ("_plays" if picked == 0 else "_no"))
 
 
+## After the panel of a halt has been read: with the trains running and another halt already walked,
+## the ticket there. It costs nothing and takes the player to that halt's panel.
+func _train(sign: String) -> void:
+	var here := LillomonMaps.halt_of(world.map, sign)
+	if here == "" or not LillomonMaps.trains_run(save.stamps):
+		return
+	var others: Array = LillomonMaps.halts(save.flags, here)
+	if others.is_empty():
+		return
+	_cover_world()
+	screens.show_halts(others)
+	var to: String = await screens.halt_picked
+	screens.close()
+	_uncover_world()
+	if to == "":
+		return
+	LillomonSound.play("blip")
+	await _say("megafonia", "lejanias", "train_goes")
+	var stop: Dictionary = LillomonMaps.STATIONS[to]
+	await _travel(to, Vector2i(stop.at[0], stop.at[1]), stop.look)
+	await _tell(texts.t("train_arrived") % texts.t("map_" + to))
+
+
 ## The station's board counts the days since its last incident; reading it brings one.
 func _incidents() -> void:
 	var day := _day()
