@@ -59,6 +59,8 @@ const BEATEN_PULL := 1.4
 const CLEAN_WIN := 1.25
 ## What each treat a kind has eaten and left adds to the next offer to that kind.
 const FED_PULL := 0.15
+## The surest an offer ever is.
+const MOST_SURE := 0.95
 ## The most coins the player's hits put aside in one fight.
 const COINS_A_FIGHT := 18
 ## The share of a win's experience that a capture gives.
@@ -91,6 +93,9 @@ var clean := true
 var fed := 0
 ## True once the wild creature has eaten a treat and gone.
 var refused := false
+## What the day's luck adds to the chance of the first offer, and whether an offer has used it.
+var lucky := 0.0
+var lucky_spent := false
 ## Coins the player's hits have put aside: theirs if the fight is won.
 var coins := 0
 ## The party's creatures that have been out in this fight: they earn the whole reward.
@@ -340,7 +345,15 @@ static func odds_for(figure: float, treat: String, clean_win: bool, fed: int) ->
 	var odds: float = figure * BEATEN_PULL * LillomonItems.TREATS[treat]
 	if clean_win:
 		odds *= CLEAN_WIN
-	return clampf(odds + FED_PULL * fed, 0.05, 0.95)
+	return clampf(odds + FED_PULL * fed, 0.05, MOST_SURE)
+
+
+## The chance that the creature that has yielded takes `item` and joins: its kind's, plus the
+## day's luck when there is some, which makes nothing certain and does nothing for a kind that
+## never joins.
+func offer_chance(item: String) -> float:
+	var chance := catch_chance(yielded, item, clean, fed)
+	return minf(MOST_SURE, chance + lucky) if chance > 0.0 else 0.0
 
 
 ## Whether `target`'s kind can ever be won over.
@@ -615,7 +628,8 @@ func _offer(item: String, events: Array) -> void:
 	if not LillomonItems.is_treat(item) or int(bag.get(item, 0)) <= 0:
 		return
 	bag[item] -= 1
-	var held := rng.randf() < catch_chance(yielded, item, clean, fed)
+	var held := rng.randf() < offer_chance(item)
+	lucky_spent = lucky > 0.0 and catchable(yielded)
 	if held:
 		caught = yielded
 	refused = not held

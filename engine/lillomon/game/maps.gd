@@ -42,6 +42,8 @@ const ENCOUNTER_ONE_IN := 7
 const BITE_ONE_IN := 2
 ## One meeting in this many is with the map's rare creature.
 const RARE_ONE_IN := 20
+## The level a scout asks for: [with no stamps, more for each one], never over where the kind is met.
+const SCOUT_LEVEL := [4, 4]
 ## Steps in tall grass after a fight on which nothing comes out.
 const CALM_STEPS := 3
 ## The hours, from the first to before the second, when creatures of the night come out.
@@ -72,6 +74,7 @@ const INSIDE_WALLS := "NZ"
 ##        an npc with `stage` is one of the Last Stage, met in that order and fought as written:
 ##        losing to one clears the run; `heals` has the team healed once they are beaten; `final` ends the Way;
 ##        an npc with `court` is spoken to in a way of their own (see Game._javi);
+##        an npc with `scout` asks to be shown a creature a day (see Game._scout);
 ##        `deal` is somebody's part in the deals of the park (see Game._deal_word); `from` names a flag
 ##        without which they are not there, `until` one with which they are gone, unless `back`'s is set too;
 ##        `with` may name a `flag` instead of a `stamp`; a map with `sky` "night" is
@@ -219,6 +222,7 @@ const MAPS := {
 			{"id": "viajera", "at": [14, 18], "actor": "joven", "facing": "down"},
 			{"id": "peregrino", "at": [9, 12], "actor": "peregrino", "facing": "right"},
 			{"id": "jubilado_casco", "at": [17, 12], "actor": "abuelo", "facing": "left", "name": "jubilado", "says": "jubilado_casco"},
+			{"id": "manu", "at": [18, 13], "actor": "manu", "facing": "down", "scout": true},
 		],
 		"finds": [{"id": "find_casco", "at": [22, 17], "item": "palomitas"}],
 		"signs": [{"at": [17, 14], "text": "sign_incidents"}, {"at": [12, 17], "text": "sign_central"}, {"at": [10, 4], "text": "sign_luisin"}], "pictures": {"2,1": "ayuntamiento_6", "9,1": "casa_5", "15,1": "shop_4", "20,1": "vet_4", "9,14": "central_7"},
@@ -2318,6 +2322,28 @@ static func stage_fighters() -> Array:
 	var order := met.keys()
 	order.sort()
 	return order.map(func(step: int) -> String: return met[step])
+
+
+## What a scout may ask to be shown in a game that knows the maps `known`: element -> the highest
+## level its kind is met at in their grass.
+static func scouted(known: Array) -> Dictionary:
+	var out := {}
+	for map: String in known:
+		for species: String in residents(map):
+			for element: String in LillomonMonster.new(species, 1).elements():
+				out[element] = maxi(int(out.get(element, 0)), int(MAPS[map].levels[1]))
+	return out
+
+
+## What the scout asks for on `day` of a game with so many `stamps`: {element, level}, of what
+## `scouted` holds; any creature at all when it holds nothing.
+static func scout_request(day: int, stamps: int, around: Dictionary) -> Dictionary:
+	if around.is_empty():
+		return {"element": "", "level": 1}
+	var elements := around.keys()
+	elements.sort()
+	var element: String = elements[posmod(day, elements.size())]
+	return {"element": element, "level": mini(SCOUT_LEVEL[0] + SCOUT_LEVEL[1] * stamps, int(around[element]))}
 
 
 ## True when `who` is on their map in a game with `flags` (see `from`, `until` and `back`).

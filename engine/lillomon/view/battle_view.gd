@@ -1217,6 +1217,8 @@ func _on_yielded(_e: Dictionary) -> void:
 	if battle.fed > 0:
 		await _say(texts.t("offer_fed"))
 	await _say(texts.t("offer_clean" if battle.clean else "offer_fallen"))
+	if battle.lucky > 0.0 and LillomonBattle.catchable(battle.yielded):
+		await _say(texts.t("offer_dart"))
 
 
 func _on_untreated(_e: Dictionary) -> void:

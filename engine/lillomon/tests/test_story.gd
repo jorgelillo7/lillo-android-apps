@@ -360,6 +360,135 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	assert_eq(game.save.money, before - 80, "and no more deals")
 
 
+func test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.stamps = NINE.slice(0, 3)
+	game.save.flags = {"rival": true, "rematch": true, "sanfer": true}
+	game.save.money = 0
+	game.today = 300
+	game.save.map = "casco"
+	game._enter_world()
+	_talk_to("casco", "manu")
+	await _play(_free)
+	var asked := LillomonMaps.scout_request(300, 3, LillomonMaps.scouted(LillomonAtlas.known(game.save).keys()))
+	var shown: bool = game.can_show(game.save.party, asked.element, asked.level)
+	var pay: int = game.SCOUT_PAY[0] + game.SCOUT_PAY[1] * 3
+	assert_eq(game.save.money, pay if shown else 0, "showing one that fits is paid")
+	var team: int = game.save.party.size()
+	game.save.party = [LillomonMonster.new(LillomonMaps.residents("casco")[0] if not LillomonMaps.residents("casco").is_empty() else "liebarro", 60)]
+	game.save.flags.erase(game.SCOUT_DAY)
+	game.save.flags[LillomonAtlas.SEEN + "canada"] = true
+	game.save.money = 0
+	for day in range(301, 301 + 12):
+		game.today = day
+		var wanted := LillomonMaps.scout_request(day, 3, LillomonMaps.scouted(LillomonAtlas.known(game.save).keys()))
+		var fits: bool = game.can_show(game.save.party, wanted.element, wanted.level)
+		var before: int = game.save.money
+		_talk_to("casco", "manu")
+		await _play(_free)
+		assert_eq(game.save.money - before, pay if fits else 0, "day %d" % day)
+		assert_eq(game.save.party.size(), 1, "and the creature stays with the player")
+		_talk_to("casco", "manu")
+		await _play(_free)
+		assert_eq(game.save.money - before, pay if fits else 0, "once a day")
+	assert_gt(int(game.save.flags.get(game.SIGNINGS, 0)), 0)
+	assert_eq(int(game.save.flags.get(game.SPY, 0)), 0, "he sends nobody to spy before Vallecas is open")
+	assert_gt(team, 0)
+	game.save.stamps = NINE.slice(0, 8)
+	game.today = 400
+	_talk_to("casco", "manu")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("manu_espia"))
+	await _play(_free)
+	assert_eq(game.save.flags[game.SPY], 1)
+	var money: int = game.save.money
+	_talk_to("bar", "primo_fabio")
+	await _play(_free)
+	assert_eq([game.save.flags[game.SPY], game.save.money, _asked], [2, money, 0], "his rival hands his over and asks for the other, and starts no fight")
+	game.save.flags[game.SCOUT_DAY] = 400
+	_talk_to("casco", "manu")
+	await _play(_free)
+	assert_eq([game.save.flags[game.SPY], game.save.money], [3, money + game.SPY_PAY], "the scout pays for it and hands over his")
+	_talk_to("bar", "primo_fabio")
+	await _play(_free)
+	assert_eq([game.save.flags[game.SPY], game.save.money], [4, money + 2 * game.SPY_PAY], "and so does his rival")
+	_talk_to("casco", "manu")
+	await _play(_free)
+	assert_false(game.save.flags.has("matchday_1"), "the last matchday waits for the stamp of the bar")
+	game.save.stamps = NINE.duplicate()
+	_talk_to("casco", "manu")
+	await _play(func() -> bool: return game.dialog.asking)
+	var answers: Array = game.dialog._answers.get_children().map(func(b: Button) -> String: return b.text)
+	assert_eq(answers, [game.texts.t("help_manu"), game.texts.t("help_fabio"), game.texts.t("not_now")])
+	assert_string_contains(str(game.dialog._lines[-1]), str(game.SEASON_SIGNINGS), "what the other choice costs is told before choosing")
+	game.dialog._answers.get_child(1).pressed.emit()
+	await _play(_free)
+	assert_eq(game.save.flags.get("matchday_1"), "primo_fabio")
+	assert_true(game.save.flags.get("has_dardo", false) and not game.save.flags.get("has_silbato", false), "who is helped gives his prize")
+	_talk_to("bar", "primo_fabio")
+	await _play(func() -> bool: return game.dialog.visible)
+	assert_eq(game.dialog._lines, game.texts.lines("fabio_gana"))
+	await _play(_free)
+	game.save.flags[game.SIGNINGS] = int(game.save.flags[game.SIGNINGS]) + game.SEASON_SIGNINGS
+	_talk_to("casco", "manu")
+	await _play(_free)
+	assert_true(game.save.flags.get("has_silbato", false), "and a season later the other's comes too")
+	assert_eq(LillomonSave.load_from().flags.get("matchday_2"), "manu")
+
+
+## Fights the wild fight on screen to its end, offering a basket of seeds when the creature yields.
+func _win_and_offer() -> void:
+	game.save.bag["pipas"] = 3
+	for i in 20000:
+		if not game.battle_view.visible:
+			break
+		if not game.battle_view._busy:
+			var battle: LillomonBattle = game.battle_view.battle
+			game.battle_view._choose(LillomonBattle.ITEM + "pipas" if battle.yielded != null else LillomonBattle.best_choice(battle.mine, battle.foe))
+		await get_tree().process_frame
+	await _play(_free)
+
+
+func test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_first_offer() -> void:
+	game.screens.close()
+	game.save.party = _strong()
+	game.save.flags = {"rival": true, "has_silbato": true, "has_dardo": true}
+	game.today = 500
+	var map := "canada"
+	var grass := Vector2i(-1, -1)
+	for y in LillomonMaps.size(map).y:
+		for x in LillomonMaps.size(map).x:
+			if grass.x < 0 and LillomonMaps.lair(map).contains(LillomonMaps.tile(map, Vector2i(x, y))):
+				grass = Vector2i(x, y)
+	game.save.map = map
+	game._enter_world()
+	game.world.show_map(map, grass)
+	for i in 400:
+		if game.battle_view.visible or game.dialog.visible:
+			break
+		game._calm = 0
+		game._stepped(grass)
+		await get_tree().process_frame
+	await _play(func() -> bool: return game.battle_view.visible)
+	assert_eq(game.battle_view.battle.foe.species, LillomonBestiary.drawn(LillomonMaps.MAPS[map].rare), "the first meeting of the day is the rare one")
+	assert_eq(game.save.flags.get(game.WHISTLE_DAY), 500)
+	assert_eq(game.battle_view.battle.lucky, game.DART_PULL, "and the dart is ready for the first offer")
+	assert_false(game.save.flags.has(game.DART_DAY), "which is not spent until a treat is offered")
+	await _win_and_offer()
+	assert_eq(game.save.flags.get(game.DART_DAY), 500, "the offer spends it")
+	game.save.heal()
+	for i in 600:
+		if game.battle_view.visible:
+			break
+		game._calm = 0
+		game._stepped(grass)
+		await get_tree().process_frame
+	assert_true(game.battle_view.visible)
+	assert_eq(game.battle_view.battle.lucky, 0.0, "one offer a day has it")
+	await _win_and_offer()
+
+
 ## True when the person `id` of `map`, spoken to about the Big Match, joined it.
 func _said_yes(map: String, id: String) -> bool:
 	var before: int = game.save.partners()

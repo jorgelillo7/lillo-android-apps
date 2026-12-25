@@ -97,6 +97,25 @@ const STAGE_DECREE := "presidente"
 const ENDING := ["ending_1", "ending_2", "ending_3", "ending_4", "ending_5", "ending_6", "ending_7", "ending_8"]
 ## The flag that keeps how long the game had been played when the Last Stage was won.
 const STAGE_SECONDS := "stage_seconds"
+## The scout of the Casco and his rival at the bar of the darts. What showing a creature pays,
+## [with no stamps, more for each one]; the stamps from which he asks for the rival's line-up and
+## what each pays for the other's; the stamp after which the last matchday is played, what each
+## gives to whoever helps him win it, and how many more creatures shown open the season that gives
+## the other. What the dart adds to the day's first offer.
+const SCOUT_PAY := [15, 5]
+const SPY_STAMPS := 8
+const SPY_PAY := 60
+const SPY := "spy"
+const RIVAL_SCOUT := "primo_fabio"
+const MATCHDAY_STAMP := "barrio"
+const MATCHDAY_GIFTS := {"manu": "silbato", "primo_fabio": "dardo"}
+const MATCHDAY := "matchday_"
+const SEASON_SIGNINGS := 5
+const SIGNINGS := "signings"
+const SCOUT_DAY := "scout_day"
+const WHISTLE_DAY := "whistle_day"
+const DART_DAY := "dart_day"
+const DART_PULL := 0.15
 ## The deals of the park: the stake, [for no stamps, more for each one]; the sign on their table; who
 ## at Meco bought a ticket and what they want back, nothing for the one who wants an apology in
 ## writing; the creature the one who deals hands over once out, and how far under the team's best.
@@ -1062,6 +1081,8 @@ func _interacted(kind: String, id: String) -> void:
 				pass
 			elif who.has("deal"):
 				await _deal_word(who)
+			elif who.get("scout", false):
+				await _scout(who)
 			elif who.get("court", false):
 				await _javi(who)
 			elif who.has("shop"):
@@ -1450,7 +1471,121 @@ func _end_the_way() -> void:
 ## What somebody has to say before their usual lines, about a side story that is going on. True
 ## when they said it.
 func _side_word(who: Dictionary) -> bool:
-	return await _refund_word(who) or await _big_match_word(who)
+	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who)
+
+
+## What the scout's rival says of the line-ups that go between the two, and of the last matchday.
+## True when he spoke of them.
+func _spy_word(who: Dictionary) -> bool:
+	if who.get("id", "") != RIVAL_SCOUT:
+		return false
+	var face := _face(who)
+	var stage := int(save.flags.get(SPY, 0))
+	if stage == 1 or stage == 3:
+		save.flags[SPY] = stage + 1
+		if stage == 3:
+			save.money += SPY_PAY
+		_keep()
+		await _say(who.id, face, "fabio_espia" if stage == 1 else "fabio_recibe")
+		await _tell(texts.t("spy_got_fabio") if stage == 1 else texts.t("spy_paid") % SPY_PAY)
+		return true
+	var helped: String = str(save.flags.get(MATCHDAY + "1", ""))
+	if helped != "" and not save.flags.get("matchday_said", false):
+		save.flags["matchday_said"] = true
+		_keep()
+		await _say(who.id, face, "fabio_gana" if helped == RIVAL_SCOUT else "fabio_robado")
+		return true
+	return false
+
+
+## True when one of the team is of `element` (any, for "") and at `level` or over.
+static func can_show(party: Array, element: String, level: int) -> bool:
+	return party.any(func(m: LillomonMonster) -> bool: return m.level >= level and (element == "" or m.elements().has(element)))
+
+
+## The matchday the scout can play now: 1 for the last one, once the line-ups have gone both ways
+## and the stamp of the bar is held; 2 for the next season's, after so many more creatures shown;
+## 0 for none.
+static func matchday_due(flags: Dictionary, stamps: Array) -> int:
+	if not flags.has(MATCHDAY + "1"):
+		return 1 if int(flags.get(SPY, 0)) >= 4 and stamps.has(MATCHDAY_STAMP) else 0
+	if not flags.has(MATCHDAY + "2") and int(flags.get(SIGNINGS, 0)) - int(flags.get("signings_then", 0)) >= SEASON_SIGNINGS:
+		return 2
+	return 0
+
+
+## The scout: plays the matchday that is due, sends for his rival's line-up, and once a day asks
+## to be shown a creature and pays for it.
+func _scout(who: Dictionary) -> void:
+	var face := _face(who)
+	var due := matchday_due(save.flags, save.stamps)
+	if due == 1:
+		world.locked = true
+		pad.release()
+		team_button.visible = false
+		var lines: Array = texts.lines("manu_jornada").duplicate()
+		lines[-1] = str(lines[-1]) % SEASON_SIGNINGS
+		dialog.ask(texts.t("name_" + who.id), face, lines, [texts.t("help_manu"), texts.t("help_fabio"), texts.t("not_now")], 2, true)
+		var picked: int = await dialog.answered
+		team_button.visible = save.started()
+		world.locked = false
+		if picked > 1:
+			await _say(who.id, face, "manu_jornada_no")
+			return
+		var helped: String = MATCHDAY_GIFTS.keys()[picked]
+		save.flags[MATCHDAY + "1"] = helped
+		save.flags["signings_then"] = int(save.flags.get(SIGNINGS, 0))
+		save.flags["has_" + str(MATCHDAY_GIFTS[helped])] = true
+		_keep()
+		await _say(who.id, face, "manu_gana" if helped == who.id else "manu_robado")
+		LillomonSound.play("levelup")
+		await _tell(texts.t("got_" + str(MATCHDAY_GIFTS[helped])))
+		return
+	if due == 2:
+		var other: String = MATCHDAY_GIFTS.keys().filter(func(id: String) -> bool: return id != str(save.flags[MATCHDAY + "1"]))[0]
+		save.flags[MATCHDAY + "2"] = other
+		save.flags["has_" + str(MATCHDAY_GIFTS[other])] = true
+		_keep()
+		await _say(who.id, face, "manu_temporada")
+		LillomonSound.play("levelup")
+		await _tell(texts.t("got_" + str(MATCHDAY_GIFTS[other])))
+		return
+	var stage := int(save.flags.get(SPY, 0))
+	if save.stamps.size() >= SPY_STAMPS and (stage == 0 or stage == 2):
+		save.flags[SPY] = stage + 1
+		if stage == 2:
+			save.money += SPY_PAY
+		_keep()
+		await _say(who.id, face, "manu_espia" if stage == 0 else "manu_recibe")
+		if stage == 2:
+			await _tell(texts.t("spy_paid") % SPY_PAY)
+		return
+	if not save.flags.get("met_scout", false):
+		save.flags["met_scout"] = true
+		_keep()
+		await _say(who.id, face, who.id)
+	if int(save.flags.get(SCOUT_DAY, -1)) >= _day():
+		await _say(who.id, face, "manu_manana")
+		return
+	var asked := LillomonMaps.scout_request(_day(), save.stamps.size(), LillomonMaps.scouted(LillomonAtlas.known(save).keys()))
+	var wanted: String = texts.t("manu_pide") % [texts.t("element_" + asked.element), asked.level] if asked.element != "" else texts.t("manu_pide_any")
+	world.locked = true
+	pad.release()
+	dialog.say(texts.t("name_" + who.id), face, [wanted])
+	await dialog.done
+	world.locked = false
+	if not can_show(save.party, asked.element, asked.level):
+		await _say(who.id, face, "manu_nada")
+		return
+	var pay: int = SCOUT_PAY[0] + SCOUT_PAY[1] * save.stamps.size()
+	save.flags[SCOUT_DAY] = _day()
+	save.flags[SIGNINGS] = int(save.flags.get(SIGNINGS, 0)) + 1
+	save.money += pay
+	_keep()
+	await _say(who.id, face, "manu_ficha")
+	await _tell(texts.t("scout_paid") % pay)
+	if stage == 1 or stage == 3:
+		await _say(who.id, face, "manu_espera_%d" % stage)
 
 
 ## What a stake in the deals of the park is, for a game with so many `stamps`.
@@ -2092,6 +2227,8 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	battle.rare = rare
 	if wild:
 		battle.fed = save.fed(foes[0].species)
+		if save.flags.get("has_dardo", false) and int(save.flags.get(DART_DAY, -1)) < _day() and not LillomonBestiary.SPECIES[foes[0].species].get("legend", false):
+			battle.lucky = DART_PULL
 	if champion:
 		battle.set_up("hard", true)
 	else:
@@ -2111,6 +2248,8 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.captures += 1
 	if battle.refused:
 		save.feed(foes[0].species)
+	if battle.lucky_spent:
+		save.flags[DART_DAY] = _day()
 	var cadged := save.take_coins(battle.coins, _day(), COINS_A_DAY) if result[0] else 0
 	if is_new:
 		save.give({LillomonItems.BOCATA: 1})
@@ -2325,12 +2464,17 @@ func _stepped(at: Vector2i) -> void:
 	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
 		_calm -= 1
 		return
-	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf(), world.hour, save.best_level(), rng.randf())
+	var whistled: bool = save.flags.get("has_silbato", false) and int(save.flags.get(WHISTLE_DAY, -1)) < _day() and not save.worn_out()
+	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf(), world.hour, save.best_level(), 0.0 if whistled else rng.randf())
 	if met.is_empty():
 		return
 	if save.worn_out():
 		await _tell(texts.t("tired"))
 		return
+	if whistled and met.rare:
+		save.flags[WHISTLE_DAY] = _day()
+		_keep()
+		await _tell(texts.t("silbato_suena"))
 	var foe := _wild(met.species, met.level)
 	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name(), false, "", false, met.rare)
 	if not won:

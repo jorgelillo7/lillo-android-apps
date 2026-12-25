@@ -1260,6 +1260,43 @@ func test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_
 	assert_true(LillomonMaps.present({"from": "a"}, {"a": true}) and not LillomonMaps.present({"from": "a"}, {}))
 
 
+func test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure() -> void:
+	const Game := preload("res://main.gd")
+	assert_eq(LillomonMaps.scout_request(3, 2, {}), {"element": "", "level": 1}, "with nowhere known any creature will do")
+	var around := LillomonMaps.scouted(["canada", "humedal"])
+	assert_false(around.is_empty())
+	for day in 12:
+		for stamps in 10:
+			var asked := LillomonMaps.scout_request(day, stamps, around)
+			assert_true(around.has(asked.element), "an element that lives there")
+			assert_lte(asked.level, int(around[asked.element]), "at a level it is met at")
+			assert_lte(asked.level, LillomonMaps.SCOUT_LEVEL[0] + LillomonMaps.SCOUT_LEVEL[1] * stamps)
+	assert_eq(LillomonMaps.scout_request(4, 3, around), LillomonMaps.scout_request(4, 3, around), "the same all day")
+	var seen := {}
+	for day in around.size():
+		seen[LillomonMaps.scout_request(day, 9, around).element] = true
+	assert_eq(seen.size(), around.size(), "and every element comes round")
+	var team := [LillomonMonster.new("cangrillo", 12)]
+	assert_true(Game.can_show(team, "agua", 12) and Game.can_show(team, "", 1))
+	assert_false(Game.can_show(team, "agua", 13) or Game.can_show(team, "fuego", 2))
+	assert_eq(Game.matchday_due({}, ["barrio"]), 0, "no matchday before the line-ups have gone both ways")
+	assert_eq(Game.matchday_due({"spy": 4}, []), 0, "nor before the stamp of the bar")
+	assert_eq(Game.matchday_due({"spy": 4}, ["barrio"]), 1)
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "signings": 9, "signings_then": 5}, ["barrio"]), 0)
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "signings": 10, "signings_then": 5}, ["barrio"]), 2, "a season is so many more shown")
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "matchday_2": "primo_fabio", "signings": 30}, ["barrio"]), 0, "and there are two")
+	assert_lt((Game.SCOUT_PAY[0] + Game.SCOUT_PAY[1] * 9) * 7, 500, "a week of showing at nine stamps pays less than five hundred coins")
+	var battle := LillomonBattle.new([LillomonMonster.new("murallon", 40)], [LillomonMonster.new("liebarro", 5)], true)
+	battle.yielded = battle.foe
+	var plain := battle.offer_chance(LillomonItems.PIPAS)
+	battle.lucky = Game.DART_PULL
+	assert_almost_eq(battle.offer_chance(LillomonItems.PIPAS), minf(LillomonBattle.MOST_SURE, plain + Game.DART_PULL), 0.0001, "the dart adds its share")
+	battle.fed = 9
+	battle.clean = true
+	assert_eq(battle.offer_chance(LillomonItems.TORTILLA if LillomonItems.TREATS.has("tortilla") else LillomonItems.PIPAS), LillomonBattle.MOST_SURE, "and never makes an offer sure")
+	assert_eq(LillomonBattle.odds_for(0.0, LillomonItems.PIPAS, true, 9), 0.0, "a kind that never joins gets nothing from it")
+
+
 func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
 	for language: String in ["es", "en"]:
 		var texts := LillomonTexts.for_language(language)

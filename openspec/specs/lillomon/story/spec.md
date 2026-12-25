@@ -978,6 +978,34 @@ needed for the road. The name of the one who deals is written in one text.
 - **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons
 - *Verifies:* `test_the_name_of_the_one_who_deals_is_written_in_one_place`
 
+### Requirement: The scout and his rival
+
+A scout in the Casco of Coslada SHALL ask, once a day, to be shown a creature of an element at a
+level or over. The element is one that lives in the grass of a place the player has been to, the
+level is never over the highest that kind is met at there nor over what the stamps held allow,
+and with nowhere known any creature will do. The creature is shown from the team and stays
+with the player; showing one that fits is paid a small sum, once a day, and counted. From eight
+stamps he sends for the line-up of his rival at the bar of the darts; the rival hands it over and
+asks for the scout's, each pays for the other's, and both say they know. With the bar's stamp
+held and the line-ups gone both ways, the last matchday is played: the player chooses whom to
+help after being told that the one helped gives his prize now and the other's comes a season
+later, a season being so many more creatures shown. The scout's prize is a whistle: once a day
+the first meeting in the grass of a place that has a rare creature is with it. The rival's is a
+dart: once a day the first treat offered to a wild creature has a fixed share added to its
+chance, which makes no offer certain and does nothing for a kind that never joins or a
+legendary. Nobody here fights, and none of it is needed for the road.
+
+#### Scenario: shown, not given
+- **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
+- **WHEN** eight stamps are held **THEN** the line-ups go from one to the other through the player, each paid once
+- **WHEN** the last matchday is played **THEN** the cost of the choice is told before choosing, who is helped gives his prize, and a season later the other's comes
+- *Verifies:* `test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player`, `test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure`
+
+#### Scenario: the whistle and the dart
+- **WHEN** the whistle is held and grass with a rare creature is walked **THEN** the day's first meeting there is with the rare one
+- **WHEN** the dart is held **THEN** the day's first offer has its share added, and the next has not
+- *Verifies:* `test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_first_offer`
+
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is
