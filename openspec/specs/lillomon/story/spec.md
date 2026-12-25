@@ -1155,6 +1155,18 @@ open over it, never the one that asks who goes in next; with none open they do n
   `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
+### Requirement: The world stands still behind the title
+
+While the title screen is up the world SHALL not move: the pad is let go, no direction held on a key, a
+stick or a thumb that was on the pad walks the player, and no step or talk under the title counts.
+
+#### Scenario: back to the title with a direction held
+- **WHEN** the player goes back to the title with a thumb on the pad, and lifts it later **THEN** the player stays where the game was left
+- **WHEN** a direction key is held at the title **THEN** the player behind it does not move
+- **WHEN** the title is up over tall grass and the keys are worked **THEN** no fight begins
+- *Verifies:* `test_nobody_walks_under_the_title`, `test_keys_do_not_walk_under_the_title`,
+  `test_no_fight_begins_under_the_title`
+
 ### Requirement: A game closed half-way
 
 The phone may close the game at any moment, so what is saved SHALL always be a game that can go on.

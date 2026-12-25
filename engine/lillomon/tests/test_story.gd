@@ -279,6 +279,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 		if day < 2:
 			game.save.settle_deal()
 	game.today = 202
+	game._enter_world()
 	game.world.show_map("parque", Vector2i(13, 16), "down")
 	game.save.map = "parque"
 	game._announce()

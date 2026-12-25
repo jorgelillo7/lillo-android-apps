@@ -654,7 +654,10 @@ func _show_title() -> void:
 	in_world = false
 	at_title = true
 	_starting += 1
+	pad.release()
 	pad.visible = false
+	world.held = Vector2i.ZERO
+	world.locked = true
 	team_button.visible = false
 	goal.visible = false
 	LillomonSound.music("title")
@@ -720,6 +723,7 @@ func _continue() -> void:
 
 func _enter_world() -> void:
 	in_world = true
+	world.locked = false
 	pad.visible = true
 	team_button.visible = save.started()
 	world.hero = save.hero
@@ -2790,6 +2794,8 @@ func _travel(map: String, at: Vector2i, look: String) -> void:
 
 
 func _stepped(at: Vector2i) -> void:
+	if not in_world:
+		return
 	save.at = at
 	world.set_hour(clock.call())
 	_look_at_the_day()
@@ -2877,7 +2883,9 @@ func _process(delta: float) -> void:
 	if in_world:
 		save.played += minf(delta, PLAYED_FRAME_MOST)
 	_show_minimap()
-	if pad.direction == Vector2i.ZERO:
+	if not in_world:
+		world.held = Vector2i.ZERO
+	elif pad.direction == Vector2i.ZERO:
 		var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var d := Vector2i.ZERO
 		if absf(v.x) > absf(v.y) and absf(v.x) > 0.4:

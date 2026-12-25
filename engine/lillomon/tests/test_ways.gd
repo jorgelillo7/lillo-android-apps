@@ -18,6 +18,7 @@ func before_each() -> void:
 	game.screens.close()
 	game.save.flags = {"rival": true}
 	game.today = 100
+	game._enter_world()
 
 
 func after_each() -> void:
