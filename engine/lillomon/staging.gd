@@ -60,6 +60,15 @@ func _play_for_the_picture(choice: String) -> void:
 	battle_view._choose(choice)
 
 
+## With `--temper`, every creature a fight brings has that temperament, so a capture is the same each run.
+func _wild(species: String, level: int) -> LillomonMonster:
+	var m := super(species, level)
+	var temper := LilloArgs.value("--temper", "", OS.get_cmdline_user_args())
+	if LillomonElements.TEMPERAMENTS.has(temper):
+		m.temperament = temper
+	return m
+
+
 func _tap_for_the_picture(taps: int) -> void:
 	for tap in taps:
 		await get_tree().create_timer(0.4).timeout
