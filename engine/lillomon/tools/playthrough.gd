@@ -14,6 +14,8 @@ extends SceneTree
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
+##   … -- antiguos [fights] [level …]  the same teams, and each with the three legendaries in it, against the six he keeps at home after the Last Stage; with levels, a player at 50 against the six at each of them
+##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
@@ -141,6 +143,15 @@ func _init() -> void:
 	if args.has("marks"):
 		var fights: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_champion_marks(int(fights[0]) if not fights.is_empty() else 1000)
+		quit()
+		return
+	if args.has("antiguos"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		if args.has("rests"):
+			_old_ones_rested(int(asked[0]) if not asked.is_empty() else 200, asked.slice(1).map(func(a: String) -> int: return int(a)))
+			quit()
+			return
+		_old_ones(int(asked[0]) if not asked.is_empty() else 400, asked.slice(1).map(func(a: String) -> int: return int(a)))
 		quit()
 		return
 	if args.has("champion") or args.has("search"):
@@ -306,8 +317,9 @@ func _challengers(team: Array, level: int) -> Array:
 
 
 ## How many of `runs` fights `bot` wins against the champion with `team` at `level` and `bag`,
-## and how many of his creatures fall in all.
-func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String, marks := "") -> Array:
+## and how many of his creatures fall in all; `after` brings the six he keeps after the Last Stage,
+## and `foes_at` puts his team at another level than his own.
+func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String, marks := "", after := false, foes_at := 0) -> Array:
 	var champion := _champion_npc()
 	policy = bot
 	var won := 0
@@ -320,7 +332,12 @@ func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int
 			for m: LillomonMonster in save.party:
 				_carry_mark(m, marks == "figures")
 		save.give(bag)
-		var foes := LillomonMaps.champion_team(champion)
+		var foes := LillomonMaps.champion_team(champion, after)
+		if foes_at > 0:
+			foes = foes.map(func(foe: LillomonMonster) -> LillomonMonster:
+				var other := LillomonMonster.new(foe.species, foes_at)
+				other.train()
+				return other)
 		if _fight(save, foes, false, false, false, true):
 			won += 1
 		fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
@@ -353,6 +370,84 @@ func _champion_marks(runs: int) -> void:
 				var result := _challenge(bot, CHALLENGERS.cheese, level, CHALLENGER_BAG, runs, "cheese", marks)
 				line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
 			print(line)
+
+
+## How many of `runs` visits `bot` wins against the six the champion keeps after the Last Stage,
+## at `level` against them at `foes_at`, in a game of `difficulty`, the team healed after every
+## `rest` of them (6: never), and how many of the six fall in all.
+func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: String, rest: int, runs: int, key: String) -> Array:
+	var champion := _champion_npc()
+	policy = bot
+	var won := 0
+	var fallen := 0
+	for run in runs:
+		rng.seed = hash([key, level, foes_at, run])
+		var save := LillomonSave.new()
+		save.difficulty = difficulty
+		save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+		save.party = _challengers(team, level)
+		save.give(CHALLENGER_BAG)
+		var six: Array = LillomonMaps.champion_team(champion, true).map(func(foe: LillomonMonster) -> LillomonMonster:
+			var other := LillomonMonster.new(foe.species, foes_at)
+			other.train()
+			return other)
+		var standing := true
+		for first in range(0, six.size(), rest):
+			if first > 0:
+				save.heal()
+			var group: Array = six.slice(first, first + rest)
+			standing = _fight(save, group, false, true)
+			fallen += group.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
+			if not standing:
+				break
+		won += int(standing)
+	return [won, fallen]
+
+
+## The six at each of `levels` with a rest after every one, two and three of them, on normal and
+## on easy: an ordinary team as it is and with the three legendaries, and the best team there is.
+func _old_ones_rested(runs: int, levels: Array) -> void:
+	print("== the six Old Ones with rests: visits won of 100 (how many of the six fall), a player at %d, %d visits each" % [LillomonMonster.MAX_LEVEL, runs])
+	var legends: Array = LillomonMaps.legends().map(func(species: String) -> Array: return [species])
+	for at: int in levels:
+		for difficulty: String in ["normal", "easy", "hard"]:
+			for rest: int in ([1, 2, 3, 6] if levels.size() < 2 else [LillomonMaps.OLD_ONES_REST]):
+				var line := "   six at %d %-6s rest after %d:" % [at, difficulty, rest]
+				for team: String in ["water", "rock", "lightning"]:
+					for joined: bool in [false, true]:
+						var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+						var result := _visit("thinker", party, LillomonMonster.MAX_LEVEL, at, difficulty, rest, runs, team + str(joined))
+						line += "  %s%s %3.0f" % [team, "+3" if joined else "", result[0] * 100.0 / runs]
+				var best := _visit("cheese", CHALLENGERS.cheese, LillomonMonster.MAX_LEVEL, at, difficulty, rest, runs, "cheese")
+				line += "  best %3.0f (%.1f)" % [best[0] * 100.0 / runs, float(best[1]) / runs]
+				print(line)
+
+
+## Each of CHALLENGERS, as it is and with the three legendaries in the place of its last three,
+## against the six the champion keeps at home after the Last Stage.
+func _old_ones(runs: int, tried: Array) -> void:
+	print("== the six Old Ones: fights won of 100 and how many of the six fall, by bot (%d fights each)" % runs)
+	var legends: Array = LillomonMaps.legends().map(func(species: String) -> Array: return [species])
+	for at: int in tried:
+		for team: String in CHALLENGERS:
+			for joined: bool in [false, true]:
+				var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+				var line := "   the six at %d, level %d %-10s %-16s" % [at, LillomonMonster.MAX_LEVEL, team, "with the three" if joined else "as it is"]
+				for bot: String in ["naive", "thinker", "cheese"]:
+					var result := _challenge(bot, party, LillomonMonster.MAX_LEVEL, CHALLENGER_BAG, runs, team + str(joined), "", true, at)
+					line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+				print(line)
+	if not tried.is_empty():
+		return
+	for level: int in CHALLENGER_LEVELS:
+		for team: String in CHALLENGERS:
+			for joined: bool in [false, true]:
+				var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+				var line := "   level %d %-10s %-16s" % [level, team, "with the three" if joined else "as it is"]
+				for bot: String in ["naive", "thinker", "cheese"]:
+					var result := _challenge(bot, party, level, CHALLENGER_BAG, runs, team + str(joined), "", true)
+					line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+				print(line)
 
 
 ## Each bot with each of CHALLENGERS against the champion's team, which is built and set up as

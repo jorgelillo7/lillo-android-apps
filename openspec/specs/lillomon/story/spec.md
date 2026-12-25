@@ -1060,7 +1060,9 @@ its own, and is drawn larger than other creatures in a fight, as the legendaries
 
 Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
 shows once who lives with him now and fights with the six, at the champion's level, as often as
-asked. Losing costs nothing: he heals the team where it stands. The first win SHALL pay its
+asked: two at a time, in the difficulty of the game, with the team healed between, and all six
+again after a loss. Losing costs nothing: he heals the team where it stands. A team at the level
+a player reaches SHALL be able to win. The first win SHALL pay its
 prize once, keep the time played, give a cup that stands on the wall of the player's home from
 then on (the shelf says so, and says it is empty before), show on the pass, and turn the goal
 line to the Way complete; a win at his home before the Last Stage does none of this and its
@@ -1078,9 +1080,13 @@ their own shown once one of them has been met.
 - *Verifies:* `test_the_champion_keeps_his_own_six_at_home_until_the_last_stage_is_won`
 
 #### Scenario: the cup
-- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both fights are against the six at his level, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
+- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, two at a time with the team whole after each rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
 - *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
   `test_the_goal_follows_the_story`
+
+#### Scenario: within reach
+- **WHEN** an ordinary team with the three legendaries, at the highest level a player's creature reaches, fights forty visits hitting its hardest and eating nothing **THEN** it wins some and loses some
+- *Verifies:* `test_the_cup_can_be_won_by_a_team_at_the_level_a_player_reaches`
 
 #### Scenario: a loss
 - **WHEN** the six win **THEN** nothing is paid or lost, the team is healed in his room, the goal still sends there and the shelf at home is empty

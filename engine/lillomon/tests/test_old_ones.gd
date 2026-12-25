@@ -44,6 +44,7 @@ func _talk_to_luisin() -> void:
 ## fight is left with one point of life as soon as it is met.
 func _play(until: Callable, answer := 0, felled := true) -> Array:
 	var met: Array = []
+	var fights := {}
 	for i in 30000:
 		if until.call():
 			return met
@@ -54,8 +55,12 @@ func _play(until: Callable, answer := 0, felled := true) -> Array:
 			game.dialog.advance()
 		elif game.battle_view.visible and game.battle_view.battle != null:
 			var battle: LillomonBattle = game.battle_view.battle
-			if met.is_empty():
-				met = battle.foes.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
+			if not fights.has(battle):
+				fights[battle] = true
+				if not met.is_empty():
+					assert_true(battle.party.all(func(m: LillomonMonster) -> bool: return m.hp == m.max_hp()), "after a rest the team is whole")
+				met += battle.foes.map(func(m: LillomonMonster) -> Array: return [m.species, m.level])
+				assert_eq(battle.foes.size(), LillomonMaps.OLD_ONES_REST if game.save.won_league() else 6)
 				assert_null(battle.yielded)
 				for foe: LillomonMonster in battle.foes:
 					if felled:
@@ -145,7 +150,7 @@ func test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal() 
 			assert_eq(game.dialog._text.text, game.texts.lines("luisin_home_after")[0], "the first visit he shows who lives there now")
 		var money: int = game.save.money
 		var met: Array = await _play(_free)
-		assert_eq(met, LillomonBestiary.OLD_ONES.map(func(id: String) -> Array: return [id, LillomonMaps.CHAMPION_LEVEL]))
+		assert_eq(met, LillomonBestiary.OLD_ONES.map(func(id: String) -> Array: return [id, LillomonMaps.CHAMPION_LEVEL]), "the six, a few at a time, each once")
 		assert_true(game.save.beat_old_ones())
 		assert_eq(int(game.save.flags[LillomonSave.OLD_ONES_SECONDS]), 9000, "the time of the first win stays")
 		assert_eq(game.save.money - money, game.prize_of(LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"), true)) if round == 0 else 0, "the prize is paid once")
@@ -171,6 +176,37 @@ func test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal() 
 	await get_tree().process_frame
 	assert_eq(game.dialog._text.text, game.texts.t("sign_copa"))
 	await _play(_free)
+
+
+func test_the_cup_can_be_won_by_a_team_at_the_level_a_player_reaches() -> void:
+	var won := 0
+	var visits := 40
+	for visit in visits:
+		var party: Array = ["murallon", "cardonal", "travesierpe", "mayriton", "cantanoche"].map(func(id: String) -> LillomonMonster:
+			var m := LillomonMonster.new(id, LillomonMonster.MAX_LEVEL)
+			m.train()
+			return m)
+		var six: Array = LillomonMaps.champion_team(LillomonMaps.npc("luisin", "luisin"), true)
+		var standing := true
+		for first in range(0, six.size(), LillomonMaps.OLD_ONES_REST):
+			for m: LillomonMonster in party:
+				m.restore()
+			var battle := LillomonBattle.new(party, six.slice(first, first + LillomonMaps.OLD_ONES_REST), false, visit * 7 + first, {})
+			battle.set_up(LillomonBattle.NORMAL, true, 9)
+			for turn in 400:
+				if battle.over():
+					break
+				if battle.must_switch:
+					battle.turn(LillomonBattle.SWITCH + str(party.find(LillomonBattle._first_up(party))))
+				else:
+					battle.turn(LillomonBattle.best_choice(battle.mine, battle.foe))
+			standing = battle.won()
+			if not standing:
+				break
+		won += int(standing)
+	gut.p("visits won by hitting hardest, with no bag: %d of %d" % [won, visits])
+	assert_gt(won, 0, "an ordinary team with the three legendaries, hitting its hardest and eating nothing, wins some visits")
+	assert_lt(won, visits, "and loses some")
 
 
 func test_losing_to_the_six_costs_nothing_and_the_shelf_stays_empty() -> void:

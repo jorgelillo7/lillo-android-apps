@@ -2088,6 +2088,8 @@ func _daily_rematch(who: Dictionary) -> void:
 
 ## The champion gives a tip each time he is spoken to; whoever insists is offered a fight against
 ## his team. Losing costs nothing: he heals the team where it stands. He can always be fought again.
+## The six he keeps after the Last Stage are fought a few at a time, in the game's difficulty, with
+## the team healed between; a visit is won by beating them all, and one lost starts them all again.
 func _champion(who: Dictionary) -> void:
 	var face := _face(who)
 	var tips := texts.count(CHAMPION)
@@ -2133,7 +2135,22 @@ func _champion(who: Dictionary) -> void:
 			_note_champion_beaten(lineup)
 		if first:
 			save.money += prize
-	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true, false, settle)
+	var won := true
+	if after:
+		for from in range(0, foes.size(), LillomonMaps.OLD_ONES_REST):
+			if from > 0:
+				save.heal()
+				LillomonSound.play("heal")
+				await _say(CHAMPION, face, "luisin_antiguos_rest")
+			var last: bool = from + LillomonMaps.OLD_ONES_REST >= foes.size()
+			var closes := func(beaten: bool) -> void:
+				if last or not beaten:
+					settle.call(beaten)
+			won = await _fight(foes.slice(from, from + LillomonMaps.OLD_ONES_REST), false, texts.t("name_" + CHAMPION) + ": %s", true, who.actor, false, false, closes)
+			if not won:
+				break
+	else:
+		won = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true, false, settle)
 	if not won:
 		await _say(CHAMPION, face, "luisin_antiguos_won" if after else "luisin_won")
 		LillomonSound.play("heal")
