@@ -367,6 +367,44 @@ func test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go() -> void:
 	assert_eq(battle.caught, wild if events[0].caught else null)
 
 
+func test_a_kind_that_ate_and_left_trusts_the_next_offer_more_and_a_figure_of_none_never_joins() -> void:
+	var wild := LillomonMonster.new("liebarro", 3)
+	var plain := LillomonBattle.catch_chance(wild)
+	assert_almost_eq(LillomonBattle.catch_chance(wild, LillomonItems.PIPAS, false, 1), minf(plain + LillomonBattle.FED_PULL, 0.95), 0.0001)
+	assert_eq(LillomonBattle.catch_chance(wild, LillomonItems.PIPAS, false, 40), 0.95, "never a certainty")
+	var bag := {"pipas": 60}
+	var refusals := 0
+	for attempt in 60:
+		var battle := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, attempt, bag)
+		assert_false(battle.refused)
+		_beat(battle)
+		battle.turn(LillomonBattle.ITEM + "pipas")
+		assert_eq(battle.refused, battle.caught == null, "a fight knows whether its treat was eaten for nothing")
+		refusals += int(battle.refused)
+	assert_gt(refusals, 0)
+	var save := LillomonSave.new()
+	assert_eq(save.fed("liebarro"), 0, "a game saved before knows of none")
+	save.feed("liebarro")
+	save.feed("liebarro")
+	assert_eq([save.fed("liebarro"), save.fed("chivasco")], [2, 0], "kept by kind")
+	assert_eq(LillomonBattle.odds_for(0.0, LillomonItems.PALOMITAS, true, 9), 0.0, "no treat, win or memory moves a figure of none")
+	assert_gt(LillomonBattle.odds_for(0.01, LillomonItems.PIPAS, false, 0), 0.0)
+
+
+func test_a_beaten_creature_with_no_treat_to_offer_is_told_so() -> void:
+	var empty := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5, {"bocata": 2})
+	var told := false
+	for turn in 60:
+		if empty.over():
+			break
+		for e: Dictionary in empty.turn(LillomonBattle.best_choice(empty.mine, empty.foe)):
+			told = told or e.type == "untreated"
+	assert_true(empty.won() and told)
+	for language: String in ["es", "en"]:
+		for key: String in ["offer_fed", "offer_clean", "offer_fallen", "offer_nothing"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)
+
+
 func test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats() -> void:
 	var bag := {"pipas": 2}
 	var battle := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5, bag)

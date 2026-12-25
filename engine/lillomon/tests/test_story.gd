@@ -227,6 +227,42 @@ func _bag_row(item: String) -> Button:
 	return null
 
 
+func test_a_treat_eaten_for_nothing_is_remembered_and_said_at_the_next_offer() -> void:
+	game.save.party = [LillomonMonster.new("cardillo", 20)]
+	game.save.box = []
+	game.save.flags = {"rival": true}
+	game._enter_world()
+	var said := []
+	for attempt in 40:
+		game.save.bag = {"pipas": 3}
+		game.save.party[0].restore()
+		var before: int = game.save.fed("liebarro")
+		var wild := LillomonMonster.new("liebarro", 2)
+		wild.hp = 1
+		game._fight(wild, true, "")
+		await get_tree().process_frame
+		assert_eq(game.battle_view.battle.fed, before, "the fight knows what its kind has eaten")
+		for i in 3000:
+			if not game.battle_view.visible:
+				break
+			var line: String = game.battle_view._message.text
+			if not said.has(line):
+				said.append(line)
+			if not game.battle_view._busy:
+				var battle: LillomonBattle = game.battle_view.battle
+				game.battle_view._choose(LillomonBattle.ITEM + "pipas" if battle.yielded != null else LillomonBattle.best_choice(battle.mine, battle.foe))
+			await get_tree().process_frame
+		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
+		var joined: bool = game.save.party.size() + game.save.box.size() > 1
+		assert_eq(game.save.fed("liebarro"), before + (0 if joined else 1))
+		if joined:
+			break
+		assert_eq(LillomonSave.load_from().fed("liebarro"), before + 1, "and it is saved")
+	assert_true(said.has(game.texts.t("offer_clean")), "the screen says a clean win helps")
+	if game.save.fed("liebarro") > 0:
+		assert_true(said.has(game.texts.t("offer_fed")), "and that this kind has eaten from the player before")
+
+
 func test_a_dummy_from_the_bag_brings_a_wild_creature_home_at_level_1() -> void:
 	game.save.party = [LillomonMonster.new("ciguin", 12)]
 	game.save.flags["rival"] = true

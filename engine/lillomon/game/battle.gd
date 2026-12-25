@@ -57,6 +57,8 @@ const LEAVE := "leave"
 ## more when none of the player's creatures fell in the fight.
 const BEATEN_PULL := 1.4
 const CLEAN_WIN := 1.25
+## What each treat a kind has eaten and left adds to the next offer to that kind.
+const FED_PULL := 0.15
 ## The share of a win's experience that a capture gives.
 const CAUGHT_SHARE := 0.5
 ## The most levels a creature rises in one fight, whatever the foes were worth.
@@ -83,6 +85,10 @@ var must_switch := false
 var yielded: LillomonMonster
 ## False once one of the player's creatures has fallen in this fight.
 var clean := true
+## How many treats this wild creature's kind had eaten from the player and left, before this fight.
+var fed := 0
+## True once the wild creature has eaten a treat and gone.
+var refused := false
 ## The party's creatures that have been out in this fight: they earn the whole reward.
 var fought: Array = []
 ## The fight's difficulty: one of DIFFICULTY's.
@@ -317,17 +323,30 @@ func _foe_tactic() -> String:
 
 
 ## The chance (0 to 1) that a beaten `target` takes `treat` and joins: by its species, by the treat,
-## and better after a `clean_win`, with none of the player's creatures fallen.
-static func catch_chance(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> float:
-	var odds: float = target.data().catch * BEATEN_PULL * LillomonItems.TREATS[treat]
+## better after a `clean_win`, with none of the player's creatures fallen, and better for each
+## treat its kind has `fed` on and left. A species whose figure is 0 never joins.
+static func catch_chance(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false, fed := 0) -> float:
+	return odds_for(float(target.data().catch), treat, clean_win, fed)
+
+
+## The same, for a species' `figure`.
+static func odds_for(figure: float, treat: String, clean_win: bool, fed: int) -> float:
+	if figure <= 0.0:
+		return 0.0
+	var odds: float = figure * BEATEN_PULL * LillomonItems.TREATS[treat]
 	if clean_win:
 		odds *= CLEAN_WIN
-	return clampf(odds, 0.05, 0.95)
+	return clampf(odds + FED_PULL * fed, 0.05, 0.95)
+
+
+## Whether `target`'s kind can ever be won over.
+static func catchable(target: LillomonMonster) -> bool:
+	return float(target.data().catch) > 0.0
 
 
 ## How `treat` would fare, for the player: "hard", "fair" or "easy".
-static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> String:
-	var odds := catch_chance(target, treat, clean_win)
+static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false, fed := 0) -> String:
+	var odds := catch_chance(target, treat, clean_win, fed)
 	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
 
 
@@ -590,9 +609,10 @@ func _offer(item: String, events: Array) -> void:
 	if not LillomonItems.is_treat(item) or int(bag.get(item, 0)) <= 0:
 		return
 	bag[item] -= 1
-	var held := rng.randf() < catch_chance(yielded, item, clean)
+	var held := rng.randf() < catch_chance(yielded, item, clean, fed)
 	if held:
 		caught = yielded
+	refused = not held
 	yielded = null
 	events.append({"type": "capture", "caught": held, "item": item})
 
@@ -625,9 +645,12 @@ func _end_of_turn(events: Array) -> void:
 		var fallen := foe
 		foe = _best_against(mine, null) if smart and bool(rules.counter) and not mine.fainted() else _first_up(foes)
 		events.append({"type": "next", "who": "foe", "fallen": fallen})
-	if wild and _all_down(foes) and not _all_down(party) and not treats().is_empty():
+	var beaten := wild and _all_down(foes) and not _all_down(party) and catchable(foe)
+	if beaten and not treats().is_empty():
 		yielded = foe
 		events.append({"type": "yielded"})
+	elif beaten and not collected:
+		events.append({"type": "untreated"})
 	elif mine.fainted() and not _all_down(party):
 		must_switch = true
 

@@ -1665,6 +1665,8 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		save.meet(met.species)
 	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
 	battle.rare = rare
+	if wild:
+		battle.fed = save.fed(foes[0].species)
 	if champion:
 		battle.set_up("hard", true)
 	else:
@@ -1682,6 +1684,8 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	var joined := battle.caught != null and save.keep(battle.caught)
 	if battle.caught != null:
 		save.captures += 1
+	if battle.refused:
+		save.feed(foes[0].species)
 	if is_new:
 		save.give({LillomonItems.BOCATA: 1})
 	if wild:

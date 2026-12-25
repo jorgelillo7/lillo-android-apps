@@ -811,7 +811,7 @@ func _fill_offer() -> void:
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
 	for treat: String in battle.treats():
-		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
+		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean, battle.fed)
 		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
 		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
@@ -1210,7 +1210,13 @@ func _on_capture(e: Dictionary) -> void:
 
 
 func _on_yielded(_e: Dictionary) -> void:
-	pass
+	if battle.fed > 0:
+		await _say(texts.t("offer_fed"))
+	await _say(texts.t("offer_clean" if battle.clean else "offer_fallen"))
+
+
+func _on_untreated(_e: Dictionary) -> void:
+	await _say(texts.t("offer_nothing"))
 
 
 func _on_left(_e: Dictionary) -> void:

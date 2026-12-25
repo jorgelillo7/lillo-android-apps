@@ -56,6 +56,8 @@ const CHAMPION_BEATEN := "beat_luisin"
 ## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
+## Before a species: how many treats its kind has eaten and left.
+const FED := "fed_"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
@@ -186,6 +188,17 @@ func best_level() -> int:
 	for m in party:
 		best = maxi(best, m.level)
 	return best
+
+
+## How many treats `species` has eaten from the player and left.
+func fed(species: String) -> int:
+	return int(flags.get(FED + species, 0))
+
+
+## Notes that one of `species` ate a treat and left: the next of its kind trusts the player more.
+func feed(species: String) -> void:
+	flags[FED + species] = fed(species) + 1
+
 
 
 ## What the player is after now: [key of its line, how far along, out of how many].

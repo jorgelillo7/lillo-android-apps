@@ -52,7 +52,11 @@ then the faster creature. The faster creature SHALL land critical hits more ofte
 ### Requirement: A beaten wild creature can join
 
 A wild creature beaten SHALL wait for a treat or to be let go, once; a better treat and a win with
-nobody fallen make it likelier to join. Without treats, or against a trainer, it just falls. A
+nobody fallen make it likelier to join, and so does each treat its kind has eaten from the player
+and left, which is saved by kind and adds fifteen points to the next offer, never past the cap.
+The screen SHALL say, before the offer, whether nobody of the player's fell and whether the kind
+has eaten before; a creature beaten with no treat in the bag has that said. A species whose figure
+is 0 never joins and does not wait. Without treats, or against a trainer, it just falls. A
 capture teaches half of what a win does. When the team is full the creature goes to the box, and the
 game SHALL then ask whether to swap it in, but only for a species the player never had or a creature
 above the lowest of the team, and never for one a dummy brought. The question says when it comes worn
@@ -60,6 +64,9 @@ out, and a yes opens the box with it picked up and a controller's focus on the t
 
 #### Scenario: the offer
 - **WHEN** a wild creature reaches no health and the player holds a treat **THEN** the fight waits for the treat or for letting it go
+- **WHEN** a creature eats the treat and goes **THEN** its kind is noted in the saved game, the next of its kind is told so and is fifteen points likelier to join
+- **WHEN** a species' figure is 0 **THEN** its chance is none whatever the treat, the win or what it ate
+- **WHEN** a wild creature is beaten with no treat in the bag **THEN** the player is told there is nothing to offer
 - **WHEN** the player lets it go **THEN** the fight is won and no treat is spent
 - **WHEN** the creature joins **THEN** the team earns half the experience
 - **WHEN** it joins with the team full **THEN** the capture is saved, then the game asks: a yes opens the box, back returns to the world and the swap is saved; a no leaves it in the box
@@ -67,6 +74,9 @@ out, and a yes opens the box with it picked up and a controller's focus on the t
 - *Verifies:* `test_the_swap_is_offered_only_for_a_new_species_or_a_stronger_creature`,
   `test_a_controller_starts_on_the_team_with_a_newcomer_in_hand`, `test_a_capture_with_the_team_full_may_be_swapped_in_at_once`, `test_a_no_leaves_the_capture_in_the_box`,
   `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
+  `test_a_kind_that_ate_and_left_trusts_the_next_offer_more_and_a_figure_of_none_never_joins`,
+  `test_a_beaten_creature_with_no_treat_to_offer_is_told_so`,
+  `test_a_treat_eaten_for_nothing_is_remembered_and_said_at_the_next_offer`,
   `test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats`,
   `test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join`,
   `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,
