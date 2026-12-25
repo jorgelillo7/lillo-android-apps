@@ -62,10 +62,15 @@ var scene := "campo"
 ## True for a fight under a night sky: the backdrop is dimmed to it.
 var night := false
 const NIGHT_TINT := Color(0.5, 0.56, 0.86)
-## True for a night with stars over the fight: they are drawn over the top of the backdrop.
+## True for the dead of night: the backdrop is dimmed further.
+var deep_night := false
+const DEEP_NIGHT_TINT := Color(0.26, 0.3, 0.58)
+## True for a night with stars over the fight: they are drawn on the sky of the backdrop and
+## nowhere else.
 var starry := false
-const STARS := 46
-const STAR_SKY := 0.34
+var _stars: Control
+const STARS := 90
+const STAR_SKY := 0.6
 ## How much larger than any other a legendary is drawn: a whole number of the screen's measures a pixel.
 const LEGEND_SCALE := 1.5
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
@@ -166,21 +171,16 @@ func _build(words: String) -> void:
 		child.queue_free()
 	visible = true
 	_backdrop = LillomonBackdrop.new(scene, PIXEL)
-	_backdrop.modulate = NIGHT_TINT if night else Color.WHITE
+	_backdrop.modulate = (DEEP_NIGHT_TINT if deep_night else NIGHT_TINT) if night else Color.WHITE
 	add_child(_backdrop)
+	_stars = null
 	if starry:
-		var stars := Control.new()
-		stars.name = "Stars"
-		stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stars.draw.connect(func() -> void:
-			var dice := RandomNumberGenerator.new()
-			dice.seed = 7
-			for i in STARS:
-				var at := Vector2(dice.randf() * stars.size.x, dice.randf() * stars.size.y * STAR_SKY).snappedf(PIXEL)
-				var side := PIXEL * (2.0 if i % 9 == 0 else 1.0)
-				stars.draw_rect(Rect2(at, Vector2(side, side)), Color(1.0, 0.97, 0.8, 0.55 + 0.45 * dice.randf())))
-		add_child(stars)
+		_stars = Control.new()
+		_stars.name = "Stars"
+		_stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stars.draw.connect(_draw_stars.bind(_stars))
+		add_child(_stars)
 	LillomonEffects.canvas(self, PIXEL)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -479,6 +479,22 @@ func _art(who: String, species: String, folder: String) -> String:
 	return "res://assets/creatures/%s%s.png" % [folder, species]
 
 
+## Stars over the backdrop's sky: each falls on a pixel of the picture, and is drawn only where
+## that pixel is sky.
+func _draw_stars(stars: Control) -> void:
+	var image := _backdrop.picture.get_image()
+	var where := LillomonBackdrop.placed(_backdrop.picture.get_size(), stars.size, _backdrop.feet, PIXEL)
+	var grain := where.size.x / image.get_width()
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	for i in STARS:
+		var on := Vector2i(dice.randi() % image.get_width(), int(dice.randf() * image.get_height() * STAR_SKY))
+		var shine := 0.55 + 0.45 * dice.randf()
+		var sky := image.get_pixelv(on)
+		if sky.b > sky.r + 0.08 and sky.b >= sky.g:
+			stars.draw_rect(Rect2(where.position + Vector2(on) * grain, Vector2(grain, grain)), Color(1.0, 0.97, 0.8, shine))
+
+
 ## The size `who`'s creature is drawn at when it stands still: a legendary is larger than the rest.
 func _full(who: String) -> Vector2:
 	return Vector2.ONE * (LEGEND_SCALE if LillomonBestiary.SPECIES[_monster(who).species].get("legend", false) else 1.0)
@@ -638,6 +654,8 @@ func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+	if _stars != null:
+		_stars.queue_redraw()
 	_base()
 
 

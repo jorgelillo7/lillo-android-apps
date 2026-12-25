@@ -844,11 +844,12 @@ func cross(picture: String, y: int, seconds: float) -> Sprite2D:
 
 ## Stands the creature `species` with its feet at the bottom of tile `at`, `grown` times its
 ## size, looking left or, `turned`, right, coming out of nothing, drawn over the dark of a map
-## without light and over `dim`. Returns it; whoever shows it takes it away.
-func show_creature(species: String, at: Vector2i, grown := 1, turned := false) -> Sprite2D:
+## without light and over `dim`; `as_object` names an object picture drawn in its place. Returns
+## it; whoever shows it takes it away.
+func show_creature(species: String, at: Vector2i, grown := 1, turned := false, as_object := "") -> Sprite2D:
 	var shape := Sprite2D.new()
 	shape.flip_h = turned
-	shape.texture = _picture("res://assets/creatures/%s.png" % species)
+	shape.texture = _picture("res://assets/creatures/%s.png" % species if as_object == "" else "res://assets/objects/%s.png" % as_object)
 	shape.centered = false
 	shape.offset = Vector2(-shape.texture.get_width() / 2.0, -shape.texture.get_height())
 	shape.scale = Vector2.ONE * grown

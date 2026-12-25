@@ -1311,9 +1311,11 @@ func _legend_word(sign: String) -> bool:
 	var foe := _wild(species, LillomonMaps.LEGEND_LEVEL)
 	_night_brought = legend.get("night", false)
 	battle_view.starry = legend.get("starry", false)
+	battle_view.deep_night = _night_brought
 	var won: bool = await _fight(foe, true, texts.t(rite + "_meets"), false, "", false, true)
 	_night_brought = false
 	battle_view.starry = false
+	battle_view.deep_night = false
 	for thing: Node in shown:
 		thing.queue_free()
 	_staged = false
@@ -1402,7 +1404,7 @@ func _legend_scene(legend: Dictionary) -> Array:
 			world.locked = false
 	if legend.has("body"):
 		left.append(world.lay(legend.body.picture, Vector2i(legend.body.at[0], legend.body.at[1]), int(legend.get("grown", 1))))
-	left.append(world.show_creature(legend.species, at, int(legend.get("grown", 1)), legend.get("turned", false)))
+	left.append(world.show_creature(legend.species, at, int(legend.get("grown", 1)), legend.get("turned", false), legend.get("rises", "")))
 	for line: String in lines.slice(1 if not legend.has("embers") else 2):
 		await _tell(line)
 	return left

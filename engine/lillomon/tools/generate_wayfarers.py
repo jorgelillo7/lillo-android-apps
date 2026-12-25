@@ -81,6 +81,17 @@ def body() -> Image.Image:
     return im
 
 
+def risen() -> Image.Image:
+    """The snake's front picture without the tip of its tail, for the scene where its body goes on along the track."""
+    im = Image.open(ASSETS / "creatures" / "travesierpe.png").convert("RGBA")
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if (y >= 42 and x >= 49) or (y >= 50 and x >= 47) or (y >= 55 and x >= 43) or (y >= 57 and x >= 40) or y >= 59:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
 def stamp(mark) -> Image.Image:
     """A small round ink stamp with `mark` drawn in its middle, on a 24-pixel grid shown at twice the size."""
     im = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
@@ -116,6 +127,7 @@ if __name__ == "__main__":
     well().save(ASSETS / "objects" / "pozo_romano.png")
     pond().save(ASSETS / "objects" / "charca.png")
     body().save(ASSETS / "objects" / "via_viva.png")
+    risen().save(ASSETS / "objects" / "travesierpe_alza.png")
     for name, mark in (("travesierpe", rung), ("mayriton", drop), ("cantanoche", star)):
         stamp(mark).save(ASSETS / "stamps" / f"paso_{name}.png")
     print("drawn")
