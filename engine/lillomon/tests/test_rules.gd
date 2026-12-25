@@ -1831,6 +1831,26 @@ func test_nothing_a_player_reads_speaks_of_a_league() -> void:
 		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/release-notes/%s/default.txt" % noted)), noted)
 
 
+func test_the_nine_are_stampkeepers_and_the_casa_has_no_president() -> void:
+	var word := RegEx.create_from_string("(?i)\\b(l[ií]der|l[ií]deres|leader|leaders|presidente|president)\\b")
+	for language: String in LillomonTexts.WORDS:
+		var said: Dictionary = LillomonTexts.WORDS[language]
+		for key: String in said:
+			assert_null(word.search(str(said[key])), "%s: %s" % [language, key])
+	for listed in ["es-ES/full-description.txt", "en-US/full-description.txt", "es-ES/short-description.txt", "en-US/short-description.txt"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/listings/" + listed)), listed)
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		assert_string_contains(" ".join(texts.lines("tere_world")), "guardasellos" if language == "es" else "Stampkeepers", "said once, early")
+		assert_string_contains(" ".join(texts.lines("presidente")), "A1")
+		assert_string_contains(texts.lines("presidente_lost").back(), "tomates" if language == "es" else "tomatoes")
+		assert_false(texts.lines("segismundo_sol").is_empty())
+	var him := LillomonMaps.npc("sol", "segismundo_sol")
+	assert_false(LillomonMaps.present(him, {}), "he is in his office until the Way is over")
+	assert_false(LillomonMaps.present(him, {"league_champion": true, "ending_owed": true}), "and not in the square while the ending is owed")
+	assert_true(LillomonMaps.present(him, {"league_champion": true}), "afterwards he is met in the square with his tomatoes")
+
+
 func test_the_feedback_message_says_how_the_game_went_and_asks_three_questions() -> void:
 	var save := LillomonSave.new()
 	save.party = [LillomonMonster.new("cangrillo", 10), LillomonMonster.new("parlotin", 8)]

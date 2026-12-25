@@ -853,7 +853,8 @@ Past the watchman the cable car by the big wheel SHALL go down to a square fence
 with a medic and a stall, where an invented office building, the Casa de los Sellos, opens to
 whoever holds the ninth stamp. Inside are six fights in a row, each in its own room and each
 fought with the team as written: the rival in the waiting room, the heads of three invented
-offices, the President of the Casa and, under the clock, Luisín. Each room's far door SHALL stay
+offices, Don Segismundo, the Director of the Casa, and, under the clock, Luisín, the only one called champion. The nine who
+keep the stamps are called guardasellos (Stampkeepers) wherever a text names them; no text speaks of a president. Each room's far door SHALL stay
 shut until its fighter is beaten. There is no vet inside, but once each of the first five is
 beaten the team is healed, without moving where the player rests. Losing any of the six SHALL wake the player
 before the medic of the square with the six fights to do again, and nobody else's fight undone;
@@ -861,7 +862,7 @@ each of the six pays its prize the first time only.
 None of the six asks for a daily rematch.
 
 The strongest creature of each of the six SHALL stand above that of the one before, and Luisín's
-above everybody's on the road. The President and Luisín wear a crown over their fight mark.
+above everybody's on the road. Don Segismundo and Luisín wear a crown over their fight mark.
 
 Beating Luisín there SHALL end the Way: the clock room shakes and the tune stops, the player is
 taken down to the square, where neighbours met along the Way stand gathered and the six Old
@@ -880,8 +881,12 @@ and afterwards to Luisín's home (see "The Old Ones"). Some people speak differe
 - **WHEN** the player loses to the third of the six **THEN** the player wakes before the medic of the square, the six wait again, the watchman stays beaten, and it is saved so
 - *Verifies:* `test_losing_in_the_last_stage_starts_it_again_from_the_square`
 
+#### Scenario: what they are called
+- **WHEN** any text or store listing is read **THEN** none says leader or president, the first scene names the Stampkeepers once, Don Segismundo calls himself an A1 and leaves for tomatoes when beaten, and once the ending is told he is met in the square
+- *Verifies:* `test_the_nine_are_stampkeepers_and_the_casa_has_no_president`
+
 #### Scenario: healed between fights
-- **WHEN** the President is beaten **THEN** the team is as good as new, his door opens, the rest point has not moved and the Way is not over
+- **WHEN** Don Segismundo is beaten **THEN** the team is as good as new, his door opens, the rest point has not moved and the Way is not over
 - **WHEN** one of the six is beaten again after a loss **THEN** no prize is paid a second time
 - *Verifies:* `test_each_of_the_six_has_the_team_healed_and_opens_a_door`
 

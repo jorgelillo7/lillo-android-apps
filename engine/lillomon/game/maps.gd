@@ -1891,6 +1891,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 4], "to": "noria", "land": [12, 5]}, {"at": [15, 3], "to": "sala_1", "land": [5, 7], "stamp": "barrio", "notice": "road_needs_nine"}],
 		"npcs": [
+			{"id": "segismundo_sol", "at": [8, 13], "actor": "presidente", "facing": "down", "name": "presidente", "from": "league_champion", "until": "ending_owed"},
 			{"id": "ujier", "at": [14, 4], "actor": "funcionario", "facing": "down", "name": "ujier", "says": "ujier", "with": {"flag": "league_champion", "says": "ujier_campeon"}},
 			{"id": "sanitaria_sol", "at": [6, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
 			{"id": "churrera", "at": [10, 12], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},

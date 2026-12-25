@@ -628,6 +628,7 @@ func test_a_treat_eaten_for_nothing_is_remembered_and_said_at_the_next_offer() -
 	game.save.flags = {"rival": true}
 	game._enter_world()
 	var said := []
+	var ate := false
 	for attempt in 40:
 		game.save.bag = {"pipas": 3}
 		game.save.party[0].restore()
@@ -649,12 +650,13 @@ func test_a_treat_eaten_for_nothing_is_remembered_and_said_at_the_next_offer() -
 			await get_tree().process_frame
 		await _play(func() -> bool: return not game.dialog.visible and not game.world.locked)
 		var joined: bool = game.save.party.size() + game.save.box.size() > 1
-		assert_eq(game.save.fed("liebarro"), before + (0 if joined else 1))
+		assert_eq(game.save.fed("liebarro"), 0 if joined else before + 1, "eaten and gone is one more; joining spends them all")
+		ate = ate or before > 0
 		if joined:
 			break
 		assert_eq(LillomonSave.load_from().fed("liebarro"), before + 1, "and it is saved")
 	assert_true(said.has(game.texts.t("offer_clean")), "the screen says a clean win helps")
-	if game.save.fed("liebarro") > 0:
+	if ate:
 		assert_true(said.has(game.texts.t("offer_fed")), "and that this kind has eaten from the player before")
 
 
