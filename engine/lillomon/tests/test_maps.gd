@@ -1266,3 +1266,15 @@ func test_a_creature_handed_over_is_the_one_its_giver_names() -> void:
 	assert_eq(hose.brings, "cubillo")
 	assert_string_contains(LillomonTexts.for_language("es").lines("chavala_manguera_brings")[0], "Cubillo")
 
+
+func test_the_big_match_stands_four_levels_under_the_leader_of_the_moment() -> void:
+	var game: Script = load("res://main.gd")
+	for stamps: int in [8, 9]:
+		var team: Array = game.challenge_team(game.BIG_MATCH, "cangrillo", stamps, "normal")
+		var with_the_leader: int = LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * stamps
+		assert_eq(team.size(), 6, "the pair bring six between them")
+		assert_eq(int(team.back()[1]), with_the_leader - 4, "their strongest is four under the leader of the moment with %d stamps" % stamps)
+		assert_eq(int(game.challenge_team(game.BIG_MATCH, "cangrillo", stamps, "easy").back()[1]), with_the_leader - 5, "and one less on easy, as a leader")
+		for member: Array in team:
+			assert_eq(LillomonBestiary.SPECIES[member[0]].evolves, "", "%s is fully grown all the same" % member[0])
+

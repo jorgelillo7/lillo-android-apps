@@ -16,7 +16,8 @@ extends SceneTree
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
 ##   … -- antiguos [fights] [level …]  the same teams, and each with the three legendaries in it, against the six he keeps at home after the Last Stage; with levels, a player at 50 against the six at each of them
 ##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
-##   … -- partidazo [fights]         ordinary teams of five at 38 to 44 against the Big Match's six, by difficulty and bot
+##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
+##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
@@ -149,6 +150,11 @@ func _init() -> void:
 	if args.has("partidazo"):
 		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		_big_match(int(asked[0]) if not asked.is_empty() else 200)
+		quit()
+		return
+	if args.has("andariegos"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_wayfarers(int(asked[0]) if not asked.is_empty() else 200, int(asked[1]) if asked.size() > 1 else LillomonMaps.LEGEND_LEVEL)
 		quit()
 		return
 	if args.has("antiguos"):
@@ -414,11 +420,43 @@ func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: Stri
 
 ## The Big Match as the game sets it up with nine stamps, against ordinary teams of five at the
 ## levels a player has by then, each carrying two tortillas and two bocatas.
+## The levels a team holds when the story ends: the first of it, and the rest.
+const ENDS := [50, 48]
+
+
+## Each legendary as it is met after the ending, fought at `level` by ordinary teams of five at the
+## levels the story leaves them: fights won of 100, by difficulty, team and bot.
+func _wayfarers(runs: int, level: int) -> void:
+	print("== the Wayfarers at %d against a team at %d, the rest %d: fights won of 100, %d fights each" % [level, ENDS[0], ENDS[1], runs])
+	for difficulty: String in ["easy", "normal", "hard"]:
+		for species: String in LillomonMaps.legends():
+			var line := "   %-6s %-12s" % [difficulty, species]
+			for team: String in ["water", "rock", "lightning"]:
+				for bot: String in ["naive", "thinker"]:
+					policy = bot
+					var won := 0
+					for run in runs:
+						rng.seed = hash([species, team, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+						save.party = _challengers(CHALLENGERS[team], ENDS[1])
+						save.party[0] = _challengers([CHALLENGERS[team][0]], ENDS[0])[0]
+						save.give({LillomonItems.TORTILLA: 2, LillomonItems.BOCATA: 2})
+						won += int(_fight(save, [_foe(species, level)], true, false))
+					line += "  %s/%s %3.0f" % [team, bot, won * 100.0 / runs]
+			print(line)
+
+
+## The levels a careful player holds with nine stamps: the first of the team, and the rest.
+const ARRIVES := [41, 37]
+
+
 func _big_match(runs: int) -> void:
 	print("== the Big Match: fights won of 100 by team and bot, %d fights each" % runs)
 	for difficulty: String in ["easy", "normal", "hard"]:
-		for level: int in [38, 40, 42, 44]:
-			var line := "   %-6s player at %d:" % [difficulty, level]
+		for level: int in [0, 38, 40, 42, 44]:
+			var line := "   %-6s player at %s:" % [difficulty, str(level) if level > 0 else "arrival (%d, the rest %d)" % ARRIVES]
 			for team: String in ["water", "rock", "lightning"]:
 				for bot: String in ["naive", "thinker"]:
 					policy = bot
@@ -428,7 +466,9 @@ func _big_match(runs: int) -> void:
 						var save := LillomonSave.new()
 						save.difficulty = difficulty
 						save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
-						save.party = _challengers(CHALLENGERS[team], level)
+						save.party = _challengers(CHALLENGERS[team], level if level > 0 else ARRIVES[1])
+						if level == 0:
+							save.party[0] = _challengers([CHALLENGERS[team][0]], ARRIVES[0])[0]
 						save.give({LillomonItems.TORTILLA: 2, LillomonItems.BOCATA: 2})
 						var foes: Array = Game.challenge_team(Game.BIG_MATCH, "pinzarro", save.stamps.size(), difficulty).map(
 							func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))

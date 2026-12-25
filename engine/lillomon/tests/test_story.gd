@@ -595,7 +595,7 @@ func test_the_big_match_is_played_at_meco_against_two_and_pays_once() -> void:
 	assert_eq(game.battle_view.trainer, "javi_pareja")
 	assert_eq(game.battle_view.callers.values().filter(func(who: String) -> bool: return who == "pareja_javi").size(), 3, "his partner calls out half of them")
 	var top: int = game.battle_view.battle.foes.map(func(m: LillomonMonster) -> int: return m.level).max()
-	assert_eq(top, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 9, "at a leader's grade for the stamps held")
+	assert_eq(top, LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 9 + int(game.BIG_MATCH.over), "four under the leader of the moment for the stamps held")
 	await _play(_free, "lagarroca", 20000)
 	assert_true(game.save.flags.get("beat_partidazo", false) and game.save.flags.get("has_trofeo", false) and game.save.flags.get("has_raqueta", false))
 	assert_gte(game.save.money, game.BIG_MATCH_PRIZE)

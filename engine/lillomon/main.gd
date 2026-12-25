@@ -147,7 +147,7 @@ const BIG_MATCH_PRIZE := 1500
 ## A creature that winning the match brings, "" for none.
 const BIG_MATCH_BRINGS := ""
 ## Javi and his partner at the court: one team that takes turns, at a leader's grade.
-const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "scene": "pista", "agreed": true,
+const BIG_MATCH := {"id": "partidazo", "name": "javi", "actor": "javi", "figure": "javi_pareja", "grade": true, "over": -4, "scene": "pista", "agreed": true,
 	"team": [["vencejet", 40], ["radiogrillo", 40], ["mangaviento", 41], ["urracero", 41], ["relampardal", 42], ["campanaria", 44]],
 	"turns": ["javi", "pareja_javi", "javi", "pareja_javi", "javi", "pareja_javi"]}
 ## Before a trainer's id: fought once, won or lost. Before a person's: has said they will cheer.
