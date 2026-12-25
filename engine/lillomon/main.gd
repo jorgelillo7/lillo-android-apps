@@ -468,6 +468,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 		if LilloArgs.has("--face", args):
 			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
 			_people()
+			_casts = int(LilloArgs.value("--casts", "0", args))
 			world.interact.call_deferred()
 			_tap_for_the_picture(int(LilloArgs.value("--taps", "0", args)))
 		if screen == "battle":
@@ -480,7 +481,7 @@ func _debug_start(args: PackedStringArray) -> bool:
 			darts.start(texts.t("name_" + DARTS_RIVALS[0]))
 			darts.throw()
 		elif screen == "wild":
-			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
+			var met := _wild(LilloArgs.value("--foe", "liebarro", args), int(LilloArgs.value("--foe-level", "4", args)))
 			if LilloArgs.has("--known", args):
 				save.meet(met.species)
 			_fight(met, true, texts.t("wild") % met.name())
@@ -768,6 +769,7 @@ func _announce() -> void:
 	if world.map == "realsitio" and not save.flags.get("sanfer", false):
 		save.flags["sanfer"] = true
 	_people()
+	_casts = 0
 	_show_goal()
 	LillomonSound.music(TUNES.get(world.map, "campo"))
 	place.text = texts.t("map_" + world.map)
@@ -1037,6 +1039,8 @@ func _interacted(kind: String, id: String) -> void:
 		await _fish()
 		return
 	if kind == "sign":
+		if await _legend_word(id):
+			return
 		if id == "sign_incidents":
 			await _incidents()
 		elif id == DOUGHNUTS:
@@ -1261,6 +1265,144 @@ func _glimpse(at: Vector2i) -> bool:
 		world.locked = false
 		return true
 	return false
+
+
+## How many times running the rod has been cast into a legendary's well since the map was entered,
+## and whether the fight about to start is under a night that the rite brought.
+var _casts := 0
+var _night_brought := false
+## The wait between one ember of a legendary's scene and the next.
+const EMBER_SECONDS := 0.35
+
+
+## The player reads the sign `sign`. False when no legendary is met there. Before the ending it
+## is only a sign, and once its legendary has joined it says so. Between the two, what brings
+## the legendary is asked (the night, casts of the rod, a technique that brings the night), a
+## bag without treats stops there, and then comes its scene and the fight: it joins as any wild
+## creature does, and until it does the place can be asked again.
+func _legend_word(sign: String) -> bool:
+	var legend := LillomonMaps.legend(world.map, sign)
+	if legend.is_empty():
+		return false
+	var species: String = legend.species
+	var rite: String = legend.rite
+	if save.flags.get(LillomonSave.WAYFARER + species, false):
+		await _tell(texts.t(rite + "_joined"))
+		return true
+	if not save.flags.get(LillomonMaps.LEGEND_AFTER, false):
+		for line: String in texts.lines(rite + ("_late" if legend.has("late") and save.stamps.has(str(legend.late)) else "_before")):
+			await _tell(line)
+		return true
+	if save.worn_out():
+		await _tell(texts.t("tired"))
+		return true
+	if not LillomonItems.ORDER.any(func(item: String) -> bool: return LillomonItems.is_treat(item) and int(save.bag.get(item, 0)) > 0):
+		await _tell(texts.t("andariego_no_treats"))
+		return true
+	if not await _legend_comes(legend):
+		return true
+	var shown := await _legend_scene(legend)
+	var fed := save.fed(species)
+	var foe := _wild(species, LillomonMaps.LEGEND_LEVEL)
+	_night_brought = legend.get("night", false)
+	var won: bool = await _fight(foe, true, texts.t("andariego_meets") % foe.name(), false, "", false, true)
+	_night_brought = false
+	for thing: Node in shown:
+		thing.queue_free()
+	if not won:
+		await _wake()
+	elif save.caught.has(species):
+		save.flags[LillomonSave.WAYFARER + species] = true
+		_keep()
+		_show_goal()
+		LillomonSound.play("heal")
+		await _tell(texts.t("andariego_stamp") % [foe.name(), texts.t("paso_" + species)])
+		if save.wayfarers().size() == LillomonMaps.legends().size():
+			await _tell(texts.t("andariego_all"))
+	else:
+		await _tell(texts.t(rite + ("_fed" if save.fed(species) > fed else "_gone")))
+	return true
+
+
+## What brings `legend` is done or asked for. True when it comes.
+func _legend_comes(legend: Dictionary) -> bool:
+	var rite: String = legend.rite
+	if legend.has("casts"):
+		if not save.flags.get("has_cana", false):
+			await _tell(texts.t(rite + "_no_rod"))
+			return false
+		_casts += 1
+		if _casts < int(legend.casts):
+			await _tell(texts.t("%s_cast_%d" % [rite, _casts]))
+			return false
+		_casts = 0
+		return true
+	if LillomonMaps.night_at(world.map, world.hour):
+		return true
+	for line: String in texts.lines(rite + "_day"):
+		await _tell(line)
+	if not legend.has("elements"):
+		return false
+	var options := LillomonField.openers(save.party, legend)
+	if options.is_empty():
+		await _tell(texts.t(rite + ("_strength" if LillomonField.lacks_strength(save.party, legend) else "_hint")))
+		return false
+	var rows: Array = []
+	var species: Array = []
+	for option: Dictionary in options:
+		rows.append(LillomonTechniques.label(option.technique, option.who.rank(), texts.language))
+		species.append(option.who.species)
+	rows.append(texts.t("field_leave"))
+	world.locked = true
+	pad.release()
+	dialog.ask("", "", [texts.t(rite + "_face")], rows, rows.size() - 1, true, species)
+	var picked: int = await dialog.answered
+	world.locked = false
+	if picked >= options.size():
+		return false
+	var by: Dictionary = options[picked]
+	if by.who.aliento < int(by.cost):
+		await _tell(texts.t("field_winded") % by.who.name() + " " + texts.t("field_breath"))
+		return false
+	by.who.aliento -= int(by.cost)
+	await _tell(texts.t(rite + "_dark") % [by.who.name(), LillomonTechniques.label(by.technique, by.who.rank(), texts.language)])
+	return true
+
+
+## The moment `legend` shows itself: the music stops and its lines are said one by one. Where
+## it has embers they come on one after another while the second line is read, and then it stands
+## on its tile; where it has none it stands there from the second line on, after the ground
+## shakes if it `shakes` it. Returns what the scene left on the map, for whoever asked to take away.
+func _legend_scene(legend: Dictionary) -> Array:
+	var lines: Array = texts.lines(str(legend.rite) + "_rite")
+	var at := Vector2i(legend.shown[0], legend.shown[1])
+	var left: Array = []
+	LillomonSound.hush()
+	await _tell(lines[0])
+	if legend.has("embers"):
+		_light_embers(legend.embers, left)
+		await _tell(lines[1])
+		left.append(world.show_creature(legend.species, at))
+	else:
+		if legend.get("shakes", false) and not battle_view._hurried():
+			LillomonSound.play("metal")
+			world.locked = true
+			await world.quake(1.5)
+			world.locked = false
+		left.append(world.show_creature(legend.species, at))
+		await _tell(lines[1])
+	for line: String in lines.slice(2):
+		await _tell(line)
+	return left
+
+
+## Lights an ember on each tile of `tiles`, one after another, and notes them in `lit`.
+func _light_embers(tiles: Array, lit: Array) -> void:
+	for tile: Array in tiles:
+		lit.append(world.light_ember(Vector2i(tile[0], tile[1])))
+		if not battle_view._hurried():
+			LillomonSound.play("blip", 0.7 + 0.08 * lit.size())
+			await get_tree().create_timer(EMBER_SECONDS).timeout
 
 
 ## The player faces water: with the rod, a cast, which brings a fight where something bites.
@@ -2222,7 +2364,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 		await transition.into_fight()
 	pad.visible = false
 	battle_view.scene = fight_scene(world.map, leader, _hall)
-	battle_view.night = LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night"
+	battle_view.night = _night_brought or (LillomonMaps.MAPS.has(world.map) and LillomonMaps.MAPS[world.map].get("sky", "") == "night")
 	team_button.visible = false
 	battle_view.known = save.seen.duplicate()
 	battle_view.told = save.flags

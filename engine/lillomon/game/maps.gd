@@ -896,7 +896,7 @@ const MAPS := {
 			"ZZZZzzzzzzzzzzzzzzzzzzZZZZZZZZ",
 			"ZZZZzzzzzzzzzzzzzzzzzzZZZZZZZZ",
 			"ZZZZzZZZZZZZZZZzZZZZzzZZZZZZZZ",
-			"ZZZZzZZZZZZZZzzzzzZZzzZZZZZZZZ",
+			"ZZZZzZZZZZZZZzzzzHZZzzZZZZZZZZ",
 			"ZZZZzZZZzZZZZzzyzzZZzzZZZZZZZZ",
 			"ZZZZzZZZzZZZZzzzzzZZzzZZZZZZZZ",
 			"ZZZZzZZZzZZZZzzzzzZZzzZZZZZZZZ",
@@ -916,11 +916,12 @@ const MAPS := {
 		],
 		"finds": [{"id": "find_galerias_1", "at": [4, 14], "item": "palomitas", "gives": {"palomitas": 3, "tortilla": 2}, "text": "found_galerias_1"}, {"id": "find_galerias_2", "at": [8, 12], "item": "cantimplora", "gives": {"cantimplora": 2, "bocata": 1}, "text": "found_galerias_2"}],
 		"obstacles": [{"id": "candado_galerias", "at": [4, 11], "kind": "candado", "elements": ["metal", "roca"], "rank": 1}, {"id": "zanja_galerias", "at": [8, 14], "kind": "zanja", "elements": ["tierra", "roca"], "rank": 1}],
-		"signs": [{"at": [5, 1], "text": "sign_galerias"}, {"at": [25, 1], "text": "sign_mosaico"}], "pictures": {},
+		"signs": [{"at": [5, 1], "text": "sign_galerias"}, {"at": [25, 1], "text": "sign_mosaico"}, {"at": [17, 11], "text": "sign_pozo"}], "pictures": {},
+		"legends": [{"species": "mayriton", "sign": "sign_pozo", "rite": "pozo", "casts": 3, "late": "barrio", "shown": [15, 14], "embers": [[13, 14], [14, 14], [15, 14], [16, 14], [17, 14]]}],
 		"dark": true,
 		"lair": "z",
 		"one_in": 10,
-		"looks": {"y": "columna"},
+		"looks": {"y": "columna", "H": "pozo_romano"},
 		"wild": ["legionin", "callejin", "nocturcio", "farolera"], "night": [], "rare": "birretin", "levels": [21, 24],
 	},
 	"isla": {
@@ -1181,7 +1182,7 @@ const MAPS := {
 			"tttttttttttttttttttttttttttt",
 			"tttttttttttttttttttttttttttt",
 			"TpppppyppppppppppppppppppppT",
-			"T...RRRR.....~~.....RRRRRR.T",
+			"T...RRRR.....~~.s...RRRRRR.T",
 			"T...RRRR..bl.~~..A..RRRRRR.T",
 			"T...BWDB.....~~...F.BBBBBB.T",
 			"T............~~s...b....M..T",
@@ -1194,13 +1195,13 @@ const MAPS := {
 		],
 		"exits": [{"at": [13, 13], "to": "galiana", "land": [13, 1]}, {"at": [14, 13], "to": "galiana", "land": [14, 1]}, {"at": [0, 8], "to": "llanos", "land": [58, 5]}, {"at": [0, 9], "to": "llanos", "land": [58, 6]}],
 		"npcs": [
-			{"id": "revisor_meco", "at": [6, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "revisor_meco"},
+			{"id": "revisor_meco", "at": [6, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "revisor_meco", "with": {"flag": "league_champion", "says": "revisor_tren"}},
 			{"id": "viajera_apeadero", "at": [9, 4], "actor": "exploradora", "facing": "down", "team": [["retrasin", 30], ["extravion", 31]], "gives": "palomitas"},
 			{"id": "izan_apeadero", "at": [12, 3], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 26], ["vencejet", 26], ["incunablo", 27]], "rival": 28},
 			{"id": "abuelo_fuente", "at": [19, 6], "actor": "abuelo", "facing": "left", "name": "abuelo", "says": "abuelo_fuente"},
 		],
 		"finds": [{"id": "find_apeadero", "at": [16, 10], "item": "cantimplora"}],
-		"signs": [{"at": [15, 7], "text": "sign_apeadero"}, {"at": [7, 3], "text": "sign_cartel_meco"}, {"at": [22, 6], "text": "sign_naves"}, {"at": [24, 7], "text": "sign_camion"}, {"at": [11, 11], "text": "sign_glorieta"}], "pictures": {"4,4": "apeadero_4", "20,4": "nave_6", "19,10": "nave_6"},
+		"signs": [{"at": [15, 7], "text": "sign_apeadero"}, {"at": [7, 3], "text": "sign_cartel_meco"}, {"at": [22, 6], "text": "sign_naves"}, {"at": [24, 7], "text": "sign_camion"}, {"at": [11, 11], "text": "sign_glorieta"}, {"at": [16, 4], "text": "sign_parada"}], "legends": [{"species": "travesierpe", "sign": "sign_parada", "rite": "parada", "night": true, "shakes": true, "shown": [16, 1]}], "pictures": {"4,4": "apeadero_4", "20,4": "nave_6", "19,10": "nave_6"},
 		"looks": {"M": "camion", "S": "glorieta_vacia", "y": "cartel_meco"},
 		"wild": ["chicharrin", "barrizal", "radiogrillo"], "night": ["retrasin"], "rare": "", "levels": [28, 31],
 	},
@@ -1501,7 +1502,7 @@ const MAPS := {
 			"T....f..aa............aa..s.O..T",
 			"aaaaafaaaaaaaaaaaaaaaaaaaaaaaaaa",
 			"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"T....fs.aas...........aa.......T",
+			"T.S..fs.aas...........aa.......T",
 			"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
 			"T.,,,f,.aal,,,,,,,,,,.aal,,,,,.T",
 			"T.,,,f,.aa.,,,,,,,,,,.aa.,,,,,.T",
@@ -1518,7 +1519,9 @@ const MAPS := {
 		],
 		"finds": [{"id": "find_caseta_obra", "at": [2, 4], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_caseta_obra"}, {"id": "find_valdecarros", "at": [24, 6], "item": "palomitas"}],
 		"obstacles": [{"id": "maleza_valdecarros", "at": [5, 9], "kind": "maleza", "item": "tijeras"}, {"id": "cierre_valdecarros", "at": [5, 4], "kind": "cierre", "elements": ["rayo", "metal"], "rank": 2}],
-		"signs": [{"at": [26, 7], "text": "sign_valdecarros_1"}, {"at": [10, 10], "text": "sign_valdecarros_2"}, {"at": [6, 10], "text": "sign_maleza"}], "pictures": {},
+		"signs": [{"at": [26, 7], "text": "sign_valdecarros_1"}, {"at": [10, 10], "text": "sign_valdecarros_2"}, {"at": [6, 10], "text": "sign_maleza"}, {"at": [2, 10], "text": "sign_charca"}], "pictures": {},
+		"legends": [{"species": "cantanoche", "sign": "sign_charca", "rite": "charca", "night": true, "elements": ["oscuridad"], "rank": 2, "shown": [3, 11]}],
+		"looks": {"S": "charca"},
 		"wild": ["garabato", "achicharron", "raposal", "radiogrillo"], "night": ["trasnochon"], "rare": "atardecin", "levels": [35, 38],
 	},
 	"villa": {
@@ -1695,7 +1698,7 @@ const MAPS := {
 			"tttttttttttttttttttttttttt",
 			"tttttttttttttttttttttttttt",
 			"TppppppppppppppppppppppppT",
-			"T..RRRR.....s.......RRRR.T",
+			"T..RRRR...s.s.......RRRR.T",
 			"To.RRRR.lwwwwwwwwwwlRRRR.T",
 			"T..BWDB..wwwwwwwwww.BWDB.T",
 			"T..Q....swwwwwwwwww.....oT",
@@ -1711,14 +1714,14 @@ const MAPS := {
 		],
 		"exits": [{"at": [3, 7], "to": "albufera", "land": [3, 7]}, {"at": [0, 13], "to": "feria", "land": [32, 10], "stamp": "barrio", "notice": "road_needs_pulsera"}, {"at": [0, 14], "to": "feria", "land": [32, 11], "stamp": "barrio", "notice": "road_needs_pulsera"}],
 		"npcs": [
-			{"id": "taquillero_lago", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago"},
+			{"id": "taquillero_lago", "at": [5, 7], "actor": "revisor", "facing": "down", "name": "revisor", "says": "taquillero_lago", "with": {"flag": "league_champion", "says": "taquillero_tren"}},
 			{"id": "quiosquera", "at": [22, 7], "actor": "tendera", "facing": "down", "name": "tendera", "shop": ["pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora"]},
 			{"id": "socorrista", "at": [17, 12], "actor": "veterinaria", "facing": "down", "name": "vet", "vet": true},
 			{"id": "remero_lago", "at": [19, 8], "actor": "remero", "facing": "left", "team": [["anadon", 42], ["espadanon", 42], ["acequion", 43]], "gives": "cantimplora"},
 			{"id": "corredora_lago", "at": [4, 12], "actor": "corredor", "facing": "right", "name": "corredora", "says": "corredora_lago"},
 		],
 		"finds": [{"id": "find_islote", "at": [14, 8], "item": "tortilla", "gives": {"tortilla": 3, "cantimplora": 3}, "text": "found_islote"}],
-		"signs": [{"at": [8, 7], "text": "sign_lago"}, {"at": [2, 12], "text": "sign_feria_puerta"}, {"at": [12, 4], "text": "sign_casa_campo"}], "pictures": {"3,4": "apeadero_4", "20,4": "quiosco_4"},
+		"signs": [{"at": [8, 7], "text": "sign_lago"}, {"at": [2, 12], "text": "sign_feria_puerta"}, {"at": [12, 4], "text": "sign_casa_campo"}, {"at": [10, 4], "text": "sign_parada"}], "legends": [{"species": "travesierpe", "sign": "sign_parada", "rite": "parada", "night": true, "shakes": true, "shown": [10, 1]}], "pictures": {"3,4": "apeadero_4", "20,4": "quiosco_4"},
 		"looks": {"y": "torno"},
 		"sky": "night",
 		"boat": true,
@@ -2454,6 +2457,32 @@ static func exit_at(map: String, at: Vector2i) -> Dictionary:
 
 static func is_night(hour: int) -> bool:
 	return hour >= NIGHT[0] or hour < NIGHT[1]
+
+
+## The level a legendary is met at, and the flag of the ending, before which its place is only a sign.
+const LEGEND_LEVEL := 48
+const LEGEND_AFTER := "league_champion"
+
+
+## The legendary met at the sign `sign` of `map`, {} for none: its `species`, the `rite` its lines
+## are named after, the tile it is `shown` on, and what brings it: `night` (the map lit as by
+## night), `casts` of the rod, or, with `elements` and `rank` as an obstacle has them, a technique
+## that brings the night by day. Its scene lights `embers` on those tiles, or `shakes` the ground.
+static func legend(map: String, sign: String) -> Dictionary:
+	for legend: Dictionary in MAPS[map].get("legends", []):
+		if legend.sign == sign:
+			return legend
+	return {}
+
+
+## Every legendary met on a map, each once, in the order of the maps.
+static func legends() -> Array:
+	var out: Array = []
+	for map: String in MAPS:
+		for legend: Dictionary in MAPS[map].get("legends", []):
+			if not out.has(legend.species):
+				out.append(legend.species)
+	return out
 
 
 ## True when `map` is lit and lived in as by night at `hour`: after dark, or always where its

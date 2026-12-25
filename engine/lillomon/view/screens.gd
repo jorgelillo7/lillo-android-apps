@@ -23,6 +23,8 @@ const LILLOSTELA := Vector2(360, 480)
 const LILLOSTELA_TITLE := Rect2(48, 39, 264, 39)
 const LILLOSTELA_NAME := Rect2(48, 92, 264, 28)
 const LILLOSTELA_TIME := Rect2(48, 412, 220, 30)
+## Where the mention of the three legendaries goes, under who.
+const LILLOSTELA_MENTION := Rect2(48, 121, 264, 24)
 const LILLOSTELA_FIRST := Vector2(48, 150)
 const LILLOSTELA_STEP := Vector2(96, 90)
 const LILLOSTELA_SLOT := 72.0
@@ -586,6 +588,30 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 			column.add_child(when)
 	if not save.champion_record.is_empty():
 		column.add_child(_champion_record(save.champion_record))
+	var joined: Array = save.wayfarers()
+	if not joined.is_empty():
+		var way := HBoxContainer.new()
+		way.name = "WayStamps"
+		way.alignment = BoxContainer.ALIGNMENT_CENTER
+		way.add_theme_constant_override("separation", 10)
+		var whole: bool = joined.size() == LillomonMaps.legends().size()
+		var said := LillomonWidgets.text(texts.t("pass_andariegos") + (" · " + texts.t("lillostela_mention") if whole else ""), 22, LillomonPalette.INK, true)
+		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		way.add_child(said)
+		for species: String in joined:
+			var mark := TextureRect.new()
+			mark.texture = load("res://assets/stamps/paso_%s.png" % species)
+			mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			mark.custom_minimum_size = Vector2(48, 48)
+			mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			way.add_child(mark)
+		column.add_child(way)
+	if save.won_league():
+		var again := LillomonWidgets.button(texts.t("pass_lillostela"), func() -> void: show_lillostela(save, true), 24, 56)
+		again.name = "SeeLillostela"
+		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		again.custom_minimum_size.x = 320.0
+		column.add_child(again)
 	var gang: Array = LillomonMaps.graded()
 	var beaten: Array = gang.filter(func(id: String) -> bool: return save.flags.get("beat_" + id, false))
 	if not beaten.is_empty():
@@ -699,6 +725,8 @@ func goal_line(save: LillomonSave) -> String:
 		line += "\n▸ " + texts.t("partido_goal_ready")
 	elif match >= 0:
 		line += "\n▸ " + texts.t("partido_goal") % match
+	if save.won_league() and save.wayfarers().size() < LillomonMaps.legends().size():
+		line += "\n▸ " + texts.t("andariegos_goal") % save.wayfarers().size()
 	return line
 
 
@@ -899,10 +927,12 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 ## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
 ## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
 ## Way and for how long. It waits for the button, then says `lillostela_closed`.
-func show_lillostela(save: LillomonSave) -> void:
+func show_lillostela(save: LillomonSave, from_pass := false) -> void:
 	for child in get_children():
 		child.queue_free()
 	visible = true
+	if from_pass:
+		_up = func() -> void: show_pass(save)
 	var back := ColorRect.new()
 	back.color = LillomonPalette.INK.darkened(0.45)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -939,7 +969,19 @@ func show_lillostela(save: LillomonSave) -> void:
 		mark.size = Vector2.ONE * LILLOSTELA_SLOT * scale
 		mark.position = sheet.position + (LILLOSTELA_FIRST + Vector2(slot % 3, slot / 3) * LILLOSTELA_STEP) * scale
 		slot += 1
-	var on := LillomonWidgets.button(texts.t("demo_go_on"), func() -> void: lillostela_closed.emit(), 28, 68)
+	if save.wayfarers().size() == LillomonMaps.legends().size():
+		var mention := LillomonWidgets.text(texts.t("lillostela_mention"), int(13 * scale), LillomonPalette.GOLD_INK, true)
+		mention.name = "Mention"
+		mention.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mention.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		sheet.add_child(mention)
+		mention.position = LILLOSTELA_MENTION.position * scale
+		mention.size = LILLOSTELA_MENTION.size * scale
+	var on := LillomonWidgets.button(texts.t("back" if from_pass else "demo_go_on"), func() -> void:
+		if from_pass:
+			show_pass(save)
+		else:
+			lillostela_closed.emit(), 28, 68)
 	on.name = "LillostelaOn"
 	on.custom_minimum_size.x = 320.0
 	on.size = Vector2(320.0, 68.0)
@@ -1233,7 +1275,9 @@ func show_bestiary(save: LillomonSave) -> void:
 	var title := LillomonWidgets.text(texts.t("bestiary"), 40, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.size(), save.caught.size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
+	var legends: Array = LillomonMaps.legends()
+	var ordinary := func(id: String) -> bool: return not legends.has(id)
+	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
 	var scroll := ScrollContainer.new()
@@ -1241,14 +1285,27 @@ func show_bestiary(save: LillomonSave) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(0, view.y - (300.0 if wide else 380.0))
 	column.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 6 if wide else 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.add_theme_constant_override("separation", 10)
+	scroll.add_child(pages)
+	var grids: Array = []
+	for group in 2:
+		var cards := GridContainer.new()
+		cards.columns = 6 if wide else 3
+		cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards.add_theme_constant_override("h_separation", 8)
+		cards.add_theme_constant_override("v_separation", 8)
+		grids.append(cards)
+	pages.add_child(grids[0])
+	var apart := LillomonWidgets.text(texts.t("bestiary_andariegos") % save.wayfarers().size(), 26, LillomonPalette.ACCENT, true)
+	apart.name = "Wayfarers"
+	apart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pages.add_child(apart)
+	pages.add_child(grids[1])
 	var number := 0
-	for id in LillomonBestiary.SPECIES:
+	for id: String in LillomonBestiary.SPECIES.keys().filter(ordinary) + legends:
+		var grid: GridContainer = grids[1 if legends.has(id) else 0]
 		number += 1
 		var known: bool = save.seen.has(id)
 		var card := Button.new()

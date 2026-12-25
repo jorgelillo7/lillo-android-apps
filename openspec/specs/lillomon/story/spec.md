@@ -1008,6 +1008,45 @@ legendary. The whistle says on screen when it has acted. Nobody here fights, and
 - **WHEN** the dart is held **THEN** the offer screen has its button, an offer made without pressing it does not spend it, the offer made after pressing it does, and that day no other offer has it
 - *Verifies:* `test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_first_offer`
 
+### Requirement: The Wayfarers
+
+Three legendary creatures SHALL be met after the ending, each at its own place: a notice at the
+end of a platform, a well in the galleries, a pond in an empty plot. Before the ending the place
+is only a sign, and it reads the same after its creature has joined. In between, acting on it
+asks for what brings the creature: the snake comes where the map is lit as by night, so at the
+halt after dark and at the lake's station at any hour; the newt comes at the third cast of the
+rod running, counted from when the map was entered; the toad comes by night, or by day when a
+creature of the team pays the breath of a technique of Darkness, which opens nothing for good.
+A team worn out or a bag with no treat stops there and says why. Then its scene is played and
+it is fought as a rare wild creature at a fixed level, under the night where the night brought
+it; the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
+is beaten, and remembers a treat refused; until it joins, the meeting can be had again without
+limit. One that joins is noted, puts a way stamp on the pass and, with the three, a mention on
+the pass and on the Lillostela, which can be seen again from the pass. The album lists the three
+apart and counts them apart, and after the ending the goal says how many are in until all are.
+
+#### Scenario: only a sign until the ending
+- **WHEN** the place is acted on before the ending **THEN** its notice is read and nothing comes; the well's notice changes once the ninth stamp is held
+- **WHEN** the bag holds no treat or the team is worn out **THEN** the rite does not start and the reason is said
+- *Verifies:* `test_before_the_ending_the_place_is_only_a_sign`, `test_a_bag_without_treats_or_a_team_worn_out_stops_the_rite`
+
+#### Scenario: what brings each one
+- **WHEN** the halt's notice is acted on by day **THEN** nothing stops; by night, or at the lake at noon, the snake does, at its level, rare, under the night and with no dart
+- **WHEN** the rod is cast into the well **THEN** the first two casts only say something and the third brings the newt; without a rod nothing is cast, and the count starts again on coming back
+- **WHEN** the pond is acted on by day **THEN** it sleeps unless a technique of Darkness is paid for, and by night it is there by itself
+- *Verifies:* `test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins`, `test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more`, `test_the_toad_comes_by_night_or_when_a_technique_brings_the_night`
+
+#### Scenario: it comes back until it joins
+- **WHEN** a treat is refused or the creature is let go **THEN** nothing is noted but the treat it ate, and the place can be asked again
+- **WHEN** it takes the treat with the team full **THEN** it waits in the box, it is noted as joined and every place of its kind goes quiet
+- *Verifies:* `test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins`, `test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more`
+
+#### Scenario: where it shows
+- **WHEN** one has joined **THEN** the pass shows its way stamp, and with the three the mention is on the pass and on the Lillostela
+- **WHEN** the album is opened **THEN** the three are a group of their own, counted apart from the rest
+- **WHEN** the ending is behind and not all three are in **THEN** the goal says how many are
+- *Verifies:* `test_those_that_joined_show_in_the_album_on_the_pass_and_in_the_goal`, `test_every_legendary_has_a_place_its_words_and_its_pictures`
+
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is

@@ -18,6 +18,9 @@ DOWN = [(132, 138, 156), (180, 186, 200), (220, 224, 232)]
 ORANGE = [(198, 76, 40), (242, 120, 56), (250, 160, 96)]
 WHITE = [(196, 196, 200), (236, 234, 228), (250, 248, 242)]
 BAND = (30, 34, 56)
+## The two slates of a marking inked darker, dark then light, and the creatures that have one.
+RAIL = [(38, 46, 70), (60, 70, 96)]
+INKED = {"travesierpe"}
 ## name -> the head's colours, the body's (None keeps the rufous), the wing tips' bands and how far they reach;
 ## "cap" greys only the top half of the head, a grey crown coming in.
 FORMS = {
@@ -56,9 +59,25 @@ def cream(c):
     return 25 < h < 50 and l >= 0.63 and s > 0.2
 
 
+def inked(im):
+    """`im` with its cool mid greys, a marking drawn too pale to read at game size, as two dark slates. A picture
+    passed again comes out the same."""
+    out = im.convert("RGBA").copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            c = px[x, y]
+            h, l, s = _hls(c)
+            if c[3] and 170 <= h <= 260 and s < 0.4 and l >= 0.325:
+                px[x, y] = (RAIL[1] if l >= 0.38 else RAIL[0]) + (c[3],)
+    return out
+
+
 def recoloured(im, name, picture, cells=1):
     """`im` in the colours of form `name`: `picture` is "front", "back", "poses" or "backposes"; a strip has `cells`
     cells across. Other names come back as they are."""
+    if name in INKED:
+        return inked(im)
     if name not in FORMS:
         return im
     form, places = FORMS[name], PLACES[name]
@@ -104,7 +123,7 @@ def recoloured(im, name, picture, cells=1):
 
 def recolour_file(path, name, picture, cells=1):
     """Recolours the picture at `path` in place."""
-    if name in FORMS:
+    if name in FORMS or name in INKED:
         recoloured(Image.open(path), name, picture, cells).save(path)
 
 

@@ -29,6 +29,17 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "squeezed shut.")
 ## What the model gets wrong about one creature's poses, said to it.
 NOTES = {
+  "mayriton": (" It is a long low newt on four short legs in all four frames and never stands upright. The single row of "
+    "small glowing orange embers with pale flint tips stays along its flank in every frame, and the two small wisps of "
+    "white steam stay above its back. No flame, no fins, no crest, no teeth."),
+  "cantanoche": (" It is a squat toad in all four frames, wider than tall, and the big round throat sac, midnight blue "
+    "and full of tiny stars with one pale band across it, stays in front of its chest in every frame: it swells a little "
+    "bigger when the toad attacks and never bursts or empties. The thin yellow line stays down the middle of its back. "
+    "It leans and shuffles, it does not leap. No tongue, no teeth."),
+  "travesierpe": (" It is a legless snake in all four frames, one smooth thick body with no limbs: its two loose coils stay "
+    "on the ground and only its neck and head move. The two thin dark lines joined by short rungs, like a railway track, run "
+    "along its back in every frame. No hood, no fangs, no forked tongue, no body rings: attacking, it darts its head forward "
+    "with its small mouth open and nothing showing inside."),
   "huchin": (" It is a round clay jar on two short legs in all four frames: no snout, no ears, no tail, no lid; the coin slot "
     "stays on top and the cork stays in its belly. It sways and hops on its short legs, it never opens."),
   "tortillin": (" It stays sitting on its small white plate in all four frames, the plate under it like a saucer, and the "

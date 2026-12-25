@@ -45,7 +45,10 @@ FALCON = ("A simplified cartoon creature, not a realistic animal: a few big simp
   "no fine feather detail. A falcon, never an owl: a small flat head, a short hooked beak with a dark tip, a dark teardrop "
   "stripe under each eye, small keen eyes set on the sides of the head, a slim body, long pointed wings and a long narrow "
   "tail. No face disc, no round body, no big forward-facing eyes, no ear tufts, no crest. ")
-SHAPE = {"estelilla": WISP, "cernillo": FALCON}
+SERPENT = ("A simplified cartoon creature, not a realistic animal: a few big simple shapes, smooth flat areas of colour, "
+  "large glossy eyes. A soft friendly snake, never a cobra and never a worm: no hood, no open mouth, no fangs, no forked "
+  "tongue, no body rings or segments, one smooth thick body of even width. ")
+SHAPE = {"estelilla": WISP, "cernillo": FALCON, "travesierpe": SERPENT}
 ## Drawn from a later form of their family, given in FAMILY: the second reference is their grown self.
 YOUNGER = {"cernillo"}
 ## Drawn with GROWN in place of CUTE.
@@ -119,6 +122,9 @@ CREATURES = {
   "radiogrillo": (FINAL + "A stout dark-green cricket creature standing firmly, armoured with smooth grey metal plates on its back and shoulders, its two feelers ending in small crossed metal radio aerials, a round silver speaker grille with a pattern of holes on its belly, its long hind legs planted wide like the legs of a tripod, big confident eyes and a sly grin, two small yellow zigzag sparks jumping between its feelers. No instrument, no violin, no music notes, no text, no logo. Electric and metal elements.", "magenta"),
   "estelilla": ("A thin streak of white cloud shaped like a comma lying flat, drawn like the long trail of a comet: its front end is a soft oval cloud stretched sideways, much wider than tall, holding a sleepy face with half-closed eyes and a small content smile; from it a long straight band of cloud, almost as thick as the head for most of its length, sweeps back and slightly up and tapers to a point at the far end, its edges a little wavy like a cloud. The whole creature is about three times as wide as it is tall. Its top is bright white, its underside glows soft pink and gold like a cloud at sunset, with a pale gold rim along the lower edge. No body, no limbs, no wings, no hands, no feet. It is a long cloud line, not a puff and not a ball: never a tadpole, a ghost or a worm, no thin whip tail. Drawn in solid pixels to the very tip: no fade, no transparency, no glow halo, no sparkles. Wind and light elements.", "green"),
   "huchin": ("A cheeky little money jar creature drawn as a toy: a round fat clay jar, wider than it is tall, standing on two short stubby clay legs. Warm orange terracotta clay under a cream glaze that is chipped in a few places, showing the orange clay beneath. On top of the jar, a short narrow coin slot sits slanted over one eye like a raised eyebrow. Two very large glossy round dark eyes with a big white highlight painted on the front of the jar and a cheeky lopsided grin; rosy cheeks. A round brown cork stopper pushed into the middle of its belly like a belly button. Two short stubby clay arms. A few coins inside it, unseen. A clay jar, NOT a pig: no snout, no ears, no curly tail, no pink, no hooves. Not a chest and not a cat: no lid, no hinge, no teeth, no gold coins, no coin on its forehead. Earth element.", "green"),
+  "travesierpe": (FINAL + "Unlike the round creatures, this one is a very long snake with no legs, lying in two loose coils with its head raised high at the front. A ladder snake: smooth warm ochre and sand-coloured scales with a cream belly, and along the whole length of its back two thin parallel dark steel-grey lines joined by short dark rungs, exactly like a railway track with its sleepers seen from above, following every curve of the body, with a thin pale highlight along each line like polished steel. A broad rounded head with two large round amber eyes, one white highlight each, and a small calm closed smile. The tail tapers to a plain point. Two or three tiny yellow sparks under the belly. It is a living snake with a track drawn on it: no windows, no lamps, no lights, nothing that glows, no wheels, no chimney, no smoke, no carriages, no metal plates, no rock segments, no wings, no horns, no fangs. Metal and lightning element.", "blue"),
+  "mayriton": (FINAL + LOW + "A giant Iberian ribbed newt, long body close to the ground on four short splayed legs with round toes, and a long flat paddle tail curled forward along its side: smooth dark olive-grey skin with a pale cream belly and a wet glossy highlight along the back, a wide flat rounded head shaped like a spade, two small round amber eyes set far apart with one white highlight each, and a broad calm closed smile. Along each flank one single row of eight round warts glowing ember orange with a yellow core, and from the middle of each wart the short pale-grey pointed tip of a flint rib pokes out, with one or two tiny sparks beside it. Two small wisps of white steam rising from the embers. No flame on the tail, no fire on the head or back, no fins, no feathery gills, no crest, no spikes along the spine, no wings, no horns. Water and fire element.", "blue"),
+  "cantanoche": (FINAL + "A huge natterjack toad sitting squat and upright, wider than it is tall, short thick front legs planted wide apart. In front of it an enormous perfectly round throat sac blown up like a glass globe, bigger than its own head: the sac is deep midnight blue and full of tiny white and pale-yellow stars, with one faint pale band of star dust across it. Its skin is dark indigo-violet with a few round paler warts, a cream belly, and one thin bright yellow line running from between its eyes straight down the middle of its back, like the line painted down the middle of a road. Two large round golden eyes with a flat dark pupil, half closed and content, one white highlight each, and a wide gentle closed mouth. No moon, no crown, no horns, no musical instrument, no tongue showing, no lightning, no wings, no cloud. Darkness and light element.", "green"),
 }
 ## A grown form drawn with its first form as a second reference, so the two read as one family.
 FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "urracero": "chatarraca",
@@ -126,10 +132,12 @@ FAMILY = {"castanazo": "castasca", "olivarro": "aceitun", "anadon": "patuco", "u
   "planeon": "cernillo", "mangaviento": "planeon", "cernillo": "mangaviento", "extravion": "maletin", "radiogrillo": "antenillo"}
 ## Read one pixel a cell of the grid they were drawn on, when the picture shows one: shrinking blurs
 ## their eye highlights and cheeks away.
-ON_GRID = {"castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
+ON_GRID = {"travesierpe", "mayriton", "cantanoche", "castanazo", "aceitun", "olivarro", "patuco", "anadon", "urracero", "somierana", "torrejin",
   "torreon", "vencejin", "vencejet", "callejin", "tejagato", "tortillin", "regalin", "lazileo", "navileon",
   "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin"}
 
+## Coiled creatures: the background shows through their loops.
+HOLLOW = {"travesierpe"}
 INK = (0, 0, 66)
 
 def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False):
@@ -287,8 +295,9 @@ def _inked(rgb, alpha, big):
                 px[x, y] = INK
     return rgb
 
-def key_blue(path: Path):
-    """Turns a flat pure-blue background into alpha, flood-filled from the corners so blue inside the subject stays."""
+def key_blue(path: Path, hollow=False):
+    """Turns a flat pure-blue background into alpha, flood-filled from the corners so blue inside the subject
+    stays; with `hollow`, for a coiled body with no blue of its own, the background seen through it goes too."""
     from PIL import ImageDraw
     im = Image.open(path).convert("RGBA")
     px = im.load()
@@ -296,6 +305,8 @@ def key_blue(path: Path):
     mask = Image.new("L", im.size, 0)
     mp = mask.load()
     stack = [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)]
+    if hollow:
+        stack = [(x, y) for y in range(im.height) for x in range(im.width) if is_bg(px[x, y])]
     while stack:
         x, y = stack.pop()
         if 0 <= x < im.width and 0 <= y < im.height and not mp[x, y] and is_bg(px[x, y]):
@@ -340,7 +351,7 @@ def main(names):
                 cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
         subprocess.run(cmd, check=True)
         if key == "blue":
-            key_blue(raw)
+            key_blue(raw, name in HOLLOW)
         if name in LINE:
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:

@@ -312,6 +312,8 @@ func _light() -> void:
 
 ## How far the lantern lights a dark map, in tiles from the player, and the size of the dark round it.
 const LANTERN_REACH := 3.2
+## The depth of what is seen over the dark round the lantern.
+const OVER_THE_DARK := 60
 const SHADE_TILES := 40.0
 
 
@@ -836,6 +838,44 @@ func cross(picture: String, y: int, seconds: float) -> Sprite2D:
 	going.tween_property(shape, "position:x", -float(shape.texture.get_width()), seconds)
 	going.tween_callback(shape.queue_free)
 	return shape
+
+
+## Stands the creature `species` on tile `at`, coming out of nothing, drawn over the dark of a map
+## without light. Returns it; whoever shows it takes it away.
+func show_creature(species: String, at: Vector2i) -> Sprite2D:
+	var shape := Sprite2D.new()
+	shape.texture = _picture("res://assets/creatures/%s.png" % species)
+	shape.centered = false
+	shape.offset = Vector2((TILE - shape.texture.get_width()) / 2.0, -shape.texture.get_height())
+	shape.position = _spot(at) + Vector2(0, TILE)
+	shape.modulate.a = 0.0
+	shape.z_index = OVER_THE_DARK
+	standing.add_child(shape)
+	create_tween().tween_property(shape, "modulate:a", 1.0, SHAPE_SECONDS)
+	return shape
+
+
+## Lights a small ember on tile `at`, seen even where a dark map is not lit. Returns it; whoever
+## lights it puts it out.
+func light_ember(at: Vector2i) -> Sprite2D:
+	var glow := Gradient.new()
+	glow.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	glow.colors = PackedColorArray([Color(1.0, 0.92, 0.5), Color(1.0, 0.5, 0.12, 0.9), Color(1.0, 0.4, 0.1, 0.0)])
+	var round := GradientTexture2D.new()
+	round.gradient = glow
+	round.width = 16
+	round.height = 16
+	round.fill = GradientTexture2D.FILL_RADIAL
+	round.fill_from = Vector2(0.5, 0.5)
+	round.fill_to = Vector2(1.0, 0.5)
+	var ember := Sprite2D.new()
+	ember.texture = round
+	ember.position = _spot(at) + Vector2(TILE, TILE) / 2.0
+	ember.z_index = OVER_THE_DARK
+	ember.modulate.a = 0.0
+	standing.add_child(ember)
+	create_tween().tween_property(ember, "modulate:a", 1.0, 0.2)
+	return ember
 
 
 ## Lets a shape shown by show_shape go back to nothing.

@@ -29,7 +29,7 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "aceitun", "patuco", "torrejin", "vencejin", "callejin", "tortillin",
     "castanazo", "olivarro", "anadon", "urracero", "somierana", "torreon", "vencejet", "tejagato",
     "regalin", "lazileo", "navileon",
-    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin"]
+    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin", "travesierpe", "mayriton", "cantanoche"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -42,6 +42,18 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 
 ## What the model gets wrong about one creature's back, said to it.
 NOTES = {
+  "mayriton": (" It is a long low newt on four short legs in all four frames and never stands upright: from behind we see "
+    "its dark olive-grey back, the back of its wide flat head, its long flat paddle tail toward the viewer, and along "
+    "each flank one row of small glowing orange embers with pale flint tips. Two small wisps of white steam rise from its "
+    "back. No flame, no fins, no crest."),
+  "cantanoche": (" It is a squat toad in all four frames, wider than tall: from behind we see its broad dark "
+    "indigo-violet back with a few paler round warts and one thin bright yellow line running straight down the middle "
+    "of it, like the line painted down the middle of a road, the back of its head with the two eye bumps, and at one "
+    "side just the edge of its round midnight-blue throat sac full of tiny stars. It leans and shuffles, it does not leap."),
+  "travesierpe": (" It is a legless snake in all four frames, one smooth thick body with no limbs, lying in two loose coils "
+    "on the ground with its neck raised: from behind we see the back of its rounded head and, along the whole of its back, "
+    "the two thin dark lines joined by short rungs, like a railway track seen from above. No hood, no fangs, no forked "
+    "tongue, no body rings."),
   "siestal": (" It carries a half-open green parasol with ribs on a short pole over its shoulder, as in the reference. Its "
     "back is smooth plain leaf-green feathers. It is a bird: no shell, no plates, no hexagons, no scales, no stripes, "
     "nothing like a turtle or a tortoise."),

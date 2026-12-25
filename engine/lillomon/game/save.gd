@@ -72,6 +72,8 @@ const DEAL_FREED := "deal_freed"
 ## The day coins put aside in fights were last paid, and how many that day.
 const COINS_DAY := "coins_day"
 const COINS_GOT := "coins_got"
+## The flag of a legendary that has joined, before its species.
+const WAYFARER := "andariego_"
 ## The Big Match: asked for, won, and before a zone, who of it plays.
 const BIG_MATCH := "partido"
 const BIG_MATCH_WON := "beat_partidazo"
@@ -274,6 +276,11 @@ func big_match() -> int:
 
 
 ## How many treats `species` has eaten from the player and left.
+## The legendaries that have joined, in the order of LillomonMaps.legends().
+func wayfarers() -> Array:
+	return LillomonMaps.legends().filter(func(species: String) -> bool: return bool(flags.get(WAYFARER + species, false)))
+
+
 func fed(species: String) -> int:
 	return int(flags.get(FED + species, 0))
 
