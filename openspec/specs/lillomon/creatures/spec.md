@@ -215,3 +215,17 @@ and nothing names it. The box SHALL also open straight from a capture with the t
   `test_a_page_reads_both_elements_of_a_creature_together`,
   `test_a_bestiary_page_shows_what_both_elements_say`,
   `test_the_box_opens_anywhere_and_never_takes_the_last_fighter`
+
+### Requirement: The raccoons of La Subterránea
+
+Mapillo SHALL grow into Mapachorro, of darkness and then of darkness and earth. They SHALL live in
+the far end of La Subterránea by day and by night, and at night in San Fernando and on the Cañada.
+Mapachorro's own technique, Mangazo, SHALL take breath from the foe and give the same to whoever
+uses it.
+
+#### Scenario: the line, its homes and its technique
+- **WHEN** the line is read **THEN** Mapillo grows into Mapachorro, whose own technique is Mangazo; a hit with it takes breath from the foe
+- **WHEN** the night lists of San Fernando and the Cañada are read **THEN** Mapillo is in them, and it is in the far end's pool at any hour
+- *Verifies:* `test_mangazo_takes_the_foe_s_breath_and_keeps_it`,
+  `test_la_subterranea_opens_with_san_fernando_s_stamp_and_leads_to_the_den`
+

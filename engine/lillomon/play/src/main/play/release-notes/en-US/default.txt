@@ -1,9 +1,6 @@
-Beta 0.19.0
-- A Board of Trials at the Single Counter: twelve fights under a condition, a diploma for each
-- The gang come back after the Lillostela with teams of six
-- A train between the halts you have walked
-- Pick your name for the Lillostela
-- The Old Ones' cup, on the shelf at home
-- Two new lillomon at the Bar de la Esquina: 120 in all
-- Backdrops, creatures and portraits redrawn
-- Pretorión, rebalanced
+Beta 0.20.0
+- La Subterránea: a new place under San Fernando, half tiled for years. It opens with the Cloth Stamp
+- Mapillo and Mapachorro, two new lillomon: 122 in all
+- The raccoons keep something in their den. It is worth the trip
+- Before the first stamp, the game says where to heal
+- With a controller: B reads texts on and the focus is clearer

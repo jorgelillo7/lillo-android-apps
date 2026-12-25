@@ -1,9 +1,6 @@
-Beta 0.19.0
-- Tablón de Pruebas en la Ventanilla Única: doce combates con condición, un diploma cada uno
-- La pandilla vuelve tras la Lillostela con equipos de seis
-- Tren entre las paradas que ya has pisado
-- Elige tu nombre para la Lillostela
-- La copa de los Antiguos, en la balda de casa
-- Dos lillomon nuevos en el Bar de la Esquina: ya son 120
-- Fondos, criaturas y retratos redibujados
-- Pretorión, ajustado
+Beta 0.20.0
+- La Subterránea: un sitio nuevo bajo San Fernando, a medio alicatar desde hace años. Se abre con el Sello del Paño
+- Mapillo y Mapachorro, dos lillomon nuevos: ya son 122
+- Los mapaches guardan algo en su guarida. Merece la pena llegar
+- Antes del primer sello, el juego avisa de dónde curar
+- Con mando: B pasa los textos y el foco se ve mejor

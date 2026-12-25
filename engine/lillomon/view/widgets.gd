@@ -420,10 +420,13 @@ static func item_row(item: String, count: int, texts: LillomonTexts, tail := "")
 	words.add_child(about)
 	if tail == "":
 		inside.add_child(text("×%d" % count, 30, LillomonPalette.ACCENT, true))
-		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 56.0 + about.custom_minimum_size.y)
 	else:
 		words.add_child(text(tail, 22, LillomonPalette.ACCENT, true))
-		row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, 84.0 + about.custom_minimum_size.y)
+	# The text is measured again once it has its real width, and may gain a line: the row follows it.
+	var around := 56.0 if tail == "" else 84.0
+	var grow := func() -> void: row.custom_minimum_size.y = maxf(row.custom_minimum_size.y, around + about.custom_minimum_size.y)
+	grow.call()
+	about.minimum_size_changed.connect(grow)
 	return row
 
 
