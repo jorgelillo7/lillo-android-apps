@@ -1,7 +1,7 @@
 """Creature sprites drawn by Gemini and snapped to a real 64x64 pixel grid, into assets/creatures/.
 
-  .venv/bin/python engine/lillomon/tools/art/creatures.py [name...]   (no names: all; from the repo root)
-Billed per image. The mascot (REFERENCE) is the style reference of the others.
+  .venv/bin/python engine/lillomon/tools/art/creatures.py [--cut] [name...]   (no names: all; from the repo root)
+Billed per image; --cut orders nothing and cuts again the raw pictures still in the temp folder. The mascot (REFERENCE) is the style reference of the others.
 """
 import subprocess, sys, tempfile
 from pathlib import Path
@@ -126,6 +126,17 @@ CREATURES = {
   "radiogrillo": (FINAL + "A stout dark-green cricket creature standing firmly, armoured with smooth grey metal plates on its back and shoulders, its two feelers ending in small crossed metal radio aerials, a round silver speaker grille with a pattern of holes on its belly, its long hind legs planted wide like the legs of a tripod, big confident eyes and a sly grin, two small yellow zigzag sparks jumping between its feelers. No instrument, no violin, no music notes, no text, no logo. Electric and metal elements.", "magenta"),
   "estelilla": ("A thin streak of white cloud shaped like a comma lying flat, drawn like the long trail of a comet: its front end is a soft oval cloud stretched sideways, much wider than tall, holding a sleepy face with half-closed eyes and a small content smile; from it a long straight band of cloud, almost as thick as the head for most of its length, sweeps back and slightly up and tapers to a point at the far end, its edges a little wavy like a cloud. The whole creature is about three times as wide as it is tall. Its top is bright white, its underside glows soft pink and gold like a cloud at sunset, with a pale gold rim along the lower edge. No body, no limbs, no wings, no hands, no feet. It is a long cloud line, not a puff and not a ball: never a tadpole, a ghost or a worm, no thin whip tail. Drawn in solid pixels to the very tip: no fade, no transparency, no glow halo, no sparkles. Wind and light elements.", "green"),
   "huchin": ("A cheeky little money jar creature drawn as a toy: a round fat clay jar, wider than it is tall, standing on two short stubby clay legs. Warm orange terracotta clay under a cream glaze that is chipped in a few places, showing the orange clay beneath. On top of the jar, a short narrow coin slot sits slanted over one eye like a raised eyebrow. Two very large glossy round dark eyes with a big white highlight painted on the front of the jar and a cheeky lopsided grin; rosy cheeks. A round brown cork stopper pushed into the middle of its belly like a belly button. Two short stubby clay arms. A few coins inside it, unseen. A clay jar, NOT a pig: no snout, no ears, no curly tail, no pink, no hooves. Not a chest and not a cat: no lid, no hinge, no teeth, no gold coins, no coin on its forehead. Earth element.", "green"),
+  "cuartillo": (BABY + "A small sheet of cream writing paper folded once down the middle like an open card, standing on its bottom edge, one top corner turned down like a fringe of hair. Its face is on the page: two big round ink-dot eyes with a white highlight and a tiny smile, and under them a few rows of loose grey scribble that are not letters. Two tiny paper corners for feet, the sheet a little curled as if fluttering. No readable text, no symbols. Light element.", "blue"),
+  "incunablo": (FINAL + "A thick old book flying wide open, seen from the front, its two brown leather covers spread like beating wings with brass corner pieces and a brass clasp, cream pages glowing with warm yellow light. Its face is on the open pages: two large calm eyes and a wise small smile, with blocks of plain grey lines and one large round ornament around them. A red ribbon bookmark hangs down like a tail. No readable letters, no magic signs. Light and wind element.", "blue"),
+  "espartin": (BABY + "A small tuft of dry straw-yellow esparto grass standing upright like a little sheaf, tied round the middle with a loop of the same grass, the blades spraying out at the top. Two big round dark eyes peer out between the blades above the tie, and it walks on its frayed bottom ends like many tiny feet. Shy, curious look. Plant element.", "blue"),
+  "alpargaton": (FINAL + "A big espadrille shoe standing upright on its heel like a creature: a thick sole of coiled straw-yellow rope, a cream canvas upper with a friendly face woven into it, two big eyes and a wide grin, the toe curled up at the top like a nose, and two long dark blue canvas ribbons for arms, one raised. It stamps about on its rope sole. No brand, no logo. Plant and earth element.", "blue"),
+  "chicharrin": (BABY + "A baby cicada nymph the colour of dry pale earth, a round body with a big head, two very big round red eyes with a white highlight, two tiny clear wings on its back, six tiny stubby legs, and a round belly that glows warm orange like an ember. Cheerful and loud, mouth open as if singing. Fire element.", "blue"),
+  "achicharron": (MIDDLE + "A grown cicada sitting upright, dry-earth brown body, two big round red eyes, two long wings folded back with veins like cracked dry mud, and a round drum on its belly glowing bright orange. Cocky look, chest out, as if about to sing very loud. No heat lines, no sparks. Fire element.", "blue"),
+  "caniculon": (FINAL + "A large proud cicada with wide clear wings spread to both sides, each rimmed in bright orange, a dry-earth brown body with a round yellow-orange sun disc marked on its back and chest, two big round red eyes, two long feelers like the beards of wheat, and a glowing orange drum on its belly. Majestic and hot. No flames. Fire and wind element.", "blue"),
+  "juncalin": (BABY + "A single bulrush standing straight up out of a tiny round puddle of water: its head is a fat brown velvet sausage with two calm round eyes and a small straight mouth, on a thin green stalk, with two long green leaf arms held stiffly at its sides like a little soldier standing to attention. Serious and sleepy. Plant element.", "green"),
+  "espadanon": (FINAL + "A tall clump of five bulrushes growing together out of a round ball of wet brown mud that it carries along as its base. The thickest brown velvet head in the middle has the face, two sleepy eyes and a calm smile, and is bursting into white fluff at the top like an untidy wig; the smaller heads stand around it; long green leaves like sword blades stick out at both sides like arms. Plant and water element.", "green"),
+  "altavocin": (BABY + "A small battered portable speaker box come alive: a boxy cream and orange plastic body with rounded corners, one big round dark grille that is its open mouth, two round knobs above it for eyes with a white highlight each, a little carry handle on top, two tiny rubber feet, and a thin black wire tail ending in a jack plug. It trembles as if about to make a noise, cheeky look. No text, no logo, no brand. Lightning element.", "blue"),
+  "bafleton": (FINAL + "A tall black stage speaker cabinet come alive, standing on four small castor wheels: two big round grey grilles one above the other like two mouths, two small glowing red lights for eyes at the top under a heavy brow, metal corner guards, and two thick black cables for arms ending in jack plugs, one raised. Big, loud and proud of it. No sound rings, no text, no logo, no brand. Lightning and darkness element.", "blue"),
   "cortadon": ("An enormous vulture that is a living piece of river cliff, perched upright, its two huge wings hanging half open at its sides like two rock walls. It has NO feathers at all: its body and wings are carved sandstone, built of flat horizontal strata, clear straight bands of ochre, cream and grey rock stacked one on another like a cliff face, with a few cracks, a few dark round holes like nest burrows across its chest, and square notches along the lower edge of the wings like broken ledges. A small pale bald head on a short neck, a collar of dry yellow grass round the neck, heavy-lidded sleepy old eyes, a short blunt beak. Stone feet. No bones, no skull. Wind and rock element.", "blue"),
   "teselonte": ("A large broad round fish seen from the side, made wholly of small square stone mosaic tiles in ochre, white, black, terracotta and sea-green laid in neat rows, with a few tiles missing here and there showing pale light through the gaps. A round calm eye made of ringed tiles, a small closed mouth, short fins and a fan tail also of tiles, and a few loose tiles drifting off its tail. It swims in the air: no water, no bubbles, no wall. Light and rock element.", "blue"),
   "alcarrion": ("An enormous wild boar lying down like a rounded hill, legs folded under it: a hairless hide of pale cracked sun-baked clay, with small tufts of thyme and one tiny olive bush growing on its back, a ridge of tall translucent pale gypsum crystal blades down its spine, two short clear crystal tusks, small ears, and one amber eye half open while the other stays shut. No fur, no ice, no fire. Earth and light element.", "blue"),
@@ -147,7 +158,9 @@ ON_GRID = {"travesierpe", "mayriton", "cantanoche", "cortadon", "teselonte", "al
   "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin"}
 
 ## Coiled creatures: the background shows through their loops.
-HOLLOW = {"travesierpe"}
+HOLLOW = {"travesierpe", "bafleton"}
+## Drawn with loose marks round them (sparks, notes): only the largest joined shape is kept.
+LOOSE = {"altavocin"}
 INK = (0, 0, 66)
 
 def snap(src: Path, dst: Path, grid=64, colours=24, kin: Path | None = None, on_grid=False):
@@ -328,7 +341,31 @@ def key_blue(path: Path, hollow=False):
                 px[x, y] = (0, 0, 0, 0)
     im.save(path)
 
-def main(names):
+def whole(path: Path):
+    """Leaves in the picture at `path` only its largest joined shape."""
+    im = Image.open(path).convert("RGBA")
+    px = im.load()
+    seen, shapes = set(), []
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3] and (x, y) not in seen:
+                shape, todo = [], [(x, y)]
+                seen.add((x, y))
+                while todo:
+                    cx, cy = todo.pop()
+                    shape.append((cx, cy))
+                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                        if 0 <= nx < im.width and 0 <= ny < im.height and px[nx, ny][3] and (nx, ny) not in seen:
+                            seen.add((nx, ny))
+                            todo.append((nx, ny))
+                shapes.append(shape)
+    for shape in sorted(shapes, key=len)[:-1]:
+        for x, y in shape:
+            px[x, y] = (0, 0, 0, 0)
+    im.save(path)
+
+
+def main(names, cut=False):
     RAW.mkdir(exist_ok=True)
     ref = RAW / f"raw_{REFERENCE}.png"
     if not ref.exists() and (OUT / f"{REFERENCE}.png").exists():
@@ -359,15 +396,18 @@ def main(names):
                   "markings and face so the two plainly read as one family, but not its proportions or its pose.")
             else:
                 cmd[5] += f" Match the reference image's pixel size, outline colour, shading{round_too} and palette handling exactly; the reference shows the style only, draw the creature described."
-        subprocess.run(cmd, check=True)
+        if not cut:
+            subprocess.run(cmd, check=True)
         if key == "blue":
             key_blue(raw, name in HOLLOW)
         if name in LINE:
             snap(raw, OUT / f"{name}.png", colours=36, kin=OUT / f"{REFERENCE}.png")
         else:
             snap(raw, OUT / f"{name}.png", on_grid=name in ON_GRID)
+        if name in LOOSE:
+            whole(OUT / f"{name}.png")
         plumage.recolour_file(OUT / f"{name}.png", name, "front")
         print("made", name)
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != "--cut"], "--cut" in sys.argv)

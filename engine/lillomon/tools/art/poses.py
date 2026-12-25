@@ -29,6 +29,17 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
   "squeezed shut.")
 ## What the model gets wrong about one creature's poses, said to it.
 NOTES = {
+  "cuartillo": " It is a folded sheet of cream paper with a face on it in all four frames, with no arms and two tiny paper feet; to attack it flaps forward with its mouth open. No letters.",
+  "incunablo": " It is an open flying book in all four frames, its leather covers beating like wings, a face on its pages and a red ribbon tail; it has no arms or legs. To attack it swoops forward with its mouth open. No letters.",
+  "espartin": " It is a tied tuft of straw-yellow grass with two eyes in all four frames, with no arms; to attack it leans forward and whips its top blades.",
+  "alpargaton": " It is the same rope-soled shoe creature in all four frames, standing in its coil of rope with its two dark ribbon arms; to attack it swings a ribbon arm forward.",
+  "chicharrin": " It is a round pale cicada nymph with big red eyes, tiny clear wings and a glowing orange belly in all four frames.",
+  "achicharron": " It is an upright brown cicada with a glowing orange belly and long folded wings in all four frames.",
+  "caniculon": " It is a brown cicada with four wide clear wings rimmed in orange, spread in all four frames.",
+  "juncalin": " It is one bulrush in all four frames: a brown velvet head with a face on a thin green stalk with two leaf arms, rooted in a tiny puddle; it has no legs. To attack it bends forward like a whip and butts with its head.",
+  "espadanon": " It is a brown bulrush head with a white fluffy wig, long green sword leaves and a ball of mud for a base in all four frames; to attack it swings a leaf forward like a sword.",
+  "altavocin": " It is a small cream and orange speaker box with a round grille mouth, knob eyes, a carry handle and a wire tail in all four frames; no sparks, no notes, no sound rings. To attack it leans forward with its grille mouth wide.",
+  "bafleton": " It is a tall black speaker cabinet on castor wheels with two round grilles, red eyes and two cable arms in all four frames; no sound rings. To attack it leans forward and thrusts a cable arm.",
   "cortadon": " It is made of banded layered rock in all four frames, never of feathers, and keeps its grass collar and pale bald head. It stays perched upright on its two feet; to attack it leans forward and thrusts its head and beak out.",
   "teselonte": " It is a round fish of mosaic tiles floating in the air in all four frames, with no legs and no arms; to attack it darts forward with its mouth open, and the tiles stay in neat rows.",
   "alcarrion": " It is a huge hairless clay boar with a ridge of pale crystal blades on its back and a few small plants in all four frames. At rest it lies down; to attack it heaves up onto its short legs and thrusts its crystal tusks forward. It never loses its crystals.",

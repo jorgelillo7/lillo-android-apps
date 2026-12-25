@@ -29,7 +29,8 @@ EARLY = ["cangrillo", "lagarroca", "chispin", "pinzarro", "lagarrisco", "chispar
     "aceitun", "patuco", "torrejin", "vencejin", "callejin", "tortillin",
     "castanazo", "olivarro", "anadon", "urracero", "somierana", "torreon", "vencejet", "tejagato",
     "regalin", "lazileo", "navileon",
-    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin", "travesierpe", "mayriton", "cantanoche"]
+    "cernillo", "planeon", "mangaviento", "maletin", "extravion", "antenillo", "radiogrillo", "estelilla", "huchin", "travesierpe", "mayriton", "cantanoche",
+    "cuartillo", "incunablo", "espartin", "alpargaton", "chicharrin", "achicharron", "caniculon", "juncalin", "espadanon", "altavocin", "bafleton"]
 PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image, the very same character in every frame, "
   "but seen from behind: a three-quarter back view, the creature turned away from the viewer toward the upper left, "
   "so we see its back, the back of its head, its tail and only a sliver of its left cheek; its face and belly are "
@@ -42,6 +43,17 @@ PROMPT = ("Pixel art sprite sheet of the same creature as in the reference image
 
 ## What the model gets wrong about one creature's back, said to it.
 NOTES = {
+  "cuartillo": " It is a folded sheet of cream paper in all four frames: from behind we see its blank cream back with the fold down the middle and the turned-down corner, no face and no scribble, two tiny paper feet.",
+  "incunablo": " It is an open flying book in all four frames: from behind we see its two brown leather covers with brass corners spread like wings and the spine between them, the red ribbon hanging down, no pages and no face.",
+  "espartin": " It is a tied tuft of straw-yellow grass in all four frames: from behind we see only the blades and the tie round its middle, no eyes.",
+  "alpargaton": " It is the same rope-soled shoe creature in all four frames: from behind we see the back of its cream canvas, its coil of rope and its two dark ribbon arms, no face.",
+  "chicharrin": " It is a round pale cicada nymph in all four frames: from behind we see its round back, the back of its head with the two feelers and its two tiny clear wings; the orange belly only shows at the sides.",
+  "achicharron": " It is an upright brown cicada in all four frames: from behind we see its two long veined wings folded down its back and the back of its head with two feelers.",
+  "caniculon": " It is a brown cicada in all four frames: from behind we see its four wide clear wings rimmed in orange, spread, and a round yellow-orange sun disc on its back.",
+  "juncalin": " It is one bulrush in all four frames: from behind we see the plain brown velvet head with its little dry tip, no face, on its thin green stalk with two leaf arms, in a tiny puddle.",
+  "espadanon": " It is a brown bulrush head with a white fluffy wig in all four frames: from behind we see the wig, the plain brown back of the head, the long green sword leaves and the ball of mud, no face.",
+  "altavocin": " It is a small cream and orange speaker box in all four frames: from behind we see its plain orange back panel with a few vent slots, the carry handle on top and the wire tail, no grille and no eyes; no sparks.",
+  "bafleton": " It is a tall black speaker cabinet on castor wheels in all four frames: from behind we see its plain black back panel with a metal plate and corner guards and its two cable arms, no grilles and no eyes.",
   "mayriton": (" It is a long low newt on four short legs in all four frames and never stands upright: from behind we see "
     "its dark olive-grey back, the back of its wide flat head, its long flat paddle tail toward the viewer, and along "
     "each flank one row of small glowing orange embers with pale flint tips. Two small wisps of white steam rise from its "

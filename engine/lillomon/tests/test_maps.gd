@@ -2,7 +2,7 @@ extends GutTest
 ## The maps hold together.
 
 ## What the eighth leader fields against whoever holds seven stamps.
-const REME := [["anadon", 33], ["aceitun", 33], ["barbazo", 34], ["torrejin", 35], ["siestal", 39]]
+const REME := [["anadon", 33], ["juncalin", 33], ["barbazo", 34], ["torrejin", 35], ["espadanon", 39]]
 
 
 func test_every_map_is_a_rectangle_of_known_tiles() -> void:
@@ -932,7 +932,7 @@ func test_los_santos_lies_past_the_galleries_and_its_river_is_fished() -> void:
 	assert_eq(casimiro.key, "cana")
 	assert_eq(casimiro.needs, ["peon", "enlucidora"])
 	var team: Array = load("res://main.gd").challenge_team(casimiro, "chispin", 5, "normal")
-	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["torrejin", "barrizal", "callejin", "madejo", "sedalia"], "five different creatures while his own are not drawn")
+	assert_eq(team.map(func(member: Array) -> String: return member[0]), ["torrejin", "barrizal", "callejin", "espartin", "alpargaton"], "five different creatures while some of his own are not drawn")
 	assert_eq(int(team.back()[1]), LillomonMaps.LEADER_BASE + LillomonMaps.LEADER_STEP * 5)
 	for o: Array in [["zanja_carcavas", "barrizal"], ["zanja_carcavas", "lagarrisco"], ["secano_carcavas", "anadon"], ["secano_carcavas", "erizal"]]:
 		var obstacle: Dictionary = LillomonMaps.obstacles("carcavas").filter(func(x: Dictionary) -> bool: return x.id == o[0])[0]
@@ -991,7 +991,7 @@ func test_meco_lies_a_long_walk_past_its_own_station() -> void:
 	assert_eq([candela.stamp, candela.key, candela.needs], ["hogaza", "barca", ["amasador", "hornera"]])
 	assert_true(game.STAMPS.has("hogaza"))
 	var team: Array = game.challenge_team(candela, "chispin", 6, "normal")
-	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), [["castanazo", 29], ["tortillin", 30], ["farolera", 31], ["cabrasa", 35]], "four different creatures, her last stood in for until it is drawn")
+	assert_eq(team.map(func(member: Array) -> Array: return [member[0], member[1]]), [["castanazo", 29], ["tortillin", 30], ["farolera", 31], ["achicharron", 35]], "four different creatures, her last her own")
 	assert_eq(LillomonBestiary.grown("chicharrin", 35), "achicharron")
 	var izan := LillomonMaps.npc("apeadero", "izan_apeadero")
 	assert_eq(game.team_of(izan, "chispin").size(), 4, "Izan waits at the halt with four")
