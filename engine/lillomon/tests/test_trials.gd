@@ -870,3 +870,13 @@ func test_a_fight_mark_thins_out_while_the_hero_stands_behind_it() -> void:
 	game.world.mark("bruno", true)
 	game.world._process(0.0)
 	assert_almost_eq(game.world.people["bruno"].mark.modulate.a, 1.0, 0.01)
+
+
+func test_a_fight_says_when_the_one_out_has_no_breath_for_anything() -> void:
+	var view: Variant = game.battle_view
+	var mine: LillomonMonster = game.save.party[0]
+	view.battle = LillomonBattle.new(game.save.party, [LillomonMonster.new("ciguin", 5)], true, 1, game.save.bag)
+	assert_eq(view._breathless(), "", "with breath, nothing is said")
+	mine.aliento = 0
+	assert_string_contains(view._breathless(), mine.name())
+	view.battle = null

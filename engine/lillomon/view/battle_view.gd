@@ -243,7 +243,9 @@ func _tip_after(opening: String) -> void:
 	var fight := battle
 	await get_tree().create_timer(maxf(pause, 1.2) + 1.0).timeout
 	if battle == fight and not _busy and _message.text == opening and not battle.over():
-		var tip := _tip()
+		var tip := _breathless()
+		if tip == "":
+			tip = _tip()
 		if tip != "":
 			_message.text = tip
 
@@ -1158,12 +1160,19 @@ func _choose(choice: String, forced := false) -> void:
 	elif battle.must_switch:
 		_open_team(true)
 	else:
-		var tip := _tip()
-		var mine := battle.mine
-		if tip == "" and not mine.techniques().any(func(t: String) -> bool: return LillomonBattle.can_use(mine, t)):
-			tip = texts.t("out_of_breath") % mine.name()
+		var tip := _breathless()
+		if tip == "":
+			tip = _tip()
 		_message.text = tip if tip != "" or battle.turn_limit == 0 else texts.t("trial_turn") % [battle.turns + 1, battle.turn_limit]
 		_set_enabled(true)
+
+
+## What to say when the creature out has no breath for any of its techniques, or "".
+func _breathless() -> String:
+	var mine := battle.mine
+	if mine.techniques().any(func(t: String) -> bool: return LillomonBattle.can_use(mine, t)):
+		return ""
+	return texts.t("out_of_breath") % mine.name()
 
 
 ## The line that explains what this turn shows for the first time, marked as given; "" when none.
