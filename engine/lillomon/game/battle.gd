@@ -93,7 +93,9 @@ var clean := true
 var fed := 0
 ## True once the wild creature has eaten a treat and gone.
 var refused := false
-## What the day's luck adds to the chance of the first offer, and whether an offer has used it.
+## What the dart would add to an offer while the player has it unused today; what it adds to the
+## next offer once they have thrown it; and whether an offer has gone with it.
+var dart := 0.0
 var lucky := 0.0
 var lucky_spent := false
 ## Coins the player's hits have put aside: theirs if the fight is won.
@@ -354,6 +356,25 @@ static func odds_for(figure: float, treat: String, clean_win: bool, fed: int) ->
 func offer_chance(item: String) -> float:
 	var chance := catch_chance(yielded, item, clean, fed)
 	return minf(MOST_SURE, chance + lucky) if chance > 0.0 else 0.0
+
+
+## How easy the offer of `item` to the creature that has yielded reads: "hard", "fair" or "easy".
+func offer_ease(item: String) -> String:
+	var odds := offer_chance(item)
+	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
+
+
+## True when throwing the dart would change an offer: it is unused, not thrown yet, the creature
+## can be won over and some treat carried is not already as sure as an offer gets.
+func dart_helps() -> bool:
+	return dart > 0.0 and lucky == 0.0 and yielded != null and catchable(yielded) and treats().any(func(item: String) -> bool:
+		return catch_chance(yielded, item, clean, fed) < MOST_SURE)
+
+
+## Throws the dart: the next offer has its share added.
+func throw_dart() -> void:
+	if dart_helps():
+		lucky = dart
 
 
 ## Whether `target`'s kind can ever be won over.

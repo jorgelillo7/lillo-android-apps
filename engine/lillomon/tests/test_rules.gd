@@ -1289,7 +1289,13 @@ func test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_m
 	var battle := LillomonBattle.new([LillomonMonster.new("murallon", 40)], [LillomonMonster.new("liebarro", 5)], true)
 	battle.yielded = battle.foe
 	var plain := battle.offer_chance(LillomonItems.PIPAS)
-	battle.lucky = Game.DART_PULL
+	assert_false(battle.dart_helps(), "without the dart there is nothing to throw")
+	battle.dart = Game.DART_PULL
+	battle.bag = {"pipas": 1}
+	assert_true(battle.dart_helps())
+	assert_almost_eq(battle.offer_chance(LillomonItems.PIPAS), plain, 0.0001, "held and not thrown, it changes nothing")
+	battle.throw_dart()
+	assert_false(battle.dart_helps(), "thrown once")
 	assert_almost_eq(battle.offer_chance(LillomonItems.PIPAS), minf(LillomonBattle.MOST_SURE, plain + Game.DART_PULL), 0.0001, "the dart adds its share")
 	battle.fed = 9
 	battle.clean = true

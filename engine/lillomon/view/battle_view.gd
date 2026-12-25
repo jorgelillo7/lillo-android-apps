@@ -815,7 +815,7 @@ func _fill_offer() -> void:
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
 	for treat: String in battle.treats():
-		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean, battle.fed)
+		var ease := battle.offer_ease(treat)
 		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
 		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
@@ -825,6 +825,14 @@ func _fill_offer() -> void:
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(offer)
+	if battle.dart_helps():
+		var dart := LillomonWidgets.button(texts.t("throw_dart") % roundi(battle.dart * 100.0), func() -> void:
+			battle.throw_dart()
+			LillomonSound.play("heal")
+			_fill_menu(), 24, ROW_WIDE if _wide() else ROW)
+		dart.name = "Dart"
+		dart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(dart)
 	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _wide() else ROW)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(leave)
@@ -1217,8 +1225,6 @@ func _on_yielded(_e: Dictionary) -> void:
 	if battle.fed > 0:
 		await _say(texts.t("offer_fed"))
 	await _say(texts.t("offer_clean" if battle.clean else "offer_fallen"))
-	if battle.lucky > 0.0 and LillomonBattle.catchable(battle.yielded):
-		await _say(texts.t("offer_dart"))
 
 
 func _on_untreated(_e: Dictionary) -> void:

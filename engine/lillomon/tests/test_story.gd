@@ -438,13 +438,20 @@ func test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_thro
 
 
 ## Fights the wild fight on screen to its end, offering a basket of seeds when the creature yields.
-func _win_and_offer() -> void:
+func _win_and_offer(with_dart: bool) -> void:
 	game.save.bag["pipas"] = 3
 	for i in 20000:
 		if not game.battle_view.visible:
 			break
 		if not game.battle_view._busy:
 			var battle: LillomonBattle = game.battle_view.battle
+			if battle.yielded != null:
+				var button := game.battle_view._menu.find_child("Dart", true, false) as Button
+				assert_eq(button != null, battle.dart_helps(), "the dart has a button of its own while it would help")
+				if with_dart and button != null:
+					button.pressed.emit()
+					assert_eq(battle.lucky, battle.dart, "pressing it throws it")
+					await get_tree().process_frame
 			game.battle_view._choose(LillomonBattle.ITEM + "pipas" if battle.yielded != null else LillomonBattle.best_choice(battle.mine, battle.foe))
 		await get_tree().process_frame
 	await _play(_free)
@@ -473,10 +480,16 @@ func test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_
 	await _play(func() -> bool: return game.battle_view.visible)
 	assert_eq(game.battle_view.battle.foe.species, LillomonBestiary.drawn(LillomonMaps.MAPS[map].rare), "the first meeting of the day is the rare one")
 	assert_eq(game.save.flags.get(game.WHISTLE_DAY), 500)
-	assert_eq(game.battle_view.battle.lucky, game.DART_PULL, "and the dart is ready for the first offer")
-	assert_false(game.save.flags.has(game.DART_DAY), "which is not spent until a treat is offered")
-	await _win_and_offer()
-	assert_eq(game.save.flags.get(game.DART_DAY), 500, "the offer spends it")
+	assert_eq([game.battle_view.battle.dart, game.battle_view.battle.lucky], [game.DART_PULL, 0.0], "and the dart is there to throw, not thrown")
+	await _win_and_offer(false)
+	assert_false(game.save.flags.has(game.DART_DAY), "an offer without it leaves it for another")
+	game.save.heal()
+	var wild := LillomonMonster.new("liebarro", 2)
+	wild.hp = 1
+	game._fight(wild, true, "")
+	await get_tree().process_frame
+	await _win_and_offer(true)
+	assert_eq(game.save.flags.get(game.DART_DAY), 500, "the offer it goes with spends it")
 	game.save.heal()
 	for i in 600:
 		if game.battle_view.visible:
@@ -485,8 +498,8 @@ func test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_
 		game._stepped(grass)
 		await get_tree().process_frame
 	assert_true(game.battle_view.visible)
-	assert_eq(game.battle_view.battle.lucky, 0.0, "one offer a day has it")
-	await _win_and_offer()
+	assert_eq(game.battle_view.battle.dart, 0.0, "one offer a day has it")
+	await _win_and_offer(false)
 
 
 ## True when the person `id` of `map`, spoken to about the Big Match, joined it.

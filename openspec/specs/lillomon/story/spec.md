@@ -991,9 +991,11 @@ held and the line-ups gone both ways, the last matchday is played: the player ch
 help after being told that the one helped gives his prize now and the other's comes a season
 later, a season being so many more creatures shown. The scout's prize is a whistle: once a day
 the first meeting in the grass of a place that has a rare creature is with it. The rival's is a
-dart: once a day the first treat offered to a wild creature has a fixed share added to its
-chance, which makes no offer certain and does nothing for a kind that never joins or a
-legendary. Nobody here fights, and none of it is needed for the road.
+dart: once a day, on the screen where a treat is offered to a wild creature, a button of its own
+throws it and adds a fixed share to the chance of the next offer; the button shows only while
+the dart is unused that day and would change an offer, an offer made without it leaves it for
+another, and it makes no offer certain and does nothing for a kind that never joins or a
+legendary. The whistle says on screen when it has acted. Nobody here fights, and none of it is needed for the road.
 
 #### Scenario: shown, not given
 - **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
@@ -1003,7 +1005,7 @@ legendary. Nobody here fights, and none of it is needed for the road.
 
 #### Scenario: the whistle and the dart
 - **WHEN** the whistle is held and grass with a rare creature is walked **THEN** the day's first meeting there is with the rare one
-- **WHEN** the dart is held **THEN** the day's first offer has its share added, and the next has not
+- **WHEN** the dart is held **THEN** the offer screen has its button, an offer made without pressing it does not spend it, the offer made after pressing it does, and that day no other offer has it
 - *Verifies:* `test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_first_offer`
 
 ### Requirement: Three games side by side

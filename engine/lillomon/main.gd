@@ -373,6 +373,12 @@ func _ready() -> void:
 ## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.
 func _beat_for_the_picture(beaten: LillomonMonster) -> void:
 	await get_tree().create_timer(1.5).timeout
+	while not battle_view.visible or battle_view.battle == null or battle_view.battle.foe != beaten:
+		await get_tree().create_timer(0.2).timeout
+	if LilloArgs.has("--yielded", OS.get_cmdline_user_args()):
+		battle_view.battle.yielded = beaten
+		battle_view._fill_menu()
+		return
 	battle_view._choose(LillomonBattle.best_choice(save.lead(), beaten))
 
 
@@ -2228,7 +2234,7 @@ func _fight(against: Variant, wild: bool, opening: String, leader := false, trai
 	if wild:
 		battle.fed = save.fed(foes[0].species)
 		if save.flags.get("has_dardo", false) and int(save.flags.get(DART_DAY, -1)) < _day() and not LillomonBestiary.SPECIES[foes[0].species].get("legend", false):
-			battle.lucky = DART_PULL
+			battle.dart = DART_PULL
 	if champion:
 		battle.set_up("hard", true)
 	else:
