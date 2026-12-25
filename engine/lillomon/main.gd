@@ -173,6 +173,8 @@ var _waking := false
 ## True while the fight is one whose loss leaves the player where they stand, healed.
 var _stays := false
 ## What is told on waking instead of the usual line; "" for the usual one.
+## True while the end of the Way is being told: no goal, map, pad or Team button over the scene.
+var _staged := false
 ## The old ones still crossing the square at the end of the Way.
 var _crossing: Array = []
 var _wake_says := ""
@@ -677,7 +679,7 @@ func _show_goal() -> void:
 	goal.text = "▸ " + screens.goal_line(save)
 	if goal.text != said:
 		_seat_place()
-	goal.visible = in_world and not battle_view.visible and not screens.visible
+	goal.visible = in_world and not battle_view.visible and not screens.visible and not _staged
 
 
 func _announce() -> void:
@@ -1327,6 +1329,11 @@ func _challenge(who: Dictionary) -> void:
 ## has none, and the closing screen.
 func _end_the_way() -> void:
 	var hurried := battle_view._hurried()
+	_staged = true
+	pad.release()
+	pad.visible = false
+	team_button.visible = false
+	_show_goal()
 	for scene: String in ENDING.slice(0, ENDING_STOPS):
 		await _say("", "", scene)
 	world.locked = true
@@ -1362,6 +1369,7 @@ func _end_the_way() -> void:
 		if is_instance_valid(shape):
 			world.fade_shape(shape)
 	_crossing.clear()
+	_staged = false
 	_keep()
 	await _demo_end()
 

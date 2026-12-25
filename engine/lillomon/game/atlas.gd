@@ -34,7 +34,7 @@ const GOALS := {
 	"goal_mejorada": ["mejorada", []], "goal_stamp2": ["taller", [6, 2]], "goal_torrejon": ["torrejon", []], "goal_stamp3": ["parque", [15, 2]],
 	"goal_paracuellos": ["paracuellos", []], "goal_cantil": ["control", [5, 2]], "goal_viveros": ["berrocales", []],
 	"goal_alcala": ["alcala", []], "goal_claustro": ["claustro", [6, 2]], "goal_galerias": ["galerias", []],
-	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_hogaza": ["tahona", [5, 2]], "goal_rivas": ["rivas", []], "goal_carrizo": ["observatorio", [5, 2]], "goal_vallecas": ["villa", []], "goal_barrio": ["bar", [1, 2]], "goal_feria": ["lago", []], "goal_noria": ["noria", [11, 5]], "goal_sol": ["sol", []], "goal_etapa": ["sol", [14, 4]], 
+	"goal_santos": ["lossantos", []], "goal_yeso": ["yeseria", [5, 2]], "goal_meco": ["meco", []], "goal_hogaza": ["tahona", [5, 2]], "goal_rivas": ["rivas", []], "goal_carrizo": ["observatorio", [5, 2]], "goal_vallecas": ["villa", []], "goal_barrio": ["bar", [1, 2]], "goal_feria": ["lago", []], "goal_noria": ["noria", [11, 5]], "goal_sol": ["sol", []], "goal_etapa": ["sol", [14, 4]], "goal_casa_luisin": ["luisin", []], 
 }
 
 
