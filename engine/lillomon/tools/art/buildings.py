@@ -345,7 +345,7 @@ def small(creature, tall, wide=None):
 
 
 INK = (52, 44, 66, 255)
-FAN_POSTERS = (("chisparron", (250, 214, 110), (226, 120, 70), 30, 46, 0), ("trasnochon", (150, 200, 230), (70, 96, 170), 28, 40, 8))
+FAN_POSTERS = (("chisparron", (122, 136, 162), (236, 190, 60), 30, 46, 0), ("trasnochon", (150, 200, 230), (70, 96, 170), 28, 40, 8))
 FAN_FIGURES = (("chispin", "cangrillo", "lagarroca"), ("parlotin", "ciguin", "cardillo"), ("nocturcio", "lucerna", "barbillo"))
 
 

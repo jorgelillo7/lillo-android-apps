@@ -8,7 +8,7 @@ The top row is the person seen from the front and then facing right, the bottom 
 and then facing left; each view is standing, one step, the other step. The template lays a
 mannequin in every box, built from the person's entry in tools/generate_actors.py (build, skin,
 hair and clothes): a head box and a body box in the proportions of the build, which is what tells
-a child from an adult from an elder. The approved hero goes with every request as the second
+a short one from a grown-up from an elder. The approved hero goes with every request as the second
 reference, so the whole cast shares her pixel size, outline and shading.
 
 The hero herself (chica) was drawn first, in two sheets of two views and frames of 32 x 48;
@@ -47,23 +47,36 @@ SHADOW = (42, 43, 53, 102)
 
 ## build -> (height, head height, head width, body width) in art pixels, hair included in the head.
 BUILDS = {
-    "child": (44, 22, 20, 16),
-    "teen": (48, 20, 20, 16),
+    "short": (44, 22, 20, 16),
+    "slight": (48, 20, 20, 16),
     "adult": (52, 19, 18, 18),
     "tall": (56, 19, 18, 18),
     "heavy": (52, 19, 20, 24),
     "elder": (48, 18, 18, 18),
+    "small": (38, 20, 19, 15),
+    "grown-up": (52, 19, 18, 18),
+    "stout grown-up": (52, 19, 20, 24),
+    "tall grown-up": (56, 19, 18, 18),
+    "small grown-up": (46, 16, 16, 16),
 }
 PROPORTIONS = {
-    "child": "a child, about two heads tall: a big round head on a small body",
-    "teen": "a teenager, a little over two heads tall",
-    "adult": "an adult, about two and three quarter heads tall: clearly taller than a child, with a smaller head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
-    "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
-    "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT a child and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "short": "short, about two heads tall: a big round head on a small body",
+    "slight": "slight of build, a little over two heads tall",
+    "adult": "an adult, about two and three quarter heads tall: clearly taller than the short ones, with a smaller head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "tall": "a tall adult, about three heads tall: long legs, a small head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "heavy": "a stout adult, about two and three quarter heads tall, broad in the shoulders and the waist This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
     "elder": "an elderly person, shorter than the other adults, the back a little stooped and the head carried forward",
+    "small": "very short, clearly shorter than the other short ones, a big round head on a short little body, as the mannequin shows",
+    "grown-up": "a grown-up, about two and three quarter heads tall: clearly taller than the short ones, with a smaller head for the body This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "stout grown-up": "a stout grown-up, about two and three quarter heads tall, broad in the shoulders and the waist with a round belly, as broad as the mannequin. This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "tall grown-up": "a tall slim grown-up, about three heads tall: long legs, a small head for the body. This is NOT one of the short ones and must not look like the hero: the head is small, about a third of the height, and the legs are long, as the mannequin shows",
+    "small grown-up": "a small grown-up, shorter than the other grown-ups but with a grown-up's proportions, standing very straight with the chin up: a small head, about a third of the height, as the mannequin shows. This is NOT one of the short ones and must not look like the hero",
 }
 ## The people whose build the game's story fixes, whatever the code drawing used.
-BUILD_OF = {"chica": "child", "chico": "child", "rival": "child"}
+BUILD_OF = {"chica": "short", "chico": "short", "rival": "short", "gabriel": "small", "arturo": "small",
+            "primo_ruben": "grown-up", "primo_fabio": "grown-up",
+            "sereno": "grown-up", "fermin": "stout grown-up", "marga": "grown-up", "elvira": "grown-up",
+            "presidente": "small grown-up", "javi": "grown-up", "diego": "tall grown-up", "manu": "grown-up"}
 
 STYLE = (
     "Pixel art walk-cycle sprite sheet of one character for the overworld map of a 16-bit handheld role-playing game, "
@@ -133,6 +146,7 @@ OUTFITS = {"hoodie": "a {top} hoodie and {legs} trousers", "jacket": "a {top} ja
            "robe": "a long {top} robe with {detail} trim", "apron": "a {detail} apron over a {top} shirt and {legs} trousers",
            "shorts": "a {top} t-shirt and {legs} shorts", "shawl": "a {top} shawl over a {legs} skirt", "skirt": "a {top} top and a {legs} skirt",
            "suit": "a {top} suit with a {detail} tie", "kit": "a {top} sports kit with {legs} shorts",
+           "greatcoat": "a long {top} coat down to the knees over {legs} trousers",
            "apron_dress": "a {top} dress under a {detail} apron", None: "a {top} top and {legs} trousers"}
 EXTRAS = {"pack": "a {} backpack", "cane": "a walking cane", "moustache": "a moustache", "badge": "a small badge on the chest", "glasses": "glasses",
           "scarf": "a {} scarf", "bag": "a {} handbag", "beard": "a beard", "staff": "a wooden staff", "crook": "a shepherd's crook",
@@ -144,11 +158,70 @@ WHO = {
     "chico": "the game's hero as a boy of about twelve, bright and eager",
     "rival": "the hero's rival, a cocky child of about twelve",
     "madre": "the hero's mother, warm, in her forties",
-    "luisin": "Luisín, the champion of the local league, a big broad-shouldered stocky man of about thirty, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a crisp white button-up shirt with an open collar, a small gold league pin on the chest and a thick knitted plain solid cobalt blue champion's scarf with no stripes and no pattern, a short gold fringe at the tip of each end wrapped round his neck like a collar, its two short ends hanging over the front of the shirt, clearly a scarf and not a tie",
+    "luisin": "Luisín, the local champion, a big broad-shouldered stocky man, cool and confident, with short dark hair and a receding hairline, a full thick dark beard, a crisp white button-up shirt with an open collar, a small gold league pin on the chest and a thick knitted plain solid cobalt blue champion's scarf with no stripes and no pattern, a short gold fringe at the tip of each end wrapped round his neck like a collar, its two short ends hanging over the front of the shirt, clearly a scarf and not a tie",
     "tere": "Aunt Tere, a cheerful stout woman farmer in her sixties: clearly a woman, with a round rosy face, a grey braid over one shoulder, a full bust and wide hips, as broad as the mannequin",
     "lider": "Hilaria, the master weaver who leads the town's trainers, elegant, in her fifties",
     "vet": "the town vet, kind and brisk", "veterinaria": "a vet at the clinic", "tendero": "a grocer", "tendera": "a shopkeeper", "tendero2": "a greengrocer",
     "abuelo": "a village grandfather", "abuela": "a village grandmother",
+    "amaya": ("a calm bookish character, slight of build, with light brown hair up in a short messy ponytail with a red bow, a pink tartan shirt, "
+        "a long green patchwork skirt down to her feet, brown boots, an open book held in her hands"),
+    "ruben": ("a cocky cheerful character, slight of build, with light sandy-brown tousled hair (brown, never red or ginger) and a long fringe, a plain red T-shirt with a small orange "
+        "flame shape on the chest, light blue jeans, bright blue trainers, a small build of coloured building bricks in one hand"),
+    "bruno": ("a deadpan character, short and slight, with short brown curly hair, a light blue striped shirt, beige trousers, dark trainers, "
+        "holding a plain orange handheld game console in both hands"),
+    "emma": ("a cheerful lively character, slight of build, with dark blond hair in one big round bun on top of her head with a black ribbon, "
+        "a dot of green and red face paint by one eye, a loose black long-sleeved top, loose black trousers with a thin "
+        "gold belt, bright multicoloured trainers, a plain phone held in one hand; the black clothes keep a lighter grey edge"),
+    "gabriel": ("a very short character, the shortest of everyone, with a mop of light sandy-brown curls (brown, never red or ginger), a light blue shirt a bit too big, "
+        "beige trousers, dark shoes, a long plain wooden stick held upright in one hand"),
+    "amparo": ("Amparo, a retired air-traffic controller in her sixties who leads a town's trainers and still talks like the tower: a neat silver bob, a slim headset with a small microphone resting round her neck, a navy cardigan over a white blouse, a sky-blue neckerchief, a small paper-aeroplane brooch, grey trousers, sensible shoes, binoculars hanging on a strap"),
+    "fulgencio": ("Fulgencio, the old beadle of a university, who has every key and turns off every light: a thin upright man in his late sixties, bald on top with a short fringe of white hair round the sides, bushy white eyebrows, a neat white moustache, small round gold-rimmed spectacles, a long deep brick-red porter's jacket with one row of plain round brass buttons and no badge, crest or emblem, a white shirt and a plain dark grey tie, charcoal grey trousers, polished black shoes, a big iron ring of old keys hanging from his belt at his hip, an old brass lantern carried low in one hand at his side, the same lantern in the same hand in all twelve frames"),
+    "casimiro": ("Casimiro, the plasterer of a hill village who has plastered every white wall in sight, unhurried and dry-humoured: a broad, sturdy, sun-weathered man in his fifties with thick forearms, short dark hair greying at the temples under a dark brown flat cap, grey stubble on a square jaw, a plain cream short-sleeved work shirt, faded denim-blue work dungarees, both dusted and spattered with white plaster from cap to boots, tan leather work boots white with dust, a flat steel plastering trowel with a wooden handle held low in one hand, the same trowel in the same hand in all twelve frames"),
+    "arturo": ("a very short character, cheerful with a big grin, short brown hair, a red cape tied at the neck and hanging down his back over a navy blue sweatshirt with one plain five-point yellow star on the chest and nothing else on it, grey trousers, white trainers, a model boat built of plain red and white blocks with no logo and no text held up proudly in both hands, the boat held in both hands in front of his chest in all twelve frames, the cape behind him"),
+    "reme": ("Reme, who keeps the bird hide of a lagoon and asks everyone for silence: clearly a woman, a wiry woman in her sixties with a short grey bob under an olive bucket hat, small binoculars on a strap round her neck, a khaki field vest with many pockets over a cream shirt, dark green trousers tucked into green rubber boots, a small field notebook in one hand, calm sharp eyes and a half smile, the notebook in the same hand in all twelve frames"),
+    "candela": ("Candela, the baker of a farming town who has the first oven lit before dawn, cheerful and sturdy: clearly a woman, a sturdy cheerful baker of about fifty with a round rosy face and a wide smile, chestnut hair gathered under a white headscarf, the sleeves of a brick-red blouse rolled to the elbows, forearms dusted white with flour, a long white apron dusted with flour over brown trousers, brown shoes, a round golden loaf of bread held low against her hip in one hand, the same loaf in the same hand in all twelve frames"),
+    "sereno": ("Nicasio, the night watchman who keeps the closed fairground by the lake and leads its trainers, stern and tired: clearly a grown-up man, tall and thin, a long dark navy coat buttoned down to his knees, a dark peaked cap, a grey moustache, a stern tired face, a ring of big iron keys hanging at his belt, a lit torch held in his right hand in all twelve frames, its warm beam pointing forward, never put down; no badge, no lettering"),
+    "primo_ruben": ("Rubén, one of two cousins who run the darts at a neighbourhood bar, relaxed and easy-going: clearly a "
+        "grown-up man, dark hair combed straight back into a small bun at the back of his head, a full dark beard, a plain "
+        "cream T-shirt with no print, blue jeans, brown shoes, nothing in his hands"),
+    "primo_fabio": ("Fabio, his cousin, with an easy half smile: clearly a grown-up man, thick dark curly hair, clean-shaven, "
+        "an open black hooded jacket with thin white piping down the front edges and along the sleeves over a plain black "
+        "T-shirt with no print, dark trousers, white trainers, nothing in his hands"),
+    "fermin": ("the foreman of a town hall's works office, bossy and hearty: clearly a grown-up man, heavy and broad with a "
+        "round belly, a ruddy cheerful face, short dark hair under a plain white site helmet, a dark grey suit with the jacket "
+        "open over a white shirt and a red tie, black shoes, a big rolled-up pale blue paper plan tucked under his left arm in "
+        "all twelve frames, never put down; no badge, no lettering, no logo"),
+    "marga": ("a strict registry clerk of a town hall: clearly a grown-up woman, thin and upright, brown hair in a tight bun, "
+        "glasses with a thin gold chain hanging from them round her neck, a plum cardigan with black sleeve protectors over "
+        "the forearms, a grey skirt, dark shoes, a small wooden rubber stamp with a round knob held in each hand in all twelve "
+        "frames, never put down; the stamps are plain, no letters, no badge"),
+    "elvira": ("a brisk parks clerk of a town hall: clearly a grown-up woman, chestnut hair in a ponytail, a dark green "
+        "quilted waistcoat over a cream shirt, khaki trousers, brown boots, a small green metal watering can held low in her "
+        "right hand and a clipboard with a blank sheet in her left hand in all twelve frames, never put down; no badge, no "
+        "lettering"),
+    "presidente": ("the senior clerk of a town hall, very formal and proud: clearly a grown-up man, small but very upright, "
+        "neat white hair combed back and a thick white moustache, a dark charcoal three-piece suit with a waistcoat and a plum "
+        "tie, a fountain pen clipped in the breast pocket, black shoes, a huge wooden rubber stamp as big as his head held in "
+        "both hands in front of his chest in all twelve frames, never put down; no badge, no sash, no flag, no emblem, no "
+        "lettering"),
+    "javi": ("a cheerful sporty grown-up man: short black hair a little tousled, a thin moustache and a hint of stubble, a "
+        "wide friendly smile, sunglasses pushed up on his head, a plain coral padel shirt, a soft pinkish orange, with teal "
+        "sleeves and thin yellow piping, not a football kit: no crest, no number, no stripes, no print; navy shorts, white "
+        "trainers, a white wristband, a plain dark grey padel racket with no logo held low in his right hand, its head "
+        "hanging beside his knee; the racket is in his right hand in every one of the twelve frames, the walking ones "
+        "too, never put down and never hidden"),
+    "diego": ("a cheerful grown-up man who always has an idea: tall and slim, very short dark hair, a neat short goatee, a "
+        "bright smile, a plain navy T-shirt with no print, cream shorts, white trainers with a small red detail and no logo, "
+        "a light-blue sports watch, a blue folder with sheets of coloured bar charts sticking out held under his left arm in "
+        "all twelve frames, never put down; no lettering"),
+    "manu": ("an easy-going grown-up man: chin-length brown hair with a fringe, a short brown beard, an easy smile, a "
+        "short-sleeved open-collar shirt with a black and white speckled print, black shorts, pale trainers with no logo, a "
+        "small black bag worn across the chest on a strap, a round brown mate gourd with a metal straw held in his right hand "
+        "and a small closed notebook in his left hand in all twelve frames, never put down; no lettering, no logo"),
+    "maquetista": ("Máximo, the fussy proud model maker of sixty who leads the town's trainers: short neat grey hair, a short "
+        "grey beard, round glasses pushed up on his forehead, a moss-green workshop coat down to his knees with pencils in "
+        "the breast pocket, brown trousers, a tiny model tower held in his right hand against his chest in all twelve frames, "
+        "never put down, in the same place in every frame"),
 }
 
 
@@ -297,6 +370,118 @@ def tailed(frame, sway):
     return frame
 
 
+def _cells(sheet):
+    """The boxes of the frames of a finished walking sheet, four across and four down."""
+    wide, tall = sheet.width // 4, sheet.height // 4
+    return [(x * wide, y * tall, (x + 1) * wide, (y + 1) * tall) for y in range(4) for x in range(4)]
+
+
+def long_skirt(sheet):
+    """The skirt of every frame drawn down over the legs to the boots, its last row repeated."""
+    px = sheet.load()
+    skirt = lambda c: c[3] == 255 and c[1] >= c[0] - 12 and c[2] < 110 and 90 < c[1] < 200
+    for x0, y0, x1, y1 in _cells(sheet):
+        rows = [y for y in range(y0, y1) if sum(skirt(px[x, y]) for x in range(x0, x1)) >= 4]
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not rows or not solid:
+            continue
+        last, feet = rows[-1], solid[-1]
+        hem = [px[x, last] for x in range(x0, x1)]
+        for y in range(last + 1, feet - 2):
+            for i, colour in enumerate(hem):
+                if colour[3] == 255:
+                    px[x0 + i, y] = colour
+    return sheet
+
+
+def lighter_legs(sheet):
+    """The near-black of the lower half of every frame lifted a step, its outline left as it is."""
+    px = sheet.load()
+    for x0, y0, x1, y1 in _cells(sheet):
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not solid:
+            continue
+        for y in range((solid[0] + solid[-1]) // 2 + 3, solid[-1] + 1):
+            for x in range(x0 + 1, x1 - 1):
+                c = px[x, y]
+                inside = all(px[x + dx, y + dy][3] == 255 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if y0 <= y + dy < y1)
+                if c[3] == 255 and max(c[:3]) < 80 and inside:
+                    px[x, y] = (c[0] + 34, c[1] + 34, c[2] + 44, 255)
+    return sheet
+
+
+def black_hair(sheet):
+    """The dark blue of the top two fifths of every frame turned black: hair and beard the palette cut made navy."""
+    px = sheet.load()
+    for x0, y0, x1, y1 in _cells(sheet):
+        solid = [y for y in range(y0, y1) if any(px[x, y][3] == 255 for x in range(x0, x1))]
+        if not solid:
+            continue
+        for y in range(solid[0], solid[0] + (solid[-1] - solid[0]) * 4 // 10):
+            for x in range(x0, x1):
+                c = px[x, y]
+                if c[3] == 255 and c[2] > c[0] + 8 and max(c[:3]) < 120:
+                    grey = (c[0] + c[1]) // 4 + 14
+                    px[x, y] = (grey + 6, grey + 2, grey, 255)
+    return sheet
+
+
+def torch_right_from_behind(sheet):
+    """Frames seen from behind whose flame is left of the body mirrored, so the torch stays in the right hand."""
+    wide, tall = sheet.width // 4, sheet.height // 4
+    for f in range(4):
+        box = (f * wide, 2 * tall, (f + 1) * wide, 3 * tall)
+        frame = sheet.crop(box)
+        px = frame.load()
+        flame = [x for y in range(tall) for x in range(wide) if px[x, y][3] == 255 and px[x, y][0] > 220 and 110 < px[x, y][1] and px[x, y][2] < 110]
+        if flame and sum(flame) / len(flame) < wide / 2:
+            sheet.paste(frame.transpose(Image.FLIP_LEFT_RIGHT), box)
+    return sheet
+
+
+def held_from_stand(row, is_prop):
+    """A touch: every frame of `row` that drops what the person holds gets it back, with the hand round it, from the
+    standing frame: the box round the pixels `is_prop` finds in the standing frame, one pixel wider, pasted over it."""
+    def touch(sheet):
+        wide, tall = sheet.width // 4, sheet.height // 4
+        stand = sheet.crop((0, row * tall, wide, (row + 1) * tall))
+        def prop(frame):
+            px = frame.load()
+            return [(x, y) for y in range(tall) for x in range(wide) if px[x, y][3] == 255 and is_prop(px[x, y])]
+        held = prop(stand)
+        if not held:
+            return sheet
+        box = (max(min(x for x, _ in held) - 1, 0), max(min(y for _, y in held) - 1, 0),
+               min(max(x for x, _ in held) + 2, wide), min(max(y for _, y in held) + 2, tall))
+        piece = stand.crop(box)
+        for f in range(1, 4):
+            frame = sheet.crop((f * wide, row * tall, (f + 1) * wide, (row + 1) * tall))
+            if len(prop(frame)) < len(held) // 2:
+                sheet.paste(piece, (f * wide + box[0], row * tall + box[1]))
+        return sheet
+    return touch
+
+
+def laid_from_stand(row, frame, box):
+    """A touch: what the standing frame of `row` shows inside `box` (in frame pixels) laid over frame `frame` of the
+    row, only where the standing frame is drawn: a held thing that frame dropped, given back."""
+    def touch(sheet):
+        wide, tall = sheet.width // 4, sheet.height // 4
+        piece = sheet.crop((box[0], row * tall + box[1], box[2], row * tall + box[3]))
+        sheet.alpha_composite(piece, (frame * wide + box[0], row * tall + box[1]))
+        return sheet
+    return touch
+
+
+def pale_blue(c):
+    return c[2] > 150 and c[2] > c[0] + 30
+
+
+## sheet -> what is drawn over it once cut, where the answer reads badly at the size of the map.
+TOUCH = {"diego": black_hair, "amaya": long_skirt, "emma": lighter_legs, "sereno": torch_right_from_behind, "fermin": held_from_stand(0, pale_blue),
+         "javi": laid_from_stand(0, 3, (0, 41, 7, 62))}
+
+
 def cut(name):
     """Reads the person's answer into assets/actors/<name>.png; returns what to report."""
     frames, purities = {}, []
@@ -316,7 +501,7 @@ def cut(name):
                 frames[VIEWS[row][group]] = []
                 for f in range(3):
                     frames[VIEWS[row][group]].append(settled(picture, box(row, group, f), FRAME, FEET))
-    sheet_of(frames).save(OUT / f"{name}.png")
+    TOUCH.get(name, lambda sheet: sheet)(sheet_of(frames)).save(OUT / f"{name}.png")
     stand = frames["down"][0]
     tall = stand.getbbox()[3] - stand.getbbox()[1]
     return f"{name}: {'mascot' if name == MASCOT else build_of(name)}, {tall} px tall, purity {min(purities):.2f}"

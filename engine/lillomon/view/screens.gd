@@ -12,10 +12,23 @@ signal starter_chosen(species: String)
 signal team_closed
 signal shop_closed
 signal demo_closed
+signal lillostela_closed
 signal speed_changed
 
 ## The side of a creature in the record of the first win over the champion: its picture, one to one.
 const RECORD_CREATURE := 64.0
+## The Lillostela's sheet and where things go on it, in its own pixels: the title's band, the
+## band of who, the place of how long, the first ring's corner, the step between rings and a ring's side.
+const LILLOSTELA := Vector2(360, 480)
+const LILLOSTELA_TITLE := Rect2(48, 39, 264, 39)
+const LILLOSTELA_NAME := Rect2(48, 92, 264, 28)
+const LILLOSTELA_TIME := Rect2(48, 412, 220, 30)
+## Where the mention of the three legendaries goes, under who.
+const LILLOSTELA_MENTION := Rect2(48, 121, 264, 24)
+const LILLOSTELA_FIRST := Vector2(48, 150)
+const LILLOSTELA_STEP := Vector2(96, 90)
+const LILLOSTELA_SLOT := 72.0
+
 var texts: LillomonTexts
 ## Whose rematch the goal line tells of, "" for none.
 var rematch := ""
@@ -163,6 +176,7 @@ func back() -> void:
 	team_closed.emit()
 	shop_closed.emit()
 	demo_closed.emit()
+	lillostela_closed.emit()
 
 
 func close() -> void:
@@ -428,7 +442,7 @@ func show_starters() -> void:
 		cards[id] = card
 		card.pressed.connect(func() -> void:
 			chosen.id = id
-			about.text = texts.t("about_" + id)
+			about.text = texts.t("tere_says_" + id) + "\n" + texts.t("about_" + id)
 			about.add_theme_color_override("font_color", LillomonPalette.INK)
 			pick.disabled = false
 			for other in cards:
@@ -567,14 +581,120 @@ func show_pass(save: LillomonSave, places := 9) -> void:
 		named.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		apart.add_child(named)
 		column.add_child(apart)
+		if save.flags.has("stage_seconds"):
+			var when := LillomonWidgets.text(texts.t("stage_record") % texts.played(int(save.flags.stage_seconds)), 20, LillomonPalette.GOLD_INK)
+			when.name = "StageRecord"
+			when.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			column.add_child(when)
 	if not save.champion_record.is_empty():
 		column.add_child(_champion_record(save.champion_record))
+	if save.beat_old_ones():
+		var cup := HBoxContainer.new()
+		cup.name = "OldOnesRecord"
+		cup.alignment = BoxContainer.ALIGNMENT_CENTER
+		cup.add_theme_constant_override("separation", 10)
+		cup.add_child(LillomonWidgets.object("copa", 40))
+		var beaten := LillomonWidgets.text(texts.t("antiguos_record") % texts.played(int(save.flags.get(LillomonSave.OLD_ONES_SECONDS, 0))), 22, LillomonPalette.GOLD_INK, true)
+		beaten.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cup.add_child(beaten)
+		column.add_child(cup)
+	var joined: Array = save.wayfarers()
+	if not joined.is_empty():
+		var way := HBoxContainer.new()
+		way.name = "WayStamps"
+		way.alignment = BoxContainer.ALIGNMENT_CENTER
+		way.add_theme_constant_override("separation", 10)
+		var whole: bool = joined.size() == LillomonMaps.legends().size()
+		var said := LillomonWidgets.text(texts.t("pass_andariegos") + (" · " + texts.t("lillostela_mention") if whole else ""), 22, LillomonPalette.INK, true)
+		said.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		way.add_child(said)
+		for species: String in joined:
+			var mark := TextureRect.new()
+			mark.texture = load("res://assets/stamps/paso_%s.png" % species)
+			mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			mark.custom_minimum_size = Vector2(48, 48)
+			mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			way.add_child(mark)
+		column.add_child(way)
+	if save.won_league():
+		var again := LillomonWidgets.button(texts.t("pass_lillostela"), func() -> void: show_lillostela(save, true), 24, 56)
+		again.name = "SeeLillostela"
+		again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		again.custom_minimum_size.x = 320.0
+		column.add_child(again)
+	var gang: Array = LillomonMaps.graded()
+	var beaten: Array = gang.filter(func(id: String) -> bool: return save.flags.get("beat_" + id, false))
+	if not beaten.is_empty():
+		var pins := LillomonWidgets.text(texts.t("pass_pins") % [beaten.size(), gang.size(),
+			", ".join(beaten.map(func(id: String) -> String: return texts.t("name_" + id)))], 22, LillomonPalette.INK)
+		pins.name = "Pins"
+		pins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pins.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		LillomonWidgets.fit(pins, 540.0)
+		column.add_child(pins)
 	var hint := LillomonWidgets.text(texts.t("pass_hint"), 22, LillomonPalette.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(hint, 540.0)
 	column.add_child(hint)
-	column.add_child(LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64))
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	for b in [LillomonWidgets.button(texts.t("atlas"), func() -> void: show_atlas(save), 28, 64),
+			LillomonWidgets.button(texts.t("back"), func() -> void: show_team(save), 28, 64)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		foot.add_child(b)
+	column.add_child(foot)
+
+
+## The map of the Corredor: the places seen, where the player is and where the goal lies. Opened
+## from the pass, or `from_world`, by the minimap: back then closes it.
+func show_atlas(save: LillomonSave, from_world := false, page := -1) -> void:
+	_up = Callable() if from_world else func() -> void: show_pass(save)
+	if page < 0:
+		page = LillomonAtlas.sheet_of(save.map)
+	if not visible:
+		_opened_at = Time.get_ticks_msec()
+	var column := _open(LillomonPalette.PAPER)
+	column.add_theme_constant_override("separation", 10)
+	var title := LillomonWidgets.text(texts.t("atlas_title"), 40, LillomonPalette.ACCENT, true)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var aim := LillomonWidgets.text("▸ " + goal_line(save), 22, LillomonPalette.INK, true)
+	aim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aim.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(aim)
+	var view := get_viewport().get_visible_rect().size
+	# What the title, the goal, the hint and the button leave of the screen.
+	var known := LillomonAtlas.known(save)
+	var toward: String = LillomonAtlas.heading(save, save.map).map
+	# Another sheet is offered once the game has been to a place on it, or is sent to one.
+	var pages: Array = []
+	for other in LillomonAtlas.SHEETS.size():
+		if other == page or (toward != "" and LillomonAtlas.sheet_of(toward) == other) \
+				or known.keys().any(func(map: String) -> bool: return LillomonAtlas.sheet_of(map) == other):
+			pages.append(other)
+	if pages.size() > 1:
+		var turn := HBoxContainer.new()
+		turn.name = "Sheets"
+		turn.alignment = BoxContainer.ALIGNMENT_CENTER
+		turn.add_theme_constant_override("separation", 10)
+		for other: int in pages:
+			var tab := LillomonWidgets.button(texts.t("atlas_sheet_%d" % other), func() -> void: show_atlas(save, from_world, other), 20, 44)
+			tab.disabled = other == page
+			turn.add_child(tab)
+		column.add_child(turn)
+	var sheet := LillomonAtlasSheet.new(known, save.map, toward, texts,
+		Vector2(view.x - 96.0, view.y - (386.0 if pages.size() > 1 else 330.0)), page)
+	sheet.name = "Sheet"
+	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.custom_minimum_size.x = maxf(560.0, sheet.custom_minimum_size.x)
+	column.add_child(sheet)
+	var hint := LillomonWidgets.text(texts.t("atlas_hint"), 20, LillomonPalette.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	LillomonWidgets.fit(hint, 540.0)
+	column.add_child(hint)
+	column.add_child(LillomonWidgets.button(texts.t("back"), back, 28, 64))
 
 
 ## The first win over the champion: when, and the team that did it, each creature small over its level.
@@ -608,6 +728,15 @@ func goal_line(save: LillomonSave) -> String:
 		var where: String = LillomonMaps.trainers()[rematch]
 		var who := LillomonMaps.npc(where, rematch)
 		line += "\n▸ " + texts.t("goal_rematch") % [texts.t("name_" + who.get("name", rematch)), texts.t("map_" + where)]
+	if save.dealers_held():
+		line += "\n▸ " + texts.t("deal_goal")
+	var match := save.big_match()
+	if match >= LillomonSave.PARTNERS:
+		line += "\n▸ " + texts.t("partido_goal_ready")
+	elif match >= 0:
+		line += "\n▸ " + texts.t("partido_goal") % match
+	if save.won_league() and save.wayfarers().size() < LillomonMaps.legends().size():
+		line += "\n▸ " + texts.t("andariegos_goal") % save.wayfarers().size()
 	return line
 
 
@@ -644,11 +773,11 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts))
 	who.add_child(chips)
 	if m.don() != "":
-		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don())], 22, LillomonPalette.INK)
+		var don := LillomonWidgets.text(texts.t("don_line") % [texts.t("don_" + m.don()), texts.t("don_about_" + m.don() + ("_awake" if m.awake() else ""))] + ("" if m.awake() else " " + texts.t("don_sleeps") % LillomonMonster.DON_WAKES), 22, LillomonPalette.INK)
 		don.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		LillomonWidgets.fit(don, 330.0)
 		who.add_child(don)
-	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament), 22, LillomonPalette.MUTED)
+	var temper := LillomonWidgets.text(texts.t("temper_about_" + m.temperament) + " " + texts.t("temper_hour_" + m.temperament), 22, LillomonPalette.MUTED)
 	temper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	LillomonWidgets.fit(temper, 330.0)
 	who.add_child(temper)
@@ -673,7 +802,7 @@ func show_summary(save: LillomonSave, index: int) -> void:
 	xp.value = m.xp
 	left.add_child(xp)
 	var left_to_go := LillomonWidgets.text(texts.t("max_level") if m.level >= LillomonMonster.MAX_LEVEL
-		else texts.t("xp_left") % [m.xp_to_next() - m.xp, m.level + 1], 22, LillomonPalette.MUTED)
+		else texts.t("xp_left") % [maxi(1, m.xp_to_next() - m.xp), m.level + 1], 22, LillomonPalette.MUTED)
 	left_to_go.custom_minimum_size.y = 30
 	left.add_child(left_to_go)
 	var right := VBoxContainer.new()
@@ -806,6 +935,71 @@ func show_techniques(save: LillomonSave, index: int, picked: Array = []) -> void
 
 
 ## The end of the demo: thanks, how the game went, and a button that shares it with questions to answer.
+## The Lillostela over the whole screen: the sheet, the nine stamps in its rings, who walked the
+## Way and for how long. It waits for the button, then says `lillostela_closed`.
+func show_lillostela(save: LillomonSave, from_pass := false) -> void:
+	for child in get_children():
+		child.queue_free()
+	visible = true
+	if from_pass:
+		_up = func() -> void: show_pass(save)
+	var back := ColorRect.new()
+	back.color = LillomonPalette.INK.darkened(0.45)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var view := get_viewport().get_visible_rect().size
+	var scale := maxf(1.0, floorf(minf(view.x * 0.94 / LILLOSTELA.x, (view.y - 120.0) / LILLOSTELA.y) * 4.0) / 4.0)
+	var sheet := TextureRect.new()
+	sheet.name = "Lillostela"
+	sheet.texture = load("res://assets/ui/lillostela.png")
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sheet.stretch_mode = TextureRect.STRETCH_SCALE
+	add_child(sheet)
+	sheet.size = LILLOSTELA * scale
+	sheet.position = Vector2((view.x - sheet.size.x) / 2.0, maxf(12.0, (view.y - 100.0 - sheet.size.y) / 2.0))
+	for band: Array in [[LILLOSTELA_TITLE, texts.t("stamp_" + LillomonSave.CHAMPION_STAMP), 26, LillomonPalette.GOLD_INK, true],
+			[LILLOSTELA_NAME, texts.t("lillostela_of_" + save.hero), 15, LillomonPalette.INK, true],
+			[LILLOSTELA_TIME, texts.played(int(save.flags.get("stage_seconds", save.played))), 15, LillomonPalette.GOLD_INK, true]]:
+		var words := LillomonWidgets.text(band[1], int(band[2] * scale), band[3], band[4])
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		words.clip_text = true
+		sheet.add_child(words)
+		words.position = band[0].position * scale
+		words.size = band[0].size * scale
+	var slot := 0
+	for stamp: String in save.stamps.slice(0, 9):
+		var mark := TextureRect.new()
+		mark.texture = load("res://assets/stamps/%s.png" % stamp)
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.stretch_mode = TextureRect.STRETCH_SCALE
+		mark.name = "LillostelaStamp%d" % slot
+		add_child(mark)
+		mark.size = Vector2.ONE * LILLOSTELA_SLOT * scale
+		mark.position = sheet.position + (LILLOSTELA_FIRST + Vector2(slot % 3, slot / 3) * LILLOSTELA_STEP) * scale
+		slot += 1
+	if save.wayfarers().size() == LillomonMaps.legends().size():
+		var mention := LillomonWidgets.text(texts.t("lillostela_mention"), int(13 * scale), LillomonPalette.GOLD_INK, true)
+		mention.name = "Mention"
+		mention.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mention.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		sheet.add_child(mention)
+		mention.position = LILLOSTELA_MENTION.position * scale
+		mention.size = LILLOSTELA_MENTION.size * scale
+	var on := LillomonWidgets.button(texts.t("back" if from_pass else "demo_go_on"), func() -> void:
+		if from_pass:
+			show_pass(save)
+		else:
+			lillostela_closed.emit(), 28, 68)
+	on.name = "LillostelaOn"
+	on.custom_minimum_size.x = 320.0
+	on.size = Vector2(320.0, 68.0)
+	on.position = Vector2((view.x - 320.0) / 2.0, minf(view.y - 92.0, sheet.position.y + sheet.size.y + 14.0))
+	add_child(on)
+	on.grab_focus()
+
+
 func show_demo_end(save: LillomonSave, version: String) -> void:
 	var column := _open(LillomonPalette.PAPER)
 	column.add_theme_constant_override("separation", 12)
@@ -931,10 +1125,12 @@ func _choose_for(save: LillomonSave, item: String) -> void:
 	for m in save.party:
 		var row := LillomonWidgets.member(m, texts, false)
 		row.pressed.connect(func() -> void:
+			var before: String = m.species
 			if LillomonItems.use(item, m):
 				save.bag[item] -= 1
-				LillomonSound.play("heal")
-				show_bag(save, texts.t("used_out") % m.name())
+				save.note_owned()
+				LillomonSound.play("heal" if m.species == before else "evolve")
+				show_bag(save, texts.t("used_out" if m.species == before else "evolved") % m.name())
 			else:
 				show_bag(save, texts.t("no_use")))
 		column.add_child(row)
@@ -1091,7 +1287,10 @@ func show_bestiary(save: LillomonSave) -> void:
 	var title := LillomonWidgets.text(texts.t("bestiary"), 40, LillomonPalette.ACCENT, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
-	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.size(), save.caught.size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
+	var legends: Array = LillomonMaps.legends()
+	var old: Array = LillomonBestiary.OLD_ONES
+	var ordinary := func(id: String) -> bool: return not legends.has(id) and not old.has(id)
+	var count := LillomonWidgets.text(texts.t("bestiary_count") % [save.seen.keys().filter(ordinary).size(), save.caught.keys().filter(ordinary).size(), LillomonMaps.locals().size()], 24, LillomonPalette.MUTED)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(count)
 	var scroll := ScrollContainer.new()
@@ -1099,14 +1298,34 @@ func show_bestiary(save: LillomonSave) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(0, view.y - (300.0 if wide else 380.0))
 	column.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 6 if wide else 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.add_theme_constant_override("separation", 10)
+	scroll.add_child(pages)
+	var grids: Array = []
+	for group in 3:
+		var cards := GridContainer.new()
+		cards.columns = 6 if wide else 3
+		cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards.add_theme_constant_override("h_separation", 8)
+		cards.add_theme_constant_override("v_separation", 8)
+		grids.append(cards)
+	pages.add_child(grids[0])
+	var apart := LillomonWidgets.text(texts.t("bestiary_andariegos") % save.wayfarers().size(), 26, LillomonPalette.ACCENT, true)
+	apart.name = "Wayfarers"
+	apart.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pages.add_child(apart)
+	pages.add_child(grids[1])
+	var met: int = old.filter(func(id: String) -> bool: return save.seen.has(id)).size()
+	if met > 0:
+		var older := LillomonWidgets.text(texts.t("bestiary_antiguos") % met, 26, LillomonPalette.ACCENT, true)
+		older.name = "OldOnes"
+		older.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pages.add_child(older)
+		pages.add_child(grids[2])
 	var number := 0
-	for id in LillomonBestiary.SPECIES:
+	for id: String in LillomonBestiary.SPECIES.keys().filter(ordinary) + legends + (old if met > 0 else []):
+		var grid: GridContainer = grids[2 if old.has(id) else 1 if legends.has(id) else 0]
 		number += 1
 		var known: bool = save.seen.has(id)
 		var card := Button.new()
@@ -1198,6 +1417,11 @@ func show_entry(save: LillomonSave, id: String, number: int) -> void:
 			words.add_child(row)
 		if d.has("branches"):
 			words.add_child(LillomonWidgets.text(texts.t("becomes_by") % d.at, 22, LillomonPalette.MUTED))
+		elif LillomonBestiary.way(id) != "":
+			var hint := LillomonWidgets.text(texts.t("becomes_" + LillomonBestiary.way(id)), 22, LillomonPalette.MUTED)
+			hint.name = "Way"
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			words.add_child(hint)
 		elif d.evolves != "":
 			var next: String = LillomonBestiary.SPECIES[d.evolves].name if save.seen.has(d.evolves) else texts.t("unknown")
 			words.add_child(LillomonWidgets.text(texts.t("becomes") % [next, d.at], 22, LillomonPalette.MUTED))

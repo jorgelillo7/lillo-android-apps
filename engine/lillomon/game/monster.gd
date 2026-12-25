@@ -2,7 +2,11 @@
 class_name LillomonMonster
 extends RefCounted
 
-const MAX_LEVEL := 50
+const MAX_LEVEL := 60
+## The level at which a creature's don wakes and does more.
+const DON_WAKES := 40
+## From this level on every level asks for the same number of fights, not for more each time.
+const XP_KNEE := 32
 ## What each stage adds to a stat, the first the most: a raise that is worth its turn, and repeats
 ## that still do something without one creature sweeping a whole team. Lowering divides by the same.
 const STAGE_STEPS := [0.4, 0.4, 0.3, 0.3, 0.2, 0.2]
@@ -29,6 +33,9 @@ var chosen: Array = []
 var rested := false
 var opened := false
 var primed := false
+## In this fight: how many times it has rested and how many techniques it has used.
+var rests := 0
+var opens := 0
 
 
 func _init(of_species := "ciguin", at_level := 1) -> void:
@@ -56,6 +63,11 @@ func elements() -> Array:
 
 
 ## Its don ("" for none): what it does differently, by its line.
+## True once its don has woken: every don does more from DON_WAKES on.
+func awake() -> bool:
+	return level >= DON_WAKES
+
+
 func don() -> String:
 	return data().get("don", "")
 
@@ -193,6 +205,8 @@ func settle() -> void:
 	rested = false
 	opened = false
 	primed = false
+	rests = 0
+	opens = 0
 
 
 func fainted() -> bool:
@@ -212,13 +226,14 @@ func xp_to_next() -> int:
 
 ## Experience needed to leave level `at`.
 static func xp_to_leave(at: int) -> int:
-	return 10 + at * at * 2
+	return 10 + 2 * at * mini(at, XP_KNEE)
 
 
 ## Adds experience. Returns {levels, evolved_to ("" if not)}; health grows with each level. At
 ## MAX_LEVEL none is kept.
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
+	var down := fainted()
 	xp += amount
 	while level < MAX_LEVEL and xp >= xp_to_next():
 		xp -= xp_to_next()
@@ -226,16 +241,24 @@ func gain(amount: int) -> Dictionary:
 		level += 1
 		hp += max_hp() - before
 		out.levels += 1
-		var d := data()
-		var next := LillomonBestiary.next_of(species, temperament)
-		if next != "" and level >= d.at:
-			var share := float(hp) / max_hp()
-			species = next
-			hp = maxi(1, int(round(max_hp() * share)))
+		if LillomonBestiary.way(species) == "" and level >= int(data().at) and grow():
 			out.evolved_to = species
 	if level >= MAX_LEVEL:
 		xp = 0
+	if down:
+		hp = 0
 	return out
+
+
+## Turns it into its next form, keeping the share of health it had. False when it has none.
+func grow() -> bool:
+	var next := LillomonBestiary.next_of(species, temperament)
+	if next == "":
+		return false
+	var share := float(hp) / max_hp()
+	species = next
+	hp = 0 if share <= 0.0 else maxi(1, int(round(max_hp() * share)))
+	return true
 
 
 func to_dict() -> Dictionary:

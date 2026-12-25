@@ -35,6 +35,24 @@ PROPS = {
     "out of the silhouette, and five or six small curled dead leaves in rust and ochre caught in it. Clearly a thorny "
     "dead plant that stands in the way, chest high: not a flat pile of twigs, not a hay bale, not a nest, not a basket, "
     "not a rock, no green at all."),
+  "mini_torre": ("a waist-high model of a lattice iron tower standing on a small square stone plinth: a slim tapering tower of "
+    "dark slate-grey iron girders with a crossed lattice pattern, one small platform halfway up and a pointed tip, clearly a "
+    "small model on a plinth, taller than it is wide, filling the picture's height."),
+  "mini_arco": ("a knee-high model of a triumphal arch: a squat block of pale cream stone with one big round arch through its "
+    "middle showing the empty space behind, a plain flat cornice on top and a simple carved band, standing on a low step, no "
+    "statues, no letters, no flags."),
+  "mini_molino": ("a waist-high model of a white windmill: a small round whitewashed tower with a conical dark brown roof, a "
+    "tiny dark door and window, and four wooden sails in a cross on its front, taller than it is wide."),
+  "veleta": ("a weathervane on a post: a tall thin dark iron post standing in a small square stone base, near the top a cross "
+    "of four short arms ending in small balls, and on the very top a flat black iron rooster silhouette pointing left, taller "
+    "than it is wide, no letters on the arms."),
+  "bidon": ("a dented blue steel oil drum standing upright: a round barrel of bright cobalt blue steel with two raised ridges "
+    "round it, a round lid with a small cap, one big dent in its side, a few scratches showing grey metal, no text, no logo, "
+    "no symbol."),
+  "palomas": ("three plump grey town pigeons huddled tightly together in one compact group as tall as it is wide, overlapping, "
+    "two in front and one behind and higher, each drawn big and simple with few pixels: a round pale blue-grey body, a darker "
+    "grey wing with one black bar, a green and purple sheen on the neck, a small dark beak, a white eye dot, coral-pink feet. "
+    "Three birds only, no crumbs, nothing else."),
 }
 
 

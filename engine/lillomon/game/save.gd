@@ -51,11 +51,43 @@ var stamps: Array = []
 var rest_map := ""
 var rest_at := Vector2i.ZERO
 
-## The flag of having beaten the league's champion at his house.
+## The flag of having beaten Luisín at his house.
 const CHAMPION_BEATEN := "beat_luisin"
-## The flag of having won the league, and the stamp given for it: on the pass, apart from the
+## The flag of having won the Last Stage, and the stamp given for it: on the pass, apart from the
 ## leaders' stamps, which it is never counted with.
 const LEAGUE_WON := "league_champion"
+## The deals of the park: what each gives back of a stake, in hundredths; how many are made in all
+## and how many lost running end them; and the flags that keep the deal that waits, the counts,
+## and the three being held at Meco and got out.
+const DEALS := {"sistema": 0, "libros": 115, "entradas": 50}
+const DEALS_IN_ALL := 5
+const DEALS_LOST_RUNNING := 3
+const DEAL_KIND := "deal_kind"
+const DEAL_STAKE := "deal_stake"
+const DEAL_DAY := "deal_day"
+const DEALS_MADE := "deals_made"
+const DEALS_LOST := "deals_lost"
+const DEAL_HELD := "deal_held"
+const DEAL_FREED := "deal_freed"
+## The day coins put aside in fights were last paid, and how many that day.
+const COINS_DAY := "coins_day"
+const COINS_GOT := "coins_got"
+## The flag of a legendary that has joined, before its species.
+const WAYFARER := "andariego_"
+const OLD_ONES_BEATEN := "beat_antiguos"
+## The time played when they were first beaten, in seconds.
+const OLD_ONES_SECONDS := "antiguos_seconds"
+## The Big Match: asked for, won, and before a zone, who of it plays.
+const BIG_MATCH := "partido"
+const BIG_MATCH_WON := "beat_partidazo"
+const PARTNER := "partner_"
+const PARTNERS := 8
+## Before a species: how many treats its kind has eaten and left.
+const FED := "fed_"
+## Set when the Last Stage is won, until its ending has been told to the end.
+const ENDING_OWED := "ending_owed"
+## The creature left at a station's counter, with the day it was left: {creature, day}.
+const LOST_CASE := "lost_case"
 const CHAMPION_STAMP := "campeon"
 ## Wild creatures to catch before the rival comes back.
 const CAPTURES_FOR_RIVAL := 3
@@ -63,6 +95,11 @@ const CAPTURES_FOR_RIVAL := 3
 const DAILY := "daily_rematch"
 ## Aunt Tere's pocket money with the first bag.
 const POCKET_MONEY := 30
+
+
+## True once the six the champion keeps at home after the Last Stage are beaten.
+func beat_old_ones() -> bool:
+	return bool(flags.get(OLD_ONES_BEATEN, false))
 
 
 func beat_champion() -> bool:
@@ -100,8 +137,10 @@ func worn_out() -> bool:
 	return party.all(func(m: LillomonMonster) -> bool: return m.fainted())
 
 
-## Takes in a caught creature. Returns true when it joined the party, false when it went to the box.
+## Takes in a caught creature, and with it the trust its kind had gained from treats eaten for
+## nothing. Returns true when it joined the party, false when it went to the box.
 func keep(caught: LillomonMonster) -> bool:
+	flags.erase(FED + caught.species)
 	if party.size() < PARTY_MAX:
 		party.append(caught)
 		return true
@@ -188,12 +227,114 @@ func best_level() -> int:
 	return best
 
 
+## Pays `coins` put aside in a fight won on `day`, up to `most` a day. Returns what was paid.
+func take_coins(coins: int, day: int, most: int) -> int:
+	if day > int(flags.get(COINS_DAY, -1)):
+		flags[COINS_DAY] = day
+		flags[COINS_GOT] = 0
+	var paid := clampi(coins, 0, most - int(flags.get(COINS_GOT, 0)))
+	if paid > 0:
+		flags[COINS_GOT] = int(flags.get(COINS_GOT, 0)) + paid
+		money += paid
+	return paid
+
+
+## What a deal of `kind` gives back of `stake` coins.
+static func deal_returns(kind: String, stake: int) -> int:
+	var back: int = stake * int(DEALS[kind]) / 100
+	return maxi(stake + 1, back) if int(DEALS[kind]) > 100 else back
+
+
+## Puts `stake` coins into the deal `kind` on `day`: its result is told from the next day on.
+func deal(kind: String, stake: int, day: int) -> void:
+	money -= stake
+	flags[DEAL_KIND] = kind
+	flags[DEAL_STAKE] = stake
+	flags[DEAL_DAY] = day
+	flags[DEALS_MADE] = int(flags.get(DEALS_MADE, 0)) + 1
+	flags[DEALS_LOST] = int(flags.get(DEALS_LOST, 0)) + 1 if deal_returns(kind, stake) < stake else 0
+
+
+## True when a deal's result waits to be told on `day`.
+func deal_due(day: int) -> bool:
+	return str(flags.get(DEAL_KIND, "")) != "" and day > int(flags.get(DEAL_DAY, -1))
+
+
+## Pays the result of the deal that waits. Returns what it paid.
+func settle_deal() -> int:
+	var paid := deal_returns(str(flags[DEAL_KIND]), int(flags.get(DEAL_STAKE, 0)))
+	flags[DEAL_KIND] = ""
+	money += paid
+	return paid
+
+
+## True when the deals are over: so many made, or so many lost running.
+func deals_over() -> bool:
+	return int(flags.get(DEALS_MADE, 0)) >= DEALS_IN_ALL or int(flags.get(DEALS_LOST, 0)) >= DEALS_LOST_RUNNING
+
+
+## True while the three of the deals wait at Meco to be got out.
+func dealers_held() -> bool:
+	return bool(flags.get(DEAL_HELD, false)) and not flags.get(DEAL_FREED, false)
+
+
+## How many have said yes to the Big Match.
+func partners() -> int:
+	return flags.keys().filter(func(flag: String) -> bool: return flag.begins_with(PARTNER)).size()
+
+
+## The Big Match, for the goal's line: -1 when nobody has asked or it has been played, else how
+## many partners there are.
+func big_match() -> int:
+	return partners() if flags.get(BIG_MATCH, false) and not flags.get(BIG_MATCH_WON, false) else -1
+
+
+## The legendaries that have joined, in the order of LillomonMaps.legends().
+func wayfarers() -> Array:
+	return LillomonMaps.legends().filter(func(species: String) -> bool: return bool(flags.get(WAYFARER + species, false)))
+
+
+## How many treats `species` has eaten from the player and left.
+func fed(species: String) -> int:
+	return int(flags.get(FED + species, 0))
+
+
+## Notes that one of `species` ate a treat and left: the next of its kind trusts the player more.
+func feed(species: String) -> void:
+	flags[FED + species] = fed(species) + 1
+
+
+
 ## What the player is after now: [key of its line, how far along, out of how many].
 func goal() -> Array:
 	if not flags.get("rival", false):
 		return ["goal_tere", 0, 0]
+	if stamps.has("barrio"):
+		if won_league():
+			return ["goal_done" if beat_old_ones() else "goal_casa_luisin", 0, 0]
+		if flags.get("beat_sereno", false):
+			return ["goal_etapa" if flags.get(LillomonAtlas.SEEN + "sol", false) else "goal_sol", 0, 0]
+		return ["goal_noria" if flags.get(LillomonAtlas.SEEN + "lago", false) else "goal_feria", 0, 0]
+	if stamps.has("carrizo"):
+		return ["goal_barrio" if flags.get(LillomonAtlas.SEEN + "villa", false) else "goal_vallecas", 0, 0]
+	if stamps.has("hogaza"):
+		return ["goal_carrizo" if flags.get(LillomonAtlas.SEEN + "rivas", false) else "goal_rivas", 0, 0]
+	if stamps.has("yeso"):
+		return ["goal_hogaza" if flags.get(LillomonAtlas.SEEN + "meco", false) else "goal_meco", 0, 0]
+	if stamps.has("claustro"):
+		if not flags.get(LillomonAtlas.SEEN + "galerias", false):
+			return ["goal_galerias", 0, 0]
+		return ["goal_yeso" if flags.get(LillomonAtlas.SEEN + "lossantos", false) else "goal_santos", 0, 0]
+	if stamps.has("cantil"):
+		if flags.get(LillomonAtlas.SEEN + "alcala", false):
+			return ["goal_claustro", 0, 0]
+		return ["goal_alcala" if flags.get(LillomonAtlas.SEEN + "berrocales", false) else "goal_viveros", 0, 0]
+	if stamps.has("maqueta"):
+		return ["goal_cantil" if flags.get(LillomonAtlas.SEEN + "paracuellos", false) else "goal_paracuellos", 0, 0]
+	if stamps.has("chatarra"):
+		return ["goal_stamp3" if flags.get(LillomonAtlas.SEEN + "torrejon", false) else "goal_torrejon", 0, 0]
 	if not stamps.is_empty():
-		return ["goal_done", 0, 0]
+		return ["goal_stamp2" if flags.get(LillomonAtlas.SEEN + "mejorada", false) else "goal_mejorada", 0, 0]
 	if flags.get("rematch", false):
 		return ["goal_stamp" if flags.get("sanfer", false) else "goal_sanfer", 0, 0]
 	if captures < CAPTURES_FOR_RIVAL:
@@ -302,6 +443,11 @@ func rest(map_id: String, spot: Vector2i) -> void:
 ## Everybody down: the team is healed and the player stands where it last rested, or at home.
 func wake() -> void:
 	heal()
+	wake_place()
+
+
+## Stands the player where the team last rested, or at home.
+func wake_place() -> void:
 	if rest_map == "" or rest_map == LillomonMaps.HOME[0]:
 		map = LillomonMaps.HOME[0]
 		at = LillomonMaps.HOME[1]
@@ -331,6 +477,9 @@ func mend() -> bool:
 		for n: Dictionary in LillomonMaps.MAPS[place].npcs:
 			if n.has("stamp") and flags.get("beat_" + n.id, false) and not stamps.has(n.stamp):
 				stamps.append(n.stamp)
+				mended = true
+			if n.has("key") and flags.get("beat_" + n.id, false) and not flags.get("has_" + str(n.key), false):
+				flags["has_" + str(n.key)] = true
 				mended = true
 	if started() and worn_out():
 		wake()
@@ -383,11 +532,6 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			var now: String = LillomonItems.FORMER.get(str(item), str(item))
 			if LillomonItems.ORDER.has(now) and int(carried[item]) > 0:
 				s.bag[now] = int(s.bag.get(now, 0)) + int(carried[item])
-	var where := str(d.get("map", LillomonMaps.START_MAP))
-	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
-	if LillomonMaps.MAPS.has(where) and LillomonMaps.walkable(where, spot):
-		s.map = where
-		s.at = spot
 	s.flags = old_flags if old_flags is Dictionary else {}
 	s.captures = int(d.get("captures", maxi(0, s.party.size() + s.box.size() - 1)))
 	s.fast = bool(d.get("fast", false))
@@ -412,6 +556,13 @@ static func from_dict(d: Dictionary) -> LillomonSave:
 			and LillomonMaps.walkable(str(rest[0]), Vector2i(int(rest[1]), int(rest[2]))):
 		s.rest_map = str(rest[0])
 		s.rest_at = Vector2i(int(rest[1]), int(rest[2]))
+	var where := str(d.get("map", LillomonMaps.START_MAP))
+	var spot := Vector2i(int(d.get("x", LillomonMaps.START.x)), int(d.get("y", LillomonMaps.START.y)))
+	if LillomonMaps.stands(where, spot, s.flags):
+		s.map = where
+		s.at = spot
+	elif d.has("map") and s.started():
+		s.wake_place()
 	return s
 
 

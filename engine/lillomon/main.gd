@@ -1,108 +1,18 @@
-extends Node2D
+extends "res://staging.gd"
 ## Lillomon: wires the rules (game/) to the screens (view/), the story of the beta and input.
 ##
-## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the league is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
-## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--fresh` (ignore the
+## Options after `--`: `--lang=es|en`, `--hero=chica|chico`, `--champion=1` (Luisín is beaten at home), `--record=<seconds>` (beaten then, with the team in hand; with `--at` or `--screen`), `--league=1` (the Last Stage is won), `--rematch=<trainer>` (with `--at` or `--screen`: the stamp held and that trainer beaten, so they ask for today's rematch), `--at=<map>,<x>,<y>` (start in the
+## world with a lillomon), `--screen=heroes|starters|battle|wild|dialog|elements|swap` (the chart; the question after a capture with the team full), `--face=up|down|left|right` (with `--at`: turn that way and press the action), `--breath=<n>` (the party has that much breath), `--hour=<0-23>` (the clock says that hour), `--temper=<temperament>` (every creature a fight brings has it), `--fresh` (ignore the
 ## saved game), and LilloCapture's `--shot=<png> --after=<s>`.
 
-## A beaten wild creature leaves a basket behind one time in this many.
-const BASKET_ONE_IN := 4
-## map -> the tune that plays there.
-const TUNES := {"granja": "campo", "humedal": "campo", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "barrio", "realsitio": "barrio", "puerto": "barrio", "vega": "campo", "catedral": "barrio", "casa": "barrio", "luisin": "barrio"}
-## map -> the picture behind its fights.
-const SCENES := {"granja": "campo", "humedal": "humedal", "canada": "campo", "casco": "barrio", "valleaguado": "barrio",
-	"estacion": "estacion", "realsitio": "barrio", "puerto": "barrio", "vega": "vega", "catedral": "catedral", "casa": "barrio", "luisin": "barrio"}
-## The picture behind a leader's fight, whatever the map: her own hall.
-const LEADER_SCENE := "telar"
-const HOME := LillomonMaps.HOME
-## Where the rival waits at the station for another fight.
-const RIVAL_WAITS_AT := Vector2i(13, 9)
-## The road the rival will not let the player take before their second fight.
-const RIVAL_GUARDS := "canada"
-## The flag of a player whose mother has told them the way from home back to the farm.
-const WAY_TOLD := "way_told"
-## The tunes of a fight, each list from the one wanted to the one that always exists.
-const LEADER_TUNES := ["lider", "rival"]
-const WIN_TUNES := ["victoria"]
-## The days the station's board shows after a quiet spell.
-const QUIET_DAYS := 2
 ## The most one frame adds to the time played, in seconds: the long frame that follows a pause or
 ## the app coming back from the background is not time played.
 const PLAYED_FRAME_MOST := 1.0
-## What the vet charges, what a beaten trainer pays per level of their strongest, and Aunt Tere's
-## pocket money with the first bag.
-const VET_FEE := 10
-const PRIZE_PER_LEVEL := 6
-const POCKET_MONEY := LillomonSave.POCKET_MONEY
-## What the daily rematch pays, whatever the levels: two visits to the vet.
-const REMATCH_PRIZE := 20
-const STAMPS := ["pano", "", "", "", "", "", "", "", ""]
-## How many of each the people of Coslada keep the player stocked with.
-const MUM_BOCATAS := 3
-const TERE_BASKETS := 5
-## The creature the rival has caught by the second fight.
-const RIVAL_SECOND := "nocturcio"
-## The highest his strongest stands in that fight: two under the first leader's.
-const RIVAL_SECOND_MOST := LillomonMaps.LEADER_BASE - 2
-## The league's champion, at home in the Casco: tips first, and a fight for whoever insists.
-const CHAMPION := "luisin"
-## How many times in a row he must be spoken to before he offers a fight; one fewer once his
-## tips have all been heard.
-const CHAMPION_INSISTS := 3
-## The place's name: how far down the screen it is written, the least room a band beside a room
-## must give it, and the gap kept to that band's sides.
-const PLACE_TOP := 128.0
-const PLACE_BAND := 180.0
-const PLACE_MARGIN := 24.0
-## Between the name and the goal's line when both are seated beside a room.
-const PLACE_GAP := 12.0
-## The mascot, where it waits in Valleaguado until it joins the player, and the level it joins at.
-const MASCOT := "parlotin"
-const MASCOT_AT := Vector2i(18, 13)
-const MASCOT_LEVEL := 5
-const RIVAL_PATH := [Vector2i(11, 12), Vector2i(11, 11), Vector2i(11, 10), Vector2i(11, 9), Vector2i(11, 8),
-	Vector2i(11, 7), Vector2i(11, 6), Vector2i(11, 5)]
 
-## key of a saying -> how many times it has been said, so people do not repeat themselves.
-var _spoken := {}
-## Times the champion has been spoken to since the player came in or last had his offer.
-var _insisted := 0
-var texts := LillomonTexts.for_language(OS.get_locale_language())
-var save := LillomonSave.new()
-## The title is what is on screen: back leaves the game only from there.
-var at_title := false
-## Counts the games begun and the returns to the title, so a start left half-way does not go on.
-var _starting := 0
-var world := LillomonWorld.new()
-var layer := CanvasLayer.new()
-var ui := Control.new()
-var pad := LillomonPad.new()
-var dialog := LillomonDialog.new()
-var screens := LillomonScreens.new()
-var battle_view := LillomonBattleView.new()
-var transition := LillomonTransition.new()
-var place: Label
-var team_button: Button
-var _pad_gave_way := false
-var _team_gave_way := false
-var keys := LillomonKeys.new()
-var _backed_at := 0
-var _run_held := false
-var _backed_by := ""
-var goal: Label
-## Steps left on which the tall grass stays quiet.
-var _calm := 0
-var rng := RandomNumberGenerator.new()
-var in_world := false
-## The day the station's board and the daily rematch go by, in place of the phone's; a test sets it.
-var today := -1
-## The day the marks and the goal on screen were made for.
-var _shown_day := -1
-## Returns the hour of the day, 0 to 23; a test and `--hour` set their own.
-var clock := func() -> int: return Time.get_time_dict_from_system().hour
-## True from a lost fight, settled as it ends, until the player wakes.
-var _waking := false
+## Pictures of fights under the sky, and the roofed maps that are open to it: a fight under a roof
+## shows none of the first anywhere else.
+const OPEN_AIR := ["campo", "humedal", "vega", "barrio", "estacion", "maqueta", "pista"]
+const COURTYARDS := ["claustro"]
 
 
 func _ready() -> void:
@@ -154,19 +64,38 @@ func _ready() -> void:
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal.visible = false
 	LillomonWidgets.backed(goal)
-	top.add_child(goal)
+	goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var along := HBoxContainer.new()
+	along.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	along.add_theme_constant_override("separation", 0)
+	top.add_child(along)
+	along.add_child(goal)
+	_minimap_room = Control.new()
+	_minimap_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	along.add_child(_minimap_room)
 	team_button = LillomonWidgets.button(texts.t("team"), _open_team, 26, 84)
 	team_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	team_button.offset_left = -178
-	team_button.offset_right = -22
-	team_button.offset_top = -320
-	team_button.offset_bottom = -236
 	team_button.visible = false
 	ui.add_child(team_button)
+	var corner := MarginContainer.new()
+	corner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(corner)
+	LilloSafeArea.attach(corner)
+	pad.safe = corner
+	_place_team_button()
+	get_viewport().size_changed.connect(_place_team_button)
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_END
+	minimap.visible = false
+	minimap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	minimap.pressed.connect(_open_atlas)
+	corner.add_child(minimap)
 	screens.texts = texts
 	battle_view.texts = texts
 	ui.add_child(battle_view)
 	ui.add_child(screens)
+	darts.texts = texts
+	ui.add_child(darts)
 	ui.add_child(dialog)
 	keys.roots = [dialog, battle_view, screens]
 	keys.talk = dialog
@@ -175,7 +104,7 @@ func _ready() -> void:
 	pad.direction_changed.connect(func(d: Vector2i) -> void: world.held = d)
 	pad.action.connect(_action)
 	pad.player_at = world.player_on_screen
-	pad.keep_clear = [team_button]
+	pad.keep_clear = [team_button, minimap]
 	pad.run = LilloSettings.read("run", true)
 	world.running = pad.run
 	pad.run_switched.connect(func(on: bool) -> void:
@@ -200,6 +129,10 @@ func _ready() -> void:
 		save.hero = LilloArgs.value("--hero", "chica", args)
 	if LilloArgs.has("--champion", args):
 		save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	for flag: String in LilloArgs.value("--flags", "", args).split(",", false):
+		save.flags[flag] = true
+	if LilloArgs.has("--money", args):
+		save.money = int(LilloArgs.value("--money", "0", args))
 	if LilloArgs.has("--league", args):
 		save.flags[LillomonSave.LEAGUE_WON] = true
 	if LilloArgs.has("--party", args):
@@ -212,225 +145,6 @@ func _ready() -> void:
 		_show_title()
 
 
-## Knocks a wild creature down once its fight is on screen, so a screenshot shows the offer.
-func _beat_for_the_picture(beaten: LillomonMonster) -> void:
-	await get_tree().create_timer(1.5).timeout
-	battle_view._choose(LillomonBattle.best_choice(save.lead(), beaten))
-
-
-## Grows the creature that is out into its next form, as a win that earns it would.
-func _evolve_for_the_picture() -> void:
-	await get_tree().create_timer(1.5).timeout
-	var mine: LillomonMonster = battle_view.battle.mine
-	mine.species = LillomonBestiary.SPECIES[mine.species].evolves
-	battle_view._evolve()
-
-
-## Freezes an attack over the fight: `at` is element, flight (0 to 1), mark (0 to 1) and who throws it.
-func _strike_for_the_picture(at: PackedStringArray) -> void:
-	await get_tree().create_timer(1.2).timeout
-	var thrower := "foe" if at.size() > 3 and at[3] == "foe" else "mine"
-	var target := "mine" if thrower == "foe" else "foe"
-	var strike := LillomonEffects.strike(battle_view, at[0], battle_view._centre(thrower), battle_view._centre(target),
-		battle_view._sides[target].sprite.size.y * 0.42, battle_view.arc_ceiling())
-	strike.t = float(at[1])
-	strike.hit = float(at[2])
-	battle_view.pose(thrower, battle_view.STRIKE)
-	if strike.hit > 0.0:
-		battle_view.pose(target, battle_view.HURT)
-
-
-## Freezes the wave of the lead creature's signature `at` (0 to 1) of its crossing.
-func _sweep_for_the_picture(at: float) -> void:
-	await get_tree().create_timer(1.2).timeout
-	var own := LillomonTechniques.signature(save.lead().species)
-	LillomonEffects.sweeping(battle_view, LillomonTechniques.element(own) if own != "" else "neutral", true,
-		LillomonBattleView.face(save.lead().species)).t = at
-	battle_view.pose("mine", battle_view.WINDUP)
-
-
-## Taps through somebody's lines so a screenshot shows their question.
-func _ask_for_the_picture() -> void:
-	while not dialog._answers.visible:
-		dialog.advance()
-		await get_tree().create_timer(0.3).timeout
-
-
-func _play_for_the_picture(choice: String) -> void:
-	await get_tree().create_timer(1.5).timeout
-	if LilloArgs.has("--foe-hp", OS.get_cmdline_user_args()):
-		battle_view.battle.foe_bocatas = 0
-	battle_view._choose(choice)
-
-
-func _debug_start(args: PackedStringArray) -> bool:
-	var screen := LilloArgs.value("--screen", "", args)
-	if LilloArgs.has("--at", args) or screen in ["battle", "wild", "dialog", "team", "summary", "rematch", "box", "bag", "bestiary", "entry", "elements", "swap", "shop", "offer", "pass", "board", "techniques", "leader", "demo", "difficulty", "ask"]:
-		if not save.started():
-			save.party = [LillomonMonster.new(LilloArgs.value("--starter", "cangrillo", args), int(LilloArgs.value("--level", "5", args)))]
-			save.give(LillomonItems.FIRST_BAG)
-		var parts := LilloArgs.value("--at", "granja,11,9", args).split(",")
-		save.map = parts[0]
-		save.at = Vector2i(int(parts[1]), int(parts[2]))
-		save.flags["rival"] = true
-		if LilloArgs.has("--rematch", args):
-			save.stamps = ["pano"]
-			save.flags["beat_" + LilloArgs.value("--rematch", "", args)] = true
-		if LilloArgs.has("--record", args):
-			save.played = float(LilloArgs.value("--record", "0", args))
-			save.flags[LillomonSave.CHAMPION_BEATEN] = true
-			save.note_champion_win(save.lineup())
-		_enter_world()
-		if LilloArgs.has("--breath", args):
-			for m: LillomonMonster in save.party:
-				m.aliento = int(LilloArgs.value("--breath", "0", args))
-		if LilloArgs.has("--face", args):
-			world.show_map(world.map, world.player_at, LilloArgs.value("--face", "up", args))
-			_people()
-			world.interact.call_deferred()
-		if screen == "battle":
-			var rival := LillomonMonster.new(LillomonBestiary.rival_of(save.lead().species), 4)
-			_fight(rival, false, "%s: %s" % [texts.t("name_rival"), rival.name()], false, LilloArgs.value("--trainer", "rival", args))
-		elif screen == "wild":
-			var met := _wild(LilloArgs.value("--foe", "liebarro", args), 4)
-			if LilloArgs.has("--known", args):
-				save.meet(met.species)
-			_fight(met, true, texts.t("wild") % met.name())
-			if LilloArgs.has("--play", args):
-				_play_for_the_picture(LilloArgs.value("--play", "", args))
-			_debug_open(LilloArgs.value("--open", "", args))
-		elif screen == "leader":
-			save.stamps = ["pano"]
-			save.difficulty = LilloArgs.value("--difficulty", save.difficulty, args)
-			var team: Array = []
-			for member in LilloArgs.value("--foes", "sedalia:23,erizal:21", args).split(","):
-				team.append(LillomonMonster.new(member.split(":")[0], int(member.split(":")[1])))
-			team[0].hp = mini(team[0].hp, int(LilloArgs.value("--foe-hp", "9999", args)))
-			if LilloArgs.has("--nearly", args):
-				save.party[0].xp = save.party[0].xp_to_next() - 1
-			if LilloArgs.has("--state", args):
-				for m: LillomonMonster in [save.party[0], team[0]]:
-					m.state = LilloArgs.value("--state", "quemado", args)
-					m.state_turns = 3
-			var stage := int(LilloArgs.value("--stage", "0", args))
-			if stage != 0:
-				for stat in ["attack", "defence", "speed"]:
-					save.party[0].stages[stat] = stage
-					team[0].stages[stat] = -stage
-			_fight(team, false, "", true, "lider")
-			if LilloArgs.has("--play", args):
-				_play_for_the_picture(LilloArgs.value("--play", "", args))
-			if LilloArgs.has("--evolve", args):
-				_evolve_for_the_picture()
-			if LilloArgs.has("--strike", args):
-				_strike_for_the_picture(LilloArgs.value("--strike", "", args).split(","))
-			if LilloArgs.has("--sweep", args):
-				_sweep_for_the_picture(float(LilloArgs.value("--sweep", "0.5", args)))
-		elif screen == "ask":
-			var asked := LilloArgs.value("--who", "entrenador_1", args)
-			for map: String in LillomonMaps.MAPS:
-				var who := LillomonMaps.npc(map, asked)
-				if who.has("team") or who.has("champion"):
-					if map != world.map:
-						world.show_map(map, Vector2i(who.at[0], who.at[1]) + Vector2i.DOWN, "up")
-					if who.has("champion"):
-						_insisted = CHAMPION_INSISTS
-						_champion(who)
-					else:
-						_challenge(who)
-					_ask_for_the_picture()
-		elif screen == "dialog":
-			_talk("rival", "rival", "rival_arrives")
-		elif screen == "team":
-			for id in LilloArgs.value("--team", "", args).split(",", false):
-				save.party.append(LillomonMonster.new(id, 8))
-			_open_team()
-		elif screen == "summary":
-			_open_team()
-			screens.show_summary(save, 0)
-		elif screen == "pass":
-			save.stamps = ["pano"]
-			_open_team()
-			screens.show_pass(save)
-		elif screen == "techniques":
-			save.party = [LillomonMonster.new(LilloArgs.value("--of", "chisparron", args), int(LilloArgs.value("--level", "26", args)))]
-			screens.show_techniques(save, 0)
-		elif screen == "shop":
-			save.money = 60
-			screens.show_shop(save, LillomonMaps.npc("realsitio", "tendero_realsitio").shop)
-		elif screen == "offer":
-			save.give({LillomonItems.PALOMITAS: 2})
-			var beaten := _wild("liebarro", 5)
-			beaten.hp = 1
-			_fight(beaten, true, "")
-			_beat_for_the_picture(beaten)
-		elif screen == "difficulty":
-			screens.show_difficulty()
-		elif screen == "demo":
-			save.stamps = ["pano"]
-			for id in LilloArgs.value("--team", "parlotin,liebarro", args).split(","):
-				save.party.append(LillomonMonster.new(id, 8))
-			_demo_end()
-		elif screen == "board":
-			_interacted("sign", "sign_incidents")
-		elif screen == "rematch":
-			_fight(_rival_team(), false, "%s: %s" % [texts.t("name_rival"), LillomonBestiary.SPECIES[RIVAL_SECOND].name], false, "rival")
-		elif screen == "bestiary" or screen == "entry":
-			save.note_owned()
-			for id in ["nocturcio", "ciguin", "cangrillo"]:
-				save.meet(id)
-			_open_team()
-			if screen == "entry":
-				screens.show_entry(save, LilloArgs.value("--entry", "chivasco", args), 7)
-			else:
-				screens.show_bestiary(save)
-		elif screen == "bag":
-			_open_team()
-			screens.show_bag(save)
-		elif screen == "elements":
-			_open_team()
-			screens.show_elements(save)
-		elif screen == "swap":
-			for id in ["lucerna", "nocturcio", "chispin", "ciguin"]:
-				save.party.append(LillomonMonster.new(id, 8))
-			save.box.append(_wild("chivasco", 7))
-			save.box[0].hp = 0
-			_offer_swap(save.box[0])
-			if LilloArgs.has("--pick", args):
-				dialog.answer.call_deferred(0)
-			else:
-				_ask_for_the_picture()
-		elif screen == "box":
-			for id in LilloArgs.value("--box", "lucerna,nocturcio,chispin,liebarro,latacol,chispin,lagarroca", args).split(","):
-				save.box.append(_wild(id, 4))
-			_open_team()
-			screens.show_box(save, 0, ["box", 1] if LilloArgs.has("--pick", args) else [])
-		return true
-	if screen == "slots":
-		if LilloArgs.has("--starter", args):
-			var tough := LillomonSave.new()
-			tough.difficulty = "hard"
-			tough.stamps = ["pano"]
-			tough.keep(_wild(LilloArgs.value("--starter", "cangrillo", args), 14))
-			tough.map = "realsitio"
-			tough.played = 11520.0
-			screens.show_slots([tough, LillomonSave.new(), LillomonSave.new()])
-		else:
-			_show_slots()
-		return true
-	if screen == "heroes":
-		screens.show_heroes()
-		return true
-	if screen == "welcome":
-		_enter_world()
-		_introduce()
-		return true
-	if screen == "starters":
-		screens.show_starters()
-		return true
-	return false
-
-
 func _set_speed() -> void:
 	if not battle_view._hurried():
 		battle_view.pause = LillomonBattleView.FAST_PAUSE if save.fast else LillomonBattleView.NORMAL_PAUSE
@@ -440,19 +154,14 @@ func _show_title() -> void:
 	in_world = false
 	at_title = true
 	_starting += 1
+	pad.release()
 	pad.visible = false
+	world.held = Vector2i.ZERO
+	world.locked = true
 	team_button.visible = false
 	goal.visible = false
 	LillomonSound.music("title")
 	screens.show_title()
-
-
-func _show_slots(note := "") -> void:
-	at_title = false
-	var games := []
-	for slot in LillomonSave.SLOTS:
-		games.append(LillomonSave.load_from(LilloSettings.PATH, slot))
-	screens.show_slots(games, note)
 
 
 ## Goes on with the game kept in `slot`, or starts one there.
@@ -500,195 +209,8 @@ func _continue() -> void:
 	_enter_world()
 	if mended:
 		_keep()
-
-
-func _enter_world() -> void:
-	in_world = true
-	pad.visible = true
-	team_button.visible = save.started()
-	world.hero = save.hero
-	world.scarf = save.beat_champion()
-	world.hour = clock.call()
-	world.show_map(save.map, save.at)
-	_announce()
-
-
-## Puts in the map the people who are only there for a while.
-func _people() -> void:
-	if world.map == LillomonMaps.OPENING_MAP and not save.started() and not world.people.has("madre"):
-		world.add_person("madre", "madre", LillomonMaps.MOTHER_AT, "right")
-	if world.map == "estacion" and save.rival_waits() and not world.people.has("rival"):
-		world.add_person("rival", "rival", RIVAL_WAITS_AT + (Vector2i.LEFT if world.player_at == RIVAL_WAITS_AT else Vector2i.ZERO), "up")
-
-
-	if world.map == "valleaguado" and save.flags.get("rival", false) and not save.flags.get(MASCOT, false) and not world.people.has(MASCOT):
-		world.add_person(MASCOT, MASCOT, MASCOT_AT + (Vector2i.RIGHT if world.player_at == MASCOT_AT else Vector2i.ZERO), "down")
-	for find: Dictionary in LillomonMaps.finds(world.map):
-		if not save.flags.get(LillomonMaps.FOUND + find.id, false) and not world.people.has(find.id):
-			world.add_find(find.id, Vector2i(find.at[0], find.at[1]))
-	for obstacle: Dictionary in LillomonMaps.obstacles(world.map):
-		if not save.flags.get(LillomonMaps.OPENED + obstacle.id, false) and not world.people.has(obstacle.id):
-			world.add_obstacle(obstacle.id, Vector2i(obstacle.at[0], obstacle.at[1]), obstacle.kind)
-	_mark_fights()
-
-
-## The mascot follows the player home from the square.
-func _meet_mascot() -> void:
-	await _say("", "", "mascot_meets")
-	var friend := _wild(MASCOT, MASCOT_LEVEL)
-	var joined := save.keep(friend)
-	save.flags[MASCOT] = true
-	save.note_owned()
-	world.remove_person(MASCOT)
-	_keep()
-	LillomonSound.play("caught")
-	await _tell(texts.t("joined" if joined else "boxed") % friend.name())
-	await _tell(texts.t("mascot_temper") % [friend.name(), texts.t("temper_is_" + friend.temperament)])
-
-
-func _show_goal() -> void:
-	screens.rematch = _rematch_today()
-	var said := goal.text
-	goal.text = "▸ " + screens.goal_line(save)
-	if goal.text != said:
-		_seat_place()
-	goal.visible = in_world and not battle_view.visible and not screens.visible
-
-
-func _announce() -> void:
-	if world.map == "realsitio" and not save.flags.get("sanfer", false):
-		save.flags["sanfer"] = true
-	_people()
-	_show_goal()
-	LillomonSound.music(TUNES.get(world.map, "campo"))
-	place.text = texts.t("map_" + world.map)
-	var met := save.met_in(world.map)
-	if met[1] > 0:
-		place.text += "\n" + texts.t("place_met") % met
-	_seat_place()
-	place.modulate.a = 1.0
-	var tween := create_tween()
-	tween.tween_interval(1.6)
-	tween.tween_property(place, "modulate:a", 0.0, 0.6)
-
-
-func _seat_place() -> void:
-	if world.map == "":
-		return
-	var room := Rect2()
-	if LillomonTiles.ground(world.map, -Vector2i.ONE) in LillomonTiles.WALLS:
-		room = Rect2(world.position, Vector2(LillomonMaps.size(world.map)) * LillomonWorld.TILE * world.zoom)
-	var view := get_viewport().get_visible_rect().size
-	var seat := place_seat(view, room, _written(place, -1.0))
-	place.position = seat.position
-	place.size = Vector2(seat.size.x, 0)
-	var under := goal_seat(view, seat, _written(place, seat.size.x).y)
-	# With no height left for all its lines under the name, the goal goes back to the top.
-	if under.has_area() and under.position.y + _written(goal, under.size.x).y + PLACE_GAP > view.y:
-		under = Rect2()
-	# Out of its container's hands while it is seated with the name.
-	goal.top_level = under.has_area()
-	if goal.top_level:
-		goal.position = under.position
-		goal.size = Vector2(under.size.x, 0)
-	else:
-		goal.get_parent().queue_sort()
-		# The goal's lines are at the top, two of them on the day of a rematch: the name goes under them.
-		var margins: MarginContainer = goal.get_parent()
-		var wide := view.x - margins.get_theme_constant("margin_left") - margins.get_theme_constant("margin_right")
-		place.position.y = maxf(place.position.y, margins.get_theme_constant("margin_top") + _written(goal, wide).y + PLACE_GAP * 2.0)
-
-
-## The size of a label's words in its face, on one line or wrapped to `wide`.
-func _written(label: Label, wide: float) -> Vector2:
-	return LillomonWidgets.written(label, wide) + Vector2(label.get_theme_constant("outline_size"), 0)
-
-
-## Where a place's name `name` (its size) is written on a screen `view`: across the top, in the
-## middle. A room does not fill a screen on its side: when `room` reaches up under the name there,
-## the name goes in the band beside the room, which is as wide as what comes back; under the room
-## when that band is too thin, and at the top, over it, when there is no height left under it either.
-static func place_seat(view: Vector2, room: Rect2, name: Vector2) -> Rect2:
-	var top := Rect2((view.x - name.x) / 2.0, PLACE_TOP, name.x, name.y)
-	if not room.has_area() or not room.intersects(top):
-		return top
-	var band := room.position.x - PLACE_MARGIN * 2.0
-	if band >= PLACE_BAND:
-		return Rect2(PLACE_MARGIN, PLACE_TOP, band, name.y)
-	if room.end.y + name.y <= view.y:
-		return Rect2(top.position.x, room.end.y, name.x, name.y)
-	return top
-
-
-## Where the goal's line is written once the place's name, `high` tall, has been seated at `seat`
-## off a room: under the name, as wide as its band, or right across the screen when the name is
-## under the room. No area when the name is at the top in the middle: the goal keeps its own place.
-static func goal_seat(view: Vector2, seat: Rect2, high: float) -> Rect2:
-	if seat.position.y != PLACE_TOP:
-		return Rect2(0, seat.position.y + high, view.x, view.y - seat.position.y - high)
-	if seat.position.x == PLACE_MARGIN and seat.get_center().x < view.x / 2.0 - 1.0:
-		return Rect2(seat.position.x, PLACE_TOP + high + PLACE_GAP, seat.size.x, view.y)
-	return Rect2()
-
-
-## A person speaks `key`'s lines; the player cannot move until they end.
-func _say(who: String, portrait: String, key: String) -> void:
-	world.locked = true
-	pad.release()
-	dialog.say(texts.t("name_" + who) if who != "" else "", portrait, texts.saying(key, _spoken.get(key, 0)))
-	_spoken[key] = int(_spoken.get(key, 0)) + 1
-	await dialog.done
-	world.locked = false
-
-
-## A person speaks `key`'s lines, then `more`, and ends by asking for a fight. Returns true for
-## yes; going back is a no.
-func _ask_to_fight(who: String, portrait: String, key: String, more: Array = []) -> bool:
-	world.locked = true
-	pad.release()
-	var lines: Array = texts.saying(key, _spoken.get(key, 0)).duplicate()
-	_spoken[key] = int(_spoken.get(key, 0)) + 1
-	lines.append_array(more)
-	lines.append(texts.t("ask_fight"))
-	team_button.visible = false
-	dialog.ask(texts.t("name_" + who), portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
-	var picked: int = await dialog.answered
-	team_button.visible = save.started()
-	world.locked = false
-	return picked == 0
-
-
-## Hangs the mark of a fight on offer over everybody of the map who would fight if asked.
-func _mark_fights() -> void:
-	_shown_day = _day()
-	var again := _rematch_today()
-	for n: Dictionary in LillomonMaps.MAPS[world.map].npcs:
-		var waits: bool = n.has("team") and save.started() and not save.flags.get("beat_" + n.id, false)
-		for other in n.get("needs", []):
-			waits = waits and save.flags.get("beat_" + other, false)
-		world.mark(n.id, waits or n.id == again)
-	world.mark("rival", world.map == "estacion" and save.rival_waits())
-
-
-## The picture of person `who` of a map for the dialogue: their own, their trade's (the name they
-## speak under) or their figure's, whichever is drawn; "" for none.
-func _face(who: Dictionary) -> String:
-	for key: String in [who.get("id", ""), who.get("name", ""), who.get("actor", "")]:
-		if key != "" and ResourceLoader.exists("res://assets/portraits/%s.png" % key):
-			return key
-	return ""
-
-
-func _talk(who: String, portrait: String, key: String) -> void:
-	await _say(who, portrait, key)
-
-
-func _tell(words: String) -> void:
-	world.locked = true
-	pad.release()
-	dialog.say("", "", [words])
-	await dialog.done
-	world.locked = false
+	if save.flags.get(LillomonSave.ENDING_OWED, false):
+		await _end_the_way()
 
 
 ## The pad and the Team button are not drawn over a line of dialogue or a question, and come back
@@ -706,733 +228,47 @@ func _pad_gives_way() -> void:
 
 
 func _action() -> void:
-	if dialog.visible:
+	if darts.visible:
+		darts.throw()
+	elif dialog.visible:
 		dialog.advance()
 	elif in_world and not battle_view.visible and not screens.visible:
 		world.interact()
 
 
-## The player takes a thing found on the ground: it goes in the bag, once.
-func _pick_up(find: Dictionary) -> void:
-	save.flags[LillomonMaps.FOUND + find.id] = true
-	save.give(find.get("gives", {find.item: 1}))
-	world.remove_person(find.id)
-	_keep()
-	LillomonSound.play("heal")
-	await _tell(texts.t(find.text) if find.has("text") else texts.t("found") % texts.t("item_" + find.item))
-
-
-## The player faces `obstacle`: one row for each creature that can open it, its sprite and its
-## cheapest technique; a hint when none can. One short of the breath says so and opens nothing.
-func _face_obstacle(obstacle: Dictionary) -> void:
-	var options := LillomonField.openers(save.party, obstacle)
-	if options.is_empty():
-		await _tell(texts.t(obstacle.kind + ("_strength" if LillomonField.lacks_strength(save.party, obstacle) else "_hint")))
-		return
-	var rows: Array = []
-	var species: Array = []
-	for option: Dictionary in options:
-		rows.append(LillomonTechniques.label(option.technique, option.who.rank(), texts.language))
-		species.append(option.who.species)
-	rows.append(texts.t("field_leave"))
-	world.locked = true
-	pad.release()
-	dialog.ask("", "", [texts.t(obstacle.kind + "_face")], rows, rows.size() - 1, true, species)
-	var picked: int = await dialog.answered
-	world.locked = false
-	if picked >= options.size():
-		return
-	var by: Dictionary = options[picked]
-	if not LillomonField.open(save, obstacle, by):
-		await _tell(texts.t("field_winded") % by.who.name() + " " + texts.t("field_breath"))
-		return
-	world.remove_person(obstacle.id)
-	_keep()
-	LillomonSound.play("heal")
-	await _tell(texts.t(obstacle.kind + "_opened") % [by.who.name(), LillomonTechniques.label(by.technique, by.who.rank(), texts.language)])
-
-
-func _interacted(kind: String, id: String) -> void:
-	if kind == "bench":
-		if LillomonField.sat(save):
-			_keep()
-			LillomonSound.play("heal")
-		await _tell(texts.t("bench"))
-		return
-	for obstacle: Dictionary in LillomonMaps.obstacles(world.map):
-		if obstacle.id == id:
-			await _face_obstacle(obstacle)
-			return
-	if kind == "sign":
-		if id == "sign_incidents":
-			await _incidents()
-		else:
-			await _tell(texts.t(id))
-		return
-	for find: Dictionary in LillomonMaps.finds(world.map):
-		if find.id == id:
-			await _pick_up(find)
-			return
-	var who := LillomonMaps.npc(world.map, id)
-	match id:
-		"tere":
-			if save.started():
-				await _say("tere", "tere", "tere_again")
-				var baskets := save.top_up(LillomonItems.PIPAS, TERE_BASKETS)
-				if baskets > 0:
-					_keep()
-					LillomonSound.play("heal")
-					await _tell(texts.t("tere_baskets") % baskets)
-			else:
-				await _first_lillomon()
-		"madre" when not save.started():
-			await _say("madre", "madre", "mum_go")
-		"madre":
-			await _say("madre", _face(who), "madre")
-			save.rest(HOME[0], HOME[1])
-			_keep()
-			LillomonSound.play("heal")
-			await _tell(texts.t("healed"))
-			var bocatas := save.top_up(LillomonItems.BOCATA, MUM_BOCATAS) if save.flags.get("rival", false) else 0
-			if bocatas > 0:
-				_keep()
-				await _tell(texts.t("mum_bocatas") % bocatas)
-		"rival":
-			await _rematch()
-		MASCOT:
-			await _meet_mascot()
-		CHAMPION:
-			await _champion(who)
-		_:
-			if who.has("shop"):
-				await _say(who.get("name", id), _face(who), "shop")
-				pad.release()
-				pad.visible = false
-				team_button.visible = false
-				goal.visible = false
-				world.locked = true
-				screens.show_shop(save, who.shop)
-				await screens.shop_closed
-				screens.close()
-				_show_goal()
-				pad.visible = true
-				team_button.visible = true
-				world.locked = false
-				_keep()
-			elif who.get("vet", false):
-				save.rest(world.map, world.player_at)
-				var short := save.money < VET_FEE
-				save.pay(VET_FEE)
-				_keep()
-				LillomonSound.play("heal")
-				var words: String = texts.saying("vet_broke" if short else "vet", _spoken.get("vet", 0))[0]
-				_spoken["vet"] = int(_spoken.get("vet", 0)) + 1
-				world.locked = true
-				pad.release()
-				dialog.say(texts.t("name_" + who.get("name", id)), _face(who), [words % VET_FEE if not short else words])
-				await dialog.done
-				world.locked = false
-			elif who.has("team") and save.started():
-				await _challenge(who)
-			else:
-				await _say(who.get("name", id), _face(who), who.get("says", id))
-
-
-## Whole days since 1970.
-func _day() -> int:
-	return today if today >= 0 else int(Time.get_unix_time_from_system() / 86400.0)
-
-
-## The id of the beaten trainer who asks for another fight today, "" once it is won or with nobody to.
-func _rematch_today() -> String:
-	return save.rematch_with(_day()) if save.rematch_due(_day()) else ""
-
-
-## The day has turned with the game open: another trainer may be waiting.
-func _look_at_the_day() -> void:
-	if in_world and _day() != _shown_day:
-		_mark_fights()
-		_show_goal()
-
-
-## The station's board counts the days since its last incident; reading it brings one.
-func _incidents() -> void:
-	var day := _day()
-	var quiet := clampi(day - int(save.flags.get("incident_day", day - QUIET_DAYS)), 0, QUIET_DAYS)
-	await _tell(texts.t("sign_incidents") % quiet)
-	if quiet == 0:
-		return
-	LillomonSound.play("blip")
-	await _say("megafonia", "lejanias", "megafonia")
-	save.flags["incident_day"] = day
-	_keep()
-	await _tell(texts.t("sign_incidents_reset"))
-
-
-## A fight against somebody who waits for it: once won, they only talk. A leader gives a stamp.
-func _challenge(who: Dictionary) -> void:
-	var id: String = who.id
-	var speaker: String = who.get("name", id)
-	var face := _face(who)
-	if save.flags.get("beat_" + id, false):
-		if id == _rematch_today():
-			await _daily_rematch(who)
-			return
-		await _say(speaker, face, id + "_after")
-		if who.has("stamp"):
-			await _demo_end()
-		return
-	for other in who.get("needs", []):
-		if not save.flags.get("beat_" + other, false):
-			await _say(speaker, face, id + "_wait")
-			return
-	if save.worn_out():
-		await _tell(texts.t("tired"))
-		return
-	if not await _ask_to_fight(speaker, face, id):
-		await _say(speaker, face, id + "_no" if not texts.lines(id + "_no").is_empty() else "fight_no")
-		return
-	var leader: bool = who.has("stamp")
-	var team: Array = who.team
-	if leader:
-		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
-	var foes: Array = []
-	for member in team:
-		foes.append(_wild(member[0], member[1]))
-	var prize := prize_of(foes)
-	var stamped: bool = leader and not save.stamps.has(who.stamp)
-	var settle := func(beaten: bool) -> void:
-		if not beaten:
-			return
-		save.flags["beat_" + id] = true
-		save.money += prize
-		if who.has("gives"):
-			save.give({who.gives: 1})
-		if stamped:
-			save.stamps.append(who.stamp)
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", leader, who.actor, false, false, settle)
-	if not won:
-		await _wake()
-		return
-	_mark_fights()
-	await _say(speaker, face, id + "_lost")
-	await _tell(texts.t("won_money") % prize)
-	if who.has("gives"):
-		await _tell(texts.t("won_item") % texts.t("item_" + who.gives))
-	if stamped:
-		LillomonSound.play("levelup")
-		await _tell(texts.t("got_stamp") % [texts.t("stamp_" + who.stamp), save.stamps.size(), STAMPS.size()])
-		await _demo_end()
-	_show_goal()
-
-
-## Today's rematch: a beaten trainer with their own team, grown to a level under the player's best. A
-## win is paid and spends the day, in the save that closes the fight; a loss leaves them waiting.
-func _daily_rematch(who: Dictionary) -> void:
-	var speaker: String = who.get("name", who.id)
-	var face := _face(who)
-	if save.worn_out():
-		await _tell(texts.t("tired"))
-		return
-	var day := _day()
-	if not await _ask_to_fight(speaker, face, "rematch_ask"):
-		await _say(speaker, face, "fight_no")
-		return
-	var foes: Array = LillomonMaps.rematch_team(who.team, save.best_level()).map(func(member: Array) -> LillomonMonster:
-		return _wild(member[0], member[1]))
-	var settle := func(beaten: bool) -> void:
-		if beaten:
-			save.win_rematch(day)
-			save.money += REMATCH_PRIZE
-	var won: bool = await _fight(foes, false, texts.t("name_" + speaker) + ": %s", false, who.actor, false, false, settle)
-	await _say(speaker, face, "rematch_lost" if won else "rematch_won")
-	if not won:
-		await _wake()
-		return
-	await _tell(texts.t("won_money") % REMATCH_PRIZE)
-	_mark_fights()
-	_show_goal()
-
-
-## The champion gives a tip each time he is spoken to; whoever insists is offered a fight against
-## his team. Losing costs nothing: he heals the team where it stands. He can always be fought again.
-func _champion(who: Dictionary) -> void:
-	var face := _face(who)
-	var tips := texts.count(CHAMPION)
-	var heard := int(save.flags.get("champion_tips", 0))
-	_insisted += 1
-	if _insisted < CHAMPION_INSISTS - (1 if heard >= tips else 0):
-		_spoken[CHAMPION] = heard
-		await _say(CHAMPION, face, CHAMPION)
-		save.flags["champion_tips"] = heard + 1
-		_keep()
-		return
-	_insisted = 0
-	if save.worn_out():
-		save.heal()
-	var offer := "luisin_again" if save.beat_champion() else "luisin_offer"
-	var quoted: Array = [] if save.champion_record.is_empty() or not save.beat_champion() \
-		else [texts.t("luisin_record") % texts.played(int(save.champion_record.seconds))]
-	var lineup := save.lineup()
-	if not await _ask_to_fight(CHAMPION, face, offer, quoted):
-		await _say(CHAMPION, face, "luisin_no")
-		return
-	var foes := LillomonMaps.champion_team(who)
-	var prize := prize_of(foes)
-	var first := not save.beat_champion()
-	var settle := func(beaten: bool) -> void:
-		if not beaten:
-			save.heal()
-			return
-		_note_champion_beaten(lineup)
-		if first:
-			save.money += prize
-	var won: bool = await _fight(foes, false, texts.t("name_" + CHAMPION) + ": %s", false, who.actor, true, false, settle)
-	if not won:
-		await _say(CHAMPION, face, "luisin_won")
-		LillomonSound.play("heal")
-		await _tell(texts.t("healed"))
-		return
-	await _say(CHAMPION, face, "luisin_lost")
-	if first:
-		LillomonSound.play("levelup")
-		world.wear_scarf()
-		await _tell(texts.t("got_scarf"))
-		await _tell(texts.t("won_money") % prize)
-
-
-## The end of the demo, until the player goes on.
-func _demo_end() -> void:
-	pad.release()
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
-	world.locked = true
-	screens.show_demo_end(save, str(ProjectSettings.get_setting("application/config/version")))
-	await screens.demo_closed
-	screens.close()
-	pad.visible = true
-	team_button.visible = true
-	world.locked = false
-	_show_goal()
-
-
-## Settles a fight that left nobody standing: the saved game is already healed where the team last
-## rested, and [method _wake] takes the player there.
-func _fall() -> void:
-	if save.worn_out():
-		_waking = true
-		save.wake()
-
-
-## After a fight with nobody left standing: the player wakes, healed, where the team last rested.
-func _wake() -> void:
-	_fall()
-	if not _waking:
-		return
-	await _travel(save.map, save.at, "up")
-	_waking = false
-	if save.map == HOME[0]:
-		await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "madre")
-		if not save.flags.get(WAY_TOLD, false):
-			save.flags[WAY_TOLD] = true
-			await _say("madre", _face(LillomonMaps.npc(HOME[0], "madre")), "mum_way")
-			_keep()
-	else:
-		await _tell(texts.t("woke_at_vet"))
-
-
-## What the team `foes` pays when beaten: by the level of its strongest.
-static func prize_of(foes: Array) -> int:
-	var top := 0
-	for foe: LillomonMonster in foes:
-		top = maxi(top, foe.level)
-	return PRIZE_PER_LEVEL * top
-
-
-## Aunt Tere tells what a lillomon is, over the whole screen.
-func _introduce() -> void:
-	var hurried := battle_view._hurried()
-	world.locked = true
-	pad.release()
-	if not hurried:
-		await transition.darken()
-	goal.visible = false
-	var scene := LillomonWelcome.new()
-	ui.add_child(scene)
-	ui.move_child(scene, dialog.get_index())
-	var words: Array = texts.lines("tere_world").duplicate()
-	words[0] = words[0] % texts.t("welcome_" + save.hero)
-	dialog.say(texts.t("name_tere"), "", words)
-	_seat_scene(scene)
-	if not hurried:
-		transition.lighten()
-	await dialog.done
-	if not hurried:
-		await transition.darken()
-	scene.queue_free()
-	if not hurried:
-		transition.lighten()
-	_show_goal()
-
-
-## Stands `scene` on the dialogue box, once the box has been laid out and whenever the screen turns.
-func _seat_scene(scene: LillomonWelcome) -> void:
-	while is_instance_valid(scene) and not scene.is_queued_for_deletion():
-		await get_tree().process_frame
-		if is_instance_valid(scene) and dialog.visible and scene.box_top != dialog.box_top():
-			scene.box_top = dialog.box_top()
-
-
-## Aunt Tere's three lillomon, the choice, the rival and the first fight. From the choice to the
-## end of the fight the saved game is the one that comes after it, so leaving half-way costs the
-## fight and no more.
-func _first_lillomon() -> void:
-	await _say("tere", "tere", "tere_at_last")
-	await _introduce()
-	await _say("tere", "tere", "tere_hello")
-	world.locked = true
-	screens.show_starters()
-	var chosen: String = await screens.starter_chosen
-	screens.close()
-	save.party = [_wild(chosen, 5)]
-	save.flags["starter"] = chosen
-	team_button.visible = true
-	save.note_owned()
-	_hold()
-	_keep()
-	await _say("tere", "tere", "tere_after_pick")
-	world.locked = true
-	world.add_person("rival", "rival", RIVAL_PATH[0], "up")
-	await world.walk_person("rival", RIVAL_PATH.slice(1))
-	world.face("down" if world.player_at.y < RIVAL_PATH[-1].y else "left")
-	await _say("rival", "rival", "rival_arrives")
-	var foe := _wild(LillomonBestiary.rival_of(chosen), 5 - LillomonBattle.RIVAL_HANDICAP)
-	var settle := func(beaten: bool) -> void:
-		save.first_gift()
-		if beaten:
-			save.money += prize_of([foe])
-	var won: bool = await _fight(foe, false, texts.t("name_rival") + ": %s", false, "rival", false, false, settle)
-	await _say("rival", "rival", "rival_lost" if won else "rival_won")
-	if won:
-		await _tell(texts.t("won_money") % prize_of([foe]))
-	world.locked = true
-	var back: Array = RIVAL_PATH.duplicate()
-	back.reverse()
-	await world.walk_person("rival", back.slice(1))
-	world.remove_person("rival")
-	await _say("tere", "tere", "tere_gift")
-	LillomonSound.play("heal")
-	await _tell(texts.t("got_items"))
-	await _say("tere", "tere", "tere_go")
-	_show_goal()
-
-
-## The rival's second fight, at the station: two creatures a level under the player's best. He
-## asks first, and waits there until he is beaten.
-func _rematch() -> void:
-	if not await _ask_to_fight("rival", "rival", "rival_again"):
-		await _say("rival", "rival", "rival_again_no")
-		return
-	var team := _rival_team()
-	var settle := func(beaten: bool) -> void:
-		if not beaten:
-			return
-		save.flags["rematch"] = true
-		save.money += prize_of(team)
-	var won: bool = await _fight(team, false,
-		texts.t("name_rival") + ": %s", false, "rival", false, false, settle)
-	await _say("rival", "rival", "rival_again_lost" if won else "rival_again_won")
-	if won:
-		await _tell(texts.t("won_money") % prize_of(team))
-		world.remove_person("rival")
-		_show_goal()
-	else:
-		await _wake()
-
-
-func _rival_team() -> Array:
-	return rival_second(_starter(), save.best_level()).map(func(member: Array) -> LillomonMonster: return _wild(member[0], member[1]))
-
-
-## The rival's team [[species, level]] for his second fight, against a player who began with
-## `starter` and whose strongest stands at `best`: a level under it, and never past
-## RIVAL_SECOND_MOST, so a player who has trained one creature far ahead can still pass him.
-static func rival_second(starter: String, best: int) -> Array:
-	var level := clampi(best - 1, 3, RIVAL_SECOND_MOST)
-	return [[RIVAL_SECOND, maxi(2, level - 1)], [LillomonBestiary.grown(LillomonBestiary.rival_of(starter), level), level]]
-
-
-## The first form of the lillomon the player chose at the farm.
-func _starter() -> String:
-	if save.flags.has("starter") and LillomonBestiary.SPECIES.has(str(save.flags["starter"])):
-		return str(save.flags["starter"])
-	for firsts: Array in [LillomonBestiary.FORMER_STARTERS, LillomonBestiary.STARTERS]:
-		for m in save.party + save.box:
-			if firsts.has(LillomonBestiary.base_of(m.species)):
-				return LillomonBestiary.base_of(m.species)
-	return LillomonBestiary.STARTERS[0]
-
-
-## Plays a fight against `against`, one creature or a team, brought by the person whose figure is
-## `trainer` ("" for a wild one). Returns true when won.
-## `rare`: the wild creature is the map's rare one, which a dummy does not win over.
-## `settle` (won) gives what the fight leaves, before a word is said of it: what is saved while the
-## fight lasts is the game from before it, and from its end on the one with everything given. A team
-## it leaves with nobody standing is sent to wake.
-func _fight(against: Variant, wild: bool, opening: String, leader := false, trainer := "", champion := false, rare := false,
-		settle := Callable()) -> bool:
-	_hold()
-	var foes: Array = against if against is Array else [against]
-	var foe: LillomonMonster = foes[0]
-	goal.visible = false
-	world.locked = true
-	pad.release()
-	var hurried := battle_view._hurried()
-	if not hurried:
-		LillomonSound.play("encounter")
-		LillomonSound.music(fight_tune(wild, leader or champion))
-		if wild:
-			await world.surprise()
-		await transition.into_fight()
-	pad.visible = false
-	battle_view.scene = fight_scene(world.map, leader)
-	team_button.visible = false
-	battle_view.known = save.seen.duplicate()
-	battle_view.told = save.flags
-	battle_view.trainer = trainer
-	for met in foes:
-		save.meet(met.species)
-	var battle := LillomonBattle.new(save.party, foes, wild, 0, save.bag)
-	battle.rare = rare
-	if champion:
-		battle.set_up("hard", true)
-	else:
-		battle.set_up(save.difficulty, leader, save.stamps.size())
-	battle_view.start(battle, opening % battle.foe.name() if "%s" in opening else opening, 0.0 if hurried else LillomonTransition.OPEN_SECONDS * 0.5)
-	if not hurried:
-		transition.open()
-		_play_the_win(battle)
-	var result: Array = await battle_view.finished
-	pad.visible = true
-	team_button.visible = true
-	world.locked = false
-	var is_new := battle.caught != null and not save.caught.has(battle.caught.species)
-	var better := battle.caught != null and (is_new or outgrows(battle.caught, save.party))
-	var joined := battle.caught != null and save.keep(battle.caught)
-	if battle.caught != null:
-		save.captures += 1
-	if is_new:
-		save.give({LillomonItems.BOCATA: 1})
-	if wild:
-		_calm = LillomonMaps.CALM_STEPS
-	save.note_owned()
-	_note_place()
-	if settle.is_valid():
-		settle.call(result[0])
-	_fall()
-	save.release()
-	save.store()
-	_show_goal()
-	if not hurried:
-		transition.fade = 1.0
-		LillomonSound.music(TUNES.get(world.map, "campo"))
-		transition.lighten()
-	if battle.caught != null:
-		await _tell(texts.t("joined" if joined else "boxed") % battle.caught.name())
-		if is_new:
-			await _tell(texts.t("new_species") % battle.caught.name())
-		if save.rival_waits() and save.captures == LillomonSave.CAPTURES_FOR_RIVAL:
-			await _tell(texts.t("goal_rival") + ".")
-		# One a dummy brought is for the collection, at level 1: it is not worth a question.
-		if not joined and better and not battle.collected:
-			await _offer_swap(battle.caught)
-	elif wild and result[0] and rng.randi() % BASKET_ONE_IN == 0:
-		save.give({LillomonItems.PIPAS: 1})
-		_keep()
-		await _tell(texts.t("found_treat"))
-	return result[0]
-
-
-## True when `newcomer` stands above the lowest of `team`.
-static func outgrows(newcomer: LillomonMonster, team: Array) -> bool:
-	return team.any(func(m: LillomonMonster) -> bool: return newcomer.level > m.level)
-
-
-## The team was full and `newcomer` went to the box: asks whether to swap it in, and opens the box
-## with it picked up. The fight is over and saved by now; the box is saved as it closes.
-func _offer_swap(newcomer: LillomonMonster) -> void:
-	world.locked = true
-	pad.release()
-	var asked := texts.t("swap_ask") % newcomer.name()
-	if newcomer.fainted():
-		asked += " " + texts.t("swap_worn")
-	dialog.ask("", "", [asked], [texts.t("yes"), texts.t("not_now")], 1)
-	var picked: int = await dialog.answered
-	if picked == 0:
-		pad.visible = false
-		team_button.visible = false
-		goal.visible = false
-		screens.show_newcomer(save, save.box.find(newcomer))
-		await screens.team_closed
-		screens.close()
-		_show_goal()
-		pad.visible = true
-		team_button.visible = true
-		_keep()
-	world.locked = false
-
-
-## Opens the fight's "bag" or "team" list once the fight is on screen, for screenshots.
-func _debug_open(list: String) -> void:
-	if list == "":
-		return
-	while not battle_view.visible or battle_view._busy:
-		await get_tree().process_frame
-	if list == "bag":
-		battle_view._open_bag()
-	elif list == "help":
-		battle_view._open_help()
-	elif list == "elements":
-		battle_view._open_elements()
-	elif list == "turn":
-		battle_view.battle.foe.state = "enredado"
-		battle_view.battle.foe.state_turns = 3
-		battle_view._refresh("foe")
-		battle_view._choose("amago")
-	elif list == "forced":
-		battle_view.battle.must_switch = true
-		battle_view._open_team(true)
-	else:
-		battle_view._open_team(false)
-
-
-## A creature of `species` at `level` with a temperament of its own.
-func _wild(species: String, level: int) -> LillomonMonster:
-	var m := LillomonMonster.new(species, level)
-	m.temperament = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % 3]
-	return m
-
-
-## The team screen, from the world: who goes first, and the bag.
-func _open_team() -> void:
-	if not in_world or world.locked or battle_view.visible or dialog.visible or screens.visible:
-		return
-	world.locked = true
-	pad.release()
-	pad.visible = false
-	team_button.visible = false
-	goal.visible = false
-	screens.show_team(save)
-	await screens.team_closed
-	screens.close()
-	_show_goal()
-	pad.visible = true
-	team_button.visible = true
-	world.locked = false
-	_keep()
-
-
-## Moves to another map through a short fade.
-func _travel(map: String, at: Vector2i, look: String) -> void:
-	_insisted = 0
-	world.hour = clock.call()
-	save.map = map
-	save.at = at
-	if battle_view._hurried():
-		world.show_map(map, at, look)
-	else:
-		world.locked = true
-		LillomonSound.play("door")
-		await transition.darken()
-		world.show_map(map, at, look)
-		world.locked = false
-		transition.lighten()
-	_keep()
-	_announce()
-
-
-func _stepped(at: Vector2i) -> void:
-	save.at = at
-	world.set_hour(clock.call())
-	_look_at_the_day()
-	LillomonField.walked(save)
-	var exit := LillomonMaps.exit_at(world.map, at)
-	if not exit.is_empty():
-		if not save.started() and world.map == LillomonMaps.OPENING_MAP:
-			# The streets between are no place without a lillomon: straight to the farm.
-			await _travel(LillomonMaps.START_MAP, LillomonMaps.FARM_ARRIVAL, "up")
-			await _first_lillomon()
-			return
-		if not save.started():
-			world.locked = true
-			await _tell(texts.t("wait_tere"))
-			world.show_map(world.map, at + Vector2i.UP, "up")
-			save.at = world.player_at
-			return
-		if exit.to == RIVAL_GUARDS and not save.flags.get("rematch", false):
-			world.locked = true
-			await _tell(texts.t("road_closed_rival"))
-			world.show_map(world.map, at + Vector2i.LEFT, "left")
-			save.at = world.player_at
-			_people()
-			return
-		if not LillomonMaps.exit_open(exit, save.stamps):
-			world.locked = true
-			await _tell(texts.t("road_needs_stamp"))
-			world.show_map(world.map, at - LillomonWorld.DIRECTIONS[world.facing], world.facing)
-			save.at = world.player_at
-			_people()
-			return
-		await _travel(exit.to, Vector2i(exit.land[0], exit.land[1]), world.facing)
-		return
-	if not save.started():
-		return
-	if _calm > 0 and LillomonMaps.lair(world.map).contains(LillomonMaps.tile(world.map, at)):
-		_calm -= 1
-		return
-	var met := LillomonMaps.encounter(world.map, at, rng.randf(), rng.randf(), world.hour, save.best_level(), rng.randf())
-	if met.is_empty():
-		return
-	if save.worn_out():
-		await _tell(texts.t("tired"))
-		return
-	var foe := _wild(met.species, met.level)
-	var won: bool = await _fight(foe, true, texts.t("wild") % foe.name(), false, "", false, met.rare)
-	if not won:
-		await _wake()
-
-
-func _keep() -> void:
-	_note_place()
-	save.store()
-
-
-func _note_place() -> void:
-	if in_world and save.map == world.map and not _waking:
-		save.at = world.player_at
-
-
-## What is saved from now on is the game as it stands, until the fight that comes ends.
-func _hold() -> void:
-	_note_place()
-	save.hold()
-
-
-## Notes a win over the champion by the team `lineup`. True the first time he is beaten. The record
-## of the team and the time played is written by the first win that finds none, so a game that beat
-## him before records were kept gets one from its next win.
-func _note_champion_beaten(lineup: Array) -> bool:
-	var first := not save.beat_champion()
-	save.flags[LillomonSave.CHAMPION_BEATEN] = true
-	save.note_champion_win(lineup)
-	return first
+## Sets the Team button over the action button, clear of the phone's cutouts as the pad is.
+func _place_team_button() -> void:
+	var in_from_right := pad.room("right")
+	var up_from_bottom := pad.room("bottom")
+	team_button.offset_left = -178 - in_from_right
+	team_button.offset_right = -22 - in_from_right
+	team_button.offset_top = -320 - up_from_bottom
+	team_button.offset_bottom = -236 - up_from_bottom
+	pad.queue_redraw()
+
+
+## The minimap is up with the goal's line, and follows the player.
+func _show_minimap() -> void:
+	minimap.visible = goal.visible and in_world and not dialog.visible and world.map != ""
+	var room := minimap.size.x + MINIMAP_GAP if minimap.visible else 0.0
+	if _minimap_room.custom_minimum_size.x != room:
+		_minimap_room.custom_minimum_size.x = room
+		_seat_place.call_deferred()
+	if minimap.visible and (minimap.map != world.map or minimap.player != world.player_at or _minimap_goal != goal.text):
+		_minimap_goal = goal.text
+		var turned := minimap.map != world.map
+		minimap.show_place(world.map, world.player_at, LillomonAtlas.heading(save, world.map))
+		if turned:
+			_seat_place.call_deferred()
 
 
 func _process(delta: float) -> void:
 	if in_world:
 		save.played += minf(delta, PLAYED_FRAME_MOST)
-	if pad.direction == Vector2i.ZERO:
+	_show_minimap()
+	if not in_world:
+		world.held = Vector2i.ZERO
+	elif pad.direction == Vector2i.ZERO:
 		var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		var d := Vector2i.ZERO
 		if absf(v.x) > absf(v.y) and absf(v.x) > 0.4:
@@ -1476,29 +312,6 @@ func _input(event: InputEvent) -> void:
 			and team_button.visible and not dialog.visible and not battle_view.visible and not screens.visible and not world.locked:
 		_open_team()
 		get_viewport().set_input_as_handled()
-
-
-## The picture behind a fight on `map`.
-static func fight_scene(map: String, leader: bool) -> String:
-	return LEADER_SCENE if leader else SCENES.get(map, "campo")
-
-
-## The tune of a fight: a wild one's, a trainer's, or the leader's when it is composed.
-static func fight_tune(wild: bool, leader: bool) -> String:
-	if wild:
-		return "combate"
-	return LillomonSound.first_tune(LEADER_TUNES) if leader else "rival"
-
-
-## Waits for `battle` to be won and plays the win tune, when there is one, until the map's returns.
-func _play_the_win(battle: LillomonBattle) -> void:
-	var tune := LillomonSound.first_tune(WIN_TUNES)
-	if tune == "":
-		return
-	while battle_view.visible and not battle.over():
-		await get_tree().process_frame
-	if battle_view.visible and battle.won() and not battle.wild:
-		LillomonSound.music(tune)
 
 
 static func _is_run(event: InputEvent) -> bool:

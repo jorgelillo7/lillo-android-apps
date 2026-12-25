@@ -1,10 +1,10 @@
-Beta 0.17.0
-- Las partidas atascadas tras un combate a medias siguen adelante
-- Si das el golpe que decide, ganas, aunque caigas con él
-- Con un sello, una revancha al día: 20 monedas
-- Mando más grande; también puedes tocar el mapa para andar
-- Dónde vive cada lillomon y tabla de elementos
-- Con el equipo lleno, cambia uno por el recién atrapado
-- De noche se hace de noche
-- Efectos y música por separado
-- Mejor en plegables
+Beta 0.18.0
+- El Camino entero: nueve sellos y la Última Etapa
+- Alcalá, Los Santos, Meco, Rivas y Vallecas: una cripta, galerías a oscuras y una feria de noche
+- Bici, linterna, caña y una barca por el Jarama
+- 81 lillomon nuevos: ya son 118, alguno de leyenda
+- Los tres primeros lillomon, redibujados
+- Combates reajustados y nivel máximo 60
+- Minimapa con tu objetivo y mapa del Corredor
+- Encargos de vecinos y seis entrenadores especiales
+- Tu partida guardada sigue donde la dejaste

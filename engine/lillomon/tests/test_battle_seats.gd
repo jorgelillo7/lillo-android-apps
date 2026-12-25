@@ -13,6 +13,8 @@ func test_a_trainer_stands_in_sight_beside_the_status_boxes_on_every_sideways_sc
 			var middle: float = foe_side + (side - 256.0) / 2.0 + seats.trainer
 			assert_lte(middle + figure / 2.0, wide, "%s is whole on a screen %d wide" % [file, wide])
 			var starts: float = foe_side - seats.pull
-			assert_lte(starts + seats.foe, middle - minf(figure, LillomonBattleView.TRAINER_CLEAR) / 2.0, "%s's face is clear of the box at %d" % [file, wide])
+			var clear := figure if figure > LillomonBattleView.TRAINER_PAIR else minf(figure, LillomonBattleView.TRAINER_CLEAR)
+			assert_lte(starts + seats.foe, middle - clear / 2.0, "%s's face, or both faces of a pair, are clear of the box at %d" % [file, wide])
+			assert_gt(seats.foe, 150.0, "and the box still has room for a name at %d" % wide)
 			assert_lte(16.0 + seats.mine, starts, "the two boxes do not touch at %d" % wide)
 	assert_eq(LillomonBattleView.wide_seats(1280.0, 16.0, 16.0, 0.0).pull, 0.0, "with nobody there the box keeps its half")

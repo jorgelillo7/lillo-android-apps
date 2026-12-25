@@ -7,6 +7,9 @@ signal interacted(kind: String, id: String)
 ## The player walked into `at` and could not go on.
 signal bumped(at: Vector2i)
 
+## The light a map on gypsum throws back from its sand and its earth faces, over their own colour.
+const GYPSUM := Color(1.14, 1.17, 1.26)
+const GYPSUM_TERRAINS := ["sand", "talud"]
 const TILE := LillomonTiles.SIZE
 const GRAIN := LillomonTiles.GRAIN
 const FRAMES := 4
@@ -17,12 +20,17 @@ const DIRECTIONS := {"down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vect
 const STEP_SECONDS := 0.16
 ## A running step takes this share of a walking one; inside a building the player always walks.
 const RUN_PACE := 0.55
+## A step on the bike, as a share of the step it would be on foot.
+const BIKE_PACE := 0.5
 ## A tile's side on a screen 720 across, which the zoom keeps as near as whole pixels allow.
 const TILE_ON_SCREEN := 64.0
 ## How far above the foot of their tile somebody's feet are, and how far a mark over a head comes
 ## down onto it, in pixels of the 16-pixel grain.
 const FEET_UP := 2
 const MARK_OVER_HEAD := 2
+## How solid something huge going by is drawn.
+## kind of trainer -> the picture of their fight mark; anybody else carries the plain one.
+const MARKS := {"grade": "fight_grade", "leader": "fight_leader", "crown": "fight_crown", "last": "fight_crown_big"}
 ## Somebody walking a beat takes this many times the player's step, stands this long at each end
 ## of it, and waits this long when the way is taken.
 const BEAT_PACE := 2.0
@@ -47,6 +55,52 @@ const BRAMBLE := [
 	".##############.",
 ]
 const BRAMBLE_INKS := {"#": Color("2b2340"), "s": Color("c9a45c"), "S": Color("8f6a36")}
+## kind of obstacle -> its picture drawn here, for those with no picture in assets/objects: rows
+## of letters and their inks.
+const OBSTACLES := {
+	"bidon": [[
+		"....########....", "..##bbbbbbbb##..", ".#bBBBBBBBBBBb#.", ".#bbbbbbbbbbbb#.", ".#BbbbbbbbbbbB#.", ".##############.",
+		".#BbbwbbbbbbbB#.", ".#BbbwbbbbbbbB#.", ".#BbbbbbbbbbbB#.", ".##############.", ".#BbbbbbbbbbbB#.", ".#BbbwbbbbbbbB#.",
+		".#BbbbbbbbbbbB#.", ".#bBBBBBBBBBBb#.", "..############.."],
+		{"#": Color("2b2340"), "b": Color("3f7fc8"), "B": Color("2a5a9a"), "w": Color("9cc8f0")}],
+	"chatarra": [[
+		"................", "......##........", ".....#gg#..##...", "....#gGgg##rr#..", "...#rrgGg#rRr#..", "..#rRr#gg#rrr#..",
+		".#grrr#GgggRr##.", "#gGg##gggGg#rrr#", "#ggg#rr#ggg#rRr#", "#Ggg#rRr#Gg#rrr#", "#gggg#rr#gggg#r#", "#gGggg##gGgGgg##",
+		"#ggGgggggggggGg#", "#GgggGggGggGggg#", ".##############."],
+		{"#": Color("2b2340"), "g": Color("a8a39b"), "G": Color("7f7a74"), "r": Color("c46a3a"), "R": Color("8f4526")}],
+	"zanja": [[
+		"................", "................", "................", "................", "..e..........e..", ".eeEeeeeeeEeeee.",
+		"eE############Ee", "e#dddddddddddd#e", "E#dDddddDdddDd#E", "e#ddddDdddDddd#e", "e#DddddddDdddd#e", "eE############Ee",
+		".eeeeEeeeeeEeee.", "..e........e....", "................"],
+		{"#": Color("2b2340"), "e": Color("9a6a3c"), "E": Color("7a4f2a"), "d": Color("3a2a30"), "D": Color("2b2028")}],
+	"compuerta": [[
+		".......#........", "...##.#y#.......", "..#yy##y###.....", "...##.#y#yy#....", ".......#.##.....", ".......#........",
+		"################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#", "################", "#pPpPpPpPpPpPpP#", "#pPpPpPpPpPpPpP#",
+		"#pPpPpPpPpPpPpP#", "################", "#..#........#..#"],
+		{"#": Color("2b2340"), "p": Color("b98a55"), "P": Color("8f6a36"), "y": Color("e8c860")}],
+	"terraplen": [[
+		"................", "......####......", "....##eeEe##....", "...#eEeeeeeE#...", "..#eeeeOOeeee#..", ".#eEeeOooOeeEe#.",
+		".#eeeeOooOeeee#.", "#eeEeeeOOeeeEee#", "#eeeeeeeeeeeeee#", "#eEeeOOeeeeEeee#", "#eeeOooOeeeeeEe#", "#eeeeOOeeEeeeee#",
+		"#EeeeeeeeeeeeeE#", "#eeeEeeeeEeeeee#", ".##############."],
+		{"#": Color("2b2340"), "e": Color("9a6a3c"), "E": Color("7a4f2a"), "O": Color("6f6a66"), "o": Color("a8a39b")}],
+	"parra": [[
+		"....#......#....", "...#y#....#y#...", "..#yYy#..#yYy#..", "...#y####y##....", "....#bBbbBb#....", "...#bb#bb#bb#...",
+		"..#bBb#bB#bBb#..", ".#bbb##bb##bbb#.", ".#bB#bbBbbb#Bb#.", ".#bb#bBbbBb#bb#.", ".#Bbb#bbbb#bbB#.", ".#bbBb####bBbb#.",
+		".#bbbbBbbBbbbb#.", ".#BbbbbbbbbbbB#.", "..############.."],
+		{"#": Color("2b2340"), "b": Color("b08a52"), "B": Color("8a6636"), "y": Color("d9c46a"), "Y": Color("b89a3e")}],
+	"caseta": [[
+		"......####......", "....##rrrr##....", "..##rrRrrRrr##..", ".#rrRrrrrrrRrr#.", "################", ".#pPpp####ppPp#.",
+		".#pppp#DD#pppp#.", ".#pPpp#DD#ppPp#.", ".#pppp#Dw#pppp#.", ".#pPpp#DD#pPpp#.", ".#pppp#DD#pppp#.", ".#ppPp#DD#ppPp#.",
+		".#pppp#DD#pppp#.", ".#pPpp#DD#pPpp#.", ".##############."],
+		{"#": Color("2b2340"), "r": Color("b5533a"), "R": Color("8f3d2a"), "p": Color("b98a55"), "P": Color("8f6a36"), "D": Color("1c1626"), "w": Color("f8f6ea")}],
+	"oscuro": [[
+		"..############..", ".#DDDDDDDDDDDD#.", "#DDdDDDDDDDdDDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDwwDDwwDDDD#",
+		"#DDDDw#DDw#DDDD#", "#DDDDDDDDDDDDDD#", "#DDdDDDDDDDDdDD#", "#DDDDDDDDDDDDDD#", "#DdDDDDDDDDDDdD#", "#DDDDDDDDDDDDDD#",
+		"#DDDdDDDDDDdDDD#", "#DDDDDDDDDDDDDD#", "################"],
+		{"#": Color("2b2340"), "D": Color("1c1626"), "d": Color("2b2340"), "w": Color("f8f6ea")}],
+}
+## kind of obstacle -> its picture in assets/objects, when it is not called as the kind is.
+const OBSTACLE_PICTURES := {"zarza": "bramble"}
 ## Something lying on the ground to be picked up: a parcel tied with string, catching the light.
 const FIND := [
 	"..........w.",
@@ -73,6 +127,11 @@ const TIPS_ROOTED := 10
 ## Tiles of woods drawn round every map.
 const BORDER := 14
 
+## How far down the tile the boat sits under whoever is in it, in pixels.
+const BOAT_LOW := 6
+## How solid, and how long in coming and going, a shape seen once is.
+const SHAPE_SEEN := 0.85
+const SHAPE_SECONDS := 0.7
 var ground: Texture2D = preload("res://assets/tiles/ground.png")
 var pictures := {}
 ## Everything standing on the map, drawn from the back of the map to the front.
@@ -86,6 +145,10 @@ var _bumped := Vector2i(-99, -99)
 var map := ""
 var hero := "chica"
 ## True once the hero wears the champion's scarf.
+## True once the cup is won: it stands where a map has a place for it.
+var trophy := false
+## How far over its tile the cup is drawn: on the wall behind it.
+const TROPHY_RAISED := -24.0
 var scarf := false
 var player: Sprite2D
 var player_at := Vector2i.ZERO
@@ -97,6 +160,11 @@ var locked := false
 var moving := false
 ## True while the player runs: the run button held, or the touch switch on.
 var running := false
+## True once the player has the bike: under the sky every step takes half the time.
+var riding := false
+## True once the player has the boat: the water of a map that is sailed is gone on.
+var afloat := false
+var _boat: Sprite2D
 ## id -> {sprite, at}: the map's people and any added by the story.
 var people := {}
 ## id -> {ends, goal, wait, stepping}: whoever walks between two tiles of the map and back.
@@ -135,6 +203,7 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 	standing.y_sort_enabled = true
 	add_child(standing)
 	_stand_things()
+	_stand_trophy()
 	_blades = Sprite2D.new()
 	_blades.texture = ground
 	_blades.centered = false
@@ -157,8 +226,16 @@ func show_map(map_id: String, at: Vector2i, look := "down") -> void:
 		var far := Vector2i(n.walks[0], n.walks[1])
 		add_person(n.id, n.actor, far if stands == at else stands, n.facing)
 		beats[n.id] = {"ends": [stands, far], "goal": 0 if stands == at else 1, "wait": BEAT_REST, "stepping": false}
+	_boat = Sprite2D.new()
+	_boat.texture = _picture("res://assets/objects/barca.png")
+	_boat.centered = false
+	_boat.offset = Vector2((TILE - _boat.texture.get_width()) / 2.0, 1 - _boat.texture.get_height() + BOAT_LOW)
+	_boat.visible = false
+	standing.add_child(_boat)
 	player = _sprite(hero_sheet(hero, scarf))
 	standing.add_child(player)
+	if LillomonMaps.dark(map):
+		_shade()
 	player_at = at
 	facing = look
 	moving = false
@@ -195,7 +272,7 @@ func set_hour(now: int) -> void:
 	if map == "":
 		return
 	for old: Node in [_tint] + _lamps:
-		remove_child(old)
+		old.get_parent().remove_child(old)
 		old.queue_free()
 	_light()
 
@@ -205,10 +282,13 @@ func set_hour(now: int) -> void:
 func _light() -> void:
 	_tint = CanvasModulate.new()
 	_lamps.clear()
-	var dark := LillomonMaps.is_night(hour)
-	var low := hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
+	var dark := LillomonMaps.night_at(map, hour)
+	var low := not dark and hour in [LillomonMaps.NIGHT[1], LillomonMaps.NIGHT[1] + 1, LillomonMaps.NIGHT[0] - 1]
 	_tint.color = Color(0.74, 0.77, 0.96) if dark else (Color(1.0, 0.86, 0.72) if low else Color.WHITE)
 	add_child(_tint)
+	if LillomonMaps.dark(map):
+		_tint.color = Color.WHITE
+		return
 	if not (dark or low):
 		return
 	var gradient := Gradient.new()
@@ -232,6 +312,38 @@ func _light() -> void:
 				light.scale = Vector2(1.1, 1.1) * GRAIN
 				add_child(light)
 				_lamps.append(light)
+
+
+## How far the lantern lights a dark map, in tiles from the player, and the size of the dark round it.
+const LANTERN_REACH := 3.2
+## The depth of what is seen over the dark round the lantern.
+const OVER_THE_DARK := 60
+## How dark `dim` leaves the map.
+const DIMMED := 0.62
+const SHADE_TILES := 40.0
+
+
+## Covers a dark map but for the round the lantern lights, which goes with the player.
+func _shade() -> void:
+	var gradient := Gradient.new()
+	var edge := LANTERN_REACH / (SHADE_TILES / 2.0)
+	gradient.offsets = PackedFloat32Array([0.0, edge * 0.55, edge, 1.0])
+	gradient.colors = PackedColorArray([Color(1.0, 0.85, 0.5, 0.06), Color(0.2, 0.15, 0.1, 0.25), Color(0.03, 0.03, 0.07, 0.97), Color(0.03, 0.03, 0.07, 0.97)])
+	var round := GradientTexture2D.new()
+	round.gradient = gradient
+	round.width = 256
+	round.height = 256
+	round.fill = GradientTexture2D.FILL_RADIAL
+	round.fill_from = Vector2(0.5, 0.5)
+	round.fill_to = Vector2(1.0, 0.5)
+	var shade := Sprite2D.new()
+	shade.name = "Shade"
+	shade.texture = round
+	shade.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	shade.scale = Vector2.ONE * SHADE_TILES * TILE / 256.0
+	shade.position = Vector2(TILE / 2.0, -TILE / 2.0)
+	shade.z_index = 50
+	player.add_child(shade)
 
 
 ## The grass covers the player's feet while they stand in it; `stir` throws a few blades up.
@@ -277,24 +389,38 @@ func surprise() -> void:
 
 
 func _stand_things() -> void:
+	things.clear()
 	var size := LillomonMaps.size(map)
 	for y in size.y:
 		for x in size.x:
 			var tile := LillomonMaps.tile(map, Vector2i(x, y))
 			if LillomonTiles.TALL.has(tile):
-				_stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
+				things[Vector2i(x, y)] = _stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
 	for b in LillomonTiles.buildings(map):
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 
 
+## The tall things standing on the map, by tile.
+var things := {}
+
+
 ## Puts a picture on the map with its foot at `foot` (pixels), centred on it or starting at it.
-func _stand(picture: Texture2D, foot: Vector2, centred: bool) -> void:
+func _stand(picture: Texture2D, foot: Vector2, centred: bool) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = picture
 	sprite.centered = false
 	sprite.position = foot
 	sprite.offset = Vector2(-picture.get_width() / 2.0 if centred else 0.0, -picture.get_height())
 	standing.add_child(sprite)
+	return sprite
+
+
+## Shows the tall thing standing on tile `at` as the object `picture` instead.
+func reskin(at: Vector2i, picture: String) -> void:
+	if things.has(at):
+		var drawn := _picture("res://assets/objects/%s.png" % picture)
+		things[at].texture = drawn
+		things[at].offset = Vector2(-drawn.get_width() / 2.0, -drawn.get_height())
 
 
 func _picture(path: String) -> Texture2D:
@@ -329,15 +455,16 @@ func add_person(id: String, actor: String, at: Vector2i, look: String) -> void:
 
 
 ## Stands an obstacle of `kind` on `at`: it is in the way until the action button facing it opens it.
-func add_obstacle(id: String, at: Vector2i, _kind: String) -> void:
+func add_obstacle(id: String, at: Vector2i, kind: String) -> void:
 	var sprite := Sprite2D.new()
-	var drawn := "res://assets/objects/bramble.png"
+	var drawn := "res://assets/objects/%s.png" % OBSTACLE_PICTURES.get(kind, kind)
 	sprite.centered = false
 	if ResourceLoader.exists(drawn):
 		sprite.texture = load(drawn)
 		sprite.offset = Vector2((TILE - sprite.texture.get_width()) / 2.0, -sprite.texture.get_height())
 	else:
-		sprite.texture = _inked("bramble", BRAMBLE, BRAMBLE_INKS)
+		var own: Array = OBSTACLES.get(kind, [BRAMBLE, BRAMBLE_INKS])
+		sprite.texture = _inked("obstacle_" + kind, own[0], own[1])
 		sprite.scale = Vector2.ONE * (float(TILE) / sprite.texture.get_width())
 		sprite.offset = Vector2(0, -sprite.texture.get_height())
 	standing.add_child(sprite)
@@ -377,15 +504,18 @@ func remove_person(id: String) -> void:
 
 
 ## Hangs over person `id` the mark of a fight on offer, or takes it away.
-func mark(id: String, on: bool) -> void:
-	if not people.has(id) or marked(id) == on:
+func mark(id: String, on: bool, kind := "") -> void:
+	if not people.has(id) or (marked(id) == on and (not on or people[id].get("mark_kind", "") == kind)):
 		return
+	if on and marked(id):
+		mark(id, false)
 	if not on:
 		people[id].mark.queue_free()
 		people[id].erase("mark")
 		return
 	var bubble := Sprite2D.new()
-	bubble.texture = _fight_mark()
+	bubble.texture = _fight_mark(kind)
+	people[id]["mark_kind"] = kind
 	var whom: Sprite2D = people[id].sprite
 	var head := whom.offset.y + figure_of(whom.texture).position.y
 	bubble.position = Vector2(TILE / 2.0, head + MARK_OVER_HEAD * GRAIN - bubble.texture.get_height() / 2.0)
@@ -400,11 +530,16 @@ func marked(id: String) -> bool:
 	return people.has(id) and people[id].has("mark")
 
 
-func _fight_mark() -> Texture2D:
-	return _picture("res://assets/objects/fight.png")
+func _fight_mark(kind := "") -> Texture2D:
+	return _picture("res://assets/objects/%s.png" % MARKS.get(kind, "fight"))
 
 
 ## Who stands on `at`, or is stepping off it.
+## The ids of those the map has a place for and who are not there now: they hold no tile.
+func away() -> Array:
+	return LillomonMaps.MAPS[map].get("npcs", []).map(func(n: Dictionary) -> String: return n.id).filter(func(id: String) -> bool: return not people.has(id))
+
+
 func person_at(at: Vector2i) -> String:
 	for id in people:
 		if people[id].at == at or people[id].get("leaving", at + Vector2i.ONE) == at:
@@ -418,7 +553,7 @@ func beat_step(id: String) -> Vector2i:
 	var from: Vector2i = people[id].at
 	var goal: Vector2i = beats[id].ends[beats[id].goal]
 	var to := from + (goal - from).sign()
-	if to == from or not LillomonMaps.walkable(map, to) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
+	if to == from or not LillomonMaps.walkable(map, to, away()) or person_at(to) != "" or to == player_at or (moving and to == _stepping_to):
 		return from
 	return to
 
@@ -532,6 +667,10 @@ func _fit_zoom() -> void:
 		_follow()
 
 
+const WATCHED_HEIGHT := 0.36
+var watched := Vector2i(-1, -1)
+
+
 func _spot(at: Vector2i) -> Vector2:
 	return Vector2(at.x * TILE, (at.y + 1) * TILE)
 
@@ -609,6 +748,7 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 	var same := func(to: Vector2i) -> bool:
 		return LillomonTiles.ground(map, to) == terrain or LillomonTiles.under(map, to) == terrain
 	var row := LillomonTiles.TERRAINS.find(terrain) * TILE
+	var shade := GYPSUM if terrain in GYPSUM_TERRAINS and LillomonMaps.pale(map) else Color.WHITE
 	for q in 4:
 		var corner := Vector2i(q % 2, q / 2)
 		var side := corner * 2 - Vector2i.ONE
@@ -617,7 +757,7 @@ func _draw_terrain(at: Vector2i, terrain: String) -> void:
 			column = LillomonTiles.variant(at, 4)
 		var half := Vector2(corner * LillomonTiles.HALF)
 		draw_texture_rect_region(ground, Rect2(spot + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)),
-			Rect2(Vector2(column * TILE, row) + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)))
+			Rect2(Vector2(column * TILE, row) + half, Vector2(LillomonTiles.HALF, LillomonTiles.HALF)), shade)
 
 
 func _draw_flat(at: Vector2i) -> void:
@@ -646,6 +786,7 @@ func _process(delta: float) -> void:
 		_try_step(held)
 	if not locked and is_visible_in_tree():
 		_walk_beats(delta)
+	_float()
 	_follow()
 
 
@@ -659,7 +800,152 @@ func player_on_screen() -> Vector2:
 ## How long the player's next step takes: inside a building a walking one, whatever the run switch
 ## says, so a doorway in a small room is easy to hit.
 func step_seconds() -> float:
-	return STEP_SECONDS * (RUN_PACE if running and not LillomonMaps.indoors(map) else 1.0)
+	if LillomonMaps.indoors(map) or on_water():
+		return STEP_SECONDS
+	return STEP_SECONDS * (RUN_PACE if running else 1.0) * (BIKE_PACE if riding else 1.0)
+
+
+## True while the player is on water, or rowing onto it.
+func on_water() -> bool:
+	return LillomonMaps.tile(map, player_at) == LillomonMaps.WATER or (moving and LillomonMaps.tile(map, _stepping_to) == LillomonMaps.WATER)
+
+
+## Keeps the boat under the player while there is water under both.
+func _float() -> void:
+	_boat.visible = on_water()
+	_boat.position = player.position - Vector2(0, 1)
+
+
+## Stands the map's `trophy` (an object picture and its tile) where the map has one and it is won.
+func _stand_trophy() -> void:
+	var won: Dictionary = LillomonMaps.MAPS[map].get("trophy", {})
+	if not trophy or won.is_empty():
+		return
+	var cup := Sprite2D.new()
+	cup.name = "Trophy"
+	cup.texture = _picture("res://assets/objects/%s.png" % won.picture)
+	cup.centered = false
+	cup.position = _spot(Vector2i(won.at[0], won.at[1])) + Vector2((TILE - cup.texture.get_width()) / 2.0, TROPHY_RAISED)
+	cup.z_index = 1
+	standing.add_child(cup)
+
+
+## Shows `picture` standing on `at`, coming out of nothing: something seen once and gone.
+func show_shape(picture: String, at: Vector2i) -> Sprite2D:
+	var shape := Sprite2D.new()
+	shape.texture = _picture("res://assets/objects/%s.png" % picture)
+	shape.centered = false
+	shape.offset = Vector2((TILE - shape.texture.get_width()) / 2.0, -shape.texture.get_height())
+	shape.position = _spot(at)
+	shape.modulate.a = 0.0
+	standing.add_child(shape)
+	create_tween().tween_property(shape, "modulate:a", SHAPE_SEEN, SHAPE_SECONDS)
+	return shape
+
+
+## Shakes the whole map for a moment, `strength` pixels.
+func quake(strength := 3.0) -> void:
+	var home := position
+	var shaking := create_tween()
+	for i in 14:
+		shaking.tween_property(self, "position", home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.04)
+	shaking.tween_property(self, "position", home, 0.04)
+	await shaking.finished
+
+
+## Walks the creature `species`, `grown` times its size, from the right edge of the map to the
+## left one along row `y`, in `seconds` once `wait` have gone by, and takes it away: something
+## huge going by. Returns it, gone or not.
+func cross(species: String, y: int, seconds: float, grown: int, wait := 0.0) -> Sprite2D:
+	var shape := Sprite2D.new()
+	shape.texture = _picture("res://assets/creatures/%s.png" % species)
+	shape.centered = false
+	shape.offset = Vector2(0, -shape.texture.get_height())
+	shape.scale = Vector2.ONE * grown
+	shape.position = _spot(Vector2i(LillomonMaps.size(map).x, y))
+	standing.add_child(shape)
+	var going := shape.create_tween()
+	going.tween_interval(wait)
+	going.tween_property(shape, "position:x", -float(shape.texture.get_width() * grown), seconds)
+	going.tween_callback(shape.queue_free)
+	return shape
+
+
+## Stands the creature `species` with its feet at the bottom of tile `at`, `grown` times its
+## size, looking left or, `turned`, right, coming out of nothing, drawn over the dark of a map
+## without light and over `dim`; `as_object` names an object picture drawn in its place. Returns
+## it; whoever shows it takes it away.
+func show_creature(species: String, at: Vector2i, grown := 1, turned := false, as_object := "") -> Sprite2D:
+	var shape := Sprite2D.new()
+	shape.flip_h = turned
+	shape.texture = _picture("res://assets/creatures/%s.png" % species if as_object == "" else "res://assets/objects/%s.png" % as_object)
+	shape.centered = false
+	shape.offset = Vector2(-shape.texture.get_width() / 2.0, -shape.texture.get_height())
+	shape.scale = Vector2.ONE * grown
+	shape.position = _spot(at) + Vector2(TILE / 2.0, TILE)
+	return _over_the_dark(shape, SHAPE_SECONDS)
+
+
+## Lays the object `picture`, `grown` times its size, with its left end at tile `at`, in the
+## middle of that row, as show_creature stands a creature: the long body of one that lies along
+## the ground.
+func lay(picture: String, at: Vector2i, grown := 1) -> Sprite2D:
+	var body := Sprite2D.new()
+	body.texture = _picture("res://assets/objects/%s.png" % picture)
+	body.centered = false
+	body.scale = Vector2.ONE * grown
+	body.position = _spot(at) + Vector2(0, (TILE - body.texture.get_height() * grown) / 2.0)
+	return _over_the_dark(body, SHAPE_SECONDS)
+
+
+## Darkens the whole map under what show_creature, lay and light_ember show. Returns the shade;
+## whoever asked takes it away.
+func dim() -> ColorRect:
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.03, 0.09, 0.0)
+	shade.position = Vector2(-4, -4) * TILE
+	shade.size = Vector2(LillomonMaps.size(map) + Vector2i(8, 8)) * TILE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.z_index = OVER_THE_DARK - 1
+	standing.add_child(shade)
+	create_tween().tween_property(shade, "color:a", DIMMED, SHAPE_SECONDS)
+	return shade
+
+
+## Lights a small ember at `at`, in tiles and parts of a tile, seen even where a dark map is not
+## lit. Returns it; whoever lights it puts it out.
+func light_ember(at: Vector2) -> Sprite2D:
+	var glow := Gradient.new()
+	glow.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	glow.colors = PackedColorArray([Color(1.0, 0.92, 0.5), Color(1.0, 0.5, 0.12, 0.9), Color(1.0, 0.4, 0.1, 0.0)])
+	var round := GradientTexture2D.new()
+	round.gradient = glow
+	round.width = 16
+	round.height = 16
+	round.fill = GradientTexture2D.FILL_RADIAL
+	round.fill_from = Vector2(0.5, 0.5)
+	round.fill_to = Vector2(1.0, 0.5)
+	var ember := Sprite2D.new()
+	ember.texture = round
+	ember.position = at * TILE
+	return _over_the_dark(ember, 0.2)
+
+
+func _over_the_dark(thing: Sprite2D, seconds: float) -> Sprite2D:
+	thing.z_index = OVER_THE_DARK
+	thing.modulate.a = 0.0
+	standing.add_child(thing)
+	create_tween().tween_property(thing, "modulate:a", 1.0, seconds)
+	return thing
+
+
+## Lets a shape shown by show_shape go back to nothing.
+func fade_shape(shape: Sprite2D) -> void:
+	var fading := create_tween()
+	fading.tween_property(shape, "modulate:a", 0.0, SHAPE_SECONDS)
+	await fading.finished
+	if is_instance_valid(shape):
+		shape.queue_free()
 
 
 ## `going`: the step follows one just finished with the direction still held, so the walk goes on
@@ -672,7 +958,7 @@ func _try_step(direction: Vector2i, going := false) -> void:
 	if not going:
 		_place(player, player_at, facing, 0)
 	var strides := 1.0
-	var blocked := not LillomonMaps.can_step(map, player_at, target) or person_at(target) != ""
+	var blocked := not LillomonMaps.can_step(map, player_at, target, afloat, away()) or person_at(target) != ""
 	if not blocked and LillomonMaps.landing(map, target) != target:
 		# Down a ledge: one longer stride to the ground under it.
 		target = LillomonMaps.landing(map, target)
@@ -737,6 +1023,15 @@ func interact() -> void:
 		interacted.emit("sign", LillomonMaps.sign_at(map, front))
 	elif LillomonMaps.tile(map, front) == "b":
 		interacted.emit("bench", "")
+	elif LillomonMaps.tile(map, front) == "w":
+		interacted.emit("water", "")
+
+
+## Has the screen frame the player and tile `at` together, above where the words go, until
+## watch(Vector2i(-1, -1)): a scene that would fall off a short screen.
+func watch(at: Vector2i) -> void:
+	watched = at
+	_follow()
 
 
 ## Keeps the player in the middle of the screen, the map's edge never past the screen's; a map
@@ -746,6 +1041,9 @@ func _follow() -> void:
 	var size := Vector2(LillomonMaps.size(map)) * TILE * zoom
 	var centre := (player.position + Vector2(TILE / 2.0, -TILE / 2.0)) * zoom
 	var want := view / 2.0 - centre
+	if watched != Vector2i(-1, -1):
+		var between := (centre + (_spot(watched) + Vector2(TILE / 2.0, -TILE * 1.5)) * zoom) / 2.0
+		want = Vector2(view.x / 2.0, view.y * WATCHED_HEIGHT) - between
 	var edge := BORDER * TILE * zoom
 	for axis in 2:
 		if size[axis] <= view[axis]:

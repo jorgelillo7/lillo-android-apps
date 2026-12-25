@@ -2,8 +2,9 @@
 
 The demo's route from home to the first stamp, the people on it, money, and the saved game.
 
-- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
-  `engine/lillomon/game/feedback.gd`, `engine/lillomon/view/screens.gd`
+- **Source:** `engine/lillomon/main.gd`, `engine/lillomon/story/`, `engine/lillomon/game/maps.gd`, `engine/lillomon/game/save.gd`,
+  `engine/lillomon/game/feedback.gd`, `engine/lillomon/game/atlas.gd`, `engine/lillomon/view/screens.gd`,
+  `engine/lillomon/view/minimap.gd`, `engine/lillomon/view/atlas_sheet.gd`
 - **Verified by:** `engine/lillomon/tests/` (`test_story`, `test_rules`, `test_maps`)
 
 ---
@@ -55,6 +56,16 @@ leader's, so training one creature far ahead does not raise him out of reach.
   `test_losing_to_the_leader_wakes_the_player_where_they_last_rested`,
   `test_the_rival_s_second_team_follows_the_player_s_best_and_stops_under_the_first_leader`
 
+### Requirement: The grass is calm after a wild fight
+
+After a wild fight, won, lost or left, the next three steps in the grass SHALL meet nothing, so
+the player can walk out of it or on; then the grass is the grass again.
+
+#### Scenario: three calm steps
+- **WHEN** a wild fight has just ended and the player takes three steps in tall grass **THEN** nothing comes out at any of them, whatever the luck
+- **WHEN** they go on walking in it **THEN** a creature comes out again
+- *Verifies:* `test_the_grass_is_calm_for_a_few_steps_after_a_wild_fight`
+
 ### Requirement: Trainers ask first
 
 Somebody who waits for a fight SHALL ask for it and take no for an answer: after their own lines
@@ -80,7 +91,9 @@ are won. A mark hangs over whoever would fight if asked now, and goes once they 
 #### Scenario: the mark of a fight on offer
 - **WHEN** a map is entered **THEN** each unbeaten trainer carries the mark, the leader only once her apprentices are beaten
 - **WHEN** a trainer is beaten **THEN** their mark goes
-- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`
+- **WHEN** the mark is a leader's or that of a trainer of a leader's grade **THEN** its bubble is gold with a crown or a star standing over it, a shape of its own and taller than the plain one, resting over the top of the trainer's picture; the day's rematch carries the same one
+- *Verifies:* `test_a_mark_hangs_over_whoever_would_fight_if_asked`,
+  `test_a_leader_and_a_trainer_of_a_leader_s_grade_carry_a_mark_of_their_own_shape`
 
 ### Requirement: Faces and figures
 
@@ -121,7 +134,7 @@ Each town of the demo (Puerto, Casco, Valleaguado, the station, the Real Sitio) 
 four people who only talk, and whoever only talks SHALL say something else when spoken to again,
 coming round to the first after the last; Aunt Tere speaks by the stage of the story, and the
 guard at the bridge has his two lines and says so. A beaten trainer SHALL have more than one thing
-to say too, but the leader, who shows the closing screen again. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
+to say too. Every line is written in Spanish and in English. Some of those who only talk SHALL walk a beat:
 a straight line between two tiles and back, in plain sight, off the ways in and out, standing a
 while at each end. They SHALL not step onto the player or onto a tile the player is stepping to,
 the player SHALL not step onto theirs, and they SHALL stand still while anybody is speaking.
@@ -153,16 +166,16 @@ bookcase and the television SHALL each have something to say.
 ### Requirement: The champion's house
 
 The small house on the Casco's main street SHALL have a door into one room with walls on its sides,
-a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the league's
+a back wall seen face on and a mat, whose way out leads back to the doorstep. Luisín, the Last Stage's
 champion, SHALL give the next of his tips each time he is spoken to, in both languages, and offer a
 fight through the question trainers ask to whoever insists. His team SHALL be six final forms at
-level 60, over the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
+level 60, the highest a player's creature reaches, the same every time he is fought, with their hardest techniques picked, played as on hard whatever the difficulty.
 Losing to him SHALL cost nothing: he heals the team where it stands, and he can be asked again.
 Beating him SHALL dress the hero on the map in a champion's scarf from then on. The first win
 SHALL be kept on record with the game, the team used and the time played by then, never written
 over, and told on the pass; a game with a win but no record takes it from its next win. The Champion's
 Stamp is not his to give at home: the pass SHALL show it, apart from the leaders' stamps and never
-counted with them, once the league is won, which nothing in the demo does.
+counted with them, once the Last Stage is won, which nothing in the demo does.
 
 #### Scenario: the house and its room
 - **WHEN** the player walks into the door of the small house in the Casco **THEN** they stand on the mat of his room
@@ -207,9 +220,9 @@ counted with them, once the league is won, which nothing in the demo does.
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
 #### Scenario: the Champion's Stamp
-- **WHEN** the league has been won **THEN** the pass shows the Champion's Stamp, in gold, outside the leaders' boxes
+- **WHEN** the Last Stage has been won **THEN** the pass shows the Lillostela, in gold, outside the leaders' boxes
 - **WHEN** the pass counts its stamps or a road asks for one **THEN** the Champion's Stamp is not among them
-- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the league is not won
+- **WHEN** the player beats Luisín at home **THEN** no stamp is given and the Last Stage is not won
 - *Verifies:* `test_the_champion_s_stamp_is_for_winning_the_league_and_apart_from_the_leaders`,
   `test_beating_the_champion_sets_a_flag_pays_once_and_he_fights_again`
 
@@ -233,21 +246,376 @@ a thing to find. A ledge on it SHALL be jumped down in one stride and never clim
 SHALL be climbed only by its stairs and left by them or by dropping off its south face where no
 earth wall stands under it. At its end a
 cathedral of scrap SHALL be one room entered from the route, with creatures on any of its floor,
-less often than in grass, a plaque and a thing to find; nobody stands in it. The guard SHALL stand
-at the route's far end, where the road leaves the demo.
+less often than in grass, a plaque and a thing to find; nobody stands in it, and stairs at the
+back of its nave go down to the crypt. The route's far end SHALL lead on, with no guard and no
+stamp asked, through the Olivar Grande to Mejorada del Campo.
 
 #### Scenario: past the first stamp
 - **WHEN** the player takes the path south out of the Real Sitio without the stamp **THEN** a notice sends them back
 - **WHEN** the player takes it with the stamp **THEN** they are on the Vega del Jarama
 - **WHEN** the player walks down onto a ledge **THEN** they land under it, and from below it is a wall
-- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its only way out is the way in
-- **WHEN** the player reaches the route's far end **THEN** the guard stands on the road that leaves the demo
+- **WHEN** the player walks the cathedral's floor **THEN** a creature may come out, and its ways out are the way in and the stairs down
+- **WHEN** the player reaches the route's far end **THEN** nobody stands there and the road goes on to the olive grove
 - **WHEN** a path runs along the top of a bank **THEN** it is as high as the bank: walked from the stairs and from the bank's lawn, never from below, and the bank's edge is drawn unbroken under it
 - *Verifies:* `test_the_road_toward_mejorada_opens_with_the_first_stamp`,
-  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_ends_at_a_guard`,
+  `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
   `test_the_cathedral_of_scrap_is_one_room_with_creatures_on_its_floor`,
   `test_a_ledge_is_jumped_down_and_never_climbed`,
   `test_a_raised_bank_is_climbed_by_its_stairs_and_left_by_them_or_off_its_south_face`
+
+### Requirement: The second stamp, under the cathedral
+
+Past the Vega the road SHALL go on south through the Olivar Grande, a route with tall grass, two
+trainers and a ditch with something behind it, to Mejorada del Campo: a town with a vet, a shop,
+a bench, people to talk to and a trainer in its square, a guard on the road that leaves the game
+to the south and, to the east, the Lagunas de la Presa, with two trainers, a gate on its jetty
+with something behind it, and a guard at the iron bridge. None of those roads asks for a stamp
+beyond the first. A game kept by an earlier version with the first stamp SHALL walk on from where
+it stood.
+
+The stamp of Mejorada SHALL be won in a workshop under the cathedral of scrap, reached by its
+crypt. The leader there SHALL fight only whoever has beaten her two helpers, lead a team of
+metal whose strongest stands four levels over the first leader's, fight in the cathedral, and give
+the Scrap Stamp, the second box of the pass. The goal line SHALL send the holder of the first
+stamp to Mejorada, then, once there, to its stamp, and after it toward the iron bridge.
+
+Each obstacle SHALL be drawn as what it is (a bramble, a ditch, a gate, a drum, a heap of scrap,
+a dark doorway) and have its own lines for facing it, for a party that cannot open it, for one
+too weak, and for opening it.
+
+#### Scenario: the road to Mejorada
+- **WHEN** the map is looked at **THEN** the Vega, the olive grove, Mejorada and the lagoons are joined both ways with no stamp asked, and Mejorada has a vet and a shop
+- **WHEN** a game saved by 0.15 on the Vega with the first stamp is opened **THEN** its goal points to Mejorada, nobody stands in its way, and walking into the town turns the goal to its stamp
+- *Verifies:* `test_the_road_toward_mejorada_leaves_the_real_sitio_and_reaches_the_town`,
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+
+#### Scenario: any starter gets there
+- **WHEN** a game holds only its starter, whichever it is **THEN** every obstacle between it and each leader opens with a technique that starter has learnt, and its breath covers all it can open in a closed room in one visit
+- *Verifies:* `test_every_stamp_is_reached_by_any_starter_alone`
+
+### Requirement: The third stamp, in the park
+
+The road north out of the lagoons SHALL open to whoever holds the Scrap Stamp and turn back
+whoever does not, with its own notice. It SHALL cross the Henares by the iron bridge, a route with
+tall grass and two trainers where the rival waits on the boards with a third team (two creatures
+of his own and, last, the one he chose against the player's starter), and reach Torrejón de
+Ardoz: a town with a vet, a shop, people to talk to, a trainer in its square and a guard by the
+road north. East of it Parque Europa SHALL hold the leader, among his models, behind
+a ring of pigeons that any plain technique scatters: he fights only whoever has beaten his two
+keepers, leads a team with rock in half of it whose strongest stands eight levels over the first leader's, fights
+before his own backdrop and gives the Model Stamp, the third box of the pass. The goal line SHALL send the holder of the
+second stamp to Torrejón, then to its stamp.
+
+An obstacle MAY name the techniques that open it. Nine do, each off the way to any fight: a
+bank by the bridge, a dry vine and a dark shed in the park, a dead beacon on the slope under
+Paracuellos, the nests of the storks on the island of Alcalá, a washed-out path in the
+gullies, a cold oven on the plain of Meco, a gap in the cliff top west of Rivas, and a wall of crates
+by the stage on the hill of Vallecas. Each SHALL open only for a technique
+that is one last form's own, never for another of the same element, and has something behind it;
+its hint names the creatures that could.
+
+#### Scenario: over the bridge
+- **WHEN** the map is looked at **THEN** the lagoons' north road asks for the Scrap Stamp and has its notice in both languages, the bridge, Torrejón and the park are joined both ways with no stamp asked but on the road north, Torrejón has a vet and a shop, and the leader stands in the park with a team of rock, his own hall and two keepers to beat first
+- **WHEN** a game takes the second stamp **THEN** its goal points over the bridge, and in Torrejón turns to the park's stamp
+- *Verifies:* `test_the_iron_bridge_opens_with_the_second_stamp_and_leads_to_torrejon_and_its_park`,
+  `test_a_game_of_0_15_walks_on_to_the_second_stamp`, `test_the_goal_follows_the_story`
+
+#### Scenario: side rewards for grown creatures
+- **WHEN** a last form faces the obstacle that names its technique **THEN** that technique is its one row
+- **WHEN** a starter's middle form of the same element faces it **THEN** it has no row
+- **WHEN** none of the nine is opened **THEN** every trainer and the leader are still met, and something lies behind each
+- **WHEN** the rival is fought on the bridge **THEN** his third creature is the one he chose against the game's starter, at the level written for it
+- *Verifies:* `test_a_side_reward_opens_only_for_a_last_form_s_own_technique`
+
+### Requirement: The fourth stamp, on the cliff
+
+The road north out of Torrejón SHALL open to whoever holds the Model Stamp and turn back whoever
+does not, with its own notice. It SHALL lead through El Avalón, a route with tall grass and
+trainers around a roundabout, up to Paracuellos de Jarama: a town with a vet, a shop and people
+to talk to. In its control room the leader fights only whoever has beaten her two helpers, leads
+four creatures whose strongest is of the wind and stands twelve levels over the first leader's,
+and gives the Cliff Stamp, the fourth box of the pass, together with a bike. With the bike a step under the sky SHALL take half the time it would on foot, running
+or not, and indoors the same as before; a game continued rides at once.
+
+The Cliff Stamp SHALL open the way down: the slope under the town, with ledges that are only
+jumped downward and the rival half-way with a fourth team, the riverside allotments and the
+Viveros bridge into the Barrio de la Estación, which nobody guards any more; without the stamp
+each of those ways turns back with its notice. The goal line SHALL send the holder of the third
+stamp up to Paracuellos, then to its stamp, and with it down to the bridge.
+
+#### Scenario: up to the cliff and home by the bridge
+- **WHEN** the map is looked at **THEN** Torrejón's north road asks for the Model Stamp, the way from Torrejón to the control room runs through El Avalón and Paracuellos, the way from Paracuellos to the station runs down the slope and the allotments, each gated way asks for the Cliff Stamp with a notice in both languages, the station has no guard, and the leader needs her two helpers, gives the stamp and the bike and ends her four on a creature of the wind at the level of a fourth leader
+- **WHEN** a game takes the third stamp **THEN** its goal points to Paracuellos, there to the stamp, and with it to the bridge
+- **WHEN** the goal lies past a way the game's stamps do not open **THEN** the minimap's mark points along a way they do open, and a game from before places were kept is shown no place past such a way
+- **WHEN** a game had beaten the fourth leader without the bike **THEN** it is given on loading
+- *Verifies:* `test_the_cliff_is_reached_through_el_avalon_and_the_bridge_home_opens_with_its_stamp`,
+  `test_the_goal_follows_the_story`, `test_the_goal_is_never_pointed_at_through_a_way_the_game_s_stamps_do_not_open`
+
+#### Scenario: the bike
+- **WHEN** the fourth leader is beaten **THEN** the stamp and the bike are given and saved, a step under the sky takes half the time, a step indoors takes what it took, and a game entered again rides at once
+- *Verifies:* `test_the_fourth_leader_gives_the_bike_and_under_the_sky_a_step_takes_half_the_time`
+
+### Requirement: The fifth stamp, in Alcalá
+
+A bike lane out of Torrejón SHALL open to whoever holds the bike, which comes with the Cliff Stamp,
+and turn back whoever does not, with its own notice. It runs beside the railway, a route with
+tall grass and trainers, to Alcalá de Henares: a town with a vet, a shop, people to talk to, a
+trainer, and the rival under its arcades with a fifth team. In the cloister of its Old College the
+leader, the beadle, fights only whoever has beaten his two students, leads four creatures whose
+strongest is of the light and stands sixteen levels over the first leader's, and gives the
+Cloister Stamp, the fifth box of the pass, together with a lantern. South of the town lie the Roman ruins, a route, and under them the galleries: a place
+with no light, entered only by whoever holds the lantern, where only the round it lights is seen
+and creatures come out of the floor. The way through the galleries SHALL need no technique; their
+far way out leads to the hills. East of the town an island in the river is a side trip.
+Somebody who only talks MAY say something else once a stamp is held: the archaeologist at the
+ruins turns back whoever has no lantern and lets its holder down. The goal line SHALL send the
+holder of the fourth stamp down the cliff to the bridge and then to Alcalá, or straight to its
+stamp once Alcalá is reached by any way, and with the stamp down to the galleries.
+
+#### Scenario: by bike to Alcalá and down with the lantern
+- **WHEN** the map is looked at **THEN** the lane out of Torrejón asks for the Cliff Stamp with the notice of the bike, the way to the cloister runs along the lane and through Alcalá, the galleries are reached only through the ruins and only with the Cloister Stamp, they are indoors and dark, the leader needs his two students, gives the stamp and the lantern and ends his four on a creature of the light at the level of a fifth leader, each obstacle of the stamp opens to the elements written for it, and the rival waits in Alcalá
+- **WHEN** the fifth leader is beaten **THEN** the stamp and the lantern are given, the mouth of the galleries opens, the archaeologist says her other line, and in the galleries the player carries the round of light, which the ruins above do not show
+- **WHEN** a game takes the fourth stamp and gets home **THEN** its goal points to Alcalá, there to the stamp, and with it to the galleries; one that reached Alcalá without going down the cliff is pointed to the stamp too
+- *Verifies:* `test_alcala_is_reached_by_bike_and_its_galleries_only_with_the_lantern`,
+  `test_the_fifth_leader_gives_the_lantern_and_the_archaeologist_lets_its_holder_down`,
+  `test_the_goal_follows_the_story`
+
+### Requirement: The sixth stamp, in Los Santos de la Humosa
+
+The galleries SHALL come out on the hills south of the river: a route, the hamlet of Los Hueros
+with a vet and a shop, the gullies, a route on white gypsum whose short way is cut by a crack that
+earth or rock fills and whose long way needs no technique, and Los Santos de la Humosa, a village
+with a vet and a shop. In his workshop the leader, the plasterer, fights only whoever has beaten
+his two hands, leads five creatures whose strongest stands twenty levels over the first leader's,
+and gives the Gypsum Stamp, the sixth box of the pass, together with a rod. North of the village
+a path goes down to a hermitage by the river and its bridge, which only the holder of that stamp
+crosses. The goal line SHALL send the holder of the fifth stamp, once in the galleries, to Los
+Santos and there to its stamp.
+
+Water SHALL be fished by facing it and pressing: without the rod it says so; with it, a cast
+where the place has something written to fish brings either nothing or a fight with one of its
+creatures within its levels, never above the level under the player's strongest; a cast where
+nothing is written brings nothing. Nobody worn out casts.
+
+#### Scenario: up to the village and down to the river
+- **WHEN** the map is looked at **THEN** the way to the workshop runs from the ruins through the galleries, the hills, the hamlet, the gullies and the village and exists only with the Cloister Stamp, the leader needs his two hands, gives the stamp and the rod and ends his five at the level of a sixth leader, the crack and the dry plot open to the elements written for them, the gullies are drawn white, the bridge at the hermitage asks for the Gypsum Stamp, and the place is on the third sheet of the map
+- **WHEN** a cast is made **THEN** water with nothing written gives nothing, the river at the hermitage gives nothing or one of its creatures within its levels and under the player's strongest
+- **WHEN** the player faces the river from the bridge **THEN** without the rod nothing is fished, with the rod and every creature worn out nothing is cast, and with both a cast is made
+- **WHEN** a game takes the fifth stamp and reaches the galleries **THEN** its goal points to Los Santos and there to the stamp
+- *Verifies:* `test_los_santos_lies_past_the_galleries_and_its_river_is_fished`,
+  `test_water_is_fished_only_with_the_rod_and_by_somebody_on_their_feet`,
+  `test_the_goal_follows_the_story`
+
+### Requirement: The seventh stamp, in Meco
+
+Over the hermitage's bridge a drove road SHALL run north to a railway halt named after Meco and
+far from it, and from the halt a plain sixty tiles wide west to the town. A flock in the drove
+road's gap moves for water or plant, and the way round through the pasture needs no technique; a
+sown plot opens to dark or wind, and an old oven on the plain only to the Furnace Blast of a
+Hornazo, each with a find behind. The rival waits at the halt with four. Meco SHALL have a vet
+and a shop, a church, a café one goes into, Pan-Era, two padel courts with an ordinary
+trainer beside them, the bakery and a house one goes into, Chalet Lillomon. In the bakery the
+leader fights only whoever has beaten her two bakers, leads four creatures whose strongest stands
+twenty-four levels over the first leader's, and gives the Loaf Stamp, the seventh box of the pass,
+together with a folded boat. The goal line SHALL send the holder of the sixth stamp to Meco and
+there to its stamp.
+
+In the chalet a baby in a pram, with a Parlotín beside it, SHALL offer a fight that is none: said
+yes or no, a few lines go by with the Parlotín shown, no fight screen opens, and nothing of the
+game changes: no creature hurt, no experience, no coin, no flag. It can be asked again and again.
+
+#### Scenario: the long walk to Meco
+- **WHEN** the map is looked at **THEN** the way to the bakery runs from the hermitage through the drove road, the halt, the plain and the town and exists only with the Gypsum Stamp, the plain is sixty tiles wide and three of its five signs give the same three kilometres to a town that never comes closer, the halt named after the town stands among warehouses, somebody camps half way, the four places are on the fourth sheet of the map and the chalet belongs to the town, the leader needs her two bakers, gives the stamp and the boat and ends her four at the level of a seventh leader, the rival brings four, the street to the next province has no way out and a guard before it, the flock, the sparrows and the oven open to what is written for them and to nothing else, and the town has two padel courts, an ordinary trainer by them and a door into the chalet
+- **WHEN** a game takes the sixth stamp **THEN** its goal points to Meco and there to the stamp
+- *Verifies:* `test_meco_lies_a_long_walk_past_its_own_station`, `test_the_goal_follows_the_story`
+
+In the café nobody serves, sells or fights. The doughnuts on its counter SHALL heal the whole
+team once a day, for nothing, without becoming the place the player wakes at; asked again the
+same day they say so and heal nobody.
+
+#### Scenario: a doughnut a day
+- **WHEN** a hurt team takes the doughnut **THEN** every creature is healed, no coin is paid and the place to wake at stays where it was; a second one the same day heals nobody, and the day after it heals again
+- *Verifies:* `test_the_cafe_s_doughnut_heals_once_a_day_and_is_no_place_to_wake`
+
+#### Scenario: the baby's fight
+- **WHEN** the baby is asked three times, yes, no and yes **THEN** each time its Parlotín is shown, its lines go by, no fight screen opens, the player walks on and the game kept is the same to the letter
+- *Verifies:* `test_the_baby_s_fight_hurts_rewards_and_traps_nobody`
+
+### Requirement: The eighth stamp, in Rivas
+
+South of Mejorada a jetty SHALL lead onto the Jarama only for the holder of the Loaf Stamp, with
+which the boat comes, and say so to anybody else. The river is a map that is sailed: whoever has
+the boat goes on its water, drawn in the boat and at a walking pace, and nobody else does; reeds
+are never crossed, so the way from the north jetty to the south one is the water. Its three
+trainers stand on landings and are come to from the boat, a wall of reeds that opens to metal or
+plant shuts a backwater with a find, and nothing comes out of open water. No other water of the
+game is sailed. Rivas SHALL have a vet, a shop, a visitors' centre, a lagoon that is looked at and
+fished from its jetty, and a bird hide where the leader fights only whoever has beaten her two
+helpers, leads five different creatures whose strongest stands twenty-eight levels over the first
+leader's, and gives the Reed Stamp, the eighth box of the pass, together with a pair of shears.
+West of the town a road runs under cliffs whose top is climbed by stairs; a gap in the top is
+bridged only by the Silk Snare of a Sedalia, with a find behind. The goal line SHALL send the
+holder of the seventh stamp to Rivas and there to its stamp.
+
+Near the lagoon's jetty a shape SHALL show itself once: a heron of mist stands on the water, two
+lines are said, it goes, and nothing else of the game changes; it is never seen again.
+
+#### Scenario: down the river
+- **WHEN** the map is looked at **THEN** the way to the hide runs from Mejorada down the river and through the town and exists only with the Loaf Stamp, the guard before the jetty is gone, the river is crossed by boat with nothing opened and not on foot, its trainers stand on land beside water the boat reaches, the backwater opens only with its reeds, the lagoon is not sailed, the three places have something to fish and are on the fifth sheet of the map, the leader needs her two helpers, gives the stamp and the shears and fields four different creatures, the cliffs lead only back to the town past a fence with its notice, and the far end of the cliff top is reached only over the gap
+- **WHEN** a game takes the seventh stamp **THEN** its goal points to Rivas and there to the stamp
+- *Verifies:* `test_rivas_lies_down_the_river_and_only_the_boat_goes_there`, `test_the_goal_follows_the_story`
+
+#### Scenario: the boat and the heron
+- **WHEN** the player stands on the river's jetty **THEN** without the boat the water stops them, and with it they go onto it with the boat drawn under them and nothing comes out
+- **WHEN** the player comes within three tiles of the shape on the lagoon **THEN** its lines are said once, no creature is hurt, and coming near again shows nothing
+- *Verifies:* `test_the_boat_goes_on_the_river_and_a_heron_of_mist_is_seen_once`
+
+### Requirement: The ninth stamp, in Vallecas
+
+The road west of the cliffs SHALL open only for the holder of the Reed Stamp, with which the
+shears come, and say so to anybody else; beyond it a thicket of brush closes the way and is cut
+by the shears the player holds, not by any creature. Past it lie an unbuilt quarter, the old
+village with its vet, shop and station, an avenue, a neighbourhood below it and a hill above,
+where the sound technician is one more trainer. On the avenue stands a bar one goes into, and in
+it the stamp is kept by two people who fight as one: speaking to either opens the same fight, the
+leader's mark hangs over both, one picture shows the two behind their creatures, and their one
+team of at most six takes turns between them, each creature called out with a line of whoever
+brings it. They fight only whoever has beaten the first of two helpers and either beaten the
+second, won a game at the bar's dartboard, or carried one of them the glass the barman hands
+over. They give the Neighbourhood Stamp, the ninth box of the pass and the last this version
+holds, a wristband and a keepsake that does nothing. The goal line SHALL send the holder of the
+eighth stamp to Vallecas, there to its stamp, and with it to the fair by the lake.
+
+The dartboard SHALL offer a game of three darts against either of the two, as often as wanted:
+a mark swings through the middle of the board along a line that turns, the action button or a
+touch throws a dart where the mark is, a dart is worth more the nearer the middle and nothing
+off the board, and the rival's three are drawn from that rival's own hand, one wild and one
+steady, worth the same on average. The first game won gives a prize once; a game lost or tied
+changes nothing.
+
+#### Scenario: past the brush
+- **WHEN** the map is looked at **THEN** the way from Rivas to the bar runs by the cliffs, the unbuilt quarter, the village and the avenue and exists only with the Reed Stamp, the brush is opened by the shears and by no element, the five places are on the sixth sheet of the map, the two of the bar share one stamp, one team and one picture and take turns, and the technician on the hill gives no stamp
+- **WHEN** the helpers are counted **THEN** the first is always fought and the second may be replaced by the darts or by the errand
+- **WHEN** a game takes the eighth stamp **THEN** its goal points to Vallecas, there to the stamp, and with it to the fair
+- *Verifies:* `test_vallecas_lies_past_the_brush_and_two_keep_its_stamp_in_a_bar`, `test_the_goal_follows_the_story`
+
+#### Scenario: the brush
+- **WHEN** the brush is faced without the shears **THEN** only a hint is said, whoever is in the team, and it stays
+- **WHEN** it is faced with them **THEN** it opens and stays open
+- *Verifies:* `test_the_brush_is_cut_with_the_shears_and_by_no_creature`
+
+#### Scenario: the bar
+- **WHEN** either of the two is spoken to before the helpers are done **THEN** the leader's waiting line is said
+- **WHEN** a game of darts is lost or tied **THEN** nothing changes, and the first one won gives its prize and counts for the second helper, once
+- **WHEN** the barman is spoken to **THEN** he hands over the glass once, and carrying it to whom it is for counts for the second helper
+- **WHEN** the fight is won **THEN** the stamp, the wristband and the keepsake are the player's, each creature was called out by its own, and each of the two has his own words after
+- *Verifies:* `test_the_bar_has_darts_and_an_errand_and_either_stands_for_a_helper`
+
+#### Scenario: three darts
+- **WHEN** the player faces the board and takes the game **THEN** the board has the screen, the action button throws one dart at a time, and after the third and the rival's total the bar is walked again
+- **WHEN** a dart's place is scored **THEN** the middle is worth most, each ring out less and off the board nothing, the mark passes through the middle again and again and beyond the edge, and the two rivals' hands are worth the same on average with different spreads
+- *Verifies:* `test_three_darts_are_thrown_at_the_board_with_the_action_button`, `test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand`
+
+### Requirement: Trainers of a leader's grade
+
+A sixth trainer of this grade, Arturo, SHALL wait inside Chalet Lillomon in Meco, with a first
+creature none of the five has, and behave as they do in everything below.
+
+Five special trainers SHALL wait in the first towns, three in Coslada (Gabriel at the fountain of
+the Puerto, Bruno in the square of the Casco, Emma on the coloured floor of Valleaguado) and two
+in the Real Sitio (Amaya and Rubén in its square). None gives a stamp or shuts a way. Each SHALL
+bring four creatures whose strongest is a first creature nobody else of the five has, with the
+techniques planned for them, and fight as a leader does: changing creature, eating, working on the
+figures, to a leader's music, in the street. Their strongest SHALL stand at the level of the
+leader of the moment (`GRADE_OVER` over it, none today), growing with the stamps the player
+holds, and one less on easy. The two of the Real Sitio SHALL leave the first of their four at
+home while the player holds no stamp.
+
+Before the question each SHALL warn that the fight is a leader's and that losing costs nothing.
+Said no, nothing happens. Lost, the game stays where it stood with its team healed, no coin and
+no place lost, and the trainer can be asked again. Won, the trainer gives coins and a thing (Amaya a creature in its place), has
+other lines, asks for rematches as any trainer does with a line of their own, a lost one costing nothing either, and the pass counts
+the gang's pins by name.
+
+#### Scenario: who they are
+- **WHEN** the maps are looked at **THEN** the five stand in those towns and the sixth in the chalet, give no stamp, each with four creatures and a different first creature as the last, at the level of the leader of the moment with none, one and three stamps, the two of the Real Sitio with three creatures while the player has no stamp, and the creatures with a plan fight with it
+- **WHEN** a creature has not learnt what was planned for it **THEN** it fights with its usual techniques
+- *Verifies:* `test_six_trainers_fight_at_a_leader_s_grade`
+
+#### Scenario: a fight that can wait
+- **WHEN** a game kept by 0.15 speaks to one of them **THEN** the warning comes before the question, and saying no leaves everything as it was
+- **WHEN** the fight is lost **THEN** the game stays where it stood, its team healed and its coins untouched, the trainer not beaten, and that is saved
+- **WHEN** the fight is won **THEN** the trainer is beaten, coins are paid and the pass names the pin
+- *Verifies:* `test_a_trainer_of_a_leader_s_grade_warns_first_and_a_loss_costs_nothing`
+
+#### Scenario: a rematch with one of the five
+- **WHEN** the day's rematch with one of them is lost **THEN** the game stays where it stood with its team healed, nothing is taken and she still asks that day
+- *Verifies:* `test_a_rematch_lost_to_a_trainer_of_a_leader_s_grade_costs_nothing_either`
+
+#### Scenario: Amaya's gift box
+- **WHEN** Amaya is beaten for the first time **THEN** she hands over a Regalín at level 10, to the team or to the box when it is full, once in a game, and it is saved
+- **WHEN** a game that had beaten her before she had one talks to her **THEN** she hands it over then, with no fight, before any rematch of the day
+- *Verifies:* `test_amaya_hands_over_the_gift_box_once_and_a_game_that_had_beaten_her_gets_it_at_the_next_talk`
+
+
+### Requirement: A room with no air
+
+A map MAY be a closed room: no creature comes out in it, walking in it SHALL give no breath
+back, and what the player opened in it SHALL go back to its place when the room is left by the
+way in, until the player has once reached its far side; from then on what is opened stays
+open. A closed room SHALL always be left by the way in with nothing opened, and its far side
+SHALL lead back into it. The first time down, one line SHALL say that no breath comes back
+there; when things go back, one line SHALL say so.
+
+The crypt of the cathedral is such a room: two drums that any plain technique pushes aside stand
+between the stairs and the workshop, and a heap of scrap and a dark doorway shut a vault with
+food and canteens in it.
+
+#### Scenario: nothing comes back, and nothing traps
+- **WHEN** the player walks in the crypt **THEN** no creature gets breath back, and outside it does again
+- **WHEN** the crypt is left by the stairs with a drum moved **THEN** the drum is back, a line says so, and it is drawn in its place on the next visit
+- **WHEN** the workshop has been reached once **THEN** what is opened in the crypt stays open, and that is in the saved game
+- **WHEN** nothing has been opened **THEN** the way in is still the way out, and the workshop leads back into the crypt
+- *Verifies:* `test_a_closed_room_is_never_a_trap`, `test_the_crypt_puts_its_drums_back_until_it_is_crossed`
+
+### Requirement: A minimap and a map of the Corredor
+
+While the player walks, a corner of the screen SHALL show the place they are in, small: its
+ground, woods, water and buildings in their colours, every way out, the player as a dot, and the
+goal as a gold diamond that pulses: on the tile to reach when the goal is in this place, else on
+the ways out that lead toward it. It SHALL fit any place whole in the same corner, upright and
+sideways, hide while somebody speaks, a fight or a screen is up, and take no step from the pad. A
+tap on it, or "Map" on the pass, SHALL open the map of the Corredor: every place under the sky as
+a box on a sheet, joined to its neighbours, with the player's place ringed and the goal's in
+gold; a place the game has not been to is a blank box with no name. A game keeps the places it
+has been to; one saved before they were kept SHALL show every place on the way from the farm to
+where it stands. Every place SHALL have a spot of its own on its sheet and a short name in both
+languages. The Corredor SHALL be drawn on more than one sheet, each with a name: the one opened is
+the player's, a way that runs on to another sheet ends in an arrow toward it, and another sheet
+is offered once the game has been to a place on it or is sent to one.
+
+#### Scenario: the corner
+- **WHEN** a saved game is continued **THEN** the minimap shows the place and the player, and the place is kept as seen
+- **WHEN** somebody speaks **THEN** the minimap is not on screen
+- **WHEN** any place is shown **THEN** it fits the corner whole and each of its ways out is marked
+- *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
+  `test_the_minimap_draws_every_place_whole_in_its_corner`
+
+#### Scenario: toward the goal
+- **WHEN** a new game stands at home **THEN** the mark is on the door, and at the farm on Aunt Tere
+- **WHEN** the goal is two places away **THEN** the marks are on the ways out that lead there
+- *Verifies:* `test_the_atlas_points_at_the_goal_from_anywhere`
+
+#### Scenario: the sheet
+- **WHEN** the minimap is tapped **THEN** the map of the Corredor opens with the player's place, and back closes it
+- **WHEN** it is opened from the pass **THEN** back returns to the pass
+- **WHEN** a game from before places were kept is shown **THEN** every place on its way is drawn, and a house off the way is not
+- **WHEN** the sheet is laid out **THEN** every place has its own spot on its sheet, a short name, and joins only its neighbours there; every sheet has a name in both languages
+- **WHEN** a game that has been to Alcalá opens the map in Coslada **THEN** it shows the first sheet and offers the second, and choosing it draws the places of Alcalá
+- *Verifies:* `test_the_minimap_follows_the_player_and_opens_the_map_of_the_corredor`,
+  `test_the_atlas_shows_only_the_places_a_game_has_been_to`,
+  `test_every_place_has_a_spot_on_the_atlas_and_a_short_name`,
+  `test_the_map_of_the_corredor_turns_its_sheets`
 
 ### Requirement: A place says its name
 On entering a place its name SHALL be written for a moment across the top of the screen, in the
@@ -411,18 +779,22 @@ heard, and the choice is kept for the next time the game is opened.
 - *Verifies:* `test_effects_and_music_are_switched_apart_from_the_team_screen_and_kept`,
   `test_the_sound_switch_takes_no_press_meant_for_the_team_button`
 
-### Requirement: The demo's end
+### Requirement: The closing screen of the Way
 
-Gaining the stamp SHALL open the demo's closing screen, which waits for the player: thanks, how the
-game went (build, difficulty, team, seen, owned and caught) and a button that shares that with
-three questions to answer, through the share sheet, or the clipboard where there is none. The
-leader shows it again whenever she is spoken to. The message carries nothing about the person.
+Ending the Way under the clock SHALL open a closing screen, which waits for the player: that the
+Way is complete, how the game went (build, difficulty, team, seen, owned and caught) and a button
+that shares that with three questions to answer, through the share sheet, or the clipboard where
+there is none. No leader SHALL open it: beaten, each says where the road goes on. Each stamp of
+the version has its mark for the pass and its name. The message carries nothing about the person.
 
 #### Scenario: the closing screen
-- **WHEN** the leader is beaten **THEN** the closing screen is up and the world waits until "Keep playing"
-- **WHEN** she is spoken to again **THEN** she does not fight and the screen opens again
+- **WHEN** the first leader is beaten **THEN** no screen opens, the goal points down the river, and spoken to again she says where the next stamp is and does not fight
+- **WHEN** the last leader is beaten, in her or his own hall **THEN** no screen opens, and spoken to again there is a line and no fight
+- **WHEN** Luisín is beaten under the clock **THEN** the closing screen is up and the world waits until "Keep playing"
 - **WHEN** the message is built **THEN** it has the build, the difficulty, the team and the three questions, in the game's language
 - *Verifies:* `test_the_leader_wants_her_apprentices_beaten_and_then_gives_the_stamp`,
+  `test_no_leader_closes_the_story_and_every_stamp_has_its_mark`,
+  `test_the_way_ends_under_the_clock_with_the_lillostela`,
   `test_the_feedback_message_says_how_the_game_went_and_asks_three_questions`
 
 ### Requirement: A rematch a day
@@ -485,6 +857,278 @@ less, and is where the player wakes after a lost fight.
   `test_a_wedge_of_tortilla_heals_more_than_a_bocata_clears_what_ails_and_is_sold_in_san_fernando`,
   `test_food_heals_a_fixed_amount_whatever_the_size_of_the_creature`
 
+### Requirement: The Last Stage, at the Casa de los Sellos
+
+Past the watchman the cable car by the big wheel SHALL go down to a square fenced off for works,
+with a medic and a stall, where an invented office building, the Casa de los Sellos, opens to
+whoever holds the ninth stamp. Inside are six fights in a row, each in its own room and each
+fought with the team as written: the rival in the waiting room, the heads of three invented
+offices, Don Segismundo, the Director of the Casa, and, under the clock, Luisín, the only one called champion. The nine who
+keep the stamps are called guardasellos (Stampkeepers) wherever a text names them; no text speaks of a president. Each room's far door SHALL stay
+shut until its fighter is beaten. There is no vet inside, but once each of the first five is
+beaten the team is healed, without moving where the player rests. Losing any of the six SHALL wake the player
+before the medic of the square with the six fights to do again, and nobody else's fight undone;
+each of the six pays its prize the first time only.
+None of the six asks for a daily rematch.
+
+The strongest creature of each of the six SHALL stand above that of the one before, and Luisín's
+above everybody's on the road. Don Segismundo and Luisín wear a crown over their fight mark.
+
+Beating Luisín there SHALL end the Way: the clock room shakes and the tune stops, the player is
+taken down to the square, where neighbours met along the Way stand gathered and the six Old
+Ones cross one after another, each in its own picture and far larger than anybody there, the
+rest is told there, the Lillostela is shown over the whole screen with the
+nine stamps on it and goes on the pass apart from the nine boxes with how long the game had been
+played, his scarf is worn by whoever had none, and the closing screen is shown, there and nowhere
+earlier. The goal line SHALL send the winner over the watchman to the square, then to the Casa,
+and afterwards to Luisín's home (see "The Old Ones"). Some people speak differently afterwards.
+
+#### Scenario: the way up
+- **WHEN** the maps are looked at **THEN** the cable car waits for the watchman, the Casa for the ninth stamp, the six are met in order with each door waiting for its fighter, no team shows a picture twice, each one's strongest stands above the one before and Luisín's above the whole road, the last two wear a crown, the team is healed after each of the first five, and none of them is among the daily rematches
+- *Verifies:* `test_the_last_stage_is_six_fights_in_order_behind_the_ninth_stamp`
+
+#### Scenario: a fall
+- **WHEN** the player loses to the third of the six **THEN** the player wakes before the medic of the square, the six wait again, the watchman stays beaten, and it is saved so
+- *Verifies:* `test_losing_in_the_last_stage_starts_it_again_from_the_square`
+
+#### Scenario: what they are called
+- **WHEN** any text or store listing is read **THEN** none says leader or president, the first scene names the Stampkeepers once, Don Segismundo calls himself an A1 and leaves for tomatoes when beaten, and once the ending is told he is met in the square
+- *Verifies:* `test_the_nine_are_stampkeepers_and_the_casa_has_no_president`
+
+#### Scenario: healed between fights
+- **WHEN** Don Segismundo is beaten **THEN** the team is as good as new, his door opens, the rest point has not moved and the Way is not over
+- **WHEN** one of the six is beaten again after a loss **THEN** no prize is paid a second time
+- *Verifies:* `test_each_of_the_six_has_the_team_healed_and_opens_a_door`
+
+#### Scenario: under the clock
+- **WHEN** Luisín is beaten under the clock **THEN** the ending is told down in the square with the neighbours gathered, the Lillostela is shown over the whole screen with its nine stamps, is won and shown on the pass with the time played, the scarf is worn, the closing screen waits, the goal says the Way is complete and people have heard
+- *Verifies:* `test_the_way_ends_under_the_clock_with_the_lillostela`, `test_the_goal_follows_the_story`
+
+### Requirement: The journey is a pilgrimage
+
+What a player reads SHALL call the journey the Way of Stamps ("el Camino de los Sellos"), its
+end the Last Stage ("la Última Etapa") and what is won there the Lillostela, a certificate; no
+text, store listing or release note in either language speaks of a league. Aunt Tere says it
+once at the start: nine stamps, then the Last Stage. Ids and saved flags of published versions
+keep their names, so that older games load.
+
+#### Scenario: no league
+- **WHEN** every text of both languages, the store listings and the release notes are read **THEN** none holds the word league
+- *Verifies:* `test_nothing_a_player_reads_speaks_of_a_league`
+
+### Requirement: The fair by the lake, at night
+
+With the Neighbourhood Stamp, with which the wristband comes, the stairs of the metro on the
+avenue of Vallecas SHALL lead to a lake with a vet and a shop, and say why to anybody else; the
+same stairs lead back. West of the lake lies an invented fair shut for the night: its avenue, a
+witch train that is dark and walked round its walls, a roller coaster climbed on foot up three
+tiers, and the square of the big wheel. The lake, the avenue, the coaster and the wheel SHALL be
+lit and lived in as by night at any hour of the clock. On the wheel's square a night watchman,
+a boss who is no leader and gives no stamp, fights with six different creatures at written
+levels; he asks for no rematch. The staff gate between the avenue and the wheel SHALL stay shut
+both ways until he is beaten. A generator opened by lightning or fire shortens the witch train,
+opens a siding on the coaster and a yard of prizes on the avenue, where a shut booth opens only
+to one last form's own technique. The goal line SHALL send the holder of nine stamps to the fair
+and, past the watchman, to the cable car.
+
+#### Scenario: the way through the rides
+- **WHEN** the map is looked at **THEN** the wheel is reached from the avenue of Vallecas by the lake, the fair, the witch train and the coaster and only with the ninth stamp, the four places under the sky are night at noon and on the seventh sheet of the map, the dark ride asks for the lantern, the watchman has six different creatures and no stamp and is not among the daily rematches, the staff gate opens only once he is beaten, and the yard, the booth and the siding lie behind their obstacles
+- *Verifies:* `test_the_fair_by_the_lake_is_night_at_any_hour_and_its_watchman_keeps_the_gates`
+
+#### Scenario: the watchman
+- **WHEN** the staff gate is stepped on before he is beaten **THEN** a notice is said and the player is sent back
+- **WHEN** he is beaten **THEN** no stamp is given, the goal points to the cable car and the gate leads to the avenue
+- *Verifies:* `test_the_watchman_of_the_fair_is_fought_before_the_wheel_and_opens_the_staff_gate`, `test_the_goal_follows_the_story`
+
+### Requirement: The Big Match
+
+Javi, at a padel court in Alcalá, SHALL ask for eight partners, one from each of eight zones,
+among people the road already has; it is never needed for the road and can be done in any
+order. Once he has asked, somebody of a zone says yes when spoken to, if no one of that zone has
+yet; a trainer says yes only once fought, and a trainer beaten in a game saved by an earlier
+version counts. Whoever else could have played for a zone says once that they will come and
+cheer, and the ball boy says once what his part is. The goal SHALL show the count on a line of
+its own under the goal of the road. Javi pays coins and a bag at three and at six, once each.
+With eight he takes the player to the courts of Meco for one fight against him and his partner,
+one team of six called out by turns, fully grown and four levels under the leader of the moment
+for the stamps held, so that a careful player wins about half the time on arriving; losing it costs
+nothing. Winning gives a trophy and a racket that do nothing, and coins, once, and after it he
+plays a rematch a day at his court.
+
+#### Scenario: partners
+- **WHEN** nobody has asked **THEN** nobody speaks of the match
+- **WHEN** Javi has asked **THEN** the goal shows none of eight under the goal of the road, a beaten trainer of a zone says yes, another of the same zone says once that they will cheer, a trainer never fought does not say yes, and at three Javi pays once
+- *Verifies:* `test_javi_gets_up_a_big_match_with_one_partner_from_each_zone`
+
+#### Scenario: the match
+- **WHEN** eight have said yes and Javi is spoken to **THEN** the fight is at the courts of Meco against two who call their creatures out by turns, their strongest four levels under the leader of the moment and one less on easy; winning gives the trophy, the racket and the coins, the goal says no more of it, and from the next day he plays one rematch a day
+- *Verifies:* `test_the_big_match_is_played_at_meco_against_two_and_pays_once`,
+  `test_the_big_match_stands_four_levels_under_the_leader_of_the_moment`
+
+#### Scenario: the picture behind a special fight
+- **WHEN** a leader, a trainer of a leader's grade, a boss or a fighter of the Last Stage is fought under a roof **THEN** the picture behind is not one of the open air, save in a courtyard; in the open, one of a leader's grade fights before an open-air picture; and the Big Match is fought before a padel court
+- *Verifies:* `test_every_special_fight_has_a_picture_of_its_place_behind_it`
+
+### Requirement: The deals of the park
+
+At a folding table in the park of Torrejón, one who deals and two partners SHALL offer, once a
+day, to put a stake in one of three deals. The stake is fixed by the stamps held and told before
+paying, and is refused when paying it would leave less than a vet's fee. Each deal's result is
+fixed and told the next day as a story: one gives nothing back, one gives the stake back with
+fifteen in a hundred, one gives back half. No deal is a game of chance in name, picture or rule.
+After three deals lost running, or the fifth deal whatever they gave, the three are gone the
+next day: a note on the table tells it, pays the deal that waited and says they are held at an
+invented guard post in Meco. There the guard names three neighbours to settle with: two take
+their ticket's money back and one wants an apology in writing, which the one who deals writes.
+With the three settled the guard lets them go, a deal still waiting is paid then, the one who deals hands over a creature met
+nowhere else, and from then on the table is a lemonade stall that heals, once a day and for
+nothing, whoever of the team is worst off. Nobody of the deals fights, and the deals are never
+needed for the road. The name of the one who deals is written in one text.
+
+#### Scenario: a deal
+- **WHEN** the stake would leave less than a vet's fee **THEN** it is not taken
+- **WHEN** a deal is chosen **THEN** the stake is paid, no other is offered that day, and the next day its result is told and paid before a new offer
+- *Verifies:* `test_the_one_who_deals_takes_a_stake_a_day_and_tells_the_result_the_next`, `test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_end_them`
+
+#### Scenario: held and got out
+- **WHEN** three deals have been lost running **THEN** the day after the last the three are gone from the park, the note settles what waited, the goal says where they are, and at Meco two neighbours are paid back, one is given the apology, the guard lets them go, the creature is handed over and the stall heals one of the team a day
+- *Verifies:* `test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_three_neighbours`
+
+#### Scenario: a deal nobody read the note of
+- **WHEN** the three are let go while a deal still waits **THEN** it is paid there and nothing is left waiting
+- *Verifies:* `test_a_deal_still_waiting_is_paid_when_the_three_are_let_go`
+
+#### Scenario: the name in one place
+- **WHEN** the texts are read **THEN** only one of them spells out the name of the one who deals, and none about the deals uses a word of games of chance or of prisons
+- *Verifies:* `test_the_name_of_the_one_who_deals_is_written_in_one_place`
+
+### Requirement: The scout and his rival
+
+A scout in the Casco of Coslada SHALL ask, once a day, to be shown a creature of an element at a
+level or over. The element is one that lives in the grass of a place the player has been to, the
+level is never over the highest that kind is met at there nor over what the stamps held allow,
+and with nowhere known any creature will do. The creature is shown from the team and stays
+with the player; showing one that fits is paid a small sum, once a day, and counted. From eight
+stamps he sends for the line-up of his rival at the bar of the darts; the rival hands it over and
+asks for the scout's, each pays for the other's, and both say they know. With the bar's stamp
+held and the line-ups gone both ways, the last matchday is played: the player chooses whom to
+help after being told that the one helped gives his prize now and the other's comes a season
+later, a season being so many more creatures shown. The scout's prize is a whistle: once a day
+the first meeting in the grass of a place that has a rare creature is with it. The rival's is a
+dart: once a day, on the screen where a treat is offered to a wild creature, a button of its own
+throws it and adds a fixed share to the chance of the next offer; the button shows only while
+the dart is unused that day and would change an offer, an offer made without it leaves it for
+another, and it makes no offer certain and does nothing for a kind that never joins or a
+legendary. The whistle says on screen when it has acted. Nobody here fights, and none of it is needed for the road.
+
+#### Scenario: shown, not given
+- **WHEN** a creature that fits is in the team **THEN** it is paid for once that day and stays in the team
+- **WHEN** eight stamps are held **THEN** the line-ups go from one to the other through the player, each paid once
+- **WHEN** the last matchday is played **THEN** the cost of the choice is told before choosing, who is helped gives his prize, and a season later the other's comes
+- *Verifies:* `test_the_scout_is_shown_a_creature_a_day_and_two_rivals_trade_line_ups_through_the_player`, `test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure`
+
+#### Scenario: the whistle and the dart
+- **WHEN** the whistle is held and grass with a rare creature is walked **THEN** the day's first meeting there is with the rare one
+- **WHEN** the dart is held **THEN** the offer screen has its button, an offer made without pressing it does not spend it, the offer made after pressing it does, and that day no other offer has it
+- *Verifies:* `test_the_whistle_brings_the_rare_one_once_a_day_and_the_dart_goes_with_the_first_offer`
+
+### Requirement: The Wayfarers
+
+Three legendary creatures SHALL be met after the ending, each at its own place: a notice at the
+end of a platform, a well in the galleries, a pond in an empty plot. Before the ending the place
+is only a sign, and it reads the same after its creature has joined. In between, acting on it
+asks for what brings the creature: the snake comes where the map is lit as by night, so at the
+halt after dark and at the lake's station at any hour; the newt comes at the third cast of the
+rod running, counted from when the map was entered; the toad comes by night, or by day when a
+creature of the team pays the breath of a technique of Darkness, which opens nothing for good.
+A team worn out or a bag with no treat stops there and says why. Then its scene is played, with
+the goal, the minimap and the controls away, the map darkened and the creature shown far larger
+than any other, and it is fought as a rare wild creature at level 52, over every creature of the Last Stage, announced in words of
+its own and drawn larger than ordinary creatures: its picture is on a grid half as large again, shown at
+everybody's pixel size. Its bright parts breathe, specks of its own drift off it, a wild one comes
+out of the dark as a shadow before the light finds it, and it is fought to a Stampkeeper's tune. Where the night brought it the place of the
+fight is shown in the dead of night, with stars on its sky for the toad, and the gallery stays the dark place it is;
+the Lucky Dart has no part in it. It joins as any wild creature does, with a treat after it
+is beaten, and remembers a treat refused; until it joins, the meeting can be had again without
+limit. One that joins is noted, puts a way stamp on the pass and, with the three, a mention on
+the pass and on the Lillostela, which can be seen again from the pass. The album lists the three
+apart and counts them apart, and after the ending the goal says how many are in until all are.
+
+#### Scenario: only a sign until the ending
+- **WHEN** the place is acted on before the ending **THEN** its notice is read and nothing comes; the well's notice changes once the ninth stamp is held
+- **WHEN** the bag holds no treat or the team is worn out **THEN** the rite does not start and the reason is said
+- *Verifies:* `test_before_the_ending_the_place_is_only_a_sign`, `test_a_bag_without_treats_or_a_team_worn_out_stops_the_rite`
+
+#### Scenario: what brings each one
+- **WHEN** the halt's notice is acted on by day **THEN** nothing stops; by night, or at the lake at noon, the snake does, at its level, rare, larger than the player's creature, its place shown by night, with no dart and with the goal and the pad away until the fight is over
+- **WHEN** the rod is cast into the well **THEN** the first two casts only say something and the third brings the newt; without a rod nothing is cast, and the count starts again on coming back
+- **WHEN** the pond is acted on by day **THEN** it sleeps unless a technique of Darkness is paid for, and by night it is there by itself
+- *Verifies:* `test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins`, `test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more`, `test_the_toad_comes_by_night_or_when_a_technique_brings_the_night`
+
+#### Scenario: it comes back until it joins
+- **WHEN** a treat is refused or the creature is let go **THEN** nothing is noted but the treat it ate, and the place can be asked again
+- **WHEN** it takes the treat with the team full **THEN** it waits in the box, it is noted as joined and every place of its kind goes quiet
+- *Verifies:* `test_the_snake_stops_by_night_and_at_the_lake_at_any_hour_until_it_joins`, `test_the_newt_takes_a_rod_and_three_casts_and_comes_back_after_three_more`
+
+#### Scenario: where it shows
+- **WHEN** one has joined **THEN** the pass shows its way stamp, and with the three the mention is on the pass and on the Lillostela
+- **WHEN** the album is opened **THEN** the three are a group of their own, counted apart from the rest
+- **WHEN** the ending is behind and not all three are in **THEN** the goal says how many are
+- *Verifies:* `test_those_that_joined_show_in_the_album_on_the_pass_and_in_the_goal`, `test_every_legendary_has_a_place_its_words_and_its_pictures`
+
+### Requirement: The Old Ones
+
+Six creatures of the same strength, above any last form, SHALL belong to nobody but Luisín: none
+lives wild, none is in another trainer's team, and none can be caught, so a beaten one never
+waits for a treat. Each has its picture, its poses, a page in both languages and a technique of
+its own, and is drawn larger than other creatures in a fight, as the legendaries are.
+
+Until the Last Stage is won Luisín SHALL fight at home with the team he always had. After it he
+shows once who lives with him now and fights with the six, at the champion's level, as often as
+asked: three at a time, in the difficulty of the game, with the team healed between, and all six
+again after a loss. Losing costs nothing: he heals the team where it stands. A team at the level
+a player reaches SHALL be able to win. The first win SHALL pay its
+prize once, keep the time played, give a cup that stands on the wall of the player's home from
+then on (the shelf says so, and says it is empty before), show on the pass, and turn the goal
+line to the Way complete; a win at his home before the Last Stage does none of this and its
+record stays apart. A game saved before them loads with no cup.
+
+The album SHALL count the six apart from the rest and from the legendaries, under a heading of
+their own shown once one of them has been met.
+
+#### Scenario: nobody's but his
+- **WHEN** the creatures, maps and teams are looked at **THEN** the six are drawn, told and equally strong, each uses its own technique at his level, none lives wild or is another trainer's, and a beaten one does not wait for a treat
+- *Verifies:* `test_the_six_are_drawn_named_and_told_and_nobody_meets_or_catches_them`
+
+#### Scenario: before the Last Stage
+- **WHEN** he is fought at home with the Last Stage not won **THEN** he brings the team he always had and the six are not beaten
+- *Verifies:* `test_the_champion_keeps_his_own_six_at_home_until_the_last_stage_is_won`
+
+#### Scenario: the cup
+- **WHEN** the six are beaten twice after the Last Stage **THEN** the first visit he shows who lives there, both visits are against the six at his level, three at a time with the team whole after the rest, the prize is paid once, the first time played stays, the goal says the Way is complete, the six are in the album as seen, it is kept in the save, the pass shows the cup and it stands at home, where the shelf says so
+- *Verifies:* `test_beating_the_six_gives_the_cup_once_a_record_and_the_end_of_the_goal`,
+  `test_the_goal_follows_the_story`
+
+#### Scenario: within reach
+- **WHEN** an ordinary team with the three legendaries, at the highest level a player's creature reaches, fights forty visits hitting its hardest and eating nothing **THEN** it wins some and loses some
+- *Verifies:* `test_the_cup_can_be_won_by_a_team_at_the_level_a_player_reaches`
+
+#### Scenario: a loss
+- **WHEN** the six win **THEN** nothing is paid or lost, the team is healed in his room, the goal still sends there and the shelf at home is empty
+- *Verifies:* `test_losing_to_the_six_costs_nothing_and_the_shelf_stays_empty`
+
+#### Scenario: an older game
+- **WHEN** a game as the published version writes it, with the first stamp and the champion beaten at home, is loaded **THEN** it has its team, box and coins, no cup, its record of that win, no ending owed, nothing of what came later, and the champion's own six at his home
+- *Verifies:* `test_a_save_from_before_them_loads_with_no_cup_and_no_record`
+
+#### Scenario: a page apart
+- **WHEN** the album is opened before and after two of them are met **THEN** their heading shows only afterwards with their count, and the count of the rest does not move
+- *Verifies:* `test_the_album_counts_them_apart_and_only_once_one_is_seen`
+
+#### Scenario: in the square
+- **WHEN** the ending gathers the square **THEN** the six cross it in their own pictures, in full colour, several times the size of a creature
+- *Verifies:* `test_in_the_ending_the_six_cross_the_square_in_their_own_pictures`
+
 ### Requirement: Three games side by side
 
 The game SHALL keep three games apart, each with the difficulty it was started on; the first is
@@ -523,6 +1167,34 @@ open over it, never the one that asks who goes in next; with none open they do n
   `test_back_closes_a_list_open_over_a_fight_and_never_the_forced_change`,
   `test_a_tune_loops_at_its_end_and_not_before`
 
+### Requirement: The world stands still behind the title
+
+While the title screen is up the world SHALL not move: the pad is let go, no direction held on a key, a
+stick or a thumb that was on the pad walks the player, and no step or talk under the title counts.
+
+#### Scenario: back to the title with a direction held
+- **WHEN** the player goes back to the title with a thumb on the pad, and lifts it later **THEN** the player stays where the game was left
+- **WHEN** a direction key is held at the title **THEN** the player behind it does not move
+- **WHEN** the title is up over tall grass and the keys are worked **THEN** no fight begins
+- *Verifies:* `test_nobody_walks_under_the_title`, `test_keys_do_not_walk_under_the_title`,
+  `test_no_fight_begins_under_the_title`
+
+### Requirement: A game reopens where it was left
+
+A game SHALL reopen where the player stood whenever the game itself let them stand there: on the water
+of a sailed map once they have the boat, and on ground that somebody who has left the map used to hold.
+The copy kept while a fight lasts holds the same place. A place that is no longer good SHALL wake the
+player where the team last rested, or at home, with the team and the coins as they were.
+
+#### Scenario: closed in the boat or where somebody stood
+- **WHEN** the game is closed on the water of the river or of the lake, in the boat **THEN** it opens there
+- **WHEN** a fight begins from the boat **THEN** what is kept during the fight is that place
+- **WHEN** the game is closed on the tile of somebody who has left the park **THEN** it opens in the park
+- **WHEN** a saved place is water and the game has no boat **THEN** it opens at home, or where the team last rested, with the team whole
+- *Verifies:* `test_a_game_kept_in_the_boat_reloads_on_the_water`, `test_a_fight_begun_from_the_boat_holds_the_place`,
+  `test_a_game_kept_where_somebody_absent_used_to_stand_reloads_there`,
+  `test_a_place_no_longer_good_wakes_at_home_or_where_the_team_rested`
+
 ### Requirement: A game closed half-way
 
 The phone may close the game at any moment, so what is saved SHALL always be a game that can go on.
@@ -539,11 +1211,23 @@ no stamp gets the stamp; a team with nobody standing wakes healed where it last 
 game SHALL NOT be changed. Coins or an item an earlier version did not pay leave no trace in
 the save, and are not given.
 
+The ending of the Way is owed from the moment the Last Stage is won until it has been told to its
+end: a game closed while it is told SHALL tell it again when it is continued. Somebody a map has a
+place for and who is not there SHALL hold no tile.
+
 #### Scenario: closed in the first scene
 - **WHEN** the game is put away at any moment from the choice to the last goodbye **THEN** the saved game has the first bag once, the pocket money and the goal of catching three
 - **WHEN** it is killed in the first fight and continued **THEN** the rival waits at the station after three captures, and nothing is given twice
 - *Verifies:* `test_a_game_put_away_at_any_moment_of_the_first_scene_goes_on_after_it`,
   `test_a_game_killed_in_the_first_fight_reaches_the_rematch`
+
+#### Scenario: closed while the ending is told
+- **WHEN** a game with the Last Stage won and its ending owed is continued **THEN** the neighbours gather and the Lillostela is shown again, and once it is told to the end it is owed no more
+- *Verifies:* `test_a_game_closed_while_the_ending_is_told_tells_it_again`
+
+#### Scenario: nobody there
+- **WHEN** the three of the deals are not at the guard post, or not at their table **THEN** their tiles can be walked
+- *Verifies:* `test_whoever_is_not_there_holds_no_tile`
 
 #### Scenario: closed after a fight that counts
 - **WHEN** the game is put away at any moment of the leader's fight and her words after it **THEN** the saved game has her defeat, her prize and her stamp, or none of them
@@ -583,6 +1267,19 @@ entering a map and when the game comes back from the background.
 - **WHEN** the game comes back from the background at 20:00 **THEN** the map is dark, its lamps are lit and the creatures of the night are about
 - **WHEN** the next step or the next map finds another hour **THEN** the light and the creatures are those of that hour
 - *Verifies:* `test_the_hour_is_read_while_the_game_is_played`
+
+### Requirement: A day is the phone's day
+
+Whatever is once a day (the doughnut, the stall, the deals, the scout, the rematches, the whistle, the
+dart, the coins put aside, a case left at a counter) SHALL turn at midnight by the phone's own date.
+A day stamped by a game that counted days by universal time is at most one away, and SHALL never keep
+anything shut past the day after tomorrow.
+
+#### Scenario: midnight and an older stamp
+- **WHEN** the day is asked **THEN** it is the day of the phone's date
+- **WHEN** a doughnut was stamped one day ahead of today **THEN** there is none today or tomorrow, and there is one the day after
+- **WHEN** it was stamped one day behind **THEN** there is one now
+- *Verifies:* `test_a_day_turns_at_the_phone_s_midnight_and_a_stamp_of_the_other_count_never_strands`
 
 ### Requirement: Somebody to fight on the way
 
@@ -630,6 +1327,17 @@ touches.
 - **WHEN** the player touches the screen to the right of the figure **THEN** it walks right until the finger is lifted
 - **WHEN** the touch is on the Team button or on the pad **THEN** the button takes it, or the pad steers as before
 - *Verifies:* `test_a_touch_anywhere_on_the_map_steers_towards_its_side_of_the_player`
+
+### Requirement: The controls keep clear of the phone's cutouts
+
+The pad, the A button, the run switch and the Team button SHALL sit inside the screen's safe area, as
+the goal line, the minimap, the talk and the fight do: a camera hole, rounded corners or a system bar on
+any side pushes them in by what it takes, upright or sideways, and a plain screen leaves them where they were.
+
+#### Scenario: a cutout on a side
+- **WHEN** the safe area keeps room on the left, the right and the foot of the screen **THEN** the pad, the A button, the run switch and the Team button are wholly inside it, the Team button at its own size
+- **WHEN** it keeps none **THEN** they are where a plain screen has them
+- *Verifies:* `test_the_pad_and_the_team_button_keep_clear_of_a_cutout_on_any_side`
 
 ### Requirement: The maps follow the town
 

@@ -1,0 +1,200 @@
+{
+	"bag": {
+		"bocata": 4,
+		"cantimplora": 2,
+		"chupete": 1,
+		"palomitas": 3,
+		"pipas": 6,
+		"tortilla": 2
+	},
+	"box": [
+		{
+			"aliento": 19,
+			"chosen": [],
+			"hp": 57,
+			"level": 9,
+			"species": "liebarro",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 18,
+			"chosen": [],
+			"hp": 46,
+			"level": 8,
+			"species": "nocturcio",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 17,
+			"chosen": [],
+			"hp": 44,
+			"level": 7,
+			"species": "lucerna",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 21,
+			"chosen": [],
+			"hp": 65,
+			"level": 11,
+			"species": "barbillo",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 22,
+			"chosen": [],
+			"hp": 68,
+			"level": 12,
+			"species": "chatarraca",
+			"temperament": "madrugador",
+			"xp": 0
+		},
+		{
+			"aliento": 22,
+			"chosen": [],
+			"hp": 74,
+			"level": 12,
+			"species": "muellin",
+			"temperament": "madrugador",
+			"xp": 0
+		}
+	],
+	"captures": 11,
+	"caught": [
+		"pinzarro",
+		"parlanchon",
+		"cabrasa",
+		"cigona",
+		"latacol",
+		"liebarro",
+		"nocturcio",
+		"lucerna",
+		"barbillo",
+		"chatarraca",
+		"muellin"
+	],
+	"champion_record": {},
+	"difficulty": "hard",
+	"fast": true,
+	"flags": {
+		"beat_aprendiz_1": true,
+		"beat_aprendiza_2": true,
+		"beat_chatarrero": true,
+		"beat_corredor_puerto": true,
+		"beat_entrenador_1": true,
+		"beat_entrenadora_2": true,
+		"beat_hilaria": true,
+		"beat_hortelana": true,
+		"beat_patinadora": true,
+		"beat_pescador": true,
+		"beat_remero": true,
+		"beat_revisor": true,
+		"beat_viajero": true,
+		"champion_tips": 4,
+		"found_find_canada": true,
+		"found_find_catedral": true,
+		"found_find_humedal": true,
+		"found_find_vega": true,
+		"found_find_zarza": true,
+		"opened_zarza_canada": true,
+		"parlotin": true,
+		"rematch": true,
+		"rival": true,
+		"sanfer": true,
+		"starter": "cangrillo",
+		"steps": 2,
+		"tip_arrow": true,
+		"tip_breath": true,
+		"tip_rest": true,
+		"way_told": true
+	},
+	"hero": "chico",
+	"map": "vega",
+	"money": 345,
+	"party": [
+		{
+			"aliento": 27,
+			"chosen": [
+				"chorro",
+				"chatarrazo",
+				"rociada"
+			],
+			"hp": 116,
+			"level": 17,
+			"species": "pinzarro",
+			"temperament": "trasnochador",
+			"xp": 0
+		},
+		{
+			"aliento": 26,
+			"chosen": [],
+			"hp": 100,
+			"level": 16,
+			"species": "parlanchon",
+			"temperament": "trasnochador",
+			"xp": 0
+		},
+		{
+			"aliento": 27,
+			"chosen": [],
+			"hp": 108,
+			"level": 17,
+			"species": "cabrasa",
+			"temperament": "trasnochador",
+			"xp": 0
+		},
+		{
+			"aliento": 24,
+			"chosen": [],
+			"hp": 93,
+			"level": 14,
+			"species": "cigona",
+			"temperament": "trasnochador",
+			"xp": 0
+		},
+		{
+			"aliento": 23,
+			"chosen": [],
+			"hp": 74,
+			"level": 13,
+			"species": "latacol",
+			"temperament": "trasnochador",
+			"xp": 0
+		}
+	],
+	"played": 9240,
+	"rest": [
+		"realsitio",
+		20,
+		16
+	],
+	"seen": [
+		"cangrillo",
+		"pinzarro",
+		"parlotin",
+		"parlanchon",
+		"chivasco",
+		"cabrasa",
+		"ciguin",
+		"cigona",
+		"latacol",
+		"liebarro",
+		"nocturcio",
+		"lucerna",
+		"barbillo",
+		"chatarraca",
+		"muellin",
+		"madejo",
+		"cardillo"
+	],
+	"stamps": [
+		"pano"
+	],
+	"version": 6,
+	"x": 10,
+	"y": 22
+}

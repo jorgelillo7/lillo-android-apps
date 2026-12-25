@@ -19,7 +19,7 @@ freezes an attack (both 0 to 1), `--sweep=<0 to 1>` freezes the wave of the lead
 value other than `--fresh` is written `--name=1`.
 
 Options after `--`: `--lang=es|en`, `--fresh` (ignore the saved game), `--at=<map>,<x>,<y>`,
-`--starter=<species>`, `--level=<n>`, `--rematch=<trainer>` (today's rematch is theirs; with `--screen=ask --who=<trainer>`, the question) and `--screen=<name>`. Screens: `elements` (the chart; over a fight,
+`--starter=<species>`, `--level=<n>`, `--stamps=<stamp>,…` with `--seen=<map>,…` (a game that far into the story: its goal line and the places its map shows), `--hall=<backdrop>` (the hall of `--screen=leader`), `--rematch=<trainer>` (today's rematch is theirs; with `--screen=ask --who=<trainer>`, the question) and `--screen=<name>`. Screens: `elements` (the chart; over a fight,
 `--screen=wild --open=elements`), `swap` (the question after a capture with the team full, `--pick` for
 its box), `battle`, `wild` (`--foe=`,
 `--known`, `--play=<choice>`), `rematch`, `leader` (`--foes=<species>:<level>,…`, `--foe-hp=<n>`, `--play=<choice>`
@@ -105,6 +105,10 @@ says; a change to that setting changes the page too.
 
 ```bash
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- normal        # the route
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- hard naive 20 # one difficulty, one bot, so many games a starter
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- partidazo     # the Big Match, as a team arrives and at 38 to 44
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- andariegos    # the three legendaries against a team as the story leaves it
+scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- antiguos rests 100 60   # the six at 60 with a rest after every one, two or three
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- duel          # each trainer
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- rematch 1     # the daily rematch by level, its strongest one level under the player's
 scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd -- champion      # trained teams of six, at level 50 and 60, against Luisín

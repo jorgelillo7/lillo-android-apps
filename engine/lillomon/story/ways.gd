@@ -1,0 +1,139 @@
+extends "res://story/big_match.gd"
+## What somebody on a side way says and asks for: the creature that grows by a scene, the counter
+## of the office and the wall.
+
+
+## What somebody has to say before their usual lines, about a side story that is going on. True
+## when they said it.
+func _side_word(who: Dictionary) -> bool:
+	return await _refund_word(who) or await _spy_word(who) or await _big_match_word(who) or await _grow_word(who)
+
+
+## A question with a yes and a no, asked by `who` after `lines`. Going back is a no.
+func _asks(who: String, portrait: String, lines: Array) -> bool:
+	world.locked = true
+	pad.release()
+	team_button.visible = false
+	dialog.ask(texts.t("name_" + who) if who != "" else "", portrait, lines, [texts.t("yes"), texts.t("not_now")], 1)
+	var picked: int = await dialog.answered
+	team_button.visible = save.started()
+	world.locked = false
+	return picked == 0
+
+
+## The first creature of the party that grows by `way`, null with none.
+func _grows_by(way: String) -> LillomonMonster:
+	for m: LillomonMonster in save.party:
+		if LillomonBestiary.way(m.species) == way:
+			return m
+	return null
+
+
+## `m` grows into its next form out in the world: the old and the new picture flicker in the
+## middle of the screen, and it is said and saved.
+func _grow_scene(m: LillomonMonster) -> void:
+	var old: Texture2D = load("res://assets/creatures/%s.png" % m.species)
+	if not m.grow():
+		return
+	save.note_owned()
+	_keep()
+	var new: Texture2D = load("res://assets/creatures/%s.png" % m.species)
+	var shade := ColorRect.new()
+	shade.name = "Growing"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dialog.add_sibling(shade)
+	dialog.get_parent().move_child(shade, dialog.get_index())
+	shade.size = get_viewport().get_visible_rect().size
+	var picture := TextureRect.new()
+	picture.texture = old
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size = Vector2(GROWN_SIDE, GROWN_SIDE)
+	picture.position = (shade.size - picture.size) / 2.0
+	shade.add_child(picture)
+	world.locked = true
+	LillomonSound.play("evolve")
+	if not battle_view._hurried():
+		var wait := 0.22
+		for i in 9:
+			picture.texture = new if i % 2 == 0 else old
+			picture.modulate = Color(3, 3, 3) if i % 2 == 0 else Color.WHITE
+			await get_tree().create_timer(wait).timeout
+			wait *= 0.8
+	picture.texture = new
+	picture.modulate = Color.WHITE
+	await _tell(texts.t("evolved") % m.name())
+	shade.queue_free()
+
+
+## What somebody who helps a creature grow says and does: the lonely man of the swap, the
+## counter that loses a case, the binder at the library. True when `who` is one of them.
+func _grow_word(who: Dictionary) -> bool:
+	var way: String = who.get("grows", "")
+	if way == "":
+		return false
+	var name: String = who.get("name", who.id)
+	var face := _face(who)
+	if way == "lost":
+		await _counter(who)
+		return true
+	var mine := _grows_by(way)
+	if mine == null:
+		await _say(name, face, who.says)
+		return true
+	if not await _asks(name, face, texts.lines(way + "_ask")):
+		return true
+	await _say(name, face, way + "_done")
+	await _grow_scene(mine)
+	return true
+
+
+## The station counter: a case checked in is lost, and is back grown on any later day, at any
+## counter. One that would leave the player with nobody able to fight is not taken.
+func _counter(who: Dictionary) -> void:
+	var name: String = who.get("name", who.id)
+	var face := _face(who)
+	var lost: Variant = save.flags.get(LillomonSave.LOST_CASE)
+	if lost is Dictionary:
+		if int(lost.get("day", 0)) == _day():
+			await _say(name, face, "lost_wait")
+			return
+		await _say(name, face, "lost_back")
+		var back := LillomonMonster.from_dict(lost.get("creature", {}))
+		save.flags.erase(LillomonSave.LOST_CASE)
+		var with_me := save.keep(back)
+		_keep()
+		await _grow_scene(back)
+		if not with_me:
+			await _tell(texts.t("lost_boxed") % back.name())
+		return
+	var mine := _grows_by("lost")
+	if mine == null:
+		await _say(name, face, who.get("says", who.id))
+		await _say(name, face, "lost_hint")
+		return
+	if not save.party.any(func(m: LillomonMonster) -> bool: return m != mine and not m.fainted()):
+		await _say(name, face, "lost_alone")
+		return
+	if not await _asks(name, face, texts.lines("lost_ask")):
+		return
+	save.party.erase(mine)
+	save.flags[LillomonSave.LOST_CASE] = {"creature": mine.to_dict(), "day": _day()}
+	_keep()
+	await _say(name, face, "lost_done")
+
+
+## The wall left for painting: by night a scribble of the party covers it and grows.
+func _wall() -> void:
+	var mine := _grows_by("wall")
+	await _tell(texts.t(WALL))
+	if mine == null:
+		return
+	if not LillomonMaps.night_at(world.map, clock.call()):
+		await _tell(texts.t("wall_day") % mine.name())
+		return
+	if not await _asks("", "", [texts.t("wall_ask") % mine.name()]):
+		return
+	await _tell(texts.t("wall_done") % mine.name())
+	await _grow_scene(mine)

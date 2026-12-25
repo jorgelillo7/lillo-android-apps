@@ -61,6 +61,11 @@ func music(track: AudioStream) -> void:
 		_music.play()
 
 
+## Stops the music until a track is asked for again, the same one included.
+func stop_music() -> void:
+	_music.stop()
+
+
 ## Plays effect `name` whenever any button in the scene tree is pressed, now or later.
 func click_on_buttons(name: String) -> void:
 	var hook := func(node: Node) -> void:

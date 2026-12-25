@@ -13,7 +13,7 @@ const ANSWER_AFTER := 0.3
 ## The share of the screen's height a list of answers may take before it scrolls.
 const ANSWERS_ROOM := 0.5
 ## The answers a sideways screen shows one under another before it pairs them.
-const SIDEWAYS_ROWS := 4
+const SIDEWAYS_ROWS := 3
 const ANSWER_SPRITE := 60.0
 ## A picture narrower than this is a drawing in pixels, kept hard-edged; a face is drawn smooth.
 const SMOOTH_FROM := 256

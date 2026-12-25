@@ -31,10 +31,10 @@ INDOORS = BACKDROP.split("The middle fifth")[0] + ("The upper three fifths are t
   "straight on, standing on a level line where the floor meets the back wall, and filling the picture to its top "
   "edge with detail in several tones: no empty or plain area anywhere above the floor. No characters, no creatures, "
   "no animals, no text, no letters, no logos, no interface, no frame. ")
-INSIDE = {"catedral", "telar"}
+INSIDE = {"catedral", "telar", "etapa", "reloj", "salon"}
 ## Where a picture's ground begins, as a share of its height, when the model put it higher than the
 ## fight wants it (LINE): the picture is cut to bring it there.
-GROUND_AT = {"catedral": 0.55, "vega": 0.62, "telar": 0.57}
+GROUND_AT = {"catedral": 0.55, "vega": 0.62, "telar": 0.57, "etapa": 0.52, "reloj": 0.63, "salon": 0.62}
 LINE = 0.7
 SCENES = {
   "campo": "The ground is short meadow grass. Scenery: golden cereal fields of central Spain, a row of tall poplars, a small whitewashed farmhouse with a terracotta roof far away, low hills on the horizon.",
@@ -43,7 +43,11 @@ SCENES = {
   "vega": "The ground is pale river sand and fine gravel, a beach on a river bank. Scenery: two calm rivers of central Spain joining into one wide blue-green river, the far bank lined with tall poplars and tamarisk bushes, reed beds at the water's edge, a small moored rowing boat, an old stone weir far away, low ochre hills on the horizon.",
   "catedral": "The ground is a floor of salvaged ceramic tiles in warm greys with a few odd coloured ones. Scenery: the nave of an invented cathedral hand-built from scrap metal, seen from inside: two rows of pillars made of stacked oil drums in teal and rust, walls of mismatched corrugated sheets and old car doors welded together, three tall pointed windows glazed with the round ends of green, amber and blue bottles letting in coloured light, a big round window made from a bicycle wheel, chains and a lamp made of tin cans hanging from the roof beams. No crosses, no religious symbols, no statues, no people.",
   "telar": "The ground is a floor of polished honey-coloured wooden boards. Scenery: the great hall of a town's cloth guild, seen from inside: a back wall of cream plaster with dark wooden beams, three tall arched windows with small panes letting in warm light, long hangings of deep purple cloth with golden borders and geometric golden diamonds between the windows, two big upright wooden looms with half-woven golden cloth standing against the wall, racks of thread spools in purple, gold, crimson and teal, baskets of cloth rolls. No people, no letters, no symbols of any real institution.",
+  "etapa": "The ground is a floor of honey-coloured parquet laid in a herringbone pattern. Scenery: the waiting hall of an old-fashioned public office, seen from inside: a back wall of pale pistachio-green plaster above a dark wooden dado, a long wooden counter with four service windows, each with its blind pulled right down in green and cream stripes, grey-green steel filing cabinets with a drawer pulled out, leaning stacks of paper and manila folders, brass queue posts joined by a red velvet rope, a round wall clock with tick marks and no numerals stopped at five to twelve, potted rubber plants, a tall window with its blind half down letting in warm light. No people, no letters, no numbers, no flags, no emblems, no symbols of any real institution.",
+  "reloj": "The ground is a floor of worn wide wooden planks. Scenery: the room at the top of a clock tower, seen from inside: the back of a huge round clock face of frosted glass fills the middle of the back wall, glowing with warm daylight shining through it, its tick marks seen from behind and two black hands at five to twelve, no numerals; around it brass and iron cogwheels of many sizes meshed together, long chains with heavy iron weights hanging down, a bronze bell in a wooden frame, wooden roof beams and a ladder, dust motes floating in the light. No people, no letters, no numbers, no symbols of any real institution.",
+  "salon": "The ground is a floor of warm light wooden boards with the edge of a big plain woven rug. Scenery: the cosy living room of an invented cartoon chalet, seen from inside: a soft sofa with cushions against the back wall, a big window onto a green garden with a hedge, curtains, a shelf with toys and a small toy sailing boat, a floor lamp, a pot plant, framed pictures of landscapes with no people. Warm afternoon light. No people, no photographs of people, no writing, no brand names, no television.",
   "estacion": "The ground is a grey paved railway platform with a yellow safety line. Scenery: railway tracks with overhead wires, a small modern commuter station building with a clock, a platform canopy, brick flats far away.",
+  "maqueta": "It is dusk, not daylight: the sky glows warm orange and pink just above the horizon and deepens to violet at the top, the clouds lit orange and pink from below, the first warm lamps lit. The ground is a neat lawn of short grass. Scenery, seen from low down as if we were small: a park of miniature monuments on lawns, each only knee high, none a copy of a real one: a slim straight-sided red and white iron radio mast with a small light on top, a little brick gateway with one pointed arch and two small turrets, a tiny arched stone bridge over a narrow blue channel of water, a little white windmill, a small domed temple, a row of toy-sized cypress trees, low box hedges and tiny lamp posts along gravel paths between them, the real park's tall trees dark against the sky behind. No people, no figures, no flags with emblems, no signs.",
 }
 TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-collecting role-playing game, tall vertical poster, in the "
   "polished style of the best box art of 1990s handheld role-playing games redrawn as pixel art. True pixel art on a grid about 240 pixels "
@@ -54,8 +58,8 @@ TITLE = ("Detailed pixel art key art for the title screen of a 16-bit monster-co
   "hoodie) sit side by side on the grass, seen from the front, large in the picture, with carefully drawn expressive pixel-art faces: big "
   "bright eyes with highlights, eyebrows, noses and wide happy smiles. With them are the four small round creatures of the last reference "
   "image, same shapes and colours, all four whole and clearly visible: the round green parakeet with a curled head feather on the girl's "
-  "head; the small olive-green crayfish with amber pincer tips and a water drop on its head, crouched on four legs on her lap; the long "
-  "slim sand-coloured lizard with a long tail and a row of loose grey slates along its spine, lying flat across the boy's knees; the small round dark grey sparrow with a bright red bib and yellow lightning-bolt tips on its crest and tail on the boy's shoulder. No "
+  "head; the small azure-blue crayfish with copper pincer tips and one white blade standing on its tail, crouched on four legs on her lap; the "
+  "small warm-grey lizard with a brick-red throat and flank band, whose tail ends in one red brick, lying across the boy's knees; the small round sparrow with a chestnut cap, charcoal wings, cream cheeks and one yellow lightning bolt on its dark bib on the boy's shoulder. No "
   "other creatures or animals. The group fits inside the middle half of the picture's width and sits in the lower middle; the left and "
   "right quarters hold only grass, flowers and scenery. The upper third is open sky with clouds and nothing else, left empty for a logo; "
   "the bottom sixth is plain grass. No text, no letters, no logos, no frame, no interface. Original characters: they must not resemble any "
@@ -65,8 +69,8 @@ TITLE_WIDE = ("Redraw the reference image, a pixel art title picture for a 16-bi
   "panoramic picture, keeping exactly its characters, creatures, style, pixel size, outlines and palette: true pixel art with crisp "
   "square pixels, no anti-aliasing, no blur, dark navy outlines, flat shading steps. The same girl with the long dark ponytail and "
   "yellow zip jacket and the same boy with messy brown hair and teal hoodie sit side by side on the grassy hill with the same four "
-  "small creatures (the green parakeet on her head, the olive-green crayfish on her lap, the long sand-coloured lizard with slates along its "
-  "back across his knees, the dark grey sparrow with a red bib and lightning-bolt tips on his shoulder), all whole and clearly visible, in the left "
+  "small creatures (the green parakeet on her head, the azure-blue crayfish with a white tail blade on her lap, the warm-grey lizard whose tail ends in a red brick "
+  "across his knees, the sparrow with a chestnut cap and a yellow bolt on its dark bib on his shoulder), all whole and clearly visible, in the left "
   "third of the picture, large. The right two thirds open onto the wide river valley at golden hour: the Spanish town of red-brick "
   "flats and a church tower small and low in the distance, poplars along the river, and above it a big calm pink and orange sky "
   "with soft pixel clouds, left empty for a logo. No other characters or creatures. No text, no letters, no logos, no frame, no "

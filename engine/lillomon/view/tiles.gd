@@ -55,7 +55,7 @@ static func ground(map: String, at: Vector2i) -> String:
 	var tile := LillomonMaps.tile(map, at)
 	if GROUND.has(tile):
 		return GROUND[tile]
-	if tile in ON_NEIGHBOUR:
+	if tile in ON_NEIGHBOUR or (tile in BUILDING and LillomonMaps.MAPS[map].get("rides", false)):
 		return ground(map, at + Vector2i.LEFT) if at.x > 0 else "grass"
 	return "grass"
 

@@ -74,13 +74,38 @@ func test_a_technique_gains_a_rank_with_level() -> void:
 	assert_eq(LillomonTechniques.rank(26), 2)
 
 
+## How tall the figure drawn in `region` of the picture at `path` is, in its own pixels.
+func _drawn_height(path: String, region := Rect2i()) -> int:
+	var image: Image = (load(path) as Texture2D).get_image()
+	if region.size != Vector2i.ZERO:
+		image = image.get_region(region)
+	return image.get_used_rect().size.y
+
+
+func test_a_pose_is_as_big_as_the_picture_it_replaces_from_the_front_and_from_behind() -> void:
+	for id: String in LillomonBestiary.SPECIES:
+		for side: String in ["", "back/"]:
+			var still := "res://assets/creatures/%s%s.png" % [side, id]
+			var poses := "res://assets/creatures/%sposes/%s.png" % [side, id]
+			if not ResourceLoader.exists(still) or not ResourceLoader.exists(poses):
+				continue
+			var tall := float(_drawn_height(still))
+			var strip: Texture2D = load(poses)
+			var wide := strip.get_width() / 3
+			for cell in 3:
+				var drawn := _drawn_height(poses, Rect2i(cell * wide, 0, wide, strip.get_height()))
+				assert_between(drawn / tall, 0.6, 1.4, "%s%s, pose %d: the creature keeps its size when it attacks or is hurt" % [side, id, cell])
+
+
 func test_every_creature_has_its_fighting_poses() -> void:
 	for id in LillomonBestiary.SPECIES:
 		var path := "res://assets/creatures/poses/%s.png" % id
 		assert_true(ResourceLoader.exists(path), "%s has its poses" % id)
 		var strip: Texture2D = load(path)
 		assert_eq(strip.get_width() % 3, 0, "%s: three cells in a row" % id)
-		assert_between(strip.get_height(), 40, 72, "%s: as tall as its picture, about" % id)
+		var side: int = (load("res://assets/creatures/%s.png" % id) as Texture2D).get_height()
+		assert_between(strip.get_height(), side / 2, side + 8, "%s: as tall as its picture, about" % id)
+		assert_eq(side, 96 if LillomonBestiary.legendary(id) else 64, "%s: a legendary is drawn on a larger grid, at everybody's pixel" % id)
 
 
 func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight() -> void:
@@ -98,7 +123,7 @@ func test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a
 			else:
 				assert_eq((stood as AtlasTexture).region.end.y, float(feet), "%s is cut at its feet" % path)
 				assert_eq((stood as AtlasTexture).margin.position.y, float(picture.get_height() - feet), "%s is moved down to the foot" % path)
-	var raised: Texture2D = load("res://assets/creatures/back/cangrillo.png")
+	var raised: Texture2D = load("res://assets/creatures/back/cardillo.png")
 	assert_lt(raised.get_image().get_used_rect().end.y, raised.get_height(), "the case this guards is still drawn")
 
 
@@ -106,7 +131,7 @@ func test_every_creature_is_whole() -> void:
 	for id in LillomonBestiary.SPECIES:
 		var d: Dictionary = LillomonBestiary.SPECIES[id]
 		assert_true(LillomonElements.BEATS.has(d.element), id)
-		assert_between(d.catch, 0.05, 1.0, id)
+		assert_true(d.catch == 0.0 or (d.catch >= 0.05 and d.catch <= 1.0), "%s joins never, or with a chance worth an offer" % id)
 		assert_true(ResourceLoader.exists("res://assets/creatures/%s.png" % id), "%s has a picture" % id)
 		for t in d.techniques:
 			assert_true(LillomonTechniques.FAMILIES.has(t[0]), "%s knows %s" % [id, t[0]])
@@ -365,6 +390,44 @@ func test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go() -> void:
 	assert_true(battle.over(), "one offer: it joins or it goes")
 	assert_true(battle.won())
 	assert_eq(battle.caught, wild if events[0].caught else null)
+
+
+func test_a_kind_that_ate_and_left_trusts_the_next_offer_more_and_a_figure_of_none_never_joins() -> void:
+	var wild := LillomonMonster.new("liebarro", 3)
+	var plain := LillomonBattle.catch_chance(wild)
+	assert_almost_eq(LillomonBattle.catch_chance(wild, LillomonItems.PIPAS, false, 1), minf(plain + LillomonBattle.FED_PULL, 0.95), 0.0001)
+	assert_eq(LillomonBattle.catch_chance(wild, LillomonItems.PIPAS, false, 40), 0.95, "never a certainty")
+	var bag := {"pipas": 60}
+	var refusals := 0
+	for attempt in 60:
+		var battle := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, attempt, bag)
+		assert_false(battle.refused)
+		_beat(battle)
+		battle.turn(LillomonBattle.ITEM + "pipas")
+		assert_eq(battle.refused, battle.caught == null, "a fight knows whether its treat was eaten for nothing")
+		refusals += int(battle.refused)
+	assert_gt(refusals, 0)
+	var save := LillomonSave.new()
+	assert_eq(save.fed("liebarro"), 0, "a game saved before knows of none")
+	save.feed("liebarro")
+	save.feed("liebarro")
+	assert_eq([save.fed("liebarro"), save.fed("chivasco")], [2, 0], "kept by kind")
+	assert_eq(LillomonBattle.odds_for(0.0, LillomonItems.PALOMITAS, true, 9), 0.0, "no treat, win or memory moves a figure of none")
+	assert_gt(LillomonBattle.odds_for(0.01, LillomonItems.PIPAS, false, 0), 0.0)
+
+
+func test_a_beaten_creature_with_no_treat_to_offer_is_told_so() -> void:
+	var empty := _fight(LillomonMonster.new("cardillo", 12), LillomonMonster.new("liebarro", 3), true, 5, {"bocata": 2})
+	var told := false
+	for turn in 60:
+		if empty.over():
+			break
+		for e: Dictionary in empty.turn(LillomonBattle.best_choice(empty.mine, empty.foe)):
+			told = told or e.type == "untreated"
+	assert_true(empty.won() and told)
+	for language: String in ["es", "en"]:
+		for key: String in ["offer_fed", "offer_clean", "offer_fallen", "offer_nothing"]:
+			assert_ne(LillomonTexts.for_language(language).t(key), key)
 
 
 func test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats() -> void:
@@ -636,18 +699,19 @@ func test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap() -> vo
 	down.hp = 0
 	var battle := _fight([out, bench, third, down], LillomonMonster.new("lagarroca", 9))
 	var whole := LillomonBattle.reward(battle.foe)
-	var each := int(whole * LillomonBattle.DIFFICULTY.normal.bench / 2)
-	assert_lt(each, whole / 2)
-	assert_eq(battle.rewards(), [[out, whole], [bench, each], [third, each]], "the bench divides its share; a fallen one earns nothing")
-	battle.set_up("easy")
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2], [third, whole / 2]], "on gentle each of the bench gets the half")
-	battle.set_up("hard")
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 4], [third, whole / 4]])
-	var alone := _fight([LillomonMonster.new("ciguin", 9), LillomonMonster.new("liebarro", 9)], LillomonMonster.new("lagarroca", 9))
-	assert_eq(alone.rewards()[1][1], whole / 2, "one alone on the bench never earns more than half")
+	for difficulty: String in LillomonBattle.DIFFICULTY:
+		battle.set_up(difficulty)
+		assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2], [third, whole / 2]], "whoever watches earns half, however many watch and whatever the difficulty (%s); one down before the fight earns nothing" % difficulty)
 	battle.set_up("normal")
 	battle.turn(LillomonBattle.SWITCH + "1")
 	assert_eq(battle.rewards()[1], [bench, whole], "one that came out earns it all")
+	bench.hp = 0
+	assert_eq(battle.rewards()[1], [bench, whole / 2], "and half if it fell in the fight")
+	var level := bench.level
+	bench.gain(bench.xp_to_next() + 1)
+	assert_eq(bench.level, level + 1, "a fallen creature still rises a level")
+	assert_true(bench.fainted(), "and does not stand up for it")
+	bench.hp = bench.max_hp()
 	assert_eq(LillomonBattle.gap(9, 9), 1.0)
 	assert_gt(LillomonBattle.gap(12, 9), 1.0, "a foe above teaches more")
 	assert_eq(LillomonBattle.gap(8, 9), 1.0, "one level below still teaches it all: wild ones are always a level under the best")
@@ -813,6 +877,30 @@ func test_a_fight_takes_the_tune_of_who_is_fought_and_falls_back_while_one_is_no
 		assert_true(Game.TUNES.has(map) and Game.SCENES.has(map), "%s has its tune and the picture behind its fights" % map)
 		assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % Game.fight_scene(map, false)), map)
 	assert_eq(Game.fight_scene("realsitio", true), "telar", "the leader is fought in her hall")
+
+
+func test_every_special_fight_has_a_picture_of_its_place_behind_it() -> void:
+	const Game := preload("res://main.gd")
+	var roofed := func(map: String) -> bool:
+		return str(LillomonMaps.MAPS[map].rows[0]).replace("N", "").replace("Z", "") == ""
+	var seen := 0
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not who.has("team"):
+				continue
+			var special: bool = who.has("stamp") or who.get("grade", false) or who.get("boss", false) or who.has("stage")
+			var scene: String = Game.hall_of(who, map) if special else Game.fight_scene(map, false)
+			assert_true(ResourceLoader.exists("res://assets/battle/%s.png" % scene), "%s fights before a picture that exists" % who.id)
+			if roofed.call(map) and not Game.COURTYARDS.has(map):
+				assert_false(Game.OPEN_AIR.has(scene), "%s fights under a roof, not before %s" % [who.id, scene])
+			elif special and not roofed.call(map) and not who.has("stamp"):
+				assert_true(Game.OPEN_AIR.has(scene), "%s fights in the open, not before %s" % [who.id, scene])
+			seen += 1
+	assert_gt(seen, 100)
+	assert_eq(Game.hall_of(Game.BIG_MATCH, Game.BIG_MATCH_COURT[0]), "pista", "the Big Match is played on a court")
+	assert_true(Game.OPEN_AIR.has("pista") and ResourceLoader.exists("res://assets/battle/pista.png"))
+	for map: String in Game.COURTYARDS:
+		assert_true(roofed.call(map), "%s is listed because it has a roof" % map)
 	assert_true(ResourceLoader.exists("res://assets/battle/telar.png"))
 
 
@@ -895,7 +983,58 @@ func test_the_goal_follows_the_story() -> void:
 	save.flags["sanfer"] = true
 	assert_eq(save.goal()[0], "goal_stamp", "once in San Fernando, the stamp")
 	save.stamps = ["pano"]
-	assert_eq(save.goal()[0], "goal_done")
+	assert_eq(save.goal()[0], "goal_mejorada", "the first stamp sends down the river")
+	save.flags[LillomonAtlas.SEEN + "mejorada"] = true
+	assert_eq(save.goal()[0], "goal_stamp2", "once in Mejorada, its stamp")
+	save.stamps = ["pano", "chatarra"]
+	assert_eq(save.goal()[0], "goal_torrejon", "the second sends over the iron bridge")
+	save.flags[LillomonAtlas.SEEN + "torrejon"] = true
+	assert_eq(save.goal()[0], "goal_stamp3")
+	save.stamps = ["pano", "chatarra", "maqueta"]
+	assert_eq(save.goal()[0], "goal_paracuellos", "the third sends north, up to the cliff")
+	save.flags[LillomonAtlas.SEEN + "paracuellos"] = true
+	assert_eq(save.goal()[0], "goal_cantil")
+	save.stamps.append("cantil")
+	assert_eq(save.goal()[0], "goal_viveros", "the fourth sends down the cliff to the bridge")
+	save.flags[LillomonAtlas.SEEN + "alcala"] = true
+	assert_eq(save.goal()[0], "goal_claustro", "whoever rode to Alcalá another way is not sent back to the bridge")
+	save.flags.erase(LillomonAtlas.SEEN + "alcala")
+	save.flags[LillomonAtlas.SEEN + "berrocales"] = true
+	assert_eq(save.goal()[0], "goal_alcala", "home again, the bike lane to Alcalá is next")
+	save.flags[LillomonAtlas.SEEN + "alcala"] = true
+	assert_eq(save.goal()[0], "goal_claustro")
+	save.stamps.append("claustro")
+	assert_eq(save.goal()[0], "goal_galerias", "the fifth sends down with the lantern")
+	save.flags[LillomonAtlas.SEEN + "galerias"] = true
+	assert_eq(save.goal()[0], "goal_santos", "past the galleries, the hills and the village on top")
+	save.flags[LillomonAtlas.SEEN + "lossantos"] = true
+	assert_eq(save.goal()[0], "goal_yeso")
+	save.stamps.append("yeso")
+	assert_eq(save.goal()[0], "goal_meco", "the sixth sends over the bridge to Meco")
+	save.flags[LillomonAtlas.SEEN + "meco"] = true
+	assert_eq(save.goal()[0], "goal_hogaza")
+	save.stamps.append("hogaza")
+	assert_eq(save.goal()[0], "goal_rivas", "the seventh brings a boat, and the river goes down to Rivas")
+	save.flags[LillomonAtlas.SEEN + "rivas"] = true
+	assert_eq(save.goal()[0], "goal_carrizo")
+	save.stamps.append("carrizo")
+	assert_eq(save.goal()[0], "goal_vallecas", "the eighth brings the shears, and the brush west of the cliffs is cut")
+	save.flags[LillomonAtlas.SEEN + "villa"] = true
+	assert_eq(save.goal()[0], "goal_barrio")
+	save.stamps.append("barrio")
+	assert_eq(save.goal()[0], "goal_feria", "the ninth brings the wristband, and the fair by the lake lets its holder in")
+	save.flags[LillomonAtlas.SEEN + "lago"] = true
+	assert_eq(save.goal()[0], "goal_noria")
+	save.flags["beat_sereno"] = true
+	assert_eq(save.goal()[0], "goal_sol", "past the watchman the cable car goes down")
+	save.flags[LillomonAtlas.SEEN + "sol"] = true
+	assert_eq(save.goal()[0], "goal_etapa")
+	save.flags[LillomonSave.LEAGUE_WON] = true
+	assert_eq(save.goal()[0], "goal_casa_luisin", "with the Last Stage won, Luisín waits at home")
+	save.flags[LillomonSave.CHAMPION_BEATEN] = true
+	assert_eq(save.goal()[0], "goal_casa_luisin", "a win at his home before the Last Stage does not close it")
+	save.flags[LillomonSave.OLD_ONES_BEATEN] = true
+	assert_eq(save.goal()[0], "goal_done", "and after the six he keeps there the Way is complete")
 
 
 func test_people_top_the_bag_up_and_no_further() -> void:
@@ -950,7 +1089,7 @@ func test_the_mascot_grows_into_a_form_of_its_temperament() -> void:
 	assert_eq(LillomonBestiary.grown("parlotin", 20), "parlanchon")
 	assert_eq(LillomonBestiary.grown("parlotin", 40), "parlanchon", "its last form waits for a temperament")
 	assert_eq(LillomonBestiary.SPECIES.verbenal.name, "Chulapal", "the night owl's form keeps its id and takes a new name")
-	assert_eq(LillomonBestiary.SPECIES.size(), 37)
+	assert_eq(LillomonBestiary.SPECIES.size(), 118)
 
 
 func test_a_mascot_saved_before_its_middle_form_existed_still_loads_and_grows() -> void:
@@ -1072,13 +1211,149 @@ func _last_forms() -> Array:
 		return LillomonBestiary.SPECIES[id].evolves == "" and not LillomonBestiary.SPECIES[id].has("branches"))
 
 
+func test_a_hit_that_puts_coins_aside_pays_them_only_for_a_fight_won_and_up_to_the_most_of_a_day() -> void:
+	var mine := LillomonMonster.new("huchin", 30)
+	assert_eq(mine.learnt()[-1], "sablazo", "the jar knows it, as a last form knows its own")
+	assert_false(LillomonTechniques.FAMILIES.sablazo.has("state"), "it only hits and puts aside")
+	var battle := LillomonBattle.new([mine], [LillomonMonster.new("murallon", 60)], false)
+	battle.rng.seed = 3
+	battle.turn("sablazo")
+	assert_true(LillomonTechniques.FAMILIES.sablazo.coins.has(battle.coins), "a hit of the player's puts its coins aside")
+	for i in 12:
+		mine.hp = mine.max_hp()
+		mine.aliento = mine.max_aliento()
+		battle.turn("sablazo")
+	assert_eq(battle.coins, LillomonBattle.COINS_A_FIGHT, "up to so many a fight")
+	var theirs := LillomonBattle.new([LillomonMonster.new("murallon", 60)], [LillomonMonster.new("huchin", 30)], false)
+	theirs.rng.seed = 3
+	for i in 4:
+		theirs.mine.hp = theirs.mine.max_hp()
+		theirs.turn("embestida")
+	assert_eq(theirs.coins, 0, "a foe's hit puts nothing aside")
+	var save := LillomonSave.new()
+	save.money = 0
+	assert_eq(save.take_coins(18, 5, 40), 18)
+	assert_eq(save.take_coins(18, 5, 40), 18)
+	assert_eq(save.take_coins(18, 5, 40), 4, "the day's most")
+	assert_eq(save.take_coins(18, 5, 40), 0)
+	assert_eq(save.take_coins(18, 4, 40), 0, "and a clock set back opens no new day")
+	assert_eq(save.take_coins(18, 6, 40), 18, "the next day does")
+	assert_eq(save.money, 58)
+	for map: String in LillomonMaps.MAPS:
+		for list: String in ["wild", "night", "rare"]:
+			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
+				assert_ne(str(entry[0]) if entry is Array else str(entry), "huchin", "it is not met in %s" % map)
+
+
+func test_a_deal_gives_back_a_fixed_share_and_three_lost_running_or_five_in_all_end_them() -> void:
+	assert_eq(LillomonSave.deal_returns("sistema", 50), 0, "the system loses it all")
+	assert_eq(LillomonSave.deal_returns("libros", 50), 57, "the books give it back with fifteen in a hundred")
+	assert_eq(LillomonSave.deal_returns("libros", 3), 4, "which is never less than a coin")
+	assert_eq(LillomonSave.deal_returns("entradas", 50), 25, "the tickets give back half")
+	var save := LillomonSave.new()
+	save.money = 500
+	save.deal("sistema", 50, 10)
+	assert_eq(save.money, 450)
+	assert_false(save.deal_due(10), "the result is told from the next day on")
+	assert_false(save.deal_due(9), "and a clock set back tells nothing")
+	assert_true(save.deal_due(11))
+	assert_eq(save.settle_deal(), 0)
+	assert_false(save.deal_due(12), "once")
+	save.deal("entradas", 50, 11)
+	assert_eq(save.settle_deal(), 25)
+	assert_false(save.deals_over(), "two lost running")
+	save.deal("libros", 50, 12)
+	assert_eq(save.settle_deal(), 57)
+	assert_eq(int(save.flags[LillomonSave.DEALS_LOST]), 0, "one that pays breaks the run")
+	save.deal("sistema", 50, 13)
+	assert_false(save.deals_over(), "four made, one lost")
+	save.deal("libros", 50, 14)
+	assert_true(save.deals_over(), "the fifth ends them whatever it gives")
+	var unlucky := LillomonSave.new()
+	unlucky.money = 500
+	for day in 3:
+		assert_false(unlucky.deals_over())
+		unlucky.deal(["sistema", "entradas", "sistema"][day], 30, day)
+	assert_true(unlucky.deals_over(), "three lost running end them too")
+	assert_false(unlucky.dealers_held(), "being held is something the game notices a day later")
+	const Game := preload("res://main.gd")
+	assert_eq(Game.deal_stake(0), 20)
+	assert_gt(Game.deal_stake(9), Game.deal_stake(3), "the stake grows with the stamps")
+	var most: int = LillomonSave.deal_returns("libros", Game.deal_stake(9)) - Game.deal_stake(9)
+	assert_lt(most * LillomonSave.DEALS_IN_ALL, 100, "all five on the books, at nine stamps, earn less than a hundred coins")
+	for id: String in Game.DEAL_REFUNDS:
+		assert_false(LillomonMaps.npc("meco", id).is_empty(), "%s lives in Meco" % id)
+	assert_true(LillomonMaps.present({"until": "a"}, {}) and not LillomonMaps.present({"until": "a"}, {"a": true}))
+	assert_true(LillomonMaps.present({"until": "a", "back": "b"}, {"a": true, "b": true}))
+	assert_true(LillomonMaps.present({"from": "a"}, {"a": true}) and not LillomonMaps.present({"from": "a"}, {}))
+
+
+func test_the_scout_asks_for_what_lives_where_the_player_has_been_and_the_dart_makes_nothing_sure() -> void:
+	const Game := preload("res://main.gd")
+	assert_eq(LillomonMaps.scout_request(3, 2, {}), {"element": "", "level": 1}, "with nowhere known any creature will do")
+	var around := LillomonMaps.scouted(["canada", "humedal"])
+	assert_false(around.is_empty())
+	for day in 12:
+		for stamps in 10:
+			var asked := LillomonMaps.scout_request(day, stamps, around)
+			assert_true(around.has(asked.element), "an element that lives there")
+			assert_lte(asked.level, int(around[asked.element]), "at a level it is met at")
+			assert_lte(asked.level, LillomonMaps.SCOUT_LEVEL[0] + LillomonMaps.SCOUT_LEVEL[1] * stamps)
+	assert_eq(LillomonMaps.scout_request(4, 3, around), LillomonMaps.scout_request(4, 3, around), "the same all day")
+	var seen := {}
+	for day in around.size():
+		seen[LillomonMaps.scout_request(day, 9, around).element] = true
+	assert_eq(seen.size(), around.size(), "and every element comes round")
+	var team := [LillomonMonster.new("cangrillo", 12)]
+	assert_true(Game.can_show(team, "agua", 12) and Game.can_show(team, "", 1))
+	assert_false(Game.can_show(team, "agua", 13) or Game.can_show(team, "fuego", 2))
+	assert_eq(Game.matchday_due({}, ["barrio"]), 0, "no matchday before the line-ups have gone both ways")
+	assert_eq(Game.matchday_due({"spy": 4}, []), 0, "nor before the stamp of the bar")
+	assert_eq(Game.matchday_due({"spy": 4}, ["barrio"]), 1)
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "signings": 9, "signings_then": 5}, ["barrio"]), 0)
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "signings": 10, "signings_then": 5}, ["barrio"]), 2, "a season is so many more shown")
+	assert_eq(Game.matchday_due({"spy": 4, "matchday_1": "manu", "matchday_2": "primo_fabio", "signings": 30}, ["barrio"]), 0, "and there are two")
+	assert_lt((Game.SCOUT_PAY[0] + Game.SCOUT_PAY[1] * 9) * 7, 500, "a week of showing at nine stamps pays less than five hundred coins")
+	var battle := LillomonBattle.new([LillomonMonster.new("murallon", 40)], [LillomonMonster.new("liebarro", 5)], true)
+	battle.yielded = battle.foe
+	var plain := battle.offer_chance(LillomonItems.PIPAS)
+	assert_false(battle.dart_helps(), "without the dart there is nothing to throw")
+	battle.dart = Game.DART_PULL
+	battle.bag = {"pipas": 1}
+	assert_true(battle.dart_helps())
+	assert_almost_eq(battle.offer_chance(LillomonItems.PIPAS), plain, 0.0001, "held and not thrown, it changes nothing")
+	battle.throw_dart()
+	assert_false(battle.dart_helps(), "thrown once")
+	assert_almost_eq(battle.offer_chance(LillomonItems.PIPAS), minf(LillomonBattle.MOST_SURE, plain + Game.DART_PULL), 0.0001, "the dart adds its share")
+	battle.fed = 9
+	battle.clean = true
+	assert_eq(battle.offer_chance(LillomonItems.TORTILLA if LillomonItems.TREATS.has("tortilla") else LillomonItems.PIPAS), LillomonBattle.MOST_SURE, "and never makes an offer sure")
+	assert_eq(LillomonBattle.odds_for(0.0, LillomonItems.PIPAS, true, 9), 0.0, "a kind that never joins gets nothing from it")
+
+
+func test_the_name_of_the_one_who_deals_is_written_in_one_place() -> void:
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		var name: String = texts.t("name_negociante")
+		for key: String in LillomonTexts.WORDS[language]:
+			if key != "name_negociante":
+				assert_false(str(LillomonTexts.WORDS[language][key]).contains(name), "%s does not spell the name out (%s)" % [key, language])
+		assert_string_contains(texts.t("sign_negocios") % name, name)
+		var said := ""
+		for key: String in LillomonTexts.WORDS[language]:
+			if key.begins_with("deal_") or key.begins_with("negociante") or key.begins_with("socio") or key.begins_with("puesto") or key.begins_with("retenido"):
+				said += " " + str(LillomonTexts.WORDS[language][key]).to_lower()
+		for word: String in ["casino", "apuesta", "apostar", " bet ", " bets", "betting", "odds", "cuota", "ruleta", "roulette", "naipe", "baraja", "poker", "póker", "lotería", "lottery", "cárcel", "prisión", "prison", "jail", "calabozo", "celda", "preso"]:
+			assert_false(said.contains(word), "no word of games of chance or of prisons: %s" % word)
+
+
 func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void:
 	var finals := _last_forms()
-	assert_eq(finals.size(), 15)
+	assert_eq(finals.size(), 45)
 	var owners := {}
 	for id: String in LillomonBestiary.SPECIES:
 		var own := LillomonTechniques.signature(id)
-		assert_eq(own != "", finals.has(id), id)
+		assert_eq(own != "", finals.has(id) or LillomonBestiary.SINGULAR.has(id), id)
 		for t: Array in LillomonBestiary.SPECIES[id].techniques:
 			assert_false(LillomonTechniques.is_signature(t[0]), "%s is not in %s's list: only its form gives it" % [t[0], id])
 		if own == "":
@@ -1091,7 +1366,7 @@ func test_every_last_form_of_a_line_has_a_technique_nobody_else_learns() -> void
 		assert_eq(who.learnt()[-1], own, "%s knows it, last" % id)
 		assert_true(LillomonMonster.new(id, 1).learnt().has(own), "whatever its level")
 		var family: Dictionary = LillomonTechniques.FAMILIES[own]
-		assert_true(family.has("state") or family.has("stat") or ["first", "recoil", "sip", "breath", "drain", "pounce", "pierce"].any(func(job: String) -> bool: return family.has(job)), "%s does something of its own" % own)
+		assert_true(family.has("state") or family.has("stat") or ["first", "recoil", "sip", "breath", "drain", "pounce", "pierce", "coins"].any(func(job: String) -> bool: return family.has(job)), "%s does something of its own" % own)
 		for r in LillomonTechniques.RANK_LEVELS.size():
 			for other: String in LillomonTechniques.FAMILIES:
 				if not LillomonTechniques.is_signature(other):
@@ -1429,7 +1704,7 @@ func test_two_elements_multiply_within_bounds_and_both_count_as_the_user_s_own()
 		twice += 1 if LillomonBestiary.elements(id).size() == 2 else 0
 		for element in LillomonBestiary.elements(id):
 			assert_true(LillomonElements.BEATS.has(element), id)
-	assert_between(twice, 6, LillomonBestiary.SPECIES.size() / 2)
+	assert_between(twice - LillomonBestiary.OLD_ONES.size(), 6, (LillomonBestiary.SPECIES.size() - LillomonBestiary.OLD_ONES.size()) * 11 / 20, "about half have two elements, no more")
 
 
 func test_each_don_bends_aliento_rest_states_or_temperament() -> void:
@@ -1564,6 +1839,42 @@ func test_both_languages_have_the_same_texts() -> void:
 			+ LillomonBestiary.SPECIES.keys().map(func(id: String) -> String: return "page_" + id):
 		assert_ne(es.t(key), key, "es: " + key)
 		assert_ne(en.t(key), key, "en: " + key)
+
+
+func test_the_playthrough_s_road_names_only_places_and_people_the_maps_hold() -> void:
+	assert_eq(load("res://tools/playthrough.gd").unknown_places(), [])
+
+
+func test_nothing_a_player_reads_speaks_of_a_league() -> void:
+	var word := RegEx.create_from_string("(?i)\\b(liga|ligas|league|leagues)\\b")
+	for language: String in LillomonTexts.WORDS:
+		var said: Dictionary = LillomonTexts.WORDS[language]
+		for key: String in said:
+			assert_null(word.search(str(said[key])), "%s: %s" % [language, key])
+	for listed in ["es-ES/full-description.txt", "en-US/full-description.txt", "es-ES/short-description.txt", "en-US/short-description.txt"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/listings/" + listed)), listed)
+	for noted in ["es-ES", "en-US"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/release-notes/%s/default.txt" % noted)), noted)
+
+
+func test_the_nine_are_stampkeepers_and_the_casa_has_no_president() -> void:
+	var word := RegEx.create_from_string("(?i)\\b(l[ií]der|l[ií]deres|leader|leaders|presidente|president)\\b")
+	for language: String in LillomonTexts.WORDS:
+		var said: Dictionary = LillomonTexts.WORDS[language]
+		for key: String in said:
+			assert_null(word.search(str(said[key])), "%s: %s" % [language, key])
+	for listed in ["es-ES/full-description.txt", "en-US/full-description.txt", "es-ES/short-description.txt", "en-US/short-description.txt"]:
+		assert_null(word.search(FileAccess.get_file_as_string("res://play/src/main/play/listings/" + listed)), listed)
+	for language: String in ["es", "en"]:
+		var texts := LillomonTexts.for_language(language)
+		assert_string_contains(" ".join(texts.lines("tere_world")), "guardasellos" if language == "es" else "Stampkeepers", "said once, early")
+		assert_string_contains(" ".join(texts.lines("presidente")), "A1")
+		assert_string_contains(texts.lines("presidente_lost").back(), "tomates" if language == "es" else "tomatoes")
+		assert_false(texts.lines("segismundo_sol").is_empty())
+	var him := LillomonMaps.npc("sol", "segismundo_sol")
+	assert_false(LillomonMaps.present(him, {}), "he is in his office until the Way is over")
+	assert_false(LillomonMaps.present(him, {"league_champion": true, "ending_owed": true}), "and not in the square while the ending is owed")
+	assert_true(LillomonMaps.present(him, {"league_champion": true}), "afterwards he is met in the square with his tomatoes")
 
 
 func test_the_feedback_message_says_how_the_game_went_and_asks_three_questions() -> void:
@@ -1892,7 +2203,7 @@ func test_a_leader_beaten_without_a_stamp_gives_it_on_opening_the_game_once() ->
 	assert_true(save.mend())
 	assert_eq(save.stamps, ["pano"])
 	assert_eq(save.money, 7, "coins cannot be told apart from paid ones, so none are given")
-	assert_eq(save.goal()[0], "goal_done")
+	assert_eq(save.goal()[0], "goal_mejorada")
 	assert_false(LillomonSave.from_dict(save.to_dict()).mend())
 
 
@@ -2182,7 +2493,7 @@ func test_the_beaten_trainers_take_turns_and_today_s_is_the_same_all_day() -> vo
 	save.flags["beat_luisin"] = true
 	assert_eq(save.rematch_with(2), "", "neither a leader nor the champion")
 	var ids: Array = LillomonMaps.trainers().keys()
-	assert_eq(ids.size(), 12)
+	assert_eq(ids.size(), 112)
 	assert_false(ids.has("hilaria") or ids.has("luisin") or ids.has("rival"))
 	save.flags["beat_revisor"] = true
 	for day in range(3, 30):
@@ -2221,3 +2532,305 @@ func test_a_rematch_team_stands_a_level_under_the_player_s_best_and_never_under_
 		for best in [10, 24, 50]:
 			var levels := LillomonMaps.rematch_team(team, best).map(func(m: Array) -> int: return m[1])
 			assert_eq(levels.max(), maxi(best - 1, team.map(func(m: Array) -> int: return m[1]).max()), "%s at %d" % [id, best])
+
+
+func test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say() -> void:
+	var wall := func() -> LillomonMonster: return LillomonMonster.new("murallon", 40)
+	var roast := LillomonMonster.new("castanazo", 40)
+	roast.choose(["magosto"])
+	roast.hp = roast.max_hp() / 2
+	_fight(roast, LillomonMonster.new("cardonal", 20)).turn(LillomonBattle.at("magosto", 2))
+	assert_gt(roast.hp, roast.max_hp() / 2, "Magosto heals its user")
+	var olive := LillomonMonster.new("olivarro", 40)
+	olive.choose(["vareo"])
+	var thrash := _fight(olive, wall.call())
+	thrash.turn(LillomonBattle.at("vareo", 2))
+	assert_lt(int(thrash.foe.stages.get("defence", 0)), 0, "Vareo lowers the foe's defence")
+	var duck := LillomonMonster.new("anadon", 40)
+	duck.choose(["chapoteo"])
+	_fight(duck, wall.call()).turn(LillomonBattle.at("chapoteo", 2))
+	assert_gt(int(duck.stages.get("speed", 0)), 0, "Aguadilla raises its own speed")
+	var magpie := LillomonMonster.new("urracero", 40)
+	magpie.choose(["rapina"])
+	var raid := _fight(magpie, wall.call())
+	var breath: int = raid.foe.aliento
+	raid.turn(LillomonBattle.at("rapina", 2))
+	assert_lt(raid.foe.aliento, breath - 5, "Rapiña takes breath from the foe beyond what its own turn cost")
+	var swift := LillomonMonster.new("vencejet", 40)
+	swift.choose(["rasante"])
+	swift.stages["speed"] = -2
+	var events: Array = _fight(swift, LillomonMonster.new("campanaria", 40)).turn(LillomonBattle.at("rasante", 2))
+	assert_eq(events.filter(func(e: Dictionary) -> bool: return e.type == "technique")[0].who, "mine", "Rasante goes first")
+	var cat := LillomonMonster.new("tejagato", 40)
+	cat.choose(["gatuperio"])
+	var mischief := _fight(cat, wall.call())
+	mischief.turn(LillomonBattle.at("gatuperio", 2))
+	assert_lt(int(mischief.foe.stages.get("attack", 0)), 0, "Gatuperio lowers the foe's attack")
+	assert_eq(LillomonTechniques.FAMILIES.almenazo.get("state", ""), "aturdido", "Almenazo may stun")
+	assert_gt(float(LillomonTechniques.FAMILIES.somierazo.get("pounce", 1.0)), 1.0, "Somierazo hits harder what is already in a state")
+	for id: String in ["magosto", "vareo", "chapoteo", "rapina", "somierazo", "almenazo", "rasante", "gatuperio"]:
+		assert_eq(LillomonTechniques.signature(str(LillomonTechniques.FAMILIES[id].of)), id)
+
+
+func test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms() -> void:
+	assert_eq(LillomonBestiary.grown("regalin", 15), "regalin")
+	assert_eq(LillomonBestiary.grown("regalin", 16), "lazileo")
+	assert_eq(LillomonBestiary.grown("regalin", 34), "navileon")
+	var sum := func(id: String) -> int:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		return d.hp + d.attack + d.defence + d.speed
+	assert_lt(sum.call("regalin"), sum.call("lazileo"))
+	assert_lt(sum.call("lazileo"), sum.call("navileon"))
+	for first: String in LillomonBestiary.STARTERS:
+		assert_lte(sum.call("navileon"), sum.call(LillomonBestiary.grown(first, LillomonMonster.MAX_LEVEL)), "no stronger than %s's last form" % first)
+	assert_eq(LillomonTechniques.signature("navileon"), "espumillon")
+	assert_eq(LillomonTechniques.FAMILIES.espumillon.state, "deslumbrado", "the tinsel dazzles")
+	for map: String in LillomonMaps.MAPS:
+		for list: String in ["wild", "night", "rare"]:
+			for entry: Variant in LillomonMaps.MAPS[map].get(list, []):
+				assert_ne(LillomonBestiary.base_of(str(entry[0]) if entry is Array else str(entry)), "regalin", "it is not met in the grass of %s" % map)
+
+
+func test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game() -> void:
+	for map: String in LillomonMaps.MAPS:
+		for species: String in LillomonMaps.residents(map) + LillomonMaps.pool(map, 12) + LillomonMaps.pool(map, 23):
+			assert_true(LillomonBestiary.SPECIES.has(species), "%s: what lives in the grass exists (%s)" % [map, species])
+		for n: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if not n.has("team"):
+				continue
+			var main: GDScript = load("res://main.gd")
+			var teams: Array = [LillomonMaps.rematch_team(main.team_of(n, "chispin"), 40)]
+			for stamps: int in 9:
+				teams.append(main.challenge_team(n, "chispin", stamps, "normal"))
+			for team: Array in teams:
+				for member: Array in team:
+					assert_true(LillomonBestiary.SPECIES.has(member[0]), "%s brings only creatures that exist (%s)" % [n.id, member[0]])
+	var beadle: Array = load("res://main.gd").challenge_team(LillomonMaps.npc("claustro", "fulgencio"), "chispin", 4, "normal")
+	assert_eq(beadle.map(func(member: Array) -> String: return member[0]), ["estelilla", "cuartillo", "birretin", "incunablo"], "a leader brings the creatures written for him")
+	for leader: Array in [["claustro", "fulgencio", 4], ["yeseria", "casimiro", 5]]:
+		var who := LillomonMaps.npc(leader[0], leader[1])
+		var usual: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "normal")
+		var gentle: Array = load("res://main.gd").challenge_team(who, "chispin", leader[2], "easy")
+		assert_eq(gentle.map(func(member: Array) -> String: return member[0]), usual.map(func(member: Array) -> String: return member[0]), "%s brings the same creatures on easy" % leader[1])
+		assert_eq(int(gentle.back()[1]), int(usual.back()[1]) - 1, "one level lower")
+	var beaten: Array = LillomonMaps.rematch_team(load("res://main.gd").team_of(LillomonMaps.npc("carcavas", "ciclista_carcavas"), "chispin"), 40)
+	assert_true(beaten.any(func(member: Array) -> bool: return member[0] == "raposal"), "a beaten trainer's creature grows along its own line by level, whatever the player's own would need")
+
+
+func test_a_dart_is_worth_more_nearer_the_middle_and_each_rival_has_a_hand() -> void:
+	assert_eq(LillomonDarts.points(Vector2.ZERO), 50)
+	assert_eq([LillomonDarts.points(Vector2(0.3, 0)), LillomonDarts.points(Vector2(0, 0.5)), LillomonDarts.points(Vector2(-0.7, 0)), LillomonDarts.points(Vector2(0, -0.95))], [25, 10, 5, 2])
+	assert_eq(LillomonDarts.points(Vector2(0.8, 0.8)), 0, "off the board")
+	assert_eq(LillomonDarts.mark(0.0), Vector2.ZERO, "the mark goes through the middle")
+	var furthest := 0.0
+	var crossings := 0
+	var before := 1.0
+	for i in 400:
+		var far := LillomonDarts.mark(i * 0.025).length()
+		furthest = maxf(furthest, far)
+		if far < 0.12 and before >= 0.12:
+			crossings += 1
+		before = far
+	assert_gt(furthest, 1.0, "and past the edge, where a dart is lost")
+	assert_gt(crossings, 5, "it comes back to the middle again and again")
+	assert_eq(LillomonDarts.rival_points("primo_ruben", 0.0), 50)
+	assert_eq(LillomonDarts.rival_points("primo_ruben", 0.999), 0)
+	var sums := {}
+	var lost := {}
+	for rival: String in LillomonDarts.HANDS:
+		sums[rival] = 0
+		lost[rival] = 0
+		for i in 100:
+			var worth := LillomonDarts.rival_points(rival, i / 100.0)
+			sums[rival] += worth
+			lost[rival] += 1 if worth == 0 else 0
+	assert_almost_eq(float(sums.primo_ruben), float(sums.primo_fabio), 200.0, "the two are as good as each other")
+	assert_gt(lost.primo_ruben, lost.primo_fabio + 10, "one throws without looking")
+	assert_lt(float(sums.primo_fabio) / 100.0, 25.0, "and a steady hand on the second ring beats either")
+	assert_eq(LillomonDarts.total([50, 25, 0]), 75)
+
+
+func test_the_trust_a_kind_gained_is_spent_when_one_of_it_joins() -> void:
+	var save := LillomonSave.new()
+	save.feed("liebarro")
+	save.feed("liebarro")
+	save.feed("ciguin")
+	assert_eq(save.fed("liebarro"), 2)
+	save.keep(LillomonMonster.new("liebarro", 3))
+	assert_eq([save.fed("liebarro"), save.fed("ciguin")], [0, 1], "the next one of its kind starts from nothing, and no other kind loses any")
+
+
+func test_a_level_asks_for_more_each_time_up_to_a_point_and_the_same_from_there() -> void:
+	var knee := LillomonMonster.XP_KNEE
+	for level in range(1, LillomonMonster.MAX_LEVEL):
+		var step := LillomonMonster.xp_to_leave(level + 1) - LillomonMonster.xp_to_leave(level)
+		assert_gt(step, 0, "level %d asks for more than the one before" % (level + 1))
+		if level < knee:
+			assert_eq(LillomonMonster.xp_to_leave(level), 10 + 2 * level * level, "below the bend, the square of the level")
+		else:
+			assert_eq(step, 2 * knee, "from the bend on, the same more each level")
+	assert_gt(knee, 0)
+	assert_lt(knee, LillomonMonster.MAX_LEVEL)
+
+
+func test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever() -> void:
+	assert_lt(float(LillomonBattle.DIFFICULTY.easy.foe_hits), 1.0)
+	assert_eq([float(LillomonBattle.DIFFICULTY.normal.foe_hits), float(LillomonBattle.DIFFICULTY.hard.foe_hits)], [1.0, 1.0])
+	var compared := 0
+	for seed in range(1, 40):
+		var dealt := {}
+		for who: String in ["foe", "mine"]:
+			for difficulty: String in ["normal", "easy"]:
+				var battle := _fight(LillomonMonster.new("murallon", 40), LillomonMonster.new("murallon", 40), false, seed)
+				battle.set_up(difficulty)
+				var events := []
+				var actor: LillomonMonster = battle.foe if who == "foe" else battle.mine
+				var target: LillomonMonster = battle.mine if who == "foe" else battle.foe
+				battle._act(who, actor, target, actor.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t))[0], events)
+				dealt[who + difficulty] = -1 if events[0].crit or events[0].missed else int(events[0].damage)
+		if dealt.values().has(-1):
+			continue
+		compared += 1
+		assert_eq(dealt.foeeasy, maxi(1, int(dealt.foenormal * float(LillomonBattle.DIFFICULTY.easy.foe_hits))), "the foe's hit is softened on gentle (seed %d)" % seed)
+		assert_eq(dealt.mineeasy, dealt.minenormal, "the player's is not")
+	assert_gt(compared, 10)
+
+
+func test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_game_puts_them() -> void:
+	var sum := func(id: String) -> int:
+		var d: Dictionary = LillomonBestiary.SPECIES[id]
+		return d.hp + d.attack + d.defence + d.speed
+	var starters_least := 9999
+	for first: String in LillomonBestiary.STARTERS:
+		starters_least = mini(starters_least, sum.call(LillomonBestiary.grown(first, LillomonMonster.MAX_LEVEL)))
+	var ordinary_most := 0
+	for id: String in LillomonBestiary.SPECIES:
+		if not LillomonBestiary.towers(id):
+			ordinary_most = maxi(ordinary_most, sum.call(id))
+	for id: String in ["pregonal", "siestal", "verbenal"]:
+		assert_eq(sum.call(id), sum.call("pregonal"), "the mascot's three last forms are worth the same")
+		assert_lt(sum.call(id), starters_least, "%s stays under the first creatures' last forms" % id)
+		assert_gt(sum.call(id), sum.call("parlanchon"))
+	var legends := LillomonBestiary.SPECIES.keys().filter(func(id: String) -> bool: return LillomonBestiary.legendary(id))
+	assert_eq(legends.size(), 3)
+	for id: String in legends:
+		assert_eq(sum.call(id), sum.call(legends[0]), "the three Wayfarers are worth the same")
+		assert_gt(sum.call(id), ordinary_most, "and more than any creature met in the grass or in a team")
+	assert_gt(sum.call("barbazo"), sum.call("barbillo"))
+
+
+func test_a_don_wakes_at_level_40_and_does_more_from_then_on() -> void:
+	var wakes := LillomonMonster.DON_WAKES
+	assert_false(LillomonMonster.new("campanaria", wakes - 1).awake())
+	assert_true(LillomonMonster.new("campanaria", wakes).awake())
+	for level: int in [wakes - 1, wakes]:
+		var awake := level >= wakes
+		var bellows := LillomonMonster.new("campanaria", level)
+		bellows.aliento = 0
+		_fight(bellows, LillomonMonster.new("cardillo", 9), false, 3).turn(LillomonTechniques.REST)
+		assert_eq(bellows.aliento, int(ceil(bellows.max_aliento() * LillomonTechniques.REST_SHARE)) + LillomonTechniques.BREATH + (2 if awake else 1), "bellows at %d" % level)
+		var sleeper := LillomonMonster.new("sedalia", level)
+		var nap := _fight(sleeper, LillomonMonster.new("latacol", 2), false, 3)
+		var filled := 0
+		for rest in 3:
+			sleeper.aliento = 0
+			nap.turn(LillomonTechniques.REST)
+			filled += int(sleeper.aliento == sleeper.max_aliento())
+		assert_eq(filled, 2 if awake else 1, "siesta at %d: that many rests fill the bar" % level)
+		var starter := LillomonMonster.new("hornazo", level)
+		starter.choose(["ascua"])
+		var opened := _fight(starter, LillomonMonster.new("murallon", 60), false, 3)
+		var free := 0
+		for turn in 3:
+			free += int(LillomonBattle.cost(starter, "ascua", 0) == 0)
+			opened.turn("ascua:0")
+		assert_eq(free, 2 if awake else 1, "head start at %d: that many techniques are free" % level)
+		var proud := LillomonMonster.new("pregonal", level)
+		var other := LillomonMonster.new("ciguin", 9)
+		proud.temperament = "madrugador"
+		other.temperament = "siestero"
+		assert_almost_eq(LillomonBattle.temper(proud, other), 1.0 + (LillomonElements.TEMPER - 1.0) * (3.0 if awake else 2.0), 0.001, "character at %d" % level)
+		var burnt := false
+		for seed in range(1, 300):
+			var burner := LillomonMonster.new("hornazo", 30)
+			burner.choose(["ascua"])
+			var thistle := LillomonMonster.new("cardonal", level)
+			_fight(burner, thistle, false, seed)._act("mine", burner, thistle, "ascua", [])
+			if thistle.state == "quemado":
+				assert_eq(thistle.state_turns, maxi(1, LillomonTechniques.STATES.quemado.turns - (2 if awake else 1)), "shake-off at %d" % level)
+				burnt = true
+				break
+		assert_true(burnt, "the thistle never burnt")
+		var slowed := LillomonMonster.new("murallon", level)
+		var tripper := LillomonMonster.new("sedalia", 30)
+		tripper.choose(["zancadilla", "embestida", "pincho"])
+		assert_true(tripper.techniques().has("zancadilla"))
+		var events := []
+		for seed in range(1, 40):
+			events = []
+			_fight(tripper, slowed, false, seed)._act("mine", tripper, slowed, "zancadilla", events)
+			if not events[0].missed:
+				break
+		assert_eq(int(slowed.stages.get("speed", 0)), 0 if awake else -1, "steadfast at %d: its speed is lowered only while its don sleeps" % level)
+		assert_eq(events.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.get("held", false)), awake, "and the fight says so")
+		var told := false
+		var muddy := false
+		for seed in range(1, 200):
+			var muddied := LillomonMonster.new("murallon", level)
+			var mud: Array = []
+			var slinger := LillomonMonster.new("somierana", 30)
+			slinger.choose(["lodazo"])
+			_fight(slinger, muddied, false, seed)._act("mine", slinger, muddied, "lodazo", mud)
+			told = told or mud.any(func(e: Dictionary) -> bool: return e.type == "maxed" and e.get("held", false))
+			muddy = muddy or int(muddied.stages.get("speed", 0)) < 0
+		assert_eq(told, awake, "a hit that would slow it says so too at %d" % level)
+		assert_eq(muddy, not awake, "and slows it only while its don sleeps")
+		var wary := _fight(LillomonMonster.new("murallon", level), tripper, false, 1)
+		wary.foe.hp = wary.foe.max_hp()
+		var tried := false
+		for turn in 60:
+			tried = tried or wary._foe_tactic() == "zancadilla"
+		assert_eq(tried, not awake, "a foe does not spend a turn tripping one it cannot slow (%d)" % level)
+	var let_through := {}
+	for level: int in [wakes - 1, wakes]:
+		var taken := 0
+		for seed in range(1, 60):
+			var resting := LillomonMonster.new("acequion", level)
+			var fight := _fight(resting, LillomonMonster.new("barrizal", 40), false, seed)
+			fight.rules = {"foe_best": 1.0, "leader": 0, "bocatas": 0}
+			for e in fight.turn(LillomonTechniques.REST):
+				if e.type == "technique" and e.who == "foe" and not e.missed and not e.crit:
+					taken += e.damage * 1000 / resting.max_hp()
+		let_through[level] = taken
+	assert_lt(let_through[wakes], let_through[wakes - 1] * 0.8, "a shell awake lets less of a hit through while it rests")
+	for language: String in ["es", "en"]:
+		var words := LillomonTexts.for_language(language)
+		for don: String in LillomonBestiary.DONS:
+			assert_ne(words.t("don_about_%s_awake" % don), words.t("don_about_" + don), "%s says what it does awake (%s)" % [don, language])
+			assert_false(words.t("don_about_%s_awake" % don).begins_with("don_about"), don + " " + language)
+
+
+func test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is() -> void:
+	assert_eq([0, 5, 6, 13, 14, 19, 20, 23].map(LillomonElements.of_hour),
+		["trasnochador", "trasnochador", "madrugador", "madrugador", "siestero", "siestero", "trasnochador", "trasnochador"])
+	var early := LillomonMonster.new("cardillo", 20)
+	early.temperament = "madrugador"
+	var late := LillomonMonster.new("latacol", 20)
+	late.temperament = "trasnochador"
+	for pair: Array in [[early, late], [late, early]]:
+		var battle := _fight(pair[0], pair[1])
+		assert_eq(battle.breath_a_turn(early), LillomonTechniques.BREATH, "with no hour told nothing is added")
+		battle.in_hour = "madrugador"
+		assert_eq(battle.breath_a_turn(early), LillomonTechniques.BREATH + LillomonBattle.HOUR_BREATH, "in its hour, mine or the foe's")
+		assert_eq(battle.breath_a_turn(late), LillomonTechniques.BREATH, "and not out of it")
+	var battle := _fight(early, late)
+	battle.in_hour = "madrugador"
+	early.aliento = 0
+	late.aliento = 0
+	battle.turn(LillomonTechniques.REST)
+	assert_eq(early.aliento, int(ceil(early.max_aliento() * LillomonTechniques.REST_SHARE)) + LillomonTechniques.BREATH + LillomonBattle.HOUR_BREATH)
+	var told := {"tip_breath": true, "tip_rest": true, "tip_arrow": true, "tip_rank": true}
+	assert_eq(LillomonTips.next(battle, {}, told), "tip_hour", "the first fight in its hour says so")
+	battle.in_hour = "siestero"
+	assert_eq(LillomonTips.next(battle, {}, told), "", "and no other")
+

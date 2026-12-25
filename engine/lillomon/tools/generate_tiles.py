@@ -2471,6 +2471,20 @@ def canteen():
     return outlined(im, WOOD_INK)
 
 
+def cup():
+    """The cup of hot chocolate: a white cup with a handle, dark to the brim, steaming."""
+    im = Image.new("RGBA", (15, 16), CLEAR)
+    d = ImageDraw.Draw(im)
+    d.rectangle((2, 7, 10, 14), fill=(246, 240, 228, 255))
+    d.rectangle((3, 14, 9, 14), fill=(214, 206, 190, 255))
+    d.rectangle((2, 7, 10, 8), fill=(92, 52, 30, 255))
+    d.point((4, 7), fill=(150, 96, 62, 255))
+    d.rectangle((11, 9, 12, 12), outline=(246, 240, 228, 255))
+    for x, y in ((4, 4), (5, 3), (4, 2), (8, 5), (9, 4), (8, 3)):
+        d.point((x, y), fill=(236, 236, 240, 200))
+    return outlined(im, WOOD_INK)
+
+
 def temper_icons():
     """The three temperaments: a sun, a parasol and a moon."""
     out = {}
@@ -2609,7 +2623,7 @@ DRAWN_OVER = ("statue", "mujer", "playground", "cedar", "olive", "poplar", "hay"
     "cocina", "tele", "planta", "nevera", "cajas", "camilla", "botiquin", "bed", "loom", "bobinas", "rollos", "tapiz", "scrap", "junk", "drum", "pillar",
     "window", "rug", "alert", "fight")
 ## Pictures the menus and the fight show at their own scale: they keep the unit.
-UNIT_THINGS = ("pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora")
+UNIT_THINGS = ("pipas", "palomitas", "chupete", "bocata", "tortilla", "cantimplora", "chocolate")
 
 
 def main():
@@ -2623,7 +2637,7 @@ def main():
         "statue": statue(), "cedar": cedar(), "olive": olive(), "poplar": poplar(),
         "alert": alert(), "reeds": reeds(), "ledge": ledge(), "scrap": scrap(), "junk": junk(), "drum": drum(),
         "pillar": pillar(), "window": window(), "fight": swords(), "mujer": bust(),
-        **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "pipas": seeds(), "palomitas": popcorn(), "chupete": dummy(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
+        **furniture(), "counter": counter(), "bed": bed(), "loom": loom(), "rug": rug(), "chocolate": cup(), "pipas": seeds(), "palomitas": popcorn(), "chupete": dummy(), "bocata": sandwich(), "tortilla": tortilla(), "cantimplora": canteen(),
         **icons,
     }
     fine_bushes().save(out / "objects" / "bushes.png")

@@ -1,10 +1,10 @@
-Beta 0.17.0
-- Games stuck after an unfinished fight go on again
-- Land the deciding blow and you win, even if it takes you down too
-- With a stamp, one rematch a day: 20 coins
-- Bigger pad, and you can touch the map to walk
-- Where each lillomon lives, and a chart of elements
-- With a full team, swap one for the lillomon you just caught
-- Night now looks like night
-- Effects and music have a switch each
-- Better on foldables
+Beta 0.18.0
+- The whole Way: nine stamps and the Last Stage
+- Alcalá, Los Santos, Meco, Rivas and Vallecas: a crypt, galleries in the dark and a fair at night
+- A bike, a lantern, a fishing rod and a boat down the Jarama
+- 81 new lillomon: 118 in all, a few of them legends
+- The three first lillomon, redrawn
+- Fights rebalanced and a top level of 60
+- A minimap with your goal and a map of the Corredor
+- Neighbours with errands and six special trainers
+- Your saved game goes on where you left it

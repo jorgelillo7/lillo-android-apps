@@ -8,24 +8,23 @@ class_name LillomonBattle
 extends RefCounted
 
 ## What each difficulty sets: `foe_best` the share of turns the foe plays its hardest-hitting
-## technique, `bench` the share of the reward for the creatures that stayed behind, `split` whether
-## they divide it among them, `leader` the levels added to a leader's team, `bocatas` how many a
+## technique, `foe_hits` what a foe's hit is multiplied by, `leader` the levels added to a leader's team, `bocatas` how many a
 ## leader carries with a stamp held (one fewer for the first leader met and for any other trainer
 ## who plays with their head), `tactics` how often such a foe raises its own figures or lowers the
 ## player's when it pays, `switches` how many times it changes creature, `all_smart` whether every
 ## trainer plays so and not only leaders, `counter` whether a trainer leads with the creature best
 ## matched against the player's.
 const DIFFICULTY := {
-	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0,
+	"easy": {"foe_best": 0.6, "foe_hits": 0.85, "leader": -1, "bocatas": 0,
 		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
-	"normal": {"foe_best": 0.65, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1,
+	"normal": {"foe_best": 0.65, "foe_hits": 1.0, "leader": 0, "bocatas": 1,
 		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false},
-	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 0, "bocatas": 2,
+	"hard": {"foe_best": 0.9, "foe_hits": 1.0, "leader": 0, "bocatas": 2,
 		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }
 const NORMAL := "normal"
-## The most one creature that did not fight earns, as a share of the reward.
-const BENCH_MOST := 0.5
+## What a creature earns, as a share of the reward, when it watched the fight or fell in it.
+const WATCHED := 0.5
 ## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
 const GAP := 0.08
 const GAP_LEAST := 0.6
@@ -46,6 +45,19 @@ const CRIT_ONE_IN := 12
 const CRIT := 1.5
 ## The share of a hit a resting creature takes with the don for it.
 const CAPARAZON_COVER := 0.3
+## What each don does once it has woken (LillomonMonster.awake), beside what it does before:
+## the share of a hit a shell lets through while resting, how many rests fill the bar, how many
+## techniques are free, how many turns a state is cut by, how many times the temperament's edge
+## counts and the breath bellows bring back each turn. A steadfast creature awake cannot have its
+## speed lowered either.
+const CAPARAZON_COVER_AWAKE := 0.2
+const SIESTA_RESTS := [1, 2]
+const ARRANQUE_FREE := [1, 2]
+const SACUDIDA_TURNS := [1, 2]
+const CARACTER_TIMES := [2.0, 3.0]
+const FUELLE_BREATH := [1, 2]
+## The breath a creature gets back each turn beside the rest when the fight is in its hour.
+const HOUR_BREATH := 1
 ## How hard a hit lands for its level: flat enough that a fight lasts about four turns at any level.
 const DAMAGE_BASE := 0.12
 const DAMAGE_PER_LEVEL := 0.008
@@ -57,6 +69,12 @@ const LEAVE := "leave"
 ## more when none of the player's creatures fell in the fight.
 const BEATEN_PULL := 1.4
 const CLEAN_WIN := 1.25
+## What each treat a kind has eaten and left adds to the next offer to that kind.
+const FED_PULL := 0.15
+## The surest an offer ever is.
+const MOST_SURE := 0.95
+## The most coins the player's hits put aside in one fight.
+const COINS_A_FIGHT := 18
 ## The share of a win's experience that a capture gives.
 const CAUGHT_SHARE := 0.5
 ## The most levels a creature rises in one fight, whatever the foes were worth.
@@ -83,10 +101,24 @@ var must_switch := false
 var yielded: LillomonMonster
 ## False once one of the player's creatures has fallen in this fight.
 var clean := true
+## How many treats this wild creature's kind had eaten from the player and left, before this fight.
+var fed := 0
+## True once the wild creature has eaten a treat and gone.
+var refused := false
+## What the dart would add to an offer while the player has it unused today; what it adds to the
+## next offer once they have thrown it; and whether an offer has gone with it.
+var dart := 0.0
+var lucky := 0.0
+var lucky_spent := false
+## Coins the player's hits have put aside: theirs if the fight is won.
+var coins := 0
 ## The party's creatures that have been out in this fight: they earn the whole reward.
 var fought: Array = []
 ## The fight's difficulty: one of DIFFICULTY's.
 var rules: Dictionary = DIFFICULTY[NORMAL]
+## The temperament whose part of the day the fight is in ("" for none): a creature of that
+## temperament gets HOUR_BREATH more breath a turn, whoever's it is.
+var in_hour := ""
 ## A foe that plays with its head: it changes creature when badly matched, carries bocatas and
 ## works on the figures.
 var smart := false
@@ -243,7 +275,7 @@ static func felt(attacker: LillomonMonster, kind: String, target: LillomonMonste
 static func temper(attacker: LillomonMonster, target: LillomonMonster) -> float:
 	var edge := LillomonElements.temper(attacker.temperament, target.temperament)
 	if edge > 1.0 and attacker.don() == "caracter":
-		return 1.0 + (edge - 1.0) * 2.0
+		return 1.0 + (edge - 1.0) * float(CARACTER_TIMES[int(attacker.awake())])
 	return edge
 
 
@@ -311,23 +343,65 @@ func _foe_tactic() -> String:
 		var on_self: bool = family.get("on", "foe") == "self"
 		var who := foe if on_self else mine
 		var now := int(who.stages.get(family.stat, 0))
+		if not on_self and family.stat == "speed" and mine.don() == "tenaz" and mine.awake():
+			continue
 		if (on_self and int(family.by) > 0 and now < 1) or (not on_self and int(family.by) < 0 and now > -1):
 			worth.append(t)
 	return "" if worth.is_empty() else str(worth[rng.randi() % worth.size()])
 
 
 ## The chance (0 to 1) that a beaten `target` takes `treat` and joins: by its species, by the treat,
-## and better after a `clean_win`, with none of the player's creatures fallen.
-static func catch_chance(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> float:
-	var odds: float = target.data().catch * BEATEN_PULL * LillomonItems.TREATS[treat]
+## better after a `clean_win`, with none of the player's creatures fallen, and better for each
+## treat its kind has `fed` on and left. A species whose figure is 0 never joins.
+static func catch_chance(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false, fed := 0) -> float:
+	return odds_for(float(target.data().catch), treat, clean_win, fed)
+
+
+## The same, for a species' `figure`.
+static func odds_for(figure: float, treat: String, clean_win: bool, fed: int) -> float:
+	if figure <= 0.0:
+		return 0.0
+	var odds: float = figure * BEATEN_PULL * LillomonItems.TREATS[treat]
 	if clean_win:
 		odds *= CLEAN_WIN
-	return clampf(odds, 0.05, 0.95)
+	return clampf(odds + FED_PULL * fed, 0.05, MOST_SURE)
+
+
+## The chance that the creature that has yielded takes `item` and joins: its kind's, plus the
+## day's luck when there is some, which makes nothing certain and does nothing for a kind that
+## never joins.
+func offer_chance(item: String) -> float:
+	var chance := catch_chance(yielded, item, clean, fed)
+	return minf(MOST_SURE, chance + lucky) if chance > 0.0 else 0.0
+
+
+## How easy the offer of `item` to the creature that has yielded reads: "hard", "fair" or "easy".
+func offer_ease(item: String) -> String:
+	var odds := offer_chance(item)
+	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
+
+
+## True when throwing the dart would change an offer: it is unused, not thrown yet, the creature
+## can be won over and some treat carried is not already as sure as an offer gets.
+func dart_helps() -> bool:
+	return dart > 0.0 and lucky == 0.0 and yielded != null and catchable(yielded) and treats().any(func(item: String) -> bool:
+		return catch_chance(yielded, item, clean, fed) < MOST_SURE)
+
+
+## Throws the dart: the next offer has its share added.
+func throw_dart() -> void:
+	if dart_helps():
+		lucky = dart
+
+
+## Whether `target`'s kind can ever be won over.
+static func catchable(target: LillomonMonster) -> bool:
+	return float(target.data().catch) > 0.0
 
 
 ## How `treat` would fare, for the player: "hard", "fair" or "easy".
-static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false) -> String:
-	var odds := catch_chance(target, treat, clean_win)
+static func catch_ease(target: LillomonMonster, treat := LillomonItems.PIPAS, clean_win := false, fed := 0) -> String:
+	var odds := catch_chance(target, treat, clean_win, fed)
 	return "hard" if odds < 0.45 else ("fair" if odds < 0.7 else "easy")
 
 
@@ -452,7 +526,7 @@ func _switch(index: int, events: Array) -> bool:
 func _use(item: String, events: Array) -> bool:
 	if int(bag.get(item, 0)) <= 0:
 		return false
-	if LillomonItems.is_treat(item) or not LillomonItems.use(item, mine):
+	if LillomonItems.is_treat(item) or LillomonItems.for_the_road(item) or not LillomonItems.use(item, mine):
 		return false
 	bag[item] -= 1
 	events.append({"type": "item", "who": "mine", "item": item})
@@ -474,7 +548,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	var r := -1 if technique == LillomonTechniques.REST or not actor.techniques().has(technique) else best_rank(actor, technique, cap)
 	if r < 0:
 		var share := 1.0 if actor.don() == "siesta" and not actor.rested else LillomonTechniques.REST_SHARE
-		actor.rested = true
+		actor.rests += 1
+		actor.rested = actor.rests >= (int(SIESTA_RESTS[int(actor.awake())]) if actor.don() == "siesta" else 1)
 		actor.primed = true
 		if actor.state == "sofocado":
 			share *= LillomonTechniques.WINDED_REST
@@ -482,7 +557,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		events.append({"type": "rest", "who": who})
 		return
 	actor.aliento -= cost(actor, technique, r)
-	actor.opened = true
+	actor.opens += 1
+	actor.opened = actor.opens >= (int(ARRANQUE_FREE[int(actor.awake())]) if actor.don() == "arranque" else 1)
 	if LillomonTechniques.is_support(technique):
 		marked.append(target)
 	var was_primed := actor.primed
@@ -497,11 +573,16 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			event.missed = true
 			return
 		var dealt := damage(actor, target, technique, rng.randf_range(0.85, 1.0), r)
+		if who == "foe":
+			dealt = maxi(1, int(dealt * float(rules.get("foe_hits", 1.0))))
 		if was_primed:
 			dealt = int(dealt * LillomonTechniques.REST_BOOST)
 			event.primed = true
 		if _resting[other] and not family.get("pierce", false):
-			dealt = maxi(1, int(dealt * (CAPARAZON_COVER if target.don() == "caparazon" else LillomonTechniques.REST_COVER)))
+			var cover := LillomonTechniques.REST_COVER
+			if target.don() == "caparazon":
+				cover = CAPARAZON_COVER_AWAKE if target.awake() else CAPARAZON_COVER
+			dealt = maxi(1, int(dealt * cover))
 		var marked := target.state == "fichado"
 		if marked:
 			dealt = int(dealt * LillomonTechniques.MARKED)
@@ -520,6 +601,8 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 		event.effect = felt(actor, LillomonTechniques.element(technique), target)
 		event.left = target.hp
 		event.fainted = target.fainted()
+		if who == "mine" and family.has("coins"):
+			coins = mini(COINS_A_FIGHT, coins + LillomonTechniques.by_rank(technique, "coins", r))
 		var before := actor.hp
 		if family.has("recoil"):
 			var least := _least(actor, party, foes) if who == "mine" else _least(actor, foes, party)
@@ -547,15 +630,16 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 	if family.has("state") and target.state == "" \
 			and not (family.state == "aturdido" and (target.stun_rest > 0 or target.don() == "tenaz")):
 		target.state = family.state
-		target.state_turns = maxi(1, LillomonTechniques.STATES[family.state].turns - (1 if target.don() == "sacudida" else 0))
+		target.state_turns = maxi(1, LillomonTechniques.STATES[family.state].turns - (int(SACUDIDA_TURNS[int(target.awake())]) if target.don() == "sacudida" else 0))
 		events.append({"type": "state", "who": other, "state": family.state})
 	elif family.has("stat"):
 		var on_self: bool = family.on == "self"
 		var whose := actor if on_self else target
-		var moved := whose.shift(family.stat, family.by)
-		if moved != 0 or not hits:
+		var held: bool = not on_self and family.stat == "speed" and int(family.by) < 0 and target.don() == "tenaz" and target.awake()
+		var moved := 0 if held else whose.shift(family.stat, family.by)
+		if moved != 0 or not hits or held:
 			events.append({"type": "stage" if moved != 0 else "maxed", "who": who if on_self else other, "stat": family.stat,
-				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages[family.stat])) == LillomonMonster.STAGES})
+				"by": moved if moved != 0 else int(family.by), "limit": absi(int(whose.stages.get(family.stat, 0))) == LillomonMonster.STAGES, "held": held})
 
 
 ## The health `m`, of `side`, cannot be taken under by its own recoil or by what ails it: none, but 1
@@ -590,11 +674,19 @@ func _offer(item: String, events: Array) -> void:
 	if not LillomonItems.is_treat(item) or int(bag.get(item, 0)) <= 0:
 		return
 	bag[item] -= 1
-	var held := rng.randf() < catch_chance(yielded, item, clean)
+	var held := rng.randf() < offer_chance(item)
+	lucky_spent = lucky > 0.0 and catchable(yielded)
 	if held:
 		caught = yielded
+	refused = not held
 	yielded = null
 	events.append({"type": "capture", "caught": held, "item": item})
+
+
+## The breath `m` gets back at the end of a turn: more with bellows, and one more in its hour.
+func breath_a_turn(m: LillomonMonster) -> int:
+	var bellows: int = int(FUELLE_BREATH[int(m.awake())]) if m.don() == "fuelle" else 0
+	return LillomonTechniques.BREATH + bellows + (HOUR_BREATH if in_hour != "" and m.temperament == in_hour else 0)
 
 
 ## The foe's burn comes first: when both last creatures burn, the player's is the one left standing.
@@ -603,7 +695,7 @@ func _end_of_turn(events: Array) -> void:
 		var m: LillomonMonster = side[1]
 		if not m.fainted():
 			if m.state != "sofocado":
-				m.aliento = mini(m.max_aliento(), m.aliento + LillomonTechniques.BREATH + (1 if m.don() == "fuelle" else 0))
+				m.aliento = mini(m.max_aliento(), m.aliento + breath_a_turn(m))
 			m.stun_rest = maxi(0, m.stun_rest - 1)
 		if m.fainted() or m.state == "" or caught != null:
 			continue
@@ -625,34 +717,36 @@ func _end_of_turn(events: Array) -> void:
 		var fallen := foe
 		foe = _best_against(mine, null) if smart and bool(rules.counter) and not mine.fainted() else _first_up(foes)
 		events.append({"type": "next", "who": "foe", "fallen": fallen})
-	if wild and _all_down(foes) and not _all_down(party) and not treats().is_empty():
+	var beaten := wild and _all_down(foes) and not _all_down(party) and catchable(foe)
+	if beaten and not treats().is_empty():
 		yielded = foe
 		events.append({"type": "yielded"})
+	elif beaten and not collected:
+		events.append({"type": "untreated"})
 	elif mine.fainted() and not _all_down(party):
 		must_switch = true
 
 
 ## What each creature of the party earns: [[creature, experience]], for `only` (a foe that has
-## just fallen) or for every beaten foe not paid yet. Those that fought get the whole of it; those
-## that stayed behind and are still standing get a share, divided among them when the difficulty
-## says so. A capture gives a share of a win's, and each creature earns more from a foe above its
+## just fallen) or for every beaten foe not paid yet. Those that fought and stand get the whole of it; those
+## that stayed behind and those that fought and fell get WATCHED of it each, on every difficulty;
+## one that was down before the fight gets nothing. A capture gives a share of a win's, and each creature earns more from a foe above its
 ## level and less from one below, and never more than room_to_grow leaves it. A creature won over
 ## with a dummy, without a fight, teaches nothing.
 func rewards(only: LillomonMonster = null) -> Array:
 	if collected:
 		return []
 	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
-	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
-	var bench: int = standing.filter(func(m: LillomonMonster) -> bool: return not fought.has(m)).size()
-	var behind := minf(BENCH_MOST, float(rules.bench) / (maxi(1, bench) if rules.split else 1))
 	var out := []
-	for m: LillomonMonster in standing:
+	for m: LillomonMonster in party:
+		if m.fainted() and not fought.has(m):
+			continue
 		var amount := 0.0
 		for f: LillomonMonster in beaten:
 			amount += reward(f) * gap(f.level, m.level)
 		if caught != null:
 			amount *= CAUGHT_SHARE
-		out.append([m, mini(int(amount * (1.0 if fought.has(m) else behind)), room_to_grow(m))])
+		out.append([m, mini(int(amount * (1.0 if fought.has(m) and not m.fainted() else WATCHED)), room_to_grow(m))])
 	return out
 
 

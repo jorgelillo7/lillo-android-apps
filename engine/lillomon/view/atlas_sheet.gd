@@ -1,0 +1,110 @@
+## The Corredor on one sheet: every place under the sky as a box on a grid, joined to the places
+## it leads to. A place the game has not been to is a blank box; the player's is ringed, the goal's
+## is gold.
+class_name LillomonAtlasSheet
+extends Control
+
+## The most room a place takes on the sheet, in units of the 720 base, and the share of it its box fills.
+const ROOM_MOST := Vector2(128, 124)
+const BOX_SHARE := Vector2(0.7, 0.52)
+const NAME_SIZE := 20
+
+var seen := {}
+var here := ""
+var goal := ""
+var texts: LillomonTexts
+## The room each place has, so that the sheet fits the `most` it is given.
+var room := ROOM_MOST
+## Which sheet of the Corredor this is.
+var page := 0
+## map -> its picture, kept while the sheet is up.
+var _thumbs := {}
+
+
+func _init(known: Dictionary, at: String, toward: String, words: LillomonTexts, most := Vector2(9999, 9999), of_page := -1) -> void:
+	seen = known
+	here = LillomonAtlas.outdoors(at)
+	goal = LillomonAtlas.outdoors(toward) if toward != "" else ""
+	texts = words
+	page = of_page if of_page >= 0 else LillomonAtlas.sheet_of(here)
+	# Half a place more on each side, for the ways that run on to another sheet.
+	var grid := Vector2(LillomonAtlas.SHEETS[page]) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.0, 0.0)
+	room = (most / grid).min(ROOM_MOST).floor()
+	custom_minimum_size = room * grid
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## The middle of the box of the place at `spot` of the sheet.
+func middle(spot: Vector2i) -> Vector2:
+	return (Vector2(spot) + Vector2(1.0 if LillomonAtlas.SHEETS.size() > 1 else 0.5, 0.36)) * room
+
+
+## Every pair of places under the sky that a way joins, each once: [[a, b]].
+static func links() -> Array:
+	var out: Array = []
+	for map: String in LillomonMaps.MAPS:
+		for exit: Dictionary in LillomonMaps.MAPS[map].exits:
+			var pair := [LillomonAtlas.outdoors(map), LillomonAtlas.outdoors(exit.to)]
+			pair.sort()
+			if pair[0] != pair[1] and not out.has(pair):
+				out.append(pair)
+	return out
+
+
+func _draw() -> void:
+	var face := LillomonFonts.title()
+	var box := (room * BOX_SHARE).floor()
+	for pair: Array in links():
+		var both: bool = seen.has(pair[0]) and seen.has(pair[1])
+		var sheets := [LillomonAtlas.sheet_of(pair[0]), LillomonAtlas.sheet_of(pair[1])]
+		if sheets[0] != page and sheets[1] != page:
+			continue
+		if sheets[0] != sheets[1]:
+			# A way that runs on to another sheet: a stub toward the side that sheet lies on.
+			var mine: String = pair[0] if sheets[0] == page else pair[1]
+			var other: int = sheets[1] if sheets[0] == page else sheets[0]
+			var from := middle(LillomonAtlas.spot(mine))
+			var to := Vector2(size.x - 6.0 if other > page else 6.0, from.y)
+			draw_line(from, to, LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
+			draw_colored_polygon(PackedVector2Array([to + Vector2(0, -10), to + Vector2(0, 10), to + Vector2(12.0 if other > page else -12.0, 0)]), LillomonPalette.INK if both else LillomonPalette.MUTED)
+			continue
+		draw_line(middle(LillomonAtlas.spot(pair[0])), middle(LillomonAtlas.spot(pair[1])),
+			LillomonPalette.INK if both else Color(LillomonPalette.MUTED, 0.5), 6.0 if both else 3.0)
+	for map: String in LillomonAtlas.PLACES:
+		if LillomonAtlas.PLACES[map].has("in") or LillomonAtlas.sheet_of(map) != page:
+			continue
+		var at := middle(LillomonAtlas.spot(map))
+		var known: bool = seen.has(map)
+		var frame := Rect2(at - box / 2.0, box)
+		if map == goal:
+			draw_rect(frame.grow(6.0), LillomonPalette.MAP_GOAL)
+		draw_rect(frame.grow(2.0), LillomonPalette.INK)
+		if known:
+			_thumb(map, frame)
+		else:
+			draw_rect(frame, LillomonPalette.MAP_UNSEEN)
+			draw_string(face, Vector2(frame.position.x, at.y + 11.0), "?", HORIZONTAL_ALIGNMENT_CENTER, box.x, 32, LillomonPalette.PAPER)
+		if map == here:
+			draw_circle(at, 11.0, LillomonPalette.INK)
+			draw_circle(at, 9.0, LillomonPalette.MAP_PLAYER)
+			draw_circle(at, 4.5, LillomonPalette.ACCENT)
+		if known or map == goal:
+			# The name sits on a strip of paper, so a way that runs down to the next place passes behind it.
+			var name := texts.t("short_" + map)
+			var wide := minf(face.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE).x, room.x)
+			var line := frame.end.y + 6.0
+			draw_rect(Rect2(at.x - wide / 2.0 - 3.0, line, wide + 6.0, NAME_SIZE + 2.0), LillomonPalette.PAPER)
+			draw_string(face, Vector2(at.x - room.x / 2.0, line + NAME_SIZE - 3.0), name,
+				HORIZONTAL_ALIGNMENT_CENTER, room.x, NAME_SIZE, LillomonPalette.GOLD_INK if map == goal else LillomonPalette.INK)
+
+
+## The place itself, shrunk into its box.
+func _thumb(map: String, frame: Rect2) -> void:
+	if not _thumbs.has(map):
+		var tiles := LillomonMaps.size(map)
+		var image := Image.create_empty(tiles.x, tiles.y, false, Image.FORMAT_RGBA8)
+		for y in tiles.y:
+			for x in tiles.x:
+				image.set_pixel(x, y, LillomonMinimap.ink(map, Vector2i(x, y)))
+		_thumbs[map] = ImageTexture.create_from_image(image)
+	draw_texture_rect(_thumbs[map], frame, false)

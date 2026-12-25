@@ -9,11 +9,15 @@ extends SceneTree
 ## at the vet when anybody is down and trains three more wild fights each time it loses. Prints
 ## fights, coins and levels at each gate: the gap between the bots is what thinking is worth.
 ##
-##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker …]
+##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
 ##   … -- marks [fights]            the cheese team carrying its support techniques against the champion
+##   … -- antiguos [fights] [level …]  the same teams, and each with the three legendaries in it, against the six he keeps at home after the Last Stage; with levels, a player at 50 against the six at each of them
+##   … -- antiguos rests [visits] [level …]  the six at each level with the team healed after every one, two or three of them
+##   … -- partidazo [fights]         ordinary teams of five, as they arrive and at 38 to 44, against the Big Match's six, by difficulty and bot
+##   … -- andariegos [fights] [level]  the same teams as the story leaves them against each legendary, at its level or the one given
 ##   … -- search [fights]            looks for the team of five the cheese bot does best with
 ##   … -- audit [difficulty] [id …]  each starter against each trainer, the coins a game earns, who has something to say
 
@@ -41,9 +45,53 @@ const WITH_FIRE := {"hilaria+chivasco": [10, ["liebarro", "ciguin", "chivasco"]]
 ## Who is fought past the first stamp, where the route played here ends: only `duel` meets them.
 const BEYOND := ["remero", "hortelana", "chatarrero"]
 
+## The road past the first stamp, a stamp at a time: the grass walked, how many wild fights the walk
+## through it brings at the least, who fights on the way in the order the map gives them, and the
+## leader with the stamp won.
+const ROAD := [
+	{"gate": "stamp 2", "grass": ["vega", "olivar", "lagunas"], "walk": 8, "leader": "sole", "stamp": "chatarra",
+		"trainers": ["remero", "hortelana", "chatarrero", "vareador", "senderista", "corredor_mejorada", "piraguista", "pescador_lagunas", "remachador", "chispera"]},
+	{"gate": "stamp 3", "grass": ["puente", "parque"], "walk": 8, "leader": "maximo", "stamp": "maqueta",
+		"trainers": ["ciclista_puente", "izan_puente", "exploradora_puente", "patinadora_torrejon", "jardinera", "guarda_parque"]},
+	{"gate": "stamp 4", "grass": ["avalon"], "walk": 8, "leader": "amparo", "stamp": "cantil",
+		"trainers": ["ciclista_avalon", "spotter", "mirona", "becario", "senalera"]},
+	{"gate": "stamp 5", "grass": ["cuesta", "berrocales", "garena"], "walk": 8, "leader": "fulgencio", "stamp": "claustro",
+		"trainers": ["izan_cuesta", "corredora_cuesta", "ciclista_cuesta", "pescador_jarama", "ciclista_garena_1", "viajero_garena", "ciclista_garena_2", "estudiante", "izan_alcala", "opositor", "doctoranda"]},
+	{"gate": "stamp 6", "grass": ["complutum", "galerias", "cerros", "carcavas"], "walk": 8, "leader": "casimiro", "stamp": "yeso",
+		"trainers": ["excavador", "guia", "espeleologo", "becaria_galerias", "perdido", "senderista_cerros", "cabrero", "lavandera", "geologo", "ciclista_carcavas", "antenista", "chaval_santos", "peon", "enlucidora"]},
+	{"gate": "stamp 7", "grass": ["ermita", "galiana", "apeadero", "llanos"], "walk": 8, "leader": "candela", "stamp": "hogaza",
+		"trainers": ["pescador_humosa", "pastor_galiana", "segadora", "trashumante", "viajera_apeadero", "izan_apeadero", "corredor_llanos", "ornitologa", "acampado", "ciclista_llanos", "repartidora", "jugador_padel", "amasador", "hornera"]},
+	{"gate": "stamp 8", "grass": ["riosur", "cantiles"], "walk": 8, "leader": "reme", "stamp": "carrizo",
+		"trainers": ["piraguista_sur", "pescadora_sur", "remera", "fotografo", "geologa_cantiles", "pastor_cantiles", "escaladora", "anillador", "censista"]},
+	{"gate": "stamp 9", "grass": ["valdecarros", "palomeras", "tiopio"], "walk": 9, "leader": "primo_ruben", "stamp": "barrio",
+		"trainers": ["aparejador", "grafitera", "chatarrero_valdecarros", "izan_villa", "repartidor_villa", "patinadora_albufera", "senora_carro", "chaval_cubo", "chavala_manguera", "vecino_balcon", "corredor_cerro", "guitarrista", "montador", "tecnica_luces", "pareja_atardecer", "paqui", "apuntadora", "camarero_bar"]},
+	{"gate": "fair", "grass": ["lago", "feria", "bruja"], "walk": 8, "leader": "sereno", "stamp": "",
+		"trainers": ["remero_lago", "limpiadora", "feriante", "nino_escondido", "mecanico_guardia", "maquinista_rusa", "novios", "feriante_tombola"]},
+]
+
 ## For `champion`: the teams of five that challenge him. Each is a list of [species, techniques
 ## chosen for it (none: its strongest, as LillomonMonster.train picks them), temperament (optional)].
 ## "cheese" is the best `search` has found for the cheese bot against his present team.
+## Grass and trainers the road names that no map holds: a road is not walked with one.
+static func unknown_places() -> Array:
+	var known := {}
+	for map: String in LillomonMaps.MAPS:
+		for who: Dictionary in LillomonMaps.MAPS[map].npcs:
+			known[who.id] = true
+	var missing: Array = []
+	for grass: String in GRASS:
+		if not LillomonMaps.MAPS.has(grass):
+			missing.append(grass)
+	for stage: Dictionary in ROAD:
+		for grass: String in stage.grass:
+			if not LillomonMaps.MAPS.has(grass):
+				missing.append(grass)
+		for who: String in stage.trainers + [stage.leader]:
+			if who != "" and not known.has(who):
+				missing.append(who)
+	return missing
+
+
 const CHALLENGERS := {
 	"water": [["acequion"], ["murallon"], ["relampardal"], ["pregonal"], ["barrizal"]],
 	"rock": [["murallon"], ["cardonal"], ["campanaria"], ["siestal"], ["bidoncol"]],
@@ -73,8 +121,17 @@ var made_of := {}
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
+	var unknown := unknown_places()
+	if not unknown.is_empty():
+		push_error("playthrough: the road names what the maps do not hold: %s" % ", ".join(unknown))
+		quit(1)
+		return
 	if args.has("audit"):
 		_audit(args.filter(func(a: String) -> bool: return a != "audit"))
+		quit()
+		return
+	if args.has("grade"):
+		_grades(args.filter(func(a: String) -> bool: return LillomonMaps.graded().has(a)))
 		quit()
 		return
 	if args.has("duel"):
@@ -90,6 +147,25 @@ func _init() -> void:
 		_champion_marks(int(fights[0]) if not fights.is_empty() else 1000)
 		quit()
 		return
+	if args.has("partidazo"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_big_match(int(asked[0]) if not asked.is_empty() else 200)
+		quit()
+		return
+	if args.has("andariegos"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		_wayfarers(int(asked[0]) if not asked.is_empty() else 200, int(asked[1]) if asked.size() > 1 else LillomonMaps.LEGEND_LEVEL)
+		quit()
+		return
+	if args.has("antiguos"):
+		var asked: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+		if args.has("rests"):
+			_old_ones_rested(int(asked[0]) if not asked.is_empty() else 200, asked.slice(1).map(func(a: String) -> int: return int(a)))
+			quit()
+			return
+		_old_ones(int(asked[0]) if not asked.is_empty() else 400, asked.slice(1).map(func(a: String) -> int: return int(a)))
+		quit()
+		return
 	if args.has("champion") or args.has("search"):
 		var count: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 		if args.has("search"):
@@ -99,7 +175,9 @@ func _init() -> void:
 		quit()
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a))
-	var difficulties: Array = args.filter(func(a: String) -> bool: return not POLICIES.has(a))
+	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
+	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
+	var games: int = int(counted[0]) if not counted.is_empty() else RUNS
 	for difficulty: String in (difficulties if not difficulties.is_empty() else ["easy", "normal", "hard"]):
 		for starter: String in LillomonBestiary.STARTERS:
 			for bot: String in (policies if not policies.is_empty() else POLICIES):
@@ -109,7 +187,7 @@ func _init() -> void:
 				var totals := {}
 				var lost_to := {}
 				var met := {}
-				for run in RUNS:
+				for run in games:
 					rng.seed = hash([difficulty, starter, run])
 					spent_vet = 0
 					spent_shop = 0
@@ -124,25 +202,60 @@ func _init() -> void:
 						for key: String in sum:
 							sum[key] += gates[gate][key]
 						totals[gate] = sum
-				print("== %s, %s, %s (mean of %d games, %.1f turns a fight)" % [starter, difficulty, bot, RUNS, float(turns) / maxi(1, fights)])
+				print("== %s, %s, %s (mean of %d games, %.1f turns a fight)" % [starter, difficulty, bot, games, float(turns) / maxi(1, fights)])
 				for gate: String in totals:
 					var sum: Dictionary = totals[gate]
 					print("   %-12s wild %5.1f  lost %4.1f  coins held %5.1f  earned %5.1f  vet %5.1f  shop %5.1f  team %.1f  lead lv %4.1f  others lv %4.1f" % [gate,
-						float(sum.wild) / RUNS, float(sum.lost) / RUNS, float(sum.money) / RUNS, float(sum.earned) / RUNS, float(sum.vet) / RUNS, float(sum.shop) / RUNS, float(sum.team) / RUNS,
-						float(sum.lead) / RUNS, sum.rest / RUNS])
+						float(sum.wild) / games, float(sum.lost) / games, float(sum.money) / games, float(sum.earned) / games, float(sum.vet) / games, float(sum.shop) / games, float(sum.team) / games,
+						float(sum.lead) / games, sum.rest / games])
 				var where := ""
 				for who: String in lost_to:
-					where += "  %s %.1f" % [who, float(lost_to[who]) / RUNS]
+					where += "  %s %.1f" % [who, float(lost_to[who]) / games]
 				print("   lost to:" + where)
 				var at := ""
 				for who: String in met:
-					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / RUNS, float(met[who][1]) / RUNS]
+					at += "  %s lv %.1f of %.1f" % [who, float(met[who][0]) / games, float(met[who][1]) / games]
 				print("   met with a lead at:" + at)
 	quit()
 
 
 ## The share of fights each bot wins against each trainer with the same team at the same levels,
 ## whole and fed before each: what the choices in a fight are worth, apart from training.
+## The first leader and each trainer of a leader's grade against the same teams: the one a game has
+## when it reaches the first leader (GRADE_AT[0]), with one stamp the one it has on the Vega, and
+## with six the one it brings to Meco.
+const GRADE_RUNS := 150
+const GRADE_AT := [[10, WITH_THREE, 0], [14, WITH_THREE, 1], [34, WITH_THREE, 6]]
+## The leader each of those teams is on its way to, to compare with.
+const GRADE_LEADER := {0: "hilaria", 1: "sole", 6: "candela"}
+
+
+func _grades(only: Array = []) -> void:
+	for difficulty: String in ["normal", "hard"]:
+		for at: Array in GRADE_AT:
+			print("== grade, %s, lead at %d with %d stamp(s): fights won of 100, by bot" % [difficulty, at[0], at[2]])
+			for id: String in [GRADE_LEADER[at[2]]] + (only if not only.is_empty() else LillomonMaps.graded()):
+				var line := "   %-10s" % id
+				for bot: String in ["naive", "thinker", "builder"]:
+					policy = bot
+					var won := 0
+					for run in GRADE_RUNS:
+						rng.seed = hash([id, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						for i in int(at[2]):
+							save.stamps.append(Game.STAMPS[i])
+						var starter: String = LillomonBestiary.STARTERS[run % LillomonBestiary.STARTERS.size()]
+						save.party = [LillomonMonster.new(LillomonBestiary.grown(starter, at[0]), at[0])]
+						for other: String in at[1]:
+							save.party.append(LillomonMonster.new(LillomonBestiary.grown(other, int(at[0]) - 1), int(at[0]) - 1))
+						save.give({LillomonItems.BOCATA: 1 + int(at[2])})
+						if _fight(save, _team(id, save, true), false, true):
+							won += 1
+					line += "  %s %3d" % [bot, roundi(won * 100.0 / GRADE_RUNS)]
+				print(line)
+
+
 func _duels(only: Array = []) -> void:
 	for difficulty: String in ["normal", "hard"]:
 		print("== duels, %s: fights won of 100, by bot" % difficulty)
@@ -218,8 +331,9 @@ func _challengers(team: Array, level: int) -> Array:
 
 
 ## How many of `runs` fights `bot` wins against the champion with `team` at `level` and `bag`,
-## and how many of his creatures fall in all.
-func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String, marks := "") -> Array:
+## and how many of his creatures fall in all; `after` brings the six he keeps after the Last Stage,
+## and `foes_at` puts his team at another level than his own.
+func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int, key: String, marks := "", after := false, foes_at := 0) -> Array:
 	var champion := _champion_npc()
 	policy = bot
 	var won := 0
@@ -232,7 +346,12 @@ func _challenge(bot: String, team: Array, level: int, bag: Dictionary, runs: int
 			for m: LillomonMonster in save.party:
 				_carry_mark(m, marks == "figures")
 		save.give(bag)
-		var foes := LillomonMaps.champion_team(champion)
+		var foes := LillomonMaps.champion_team(champion, after)
+		if foes_at > 0:
+			foes = foes.map(func(foe: LillomonMonster) -> LillomonMonster:
+				var other := LillomonMonster.new(foe.species, foes_at)
+				other.train()
+				return other)
 		if _fight(save, foes, false, false, false, true):
 			won += 1
 		fallen += foes.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
@@ -265,6 +384,143 @@ func _champion_marks(runs: int) -> void:
 				var result := _challenge(bot, CHALLENGERS.cheese, level, CHALLENGER_BAG, runs, "cheese", marks)
 				line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
 			print(line)
+
+
+## How many of `runs` visits `bot` wins against the six the champion keeps after the Last Stage,
+## at `level` against them at `foes_at`, in a game of `difficulty`, the team healed after every
+## `rest` of them (6: never), and how many of the six fall in all.
+func _visit(bot: String, team: Array, level: int, foes_at: int, difficulty: String, rest: int, runs: int, key: String) -> Array:
+	var champion := _champion_npc()
+	policy = bot
+	var won := 0
+	var fallen := 0
+	for run in runs:
+		rng.seed = hash([key, level, foes_at, run])
+		var save := LillomonSave.new()
+		save.difficulty = difficulty
+		save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+		save.party = _challengers(team, level)
+		save.give(CHALLENGER_BAG)
+		var six: Array = LillomonMaps.champion_team(champion, true).map(func(foe: LillomonMonster) -> LillomonMonster:
+			var other := LillomonMonster.new(foe.species, foes_at)
+			other.train()
+			return other)
+		var standing := true
+		for first in range(0, six.size(), rest):
+			if first > 0:
+				save.heal()
+			var group: Array = six.slice(first, first + rest)
+			standing = _fight(save, group, false, true)
+			fallen += group.filter(func(foe: LillomonMonster) -> bool: return foe.fainted()).size()
+			if not standing:
+				break
+		won += int(standing)
+	return [won, fallen]
+
+
+## The Big Match as the game sets it up with nine stamps, against ordinary teams of five at the
+## levels a player has by then, each carrying two tortillas and two bocatas.
+## The levels a team holds when the story ends: the first of it, and the rest.
+const ENDS := [50, 48]
+
+
+## Each legendary as it is met after the ending, fought at `level` by ordinary teams of five at the
+## levels the story leaves them: fights won of 100, by difficulty, team and bot.
+func _wayfarers(runs: int, level: int) -> void:
+	print("== the Wayfarers at %d against a team at %d, the rest %d: fights won of 100, %d fights each" % [level, ENDS[0], ENDS[1], runs])
+	for difficulty: String in ["easy", "normal", "hard"]:
+		for species: String in LillomonMaps.legends():
+			var line := "   %-6s %-12s" % [difficulty, species]
+			for team: String in ["water", "rock", "lightning"]:
+				for bot: String in ["naive", "thinker"]:
+					policy = bot
+					var won := 0
+					for run in runs:
+						rng.seed = hash([species, team, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+						save.party = _challengers(CHALLENGERS[team], ENDS[1])
+						save.party[0] = _challengers([CHALLENGERS[team][0]], ENDS[0])[0]
+						save.give({LillomonItems.TORTILLA: 2, LillomonItems.BOCATA: 2})
+						won += int(_fight(save, [_foe(species, level)], true, false))
+					line += "  %s/%s %3.0f" % [team, bot, won * 100.0 / runs]
+			print(line)
+
+
+## The levels a careful player holds with nine stamps: the first of the team, and the rest.
+const ARRIVES := [41, 37]
+
+
+func _big_match(runs: int) -> void:
+	print("== the Big Match: fights won of 100 by team and bot, %d fights each" % runs)
+	for difficulty: String in ["easy", "normal", "hard"]:
+		for level: int in [0, 38, 40, 42, 44]:
+			var line := "   %-6s player at %s:" % [difficulty, str(level) if level > 0 else "arrival (%d, the rest %d)" % ARRIVES]
+			for team: String in ["water", "rock", "lightning"]:
+				for bot: String in ["naive", "thinker"]:
+					policy = bot
+					var won := 0
+					for run in runs:
+						rng.seed = hash([team, level, run])
+						var save := LillomonSave.new()
+						save.difficulty = difficulty
+						save.stamps = ["pano", "chatarra", "maqueta", "cantil", "claustro", "yeso", "hogaza", "carrizo", "barrio"]
+						save.party = _challengers(CHALLENGERS[team], level if level > 0 else ARRIVES[1])
+						if level == 0:
+							save.party[0] = _challengers([CHALLENGERS[team][0]], ARRIVES[0])[0]
+						save.give({LillomonItems.TORTILLA: 2, LillomonItems.BOCATA: 2})
+						var foes: Array = Game.challenge_team(Game.BIG_MATCH, "pinzarro", save.stamps.size(), difficulty).map(
+							func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
+						won += int(_fight(save, foes, false, true))
+					line += "  %s/%s %3.0f" % [team, bot, won * 100.0 / runs]
+			print(line)
+
+
+## The six at each of `levels` with a rest after every one, two and three of them, on normal and
+## on easy: an ordinary team as it is and with the three legendaries, and the best team there is.
+func _old_ones_rested(runs: int, levels: Array) -> void:
+	print("== the six Old Ones with rests: visits won of 100 (how many of the six fall), a player at %d, %d visits each" % [LillomonMonster.MAX_LEVEL, runs])
+	var legends: Array = LillomonMaps.legends().map(func(species: String) -> Array: return [species])
+	for at: int in levels:
+		for difficulty: String in ["normal", "easy", "hard"]:
+			for rest: int in ([1, 2, 3, 6] if levels.size() < 2 else [LillomonMaps.OLD_ONES_REST]):
+				var line := "   six at %d %-6s rest after %d:" % [at, difficulty, rest]
+				for team: String in ["water", "rock", "lightning"]:
+					for joined: bool in [false, true]:
+						var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+						var result := _visit("thinker", party, LillomonMonster.MAX_LEVEL, at, difficulty, rest, runs, team + str(joined))
+						line += "  %s%s %3.0f" % [team, "+3" if joined else "", result[0] * 100.0 / runs]
+				var best := _visit("cheese", CHALLENGERS.cheese, LillomonMonster.MAX_LEVEL, at, difficulty, rest, runs, "cheese")
+				line += "  best %3.0f (%.1f)" % [best[0] * 100.0 / runs, float(best[1]) / runs]
+				print(line)
+
+
+## Each of CHALLENGERS, as it is and with the three legendaries in the place of its last three,
+## against the six the champion keeps at home after the Last Stage.
+func _old_ones(runs: int, tried: Array) -> void:
+	print("== the six Old Ones: fights won of 100 and how many of the six fall, by bot (%d fights each)" % runs)
+	var legends: Array = LillomonMaps.legends().map(func(species: String) -> Array: return [species])
+	for at: int in tried:
+		for team: String in CHALLENGERS:
+			for joined: bool in [false, true]:
+				var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+				var line := "   the six at %d, level %d %-10s %-16s" % [at, LillomonMonster.MAX_LEVEL, team, "with the three" if joined else "as it is"]
+				for bot: String in ["naive", "thinker", "cheese"]:
+					var result := _challenge(bot, party, LillomonMonster.MAX_LEVEL, CHALLENGER_BAG, runs, team + str(joined), "", true, at)
+					line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+				print(line)
+	if not tried.is_empty():
+		return
+	for level: int in CHALLENGER_LEVELS:
+		for team: String in CHALLENGERS:
+			for joined: bool in [false, true]:
+				var party: Array = CHALLENGERS[team].slice(0, 2) + legends if joined else CHALLENGERS[team]
+				var line := "   level %d %-10s %-16s" % [level, team, "with the three" if joined else "as it is"]
+				for bot: String in ["naive", "thinker", "cheese"]:
+					var result := _challenge(bot, party, level, CHALLENGER_BAG, runs, team + str(joined), "", true)
+					line += "  %s %5.1f (%.1f)" % [bot, result[0] * 100.0 / runs, float(result[1]) / runs]
+				print(line)
 
 
 ## Each bot with each of CHALLENGERS against the champion's team, which is built and set up as
@@ -385,9 +641,53 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["apprentices"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
+	for stage: Dictionary in ROAD:
+		save.stamps.append("pano" if save.stamps.is_empty() else str(ROAD[save.stamps.size() - 1].stamp))
+		state["grass"] = stage.grass
+		for i in int(stage.walk):
+			_wild(save, state, save.party.size() < 4)
+		for id: String in stage.trainers:
+			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
+		_gate(save, state, func() -> Array: return _team(stage.leader, save, true), true, stage.leader)
+		gates[stage.gate] = _mark(save, state)
+	_stage(save, state)
+	gates["last stage"] = _mark(save, state)
 	gates["leader"]["to"] = state.to
 	gates["leader"]["met"] = state.met
 	return gates
+
+
+## The Last Stage: its fighters in a row with no vet between them, the team healed only by the one
+## who heals. A loss counts against whoever won it and starts the row again, after three wild fights.
+func _stage(save: LillomonSave, state: Dictionary) -> void:
+	var row: Array = LillomonMaps.stage_fighters()
+	var heals := {}
+	for map: String in LillomonMaps.MAPS:
+		for person: Dictionary in LillomonMaps.MAPS[map].npcs:
+			if person.get("heals", false):
+				heals[person.id] = true
+	for attempt in 60:
+		save.heal()
+		var through := true
+		for id: String in row:
+			if not state.met.has(id):
+				state.met[id] = [save.party[0].level, save.party.size()]
+			var team := _team(id, save, true)
+			if not _fight(save, team, false, true):
+				state.lost += 1
+				state.to[id] = int(state.to.get(id, 0)) + 1
+				through = false
+				break
+			var prize: int = Game.prize_of(team)
+			save.money += prize
+			state.earned += prize
+			if heals.has(id):
+				save.heal()
+		if through:
+			return
+		save.heal()
+		for i in 3:
+			_wild(save, state, false)
 
 
 func _rival(starter: String, save: LillomonSave) -> Array:
@@ -409,10 +709,8 @@ func _team(id: String, save: LillomonSave, leader: bool) -> Array:
 	for map: String in LillomonMaps.MAPS:
 		for person: Dictionary in LillomonMaps.MAPS[map].get("npcs", []):
 			if person.id == id:
-				team = person.team
-	if leader:
-		team = LillomonMaps.leader_team(team, save.stamps.size(), LillomonBattle.DIFFICULTY[save.difficulty].leader)
-	return team.map(func(member: Array) -> LillomonMonster: return _foe(member[0], member[1]))
+				team = Game.challenge_team(person, LillomonBestiary.base_of(save.party[0].species), save.stamps.size(), save.difficulty)
+	return team.map(func(member: Array) -> LillomonMonster: return Game.with_plan(_foe(member[0], member[1]), member[2]))
 
 
 ## Fights the team `foes` builds until it is beaten, with the vet and three wild fights after each loss.
@@ -435,7 +733,8 @@ func _gate(save: LillomonSave, state: Dictionary, foes: Callable, leader: bool, 
 
 func _wild(save: LillomonSave, state: Dictionary, catching: bool) -> void:
 	_rest(save)
-	var map: String = GRASS[rng.randi() % GRASS.size()]
+	var grass: Array = state.get("grass", GRASS)
+	var map: String = grass[rng.randi() % grass.size()]
 	var around: Array = LillomonMaps.pool(map, 12)
 	var levels: Array = LillomonMaps.MAPS[map].levels
 	var level := clampi(rng.randi_range(levels[0], levels[1]), 2, maxi(2, save.best_level() - 1))
@@ -490,6 +789,9 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		for m: LillomonMonster in save.party:
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
+	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
+	if wild:
+		battle.fed = save.fed(foes[0].species)
 	if champion:
 		battle.set_up("hard", true)
 	else:
@@ -516,6 +818,8 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 	if won:
 		for share: Array in battle.rewards():
 			share[0].gain(share[1])
+	if battle.refused:
+		save.feed(foes[0].species)
 	if battle.caught != null:
 		save.captures += 1
 		if not save.caught.has(battle.caught.species):

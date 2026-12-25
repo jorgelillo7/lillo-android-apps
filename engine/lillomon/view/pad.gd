@@ -28,6 +28,9 @@ var _from_player := false
 var player_at: Callable
 ## Buttons over the map that a touch must reach: a touch on one of them does not steer.
 var keep_clear: Array[Control] = []
+## A container held clear of the phone's cutouts (LilloSafeArea): the pad and its buttons move in
+## by whatever it keeps beyond the plain margin. Unset, they sit where a plain screen has them.
+var safe: MarginContainer
 
 
 func _ready() -> void:
@@ -36,12 +39,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
 
 
+## How far a cutout or a system bar on `side` ("left", "right", "bottom") pushes the controls in.
+func room(side: String) -> float:
+	return 0.0 if safe == null else maxf(0.0, float(safe.get_theme_constant("margin_" + side) - LilloSafeArea.MINIMUM))
+
+
 func pad_centre() -> Vector2:
-	return Vector2(RADIUS + 24.0, size.y - RADIUS - 44.0)
+	return Vector2(RADIUS + 24.0 + room("left"), size.y - RADIUS - 44.0 - room("bottom"))
 
 
 func action_centre() -> Vector2:
-	return Vector2(size.x - ACTION_RADIUS - 44.0, size.y - ACTION_RADIUS - 84.0)
+	return Vector2(size.x - ACTION_RADIUS - 44.0 - room("right"), size.y - ACTION_RADIUS - 84.0 - room("bottom"))
 
 
 func run_centre() -> Vector2:

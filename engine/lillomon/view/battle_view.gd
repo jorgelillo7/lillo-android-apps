@@ -59,14 +59,52 @@ var _backdrop: LillomonBackdrop
 var _column: VBoxContainer
 ## Which picture is behind the fight: "campo", "humedal", "barro" or "estacion".
 var scene := "campo"
+## True for a fight under a night sky: the backdrop is dimmed to it.
+var night := false
+const NIGHT_TINT := Color(0.5, 0.56, 0.86)
+## True for the dead of night: the backdrop is dimmed further.
+var deep_night := false
+const DEEP_NIGHT_TINT := Color(0.26, 0.3, 0.58)
+## True for a night with stars over the fight: they are drawn on the sky of the backdrop and
+## nowhere else.
+var starry := false
+var _stars: Control
+var _heights := {}
+const STARS := 90
+const STAR_SKY := 0.6
+## How much larger than any other a legendary is drawn: a whole number of the screen's measures a pixel.
+const LEGEND_SCALE := 1.5
+const LEGEND_SCALE_TALL := 1.25
+const LEGEND_TALL := 54
+## How much a legendary's bright parts breathe, and its entrance: how long it is a shadow coming
+## out of the dark, how long it stays one, and how long the light takes.
+const LEGEND_GLOW := 0.45
+const LEGEND_SHADOW := 0.6
+const LEGEND_HELD := 0.5
+const LEGEND_LIGHT := 0.45
+const LEGEND_DARK := 0.62
+const LEGEND_PIVOT := 0.8
 ## The figure (assets/actors) of whoever brings the foes; "" for a wild creature.
 var trainer := ""
+## How wide a figure of one person is for its height; a wider picture holds more than one.
+const ONE_WIDE := 0.6
+## How far a picture of two moves aside, up on an upright screen and down on a sideways one.
+const PAIR_ASIDE := 18.0
+const PAIR_HIGHER := 64.0
+const PAIR_LOWER := 20.0
+## foe -> the id of whoever calls it out, when the foes are brought by more than one: their
+## `_sends` lines are said in turn as each comes out.
+var callers := {}
+var _called := 0
 ## Pixels of the screen for each of the walking sheet's, when that stands in for the trainer's figure.
 const TRAINER_PIXEL := 6
 ## How tall a trainer's figure stands.
 const TRAINER_TALL := 320.0
 ## The width round the middle of a trainer, head and chest, that a status box never covers.
 const TRAINER_CLEAR := 150.0
+## A figure wider than this is two people side by side, with a head near each edge: the foe's box
+## on a sideways screen ends before the whole of it.
+const TRAINER_PAIR := 290.0
 ## The space between two things that must not touch, sideways.
 const APART := 8.0
 const ARENA_GAP := 16
@@ -144,7 +182,16 @@ func _build(words: String) -> void:
 		child.queue_free()
 	visible = true
 	_backdrop = LillomonBackdrop.new(scene, PIXEL)
+	_backdrop.modulate = (DEEP_NIGHT_TINT if deep_night else NIGHT_TINT) if night else Color.WHITE
 	add_child(_backdrop)
+	_stars = null
+	if starry:
+		_stars = Control.new()
+		_stars.name = "Stars"
+		_stars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stars.draw.connect(_draw_stars.bind(_stars))
+		add_child(_stars)
 	LillomonEffects.canvas(self, PIXEL)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -156,6 +203,9 @@ func _build(words: String) -> void:
 	column.add_theme_constant_override("separation", 6 if _wide() else 10)
 	margin.add_child(column)
 	_column = column
+	for side: Dictionary in _sides.values():
+		if side.has("acting") and side.acting.is_valid():
+			side.acting.kill()
 	_sides = {}
 	var arena := HBoxContainer.new()
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -362,7 +412,14 @@ func _trainer_figure(tall: float) -> TextureRect:
 	figure.stretch_mode = TextureRect.STRETCH_SCALE
 	# Centred on one spot, so a wide figure's head is as clear of the creature as a narrow one's.
 	var left: float = (_seats.trainer if _wide() else tall - 26.0) - figure.size.x / 2.0
-	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y)
+	var spare := maxf(0.0, figure.size.x - figure.size.y * ONE_WIDE)
+	var lift := 0.0
+	if spare > 0.0:
+		# A picture of two: upright it keeps clear of the right edge and stands higher, over the
+		# creature in front; sideways it stands lower, under the foe's card.
+		left -= PAIR_ASIDE if _wide() else spare / 2.0 + PAIR_ASIDE
+		lift = -PAIR_LOWER if _wide() else PAIR_HIGHER
+	figure.position = Vector2(left, -tall * (0.28 if _wide() else 0.4) - figure.size.y - lift)
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return figure
 
@@ -391,7 +448,8 @@ func _trainer_size() -> Vector2:
 ## Where things go across a screen `wide` on its side, with `left` and `right` kept clear at its
 ## ends: the width of each status box ("mine", "foe"), how far left of its half the foe's starts
 ## ("pull") and the middle of a trainer `figure` wide, from the left of their creature ("trainer").
-## The trainer stands whole on the screen, and the foe's box ends before their head and chest.
+## The trainer stands whole on the screen, and the foe's box ends before their head and chest, or
+## before the whole figure when it is a pair.
 static func wide_seats(wide: float, left: float, right: float, figure: float) -> Dictionary:
 	var half := wide / 2.0 - CARD_GAP
 	var seats := {"mine": minf(WIDE_BOX, half), "foe": minf(WIDE_BOX, half), "pull": 0.0, "trainer": 0.0, "mine_most": wide / 2.0 - CARD_MARGIN, "foe_most": wide / 2.0 - CARD_MARGIN}
@@ -402,7 +460,7 @@ static func wide_seats(wide: float, left: float, right: float, figure: float) ->
 	var creature := foe_side + (side - SPRITE * PIXEL) / 2.0
 	var middle := minf(creature + SPRITE * PIXEL + 60.0, wide - APART - figure / 2.0)
 	seats.trainer = middle - creature
-	var end := middle - minf(figure, TRAINER_CLEAR) / 2.0 - APART
+	var end := middle - (figure if figure > TRAINER_PAIR else minf(figure, TRAINER_CLEAR)) / 2.0 - APART
 	# Both boxes share what is left of the trainer; the player's has more to tell.
 	seats.foe = minf(WIDE_BOX, (end - left - APART) * 0.46)
 	seats.pull = foe_side - (end - seats.foe)
@@ -432,6 +490,44 @@ func _art(who: String, species: String, folder: String) -> String:
 	return "res://assets/creatures/%s%s.png" % [folder, species]
 
 
+## Stars over the backdrop's sky: each falls on a pixel of the picture, and is drawn only where
+## that pixel is sky.
+func _draw_stars(stars: Control) -> void:
+	var image := _backdrop.picture.get_image()
+	var where := LillomonBackdrop.placed(_backdrop.picture.get_size(), stars.size, _backdrop.feet, PIXEL)
+	var grain := where.size.x / image.get_width()
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	for i in STARS:
+		var on := Vector2i(dice.randi() % image.get_width(), int(dice.randf() * image.get_height() * STAR_SKY))
+		var shine := 0.55 + 0.45 * dice.randf()
+		var sky := image.get_pixelv(on)
+		if sky.b > sky.r + 0.08 and sky.b >= sky.g:
+			stars.draw_rect(Rect2(where.position + Vector2(on) * grain, Vector2(grain, grain)), Color(1.0, 0.97, 0.8, shine))
+
+
+## The size `who`'s creature is drawn at when it stands still: one that towers is larger than the
+## rest, a little less so on a sideways screen when its picture is tall, to stay under its card.
+## The player's legendary gives way to one it faces, so the two do not overlap.
+func _full(who: String) -> Vector2:
+	var species: String = _monster(who).species
+	if not LillomonBestiary.towers(species):
+		return Vector2.ONE
+	if LillomonBestiary.legendary(species):
+		# Drawn on a grid half as large again: at this size its pixels are everybody's.
+		var crowded: bool = who == "mine" and LillomonBestiary.legendary(_monster("foe").species)
+		return Vector2.ONE * (LEGEND_SCALE_TALL if _wide() or crowded else LEGEND_SCALE)
+	var tall: bool = _wide() and _tall(species)
+	return Vector2.ONE * (LEGEND_SCALE_TALL if tall else LEGEND_SCALE)
+
+
+func _tall(species: String) -> bool:
+	if not _heights.has(species):
+		var picture: Texture2D = load("res://assets/creatures/%s.png" % species)
+		_heights[species] = picture.get_image().get_used_rect().size.y
+	return _heights[species] > LEGEND_TALL
+
+
 ## Shows `who`'s creature as it is now: its picture, name, level, bars and what ails it.
 func _refresh(who: String) -> void:
 	_shown[who] = battle.mine if who == "mine" else battle.foe
@@ -443,7 +539,12 @@ func _refresh(who: String) -> void:
 	side.level.text = texts.t("level") % m.level
 	side.sprite.texture = LillomonWidgets.grounded(_art(who, m.species, ""))
 	side.sprite.modulate = Color.WHITE
-	side.sprite.scale = Vector2.ONE
+	side.sprite.scale = _full(who)
+	# A legendary grows away from the edge of the screen, not past it.
+	var from_edge := (LEGEND_PIVOT if who == "foe" else 1.0 - LEGEND_PIVOT) if LillomonBestiary.legendary(m.species) else 0.5
+	side.sprite.pivot_offset.x = SPRITE * PIXEL * from_edge
+	LillomonEffects.glowing(side.sprite, LEGEND_GLOW if LillomonBestiary.legendary(m.species) else 0.0)
+	LillomonEffects.aura(side.sprite, "" if _hurried() else m.species, float(SPRITE * PIXEL), PIXEL / _full(who).x)
 	pose(who, REST)
 	side.bar.max_value = m.max_hp()
 	side.bar.value = m.hp
@@ -465,7 +566,7 @@ func _show_chips(who: String) -> void:
 		child.queue_free()
 	for element: String in m.elements():
 		chips.add_child(LillomonWidgets.element_chip(element, texts))
-	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1))
+	chips.add_child(LillomonWidgets.temper_chip(m.temperament, texts, m.elements().size() > 1, battle.in_hour == m.temperament))
 	var edge := LillomonElements.temper(m.temperament, _monster("foe" if who == "mine" else "mine").temperament)
 	if edge != 1.0:
 		chips.add_child(LillomonWidgets.arrow(edge > 1.0, LillomonPalette.HP if edge > 1.0 else LillomonPalette.HP_LOW, 22))
@@ -523,8 +624,8 @@ func _breathe(who: String) -> void:
 	var sprite: Control = side.sprite
 	var breath := sprite.create_tween().set_loops()
 	breath.tween_interval(0.0 if who == "mine" else 0.4)
-	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97), 0.9).set_trans(Tween.TRANS_SINE)
-	breath.tween_property(sprite, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", Vector2(1.02, 0.97) * _full(who), 0.9).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(sprite, "scale", _full(who), 0.9).set_trans(Tween.TRANS_SINE)
 	side.breath = breath
 
 
@@ -586,6 +687,8 @@ func _ground() -> void:
 	await get_tree().process_frame
 	var mine: Control = _sides["mine"].sprite
 	_backdrop.feet = mine.global_position.y - global_position.y + mine.size.y
+	if _stars != null:
+		_stars.queue_redraw()
 	_base()
 
 
@@ -610,7 +713,31 @@ func _enter(after := 0.0) -> void:
 			return
 		sprite.modulate.a = 1.0
 	for who in _sides:
-		_slide_in(who)
+		if who == "foe" and battle.wild and LillomonBestiary.legendary(battle.foe.species) and not _hurried():
+			_dawn(who)
+		else:
+			_slide_in(who)
+
+
+## A legendary's entrance: the screen darkens, its shadow comes out of the dark, and the light finds it.
+func _dawn(who: String) -> void:
+	var sprite: Control = _sides[who].sprite
+	var dark := ColorRect.new()
+	dark.color = Color(0.02, 0.02, 0.08, 0.0)
+	dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	sprite.modulate = Color(0, 0, 0, 0)
+	var dawn := sprite.create_tween()
+	dawn.tween_property(dark, "color:a", LEGEND_DARK, 0.3)
+	dawn.tween_property(sprite, "modulate", Color(0, 0, 0, 1), LEGEND_SHADOW)
+	dawn.tween_interval(LEGEND_HELD)
+	dawn.tween_callback(func() -> void:
+		LillomonSound.play("strong")
+		LillomonEffects.hit_flash(sprite))
+	dawn.tween_property(sprite, "modulate", Color.WHITE, LEGEND_LIGHT)
+	dawn.parallel().tween_property(dark, "color:a", 0.0, LEGEND_LIGHT)
+	dawn.tween_callback(dark.queue_free)
 
 
 func _slide_in(who: String) -> void:
@@ -787,7 +914,7 @@ func _fill_offer() -> void:
 	row.add_theme_constant_override("separation", 10)
 	_menu.add_child(row)
 	for treat: String in battle.treats():
-		var ease := LillomonBattle.catch_ease(battle.yielded, treat, battle.clean)
+		var ease := battle.offer_ease(treat)
 		var words: String = "%s ×%d · %s" % [texts.t("item_" + treat), battle.bag[treat], texts.t("ease_" + ease)]
 		var offer := LillomonWidgets.button(words, func() -> void: _choose(LillomonBattle.ITEM + treat), 26, ROW_WIDE if _wide() else ROW)
 		var colour: Color = {"hard": LillomonPalette.MUTED, "fair": LillomonPalette.XP, "easy": LillomonPalette.HP}[ease]
@@ -797,6 +924,14 @@ func _fill_offer() -> void:
 		offer.add_child(_treat_icon(treat))
 		offer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(offer)
+	if battle.dart_helps():
+		var dart := LillomonWidgets.button(texts.t("throw_dart") % roundi(battle.dart * 100.0), func() -> void:
+			battle.throw_dart()
+			LillomonSound.play("heal")
+			_fill_menu(), 24, ROW_WIDE if _wide() else ROW)
+		dart.name = "Dart"
+		dart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(dart)
 	var leave := LillomonWidgets.button(texts.t("let_go"), func() -> void: _choose(LillomonBattle.LEAVE), 24, ROW_WIDE if _wide() else ROW)
 	leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(leave)
@@ -812,7 +947,7 @@ func _treat_icon(treat: String) -> Control:
 
 ## The items the player has at least one of, in the bag's order.
 func _carried() -> Array:
-	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0)
+	return LillomonItems.ORDER.filter(func(item: String) -> bool: return int(battle.bag.get(item, 0)) > 0 and not LillomonItems.for_the_road(item))
 
 
 func _set_enabled(on: bool) -> void:
@@ -1080,6 +1215,9 @@ func _on_stage(e: Dictionary) -> void:
 
 
 func _on_maxed(e: Dictionary) -> void:
+	if e.get("held", false):
+		await _say(texts.t("held_speed") % _monster(e.who).name())
+		return
 	await _say(texts.t("maxed_up" if e.by > 0 else "maxed_down").format({"stat": texts.t("stat_" + e.stat), "who": _monster(e.who).name()}))
 
 
@@ -1136,6 +1274,11 @@ func _on_next(e: Dictionary) -> void:
 	_refresh("foe")
 	_slide_in("foe")
 	await _say(texts.t("foe_next") % battle.foe.name())
+	var caller: String = callers.get(battle.foe, "")
+	var calls: Array = texts.lines(caller + "_sends") if caller != "" else []
+	if not calls.is_empty():
+		await _say(str(calls[_called % calls.size()]) % battle.foe.name())
+		_called += 1
 
 
 ## The treat is held out: the creature hops up and joins, or eats it and goes.
@@ -1158,7 +1301,7 @@ func _on_capture(e: Dictionary) -> void:
 		await flight.finished
 		LillomonSound.play("wobble")
 		var sniff := create_tween()
-		sniff.tween_property(sprite, "scale", Vector2.ONE, 0.2)
+		sniff.tween_property(sprite, "scale", _full("foe"), 0.2)
 		sniff.tween_interval(0.5)
 		await sniff.finished
 	treat.queue_free()
@@ -1181,7 +1324,13 @@ func _on_capture(e: Dictionary) -> void:
 
 
 func _on_yielded(_e: Dictionary) -> void:
-	pass
+	if battle.fed > 0:
+		await _say(texts.t("offer_fed"))
+	await _say(texts.t("offer_clean" if battle.clean else "offer_fallen"))
+
+
+func _on_untreated(_e: Dictionary) -> void:
+	await _say(texts.t("offer_nothing"))
 
 
 func _on_left(_e: Dictionary) -> void:
@@ -1209,7 +1358,7 @@ func _on_technique(e: Dictionary) -> void:
 			LillomonEffects.flash(self, LillomonEffects.COLOURS[element][0])
 		else:
 			await LillomonEffects.sweep(self, element, e.who == "mine", face(_monster(e.who).species))
-	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(_sides[e.who].sprite, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
+	_act(e.who, [[WINDUP, 0.14], [_lunge.bind(e.who, 1.0 if e.who == "mine" else -1.0), 0.0], [STRIKE, 0.5]])
 	if _hurried():
 		LillomonEffects.burst(self, element, _centre(other))
 	else:
@@ -1258,7 +1407,7 @@ func _fall(who: String) -> void:
 		pose(who, REST)
 		LillomonSound.play("faint")
 		sprite.pivot_offset = Vector2(sprite.size.x / 2.0, sprite.size.y)
-		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82), 0.25)
+		create_tween().tween_property(sprite, "scale", Vector2(1.08, 0.82) * _full(who), 0.25)
 		await _say(texts.t("yielded") % _sides[who].name.text)
 		return
 	LillomonSound.play("faint")
@@ -1320,8 +1469,11 @@ func _pay(shares: Array, line_key: String) -> void:
 		await _tell_learnt(m, knew, used)
 
 
-## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank.
+## Says what `m`'s hits are called now, when the `levels` it has just risen opened a new rank,
+## and that its don has woken when they took it past the level where it does.
 func _tell_rank(m: LillomonMonster, levels: int) -> void:
+	if levels > 0 and m.awake() and m.level - levels < LillomonMonster.DON_WAKES and m.don() != "":
+		await _say(texts.t("don_wakes") % [m.name(), texts.t("don_" + m.don()), texts.t("don_about_" + m.don() + "_awake")])
 	if levels <= 0 or LillomonTechniques.rank(m.level - levels) == m.rank():
 		return
 	var hits: Array = m.techniques().filter(func(t: String) -> bool: return LillomonTechniques.hits(t) and not LillomonTechniques.is_signature(t))
@@ -1369,7 +1521,10 @@ func _evolve() -> void:
 	await _wait()
 
 
-func _lunge(sprite: Control, direction: float) -> void:
+func _lunge(who: String, direction: float) -> void:
+	var sprite: Control = _sides.get(who, {}).get("sprite")
+	if not is_instance_valid(sprite):
+		return
 	var home := sprite.position
 	var tween := create_tween()
 	tween.tween_property(sprite, "position", home + Vector2(36 * direction, 0), 0.1)

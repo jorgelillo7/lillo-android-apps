@@ -36,6 +36,12 @@ lets half the hit taken through, gives half the bar back and makes the creature'
 half as hard again. A creature that comes in for another SHALL take that turn's hit as one resting does. Then a technique that always goes first acts,
 then the faster creature. The faster creature SHALL land critical hits more often, within a cap.
 
+A fight SHALL be in the hour of one temperament: the early birds' from 6 to 14, the nappers' from 14 to
+20, the night owls' from 20 to 6, and always the night owls' where the map's sky is night. A creature of
+that temperament, the player's or the foe's, SHALL get one more breath back each turn, and nothing else
+changes for it. Its temperament is shown lit, with the breath it brings, on its side of the fight, and its
+page says which hours are its own.
+
 #### Scenario: paying, resting and going first
 - **WHEN** a creature rests with no breath **THEN** it gets half its bar back and takes a softer hit
 - **WHEN** a creature hits after resting **THEN** that hit, and only that one, lands half as hard again
@@ -49,10 +55,21 @@ then the faster creature. The faster creature SHALL land critical hits more ofte
   `test_the_player_chooses_the_rank_and_never_pays_more_than_they_have`,
   `test_the_new_jobs_do_what_they_say`, `test_the_faster_creature_lands_more_critical_hits`
 
+#### Scenario: in its hour
+- **WHEN** the hour is 0, 5, 6, 13, 14, 19, 20 or 23 **THEN** it is the night owls', the night owls', the early birds', the early birds', the nappers', the nappers', the night owls' and the night owls'
+- **WHEN** a fight is in the early birds' hour **THEN** an early bird gets one more breath a turn, whichever side it is on, and a night owl does not
+- **WHEN** a fight begins at the fair by the lake at nine in the morning **THEN** it is in the night owls' hour
+- *Verifies:* `test_a_creature_in_its_hour_gets_one_more_breath_a_turn_whoever_s_it_is`,
+  `test_a_fight_is_in_the_hour_of_the_clock_and_always_the_night_s_under_a_night_sky`
+
 ### Requirement: A beaten wild creature can join
 
 A wild creature beaten SHALL wait for a treat or to be let go, once; a better treat and a win with
-nobody fallen make it likelier to join. Without treats, or against a trainer, it just falls. A
+nobody fallen make it likelier to join, and so does each treat its kind has eaten from the player
+and left, which is saved by kind and adds fifteen points to the next offer, never past the cap, until one of the kind joins: that spends it.
+The screen SHALL say, before the offer, whether nobody of the player's fell and whether the kind
+has eaten before; a creature beaten with no treat in the bag has that said. A species whose figure
+is 0 never joins and does not wait. Without treats, or against a trainer, it just falls. A
 capture teaches half of what a win does. When the team is full the creature goes to the box, and the
 game SHALL then ask whether to swap it in, but only for a species the player never had or a creature
 above the lowest of the team, and never for one a dummy brought. The question says when it comes worn
@@ -60,6 +77,10 @@ out, and a yes opens the box with it picked up and a controller's focus on the t
 
 #### Scenario: the offer
 - **WHEN** a wild creature reaches no health and the player holds a treat **THEN** the fight waits for the treat or for letting it go
+- **WHEN** a creature eats the treat and goes **THEN** its kind is noted in the saved game, the next of its kind is told so and is fifteen points likelier to join
+- **WHEN** one of a kind that has eaten joins **THEN** what its kind had gained is spent, and no other kind's
+- **WHEN** a species' figure is 0 **THEN** its chance is none whatever the treat, the win or what it ate
+- **WHEN** a wild creature is beaten with no treat in the bag **THEN** the player is told there is nothing to offer
 - **WHEN** the player lets it go **THEN** the fight is won and no treat is spent
 - **WHEN** the creature joins **THEN** the team earns half the experience
 - **WHEN** it joins with the team full **THEN** the capture is saved, then the game asks: a yes opens the box, back returns to the world and the swap is saved; a no leaves it in the box
@@ -67,6 +88,10 @@ out, and a yes opens the box with it picked up and a controller's focus on the t
 - *Verifies:* `test_the_swap_is_offered_only_for_a_new_species_or_a_stronger_creature`,
   `test_a_controller_starts_on_the_team_with_a_newcomer_in_hand`, `test_a_capture_with_the_team_full_may_be_swapped_in_at_once`, `test_a_no_leaves_the_capture_in_the_box`,
   `test_a_beaten_wild_creature_waits_for_a_treat_or_to_be_let_go`,
+  `test_a_kind_that_ate_and_left_trusts_the_next_offer_more_and_a_figure_of_none_never_joins`,
+  `test_the_trust_a_kind_gained_is_spent_when_one_of_it_joins`,
+  `test_a_beaten_creature_with_no_treat_to_offer_is_told_so`,
+  `test_a_treat_eaten_for_nothing_is_remembered_and_said_at_the_next_offer`,
   `test_letting_a_beaten_creature_go_wins_the_fight_and_keeps_the_treats`,
   `test_a_better_treat_and_a_clean_win_make_a_creature_likelier_to_join`,
   `test_without_treats_or_against_a_trainer_a_beaten_creature_just_falls`,
@@ -90,9 +115,10 @@ not take it. Shops sell it dear, at 150 coins, in Coslada and San Fernando.
 ### Requirement: Rewards and difficulty
 
 Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
-Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
-The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves that share and
-how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
+A creature that fought and stands earns all of it; one that watched, or fought and fell, earns half, the same
+on every difficulty; one that was down before the fight earns nothing. A fallen creature that rises a level stays down.
+The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves
+how often a foe picks its best technique; gentle also takes a level from a leader's team and softens every foe's hit to 85 in 100, never the player's; the champion, played as on tough whatever the difficulty, hits in full. A new game asks for normal or tough before it starts.
 No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
 
 #### Scenario: foes far above the team
@@ -151,15 +177,15 @@ techniques SHALL stand side by side as they do sideways.
 
 ### Requirement: Things explained when they first show
 
-A fight SHALL explain breath, resting, the arrow on a technique and the choice of strength the
-first time each shows, in one line, and never again in the same saved game. Each such line is
+A fight SHALL explain breath, resting, the arrow on a technique, the choice of strength and a creature
+in its hour the first time each shows, in one line, and never again in the same saved game. Each such line is
 something Aunt Tere always says. The fight's help, under its techniques, SHALL say what the mark
 beside a temperament means: up, it hits this foe a little harder; down, a little softer.
 A technique's button SHALL attack wherever it is tapped; held down, it SHALL open that
 technique's card instead.
 
 #### Scenario: once each, in the turn that shows it
-- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow or strengths **THEN** its line is the tip, and a tip already given is not given again
+- **WHEN** a fight's turn is the first to show breath, an empty breath, an arrow, strengths or the player's creature in its hour **THEN** its line is the tip, and a tip already given is not given again
 - *Verifies:* `test_a_fight_explains_each_thing_once_when_it_first_shows`
 
 #### Scenario: a technique's own card
@@ -296,6 +322,10 @@ up, strikes and is hit.
 - **WHEN** any creature of the bestiary is looked up **THEN** it has a strip of three poses the size of its picture
 - *Verifies:* `test_every_creature_has_its_fighting_poses`
 
+#### Scenario: a pose keeps the creature's size
+- **WHEN** the figure drawn in each pose of any creature is measured against its still picture, from the front and from behind **THEN** it is between six tenths and fourteen tenths as tall, so the creature does not shrink or swell as it attacks or is hurt
+- *Verifies:* `test_a_pose_is_as_big_as_the_picture_it_replaces_from_the_front_and_from_behind`
+
 #### Scenario: feet on the ground
 - **WHEN** a creature whose picture is drawn above the foot of its frame is shown in a fight, from the front or from behind **THEN** it is moved down by the clear rows under its feet, so it stands on its shadow like its poses do
 - *Verifies:* `test_a_creature_drawn_above_the_foot_of_its_frame_stands_on_the_ground_in_a_fight`
@@ -307,14 +337,17 @@ A new game reads its fight lines fast; a saved game keeps the speed it had.
 
 #### Scenario: who earns what
 - **WHEN** the first of two foes falls **THEN** its reward is given then, the creature that is out can evolve before the second comes, and the end of the fight pays only the rest
-- **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
+- **WHEN** two creatures sat out a won fight, on any difficulty **THEN** each earns half the reward
+- **WHEN** a creature came out and fell in a won fight **THEN** it earns half, and if that lifts it a level it stays down
 - **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
 - **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
+- **WHEN** the same foe lands the same hit on gentle and on normal **THEN** on gentle it takes 85 in 100 of it, and the player's own hit is the same on both
 - *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,
   `test_the_difficulty_is_saved_and_an_unknown_one_is_normal`,
   `test_each_foe_pays_as_it_falls_and_never_twice`,
   `test_a_creature_grows_and_evolves_as_a_foe_falls_not_after_the_fight`,
-  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`
+  `test_a_new_game_reads_fast_and_an_old_one_keeps_its_speed`,
+  `test_on_gentle_a_foe_hits_softer_and_the_player_as_hard_as_ever`
 
 ### Requirement: Leaders
 

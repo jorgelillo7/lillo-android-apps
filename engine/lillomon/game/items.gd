@@ -4,6 +4,7 @@
 ## decide. A bocata never gives a small creature more than half its health. A dummy (chupete) wins
 ## a wild creature over at once, without a fight, but it comes along at level 1, drooling: one for
 ## the collection, not for the team.
+## A cup of hot chocolate does nothing for anybody but the one creature it makes grow.
 class_name LillomonItems
 extends RefCounted
 
@@ -13,11 +14,12 @@ const BOCATA := "bocata"
 const CANTIMPLORA := "cantimplora"
 const TORTILLA := "tortilla"
 const CHUPETE := "chupete"
-const ORDER := [PIPAS, PALOMITAS, CHUPETE, BOCATA, TORTILLA, CANTIMPLORA]
+const CHOCOLATE := "chocolate"
+const ORDER := [PIPAS, PALOMITAS, CHUPETE, BOCATA, TORTILLA, CANTIMPLORA, CHOCOLATE]
 ## treat -> how much better than plain odds it wins a creature over.
 const TREATS := {PIPAS: 1.0, PALOMITAS: 1.35}
 ## What a shop asks for each, in coins.
-const PRICES := {PIPAS: 12, PALOMITAS: 30, CHUPETE: 150, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25}
+const PRICES := {PIPAS: 12, PALOMITAS: 30, CHUPETE: 150, BOCATA: 20, TORTILLA: 45, CANTIMPLORA: 25, CHOCOLATE: 60}
 ## The level a creature won over with a dummy comes at.
 const CHUPETE_LEVEL := 1
 ## The most health each food gives back.
@@ -36,6 +38,11 @@ static func heals(item: String, who: LillomonMonster) -> int:
 const FIRST_BAG := {PIPAS: 5, BOCATA: 3, CANTIMPLORA: 2}
 ## Names an item had in older saved games.
 const FORMER := {"cesta": PIPAS}
+
+
+## True for what is never used in the middle of a fight.
+static func for_the_road(item: String) -> bool:
+	return item == CHOCOLATE
 
 
 static func is_treat(item: String) -> bool:
@@ -60,4 +67,6 @@ static func use(item: String, who: LillomonMonster) -> bool:
 	if item == CANTIMPLORA and not who.fainted() and who.aliento < who.max_aliento():
 		who.aliento = who.max_aliento()
 		return true
+	if item == CHOCOLATE and LillomonBestiary.way(who.species) == "cup":
+		return who.grow()
 	return false

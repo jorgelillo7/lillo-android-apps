@@ -11,8 +11,10 @@ bestiary and box that keep them.
 
 ### Requirement: Growth
 
-A creature SHALL gain levels with experience and grow into its line's next form at that line's own
-level; lines do not all grow at the same levels. The mascot (Parlotín) SHALL grow into
+A creature SHALL gain levels with experience: each level asks for more than the one before, by the
+square of the level up to level 32 and by the same step from there on, so the last levels ask for about
+as many fights each as level 32 did. It SHALL grow into its line's next form at that line's own
+level; lines do not all grow at the same levels, and five grow another way (below). The mascot (Parlotín) SHALL grow into
 a middle form (Parlanchón) at level 16 whatever its temperament, and that one into the form of its
 temperament at level 32: Pregonal for an early bird, Siestal for a napper, Chulapal for a night owl (its id stays `verbenal`, so saved games and its pictures are untouched).
 A game saved before the middle form existed SHALL load as it was: a Parlotín already past 16 grows
@@ -20,10 +22,38 @@ at its next level, and a form that grew at 16 stays grown.
 One line caught before the first stamp (Cigüín) SHALL grow at level 10, within the demo's reach; the
 first leader's team SHALL hold none of that line's grown forms.
 
+Five creatures of the player's SHALL grow by something done with them and never by level, however
+high they go: a Raposín when the lonely man of the Cerros swaps it for a stone and at once swaps it
+back (it never leaves the team, and nothing is traded); a Maletín when it is checked in at a
+station's counter, which loses it and gives it back grown on any other day, at either counter; a
+Cuartillo when the librarian of Alcalá binds it; a Churrín when it drinks a cup of hot chocolate,
+sold at the fair; a Garabato when it paints, by night, the wall the neighbours of Palomeras lent
+for painting. Each page of the album says so, somebody beside each place says so, and none is
+used up: a second creature grows the same way. A counter SHALL not take the only creature of the
+team able to fight, and takes one case at a time; the case is in the save from the moment it is
+handed over, and comes back to the box when the team is full. The chocolate does nothing for any
+other creature and is not drunk in a fight. Leaders, trainers and the wild bring the grown forms as
+before, and a beaten trainer's creature still grows by level along its line.
+
 #### Scenario: growing
 - **WHEN** a creature reaches its line's level **THEN** it becomes the next form and keeps its don
 - **WHEN** a Cigüín caught in the wetland reaches level 10 **THEN** it is a Cigoña
 - *Verifies:* `test_one_line_caught_early_grows_before_the_first_stamp`, `test_a_creature_grows_and_evolves`, `test_a_line_is_known_by_its_first_form_and_grows_with_level`
+
+#### Scenario: the curve bends
+- **WHEN** the experience each level asks for is listed **THEN** it rises with the square of the level below level 32 and by one same step from there to the highest level
+- *Verifies:* `test_a_level_asks_for_more_each_time_up_to_a_point_and_the_same_from_there`
+
+#### Scenario: five that never grow by level
+- **WHEN** one of the five reaches the top level **THEN** it is still its first form, and can still grow its own way
+- **WHEN** any of the five is seen in the album **THEN** its page says how it grows, in both languages
+- **WHEN** the player has none of them **THEN** the neighbour of each place tells how, at any time of the game
+- **WHEN** the lonely man is told yes **THEN** the first Raposín of the team is a Raposal, the same creature, and the next one grows the same way
+- **WHEN** a Maletín is checked in **THEN** it leaves the team and the save holds it; the same day no counter has it; on another day, even an earlier one, either counter gives back an Extravión, to the box with the team full
+- **WHEN** the Maletín is the only one of the team on its feet **THEN** it is not taken; nor a second one while the first is lost
+- **WHEN** a Churrín is given the cup from the bag **THEN** it is a Porrazo and the bag says so; any other creature, or a fight, leaves the cup unused
+- **WHEN** a Garabato is before the free wall by day **THEN** it does not paint; by night, asked and told yes, it is a Grafitón
+- *Verifies:* `test_the_five_never_grow_by_level_and_everybody_else_still_does`, `test_each_of_the_five_says_how_on_its_page_in_both_languages`, `test_somebody_nearby_tells_how_and_can_be_walked_up_to`, `test_a_raposin_is_swapped_and_swapped_back_and_never_leaves`, `test_a_maletin_checked_in_is_lost_and_back_grown_the_next_day`, `test_a_clock_set_back_does_not_strand_the_case_and_a_full_team_sends_it_to_the_box`, `test_a_maletin_is_not_taken_from_whoever_would_be_left_with_nobody_standing`, `test_a_cuartillo_is_bound_at_the_library_of_alcala`, `test_a_cup_of_chocolate_grows_a_churrin_and_nobody_else`, `test_the_bag_says_a_churrin_has_grown`, `test_a_garabato_paints_the_free_wall_by_night_only`, `test_what_leaders_and_the_wild_bring_grown_is_as_it_was`
 
 #### Scenario: the mascot's three steps
 - **WHEN** a Parlotín reaches level 16 **THEN** it is a Parlanchón, of plant, with the family's don, stronger than a Parlotín and weaker than any last form, and it is listed right after Parlotín
@@ -87,20 +117,67 @@ for it left as it was. A creature that grows into nothing and from nothing has n
 - **WHEN** a creature grows into its last form in a fight **THEN** "has learnt its own technique" names it
 - **WHEN** a saved last form with three techniques chosen is loaded **THEN** it uses those three and may choose its signature
 - **WHEN** Derrumbe, Trasnochada, Siestón or Pregón is used **THEN** its user's defence rises, it goes first, its user heals, the foe's attack falls
+- **WHEN** Magosto, Vareo, Aguadilla, Rapiña, Rasante or Gatuperio is used **THEN** its user heals, the foe's defence falls, its own speed rises, the foe loses breath, it goes first, the foe's attack falls
 - *Verifies:* `test_every_last_form_of_a_line_has_a_technique_nobody_else_learns`,
   `test_a_creature_gets_its_signature_on_growing_into_its_last_form_and_an_old_one_has_it_to_choose`,
   `test_each_signature_does_what_its_card_says`,
+  `test_the_signatures_of_the_second_and_third_stamps_do_what_their_cards_say`,
   `test_growing_into_a_last_form_is_told_with_its_own_technique_and_a_new_rank_with_its_names`
+
+### Requirement: A line that is given, not met
+
+The line of Regalín (Lazileo at 16, Navileón at 34) SHALL be met in no grass: its first form is
+handed over by a trainer. Its last form SHALL be no stronger than a first creature's last form and
+has its own technique, Espumillón, a hit of light that may dazzle.
+
+#### Scenario: the gift box
+- **WHEN** the line is grown **THEN** Regalín is Lazileo at 16 and Navileón at 34, each stronger than the one before and the last no stronger than any first creature's last form
+- **WHEN** the maps' grass is listed **THEN** none of it holds the line
+- *Verifies:* `test_the_gift_box_grows_into_a_lion_no_stronger_than_the_other_last_forms`
+
+### Requirement: Every creature named is a creature of the game
+
+Every creature a map's grass, a water or a team names SHALL be one the game has, with its
+pictures: there are no stand-ins. A team that grows with the stamps or for a rematch grows each
+creature along its own line by level, including the five the player's own only grow another way,
+and the levels an easier difficulty takes off a leader do not take a form back.
+
+#### Scenario: nothing named is missing
+- **WHEN** the grass of every map and every team, as a trainer, a leader at any number of stamps or a rematch brings it, is listed **THEN** all of it exists
+- **WHEN** the fifth or the sixth leader is met on easy **THEN** he brings the creatures he brings on normal, one level lower
+- **WHEN** a beaten trainer with a Raposín asks for a rematch high enough **THEN** it is a Raposal
+- *Verifies:* `test_whatever_a_map_or_a_team_names_is_a_creature_of_the_game`
+
+#### Scenario: figures by place in the game
+- **WHEN** the figures are added up **THEN** the mascot's three last forms are worth the same, more than its middle form and less than any first creature's last form, and the three Wayfarers are worth the same, more than any creature met in the grass or in a team
+- *Verifies:* `test_the_mascot_s_forms_and_the_wayfarers_stand_where_their_place_in_the_game_puts_them`
+
+#### Scenario: a gift is what its giver says
+- **WHEN** somebody hands a creature over **THEN** it is the species written for them, and no line of theirs, in either language, names another creature
+- **WHEN** the girl with the hose in Vallecas is beaten **THEN** she names Cubillo and a Cubillo joins
+- *Verifies:* `test_a_creature_handed_over_is_the_one_its_giver_names`
 
 ### Requirement: Dons
 
 Every line SHALL have one don, the same for all its forms, that bends breath, rest, states or
-temperament and nothing else.
+temperament and nothing else. A don SHALL wake at level 40, whoever the creature belongs to, and do
+more from then on: bellows bring back two more breath a turn where they brought one; siesta fills the
+bar at the first two rests; shake-off cuts a state by two turns, never under one; character counts the
+temperament's edge three times; head start makes the first two techniques free; a shell lets a fifth of
+a hit through while resting, where it let a third; and a steadfast creature cannot have its speed
+lowered either. The creature's page says what the don does now and, before, at what level it wakes; the
+fight says so in a line when it wakes.
 
 #### Scenario: the seven dons
 - **WHEN** a creature with Siesta rests for the first time in a fight **THEN** its bar fills, and only that once
 - **WHEN** a creature with Head start uses its first technique **THEN** it costs no breath
 - *Verifies:* `test_each_don_bends_aliento_rest_states_or_temperament`
+
+#### Scenario: a don wakes
+- **WHEN** a creature of each don is at level 39 and at level 40 **THEN** at 39 its don does what it always did and at 40 what it does awake, and each don has its words for it in both languages
+- **WHEN** a technique would lower the speed of a steadfast creature at 40 **THEN** its speed stays and the fight says it is steadfast
+- **WHEN** a hit that may slow lands on it, or a foe looks for a figure to lower **THEN** the fight says it is steadfast too, and the foe does not spend its turn on a trip that cannot slow it
+- *Verifies:* `test_a_don_wakes_at_level_40_and_does_more_from_then_on`
 
 ### Requirement: Pages, bestiary and box
 

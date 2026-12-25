@@ -10,9 +10,12 @@ set -euo pipefail
 source "$(dirname "$0")/../../../scripts/engine_capture_lib.sh"   # engine_capture_each
 
 game=engine/lillomon
+# Noon, and every creature a night owl: daylight on the map, and no temperament chip lit by the
+# hour the capture ran at.
+steady="--hour=12 --temper=trasnochador"
 
 capture_locale() {
-  shot() { local name=$1; shift; scripts/engine-shot.sh --$device $game "$out/$name.png" 2.5 -- --fresh --lang=$lang "$@" >/dev/null; }
+  shot() { local name=$1; shift; scripts/engine-shot.sh --$device $game "$out/$name.png" 2.5 -- --fresh --lang=$lang $steady "$@" >/dev/null; }
   shot 01-title
   shot 02-starters --screen=starters
   shot 03-map --at=valleaguado,12,8
@@ -22,7 +25,7 @@ capture_locale() {
 }
 
 capture_foldables() {
-  shot() { scripts/engine-shot.sh "$1" $game "$out/$2.png" 2.5 -- --fresh --lang=$lang "${@:3}" >/dev/null; }
+  shot() { scripts/engine-shot.sh "$1" $game "$out/$2.png" 2.5 -- --fresh --lang=$lang $steady "${@:3}" >/dev/null; }
   shot --foldable 03-map --at=valleaguado,12,8
   shot --foldable-tall 05-wild --screen=wild --foe=chivasco --party=lagarroca,ciguin --level=6
   shot --foldable-cover 04-fight --screen=rematch --party=pinzarro,chivasco,ciguin --level=9
