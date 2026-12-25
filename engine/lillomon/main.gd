@@ -102,6 +102,10 @@ const STAGE_SECONDS := "stage_seconds"
 ## writing; the creature the one who deals hands over once out, and how far under the team's best.
 const DEAL_STAKE := [20, 10]
 const DEAL_TABLE := "sign_negocios"
+## Where their table stands, and what it looks like once it is a lemonade stall.
+const DEAL_MAP := "parque"
+const DEAL_TABLE_AT := Vector2i(13, 17)
+const DEAL_STALL := "mesa_limonada"
 const DEAL_REFUNDS := {"vecina_meco": 40, "jugadora_padel": 40, "jubilado_meco": 0}
 const DEAL_BRINGS := "huchin"
 const DEAL_BRINGS_UNDER := 4
@@ -698,6 +702,8 @@ func _people() -> void:
 	if not save.flags.get(LillomonSave.DEAL_HELD, false) and save.deals_over() and _day() > int(save.flags.get(LillomonSave.DEAL_DAY, -1)):
 		save.flags[LillomonSave.DEAL_HELD] = true
 		save.store()
+	if world.map == DEAL_MAP and save.flags.get(LillomonSave.DEAL_FREED, false):
+		world.reskin(DEAL_TABLE_AT, DEAL_STALL)
 	for who: Dictionary in LillomonMaps.MAPS[world.map].npcs:
 		if world.people.has(who.id) and not LillomonMaps.present(who, save.flags):
 			world.remove_person(who.id)

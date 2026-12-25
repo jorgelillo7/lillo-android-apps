@@ -381,24 +381,38 @@ func surprise() -> void:
 
 
 func _stand_things() -> void:
+	things.clear()
 	var size := LillomonMaps.size(map)
 	for y in size.y:
 		for x in size.x:
 			var tile := LillomonMaps.tile(map, Vector2i(x, y))
 			if LillomonTiles.TALL.has(tile):
-				_stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
+				things[Vector2i(x, y)] = _stand(_picture("res://assets/objects/%s.png" % LillomonMaps.look(map, tile, LillomonTiles.TALL[tile])), Vector2(x + 0.5, y + 1) * TILE, true)
 	for b in LillomonTiles.buildings(map):
 		_stand(_picture(b.picture), Vector2(b.at.x, b.at.y + b.size.y) * TILE, false)
 
 
+## The tall things standing on the map, by tile.
+var things := {}
+
+
 ## Puts a picture on the map with its foot at `foot` (pixels), centred on it or starting at it.
-func _stand(picture: Texture2D, foot: Vector2, centred: bool) -> void:
+func _stand(picture: Texture2D, foot: Vector2, centred: bool) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = picture
 	sprite.centered = false
 	sprite.position = foot
 	sprite.offset = Vector2(-picture.get_width() / 2.0 if centred else 0.0, -picture.get_height())
 	standing.add_child(sprite)
+	return sprite
+
+
+## Shows the tall thing standing on tile `at` as the object `picture` instead.
+func reskin(at: Vector2i, picture: String) -> void:
+	if things.has(at):
+		var drawn := _picture("res://assets/objects/%s.png" % picture)
+		things[at].texture = drawn
+		things[at].offset = Vector2(-drawn.get_width() / 2.0, -drawn.get_height())
 
 
 func _picture(path: String) -> Texture2D:

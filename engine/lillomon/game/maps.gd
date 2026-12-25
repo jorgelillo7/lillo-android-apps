@@ -2097,7 +2097,7 @@ const MAPS := {
 			{"id": "palomas_parque", "at": [15, 4], "kind": "palomas", "elements": ["neutral"], "rank": 0},
 			{"id": "parra_parque", "at": [6, 15], "kind": "parra", "elements": ["agua"], "techniques": ["riada", "chapoteo"], "rank": 2},
 			{"id": "caseta_parque", "at": [26, 5], "kind": "caseta", "elements": ["rayo", "luz"], "techniques": ["verbenazo", "farolazo"], "rank": 2}],
-		"looks": {"M": "mini_torre", "S": "mini_arco", "P": "mini_molino", "9": "mesa"},
+		"looks": {"M": "mini_torre", "S": "mini_arco", "P": "mini_molino", "9": "mesa_negocios"},
 		"signs": [{"at": [3, 8], "text": "sign_parque"}, {"at": [13, 17], "text": "sign_negocios"}], "pictures": {},
 		"wild": ["torrejin", "vencejin", "aceitun", "cardillo"], "night": ["callejin", "nocturcio"], "rare": "castasca", "levels": [15, 17],
 	},

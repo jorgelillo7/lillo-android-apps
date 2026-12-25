@@ -283,6 +283,8 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	game.save.map = "parque"
 	game._announce()
 	assert_true(game.world.people.has("negociante"), "the day of the last deal they are still at their table")
+	assert_eq(LillomonMaps.tile("parque", game.DEAL_TABLE_AT), "9", "which stands where the game says")
+	assert_string_contains(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "mesa_negocios")
 	game.world.show_map("meco", Vector2i(9, 17), "up")
 	game.save.map = "meco"
 	game._announce()
@@ -344,6 +346,7 @@ func test_the_three_of_the_deals_are_held_at_meco_and_got_out_by_settling_with_t
 	game.save.map = "parque"
 	game._announce()
 	assert_true(game.world.people.has("negociante"), "back at the park")
+	assert_eq(game.world.things[game.DEAL_TABLE_AT].texture.resource_path, "res://assets/objects/%s.png" % game.DEAL_STALL, "at a table that is now a lemonade stall")
 	game.today = 204
 	_talk_to("parque", "negociante")
 	await _play(_free)
