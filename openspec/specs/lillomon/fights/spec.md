@@ -102,8 +102,9 @@ not take it. Shops sell it dear, at 150 coins, in Coslada and San Fernando.
 ### Requirement: Rewards and difficulty
 
 Experience SHALL grow with a foe above the creature's level and shrink with one two or more below.
-Creatures that did not fight divide a share, never more than half each; a fallen one earns nothing.
-The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves that share and
+A creature that fought and stands earns all of it; one that watched, or fought and fell, earns half, the same
+on every difficulty; one that was down before the fight earns nothing. A fallen creature that rises a level stays down.
+The difficulty (gentle, normal, tough) is saved with its game, cannot change once the game has started and moves
 how often a foe picks its best technique; gentle also takes a level from a leader's team. A new game asks for normal or tough before it starts.
 No creature SHALL rise more than three levels in one fight, whatever its foes were worth.
 
@@ -323,7 +324,8 @@ A new game reads its fight lines fast; a saved game keeps the speed it had.
 
 #### Scenario: who earns what
 - **WHEN** the first of two foes falls **THEN** its reward is given then, the creature that is out can evolve before the second comes, and the end of the fight pays only the rest
-- **WHEN** two creatures sat out a won fight on normal **THEN** each earns under half the reward
+- **WHEN** two creatures sat out a won fight, on any difficulty **THEN** each earns half the reward
+- **WHEN** a creature came out and fell in a won fight **THEN** it earns half, and if that lifts it a level it stays down
 - **WHEN** a creature three levels under the foe fights **THEN** it earns more than the plain reward
 - **WHEN** a saved game names an unknown difficulty **THEN** it loads as normal
 - *Verifies:* `test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap`,

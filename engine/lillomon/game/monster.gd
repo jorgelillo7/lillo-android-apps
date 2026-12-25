@@ -219,6 +219,7 @@ static func xp_to_leave(at: int) -> int:
 ## MAX_LEVEL none is kept.
 func gain(amount: int) -> Dictionary:
 	var out := {"levels": 0, "evolved_to": ""}
+	var down := fainted()
 	xp += amount
 	while level < MAX_LEVEL and xp >= xp_to_next():
 		xp -= xp_to_next()
@@ -230,6 +231,8 @@ func gain(amount: int) -> Dictionary:
 			out.evolved_to = species
 	if level >= MAX_LEVEL:
 		xp = 0
+	if down:
+		hp = 0
 	return out
 
 

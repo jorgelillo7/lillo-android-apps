@@ -699,18 +699,19 @@ func test_the_party_shares_the_reward_by_who_fought_and_by_the_level_gap() -> vo
 	down.hp = 0
 	var battle := _fight([out, bench, third, down], LillomonMonster.new("lagarroca", 9))
 	var whole := LillomonBattle.reward(battle.foe)
-	var each := int(whole * LillomonBattle.DIFFICULTY.normal.bench / 2)
-	assert_lt(each, whole / 2)
-	assert_eq(battle.rewards(), [[out, whole], [bench, each], [third, each]], "the bench divides its share; a fallen one earns nothing")
-	battle.set_up("easy")
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2], [third, whole / 2]], "on gentle each of the bench gets the half")
-	battle.set_up("hard")
-	assert_eq(battle.rewards(), [[out, whole], [bench, whole / 4], [third, whole / 4]])
-	var alone := _fight([LillomonMonster.new("ciguin", 9), LillomonMonster.new("liebarro", 9)], LillomonMonster.new("lagarroca", 9))
-	assert_eq(alone.rewards()[1][1], whole / 2, "one alone on the bench never earns more than half")
+	for difficulty: String in LillomonBattle.DIFFICULTY:
+		battle.set_up(difficulty)
+		assert_eq(battle.rewards(), [[out, whole], [bench, whole / 2], [third, whole / 2]], "whoever watches earns half, however many watch and whatever the difficulty (%s); one down before the fight earns nothing" % difficulty)
 	battle.set_up("normal")
 	battle.turn(LillomonBattle.SWITCH + "1")
 	assert_eq(battle.rewards()[1], [bench, whole], "one that came out earns it all")
+	bench.hp = 0
+	assert_eq(battle.rewards()[1], [bench, whole / 2], "and half if it fell in the fight")
+	var level := bench.level
+	bench.gain(bench.xp_to_next() + 1)
+	assert_eq(bench.level, level + 1, "a fallen creature still rises a level")
+	assert_true(bench.fainted(), "and does not stand up for it")
+	bench.hp = bench.max_hp()
 	assert_eq(LillomonBattle.gap(9, 9), 1.0)
 	assert_gt(LillomonBattle.gap(12, 9), 1.0, "a foe above teaches more")
 	assert_eq(LillomonBattle.gap(8, 9), 1.0, "one level below still teaches it all: wild ones are always a level under the best")

@@ -16,16 +16,16 @@ extends RefCounted
 ## trainer plays so and not only leaders, `counter` whether a trainer leads with the creature best
 ## matched against the player's.
 const DIFFICULTY := {
-	"easy": {"foe_best": 0.6, "bench": 0.5, "split": false, "leader": -1, "bocatas": 0,
+	"easy": {"foe_best": 0.6, "leader": -1, "bocatas": 0,
 		"tactics": 0.0, "switches": 1, "all_smart": false, "counter": false},
-	"normal": {"foe_best": 0.65, "bench": 0.9, "split": true, "leader": 0, "bocatas": 1,
+	"normal": {"foe_best": 0.65, "leader": 0, "bocatas": 1,
 		"tactics": 0.25, "switches": 1, "all_smart": false, "counter": false},
-	"hard": {"foe_best": 0.9, "bench": 0.5, "split": true, "leader": 0, "bocatas": 2,
+	"hard": {"foe_best": 0.9, "leader": 0, "bocatas": 2,
 		"tactics": 0.8, "switches": 2, "all_smart": true, "counter": true},
 }
 const NORMAL := "normal"
-## The most one creature that did not fight earns, as a share of the reward.
-const BENCH_MOST := 0.5
+## What a creature earns, as a share of the reward, when it watched the fight or fell in it.
+const WATCHED := 0.5
 ## What a level of difference with the beaten foe adds to the reward or takes from it, and how far.
 const GAP := 0.08
 const GAP_LEAST := 0.6
@@ -697,26 +697,25 @@ func _end_of_turn(events: Array) -> void:
 
 
 ## What each creature of the party earns: [[creature, experience]], for `only` (a foe that has
-## just fallen) or for every beaten foe not paid yet. Those that fought get the whole of it; those
-## that stayed behind and are still standing get a share, divided among them when the difficulty
-## says so. A capture gives a share of a win's, and each creature earns more from a foe above its
+## just fallen) or for every beaten foe not paid yet. Those that fought and stand get the whole of it; those
+## that stayed behind and those that fought and fell get WATCHED of it each, on every difficulty;
+## one that was down before the fight gets nothing. A capture gives a share of a win's, and each creature earns more from a foe above its
 ## level and less from one below, and never more than room_to_grow leaves it. A creature won over
 ## with a dummy, without a fight, teaches nothing.
 func rewards(only: LillomonMonster = null) -> Array:
 	if collected:
 		return []
 	var beaten: Array = [only] if only != null else foes.filter(func(f: LillomonMonster) -> bool: return not paid.has(f))
-	var standing: Array = party.filter(func(m: LillomonMonster) -> bool: return not m.fainted())
-	var bench: int = standing.filter(func(m: LillomonMonster) -> bool: return not fought.has(m)).size()
-	var behind := minf(BENCH_MOST, float(rules.bench) / (maxi(1, bench) if rules.split else 1))
 	var out := []
-	for m: LillomonMonster in standing:
+	for m: LillomonMonster in party:
+		if m.fainted() and not fought.has(m):
+			continue
 		var amount := 0.0
 		for f: LillomonMonster in beaten:
 			amount += reward(f) * gap(f.level, m.level)
 		if caught != null:
 			amount *= CAUGHT_SHARE
-		out.append([m, mini(int(amount * (1.0 if fought.has(m) else behind)), room_to_grow(m))])
+		out.append([m, mini(int(amount * (1.0 if fought.has(m) and not m.fainted() else WATCHED)), room_to_grow(m))])
 	return out
 
 
