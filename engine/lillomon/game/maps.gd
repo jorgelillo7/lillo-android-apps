@@ -1864,7 +1864,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [0, 9], "to": "rusa", "land": [28, 2]}, {"at": [0, 10], "to": "rusa", "land": [28, 3]}, {"at": [11, 17], "to": "feria", "land": [16, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 17], "to": "feria", "land": [17, 1], "after": "sereno", "notice": "road_needs_sereno"}, {"at": [12, 4], "to": "sol", "land": [5, 5], "after": "sereno", "notice": "road_needs_sereno"}],
 		"npcs": [
-			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "with": {"flag": "league_champion", "says": "sereno_campeon"}, "team": [["trasnochon", 35], ["farolera", 36], ["tejagato", 36], ["grafiton", 37], ["porrazo", 37], ["tiovivon", 40]], "scene": "barrio", "boss": true},
+			{"id": "sereno", "at": [11, 5], "actor": "sereno", "facing": "down", "with": {"flag": "league_champion", "says": "sereno_campeon"}, "team": [["trasnochon", 38], ["farolera", 39], ["tejagato", 39], ["grafiton", 40], ["porrazo", 40], ["tiovivon", 43]], "scene": "barrio", "boss": true},
 			{"id": "feriante_tombola", "at": [17, 10], "actor": "pescador", "facing": "left", "team": [["grafiton", 44], ["bafleton", 44], ["porrazo", 45]], "gives": "tortilla"},
 		],
 		"signs": [{"at": [17, 5], "text": "sign_teleferico"}, {"at": [2, 13], "text": "sign_noria"}], "pictures": {"10,2": "teleferico_5", "3,6": "noria_5"},
@@ -1922,7 +1922,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "sol", "land": [15, 4]}, {"at": [7, 1], "to": "sala_2", "land": [5, 7], "after": "izan_etapa", "notice": "road_needs_izan_etapa"}],
 		"npcs": [
-			{"id": "izan_etapa", "at": [5, 3], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 38], ["vencejet", 38], ["radiogrillo", 39]], "rival": 40, "scene": "etapa", "stage": 1, "heals": true, "with": {"flag": "league_champion", "says": "izan_etapa_campeon"}},
+			{"id": "izan_etapa", "at": [5, 3], "actor": "rival", "facing": "down", "name": "rival", "team": [["trasnochon", 41], ["vencejet", 41], ["radiogrillo", 42]], "rival": 43, "scene": "etapa", "stage": 1, "heals": true, "with": {"flag": "league_champion", "says": "izan_etapa_campeon"}},
 		],
 		"signs": [], "pictures": {},
 		"looks": {"5": "reloj_pared", "4": "retrato_sello", "6": "paraguero", "2": "banco_espera", "1": "planta_oficina", "3": "numero_turno"},
@@ -1942,7 +1942,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "sala_1", "land": [5, 2]}, {"at": [7, 1], "to": "sala_3", "land": [5, 7], "after": "fermin", "notice": "road_needs_fermin"}],
 		"npcs": [
-			{"id": "fermin", "at": [5, 3], "actor": "fermin", "facing": "down", "team": [["torreon", 38], ["bidoncol", 39], ["somierana", 39], ["murallon", 41]], "scene": "etapa", "stage": 2, "heals": true},
+			{"id": "fermin", "at": [5, 3], "actor": "fermin", "facing": "down", "team": [["torreon", 41], ["bidoncol", 42], ["somierana", 42], ["murallon", 44]], "scene": "etapa", "stage": 2, "heals": true},
 		],
 		"signs": [], "pictures": {},
 		"looks": {"5": "plano_obra", "4": "casco_obra", "6": "maqueta_tunel", "2": "cono", "1": "pala", "3": "valla_mini"},
@@ -1962,7 +1962,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "sala_2", "land": [5, 2]}, {"at": [7, 1], "to": "sala_4", "land": [5, 7], "after": "marga", "notice": "road_needs_marga"}],
 		"npcs": [
-			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 39], ["birretin", 40], ["urracero", 40], ["grafiton", 42]], "scene": "etapa", "stage": 3, "heals": true},
+			{"id": "marga", "at": [5, 3], "actor": "marga", "facing": "down", "team": [["incunablo", 42], ["birretin", 43], ["urracero", 43], ["grafiton", 45]], "scene": "etapa", "stage": 3, "heals": true},
 		],
 		"signs": [], "pictures": {},
 		"looks": {"5": "archivador", "4": "sello_goma", "6": "torre_papel", "2": "ventanilla_mini", "1": "bandeja_entrada", "3": "bandeja_salida"},
@@ -1982,7 +1982,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [5, 8], "to": "sala_3", "land": [5, 2]}, {"at": [7, 1], "to": "despacho", "land": [6, 7], "after": "elvira", "notice": "road_needs_elvira"}],
 		"npcs": [
-			{"id": "elvira", "at": [5, 3], "actor": "elvira", "facing": "down", "team": [["olivarro", 39], ["alpargaton", 40], ["mangaviento", 40], ["libelulon", 43]], "scene": "etapa", "stage": 4, "heals": true},
+			{"id": "elvira", "at": [5, 3], "actor": "elvira", "facing": "down", "team": [["olivarro", 42], ["alpargaton", 43], ["mangaviento", 43], ["libelulon", 46]], "scene": "etapa", "stage": 4, "heals": true},
 		],
 		"signs": [], "pictures": {},
 		"looks": {"5": "jardinera", "4": "cartel_parque", "6": "regadera", "2": "maceta", "1": "banco_parque", "3": "papelera"},
@@ -2002,7 +2002,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 8], "to": "sala_4", "land": [5, 2]}, {"at": [9, 1], "to": "reloj", "land": [6, 9], "after": "presidente", "notice": "road_needs_presidente"}],
 		"npcs": [
-			{"id": "presidente", "at": [6, 3], "actor": "presidente", "facing": "down", "team": [["pretorion", 39], ["caniculon", 40], ["bocarriega", 41], ["bafleton", 42], ["tiovivon", 44]], "scene": "etapa", "stage": 5, "heals": true},
+			{"id": "presidente", "at": [6, 3], "actor": "presidente", "facing": "down", "team": [["pretorion", 42], ["caniculon", 43], ["bocarriega", 44], ["bafleton", 45], ["tiovivon", 47]], "scene": "etapa", "stage": 5, "heals": true},
 		],
 		"signs": [{"at": [1, 6], "text": "sign_sello_grande"}, {"at": [11, 6], "text": "sign_formularios"}], "pictures": {},
 		"looks": {"5": "ventanal", "4": "retrato_sello", "6": "globo_terraqueo", "2": "perchero", "1": "sello_gigante", "3": "armario_formularios", "7": "mesa_presidente"},
@@ -2024,7 +2024,7 @@ const MAPS := {
 		],
 		"exits": [{"at": [6, 10], "to": "despacho", "land": [6, 2]}],
 		"npcs": [
-			{"id": "luisin_etapa", "at": [6, 3], "actor": "luisin", "facing": "down", "name": "luisin", "team": [["campanaria", 39], ["acequion", 40], ["hornazo", 40], ["cardonal", 41], ["relampardal", 42], ["trasnochon", 50]], "scene": "reloj", "stage": 6, "final": true},
+			{"id": "luisin_etapa", "at": [6, 3], "actor": "luisin", "facing": "down", "name": "luisin", "team": [["campanaria", 42], ["acequion", 43], ["hornazo", 43], ["cardonal", 44], ["relampardal", 45], ["trasnochon", 50]], "scene": "reloj", "stage": 6, "final": true},
 		],
 		"signs": [{"at": [1, 8], "text": "sign_maquinaria"}, {"at": [11, 8], "text": "sign_bola"}], "pictures": {},
 		"looks": {"5": "esfera_reloj", "4": "engranaje", "6": "pesas", "2": "campana", "1": "maquinaria", "3": "bola_dorada"},
