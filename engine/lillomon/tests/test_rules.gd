@@ -2852,7 +2852,9 @@ func test_the_mask_takes_breath_with_the_first_hit_of_the_creature_that_opens_th
 			break
 	assert_eq(masked.size(), 1, "the first hit that lands takes breath")
 	assert_eq(masked[0].who, "foe")
-	assert_eq(masked[0].amount, mini(before, LillomonBattle.MASK_DRAIN))
+	assert_eq(masked[0].amount, mini(before, LillomonBattle.mask_takes(foe)))
+	assert_eq(LillomonBattle.mask_takes(foe), foe.max_aliento() / 4, "a quarter of the foe's whole breath")
+	assert_eq(LillomonBattle.mask_takes(LillomonMonster.new("latacol", 2)), LillomonBattle.MASK_DRAIN, "and never under four")
 	var again: Array = battle.turn(move).filter(func(e: Dictionary) -> bool: return e.type == "drain" and e.get("mask", false))
 	assert_true(again.is_empty(), "once a fight")
 	var plain := _fight(LillomonMonster.new("lagarroca", 30), LillomonMonster.new("latacol", 28), false, 4)

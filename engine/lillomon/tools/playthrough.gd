@@ -12,6 +12,8 @@ extends SceneTree
 ##   scripts/godot.sh --headless --path engine/lillomon --script tools/playthrough.gd [-- easy|normal|hard|naive|thinker|<games> …]
 ##   … -- opening [careless] …       the same route stopped at the first stamp; "careless" is a naive bot that never
 ##                                   goes to the vet or the shop and uses a technique picked at random one turn in three
+##   … -- under …                    the same route, then La Subterránea straight after the first stamp: its wild creatures and its three trainers
+##   … mask                          added to any mode: every fight of the player's is fought with the den's mask
 ##   … -- duel                       each bot against each trainer with the same team
 ##   … -- rematch [levels under]     two bots against every beaten trainer's team in the daily rematch, by level and difficulty
 ##   … -- champion [fights]          each bot, and "cheese", with teams of five against the champion as the game sets him up
@@ -135,10 +137,19 @@ var top_level := LillomonMonster.MAX_LEVEL
 const CARELESS := "careless"
 var careless := false
 var opening := false
+## "under": the route to the first stamp, then La Subterránea straight after it.
+var under := false
+const UNDER_MAP := "subterranea_fondo"
+const UNDER_TRAINERS := ["heredero", "peon_subterranea_1", "peon_subterranea_2"]
+## Wild fights before each of its trainers.
+const UNDER_WALK := 2
+## "mask": every fight of the player's is fought with the den's mask.
+var masked := false
 
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
+	masked = args.has("mask")
 	var unknown := unknown_places()
 	if not unknown.is_empty():
 		push_error("playthrough: the road names what the maps do not hold: %s" % ", ".join(unknown))
@@ -225,6 +236,7 @@ func _init() -> void:
 		return
 	var policies: Array = args.filter(func(a: String) -> bool: return POLICIES.has(a) or a == CARELESS)
 	opening = args.has("opening")
+	under = args.has("under")
 	var difficulties: Array = args.filter(func(a: String) -> bool: return LillomonBattle.DIFFICULTY.has(a))
 	var counted: Array = args.filter(func(a: String) -> bool: return a.is_valid_int())
 	var games: int = int(counted[0]) if not counted.is_empty() else RUNS
@@ -928,7 +940,16 @@ func _play(starter: String, difficulty: String) -> Dictionary:
 	gates["apprentices"] = _mark(save, state)
 	_gate(save, state, func() -> Array: return _team("hilaria", save, true), true, "hilaria")
 	gates["leader"] = _mark(save, state)
-	if opening:
+	if under:
+		save.stamps.append("pano")
+		state["grass"] = [UNDER_MAP]
+		for id: String in UNDER_TRAINERS:
+			for i in UNDER_WALK:
+				_wild(save, state, save.party.size() < 4)
+			_gate(save, state, func() -> Array: return _team(id, save, false), false, id)
+		save.flags["has_antifaz"] = true
+		gates["under"] = _mark(save, state)
+	if opening or under:
 		gates["leader"]["to"] = state.to
 		gates["leader"]["met"] = state.met
 		return gates
@@ -1082,7 +1103,7 @@ func _fight(save: LillomonSave, foes: Array, wild: bool, leader: bool, catching 
 		for m: LillomonMonster in save.party:
 			_with_support(m)
 	var battle := LillomonBattle.new(save.party, foes, wild, rng.randi(), save.bag)
-	battle.mask = save.flags.get("has_antifaz", false)
+	battle.mask = masked or save.flags.get("has_antifaz", false)
 	battle.in_hour = LillomonElements.TEMPERAMENTS.keys()[rng.randi() % LillomonElements.TEMPERAMENTS.size()]
 	battle.turn_limit = limit
 	battle.teaches = lessons

@@ -138,14 +138,20 @@ var teaches := true
 ## which both sides act, so sending in a creature for one that fell is not one. A fight still on
 ## when they run out is lost.
 var turn_limit := 0
-## True while the player keeps the mask: the first hit of the creature that opens the fight takes
-## MASK_DRAIN of the foe's breath.
+## True while the player keeps the mask: the first hit to land of the creature that opens the fight
+## takes MASK_SHARE of the foe's whole breath, and never under MASK_DRAIN.
 var mask := false
 const MASK_DRAIN := 4
+const MASK_SHARE := 0.25
 var _opener: LillomonMonster
 var _mask_spent := false
 var turns := 0
 var _resting := {"mine": false, "foe": false}
+
+
+## The breath the mask takes from `target` when it still has it.
+static func mask_takes(target: LillomonMonster) -> int:
+	return maxi(MASK_DRAIN, int(target.max_aliento() * MASK_SHARE))
 
 
 ## `player` and `enemy` are each one creature or a list of them.
@@ -638,7 +644,7 @@ func _act(who: String, actor: LillomonMonster, target: LillomonMonster, techniqu
 			return
 	if who == "mine" and mask and not _mask_spent and actor == _opener and LillomonTechniques.hits(technique):
 		_mask_spent = true
-		var masked := mini(target.aliento, MASK_DRAIN)
+		var masked := mini(target.aliento, mask_takes(target))
 		if masked > 0:
 			target.aliento -= masked
 			events.append({"type": "drain", "who": other, "amount": masked, "mask": true})
